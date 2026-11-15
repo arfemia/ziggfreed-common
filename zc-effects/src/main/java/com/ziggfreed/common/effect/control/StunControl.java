@@ -348,7 +348,7 @@ public final class StunControl {
         try {
             CombatActionEvaluator evaluator = accessor.getComponent(target, CombatActionEvaluator.getComponentType());
             if (evaluator != null) {
-                evaluator.completeCurrentAction(true, true);
+                evaluator.completeCurrentAction(accessor, true, true);
                 evaluator.clearPrimaryTarget();
             }
         } catch (Throwable t) {
