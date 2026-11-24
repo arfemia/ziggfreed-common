@@ -115,6 +115,26 @@ public final class ActiveTitles {
     }
 
     /**
+     * Every player this record knows has earned {@code titleId} (any case), online or not, in no set order: unmodifiable,
+     * and empty for a blank id or a title nobody holds. A roll of a title's holders (a hall of fame, a plaque) reads it,
+     * never a player's store, so it names an offline holder as surely as an online one.
+     */
+    @Nonnull
+    public static List<UUID> holdersOf(@Nullable String titleId) {
+        String id = normalize(titleId);
+        if (id == null) {
+            return List.of();
+        }
+        List<UUID> holders = new ArrayList<>();
+        for (Map.Entry<UUID, Set<String>> e : EARNED.entrySet()) {
+            if (e.getValue().contains(id)) {
+                holders.add(e.getKey());
+            }
+        }
+        return holders.isEmpty() ? List.of() : Collections.unmodifiableList(holders);
+    }
+
+    /**
      * The username {@code playerId} last connected with, or null when this record has never seen them
      * or another player has connected with that name since (a name has one holder, the latest).
      */
