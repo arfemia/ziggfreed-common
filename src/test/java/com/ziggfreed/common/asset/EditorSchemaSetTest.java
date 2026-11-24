@@ -56,6 +56,7 @@ import com.ziggfreed.common.track.pick.TrackPickGeneratorAsset;
 import com.ziggfreed.common.track.gain.TrackSettingsAsset;
 import com.ziggfreed.common.track.price.TrackPriceAsset;
 import com.ziggfreed.common.track.source.DiminishKeyAsset;
+import com.ziggfreed.common.pack.PackFloorAsset;
 import com.ziggfreed.common.track.pick.TrackPickRespecAsset;
 import com.ziggfreed.common.track.stance.TrackStanceAsset;
 import com.ziggfreed.common.track.source.TrackSourceAsset;
@@ -279,6 +280,7 @@ class EditorSchemaSetTest {
         out.put(GeneratorRowAsset.class, GeneratorRowAsset.CODEC);
         out.put(TrackSourceAsset.class, TrackSourceAsset.CODEC);
         out.put(DiminishKeyAsset.class, DiminishKeyAsset.CODEC);
+        out.put(PackFloorAsset.class, PackFloorAsset.CODEC);
         out.put(TrackPriceAsset.class, TrackPriceAsset.CODEC);
         out.put(TrackSettingsAsset.class, TrackSettingsAsset.CODEC);
         out.put(ReputationAsset.class, ReputationAsset.CODEC);

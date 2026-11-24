@@ -70,6 +70,11 @@ import com.ziggfreed.common.world.gather.GatherShapeConfig;
  * EncounterParticipation, EncounterRules, CalendarEvents, CalendarSpawns, Titles, Reputations, TrackCurves,
  * TrackCategories, TrackWorldRules, PvpRules, TrackPickOptions, TrackStances, TrackPickRespecs, DiminishKeys,
  * TrackPrices, TrackSettings, BoostSettings, PlayerPower, WeakSpotSettings, EffectFamilies,
+ * TrackCategories, TrackWorldRules, TrackPickOptions, TrackStances, TrackPickRespecs, DiminishKeys, TrackPrices,
+ * TrackSettings,
+ * TrackCategories, TrackWorldRules, PvpRules, TrackPickOptions, TrackStances, DiminishKeys, PackFloors, TrackPrices,
+ * TrackSettings,
+ * BoostSettings, PlayerPower, WeakSpotSettings, EffectFamilies,
  * ConditionalStats, BlockFamilies, GatherRules and Gateways. A
  * store that gains a
  * top-level {@code Requires} moves from this paragraph into {@code GATED}, and into {@code OWNER_READERS}

@@ -121,6 +121,7 @@ import com.ziggfreed.common.objectives.title.TitleValidator;
 import com.ziggfreed.common.objectives.trainer.TrainerAudit;
 import com.ziggfreed.common.objectives.trainer.TrainerBootstrap;
 import com.ziggfreed.common.owner.OwnerFileBindings;
+import com.ziggfreed.common.pack.PackFloorBootstrap;
 import com.ziggfreed.common.party.board.PartyBoardValidator;
 import com.ziggfreed.common.playerstats.StatsBootstrap;
 import com.ziggfreed.common.playerstats.asset.StatValidator;
@@ -270,6 +271,9 @@ public class ZiggfreedCommonPlugin extends JavaPlugin {
         ZigScheduler.start();
         // Settings this release no longer reads come out of the owner's files once, before anything reads one.
         RetiredLibrarySettings.run();
+        // A companion pack older than a mod's floor for it is left out now, the earliest point the engine allows:
+        // every pack in the mods folder is registered and none has loaded yet.
+        PackFloorBootstrap.install(this);
 
         // Seed the shared destination vocabulary before the stores whose assets embed it, so no
         // read can reach a half-built vocabulary.

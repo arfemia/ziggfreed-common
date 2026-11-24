@@ -137,6 +137,7 @@ import com.ziggfreed.common.track.source.SourceRow;
 import com.ziggfreed.common.track.gain.TrackSettingsAsset;
 import com.ziggfreed.common.track.price.TrackPriceAsset;
 import com.ziggfreed.common.track.source.DiminishKeyAsset;
+import com.ziggfreed.common.pack.PackFloorAsset;
 import com.ziggfreed.common.track.source.TrackSourceAsset;
 import com.ziggfreed.common.track.world.TrackRules;
 import com.ziggfreed.common.track.world.TrackWorldRuleAsset;
@@ -294,6 +295,7 @@ class AssetCodecInitTest {
         assertNotNull(TrackSourceAsset.CODEC, "TrackSourceAsset.CODEC must static-init (PascalCase keys)");
         assertNotNull(SourceRow.CODEC, "the source row codec must static-init");
         assertNotNull(DiminishKeyAsset.CODEC, "DiminishKeyAsset.CODEC must static-init (PascalCase keys)");
+        assertNotNull(PackFloorAsset.CODEC, "PackFloorAsset.CODEC must static-init (PascalCase keys)");
         assertNotNull(TrackPriceAsset.CODEC, "TrackPriceAsset.CODEC must static-init (PascalCase keys)");
         assertNotNull(TrackSettingsAsset.CODEC, "TrackSettingsAsset.CODEC must static-init (PascalCase keys)");
         assertNotNull(TrackSettingsAsset.Idle.CODEC, "the track settings' Idle group codec must static-init");

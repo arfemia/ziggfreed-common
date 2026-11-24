@@ -209,6 +209,8 @@ import com.ziggfreed.common.track.price.TrackPriceConfig;
 import com.ziggfreed.common.track.price.TrackPriceOwnerLayers;
 import com.ziggfreed.common.track.source.DiminishKeyAsset;
 import com.ziggfreed.common.track.source.DiminishKeyConfig;
+import com.ziggfreed.common.pack.PackFloorAsset;
+import com.ziggfreed.common.pack.PackFloorConfig;
 import com.ziggfreed.common.track.stance.TrackStanceAsset;
 import com.ziggfreed.common.track.stance.TrackStanceConfig;
 import com.ziggfreed.common.track.source.TrackSourceAsset;
@@ -1302,6 +1304,20 @@ public final class FrameworkAssetRegistrar {
                     DiminishKeyConfig.reloadOwnerLayer();
                 });
 
+        // --- Pack floors (Pattern A) - the oldest version of a companion pack a mod works with, one file
+        //     per pack it outgrew; a pack below its floor is left out as the server starts (PackFloors,
+        //     which reads these same files from every pack before any loads). This fold keeps the Pack
+        //     Floors screen on what the files say now. Owner file mods/ziggfreedcommon/pack-floors.json,
+        //     re-read on this same event. ---
+        AssetStoreRegistrar.registerStore(PackFloorAsset.class,
+                new DefaultAssetMap<String, PackFloorAsset>(), PackFloorAsset.TYPE_ROOT,
+                PackFloorAsset::getId, PackFloorAsset.CODEC, null);
+        plugin.getEventRegistry().register(LoadedAssetsEvent.class, PackFloorAsset.class,
+                (LoadedAssetsEvent<String, PackFloorAsset, DefaultAssetMap<String, PackFloorAsset>> ev) -> {
+                    PackFloorConfig.getInstance().mergePackLayer(AssetMergeAdapter.layer(ev.getAssetMap()));
+                    PackFloorConfig.reloadOwnerLayer();
+                });
+
         // --- XP prices (Pattern A) - the one price table a reward priced in minutes of play reads: each row's
         //     minutes, and the level they are priced at. The library ships the common rows (quests, board jobs,
         //     dungeon clears, achievements). Owner file mods/ziggfreedcommon/track-prices.json, re-read on this
@@ -1679,6 +1695,7 @@ public final class FrameworkAssetRegistrar {
                         + "Tracks (owner file mods/ziggfreedcommon/tracks.json), "
                         + "TrackSources (owner file mods/ziggfreedcommon/track-sources.json), "
                         + "DiminishKeys (owner file mods/ziggfreedcommon/diminish-keys.json), "
+                        + "PackFloors (owner file mods/ziggfreedcommon/pack-floors.json), "
                         + "TrackPrices (owner file mods/ziggfreedcommon/track-prices.json), "
                         + "TrackSettings (owner file mods/ziggfreedcommon/track-settings.json), "
                         + "TrackWorldRules (owner file mods/ziggfreedcommon/track-world-rules.json), "
