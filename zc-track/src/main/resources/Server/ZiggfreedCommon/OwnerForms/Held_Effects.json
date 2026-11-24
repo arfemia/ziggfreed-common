@@ -4,7 +4,7 @@
   "Description": "ziggfreedcommon.proc.form.held.desc",
   "Icon": "Furniture_Outlander_Banner",
   "Section": "ziggfreedcommon",
-  "Order": 88,
+  "Order": 89,
   "File": "ziggfreedcommon/held-effects.json",
   "Entries": {
     "Remove": false

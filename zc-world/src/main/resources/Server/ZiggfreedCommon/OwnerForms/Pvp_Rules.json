@@ -4,7 +4,7 @@
   "Description": "ziggfreedcommon.pvp.form.rules.desc",
   "Icon": "Weapon_Sword_Iron",
   "Section": "ziggfreedcommon",
-  "Order": 72,
+  "Order": 69,
   "File": "ziggfreedcommon/pvp-rules.json",
   "Entries": {
     "Remove": false
