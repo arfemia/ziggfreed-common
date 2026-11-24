@@ -66,8 +66,8 @@ public final class ZigMomentTaskAsset extends CountObjectiveTaskAsset {
                     + "the objective the first time such a moment comes in. A value-based step also reads, as the "
                     + "task starts and each time it loads, what a quest step reads when the quest is taken (a "
                     + "STAT_THRESHOLD stat), so a player already past it completes it at once. TRACK_LEVEL, "
-                    + "TRACK_TIER and REPUTATION_RANK are stated again at each login, so a task started past its "
-                    + "target settles then.")
+                    + "TRACK_TIER, TRACK_PICKS and REPUTATION_RANK are stated again at each login, so a task started "
+                    + "past its target settles then.")
             .append(new KeyedCodec<>("Moment", ObjectiveLeafAsset.CODEC, false),
                     (task, moment) -> task.moment = moment, task -> task.moment)
             .documentation("What counts: the objective leaves every quest step carries (Kind, Target, Targets, "

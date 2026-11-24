@@ -37,6 +37,14 @@ import com.ziggfreed.common.validation.Finding;
  * as a number); a token nothing binds is an ERROR finding and that one entry is skipped rather than
  * shipped half-written.
  *
+ * <p><b>A key a row leaves out.</b> An object KEY written with tokens that fills to the empty string (every token in
+ * it bound to {@code ""}, through the second pass too) is left out of the body together with its value, so one
+ * template can carry a block some rows write and others do not: {@code "{Gate}": { ... }} lands as
+ * {@code "Requires": { ... }} for a row binding {@code "Gate": "Requires"} and is absent for one binding
+ * {@code "Gate": ""}. The empty string is the signal because no asset has an empty key, while an empty VALUE is
+ * ordinary content (a blank prerequisite), which this rule never touches; a token nothing binds stays the
+ * unresolved-token error, so a misspelt token never drops a block silently. A key written as plain text is kept.
+ *
  * <p><b>The second pass.</b> A bound value that itself holds tokens is filled from the same combination
  * before it lands, to any depth, under the same rules: a step row binding {@code "Amount": "{First}"}
  * walked against a member row binding {@code "First": 5} writes {@code 5}, a number, wherever the body
@@ -359,7 +367,8 @@ public final class GeneratorCore {
      * key, and - where a value is EXACTLY one token - as that token's own type, so a number stays a
      * number. A bound value holding tokens of its own is filled from {@code bindings} first (the second
      * pass); one caught in a loop, like an unbound token, is left written as it was, for the caller's
-     * {@link #tokensIn} to find.
+     * {@link #tokensIn} to find. A key written with tokens that fills to the empty string is left out with
+     * its value.
      */
     @Nonnull
     public static JsonElement substitute(@Nonnull JsonElement node,
@@ -441,7 +450,11 @@ public final class GeneratorCore {
             if (node.isJsonObject()) {
                 JsonObject out = new JsonObject();
                 for (Map.Entry<String, JsonElement> entry : node.getAsJsonObject().entrySet()) {
-                    out.add(string(entry.getKey()), node(entry.getValue()));
+                    String key = string(entry.getKey());
+                    if (leftOut(entry.getKey(), key)) {
+                        continue;
+                    }
+                    out.add(key, node(entry.getValue()));
                 }
                 return out;
             }
@@ -459,6 +472,16 @@ public final class GeneratorCore {
                 return whole != null ? whole : new JsonPrimitive(string(text));
             }
             return node;
+        }
+
+        /**
+         * Is the object key {@code written} (as the template spells it) left out of the body with its value: it holds a
+         * token and fills to the empty string ({@code filled}), every token in it bound, through the second pass too,
+         * to {@code ""}? An unbound token is never empty (it stays written, for the unresolved-token error), and a key
+         * written as plain text is kept whatever it says.
+         */
+        private static boolean leftOut(@Nonnull String written, @Nonnull String filled) {
+            return filled.isEmpty() && TOKEN.matcher(written).find();
         }
 
         /** {@code text} with every token that has a value spliced in as text; the rest left alone. */

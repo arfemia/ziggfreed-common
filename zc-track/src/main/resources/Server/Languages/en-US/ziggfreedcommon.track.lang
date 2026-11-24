@@ -99,6 +99,11 @@ objective.track_level = Reach level {0} in {1}
 objective.track_level.any = Reach level {0} on any track
 objective.track_tier = Reach {1}
 objective.track_tier.any = Reach {0} tiers
+# A TRACK_PICKS step: {0} how many takes, {1} what it counts (a pick's name, or objective.track_picks.family for a
+# pattern naming several). The .any twin reads when a step names no pattern.
+objective.track_picks = Learn {0} of {1}
+objective.track_picks.any = Learn {0} picks
+objective.track_picks.family = these picks
 
 # The categories the library ships.
 category.combat = Combat
@@ -532,6 +537,8 @@ form.kindrespec.kind.mastery = Mastery
 form.kindrespec.kind.trainer = Trainer lessons
 form.kindrespec.kind.abilities = Abilities
 form.kindrespec.kind.techniques = Techniques
+form.kindrespec.only = Only these picks
+form.kindrespec.only.hint = Pick ids it clears and no others, split by commas, a star matching anything: Your_Focus_*. Blank clears every pick of its kind. A pick named here and under Picks it keeps is kept.
 form.kindrespec.keep = Picks it keeps
 form.kindrespec.keep.hint = Pick ids it leaves alone, split by commas, a star matching anything: Your_*_Rank. What was only ever taught is always kept.
 form.kindrespec.heading.refund = What comes back

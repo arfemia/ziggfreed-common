@@ -28,15 +28,17 @@ import com.ziggfreed.common.track.asset.PrestigeReset;
 /**
  * One respec of a kind of pick, at {@code Server/ZiggfreedCommon/TrackPickRespecs/<Owner>/<Id>.json}: it clears every
  * pick of one kind (the {@code ResetsAs} word a pick names or reads, {@link PrestigeReset}) on every track a player
- * climbs, gives back what each take of them cost at its price today, a share of each wallet kept, frees the faces of a
+ * climbs, or only those its {@code Only} names, gives back what each take of them cost at its price today, a share of each wallet kept, frees the faces of a
  * stance those picks held, and keeps what was only ever taught ({@code TaughtOnly}) and every pick its {@code Keep}
  * names. The FILE NAME is the id; the folders are the author's own. Every number is data here, under the owner file
  * {@code mods/ziggfreedcommon/track-pick-respecs.json}:
  *
  * <ul>
  *   <li>{@code ResetsAs}: the kind it clears (Picks, Mastery, TrainerPicks, Abilities, Techniques);</li>
+ *   <li>{@code Only}: pick ids of that kind it clears and no others, the same patterns as {@code Keep}
+ *       ({@code Your_Focus_*}); unwritten, every pick of the kind;</li>
  *   <li>{@code Keep}: pick ids of that kind it leaves be, {@code *} matching any run of characters
- *       ({@code Your_*_Rank});</li>
+ *       ({@code Your_*_Rank}), winning over {@code Only};</li>
  *   <li>{@code Refund}: the share of each take's price given back, per currency ({@code Currencies}, 0 to 1, a currency
  *       it does not name coming back in full) and for items ({@code Items}, 1 unauthored); the points a cleared pick
  *       spent always come back whole;</li>
@@ -47,6 +49,7 @@ import com.ziggfreed.common.track.asset.PrestigeReset;
  * <pre>{@code
  * { "Text": { "TitleKey": "yourmod.respec.name", "FlavorKey": "yourmod.respec.desc" },
  *   "ResetsAs": "Mastery",
+ *   "Only": [ "Your_Focus_*" ],
  *   "Keep": [ "Your_*_Rank" ],
  *   "Refund": { "Currencies": { "Your_Coin": 0.8 } },
  *   "Where": { "Placements": [ "Your_Trainer" ] } }
@@ -68,6 +71,7 @@ public final class TrackPickRespecAsset implements JsonAssetWithMap<String, Defa
     @Nullable protected String icon;
     @Nullable protected Integer order;
     @Nullable protected String resetsAs;
+    @Nullable protected String[] only;
     @Nullable protected String[] keep;
     @Nullable protected Refund refund;
     @Nullable protected CostAsset cost;
@@ -104,6 +108,12 @@ public final class TrackPickRespecAsset implements JsonAssetWithMap<String, Defa
             .documentation("The kind of pick it clears, on every track: a pick's own ResetsAs, else TrainerPicks for "
                     + "one whose Where names a trainer and Picks for any other. A respec naming no kind, or one that "
                     + "is none of the five words, clears nothing.").add()
+            .appendInherited(new KeyedCodec<>("Only", Codec.STRING_ARRAY, false),
+                    (a, v) -> a.only = v, a -> a.only, (a, p) -> a.only = p.only)
+            .documentation("Pick ids of that kind it clears and no others, any case, * matching any run of characters "
+                    + "(Your_Focus_* clears only the Focus steps of the kind, leaving its other picks be). A pick "
+                    + "Keep names stays even when Only names it too. Leave it out to clear every pick of the kind.")
+            .add()
             .appendInherited(new KeyedCodec<>("Keep", Codec.STRING_ARRAY, false),
                     (a, v) -> a.keep = v, a -> a.keep, (a, p) -> a.keep = p.keep)
             .documentation("Pick ids of that kind it leaves be, any case, * matching any run of characters "
@@ -180,6 +190,12 @@ public final class TrackPickRespecAsset implements JsonAssetWithMap<String, Defa
         return resetsAs == null || resetsAs.isBlank() ? null : resetsAs.trim();
     }
 
+    /** The {@code Only} patterns, lower-cased, blanks and repeats left out; empty for none (every pick of the kind). */
+    @Nonnull
+    public List<String> only() {
+        return TrackPickAsset.lowered(only);
+    }
+
     /** The {@code Keep} patterns, lower-cased, blanks and repeats left out; empty for none. */
     @Nonnull
     public List<String> keep() {
@@ -188,11 +204,17 @@ public final class TrackPickRespecAsset implements JsonAssetWithMap<String, Defa
 
     /**
      * Does this respec clear {@code pick}: its kind is this respec's ({@link TrackPickAsset#resetsAs}), it is not only
-     * ever taught, and no {@code Keep} pattern names it? False for a respec of no kind. Pure.
+     * ever taught, an {@code Only} pattern names it (or none is written), and no {@code Keep} pattern names it? False
+     * for a respec of no kind. Pure: the one rule the plan, its refund and undo, the admin's respec, a page's count and
+     * the audit all read.
      */
     public boolean clears(@Nonnull TrackPickAsset pick) {
         PrestigeReset kind = kind();
         if (kind == null || pick.taughtOnly() || pick.resetsAs() != kind) {
+            return false;
+        }
+        List<String> narrowed = only();
+        if (!narrowed.isEmpty() && !ProcAsset.namesId(narrowed, pick.getId())) {
             return false;
         }
         List<String> kept = keep();

@@ -100,6 +100,34 @@ class GeneratorRowsTest {
         assertEquals(List.of("UNRESOLVED_TOKEN"), codes(unbound.issues()));
     }
 
+    /**
+     * A key a row binds to {@code ""} is left out with its value, directly or through the second pass; a key bound to a
+     * word lands under it; an empty value elsewhere stays an empty value; an unbound key token is still an error.
+     */
+    @Test
+    void aKeyBoundToNothingIsLeftOutWithItsValue() throws IOException {
+        GeneratorCore.Expansion expansion = GeneratorCore.expand(generator("""
+                { "Base": "b", "IdPattern": "q_{n}",
+                  "ForEach": [ { "Values": [ { "n": 1, "Gate": "Requires", "Off": "", "Before": "" },
+                                             { "n": 2, "Gate": "{Off}", "Off": "", "Before": "x" } ] } ],
+                  "Child": { "{Gate}": { "Min": 1 }, "Prerequisites": [ "{Before}" ], "Plain": "{Off}" } }
+                """), "test", "entry", null);
+        assertEquals(List.of(), expansion.issues());
+        JsonObject first = expansion.bodies().get(0).body();
+        assertEquals(1, first.getAsJsonObject("Requires").get("Min").getAsInt(), "a key bound to a word lands");
+        assertEquals("", first.getAsJsonArray("Prerequisites").get(0).getAsString(), "an empty value stays one");
+        assertEquals("", first.get("Plain").getAsString());
+        JsonObject second = expansion.bodies().get(1).body();
+        assertEquals(List.of("Parent", "Prerequisites", "Plain"), List.copyOf(second.keySet()),
+                "a key that fills to nothing, through the second pass too, is left out with its value");
+
+        GeneratorCore.Expansion unbound = GeneratorCore.expand(generator("""
+                { "Base": "b", "IdPattern": "q", "ForEach": [ { "Values": [ { "n": 1 } ] } ],
+                  "Child": { "N": "{n}", "{Missing}": { "Min": 1 } } }
+                """), "test", "entry", null);
+        assertEquals(List.of("UNRESOLVED_TOKEN"), codes(unbound.issues()), "a token nothing binds drops no block");
+    }
+
     @Test
     void aMoveOfAWalkedSetExpandsItsStoreAgainAndNothingElseDoes(@TempDir Path dir) throws IOException {
         packRows();

@@ -259,6 +259,7 @@ public final class TrackBootstrap {
         RewardChips.contribute(PickRewardKind.chips());
         ObjectiveTargetNames.register(TrackObjectives.LEVEL, TrackObjectives::levelTargetName);
         ObjectiveTargetNames.register(TrackObjectives.TIER, TrackObjectives::tierTargetName);
+        ObjectiveTargetNames.register(TrackObjectives.PICKS, TrackObjectives::picksTargetName);
         BoostBootstrap.registerVocabulary();
     }
 

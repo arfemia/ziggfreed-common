@@ -53,6 +53,9 @@ class KindRespecTest {
         PICKS.put("Your_Edge", "{ \"Track\": \"Your_Blades\", \"Cost\": { \"Points\": 1 }, \"Repeat\": { \"Max\": 5 } }");
         // A free pick of the kind, which a saved build may hold.
         PICKS.put("Your_Flame_Free", "{ \"Track\": \"Your_Flames\", \"ResetsAs\": \"Mastery\" }");
+        // A tree's capstone of the kind, bought with the tree's points: a respec narrowed by Only leaves it be.
+        PICKS.put("Your_Tree_Capstone", "{ \"Track\": \"Your_Blades\", \"ResetsAs\": \"Mastery\", \"Cost\": {"
+                + " \"Points\": 2 } }");
     }
 
     private static final String RESPEC = "{ \"ResetsAs\": \"Mastery\", \"Keep\": [ \"Your_*_Rank\" ],"
@@ -140,6 +143,34 @@ class KindRespecTest {
         assertTrue(codes.contains(PickRespecValidator.RESPEC_SHARE_OUT_OF_RANGE), codes.toString());
         assertTrue(codes.contains(PickRespecValidator.RESPEC_KEEPS_NOTHING_KNOWN), codes.toString());
         assertFalse(codes.contains(PickRespecValidator.RESPEC_CLEARS_NOTHING), "a pick of the kind is there to clear");
+    }
+
+    /**
+     * {@code Only} narrows what a respec of the kind clears: a capstone of the kind bought with tree points that no
+     * pattern names stays and gives nothing back, a pick both {@code Only} and {@code Keep} name stays, and a typo in
+     * {@code Only} is reported.
+     */
+    @Test
+    void onlyNarrowsWhatItClears_soACapstoneBoughtWithTreePointsStaysAndRefundsNothing() throws IOException {
+        Map<String, TrackPicks.PickDef> picks = fold();
+        TrackPickRespecAsset narrowed = respec("{ \"ResetsAs\": \"Mastery\", \"Only\": [ \"Your_Blade_*\","
+                + " \"Your_Flame_*\" ], \"Keep\": [ \"Your_*_Rank\" ], \"Refund\": { \"Currencies\": { \"Your_Coin\": 0.8 } } }");
+        assertTrue(respec(RESPEC).clears(picks.get("your_tree_capstone").asset()), "the capstone is of the kind");
+        PickState without = PickState.EMPTY.withTakes("Your_Blade_First", 1).withTakes("Your_Blade_Rank", 2);
+        PickState with = without.withTakes("Your_Tree_Capstone", 1);
+
+        PickService.KindPlan plan = PickService.planKind(narrowed, Map.of("Your_Blades", with), picks::get);
+        PickService.KindPlan bare = PickService.planKind(narrowed, Map.of("Your_Blades", without), picks::get);
+
+        PickState after = plan.after().get("your_blades");
+        assertEquals(1, after.takesOf("Your_Tree_Capstone"), "a capstone no Only pattern names stays");
+        assertEquals(0, after.takesOf("Your_Blade_First"), "a step Only names leaves");
+        assertEquals(2, after.takesOf("Your_Blade_Rank"), "Keep wins over Only");
+        assertEquals(1, plan.cleared(), "only the step is cleared");
+        assertEquals(bare.refund().toString(), plan.refund().toString(), "and the capstone gives nothing back");
+        List<String> codes = codes(PickRespecValidator.audit(List.of(respec("{ \"ResetsAs\": \"Mastery\","
+                + " \"Only\": [ \"Your_Typo_*\" ] }")), picks));
+        assertTrue(codes.contains(PickRespecValidator.RESPEC_ONLY_NOTHING_KNOWN), codes.toString());
     }
 
     @Test

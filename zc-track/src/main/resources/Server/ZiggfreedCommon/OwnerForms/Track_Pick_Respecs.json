@@ -1,5 +1,5 @@
 {
-  "$Comment": "The in-game screen for the kind respecs (a reset of one kind of pick on every track, such as a pack's reset of its trainer steps), on the owner menu (/zigadmin): one row per respec, each opening its switch, the kind it clears, the picks it keeps, how much of a Life Essence price and of the items comes back, its own fee, the trainers that offer it, its place and its picture, every setting saved straight into mods/ziggfreedcommon/track-pick-respecs.json under that respec's id, beside the value it has without your file. Add makes a respec of your own by a new id. Its binding (zc-track TrackBootstrap) reads a wallet by its id without underscores (Refund.Currencies.LifeEssence) and the fee's items as words (Cost.ItemList). A refund share in another wallet stays in the file; a wallet it does not name comes back in full. Every word is a key of ziggfreedcommon.track.lang. Retune this screen (its place on the menu, a bound) in mods/ziggfreedcommon/owner-forms.json under the id Track_Pick_Respecs.",
+  "$Comment": "The in-game screen for the kind respecs (a reset of one kind of pick on every track, such as a pack's reset of its trainer steps), on the owner menu (/zigadmin): one row per respec, each opening its switch, the kind it clears, the picks it narrows to, the picks it keeps, how much of a Life Essence price and of the items comes back, its own fee, the trainers that offer it, its place and its picture, every setting saved straight into mods/ziggfreedcommon/track-pick-respecs.json under that respec's id, beside the value it has without your file. Add makes a respec of your own by a new id. Its binding (zc-track TrackBootstrap) reads a wallet by its id without underscores (Refund.Currencies.LifeEssence) and the fee's items as words (Cost.ItemList). A refund share in another wallet stays in the file; a wallet it does not name comes back in full. Every word is a key of ziggfreedcommon.track.lang. Retune this screen (its place on the menu, a bound) in mods/ziggfreedcommon/owner-forms.json under the id Track_Pick_Respecs.",
   "Title": "ziggfreedcommon.track.form.kindrespec.title",
   "Description": "ziggfreedcommon.track.form.kindrespec.desc",
   "Icon": "Ingredient_Life_Essence",
@@ -24,6 +24,7 @@
             { "Value": "Techniques", "Label": "ziggfreedcommon.track.form.kindrespec.kind.techniques" }
           ]
         },
+        { "Path": "Only", "Kind": "List", "Label": "ziggfreedcommon.track.form.kindrespec.only", "Hint": "ziggfreedcommon.track.form.kindrespec.only.hint" },
         { "Path": "Keep", "Kind": "List", "Label": "ziggfreedcommon.track.form.kindrespec.keep", "Hint": "ziggfreedcommon.track.form.kindrespec.keep.hint" }
       ]
     },

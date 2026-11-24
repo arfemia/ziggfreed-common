@@ -26,7 +26,7 @@ public final class OwnerMenuBootstrap {
         OwnerMenu.add(OwnerTile.screen(OwnerMenu.LIBRARY, "ziggfreedcommon:hud_layout",
                         OwnerText.line("tile.hud.title"),
                         viewer -> HudSettingsPages.open(viewer.store(), viewer.ref(), viewer.player()))
-                .order(40)
+                .order(42)
                 .line(OwnerText.line("tile.hud.line"))
                 .icon("Deco_Map"));
     }

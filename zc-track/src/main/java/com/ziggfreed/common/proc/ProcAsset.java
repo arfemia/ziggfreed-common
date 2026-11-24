@@ -418,6 +418,16 @@ public final class ProcAsset implements JsonAssetWithMap<String, DefaultAssetMap
         return Boolean.TRUE.equals(isAbstract);
     }
 
+    /**
+     * Carry {@code below}'s {@code Abstract} onto this owner entry, decoded against it: {@code Abstract} is never
+     * inherited, so without this an owner's retune of a skeleton (its {@code Order}, its chance) would make the skeleton
+     * run as a proc of its own. An owner retunes a proc's leaves, never whether it is a skeleton, as a pick's owner
+     * entry keeps its lineage. The owner layer's merge calls it ({@link ProcConfig#mergeOwnerLayer}).
+     */
+    void keepAbstractOf(@Nonnull ProcAsset below) {
+        isAbstract = below.isAbstract;
+    }
+
     public boolean isEnabled() {
         return enabled == null || enabled;
     }

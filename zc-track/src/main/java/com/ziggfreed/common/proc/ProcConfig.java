@@ -66,8 +66,19 @@ public final class ProcConfig extends AbstractKeyedAssetConfig<ProcAsset> {
         folded = null;
     }
 
+    /**
+     * The owner's word over the procs, each entry of a proc the packs ship keeping that file's {@code Abstract}
+     * ({@link ProcAsset#keepAbstractOf}): a skeleton retuned by its owner entry stays a skeleton and never runs.
+     */
     @Override
     public synchronized void mergeOwnerLayer(@Nonnull Map<String, ProcAsset> layer) {
+        for (Map.Entry<String, ProcAsset> entry : layer.entrySet()) {
+            ProcAsset below = entry.getKey() == null || entry.getValue() == null ? null
+                    : resolveBelowOwner(entry.getKey());
+            if (below != null) {
+                entry.getValue().keepAbstractOf(below);
+            }
+        }
         super.mergeOwnerLayer(layer);
         folded = null;
     }

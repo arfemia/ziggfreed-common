@@ -29,7 +29,7 @@ import com.ziggfreed.common.validation.Severity;
  * The tree audit's mechanics over a small tree (R736, R649, R757): a row the nodes below can never open, one opened
  * with too little spare, a branch short of its template, a one-face node, a starter build that stops on a gate, a
  * stat one build raises past its ceiling (a knapsack over the earned points, not every node at once) and a node
- * granting what is no stat. A tree that keeps every rule reports nothing.
+ * granting what is no stat; a trainer's pick is no node of the ceilings, and a ceiling above its peak is told.
  */
 class TrackTreeAuditTest {
 
@@ -81,23 +81,27 @@ class TrackTreeAuditTest {
         assertEquals(Integer.valueOf(1), codes.get(TrackTreeAudit.NON_STAT_GRANT));
     }
 
+    /**
+     * A trainer's pick (its {@code Where} names a placement) is no node of the tree's ceilings, as the starter walk
+     * already passes it over: a priced trainer step granting the stat raises no {@code STAT_PAST_CEILING}. And a
+     * ceiling set above the peak one build can grant is told.
+     */
     @Test
-    void aTreeKeepingEveryRuleSaysNothing() throws IOException {
-        String track = TRACK.replace("\"BranchPoints\": 9", "\"BranchPoints\": 7").replace("\"Swift\": {}, ", "")
-                .replace(", \"Swift\": {}", "").replace("\"Health\": 10", "\"Health\": 12")
-                .replace("\"GateSlack\": 2", "\"GateSlack\": 1")
-                .replace("[ \"Your_Wall\", \"Your_Stand\" ]",
-                        "[ \"Your_Wall\", \"Your_Wall\", \"Your_Wall\", \"Your_Grit\", \"Your_Grit\", \"Your_Stand\","
-                                + " \"Your_Root\", \"Your_Root\", \"Your_Root\", \"Your_Root\" ]");
+    void aTrainersPickIsNoNodeOfTheCeilings_andACeilingAboveItsPeakIsTold() throws IOException {
         Map<String, String> picks = new LinkedHashMap<>();
-        picks.put("Your_Wall", "{ \"Branch\": \"Guard\", \"Cost\": { \"Points\": 1 }, \"Repeat\": { \"Max\": 3 },"
+        picks.put("Your_Wall", "{ \"Cost\": { \"Points\": 1 }, \"Repeat\": { \"Max\": 3 },"
                 + " \"Grants\": [ { \"Kind\": \"Stat\", \"Stat\": \"Health\", \"Add\": 2 } ] }");
-        picks.put("Your_Grit", "{ \"Branch\": \"Guard\", \"Cost\": { \"Points\": 1 }, \"Repeat\": { \"Max\": 2 } }");
-        picks.put("Your_Stand", gated("Guard", 4, "\"Node\": [ \"Your_Stance\" ], \"Cost\": { \"Points\": 2 }"));
-        picks.put("Your_Rush", gated("Guard", 4, "\"Node\": [ \"Your_Stance\" ], \"Cost\": { \"Points\": 2 }"));
-        picks.put("Your_Root", "{ \"Cost\": { \"Points\": 1 }, \"Repeat\": { \"Max\": 4 } }");
-        List<Finding> findings = TrackTreeAudit.audit(List.of(track(track)), fold(picks));
-        assertTrue(findings.isEmpty(), () -> "a tree within every rule: " + findings);
+        picks.put("Your_Lesson", "{ \"Where\": { \"Placements\": [ \"Your_Trainer\" ] }, \"Cost\": { \"Price\":"
+                + " { \"Currencies\": { \"Your_Coin\": 100 } } }, \"Grants\": [ { \"Kind\": \"Stat\", \"Stat\":"
+                + " \"Health\", \"Add\": 5 } ] }");
+        String atPeak = "{ \"Points\": { \"PerLevel\": 1, \"To\": 12, \"Grants\": [ { \"Kind\": \"Stat\", \"Stat\":"
+                + " \"Health\", \"Add\": 0.5 } ] }, \"Tree\": { \"Ceilings\": { \"Health\": 11.5 } } }";
+        List<Finding> findings = TrackTreeAudit.audit(List.of(track(atPeak)), fold(picks));
+        assertTrue(findings.isEmpty(), () -> "11 points: 5.5 Health from the points and 6 from three Walls, at the "
+                + "ceiling; the trainer's 5 is no part of the tree: " + findings);
+        assertEquals(Map.of(TrackTreeAudit.STAT_CEILING_ABOVE_PEAK, 1),
+                codes(TrackTreeAudit.audit(List.of(track(atPeak.replace("11.5", "14"))), fold(picks))),
+                "a ceiling of 14 over a peak of 11.5 checks nothing up to the gap");
     }
 
     /**

@@ -63,6 +63,7 @@ import com.ziggfreed.common.objectives.producer.ZigPlayerDeathProducer;
 import com.ziggfreed.common.objectives.producer.ZigQuestCompletionProducer;
 import com.ziggfreed.common.objectives.producer.ZigReachLocationProducer;
 import com.ziggfreed.common.objectives.producer.ZigReputationProducer;
+import com.ziggfreed.common.objectives.producer.ZigTrackPicksProducer;
 import com.ziggfreed.common.objectives.producer.ZigTrackProducer;
 import com.ziggfreed.common.objectives.producer.ZigTalkProducer;
 import com.ziggfreed.common.objectives.producer.ZigTravelDistanceProducer;
@@ -276,6 +277,7 @@ public final class ProgressionDefaults {
         ZigReputationProducer.install(plugin);
         ZigGearSetProducer.install(plugin);
         ZigTrackProducer.install(plugin);
+        ZigTrackPicksProducer.install(plugin);
         GatedContent.register(RankAchievementGatedContent.ID, RankAchievementGatedContent::entries);
         ZigTalkProducer.install(plugin);
         SafeLog.info("[progression] producers always-on: " + producedKinds()
@@ -303,7 +305,8 @@ public final class ProgressionDefaults {
                 ZigEncounterProducer.KIND_PHASE, ZigEncounterProducer.KIND_FEAT, ZigCalendarProducer.KIND,
                 ZigLootReceivedProducer.KIND,
                 ZigQuestCompletionProducer.KIND, ZigReputationProducer.KIND, ZigGearSetProducer.KIND,
-                TrackObjectives.LEVEL, TrackObjectives.TIER, ZigTalkProducer.KIND, ZigDamageProducer.KIND,
+                TrackObjectives.LEVEL, TrackObjectives.TIER, TrackObjectives.PICKS, ZigTalkProducer.KIND,
+                ZigDamageProducer.KIND,
                 ZigHealProducer.KIND, ZigPvpProducer.KILL, ZigPvpProducer.ASSIST, ZigPvpProducer.BOUNTY,
                 ZigPlayerDeathProducer.KIND, ZigFallDamageProducer.KIND,
                 ZigConsumeItemProducer.KIND, ZigTravelDistanceProducer.KIND_SPRINT,
