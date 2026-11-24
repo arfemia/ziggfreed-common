@@ -53,6 +53,7 @@ import com.ziggfreed.common.track.pick.TrackPickConfig;
 import com.ziggfreed.common.track.pick.TrackPickOwnerLayers;
 import com.ziggfreed.common.track.pick.TrackPickRespecAsset;
 import com.ziggfreed.common.track.pick.TrackPickRespecConfig;
+import com.ziggfreed.common.track.prestige.PrestigeBootstrap;
 import com.ziggfreed.common.track.price.TrackPriceAsset;
 import com.ziggfreed.common.track.price.TrackPriceConfig;
 import com.ziggfreed.common.track.price.TrackPriceOwnerLayers;
@@ -114,6 +115,9 @@ public final class TrackBootstrap {
         // The boosts: the Boost gain factor, their tiles, the native ZigBoost Type, the server's boosts read back at
         // boot and /zigboost (their two stores are registered with the other framework stores).
         BoostBootstrap.install(plugin);
+        // Prestige's surfaces: each player's highest mark (menus, leaderboards, the nameplate) and the notice when a
+        // climb reaches the level of its next prestige.
+        PrestigeBootstrap.install(plugin);
     }
 
     /**

@@ -146,6 +146,7 @@ Every field is optional and defaults to `null` unless its Default column reads *
 | `Resets` | [Resets](#field-trackasset-prestige-resets) | `null` | Which picks a Remember or Clear prestige resets, kind by kind (a pick names its kind in its own ResetsAs): the ones it resets follow Build, the others stay exactly as they are. Under a Keep build nothing resets, whatever this says. Each leaf left out keeps its default: the tree's picks and Techniques reset, the Mastery row, what a trainer taught and learned abilities stay. |
 | `GainPercent` | `double` | `null` | What a player who has prestiged this track earns on top of every gain on it, as a percent: the same after one prestige or ten. 0 when unauthored, which pays nothing extra. It runs as the Prestige gain factor, so the track's Gain.Factors must name Prestige, unless InBoostCap puts it with the boosts. |
 | `InBoostCap` | `boolean` | `null` | True counts GainPercent as one more boost: the Boost factor adds it to the boosts it sums, under the boosts' cap, and the Prestige factor pays nothing of its own. False, or unauthored, pays it as its own factor, outside the cap. |
+| `Titles` | `boolean` | `null` | Whether each prestige rank of this track earns a title of its own ("Mining Prestige III"), kept secret until earned, for as many ranks as the track settings' Prestige.TitleRanks says. True when unauthored. |
 
 <a id="field-trackasset-unlocks-item"></a>
 ### TrackAsset.Unlocks[]
@@ -345,6 +346,7 @@ Every field is optional and defaults to `null` unless its Default column reads *
 | `Tags` | map of array of `string` | `null` | Tags are a general way to describe an asset that can be interpreted by other systems in a way they see fit.<br><br>For example you could tag something with a **Material** tag with the values **Solid** and **Stone**, And another single tag **Ore**.<br><br>Tags will be expanded into a single list of tags automatically. Using the above example with **Material** and **Ore** the end result would be the following list of tags: **Ore**, **Material**, **Solid**, **Stone**, **Material=Solid** and **Material=Stone**. |
 | `Idle` | [Idle](#field-tracksettingsasset-idle) | `null` | When a player counts as idle: after this long without moving, looking around or using anything, every track whose Gain.Factors names Idle (every track that writes no Factors list does) pays them nothing, until they move again. |
 | `Sources` | [Sources](#field-tracksettingsasset-sources) | `null` | How the track sources pay a moment several of them match: the default for every source in an Exclusive group that writes no EveryMatch of its own. |
+| `Prestige` | [Prestige](#field-tracksettingsasset-prestige) | `null` | How a prestige rank looks wherever it is shown, the same for every track: its colour, the mark beside a player's name on their nameplate, and how many ranks of a track earn a title of their own. Whether and how often a track prestiges is the track's own Prestige group. |
 
 <a id="field-tracksettingsasset-idle"></a>
 ### TrackSettingsAsset.Idle
@@ -359,6 +361,15 @@ Every field is optional and defaults to `null` unless its Default column reads *
 | Key | Type | Default | Documentation |
 |---|---|---|---|
 | `EveryMatch` | `boolean` | `null` | When one moment matches the rows of several sources in one Exclusive group (a log two tracks' sources both list): true pays every source that matches, false pays only the most specific match. A source's own EveryMatch wins. Unauthored means false. |
+<a id="field-tracksettingsasset-prestige"></a>
+### TrackSettingsAsset.Prestige
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `Enabled` | `boolean` | `null` | Whether any track prestiges on this server. False stops every prestige at once, whatever each track's own Prestige group says, and keeps every rank already earned, its badge and its title. True when unauthored. |
+| `Colours` | array of `string` | `null` | The colour each prestige rank is shown in, in rank order, each a #rrggbb: the first for rank 1, the second for rank 2, and the last for every rank past the list. An entry that is no colour reads as gold. |
+| `Nameplate` | `boolean` | `null` | Whether a player who has prestiged shows their highest rank as a numeral beside their name on their nameplate ("Name [III]"). The game draws a nameplate in one plain colour, so the rank's colour shows only in menus. True when unauthored. |
+| `TitleRanks` | `integer` | `null` | How many ranks of a track earn a title of their own (a track whose Prestige.Titles is on): a player who prestiged it three times holds its titles for ranks 1, 2 and 3. A rank past this earns no further title. 10 when unauthored; 0 earns none. |
 
 <a id="type-tracklamp"></a>
 ## TrackLamp

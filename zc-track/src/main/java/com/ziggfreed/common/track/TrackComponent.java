@@ -43,7 +43,8 @@ import com.ziggfreed.common.util.SafeLog;
  * a pick id once for each take, so a pick taken three times is in it three times and its count is read off it),
  * {@code Remembered} (what a Remember prestige put aside: its {@code Choices} and its {@code Takes} in order),
  * {@code Loadouts} (each saved build: its {@code Slot}, {@code Choices} and {@code Order}, as the picks in use write
- * them) and {@code Active} (the saved build the picks in use came from). The player's own boosts ride beside the
+ * them) and {@code Active} (the saved build the picks in use came from). {@code PrestigedFrom} is the highest value a
+ * prestige started the climb again from, absent until its first prestige. The player's own boosts ride beside the
  * climbs ({@code Boosts}: each running start and each wait before the next start of a boost), absent when they hold
  * none, so a save from before boosts reads as none held; and so do the faces they hold in their stances
  * ({@code Stances}: each row's stance, slot and face), absent when they hold none. A save carrying {@code Stances} read
@@ -209,7 +210,7 @@ public final class TrackComponent implements Component<EntityStore> {
             TrackRecord record = new TrackRecord(entry.value == null ? 0L : entry.value,
                     entry.fraction == null ? 0.0 : entry.fraction, entry.best == null ? 0 : entry.best,
                     entry.prestige == null ? 0 : entry.prestige, paid, entry.rested == null ? 0L : entry.rested,
-                    BuildSave.read(entry.build));
+                    BuildSave.read(entry.build), entry.prestigedFrom == null ? 0L : entry.prestigedFrom);
             keep(TrackKey.normalize(entry.namespace), TrackKey.normalize(entry.track),
                     TrackKey.normalize(entry.run), record);
         }
@@ -487,6 +488,7 @@ public final class TrackComponent implements Component<EntityStore> {
         @Nullable Map<String, Integer> paidThrough;
         @Nullable Long rested;
         @Nullable BuildSave build;
+        @Nullable Long prestigedFrom;
 
         static final BuilderCodec<Entry> CODEC = BuilderCodec.builder(Entry.class, Entry::new)
                 .append(new KeyedCodec<>("Track", Codec.STRING, false), (o, v) -> o.track = v, o -> o.track)
@@ -514,6 +516,10 @@ public final class TrackComponent implements Component<EntityStore> {
                 // The picks made on the climb, every one of them in this one leaf.
                 .append(new KeyedCodec<>("Build", BuildSave.CODEC, false), (o, v) -> o.build = v, o -> o.build)
                 .add()
+                // The highest value a prestige started the climb again from, absent when it never prestiged.
+                .append(new KeyedCodec<>("PrestigedFrom", Codec.LONG, false), (o, v) -> o.prestigedFrom = v,
+                        o -> o.prestigedFrom)
+                .add()
                 .build();
 
         Entry() {
@@ -537,6 +543,7 @@ public final class TrackComponent implements Component<EntityStore> {
                 e.paidThrough = new LinkedHashMap<>(new TreeMap<>(record.paid()));
             }
             e.build = BuildSave.of(record.picks());
+            e.prestigedFrom = record.prestigedFrom() == 0L ? null : record.prestigedFrom();
             return e;
         }
     }

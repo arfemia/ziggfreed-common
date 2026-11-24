@@ -9,6 +9,8 @@ import com.ziggfreed.common.loot.reward.RewardChips;
 import com.ziggfreed.common.loot.reward.RewardKinds;
 import com.ziggfreed.common.objectives.title.command.ZigTitleCommand;
 import com.ziggfreed.common.objectives.title.page.TitleDestinations;
+import com.ziggfreed.common.playerdata.ZigPlayerRecordsRestoredEvent;
+import com.ziggfreed.common.track.event.ZigTrackChangedEvent;
 import com.ziggfreed.common.ui.name.PlayerDisplayNames;
 import com.ziggfreed.common.util.SafeLog;
 
@@ -18,7 +20,8 @@ import com.ziggfreed.common.util.SafeLog;
  * {@code Title} reward kind, its chip reading and the {@code /zigtitle} family, the two
  * title factors ({@link TitleFactors}), the login payout of changes queued for offline players
  * ({@link TitleQueue}) one beat before the login pass that hands over the titles earned achievements
- * and collected quests owe ({@link TitleBackfill}), the titles' contribution to the display-name seam, so a menu shows a
+ * and collected quests owe ({@link TitleBackfill}), a title per prestige rank of each track landing with its prestige
+ * and handed over again at each ready ({@link PrestigeTitles}), the titles' contribution to the display-name seam, so a menu shows a
  * player's title beside their name, and the chat listener ({@link TitleChat}), which shows it in chat
  * only while a server owner switches that on. This module hosts it because it sees every end being
  * joined (the record, the reward vocabulary, the notice engine). Registration only:
@@ -67,6 +70,16 @@ public final class TitleBootstrap {
         } catch (Throwable t) {
             SafeLog.warn("[title] could not register the login title pass; a title an earned achievement"
                     + " owes waits for the next boot", t);
+        }
+        try {
+            plugin.getEventRegistry().registerGlobal(EventPriority.LATE, PlayerReadyEvent.class,
+                    PrestigeTitles::onPlayerReady);
+            plugin.getEventRegistry().registerGlobal(ZigTrackChangedEvent.class, PrestigeTitles::onTrackChanged);
+            plugin.getEventRegistry().registerGlobal(ZigPlayerRecordsRestoredEvent.class,
+                    PrestigeTitles::onRecordsRestored);
+        } catch (Throwable t) {
+            SafeLog.warn("[title] could not register the prestige titles; a prestige pays its title at the next"
+                    + " boot", t);
         }
         try {
             PlayerDisplayNames.contribute(TitleDisplay.OWNER, TitleDisplay.ORDER, TitleDisplay.contribution());

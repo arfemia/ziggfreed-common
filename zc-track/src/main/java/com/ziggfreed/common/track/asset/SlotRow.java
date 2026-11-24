@@ -173,45 +173,7 @@ public final class SlotRow {
                 return 0;
             }
         }
-        int value = 0;
-        for (int i = 0; i < text.length(); i++) {
-            int here = numeral(text.charAt(i));
-            if (here == 0) {
-                return 0;
-            }
-            int next = i + 1 < text.length() ? numeral(text.charAt(i + 1)) : 0;
-            value += here < next ? -here : here;
-        }
-        return value > 0 && value < 4000 && roman(value).equals(text) ? value : 0;
-    }
-
-    private static int numeral(char c) {
-        return switch (c) {
-            case 'I' -> 1;
-            case 'V' -> 5;
-            case 'X' -> 10;
-            case 'L' -> 50;
-            case 'C' -> 100;
-            case 'D' -> 500;
-            case 'M' -> 1000;
-            default -> 0;
-        };
-    }
-
-    /** {@code value} (1 to 3999) as the usual Roman numeral, upper case. */
-    @Nonnull
-    private static String roman(int value) {
-        int[] amounts = {1000, 900, 500, 400, 100, 90, 50, 40, 10, 9, 5, 4, 1};
-        String[] words = {"M", "CM", "D", "CD", "C", "XC", "L", "XL", "X", "IX", "V", "IV", "I"};
-        StringBuilder out = new StringBuilder();
-        int left = value;
-        for (int i = 0; i < amounts.length; i++) {
-            while (left >= amounts[i]) {
-                out.append(words[i]);
-                left -= amounts[i];
-            }
-        }
-        return out.toString();
+        return RomanNumerals.parse(text);
     }
 
     /**

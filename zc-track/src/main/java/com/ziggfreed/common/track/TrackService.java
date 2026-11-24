@@ -523,8 +523,10 @@ public final class TrackService {
      * clears them; every other pick ({@code PickService.keptThroughPrestige}: by default the Mastery row, what a
      * trainer taught and learned abilities) stays under every build, held by design even when a gate it once met (a
      * branch's points) no longer is: nothing re-gates it, at the rebuild or after. The Resets group governs a
-     * prestige alone; a respec clears every pick but what a trainer taught. Then the player's grants are rebuilt and
-     * the track's undo window closes ({@code PickService.prestiged}). On the live subject's own thread.
+     * prestige alone; a respec clears every pick but what a trainer taught. The value the climb stood at is kept as
+     * its {@code prestigedFrom} (the highest of every prestige's), for a consumer that keeps a copy of the climb for a
+     * build knowing no prestige. Then the player's grants are rebuilt and the track's undo window closes
+     * ({@code PickService.prestiged}). On the live subject's own thread.
      */
     @Nonnull
     public static Result prestige(@Nonnull TrackKey key, @Nonnull String source) {
@@ -539,7 +541,7 @@ public final class TrackService {
         }
         TrackAsset track = def.asset();
         int done = before.prestige();
-        if (track.isDerived() || !track.prestiges() || done >= track.prestigeRanks()) {
+        if (track.isDerived() || !track.prestigeOpen() || done >= track.prestigeRanks()) {
             return Result.of(Status.NOT_ALLOWED);
         }
         int level = def.level(before);
@@ -547,6 +549,7 @@ public final class TrackService {
             return Result.of(Status.NOT_READY);
         }
         TrackRecord after = before.withBest(def.best(before)).withValue(def.start(), 0.0).withPrestige(done + 1)
+                .withPrestigedFrom(Math.max(before.prestigedFrom(), before.value()))
                 .withPicks(before.picks().afterPrestige(def.prestigeBuild(), PickService.keptThroughPrestige(def)));
         Result result = commit(store, key, def, before, after, source, liveRef(key), Double.NaN);
         UUID playerId = key.playerId();
@@ -635,6 +638,26 @@ public final class TrackService {
         }
         GateEpochs.bumpPlayer(key.playerId());
         return true;
+    }
+
+    /**
+     * Put {@code key}'s {@code prestigedFrom} (the value a prestige started the climb again from) at {@code value}, 0
+     * or more: a migration's silent move of it, for a consumer that keeps a copy of the climb for a build knowing no
+     * prestige and found that copy moved there (XP earned on the older build while the player was back on it), so the
+     * copy and the climb keep agreeing. No reading moves (the level, best and prestige count stand), so nothing is paid,
+     * announced or mirrored. On the live subject's own thread.
+     *
+     * @return true when it moved
+     */
+    public static boolean setPrestigedFrom(@Nonnull TrackKey key, long value) {
+        TrackDef def = def(key.track());
+        TrackStore store = def == null ? null : TrackStores.forKey(key);
+        TrackRecord before = store == null ? null : store.get(key);
+        if (before == null) {
+            return false;
+        }
+        TrackRecord after = before.withPrestigedFrom(value);
+        return !after.equals(before) && store.put(key, after);
     }
 
     /**

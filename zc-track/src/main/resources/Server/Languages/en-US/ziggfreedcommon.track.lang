@@ -399,6 +399,87 @@ form.settings.idle.hint = After this many minutes without moving, looking around
 form.settings.heading.sources = Sources that share a moment
 form.settings.everymatch = Every match pays
 form.settings.everymatch.hint = When one block, catch or hit matches XP rows in several skills that share a group (a log two skills both list): on pays every skill that lists it, off pays only the one whose row names it most closely. A source can say otherwise on the XP Sources screen.
+form.settings.heading.prestige = Prestige ranks
+form.settings.prestige.note = Prestige for every track at once, and how a rank looks. Whether one track prestiges, and what a prestige keeps, is on the Prestige screen.
+form.settings.prestige.enabled = Prestige on
+form.settings.prestige.enabled.hint = Off stops every prestige on this server, whatever each track says. Ranks already earned keep their extra gain, badge and title.
+form.settings.prestige.colours = Rank colours
+form.settings.prestige.colours.hint = The colour of each rank in menus, as #rrggbb, split by commas: the first is rank 1, and the last is every rank past the list.
+form.settings.prestige.nameplate = Rank on nameplates
+form.settings.prestige.nameplate.hint = On shows a prestiged player's highest rank beside their name above their head, as a numeral such as [III]. Off shows the name alone.
+form.settings.prestige.titles = Ranks with a title
+form.settings.prestige.titles.hint = How many ranks of a track earn a title of their own. A rank past this earns none. 0 earns no titles.
+# The Prestige screen on the owner menu (OwnerForms/Track_Prestige.json), which edits tracks.json one track at a time.
+form.prestige.title = Prestige
+form.prestige.desc = Whether each track can be started again near its top, what that keeps and what it pays. Pick a track to change it.
+form.prestige.heading.when = When
+form.prestige.when.note = A player prestiges at a trainer who teaches the track. The first prestige asks the starting level plus 1, the second plus 2, and so on.
+form.prestige.ranks = Times allowed
+form.prestige.ranks.hint = How many times a player may prestige this track. 0 turns prestige off for it.
+form.prestige.unlimited = No limit
+form.prestige.unlimited.hint = On lets a player prestige as often as they like, whatever the number above says.
+form.prestige.base = Starting level
+form.prestige.base.hint = The first prestige asks this level plus 1. Keep it under the track's top level, or nobody can prestige. For a reputation, write the level of its top rank.
+form.prestige.heading.picks = What a prestige keeps
+form.prestige.picks.note = Keep leaves every pick exactly as it is, whatever the switches below say. Remember and Clear reset only what the switches below turn on, and everything else stays.
+form.prestige.build = Picks after a prestige
+form.prestige.build.hint = Left empty, the track's category decides: combat keeps, gathering and crafting remember.
+form.prestige.build.keep = Keep everything
+form.prestige.build.remember = Remember, offered again while climbing back
+form.prestige.build.clear = Clear for a fresh choice
+form.prestige.resets.picks = Reset tree picks
+form.prestige.resets.picks.hint = On resets the picks bought with the track's points. On when left empty.
+form.prestige.resets.techniques = Reset Techniques
+form.prestige.resets.techniques.hint = On resets Techniques. A Technique comes back only when the player buys it again. On when left empty.
+form.prestige.resets.trainer = Reset what a trainer taught
+form.prestige.resets.trainer.hint = On resets what a trainer taught that is no other kind. Off when left empty.
+form.prestige.resets.abilities = Reset learned abilities
+form.prestige.resets.abilities.hint = On resets learned abilities. Off when left empty.
+form.prestige.resets.mastery = Reset the Mastery row
+form.prestige.resets.mastery.hint = On resets the Mastery row. Off when left empty.
+form.prestige.heading.pays = What a prestige pays
+form.prestige.gain = Extra gain
+form.prestige.gain.hint = How much more a prestiged player gains on this track, as a percent, the same after one prestige or ten. 0 pays nothing extra.
+form.prestige.boost_cap = Count it as a boost
+form.prestige.boost_cap.hint = On counts the extra gain as one more boost, under the boosts' cap. Off pays it on top, past the cap.
+form.prestige.titles = A title per rank
+form.prestige.titles.hint = On gives a title of its own for each rank, kept secret until earned, for as many ranks as Track Settings says.
+# A prestige rank as every surface shows it. In prestige.badge and prestige.mark {0} is the rank as a numeral (III); in
+# prestige.name {0} is the player's name and {1} their mark; in prestige.ready {0} is the track; in prestige.next_at {0}
+# is the level the next prestige needs.
+prestige.badge = Prestige {0}
+prestige.mark = [{0}]
+prestige.name = {0} {1}
+prestige.ready = Prestige ready: see a trainer who teaches {0}
+prestige.next_at = Prestige at level {0, number}
+# What a prestige does, line by line, on a trainer's prestige and a skill's tile. In prestige.line.restart {0} is the
+# track; in prestige.line.gain {0} is the percent more every gain on it pays and {1} the track; in prestige.line.badge
+# {0} is the rank's badge.
+prestige.line.restart = Your level on {0} starts again from the bottom, and you climb it again.
+prestige.line.best = Your best level stays, so nothing it opened locks again and no level reward pays twice.
+prestige.line.keep_all = Every pick you made stays as it is.
+prestige.line.picks.remember = Your tree picks are put aside. As you climb back, each one is offered to you again.
+prestige.line.picks.clear = Your tree picks are cleared, so you can choose again.
+prestige.line.picks.kept = Your tree picks stay as they are.
+prestige.line.techniques.remember = Your Techniques are put aside. Buy one again when you want it back.
+prestige.line.techniques.clear = Your Techniques are cleared. Buy one again when you want it back.
+prestige.line.techniques.kept = Your Techniques stay.
+prestige.line.trainerpicks.remember = What a trainer taught you is put aside until you learn it again.
+prestige.line.trainerpicks.clear = What a trainer taught you is cleared.
+prestige.line.trainerpicks.kept = What a trainer taught you stays.
+prestige.line.abilities.remember = Your learned abilities are put aside until you learn them again.
+prestige.line.abilities.clear = Your learned abilities are cleared.
+prestige.line.abilities.kept = Your learned abilities stay.
+prestige.line.mastery.remember = Your Mastery row is put aside until you take it again.
+prestige.line.mastery.clear = Your Mastery row is cleared.
+prestige.line.mastery.kept = Your Mastery row stays.
+prestige.line.gain = From then on you gain {0, number}% more on {1}.
+prestige.line.badge = You earn the {0} badge.
+prestige.line.title = You earn a title for this rank too.
+# The notice when a climb reaches the level its next prestige needs (FeedbackMoments/Track_Prestige_Ready.json): {0} is
+# the track in the title and the rank as a numeral in the text.
+feedback.prestige_ready.title = {0} can prestige
+feedback.prestige_ready.text = Prestige {0} is ready. A trainer who teaches it starts your climb again, and your best level and all it opened stay.
 form.sources.title = XP Sources
 form.sources.desc = What each moment pays onto a track: blocks broken, creatures killed, hits, placements. Pick one to change it.
 form.sources.on = On

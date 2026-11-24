@@ -2,6 +2,7 @@ package com.ziggfreed.common.objectives.title;
 
 import java.util.Locale;
 
+import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.hypixel.hytale.assetstore.AssetExtraInfo;
@@ -81,6 +82,22 @@ public final class TitleAsset implements JsonAssetWithMap<String, DefaultAssetMa
             .build();
 
     public TitleAsset() {
+    }
+
+    /**
+     * Java-side factory for a title a module derives in code from assets of its own (a track's prestige ranks,
+     * {@code PrestigeTitles}): its id (lower-cased, as a file name would be), what names it, its picker order and
+     * whether it stays a secret until earned. Sets the same fields the codec fills, so an owner entry in
+     * {@code titles.json} retunes it leaf by leaf.
+     */
+    @Nonnull
+    public static TitleAsset of(@Nonnull String id, @Nullable ContentTextAsset text, int order, boolean hidden) {
+        TitleAsset a = new TitleAsset();
+        a.id = id.trim().toLowerCase(Locale.ROOT);
+        a.text = text;
+        a.order = order;
+        a.hidden = hidden;
+        return a;
     }
 
     @Override

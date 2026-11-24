@@ -16,6 +16,11 @@ factor.title_shown = a title shown beside your name
 unlocked = Title unlocked: {0}
 unlocked_hint = Choose the title you show in Settings, under Title.
 
+# The title each prestige rank of a track pays (PrestigeTitles): {0} is the track's name and {1} the rank as a
+# numeral, such as III.
+prestige.name = {0} Prestige {1}
+prestige.flavor = Prestiged {0} to rank {1}.
+
 # The title picker (/zigtitle open). In preview, {0} is the player's name as menus show it, title
 # included; in shown, {0} is the title's name. subtitle_chat stands in for subtitle on a server that
 # shows titles in chat too.

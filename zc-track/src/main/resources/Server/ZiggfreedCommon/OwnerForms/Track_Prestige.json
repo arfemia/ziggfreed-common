@@ -1,0 +1,51 @@
+{
+  "$Comment": "The in-game screen for prestige, on the owner menu (/zigadmin): one row per track that sits in a category (every skill, reputation and other track a mod adds; a template other tracks take as their Parent writes no category and is left out, since an entry for it reaches no track under it), each opening whether and how often it prestiges, the level the first prestige asks, what a prestige does to the picks made on it, kind by kind, the extra a prestiged climb earns and whether each rank pays a title, every setting saved straight into mods/ziggfreedcommon/tracks.json under that track's id, beside the value it has without your file. How a rank looks on every track (its colour, the nameplate mark, how many ranks pay a title) is the Track Settings screen. Every word is a key of ziggfreedcommon.track.lang. Retune this screen (its place on the menu, a bound) in mods/ziggfreedcommon/owner-forms.json under the id Track_Prestige.",
+  "Title": "ziggfreedcommon.track.form.prestige.title",
+  "Description": "ziggfreedcommon.track.form.prestige.desc",
+  "Icon": "Rock_Crystal_Iridescent_Small",
+  "Section": "ziggfreedcommon",
+  "Order": 79,
+  "File": "ziggfreedcommon/tracks.json",
+  "Entries": { "Having": "Category", "Name": "Text.TitleKey", "Remove": false },
+  "Sections": [
+    {
+      "Heading": "ziggfreedcommon.track.form.prestige.heading.when",
+      "Note": "ziggfreedcommon.track.form.prestige.when.note",
+      "Fields": [
+        { "Path": "Prestige.Ranks", "Kind": "Whole", "Label": "ziggfreedcommon.track.form.prestige.ranks", "Hint": "ziggfreedcommon.track.form.prestige.ranks.hint", "Min": 0, "Max": 1000 },
+        { "Path": "Prestige.Unlimited", "Kind": "Switch", "Label": "ziggfreedcommon.track.form.prestige.unlimited", "Hint": "ziggfreedcommon.track.form.prestige.unlimited.hint" },
+        { "Path": "Prestige.Base", "Kind": "Whole", "Label": "ziggfreedcommon.track.form.prestige.base", "Hint": "ziggfreedcommon.track.form.prestige.base.hint", "Min": 0, "Max": 100000 }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.track.form.prestige.heading.picks",
+      "Note": "ziggfreedcommon.track.form.prestige.picks.note",
+      "Fields": [
+        {
+          "Path": "Prestige.Build",
+          "Kind": "Choice",
+          "Label": "ziggfreedcommon.track.form.prestige.build",
+          "Hint": "ziggfreedcommon.track.form.prestige.build.hint",
+          "Choices": [
+            { "Value": "Keep", "Label": "ziggfreedcommon.track.form.prestige.build.keep" },
+            { "Value": "Remember", "Label": "ziggfreedcommon.track.form.prestige.build.remember" },
+            { "Value": "Clear", "Label": "ziggfreedcommon.track.form.prestige.build.clear" }
+          ]
+        },
+        { "Path": "Prestige.Resets.Picks", "Kind": "Switch", "Label": "ziggfreedcommon.track.form.prestige.resets.picks", "Hint": "ziggfreedcommon.track.form.prestige.resets.picks.hint" },
+        { "Path": "Prestige.Resets.Techniques", "Kind": "Switch", "Label": "ziggfreedcommon.track.form.prestige.resets.techniques", "Hint": "ziggfreedcommon.track.form.prestige.resets.techniques.hint" },
+        { "Path": "Prestige.Resets.TrainerPicks", "Kind": "Switch", "Label": "ziggfreedcommon.track.form.prestige.resets.trainer", "Hint": "ziggfreedcommon.track.form.prestige.resets.trainer.hint" },
+        { "Path": "Prestige.Resets.Abilities", "Kind": "Switch", "Label": "ziggfreedcommon.track.form.prestige.resets.abilities", "Hint": "ziggfreedcommon.track.form.prestige.resets.abilities.hint" },
+        { "Path": "Prestige.Resets.Mastery", "Kind": "Switch", "Label": "ziggfreedcommon.track.form.prestige.resets.mastery", "Hint": "ziggfreedcommon.track.form.prestige.resets.mastery.hint" }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.track.form.prestige.heading.pays",
+      "Fields": [
+        { "Path": "Prestige.GainPercent", "Kind": "Number", "Label": "ziggfreedcommon.track.form.prestige.gain", "Hint": "ziggfreedcommon.track.form.prestige.gain.hint", "Min": 0, "Max": 1000 },
+        { "Path": "Prestige.InBoostCap", "Kind": "Switch", "Label": "ziggfreedcommon.track.form.prestige.boost_cap", "Hint": "ziggfreedcommon.track.form.prestige.boost_cap.hint" },
+        { "Path": "Prestige.Titles", "Kind": "Switch", "Label": "ziggfreedcommon.track.form.prestige.titles", "Hint": "ziggfreedcommon.track.form.prestige.titles.hint" }
+      ]
+    }
+  ]
+}

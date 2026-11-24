@@ -29,6 +29,34 @@
           "Kind": "Switch",
           "Label": "ziggfreedcommon.track.form.settings.everymatch",
           "Hint": "ziggfreedcommon.track.form.settings.everymatch.hint"
+      "Heading": "ziggfreedcommon.track.form.settings.heading.prestige",
+      "Note": "ziggfreedcommon.track.form.settings.prestige.note",
+      "Fields": [
+        {
+          "Path": "Prestige.Enabled",
+          "Kind": "Switch",
+          "Label": "ziggfreedcommon.track.form.settings.prestige.enabled",
+          "Hint": "ziggfreedcommon.track.form.settings.prestige.enabled.hint"
+        },
+        {
+          "Path": "Prestige.Colours",
+          "Kind": "List",
+          "Label": "ziggfreedcommon.track.form.settings.prestige.colours",
+          "Hint": "ziggfreedcommon.track.form.settings.prestige.colours.hint"
+        },
+        {
+          "Path": "Prestige.Nameplate",
+          "Kind": "Switch",
+          "Label": "ziggfreedcommon.track.form.settings.prestige.nameplate",
+          "Hint": "ziggfreedcommon.track.form.settings.prestige.nameplate.hint"
+        },
+        {
+          "Path": "Prestige.TitleRanks",
+          "Kind": "Whole",
+          "Label": "ziggfreedcommon.track.form.settings.prestige.titles",
+          "Hint": "ziggfreedcommon.track.form.settings.prestige.titles.hint",
+          "Min": 0,
+          "Max": 100
         }
       ]
     }

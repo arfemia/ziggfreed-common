@@ -14,10 +14,9 @@ import com.ziggfreed.common.track.TrackKey;
 import com.ziggfreed.common.track.TrackReading;
 import com.ziggfreed.common.track.TrackService;
 import com.ziggfreed.common.track.TrackText;
-import com.ziggfreed.common.track.asset.PrestigeBuild;
-import com.ziggfreed.common.track.asset.PrestigeReset;
 import com.ziggfreed.common.track.asset.TrackAsset;
 import com.ziggfreed.common.track.pick.PickService;
+import com.ziggfreed.common.track.prestige.PrestigeText;
 import com.ziggfreed.common.track.pick.TrackPicks;
 import com.ziggfreed.common.ui.kit.ActionLook;
 import com.ziggfreed.common.ui.kit.ActionSlot;
@@ -75,7 +74,7 @@ final class ClimbServices {
     @Nonnull
     private static List<TrainerEntry> prestige(@Nonnull TrainerAt at, @Nonnull TrackDef track) {
         TrackAsset asset = track.asset();
-        if (asset.isDerived() || !asset.prestiges()) {
+        if (asset.isDerived() || !asset.prestigeOpen()) {
             return List.of();
         }
         TrackReading reading = TrackService.read(TrackKey.player(at.playerId(), asset.getId()));
@@ -97,7 +96,7 @@ final class ClimbServices {
         DetailView page = new DetailView(picture, title, name, null, List.of(), null, null, null,
                 TrainerText.line("service.prestige.lead", name),
                 List.of(new DetailBlock("changes", TrainerText.line("service.prestige.block"), null,
-                        prestigeLines(track, name))),
+                        prestigeLines(track, done + 1))),
                 List.of(action), null);
         String trackId = asset.getId();
         return List.of(TrainerEntry.confirmed(row, page, pressed -> startAgain(pressed, trackId),
@@ -105,27 +104,16 @@ final class ClimbServices {
     }
 
     /**
-     * What a prestige of {@code track} changes: the best level kept; the tree's picks as its {@code Prestige.Build}
-     * says when its {@code Prestige.Resets} resets them, else kept, and what a trainer taught kept beside them while
-     * the Resets keeps it; the gain a prestiged climb earns on top.
+     * What a prestige of {@code track} to rank {@code rank} changes, in zc-track's shared words
+     * ({@code PrestigeText.lines}, the same a consumer's tile and the ready notice read): what starts again and what
+     * stays, each kind of pick the track holds as its {@code Prestige.Build} and {@code Prestige.Resets} say (Keep
+     * wins, R895), the gain a prestiged climb earns on top and what the rank pays.
      */
     @Nonnull
-    private static List<DetailLine> prestigeLines(@Nonnull TrackDef track, @Nonnull Message name) {
+    private static List<DetailLine> prestigeLines(@Nonnull TrackDef track, int rank) {
         List<DetailLine> lines = new ArrayList<>();
-        lines.add(DetailLine.of(Picture.NONE, TrainerText.line("service.prestige.line.best")));
-        PrestigeBuild build = track.asset().prestigeResets(PrestigeReset.PICKS) ? track.prestigeBuild()
-                : PrestigeBuild.KEEP;
-        switch (build) {
-            case REMEMBER -> lines.add(DetailLine.of(Picture.NONE, TrainerText.line("service.prestige.line.remember")));
-            case CLEAR -> lines.add(DetailLine.of(Picture.NONE, TrainerText.line("service.prestige.line.clear")));
-            default -> lines.add(DetailLine.of(Picture.NONE, TrainerText.line("service.prestige.line.keep")));
-        }
-        if (build != PrestigeBuild.KEEP && !track.asset().prestigeResets(PrestigeReset.TRAINER_PICKS)) {
-            lines.add(DetailLine.of(Picture.NONE, TrainerText.line("service.prestige.line.taught")));
-        }
-        double percent = track.asset().prestigeGainPercent();
-        if (percent > 0.0) {
-            lines.add(DetailLine.of(Picture.NONE, TrainerText.line("service.prestige.line.gain", percent, name)));
+        for (Message line : PrestigeText.lines(track, rank)) {
+            lines.add(DetailLine.of(Picture.NONE, line));
         }
         return lines;
     }

@@ -139,6 +139,21 @@ class PickTreeTest {
     }
 
     /**
+     * R895, Keep wins: under a Keep prestige nothing moves, even where the track's Resets would reset every kind of
+     * pick (a {@code kept} that keeps nothing), so a slot chosen, a take and what an earlier prestige set aside all stay.
+     */
+    @Test
+    void aKeepPrestigeMovesNothingWhateverResetsSays() {
+        PickState state = PickState.EMPTY.withTakes("Your_Footing", 2).withTakes("Your_Technique", 1)
+                .withChoice("Your_Lines/Core/2", List.of("Your_Edge"))
+                .withRememberedTakes(List.of("Your_Stride"));
+        assertEquals(state, state.afterPrestige(PrestigeBuild.KEEP, id -> false),
+                "every pick, choice and set-aside take stays under Keep");
+        assertEquals(0, state.afterPrestige(PrestigeBuild.CLEAR, id -> false).takesOf("Your_Footing"),
+                "the same Resets under Clear does reset them");
+    }
+
+    /**
      * A swap away writes the build in use back over the build it came from. After a partial load (a lower climb after
      * a prestige, points not yet back, a pick switched off) the picks in use are fewer than the build: the build
      * stays whole, every saved pick in its place, and what was picked since the load joins its end.

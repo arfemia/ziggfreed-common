@@ -1,6 +1,7 @@
 package com.ziggfreed.common.track.gain;
 
 import java.nio.file.Path;
+import java.util.Locale;
 import java.util.Map;
 
 import javax.annotation.Nonnull;
@@ -25,6 +26,10 @@ import com.ziggfreed.common.util.OwnerFiles;
  * nothing, and whether a moment several sources of one exclusive group match pays every match or only the best
  * ({@code Sources.EveryMatch}, a source's own winning). The FILE NAME is the record's id, and the record every gain
  * reads is {@value #SHARED_ID}.
+ * The server's one word on how every track's gains are paid, beside what each track's own file says: when a
+ * player counts as idle ({@code Idle.Minutes}), after which the {@value GainFactors#IDLE} factor pays a track naming it
+ * nothing; and how a prestige rank looks on every track ({@code Prestige}: its colour, the nameplate mark, how many ranks
+ * earn a title). The FILE NAME is the record's id, and the record every gain reads is {@value #SHARED_ID}.
  *
  * <p>Authored at {@code Server/ZiggfreedCommon/TrackSettings/Default.json}, which this library ships; a pack's same-id
  * file wins by pack order, and the owner layer is {@code mods/ziggfreedcommon/track-settings.json} (the owner menu's
@@ -52,6 +57,7 @@ public final class TrackSettingsAsset implements JsonAssetWithMap<String, Defaul
 
     @Nullable protected Idle idle;
     @Nullable protected Sources sources;
+    @Nullable protected Prestige prestige;
 
     public static final AssetBuilderCodec<String, TrackSettingsAsset> CODEC = AssetBuilderCodec.builder(
                     TrackSettingsAsset.class,
@@ -88,6 +94,55 @@ public final class TrackSettingsAsset implements JsonAssetWithMap<String, Defaul
                 .build();
 
         public Sources() {
+            .appendInherited(new KeyedCodec<>("Prestige", Prestige.CODEC, false),
+                    (a, v) -> a.prestige = v, a -> a.prestige, (a, p) -> a.prestige = p.prestige)
+            .documentation("How a prestige rank looks wherever it is shown, the same for every track: its colour, "
+                    + "the mark beside a player's name on their nameplate, and how many ranks of a track earn a "
+                    + "title of their own. Whether and how often a track prestiges is the track's own Prestige "
+                    + "group.").add()
+            .build();
+
+    /** The colour a rank is shown in when no {@code Prestige.Colours} entry reads: the kit's gold. */
+    public static final String DEFAULT_PRESTIGE_COLOUR = "#e6c34a";
+
+    /** How many ranks of a track earn a title of their own when {@code Prestige.TitleRanks} is unwritten. */
+    public static final int DEFAULT_TITLE_RANKS = 10;
+
+    /** The Prestige group: how a rank looks, the nameplate mark, and how many ranks earn a title. */
+    public static final class Prestige {
+
+        @Nullable protected Boolean enabled;
+        @Nullable protected String[] colours;
+        @Nullable protected Boolean nameplate;
+        @Nullable protected Integer titleRanks;
+
+        public static final BuilderCodec<Prestige> CODEC = BuilderCodec.builder(Prestige.class, Prestige::new)
+                .appendInherited(new KeyedCodec<>("Enabled", Codec.BOOLEAN, false),
+                        (o, v) -> o.enabled = v, o -> o.enabled, (o, p) -> o.enabled = p.enabled)
+                .metadata(EditorSchema.defaultValue(true))
+                .documentation("Whether any track prestiges on this server. False stops every prestige at once, "
+                        + "whatever each track's own Prestige group says, and keeps every rank already earned, its "
+                        + "badge and its title. True when unauthored.").add()
+                .appendInherited(new KeyedCodec<>("Colours", Codec.STRING_ARRAY, false),
+                        (o, v) -> o.colours = v, o -> o.colours, (o, p) -> o.colours = p.colours)
+                .documentation("The colour each prestige rank is shown in, in rank order, each a #rrggbb: the "
+                        + "first for rank 1, the second for rank 2, and the last for every rank past the list. An "
+                        + "entry that is no colour reads as gold.").add()
+                .appendInherited(new KeyedCodec<>("Nameplate", Codec.BOOLEAN, false),
+                        (o, v) -> o.nameplate = v, o -> o.nameplate, (o, p) -> o.nameplate = p.nameplate)
+                .metadata(EditorSchema.defaultValue(true))
+                .documentation("Whether a player who has prestiged shows their highest rank as a numeral beside "
+                        + "their name on their nameplate (\"Name [III]\"). The game draws a nameplate in one plain "
+                        + "colour, so the rank's colour shows only in menus. True when unauthored.").add()
+                .appendInherited(new KeyedCodec<>("TitleRanks", Codec.INTEGER, false),
+                        (o, v) -> o.titleRanks = v, o -> o.titleRanks, (o, p) -> o.titleRanks = p.titleRanks)
+                .metadata(EditorSchema.defaultValue((long) DEFAULT_TITLE_RANKS))
+                .documentation("How many ranks of a track earn a title of their own (a track whose Prestige.Titles "
+                        + "is on): a player who prestiged it three times holds its titles for ranks 1, 2 and 3. A "
+                        + "rank past this earns no further title. 10 when unauthored; 0 earns none.").add()
+                .build();
+
+        public Prestige() {
         }
     }
 
@@ -128,6 +183,51 @@ public final class TrackSettingsAsset implements JsonAssetWithMap<String, Defaul
      */
     public boolean everyMatch() {
         return sources != null && Boolean.TRUE.equals(sources.everyMatch);
+     * The colour prestige rank {@code rank} (1 for the first) is shown in, a {@code #rrggbb}: its {@code Prestige.Colours}
+     * entry, the last entry for a rank past the list, else {@link #DEFAULT_PRESTIGE_COLOUR}; an entry that is no colour
+     * reads as that default too.
+     */
+    @Nonnull
+    public String prestigeColour(int rank) {
+        String[] written = prestige == null ? null : prestige.colours;
+        if (written == null || written.length == 0) {
+            return DEFAULT_PRESTIGE_COLOUR;
+        }
+        String entry = written[Math.min(Math.max(1, rank), written.length) - 1];
+        return isColour(entry) ? entry.trim().toLowerCase(Locale.ROOT) : DEFAULT_PRESTIGE_COLOUR;
+    }
+
+    /** Does any track prestige on this server ({@code Prestige.Enabled})? True unless written false. */
+    public boolean prestigeEnabled() {
+        return prestige == null || prestige.enabled == null || prestige.enabled;
+    }
+
+    /** Does a prestiged player show their highest rank on their nameplate? True unless written false. */
+    public boolean prestigeNameplate() {
+        return prestige == null || prestige.nameplate == null || prestige.nameplate;
+    }
+
+    /** How many ranks of a track earn a title of their own, 0 or more ({@link #DEFAULT_TITLE_RANKS} unwritten). */
+    public int prestigeTitleRanks() {
+        Integer written = prestige == null ? null : prestige.titleRanks;
+        return written == null ? DEFAULT_TITLE_RANKS : Math.max(0, written);
+    }
+
+    /** Is {@code text} a {@code #rrggbb} colour? */
+    static boolean isColour(@Nullable String text) {
+        if (text == null) {
+            return false;
+        }
+        String trimmed = text.trim();
+        if (trimmed.length() != 7 || trimmed.charAt(0) != '#') {
+            return false;
+        }
+        for (int i = 1; i < 7; i++) {
+            if (Character.digit(trimmed.charAt(i), 16) < 0) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /** The {@code defaults < pack < owner} fold, and its owner file. */

@@ -35,6 +35,7 @@ import com.ziggfreed.common.progress.gate.StoreGates;
 import com.ziggfreed.common.text.ContentTextAsset;
 import com.ziggfreed.common.track.gain.GainFactors;
 import com.ziggfreed.common.ui.page.PlateComposition;
+import com.ziggfreed.common.track.gain.TrackSettingsAsset;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -465,6 +466,16 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
     }
 
     /**
+     * May a player take this track's next prestige now: prestige on for it ({@link #prestiges}) and on for the server
+     * (the track settings' {@code Prestige.Enabled}, the owner's one switch for every track). What the prestige itself,
+     * a trainer's offer and every "ready" prompt ask; a rank already earned keeps its extra gain, badge and title
+     * whatever the server switch says.
+     */
+    public boolean prestigeOpen() {
+        return prestiges() && TrackSettingsAsset.Config.getInstance().settings().prestigeEnabled();
+    }
+
+    /**
      * How many times a player may prestige: {@link Integer#MAX_VALUE} with {@code Unlimited}, else the group's
      * {@code Ranks} ({@link #DEFAULT_PRESTIGE_RANKS} unauthored); 0 with no Prestige group.
      */
@@ -616,6 +627,14 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
      */
     public boolean prestigeInBoostCap() {
         return prestige != null && Boolean.TRUE.equals(prestige.inBoostCap);
+    }
+
+    /**
+     * Does each prestige rank of this track earn a title of its own ({@code Prestige.Titles})? True unless written
+     * false; false for a track that never prestiges.
+     */
+    public boolean prestigeTitles() {
+        return prestiges() && !Boolean.FALSE.equals(prestige.titles);
     }
 
     /**
@@ -966,6 +985,7 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
         @Nullable protected Resets resets;
         @Nullable protected Double gainPercent;
         @Nullable protected Boolean inBoostCap;
+        @Nullable protected Boolean titles;
 
         public static final BuilderCodec<Prestige> CODEC = BuilderCodec.builder(Prestige.class, Prestige::new)
                 .appendInherited(new KeyedCodec<>("Ranks", Codec.INTEGER, false),
@@ -1010,6 +1030,12 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
                 .documentation("True counts GainPercent as one more boost: the Boost factor adds it to the boosts "
                         + "it sums, under the boosts' cap, and the Prestige factor pays nothing of its own. False, or "
                         + "unauthored, pays it as its own factor, outside the cap.").add()
+                .appendInherited(new KeyedCodec<>("Titles", Codec.BOOLEAN, false),
+                        (o, v) -> o.titles = v, o -> o.titles, (o, p) -> o.titles = p.titles)
+                .metadata(EditorSchema.defaultValue(true))
+                .documentation("Whether each prestige rank of this track earns a title of its own (\"Mining "
+                        + "Prestige III\"), kept secret until earned, for as many ranks as the track settings' "
+                        + "Prestige.TitleRanks says. True when unauthored.").add()
                 .build();
 
         public Prestige() {
@@ -1044,6 +1070,7 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
             p.resets = this.resets;
             p.gainPercent = this.gainPercent;
             p.inBoostCap = this.inBoostCap;
+            p.titles = this.titles;
             return p;
         }
     }

@@ -141,4 +141,33 @@ class TrackComponentCodecTest {
         assertEquals(List.of(new HeldStances.Held("your_stance", "ii", "your_flame_face")), written.stances().rows(),
                 "read in any case; a row missing its face is left out");
     }
+
+    /**
+     * The value a prestige started a climb again from ({@code PrestigedFrom}), the climb's own leaf: it survives a
+     * restart, a climb that never prestiged writes none, a save from before it reads it as nothing held, and a record
+     * holding only it is still on record (a copy for an older build is held at it).
+     */
+    @Test
+    void theValueAPrestigeLeftRoundTrips() throws IOException {
+        TrackKey mining = TrackKey.player(PLAYER, "Your_Mining");
+        TrackKey swords = TrackKey.player(PLAYER, "Your_Swords");
+        TrackRecord prestiged = new TrackRecord(40L, 0.5, 101, 1, Map.of("at_25", 100)).withPrestigedFrom(11_500_000L);
+        TrackRecord never = new TrackRecord(9_000L, 0.0, 12, 0, Map.of());
+        TrackComponent record = new TrackComponent();
+        record.put(mining, prestiged);
+        record.put(swords, never);
+
+        ExtraInfo info = new ExtraInfo();
+        TrackComponent restarted = TrackComponent.CODEC.decode(TrackComponent.CODEC.encode(record, info), info);
+        assertEquals(prestiged, restarted.get(mining), "the value a prestige left, beside the climb it started again");
+        assertEquals(11_500_000L, restarted.get(mining).prestigedFrom());
+        assertEquals(0L, restarted.get(swords).prestigedFrom(), "a climb that never prestiged holds none");
+
+        TrackComponent older = TrackComponent.CODEC.decodeJson(RawJsonReader.fromJsonString(
+                "{\"Tracks\": [ { \"Track\": \"Your_Mining\", \"Value\": 40, \"Prestige\": 1 } ]}"), new ExtraInfo());
+        assertEquals(0L, older.get(mining).prestigedFrom(), "a save from before the leaf reads it as nothing held");
+
+        assertEquals(false, TrackRecord.EMPTY.withPrestigedFrom(5L).isEmpty(),
+                "a record holding only the value a prestige left is still on record");
+    }
 }
