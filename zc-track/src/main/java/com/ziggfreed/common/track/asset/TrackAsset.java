@@ -234,7 +234,8 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
                     + "requirement, level tag and reading that names it sees them with no change of its own. It "
                     + "holds no value: a gain or a set on it lands on its highest source under Highest, and is "
                     + "refused under Sum. A source that is itself derived is skipped. A derived track with no usable "
-                    + "source is not usable. It still names a Curve, which its tiers read on. Leave it out for an "
+                    + "source is not usable. Its Unlocks pay as an ordinary track's do, each level once, as its "
+                    + "reading reaches it. It still names a Curve, which its tiers read on. Leave it out for an "
                     + "ordinary track.").add()
             .build();
 
@@ -644,6 +645,31 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
     /** Does this track read other tracks ({@code Derived}) instead of climbing a value of its own? */
     public boolean isDerived() {
         return derived != null;
+    }
+
+    /**
+     * Does this track's file carry the native tag {@code tag} (its own or by {@code Parent}, the engine merging a
+     * parent's tags into its child's), matched without regard to case against every key the engine expands a file's
+     * tags into: a tag's name, each of its values, and {@code Name=Value}? False for a blank tag or a track a module
+     * provided in code, which carries none.
+     */
+    public boolean hasTag(@Nullable String tag) {
+        if (tag == null || tag.isBlank() || data == null) {
+            return false;
+        }
+        Map<String, String[]> tags;
+        try {
+            tags = data.getRawTags();
+        } catch (Throwable t) {
+            return false;
+        }
+        String wanted = tag.trim();
+        for (String key : tags.keySet()) {
+            if (key != null && key.equalsIgnoreCase(wanted)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Is {@code trackId} usable as a track id: not blank, and free of the run separator? */
@@ -1113,26 +1139,38 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
     }
 
     /**
-     * The Derived group: the tracks a derived track reads ({@code From}) and how it reads them ({@code Reading}).
-     * Shaped so a later reading (unlocks or a level mirror on a derived track) adds leaves beside these without
-     * reshaping them.
+     * The Derived group: the tracks a derived track reads ({@code From}), how it reads them ({@code Reading}) and
+     * from what level a source counts ({@code MinLevel}). Shaped so a later reading (a level mirror on a derived
+     * track) adds leaves beside these without reshaping them.
      */
     public static final class Derived {
 
+        /** The level a source counts from when {@code MinLevel} is unwritten: every level counts. */
+        public static final int DEFAULT_MIN_LEVEL = 1;
+
         @Nullable protected From from;
         @Nullable protected String reading;
+        @Nullable protected Integer minLevel;
 
         public static final BuilderCodec<Derived> CODEC = BuilderCodec.builder(Derived.class, Derived::new)
                 .appendInherited(new KeyedCodec<>("From", From.CODEC, false),
                         (o, v) -> o.from = v, o -> o.from, (o, p) -> o.from = p.from)
                 .documentation("The tracks this one reads: the ones Tracks names, in that order, then every "
-                        + "track in the categories Categories names, by Order then id, each once. A track that is "
+                        + "track in the categories Categories names, then every track carrying a tag Tags names, "
+                        + "each by Order then id and each once, less the ones Except names. A track that is "
                         + "switched off, has no loaded curve, is itself derived or is this track is left out.").add()
                 .appendInherited(new KeyedCodec<>("Reading", Codec.STRING, false),
                         (o, v) -> o.reading = v, o -> o.reading, (o, p) -> o.reading = p.reading)
                 .metadata(DerivedReading.editorHint())
                 .metadata(EditorSchema.defaultValue(DerivedReading.HIGHEST.word()))
                 .documentation(DerivedReading.DOCUMENTATION).add()
+                .appendInherited(new KeyedCodec<>("MinLevel", Codec.INTEGER, false),
+                        (o, v) -> o.minLevel = v, o -> o.minLevel, (o, p) -> o.minLevel = p.minLevel)
+                .metadata(EditorSchema.defaultValue((long) DEFAULT_MIN_LEVEL))
+                .documentation("The level a source must stand at to count: below it a source adds nothing to a Sum "
+                        + "and is passed over by Highest. 2 leaves out every source still at its first level, so a "
+                        + "track added to the sources later moves nobody's reading until it is climbed. 1 when "
+                        + "unauthored: every level counts.").add()
                 .build();
 
         public Derived() {
@@ -1148,6 +1186,28 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
         @Nonnull
         public List<String> categories() {
             return from == null ? List.of() : words(from.categories);
+        }
+
+        /** The native tags {@code From.Tags} names, trimmed, blanks left out, in authored order. */
+        @Nonnull
+        public List<String> tags() {
+            return from == null ? List.of() : words(from.tags);
+        }
+
+        /** The track ids {@code From.Except} leaves out, trimmed, blanks left out, in authored order. */
+        @Nonnull
+        public List<String> except() {
+            return from == null ? List.of() : words(from.except);
+        }
+
+        /** Does {@code From} name any source at all: a track, a category or a tag? */
+        public boolean namesAnySource() {
+            return !tracks().isEmpty() || !categories().isEmpty() || !tags().isEmpty();
+        }
+
+        /** The level a source counts from: the authored {@code MinLevel}, at least 1; 1 when unwritten. */
+        public int minLevel() {
+            return minLevel == null ? DEFAULT_MIN_LEVEL : Math.max(DEFAULT_MIN_LEVEL, minLevel);
         }
 
         /** How the sources are read: the authored word, {@link DerivedReading#HIGHEST} when unwritten or unknown. */
@@ -1173,11 +1233,16 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
         }
     }
 
-    /** The From group of a derived track: the tracks it reads, by id and by category. */
+    /**
+     * The From group of a derived track: the tracks it reads, by id, by category and by a native tag on the track
+     * itself, and the ones it leaves out.
+     */
     public static final class From {
 
         @Nullable protected String[] tracks;
         @Nullable protected String[] categories;
+        @Nullable protected String[] tags;
+        @Nullable protected String[] except;
 
         public static final BuilderCodec<From> CODEC = BuilderCodec.builder(From.class, From::new)
                 .appendInherited(new KeyedCodec<>("Tracks", Codec.STRING_ARRAY, false),
@@ -1188,6 +1253,16 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
                         (o, v) -> o.categories = v, o -> o.categories, (o, p) -> o.categories = p.categories)
                 .documentation("Category ids (a track's Category) whose every track this track reads too, after "
                         + "the ones Tracks names, by Order then id.").add()
+                .appendInherited(new KeyedCodec<>("Tags", Codec.STRING_ARRAY, false),
+                        (o, v) -> o.tags = v, o -> o.tags, (o, p) -> o.tags = p.tags)
+                .documentation("Native tags a track file carries in its own Tags (or its Parent's): every track "
+                        + "carrying one is read too, after the ones Tracks and Categories bring, by Order then id. "
+                        + "Write a tag's name, or Name=Value for one value of it. A track joins by carrying the tag "
+                        + "in its own file, so another mod's track counts with no edit here.").add()
+                .appendInherited(new KeyedCodec<>("Except", Codec.STRING_ARRAY, false),
+                        (o, v) -> o.except = v, o -> o.except, (o, p) -> o.except = p.except)
+                .documentation("Track ids this track never reads, whatever Tracks, Categories or Tags bring: a "
+                        + "server owner's way to leave one track out.").add()
                 .build();
 
         public From() {
@@ -1314,6 +1389,7 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
         @Nullable protected int[] at;
         @Nullable protected Integer every;
         @Nullable protected RewardEntryAsset[] rewards;
+        @Nullable protected RewardEntryAsset[] auto;
 
         /** {@link #key()}, worked out on first ask (a row is never changed once decoded). */
         @Nullable private volatile String key;
@@ -1341,6 +1417,13 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
                         (o, v) -> o.rewards = v, o -> o.rewards, (o, p) -> o.rewards = p.rewards)
                 .documentation("What each level of this row pays, as one Claim the player collects: the same "
                         + "reward entries a quest pays.").add()
+                .appendInherited(new KeyedCodec<>("Auto",
+                                RewardEntryAsset.rows(), false),
+                        (o, v) -> o.auto = v, o -> o.auto, (o, p) -> o.auto = p.auto)
+                .documentation("What reaching each level of this row grants on the spot, beside its Claim, the way "
+                        + "an achievement's Auto rewards land: for a title, which lands the moment it is earned. "
+                        + "Anything a player should collect belongs in Rewards. A grant that cannot land now (the "
+                        + "player gone) waits with its level for the next pass.").add()
                 .build();
 
         public Unlock() {
@@ -1398,7 +1481,7 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
 
         /** {@code raw} as a key: lower-cased, every character but a letter, a digit, {@code _} and {@code -} as _. */
         @Nonnull
-        private static String keyChars(@Nonnull String raw) {
+        static String keyChars(@Nonnull String raw) {
             String lower = raw.toLowerCase(Locale.ROOT);
             StringBuilder out = new StringBuilder(lower.length());
             for (int i = 0; i < lower.length(); i++) {
@@ -1488,6 +1571,31 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
         @Nonnull
         public RewardEntryAsset[] presentEntries() {
             return RewardEntryAsset.present(rewards);
+        }
+
+        /**
+         * What one level of this row grants on the spot ({@code Auto}), as reward specs (rows its mod gate keeps out
+         * dropped); empty when none.
+         */
+        @Nonnull
+        public List<RewardSpec> autoRewards() {
+            List<RewardSpec> out = new ArrayList<>();
+            if (auto == null) {
+                return out;
+            }
+            for (RewardEntryAsset entry : auto) {
+                RewardSpec spec = entry == null ? null : entry.toSpec();
+                if (spec != null) {
+                    out.add(spec);
+                }
+            }
+            return List.copyOf(out);
+        }
+
+        /** The {@code Auto} entries as written, for an audit (the mod gate's absent rows left out). */
+        @Nonnull
+        public RewardEntryAsset[] presentAutoEntries() {
+            return RewardEntryAsset.present(auto);
         }
     }
 }

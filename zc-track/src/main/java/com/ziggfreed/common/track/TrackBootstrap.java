@@ -37,7 +37,7 @@ import com.ziggfreed.common.track.asset.SlotRowLift;
 import com.ziggfreed.common.track.asset.TrackAsset;
 import com.ziggfreed.common.track.asset.TrackConfig;
 import com.ziggfreed.common.track.asset.TrackCurveForm;
-import com.ziggfreed.common.track.asset.TrackOwnerLayers;
+import com.ziggfreed.common.track.asset.TrackUnlockForm;
 import com.ziggfreed.common.track.boost.BoostBootstrap;
 import com.ziggfreed.common.track.command.ZigTrackCommand;
 import com.ziggfreed.common.track.gain.ActivityWatch;
@@ -125,6 +125,9 @@ public final class TrackBootstrap {
      * price read through {@link CostLifts}), track-pick-respecs.json (Kind Respecs: its fee and its refund shares by
      * currency), track-stances.json (Stances, {@link StanceLifts}). Not guarded: a failed registration throws here, at
      * setup.
+     * milestone preview; and tracks.json, edited one track at a time, its unlock rows lifted to words (the Respec
+     * Prices form, {@code Track_Respec.json}; the Unlock Levels form, {@code Track_Unlocks.json}; the Combined Tracks
+     * form, {@code Track_Derived.json}). Not guarded: a failed registration throws here, at setup.
      */
     private static void registerOwnerForms() {
         OwnerFileBindings.register(TrackWorldRuleForm.binding());
@@ -146,6 +149,7 @@ public final class TrackBootstrap {
         OwnerFileBindings.register(OwnerFileBinding.keyedStore(TrackStanceConfig.BINDING, TrackStanceConfig::file,
                 TrackStanceConfig.getInstance(), TrackStanceAsset.CODEC, TrackStanceConfig::reloadOwnerLayer,
                 StanceLifts.all()));
+        OwnerFileBindings.register(TrackUnlockForm.binding());
         // The XP pace's screens (SK10): the price table (Track_Prices), the diminishing keys (Diminish_Keys), the
         // track settings' idle minutes (Track_Settings) and the sources (Track_Sources: rows, soft gates, stand time,
         // diminishing returns).

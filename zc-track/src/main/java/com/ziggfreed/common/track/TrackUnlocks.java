@@ -15,6 +15,7 @@ import com.ziggfreed.common.instance.reward.DeferredRewards;
 import com.ziggfreed.common.instance.reward.InstanceReward;
 import com.ziggfreed.common.loot.claim.Claim;
 import com.ziggfreed.common.loot.claim.ClaimStore;
+import com.ziggfreed.common.loot.reward.RewardGrants;
 import com.ziggfreed.common.loot.reward.RewardKinds;
 import com.ziggfreed.common.loot.reward.RewardSpec;
 import com.ziggfreed.common.progress.gate.GateQuery;
@@ -35,14 +36,18 @@ import com.ziggfreed.common.util.SafeLog;
  * the player.
  *
  * <p>Each level is one Claim, {@code <track>:<row key>:<level>}, paying the row's rewards as they are written at
- * that moment, through the one deferral every Claim uses ({@code DeferredRewards}). A row's reward that its own
- * {@code Requires} refuses the player is left out; a level whose row pays nothing here still moves the mark. At
- * most {@link #MAX_CLAIMS_PER_PASS} Claims a pass: a bigger jump pays the rest on the next change or login.
+ * that moment, through the one deferral every Claim uses ({@code DeferredRewards}). A row's {@code Auto} rewards are
+ * granted on the spot beside it, the way an achievement's Auto rewards land (a title, R327), through the one payout
+ * every grant takes ({@code RewardGrants}). A row's reward that its own {@code Requires} refuses the player is left
+ * out; a level whose row pays nothing here still moves the mark. At most {@link #MAX_CLAIMS_PER_PASS} levels a pass: a
+ * bigger jump pays the rest on the next change or login.
  *
  * <p><b>A pass is two steps</b>, so a failure never loses or doubles a Claim: {@link #plan} works out the marks
- * and the Claims they stand for, the caller saves the marks, and only then {@link #pay} writes the Claims. A
- * Claim that cannot be written puts its row's mark back to the last level that row did write (or where it stood
- * before the pass) and leaves the rest of that row for the next pass; the caller saves that record again.
+ * and the levels they stand for, the caller saves the marks, and only then {@link #pay} grants and writes. A level
+ * whose Auto grant does not land (no live player, a kind that failed) or whose Claim cannot be written puts its row's
+ * mark back to the last level that row did pay (or where it stood before the pass) and leaves the rest of that row for
+ * the next pass; the caller saves that record again. An Auto grant asked again lands nothing twice for a kind that
+ * keeps what it gave (a title already held is a successful no-op).
  */
 final class TrackUnlocks {
 
@@ -62,8 +67,11 @@ final class TrackUnlocks {
     public record Parked(@Nonnull TrackRecord record, int claims) {
     }
 
-    /** One Claim a pass owes: the row, by its key, the level, and what it pays. */
-    record Owed(@Nonnull String row, int level, @Nonnull List<InstanceReward> rewards) {
+    /**
+     * One level a pass owes: the row, by its key, the level, what its Claim pays (empty for none) and what lands on
+     * the spot ({@code Auto}, empty for none).
+     */
+    record Owed(@Nonnull String row, int level, @Nonnull List<InstanceReward> rewards, @Nonnull List<RewardSpec> auto) {
     }
 
     /**
@@ -102,8 +110,10 @@ final class TrackUnlocks {
                 continue;
             }
             List<InstanceReward> rewards;
+            List<RewardSpec> auto;
             try {
                 rewards = rewardsFor(unlock, player, query, source);
+                auto = autoMetBy(unlock.autoRewards(), query);
             } catch (Throwable t) {
                 // The row keeps its mark, so the next pass asks again.
                 SafeLog.warn("[track] the rewards of unlock row '" + row + "' on '" + def.id() + "' could not be "
@@ -112,11 +122,11 @@ final class TrackUnlocks {
             }
             int paidTo = from;
             while (level != Integer.MAX_VALUE && level <= best) {
-                if (!rewards.isEmpty()) {
+                if (!rewards.isEmpty() || !auto.isEmpty()) {
                     if (owed.size() >= MAX_CLAIMS_PER_PASS) {
                         break;
                     }
-                    owed.add(new Owed(row, level, rewards));
+                    owed.add(new Owed(row, level, rewards, auto));
                 }
                 // A level whose row paid nothing here (its rewards gated out) is settled all the same.
                 paidTo = level;
@@ -131,13 +141,18 @@ final class TrackUnlocks {
     }
 
     /**
-     * Write the Claims {@code plan} owes, once its record is saved. A Claim the player still holds by its id is
-     * not written again and counts as paid. A Claim that cannot be written puts its row's mark back to the last
-     * level that row wrote in this pass (or where it stood before), and the row's later levels wait for the next
-     * pass, so the caller saves the answered record again whenever it differs from the plan's.
+     * Grant and write what {@code plan} owes, once its record is saved: each level's {@code Auto} rewards granted to
+     * {@code subject} on the spot, then its Claim written. A Claim the player still holds by its id is not written
+     * again and counts as paid. A level whose Auto rewards do not all land (no {@code subject}, a kind that failed) or
+     * whose Claim cannot be written puts its row's mark back to the last level that row paid in this pass (or where it
+     * stood before), and the row's later levels wait for the next pass, so the caller saves the answered record again
+     * whenever it differs from the plan's.
+     *
+     * @param subject the live player the Auto rewards land on, or null when there is none (a level carrying any waits)
      */
     @Nonnull
-    static Parked pay(@Nonnull UUID player, @Nonnull TrackDef def, @Nonnull Plan plan, long nowMs) {
+    static Parked pay(@Nonnull UUID player, @Nonnull TrackDef def, @Nonnull Plan plan, long nowMs,
+            @Nullable Subject subject) {
         TrackRecord out = plan.record();
         int written = 0;
         String source = SOURCE_PREFIX + def.id();
@@ -148,7 +163,8 @@ final class TrackUnlocks {
                 continue;
             }
             try {
-                if (award(player, def, claim, source, nowMs)) {
+                grantAuto(subject, claim, source + ":" + claim.row() + ":" + claim.level());
+                if (!claim.rewards().isEmpty() && award(player, def, claim, source, nowMs)) {
                     written++;
                 }
                 lastPaid.put(claim.row(), claim.level());
@@ -163,16 +179,57 @@ final class TrackUnlocks {
         return new Parked(out, written);
     }
 
-    /** One row's rewards as a Claim pays them: the entries the player meets, deferred. */
+    /**
+     * Grant one level's {@code Auto} rewards to {@code subject} now; nothing for a level carrying none. Throws when one
+     * did not land (no live subject, a kind that failed and was not parked), which {@link #pay} answers by putting the
+     * row's mark back.
+     */
+    private static void grantAuto(@Nullable Subject subject, @Nonnull Owed owed, @Nonnull String source) {
+        if (owed.auto().isEmpty()) {
+            return;
+        }
+        if (subject == null) {
+            throw new IllegalStateException("no live player for the rewards that land at once");
+        }
+        RewardGrants.GrantOutcome outcome = RewardGrants.grantAll(owed.auto(), subject, source, RewardKinds.shared(),
+                null, message -> SafeLog.warn("[track] " + message));
+        if (!outcome.complete()) {
+            throw new IllegalStateException(outcome.failed() + " of the rewards that land at once did not land");
+        }
+    }
+
+    /** The specs of {@code specs} the player meets ({@code query} null asks nothing). */
     @Nonnull
-    private static List<InstanceReward> rewardsFor(@Nonnull TrackAsset.Unlock unlock, @Nonnull UUID player,
-            @Nullable GateQuery query, @Nonnull String source) {
+    private static List<RewardSpec> metBy(@Nonnull List<RewardSpec> specs, @Nullable GateQuery query) {
         List<RewardSpec> met = new ArrayList<>();
-        for (RewardSpec spec : unlock.rewards()) {
+        for (RewardSpec spec : specs) {
             if (query == null || StoreGates.passes(spec.requires(), query)) {
                 met.add(spec);
             }
         }
+        return met;
+    }
+
+    /**
+     * The {@code Auto} specs of {@code specs} the player meets whose kind a handler answers here: one nothing
+     * registered is left out, as a Claim leaves it out, so it never holds its level back (the track audit names it).
+     */
+    @Nonnull
+    private static List<RewardSpec> autoMetBy(@Nonnull List<RewardSpec> specs, @Nullable GateQuery query) {
+        List<RewardSpec> out = new ArrayList<>();
+        for (RewardSpec spec : metBy(specs, query)) {
+            if (RewardKinds.shared().handler(spec.kind()) != null) {
+                out.add(spec);
+            }
+        }
+        return out;
+    }
+
+    /** One row's rewards as a Claim pays them: the entries the player meets, deferred. */
+    @Nonnull
+    private static List<InstanceReward> rewardsFor(@Nonnull TrackAsset.Unlock unlock, @Nonnull UUID player,
+            @Nullable GateQuery query, @Nonnull String source) {
+        List<RewardSpec> met = metBy(unlock.rewards(), query);
         if (met.isEmpty()) {
             return List.of();
         }

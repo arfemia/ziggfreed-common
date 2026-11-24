@@ -12,6 +12,9 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.hypixel.hytale.component.Ref;
+import com.hypixel.hytale.component.Store;
+import com.hypixel.hytale.server.core.entity.entities.Player;
+import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.entity.PlayerActivity;
@@ -23,6 +26,7 @@ import com.ziggfreed.common.progress.gate.GateSpec;
 import com.ziggfreed.common.progress.gate.StoreGates;
 import com.ziggfreed.common.stats.StatIndexCache;
 import com.ziggfreed.common.stats.StatMirror;
+import com.ziggfreed.common.subject.Subject;
 import com.ziggfreed.common.track.asset.DerivedReading;
 import com.ziggfreed.common.track.asset.TrackAsset;
 import com.ziggfreed.common.track.asset.TrackConfig;
@@ -63,10 +67,11 @@ import com.ziggfreed.common.util.SafeLog;
  * does; a loss stops at the curve's level 1. Writes are the live
  * subject's own thread only; an offline player's climb is read, never written.
  *
- * <p><b>A derived track</b> ({@code Derived}) keeps no value: its readings read its sources live
- * ({@link TrackReading#isDerived}, {@link #derivation}), a gain or a set on a Highest one lands on its highest source
- * (the first listed on a tie) and is that source's move in every way, one on a Sum one is refused
- * ({@code DERIVED_SUM}), and it never prestiges.
+ * <p><b>A derived track</b> ({@code Derived}) keeps no value: its readings read its counted sources live
+ * ({@link TrackReading#isDerived}, {@link #derivation}, {@link TrackDerivation#counted}), a gain or a set on a Highest
+ * one lands on its highest source (the first listed on a tie) and is that source's move in every way, one on a Sum one
+ * is refused ({@code DERIVED_SUM}), and it never prestiges. Its {@code Unlocks} pay against its reading: after every
+ * committed move of a source that moved a reading, and at every settle, its own record keeping the rows' paid marks.
  */
 public final class TrackService {
 
@@ -217,8 +222,9 @@ public final class TrackService {
         if (derivation == null) {
             return new TrackReading(key, def, record);
         }
-        List<TrackReading> sources = new ArrayList<>(derivation.sources().size());
-        for (TrackDef source : derivation.sources()) {
+        List<TrackDef> counted = derivation.counted();
+        List<TrackReading> sources = new ArrayList<>(counted.size());
+        for (TrackDef source : counted) {
             TrackKey sourceKey = key.onTrack(source.id());
             TrackRecord kept = store.get(sourceKey);
             if (kept == null) {
@@ -245,9 +251,10 @@ public final class TrackService {
         if (derivation == null) {
             return store.load(key).thenApply(record -> new TrackReading(key, def, record));
         }
+        List<TrackDef> counted = derivation.counted();
         List<TrackKey> keys = new ArrayList<>();
         List<CompletableFuture<TrackRecord>> loads = new ArrayList<>();
-        for (TrackDef source : derivation.sources()) {
+        for (TrackDef source : counted) {
             TrackKey sourceKey = key.onTrack(source.id());
             keys.add(sourceKey);
             loads.add(store.load(sourceKey));
@@ -257,7 +264,7 @@ public final class TrackService {
                 (ignored, record) -> {
                     List<TrackReading> sources = new ArrayList<>(keys.size());
                     for (int i = 0; i < keys.size(); i++) {
-                        sources.add(new TrackReading(keys.get(i), derivation.sources().get(i), loads.get(i).join()));
+                        sources.add(new TrackReading(keys.get(i), counted.get(i), loads.get(i).join()));
                     }
                     return new TrackReading(key, def, record, sources);
                 });
@@ -278,6 +285,7 @@ public final class TrackService {
             return new Forward(null, Status.NOT_LIVE);
         }
         boolean[] unread = {false};
+        // The first counted source at the highest current level, as the Highest reading reads it.
         TrackDef target = derivation.writeTarget(source -> {
             TrackRecord kept = store.get(key.onTrack(source.id()));
             if (kept == null) {
@@ -699,7 +707,10 @@ public final class TrackService {
         long awayMs = held == null ? 0L : held.takeAwayMs(System.currentTimeMillis());
         for (TrackDef def : defs()) {
             if (def.asset().isDerived()) {
-                // A derived track keeps no climb: nothing of its own to mirror, fill or pay.
+                // A derived track keeps no climb, so nothing of its own to mirror or fill; its rows pay on its reading.
+                if (!def.asset().unlocks().isEmpty()) {
+                    payDerived(TrackKey.player(playerId, def.asset().getId()), playerId, ref);
+                }
                 continue;
             }
             TrackKey key = TrackKey.player(playerId, def.asset().getId());
@@ -717,8 +728,33 @@ public final class TrackService {
             }
             mirror(ref, def, record);
             if (!def.asset().unlocks().isEmpty()) {
-                keepPaying(store, key, def, record, record, playerId, queryOf(ref));
+                keepPaying(store, key, def, record, record, def.best(record), playerId, queryOf(ref), subjectOf(ref));
             }
+        }
+    }
+
+    /**
+     * Pay the unlock rows of the derived track {@code key} names against its reading now: its own record keeps each
+     * row's paid mark (it holds no value), read against the best level its counted sources read
+     * ({@link TrackReading#best}), so a row pays each level once as the reading reaches it, and a source dropping out
+     * of the count pays nothing twice when it comes back. Nothing when the track has no rows, a source's climb cannot
+     * be read here, or the subject is not live. On the live subject's own thread; never throws.
+     */
+    private static void payDerived(@Nonnull TrackKey key, @Nonnull UUID playerId, @Nullable Ref<EntityStore> ref) {
+        try {
+            TrackReading reading = read(key);
+            if (reading == null || !reading.isDerived() || reading.def().asset().unlocks().isEmpty()) {
+                return;
+            }
+            TrackStore store = TrackStores.forKey(key);
+            if (store == null) {
+                return;
+            }
+            keepPaying(store, key, reading.def(), reading.record(), reading.record(), reading.best(), playerId,
+                    ref == null ? null : queryOf(ref), ref == null ? null : subjectOf(ref));
+        } catch (Throwable t) {
+            SafeLog.warn("[track] the unlocks of the derived track '" + key.track() + "' could not be paid for "
+                    + playerId + ": " + t.getMessage());
         }
     }
 
@@ -802,11 +838,19 @@ public final class TrackService {
         int claims = 0;
         if (playerId != null && key.isDefault() && !def.asset().unlocks().isEmpty()) {
             // A refused save of the marks writes no Claim; the settle at the next login pays what is owed.
-            TrackUnlocks.Parked parked = keepPaying(store, key, def, after, after, playerId,
-                    ref == null ? null : queryOf(ref));
+            TrackUnlocks.Parked parked = keepPaying(store, key, def, after, after, def.best(after), playerId,
+                    ref == null ? null : queryOf(ref), ref == null ? null : subjectOf(ref));
             if (parked != null) {
                 kept = parked.record();
                 claims = parked.claims();
+            }
+        }
+        if (playerId != null && key.isDefault() && moved.readingsMoved()) {
+            // A derived track reading this one may have reached a level its rows pay at.
+            for (TrackDef over : derivedOver(def.id())) {
+                if (!over.asset().unlocks().isEmpty()) {
+                    payDerived(key.onTrack(over.id()), playerId, ref);
+                }
             }
         }
         TrackChange change = claims == 0 && kept == after ? moved
@@ -816,25 +860,26 @@ public final class TrackService {
     }
 
     /**
-     * Keep {@code record} with the unlock Claims it owes up to its best level, in the order that never loses or
-     * doubles one: the moved marks saved first (when they differ from {@code stored}, what the store holds now),
-     * then each Claim written, and the record saved again when a Claim could not be written and its row's mark
-     * was put back, so the next pass writes it.
+     * Keep {@code record} with the unlock Claims it owes up to {@code best} (its best level; a derived track's, its
+     * reading's), in the order that never loses or doubles one: the moved marks saved first (when they differ from
+     * {@code stored}, what the store holds now), then each level's on-the-spot grants made through {@code subject} and
+     * its Claim written, and the record saved again when either could not land and its row's mark was put back, so the
+     * next pass pays it.
      *
      * @return what was kept and how many Claims were written, or null when the store refused the first save
      */
     @Nullable
     private static TrackUnlocks.Parked keepPaying(@Nonnull TrackStore store, @Nonnull TrackKey key,
-            @Nonnull TrackDef def, @Nonnull TrackRecord stored, @Nonnull TrackRecord record, @Nonnull UUID playerId,
-            @Nullable GateQuery query) {
-        TrackUnlocks.Plan plan = TrackUnlocks.plan(playerId, query, def, record, def.best(record));
+            @Nonnull TrackDef def, @Nonnull TrackRecord stored, @Nonnull TrackRecord record, int best,
+            @Nonnull UUID playerId, @Nullable GateQuery query, @Nullable Subject subject) {
+        TrackUnlocks.Plan plan = TrackUnlocks.plan(playerId, query, def, record, best);
         if (!plan.record().equals(stored) && !store.put(key, plan.record())) {
             return null;
         }
         if (plan.owed().isEmpty()) {
             return new TrackUnlocks.Parked(plan.record(), 0);
         }
-        TrackUnlocks.Parked paid = TrackUnlocks.pay(playerId, def, plan, System.currentTimeMillis());
+        TrackUnlocks.Parked paid = TrackUnlocks.pay(playerId, def, plan, System.currentTimeMillis(), subject);
         if (!paid.record().equals(plan.record()) && !store.put(key, paid.record())) {
             SafeLog.warn("[track] a put-back unlock mark of '" + def.id() + "' for " + playerId + " could not be "
                     + "saved, so that Claim waits for the player's next login");
@@ -870,6 +915,21 @@ public final class TrackService {
     @Nonnull
     private static GateQuery queryOf(@Nonnull Ref<EntityStore> ref) {
         return GateQuery.of(FactorContext.about(ref.getStore(), ref));
+    }
+
+    /** The live player at {@code ref} as a reward's subject (an on-the-spot grant's), or null when not a player. */
+    @Nullable
+    private static Subject subjectOf(@Nonnull Ref<EntityStore> ref) {
+        try {
+            if (!ref.isValid()) {
+                return null;
+            }
+            Store<EntityStore> store = ref.getStore();
+            return Subject.of(store.getComponent(ref, PlayerRef.getComponentType()),
+                    store.getComponent(ref, Player.getComponentType()));
+        } catch (Throwable t) {
+            return null;
+        }
     }
 
 }

@@ -345,6 +345,26 @@ form.respec.desc = What a player pays to reset a track's picks, at a trainer or 
 form.respec.note = A reset costs the track's respec price once for every share of the player's best level written here. What the price is paid in stays in tracks.json.
 form.respec.per_level = Paid per level
 form.respec.per_level.hint = How many times the price is paid for each level of the player's best level, rounded up. Half is once every two levels. Zero pays it once, whatever the level.
+# The Unlock Levels screen on the owner menu (OwnerForms/Track_Unlocks.json), which edits tracks.json one track at a time.
+form.unlocks.title = Unlock Levels
+form.unlocks.desc = The levels each track's rewards pay at. Pick a track to move a reward to another level.
+form.unlocks.note = Each reward row pays once for each of its levels a player reaches, waiting on their Claims tab. Moving a row to a level a player has already passed pays it to them. A change saves the track's whole list of rows, rewards included, into tracks.json, so an update that changes this track's rewards reaches your server only once you reset this track here. What a row pays stays in the file.
+form.unlocks.rows = Reward rows
+form.unlocks.rows.hint = Each row is its name, an equals sign and the levels it pays at, split by spaces, with every and a number for a row that pays at every multiple of it, rows split by commas: level_500=500, points=every 15. A row you leave out keeps its levels. A row with nothing after the equals sign pays at no level.
+# The Combined Tracks screen on the owner menu (OwnerForms/Track_Derived.json), which edits tracks.json one track at a time.
+form.derived.title = Combined Tracks
+form.derived.desc = Tracks whose level is read from other tracks, such as a total level. Pick one to change which tracks count and from what level.
+form.derived.note = A combined track adds up its tracks' levels, or reads the highest one. A change shows at once, and nothing a player was already paid is paid again.
+form.derived.min_level = Counts from level
+form.derived.min_level.hint = The level a track must reach before it counts. 2 leaves out every track still at its first level, so a track added later moves nobody's total until it is climbed.
+form.derived.tags = Tracks tagged
+form.derived.tags.hint = Every track whose file carries one of these tags counts, split by commas. A track another mod adds joins by carrying the tag.
+form.derived.tracks = Tracks by name
+form.derived.tracks.hint = Track ids that count as well, split by commas.
+form.derived.categories = Track categories
+form.derived.categories.hint = Every track of these categories counts as well, split by commas.
+form.derived.except = Left out
+form.derived.except.hint = Track ids that never count, whatever brings them in, split by commas.
 form.curves.heading.pace = Pace
 form.curves.pace.note = How much an hour of steady play earns from each level on. A reward priced in minutes pays that many minutes of the band the player stands in.
 form.curves.pace = Bands

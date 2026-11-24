@@ -79,7 +79,7 @@ Every field is optional and defaults to `null` unless its Default column reads *
 | `Prestige` | [Prestige](#field-trackasset-prestige) | `null` | Whether a player may prestige this track: start the climb again from the bottom, keeping the best level they ever reached, so nothing they unlocked locks again and no unlock pays twice. Leave it out for a track that never prestiges. |
 | `Unlocks` | array of [Unlock](#field-trackasset-unlocks-item) | `null` | Rewards for reaching levels: each row pays its Rewards as a Claim the player collects, once for each of its levels the best level ever reached passes, and never twice, whatever a prestige does. A row added later pays what is already behind the player. A player's record knows each row by its Id (or, unauthored, by its levels), never by its place, so the rows can be reordered freely. Under Parent this list replaces the parent's whole. |
 | `Gain` | [Gain](#field-trackasset-gain) | `null` | How a gain on this track is worked out before it lands: the named factors it runs, in order, the ones that add together, and the rested pool. Leave it out for the usual order (Idle, World, Bonus, Boost, Prestige, Rested), Bonus and Boost adding together, and no rested pool. |
-| `Derived` | [Derived](#field-trackasset-derived) | `null` | Makes this track a reading of other tracks instead of a climb of its own: its level, its best level and whether it is usable are read live from its sources, so every requirement, level tag and reading that names it sees them with no change of its own. It holds no value: a gain or a set on it lands on its highest source under Highest, and is refused under Sum. A source that is itself derived is skipped. A derived track with no usable source is not usable. It still names a Curve, which its tiers read on. Leave it out for an ordinary track. |
+| `Derived` | [Derived](#field-trackasset-derived) | `null` | Makes this track a reading of other tracks instead of a climb of its own: its level, its best level and whether it is usable are read live from its sources, so every requirement, level tag and reading that names it sees them with no change of its own. It holds no value: a gain or a set on it lands on its highest source under Highest, and is refused under Sum. A source that is itself derived is skipped. A derived track with no usable source is not usable. Its Unlocks pay as an ordinary track's do, each level once, as its reading reaches it. It still names a Curve, which its tiers read on. Leave it out for an ordinary track. |
 
 <a id="field-trackasset-points"></a>
 ### TrackAsset.Points
@@ -156,6 +156,7 @@ Every field is optional and defaults to `null` unless its Default column reads *
 | `At` | `intArray` | `null` | The levels this row pays at, each once. |
 | `Every` | `integer` | `null` | Pay at every multiple of this level as well (15 pays at 15, 30, 45, ...). Zero or less, or unauthored, adds no levels. |
 | `Rewards` | array of [RewardEntry](#type-rewardentry) | `null` | What each level of this row pays, as one Claim the player collects: the same reward entries a quest pays. |
+| `Auto` | array of [RewardEntry](#type-rewardentry) | `null` | What reaching each level of this row grants on the spot, beside its Claim, the way an achievement's Auto rewards land: for a title, which lands the moment it is earned. Anything a player should collect belongs in Rewards. A grant that cannot land now (the player gone) waits with its level for the next pass. |
 
 <a id="field-trackasset-gain"></a>
 ### TrackAsset.Gain
@@ -171,8 +172,9 @@ Every field is optional and defaults to `null` unless its Default column reads *
 
 | Key | Type | Default | Documentation |
 |---|---|---|---|
-| `From` | [From](#field-trackasset-derived-from) | `null` | The tracks this one reads: the ones Tracks names, in that order, then every track in the categories Categories names, by Order then id, each once. A track that is switched off, has no loaded curve, is itself derived or is this track is left out. |
+| `From` | [From](#field-trackasset-derived-from) | `null` | The tracks this one reads: the ones Tracks names, in that order, then every track in the categories Categories names, then every track carrying a tag Tags names, each by Order then id and each once, less the ones Except names. A track that is switched off, has no loaded curve, is itself derived or is this track is left out. |
 | `Reading` | `string` | `null` | How this track reads its sources: Highest is the level of the highest one, and a gain or a set lands on that one (the first listed when two are level); Sum adds their levels together, and a gain or a set on it is refused, since no one source holds it. Highest when unauthored. |
+| `MinLevel` | `integer` | `null` | The level a source must stand at to count: below it a source adds nothing to a Sum and is passed over by Highest. 2 leaves out every source still at its first level, so a track added to the sources later moves nobody's reading until it is climbed. 1 when unauthored: every level counts. |
 
 <a id="field-trackasset-prestige-resets"></a>
 #### TrackAsset.Prestige.Resets
@@ -205,6 +207,8 @@ Every field is optional and defaults to `null` unless its Default column reads *
 |---|---|---|---|
 | `Tracks` | array of `string` | `null` | Track ids this track reads, in order: under Highest the first one listed wins a tie, so a write lands there. |
 | `Categories` | array of `string` | `null` | Category ids (a track's Category) whose every track this track reads too, after the ones Tracks names, by Order then id. |
+| `Tags` | array of `string` | `null` | Native tags a track file carries in its own Tags (or its Parent's): every track carrying one is read too, after the ones Tracks and Categories bring, by Order then id. Write a tag's name, or Name=Value for one value of it. A track joins by carrying the tag in its own file, so another mod's track counts with no edit here. |
+| `Except` | array of `string` | `null` | Track ids this track never reads, whatever Tracks, Categories or Tags bring: a server owner's way to leave one track out. |
 
 <a id="type-trackcurveasset"></a>
 ## TrackCurveAsset

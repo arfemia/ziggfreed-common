@@ -1,0 +1,22 @@
+{
+  "$Comment": "The in-game screen for the combined tracks, on the owner menu (/zigadmin): one row per track whose level is read from other tracks (its Derived group, its own or its Parent's), each opening which tracks it reads and the level a track must reach to count, saved straight into mods/ziggfreedcommon/tracks.json under that track's id, beside the value it has without your file. Whether it adds the levels up or reads the highest stays in the file. Every word is a key of ziggfreedcommon.track.lang. Retune this screen (its place on the menu, a bound) in mods/ziggfreedcommon/owner-forms.json under the id Track_Derived.",
+  "Title": "ziggfreedcommon.track.form.derived.title",
+  "Description": "ziggfreedcommon.track.form.derived.desc",
+  "Icon": "Rock_Crystal_Iridescent_Small",
+  "Section": "ziggfreedcommon",
+  "Order": 82,
+  "File": "ziggfreedcommon/tracks.json",
+  "Entries": { "Having": "Derived", "Name": "Text.TitleKey" },
+  "Sections": [
+    {
+      "Note": "ziggfreedcommon.track.form.derived.note",
+      "Fields": [
+        { "Path": "Derived.MinLevel", "Kind": "Whole", "Label": "ziggfreedcommon.track.form.derived.min_level", "Hint": "ziggfreedcommon.track.form.derived.min_level.hint", "Min": 1, "Max": 1000 },
+        { "Path": "Derived.From.Tags", "Kind": "List", "Label": "ziggfreedcommon.track.form.derived.tags", "Hint": "ziggfreedcommon.track.form.derived.tags.hint" },
+        { "Path": "Derived.From.Tracks", "Kind": "List", "Label": "ziggfreedcommon.track.form.derived.tracks", "Hint": "ziggfreedcommon.track.form.derived.tracks.hint" },
+        { "Path": "Derived.From.Categories", "Kind": "List", "Label": "ziggfreedcommon.track.form.derived.categories", "Hint": "ziggfreedcommon.track.form.derived.categories.hint" },
+        { "Path": "Derived.From.Except", "Kind": "List", "Label": "ziggfreedcommon.track.form.derived.except", "Hint": "ziggfreedcommon.track.form.derived.except.hint" }
+      ]
+    }
+  ]
+}

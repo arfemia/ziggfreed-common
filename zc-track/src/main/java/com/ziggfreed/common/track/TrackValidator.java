@@ -394,7 +394,8 @@ public final class TrackValidator {
                         + "it never pays", id));
             }
             RewardEntryAsset[] entries = unlock.presentEntries();
-            if (entries.length == 0) {
+            RewardEntryAsset[] auto = unlock.presentAutoEntries();
+            if (entries.length == 0 && auto.length == 0) {
                 out.add(Finding.warning(DOMAIN, UNLOCK_WITHOUT_REWARDS, where + " pays no Rewards", id));
             }
             for (RewardEntryAsset entry : entries) {
@@ -405,13 +406,22 @@ public final class TrackValidator {
                             + "its Claims", id));
                 }
             }
+            for (RewardEntryAsset entry : auto) {
+                String kind = entry == null ? null : entry.getKind();
+                if (kind != null && !kind.isBlank() && !kindKnown.test(kind.trim())) {
+                    out.add(Finding.warning(DOMAIN, UNKNOWN_REWARD_KIND, where + " grants the reward kind '"
+                            + kind.trim() + "' at once, which nothing registered here, so that reward is left out",
+                            id));
+                }
+            }
         }
     }
 
     /**
      * The pure core of the derived tracks' audit, over every folded track: a switched-on derived track naming no
-     * source ({@link #DERIVED_WITHOUT_SOURCES}), a source id no switched-on track has or a category no switched-on
-     * track sits in ({@link #UNKNOWN_DERIVED_SOURCE}), and a source that is itself derived or is the track itself
+     * source ({@link #DERIVED_WITHOUT_SOURCES}), a source id no switched-on track has, a category no switched-on
+     * track sits in or a tag no switched-on track carries ({@link #UNKNOWN_DERIVED_SOURCE}), and a source that is
+     * itself derived or is the track itself
      * ({@link #DERIVED_FROM_DERIVED}, left out). Every finding is a WARNING: a source may be a mod's that is not
      * installed here.
      */
@@ -430,9 +440,19 @@ public final class TrackValidator {
                 continue;
             }
             String id = track.getId();
-            if (derived.tracks().isEmpty() && derived.categories().isEmpty()) {
+            if (!derived.namesAnySource()) {
                 out.add(Finding.warning(DOMAIN, DERIVED_WITHOUT_SOURCES, "derived track '" + id + "' names no "
-                        + "track and no category in Derived.From, so it has nothing to read and is not usable", id));
+                        + "track, category or tag in Derived.From, so it has nothing to read and is not usable", id));
+            }
+            for (String tag : derived.tags()) {
+                boolean any = false;
+                for (TrackAsset candidate : live.values()) {
+                    any |= candidate != track && candidate.hasTag(tag);
+                }
+                if (!any) {
+                    out.add(Finding.warning(DOMAIN, UNKNOWN_DERIVED_SOURCE, "derived track '" + id + "' reads the "
+                            + "tracks tagged '" + tag + "', and no switched-on track carries that tag", id));
+                }
             }
             for (String source : derived.tracks()) {
                 TrackAsset named = live.get(source);
