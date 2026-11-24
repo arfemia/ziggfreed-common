@@ -20,6 +20,7 @@ import com.hypixel.hytale.codec.Codec;
 import com.hypixel.hytale.codec.ExtraInfo;
 
 import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
+import com.ziggfreed.common.asset.OwnerEntryStore;
 import com.ziggfreed.common.util.JsonOverrideWriter;
 import com.ziggfreed.common.util.SafeLog;
 
@@ -178,8 +179,21 @@ public final class OwnerFileBinding {
     @Nonnull
     public static <T> OwnerFileBinding keyedStore(@Nonnull String id, @Nonnull Supplier<Path> file,
             @Nonnull AbstractKeyedAssetConfig<T> config, @Nonnull Codec<T> codec, @Nonnull Runnable reload) {
-        return builder(id, file).below(belowFrom(config, codec)).entries(entriesOf(config, codec)).reload(reload)
-                .build();
+        return keyedStore(id, file, (OwnerEntryStore<T>) config, codec, reload, List.of());
+    }
+
+    /**
+     * The binding of an id-keyed owner file any {@link OwnerEntryStore} reads (a keyed config, or a store that folds
+     * its own way over its own owner file), with {@code lifts} over its entries ({@link OwnerLift}, {@link OwnerLifts}):
+     * a map whose keys carry underscores, or a list or a map of a pack's own keys, read by a form at paths of letters
+     * and digits and written back in the file's own shape. With no lifts, exactly {@link #keyedStore(String, Supplier,
+     * AbstractKeyedAssetConfig, Codec, Runnable)}.
+     */
+    @Nonnull
+    public static <T> OwnerFileBinding keyedStore(@Nonnull String id, @Nonnull Supplier<Path> file,
+            @Nonnull OwnerEntryStore<T> store, @Nonnull Codec<T> codec, @Nonnull Runnable reload,
+            @Nonnull List<OwnerLift> lifts) {
+        return OwnerLifts.keyedStore(id, file, store, codec, reload, lifts);
     }
 
     /**
@@ -190,6 +204,12 @@ public final class OwnerFileBinding {
      */
     @Nonnull
     public static <T> Entries entriesOf(@Nonnull AbstractKeyedAssetConfig<T> config, @Nonnull Codec<T> codec) {
+        return entriesOf((OwnerEntryStore<T>) config, codec);
+    }
+
+    /** {@link #entriesOf(AbstractKeyedAssetConfig, Codec)} over any {@link OwnerEntryStore}. */
+    @Nonnull
+    public static <T> Entries entriesOf(@Nonnull OwnerEntryStore<T> config, @Nonnull Codec<T> codec) {
         return new Entries() {
             @Override
             @Nonnull
@@ -239,6 +259,12 @@ public final class OwnerFileBinding {
     /** A keyed store's Default reader ({@link #keyedStore}), for a builder that also names its own writer. */
     @Nonnull
     public static <T> Below belowFrom(@Nonnull AbstractKeyedAssetConfig<T> config, @Nonnull Codec<T> codec) {
+        return belowFrom((OwnerEntryStore<T>) config, codec);
+    }
+
+    /** {@link #belowFrom(AbstractKeyedAssetConfig, Codec)} over any {@link OwnerEntryStore}. */
+    @Nonnull
+    public static <T> Below belowFrom(@Nonnull OwnerEntryStore<T> config, @Nonnull Codec<T> codec) {
         return (entry, path) -> {
             if (entry == null || entry.isBlank()) {
                 return null;

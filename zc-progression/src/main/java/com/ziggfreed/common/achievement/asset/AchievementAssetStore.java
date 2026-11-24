@@ -13,8 +13,10 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.ziggfreed.common.asset.ModGateFold;
+import com.ziggfreed.common.asset.OwnerLayerReader;
 import com.ziggfreed.common.factor.ModGates;
 import com.ziggfreed.common.progress.asset.ContentRewardsAsset;
+import com.ziggfreed.common.progress.gate.GateSpec;
 import com.ziggfreed.common.progress.gate.StoreGates;
 import com.ziggfreed.common.util.SafeLog;
 import com.ziggfreed.common.validation.Finding;
@@ -105,12 +107,17 @@ public final class AchievementAssetStore {
             return false;
         }
         String id = achievementId.trim().toLowerCase(Locale.ROOT);
-        if (gatedOut.containsKey(id)) {
+        if (gatedOut.containsKey(id) || ownerGatedOut.containsKey(id)) {
             return true;
         }
         int cut = id.lastIndexOf('_');
-        return cut > 0 && isYear(id.substring(cut + 1)) && gatedOut.containsKey(id.substring(0, cut));
+        return cut > 0 && isYear(id.substring(cut + 1))
+                && (gatedOut.containsKey(id.substring(0, cut)) || ownerGatedOut.containsKey(id.substring(0, cut)));
     }
+
+    /** The ids the owner's own entries took out whole at the last fold, each to its missing mod (M295). */
+    @Nonnull
+    private volatile Map<String, String> ownerGatedOut = Map.of();
 
     /** Is {@code text} a four-digit year, the tail a yearly copy's id carries? */
     private static boolean isYear(@Nonnull String text) {
@@ -193,16 +200,70 @@ public final class AchievementAssetStore {
      */
     @Nonnull
     public Resolution resolve() {
-        Resolution resolution = resolve(achievements, layerFindings, OccurrenceReader.LIVE, this::modGateRefused);
-        ModGates.reportRewardRows(MOD_GATE_STORE, gatedRows(achievements));
+        Map<String, AchievementAsset> folded = withOwnerWord();
+        Resolution resolution = resolve(folded, layerFindings, OccurrenceReader.LIVE, this::modGateRefused);
+        ModGates.reportRewardRows(MOD_GATE_STORE, gatedRows(folded));
         List<String> widened = new ArrayList<>();
-        for (Map.Entry<String, AchievementAsset> entry : achievements.entrySet()) {
+        for (Map.Entry<String, AchievementAsset> entry : folded.entrySet()) {
             if (entry.getValue() != null && !entry.getValue().isAbstract()) {
                 ContentRewardsAsset.collectWidened(entry.getValue().getRewards(), entry.getKey(), widened);
             }
         }
         StoreGates.reportWidened(MOD_GATE_STORE + " reward rows", widened);
         return resolution;
+    }
+
+    /**
+     * The loaded achievements with the server owner's word laid over them ({@link AchievementOwnerLayer}, read afresh
+     * at every fold): each entry decoded over the file of its id (a skeleton stays a skeleton, so every file under it
+     * that the engine resolves at load keeps what it resolved, while a yearly base's copies follow it), an id only the
+     * owner's file holds standing on its own, and an entry gated on a missing mod taking its whole id out (M295),
+     * counted in the store's owner drop line. Kept for the owner form's binding ({@link #ownerFold}).
+     */
+    @Nonnull
+    private Map<String, AchievementAsset> withOwnerWord() {
+        Map<String, AchievementAsset> below = new LinkedHashMap<>(achievements);
+        Map<String, AchievementAsset> folded = new LinkedHashMap<>(below);
+        OwnerLayerReader.Layer<AchievementAsset> owner = OwnerLayerReader.read("achievement",
+                AchievementOwnerLayer.file(), AchievementAsset.class, AchievementAsset.CODEC, below::get, gatedOut,
+                a -> GateSpec.missingMod(a.getRequires()), "achievement");
+        if (owner != null) {
+            owner.entries().forEach((id, asset) -> {
+                AchievementAsset under = below.get(id);
+                if (under != null) {
+                    asset.keepSkeletonOf(under);
+                }
+                folded.put(id, asset);
+            });
+            folded.keySet().removeAll(owner.gatedOut().keySet());
+            ModGates.reportOwnerOverrides(MOD_GATE_STORE, owner.dropped());
+        }
+        ownerGatedOut = owner == null ? Map.of() : Map.copyOf(owner.gatedOut());
+        ownerFold = new OwnerFold(Collections.unmodifiableMap(folded), Collections.unmodifiableMap(below));
+        return folded;
+    }
+
+    /**
+     * The last fold's achievements as files, by lower-cased id (skeletons and yearly bases included, never a minted
+     * copy): with the server owner's word ({@code inForce}) and without it ({@code below}).
+     */
+    record OwnerFold(@Nonnull Map<String, AchievementAsset> inForce, @Nonnull Map<String, AchievementAsset> below) {
+
+        static final OwnerFold EMPTY = new OwnerFold(Map.of(), Map.of());
+    }
+
+    @Nonnull
+    private volatile OwnerFold ownerFold = OwnerFold.EMPTY;
+
+    /** The last fold's achievement files with and without the owner's word; before any fold, the loaded files alone. */
+    @Nonnull
+    OwnerFold ownerFold() {
+        OwnerFold held = ownerFold;
+        if (held == OwnerFold.EMPTY && !achievements.isEmpty()) {
+            Map<String, AchievementAsset> loaded = Collections.unmodifiableMap(new LinkedHashMap<>(achievements));
+            return new OwnerFold(loaded, loaded);
+        }
+        return held;
     }
 
     /** One entry per reward row the mod gate leaves out of the files that fold, naming its missing mod. */

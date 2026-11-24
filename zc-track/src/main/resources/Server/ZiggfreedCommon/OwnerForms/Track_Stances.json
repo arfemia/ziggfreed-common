@@ -1,0 +1,48 @@
+{
+  "$Comment": "The in-game screen for the stances (sets of learned picks that count only while held in a slot, such as a pack's oaths), on the owner menu (/zigadmin): one row per stance, each opening its switch, its slots and the key pick each opens on, each kind's most held at once and what holding one costs or gives, the hold and release fees, the trainers that hold and release, and the budget a face is held to, every setting saved straight into mods/ziggfreedcommon/track-stances.json under that stance's id, beside the value it has without your file. The track stances' binding (zc-track TrackBootstrap, stance/StanceLifts) reads the slots, kinds, held amounts and budget as lists of words and a fee's Life Essence at Hold.Cost.Currencies.LifeEssence, writing each back in the file's own shape. A slot's own condition (Requires), a kind's name and what a face grants stay in the files. Every word is a key of ziggfreedcommon.stance.lang. Retune this screen (its place on the menu, a bound) in mods/ziggfreedcommon/owner-forms.json under the id Track_Stances.",
+  "Title": "ziggfreedcommon.stance.form.title",
+  "Description": "ziggfreedcommon.stance.form.desc",
+  "Icon": "Weapon_Sword_Iron",
+  "Section": "ziggfreedcommon",
+  "Order": 73,
+  "File": "ziggfreedcommon/track-stances.json",
+  "Entries": { "Name": "Text.TitleKey", "Remove": true },
+  "Sections": [
+    {
+      "Fields": [
+        { "Path": "Enabled", "Kind": "Switch", "Label": "ziggfreedcommon.stance.form.enabled", "Hint": "ziggfreedcommon.stance.form.enabled.hint" },
+        { "Path": "Order", "Kind": "Whole", "Label": "ziggfreedcommon.track.form.shared.order", "Hint": "ziggfreedcommon.track.form.shared.order.hint", "Min": -1000, "Max": 1000 },
+        { "Path": "Icon", "Kind": "Text", "Label": "ziggfreedcommon.track.form.shared.icon", "Hint": "ziggfreedcommon.track.form.shared.icon.hint" }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.stance.form.heading.slots",
+      "Fields": [
+        { "Path": "SlotList", "Kind": "List", "Label": "ziggfreedcommon.stance.form.slots", "Hint": "ziggfreedcommon.stance.form.slots.hint" }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.stance.form.heading.kinds",
+      "Fields": [
+        { "Path": "KindList", "Kind": "List", "Label": "ziggfreedcommon.stance.form.kinds", "Hint": "ziggfreedcommon.stance.form.kinds.hint" },
+        { "Path": "HeldList", "Kind": "List", "Label": "ziggfreedcommon.stance.form.held", "Hint": "ziggfreedcommon.stance.form.held.hint" }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.stance.form.heading.fees",
+      "Fields": [
+        { "Path": "Hold.Cost.Currencies.LifeEssence", "Kind": "Whole", "Label": "ziggfreedcommon.stance.form.hold.essence", "Hint": "ziggfreedcommon.stance.form.hold.essence.hint", "Min": 0, "Max": 10000000 },
+        { "Path": "Hold.Cost.ItemList", "Kind": "List", "Label": "ziggfreedcommon.stance.form.hold.items", "Hint": "ziggfreedcommon.commerce.admin.form.cost.items.hint" },
+        { "Path": "Break.Cost.Currencies.LifeEssence", "Kind": "Whole", "Label": "ziggfreedcommon.stance.form.break.essence", "Hint": "ziggfreedcommon.stance.form.break.essence.hint", "Min": 0, "Max": 10000000 },
+        { "Path": "Break.Cost.ItemList", "Kind": "List", "Label": "ziggfreedcommon.stance.form.break.items", "Hint": "ziggfreedcommon.commerce.admin.form.cost.items.hint" },
+        { "Path": "Where.Placements", "Kind": "List", "Label": "ziggfreedcommon.stance.form.where", "Hint": "ziggfreedcommon.stance.form.where.hint" }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.stance.form.heading.budget",
+      "Fields": [
+        { "Path": "BudgetList", "Kind": "List", "Label": "ziggfreedcommon.stance.form.budget", "Hint": "ziggfreedcommon.stance.form.budget.hint" }
+      ]
+    }
+  ]
+}

@@ -4,7 +4,7 @@
   "Description": "ziggfreedcommon.control.form.kinds.desc",
   "Icon": "Weapon_Mace_Cobalt",
   "Section": "ziggfreedcommon",
-  "Order": 85,
+  "Order": 82,
   "File": "ziggfreedcommon/control-kinds.json",
   "Entries": {
     "Remove": false

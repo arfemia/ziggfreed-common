@@ -65,3 +65,30 @@ release.confirm = Press again to pay and release
 # In toast.held {0} is what is held and {1} the slot; in toast.released {0} is what was released.
 toast.held = You now hold {0} in {1}.
 toast.released = You released {0}.
+
+# The Stances screen on the owner menu (OwnerForms/Track_Stances.json). Its place and picture rows are the track
+# screens' shared ones (ziggfreedcommon.track.form.shared.*), its item rows' line the price's shared one.
+form.title = Stances
+form.desc = Sets of learned picks that count only while held in a slot, such as oaths. Pick one to change its slots, kinds, fees and budget.
+form.enabled = On
+form.enabled.hint = Off holds nothing: every pick in it counts nowhere and what holding one adds is taken off. What each player holds is kept until you switch it back on.
+form.heading.slots = Slots
+form.slots = Slots
+form.slots.hint = Each slot is its name, with an equals sign and the pick that opens it if one does, split by commas: I, II=Your_Second_Slot_Key. A slot with no pick is open from the start. Add a name to add a slot. A slot's own condition stays in the file.
+form.heading.kinds = Kinds
+form.kinds = Most held at once
+form.kinds.hint = Each kind is its name, an equals sign and the most of it held at once, split by commas: Weapon=1, Element=2. 0 sets no limit of its own. A kind you leave out keeps its usual limit.
+form.held = What holding one does
+form.held.hint = Each is a kind, a colon, a stat, an equals sign and what holding one of that kind adds to the stat, split by commas: Weapon:Health=-25. Under 0 is a cost; 0 stops it. A kind you leave out keeps what it does.
+form.heading.fees = Fees and where
+form.hold.essence = Life Essence to hold
+form.hold.essence.hint = What filling a slot costs in Life Essence. 0 is free.
+form.hold.items = Items to hold
+form.break.essence = Life Essence to release
+form.break.essence.hint = What releasing a held one costs in Life Essence. A release forced by losing what was held is always free.
+form.break.items = Items to release
+form.where = Trainers
+form.where.hint = The placement ids of the trainers whose page holds and releases, split by commas. Blank puts back the trainers the packs name. With none named anywhere, it can be done wherever its page opens.
+form.heading.budget = Budget
+form.budget = Most one may add
+form.budget.hint = Each is a stat id or a family, an equals sign and the most one held face may add to it, split by commas: Health=40, DamageBonus_Physical=25. The content audit warns of a face over it; nothing is capped while playing. A key you leave out keeps its usual budget.

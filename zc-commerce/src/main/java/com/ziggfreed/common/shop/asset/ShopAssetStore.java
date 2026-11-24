@@ -8,13 +8,16 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Function;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import com.google.gson.JsonObject;
 import com.hypixel.hytale.assetstore.AssetExtraInfo;
 import com.hypixel.hytale.codec.util.RawJsonReader;
 import com.ziggfreed.common.asset.ModGateFold;
+import com.ziggfreed.common.asset.OwnerLayerReader;
 import com.ziggfreed.common.factor.ModGates;
 import com.ziggfreed.common.progress.asset.GeneratedBody;
 import com.ziggfreed.common.progress.asset.GeneratorCore;
@@ -70,6 +73,22 @@ public final class ShopAssetStore {
         }
     }
 
+    /** The owner reads' log prefix. */
+    private static final String OWNER_LOG_TAG = "commerce";
+
+    /**
+     * One fold's offers as the server owner's entries leave them ({@code inForce}) and as each reads without its own
+     * entry ({@code below}), by lower-cased id, skeletons and generated offers included: what the owner file's binding
+     * lists and shows ({@link ShopEntryOwnerLayer}).
+     */
+    record OwnerFold(@Nonnull Map<String, ShopEntryAsset> inForce, @Nonnull Map<String, ShopEntryAsset> below) {
+
+        static final OwnerFold EMPTY = new OwnerFold(Map.of(), Map.of());
+    }
+
+    @Nonnull
+    private volatile OwnerFold lastFold = OwnerFold.EMPTY;
+
     private final Map<String, ShopEntryAsset> entries = new ConcurrentHashMap<>();
     private final Map<String, ShopEntryGeneratorAsset> generators = new ConcurrentHashMap<>();
     /** What the last {@link #mergeEntries} noticed about the layer itself, replayed by every fold. */
@@ -91,7 +110,14 @@ public final class ShopAssetStore {
      */
     public synchronized void mergeEntries(@Nonnull ModGateFold<ShopEntryAsset> fold) {
         mergeEntries(fold.layer(), fold.refusedIds());
+        Map<String, String> mods = new LinkedHashMap<>();
+        fold.refused().forEach((id, mod) -> mods.put(id.trim().toLowerCase(Locale.ROOT), mod));
+        refusedMods = Collections.unmodifiableMap(mods);
     }
+
+    /** Each offer id the mod gate refused at load, to the mod it waited for: what an owner entry over one counts as. */
+    @Nonnull
+    private volatile Map<String, String> refusedMods = Map.of();
 
     /**
      * Rebuild the offer layer from a load event's decoded assets, remembering the ids the mod gate left
@@ -101,6 +127,7 @@ public final class ShopAssetStore {
         entries.clear();
         layerFindings.clear();
         gatedOut.clear();
+        refusedMods = Map.of();
         for (String refused : refusedIds) {
             if (refused != null && !refused.isBlank()) {
                 gatedOut.add(refused.trim().toLowerCase(Locale.ROOT));
@@ -172,14 +199,35 @@ public final class ShopAssetStore {
         List<Finding> issues = new ArrayList<>(layerFindings);
         Map<String, ShopEntryAsset> out = new LinkedHashMap<>();
 
+        // The server owner's word (ShopEntryOwnerLayer, read afresh at every fold): first each entry over an authored
+        // offer, a skeleton included, so a generated family follows what the owner wrote on its Base; then, once the
+        // generators have written, each entry over a generated offer and each only the owner's file holds.
+        JsonObject ownerFile = OwnerLayerReader.readEntries(OWNER_LOG_TAG, ShopEntryOwnerLayer.file());
+        Map<String, String> refused = new LinkedHashMap<>();
+        Map<String, String> mods = refusedMods;
+        gatedOut.forEach(id -> refused.put(id, mods.get(id)));
+        Function<ShopEntryAsset, String> gate = offer -> GateSpec.missingMod(offer.getRequires());
+        Map<String, ShopEntryAsset> bases = new LinkedHashMap<>(entries);
+        OwnerLayerReader.Layer<ShopEntryAsset> overAuthored = ownerFile == null ? null
+                : OwnerLayerReader.decodeEntries(OWNER_LOG_TAG, ownerFile, ShopEntryOwnerLayer.file(),
+                        ShopEntryAsset.class, ShopEntryAsset.CODEC, entries::get, refused, gate,
+                        entries::containsKey, NOUN);
+        if (overAuthored != null) {
+            bases.putAll(overAuthored.entries());
+            // A Base the owner's entry gates on a missing mod is gone whole, and its family with it, silently.
+            bases.keySet().removeAll(overAuthored.gatedOut().keySet());
+        }
+        Map<String, ShopEntryAsset> generatedBelow = new LinkedHashMap<>();
+
         List<String> authoredIds = new ArrayList<>(entries.keySet());
         Collections.sort(authoredIds);
         for (String id : authoredIds) {
             ShopEntryAsset asset = entries.get(id);
-            if (asset == null || asset.isAbstract()) {
+            ShopEntryAsset retuned = bases.get(id);
+            if (asset == null || asset.isAbstract() || retuned == null) {
                 continue;
             }
-            out.put(id, asset);
+            out.put(id, retuned);
         }
 
         List<String> generatorIds = new ArrayList<>(generators.keySet());
@@ -193,8 +241,9 @@ public final class ShopAssetStore {
                     GeneratorCore.expand(generator, ShopValidator.DOMAIN, NOUN, values);
             issues.addAll(expansion.issues());
             for (GeneratedBody body : expansion.bodies()) {
-                ShopEntryAsset base = entries.get(body.baseId());
-                if (base == null && gatedOut.contains(body.baseId())) {
+                ShopEntryAsset base = bases.get(body.baseId());
+                if (base == null && (gatedOut.contains(body.baseId())
+                        || (overAuthored != null && overAuthored.gatedOut().containsKey(body.baseId())))) {
                     continue; // the base belongs to a mod this server lacks, so the family is absent on purpose
                 }
                 if (base == null) {
@@ -221,8 +270,42 @@ public final class ShopAssetStore {
                     continue; // a generated offer obeys the file rule: gated on an absent mod, it is not here
                 }
                 out.put(body.id(), decoded);
+                generatedBelow.put(body.id(), decoded);
             }
         }
+        Map<String, ShopEntryAsset> below = new LinkedHashMap<>(entries);
+        below.putAll(generatedBelow);
+        Map<String, ShopEntryAsset> inForce = new LinkedHashMap<>(bases);
+        inForce.putAll(generatedBelow);
+        List<String> dropped = new ArrayList<>();
+        Map<String, String> takenOut = new LinkedHashMap<>();
+        if (overAuthored != null) {
+            dropped.addAll(overAuthored.dropped());
+            takenOut.putAll(overAuthored.gatedOut());
+            OwnerLayerReader.Layer<ShopEntryAsset> overRest = OwnerLayerReader.decodeEntries(OWNER_LOG_TAG, ownerFile,
+                    ShopEntryOwnerLayer.file(), ShopEntryAsset.class, ShopEntryAsset.CODEC, generatedBelow::get,
+                    refused, gate, id -> !entries.containsKey(id), NOUN);
+            dropped.addAll(overRest.dropped());
+            takenOut.putAll(overRest.gatedOut());
+            overRest.entries().forEach((id, asset) -> {
+                inForce.put(id, asset);
+                if (generatedBelow.containsKey(id) || !asset.isAbstract()) {
+                    out.put(id, asset); // over a generated offer, or an offer only the owner's file holds
+                }
+            });
+            int written = overAuthored.entries().size() + overRest.entries().size();
+            if (written > 0) {
+                SafeLog.info("[" + OWNER_LOG_TAG + "] " + ShopEntryOwnerLayer.file() + ": " + written + " " + NOUN
+                        + " override(s) in force");
+            }
+        }
+        // An entry gated on a missing mod takes its whole id out, as a gated offer file would.
+        for (String id : takenOut.keySet()) {
+            out.remove(id);
+            inForce.remove(id);
+        }
+        ModGates.reportOwnerOverrides(MOD_GATE_STORE, dropped);
+        lastFold = new OwnerFold(Collections.unmodifiableMap(inForce), Collections.unmodifiableMap(below));
         List<String> gatedRows = new ArrayList<>();
         List<String> widened = new ArrayList<>();
         for (Map.Entry<String, ShopEntryAsset> offer : out.entrySet()) {
@@ -260,6 +343,12 @@ public final class ShopAssetStore {
                     "'" + body.id() + "' could not be read as an offer: " + e.getMessage(), generatorId));
             return null;
         }
+    }
+
+    /** The last fold's offers with and without the owner's word ({@link OwnerFold}); empty before the first fold. */
+    @Nonnull
+    OwnerFold lastFold() {
+        return lastFold;
     }
 
     /** Log a fold's findings: an error as a warning line, anything else at info. */

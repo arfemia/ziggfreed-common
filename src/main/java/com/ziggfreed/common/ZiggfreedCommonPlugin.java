@@ -28,6 +28,7 @@ import com.ziggfreed.common.commerce.CommerceComponent;
 import com.ziggfreed.common.commerce.asset.CommerceEditorDataSets;
 import com.ziggfreed.common.commerce.command.ZigCommerceCommand;
 import com.ziggfreed.common.commerce.fold.CommerceAudit;
+import com.ziggfreed.common.commerce.fold.CommerceCatalogs;
 import com.ziggfreed.common.commerce.fold.CommerceDefaults;
 import com.ziggfreed.common.commerce.fold.CommerceDestinations;
 import com.ziggfreed.common.commerce.fold.CommerceEngines;
@@ -119,6 +120,7 @@ import com.ziggfreed.common.objectives.title.TitleBootstrap;
 import com.ziggfreed.common.objectives.title.TitleValidator;
 import com.ziggfreed.common.objectives.trainer.TrainerAudit;
 import com.ziggfreed.common.objectives.trainer.TrainerBootstrap;
+import com.ziggfreed.common.owner.OwnerFileBindings;
 import com.ziggfreed.common.party.board.PartyBoardValidator;
 import com.ziggfreed.common.playerstats.StatsBootstrap;
 import com.ziggfreed.common.playerstats.asset.StatValidator;
@@ -135,6 +137,7 @@ import com.ziggfreed.common.settings.PlayerSettings;
 import com.ziggfreed.common.settings.page.CombatSettings;
 import com.ziggfreed.common.settings.page.SettingsBootstrap;
 import com.ziggfreed.common.shop.asset.ShopConfig;
+import com.ziggfreed.common.shop.asset.ShopEntryOwnerLayer;
 import com.ziggfreed.common.shop.asset.ShopPoolConfig;
 import com.ziggfreed.common.stats.StatTypeCeiling;
 import com.ziggfreed.common.stats.condition.ConditionBootstrap;
@@ -782,6 +785,9 @@ public class ZiggfreedCommonPlugin extends JavaPlugin {
             // into a same-rank clash with an actual consumer mod.
             ProgressionRuntime.defaults(CommercePages.OWNER).iconSource(CommerceStepIcons.source());
             CommerceEngines.installGates(ProgressionDefaults::gateEvaluator);
+            // The offers' owner file (shop-entries.json), edited one offer at a time on the Shop Offers screen and
+            // folded again after each write.
+            OwnerFileBindings.register(ShopEntryOwnerLayer.binding(CommerceCatalogs::refreshShops));
             getCommandRegistry().registerCommand(new ZigCommerceCommand());
             getEventRegistry().registerGlobal(PlayerReadyEvent.class,
                     event -> CommerceAudit.runLateAudit());

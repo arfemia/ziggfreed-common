@@ -1,10 +1,16 @@
 package com.ziggfreed.common.proc;
 
 import java.nio.file.Path;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 
+import com.ziggfreed.common.asset.OwnerEntryStore;
 import com.ziggfreed.common.asset.OwnerLayerReader;
+import com.ziggfreed.common.owner.OwnerFileBinding;
 import com.ziggfreed.common.progress.gate.GateSpec;
 import com.ziggfreed.common.util.OwnerFiles;
 
@@ -26,6 +32,13 @@ public final class ProcOwnerLayers {
 
     /** The owner file over the procs. */
     public static final String PROCS_FILE = "procs.json";
+
+    /**
+     * The procs' owner file's id as an owner form names it (zc-core's {@code OwnerFileBindings}): its path under
+     * {@code mods/}. The Procs form ({@code OwnerForms/Procs.json}) edits each proc's switch, order, chance, strength
+     * and wait through it.
+     */
+    public static final String PROCS_BINDING = "ziggfreedcommon/" + PROCS_FILE;
 
     /** The owner file over the counters. */
     public static final String COUNTERS_FILE = "counters.json";
@@ -49,9 +62,69 @@ public final class ProcOwnerLayers {
         directory = dir;
     }
 
+    /** The owner file over the procs ({@value #PROCS_FILE}). */
+    @Nonnull
+    public static Path procsFile() {
+        return directory.resolve(PROCS_FILE);
+    }
+
+    /**
+     * The binding of {@value #PROCS_FILE}, edited one proc at a time ({@link #PROCS_BINDING}): it lists every proc but
+     * a skeleton (an {@code Abstract} file only others inherit from, which no owner entry reaches the children of), and
+     * reads the file again after a write.
+     */
+    @Nonnull
+    public static OwnerFileBinding procsBinding() {
+        return OwnerFileBinding.keyedStore(PROCS_BINDING, ProcOwnerLayers::procsFile, LISTED, ProcAsset.CODEC,
+                ProcOwnerLayers::reloadProcs, List.of());
+    }
+
+    /** The proc store as the procs' form lists it: every proc in force but a skeleton. */
+    private static final OwnerEntryStore<ProcAsset> LISTED = new OwnerEntryStore<>() {
+        @Override
+        @Nonnull
+        public Map<String, ProcAsset> all() {
+            Map<String, ProcAsset> out = new LinkedHashMap<>();
+            ProcConfig.getInstance().all().forEach((id, proc) -> {
+                if (proc != null && !proc.isAbstract()) {
+                    out.put(id, proc);
+                }
+            });
+            return out;
+        }
+
+        @Override
+        @Nullable
+        public ProcAsset resolve(@Nonnull String id) {
+            return ProcConfig.getInstance().resolve(id);
+        }
+
+        @Override
+        @Nullable
+        public ProcAsset resolveBelowOwner(@Nonnull String id) {
+            return ProcConfig.getInstance().resolveBelowOwner(id);
+        }
+
+        @Override
+        public boolean acceptsOwnerEntryId(@Nullable String id) {
+            return ProcConfig.getInstance().acceptsOwnerEntryId(id);
+        }
+
+        @Override
+        public boolean putOwnerLeaves(@Nonnull Path ownerFile, @Nonnull String id,
+                @Nonnull Map<String, Object> leaves) {
+            return ProcConfig.getInstance().putOwnerLeaves(ownerFile, id, leaves);
+        }
+
+        @Override
+        public boolean removeOwnerEntry(@Nonnull Path ownerFile, @Nonnull String id) {
+            return ProcConfig.getInstance().removeOwnerEntry(ownerFile, id);
+        }
+    };
+
     /** (Re)read {@value #PROCS_FILE} into the proc fold's owner layer. */
     public static void reloadProcs() {
-        OwnerLayerReader.apply(LOG_TAG, directory.resolve(PROCS_FILE), ProcAsset.class, ProcAsset.CODEC,
+        OwnerLayerReader.apply(LOG_TAG, procsFile(), ProcAsset.class, ProcAsset.CODEC,
                 ProcConfig.getInstance(), "proc", p -> GateSpec.missingMod(p.requires()));
     }
 

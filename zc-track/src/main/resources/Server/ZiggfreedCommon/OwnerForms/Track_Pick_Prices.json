@@ -1,0 +1,42 @@
+{
+  "$Comment": "The in-game screen for the picks bought outright with a price (a trainer's lessons, a pack's steps and ranks, and the skeletons whose price they share), on the owner menu (/zigadmin): one row per priced pick, each opening its switch, its price in Life Essence and in items, and how that price grows with each take of a pick taken more than once, every setting saved straight into mods/ziggfreedcommon/track-picks.json under that pick's id, beside the value it has without your file. A price set on a skeleton reaches every pick a generator writes under it. Its binding (zc-track TrackBootstrap) reads a wallet by its id without underscores (Cost.Price.Currencies.LifeEssence) and the price's items as words (Cost.Price.ItemList); a price in another wallet goes on a screen of its own mod, or in the file. A pick whose Requires asks for a switched-off feature or a missing mod is left off the list. Every word is a key of ziggfreedcommon.track.lang. Retune this screen (its place on the menu, a bound) in mods/ziggfreedcommon/owner-forms.json under the id Track_Pick_Prices.",
+  "Title": "ziggfreedcommon.track.form.pickprices.title",
+  "Description": "ziggfreedcommon.track.form.pickprices.desc",
+  "Icon": "Ingredient_Bar_Gold",
+  "Section": "ziggfreedcommon",
+  "Order": 71,
+  "File": "ziggfreedcommon/track-picks.json",
+  "Entries": { "Having": "Cost.Price", "Gate": "Requires", "Name": "Text.TitleKey" },
+  "Sections": [
+    {
+      "Fields": [
+        { "Path": "Enabled", "Kind": "Switch", "Label": "ziggfreedcommon.track.form.pickprices.enabled", "Hint": "ziggfreedcommon.track.form.pickprices.enabled.hint" }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.track.form.pickprices.heading.price",
+      "Fields": [
+        { "Path": "Cost.Price.Currencies.LifeEssence", "Kind": "Whole", "Label": "ziggfreedcommon.track.form.pickprices.essence", "Hint": "ziggfreedcommon.track.form.pickprices.essence.hint", "Min": 0, "Max": 10000000 },
+        { "Path": "Cost.Price.ItemList", "Kind": "List", "Label": "ziggfreedcommon.track.form.pickprices.items", "Hint": "ziggfreedcommon.commerce.admin.form.cost.items.hint" }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.track.form.pickprices.heading.growth",
+      "Note": "ziggfreedcommon.track.form.pickprices.growth.note",
+      "Fields": [
+        {
+          "Path": "Cost.Scaling.Curve",
+          "Kind": "Choice",
+          "Label": "ziggfreedcommon.track.form.pickprices.curve",
+          "Hint": "ziggfreedcommon.track.form.pickprices.curve.hint",
+          "Choices": [
+            { "Value": "Exponential", "Label": "ziggfreedcommon.track.form.pickprices.curve.exponential" },
+            { "Value": "Polynomial", "Label": "ziggfreedcommon.track.form.pickprices.curve.polynomial" }
+          ]
+        },
+        { "Path": "Cost.Scaling.Multiplier", "Kind": "Number", "Label": "ziggfreedcommon.track.form.pickprices.multiplier", "Hint": "ziggfreedcommon.track.form.pickprices.multiplier.hint", "Min": 0, "Max": 100 },
+        { "Path": "Cost.Scaling.SoftCap", "Kind": "Whole", "Label": "ziggfreedcommon.track.form.pickprices.softcap", "Hint": "ziggfreedcommon.track.form.pickprices.softcap.hint", "Min": 0, "Max": 100000 }
+      ]
+    }
+  ]
+}

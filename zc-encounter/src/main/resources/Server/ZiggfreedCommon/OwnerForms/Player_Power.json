@@ -4,7 +4,7 @@
   "Description": "ziggfreedcommon.encounter.power.form.desc",
   "Icon": "Weapon_Sword_Iron",
   "Section": "ziggfreedcommon",
-  "Order": 55,
+  "Order": 65,
   "File": "ziggfreedcommon/player-power.json",
   "Entry": "Default",
   "Sections": [

@@ -130,6 +130,56 @@ class GeneratorRowsTest {
         assertEquals(1, refolds.get(), "a set no generator walked expands nothing");
     }
 
+    /**
+     * An owner entry on a parent row (a kind's shared defaults) reaches every row written under it, at any depth,
+     * wherever the row inherits the value; a value a row writes itself stays its own, an entry of the row's own id wins
+     * over its parent's, and the row's Default reads the value it inherits today.
+     */
+    @Test
+    void anOwnerEntryOnAParentRowReachesEveryRowUnderIt(@TempDir Path dir) throws IOException {
+        GeneratorRowAsset base = row("Yours_Base", """
+                { "Values": { "Vow": 5, "Honed": 5, "Icon": "Base" } }
+                """);
+        GeneratorRowAsset weapon = child("Yours_Base_Weapon", "Yours_Base", base, """
+                { "Values": { "Honed": 4 } }
+                """);
+        GeneratorRowAsset swords = child("Yours_Swords", "Yours_Base_Weapon", weapon, """
+                { "Set": "Yours_Focus", "Values": { "Icon": "Swords" } }
+                """);
+        Map<String, GeneratorRowAsset> layer = new LinkedHashMap<>();
+        layer.put("yours_base", base);
+        layer.put("yours_base_weapon", weapon);
+        layer.put("yours_swords", swords);
+        GeneratorRowConfig.getInstance().mergePackLayer(layer);
+        GeneratorRowConfig.setDirectory(dir);
+
+        Files.writeString(dir.resolve(GeneratorRowConfig.OWNER_FILE), """
+                { "Yours_Base": { "Values": { "Vow": 7, "Icon": "Owner" } },
+                  "Yours_Base_Weapon": { "Values": { "Honed": 6 } } }
+                """, StandardCharsets.UTF_8);
+        GeneratorRowConfig.reloadOwner();
+        Map<String, JsonPrimitive> reads = GeneratorRowConfig.getInstance().resolve("yours_swords").bindings();
+        assertEquals(new JsonPrimitive(7), reads.get("Vow"), "an entry two parents up reaches the row");
+        assertEquals(new JsonPrimitive(6), reads.get("Honed"), "and the nearer parent's entry wins over it");
+        assertEquals(new JsonPrimitive("Swords"), reads.get("Icon"), "a value the row writes itself stays its own");
+        assertEquals(new JsonPrimitive(7), GeneratorRowConfig.getInstance().resolveBelowOwner("yours_swords")
+                .bindings().get("Vow"), "the row's Default shows what it inherits today");
+
+        Files.writeString(dir.resolve(GeneratorRowConfig.OWNER_FILE), """
+                { "Yours_Base": { "Values": { "Vow": 7 } },
+                  "Yours_Swords": { "Values": { "Vow": 9 } } }
+                """, StandardCharsets.UTF_8);
+        GeneratorRowConfig.reloadOwner();
+        reads = GeneratorRowConfig.getInstance().resolve("yours_swords").bindings();
+        assertEquals(new JsonPrimitive(9), reads.get("Vow"), "an entry of the row's own id wins over its parent's");
+        assertEquals(new JsonPrimitive(4), reads.get("Honed"), "and what it does not write still follows the packs");
+
+        Files.writeString(dir.resolve(GeneratorRowConfig.OWNER_FILE), "{}", StandardCharsets.UTF_8);
+        GeneratorRowConfig.reloadOwner();
+        assertEquals(new JsonPrimitive(5), GeneratorRowConfig.getInstance().resolve("yours_swords").bindings()
+                .get("Vow"), "taking the entries out reads the rows as the packs wrote them");
+    }
+
     @Test
     void aRowsAxisWithNoSetOrAnEmptySetWritesNothingAndSaysSo() throws IOException {
         GeneratorCore.Expansion noSet = GeneratorCore.expand(generator("""
@@ -167,6 +217,13 @@ class GeneratorRowsTest {
     private static GeneratorRowAsset row(String id, String json) throws IOException {
         return GeneratorRowAsset.CODEC.decodeJsonAsset(RawJsonReader.fromJsonString(json),
                 new AssetExtraInfo<>(new AssetExtraInfo.Data(GeneratorRowAsset.class, id, null)));
+    }
+
+    /** A row written with a {@code Parent}, decoded over it as the asset store decodes a child. */
+    private static GeneratorRowAsset child(String id, String parentId, GeneratorRowAsset parent, String json)
+            throws IOException {
+        return GeneratorRowAsset.CODEC.decodeAndInheritJsonAsset(RawJsonReader.fromJsonString(json), parent,
+                new AssetExtraInfo<>(new AssetExtraInfo.Data(GeneratorRowAsset.class, id, parentId)));
     }
 
     private static QuestGeneratorAsset generator(String json) throws IOException {

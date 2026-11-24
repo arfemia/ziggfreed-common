@@ -1,5 +1,8 @@
 package com.ziggfreed.common.track;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import javax.annotation.Nonnull;
 
 import com.hypixel.hytale.assetstore.AssetMap;
@@ -24,10 +27,13 @@ import com.ziggfreed.common.cast.WorldEvictors;
 import com.ziggfreed.common.loot.diminish.DiminishSpec;
 import com.ziggfreed.common.loot.reward.RewardChips;
 import com.ziggfreed.common.loot.reward.RewardKinds;
+import com.ziggfreed.common.commerce.asset.CostLifts;
 import com.ziggfreed.common.owner.OwnerFileBinding;
 import com.ziggfreed.common.owner.OwnerFileBindings;
+import com.ziggfreed.common.owner.OwnerLift;
 import com.ziggfreed.common.progress.ObjectiveTargetNames;
 import com.ziggfreed.common.progress.runtime.ProgressionRuntime;
+import com.ziggfreed.common.track.asset.SlotRowLift;
 import com.ziggfreed.common.track.asset.TrackAsset;
 import com.ziggfreed.common.track.asset.TrackConfig;
 import com.ziggfreed.common.track.asset.TrackCurveForm;
@@ -42,6 +48,11 @@ import com.ziggfreed.common.track.lamp.ZigTrackLampInteraction;
 import com.ziggfreed.common.track.pick.PickClaims;
 import com.ziggfreed.common.track.pick.PickRewardKind;
 import com.ziggfreed.common.track.pick.PickService;
+import com.ziggfreed.common.track.pick.TrackPickAsset;
+import com.ziggfreed.common.track.pick.TrackPickConfig;
+import com.ziggfreed.common.track.pick.TrackPickOwnerLayers;
+import com.ziggfreed.common.track.pick.TrackPickRespecAsset;
+import com.ziggfreed.common.track.pick.TrackPickRespecConfig;
 import com.ziggfreed.common.track.price.TrackPriceAsset;
 import com.ziggfreed.common.track.price.TrackPriceConfig;
 import com.ziggfreed.common.track.price.TrackPriceOwnerLayers;
@@ -49,6 +60,9 @@ import com.ziggfreed.common.track.source.DiminishKeyAsset;
 import com.ziggfreed.common.track.source.DiminishKeyConfig;
 import com.ziggfreed.common.track.source.ItemSpawnedMobs;
 import com.ziggfreed.common.track.stance.StanceDestinations;
+import com.ziggfreed.common.track.stance.StanceLifts;
+import com.ziggfreed.common.track.stance.TrackStanceAsset;
+import com.ziggfreed.common.track.stance.TrackStanceConfig;
 import com.ziggfreed.common.track.source.SourceBatch;
 import com.ziggfreed.common.track.source.TrackSourceForm;
 import com.ziggfreed.common.track.source.TrackSourceReactions;
@@ -106,15 +120,32 @@ public final class TrackBootstrap {
      * The owner menu's World Rules and Level Curves forms ({@code OwnerForms/Track_World_Rules.json},
      * {@code Track_Curves.json}): the two owner files' bindings, the world rules' audit the form counts and the curves'
      * milestone preview; and tracks.json as a keyed store, edited one track at a time (the Respec Prices form,
-     * {@code Track_Respec.json}). Not guarded: a failed registration throws here, at setup.
+     * {@code Track_Respec.json}, and the Saved Builds form, {@code Track_Builds.json}: its slot rows read as words, its
+     * swap price through {@link CostLifts}). The picks' and the stances' screens: track-picks.json (Pick Prices, a
+     * price read through {@link CostLifts}), track-pick-respecs.json (Kind Respecs: its fee and its refund shares by
+     * currency), track-stances.json (Stances, {@link StanceLifts}). Not guarded: a failed registration throws here, at
+     * setup.
      */
     private static void registerOwnerForms() {
         OwnerFileBindings.register(TrackWorldRuleForm.binding());
         OwnerFormAudits.register(TrackWorldRuleForm.AUDIT, TrackValidator::auditWorldRules);
         OwnerFileBindings.register(TrackCurveForm.binding());
         OwnerFormPreviews.register(TrackCurveForm.PREVIEW, TrackCurveForm::preview);
+        List<OwnerLift> builds = new ArrayList<>(CostLifts.at("Loadouts.SwapCost"));
+        builds.add(SlotRowLift.at("Loadouts.Slots", "Loadouts.SlotList"));
         OwnerFileBindings.register(OwnerFileBinding.keyedStore(TrackOwnerLayers.BINDING, TrackOwnerLayers::file,
-                TrackConfig.getInstance(), TrackAsset.CODEC, TrackOwnerLayers::reload));
+                TrackConfig.getInstance(), TrackAsset.CODEC, TrackOwnerLayers::reload, builds));
+        OwnerFileBindings.register(OwnerFileBinding.keyedStore(TrackPickOwnerLayers.BINDING,
+                TrackPickOwnerLayers::file, TrackPickConfig.getInstance(), TrackPickAsset.CODEC,
+                TrackPickOwnerLayers::reload, CostLifts.at("Cost.Price")));
+        List<OwnerLift> respecs = new ArrayList<>(CostLifts.at("Cost"));
+        respecs.add(CostLifts.currencies("Refund.Currencies"));
+        OwnerFileBindings.register(OwnerFileBinding.keyedStore(TrackPickRespecConfig.BINDING,
+                TrackPickRespecConfig::file, TrackPickRespecConfig.getInstance(), TrackPickRespecAsset.CODEC,
+                TrackPickRespecConfig::reloadOwnerLayer, respecs));
+        OwnerFileBindings.register(OwnerFileBinding.keyedStore(TrackStanceConfig.BINDING, TrackStanceConfig::file,
+                TrackStanceConfig.getInstance(), TrackStanceAsset.CODEC, TrackStanceConfig::reloadOwnerLayer,
+                StanceLifts.all()));
         // The XP pace's screens (SK10): the price table (Track_Prices), the diminishing keys (Diminish_Keys), the
         // track settings' idle minutes (Track_Settings) and the sources (Track_Sources: rows, soft gates, stand time,
         // diminishing returns).

@@ -56,13 +56,22 @@ import com.ziggfreed.common.util.OwnerFiles;
  *
  * @param <T> the resolved runtime model type (e.g. {@code InstancePreset})
  */
-public abstract class AbstractKeyedAssetConfig<T> {
+public abstract class AbstractKeyedAssetConfig<T> implements OwnerEntryStore<T> {
 
     /** An entry id an owner may name: letters, digits and underscores, never a reserved {@code $} key. */
     private static final Pattern OWNER_ENTRY_ID = Pattern.compile("[A-Za-z0-9][A-Za-z0-9_]*");
 
     /** A leaf inside one entry: dotted segments of letters and digits, each starting with a letter. */
     private static final Pattern OWNER_LEAF_PATH = Pattern.compile("[A-Za-z][A-Za-z0-9]*(\\.[A-Za-z][A-Za-z0-9]*)*");
+
+    /**
+     * A leaf the entry writer puts into the file: dotted segments of letters, digits, underscores and hyphens, each
+     * starting with a letter, so a key the file spells with them (a currency id inside a price's {@code Currencies}, a
+     * criterion key such as {@code kill-entity}) is written under its own spelling, while a form's own paths stay
+     * {@link #OWNER_LEAF_PATH}.
+     */
+    private static final Pattern OWNER_FILE_LEAF_PATH =
+            Pattern.compile("[A-Za-z][A-Za-z0-9_-]*(\\.[A-Za-z][A-Za-z0-9_-]*)*");
 
     private final Map<String, T> defaults = new ConcurrentHashMap<>();
     private final Map<String, T> pack = new ConcurrentHashMap<>();
@@ -330,6 +339,17 @@ public abstract class AbstractKeyedAssetConfig<T> {
     }
 
     /**
+     * Is {@code path} a leaf the entry writer puts into the file: dotted letters, digits, underscores and hyphens, each
+     * part a letter first? Wider than {@link #isOwnerLeafPath} by those two alone, so a binding that shows a map key to
+     * a form without them (zc-core's {@code OwnerLifts.respelled}, or a key read as a word) writes it back under the
+     * file's own spelling ({@code Cost.Price.Currencies.Life_Essence}, {@code Criteria.kill-entity.Amount}); never a
+     * {@code $} key, never an empty part.
+     */
+    public static boolean isOwnerFileLeafPath(@Nullable String path) {
+        return path != null && OWNER_FILE_LEAF_PATH.matcher(path).matches();
+    }
+
+    /**
      * May an owner name {@code id} for an entry of this store's owner file: the store's id pattern, by default
      * {@link #isOwnerEntryId}. A store whose ids are narrower overrides this; nothing is written under an id it
      * refuses.
@@ -346,15 +366,25 @@ public abstract class AbstractKeyedAssetConfig<T> {
      * {@code 16}, {@code Double} {@code 1.5}). An empty {@code leaves} makes the entry, empty, where the file has none.
      * The caller reads the file back.
      *
-     * @return false, the file left as it was, when the store refuses the id, a path is not a plain dotted path, or
-     *         the write failed
+     * @return false, the file left as it was, when the store refuses the id, a path is not a plain dotted path
+     *         ({@link #isOwnerFileLeafPath}), or the write failed
      */
+    @Override
     public boolean putOwnerLeaves(@Nonnull Path ownerFile, @Nonnull String id, @Nonnull Map<String, Object> leaves) {
-        if (!acceptsOwnerEntryId(id)) {
+        return acceptsOwnerEntryId(id) && putOwnerLeavesIn(ownerFile, id, leaves);
+    }
+
+    /**
+     * The entry writer itself, for a store that folds its own way ({@link OwnerEntryStore}) and keeps an id-keyed owner
+     * file all the same: {@link #putOwnerLeaves}'s rules, the id held only to {@link #isOwnerEntryId}.
+     */
+    public static boolean putOwnerLeavesIn(@Nonnull Path ownerFile, @Nonnull String id,
+            @Nonnull Map<String, Object> leaves) {
+        if (!isOwnerEntryId(id)) {
             return false;
         }
         for (String path : leaves.keySet()) {
-            if (!isOwnerLeafPath(path)) {
+            if (!isOwnerFileLeafPath(path)) {
                 return false;
             }
         }
@@ -376,8 +406,14 @@ public abstract class AbstractKeyedAssetConfig<T> {
      * owner say, or is gone when only the owner's file held it. True when nothing is left under the id; false when the
      * store refuses the id or the write failed. The caller reads the file back.
      */
+    @Override
     public boolean removeOwnerEntry(@Nonnull Path ownerFile, @Nonnull String id) {
-        if (!acceptsOwnerEntryId(id)) {
+        return acceptsOwnerEntryId(id) && removeOwnerEntryIn(ownerFile, id);
+    }
+
+    /** {@link #removeOwnerEntry}'s rules for a store that folds its own way, the id held only to {@link #isOwnerEntryId}. */
+    public static boolean removeOwnerEntryIn(@Nonnull Path ownerFile, @Nonnull String id) {
+        if (!isOwnerEntryId(id)) {
             return false;
         }
         String entry = ownerKeyIn(ownerFile, id);

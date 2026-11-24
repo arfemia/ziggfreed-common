@@ -4,7 +4,7 @@
   "Description": "ziggfreedcommon.almanac.form.tab.desc",
   "Icon": "Deco_Scroll",
   "Section": "ziggfreedcommon",
-  "Order": 20,
+  "Order": 25,
   "File": "ziggfreedcommon/almanac.json",
   "Sections": [
     {

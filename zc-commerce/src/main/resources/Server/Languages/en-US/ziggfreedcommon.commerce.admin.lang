@@ -76,3 +76,21 @@ arg.amount.negative = An amount cannot be negative.
 
 reset.limits = Cleared every purchase count for {0}.
 reset.rerolls = Cleared every reroll for {0}.
+
+# A price's items on every owner screen that edits a price (a stance's fees, a respec's fee, a pick's price, a swap,
+# an offer): the one line under each such row.
+form.cost.items.hint = Each item is its id, an equals sign and a count, split by commas: Ore_Iron=16. A count of 0 takes that item out. Blank puts back the items the packs ask for.
+# The Shop Offers screen on the owner menu (OwnerForms/Shop_Offers.json).
+form.offers.title = Shop Offers
+form.offers.desc = What each shop offer costs and how often one player may buy it. Pick one to change it.
+form.offers.enabled = On
+form.offers.enabled.hint = Off takes the offer off every shop page until you switch it back on.
+form.offers.heading.price = Price
+form.offers.essence = Life Essence
+form.offers.essence.hint = What the offer costs in Life Essence. 0 is free. Set on a skeleton, it is the price of every offer generated on it that names none of its own.
+form.offers.items = Items
+form.offers.heading.limits = Limits
+form.offers.daily = Each day
+form.offers.daily.hint = How many one player may buy in a day, counted on the server's clock. 0 sets no daily limit.
+form.offers.total = Ever
+form.offers.total.hint = How many one player may ever buy. 0 sets no limit.

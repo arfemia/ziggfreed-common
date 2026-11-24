@@ -7,6 +7,9 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -15,6 +18,7 @@ import java.util.Set;
 import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import com.hypixel.hytale.assetstore.AssetExtraInfo;
 import com.hypixel.hytale.codec.util.RawJsonReader;
@@ -100,6 +104,51 @@ class TrackPickGeneratorTest {
             assertNotNull(folded.byId().get("your_axes_hardy"), "the Axes tree stands");
             assertNull(folded.byId().get("your_tree_axes"), "a skeleton is never a pick");
         } finally {
+            config.restore(before);
+        }
+    }
+
+    /**
+     * An owner entry on a skeleton reaches every pick a generator writes under it at the next read of the owner file,
+     * as a pack override's children are decoded again: the price a whole tier shares is one entry on its skeleton, and
+     * the picks under another skeleton are untouched.
+     */
+    @Test
+    void anOwnerEntryOnASkeletonReachesThePicksGeneratedUnderIt(@TempDir Path dir) throws IOException {
+        TrackPickConfig config = TrackPickConfig.getInstance();
+        TrackPickConfig.Snapshot before = config.snapshot();
+        TrackPickOwnerLayers.setDirectory(dir);
+        try {
+            config.mergePackLayer(new ModGateFold<>(TrackPickConfig.MOD_GATE_STORE, skeletons(), Map.of()));
+            config.mergeGenerators(Map.of("your_hardy", generator("Your_Hardy", HARDY)));
+            assertTrue(config.resolve("your_swords_hardy").price() == null
+                    || config.resolve("your_swords_hardy").price().currencyAmounts().isEmpty(), "no price yet");
+
+            Files.writeString(dir.resolve(TrackPickOwnerLayers.FILE), "{ \"Your_Tree_Swords\": { \"Cost\": "
+                    + "{ \"Price\": { \"Currencies\": { \"Your_Coin\": 300 } } } } }", StandardCharsets.UTF_8);
+            TrackPickOwnerLayers.reload();
+            assertEquals(Long.valueOf(300L), config.resolve("your_swords_hardy").price().currencyAmounts()
+                    .get("your_coin"), "the skeleton's owner entry reaches the pick generated under it");
+            assertEquals(1, config.resolve("your_swords_hardy").costPoints(), "and the pick's own leaves stand");
+            TrackPickAsset axes = config.resolve("your_axes_hardy");
+            assertTrue(axes.price() == null || axes.price().currencyAmounts().isEmpty(),
+                    "a pick under another skeleton is untouched");
+
+            Files.writeString(dir.resolve(TrackPickOwnerLayers.FILE), "{ \"Your_Tree_Swords\": { \"Cost\": "
+                    + "{ \"Price\": { \"Currencies\": { \"Your_Coin\": 300 } } } }, \"Your_Swords_Hardy\": { \"Cost\": "
+                    + "{ \"Price\": { \"Currencies\": { \"Your_Coin\": 400 } } } } }", StandardCharsets.UTF_8);
+            TrackPickOwnerLayers.reload();
+            assertEquals(Long.valueOf(400L), config.resolve("your_swords_hardy").price().currencyAmounts()
+                    .get("your_coin"), "an entry of the pick's own id wins over its skeleton's");
+            assertEquals(1, config.resolve("your_swords_hardy").costPoints(), "and still reads over what was written");
+
+            Files.writeString(dir.resolve(TrackPickOwnerLayers.FILE), "{}", StandardCharsets.UTF_8);
+            TrackPickOwnerLayers.reload();
+            TrackPickAsset back = config.resolve("your_swords_hardy");
+            assertTrue(back.price() == null || back.price().currencyAmounts().isEmpty(),
+                    "taking the entry out writes the family again as the packs say");
+        } finally {
+            TrackPickOwnerLayers.setDirectory(TrackPickOwnerLayers.DEFAULT_DIRECTORY);
             config.restore(before);
         }
     }

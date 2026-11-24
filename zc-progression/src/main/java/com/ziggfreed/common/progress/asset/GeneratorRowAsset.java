@@ -148,4 +148,46 @@ public final class GeneratorRowAsset implements JsonAssetWithMap<String, Default
     public String key() {
         return id == null ? "" : id.toLowerCase(Locale.ROOT);
     }
+
+    /** The row this file named as its {@code Parent}, lower-cased, or null for none (the key the engine resolved). */
+    @Nullable
+    String parentId() {
+        Object parent = data == null ? null : data.getParentKey();
+        return parent instanceof String key && !key.isBlank() ? key.trim().toLowerCase(Locale.ROOT) : null;
+    }
+
+    /**
+     * This row read over {@code parent} in place of {@code packParent}, the row it was decoded over: every leaf it
+     * inherited from {@code packParent} (the very value the engine copied down, so a leaf or a value it writes itself,
+     * even one equal to its parent's, stays its own) takes {@code parent}'s, and a value only {@code parent} has is
+     * added. How an owner entry on a parent row reaches every row under it (a boxed switch or number a row writes
+     * equal to its parent's reads as inherited). A fresh row; this one is untouched.
+     */
+    @Nonnull
+    GeneratorRowAsset rebasedOver(@Nonnull GeneratorRowAsset packParent, @Nonnull GeneratorRowAsset parent) {
+        GeneratorRowAsset out = new GeneratorRowAsset();
+        out.id = id;
+        out.data = data;
+        out.set = set == packParent.set ? parent.set : set;
+        out.enabled = enabled == packParent.enabled ? parent.enabled : enabled;
+        out.order = order == packParent.order ? parent.order : order;
+        if (values == packParent.values) {
+            out.values = parent.values;
+        } else {
+            Map<String, JsonElement> merged = new LinkedHashMap<>();
+            if (parent.values != null) {
+                merged.putAll(parent.values);
+            }
+            if (values != null) {
+                for (Map.Entry<String, JsonElement> entry : values.entrySet()) {
+                    JsonElement inherited = packParent.values == null ? null : packParent.values.get(entry.getKey());
+                    if (inherited == null || inherited != entry.getValue() || !merged.containsKey(entry.getKey())) {
+                        merged.put(entry.getKey(), entry.getValue());
+                    }
+                }
+            }
+            out.values = merged;
+        }
+        return out;
+    }
 }

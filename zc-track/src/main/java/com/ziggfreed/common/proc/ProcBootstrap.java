@@ -51,6 +51,8 @@ public final class ProcBootstrap {
         OwnerFileBindings.register(OwnerFileBinding.keyedStore(ProcOwnerLayers.HELD_EFFECTS_BINDING,
                 ProcOwnerLayers::heldEffectsFile,
                 HeldEffectConfig.getInstance(), HeldEffectAsset.CODEC, ProcOwnerLayers::reloadHeldEffects));
+        // The procs' owner file, edited one proc at a time on the Procs screen (switch, order, chance, strength, wait).
+        OwnerFileBindings.register(ProcOwnerLayers.procsBinding());
         try {
             ProcFactors.contribute();
             ProgressionRuntime.defaults(Procs.OWNER).momentListener(ProcMoments.INSTANCE);

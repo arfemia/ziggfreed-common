@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
 
 import javax.annotation.Nonnull;
@@ -102,12 +103,94 @@ public final class OwnerLayerReader {
         // layer, and leaving the last read's answers in place would stack one override on another.
         config.mergeOwnerLayer(Map.of());
 
-        JsonObject root = readObject(logTag, file);
-        if (root == null || !OwnerFiles.schemaReadable(root, logTag, file)) {
+        Layer<T> read = read(logTag, file, assetClass, codec, config::resolveBelowOwner, config.packModGateRefused(),
+                missingMod, idOf, noun);
+        if (read == null) {
             return;
         }
+        config.mergeOwnerLayer(read.entries(), read.gatedOut());
+        ModGates.reportOwnerOverrides(config.modGateStore(), read.dropped());
+    }
 
-        Map<String, String> refused = config.packModGateRefused();
+    /**
+     * What one read of an owner file found: each entry decoded over the layer under it, by lower-cased id; the ids an
+     * entry gated on a missing mod takes out whole, each to that mod; and the missing mod of every entry the mod gate
+     * dropped, one per entry, for the store's owner drop line ({@code ModGates.reportOwnerOverrides}).
+     */
+    public record Layer<T>(@Nonnull Map<String, T> entries, @Nonnull Map<String, String> gatedOut,
+            @Nonnull List<String> dropped) {
+    }
+
+    /**
+     * Read one owner file over a store that folds its own way ({@link OwnerEntryStore}, an offer store expanding
+     * generators, an achievement store minting yearly copies): the same four rules as {@link #apply}, each entry
+     * decoded over what {@code below} answers for its id (null for an id only the owner's file holds, which stands on
+     * its own), nothing merged. The caller lays the entries over its fold, takes the {@code gatedOut} ids out whole and
+     * reports {@code dropped} under its own label.
+     *
+     * @param below   the entry an id reads as under the owner's word, or null
+     * @param refused the ids the store's last gated fold refused (lower-cased), each to its missing mod: an entry over
+     *                one goes with it
+     * @return null when the file is missing, blank, malformed or of a newer schema (nothing in force)
+     */
+    @Nullable
+    public static <T extends JsonAsset<String>> Layer<T> read(@Nonnull String logTag, @Nonnull Path file,
+            @Nonnull Class<T> assetClass, @Nonnull AssetBuilderCodec<String, T> codec,
+            @Nonnull Function<String, T> below, @Nonnull Map<String, String> refused,
+            @Nonnull Function<T, String> missingMod, @Nonnull String noun) {
+        return read(logTag, file, assetClass, codec, below, refused, missingMod, UnaryOperator.identity(), noun);
+    }
+
+    @Nullable
+    private static <T extends JsonAsset<String>> Layer<T> read(@Nonnull String logTag, @Nonnull Path file,
+            @Nonnull Class<T> assetClass, @Nonnull AssetBuilderCodec<String, T> codec,
+            @Nonnull Function<String, T> below, @Nonnull Map<String, String> refused,
+            @Nonnull Function<T, String> missingMod, @Nonnull UnaryOperator<String> idOf, @Nonnull String noun) {
+        JsonObject root = readEntries(logTag, file);
+        if (root == null) {
+            return null;
+        }
+        Layer<T> layer = decodeEntries(logTag, root, file, assetClass, codec, below, refused, missingMod, idOf,
+                id -> true, noun);
+        if (!layer.entries().isEmpty()) {
+            SafeLog.info("[" + logTag + "] " + file + ": " + layer.entries().size() + " " + noun
+                    + " override(s) in force");
+        }
+        return layer;
+    }
+
+    /**
+     * The owner file's entries as written, for a store that decodes them in more than one pass
+     * ({@link #decodeEntries}): null when the file is missing, blank, malformed or of a newer schema.
+     */
+    @Nullable
+    public static JsonObject readEntries(@Nonnull String logTag, @Nonnull Path file) {
+        JsonObject root = readObject(logTag, file);
+        return root == null || !OwnerFiles.schemaReadable(root, logTag, file) ? null : root;
+    }
+
+    /**
+     * Decode the entries of {@code root} (an owner file {@link #readEntries} read) whose lower-cased id {@code takes},
+     * each over what {@code below} answers for it, by {@link #read}'s rules; nothing logged but a skipped entry. A store
+     * whose generated entries decode over its own entries (an offer generator over an offer an owner retuned) decodes
+     * the entries its generators read first, then the rest over what they wrote.
+     */
+    @Nonnull
+    public static <T extends JsonAsset<String>> Layer<T> decodeEntries(@Nonnull String logTag,
+            @Nonnull JsonObject root, @Nonnull Path file, @Nonnull Class<T> assetClass,
+            @Nonnull AssetBuilderCodec<String, T> codec, @Nonnull Function<String, T> below,
+            @Nonnull Map<String, String> refused, @Nonnull Function<T, String> missingMod,
+            @Nonnull Predicate<String> takes, @Nonnull String noun) {
+        return decodeEntries(logTag, root, file, assetClass, codec, below, refused, missingMod,
+                UnaryOperator.identity(), takes, noun);
+    }
+
+    @Nonnull
+    private static <T extends JsonAsset<String>> Layer<T> decodeEntries(@Nonnull String logTag,
+            @Nonnull JsonObject root, @Nonnull Path file, @Nonnull Class<T> assetClass,
+            @Nonnull AssetBuilderCodec<String, T> codec, @Nonnull Function<String, T> below,
+            @Nonnull Map<String, String> refused, @Nonnull Function<T, String> missingMod,
+            @Nonnull UnaryOperator<String> idOf, @Nonnull Predicate<String> takes, @Nonnull String noun) {
         Map<String, T> layer = new LinkedHashMap<>();
         Map<String, String> gatedOut = new LinkedHashMap<>();
         List<String> dropped = new ArrayList<>();
@@ -117,11 +200,15 @@ public final class OwnerLayerReader {
                 continue; // $Comment, $SchemaVersion and friends are file-level, not entries
             }
             String id = idOf.apply(key.trim().toLowerCase(Locale.ROOT)).toLowerCase(Locale.ROOT);
+            if (!takes.test(id)) {
+                continue;
+            }
             if (refused.containsKey(id)) {
                 dropped.add(refused.get(id)); // an override goes with the pack file the mod gate refused
                 continue;
             }
-            T decoded = decode(logTag, entry.getValue(), id, assetClass, codec, config, file, noun);
+            T decoded = decodeOver(logTag, entry.getValue(), id, assetClass, codec, below.apply(id), null, file,
+                    noun);
             if (decoded == null) {
                 continue;
             }
@@ -135,13 +222,7 @@ public final class OwnerLayerReader {
             }
             layer.put(id, decoded);
         }
-
-        config.mergeOwnerLayer(layer, gatedOut);
-        ModGates.reportOwnerOverrides(config.modGateStore(), dropped);
-        if (!layer.isEmpty()) {
-            SafeLog.info("[" + logTag + "] " + file + ": " + layer.size() + " " + noun
-                    + " override(s) in force");
-        }
+        return new Layer<>(layer, gatedOut, dropped);
     }
 
     /** One entry, decoded against whatever the packs already say about its id. */
@@ -149,16 +230,29 @@ public final class OwnerLayerReader {
     public static <T extends JsonAsset<String>> T decode(@Nonnull String logTag, @Nullable JsonElement body,
             @Nonnull String id, @Nonnull Class<T> assetClass, @Nonnull AssetBuilderCodec<String, T> codec,
             @Nonnull AbstractKeyedAssetConfig<T> config, @Nonnull Path file, @Nonnull String noun) {
+        return decodeOver(logTag, body, id, assetClass, codec, config.resolveBelowOwner(id), null, file, noun);
+    }
+
+    /**
+     * One entry, decoded over {@code base} (null: it stands on its own) through the store's own codec, leaf by leaf,
+     * exactly as a pack child over its {@code Parent}.
+     *
+     * @param parentKey the {@code Parent} the decoded value records (a store whose audit reads a file's parent passes
+     *                  its base's own); null records the entry's own id over a base, none without one
+     */
+    @Nullable
+    public static <T extends JsonAsset<String>> T decodeOver(@Nonnull String logTag, @Nullable JsonElement body,
+            @Nonnull String id, @Nonnull Class<T> assetClass, @Nonnull AssetBuilderCodec<String, T> codec,
+            @Nullable T base, @Nullable String parentKey, @Nonnull Path file, @Nonnull String noun) {
 
         if (body == null || !body.isJsonObject()) {
             SafeLog.warn("[" + logTag + "] " + file + ": the " + noun + " override '" + id
                     + "' is not a block of settings, so it was skipped");
             return null;
         }
-        T base = config.resolveBelowOwner(id);
         try {
-            AssetExtraInfo.Data data =
-                    new AssetExtraInfo.Data(assetClass, id, base == null ? null : id);
+            AssetExtraInfo.Data data = new AssetExtraInfo.Data(assetClass, id,
+                    base == null ? null : parentKey != null ? parentKey : id);
             return codec.decodeAndInheritJsonAsset(RawJsonReader.fromJsonString(body.toString()), base,
                     new AssetExtraInfo<>(data));
         } catch (Exception e) {
