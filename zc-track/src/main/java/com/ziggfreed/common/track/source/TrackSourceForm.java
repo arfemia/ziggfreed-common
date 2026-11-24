@@ -26,7 +26,8 @@ import com.ziggfreed.common.util.OwnerFiles;
  * {@code mods/ziggfreedcommon/track-sources.json}, a row per source): the file's binding. A source's rows sit in a
  * map keyed by name pattern and its diminishing steps in a list, which a form's dotted paths cannot reach, so the
  * binding lifts both to plain lists: {@link #ROW_LIST}, one word per row, {@code pattern=xp} or
- * {@code pattern=xp@level} (the level the row's soft gate waits for), and {@link #STEP_LIST}, the steps in order. Its
+ * {@code pattern=xp@level} (the level the row's soft gate waits for; the number a row paying per point alone writes is
+ * its PerAmount, and written back it stays one), and {@link #STEP_LIST}, the steps in order. Its
  * writer turns them back: a row word writes that row whole, its other leaves (PerAmount, PerMaxHealth, Max) kept as
  * the row reads now, and only the rows that read otherwise than without the owner's word are written, so the rest keep
  * following the packs; a step list writes {@code Diminish.Steps} whole. A Reset takes the owner's rows or steps out.
@@ -186,10 +187,23 @@ public final class TrackSourceForm {
         return out;
     }
 
-    /** One row as a word: {@code pattern=xp}, or {@code pattern=xp@level} when it waits for a level. Pure. */
+    /**
+     * One row as a word: {@code pattern=xp}, or {@code pattern=xp@level} when it waits for a level; a row paying per
+     * point alone (PerAmount, no Xp) words its PerAmount. Pure.
+     */
     @Nonnull
     static String rowWord(@Nonnull String pattern, @Nonnull SourceRow row) {
-        return pattern + "=" + number(row.xp()) + (row.level() > 1 ? "@" + row.level() : "");
+        return pattern + "=" + number(valueOf(row)) + (row.level() > 1 ? "@" + row.level() : "");
+    }
+
+    /** What a row's word reads: its Xp, or its PerAmount for a row paying per point alone. Pure. */
+    static double valueOf(@Nonnull SourceRow row) {
+        return perPoint(row) ? row.perAmount() : row.xp();
+    }
+
+    /** Does {@code row} pay per point alone (PerAmount, no Xp)? Pure. */
+    static boolean perPoint(@Nonnull SourceRow row) {
+        return !(row.xp() > 0.0) && row.perAmount() > 0.0;
     }
 
     /** A row as the owner's file writes it (a bare number, or a group), as a word; null for another shape. */
@@ -206,8 +220,10 @@ public final class TrackSourceForm {
         }
         JsonObject row = value.getAsJsonObject();
         double xp = row.has("Xp") && row.get("Xp").isJsonPrimitive() ? row.get("Xp").getAsDouble() : 0.0;
+        double perAmount = row.has("PerAmount") && row.get("PerAmount").isJsonPrimitive()
+                ? row.get("PerAmount").getAsDouble() : 0.0;
         int level = row.has("Level") && row.get("Level").isJsonPrimitive() ? row.get("Level").getAsInt() : 0;
-        return pattern + "=" + number(xp) + (level > 1 ? "@" + level : "");
+        return pattern + "=" + number(!(xp > 0.0) && perAmount > 0.0 ? perAmount : xp) + (level > 1 ? "@" + level : "");
     }
 
     /** Every row as a word, in the source's own order. Pure. */
@@ -268,9 +284,10 @@ public final class TrackSourceForm {
     }
 
     /**
-     * The rows to write: each parsed row whose Xp or Level reads otherwise than the row without the owner's word
+     * The rows to write: each parsed row whose value or Level reads otherwise than the row without the owner's word
      * ({@code below}, matched without regard to case), written whole: its other leaves as the row in force reads
-     * them ({@code inForce}). Pure.
+     * them ({@code inForce}), the word's number its PerAmount where the row in force pays per point alone, else its Xp.
+     * Pure.
      */
     @Nonnull
     static Map<String, Object> changedRows(@Nonnull List<RowWord> parsed, @Nonnull Map<String, SourceRow> inForce,
@@ -278,14 +295,18 @@ public final class TrackSourceForm {
         Map<String, Object> out = new LinkedHashMap<>();
         for (RowWord word : parsed) {
             SourceRow under = find(below, word.pattern());
-            if (under != null && Double.compare(under.xp(), word.xp()) == 0 && under.level() == word.level()) {
+            if (under != null && Double.compare(valueOf(under), word.xp()) == 0 && under.level() == word.level()) {
                 continue;
             }
             SourceRow now = find(inForce, word.pattern());
             Map<String, Object> row = new LinkedHashMap<>();
-            row.put("Xp", word.xp());
-            if (now != null && now.perAmount() > 0.0) {
-                row.put("PerAmount", now.perAmount());
+            if (now != null && perPoint(now)) {
+                row.put("PerAmount", word.xp());
+            } else {
+                row.put("Xp", word.xp());
+                if (now != null && now.perAmount() > 0.0) {
+                    row.put("PerAmount", now.perAmount());
+                }
             }
             if (now != null && now.perMaxHealth() > 0.0) {
                 row.put("PerMaxHealth", now.perMaxHealth());

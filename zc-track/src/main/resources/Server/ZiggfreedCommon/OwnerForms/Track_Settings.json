@@ -20,6 +20,17 @@
           "Max": 1440
         }
       ]
+    },
+    {
+      "Heading": "ziggfreedcommon.track.form.settings.heading.sources",
+      "Fields": [
+        {
+          "Path": "Sources.EveryMatch",
+          "Kind": "Switch",
+          "Label": "ziggfreedcommon.track.form.settings.everymatch",
+          "Hint": "ziggfreedcommon.track.form.settings.everymatch.hint"
+        }
+      ]
     }
   ]
 }

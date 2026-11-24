@@ -1,4 +1,5 @@
 {
-  "$Comment": "How every track's gains are paid on this server, beside what each track's own file says. Idle.Minutes: after this many minutes without moving, looking around or using anything, a player earns nothing on a track whose Gain.Factors names Idle (every track that writes no Factors list does), until they move again; 0 never stops them. Retune it in mods/ziggfreedcommon/track-settings.json or on the Track Settings screen.",
-  "Idle": { "Minutes": 15 }
+  "$Comment": "How every track's gains are paid on this server, beside what each track's own file says. Idle.Minutes: after this many minutes without moving, looking around or using anything, a player earns nothing on a track whose Gain.Factors names Idle (every track that writes no Factors list does), until they move again; 0 never stops them. Sources.EveryMatch: when one moment matches the rows of several track sources that share an Exclusive group (a log two tracks' sources both list), false pays only the most specific match and true pays every one; a source's own EveryMatch wins. Retune both in mods/ziggfreedcommon/track-settings.json or on the Track Settings screen.",
+  "Idle": { "Minutes": 15 },
+  "Sources": { "EveryMatch": false }
 }

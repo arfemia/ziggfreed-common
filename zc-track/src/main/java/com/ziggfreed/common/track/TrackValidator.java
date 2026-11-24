@@ -48,8 +48,10 @@ import com.ziggfreed.common.track.pick.TrackPickAsset;
 import com.ziggfreed.common.track.pick.TrackPickConfig;
 import com.ziggfreed.common.track.pick.TrackPicks;
 import com.ziggfreed.common.track.source.SourceRow;
+import com.ziggfreed.common.track.source.TrackRoutes;
 import com.ziggfreed.common.track.source.TrackSourceAsset;
 import com.ziggfreed.common.track.source.TrackSourceConfig;
+import com.ziggfreed.common.track.source.TrackSources;
 import com.ziggfreed.common.track.stance.StanceValidator;
 import com.ziggfreed.common.track.world.TrackRules;
 import com.ziggfreed.common.track.world.TrackWorldRuleAsset;
@@ -88,7 +90,8 @@ import com.ziggfreed.common.validation.Severity;
  *       prestiging track whose {@code Prestige.GainPercent} is above 0 and whose {@code Gain.Factors} names no
  *       factor to pay it: {@code Prestige}, or {@code Boost} under {@code Prestige.InBoostCap}),
  *       {@link #SOURCE_WITHOUT_TRACK},
- *       {@link #UNKNOWN_SOURCE_TRACK}, {@link #SOURCE_WITHOUT_KIND}, {@link #UNKNOWN_SOURCE_KIND},
+ *       {@link #UNKNOWN_SOURCE_TRACK}, {@link #SOURCE_WITHOUT_KIND}, {@link #UNKNOWN_SOURCE_KIND} (any kind it answers,
+ *       {@code AlsoKinds} included), {@link #UNKNOWN_SOURCE_ROUTE} (a {@code Route} no mod registered),
  *       {@link #UNKNOWN_SOURCE_SET} (a {@code BlockFamily:} or {@code NpcGroup:} key in a source's {@code Rows},
  *       {@code When.Match} or {@code When.Qualifier} naming a set this server does not have, or a set key naming
  *       nothing, which matches nothing; an {@code ItemTag:} key is never judged, since any item may carry any tag),
@@ -147,6 +150,7 @@ public final class TrackValidator {
     public static final String UNKNOWN_SOURCE_TRACK = "UNKNOWN_SOURCE_TRACK";
     public static final String SOURCE_WITHOUT_KIND = "SOURCE_WITHOUT_KIND";
     public static final String UNKNOWN_SOURCE_KIND = "UNKNOWN_SOURCE_KIND";
+    public static final String UNKNOWN_SOURCE_ROUTE = "UNKNOWN_SOURCE_ROUTE";
     public static final String UNKNOWN_SOURCE_SET = "UNKNOWN_SOURCE_SET";
     public static final String SOURCE_PAYS_NOTHING = "SOURCE_PAYS_NOTHING";
     public static final String RULE_WITHOUT_WHERE = "RULE_WITHOUT_WHERE";
@@ -197,7 +201,8 @@ public final class TrackValidator {
                             GateRuntime.kinds(), GateRuntime.vocabulary()::isRegistered, null));
                 }
             }
-            Predicate<String> trackKnown = id -> TrackConfig.getInstance().live(id) != null;
+            // A consumer's own climb (OwnClimbs) is paid as a track is, so a source or a rule naming one is known.
+            Predicate<String> trackKnown = id -> TrackSources.trackIdOf(id) != null;
             Predicate<String> categoryKnown = id -> TrackCategoryConfig.getInstance().category(id) != null;
             out.addAll(auditGrowth(TrackConfig.getInstance().all().values(),
                     TrackSourceConfig.getInstance().all().values(), TrackWorldRuleConfig.getInstance().all().values(),
@@ -587,8 +592,14 @@ public final class TrackValidator {
             @Nonnull Predicate<String> kindKnown, @Nonnull List<Finding> out) {
         String id = source.getId();
         String where = "track source '" + id + "'";
+        String route = source.route();
         String track = source.trackId();
-        if (track == null) {
+        if (route != null) {
+            if (!TrackRoutes.has(route)) {
+                out.add(Finding.warning(DOMAIN, UNKNOWN_SOURCE_ROUTE, where + " pays through the route '" + route
+                        + "', which no mod registered here, so it pays nothing", id));
+            }
+        } else if (track == null) {
             out.add(Finding.warning(DOMAIN, SOURCE_WITHOUT_TRACK, where + " names no Track, so it pays nothing", id));
         } else if (!trackKnown.test(track)) {
             out.add(Finding.warning(DOMAIN, UNKNOWN_SOURCE_TRACK, where + " pays onto the track '" + track
@@ -598,9 +609,12 @@ public final class TrackValidator {
         if (kind == null) {
             out.add(Finding.warning(DOMAIN, SOURCE_WITHOUT_KIND, where + " names no When.Kind, so no moment pays",
                     id));
-        } else if (!kindKnown.test(kind)) {
-            out.add(Finding.warning(DOMAIN, UNKNOWN_SOURCE_KIND, where + " answers the moment '" + kind
-                    + "', which no objective kind registered here is, so it pays nothing until one is", id));
+        }
+        for (String answered : source.kindIds()) {
+            if (!kindKnown.test(answered)) {
+                out.add(Finding.warning(DOMAIN, UNKNOWN_SOURCE_KIND, where + " answers the moment '" + answered
+                        + "', which no objective kind registered here is, so it pays nothing until one is", id));
+            }
         }
         auditSetKeys(source, where, out);
         boolean pays = source.baseRow() != null && source.baseRow().pays();

@@ -16,12 +16,15 @@ import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
 import com.ziggfreed.common.asset.EditorSchema;
 import com.ziggfreed.common.asset.OwnerLayerReader;
+import com.ziggfreed.common.track.source.TrackSources;
 import com.ziggfreed.common.util.OwnerFiles;
 
 /**
- * The server's one word on how every track's gains are paid, beside what each track's own file says: today, when a
- * player counts as idle ({@code Idle.Minutes}), after which the {@value GainFactors#IDLE} factor pays a track naming it
- * nothing. The FILE NAME is the record's id, and the record every gain reads is {@value #SHARED_ID}.
+ * The server's one word on how every track's gains are paid, beside what each track's own file says: when a player
+ * counts as idle ({@code Idle.Minutes}), after which the {@value GainFactors#IDLE} factor pays a track naming it
+ * nothing, and whether a moment several sources of one exclusive group match pays every match or only the best
+ * ({@code Sources.EveryMatch}, a source's own winning). The FILE NAME is the record's id, and the record every gain
+ * reads is {@value #SHARED_ID}.
  *
  * <p>Authored at {@code Server/ZiggfreedCommon/TrackSettings/Default.json}, which this library ships; a pack's same-id
  * file wins by pack order, and the owner layer is {@code mods/ziggfreedcommon/track-settings.json} (the owner menu's
@@ -48,6 +51,7 @@ public final class TrackSettingsAsset implements JsonAssetWithMap<String, Defaul
     private AssetExtraInfo.Data data;
 
     @Nullable protected Idle idle;
+    @Nullable protected Sources sources;
 
     public static final AssetBuilderCodec<String, TrackSettingsAsset> CODEC = AssetBuilderCodec.builder(
                     TrackSettingsAsset.class,
@@ -62,7 +66,30 @@ public final class TrackSettingsAsset implements JsonAssetWithMap<String, Defaul
             .documentation("When a player counts as idle: after this long without moving, looking around or using "
                     + "anything, every track whose Gain.Factors names Idle (every track that writes no Factors "
                     + "list does) pays them nothing, until they move again.").add()
+            .appendInherited(new KeyedCodec<>("Sources", Sources.CODEC, false),
+                    (a, v) -> a.sources = v, a -> a.sources, (a, p) -> a.sources = p.sources)
+            .documentation("How the track sources pay a moment several of them match: the default for every "
+                    + "source in an Exclusive group that writes no EveryMatch of its own.").add()
             .build();
+
+    /** The Sources group. */
+    public static final class Sources {
+
+        @Nullable protected Boolean everyMatch;
+
+        public static final BuilderCodec<Sources> CODEC = BuilderCodec.builder(Sources.class, Sources::new)
+                .appendInherited(new KeyedCodec<>("EveryMatch", Codec.BOOLEAN, false),
+                        (o, v) -> o.everyMatch = v, o -> o.everyMatch, (o, p) -> o.everyMatch = p.everyMatch)
+                .metadata(EditorSchema.defaultValue(false))
+                .documentation("When one moment matches the rows of several sources in one Exclusive group (a log "
+                        + "two tracks' sources both list): true pays every source that matches, false "
+                        + "pays only the most specific match. A source's own EveryMatch wins. Unauthored means "
+                        + "false.").add()
+                .build();
+
+        public Sources() {
+        }
+    }
 
     /** The Idle group. */
     public static final class Idle {
@@ -95,6 +122,14 @@ public final class TrackSettingsAsset implements JsonAssetWithMap<String, Defaul
         return minutes == null || minutes <= 0 ? 0L : minutes * 60_000L;
     }
 
+    /**
+     * Does every source in an Exclusive group that writes no {@code EveryMatch} of its own pay its match beside a
+     * better one? False (only the most specific match pays) unless written.
+     */
+    public boolean everyMatch() {
+        return sources != null && Boolean.TRUE.equals(sources.everyMatch);
+    }
+
     /** The {@code defaults < pack < owner} fold, and its owner file. */
     public static final class Config extends AbstractKeyedAssetConfig<TrackSettingsAsset> {
 
@@ -118,12 +153,14 @@ public final class TrackSettingsAsset implements JsonAssetWithMap<String, Defaul
         public synchronized void mergePackLayer(@Nonnull Map<String, TrackSettingsAsset> layer) {
             super.mergePackLayer(layer);
             GainPlans.invalidateAll();
+            TrackSources.invalidate();
         }
 
         @Override
         public synchronized void mergeOwnerLayer(@Nonnull Map<String, TrackSettingsAsset> layer) {
             super.mergeOwnerLayer(layer);
             GainPlans.invalidateAll();
+            TrackSources.invalidate();
         }
 
         /** The folded record every gain reads, or the defaults when no layer authored one. */

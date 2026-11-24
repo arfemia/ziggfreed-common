@@ -1,10 +1,13 @@
 package com.ziggfreed.common.track.source;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.ToIntFunction;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -32,6 +35,7 @@ import com.ziggfreed.common.progress.runtime.MomentListener;
 import com.ziggfreed.common.track.TrackKey;
 import com.ziggfreed.common.track.TrackReading;
 import com.ziggfreed.common.track.TrackService;
+import com.ziggfreed.common.track.asset.TrackConfig;
 import com.ziggfreed.common.track.world.TrackWorldRules;
 import com.ziggfreed.common.util.SafeLog;
 
@@ -50,10 +54,16 @@ import com.ziggfreed.common.util.SafeLog;
  * or victim), so each keeps a count of its own; counted when it pays ({@link #settle}), so a placement waiting on its
  * stand time ({@link SourceStands}) spends nothing until it stands.
  *
- * <p>A consumer that pays a source file's rows off moment kinds of its own (no producer here fires them) matches the
- * row itself and hands it over: {@link #payMatched} pays it onto the track through the same knobs, and {@link #share}
- * answers the share the guards leave, counted, for a consumer paying through its own award; so a source's guards read
- * one way whoever pays its rows.
+ * <p>An exclusive group's rows (sources writing one {@code Exclusive}, on any track) are one ladder: the most
+ * specific row the player has reached on its own track pays, alone. A route's rows ({@code Route},
+ * {@link TrackRoutes}) are paid onto each track the route names for the moment, the guards asked once for the
+ * moment. A consumer's own climb ({@link OwnClimbs}) is paid through the consumer after every knob.
+ *
+ * <p>A consumer that hears a moment of a kind of its own (no producer here fires it) hands the moment to
+ * {@link #react}, so its source files are matched and paid here like any other. {@link #payMatched} pays a row a
+ * consumer already matched onto the track through the same knobs, and {@link #share} answers the share the guards
+ * leave, counted, for a consumer paying through its own award; so a source's guards read one way whoever pays its
+ * rows.
  *
  * <p>Called on the world thread inside the producing system's dispatch, like every reaction; what it writes it
  * writes through the track service, which the moment's own player owns.
@@ -72,6 +82,12 @@ public final class TrackSourceReactions implements MomentListener {
     private TrackSourceReactions() {
     }
 
+    /**
+     * Pay {@code moment} onto every table its kind has: each track's own rows (the row the player has reached), each
+     * exclusive group's (the most specific row the player has reached on its own track, alone), and each route's
+     * (onto the tracks the route names). A consumer that hears a moment no producer here fires (one of its own kinds)
+     * hands it here, never to a matcher of its own.
+     */
     @Override
     public void react(@Nonnull Moment moment) {
         List<TrackSources.TrackTable> tables = TrackSources.forKind(moment.kindId());
@@ -92,23 +108,104 @@ public final class TrackSourceReactions implements MomentListener {
                         return;
                     }
                 }
-                pay(moment, player, ladder);
+                switch (table.shape()) {
+                    case TRACK -> pay(moment, player, ladder);
+                    case GROUP -> payBest(moment, player, ladder);
+                    case ROUTE -> payRouted(moment, player, table.id(), ladder);
+                }
             } catch (Throwable t) {
-                SafeLog.fine("[track] a source on '" + table.trackId() + "' could not pay a " + moment.kindId()
+                SafeLog.fine("[track] a source on '" + table.id() + "' could not pay a " + moment.kindId()
                         + ": " + t.getMessage());
             }
         }
     }
 
-    /** Pay the row of {@code ladder} the player has reached, after its source's knobs. */
+    /** Pay the row of {@code ladder} (one track's) the player has reached, after its source's knobs. */
     private static void pay(@Nonnull Moment moment, @Nonnull UUID player, @Nonnull List<TrackSources.Paid> ladder) {
-        TrackSources.Paid paid = TrackSources.reached(ladder, () -> currentLevel(player, ladder.get(0).trackId()));
-        if (paid == null) {
+        TrackSources.Paid paid = TrackSources.reached(ladder, () -> levelOn(player, ladder.get(0).trackId()));
+        if (paid != null) {
+            payMatched(moment, player, paid, priced(moment, paid.row()));
+        }
+    }
+
+    /**
+     * Pay the most specific row of {@code ladder} (an exclusive group's, across tracks) that the player has reached
+     * on its own track, alone, after its source's knobs: below a row's {@code Level} the next row of the ladder, on
+     * whichever track, has its turn.
+     */
+    private static void payBest(@Nonnull Moment moment, @Nonnull UUID player,
+            @Nonnull List<TrackSources.Paid> ladder) {
+        TrackSources.Paid best = best(ladder, track -> levelOn(player, track));
+        if (best != null) {
+            payMatched(moment, player, best, priced(moment, best.row()));
+        }
+    }
+
+    /**
+     * The winner of an exclusive group's {@code ladder} (most specific first): the first row whose track's current
+     * level, as {@code levelOf} reads it, has reached its soft gate; each track's level read at most once. Null when
+     * none has. Pure: what a reader asking which track a group pays (an audit, a consumer's own read) walks too.
+     */
+    @Nullable
+    public static TrackSources.Paid best(@Nonnull List<TrackSources.Paid> ladder,
+            @Nonnull ToIntFunction<String> levelOf) {
+        Map<String, Integer> levels = new HashMap<>(2);
+        for (TrackSources.Paid paid : ladder) {
+            if (paid.row().level() <= 1) {
+                return paid;
+            }
+            int level = levels.computeIfAbsent(paid.trackId().toLowerCase(Locale.ROOT),
+                    k -> Math.max(1, levelOf.applyAsInt(paid.trackId())));
+            if (paid.row().reachedAt(level)) {
+                return paid;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Pay {@code ladder} (a route's) onto each track the route names for this moment: per track the row the player
+     * has reached there, priced, at the route's share, its source's guards asked once for the whole moment (a kill
+     * paying two skills counts once in its diminishing returns). Paid at once, or into the tick's sum for a frequent
+     * kind; no stand time.
+     */
+    private static void payRouted(@Nonnull Moment moment, @Nonnull UUID player, @Nonnull String route,
+            @Nonnull List<TrackSources.Paid> ladder) {
+        List<TrackRoutes.Routed> routes = TrackRoutes.routes(route, moment);
+        if (routes.isEmpty()) {
             return;
         }
-        SourceRow row = paid.row();
-        payMatched(moment, player, paid,
-                row.payFor(amountOf(moment), row.perMaxHealth() > 0.0 ? maxHealthOf(moment) : 0.0));
+        World world = moment.store().getExternalData().getWorld();
+        boolean batched = TrackSources.batches(moment.kindId());
+        Map<String, Double> shares = new HashMap<>(2);
+        for (TrackRoutes.Routed routed : routes) {
+            String trackId = routed == null || !(routed.share() > 0.0) ? null : TrackSources.trackIdOf(routed.trackId());
+            if (trackId == null) {
+                continue;
+            }
+            TrackSources.Paid paid = TrackSources.reached(ladder, () -> levelOn(player, trackId));
+            if (paid == null) {
+                continue;
+            }
+            double amount = priced(moment, paid.row()) * routed.share();
+            if (!(amount > 0.0)) {
+                continue;
+            }
+            Double share = shares.get(paid.label());
+            if (share == null) {
+                share = share(moment, player, paid);
+                shares.put(paid.label(), share);
+            }
+            amount *= share;
+            if (amount > 0.0) {
+                credit(world, player, trackId, paid.label(), amount, batched);
+            }
+        }
+    }
+
+    /** What {@code row} pays for {@code moment}: its Xp, its PerAmount of the amount, its PerMaxHealth of the victim. */
+    private static double priced(@Nonnull Moment moment, @Nonnull SourceRow row) {
+        return row.payFor(amountOf(moment), row.perMaxHealth() > 0.0 ? maxHealthOf(moment) : 0.0);
     }
 
     /**
@@ -180,11 +277,25 @@ public final class TrackSourceReactions implements MomentListener {
                 return;
             }
         }
-        if (batched && world != null) {
-            SourceBatch.add(world, player, paid.trackId(), paid.label(), paying);
+        credit(world, player, paid.trackId(), paid.label(), paying, batched);
+    }
+
+    /**
+     * Put {@code amount} onto {@code player}'s climb {@code trackId}, labelled {@code label}: a track's through its
+     * gain pipeline, into the tick's sum for a frequent kind ({@code batched}) or at once; a consumer's own climb
+     * ({@link OwnClimbs}) through the consumer, at once.
+     */
+    static void credit(@Nullable World world, @Nonnull UUID player, @Nonnull String trackId, @Nonnull String label,
+            double amount, boolean batched) {
+        if (TrackConfig.getInstance().live(trackId) == null) {
+            OwnClimbs.pay(player, trackId, amount, label);
             return;
         }
-        TrackService.add(TrackKey.player(player, paid.trackId()), paying, paid.label());
+        if (batched && world != null) {
+            SourceBatch.add(world, player, trackId, label, amount);
+            return;
+        }
+        TrackService.add(TrackKey.player(player, trackId), amount, label);
     }
 
     /**
@@ -245,10 +356,13 @@ public final class TrackSourceReactions implements MomentListener {
                 world == null ? null : world.getName(), placed, x, y, z);
     }
 
-    /** The current climb's level on {@code trackId}, 1 when it cannot be read. */
-    private static int currentLevel(@Nonnull UUID player, @Nonnull String trackId) {
+    /** The current climb's level on {@code trackId} (a consumer's own climb read through it), 1 when unreadable. */
+    private static int levelOn(@Nonnull UUID player, @Nonnull String trackId) {
         TrackReading reading = TrackService.read(TrackKey.player(player, trackId));
-        return reading == null ? 1 : reading.level();
+        if (reading != null) {
+            return reading.level();
+        }
+        return OwnClimbs.keeps(trackId) ? OwnClimbs.level(player, trackId) : 1;
     }
 
     /** The moment's amount: its payload's exact one, else its whole one. */

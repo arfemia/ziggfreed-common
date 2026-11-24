@@ -303,6 +303,10 @@ Every field is optional and defaults to `null` unless its Default column reads *
 | `Diminish` | [Diminish](#type-diminish) | `null` | Diminishing returns on this source: each moment it pays counts once in the window, and pays at that step ({ "Steps": [1, 1, 0.5], "Window": "Daily" }); a rolling Window ("10m") counts only the last span, and a Key ("Cell16", "Position", "Target", "Station", "Victim") keeps a count per place, thing or victim rather than one for the whole source. Leave it out to pay every moment in full. Counts start over when the server restarts. |
 | `SkipSpawnerMobs` | `boolean` | `null` | True pays nothing for a mob a spawn marker, a spawn beacon or an item such as a spawn egg stood up (a mob farm), on a kill or a hit. Unauthored means false. |
 | `StandSeconds` | `integer` | `null` | For a placement: pay only once the placed block has stood this many seconds, still the same block and still the player's; one broken or swapped before then pays nothing, so placing and breaking a block over and over earns nothing. Only for a source of placements: a source whose moment takes its block away (a break) would never pay with it. A moment that names no block pays at once. 0 or unauthored pays at once. |
+| `AlsoKinds` | array of `string` | `null` | More moments this source answers with the same rows, as objective kind ids (a crop picked by hand, PICKUP_ITEM, beside a block broken, BREAK_BLOCK): one table, one diminishing count and one owner entry for all of them. Leave it out to answer When.Kind alone. |
+| `Exclusive` | `string` | `null` | A group of sources, on any track, that share each moment: only the most specific row among them that the player has reached pays, so a block two skills list trains one skill. Sources writing the same group compete; leave it out to pay beside every other source. |
+| `EveryMatch` | `boolean` | `null` | For a source in an Exclusive group: true pays its own match even when another source in the group matches the moment better; false pays only the best match in the group. Unauthored follows the server's Track Settings (Sources.EveryMatch). |
+| `Route` | `string` | `null` | Pays the tracks a mod names for each moment in place of one Track: the id of a route a mod registers (the skill a weapon trains, for a kill). A source naming a route no mod registered pays nothing; one writing Route pays no Track of its own. |
 
 <a id="type-diminishkeyasset"></a>
 ## DiminishKeyAsset
@@ -333,6 +337,7 @@ Every field is optional and defaults to `null` unless its Default column reads *
 |---|---|---|---|
 | `Tags` | map of array of `string` | `null` | Tags are a general way to describe an asset that can be interpreted by other systems in a way they see fit.<br><br>For example you could tag something with a **Material** tag with the values **Solid** and **Stone**, And another single tag **Ore**.<br><br>Tags will be expanded into a single list of tags automatically. Using the above example with **Material** and **Ore** the end result would be the following list of tags: **Ore**, **Material**, **Solid**, **Stone**, **Material=Solid** and **Material=Stone**. |
 | `Idle` | [Idle](#field-tracksettingsasset-idle) | `null` | When a player counts as idle: after this long without moving, looking around or using anything, every track whose Gain.Factors names Idle (every track that writes no Factors list does) pays them nothing, until they move again. |
+| `Sources` | [Sources](#field-tracksettingsasset-sources) | `null` | How the track sources pay a moment several of them match: the default for every source in an Exclusive group that writes no EveryMatch of its own. |
 
 <a id="field-tracksettingsasset-idle"></a>
 ### TrackSettingsAsset.Idle
@@ -340,6 +345,13 @@ Every field is optional and defaults to `null` unless its Default column reads *
 | Key | Type | Default | Documentation |
 |---|---|---|---|
 | `Minutes` | `integer` | `null` | How many minutes without moving, looking around or using anything before a player's gains stop. 0 or unauthored never stops them. |
+
+<a id="field-tracksettingsasset-sources"></a>
+### TrackSettingsAsset.Sources
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `EveryMatch` | `boolean` | `null` | When one moment matches the rows of several sources in one Exclusive group (a log two tracks' sources both list): true pays every source that matches, false pays only the most specific match. A source's own EveryMatch wins. Unauthored means false. |
 
 <a id="type-tracklamp"></a>
 ## TrackLamp

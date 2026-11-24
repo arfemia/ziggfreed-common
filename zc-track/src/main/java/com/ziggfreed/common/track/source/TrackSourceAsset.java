@@ -1,5 +1,6 @@
 package com.ziggfreed.common.track.source;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -66,6 +67,13 @@ import com.ziggfreed.common.track.asset.TrackAsset;
  * { "Track": "Your_Building", "When": { "Kind": "PLACE_BLOCK" }, "Rows": { "*": 8 },
  *   "StandSeconds": 60, "Diminish": { "Steps": [1, 0], "Window": "Daily", "Key": "Position" } }
  * }</pre>
+ *
+ * <p>Who a moment pays, beyond one source on one track: {@code AlsoKinds} answers more moments with the same rows
+ * (a crop picked by hand as well as a block broken), one table and one diminishing count; {@code Exclusive} names a
+ * group of sources (any track) that share each moment, so only the most specific row among them that the player has
+ * reached pays (one skill per block), unless the source or the server's Track Settings say every match pays
+ * ({@code EveryMatch}); and {@code Route} pays the tracks a mod names for each moment ({@link TrackRoutes}: the skill
+ * a weapon trains, for a kill) in place of one {@code Track}.
  */
 public final class TrackSourceAsset implements JsonAssetWithMap<String, DefaultAssetMap<String, TrackSourceAsset>> {
 
@@ -87,6 +95,10 @@ public final class TrackSourceAsset implements JsonAssetWithMap<String, DefaultA
     @Nullable protected DiminishSpec diminish;
     @Nullable protected Boolean skipSpawnerMobs;
     @Nullable protected Integer standSeconds;
+    @Nullable protected String[] alsoKinds;
+    @Nullable protected String exclusive;
+    @Nullable protected Boolean everyMatch;
+    @Nullable protected String route;
 
     /** The live part of the {@code Requires} block, lifted once per instance ({@link StoreGates#live}). */
     @Nullable private volatile GateSpec[] live;
@@ -177,6 +189,26 @@ public final class TrackSourceAsset implements JsonAssetWithMap<String, DefaultA
                     + "placing and breaking a block over and over earns nothing. Only for a source of placements: "
                     + "a source whose moment takes its block away (a break) would never pay with it. A moment that "
                     + "names no block pays at once. 0 or unauthored pays at once.").add()
+            .appendInherited(new KeyedCodec<>("AlsoKinds", Codec.STRING_ARRAY, false),
+                    (a, v) -> a.alsoKinds = v, a -> a.alsoKinds, (a, p) -> a.alsoKinds = p.alsoKinds)
+            .documentation("More moments this source answers with the same rows, as objective kind ids (a crop "
+                    + "picked by hand, PICKUP_ITEM, beside a block broken, BREAK_BLOCK): one table, one diminishing "
+                    + "count and one owner entry for all of them. Leave it out to answer When.Kind alone.").add()
+            .appendInherited(new KeyedCodec<>("Exclusive", Codec.STRING, false),
+                    (a, v) -> a.exclusive = v, a -> a.exclusive, (a, p) -> a.exclusive = p.exclusive)
+            .documentation("A group of sources, on any track, that share each moment: only the most specific row "
+                    + "among them that the player has reached pays, so a block two skills list trains one skill. "
+                    + "Sources writing the same group compete; leave it out to pay beside every other source.").add()
+            .appendInherited(new KeyedCodec<>("EveryMatch", Codec.BOOLEAN, false),
+                    (a, v) -> a.everyMatch = v, a -> a.everyMatch, (a, p) -> a.everyMatch = p.everyMatch)
+            .documentation("For a source in an Exclusive group: true pays its own match even when another source "
+                    + "in the group matches the moment better; false pays only the best match in the group. "
+                    + "Unauthored follows the server's Track Settings (Sources.EveryMatch).").add()
+            .appendInherited(new KeyedCodec<>("Route", Codec.STRING, false),
+                    (a, v) -> a.route = v, a -> a.route, (a, p) -> a.route = p.route)
+            .documentation("Pays the tracks a mod names for each moment in place of one Track: the id of a route a "
+                    + "mod registers (the skill a weapon trains, for a kill). A source naming a route no mod "
+                    + "registered pays nothing; one writing Route pays no Track of its own.").add()
             .build();
 
     public TrackSourceAsset() {
@@ -260,6 +292,170 @@ public final class TrackSourceAsset implements JsonAssetWithMap<String, DefaultA
     @Nullable
     public GateSpec requires() {
         return requires;
+    }
+
+    /**
+     * Every moment kind this source answers, as objective kind ids ({@link When#normalizeKind}): {@code When.Kind}
+     * first, then each of {@code AlsoKinds} in written order, blanks and repeats left out; empty when it names none.
+     */
+    @Nonnull
+    public List<String> kindIds() {
+        List<String> out = new ArrayList<>(1 + (alsoKinds == null ? 0 : alsoKinds.length));
+        String first = when == null ? null : when.kindId();
+        if (first != null) {
+            out.add(first);
+        }
+        if (alsoKinds != null) {
+            for (String kind : alsoKinds) {
+                String id = When.normalizeKind(kind);
+                if (id != null && !out.contains(id)) {
+                    out.add(id);
+                }
+            }
+        }
+        return out;
+    }
+
+    /** The {@code AlsoKinds} as written (a copy), or an empty array. */
+    @Nonnull
+    public String[] alsoKinds() {
+        return alsoKinds == null ? new String[0] : alsoKinds.clone();
+    }
+
+    /** The exclusive group as written, trimmed, or null for none. */
+    @Nullable
+    public String exclusive() {
+        return exclusive == null || exclusive.isBlank() ? null : exclusive.trim();
+    }
+
+    /** The source's own {@code EveryMatch}, or null when it writes none (the server's Track Settings decide). */
+    @Nullable
+    public Boolean everyMatch() {
+        return everyMatch;
+    }
+
+    /** The route id as written, trimmed, or null when the source pays its {@code Track}. */
+    @Nullable
+    public String route() {
+        return route == null || route.isBlank() ? null : route.trim();
+    }
+
+    /**
+     * The group this source competes in for each moment, or null when it pays beside every other source: its
+     * {@code Exclusive}, unless it pays every match ({@code EveryMatch}, else {@code serverEveryMatch}). A routed
+     * source never competes.
+     */
+    @Nullable
+    public String competesIn(boolean serverEveryMatch) {
+        String group = exclusive();
+        if (group == null || route() != null) {
+            return null;
+        }
+        boolean every = everyMatch != null ? everyMatch : serverEveryMatch;
+        return every ? null : group;
+    }
+
+    /**
+     * A copy of {@code from} under {@code id} to change before it is folded: what a consumer hands
+     * {@link TrackSourceConfig#contributor} (its older files' rows over a pack's source). Every leaf is copied; the
+     * setters change one each.
+     */
+    @Nonnull
+    public static Copy copyOf(@Nonnull TrackSourceAsset from, @Nonnull String id) {
+        TrackSourceAsset asset = new TrackSourceAsset();
+        asset.id = id;
+        asset.data = from.data;
+        asset.enabled = from.enabled;
+        asset.track = from.track;
+        asset.when = from.when;
+        asset.xp = from.xp;
+        asset.perAmount = from.perAmount;
+        asset.perMaxHealth = from.perMaxHealth;
+        asset.max = from.max;
+        asset.rows = from.rows == null ? null : new LinkedHashMap<>(from.rows);
+        asset.requires = from.requires;
+        asset.diminish = from.diminish;
+        asset.skipSpawnerMobs = from.skipSpawnerMobs;
+        asset.standSeconds = from.standSeconds;
+        asset.alsoKinds = from.alsoKinds == null ? null : from.alsoKinds.clone();
+        asset.exclusive = from.exclusive;
+        asset.everyMatch = from.everyMatch;
+        asset.route = from.route;
+        return new Copy(asset);
+    }
+
+    /** A source being copied ({@link #copyOf}); {@link #build} hands it over. */
+    public static final class Copy {
+
+        @Nonnull private final TrackSourceAsset asset;
+
+        private Copy(@Nonnull TrackSourceAsset asset) {
+            this.asset = asset;
+        }
+
+        /** Switch it on or off. */
+        @Nonnull
+        public Copy enabled(boolean on) {
+            asset.enabled = on;
+            return this;
+        }
+
+        /** Pay onto {@code track} (null for none). */
+        @Nonnull
+        public Copy track(@Nullable String track) {
+            asset.track = track;
+            return this;
+        }
+
+        /** Answer {@code when}. */
+        @Nonnull
+        public Copy when(@Nullable When when) {
+            asset.when = when;
+            return this;
+        }
+
+        /** Answer these kinds too (null for none). */
+        @Nonnull
+        public Copy alsoKinds(@Nullable List<String> kinds) {
+            asset.alsoKinds = kinds == null || kinds.isEmpty() ? null : kinds.toArray(new String[0]);
+            return this;
+        }
+
+        /** Its rows, whole (null for none). */
+        @Nonnull
+        public Copy rows(@Nullable Map<String, SourceRow> rows) {
+            asset.rows = rows == null ? null : new LinkedHashMap<>(rows);
+            return this;
+        }
+
+        /** Its top-level row: Xp, PerAmount and PerMaxHealth (each null to leave it unauthored). */
+        @Nonnull
+        public Copy base(@Nullable Double xp, @Nullable Double perAmount, @Nullable Double perMaxHealth) {
+            asset.xp = xp;
+            asset.perAmount = perAmount;
+            asset.perMaxHealth = perMaxHealth;
+            return this;
+        }
+
+        /** Compete in {@code group} (null for none). */
+        @Nonnull
+        public Copy exclusive(@Nullable String group) {
+            asset.exclusive = group;
+            return this;
+        }
+
+        /** Pay through the route {@code route} (null for its Track). */
+        @Nonnull
+        public Copy route(@Nullable String route) {
+            asset.route = route;
+            return this;
+        }
+
+        /** The copy. */
+        @Nonnull
+        public TrackSourceAsset build() {
+            return asset;
+        }
     }
 
     /** The part of {@link #requires()} asked of the player at each moment, lifted once; null when nothing is. */

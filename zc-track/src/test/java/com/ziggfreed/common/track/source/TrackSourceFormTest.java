@@ -46,6 +46,20 @@ class TrackSourceFormTest {
     }
 
     @Test
+    void aRowPayingPerPointWordsAndWritesItsPerAmount() {
+        Map<String, SourceRow> below = new LinkedHashMap<>();
+        below.put("*", SourceRow.of(null, 3.0, null));
+        assertEquals("*=3", TrackSourceForm.rowWord("*", below.get("*")), "a per-point row words its PerAmount");
+        assertTrue(TrackSourceForm.changedRows(TrackSourceForm.parseRows(List.of("*=3")), below, below).isEmpty(),
+                "a per-point row as the packs have it is not written");
+        @SuppressWarnings("unchecked")
+        Map<String, Object> row = (Map<String, Object>) TrackSourceForm.changedRows(
+                TrackSourceForm.parseRows(List.of("*=5")), below, below).get("*");
+        assertEquals(5.0, row.get("PerAmount"), "the word's number stays a PerAmount");
+        assertFalse(row.containsKey("Xp"), "it never becomes a flat Xp a moment");
+    }
+
+    @Test
     void stepsReadFromWords() {
         assertEquals(List.of(1.0, 1.0, 0.5, 0.0), TrackSourceForm.parseSteps(List.of("1", " 1", "0.5", "0", "-1",
                 "x")));
