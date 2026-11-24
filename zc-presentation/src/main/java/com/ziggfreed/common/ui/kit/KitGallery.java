@@ -40,15 +40,17 @@ final class KitGallery {
     /** The gallery's words. */
     static final String PREFIX = "ziggfreedcommon.ui.gallery.";
 
-    /** The page's own buttons: the panel view, and back to the band. */
+    /** The page's own buttons: the panel view, back to the band, and the new pieces. */
     static final String PANEL_BUTTON = "#GalleryPanelButton";
     static final String BAND_BUTTON = "#GalleryBandButton";
+    static final String TRACK_BUTTON = "#GalleryTrackButton";
 
     /** The press each button sends. */
     static final String ACTION = "Action";
     static final String CLOSE = "close";
     static final String PANEL = "panel";
     static final String BAND = "band";
+    static final String TRACK = "track";
 
     /** The hero's emblem: the game's own Memories emblem the approved mocks use. */
     static final String EMBLEM = "UI/Custom/Pages/Memories/categories/VoidspawnComplete.png";
@@ -118,10 +120,11 @@ final class KitGallery {
     private KitGallery() {
     }
 
-    /** The band view's bindings: the frame's close button and the switch to the panel view. */
+    /** The band view's bindings: the frame's close button and the switches to the panel view and the new pieces. */
     static void bindBand(@Nonnull UIEventBuilder events) {
         events.addEventBinding(CustomUIEventBindingType.Activating, ZigFrame.CLOSE, EventData.of(ACTION, CLOSE));
         events.addEventBinding(CustomUIEventBindingType.Activating, PANEL_BUTTON, EventData.of(ACTION, PANEL));
+        events.addEventBinding(CustomUIEventBindingType.Activating, TRACK_BUTTON, EventData.of(ACTION, TRACK));
     }
 
     /** The panel view's bindings: the panel frame's close button and the switch back to the band. */

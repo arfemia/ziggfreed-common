@@ -155,6 +155,36 @@ $ZX = "ZigText.ui";
   Sounds: $C.@ButtonSounds
 );
 
+// ── Tree nodes (@ZigTreeNode, Common/ZigKit.ui): a talent is one button a little larger than its frame, so the
+// button's own fill is the 2px edge around the frame. At rest no edge, a pale one under the cursor; a talent that can
+// be taken now wears the lit gold edge; the talent the panel reads wears the pale gold. ──
+@ZigTreeNodeStyle = ButtonStyle(
+  Default: (Background: (Color: $ZK.@ZigSurfaceClear)),
+  Hovered: (Background: (Color: $ZK.@ZigInkSection)),
+  Pressed: (Background: (Color: $ZK.@ZigMarkLit)),
+  Sounds: $C.@ButtonSounds
+);
+
+@ZigTreeNodeCanTakeStyle = ButtonStyle(
+  Default: (Background: (Color: $ZK.@ZigMarkLit)),
+  Hovered: (Background: (Color: $ZK.@ZigMarkBright)),
+  Pressed: (Background: (Color: $ZK.@ZigMarkBright)),
+  Sounds: $C.@ButtonSounds
+);
+
+@ZigTreeNodeSelectedStyle = ButtonStyle(
+  Default: (Background: (Color: $ZK.@ZigMarkBright)),
+  Hovered: (Background: (Color: $ZK.@ZigMarkBright)),
+  Pressed: (Background: (Color: $ZK.@ZigMarkBright)),
+  Sounds: $C.@ButtonSounds
+);
+
+// A tree row's gate number in its gutter: the strong ink once the row is open, the gold for the next row to open,
+// the faint ink for a row further off.
+@ZigTreeGateStyle = LabelStyle(FontSize: $ZT.@ZigFontCaption, TextColor: $ZK.@ZigInkStrong, RenderBold: true, FontName: "Secondary", HorizontalAlignment: Center, VerticalAlignment: Center);
+@ZigTreeGateNextStyle = LabelStyle(...@ZigTreeGateStyle, TextColor: $ZK.@ZigAccent);
+@ZigTreeGateLockedStyle = LabelStyle(...@ZigTreeGateStyle, TextColor: $ZK.@ZigInkFaint);
+
 // ── Action buttons (a Button holding Label #Label): each greys out when Java disables it ──
 // Primary: the game's Primary button. Its 12 border on all four sides, as the Secondary's, keeps a button narrower
 // than Common.ui's own 80-wide ends (a tile's 88-wide Show) whole.

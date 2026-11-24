@@ -34,6 +34,7 @@ import com.ziggfreed.common.progress.gate.GateSpec;
 import com.ziggfreed.common.progress.gate.StoreGates;
 import com.ziggfreed.common.text.ContentTextAsset;
 import com.ziggfreed.common.track.gain.GainFactors;
+import com.ziggfreed.common.ui.page.PlateComposition;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -93,6 +94,7 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
     @Nullable protected Boolean enabled;
     @Nullable protected ContentTextAsset text;
     @Nullable protected String icon;
+    @Nullable protected PlateComposition plate;
     @Nullable protected Integer order;
     @Nullable protected String category;
     @Nullable private GateSpec gate;
@@ -141,6 +143,13 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
             .metadata(EditorSchema.assetRef(Item.class))
             .documentation("The item whose picture stands for the track wherever it is shown, its rewards "
                     + "included.").add()
+            .appendInherited(new KeyedCodec<>("Plate", PlateComposition.whole("track's Plate"), false),
+                    (a, v) -> a.plate = v, a -> a.plate, (a, p) -> a.plate = p.plate)
+            .documentation("The banner across the top of the track's page, made from pictures the game already "
+                    + "has: a colour or a gradient, an optional glow and texture, and item or NPC pictures placed on "
+                    + "the banner, the track's own picture drawn first. Leave it out for its category's Plate, else "
+                    + "the track's picture on a plain plate in its category's colour. One piece: a layer that writes "
+                    + "it replaces the inherited one whole.").add()
             .appendInherited(new KeyedCodec<>("Order", Codec.INTEGER, false),
                     (a, v) -> a.order = v, a -> a.order, (a, p) -> a.order = p.order)
             .metadata(EditorSchema.defaultValue(0L))
@@ -308,6 +317,12 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
     @Nullable
     public String icon() {
         return blankToNull(icon);
+    }
+
+    /** The banner its page composes (its {@code Plate}), or null when it writes none (its category's then stands). */
+    @Nullable
+    public PlateComposition plate() {
+        return plate;
     }
 
     /** Its place among the tracks; 0 unless authored. */
@@ -671,12 +686,13 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
         }
     }
 
-    /** One branch of a track's tree: what it is called, the item standing for it, and where it sorts. */
+    /** One branch of a track's tree: what it is called, the item standing for it, where it sorts, and its colour. */
     public static final class Branch {
 
         @Nullable protected ContentTextAsset text;
         @Nullable protected String icon;
         @Nullable protected Integer order;
+        @Nullable protected String color;
 
         public static final BuilderCodec<Branch> CODEC = BuilderCodec.builder(Branch.class, Branch::new)
                 .appendInherited(new KeyedCodec<>("Text", ContentTextAsset.CODEC, false),
@@ -691,9 +707,26 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
                         (o, v) -> o.order = v, o -> o.order, (o, p) -> o.order = p.order)
                 .metadata(EditorSchema.defaultValue(0L))
                 .documentation("Where the branch sorts among the track's others: lower first, then by id.").add()
+                .appendInherited(new KeyedCodec<>("Color", Codec.STRING, false),
+                        (o, v) -> o.color = v, o -> o.color, (o, p) -> o.color = p.color)
+                .documentation("The branch's colour on its track's page, as #rrggbb: its name over its column, its "
+                        + "bar, and the marks of the points spent in it. One too dark to read on a row is drawn in the "
+                        + "page's gold instead. Leave it out for the page's own branch colours, given by the branch's "
+                        + "place (copper, blue, rust, violet).").add()
                 .build();
 
         public Branch() {
+        }
+
+        /** The colour the branch writes, as a lower-case {@code #rrggbb}, or null when it writes none it can read. */
+        @Nullable
+        public String color() {
+            return PlateComposition.hex(color);
+        }
+
+        /** Whether the branch writes a {@code Color} that is no {@code #rrggbb}. */
+        public boolean colorMalformed() {
+            return blankToNull(color) != null && color() == null;
         }
 
         /** The localization key the branch is named by, or null. */

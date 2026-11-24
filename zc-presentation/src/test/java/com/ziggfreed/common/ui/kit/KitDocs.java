@@ -31,7 +31,11 @@ final class KitDocs {
             "Pages/ZigViewTab.ui",
             "Pages/ZigPill.ui", "Pages/ZigItemSlotTile.ui", "Pages/ZigWareTile.ui", "Pages/ZigTileSection.ui",
             "Pages/ZigRewardCard.ui", "Pages/ZigRewardDivider.ui", "Pages/ZigTierCard.ui", "Pages/ZigPayMark.ui",
-            "Pages/ZigFormLeafRow.ui");
+            "Pages/ZigFormLeafRow.ui", "Pages/ZigTreeNode.ui", "Pages/ZigTreeNodeSmall.ui", "Pages/ZigTreeRow.ui",
+            "Pages/ZigTreeRowSmall.ui", "Pages/ZigTreeColumn.ui", "Pages/ZigTreeColumnSmall.ui",
+            "Pages/ZigTreeBoard.ui", "Pages/ZigTreeBoardSmall.ui", "Pages/ZigMedallion.ui", "Pages/ZigStripCell.ui",
+            "Pages/ZigStripCellLarge.ui", "Pages/ZigStripRung.ui", "Pages/ZigRoadRow.ui", "Pages/ZigRoadDecade.ui",
+            "Pages/ZigRoadHead.ui", "Pages/ZigPaySlotSmall.ui", "Pages/ZigTrackTile.ui");
 
     /** The appended templates (a page appends each by path), each rooted at a Group named after its file. */
     static final List<String> APPENDED = DOCUMENTS.subList(4, DOCUMENTS.size());

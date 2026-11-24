@@ -68,6 +68,12 @@ public final class TrackPickAsset implements JsonAssetWithMap<String, DefaultAss
     /** The store's content path; the folders below it are the author's own grouping. */
     public static final String TYPE_ROOT = "ZiggfreedCommon/TrackPicks";
 
+    /** The frame a pick writing none takes: the game's plain item quality. */
+    public static final String DEFAULT_FRAME = "Common";
+
+    /** The engine's asset type a pick's {@code Frame} names, as the Asset Editor's picker knows it. */
+    static final String FRAME_ASSET_TYPE = "ItemQuality";
+
     /** The sentence the Asset Editor shows beside a pick's own {@code Requires}. */
     static final String REQUIRES_DOCUMENTATION = "What a player must meet to take this pick, in the Requires "
             + "shape quests use, every condition read. A plain { \"Factor\": \"hytale:mod_installed\", \"Param\": "
@@ -82,8 +88,9 @@ public final class TrackPickAsset implements JsonAssetWithMap<String, DefaultAss
     /** The Parent as the pack layer wrote it, for an owner entry (whose own decode names itself): see {@link #parentId}. */
     @Nullable private String lineage;
     @Nullable protected String track;
-    @Nullable protected ContentTextAsset text;
+    @Nullable protected PickTextAsset text;
     @Nullable protected String icon;
+    @Nullable protected String frame;
     @Nullable protected Integer order;
     @Nullable protected Integer at;
     @Nullable protected Integer choose;
@@ -137,14 +144,23 @@ public final class TrackPickAsset implements JsonAssetWithMap<String, DefaultAss
             .documentation("The track this pick sits on, by id: its levels open the pick, its points pay for it "
                     + "unless Cost names another track, and its prestige setting decides what a prestige does to it. "
                     + "A pick naming no switched-on track is nowhere.").add()
-            .appendInherited(new KeyedCodec<>("Text", ContentTextAsset.CODEC, false),
+            .appendInherited(new KeyedCodec<>("Text", PickTextAsset.CODEC, false),
                     (a, v) -> a.text = v, a -> a.text, (a, p) -> a.text = p.text)
-            .documentation("What the pick is called (TitleKey) and its description (FlavorKey), as localization keys "
-                    + "in your own lang file. Without a TitleKey it is named by its id.").add()
+            .documentation("What the pick is called (TitleKey), its description (FlavorKey) and the short line "
+                    + "saying what it is good for (GoodForKey), as localization keys in your own lang file. Without a "
+                    + "TitleKey it is named by its id.").add()
             .appendInherited(new KeyedCodec<>("Icon", Codec.STRING, false),
                     (a, v) -> a.icon = v, a -> a.icon, (a, p) -> a.icon = p.icon)
             .metadata(EditorSchema.assetRef(Item.class))
             .documentation("The item whose picture stands for the pick.").add()
+            .appendInherited(new KeyedCodec<>("Frame", Codec.STRING, false),
+                    (a, v) -> a.frame = v, a -> a.frame, (a, p) -> a.frame = p.frame)
+            .metadata(EditorSchema.assetRef(FRAME_ASSET_TYPE))
+            .metadata(EditorSchema.defaultValue(DEFAULT_FRAME))
+            .documentation("The item quality whose slot frames the pick's picture on its track's tree, by id, so the "
+                    + "frame says how much the pick weighs: Common for a plain number, Uncommon a knack, Rare a "
+                    + "choice, Epic a Specialty, Legendary the Mastery. Common when unauthored; one the server does "
+                    + "not have draws the Common frame. Write it once on a skeleton for a whole row.").add()
             .appendInherited(new KeyedCodec<>("Order", Codec.INTEGER, false),
                     (a, v) -> a.order = v, a -> a.order, (a, p) -> a.order = p.order)
             .metadata(EditorSchema.defaultValue(0L))
@@ -302,6 +318,24 @@ public final class TrackPickAsset implements JsonAssetWithMap<String, DefaultAss
     @Nullable
     public String icon() {
         return blankToNull(icon);
+    }
+
+    /** The item quality framing the pick on its tree, as written, trimmed; {@link #DEFAULT_FRAME} unauthored. */
+    @Nonnull
+    public String frame() {
+        String written = blankToNull(frame);
+        return written == null ? DEFAULT_FRAME : written;
+    }
+
+    /** Whether the pick writes its own {@code Frame} (or its skeleton does). */
+    public boolean writesFrame() {
+        return blankToNull(frame) != null;
+    }
+
+    /** The key of the line saying what the pick is good for, or null when none is authored. */
+    @Nullable
+    public String goodForKey() {
+        return text == null ? null : text.goodForKey();
     }
 
     public int order() {

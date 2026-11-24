@@ -143,7 +143,25 @@ public final class ZigStyles {
         BUTTON_LOCKED("ZigButtonLockedStyle", Kind.BUTTON, ZigTokens.BAND_BODY, ZigTokens.BAND_BODY,
                 ZigTokens.BAND_BODY),
         /** A locked button's words ({@link #BUTTON_LOCKED}): the button label in the muted ink. */
-        BUTTON_LOCKED_LABEL("ZigButtonLockedLabelStyle", Kind.LABEL, ZigTokens.INK_MUTED);
+        BUTTON_LOCKED_LABEL("ZigButtonLockedLabelStyle", Kind.LABEL, ZigTokens.INK_MUTED),
+        /**
+         * A tree node at rest ({@link TreeBoardPainter}): the button's own fill is the edge round its frame, none at
+         * rest and pale under the cursor.
+         */
+        TREE_NODE("ZigTreeNodeStyle", Kind.BUTTON, ZigTokens.SURFACE_CLEAR, ZigTokens.INK_SECTION,
+                ZigTokens.MARK_LIT),
+        /** A tree node with a rank to take now: the lit gold edge. */
+        TREE_NODE_CAN_TAKE("ZigTreeNodeCanTakeStyle", Kind.BUTTON, ZigTokens.MARK_LIT, ZigTokens.MARK_BRIGHT,
+                ZigTokens.MARK_BRIGHT),
+        /** The tree node the page reads: the pale gold edge. */
+        TREE_NODE_SELECTED("ZigTreeNodeSelectedStyle", Kind.BUTTON, ZigTokens.MARK_BRIGHT, ZigTokens.MARK_BRIGHT,
+                ZigTokens.MARK_BRIGHT),
+        /** An open tree row's gate number. */
+        TREE_GATE("ZigTreeGateStyle", Kind.LABEL, ZigTokens.INK_STRONG),
+        /** The gate number of the next row to open, in gold. */
+        TREE_GATE_NEXT("ZigTreeGateNextStyle", Kind.LABEL, ZigTokens.ACCENT),
+        /** The gate number of a row further off, in the faint ink. */
+        TREE_GATE_LOCKED("ZigTreeGateLockedStyle", Kind.LABEL, ZigTokens.INK_FAINT);
 
         private final String styleName;
         private final Kind kind;

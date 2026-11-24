@@ -44,7 +44,6 @@ import com.ziggfreed.common.ui.kit.ViewTabPainter;
 import com.ziggfreed.common.ui.icon.IconRenderer;
 import com.ziggfreed.common.ui.toast.ToastKind;
 import com.ziggfreed.common.ui.toast.ToastSpec;
-import com.ziggfreed.common.ui.toast.ToastablePage;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -60,10 +59,10 @@ import com.ziggfreed.common.util.SafeLog;
  * that charges or replaces a saved build arms on its first press and acts on the second ({@link ConfirmArm}); any
  * other click forgets the arm. Every event is answered once ({@link TreeActions#event}). Undo last is the server's own
  * undo, the player's newest pick on any track (one made by a command or a re-spend included); the page closing, by
- * its close button, the client's dismiss, or another page opened over it, never by its own repaint
- * ({@link TreeActions.Window}), ends every one of them through {@link PickService#closeUndo}.
+ * its close button, the client's dismiss, or another page opened over it, never by its own repaint, ends every one of
+ * them through {@link PickService#closeUndo}: the window its base keeps ({@link PickPage}, {@link PickWindow}).
  */
-final class TreePage extends ToastablePage<TreeEventData> {
+final class TreePage extends PickPage<TreeEventData> {
 
     /** No line of the reading page opens anything, and it has no toggle. */
     private static final DetailBindings NO_BINDINGS = new DetailBindings() {
@@ -102,9 +101,6 @@ final class TreePage extends ToastablePage<TreeEventData> {
     /** Two presses before a press that charges acts. Page-instance state, never persisted. */
     private final ConfirmArm arm = new ConfirmArm();
 
-    /** When the picks made here stop being undoable: whenever the page goes, but for its own repaint. */
-    @Nonnull private final TreeActions.Window window;
-
     /** The tab and the row the player picked; null reads the first. */
     @Nullable private String tab;
     @Nullable private String row;
@@ -115,7 +111,6 @@ final class TreePage extends ToastablePage<TreeEventData> {
     TreePage(@Nonnull PlayerRef playerRef, @Nonnull String trackId) {
         super(playerRef, CustomPageLifetime.CanDismissOrCloseThroughInteraction, TreeEventData.CODEC);
         this.trackId = trackId;
-        this.window = new TreeActions.Window(() -> PickService.closeUndo(playerRef.getUuid()));
     }
 
     @Override
@@ -229,16 +224,6 @@ final class TreePage extends ToastablePage<TreeEventData> {
         TreeActions.event(new Host(ref, store), data.action, data.tab, data.row);
     }
 
-    @Override
-    public void onDismiss(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store) {
-        try {
-            window.dismissed();
-        } catch (Throwable t) {
-            SafeLog.fine("[tree] could not close the tree page's undo window: " + t.getMessage());
-        }
-        super.onDismiss(ref, store);
-    }
-
     /** What an event on this page does, through {@link TreeActions}. */
     private final class Host implements TreeActions.Host<Player> {
 
@@ -300,7 +285,7 @@ final class TreePage extends ToastablePage<TreeEventData> {
 
         @Override
         public void reopen(@Nonnull Player player) {
-            window.reopen(() -> player.getPageManager().openCustomPage(ref, store, TreePage.this));
+            repaint(player, ref, store);
         }
 
         @Override

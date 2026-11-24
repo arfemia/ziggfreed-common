@@ -63,6 +63,7 @@ Every field is optional and defaults to `null` unless its Default column reads *
 | `Enabled` | `boolean` | `null` | Whether this track exists on this server; unauthored means true. False makes it absent: its readings answer nothing, rewards naming it are refused and it pays nothing. What players already hold on it is kept. |
 | `Text` | [ContentText](#type-contenttext) | `null` | What the track is called (TitleKey) and its description (FlavorKey), as localization keys in your own lang file. Without a TitleKey it is named by its id. |
 | `Icon` | `string` | `null` | The item whose picture stands for the track wherever it is shown, its rewards included. |
+| `Plate` | `wholeLeaf` | `null` | The banner across the top of the track's page, made from pictures the game already has: a colour or a gradient, an optional glow and texture, and item or NPC pictures placed on the banner, the track's own picture drawn first. Leave it out for its category's Plate, else the track's picture on a plain plate in its category's colour. One piece: a layer that writes it replaces the inherited one whole. |
 | `Order` | `integer` | `null` | Where the track sorts among the others: lower first, then by id. |
 | `Category` | `string` | `null` | The category the track sits in, by id (a file under Server/ZiggfreedCommon/TrackCategories): Combat, Gathering and Crafting ship with the library. Its Prestige.Build is this track's default. |
 | `Requires` | [Requires](#type-requires) | `null` | What a player must meet for this track to be theirs, in the Requires shape quests use, every condition read. A plain { "Factor": "hytale:mod_installed", "Param": "Group:Name", "Min": 1 } keeps the track out entirely where that mod is not installed; the rest is asked of the player each time the track would grow, and a player who does not meet it gains nothing on it. Write Min 1 on a presence check. |
@@ -97,6 +98,7 @@ Every field is optional and defaults to `null` unless its Default column reads *
 | `Text` | [ContentText](#type-contenttext) | `null` | What the branch is called (TitleKey) and its description (FlavorKey), as localization keys in your own lang file. Without a TitleKey it is named by its id. |
 | `Icon` | `string` | `null` | The item whose picture stands for the branch. |
 | `Order` | `integer` | `null` | Where the branch sorts among the track's others: lower first, then by id. |
+| `Color` | `string` | `null` | The branch's colour on its track's page, as #rrggbb: its name over its column, its bar, and the marks of the points spent in it. One too dark to read on a row is drawn in the page's gold instead. Leave it out for the page's own branch colours, given by the branch's place (copper, blue, rust, violet). |
 
 <a id="field-trackasset-tree"></a>
 ### TrackAsset.Tree
@@ -260,6 +262,7 @@ Every field is optional and defaults to `null` unless its Default column reads *
 | `Prestige` | [Prestige](#field-trackcategoryasset-prestige) | `null` | What a prestige does by default to the tracks in this category; a track's own Prestige.Build overrides it. |
 | `Loadouts` | [Loadouts](#field-trackcategoryasset-loadouts) | `null` | The saved builds this category's tracks default to: how many a player keeps and what a swap costs. A track's own Loadouts leaves override these one by one. |
 | `Respec` | [Respec](#field-trackcategoryasset-respec) | `null` | What a respec of this category's tracks costs by default; a track's own Respec.Cost overrides it. |
+| `Plate` | `wholeLeaf` | `null` | The banner across the top of a page of each of this category's tracks, made from pictures the game already has, each track's own picture drawn first; a track's own Plate overrides it. One piece: a layer that writes it replaces the inherited one whole. |
 
 <a id="field-trackcategoryasset-prestige"></a>
 ### TrackCategoryAsset.Prestige
@@ -433,8 +436,9 @@ What this world does to tracks: whether gains land and at what multiplier, and w
 | `Enabled` | `boolean` | `null` | Whether this pick exists on this server; unauthored means true. False takes it away: nothing is owed or offered, and the grants of picks already made are taken off. False on a pick other picks name as their Parent takes every pick under it away too, whatever they write, so one file (or one owner entry) switches a whole tree off. |
 | `Abstract` | `boolean` | `null` | True makes this file a skeleton other picks inherit from (their Parent), never a pick itself: it is on no track's page and nobody takes it. Not inherited, so a pick under a skeleton is a real pick. False when unauthored. |
 | `Track` | `string` | `null` | The track this pick sits on, by id: its levels open the pick, its points pay for it unless Cost names another track, and its prestige setting decides what a prestige does to it. A pick naming no switched-on track is nowhere. |
-| `Text` | [ContentText](#type-contenttext) | `null` | What the pick is called (TitleKey) and its description (FlavorKey), as localization keys in your own lang file. Without a TitleKey it is named by its id. |
+| `Text` | [PickTextAsset](#field-trackpickasset-text) | `null` | What the pick is called (TitleKey), its description (FlavorKey) and the short line saying what it is good for (GoodForKey), as localization keys in your own lang file. Without a TitleKey it is named by its id. |
 | `Icon` | `string` | `null` | The item whose picture stands for the pick. |
+| `Frame` | `string` | `null` | The item quality whose slot frames the pick's picture on its track's tree, by id, so the frame says how much the pick weighs: Common for a plain number, Uncommon a knack, Rare a choice, Epic a Specialty, Legendary the Mastery. Common when unauthored; one the server does not have draws the Common frame. Write it once on a skeleton for a whole row. |
 | `Order` | `integer` | `null` | Where the pick sorts among the track's others: lower first, then by id. |
 | `At` | `integer` | `null` | The level this pick opens at: nothing below it is owed or may be taken. 1 when unauthored. |
 | `Choose` | `integer` | `null` | How many options a player chooses at each slot of this pick's groups, unless a group says otherwise. 1 when unauthored. |
@@ -452,6 +456,18 @@ What this world does to tracks: whether gains land and at what multiplier, and w
 | `Stance` | [Stance](#field-trackpickasset-stance) | `null` | The stance this pick belongs to (a file under Server/ZiggfreedCommon/TrackStances): the pick is owned for good once taken, but what it grants, every proc and ability change that opens on it, and its ziggfreedcommon:track_pick reading count only while its face is held in one of the stance's slots. A pick writing no Face is a face itself, of the Kind it writes; one writing Face is a step of that face and lives while that face is held. Leave it out for a pick that always counts once taken. |
 | `TaughtOnly` | `boolean` | `null` | True keeps this pick off every page: it is never offered, owed or taken by a player, only taught (an admin's /zigtrack pick --pick, a one-time move from an older system, or a Pick reward when its Claim is collected). A respec, a saved build swap and a prestige keep it. Write it on a key, such as the pick a stance's slot opens on. False when unauthored. |
 | `Grants` | array of `codecMap` | `null` | What a pick bought outright grants each time it is taken (a choice grants what its chosen options grant). Each entry names its Kind: Stat raises a native stat; other mods add kinds of their own. |
+
+<a id="field-trackpickasset-text"></a>
+### TrackPickAsset.Text
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `TitleKey` | `string` | `null` | Localization key for the name. |
+| `FlavorKey` | `string` | `null` | Localization key for the longer description. |
+| `DisplayName` | `string` | `null` | A plain fallback name for content whose key is not written yet. It reaches every player in the one language it is typed in, so author TitleKey for anything you ship. |
+| `TextArgs` | [TextArgs](#field-trackpickasset-text-textargs) | `null` | What fills the numbered slots of the keys above, so one written line can serve a whole ladder of content instead of one line per rung. |
+| `Lore` | [Lore](#field-trackpickasset-text-lore) | `null` | A plain paragraph per lifecycle state, shown under the title where a surface has room for one. Like DisplayName it reaches every player in the one language it is typed in, so ship the localized key instead: quest.<id>.md.incomplete, .active and .complete win over this group whenever they resolve. |
+| `GoodForKey` | `string` | `null` | Localization key for the short line saying what the pick is good for (Duels, all in), shown under its picture where a player chooses between picks. Leave it out and the line is left out. |
 
 <a id="field-trackpickasset-groups-item"></a>
 ### TrackPickAsset.Groups[]
@@ -500,6 +516,23 @@ What this world does to tracks: whether gains land and at what multiplier, and w
 | `Id` | `string` | `null` | The stance, by id (a file under Server/ZiggfreedCommon/TrackStances). A stance no file defines, or one switched off, holds nothing, so a pick naming it counts nowhere. |
 | `Face` | `string` | `null` | The face this pick is a step of, by its pick id: the pick counts while that face is held. Leave it out on the face itself. |
 | `Kind` | `string` | `null` | On a face: its kind, one the stance's Kinds names (your own word, such as Weapon), which decides how many faces of it may be held at once and what holding one adds. A step writing Face reads its face's kind, never its own. |
+
+<a id="field-trackpickasset-text-textargs"></a>
+#### TrackPickAsset.Text.TextArgs
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `Title` | array of `string` | `null` | Fills {0}, {1}, ... of TitleKey, in order. Write @amount for the amount this content asks for, or any other text to use it exactly as typed. |
+| `Flavor` | array of `string` | `null` | The same, for FlavorKey. This is how one written line serves a whole ladder: the key reads 'Mine {0} ore' and each rung supplies its own number. |
+
+<a id="field-trackpickasset-text-lore"></a>
+#### TrackPickAsset.Text.Lore
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `Incomplete` | `string` | `null` | The paragraph shown before the player has taken or earned it. A fallback for the quest.<id>.md.incomplete key. |
+| `Active` | `string` | `null` | The paragraph shown while the player is in the middle of it. A fallback for the quest.<id>.md.active key. |
+| `Complete` | `string` | `null` | The paragraph shown once the player has finished it. A fallback for the quest.<id>.md.complete key. |
 
 <a id="field-trackpickasset-cost-scaling"></a>
 #### TrackPickAsset.Cost.Scaling

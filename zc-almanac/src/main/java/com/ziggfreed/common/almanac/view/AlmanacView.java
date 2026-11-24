@@ -92,9 +92,9 @@ public final class AlmanacView {
     public static final int HERO_MAX_ITEMS = AlmanacEntryAsset.HERO_MAX_ITEMS;
 
     /** A hero item's side: unauthored, and the range it is kept to. */
-    public static final int HERO_ITEM_SIZE = 64;
-    public static final int HERO_ITEM_MIN = 24;
-    public static final int HERO_ITEM_MAX = 128;
+    public static final int HERO_ITEM_SIZE = PlatePainter.PICTURE_SIDE;
+    public static final int HERO_ITEM_MIN = PlatePainter.PICTURE_SIDE_MIN;
+    public static final int HERO_ITEM_MAX = PlatePainter.PICTURE_SIDE_MAX;
 
     /** A hero glow's box: unauthored side, the side's range, and how far the box may hang past the plate. */
     public static final int GLOW_SIZE = 240;
@@ -1088,8 +1088,9 @@ public final class AlmanacView {
     }
 
     /**
-     * {@code authored} read onto a {@code plateWidth} x {@code plateHeight} plate: each picture's side kept to 24
-     * through the smaller of 128 and the plate's height, its corner kept so the whole picture shows, unknown items
+     * {@code authored} read onto a {@code plateWidth} x {@code plateHeight} plate: each picture placed by the kit's one
+     * clamp ({@link PlatePainter#placePicture}: its side kept to 24 through the smaller of 128 and the plate's height,
+     * its corner kept so the whole picture shows), unknown items
      * and roles skipped, the first twelve drawn. A placement naming an item draws that item's picture (an NPC it
      * also names is ignored); one naming only an NPC draws that role's portrait. With no picture drawn it is null
      * unless {@code keepEmpty} (a banner's colour band); the hero's top needs at least one.
@@ -1102,7 +1103,6 @@ public final class AlmanacView {
         if (authored == null) {
             return null;
         }
-        int sideMax = Math.min(HERO_ITEM_MAX, plateHeight);
         List<HeroItem> items = new ArrayList<>();
         for (PlateComposition.Placement placement : authored.items()) {
             if (items.size() >= HERO_MAX_ITEMS) {
@@ -1114,9 +1114,8 @@ public final class AlmanacView {
             if (icon == null) {
                 continue;
             }
-            int size = clamp(placement.size(), HERO_ITEM_SIZE, HERO_ITEM_MIN, sideMax);
-            items.add(new HeroItem(itemId, icon, clamp(placement.x(), 0, 0, plateWidth - size),
-                    clamp(placement.y(), 0, 0, plateHeight - size), size, npc));
+            items.add(PlatePainter.placePicture(placement.x(), placement.y(), placement.size(), plateWidth,
+                    plateHeight, (x, y, width, height) -> new HeroItem(itemId, icon, x, y, width, npc)));
         }
         if (items.isEmpty() && !keepEmpty) {
             return null;

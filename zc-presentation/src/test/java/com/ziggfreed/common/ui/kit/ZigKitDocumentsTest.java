@@ -53,7 +53,8 @@ class ZigKitDocumentsTest {
     private static final List<String> KIT_TEMPLATES = List.of("@ZigSegment", "@ZigSegmentTwoLine", "@ZigStat",
             "@ZigStatTwoLine", "@ZigPill",
             "@ZigProgressBar", "@ZigProgressBlock", "@ZigSectionHeader", "@ZigPicture", "@ZigDetailPage",
-            "@ZigActionBar", "@ZigEmptyState", "@ZigHeroPlate", "@ZigPayMark");
+            "@ZigActionBar", "@ZigEmptyState", "@ZigHeroPlate", "@ZigPayMark", "@ZigTreeNode", "@ZigTreeRow",
+            "@ZigTreeColumn", "@ZigTreeBoard", "@ZigMedallion", "@ZigStripCell", "@ZigStrip", "@ZigStripLadder");
 
     /**
      * The glyph set ({@code Common/Glyphs/}), white on transparent, the last six the kinds of screen a

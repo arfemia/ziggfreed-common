@@ -16,8 +16,9 @@ import com.ziggfreed.common.util.SafeLog;
  * action, one this page never binds) gets an empty update. A player who cannot be read is answered with an empty
  * update too, and an answer that throws falls back to one.
  *
- * <p>The page's undo window ({@link Window}) closes with the page: on its close, on the client's dismiss, and when
- * another page takes its place, but never on its own repaint.
+ * <p>The page's undo window ({@link PickWindow}, kept by its base, {@link PickPage}) closes with the page: on its
+ * close, on the client's dismiss, and when another page takes its place, but never on its own repaint or a hop to
+ * another page of the same window.
  *
  * <p>A page of the same shape (tabs, a list, a reading page with three buttons) answers through it too: the stance
  * page ({@code stance.StancePage}) does, with {@link TreeEventData} as its event.
@@ -69,38 +70,6 @@ public final class TreeActions {
 
         /** An empty update: an answer that changes nothing. */
         void answer();
-    }
-
-    /**
-     * When the picks made on one tree page stop being undoable: whenever the page is dismissed (its close, the
-     * client's own dismiss, another page opened over it), except by its own repaint, which the engine also runs as a
-     * dismiss before it builds the page again. World thread, like every page event and dismiss.
-     */
-    static final class Window {
-
-        @Nonnull private final Runnable closeUndo;
-        private boolean reopening;
-
-        Window(@Nonnull Runnable closeUndo) {
-            this.closeUndo = closeUndo;
-        }
-
-        /** Run the page's own repaint: the dismiss it causes keeps the undo window open. */
-        void reopen(@Nonnull Runnable reopen) {
-            reopening = true;
-            try {
-                reopen.run();
-            } finally {
-                reopening = false;
-            }
-        }
-
-        /** The page was dismissed: unless by its own repaint, nothing made on it can be undone any more. */
-        void dismissed() {
-            if (!reopening) {
-                closeUndo.run();
-            }
-        }
     }
 
     private TreeActions() {

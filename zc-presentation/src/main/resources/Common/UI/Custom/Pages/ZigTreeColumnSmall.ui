@@ -1,0 +1,15 @@
+$ZW = "../Common/ZigKit.ui";
+
+// One branch of a tree on Compare's small board, appended by com.ziggfreed.common.ui.kit.TreeBoardPainter (Size.SMALL)
+// and addressed by index as "#Columns[i] #Column": the kit's @ZigTreeColumn (Common/ZigKit.ui), its head 30 high (no
+// next-row line), its points 28 wide. Its width is this root's Anchor (138 and 10 for three branches, as drawn here).
+
+Group #ZigTreeColumnSmall {
+  LayoutMode: Top;
+  Anchor: (Width: 138, Right: 10);
+
+  $ZW.@ZigTreeColumn #Column {
+    @Head = 30;
+    @Points = 28;
+  }
+}

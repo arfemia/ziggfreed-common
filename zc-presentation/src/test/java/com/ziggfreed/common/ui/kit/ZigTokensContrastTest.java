@@ -84,6 +84,52 @@ class ZigTokensContrastTest {
         assertTrue(failures.isEmpty(), "under 3:1:" + failures);
     }
 
+    /**
+     * A tree's branch colours are read as words (a column's name, a take on the road) and as marks (a strip's dot, a
+     * take's check), so each keeps the text floor on the band and on a row at rest and hovered; a branch's own colour is
+     * clamped to the mark floor, else the branch colour by its place, round again past the fourth.
+     */
+    @Test
+    void everyBranchColourReadsAsWordsOnTheBandAndARow() {
+        String hover = ZigTokens.seenOver(ZigTokens.SURFACE_ROW_HOVER, ZigTokens.BAND_BODY);
+        StringBuilder failures = new StringBuilder();
+        for (String branch : ZigTokens.BRANCHES) {
+            for (String surface : List.of(ZigTokens.BAND_BODY, ZigTokens.rowSeen(), hover)) {
+                double ratio = MenuPalette.contrast(branch, surface);
+                if (ratio < ZigTokens.TEXT_FLOOR) {
+                    failures.append(String.format(Locale.ROOT, "%n%s on %s reads %.2f:1", branch, surface, ratio));
+                }
+            }
+        }
+        assertTrue(failures.isEmpty(), "under 4.5:1:" + failures);
+        assertTrue(MenuPalette.contrast("#c0604e", ZigTokens.BAND_BODY) < ZigTokens.TEXT_FLOOR,
+                "the design's rust failed the text floor, so the third branch colour was lifted inside its hue");
+        assertEquals(ZigTokens.BRANCH_1, ZigTokens.branchAccent(null, 0));
+        assertEquals(ZigTokens.BRANCH_4, ZigTokens.branchAccent("pink", 3), "an unreadable colour takes its place's");
+        assertEquals(ZigTokens.BRANCH_1, ZigTokens.branchAccent(null, 4), "a fifth branch goes round again");
+        assertEquals("#e05a2a", ZigTokens.branchAccent("#E05A2A", 1), "a branch's own readable colour is kept");
+        assertEquals(ZigTokens.ACCENT, ZigTokens.branchAccent("#101010", 1), "one too dark for the row is clamped");
+    }
+
+    /**
+     * What a tree node lays over its picture and what a strip cell lays under a waiting mark: the chosen edge is the
+     * brightest mark, a plan's number reads on its copper box, and a word on a locked node still reads through its
+     * veil.
+     */
+    @Test
+    void theTreeMarksAndVeilsRead() {
+        assertTrue(MenuPalette.contrast(ZigTokens.MARK_BRIGHT, ZigTokens.rowSeen()) >= ZigTokens.MARK_FLOOR);
+        assertTrue(MenuPalette.contrast(ZigTokens.INK_DARK, ZigTokens.INK_COPPER) >= ZigTokens.TEXT_FLOOR,
+                "a plan's number on its copper box");
+        String locked = ZigTokens.seenOver(ZigTokens.VEIL_LOCKED, ZigTokens.rowSeen());
+        assertTrue(MenuPalette.contrast(ZigTokens.INK_STRONG, locked) >= ZigTokens.TEXT_FLOOR,
+                "a node's count reads through the locked veil");
+        String waiting = ZigTokens.seenOver(ZigTokens.SURFACE_WAITING,
+                ZigTokens.seenOver(ZigTokens.SURFACE_SCRIM, ZigTokens.rowSeen()));
+        assertTrue(MenuPalette.contrast(ZigTokens.MARK_LIT, waiting) >= ZigTokens.MARK_FLOOR,
+                "a waiting cell's gold dot marks its gold wash");
+    }
+
     @Test
     void theUntunedFillsFailedTheMarkFloor() {
         // The plan's starting fills for Waiting and Blocked, before they were lifted inside their hue.
@@ -101,7 +147,7 @@ class ZigTokensContrastTest {
             assertTrue(colour.getKey().startsWith("Zig"), colour.getKey());
             assertTrue(UiRetint.isHex(MenuPalette.fromMarkup(colour.getValue())), colour.getKey());
         }
-        assertEquals(39, colours.size(), "23 inks, surfaces and marks, 16 tone colours");
+        assertEquals(48, colours.size(), "28 inks, surfaces, veils and marks, 4 branch colours, 16 tone colours");
         assertEquals(Integer.valueOf(56), ZigTokens.integers().get("ZigRowHeight"));
         assertEquals(Integer.valueOf(64), ZigTokens.integers().get("ZigPicLarge"));
     }

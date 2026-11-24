@@ -30,6 +30,7 @@ import com.ziggfreed.common.track.TrackRecord;
 import com.ziggfreed.common.track.TrackService;
 import com.ziggfreed.common.track.asset.TrackAsset;
 import com.ziggfreed.common.track.pick.PickService.Status;
+import com.ziggfreed.common.ui.kit.ZigTokens;
 
 /**
  * One player's tree on one track, read for a page (R736): the picks bought outright on the track's own page (a
@@ -296,6 +297,23 @@ public final class TrackTree {
         rest.sort(String::compareTo);
         out.addAll(rest);
         return out;
+    }
+
+    /**
+     * The colour {@code branchId}'s column, name and marks are drawn in on the track's page: the {@code Color} the
+     * branch writes (clamped to the row's mark floor), else the kit's branch colour by its place among the track's
+     * branches ({@link #branchOrder}: copper, blue, rust, violet, round again past the fourth).
+     */
+    @Nonnull
+    public static String branchAccent(@Nonnull TrackAsset track, @Nullable String branchId) {
+        String id = TrackKey.normalize(branchId);
+        TrackAsset.Branch branch = track.branch(id);
+        List<String> present = new ArrayList<>(track.branches().keySet());
+        if (!present.contains(id)) {
+            present.add(id);
+        }
+        int place = branchOrder(track, present).indexOf(id);
+        return ZigTokens.branchAccent(branch == null ? null : branch.color(), Math.max(0, place));
     }
 
     /**

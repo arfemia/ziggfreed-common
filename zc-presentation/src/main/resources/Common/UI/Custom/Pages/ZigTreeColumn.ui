@@ -1,0 +1,13 @@
+$ZW = "../Common/ZigKit.ui";
+
+// One branch of a tree on the board, appended by com.ziggfreed.common.ui.kit.TreeBoardPainter into the board's
+// #Columns and addressed by index as "#Columns[i] #Column": the kit's @ZigTreeColumn (Common/ZigKit.ui), its head 46
+// high. Its width and the gap after it are this root's Anchor, which the painter sets whole for the board's number of
+// branches (280 and 10 for three, as drawn here). The small board's twin is Pages/ZigTreeColumnSmall.ui.
+
+Group #ZigTreeColumn {
+  LayoutMode: Top;
+  Anchor: (Width: 280, Right: 10);
+
+  $ZW.@ZigTreeColumn #Column {}
+}

@@ -13,6 +13,7 @@ import com.hypixel.hytale.codec.Codec;
 import com.hypixel.hytale.codec.KeyedCodec;
 import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.ziggfreed.common.progress.asset.CategoryPresentationAsset;
+import com.ziggfreed.common.ui.page.PlateComposition;
 
 /**
  * One category tracks file themselves under, at {@code Server/ZiggfreedCommon/TrackCategories/<Id>.json}: the
@@ -41,6 +42,7 @@ public final class TrackCategoryAsset extends CategoryPresentationAsset
     @Nullable protected Prestige prestige;
     @Nullable protected TrackAsset.Loadouts loadouts;
     @Nullable protected TrackAsset.Respec respec;
+    @Nullable protected PlateComposition plate;
 
     public static final AssetBuilderCodec<String, TrackCategoryAsset> CODEC = appendLeaves(
             AssetBuilderCodec.builder(
@@ -63,6 +65,11 @@ public final class TrackCategoryAsset extends CategoryPresentationAsset
                     (a, v) -> a.respec = v, a -> a.respec, (a, p) -> a.respec = p.respec)
             .documentation("What a respec of this category's tracks costs by default; a track's own Respec.Cost "
                     + "overrides it.").add()
+            .appendInherited(new KeyedCodec<>("Plate", PlateComposition.whole("category's Plate"), false),
+                    (a, v) -> a.plate = v, a -> a.plate, (a, p) -> a.plate = p.plate)
+            .documentation("The banner across the top of a page of each of this category's tracks, made from "
+                    + "pictures the game already has, each track's own picture drawn first; a track's own Plate "
+                    + "overrides it. One piece: a layer that writes it replaces the inherited one whole.").add()
             .build();
 
     public TrackCategoryAsset() {
@@ -90,6 +97,12 @@ public final class TrackCategoryAsset extends CategoryPresentationAsset
     @Nullable
     public TrackAsset.Respec respec() {
         return respec;
+    }
+
+    /** The banner its tracks' pages compose by default (its {@code Plate}), or null when it writes none. */
+    @Nullable
+    public PlateComposition plate() {
+        return plate;
     }
 
     /** The category's prestige defaults. */

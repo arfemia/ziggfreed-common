@@ -1,0 +1,11 @@
+$ZW = "../Common/ZigKit.ui";
+
+// One medallion on its own, appended by com.ziggfreed.common.ui.kit.MedallionPainter.append and addressed by index as
+// "#Host[i] #Medallion": the kit's @ZigMedallion (Common/ZigKit.ui), 330 x 236. A page holding one in place (a tree
+// page's panel, the Choose screen) declares the same template inline, so the two never drift.
+
+Group #ZigMedallion {
+  Anchor: (Width: 330, Height: 236);
+
+  $ZW.@ZigMedallion #Medallion {}
+}

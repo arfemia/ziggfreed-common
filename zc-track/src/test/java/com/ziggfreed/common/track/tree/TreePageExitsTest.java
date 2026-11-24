@@ -24,7 +24,7 @@ import com.ziggfreed.common.ui.kit.ActionSlot;
  * buttons do their part and then repaint, a step that throws still repaints, the close button closes, anything else
  * and an event nobody can be read for get an empty update, and a repaint that throws falls back to one. A client whose
  * event goes unanswered stays locked. And the picks made on the page stop being undoable when it goes, by any way but
- * its own repaint.
+ * its own repaint or a hop to another page of the same window ({@link PickWindow}, kept by {@link PickPage}).
  */
 class TreePageExitsTest {
 
@@ -186,14 +186,24 @@ class TreePageExitsTest {
         assertEquals(List.of(), throwing.steps);
     }
 
+    /**
+     * The window the picks made on a track's pages stay undoable in: the engine runs a page's own repaint, and a hop to
+     * another page of the same window, as a dismiss of the page they replace, and neither ends it; any other dismiss
+     * (a close, the client's own, another page opened over it) does; a repaint or a hop that throws leaves the next
+     * dismiss ending it.
+     */
     @Test
-    void theUndoWindowClosesWithThePageButNeverOnItsOwnRepaint() {
+    void theUndoWindowEndsWhenThePlayerLeavesButNeverOnARepaintOrAHop() {
         AtomicInteger closed = new AtomicInteger();
-        TreeActions.Window window = new TreeActions.Window(closed::incrementAndGet);
+        PickWindow window = new PickWindow(closed::incrementAndGet);
 
-        // The engine dismisses the page before it builds it again, inside the page's own repaint.
         window.reopen(window::dismissed);
         assertEquals(0, closed.get(), "a repaint keeps the picks undoable");
+
+        // The Road hops to the Talent tree, which hops to the Choose screen: each hop dismisses the page it replaces.
+        window.hop(window::dismissed);
+        window.hop(() -> window.reopen(window::dismissed));
+        assertEquals(0, closed.get(), "a hop between the window's pages keeps them undoable");
 
         window.dismissed();
         assertEquals(1, closed.get(), "a close, the client's dismiss or another page ends them");
@@ -201,23 +211,41 @@ class TreePageExitsTest {
         assertThrows(IllegalStateException.class, () -> window.reopen(() -> {
             throw new IllegalStateException("reopen boom");
         }));
+        assertThrows(IllegalStateException.class, () -> window.hop(() -> {
+            throw new IllegalStateException("hop boom");
+        }));
         window.dismissed();
-        assertEquals(2, closed.get(), "a repaint that threw leaves the next dismiss closing the window");
+        assertEquals(2, closed.get(), "a repaint or a hop that threw leaves the next dismiss ending the window");
     }
 
+    /**
+     * Every page that makes picks ends its window through the one base, so none forgets: the base's dismiss is final
+     * and goes through the tested window, its repaint and its hop keep it, a new window's end is the server's own undo
+     * close, and the tree page sits on the base, repaints through it and answers through {@link TreeActions#event}.
+     */
     @Test
-    void thePageAnswersAndClosesItsWindowThroughTheTestedDoors() throws IOException {
-        String page = Files.readString(Path.of("src", "main", "java", "com", "ziggfreed", "common", "track", "tree",
-                "TreePage.java"), StandardCharsets.UTF_8);
+    void everyPageThatMakesPicksEndsItsWindowThroughTheBase() throws IOException {
+        Path tree = Path.of("src", "main", "java", "com", "ziggfreed", "common", "track", "tree");
+        String base = Files.readString(tree.resolve("PickPage.java"), StandardCharsets.UTF_8);
+        int dismiss = base.indexOf("public final void onDismiss(");
+        assertTrue(dismiss > 0 && base.indexOf("window.dismissed()", dismiss) > dismiss,
+                "the base's own dismiss, final, ends the window through the tested PickWindow");
+        int repaint = base.indexOf("protected final void repaint(");
+        assertTrue(repaint > 0 && base.indexOf("window.reopen(", repaint) > repaint,
+                "a page's own repaint keeps the window open");
+        int hop = base.indexOf("protected final void hop(");
+        assertTrue(hop > 0 && base.indexOf("window.hop(", hop) > hop, "a hop keeps the window open");
+        assertTrue(Files.readString(tree.resolve("PickWindow.java"), StandardCharsets.UTF_8)
+                .contains("PickService.closeUndo("), "the window's end is the server's own undo close");
+
+        String page = Files.readString(tree.resolve("TreePage.java"), StandardCharsets.UTF_8);
+        assertTrue(page.contains("extends PickPage<"), "the tree page sits on the base");
+        assertTrue(!page.contains("void onDismiss("), "the tree page leaves its dismiss to the base");
         int handler = page.indexOf("public void handleDataEvent(");
         assertTrue(handler > 0 && page.indexOf("TreeActions.event(", handler) > handler,
                 "handleDataEvent answers through TreeActions.event, the path these tests drive");
-        int dismiss = page.indexOf("public void onDismiss(");
-        assertTrue(dismiss > 0 && page.indexOf("window.dismissed()", dismiss) > dismiss,
-                "a dismiss ends the undo window through the tested Window");
         int reopen = page.indexOf("public void reopen(");
-        assertTrue(reopen > 0 && page.indexOf("window.reopen(", reopen) > reopen,
-                "the page's own repaint goes through the tested Window, so it keeps the picks undoable");
-        assertTrue(page.contains("PickService.closeUndo("), "the window's close is the server's own undo close");
+        assertTrue(reopen > 0 && page.indexOf("repaint(", reopen) > reopen,
+                "the page's own repaint goes through the base, so it keeps the picks undoable");
     }
 }

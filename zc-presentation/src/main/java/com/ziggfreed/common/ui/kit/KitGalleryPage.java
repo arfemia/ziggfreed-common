@@ -20,18 +20,20 @@ import com.ziggfreed.common.util.SafeLog;
 /**
  * The kit gallery, an owner's page ({@code /zigkit gallery}, {@link ZigKitCommand}): every piece of the page kit in
  * every state, with sample words, on the band ({@code @ZigDecoratedFrame}), and as its second view the boxed panel
- * a panel or a HUD sits on ({@code @ZigPanelFrame}). It is where the kit's look is checked in game, and changes
+ * a panel or a HUD sits on ({@code @ZigPanelFrame}), and as its third the new pieces a track's page and a menu of
+ * tracks are built from ({@link KitGalleryTrack}). It is where the kit's look is checked in game, and changes
  * nothing. What it shows is {@link KitGallery}'s. Every exit of {@link #handleDataEvent} answers the client: Close
- * closes, the two view buttons open the page again on the other view, anything else gets an empty update.
+ * closes, the view buttons open the page again on another view, anything else gets an empty update.
  */
 final class KitGalleryPage extends InteractiveCustomUIPage<KitGalleryPage.Press> {
 
     private static final String LOG = "[kit-gallery] ";
 
-    /** The two views. */
+    /** The three views: the kit on the band, the panel frame, and the new pieces a track's page is built from. */
     enum View {
         BAND,
-        PANEL
+        PANEL,
+        TRACK
     }
 
     /** What a press round-trips: which of the page's buttons. */
@@ -81,6 +83,16 @@ final class KitGalleryPage extends InteractiveCustomUIPage<KitGalleryPage.Press>
             KitGallery.bindPanel(events);
             return;
         }
+        if (view == View.TRACK) {
+            cmd.append(KitGalleryTrack.TEMPLATE);
+            KitGalleryTrack.bind(events);
+            try {
+                KitGalleryTrack.paint(cmd, events, this.playerRef);
+            } catch (Throwable t) {
+                SafeLog.warn(LOG + "the kit gallery's new pieces could not paint everything", t);
+            }
+            return;
+        }
         cmd.append(KitGallery.PAGE_TEMPLATE);
         KitGallery.bindBand(events);
         try {
@@ -103,6 +115,7 @@ final class KitGalleryPage extends InteractiveCustomUIPage<KitGalleryPage.Press>
             case KitGallery.CLOSE -> player.getPageManager().setPage(ref, store, Page.None);
             case KitGallery.PANEL -> reopen(ref, store, View.PANEL);
             case KitGallery.BAND -> reopen(ref, store, View.BAND);
+            case KitGallery.TRACK -> reopen(ref, store, View.TRACK);
             default -> this.sendUpdate(new UICommandBuilder(), new UIEventBuilder(), false);
         }
     }

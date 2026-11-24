@@ -34,6 +34,14 @@ public final class PlatePainter {
     public static final int GLOW_MIN_FITTED = 16;
 
     /**
+     * A composed picture's side on a plate: unauthored, and the range it is kept to (never past its plate's height):
+     * 64 is an item picture's own size, 128 a portrait's.
+     */
+    public static final int PICTURE_SIDE = 64;
+    public static final int PICTURE_SIDE_MIN = 24;
+    public static final int PICTURE_SIDE_MAX = 128;
+
+    /**
      * One composed item picture, appended onto a plate's pictures host and placed by a whole Anchor: the kit's plain
      * picture slot, an {@code AssetImage #IcoTex} painted through {@code IconRenderer.applyPlainIcon} (no tooltip, no
      * rarity square), filling the box the Anchor gives it.
@@ -149,6 +157,27 @@ public final class PlatePainter {
             return null;
         }
         return box.make((int) Math.round(cx - halfWidth), (int) Math.round(cy - halfHeight), width, height);
+    }
+
+    /**
+     * A composed picture authored at its top-left corner ({@code x}, {@code y}) with side {@code size} (each null when
+     * the author wrote none) placed onto a {@code plateWidth} x {@code plateHeight} plate, since the client does not
+     * clip a child to its parent (a picture hanging past the plate would spill over the page): its side kept to
+     * {@link #PICTURE_SIDE_MIN} through the smaller of {@link #PICTURE_SIDE_MAX} and the plate's height
+     * ({@link #PICTURE_SIDE} unwritten), then its corner kept so the whole picture shows (0 unwritten). Every plate a
+     * page composes reads its pictures through here: the Almanac's hero and banners, a track's banner.
+     */
+    @Nonnull
+    public static <B> B placePicture(@Nullable Integer x, @Nullable Integer y, @Nullable Integer size, int plateWidth,
+            int plateHeight, @Nonnull Plate.Box.Maker<B> box) {
+        int side = keep(size, PICTURE_SIDE, PICTURE_SIDE_MIN, Math.min(PICTURE_SIDE_MAX, plateHeight));
+        return box.make(keep(x, 0, 0, plateWidth - side), keep(y, 0, 0, plateHeight - side), side, side);
+    }
+
+    /** {@code value} (or {@code unauthored} when null) kept to {@code min} through {@code max}, the floor winning. */
+    private static int keep(@Nullable Integer value, int unauthored, int min, int max) {
+        int v = value == null ? unauthored : value;
+        return Math.max(min, Math.min(max, v));
     }
 
     /** A whole Anchor for a box on a plate: the only form a layout input changes in from Java. */

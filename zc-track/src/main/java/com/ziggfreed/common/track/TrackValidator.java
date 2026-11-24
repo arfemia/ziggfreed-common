@@ -56,6 +56,7 @@ import com.ziggfreed.common.track.stance.StanceValidator;
 import com.ziggfreed.common.track.world.TrackRules;
 import com.ziggfreed.common.track.world.TrackWorldRuleAsset;
 import com.ziggfreed.common.track.world.TrackWorldRuleConfig;
+import com.ziggfreed.common.ui.icon.ItemQualityLook;
 import com.ziggfreed.common.progress.runtime.ProgressionRuntime;
 import com.ziggfreed.common.util.SafeLog;
 import com.ziggfreed.common.validation.BootAudit;
@@ -111,6 +112,8 @@ import com.ziggfreed.common.validation.Severity;
  *       with no price, which grows nothing),
  *       {@link #UNKNOWN_GRANT_STAT} ({@link #auditPicks}; also over a track's {@code Points.Grants}) and the gate
  *       audit over a pick's {@code Requires}; the kind respecs' own audit ({@code pick.PickRespecValidator});</li>
+ *   <li>WARNING, for the trees' looks ({@link #auditLooks}): {@link #UNKNOWN_PICK_FRAME},
+ *       {@link #UNREADABLE_BRANCH_COLOR};</li>
  *   <li>WARNING, for trees ({@link #auditTrees}): {@link #UNDECLARED_BRANCH}, {@link #UNKNOWN_GATE_BRANCH}, {@link #UNKNOWN_STARTER_PICK}, {@link #RESERVED_PICK_ID},
  *       {@link #UNNUMBERED_LOADOUT_SLOT}, {@link #UNKNOWN_LOADOUT_SLOT_PICK} (a track's own {@code Loadouts.Slots}
  *       row, its {@code Requires} the gate audit's); then the shape audit
@@ -174,6 +177,8 @@ public final class TrackValidator {
     public static final String DERIVED_WITHOUT_SOURCES = "DERIVED_WITHOUT_SOURCES";
     public static final String UNKNOWN_DERIVED_SOURCE = "UNKNOWN_DERIVED_SOURCE";
     public static final String DERIVED_FROM_DERIVED = "DERIVED_FROM_DERIVED";
+    public static final String UNKNOWN_PICK_FRAME = "UNKNOWN_PICK_FRAME";
+    public static final String UNREADABLE_BRANCH_COLOR = "UNREADABLE_BRANCH_COLOR";
 
     private static final AtomicBoolean LOGGED = new AtomicBoolean();
 
@@ -231,6 +236,8 @@ public final class TrackValidator {
                 TrackPickAsset file = TrackPickConfig.getInstance().resolve(id);
                 return file != null && (!file.isEnabled() || TrackPicks.pick(id) == null);
             }));
+            out.addAll(auditLooks(TrackConfig.getInstance().liveTracks(), TrackPicks.all().values(),
+                    quality -> ItemQualityLook.ofQuality(quality) != null));
             out.addAll(TrackTreeAudit.audit(TrackConfig.getInstance().liveTracks(), TrackPicks.authored().values()));
             for (Map.Entry<String, TrackPickAsset> entry : TrackPickConfig.getInstance().all().entrySet()) {
                 if (entry.getValue().isEnabled()) {
@@ -777,6 +784,38 @@ public final class TrackValidator {
                 if (grant instanceof StatGrant stat && stat.stat() != null && !statKnown.test(stat.stat())) {
                     out.add(Finding.warning(DOMAIN, UNKNOWN_GRANT_STAT, where + " grants the stat '" + stat.stat()
                             + "', which is not registered here, so that grant raises nothing", id));
+                }
+            }
+        }
+        return out;
+    }
+
+    /**
+     * The pure core of the looks' audit, over the switched-on tracks and the folded picks: a pick whose {@code Frame}
+     * names an item quality this server does not have, which draws the plain frame ({@link #UNKNOWN_PICK_FRAME}), and a
+     * branch whose {@code Color} is no {@code #rrggbb}, which takes its place's colour ({@link #UNREADABLE_BRANCH_COLOR}).
+     * Every finding is a WARNING.
+     *
+     * @param qualityKnown whether an item quality id is one this server has
+     */
+    @Nonnull
+    public static List<Finding> auditLooks(@Nonnull Collection<TrackAsset> tracks,
+            @Nonnull Collection<TrackPicks.PickDef> picks, @Nonnull Predicate<String> qualityKnown) {
+        List<Finding> out = new ArrayList<>();
+        for (TrackPicks.PickDef pick : picks) {
+            TrackPickAsset asset = pick.asset();
+            if (asset.writesFrame() && !qualityKnown.test(asset.frame())) {
+                out.add(Finding.warning(DOMAIN, UNKNOWN_PICK_FRAME, "track pick '" + asset.getId() + "' is framed by "
+                        + "the item quality '" + asset.frame() + "', which this server does not have, so it draws "
+                        + "the " + TrackPickAsset.DEFAULT_FRAME + " frame", asset.getId()));
+            }
+        }
+        for (TrackAsset track : tracks) {
+            for (Map.Entry<String, TrackAsset.Branch> branch : track.branches().entrySet()) {
+                if (branch.getValue().colorMalformed()) {
+                    out.add(Finding.warning(DOMAIN, UNREADABLE_BRANCH_COLOR, "track '" + track.getId()
+                            + "' gives its branch '" + branch.getKey() + "' a Color that is no #rrggbb, so it takes "
+                            + "the page's own colour for its place", track.getId()));
                 }
             }
         }

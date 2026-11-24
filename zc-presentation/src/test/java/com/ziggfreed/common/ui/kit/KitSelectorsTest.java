@@ -378,6 +378,128 @@ class KitSelectorsTest {
     }
 
     /**
+     * The tree board at both sizes (three branches and four, a basics row and none, every node state, a plan and the
+     * read node, rows open, next and locked with the gate line), a node appended on its own and one repainted in place.
+     */
+    @Test
+    void theTreeBoardPainterAddressesOnlyDeclaredIds() throws IOException {
+        for (TreeBoardPainter.Size size : TreeBoardPainter.Size.values()) {
+            Recorder r = new Recorder(Map.of());
+            TreeBoard board = KitGalleryTrack.sampleBoard();
+            TreeBoardPainter.paint(r.cmd(), r.events(), "#BoardHost", board, size,
+                    (column, node) -> EventData.of("Node", node.id()), null, quality -> slotLook());
+            r.record();
+            List<BoardColumn> four = new ArrayList<>(board.columns());
+            four.add(board.columns().get(0));
+            TreeBoardPainter.paint(r.cmd(), r.events(), "#BoardHost", new TreeBoard(null, List.of(), null, four), size,
+                    TreeBoardPainter.READ_ONLY, null, quality -> null);
+            r.record();
+            String node = TreeBoardPainter.appendNode(r.cmd(), r.events(), "#Nodes",
+                    KitGalleryTrack.sampleNode(2, 0), size, EventData.of("Node", "x"), null);
+            r.record();
+            TreeBoardPainter.paintNode(r.cmd(), node, KitGalleryTrack.sampleNode(2, 4).withPlan(Message.raw("3")),
+                    size, null);
+            r.record();
+            r.assertDeclared("TreeBoardPainter " + size);
+        }
+    }
+
+    /** A medallion inline in every state at both faces, its sheen played, and one appended on its own. */
+    @Test
+    void theMedallionPainterAddressesOnlyDeclaredIds() throws IOException {
+        Recorder r = new Recorder(Map.of("#Med", "@ZigMedallion"));
+        Picture picture = Picture.texture(TEXTURE);
+        for (NodeState state : NodeState.values()) {
+            for (int taken = 0; taken <= 3; taken++) {
+                MedallionView view = new MedallionView(picture, "Rare", Message.raw("Lunge"), Message.raw("Row 5"),
+                        null, taken, 3, state, taken == 0 ? Message.raw("2") : null, taken == 3, MedallionPainter.FACE);
+                MedallionPainter.paint(r.cmd(), "#Med", view, quality -> slotLook());
+                MedallionPainter.paint(r.cmd(), "#Med", view.withFace(MedallionPainter.FACE_SMALL));
+            }
+        }
+        MedallionPainter.paint(r.cmd(), "#Med", MedallionView.of(picture, null, Message.raw("Many"), null, 2, 7,
+                NodeState.CAN_TAKE));
+        r.cmd().clear("#Meds");
+        MedallionPainter.append(r.cmd(), "#Meds", MedallionView.of(picture, "Epic", Message.raw("Flow"), null, 1, 1,
+                NodeState.NO_POINTS));
+        r.record();
+        r.assertDeclared("MedallionPainter");
+    }
+
+    /**
+     * Every strip cell kind at 16 and 22 (with and without a tooltip), a ladder, a road of every marker with pays, an
+     * action and a decade, and track tiles (at rest, waiting, switched off).
+     */
+    @Test
+    void theStripRoadAndTrackTilePaintersAddressOnlyDeclaredIds() throws IOException {
+        Recorder r = new Recorder(Map.of("#Ladder", "@ZigStripLadder"));
+        List<StripCell> cells = new ArrayList<>();
+        for (StripCell.Kind kind : StripCell.Kind.values()) {
+            cells.add(new StripCell(kind, "#d08a4a", Message.raw("Tip"), null, null, false));
+        }
+        StripPainter.paint(r.cmd(), "#Strip", cells, false);
+        StripPainter.paint(r.cmd(), "#Large", cells, true);
+        List<StripCell> rungs = new ArrayList<>();
+        for (StripCell.Kind kind : StripCell.Kind.values()) {
+            rungs.add(StripCell.rung(kind, Message.raw("50"), Message.raw("A title"), kind == StripCell.Kind.AHEAD));
+        }
+        StripPainter.ladder(r.cmd(), "#Ladder", rungs);
+        List<RoadEntry> entries = new ArrayList<>();
+        entries.add(new RoadEntry.Head(Message.raw("Coming up")));
+        DetailAction spend = new DetailAction(ActionSlot.PRIMARY, Message.raw("Spend"), ActionLook.COLLECT, "spend",
+                null, true, Message.raw("Tip"));
+        for (RoadEntry.Marker marker : RoadEntry.Marker.values()) {
+            entries.add(new RoadEntry.Level(marker.name(), marker, "#5e93c8", Message.raw("52"), Message.raw("Tag"),
+                    Message.raw("Title"), Message.raw("Meta"), List.of(PaySlot.of(Picture.item("Rare_Sword")),
+                            PaySlot.of(Picture.texture(TEXTURE)).withQuality("Epic"),
+                            PaySlot.oneOf(List.of(Picture.texture(TEXTURE)))), spend,
+                    marker == RoadEntry.Marker.HERE, marker == RoadEntry.Marker.AHEAD));
+        }
+        entries.add(RoadEntry.Level.of("rank", RoadEntry.Marker.TAKEN, null, Message.raw("Friendly"), null));
+        entries.add(new RoadEntry.Decade("21", Message.raw("Levels 21 to 30"), cells, Message.raw("Ten points")));
+        RoadPainter.paint(r.cmd(), r.events(), "#Road", new RoadModel(entries), new RoadBindings() {
+            @Override
+            public EventData action(RoadEntry.Level row) {
+                return EventData.of("Row", row.id());
+            }
+
+            @Override
+            public EventData decade(RoadEntry.Decade decade) {
+                return EventData.of("Decade", decade.id());
+            }
+        }, null, id -> "Rare_Sword".equals(id) ? new ItemQualityLook(3, Message.raw("Rare"), "#2770b7", SLOT_RARE)
+                : null, quality -> new ItemQualityLook(4, Message.raw("Epic"), "#8b339e", SLOT_EPIC));
+        TilePainter.trackTiles(r.cmd(), r.events(), "#Tiles", List.of(
+                new TrackTile("a", Picture.texture(TEXTURE), Message.raw("Swords"), Message.raw("38%"),
+                        Message.raw("52"), new Progress(38, 100), cells, Message.raw("51 to 60"),
+                        Message.raw("3 points"), Tone.COLLECT, Pill.of(Message.raw("P1"), Tone.DONE), false),
+                new TrackTile("b", Picture.NONE, Message.raw("Axes"), null, Message.raw("1"), null, List.of(), null,
+                        null, Tone.NEUTRAL, null, true)), tile -> EventData.of("Track", tile.id()));
+        r.record();
+        r.assertDeclared("StripPainter, RoadPainter and TilePainter.trackTiles");
+    }
+
+    /**
+     * The kit gallery's third view: its bindings, the frame's hero, and every new painter it runs, walked against its own
+     * document and the band frame it sits on.
+     */
+    @Test
+    void theGallerysNewPiecesAddressOnlyIdsItsDocumentsDeclare() throws IOException {
+        String frames = KitDocs.document("Common/ZigFrames.ui");
+        Recorder track = new Recorder(Map.of(), KitDocs.document(KitGalleryTrack.TEMPLATE) + "\n"
+                + KitDocs.template(frames, "@ZigDecoratedFrame") + "\n" + KitDocs.template(frames, "@ZigBand"));
+        KitGalleryTrack.bind(track.events());
+        KitGalleryTrack.paint(track.cmd(), track.events(), null);
+        track.record();
+        track.assertDeclared("the kit gallery's new pieces");
+    }
+
+    @Nonnull
+    private static ItemQualityLook slotLook() {
+        return new ItemQualityLook(3, Message.raw("Rare"), "#2770b7", SLOT_RARE);
+    }
+
+    /**
      * The owner leaf row (an owner form's setting): a typed setting with a hint and a switch picked from a dropdown,
      * each appended and bound, then repainted in place as a save or a reset repaints them.
      */

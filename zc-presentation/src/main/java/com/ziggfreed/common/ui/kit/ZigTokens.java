@@ -2,6 +2,7 @@ package com.ziggfreed.common.ui.kit;
 
 import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
@@ -102,6 +103,26 @@ public final class ZigTokens {
     public static final String MARK_LIT = colour("ZigMarkLit", "#e8b962");
     /** An unlit mark: the place of a mark not earned, read beside the lit ones and the word above them. */
     public static final String MARK_UNLIT = colour("ZigMarkUnlit", "#4a566b");
+    /** The pale gold of a chosen mark: the edge of the talent a tree's panel reads. */
+    public static final String MARK_BRIGHT = colour("ZigMarkBright", "#ffe98a");
+    /**
+     * Dark ink for a word on a light fill: a plan's number on its copper box, a word on a gold or pale season pill
+     * ({@link #inkOn} chooses it); the scrim's colour, opaque.
+     */
+    public static final String INK_DARK = colour("ZigInkDark", "#0a1119");
+    /** The veil over a locked picture (a talent whose row is not open). */
+    public static final String VEIL_LOCKED = colour("ZigVeilLocked", "#0e141f(0.66)");
+    /** The lighter veil over a picture there is nothing to take with yet (no point to spend). */
+    public static final String VEIL_DIM = colour("ZigVeilDim", "#0e141f(0.45)");
+    /** The gold wash under a strip cell where something waits (a point, a cache). */
+    public static final String SURFACE_WAITING = colour("ZigSurfaceWaiting", "#e8a93b(0.28)");
+
+    // Branches: a tree's branch colours by order, for a branch that writes no Color of its own (BRANCHES).
+    public static final String BRANCH_1 = colour("ZigBranch1", "#d08a4a");
+    public static final String BRANCH_2 = colour("ZigBranch2", "#5e93c8");
+    /** Rust, lifted inside its hue from the design's {@code #c0604e} so a branch's name keeps 4.5:1 on the band. */
+    public static final String BRANCH_3 = colour("ZigBranch3", "#d0705c");
+    public static final String BRANCH_4 = colour("ZigBranch4", "#9a7bc8");
 
     // Tones: an accent fill (bar, dot, pill) and a text colour (the state word) per meaning.
     public static final String TONE_ACTIVE_FILL = colour("ZigToneActiveFill", "#4274a5");
@@ -165,11 +186,8 @@ public final class ZigTokens {
      */
     public static final String FRAME_BODY = "#16212f";
 
-    /**
-     * Dark ink for a word on a light data fill (a gold or pale season pill, where white does not read): the scrim's
-     * colour, opaque. Not a document token; {@link #inkOn} chooses it.
-     */
-    public static final String INK_DARK = "#0a1119";
+    /** The branch colours in order: a tree's first branch takes the first, its fifth the first again. */
+    public static final List<String> BRANCHES = List.of(BRANCH_1, BRANCH_2, BRANCH_3, BRANCH_4);
 
     /** Normal text (WCAG AA). */
     public static final double TEXT_FLOOR = 4.5;
@@ -225,6 +243,18 @@ public final class ZigTokens {
         }
         String hex = authoredHex.toLowerCase(Locale.ROOT);
         return MenuPalette.contrast(hex, rowSeen()) >= MARK_FLOOR ? hex : ACCENT;
+    }
+
+    /**
+     * A tree branch's colour for painting: the colour it writes, clamped ({@link #clampAccent}), else the branch colour
+     * its place takes ({@code order}, 0 for the first branch; {@link #BRANCHES} by order, round again past the fourth).
+     */
+    @Nonnull
+    public static String branchAccent(@Nullable String authoredHex, int order) {
+        if (authoredHex != null && UiRetint.isSixDigitHex(authoredHex)) {
+            return clampAccent(authoredHex);
+        }
+        return BRANCHES.get(Math.floorMod(order, BRANCHES.size()));
     }
 
     /** The ink a word reads best in on the opaque {@code fill}: {@link #INK_BRIGHT}, or {@link #INK_DARK} on a light fill. */

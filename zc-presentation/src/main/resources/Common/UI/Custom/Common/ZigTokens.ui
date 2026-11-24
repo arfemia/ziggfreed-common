@@ -49,6 +49,23 @@
 // title matches a masked one), and an unlit mark.
 @ZigMarkLit = #e8b962;
 @ZigMarkUnlit = #4a566b;
+// The pale gold of a chosen mark: the edge of the talent a tree's panel reads (the Chapter's light gold).
+@ZigMarkBright = #ffe98a;
+// Dark ink on a light mark: a plan's number on its copper box.
+@ZigInkDark = #0a1119;
+
+// Veils laid over a picture: one locked, and one with nothing to take it with yet.
+@ZigVeilLocked = #0e141f(0.66);
+@ZigVeilDim = #0e141f(0.45);
+// The gold wash under a strip cell where something waits.
+@ZigSurfaceWaiting = #e8a93b(0.28);
+
+// Branches: a tree's branch colours by order (copper, blue, rust, violet), for a branch that writes no Color of its
+// own. Each is read as words (a column's name) and as a mark (a strip's dot, a take's check), so each keeps 4.5:1.
+@ZigBranch1 = #d08a4a;
+@ZigBranch2 = #5e93c8;
+@ZigBranch3 = #d0705c;
+@ZigBranch4 = #9a7bc8;
 
 // Tones: a meaning's fill (an accent bar, a dot, a pill) and its text (a state word). Tones are semantic, so a
 // theme never changes them: done reads green in every theme.

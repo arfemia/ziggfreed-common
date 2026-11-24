@@ -48,6 +48,18 @@ kit.nothing_matches_line = Nothing here fits these filters. Clear them to see ev
 kit.clear_filters = Clear filters
 kit.count = {0, number} / {1, number}
 kit.percent = {0, number}%
+# A track's page and its menu of tracks (TreeBoardPainter, MedallionPainter, RoadPainter, StripPainter): a talent's
+# ranks taken on its node ({0} taken, {1} its ranks), the name of a tree's row of picks in no branch, a medallion's rank
+# line, the road's tag on the level the player stands on, its head over the levels ahead, a folded decade ({0} its
+# first level, {1} its last) and the span a strip of levels covers.
+kit.node.count = {0, number}/{1, number}
+kit.tree.basics = Basics
+kit.medallion.rank = Rank {0, number} of {1, number}
+kit.medallion.top = Top rank
+kit.road.here = You are here
+kit.road.coming = Coming up
+kit.road.decade = Levels {0, number} to {1, number}
+kit.strip.span = {0, number} to {1, number}
 
 # The item-cost confirm page (ui/confirm/ItemCostConfirmPage), shown before something takes a player's items: its
 # button's default words, its close button, and the line saying what the button takes. In uses.one, {0} is the
@@ -340,3 +352,89 @@ owner.help.tips = Tips
 owner.help.back = Back
 owner.help.open = Open the screen
 owner.help.missing = That help is not on this server any more.
+
+# The kit gallery's third view (ui/kit/KitGalleryTrack): the pieces a track's page and a menu of tracks are built from,
+# in every state, on the gallery's own sample words. open is the band view's button to it and back its way back. In
+# tile.sub {0} is a percent and {1} a level; in tile.points, branch.points and road.today {0} is a number; in
+# road.togo {0} is an amount of XP; in road.cache {0} is a level; in branch.next {0} is the points a row asks and {1}
+# how many more.
+gallery.track.open = Show the new pieces
+gallery.track.back = Back to the kit
+gallery.track.title = The New Pieces
+gallery.track.tagline = A track's page and its tiles, in every state
+gallery.track.head.nodes = Tree node: five frames by eight states at 46, then one of each at 26
+gallery.track.head.medallions = Medallion: can take, partway, top rank, locked, planned, at 96, and switched off
+gallery.track.head.strip = Decade strip: each cell at 22, a tile's ten levels at 16, and a ladder
+gallery.track.head.tiles = Track tiles: at rest, with points waiting, and switched off. Point at one to see it light up
+gallery.track.head.road = Road rows, a folded decade and a rank road's row
+gallery.track.head.board = Tree board
+gallery.track.head.boardsmall = The small board, for comparing two builds
+gallery.track.state.locked = Locked
+gallery.track.state.nopoints = No points
+gallery.track.state.cantake = Can take
+gallery.track.state.partway = Partway
+gallery.track.state.top = Top rank
+gallery.track.state.selected = Selected
+gallery.track.state.planned = Planned
+gallery.track.state.off = Switched off
+gallery.track.kind.number = Number
+gallery.track.kind.knack = Knack
+gallery.track.kind.choice = Choice
+gallery.track.kind.specialty = Specialty
+gallery.track.kind.mastery = Mastery
+gallery.track.kind.small = Small, 26
+gallery.track.cell.spent = Spent
+gallery.track.cell.waiting = Waiting
+gallery.track.cell.here = You are here
+gallery.track.cell.herewaiting = Here, waiting
+gallery.track.cell.ahead = Ahead
+gallery.track.cell.rowopens = Row opens
+gallery.track.cell.opened = Opened
+gallery.track.cell.cachewaits = Cache waits
+gallery.track.cell.collected = Collected
+gallery.track.cell.cacheahead = Cache ahead
+gallery.track.cell.locked = Locked
+gallery.track.tilestrip = A tile's ten levels
+gallery.track.rung.500 = A title
+gallery.track.rung.750 = A chest of your choice
+gallery.track.rung.1000 = A second title
+gallery.track.rung.1500 = A cape
+gallery.track.node.tip = A sample talent: its name and one line say what it does.
+gallery.track.node.offtip = A sample talent this server has switched off.
+gallery.track.talent.first = Quick Step
+gallery.track.talent.second = Iron Will
+gallery.track.talent.third = Far Sight
+gallery.track.talent.fourth = Steady Hand
+gallery.track.talent.fifth = Second Breath
+gallery.track.talent.tag = First branch, row 5
+gallery.track.tile.first = Sailing
+gallery.track.tile.second = Climbing
+gallery.track.tile.locked = Masonry
+gallery.track.tile.sub = {0, number}% to level {1, number}
+gallery.track.tile.cache = A chest at level 25
+gallery.track.tile.points = {0, number} {0, plural, one {point} other {points}} to spend
+gallery.track.tile.lockedsub = Not open on this server
+gallery.track.tile.lockedstate = Switched off
+gallery.track.road.point = A talent point
+gallery.track.road.togo = {0, number} XP to go
+gallery.track.road.waiting = Talent point: waiting
+gallery.track.road.today = You reached level {0, number} today
+gallery.track.road.spend = Spend
+gallery.track.road.collect = Collect
+gallery.track.road.cache = Level {0, number} chest
+gallery.track.road.cachemeta = A lantern and a bar of thorium
+gallery.track.road.taken = Talent point: Iron Will
+gallery.track.road.takenmeta = Second branch, rank 3 of 3
+gallery.track.road.trainer = Ready to learn from a trainer: Rally
+gallery.track.road.trainermeta = A talent in the second branch shapes it once you know it
+gallery.track.road.opens = Opens in your tree: Quick Step, Far Sight
+gallery.track.road.later = 3 new talents open in your tree
+gallery.track.road.decademeta = 10 points in the first branch
+gallery.track.road.rank = Friendly
+gallery.track.road.rankmeta = Collected: a lantern for your home
+gallery.track.branch.first = Ember
+gallery.track.branch.second = Tide
+gallery.track.branch.third = Thorn
+gallery.track.branch.points = {0, number} {0, plural, one {point} other {points}}
+gallery.track.branch.next = Next row at {0, number} points: {1, number} more
+gallery.track.board.basicsline = Three talents outside the branches.

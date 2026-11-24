@@ -26,7 +26,9 @@ import com.ziggfreed.common.ui.menu.MenuPalette;
  * panel patch), item slots, pay slots and chest slots (one template, {@code Pages/ZigItemSlotTile.ui}, each showing
  * one background layer), wares ({@code Pages/ZigWareTile.ui}) and reward cards
  * ({@code Pages/ZigRewardCard.ui}, with {@code Pages/ZigRewardDivider.ui} between a run that is not items and the
- * items), the last two under titled runs ({@code Pages/ZigTileSection.ui}). Each tile call clears its grid and appends
+ * items), the last two under titled runs ({@code Pages/ZigTileSection.ui}), and track tiles
+ * ({@code Pages/ZigTrackTile.ui}, a track on a menu of tracks, its strip of ten levels painted by
+ * {@link StripPainter}). Each tile call clears its grid and appends
  * one template per tile, so a grid is repainted whole (in a build, or a partial update that binds only the tiles it
  * appended).
  *
@@ -35,7 +37,7 @@ import com.ziggfreed.common.ui.menu.MenuPalette;
  * {@code grid[i] #StatTile}, an item slot {@code grid[i] #Slot} (its three background layers {@code #SlotOwned},
  * {@code #SlotSeen}, {@code #SlotHidden}, exactly one shown), a ware's button {@code grid[i] #Ware}, a reward card's
  * two faces {@code grid[i] #ItemCard} and {@code grid[i] #PlainCard} (exactly one shown; a gold card's own size set on
- * {@code grid[i]}'s whole Anchor), a section's grid {@code list[i] #SecGrid}.
+ * {@code grid[i]}'s whole Anchor), a section's grid {@code list[i] #SecGrid}, a track tile's button {@code grid[i] #Tile}.
  */
 public final class TilePainter {
 
@@ -47,6 +49,7 @@ public final class TilePainter {
     public static final String SECTION_TEMPLATE = "Pages/ZigTileSection.ui";
     public static final String REWARD_CARD_TEMPLATE = "Pages/ZigRewardCard.ui";
     public static final String REWARD_DIVIDER_TEMPLATE = "Pages/ZigRewardDivider.ui";
+    public static final String TRACK_TEMPLATE = "Pages/ZigTrackTile.ui";
 
     /**
      * A gold card's size (a reward card showing its gold face): five a row in a reward chest's 596px grid with the
@@ -122,6 +125,50 @@ public final class TilePainter {
                 UiRetint.fill(cmd, t + " #AccentStrip", ZigTokens.clampAccent(accent));
             }
             cmd.set(t + " #New.Visible", tile.unseen());
+            EventData data = binding.apply(tile);
+            if (data != null) {
+                events.addEventBinding(CustomUIEventBindingType.Activating, t, data);
+            }
+        }
+    }
+
+    /**
+     * Track tiles into {@code grid} ({@code Pages/ZigTrackTile.ui}, 296 x 132, four a row in a 1220-wide grid): the
+     * whole tile one button (the Memories tile, gold under the pointer), its picture, name, the line under it, its
+     * level in gold, its bar (hidden without progress), its strip of ten levels ({@link StripPainter}, 16; no tooltips,
+     * inside a button) and the span beside it, its state line in its tone's colour, a pill beside its level, and for a
+     * track switched off for the player its veil and lock; each tile bound to {@code binding}'s answer (null leaves it
+     * unbound).
+     */
+    public static void trackTiles(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events, @Nonnull String grid,
+            @Nonnull List<TrackTile> tiles, @Nonnull Function<TrackTile, EventData> binding) {
+        cmd.clear(grid);
+        for (int i = 0; i < tiles.size(); i++) {
+            TrackTile tile = tiles.get(i);
+            cmd.append(grid, TRACK_TEMPLATE);
+            String t = KitPaint.child(grid, i) + " #Tile";
+            KitPaint.picture(cmd, t + " #Pic", tile.picture());
+            KitPaint.text(cmd, t + " #Name", tile.name());
+            KitPaint.optional(cmd, t + " #Sub", tile.sub());
+            KitPaint.text(cmd, t + " #Level", tile.level());
+            Progress progress = tile.progress();
+            cmd.set(t + " #BarTrack.Visible", progress != null);
+            if (progress != null) {
+                cmd.set(t + " #Bar.Value", progress.fraction());
+            }
+            StripPainter.paintInButton(cmd, t + " #Strip", tile.strip());
+            KitPaint.optional(cmd, t + " #Span", tile.span());
+            KitPaint.optional(cmd, t + " #State", tile.state());
+            if (tile.state() != null) {
+                cmd.set(t + " #State.Style.TextColor", tile.stateTone().textHex());
+            }
+            Pill badge = tile.badge();
+            cmd.set(t + " #Badge.Visible", badge != null);
+            if (badge != null) {
+                PillPainter.paint(cmd, t + " #Badge", badge);
+            }
+            cmd.set(t + " #Veil.Visible", tile.locked());
+            cmd.set(t + " #Lock.Visible", tile.locked());
             EventData data = binding.apply(tile);
             if (data != null) {
                 events.addEventBinding(CustomUIEventBindingType.Activating, t, data);
@@ -239,7 +286,7 @@ public final class TilePainter {
             PaySlot slot = slots.get(i);
             cmd.append(grid, ITEM_SLOT_TEMPLATE);
             String s = KitPaint.child(grid, i) + " #Slot";
-            String art = slotArt(slot, looks, qualities);
+            String art = KitPaint.slotArt(slot, looks, qualities);
             cmd.set(s + " #SlotSeen.Visible", art == null);
             cmd.set(s + " #SlotArt.Visible", art != null);
             if (art != null) {
@@ -256,22 +303,6 @@ public final class TilePainter {
             }
             cmd.set(s + " #Scrim.Visible", dimmed);
         }
-    }
-
-    /**
-     * A pay slot's slot art: the quality it names, else for one item that item's own quality; null when neither reads
-     * (a slot of choices naming none, a picture that is no item, a quality or an item the server does not ship).
-     */
-    @Nullable
-    private static String slotArt(@Nonnull PaySlot slot, @Nonnull Function<String, ItemQualityLook> looks,
-            @Nonnull Function<String, ItemQualityLook> qualities) {
-        ItemQualityLook look = null;
-        if (slot.quality() != null) {
-            look = qualities.apply(slot.quality());
-        } else if (!slot.isChoice() && slot.picture().itemId() != null) {
-            look = looks.apply(slot.picture().itemId());
-        }
-        return look == null ? null : look.slotTexture();
     }
 
     /**

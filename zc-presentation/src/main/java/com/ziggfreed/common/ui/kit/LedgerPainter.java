@@ -16,7 +16,6 @@ import com.hypixel.hytale.server.core.universe.PlayerRef;
 
 import com.ziggfreed.common.i18n.Msg;
 import com.ziggfreed.common.ui.UiRetint;
-import com.ziggfreed.common.ui.ZigRichButton;
 
 /**
  * Paints a {@link LedgerModel} into a list: one {@code Pages/ZigLedgerSection.ui} per section (head with label,
@@ -225,15 +224,7 @@ public final class LedgerPainter {
      */
     private static void action(@Nonnull UICommandBuilder cmd, @Nonnull String row, @Nullable DetailAction action,
             @Nullable PlayerRef viewer) {
-        if (action == null) {
-            return;
-        }
-        String button = row + " " + ACTION;
-        cmd.set(button + ".Visible", true);
-        ZigRichButton.text(cmd, button, action.label());
-        ZigStyles.apply(cmd, button + ".Style", DetailPainter.style(action.slot(), action.look()), viewer);
-        cmd.set(button + ".Disabled", !action.enabled());
-        KitPaint.tooltip(cmd, button, action.tooltip());
+        KitPaint.action(cmd, row + " " + ACTION, action, viewer);
     }
 
     /** The accent bar's fill as the row asks for it ({@link RowAccent}), or null for no bar. */

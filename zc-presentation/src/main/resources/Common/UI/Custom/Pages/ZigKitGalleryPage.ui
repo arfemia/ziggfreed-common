@@ -22,7 +22,9 @@ $ZM = "../Common/ZigForm.ui";
 // cards (open, a daily, one only to be read that never lights gold, and a locked one) and pay marks (full, half, a
 // quarter, none), a card, the figures, the reading page (with its progress block, section headers and action bar),
 // bullet lines (a long name and a long line each ending in "..."), and an empty state.
-// The panel frame (@ZigPanelFrame) is the gallery's second view, Pages/ZigKitGalleryPanel.ui.
+// The panel frame (@ZigPanelFrame) is the gallery's second view, Pages/ZigKitGalleryPanel.ui; the new pieces a track's
+// page and a menu of tracks are built from (tree node, medallion, strip, road, track tile, board) its third,
+// Pages/ZigKitGalleryTrack.ui, each opened by its button in the bar.
 //
 // Every word is a key of ziggfreedcommon.ui.lang (gallery.*); the static ones are written inline here, the painted
 // ones are pushed by the page. Every appended template is painted by its kit painter, which owns its ids; this
@@ -41,6 +43,17 @@ $F.@ZigDecoratedFrame {
 
       Group {
         FlexWeight: 1;
+      }
+
+      Button #GalleryTrackButton {
+        Anchor: (Width: 280, Height: 40, Right: 12);
+        Style: $ZS.@ZigButtonSecondaryStyle;
+
+        Label #Label {
+          FlexWeight: 1;
+          Text: %ziggfreedcommon.ui.gallery.track.open;
+          Style: $ZX.@ZigButtonLabelStyle;
+        }
       }
 
       Button #GalleryPanelButton {

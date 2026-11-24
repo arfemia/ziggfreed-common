@@ -1,0 +1,34 @@
+$ZK = "../Common/ZigTokens.ui";
+$ZX = "../Common/ZigText.ui";
+$ZW = "../Common/ZigKit.ui";
+
+// One rung of a ladder (a total-level ladder's 50, 100, 200 ...), appended by com.ziggfreed.common.ui.kit.StripPainter
+// .ladder into an @ZigStripLadder's #Rungs and addressed by index as "#Rungs[i]": 120 wide, its large cell (#Cell, the
+// kit's @ZigStripCell at 22) centred over its level (#RungLevel, the headline face) and what it pays (#RungCaption, one
+// line, in copper for the next rung to reach). The ladder's line runs behind the cells' middles.
+
+Group #ZigStripRung {
+  LayoutMode: Top;
+  Anchor: (Width: 120, Height: 64);
+
+  Group #RungMark {
+    LayoutMode: Center;
+    Anchor: (Height: 22);
+
+    $ZW.@ZigStripCell #Cell {
+      @Size = 22;
+    }
+  }
+
+  Label #RungLevel {
+    Anchor: (Height: 20, Top: 2);
+    Text: "";
+    Style: (...$ZX.@ZigHeadStyle, TextColor: $ZK.@ZigInkStrong, HorizontalAlignment: Center);
+  }
+
+  Label #RungCaption {
+    Anchor: (Height: 18);
+    Text: "";
+    Style: (...$ZX.@ZigCaptionStyle, HorizontalAlignment: Center, Wrap: true, WrapMaxLines: 1);
+  }
+}
