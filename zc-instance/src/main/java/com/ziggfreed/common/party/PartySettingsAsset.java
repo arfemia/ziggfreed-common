@@ -72,13 +72,16 @@ public final class PartySettingsAsset
                     (a, name) -> { /* no-op - id comes from the filename */ },
                     a -> a.id)
             .add()
-            .append(new KeyedCodec<>("MaxSize", Codec.INTEGER, false), (a, v) -> a.maxSize = v, a -> a.maxSize)
+            .appendInherited(new KeyedCodec<>("MaxSize", Codec.INTEGER, false), (a, v) -> a.maxSize = v, a -> a.maxSize,
+                    (a, p) -> a.maxSize = p.maxSize)
             .metadata(EditorSchema.defaultValue(DEFAULT_MAX_SIZE))
             .add()
-            .append(new KeyedCodec<>("InviteTimeoutSeconds", Codec.INTEGER, false), (a, v) -> a.inviteTimeoutSeconds = v, a -> a.inviteTimeoutSeconds)
+            .appendInherited(new KeyedCodec<>("InviteTimeoutSeconds", Codec.INTEGER, false), (a, v) -> a.inviteTimeoutSeconds = v,
+                    a -> a.inviteTimeoutSeconds, (a, p) -> a.inviteTimeoutSeconds = p.inviteTimeoutSeconds)
             .metadata(EditorSchema.defaultValue(DEFAULT_INVITE_TIMEOUT_SECONDS))
             .add()
-            .append(new KeyedCodec<>("OwnerOnlyInvite", Codec.BOOLEAN, false), (a, v) -> a.ownerOnlyInvite = v, a -> a.ownerOnlyInvite)
+            .appendInherited(new KeyedCodec<>("OwnerOnlyInvite", Codec.BOOLEAN, false), (a, v) -> a.ownerOnlyInvite = v,
+                    a -> a.ownerOnlyInvite, (a, p) -> a.ownerOnlyInvite = p.ownerOnlyInvite)
             .add()
             .build();
 

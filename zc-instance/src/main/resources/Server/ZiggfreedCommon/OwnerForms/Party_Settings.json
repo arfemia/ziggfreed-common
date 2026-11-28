@@ -1,0 +1,40 @@
+{
+  "$Comment": "The in-game screen for mods/ziggfreedcommon/party.json, on the owner menu (/zigadmin): the library's party (the one /zigparty and a dungeon's entry use) shows each setting below with the value in force, the value the server would use without your file, and saves straight into the file under its ZiggfreedCommon entry. A change reaches the next party that is formed; a party already formed keeps the settings it was made with. Every word is a key of ziggfreedcommon.party.admin.lang. Retune this screen (its place on the menu, a bound) in mods/ziggfreedcommon/owner-forms.json under the id Party_Settings.",
+  "Title": "ziggfreedcommon.party.admin.form.settings.title",
+  "Description": "ziggfreedcommon.party.admin.form.settings.desc",
+  "Icon": "Furniture_Crude_Sign",
+  "Section": "ziggfreedcommon",
+  "Order": 31,
+  "File": "ziggfreedcommon/party.json",
+  "Entry": "ZiggfreedCommon",
+  "Sections": [
+    {
+      "Heading": "ziggfreedcommon.party.admin.form.settings.heading",
+      "Note": "ziggfreedcommon.party.admin.form.settings.note",
+      "Fields": [
+        {
+          "Path": "MaxSize",
+          "Kind": "Whole",
+          "Label": "ziggfreedcommon.party.admin.form.settings.max",
+          "Hint": "ziggfreedcommon.party.admin.form.settings.max.hint",
+          "Min": 1,
+          "Max": 100
+        },
+        {
+          "Path": "InviteTimeoutSeconds",
+          "Kind": "Whole",
+          "Label": "ziggfreedcommon.party.admin.form.settings.invite",
+          "Hint": "ziggfreedcommon.party.admin.form.settings.invite.hint",
+          "Min": 0,
+          "Max": 86400
+        },
+        {
+          "Path": "OwnerOnlyInvite",
+          "Kind": "Switch",
+          "Label": "ziggfreedcommon.party.admin.form.settings.owneronly",
+          "Hint": "ziggfreedcommon.party.admin.form.settings.owneronly.hint"
+        }
+      ]
+    }
+  ]
+}

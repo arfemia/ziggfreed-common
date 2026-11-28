@@ -529,12 +529,19 @@ public final class OwnerLifts {
                         orEmpty(encoded(store.resolveBelowOwner(id.trim()), codec)));
             }
             try {
-                out.putAll(lift.lower(leaf.getKey(), leaf.getValue(), entry));
+                for (Map.Entry<String, Object> lowered : lift.lower(leaf.getKey(), leaf.getValue(), entry).entrySet()) {
+                    // A carried value never replaces what another leaf wrote at its path, whichever came first.
+                    if (!(lowered.getValue() instanceof OwnerLift.Carry) || !out.containsKey(lowered.getKey())) {
+                        out.put(lowered.getKey(), lowered.getValue());
+                    }
+                }
             } catch (IllegalArgumentException refused) {
                 SafeLog.warn("[owner] " + id + " was not written: " + leaf.getKey() + " " + refused.getMessage());
                 return null;
             }
         }
+        // A path that only a carried value reached is written as that value.
+        out.replaceAll((path, value) -> OwnerLift.Carry.plain(value));
         return out;
     }
 

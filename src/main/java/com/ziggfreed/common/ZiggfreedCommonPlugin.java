@@ -68,6 +68,7 @@ import com.ziggfreed.common.instance.InstanceBootstrap;
 import com.ziggfreed.common.instance.claims.RewardChestValidator;
 import com.ziggfreed.common.instance.dungeon.DungeonValidator;
 import com.ziggfreed.common.instance.hub.HubAnchors;
+import com.ziggfreed.common.instance.hub.HubStanding;
 import com.ziggfreed.common.instance.hub.HubValidator;
 import com.ziggfreed.common.factor.DerivedFactorConfig;
 import com.ziggfreed.common.factor.FactorRegistry;
@@ -845,6 +846,8 @@ public class ZiggfreedCommonPlugin extends JavaPlugin {
                             .toList());
             HubValidator.placementAnchors(() -> NpcPlacementConfig.getInstance().customAnchorParams(HubAnchors.PROVIDER));
             HubValidator.placementSwitchedOn(NpcPlacementConfig.getInstance()::isSwitchedOn);
+            HubValidator.placementWaitsOnDistrict((placement, district) ->
+                    NpcPlacementConfig.getInstance().waitsOnReading(placement, HubStanding.FACTOR, district));
         } catch (Throwable t) {
             SafeLog.warn("[hub] the hub's spots could not be handed to the placement engine", t);
         }

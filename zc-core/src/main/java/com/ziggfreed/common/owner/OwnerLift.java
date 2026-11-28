@@ -38,6 +38,20 @@ public interface OwnerLift {
     Map<String, Object> lower(@Nonnull String path, @Nullable Object value, @Nonnull Entry entry);
 
     /**
+     * A value a lift carries along with the leaf it was asked to write (the half of a group that stands whole, as it
+     * reads now), which gives way to a value another leaf of the same save writes at that path: a lowered map holds a
+     * carried value only where no typed one landed ({@link OwnerLifts}). Wrapped by the lift, unwrapped by the binding.
+     */
+    record Carry(@Nullable Object value) {
+
+        /** {@code value} without its wrapper. */
+        @Nullable
+        public static Object plain(@Nullable Object value) {
+            return value instanceof Carry carried ? carried.value() : value;
+        }
+    }
+
+    /**
      * One entry as a write sees it, each as the file spells it (never lifted), each a JSON object, empty for none.
      *
      * @param owner   the owner's own entry as written

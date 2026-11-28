@@ -19,6 +19,9 @@ public final class PartyBoardConfig extends AbstractKeyedAssetConfig<PartyBoardA
     /** The owner file over the settings. */
     public static final String OWNER_FILE = "party-board.json";
 
+    /** The file's id as an owner form names it: its path under {@code mods/}. */
+    public static final String BINDING = "ziggfreedcommon/" + OWNER_FILE;
+
     private static final PartyBoardConfig INSTANCE = new PartyBoardConfig();
 
     /** What a server with no record reads: every leaf unauthored. */
@@ -40,9 +43,15 @@ public final class PartyBoardConfig extends AbstractKeyedAssetConfig<PartyBoardA
         directory = dir;
     }
 
+    /** The owner file being read. */
+    @Nonnull
+    public static Path file() {
+        return directory.resolve(OWNER_FILE);
+    }
+
     /** (Re)read the owner file into the owner layer. From the store's own load event, after the packs. */
     public static void reloadOwner() {
-        OwnerLayerReader.apply("party", directory.resolve(OWNER_FILE), PartyBoardAsset.class, PartyBoardAsset.CODEC,
+        OwnerLayerReader.apply("party", file(), PartyBoardAsset.class, PartyBoardAsset.CODEC,
                 INSTANCE, "party board settings");
     }
 

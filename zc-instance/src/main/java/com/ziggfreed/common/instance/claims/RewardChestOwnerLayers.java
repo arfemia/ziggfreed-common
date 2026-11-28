@@ -48,9 +48,15 @@ public final class RewardChestOwnerLayers {
         return directory;
     }
 
+    /** The owner file being read. */
+    @Nonnull
+    public static Path file() {
+        return directory.resolve(FILE);
+    }
+
     /** (Re)read {@code reward-chests.json} into the reward chest fold's owner layer. */
     public static void reload() {
-        OwnerLayerReader.apply(LOG_TAG, directory.resolve(FILE), RewardChestAsset.class, RewardChestAsset.CODEC,
+        OwnerLayerReader.apply(LOG_TAG, file(), RewardChestAsset.class, RewardChestAsset.CODEC,
                 RewardChestConfig.getInstance(), "reward chest");
     }
 }

@@ -24,6 +24,7 @@ import com.ziggfreed.common.entity.Allies;
 import com.ziggfreed.common.instance.claims.ClaimNotices;
 import com.ziggfreed.common.instance.claims.ClaimsDestinations;
 import com.ziggfreed.common.instance.claims.RewardChestConfig;
+import com.ziggfreed.common.instance.claims.RewardChestForm;
 import com.ziggfreed.common.instance.claims.SpoilsChest;
 import com.ziggfreed.common.instance.claims.SpoilsChestSystems;
 import com.ziggfreed.common.instance.claims.SpoilsChests;
@@ -47,6 +48,7 @@ import com.ziggfreed.common.instance.dungeon.kit.ZigRunMilestoneEffect;
 import com.ziggfreed.common.instance.dungeon.omen.OmenMobs;
 import com.ziggfreed.common.instance.dungeon.omen.RunOmens;
 import com.ziggfreed.common.instance.dungeon.tier.RunTiers;
+import com.ziggfreed.common.instance.hub.HubDistrictOwnerLayers;
 import com.ziggfreed.common.instance.hub.HubMarkers;
 import com.ziggfreed.common.instance.hub.HubStanding;
 import com.ziggfreed.common.instance.hub.ZigHubWorldGenProvider;
@@ -69,10 +71,14 @@ import com.ziggfreed.common.loot.claim.ClaimAddedEvent;
 import com.ziggfreed.common.loot.claim.ClaimStore;
 import com.ziggfreed.common.loot.diminish.DiminishLedger;
 import com.ziggfreed.common.loot.pity.PityLedger;
+import com.ziggfreed.common.owner.OwnerFileBindings;
 import com.ziggfreed.common.party.PartyAllies;
+import com.ziggfreed.common.party.PartySettingsOwnerLayers;
 import com.ziggfreed.common.party.ZcParty;
 import com.ziggfreed.common.party.board.PartyBoard;
 import com.ziggfreed.common.party.board.PartyBoardDestinations;
+import com.ziggfreed.common.party.board.PartyBoardForm;
+import com.ziggfreed.common.party.board.PartyNoteConfig;
 import com.ziggfreed.common.party.command.ZigPartyCommand;
 import com.ziggfreed.common.ui.menu.MenuSlot;
 import com.ziggfreed.common.ui.menu.ZigMenu;
@@ -217,6 +223,8 @@ public final class InstanceBootstrap {
         } catch (Throwable t) {
             SafeLog.warn("[spoils] the encounter audit could not be handed the reward chests", t);
         }
+        // The chests' owner file, edited one chest at a time (the Reward Chests form).
+        OwnerFileBindings.register(RewardChestForm.binding());
     }
 
     /**
@@ -230,6 +238,10 @@ public final class InstanceBootstrap {
             SafeLog.warn("[party] /zigparty could not be registered", t);
         }
         Allies.installGroups(PartyAllies::sameGroup);
+        // The owner files the party screens write: the party settings, the board's settings and its notes.
+        OwnerFileBindings.register(PartySettingsOwnerLayers.binding());
+        OwnerFileBindings.register(PartyBoardForm.binding());
+        OwnerFileBindings.register(PartyNoteConfig.binding());
         registerPartyBoard(plugin);
     }
 
@@ -372,6 +384,8 @@ public final class InstanceBootstrap {
         } catch (Throwable t) {
             SafeLog.warn("[hub] a hub copy's map markers could not be wired", t);
         }
+        // The districts' owner file, edited one district at a time (the Hub Districts form).
+        OwnerFileBindings.register(HubDistrictOwnerLayers.binding());
         try {
             HubStanding.contribute();
         } catch (Throwable t) {

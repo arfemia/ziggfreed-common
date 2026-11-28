@@ -23,7 +23,12 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.ziggfreed.common.achievement.asset.AchievementOwnerLayer;
+import com.ziggfreed.common.instance.claims.RewardChestForm;
+import com.ziggfreed.common.instance.hub.HubDistrictOwnerLayers;
 import com.ziggfreed.common.owner.OwnerFileBinding;
+import com.ziggfreed.common.party.PartySettingsOwnerLayers;
+import com.ziggfreed.common.party.board.PartyBoardConfig;
+import com.ziggfreed.common.party.board.PartyNoteConfig;
 import com.ziggfreed.common.proc.ProcOwnerLayers;
 import com.ziggfreed.common.progress.asset.GeneratorRowConfig;
 import com.ziggfreed.common.shop.asset.ShopEntryOwnerLayer;
@@ -56,6 +61,11 @@ class ShippedOwnerFormsTest {
         BOUND.put("Generator_Rows", GeneratorRowConfig.BINDING);
         BOUND.put("Achievements", AchievementOwnerLayer.BINDING);
         BOUND.put("Shop_Offers", ShopEntryOwnerLayer.BINDING);
+        BOUND.put("Party_Board", PartyBoardConfig.BINDING);
+        BOUND.put("Party_Settings", PartySettingsOwnerLayers.BINDING);
+        BOUND.put("Party_Notes", PartyNoteConfig.BINDING);
+        BOUND.put("Hub_Districts", HubDistrictOwnerLayers.BINDING);
+        BOUND.put("Reward_Chests", RewardChestForm.BINDING);
     }
 
     private static final Path FORMS = Path.of("src", "main", "resources", "Server", "ZiggfreedCommon", "OwnerForms");

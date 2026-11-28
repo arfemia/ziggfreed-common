@@ -5,6 +5,7 @@ import java.nio.file.Path;
 import javax.annotation.Nonnull;
 
 import com.ziggfreed.common.asset.OwnerLayerReader;
+import com.ziggfreed.common.owner.OwnerFileBinding;
 import com.ziggfreed.common.progress.gate.GateSpec;
 import com.ziggfreed.common.util.OwnerFiles;
 
@@ -30,6 +31,9 @@ public final class HubDistrictOwnerLayers {
     /** The owner file the districts are read from. */
     public static final String FILE = "hub-districts.json";
 
+    /** The file's id as an owner form names it: its path under {@code mods/}. */
+    public static final String BINDING = "ziggfreedcommon/" + FILE;
+
     private static final String LOG_TAG = "hub";
 
     @Nonnull
@@ -47,6 +51,13 @@ public final class HubDistrictOwnerLayers {
     @Nonnull
     public static Path file() {
         return directory.resolve(FILE);
+    }
+
+    /** The binding of {@code hub-districts.json}, edited one district at a time (the Hub Districts form). */
+    @Nonnull
+    public static OwnerFileBinding binding() {
+        return OwnerFileBinding.keyedStore(BINDING, HubDistrictOwnerLayers::file, HubDistrictConfig.getInstance(),
+                HubDistrictAsset.CODEC, HubDistrictOwnerLayers::reload);
     }
 
     /** (Re)read the owner file into the district fold's owner layer. */

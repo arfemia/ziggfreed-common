@@ -13,6 +13,7 @@ import javax.annotation.Nullable;
 
 import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
 import com.ziggfreed.common.asset.ModGateFold;
+import com.ziggfreed.common.factor.FactorCondition;
 import com.ziggfreed.common.npc.NpcIdentities;
 import com.ziggfreed.common.npc.placement.runtime.NpcPlacementPositionCache;
 import com.ziggfreed.common.npc.placement.runtime.NpcPlacementReconciler;
@@ -122,6 +123,28 @@ public final class NpcPlacementConfig extends AbstractKeyedAssetConfig<NpcPlacem
         NpcPlacementAsset placement = resolve(placementId);
         return placement != null && placement.isEnabled()
                 && NpcPlacementOverrides.getInstance().isEnabled(placementId);
+    }
+
+    /**
+     * Does the folded placement {@code placementId} wait on a reading: its own {@code Requires} holds a condition on
+     * {@code factor} for {@code param} (any case) that asks for 1 or more, so it stands only while that reading does?
+     * False for an id this pool does not hold, and for a condition that bounds the reading from above. The hub audit
+     * asks it of a placement on a district's spot, whose own gate then says when its district is away.
+     */
+    public boolean waitsOnReading(@Nullable String placementId, @Nonnull String factor, @Nonnull String param) {
+        NpcPlacementAsset placement = placementId == null || placementId.isBlank() ? null : resolve(placementId);
+        NpcPlacementAsset.Requires requires = placement == null ? null : placement.getRequires();
+        if (requires == null) {
+            return false;
+        }
+        for (FactorCondition condition : requires.conditionsOrEmpty()) {
+            if (condition != null && factor.equalsIgnoreCase(condition.getFactor())
+                    && param.trim().equalsIgnoreCase(condition.getParam() == null ? "" : condition.getParam().trim())
+                    && condition.getMin() != null && condition.getMin() > 0) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override

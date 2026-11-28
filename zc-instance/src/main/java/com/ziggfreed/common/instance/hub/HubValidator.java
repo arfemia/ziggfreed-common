@@ -8,6 +8,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.BiPredicate;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 
@@ -41,7 +42,8 @@ import com.ziggfreed.common.validation.Finding;
  *   <li>{@link #PLACEMENT_ANCHOR_UNRESOLVED}: an NPC placement's hub anchor naming a district or a spot no district
  *       declares (a typo), or one no enabled district on the map stands, unless the placement waits by the arrival
  *       then ({@code OrArrival}) or is itself switched off, since a placement switched off stands nowhere anyway (a
- *       typo in one is still named);</li>
+ *       typo in one is still named), or whose own {@code Requires} waits on that very district
+ *       ({@link #placementWaitsOnDistrict}), which then takes it away itself;</li>
  *   <li>{@link #REQUIRES_PLAYER}: a {@code Requires} asking more than mod presence, which a district never reads;</li>
  *   <li>{@code UNKNOWN_SEASON}, through {@code SeasonGate}.</li>
  * </ul>
@@ -92,6 +94,8 @@ public final class HubValidator {
     private static final AtomicBoolean WARNED_UNFILLED = new AtomicBoolean();
     @Nonnull
     private static volatile Predicate<String> placementSwitchedOn = id -> true;
+    @Nonnull
+    private static volatile BiPredicate<String, String> placementWaitsOnDistrict = (placement, district) -> false;
 
     private HubValidator() {
     }
@@ -113,6 +117,17 @@ public final class HubValidator {
      */
     public static void placementSwitchedOn(@Nonnull Predicate<String> switchedOn) {
         placementSwitchedOn = switchedOn;
+    }
+
+    /**
+     * Whether a placement (by id) waits on a district (by id): its own {@code Requires} reads
+     * {@link HubStanding#FACTOR} for that district with a minimum of 1, so it stands only while the district does,
+     * which only the wiring root can read (the placement store is another module's): filled at setup. Such a placement
+     * is not warned of when its district is switched off or stands on no lot, since its own gate is what takes it away
+     * then; a district or spot it names that no file declares is still named. Unfilled, no placement waits.
+     */
+    public static void placementWaitsOnDistrict(@Nonnull BiPredicate<String, String> waits) {
+        placementWaitsOnDistrict = waits;
     }
 
     /** The engine walk over every folded district and the placements standing on them. */
@@ -302,15 +317,28 @@ public final class HubValidator {
             if (placements != null) {
                 for (Map.Entry<String, Map<String, String>> entry : placements.entrySet()) {
                     Map<String, String> params = entry.getValue() == null ? Map.of() : entry.getValue();
-                    refs.add(new AnchorRef(entry.getKey(), HubAnchors.param(params, HubAnchors.DISTRICT),
+                    String district = HubAnchors.param(params, HubAnchors.DISTRICT);
+                    // A placement waiting on its district stands nowhere while the district does not, by its own
+                    // Requires: it counts as switched off for the question of where its district stands.
+                    boolean waits = district != null && waits(entry.getKey(), district);
+                    refs.add(new AnchorRef(entry.getKey(), district,
                             HubAnchors.param(params, HubAnchors.ANCHOR), HubAnchors.orArrival(params),
-                            exists(placementSwitchedOn, entry.getKey())));
+                            exists(placementSwitchedOn, entry.getKey()) && !waits));
                 }
             }
         } catch (Throwable t) {
             SafeLog.fine("[hub] the placements standing on hub spots could not be read: " + t.getMessage());
         }
         return refs;
+    }
+
+    /** Does the placement wait on the district; one that cannot tell reads as no. */
+    private static boolean waits(@Nonnull String placement, @Nonnull String district) {
+        try {
+            return placementWaitsOnDistrict.test(placement, district);
+        } catch (Throwable t) {
+            return false;
+        }
     }
 
     /** {@code test}'s answer; one that throws reads as yes, since cannot tell is not a finding. */

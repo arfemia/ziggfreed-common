@@ -40,7 +40,7 @@ import com.ziggfreed.common.lobby.LobbyService;
 public final class PartyService {
 
     private final String gameId;
-    private final PartyConfig defaultConfig;
+    private volatile PartyConfig defaultConfig;
     private final PartyMessages messages;
     private final Predicate<UUID> online;
     private final DelayScheduler scheduler;
@@ -104,6 +104,14 @@ public final class PartyService {
     @Nonnull
     public PartyConfig defaultConfig() {
         return defaultConfig;
+    }
+
+    /**
+     * Replace the settings a party made from now on starts with (the owner changed them on the party settings
+     * screen). A party already formed keeps the settings it was made with.
+     */
+    public void setDefaultConfig(@Nonnull PartyConfig config) {
+        this.defaultConfig = config;
     }
 
     @Nullable
