@@ -31,7 +31,9 @@ import com.ziggfreed.common.util.OwnerFiles;
  * writer turns them back: a row word writes that row whole, its other leaves (PerAmount, PerMaxHealth, Max) kept as
  * the row reads now, and only the rows that read otherwise than without the owner's word are written, so the rest keep
  * following the packs; a step list writes {@code Diminish.Steps} whole. A Reset takes the owner's rows or steps out.
- * Every other path is the source's own leaf, read and written through the store as it is.
+ * Every other path is the source's own leaf, read and written through the store as it is. A generated source is listed
+ * and written like a file's (its entry decodes over what its generator wrote); a skeleton ({@code Abstract}) is not
+ * listed.
  */
 public final class TrackSourceForm {
 
@@ -64,7 +66,15 @@ public final class TrackSourceForm {
                     @Override
                     @Nonnull
                     public List<String> ids() {
-                        return store.ids();
+                        // A skeleton is no source an owner tunes: each source under it is listed on its own.
+                        List<String> out = new ArrayList<>();
+                        for (String id : store.ids()) {
+                            TrackSourceAsset source = config.resolve(id.trim());
+                            if (source == null || !source.isAbstract()) {
+                                out.add(id);
+                            }
+                        }
+                        return out;
                     }
 
                     @Override

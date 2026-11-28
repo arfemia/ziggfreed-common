@@ -215,6 +215,7 @@ import com.ziggfreed.common.track.stance.TrackStanceAsset;
 import com.ziggfreed.common.track.stance.TrackStanceConfig;
 import com.ziggfreed.common.track.source.TrackSourceAsset;
 import com.ziggfreed.common.track.source.TrackSourceConfig;
+import com.ziggfreed.common.track.source.TrackSourceGeneratorAsset;
 import com.ziggfreed.common.track.source.TrackSourceOwnerLayers;
 import com.ziggfreed.common.pvp.PvpRuleAsset;
 import com.ziggfreed.common.pvp.PvpRuleConfig;
@@ -913,6 +914,10 @@ public final class FrameworkAssetRegistrar {
             TrackPickConfig.getInstance().mergeGenerators(TrackPickConfig.getInstance().generators());
             TrackPickOwnerLayers.reload();
         });
+        GeneratorRows.onRefold(TrackSourceGeneratorAsset.class, () -> {
+            TrackSourceConfig.getInstance().mergeGenerators(TrackSourceConfig.getInstance().generators());
+            TrackSourceOwnerLayers.reload();
+        });
 
         // --- Quest generators (Pattern A) - "the same quest, once per ore" as one file. They are
         //     loaded AFTER the quests they inherit from, because expansion resolves each generated
@@ -1288,6 +1293,21 @@ public final class FrameworkAssetRegistrar {
                 (LoadedAssetsEvent<String, TrackSourceAsset, DefaultAssetMap<String, TrackSourceAsset>> ev) -> {
                     TrackSourceConfig.getInstance().mergePackLayer(AssetMergeAdapter.gate(
                             TrackSourceConfig.MOD_GATE_STORE, ev.getAssetMap(), s -> GateSpec.missingMod(s.requires())));
+                    TrackSourceOwnerLayers.reload();
+                });
+
+        // --- Track source generators (Pattern A) - a family of track sources from one file (one per member of a
+        //     roster: each school's hits, each healer's heals), through zc-progression's GeneratorCore. Loaded
+        //     AFTER the sources, because each generated source is decoded against its Base out of the source store
+        //     (and after the generator rows an axis may walk); the generated sources fold under the hand-written
+        //     ones (a file of a generated id wins), then the owner file is re-read over both. ---
+        AssetStoreRegistrar.registerStore(TrackSourceGeneratorAsset.class,
+                new DefaultAssetMap<String, TrackSourceGeneratorAsset>(), TrackSourceGeneratorAsset.TYPE_ROOT,
+                TrackSourceGeneratorAsset::getId, TrackSourceGeneratorAsset.CODEC,
+                new Class<?>[]{TrackSourceAsset.class, GeneratorRowAsset.class});
+        plugin.getEventRegistry().register(LoadedAssetsEvent.class, TrackSourceGeneratorAsset.class,
+                (LoadedAssetsEvent<String, TrackSourceGeneratorAsset, DefaultAssetMap<String, TrackSourceGeneratorAsset>> ev) -> {
+                    TrackSourceConfig.getInstance().mergeGenerators(AssetMergeAdapter.layer(ev.getAssetMap()));
                     TrackSourceOwnerLayers.reload();
                 });
 
@@ -1693,7 +1713,7 @@ public final class FrameworkAssetRegistrar {
                         + "Reputations (owner file mods/ziggfreedcommon/reputation.json), "
                         + "TrackCurves (owner file mods/ziggfreedcommon/track-curves.json), TrackCategories, "
                         + "Tracks (owner file mods/ziggfreedcommon/tracks.json), "
-                        + "TrackSources (owner file mods/ziggfreedcommon/track-sources.json), "
+                        + "TrackSources (owner file mods/ziggfreedcommon/track-sources.json), TrackSourceGenerators, "
                         + "DiminishKeys (owner file mods/ziggfreedcommon/diminish-keys.json), "
                         + "PackFloors (owner file mods/ziggfreedcommon/pack-floors.json), "
                         + "TrackPrices (owner file mods/ziggfreedcommon/track-prices.json), "

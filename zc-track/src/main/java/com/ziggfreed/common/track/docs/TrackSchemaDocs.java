@@ -32,6 +32,7 @@ import com.ziggfreed.common.track.price.TrackPriceAsset;
 import com.ziggfreed.common.track.source.DiminishKeyAsset;
 import com.ziggfreed.common.track.source.SourceRow;
 import com.ziggfreed.common.track.source.TrackSourceAsset;
+import com.ziggfreed.common.track.source.TrackSourceGeneratorAsset;
 import com.ziggfreed.common.track.stance.TrackStanceAsset;
 import com.ziggfreed.common.track.world.TrackRules;
 import com.ziggfreed.common.track.world.TrackWorldRuleAsset;
@@ -63,6 +64,13 @@ public final class TrackSchemaDocs {
                     + "`Plugin` group as `ZigTrackRules` (the `TrackRules` shape), which wins over a rule file for "
                     + "that world. A `ZigTrack` reward is a native reward file under `Server/Rewards/`, which an "
                     + "encounter script's `GrantReward` pays as a Claim.\n\n"
+                    + "One source generator (a family of sources, one per member of a roster: `Base`, `IdPattern`, "
+                    + "`ForEach` axes, usually the rows source over one set, and a `Child` source body, each row's "
+                    + "tokens filled in; `Base` may carry tokens too) is one file under "
+                    + "`Server/ZiggfreedCommon/TrackSourceGenerators/`, and a source file of a generated id replaces "
+                    + "that source. A source with `Abstract` true is a skeleton sources and generators inherit from: "
+                    + "it pays nothing and no owner screen lists it. The server owner retunes a generated source in "
+                    + "`track-sources.json` by its id, like any other.\n\n"
                     + "One pick (the one shape every choice, Mastery node, trainer offer and prestige perk is) is one "
                     + "file under `Server/ZiggfreedCommon/TrackPicks/`, and one option a choice may offer one file "
                     + "under `Server/ZiggfreedCommon/TrackPickOptions/`. One pick generator (a family of picks "
@@ -129,6 +137,7 @@ public final class TrackSchemaDocs {
             .register("TrackCurveAsset", TrackCurveAsset.CODEC)
             .register("TrackCategoryAsset", TrackCategoryAsset.CODEC)
             .register("TrackSourceAsset", TrackSourceAsset.CODEC)
+            .register("TrackSourceGeneratorAsset", TrackSourceGeneratorAsset.CODEC)
             .register("DiminishKeyAsset", DiminishKeyAsset.CODEC)
             .register("TrackPriceAsset", TrackPriceAsset.CODEC)
             .register("TrackSettingsAsset", TrackSettingsAsset.CODEC)

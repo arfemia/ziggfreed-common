@@ -102,7 +102,9 @@ import com.ziggfreed.common.validation.Severity;
  *       {@link #DUPLICATE_RULE_WHERE} (two rule files naming the same worlds: one shadows the other),
  *       {@link #CONFLICTING_RULE_TRACK} (one id both allowed and turned off: it stays off), the gate audit over a
  *       source's {@code Requires} and the {@code Where} audit over a world rule file's ({@link #auditWorldRules}
- *       is the rules' part alone, for a consumer's own audit);</li>
+ *       is the rules' part alone, for a consumer's own audit), a skeleton source ({@code Abstract}) weighed by none
+ *       of them; the source generators' findings ({@code source.TrackSourceGenerators}, with zc-progression's
+ *       {@code GeneratorCore}'s own);</li>
  *   <li>for picks: the fold's own findings ({@code TrackPicks}: ERROR {@code UNRESOLVED_PICK_TOKEN} and
  *       {@code UNREADABLE_PICK_GRANTS}, an option left out; WARNING {@code PICK_WITHOUT_TRACK},
  *       {@code UNKNOWN_PICK_TRACK}, {@code UNKNOWN_PICK_OPTION}, {@code GROUP_WITHOUT_LEVEL},
@@ -219,11 +221,12 @@ public final class TrackValidator {
                     trackKnown, categoryKnown, ProgressionRuntime.objectiveKinds()::isRegistered,
                     GainFactors::isRegistered));
             for (Map.Entry<String, TrackSourceAsset> entry : TrackSourceConfig.getInstance().all().entrySet()) {
-                if (entry.getValue().isEnabled()) {
+                if (entry.getValue().isEnabled() && !entry.getValue().isAbstract()) {
                     out.addAll(GateValidator.validate(entry.getValue().requires(), DOMAIN, entry.getKey(),
                             "track source", GateRuntime.kinds(), GateRuntime.vocabulary()::isRegistered, null));
                 }
             }
+            out.addAll(TrackSourceConfig.getInstance().generatorIssues());
             for (Map.Entry<String, TrackWorldRuleAsset> entry : TrackWorldRuleConfig.getInstance().all().entrySet()) {
                 if (entry.getValue().isEnabled()) {
                     out.addAll(WhereValidator.validateSelector(entry.getValue().where(), entry.getKey() + ".Where"));
@@ -549,7 +552,7 @@ public final class TrackValidator {
             }
         }
         for (TrackSourceAsset source : sources) {
-            if (source != null && source.getId() != null && source.isEnabled()) {
+            if (source != null && source.getId() != null && source.isEnabled() && !source.isAbstract()) {
                 auditSource(source, trackKnown, kindKnown, out);
             }
         }

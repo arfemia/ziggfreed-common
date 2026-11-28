@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -127,6 +128,19 @@ public final class GeneratorCore {
     @Nonnull
     public static Expansion expand(@Nonnull GeneratorSpec generator, @Nonnull String domain,
             @Nonnull String noun, @Nullable AxisValueSource values) {
+        return expand(generator, domain, noun, values, null);
+    }
+
+    /**
+     * {@link #expand(GeneratorSpec, String, String, AxisValueSource)}, the rows source's sets read through
+     * {@code rows} (a set's name to its rows as {@link GeneratorRows#rows} answers them) in place of the loaded rows:
+     * for a consumer expanding its own shipped files before or without the store (a jar read once at start, a test),
+     * so the walk, the filter and the findings are the store's own. Null reads the loaded rows.
+     */
+    @Nonnull
+    public static Expansion expand(@Nonnull GeneratorSpec generator, @Nonnull String domain,
+            @Nonnull String noun, @Nullable AxisValueSource values,
+            @Nullable Function<String, List<Map<String, JsonPrimitive>>> rows) {
 
         String sourceId = generator.generatorId();
         List<Finding> issues = new ArrayList<>();
@@ -157,7 +171,7 @@ public final class GeneratorCore {
 
         Set<String> sharedTokens = new LinkedHashSet<>();
         List<Map<String, JsonPrimitive>> combinations =
-                combinations(generator, values, domain, noun, sourceId, issues, sharedTokens);
+                combinations(generator, values, rows, domain, noun, sourceId, issues, sharedTokens);
         if (combinations.isEmpty()) {
             return new Expansion(List.of(), issues);
         }
@@ -230,7 +244,8 @@ public final class GeneratorCore {
      */
     @Nonnull
     private static List<Map<String, JsonPrimitive>> combinations(@Nonnull GeneratorSpec generator,
-            @Nullable AxisValueSource values, @Nonnull String domain, @Nonnull String noun,
+            @Nullable AxisValueSource values, @Nullable Function<String, List<Map<String, JsonPrimitive>>> lookup,
+            @Nonnull String domain, @Nonnull String noun,
             @Nonnull String sourceId, @Nonnull List<Finding> issues, @Nonnull Set<String> sharedTokens) {
 
         GeneratorAxisAsset[] axes = generator.axesOrEmpty();
@@ -245,7 +260,7 @@ public final class GeneratorCore {
         combinations.add(Map.of());
         for (GeneratorAxisAsset axis : axes) {
             List<Map<String, JsonPrimitive>> rows =
-                    rowsOf(axis, generator, values, domain, sourceId, issues, sharedTokens);
+                    rowsOf(axis, generator, values, lookup, domain, sourceId, issues, sharedTokens);
             if (rows.isEmpty()) {
                 return List.of();
             }
@@ -268,7 +283,8 @@ public final class GeneratorCore {
      */
     @Nonnull
     private static List<Map<String, JsonPrimitive>> rowsOf(@Nullable GeneratorAxisAsset axis,
-            @Nonnull GeneratorSpec generator, @Nullable AxisValueSource values, @Nonnull String domain,
+            @Nonnull GeneratorSpec generator, @Nullable AxisValueSource values,
+            @Nullable Function<String, List<Map<String, JsonPrimitive>>> lookup, @Nonnull String domain,
             @Nonnull String sourceId, @Nonnull List<Finding> issues, @Nonnull Set<String> sharedTokens) {
 
         if (axis == null) {
@@ -295,14 +311,18 @@ public final class GeneratorCore {
                 return List.of();
             }
             GeneratorRows.walked(generator.getClass(), set);
-            for (Map<String, JsonPrimitive> row : GeneratorRows.rows(set)) {
-                rows.add(row);
+            List<Map<String, JsonPrimitive>> members = lookup == null ? GeneratorRows.rows(set) : lookup.apply(set);
+            for (Map<String, JsonPrimitive> row : members == null ? List.<Map<String, JsonPrimitive>>of() : members) {
                 sharedTokens.addAll(row.keySet());
+            }
+            if (members != null) {
+                rows.addAll(GeneratorRows.matching(members, axis.filterOrEmpty()));
             }
             if (rows.isEmpty()) {
                 issues.add(Finding.warning(domain, "EMPTY_AXIS",
-                        "axis '" + axis.describe() + "' walks the set '" + set + "', which has no switched-on rows, "
-                                + "so no combination exists and this generator writes nothing", sourceId));
+                        "axis '" + axis.describe() + "' walks the set '" + set + "', which has no switched-on rows "
+                                + "its Filter keeps, so no combination exists and this generator writes nothing",
+                        sourceId));
             }
             return rows;
         } else if (axis.getSource() != null) {

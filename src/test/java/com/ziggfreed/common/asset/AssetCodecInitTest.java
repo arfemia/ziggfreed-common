@@ -139,6 +139,7 @@ import com.ziggfreed.common.track.price.TrackPriceAsset;
 import com.ziggfreed.common.track.source.DiminishKeyAsset;
 import com.ziggfreed.common.pack.PackFloorAsset;
 import com.ziggfreed.common.track.source.TrackSourceAsset;
+import com.ziggfreed.common.track.source.TrackSourceGeneratorAsset;
 import com.ziggfreed.common.track.world.TrackRules;
 import com.ziggfreed.common.track.world.TrackWorldRuleAsset;
 import com.ziggfreed.common.pvp.PvpRuleAsset;
@@ -293,6 +294,8 @@ class AssetCodecInitTest {
         assertNotNull(TrackAsset.Rested.CODEC, "the Rested group codec must static-init");
         assertNotNull(When.CODEC, "the shared When group codec must static-init (PascalCase keys)");
         assertNotNull(TrackSourceAsset.CODEC, "TrackSourceAsset.CODEC must static-init (PascalCase keys)");
+        assertNotNull(TrackSourceGeneratorAsset.CODEC,
+                "TrackSourceGeneratorAsset.CODEC must static-init (PascalCase keys)");
         assertNotNull(SourceRow.CODEC, "the source row codec must static-init");
         assertNotNull(DiminishKeyAsset.CODEC, "DiminishKeyAsset.CODEC must static-init (PascalCase keys)");
         assertNotNull(PackFloorAsset.CODEC, "PackFloorAsset.CODEC must static-init (PascalCase keys)");

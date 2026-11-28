@@ -264,7 +264,7 @@ public final class TrackSources {
 
     /**
      * Fold {@code sources}: enabled ones naming a kind and a switched-on track (or a consumer's own climb,
-     * {@link OwnClimbs}) or a route, in sorted id order, each answering every kind it names ({@code When.Kind} and
+     * {@link OwnClimbs}) or a route, never a skeleton ({@code Abstract}), in sorted id order, each answering every kind it names ({@code When.Kind} and
      * {@code AlsoKinds}). A source competing in an exclusive group ({@link TrackSourceAsset#competesIn}, the server's
      * Track Settings deciding a source that writes no {@code EveryMatch}) folds into its group's table, keyed by its
      * track too so two tracks' rows on one key stay two rows; a routed source into its route's table; every other into
@@ -288,7 +288,7 @@ public final class TrackSources {
             TrackSourceAsset source = sources.get(id);
             When when = source == null ? null : source.when();
             List<String> kinds = source == null ? List.of() : source.kindIds();
-            if (source == null || !source.isEnabled() || when == null || kinds.isEmpty()) {
+            if (source == null || !source.isEnabled() || source.isAbstract() || when == null || kinds.isEmpty()) {
                 continue;
             }
             String label = SOURCE_PREFIX + id;

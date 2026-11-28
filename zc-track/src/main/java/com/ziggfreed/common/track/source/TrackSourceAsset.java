@@ -74,6 +74,10 @@ import com.ziggfreed.common.track.asset.TrackAsset;
  * reached pays (one skill per block), unless the source or the server's Track Settings say every match pays
  * ({@code EveryMatch}); and {@code Route} pays the tracks a mod names for each moment ({@link TrackRoutes}: the skill
  * a weapon trains, for a kill) in place of one {@code Track}.
+ *
+ * <p>A roster of like sources (one per member of a set: the same moment, rate and knobs, a member's own track and
+ * rows) is one {@link TrackSourceGeneratorAsset} over a skeleton ({@code Abstract}: inherited from, never paid, never
+ * listed), not a file per member; a generated source is an ordinary source an owner retunes by its id.
  */
 public final class TrackSourceAsset implements JsonAssetWithMap<String, DefaultAssetMap<String, TrackSourceAsset>> {
 
@@ -83,6 +87,7 @@ public final class TrackSourceAsset implements JsonAssetWithMap<String, DefaultA
     private String id;
     private AssetExtraInfo.Data data;
 
+    @Nullable protected Boolean skeleton;
     @Nullable protected Boolean enabled;
     @Nullable protected String track;
     @Nullable protected When when;
@@ -119,6 +124,13 @@ public final class TrackSourceAsset implements JsonAssetWithMap<String, DefaultA
                     a -> a.id,
                     (a, extra) -> a.data = extra,
                     a -> a.data)
+            .append(new KeyedCodec<>("Abstract", Codec.BOOLEAN, false),
+                    (a, v) -> a.skeleton = v, a -> a.skeleton)
+            .metadata(EditorSchema.defaultValue(false))
+            .documentation("True makes this file a skeleton other sources inherit from (their Parent, or a source "
+                    + "generator's Base), never a source itself: it pays nothing, no audit weighs it and no owner "
+                    + "screen lists it. Not inherited, so a source under a skeleton is a real source. False when "
+                    + "unauthored.").add()
             .appendInherited(new KeyedCodec<>("Enabled", Codec.BOOLEAN, false),
                     (a, v) -> a.enabled = v, a -> a.enabled, (a, p) -> a.enabled = p.enabled)
             .metadata(EditorSchema.defaultValue(true))
@@ -236,6 +248,21 @@ public final class TrackSourceAsset implements JsonAssetWithMap<String, DefaultA
     /** True unless switched off. */
     public boolean isEnabled() {
         return enabled == null || enabled;
+    }
+
+    /** Is this file a skeleton ({@code Abstract}): inherited from, never a source itself? */
+    public boolean isAbstract() {
+        return Boolean.TRUE.equals(skeleton);
+    }
+
+    /**
+     * Carry {@code below}'s {@code Abstract} onto this owner entry, decoded over it: an owner retunes a source's leaves,
+     * never whether it is a skeleton (the leaf is not inherited, so the entry would otherwise read as a live source).
+     */
+    public void keepAbstractOf(@Nullable TrackSourceAsset below) {
+        if (below != null && below.isAbstract()) {
+            skeleton = Boolean.TRUE;
+        }
     }
 
     /** The track id as written, trimmed, or null. */
@@ -365,6 +392,7 @@ public final class TrackSourceAsset implements JsonAssetWithMap<String, DefaultA
         TrackSourceAsset asset = new TrackSourceAsset();
         asset.id = id;
         asset.data = from.data;
+        asset.skeleton = from.skeleton;
         asset.enabled = from.enabled;
         asset.track = from.track;
         asset.when = from.when;

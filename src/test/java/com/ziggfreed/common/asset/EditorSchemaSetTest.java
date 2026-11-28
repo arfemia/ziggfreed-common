@@ -60,6 +60,7 @@ import com.ziggfreed.common.pack.PackFloorAsset;
 import com.ziggfreed.common.track.pick.TrackPickRespecAsset;
 import com.ziggfreed.common.track.stance.TrackStanceAsset;
 import com.ziggfreed.common.track.source.TrackSourceAsset;
+import com.ziggfreed.common.track.source.TrackSourceGeneratorAsset;
 
 /**
  * The authored stores an admin makes in the Asset Editor export a schema set the editor can read: built
@@ -279,6 +280,7 @@ class EditorSchemaSetTest {
         out.put(TrackPickRespecAsset.class, TrackPickRespecAsset.CODEC);
         out.put(GeneratorRowAsset.class, GeneratorRowAsset.CODEC);
         out.put(TrackSourceAsset.class, TrackSourceAsset.CODEC);
+        out.put(TrackSourceGeneratorAsset.class, TrackSourceGeneratorAsset.CODEC);
         out.put(DiminishKeyAsset.class, DiminishKeyAsset.CODEC);
         out.put(PackFloorAsset.class, PackFloorAsset.CODEC);
         out.put(TrackPriceAsset.class, TrackPriceAsset.CODEC);

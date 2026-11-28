@@ -1,6 +1,7 @@
 package com.ziggfreed.common.progress.asset;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -27,6 +28,17 @@ import com.ziggfreed.common.util.SafeLog;
  *
  * <p>{@link GeneratorCore} answers it itself, before any source a store was handed, so every store that walks axes
  * has it on a server running the library alone and none of them registers it (M513).
+ *
+ * <p><b>Picking members by value.</b> Every {@code Filter} key beside {@code Set} keeps only the rows whose value of
+ * that name reads the same (case ignored; two numbers compared as numbers), so one roster serves a family that only
+ * some members have, the switch on the member's own row:
+ *
+ * <pre>{@code
+ * { "Source": "ziggfreedcommon:rows", "Filter": { "Set": "Yours_Schools", "Heals": "true" } }
+ * }</pre>
+ *
+ * <p>A row that writes no value of that name is left out, so a family over a switch takes only the members that say
+ * yes.
  *
  * <p><b>The re-fold.</b> A generator's family is written when its store folds, so a row added, retuned or switched
  * off afterwards (a pack re-imported, an owner's edit of {@code generator-rows.json}) has to write the family again.
@@ -80,8 +92,19 @@ public final class GeneratorRows {
      */
     @Nonnull
     public static List<Map<String, JsonPrimitive>> rows(@Nonnull String set) {
+        return rowsOf(GeneratorRowConfig.getInstance().all().values(), set);
+    }
+
+    /**
+     * {@link #rows} over {@code all} in place of the loaded rows (pure): every switched-on row of {@code set}, lowest
+     * {@code Order} first and the row id breaking a tie, each as the tokens it binds. What a consumer reading its own
+     * shipped files (a jar's rows, before or without the store) hands {@link GeneratorCore#expand} as its rows.
+     */
+    @Nonnull
+    public static List<Map<String, JsonPrimitive>> rowsOf(@Nonnull Collection<GeneratorRowAsset> all,
+            @Nonnull String set) {
         List<GeneratorRowAsset> members = new ArrayList<>();
-        for (GeneratorRowAsset row : GeneratorRowConfig.getInstance().all().values()) {
+        for (GeneratorRowAsset row : all) {
             if (row != null && row.isEnabled() && row.inSet(set)) {
                 members.add(row);
             }
@@ -95,6 +118,74 @@ public final class GeneratorRows {
             }
         }
         return out;
+    }
+
+    /**
+     * {@code rows} kept to those every {@code filter} key but {@value #FILTER_SET} names (pure): a row stays when its
+     * value of that key reads as the filter's (case ignored, trimmed; two numbers compared as numbers), and a row that
+     * writes no value of that key goes. A filter naming only the set keeps every row, in order.
+     */
+    @Nonnull
+    public static List<Map<String, JsonPrimitive>> matching(@Nonnull List<Map<String, JsonPrimitive>> rows,
+            @Nonnull Map<String, String> filter) {
+        Map<String, String> wanted = new LinkedHashMap<>();
+        for (Map.Entry<String, String> entry : filter.entrySet()) {
+            String key = entry.getKey() == null ? "" : entry.getKey().trim();
+            if (!key.isEmpty() && !FILTER_SET.equalsIgnoreCase(key) && entry.getValue() != null) {
+                wanted.put(key, entry.getValue().trim());
+            }
+        }
+        if (wanted.isEmpty()) {
+            return rows;
+        }
+        List<Map<String, JsonPrimitive>> out = new ArrayList<>();
+        for (Map<String, JsonPrimitive> row : rows) {
+            boolean keep = true;
+            for (Map.Entry<String, String> want : wanted.entrySet()) {
+                keep &= valueReads(valueOf(row, want.getKey()), want.getValue());
+            }
+            if (keep) {
+                out.add(row);
+            }
+        }
+        return out;
+    }
+
+    /** {@code row}'s value of {@code name}, the name matched without regard to case; null when it writes none. */
+    @Nullable
+    private static JsonPrimitive valueOf(@Nonnull Map<String, JsonPrimitive> row, @Nonnull String name) {
+        JsonPrimitive exact = row.get(name);
+        if (exact != null) {
+            return exact;
+        }
+        for (Map.Entry<String, JsonPrimitive> entry : row.entrySet()) {
+            if (entry.getKey().equalsIgnoreCase(name)) {
+                return entry.getValue();
+            }
+        }
+        return null;
+    }
+
+    /** Does {@code value} read as {@code wanted}: both numbers and equal, else the same text without regard to case? */
+    private static boolean valueReads(@Nullable JsonPrimitive value, @Nonnull String wanted) {
+        if (value == null) {
+            return false;
+        }
+        String text = value.getAsString().trim();
+        Double mine = number(text);
+        Double theirs = number(wanted);
+        return mine != null && theirs != null ? Double.compare(mine, theirs) == 0 : text.equalsIgnoreCase(wanted);
+    }
+
+    /** {@code text} as a finite number, or null when it is none. */
+    @Nullable
+    private static Double number(@Nonnull String text) {
+        try {
+            double read = Double.parseDouble(text);
+            return Double.isFinite(read) ? read : null;
+        } catch (NumberFormatException notANumber) {
+            return null;
+        }
     }
 
     /** Note that a generator of {@code generatorType} walked {@code set}, so a move of its rows re-expands it. */

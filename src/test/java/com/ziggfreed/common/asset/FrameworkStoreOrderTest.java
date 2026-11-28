@@ -52,6 +52,12 @@ class FrameworkStoreOrderTest {
             new String[]{"TrackPickGeneratorAsset", "GeneratorRowAsset",
                     "an axis may walk a set of generator rows, so a generator that folds first writes that "
                             + "family empty and has to be expanded again when the rows land"},
+            new String[]{"TrackSourceGeneratorAsset", "TrackSourceAsset",
+                    "a generated source is decoded against its Base out of the source store, so a generator "
+                            + "that folds first pays none of its family until the sources load again"},
+            new String[]{"TrackSourceGeneratorAsset", "GeneratorRowAsset",
+                    "an axis may walk a set of generator rows, so a generator that folds first writes that "
+                            + "family empty and has to be expanded again when the rows land"},
             new String[]{"AchievementAsset", "CalendarEventAsset",
                     "a yearly achievement's Occurrence names a calendar event, so an achievement fold "
                             + "that runs first finds no event and makes no yearly copy until the next fold"});
