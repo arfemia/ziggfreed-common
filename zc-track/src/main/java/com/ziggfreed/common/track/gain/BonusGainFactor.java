@@ -12,6 +12,7 @@ import com.hypixel.hytale.server.core.modules.entitystats.EntityStatValue;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.stats.CeilingTags;
 import com.ziggfreed.common.stats.StatIndexCache;
+import com.ziggfreed.common.stats.condition.BoundGrants;
 import com.ziggfreed.common.track.GainCall;
 
 /**
@@ -24,8 +25,10 @@ import com.ziggfreed.common.track.GainCall;
  * store load among them); their totals are read at each gain, since gear, an effect or a grant can move them at any
  * time with no epoch of their own. The cap is {@value TrackGainStats#GLOBAL_STAT}'s {@code ZigCeiling} tag, read at
  * each gain that has points through {@link CeilingTags}, which keeps it until that stat's file loads again. A gain
- * costs one stat-map lookup and a read per resolved stat. With no player entity (another kind of subject) it compiles
- * to nothing.
+ * costs one stat-map lookup and a read per resolved stat. A grant of one of those stats scoped to this track's gains
+ * ({@link ZigOnGainCondition}, a {@link GainAct} built with the plan) adds in beside them, under the same cap, for a
+ * player holding any act-scoped grant (one map read otherwise). With no player entity (another kind of subject) it
+ * compiles to nothing.
  */
 final class BonusGainFactor implements GainFactor {
 
@@ -57,18 +60,29 @@ final class BonusGainFactor implements GainFactor {
         for (int i = 0; i < indices.length; i++) {
             indices[i] = resolved.get(i);
         }
-        return (call, amount) -> amount * multiplierFor(call, indices);
+        GainAct act = GainAct.of(scope.trackId(), scope.categoryId());
+        return (call, amount) -> amount * multiplierFor(call, indices, act);
     }
 
-    /** The multiplier the player's stats give right now: 1 when nothing can be read. */
-    private static double multiplierFor(@Nonnull GainCall call, @Nonnull int[] indices) {
-        EntityStatMap stats = statsOf(call.ref());
+    /**
+     * The multiplier the player's stats give right now: each resolved stat's total, plus the grants of it scoped to
+     * this gain ({@link ZigOnGainCondition}, read through zc-entity's act term only for a player holding one); 1 when
+     * nothing can be read.
+     */
+    private static double multiplierFor(@Nonnull GainCall call, @Nonnull int[] indices, @Nonnull GainAct act) {
+        Ref<EntityStore> ref = call.ref();
+        EntityStatMap stats = statsOf(ref);
         if (stats == null) {
             return 1.0;
         }
         double points = 0.0;
         for (int index : indices) {
             points += maxOf(stats, index, 0.0);
+        }
+        if (BoundGrants.hasActTerms(ref)) {
+            for (int index : indices) {
+                points += BoundGrants.actPoints(ref.getStore(), ref, index, act);
+            }
         }
         if (points == 0.0) {
             return 1.0;

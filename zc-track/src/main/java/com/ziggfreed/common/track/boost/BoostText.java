@@ -10,8 +10,6 @@ import com.ziggfreed.common.i18n.ContentKeys;
 import com.ziggfreed.common.i18n.Msg;
 import com.ziggfreed.common.loot.claim.Claim;
 import com.ziggfreed.common.track.TrackText;
-import com.ziggfreed.common.track.asset.TrackCategoryAsset;
-import com.ziggfreed.common.track.asset.TrackCategoryConfig;
 
 /**
  * Every word a boost says: its lines are keys in {@code ziggfreedcommon.boost.lang}, a boost is called by its own
@@ -89,12 +87,10 @@ public final class BoostText {
         return tracks.size() + categories.size() > 1 ? line("target.more", first) : first;
     }
 
-    /** A category's own name, else its id. */
+    /** A category's own name, else its id ({@link TrackText#categoryName}, the one reading). */
     @Nonnull
     private static Message categoryName(@Nonnull String categoryId) {
-        TrackCategoryAsset category = TrackCategoryConfig.getInstance().category(categoryId);
-        String key = category == null ? null : category.getTitleKey();
-        return key == null || key.isBlank() ? Msg.raw(categoryId) : ContentKeys.tr(key);
+        return TrackText.categoryName(categoryId);
     }
 
     /**

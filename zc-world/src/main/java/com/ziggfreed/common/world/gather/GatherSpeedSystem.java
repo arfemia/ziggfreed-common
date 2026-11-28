@@ -26,6 +26,7 @@ import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.stats.CeilingTags;
+import com.ziggfreed.common.stats.condition.BoundGrants;
 import com.ziggfreed.common.util.SafeLog;
 import com.ziggfreed.common.world.BlockRuleSystems;
 import com.ziggfreed.common.world.SectionBlockCursor;
@@ -36,7 +37,8 @@ import com.ziggfreed.common.world.placed.PlacedBlockLedger;
  * their {@code GatherSpeed}, each {@code GatherSpeed_<Family>} whose block family holds the block, {@code
  * GatherSpeed_Placed} on a block a player placed (the placed-block ledger's placed-by answer, whatever its guard
  * says), {@code GatherSpeed_TallTree} on a log of a tall tree (the gather rules' {@code TallTree.Logs}), the {@code
- * GatherRhythm} chain's steps and each stat a mod counts for the block ({@link GatherStatSources}), held at the cap
+ * GatherRhythm} chain's steps and each stat a mod counts for the block ({@link GatherStatSources}), each with the
+ * player's grants of it scoped to this break ({@link ZigOnBlockCondition}, a {@link BlockAct}), held at the cap
  * {@code GatherSpeed}'s file names in its {@code ZigCeiling} tag ({@link CeilingTags}; never below
  * {@value #MIN_PERCENT}). The engine's damage is its tool spec's power, so a hit the tool cannot make (a tier it lacks, R625) is 0 and stays 0: speed never breaks a block early. A gather shape
  * that breaks its first block at once ({@link GatherShapes#instantFor}) raises the hit to the block's whole health.
@@ -129,27 +131,31 @@ public final class GatherSpeedSystem extends EntityEventSystem<EntityStore, Dama
         if (stats == null) {
             return 0.0;
         }
-        double sum = GatherReads.max(stats, SPEED_STAT);
         BlockFamilyConfig families = BlockFamilyConfig.getInstance();
         Set<String> held = families.familiesOf(blockId);
+        // The act a grant scoped to a block reads (ZigOnBlock): built only for a player holding one, its two block
+        // reads made only when a knob asks.
+        BlockAct act = !BoundGrants.hasActTerms(ref) ? null : BlockAct.breaking(blockId,
+                pos == null ? null : () -> placed(store, ref, pos),
+                pos == null ? null : () -> tallTree(store, blockId, pos, held));
+        double sum = GatherReads.atAct(store, ref, stats, SPEED_STAT, act);
         for (String family : held) {
-            sum += GatherReads.max(stats, FAMILY_PREFIX + families.displayId(family));
+            sum += GatherReads.atAct(store, ref, stats, FAMILY_PREFIX + families.displayId(family), act);
         }
         for (String stat : GatherStatSources.statsFor(GatherStatSources.SPEED, GatherStatSources.On.BREAK, blockId)) {
-            sum += GatherReads.max(stats, stat);
+            sum += GatherReads.atAct(store, ref, stats, stat, act);
         }
         if (pos != null) {
-            double placed = GatherReads.max(stats, PLACED_STAT);
+            double placed = GatherReads.atAct(store, ref, stats, PLACED_STAT, act);
             if (placed != 0.0 && placed(store, ref, pos)) {
                 sum += placed;
             }
-            double tall = GatherReads.max(stats, TALL_TREE_STAT);
-            if (tall != 0.0 && held.contains(LOG_FAMILY_KEY)
-                    && columnOf(store, blockId, pos) >= GatherRulesConfig.getInstance().rules().tallTreeLogs()) {
+            double tall = GatherReads.atAct(store, ref, stats, TALL_TREE_STAT, act);
+            if (tall != 0.0 && tallTree(store, blockId, pos, held)) {
                 sum += tall;
             }
         }
-        double rhythm = GatherReads.max(stats, RHYTHM_STAT);
+        double rhythm = GatherReads.atAct(store, ref, stats, RHYTHM_STAT, act);
         if (rhythm != 0.0) {
             sum += rhythm * GatherChains.steps(playerId(store, ref), System.currentTimeMillis());
         }
@@ -170,6 +176,17 @@ public final class GatherSpeedSystem extends EntityEventSystem<EntityStore, Dama
         PlayerRef player = store.getComponent(ref, PlayerRef.getComponentType());
         UUID worldId = player == null ? null : player.getWorldUuid();
         return worldId != null && PlacedBlockLedger.getInstance().wasPlaced(worldId, pos.x, pos.y, pos.z);
+    }
+
+    /**
+     * Is the block at {@code pos} a log of a tall tree: in the {@value #LOG_FAMILY} family ({@code held}, its
+     * families) and its column at least the gather rules' {@code TallTree.Logs} tall? The one rule the tall-tree stat
+     * and a grant scoped to a tall tree's logs both read.
+     */
+    static boolean tallTree(@Nonnull Store<EntityStore> store, @Nonnull String blockId, @Nonnull Vector3i pos,
+            @Nonnull Set<String> held) {
+        return held.contains(LOG_FAMILY_KEY)
+                && columnOf(store, blockId, pos) >= GatherRulesConfig.getInstance().rules().tallTreeLogs();
     }
 
     /**

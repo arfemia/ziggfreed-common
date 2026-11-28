@@ -723,7 +723,7 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | `Stat` | `string` | `null` | The native stat raised, by its id (an EntityStatType: Health, Stamina, Mana, or one a pack ships). A stat this server does not have raises nothing. The stat's own ZigGrantFamily tag names the families a world rule may switch this grant off by (Combat on the damage and resistance stats), beside its kind, Stat. |
 | `Add` | `double` | `null` | A flat amount added to the stat's maximum each time the grant is held (a pick taken three times adds it three times). 0 when unauthored. |
 | `Percent` | `double` | `null` | A percent of the stat's base maximum (its asset's Max) added each time the grant is held: 5 on Health with a base of 100 adds 5. It adds as a flat amount, so it never multiplies what gear or an effect adds. 0 when unauthored. |
-| `While` | array of `codecMap` | `null` | Entity conditions every one of which must hold on the grant's holder for it to count (the engine's own, or ZigHolding, ZigFoesNear or one a mod registers), read every tick for a player: a weapon talent counts only while its weapon is in hand. Unauthored, the grant always counts. |
+| `While` | array of `codecMap` | `null` | Entity conditions every one of which must hold on the grant's holder for it to count (the engine's own, or ZigHolding, ZigFoesNear or one a mod registers), read every tick for a player: a weapon talent counts only while its weapon is in hand. An act condition makes it count only at one act, read there: ZigOnHit (a hit against a foe family, a burning foe, a projectile), ZigOnHeal (a heal given), ZigOnGain (a gain on a track), ZigOnBlock (a block broken or placed). Unauthored, the grant always counts. |
 | `HoldSeconds` | `double` | `null` | How long, in seconds, the While conditions must have held without a break before the grant counts (standing still for 2 seconds). Asks nothing of a grant with no While. 0 when unauthored. |
 
 <a id="type-cost"></a>
@@ -897,6 +897,7 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | `Headshot` | `boolean` | `null` | True: only a hit that took its weapon's own Head branch (the interaction's TargetedDamage Head entry: in vanilla, a shortbow's full-draw arrow to the head). False: only one that did not. Either when unauthored. |
 | `WeakSpot` | `boolean` | `null` | True: only a hit the weak-spot step paid as a weak spot. False: only one it did not. Either when unauthored. The step runs after the damage bonuses, so a damage payout never sees it: ask it of a proc's hit, a crit or a lifesteal. |
 | `LaterTarget` | `boolean` | `null` | True: only a hit on a foe past the first one swing struck (the second foe a sweep reaches, and every one after it). False: only the first foe a swing struck. Either when unauthored. A hit with no swing behind it (a projectile's, a damage-over-time tick, an effect's) reads as a first. |
+| `Crit` | `boolean` | `null` | True: only a hit the crit step made a critical hit. False: only one it did not. Either when unauthored. The crit step runs after the damage bonuses and the weak-spot step, so a damage payout never sees it: ask it of a lifesteal, the true multiplier or a proc's hit. |
 
 <a id="field-procasset-ability"></a>
 ### ProcAsset.Ability

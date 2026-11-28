@@ -1,0 +1,20 @@
+{
+  "$Comment": "A first-row node of the sample tree's Swift branch, switched off like the rest of it, showing grants scoped to one act: each of its three ranks costs a point and makes stone break faster (GatherSpeed counting only on a break of a block in the Stone family), raises what is earned on this one track (TrackGain counting only on this track's gains) and adds damage on hits against a burning target (DamageBonus counting only on such a hit, held with any other grant naming the Burning_Foes share to 30 in all). None of the three sits on its stat: the gather step, the gain factor and the damage step each read it at its own act, so no stat of its own is needed for a family of blocks, a track or a kind of foe.",
+  "Enabled": false,
+  "Track": "Zc_Track_Example",
+  "Text": { "TitleKey": "ziggfreedcommon.track.example.tree.rock_lore", "FlavorKey": "ziggfreedcommon.track.example.tree.rock_lore.desc" },
+  "Icon": "Ingredient_Crystal_Blue",
+  "Order": 7,
+  "Branch": "Swift",
+  "Cost": { "Points": 1 },
+  "Repeat": { "Max": 3 },
+  "Grants": [
+    { "Kind": "Stat", "Stat": "GatherSpeed", "Add": 10,
+      "While": [ { "Id": "ZigOnBlock", "On": [ "Break" ], "Blocks": [ "BlockFamily:Stone" ] } ] },
+    { "Kind": "Stat", "Stat": "TrackGain", "Add": 5,
+      "While": [ { "Id": "ZigOnGain", "Tracks": [ "Zc_Track_Example" ] } ] },
+    { "Kind": "Stat", "Stat": "DamageBonus", "Add": 5,
+      "While": [ { "Id": "ZigOnHit", "Target": [ { "Id": "ZigEffectFamily", "Family": "Burning" } ],
+                   "Shared": { "Id": "Burning_Foes", "Max": 30 } } ] }
+  ]
+}

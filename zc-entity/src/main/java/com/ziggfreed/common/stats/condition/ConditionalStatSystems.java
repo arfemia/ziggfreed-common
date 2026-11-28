@@ -31,9 +31,9 @@ import com.ziggfreed.common.stats.StatCarriers;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
- * The four systems behind {@link ConditionalStats}, registered once by {@link ConditionBootstrap} (the system
- * registry is class-keyed): the holder pass, the first-hit record, the swing-order note and the forgetting of an entity
- * that left its store.
+ * The five systems behind {@link ConditionalStats} and {@link BoundGrants}, registered once by
+ * {@link ConditionBootstrap} (the system registry is class-keyed): the holder pass, the first-hit record, the
+ * swing-order note, the hit's target note and the forgetting of an entity that left its store.
  */
 public final class ConditionalStatSystems {
 
@@ -156,6 +156,33 @@ public final class ConditionalStatSystems {
         public void handle(int index, @Nonnull ArchetypeChunk<EntityStore> chunk, @Nonnull Store<EntityStore> store,
                 @Nonnull CommandBuffer<EntityStore> commandBuffer, @Nonnull Damage damage) {
             HitReads.stampSwingOrder(damage);
+        }
+    }
+
+    /**
+     * Notes on each damage the entity it lands on ({@link HitReads#noteTarget}) in the Gather damage group, which runs
+     * before every Filter and Inspect step, so a reader handed only the damage (a bound grant's hit term asking
+     * {@code ZigOnHit}'s target conditions, at the route step, the crit, weak-spot and lifesteal steps or a proc) reads
+     * the target the step itself is handed. One meta write a damage.
+     */
+    public static final class HitTargetStamp extends DamageEventSystem {
+
+        @Nonnull
+        @Override
+        public SystemGroup<EntityStore> getGroup() {
+            return DamageModule.get().getGatherDamageGroup();
+        }
+
+        @Nullable
+        @Override
+        public Query<EntityStore> getQuery() {
+            return Query.any();
+        }
+
+        @Override
+        public void handle(int index, @Nonnull ArchetypeChunk<EntityStore> chunk, @Nonnull Store<EntityStore> store,
+                @Nonnull CommandBuffer<EntityStore> commandBuffer, @Nonnull Damage damage) {
+            HitReads.noteTarget(damage, chunk.getReferenceTo(index));
         }
     }
 

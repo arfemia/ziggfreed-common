@@ -14,6 +14,7 @@ import com.ziggfreed.common.grant.Grant;
 import com.ziggfreed.common.grant.StatGrant;
 import com.ziggfreed.common.i18n.LangCatalog;
 import com.ziggfreed.common.i18n.Msg;
+import com.ziggfreed.common.stats.condition.ActConditions;
 
 /**
  * What a pick's grants give, as the lines a tree page lists. A {@code Stat} grant's amount reads on the stat's own
@@ -68,19 +69,30 @@ public final class TreeGrants {
         return out;
     }
 
-    /** A stat grant's flat part and its percent part, each a line when it moves the stat. */
+    /**
+     * A stat grant's flat part and its percent part, each a line when it moves the stat; a grant scoped to an act
+     * (zc-entity's {@code ActCondition}: on hits against Undead, on what you earn toward one track) reads its act's words
+     * after the amount, so its line never claims a bonus that counts everywhere.
+     */
     @Nonnull
     private static List<Message> statLines(@Nonnull StatGrant grant) {
         List<Message> out = new ArrayList<>(2);
+        Message act = ActConditions.words(grant.whileConditions());
         if (grant.add() != 0.0) {
-            out.add(statLine(grant.stat(), TreeText.line(grant.add() > 0 ? "grant.amount.more" : "grant.amount.less",
-                    Math.abs(grant.add()))));
+            out.add(scoped(statLine(grant.stat(), TreeText.line(grant.add() > 0 ? "grant.amount.more"
+                    : "grant.amount.less", Math.abs(grant.add()))), act));
         }
         if (grant.percent() != 0.0) {
-            out.add(statLine(grant.stat(), TreeText.line(grant.percent() > 0
-                    ? "grant.amount.more.percent" : "grant.amount.less.percent", Math.abs(grant.percent()))));
+            out.add(scoped(statLine(grant.stat(), TreeText.line(grant.percent() > 0
+                    ? "grant.amount.more.percent" : "grant.amount.less.percent", Math.abs(grant.percent()))), act));
         }
         return out;
+    }
+
+    /** {@code line} followed by the act it counts on, when it has one. */
+    @Nonnull
+    private static Message scoped(@Nonnull Message line, @Nullable Message act) {
+        return act == null ? line : TreeText.line("grant.act", line, act);
     }
 
     /**

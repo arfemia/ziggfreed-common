@@ -361,8 +361,11 @@ public final class GearSetAsset implements JsonAssetWithMap<String, DefaultAsset
                 .documentation("Entity conditions every one of which must hold on the wearer for this tier's "
                         + "StatModifiers to count, read every tick for a player (ZigHolding with Items names a weapon: "
                         + "a set's bonus to one weapon kind, worn as armor, counts only while that weapon is in "
-                        + "hand). The tier's look, badge and notice follow its pieces alone. A bound tier never "
-                        + "merges with a joined set's tier. Unauthored, the tier's stats count while it holds.").add()
+                        + "hand). An act condition makes them count only at one act (ZigOnHit against a foe family, "
+                        + "ZigOnGain on a track's gains, ZigOnBlock on a family of blocks), so a piece carries a "
+                        + "bonus its own item's StatModifiers cannot. The tier's look, badge and notice follow its "
+                        + "pieces alone. A bound tier never merges with a joined set's tier. Unauthored, the tier's "
+                        + "stats count while it holds.").add()
                 .append(new KeyedCodec<>("HoldSeconds", Codec.DOUBLE, false),
                         (o, v) -> o.holdSeconds = v, o -> o.holdSeconds)
                 .metadata(EditorSchema.defaultValue(0.0))

@@ -23,6 +23,7 @@ import com.hypixel.hytale.server.core.modules.entitystats.EntityStatValue;
 import com.hypixel.hytale.server.core.modules.entitystats.modifier.Modifier;
 import com.hypixel.hytale.server.core.modules.entitystats.modifier.StaticModifier;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.ziggfreed.common.health.HealthUtil;
 import com.ziggfreed.common.stats.StatIndexCache;
 import com.ziggfreed.common.stats.damage.TypedDamageBonuses;
 import com.ziggfreed.common.util.SafeLog;
@@ -68,8 +69,20 @@ import com.ziggfreed.common.util.SafeLog;
  * the holder's own state, the ones that are not hit-aware, so a weapon swap never restarts a stand; a list of hit-aware
  * conditions alone measures it over the whole list as the pass reads it.
  *
+ * <p><b>The act term</b> ({@link #actPoints}). A modifier whose conditions name an {@link ActCondition} counts only at
+ * the act it names (a heal given, a gain on one track, a block broken or placed), never as its holder stands: its
+ * act condition never holds on the pass, so it is never on, and the reader of its stat at that act (zc-core's healing
+ * applier through the installed healing term, zc-track's gain factor, zc-world's gather steps) adds its amount when
+ * every one of its conditions holds there ({@link ActConditions#holdsOnAct}: the act condition asked of the act, every
+ * other as the pass reads it). {@code ZigOnHit} is the act condition of a hit, read through the hit term above. As on a
+ * hit, only an additive amount on the maximum counts, held long enough. The modifiers whose act condition names one
+ * {@link ActShare} pay together at most its {@code Max} on one act or hit, the smallest written winning; every other
+ * amount adds whole. An act-scoped modifier with no hold costs the holder pass nothing: it is passed over.
+ *
  * <p><b>Cost.</b> A hit by an entity with no hit-aware bound modifier costs each reader one map read; otherwise each
  * reader walks that entity's hit-aware modifiers (a handful) and asks the conditions only of an off one on its stat.
+ * An act read the same: one map read for an entity with no act-scoped modifier, else a walk of its act-scoped ones,
+ * an int compare each, the conditions asked only of one on the read stat.
  * The pass reads each distinct condition list once (a pick's grants share theirs), {@code ZigHolding} answers from its
  * per-item memo, a {@code ZigFoesNear} or {@code ZigPlayersNear} answers from a per-entity memo read again every
  * {@code ConditionalStats.EVALUATE_EVERY_NANOS} (the conditional pass's own cadence, so a crowd talent walks who is
@@ -142,6 +155,11 @@ public final class BoundGrants {
         final Condition[] conditions;
         /** Whether a condition of its list can answer a hit ({@link HitAwareCondition}). */
         final boolean hitAware;
+        /** Whether its list names an act condition, so it counts only at that act and is never on ({@link ActCondition}). */
+        final boolean actAware;
+        /** The share its act condition names, or null: its amount is held with the share's others to one Max. */
+        @Nullable
+        final ActShare share;
         /** How long its conditions must have held before it counts, in seconds (0: at once). */
         final double holdSeconds;
         boolean on;
@@ -161,6 +179,8 @@ public final class BoundGrants {
             this.modifier = modifier;
             this.conditions = conditions;
             this.hitAware = HitAwareCondition.anyIn(conditions);
+            this.actAware = ActConditions.isActScoped(conditions);
+            this.share = ActConditions.shareOf(conditions);
             this.holdSeconds = Double.isFinite(holdSeconds) ? Math.max(0.0, holdSeconds) : 0.0;
         }
 
@@ -189,6 +209,51 @@ public final class BoundGrants {
         boolean paysOnHit(long nanos) {
             return !on && hitAware && additiveOnMax() && heldBy(nanos);
         }
+
+        /** May an act at {@code nanos} pay it: off, act-scoped, additive on the maximum, and held long enough? */
+        boolean paysOnAct(long nanos) {
+            return !on && actAware && additiveOnMax() && heldBy(nanos);
+        }
+    }
+
+    /**
+     * What a reader adds up on one hit or act: the amounts outside any share, and each share's sum with the smallest
+     * {@code Max} its modifiers wrote ({@link ActShare}).
+     */
+    static final class Tally {
+        private double free;
+        @Nullable
+        private Map<String, double[]> shares;
+
+        void add(@Nonnull Entry entry, double amount) {
+            String key = entry.share == null ? null : entry.share.key();
+            if (key == null) {
+                free += amount;
+                return;
+            }
+            if (shares == null) {
+                shares = new HashMap<>(4);
+            }
+            double[] share = shares.computeIfAbsent(key, k -> new double[] {0.0, Double.POSITIVE_INFINITY});
+            share[0] += amount;
+            share[1] = Math.min(share[1], entry.share.max());
+        }
+
+        double total() {
+            double total = free;
+            if (shares != null) {
+                for (double[] share : shares.values()) {
+                    total += Math.min(share[0], share[1]);
+                }
+            }
+            return total;
+        }
+    }
+
+    /** Does a condition list hold on the act being read? */
+    @FunctionalInterface
+    interface ActHolds {
+        boolean holds(@Nonnull Condition[] conditions);
     }
 
     /** Which stats a hit's reader adds up: the stat at {@code stat}, id {@code statId}. */
@@ -208,6 +273,9 @@ public final class BoundGrants {
 
     /** Each entity's hit-aware bound modifiers, every owner's, the ones a hit's reader walks; absent for none. */
     private static final Map<Ref<EntityStore>, List<Entry>> HIT_AWARE = new ConcurrentHashMap<>();
+
+    /** Each entity's act-scoped bound modifiers, every owner's, the ones an act's reader walks; absent for none. */
+    private static final Map<Ref<EntityStore>, List<Entry>> ACT_AWARE = new ConcurrentHashMap<>();
 
     /** Entities whose saved bound modifiers were swept this session. */
     private static final Map<Ref<EntityStore>, Boolean> SWEPT = new ConcurrentHashMap<>();
@@ -294,15 +362,19 @@ public final class BoundGrants {
         indexHitAware(ref, BY_REF.get(ref));
     }
 
-    /** Keep {@link #HIT_AWARE} in step with the entity's modifiers. */
+    /** Keep {@link #HIT_AWARE} and {@link #ACT_AWARE} in step with the entity's modifiers. */
     private static void indexHitAware(@Nonnull Ref<EntityStore> ref,
             @Nullable Map<String, Map<String, Entry>> owners) {
         List<Entry> hitAware = new ArrayList<>();
+        List<Entry> actAware = new ArrayList<>();
         if (owners != null) {
             for (Map<String, Entry> entries : owners.values()) {
                 for (Entry entry : entries.values()) {
                     if (entry.hitAware) {
                         hitAware.add(entry);
+                    }
+                    if (entry.actAware) {
+                        actAware.add(entry);
                     }
                 }
             }
@@ -311,6 +383,11 @@ public final class BoundGrants {
             HIT_AWARE.remove(ref);
         } else {
             HIT_AWARE.put(ref, List.copyOf(hitAware));
+        }
+        if (actAware.isEmpty()) {
+            ACT_AWARE.remove(ref);
+        } else {
+            ACT_AWARE.put(ref, List.copyOf(actAware));
         }
     }
 
@@ -326,6 +403,93 @@ public final class BoundGrants {
      */
     public static boolean hasHitTerms(@Nullable Ref<EntityStore> ref) {
         return ref != null && HIT_AWARE.containsKey(ref);
+    }
+
+    /**
+     * Whether the entity at {@code ref} holds a bound modifier an act may pay ({@link #actPoints}): one whose
+     * conditions name an {@link ActCondition}. One map read: what an act's reader asks before it builds the act.
+     */
+    public static boolean hasActTerms(@Nullable Ref<EntityStore> ref) {
+        return ref != null && ACT_AWARE.containsKey(ref);
+    }
+
+    /**
+     * What the bound modifiers of the entity at {@code ref} scoped to an act add to the stat at {@code stat} on
+     * {@code act}, an act it does: the sum of each additive amount on the stat's maximum that is off (an act-scoped
+     * one always is), held long enough, whose conditions all hold there (each {@link ActCondition} asked of the act,
+     * every other as the pass reads it, {@link ActConditions#holdsOnAct}), a share's amounts held to its {@code Max}.
+     * 0 for an entity with none, for {@link StatIndexCache#UNRESOLVED}, or when anything throws. The act's own thread
+     * (the world thread for a heal, a gain or a block).
+     */
+    public static double actPoints(@Nullable ComponentAccessor<EntityStore> accessor, @Nullable Ref<EntityStore> ref,
+            int stat, @Nonnull Act act) {
+        List<Entry> entries = ref == null ? null : ACT_AWARE.get(ref);
+        if (entries == null || stat == StatIndexCache.UNRESOLVED || !anyOn(entries, stat)) {
+            return 0.0;
+        }
+        try {
+            long nanos = System.nanoTime();
+            Instant now = accessor == null ? Instant.now() : ConditionalStats.now(accessor);
+            return actSum(entries, stat, conditions -> ActConditions.holdsOnAct(accessor, ref, conditions, act, now,
+                    condition -> accessor != null && holdsNow(accessor, ref, condition, now, nanos)), nanos);
+        } catch (Throwable t) {
+            return 0.0;
+        }
+    }
+
+    /** {@link #actPoints(ComponentAccessor, Ref, int, Act)} for a stat id; 0 for one not loaded. */
+    public static double actPoints(@Nullable ComponentAccessor<EntityStore> accessor, @Nullable Ref<EntityStore> ref,
+            @Nonnull String statId, @Nonnull Act act) {
+        if (ref == null || !ACT_AWARE.containsKey(ref)) {
+            return 0.0;
+        }
+        return actPoints(accessor, ref, StatIndexCache.resolveCurrent(statId), act);
+    }
+
+    /**
+     * Does one of {@code entries} sit on the stat at {@code stat}? The act term's first read, int compares alone, so
+     * a stat no act-scoped grant raises costs no clock, no condition and no allocation.
+     */
+    private static boolean anyOn(@Nonnull List<Entry> entries, int stat) {
+        for (Entry entry : entries) {
+            if (entry.stat == stat) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * The act term over {@code entries}: each one an act may pay ({@link Entry#paysOnAct}) on the stat at
+     * {@code stat}, its conditions asked last through {@code holds}, a share's amounts held to its {@code Max}. Pure over
+     * the entries and the read.
+     */
+    static double actSum(@Nonnull List<Entry> entries, int stat, @Nonnull ActHolds holds, long nanos) {
+        Tally tally = new Tally();
+        for (Entry entry : entries) {
+            if (entry.stat != stat || !entry.paysOnAct(nanos) || !holds.holds(entry.conditions)) {
+                continue;
+            }
+            float amount = entry.modifier.getAmount();
+            if (Float.isFinite(amount)) {
+                tally.add(entry, amount);
+            }
+        }
+        return tally.total();
+    }
+
+    /**
+     * The healing term's bound half: what the healer's grants of {@code HealingPower} scoped to a heal
+     * ({@link ZigOnHealCondition}) add on this heal of {@code target} ({@link HealAct}), whole percent points beside
+     * the stat. 0 for no healer or one with no act-scoped modifier. Never throws.
+     */
+    public static double healPoints(@Nonnull ComponentAccessor<EntityStore> accessor,
+            @Nullable Ref<EntityStore> healer, @Nonnull Ref<EntityStore> target) {
+        if (healer == null || !ACT_AWARE.containsKey(healer)) {
+            return 0.0;
+        }
+        return actPoints(accessor, healer, HealthUtil.HEALING_POWER_STAT,
+                new HealAct(target, Nearby.same(healer, target)));
     }
 
     /**
@@ -374,6 +538,8 @@ public final class BoundGrants {
         }
         try {
             long nanos = System.nanoTime();
+            // The step is handed the target: noted again, so a target read on this hit agrees with it.
+            HitReads.noteTarget(damage, target);
             return hitSum(entries,
                     (index, statId) -> TypedDamageBonuses.countsOn(accessor, attacker, damage, causeId, statId),
                     holdsOn(accessor, attacker, damage, nanos), nanos);
@@ -446,17 +612,17 @@ public final class BoundGrants {
 
     /** {@link #hitSum(List, HitLine, HitHolds)} on a hit at {@code nanos}, the pass's clock. */
     static double hitSum(@Nonnull List<Entry> entries, @Nonnull HitLine line, @Nonnull HitHolds holds, long nanos) {
-        double sum = 0.0;
+        Tally tally = new Tally();
         for (Entry entry : entries) {
             if (!entry.paysOnHit(nanos) || !line.counts(entry.stat, entry.statId) || !holds.holds(entry.conditions)) {
                 continue;
             }
             float amount = entry.modifier.getAmount();
             if (Float.isFinite(amount)) {
-                sum += amount;
+                tally.add(entry, amount);
             }
         }
-        return sum;
+        return tally.total();
     }
 
     /**
@@ -623,6 +789,10 @@ public final class BoundGrants {
         Map<Condition[], ListRead> read = new IdentityHashMap<>();
         for (Map<String, Entry> entries : owners.values()) {
             for (Entry entry : entries.values()) {
+                if (entry.actAware && entry.holdSeconds <= 0.0) {
+                    // Scoped to an act: never on, and no stand to measure, so the pass has nothing to read.
+                    continue;
+                }
                 ListRead list = read.get(entry.conditions);
                 if (list == null) {
                     list = readList(accessor, ref, entry.conditions, now, nanos);
@@ -648,8 +818,8 @@ public final class BoundGrants {
 
     /**
      * One list as the pass reads it: {@code rest}, whether its conditions on the holder's own state (every one that is
-     * not hit-aware) hold, and {@code all}, whether every one does; for a list of hit-aware conditions alone both are
-     * the whole list's answer. The hit-aware ones are asked only when the rest hold.
+     * neither hit-aware nor an act condition) hold, and {@code all}, whether every one does; for a list of hit-aware
+     * and act conditions alone both are the whole list's answer. Those are asked only when the rest hold.
      */
     @Nonnull
     private static ListRead readList(@Nonnull ComponentAccessor<EntityStore> accessor, @Nonnull Ref<EntityStore> ref,
@@ -659,7 +829,7 @@ public final class BoundGrants {
         }
         boolean anyRest = false;
         for (Condition condition : conditions) {
-            if (condition == null || condition instanceof HitAwareCondition) {
+            if (condition == null || answersAnAct(condition)) {
                 continue;
             }
             anyRest = true;
@@ -669,12 +839,17 @@ public final class BoundGrants {
         }
         boolean all = true;
         for (Condition condition : conditions) {
-            if (condition instanceof HitAwareCondition && !holdsNow(accessor, ref, condition, now, nanos)) {
+            if (answersAnAct(condition) && !holdsNow(accessor, ref, condition, now, nanos)) {
                 all = false;
                 break;
             }
         }
         return new ListRead(anyRest || all, all);
+    }
+
+    /** Does {@code condition} answer a hit or an act, rather than the holder's own state alone? */
+    private static boolean answersAnAct(@Nullable Condition condition) {
+        return condition instanceof HitAwareCondition || condition instanceof ActCondition;
     }
 
     /**
@@ -740,6 +915,7 @@ public final class BoundGrants {
     public static void forget(@Nonnull Ref<EntityStore> ref) {
         BY_REF.remove(ref);
         HIT_AWARE.remove(ref);
+        ACT_AWARE.remove(ref);
         SWEPT.remove(ref);
         SPATIAL.remove(ref);
     }
@@ -748,6 +924,7 @@ public final class BoundGrants {
     public static void clear() {
         BY_REF.clear();
         HIT_AWARE.clear();
+        ACT_AWARE.clear();
         SWEPT.clear();
         SPATIAL.clear();
     }

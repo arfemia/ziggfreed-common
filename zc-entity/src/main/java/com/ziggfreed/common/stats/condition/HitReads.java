@@ -27,12 +27,14 @@ import com.hypixel.hytale.server.core.modules.interaction.interaction.config.ser
 import com.hypixel.hytale.server.core.modules.interaction.interaction.config.server.combat.DamageClass;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.damage.HitTags;
+import com.ziggfreed.common.damage.onhit.Crits;
 import com.ziggfreed.common.damage.weakspot.WeakSpots;
 
 /**
  * The reads a conditional stat's {@code Hit} group asks of one hit ({@link ConditionalStatAsset.Hit}): the first hit,
  * the target's lock, distance and height, the hit's class, projectile, damage-over-time, the weapon's own head
- * branch ({@link WeakSpots#headBranch}), whether the weak-spot step paid it ({@link WeakSpots#isWeakSpot}) and whether
+ * branch ({@link WeakSpots#headBranch}), whether the weak-spot step paid it ({@link WeakSpots#isWeakSpot}), whether the
+ * crit step made it a critical hit ({@link Crits#isCrit}) and whether
  * its swing struck a foe before this one (the engine's own count of a swing's hits, noted before the engine counts
  * this one, {@link #stampSwingOrder}). A proc's {@code Hit} group (zc-track's {@code proc/}) asks the same reads.
  * All but the class, the swing's order and the
@@ -72,6 +74,8 @@ public final class HitReads {
         static final MetaKey<Integer> SWING_ORDER = Damage.META_REGISTRY.registerMetaObject();
         /** The class the attacker's tag gave this damage, looked up once ({@code ""} for none). */
         static final MetaKey<String> TAGGED_CLASS = Damage.META_REGISTRY.registerMetaObject();
+        /** The entity the damage lands on, noted as it enters the pipeline ({@link #noteTarget}). */
+        static final MetaKey<Ref<EntityStore>> TARGET = Damage.META_REGISTRY.registerMetaObject();
     }
 
     private HitReads() {
@@ -94,6 +98,36 @@ public final class HitReads {
             }
         } catch (Throwable ignored) {
             // A meta store that cannot be read or written: the hit reads as a swing's first.
+        }
+    }
+
+    /**
+     * Note on {@code damage} the entity it lands on, so a reader of the hit that is handed only the damage (a bound
+     * grant's hit term, an act condition asking the hit's target) reads the same target the damage step does: the
+     * library notes it as the damage enters the pipeline ({@code ConditionalStatSystems.HitTargetStamp}, the Gather
+     * group, before every Filter and Inspect step), each time the engine hands the damage to an entity. Never throws.
+     */
+    public static void noteTarget(@Nonnull Damage damage, @Nullable Ref<EntityStore> target) {
+        if (target == null) {
+            return;
+        }
+        try {
+            damage.putMetaObject(Meta.TARGET, target);
+        } catch (Throwable ignored) {
+            // A meta store that cannot be written: the hit reads as one with no known target.
+        }
+    }
+
+    /**
+     * The entity {@code damage} lands on, as noted when it entered the pipeline ({@link #noteTarget}); null for a
+     * damage no pipeline step has seen (a tooltip's sample). Never throws.
+     */
+    @Nullable
+    public static Ref<EntityStore> targetOf(@Nonnull Damage damage) {
+        try {
+            return damage.getIfPresentMetaObject(Meta.TARGET);
+        } catch (Throwable t) {
+            return null;
         }
     }
 
@@ -130,6 +164,9 @@ public final class HitReads {
             return false;
         }
         if (hit.weakSpot() != null && hit.weakSpot() != WeakSpots.isWeakSpot(damage)) {
+            return false;
+        }
+        if (hit.crit() != null && hit.crit() != Crits.isCrit(damage)) {
             return false;
         }
         if (hit.laterTarget() != null && hit.laterTarget() != decide(accessor, damage, target).later) {

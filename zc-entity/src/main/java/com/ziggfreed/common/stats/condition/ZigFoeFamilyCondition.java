@@ -1,6 +1,9 @@
 package com.ziggfreed.common.stats.condition;
 
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -13,10 +16,13 @@ import com.hypixel.hytale.codec.KeyedCodec;
 import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.hypixel.hytale.component.ComponentAccessor;
 import com.hypixel.hytale.component.Ref;
+import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.modules.entity.condition.Condition;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.entities.NPCEntity;
 import com.ziggfreed.common.asset.EditorSchema;
+import com.ziggfreed.common.i18n.LangCatalog;
+import com.ziggfreed.common.i18n.Msg;
 
 /**
  * An entity condition: is the entity a creature of a foe family, a member of any of the game's own NPC groups
@@ -35,7 +41,7 @@ import com.ziggfreed.common.asset.EditorSchema;
  * { "Id": "ZigFoeFamily", "Groups": [ "Zig_Foe_Undead" ] }
  * }</pre>
  */
-public final class ZigFoeFamilyCondition extends Condition {
+public final class ZigFoeFamilyCondition extends Condition implements ActWords.Described {
 
     /** The authored {@code "Id"} name. */
     public static final String TYPE_NAME = "ZigFoeFamily";
@@ -104,6 +110,36 @@ public final class ZigFoeFamilyCondition extends Condition {
         } catch (Throwable t) {
             return false;
         }
+    }
+
+    /** The groups as written, trimmed, blanks dropped. */
+    @Nonnull
+    public List<String> groupIds() {
+        List<String> out = new ArrayList<>();
+        if (groups != null) {
+            for (String group : groups) {
+                if (group != null && !group.isBlank()) {
+                    out.add(group.trim());
+                }
+            }
+        }
+        return out;
+    }
+
+    /**
+     * As an act's target: each group's own line ({@code ziggfreedcommon.act.foe.<group>}, "Undead"), else the plain one
+     * naming its id, joined by "or", turned around by Inverse.
+     */
+    @Nonnull
+    @Override
+    public Message words() {
+        List<Message> names = new ArrayList<>();
+        for (String id : groupIds()) {
+            String key = ActWords.PREFIX + "foe." + id.toLowerCase(Locale.ROOT);
+            names.add(LangCatalog.has(key) ? Msg.key(key) : ActWords.line("foe.other", id));
+        }
+        Message words = names.isEmpty() ? ActWords.line("target.other") : ActWords.either(names);
+        return inverse ? ActWords.not(words) : words;
     }
 
     /** Is the role {@code role} in the group at {@code groupIndex} (not found: no)? */

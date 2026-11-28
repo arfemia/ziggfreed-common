@@ -16,6 +16,7 @@ import com.hypixel.hytale.server.core.modules.entitystats.EntityStatValue;
 import com.hypixel.hytale.server.core.modules.entitystats.EntityStatsModule;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.stats.StatIndexCache;
+import com.ziggfreed.common.stats.condition.BoundGrants;
 
 /**
  * The reads every gather step shares: a stat's folded maximum (the substrate every percent stat of the family
@@ -56,6 +57,22 @@ final class GatherReads {
         }
         double max = value.getMax();
         return Double.isFinite(max) ? max : 0.0;
+    }
+
+    /**
+     * {@code statId}'s folded maximum on {@code stats} ({@link #max}) plus what the player's grants of it scoped to
+     * {@code act} add there ({@link ZigOnBlockCondition}, zc-entity's act term): the one read every gather step makes
+     * of a stat at a block, so a family's bonus bound to the act reads beside the stat. {@link #max} alone for no act
+     * or a player holding no act-scoped grant (one map read).
+     */
+    static double atAct(@Nonnull ComponentAccessor<EntityStore> store, @Nullable Ref<EntityStore> ref,
+            @Nullable EntityStatMap stats, @Nullable String statId, @Nullable BlockAct act) {
+        double base = max(stats, statId);
+        if (act == null || statId == null || stats == null || !BoundGrants.hasActTerms(ref)) {
+            return base;
+        }
+        double bound = BoundGrants.actPoints(store, ref, statId, act);
+        return Double.isFinite(bound) ? base + bound : base;
     }
 
     /** One draw: true with {@code percent} in a hundred, never at or below 0, always at or above 100. */

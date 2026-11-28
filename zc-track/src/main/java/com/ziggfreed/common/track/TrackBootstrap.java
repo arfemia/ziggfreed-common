@@ -19,6 +19,7 @@ import com.hypixel.hytale.server.core.event.events.player.AddPlayerToWorldEvent;
 import com.hypixel.hytale.server.core.event.events.player.PlayerDisconnectEvent;
 import com.hypixel.hytale.server.core.event.events.player.PlayerReadyEvent;
 import com.hypixel.hytale.server.core.event.events.player.RemovedPlayerFromWorldEvent;
+import com.hypixel.hytale.server.core.modules.entity.condition.Condition;
 import com.hypixel.hytale.server.core.modules.entitystats.asset.EntityStatType;
 import com.hypixel.hytale.server.core.modules.interaction.interaction.config.Interaction;
 import com.hypixel.hytale.server.core.plugin.JavaPlugin;
@@ -42,6 +43,7 @@ import com.ziggfreed.common.track.command.ZigTrackCommand;
 import com.ziggfreed.common.track.gain.ActivityWatch;
 import com.ziggfreed.common.track.gain.GainPlans;
 import com.ziggfreed.common.track.gain.TrackSettingsAsset;
+import com.ziggfreed.common.track.gain.ZigOnGainCondition;
 import com.ziggfreed.common.track.lamp.TrackLampRewardKind;
 import com.ziggfreed.common.track.lamp.ZigTrackLampInteraction;
 import com.ziggfreed.common.track.pick.PickClaims;
@@ -78,7 +80,7 @@ import com.ziggfreed.common.usegate.ItemLevelTags;
 /**
  * Registers the track module at library setup, called once from the wiring root's {@code setup()}: the
  * per-player record and the connect hook that attaches it, the readings, the Track and Pick reward kinds and how they
- * read, the native {@code ZigTrack} reward Type,
+ * read, the native {@code ZigTrack} reward Type, the {@code ZigOnGain} act condition,
  * how the two track objective kinds name their targets, the editor's list of tracks, the settle at every ready,
  * the {@code /zigtrack} family and the once-at-boot log of broken track files; the native {@code ZigTrackRules}
  * gameplay config group, the track sources' reaction on the produced moments, the gain plans' epoch hooks, the
@@ -106,6 +108,7 @@ public final class TrackBootstrap {
         TrackComponent.install(plugin);
         registerVocabulary();
         registerNativeReward(plugin);
+        registerNativeCondition(plugin);
         registerNativeWorldRules(plugin);
         registerHooks(plugin);
         registerGrowth(plugin);
@@ -269,6 +272,16 @@ public final class TrackBootstrap {
         // The lamp's Type, into the engine's own interaction codec, so an item's chain opens a lamp's picker.
         plugin.getCodecRegistry(Interaction.CODEC).register(ZigTrackLampInteraction.TYPE_NAME,
                 ZigTrackLampInteraction.class, ZigTrackLampInteraction.getCODEC());
+    }
+
+    /**
+     * The act condition of a gain ({@code ZigOnGain}), into the engine's own entity condition codec before any grant
+     * decodes, so a grant scoped to one track's gains is authored inline in its {@code While}. Not guarded: a failed
+     * registration throws here, at setup (R700).
+     */
+    private static void registerNativeCondition(@Nonnull JavaPlugin plugin) {
+        plugin.getCodecRegistry(Condition.CODEC).register(ZigOnGainCondition.TYPE_NAME, ZigOnGainCondition.class,
+                ZigOnGainCondition.codec());
     }
 
     /** The hooks and the {@code /zigtrack} family. Not guarded: a failed registration throws here, at setup. */

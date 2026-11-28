@@ -28,6 +28,7 @@ import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.stats.CeilingTags;
+import com.ziggfreed.common.stats.condition.BoundGrants;
 import com.ziggfreed.common.util.SafeLog;
 import com.ziggfreed.common.world.BlockRuleSystems;
 import com.ziggfreed.common.world.SectionBlockCursor;
@@ -37,7 +38,8 @@ import com.ziggfreed.common.world.placed.PlacedBlockLedger;
  * The thrift step: with {@code BuildThrift} in a hundred, plus each {@code BuildThrift_<Family>} whose block family
  * holds the block, {@code BuildThrift_Shaped} on a shaped placement of either half, {@code BuildThrift_Straight} on
  * one continuing a straight run and {@code BuildThrift_Flow} on one in the flow after a run
- * ({@link RecentPlacements.Shape}), held at the cap
+ * ({@link RecentPlacements.Shape}), each with the placer's grants of it scoped to this placement
+ * ({@link ZigOnBlockCondition}, a {@link BlockAct}), held at the cap
  * {@code BuildThrift}'s file names in its {@code ZigCeiling} tag ({@link CeilingTags}), a block a player places is
  * not used up: the engine's own place event is told not
  * to take it ({@code PlaceBlockEvent.setConsumeItem}). Only a block the {@value #ELIGIBLE_FAMILY} family holds is
@@ -138,7 +140,10 @@ public final class ThriftSystem extends EntityEventSystem<EntityStore, PlaceBloc
         if (placed == null || canLoseSupport(placed, overridesPlacement(store, ref))) {
             return false;
         }
-        return GatherReads.roll(percentFor(GatherReads.stats(store, ref), blockId, shape));
+        // The act a grant scoped to a placement reads (ZigOnBlock): built only for a player holding one.
+        BlockAct act = BoundGrants.hasActTerms(ref) ? BlockAct.placing(blockId, shape) : null;
+        return GatherReads.roll(sum(store, ref, GatherReads.stats(store, ref), blockId, shape.shaped(),
+                shape.straight(), shape.flowing(), act));
     }
 
     /**
@@ -207,7 +212,7 @@ public final class ThriftSystem extends EntityEventSystem<EntityStore, PlaceBloc
      * halves the caller does not tell apart: {@code BuildThrift_Shaped} when it is shaped, neither half's own stat.
      */
     public static double percentFor(@Nullable EntityStatMap stats, @Nonnull String blockId, boolean shaped) {
-        return sum(stats, blockId, shaped, false, false);
+        return sum(null, null, stats, blockId, shaped, false, false, null);
     }
 
     /**
@@ -217,28 +222,40 @@ public final class ThriftSystem extends EntityEventSystem<EntityStore, PlaceBloc
      */
     public static double percentFor(@Nullable EntityStatMap stats, @Nonnull String blockId,
             @Nonnull RecentPlacements.Shape shape) {
-        return sum(stats, blockId, shape.shaped(), shape.straight(), shape.flowing());
+        return sum(null, null, stats, blockId, shape.shaped(), shape.straight(), shape.flowing(), null);
     }
 
-    private static double sum(@Nullable EntityStatMap stats, @Nonnull String blockId, boolean shaped,
-            boolean straight, boolean flowing) {
+    /**
+     * The sum, held at the cap: each stat read with the placer's grants of it scoped to {@code act}
+     * ({@link GatherReads#atAct}; none with no act, the public readings above, which name no placer).
+     */
+    private static double sum(@Nullable Store<EntityStore> store, @Nullable Ref<EntityStore> ref,
+            @Nullable EntityStatMap stats, @Nonnull String blockId, boolean shaped, boolean straight, boolean flowing,
+            @Nullable BlockAct act) {
         if (stats == null) {
             return 0.0;
         }
-        double sum = GatherReads.max(stats, THRIFT_STAT);
+        double sum = read(store, ref, stats, THRIFT_STAT, act);
         BlockFamilyConfig families = BlockFamilyConfig.getInstance();
         for (String family : families.familiesOf(blockId)) {
-            sum += GatherReads.max(stats, FAMILY_PREFIX + families.displayId(family));
+            sum += read(store, ref, stats, FAMILY_PREFIX + families.displayId(family), act);
         }
         if (shaped) {
-            sum += GatherReads.max(stats, SHAPED_STAT);
+            sum += read(store, ref, stats, SHAPED_STAT, act);
         }
         if (straight) {
-            sum += GatherReads.max(stats, STRAIGHT_STAT);
+            sum += read(store, ref, stats, STRAIGHT_STAT, act);
         }
         if (flowing) {
-            sum += GatherReads.max(stats, FLOW_STAT);
+            sum += read(store, ref, stats, FLOW_STAT, act);
         }
         return Math.max(0.0, Math.min(CeilingTags.ceilingOf(THRIFT_STAT, FALLBACK_CEILING), sum));
+    }
+
+    /** One stat at the placement: with its act-scoped grants when there is an act and a store to read them on. */
+    private static double read(@Nullable Store<EntityStore> store, @Nullable Ref<EntityStore> ref,
+            @Nonnull EntityStatMap stats, @Nonnull String statId, @Nullable BlockAct act) {
+        return store == null || act == null ? GatherReads.max(stats, statId)
+                : GatherReads.atAct(store, ref, stats, statId, act);
     }
 }

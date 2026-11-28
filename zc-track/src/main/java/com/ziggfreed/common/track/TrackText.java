@@ -10,6 +10,8 @@ import com.ziggfreed.common.i18n.Msg;
 import com.ziggfreed.common.loot.claim.Claim;
 import com.ziggfreed.common.text.ContentTextAsset;
 import com.ziggfreed.common.track.asset.TrackAsset;
+import com.ziggfreed.common.track.asset.TrackCategoryAsset;
+import com.ziggfreed.common.track.asset.TrackCategoryConfig;
 import com.ziggfreed.common.track.asset.TrackConfig;
 import com.ziggfreed.common.track.curve.CurveTable;
 import com.ziggfreed.common.track.pick.PickOptionAsset;
@@ -57,6 +59,14 @@ public final class TrackText {
         }
         TrackAsset track = TrackConfig.getInstance().resolve(trackId.trim());
         return track == null ? null : name(track);
+    }
+
+    /** What the category {@code categoryId} is called: its own {@code TitleKey}, else its id. */
+    @Nonnull
+    public static Message categoryName(@Nonnull String categoryId) {
+        TrackCategoryAsset category = TrackCategoryConfig.getInstance().category(categoryId);
+        String key = category == null ? null : category.getTitleKey();
+        return key == null || key.isBlank() ? Msg.raw(categoryId) : ContentKeys.tr(key);
     }
 
     /**

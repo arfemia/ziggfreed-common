@@ -1,6 +1,7 @@
 package com.ziggfreed.common.stats.condition;
 
 import java.time.Instant;
+import java.util.Locale;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -10,8 +11,11 @@ import com.hypixel.hytale.codec.KeyedCodec;
 import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.hypixel.hytale.component.ComponentAccessor;
 import com.hypixel.hytale.component.Ref;
+import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.modules.entity.condition.Condition;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.ziggfreed.common.i18n.LangCatalog;
+import com.ziggfreed.common.i18n.Msg;
 
 /**
  * An entity condition: does the entity carry an effect of a family ({@link EffectFamilyAsset}: Burning, Poisoned,
@@ -23,7 +27,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
  * { "Id": "ZigEffectFamily", "Family": "Burning" }
  * }</pre>
  */
-public final class ZigEffectFamilyCondition extends Condition {
+public final class ZigEffectFamilyCondition extends Condition implements ActWords.Described {
 
     /** The authored {@code "Id"} name. */
     public static final String TYPE_NAME = "ZigEffectFamily";
@@ -58,5 +62,23 @@ public final class ZigEffectFamilyCondition extends Condition {
     public boolean eval0(@Nonnull ComponentAccessor<EntityStore> componentAccessor, @Nonnull Ref<EntityStore> ref,
             @Nonnull Instant currentTime) {
         return EffectFamilies.carries(componentAccessor, ref, family());
+    }
+
+    /**
+     * As an act's target: the family's own line ({@code ziggfreedcommon.act.effect.<family>}, "a burning target"), else
+     * the plain one naming the family's id, turned around by Inverse.
+     */
+    @Nonnull
+    @Override
+    public Message words() {
+        String id = family();
+        Message words;
+        if (id == null) {
+            words = ActWords.line("target.other");
+        } else {
+            String key = ActWords.PREFIX + "effect." + id.toLowerCase(Locale.ROOT);
+            words = LangCatalog.has(key) ? Msg.key(key) : ActWords.line("effect.other", id);
+        }
+        return inverse ? ActWords.not(words) : words;
     }
 }

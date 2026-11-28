@@ -200,17 +200,21 @@ public final class ReputationService {
 
     /**
      * The player's worn gain for {@code def}, in whole percent points: the global stat plus the reputation's
-     * own, each its folded maximum, the total held by {@link ReputationGain#held}; 0 where neither stat is
-     * loaded or the player is not live. {@link #change} scales a gain by it and the Reputation page shows it,
-     * so both read one number. World thread.
+     * own, each its folded maximum with its grants scoped to a gain on this reputation (zc-track's
+     * {@code ZigOnGain}), the total held by {@link ReputationGain#held}; 0 where neither stat is loaded or the
+     * player is not live. {@link #change} scales a gain by it and the Reputation page shows it, so both read one
+     * number. World thread.
      */
     public long wornGain(@Nullable Store<EntityStore> store, @Nullable Ref<EntityStore> ref,
             @Nonnull ReputationDef def) {
         if (!engine.live(store, ref)) {
             return 0L;
         }
+        String own = ReputationGain.statFor(def.id());
         return ReputationGain.held(engine.statMax(store, ref, ReputationGain.GLOBAL_STAT)
-                + engine.statMax(store, ref, ReputationGain.statFor(def.id())));
+                + engine.statMax(store, ref, own)
+                + engine.gainActPoints(store, ref, ReputationGain.GLOBAL_STAT, def.id())
+                + engine.gainActPoints(store, ref, own, def.id()));
     }
 
     /**

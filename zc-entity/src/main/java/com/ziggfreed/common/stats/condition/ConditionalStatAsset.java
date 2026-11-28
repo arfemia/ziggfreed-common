@@ -230,6 +230,7 @@ public final class ConditionalStatAsset implements JsonAssetWithMap<String, Defa
         @Nullable protected Boolean headshot;
         @Nullable protected Boolean weakSpot;
         @Nullable protected Boolean laterTarget;
+        @Nullable protected Boolean crit;
 
         public static final BuilderCodec<Hit> CODEC = BuilderCodec.builder(Hit.class, Hit::new)
                 .appendInherited(new KeyedCodec<>("FirstHit", Codec.BOOLEAN, false),
@@ -288,6 +289,12 @@ public final class ConditionalStatAsset implements JsonAssetWithMap<String, Defa
                         + "reaches, and every one after it). False: only the first foe a swing struck. Either when "
                         + "unauthored. A hit with no swing behind it (a projectile's, a damage-over-time tick, an "
                         + "effect's) reads as a first.").add()
+                .appendInherited(new KeyedCodec<>("Crit", Codec.BOOLEAN, false),
+                        (o, v) -> o.crit = v, o -> o.crit, (o, p) -> o.crit = p.crit)
+                .documentation("True: only a hit the crit step made a critical hit. False: only one it did not. Either "
+                        + "when unauthored. The crit step runs after the damage bonuses and the weak-spot step, so a "
+                        + "damage payout never sees it: ask it of a lifesteal, the true multiplier or a proc's hit.")
+                .add()
                 .build();
 
         public Hit() {
@@ -298,7 +305,7 @@ public final class ConditionalStatAsset implements JsonAssetWithMap<String, Defa
             return firstHit == null && notTargeted == null && minDistance == null && maxDistance == null
                     && minHeightAbove == null && (classes == null || classes.length == 0) && projectile == null
                     && overTime == null && onSelf == null && headshot == null && weakSpot == null
-                    && laterTarget == null;
+                    && laterTarget == null && crit == null;
         }
 
         @Nullable public Boolean firstHit() { return firstHit; }
@@ -312,6 +319,7 @@ public final class ConditionalStatAsset implements JsonAssetWithMap<String, Defa
         @Nullable public Boolean headshot() { return headshot; }
         @Nullable public Boolean weakSpot() { return weakSpot; }
         @Nullable public Boolean laterTarget() { return laterTarget; }
+        @Nullable public Boolean crit() { return crit; }
 
         /** The classes as written, lower-cased, blanks dropped. */
         @Nonnull

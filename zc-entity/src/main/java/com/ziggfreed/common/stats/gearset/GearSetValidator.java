@@ -26,6 +26,7 @@ import com.ziggfreed.common.progress.gate.GateRuntime;
 import com.ziggfreed.common.progress.gate.GateValidator;
 import com.ziggfreed.common.stats.MirroredStats;
 import com.ziggfreed.common.stats.StatIndexCache;
+import com.ziggfreed.common.stats.condition.ActConditions;
 import com.ziggfreed.common.util.SafeLog;
 import com.ziggfreed.common.validation.Finding;
 
@@ -49,7 +50,9 @@ import com.ziggfreed.common.validation.Finding;
  *       {@link #UNKNOWN_SET_EFFECT},
  *       {@link #TOO_FEW_MEMBERS}, {@link #UNKNOWN_JOIN_TARGET}, {@link #JOIN_EFFECT_CLASH},
  *       {@link #UNKNOWN_SET_BADGE}, {@link #BADGE_WITHOUT_ICON}, {@link #BADGE_NOT_INFINITE},
- *       {@link #BADGE_ID_CLASH}, {@link #JOIN_BADGE_CLASH}, {@link #LAYER_INHERITS_TARGET_TIERS}, and the
+ *       {@link #BADGE_ID_CLASH}, {@link #JOIN_BADGE_CLASH}, {@link #LAYER_INHERITS_TARGET_TIERS}, each finding of a
+ *       tier line scoped to an act under {@code condition.ActConditions}' codes ({@code ACT_KINDS_MIXED},
+ *       {@code ACT_STAT_UNREAD} and the rest), and the
  *       gate audit's {@code GATE_READS_OWN_STAT} (a set's {@code Requires} reading a stat its own tiers raise,
  *       {@code GateValidator.selfReads});</li>
  *   <li>INFO {@link #UNNAMED_SET}.</li>
@@ -451,6 +454,12 @@ public final class GearSetValidator {
         }
         for (Map.Entry<String, StatModifierSpec[]> entry : tier.statModifiers().entrySet()) {
             auditStat(where, entry.getKey(), entry.getValue(), statKnown, baseMax, id, out);
+            // A tier scoped to an act (an ActCondition in its While): what is wrong with it as authored, per line.
+            for (ActConditions.Problem problem : ActConditions.audit(entry.getKey(), tier.whileConditions(),
+                    tier.holdSeconds())) {
+                out.add(Finding.warning(DOMAIN, problem.code(), where + " raises " + entry.getKey()
+                        + " bound to an act, but " + problem.text(), id));
+            }
         }
     }
 

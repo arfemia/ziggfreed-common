@@ -36,6 +36,7 @@ import com.ziggfreed.common.progress.gate.GateSpec;
 import com.ziggfreed.common.progress.gate.GateValidator;
 import com.ziggfreed.common.stats.MirroredStats;
 import com.ziggfreed.common.stats.StatIndexCache;
+import com.ziggfreed.common.stats.condition.ActConditions;
 import com.ziggfreed.common.track.asset.SlotRow;
 import com.ziggfreed.common.track.asset.TrackAsset;
 import com.ziggfreed.common.track.asset.TrackCategoryConfig;
@@ -114,7 +115,9 @@ import com.ziggfreed.common.validation.Severity;
  *       {@link #PRICE_ON_CHOICE} (a choice with a {@code Cost.Price}, which only a pick bought outright is charged),
  *       {@link #UNKNOWN_SCALING_CURVE}, {@link #SCALING_WITHOUT_PRICE} (a {@code Cost.Scaling} on a choice or a pick
  *       with no price, which grows nothing),
- *       {@link #UNKNOWN_GRANT_STAT} ({@link #auditPicks}; also over a track's {@code Points.Grants}) and the gate
+ *       {@link #UNKNOWN_GRANT_STAT} ({@link #auditPicks}; also over a track's {@code Points.Grants}), each finding of
+ *       a grant scoped to an act under zc-entity's {@code ActConditions} codes ({@code ACT_KINDS_MIXED},
+ *       {@code ACT_STAT_UNREAD}, {@code ACT_UNKNOWN_TRACK} and the rest, over both lists) and the gate
  *       audit over a pick's {@code Requires}; the kind respecs' own audit ({@code pick.PickRespecValidator});</li>
  *   <li>WARNING, for the trees' looks ({@link #auditLooks}): {@link #UNKNOWN_PICK_FRAME},
  *       {@link #UNREADABLE_BRANCH_COLOR};</li>
@@ -369,6 +372,7 @@ public final class TrackValidator {
                         + granted.stat() + "' for each point spent, which is not registered here, so that grant "
                         + "raises nothing", id));
             }
+            auditActScoped(grant, "track '" + id + "'", id, out);
         }
         if (table != null) {
             Integer cap = track.cap();
@@ -846,9 +850,27 @@ public final class TrackValidator {
                     out.add(Finding.warning(DOMAIN, UNKNOWN_GRANT_STAT, where + " grants the stat '" + stat.stat()
                             + "', which is not registered here, so that grant raises nothing", id));
                 }
+                auditActScoped(grant, where, id, out);
             }
         }
         return out;
+    }
+
+    /**
+     * A Stat grant scoped to an act (zc-entity's {@code ActCondition} in its {@code While}): each thing wrong with it
+     * as authored (two kinds of act, a stat its act never reads, a track or family nothing ships), one WARNING each
+     * under its {@code ActConditions} code.
+     */
+    private static void auditActScoped(@Nullable Grant grant, @Nonnull String where, @Nonnull String id,
+            @Nonnull List<Finding> out) {
+        if (!(grant instanceof StatGrant stat) || !ActConditions.isActScoped(stat.whileConditions())) {
+            return;
+        }
+        for (ActConditions.Problem problem : ActConditions.audit(stat.stat(), stat.whileConditions(),
+                stat.holdSeconds())) {
+            out.add(Finding.warning(DOMAIN, problem.code(), where + " grants '" + stat.stat() + "' bound to an act, but "
+                    + problem.text(), id));
+        }
     }
 
     /**

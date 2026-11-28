@@ -410,6 +410,16 @@ public final class ConditionalStats {
     }
 
     /**
+     * The one healing term the library installs in zc-core's healing applier: {@link #healingPoints}, the conditional
+     * healing stats, plus the healer's grants of {@code HealingPower} scoped to this heal
+     * ({@link BoundGrants#healPoints}). Never throws.
+     */
+    public static double healingTerm(@Nonnull ComponentAccessor<EntityStore> accessor,
+            @Nullable Ref<EntityStore> healer, @Nonnull Ref<EntityStore> target) {
+        return healingPoints(accessor, healer, target) + BoundGrants.healPoints(accessor, healer, target);
+    }
+
+    /**
      * The crit step's term: the summed critical chance, whole percent points, of every {@code CritChance} stat
      * {@code attacker} holds that counts on this hit (its holder conditions holding, its target and hit reads met), each
      * times its {@code PerFoe} count and held to its {@code Max}. 0 for a holder with none. Never throws.
@@ -482,7 +492,12 @@ public final class ConditionalStats {
 
     /** {@code value} times the reading's count, held to its file's {@code Max}; 0 for a value of 0. */
     private static double paidAt(@Nonnull Reading reading, double value) {
-        return value == 0.0 ? 0.0 : Math.min(value * reading.factor, reading.def.asset().max());
+        return paidAt(value, reading.factor, reading.def.asset().max());
+    }
+
+    /** What a stat at {@code value} pays at a count of {@code factor} under {@code max}; 0 for a value of 0. Pure. */
+    static double paidAt(double value, double factor, double max) {
+        return value == 0.0 ? 0.0 : Math.min(value * factor, max);
     }
 
     /** Do a file's target conditions and hit reads all hold on this hit? */
