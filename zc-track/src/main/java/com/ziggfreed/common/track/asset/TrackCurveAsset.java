@@ -208,6 +208,27 @@ public final class TrackCurveAsset implements JsonAssetWithMap<String, DefaultAs
         return copy;
     }
 
+    /**
+     * This curve with the Tiers and the Pace it leaves unwritten taken from {@code below}, the curve of the same id
+     * under the owner layer: what a consumer's owner word reads as ({@link TrackCurveConfig#ownerWord}), the way an
+     * entry of the owner file inherits from the curve it decodes against, so a word that sets only the levels keeps
+     * the bands minutes are priced on. This curve itself when it writes both or {@code below} is null.
+     */
+    @Nonnull
+    TrackCurveAsset over(@Nullable TrackCurveAsset below) {
+        if (below == null || (tiers != null && pace != null)) {
+            return this;
+        }
+        TrackCurveAsset copy = new TrackCurveAsset();
+        copy.id = id;
+        copy.data = data;
+        copy.pieces = pieces;
+        copy.beyond = beyond;
+        copy.tiers = tiers != null ? tiers : below.tiers;
+        copy.pace = pace != null ? pace : below.pace;
+        return copy;
+    }
+
     @Nullable
     static String blankToNull(@Nullable String value) {
         return value == null || value.isBlank() ? null : value.trim();
