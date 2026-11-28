@@ -236,6 +236,17 @@ public final class TrackService {
     }
 
     /**
+     * The next level {@code key}'s track pays an unlock at, above the best level its climb ever reached (the one
+     * the unlocks pay against): what a page shows a player as the reward they are climbing toward. 0 when no row that
+     * pays something is left above it, the track is not usable, or the subject is not live here. On the live
+     * subject's own thread.
+     */
+    public static int nextUnlockLevel(@Nonnull TrackKey key) {
+        TrackReading reading = read(key);
+        return reading == null || reading.isDerived() ? 0 : reading.def().asset().nextUnlockAbove(reading.best());
+    }
+
+    /**
      * {@code key}'s climb, live or not, from any thread; null (completed) when the track is not usable or no store
      * keeps its subject's kind. An offline player's climb is read from their saved file; a derived track's sources
      * are read the same way.

@@ -31,6 +31,9 @@ import com.ziggfreed.common.i18n.Msg;
 import com.ziggfreed.common.inventory.PlayerAccess;
 import com.ziggfreed.common.track.TrackDef;
 import com.ziggfreed.common.track.TrackText;
+import com.ziggfreed.common.track.boost.BoostAsset;
+import com.ziggfreed.common.track.boost.BoostConfig;
+import com.ziggfreed.common.track.boost.BoostText;
 import com.ziggfreed.common.ui.SettingsUiUtil;
 import com.ziggfreed.common.ui.ZigFrame;
 import com.ziggfreed.common.ui.kit.Hero;
@@ -42,7 +45,9 @@ import com.ziggfreed.common.util.SafeLog;
  * the lamp asks for, each a dropdown of the tracks it may go to for this player now ({@link TrackLamps#choices}) with
  * what that pick pays there (minutes of play priced at the player's level on that track), and Use, which spends the
  * lamp and pays every pick ({@link TrackLamps#rub}, which reads the choice again and takes the lamp first). Every exit
- * answers the client; a refusal says why on the status line, a use closes the page and says what each pick paid.
+ * answers the client; a refusal says why on the status line, a use closes the page and says what each pick paid. A
+ * boost lamp's page is the same, each row beside the boost's percent, and Use starts its boost on each pick
+ * ({@link TrackLamps#light}), whose start says itself, or shows on the status line why it could not.
  */
 public final class TrackLampPage extends InteractiveCustomUIPage<TrackLampPage.Event> {
 
@@ -116,10 +121,8 @@ public final class TrackLampPage extends InteractiveCustomUIPage<TrackLampPage.E
         cmd.append(PAGE_TEMPLATE);
         bind(events);
         try {
-            int picks = lamp.picks();
-            HeroPainter.paint(cmd, new Hero(null, TrackText.line("lamp.title"), picks > 1
-                    ? TrackText.line("lamp.line.many", lamp.priced().minutes(), picks)
-                    : TrackText.line("lamp.line.one", lamp.priced().minutes()), null));
+            HeroPainter.paint(cmd, new Hero(null, TrackText.line(lamp.startsBoost() ? "lamp.boost.title"
+                    : "lamp.title"), heroLine(), null));
             paintChoices(cmd, choices(store, ref), null);
         } catch (Throwable t) {
             SafeLog.warn("[track] a lamp's picker could not paint everything", t);
@@ -158,20 +161,32 @@ public final class TrackLampPage extends InteractiveCustomUIPage<TrackLampPage.E
         for (int i = 0; i < required; i++) {
             chosen.add(data.picks[i] == null ? "" : data.picks[i]);
         }
-        TrackLamps.Rub rub = TrackLamps.rub(store, ref, this.playerRef.getUuid(), lamp, chosen);
-        if (rub.outcome() == TrackLamps.Outcome.PAID) {
-            player.getPageManager().setPage(ref, store, Page.None);
-            for (Map.Entry<TrackDef, Long> paid : rub.paid().entrySet()) {
-                this.playerRef.sendMessage(TrackText.line("lamp.paid", paid.getValue(),
-                        TrackText.name(paid.getKey().asset())));
+        TrackLamps.Outcome outcome;
+        Message refused = null;
+        if (lamp.startsBoost()) {
+            // Each start that went ahead tells the player itself (the boost's own started line).
+            TrackLamps.Lit lit = TrackLamps.light(store, ref, this.playerRef.getUuid(), lamp, chosen);
+            outcome = lit.outcome();
+            refused = lit.starts().isEmpty() ? null : BoostText.refusal(lit.starts().get(0));
+        } else {
+            TrackLamps.Rub rub = TrackLamps.rub(store, ref, this.playerRef.getUuid(), lamp, chosen);
+            outcome = rub.outcome();
+            if (outcome == TrackLamps.Outcome.PAID) {
+                for (Map.Entry<TrackDef, Long> paid : rub.paid().entrySet()) {
+                    this.playerRef.sendMessage(TrackText.line("lamp.paid", paid.getValue(),
+                            TrackText.name(paid.getKey().asset())));
+                }
             }
+        }
+        if (outcome == TrackLamps.Outcome.PAID) {
+            player.getPageManager().setPage(ref, store, Page.None);
             return true;
         }
         UICommandBuilder cmd = new UICommandBuilder();
-        if (rub.outcome() == TrackLamps.Outcome.NOT_CHOOSABLE) {
+        if (outcome == TrackLamps.Outcome.NOT_CHOOSABLE) {
             paintChoices(cmd, choices, null);
         }
-        SettingsUiUtil.setStatus(cmd, STATUS, refusal(rub.outcome()), true);
+        SettingsUiUtil.setStatus(cmd, STATUS, refused != null ? refused : refusal(outcome), true);
         this.sendUpdate(cmd, new UIEventBuilder(), false);
         return true;
     }
@@ -183,8 +198,30 @@ public final class TrackLampPage extends InteractiveCustomUIPage<TrackLampPage.E
             case NO_LAMP -> TrackText.line("lamp.refused.gone");
             case WRONG_COUNT -> TrackText.line("lamp.refused.same");
             case NOT_CHOOSABLE -> TrackText.line("lamp.refused.changed");
+            case NOT_STARTED -> TrackText.line("lamp.boost.refused");
             default -> TrackText.line("lamp.refused.none");
         };
+    }
+
+    /**
+     * The line under the title: where the minutes go and how many, or for a boost lamp what boost it starts, at its
+     * own numbers or the boost's.
+     */
+    @Nonnull
+    private Message heroLine() {
+        int picks = lamp.picks();
+        if (lamp.startsBoost()) {
+            BoostAsset boost = BoostConfig.getInstance().live(lamp.boost());
+            if (boost == null) {
+                return TrackText.line("lamp.refused.none");
+            }
+            Number percent = BoostText.percentArg(lamp.percentOf(boost));
+            Message length = BoostText.duration(lamp.secondsOf(boost) * 1000L);
+            return picks > 1 ? TrackText.line("lamp.boost.line.many", percent, length, picks)
+                    : TrackText.line("lamp.boost.line.one", percent, length);
+        }
+        return picks > 1 ? TrackText.line("lamp.line.many", lamp.priced().minutes(), picks)
+                : TrackText.line("lamp.line.one", lamp.priced().minutes());
     }
 
     @Nonnull
@@ -221,14 +258,22 @@ public final class TrackLampPage extends InteractiveCustomUIPage<TrackLampPage.E
         paintPays(cmd, choices, values);
     }
 
-    /** What each shown pick pays now, beside it. */
+    /** What each shown pick pays now, beside it: its minutes' worth there, or the boost lamp's percent. */
     private void paintPays(@Nonnull UICommandBuilder cmd, @Nonnull List<TrackLamps.Choice> choices,
             @Nonnull String[] picked) {
         int rows = TrackLamps.required(lamp, choices.size());
+        BoostAsset boost = lamp.startsBoost() ? BoostConfig.getInstance().live(lamp.boost()) : null;
         for (int i = 0; i < rows; i++) {
             TrackLamps.Choice choice = find(choices, picked[i]);
-            cmd.set(PAYS[i] + ".TextSpans", choice == null ? Msg.raw("")
-                    : TrackText.line("lamp.pays", choice.pays()));
+            Message pays;
+            if (choice == null) {
+                pays = Msg.raw("");
+            } else if (boost != null) {
+                pays = TrackText.line("lamp.boost.pays", BoostText.percentArg(lamp.percentOf(boost)));
+            } else {
+                pays = TrackText.line("lamp.pays", choice.pays());
+            }
+            cmd.set(PAYS[i] + ".TextSpans", pays);
         }
     }
 

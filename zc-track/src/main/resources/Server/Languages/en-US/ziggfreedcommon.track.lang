@@ -86,6 +86,19 @@ lamp.refused.gone = You no longer carry this lamp.
 lamp.refused.same = Pick a different place for each choice.
 lamp.refused.changed = What you can pick has changed. Pick again.
 lamp.refused.none = Nothing you can grow right now can take this lamp.
+# A boost lamp (a boost a player points at a track of their choice). {0} the boost's percent, {1} how long it runs,
+# {2} how many picks. lamp.boost.reward is how it reads in a reward list, lamp.boost.pays what a pick gets beside it
+# on the picker, lamp.boost.refused the line when the boost could start on none of the picks.
+lamp.boost.item.name = Boost Lamp
+lamp.boost.item.description = Use it to choose where a boost goes.
+lamp.boost.item.one = Use it to choose where a boost of +{0, number}% for {1} goes.
+lamp.boost.item.many = Use it to choose {2, number} different places for a boost of +{0, number}% for {1} each.
+lamp.boost.reward = A Boost Lamp: +{0, number}% for {1}, for {2, number} {2, plural, one {pick} other {picks}}
+lamp.boost.title = Boost Lamp
+lamp.boost.line.one = Choose where a boost of +{0, number}% for {1} goes. It starts when you press Use.
+lamp.boost.line.many = Choose {2, number} different places for a boost of +{0, number}% for {1} each. They start when you press Use.
+lamp.boost.pays = +{0, number}%
+lamp.boost.refused = The boost could not start right now, so you keep the lamp.
 # A Pick reward as it reads in a reward list: {0} the pick it teaches.
 reward.pick = Learn {0}
 
@@ -171,7 +184,7 @@ command.desc.swapbuild = Swap a player's picks on a track for one of their saved
 command.desc.builds = List a player's saved builds on a track.
 command.desc.respend = Spend again, in order, the picks a prestige set aside on a track, as far as the points allow.
 command.desc.starter = Spend what is left of a track's suggested build for a player, in order, as far as their points allow.
-command.desc.lamp = Hand a player lamps: minutes of play they put into tracks of their choice, each at their level there.
+command.desc.lamp = Hand a player lamps: minutes of play they put into tracks of their choice, each at their level there, or a boost they start on a track of their choice.
 command.desc.arg.price = A row of the XP price table: how many minutes each pick pays.
 command.desc.arg.minutes = Minutes of play each pick pays, in place of the price row's.
 command.desc.arg.price.level = Price each pick at this level for everyone, whatever their level on the track.
@@ -180,6 +193,10 @@ command.desc.arg.picks = How many different tracks the player picks, each paid i
 command.desc.arg.tracks = The tracks it may go to, by id, split by commas. Leave it out for every track of the category.
 command.desc.arg.category = With no tracks named, every track of this category, several split by commas. Leave it out for every track.
 command.desc.arg.minlevel = The level a track must stand at for the player to pick it.
+command.desc.arg.except = Tracks it may never go to, by id, split by commas.
+command.desc.arg.lamp.boost = A boost, by its id: hands boost lamps instead, each pick starting this boost on the track picked.
+command.desc.arg.lamp.percent = With a boost: how much it lifts, in percent. Leave it out for the boost's own.
+command.desc.arg.lamp.seconds = With a boost: how long it runs, in seconds. Leave it out for the boost's own.
 command.desc.arg.quantity = How many lamps, up to one stack.
 command.desc.arg.points = Spend only the suggested build's first this many points. Leave it out for the whole build.
 command.desc.arg.slot = Which saved build, by its number.
@@ -199,7 +216,7 @@ command.track.needed = Name a track with --track=<id>.
 command.track.unknown = No track called '{0}' is switched on here.
 command.amount.needed = Name an amount with --amount=<n>, other than zero.
 command.add.price.nothing = That price pays nothing on {0}: its curve has no Pace, or the price names no minutes.
-command.lamp.needed = Name what each pick pays with --price=<id> or --minutes=<n>.
+command.lamp.needed = Name what each pick pays with --price=<id> or --minutes=<n>, or the boost it starts with --boost=<id>.
 command.lamp.refused = No lamp could be handed to {0}.
 command.lamp.done = Handed {0, number} {0, plural, one {lamp} other {lamps}} to {1}.
 # In command.add.done {0} is the track, {1} the player, {2} how far it moved, {3} the level now and {4} how many

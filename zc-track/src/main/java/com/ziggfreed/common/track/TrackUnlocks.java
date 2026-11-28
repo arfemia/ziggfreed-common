@@ -4,15 +4,19 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Function;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.ziggfreed.common.instance.reward.DeferredRewards;
 import com.ziggfreed.common.instance.reward.InstanceReward;
+import com.ziggfreed.common.inventory.ItemIds;
 import com.ziggfreed.common.loot.claim.Claim;
 import com.ziggfreed.common.loot.claim.ClaimStore;
 import com.ziggfreed.common.loot.reward.RewardGrants;
@@ -21,6 +25,7 @@ import com.ziggfreed.common.loot.reward.RewardSpec;
 import com.ziggfreed.common.progress.gate.GateQuery;
 import com.ziggfreed.common.progress.gate.StoreGates;
 import com.ziggfreed.common.subject.Subject;
+import com.ziggfreed.common.track.asset.SlotRow;
 import com.ziggfreed.common.track.asset.TrackAsset;
 import com.ziggfreed.common.util.SafeLog;
 
@@ -41,6 +46,11 @@ import com.ziggfreed.common.util.SafeLog;
  * every grant takes ({@code RewardGrants}). A row's reward that its own {@code Requires} refuses the player is left
  * out; a level whose row pays nothing here still moves the mark. At most {@link #MAX_CLAIMS_PER_PASS} levels a pass: a
  * bigger jump pays the rest on the next change or login.
+ * that moment ({@code {Track}} in a leaf filled with the paying track's id, so a row a parent track writes
+ * serves every track under it), through the one deferral every Claim uses ({@code DeferredRewards}). A row's
+ * reward that its own {@code Requires} refuses the player is left out; a level whose row pays nothing here still
+ * moves the mark; a row switched off ({@code Enabled} false) is passed over, its mark kept for when it is back. At
+ * most {@link #MAX_CLAIMS_PER_PASS} Claims a pass: a bigger jump pays the rest on the next change or login.
  *
  * <p><b>A pass is two steps</b>, so a failure never loses or doubles a Claim: {@link #plan} works out the marks
  * and the levels they stand for, the caller saves the marks, and only then {@link #pay} grants and writes. A level
@@ -114,10 +124,16 @@ final class TrackUnlocks {
             try {
                 rewards = rewardsFor(unlock, player, query, source);
                 auto = autoMetBy(unlock.autoRewards(), query);
+                rewards = rewardsFor(unlock, def.asset().getId(), player, query, source);
             } catch (Throwable t) {
                 // The row keeps its mark, so the next pass asks again.
                 SafeLog.warn("[track] the rewards of unlock row '" + row + "' on '" + def.id() + "' could not be "
                         + "read for " + player + ": " + t.getMessage());
+                continue;
+            }
+            if (rewards == null) {
+                // A reward names an item no pack loads for this track yet: the row waits with its mark, so it pays
+                // every level behind the player once the item ships (or pays nothing while it is switched off).
                 continue;
             }
             int paidTo = from;
@@ -205,7 +221,30 @@ final class TrackUnlocks {
         for (RewardSpec spec : specs) {
             if (query == null || StoreGates.passes(spec.requires(), query)) {
                 met.add(spec);
+     * One row's rewards as a Claim pays them: the entries the player meets, each leaf's {@value SlotRow#TRACK_TOKEN}
+     * filled with the paying track's id ({@link #filled}), deferred. Null when a filled {@code Item} names an item no
+     * pack loads ({@link #missingItem}: a row on a parent track naming each track's own item, on a track that ships
+     * none): the row then waits, its mark kept, and one warning a track and row says so.
+     */
+    @Nullable
+    private static List<InstanceReward> rewardsFor(@Nonnull TrackAsset.Unlock unlock, @Nonnull String trackId,
+            @Nonnull UUID player, @Nullable GateQuery query, @Nonnull String source) {
+        List<RewardSpec> met = new ArrayList<>();
+        for (RewardSpec spec : unlock.rewards()) {
+            if (query != null && !StoreGates.passes(spec.requires(), query)) {
+                continue;
             }
+            RewardSpec filled = filled(spec, trackId);
+            String missing = filled == spec ? null : missingItem(filled, ItemIds::loaded);
+            if (missing != null) {
+                if (WARNED.add(trackId.toLowerCase(Locale.ROOT) + ':' + unlock.key() + ':' + missing)) {
+                    SafeLog.warn("[track] unlock row '" + unlock.key() + "' on '" + trackId + "' names the item '"
+                            + missing + "' for this track, which no pack loads, so the row waits and pays no Claim "
+                            + "until the item ships; write the row Enabled false on this track to say so");
+                }
+                return null;
+            }
+            met.add(filled);
         }
         return met;
     }
@@ -236,6 +275,41 @@ final class TrackUnlocks {
         return InstanceReward.merge(DeferredRewards.fromSpecs(met, RewardKinds.shared(), Subject.of(player, CLAIMER),
                 source, message -> SafeLog.warn("[track] " + message)));
     }
+
+    /**
+     * {@code spec} with {@value SlotRow#TRACK_TOKEN} in any of its leaves standing for {@code trackId} as the track's
+     * file spells it, so one row on a parent track hands each track under it its own (an item named after the
+     * track, a lamp that leaves the paying track out); its live {@code Requires} kept. Pure.
+     */
+    @Nonnull
+    static RewardSpec filled(@Nonnull RewardSpec spec, @Nonnull String trackId) {
+        RewardSpec out = spec;
+        for (Map.Entry<String, String> param : spec.params().entrySet()) {
+            String value = param.getValue();
+            if (value != null && value.contains(SlotRow.TRACK_TOKEN)) {
+                out = out.with(param.getKey(), value.replace(SlotRow.TRACK_TOKEN, trackId));
+            }
+        }
+        return out;
+    }
+
+    /**
+     * The item {@code filled}'s {@code Item} leaf names when {@code loaded} says, for certain, that no pack loads it
+     * (a row on a parent track naming each track's own item, for a track that ships none); null otherwise, a check
+     * that cannot answer (no items loaded yet) included. Pure.
+     */
+    @Nullable
+    static String missingItem(@Nonnull RewardSpec filled, @Nonnull Function<String, Boolean> loaded) {
+        String item = filled.param(ITEM_PARAM);
+        return item != null && !item.isBlank() && Boolean.FALSE.equals(loaded.apply(item.trim())) ? item.trim()
+                : null;
+    }
+
+    /** The reward leaf naming an item, as the {@code Item} kind writes it. */
+    static final String ITEM_PARAM = "Item";
+
+    /** The track, row and item each missing-item line was written for: once a boot, transient and single-process. */
+    private static final Set<String> WARNED = ConcurrentHashMap.newKeySet();
 
     /**
      * Write one level's Claim; true when it was written, false when the player still holds a Claim by that id or

@@ -20,10 +20,11 @@ import com.ziggfreed.common.track.lamp.TrackLamps;
 
 /**
  * {@code lamp [--player=<name>] [--price=<id>] [--minutes=<n>] [--level=<n>] [--maxlevel=<n>] [--picks=<n>]
- * [--tracks=<id,id>] [--category=<id>] [--minlevel=<n>] [--quantity=<n>]}: hand an online player lamps of those numbers
- * ({@link TrackLamp}, at most one stack), the way any pickup lands. A lamp needs a price row or minutes of its own.
- * The line a {@code Track_Lamp} reward's Claim replays where the reward kind itself cannot pay. Left out, the sender is
- * the player.
+ * [--tracks=<id,id>] [--category=<id>] [--minlevel=<n>] [--except=<id,id>] [--boost=<id>] [--percent=<n>]
+ * [--seconds=<n>] [--quantity=<n>]}: hand an online player lamps of those numbers ({@link TrackLamp}, at most one
+ * stack), the way any pickup lands. A lamp needs a price row or minutes of its own, or a boost (a boost lamp). The line
+ * a {@code Track_Lamp} reward's Claim replays where the reward kind itself cannot pay. Left out, the sender is the
+ * player.
  */
 final class ZigTrackLampCommand extends AbstractTargetPlayerCommand<ZigTrackLampCommand.Holder> {
 
@@ -42,6 +43,10 @@ final class ZigTrackLampCommand extends AbstractTargetPlayerCommand<ZigTrackLamp
     private final OptionalArg<String> tracksArg;
     private final OptionalArg<String> categoryArg;
     private final OptionalArg<Integer> minLevelArg;
+    private final OptionalArg<String> exceptArg;
+    private final OptionalArg<String> boostArg;
+    private final OptionalArg<Double> percentArg;
+    private final OptionalArg<Integer> secondsArg;
     private final OptionalArg<Integer> quantityArg;
 
     ZigTrackLampCommand() {
@@ -55,6 +60,10 @@ final class ZigTrackLampCommand extends AbstractTargetPlayerCommand<ZigTrackLamp
         this.tracksArg = withOptionalArg("tracks", TrackCommandMessages.desc("arg.tracks"), ArgTypes.STRING);
         this.categoryArg = withOptionalArg("category", TrackCommandMessages.desc("arg.category"), ArgTypes.STRING);
         this.minLevelArg = withOptionalArg("minlevel", TrackCommandMessages.desc("arg.minlevel"), ArgTypes.INTEGER);
+        this.exceptArg = withOptionalArg("except", TrackCommandMessages.desc("arg.except"), ArgTypes.STRING);
+        this.boostArg = withOptionalArg("boost", TrackCommandMessages.desc("arg.lamp.boost"), ArgTypes.STRING);
+        this.percentArg = withOptionalArg("percent", TrackCommandMessages.desc("arg.lamp.percent"), ArgTypes.DOUBLE);
+        this.secondsArg = withOptionalArg("seconds", TrackCommandMessages.desc("arg.lamp.seconds"), ArgTypes.INTEGER);
         this.quantityArg = withOptionalArg("quantity", TrackCommandMessages.desc("arg.quantity"), ArgTypes.INTEGER);
     }
 
@@ -67,20 +76,17 @@ final class ZigTrackLampCommand extends AbstractTargetPlayerCommand<ZigTrackLamp
 
     @Override
     protected void execute(@Nonnull CommandContext ctx, @Nonnull Holder target) {
-        List<String> tracks = new ArrayList<>();
-        String typed = tracksArg.provided(ctx) ? tracksArg.get(ctx) : null;
-        if (typed != null) {
-            for (String id : typed.split(",")) {
-                tracks.add(id);
-            }
-        }
+        Integer seconds = secondsArg.provided(ctx) ? secondsArg.get(ctx) : null;
         TrackLamp lamp = new TrackLamp(priceArg.provided(ctx) ? priceArg.get(ctx) : null,
                 minutesArg.provided(ctx) ? minutesArg.get(ctx) : null,
                 levelArg.provided(ctx) ? levelArg.get(ctx) : null,
                 maxLevelArg.provided(ctx) ? maxLevelArg.get(ctx) : null,
-                picksArg.provided(ctx) ? picksArg.get(ctx) : null, tracks,
+                picksArg.provided(ctx) ? picksArg.get(ctx) : null, ids(ctx, tracksArg),
                 categoryArg.provided(ctx) ? categoryArg.get(ctx) : null,
-                minLevelArg.provided(ctx) ? minLevelArg.get(ctx) : null);
+                minLevelArg.provided(ctx) ? minLevelArg.get(ctx) : null, ids(ctx, exceptArg),
+                boostArg.provided(ctx) ? boostArg.get(ctx) : null,
+                percentArg.provided(ctx) ? percentArg.get(ctx) : null,
+                seconds == null ? null : (long) seconds);
         if (!lamp.pays()) {
             TrackCommandMessages.refused(ctx, "lamp.needed");
             return;
@@ -93,5 +99,18 @@ final class ZigTrackLampCommand extends AbstractTargetPlayerCommand<ZigTrackLamp
             return;
         }
         TrackCommandMessages.done(ctx, "lamp.done", landed, target.playerRef().getUsername());
+    }
+
+    /** The ids {@code arg} typed, split by commas; empty when it was left out. */
+    @Nonnull
+    private static List<String> ids(@Nonnull CommandContext ctx, @Nonnull OptionalArg<String> arg) {
+        List<String> out = new ArrayList<>();
+        String typed = arg.provided(ctx) ? arg.get(ctx) : null;
+        if (typed != null) {
+            for (String id : typed.split(",")) {
+                out.add(id);
+            }
+        }
+        return out;
     }
 }

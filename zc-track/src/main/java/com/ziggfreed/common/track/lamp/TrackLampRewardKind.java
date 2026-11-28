@@ -19,6 +19,9 @@ import com.ziggfreed.common.loot.reward.RewardSpec;
 import com.ziggfreed.common.subject.Subject;
 import com.ziggfreed.common.track.TrackBootstrap;
 import com.ziggfreed.common.track.TrackText;
+import com.ziggfreed.common.track.boost.BoostAsset;
+import com.ziggfreed.common.track.boost.BoostConfig;
+import com.ziggfreed.common.track.boost.BoostText;
 import com.ziggfreed.common.track.command.ZigTrackCommand;
 import com.ziggfreed.common.track.price.TrackPriceAsset;
 import com.ziggfreed.common.track.price.TrackPricing;
@@ -29,7 +32,9 @@ import com.ziggfreed.common.track.price.TrackPricing;
  * {@code Price}, {@code Minutes}, {@code Level} and {@code MaxLevel} price each pick as a Track reward does, but when
  * the lamp is used, at the level of the track it goes to; {@code Picks} different tracks each paid in full;
  * {@code Tracks} (ids split by commas) or {@code Category} (several split by commas) the tracks it may go to (every
- * track without either); {@code MinLevel} the level a track must stand at to be picked; {@code Count} how many lamps.
+ * track without either), never one {@code Except} names (ids split by commas); {@code MinLevel} the level a track must
+ * stand at to be picked; {@code Count} how many lamps. {@code Boost} (with an optional {@code Percent} and
+ * {@code Seconds}) hands a boost lamp instead: each pick starts that boost on the track picked.
  * UNPREFIXED because the library owns the lamp behind it, and registered once into the shared vocabulary, so every
  * site that pays a reward pays it, each a Claim (M428): the lamp is handed over when the player collects it.
  *
@@ -55,6 +60,10 @@ public final class TrackLampRewardKind implements RewardHandler {
     static final String PARAM_CATEGORY = "category";
     static final String PARAM_MIN_LEVEL = "minlevel";
     static final String PARAM_COUNT = "count";
+    static final String PARAM_EXCEPT = "except";
+    static final String PARAM_BOOST = "boost";
+    static final String PARAM_PERCENT = "percent";
+    static final String PARAM_SECONDS = "seconds";
 
     private TrackLampRewardKind() {
     }
@@ -76,6 +85,15 @@ public final class TrackLampRewardKind implements RewardHandler {
                 RewardParam.text("Category", "With no Tracks, every track of this category, several split by "
                         + "commas. Leave it out for every track."),
                 RewardParam.integer("MinLevel", "The level a track must stand at to be picked."),
+                RewardParam.text("Except", "Tracks it may never go to, by id, split by commas. On a track's Unlocks "
+                        + "{Track} names the paying track, so the lamp goes elsewhere.")
+                        .withPick(EditorPick.list(TrackBootstrap.TRACKS_DATA_SET)),
+                RewardParam.text("Boost", "A boost, by id: hands a boost lamp instead, each pick starting this "
+                        + "boost on the track picked.").withPick(EditorPick.asset(BoostAsset.class)),
+                RewardParam.number("Percent", "With a Boost: how much it lifts, in percent. Leave it out for the "
+                        + "boost's own."),
+                RewardParam.integer("Seconds", "With a Boost: how long it runs, in seconds. Leave it out for the "
+                        + "boost's own."),
                 RewardParam.integer("Count", "How many lamps. 1 when left out.")));
     }
 
@@ -95,6 +113,12 @@ public final class TrackLampRewardKind implements RewardHandler {
             return null;
         }
         TrackLamp lamp = lampOf(spec);
+        if (lamp.startsBoost()) {
+            BoostAsset boost = BoostConfig.getInstance().live(lamp.boost());
+            return boost == null ? null : RewardChip.of(TrackLamp.BOOST_ITEM_ID, TrackText.line("lamp.boost.reward",
+                    BoostText.percentArg(lamp.percentOf(boost)), BoostText.duration(lamp.secondsOf(boost) * 1000L),
+                    lamp.picks()));
+        }
         double minutes = lamp.priced().minutes();
         return lamp.pays() && minutes > 0.0
                 ? RewardChip.of(TrackLamp.ITEM_ID, TrackText.line("lamp.reward", minutes, lamp.picks())) : null;
@@ -103,21 +127,29 @@ public final class TrackLampRewardKind implements RewardHandler {
     /** The lamp {@code spec} hands. */
     @Nonnull
     public static TrackLamp lampOf(@Nonnull RewardSpec spec) {
-        List<String> tracks = new ArrayList<>();
-        String written = spec.param(PARAM_TRACKS);
-        if (written != null) {
-            for (String id : written.split(",")) {
-                tracks.add(id);
-            }
-        }
         TrackPricing.Priced own = TrackPricing.of(spec);
         Double minutes = written(spec, TrackPricing.PARAM_MINUTES) ? spec.doubleParam(TrackPricing.PARAM_MINUTES, 0.0)
                 : null;
         Integer level = written(spec, TrackPricing.PARAM_LEVEL) && own != null ? own.level() : null;
         Integer maxLevel = written(spec, TrackPricing.PARAM_MAX_LEVEL) && own != null ? own.maxLevel() : null;
+        Double percent = written(spec, PARAM_PERCENT) ? spec.doubleParam(PARAM_PERCENT, 0.0) : null;
+        Long seconds = written(spec, PARAM_SECONDS) ? spec.longParam(PARAM_SECONDS, 0L) : null;
         return new TrackLamp(spec.param(TrackPricing.PARAM_PRICE), minutes, level, maxLevel,
-                (int) spec.longParam(PARAM_PICKS, 1L), tracks, spec.param(PARAM_CATEGORY),
-                (int) spec.longParam(PARAM_MIN_LEVEL, 1L));
+                (int) spec.longParam(PARAM_PICKS, 1L), ids(spec.param(PARAM_TRACKS)), spec.param(PARAM_CATEGORY),
+                (int) spec.longParam(PARAM_MIN_LEVEL, 1L), ids(spec.param(PARAM_EXCEPT)), spec.param(PARAM_BOOST),
+                percent, seconds);
+    }
+
+    /** {@code written} split by commas; empty for none. */
+    @Nonnull
+    private static List<String> ids(@Nullable String written) {
+        List<String> out = new ArrayList<>();
+        if (written != null) {
+            for (String id : written.split(",")) {
+                out.add(id);
+            }
+        }
+        return out;
     }
 
     private static boolean written(@Nonnull RewardSpec spec, @Nonnull String param) {
@@ -142,7 +174,7 @@ public final class TrackLampRewardKind implements RewardHandler {
             @Nonnull Consumer<RewardSpec> receipt) throws Exception {
         TrackLamp lamp = lampOf(spec);
         if (!lamp.pays()) {
-            throw new IllegalStateException("a reward of kind '" + KIND + "' needs a 'Price' or 'Minutes'");
+            throw new IllegalStateException("a reward of kind '" + KIND + "' needs a 'Price', 'Minutes' or 'Boost'");
         }
         int count = (int) Math.max(1L, spec.longParam(PARAM_COUNT, 1L));
         if (TrackLamps.give(subject, lamp, count, SOURCE) <= 0) {
@@ -205,6 +237,10 @@ public final class TrackLampRewardKind implements RewardHandler {
         append(line, "tracks", lamp.tracks().isEmpty() ? null : String.join(",", lamp.tracks()));
         append(line, "category", lamp.category());
         append(line, "minlevel", lamp.minLevel() > 1 ? Integer.toString(lamp.minLevel()) : null);
+        append(line, "except", lamp.except().isEmpty() ? null : String.join(",", lamp.except()));
+        append(line, "boost", lamp.boost());
+        append(line, "percent", lamp.boostPercent() == null ? null : number(lamp.boostPercent()));
+        append(line, "seconds", lamp.boostSeconds() == null ? null : Long.toString(lamp.boostSeconds()));
         long count = spec.longParam(PARAM_COUNT, 1L);
         append(line, "quantity", count > 1 ? Long.toString(count) : null);
         return line.toString();

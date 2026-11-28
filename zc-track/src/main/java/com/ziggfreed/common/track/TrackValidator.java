@@ -23,7 +23,9 @@ import javax.annotation.Nullable;
 import com.ziggfreed.common.factor.FactorCondition;
 import com.ziggfreed.common.grant.Grant;
 import com.ziggfreed.common.grant.StatGrant;
+import com.ziggfreed.common.inventory.ItemIds;
 import com.ziggfreed.common.loot.reward.RewardKinds;
+import com.ziggfreed.common.loot.reward.RewardSpec;
 import com.ziggfreed.common.match.MatchKey;
 import com.ziggfreed.common.match.MatchSets;
 import com.ziggfreed.common.match.When;
@@ -139,6 +141,8 @@ public final class TrackValidator {
     public static final String UNKNOWN_REWARD_KIND = "UNKNOWN_REWARD_KIND";
     public static final String UNLOCK_WITHOUT_LEVEL = "UNLOCK_WITHOUT_LEVEL";
     public static final String UNLOCK_WITHOUT_REWARDS = "UNLOCK_WITHOUT_REWARDS";
+    /** An unlock row's {@code {Track}}-filled item that no pack loads for that track (its Claim leaves it out). */
+    public static final String UNLOCK_ITEM_NOT_LOADED = "UNLOCK_ITEM_NOT_LOADED";
     public static final String PRESTIGE_OUT_OF_REACH = "PRESTIGE_OUT_OF_REACH";
     public static final String CAP_PAST_CURVE = "CAP_PAST_CURVE";
     public static final String PIECE_SHAPE = "PIECE_SHAPE";
@@ -200,6 +204,7 @@ public final class TrackValidator {
                     StatIndexCache::resolvesForWrite,
                     kind -> RewardKinds.shared().isRegistered(kind)));
             out.addAll(auditDerived(TrackConfig.getInstance().all().values()));
+            out.addAll(auditFilledItems(TrackConfig.getInstance().all().values(), ItemIds::loaded));
             for (Map.Entry<String, TrackAsset> entry : TrackConfig.getInstance().all().entrySet()) {
                 if (entry.getValue().isEnabled()) {
                     out.addAll(GateValidator.validate(entry.getValue().requires(), DOMAIN, entry.getKey(), "track",
@@ -415,6 +420,39 @@ public final class TrackValidator {
                 }
             }
         }
+    }
+
+    /**
+     * Each switched-on, ordinary track's unlock rows whose {@code {Track}}-filled reward names an item that
+     * {@code loaded} says, for certain, no pack loads ({@link #UNLOCK_ITEM_NOT_LOADED}, a WARNING): a row a parent
+     * track writes for every track under it (each track's own cape), on a track that ships no such item. The row
+     * waits and pays no Claim until the item ships, so the finding names the fix: the row written {@code Enabled}
+     * false on that track.
+     * A check that cannot answer (no items loaded) finds nothing. Pure over {@code loaded}.
+     */
+    @Nonnull
+    static List<Finding> auditFilledItems(@Nonnull Collection<TrackAsset> tracks,
+            @Nonnull Function<String, Boolean> loaded) {
+        List<Finding> out = new ArrayList<>();
+        for (TrackAsset track : tracks) {
+            if (track == null || track.getId() == null || !track.isEnabled() || track.isDerived()) {
+                continue;
+            }
+            for (TrackAsset.Unlock row : track.unlocks()) {
+                for (RewardSpec reward : row.rewards()) {
+                    RewardSpec filled = TrackUnlocks.filled(reward, track.getId());
+                    String missing = filled == reward ? null : TrackUnlocks.missingItem(filled, loaded);
+                    if (missing != null) {
+                        out.add(Finding.warning(DOMAIN, UNLOCK_ITEM_NOT_LOADED, "track '" + track.getId()
+                                + "' unlock row '" + row.key() + "' names the item '" + missing + "', which no pack "
+                                + "loads, so the row waits and pays no Claim until it ships; write { \"Id\": \""
+                                + row.key() + "\", \"Enabled\": false } in this track's Unlocks until the item ships",
+                                track.getId()));
+                    }
+                }
+            }
+        }
+        return out;
     }
 
     /**

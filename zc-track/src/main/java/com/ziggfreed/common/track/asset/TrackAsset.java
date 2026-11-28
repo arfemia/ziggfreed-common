@@ -19,11 +19,11 @@ import com.hypixel.hytale.assetstore.map.JsonAssetWithMap;
 import com.hypixel.hytale.codec.Codec;
 import com.hypixel.hytale.codec.KeyedCodec;
 import com.hypixel.hytale.codec.builder.BuilderCodec;
-import com.hypixel.hytale.codec.codecs.array.ArrayCodec;
 import com.hypixel.hytale.codec.util.RawJsonReader;
 import com.hypixel.hytale.server.core.asset.type.item.config.Item;
 import com.hypixel.hytale.server.core.modules.entitystats.asset.EntityStatType;
 import com.ziggfreed.common.asset.EditorSchema;
+import com.ziggfreed.common.codec.InheritKeyedArrayCodec;
 import com.ziggfreed.common.codec.InheritMapCodec;
 import com.ziggfreed.common.commerce.asset.CostAsset;
 import com.ziggfreed.common.grant.BuiltInGrants;
@@ -59,8 +59,8 @@ import com.ziggfreed.common.util.SafeLog;
  * reached and how often they prestiged. Every read of a level that gates content reads the best ever, so a
  * prestige, which resets only the current climb, never locks anything again. Each {@code Unlocks} row pays a
  * Claim the first time the best level reaches one of its levels, never twice. Every leaf is nullable and
- * inherited through {@code Parent}: {@code Unlocks} replaces whole, every group merges leaf by leaf. The server
- * owner retunes any of it in {@code mods/ziggfreedcommon/tracks.json}.
+ * inherited through {@code Parent}: {@code Unlocks} rows merge by their name ({@link Unlock#key()}), every group
+ * merges leaf by leaf. The server owner retunes any of it in {@code mods/ziggfreedcommon/tracks.json}.
  */
 public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMap<String, TrackAsset>> {
 
@@ -120,6 +120,10 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
         // Points.Grants decodes the library's own grant kinds in any JVM, setup or none.
         BuiltInGrants.ensure();
     }
+
+    /** The {@code Unlocks} field's codec: its rows merge by their name under Parent and in the owner file. */
+    private static final InheritKeyedArrayCodec<Unlock> UNLOCKS_CODEC = new InheritKeyedArrayCodec<>(Unlock.CODEC,
+            Unlock[]::new, Unlock::key, Unlock::over);
 
     public static final AssetBuilderCodec<String, TrackAsset> CODEC = AssetBuilderCodec.builder(
                     TrackAsset.class,
@@ -214,14 +218,17 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
             .documentation("Whether a player may prestige this track: start the climb again from the bottom, "
                     + "keeping the best level they ever reached, so nothing they unlocked locks again and no "
                     + "unlock pays twice. Leave it out for a track that never prestiges.").add()
-            .appendInherited(new KeyedCodec<>("Unlocks", new ArrayCodec<>(Unlock.CODEC, Unlock[]::new), false),
+            .appendInherited(new KeyedCodec<>("Unlocks", UNLOCKS_CODEC, false),
                     (a, v) -> a.unlocks = v, a -> a.unlocks, (a, p) -> a.unlocks = p.unlocks)
             .documentation("Rewards for reaching levels: each row pays its Rewards as a Claim the player "
                     + "collects, once for each of its levels the best level ever reached passes, and never "
                     + "twice, whatever a prestige does. A row added later pays what is already behind the "
                     + "player. A player's record knows each row by its Id (or, unauthored, by its levels), never "
-                    + "by its place, so the rows can be reordered freely. Under Parent this list replaces the "
-                    + "parent's whole.").add()
+                    + "by its place, so the rows can be reordered freely. Under Parent, and in the owner file, "
+                    + "rows merge by that name: a row of the same name changes only the leaves it writes, and "
+                    + "every other row is kept, so one ladder on a parent track serves every track under it and "
+                    + "a track adds or retunes one row of its own. A reward's leaf may write {Track} for the id "
+                    + "of the track paying it (Cape_{Track} on a parent track hands each track its own).").add()
             .appendInherited(new KeyedCodec<>("Gain", Gain.CODEC, false),
                     (a, v) -> a.gain = v, a -> a.gain, (a, p) -> a.gain = p.gain)
             .documentation("How a gain on this track is worked out before it lands: the named factors it runs, "
@@ -502,20 +509,34 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
     }
 
     /**
-     * The unlock rows, in authored order (a null row left out: a row is known by its {@link Unlock#key()}, never
-     * its place); empty when none.
+     * The unlock rows that pay, in authored order (a null row and a row switched off left out: a row is known by its
+     * {@link Unlock#key()}, never its place); empty when none.
      */
     @Nonnull
     public List<Unlock> unlocks() {
         List<Unlock> out = new ArrayList<>();
         if (unlocks != null) {
             for (Unlock row : unlocks) {
-                if (row != null) {
+                if (row != null && row.isEnabled()) {
                     out.add(row);
                 }
             }
         }
         return List.copyOf(out);
+    }
+
+    /**
+     * The lowest level above {@code level} at which a row that pays something pays, or 0 when none does: what a page
+     * shows as the next reward a player is climbing toward. Pure.
+     */
+    public int nextUnlockAbove(int level) {
+        int next = Integer.MAX_VALUE;
+        for (Unlock row : unlocks()) {
+            if (!row.rewards().isEmpty()) {
+                next = Math.min(next, row.nextLevelAfter(level));
+            }
+        }
+        return next == Integer.MAX_VALUE ? 0 : next;
     }
 
     /**
@@ -1413,6 +1434,7 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
         static final String NO_LEVEL_KEY = "none";
 
         @Nullable protected String id;
+        @Nullable protected Boolean enabled;
         @Nullable protected int[] at;
         @Nullable protected Integer every;
         @Nullable protected RewardEntryAsset[] rewards;
@@ -1431,7 +1453,16 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
                         + "Every 4 is every_4, both together at_2_every_4), so adding a higher level to a live row "
                         + "keeps its record, while changing its lowest level or its Every makes it a new row that "
                         + "pays again: give it an Id before you do. Two rows known by the same name share one "
-                        + "record, so the later one pays no level the first has passed.").add()
+                        + "record, so the later one pays no level the first has passed. A row a Parent track or "
+                        + "the owner file writes under the same name is that row: write only the leaves you change "
+                        + "(its Rewards, its At, Enabled false).").add()
+                .appendInherited(new KeyedCodec<>("Enabled", Codec.BOOLEAN, false),
+                        (o, v) -> o.enabled = v, o -> o.enabled, (o, p) -> o.enabled = p.enabled)
+                .metadata(EditorSchema.defaultValue(true))
+                .documentation("False takes this row out: it pays nothing and a player's record of it stays where "
+                        + "it stood, so switching it back on pays every level of it already behind the player. "
+                        + "To settle a row's levels without paying anything, keep it on and leave its Rewards "
+                        + "empty instead. Unauthored means true.").add()
                 .appendInherited(new KeyedCodec<>("At", Codec.INT_ARRAY, false),
                         (o, v) -> o.at = v, o -> o.at, (o, p) -> o.at = p.at)
                 .documentation("The levels this row pays at, each once.").add()
@@ -1464,6 +1495,26 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
             u.every = every;
             u.rewards = rewards == null ? null : rewards.clone();
             return u;
+        }
+
+        /**
+         * This row written over {@code parent}, the row of the same name a Parent track or the shipped file holds:
+         * each leaf this row writes wins, each it leaves out is the parent row's. Pure.
+         */
+        @Nonnull
+        public Unlock over(@Nonnull Unlock parent) {
+            Unlock u = new Unlock();
+            u.id = id != null ? id : parent.id;
+            u.enabled = enabled != null ? enabled : parent.enabled;
+            u.at = at != null ? at.clone() : parent.at == null ? null : parent.at.clone();
+            u.every = every != null ? every : parent.every;
+            u.rewards = rewards != null ? rewards.clone() : parent.rewards == null ? null : parent.rewards.clone();
+            return u;
+        }
+
+        /** Is the row switched on (unauthored means on)? */
+        public boolean isEnabled() {
+            return enabled == null || enabled;
         }
 
         /**

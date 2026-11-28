@@ -27,6 +27,9 @@ import com.ziggfreed.common.track.TrackDef;
 import com.ziggfreed.common.track.TrackKey;
 import com.ziggfreed.common.track.TrackReading;
 import com.ziggfreed.common.track.TrackService;
+import com.ziggfreed.common.track.boost.BoostAsset;
+import com.ziggfreed.common.track.boost.BoostConfig;
+import com.ziggfreed.common.track.boost.Boosts;
 import com.ziggfreed.common.track.price.TrackPricing;
 import com.ziggfreed.common.util.SafeLog;
 
@@ -34,7 +37,8 @@ import com.ziggfreed.common.util.SafeLog;
  * Everything a lamp does to a player: which tracks it may go to for them right now ({@link #choices}), what each
  * would pay (priced in minutes at the player's level on that track, R618), and using it ({@link #rub}), which takes
  * one lamp of those numbers from the bag BEFORE paying, then pays each pick past every boost
- * ({@link TrackService#addExact}). World thread: it reads and writes the player's store.
+ * ({@link TrackService#addExact}); a boost lamp's use ({@link #light}) starts its boost on each pick and takes the
+ * lamp only once one started. World thread: it reads and writes the player's store.
  */
 public final class TrackLamps {
 
@@ -47,7 +51,7 @@ public final class TrackLamps {
 
     /** How a use ended. */
     public enum Outcome {
-        /** The lamp is spent and every pick was paid. */
+        /** The lamp is spent and every pick was paid (a boost lamp's: its boost started on at least one). */
         PAID,
         /** No lamp with these numbers is in the bag any more; nothing changed. */
         NO_LAMP,
@@ -56,7 +60,17 @@ public final class TrackLamps {
         /** A pick is not one this lamp offers the player right now. */
         NOT_CHOOSABLE,
         /** No player behind the reference. */
-        NO_PLAYER
+        NO_PLAYER,
+        /** A boost lamp whose boost could start on none of the picks (a limit reached, a wait not over); kept. */
+        NOT_STARTED
+    }
+
+    /** A boost lamp's use: its outcome, and each pick's start in the order picked (empty unless any was tried). */
+    public record Lit(@Nonnull Outcome outcome, @Nonnull List<Boosts.Start> starts) {
+
+        public Lit {
+            starts = List.copyOf(starts);
+        }
     }
 
     /** A use's outcome, and what each pick paid, by track, in the order picked (empty unless any was). */
@@ -77,17 +91,19 @@ public final class TrackLamps {
 
     /**
      * The tracks {@code lamp} may go to for the player at {@code ref} right now, in the order their files sort, each
-     * with what it pays: a usable track it names (its {@code Tracks}, else its {@code Category}'s, else every track),
-     * not a derived one, the player standing at its {@code MinLevel} or past it, an exact gain landing on it now
-     * ({@link TrackService#paysExactly}: its {@code Requires} met, no factor stopping it, its world paying, below every
-     * cap), and a price above 0 there (a curve with a Pace).
+     * with what it pays: a usable track it names (its {@code Tracks}, else its {@code Category}'s, else every track,
+     * never one its {@code Except} names), not a derived one, the player standing at its {@code MinLevel} or past
+     * it, an exact gain landing on it now ({@link TrackService#paysExactly}: its {@code Requires} met, no factor
+     * stopping it, its world paying, below every cap), and a price above 0 there (a curve with a Pace). A boost lamp's
+     * are the ones its boost lifts, each paying 0: what it gives is the boost.
      */
     @Nonnull
     public static List<Choice> choices(@Nonnull Store<EntityStore> store, @Nonnull Ref<EntityStore> ref,
             @Nonnull UUID player, @Nonnull TrackLamp lamp) {
         List<Choice> out = new ArrayList<>();
         TrackPricing.Priced priced = lamp.priced();
-        if (!priced.pays()) {
+        BoostAsset boost = lamp.startsBoost() ? BoostConfig.getInstance().live(lamp.boost()) : null;
+        if (lamp.startsBoost() ? boost == null : !priced.pays()) {
             return out;
         }
         for (TrackDef def : pool(lamp)) {
@@ -95,6 +111,12 @@ public final class TrackLamps {
                 TrackKey key = TrackKey.player(player, def.id());
                 TrackReading reading = TrackService.read(key);
                 if (reading == null || reading.level() < lamp.minLevel() || !TrackService.paysExactly(key)) {
+                    continue;
+                }
+                if (boost != null) {
+                    if (boost.lifts(def.id(), def.asset().category())) {
+                        out.add(new Choice(def, 0L));
+                    }
                     continue;
                 }
                 long pays = TrackPricing.price(def, priced, reading.level());
@@ -110,15 +132,17 @@ public final class TrackLamps {
 
     /**
      * The usable, not derived tracks {@code lamp} names, in the order the tracks sort: its {@code Tracks}, else every
-     * track of its {@code Category} (several split by commas, {@code First,Second}), else every track.
+     * track of its {@code Category} (several split by commas, {@code First,Second}), else every track; never one its
+     * {@code Except} names.
      */
     @Nonnull
     static List<TrackDef> pool(@Nonnull TrackLamp lamp) {
         Set<String> named = folded(lamp.tracks());
         Set<String> categories = lamp.category() == null ? Set.of() : folded(List.of(lamp.category().split(",")));
+        Set<String> except = folded(lamp.except());
         List<TrackDef> out = new ArrayList<>();
         for (TrackDef def : TrackService.defs()) {
-            if (def.asset().isDerived()) {
+            if (def.asset().isDerived() || except.contains(def.id())) {
                 continue;
             }
             if (!named.isEmpty()) {
@@ -162,22 +186,18 @@ public final class TrackLamps {
     @Nonnull
     public static Rub rub(@Nonnull Store<EntityStore> store, @Nonnull Ref<EntityStore> ref, @Nonnull UUID player,
             @Nonnull TrackLamp lamp, @Nonnull List<String> chosen) {
+        if (lamp.startsBoost()) {
+            // A boost lamp pays no minutes: its use is the boost's start.
+            return Rub.of(light(store, ref, player, lamp, chosen).outcome());
+        }
         Player entity = store.getComponent(ref, Player.getComponentType());
         if (entity == null) {
             return Rub.of(Outcome.NO_PLAYER);
         }
-        List<Choice> choices = choices(store, ref, player, lamp);
-        int required = required(lamp, choices.size());
         Map<String, Choice> picked = new LinkedHashMap<>();
-        for (String id : chosen) {
-            Choice match = id == null ? null : matchOf(choices, id);
-            if (match == null) {
-                return Rub.of(Outcome.NOT_CHOOSABLE);
-            }
-            picked.put(match.def().id(), match);
-        }
-        if (required <= 0 || picked.size() != required || picked.size() != chosen.size()) {
-            return Rub.of(Outcome.WRONG_COUNT);
+        Outcome refused = pick(choices(store, ref, player, lamp), lamp, chosen, picked);
+        if (refused != null) {
+            return Rub.of(refused);
         }
         if (!takeOne(entity, lamp)) {
             return Rub.of(Outcome.NO_LAMP);
@@ -197,6 +217,65 @@ public final class TrackLamps {
         return new Rub(Outcome.PAID, paid);
     }
 
+    /**
+     * Use one boost lamp of {@code lamp}'s numbers on {@code chosen} (track ids): the choice is read again here, as
+     * {@link #rub} reads it, then one such lamp must still be in the bag; its boost is started on each pick
+     * ({@link Boosts#start} naming the track: every limit, wait and the one cap applying), and the lamp is taken only
+     * once a start was kept, so a lamp whose boost could start nowhere stays in the bag ({@link Outcome#NOT_STARTED},
+     * each refusal in {@link Lit#starts}). All of it on the player's world thread, so nothing moves between the look
+     * in the bag and the take.
+     */
+    @Nonnull
+    public static Lit light(@Nonnull Store<EntityStore> store, @Nonnull Ref<EntityStore> ref, @Nonnull UUID player,
+            @Nonnull TrackLamp lamp, @Nonnull List<String> chosen) {
+        Player entity = store.getComponent(ref, Player.getComponentType());
+        if (entity == null) {
+            return new Lit(Outcome.NO_PLAYER, List.of());
+        }
+        Map<String, Choice> picked = new LinkedHashMap<>();
+        Outcome refused = pick(choices(store, ref, player, lamp), lamp, chosen, picked);
+        if (refused != null) {
+            return new Lit(refused, List.of());
+        }
+        if (!holds(entity, lamp)) {
+            return new Lit(Outcome.NO_LAMP, List.of());
+        }
+        List<Boosts.Start> starts = new ArrayList<>();
+        boolean started = false;
+        for (Choice choice : picked.values()) {
+            Boosts.Start start = Boosts.start(player, lamp.boost(), lamp.boostPercent(), lamp.boostSeconds(),
+                    choice.def().asset().getId(), SOURCE);
+            starts.add(start);
+            started |= start.started();
+        }
+        if (!started) {
+            return new Lit(Outcome.NOT_STARTED, starts);
+        }
+        if (!takeOne(entity, lamp)) {
+            SafeLog.warn("[track] a boost lamp started its boost but could not be taken from the bag");
+        }
+        return new Lit(Outcome.PAID, starts);
+    }
+
+    /**
+     * The one read of a use's picks, shared by {@link #rub} and {@link #light}: each of {@code chosen} a choice now,
+     * exactly {@link #required} different ones, put into {@code picked} by track; the refusal, or null when they hold.
+     */
+    @Nullable
+    private static Outcome pick(@Nonnull List<Choice> choices, @Nonnull TrackLamp lamp,
+            @Nonnull List<String> chosen, @Nonnull Map<String, Choice> picked) {
+        int required = required(lamp, choices.size());
+        for (String id : chosen) {
+            Choice match = id == null ? null : matchOf(choices, id);
+            if (match == null) {
+                return Outcome.NOT_CHOOSABLE;
+            }
+            picked.put(match.def().id(), match);
+        }
+        return required <= 0 || picked.size() != required || picked.size() != chosen.size() ? Outcome.WRONG_COUNT
+                : null;
+    }
+
     @Nullable
     private static Choice matchOf(@Nonnull List<Choice> choices, @Nonnull String id) {
         String folded = id.trim().toLowerCase(Locale.ROOT);
@@ -213,7 +292,7 @@ public final class TrackLamps {
      * lands: where their pickup settings route it, the rest at their feet. How many landed; 0 when none could.
      */
     public static int give(@Nonnull Subject subject, @Nonnull TrackLamp lamp, int quantity, @Nonnull String source) {
-        ItemStack stack = TrackLamp.mint(lamp, Math.max(1, Math.min(quantity, maxStack())));
+        ItemStack stack = TrackLamp.mint(lamp, Math.max(1, Math.min(quantity, maxStack(lamp.itemId()))));
         int landed = 0;
         for (int count : LootRewardKinds.handToPlayer(subject, source, SafeLog::warn).build()
                 .spill(List.of(stack)).values()) {
@@ -222,10 +301,10 @@ public final class TrackLamps {
         return landed;
     }
 
-    /** How many lamps one stack holds, as the lamp item's file says; 1 when it cannot be read. */
-    private static int maxStack() {
+    /** How many lamps one stack of {@code itemId} holds, as its item file says; 1 when it cannot be read. */
+    private static int maxStack(@Nonnull String itemId) {
         try {
-            Item item = new ItemStack(TrackLamp.ITEM_ID, 1).getItem();
+            Item item = new ItemStack(itemId, 1).getItem();
             return item == null ? 1 : Math.max(1, item.getMaxStack());
         } catch (Throwable unreadable) {
             return 1;
