@@ -31,7 +31,8 @@ import com.ziggfreed.common.util.SafeLog;
  * form's settings for it, whether a pack ships it and whether the owner's file holds it at all. Pure apart from
  * reading the owner file and the store, through the file's binding ({@link OwnerFileBinding#keyed()}).
  *
- * <p><b>Which entries.</b> Every entry in force, less those that do not hold the group's {@code Having} path, less
+ * <p><b>Which entries.</b> Every entry in force whose id the group's {@code Ids} name (any id when it names none,
+ * {@link OwnerFormAsset.Entries#listsId}), less those that do not hold the group's {@code Having} path, less
  * those whose {@code Gate} block asks for a feature switched off on this server or a mod that is not installed: the
  * plain top-level conditions the library's hide axis lifts ({@link FeatureLift#liftKnown}), read live, so an entry is
  * hidden exactly where the game hides that content from players. A block that cannot be read hides its entry. An id
@@ -101,6 +102,9 @@ public final class OwnerFormEntries {
                 if (!OwnerFormAsset.isEntry(id)) {
                     continue;
                 }
+                if (!spec.listsId(id)) {
+                    continue;
+                }
                 BsonDocument entry = binding.entry(id);
                 if (entry == null || !shows(spec, entry)) {
                     continue;
@@ -130,7 +134,7 @@ public final class OwnerFormEntries {
     public static boolean lists(@Nonnull OwnerFormAsset form, @Nullable String id) {
         OwnerFormAsset.Entries spec = form.entries();
         OwnerFileBinding binding = OwnerFileBindings.find(form.file());
-        if (spec == null || binding == null || !binding.keyed() || !OwnerFormAsset.isEntry(id)) {
+        if (spec == null || binding == null || !binding.keyed() || !OwnerFormAsset.isEntry(id) || !spec.listsId(id)) {
             return false;
         }
         BsonDocument entry = binding.entry(id);

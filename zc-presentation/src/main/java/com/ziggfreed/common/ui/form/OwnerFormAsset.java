@@ -2,6 +2,7 @@ package com.ziggfreed.common.ui.form;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -18,6 +19,7 @@ import com.hypixel.hytale.server.core.asset.type.item.config.Item;
 
 import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
 import com.ziggfreed.common.asset.EditorSchema;
+import com.ziggfreed.common.match.NamePattern;
 import com.ziggfreed.common.progress.gate.GateSpec;
 import com.ziggfreed.common.progress.gate.StoreGates;
 
@@ -42,7 +44,8 @@ import com.ziggfreed.common.progress.gate.StoreGates;
  *
  * <p><b>Two shapes, told apart by the fields written.</b> A form of settings edits one file's leaves (under
  * {@code Entry} in an id-keyed file). A form with an {@code Entries} group edits an id-keyed file one entry at a time:
- * a row per entry it lists (every entry, or those holding the {@code Having} path, less any its {@code Gate} hides),
+ * a row per entry it lists (every entry, or those its {@code Ids} name and those holding the {@code Having} path,
+ * less any its {@code Gate} hides),
  * each opening the form's settings for that one entry, the value under the owner's word read from the layer under the
  * owner, a Reset taking the owner's leaf out, and, when the group allows, an owner adding an entry by a new id or
  * removing one only their own file holds. Its writes go through the store's own entry writer.
@@ -290,6 +293,7 @@ public final class OwnerFormAsset implements JsonAssetWithMap<String, DefaultAss
      */
     public static final class Entries {
 
+        @Nullable protected String[] ids;
         @Nullable protected String having;
         @Nullable protected String gate;
         @Nullable protected String name;
@@ -297,6 +301,12 @@ public final class OwnerFormAsset implements JsonAssetWithMap<String, DefaultAss
         @Nullable protected Boolean remove;
 
         public static final BuilderCodec<Entries> CODEC = BuilderCodec.builder(Entries.class, Entries::new)
+                .append(new KeyedCodec<>("Ids", Codec.STRING_ARRAY, false),
+                        (o, v) -> o.ids = v, o -> o.ids)
+                .documentation("List only the entries whose id is one of these names, any case: an id, or a name "
+                        + "with * at its start or its end (Yours_Tier_* lists every id that starts Yours_Tier_), the "
+                        + "one name grammar the library reads everywhere. Several forms can so each show a few entries "
+                        + "of one file. Leave it out to list every entry.").add()
                 .append(new KeyedCodec<>("Having", Codec.STRING, false),
                         (o, v) -> o.having = v, o -> o.having)
                 .documentation("List only the entries that hold this dotted path as they read now (Reusable lists the "
@@ -325,6 +335,38 @@ public final class OwnerFormAsset implements JsonAssetWithMap<String, DefaultAss
                 .build();
 
         public Entries() {
+        }
+
+        /** The names an entry's id must match one of to be listed, trimmed, blanks left out; empty to list any id. */
+        @Nonnull
+        public List<String> ids() {
+            List<String> out = new ArrayList<>();
+            if (ids != null) {
+                for (String name : ids) {
+                    if (name != null && !name.isBlank()) {
+                        out.add(name.trim());
+                    }
+                }
+            }
+            return out;
+        }
+
+        /** Is {@code id} one this group lists by its {@code Ids} ({@link NamePattern}, any case): any id when none? */
+        public boolean listsId(@Nullable String id) {
+            List<String> names = ids();
+            if (names.isEmpty()) {
+                return true;
+            }
+            if (id == null || id.isBlank()) {
+                return false;
+            }
+            String lower = id.trim().toLowerCase(Locale.ROOT);
+            for (String name : names) {
+                if (NamePattern.parse(name).matches(lower)) {
+                    return true;
+                }
+            }
+            return false;
         }
 
         /** The path an entry must hold to be listed, trimmed, or null to list every entry. */

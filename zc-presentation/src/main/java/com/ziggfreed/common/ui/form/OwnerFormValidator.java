@@ -98,7 +98,7 @@ public final class OwnerFormValidator {
 
     /**
      * A form of the Entries shape: its file must be keyed by id, its {@code Having}, {@code Gate} and {@code Name} must
-     * be paths, and an {@code Entry} beside it is never read.
+     * be paths, its {@code Ids} should name an entry in force, and an {@code Entry} beside it is never read.
      */
     private static void auditEntries(@Nonnull OwnerFormAsset form, @Nonnull OwnerFormAsset.Entries entries,
             @Nullable OwnerFileBinding binding, @Nonnull List<Finding> out) {
@@ -118,6 +118,12 @@ public final class OwnerFormValidator {
                 out.add(Finding.error(DOMAIN, "BAD_ENTRIES_PATH", where + " has an Entries " + path[0] + " '"
                         + path[1] + "' that is not dotted letters and digits, so it matches nothing", id));
             }
+        }
+        if (binding != null && binding.keyed() && !entries.ids().isEmpty()
+                && binding.entryIds().stream().noneMatch(entries::listsId)) {
+            out.add(Finding.warning(DOMAIN, "ENTRIES_IDS_MATCH_NONE", where + " lists only the ids "
+                    + String.join(", ", entries.ids()) + ", and no entry of " + form.file() + " in force has one, "
+                    + "so it lists nothing", id));
         }
     }
 

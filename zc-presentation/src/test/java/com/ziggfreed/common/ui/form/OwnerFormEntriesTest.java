@@ -138,4 +138,18 @@ class OwnerFormEntriesTest {
         spec.gate = "Reusable..Requires";
         assertFalse(OwnerFormEntries.shows(spec, open), "a Gate that is no path shows nothing, never everything");
     }
+
+    @Test
+    void theIdsListOnlyTheEntriesTheyName() {
+        OwnerFormAsset.Entries spec = new OwnerFormAsset.Entries();
+        assertTrue(spec.listsId("Anything_At_All"), "no Ids lists every id");
+        spec.ids = new String[] {"Yours_Tier_*", " yours_eternal ", ""};
+        assertEquals(List.of("Yours_Tier_*", "yours_eternal"), spec.ids(), "trimmed, blanks left out");
+        assertTrue(spec.listsId("Yours_Tier_II"), "a name ending in * is a prefix");
+        assertTrue(spec.listsId("YOURS_TIER_I"), "any case");
+        assertTrue(spec.listsId("Yours_Eternal"), "an exact name, any case");
+        assertFalse(spec.listsId("Yours_Eternal_Rank"), "an exact name is never a prefix");
+        assertFalse(spec.listsId("Other_Tier_I"));
+        assertFalse(spec.listsId(""), "a blank id is never listed once Ids name some");
+    }
 }
