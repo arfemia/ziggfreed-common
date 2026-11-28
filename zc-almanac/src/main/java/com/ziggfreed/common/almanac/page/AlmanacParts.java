@@ -16,10 +16,11 @@ import com.ziggfreed.common.ui.page.BannerAsset;
 import com.ziggfreed.common.ui.page.PagePart;
 
 /**
- * The season page's six parts on the page kit: each the group an author writes in a page's {@code Sections}, the
- * codec that reads it, and the template and painter that draw it ({@link AlmanacPage}). {@code AlmanacBootstrap}
- * registers {@link #ALL} on the kit's registry under {@link AlmanacSectionAsset#PAGE}, in that order, before any
- * page decodes; a section's plan names its part, so the page paints each through the kit.
+ * The Almanac page's parts on the page kit: each the group an author writes in a page's {@code Sections}, the codec
+ * that reads it, and the template and painter that draw it: the season page's six here ({@link AlmanacPage}), then the
+ * four that read records rather than a season ({@link AlmanacRecordParts}: Roll, Record, Note, Actions).
+ * {@code AlmanacBootstrap} registers {@link #ALL} on the kit's registry under {@link AlmanacSectionAsset#PAGE}, in that
+ * order, before any page decodes; a section's plan names its part, so the page paints each through the kit.
  */
 public final class AlmanacParts {
 
@@ -53,7 +54,8 @@ public final class AlmanacParts {
             .paints(LinksPlan.class, AlmanacPage.LINKS_TEMPLATE, AlmanacPage::paintLinks);
 
     /** Every part, in registration order: {@link AlmanacSectionAsset#PARTS}' order, which picks an entry's drawn part. */
-    public static final List<PagePart<?, ?>> ALL = List.of(BANNER, COLLECTION, ACHIEVEMENTS, TALLIES, KEEPSAKES, LINKS);
+    public static final List<PagePart<?, ?>> ALL = List.of(BANNER, COLLECTION, ACHIEVEMENTS, TALLIES, KEEPSAKES, LINKS,
+            AlmanacRecordParts.ROLL, AlmanacRecordParts.RECORD, AlmanacRecordParts.NOTE, AlmanacRecordParts.ACTIONS);
 
     private AlmanacParts() {
     }

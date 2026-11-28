@@ -1,0 +1,21 @@
+$ZK = "../Common/ZigTokens.ui";
+$L = "ZigAlmanacLinks.ui";
+
+// A row of buttons on the Almanac page (Pages/ZigAlmanacPage.ui), appended by
+// com.ziggfreed.common.almanac.page.AlmanacRecordParts into #Sections and addressed by index as "#Sections[i] #Id":
+// #Buttons, one line of up to four rich buttons (#Action1 to #Action4, their words on #Label), filled in order, each
+// the page's link button (Pages/ZigAlmanacLinks.ui's @AlmanacLink), hidden until painted.
+
+Group #ZigAlmanacActions {
+  LayoutMode: Top;
+
+  Group #Buttons {
+    LayoutMode: Left;
+    Anchor: (Height: $ZK.@ZigControlHeight, Top: $ZK.@ZigSpace4);
+
+    $L.@AlmanacLink #Action1 {}
+    $L.@AlmanacLink #Action2 {}
+    $L.@AlmanacLink #Action3 {}
+    $L.@AlmanacLink #Action4 {}
+  }
+}

@@ -84,7 +84,7 @@ public final class DetailPainter {
         header(cmd, host, view, viewer);
         progress(cmd, host, view);
         KitPaint.optional(cmd, host + " #DLead", view.lead());
-        blocks(cmd, events, host, view.blocks(), bindings);
+        blocks(cmd, events, host + " #DBlocks", view.blocks(), bindings);
         actions(cmd, host, view, viewer, disableInPlace);
     }
 
@@ -147,9 +147,14 @@ public final class DetailPainter {
         KitPaint.text(cmd, block + " #Percent", KitText.percent(Math.round(fraction * 100f)));
     }
 
-    private static void blocks(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events, @Nonnull String host,
+    /**
+     * Paint {@code blocks} into a plain list the page owns (a {@code Group} laid out {@code Top}, holding nothing
+     * else), as a detail page paints its own: each a {@code Pages/ZigDetailBlock.ui} (its label, its caption and its
+     * lines), a {@link DetailBlock#cards} block a run of reward cards; the list is cleared first, so a repaint never
+     * doubles it. For blocks outside a detail page, such as a page part's record.
+     */
+    public static void blocks(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events, @Nonnull String list,
             @Nonnull List<DetailBlock> blocks, @Nonnull DetailBindings bindings) {
-        String list = host + " #DBlocks";
         cmd.clear(list);
         for (int b = 0; b < blocks.size(); b++) {
             DetailBlock block = blocks.get(b);

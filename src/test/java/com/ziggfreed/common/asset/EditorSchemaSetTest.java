@@ -34,6 +34,8 @@ import com.hypixel.hytale.codec.util.RawJsonReader;
 import com.ziggfreed.common.achievement.asset.AchievementAsset;
 import com.ziggfreed.common.achievement.asset.AchievementCategoryAsset;
 import com.ziggfreed.common.achievement.asset.AchievementMilestoneAsset;
+import com.ziggfreed.common.almanac.AlmanacBootstrap;
+import com.ziggfreed.common.almanac.asset.AlmanacEntryAsset;
 import com.ziggfreed.common.loot.reward.CommandRewardKind;
 import com.ziggfreed.common.loot.reward.LootRewardKinds;
 import com.ziggfreed.common.loot.reward.RewardKindAsset;
@@ -89,6 +91,8 @@ class EditorSchemaSetTest {
                         """)));
         ObjectiveKindConfig.getInstance().loadDefaults(Map.of("Kill_Entity", decode(ObjectiveKindAsset.CODEC,
                 ObjectiveKindAsset.class, "Kill_Entity", shipped("Kill_Entity"))));
+        // An Almanac page's Sections offer the parts registered on the page when the set is made, as at setup.
+        AlmanacBootstrap.registerParts();
     }
 
     @AfterEach
@@ -295,6 +299,7 @@ class EditorSchemaSetTest {
         out.put(TitleAsset.class, TitleAsset.CODEC);
         out.put(ObjectiveKindAsset.class, ObjectiveKindAsset.CODEC);
         out.put(RewardKindAsset.class, RewardKindAsset.CODEC);
+        out.put(AlmanacEntryAsset.class, AlmanacEntryAsset.CODEC);
         return out;
     }
 

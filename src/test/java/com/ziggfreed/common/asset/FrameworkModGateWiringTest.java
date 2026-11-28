@@ -21,6 +21,7 @@ import org.junit.jupiter.api.Test;
 
 import com.ziggfreed.common.achievement.asset.AchievementAssetStore;
 import com.ziggfreed.common.achievement.asset.AchievementMilestoneConfig;
+import com.ziggfreed.common.almanac.asset.AlmanacEntryConfig;
 import com.ziggfreed.common.board.asset.BoardAssetStore;
 import com.ziggfreed.common.board.asset.BoardConfig;
 import com.ziggfreed.common.currency.asset.CurrencyConfig;
@@ -65,8 +66,7 @@ import com.ziggfreed.common.world.gather.GatherShapeConfig;
  * DialogueOptionTheme, NpcIdentities,
  * FeedbackMoments, HudRows, HudSpots, HudPanels, HudCards, StatBars (a bar's ShowWhen is asked of each player),
  * PlayerSettings, AchievementCategories,
- * QuestCategories, AchievementMilestones, Almanac (a collection slot gates on its own {@code Requires}: absent
- * where its mod is missing, asked of each viewer otherwise), ShopPools, EncounterBindings,
+ * QuestCategories, AchievementMilestones, ShopPools, EncounterBindings,
  * EncounterParticipation, EncounterRules, CalendarEvents, CalendarSpawns, Titles, Reputations, TrackCurves,
  * TrackCategories, TrackWorldRules, PvpRules, TrackPickOptions, TrackStances, TrackPickRespecs, DiminishKeys,
  * PackFloors, TrackPrices, TrackSettings, BoostSettings, PlayerPower, WeakSpotSettings, EffectFamilies,
@@ -122,6 +122,7 @@ class FrameworkModGateWiringTest {
         GATED.put("OwnerFormAsset", new Gated("OwnerForms", "OwnerFormConfig", OwnerFormConfig.MOD_GATE_STORE));
         GATED.put("DerivedFactorAsset",
                 new Gated("Factors", "DerivedFactorConfig", DerivedFactorConfig.MOD_GATE_STORE));
+        GATED.put("AlmanacEntryAsset", new Gated("Almanac", "AlmanacEntryConfig", AlmanacEntryConfig.MOD_GATE_STORE));
     }
 
     /**
@@ -183,6 +184,9 @@ class FrameworkModGateWiringTest {
                     "public static void reload()", "GateSpec.missingMod("),
             new OwnerReader("OwnerFormAsset", "OwnerFormOwnerLayers.reload();",
                     module("zc-presentation", "ui", "form", "OwnerFormOwnerLayers.java"),
+                    "public static void reload()", "GateSpec.missingMod("),
+            new OwnerReader("AlmanacEntryAsset", "AlmanacOwnerLayers.reload();",
+                    module("zc-almanac", "almanac", "asset", "AlmanacOwnerLayers.java"),
                     "public static void reload()", "GateSpec.missingMod("),
             new OwnerReader("NpcPlacementAsset", "NpcPlacementOverrides.getInstance().applyOwnerLayer();",
                     module("zc-dialogue", "npc", "placement", "asset", "NpcPlacementOverrides.java"),
@@ -298,6 +302,7 @@ class FrameworkModGateWiringTest {
         assertEquals("HubDistricts", HubDistrictConfig.getInstance().modGateStore());
         assertEquals("OwnerForms", OwnerFormConfig.getInstance().modGateStore());
         assertEquals("Factors", DerivedFactorConfig.getInstance().modGateStore());
+        assertEquals("Almanac", AlmanacEntryConfig.getInstance().modGateStore());
     }
 
     @Test

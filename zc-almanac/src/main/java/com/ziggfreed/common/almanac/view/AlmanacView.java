@@ -9,6 +9,7 @@ import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -17,6 +18,8 @@ import java.util.Set;
 import java.util.SortedSet;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.UUID;
+import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
@@ -26,8 +29,11 @@ import javax.annotation.Nullable;
 import com.google.gson.JsonObject;
 import com.hypixel.hytale.codec.ExtraInfo;
 import com.hypixel.hytale.codec.util.RawJsonReader;
+import com.hypixel.hytale.component.Ref;
+import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.asset.common.CommonAssetRegistry;
+import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.NPCPlugin;
 import com.ziggfreed.common.achievement.Achievement;
 import com.ziggfreed.common.achievement.AchievementEngine;
@@ -35,11 +41,18 @@ import com.ziggfreed.common.almanac.AlmanacCalendar;
 import com.ziggfreed.common.almanac.AlmanacCalendar.Dates;
 import com.ziggfreed.common.almanac.AlmanacCollection;
 import com.ziggfreed.common.almanac.AlmanacKeys;
+import com.ziggfreed.common.almanac.AlmanacRecords;
+import com.ziggfreed.common.almanac.AlmanacText;
+import com.ziggfreed.common.almanac.AlmanacTitles;
 import com.ziggfreed.common.almanac.ServerTallies;
 import com.ziggfreed.common.almanac.asset.AlmanacAchievementsAsset;
+import com.ziggfreed.common.almanac.asset.AlmanacActionsAsset;
 import com.ziggfreed.common.almanac.asset.AlmanacCollectionAsset;
 import com.ziggfreed.common.almanac.asset.AlmanacEntryAsset;
 import com.ziggfreed.common.almanac.asset.AlmanacHeroAsset;
+import com.ziggfreed.common.almanac.asset.AlmanacNoteAsset;
+import com.ziggfreed.common.almanac.asset.AlmanacRecordAsset;
+import com.ziggfreed.common.almanac.asset.AlmanacRollAsset;
 import com.ziggfreed.common.almanac.asset.AlmanacSectionAsset;
 import com.ziggfreed.common.almanac.asset.AlmanacStatAsset;
 import com.ziggfreed.common.counter.CounterMap;
@@ -60,15 +73,21 @@ import com.ziggfreed.common.ui.kit.KeepsakeState;
 import com.ziggfreed.common.ui.kit.PlatePainter;
 import com.ziggfreed.common.ui.page.BannerAsset;
 import com.ziggfreed.common.ui.page.LinkAsset;
+import com.ziggfreed.common.ui.name.PlayerDisplayNames;
 import com.ziggfreed.common.ui.page.PlateComposition;
 import com.ziggfreed.common.ui.route.Destination;
 import com.ziggfreed.common.ui.route.Destinations;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
- * What the Almanac shows, as plain data: which seasons it lists, what one season's page says for one
- * player, and the cross-season banner. Every decision the page makes lives here, where a test can
- * reach it; the page only paints.
+ * What the Almanac shows, as plain data: which seasons and standing pages it lists, what one season's page or one
+ * standing page says for one player, and the cross-season banner. Every decision the page makes lives here, where a
+ * test can reach it; the page only paints.
+ *
+ * <p><b>A standing page</b> ({@code "Standing": true}) belongs to no season: it is listed after the seasons by its
+ * Order, whatever the calendar says, and draws every part but the three that read a season (Tallies, Keepsakes,
+ * Achievements). Any page, season or standing, is listed only while it is {@code Enabled} and its {@code Requires}
+ * lets the player through.
  *
  * <p><b>Achievements are found by where content files them.</b> A season's own are filed under
  * {@value #SEASONS_CATEGORY} with the event id as subcategory; a cross-season one under
@@ -254,9 +273,122 @@ public final class AlmanacView {
     public record SeasonLink(@Nonnull String textKey, @Nonnull Destination destination) {
     }
 
-    /** One part of a season's page body, in the order it is drawn. */
+    /** One part of a page's body, in the order it is drawn. */
     public sealed interface Section permits TalliesSection, KeepsakesSection, AchievementsSection, LinksSection,
-            BannerSection, CollectionSection {
+            BannerSection, CollectionSection, RollSection, RecordSection, NoteSection, ActionsSection {
+    }
+
+    /** One standing page to list: its id (its file's name, lower-cased), its name and line keys, and its picture. */
+    public record Standing(@Nonnull String pageId, @Nullable String titleKey, @Nullable String flavorKey,
+            @Nullable String icon) {
+    }
+
+    /** What the Almanac opens on: a season, a standing page, or neither when nothing is listed ({@link #NONE}). */
+    public record Choice(@Nullable Season season, @Nullable Standing standing) {
+
+        /** Nothing listed. */
+        public static final Choice NONE = new Choice(null, null);
+
+        /** The id of the page chosen, or null for none. */
+        @Nullable
+        public String pageId() {
+            return season != null ? season.eventId() : standing != null ? standing.pageId() : null;
+        }
+    }
+
+    /** One name on a roll: the player and their name as a menu paints it. */
+    public record RollName(@Nonnull UUID player, @Nonnull Message name) {
+    }
+
+    /** One title's group on a roll: the title, and every holder named under it, in reading order. */
+    public record RollGroup(@Nonnull String titleId, @Nonnull List<RollName> names) {
+    }
+
+    /**
+     * A roll of a title's holders: its words (each a key, null for the library's own), each title's group in the order
+     * written (only groups with a name), and the player looking (their row marked; null for nobody).
+     */
+    public record RollSection(@Nullable String titleKey, @Nullable String flavorKey, @Nullable String countKey,
+            @Nullable String emptyTitleKey, @Nullable String emptyFlavorKey, @Nonnull List<RollGroup> groups,
+            @Nullable UUID viewer) implements Section {
+
+        /** How many names the roll holds. */
+        public int count() {
+            int n = 0;
+            for (RollGroup group : groups) {
+                n += group.names().size();
+            }
+            return n;
+        }
+    }
+
+    /** The reader's record a mod's source answered, under the page file's own heading and line keys. */
+    public record RecordSection(@Nullable String titleKey, @Nullable String flavorKey,
+            @Nonnull AlmanacRecords.Record record) implements Section {
+    }
+
+    /** Plain words: a heading and a paragraph (keys, null for none) and the bullets, the first twelve. */
+    public record NoteSection(@Nullable String titleKey, @Nullable String flavorKey,
+            @Nonnull List<AlmanacNoteAsset.Bullet> bullets) implements Section {
+    }
+
+    /** A row of buttons, the first four: a file's own, or the ones a record answered. */
+    public record ActionsSection(@Nonnull List<AlmanacRecords.Action> buttons) implements Section {
+    }
+
+    /**
+     * What a page's record parts read for the player looking: who they are (null for nobody), their live handles for a
+     * record source, whether a {@code Requires} block lets them through ({@code opens}, a null block always does), who
+     * holds a title, a holder's name to sort by and to paint, and a mod's record for them.
+     */
+    public record Readers(@Nullable UUID viewer, @Nullable Store<EntityStore> store, @Nullable Ref<EntityStore> ref,
+            @Nonnull Predicate<GateSpec> opens, @Nonnull Function<String, List<UUID>> holders,
+            @Nonnull Function<UUID, String> sortNames, @Nonnull Function<UUID, Message> displayNames,
+            @Nonnull BiFunction<String, AlmanacRecords.Viewer, AlmanacRecords.Record> records) {
+
+        /** Nobody looking: no record, no button a live block shuts, every roll read off the server's record. */
+        public static final Readers NOBODY = new Readers(null, null, null, gate -> gate == null,
+                AlmanacTitles::holdersOf, Readers::plainName, Readers::displayName, (source, viewer) -> null);
+
+        /**
+         * The server's own readers for {@code subject} (null: nobody) on their world thread: the server's one gate
+         * evaluator, the record of every player's titles, the menu's own player names and the registered record
+         * sources.
+         */
+        @Nonnull
+        public static Readers of(@Nullable Subject subject, @Nullable Store<EntityStore> store,
+                @Nullable Ref<EntityStore> ref) {
+            return of(subject == null ? null : subject.id(), subject, store, ref);
+        }
+
+        /**
+         * {@link #of(Subject, Store, Ref)} for the player {@code viewer} (the page's own player; null for nobody), whose
+         * gates are asked of {@code subject}.
+         */
+        @Nonnull
+        public static Readers of(@Nullable UUID viewer, @Nullable Subject subject, @Nullable Store<EntityStore> store,
+                @Nullable Ref<EntityStore> ref) {
+            return new Readers(viewer, store, ref, opensFor(subject), AlmanacTitles::holdersOf, Readers::plainName,
+                    Readers::displayName, AlmanacRecords::read);
+        }
+
+        @Nonnull
+        private static String plainName(@Nonnull UUID player) {
+            return PlayerDisplayNames.plainName(player, AlmanacTitles.usernameOf(player));
+        }
+
+        @Nonnull
+        private static Message displayName(@Nonnull UUID player) {
+            return PlayerDisplayNames.displayName(player, AlmanacTitles.usernameOf(player));
+        }
+    }
+
+    /**
+     * One standing page for one player: the page, its top (its art, its composition, else its own picture), its
+     * accent, its links, and its body's parts in the order drawn.
+     */
+    public record StandingPage(@Nonnull Standing standing, @Nonnull Hero hero, @Nullable String accentHex,
+            @Nonnull List<SeasonLink> links, @Nonnull List<Section> sections) {
     }
 
     /** The year chips and the tallies. */
@@ -400,33 +532,136 @@ public final class AlmanacView {
     }
 
     /**
-     * Every season to list: each page whose event the calendar answers for, the seasons on now first,
-     * then by Order, then id, within each group.
+     * Every season to list: each season's page (not a standing one) that is switched on and whose event the calendar
+     * answers for, the seasons on now first, then by Order, then id, within each group.
      */
     @Nonnull
     public static List<Season> seasons(@Nonnull Map<String, AlmanacEntryAsset> pages,
             @Nonnull AlmanacCalendar calendar) {
-        List<Map.Entry<String, AlmanacEntryAsset>> ordered = new ArrayList<>(pages.entrySet());
-        ordered.sort(Comparator.comparingInt((Map.Entry<String, AlmanacEntryAsset> e) -> e.getValue().orderOrLast())
-                .thenComparing(e -> AlmanacKeys.normalize(e.getKey())));
+        return seasons(pages, calendar, gate -> true);
+    }
+
+    /**
+     * {@link #seasons(Map, AlmanacCalendar)} for one player: a season whose page's {@code Requires}
+     * ({@link AlmanacEntryAsset#liveRequires}) {@code opens} refuses is left out too.
+     */
+    @Nonnull
+    public static List<Season> seasons(@Nonnull Map<String, AlmanacEntryAsset> pages,
+            @Nonnull AlmanacCalendar calendar, @Nonnull Predicate<GateSpec> opens) {
         List<Season> live = new ArrayList<>();
         List<Season> rest = new ArrayList<>();
-        for (Map.Entry<String, AlmanacEntryAsset> entry : ordered) {
+        for (Map.Entry<String, AlmanacEntryAsset> entry : ordered(pages)) {
             String eventId = AlmanacKeys.normalize(entry.getKey());
-            if (!AlmanacKeys.usableId(eventId)) {
+            AlmanacEntryAsset page = entry.getValue();
+            if (page.standing() || !listable(eventId, page, opens)) {
                 continue;
             }
             AlmanacCalendar.SeasonState state = calendar.state(eventId);
             if (state == null) {
                 continue;
             }
-            AlmanacEntryAsset page = entry.getValue();
             Season season = new Season(eventId, page.titleKey(), page.flavorKey(), page.getIcon(), state.live(),
                     state.live() ? state.year() : 0);
             (season.live() ? live : rest).add(season);
         }
         live.addAll(rest);
         return List.copyOf(live);
+    }
+
+    /**
+     * Every standing page to list for one player: each page written {@code "Standing": true} that is switched on and
+     * whose {@code Requires} {@code opens} lets through, whatever the calendar says, by Order, then id.
+     */
+    @Nonnull
+    public static List<Standing> standing(@Nonnull Map<String, AlmanacEntryAsset> pages,
+            @Nonnull Predicate<GateSpec> opens) {
+        List<Standing> out = new ArrayList<>();
+        for (Map.Entry<String, AlmanacEntryAsset> entry : ordered(pages)) {
+            String pageId = AlmanacKeys.normalize(entry.getKey());
+            AlmanacEntryAsset page = entry.getValue();
+            if (page.standing() && listable(pageId, page, opens)) {
+                out.add(new Standing(pageId, page.titleKey(), page.flavorKey(), page.getIcon()));
+            }
+        }
+        return List.copyOf(out);
+    }
+
+    /** Every standing page to list for anybody: switched on, its {@code Requires} not asked of a player. */
+    @Nonnull
+    public static List<Standing> standing(@Nonnull Map<String, AlmanacEntryAsset> pages) {
+        return standing(pages, gate -> true);
+    }
+
+    /**
+     * What the Almanac opens on: the standing page asked for when it is listed; else the season asked for, else the
+     * first season on now, else the first season ({@link #pick}); else the first standing page; else nothing.
+     */
+    @Nonnull
+    public static Choice choose(@Nonnull List<Season> seasons, @Nonnull List<Standing> standing,
+            @Nullable String requested) {
+        if (requested != null && !requested.isBlank()) {
+            String wanted = AlmanacKeys.normalize(requested);
+            for (Standing page : standing) {
+                if (page.pageId().equals(wanted)) {
+                    return new Choice(null, page);
+                }
+            }
+        }
+        Season season = pick(seasons, requested);
+        if (season != null) {
+            return new Choice(season, null);
+        }
+        return standing.isEmpty() ? Choice.NONE : new Choice(null, standing.get(0));
+    }
+
+    /** The pages by Order, then id: the one walk both lists take. */
+    @Nonnull
+    private static List<Map.Entry<String, AlmanacEntryAsset>> ordered(@Nonnull Map<String, AlmanacEntryAsset> pages) {
+        List<Map.Entry<String, AlmanacEntryAsset>> ordered = new ArrayList<>();
+        for (Map.Entry<String, AlmanacEntryAsset> entry : pages.entrySet()) {
+            if (entry.getValue() != null) {
+                ordered.add(entry);
+            }
+        }
+        ordered.sort(Comparator.comparingInt((Map.Entry<String, AlmanacEntryAsset> e) -> e.getValue().orderOrLast())
+                .thenComparing(e -> AlmanacKeys.normalize(e.getKey())));
+        return ordered;
+    }
+
+    /** May a page be listed at all: a usable id, switched on, and its {@code Requires} lets the player through. */
+    private static boolean listable(@Nonnull String pageId, @Nonnull AlmanacEntryAsset page,
+            @Nonnull Predicate<GateSpec> opens) {
+        if (!AlmanacKeys.usableId(pageId) || !page.isEnabled()) {
+            return false;
+        }
+        GateSpec gate = page.liveRequires();
+        try {
+            return gate == null || opens.test(gate);
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    /**
+     * Does {@code gate} let {@code subject} through, asked of the server's one evaluator ({@link StoreGates#passes})?
+     * A null block always does; with nobody to ask, or a reading that fails, a block shuts.
+     */
+    @Nonnull
+    public static Predicate<GateSpec> opensFor(@Nullable Subject subject) {
+        return gate -> {
+            if (gate == null) {
+                return true;
+            }
+            if (subject == null) {
+                return false;
+            }
+            try {
+                return StoreGates.passes(gate, GateQuery.of(subject));
+            } catch (Throwable t) {
+                SafeLog.fine("[almanac] a Requires could not be asked: " + t.getMessage());
+                return false;
+            }
+        };
     }
 
     /**
@@ -548,7 +783,20 @@ public final class AlmanacView {
             @Nullable Scope requested, @Nonnull AlmanacCalendar calendar, @Nonnull ServerTallies server,
             long nowMs) {
         return page(season, page, tallies, engine, subject, requested, calendar, server, nowMs,
-                AlmanacView::textureShips, ItemIds::iconPath, AlmanacView::portraitPath);
+                Readers.of(subject, null, null));
+    }
+
+    /**
+     * {@link #page(Season, AlmanacEntryAsset, CounterMap, AchievementEngine, Subject, Scope, AlmanacCalendar,
+     * ServerTallies, long)} with what its record parts read for the player looking ({@code readers}).
+     */
+    @Nonnull
+    public static SeasonPage page(@Nonnull Season season, @Nullable AlmanacEntryAsset page,
+            @Nonnull CounterMap tallies, @Nullable AchievementEngine engine, @Nullable Subject subject,
+            @Nullable Scope requested, @Nonnull AlmanacCalendar calendar, @Nonnull ServerTallies server,
+            long nowMs, @Nonnull Readers readers) {
+        return page(season, page, tallies, engine, subject, requested, calendar, server, nowMs,
+                AlmanacView::textureShips, ItemIds::iconPath, AlmanacView::portraitPath, readers);
     }
 
     /** {@link #page} with the texture and item-picture lookups handed in, for a test with no asset store. */
@@ -571,6 +819,17 @@ public final class AlmanacView {
             @Nonnull AlmanacCalendar calendar, @Nonnull ServerTallies server, long nowMs,
             @Nonnull Predicate<String> textureShips, @Nonnull Function<String, String> iconPaths,
             @Nonnull Function<String, String> portraits) {
+        return page(season, page, tallies, engine, subject, requested, calendar, server, nowMs, textureShips,
+                iconPaths, portraits, Readers.of(subject, null, null));
+    }
+
+    /** {@link #page} with every lookup handed in, and what the record parts read for the player looking. */
+    @Nonnull
+    static SeasonPage page(@Nonnull Season season, @Nullable AlmanacEntryAsset page, @Nonnull CounterMap tallies,
+            @Nullable AchievementEngine engine, @Nullable Subject subject, @Nullable Scope requested,
+            @Nonnull AlmanacCalendar calendar, @Nonnull ServerTallies server, long nowMs,
+            @Nonnull Predicate<String> textureShips, @Nonnull Function<String, String> iconPaths,
+            @Nonnull Function<String, String> portraits, @Nonnull Readers readers) {
         String eventId = season.eventId();
         Dates dates = calendar.dates(eventId, nowMs);
         Timing timing = timing(season, dates, nowMs);
@@ -582,7 +841,30 @@ public final class AlmanacView {
                 tallies(page, eventId, tallies, scope, server), keepsakes(page, engine, subject, copies, earned, years),
                 achievements(eventId, page, engine, subject), hero(season, page, textureShips, iconPaths, portraits),
                 page == null ? null : page.accent(), links(page),
-                sections(eventId, page, tallies, textureShips, iconPaths, portraits, locksFor(subject)));
+                sections(eventId, page, tallies, textureShips, iconPaths, portraits, locksFor(subject), readers));
+    }
+
+    /**
+     * One standing page for one player: its top (its {@code Hero}, else its own {@code Icon} on the plate), its accent,
+     * its links and its parts. {@code subject} is who is looking (null leaves every lock shut), {@code readers} what its
+     * record parts read for them.
+     */
+    @Nonnull
+    public static StandingPage standingPage(@Nonnull Standing standing, @Nullable AlmanacEntryAsset page,
+            @Nonnull CounterMap tallies, @Nullable Subject subject, @Nonnull Readers readers) {
+        return standingPage(standing, page, tallies, subject, readers, AlmanacView::textureShips, ItemIds::iconPath,
+                AlmanacView::portraitPath);
+    }
+
+    /** {@link #standingPage} with the texture, item-picture and NPC-portrait lookups handed in, for a test. */
+    @Nonnull
+    static StandingPage standingPage(@Nonnull Standing standing, @Nullable AlmanacEntryAsset page,
+            @Nonnull CounterMap tallies, @Nullable Subject subject, @Nonnull Readers readers,
+            @Nonnull Predicate<String> textureShips, @Nonnull Function<String, String> iconPaths,
+            @Nonnull Function<String, String> portraits) {
+        return new StandingPage(standing, hero(standing.icon(), page, textureShips, iconPaths, portraits),
+                page == null ? null : page.accent(), links(page), sections(standing.pageId(), page, tallies,
+                        textureShips, iconPaths, portraits, locksFor(subject), readers));
     }
 
     /**
@@ -816,10 +1098,26 @@ public final class AlmanacView {
             @Nonnull CounterMap tallies, @Nonnull Predicate<String> textureShips,
             @Nonnull Function<String, String> iconPaths, @Nonnull Function<String, String> portraits,
             @Nonnull Function<GateSpec, Message> locks) {
+        return sections(eventId, page, tallies, textureShips, iconPaths, portraits, locks, Readers.NOBODY);
+    }
+
+    /**
+     * {@link #sections(String, AlmanacEntryAsset, CounterMap, Predicate, Function, Function, Function)} with what the
+     * record parts read for the player looking: a roll names its titles' holders, a record shows what its source
+     * answers for them (and its buttons, as a row right under it), a note its words, a row of buttons the ones its
+     * blocks let them see; each drawn only with something to show. On a standing page the three parts that read a
+     * season are skipped, and a page writing no {@code Sections} draws its links alone.
+     */
+    @Nonnull
+    static List<Section> sections(@Nonnull String eventId, @Nullable AlmanacEntryAsset page,
+            @Nonnull CounterMap tallies, @Nonnull Predicate<String> textureShips,
+            @Nonnull Function<String, String> iconPaths, @Nonnull Function<String, String> portraits,
+            @Nonnull Function<GateSpec, Message> locks, @Nonnull Readers readers) {
         List<AlmanacSectionAsset> authored = page == null ? null : page.sections();
+        boolean standing = page != null && page.standing();
         if (authored == null) {
-            return List.of(new TalliesSection(), new KeepsakesSection(), callToAction(eventId, null),
-                    new LinksSection());
+            return standing ? List.of(new LinksSection()) : List.of(new TalliesSection(), new KeepsakesSection(),
+                    callToAction(eventId, null), new LinksSection());
         }
         String accent = page.accent();
         Set<String> drawn = new HashSet<>();
@@ -827,7 +1125,7 @@ public final class AlmanacView {
         for (int i = 0; i < authored.size() && i < SECTIONS_MAX; i++) {
             AlmanacSectionAsset entry = authored.get(i);
             String part = entry.part();
-            if (part == null) {
+            if (part == null || (standing && AlmanacSectionAsset.SEASON_ONLY.contains(part))) {
                 continue;
             }
             Section section;
@@ -835,6 +1133,18 @@ public final class AlmanacView {
                 section = banner(entry.banner(), accent, textureShips, iconPaths, portraits);
             } else if (AlmanacSectionAsset.COLLECTION.equals(part)) {
                 section = collection(entry.collection(), tallies, iconPaths, locks);
+            } else if (AlmanacSectionAsset.ROLL.equals(part)) {
+                section = roll(entry.roll(), readers);
+            } else if (AlmanacSectionAsset.RECORD.equals(part)) {
+                RecordSection record = record(entry.record(), eventId, readers);
+                if (record != null) {
+                    out.add(record);
+                }
+                section = actions(record == null ? List.of() : record.record().actions());
+            } else if (AlmanacSectionAsset.NOTE.equals(part)) {
+                section = note(entry.note());
+            } else if (AlmanacSectionAsset.ACTIONS.equals(part)) {
+                section = actions(entry.actions(), readers);
             } else if (!drawn.add(part)) {
                 section = null;
             } else if (AlmanacSectionAsset.ACHIEVEMENTS.equals(part)) {
@@ -965,6 +1275,141 @@ public final class AlmanacView {
                 seasonLink(authored.button()));
     }
 
+    /**
+     * A roll of its titles' holders: each holder once, under the first title written that they hold (so a list written
+     * highest first names each under the highest), names in reading order within a title (by the name they are known
+     * by, then id), a title nobody holds left out. Null for a roll naming no title. A roll with names written but none
+     * held still draws, saying it is empty.
+     */
+    @Nullable
+    static RollSection roll(@Nullable AlmanacRollAsset authored, @Nonnull Readers readers) {
+        if (authored == null || authored.titles().isEmpty()) {
+            return null;
+        }
+        Set<UUID> seen = new HashSet<>();
+        List<RollGroup> groups = new ArrayList<>();
+        for (String titleId : authored.titles()) {
+            List<UUID> holders = new ArrayList<>();
+            for (UUID holder : safeList(readers.holders(), titleId)) {
+                if (holder != null && seen.add(holder)) {
+                    holders.add(holder);
+                }
+            }
+            if (holders.isEmpty()) {
+                continue;
+            }
+            Map<UUID, String> sortKeys = new HashMap<>();
+            for (UUID holder : holders) {
+                String name = safeName(readers.sortNames(), holder);
+                sortKeys.put(holder, name == null ? holder.toString() : name.toLowerCase(Locale.ROOT));
+            }
+            holders.sort(Comparator.comparing((UUID id) -> sortKeys.get(id)).thenComparing(UUID::toString));
+            List<RollName> names = new ArrayList<>();
+            for (UUID holder : holders) {
+                Message name = null;
+                try {
+                    name = readers.displayNames().apply(holder);
+                } catch (Throwable t) {
+                    SafeLog.fine("[almanac] a roll's name could not be read: " + t.getMessage());
+                }
+                names.add(new RollName(holder, name != null ? name : Message.raw(sortKeys.get(holder))));
+            }
+            groups.add(new RollGroup(titleId, List.copyOf(names)));
+        }
+        return new RollSection(authored.titleKey(), authored.flavorKey(), authored.countKey(),
+                authored.emptyTitleKey(), authored.emptyFlavorKey(), List.copyOf(groups), readers.viewer());
+    }
+
+    /**
+     * The reader's record from the source the part names, for the player looking on {@code pageId}: null with nobody
+     * looking, no source written, no source registered under that id, or none answering for them.
+     */
+    @Nullable
+    static RecordSection record(@Nullable AlmanacRecordAsset authored, @Nonnull String pageId,
+            @Nonnull Readers readers) {
+        if (authored == null || authored.source() == null || readers.viewer() == null) {
+            return null;
+        }
+        AlmanacRecords.Record record;
+        try {
+            record = readers.records().apply(authored.source(),
+                    new AlmanacRecords.Viewer(readers.viewer(), pageId, readers.store(), readers.ref()));
+        } catch (Throwable t) {
+            SafeLog.fine("[almanac] a record could not be read: " + t.getMessage());
+            return null;
+        }
+        return record == null ? null : new RecordSection(authored.titleKey(), authored.flavorKey(), record);
+    }
+
+    /** A note's words, its first twelve bullets; null for a note that writes nothing. */
+    @Nullable
+    static NoteSection note(@Nullable AlmanacNoteAsset authored) {
+        if (authored == null || authored.nothingWritten()) {
+            return null;
+        }
+        List<AlmanacNoteAsset.Bullet> bullets = authored.bullets();
+        return new NoteSection(authored.titleKey(), authored.flavorKey(),
+                bullets.size() > AlmanacNoteAsset.BULLETS_MAX ? bullets.subList(0, AlmanacNoteAsset.BULLETS_MAX)
+                        : bullets);
+    }
+
+    /**
+     * A file's row of buttons for the player looking: each button on this server with words and somewhere to go, whose
+     * own {@code Requires} lets them through, its words resolved; null when none is left.
+     */
+    @Nullable
+    static ActionsSection actions(@Nullable AlmanacActionsAsset authored, @Nonnull Readers readers) {
+        if (authored == null) {
+            return null;
+        }
+        List<AlmanacRecords.Action> buttons = new ArrayList<>();
+        for (AlmanacActionsAsset.Entry entry : authored.entries()) {
+            LinkAsset button = entry.button();
+            GateSpec gate = entry.liveRequires();
+            boolean shown;
+            try {
+                shown = gate == null || readers.opens().test(gate);
+            } catch (Throwable t) {
+                shown = false;
+            }
+            if (button != null && shown) {
+                buttons.add(new AlmanacRecords.Action(AlmanacText.authored(button.textKey(), button.textKey()),
+                        button.destination()));
+            }
+        }
+        return actions(buttons);
+    }
+
+    /** A row of the first four buttons, or null for none. */
+    @Nullable
+    static ActionsSection actions(@Nonnull List<AlmanacRecords.Action> buttons) {
+        if (buttons.isEmpty()) {
+            return null;
+        }
+        return new ActionsSection(buttons.size() > AlmanacEntryAsset.ACTIONS_MAX
+                ? List.copyOf(buttons.subList(0, AlmanacEntryAsset.ACTIONS_MAX)) : List.copyOf(buttons));
+    }
+
+    @Nonnull
+    private static List<UUID> safeList(@Nonnull Function<String, List<UUID>> lookup, @Nonnull String id) {
+        try {
+            List<UUID> out = lookup.apply(id);
+            return out == null ? List.of() : out;
+        } catch (Throwable t) {
+            SafeLog.fine("[almanac] a title's holders could not be read: " + t.getMessage());
+            return List.of();
+        }
+    }
+
+    @Nullable
+    private static String safeName(@Nonnull Function<UUID, String> lookup, @Nonnull UUID id) {
+        try {
+            return lookup.apply(id);
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
     /** A usable authored button as the view's link, or null. */
     @Nullable
     private static SeasonLink seasonLink(@Nullable LinkAsset link) {
@@ -1073,7 +1518,15 @@ public final class AlmanacView {
     @Nonnull
     static Hero hero(@Nonnull Season season, @Nullable AlmanacEntryAsset page, @Nonnull Predicate<String> textureShips,
             @Nonnull Function<String, String> iconPaths, @Nonnull Function<String, String> portraits) {
-        String ownIcon = iconPath(season.icon(), iconPaths);
+        return hero(season.icon(), page, textureShips, iconPaths, portraits);
+    }
+
+    /** {@link #hero(Season, AlmanacEntryAsset, Predicate, Function, Function)} for any page, by its own icon. */
+    @Nonnull
+    private static Hero hero(@Nullable String icon, @Nullable AlmanacEntryAsset page,
+            @Nonnull Predicate<String> textureShips, @Nonnull Function<String, String> iconPaths,
+            @Nonnull Function<String, String> portraits) {
+        String ownIcon = iconPath(icon, iconPaths);
         AlmanacHeroAsset authored = page == null ? null : page.hero();
         if (authored == null) {
             return new Hero(null, null, ownIcon);

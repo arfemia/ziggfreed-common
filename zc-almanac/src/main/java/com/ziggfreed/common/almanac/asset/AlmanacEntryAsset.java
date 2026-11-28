@@ -20,6 +20,8 @@ import com.hypixel.hytale.codec.codecs.array.ArrayCodec;
 import com.hypixel.hytale.server.core.asset.type.item.config.Item;
 import com.ziggfreed.common.asset.EditorSchema;
 import com.ziggfreed.common.codec.InheritMapCodec;
+import com.ziggfreed.common.progress.gate.GateSpec;
+import com.ziggfreed.common.progress.gate.StoreGates;
 import com.ziggfreed.common.text.ContentTextAsset;
 import com.ziggfreed.common.ui.page.BannerAsset;
 import com.ziggfreed.common.ui.page.LinkAsset;
@@ -27,9 +29,24 @@ import com.ziggfreed.common.ui.page.PlateComposition;
 import com.ziggfreed.common.validation.Finding;
 
 /**
- * One season's page in the Almanac, at {@code Server/ZiggfreedCommon/Almanac/<Owner>/<EventId>.json}.
- * The FILE name is the calendar event id it belongs to; the folder above it is the author's own
- * grouping and never part of the id.
+ * One page in the Almanac, at {@code Server/ZiggfreedCommon/Almanac/<Owner>/<Id>.json}: a season's page, whose FILE
+ * name is the calendar event id it belongs to, or, with {@code "Standing": true}, a standing page that belongs to no
+ * season (a hall of records, a roll of honour), always listed after the seasons, whose file name is its own id. The
+ * folder above it is the author's own grouping and never part of the id. A page another mod or pack adds is one file
+ * here; nothing is registered for it.
+ *
+ * <pre>{@code
+ * { "Standing": true, "Text": { "TitleKey": "yourmod.hall.title", "FlavorKey": "yourmod.hall.flavor" },
+ *   "Icon": "Yourmod_Plaque", "Order": 10,
+ *   "Sections": [ { "Record": { "Source": "Yourmod_Standing" } },
+ *                 { "Roll": { "Titles": [ "Yourmod_Champion_II", "Yourmod_Champion_I" ] } },
+ *                 { "Note": { "Text": { "TitleKey": "yourmod.hall.how" } } } ] }
+ * }</pre>
+ *
+ * <p>Any page may write {@code Enabled} (false takes it out of the Almanac, which a server owner switches on the
+ * Almanac's owner screen) and a {@code Requires} block: a plain {@code hytale:mod_installed} condition leaves the file
+ * off a server without that mod, and the rest is asked of each player, who sees the page listed only while it lets them
+ * through. A season's page:
  *
  * <pre>{@code
  * { "Text": { "TitleKey": "almanac.spring_fair.title", "FlavorKey": "almanac.spring_fair.flavor" },
@@ -112,6 +129,36 @@ public final class AlmanacEntryAsset implements JsonAssetWithMap<String, Default
     /** A finding's code: an item written twice in one collection; it keeps its first place. */
     public static final String FINDING_COLLECTION_ITEM_REPEATED = "COLLECTION_ITEM_REPEATED";
 
+    /**
+     * A finding's code: something only a season's page reads, written on a standing page ({@code Stats}, a
+     * {@code Keepsake}, or a {@code Tallies}, {@code Keepsakes} or {@code Achievements} section), so it is not shown.
+     */
+    public static final String FINDING_SEASON_ONLY = "SEASON_ONLY_ON_STANDING_PAGE";
+
+    /** A finding's code: a roll that names no title, so it is skipped. */
+    public static final String FINDING_ROLL_EMPTY = "ROLL_NAMES_NO_TITLE";
+
+    /** A finding's code: a roll naming one title twice, whose holders it names once. */
+    public static final String FINDING_ROLL_TITLE_REPEATED = "ROLL_TITLE_REPEATED";
+
+    /** A finding's code: a record that names no source, so it is skipped. */
+    public static final String FINDING_RECORD_NO_SOURCE = "RECORD_NAMES_NO_SOURCE";
+
+    /** A finding's code: a note with no heading, no paragraph and no bullet, so it is skipped. */
+    public static final String FINDING_NOTE_EMPTY = "NOTE_EMPTY";
+
+    /** A finding's code: more bullets written in a note than it draws. */
+    public static final String FINDING_NOTE_BULLETS_OVER_CAP = "NOTE_BULLETS_OVER_CAP";
+
+    /** A finding's code: a row of buttons with no button this server can show, so it is skipped. */
+    public static final String FINDING_ACTIONS_EMPTY = "ACTIONS_EMPTY";
+
+    /** A finding's code: more buttons on one row than it draws. */
+    public static final String FINDING_ACTIONS_OVER_CAP = "ACTIONS_OVER_CAP";
+
+    /** How many buttons one row of {@code Actions} draws: the links' line. */
+    public static final int ACTIONS_MAX = 4;
+
     /** How many {@code Sections} entries a page draws. */
     public static final int SECTIONS_MAX = 16;
 
@@ -136,6 +183,12 @@ public final class AlmanacEntryAsset implements JsonAssetWithMap<String, Default
     @Nullable private AlmanacHeroAsset hero;
     @Nullable private LinkAsset[] links;
     @Nullable private AlmanacSectionAsset[] sections;
+    @Nullable private Boolean standing;
+    @Nullable private Boolean enabled;
+    @Nullable private GateSpec requires;
+
+    /** The live part of {@link #requires}, lifted once ({@link #liveRequires}); null until first asked. */
+    @Nullable private volatile GateSpec[] live;
 
     public static final AssetBuilderCodec<String, AlmanacEntryAsset> CODEC = AssetBuilderCodec.builder(
                     AlmanacEntryAsset.class,
@@ -145,6 +198,28 @@ public final class AlmanacEntryAsset implements JsonAssetWithMap<String, Default
                     a -> a.id,
                     (a, extra) -> a.data = extra,
                     a -> a.data)
+            .appendInherited(new KeyedCodec<>("Standing", Codec.BOOLEAN, false),
+                    (a, v) -> a.standing = v, a -> a.standing, (a, p) -> a.standing = p.standing)
+            .metadata(EditorSchema.defaultValue(false))
+            .documentation("True makes this a standing page: one that belongs to no season (a hall of records, a "
+                    + "roll of honour), always listed after the seasons by its Order, its file name its own id. False "
+                    + "or unwritten, the page is a season's, named for its calendar event and listed while the "
+                    + "calendar knows that event.")
+            .add()
+            .appendInherited(new KeyedCodec<>("Enabled", Codec.BOOLEAN, false),
+                    (a, v) -> a.enabled = v, a -> a.enabled, (a, p) -> a.enabled = p.enabled)
+            .metadata(EditorSchema.defaultValue(true))
+            .documentation("Set false to take the page out of the Almanac. A server owner switches a page on or off "
+                    + "on the Almanac's screen in the owner menu (/zigadmin), saved in mods/ziggfreedcommon/almanac.json "
+                    + "under the page's id. A season's tallies keep counting while its page is off.")
+            .add()
+            .appendInherited(new KeyedCodec<>("Requires", GateSpec.CODEC, false),
+                    (a, v) -> a.requires = v, a -> a.requires, (a, p) -> a.requires = p.requires)
+            .documentation("Who the page is listed for, in the Requires shape quests use (Factors, Permission, "
+                    + "Quests, Custom, AllOf, AnyOf, Not), every condition read. A plain { \"Factor\": "
+                    + "\"hytale:mod_installed\", \"Param\": \"Group:Name\", \"Min\": 1 } leaves the file off a server "
+                    + "without that mod; the rest is asked of each player, and one it shuts out does not see the page.")
+            .add()
             .appendInherited(new KeyedCodec<>("Text", ContentTextAsset.CODEC, false),
                     (a, v) -> a.text = v, a -> a.text, (a, p) -> a.text = p.text)
             .documentation("What the season is called and a line about it, as localization keys.")
@@ -157,8 +232,9 @@ public final class AlmanacEntryAsset implements JsonAssetWithMap<String, Default
             .add()
             .appendInherited(new KeyedCodec<>("Order", Codec.INTEGER, false),
                     (a, v) -> a.order = v, a -> a.order, (a, p) -> a.order = p.order)
-            .documentation("Where the season sits in the Almanac's list, lowest first, after every season on now. "
-                    + "Unauthored sorts after every season that names one; leave gaps (10, 20, 30).")
+            .documentation("Where the page sits in the Almanac's list, lowest first: a season after every season on "
+                    + "now, a standing page among the standing pages, which follow the seasons. Unauthored sorts after "
+                    + "every page that names one; leave gaps (10, 20, 30).")
             .add()
             .appendInherited(new KeyedCodec<>("Keepsake", Codec.STRING, false),
                     (a, v) -> a.keepsake = v, a -> a.keepsake, (a, p) -> a.keepsake = p.keepsake)
@@ -194,20 +270,52 @@ public final class AlmanacEntryAsset implements JsonAssetWithMap<String, Default
             .appendInherited(new KeyedCodec<>("Sections",
                             new ArrayCodec<>(AlmanacSectionAsset.CODEC, AlmanacSectionAsset[]::new), false),
                     (a, v) -> a.sections = v, a -> a.sections, (a, p) -> a.sections = p.sections)
-            .documentation("The season's page below its top, in the order written, one part per entry: Banner, "
-                    + "Collection, Achievements, Tallies, Keepsakes or Links. Leave it out for the page's own order "
-                    + "(Tallies, Keepsakes, Achievements, Links). A list written by a child or the owner replaces "
-                    + "the inherited one whole.")
+            .documentation("The page below its top, in the order written, one part per entry: Banner, Collection, "
+                    + "Achievements, Tallies, Keepsakes, Links, Roll (who holds a title), Record (the reader's own, "
+                    + "from a mod), Note (plain words) or Actions (a row of buttons). A standing page draws no "
+                    + "Achievements, Tallies or Keepsakes, which read a season. Leave it out for the page's own order "
+                    + "(a season's: Tallies, Keepsakes, Achievements, Links; a standing page's: Links). A list written "
+                    + "by a child or the owner replaces the inherited one whole.")
             .add()
             .build();
 
     public AlmanacEntryAsset() {
     }
 
-    /** The calendar event id, lower-cased. */
+    /** The page's id, lower-cased: a season's calendar event id, or a standing page's own. */
     @Override
     public String getId() {
         return id;
+    }
+
+    /** Is this a standing page, one no season answers for? False unless written true. */
+    public boolean standing() {
+        return standing != null && standing;
+    }
+
+    /** {@code Enabled}: true unless written false. */
+    public boolean isEnabled() {
+        return enabled == null || enabled;
+    }
+
+    /** {@code Requires}, or null when unwritten. */
+    @Nullable
+    public GateSpec requires() {
+        return requires;
+    }
+
+    /**
+     * The part of its {@code Requires} asked of each player (zc-core's {@code StoreGates.live}: the block less its plain
+     * mod-presence conditions, which the store's fold decides), lifted once; null when it asks nothing more.
+     */
+    @Nullable
+    public GateSpec liveRequires() {
+        GateSpec[] held = live;
+        if (held == null) {
+            held = new GateSpec[] {StoreGates.live(requires)};
+            live = held;
+        }
+        return held[0];
     }
 
     /** The key the season's name is authored under, or null. */
@@ -298,8 +406,10 @@ public final class AlmanacEntryAsset implements JsonAssetWithMap<String, Default
      * two, a group that is no part of the page (one warning per entry), a built-in part placed again, too many
      * entries, a banner with nothing to show or too many items, a
      * collection repeating an item or listing too many, a slot's {@code Requires} condition a slot does not read,
-     * and a banner's or a collection's button left out. A slot gated on a missing mod is not on this server, so it
-     * raises none.
+     * and a banner's or a collection's button left out; a roll naming no title or one twice, a record naming no
+     * source, an empty note or one with too many bullets, a row of buttons with none to show, too many, or one left
+     * out; and on a standing page, anything only a season's page reads. A slot gated on a missing mod is not on this
+     * server, so it raises none.
      */
     @Nonnull
     public List<Finding> findings() {
@@ -326,6 +436,16 @@ public final class AlmanacEntryAsset implements JsonAssetWithMap<String, Default
                             + (link.textKey() == null ? "with no TextKey" : "'" + link.textKey() + "'")
                             + " has no words or opens nothing this server has, so it is left out", source));
                 }
+            }
+        }
+        if (standing()) {
+            if (stats != null && !stats.isEmpty()) {
+                out.add(Finding.warning(DOMAIN, FINDING_SEASON_ONLY, "Stats counts a season's tallies, and this "
+                        + "standing page belongs to no season, so they are not shown", source));
+            }
+            if (getKeepsake() != null) {
+                out.add(Finding.warning(DOMAIN, FINDING_SEASON_ONLY, "Keepsake names a season's yearly keepsake, "
+                        + "and this standing page belongs to no season, so it shows no keepsake shelf", source));
             }
         }
         sectionFindings(source, out);
@@ -392,6 +512,11 @@ public final class AlmanacEntryAsset implements JsonAssetWithMap<String, Default
                 out.add(Finding.warning(DOMAIN, FINDING_SECTION_HAS_TWO, where + " names " + spoken(written)
                         + "; one entry draws one part, so only " + part + " is drawn", source));
             }
+            if (standing() && AlmanacSectionAsset.SEASON_ONLY.contains(part)) {
+                out.add(Finding.warning(DOMAIN, FINDING_SEASON_ONLY, where + " places " + part + ", which reads a "
+                        + "season, and this standing page belongs to no season, so it is skipped", source));
+                continue;
+            }
             if (AlmanacSectionAsset.BUILT_IN.contains(part) && !placed.add(part)) {
                 out.add(Finding.warning(DOMAIN, FINDING_SECTION_REPEATED, where + " places " + part + " again, "
                         + "which is drawn at its first place only", source));
@@ -404,10 +529,57 @@ public final class AlmanacEntryAsset implements JsonAssetWithMap<String, Default
             if (collection != null) {
                 collectionFindings(collection, where + ".Collection", source, out);
             }
+            recordPartFindings(entry, where, source, out);
         }
         if (entries.size() > SECTIONS_MAX) {
             out.add(Finding.warning(DOMAIN, FINDING_SECTIONS_OVER_CAP, "Sections names " + entries.size()
                     + " entries and the page draws the first " + SECTIONS_MAX, source));
+        }
+    }
+
+    /** The four parts that read records rather than a season: a roll, a record, a note and a row of buttons. */
+    private static void recordPartFindings(@Nonnull AlmanacSectionAsset entry, @Nonnull String where,
+            @Nonnull String source, @Nonnull List<Finding> out) {
+        AlmanacRollAsset roll = entry.roll();
+        if (roll != null) {
+            if (roll.titles().isEmpty()) {
+                out.add(Finding.warning(DOMAIN, FINDING_ROLL_EMPTY, where + ".Roll names no title in Titles, so it "
+                        + "is skipped", source));
+            } else if (roll.repeatsATitle()) {
+                out.add(Finding.warning(DOMAIN, FINDING_ROLL_TITLE_REPEATED, where + ".Roll names a title twice in "
+                        + "Titles; its holders are named once, under its first place", source));
+            }
+        }
+        AlmanacRecordAsset record = entry.record();
+        if (record != null && record.source() == null) {
+            out.add(Finding.warning(DOMAIN, FINDING_RECORD_NO_SOURCE, where + ".Record names no Source, so it is "
+                    + "skipped", source));
+        }
+        AlmanacNoteAsset note = entry.note();
+        if (note != null) {
+            if (note.nothingWritten()) {
+                out.add(Finding.warning(DOMAIN, FINDING_NOTE_EMPTY, where + ".Note names no heading, paragraph or "
+                        + "bullet, so it is skipped", source));
+            } else if (note.bullets().size() > AlmanacNoteAsset.BULLETS_MAX) {
+                out.add(Finding.warning(DOMAIN, FINDING_NOTE_BULLETS_OVER_CAP, where + ".Note names "
+                        + note.bullets().size() + " bullets and draws the first " + AlmanacNoteAsset.BULLETS_MAX,
+                        source));
+            }
+        }
+        AlmanacActionsAsset actions = entry.actions();
+        if (actions != null) {
+            int leftOut = actions.buttonsLeftOut();
+            if (leftOut > 0) {
+                out.add(Finding.warning(DOMAIN, FINDING_LINK, where + ".Actions has " + leftOut + " button(s) with "
+                        + "no words or opening nothing this server has, so they are left out", source));
+            }
+            if (actions.entries().isEmpty()) {
+                out.add(Finding.warning(DOMAIN, FINDING_ACTIONS_EMPTY, where + ".Actions has no button this server "
+                        + "can show, so it is skipped", source));
+            } else if (actions.entries().size() > ACTIONS_MAX) {
+                out.add(Finding.warning(DOMAIN, FINDING_ACTIONS_OVER_CAP, where + ".Actions names "
+                        + actions.entries().size() + " buttons and one row draws the first " + ACTIONS_MAX, source));
+            }
         }
     }
 

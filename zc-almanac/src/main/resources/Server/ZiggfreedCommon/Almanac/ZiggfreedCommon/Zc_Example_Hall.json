@@ -1,0 +1,72 @@
+{
+  "$Comment": "The library's sample standing page, switched off: a page that belongs to no season, so the Almanac lists it all year after the seasons, by its Order. Turn it on in the owner menu (/zigadmin), on the Almanac screen, or in mods/ziggfreedcommon/almanac.json with { \"Zc_Example_Hall\": { \"Enabled\": true } }. Standing true is what makes a page standing; its file name is its id, which { \"Type\": \"Almanac\", \"Event\": \"Zc_Example_Hall\" } opens. Its Sections show each part a standing page draws beside a banner, a grid and links: a Note of plain words (a heading, a paragraph and bullets); a Record, the reader's own lines from the record source the library registers under Zc_Example_Titles (a mod registers its own through AlmanacRecords.register and names it in Source); a Roll naming everyone who holds the sample title Zc_Example_Keeper (grant it with /zigtitle grant to see a name appear; list several titles highest first and each holder is named under the highest they hold); and a row of Actions whose one button, opening the title picker, shows only to a player whose Requires holds (here: holding the sample title). A standing page draws no Tallies, Keepsakes or Achievements, which read a season. Every word is a key of ziggfreedcommon.almanac.lang.",
+  "Standing": true,
+  "Enabled": false,
+  "Text": {
+    "TitleKey": "ziggfreedcommon.almanac.example.title",
+    "FlavorKey": "ziggfreedcommon.almanac.example.flavor"
+  },
+  "Icon": "Deco_Book_Pile_Large",
+  "Order": 1000,
+  "Accent": "#C9A45C",
+  "Hero": {
+    "Composition": {
+      "Gradient": { "Top": "#0B0D12", "Bottom": "#2A2318" },
+      "Glow": { "Color": "#B88A3E", "X": 560, "Y": -80, "Size": 380 },
+      "Items": [
+        { "Item": "Deco_Trophy_Harvest", "X": 660, "Y": 56, "Size": 128 },
+        { "Item": "Deco_Book_Pile_Large", "X": 552, "Y": 104, "Size": 96 },
+        { "Item": "Deco_Scroll", "X": 808, "Y": 104, "Size": 96 }
+      ]
+    }
+  },
+  "Sections": [
+    {
+      "Note": {
+        "Text": {
+          "TitleKey": "ziggfreedcommon.almanac.example.note",
+          "FlavorKey": "ziggfreedcommon.almanac.example.note.line"
+        },
+        "Bullets": [
+          { "TitleKey": "ziggfreedcommon.almanac.example.note.roll", "FlavorKey": "ziggfreedcommon.almanac.example.note.roll.line" },
+          { "TitleKey": "ziggfreedcommon.almanac.example.note.record", "FlavorKey": "ziggfreedcommon.almanac.example.note.record.line" }
+        ]
+      }
+    },
+    {
+      "Record": {
+        "Source": "Zc_Example_Titles",
+        "Text": {
+          "TitleKey": "ziggfreedcommon.almanac.example.record",
+          "FlavorKey": "ziggfreedcommon.almanac.example.record.line"
+        }
+      }
+    },
+    {
+      "Roll": {
+        "Text": {
+          "TitleKey": "ziggfreedcommon.almanac.example.roll",
+          "FlavorKey": "ziggfreedcommon.almanac.example.roll.line"
+        },
+        "Titles": [ "Zc_Example_Keeper" ],
+        "CountKey": "ziggfreedcommon.almanac.example.roll.count",
+        "Empty": {
+          "TitleKey": "ziggfreedcommon.almanac.example.roll.empty",
+          "FlavorKey": "ziggfreedcommon.almanac.example.roll.empty.line"
+        }
+      }
+    },
+    {
+      "Actions": {
+        "Buttons": [
+          {
+            "Button": { "TextKey": "ziggfreedcommon.almanac.example.action", "Destination": "Titles" },
+            "Requires": {
+              "Factors": [ { "Factor": "ziggfreedcommon:title_earned", "Param": "Zc_Example_Keeper", "Min": 1 } ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

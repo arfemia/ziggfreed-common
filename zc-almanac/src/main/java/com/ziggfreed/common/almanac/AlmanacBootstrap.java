@@ -84,7 +84,8 @@ public final class AlmanacBootstrap {
 
     /**
      * The plugin-free half: the feature (before the first progression publish), the destination, the
-     * page's parts and the menu tab (before any asset decodes), the counter, at the library-default rank, the book's
+     * page's parts, the sample record source and the menu tab (before any asset decodes), the counter, at the
+     * library-default rank, the book's
      * Seasons statistics (read on every look, so it needs nothing loaded yet), and the keepsake check, run
      * once when the shared progression runtime is built (both stores have loaded by then).
      */
@@ -92,6 +93,8 @@ public final class AlmanacBootstrap {
         AlmanacSwitch.registerFeature();
         AlmanacDestinations.register();
         registerParts();
+        // The sample record source the library's sample standing page reads (switched off): the shape a mod's takes.
+        AlmanacRecords.register(AlmanacExampleRecord.ID, OWNER, AlmanacExampleRecord::read);
         ZigMenu.fill(MenuSlot.ALMANAC, AlmanacMenuTab.entry());
         ProgressionRuntime.defaults(OWNER).momentListener(new AlmanacMomentListener(
                 OccurrenceAlmanacCalendar.INSTANCE, ServerTallies.shared()));
@@ -113,9 +116,9 @@ public final class AlmanacBootstrap {
     }
 
     /**
-     * The season page's six parts on the page kit's registry, in {@link AlmanacSectionAsset#PARTS} order (the order
-     * that picks an entry's drawn part), before any page decodes. Registering them again changes nothing, so a test
-     * that decodes a page calls this first.
+     * The Almanac page's ten parts on the page kit's registry (the season page's six, then the four record parts), in
+     * {@link AlmanacSectionAsset#PARTS} order (the order that picks an entry's drawn part), before any page decodes.
+     * Registering them again changes nothing, so a test that decodes a page calls this first.
      */
     public static void registerParts() {
         AlmanacParts.ALL.forEach(PageParts.of(AlmanacSectionAsset.PAGE)::register);

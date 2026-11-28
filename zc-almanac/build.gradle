@@ -23,4 +23,23 @@ dependencies {
     // move of its old line tallies there (PlayerStats.importOnce) and the page's read of them back
     // (PlayerStats.view). One-way: zc-stats never sees this module.
     implementation project(':zc-stats')
+    // The process-wide record of who holds which title (entity/title/ActiveTitles), which a page's Roll reads to name
+    // a title's holders, online or not. One-way: zc-entity rests on zc-core alone and never sees this module.
+    implementation project(':zc-entity')
+}
+
+// Regenerate this module's SCHEMA.md (the authoring reference for an Almanac page and the parts its Sections place)
+// from the asset codecs, through zc-progression's SchemaDocWriter. Run on demand (`:zc-almanac:generateSchemaDocs`
+// through the lane) and commit the file; it is repo documentation, never a jar resource.
+def schemaDocOutput = file('SCHEMA.md')
+tasks.register('generateSchemaDocs', JavaExec) {
+    dependsOn 'compileJava'
+    group = 'documentation'
+    description = 'Regenerate this module\'s SCHEMA.md Almanac page reference from the asset codecs'
+    classpath = sourceSets.main.output.classesDirs + configurations.compileClasspath
+    mainClass = 'com.ziggfreed.common.almanac.docs.AlmanacSchemaDocs'
+    args schemaDocOutput.absolutePath
+    inputs.files(fileTree('src/main/java/com/ziggfreed/common/almanac/asset') { include '**/*.java' })
+    inputs.file('src/main/java/com/ziggfreed/common/almanac/docs/AlmanacSchemaDocs.java')
+    outputs.file(schemaDocOutput)
 }

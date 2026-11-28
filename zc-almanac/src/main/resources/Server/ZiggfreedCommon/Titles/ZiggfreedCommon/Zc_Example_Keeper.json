@@ -1,0 +1,9 @@
+{
+  "$Comment": "The library's sample title, switched off: the Almanac's sample standing page (Almanac/ZiggfreedCommon/Zc_Example_Hall.json) names its holders in its Roll. Nothing awards it; /zigtitle grant gives it to a player, who then shows on the sample page's roll. Enabled false keeps it off the title picker and away from every name without taking it from anybody who holds it; Hidden keeps it out of the picker's count. Its name and how it is earned are the keys in Text, in ziggfreedcommon.almanac.lang.",
+  "Enabled": false,
+  "Hidden": true,
+  "Text": {
+    "TitleKey": "ziggfreedcommon.almanac.example.keeper",
+    "FlavorKey": "ziggfreedcommon.almanac.example.keeper.flavor"
+  }
+}

@@ -54,6 +54,8 @@ import com.ziggfreed.common.almanac.view.AlmanacView.Banner;
 import com.ziggfreed.common.almanac.view.AlmanacView.Scope;
 import com.ziggfreed.common.almanac.view.AlmanacView.Season;
 import com.ziggfreed.common.almanac.view.AlmanacView.SeasonPage;
+import com.ziggfreed.common.almanac.view.AlmanacView.Standing;
+import com.ziggfreed.common.almanac.view.AlmanacView.StandingPage;
 import com.ziggfreed.common.almanac.view.AlmanacView.Timing;
 import com.ziggfreed.common.counter.CounterMap;
 import com.ziggfreed.common.icon.Portraits;
@@ -87,12 +89,14 @@ import com.ziggfreed.common.ui.route.Destinations;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
- * The Almanac: every season this server runs on the left (a ledger list, On now first, the year at a glance and
- * the record card under it), the one being read on the right (its hero, then its parts in the order its page writes
- * them: inline banners, the items grid, the years to read and its tiles, keepsakes, achievements with the button
- * into the book, and links; each part one of the page kit's registered parts ({@link AlmanacParts}), its template
- * appended into {@link #SECTIONS} and painted by its painter here). When it reads a season it first
- * looks at the player's bag for the items that season's grids list. It paints {@link AlmanacPagePlan} through the
+ * The Almanac: every season this server runs on the left (a ledger list, On now first, then the standing pages that
+ * belong to no season; the year at a glance and the record card under it while a season is listed), the page being
+ * read on the right (its hero, then its parts in the order its page writes them: inline banners, the items grid, the
+ * years to read and its tiles, keepsakes, achievements with the button into the book, links, and the record parts
+ * ({@link AlmanacRecordParts}: a roll of a title's holders, the reader's record from a mod, a note, a row of buttons);
+ * each part one of the page kit's registered parts ({@link AlmanacParts}), its template appended into
+ * {@link #SECTIONS} and painted by its painter). When it reads a page it first
+ * looks at the player's bag for the items that page's grids list. It paints {@link AlmanacPagePlan} through the
  * kit and decides nothing: what a season says is {@link AlmanacView}'s, how the page maps it onto the kit is the
  * plan's. Every pick (a season, a year, a month) reopens the page, so every build is a full one and no row is
  * addressed by a recomputed index. It sits in
@@ -133,7 +137,7 @@ public final class AlmanacPage extends InteractiveCustomUIPage<AlmanacEventData>
     /** The items grid: its header and bar, its line, the kit's item slots, and its button. */
     static final String COLLECTION_TEMPLATE = "Pages/ZigAlmanacCollection.ui";
 
-    /** Every part's template. */
+    /** The season page's six parts' templates (the record parts' are {@link AlmanacRecordParts#TEMPLATES}). */
     static final List<String> SECTION_TEMPLATES = List.of(TALLIES_TEMPLATE, KEEPSAKES_TEMPLATE,
             ACHIEVEMENTS_TEMPLATE, LINKS_TEMPLATE, BANNER_TEMPLATE, COLLECTION_TEMPLATE);
 
@@ -266,7 +270,7 @@ public final class AlmanacPage extends InteractiveCustomUIPage<AlmanacEventData>
             case "section" -> {
                 AlmanacPagePlan plan = painted;
                 SeasonBody body = plan == null ? null : plan.body();
-                LinkButton button = body == null ? null : body.sectionButton(data.section);
+                LinkButton button = body == null ? null : body.sectionButton(data.section, data.link);
                 if (button == null || !openLink(button, ref, store, player)) {
                     answer();
                 }
@@ -353,15 +357,21 @@ public final class AlmanacPage extends InteractiveCustomUIPage<AlmanacEventData>
 
     // ==================== reading ====================
 
-    /** Everything the page shows for this player now, read once per build. */
+    /**
+     * Everything the page shows for this player now, read once per build: the seasons and the standing pages listed
+     * for them, and the page they read (a season's, else a standing one).
+     */
     @Nonnull
     private AlmanacPagePlan plan(@Nonnull Store<EntityStore> store, @Nonnull Ref<EntityStore> ref) {
         long now = System.currentTimeMillis();
         Map<String, AlmanacEntryAsset> pages = AlmanacEntryConfig.getInstance().all();
         AlmanacCalendar calendar = OccurrenceAlmanacCalendar.INSTANCE;
-        List<Season> seasons = AlmanacView.seasons(pages, calendar);
         AchievementEngine engine = ProgressionRuntime.achievements();
         Subject subject = achievementSubject(store, ref);
+        // The record parts read for the page's own player; their gates ask the achievement subject, as the grid's do.
+        AlmanacView.Readers readers = AlmanacView.Readers.of(playerRef.getUuid(), subject, store, ref);
+        List<Season> seasons = AlmanacView.seasons(pages, calendar, readers.opens());
+        List<Standing> standing = AlmanacView.standing(pages, readers.opens());
 
         Map<String, Timing> timings = new HashMap<>();
         Map<String, String> accents = new HashMap<>();
@@ -372,17 +382,22 @@ public final class AlmanacPage extends InteractiveCustomUIPage<AlmanacEventData>
                 accents.put(season.eventId(), page.accent());
             }
         }
-        Season season = AlmanacView.pick(seasons, selected);
-        AlmanacEntryAsset reading = season == null ? null : pages.get(season.eventId());
+        AlmanacView.Choice choice = AlmanacView.choose(seasons, standing, selected);
+        String chosen = choice.pageId();
+        AlmanacEntryAsset reading = chosen == null ? null : pages.get(chosen);
         // The owned marks are written into the Almanac record itself, so the look comes before the read.
         markHeld(store, ref, AlmanacComponent.talliesOf(store, ref), reading);
         CounterMap tallies = AlmanacStatsImport.read(store, ref);
+        Season season = choice.season();
         SeasonPage page = season == null ? null : AlmanacView.page(season, reading, tallies, engine, subject,
-                requested, calendar, ServerTallies.shared(), now);
+                requested, calendar, ServerTallies.shared(), now, readers);
+        StandingPage standingPage = choice.standing() == null ? null
+                : AlmanacView.standingPage(choice.standing(), reading, tallies, subject, readers);
         Banner banner = subject == null ? null : AlmanacView.banner(engine, subject);
         Achievement bannerAchievement = banner == null ? null : engine.achievement(banner.achievementId());
         int month = Instant.ofEpochMilli(now).atZone(ZoneId.systemDefault()).getMonthValue();
-        return AlmanacPagePlan.of(seasons, timings, page, AlmanacView.record(seasons, pages, tallies, engine, subject),
+        return AlmanacPagePlan.of(seasons, standing, timings, page, standingPage,
+                AlmanacView.record(seasons, pages, tallies, engine, subject),
                 AlmanacView.yearAtAGlance(seasons, calendar, now), accents, month, banner,
                 bannerAchievement == null ? null : bannerAchievement.icon());
     }
@@ -437,8 +452,14 @@ public final class AlmanacPage extends InteractiveCustomUIPage<AlmanacEventData>
         // The tall row: a season's meta ("On now - 27 days left") runs onto a second line in the narrow column.
         LedgerPainter.paint(cmd, events, "#SeasonList", plan.seasons(), Set.of(), plan.selected(), SEASON_ROWS,
                 RowSize.TALL, viewer);
-        paintGlance(cmd, events, plan.months());
-        paintRecord(cmd, plan.record());
+        if (plan.seasonsListed()) {
+            paintGlance(cmd, events, plan.months());
+            paintRecord(cmd, plan.record());
+        } else {
+            // Only standing pages are listed: the year at a glance and the record card count seasons, so they hide.
+            cmd.set("#Glance.Visible", false);
+            cmd.set("#RecordCard.Visible", false);
+        }
         // The hero's layers, then its picture, chip, name, dates lines and accent strip: the kit's plate painter.
         PlatePainter.paintHero(cmd, HERO, body.hero());
         paintBody(cmd, events, body, viewer);
@@ -619,14 +640,14 @@ public final class AlmanacPage extends InteractiveCustomUIPage<AlmanacEventData>
     }
 
     /** A standalone section header's label and meta (the meta hidden when there is none). */
-    private static void header(@Nonnull UICommandBuilder cmd, @Nonnull String header, @Nonnull Message label,
+    static void header(@Nonnull UICommandBuilder cmd, @Nonnull String header, @Nonnull Message label,
             @Nullable Message meta) {
         cmd.set(header + HEAD_LABEL + ".TextSpans", label);
         optional(cmd, header + HEAD_META, meta);
     }
 
     /** A label shown with {@code text}, or hidden when there is none. */
-    private static void optional(@Nonnull UICommandBuilder cmd, @Nonnull String label, @Nullable Message text) {
+    static void optional(@Nonnull UICommandBuilder cmd, @Nonnull String label, @Nullable Message text) {
         if (text != null) {
             cmd.set(label + ".TextSpans", text);
         }

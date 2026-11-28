@@ -1,0 +1,27 @@
+$ZK = "../Common/ZigTokens.ui";
+$ZX = "../Common/ZigText.ui";
+$ZW = "../Common/ZigKit.ui";
+
+// Plain words on the Almanac page (Pages/ZigAlmanacPage.ui), appended by
+// com.ziggfreed.common.almanac.page.AlmanacRecordParts into #Sections and addressed by index as "#Sections[i] #Id":
+// the header (hidden with no heading), the paragraph (#NoteLine), and #NoteLines (the kit's bullet lines,
+// Pages/ZigDetailLine.ui, painted by the kit's DetailPainter).
+
+Group #ZigAlmanacNote {
+  LayoutMode: Top;
+
+  $ZW.@ZigSectionHeader #NoteHeader {
+    @Anchor = (Top: $ZK.@ZigSpace4, Bottom: $ZK.@ZigSpace3);
+  }
+
+  Label #NoteLine {
+    Anchor: (Bottom: $ZK.@ZigSpace3);
+    Text: "";
+    Visible: false;
+    Style: (...$ZX.@ZigBodyStyle, Wrap: true, WrapMaxLines: 4);
+  }
+
+  Group #NoteLines {
+    LayoutMode: Top;
+  }
+}

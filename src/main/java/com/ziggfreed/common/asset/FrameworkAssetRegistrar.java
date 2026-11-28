@@ -990,16 +990,19 @@ public final class FrameworkAssetRegistrar {
                 });
 
         // --- Almanac pages (Pattern A) - what the Almanac shows for one seasonal event beyond what the
-        //     calendar already says: its name and picture, its yearly keepsake, and the tallies it
-        //     keeps. The FILE name is the calendar event id. Common ships none; every page is pack
-        //     JSON. Owner layer mods/ziggfreedcommon/almanac.json, whose $Enabled key is the
-        //     Almanac's kill switch (also read once at setup by AlmanacBootstrap). ---
+        //     calendar already says (its name and picture, its yearly keepsake, and the tallies it
+        //     keeps; the FILE name is the calendar event id), or a standing page no season answers for
+        //     ("Standing": true). Common ships one example standing page, switched off; every other page
+        //     is pack JSON. A top-level Requires follows the mod gate. Owner layer
+        //     mods/ziggfreedcommon/almanac.json, whose $Enabled key is the Almanac's kill switch (also
+        //     read once at setup by AlmanacBootstrap). ---
         AssetStoreRegistrar.registerStore(AlmanacEntryAsset.class,
                 new DefaultAssetMap<String, AlmanacEntryAsset>(), AlmanacEntryAsset.TYPE_ROOT,
                 AlmanacEntryAsset::getId, AlmanacEntryAsset.CODEC, null);
         plugin.getEventRegistry().register(LoadedAssetsEvent.class, AlmanacEntryAsset.class,
                 (LoadedAssetsEvent<String, AlmanacEntryAsset, DefaultAssetMap<String, AlmanacEntryAsset>> ev) -> {
-                    AlmanacEntryConfig.getInstance().mergePackLayer(AssetMergeAdapter.layer(ev.getAssetMap()));
+                    AlmanacEntryConfig.getInstance().mergePackLayer(AssetMergeAdapter.gate(
+                            AlmanacEntryConfig.MOD_GATE_STORE, ev.getAssetMap(), p -> GateSpec.missingMod(p.requires())));
                     AlmanacOwnerLayers.reload();
                 });
 

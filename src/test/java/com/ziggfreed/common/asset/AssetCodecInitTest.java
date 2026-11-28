@@ -14,7 +14,11 @@ import com.ziggfreed.common.achievement.asset.AchievementAsset;
 import com.ziggfreed.common.achievement.asset.AchievementCategoryAsset;
 import com.ziggfreed.common.achievement.asset.AchievementMilestoneAsset;
 import com.ziggfreed.common.almanac.AlmanacComponent;
+import com.ziggfreed.common.almanac.asset.AlmanacActionsAsset;
 import com.ziggfreed.common.almanac.asset.AlmanacEntryAsset;
+import com.ziggfreed.common.almanac.asset.AlmanacNoteAsset;
+import com.ziggfreed.common.almanac.asset.AlmanacRecordAsset;
+import com.ziggfreed.common.almanac.asset.AlmanacRollAsset;
 import com.ziggfreed.common.almanac.asset.AlmanacStatAsset;
 import com.ziggfreed.common.almanac.page.AlmanacDestinations;
 import com.ziggfreed.common.board.asset.BoardAsset;
@@ -687,6 +691,13 @@ class AssetCodecInitTest {
         assertNotNull(AlmanacStatAsset.CODEC, "AlmanacStatAsset.CODEC must static-init (PascalCase keys)");
         assertNotNull(AlmanacComponent.CODEC, "AlmanacComponent.CODEC must static-init (PascalCase keys)");
         assertNotNull(AlmanacDestinations.Almanac.CODEC, "the Almanac destination codec must static-init");
+        // The record parts a page's Sections may place (a standing page's among them).
+        assertNotNull(AlmanacRollAsset.CODEC, "AlmanacRollAsset.CODEC must static-init (PascalCase keys)");
+        assertNotNull(AlmanacRecordAsset.CODEC, "AlmanacRecordAsset.CODEC must static-init (PascalCase keys)");
+        assertNotNull(AlmanacNoteAsset.CODEC, "AlmanacNoteAsset.CODEC must static-init (PascalCase keys)");
+        assertNotNull(AlmanacActionsAsset.CODEC, "AlmanacActionsAsset.CODEC must static-init (PascalCase keys)");
+        assertNotNull(AlmanacActionsAsset.Entry.CODEC,
+                "AlmanacActionsAsset.Entry.CODEC must static-init (PascalCase keys)");
     }
 
     @Test

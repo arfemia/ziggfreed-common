@@ -64,7 +64,11 @@ public final class AlmanacText {
             "seasons.all", "year", "year.runs",
             // A season page's parts (YZ14): the button into the book, the items grid.
             "achievements.cta", "collection.title", "collection.meta", "collection.mystery", "collection.hidden",
-            "collection.source");
+            "collection.source",
+            // A standing page (one no season answers for): its list head and its chip; a roll's own words; the sample
+            // record the library's sample page reads.
+            "seasons.standing", "chip.standing", "roll.title", "roll.count", "roll.empty.title", "roll.empty.line",
+            "example.record.block", "example.record.earned", "example.record.shown", "example.record.none");
 
     private static final Color BAD = new Color(0xFF5555);
 

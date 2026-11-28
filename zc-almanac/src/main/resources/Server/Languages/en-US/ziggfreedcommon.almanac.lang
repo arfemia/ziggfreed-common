@@ -166,11 +166,52 @@ collection.mystery = ?
 collection.hidden = Not found yet
 collection.source = {0} - {1}
 collection.locked = {0} - {1}
-# The Almanac tab's screen on the owner menu (OwnerForms/Almanac_Tab.json), over almanac.json's $MenuTab.
-form.tab.title = Almanac Tab
-form.tab.desc = When the menu shows players the Almanac tab.
+
+# A standing page, one that belongs to no season: the list's head over every such page, and the chip on its top.
+seasons.standing = Always open
+chip.standing = Always open
+
+# A roll of a title's holders: its heading and count when the page writes none, and what it says while nobody holds
+# one of its titles.
+roll.title = Holders
+roll.count = {0, number} {0, plural, one {name} other {names}}
+roll.empty.title = Nobody yet
+roll.empty.line = Nobody holds these titles yet.
+
+# The Almanac's screen on the owner menu (OwnerForms/Almanac_Tab.json): almanac.json's $MenuTab above the list of
+# pages, and each page's own switch.
+form.tab.title = Almanac
+form.tab.desc = When the menu shows players the Almanac tab, and which of its pages are on.
 form.tab.heading = The Almanac tab
 form.tab.show = Show the tab
-form.tab.show.hint = Off hides the Almanac tab from every player. On shows it whenever the Almanac lists a season.
+form.tab.show.hint = Off hides the Almanac tab from every player. On shows it whenever the Almanac lists a page.
 form.tab.live = Only while a season runs
 form.tab.live.hint = On shows the tab only while a season is running, and hides it between seasons.
+form.page.heading = This page
+form.page.enabled = Show this page
+form.page.enabled.hint = Off takes this page out of the Almanac for every player. A season's tallies keep counting while its page is off.
+
+# The library's sample standing page (Almanac/ZiggfreedCommon/Zc_Example_Hall.json, switched off) and its sample
+# title and record.
+example.title = Hall of Records
+example.flavor = A sample page that belongs to no season, so the Almanac lists it all year. It shows each part a standing page can draw.
+example.roll = Keepers of the hall
+example.roll.line = Everyone who holds the hall's sample title.
+example.roll.count = {0, number} {0, plural, one {keeper} other {keepers}}
+example.roll.empty = No keepers yet
+example.roll.empty.line = Nobody holds the hall's sample title yet.
+example.keeper = Hall Keeper
+example.keeper.flavor = A sample title from the Almanac's Hall of Records.
+example.record = Your titles
+example.record.line = What you have earned, read for you alone.
+example.record.block = Titles
+example.record.earned = Titles you have earned
+example.record.shown = Shown beside your name
+example.record.none = None
+example.note = How this page works
+example.note.line = A page like this one is a single file a pack can add. It needs no season and stays in the Almanac all year.
+example.note.roll = Who holds a title
+example.note.roll.line = Lists everyone who holds the titles it names, online or not.
+example.note.record = Your own record
+example.note.record.line = Lines another mod fills in for the player reading.
+example.action = Choose a title

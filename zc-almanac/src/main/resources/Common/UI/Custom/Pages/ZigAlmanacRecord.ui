@@ -1,0 +1,35 @@
+$ZK = "../Common/ZigTokens.ui";
+$ZX = "../Common/ZigText.ui";
+$ZW = "../Common/ZigKit.ui";
+
+// The reader's own record on the Almanac page (Pages/ZigAlmanacPage.ui), from a mod's record source, appended by
+// com.ziggfreed.common.almanac.page.AlmanacRecordParts into #Sections and addressed by index as "#Sections[i] #Id":
+// the header with its caption (hidden with no heading), the line under it (#RecLine), #RecBlocks (the kit's detail
+// blocks, Pages/ZigDetailBlock.ui, each its label, its caption and its lines, painted by the kit's DetailPainter), and
+// #RecHint. A record's buttons are a row of their own, the part after this one.
+
+Group #ZigAlmanacRecord {
+  LayoutMode: Top;
+
+  $ZW.@ZigSectionHeader #RecHeader {
+    @Anchor = (Top: $ZK.@ZigSpace4, Bottom: $ZK.@ZigSpace3);
+  }
+
+  Label #RecLine {
+    Anchor: (Bottom: $ZK.@ZigSpace3);
+    Text: "";
+    Visible: false;
+    Style: (...$ZX.@ZigBodyStyle, Wrap: true, WrapMaxLines: 4);
+  }
+
+  Group #RecBlocks {
+    LayoutMode: Top;
+  }
+
+  Label #RecHint {
+    Anchor: (Top: $ZK.@ZigSpace2);
+    Text: "";
+    Visible: false;
+    Style: (...$ZX.@ZigCaptionStyle, Wrap: true, WrapMaxLines: 2);
+  }
+}

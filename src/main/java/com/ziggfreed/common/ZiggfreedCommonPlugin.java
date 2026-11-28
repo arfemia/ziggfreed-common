@@ -14,6 +14,7 @@ import com.hypixel.hytale.server.core.event.events.player.PlayerReadyEvent;
 import com.hypixel.hytale.server.core.plugin.JavaPlugin;
 import com.hypixel.hytale.server.core.plugin.JavaPluginInit;
 import com.ziggfreed.common.almanac.AlmanacBootstrap;
+import com.ziggfreed.common.almanac.AlmanacTitles;
 import com.ziggfreed.common.authoring.AuthoringBootstrap;
 import com.ziggfreed.common.almanac.asset.AlmanacValidator;
 import com.ziggfreed.common.asset.AssetStoreWriter;
@@ -118,6 +119,7 @@ import com.ziggfreed.common.objectives.runtime.ProgressionDefaults;
 import com.ziggfreed.common.objectives.settings.ObjectivesSettingsBootstrap;
 import com.ziggfreed.common.objectives.title.TitleBootstrap;
 import com.ziggfreed.common.objectives.title.TitleValidator;
+import com.ziggfreed.common.objectives.title.ZigTitles;
 import com.ziggfreed.common.objectives.trainer.TrainerAudit;
 import com.ziggfreed.common.objectives.trainer.TrainerBootstrap;
 import com.ziggfreed.common.owner.OwnerFileBindings;
@@ -455,6 +457,8 @@ public class ZiggfreedCommonPlugin extends JavaPlugin {
         // destination, its moment counter and the /zigalmanac family. Its page store is registered with
         // the other framework stores.
         AlmanacBootstrap.install(this);
+        // A page's roll names a title by the title store's own name, which lives where the titles do.
+        AlmanacTitles.nameWith(ZigTitles::nameOf);
         // Reputation: the per-player record of Beyond rewards waiting and its connect hook, the owner's switch,
         // the two readings, the Reputation reward kind, the kill table on the shared moment stream, the rank
         // check at login, and the once-at-boot log of broken reputation files. Its companion store is

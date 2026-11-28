@@ -13,6 +13,7 @@ import com.ziggfreed.common.almanac.AlmanacSwitch;
 import com.ziggfreed.common.almanac.page.AlmanacMenuTab;
 import com.ziggfreed.common.asset.OwnerLayerReader;
 import com.ziggfreed.common.owner.OwnerFileBinding;
+import com.ziggfreed.common.progress.gate.GateSpec;
 import com.ziggfreed.common.util.JsonOverrideWriter;
 import com.ziggfreed.common.util.OwnerFiles;
 import com.ziggfreed.common.util.SafeLog;
@@ -91,11 +92,15 @@ public final class AlmanacOwnerLayers {
         AlmanacMenuTab.set(menuTabIn(root, file));
     }
 
-    /** Re-read the whole file: the switch, then the per-season layer over the packs' pages. */
+    /**
+     * Re-read the whole file: the switch, then the per-page layer over the packs' pages (an entry gated on a missing
+     * mod takes its whole id out, and one retuning a page the mod gate kept out goes with it).
+     */
     public static void reload() {
         readSwitch();
         OwnerLayerReader.apply(LOG_TAG, directory.resolve(FILE), AlmanacEntryAsset.class,
-                AlmanacEntryAsset.CODEC, AlmanacEntryConfig.getInstance(), "Almanac page");
+                AlmanacEntryAsset.CODEC, AlmanacEntryConfig.getInstance(), "Almanac page",
+                p -> GateSpec.missingMod(p.requires()));
     }
 
     /** What {@code root} says about the switch: on unless it says false in so many words. */
@@ -141,16 +146,20 @@ public final class AlmanacOwnerLayers {
 
     /**
      * {@code almanac.json} as one an owner form may write: its one reserved setting is {@value #MENU_TAB_KEY} (so a
-     * form writes {@code $MenuTab.Show} and {@code $MenuTab.OnlyWhileLive} and nothing else of the file: never
-     * {@value #ENABLED_KEY}, never a season's page), each knob's Default its own default, written through the library's
-     * owner writer (every other key kept) and read again with {@link #readSwitch}, which puts the knobs in force.
+     * form writes {@code $MenuTab.Show} and {@code $MenuTab.OnlyWhileLive} at the file's root and never
+     * {@value #ENABLED_KEY}), each knob's Default its own default; and the file's pages, one entry each by the page's
+     * id, written through the page store's own entry writer, each leaf's Default what the packs say for that page. Read
+     * again with {@link #reload}, which puts the knobs and the pages in force.
      */
     @Nonnull
     public static OwnerFileBinding binding() {
+        OwnerFileBinding.Below pages = OwnerFileBinding.belowFrom(AlmanacEntryConfig.getInstance(),
+                AlmanacEntryAsset.CODEC);
         return OwnerFileBinding.builder(BINDING, () -> directory.resolve(FILE))
                 .reserved(MENU_TAB_KEY)
-                .below((entry, path) -> entry != null ? null : menuTabDefault(path))
-                .reload(AlmanacOwnerLayers::readSwitch)
+                .below((entry, path) -> entry != null ? pages.read(entry, path) : menuTabDefault(path))
+                .entries(OwnerFileBinding.entriesOf(AlmanacEntryConfig.getInstance(), AlmanacEntryAsset.CODEC))
+                .reload(AlmanacOwnerLayers::reload)
                 .build();
     }
 

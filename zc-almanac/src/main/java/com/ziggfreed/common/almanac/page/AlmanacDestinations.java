@@ -18,6 +18,7 @@ import com.ziggfreed.common.ui.route.Destinations;
  * <pre>{@code
  * "Open": "Almanac"                                      the season on now, else the first
  * "Open": { "Type": "Almanac", "Event": "Spring_Fair" }   that season
+ * "Open": { "Type": "Almanac", "Event": "Yourmod_Hall" }  that standing page
  * }</pre>
  *
  * <p>A conversation line, a placement's press-F and a consumer's menu tile all open it through this one
@@ -47,7 +48,7 @@ public final class AlmanacDestinations {
         return AlmanacPages.open(destination.getEvent(), ctx.store(), ctx.playerReference(), ctx.player());
     }
 
-    /** Open the Almanac, on a named season or on the one that is on now. */
+    /** Open the Almanac, on a named page (a season or a standing page) or on the season that is on now. */
     public static final class Almanac extends Destination {
 
         @Nullable protected String event;
@@ -55,8 +56,9 @@ public final class AlmanacDestinations {
         public static final BuilderCodec<Almanac> CODEC = BuilderCodec.builder(Almanac.class, Almanac::new)
                 .append(new KeyedCodec<>("Event", Codec.STRING, false),
                         (d, v) -> d.event = v, d -> d.event)
-                .documentation("Which season to open the Almanac on, by its calendar event id. Leave it out to "
-                        + "open on the season that is on now, else the first.").add()
+                .documentation("Which page to open the Almanac on: a season, by its calendar event id, or a "
+                        + "standing page, by its id (its file's name). Leave it out, or name a page the Almanac does "
+                        + "not list, to open on the season that is on now, else the first page.").add()
                 .build();
 
         public Almanac() {

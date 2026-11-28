@@ -10,10 +10,14 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.hypixel.hytale.server.core.Message;
+import com.ziggfreed.common.almanac.AlmanacRecords;
 import com.ziggfreed.common.almanac.AlmanacText;
+import com.ziggfreed.common.almanac.AlmanacTitles;
+import com.ziggfreed.common.almanac.asset.AlmanacNoteAsset;
 import com.ziggfreed.common.almanac.view.AlmanacLines;
 import com.ziggfreed.common.almanac.view.AlmanacView;
 import com.ziggfreed.common.almanac.view.AlmanacView.AchievementsSection;
+import com.ziggfreed.common.almanac.view.AlmanacView.ActionsSection;
 import com.ziggfreed.common.almanac.view.AlmanacView.Banner;
 import com.ziggfreed.common.almanac.view.AlmanacView.BannerSection;
 import com.ziggfreed.common.almanac.view.AlmanacView.CollectionItem;
@@ -26,22 +30,32 @@ import com.ziggfreed.common.almanac.view.AlmanacView.HeroItem;
 import com.ziggfreed.common.almanac.view.AlmanacView.KeepsakesSection;
 import com.ziggfreed.common.almanac.view.AlmanacView.LinksSection;
 import com.ziggfreed.common.almanac.view.AlmanacView.MonthMarks;
+import com.ziggfreed.common.almanac.view.AlmanacView.NoteSection;
 import com.ziggfreed.common.almanac.view.AlmanacView.Record;
+import com.ziggfreed.common.almanac.view.AlmanacView.RecordSection;
+import com.ziggfreed.common.almanac.view.AlmanacView.RollGroup;
+import com.ziggfreed.common.almanac.view.AlmanacView.RollName;
+import com.ziggfreed.common.almanac.view.AlmanacView.RollSection;
 import com.ziggfreed.common.almanac.view.AlmanacView.Scope;
 import com.ziggfreed.common.almanac.view.AlmanacView.Season;
 import com.ziggfreed.common.almanac.view.AlmanacView.SeasonAchievements;
 import com.ziggfreed.common.almanac.view.AlmanacView.SeasonLink;
 import com.ziggfreed.common.almanac.view.AlmanacView.SeasonPage;
 import com.ziggfreed.common.almanac.view.AlmanacView.Section;
+import com.ziggfreed.common.almanac.view.AlmanacView.Standing;
+import com.ziggfreed.common.almanac.view.AlmanacView.StandingPage;
 import com.ziggfreed.common.almanac.view.AlmanacView.TalliesSection;
 import com.ziggfreed.common.almanac.view.AlmanacView.Tally;
 import com.ziggfreed.common.almanac.view.AlmanacView.Timing;
 import com.ziggfreed.common.almanac.view.AlmanacView.YearChip;
 import com.ziggfreed.common.almanac.view.AlmanacView.YearKeepsake;
+import com.ziggfreed.common.i18n.ContentKeys;
 import com.ziggfreed.common.i18n.Msg;
 import com.ziggfreed.common.i18n.NativeNames;
 import com.ziggfreed.common.progress.runtime.ProgressionTexts;
 import com.ziggfreed.common.ui.UiRetint;
+import com.ziggfreed.common.ui.kit.DetailBlock;
+import com.ziggfreed.common.ui.kit.DetailLine;
 import com.ziggfreed.common.ui.kit.EmptyState;
 import com.ziggfreed.common.ui.kit.ItemSlotTile;
 import com.ziggfreed.common.ui.kit.KeepsakeState;
@@ -62,21 +76,22 @@ import com.ziggfreed.common.ui.page.PartPlan;
 import com.ziggfreed.common.ui.route.Destination;
 
 /**
- * What the Almanac page shows, as the kit's records and a few flags: the season list as a ledger (On now, then
- * All seasons), the banner card, the year at a glance, the record card, and the season being read (its hero,
- * year chips, scope, tiles, keepsake shelf, achievements and links, and the season's parts in the order its page
- * writes them), or the empty state when no season is listed. Pure: {@link AlmanacView} decides what a season
- * says (which years, which scope, what is earned) and {@link AlmanacLines} how it reads; this maps both onto what
- * the kit paints, so a test can read every choice the page would otherwise hide. {@link AlmanacPage} paints it and
- * decides nothing.
+ * What the Almanac page shows, as the kit's records and a few flags: the list as a ledger (On now, then All seasons,
+ * then the standing pages), the banner card, the year at a glance and the record card (both only while a season is
+ * listed), and the page being read (a season's hero, year chips, scope, tiles, keepsake shelf, achievements and links,
+ * or a standing page's hero and links, and the page's parts in the order it writes them), or the empty state when no
+ * page is listed. Pure: {@link AlmanacView} decides what a page says (which years, which scope, what is earned, whose
+ * names a roll holds) and {@link AlmanacLines} how it reads; this maps both onto what the kit paints, so a test can read
+ * every choice the page would otherwise hide. {@link AlmanacPage} paints it and decides nothing.
  */
 record AlmanacPagePlan(@Nonnull LedgerModel seasons, @Nullable String selected, @Nullable BannerCard banner,
         @Nonnull RecordCard record, @Nonnull List<GlanceMonth> months, @Nullable SeasonBody body,
-        @Nonnull EmptyState empty) {
+        @Nonnull EmptyState empty, boolean seasonsListed) {
 
-    /** The season list's two sections: the seasons on now, then every other. */
+    /** The list's sections: the seasons on now, then every other season, then the standing pages. */
     static final String LIVE_SECTION = "live";
     static final String ALL_SECTION = "all";
+    static final String STANDING_SECTION = "standing";
 
     /** The empty state's picture: the Almanac's own (the rail tab's). */
     static final String EMPTY_PICTURE = "Deco_Scroll";
@@ -138,7 +153,53 @@ record AlmanacPagePlan(@Nonnull LedgerModel seasons, @Nullable String selected, 
      * part ({@link AlmanacParts}), which the kit's {@code PagePainter} appends and paints.
      */
     sealed interface SectionPlan extends PartPlan permits TalliesPlan, KeepsakesPlan, LinksPlan, AchievementsPlan,
-            BannerPlan, CollectionPlan {
+            BannerPlan, CollectionPlan, RollPlan, RecordPlan, NotePlan, ActionsPlan {
+    }
+
+    /**
+     * A roll of a title's holders: its heading and count, the line under it, the names as the kit's list (a section
+     * per title, the player looking marked by {@code selected}, their row id), and what it says while nobody holds one.
+     */
+    record RollPlan(@Nonnull Message title, @Nonnull Message meta, @Nullable Message line, @Nonnull LedgerModel names,
+            @Nullable String selected, @Nonnull EmptyState empty) implements SectionPlan {
+
+        @Override
+        @Nonnull
+        public PagePart<?, ?> part() {
+            return AlmanacRecordParts.ROLL;
+        }
+    }
+
+    /** The reader's record: its heading and caption (null for none), its line, its blocks of lines and its hint. */
+    record RecordPlan(@Nullable Message title, @Nullable Message meta, @Nullable Message line,
+            @Nonnull List<DetailBlock> blocks, @Nullable Message hint) implements SectionPlan {
+
+        @Override
+        @Nonnull
+        public PagePart<?, ?> part() {
+            return AlmanacRecordParts.RECORD;
+        }
+    }
+
+    /** Plain words: a heading and a paragraph (null for none), and the bullets as the kit's lines. */
+    record NotePlan(@Nullable Message title, @Nullable Message line, @Nonnull List<DetailLine> bullets)
+            implements SectionPlan {
+
+        @Override
+        @Nonnull
+        public PagePart<?, ?> part() {
+            return AlmanacRecordParts.NOTE;
+        }
+    }
+
+    /** A row of buttons, each opening its own destination by its place in the row. */
+    record ActionsPlan(@Nonnull List<LinkButton> buttons) implements SectionPlan {
+
+        @Override
+        @Nonnull
+        public PagePart<?, ?> part() {
+            return AlmanacRecordParts.ACTIONS;
+        }
     }
 
     /**
@@ -212,9 +273,13 @@ record AlmanacPagePlan(@Nonnull LedgerModel seasons, @Nullable String selected, 
         }
     }
 
-    /** The season being read: everything the right column shows, and its parts in the order drawn. */
+    /**
+     * The page being read: everything the right column shows, and its parts in the order drawn. {@code eventId} is the
+     * page's id (a season's calendar event, or a standing page's own); a standing page reads no year, so its scope
+     * header and meta are null and its years, tiles and shelves empty.
+     */
     record SeasonBody(@Nonnull String eventId, @Nonnull HeroPlan hero, @Nullable Message flavor,
-            @Nonnull List<YearChoice> years, @Nonnull Message scopeHeader, @Nonnull Message scopeMeta,
+            @Nonnull List<YearChoice> years, @Nullable Message scopeHeader, @Nullable Message scopeMeta,
             @Nonnull List<StatTile> tiles, boolean hint, @Nullable KeepsakeShelf keepsakes,
             @Nullable AchievementShelf achievements, @Nonnull List<LinkButton> links,
             @Nonnull List<SectionPlan> sections) {
@@ -222,15 +287,16 @@ record AlmanacPagePlan(@Nonnull LedgerModel seasons, @Nullable String selected, 
         /** The button the part at {@code index} (as a click carries it) shows, or null. */
         @Nullable
         LinkButton sectionButton(@Nullable String index) {
-            if (index == null) {
-                return null;
-            }
-            int i;
-            try {
-                i = Integer.parseInt(index.trim());
-            } catch (NumberFormatException e) {
-                return null;
-            }
+            return sectionButton(index, null);
+        }
+
+        /**
+         * The button the part at {@code index} shows, or null; on a row of buttons, the one at {@code link} in it (both
+         * as a click carries them).
+         */
+        @Nullable
+        LinkButton sectionButton(@Nullable String index, @Nullable String link) {
+            int i = parse(index);
             if (i < 0 || i >= sections.size()) {
                 return null;
             }
@@ -238,10 +304,29 @@ record AlmanacPagePlan(@Nonnull LedgerModel seasons, @Nullable String selected, 
                 case BannerPlan b -> b.button();
                 case CollectionPlan c -> c.button();
                 case AchievementsPlan a -> a.cta();
+                case ActionsPlan a -> {
+                    int j = parse(link);
+                    yield j >= 0 && j < a.buttons().size() ? a.buttons().get(j) : null;
+                }
                 case TalliesPlan t -> null;
                 case KeepsakesPlan k -> null;
                 case LinksPlan l -> null;
+                case RollPlan r -> null;
+                case RecordPlan r -> null;
+                case NotePlan n -> null;
             };
+        }
+
+        /** An index as a click carries it, or -1 for none or one that is no number. */
+        private static int parse(@Nullable String index) {
+            if (index == null) {
+                return -1;
+            }
+            try {
+                return Integer.parseInt(index.trim());
+            } catch (NumberFormatException e) {
+                return -1;
+            }
         }
     }
 
@@ -280,10 +365,26 @@ record AlmanacPagePlan(@Nonnull LedgerModel seasons, @Nullable String selected, 
             @Nullable SeasonPage page, @Nonnull Record record, @Nonnull List<MonthMarks> months,
             @Nonnull Map<String, String> accents, int currentMonth, @Nullable Banner banner,
             @Nullable String bannerIcon) {
-        return new AlmanacPagePlan(list(seasons, timings), page == null ? null : page.season().eventId(),
-                banner(banner, bannerIcon), record(record), glance(months, accents, currentMonth),
-                page == null ? null : body(page), new EmptyState(Picture.item(EMPTY_PICTURE),
-                        AlmanacText.line("empty.none.title"), AlmanacText.line("empty.none.line"), null));
+        return of(seasons, List.of(), timings, page, null, record, months, accents, currentMonth, banner, bannerIcon);
+    }
+
+    /**
+     * The whole page, with the standing pages listed after the seasons and the page read being a season's
+     * ({@code page}) or a standing one ({@code standingPage}), never both (the season wins).
+     *
+     * @param standing     every listed standing page, in order ({@link AlmanacView#standing})
+     * @param standingPage the standing page being read, or null
+     */
+    @Nonnull
+    static AlmanacPagePlan of(@Nonnull List<Season> seasons, @Nonnull List<Standing> standing,
+            @Nonnull Map<String, Timing> timings, @Nullable SeasonPage page, @Nullable StandingPage standingPage,
+            @Nonnull Record record, @Nonnull List<MonthMarks> months, @Nonnull Map<String, String> accents,
+            int currentMonth, @Nullable Banner banner, @Nullable String bannerIcon) {
+        SeasonBody body = page != null ? body(page) : standingPage != null ? body(standingPage) : null;
+        return new AlmanacPagePlan(list(seasons, standing, timings), body == null ? null : body.eventId(),
+                banner(banner, bannerIcon), record(record), glance(months, accents, currentMonth), body,
+                new EmptyState(Picture.item(EMPTY_PICTURE), AlmanacText.line("empty.none.title"),
+                        AlmanacText.line("empty.none.line"), null), !seasons.isEmpty());
     }
 
     /** A season's tone, on its row's bar and its chip's dot: on now, returning within 14 days, or neither. */
@@ -295,9 +396,15 @@ record AlmanacPagePlan(@Nonnull LedgerModel seasons, @Nullable String selected, 
     // ---- the left column ----
 
     @Nonnull
-    private static LedgerModel list(@Nonnull List<Season> seasons, @Nonnull Map<String, Timing> timings) {
+    private static LedgerModel list(@Nonnull List<Season> seasons, @Nonnull List<Standing> standing,
+            @Nonnull Map<String, Timing> timings) {
         List<LedgerRow> live = new ArrayList<>();
         List<LedgerRow> rest = new ArrayList<>();
+        List<LedgerRow> always = new ArrayList<>();
+        for (Standing page : standing) {
+            always.add(new LedgerRow(page.pageId(), AlmanacText.authored(page.titleKey(), page.pageId()), null,
+                    Picture.item(page.icon()), Tone.NEUTRAL, null, null, null, Mark.NONE, false));
+        }
         for (Season season : seasons) {
             Timing timing = timings.get(season.eventId());
             if (timing == null) {
@@ -314,6 +421,10 @@ record AlmanacPagePlan(@Nonnull LedgerModel seasons, @Nullable String selected, 
         }
         if (!rest.isEmpty()) {
             sections.add(new LedgerSection(ALL_SECTION, AlmanacText.line("seasons.all"), rest, true, LIST_CAP));
+        }
+        if (!always.isEmpty()) {
+            sections.add(new LedgerSection(STANDING_SECTION, AlmanacText.line("seasons.standing"), always, true,
+                    LIST_CAP));
         }
         return LedgerModel.of(sections);
     }
@@ -397,15 +508,30 @@ record AlmanacPagePlan(@Nonnull LedgerModel seasons, @Nullable String selected, 
                         links.isEmpty() ? null : new LinksPlan(links)));
     }
 
+    /**
+     * A standing page: its hero, its flavor, its links and its parts. It reads no year, so it has no year chips, scope,
+     * tiles, keepsakes or achievements.
+     */
+    @Nonnull
+    private static SeasonBody body(@Nonnull StandingPage page) {
+        Standing standing = page.standing();
+        Message flavor = standing.flavorKey() == null ? null
+                : AlmanacText.authored(standing.flavorKey(), standing.pageId());
+        List<LinkButton> links = links(page.links());
+        return new SeasonBody(standing.pageId(), hero(page), flavor, List.of(), null, null, List.of(), false, null,
+                null, links, sections(page.sections(), null, null, null, links.isEmpty() ? null : new LinksPlan(links)));
+    }
+
     // ---- the body's parts ----
 
     /**
-     * The season's parts in the order its page writes them. The tallies always draw; the keepsakes, the
+     * The page's parts in the order it writes them. The tallies always draw on a season's page; the keepsakes, the
      * achievements and the links only with something to show (as without {@code Sections}: a null part here); a
-     * built-in part already placed is skipped (the view drops repeats too); banners and grids draw where written.
+     * built-in part already placed is skipped (the view drops repeats too); banners, grids, rolls, records, notes and
+     * rows of buttons draw where written.
      */
     @Nonnull
-    private static List<SectionPlan> sections(@Nonnull List<Section> sections, @Nonnull TalliesPlan tallies,
+    private static List<SectionPlan> sections(@Nonnull List<Section> sections, @Nullable TalliesPlan tallies,
             @Nullable KeepsakesPlan keepsakes, @Nullable AchievementShelf achievements, @Nullable LinksPlan links) {
         Set<Class<?>> placed = new HashSet<>();
         List<SectionPlan> out = new ArrayList<>();
@@ -418,16 +544,88 @@ record AlmanacPagePlan(@Nonnull LedgerModel seasons, @Nullable String selected, 
                 case LinksSection l -> links;
                 case BannerSection b -> banner(b);
                 case CollectionSection c -> collection(c);
+                case RollSection r -> roll(r);
+                case RecordSection r -> record(r);
+                case NoteSection n -> note(n);
+                case ActionsSection a -> actions(a);
             };
             if (part == null) {
                 continue;
             }
-            boolean repeats = part instanceof BannerPlan || part instanceof CollectionPlan;
-            if (repeats || placed.add(part.getClass())) {
+            boolean once = part instanceof TalliesPlan || part instanceof KeepsakesPlan
+                    || part instanceof AchievementsPlan || part instanceof LinksPlan;
+            if (!once || placed.add(part.getClass())) {
                 out.add(part);
             }
         }
         return List.copyOf(out);
+    }
+
+    /**
+     * A roll: its heading (the library's "Holders" unless the page writes its own), the count of names (the page's
+     * own words when it writes them), its line, a list section per title (headed by the title's name, each name a row,
+     * the player looking marked), and its empty state.
+     */
+    @Nonnull
+    private static RollPlan roll(@Nonnull RollSection roll) {
+        Message title = roll.titleKey() == null ? AlmanacText.line("roll.title")
+                : AlmanacText.authored(roll.titleKey(), roll.titleKey());
+        long count = roll.count();
+        Message meta = roll.countKey() == null ? AlmanacText.line("roll.count", count)
+                : ContentKeys.tr(roll.countKey(), count);
+        Message line = roll.flavorKey() == null ? null : AlmanacText.authored(roll.flavorKey(), roll.flavorKey());
+        List<LedgerSection> groups = new ArrayList<>();
+        for (RollGroup group : roll.groups()) {
+            List<LedgerRow> rows = new ArrayList<>();
+            for (RollName name : group.names()) {
+                boolean self = name.player().equals(roll.viewer());
+                rows.add(new LedgerRow(name.player().toString(), name.name(), null, Picture.NONE,
+                        self ? Tone.COLLECT : Tone.NEUTRAL, null, null, null, Mark.NONE, false));
+            }
+            groups.add(new LedgerSection("title/" + group.titleId(), AlmanacTitles.nameOf(group.titleId()), rows, true,
+                    LIST_CAP));
+        }
+        Message emptyTitle = roll.emptyTitleKey() == null ? AlmanacText.line("roll.empty.title")
+                : AlmanacText.authored(roll.emptyTitleKey(), roll.emptyTitleKey());
+        Message emptyLine = roll.emptyFlavorKey() == null ? AlmanacText.line("roll.empty.line")
+                : AlmanacText.authored(roll.emptyFlavorKey(), roll.emptyFlavorKey());
+        return new RollPlan(title, meta, line, LedgerModel.of(groups),
+                roll.viewer() == null ? null : roll.viewer().toString(),
+                new EmptyState(Picture.item(EMPTY_PICTURE), emptyTitle, emptyLine, null));
+    }
+
+    /** A record: the source's heading and line where it answers them, else the page file's; its blocks and hint. */
+    @Nonnull
+    private static RecordPlan record(@Nonnull RecordSection section) {
+        AlmanacRecords.Record record = section.record();
+        Message title = record.title() != null ? record.title()
+                : section.titleKey() == null ? null : AlmanacText.authored(section.titleKey(), section.titleKey());
+        Message line = record.line() != null ? record.line()
+                : section.flavorKey() == null ? null : AlmanacText.authored(section.flavorKey(), section.flavorKey());
+        return new RecordPlan(title, record.meta(), line, record.blocks(), record.hint());
+    }
+
+    /** A note: its heading, its paragraph and a bullet line per bullet. */
+    @Nonnull
+    private static NotePlan note(@Nonnull NoteSection note) {
+        List<DetailLine> bullets = new ArrayList<>();
+        for (AlmanacNoteAsset.Bullet bullet : note.bullets()) {
+            bullets.add(DetailLine.bullet(AlmanacText.authored(bullet.titleKey(), bullet.titleKey()),
+                    bullet.flavorKey() == null ? null : AlmanacText.authored(bullet.flavorKey(), bullet.flavorKey())));
+        }
+        return new NotePlan(note.titleKey() == null ? null : AlmanacText.authored(note.titleKey(), note.titleKey()),
+                note.flavorKey() == null ? null : AlmanacText.authored(note.flavorKey(), note.flavorKey()),
+                List.copyOf(bullets));
+    }
+
+    /** A row of buttons, each its words and where it opens. */
+    @Nonnull
+    private static ActionsPlan actions(@Nonnull ActionsSection actions) {
+        List<LinkButton> buttons = new ArrayList<>();
+        for (AlmanacRecords.Action action : actions.buttons()) {
+            buttons.add(new LinkButton(action.label(), action.destination()));
+        }
+        return new ActionsPlan(List.copyOf(buttons));
     }
 
     /** The button into the book: none without a destination; the library's words unless the page writes its own. */
@@ -603,12 +801,27 @@ record AlmanacPagePlan(@Nonnull LedgerModel seasons, @Nullable String selected, 
     static HeroPlan hero(@Nonnull SeasonPage page) {
         Season season = page.season();
         Timing timing = page.timing();
-        Pill chip = Pill.of(AlmanacLines.chip(timing), tone(timing));
-        Message title = AlmanacText.authored(season.titleKey(), season.eventId());
-        Message dates = AlmanacLines.window(timing);
-        Message next = AlmanacLines.next(timing);
-        String accent = ZigTokens.clampAccent(page.accentHex());
-        Hero hero = page.hero();
+        return hero(page.hero(), Pill.of(AlmanacLines.chip(timing), tone(timing)),
+                AlmanacText.authored(season.titleKey(), season.eventId()), AlmanacLines.window(timing),
+                AlmanacLines.next(timing), page.accentHex());
+    }
+
+    /**
+     * A standing page's hero, drawn as a season's is but for its words: its chip says it is always open, and it has no
+     * dates line.
+     */
+    @Nonnull
+    static HeroPlan hero(@Nonnull StandingPage page) {
+        Standing standing = page.standing();
+        return hero(page.hero(), Pill.of(AlmanacText.line("chip.standing"), Tone.NEUTRAL),
+                AlmanacText.authored(standing.titleKey(), standing.pageId()), null, null, page.accentHex());
+    }
+
+    /** A hero from its top, its chip, its name, its two dates lines (null hides each) and its authored accent. */
+    @Nonnull
+    private static HeroPlan hero(@Nonnull Hero hero, @Nonnull Pill chip, @Nonnull Message title,
+            @Nullable Message dates, @Nullable Message next, @Nullable String accentHex) {
+        String accent = ZigTokens.clampAccent(accentHex);
         if (hero.art() != null) {
             return new HeroPlan(HeroKind.ART, hero.art(), null, null, null, List.of(), null, chip, title, dates, next,
                     accent);
