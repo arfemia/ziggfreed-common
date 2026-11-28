@@ -26,6 +26,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.hypixel.hytale.codec.ExtraInfo;
 import com.ziggfreed.common.owner.OwnerFileBinding;
+import com.ziggfreed.common.owner.OwnerLift;
 import com.ziggfreed.common.util.OwnerFiles;
 
 /**
@@ -61,12 +62,18 @@ public final class TrackUnlockForm {
     private TrackUnlockForm() {
     }
 
-    /** The binding of {@code tracks.json}, edited one track at a time. */
+    /**
+     * The binding of {@code tracks.json}, edited one track at a time: the keyed store's binding with {@code lifts} over
+     * it ({@link OwnerFileBinding#keyedStore}: a swap price's currencies, a build's slot rows), and the unlock rows'
+     * list of words on top. Every path but {@link #UNLOCK_LIST} reads and writes through the lifted binding.
+     */
     @Nonnull
-    public static OwnerFileBinding binding() {
+    public static OwnerFileBinding binding(@Nonnull List<OwnerLift> lifts) {
         TrackConfig config = TrackConfig.getInstance();
         OwnerFileBinding.Entries store = OwnerFileBinding.entriesOf(config, TrackAsset.CODEC);
-        OwnerFileBinding.Below plain = OwnerFileBinding.belowFrom(config, TrackAsset.CODEC);
+        OwnerFileBinding lifted = OwnerFileBinding.keyedStore(TrackOwnerLayers.BINDING, TrackOwnerLayers::file,
+                config, TrackAsset.CODEC, TrackOwnerLayers::reload, lifts);
+        OwnerFileBinding.Below plain = lifted::below;
         return OwnerFileBinding.builder(TrackOwnerLayers.BINDING, TrackOwnerLayers::file)
                 .below((entry, path) -> below(entry, path, plain))
                 .entries(new OwnerFileBinding.Entries() {
@@ -104,7 +111,7 @@ public final class TrackUnlockForm {
                     @Override
                     public boolean put(@Nonnull Path file, @Nonnull String id, @Nonnull Map<String, Object> leaves) {
                         Map<String, Object> written = written(config, store, id, leaves);
-                        return written != null && store.put(file, id, written);
+                        return written != null && lifted.putEntry(id, written);
                     }
 
                     @Override
@@ -112,7 +119,7 @@ public final class TrackUnlockForm {
                         return store.remove(file, id);
                     }
                 })
-                .view(TrackUnlockForm::view)
+                .view(root -> view(lifted.ownerView(root)))
                 .reload(TrackOwnerLayers::reload)
                 .build();
     }

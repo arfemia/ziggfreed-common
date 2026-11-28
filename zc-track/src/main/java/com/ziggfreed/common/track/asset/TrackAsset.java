@@ -34,8 +34,8 @@ import com.ziggfreed.common.progress.gate.GateSpec;
 import com.ziggfreed.common.progress.gate.StoreGates;
 import com.ziggfreed.common.text.ContentTextAsset;
 import com.ziggfreed.common.track.gain.GainFactors;
-import com.ziggfreed.common.ui.page.PlateComposition;
 import com.ziggfreed.common.track.gain.TrackSettingsAsset;
+import com.ziggfreed.common.ui.page.PlateComposition;
 import com.ziggfreed.common.util.SafeLog;
 
 /**

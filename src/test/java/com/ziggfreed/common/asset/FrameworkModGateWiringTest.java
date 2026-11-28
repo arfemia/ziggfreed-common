@@ -69,12 +69,7 @@ import com.ziggfreed.common.world.gather.GatherShapeConfig;
  * where its mod is missing, asked of each viewer otherwise), ShopPools, EncounterBindings,
  * EncounterParticipation, EncounterRules, CalendarEvents, CalendarSpawns, Titles, Reputations, TrackCurves,
  * TrackCategories, TrackWorldRules, PvpRules, TrackPickOptions, TrackStances, TrackPickRespecs, DiminishKeys,
- * TrackPrices, TrackSettings, BoostSettings, PlayerPower, WeakSpotSettings, EffectFamilies,
- * TrackCategories, TrackWorldRules, TrackPickOptions, TrackStances, TrackPickRespecs, DiminishKeys, TrackPrices,
- * TrackSettings,
- * TrackCategories, TrackWorldRules, PvpRules, TrackPickOptions, TrackStances, DiminishKeys, PackFloors, TrackPrices,
- * TrackSettings,
- * BoostSettings, PlayerPower, WeakSpotSettings, EffectFamilies,
+ * PackFloors, TrackPrices, TrackSettings, BoostSettings, PlayerPower, WeakSpotSettings, EffectFamilies,
  * ConditionalStats, BlockFamilies, GatherRules and Gateways. A
  * store that gains a
  * top-level {@code Requires} moves from this paragraph into {@code GATED}, and into {@code OWNER_READERS}

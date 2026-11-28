@@ -361,6 +361,7 @@ Every field is optional and defaults to `null` unless its Default column reads *
 | Key | Type | Default | Documentation |
 |---|---|---|---|
 | `EveryMatch` | `boolean` | `null` | When one moment matches the rows of several sources in one Exclusive group (a log two tracks' sources both list): true pays every source that matches, false pays only the most specific match. A source's own EveryMatch wins. Unauthored means false. |
+
 <a id="field-tracksettingsasset-prestige"></a>
 ### TrackSettingsAsset.Prestige
 

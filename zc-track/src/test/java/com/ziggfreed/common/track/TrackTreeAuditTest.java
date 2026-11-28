@@ -82,6 +82,29 @@ class TrackTreeAuditTest {
     }
 
     /**
+     * The control: the same tree mended on every rule, its Health ceiling set at exactly its peak (11 points: 5.5 from
+     * the points and 6 from three Walls), reports nothing at all, not even an INFO.
+     */
+    @Test
+    void aTreeKeepingEveryRuleSaysNothing() throws IOException {
+        String track = TRACK.replace("\"BranchPoints\": 9", "\"BranchPoints\": 7").replace("\"Swift\": {}, ", "")
+                .replace(", \"Swift\": {}", "").replace("\"Health\": 10", "\"Health\": 11.5")
+                .replace("\"GateSlack\": 2", "\"GateSlack\": 1")
+                .replace("[ \"Your_Wall\", \"Your_Stand\" ]",
+                        "[ \"Your_Wall\", \"Your_Wall\", \"Your_Wall\", \"Your_Grit\", \"Your_Grit\", \"Your_Stand\","
+                                + " \"Your_Root\", \"Your_Root\", \"Your_Root\", \"Your_Root\" ]");
+        Map<String, String> picks = new LinkedHashMap<>();
+        picks.put("Your_Wall", "{ \"Branch\": \"Guard\", \"Cost\": { \"Points\": 1 }, \"Repeat\": { \"Max\": 3 },"
+                + " \"Grants\": [ { \"Kind\": \"Stat\", \"Stat\": \"Health\", \"Add\": 2 } ] }");
+        picks.put("Your_Grit", "{ \"Branch\": \"Guard\", \"Cost\": { \"Points\": 1 }, \"Repeat\": { \"Max\": 2 } }");
+        picks.put("Your_Stand", gated("Guard", 4, "\"Node\": [ \"Your_Stance\" ], \"Cost\": { \"Points\": 2 }"));
+        picks.put("Your_Rush", gated("Guard", 4, "\"Node\": [ \"Your_Stance\" ], \"Cost\": { \"Points\": 2 }"));
+        picks.put("Your_Root", "{ \"Cost\": { \"Points\": 1 }, \"Repeat\": { \"Max\": 4 } }");
+        List<Finding> findings = TrackTreeAudit.audit(List.of(track(track)), fold(picks));
+        assertTrue(findings.isEmpty(), () -> "a tree within every rule, its ceiling at its peak: " + findings);
+    }
+
+    /**
      * A trainer's pick (its {@code Where} names a placement) is no node of the tree's ceilings, as the starter walk
      * already passes it over: a priced trainer step granting the stat raises no {@code STAT_PAST_CEILING}. And a
      * ceiling set above the peak one build can grant is told.

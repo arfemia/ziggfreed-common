@@ -34,7 +34,6 @@ import com.ziggfreed.common.owner.OwnerLift;
 import com.ziggfreed.common.progress.ObjectiveTargetNames;
 import com.ziggfreed.common.progress.runtime.ProgressionRuntime;
 import com.ziggfreed.common.track.asset.SlotRowLift;
-import com.ziggfreed.common.track.asset.TrackAsset;
 import com.ziggfreed.common.track.asset.TrackConfig;
 import com.ziggfreed.common.track.asset.TrackCurveForm;
 import com.ziggfreed.common.track.asset.TrackUnlockForm;
@@ -123,15 +122,13 @@ public final class TrackBootstrap {
     /**
      * The owner menu's World Rules and Level Curves forms ({@code OwnerForms/Track_World_Rules.json},
      * {@code Track_Curves.json}): the two owner files' bindings, the world rules' audit the form counts and the curves'
-     * milestone preview; and tracks.json as a keyed store, edited one track at a time (the Respec Prices form,
-     * {@code Track_Respec.json}, and the Saved Builds form, {@code Track_Builds.json}: its slot rows read as words, its
-     * swap price through {@link CostLifts}). The picks' and the stances' screens: track-picks.json (Pick Prices, a
-     * price read through {@link CostLifts}), track-pick-respecs.json (Kind Respecs: its fee and its refund shares by
-     * currency), track-stances.json (Stances, {@link StanceLifts}). Not guarded: a failed registration throws here, at
-     * setup.
-     * milestone preview; and tracks.json, edited one track at a time, its unlock rows lifted to words (the Respec
-     * Prices form, {@code Track_Respec.json}; the Unlock Levels form, {@code Track_Unlocks.json}; the Combined Tracks
-     * form, {@code Track_Derived.json}). Not guarded: a failed registration throws here, at setup.
+     * milestone preview; and tracks.json, edited one track at a time ({@link TrackUnlockForm}: its unlock rows lifted
+     * to words for the Unlock Levels form, {@code Track_Unlocks.json}; the Respec Prices form, {@code Track_Respec.json};
+     * the Combined Tracks form, {@code Track_Derived.json}; and the Saved Builds form, {@code Track_Builds.json}: its
+     * slot rows read as words, its swap price through {@link CostLifts}). The picks' and the stances' screens:
+     * track-picks.json (Pick Prices, a price read through {@link CostLifts}), track-pick-respecs.json (Kind Respecs: its
+     * fee and its refund shares by currency), track-stances.json (Stances, {@link StanceLifts}). Not guarded: a failed
+     * registration throws here, at setup.
      */
     private static void registerOwnerForms() {
         OwnerFileBindings.register(TrackWorldRuleForm.binding());
@@ -140,8 +137,7 @@ public final class TrackBootstrap {
         OwnerFormPreviews.register(TrackCurveForm.PREVIEW, TrackCurveForm::preview);
         List<OwnerLift> builds = new ArrayList<>(CostLifts.at("Loadouts.SwapCost"));
         builds.add(SlotRowLift.at("Loadouts.Slots", "Loadouts.SlotList"));
-        OwnerFileBindings.register(OwnerFileBinding.keyedStore(TrackOwnerLayers.BINDING, TrackOwnerLayers::file,
-                TrackConfig.getInstance(), TrackAsset.CODEC, TrackOwnerLayers::reload, builds));
+        OwnerFileBindings.register(TrackUnlockForm.binding(builds));
         OwnerFileBindings.register(OwnerFileBinding.keyedStore(TrackPickOwnerLayers.BINDING,
                 TrackPickOwnerLayers::file, TrackPickConfig.getInstance(), TrackPickAsset.CODEC,
                 TrackPickOwnerLayers::reload, CostLifts.at("Cost.Price")));
@@ -153,7 +149,6 @@ public final class TrackBootstrap {
         OwnerFileBindings.register(OwnerFileBinding.keyedStore(TrackStanceConfig.BINDING, TrackStanceConfig::file,
                 TrackStanceConfig.getInstance(), TrackStanceAsset.CODEC, TrackStanceConfig::reloadOwnerLayer,
                 StanceLifts.all()));
-        OwnerFileBindings.register(TrackUnlockForm.binding());
         // The XP pace's screens (SK10): the price table (Track_Prices), the diminishing keys (Diminish_Keys), the
         // track settings' idle minutes (Track_Settings) and the sources (Track_Sources: rows, soft gates, stand time,
         // diminishing returns).

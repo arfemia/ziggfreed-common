@@ -5,7 +5,6 @@
   "Icon": "Weapon_Sword_Iron",
   "Section": "ziggfreedcommon",
   "Order": 69,
-  "Order": 83,
   "File": "ziggfreedcommon/pvp-rules.json",
   "Entries": {
     "Remove": false

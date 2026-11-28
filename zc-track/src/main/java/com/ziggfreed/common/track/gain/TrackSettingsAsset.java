@@ -23,13 +23,10 @@ import com.ziggfreed.common.util.OwnerFiles;
 /**
  * The server's one word on how every track's gains are paid, beside what each track's own file says: when a player
  * counts as idle ({@code Idle.Minutes}), after which the {@value GainFactors#IDLE} factor pays a track naming it
- * nothing, and whether a moment several sources of one exclusive group match pays every match or only the best
- * ({@code Sources.EveryMatch}, a source's own winning). The FILE NAME is the record's id, and the record every gain
- * reads is {@value #SHARED_ID}.
- * The server's one word on how every track's gains are paid, beside what each track's own file says: when a
- * player counts as idle ({@code Idle.Minutes}), after which the {@value GainFactors#IDLE} factor pays a track naming it
- * nothing; and how a prestige rank looks on every track ({@code Prestige}: its colour, the nameplate mark, how many ranks
- * earn a title). The FILE NAME is the record's id, and the record every gain reads is {@value #SHARED_ID}.
+ * nothing; whether a moment several sources of one exclusive group match pays every match or only the best
+ * ({@code Sources.EveryMatch}, a source's own winning); and how a prestige rank looks on every track ({@code Prestige}:
+ * its colour, the nameplate mark, how many ranks earn a title). The FILE NAME is the record's id, and the record every
+ * gain reads is {@value #SHARED_ID}.
  *
  * <p>Authored at {@code Server/ZiggfreedCommon/TrackSettings/Default.json}, which this library ships; a pack's same-id
  * file wins by pack order, and the owner layer is {@code mods/ziggfreedcommon/track-settings.json} (the owner menu's
@@ -76,6 +73,12 @@ public final class TrackSettingsAsset implements JsonAssetWithMap<String, Defaul
                     (a, v) -> a.sources = v, a -> a.sources, (a, p) -> a.sources = p.sources)
             .documentation("How the track sources pay a moment several of them match: the default for every "
                     + "source in an Exclusive group that writes no EveryMatch of its own.").add()
+            .appendInherited(new KeyedCodec<>("Prestige", Prestige.CODEC, false),
+                    (a, v) -> a.prestige = v, a -> a.prestige, (a, p) -> a.prestige = p.prestige)
+            .documentation("How a prestige rank looks wherever it is shown, the same for every track: its colour, "
+                    + "the mark beside a player's name on their nameplate, and how many ranks of a track earn a "
+                    + "title of their own. Whether and how often a track prestiges is the track's own Prestige "
+                    + "group.").add()
             .build();
 
     /** The Sources group. */
@@ -94,13 +97,8 @@ public final class TrackSettingsAsset implements JsonAssetWithMap<String, Defaul
                 .build();
 
         public Sources() {
-            .appendInherited(new KeyedCodec<>("Prestige", Prestige.CODEC, false),
-                    (a, v) -> a.prestige = v, a -> a.prestige, (a, p) -> a.prestige = p.prestige)
-            .documentation("How a prestige rank looks wherever it is shown, the same for every track: its colour, "
-                    + "the mark beside a player's name on their nameplate, and how many ranks of a track earn a "
-                    + "title of their own. Whether and how often a track prestiges is the track's own Prestige "
-                    + "group.").add()
-            .build();
+        }
+    }
 
     /** The colour a rank is shown in when no {@code Prestige.Colours} entry reads: the kit's gold. */
     public static final String DEFAULT_PRESTIGE_COLOUR = "#e6c34a";
@@ -183,6 +181,9 @@ public final class TrackSettingsAsset implements JsonAssetWithMap<String, Defaul
      */
     public boolean everyMatch() {
         return sources != null && Boolean.TRUE.equals(sources.everyMatch);
+    }
+
+    /**
      * The colour prestige rank {@code rank} (1 for the first) is shown in, a {@code #rrggbb}: its {@code Prestige.Colours}
      * entry, the last entry for a rank past the list, else {@link #DEFAULT_PRESTIGE_COLOUR}; an entry that is no colour
      * reads as that default too.

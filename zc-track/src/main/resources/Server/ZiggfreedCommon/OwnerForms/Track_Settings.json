@@ -29,6 +29,10 @@
           "Kind": "Switch",
           "Label": "ziggfreedcommon.track.form.settings.everymatch",
           "Hint": "ziggfreedcommon.track.form.settings.everymatch.hint"
+        }
+      ]
+    },
+    {
       "Heading": "ziggfreedcommon.track.form.settings.heading.prestige",
       "Note": "ziggfreedcommon.track.form.settings.prestige.note",
       "Fields": [
