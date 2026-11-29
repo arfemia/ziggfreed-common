@@ -6,25 +6,95 @@
   "Section": "ziggfreedcommon",
   "Order": 45,
   "File": "ziggfreedcommon/shop-entries.json",
-  "Entries": { "Gate": "Requires", "Name": "Text.TitleKey" },
+  "Entries": {
+    "Gate": "Requires",
+    "Name": "Text.TitleKey"
+  },
   "Sections": [
     {
       "Fields": [
-        { "Path": "Enabled", "Kind": "Switch", "Label": "ziggfreedcommon.commerce.admin.form.offers.enabled", "Hint": "ziggfreedcommon.commerce.admin.form.offers.enabled.hint" }
+        {
+          "Path": "Enabled",
+          "Kind": "Switch",
+          "Label": "ziggfreedcommon.commerce.admin.form.offers.enabled",
+          "Hint": "ziggfreedcommon.commerce.admin.form.offers.enabled.hint"
+        }
       ]
     },
     {
       "Heading": "ziggfreedcommon.commerce.admin.form.offers.heading.price",
       "Fields": [
-        { "Path": "Cost.Currencies.LifeEssence", "Kind": "Whole", "Label": "ziggfreedcommon.commerce.admin.form.offers.essence", "Hint": "ziggfreedcommon.commerce.admin.form.offers.essence.hint", "Min": 0, "Max": 10000000 },
-        { "Path": "Cost.ItemList", "Kind": "List", "Label": "ziggfreedcommon.commerce.admin.form.offers.items", "Hint": "ziggfreedcommon.commerce.admin.form.cost.items.hint" }
+        {
+          "Path": "Cost.Currencies.LifeEssence",
+          "Kind": "Whole",
+          "Label": "ziggfreedcommon.commerce.admin.form.offers.essence",
+          "Hint": "ziggfreedcommon.commerce.admin.form.offers.essence.hint",
+          "Min": 0,
+          "Max": 10000000
+        },
+        {
+          "Path": "Cost.ItemList",
+          "Kind": "List",
+          "Label": "ziggfreedcommon.commerce.admin.form.offers.items",
+          "Hint": "ziggfreedcommon.commerce.admin.form.cost.items.hint"
+        }
       ]
     },
     {
       "Heading": "ziggfreedcommon.commerce.admin.form.offers.heading.limits",
       "Fields": [
-        { "Path": "Limits.Daily", "Kind": "Whole", "Label": "ziggfreedcommon.commerce.admin.form.offers.daily", "Hint": "ziggfreedcommon.commerce.admin.form.offers.daily.hint", "Min": 0, "Max": 100000 },
-        { "Path": "Limits.Total", "Kind": "Whole", "Label": "ziggfreedcommon.commerce.admin.form.offers.total", "Hint": "ziggfreedcommon.commerce.admin.form.offers.total.hint", "Min": 0, "Max": 100000 }
+        {
+          "Path": "Limits.Daily",
+          "Kind": "Whole",
+          "Label": "ziggfreedcommon.commerce.admin.form.offers.daily",
+          "Hint": "ziggfreedcommon.commerce.admin.form.offers.daily.hint",
+          "Min": 0,
+          "Max": 100000
+        },
+        {
+          "Path": "Limits.Total",
+          "Kind": "Whole",
+          "Label": "ziggfreedcommon.commerce.admin.form.offers.total",
+          "Hint": "ziggfreedcommon.commerce.admin.form.offers.total.hint",
+          "Min": 0,
+          "Max": 100000
+        }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.commerce.admin.form.offers.heading.when",
+      "Fields": [
+        {
+          "Path": "DatesWindow",
+          "Kind": "Text",
+          "Label": "ziggfreedcommon.commerce.admin.form.offers.dates",
+          "Hint": "ziggfreedcommon.commerce.admin.form.offers.dates.hint"
+        },
+        {
+          "Path": "Season",
+          "Kind": "Text",
+          "Label": "ziggfreedcommon.commerce.admin.form.offers.season",
+          "Hint": "ziggfreedcommon.commerce.admin.form.offers.season.hint"
+        }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.commerce.admin.form.offers.heading.shelf",
+      "Fields": [
+        {
+          "Path": "Pool.Tier",
+          "Kind": "Text",
+          "Label": "ziggfreedcommon.commerce.admin.form.offers.pool.tier",
+          "Hint": "ziggfreedcommon.commerce.admin.form.offers.pool.tier.hint"
+        },
+        {
+          "Path": "Pool.Weight",
+          "Kind": "Number",
+          "Label": "ziggfreedcommon.commerce.admin.form.offers.pool.weight",
+          "Hint": "ziggfreedcommon.commerce.admin.form.offers.pool.weight.hint",
+          "Min": 0,
+          "Max": 1000
+        }
       ]
     }
   ]

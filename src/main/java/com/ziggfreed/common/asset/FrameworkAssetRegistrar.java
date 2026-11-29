@@ -115,6 +115,7 @@ import com.ziggfreed.common.board.asset.BoardAsset;
 import com.ziggfreed.common.board.asset.BoardAssetStore;
 import com.ziggfreed.common.board.asset.BoardConfig;
 import com.ziggfreed.common.board.asset.BountyAsset;
+import com.ziggfreed.common.board.asset.BountyOwnerLayer;
 import com.ziggfreed.common.calendar.CalendarContent;
 import com.ziggfreed.common.calendar.asset.CalendarEventAsset;
 import com.ziggfreed.common.calendar.asset.CalendarSpawnAsset;
@@ -1132,7 +1133,8 @@ public final class FrameworkAssetRegistrar {
         plugin.getEventRegistry().register(LoadedAssetsEvent.class, BountyAsset.class,
                 (LoadedAssetsEvent<String, BountyAsset, DefaultAssetMap<String, BountyAsset>> ev) -> {
                     BoardAssetStore.getInstance().merge(AssetMergeAdapter.gate(BoardAssetStore.MOD_GATE_STORE,
-                            ev.getAssetMap(), b -> GateSpec.missingMod(b.getRequires())).layer());
+                            ev.getAssetMap(), b -> GateSpec.missingMod(b.getRequires())));
+                    BountyOwnerLayer.reload();
                     CommerceCatalogs.publishBounties();
                 });
 

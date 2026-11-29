@@ -1,7 +1,9 @@
 package com.ziggfreed.common.shop.asset;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
@@ -10,8 +12,10 @@ import javax.annotation.Nullable;
 
 import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
 import com.ziggfreed.common.asset.OwnerEntryStore;
+import com.ziggfreed.common.commerce.asset.CommerceRowLifts;
 import com.ziggfreed.common.commerce.asset.CostLifts;
 import com.ziggfreed.common.owner.OwnerFileBinding;
+import com.ziggfreed.common.owner.OwnerLift;
 import com.ziggfreed.common.util.OwnerFiles;
 
 /**
@@ -68,8 +72,10 @@ public final class ShopEntryOwnerLayer implements OwnerEntryStore<ShopEntryAsset
      */
     @Nonnull
     public static OwnerFileBinding binding(@Nonnull Runnable reload) {
+        List<OwnerLift> lifts = new ArrayList<>(CostLifts.at("Cost"));
+        lifts.add(CommerceRowLifts.dateWindow("Dates", "DatesWindow"));
         return OwnerFileBinding.keyedStore(BINDING, ShopEntryOwnerLayer::file, INSTANCE, ShopEntryAsset.CODEC, reload,
-                CostLifts.at("Cost"));
+                lifts);
     }
 
     @Override

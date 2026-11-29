@@ -1,0 +1,56 @@
+{
+  "$Comment": "The in-game screen for the shops, on the owner menu (/zigadmin): one row per shop, each opening its switch, its place in the list, its season, the wallets in its header and the order of its shelves, every setting saved straight into mods/ziggfreedcommon/shops.json under that shop's id, beside the value it has without your file, and the shops folded again at once. What a shop sells, its words and the worlds it stands in stay in the files. Every word is a key of ziggfreedcommon.commerce.admin.lang. Retune this screen (its place on the menu, a bound) in mods/ziggfreedcommon/owner-forms.json under the id Shops.",
+  "Title": "ziggfreedcommon.commerce.admin.form.shops.title",
+  "Description": "ziggfreedcommon.commerce.admin.form.shops.desc",
+  "Icon": "Furniture_Crude_Chest_Small",
+  "Section": "ziggfreedcommon",
+  "Order": 35,
+  "File": "ziggfreedcommon/shops.json",
+  "Entries": {
+    "Gate": "Requires",
+    "Name": "Text.TitleKey"
+  },
+  "Sections": [
+    {
+      "Fields": [
+        {
+          "Path": "Enabled",
+          "Kind": "Switch",
+          "Label": "ziggfreedcommon.commerce.admin.form.shops.enabled",
+          "Hint": "ziggfreedcommon.commerce.admin.form.shops.enabled.hint"
+        },
+        {
+          "Path": "Order",
+          "Kind": "Whole",
+          "Label": "ziggfreedcommon.commerce.admin.form.shops.order",
+          "Hint": "ziggfreedcommon.commerce.admin.form.shops.order.hint",
+          "Min": -1000,
+          "Max": 1000
+        },
+        {
+          "Path": "Season",
+          "Kind": "Text",
+          "Label": "ziggfreedcommon.commerce.admin.form.shops.season",
+          "Hint": "ziggfreedcommon.commerce.admin.form.shops.season.hint"
+        }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.commerce.admin.form.shops.heading.look",
+      "Fields": [
+        {
+          "Path": "Currencies",
+          "Kind": "List",
+          "Label": "ziggfreedcommon.commerce.admin.form.shops.wallets",
+          "Hint": "ziggfreedcommon.commerce.admin.form.shops.wallets.hint"
+        },
+        {
+          "Path": "CategoryOrder",
+          "Kind": "List",
+          "Label": "ziggfreedcommon.commerce.admin.form.shops.categories",
+          "Hint": "ziggfreedcommon.commerce.admin.form.shops.categories.hint"
+        }
+      ]
+    }
+  ]
+}

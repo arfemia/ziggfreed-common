@@ -141,6 +141,7 @@ import com.ziggfreed.common.settings.PlayerSettings;
 import com.ziggfreed.common.settings.page.CombatSettings;
 import com.ziggfreed.common.settings.page.SettingsBootstrap;
 import com.ziggfreed.common.shop.asset.ShopConfig;
+import com.ziggfreed.common.commerce.fold.CommerceOwnerBindings;
 import com.ziggfreed.common.shop.asset.ShopEntryOwnerLayer;
 import com.ziggfreed.common.shop.asset.ShopPoolConfig;
 import com.ziggfreed.common.stats.StatTypeCeiling;
@@ -800,6 +801,7 @@ public class ZiggfreedCommonPlugin extends JavaPlugin {
             // The offers' owner file (shop-entries.json), edited one offer at a time on the Shop Offers screen and
             // folded again after each write.
             OwnerFileBindings.register(ShopEntryOwnerLayer.binding(CommerceCatalogs::refreshShops));
+            CommerceOwnerBindings.all().forEach(OwnerFileBindings::register);
             getCommandRegistry().registerCommand(new ZigCommerceCommand());
             getEventRegistry().registerGlobal(PlayerReadyEvent.class,
                     event -> CommerceAudit.runLateAudit());
