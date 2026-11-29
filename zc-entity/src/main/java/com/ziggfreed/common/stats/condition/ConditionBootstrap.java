@@ -61,6 +61,8 @@ public final class ConditionBootstrap {
             conditions.register(ZigEffectFamilyCondition.TYPE_NAME, ZigEffectFamilyCondition.class,
                     ZigEffectFamilyCondition.codec());
             conditions.register(ZigHoldingCondition.TYPE_NAME, ZigHoldingCondition.class, ZigHoldingCondition.codec());
+            conditions.register(ZigCarryingCondition.TYPE_NAME, ZigCarryingCondition.class,
+                    ZigCarryingCondition.codec());
             conditions.register(ZigOpenSkyCondition.TYPE_NAME, ZigOpenSkyCondition.class, ZigOpenSkyCondition.codec());
             conditions.register(ZigHeightCondition.TYPE_NAME, ZigHeightCondition.class, ZigHeightCondition.codec());
             conditions.register(ZigOverlookCondition.TYPE_NAME, ZigOverlookCondition.class,

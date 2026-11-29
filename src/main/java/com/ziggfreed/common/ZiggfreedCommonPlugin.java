@@ -177,6 +177,7 @@ import com.ziggfreed.common.util.SafeLog;
 import com.ziggfreed.common.util.ZigScheduler;
 import com.ziggfreed.common.validation.BootAudit;
 import com.ziggfreed.common.world.BlockRulesBootstrap;
+import com.ziggfreed.common.world.building.BuildBootstrap;
 import com.ziggfreed.common.world.gather.GatherBootstrap;
 import com.ziggfreed.common.world.cache.BuriedCacheRewardKind;
 import com.ziggfreed.common.world.growth.GrowthBootstrap;
@@ -428,6 +429,9 @@ public class ZiggfreedCommonPlugin extends JavaPlugin {
         // ZigGroundGuide Type, the cache record, the dig), each before any asset decodes and any world loads.
         GrowthBootstrap.install(this);
         GuideBootstrap.install(this);
+        // The building rules (shapes, crumbling, mirrors, air placing, blueprints, turns, the guard, the mark) and
+        // the builder's square's Type, ordered after thrift, whose spare a laid block reads.
+        BuildBootstrap.install(this);
         // The PvP ledger (SK18): the Plugin.ZigPvp group before any gameplay config decodes, the per-player record,
         // the hit tally, the death's credits and bounties, the ZigGrudge condition and the PvP readings.
         PvpBootstrap.install(this);

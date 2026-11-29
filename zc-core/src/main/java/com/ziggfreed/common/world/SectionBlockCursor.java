@@ -95,6 +95,26 @@ public final class SectionBlockCursor {
      * read. Looks a section up only when the cell is in a different section from the last read.
      */
     public int blockId(int x, int y, int z) {
+        return read(x, y, z, BlockType.EMPTY_ID);
+    }
+
+    /**
+     * What {@link #blockIdOrUnseen} answers for a cell it cannot see: its section not in memory, or a failed read.
+     * Never a block id.
+     */
+    public static final int UNSEEN = Integer.MIN_VALUE;
+
+    /**
+     * {@link #blockId}, but a cell whose section is not in memory (or whose read failed) answers {@link #UNSEEN}
+     * rather than {@link BlockType#EMPTY_ID}, so a check that must not hold on a guess (air under the feet, a closed
+     * room) can tell real air from ground it cannot see.
+     */
+    public int blockIdOrUnseen(int x, int y, int z) {
+        return read(x, y, z, UNSEEN);
+    }
+
+    /** The one read: the block id at the cell, or {@code unseen} for a section not in memory and a failed read. */
+    private int read(int x, int y, int z, int unseen) {
         try {
             int sx = ChunkUtil.chunkCoordinate(x);
             int sy = ChunkUtil.chunkCoordinate(y);
@@ -107,7 +127,7 @@ public final class SectionBlockCursor {
                 sectionZ = sz;
                 cached = true;
             }
-            return section == null ? BlockType.EMPTY_ID : section.blockId(x, y, z);
+            return section == null ? unseen : section.blockId(x, y, z);
         } catch (Throwable t) {
             cached = false;
             section = null;
@@ -115,7 +135,7 @@ public final class SectionBlockCursor {
                 reported = true;
                 report("section read at (" + x + ", " + y + ", " + z + ") failed", t);
             }
-            return BlockType.EMPTY_ID;
+            return unseen;
         }
     }
 

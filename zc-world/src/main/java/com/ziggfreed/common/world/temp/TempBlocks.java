@@ -212,6 +212,46 @@ public final class TempBlocks {
         }
     }
 
+    /**
+     * Make the block a player has just placed at the cell through the engine's own place path (from their bag, say)
+     * crumble {@code lifeMs} from now, as a temporary block does: marked spared, so its break hands nothing back, and
+     * recorded on its section, so the sweep crumbles it even across a restart. The ledger already holds the placement
+     * (the placed-block recorder wrote it). Nothing happens on an empty or unloaded cell. True when the block is now
+     * temporary. World-thread only, outside any system's tick.
+     */
+    public static boolean adopt(@Nullable World world, @Nullable UUID placer, int x, int y, int z, long lifeMs) {
+        BlockRecordSection.Handle<TempBlock> h = handle;
+        if (world == null || h == null || !h.isRegistered()) {
+            return false;
+        }
+        try {
+            ChunkStore chunks = world.getChunkStore();
+            Ref<ChunkStore> section = ChunkSections.at(chunks, x, y, z);
+            if (section == null || !section.isValid()) {
+                return false;
+            }
+            int typeIndex = SectionBlockCursor.of(world).blockId(x, y, z);
+            BlockType type = typeIndex == BlockType.EMPTY_ID ? null : BlockType.getAssetMap().getAsset(typeIndex);
+            if (type == null) {
+                return false;
+            }
+            Store<ChunkStore> chunkStore = chunks.getStore();
+            PlacedBlockLedger.getInstance().markSpared(world.getWorldConfig().getUuid(), x, y, z, type);
+            TempBlock record = h.ensureAndGet(chunkStore, section, x, y, z);
+            if (record == null) {
+                return false;
+            }
+            record.set(type.getId(), System.currentTimeMillis() + Math.max(0L, lifeMs),
+                    placer != null ? placer.toString() : null, x, y, z);
+            h.markDirty(chunkStore, section);
+            return true;
+        } catch (Throwable t) {
+            SafeLog.warn("[temp] a placed block at (" + x + ", " + y + ", " + z + ") could not be set to crumble: "
+                    + t.getMessage());
+            return false;
+        }
+    }
+
     /** Is there a temporary block recorded at this cell? False for an unloaded section. */
     public static boolean isTemporary(@Nullable World world, int x, int y, int z) {
         BlockRecordSection.Handle<TempBlock> h = handle;

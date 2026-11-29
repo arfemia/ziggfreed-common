@@ -258,6 +258,8 @@ import com.ziggfreed.common.world.gather.BlockFamilyConfig;
 import com.ziggfreed.common.world.gather.BlockFamilyOwnerLayers;
 import com.ziggfreed.common.world.gather.GatherRulesAsset;
 import com.ziggfreed.common.world.gather.GatherRulesConfig;
+import com.ziggfreed.common.world.building.BuildRuleAsset;
+import com.ziggfreed.common.world.building.BuildRuleConfig;
 import com.ziggfreed.common.world.gather.GatherShapeAsset;
 import com.ziggfreed.common.world.gather.GatherShapeConfig;
 import com.ziggfreed.common.world.gather.GatherShapeOwnerLayers;
@@ -523,6 +525,21 @@ public final class FrameworkAssetRegistrar {
                     GatherShapeConfig.getInstance().mergePackLayer(AssetMergeAdapter.gate(GatherShapeConfig.MOD_GATE_STORE,
                             ev.getAssetMap(), s -> GateSpec.missingMod(s.requires())));
                     GatherShapeOwnerLayers.reload();
+                });
+
+        // --- Building rules (Pattern A) - what a player's placements do beyond the one block for a player who meets
+        //     a rule's Requires (a shape, crumbling, mirrors, air placing, blueprints, a measure, a turn, a guard, a
+        //     mark), every further block through the engine's own place path from the bag. The library ships the
+        //     scaffold's crumbling. Owner layer mods/ziggfreedcommon/build-rules.json, re-read whenever this store
+        //     loads. A top-level Requires follows the mod gate. ---
+        AssetStoreRegistrar.registerStore(BuildRuleAsset.class,
+                new DefaultAssetMap<String, BuildRuleAsset>(), BuildRuleAsset.TYPE_ROOT,
+                BuildRuleAsset::getId, BuildRuleAsset.CODEC, null);
+        plugin.getEventRegistry().register(LoadedAssetsEvent.class, BuildRuleAsset.class,
+                (LoadedAssetsEvent<String, BuildRuleAsset, DefaultAssetMap<String, BuildRuleAsset>> ev) -> {
+                    BuildRuleConfig.getInstance().mergePackLayer(AssetMergeAdapter.gate(BuildRuleConfig.MOD_GATE_STORE,
+                            ev.getAssetMap(), r -> GateSpec.missingMod(r.requires())));
+                    BuildRuleConfig.reloadOwner();
                 });
 
         // --- Gather rules (Pattern A) - the gather steps' own numbers no stat carries: when a tree is tall, the

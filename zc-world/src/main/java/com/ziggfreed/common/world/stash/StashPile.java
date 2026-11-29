@@ -1,6 +1,8 @@
 package com.ziggfreed.common.world.stash;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 import javax.annotation.Nonnull;
@@ -9,6 +11,7 @@ import javax.annotation.Nullable;
 import com.hypixel.hytale.codec.Codec;
 import com.hypixel.hytale.codec.KeyedCodec;
 import com.hypixel.hytale.codec.builder.BuilderCodec;
+import com.hypixel.hytale.codec.codecs.array.ArrayCodec;
 import com.hypixel.hytale.codec.codecs.map.MapCodec;
 import com.hypixel.hytale.server.core.inventory.ItemStack;
 import com.ziggfreed.common.codec.DeferredCodec;
@@ -25,6 +28,10 @@ import com.ziggfreed.common.codec.DeferredCodec;
  *       item codec, so per-stack metadata (durability, quality, stamped stats, display overrides)
  *       rides along byte-identically. For the one item whose instance matters; counted goods
  *       belong in {@code Items}.</li>
+ *   <li>{@code Uniques} - further whole {@code ItemStack}s kept as-is beside {@code Unique}, oldest
+ *       first, through the same engine codec: for a pile whose several pieces each matter (worn or
+ *       stamped gear held side by side), {@code Unique} staying the first of them. What each one
+ *       stands for in {@code Items} is the consumer's rule.</li>
  *   <li>{@code PendingCycles} - counts accrued against string keys the consumer defines, for work
  *       that settled while nobody was present and pays out later.</li>
  * </ul>
@@ -40,6 +47,7 @@ public final class StashPile {
     @Nullable protected Map<String, Integer> items;
     @Nullable protected ItemStack unique;
     @Nullable protected Map<String, Integer> pendingCycles;
+    @Nullable protected ItemStack[] uniques;
 
     public static final BuilderCodec<StashPile> CODEC = BuilderCodec.builder(StashPile.class, StashPile::new)
             .append(new KeyedCodec<>("Owner", Codec.STRING, false),
@@ -61,6 +69,13 @@ public final class StashPile {
             .append(new KeyedCodec<>("PendingCycles", new MapCodec<>(Codec.INTEGER, LinkedHashMap::new, false), false),
                     (p, v) -> p.pendingCycles = v, p -> p.pendingCycles)
             .documentation("Counts accrued against consumer-defined keys, to be paid out later.")
+            .add()
+            // Appended after every older leaf, so a pile saved before it reads exactly as it did.
+            // Each element goes through the same deferred engine item codec as Unique.
+            .append(new KeyedCodec<>("Uniques",
+                            new ArrayCodec<>(new DeferredCodec<>(() -> ItemStack.CODEC), n -> new ItemStack[n]), false),
+                    (p, v) -> p.uniques = v, p -> p.uniques)
+            .documentation("Further whole item stacks kept as-is beside Unique, oldest first, metadata and all.")
             .add()
             .build();
 
@@ -102,6 +117,30 @@ public final class StashPile {
 
     public void setUnique(@Nullable ItemStack unique) {
         this.unique = unique;
+    }
+
+    /**
+     * The further kept-as-is stacks beside {@link #getUnique()}, oldest first, as a fresh list (a
+     * caller changing it writes it back through {@link #setUniques}); empty when the pile keeps none.
+     */
+    @Nonnull
+    public List<ItemStack> getUniques() {
+        ItemStack[] kept = uniques;
+        if (kept == null || kept.length == 0) {
+            return new ArrayList<>();
+        }
+        List<ItemStack> out = new ArrayList<>(kept.length);
+        for (ItemStack stack : kept) {
+            if (stack != null) {
+                out.add(stack);
+            }
+        }
+        return out;
+    }
+
+    /** Replaces the further kept-as-is stacks; null or empty clears the leaf (nothing written on save). */
+    public void setUniques(@Nullable List<ItemStack> stacks) {
+        this.uniques = stacks == null || stacks.isEmpty() ? null : stacks.toArray(n -> new ItemStack[n]);
     }
 
     /** Accrued cycle counts by consumer-defined key, or null when none are owed. */

@@ -14,5 +14,6 @@ dependencies {
     // Two things, for the ground guide (world/guide): ModelParticleService, the one guarded particle seam its marks
     // go through to the one player who sees them, and the custom interaction-Type toolkit (interaction/type) its
     // ZigGroundGuide Type is built on. One-way: zc-cast depends on zc-core alone and never imports this module.
+    // zc-cast's interaction-Type toolkit, for the builder's square's Type (world/build/ZigSquareInteraction).
     implementation project(':zc-cast')
 }

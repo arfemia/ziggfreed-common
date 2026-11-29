@@ -38,6 +38,20 @@ class SectionBlockCursorTest {
     }
 
     @Test
+    void theUnseenReadTellsGroundItCannotSeeFromAir() {
+        SectionBlockCursor.Section air = (bx, by, bz) -> BlockType.EMPTY_ID;
+        SectionBlockCursor cursor = new SectionBlockCursor((x, y, z) -> x < 0 ? null : air);
+
+        assertEquals(BlockType.EMPTY_ID, cursor.blockIdOrUnseen(5, 64, 5), "loaded air reads air");
+        assertEquals(SectionBlockCursor.UNSEEN, cursor.blockIdOrUnseen(-5, 64, 5), "a section not in memory");
+        assertEquals(BlockType.EMPTY_ID, cursor.blockId(-5, 64, 5), "the plain read still reads it empty");
+        SectionBlockCursor failing = new SectionBlockCursor((x, y, z) -> {
+            throw new IllegalStateException("section map busy");
+        });
+        assertEquals(SectionBlockCursor.UNSEEN, failing.blockIdOrUnseen(5, 64, 5), "a failed read");
+    }
+
+    @Test
     void oneLookupServesEveryCellOfASection_loadedOrNot() {
         SectionBlockCursor.Section stone = (bx, by, bz) -> 7;
         for (boolean loaded : new boolean[] {true, false}) {

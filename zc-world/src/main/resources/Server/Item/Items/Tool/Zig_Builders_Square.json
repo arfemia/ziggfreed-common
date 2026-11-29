@@ -1,0 +1,71 @@
+{
+  "$Comment": "The library's builder's square, the tool the building rules read (Server/ZiggfreedCommon/BuildRules): use it on a block to set a mark (the second shows the distance while a Measure rule holds for the player); crouched, use it to set or clear a mirror line (a Mirror rule); strike a block with it to save the player's own blocks between the marks as a blueprint on this square, and crouch and strike to raise it (a Blueprint rule). A rule's Shape can ask that it is carried (the ZigCarrying condition), so a row or stair form works only while it is in the bag. Made at the workbench from three sticks. The art is a vanilla stick; point Icon, Model or Texture elsewhere, or override this file by id, to reskin it.",
+  "TranslationProperties": {
+    "Name": "ziggfreedcommon.build.item.square.name",
+    "Description": "ziggfreedcommon.build.item.square.description"
+  },
+  "Categories": [
+    "Items.Tools"
+  ],
+  "Quality": "Common",
+  "MaxStack": 1,
+  "Icon": "Icons/ItemsGenerated/Ingredient_Stick.png",
+  "Model": "Items/Ingredients/Stick.blockymodel",
+  "Texture": "Items/Ingredients/Stick_Texture.png",
+  "PlayerAnimationsId": "Item",
+  "Recipe": {
+    "Input": [
+      {
+        "ItemId": "Ingredient_Stick",
+        "Quantity": 3
+      }
+    ],
+    "BenchRequirement": [
+      {
+        "Type": "Crafting",
+        "Categories": [
+          "Workbench_Survival"
+        ],
+        "Id": "Workbench"
+      }
+    ],
+    "OutputQuantity": 1
+  },
+  "Interactions": {
+    "Primary": {
+      "Interactions": [
+        {
+          "Type": "ZigSquare"
+        }
+      ]
+    },
+    "Secondary": {
+      "Interactions": [
+        {
+          "Type": "ZigSquare"
+        }
+      ]
+    }
+  },
+  "IconProperties": {
+    "Scale": 1.21,
+    "Rotation": [
+      67,
+      330,
+      0
+    ],
+    "Translation": [
+      1.3,
+      -1
+    ]
+  },
+  "Tags": {
+    "Type": [
+      "Tool"
+    ],
+    "Family": [
+      "ZiggfreedCommon"
+    ]
+  },
+  "ItemSoundSetId": "ISS_Items_Foliage"
+}

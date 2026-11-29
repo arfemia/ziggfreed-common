@@ -1,0 +1,11 @@
+{
+  "$Comment": "The library's scaffold crumbles 10 minutes after anyone places it, dropping nothing (a talent's rule naming the same block at a higher Priority sets a longer or shorter time for the players it helps). Retune the time or switch it off in mods/ziggfreedcommon/build-rules.json, or on the Building Rules screen of /zigadmin.",
+  "Crumble": {
+    "Blocks": [
+      "Zig_Scaffold"
+    ],
+    "Seconds": {
+      "Base": 600
+    }
+  }
+}

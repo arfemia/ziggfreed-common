@@ -32,6 +32,7 @@ import com.ziggfreed.common.stats.condition.BoundGrants;
 import com.ziggfreed.common.util.SafeLog;
 import com.ziggfreed.common.world.BlockRuleSystems;
 import com.ziggfreed.common.world.SectionBlockCursor;
+import com.ziggfreed.common.world.building.BagPlacements;
 import com.ziggfreed.common.world.placed.PlacedBlockLedger;
 
 /**
@@ -144,6 +145,15 @@ public final class ThriftSystem extends EntityEventSystem<EntityStore, PlaceBloc
         BlockAct act = BoundGrants.hasActTerms(ref) ? BlockAct.placing(blockId, shape) : null;
         return GatherReads.roll(sum(store, ref, GatherReads.stats(store, ref), blockId, shape.shaped(),
                 shape.straight(), shape.flowing(), act));
+        double percent = percentFor(GatherReads.stats(store, ref), blockId, shape);
+        // A block a building rule lays from the bag may carry its own scale (a mirrored block's doubled or spent
+        // thrift), still held at the cap.
+        BagPlacements.Context laid = BagPlacements.current();
+        if (laid != null && laid.thriftScale() != 1.0) {
+            percent = Math.max(0.0, Math.min(CeilingTags.ceilingOf(THRIFT_STAT, FALLBACK_CEILING),
+                    percent * laid.thriftScale()));
+        }
+        return GatherReads.roll(percent);
     }
 
     /**
