@@ -752,6 +752,25 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
         return false;
     }
 
+    /**
+     * The {@code Parent} this track's file names, trimmed, or null for a file naming none (and for a track a module
+     * provided in code, or one an owner entry wrote, which records its own id): what {@link TrackConfig}'s parent
+     * refold reads to find the tracks an owner entry on a parent reaches.
+     */
+    @Nullable
+    public String parentId() {
+        if (data == null) {
+            return null;
+        }
+        try {
+            Object parent = data.getParentKey();
+            String written = parent == null ? null : blankToNull(String.valueOf(parent));
+            return written == null || written.equalsIgnoreCase(id) ? null : written;
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
     /** Is {@code trackId} usable as a track id: not blank, and free of the run separator? */
     public static boolean usableId(@Nullable String trackId) {
         return trackId != null && !trackId.isBlank() && trackId.indexOf(RUN_SEPARATOR) < 0;

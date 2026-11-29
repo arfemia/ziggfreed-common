@@ -189,6 +189,8 @@ public final class TrackValidator {
     public static final String DERIVED_FROM_DERIVED = "DERIVED_FROM_DERIVED";
     public static final String UNKNOWN_PICK_FRAME = "UNKNOWN_PICK_FRAME";
     public static final String UNREADABLE_BRANCH_COLOR = "UNREADABLE_BRANCH_COLOR";
+    /** INFO: an owner entry in {@code tracks.json} for a track that has not loaded, waiting out of the fold. */
+    public static final String OWNER_ENTRY_WAITING = "OWNER_ENTRY_WAITING";
 
     private static final AtomicBoolean LOGGED = new AtomicBoolean();
 
@@ -210,6 +212,11 @@ public final class TrackValidator {
                     StatIndexCache::resolvesForWrite,
                     kind -> RewardKinds.shared().isRegistered(kind)));
             out.addAll(auditDerived(TrackConfig.getInstance().all().values()));
+            for (String id : TrackConfig.getInstance().waitingOwnerEntries()) {
+                out.add(Finding.info(DOMAIN, OWNER_ENTRY_WAITING, "tracks.json's entry '" + id + "' names a track"
+                        + " that has not loaded (a mod or pack not installed, a track made later) and no Curve of its"
+                        + " own, so it waits in the file and is laid on the moment a track of that id loads", id));
+            }
             out.addAll(auditFilledItems(TrackConfig.getInstance().all().values(), ItemIds::loaded));
             for (Map.Entry<String, TrackAsset> entry : TrackConfig.getInstance().all().entrySet()) {
                 if (entry.getValue().isEnabled()) {
