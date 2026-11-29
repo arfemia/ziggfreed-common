@@ -85,7 +85,7 @@ public final class PrestigeTitles {
         Map<String, TitleAsset> next = derive(TrackConfig.getInstance().liveTracks());
         if (!sameIds(next, provided)) {
             provided = Map.copyOf(next);
-            TitleConfig.getInstance().loadDefaults(next);
+            TitleConfig.getInstance().provide(ID_PREFIX, next);
         }
     }
 

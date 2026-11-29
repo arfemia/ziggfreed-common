@@ -3,9 +3,11 @@ package com.ziggfreed.common.objectives.title;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 
 import javax.annotation.Nonnull;
@@ -56,6 +58,23 @@ public final class TitleConfig extends AbstractKeyedAssetConfig<TitleAsset> {
     @Nonnull
     public static TitleConfig getInstance() {
         return INSTANCE;
+    }
+
+    /** What each provider last handed the defaults layer, by provider, in the order they first spoke. */
+    private final Map<String, Map<String, TitleAsset>> providers = new LinkedHashMap<>();
+
+    /**
+     * Hand the defaults layer the titles {@code owner} derives (a prestige's, an offer's), replacing what that owner
+     * handed before and leaving every other owner's, so two derivations never clear each other. The layer is under
+     * every pack file and the owner's own file, as {@link #loadDefaults} is.
+     */
+    public synchronized void provide(@Nonnull String owner, @Nonnull Map<String, TitleAsset> titles) {
+        providers.put(owner, Map.copyOf(titles));
+        Map<String, TitleAsset> union = new LinkedHashMap<>();
+        for (Map<String, TitleAsset> provided : providers.values()) {
+            union.putAll(provided);
+        }
+        loadDefaults(union);
     }
 
     /** The folded title under {@code titleId} when one exists and is on offer, else null. */

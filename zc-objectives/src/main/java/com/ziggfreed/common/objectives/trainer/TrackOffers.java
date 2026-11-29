@@ -1,0 +1,227 @@
+package com.ziggfreed.common.objectives.trainer;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
+
+import com.hypixel.hytale.component.Ref;
+import com.hypixel.hytale.component.Store;
+import com.hypixel.hytale.server.core.Message;
+import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.ziggfreed.common.commerce.fold.CommerceCatalogs;
+import com.ziggfreed.common.commerce.fold.CommerceEngines;
+import com.ziggfreed.common.commerce.fold.ShopEntryOffer;
+import com.ziggfreed.common.commerce.page.CommerceChips;
+import com.ziggfreed.common.commerce.page.CommercePages;
+import com.ziggfreed.common.commerce.page.CommerceRefusals;
+import com.ziggfreed.common.commerce.page.CommerceText;
+import com.ziggfreed.common.i18n.Msg;
+import com.ziggfreed.common.progress.gate.GateRefusal;
+import com.ziggfreed.common.progress.runtime.ProgressionRuntime;
+import com.ziggfreed.common.quest.LockReasons;
+import com.ziggfreed.common.shop.ShopEngine;
+import com.ziggfreed.common.shop.asset.ShopEntryAsset;
+import com.ziggfreed.common.subject.Subject;
+import com.ziggfreed.common.track.TrackDef;
+import com.ziggfreed.common.track.TrackText;
+import com.ziggfreed.common.ui.kit.ActionLook;
+import com.ziggfreed.common.ui.kit.ActionSlot;
+import com.ziggfreed.common.ui.kit.DetailAction;
+import com.ziggfreed.common.ui.kit.DetailBlock;
+import com.ziggfreed.common.ui.kit.DetailLine;
+import com.ziggfreed.common.ui.kit.DetailView;
+import com.ziggfreed.common.ui.kit.LedgerRow;
+import com.ziggfreed.common.ui.kit.Mark;
+import com.ziggfreed.common.ui.kit.Picture;
+import com.ziggfreed.common.ui.kit.Pill;
+import com.ziggfreed.common.ui.kit.Tone;
+import com.ziggfreed.common.ui.toast.ToastKind;
+import com.ziggfreed.common.ui.toast.ToastSpec;
+import com.ziggfreed.common.util.SafeLog;
+
+/**
+ * The offers a track's trainer sells: every shop offer tagged {@value #TAG_PREFIX}{@code <track id>} in its
+ * {@code Listing.Tags}, each listed beside the trainer's other services ({@link TrainerServices#OFFERS}) and bought
+ * through the shop engine itself ({@code CommerceEngines.shops()}), so a price, a limit, a gate and a reward are the
+ * storefront page's own and a player who buys here and on the page is counted once. There is no second engine:
+ * this class only lists, asks the engine and presses its purchase.
+ *
+ * <p>It is also the seam another page lists a track's offers through ({@link #offersFor}, {@link #standing},
+ * {@link #buy}), so a track's own page and its trainer show one set. A server running the library alone offers
+ * whatever carries the tag (M513); a mod's content only writes the tag.
+ */
+public final class TrackOffers {
+
+    /** What a listing tag starts with to tie an offer to a track: {@code track:Mining}, matched without case. */
+    public static final String TAG_PREFIX = "track:";
+
+    /** The service the library registers, asked per track at every trainer. */
+    static final TrainerServices.TrainerService SERVICE = TrackOffers::entries;
+
+    private static final String ROW = "offer/";
+
+    /** How a player stands with one offer. {@code reason} is the engine's refusal token when {@code ok} is false. */
+    public record Standing(@Nonnull ShopEntryOffer offer, boolean ok, boolean bought, @Nullable String reason) {
+    }
+
+    private TrackOffers() {
+    }
+
+    /** The offers on sale now that name {@code trackId}, in listing order then id. */
+    @Nonnull
+    public static List<ShopEntryOffer> offersFor(@Nonnull String trackId) {
+        String wanted = TAG_PREFIX + trackId.trim().toLowerCase(Locale.ROOT);
+        List<ShopEntryOffer> out = new ArrayList<>();
+        try {
+            for (ShopEntryOffer offer : CommerceCatalogs.shopContent().offers()) {
+                ShopEntryAsset asset = offer.asset();
+                if (asset.isAbstract() || asset.getListing() == null || !offer.enabled() || !asset.isAvailable()) {
+                    continue;
+                }
+                for (String tag : asset.getListing().tagList()) {
+                    if (wanted.equalsIgnoreCase(tag.trim())) {
+                        out.add(offer);
+                        break;
+                    }
+                }
+            }
+        } catch (Throwable t) {
+            SafeLog.warn("[trainer] the offers for a track could not be listed: " + t.getMessage());
+        }
+        out.sort((a, b) -> {
+            int byOrder = Integer.compare(a.asset().getListing().sortOrderOrZero(),
+                    b.asset().getListing().sortOrderOrZero());
+            return byOrder != 0 ? byOrder : a.offerId().compareTo(b.offerId());
+        });
+        return out;
+    }
+
+    /** The subject the shop engine reads for the player standing at {@code ref}, or null when none can be built. */
+    @Nullable
+    public static Subject subjectOf(@Nonnull Store<EntityStore> store, @Nonnull Ref<EntityStore> ref) {
+        try {
+            return ProgressionRuntime.subjects().questSubject(store, ref);
+        } catch (Throwable t) {
+            SafeLog.warn("[trainer] no subject could be built for this player: " + t.getMessage());
+            return null;
+        }
+    }
+
+    /** What the engine says to {@code subject} buying {@code offer} now. */
+    @Nonnull
+    public static Standing standing(@Nonnull Subject subject, @Nonnull ShopEntryOffer offer) {
+        ShopEngine.PurchaseCheck check = CommerceEngines.shops().canPurchase(subject, offer, System.currentTimeMillis());
+        boolean bought = !check.ok() && ShopEngine.REASON_LIMIT_TOTAL.equals(check.reason());
+        return new Standing(offer, check.ok(), bought, check.reason());
+    }
+
+    /** What {@code offer} is called, through the storefront's own naming (a mod's text arguments included). */
+    @Nonnull
+    public static Message nameOf(@Nonnull ShopEntryOffer offer) {
+        return CommerceText.title(offer.asset().getText(), CommercePages.resolvedDeps().titleArgs(),
+                TrainerText.line("service.offers.untitled"));
+    }
+
+    /** Buy {@code offer} for {@code subject} through the shop engine, and say how it went. */
+    @Nonnull
+    public static TrainerResult buy(@Nonnull Subject subject, @Nonnull ShopEntryOffer offer) {
+        ShopEngine.PurchaseOutcome outcome = CommerceEngines.shops().purchase(subject, offer, System.currentTimeMillis());
+        if (!outcome.ok()) {
+            return TrainerResult.toast(ToastKind.WARNING, refusalLines(subject, offer, outcome.reason()).get(0));
+        }
+        return new TrainerResult(ToastSpec.of(ToastKind.REWARD,
+                Msg.key(outcome.anyQueued() ? "ziggfreedcommon.commerce.shop.toast.bought_queued"
+                        : "ziggfreedcommon.commerce.shop.toast.bought", nameOf(offer))), false);
+    }
+
+    /** The service's entries for {@code track}: one per offer naming it. */
+    @Nonnull
+    static List<TrainerEntry> entries(@Nonnull TrainerAt at, @Nonnull TrackDef track) {
+        List<ShopEntryOffer> offers = offersFor(track.id());
+        if (offers.isEmpty()) {
+            return List.of();
+        }
+        Subject subject = subjectOf(at.store(), at.ref());
+        if (subject == null) {
+            return List.of();
+        }
+        List<TrainerEntry> out = new ArrayList<>(offers.size());
+        for (ShopEntryOffer offer : offers) {
+            out.add(entry(subject, offer, track));
+        }
+        return out;
+    }
+
+    @Nonnull
+    private static TrainerEntry entry(@Nonnull Subject subject, @Nonnull ShopEntryOffer offer,
+            @Nonnull TrackDef track) {
+        Standing standing = standing(subject, offer);
+        Message name = nameOf(offer);
+        Message trackName = TrackText.name(track.asset());
+        Picture picture = Picture.item(offer.asset().getIcon());
+        Tone tone = standing.bought() ? Tone.DONE : standing.ok() ? Tone.AVAILABLE : Tone.BLOCKED;
+        Message word = TrainerText.line(standing.bought() ? "service.offers.state.bought"
+                : standing.ok() ? "service.state.ready" : "service.offers.state.locked");
+        List<DetailLine> price = CommerceChips.priceLines(CommerceEngines.shops().priceFor(subject, offer));
+        LedgerRow row = new LedgerRow(ROW + offer.offerId(), name, trackName, picture, tone, word,
+                price.size() == 1 ? price.get(0).text() : null, null, Mark.NONE, standing.bought());
+        boolean buyable = standing.ok();
+        DetailAction action = new DetailAction(ActionSlot.PRIMARY, TrainerText.line("service.offers.action"),
+                ActionLook.NORMAL, "offer", null, buyable, null);
+        List<DetailBlock> blocks = new ArrayList<>();
+        if (!price.isEmpty()) {
+            blocks.add(new DetailBlock("price", TrainerText.line("service.offers.price"), null, price));
+        }
+        Message hint = buyable || standing.bought() ? null : refusalLines(subject, offer, standing.reason()).get(0);
+        Message lead = CommerceText.flavor(offer.asset().getText(), CommercePages.resolvedDeps().titleArgs());
+        DetailView page = new DetailView(picture, name, trackName, null, List.of(Pill.of(word, tone)), null, null, null,
+                lead, blocks, List.of(action), hint);
+        String offerId = offer.offerId();
+        return TrainerEntry.confirmed(row, page, pressed -> {
+            Subject now = subjectOf(pressed.store(), pressed.ref());
+            ShopEntryOffer current = now == null ? null : currentOffer(offerId);
+            if (current == null) {
+                return TrainerResult.toast(ToastKind.WARNING, TrainerText.line("action.failed"));
+            }
+            return buy(now, current);
+        }, TrainerText.line("service.offers.confirm"));
+    }
+
+    @Nullable
+    private static ShopEntryOffer currentOffer(@Nonnull String offerId) {
+        for (ShopEntryOffer offer : CommerceCatalogs.shopContent().offers()) {
+            if (offer.offerId().equalsIgnoreCase(offerId)) {
+                return offer;
+            }
+        }
+        return null;
+    }
+
+    /** Why {@code offer} is out of reach, as lines: a gate by what it asks for, anything else as its one sentence. */
+    @Nonnull
+    private static List<Message> refusalLines(@Nonnull Subject subject, @Nonnull ShopEntryOffer offer,
+            @Nullable String reason) {
+        if (GateRefusal.fromToken(reason) != null) {
+            List<Message> lines = LockReasons.linesOf(CommerceEngines.shops().gateRefusals(subject, offer));
+            if (!lines.isEmpty()) {
+                return lines;
+            }
+        }
+        CommerceRefusals.Refusal refusal = CommerceRefusals.of(reason);
+        if (refusal.line() != null) {
+            return List.of(refusal.line());
+        }
+        String key = "ziggfreedcommon.commerce." + refusal.key();
+        if (refusal.currencyId() != null) {
+            return List.of(Msg.key(key, CommerceChips.nameOf(CommerceEngines.costs().currencies(),
+                    refusal.currencyId(), CommercePages.resolvedDeps().currencyNames())));
+        }
+        if (refusal.itemId() != null) {
+            return List.of(Msg.key(key, CommerceChips.itemName(refusal.itemId())));
+        }
+        return List.of(Msg.key(key));
+    }
+}

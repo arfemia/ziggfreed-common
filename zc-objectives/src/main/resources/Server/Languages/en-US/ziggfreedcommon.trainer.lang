@@ -102,6 +102,15 @@ service.starter.confirm = Press again to spend them
 service.starter.done = You took {0, number} {0, plural, one {pick} other {picks}} of the suggested build on {1}.
 service.starter.none = None of the suggested build can be taken on {0} yet.
 
+# The offers a trainer sells for a track, each one a shop offer tagged with the track. The offer's own name and line
+# come from the offer; these are the words around it.
+service.offers.untitled = Offer
+service.offers.state.bought = Bought
+service.offers.state.locked = Locked
+service.offers.price = Price
+service.offers.action = Buy
+service.offers.confirm = Press again to buy
+
 # A pick a list names more than once: {0} how many times.
 service.picks.ranks = {0, number} {0, plural, one {rank} other {ranks}}
 
