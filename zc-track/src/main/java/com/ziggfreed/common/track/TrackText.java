@@ -1,9 +1,14 @@
 package com.ziggfreed.common.track;
 
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Function;
+
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.hypixel.hytale.server.core.Message;
+import com.hypixel.hytale.server.core.util.MessageUtil;
 import com.ziggfreed.common.i18n.ContentArgs;
 import com.ziggfreed.common.i18n.ContentKeys;
 import com.ziggfreed.common.i18n.Msg;
@@ -35,6 +40,16 @@ public final class TrackText {
     /** The key family every line here resolves under. */
     public static final String PREFIX = "ziggfreedcommon.track.";
 
+    /**
+     * The token a reward leaf of a track's {@code Unlocks} or {@code Prestige.Rewards} writes for the paying track's
+     * name ({@link #plainName}), filled when the row pays, as {@code {Track}} is filled with its id: one row on a
+     * parent track names each track under it in its own words.
+     */
+    public static final String NAME_TOKEN = "{TrackName}";
+
+    /** Each consumer's names for its own tracks ({@link #nameSource}), by owner. */
+    private static final Map<String, Function<String, Message>> NAME_SOURCES = new ConcurrentHashMap<>();
+
     private TrackText() {
     }
 
@@ -59,6 +74,40 @@ public final class TrackText {
         }
         TrackAsset track = TrackConfig.getInstance().resolve(trackId.trim());
         return track == null ? null : name(track);
+    }
+
+    /**
+     * A consumer that keeps some tracks' names in its own words (an older file's name, which the track's own file does
+     * not write) answers them here, per owner: {@link #plainName} asks every source first, a null answer passing on to
+     * the track's own {@code Text.TitleKey}. Registering again under one owner replaces its source.
+     */
+    public static void nameSource(@Nonnull String owner, @Nonnull Function<String, Message> source) {
+        NAME_SOURCES.put(owner, source);
+    }
+
+    /**
+     * What the track {@code trackId} is called, as plain text in the server's own language: a consumer's name for it
+     * ({@link #nameSource}), else its {@code Text.TitleKey}, else its id as written. The words a reward leaf's
+     * {@value #NAME_TOKEN} reads when the row pays (a command or a message naming the paying track). Never throws.
+     */
+    @Nonnull
+    public static String plainName(@Nonnull String trackId) {
+        try {
+            Message name = null;
+            for (Function<String, Message> source : NAME_SOURCES.values()) {
+                name = source.apply(trackId);
+                if (name != null) {
+                    break;
+                }
+            }
+            if (name == null) {
+                name = nameOf(trackId);
+            }
+            String text = name == null ? null : MessageUtil.formatMessageToPlainString(name.getFormattedMessage());
+            return text == null || text.isBlank() ? trackId : text;
+        } catch (Throwable t) {
+            return trackId;
+        }
     }
 
     /** What the category {@code categoryId} is called: its own {@code TitleKey}, else its id. */

@@ -228,7 +228,9 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
                     + "rows merge by that name: a row of the same name changes only the leaves it writes, and "
                     + "every other row is kept, so one ladder on a parent track serves every track under it and "
                     + "a track adds or retunes one row of its own. A reward's leaf may write {Track} for the id "
-                    + "of the track paying it (Cape_{Track} on a parent track hands each track its own).").add()
+                    + "of the track paying it (Cape_{Track} on a parent track hands each track its own), and "
+                    + "{TrackName} for what that track is called in the server's language (a command naming the "
+                    + "track a level paid on).").add()
             .appendInherited(new KeyedCodec<>("Gain", Gain.CODEC, false),
                     (a, v) -> a.gain = v, a -> a.gain, (a, p) -> a.gain = p.gain)
             .documentation("How a gain on this track is worked out before it lands: the named factors it runs, "
