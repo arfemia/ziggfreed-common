@@ -2,6 +2,7 @@ package com.ziggfreed.common.progress.asset;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -11,6 +12,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Supplier;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -45,6 +47,12 @@ import com.ziggfreed.common.util.SafeLog;
  * The core notes which sets each generator type walked ({@link #walked}); a store registers how to re-expand its
  * generators once, by generator type ({@link #onRefold}); and {@link #settle}, run after every fold of the rows,
  * re-expands each store that walked a set whose rows moved since the last settle, and no other.
+ *
+ * <p><b>Rows a mod keeps elsewhere.</b> A set whose members a mod already keeps in a record of its own (rows of a
+ * settings screen) is handed over with {@link #provide}: the provided rows follow the set's own files, in the order the
+ * provider answers them, so every generator walks them as it walks file rows, and the providing mod runs
+ * {@link #settle} after its own record folds, which re-expands each store that walked the set. A provider that throws
+ * costs its own rows and one line. The library provides none (M513).
  */
 public final class GeneratorRows {
 
@@ -59,6 +67,9 @@ public final class GeneratorRows {
 
     /** Each generator type to how its store expands its generators again. */
     private static final Map<Class<?>, Runnable> REFOLDS = new ConcurrentHashMap<>();
+
+    /** Each provided set (lower-cased) to the mod's rows of it, read at every walk and settle. */
+    private static final Map<String, Supplier<List<Map<String, JsonPrimitive>>>> PROVIDED = new ConcurrentHashMap<>();
 
     private static final Object SETTLE_LOCK = new Object();
 
@@ -92,7 +103,52 @@ public final class GeneratorRows {
      */
     @Nonnull
     public static List<Map<String, JsonPrimitive>> rows(@Nonnull String set) {
-        return rowsOf(GeneratorRowConfig.getInstance().all().values(), set);
+        List<Map<String, JsonPrimitive>> files = rowsOf(GeneratorRowConfig.getInstance().all().values(), set);
+        List<Map<String, JsonPrimitive>> provided = provided(set);
+        if (provided.isEmpty()) {
+            return files;
+        }
+        List<Map<String, JsonPrimitive>> out = new ArrayList<>(files);
+        out.addAll(provided);
+        return out;
+    }
+
+    /**
+     * Hand over {@code set}'s rows from a record the providing mod keeps itself: {@code rows} answers them, each as the
+     * tokens it binds, and is asked at every walk and every {@link #settle}. Registered once at setup; a second
+     * provider of one set replaces the first. The provider runs {@link #settle} after its record folds.
+     */
+    public static void provide(@Nonnull String set, @Nonnull Supplier<List<Map<String, JsonPrimitive>>> rows) {
+        if (set.isBlank()) {
+            return;
+        }
+        if (PROVIDED.put(set.trim().toLowerCase(Locale.ROOT), rows) != null) {
+            SafeLog.warn("[generator] the rows of the set '" + set.trim() + "' were provided twice; the later "
+                    + "provider answers for them");
+        }
+    }
+
+    /** {@code set}'s provided rows (any case), each binding something; empty for none, or a provider that threw. */
+    @Nonnull
+    private static List<Map<String, JsonPrimitive>> provided(@Nonnull String set) {
+        Supplier<List<Map<String, JsonPrimitive>>> provider = PROVIDED.get(set.trim().toLowerCase(Locale.ROOT));
+        if (provider == null) {
+            return List.of();
+        }
+        try {
+            List<Map<String, JsonPrimitive>> answered = provider.get();
+            List<Map<String, JsonPrimitive>> out = new ArrayList<>();
+            for (Map<String, JsonPrimitive> row : answered == null ? List.<Map<String, JsonPrimitive>>of() : answered) {
+                if (row != null && !row.isEmpty()) {
+                    out.add(Collections.unmodifiableMap(new LinkedHashMap<>(row)));
+                }
+            }
+            return out;
+        } catch (Throwable t) {
+            SafeLog.warn("[generator] the provided rows of the set '" + set.trim() + "' could not be read, so no "
+                    + "generator walks them this time: " + t.getMessage());
+            return List.of();
+        }
     }
 
     /**
@@ -257,7 +313,7 @@ public final class GeneratorRows {
     /** Every set's rows as {@link #rows} answers them, by lower-cased set. */
     @Nonnull
     private static Map<String, List<Map<String, JsonPrimitive>>> bySet() {
-        Set<String> sets = new HashSet<>();
+        Set<String> sets = new HashSet<>(PROVIDED.keySet());
         for (GeneratorRowAsset row : GeneratorRowConfig.getInstance().all().values()) {
             if (row != null && row.getSet() != null) {
                 sets.add(row.getSet().toLowerCase(Locale.ROOT));
@@ -275,6 +331,7 @@ public final class GeneratorRows {
         synchronized (SETTLE_LOCK) {
             WALKED.clear();
             REFOLDS.clear();
+            PROVIDED.clear();
             settled = Map.of();
         }
     }

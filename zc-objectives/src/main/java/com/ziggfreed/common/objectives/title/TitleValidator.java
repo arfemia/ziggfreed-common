@@ -107,7 +107,8 @@ public final class TitleValidator {
         List<TitleAsset> ordered = new ArrayList<>();
         Set<String> defined = new HashSet<>();
         for (TitleAsset title : titles) {
-            if (title != null && title.getId() != null) {
+            // A skeleton is no title: never audited as one, and a reward naming it names no title a player can show.
+            if (title != null && title.getId() != null && !title.isAbstract()) {
                 ordered.add(title);
                 defined.add(title.getId().toLowerCase(Locale.ROOT));
             }

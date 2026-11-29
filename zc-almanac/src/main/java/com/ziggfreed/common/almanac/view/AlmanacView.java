@@ -42,6 +42,7 @@ import com.ziggfreed.common.almanac.AlmanacCalendar.Dates;
 import com.ziggfreed.common.almanac.AlmanacCollection;
 import com.ziggfreed.common.almanac.AlmanacKeys;
 import com.ziggfreed.common.almanac.AlmanacRecords;
+import com.ziggfreed.common.almanac.AlmanacRolls;
 import com.ziggfreed.common.almanac.AlmanacText;
 import com.ziggfreed.common.almanac.AlmanacTitles;
 import com.ziggfreed.common.almanac.ServerTallies;
@@ -628,15 +629,33 @@ public final class AlmanacView {
         return ordered;
     }
 
-    /** May a page be listed at all: a usable id, switched on, and its {@code Requires} lets the player through. */
+    /**
+     * May a page be listed at all: a usable id, switched on, naming somebody on a roll when it is written
+     * {@code OnlyWithNames} ({@link AlmanacRolls#anyNamed}), and its {@code Requires} lets the player through.
+     */
     private static boolean listable(@Nonnull String pageId, @Nonnull AlmanacEntryAsset page,
             @Nonnull Predicate<GateSpec> opens) {
-        if (!AlmanacKeys.usableId(pageId) || !page.isEnabled()) {
+        if (!AlmanacKeys.usableId(pageId) || !page.isEnabled() || !namesSomebodyIfAsked(page)) {
             return false;
         }
         GateSpec gate = page.liveRequires();
         try {
             return gate == null || opens.test(gate);
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    /**
+     * Is {@code page} listed as far as its rolls go: not written {@code OnlyWithNames}, or one of its rolls names
+     * somebody now? A read that fails keeps such a page out.
+     */
+    public static boolean namesSomebodyIfAsked(@Nonnull AlmanacEntryAsset page) {
+        if (!page.onlyWithNames()) {
+            return true;
+        }
+        try {
+            return AlmanacRolls.anyNamed(page);
         } catch (Throwable t) {
             return false;
         }
@@ -1283,12 +1302,13 @@ public final class AlmanacView {
      */
     @Nullable
     static RollSection roll(@Nullable AlmanacRollAsset authored, @Nonnull Readers readers) {
-        if (authored == null || authored.titles().isEmpty()) {
+        List<String> titles = AlmanacRolls.titlesOf(authored);
+        if (authored == null || titles.isEmpty()) {
             return null;
         }
         Set<UUID> seen = new HashSet<>();
         List<RollGroup> groups = new ArrayList<>();
-        for (String titleId : authored.titles()) {
+        for (String titleId : titles) {
             List<UUID> holders = new ArrayList<>();
             for (UUID holder : safeList(readers.holders(), titleId)) {
                 if (holder != null && seen.add(holder)) {

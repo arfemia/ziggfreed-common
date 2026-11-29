@@ -15,6 +15,7 @@ Every field is optional and defaults to `null` unless its Default column reads *
 - [AchievementCategoryAsset](#type-achievementcategoryasset)
 - [AchievementMilestoneAsset](#type-achievementmilestoneasset)
 - [QuestGeneratorAsset](#type-questgeneratorasset)
+- [AchievementGeneratorAsset](#type-achievementgeneratorasset)
 - [GeneratorAxis](#type-generatoraxis)
 - [GeneratorRowAsset](#type-generatorrowasset)
 - [ContentText](#type-contenttext)
@@ -583,6 +584,18 @@ Every field is optional and defaults to `null` unless its Default column reads *
 | `IdPattern` | `string` | `null` | How each child's id is spelled, with {token} placeholders. Include enough tokens to keep every combination distinct, or two children collide and only one survives. |
 | `ForEach` | array of [GeneratorAxis](#type-generatoraxis) | `null` | The axes to walk. Several axes multiply, so keep the count small and bind related values on one row instead of adding an axis for each. |
 | `Child` | `json` | `null` | The quest body to write for each combination: a partial quest file, in the same shape as a hand-written one, with {token} placeholders wherever the values differ. |
+
+<a id="type-achievementgeneratorasset"></a>
+## AchievementGeneratorAsset
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `Tags` | map of array of `string` | `null` | Tags are a general way to describe an asset that can be interpreted by other systems in a way they see fit.<br><br>For example you could tag something with a **Material** tag with the values **Solid** and **Stone**, And another single tag **Ore**.<br><br>Tags will be expanded into a single list of tags automatically. Using the above example with **Material** and **Ore** the end result would be the following list of tags: **Ore**, **Material**, **Solid**, **Stone**, **Material=Solid** and **Material=Stone**. |
+| `Enabled` | `boolean` | `null` | Whether this generator writes its achievements at all; unauthored means true. Set false to take the whole family away without deleting the file. |
+| `Base` | `string` | `null` | The achievement every generated one inherits from, by id, usually a skeleton (Abstract) carrying what the family shares: its listing, its scoring, its criterion's kind. It takes {token} placeholders like IdPattern, so a member may sit under a skeleton of its own. A Base nobody ships writes nothing. |
+| `IdPattern` | `string` | `null` | How each generated achievement's id is spelled, with {token} placeholders. Include enough tokens to keep every combination distinct. An achievement id is saved in every player's record, so changing the pattern on a live server starts each one over. |
+| `ForEach` | array of [GeneratorAxis](#type-generatoraxis) | `null` | The axes to walk: usually one, the roster's rows ("Source": "ziggfreedcommon:rows", "Filter": { "Set": "<set>" }, any other Filter key keeping only the rows whose value of that name reads the same). Several axes multiply. |
+| `Child` | `json` | `null` | The achievement body to write for each combination: a partial achievement file in the same shape as a hand-written one, with {token} placeholders wherever the members differ. Its Criteria merge by key over the Base's. |
 
 <a id="type-generatoraxis"></a>
 ## GeneratorAxis
