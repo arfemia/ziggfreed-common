@@ -257,28 +257,30 @@ public final class OwnerFormEntries {
     }
 
     /**
-     * The leaves an entry an owner adds starts with: the group's {@code Having} path as an empty group, so the new
-     * entry is listed, else nothing (an empty entry).
+     * The leaves an entry an owner adds starts with: the group's one {@code Having} path as an empty group, so the new
+     * entry is listed, else nothing (an empty entry). A group naming several paths starts with nothing, since a path
+     * there may name a plain leaf (a Category) that an empty group would misspell; such a form keeps {@code Add} off.
      */
     @Nonnull
     public static Map<String, Object> newEntryLeaves(@Nonnull OwnerFormAsset form) {
         Map<String, Object> leaves = new LinkedHashMap<>();
         OwnerFormAsset.Entries spec = form.entries();
-        String having = spec == null ? null : spec.having();
-        if (having != null && OwnerFormAsset.isPath(having)) {
-            leaves.put(having, new LinkedHashMap<String, Object>());
+        List<String> having = spec == null ? List.of() : spec.havingPaths();
+        if (having.size() == 1 && OwnerFormAsset.isPath(having.get(0))) {
+            leaves.put(having.get(0), new LinkedHashMap<String, Object>());
         }
         return leaves;
     }
 
     /**
-     * Does {@code spec} show {@code entry}: it holds the {@code Having} path, and its {@code Gate} hides nothing? A
+     * Does {@code spec} show {@code entry}: it holds every {@code Having} path, and its {@code Gate} hides nothing? A
      * {@code Having} or {@code Gate} that is no path shows nothing (the audit names it), never everything.
      */
     static boolean shows(@Nonnull OwnerFormAsset.Entries spec, @Nonnull BsonDocument entry) {
-        String having = spec.having();
-        if (having != null && (!OwnerFormAsset.isPath(having) || at(entry, having) == null)) {
-            return false;
+        for (String having : spec.havingPaths()) {
+            if (!OwnerFormAsset.isPath(having) || at(entry, having) == null) {
+                return false;
+            }
         }
         String gate = spec.gate();
         if (gate == null) {

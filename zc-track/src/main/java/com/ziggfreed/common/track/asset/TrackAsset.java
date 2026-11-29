@@ -562,6 +562,9 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
 
     /** Add to {@code into} the missing mod of each unlock reward row its own {@code Requires} keeps off this server. */
     public void collectGatedRows(@Nonnull Collection<String> into) {
+        if (prestige != null) {
+            RewardEntryAsset.collectMissingMods(prestige.rewards, into);
+        }
         if (unlocks == null) {
             return;
         }
@@ -574,6 +577,9 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
 
     /** Does an unlock reward row gate on more than mod presence (a live {@code Requires})? */
     public boolean widensRows() {
+        if (prestige != null && RewardEntryAsset.anyWidened(prestige.rewards)) {
+            return true;
+        }
         if (unlocks == null) {
             return false;
         }
@@ -656,6 +662,40 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
      */
     public boolean prestigeTitles() {
         return prestiges() && !Boolean.FALSE.equals(prestige.titles);
+    }
+
+    /**
+     * What each prestige rank of this track pays as a Claim ({@code Prestige.Rewards}), as reward specs (rows its mod
+     * gate keeps out dropped); empty when none, and for a track that never prestiges.
+     */
+    @Nonnull
+    public List<RewardSpec> prestigeRewards() {
+        if (!prestiges() || prestige.rewards == null) {
+            return List.of();
+        }
+        List<RewardSpec> out = new ArrayList<>();
+        for (RewardEntryAsset entry : prestige.rewards) {
+            RewardSpec spec = entry == null ? null : entry.toSpec();
+            if (spec != null) {
+                out.add(spec);
+            }
+        }
+        return List.copyOf(out);
+    }
+
+    /**
+     * Does a climb of this track owe Claims of its own: an unlock row, or a reward its prestige ranks pay? What decides
+     * whether a move and a login run the track's Claims pass at all.
+     */
+    public boolean paysClaims() {
+        // Asked at every gain: the prestige half reads the array as written, never building the specs.
+        return !unlocks().isEmpty() || (prestiges() && prestige.rewards != null && prestige.rewards.length > 0);
+    }
+
+    /** The {@code Prestige.Rewards} entries as written, for an audit (the mod gate's absent rows left out). */
+    @Nonnull
+    public RewardEntryAsset[] presentPrestigeRewards() {
+        return RewardEntryAsset.present(prestige == null ? null : prestige.rewards);
     }
 
     /**
@@ -1007,6 +1047,7 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
         @Nullable protected Double gainPercent;
         @Nullable protected Boolean inBoostCap;
         @Nullable protected Boolean titles;
+        @Nullable protected RewardEntryAsset[] rewards;
 
         public static final BuilderCodec<Prestige> CODEC = BuilderCodec.builder(Prestige.class, Prestige::new)
                 .appendInherited(new KeyedCodec<>("Ranks", Codec.INTEGER, false),
@@ -1057,6 +1098,12 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
                 .documentation("Whether each prestige rank of this track earns a title of its own (\"Mining "
                         + "Prestige III\"), kept secret until earned, for as many ranks as the track settings' "
                         + "Prestige.TitleRanks says. True when unauthored.").add()
+                .appendInherited(new KeyedCodec<>("Rewards", RewardEntryAsset.rows(), false),
+                        (o, v) -> o.rewards = v, o -> o.rewards, (o, p) -> o.rewards = p.rewards)
+                .documentation("What each prestige rank of this track pays, as one Claim the player collects (the "
+                        + "same reward entries a quest pays): a rank pays once, when it is earned, and a rank earned "
+                        + "before a reward was written here pays at the player's next login. Leave it out for none.")
+                .add()
                 .build();
 
         public Prestige() {
@@ -1092,6 +1139,7 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
             p.gainPercent = this.gainPercent;
             p.inBoostCap = this.inBoostCap;
             p.titles = this.titles;
+            p.rewards = this.rewards;
             return p;
         }
     }

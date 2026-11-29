@@ -12,6 +12,8 @@ import javax.annotation.Nullable;
 
 import com.hypixel.hytale.server.core.Message;
 import com.ziggfreed.common.i18n.Msg;
+import com.ziggfreed.common.loot.reward.RewardChip;
+import com.ziggfreed.common.loot.reward.RewardChips;
 import com.ziggfreed.common.track.TrackDef;
 import com.ziggfreed.common.track.TrackText;
 import com.ziggfreed.common.track.asset.PrestigeBuild;
@@ -98,6 +100,10 @@ public final class PrestigeText {
         if (earnsTitle(track, rank)) {
             lines.add(TrackText.line("prestige.line.title"));
         }
+        Message pays = paysOf(track);
+        if (pays != null) {
+            lines.add(TrackText.line("prestige.line.rewards", pays));
+        }
         for (Lines more : added) {
             try {
                 lines.addAll(more.of(def, rank));
@@ -133,6 +139,26 @@ public final class PrestigeText {
     public static boolean earnsTitle(@Nonnull TrackAsset track, int rank) {
         return track.prestigeTitles() && rank >= 1
                 && rank <= TrackSettingsAsset.Config.getInstance().settings().prestigeTitleRanks();
+    }
+
+    /**
+     * What each rank of {@code track} pays as a Claim ({@code Prestige.Rewards}), each reward read the way every reward
+     * list reads it (zc-loot's {@code RewardChips}) and joined; null when it pays nothing.
+     */
+    @Nullable
+    private static Message paysOf(@Nonnull TrackAsset track) {
+        List<RewardChip> chips = RewardChips.chipsFor(track.prestigeRewards(), null);
+        if (chips.isEmpty()) {
+            return null;
+        }
+        List<Message> parts = new ArrayList<>();
+        for (RewardChip chip : chips) {
+            if (!parts.isEmpty()) {
+                parts.add(TrackText.line("prestige.line.rewards.sep"));
+            }
+            parts.add(chip.label());
+        }
+        return Msg.cat(parts.toArray(new Message[0]));
     }
 
     /** The line for one kind of pick under a Remember or Clear build, as its Resets switch says. */

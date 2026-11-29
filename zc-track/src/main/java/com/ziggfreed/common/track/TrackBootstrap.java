@@ -29,6 +29,7 @@ import com.ziggfreed.common.loot.diminish.DiminishSpec;
 import com.ziggfreed.common.loot.reward.RewardChips;
 import com.ziggfreed.common.loot.reward.RewardKinds;
 import com.ziggfreed.common.commerce.asset.CostLifts;
+import com.ziggfreed.common.commerce.fold.CurrencyRewardLifts;
 import com.ziggfreed.common.owner.OwnerFileBinding;
 import com.ziggfreed.common.owner.OwnerFileBindings;
 import com.ziggfreed.common.owner.OwnerLift;
@@ -128,7 +129,8 @@ public final class TrackBootstrap {
      * milestone preview; and tracks.json, edited one track at a time ({@link TrackUnlockForm}: its unlock rows lifted
      * to words for the Unlock Levels form, {@code Track_Unlocks.json}; the Respec Prices form, {@code Track_Respec.json};
      * the Combined Tracks form, {@code Track_Derived.json}; and the Saved Builds form, {@code Track_Builds.json}: its
-     * slot rows read as words, its swap price through {@link CostLifts}). The picks' and the stances' screens:
+     * slot rows read as words, its swap price through {@link CostLifts}; and what each prestige rank pays into a wallet,
+     * {@code Prestige.RewardCurrencies.<Wallet>}, through {@link CurrencyRewardLifts}). The picks' and the stances' screens:
      * track-picks.json (Pick Prices, a price read through {@link CostLifts}), track-pick-respecs.json (Kind Respecs: its
      * fee and its refund shares by currency), track-stances.json (Stances, {@link StanceLifts}). Not guarded: a failed
      * registration throws here, at setup.
@@ -140,6 +142,7 @@ public final class TrackBootstrap {
         OwnerFormPreviews.register(TrackCurveForm.PREVIEW, TrackCurveForm::preview);
         List<OwnerLift> builds = new ArrayList<>(CostLifts.at("Loadouts.SwapCost"));
         builds.add(SlotRowLift.at("Loadouts.Slots", "Loadouts.SlotList"));
+        builds.add(CurrencyRewardLifts.at("Prestige.Rewards", "Prestige.RewardCurrencies"));
         OwnerFileBindings.register(TrackUnlockForm.binding(builds));
         OwnerFileBindings.register(OwnerFileBinding.keyedStore(TrackPickOwnerLayers.BINDING,
                 TrackPickOwnerLayers::file, TrackPickConfig.getInstance(), TrackPickAsset.CODEC,

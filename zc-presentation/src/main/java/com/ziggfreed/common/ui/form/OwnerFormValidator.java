@@ -112,7 +112,12 @@ public final class OwnerFormValidator {
             out.add(Finding.warning(DOMAIN, "ENTRY_WITH_ENTRIES", where + " writes both Entry and Entries; it edits "
                     + "the entries it lists, so its Entry is never read", id));
         }
-        String[][] paths = {{"Having", entries.having()}, {"Gate", entries.gate()}, {"Name", entries.name()}};
+        List<String[]> paths = new ArrayList<>();
+        for (String having : entries.havingPaths()) {
+            paths.add(new String[] {"Having", having});
+        }
+        paths.add(new String[] {"Gate", entries.gate()});
+        paths.add(new String[] {"Name", entries.name()});
         for (String[] path : paths) {
             if (path[1] != null && !OwnerFormAsset.isPath(path[1])) {
                 out.add(Finding.error(DOMAIN, "BAD_ENTRIES_PATH", where + " has an Entries " + path[0] + " '"

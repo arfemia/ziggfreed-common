@@ -26,6 +26,7 @@ import com.ziggfreed.common.progress.gate.GateQuery;
 import com.ziggfreed.common.progress.gate.StoreGates;
 import com.ziggfreed.common.subject.Subject;
 import com.ziggfreed.common.track.asset.SlotRow;
+import com.ziggfreed.common.track.asset.RomanNumerals;
 import com.ziggfreed.common.track.asset.TrackAsset;
 import com.ziggfreed.common.util.SafeLog;
 
@@ -66,6 +67,14 @@ final class TrackUnlocks {
 
     /** The name a deferred command keeps for whoever presses Claim. */
     private static final String CLAIMER = "{player}";
+
+    /**
+     * The mark a climb keeps for its prestige ranks ({@code Prestige.Rewards}): the highest rank whose Claim it wrote,
+     * in the same paid map as the unlock rows, under a key no row can take (a row's key holds only letters, digits,
+     * {@code _} and {@code -}), so a prestige rank pays once, a rank earned before a reward was written pays at the
+     * next pass, and nothing new is saved beside the record's marks.
+     */
+    static final String PRESTIGE_ROW = "@prestige";
 
     private TrackUnlocks() {
     }
@@ -150,7 +159,50 @@ final class TrackUnlocks {
                 out = out.withPaid(row, paidTo);
             }
         }
+        out = planPrestige(player, query, def, out, owed, before, source);
         return new Plan(out, List.copyOf(owed), Map.copyOf(before));
+    }
+
+    /**
+     * The prestige ranks {@code record} has reached past its {@link #PRESTIGE_ROW} mark, each one Claim paying the
+     * track's {@code Prestige.Rewards} as written now (entries the player does not meet left out; a rank paying nothing
+     * here still moves the mark), added to {@code owed} within {@link #MAX_CLAIMS_PER_PASS}; the record with the mark
+     * moved. A track that never prestiges, or pays nothing for it, leaves the record as it is.
+     */
+    @Nonnull
+    private static TrackRecord planPrestige(@Nonnull UUID player, @Nullable GateQuery query, @Nonnull TrackDef def,
+            @Nonnull TrackRecord record, @Nonnull List<Owed> owed, @Nonnull Map<String, Integer> before,
+            @Nonnull String source) {
+        List<RewardSpec> pays = def.asset().prestigeRewards();
+        int from = record.paidThrough(PRESTIGE_ROW);
+        int ranks = record.prestige();
+        if (pays.isEmpty() || ranks <= from) {
+            return record;
+        }
+        List<InstanceReward> rewards;
+        try {
+            rewards = deferred(pays, player, query, source);
+        } catch (Throwable t) {
+            // The mark stays where it was, so the next pass asks again.
+            SafeLog.warn("[track] the prestige rewards of '" + def.id() + "' could not be read for " + player + ": "
+                    + t.getMessage());
+            return record;
+        }
+        int paidTo = from;
+        for (int rank = from + 1; rank <= ranks; rank++) {
+            if (!rewards.isEmpty()) {
+                if (owed.size() >= MAX_CLAIMS_PER_PASS) {
+                    break;
+                }
+                owed.add(new Owed(PRESTIGE_ROW, rank, rewards, List.of()));
+            }
+            paidTo = rank;
+        }
+        if (paidTo <= from) {
+            return record;
+        }
+        before.putIfAbsent(PRESTIGE_ROW, from);
+        return record.withPaid(PRESTIGE_ROW, paidTo);
     }
 
     /**
@@ -272,6 +324,18 @@ final class TrackUnlocks {
         if (met == null) {
             return null;
         }
+    /** One row's rewards as a Claim pays them: the entries the player meets, deferred. */
+    @Nonnull
+    private static List<InstanceReward> rewardsFor(@Nonnull TrackAsset.Unlock unlock, @Nonnull UUID player,
+            @Nullable GateQuery query, @Nonnull String source) {
+        return deferred(unlock.rewards(), player, query, source);
+    }
+
+    /** {@code specs} as a Claim pays them: the entries the player meets, deferred; empty when none is met. */
+    @Nonnull
+    private static List<InstanceReward> deferred(@Nonnull List<RewardSpec> specs, @Nonnull UUID player,
+            @Nullable GateQuery query, @Nonnull String source) {
+        List<RewardSpec> met = metBy(specs, query);
         if (met.isEmpty()) {
             return List.of();
         }
@@ -346,10 +410,13 @@ final class TrackUnlocks {
      */
     private static boolean award(@Nonnull UUID player, @Nonnull TrackDef def, @Nonnull Owed owed,
             @Nonnull String source, long nowMs) {
+        boolean rank = PRESTIGE_ROW.equals(owed.row());
+        // A prestige rank's Claim is named by its rank's numeral ("Mining Prestige II"), a row's by its level.
         Claim claim = new Claim(claimId(def.id(), owed.row(), owed.level()), source,
-                TrackText.PREFIX + "claim.unlock",
-                List.of(TrackText.claimNameArg(def.asset()), Integer.toString(owed.level())), null, owed.rewards(),
-                nowMs);
+                TrackText.PREFIX + (rank ? "claim.prestige" : "claim.unlock"),
+                List.of(TrackText.claimNameArg(def.asset()),
+                        rank ? RomanNumerals.of(Math.max(1, owed.level())) : Integer.toString(owed.level())),
+                null, owed.rewards(), nowMs);
         return ClaimStore.shared().award(player, claim, null, source, nowMs);
     }
 }

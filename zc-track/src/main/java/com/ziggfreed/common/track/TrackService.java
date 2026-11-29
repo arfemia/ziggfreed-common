@@ -781,7 +781,7 @@ public final class TrackService {
                 }
             }
             mirror(ref, def, record);
-            if (!def.asset().unlocks().isEmpty()) {
+            if (def.asset().paysClaims()) {
                 keepPaying(store, key, def, record, record, def.best(record), playerId, queryOf(ref), subjectOf(ref));
             }
         }
@@ -890,7 +890,7 @@ public final class TrackService {
         }
         TrackRecord kept = after;
         int claims = 0;
-        if (playerId != null && key.isDefault() && !def.asset().unlocks().isEmpty()) {
+        if (playerId != null && key.isDefault() && def.asset().paysClaims()) {
             // A refused save of the marks writes no Claim; the settle at the next login pays what is owed.
             TrackUnlocks.Parked parked = keepPaying(store, key, def, after, after, def.best(after), playerId,
                     ref == null ? null : queryOf(ref), ref == null ? null : subjectOf(ref));

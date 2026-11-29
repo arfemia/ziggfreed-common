@@ -310,7 +310,9 @@ public final class OwnerFormAsset implements JsonAssetWithMap<String, DefaultAss
                 .append(new KeyedCodec<>("Having", Codec.STRING, false),
                         (o, v) -> o.having = v, o -> o.having)
                 .documentation("List only the entries that hold this dotted path as they read now (Reusable lists the "
-                        + "boosts players start themselves). Leave it out to list every entry.").add()
+                        + "boosts players start themselves), or every one of several paths split by commas (Category, "
+                        + "Prestige.Rewards lists the tracks in a category that pay for a prestige). Leave it out to "
+                        + "list every entry.").add()
                 .append(new KeyedCodec<>("Gate", Codec.STRING, false),
                         (o, v) -> o.gate = v, o -> o.gate)
                 .documentation("A Requires block inside each entry, by its dotted path (Reusable.Requires). An entry "
@@ -373,6 +375,26 @@ public final class OwnerFormAsset implements JsonAssetWithMap<String, DefaultAss
         @Nullable
         public String having() {
             return blankToNull(having);
+        }
+
+        /**
+         * Every path an entry must hold to be listed ({@code Having} split by commas, each trimmed, blanks left out), in
+         * order; empty to list every entry.
+         */
+        @Nonnull
+        public List<String> havingPaths() {
+            String written = having();
+            if (written == null) {
+                return List.of();
+            }
+            List<String> out = new ArrayList<>();
+            for (String part : written.split(",")) {
+                String path = part.trim();
+                if (!path.isEmpty()) {
+                    out.add(path);
+                }
+            }
+            return List.copyOf(out);
         }
 
         /** The path of the Requires block that may hide an entry, trimmed, or null for none. */

@@ -102,9 +102,11 @@ lamp.boost.refused = The boost could not start right now, so you keep the lamp.
 # A Pick reward as it reads in a reward list: {0} the pick it teaches.
 reward.pick = Learn {0}
 
-# A Claim's title. An unlock: {0} the track, {1} the level it was reached at. A track reward: {0} the track.
+# A Claim's title. An unlock: {0} the track, {1} the level it was reached at. A track reward: {0} the track. A
+# prestige rank's pay: {0} the track, {1} the rank's numeral (III).
 claim.unlock = {0}: level {1}
 claim.reward = {0}
+claim.prestige = {0}: Prestige {1}
 
 # A TRACK_LEVEL step: {0} the level, {1} the track. A TRACK_TIER step: {1} the tier. The .any twins read when a
 # step names no track or tier; a TRACK_TIER step naming no tier counts tiers reached, {0} of them.
@@ -468,6 +470,8 @@ form.prestige.boost_cap = Count it as a boost
 form.prestige.boost_cap.hint = On counts the extra gain as one more boost, under the boosts' cap. Off pays it on top, past the cap.
 form.prestige.titles = A title per rank
 form.prestige.titles.hint = On gives a title of its own for each rank, kept secret until earned, for as many ranks as Track Settings says.
+form.prestige.essence = Life Essence each rank pays
+form.prestige.essence.hint = What each prestige rank pays in Life Essence, waiting on the Claims tab until it is collected. 0 pays none. A mod paying in a wallet of its own sets that on a screen of its own.
 # A prestige rank as every surface shows it. In prestige.badge and prestige.mark {0} is the rank as a numeral (III); in
 # prestige.name {0} is the player's name and {1} their mark; in prestige.ready {0} is the track; in prestige.next_at {0}
 # is the level the next prestige needs.
@@ -500,6 +504,9 @@ prestige.line.mastery.kept = Your Mastery row stays.
 prestige.line.gain = From then on you gain {0, number}% more on {1}.
 prestige.line.badge = You earn the {0} badge.
 prestige.line.title = You earn a title for this rank too.
+# What the rank pays, {0} each reward as a reward list reads it, joined by the .sep line. It waits as a Claim.
+prestige.line.rewards = It also pays {0}, waiting on your Claims tab.
+prestige.line.rewards.sep = ", "
 # The notice when a climb reaches the level its next prestige needs (FeedbackMoments/Track_Prestige_Ready.json): {0} is
 # the track in the title and the rank as a numeral in the text.
 feedback.prestige_ready.title = {0} can prestige
@@ -591,6 +598,10 @@ form.pickprices.multiplier = Multiplier
 form.pickprices.multiplier.hint = How steep the growth is. 1 keeps every take at one price on the first shape, and a straight line on the second.
 form.pickprices.softcap = Stops growing after
 form.pickprices.softcap.hint = The number of takes the growth stops at: every take past it costs what that one cost. 0 never stops.
+form.respecdiscounts.title = Cheaper Respecs
+form.respecdiscounts.desc = The picks that make a respec cost less while a player owns them. Pick one to change it.
+form.respecdiscounts.percent = Percent off
+form.respecdiscounts.percent.hint = How much less a respec of the pick's own skill or track costs while a player owns it, from 0 to 100. Several such picks add up, and 100 makes the respec free. Set on a skeleton, it reaches every pick a generator writes under it.
 # The Saved Builds screen (OwnerForms/Track_Builds.json).
 form.builds.title = Saved Builds
 form.builds.desc = How many builds a player keeps on a track, the further builds a key opens, and what a swap costs. Pick a track to change it.

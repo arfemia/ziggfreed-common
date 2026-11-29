@@ -107,6 +107,7 @@ public final class TrackPickAsset implements JsonAssetWithMap<String, DefaultAss
     @Nullable protected String[] node;
     @Nullable protected Stance stance;
     @Nullable protected Boolean taughtOnly;
+    @Nullable protected Integer respecDiscount;
     @Nullable protected Grant[] grants;
 
     /** The live part of the {@code Requires} block, lifted once per instance ({@link StoreGates#live}). */
@@ -247,6 +248,13 @@ public final class TrackPickAsset implements JsonAssetWithMap<String, DefaultAss
                     + "only taught (an admin's /zigtrack pick --pick, a one-time move from an older system, or a "
                     + "Pick reward when its Claim is collected). A respec, a saved build swap and a prestige keep it. "
                     + "Write it on a key, such as the pick a stance's slot opens on. False when unauthored.").add()
+            .appendInherited(new KeyedCodec<>("RespecDiscount", Codec.INTEGER, false),
+                    (a, v) -> a.respecDiscount = v, a -> a.respecDiscount, (a, p) -> a.respecDiscount = p.respecDiscount)
+            .metadata(EditorSchema.defaultValue(0L))
+            .documentation("While a player owns this pick, a respec of its own track costs this many percent less "
+                    + "(0 to 100; several such picks add up, 100 at most, and 100 makes it free). A convenience a "
+                    + "pick can be, never power: write it on a TaughtOnly pick a shop's Pick reward teaches, so the "
+                    + "respec that clears the tree keeps it. 0 when unauthored.").add()
             .appendInherited(new KeyedCodec<>("Grants", Grant.ARRAY_CODEC, false),
                     (a, v) -> a.grants = v, a -> a.grants, (a, p) -> a.grants = p.grants)
             .documentation("What a pick bought outright grants each time it is taken (a choice grants what its "
@@ -528,6 +536,11 @@ public final class TrackPickAsset implements JsonAssetWithMap<String, DefaultAss
     /** Is this pick only ever taught ({@code TaughtOnly}): never offered, owed or taken? */
     public boolean taughtOnly() {
         return Boolean.TRUE.equals(taughtOnly);
+    }
+
+    /** How many percent less its own track's respec costs while a player owns this pick: 0 to 100, 0 unauthored. */
+    public int respecDiscount() {
+        return respecDiscount == null ? 0 : Math.max(0, Math.min(100, respecDiscount));
     }
 
     /** The grants a pick bought outright pays (null entries left out). */

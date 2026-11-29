@@ -983,7 +983,7 @@ public final class PickService {
             return Result.of(Status.NOTHING);
         }
         PickPayments.Paid paid = PickPayments.charge(ref,
-                PickPayments.respecPrice(def, def.best(climb.record())), "the respec of " + def.id());
+                PickPayments.respecPrice(def, climb.record()), "the respec of " + def.id());
         if (paid == null) {
             return Result.of(Status.CANNOT_PAY);
         }
@@ -1002,12 +1002,13 @@ public final class PickService {
 
     /**
      * What {@code player}'s own respec of {@code trackId} costs right now ({@link #buyRespec}'s price at their best
-     * level); free when the track is unknown or they are not live. World thread.
+     * level, less what their owned picks' {@code RespecDiscount} takes off); free when the track is unknown or they are
+     * not live. World thread.
      */
     @Nonnull
     public static Cost respecPrice(@Nonnull UUID player, @Nullable String trackId) {
         Climb climb = climb(player, trackId);
-        return climb == null ? Cost.FREE : PickPayments.respecPrice(climb.def(), climb.def().best(climb.record()));
+        return climb == null ? Cost.FREE : PickPayments.respecPrice(climb.def(), climb.record());
     }
 
     // ==================== a kind of pick, respecced ====================
