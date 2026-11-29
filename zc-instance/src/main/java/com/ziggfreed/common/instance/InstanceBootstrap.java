@@ -34,6 +34,7 @@ import com.ziggfreed.common.instance.claims.command.ZigClaimsCommand;
 import com.ziggfreed.common.instance.dungeon.AreaMembers;
 import com.ziggfreed.common.instance.dungeon.AreaSpawnProvider;
 import com.ziggfreed.common.instance.dungeon.DungeonDestinations;
+import com.ziggfreed.common.instance.dungeon.DungeonOwnerForm;
 import com.ziggfreed.common.instance.dungeon.DungeonRuns;
 import com.ziggfreed.common.instance.dungeon.RunDeaths;
 import com.ziggfreed.common.instance.dungeon.ZigEnterDungeonInteraction;
@@ -61,6 +62,7 @@ import com.ziggfreed.common.instance.leaderboard.statboard.StatBoard;
 import com.ziggfreed.common.instance.leaderboard.statboard.StatBoardBossFights;
 import com.ziggfreed.common.instance.leaderboard.statboard.StatBoardDungeons;
 import com.ziggfreed.common.instance.leaderboard.statboard.StatBoardRecords;
+import com.ziggfreed.common.instance.leaderboard.statboard.StatPeriodForm;
 import com.ziggfreed.common.instance.leaderboard.statboard.StatPeriodOwnerLayers;
 import com.ziggfreed.common.instance.leaderboard.statboard.StatSectionConfig;
 import com.ziggfreed.common.instance.portal.PortalDungeonRuns;
@@ -389,6 +391,9 @@ public final class InstanceBootstrap {
         }
         // The districts' owner file, edited one district at a time (the Hub Districts form).
         OwnerFileBindings.register(HubDistrictOwnerLayers.binding());
+        // The dungeons' and the record periods' owner files, edited one entry at a time (the Dungeons and Record Periods forms).
+        OwnerFileBindings.register(DungeonOwnerForm.binding());
+        OwnerFileBindings.register(StatPeriodForm.binding());
         try {
             HubStanding.contribute();
         } catch (Throwable t) {

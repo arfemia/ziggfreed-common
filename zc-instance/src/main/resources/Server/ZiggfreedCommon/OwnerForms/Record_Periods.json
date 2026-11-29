@@ -1,0 +1,61 @@
+{
+  "$Comment": "The in-game screen for the Records board's time windows, on the owner menu (/zigadmin): one row per period (all time, today, weekly, monthly, a season's runs, or a range you add), each opening what kind of window it is, where it sits among the tabs, the day a week starts on, the time zone, how many windows it keeps and a range's dates, every setting saved straight into mods/ziggfreedcommon/stats.json under that period's id, beside the value it has without your file. Add makes a period of your own by a new id: give it a kind first. A zone or a date that is not real is refused, so nothing is saved. A period that cannot run shows no tab and is named once in the log. Every word is a key of ziggfreedcommon.statboard.admin.lang. Retune this screen (its place on the menu) in mods/ziggfreedcommon/owner-forms.json under the id Record_Periods.",
+  "Title": "ziggfreedcommon.statboard.admin.form.period.title",
+  "Description": "ziggfreedcommon.statboard.admin.form.period.desc",
+  "Icon": "Rock_Crystal_Blue_Small",
+  "Section": "ziggfreedcommon",
+  "Order": 52,
+  "File": "ziggfreedcommon/stats.json",
+  "Entries": { "Name": "NameKey", "Add": true, "Remove": true },
+  "Sections": [
+    {
+      "Fields": [
+        {
+          "Path": "Kind",
+          "Kind": "Choice",
+          "Label": "ziggfreedcommon.statboard.admin.form.period.kind",
+          "Hint": "ziggfreedcommon.statboard.admin.form.period.kind.hint",
+          "Choices": [
+            { "Value": "AllTime", "Label": "ziggfreedcommon.statboard.admin.form.period.kind.alltime" },
+            { "Value": "Daily", "Label": "ziggfreedcommon.statboard.admin.form.period.kind.daily" },
+            { "Value": "Weekly", "Label": "ziggfreedcommon.statboard.admin.form.period.kind.weekly" },
+            { "Value": "Monthly", "Label": "ziggfreedcommon.statboard.admin.form.period.kind.monthly" },
+            { "Value": "SeasonRun", "Label": "ziggfreedcommon.statboard.admin.form.period.kind.season" },
+            { "Value": "Range", "Label": "ziggfreedcommon.statboard.admin.form.period.kind.range" }
+          ]
+        },
+        { "Path": "Order", "Kind": "Whole", "Label": "ziggfreedcommon.statboard.admin.form.period.order", "Hint": "ziggfreedcommon.statboard.admin.form.period.order.hint", "Min": -1000, "Max": 100000 }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.statboard.admin.form.period.heading.window",
+      "Fields": [
+        {
+          "Path": "StartsOn",
+          "Kind": "Choice",
+          "Label": "ziggfreedcommon.statboard.admin.form.period.startson",
+          "Hint": "ziggfreedcommon.statboard.admin.form.period.startson.hint",
+          "Choices": [
+            { "Value": "Monday", "Label": "ziggfreedcommon.statboard.admin.form.period.day.monday" },
+            { "Value": "Tuesday", "Label": "ziggfreedcommon.statboard.admin.form.period.day.tuesday" },
+            { "Value": "Wednesday", "Label": "ziggfreedcommon.statboard.admin.form.period.day.wednesday" },
+            { "Value": "Thursday", "Label": "ziggfreedcommon.statboard.admin.form.period.day.thursday" },
+            { "Value": "Friday", "Label": "ziggfreedcommon.statboard.admin.form.period.day.friday" },
+            { "Value": "Saturday", "Label": "ziggfreedcommon.statboard.admin.form.period.day.saturday" },
+            { "Value": "Sunday", "Label": "ziggfreedcommon.statboard.admin.form.period.day.sunday" }
+          ]
+        },
+        { "Path": "Zone", "Kind": "Text", "Label": "ziggfreedcommon.statboard.admin.form.period.zone", "Hint": "ziggfreedcommon.statboard.admin.form.period.zone.hint" },
+        { "Path": "Keep", "Kind": "Whole", "Label": "ziggfreedcommon.statboard.admin.form.period.keep", "Hint": "ziggfreedcommon.statboard.admin.form.period.keep.hint", "Min": 1, "Max": 1000 }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.statboard.admin.form.period.heading.range",
+      "Fields": [
+        { "Path": "From", "Kind": "Text", "Label": "ziggfreedcommon.statboard.admin.form.period.from", "Hint": "ziggfreedcommon.statboard.admin.form.period.from.hint" },
+        { "Path": "To", "Kind": "Text", "Label": "ziggfreedcommon.statboard.admin.form.period.to", "Hint": "ziggfreedcommon.statboard.admin.form.period.to.hint" },
+        { "Path": "Event", "Kind": "Text", "Label": "ziggfreedcommon.statboard.admin.form.period.event", "Hint": "ziggfreedcommon.statboard.admin.form.period.event.hint" }
+      ]
+    }
+  ]
+}

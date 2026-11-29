@@ -23,8 +23,12 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.ziggfreed.common.achievement.asset.AchievementOwnerLayer;
+import com.ziggfreed.common.calendar.CalendarOwnerForm;
+import com.ziggfreed.common.encounter.EncounterOwnerForm;
 import com.ziggfreed.common.instance.claims.RewardChestForm;
+import com.ziggfreed.common.instance.dungeon.DungeonOwnerForm;
 import com.ziggfreed.common.instance.hub.HubDistrictOwnerLayers;
+import com.ziggfreed.common.instance.leaderboard.statboard.StatPeriodForm;
 import com.ziggfreed.common.owner.OwnerFileBinding;
 import com.ziggfreed.common.party.PartySettingsOwnerLayers;
 import com.ziggfreed.common.party.board.PartyBoardConfig;
@@ -32,6 +36,7 @@ import com.ziggfreed.common.party.board.PartyNoteConfig;
 import com.ziggfreed.common.proc.ProcOwnerLayers;
 import com.ziggfreed.common.progress.asset.GeneratorRowConfig;
 import com.ziggfreed.common.commerce.fold.CommerceOwnerBindings;
+import com.ziggfreed.common.reputation.ReputationOwnerForm;
 import com.ziggfreed.common.shop.asset.ShopEntryOwnerLayer;
 import com.ziggfreed.common.track.asset.TrackOwnerLayers;
 import com.ziggfreed.common.track.pick.TrackPickOwnerLayers;
@@ -72,6 +77,12 @@ class ShippedOwnerFormsTest {
         BOUND.put("Party_Notes", PartyNoteConfig.BINDING);
         BOUND.put("Hub_Districts", HubDistrictOwnerLayers.BINDING);
         BOUND.put("Reward_Chests", RewardChestForm.BINDING);
+        BOUND.put("Calendar_Events", CalendarOwnerForm.BINDING);
+        BOUND.put("Reputations", ReputationOwnerForm.BINDING);
+        BOUND.put("Dungeons", DungeonOwnerForm.BINDING);
+        BOUND.put("Encounters", EncounterOwnerForm.BINDINGS);
+        BOUND.put("Encounter_Participation", EncounterOwnerForm.PARTICIPATION);
+        BOUND.put("Record_Periods", StatPeriodForm.BINDING);
     }
 
     private static final Path FORMS = Path.of("src", "main", "resources", "Server", "ZiggfreedCommon", "OwnerForms");

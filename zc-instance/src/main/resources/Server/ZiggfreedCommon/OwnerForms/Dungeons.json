@@ -1,0 +1,64 @@
+{
+  "$Comment": "The in-game screen for dungeons, on the owner menu (/zigadmin): one row per dungeon or dungeon tier, each opening whether it can be entered, how many players and parties it holds, how long a run and an empty copy last, what going in costs, what a clear pays and how hard a tier hits, every setting saved straight into mods/ziggfreedcommon/dungeons.json under that dungeon's id, beside the value it has without your file. A change reaches the next run; a copy already open keeps what it opened with. The rooms, the layout and the bosses stay in the dungeon's own files. A list of numbers is separated by commas (1, 0.5) and a list of items by commas, each written Item_Id=count. Every word is a key of ziggfreedcommon.dungeon.admin.lang. Retune this screen (its place on the menu) in mods/ziggfreedcommon/owner-forms.json under the id Dungeons.",
+  "Title": "ziggfreedcommon.dungeon.admin.form.dun.title",
+  "Description": "ziggfreedcommon.dungeon.admin.form.dun.desc",
+  "Icon": "Ingredient_Crystal_Blue",
+  "Section": "ziggfreedcommon",
+  "Order": 48,
+  "File": "ziggfreedcommon/dungeons.json",
+  "Entries": { "Name": "Text.NameKey" },
+  "Sections": [
+    {
+      "Fields": [
+        { "Path": "Enabled", "Kind": "Switch", "Label": "ziggfreedcommon.dungeon.admin.form.dun.enabled", "Hint": "ziggfreedcommon.dungeon.admin.form.dun.enabled.hint" }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.dungeon.admin.form.dun.heading.share",
+      "Fields": [
+        { "Path": "Share.PartyLocked", "Kind": "Switch", "Label": "ziggfreedcommon.dungeon.admin.form.dun.locked", "Hint": "ziggfreedcommon.dungeon.admin.form.dun.locked.hint" },
+        { "Path": "Share.MaxPlayers", "Kind": "Whole", "Label": "ziggfreedcommon.dungeon.admin.form.dun.players", "Hint": "ziggfreedcommon.dungeon.admin.form.dun.players.hint", "Min": 1, "Max": 100 },
+        { "Path": "Share.AreasPerCopy", "Kind": "Whole", "Label": "ziggfreedcommon.dungeon.admin.form.dun.areas", "Hint": "ziggfreedcommon.dungeon.admin.form.dun.areas.hint", "Min": 1, "Max": 64 },
+        { "Path": "Copy.EmptyCloseSeconds", "Kind": "Whole", "Label": "ziggfreedcommon.dungeon.admin.form.dun.close", "Hint": "ziggfreedcommon.dungeon.admin.form.dun.close.hint", "Min": 0, "Max": 86400 }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.dungeon.admin.form.dun.heading.run",
+      "Fields": [
+        { "Path": "Run.TimeLimitSeconds", "Kind": "Whole", "Label": "ziggfreedcommon.dungeon.admin.form.dun.limit", "Hint": "ziggfreedcommon.dungeon.admin.form.dun.limit.hint", "Min": 0, "Max": 86400 },
+        { "Path": "Run.FailOnWipe", "Kind": "Switch", "Label": "ziggfreedcommon.dungeon.admin.form.dun.wipe", "Hint": "ziggfreedcommon.dungeon.admin.form.dun.wipe.hint" },
+        { "Path": "Complete.AllBosses", "Kind": "Switch", "Label": "ziggfreedcommon.dungeon.admin.form.dun.allbosses", "Hint": "ziggfreedcommon.dungeon.admin.form.dun.allbosses.hint" },
+        { "Path": "Complete.SurviveTimer", "Kind": "Whole", "Label": "ziggfreedcommon.dungeon.admin.form.dun.survive", "Hint": "ziggfreedcommon.dungeon.admin.form.dun.survive.hint", "Min": 0, "Max": 86400 },
+        { "Path": "Complete.ParSeconds", "Kind": "Whole", "Label": "ziggfreedcommon.dungeon.admin.form.dun.par", "Hint": "ziggfreedcommon.dungeon.admin.form.dun.par.hint", "Min": 0, "Max": 86400 }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.dungeon.admin.form.dun.heading.cost",
+      "Note": "ziggfreedcommon.dungeon.admin.form.dun.cost.note",
+      "Fields": [
+        { "Path": "EntryCostItems", "Kind": "List", "Label": "ziggfreedcommon.dungeon.admin.form.dun.items", "Hint": "ziggfreedcommon.dungeon.admin.form.dun.items.hint" },
+        { "Path": "EntryCost.Keys", "Kind": "List", "Label": "ziggfreedcommon.dungeon.admin.form.dun.keys", "Hint": "ziggfreedcommon.dungeon.admin.form.dun.keys.hint" },
+        { "Path": "EntryCost.Confirm", "Kind": "Switch", "Label": "ziggfreedcommon.dungeon.admin.form.dun.confirm", "Hint": "ziggfreedcommon.dungeon.admin.form.dun.confirm.hint" }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.dungeon.admin.form.dun.heading.rewards",
+      "Fields": [
+        { "Path": "Rewards.Lootable", "Kind": "Text", "Label": "ziggfreedcommon.dungeon.admin.form.dun.lootable", "Hint": "ziggfreedcommon.dungeon.admin.form.dun.lootable.hint" },
+        { "Path": "Rewards.DiminishSteps", "Kind": "List", "Label": "ziggfreedcommon.dungeon.admin.form.dun.steps", "Hint": "ziggfreedcommon.dungeon.admin.form.dun.steps.hint" },
+        { "Path": "Rewards.DiminishWindow", "Kind": "Text", "Label": "ziggfreedcommon.dungeon.admin.form.dun.window", "Hint": "ziggfreedcommon.dungeon.admin.form.dun.window.hint" },
+        { "Path": "Rewards.InChest", "Kind": "Switch", "Label": "ziggfreedcommon.dungeon.admin.form.dun.inchest", "Hint": "ziggfreedcommon.dungeon.admin.form.dun.inchest.hint" }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.dungeon.admin.form.dun.heading.tier",
+      "Fields": [
+        { "Path": "Tier.Health", "Kind": "Number", "Label": "ziggfreedcommon.dungeon.admin.form.dun.health", "Hint": "ziggfreedcommon.dungeon.admin.form.dun.health.hint", "Min": 1, "Max": 1000 },
+        { "Path": "Tier.Damage", "Kind": "Number", "Label": "ziggfreedcommon.dungeon.admin.form.dun.damage", "Hint": "ziggfreedcommon.dungeon.admin.form.dun.damage.hint", "Min": 1, "Max": 1000 },
+        { "Path": "Omens.Count", "Kind": "Whole", "Label": "ziggfreedcommon.dungeon.admin.form.dun.omens", "Hint": "ziggfreedcommon.dungeon.admin.form.dun.omens.hint", "Min": 0, "Max": 100 },
+        { "Path": "Omens.PerWeek", "Kind": "Whole", "Label": "ziggfreedcommon.dungeon.admin.form.dun.perweek", "Hint": "ziggfreedcommon.dungeon.admin.form.dun.perweek.hint", "Min": 0, "Max": 100 },
+        { "Path": "Seed.Daily", "Kind": "Switch", "Label": "ziggfreedcommon.dungeon.admin.form.dun.daily", "Hint": "ziggfreedcommon.dungeon.admin.form.dun.daily.hint" }
+      ]
+    }
+  ]
+}

@@ -60,6 +60,8 @@ public final class EncounterBootstrap {
      */
     private static void registerOwnerFiles() {
         OwnerFileBindings.register(PlayerPowerConfig.binding());
+        OwnerFileBindings.register(EncounterOwnerForm.bindings());
+        OwnerFileBindings.register(EncounterOwnerForm.participation());
     }
 
     /**

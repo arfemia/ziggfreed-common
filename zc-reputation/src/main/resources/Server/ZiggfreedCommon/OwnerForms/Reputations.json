@@ -1,0 +1,52 @@
+{
+  "$Comment": "The in-game screen for reputations, on the owner menu (/zigadmin). Above the list, one switch for every reputation at once (the file's $Enabled, the one $ key this screen may write). Below it, one row per reputation, each opening its switch, its sort place, the most standing it can earn, what each kill is worth, the payout past the top rank and prestige, every setting saved straight into mods/ziggfreedcommon/reputation.json under that reputation's id, beside the value it has without your file. A change reaches the next gain without a restart; the ranks themselves and which creatures count stay in the reputation's own file, and the Reputation tool edits them. Switching a reputation off keeps the standing players hold. Every word is a key of ziggfreedcommon.reputation.lang. Retune this screen (its place on the menu) in mods/ziggfreedcommon/owner-forms.json under the id Reputations.",
+  "Title": "ziggfreedcommon.reputation.form.rep.title",
+  "Description": "ziggfreedcommon.reputation.form.rep.desc",
+  "Icon": "Furniture_Outlander_Banner",
+  "Section": "ziggfreedcommon",
+  "Order": 47,
+  "File": "ziggfreedcommon/reputation.json",
+  "Entries": { "Name": "Text.TitleKey" },
+  "Sections": [
+    {
+      "Heading": "ziggfreedcommon.reputation.form.rep.heading.all",
+      "Fields": [
+        { "Path": "$Enabled", "Kind": "Switch", "Label": "ziggfreedcommon.reputation.form.rep.all", "Hint": "ziggfreedcommon.reputation.form.rep.all.hint" }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.reputation.form.rep.heading.rep",
+      "Fields": [
+        { "Path": "Enabled", "Kind": "Switch", "Label": "ziggfreedcommon.reputation.form.rep.enabled", "Hint": "ziggfreedcommon.reputation.form.rep.enabled.hint" },
+        { "Path": "Order", "Kind": "Whole", "Label": "ziggfreedcommon.reputation.form.rep.order", "Hint": "ziggfreedcommon.reputation.form.rep.order.hint", "Min": -1000, "Max": 100000 },
+        { "Path": "Cap", "Kind": "Whole", "Label": "ziggfreedcommon.reputation.form.rep.cap", "Hint": "ziggfreedcommon.reputation.form.rep.cap.hint", "Min": 1, "Max": 100000000 }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.reputation.form.rep.heading.kills",
+      "Note": "ziggfreedcommon.reputation.form.rep.kills.note",
+      "Fields": [
+        { "Path": "KillAmounts", "Kind": "List", "Label": "ziggfreedcommon.reputation.form.rep.kills", "Hint": "ziggfreedcommon.reputation.form.rep.kills.hint" }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.reputation.form.rep.heading.beyond",
+      "Fields": [
+        { "Path": "Beyond.Every", "Kind": "Whole", "Label": "ziggfreedcommon.reputation.form.rep.every", "Hint": "ziggfreedcommon.reputation.form.rep.every.hint", "Min": 0, "Max": 100000000 },
+        { "Path": "Beyond.Collect", "Kind": "Switch", "Label": "ziggfreedcommon.reputation.form.rep.collect", "Hint": "ziggfreedcommon.reputation.form.rep.collect.hint" }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.reputation.form.rep.heading.prestige",
+      "Note": "ziggfreedcommon.reputation.form.rep.prestige.note",
+      "Fields": [
+        { "Path": "Prestige.Ranks", "Kind": "Whole", "Label": "ziggfreedcommon.reputation.form.rep.pranks", "Hint": "ziggfreedcommon.reputation.form.rep.pranks.hint", "Min": 0, "Max": 1000 },
+        { "Path": "Prestige.Unlimited", "Kind": "Switch", "Label": "ziggfreedcommon.reputation.form.rep.punlimited", "Hint": "ziggfreedcommon.reputation.form.rep.punlimited.hint" },
+        { "Path": "Prestige.Base", "Kind": "Whole", "Label": "ziggfreedcommon.reputation.form.rep.pbase", "Hint": "ziggfreedcommon.reputation.form.rep.pbase.hint", "Min": 0, "Max": 100000 },
+        { "Path": "Prestige.GainPercent", "Kind": "Number", "Label": "ziggfreedcommon.reputation.form.rep.pgain", "Hint": "ziggfreedcommon.reputation.form.rep.pgain.hint", "Min": 0, "Max": 1000 },
+        { "Path": "Prestige.InBoostCap", "Kind": "Switch", "Label": "ziggfreedcommon.reputation.form.rep.pboost", "Hint": "ziggfreedcommon.reputation.form.rep.pboost.hint" },
+        { "Path": "Prestige.Titles", "Kind": "Switch", "Label": "ziggfreedcommon.reputation.form.rep.ptitles", "Hint": "ziggfreedcommon.reputation.form.rep.ptitles.hint" }
+      ]
+    }
+  ]
+}

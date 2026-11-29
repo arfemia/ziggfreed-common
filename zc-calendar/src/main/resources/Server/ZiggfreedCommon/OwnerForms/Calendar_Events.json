@@ -1,0 +1,101 @@
+{
+  "$Comment": "The in-game screen for the calendar, on the owner menu (/zigadmin). Above the list, one switch for the whole calendar (the file's $Enabled, the one $ key this screen may write). Below it, one row per calendar event, each opening its own switch, the days it runs, the year it starts and the banners it shows, saved straight into mods/ziggfreedcommon/calendar.json under that event's id, beside the value it has without your file. An event switched off stays off across restarts and is absent, never locked: whatever a pack gated on it (quests, spawns, shop shelves, almanac pages) is hidden until it is switched back on, and a pack's own files are never touched. A day is written MM-DD and an entry that is not a real day is refused, so nothing is saved. An event that works its days out by a rule (Easter, a weekday, every month or week) ignores Start and End; its rule stays in its file. Every word is a key of ziggfreedcommon.calendar.admin.lang. Retune this screen (its place on the menu) in mods/ziggfreedcommon/owner-forms.json under the id Calendar_Events.",
+  "Title": "ziggfreedcommon.calendar.admin.form.events.title",
+  "Description": "ziggfreedcommon.calendar.admin.form.events.desc",
+  "Icon": "Furniture_Human_Ruins_Banner",
+  "Section": "ziggfreedcommon",
+  "Order": 46,
+  "File": "ziggfreedcommon/calendar.json",
+  "Entries": { "Name": "Presentation.TitleKey" },
+  "Sections": [
+    {
+      "Heading": "ziggfreedcommon.calendar.admin.form.events.heading.all",
+      "Fields": [
+        {
+          "Path": "$Enabled",
+          "Kind": "Switch",
+          "Label": "ziggfreedcommon.calendar.admin.form.events.all",
+          "Hint": "ziggfreedcommon.calendar.admin.form.events.all.hint"
+        }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.calendar.admin.form.events.heading.event",
+      "Fields": [
+        {
+          "Path": "Enabled",
+          "Kind": "Switch",
+          "Label": "ziggfreedcommon.calendar.admin.form.events.enabled",
+          "Hint": "ziggfreedcommon.calendar.admin.form.events.enabled.hint"
+        }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.calendar.admin.form.events.heading.days",
+      "Note": "ziggfreedcommon.calendar.admin.form.events.days.note",
+      "Fields": [
+        {
+          "Path": "Window.Start",
+          "Kind": "Text",
+          "Label": "ziggfreedcommon.calendar.admin.form.events.start",
+          "Hint": "ziggfreedcommon.calendar.admin.form.events.start.hint"
+        },
+        {
+          "Path": "Window.End",
+          "Kind": "Text",
+          "Label": "ziggfreedcommon.calendar.admin.form.events.end",
+          "Hint": "ziggfreedcommon.calendar.admin.form.events.end.hint"
+        },
+        {
+          "Path": "FirstYear",
+          "Kind": "Whole",
+          "Label": "ziggfreedcommon.calendar.admin.form.events.firstyear",
+          "Hint": "ziggfreedcommon.calendar.admin.form.events.firstyear.hint",
+          "Min": 1970,
+          "Max": 9999
+        },
+        {
+          "Path": "Clock",
+          "Kind": "Text",
+          "Label": "ziggfreedcommon.calendar.admin.form.events.clock",
+          "Hint": "ziggfreedcommon.calendar.admin.form.events.clock.hint"
+        }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.calendar.admin.form.events.heading.banners",
+      "Fields": [
+        {
+          "Path": "Herald.Enabled",
+          "Kind": "Switch",
+          "Label": "ziggfreedcommon.calendar.admin.form.events.herald",
+          "Hint": "ziggfreedcommon.calendar.admin.form.events.herald.hint"
+        },
+        {
+          "Path": "Herald.FirstRunOfYear",
+          "Kind": "Switch",
+          "Label": "ziggfreedcommon.calendar.admin.form.events.firstrun",
+          "Hint": "ziggfreedcommon.calendar.admin.form.events.firstrun.hint"
+        },
+        {
+          "Path": "Herald.OncePerDay",
+          "Kind": "Switch",
+          "Label": "ziggfreedcommon.calendar.admin.form.events.onceday",
+          "Hint": "ziggfreedcommon.calendar.admin.form.events.onceday.hint"
+        },
+        {
+          "Path": "Herald.Start.Major",
+          "Kind": "Switch",
+          "Label": "ziggfreedcommon.calendar.admin.form.events.startmajor",
+          "Hint": "ziggfreedcommon.calendar.admin.form.events.startmajor.hint"
+        },
+        {
+          "Path": "Herald.End.Major",
+          "Kind": "Switch",
+          "Label": "ziggfreedcommon.calendar.admin.form.events.endmajor",
+          "Hint": "ziggfreedcommon.calendar.admin.form.events.endmajor.hint"
+        }
+      ]
+    }
+  ]
+}

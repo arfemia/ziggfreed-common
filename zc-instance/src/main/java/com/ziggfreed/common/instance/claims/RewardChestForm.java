@@ -46,13 +46,14 @@ public final class RewardChestForm {
     public static OwnerFileBinding binding() {
         List<OwnerLift> lifts = new ArrayList<>();
         for (String group : GROUPS) {
-            lifts.add(lift(group));
+            lifts.add(diminishLift(group));
         }
         return OwnerLifts.keyedStore(BINDING, RewardChestOwnerLayers::file, RewardChestConfig.getInstance(),
                 RewardChestAsset.CODEC, RewardChestOwnerLayers::reload, lifts);
     }
 
-    private static OwnerLift lift(@Nonnull String group) {
+    /** The lift of one group's {@code Diminish} to {@code <Group>.DiminishSteps} and {@code <Group>.DiminishWindow}, for any store that keeps one (a dungeon's {@code Rewards}). */
+    public static OwnerLift diminishLift(@Nonnull String group) {
         return new OwnerLift() {
             @Override
             public void lift(@Nonnull JsonObject entry) {
