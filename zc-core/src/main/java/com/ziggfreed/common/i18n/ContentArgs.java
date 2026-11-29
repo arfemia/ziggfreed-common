@@ -6,6 +6,8 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.hypixel.hytale.server.core.Message;
+import com.ziggfreed.common.spawn.SpawnPlaceNames;
+import com.ziggfreed.common.spawn.SpawnPlaces;
 import com.ziggfreed.common.text.ContentTextAsset;
 
 /**
@@ -20,6 +22,8 @@ import com.ziggfreed.common.text.ContentTextAsset;
  *       a {@link Message}: {@code "@key:skill.swords"} names a skill, {@code "@key:yourmod.foe.undead"} a family;</li>
  *   <li>{@value #ITEM}{@code <item id>}: the item's own name ({@link NativeNames#itemNameMsg}), nested the same
  *       way;</li>
+ *   <li>{@value #FOUND}{@code <role>[,<role>...]}: where those creatures are found, read from their spawn assets and
+ *       nested as a {@link Message}: {@code "@found:Wolf_Black,Wolf_White"} ("the mountains, the plains and the glaciers");</li>
  *   <li>{@value #NUM}{@code <number>}: a number bound as a typed param, so the reader's client formats it (a
  *       {@code {0, number}} slot): {@code "@num:5"}, {@code "@num:0.6"}; text that reads as no number stays the
  *       literal it was written as.</li>
@@ -39,7 +43,22 @@ public final class ContentArgs {
     /** What starts an argument that reads as a typed number. */
     public static final String NUM = "@num:";
 
+    /**
+     * What starts an argument that reads as where creatures are found: {@code "@found:Wolf_Black,Wolf_White"} is the
+     * places those roles spawn in, read from the game's own world spawn assets ({@link SpawnPlaces}), as a sentence
+     * part ("the mountains, the plains and the glaciers"), nested as a {@link Message}.
+     */
+    public static final String FOUND = "@found:";
+
     private ContentArgs() {
+    }
+
+    /**
+     * Whether {@code arg} reads the live world, so a surface that keeps its arguments should ask again on every use
+     * rather than freeze the answer at the moment its content loaded (spawn assets load and reload on their own).
+     */
+    public static boolean isLive(@Nullable String arg) {
+        return arg != null && arg.startsWith(FOUND);
     }
 
     /**
@@ -56,6 +75,9 @@ public final class ContentArgs {
         }
         if (arg.startsWith(ITEM) && arg.length() > ITEM.length()) {
             return NativeNames.itemNameMsg(arg.substring(ITEM.length()).trim());
+        }
+        if (arg.startsWith(FOUND) && arg.length() > FOUND.length()) {
+            return SpawnPlaces.message(SpawnPlaceNames.roles(arg.substring(FOUND.length())));
         }
         if (arg.startsWith(NUM) && arg.length() > NUM.length()) {
             return number(arg.substring(NUM.length()).trim());

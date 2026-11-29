@@ -175,6 +175,7 @@ import com.ziggfreed.common.validation.BootAudit;
 import com.ziggfreed.common.world.BlockRulesBootstrap;
 import com.ziggfreed.common.world.gather.GatherBootstrap;
 import com.ziggfreed.common.pvp.PvpBootstrap;
+import com.ziggfreed.common.spawn.SpawnBootstrap;
 import com.ziggfreed.common.world.placed.PlacedBlockBootstrap;
 import com.ziggfreed.common.world.stash.BlockStashBootstrap;
 import com.ziggfreed.common.world.temp.TempBlocksBootstrap;
@@ -395,6 +396,8 @@ public class ZiggfreedCommonPlugin extends JavaPlugin {
         // The PvP ledger (SK18): the Plugin.ZigPvp group before any gameplay config decodes, the per-player record,
         // the hit tally, the death's credits and bounties, the ZigGrudge condition and the PvP readings.
         PvpBootstrap.install(this);
+        // Where a creature is found (the @found: text argument): the reading rebuilds when a spawn asset loads.
+        SpawnBootstrap.install(this);
         // The yearly calendar declares its feature switches, its two readings and the occurrence slot
         // here, before the progression runtime is set up over content that gates on them.
         CalendarBootstrap.install(this);

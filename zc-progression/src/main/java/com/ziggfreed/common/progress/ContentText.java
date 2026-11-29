@@ -10,6 +10,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.hypixel.hytale.server.core.Message;
+import com.ziggfreed.common.i18n.ContentArgs;
 import com.ziggfreed.common.i18n.ContentKeys;
 import com.ziggfreed.common.i18n.Msg;
 import com.ziggfreed.common.text.ContentTextAsset;
@@ -64,11 +65,11 @@ public final class ContentText {
     @Nullable private final String titleOwnKey;
     @Nullable private final String titleConventionKey;
     @Nullable private final String displayName;
-    private final Object[] titleArgs;
+    private final Supplier<Object[]> titleArgs;
     @Nullable private final String flavorKey;
     @Nullable private final String flavorConventionKey;
     @Nullable private final String description;
-    private final Object[] flavorArgs;
+    private final Supplier<Object[]> flavorArgs;
     private final Map<String, String> objectiveKeys;
     private final Map<String, Supplier<Message>> objectiveLines;
     @Nullable private final String firstObjectiveId;
@@ -128,14 +129,15 @@ public final class ContentText {
     @Nullable
     public Message title() {
         if (titleOwnKey != null && ContentKeys.known(titleOwnKey)) {
-            return ContentKeys.tr(titleOwnKey, titleArgs);
+            return ContentKeys.tr(titleOwnKey, titleArgs.get());
         }
-        Message name = resolved(titleKey, titleConventionKey, displayName, titleArgs);
+        Object[] titleNow = titleArgs.get();
+        Message name = resolved(titleKey, titleConventionKey, displayName, titleNow);
         if (name != null) {
             return name;
         }
         Message firstStep = firstObjectiveId == null ? null : objective(firstObjectiveId);
-        return firstStep != null ? firstStep : written(titleKey, titleArgs);
+        return firstStep != null ? firstStep : written(titleKey, titleNow);
     }
 
     /**
@@ -159,8 +161,9 @@ public final class ContentText {
      */
     @Nullable
     public Message flavor() {
-        Message line = resolved(flavorKey, flavorConventionKey, description, flavorArgs);
-        return line != null ? line : written(flavorKey, flavorArgs);
+        Object[] flavorNow = flavorArgs.get();
+        Message line = resolved(flavorKey, flavorConventionKey, description, flavorNow);
+        return line != null ? line : written(flavorKey, flavorNow);
     }
 
     /**
@@ -215,13 +218,13 @@ public final class ContentText {
      */
     @Nonnull
     public Object[] titleArgs() {
-        return titleArgs.clone();
+        return titleArgs.get().clone();
     }
 
     /** What binds the flavor key's numbered slots, on the same terms. */
     @Nonnull
     public Object[] flavorArgs() {
-        return flavorArgs.clone();
+        return flavorArgs.get().clone();
     }
 
     /** The explicit title key exactly as authored, for a surface that wants the key rather than the text. */
@@ -332,9 +335,24 @@ public final class ContentText {
      */
     @Nonnull
     public static Object[] amountArgs(@Nullable List<String> authored, long amount) {
-        return ContentTextAsset.expand(authored, sentinel ->
+        return ContentArgs.expand(authored, sentinel ->
                 ContentTextAsset.ARG_AMOUNT.equals(sentinel)
                         ? NumberFormatter.grouped(amount) : null);
+    }
+
+    /**
+     * {@link #amountArgs} as a reading asked again on every use when an argument reads the live world
+     * ({@link ContentArgs#isLive}: a creature's spawn places), else as the one answer, so a place a
+     * quest names follows the spawn assets as they load and reload and never freezes the fold's moment.
+     */
+    @Nonnull
+    public static Supplier<Object[]> lazyArgs(@Nullable List<String> authored, long amount) {
+        List<String> words = authored == null ? List.of() : List.copyOf(authored);
+        if (words.stream().noneMatch(ContentArgs::isLive)) {
+            Object[] fixed = amountArgs(words, amount);
+            return () -> fixed;
+        }
+        return () -> amountArgs(words, amount);
     }
 
     @Nonnull
@@ -349,11 +367,11 @@ public final class ContentText {
         @Nullable private String titleOwnKey;
         @Nullable private String titleConventionKey;
         @Nullable private String displayName;
-        private Object[] titleArgs = NO_ARGS;
+        private Supplier<Object[]> titleArgs = () -> NO_ARGS;
         @Nullable private String flavorKey;
         @Nullable private String flavorConventionKey;
         @Nullable private String description;
-        private Object[] flavorArgs = NO_ARGS;
+        private Supplier<Object[]> flavorArgs = () -> NO_ARGS;
         private final Map<String, String> objectiveKeys = new LinkedHashMap<>();
         private final Map<String, Supplier<Message>> objectiveLines = new LinkedHashMap<>();
         private final Map<String, String> lore = new LinkedHashMap<>();
@@ -395,7 +413,15 @@ public final class ContentText {
         /** What binds the title key's {@code {0}/{1}/...} slots, already expanded. */
         @Nonnull
         public Builder titleArgs(@Nullable Object[] titleArgs) {
-            this.titleArgs = titleArgs == null ? NO_ARGS : titleArgs.clone();
+            Object[] fixed = titleArgs == null ? NO_ARGS : titleArgs.clone();
+            this.titleArgs = () -> fixed;
+            return this;
+        }
+
+        /** What binds the title key's slots, asked again on every read (see {@link #lazyArgs}). */
+        @Nonnull
+        public Builder titleArgsLater(@Nonnull Supplier<Object[]> titleArgs) {
+            this.titleArgs = titleArgs;
             return this;
         }
 
@@ -421,7 +447,15 @@ public final class ContentText {
         /** What binds the flavor key's {@code {0}/{1}/...} slots, already expanded. */
         @Nonnull
         public Builder flavorArgs(@Nullable Object[] flavorArgs) {
-            this.flavorArgs = flavorArgs == null ? NO_ARGS : flavorArgs.clone();
+            Object[] fixed = flavorArgs == null ? NO_ARGS : flavorArgs.clone();
+            this.flavorArgs = () -> fixed;
+            return this;
+        }
+
+        /** What binds the flavor key's slots, asked again on every read (see {@link #lazyArgs}). */
+        @Nonnull
+        public Builder flavorArgsLater(@Nonnull Supplier<Object[]> flavorArgs) {
+            this.flavorArgs = flavorArgs;
             return this;
         }
 
