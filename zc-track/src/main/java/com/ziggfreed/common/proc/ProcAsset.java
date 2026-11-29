@@ -310,6 +310,7 @@ public final class ProcAsset implements JsonAssetWithMap<String, DefaultAssetMap
     @Nullable protected ProcUse use;
     @Nullable protected String[] match;
     @Nullable private volatile List<MatchKey> matchKeys;
+    @Nullable protected String[] care;
     @Nullable protected FactorFormula chance;
     @Nullable protected FactorFormula strength;
     @Nullable protected Cooldown cooldown;
@@ -448,6 +449,11 @@ public final class ProcAsset implements JsonAssetWithMap<String, DefaultAssetMap
                     + "Each is a name pattern (a * matching any run of letters, Ore_Iron_*), or a set the thing's own "
                     + "asset says it is in: BlockFamily:Ore, ItemTag:Type=Ore, NpcGroup:Fish. A moment naming "
                     + "nothing never runs a proc that writes it. Anything when unauthored.").add()
+            .appendInherited(new KeyedCodec<>("Care", Codec.STRING_ARRAY, false),
+                    (a, v) -> a.care = v, a -> a.care, (a, p) -> a.care = p.care)
+            .metadata(EditorSchema.oneOfDocumented(AnimalCare.documented()))
+            .documentation("For AnimalCare: the cares that count (Feed, Harvest, Pet, Breed). Every care when "
+                    + "unauthored.").add()
             .appendInherited(new KeyedCodec<>("Chance", FactorFormula.codec(EditorDataSets.FACTORS), false),
                     (a, v) -> a.chance = v, a -> a.chance, (a, p) -> a.chance = p.chance)
             .documentation("The percent chance it runs when everything else holds, a formula (25 is one time in "
@@ -756,6 +762,23 @@ public final class ProcAsset implements JsonAssetWithMap<String, DefaultAssetMap
         String lower = id.toLowerCase(Locale.ROOT);
         for (MatchKey key : keys) {
             if (key.matches(id, lower)) {
+    /** The cares an AnimalCare must be, as written, trimmed (an unknown one kept for the validator); empty for all. */
+    @Nonnull
+    public List<String> care() {
+        return ProcAction.trimmed(care);
+    }
+
+    /** Does an AnimalCare of {@code seen} pass {@link #care()}: none written, or one naming it (any case)? */
+    public boolean caresFor(@Nullable AnimalCare seen) {
+        List<String> wanted = care();
+        if (wanted.isEmpty()) {
+            return true;
+        }
+        if (seen == null) {
+            return false;
+        }
+        for (String raw : wanted) {
+            if (AnimalCare.parse(raw) == seen) {
                 return true;
             }
         }

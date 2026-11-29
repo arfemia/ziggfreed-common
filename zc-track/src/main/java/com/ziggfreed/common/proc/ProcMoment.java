@@ -33,6 +33,8 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
  * ({@code spot}: the block broken or harvested, the shape's origin, the block that came ready; null when it names no
  * place, and a {@code RunInteraction} runs with it as its target block). World thread; the command buffer is the
  * producing system's, null outside one.
+ * when it did), and, on an AnimalCare, the care it is ({@code care}: fed, harvested, petted or bred; null on every
+ * other moment). World thread; the command buffer is the producing system's, null outside one.
  */
 public record ProcMoment(@Nonnull ProcTrigger trigger, @Nonnull Store<EntityStore> store,
         @Nullable CommandBuffer<EntityStore> commandBuffer, @Nonnull Ref<EntityStore> holder,
@@ -40,9 +42,20 @@ public record ProcMoment(@Nonnull ProcTrigger trigger, @Nonnull Store<EntityStor
         @Nullable String root, @Nullable String ability, @Nullable EffectSeen effect, double cost,
         @Nullable String projectile, @Nullable String costStat, @Nullable ItemStack thrown,
         @Nullable String subjectId, @Nullable Vector3i spot) {
+        @Nullable AnimalCare care) {
 
     /** The pool a moment's {@code cost} is drawn from when it names none. */
     public static final String STAMINA = "Stamina";
+
+    /** A moment about no animal's care. */
+    public ProcMoment(@Nonnull ProcTrigger trigger, @Nonnull Store<EntityStore> store,
+            @Nullable CommandBuffer<EntityStore> commandBuffer, @Nonnull Ref<EntityStore> holder,
+            @Nullable Ref<EntityStore> target, @Nullable Damage damage, double amount, @Nullable String blockId,
+            @Nullable String root, @Nullable String ability, @Nullable EffectSeen effect, double cost,
+            @Nullable String projectile, @Nullable String costStat, @Nullable ItemStack thrown) {
+        this(trigger, store, commandBuffer, holder, target, damage, amount, blockId, root, ability, effect, cost,
+                projectile, costStat, thrown, null);
+    }
 
     /** The effect an EffectLanded or EffectEnded moment is about: its id, and whether it is on a foe. */
     public record EffectSeen(@Nonnull String id, boolean onFoe) {
@@ -168,5 +181,6 @@ public record ProcMoment(@Nonnull ProcTrigger trigger, @Nonnull Store<EntityStor
     ProcMoment about(@Nullable Ref<EntityStore> other) {
         return new ProcMoment(trigger, store, commandBuffer, holder, other, damage, amount, blockId, root, ability,
                 effect, cost, projectile, costStat, thrown, subjectId, spot);
+                effect, cost, projectile, costStat, thrown, care);
     }
 }

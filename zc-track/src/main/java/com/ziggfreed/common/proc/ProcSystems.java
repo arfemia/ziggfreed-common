@@ -398,6 +398,9 @@ final class ProcSystems {
                 if (ProjectileMisses.noting()) {
                     ProjectileMisses.chainStarted(holder, chain, event.getContext(), nanos);
                 }
+                if (Procs.listens(ProcTrigger.ANIMAL_CARE)) {
+                    AnimalCares.chainStarted(store, holder, chain, event.getContext(), nanos);
+                }
                 if (chain.getChainId() < 0 && !MoveProofs.takeHandedBack(holder, root, nanos)) {
                     return;
                 }

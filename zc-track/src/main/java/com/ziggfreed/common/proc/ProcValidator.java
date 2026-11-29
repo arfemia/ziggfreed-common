@@ -444,6 +444,16 @@ public final class ProcValidator {
             out.add(Finding.warning(DOMAIN, MOMENT_ONLY, "proc '" + id + "' names Projectiles on " + trigger.id()
                     + ", which only ProjectileMiss reads, so it never runs", id));
         }
+        if (trigger != ProcTrigger.ANIMAL_CARE && !proc.care().isEmpty()) {
+            out.add(Finding.warning(DOMAIN, MOMENT_ONLY, "proc '" + id + "' names Care on " + trigger.id()
+                    + ", which only AnimalCare reads, so it never runs", id));
+        }
+        for (String raw : proc.care()) {
+            if (AnimalCare.parse(raw) == null) {
+                out.add(Finding.error(DOMAIN, UNKNOWN_TRIGGER, "proc '" + id + "' names the care '" + raw
+                        + "', which is none of Feed, Harvest, Pet, Breed, so it never counts", id));
+            }
+        }
         if (trigger != ProcTrigger.PROJECTILE_MISS
                 && proc.actions().stream().anyMatch(action -> action.returnThrown() != null)) {
             out.add(Finding.warning(DOMAIN, MOMENT_ONLY, "proc '" + id + "' writes ReturnThrown on " + trigger.id()

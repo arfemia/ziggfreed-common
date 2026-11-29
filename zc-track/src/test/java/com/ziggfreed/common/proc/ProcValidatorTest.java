@@ -206,6 +206,28 @@ class ProcValidatorTest {
         assertEquals(List.of(), ProcValidator.audit(Map.of("a", off, "b", skeleton), Map.of(), Map.of(), KNOWN));
     }
 
+    @Test
+    void anAnimalCaresCare_decodesAndFilters_andAnUnknownCareOrAnotherMomentIsNamed() throws IOException {
+        ProcAsset fed = proc("{ \"Trigger\": \"AnimalCare\", \"Care\": [ \"feed\", \"Harvest\" ],"
+                + " \"Actions\": [ { \"Heal\": { \"Amount\": { \"Base\": 0.05 }, \"ByAmount\": true } } ] }");
+        assertTrue(fed.caresFor(AnimalCare.FEED), "named in any case");
+        assertTrue(fed.caresFor(AnimalCare.HARVEST));
+        assertFalse(fed.caresFor(AnimalCare.BREED), "a care it does not name");
+        assertFalse(fed.caresFor(null), "a moment with no care");
+        assertEquals(List.of(), ProcValidator.audit(Map.of("a", fed), Map.of(), Map.of(), KNOWN));
+        ProcAsset every = proc("{ \"Trigger\": \"AnimalCare\", \"Actions\": [ { \"Heal\": { \"Amount\":"
+                + " { \"Base\": 1 } } } ] }");
+        assertTrue(every.caresFor(AnimalCare.PET), "no Care: every care counts");
+        ProcAsset typo = proc("{ \"Trigger\": \"AnimalCare\", \"Care\": [ \"Fed\" ], \"Actions\": [ { \"Heal\": {"
+                + " \"Amount\": { \"Base\": 1 } } } ] }");
+        assertEquals(Set.of(ProcValidator.UNKNOWN_TRIGGER),
+                codes(ProcValidator.audit(Map.of("a", typo), Map.of(), Map.of(), KNOWN), Severity.ERROR));
+        ProcAsset elsewhere = proc("{ \"Trigger\": \"Landing\", \"Care\": [ \"Feed\" ], \"Actions\": [ { \"Heal\": {"
+                + " \"Amount\": { \"Base\": 1 }, \"OnSelf\": true } } ] }");
+        assertEquals(Set.of(ProcValidator.MOMENT_ONLY),
+                codes(ProcValidator.audit(Map.of("a", elsewhere), Map.of(), Map.of(), KNOWN), Severity.WARNING));
+    }
+
     private static Set<String> codes(List<Finding> findings, Severity severity) {
         Set<String> out = new TreeSet<>();
         for (Finding finding : findings) {

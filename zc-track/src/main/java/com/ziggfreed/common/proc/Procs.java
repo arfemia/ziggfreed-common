@@ -348,6 +348,50 @@ public final class Procs {
     }
 
     /**
+     * The seam a mod that keeps animals calls as the player {@code holder} cares for {@code animal}: fed, harvested or
+     * petted it, or bred it (once for each parent of a breeding): an AnimalCare moment about that animal, its amount the
+     * animal's maximum health (so a {@code Heal} with {@code ByAmount} heals a share of it). The game's own feeding,
+     * harvest and petting are heard by the library ({@link AnimalCares}). One care of one animal by one holder counts
+     * once within {@value #CARE_REPEAT_MILLIS} ms, whoever told it first, so a mod hearing the game's own feeding
+     * never makes it count twice. World thread, the animal in the holder's world; pass the command buffer when there is
+     * one.
+     */
+    public static void animalCare(@Nonnull Store<EntityStore> store, @Nullable CommandBuffer<EntityStore> commandBuffer,
+            @Nonnull Ref<EntityStore> holder, @Nonnull Ref<EntityStore> animal, @Nonnull AnimalCare care) {
+        if (!listens(ProcTrigger.ANIMAL_CARE) || !holder.isValid() || !animal.isValid() || holder.equals(animal)) {
+            return;
+        }
+        try {
+            long now = System.nanoTime();
+            CareSeen last = CARES.get(holder);
+            if (last != null && last.care() == care && last.animal().equals(animal)
+                    && now - last.nanos() < CARE_REPEAT_MILLIS * 1_000_000L) {
+                return;
+            }
+            CARES.put(holder, new CareSeen(animal, care, now));
+            ComponentAccessor<EntityStore> accessor = commandBuffer != null ? commandBuffer : store;
+            EntityStatMap stats = accessor.getComponent(animal, EntityStatMap.getComponentType());
+            EntityStatValue health = stats == null ? null : stats.get(DefaultEntityStatTypes.getHealth());
+            double max = health == null ? 0.0 : health.getMax();
+            fire(new ProcMoment(ProcTrigger.ANIMAL_CARE, store, commandBuffer, holder, animal, null,
+                    Double.isFinite(max) && max > 0.0 ? max : 0.0, null, null, null, null, 0.0, null, null, null,
+                    care));
+        } catch (Throwable t) {
+            failed("an animal's care", t);
+        }
+    }
+
+    /** How long one care of one animal by one holder counts once, in milliseconds. */
+    static final long CARE_REPEAT_MILLIS = 2000L;
+
+    /** The care a holder's latest AnimalCare was: the animal, the care, and when. */
+    private record CareSeen(@Nonnull Ref<EntityStore> animal, @Nonnull AnimalCare care, long nanos) {
+    }
+
+    /** Each holder's latest care, for {@link #CARE_REPEAT_MILLIS}; dropped when the holder leaves. */
+    private static final Map<Ref<EntityStore>, CareSeen> CARES = new ConcurrentHashMap<>();
+
+    /**
      * The seam a consumer that took the player {@code holder}'s ability key calls when it hands a press back to the
      * move the key displaced (the held item's own, a slotted rune's), just before it runs that move's {@code root} as
      * a server chain: that chain counts as the player's own press, so its Cast is proven like any other (it finished,
@@ -396,6 +440,7 @@ public final class Procs {
                 || !thrownPasses(proc, moment, accessor) || !projectilePasses(proc, moment)
                 || !ownPasses(proc, moment)) {
                 || !HandUses.matches(proc.use(), moment, accessor)) {
+                || !carePasses(proc, moment)) {
             return;
         }
         Instant now = ConditionalStats.now(accessor);
@@ -726,6 +771,17 @@ public final class Procs {
     }
 
     /**
+     * Does an AnimalCare pass the proc's {@code Care}: the care it is one of those named? Every other moment passes; a
+     * proc naming cares on another moment never runs.
+     */
+    private static boolean carePasses(@Nonnull ProcAsset proc, @Nonnull ProcMoment moment) {
+        if (proc.care().isEmpty()) {
+            return true;
+        }
+        return moment.trigger() == ProcTrigger.ANIMAL_CARE && proc.caresFor(moment.care());
+    }
+
+    /**
      * Does an effect moment's effect pass the proc's {@code Effect} group (on the same side, named by id or family)?
      * Every other moment passes. An effect proc naming no effect never runs.
      */
@@ -792,6 +848,7 @@ public final class Procs {
             GuardBreaks.check(store, commandBuffer, holder, nanos);
             ThrownLandings.check(store, commandBuffer, holder, nanos);
             AttackDelays.check(commandBuffer, holder, nanos);
+            AnimalCares.check(store, commandBuffer, holder, nanos);
             PassState state = PASSES.computeIfAbsent(holder, r -> new PassState());
             if (nanos < state.nextNanos) {
                 return;
@@ -851,6 +908,8 @@ public final class Procs {
         Bumps.forget(ref);
         ProcSystems.MoveEdges.forget(ref);
         CreatureLeads.forget(ref);
+        CARES.remove(ref);
+        AnimalCares.forget(ref);
     }
 
     // ==================== The reads every part shares ====================

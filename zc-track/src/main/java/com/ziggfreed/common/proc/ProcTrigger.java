@@ -8,8 +8,8 @@ import javax.annotation.Nullable;
 /**
  * The moments a proc ({@link ProcAsset}) answers, a closed vocabulary: each is produced in one place, for players
  * only ({@link ProcSystems}, {@link ProcMoments}, {@link GuardBreaks}, {@link ThrownLandings},
- * {@link ProjectileMisses}, and {@link Procs#crit}, {@link Procs#finisher} and {@link Procs#dodge} for the ones a
- * consumer decides).
+ * {@link ProjectileMisses}, {@link AnimalCares}, and {@link Procs#crit}, {@link Procs#finisher}, {@link Procs#dodge}
+ * and {@link Procs#animalCare} for the ones a consumer decides).
  */
 public enum ProcTrigger {
 
@@ -88,6 +88,10 @@ public enum ProcTrigger {
             false),
     SPRINT_END("SprintEnd", "The holder stops sprinting (the moment's amount is the seconds the sprint lasted)", false,
             false);
+    ANIMAL_CARE("AnimalCare", "An animal the holder cared for: fed, harvested (milked, sheared) or petted it, as the "
+            + "game's own livestock answered, or bred it, as a mod that keeps animals says (a breeding is one moment "
+            + "for each parent; the animal is the moment's target, its amount the animal's maximum health; Care "
+            + "names which count)", false, false);
 
     @Nonnull private final String id;
     @Nonnull private final String meaning;
