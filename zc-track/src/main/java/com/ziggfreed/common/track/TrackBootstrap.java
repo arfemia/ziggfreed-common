@@ -41,6 +41,7 @@ import com.ziggfreed.common.track.asset.TrackCurveForm;
 import com.ziggfreed.common.track.asset.TrackUnlockForm;
 import com.ziggfreed.common.track.boost.BoostBootstrap;
 import com.ziggfreed.common.track.command.ZigTrackCommand;
+import com.ziggfreed.common.track.fusion.FusionBootstrap;
 import com.ziggfreed.common.track.gain.ActivityWatch;
 import com.ziggfreed.common.track.gain.GainPlans;
 import com.ziggfreed.common.track.gain.TrackSettingsAsset;
@@ -121,6 +122,9 @@ public final class TrackBootstrap {
         // Prestige's surfaces: each player's highest mark (menus, leaderboards, the nameplate) and the notice when a
         // climb reaches the level of its next prestige.
         PrestigeBootstrap.install(plugin);
+        // Fusion slots (each prestige rank opens one): the native ZigFusion Type, the Fusions form's binding and the
+        // line a prestige adds about the slot it opens.
+        FusionBootstrap.install(plugin);
     }
 
     /**

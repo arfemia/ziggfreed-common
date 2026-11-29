@@ -55,6 +55,7 @@ public final class TrackSettingsAsset implements JsonAssetWithMap<String, Defaul
     @Nullable protected Idle idle;
     @Nullable protected Sources sources;
     @Nullable protected Prestige prestige;
+    @Nullable protected Fusion fusion;
 
     public static final AssetBuilderCodec<String, TrackSettingsAsset> CODEC = AssetBuilderCodec.builder(
                     TrackSettingsAsset.class,
@@ -79,7 +80,108 @@ public final class TrackSettingsAsset implements JsonAssetWithMap<String, Defaul
                     + "the mark beside a player's name on their nameplate, and how many ranks of a track earn a "
                     + "title of their own. Whether and how often a track prestiges is the track's own Prestige "
                     + "group.").add()
+            .appendInherited(new KeyedCodec<>("Fusion", Fusion.CODEC, false),
+                    (a, v) -> a.fusion = v, a -> a.fusion, (a, p) -> a.fusion = p.fusion)
+            .documentation("Fusion slots, the same for every track: each prestige rank a player earns opens slots "
+                    + "where two abilities they know become one on one button. Whether fusions exist, whether any "
+                    + "two abilities may be fused or only the pairs a Fusions file names, how much more the fused "
+                    + "cast costs and waits than the larger of its two parts, and how long the second part waits "
+                    + "after the first.").add()
             .build();
+
+    /** The extra a fused cast costs over its larger part, in percent, when {@code Fusion.CostPercent} is unwritten. */
+    public static final double DEFAULT_FUSION_COST_PERCENT = 10.0;
+
+    /** The extra a fused cast waits over its longer part, in percent, when {@code Fusion.CooldownPercent} is unwritten. */
+    public static final double DEFAULT_FUSION_COOLDOWN_PERCENT = 10.0;
+
+    /** How long the second part waits after the first, when neither the fusion nor {@code Fusion.GapMs} says. */
+    public static final long DEFAULT_FUSION_GAP_MS = 500L;
+
+    /** The Fusion group: fusion slots on every track. */
+    public static final class Fusion {
+
+        @Nullable protected Boolean enabled;
+        @Nullable protected Boolean anyPair;
+        @Nullable protected Double costPercent;
+        @Nullable protected Double cooldownPercent;
+        @Nullable protected Long gapMs;
+        @Nullable protected Integer slotsPerRank;
+
+        public static final BuilderCodec<Fusion> CODEC = BuilderCodec.builder(Fusion.class, Fusion::new)
+                .appendInherited(new KeyedCodec<>("Enabled", Codec.BOOLEAN, false),
+                        (o, v) -> o.enabled = v, o -> o.enabled, (o, p) -> o.enabled = p.enabled)
+                .metadata(EditorSchema.defaultValue(true))
+                .documentation("Whether fusion slots exist on this server. False closes every slot and stops every "
+                        + "fused cast at once, while what each player fused is kept, unread, until it is switched "
+                        + "back on. True when unauthored.").add()
+                .appendInherited(new KeyedCodec<>("AnyPair", Codec.BOOLEAN, false),
+                        (o, v) -> o.anyPair = v, o -> o.anyPair, (o, p) -> o.anyPair = p.anyPair)
+                .metadata(EditorSchema.defaultValue(true))
+                .documentation("Whether a player may fuse any two abilities they know: the plain chain, the first "
+                        + "part then the second, with no fused effect. False allows only the pairs a switched-on "
+                        + "Fusions file names. True when unauthored.").add()
+                .appendInherited(new KeyedCodec<>("CostPercent", Codec.DOUBLE, false),
+                        (o, v) -> o.costPercent = v, o -> o.costPercent, (o, p) -> o.costPercent = p.costPercent)
+                .metadata(EditorSchema.defaultValue(DEFAULT_FUSION_COST_PERCENT))
+                .documentation("How much more a fused cast costs than the larger cost of its two parts, in percent "
+                        + "(10 is a tenth more). A fusion's own Cost.ExtraPercent wins. 10 when unauthored.").add()
+                .appendInherited(new KeyedCodec<>("CooldownPercent", Codec.DOUBLE, false),
+                        (o, v) -> o.cooldownPercent = v, o -> o.cooldownPercent,
+                        (o, p) -> o.cooldownPercent = p.cooldownPercent)
+                .metadata(EditorSchema.defaultValue(DEFAULT_FUSION_COOLDOWN_PERCENT))
+                .documentation("How much longer a fused cast waits before it can be cast again than the longer "
+                        + "cooldown of its two parts, in percent. A fusion's own Cooldown.ExtraPercent wins. 10 when "
+                        + "unauthored.").add()
+                .appendInherited(new KeyedCodec<>("GapMs", Codec.LONG, false),
+                        (o, v) -> o.gapMs = v, o -> o.gapMs, (o, p) -> o.gapMs = p.gapMs)
+                .metadata(EditorSchema.defaultValue(DEFAULT_FUSION_GAP_MS))
+                .documentation("How long, in milliseconds, the second part of a fused cast waits after the first, "
+                        + "for every fusion that writes no GapMs of its own. 500 when unauthored.").add()
+                .appendInherited(new KeyedCodec<>("SlotsPerRank", Codec.INTEGER, false),
+                        (o, v) -> o.slotsPerRank = v, o -> o.slotsPerRank, (o, p) -> o.slotsPerRank = p.slotsPerRank)
+                .metadata(EditorSchema.defaultValue(1L))
+                .documentation("How many fusion slots each prestige rank of a track opens. 1 when unauthored; 0 "
+                        + "opens none.").add()
+                .build();
+
+        public Fusion() {
+        }
+    }
+
+    /** Do fusion slots exist on this server ({@code Fusion.Enabled})? True unless written false. */
+    public boolean fusionEnabled() {
+        return fusion == null || fusion.enabled == null || fusion.enabled;
+    }
+
+    /** May a player fuse any two abilities they know ({@code Fusion.AnyPair})? True unless written false. */
+    public boolean fusionAnyPair() {
+        return fusion == null || fusion.anyPair == null || fusion.anyPair;
+    }
+
+    /** The extra a fused cast costs over its larger part, in percent, 0 or more. */
+    public double fusionCostPercent() {
+        Double written = fusion == null ? null : fusion.costPercent;
+        return written == null || written.isNaN() ? DEFAULT_FUSION_COST_PERCENT : Math.max(0.0, written);
+    }
+
+    /** The extra a fused cast waits over its longer part, in percent, 0 or more. */
+    public double fusionCooldownPercent() {
+        Double written = fusion == null ? null : fusion.cooldownPercent;
+        return written == null || written.isNaN() ? DEFAULT_FUSION_COOLDOWN_PERCENT : Math.max(0.0, written);
+    }
+
+    /** How long the second part waits after the first, in milliseconds, 0 or more. */
+    public long fusionGapMs() {
+        Long written = fusion == null ? null : fusion.gapMs;
+        return written == null ? DEFAULT_FUSION_GAP_MS : Math.max(0L, written);
+    }
+
+    /** How many fusion slots each prestige rank opens, 0 or more (1 unwritten). */
+    public int fusionSlotsPerRank() {
+        Integer written = fusion == null ? null : fusion.slotsPerRank;
+        return written == null ? 1 : Math.max(0, written);
+    }
 
     /** The Sources group. */
     public static final class Sources {

@@ -213,6 +213,8 @@ import com.ziggfreed.common.track.source.DiminishKeyAsset;
 import com.ziggfreed.common.track.source.DiminishKeyConfig;
 import com.ziggfreed.common.pack.PackFloorAsset;
 import com.ziggfreed.common.pack.PackFloorConfig;
+import com.ziggfreed.common.track.fusion.FusionAsset;
+import com.ziggfreed.common.track.fusion.FusionConfig;
 import com.ziggfreed.common.track.stance.TrackStanceAsset;
 import com.ziggfreed.common.track.stance.TrackStanceConfig;
 import com.ziggfreed.common.track.source.TrackSourceAsset;
@@ -1473,6 +1475,20 @@ public final class FrameworkAssetRegistrar {
                     TrackPickRespecConfig.reloadOwnerLayer();
                 });
 
+        // --- Fusions (Pattern A) - one authored fusion per file: two abilities fused into one on one button in a
+        //     fusion slot (each prestige rank opens one), their cast order, the wait before the second, the fused
+        //     effects, the cost and cooldown shares over the larger part, and the Requires a pair opens at. The
+        //     library ships one sample, switched off. Owner file mods/ziggfreedcommon/fusions.json, re-read on this
+        //     same event. No loadsAfter: a fusion names its parts by the owning mod's ids, read when it is fused. ---
+        AssetStoreRegistrar.registerStore(FusionAsset.class,
+                new DefaultAssetMap<String, FusionAsset>(), FusionAsset.TYPE_ROOT,
+                FusionAsset::getId, FusionAsset.CODEC, null);
+        plugin.getEventRegistry().register(LoadedAssetsEvent.class, FusionAsset.class,
+                (LoadedAssetsEvent<String, FusionAsset, DefaultAssetMap<String, FusionAsset>> ev) -> {
+                    FusionConfig.getInstance().mergePackLayer(AssetMergeAdapter.layer(ev.getAssetMap()));
+                    FusionConfig.reloadOwnerLayer();
+                });
+
         // --- Boosts (Pattern A, gated) - one boost per file: the tracks it lifts (by id, by category, or All),
         //     its percent, whose it is, how long a start runs or that it stands, how it stacks with itself, its
         //     tile and its season. A file may gate on a mod through its top-level Requires. The library ships
@@ -1735,6 +1751,7 @@ public final class FrameworkAssetRegistrar {
                         + "TrackPickOptions (owner file mods/ziggfreedcommon/track-pick-options.json), "
                         + "TrackStances (owner file mods/ziggfreedcommon/track-stances.json), "
                         + "TrackPickRespecs (owner file mods/ziggfreedcommon/track-pick-respecs.json), "
+                        + "Fusions (owner file mods/ziggfreedcommon/fusions.json), "
                         + "Boosts (owner file mods/ziggfreedcommon/boosts.json), "
                         + "BoostSettings (owner file mods/ziggfreedcommon/boost-settings.json), "
                         + "PlayerPower (owner file mods/ziggfreedcommon/player-power.json), "

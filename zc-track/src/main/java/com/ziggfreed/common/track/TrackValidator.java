@@ -55,6 +55,7 @@ import com.ziggfreed.common.track.source.TrackRoutes;
 import com.ziggfreed.common.track.source.TrackSourceAsset;
 import com.ziggfreed.common.track.source.TrackSourceConfig;
 import com.ziggfreed.common.track.source.TrackSources;
+import com.ziggfreed.common.track.fusion.FusionValidator;
 import com.ziggfreed.common.track.stance.StanceValidator;
 import com.ziggfreed.common.track.world.TrackRules;
 import com.ziggfreed.common.track.world.TrackWorldRuleAsset;
@@ -259,6 +260,7 @@ public final class TrackValidator {
             out.addAll(BoostValidator.audit());
             out.addAll(StanceValidator.audit());
             out.addAll(PickRespecValidator.audit());
+            out.addAll(FusionValidator.audit());
             for (TrackDef def : TrackService.defs()) {
                 List<SlotRow> rows = def.loadoutRows();
                 boolean own = def.asset().loadouts() != null && def.asset().loadouts().slots() != null;

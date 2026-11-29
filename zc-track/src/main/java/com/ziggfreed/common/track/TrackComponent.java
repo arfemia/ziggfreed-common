@@ -24,6 +24,7 @@ import com.hypixel.hytale.server.core.plugin.PluginBase;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.track.boost.BoostRun;
 import com.ziggfreed.common.track.boost.HeldBoosts;
+import com.ziggfreed.common.track.fusion.HeldFusions;
 import com.ziggfreed.common.track.stance.HeldStances;
 import com.ziggfreed.common.util.SafeLog;
 
@@ -50,7 +51,9 @@ import com.ziggfreed.common.util.SafeLog;
  * ({@code Stances}: each row's stance, slot and face), absent when they hold none. A save carrying {@code Stances} read
  * by a build from before it (CommonLib 2.5.x) loses only that leaf at its next save: the engine drops a key no codec
  * claims, the picks themselves stay in each climb's {@code Build}, and a later build reads the player as holding
- * nothing, each face held again at its stance's {@code Hold} price (free unless written). {@link #VERSION} stays,
+ * nothing, each face held again at its stance's {@code Hold} price (free unless written). What the player keeps in
+ * their fusion slots rides beside them too ({@code Fusions}: each row's slot and its two parts in cast order), absent
+ * when nothing is fused; a build from before it reads the player as having fused nothing. {@link #VERSION} stays,
  * since a bump would make an older build refuse the whole record.
  *
  * <p>{@link #register} runs once at library setup, before any world loads (a component type registered later
@@ -88,6 +91,10 @@ public final class TrackComponent implements Component<EntityStore> {
             .append(new KeyedCodec<>("Stances", new ArrayCodec<>(HeldSave.CODEC, HeldSave[]::new), false),
                     (c, v) -> c.stances = HeldSave.read(v), c -> HeldSave.of(c.stances))
             .add()
+            // What the player keeps in their fusion slots (the track store's fusion seam): absent when nothing is.
+            .append(new KeyedCodec<>("Fusions", new ArrayCodec<>(FusionSave.CODEC, FusionSave[]::new), false),
+                    (c, v) -> c.fusions = FusionSave.read(v), c -> FusionSave.of(c.fusions))
+            .add()
             .build();
 
     /** Every climb on record, by {@link #storageKey}, sorted so a save is stable. */
@@ -105,7 +112,22 @@ public final class TrackComponent implements Component<EntityStore> {
     @Nonnull
     private HeldStances stances = HeldStances.EMPTY;
 
+    /** What the player keeps in their fusion slots. Immutable, replaced whole. */
+    @Nonnull
+    private HeldFusions fusions = HeldFusions.EMPTY;
+
     public TrackComponent() {
+    }
+
+    /** What the player keeps in their fusion slots, as last kept ({@link HeldFusions#EMPTY} when nothing). */
+    @Nonnull
+    public HeldFusions fusions() {
+        return fusions;
+    }
+
+    /** Keep {@code held} as what the player keeps in their fusion slots, replacing what was kept. */
+    public void fusions(@Nonnull HeldFusions held) {
+        this.fusions = held;
     }
 
     /** The faces the player holds in their stances, as last kept ({@link HeldStances#EMPTY} when none). */
@@ -310,7 +332,61 @@ public final class TrackComponent implements Component<EntityStore> {
         copy.savedAtMs = savedAtMs;
         copy.boosts = boosts;
         copy.stances = stances;
+        copy.fusions = fusions;
         return copy;
+    }
+
+    /**
+     * One saved fusion slot ({@code Fusions}): the {@code Slot} it sits in and its two {@code Parts} in the order they
+     * cast. A list of rows, so a later fact about a fused slot is a new leaf on its row, never a reshape.
+     */
+    static final class FusionSave {
+
+        @Nullable String slot;
+        @Nullable String[] parts;
+
+        static final BuilderCodec<FusionSave> CODEC = BuilderCodec.builder(FusionSave.class, FusionSave::new)
+                .append(new KeyedCodec<>("Slot", Codec.STRING, false), (o, v) -> o.slot = v, o -> o.slot)
+                .add()
+                .append(new KeyedCodec<>("Parts", Codec.STRING_ARRAY, false), (o, v) -> o.parts = v, o -> o.parts)
+                .add()
+                .build();
+
+        FusionSave() {
+        }
+
+        /** {@code held} as saved, or null (the leaf left out) when nothing is fused. */
+        @Nullable
+        static FusionSave[] of(@Nonnull HeldFusions held) {
+            if (held.isEmpty()) {
+                return null;
+            }
+            List<FusionSave> rows = new ArrayList<>(held.rows().size());
+            for (HeldFusions.Held one : held.rows()) {
+                FusionSave row = new FusionSave();
+                row.slot = one.slot();
+                row.parts = new String[] {one.first(), one.second()};
+                rows.add(row);
+            }
+            return rows.toArray(new FusionSave[0]);
+        }
+
+        /** What {@code saved} holds, a row missing its slot or one of two parts left out; EMPTY for none. */
+        @Nonnull
+        static HeldFusions read(@Nullable FusionSave[] saved) {
+            if (saved == null || saved.length == 0) {
+                return HeldFusions.EMPTY;
+            }
+            List<HeldFusions.Held> rows = new ArrayList<>(saved.length);
+            for (FusionSave row : saved) {
+                if (row != null && row.slot != null && row.parts != null && row.parts.length == 2
+                        && row.parts[0] != null && row.parts[1] != null) {
+                    rows.add(new HeldFusions.Held(row.slot, row.parts[0], row.parts[1]));
+                }
+            }
+            HeldFusions held = new HeldFusions(rows);
+            return held.isEmpty() ? HeldFusions.EMPTY : held;
+        }
     }
 
     /**

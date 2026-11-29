@@ -22,6 +22,7 @@ import com.ziggfreed.common.track.boost.BoostAsset;
 import com.ziggfreed.common.track.boost.BoostSettingsAsset;
 import com.ziggfreed.common.track.boost.BoostToken;
 import com.ziggfreed.common.track.boost.ZigBoostReward;
+import com.ziggfreed.common.track.fusion.FusionAsset;
 import com.ziggfreed.common.track.gain.TrackSettingsAsset;
 import com.ziggfreed.common.track.lamp.TrackLamp;
 import com.ziggfreed.common.track.pick.PickOptionAsset;
@@ -131,6 +132,12 @@ public final class TrackSchemaDocs {
                     + "`diminish-keys.json`. When a player counts as idle is the one "
                     + "`Server/ZiggfreedCommon/TrackSettings/Default.json` record, retuned in "
                     + "`track-settings.json`.\n\n"
+                    + "One fusion (two abilities a player fuses into one on one button, in a fusion slot each "
+                    + "prestige rank opens) is one file under `Server/ZiggfreedCommon/Fusions/`, retuned in "
+                    + "`fusions.json`; a pair no file names fuses as the plain chain where the track settings' "
+                    + "`Fusion.AnyPair` allows. A part is an ability of the mod that fills the library's fusion seam, "
+                    + "else a game `RootInteraction` id, pressed through the native `ZigFusion` interaction "
+                    + "(`Slot`, 1 for the player's first fusion).\n\n"
                     + "Every field is optional and defaults to `null` unless its Default column reads "
                     + "*(required)*.\n\n")
             .register("TrackAsset", TrackAsset.CODEC)
@@ -149,6 +156,7 @@ public final class TrackSchemaDocs {
             .register("PickOptionAsset", PickOptionAsset.CODEC)
             .register("TrackStanceAsset", TrackStanceAsset.CODEC)
             .register("TrackPickRespecAsset", TrackPickRespecAsset.CODEC)
+            .register("FusionAsset", FusionAsset.CODEC)
             .register("SlotRow", SlotRow.CODEC)
             .register("StatGrant", StatGrant.CODEC)
             .register("Cost", CostAsset.CODEC)

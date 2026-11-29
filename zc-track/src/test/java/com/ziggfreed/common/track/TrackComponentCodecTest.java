@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 
 import com.hypixel.hytale.codec.ExtraInfo;
 import com.hypixel.hytale.codec.util.RawJsonReader;
+import com.ziggfreed.common.track.fusion.HeldFusions;
 import com.ziggfreed.common.track.stance.HeldStances;
 
 /**
@@ -177,6 +178,41 @@ class TrackComponentCodecTest {
                         + " { \"Stance\": \"Your_Stance\", \"Slot\": \"III\" } ]}"), new ExtraInfo());
         assertEquals(List.of(new HeldStances.Held("your_stance", "ii", "your_flame_face")), written.stances().rows(),
                 "read in any case; a row missing its face is left out");
+    }
+
+    /**
+     * What a player keeps in their fusion slots, the record's own {@code Fusions} leaf beside the climbs: each slot's
+     * two parts survive a restart in cast order, read back in any case, a row without its slot or with other than two
+     * parts is left out, a save from before it holds none, and the climbs beside it are untouched. A new leaf of this
+     * record, never of a consumer's older record, so a rollback to a build that knows no Track record keeps it whole.
+     */
+    @Test
+    void fusionSlotsRoundTripBesideTheClimbs() throws IOException {
+        TrackKey track = TrackKey.player(PLAYER, "Your_Track");
+        TrackRecord climbed = new TrackRecord(9_000L, 0.0, 101, 1, Map.of());
+        HeldFusions held = HeldFusions.EMPTY.with("Your_Track/1", "Your_Leap", "Your_Strike")
+                .with("Your_Track/2", "Your_Bolt", "Your_Ball");
+        TrackComponent record = new TrackComponent();
+        record.put(track, climbed);
+        record.fusions(held);
+
+        ExtraInfo info = new ExtraInfo();
+        TrackComponent restarted = TrackComponent.CODEC.decode(TrackComponent.CODEC.encode(record, info), info);
+        assertEquals(held, restarted.fusions(), "every slot's two parts, in cast order");
+        assertEquals(new HeldFusions.Held("your_track/1", "your_leap", "your_strike"),
+                restarted.fusions().in("YOUR_TRACK/1"), "a slot reads in any case");
+        assertEquals(climbed, restarted.get(track), "the climbs beside it untouched");
+
+        TrackComponent written = TrackComponent.CODEC.decodeJson(RawJsonReader.fromJsonString(
+                "{\"Fusions\": [ { \"Slot\": \"Your_Track/1\", \"Parts\": [ \"Your_Leap\", \"Your_Strike\" ] },"
+                        + " { \"Slot\": \"Your_Track/2\", \"Parts\": [ \"Your_Bolt\" ] },"
+                        + " { \"Parts\": [ \"Your_A\", \"Your_B\" ] } ]}"), new ExtraInfo());
+        assertEquals(List.of(new HeldFusions.Held("your_track/1", "your_leap", "your_strike")),
+                written.fusions().rows(), "a row with one part or no slot is left out");
+        assertEquals(HeldFusions.EMPTY, TrackComponent.CODEC.decodeJson(RawJsonReader.fromJsonString("{}"),
+                new ExtraInfo()).fusions(), "a save from before fusions holds none");
+        assertEquals(HeldFusions.EMPTY, held.without("your_track/1").without("Your_Track/2"),
+                "emptying every slot leaves nothing to save");
     }
 
     /**

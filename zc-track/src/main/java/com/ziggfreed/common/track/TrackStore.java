@@ -6,6 +6,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.ziggfreed.common.track.boost.HeldBoosts;
+import com.ziggfreed.common.track.fusion.HeldFusions;
 import com.ziggfreed.common.track.stance.HeldStances;
 
 /**
@@ -73,6 +74,24 @@ public interface TrackStore {
      * live here, this store keeps no stances, or nothing could be written.
      */
     default boolean putStances(@Nonnull TrackKey.Subject subject, @Nonnull HeldStances held) {
+        return false;
+    }
+
+    /**
+     * What a live {@code subject} keeps in its fusion slots, read on its own thread, or null when the subject is not
+     * live here or this store keeps no fusions: the seam a fusion is kept through, so a later keeping keeps them beside
+     * its climbs.
+     */
+    @Nullable
+    default HeldFusions fusions(@Nonnull TrackKey.Subject subject) {
+        return null;
+    }
+
+    /**
+     * Keep {@code held} as what the live {@code subject} keeps in its fusion slots, on its own thread. False when the
+     * subject is not live here, this store keeps no fusions, or nothing could be written.
+     */
+    default boolean putFusions(@Nonnull TrackKey.Subject subject, @Nonnull HeldFusions held) {
         return false;
     }
 }

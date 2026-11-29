@@ -18,6 +18,8 @@ One proc (what a moment does for a player who meets its `Requires`: a talent's k
 
 The XP pace: a curve's `Pace` is what a focused hour earns from each level on, and a reward priced in minutes (a `Track` reward's or a `ZigTrack` reward file's `Price`, `Minutes`, `Level`, `MaxLevel`) pays that many minutes of it when earned, past every boost. One price (a row of the XP price table) is one file under `Server/ZiggfreedCommon/TrackPrices/`, retuned in `track-prices.json`. A `Track_Lamp` reward hands a lamp (the `TrackLamp` shape, minted onto the library's `Zig_Track_Lamp` item, used through its native `ZigTrackLamp` interaction), priced when used at the level of the track picked, never going to a track its `Except` names; with a `Boost` (and its optional `Percent` and `Seconds`) it hands a boost lamp instead, minted onto `Zig_Boost_Lamp`, whose pick starts that boost on the track picked. A source's `Diminish.Key` names one diminishing key, one file under `Server/ZiggfreedCommon/DiminishKeys/`, retuned in `diminish-keys.json`. When a player counts as idle is the one `Server/ZiggfreedCommon/TrackSettings/Default.json` record, retuned in `track-settings.json`.
 
+One fusion (two abilities a player fuses into one on one button, in a fusion slot each prestige rank opens) is one file under `Server/ZiggfreedCommon/Fusions/`, retuned in `fusions.json`; a pair no file names fuses as the plain chain where the track settings' `Fusion.AnyPair` allows. A part is an ability of the mod that fills the library's fusion seam, else a game `RootInteraction` id, pressed through the native `ZigFusion` interaction (`Slot`, 1 for the player's first fusion).
+
 Every field is optional and defaults to `null` unless its Default column reads *(required)*.
 
 ## Types
@@ -38,6 +40,7 @@ Every field is optional and defaults to `null` unless its Default column reads *
 - [PickOptionAsset](#type-pickoptionasset)
 - [TrackStanceAsset](#type-trackstanceasset)
 - [TrackPickRespecAsset](#type-trackpickrespecasset)
+- [FusionAsset](#type-fusionasset)
 - [SlotRow](#type-slotrow)
 - [StatGrant](#type-statgrant)
 - [Cost](#type-cost)
@@ -383,6 +386,7 @@ Every field is optional and defaults to `null` unless its Default column reads *
 | `Idle` | [Idle](#field-tracksettingsasset-idle) | `null` | When a player counts as idle: after this long without moving, looking around or using anything, every track whose Gain.Factors names Idle (every track that writes no Factors list does) pays them nothing, until they move again. |
 | `Sources` | [Sources](#field-tracksettingsasset-sources) | `null` | How the track sources pay a moment several of them match: the default for every source in an Exclusive group that writes no EveryMatch of its own. |
 | `Prestige` | [Prestige](#field-tracksettingsasset-prestige) | `null` | How a prestige rank looks wherever it is shown, the same for every track: its colour, the mark beside a player's name on their nameplate, and how many ranks of a track earn a title of their own. Whether and how often a track prestiges is the track's own Prestige group. |
+| `Fusion` | [Fusion](#field-tracksettingsasset-fusion) | `null` | Fusion slots, the same for every track: each prestige rank a player earns opens slots where two abilities they know become one on one button. Whether fusions exist, whether any two abilities may be fused or only the pairs a Fusions file names, how much more the fused cast costs and waits than the larger of its two parts, and how long the second part waits after the first. |
 
 <a id="field-tracksettingsasset-idle"></a>
 ### TrackSettingsAsset.Idle
@@ -407,6 +411,18 @@ Every field is optional and defaults to `null` unless its Default column reads *
 | `Colours` | array of `string` | `null` | The colour each prestige rank is shown in, in rank order, each a #rrggbb: the first for rank 1, the second for rank 2, and the last for every rank past the list. An entry that is no colour reads as gold. |
 | `Nameplate` | `boolean` | `null` | Whether a player who has prestiged shows their highest rank as a numeral beside their name on their nameplate ("Name [III]"). The game draws a nameplate in one plain colour, so the rank's colour shows only in menus. True when unauthored. |
 | `TitleRanks` | `integer` | `null` | How many ranks of a track earn a title of their own (a track whose Prestige.Titles is on): a player who prestiged it three times holds its titles for ranks 1, 2 and 3. A rank past this earns no further title. 10 when unauthored; 0 earns none. |
+
+<a id="field-tracksettingsasset-fusion"></a>
+### TrackSettingsAsset.Fusion
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `Enabled` | `boolean` | `null` | Whether fusion slots exist on this server. False closes every slot and stops every fused cast at once, while what each player fused is kept, unread, until it is switched back on. True when unauthored. |
+| `AnyPair` | `boolean` | `null` | Whether a player may fuse any two abilities they know: the plain chain, the first part then the second, with no fused effect. False allows only the pairs a switched-on Fusions file names. True when unauthored. |
+| `CostPercent` | `double` | `null` | How much more a fused cast costs than the larger cost of its two parts, in percent (10 is a tenth more). A fusion's own Cost.ExtraPercent wins. 10 when unauthored. |
+| `CooldownPercent` | `double` | `null` | How much longer a fused cast waits before it can be cast again than the longer cooldown of its two parts, in percent. A fusion's own Cooldown.ExtraPercent wins. 10 when unauthored. |
+| `GapMs` | `long` | `null` | How long, in milliseconds, the second part of a fused cast waits after the first, for every fusion that writes no GapMs of its own. 500 when unauthored. |
+| `SlotsPerRank` | `integer` | `null` | How many fusion slots each prestige rank of a track opens. 1 when unauthored; 0 opens none. |
 
 <a id="type-tracklamp"></a>
 ## TrackLamp
@@ -713,6 +729,47 @@ What this world does to tracks: whether gains land and at what multiplier, and w
 | Key | Type | Default | Documentation |
 |---|---|---|---|
 | `Placements` | array of `string` | `null` | The NPC placements (trainers) whose page offers this pick, by id. Empty or unauthored, it is taken on the track's own page. |
+
+<a id="type-fusionasset"></a>
+## FusionAsset
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `Tags` | map of array of `string` | `null` | Tags are a general way to describe an asset that can be interpreted by other systems in a way they see fit.<br><br>For example you could tag something with a **Material** tag with the values **Solid** and **Stone**, And another single tag **Ore**.<br><br>Tags will be expanded into a single list of tags automatically. Using the above example with **Material** and **Ore** the end result would be the following list of tags: **Ore**, **Material**, **Solid**, **Stone**, **Material=Solid** and **Material=Stone**. |
+| `Enabled` | `boolean` | `null` | Whether this fusion exists on this server; unauthored means true. False takes its name, timing and effect away: where any pair may be fused its two parts fuse as the plain chain, and where only named pairs may, nobody can fuse them. A slot already holding the pair keeps it. |
+| `Text` | [ContentText](#type-contenttext) | `null` | What the fused ability is called (TitleKey) and a line on what it does (FlavorKey), as localization keys in your own lang file. Without a TitleKey it is named after its two parts. |
+| `Icon` | `string` | `null` | The item whose picture stands for the fused ability. Without one it shows its first part's. |
+| `Order` | `integer` | `null` | Where the fusion sorts among the others on a page: lower first, then by id. Of two files naming the same pair, the first in this order counts. |
+| `Parts` | array of `string` | `null` | The two abilities fused, by the id the mod that owns them gives them, in the order they cast: the first at the press, the second GapMs later. A player fusing them in the other order makes the plain chain of that order, never this fusion. Exactly two, never the same one twice. |
+| `GapMs` | `long` | `null` | How long, in milliseconds, the second part waits after the first. Unauthored, the track settings' Fusion.GapMs. |
+| `Effects` | array of [Effect](#field-fusionasset-effects-item) | `null` | What the fusion adds beside its two parts, each at its own time from the press: an ability the owning mod casts for free (Cast), or a game RootInteraction (Interaction). Under Parent this list replaces the parent's whole. Leave it out for the two parts alone. |
+| `Cost` | [Share](#field-fusionasset-cost) | `null` | How much more the fused cast costs than the larger cost of its two parts. Unauthored, the track settings' Fusion.CostPercent. |
+| `Cooldown` | [Wait](#field-fusionasset-cooldown) | `null` | How much longer the fused cast waits than the longer cooldown of its two parts, and the least it waits at all. |
+| `Requires` | [Requires](#type-requires) | `null` | What a player must meet to fuse this pair and to cast it, beyond an open slot, in the Requires shape quests use: the prestige rank it opens at (ziggfreedcommon:track_prestige), a level, a quest. Leave it out for none. |
+
+<a id="field-fusionasset-effects-item"></a>
+### FusionAsset.Effects[]
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `Cast` | `string` | `null` | An id the mod that owns the parts casts for free at this time: an ability only a chain casts, for one. Write this or Interaction, never both. |
+| `Interaction` | `string` | `null` | A game RootInteraction run on the player at this time: a sound, a burst of particles, a native attack. Write this or Cast, never both. |
+| `AtMs` | `long` | `null` | When, in milliseconds after the press. 0 when unauthored. |
+
+<a id="field-fusionasset-cost"></a>
+### FusionAsset.Cost
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `ExtraPercent` | `double` | `null` | The extra over the larger part, in percent (10 is a tenth more). Unauthored, the track settings' share. |
+
+<a id="field-fusionasset-cooldown"></a>
+### FusionAsset.Cooldown
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `ExtraPercent` | `double` | `null` | The extra over the longer cooldown of the two parts, in percent. Unauthored, the track settings' share. |
+| `Ms` | `long` | `null` | The least the fused cast waits, in milliseconds: it waits this long when its parts' own cooldowns come to less (two game interactions with none, say), and never less than its parts allow. 0 when unauthored. |
 
 <a id="type-slotrow"></a>
 ## SlotRow

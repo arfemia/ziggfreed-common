@@ -1,5 +1,5 @@
 {
-  "$Comment": "The in-game screen for mods/ziggfreedcommon/track-settings.json, on the owner menu (/zigadmin): each setting below shows the value in force, the value the server would use without your file, and saves straight into the file under its Default entry. Every word is a key of ziggfreedcommon.track.lang. Retune this screen (its place on the menu, a bound) in mods/ziggfreedcommon/owner-forms.json under the id Track_Settings.",
+  "$Comment": "The in-game screen for mods/ziggfreedcommon/track-settings.json, on the owner menu (/zigadmin): each setting below shows the value in force, the value the server would use without your file, and saves straight into the file under its Default entry. Every word is a key of ziggfreedcommon.track.lang, but the Fusion section's, which are ziggfreedcommon.fusion.lang's. Retune this screen (its place on the menu, a bound) in mods/ziggfreedcommon/owner-forms.json under the id Track_Settings.",
   "Title": "ziggfreedcommon.track.form.settings.title",
   "Description": "ziggfreedcommon.track.form.settings.desc",
   "Icon": "Furniture_Crude_Sign",
@@ -61,6 +61,56 @@
           "Hint": "ziggfreedcommon.track.form.settings.prestige.titles.hint",
           "Min": 0,
           "Max": 100
+        }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.fusion.form.settings.heading",
+      "Note": "ziggfreedcommon.fusion.form.settings.note",
+      "Fields": [
+        {
+          "Path": "Fusion.Enabled",
+          "Kind": "Switch",
+          "Label": "ziggfreedcommon.fusion.form.settings.enabled",
+          "Hint": "ziggfreedcommon.fusion.form.settings.enabled.hint"
+        },
+        {
+          "Path": "Fusion.AnyPair",
+          "Kind": "Switch",
+          "Label": "ziggfreedcommon.fusion.form.settings.anypair",
+          "Hint": "ziggfreedcommon.fusion.form.settings.anypair.hint"
+        },
+        {
+          "Path": "Fusion.SlotsPerRank",
+          "Kind": "Whole",
+          "Label": "ziggfreedcommon.fusion.form.settings.slots",
+          "Hint": "ziggfreedcommon.fusion.form.settings.slots.hint",
+          "Min": 0,
+          "Max": 5
+        },
+        {
+          "Path": "Fusion.CostPercent",
+          "Kind": "Number",
+          "Label": "ziggfreedcommon.fusion.form.settings.cost",
+          "Hint": "ziggfreedcommon.fusion.form.settings.cost.hint",
+          "Min": 0,
+          "Max": 200
+        },
+        {
+          "Path": "Fusion.CooldownPercent",
+          "Kind": "Number",
+          "Label": "ziggfreedcommon.fusion.form.settings.cooldown",
+          "Hint": "ziggfreedcommon.fusion.form.settings.cooldown.hint",
+          "Min": 0,
+          "Max": 200
+        },
+        {
+          "Path": "Fusion.GapMs",
+          "Kind": "Whole",
+          "Label": "ziggfreedcommon.fusion.form.settings.gap",
+          "Hint": "ziggfreedcommon.fusion.form.settings.gap.hint",
+          "Min": 0,
+          "Max": 5000
         }
       ]
     }
