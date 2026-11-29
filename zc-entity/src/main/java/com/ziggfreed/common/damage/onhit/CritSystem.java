@@ -36,8 +36,12 @@ import com.ziggfreed.common.util.SafeLog;
  * {@code AFTER} this class. Any attacker, a creature as much as a player (R860); a projectile hit counts its
  * shooter's stats.
  *
+ * <p>A target wearing an effect tagged {@code ZigCrit} ({@link SureCrits}) takes every direct hit as a critical hit,
+ * with no roll, from anyone or from the effect's owner alone.
+ *
  * <p><b>Cost.</b> A damage-over-time tick never asks. A hit by an attacker whose chance stat, chance sources and
- * conditional stats are all 0 (every one until something raises them) pays a few stat reads and returns. Otherwise
+ * conditional stats are all 0 (every one until something raises them) pays a few stat reads and one look over the
+ * target's worn effects, and returns. Otherwise
  * the chance is read for this hit (its conditional terms against this target), rolled once, and a critical hit is
  * multiplied, marked ({@link Crits#hitKey}), announced ({@link ZigCritEvent}) and shown to the attacker alone, while
  * the owner's {@code CritText} and the attacker's own choice ({@link Crits#wordWanted}) want the word.
@@ -80,17 +84,24 @@ public final class CritSystem extends DamageEventSystem {
                 return;
             }
             EntityStatMap stats = store.getComponent(attacker, EntityStatMap.getComponentType());
-            if (stats == null || !Crits.mayCrit(attacker, stats, damage)) {
+            if (stats == null) {
                 return;
             }
             Ref<EntityStore> target = chunk.getReferenceTo(index);
+            // A sure crit (SureCrits: an effect tagged ZigCrit on the target) skips the roll, not the rules.
+            boolean sure = SureCrits.sureOn(store, target, attacker);
+            if (!sure && !Crits.mayCrit(attacker, stats, damage)) {
+                return;
+            }
             if (Nearby.same(attacker, target) || !TypedDamageBonuses.attackerAllowed(store, attacker)
                     || !Crits.ruleAllows(store, attacker, target, damage)) {
                 return;
             }
-            double chance = Crits.chance(Crits.chancePoints(store, attacker, target, damage, stats));
-            if (chance <= 0.0 || ThreadLocalRandom.current().nextDouble() >= chance) {
-                return;
+            if (!sure) {
+                double chance = Crits.chance(Crits.chancePoints(store, attacker, target, damage, stats));
+                if (chance <= 0.0 || ThreadLocalRandom.current().nextDouble() >= chance) {
+                    return;
+                }
             }
             double multiplier = Crits.multiplier(Crits.damagePoints(store, attacker, damage, stats));
             damage.setAmount((float) (damage.getAmount() * multiplier));

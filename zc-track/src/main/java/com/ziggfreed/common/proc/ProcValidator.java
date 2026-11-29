@@ -64,6 +64,7 @@ public final class ProcValidator {
     public static final String AREA_NO_REACH = "AREA_NO_REACH";
     public static final String AREA_TOO_WIDE = "AREA_TOO_WIDE";
     public static final String UNKNOWN_AROUND = "UNKNOWN_AROUND";
+    public static final String MOST_HURT_ON_FOES = "MOST_HURT_ON_FOES";
     public static final String PUSH_NOTHING = "PUSH_NOTHING";
     public static final String PER_TARGET_ROWS = "PER_TARGET_ROWS";
     public static final String UNKNOWN_CAUSE = "UNKNOWN_CAUSE";
@@ -303,6 +304,9 @@ public final class ProcValidator {
                 out.add(Finding.error(DOMAIN, UNKNOWN_COUNTER, "proc '" + id + "' changes the counter '"
                         + counter.of() + "', which no live counter file names", id));
             }
+            if (action.dotStacks() != null) {
+                effect(id, action.dotStacks().effect(), known, out);
+            }
         }
         auditPicks("proc", id, proc.requires(), known, out);
     }
@@ -366,6 +370,10 @@ public final class ProcValidator {
             if (area.aroundUnknown()) {
                 out.add(Finding.warning(DOMAIN, UNKNOWN_AROUND, "proc '" + id + "' centres an Area on '"
                         + area.rawAround() + "' (Holder or Target): it is centred on the holder", id));
+            }
+            if (area.mostHurtOnFoes()) {
+                out.add(Finding.warning(DOMAIN, MOST_HURT_ON_FOES, "proc '" + id + "' writes MostHurt on an Area of "
+                        + "foes, where it reads nothing (it picks among allies): add Allies, or take it out", id));
             }
         }
         ProcAction.Push push = action.push();

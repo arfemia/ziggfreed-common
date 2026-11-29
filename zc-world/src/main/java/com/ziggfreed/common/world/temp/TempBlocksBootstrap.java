@@ -5,23 +5,37 @@ import javax.annotation.Nonnull;
 import com.hypixel.hytale.component.ComponentType;
 import com.hypixel.hytale.server.core.plugin.PluginBase;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
+import com.ziggfreed.common.interaction.type.InteractionTypeSpec;
+import com.ziggfreed.common.interaction.type.InteractionTypes;
 import com.ziggfreed.common.util.SafeLog;
 import com.ziggfreed.common.world.record.BlockRecordSection;
 
 /**
  * Wires temporary blocks at plugin {@code setup()}: the record component every temporary block's chunk section
  * carries ({@link TempBlocks#REGISTRY_ID}), registered before any world loads so a saved record comes back as data,
- * the crumble sweep over the sections holding one ({@link TempBlockSystem}) and the placement step that forgets a
- * record whose block is gone ({@link TempBlockPlaceSystem}). One phase, called once from
- * {@code ZiggfreedCommonPlugin.setup()}, which stays the one authority on call order.
+ * the crumble sweep over the sections holding one ({@link TempBlockSystem}), the placement step that forgets a
+ * record whose block is gone ({@link TempBlockPlaceSystem}) and the native {@code ZigSwapBlocks} Type a chain swaps
+ * blocks with ({@link ZigSwapBlocksInteraction}). One phase, called once from {@code ZiggfreedCommonPlugin.setup()},
+ * which stays the one authority on call order.
  */
 public final class TempBlocksBootstrap {
 
     private TempBlocksBootstrap() {
     }
 
-    /** Register the temporary-block record component and its crumble sweep. */
+    /** The swap Type as a spec. Building it never builds the codec. */
+    @Nonnull
+    static InteractionTypeSpec swapSpec() {
+        return InteractionTypeSpec.of(ZigSwapBlocksInteraction.TYPE_NAME, ZigSwapBlocksInteraction.class,
+                ZigSwapBlocksInteraction::getCODEC);
+    }
+
+    /**
+     * Register the temporary-block record component, its crumble sweep and the swap Type. The Type registers before
+     * any asset decode and throws at setup when it fails ({@link InteractionTypes}); the record is fail-soft.
+     */
     public static void install(@Nonnull PluginBase plugin) {
+        InteractionTypes.register(plugin, swapSpec());
         try {
             TempBlocks.register(plugin.getChunkStoreRegistry());
             ComponentType<ChunkStore, BlockRecordSection<TempBlock>> type = TempBlocks.componentType();

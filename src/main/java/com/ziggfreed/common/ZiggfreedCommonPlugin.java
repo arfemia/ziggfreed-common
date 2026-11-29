@@ -181,6 +181,9 @@ import com.ziggfreed.common.pvp.PvpBootstrap;
 import com.ziggfreed.common.spawn.SpawnBootstrap;
 import com.ziggfreed.common.world.placed.PlacedBlockBootstrap;
 import com.ziggfreed.common.world.stash.BlockStashBootstrap;
+import com.ziggfreed.common.world.ignite.IgniteBootstrap;
+import com.ziggfreed.common.world.mend.MendBootstrap;
+import com.ziggfreed.common.world.recall.RecallBootstrap;
 import com.ziggfreed.common.world.temp.TempBlocksBootstrap;
 
 /**
@@ -398,6 +401,13 @@ public class ZiggfreedCommonPlugin extends JavaPlugin {
         // Temporary blocks (a wall of cover put down through the engine's own place path): their per-block record,
         // registered before any world loads, and the sweep that crumbles each one when its time is up.
         TempBlocksBootstrap.install(this);
+        // Recalls (home to the bed or the spawn, or to a mark): the saved marks record, before any world loads, and
+        // the ZigRecall Type.
+        RecallBootstrap.install(this);
+        // The ZigMendHeld Type: durability given back to the item in hand, through the engine's own write.
+        MendBootstrap.install(this);
+        // The ZigIgnite Type: lights that are out (a block in its Off state) turned back on.
+        IgniteBootstrap.install(this);
         // A gameplay config's ZigBlockRules group (CreativeOnlyBreaking, which zc's dungeon config writes)
         // registers before any gameplay config decodes, with the systems that enforce it.
         BlockRulesBootstrap.registerBlockRules(this);

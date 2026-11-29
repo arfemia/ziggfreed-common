@@ -383,6 +383,9 @@ final class ProcSystems {
                 }
                 InteractionChain chain = event.getChain();
                 Ref<EntityStore> holder = chunk.getReferenceTo(index);
+                if (HandUses.chainStarted(store, commandBuffer, holder, event)) {
+                    return;
+                }
                 long nanos = System.nanoTime();
                 String root = event.getRootInteractionId();
                 if (ProcConfig.getInstance().asksRoots()) {

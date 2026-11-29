@@ -1,0 +1,6 @@
+{
+  "$Comment": "Heals over time someone gives (an effect that heals its carrier every so often, put on by its healer): whoever put one on adds EffectDuration_Heal seconds as it lands. A mod's own heal effect joins through its ZigEffectFamily tag. The game's potions, food and totem are left out on purpose: a drink or a meal is no heal a player gives, so a healer's stat never lengthens it.",
+  "Duration": {
+    "AddedBy": "EffectDuration_Heal"
+  }
+}

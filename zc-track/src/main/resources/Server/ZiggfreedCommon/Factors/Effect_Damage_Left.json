@@ -1,0 +1,5 @@
+{
+  "$Comment": "Names the ziggfreedcommon:effect_damage_left reading for formulas and requirement lines. Param is an effect id, or an effect family (Burning, Poisoned) when no effect has that id; the reading is the damage every such effect on the context's target still has to deal: one tick's damage now (before the target's resistances and the owner's bonuses) times the whole ticks its time left holds, summed, 0 when none is on. Weighed by 0.5 in a Strike's Amount it deals half of what was left at once.",
+  "Factor": "ziggfreedcommon:effect_damage_left",
+  "Text": { "TitleKey": "ziggfreedcommon.proc.factor.effect_damage_left" }
+}

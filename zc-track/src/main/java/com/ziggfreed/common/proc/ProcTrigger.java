@@ -69,6 +69,10 @@ public enum ProcTrigger {
     THROWN_IMPACT("ThrownImpact", "A creature the holder struck or pushed slams into a wall or another creature while "
             + "it flies (the moment's target is the thrown creature, its amount the speed it hit at in blocks a "
             + "second; Thrown OnCreature tells a creature from a wall)", false, false);
+    HAND_USE("HandUse", "The holder presses the use key (or, by its Use group, the secondary press) at a block or "
+            + "someone within reach, or at nothing: the Use group asks what the hand holds and what the press aims at "
+            + "(the moment's target is the one aimed at); a proc that runs on it keeps the press from the game's own "
+            + "use", false, false);
 
     @Nonnull private final String id;
     @Nonnull private final String meaning;

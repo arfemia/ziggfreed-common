@@ -62,6 +62,8 @@ public final class HeldEffectAsset implements JsonAssetWithMap<String, DefaultAs
     @Nullable protected Reach reach;
     @Nullable protected String sense;
     @Nullable protected LightSpec light;
+    @Nullable protected SwapBlocksStep swapBlocks;
+    @Nullable protected PullItemsStep pullItems;
     @Nullable private volatile GateSpec[] live;
 
     /**
@@ -241,6 +243,16 @@ public final class HeldEffectAsset implements JsonAssetWithMap<String, DefaultAs
                     + "torch's), its Color and Radius read; with Reach, each ally reached shines it too, unless they "
                     + "shine their own. The brightest of a holder's held lights wins. A file may name a light and no "
                     + "Effect. None when unauthored.").add()
+            .appendInherited(new KeyedCodec<>("SwapBlocks", SwapBlocksStep.CODEC, false),
+                    (a, v) -> a.swapBlocks = v, a -> a.swapBlocks, (a, p) -> a.swapBlocks = p.swapBlocks)
+            .documentation("While it is on, trade the blocks around the holder's feet for another, each cell coming "
+                    + "back as it was once they move on (ice under a player crossing water). Asked like the holder's "
+                    + "own building. Nothing swapped when unauthored.").add()
+            .appendInherited(new KeyedCodec<>("PullItems", PullItemsStep.CODEC, false),
+                    (a, v) -> a.pullItems = v, a -> a.pullItems, (a, p) -> a.pullItems = p.pullItems)
+            .documentation("While it is on, loose items around the holder come to them, a little further than the "
+                    + "game's own pickup reaches (its Radius a formula a stat may raise). Nothing pulled when "
+                    + "unauthored.").add()
             .build();
 
     public HeldEffectAsset() {
@@ -321,5 +333,15 @@ public final class HeldEffectAsset implements JsonAssetWithMap<String, DefaultAs
     /** Does it do anything while on: an effect worn, a sense kept up or a light shone? */
     public boolean carriesAnything() {
         return effect() != null || sense() != null || light != null;
+    /** The blocks it swaps around the holder while it is on, or null. */
+    @Nullable
+    public SwapBlocksStep swapBlocks() {
+        return swapBlocks;
+    }
+
+    /** The loose items it pulls to the holder while it is on, or null. */
+    @Nullable
+    public PullItemsStep pullItems() {
+        return pullItems;
     }
 }

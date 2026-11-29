@@ -9,6 +9,7 @@ import com.hypixel.hytale.assetstore.event.RemovedAssetsEvent;
 import com.hypixel.hytale.assetstore.map.IndexedLookupTableAssetMap;
 import com.hypixel.hytale.server.core.asset.type.entityeffect.config.EntityEffect;
 import com.hypixel.hytale.server.core.plugin.PluginBase;
+import com.ziggfreed.common.effect.landing.EffectLandings;
 import com.ziggfreed.common.interaction.type.InteractionTypeSpec;
 import com.ziggfreed.common.interaction.type.InteractionTypes;
 import com.ziggfreed.common.util.SafeLog;
@@ -19,6 +20,9 @@ import com.ziggfreed.common.util.SafeLog;
  * sweep, the shedding of the game's own stuns from a stun-immune entity ({@link StunImmunitySystem}), the emptying
  * of a knockback on a creature whose rules shrug a push ({@link ShruggedKnockbackSystem}), and the guard hold
  * ({@link GuardHoldSystem}). Registration only.
+ * sweep, the aggro ignores' landing watch and strike step ({@link AggroIgnoreWatch}, {@link AggroIgnoreStrikeSystem}),
+ * the shedding of the game's own stuns from a stun-immune entity ({@link StunImmunitySystem}), and the emptying of a
+ * knockback on a creature whose rules shrug a push ({@link ShruggedKnockbackSystem}). Registration only.
  */
 public final class ControlBootstrap {
 
@@ -52,6 +56,19 @@ public final class ControlBootstrap {
         } catch (Throwable t) {
             SafeLog.warn("[control] the stun shedding could not be registered: a stun-immune entity still takes the"
                     + " game's own stuns this boot", t);
+        }
+        try {
+            EffectLandings.register(AggroIgnoreWatch.INSTANCE);
+            plugin.getEntityStoreRegistry().registerSystem(new AggroIgnoreStrikeSystem());
+            plugin.getEventRegistry().register(LoadedAssetsEvent.class, EntityEffect.class,
+                    (LoadedAssetsEvent<String, EntityEffect, IndexedLookupTableAssetMap<String, EntityEffect>> ev) ->
+                            AggroIgnores.markDirty());
+            plugin.getEventRegistry().register(RemovedAssetsEvent.class, EntityEffect.class,
+                    (RemovedAssetsEvent<String, EntityEffect, IndexedLookupTableAssetMap<String, EntityEffect>> ev) ->
+                            AggroIgnores.markDirty());
+        } catch (Throwable t) {
+            SafeLog.warn("[control] the aggro ignores could not be registered: an effect tagged to be ignored or to"
+                    + " calm a creature does nothing this boot", t);
         }
         try {
             plugin.getEntityStoreRegistry().registerSystem(new ShruggedKnockbackSystem());

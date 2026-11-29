@@ -51,16 +51,16 @@ public final class AggroSweepSystem extends TickingSystem<EntityStore> {
     @Override
     public void tick(float dt, int systemIndex, @Nonnull Store<EntityStore> store) {
         AggroWindows windows = AggroWindows.of(store);
-        if (windows == null || (windows.isEmpty() && !windows.hasPins())) {
+        if (windows == null || (windows.isEmpty() && !windows.hasPins() && !windows.hasIgnores())) {
             return;
         }
         long now = System.nanoTime();
         List<AggroWindow> live = windows.live(now);
         List<AggroWindows.Pin> ended = windows.endedPins(now, taunter -> isDown(store, taunter));
-        if (!live.isEmpty() || windows.hasPins() || !ended.isEmpty()) {
+        if (!live.isEmpty() || windows.hasPins() || !ended.isEmpty() || windows.hasIgnores()) {
             try {
                 letGo(store, ended);
-                sweep(store, windows, live);
+                sweep(store, windows, live, now);
             } catch (Throwable t) {
                 // The first failure is named at WARN so a systematic misuse shows at the default level.
                 if (SWEEP_FAILURE_WARNED.compareAndSet(false, true)) {
@@ -101,8 +101,8 @@ public final class AggroSweepSystem extends TickingSystem<EntityStore> {
     }
 
     private static void sweep(@Nonnull Store<EntityStore> store, @Nonnull AggroWindows windows,
-            @Nonnull List<AggroWindow> live) {
-        if (live.isEmpty() && !windows.hasPins()) {
+            @Nonnull List<AggroWindow> live, long now) {
+        if (live.isEmpty() && !windows.hasPins() && !windows.hasIgnores()) {
             return;
         }
         ComponentType<EntityStore, NPCEntity> npcType = NPCEntity.getComponentType();
@@ -113,10 +113,16 @@ public final class AggroSweepSystem extends TickingSystem<EntityStore> {
         for (AggroWindow window : live) {
             window.beginSweep(positionOf(store, window.source()));
         }
+        List<AggroWindows.IgnoreEntry> ignores = windows.liveIgnores();
+        for (AggroWindows.IgnoreEntry entry : ignores) {
+            entry.beginSweep();
+        }
         store.forEachChunk(npcType, (chunk, buffer) -> {
             int size = chunk.size();
             for (int i = 0; i < size; i++) {
                 visit(chunk, i, store, windows, live, parts, npcType);
+                AggroIgnoreSweep.visit(chunk, i, store, windows, ignores, now, parts.marked, parts.memory,
+                        (c, at, source) -> forget(c, at, parts, source));
             }
         });
     }

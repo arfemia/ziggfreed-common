@@ -1,0 +1,5 @@
+{
+  "$Comment": "Names the ziggfreedcommon:dot_tick reading for formulas and requirement lines. Param is the id of a damage over time (an effect with its own DamageCalculator); the reading is the damage one tick of it deals the context's target right now (its stacks times its strength a stack), before that target's resistances and its owner's outgoing bonuses, 0 when it is not on. Weighed by 3 in a Strike's Amount it deals three ticks' worth at once. It moves with every landing, tick and ending, outside any moment, so no gate keeps a verdict over it.",
+  "Factor": "ziggfreedcommon:dot_tick",
+  "Text": { "TitleKey": "ziggfreedcommon.proc.factor.dot_tick" }
+}

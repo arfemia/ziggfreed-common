@@ -288,6 +288,7 @@ public final class ProcAsset implements JsonAssetWithMap<String, DefaultAssetMap
     @Nullable protected Thrown thrown;
     @Nullable protected String[] projectiles;
     @Nullable protected Boolean ownHit;
+    @Nullable protected ProcUse use;
     @Nullable protected FactorFormula chance;
     @Nullable protected FactorFormula strength;
     @Nullable protected Cooldown cooldown;
@@ -400,6 +401,13 @@ public final class ProcAsset implements JsonAssetWithMap<String, DefaultAssetMap
                     + "fire, which reaches them only while they wear an effect tagged ZigOwnHits or the world's PvP is "
                     + "on, and only HitIncoming hears it), false only one someone or something else dealt. Either "
                     + "when unauthored.").add()
+                    + "matching any run of letters (Spear_* for every thrown spear). Every projectile when "
+                    + "unauthored.").add()
+            .appendInherited(new KeyedCodec<>("Use", ProcUse.CODEC, false),
+                    (a, v) -> a.use = v, a -> a.use, (a, p) -> a.use = p.use)
+            .documentation("For HandUse: which press counts (the use key unless Press names the secondary press), "
+                    + "what the hand must hold, and the block or the one it must aim at. A HandUse proc with none "
+                    + "never runs.").add()
             .appendInherited(new KeyedCodec<>("Chance", FactorFormula.codec(EditorDataSets.FACTORS), false),
                     (a, v) -> a.chance = v, a -> a.chance, (a, p) -> a.chance = p.chance)
             .documentation("The percent chance it runs when everything else holds, a formula (25 is one time in "
@@ -651,6 +659,12 @@ public final class ProcAsset implements JsonAssetWithMap<String, DefaultAssetMap
         }
         String last = parts[parts.length - 1];
         return last.isEmpty() || text.endsWith(last);
+    }
+
+    /** The Use group a HandUse proc asks of the press, or null. */
+    @Nullable
+    public ProcUse use() {
+        return use;
     }
 
     @Nullable

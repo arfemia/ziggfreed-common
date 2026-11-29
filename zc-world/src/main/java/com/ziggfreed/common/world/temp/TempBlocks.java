@@ -84,7 +84,13 @@ public final class TempBlocks {
         /** The cell's chunk section is not in memory. */
         UNLOADED,
         /** Something could not be read (no world, an unknown block, no placer). */
-        FAILED
+        FAILED,
+        /** A swap: the cell already holds this swap's block from an earlier one, whose time was topped up. */
+        EXTENDED,
+        /** A swap: the cell holds nothing the swap takes (no fluid it names, no full block of a family it names). */
+        NOT_MATCHED,
+        /** A creature or a player stands in the cell, which never takes a block. */
+        OCCUPIED
     }
 
     @Nullable
@@ -99,6 +105,24 @@ public final class TempBlocks {
      */
     public static void register(@Nonnull ComponentRegistryProxy<ChunkStore> registry) {
         handle = BlockRecordSection.register(registry, REGISTRY_ID, TempBlock.CODEC);
+    }
+
+    /** The record handle, for the swaps that share this store ({@link BlockSwaps}); null before registration. */
+    @Nullable
+    static BlockRecordSection.Handle<TempBlock> handle() {
+        return handle;
+    }
+
+    /**
+     * Trade what the cell holds (a fluid, or a full block of a family, as {@code swap} names them) for the swap's
+     * block, or for air, for {@code lifeMs}, then put it back as it was, dropping nothing: see {@link BlockSwaps}. One
+     * cell; {@link BlockSwaps#around} reaches every cell of a swap's shape around a point.
+     */
+    @Nonnull
+    public static Outcome swap(@Nullable World world, @Nonnull Ref<EntityStore> placer,
+            @Nonnull ComponentAccessor<EntityStore> entities, int x, int y, int z, @Nonnull BlockSwap swap,
+            long lifeMs, boolean allowInInstance) {
+        return BlockSwaps.swap(world, placer, entities, x, y, z, swap, lifeMs, allowInInstance);
     }
 
     /** The record component's type, for the crumble sweep's query; null when registration failed. */
@@ -238,7 +262,8 @@ public final class TempBlocks {
             }
             Store<ChunkStore> chunkStore = chunks.getStore();
             TempBlock record = h.get(chunkStore, section, x, y, z);
-            if (record != null && ownedType(world, record, x, y, z) == null) {
+            // A swap's record stays: the sweep reads its cell when due and leaves a block anyone put there since.
+            if (record != null && !record.isSwap() && ownedType(world, record, x, y, z) == null) {
                 h.remove(chunkStore, section, x, y, z);
             }
         } catch (Throwable t) {
@@ -265,6 +290,9 @@ public final class TempBlocks {
             TempBlock record = h.get(chunkStore, section, x, y, z);
             if (record == null) {
                 return false;
+            }
+            if (record.isSwap()) {
+                return BlockSwaps.visit(world, h, chunkStore, section, record, x, y, z, nowMs);
             }
             BlockType owned = ownedType(world, record, x, y, z);
             if (owned == null) {

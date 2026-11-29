@@ -63,6 +63,8 @@ public final class ProcBootstrap {
         plugin.getEventRegistry().register(PlayerDisconnectEvent.class, Senses::onDisconnect);
         try {
             ProcFactors.contribute();
+            DotFactors.contribute();
+            EffectLeftFactors.contribute();
             ProgressionRuntime.defaults(Procs.OWNER).momentListener(ProcMoments.INSTANCE);
         } catch (Throwable t) {
             SafeLog.warn("[proc] the procs could not be hung on the produced moments or claim their reading, so no "

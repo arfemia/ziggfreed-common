@@ -146,6 +146,14 @@ final class ProcActions {
             }
             if (action.gatherShape() != null && action.gatherShape().shape() != null) {
                 guarded("GatherShape", () -> gatherShape(moment, action.gatherShape()));
+            if (action.swapBlocks() != null) {
+                guarded("SwapBlocks", () -> SwapBlocksStep.runForProc(moment, action.swapBlocks(), context));
+            }
+            if (action.pullItems() != null) {
+                guarded("PullItems", () -> PullItemsStep.runForProc(moment, action.pullItems(), context));
+            }
+            if (action.processHeld() != null) {
+                guarded("ProcessHeld", () -> ProcessHeldStep.runForProc(moment, action.processHeld()));
             }
             List<Ref<EntityStore>> aims = aims(moment, action.area());
             runSelf(action, moment, strength, context, healSource);
@@ -155,6 +163,10 @@ final class ProcActions {
                 FactorContext aimContext = own ? context : Procs.context(moment, aim);
                 // The moment's own target is the one a hit the holder dealt lands on; any other aim is not.
                 runAimed(action, about, strength, aimContext, healSource, own ? landing(moment.dealt()) : null);
+                if (action.dotStacks() != null) {
+                    guarded("DotStacks", () -> DotStacksAction.run(about, aim, moment.target(), action.dotStacks(),
+                            aimContext));
+                }
             }
             ProcAction.CounterChange change = action.counter();
             if (change != null) {
@@ -349,7 +361,8 @@ final class ProcActions {
 
     /**
      * The targets an entry's target groups aim at: the moment's target alone with no {@code Area}; with one, each
-     * foe (or ally) in reach, nearest the centre first, held to its {@code Max}.
+     * foe (or ally) in reach, nearest the centre first (allies with {@code MostHurt}: the hurt ones, most hurt first),
+     * held to its {@code Max}.
      */
     @Nonnull
     static List<Ref<EntityStore>> aims(@Nonnull ProcMoment moment, @Nullable ProcAction.Area area) {
@@ -372,10 +385,13 @@ final class ProcActions {
             // One more than Max, so leaving the moment's own target out still reaches Max others; an arc ahead asks
             // every one in reach, since those behind are left out after.
             int ask = area.ahead() ? ProcAction.Area.MAX_CAP : area.max() + (area.skipTarget() ? 1 : 0);
-            // The allies are zc-core's one rule (R859), read through the one walk.
-            List<Ref<EntityStore>> found = area.allies()
-                    ? Nearby.alliesAround(accessor, holder, centre, area.radius(), area.conditions(), now, ask)
-                    : Nearby.foesAround(accessor, holder, centre, area.radius(), area.conditions(), now, ask);
+            // The allies are zc-core's one rule (R859), read through the one walk; MostHurt asks the one "who needs a
+            // heal" read, the hurt ones alone, the most hurt first.
+            List<Ref<EntityStore>> found = !area.allies()
+                    ? Nearby.foesAround(accessor, holder, centre, area.radius(), area.conditions(), now, ask)
+                    : area.mostHurt()
+                    ? Nearby.hurtAlliesAround(accessor, holder, centre, area.radius(), area.conditions(), now, ask, true)
+                    : Nearby.alliesAround(accessor, holder, centre, area.radius(), area.conditions(), now, ask);
             double[] look = area.ahead() ? levelLook(accessor, holder) : null;
             Vector3d from = look == null ? null : Nearby.positionOf(accessor, holder);
             List<Ref<EntityStore>> out = new ArrayList<>(found.size());
@@ -1217,6 +1233,7 @@ final class ProcActions {
             if (other != null && other.isValid()) {
                 context.getMetaStore().putMetaObject(Interaction.TARGET_ENTITY, other);
             }
+            HandUses.aim(context);
         });
     }
 

@@ -77,6 +77,10 @@ public final class ProcAction {
     @Nullable protected TakeShare takeShare;
     @Nullable protected Ground ground;
     @Nullable protected GatherShape gatherShape;
+    @Nullable protected DotStacksAction dotStacks;
+    @Nullable protected SwapBlocksStep swapBlocks;
+    @Nullable protected PullItemsStep pullItems;
+    @Nullable protected ProcessHeldStep processHeld;
 
     public static final BuilderCodec<ProcAction> CODEC = BuilderCodec.builder(ProcAction.class, ProcAction::new)
             .appendInherited(new KeyedCodec<>("Area", Area.CODEC, false),
@@ -216,6 +220,26 @@ public final class ProcAction {
             .documentation("Run a Step gather shape (zc-world's Server/ZiggfreedCommon/GatherShapes, its On Step) "
                     + "for the holder at the same point a Ground goes down: every block through the engine's own "
                     + "break with the holder, so a claim refuses and the break pays as a hand break. Runs once an "
+            .appendInherited(new KeyedCodec<>("DotStacks", DotStacksAction.CODEC, false),
+                    (o, v) -> o.dotStacks = v, o -> o.dotStacks, (o, p) -> o.dotStacks = p.dotStacks)
+            .documentation("Change a damage over time's stacks on the target (with an Area, each one reached): add "
+                    + "or set them, start its time again, or copy the moment's own target's onto them. Runs after "
+                    + "Strike.").add()
+            .appendInherited(new KeyedCodec<>("SwapBlocks", SwapBlocksStep.CODEC, false),
+                    (o, v) -> o.swapBlocks = v, o -> o.swapBlocks, (o, p) -> o.swapBlocks = p.swapBlocks)
+            .documentation("Trade the blocks around the moment's target (or the holder) for another for a while, "
+                    + "then put them back as they were, dropping nothing: water to ice, lava to stone, a passage "
+                    + "through stone. Asked like the holder's own building (the world's rules, a claim, an instance). "
+                    + "Runs once for the entry.").add()
+            .appendInherited(new KeyedCodec<>("PullItems", PullItemsStep.CODEC, false),
+                    (o, v) -> o.pullItems = v, o -> o.pullItems, (o, p) -> o.pullItems = p.pullItems)
+            .documentation("Bring the loose items around the moment's target (or the holder) to the holder, who "
+                    + "picks them up through the game's own pickup: a spell's impact gathering what lies near it. "
+                    + "Runs once for the entry.").add()
+            .appendInherited(new KeyedCodec<>("ProcessHeld", ProcessHeldStep.CODEC, false),
+                    (o, v) -> o.processHeld = v, o -> o.processHeld, (o, p) -> o.processHeld = p.processHeld)
+            .documentation("Run the stack in the holder's hand through a processing bench's own recipe (a furnace's "
+                    + "smelt, a campfire's cook), its input taken and its output handed over. Runs once for the "
                     + "entry.").add()
             .build();
 
@@ -250,6 +274,10 @@ public final class ProcAction {
     @Nullable public TakeShare takeShare() { return takeShare; }
     @Nullable public Ground ground() { return ground; }
     @Nullable public GatherShape gatherShape() { return gatherShape; }
+    @Nullable public DotStacksAction dotStacks() { return dotStacks; }
+    @Nullable public SwapBlocksStep swapBlocks() { return swapBlocks; }
+    @Nullable public PullItemsStep pullItems() { return pullItems; }
+    @Nullable public ProcessHeldStep processHeld() { return processHeld; }
 
     /** Does it name no group at all (an Area alone does nothing)? */
     public boolean isEmpty() {
@@ -378,6 +406,7 @@ public final class ProcAction {
         public FactorFormula share() {
             return share;
         }
+                && dotStacks == null && swapBlocks == null && pullItems == null && processHeld == null;
     }
 
     /**
@@ -669,6 +698,7 @@ public final class ProcAction {
         @Nullable protected Boolean skipTarget;
         @Nullable protected Condition[] conditions;
         @Nullable protected Double arc;
+        @Nullable protected Boolean mostHurt;
 
         public static final BuilderCodec<Area> CODEC = BuilderCodec.builder(Area.class, Area::new)
                 .appendInherited(new KeyedCodec<>("Radius", Codec.DOUBLE, false),
@@ -712,9 +742,25 @@ public final class ProcAction {
                 .documentation("Only those ahead of the holder, within this many degrees across of where they look, "
                         + "level with the ground (120 is a wide cone in front). Every side when unauthored or 360 "
                         + "and more.").add()
+                .appendInherited(new KeyedCodec<>("MostHurt", Codec.BOOLEAN, false),
+                        (o, v) -> o.mostHurt = v, o -> o.mostHurt, (o, p) -> o.mostHurt = p.mostHurt)
+                .metadata(EditorSchema.defaultValue(false))
+                .documentation("With Allies: only the hurt ones (below full health), the most hurt first (the "
+                        + "lowest share of health left, the nearer on a tie), so a Max of 1 heals whoever needs it "
+                        + "most. Read with Allies alone. False when unauthored: the nearest first.").add()
                 .build();
 
         public Area() {
+        }
+
+        /** Does it reach the hurt allies alone, the most hurt first ({@code Allies} with {@code MostHurt})? */
+        public boolean mostHurt() {
+            return Boolean.TRUE.equals(mostHurt);
+        }
+
+        /** Is {@code MostHurt} written true on a reach of foes, where it reads nothing? */
+        public boolean mostHurtOnFoes() {
+            return mostHurt() && !allies();
         }
 
         /** The arc ahead in degrees, held to (0, 360]; 360 reaches every side. */

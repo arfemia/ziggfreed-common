@@ -2,6 +2,7 @@ package com.ziggfreed.common.stats;
 
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -34,8 +35,11 @@ public final class CeilingTags {
     /** The stat tag naming the stat's cap. */
     public static final String TAG = "ZigCeiling";
 
-    /** One stat's cap as read off one loaded asset. */
-    private record Read(@Nonnull EntityStatType asset, double value) {
+    /**
+     * One stat's cap as read off one loaded asset: null when its file names none; {@code named} whether a caller with
+     * a fallback has said so yet for this load.
+     */
+    private record Read(@Nonnull EntityStatType asset, @Nullable Double value, @Nonnull AtomicBoolean named) {
     }
 
     /** By stat id as the caller names it. */
@@ -48,46 +52,68 @@ public final class CeilingTags {
      * The cap {@code statId}'s file names in its {@value #TAG} tag, else {@code fallback}. Any thread; never throws.
      */
     public static double ceilingOf(@Nullable String statId, double fallback) {
-        if (statId == null || statId.isBlank()) {
+        Read read = readOf(statId);
+        if (read == null) {
             return fallback;
+        }
+        if (read.value() == null) {
+            if (read.named().compareAndSet(false, true)) {
+                SafeLog.warn("[stats] the stat '" + statId + "' writes no " + TAG + " tag with a number in its file, so"
+                        + " its cap reads the library's " + fallback);
+            }
+            return fallback;
+        }
+        return read.value();
+    }
+
+    /**
+     * The cap {@code statId}'s file names in its {@value #TAG} tag, or null when it names none (or the server has no
+     * such stat): for a reader that holds a stat at a cap only where its file writes one (an effect family's added
+     * seconds), so a stat with no cap reads whole and nothing is named. Any thread; never throws.
+     */
+    @Nullable
+    public static Double writtenCeiling(@Nullable String statId) {
+        Read read = readOf(statId);
+        return read == null ? null : read.value();
+    }
+
+    /** {@code statId}'s read off its loaded asset, kept until that stat loads again; null when it is not loaded. */
+    @Nullable
+    private static Read readOf(@Nullable String statId) {
+        if (statId == null || statId.isBlank()) {
+            return null;
         }
         int index = StatIndexCache.resolve(statId);
         if (index == StatIndexCache.UNRESOLVED) {
-            return fallback;
+            return null;
         }
         EntityStatType type;
         try {
             type = EntityStatType.getAssetMap().getAsset(index);
         } catch (Throwable t) {
-            return fallback;
+            return null;
         }
         if (type == null) {
-            return fallback;
+            return null;
         }
         Read read = READS.get(statId);
         if (read != null && read.asset() == type) {
-            return read.value();
+            return read;
         }
-        double value = readOff(statId, type, fallback);
-        READS.put(statId, new Read(type, value));
-        return value;
+        Read fresh = new Read(type, readOff(type), new AtomicBoolean());
+        READS.put(statId, fresh);
+        return fresh;
     }
 
-    /** {@code type}'s cap, or {@code fallback} named once for this load of it. */
-    private static double readOff(@Nonnull String statId, @Nonnull EntityStatType type, double fallback) {
-        Double value;
+    /** {@code type}'s cap as its tags name it, or null for none. */
+    @Nullable
+    private static Double readOff(@Nonnull EntityStatType type) {
         try {
             AssetExtraInfo.Data data = EntityStatType.CODEC.getData(type);
-            value = read(data == null ? null : data.getRawTags());
+            return read(data == null ? null : data.getRawTags());
         } catch (Throwable t) {
-            value = null;
+            return null;
         }
-        if (value == null) {
-            SafeLog.warn("[stats] the stat '" + statId + "' writes no " + TAG + " tag with a number in its file, so its"
-                    + " cap reads the library's " + fallback);
-            return fallback;
-        }
-        return value;
     }
 
     /**

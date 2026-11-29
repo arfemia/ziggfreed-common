@@ -9,12 +9,15 @@ import javax.annotation.Nullable;
 import com.hypixel.hytale.common.util.TimeUtil;
 import com.hypixel.hytale.component.ComponentAccessor;
 import com.hypixel.hytale.component.Ref;
+import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.asset.type.gameplay.CombatConfig;
 import com.hypixel.hytale.server.core.asset.type.gameplay.GameplayConfig;
 import com.hypixel.hytale.server.core.entity.damage.DamageDataComponent;
 import com.hypixel.hytale.server.core.modules.time.TimeResource;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.ziggfreed.common.factor.FactorContext;
+import com.ziggfreed.common.factor.FactorContributions;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -24,7 +27,29 @@ import com.ziggfreed.common.util.SafeLog;
  */
 public final class CombatState {
 
+    /**
+     * {@code ziggfreedcommon:in_combat}: 1 while the subject dealt or took a hit within its world's out-of-combat
+     * delay, else 0 (a gate's {@code "Max": 0} keeps a step from a fight: a recall, a rest). Unanswerable with no live
+     * subject. A reading of the subject's own state, so its volatility is the default {@code Moment}.
+     */
+    public static final String FACTOR = "ziggfreedcommon:in_combat";
+
     private CombatState() {
+    }
+
+    /** Claim {@value #FACTOR} process-wide. Once, from setup. */
+    public static void contribute() {
+        FactorContributions.register(FACTOR, "ziggfreedcommon", CombatState::reading);
+    }
+
+    @Nullable
+    static Double reading(@Nonnull FactorContext ctx) {
+        Store<EntityStore> store = ctx.store();
+        Ref<EntityStore> subject = ctx.subject();
+        if (store == null || subject == null || !subject.isValid()) {
+            return null;
+        }
+        return inCombat(store, subject) ? 1.0 : 0.0;
     }
 
     /**

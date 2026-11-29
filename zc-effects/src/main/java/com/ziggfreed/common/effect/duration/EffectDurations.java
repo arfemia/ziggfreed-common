@@ -20,6 +20,7 @@ import com.hypixel.hytale.server.core.modules.entitystats.EntityStatMap;
 import com.hypixel.hytale.server.core.modules.entitystats.EntityStatValue;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.effect.landing.EffectLandings;
+import com.ziggfreed.common.stats.CeilingTags;
 import com.ziggfreed.common.stats.StatIndexCache;
 import com.ziggfreed.common.stats.condition.ControlKinds;
 import com.ziggfreed.common.stats.condition.EffectFamilies;
@@ -182,9 +183,9 @@ public final class EffectDurations {
     }
 
     /**
-     * The length after the rules: {@code remaining} plus {@code addedSeconds}, then less {@code cutPercent} (held to
-     * [0, {@code cutCap}]) of that, never below a tenth of a second, and never past {@code maxSeconds} when that is
-     * above 0. Pure.
+     * The length after the rules: {@code remaining} plus {@code addedSeconds} (a negative amount shortens it: a
+     * talent's "your freezes are shorter"), then less {@code cutPercent} (held to [0, {@code cutCap}]) of that, never
+     * below a tenth of a second, and never past {@code maxSeconds} when that is above 0. Pure.
      */
     public static double lasting(double remaining, double addedSeconds, double cutPercent, double cutCap,
             double maxSeconds) {
@@ -204,6 +205,9 @@ public final class EffectDurations {
         double seconds = Double.isFinite(cutSeconds) ? Math.max(0.0, cutSeconds) : 0.0;
         double cut = Math.min(longer * cap / 100.0, seconds + longer * percent / 100.0);
         double held = Math.max(0.1, longer - cut);
+        double longer = remaining + (Double.isFinite(addedSeconds) ? addedSeconds : 0.0);
+        double cut = Double.isFinite(cutPercent) ? Math.max(0.0, Math.min(Math.max(0.0, cutCap), cutPercent)) : 0.0;
+        double held = Math.max(0.1, longer * (1.0 - cut / 100.0));
         return maxSeconds > 0.0 && Double.isFinite(maxSeconds) ? Math.min(held, Math.max(0.1, maxSeconds)) : held;
     }
 
@@ -312,9 +316,30 @@ public final class EffectDurations {
     }
 
     /**
+     * The seconds {@code owner}'s {@code statId} adds to an effect or a heal over time they give, read as a family's
+     * {@code AddedBy} is: the stat's maximum, held at the cap its file's {@code ZigCeiling} tag names when it writes
+     * one (zc-entity's {@code CeilingTags}), never below 0. For a consumer's own timed thing on a clock of its own
+     * ({@link HealLength}); 0 for no owner, no such stat, or a throw. World thread; never throws.
+     */
+    public static double addedSeconds(@Nonnull ComponentAccessor<EntityStore> accessor,
+            @Nullable Ref<EntityStore> owner, @Nullable String statId) {
+        try {
+            if (owner == null || !owner.isValid() || statId == null) {
+                return 0.0;
+            }
+            EntityStatMap stats = accessor.getComponent(owner, EntityStatMap.getComponentType());
+            return stats == null ? 0.0 : Math.max(0.0, readOnce(stats, statId, new ArrayList<>()));
+        } catch (Throwable t) {
+            warnOnce("reading an added length", t);
+            return 0.0;
+        }
+    }
+
+    /**
      * {@code statId}'s maximum (a family file's stat, so a retired id reads its one successor,
-     * {@code StatIndexCache.resolveCurrent}), 0 for none, or for a stat already in {@code counted}, which it joins: a
-     * rule naming a renamed id and one naming its successor count it once.
+     * {@code StatIndexCache.resolveCurrent}), held at the cap its file's {@code ZigCeiling} tag names when it writes
+     * one, 0 for none, or for a stat already in {@code counted}, which it joins: a rule naming a renamed id and one
+     * naming its successor count it once.
      */
     private static double readOnce(@Nonnull EntityStatMap stats, @Nullable String statId,
             @Nonnull List<Integer> counted) {
@@ -325,7 +350,11 @@ public final class EffectDurations {
         counted.add(index);
         EntityStatValue value = stats.get(index);
         double max = value == null ? 0.0 : value.getMax();
-        return Double.isFinite(max) ? max : 0.0;
+        if (!Double.isFinite(max)) {
+            return 0.0;
+        }
+        Double cap = CeilingTags.writtenCeiling(StatIndexCache.currentId(statId));
+        return cap == null ? max : Math.min(max, cap);
     }
 
     private static void warnOnce(@Nonnull String what, @Nonnull Throwable t) {

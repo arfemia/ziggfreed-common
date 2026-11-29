@@ -386,6 +386,7 @@ public final class Procs {
                 || !comingPasses(proc, moment, accessor) || !blockPasses(proc, moment, accessor)
                 || !thrownPasses(proc, moment, accessor) || !projectilePasses(proc, moment)
                 || !ownPasses(proc, moment)) {
+                || !HandUses.matches(proc.use(), moment, accessor)) {
             return;
         }
         Instant now = ConditionalStats.now(accessor);
@@ -430,6 +431,9 @@ public final class Procs {
             return;
         }
         ProcActions.run(proc, moment.about(target), strength, context);
+        if (moment.trigger() == ProcTrigger.HAND_USE) {
+            HandUses.ran(proc.use());
+        }
         if (cooldown != null && cooldown.seconds() != null) {
             double seconds = evaluate(cooldown.seconds(), context);
             ProcCooldowns.stamp(holderId, def.key(), perTarget ? target : null, nanos, seconds,

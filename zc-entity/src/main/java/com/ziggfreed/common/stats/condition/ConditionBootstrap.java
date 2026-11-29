@@ -10,6 +10,7 @@ import com.hypixel.hytale.server.core.asset.type.entityeffect.config.EntityEffec
 import com.hypixel.hytale.server.core.modules.entity.condition.Condition;
 import com.hypixel.hytale.server.core.plugin.PluginBase;
 import com.ziggfreed.common.entity.CreatureOwners;
+import com.ziggfreed.common.entity.CombatState;
 import com.ziggfreed.common.health.HealthUtil;
 import com.ziggfreed.common.owner.OwnerFileBinding;
 import com.ziggfreed.common.owner.OwnerFileBindings;
@@ -44,6 +45,8 @@ public final class ConditionBootstrap {
             RenamedStats.register();
             var conditions = plugin.getCodecRegistry(Condition.CODEC);
             conditions.register(ZigNightCondition.TYPE_NAME, ZigNightCondition.class, ZigNightCondition.codec());
+            conditions.register(ZigWeatherCondition.TYPE_NAME, ZigWeatherCondition.class,
+                    ZigWeatherCondition.codec());
             conditions.register(ZigFoesNearCondition.TYPE_NAME, ZigFoesNearCondition.class,
                     ZigFoesNearCondition.codec());
             conditions.register(ZigPlayersNearCondition.TYPE_NAME, ZigPlayersNearCondition.class,
@@ -86,6 +89,7 @@ public final class ConditionBootstrap {
             conditions.register(ZigBouncedCondition.TYPE_NAME, ZigBouncedCondition.class, ZigBouncedCondition.codec());
             conditions.register(ZigBlastCondition.TYPE_NAME, ZigBlastCondition.class, ZigBlastCondition.codec());
             StationStatReading.contribute();
+            CombatState.contribute();
             plugin.getEntityStoreRegistry().registerSystem(new ConditionalStatSystems.HolderPass());
             plugin.getEntityStoreRegistry().registerSystem(new ConditionalStatSystems.FirstHitRecord());
             plugin.getEntityStoreRegistry().registerSystem(new ConditionalStatSystems.SwingOrderStamp());

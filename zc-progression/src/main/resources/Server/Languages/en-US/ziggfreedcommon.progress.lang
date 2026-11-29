@@ -144,6 +144,7 @@ factor.best_weapon_item_level = Best weapon item level
 factor.item_stamp_points = Enhancement points
 factor.station_stat = Station bonus
 factor.station_share = Station talents
+factor.in_combat = In a fight
 factor.stat_percent = Stat percent
 factor.stat_percent.of = {0} percent
 factor.currency_spendable = Currency

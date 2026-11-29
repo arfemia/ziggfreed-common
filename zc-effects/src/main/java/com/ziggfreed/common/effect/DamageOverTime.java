@@ -28,15 +28,24 @@ import com.ziggfreed.common.util.SafeLog;
  * <p><b>Stacks.</b> The engine keeps one instance per entity and effect. A repeat while it is on adds one stack,
  * up to the cap, and starts its time again from the full length; each tick then deals {@code perStack} damage a
  * stack, the newest {@code perStack} holding. Whoever repeats it takes over the credit, so two appliers build one
- * shared set of stacks. The count is kept per active instance in a weak table, so an instance that ends drops out
- * on its own, and an instance this did not put on reads as one stack.
+ * shared set of stacks. The count and the cap are kept per active instance in a weak table, so an instance that
+ * ends drops out on its own, and an instance this did not put on reads as one stack of a cap of one.
+ *
+ * <p><b>Reading and changing it.</b> {@link #stacksOf}, {@link #capOf} and {@link #tickDamage} read an instance;
+ * {@link #setStacks} leaves it at a number of stacks (its strength a stack kept, 0 taking it off), {@link #renew}
+ * starts its time again from its full length, and {@link #copyOnto} puts one entity's onto another (its owner, its
+ * strength a stack, its cap and its full length), so a talent can burst, thin, keep or spread one by data.
  *
  * <p>Transient and single-process; world thread only; never throws.
  */
 public final class DamageOverTime {
 
-    /** Each active instance this put on, and its stacks. */
-    private static final Map<ActiveEntityEffect, Integer> STACKS = Collections.synchronizedMap(new WeakHashMap<>());
+    /** The stacks an instance this put on carries, and the most it builds to. */
+    private record Held(int stacks, int cap) {
+    }
+
+    /** Each active instance this put on, and its stacks and cap. */
+    private static final Map<ActiveEntityEffect, Held> STACKS = Collections.synchronizedMap(new WeakHashMap<>());
 
     private static volatile boolean failureWarned;
 
@@ -59,12 +68,10 @@ public final class DamageOverTime {
             if (!target.isValid() || effectId.isBlank() || !(seconds > 0f) || !(perStack > 0f)) {
                 return 0;
             }
-            int index = EntityEffect.getAssetMap().getIndex(effectId);
-            EntityEffect effect = index == Integer.MIN_VALUE ? null : EntityEffect.getAssetMap().getAsset(index);
-            if (effect == null || effect.isInfinite() || effect.getDamageCalculator() == null) {
-                return 0;
-            }
-            EffectControllerComponent ctrl = accessor.getComponent(target, EffectControllerComponent.getComponentType());
+            int index = indexOf(effectId);
+            EntityEffect effect = dealing(index);
+            EffectControllerComponent ctrl = effect == null ? null
+                    : accessor.getComponent(target, EffectControllerComponent.getComponentType());
             if (ctrl == null) {
                 return 0;
             }
@@ -76,34 +83,178 @@ public final class DamageOverTime {
             int stacks = before == null ? 1 : Math.min(cap, stacksOf(before) + 1);
             Ref<EntityStore> credit = owner != null && owner.isValid() && !owner.equals(target) ? owner : null;
             float lasting = EffectDurations.lengthAsLanded(accessor, target, index, credit, seconds);
-            if (!ctrl.addEffect(target, index, effect, lasting, OverlapBehavior.OVERWRITE, accessor, credit)) {
-                return 0;
-            }
-            ActiveEntityEffect active = ctrl.getActiveEffects().get(index);
-            if (active == null) {
-                return 0;
-            }
-            float base = baseDamage(effect.getDamageCalculator(), active.getInitialDuration());
-            if (!(base > 0f)) {
-                return 0;
-            }
-            active.setDamageMultiplier(perStack * stacks / base);
-            STACKS.put(active, stacks);
-            EffectDurations.markLanded(active, lasting);
-            return stacks;
+            return put(accessor, target, ctrl, index, effect, lasting, credit, perStack, stacks, cap);
         } catch (Throwable t) {
-            if (!failureWarned) {
-                failureWarned = true;
-                SafeLog.warn("[dot] putting a damage over time on failed (named once): " + t);
-            }
+            warnOnce(t);
             return 0;
         }
     }
 
     /** The stacks {@code active} carries: what this put on, else one. */
     public static int stacksOf(@Nonnull ActiveEntityEffect active) {
-        Integer held = STACKS.get(active);
-        return held == null ? 1 : Math.max(1, held);
+        Held held = STACKS.get(active);
+        return held == null ? 1 : Math.max(1, held.stacks());
+    }
+
+    /** The most stacks {@code active} builds to: what its last landing here said, else one. */
+    public static int capOf(@Nonnull ActiveEntityEffect active) {
+        Held held = STACKS.get(active);
+        return held == null ? 1 : Math.max(1, held.cap());
+    }
+
+    /**
+     * The damage one tick of {@code active} deals now, before the carrier's resistances and the owner's outgoing
+     * bonuses: its calculator's base ({@link #baseDamage}, at the instance's first length) times the instance's damage
+     * multiplier, which for one this put on is its stacks times its strength a stack. 0 when it deals none.
+     */
+    public static float tickDamage(@Nonnull ActiveEntityEffect active, @Nullable EntityEffect effect) {
+        if (effect == null) {
+            return 0f;
+        }
+        float tick = baseDamage(effect.getDamageCalculator(), active.getInitialDuration()) * active.getDamageMultiplier();
+        return Float.isFinite(tick) ? Math.max(0f, tick) : 0f;
+    }
+
+    /**
+     * The active instance of the damage over time {@code effectId} on {@code carrier}, or null when it is not on, is
+     * unknown, deals no damage of its own, or is infinite.
+     */
+    @Nullable
+    public static ActiveEntityEffect activeOn(@Nonnull ComponentAccessor<EntityStore> accessor,
+            @Nullable Ref<EntityStore> carrier, @Nullable String effectId) {
+        try {
+            if (carrier == null || !carrier.isValid() || effectId == null || effectId.isBlank()) {
+                return null;
+            }
+            int index = indexOf(effectId);
+            if (dealing(index) == null) {
+                return null;
+            }
+            EffectControllerComponent ctrl = accessor.getComponent(carrier, EffectControllerComponent.getComponentType());
+            ActiveEntityEffect active = ctrl == null ? null : ctrl.getActiveEffects().get(index);
+            return active == null || active.isInfinite() ? null : active;
+        } catch (Throwable t) {
+            warnOnce(t);
+            return null;
+        }
+    }
+
+    /**
+     * Leave the damage over time {@code effectId} on {@code carrier} at {@code stacks} (held to its cap), each tick
+     * still dealing its strength a stack; 0 or fewer takes it off. Nothing when it is not on.
+     *
+     * @return the stacks now on (0 when it was taken off or was not on)
+     */
+    public static int setStacks(@Nonnull ComponentAccessor<EntityStore> accessor, @Nonnull Ref<EntityStore> carrier,
+            @Nonnull String effectId, int stacks) {
+        try {
+            ActiveEntityEffect active = activeOn(accessor, carrier, effectId);
+            if (active == null) {
+                return 0;
+            }
+            int index = active.getEntityEffectIndex();
+            if (stacks <= 0) {
+                EffectControllerComponent ctrl = accessor.getComponent(carrier,
+                        EffectControllerComponent.getComponentType());
+                if (ctrl != null) {
+                    ctrl.removeEffect(carrier, index, accessor);
+                }
+                STACKS.remove(active);
+                return 0;
+            }
+            int cap = capOf(active);
+            int now = Math.min(cap, stacks);
+            int was = stacksOf(active);
+            if (now != was) {
+                active.setDamageMultiplier(active.getDamageMultiplier() * now / was);
+            }
+            STACKS.put(active, new Held(now, cap));
+            return now;
+        } catch (Throwable t) {
+            warnOnce(t);
+            return 0;
+        }
+    }
+
+    /**
+     * Start the time of the damage over time {@code effectId} on {@code carrier} again from its full length (the
+     * length it first landed with), its stacks, strength and owner kept. Nothing when it is not on.
+     *
+     * @return whether it was renewed
+     */
+    public static boolean renew(@Nonnull ComponentAccessor<EntityStore> accessor, @Nonnull Ref<EntityStore> carrier,
+            @Nonnull String effectId) {
+        try {
+            ActiveEntityEffect active = activeOn(accessor, carrier, effectId);
+            EffectControllerComponent ctrl = active == null ? null
+                    : accessor.getComponent(carrier, EffectControllerComponent.getComponentType());
+            EntityEffect effect = active == null ? null : dealing(active.getEntityEffectIndex());
+            if (ctrl == null || effect == null) {
+                return false;
+            }
+            float full = active.getInitialDuration();
+            if (!(full > 0f) || !(full > active.getRemainingDuration())) {
+                return false;
+            }
+            // Overwrite keeps the instance (and so its stacks and strength) and sets its time; marked, so the
+            // Duration pass does not read the longer time as a fresh landing and lengthen it again.
+            if (!ctrl.addEffect(carrier, active.getEntityEffectIndex(), effect, full, OverlapBehavior.OVERWRITE,
+                    accessor, active.getOwner())) {
+                return false;
+            }
+            EffectDurations.markLanded(active, full);
+            return true;
+        } catch (Throwable t) {
+            warnOnce(t);
+            return false;
+        }
+    }
+
+    /**
+     * Put the damage over time {@code effectId} that {@code source} carries onto {@code target}: its owner, its
+     * strength a stack, its cap and its full length, carrying {@code carried} stacks (every stack the source has when
+     * null) on top of what the target already holds of it, held to the cap. The ticks are the owner's, as the source's
+     * are. Nothing when the source does not carry it, or the target is the source.
+     *
+     * @return the stacks now on the target, or 0 when nothing landed
+     */
+    public static int copyOnto(@Nonnull ComponentAccessor<EntityStore> accessor, @Nullable Ref<EntityStore> source,
+            @Nonnull Ref<EntityStore> target, @Nonnull String effectId, @Nullable Integer carried) {
+        try {
+            if (!target.isValid() || target.equals(source)) {
+                return 0;
+            }
+            ActiveEntityEffect from = activeOn(accessor, source, effectId);
+            if (from == null) {
+                return 0;
+            }
+            int index = from.getEntityEffectIndex();
+            EntityEffect effect = dealing(index);
+            EffectControllerComponent ctrl = effect == null ? null
+                    : accessor.getComponent(target, EffectControllerComponent.getComponentType());
+            if (ctrl == null) {
+                return 0;
+            }
+            float base = baseDamage(effect.getDamageCalculator(), from.getInitialDuration());
+            int fromStacks = stacksOf(from);
+            float perStack = base > 0f ? from.getDamageMultiplier() * base / fromStacks : 0f;
+            int moving = carried == null ? fromStacks : carried;
+            if (!(perStack > 0f) || moving <= 0) {
+                return 0;
+            }
+            ActiveEntityEffect before = ctrl.getActiveEffects().get(index);
+            if (before != null && before.isInfinite()) {
+                return 0;
+            }
+            int cap = Math.max(capOf(from), before == null ? 1 : capOf(before));
+            int stacks = Math.min(cap, (before == null ? 0 : stacksOf(before)) + moving);
+            Ref<EntityStore> owner = from.getOwner();
+            Ref<EntityStore> credit = owner != null && owner.isValid() && !owner.equals(target) ? owner : null;
+            return put(accessor, target, ctrl, index, effect, from.getInitialDuration(), credit, perStack, stacks, cap);
+        } catch (Throwable t) {
+            warnOnce(t);
+            return 0;
+        }
     }
 
     /**
@@ -118,5 +269,48 @@ public final class DamageOverTime {
         calculator.computeDamageRange(durationSeconds, range);
         float mid = (range[0] + range[1]) / 2f;
         return Float.isFinite(mid) ? Math.max(0f, mid) : 0f;
+    }
+
+    /**
+     * Land (or restart) the instance at {@code lasting} seconds for {@code credit}, at {@code stacks} of
+     * {@code perStack} each, and keep its count. 0 when the engine refused it.
+     */
+    private static int put(@Nonnull ComponentAccessor<EntityStore> accessor, @Nonnull Ref<EntityStore> target,
+            @Nonnull EffectControllerComponent ctrl, int index, @Nonnull EntityEffect effect, float lasting,
+            @Nullable Ref<EntityStore> credit, float perStack, int stacks, int cap) {
+        if (!ctrl.addEffect(target, index, effect, lasting, OverlapBehavior.OVERWRITE, accessor, credit)) {
+            return 0;
+        }
+        ActiveEntityEffect active = ctrl.getActiveEffects().get(index);
+        if (active == null) {
+            return 0;
+        }
+        float base = baseDamage(effect.getDamageCalculator(), active.getInitialDuration());
+        if (!(base > 0f)) {
+            return 0;
+        }
+        active.setDamageMultiplier(perStack * stacks / base);
+        STACKS.put(active, new Held(stacks, cap));
+        EffectDurations.markLanded(active, lasting);
+        return stacks;
+    }
+
+    /** The effect store's index of {@code effectId}, or {@link Integer#MIN_VALUE} when unknown. */
+    private static int indexOf(@Nonnull String effectId) {
+        return EntityEffect.getAssetMap().getIndex(effectId.trim());
+    }
+
+    /** The effect at {@code index} when it deals damage of its own and is timed, else null. */
+    @Nullable
+    private static EntityEffect dealing(int index) {
+        EntityEffect effect = index == Integer.MIN_VALUE ? null : EntityEffect.getAssetMap().getAsset(index);
+        return effect == null || effect.isInfinite() || effect.getDamageCalculator() == null ? null : effect;
+    }
+
+    private static void warnOnce(@Nonnull Throwable t) {
+        if (!failureWarned) {
+            failureWarned = true;
+            SafeLog.warn("[dot] putting or changing a damage over time failed (named once): " + t);
+        }
     }
 }

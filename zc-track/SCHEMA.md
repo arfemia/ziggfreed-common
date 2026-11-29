@@ -943,6 +943,9 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | `Thrown` | [Thrown](#field-procasset-thrown) | `null` | For ThrownLanding: where the creature came down (on another creature, in water); MinAmount asks how far it dropped. For ProjectileMiss: InWater asks whether the projectile landed in water (a fluid whose id holds Water, at the block it came to rest or burst in), and a miss never came down on a creature. For ThrownImpact: what the creature slammed into (another creature or a wall, OnCreature); MinAmount asks how fast. Anywhere when unauthored. |
 | `Projectiles` | array of `string` | `null` | For ProjectileMiss: the projectiles that count, by their asset id, any case, a * matching any run of letters (Spear_* for every thrown spear). A projectile a Projectile interaction spawned (a bomb) answers to the id of the item it was thrown from (Weapon_Bomb*), the engine keeping no other name on it. Every projectile when unauthored. |
 | `OwnHit` | `boolean` | `null` | For a hit the holder takes: true only a hit they dealt themselves (their own blast or fire, which reaches them only while they wear an effect tagged ZigOwnHits or the world's PvP is on, and only HitIncoming hears it), false only one someone or something else dealt. Either when unauthored. |
+| `Thrown` | [Thrown](#field-procasset-thrown) | `null` | For ThrownLanding: where the creature came down (on another creature, in water); MinAmount asks how far it dropped. Anywhere when unauthored. |
+| `Projectiles` | array of `string` | `null` | For ProjectileMiss: the projectiles that count, by their asset id, any case, a * matching any run of letters (Spear_* for every thrown spear). Every projectile when unauthored. |
+| `Use` | [ProcUse](#field-procasset-use) | `null` | For HandUse: which press counts (the use key unless Press names the secondary press), what the hand must hold, and the block or the one it must aim at. A HandUse proc with none never runs. |
 | `Chance` | [FactorFormula](#field-procasset-chance) | `null` | The percent chance it runs when everything else holds, a formula (25 is one time in four), raised by the holder's ProcChance stat. 0 or less never runs. Always when unauthored. |
 | `Strength` | [FactorFormula](#field-procasset-strength) | `null` | What the actions' amounts are multiplied by, a formula (a talent's rank, a stat), raised by the holder's ProcStrength stat. 0 or less: the proc never runs. 1 when unauthored. |
 | `Cooldown` | [Cooldown](#field-procasset-cooldown) | `null` | How long it waits after it runs. No wait when unauthored. |
@@ -1002,6 +1005,17 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | `OnCreature` | `boolean` | `null` | True: only a creature that came down on another (one standing where it landed, never the holder; reach it with an Area around the Target that skips it), or on a ThrownImpact one that slammed into another creature. False: only one that did not (on a ThrownImpact, one that slammed into a wall). Either when unauthored. |
 | `InWater` | `boolean` | `null` | True: only a creature (or, on ProjectileMiss, a projectile) that came down in water. False: only one that landed dry. Either when unauthored. |
 
+<a id="field-procasset-use"></a>
+### ProcAsset.Use
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `Press` | `string` | `null` | The press that counts: Use (the use key) or Secondary. Use when unauthored. |
+| `Hand` | [Hand](#field-procasset-use-hand) | `null` | What the hand must hold: Empty, or Items. Any hand when unauthored. |
+| `Block` | [Block](#field-procasset-use-block) | `null` | The press must aim at a block of these Families or Ids. Written, a press at no such block never runs the proc. |
+| `Entity` | [Entity](#field-procasset-use-entity) | `null` | The press must aim at someone within reach (the moment's target; Target conditions ask more of them), an ally or not by Ally. Written, a press at no one never runs the proc. |
+| `Consume` | `boolean` | `null` | True: a press this proc ran on goes no further, so the game's own use there (a bench opening, a plant harvested) does not happen too. True when unauthored. |
+
 <a id="field-procasset-chance"></a>
 ### ProcAsset.Chance
 
@@ -1059,6 +1073,33 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | `TakeShare` | [TakeShare](#field-procasset-actions-item-takeshare) | `null` | For AllyHitIncoming and HitIncoming: the holder takes the Share of the coming hit themselves, as a hit of its own damage type from whoever dealt it, through the engine's own damage, so their armor, resistances and death all hold (pair it with a Soak of the same Share to move that share off the ally). Never on the holder's own coming hit's share twice. |
 | `Ground` | [Ground](#field-procasset-actions-item-ground) | `null` | Place a ground zone, mine or trap (zc-effects' ZigPlaceGround, a DeployableSpawner) owned by the holder: where a missed projectile came to rest, else where the blast behind the moment's hit went off, else at the target (OnSelf: at the holder). Runs once an entry. |
 | `GatherShape` | [GatherShape](#field-procasset-actions-item-gathershape) | `null` | Run a Step gather shape (zc-world's Server/ZiggfreedCommon/GatherShapes, its On Step) for the holder at the same point a Ground goes down: every block through the engine's own break with the holder, so a claim refuses and the break pays as a hand break. Runs once an entry. |
+| `DotStacks` | [DotStacksAction](#field-procasset-actions-item-dotstacks) | `null` | Change a damage over time's stacks on the target (with an Area, each one reached): add or set them, start its time again, or copy the moment's own target's onto them. Runs after Strike. |
+| `SwapBlocks` | [SwapBlocksStep](#field-procasset-actions-item-swapblocks) | `null` | Trade the blocks around the moment's target (or the holder) for another for a while, then put them back as they were, dropping nothing: water to ice, lava to stone, a passage through stone. Asked like the holder's own building (the world's rules, a claim, an instance). Runs once for the entry. |
+| `PullItems` | [PullItemsStep](#field-procasset-actions-item-pullitems) | `null` | Bring the loose items around the moment's target (or the holder) to the holder, who picks them up through the game's own pickup: a spell's impact gathering what lies near it. Runs once for the entry. |
+| `ProcessHeld` | [ProcessHeldStep](#field-procasset-actions-item-processheld) | `null` | Run the stack in the holder's hand through a processing bench's own recipe (a furnace's smelt, a campfire's cook), its input taken and its output handed over. Runs once for the entry. |
+
+<a id="field-procasset-use-hand"></a>
+#### ProcAsset.Use.Hand
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `Empty` | `boolean` | `null` | True: an empty hand counts. Written alone, only an empty hand counts. |
+| `Items` | array of `string` | `null` | The held items that count, by item id, any case, a * matching any run of letters (Ore_* for every ore; * for any item held). Written beside Empty true, either counts. |
+
+<a id="field-procasset-use-block"></a>
+#### ProcAsset.Use.Block
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `Families` | array of `string` | `null` | Block families (Server/ZiggfreedCommon/BlockFamilies) the block may be of. |
+| `Ids` | array of `string` | `null` | Block ids the block may be, any case, a * matching any run of letters (a state of a block reads under its own id, so Bench_Campfire* takes every state of the campfire). |
+
+<a id="field-procasset-use-entity"></a>
+#### ProcAsset.Use.Entity
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `Ally` | `boolean` | `null` | True: only an ally of the holder (a party member, or any player while PvP is off). False: only someone who is not (a creature, a player they may fight). Anyone when unauthored. |
 
 <a id="field-procasset-chance-factors-item"></a>
 #### ProcAsset.Chance.Factors[]
@@ -1115,6 +1156,7 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | `SkipTarget` | `boolean` | `null` | True: the moment's own target is left out (a splash onto the others). False when unauthored. |
 | `Conditions` | array of `codecMap` | `null` | Entity conditions each one reached must meet. To keep out a foe a talent's control never lands on by its rules, ask ZigControl with the Kind and ByTalent true; to keep bosses and elites out whatever their rules, ZigBossOrElite with Inverse true. None when unauthored. |
 | `Arc` | `double` | `null` | Only those ahead of the holder, within this many degrees across of where they look, level with the ground (120 is a wide cone in front). Every side when unauthored or 360 and more. |
+| `MostHurt` | `boolean` | `null` | With Allies: only the hurt ones (below full health), the most hurt first (the lowest share of health left, the nearer on a tie), so a Max of 1 heals whoever needs it most. Read with Allies alone. False when unauthored: the nearest first. |
 
 <a id="field-procasset-actions-item-light"></a>
 #### ProcAsset.Actions[].Light
@@ -1302,6 +1344,44 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 |---|---|---|---|
 | `Shape` | `string` | `null` | The gather shape run, by id (one whose On is Step). Nothing when unauthored. |
 | `OnSelf` | `boolean` | `null` | True: it runs at the holder's feet, never at a landing, a blast or a target. False when unauthored. |
+<a id="field-procasset-actions-item-dotstacks"></a>
+#### ProcAsset.Actions[].DotStacks
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `Effect` | `string` | `null` | The damage over time whose stacks change, by effect id: one authoring its own DamageCalculator. Nothing changes when unauthored. |
+| `Add` | [FactorFormula](#field-procasset-actions-item-dotstacks-add) | `null` | Stacks added, a formula rounded to whole stacks (negative takes some away), held to its cap. With From, the stacks carried over (every stack the source has when unauthored). Nothing added when unauthored. |
+| `Set` | [FactorFormula](#field-procasset-actions-item-dotstacks-set) | `null` | The stacks it is left at after Add, a formula rounded to whole stacks, held to its cap; 0 or less takes it off. Not read with From. Left as it is when unauthored. |
+| `Renew` | `boolean` | `null` | True: its time starts again from its full length (the length it first landed with), its stacks and owner kept, so it never runs out while this keeps happening. False when unauthored. |
+| `From` | `string` | `null` | Where the damage over time comes from: Target puts the moment's own target's instance onto each one reached. The aim's own instance is changed when unauthored. |
+
+<a id="field-procasset-actions-item-swapblocks"></a>
+#### ProcAsset.Actions[].SwapBlocks
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `Swap` | [BlockSwap](#field-procasset-actions-item-swapblocks-swap) | `null` | What the swap takes (Fluids, Families), what it puts in their place (To) and how far around its centre it reaches (Radius, Down, Up, Max). Nothing is swapped when unauthored. |
+| `Seconds` | [FactorFormula](#field-procasset-actions-item-swapblocks-seconds) | `null` | How long the cells stay swapped before they come back as they were, a formula, in seconds, never past 120 (a talent's rank may lengthen it). Not scaled by the proc's strength. 6 when unauthored. |
+| `Around` | `string` | `null` | Where the swap is centred, for a proc. Target when unauthored; a held effect's group is always centred on its holder. |
+| `InInstances` | `boolean` | `null` | True: it may swap in an instance world (a dungeon, an event run). False when unauthored: nothing is swapped there. |
+
+<a id="field-procasset-actions-item-pullitems"></a>
+#### ProcAsset.Actions[].PullItems
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `Radius` | [FactorFormula](#field-procasset-actions-item-pullitems-radius) | `null` | How far around its centre loose items are pulled, in blocks, a formula (a talent's rank or a stat may widen it), never past 24. 4 when unauthored. |
+| `Max` | `integer` | `null` | The most items one pull moves, the nearest first, never past 64. 16 when unauthored. |
+| `Around` | `string` | `null` | Where the pull is centred, for a proc. Target when unauthored; a held effect's group is always centred on its holder. |
+| `Items` | array of `string` | `null` | Only these items, by item id, any case, a * matching any run of letters (Ingredient_*_Essence). Every item when unauthored. |
+
+<a id="field-procasset-actions-item-processheld"></a>
+#### ProcAsset.Actions[].ProcessHeld
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `Benches` | array of `string` | `null` | The processing benches whose recipes the held stack runs through, by the bench id their recipes name (Furnace, Campfire), any case, the first that has a recipe for it winning. Nothing processed when unauthored. |
+| `Batches` | `integer` | `null` | How many times the recipe runs at most, as the stack holds inputs for (never past 64). 1 when unauthored. |
 
 <a id="field-procasset-cooldown-seconds-factors-item"></a>
 ##### ProcAsset.Cooldown.Seconds.Factors[]
@@ -1511,6 +1591,8 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 
 <a id="field-procasset-actions-item-giveback-delay"></a>
 ##### ProcAsset.Actions[].GiveBack.Delay
+<a id="field-procasset-actions-item-dotstacks-add"></a>
+##### ProcAsset.Actions[].DotStacks.Add
 
 | Key | Type | Default | Documentation |
 |---|---|---|---|
@@ -1528,6 +1610,11 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 
 <a id="field-procasset-actions-item-delayattack-seconds"></a>
 ##### ProcAsset.Actions[].DelayAttack.Seconds
+| `Factors` | array of [Term](#field-procasset-actions-item-dotstacks-add-factors-item) | `null` | The weighted readings added to Base. A term whose factor cannot be answered contributes 0, so an optional bonus from an absent mod costs only that bonus. |
+| `Clamp` | [Clamp](#field-procasset-actions-item-dotstacks-add-clamp) | `null` | Inclusive bounds applied to the finished sum. Author Min as the floor the value may never fall through, whatever is missing. |
+
+<a id="field-procasset-actions-item-dotstacks-set"></a>
+##### ProcAsset.Actions[].DotStacks.Set
 
 | Key | Type | Default | Documentation |
 |---|---|---|---|
@@ -1537,6 +1624,25 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 
 <a id="field-procasset-actions-item-forget-seconds"></a>
 ##### ProcAsset.Actions[].Forget.Seconds
+| `Factors` | array of [Term](#field-procasset-actions-item-dotstacks-set-factors-item) | `null` | The weighted readings added to Base. A term whose factor cannot be answered contributes 0, so an optional bonus from an absent mod costs only that bonus. |
+| `Clamp` | [Clamp](#field-procasset-actions-item-dotstacks-set-clamp) | `null` | Inclusive bounds applied to the finished sum. Author Min as the floor the value may never fall through, whatever is missing. |
+
+<a id="field-procasset-actions-item-swapblocks-swap"></a>
+##### ProcAsset.Actions[].SwapBlocks.Swap
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `Fluids` | array of `string` | `null` | Fluids a cell may hold to be swapped, by fluid id as a name pattern ("Water*" takes Water, Water_Source and Water_Finite; "Lava*" the lava). Only a cell whose block is air is read this way. Case is ignored. None when unauthored. |
+| `Families` | array of `string` | `null` | Block families (Server/ZiggfreedCommon/BlockFamilies) by id: a cell whose block is in one of them is swapped, but only a full solid block (never a chest, a door, a plant or a slab). Case is ignored. None when unauthored. |
+| `To` | `string` | `null` | The block put in each cell taken, by block id; Empty opens the cell (a passage). Empty when unauthored. |
+| `Surface` | `boolean` | `null` | True: only a cell with no fluid in the cell above it is taken (the top of a pool, never the water under it). False when unauthored. |
+| `Radius` | `double` | `null` | How far from the centre's column, on the level, a cell's middle may lie, in blocks, never past 4 (0: the centre's column alone). 1 when unauthored. |
+| `Down` | `integer` | `null` | How many layers below the centre's own cell are reached too, never past 4 (1: the ground under someone's feet). 0 when unauthored. |
+| `Up` | `integer` | `null` | How many layers above the centre's own cell are reached too, never past 4 (1: a passage two blocks tall). 0 when unauthored. |
+| `Max` | `integer` | `null` | The most cells one swap changes, nearest the centre first, never past 64. 9 when unauthored. |
+
+<a id="field-procasset-actions-item-swapblocks-seconds"></a>
+##### ProcAsset.Actions[].SwapBlocks.Seconds
 
 | Key | Type | Default | Documentation |
 |---|---|---|---|
@@ -1546,6 +1652,11 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 
 <a id="field-procasset-actions-item-takeshare-share"></a>
 ##### ProcAsset.Actions[].TakeShare.Share
+| `Factors` | array of [Term](#field-procasset-actions-item-swapblocks-seconds-factors-item) | `null` | The weighted readings added to Base. A term whose factor cannot be answered contributes 0, so an optional bonus from an absent mod costs only that bonus. |
+| `Clamp` | [Clamp](#field-procasset-actions-item-swapblocks-seconds-clamp) | `null` | Inclusive bounds applied to the finished sum. Author Min as the floor the value may never fall through, whatever is missing. |
+
+<a id="field-procasset-actions-item-pullitems-radius"></a>
+##### ProcAsset.Actions[].PullItems.Radius
 
 | Key | Type | Default | Documentation |
 |---|---|---|---|
@@ -1586,6 +1697,8 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 |---|---|---|---|
 | `Min` | `double` | `null` | Inclusive floor: a result below this is raised to it. Omit for no floor. |
 | `Max` | `double` | `null` | Inclusive ceiling: a result above this is lowered to it. Omit for no ceiling. |
+| `Factors` | array of [Term](#field-procasset-actions-item-pullitems-radius-factors-item) | `null` | The weighted readings added to Base. A term whose factor cannot be answered contributes 0, so an optional bonus from an absent mod costs only that bonus. |
+| `Clamp` | [Clamp](#field-procasset-actions-item-pullitems-radius-clamp) | `null` | Inclusive bounds applied to the finished sum. Author Min as the floor the value may never fall through, whatever is missing. |
 
 <a id="field-procasset-actions-item-applyeffect-duration-factors-item"></a>
 ###### ProcAsset.Actions[].ApplyEffect.Duration.Factors[]
@@ -1895,6 +2008,8 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 
 <a id="field-procasset-actions-item-giveback-delay-factors-item"></a>
 ###### ProcAsset.Actions[].GiveBack.Delay.Factors[]
+<a id="field-procasset-actions-item-dotstacks-add-factors-item"></a>
+###### ProcAsset.Actions[].DotStacks.Add.Factors[]
 
 | Key | Type | Default | Documentation |
 |---|---|---|---|
@@ -1904,6 +2019,8 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 
 <a id="field-procasset-actions-item-giveback-delay-clamp"></a>
 ###### ProcAsset.Actions[].GiveBack.Delay.Clamp
+<a id="field-procasset-actions-item-dotstacks-add-clamp"></a>
+###### ProcAsset.Actions[].DotStacks.Add.Clamp
 
 | Key | Type | Default | Documentation |
 |---|---|---|---|
@@ -1928,6 +2045,8 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 
 <a id="field-procasset-actions-item-delayattack-seconds-factors-item"></a>
 ###### ProcAsset.Actions[].DelayAttack.Seconds.Factors[]
+<a id="field-procasset-actions-item-dotstacks-set-factors-item"></a>
+###### ProcAsset.Actions[].DotStacks.Set.Factors[]
 
 | Key | Type | Default | Documentation |
 |---|---|---|---|
@@ -1937,6 +2056,8 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 
 <a id="field-procasset-actions-item-delayattack-seconds-clamp"></a>
 ###### ProcAsset.Actions[].DelayAttack.Seconds.Clamp
+<a id="field-procasset-actions-item-dotstacks-set-clamp"></a>
+###### ProcAsset.Actions[].DotStacks.Set.Clamp
 
 | Key | Type | Default | Documentation |
 |---|---|---|---|
@@ -1945,6 +2066,8 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 
 <a id="field-procasset-actions-item-forget-seconds-factors-item"></a>
 ###### ProcAsset.Actions[].Forget.Seconds.Factors[]
+<a id="field-procasset-actions-item-swapblocks-seconds-factors-item"></a>
+###### ProcAsset.Actions[].SwapBlocks.Seconds.Factors[]
 
 | Key | Type | Default | Documentation |
 |---|---|---|---|
@@ -1954,6 +2077,8 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 
 <a id="field-procasset-actions-item-forget-seconds-clamp"></a>
 ###### ProcAsset.Actions[].Forget.Seconds.Clamp
+<a id="field-procasset-actions-item-swapblocks-seconds-clamp"></a>
+###### ProcAsset.Actions[].SwapBlocks.Seconds.Clamp
 
 | Key | Type | Default | Documentation |
 |---|---|---|---|
@@ -1962,6 +2087,8 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 
 <a id="field-procasset-actions-item-takeshare-share-factors-item"></a>
 ###### ProcAsset.Actions[].TakeShare.Share.Factors[]
+<a id="field-procasset-actions-item-pullitems-radius-factors-item"></a>
+###### ProcAsset.Actions[].PullItems.Radius.Factors[]
 
 | Key | Type | Default | Documentation |
 |---|---|---|---|
@@ -1971,6 +2098,8 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 
 <a id="field-procasset-actions-item-takeshare-share-clamp"></a>
 ###### ProcAsset.Actions[].TakeShare.Share.Clamp
+<a id="field-procasset-actions-item-pullitems-radius-clamp"></a>
+###### ProcAsset.Actions[].PullItems.Radius.Clamp
 
 | Key | Type | Default | Documentation |
 |---|---|---|---|

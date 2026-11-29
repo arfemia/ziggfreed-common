@@ -115,6 +115,14 @@ final class HeldEffects {
                     lightReached.addAll(reached);
                 }
             }
+            if (on && file.swapBlocks() != null) {
+                // Each pass re-asks the cells around the holder's feet: one already swapped is topped up, one they
+                // left comes back when its time runs out.
+                SwapBlocksStep.runHeld(accessor, holder, file.swapBlocks(), context);
+            }
+            if (on && file.pullItems() != null) {
+                PullItemsStep.runHeld(accessor, holder, file.pullItems(), context);
+            }
         }
         Lights.settle(accessor, holder, light, lightReached, reachLight, nanos);
         for (Map.Entry<String, Boolean> entry : wanted.entrySet()) {
