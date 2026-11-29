@@ -12,6 +12,7 @@ import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.protocol.packets.interface_.CustomPageLifetime;
 import com.hypixel.hytale.protocol.packets.interface_.CustomUIEventBindingType;
 import com.hypixel.hytale.protocol.packets.interface_.Page;
+import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.ui.builder.EventData;
 import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
@@ -25,18 +26,17 @@ import com.ziggfreed.common.reputation.ReputationLadder;
 import com.ziggfreed.common.reputation.ReputationRuntime;
 import com.ziggfreed.common.reputation.ReputationService;
 import com.ziggfreed.common.reputation.ReputationText;
-import com.ziggfreed.common.ui.kit.ActionSlot;
-import com.ziggfreed.common.ui.kit.DetailBindings;
-import com.ziggfreed.common.ui.kit.DetailBlock;
-import com.ziggfreed.common.ui.kit.DetailLine;
 import com.ziggfreed.common.ui.kit.DetailPainter;
-import com.ziggfreed.common.ui.kit.DetailToggle;
 import com.ziggfreed.common.ui.kit.EmptyStatePainter;
 import com.ziggfreed.common.ui.kit.LedgerBindings;
 import com.ziggfreed.common.ui.kit.LedgerPainter;
 import com.ziggfreed.common.ui.kit.LedgerRow;
 import com.ziggfreed.common.ui.kit.LedgerSection;
+import com.ziggfreed.common.ui.kit.RoadBindings;
+import com.ziggfreed.common.ui.kit.RoadEntry;
+import com.ziggfreed.common.ui.kit.RoadPainter;
 import com.ziggfreed.common.ui.kit.RowSize;
+import com.ziggfreed.common.ui.icon.IconRenderer;
 import com.ziggfreed.common.ui.menu.MenuFrame;
 import com.ziggfreed.common.ui.menu.MenuRail;
 import com.ziggfreed.common.ui.menu.MenuSlot;
@@ -50,10 +50,10 @@ import com.ziggfreed.common.util.SafeLog;
 
 /**
  * Reputation: every reputation the player has met on the left (the kit's list), the one being read on the
- * right (the kit's reading page). It paints {@link ReputationView} and decides nothing. Picking a row reopens
+ * right (its head, a road of its ranks and what lies beside it). It paints {@link ReputationView} and decides nothing. Picking a row reopens
  * the page, so every build is a full one. It sits in the shared menu frame with the Reputation tab selected on
- * the rail; what its document must declare is {@link ReputationPageLayout}'s. The reading page's gold Collect
- * button, shown while Beyond payouts wait, hands the press to {@link ReputationBeyond#collect} and reopens the
+ * the rail; what its document must declare is {@link ReputationPageLayout}'s. The road's gold Collect
+ * button, shown on the row past the top rank while Beyond payouts wait, hands the press to {@link ReputationBeyond#collect} and reopens the
  * page with a toast saying how it went. Every {@code handleDataEvent} exit opens a page, closes this one, or
  * sends an empty answer (a rail click nothing opened for, an event with no player behind it), so the client is
  * never left waiting.
@@ -63,6 +63,7 @@ public final class ReputationPage extends ToastablePage<ReputationEventData> {
     static final String PAGE_TEMPLATE = "Pages/ZigReputationPage.ui";
     static final String LIST = "#ReputationList";
     static final String DETAIL = "#Page";
+    static final String ROAD = "#Road";
     static final String EMPTY = "#ReputationEmpty";
 
     /** A row's click picks it; the one section never folds and never caps short. */
@@ -83,15 +84,15 @@ public final class ReputationPage extends ToastablePage<ReputationEventData> {
         }
     };
 
-    /** The reading page opens nothing: no line is selectable and there is no toggle. */
-    private static final DetailBindings DETAIL_BINDINGS = new DetailBindings() {
+    /** The road's one action is Collect, on the row past the top rank; a rank row opens nothing. */
+    private static final RoadBindings ROAD_BINDINGS = new RoadBindings() {
         @Override
-        public EventData line(DetailBlock b, DetailLine l) {
-            return null;
+        public EventData action(RoadEntry.Level row) {
+            return EventData.of("Action", ReputationView.ACTION_COLLECT);
         }
 
         @Override
-        public EventData toggle(DetailToggle t) {
+        public EventData decade(RoadEntry.Decade decade) {
             return null;
         }
     };
@@ -124,10 +125,6 @@ public final class ReputationPage extends ToastablePage<ReputationEventData> {
             @Nonnull UIEventBuilder events, @Nonnull Store<EntityStore> store) {
         ZigMenu.appendThemed(cmd, PAGE_TEMPLATE, MenuFrame.RAIL, "#RightPanel");
         events.addEventBinding(CustomUIEventBindingType.Activating, "#CloseButton", EventData.of("Action", "close"));
-        // The action bar's buttons are live elements, bound once per build; only Collect is ever shown.
-        DetailPainter.bindActionsOnce(events, DETAIL,
-                slot -> slot == ActionSlot.PRIMARY ? EventData.of("Action", ReputationView.ACTION_COLLECT) : null,
-                null);
         cmd.set("#ReputationTitle.TextSpans", ReputationText.line("page.title"));
         cmd.set("#ReputationLead.TextSpans", ReputationText.line("page.lead"));
         // The shared menu's rail, the Reputation tab selected; painted before the empty-list early return.
@@ -147,14 +144,40 @@ public final class ReputationPage extends ToastablePage<ReputationEventData> {
         try {
             LedgerPainter.paint(cmd, events, LIST, ReputationView.ledger(rows, ladders), Set.of(), selected, ROWS,
                     RowSize.STANDARD, playerRef);
-            DetailPainter.paint(cmd, events, DETAIL,
-                    ReputationView.detail(row, ladders.apply(row.reputation()), gated(),
-                            owed(store, ref, row.reputation()), wornGain(store, ref, row.reputation())),
-                    DETAIL_BINDINGS, playerRef);
+            paintReading(cmd, events, row, ladders.apply(row.reputation()), store, ref);
         } catch (Throwable t) {
             // build() must not throw: a reading that fails leaves the page as far as it got.
             SafeLog.warn("[reputation] the page could not paint " + row.id(), t);
         }
+    }
+
+    /**
+     * The reading page of {@code row}: its head (picture, name under the gold mask, rank in its standing's colour,
+     * the bar and the words over it), the road of its ranks, and the column beside it (the description, how to earn
+     * it, the numbers behind the standing).
+     */
+    private void paintReading(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
+            @Nonnull ReputationView.Row row, @Nonnull ReputationLadder ladder, @Nonnull Store<EntityStore> store,
+            @Nonnull Ref<EntityStore> ref) {
+        ReputationDef def = row.reputation();
+        IconRenderer.applyPlainIcon(cmd, "#RepPic", def.icon(), null);
+        cmd.set("#RepName.TextSpans", ReputationText.name(def));
+        cmd.set("#RepRank.TextSpans", ReputationText.line("detail.rank", ReputationText.rankName(def, row.standing().rank())));
+        cmd.set("#RepRank.Style.TextColor", ReputationView.tone(ladder, def, row.standing().rank()).textHex());
+        cmd.set("#RepBar #Bar.Value", ReputationView.bar(row).fraction());
+        cmd.set("#RepProgress.TextSpans", ReputationView.progressLabel(row));
+        RoadPainter.paint(cmd, events, ROAD, ReputationView.road(row, ladder, gated(), owed(store, ref, def)),
+                ROAD_BINDINGS, playerRef);
+        Message description = ReputationText.description(def);
+        cmd.set("#RepDesc.Visible", description != null);
+        if (description != null) {
+            cmd.set("#RepDesc.TextSpans", description);
+        }
+        cmd.set("#EarnHead.TextSpans", ReputationText.line("block.earn"));
+        DetailPainter.lines(cmd, events, "#EarnLines", ReputationView.earnWithGear(def, wornGain(store, ref, def)),
+                line -> null);
+        cmd.set("#StandingHead.TextSpans", ReputationText.line("block.standing"));
+        DetailPainter.lines(cmd, events, "#StandingLines", ReputationView.standingLines(row.standing()), line -> null);
     }
 
     @Override

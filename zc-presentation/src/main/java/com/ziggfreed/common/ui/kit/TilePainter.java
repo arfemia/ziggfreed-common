@@ -88,7 +88,8 @@ public final class TilePainter {
     /**
      * Category tiles into {@code grid}: picture, name, count, bar, the check and complete style when complete (the
      * completion ring while underway), the pill, the accent strip (clamped to the row contrast floor), the "new"
-     * mark; each tile bound to {@code binding}'s answer (null leaves it unbound).
+     * mark, the scrim over a dimmed picture, the count line in its tone's ink and the hover tooltip; each tile bound to
+     * {@code binding}'s answer (null leaves it unbound).
      */
     public static void collection(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events, @Nonnull String grid,
             @Nonnull List<CollectionTile> tiles, @Nonnull Function<CollectionTile, EventData> binding) {
@@ -125,6 +126,13 @@ public final class TilePainter {
                 UiRetint.fill(cmd, t + " #AccentStrip", ZigTokens.clampAccent(accent));
             }
             cmd.set(t + " #New.Visible", tile.unseen());
+            cmd.set(t + " #Scrim.Visible", tile.dimmed());
+            if (tile.countTone() != null) {
+                cmd.set(t + " #Count.Style.TextColor", tile.countTone().textHex());
+            }
+            if (tile.tooltip() != null) {
+                KitPaint.tooltip(cmd, t, tile.tooltip());
+            }
             EventData data = binding.apply(tile);
             if (data != null) {
                 events.addEventBinding(CustomUIEventBindingType.Activating, t, data);

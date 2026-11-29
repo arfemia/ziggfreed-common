@@ -1,6 +1,7 @@
 $C = "../Common.ui";
 $F = "../Common/ZigFrames.ui";
 $ZX = "../Common/ZigText.ui";
+$ZK = "../Common/ZigTokens.ui";
 $ZW = "../Common/ZigKit.ui";
 
 // The Reputation page (com.ziggfreed.common.reputation.page.ReputationPage): every reputation the player
@@ -15,11 +16,12 @@ $ZW = "../Common/ZigKit.ui";
 // standing's colour). Its width is ReputationPageLayout.LIST_WIDTH, a third of MenuFrame.BODY_WIDTH (a document
 // cannot read a Java constant, so ReputationPageDocumentTest holds the two together).
 //
-// RIGHT (#RightPanel): the bordered card the reading page fills, after a gutter. #Page is the kit's
-// @ZigDetailPage, painted by DetailPainter: the picture, the name and the rank pill, the standing on its bar,
-// the description whole, then the blocks (how to earn it, the ranks with what each opens, past the top, the
-// numbers). #ReputationEmpty takes its place when the player has met nobody. Picking a row reopens the page,
-// so every build is a full one.
+// RIGHT (#RightPanel): the bordered card the reading page fills, after a gutter. #Page holds the reputation's
+// head (#RepHead: its picture, its name under the gold mask, its rank in the standing's colour, its bar and the
+// words over it) and, under it, #RepBody: #Road, where the kit's RoadPainter lays the ranks top rank first (a
+// road with no number column) and what it pays past the top, and #RepSide, the column beside it: the description,
+// how to earn it and the numbers behind the standing, as the kit's detail lines. #ReputationEmpty takes #Page's
+// place when the player has met nobody. Picking a row reopens the page, so every build is a full one.
 //
 // Shipped once in ziggfreed-common; neutral Zig* ids. Smoke-test in-game.
 
@@ -61,8 +63,100 @@ $F.@ZigMenuFrame {
       LayoutMode: Top;
       Background: (TexturePath: "../Common/ContainerPanelPatch.png", Border: 4);
 
-      $ZW.@ZigDetailPage #Page {
+      Group #Page {
         FlexWeight: 1;
+        LayoutMode: Top;
+        Padding: (Full: $ZK.@ZigSpace4);
+
+        Group #RepHead {
+          LayoutMode: Left;
+          Anchor: (Height: 56, Bottom: $ZK.@ZigSpace2);
+
+          $ZW.@ZigPicture #RepPic {
+            @Size = 48;
+            @Anchor = (Right: $ZK.@ZigSpace3);
+          }
+
+          Group #RepHeadText {
+            FlexWeight: 1;
+            LayoutMode: Top;
+
+            Group #RepNameRow {
+              LayoutMode: Left;
+              Anchor: (Height: 36);
+
+              Label #RepName {
+                FlexWeight: 1;
+                Text: "";
+                Style: (...$ZX.@ZigDisplayTitleStyle, HorizontalAlignment: Start);
+                MaskTexturePath: $C.@TextHighlightGradientMask;
+              }
+            }
+
+            Label #RepRank {
+              Anchor: (Height: 20);
+              Text: "";
+              Style: (...$ZX.@ZigBodyStyle, RenderBold: true);
+            }
+          }
+        }
+
+        $ZW.@ZigProgressBar #RepBar {
+          @Height = 6;
+          @Anchor = (Bottom: $ZK.@ZigSpace1);
+        }
+
+        Label #RepProgress {
+          Anchor: (Height: 20, Bottom: $ZK.@ZigSpace3);
+          Text: "";
+          Style: (...$ZX.@ZigCaptionStyle, Wrap: true, WrapMaxLines: 1);
+        }
+
+        Group #RepBody {
+          FlexWeight: 1;
+          LayoutMode: Left;
+
+          Group #Road {
+            FlexWeight: 1;
+            LayoutMode: TopScrolling;
+            ScrollbarStyle: $C.@DefaultScrollbarStyle;
+            Padding: (Right: 8);
+          }
+
+          Group #RepSide {
+            Anchor: (Width: 280, Left: $ZK.@ZigSpace3);
+            LayoutMode: TopScrolling;
+            ScrollbarStyle: $C.@DefaultScrollbarStyle;
+            Padding: (Right: 8);
+
+            Label #RepDesc {
+              Text: "";
+              Anchor: (Bottom: $ZK.@ZigSpace3);
+              Style: (...$ZX.@ZigBodyStyle, VerticalAlignment: Start, Wrap: true);
+            }
+
+            Label #EarnHead {
+              Text: "";
+              Anchor: (Height: 24, Bottom: $ZK.@ZigSpace1);
+              Style: $ZX.@ZigSectionLabelStyle;
+            }
+
+            Group #EarnLines {
+              LayoutMode: Top;
+              Anchor: (Bottom: $ZK.@ZigSpace3);
+            }
+
+            Label #StandingHead {
+              Text: "";
+              Anchor: (Height: 24, Bottom: $ZK.@ZigSpace1);
+              Style: $ZX.@ZigSectionLabelStyle;
+            }
+
+            Group #StandingLines {
+              LayoutMode: Top;
+            }
+          }
+        }
       }
 
       $ZW.@ZigEmptyState #ReputationEmpty {

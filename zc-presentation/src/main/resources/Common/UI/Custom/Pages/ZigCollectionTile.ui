@@ -19,7 +19,9 @@ $ZW = "../Common/ZigKit.ui";
 //   #Ring         the completion ring (vanilla's CircularProgressBar) while the category is underway; a
 //                 complete tile shows #Check in the same corner instead
 //   #AccentStrip  the category's colour along the top edge
-// The overlays ship hidden and none carries a tooltip, so a click anywhere reaches the tile.
+//   #Scrim        the veil over the 40px picture of a thing the player does not have yet
+// The overlays ship hidden and carry no tooltip of their own (the tile's, when it has one, is the button's), so a
+// click anywhere reaches the tile.
 
 Group #ZigCollectionTile {
   Anchor: (Width: 196, Height: 128, Right: $ZK.@ZigSpace2, Bottom: $ZK.@ZigSpace2);
@@ -28,6 +30,7 @@ Group #ZigCollectionTile {
     Anchor: (Full: 0);
     LayoutMode: Full;
     Style: $ZS.@ZigTileStyle;
+    TextTooltipStyle: $C.@DefaultTextTooltipStyle;
 
     Group #TileBody {
       Anchor: (Full: 0);
@@ -80,6 +83,12 @@ Group #ZigCollectionTile {
     Group #AccentStrip {
       Anchor: (Left: 0, Top: 0, Width: 196, Height: 4);
       Background: (Color: $ZK.@ZigAccent);
+      Visible: false;
+    }
+
+    Group #Scrim {
+      Anchor: (Left: $ZK.@ZigSpace3, Top: $ZK.@ZigSpace3, Width: $ZK.@ZigPicTile, Height: $ZK.@ZigPicTile);
+      Background: (Color: $ZK.@ZigVeilDim);
       Visible: false;
     }
 

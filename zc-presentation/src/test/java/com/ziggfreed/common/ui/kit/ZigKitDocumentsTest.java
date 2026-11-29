@@ -323,6 +323,7 @@ class ZigKitDocumentsTest {
         assertEquals("$C.@CircularProgressBar", type(tile, "#Ring"));
         assertHidden(tile, "#Ring");
         assertHidden(tile, "#AccentStrip");
+        assertHidden(tile, "#Scrim");
         assertEquals(4, size(leaf(property(block(tile, "#AccentStrip"), "Anchor"), "Height")));
         assertEquals(1, count(ui, "\\bButton\\s+#"), "the tile is the one button");
     }

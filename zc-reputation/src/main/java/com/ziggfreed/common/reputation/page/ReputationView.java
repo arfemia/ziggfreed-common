@@ -25,17 +25,18 @@ import com.ziggfreed.common.reputation.asset.ReputationAsset;
 import com.ziggfreed.common.ui.kit.ActionLook;
 import com.ziggfreed.common.ui.kit.ActionSlot;
 import com.ziggfreed.common.ui.kit.DetailAction;
-import com.ziggfreed.common.ui.kit.DetailBlock;
 import com.ziggfreed.common.ui.kit.DetailLine;
-import com.ziggfreed.common.ui.kit.DetailView;
 import com.ziggfreed.common.ui.kit.EmptyState;
 import com.ziggfreed.common.ui.kit.LedgerModel;
 import com.ziggfreed.common.ui.kit.LedgerRow;
 import com.ziggfreed.common.ui.kit.LedgerSection;
 import com.ziggfreed.common.ui.kit.Mark;
+import com.ziggfreed.common.ui.kit.PaySlot;
 import com.ziggfreed.common.ui.kit.Picture;
-import com.ziggfreed.common.ui.kit.Pill;
 import com.ziggfreed.common.ui.kit.Progress;
+import com.ziggfreed.common.ui.kit.RoadEntry;
+import com.ziggfreed.common.ui.kit.RoadModel;
+import com.ziggfreed.common.ui.kit.RoadPainter;
 import com.ziggfreed.common.ui.kit.Tick;
 import com.ziggfreed.common.ui.kit.Tone;
 import com.ziggfreed.common.util.SafeLog;
@@ -43,22 +44,20 @@ import com.ziggfreed.common.util.SafeLog;
 /**
  * What the Reputation page shows, decided where a test can reach it: one row per met reputation (in the
  * service's page order) with its rank, its bar and what comes next; which row is read; and the reading page of
- * the one picked (its standing on a bar, its description whole, how to earn it and how much worn gear moves
- * each gain, every rank with what each opens, what it pays past the top and how much of that waits to be
- * collected, and the numbers behind the standing). The page paints this and decides nothing.
+ * the one picked: its standing on a bar, a road of its ranks (the kit's road with no number column, top rank on
+ * top, what each opens, and what it pays past the top with the Collect button while payouts wait), and beside it
+ * how to earn it (with how much worn gear moves each gain) and the numbers behind the standing. The page paints
+ * this and decides nothing.
  */
 public final class ReputationView {
 
     /** The list's one section. */
     static final String SECTION = "known";
 
-    /** The detail's blocks, in the order they read. */
-    static final String BLOCK_EARN = "earn";
-    static final String BLOCK_RANKS = "ranks";
-    static final String BLOCK_BEYOND = "beyond";
-    static final String BLOCK_STANDING = "standing";
+    /** The road's row past the top rank: what the reputation pays there. */
+    static final String BEYOND_ID = "beyond";
 
-    /** The page's own id for the Collect press, on the action bar's primary button. */
+    /** The page's own id for the Collect press, on the road's Beyond row. */
     public static final String ACTION_COLLECT = "collect";
 
     /**
@@ -203,61 +202,126 @@ public final class ReputationView {
     // ==================== the reading page ====================
 
     /**
-     * The reading page of {@code row}: {@code ladder} is that reputation's own
-     * ({@link ReputationService#ladderFor}), never the shared one, and {@code gated} is every gated entry this
-     * server lists.
+     * The road the reading page draws, top first: past the top rank, what the reputation pays (when it pays any),
+     * then every rank from the top down to where this reputation starts (or lower, where the player stands below
+     * it). {@code ladder} is that reputation's own ({@link ReputationService#ladderFor}), never the shared one, and
+     * {@code gated} is every gated entry this server lists. The rank held is the row the player stands on; the ranks
+     * under it are passed and the ones above ahead. A rank's meta says where it stands (how far to go, what it
+     * takes, where everyone starts) and what it opens; what it opens also shows as item pictures. There is no number
+     * column: a rank road, not a level road. {@code owed} is how many of the reputation's Beyond payouts wait.
      */
     @Nonnull
-    public static DetailView detail(@Nonnull Row row, @Nonnull ReputationLadder ladder,
-            @Nonnull List<GatedContent.Entry> gated) {
-        return detail(row, ladder, gated, 0L);
-    }
-
-    /**
-     * The reading page of {@code row} for a player with {@code owed} of its Beyond payouts waiting: the Beyond
-     * block says how many wait and the action bar carries the gold Collect button ({@link #ACTION_COLLECT}).
-     * Nothing waiting, or no Beyond block, shows neither. The player's worn gain shows nowhere.
-     */
-    @Nonnull
-    public static DetailView detail(@Nonnull Row row, @Nonnull ReputationLadder ladder,
+    public static RoadModel road(@Nonnull Row row, @Nonnull ReputationLadder ladder,
             @Nonnull List<GatedContent.Entry> gated, long owed) {
-        return detail(row, ladder, gated, owed, 0L);
+        ReputationDef def = row.reputation();
+        List<RoadEntry> out = new ArrayList<>();
+        RoadEntry beyond = beyondEntry(row, ladder, owed);
+        if (beyond != null) {
+            out.add(beyond);
+        }
+        List<ReputationLadder.Rank> ranks = ladder.ranks();
+        int held = ladder.indexOf(row.standing().rank());
+        if (ranks.isEmpty() || held < 0) {
+            return new RoadModel(out);
+        }
+        int start = Math.max(0, ladder.indexOf(ladder.rankFor(def.initial())));
+        Map<ReputationLadder.Rank, List<Unlock>> byRank = new LinkedHashMap<>();
+        for (Unlock unlock : unlocks(def, ladder, gated)) {
+            byRank.computeIfAbsent(unlock.rank(), r -> new ArrayList<>()).add(unlock);
+        }
+        for (int i = ranks.size() - 1; i >= Math.min(start, held); i--) {
+            ReputationLadder.Rank rank = ranks.get(i);
+            List<Unlock> opens = byRank.getOrDefault(rank, List.of());
+            boolean current = i == held;
+            boolean passed = i < held;
+            Message base = current ? progressLabel(row)
+                    : passed ? (i == start ? ReputationText.line("road.start")
+                            : ReputationText.line("road.from", rank.min()))
+                            : ReputationText.line("road.to_go", Math.max(0L, rank.min() - row.standing().effective()));
+            RoadEntry.Marker marker = current ? RoadEntry.Marker.HERE
+                    : passed ? RoadEntry.Marker.TAKEN : RoadEntry.Marker.AHEAD;
+            out.add(new RoadEntry.Level(rank.id(), marker, null, null, null, ReputationText.rankName(def, rank),
+                    withOpens(base, opens, i <= held), paySlots(opens), null, current, !current && !passed));
+        }
+        return new RoadModel(out);
+    }
+
+    /** A rank's meta: where it stands, then what it opens ("Opens: ..." ahead, "Unlocked: ..." once held). */
+    @Nonnull
+    static Message withOpens(@Nonnull Message base, @Nonnull List<Unlock> opens, boolean held) {
+        if (opens.isEmpty()) {
+            return base;
+        }
+        List<Message> names = new ArrayList<>();
+        for (Unlock unlock : opens) {
+            if (!names.isEmpty()) {
+                names.add(Message.raw(", "));
+            }
+            names.add(unlockName(unlock));
+        }
+        Message list = Msg.cat(names.toArray(new Message[0]));
+        return Msg.cat(base, Message.raw(" "), ReputationText.line(held ? "road.unlocked" : "road.opens", list));
+    }
+
+    /** What a rank opens, as it reads in the row's words: its name and, when it has one, where it is found. */
+    @Nonnull
+    static Message unlockName(@Nonnull Unlock unlock) {
+        GatedContent.Entry entry = unlock.entry();
+        return entry.place() == null ? entry.name() : ReputationText.line("unlock.at", entry.name(), entry.place());
+    }
+
+    /** What a rank opens as small item slots (no tooltip on a road row), at most as many as a row shows. */
+    @Nonnull
+    static List<PaySlot> paySlots(@Nonnull List<Unlock> opens) {
+        List<PaySlot> out = new ArrayList<>();
+        for (Unlock unlock : opens) {
+            String icon = unlock.entry().iconItemId();
+            if (icon != null && out.size() < RoadPainter.MAX_PAYS) {
+                out.add(PaySlot.of(Picture.item(icon)));
+            }
+        }
+        return out;
     }
 
     /**
-     * The reading page of {@code row} for a player with {@code owed} of its Beyond payouts waiting (as the
-     * four-argument reading) whose worn gear moves each gain here by {@code gainPercent} whole percent points
-     * ({@link ReputationService#wornGain}): a gain that is not 0 adds one last line to How to earn
-     * ({@link #gearLine}).
+     * The row above the top rank: every so much earned pays out, what it pays, where the next one lands and, with
+     * {@code owed} of them waiting, how many wait and the gold Collect button. A chest lit while one waits, dark
+     * until the top rank is held. Null for a reputation that pays nothing past its top.
      */
-    @Nonnull
-    public static DetailView detail(@Nonnull Row row, @Nonnull ReputationLadder ladder,
-            @Nonnull List<GatedContent.Entry> gated, long owed, long gainPercent) {
+    @Nullable
+    static RoadEntry beyondEntry(@Nonnull Row row, @Nonnull ReputationLadder ladder, long owed) {
         ReputationDef def = row.reputation();
-        ReputationService.Standing standing = row.standing();
-        Tone tone = tone(ladder, def, standing.rank());
-        Pill rank = Pill.of(ReputationText.line("detail.rank", ReputationText.rankName(def, standing.rank())), tone);
-        List<DetailBlock> blocks = new ArrayList<>();
-        List<DetailLine> earn = new ArrayList<>(earnLines(def));
-        DetailLine gear = gearLine(gainPercent);
-        if (gear != null) {
-            earn.add(gear);
+        ReputationLadder.Rank top = ladder.top();
+        if (top == null || !def.hasBeyond()) {
+            return null;
         }
-        blocks.add(new DetailBlock(BLOCK_EARN, ReputationText.line("block.earn"), null, earn));
-        List<DetailLine> ranks = rankLines(row, ladder, unlocks(def, ladder, gated));
-        if (!ranks.isEmpty()) {
-            blocks.add(new DetailBlock(BLOCK_RANKS, ReputationText.line("block.ranks"),
-                    ReputationText.line("block.ranks.meta"), ranks));
+        List<PaySlot> pays = new ArrayList<>();
+        List<Message> names = new ArrayList<>();
+        // A reward nothing on this server can name is left out; the row still says how often it pays. A road slot
+        // carries no tooltip, so every reward's name and amount also reads in the row's words.
+        for (RewardChip chip : chips(def)) {
+            if (chip.hasIcon() && pays.size() < RoadPainter.MAX_PAYS) {
+                pays.add(PaySlot.of(Picture.item(chip.iconItemId())));
+            }
+            if (!names.isEmpty()) {
+                names.add(Message.raw(", "));
+            }
+            names.add(chip.label());
         }
-        DetailBlock beyond = beyondBlock(row, ladder, owed);
-        if (beyond != null) {
-            blocks.add(beyond);
+        long next = row.nextReward() != null ? row.nextReward()
+                : ReputationLadder.nextRewardAt(row.standing().earned(), top.min(), def.beyondEvery());
+        Message meta = Msg.cat(ReputationText.line("block.beyond.meta", def.beyondEvery()), Message.raw(" "),
+                ReputationText.line("beyond.next", next));
+        if (!names.isEmpty()) {
+            meta = Msg.cat(meta, Message.raw(" "), ReputationText.line("road.pays", Msg.cat(names.toArray(new Message[0]))));
         }
-        blocks.add(new DetailBlock(BLOCK_STANDING, ReputationText.line("block.standing"), null,
-                standingLines(standing)));
-        List<DetailAction> actions = beyond != null && owed > 0 ? List.of(collectAction()) : List.of();
-        return new DetailView(picture(def), ReputationText.name(def), null, null, List.of(rank), null, bar(row),
-                progressLabel(row), ReputationText.description(def), blocks, actions, null);
+        if (owed > 0) {
+            meta = Msg.cat(meta, Message.raw(" "), ReputationText.line("beyond.waiting", owed));
+        }
+        boolean reached = top.equals(row.standing().rank());
+        return new RoadEntry.Level(BEYOND_ID, owed > 0 ? RoadEntry.Marker.CACHE : RoadEntry.Marker.CACHE_AHEAD, null,
+                null, null, ReputationText.line("block.beyond", ReputationText.rankName(def, top)), meta, pays,
+                owed > 0 ? collectAction() : null, false, !reached);
     }
 
     /** The gold Collect button that pays the Beyond payouts waiting. */
@@ -267,7 +331,7 @@ public final class ReputationView {
                 ACTION_COLLECT, null, true, null);
     }
 
-    /** The words over the detail's bar: "585 / 1,000 toward Regular", toward the next reward, or the top. */
+    /** The words over the bar (and on the rank held): "585 / 1,000 toward Regular", toward the next reward, or the top. */
     @Nonnull
     static Message progressLabel(@Nonnull Row row) {
         Progress bar = bar(row);
@@ -279,6 +343,17 @@ public final class ReputationView {
             return ReputationText.line("detail.standing.reward", bar.current(), bar.total());
         }
         return ReputationText.line("detail.standing.top");
+    }
+
+    /** How to earn it with how much worn gear moves each gain ({@link #gearLine}) as its last line, when it does. */
+    @Nonnull
+    static List<DetailLine> earnWithGear(@Nonnull ReputationDef def, long gainPercent) {
+        List<DetailLine> earn = new ArrayList<>(earnLines(def));
+        DetailLine gear = gearLine(gainPercent);
+        if (gear != null) {
+            earn.add(gear);
+        }
+        return earn;
     }
 
     /**
@@ -317,54 +392,6 @@ public final class ReputationView {
         }
         String key = gainPercent > 0L ? "earn.gear.more" : "earn.gear.less";
         return DetailLine.bullet(ReputationText.line(key, Math.abs(gainPercent)), null);
-    }
-
-    /**
-     * The ladder from where this reputation starts (or lower, where the player stands below it) to the top,
-     * each rank with the standing it takes and a tick (passed, held, ahead), the held one in bright ink beside
-     * the kit's current-step dot; under each rank, what it opens, marked once the player holds it.
-     */
-    @Nonnull
-    static List<DetailLine> rankLines(@Nonnull Row row, @Nonnull ReputationLadder ladder,
-            @Nonnull List<Unlock> unlocks) {
-        ReputationDef def = row.reputation();
-        List<ReputationLadder.Rank> ranks = ladder.ranks();
-        int held = ladder.indexOf(row.standing().rank());
-        if (ranks.isEmpty() || held < 0) {
-            return List.of();
-        }
-        int start = Math.max(0, ladder.indexOf(ladder.rankFor(def.initial())));
-        Map<ReputationLadder.Rank, List<Unlock>> byRank = new LinkedHashMap<>();
-        for (Unlock unlock : unlocks) {
-            byRank.computeIfAbsent(unlock.rank(), r -> new ArrayList<>()).add(unlock);
-        }
-        List<DetailLine> out = new ArrayList<>();
-        for (int i = Math.min(start, held); i < ranks.size(); i++) {
-            ReputationLadder.Rank rank = ranks.get(i);
-            boolean current = i == held;
-            Tick tick = i < held ? Tick.DONE : current ? Tick.CURRENT : Tick.AHEAD;
-            out.add(new DetailLine(Picture.NONE, ReputationText.rankName(def, rank), Msg.num(rank.min()), null,
-                    tick, null, current));
-            for (Unlock unlock : byRank.getOrDefault(rank, List.of())) {
-                out.add(unlockLine(unlock, i <= held));
-            }
-        }
-        return out;
-    }
-
-    /**
-     * One thing a rank opens: its picture (an item handed over keeps its own tooltip; a stand-in draws plain),
-     * its name and where it is found.
-     */
-    @Nonnull
-    static DetailLine unlockLine(@Nonnull Unlock unlock, boolean open) {
-        GatedContent.Entry entry = unlock.entry();
-        Message text = entry.place() == null ? entry.name()
-                : ReputationText.line("unlock.at", entry.name(), entry.place());
-        Picture picture = entry.iconItemId() == null ? Picture.NONE
-                : entry.showsItem() ? Picture.tooltipItem(entry.iconItemId()) : Picture.item(entry.iconItemId());
-        Pill tag = open ? Pill.of(ReputationText.line("unlock.open"), Tone.DONE) : null;
-        return new DetailLine(picture, text, null, tag, Tick.NONE, null, false);
     }
 
     /**
@@ -415,32 +442,6 @@ public final class ReputationView {
             return ladder.rankFor((long) Math.ceil(min));
         }
         return null;
-    }
-
-    /**
-     * Past the top: every so much earned pays out, what it pays, where the next one lands, and, with
-     * {@code owed} of them waiting, how many wait to be collected.
-     */
-    @Nullable
-    static DetailBlock beyondBlock(@Nonnull Row row, @Nonnull ReputationLadder ladder, long owed) {
-        ReputationDef def = row.reputation();
-        ReputationLadder.Rank top = ladder.top();
-        if (top == null || !def.hasBeyond()) {
-            return null;
-        }
-        List<DetailLine> lines = new ArrayList<>();
-        // A reward nothing on this server can name is left out; the block still says how often it pays.
-        for (RewardChip chip : chips(def)) {
-            lines.add(DetailLine.reward(chip, null));
-        }
-        long next = row.nextReward() != null ? row.nextReward()
-                : ReputationLadder.nextRewardAt(row.standing().earned(), top.min(), def.beyondEvery());
-        lines.add(DetailLine.of(Picture.NONE, ReputationText.line("beyond.next", next)));
-        if (owed > 0) {
-            lines.add(DetailLine.of(Picture.NONE, ReputationText.line("beyond.waiting", owed)));
-        }
-        return new DetailBlock(BLOCK_BEYOND, ReputationText.line("block.beyond", ReputationText.rankName(def, top)),
-                ReputationText.line("block.beyond.meta", def.beyondEvery()), lines);
     }
 
     /** The Beyond rewards as chips; a reading that fails costs the chips, never the page. */

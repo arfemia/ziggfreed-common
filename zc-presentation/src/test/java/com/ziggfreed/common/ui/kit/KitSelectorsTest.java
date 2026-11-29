@@ -136,7 +136,9 @@ class KitSelectorsTest {
         TilePainter.collection(r.cmd(), r.events(), "#Grid", List.of(
                 new CollectionTile("c", Message.raw("C"), Message.raw("1 / 2"), Picture.texture(TEXTURE),
                         new Progress(1, 2), true, Pill.of(Message.raw("On now"), Tone.LIVE), "#e05a2a", true),
-                new CollectionTile("d", Message.raw("D"), null, Picture.NONE, null, false, null, null, false)),
+                new CollectionTile("d", Message.raw("D"), null, Picture.NONE, null, false, null, null, false),
+                new CollectionTile("e", Message.raw("E"), Message.raw("Where"), Picture.NONE, null, false, null, null,
+                        false).withDimmed(true).withCountTone(Tone.AVAILABLE).withTooltip(Message.raw("Tip"))),
                 t -> EventData.of("Category", t.id()));
         TilePainter.keepsakes(r.cmd(), "#Shelf", List.of(
                 new KeepsakeTile("1", Message.raw("2026"), Message.raw("Earned"), Picture.texture(TEXTURE),
