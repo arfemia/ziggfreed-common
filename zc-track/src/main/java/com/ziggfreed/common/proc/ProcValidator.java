@@ -428,6 +428,22 @@ public final class ProcValidator {
             out.add(Finding.warning(DOMAIN, MOMENT_ONLY, "proc '" + id + "' writes ReturnThrown on " + trigger.id()
                     + ", which carries no thrown item (only ProjectileMiss does), so it hands nothing back", id));
         }
+        if (!proc.matchKeys().isEmpty() && !namesSubject(trigger)) {
+            out.add(Finding.warning(DOMAIN, MOMENT_ONLY, "proc '" + id + "' writes Match on " + trigger.id()
+                    + ", a moment about no block, item, creature or shape (only BlockBreak, Harvest, Consume, Kill, "
+                    + "ShapeDone and Ripened name one), so it never runs", id));
+        }
+        if (trigger != ProcTrigger.BLOCK_BREAK && trigger != ProcTrigger.HARVEST
+                && proc.actions().stream().anyMatch(action -> action.rerollBonus() != null)) {
+            out.add(Finding.warning(DOMAIN, MOMENT_ONLY, "proc '" + id + "' writes RerollBonus on " + trigger.id()
+                    + ", which has no bonus rows to roll (only BlockBreak and Harvest do), so it rolls nothing", id));
+        }
+    }
+
+    /** Does a moment of {@code trigger} name what it is about by id (so a proc's {@code Match} can read it)? */
+    static boolean namesSubject(@Nullable ProcTrigger trigger) {
+        return trigger == ProcTrigger.BLOCK_BREAK || trigger == ProcTrigger.HARVEST || trigger == ProcTrigger.CONSUME
+                || trigger == ProcTrigger.KILL || trigger == ProcTrigger.SHAPE_DONE || trigger == ProcTrigger.RIPENED;
     }
 
     /**

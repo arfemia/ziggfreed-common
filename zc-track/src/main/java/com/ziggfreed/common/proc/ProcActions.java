@@ -16,6 +16,7 @@ import com.hypixel.hytale.component.ComponentAccessor;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.math.vector.Rotation3f;
+import com.hypixel.hytale.protocol.BlockPosition;
 import com.hypixel.hytale.protocol.ChangeVelocityType;
 import com.hypixel.hytale.protocol.InteractionType;
 import com.hypixel.hytale.protocol.VelocityThresholdStyle;
@@ -57,6 +58,7 @@ import com.ziggfreed.common.loot.GroundSpillSinks;
 import com.ziggfreed.common.loot.LootEngine;
 import com.ziggfreed.common.loot.LootRef;
 import com.ziggfreed.common.loot.reward.LootRewardKinds;
+import com.ziggfreed.common.progress.runtime.Moment;
 import com.ziggfreed.common.stats.StatIndexCache;
 import com.ziggfreed.common.stats.condition.BossRules;
 import com.ziggfreed.common.stats.condition.ConditionalStats;
@@ -154,6 +156,8 @@ final class ProcActions {
             }
             if (action.processHeld() != null) {
                 guarded("ProcessHeld", () -> ProcessHeldStep.runForProc(moment, action.processHeld()));
+            if (action.rerollBonus() != null) {
+                guarded("RerollBonus", () -> rerollBonus(moment, action.rerollBonus(), context));
             }
             List<Ref<EntityStore>> aims = aims(moment, action.area());
             runSelf(action, moment, strength, context, healSource);
@@ -215,6 +219,10 @@ final class ProcActions {
             KnockbackComponent landing = moment.trigger().taken() ? landing(moment.damage()) : null;
             guarded("Push", () -> push(moment, moment.holder(), moment.target(), action.push(), action.byTalent(),
                     context, landing));
+        }
+        if (action.breakOwnGuard()) {
+            // The holder's own guard: a drawback, so no boss rule is asked and no foe's GuardBroke is credited.
+            guarded("BreakOwnGuard", () -> breakGuard(moment.accessor(), moment.holder()));
         }
     }
 
@@ -355,6 +363,9 @@ final class ProcActions {
         Damage taken = new Damage(damage.getSource(), damage.getDamageCauseIndex(), (float) amount);
         taken.putMetaObject(Damage.INTERACTION_TYPE, CHAIN_TYPE);
         DamageSystems.executeDamage(moment.holder(), moment.accessor(), taken);
+        if (action.catchGroup() != null) {
+            guarded("Catch", () -> CatchItems.take(moment, on, action.catchGroup()));
+        }
     }
 
     // ==================== Who an entry aims at ====================
@@ -392,6 +403,13 @@ final class ProcActions {
                     : area.mostHurt()
                     ? Nearby.hurtAlliesAround(accessor, holder, centre, area.radius(), area.conditions(), now, ask, true)
                     : Nearby.alliesAround(accessor, holder, centre, area.radius(), area.conditions(), now, ask);
+            // The allies are zc-core's one rule (R859), read through the one walk.
+            List<Ref<EntityStore>> found = area.allies()
+                    ? Nearby.alliesAround(accessor, holder, centre, area.radius(), area.conditions(), now, ask)
+                    : area.creatures()
+                            ? Nearby.creaturesAround(accessor, holder, centre, area.radius(), area.conditions(), now,
+                                    ask)
+                            : Nearby.foesAround(accessor, holder, centre, area.radius(), area.conditions(), now, ask);
             double[] look = area.ahead() ? levelLook(accessor, holder) : null;
             Vector3d from = look == null ? null : Nearby.positionOf(accessor, holder);
             List<Ref<EntityStore>> out = new ArrayList<>(found.size());
@@ -1229,12 +1247,41 @@ final class ProcActions {
         if (id == null || runner == null || !runner.isValid()) {
             return;
         }
+        Vector3i spot = moment.spot();
         NativeChainFire.fire(moment.store(), runner, id, CHAIN_TYPE, context -> {
             if (other != null && other.isValid()) {
                 context.getMetaStore().putMetaObject(Interaction.TARGET_ENTITY, other);
             }
             HandUses.aim(context);
+            // A moment about a place (a block broken or harvested, a shape's start, a crop come ready) hands the
+            // chain that block, so a block step in it (a regrowth, a replant) works there.
+            if (spot != null) {
+                context.getMetaStore().putMetaObject(Interaction.TARGET_BLOCK,
+                        new BlockPosition(spot.x, spot.y, spot.z));
+            }
         });
+    }
+
+    /**
+     * Roll the bonus rows of the block break or harvest being answered again ({@link ProcMoments#answering}), through
+     * zc-objectives' bonus rows ({@link BonusRerolls}), {@code Times} more times. Nothing on any other moment.
+     */
+    private static void rerollBonus(@Nonnull ProcMoment moment, @Nonnull ProcAction.RerollBonus group,
+            @Nonnull FactorContext context) {
+        ProcTrigger trigger = moment.trigger();
+        if (trigger != ProcTrigger.BLOCK_BREAK && trigger != ProcTrigger.HARVEST) {
+            return;
+        }
+        Moment answering = ProcMoments.answering();
+        if (answering == null) {
+            return;
+        }
+        double wanted = group.times() == null ? ProcAction.RerollBonus.DEFAULT_TIMES
+                : Procs.evaluate(group.times(), context);
+        int times = (int) Math.min(ProcAction.RerollBonus.TIMES_CAP, Math.floor(Math.max(0.0, wanted)));
+        if (times > 0) {
+            BonusRerolls.rollAgain(answering, group.groups(), times);
+        }
     }
 
     private static void guarded(@Nonnull String what, @Nonnull Runnable action) {

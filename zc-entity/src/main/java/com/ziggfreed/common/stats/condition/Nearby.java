@@ -68,6 +68,7 @@ public final class Nearby {
         /** Every other player. */
         PLAYERS,
         /** Every living creature, hostile or not (a fish, a grazing animal, a foe). */
+        /** Every creature, whatever its attitude to the holder (a passive animal, a fish, a critter, a foe). */
         CREATURES
     }
 
@@ -127,6 +128,19 @@ public final class Nearby {
             @Nonnull Ref<EntityStore> holder, @Nullable Vector3d center, double radius,
             @Nullable Condition[] conditions, @Nonnull Instant now, int limit) {
         return nearestFirst(accessor, holder, Kind.FOES, center, radius, conditions, now, limit);
+    }
+
+    /**
+     * Every living creature (an NPC of any attitude: a passive animal, a fish, a critter as well as a foe) within
+     * {@code radius} blocks of {@code center} that meets every one of {@code conditions}, nearest the center first, no
+     * more than {@code limit} (0 or less: no limit); never a player and never the holder. What a proc's Area reaching
+     * any creature walks. Empty, never null.
+     */
+    @Nonnull
+    public static List<Ref<EntityStore>> creaturesAround(@Nonnull ComponentAccessor<EntityStore> accessor,
+            @Nonnull Ref<EntityStore> holder, @Nullable Vector3d center, double radius,
+            @Nullable Condition[] conditions, @Nonnull Instant now, int limit) {
+        return nearestFirst(accessor, holder, Kind.CREATURES, center, radius, conditions, now, limit);
     }
 
     /**
@@ -307,6 +321,9 @@ public final class Nearby {
         SpatialResource<Ref<EntityStore>, EntityStore> tree = accessor.getResource(kind == Kind.FOES
                 || kind == Kind.CREATURES
                 ? NPCPlugin.get().getNpcSpatialResource() : EntityModule.get().getPlayerSpatialResourceType());
+        SpatialResource<Ref<EntityStore>, EntityStore> tree = accessor.getResource(
+                kind == Kind.FOES || kind == Kind.CREATURES
+                        ? NPCPlugin.get().getNpcSpatialResource() : EntityModule.get().getPlayerSpatialResourceType());
         if (tree == null) {
             return;
         }
@@ -346,6 +363,7 @@ public final class Nearby {
             }
             case PLAYERS -> true;
             case CREATURES -> Targets.isCreature(accessor, other);
+            case CREATURES -> accessor.getComponent(other, PlayerRef.getComponentType()) == null;
         };
     }
 

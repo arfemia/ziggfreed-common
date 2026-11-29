@@ -1,5 +1,7 @@
 package com.ziggfreed.common.world.gather;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 
 import javax.annotation.Nonnull;
@@ -13,9 +15,12 @@ import com.hypixel.hytale.codec.Codec;
 import com.hypixel.hytale.codec.KeyedCodec;
 import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.hypixel.hytale.codec.codecs.array.ArrayCodec;
+import com.hypixel.hytale.server.core.asset.type.item.config.Item;
+import com.hypixel.hytale.server.core.modules.entity.condition.Condition;
 import com.ziggfreed.common.asset.EditorDataSets;
 import com.ziggfreed.common.asset.EditorSchema;
 import com.ziggfreed.common.factor.FactorFormula;
+import com.ziggfreed.common.match.MatchKey;
 import com.ziggfreed.common.progress.gate.GateSpec;
 import com.ziggfreed.common.progress.gate.StoreGates;
 
@@ -46,6 +51,17 @@ import com.ziggfreed.common.progress.gate.StoreGates;
  * owner, every block through the same permission, break event and drop rules. Every number is a factor formula, so a
  * talent's rank sizes it.
  * A server owner retunes or switches off a shape by id in {@code mods/ziggfreedcommon/gather-shapes.json}.
+ * further ripe one the engine's own way, once the engine's use event for it goes uncancelled. A {@code Use} shape runs
+ * after a press of the player's (a held tool's use, such as the hoe's till) changed the block it aimed at, and makes
+ * the same change on each further cell, once the engine's use event for it goes uncancelled. A {@code Place} shape runs
+ * after the player placed a block and fills each further empty cell with the same block, one taken from their bag a
+ * cell, through the engine's own placement as the player. {@code Instant} makes a {@code Break} shape's first block
+ * break in one hit. {@code Drop} swaps what a matching block drops (for another item, a bench's product or nothing)
+ * and whether bonus finds roll on it; {@code Bag} sends a hand break's drops and finds straight into the player's bag.
+ * {@code Holder} asks entity conditions of the player and {@code Wait} spaces two runs out. Every number is a factor
+ * formula, so a talent's rank sizes it. When a shape's further blocks finish, {@link ZigGatherShapeDoneEvent} goes out.
+ * A server owner retunes or switches off a shape by id in {@code mods/ziggfreedcommon/gather-shapes.json}, on the
+ * owner menu's Gather Shapes screen.
  */
 public final class GatherShapeAsset implements JsonAssetWithMap<String, DefaultAssetMap<String, GatherShapeAsset>> {
 
@@ -55,6 +71,12 @@ public final class GatherShapeAsset implements JsonAssetWithMap<String, DefaultA
     /** The moment a shape answers: a hand break, a hand harvest, or a chain's step (a blast, a slam) that names it. */
     public enum Moment {
         BREAK, HARVEST, STEP;
+    /** The widest side of a marked area when a shape's {@code Mark.Size} writes none. */
+    public static final int DEFAULT_MARK_SIZE = 9;
+
+    /** The moment a shape answers. */
+    public enum Moment {
+        BREAK, HARVEST, USE, PLACE;
 
         /** The moment {@code raw} names, {@link #BREAK} when blank, null when unknown. */
         @Nullable
@@ -74,7 +96,7 @@ public final class GatherShapeAsset implements JsonAssetWithMap<String, DefaultA
 
     /** How a shape walks out from its first block. */
     public enum Walk {
-        CONNECTED, TREE, OFFSETS, AREA;
+        CONNECTED, TREE, OFFSETS, AREA, MARKED;
 
         /** The walk {@code raw} names, null when unknown or blank. */
         @Nullable
@@ -102,12 +124,24 @@ public final class GatherShapeAsset implements JsonAssetWithMap<String, DefaultA
         @Nullable protected Boolean lowest;
         @Nullable protected Boolean own;
         @Nullable protected Boolean emptyHand;
+        @Nullable protected String[] match;
+        @Nullable protected Boolean overhead;
+        @Nullable private volatile MatchKey[] matchKeys;
 
         public static final BuilderCodec<Origin> CODEC = BuilderCodec.builder(Origin.class, Origin::new)
                 .appendInherited(new KeyedCodec<>("Families", Codec.STRING_ARRAY, false),
                         (o, v) -> o.families = v, o -> o.families, (o, p) -> o.families = p.families)
                 .documentation("Block families (Server/ZiggfreedCommon/BlockFamilies) the first block must be in, any "
                         + "one of them. Left out, any block starts the shape.").add()
+                .appendInherited(new KeyedCodec<>("Match", Codec.STRING_ARRAY, false),
+                        (o, v) -> o.match = v, o -> o.match, (o, p) -> o.match = p.match)
+                .documentation("Keys the first block must answer, any one of them, as a bonus row's Match reads "
+                        + "them: a block id pattern (Rock_Sand*), a block family (BlockFamily:Ore) or an item tag "
+                        + "(ItemTag:Type=Ore). Asked beside Families. Left out, it asks nothing.").add()
+                .appendInherited(new KeyedCodec<>("Overhead", Codec.BOOLEAN, false),
+                        (o, v) -> o.overhead = v, o -> o.overhead, (o, p) -> o.overhead = p.overhead)
+                .documentation("True: only the block straight above the player's head (the cell two above the one "
+                        + "their feet stand in), as when digging up out of a hole.").add()
                 .appendInherited(new KeyedCodec<>("Crouching", Codec.BOOLEAN, false),
                         (o, v) -> o.crouching = v, o -> o.crouching, (o, p) -> o.crouching = p.crouching)
                 .documentation("True: only while the player crouches. False: only while they do not. Left out: "
@@ -169,6 +203,47 @@ public final class GatherShapeAsset implements JsonAssetWithMap<String, DefaultA
         public boolean own() {
             return Boolean.TRUE.equals(own);
         }
+
+        public boolean overhead() {
+            return Boolean.TRUE.equals(overhead);
+        }
+
+        /** The {@code Match} keys, parsed once; empty when none is written. */
+        @Nonnull
+        public MatchKey[] matchKeys() {
+            MatchKey[] held = matchKeys;
+            if (held == null) {
+                held = parseKeys(match);
+                matchKeys = held;
+            }
+            return held;
+        }
+    }
+
+    /** {@code raw} as match keys, blanks left out. Never null. */
+    @Nonnull
+    static MatchKey[] parseKeys(@Nullable String[] raw) {
+        if (raw == null || raw.length == 0) {
+            return new MatchKey[0];
+        }
+        List<MatchKey> keys = new ArrayList<>(raw.length);
+        for (String key : raw) {
+            if (key != null && !key.isBlank()) {
+                keys.add(MatchKey.parse(key));
+            }
+        }
+        return keys.toArray(new MatchKey[0]);
+    }
+
+    /** Does any of {@code keys} cover {@code blockId}? False for none. */
+    static boolean anyMatch(@Nonnull MatchKey[] keys, @Nonnull String blockId) {
+        String lower = blockId.toLowerCase(Locale.ROOT);
+        for (MatchKey key : keys) {
+            if (key.matches(blockId, lower)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** One cell of an {@code Offsets} walk, in the player's frame: ahead of them, up, and to their right. */
@@ -222,6 +297,9 @@ public final class GatherShapeAsset implements JsonAssetWithMap<String, DefaultA
         @Nullable protected Boolean own;
         @Nullable protected Canopy canopy;
         @Nullable protected Boolean round;
+        @Nullable protected Spread spread;
+        @Nullable protected Boolean belowFeet;
+        @Nullable protected Mark mark;
 
         public static final BuilderCodec<Shape> CODEC = BuilderCodec.builder(Shape.class, Shape::new)
                 .appendInherited(new KeyedCodec<>("Type", Codec.STRING, false),
@@ -230,7 +308,8 @@ public final class GatherShapeAsset implements JsonAssetWithMap<String, DefaultA
                         "Connected", "Every block joined to the first, corner to corner, that the shape takes",
                         "Tree", "A tree: the logs joined to the first, and with a Canopy its leaves",
                         "Offsets", "The cells Offsets names, in the player's frame",
-                        "Area", "A square around the first block, Radius blocks out, between Below and Above"))
+                        "Area", "A square around the first block, Radius blocks out, between Below and Above",
+                        "Marked", "The area between two corners the player marked, between Below and Above"))
                 .documentation("How the shape walks out from its first block. A shape naming no walk takes "
                         + "nothing.").add()
                 .appendInherited(new KeyedCodec<>("Families", Codec.STRING_ARRAY, false),
@@ -250,11 +329,11 @@ public final class GatherShapeAsset implements JsonAssetWithMap<String, DefaultA
                 .appendInherited(new KeyedCodec<>("Above", Codec.INTEGER, false),
                         (o, v) -> o.above = v, o -> o.above, (o, p) -> o.above = p.above)
                 .metadata(EditorSchema.defaultValue(0L))
-                .documentation("How many layers above the first block an Area walk reaches.").add()
+                .documentation("How many layers above the first block an Area or Marked walk reaches.").add()
                 .appendInherited(new KeyedCodec<>("Below", Codec.INTEGER, false),
                         (o, v) -> o.below = v, o -> o.below, (o, p) -> o.below = p.below)
                 .metadata(EditorSchema.defaultValue(0L))
-                .documentation("How many layers below the first block an Area walk reaches.").add()
+                .documentation("How many layers below the first block an Area or Marked walk reaches.").add()
                 .appendInherited(new KeyedCodec<>("AboveFeet", Codec.BOOLEAN, false),
                         (o, v) -> o.aboveFeet = v, o -> o.aboveFeet, (o, p) -> o.aboveFeet = p.aboveFeet)
                 .documentation("True: an Area walk never reaches below the level of the player's feet, so it "
@@ -270,6 +349,18 @@ public final class GatherShapeAsset implements JsonAssetWithMap<String, DefaultA
                 .metadata(EditorSchema.defaultValue(false))
                 .documentation("True: an Area walk keeps only the cells within Radius of the first block, a ball "
                         + "(with Above and Below as tall as Radius) rather than a box.").add()
+                .appendInherited(new KeyedCodec<>("Spread", Spread.CODEC, false),
+                        (o, v) -> o.spread = v, o -> o.spread, (o, p) -> o.spread = p.spread)
+                .documentation("A Tree walk also takes every touching tree of the same kind (joined through their "
+                        + "leaves or trunks), for a player meeting its own Requires, all held by Count.").add()
+                .appendInherited(new KeyedCodec<>("BelowFeet", Codec.BOOLEAN, false),
+                        (o, v) -> o.belowFeet = v, o -> o.belowFeet, (o, p) -> o.belowFeet = p.belowFeet)
+                .documentation("True: an Area walk never reaches the level of the player's feet or above, so a "
+                        + "Place shape fills the ground up to where they stand.").add()
+                .appendInherited(new KeyedCodec<>("Mark", Mark.CODEC, false),
+                        (o, v) -> o.mark = v, o -> o.mark, (o, p) -> o.mark = p.mark)
+                .documentation("A Marked walk's corners: how wide an area may be and what the player sees where "
+                        + "they marked.").add()
                 .build();
 
         public Shape() {
@@ -277,6 +368,18 @@ public final class GatherShapeAsset implements JsonAssetWithMap<String, DefaultA
 
         public boolean round() {
             return Boolean.TRUE.equals(round);
+        @Nullable
+        public Spread spread() {
+            return spread;
+        }
+
+        public boolean belowFeet() {
+            return Boolean.TRUE.equals(belowFeet);
+        }
+
+        @Nonnull
+        public Mark mark() {
+            return mark == null ? new Mark() : mark;
         }
 
         /** The walk named, or null when none (or an unknown one) was. */
@@ -369,6 +472,277 @@ public final class GatherShapeAsset implements JsonAssetWithMap<String, DefaultA
         }
     }
 
+    /** A Tree walk reaching every touching tree of the same kind: what joins them, and who it reaches for. */
+    public static final class Spread {
+
+        @Nullable protected String[] families;
+        @Nullable protected GateSpec requires;
+        @Nullable private volatile GateSpec[] live;
+
+        public static final BuilderCodec<Spread> CODEC = BuilderCodec.builder(Spread.class, Spread::new)
+                .appendInherited(new KeyedCodec<>("Families", Codec.STRING_ARRAY, false),
+                        (o, v) -> o.families = v, o -> o.families, (o, p) -> o.families = p.families)
+                .documentation("The block families that join two trees when their blocks touch (their leaves). "
+                        + "Left out, the Canopy's families; with neither, trees join only where their logs "
+                        + "touch.").add()
+                .appendInherited(new KeyedCodec<>("Requires", GateSpec.CODEC, false),
+                        (o, v) -> o.requires = v, o -> o.requires, (o, p) -> o.requires = p.requires)
+                .documentation("What a player must meet for the walk to spread to the touching trees. Left out, "
+                        + "it always does.").add()
+                .build();
+
+        public Spread() {
+        }
+
+        @Nonnull
+        public String[] families() {
+            return families == null ? new String[0] : families;
+        }
+
+        /** The part of the spread's {@code Requires} asked of the player; null when nothing is. */
+        @Nullable
+        public GateSpec liveRequires() {
+            GateSpec[] held = live;
+            if (held == null) {
+                held = new GateSpec[] {StoreGates.live(requires)};
+                live = held;
+            }
+            return held[0];
+        }
+    }
+
+    /**
+     * A Marked walk's corners. The player marks the first corner and then the opposite one with a use press (the Use
+     * key) on a block the shape's {@code Origin} would start on, while meeting its {@code Requires} and {@code
+     * Holder}; a third press starts again. Held per player and shape, in memory, until they mark again, change world
+     * or leave.
+     */
+    public static final class Mark {
+
+        @Nullable protected FactorFormula size;
+        @Nullable protected String particle;
+
+        public static final BuilderCodec<Mark> CODEC = BuilderCodec.builder(Mark.class, Mark::new)
+                .appendInherited(new KeyedCodec<>("Size", FactorFormula.codec(EditorDataSets.FACTORS), false),
+                        (o, v) -> o.size = v, o -> o.size, (o, p) -> o.size = p.size)
+                .documentation("The widest side, in blocks, of an area the player may mark (9 is up to 9 by 9), a "
+                        + "formula; 9 when left out, never past 49.").add()
+                .appendInherited(new KeyedCodec<>("Particle", Codec.STRING, false),
+                        (o, v) -> o.particle = v, o -> o.particle, (o, p) -> o.particle = p.particle)
+                .metadata(EditorSchema.assetRef("ParticleSystem"))
+                .documentation("A particle system shown to the player alone over each corner they mark. Left out, "
+                        + "a line in their chat is all they see.").add()
+                .build();
+
+        public Mark() {
+        }
+
+        @Nullable
+        public FactorFormula size() {
+            return size;
+        }
+
+        @Nullable
+        public String particle() {
+            return particle == null || particle.isBlank() ? null : particle.trim();
+        }
+    }
+
+    /** One authored swap: what a block a {@code Match} key covers drops instead. */
+    public static final class DropRow {
+
+        @Nullable protected String match;
+        @Nullable protected String item;
+        @Nullable protected FactorFormula quantity;
+        @Nullable private volatile MatchKey key;
+
+        public static final BuilderCodec<DropRow> CODEC = BuilderCodec.builder(DropRow.class, DropRow::new)
+                .appendInherited(new KeyedCodec<>("Match", Codec.STRING, false),
+                        (o, v) -> o.match = v, o -> o.match, (o, p) -> o.match = p.match)
+                .documentation("The broken blocks this row covers: a block id pattern (Ore_Copper*), a block "
+                        + "family (BlockFamily:Ore) or an item tag (ItemTag:Type=Ore).").add()
+                .appendInherited(new KeyedCodec<>("Item", Codec.STRING, false),
+                        (o, v) -> o.item = v, o -> o.item, (o, p) -> o.item = p.item)
+                .metadata(EditorSchema.assetRef(Item.class))
+                .documentation("The item a covered block drops in place of its own. Left out, it drops "
+                        + "nothing.").add()
+                .appendInherited(new KeyedCodec<>("Quantity", FactorFormula.codec(EditorDataSets.FACTORS), false),
+                        (o, v) -> o.quantity = v, o -> o.quantity, (o, p) -> o.quantity = p.quantity)
+                .documentation("How many of Item drop, a formula. Left out, as many as the block's own drop "
+                        + "rolls.").add()
+                .build();
+
+        public DropRow() {
+        }
+
+        @Nonnull
+        public MatchKey key() {
+            MatchKey held = key;
+            if (held == null) {
+                held = MatchKey.parse(match);
+                key = held;
+            }
+            return held;
+        }
+
+        @Nullable
+        public String rawMatch() {
+            return match;
+        }
+
+        @Nullable
+        public String item() {
+            return item == null || item.isBlank() ? null : item.trim();
+        }
+
+        @Nullable
+        public FactorFormula quantity() {
+            return quantity;
+        }
+    }
+
+    /**
+     * What a block the shape's {@code Origin} covers drops in place of its own, by hand or as a shape's further block.
+     * Asked in this order: {@code Nothing}, then the most specific {@code Map} row covering the block, then {@code
+     * Bench}, then {@code Item}; a block none of them covers drops as it always does.
+     */
+    public static final class Drop {
+
+        @Nullable protected Boolean nothing;
+        @Nullable protected DropRow[] map;
+        @Nullable protected String bench;
+        @Nullable protected Boolean keepOthers;
+        @Nullable protected String item;
+        @Nullable protected FactorFormula quantity;
+        @Nullable protected Boolean rows;
+
+        public static final BuilderCodec<Drop> CODEC = BuilderCodec.builder(Drop.class, Drop::new)
+                .appendInherited(new KeyedCodec<>("Nothing", Codec.BOOLEAN, false),
+                        (o, v) -> o.nothing = v, o -> o.nothing, (o, p) -> o.nothing = p.nothing)
+                .metadata(EditorSchema.defaultValue(false))
+                .documentation("True: the block drops nothing at all.").add()
+                .appendInherited(new KeyedCodec<>("Map", new ArrayCodec<>(DropRow.CODEC, DropRow[]::new), false),
+                        (o, v) -> o.map = v, o -> o.map, (o, p) -> o.map = p.map)
+                .documentation("Per-block swaps, the most specific Match covering the broken block winning (an "
+                        + "exact id over a pattern over a family or tag). Asked before Bench, so a row overrides "
+                        + "what the bench would make.").add()
+                .appendInherited(new KeyedCodec<>("Bench", Codec.STRING, false),
+                        (o, v) -> o.bench = v, o -> o.bench, (o, p) -> o.bench = p.bench)
+                .documentation("A bench id (Furnace): each stack the block drops that one of that bench's recipes "
+                        + "makes something of, from that item alone, drops as what the recipe makes, read from the "
+                        + "game's own recipes, so a mod's ore with a furnace recipe is covered unasked.").add()
+                .appendInherited(new KeyedCodec<>("KeepOthers", Codec.BOOLEAN, false),
+                        (o, v) -> o.keepOthers = v, o -> o.keepOthers, (o, p) -> o.keepOthers = p.keepOthers)
+                .metadata(EditorSchema.defaultValue(true))
+                .documentation("With Bench: false drops nothing of a stack no recipe of the bench takes (an ore's "
+                        + "cobble); true (the default) drops it as it was.").add()
+                .appendInherited(new KeyedCodec<>("Item", Codec.STRING, false),
+                        (o, v) -> o.item = v, o -> o.item, (o, p) -> o.item = p.item)
+                .metadata(EditorSchema.assetRef(Item.class))
+                .documentation("The item every covered block drops in place of its own, when no Map row and no "
+                        + "Bench recipe answers.").add()
+                .appendInherited(new KeyedCodec<>("Quantity", FactorFormula.codec(EditorDataSets.FACTORS), false),
+                        (o, v) -> o.quantity = v, o -> o.quantity, (o, p) -> o.quantity = p.quantity)
+                .documentation("How many of Item drop, a formula. Left out, as many as the block's own drop "
+                        + "rolls.").add()
+                .appendInherited(new KeyedCodec<>("Rows", Codec.BOOLEAN, false),
+                        (o, v) -> o.rows = v, o -> o.rows, (o, p) -> o.rows = p.rows)
+                .metadata(EditorSchema.defaultValue(true))
+                .documentation("False: no mod's bonus finds roll on a block this swap changes (it asks "
+                        + "ShapedBreaks.rowsAllowed). True (the default): they roll as they would.").add()
+                .build();
+
+        public Drop() {
+        }
+
+        public boolean nothing() {
+            return Boolean.TRUE.equals(nothing);
+        }
+
+        @Nonnull
+        public DropRow[] map() {
+            return map == null ? new DropRow[0] : map;
+        }
+
+        @Nullable
+        public String bench() {
+            return bench == null || bench.isBlank() ? null : bench.trim();
+        }
+
+        public boolean keepOthers() {
+            return keepOthers == null || keepOthers;
+        }
+
+        @Nullable
+        public String item() {
+            return item == null || item.isBlank() ? null : item.trim();
+        }
+
+        @Nullable
+        public FactorFormula quantity() {
+            return quantity;
+        }
+
+        public boolean rows() {
+            return rows == null || rows;
+        }
+    }
+
+    /**
+     * A hand break's drops and finds sent straight into the player's bag, through the engine's own pickup (with its
+     * notice), what does not fit dropping at their feet: the same hand-over a shape's {@code Pickup} gives its further
+     * blocks.
+     */
+    public static final class Bag {
+
+        @Nullable protected FactorFormula reach;
+        @Nullable protected Boolean above;
+        @Nullable protected Boolean drops;
+        @Nullable protected Boolean finds;
+
+        public static final BuilderCodec<Bag> CODEC = BuilderCodec.builder(Bag.class, Bag::new)
+                .appendInherited(new KeyedCodec<>("Reach", FactorFormula.codec(EditorDataSets.FACTORS), false),
+                        (o, v) -> o.reach = v, o -> o.reach, (o, p) -> o.reach = p.reach)
+                .documentation("How far, in blocks, the broken block may be from the player's feet for its drops "
+                        + "to reach their bag, a formula (a talent's rank reaches farther). Left out, any block "
+                        + "they break; 0 or less, none.").add()
+                .appendInherited(new KeyedCodec<>("Above", Codec.BOOLEAN, false),
+                        (o, v) -> o.above = v, o -> o.above, (o, p) -> o.above = p.above)
+                .metadata(EditorSchema.defaultValue(false))
+                .documentation("True: only a block above the player's head (higher than the two cells they "
+                        + "stand in).").add()
+                .appendInherited(new KeyedCodec<>("Drops", Codec.BOOLEAN, false),
+                        (o, v) -> o.drops = v, o -> o.drops, (o, p) -> o.drops = p.drops)
+                .metadata(EditorSchema.defaultValue(true))
+                .documentation("True (the default): what the block itself drops goes to the bag.").add()
+                .appendInherited(new KeyedCodec<>("Finds", Codec.BOOLEAN, false),
+                        (o, v) -> o.finds = v, o -> o.finds, (o, p) -> o.finds = p.finds)
+                .metadata(EditorSchema.defaultValue(false))
+                .documentation("True: the bonus finds a mod's bonus rows pay on that break go to the bag too "
+                        + "(they ask ShapeDrops.findsToBag).").add()
+                .build();
+
+        public Bag() {
+        }
+
+        @Nullable
+        public FactorFormula reach() {
+            return reach;
+        }
+
+        public boolean above() {
+            return Boolean.TRUE.equals(above);
+        }
+
+        public boolean drops() {
+            return drops == null || drops;
+        }
+
+        public boolean finds() {
+            return Boolean.TRUE.equals(finds);
+        }
+    }
+
     private String id;
     private AssetExtraInfo.Data data;
 
@@ -384,6 +758,10 @@ public final class GatherShapeAsset implements JsonAssetWithMap<String, DefaultA
     @Nullable private String[] breakAs;
     @Nullable private Boolean drops;
     @Nullable private Boolean enabled;
+    @Nullable private Condition[] holder;
+    @Nullable private FactorFormula wait;
+    @Nullable private Drop drop;
+    @Nullable private Bag bag;
     @Nullable private volatile GateSpec[] live;
     @Nullable private volatile GateSpec[] liveRows;
 
@@ -404,9 +782,29 @@ public final class GatherShapeAsset implements JsonAssetWithMap<String, DefaultA
             .documentation("The moment the shape answers: Break (the default), Harvest, or Step (run only by a "
                     + "ZigGatherShape step naming it, for the chain's owner, its first block the one at the step's "
                     + "point, taken too).").add()
+                    "Use", "After a press of the player's changed the block it aimed at (the hoe's till)",
+                    "Place", "After the player placed a block"))
+            .documentation("The moment the shape answers: Break (the default), Harvest, Use or Place.").add()
             .appendInherited(new KeyedCodec<>("Requires", GateSpec.CODEC, false),
                     (a, v) -> a.requires = v, a -> a.requires, (a, p) -> a.requires = p.requires)
             .documentation(StoreGates.DOCUMENTATION).add()
+            .appendInherited(new KeyedCodec<>("Holder", new ArrayCodec<>(Condition.CODEC, Condition[]::new), false),
+                    (a, v) -> a.holder = v, a -> a.holder, (a, p) -> a.holder = p.holder)
+            .documentation("Entity conditions the player must meet as the moment comes, every one of them, as a "
+                    + "proc's Holder reads them (in water: InFluid; crouching: ZigCrouching). Left out, none.").add()
+            .appendInherited(new KeyedCodec<>("Wait", FactorFormula.codec(EditorDataSets.FACTORS), false),
+                    (a, v) -> a.wait = v, a -> a.wait, (a, p) -> a.wait = p.wait)
+            .documentation("Seconds a player waits between two runs of this shape, a formula (a talent's rank can "
+                    + "shorten it); none when left out or 0 or less. A run's hit, break and drops are one run.").add()
+            .appendInherited(new KeyedCodec<>("Drop", Drop.CODEC, false),
+                    (a, v) -> a.drop = v, a -> a.drop, (a, p) -> a.drop = p.drop)
+            .documentation("What a block the Origin covers drops in place of its own (another item, what a "
+                    + "bench makes of it, or nothing), on a hand break and on any shape's further block, and "
+                    + "whether bonus finds still roll on it. Break shapes only.").add()
+            .appendInherited(new KeyedCodec<>("Bag", Bag.CODEC, false),
+                    (a, v) -> a.bag = v, a -> a.bag, (a, p) -> a.bag = p.bag)
+            .documentation("A hand break's drops (and with Finds its bonus finds) go straight into the player's "
+                    + "bag, from within Reach. Break shapes only; a shape's further blocks take Pickup.").add()
             .appendInherited(new KeyedCodec<>("Origin", Origin.CODEC, false),
                     (a, v) -> a.origin = v, a -> a.origin, (a, p) -> a.origin = p.origin)
             .documentation("Which first block, broken or harvested how, starts the shape.").add()
@@ -520,6 +918,27 @@ public final class GatherShapeAsset implements JsonAssetWithMap<String, DefaultA
 
     public boolean isEnabled() {
         return enabled == null || enabled;
+    }
+
+    /** The entity conditions asked of the player, never null. */
+    @Nonnull
+    public Condition[] holderConditions() {
+        return holder == null ? new Condition[0] : holder;
+    }
+
+    @Nullable
+    public FactorFormula waitSeconds() {
+        return wait;
+    }
+
+    @Nullable
+    public Drop drop() {
+        return drop;
+    }
+
+    @Nullable
+    public Bag bag() {
+        return bag;
     }
 
     /** The part of {@link #requires()} asked of the player, lifted once; null when nothing is. */

@@ -261,6 +261,10 @@ import com.ziggfreed.common.world.gather.GatherRulesConfig;
 import com.ziggfreed.common.world.gather.GatherShapeAsset;
 import com.ziggfreed.common.world.gather.GatherShapeConfig;
 import com.ziggfreed.common.world.gather.GatherShapeOwnerLayers;
+import com.ziggfreed.common.world.growth.RegrowthAsset;
+import com.ziggfreed.common.world.growth.RegrowthConfig;
+import com.ziggfreed.common.world.guide.GuideSettingsAsset;
+import com.ziggfreed.common.world.guide.GuideSettingsConfig;
 import com.ziggfreed.common.worldmap.GatewayAsset;
 import com.ziggfreed.common.worldmap.GatewayConfig;
 import com.ziggfreed.common.worldmap.PortalGateways;
@@ -531,6 +535,32 @@ public final class FrameworkAssetRegistrar {
                 (LoadedAssetsEvent<String, GatherRulesAsset, DefaultAssetMap<String, GatherRulesAsset>> ev) -> {
                     GatherRulesConfig.getInstance().mergePackLayer(AssetMergeAdapter.layer(ev.getAssetMap()));
                     GatherRulesConfig.reloadOwner();
+                });
+
+        // --- Regrowth (Pattern A) - a wild plant a player picked grows back sooner for them, per rule (Requires,
+        //     Match, Percent). The library ships none. Owner layer mods/ziggfreedcommon/regrowth.json, re-read on
+        //     this same event. A top-level Requires follows the mod gate. ---
+        AssetStoreRegistrar.registerStore(RegrowthAsset.class,
+                new DefaultAssetMap<String, RegrowthAsset>(), RegrowthAsset.TYPE_ROOT,
+                RegrowthAsset::getId, RegrowthAsset.CODEC, null);
+        plugin.getEventRegistry().register(LoadedAssetsEvent.class, RegrowthAsset.class,
+                (LoadedAssetsEvent<String, RegrowthAsset, DefaultAssetMap<String, RegrowthAsset>> ev) -> {
+                    RegrowthConfig.getInstance().mergePackLayer(AssetMergeAdapter.gate(RegrowthConfig.MOD_GATE_STORE,
+                            ev.getAssetMap(), s -> GateSpec.missingMod(s.requires())));
+                    RegrowthConfig.reloadOwner();
+                });
+
+        // --- Guide settings (Pattern A) - the ground guides' and buried caches' bounds and switches (how far a
+        //     guide may reach and how long it lasts, how far a cache may be buried). The library ships Default.json.
+        //     Owner file mods/ziggfreedcommon/guide-settings.json, re-read on this same event. No top-level
+        //     Requires. ---
+        AssetStoreRegistrar.registerStore(GuideSettingsAsset.class,
+                new DefaultAssetMap<String, GuideSettingsAsset>(), GuideSettingsAsset.TYPE_ROOT,
+                GuideSettingsAsset::getId, GuideSettingsAsset.CODEC, null);
+        plugin.getEventRegistry().register(LoadedAssetsEvent.class, GuideSettingsAsset.class,
+                (LoadedAssetsEvent<String, GuideSettingsAsset, DefaultAssetMap<String, GuideSettingsAsset>> ev) -> {
+                    GuideSettingsConfig.getInstance().mergePackLayer(AssetMergeAdapter.layer(ev.getAssetMap()));
+                    GuideSettingsConfig.reloadOwner();
                 });
 
         // --- Gateways: where the way into another world stands, so a tracked quest whose character

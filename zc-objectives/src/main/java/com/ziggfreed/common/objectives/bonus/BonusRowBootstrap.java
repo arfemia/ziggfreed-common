@@ -10,6 +10,7 @@ import com.ziggfreed.common.loot.trigger.BonusRowOwnerLayers;
 import com.ziggfreed.common.objectives.runtime.ProgressionDefaults;
 import com.ziggfreed.common.owner.OwnerFileBinding;
 import com.ziggfreed.common.owner.OwnerFileBindings;
+import com.ziggfreed.common.proc.BonusRerolls;
 import com.ziggfreed.common.progress.runtime.ProgressionRuntime;
 import com.ziggfreed.common.util.SafeLog;
 
@@ -26,6 +27,8 @@ public final class BonusRowBootstrap {
     public static void registerReactions() {
         try {
             ProgressionRuntime.defaults(ProgressionDefaults.OWNER).momentListener(BonusRowReactions.INSTANCE);
+            // A proc's RerollBonus rolls a moment's rows again through this pass (zc-track's seam).
+            BonusRerolls.register(BonusRowReactions::rollAgain);
         } catch (Throwable t) {
             SafeLog.warn("[loot] the bonus rows could not be hung on the produced moments", t);
         }

@@ -11,5 +11,8 @@ dependencies {
     implementation project(':zc-loot')
     // The interaction-Type toolkit (InteractionCtx, InteractionOutcome, InteractionTypes) behind the native
     // ZigSwapBlocks Type a chain swaps temporary blocks with. One-way: zc-cast depends on zc-core alone.
+    // Two things, for the ground guide (world/guide): ModelParticleService, the one guarded particle seam its marks
+    // go through to the one player who sees them, and the custom interaction-Type toolkit (interaction/type) its
+    // ZigGroundGuide Type is built on. One-way: zc-cast depends on zc-core alone and never imports this module.
     implementation project(':zc-cast')
 }

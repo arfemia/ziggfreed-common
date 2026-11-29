@@ -14,6 +14,7 @@ import java.util.TreeSet;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import com.hypixel.hytale.server.core.modules.entity.condition.Condition;
 import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
 import com.ziggfreed.common.loot.LootRef;
 import com.ziggfreed.common.progress.gate.GateSpec;
@@ -127,6 +128,20 @@ public final class BonusRowConfig extends AbstractKeyedAssetConfig<BonusRowAsset
     public GateSpec liveRequiresOf(@Nonnull String rowId) {
         BonusRowAsset asset = resolve(rowId);
         return asset == null ? null : asset.liveRequires();
+    }
+
+    /** The row's {@code Holder} conditions, asked of the player before its chance; empty for none. */
+    @Nonnull
+    public Condition[] holderOf(@Nonnull String rowId) {
+        BonusRowAsset asset = resolve(rowId);
+        return asset == null ? new Condition[0] : asset.holder();
+    }
+
+    /** What the row asks of a harvest's block, or null for nothing. */
+    @Nullable
+    public BonusRowAsset.Harvested harvestedOf(@Nonnull String rowId) {
+        BonusRowAsset asset = resolve(rowId);
+        return asset == null ? null : asset.harvested();
     }
 
     /** Ids of rows switched on but naming no moment, paired with what they wrote there. */

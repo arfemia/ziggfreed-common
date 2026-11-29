@@ -64,3 +64,5 @@ form.sense.sound = Sound
 form.sense.sound.hint = The sound played to the shown players when the sense first finds something. Empty is silent.
 form.sense.party = Party reach (blocks)
 form.sense.party.hint = How close a party member must stand to be shown too. 0 shows the player alone.
+form.game_hours = Wait in in-game hours
+form.game_hours.hint = How many hours of the world's own clock must pass after it fires before it may fire again: 24 is once an in-game day. Counted in each world apart. 0 never waits.

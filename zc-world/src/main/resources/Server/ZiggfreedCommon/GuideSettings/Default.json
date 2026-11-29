@@ -1,0 +1,14 @@
+{
+  "$Comment": "The bounds every ground guide and buried cache keeps to, whatever the talent or item asks: Guides (a trail, a level or a chalk line drawn for one player) can be switched off and held to a reach, a time and a number of marks; Caches (a chest a reward buries for one player to dig up) can be switched off and held to how far from the find they are buried and how long one nobody digs up is kept (0 keeps it). Change any of it on the Ground Guides screen under /zigadmin, which writes mods/ziggfreedcommon/guide-settings.json.",
+  "Guides": {
+    "Enabled": true,
+    "MaxRadius": 48,
+    "MaxSeconds": 60,
+    "MaxPoints": 120
+  },
+  "Caches": {
+    "Enabled": true,
+    "MaxRadius": 64,
+    "ForgetAfterHours": 0
+  }
+}

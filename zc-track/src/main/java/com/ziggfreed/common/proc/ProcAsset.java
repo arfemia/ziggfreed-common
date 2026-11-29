@@ -23,6 +23,7 @@ import com.ziggfreed.common.asset.EditorDataSets;
 import com.ziggfreed.common.asset.EditorSchema;
 import com.ziggfreed.common.factor.FactorCondition;
 import com.ziggfreed.common.factor.FactorFormula;
+import com.ziggfreed.common.match.MatchKey;
 import com.ziggfreed.common.progress.gate.GateClause;
 import com.ziggfreed.common.progress.gate.GateSpec;
 import com.ziggfreed.common.progress.gate.StoreGates;
@@ -55,7 +56,10 @@ import com.ziggfreed.common.track.TrackFactors;
  * of its own finds one through {@code Seek}. {@code Ability} asks which move a hit or a cast came from, and
  * {@code Effect} names what an effect moment watches. A coming hit (HitIncoming, AllyHitIncoming) is read by
  * {@code LeavesUnder} (how low it would drop the one it lands on), an ally's by {@code AllyRadius}, and a block by
- * {@code WouldBreakGuard}; a coming hit's {@code OverTime} asks nothing unless written.
+ * {@code WouldBreakGuard}; a coming hit's {@code OverTime} asks nothing unless written. {@code Match} asks what the
+ * moment is about by id (the block broken or harvested, the item eaten, the creature slain, the shape finished),
+ * through zc-core's one {@code MatchKey} (a name pattern, or a set the thing's own asset is in: a block family, an item
+ * tag, an NPC group).
  *
  * <p><b>Order.</b> The procs on one moment run by their {@code Order}, lower first, then in the order of their ids,
  * compared lower-cased ({@link ProcConfig}), so a proc that must act before another on the same moment writes a lower
@@ -76,6 +80,7 @@ public final class ProcAsset implements JsonAssetWithMap<String, DefaultAssetMap
     public static final class Cooldown {
 
         @Nullable protected FactorFormula seconds;
+        @Nullable protected FactorFormula gameHours;
         @Nullable protected Boolean perTarget;
 
         public static final BuilderCodec<Cooldown> CODEC = BuilderCodec.builder(Cooldown.class, Cooldown::new)
@@ -84,6 +89,12 @@ public final class ProcAsset implements JsonAssetWithMap<String, DefaultAssetMap
                 .documentation("Seconds before it can run again, a formula (a talent's rank shortens it), cut by "
                         + "the holder's ProcCooldownCut stat held at the cap that stat's file names in its ZigCeiling "
                         + "tag. 0 or less: no wait.").add()
+                .appendInherited(new KeyedCodec<>("GameHours", FactorFormula.codec(EditorDataSets.FACTORS), false),
+                        (o, v) -> o.gameHours = v, o -> o.gameHours, (o, p) -> o.gameHours = p.gameHours)
+                .documentation("Hours of the world's own game clock before it can run again, a formula (24 is once "
+                        + "an in-game day, 1 once an in-game hour), cut by ProcCooldownCut as Seconds is. Kept per "
+                        + "world, since each world keeps its own clock; a world whose clock stands still never ends "
+                        + "it. Written beside Seconds, both waits must end. 0 or less: no wait.").add()
                 .appendInherited(new KeyedCodec<>("PerTarget", Codec.BOOLEAN, false),
                         (o, v) -> o.perTarget = v, o -> o.perTarget, (o, p) -> o.perTarget = p.perTarget)
                 .metadata(EditorSchema.defaultValue(false))
@@ -97,6 +108,12 @@ public final class ProcAsset implements JsonAssetWithMap<String, DefaultAssetMap
         @Nullable
         public FactorFormula seconds() {
             return seconds;
+        }
+
+        /** The wait counted on the world's game clock, in game hours; null when unwritten. */
+        @Nullable
+        public FactorFormula gameHours() {
+            return gameHours;
         }
 
         public boolean perTarget() {
@@ -289,6 +306,8 @@ public final class ProcAsset implements JsonAssetWithMap<String, DefaultAssetMap
     @Nullable protected String[] projectiles;
     @Nullable protected Boolean ownHit;
     @Nullable protected ProcUse use;
+    @Nullable protected String[] match;
+    @Nullable private volatile List<MatchKey> matchKeys;
     @Nullable protected FactorFormula chance;
     @Nullable protected FactorFormula strength;
     @Nullable protected Cooldown cooldown;
@@ -408,6 +427,14 @@ public final class ProcAsset implements JsonAssetWithMap<String, DefaultAssetMap
             .documentation("For HandUse: which press counts (the use key unless Press names the secondary press), "
                     + "what the hand must hold, and the block or the one it must aim at. A HandUse proc with none "
                     + "never runs.").add()
+            .appendInherited(new KeyedCodec<>("Match", Codec.STRING_ARRAY, false),
+                    (a, v) -> a.match = v, a -> a.match, (a, p) -> a.match = p.match)
+            .documentation("What the moment must be about, by id, any one of these passing: on BlockBreak the block "
+                    + "broken, on Harvest the block harvested (else the item picked), on Consume the item eaten, on "
+                    + "Kill the creature's role, on ShapeDone the gather shape's id, on Ripened the farming block. "
+                    + "Each is a name pattern (a * matching any run of letters, Ore_Iron_*), or a set the thing's own "
+                    + "asset says it is in: BlockFamily:Ore, ItemTag:Type=Ore, NpcGroup:Fish. A moment naming "
+                    + "nothing never runs a proc that writes it. Anything when unauthored.").add()
             .appendInherited(new KeyedCodec<>("Chance", FactorFormula.codec(EditorDataSets.FACTORS), false),
                     (a, v) -> a.chance = v, a -> a.chance, (a, p) -> a.chance = p.chance)
             .documentation("The percent chance it runs when everything else holds, a formula (25 is one time in "
@@ -619,6 +646,41 @@ public final class ProcAsset implements JsonAssetWithMap<String, DefaultAssetMap
     @Nullable
     public Boolean ownHit() {
         return ownHit;
+    /** The {@code Match} keys, parsed once; empty when unwritten (anything passes). */
+    @Nonnull
+    public List<MatchKey> matchKeys() {
+        List<MatchKey> held = matchKeys;
+        if (held == null) {
+            List<MatchKey> parsed = new ArrayList<>();
+            for (String raw : ProcAction.trimmed(match)) {
+                parsed.add(MatchKey.parse(raw));
+            }
+            held = List.copyOf(parsed);
+            matchKeys = held;
+        }
+        return held;
+    }
+
+    /**
+     * Does {@code subjectId} pass the proc's {@code Match}: one of its keys covers it (a name pattern, or a set the
+     * thing's own asset is in)? True when nothing is written; false for a blank id when something is.
+     */
+    public boolean matchesSubject(@Nullable String subjectId) {
+        List<MatchKey> keys = matchKeys();
+        if (keys.isEmpty()) {
+            return true;
+        }
+        if (subjectId == null || subjectId.isBlank()) {
+            return false;
+        }
+        String id = subjectId.trim();
+        String lower = id.toLowerCase(Locale.ROOT);
+        for (MatchKey key : keys) {
+            if (key.matches(id, lower)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**

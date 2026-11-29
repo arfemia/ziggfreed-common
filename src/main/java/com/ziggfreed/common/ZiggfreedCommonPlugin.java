@@ -111,6 +111,7 @@ import com.ziggfreed.common.objectives.admin.UseGateAdminPages;
 import com.ziggfreed.common.objectives.authoring.AchievementEditorBootstrap;
 import com.ziggfreed.common.objectives.authoring.QuestEditorBootstrap;
 import com.ziggfreed.common.objectives.bonus.BonusRowBootstrap;
+import com.ziggfreed.common.objectives.producer.BlockMomentBootstrap;
 import com.ziggfreed.common.objectives.book.ObjectiveBookBootstrap;
 import com.ziggfreed.common.objectives.calendar.CalendarSweepBootstrap;
 import com.ziggfreed.common.objectives.dialogue.DialogueAudit;
@@ -177,6 +178,11 @@ import com.ziggfreed.common.util.ZigScheduler;
 import com.ziggfreed.common.validation.BootAudit;
 import com.ziggfreed.common.world.BlockRulesBootstrap;
 import com.ziggfreed.common.world.gather.GatherBootstrap;
+import com.ziggfreed.common.world.cache.BuriedCacheRewardKind;
+import com.ziggfreed.common.world.growth.GrowthBootstrap;
+import com.ziggfreed.common.world.growth.MomentSeedRewardKind;
+import com.ziggfreed.common.world.guide.GuideBootstrap;
+import com.ziggfreed.common.world.near.NearBootstrap;
 import com.ziggfreed.common.pvp.PvpBootstrap;
 import com.ziggfreed.common.spawn.SpawnBootstrap;
 import com.ziggfreed.common.world.placed.PlacedBlockBootstrap;
@@ -414,6 +420,14 @@ public class ZiggfreedCommonPlugin extends JavaPlugin {
         // The gather and build steps (block speed, tool care, thrift, growth, the gather shapes), ordered after
         // the block rules' refusals they read.
         GatherBootstrap.install(this);
+        // The block conditions (ZigBlocksNear, ZigAwayFromRecentBreaks) into the engine's condition map before any
+        // asset decodes, and the forgetting of a departing player's remembered breaks.
+        NearBootstrap.install(this);
+        // The growth pieces (the ZigGrow, ZigPlant and ZigReplant Types, the growth marks on the chunk sections, the
+        // tree readings, the farming watch behind a block come ready) and the ground guides and buried caches (the
+        // ZigGroundGuide Type, the cache record, the dig), each before any asset decodes and any world loads.
+        GrowthBootstrap.install(this);
+        GuideBootstrap.install(this);
         // The PvP ledger (SK18): the Plugin.ZigPvp group before any gameplay config decodes, the per-player record,
         // the hit tally, the death's credits and bounties, the ZigGrudge condition and the PvP readings.
         PvpBootstrap.install(this);
@@ -435,6 +449,9 @@ public class ZiggfreedCommonPlugin extends JavaPlugin {
         BonusRowBootstrap.registerDropCredit(this);
         BonusRowBootstrap.registerFindNotes(this);
         BonusRowBootstrap.registerOwnerFile();
+        // What a break and a harvest remember about their blocks: the harvest's block (its state, place and time
+        // full) read off the engine's use of it, and each break offered to the recent-break memory.
+        BlockMomentBootstrap.install(this);
         DialogueBootstrap.registerDialogueVocabulary();
         DialogueBootstrap.registerDialogueMemories(this);
         DialogueBootstrap.registerDialogueAudit(this);
@@ -642,6 +659,8 @@ public class ZiggfreedCommonPlugin extends JavaPlugin {
         LootRewardKinds.registerInto(RewardKinds.shared());
         DroplistRewardKind.registerInto(RewardKinds.shared());
         MomentItems.registerInto(RewardKinds.shared());
+        MomentSeedRewardKind.registerInto(RewardKinds.shared());
+        BuriedCacheRewardKind.registerInto(RewardKinds.shared());
         ChestSite.registerInto(RewardKinds.shared());
         EffectRewardKind.registerInto(RewardKinds.shared());
         CostumeRewardKind.registerInto(RewardKinds.shared());

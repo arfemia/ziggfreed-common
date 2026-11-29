@@ -1,7 +1,9 @@
 package com.ziggfreed.common.proc;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -49,6 +51,7 @@ import com.hypixel.hytale.server.core.modules.interaction.interaction.config.cli
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.ziggfreed.common.cast.WorldTasks;
 import com.ziggfreed.common.stats.condition.ConditionalStats;
 import com.ziggfreed.common.stats.condition.EffectFamilies;
 import com.ziggfreed.common.stats.condition.Nearby;
@@ -57,7 +60,8 @@ import com.ziggfreed.common.stats.condition.Nearby;
  * The systems behind the triggers the family had no moment for, registered once by {@link ProcBootstrap} (the system
  * registry is class-keyed): a hit taken, a hit blocked and a hit dodged ({@link Taken}), a hit about to land on a
  * player or their ally ({@link Incoming}), the holder's own dodge and cast started and every chain's root
- * ({@link ChainStarts}), a landing ({@link Landing}), a jump ({@link Jump}), the holder pass ({@link HolderPass}, which
+ * ({@link ChainStarts}), a landing ({@link Landing}), a jump ({@link Jump}), a dive into water and a sprint's end
+ * ({@link MoveEdges}), the holder pass ({@link HolderPass}, which
  * proves the dodges and
  * casts, reads a guard going up and a foe's guard broken, the watched effects and a crouch held still), a player's
  * death emptying their counters ({@link Died}), and the forgetting of an entity that left its store ({@link Left}). Hit, Kill, BlockBreak and Harvest ride the library's own moments ({@link ProcMoments}), Crit
@@ -595,6 +599,143 @@ final class ProcSystems {
                 }
             }
             return false;
+        }
+    }
+
+    /**
+     * A player's movement edges a proc answers, read off the queued input before the engine applies it
+     * ({@code PlayerSystems.ProcessPlayerInput}), so their movement states and their fall still hold what the last tick
+     * left: a Dive (a movement update that puts them in a fluid from out of one, the blocks they had fallen its amount,
+     * read before the engine's own move zeroes the fall in water) and a SprintEnd (one that stops their sprint, the
+     * seconds it lasted its amount, counted from the update that started it). Ticks only while a Dive or a SprintEnd
+     * proc listens.
+     */
+    public static final class MoveEdges extends EntityTickingSystem<EntityStore> {
+
+        /** Per player, when their sprint started (nanos); absent while they do not sprint. */
+        private static final Map<Ref<EntityStore>, Long> SPRINTING_SINCE = new ConcurrentHashMap<>();
+
+        /** How long after a sprint stops its SprintEnd moment fires, in milliseconds: one tick and a little. */
+        static final long SPRINT_END_SETTLE_MS = 60L;
+
+        @Nonnull
+        private final Query<EntityStore> query = Query.and(Player.getComponentType(), PlayerInput.getComponentType(),
+                MovementStatesComponent.getComponentType());
+
+        @Nonnull
+        private final Set<Dependency<EntityStore>> dependencies = Set.of(
+                new SystemDependency<>(Order.BEFORE, PlayerSystems.ProcessPlayerInput.class));
+
+        @Nonnull
+        @Override
+        public Query<EntityStore> getQuery() {
+            return query;
+        }
+
+        @Nonnull
+        @Override
+        public Set<Dependency<EntityStore>> getDependencies() {
+            return dependencies;
+        }
+
+        @Override
+        public boolean isParallel(int archetypeChunkSize, int taskCount) {
+            return false;
+        }
+
+        @Override
+        public void tick(float dt, int systemIndex, @Nonnull Store<EntityStore> store) {
+            if (!Procs.listens(ProcTrigger.DIVE) && !Procs.listens(ProcTrigger.SPRINT_END)) {
+                if (!SPRINTING_SINCE.isEmpty()) {
+                    SPRINTING_SINCE.clear();
+                }
+                return;
+            }
+            super.tick(dt, systemIndex, store);
+        }
+
+        @Override
+        public void tick(float dt, int index, @Nonnull ArchetypeChunk<EntityStore> chunk,
+                @Nonnull Store<EntityStore> store, @Nonnull CommandBuffer<EntityStore> commandBuffer) {
+            try {
+                PlayerInput input = chunk.getComponent(index, PlayerInput.getComponentType());
+                MovementStatesComponent states = chunk.getComponent(index, MovementStatesComponent.getComponentType());
+                Player player = chunk.getComponent(index, Player.getComponentType());
+                MovementStates before = states == null ? null : states.getMovementStates();
+                if (input == null || player == null || before == null) {
+                    return;
+                }
+                Ref<EntityStore> ref = chunk.getReferenceTo(index);
+                long nanos = System.nanoTime();
+                Edges edges = edgesIn(before.inFluid, before.sprinting, input.getMovementUpdateQueue());
+                if (edges.sprintStarted()) {
+                    SPRINTING_SINCE.put(ref, nanos);
+                } else if (before.sprinting) {
+                    SPRINTING_SINCE.putIfAbsent(ref, nanos);
+                }
+                if (edges.dove() && Procs.listens(ProcTrigger.DIVE)) {
+                    double fallen = Math.max(0.0, player.getCurrentFallDistance());
+                    Procs.fire(new ProcMoment(ProcTrigger.DIVE, store, commandBuffer, ref, null, null, fallen, null));
+                }
+                if (edges.sprintEnded()) {
+                    Long since = SPRINTING_SINCE.remove(ref);
+                    if (Procs.listens(ProcTrigger.SPRINT_END)) {
+                        double seconds = Math.max(0.0, since == null ? 0.0 : (nanos - since) / 1_000_000_000.0);
+                        // A tick on, once the engine has applied the stop and set its own stamina pause, so a proc
+                        // that moves that pause moves the one the stop set, never one the stop overwrites.
+                        WorldTasks.later(ref, SPRINT_END_SETTLE_MS, later -> {
+                            if (ref.isValid()) {
+                                Procs.fire(new ProcMoment(ProcTrigger.SPRINT_END, later, null, ref, null, null,
+                                        seconds, null));
+                            }
+                        });
+                    }
+                }
+            } catch (Throwable t) {
+                Procs.failed("a dive or a sprint's end", t);
+            }
+        }
+
+        /** What the queue did: put the player in a fluid from out of one, started a sprint, ended one. */
+        record Edges(boolean dove, boolean sprintStarted, boolean sprintEnded) {
+        }
+
+        /**
+         * The edges the queue holds, from where the last tick left the player ({@code inFluid}, {@code sprinting}):
+         * any update that sets each from off to on, or the sprint from on to off. Pure over the queue.
+         */
+        @Nonnull
+        static Edges edgesIn(boolean inFluid, boolean sprinting, @Nullable List<?> queue) {
+            if (queue == null) {
+                return new Edges(false, false, false);
+            }
+            boolean fluid = inFluid;
+            boolean sprint = sprinting;
+            boolean dove = false;
+            boolean started = false;
+            boolean ended = false;
+            for (Object update : queue) {
+                if (update instanceof PlayerInput.SetMovementStates set && set.movementStates() != null) {
+                    MovementStates next = set.movementStates();
+                    if (next.inFluid && !fluid) {
+                        dove = true;
+                    }
+                    if (next.sprinting && !sprint) {
+                        started = true;
+                        ended = false;
+                    } else if (!next.sprinting && sprint) {
+                        ended = true;
+                    }
+                    fluid = next.inFluid;
+                    sprint = next.sprinting;
+                }
+            }
+            return new Edges(dove, started && sprint, ended && !sprint);
+        }
+
+        /** Forget a player who left their store. */
+        static void forget(@Nonnull Ref<EntityStore> ref) {
+            SPRINTING_SINCE.remove(ref);
         }
     }
 

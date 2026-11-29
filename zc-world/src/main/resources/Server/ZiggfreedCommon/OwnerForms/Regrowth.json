@@ -1,0 +1,18 @@
+{
+  "$Comment": "The in-game screen for the regrowth rules (a wild plant a player picked grows back sooner for them, a talent's or a pack's), on the owner menu (/zigadmin): one row per rule, each opening its switch and how much sooner it grows back, every setting saved straight into mods/ziggfreedcommon/regrowth.json under that rule's id, beside the value it has without your file. A number here is the Base of the rule's formula; what a factor adds to it (a talent's rank) stays in the file. Which plants a rule covers, who it is for, and every new rule stay in the files. Every word is a key of ziggfreedcommon.guide.lang. Retune this screen (its place on the menu, a bound) in mods/ziggfreedcommon/owner-forms.json under the id Regrowth.",
+  "Title": "ziggfreedcommon.guide.form.regrowth.title",
+  "Description": "ziggfreedcommon.guide.form.regrowth.desc",
+  "Icon": "Plant_Fruit_Berries_Red",
+  "Section": "ziggfreedcommon",
+  "Order": 84,
+  "File": "ziggfreedcommon/regrowth.json",
+  "Entries": { "Remove": false, "Gate": "Requires" },
+  "Sections": [
+    {
+      "Fields": [
+        { "Path": "Enabled", "Kind": "Switch", "Label": "ziggfreedcommon.guide.form.regrowth.on", "Hint": "ziggfreedcommon.guide.form.regrowth.on.hint" },
+        { "Path": "Percent.Base", "Kind": "Number", "Label": "ziggfreedcommon.guide.form.regrowth.percent", "Hint": "ziggfreedcommon.guide.form.regrowth.percent.hint", "Min": 0, "Max": 1000 }
+      ]
+    }
+  ]
+}

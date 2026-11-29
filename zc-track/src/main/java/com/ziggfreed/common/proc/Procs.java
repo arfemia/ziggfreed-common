@@ -20,12 +20,14 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.protocol.InteractionType;
 import com.hypixel.hytale.server.core.asset.type.entityeffect.config.EntityEffect;
+import com.hypixel.hytale.server.core.modules.entity.condition.Condition;
 import com.hypixel.hytale.server.core.modules.entity.damage.Damage;
 import com.hypixel.hytale.server.core.modules.entity.damage.DamageCause;
 import com.hypixel.hytale.server.core.modules.entitystats.EntityStatMap;
 import com.hypixel.hytale.server.core.modules.entitystats.EntityStatValue;
 import com.hypixel.hytale.server.core.modules.entitystats.asset.DefaultEntityStatTypes;
 import com.hypixel.hytale.server.core.modules.physics.component.Velocity;
+import com.hypixel.hytale.server.core.modules.time.WorldTimeResource;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
@@ -51,6 +53,7 @@ import com.ziggfreed.common.stats.condition.ZigCrouchingCondition;
 import com.ziggfreed.common.stats.condition.ZigMovingCondition;
 import com.ziggfreed.common.stats.damage.TypedDamageBonuses;
 import com.ziggfreed.common.util.SafeLog;
+import com.ziggfreed.common.world.MomentPoint;
 
 /**
  * The proc runtime ({@link ProcAsset}): a moment comes in ({@link #fire}), every live proc answering its trigger is
@@ -372,6 +375,10 @@ public final class Procs {
     /** One proc on one moment. */
     private static void run(@Nonnull ProcConfig.Def def, @Nonnull ProcMoment moment) {
         ProcAsset proc = def.asset();
+        // What the moment is about, by id: the cheapest ask, before any gate or condition.
+        if (!proc.matchesSubject(moment.subjectId())) {
+            return;
+        }
         ComponentAccessor<EntityStore> accessor = moment.accessor();
         Ref<EntityStore> holder = moment.holder();
         FactorContext context = context(moment, moment.target());
@@ -392,7 +399,11 @@ public final class Procs {
         Instant now = ConditionalStats.now(accessor);
         // On a hit the holder dealt, a hit-aware Holder condition answers for that hit (R945); else as it stands.
         Damage dealt = moment.dealt();
-        if (!HitAwareCondition.allHold(accessor, holder, proc.holderConditions(), dealt, now)) {
+        // A moment about a place asks its Holder conditions with that block as the moment's point (zc-core's
+        // MomentPoint), so a condition about the moment's place (the traps beside the one harvested) reads it.
+        Condition[] holderConditions = proc.holderConditions();
+        if (holderConditions.length > 0 && !MomentPoint.holds(moment.spot(),
+                () -> HitAwareCondition.allHold(accessor, holder, holderConditions, dealt, now))) {
             return;
         }
         UUID holderId = FirstHits.idOf(accessor, holder);
@@ -419,6 +430,13 @@ public final class Procs {
         if (!ProcCooldowns.ready(holderId, def.key(), perTarget ? target : null, nanos)) {
             return;
         }
+        boolean gameWait = cooldown != null && cooldown.gameHours() != null;
+        String clockWorld = gameWait ? clockWorld(moment.store()) : null;
+        Long gameMillis = gameWait ? gameMillis(moment.store()) : null;
+        if (gameWait && !ProcCooldowns.gameReady(holderId, def.key(), perTarget ? target : null, clockWorld,
+                gameMillis)) {
+            return;
+        }
         if (!rolls(proc, accessor, holder, context, dealt)) {
             return;
         }
@@ -439,6 +457,35 @@ public final class Procs {
             ProcCooldowns.stamp(holderId, def.key(), perTarget ? target : null, nanos, seconds,
                     statPoints(accessor, holder, COOLDOWN_CUT_STAT, dealt),
                     CeilingTags.ceilingOf(COOLDOWN_CUT_STAT, FALLBACK_COOLDOWN_CUT_MAX));
+        }
+        if (gameWait) {
+            double hours = evaluate(cooldown.gameHours(), context);
+            ProcCooldowns.stampGame(holderId, def.key(), perTarget ? target : null, clockWorld, gameMillis, hours,
+                    statPoints(accessor, holder, COOLDOWN_CUT_STAT, dealt),
+                    CeilingTags.ceilingOf(COOLDOWN_CUT_STAT, FALLBACK_COOLDOWN_CUT_MAX));
+        }
+    }
+
+    /** The world whose game clock a wait in {@code store} is kept on, by name; null when it cannot be read. */
+    @Nullable
+    static String clockWorld(@Nonnull Store<EntityStore> store) {
+        try {
+            World world = store.getExternalData().getWorld();
+            return world == null ? null : world.getName();
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    /** {@code store}'s world's game clock, in milliseconds; null when it has none to read. */
+    @Nullable
+    static Long gameMillis(@Nonnull Store<EntityStore> store) {
+        try {
+            WorldTimeResource time = store.getResource(WorldTimeResource.getResourceType());
+            Instant game = time == null ? null : time.getGameTime();
+            return game == null ? null : game.toEpochMilli();
+        } catch (Throwable t) {
+            return null;
         }
     }
 
@@ -772,6 +819,7 @@ public final class Procs {
         ProjectileMisses.forget(ref);
         AttackDelays.forget(ref);
         Bumps.forget(ref);
+        ProcSystems.MoveEdges.forget(ref);
     }
 
     // ==================== The reads every part shares ====================
@@ -786,7 +834,7 @@ public final class Procs {
             // A store with no world (a test): read without one.
         }
         return FactorContext.builder().store(moment.store()).subject(moment.holder()).world(world).target(target)
-                .blockId(moment.blockId()).build();
+                .blockId(moment.blockId()).blockPos(moment.spot()).build();
     }
 
     /** Does {@code live} pass for the context's player? Null (nothing to ask) passes. */

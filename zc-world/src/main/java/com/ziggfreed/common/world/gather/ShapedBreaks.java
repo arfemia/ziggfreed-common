@@ -21,10 +21,14 @@ public final class ShapedBreaks {
         return RUNNING.get() != null;
     }
 
-    /** Should a bonus row roll for the break being reported: always outside a shape, inside one as the shape says. */
+    /**
+     * Should a bonus row roll for the break being reported: always outside a shape, inside one as the shape says, and
+     * on a drop shape's own break as its swap says ({@link ShapeDrops#rowsAllowedHere}: a swap writing {@code Rows:
+     * false}, ore that drops its bar, rolls none).
+     */
     public static boolean rowsAllowed() {
         Boolean rows = RUNNING.get();
-        return rows == null || rows;
+        return (rows == null || rows) && ShapeDrops.rowsAllowedHere();
     }
 
     /** Run {@code work} as a shape's further breaks, with {@code rows} saying whether they roll bonus rows. */

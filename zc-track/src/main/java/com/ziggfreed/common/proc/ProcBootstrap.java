@@ -11,6 +11,8 @@ import com.ziggfreed.common.owner.OwnerFileBinding;
 import com.ziggfreed.common.owner.OwnerFileBindings;
 import com.ziggfreed.common.progress.runtime.ProgressionRuntime;
 import com.ziggfreed.common.util.SafeLog;
+import com.ziggfreed.common.world.gather.ZigGatherShapeDoneEvent;
+import com.ziggfreed.common.world.growth.ZigFarmBlockReadyEvent;
 
 /**
  * Registers the proc runtime at library setup, called once from the wiring root's {@code setup()}: the systems behind
@@ -34,6 +36,7 @@ public final class ProcBootstrap {
         plugin.getEntityStoreRegistry().registerSystem(new ProcSystems.ChainStarts());
         plugin.getEntityStoreRegistry().registerSystem(new ProcSystems.Landing());
         plugin.getEntityStoreRegistry().registerSystem(new ProcSystems.Jump());
+        plugin.getEntityStoreRegistry().registerSystem(new ProcSystems.MoveEdges());
         plugin.getEntityStoreRegistry().registerSystem(new KillBlows.Stamp());
         plugin.getEntityStoreRegistry().registerSystem(new ProjectileMisses.Left());
         plugin.getEntityStoreRegistry().registerSystem(new ProjectileMisses.ConfigLeft());
@@ -47,6 +50,8 @@ public final class ProcBootstrap {
         plugin.getEventRegistry().register(PlayerDisconnectEvent.class, ProcCooldowns::onDisconnect);
         plugin.getEventRegistry().register(ZigHealGivenEvent.class, ProcMoments::onHealGiven);
         plugin.getEventRegistry().register(ZigCritEvent.class, ProcMoments::onCrit);
+        plugin.getEventRegistry().register(ZigGatherShapeDoneEvent.class, ProcMoments::onShapeDone);
+        plugin.getEventRegistry().register(ZigFarmBlockReadyEvent.class, ProcMoments::onFarmBlockReady);
         EffectLandings.register(EffectWatch.WATCHER);
         // The Held Effects screen (OwnerForms/Held_Effects.json) writes held-effects.json one effect at a time: each
         // Default read off the store under the owner's layer, each write through the store's own entry writer.

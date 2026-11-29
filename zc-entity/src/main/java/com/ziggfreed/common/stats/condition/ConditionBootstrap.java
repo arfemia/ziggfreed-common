@@ -65,6 +65,8 @@ public final class ConditionBootstrap {
             conditions.register(ZigHeightCondition.TYPE_NAME, ZigHeightCondition.class, ZigHeightCondition.codec());
             conditions.register(ZigOverlookCondition.TYPE_NAME, ZigOverlookCondition.class,
                     ZigOverlookCondition.codec());
+            conditions.register(ZigDropAheadCondition.TYPE_NAME, ZigDropAheadCondition.class,
+                    ZigDropAheadCondition.codec());
             conditions.register(ZigCrouchingCondition.TYPE_NAME, ZigCrouchingCondition.class,
                     ZigCrouchingCondition.codec());
             conditions.register(ZigWorkingAtCondition.TYPE_NAME, ZigWorkingAtCondition.class,
@@ -88,6 +90,8 @@ public final class ConditionBootstrap {
                     ZigSummonOutCondition.codec());
             conditions.register(ZigBouncedCondition.TYPE_NAME, ZigBouncedCondition.class, ZigBouncedCondition.codec());
             conditions.register(ZigBlastCondition.TYPE_NAME, ZigBlastCondition.class, ZigBlastCondition.codec());
+            conditions.register(ZigWaterDepthCondition.TYPE_NAME, ZigWaterDepthCondition.class,
+                    ZigWaterDepthCondition.codec());
             StationStatReading.contribute();
             CombatState.contribute();
             plugin.getEntityStoreRegistry().registerSystem(new ConditionalStatSystems.HolderPass());

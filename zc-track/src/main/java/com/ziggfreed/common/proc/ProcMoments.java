@@ -3,10 +3,15 @@ package com.ziggfreed.common.proc;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import org.joml.Vector3i;
+
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.protocol.MovementStates;
 import com.hypixel.hytale.server.core.entity.movement.MovementStatesComponent;
 import com.hypixel.hytale.server.core.modules.entity.damage.Damage;
+import com.hypixel.hytale.server.core.universe.PlayerRef;
+import com.hypixel.hytale.server.core.universe.Universe;
+import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.damage.onhit.ZigCritEvent;
 import com.ziggfreed.common.effect.landing.EffectLandings;
@@ -14,8 +19,12 @@ import com.ziggfreed.common.health.ZigHealGivenEvent;
 import com.ziggfreed.common.progress.runtime.Moment;
 import com.ziggfreed.common.progress.runtime.MomentListener;
 import com.ziggfreed.common.track.source.ExactAmountPayload;
+import com.ziggfreed.common.track.source.HarvestPayload;
+import com.ziggfreed.common.track.source.SpotPayload;
 import com.ziggfreed.common.track.source.TrackSources;
 import com.ziggfreed.common.track.source.VictimPayload;
+import com.ziggfreed.common.world.gather.ZigGatherShapeDoneEvent;
+import com.ziggfreed.common.world.growth.ZigFarmBlockReadyEvent;
 
 /**
  * The triggers that ride the library's own moments, a library-default {@link MomentListener}: a player's hit on a
@@ -32,10 +41,17 @@ final class ProcMoments implements MomentListener {
     /** The one instance, registered at library-default rank. */
     public static final ProcMoments INSTANCE = new ProcMoments();
 
-    /** The library's kill, break and harvest kinds, as their producers fire them. */
+    /** The library's kill, break, harvest and consume kinds, as their producers fire them. */
     static final String KILL_KIND = "KILL_ENTITY";
     static final String BREAK_KIND = "BREAK_BLOCK";
     static final String HARVEST_KIND = "PICKUP_ITEM";
+    static final String CONSUME_KIND = "CONSUME_ITEM";
+
+    /**
+     * The library moment a block-break or harvest proc is answering on this thread, so a {@code RerollBonus} can hand
+     * that same moment to the bonus rows again; null outside one.
+     */
+    private static final ThreadLocal<Moment> ANSWERING = new ThreadLocal<>();
 
     private ProcMoments() {
     }
@@ -54,15 +70,53 @@ final class ProcMoments implements MomentListener {
                 if (ProcMarks.struck(blow)) {
                     return;
                 }
-                fire(moment, ProcTrigger.KILL, slain, null, KillBlows.overkill(blow), null);
+                fire(moment, ProcTrigger.KILL, slain, null, KillBlows.overkill(blow), null, moment.target(), null);
             }
         } else if (BREAK_KIND.equalsIgnoreCase(kind)) {
             if (Procs.listens(ProcTrigger.BLOCK_BREAK)) {
-                fire(moment, ProcTrigger.BLOCK_BREAK, null, null, Math.max(1L, moment.amount()), moment.target());
+                answering(moment, () -> fire(moment, ProcTrigger.BLOCK_BREAK, null, null,
+                        Math.max(1L, moment.amount()), moment.target(), moment.target(), spotOf(moment)));
             }
-        } else if (HARVEST_KIND.equalsIgnoreCase(kind) && Procs.listens(ProcTrigger.HARVEST)) {
-            fire(moment, ProcTrigger.HARVEST, null, null, Math.max(1L, moment.amount()), null);
+        } else if (HARVEST_KIND.equalsIgnoreCase(kind)) {
+            if (Procs.listens(ProcTrigger.HARVEST)) {
+                HarvestPayload harvest = moment.payload(HarvestPayload.class);
+                String block = harvest == null ? null : harvest.harvestedBlock();
+                String subject = block == null || block.isBlank() ? moment.target() : block;
+                answering(moment, () -> fire(moment, ProcTrigger.HARVEST, null, null,
+                        Math.max(1L, moment.amount()), null, subject, spotOf(moment)));
+            }
+        } else if (CONSUME_KIND.equalsIgnoreCase(kind) && Procs.listens(ProcTrigger.CONSUME)) {
+            fire(moment, ProcTrigger.CONSUME, null, null, Math.max(1L, moment.amount()), null, moment.target(), null);
         }
+    }
+
+    /** Run {@code fire} with {@code moment} as the one a {@code RerollBonus} hands back to the bonus rows. */
+    private static void answering(@Nonnull Moment moment, @Nonnull Runnable fire) {
+        Moment outer = ANSWERING.get();
+        ANSWERING.set(moment);
+        try {
+            fire.run();
+        } finally {
+            if (outer == null) {
+                ANSWERING.remove();
+            } else {
+                ANSWERING.set(outer);
+            }
+        }
+    }
+
+    /** The library moment a block-break or harvest proc is answering on this thread, or null outside one. */
+    @Nullable
+    static Moment answering() {
+        return ANSWERING.get();
+    }
+
+    /** Where {@code moment} happened, when its payload names a place ({@link SpotPayload}); null otherwise. */
+    @Nullable
+    private static Vector3i spotOf(@Nonnull Moment moment) {
+        SpotPayload spot = moment.payload(SpotPayload.class);
+        Vector3i at = spot == null ? null : spot.spot();
+        return at == null ? null : new Vector3i(at);
     }
 
     private static void onHit(@Nonnull Moment moment) {
@@ -92,10 +146,10 @@ final class ProcMoments implements MomentListener {
             ThrownLandings.launched(moment.ref(), victim, System.nanoTime());
         }
         if (hit) {
-            fire(moment, ProcTrigger.HIT, victim, damage, amount, null);
+            fire(moment, ProcTrigger.HIT, victim, damage, amount, null, null, null);
         }
         if (sprint && sprinting(moment)) {
-            fire(moment, ProcTrigger.SPRINT_HIT, victim, damage, amount, null);
+            fire(moment, ProcTrigger.SPRINT_HIT, victim, damage, amount, null, null, null);
         }
     }
 
@@ -112,9 +166,9 @@ final class ProcMoments implements MomentListener {
 
     private static void fire(@Nonnull Moment moment, @Nonnull ProcTrigger trigger,
             @Nullable Ref<EntityStore> target, @Nullable Damage damage,
-            double amount, @Nullable String blockId) {
+            double amount, @Nullable String blockId, @Nullable String subjectId, @Nullable Vector3i spot) {
         Procs.fire(new ProcMoment(trigger, moment.store(), moment.commandBuffer(), moment.ref(), target, damage, amount,
-                blockId));
+                blockId, null, null, null, 0.0, null, null, null, subjectId, spot));
     }
 
     /**
@@ -126,6 +180,50 @@ final class ProcMoments implements MomentListener {
             Procs.crit(event.store(), event.commandBuffer(), event.attacker(), event.target(), event.damage());
         } catch (Throwable t) {
             Procs.failed("a critical hit", t);
+        }
+    }
+
+    /**
+     * A gather shape finished for a player (zc-world's {@code ZigGatherShapeDoneEvent}): a ShapeDone moment for them,
+     * about the shape (its id what a proc's {@code Match} reads), its amount the blocks it took, its place the block it
+     * started from. World thread, outside any system's tick. Never throws.
+     */
+    static void onShapeDone(@Nonnull ZigGatherShapeDoneEvent event) {
+        try {
+            if (!Procs.listens(ProcTrigger.SHAPE_DONE) || !event.player().isValid()) {
+                return;
+            }
+            Procs.fire(ProcMoment.about(ProcTrigger.SHAPE_DONE, event.store(), event.commandBuffer(), event.player(),
+                    event.blocks(), event.originBlockId(), event.shapeId(), event.origin()));
+        } catch (Throwable t) {
+            Procs.failed("a gather shape finished", t);
+        }
+    }
+
+    /**
+     * A farming block a player placed came ready (zc-world's {@code ZigFarmBlockReadyEvent}): a Ripened moment for
+     * that player while they stand in the block's world, about the block (its id what a proc's {@code Match} reads),
+     * at its place. Nothing for a placer who is offline or in another world. World thread. Never throws.
+     */
+    static void onFarmBlockReady(@Nonnull ZigFarmBlockReadyEvent event) {
+        try {
+            if (!Procs.listens(ProcTrigger.RIPENED)) {
+                return;
+            }
+            PlayerRef placer = Universe.get().getPlayer(event.placerId());
+            World world = event.world();
+            if (placer == null || world.getWorldConfig() == null
+                    || !world.getWorldConfig().getUuid().equals(placer.getWorldUuid())) {
+                return;
+            }
+            Ref<EntityStore> ref = placer.getReference();
+            if (ref == null || !ref.isValid()) {
+                return;
+            }
+            Procs.fire(ProcMoment.about(ProcTrigger.RIPENED, ref.getStore(), null, ref, 1.0, event.blockId(),
+                    event.blockId(), event.position()));
+        } catch (Throwable t) {
+            Procs.failed("a farming block come ready", t);
         }
     }
 

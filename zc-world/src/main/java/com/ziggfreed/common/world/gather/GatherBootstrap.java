@@ -79,6 +79,18 @@ public final class GatherBootstrap {
         interactions.register(ZigGatherShapeInteraction.TYPE_NAME, ZigGatherShapeInteraction.class,
                 ZigGatherShapeInteraction.getCODEC());
         try {
+            // A drop shape's hand break (a swap, a bag) is refused first and broken again with its own drop.
+            plugin.getEntityStoreRegistry().registerSystem(new ShapeDropSystem());
+            // A press on a block (a till, a marked corner) and a placement (a fill) start their shapes.
+            plugin.getEntityStoreRegistry().registerSystem(new ShapeUseSystems.Uses());
+            plugin.getEntityStoreRegistry().registerSystem(new ShapeUseSystems.Places());
+            plugin.getEventRegistry().register(PlayerDisconnectEvent.class, ShapeMarks::onDisconnect);
+            plugin.getEventRegistry().register(PlayerDisconnectEvent.class, ShapeWaits::onDisconnect);
+        } catch (Throwable t) {
+            SafeLog.warn("[gather] the drop shapes could not be registered: no shape swaps or bags a hand break's"
+                    + " drop this boot", t);
+        }
+        try {
             GrowthSpeedSystem growth = GrowthSpeedSystem.create();
             if (growth == null) {
                 SafeLog.warn("[gather] the engine's farming components are not registered, so GrowthSpeed grows"

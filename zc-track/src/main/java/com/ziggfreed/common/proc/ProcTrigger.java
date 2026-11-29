@@ -73,6 +73,17 @@ public enum ProcTrigger {
             + "someone within reach, or at nothing: the Use group asks what the hand holds and what the press aims at "
             + "(the moment's target is the one aimed at); a proc that runs on it keeps the press from the game's own "
             + "use", false, false);
+    SHAPE_DONE("ShapeDone", "A gather shape finished breaking for the holder (a vein mined out, a tree felled: Match "
+            + "names the shape's id; the moment's amount is the blocks it broke, its place the block it started "
+            + "from)", false, false),
+    DIVE("Dive", "The holder goes into water from out of it (the moment's amount is the blocks they fell before they "
+            + "met it, 0 for a walk in)", false, false),
+    RIPENED("Ripened", "A farming block the holder placed comes ready (a crop ripens, a trap fills: Match names the "
+            + "block; its place is the moment's), heard while the holder is in that block's world", false, false),
+    CONSUME("Consume", "The holder eats or drinks something (zc's CONSUME_ITEM moment: Match names the item)", false,
+            false),
+    SPRINT_END("SprintEnd", "The holder stops sprinting (the moment's amount is the seconds the sprint lasted)", false,
+            false);
 
     @Nonnull private final String id;
     @Nonnull private final String meaning;

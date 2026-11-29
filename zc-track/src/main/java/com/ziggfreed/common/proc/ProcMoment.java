@@ -3,6 +3,8 @@ package com.ziggfreed.common.proc;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import org.joml.Vector3i;
+
 import com.hypixel.hytale.component.CommandBuffer;
 import com.hypixel.hytale.component.ComponentAccessor;
 import com.hypixel.hytale.component.Ref;
@@ -25,19 +27,44 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
  * moment that names none pays from), and, on a ProjectileMiss, one of the item the projectile was thrown from as it
  * left the holder's hand ({@code thrown}: its id, durability and metadata, quantity 1; null when the projectile came
  * from no held item the library saw), whether or not the throw spent it ({@code ReturnThrown} gives one back only
- * when it did). World thread; the command buffer is the producing system's, null outside one.
+ * when it did), what the moment is about by id ({@code subjectId}, the one a proc's {@code Match} reads: the block
+ * broken, the block harvested (else the item picked), the item eaten, the creature slain's role, the gather shape that
+ * finished, the farming block that came ready; null when the moment names nothing), and where it happened
+ * ({@code spot}: the block broken or harvested, the shape's origin, the block that came ready; null when it names no
+ * place, and a {@code RunInteraction} runs with it as its target block). World thread; the command buffer is the
+ * producing system's, null outside one.
  */
 public record ProcMoment(@Nonnull ProcTrigger trigger, @Nonnull Store<EntityStore> store,
         @Nullable CommandBuffer<EntityStore> commandBuffer, @Nonnull Ref<EntityStore> holder,
         @Nullable Ref<EntityStore> target, @Nullable Damage damage, double amount, @Nullable String blockId,
         @Nullable String root, @Nullable String ability, @Nullable EffectSeen effect, double cost,
-        @Nullable String projectile, @Nullable String costStat, @Nullable ItemStack thrown) {
+        @Nullable String projectile, @Nullable String costStat, @Nullable ItemStack thrown,
+        @Nullable String subjectId, @Nullable Vector3i spot) {
 
     /** The pool a moment's {@code cost} is drawn from when it names none. */
     public static final String STAMINA = "Stamina";
 
     /** The effect an EffectLanded or EffectEnded moment is about: its id, and whether it is on a foe. */
     public record EffectSeen(@Nonnull String id, boolean onFoe) {
+    }
+
+    /** The record's components before the subject and the spot: a moment about its block alone, at no place. */
+    public ProcMoment(@Nonnull ProcTrigger trigger, @Nonnull Store<EntityStore> store,
+            @Nullable CommandBuffer<EntityStore> commandBuffer, @Nonnull Ref<EntityStore> holder,
+            @Nullable Ref<EntityStore> target, @Nullable Damage damage, double amount, @Nullable String blockId,
+            @Nullable String root, @Nullable String ability, @Nullable EffectSeen effect, double cost,
+            @Nullable String projectile, @Nullable String costStat, @Nullable ItemStack thrown) {
+        this(trigger, store, commandBuffer, holder, target, damage, amount, blockId, root, ability, effect, cost,
+                projectile, costStat, thrown, blockId, null);
+    }
+
+    /** A moment about {@code subjectId}, at {@code spot}, that names no move, no effect and no cost. */
+    @Nonnull
+    public static ProcMoment about(@Nonnull ProcTrigger trigger, @Nonnull Store<EntityStore> store,
+            @Nullable CommandBuffer<EntityStore> commandBuffer, @Nonnull Ref<EntityStore> holder,
+            double amount, @Nullable String blockId, @Nullable String subjectId, @Nullable Vector3i spot) {
+        return new ProcMoment(trigger, store, commandBuffer, holder, null, null, amount, blockId, null, null, null,
+                0.0, null, null, null, subjectId, spot == null ? null : new Vector3i(spot));
     }
 
     /** A moment about no thrown item. */
@@ -125,6 +152,6 @@ public record ProcMoment(@Nonnull ProcTrigger trigger, @Nonnull Store<EntityStor
     @Nonnull
     ProcMoment about(@Nullable Ref<EntityStore> other) {
         return new ProcMoment(trigger, store, commandBuffer, holder, other, damage, amount, blockId, root, ability,
-                effect, cost, projectile, costStat, thrown);
+                effect, cost, projectile, costStat, thrown, subjectId, spot);
     }
 }

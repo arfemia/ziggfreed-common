@@ -20,7 +20,8 @@
       "Fields": [
         { "Path": "Chance.Base", "Kind": "Number", "Label": "ziggfreedcommon.proc.form.chance", "Hint": "ziggfreedcommon.proc.form.chance.hint", "Min": 0, "Max": 100 },
         { "Path": "Strength.Base", "Kind": "Number", "Label": "ziggfreedcommon.proc.form.strength", "Hint": "ziggfreedcommon.proc.form.strength.hint", "Min": 0, "Max": 100 },
-        { "Path": "Cooldown.Seconds.Base", "Kind": "Number", "Label": "ziggfreedcommon.proc.form.cooldown", "Hint": "ziggfreedcommon.proc.form.cooldown.hint", "Min": 0, "Max": 3600 }
+        { "Path": "Cooldown.Seconds.Base", "Kind": "Number", "Label": "ziggfreedcommon.proc.form.cooldown", "Hint": "ziggfreedcommon.proc.form.cooldown.hint", "Min": 0, "Max": 3600 },
+        { "Path": "Cooldown.GameHours.Base", "Kind": "Number", "Label": "ziggfreedcommon.proc.form.game_hours", "Hint": "ziggfreedcommon.proc.form.game_hours.hint", "Min": 0, "Max": 720 }
       ]
     }
   ]

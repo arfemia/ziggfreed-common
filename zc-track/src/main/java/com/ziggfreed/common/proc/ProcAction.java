@@ -81,6 +81,9 @@ public final class ProcAction {
     @Nullable protected SwapBlocksStep swapBlocks;
     @Nullable protected PullItemsStep pullItems;
     @Nullable protected ProcessHeldStep processHeld;
+    @Nullable protected RerollBonus rerollBonus;
+    @Nullable protected Catch catchGroup;
+    @Nullable protected Boolean breakOwnGuard;
 
     public static final BuilderCodec<ProcAction> CODEC = BuilderCodec.builder(ProcAction.class, ProcAction::new)
             .appendInherited(new KeyedCodec<>("Area", Area.CODEC, false),
@@ -241,6 +244,23 @@ public final class ProcAction {
             .documentation("Run the stack in the holder's hand through a processing bench's own recipe (a furnace's "
                     + "smelt, a campfire's cook), its input taken and its output handed over. Runs once for the "
                     + "entry.").add()
+            .appendInherited(new KeyedCodec<>("RerollBonus", RerollBonus.CODEC, false),
+                    (o, v) -> o.rerollBonus = v, o -> o.rerollBonus, (o, p) -> o.rerollBonus = p.rerollBonus)
+            .documentation("For BlockBreak and Harvest: roll the moment's bonus rows again (each row that answers "
+                    + "this block or harvest, with its own Requires and chance), Times more times. Once per entry, "
+                    + "whatever its Area.").add()
+            .appendInherited(new KeyedCodec<>("Catch", Catch.CODEC, false),
+                    (o, v) -> o.catchGroup = v, o -> o.catchGroup, (o, p) -> o.catchGroup = p.catchGroup)
+            .documentation("Take the target creature (with an Area, each one reached) as the item that spawns it "
+                    + "(a fish as its fish item): it leaves the world and the item goes to the holder as a pickup "
+                    + "goes. A creature no item spawns is left alone, and a slain one gives its item and stays "
+                    + "where it fell. Never a player.").add()
+            .appendInherited(new KeyedCodec<>("BreakOwnGuard", Codec.BOOLEAN, false),
+                    (o, v) -> o.breakOwnGuard = v, o -> o.breakOwnGuard, (o, p) -> o.breakOwnGuard = p.breakOwnGuard)
+            .metadata(EditorSchema.defaultValue(false))
+            .documentation("True: a guard the holder holds up breaks, as BreakGuard breaks a target's: their block "
+                    + "stops at once (a drawback: answer GuardStart with it to keep them from guarding while a mark "
+                    + "lasts). False when unauthored.").add()
             .build();
 
     public ProcAction() {
@@ -278,6 +298,9 @@ public final class ProcAction {
     @Nullable public SwapBlocksStep swapBlocks() { return swapBlocks; }
     @Nullable public PullItemsStep pullItems() { return pullItems; }
     @Nullable public ProcessHeldStep processHeld() { return processHeld; }
+    @Nullable public RerollBonus rerollBonus() { return rerollBonus; }
+    @Nullable public Catch catchGroup() { return catchGroup; }
+    public boolean breakOwnGuard() { return Boolean.TRUE.equals(breakOwnGuard); }
 
     /** Does it name no group at all (an Area alone does nothing)? */
     public boolean isEmpty() {
@@ -323,6 +346,48 @@ public final class ProcAction {
 
         public boolean onSelf() {
             return Boolean.TRUE.equals(onSelf);
+                && rerollBonus == null && catchGroup == null && !breakOwnGuard();
+    }
+
+    /**
+     * The RerollBonus group: on a block broken or a harvest, the bonus rows that answer it rolled again, each through
+     * its own {@code Requires} and chance, {@code Times} more times ({@code Groups} keeps it to rows of those bonus
+     * groups). A count, never scaled by the proc's strength.
+     */
+    public static final class RerollBonus {
+
+        /** How many more rolls unless written. */
+        public static final double DEFAULT_TIMES = 1.0;
+
+        /** The most rolls one entry adds, whatever Times says. */
+        public static final int TIMES_CAP = 10;
+
+        @Nullable protected FactorFormula times;
+        @Nullable protected String[] groups;
+
+        public static final BuilderCodec<RerollBonus> CODEC = BuilderCodec.builder(RerollBonus.class,
+                        RerollBonus::new)
+                .appendInherited(new KeyedCodec<>("Times", FactorFormula.codec(EditorDataSets.FACTORS), false),
+                        (o, v) -> o.times = v, o -> o.times, (o, p) -> o.times = p.times)
+                .documentation("How many more times the rows roll, a formula (a talent's rank adds one), rounded "
+                        + "down, never past 10. 1 when unauthored.").add()
+                .appendInherited(new KeyedCodec<>("Groups", Codec.STRING_ARRAY, false),
+                        (o, v) -> o.groups = v, o -> o.groups, (o, p) -> o.groups = p.groups)
+                .documentation("Bonus row groups (a row's Group) whose rows roll again, any case. Every row that "
+                        + "answers the moment when unauthored.").add()
+                .build();
+
+        public RerollBonus() {
+        }
+
+        @Nullable
+        public FactorFormula times() {
+            return times;
+        }
+
+        @Nonnull
+        public List<String> groups() {
+            return trimmed(groups);
         }
     }
 
@@ -407,6 +472,30 @@ public final class ProcAction {
             return share;
         }
                 && dotStacks == null && swapBlocks == null && pullItems == null && processHeld == null;
+     * The Catch group: the target creature taken as the item that spawns it (a fish as its fish item, read off each
+     * item's own spawn interaction), handed to the holder as a pickup goes. Nothing else to set: which creatures count
+     * is the proc's {@code Target} conditions (an NPC group), how often its {@code Chance}.
+     */
+    public static final class Catch {
+
+        @Nullable protected Boolean remove;
+
+        public static final BuilderCodec<Catch> CODEC = BuilderCodec.builder(Catch.class, Catch::new)
+                .appendInherited(new KeyedCodec<>("Remove", Codec.BOOLEAN, false),
+                        (o, v) -> o.remove = v, o -> o.remove, (o, p) -> o.remove = p.remove)
+                .metadata(EditorSchema.defaultValue(true))
+                .documentation("True: a living creature caught leaves the world (it is in the holder's bag now). "
+                        + "False: it stays where it is, and the holder gets one of its item besides. True when "
+                        + "unauthored.").add()
+                .build();
+
+        public Catch() {
+        }
+
+        /** Does a living creature caught leave the world? True unless {@code Remove} is written false. */
+        public boolean removes() {
+            return remove == null || remove;
+        }
     }
 
     /**
@@ -699,6 +788,7 @@ public final class ProcAction {
         @Nullable protected Condition[] conditions;
         @Nullable protected Double arc;
         @Nullable protected Boolean mostHurt;
+        @Nullable protected Boolean creatures;
 
         public static final BuilderCodec<Area> CODEC = BuilderCodec.builder(Area.class, Area::new)
                 .appendInherited(new KeyedCodec<>("Radius", Codec.DOUBLE, false),
@@ -748,6 +838,12 @@ public final class ProcAction {
                 .documentation("With Allies: only the hurt ones (below full health), the most hurt first (the "
                         + "lowest share of health left, the nearer on a tie), so a Max of 1 heals whoever needs it "
                         + "most. Read with Allies alone. False when unauthored: the nearest first.").add()
+                .appendInherited(new KeyedCodec<>("Creatures", Codec.BOOLEAN, false),
+                        (o, v) -> o.creatures = v, o -> o.creatures, (o, p) -> o.creatures = p.creatures)
+                .metadata(EditorSchema.defaultValue(false))
+                .documentation("True: every creature in reach, whatever it thinks of the holder (a passive animal, "
+                        + "a fish, a critter as well as a foe), never a player; narrow it with Conditions (an NPC "
+                        + "group). Read only when Allies is not true. False when unauthored: foes only.").add()
                 .build();
 
         public Area() {
@@ -761,6 +857,9 @@ public final class ProcAction {
         /** Is {@code MostHurt} written true on a reach of foes, where it reads nothing? */
         public boolean mostHurtOnFoes() {
             return mostHurt() && !allies();
+        /** Does it reach every creature, not only foes (read only when {@link #allies()} is false)? */
+        public boolean creatures() {
+            return Boolean.TRUE.equals(creatures);
         }
 
         /** The arc ahead in degrees, held to (0, 360]; 360 reaches every side. */
