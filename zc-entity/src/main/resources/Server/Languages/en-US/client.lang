@@ -123,3 +123,4 @@ itemTooltip.stats.Energy = Energy: {value}
 itemTooltip.stats.PvpResist = Resistance to Players: {value}%
 itemTooltip.stats.PvpKnockbackResist = Knockback Resistance to Players: {value}%
 itemTooltip.stats.PvpBountyBonus = Bounty Reward: {value}%
+itemTooltip.stats.PvpBountyEarly = Earlier Bounty: {value}

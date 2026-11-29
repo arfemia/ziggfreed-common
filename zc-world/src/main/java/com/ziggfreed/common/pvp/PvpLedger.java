@@ -142,7 +142,7 @@ public final class PvpLedger {
         }
         try {
             if (!rules.enabled()) {
-                if (PvpBounty.stands(streakBefore, rules.bounty())) {
+                if (PvpBounty.stands(streakBefore, rules.bounty(), early(store, victim))) {
                     PvpText.bountyLost(world, rules.bounty(), store, victim, streakBefore);
                 }
                 return;
@@ -203,7 +203,7 @@ public final class PvpLedger {
             @Nonnull UUID victimId, int streakBefore, @Nonnull PvpCredit.Outcome outcome, @Nonnull PvpRules rules,
             long nowMs) {
         PvpRules.Bounty bountyRules = rules.bounty();
-        boolean bountyStood = PvpBounty.stands(streakBefore, bountyRules);
+        boolean bountyStood = PvpBounty.stands(streakBefore, bountyRules, early(store, victim));
         if (outcome.killer() != null && !Allies.areAllies(victimId, outcome.killer(), Allies.pvpOn(store))) {
             LAST_KILLER.put(victimId, new Killed(outcome.killer(), nowMs));
         }
@@ -233,7 +233,7 @@ public final class PvpLedger {
             if (credit.killingBlow() && bountyStood) {
                 bounty = new ZigPlayerKilledEvent.Bounty(ref, credit.player(), streakBefore,
                         PvpBounty.worth(streakBefore, victimMax, PvpHits.points(store, ref, PvpHits.BOUNTY_BONUS),
-                                bountyRules));
+                                bountyRules, early(store, victim)));
             }
             PvpRecord record = PvpRecord.of(store, ref);
             if (record == null) {
@@ -244,9 +244,10 @@ public final class PvpLedger {
                 if (bountyStood) {
                     record.addBounty();
                 }
-                if (PvpBounty.raised(record.streak(), bountyRules)) {
+                double early = early(store, ref);
+                if (PvpBounty.raised(record.streak(), bountyRules, early)) {
                     PvpText.bountyRaised(world, bountyRules, store, ref, record.streak());
-                } else if (PvpBounty.grew(record.streak(), bountyRules)) {
+                } else if (PvpBounty.grew(record.streak(), bountyRules, early)) {
                     PvpText.bountyGrew(world, bountyRules, store, ref, record.streak());
                 }
             } else {
@@ -379,7 +380,7 @@ public final class PvpLedger {
             int streak = record.streak();
             record.endStreak();
             PlayerRecords.changed(id, PvpRecord.REGISTRY_ID);
-            if (PvpBounty.stands(streak, bountyRules)) {
+            if (PvpBounty.stands(streak, bountyRules, early(store, ref))) {
                 PvpText.bountyFled(world, bountyRules, store, ref, streak);
             }
         } catch (Throwable t) {
@@ -410,6 +411,11 @@ public final class PvpLedger {
 
     // ==================== readings ====================
 
+    /** The kills sooner the player at {@code ref} brings their bounty up (their {@code PvpBountyEarly} stat). World thread. */
+    private static double early(@Nonnull ComponentAccessor<EntityStore> accessor, @Nonnull Ref<EntityStore> ref) {
+        return PvpHits.points(accessor, ref, PvpHits.BOUNTY_EARLY);
+    }
+
     /** The streak of the player at {@code ref}: credited kills since they last died; 0 for none. World thread. */
     public static int streakOf(@Nonnull ComponentAccessor<EntityStore> accessor, @Nullable Ref<EntityStore> ref) {
         PvpRecord record = PvpRecord.of(accessor, ref);
@@ -423,7 +429,8 @@ public final class PvpLedger {
             return false;
         }
         try {
-            return PvpBounty.stands(streak, PvpWorldRules.forWorld(accessor.getExternalData().getWorld()).bounty());
+            return PvpBounty.stands(streak, PvpWorldRules.forWorld(accessor.getExternalData().getWorld()).bounty(),
+                    early(accessor, ref));
         } catch (Throwable t) {
             return false;
         }

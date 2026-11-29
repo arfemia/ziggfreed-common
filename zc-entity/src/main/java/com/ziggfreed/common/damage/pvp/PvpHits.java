@@ -36,6 +36,9 @@ public final class PvpHits {
     /** Whole percent more on a bounty the carrier ends. */
     public static final String BOUNTY_BONUS = "PvpBountyBonus";
 
+    /** Whole kills sooner the carrier's own bounty goes up. */
+    public static final String BOUNTY_EARLY = "PvpBountyEarly";
+
     /** The hit's meta keys, held apart so reading a stat's share never loads the engine's damage class. */
     static final class Meta {
 

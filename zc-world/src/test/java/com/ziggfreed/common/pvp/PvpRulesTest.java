@@ -58,6 +58,23 @@ class PvpRulesTest {
     }
 
     @Test
+    void aPlayersOwnEarlyKillsBringTheirBountyUpSoonerButNeverBelowTheSecondKill() throws IOException {
+        PvpRules.Bounty bounty = decode("{ \"Bounty\": { \"At\": 5 } }").bounty();
+
+        assertEquals(5, PvpBounty.at(bounty, 0.0));
+        assertEquals(3, PvpBounty.at(bounty, 2.0));
+        assertEquals(2, PvpBounty.at(bounty, 40.0), "never below the second kill");
+        assertEquals(5, PvpBounty.at(bounty, Double.NaN));
+        assertEquals(5, PvpBounty.at(bounty, -3.0));
+        assertTrue(PvpBounty.stands(3, bounty, 2.0));
+        assertFalse(PvpBounty.stands(3, bounty));
+        assertTrue(PvpBounty.raised(3, bounty, 2.0));
+        assertTrue(PvpBounty.grew(4, bounty, 2.0));
+        assertEquals(0.0, PvpBounty.worth(3, 150.0, 0.0, bounty), 1e-9);
+        assertEquals(90.0, PvpBounty.worth(3, 150.0, 0.0, bounty, 2.0), 1e-9, "an early bounty is worth its kills");
+    }
+
+    @Test
     void leavingSoonAfterAPlayersHitEndsTheStreak() throws IOException {
         PvpRules.Bounty bounty = decode("{ \"Bounty\": { \"LogoutSeconds\": 10 } }").bounty();
 
