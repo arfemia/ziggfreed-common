@@ -41,16 +41,13 @@ import com.ziggfreed.common.util.SafeLog;
  * the player.
  *
  * <p>Each level is one Claim, {@code <track>:<row key>:<level>}, paying the row's rewards as they are written at
- * that moment, through the one deferral every Claim uses ({@code DeferredRewards}). A row's {@code Auto} rewards are
- * granted on the spot beside it, the way an achievement's Auto rewards land (a title, R327), through the one payout
- * every grant takes ({@code RewardGrants}). A row's reward that its own {@code Requires} refuses the player is left
- * out; a level whose row pays nothing here still moves the mark. At most {@link #MAX_CLAIMS_PER_PASS} levels a pass: a
- * bigger jump pays the rest on the next change or login.
  * that moment ({@code {Track}} in a leaf filled with the paying track's id, so a row a parent track writes
  * serves every track under it), through the one deferral every Claim uses ({@code DeferredRewards}). A row's
- * reward that its own {@code Requires} refuses the player is left out; a level whose row pays nothing here still
- * moves the mark; a row switched off ({@code Enabled} false) is passed over, its mark kept for when it is back. At
- * most {@link #MAX_CLAIMS_PER_PASS} Claims a pass: a bigger jump pays the rest on the next change or login.
+ * {@code Auto} rewards are granted on the spot beside it, the way an achievement's Auto rewards land (a title, R327),
+ * through the one payout every grant takes ({@code RewardGrants}). A row's reward that its own {@code Requires}
+ * refuses the player is left out; a level whose row pays nothing here still moves the mark; a row switched off
+ * ({@code Enabled} false) is passed over, its mark kept for when it is back. At most {@link #MAX_CLAIMS_PER_PASS}
+ * levels a pass: a bigger jump pays the rest on the next change or login.
  *
  * <p><b>A pass is two steps</b>, so a failure never loses or doubles a Claim: {@link #plan} works out the marks
  * and the levels they stand for, the caller saves the marks, and only then {@link #pay} grants and writes. A level
@@ -122,16 +119,16 @@ final class TrackUnlocks {
             List<InstanceReward> rewards;
             List<RewardSpec> auto;
             try {
-                rewards = rewardsFor(unlock, player, query, source);
-                auto = autoMetBy(unlock.autoRewards(), query);
-                rewards = rewardsFor(unlock, def.asset().getId(), player, query, source);
+                String trackId = def.asset().getId();
+                rewards = rewardsFor(unlock, trackId, player, query, source);
+                auto = rewards == null ? null : autoMetBy(unlock, trackId, query);
             } catch (Throwable t) {
                 // The row keeps its mark, so the next pass asks again.
                 SafeLog.warn("[track] the rewards of unlock row '" + row + "' on '" + def.id() + "' could not be "
                         + "read for " + player + ": " + t.getMessage());
                 continue;
             }
-            if (rewards == null) {
+            if (rewards == null || auto == null) {
                 // A reward names an item no pack loads for this track yet: the row waits with its mark, so it pays
                 // every level behind the player once the item ships (or pays nothing while it is switched off).
                 continue;
@@ -214,23 +211,17 @@ final class TrackUnlocks {
         }
     }
 
-    /** The specs of {@code specs} the player meets ({@code query} null asks nothing). */
-    @Nonnull
-    private static List<RewardSpec> metBy(@Nonnull List<RewardSpec> specs, @Nullable GateQuery query) {
-        List<RewardSpec> met = new ArrayList<>();
-        for (RewardSpec spec : specs) {
-            if (query == null || StoreGates.passes(spec.requires(), query)) {
-                met.add(spec);
-     * One row's rewards as a Claim pays them: the entries the player meets, each leaf's {@value SlotRow#TRACK_TOKEN}
-     * filled with the paying track's id ({@link #filled}), deferred. Null when a filled {@code Item} names an item no
-     * pack loads ({@link #missingItem}: a row on a parent track naming each track's own item, on a track that ships
-     * none): the row then waits, its mark kept, and one warning a track and row says so.
+    /**
+     * The specs of {@code specs} (one of {@code unlock}'s lists) the player meets ({@code query} null asks nothing),
+     * each leaf's {@value SlotRow#TRACK_TOKEN} filled with the paying track's id ({@link #filled}). Null when a filled
+     * {@code Item} names an item no pack loads ({@link #missingItem}: a row on a parent track naming each track's own
+     * item, on a track that ships none): the row then waits, its mark kept, and one warning a track and row says so.
      */
     @Nullable
-    private static List<InstanceReward> rewardsFor(@Nonnull TrackAsset.Unlock unlock, @Nonnull String trackId,
-            @Nonnull UUID player, @Nullable GateQuery query, @Nonnull String source) {
+    private static List<RewardSpec> metBy(@Nonnull List<RewardSpec> specs, @Nonnull TrackAsset.Unlock unlock,
+            @Nonnull String trackId, @Nullable GateQuery query) {
         List<RewardSpec> met = new ArrayList<>();
-        for (RewardSpec spec : unlock.rewards()) {
+        for (RewardSpec spec : specs) {
             if (query != null && !StoreGates.passes(spec.requires(), query)) {
                 continue;
             }
@@ -250,13 +241,19 @@ final class TrackUnlocks {
     }
 
     /**
-     * The {@code Auto} specs of {@code specs} the player meets whose kind a handler answers here: one nothing
-     * registered is left out, as a Claim leaves it out, so it never holds its level back (the track audit names it).
+     * The {@code Auto} specs of {@code unlock} the player meets whose kind a handler answers here, filled as
+     * {@link #metBy} fills them: one nothing registered is left out, as a Claim leaves it out, so it never holds its
+     * level back (the track audit names it). Null when the row waits on an item no pack loads ({@link #metBy}).
      */
-    @Nonnull
-    private static List<RewardSpec> autoMetBy(@Nonnull List<RewardSpec> specs, @Nullable GateQuery query) {
+    @Nullable
+    private static List<RewardSpec> autoMetBy(@Nonnull TrackAsset.Unlock unlock, @Nonnull String trackId,
+            @Nullable GateQuery query) {
+        List<RewardSpec> met = metBy(unlock.autoRewards(), unlock, trackId, query);
+        if (met == null) {
+            return null;
+        }
         List<RewardSpec> out = new ArrayList<>();
-        for (RewardSpec spec : metBy(specs, query)) {
+        for (RewardSpec spec : met) {
             if (RewardKinds.shared().handler(spec.kind()) != null) {
                 out.add(spec);
             }
@@ -264,11 +261,17 @@ final class TrackUnlocks {
         return out;
     }
 
-    /** One row's rewards as a Claim pays them: the entries the player meets, deferred. */
-    @Nonnull
-    private static List<InstanceReward> rewardsFor(@Nonnull TrackAsset.Unlock unlock, @Nonnull UUID player,
-            @Nullable GateQuery query, @Nonnull String source) {
-        List<RewardSpec> met = metBy(unlock.rewards(), query);
+    /**
+     * One row's rewards as a Claim pays them: the entries the player meets, filled ({@link #metBy}), deferred. Null
+     * when the row waits on an item no pack loads ({@link #metBy}).
+     */
+    @Nullable
+    private static List<InstanceReward> rewardsFor(@Nonnull TrackAsset.Unlock unlock, @Nonnull String trackId,
+            @Nonnull UUID player, @Nullable GateQuery query, @Nonnull String source) {
+        List<RewardSpec> met = metBy(unlock.rewards(), unlock, trackId, query);
+        if (met == null) {
+            return null;
+        }
         if (met.isEmpty()) {
             return List.of();
         }

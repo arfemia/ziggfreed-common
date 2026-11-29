@@ -8,6 +8,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 import javax.annotation.Nullable;
 
@@ -17,6 +18,7 @@ import com.hypixel.hytale.assetstore.AssetExtraInfo;
 import com.hypixel.hytale.codec.util.RawJsonReader;
 import com.ziggfreed.common.loot.reward.RewardSpec;
 import com.ziggfreed.common.track.asset.TrackAsset;
+import com.ziggfreed.common.track.curve.CurveTable;
 import com.ziggfreed.common.validation.Finding;
 import com.ziggfreed.common.validation.Severity;
 
@@ -97,6 +99,55 @@ class TrackUnlockRowsTest {
         assertEquals(List.of(), TrackValidator.auditFilledItems(List.of(off), id -> false),
                 "a row switched off is no finding, and an authored item (no token) is not this audit's");
     }
+
+    @Test
+    void aRowWrittenOverItsParentRowKeepsTheParentsAuto() throws IOException {
+        TrackAsset parent = decode("Your_Skill_Base", null, "{ \"Unlocks\": ["
+                + " { \"Id\": \"rank\", \"At\": [ 50 ], \"Auto\": [ { \"Kind\": \"Title\","
+                + " \"Params\": { \"Title\": \"Your_Title\" } } ] } ] }");
+        TrackAsset child = decode("Your_Skill", parent, "{ \"Parent\": \"Your_Skill_Base\", \"Unlocks\": ["
+                + " { \"Id\": \"rank\", \"At\": [ 60 ] } ] }");
+
+        TrackAsset.Unlock rank = child.unlocks().get(0);
+        assertEquals(60, rank.nextLevelAfter(0), "the leaf the child writes wins");
+        assertEquals(1, rank.autoRewards().size(), "the Auto it leaves out is the parent row's");
+        assertEquals("Your_Title", rank.autoRewards().get(0).param("Title"));
+    }
+
+    /**
+     * R641: a prestige starts the climb again but never lowers the best level the rows pay against, nor a row's
+     * mark, so climbing back past a rung pays it nothing again; a row whose mark stands below the climb still pays.
+     */
+    @Test
+    void aPrestigedClimbBackPastARungPaysItNothingAgain() throws IOException {
+        TrackAsset parent = decode("Your_Skill_Base", null, "{ \"Unlocks\": ["
+                + " { \"Id\": \"cache_25\", \"At\": [ 25 ] }, { \"Id\": \"cape\", \"At\": [ 100 ] } ] }");
+        TrackAsset track = decode("Your_Skill", parent, "{ \"Parent\": \"Your_Skill_Base\" }");
+        TrackDef def = new TrackDef(track, LADDER_CURVE);
+        UUID player = UUID.randomUUID();
+
+        TrackRecord atHundred = new TrackRecord(LADDER_CURVE.floorOf(100), 0.0, 100, 0, Map.of());
+        TrackRecord paid = TrackUnlocks.plan(player, null, def, atHundred, def.best(atHundred)).record();
+        assertEquals(25, paid.paidThrough("cache_25"));
+        assertEquals(100, paid.paidThrough("cape"));
+
+        // As TrackService.prestige leaves the record: best kept, the climb started again, the marks untouched.
+        TrackRecord prestiged = paid.withBest(def.best(paid)).withValue(def.start(), 0.0).withPrestige(1)
+                .withPrestigedFrom(paid.value());
+        TrackRecord climbedBack = prestiged.withValue(LADDER_CURVE.floorOf(30), 0.0);
+        assertEquals(30, def.level(climbedBack));
+        assertEquals(100, def.best(climbedBack), "the best level a prestige never lowers");
+        TrackUnlocks.Plan again = TrackUnlocks.plan(player, null, def, climbedBack, def.best(climbedBack));
+        assertEquals(climbedBack, again.record(), "no mark moves, so no rung pays twice");
+        assertEquals(List.of(), again.owed());
+
+        TrackRecord unmarked = new TrackRecord(climbedBack.value(), 0.0, climbedBack.best(), 1, Map.of());
+        assertEquals(25, TrackUnlocks.plan(player, null, def, unmarked, def.best(unmarked)).record()
+                .paidThrough("cache_25"), "a rung with no mark is paid against the best level (the control)");
+    }
+
+    private static final CurveTable LADDER_CURVE = CurveTable.build(
+            List.of(CurveTable.Piece.hybrid(300, 200, 200)), 0L, List.of());
 
     private static List<String> keys(TrackAsset track) {
         List<String> out = new ArrayList<>();

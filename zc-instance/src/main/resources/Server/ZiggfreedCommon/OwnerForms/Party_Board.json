@@ -4,7 +4,7 @@
   "Description": "ziggfreedcommon.party.admin.form.board.desc",
   "Icon": "Furniture_Crude_Sign",
   "Section": "ziggfreedcommon",
-  "Order": 30,
+  "Order": 29,
   "File": "ziggfreedcommon/party-board.json",
   "Entry": "Default",
   "Sections": [

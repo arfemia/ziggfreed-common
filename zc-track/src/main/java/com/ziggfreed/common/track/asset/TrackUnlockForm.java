@@ -33,8 +33,8 @@ import com.ziggfreed.common.util.OwnerFiles;
  * The binding of the tracks' owner file ({@code mods/ziggfreedcommon/tracks.json}, edited one track at a time by the
  * Respec Prices form and the Unlock Levels form, {@code OwnerForms/Track_Unlocks.json}).
  *
- * <p>A track's unlock rows sit in its {@code Unlocks} list, which a form's dotted paths cannot reach, and an owner
- * entry's {@code Unlocks} replaces the packs' whole. So the binding lifts the rows to one list of words
+ * <p>A track's unlock rows sit in its {@code Unlocks} list, which a form's dotted paths cannot reach (an owner entry's
+ * rows merge by key over the packs', {@code TrackAsset.Unlock#over}). So the binding lifts the rows to one list of words
  * ({@link #UNLOCK_LIST}), a word a row: its key, {@code =}, then the levels it pays at, split by spaces, with
  * {@code every N} for a row paying at every multiple of N ({@code level_500=500}, {@code points=every 15},
  * {@code at_2=2 5 every 4}). It lifts them in each track as it reads now ({@code Entries.resolved}, so

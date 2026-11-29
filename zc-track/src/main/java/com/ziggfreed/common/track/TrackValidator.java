@@ -446,7 +446,10 @@ public final class TrackValidator {
                 continue;
             }
             for (TrackAsset.Unlock row : track.unlocks()) {
-                for (RewardSpec reward : row.rewards()) {
+                List<RewardSpec> named = new ArrayList<>(row.rewards());
+                // An Auto row waits on a missing item just as a Claim's does (TrackUnlocks.metBy reads both).
+                named.addAll(row.autoRewards());
+                for (RewardSpec reward : named) {
                     RewardSpec filled = TrackUnlocks.filled(reward, track.getId());
                     String missing = filled == reward ? null : TrackUnlocks.missingItem(filled, loaded);
                     if (missing != null) {
