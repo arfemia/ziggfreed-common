@@ -95,6 +95,7 @@ final class TreePagePlan {
     static final String PLAN_BUTTON = "#PlanButton";
     static final String TOOLBAR = "#TreeToolbar";
     static final String BUILD_TILES = "#BuildTiles";
+    static final String BUILD_TILES_MORE = "#BuildTilesMore";
     static final String COMPARE = "#CompareButton";
     static final String PLAN_TOGGLE = "#PlanToggle";
     static final String SPEND_PLAN = "#SpendPlanButton";
@@ -165,15 +166,17 @@ final class TreePagePlan {
     }
 
     /**
-     * The tools over the board: the saved builds (each a tile, the one in use lit), the build Compare opens beside the
-     * one in use (0 for none: no other build is open), the plan's switch, its places still to take, how many of them the
-     * points now allow (Spend my plan), and the remembered takes waiting to be taken back.
+     * The tools over the board: the saved builds (each a tile, the one in use lit), the open builds the toolbar has no
+     * room for (each a tile on the row under it, {@link #BUILD_TILES_MORE}; empty for none), the build Compare opens
+     * beside the one in use (0 for none: no other build is open), the plan's switch, its places still to take, how many
+     * of them the points now allow (Spend my plan), and the remembered takes waiting to be taken back.
      */
-    record Toolbar(@Nonnull List<PickService.LoadoutView> builds, int compare, boolean planMode, int planLeft,
-            boolean planSpends, int remembered) {
+    record Toolbar(@Nonnull List<PickService.LoadoutView> builds, @Nonnull List<PickService.LoadoutView> moreBuilds,
+            int compare, boolean planMode, int planLeft, boolean planSpends, int remembered) {
 
         Toolbar {
             builds = List.copyOf(builds);
+            moreBuilds = List.copyOf(moreBuilds);
         }
     }
 
@@ -228,8 +231,25 @@ final class TreePagePlan {
             }
         }
         boolean spends = !read.plan().isEmpty() && read.left() > 0 && read.tree() != null;
-        return new Toolbar(tiles(loadouts.slots()), compare, planMode, read.plan().size(), spends,
+        List<PickService.LoadoutView> tiles = tiles(loadouts.slots());
+        return new Toolbar(tiles, rest(loadouts.slots(), tiles), compare, planMode, read.plan().size(), spends,
                 read.remembered());
+    }
+
+    /**
+     * The open builds {@code shown} leaves out, in order (pure): the row under the toolbar holds them, so every build a
+     * player owns has a tile however many their slots open.
+     */
+    @Nonnull
+    static List<PickService.LoadoutView> rest(@Nonnull List<PickService.LoadoutView> builds,
+            @Nonnull List<PickService.LoadoutView> shown) {
+        List<PickService.LoadoutView> out = new ArrayList<>();
+        for (PickService.LoadoutView build : builds) {
+            if (!shown.contains(build)) {
+                out.add(build);
+            }
+        }
+        return out;
     }
 
     /** The most build tiles the row over the board holds beside its other tools (872 wide). */

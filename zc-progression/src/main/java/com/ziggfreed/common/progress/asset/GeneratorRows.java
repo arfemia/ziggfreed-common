@@ -237,6 +237,23 @@ public final class GeneratorRows {
         }
     }
 
+    /**
+     * Re-expand every store that registered a re-fold ({@link #onRefold}), whatever its generators walk: what a
+     * consumer runs when a {@code Source} it answers itself moved (a roster a family is written over gained or lost a
+     * member, say one a pack adds folding in after the generator stores loaded), since no store can tell which of its
+     * families walk that source. A re-fold that throws costs that store's re-fold and one line, never the others'.
+     */
+    public static void refoldAll() {
+        for (Runnable refold : List.copyOf(REFOLDS.values())) {
+            try {
+                refold.run();
+            } catch (Throwable t) {
+                SafeLog.warn("[generator] a store's generators could not be expanded again after a source they may "
+                        + "walk moved, so its families keep what they wrote before until it loads again", t);
+            }
+        }
+    }
+
     /** Every set's rows as {@link #rows} answers them, by lower-cased set. */
     @Nonnull
     private static Map<String, List<Map<String, JsonPrimitive>>> bySet() {

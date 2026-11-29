@@ -20,7 +20,8 @@ $ZW = "../Common/ZigKit.ui";
 // its bar in its colour, its big talents, its next row), #BuildBasics, #FurtherHead and #FurtherLines (the kit's bullet
 // lines, DetailPainter.lines), and #BuildSpend at its foot.
 //
-// TALENT TREE (#TreeView): #TreeToolbar (hidden: the saved builds, Compare and the plan land here), #Board and #BoardMore
+// TALENT TREE (#TreeView): #TreeToolbar (hidden: the saved builds, Compare and the plan land here), #BuildTilesMore (the
+// builds past the toolbar's three tiles), #Board and #BoardMore
 // (TreeBoardPainter, 860 wide, in a scrolling host, so a tree taller than the page scrolls; #BoardMore holds a fifth to
 // eighth branch) beside #Panel (372, ContainerPanelPatch): the kit's medallion (#Medallion, MedallionPainter), the
 // talent's sentence (#PanelLead), what it needs (#PanelNeeds) and a choice's faces (#PanelChoice), each the kit's detail
@@ -239,6 +240,14 @@ $F.@ZigMenuFrame {
                     WrapMaxLines: 1);
               }
             }
+          }
+
+          // The saved builds the toolbar has no room for (past its three tiles), each a tile like those above; shown
+          // only while a player holds more open builds than the toolbar fits.
+          Group #BuildTilesMore {
+            LayoutMode: Left;
+            Anchor: (Height: 38, Bottom: 10);
+            Visible: false;
           }
 
           Group #BoardScroll {

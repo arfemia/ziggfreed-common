@@ -25,8 +25,8 @@ import com.ziggfreed.common.loot.reward.RewardSpec;
 import com.ziggfreed.common.progress.gate.GateQuery;
 import com.ziggfreed.common.progress.gate.StoreGates;
 import com.ziggfreed.common.subject.Subject;
-import com.ziggfreed.common.track.asset.SlotRow;
 import com.ziggfreed.common.track.asset.RomanNumerals;
+import com.ziggfreed.common.track.asset.SlotRow;
 import com.ziggfreed.common.track.asset.TrackAsset;
 import com.ziggfreed.common.util.SafeLog;
 
@@ -165,9 +165,10 @@ final class TrackUnlocks {
 
     /**
      * The prestige ranks {@code record} has reached past its {@link #PRESTIGE_ROW} mark, each one Claim paying the
-     * track's {@code Prestige.Rewards} as written now (entries the player does not meet left out; a rank paying nothing
-     * here still moves the mark), added to {@code owed} within {@link #MAX_CLAIMS_PER_PASS}; the record with the mark
-     * moved. A track that never prestiges, or pays nothing for it, leaves the record as it is.
+     * track's {@code Prestige.Rewards} as written now (entries the player does not meet left out, each leaf filled as a
+     * row's is, {@link #metBy}; a rank paying nothing here still moves the mark), added to {@code owed} within
+     * {@link #MAX_CLAIMS_PER_PASS}; the record with the mark moved. A track that never prestiges, or pays nothing for
+     * it, leaves the record as it is, and so does one whose rewards wait on an item no pack loads (mark kept).
      */
     @Nonnull
     private static TrackRecord planPrestige(@Nonnull UUID player, @Nullable GateQuery query, @Nonnull TrackDef def,
@@ -181,7 +182,12 @@ final class TrackUnlocks {
         }
         List<InstanceReward> rewards;
         try {
-            rewards = deferred(pays, player, query, source);
+            List<RewardSpec> met = metBy(pays, PRESTIGE_ROW, def.asset().getId(), query);
+            if (met == null) {
+                // A reward names an item no pack loads for this track yet: the ranks wait with their mark.
+                return record;
+            }
+            rewards = deferred(met, player, source);
         } catch (Throwable t) {
             // The mark stays where it was, so the next pass asks again.
             SafeLog.warn("[track] the prestige rewards of '" + def.id() + "' could not be read for " + player + ": "
@@ -264,13 +270,14 @@ final class TrackUnlocks {
     }
 
     /**
-     * The specs of {@code specs} (one of {@code unlock}'s lists) the player meets ({@code query} null asks nothing),
-     * each leaf's {@value SlotRow#TRACK_TOKEN} filled with the paying track's id ({@link #filled}). Null when a filled
+     * The specs of {@code specs} (one of the lists of the row keyed {@code row}, or {@link #PRESTIGE_ROW}'s
+     * {@code Prestige.Rewards}) the player meets ({@code query} null asks nothing), each leaf's
+     * {@value SlotRow#TRACK_TOKEN} filled with the paying track's id ({@link #filled}). Null when a filled
      * {@code Item} names an item no pack loads ({@link #missingItem}: a row on a parent track naming each track's own
      * item, on a track that ships none): the row then waits, its mark kept, and one warning a track and row says so.
      */
     @Nullable
-    private static List<RewardSpec> metBy(@Nonnull List<RewardSpec> specs, @Nonnull TrackAsset.Unlock unlock,
+    private static List<RewardSpec> metBy(@Nonnull List<RewardSpec> specs, @Nonnull String row,
             @Nonnull String trackId, @Nullable GateQuery query) {
         List<RewardSpec> met = new ArrayList<>();
         for (RewardSpec spec : specs) {
@@ -280,8 +287,8 @@ final class TrackUnlocks {
             RewardSpec filled = filled(spec, trackId);
             String missing = filled == spec ? null : missingItem(filled, ItemIds::loaded);
             if (missing != null) {
-                if (WARNED.add(trackId.toLowerCase(Locale.ROOT) + ':' + unlock.key() + ':' + missing)) {
-                    SafeLog.warn("[track] unlock row '" + unlock.key() + "' on '" + trackId + "' names the item '"
+                if (WARNED.add(trackId.toLowerCase(Locale.ROOT) + ':' + row + ':' + missing)) {
+                    SafeLog.warn("[track] unlock row '" + row + "' on '" + trackId + "' names the item '"
                             + missing + "' for this track, which no pack loads, so the row waits and pays no Claim "
                             + "until the item ships; write the row Enabled false on this track to say so");
                 }
@@ -300,7 +307,7 @@ final class TrackUnlocks {
     @Nullable
     private static List<RewardSpec> autoMetBy(@Nonnull TrackAsset.Unlock unlock, @Nonnull String trackId,
             @Nullable GateQuery query) {
-        List<RewardSpec> met = metBy(unlock.autoRewards(), unlock, trackId, query);
+        List<RewardSpec> met = metBy(unlock.autoRewards(), unlock.key(), trackId, query);
         if (met == null) {
             return null;
         }
@@ -320,22 +327,14 @@ final class TrackUnlocks {
     @Nullable
     private static List<InstanceReward> rewardsFor(@Nonnull TrackAsset.Unlock unlock, @Nonnull String trackId,
             @Nonnull UUID player, @Nullable GateQuery query, @Nonnull String source) {
-        List<RewardSpec> met = metBy(unlock.rewards(), unlock, trackId, query);
-        if (met == null) {
-            return null;
-        }
-    /** One row's rewards as a Claim pays them: the entries the player meets, deferred. */
-    @Nonnull
-    private static List<InstanceReward> rewardsFor(@Nonnull TrackAsset.Unlock unlock, @Nonnull UUID player,
-            @Nullable GateQuery query, @Nonnull String source) {
-        return deferred(unlock.rewards(), player, query, source);
+        List<RewardSpec> met = metBy(unlock.rewards(), unlock.key(), trackId, query);
+        return met == null ? null : deferred(met, player, source);
     }
 
-    /** {@code specs} as a Claim pays them: the entries the player meets, deferred; empty when none is met. */
+    /** {@code met} (the entries the player meets, filled) as a Claim pays them, deferred; empty when none is met. */
     @Nonnull
-    private static List<InstanceReward> deferred(@Nonnull List<RewardSpec> specs, @Nonnull UUID player,
-            @Nullable GateQuery query, @Nonnull String source) {
-        List<RewardSpec> met = metBy(specs, query);
+    private static List<InstanceReward> deferred(@Nonnull List<RewardSpec> met, @Nonnull UUID player,
+            @Nonnull String source) {
         if (met.isEmpty()) {
             return List.of();
         }

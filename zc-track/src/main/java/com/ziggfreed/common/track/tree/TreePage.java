@@ -346,12 +346,11 @@ final class TreePage extends PickPage<TreeEventData> {
             tiles.setWidth(Value.of(toolbar.builds().size() * TreePagePlan.TILE_STEP));
             tiles.setHeight(Value.of(38));
             cmd.setObject(TreePagePlan.BUILD_TILES + ".Anchor", tiles);
-            for (PickService.LoadoutView build : toolbar.builds()) {
-                Message label = TreeText.line(build.active() ? "tree.build.in_use" : "tree.build", build.slot());
-                SegmentPainter.append(cmd, events, TreePagePlan.BUILD_TILES, label, build.active(), false, false,
-                        build.active() ? null : EventData.of("Action", TreeActions.OPEN)
-                                .append("Tab", TreePagePlan.OPEN_COMPARE + build.slot()));
-            }
+            appendBuildTiles(cmd, events, TreePagePlan.BUILD_TILES, toolbar.builds());
+            // The builds past the toolbar's room, on the row under it, so every open build has a tile.
+            cmd.clear(TreePagePlan.BUILD_TILES_MORE);
+            cmd.set(TreePagePlan.BUILD_TILES_MORE + ".Visible", !toolbar.moreBuilds().isEmpty());
+            appendBuildTiles(cmd, events, TreePagePlan.BUILD_TILES_MORE, toolbar.moreBuilds());
             cmd.set(TreePagePlan.COMPARE + ".Visible", toolbar.compare() > 0);
             if (toolbar.compare() > 0) {
                 ZigRichButton.text(cmd, TreePagePlan.COMPARE, TreeText.line("tree.compare"));
@@ -375,6 +374,20 @@ final class TreePage extends PickPage<TreeEventData> {
                 : toolbar.planLeft() > 0 ? TreeText.line("tree.plan.count", toolbar.planLeft())
                 : toolbar.planMode() ? TreeText.line("tree.plan.empty") : null;
         optional(cmd, TreePagePlan.PLAN_COUNT, count);
+    }
+
+    /**
+     * One tile per build into {@code row}, each named by its own number (build IV reads 4 whatever else is open), the one
+     * in use lit and unpressable, every other opening Compare beside the one in use.
+     */
+    private static void appendBuildTiles(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
+            @Nonnull String row, @Nonnull List<PickService.LoadoutView> builds) {
+        for (PickService.LoadoutView build : builds) {
+            Message label = TreeText.line(build.active() ? "tree.build.in_use" : "tree.build", build.slot());
+            SegmentPainter.append(cmd, events, row, label, build.active(), false, false,
+                    build.active() ? null : EventData.of("Action", TreeActions.OPEN)
+                            .append("Tab", TreePagePlan.OPEN_COMPARE + build.slot()));
+        }
     }
 
     /** The panel reading the talent picked; painted whole both ways, so an update repaints it cleanly. */
