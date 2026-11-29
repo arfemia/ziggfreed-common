@@ -165,7 +165,8 @@ public final class GatherShapes {
     /**
      * Run the {@code Step} shape {@code shapeId} for {@code ref} at {@code origin} (a chain's point: a blast, a slam),
      * the first block the one there when the walk takes it: only its {@code Origin}'s {@code Crouching} and
-     * {@code EmptyHand} and its {@code Requires} are asked, then every block goes through the permission, break event
+     * {@code EmptyHand}, its {@code Wait}, {@code Holder} and {@code Requires} are asked
+     * ({@link #playerHolds}), then every block goes through the permission, break event
      * and drop rules a shape's further blocks do. Answers how many blocks it set out to take (0 when the shape is not
      * live or does not start). World-thread only, outside any system's tick.
      */
@@ -189,16 +190,17 @@ public final class GatherShapes {
         if (asked.emptyHand() && moment.held() != null && !moment.held().isEmpty()) {
             return 0;
         }
-        if (!passes(shape.liveRequires(), moment.context())) {
+        if (!playerHolds(shape, moment, true)) {
             return 0;
         }
         List<int[]> cells = new ArrayList<>();
-        if (cellTest(shape.shape(), moment, originIndex, cursor).takes(origin.x, origin.y, origin.z)) {
+        if (cellTest(shape.shape(), moment, originIndex, cursor, CellMode.TAKE).takes(origin.x, origin.y, origin.z)) {
             cells.add(new int[] {origin.x, origin.y, origin.z});
         }
-        cells.addAll(cellsOf(shape, moment, originIndex, cursor));
+        cells.addAll(cellsOf(shape, moment, originIndex, cursor, CellMode.TAKE));
         if (!cells.isEmpty()) {
-            breakAll(moment, shape, cells);
+            // Past none taken, its Wait starts and the shape's done event goes out, as for a hand break's shape.
+            finished(shape, moment, breakAll(moment, shape, cells));
         }
         return cells.size();
     }
@@ -351,6 +353,7 @@ public final class GatherShapes {
         }
         if (origin.emptyHand() && moment.held() != null && !moment.held().isEmpty()) {
             return false;
+        }
         return !origin.overhead() || overhead(moment);
     }
 
@@ -734,12 +737,11 @@ public final class GatherShapes {
                 if (walk.aboveFeet()) {
                     minY = Math.max(minY, feetY(moment));
                 }
-                ShapeWalks.Cells area = walk.round() ? ShapeWalks.within(o.x, o.y, o.z, radius, takes) : takes;
-                return ShapeWalks.area(o.x, o.y, o.z, radius, minY, o.y + walk.above(), max, area);
                 if (walk.belowFeet()) {
                     maxY = Math.min(maxY, feetY(moment) - 1);
                 }
-                return ShapeWalks.area(o.x, o.y, o.z, radius, minY, maxY, max, takes);
+                ShapeWalks.Cells area = walk.round() ? ShapeWalks.within(o.x, o.y, o.z, radius, takes) : takes;
+                return ShapeWalks.area(o.x, o.y, o.z, radius, minY, maxY, max, area);
             }
             case MARKED: {
                 int[] area = ShapeMarks.area(moment.playerId(), moment.worldId(), shape.getId());
@@ -884,10 +886,9 @@ public final class GatherShapes {
         GameMode mode = GatherReads.gameMode(store, ref);
         Wear wear = Wear.of(shape, moment, mode);
         boolean rows = shape.writesRows() && passes(shape.liveRows(), moment.context());
-        boolean pickup = shape.pickup() && BlockInteractionUtils.isNaturalAction(ref, store);
-        boolean drops = shape.drops();
         boolean natural = BlockInteractionUtils.isNaturalAction(ref, store);
         boolean pickup = shape.pickup() && natural;
+        boolean drops = shape.drops();
         ChunkStore chunks = world.getChunkStore();
         Store<ChunkStore> chunkStore = chunks.getStore();
         SectionBlockCursor cursor = SectionBlockCursor.of(world);
@@ -919,9 +920,8 @@ public final class GatherShapes {
                     // Neither the held tool nor the shape's own could break this block by hand: it is left standing.
                     continue;
                 }
-                boolean paid = costs && !asTool && ToolTier.wears(type);
-                if (paid && worn[0] >= budget) {
-                boolean wears = ToolTier.wears(type);
+                // A block broken as one of the shape's own tools wears the held one nothing.
+                boolean wears = !asTool && ToolTier.wears(type);
                 if (wear.pays(wears) && wear.spent()) {
                     // The tool would break on the next block it pays for: the shape stops here.
                     break;
@@ -931,11 +931,10 @@ public final class GatherShapes {
                     break;
                 }
                 boolean spared = worldId != null && ledger.isSpared(worldId, x, y, z, type);
-                int quantity = spared || pickup || !drops ? 0 : drop.quantity();
                 ShapeDrops.Swap swap = spared ? null : swaps.forCell(type.getId(), x, y, z);
                 Vector3i pos = new Vector3i(x, y, z);
                 if (swap == null) {
-                    int quantity = spared || pickup ? 0 : drop.quantity();
+                    int quantity = spared || pickup || !drops ? 0 : drop.quantity();
                     BlockHarvestUtils.performBlockBreak(pos, type, held, quantity, drop.itemId(), drop.dropListId(),
                             SetBlockSettings.NONE, ref, section, store, chunkStore);
                 } else {
@@ -956,18 +955,13 @@ public final class GatherShapes {
                 broke[0]++;
                 if (spared) {
                     ledger.clearSpared(worldId, x, y, z);
-                } else if (pickup && drops) {
-                    pickUp(store, ref, type, drop, pos);
-                }
-                if (paid) {
-                    worn[0]++;
                 } else if (swap != null) {
-                    if (natural) {
+                    if (natural && drops) {
                         List<ItemStack> stacks = BlockHarvestUtils.getDrops(type, drop.quantity(), drop.itemId(),
                                 drop.dropListId());
                         deliver(store, ref, swap.apply(type, stacks, drop.quantity()), pos, pickup);
                     }
-                } else if (pickup) {
+                } else if (pickup && drops) {
                     pickUp(store, ref, BlockHarvestUtils.getDrops(type, drop.quantity(), drop.itemId(),
                             drop.dropListId()), pos);
                 }

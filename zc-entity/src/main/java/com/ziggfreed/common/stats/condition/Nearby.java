@@ -69,9 +69,8 @@ public final class Nearby {
         ENEMIES,
         /** Every other player. */
         PLAYERS,
-        /** Every living creature, hostile or not (a fish, a grazing animal, a foe). */
-        /** Every creature, whatever its attitude to the holder (a passive animal, a fish, a critter, a foe). */
-        CREATURES
+        /** Every living creature, hostile or not (a fish, a grazing animal, a critter, a foe). */
+        CREATURES,
         /** Living creatures that act for a player holder (zc-core's {@link CreatureOwners}: companions, summons). */
         OWNED,
         /** Living tamed creatures, anyone's: the tamed roles' NPC group, and every creature some player owns. */
@@ -245,24 +244,15 @@ public final class Nearby {
     }
 
     /**
-     * Every living creature within {@code radius} blocks of {@code center} that meets every one of {@code conditions},
-     * hostile to {@code holder} or not (a fish, a grazing animal, a foe), nearest the center first, no more than
-     * {@code limit} (0 or less: no limit): what a sense that marks creatures of any kind walks. Empty, never null.
-     */
-    @Nonnull
-    public static List<Ref<EntityStore>> creaturesAround(@Nonnull ComponentAccessor<EntityStore> accessor,
-            @Nonnull Ref<EntityStore> holder, @Nullable Vector3d center, double radius,
-            @Nullable Condition[] conditions, @Nonnull Instant now, int limit) {
-        return nearestFirst(accessor, holder, Kind.CREATURES, center, radius, conditions, now, limit);
-    }
-
-    /**
      * Is {@code creature} a creature whose locked target is {@code who} (it has turned on them)? False when it is no
      * creature or the read fails. The read the foe walk and the hit step's "not targeting you" share.
      */
     public static boolean isTargeting(@Nonnull ComponentAccessor<EntityStore> accessor,
             @Nonnull Ref<EntityStore> creature, @Nonnull Ref<EntityStore> who) {
         return Targets.isTargeting(accessor, creature, who);
+    }
+
+    /**
      * The creatures that act for the player {@code holder} (zc-core's {@link CreatureOwners}: their companions,
      * summons and the animals they tamed) within {@code radius} blocks of {@code center} that meet every one of
      * {@code conditions}, nearest the center first, no more than {@code limit} (0 or less: no limit). Empty, never
@@ -369,14 +359,9 @@ public final class Nearby {
                 return; // with PvP off no player may harm another
             }
         }
-        SpatialResource<Ref<EntityStore>, EntityStore> tree = accessor.getResource(kind == Kind.FOES
-                || kind == Kind.CREATURES
-        boolean creatures = kind == Kind.FOES || kind == Kind.OWNED || kind == Kind.TAMED;
+        boolean creatures = kind == Kind.FOES || kind == Kind.CREATURES || kind == Kind.OWNED || kind == Kind.TAMED;
         SpatialResource<Ref<EntityStore>, EntityStore> tree = accessor.getResource(creatures
                 ? NPCPlugin.get().getNpcSpatialResource() : EntityModule.get().getPlayerSpatialResourceType());
-        SpatialResource<Ref<EntityStore>, EntityStore> tree = accessor.getResource(
-                kind == Kind.FOES || kind == Kind.CREATURES
-                        ? NPCPlugin.get().getNpcSpatialResource() : EntityModule.get().getPlayerSpatialResourceType());
         if (tree == null) {
             return;
         }
@@ -416,7 +401,6 @@ public final class Nearby {
             }
             case PLAYERS -> true;
             case CREATURES -> Targets.isCreature(accessor, other);
-            case CREATURES -> accessor.getComponent(other, PlayerRef.getComponentType()) == null;
             case OWNED -> holderId != null && holderId.equals(CreatureOwners.ownerOf(accessor, other));
             case TAMED -> isTamed(accessor, other);
         };

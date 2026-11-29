@@ -193,21 +193,19 @@ public final class EffectDurations {
     }
 
     /**
-     * The length after the rules: {@code remaining} plus {@code addedSeconds}, then less {@code cutSeconds} and
-     * {@code cutPercent} of that, the two together never past {@code cutCap} percent of it (so no stat makes anyone
-     * immune), never below a tenth of a second, and never past {@code maxSeconds} when that is above 0. Pure.
+     * The length after the rules: {@code remaining} plus {@code addedSeconds} (a negative amount shortens it), then
+     * less {@code cutSeconds} and {@code cutPercent} of that, the two together never past {@code cutCap} percent of it
+     * (so no stat makes anyone immune), never below a tenth of a second, and never past {@code maxSeconds} when that
+     * is above 0. Pure.
      */
     public static double lasting(double remaining, double addedSeconds, double cutPercent, double cutSeconds,
             double cutCap, double maxSeconds) {
-        double longer = remaining + (Double.isFinite(addedSeconds) ? Math.max(0.0, addedSeconds) : 0.0);
+        double longer = remaining + (Double.isFinite(addedSeconds) ? addedSeconds : 0.0);
         double cap = Math.max(0.0, cutCap);
         double percent = Double.isFinite(cutPercent) ? Math.max(0.0, Math.min(cap, cutPercent)) : 0.0;
         double seconds = Double.isFinite(cutSeconds) ? Math.max(0.0, cutSeconds) : 0.0;
-        double cut = Math.min(longer * cap / 100.0, seconds + longer * percent / 100.0);
+        double cut = Math.min(Math.max(0.0, longer) * cap / 100.0, seconds + Math.max(0.0, longer) * percent / 100.0);
         double held = Math.max(0.1, longer - cut);
-        double longer = remaining + (Double.isFinite(addedSeconds) ? addedSeconds : 0.0);
-        double cut = Double.isFinite(cutPercent) ? Math.max(0.0, Math.min(Math.max(0.0, cutCap), cutPercent)) : 0.0;
-        double held = Math.max(0.1, longer * (1.0 - cut / 100.0));
         return maxSeconds > 0.0 && Double.isFinite(maxSeconds) ? Math.min(held, Math.max(0.1, maxSeconds)) : held;
     }
 

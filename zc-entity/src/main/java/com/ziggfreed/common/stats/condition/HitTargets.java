@@ -7,7 +7,6 @@ import javax.annotation.Nullable;
 
 import com.hypixel.hytale.component.ComponentAccessor;
 import com.hypixel.hytale.component.Ref;
-import com.hypixel.hytale.server.core.meta.MetaKey;
 import com.hypixel.hytale.server.core.modules.entity.condition.Condition;
 import com.hypixel.hytale.server.core.modules.entity.damage.Damage;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
@@ -17,10 +16,10 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
  * {@link Condition#eval} signature cannot carry.
  *
  * <p>The hit's target: {@link ConditionalStatSystems.HitTargetStamp}, in the engine's Gather damage group (which runs
- * before every Filter and Inspect step), notes on each damage the entity it is applied to ({@link #stamp}), so a
- * hit-aware condition asked about that damage later ({@link HitAwareCondition#evalOnHit}, which names only the
- * attacker) reads its target through {@link #of}. A damage no stamp reached (one read before the damage event ran)
- * names none.
+ * before every Filter and Inspect step), notes on each damage the entity it is applied to ({@link HitReads#noteTarget},
+ * the one note), so a hit-aware condition asked about that damage later ({@link HitAwareCondition#evalOnHit}, which
+ * names only the attacker) reads its target through {@link #of}, the same note {@link HitReads#targetOf} reads. A
+ * damage no stamp reached (one read before the damage event ran) names none.
  *
  * <p>The asker: a list of conditions asked ABOUT another entity on behalf of a holder (a {@code ZigHitTarget}'s
  * {@code Conditions} about the hit's target, a conditional stat's or a proc's {@code Target} group) runs inside
@@ -30,36 +29,16 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
  */
 public final class HitTargets {
 
-    /** The entity a damage is applied to, put on the damage by the Gather-group stamp. */
-    private static final class Meta {
-        static final MetaKey<Ref<EntityStore>> TARGET = Damage.META_REGISTRY.registerMetaObject();
-    }
-
     /** The holder the conditions now being asked about another entity are asked for, or null outside such an ask. */
     private static final ThreadLocal<Ref<EntityStore>> ASKER = new ThreadLocal<>();
 
     private HitTargets() {
     }
 
-    /** Note on {@code damage} that it lands on {@code target}, once (the first stamp stands). Never throws. */
-    public static void stamp(@Nonnull Damage damage, @Nonnull Ref<EntityStore> target) {
-        try {
-            if (damage.getIfPresentMetaObject(Meta.TARGET) == null) {
-                damage.putMetaObject(Meta.TARGET, target);
-            }
-        } catch (Throwable ignored) {
-            // A meta store that cannot be written: the hit names no target, and no target condition holds on it.
-        }
-    }
-
     /** The entity {@code damage} lands on, as the stamp noted it, or null when none did. Never throws. */
     @Nullable
     public static Ref<EntityStore> of(@Nonnull Damage damage) {
-        try {
-            return damage.getIfPresentMetaObject(Meta.TARGET);
-        } catch (Throwable t) {
-            return null;
-        }
+        return HitReads.targetOf(damage);
     }
 
     /**

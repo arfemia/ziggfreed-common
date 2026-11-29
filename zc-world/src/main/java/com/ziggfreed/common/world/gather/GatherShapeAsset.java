@@ -44,19 +44,15 @@ import com.ziggfreed.common.progress.gate.StoreGates;
  * drops what a hand break drops (into the bag with {@code Pickup}), and costs {@code Wear} durability unless it is soft;
  * every block must be one the held tool could break by hand and one the world lets the player break ({@code
  * world/BreakPermission}). A {@code Harvest} shape runs after a farming block was harvested by hand and harvests each
- * further ripe one the engine's own way, once the engine's use event for it goes uncancelled. {@code Instant} makes
- * a {@code Break} shape's first block break in one hit. {@code BreakAs} names tools a hit breaks as when what the
- * player holds cannot (a weapon, an empty hand: the {@code ZigBreakBlock} step every swing's block hit runs asks it). A
- * {@code Step} shape is run by a chain's {@code ZigGatherShape} step (a blast, a slam) at its point, for the chain's
- * owner, every block through the same permission, break event and drop rules. Every number is a factor formula, so a
- * talent's rank sizes it.
- * A server owner retunes or switches off a shape by id in {@code mods/ziggfreedcommon/gather-shapes.json}.
  * further ripe one the engine's own way, once the engine's use event for it goes uncancelled. A {@code Use} shape runs
  * after a press of the player's (a held tool's use, such as the hoe's till) changed the block it aimed at, and makes
  * the same change on each further cell, once the engine's use event for it goes uncancelled. A {@code Place} shape runs
  * after the player placed a block and fills each further empty cell with the same block, one taken from their bag a
- * cell, through the engine's own placement as the player. {@code Instant} makes a {@code Break} shape's first block
- * break in one hit. {@code Drop} swaps what a matching block drops (for another item, a bench's product or nothing)
+ * cell, through the engine's own placement as the player. A {@code Step} shape is run by a chain's
+ * {@code ZigGatherShape} step (a blast, a slam) at its point, for the chain's owner, every block through the same
+ * permission, break event and drop rules. {@code Instant} makes a {@code Break} shape's first block break in one hit.
+ * {@code BreakAs} names tools a hit breaks as when what the player holds cannot (a weapon, an empty hand: the
+ * {@code ZigBreakBlock} step every swing's block hit runs asks it). {@code Drop} swaps what a matching block drops (for another item, a bench's product or nothing)
  * and whether bonus finds roll on it; {@code Bag} sends a hand break's drops and finds straight into the player's bag.
  * {@code Holder} asks entity conditions of the player and {@code Wait} spaces two runs out. Every number is a factor
  * formula, so a talent's rank sizes it. When a shape's further blocks finish, {@link ZigGatherShapeDoneEvent} goes out.
@@ -68,15 +64,12 @@ public final class GatherShapeAsset implements JsonAssetWithMap<String, DefaultA
     /** Where the shapes live under a pack's {@code Server/} folder. */
     public static final String TYPE_ROOT = "ZiggfreedCommon/GatherShapes";
 
-    /** The moment a shape answers: a hand break, a hand harvest, or a chain's step (a blast, a slam) that names it. */
-    public enum Moment {
-        BREAK, HARVEST, STEP;
     /** The widest side of a marked area when a shape's {@code Mark.Size} writes none. */
     public static final int DEFAULT_MARK_SIZE = 9;
 
-    /** The moment a shape answers. */
+    /** The moment a shape answers: a hand break, a hand harvest, or a chain's step (a blast, a slam) that names it. */
     public enum Moment {
-        BREAK, HARVEST, USE, PLACE;
+        BREAK, HARVEST, STEP, USE, PLACE;
 
         /** The moment {@code raw} names, {@link #BREAK} when blank, null when unknown. */
         @Nullable
@@ -368,6 +361,8 @@ public final class GatherShapeAsset implements JsonAssetWithMap<String, DefaultA
 
         public boolean round() {
             return Boolean.TRUE.equals(round);
+        }
+
         @Nullable
         public Spread spread() {
             return spread;
@@ -778,13 +773,12 @@ public final class GatherShapeAsset implements JsonAssetWithMap<String, DefaultA
             .metadata(EditorSchema.oneOfDocumented(
                     "Break", "After a block the player broke by hand is gone",
                     "Harvest", "After a farming block the player harvested by hand",
-                    "Step", "When a chain's ZigGatherShape step names it (a blast, a slam), at the step's point"))
-            .documentation("The moment the shape answers: Break (the default), Harvest, or Step (run only by a "
-                    + "ZigGatherShape step naming it, for the chain's owner, its first block the one at the step's "
-                    + "point, taken too).").add()
                     "Use", "After a press of the player's changed the block it aimed at (the hoe's till)",
-                    "Place", "After the player placed a block"))
-            .documentation("The moment the shape answers: Break (the default), Harvest, Use or Place.").add()
+                    "Place", "After the player placed a block",
+                    "Step", "When a chain's ZigGatherShape step names it (a blast, a slam), at the step's point"))
+            .documentation("The moment the shape answers: Break (the default), Harvest, Use, Place, or Step (run "
+                    + "only by a ZigGatherShape step naming it, for the chain's owner, its first block the one at the "
+                    + "step's point, taken too).").add()
             .appendInherited(new KeyedCodec<>("Requires", GateSpec.CODEC, false),
                     (a, v) -> a.requires = v, a -> a.requires, (a, p) -> a.requires = p.requires)
             .documentation(StoreGates.DOCUMENTATION).add()

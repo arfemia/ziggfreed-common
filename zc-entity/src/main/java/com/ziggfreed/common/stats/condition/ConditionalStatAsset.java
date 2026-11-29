@@ -324,8 +324,7 @@ public final class ConditionalStatAsset implements JsonAssetWithMap<String, Defa
             return firstHit == null && notTargeted == null && minDistance == null && maxDistance == null
                     && minHeightAbove == null && (classes == null || classes.length == 0) && projectile == null
                     && overTime == null && onSelf == null && headshot == null && weakSpot == null
-                    && laterTarget == null && crit == null;
-                    && laterTarget == null && causes().isEmpty() && minFall == null && maxFall == null;
+                    && laterTarget == null && crit == null && causes().isEmpty() && minFall == null && maxFall == null;
         }
 
         /**

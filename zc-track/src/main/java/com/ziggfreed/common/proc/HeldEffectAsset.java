@@ -470,9 +470,15 @@ public final class HeldEffectAsset implements JsonAssetWithMap<String, DefaultAs
         return light;
     }
 
-    /** Does it do anything while on: an effect worn, a sense kept up or a light shone? */
+    /**
+     * Does it do anything while on: an effect worn, a sense kept up, a light shone, blocks swapped or items pulled
+     * around the holder, or what {@link #carriesMore()} names?
+     */
     public boolean carriesAnything() {
-        return effect() != null || sense() != null || light != null;
+        return effect() != null || sense() != null || light != null || swapBlocks != null || pullItems != null
+                || carriesMore();
+    }
+
     /** The blocks it swaps around the holder while it is on, or null. */
     @Nullable
     public SwapBlocksStep swapBlocks() {
@@ -483,6 +489,8 @@ public final class HeldEffectAsset implements JsonAssetWithMap<String, DefaultAs
     @Nullable
     public PullItemsStep pullItems() {
         return pullItems;
+    }
+
     /** What the creatures it reaches fetch for the holder, or null for nothing. */
     @Nullable
     public Fetch fetch() {

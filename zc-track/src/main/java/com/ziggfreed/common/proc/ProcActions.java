@@ -47,8 +47,8 @@ import com.ziggfreed.common.effect.EffectAdds;
 import com.ziggfreed.common.effect.control.AggroControl;
 import com.ziggfreed.common.effect.control.GuardControl;
 import com.ziggfreed.common.effect.control.ControlLanding;
-import com.ziggfreed.common.effect.ground.GroundZones;
 import com.ziggfreed.common.effect.control.CreatureLeads;
+import com.ziggfreed.common.effect.ground.GroundZones;
 import com.ziggfreed.common.effect.landing.EffectLandings;
 import com.ziggfreed.common.factor.FactorContext;
 import com.ziggfreed.common.factor.FactorFormula;
@@ -150,6 +150,7 @@ final class ProcActions {
             }
             if (action.gatherShape() != null && action.gatherShape().shape() != null) {
                 guarded("GatherShape", () -> gatherShape(moment, action.gatherShape()));
+            }
             if (action.swapBlocks() != null) {
                 guarded("SwapBlocks", () -> SwapBlocksStep.runForProc(moment, action.swapBlocks(), context));
             }
@@ -158,6 +159,7 @@ final class ProcActions {
             }
             if (action.processHeld() != null) {
                 guarded("ProcessHeld", () -> ProcessHeldStep.runForProc(moment, action.processHeld()));
+            }
             if (action.rerollBonus() != null) {
                 guarded("RerollBonus", () -> rerollBonus(moment, action.rerollBonus(), context));
             }
@@ -168,16 +170,14 @@ final class ProcActions {
                 boolean own = aim == moment.target();
                 ProcMoment about = own ? moment : moment.about(aim);
                 FactorContext aimContext = own ? context : Procs.context(moment, aim);
-                // The moment's own target is the one a hit the holder dealt lands on; any other aim is not.
-                runAimed(action, about, strength, aimContext, healSource, own ? landing(moment.dealt()) : null);
-                if (action.dotStacks() != null) {
-                    guarded("DotStacks", () -> DotStacksAction.run(about, aim, moment.target(), action.dotStacks(),
-                            aimContext));
-                }
                 // The moment's own target is the one its hit lands on (the holder's, or on a CompanionHit the
                 // creature's); any other aim is not.
                 runAimed(action, about, strength, aimContext, healSource, own ? landing(landingHit(moment)) : null,
                         pushFrom);
+                if (action.dotStacks() != null) {
+                    guarded("DotStacks", () -> DotStacksAction.run(about, aim, moment.target(), action.dotStacks(),
+                            aimContext));
+                }
             }
             ProcAction.CounterChange change = action.counter();
             if (change != null) {
@@ -309,6 +309,9 @@ final class ProcActions {
         if (action.turn()) {
             guarded("Turn", () -> turn(moment, on, action.byTalent()));
         }
+        if (action.catchGroup() != null) {
+            guarded("Catch", () -> CatchItems.take(moment, on, action.catchGroup()));
+        }
     }
 
     /** The seconds a {@code DelayAttack} or {@code Forget} group lasts, never below 0. */
@@ -394,9 +397,6 @@ final class ProcActions {
         Damage taken = new Damage(damage.getSource(), damage.getDamageCauseIndex(), (float) amount);
         taken.putMetaObject(Damage.INTERACTION_TYPE, CHAIN_TYPE);
         DamageSystems.executeDamage(moment.holder(), moment.accessor(), taken);
-        if (action.catchGroup() != null) {
-            guarded("Catch", () -> CatchItems.take(moment, on, action.catchGroup()));
-        }
     }
 
     // ==================== Who an entry aims at ====================
@@ -427,28 +427,19 @@ final class ProcActions {
             // One more than Max, so leaving the moment's own target out still reaches Max others; an arc ahead asks
             // every one in reach, since those behind are left out after.
             int ask = area.ahead() ? ProcAction.Area.MAX_CAP : area.max() + (area.skipTarget() ? 1 : 0);
-            // The allies are zc-core's one rule (R859), read through the one walk; MostHurt asks the one "who needs a
-            // heal" read, the hurt ones alone, the most hurt first.
-            List<Ref<EntityStore>> found = !area.allies()
-                    ? Nearby.foesAround(accessor, holder, centre, area.radius(), area.conditions(), now, ask)
-                    : area.mostHurt()
-                    ? Nearby.hurtAlliesAround(accessor, holder, centre, area.radius(), area.conditions(), now, ask, true)
-                    : Nearby.alliesAround(accessor, holder, centre, area.radius(), area.conditions(), now, ask);
-            // The allies are zc-core's one rule (R859), read through the one walk.
-            List<Ref<EntityStore>> found = area.allies()
-                    ? Nearby.alliesAround(accessor, holder, centre, area.radius(), area.conditions(), now, ask)
-                    : area.creatures()
-                            ? Nearby.creaturesAround(accessor, holder, centre, area.radius(), area.conditions(), now,
-                                    ask)
-                            : Nearby.foesAround(accessor, holder, centre, area.radius(), area.conditions(), now, ask);
-            // The allies are zc-core's one rule (R859), read through the one walk; owned and tamed creatures the
-            // creature-owner seam's, the holder's own first, an ally or a creature in place of a foe.
+            // The allies are zc-core's one rule (R859), read through the one walk (MostHurt asks the one "who needs a
+            // heal" read, the hurt ones alone, the most hurt first); owned and tamed creatures the creature-owner
+            // seam's, the holder's own first, an ally or a creature in place of a foe; Creatures every creature in
+            // reach, whatever it thinks of the holder.
             List<Ref<EntityStore>> found;
             if (area.friendly()) {
                 found = new ArrayList<>();
                 if (area.allies()) {
-                    found.addAll(Nearby.alliesAround(accessor, holder, centre, area.radius(), area.conditions(), now,
-                            ask));
+                    found.addAll(area.mostHurt()
+                            ? Nearby.hurtAlliesAround(accessor, holder, centre, area.radius(), area.conditions(), now,
+                                    ask, true)
+                            : Nearby.alliesAround(accessor, holder, centre, area.radius(), area.conditions(), now,
+                                    ask));
                 }
                 if (area.owned() || area.tamed()) {
                     addNew(found, Nearby.ownedAround(accessor, holder, centre, area.radius(), area.conditions(), now,
@@ -458,6 +449,8 @@ final class ProcActions {
                     addNew(found, Nearby.tamedAround(accessor, holder, centre, area.radius(), area.conditions(), now,
                             ask));
                 }
+            } else if (area.creatures()) {
+                found = Nearby.creaturesAround(accessor, holder, centre, area.radius(), area.conditions(), now, ask);
             } else {
                 found = Nearby.foesAround(accessor, holder, centre, area.radius(), area.conditions(), now, ask);
             }
@@ -1342,13 +1335,14 @@ final class ProcActions {
             if (other != null && other.isValid()) {
                 context.getMetaStore().putMetaObject(Interaction.TARGET_ENTITY, other);
             }
-            HandUses.aim(context);
             // A moment about a place (a block broken or harvested, a shape's start, a crop come ready) hands the
-            // chain that block, so a block step in it (a regrowth, a replant) works there.
+            // chain that block, so a block step in it (a regrowth, a replant) works there; a press being answered
+            // aims it at what the press aims at.
             if (spot != null) {
                 context.getMetaStore().putMetaObject(Interaction.TARGET_BLOCK,
                         new BlockPosition(spot.x, spot.y, spot.z));
             }
+            HandUses.aim(context);
         });
     }
 

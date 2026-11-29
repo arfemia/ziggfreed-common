@@ -72,11 +72,11 @@ public enum ProcTrigger {
             false, false),
     THROWN_IMPACT("ThrownImpact", "A creature the holder struck or pushed slams into a wall or another creature while "
             + "it flies (the moment's target is the thrown creature, its amount the speed it hit at in blocks a "
-            + "second; Thrown OnCreature tells a creature from a wall)", false, false);
+            + "second; Thrown OnCreature tells a creature from a wall)", false, false),
     HAND_USE("HandUse", "The holder presses the use key (or, by its Use group, the secondary press) at a block or "
             + "someone within reach, or at nothing: the Use group asks what the hand holds and what the press aims at "
             + "(the moment's target is the one aimed at); a proc that runs on it keeps the press from the game's own "
-            + "use", false, false);
+            + "use", false, false),
     SHAPE_DONE("ShapeDone", "A gather shape finished breaking for the holder (a vein mined out, a tree felled: Match "
             + "names the shape's id; the moment's amount is the blocks it broke, its place the block it started "
             + "from)", false, false),
@@ -87,7 +87,7 @@ public enum ProcTrigger {
     CONSUME("Consume", "The holder eats or drinks something (zc's CONSUME_ITEM moment: Match names the item)", false,
             false),
     SPRINT_END("SprintEnd", "The holder stops sprinting (the moment's amount is the seconds the sprint lasted)", false,
-            false);
+            false),
     ANIMAL_CARE("AnimalCare", "An animal the holder cared for: fed, harvested (milked, sheared) or petted it, as the "
             + "game's own livestock answered, or bred it, as a mod that keeps animals says (a breeding is one moment "
             + "for each parent; the animal is the moment's target, its amount the animal's maximum health; Care "

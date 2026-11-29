@@ -17,12 +17,10 @@ import com.ziggfreed.common.util.SafeLog;
 /**
  * Registers crowd control: the four native interaction Types ({@code ZigStun}, {@code ZigTaunt},
  * {@code ZigAggroDrop}, {@code ZigAggroSuppress}), the per-world aggro windows, the attitude provider, the
- * sweep, the shedding of the game's own stuns from a stun-immune entity ({@link StunImmunitySystem}), the emptying
- * of a knockback on a creature whose rules shrug a push ({@link ShruggedKnockbackSystem}), and the guard hold
- * ({@link GuardHoldSystem}). Registration only.
  * sweep, the aggro ignores' landing watch and strike step ({@link AggroIgnoreWatch}, {@link AggroIgnoreStrikeSystem}),
- * the shedding of the game's own stuns from a stun-immune entity ({@link StunImmunitySystem}), and the emptying of a
- * knockback on a creature whose rules shrug a push ({@link ShruggedKnockbackSystem}). Registration only.
+ * the creature leads' pass ({@link CreatureLeads.Pass}), the shedding of the game's own stuns from a stun-immune
+ * entity ({@link StunImmunitySystem}), the emptying of a knockback on a creature whose rules shrug a push
+ * ({@link ShruggedKnockbackSystem}), and the guard hold ({@link GuardHoldSystem}). Registration only.
  */
 public final class ControlBootstrap {
 
@@ -69,6 +67,8 @@ public final class ControlBootstrap {
         } catch (Throwable t) {
             SafeLog.warn("[control] the aggro ignores could not be registered: an effect tagged to be ignored or to"
                     + " calm a creature does nothing this boot", t);
+        }
+        try {
             plugin.getEntityStoreRegistry().registerSystem(new CreatureLeads.Pass());
         } catch (Throwable t) {
             SafeLog.warn("[control] the creature leads could not be registered: a creature told to follow or calm "

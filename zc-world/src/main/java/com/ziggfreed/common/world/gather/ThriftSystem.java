@@ -143,9 +143,8 @@ public final class ThriftSystem extends EntityEventSystem<EntityStore, PlaceBloc
         }
         // The act a grant scoped to a placement reads (ZigOnBlock): built only for a player holding one.
         BlockAct act = BoundGrants.hasActTerms(ref) ? BlockAct.placing(blockId, shape) : null;
-        return GatherReads.roll(sum(store, ref, GatherReads.stats(store, ref), blockId, shape.shaped(),
-                shape.straight(), shape.flowing(), act));
-        double percent = percentFor(GatherReads.stats(store, ref), blockId, shape);
+        double percent = sum(store, ref, GatherReads.stats(store, ref), blockId, shape.shaped(), shape.straight(),
+                shape.flowing(), act);
         // A block a building rule lays from the bag may carry its own scale (a mirrored block's doubled or spent
         // thrift), still held at the cap.
         BagPlacements.Context laid = BagPlacements.current();

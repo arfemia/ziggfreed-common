@@ -438,8 +438,7 @@ public final class Procs {
         if (!effectPasses(proc, moment) || !hitPasses(proc, moment, accessor) || !movePasses(proc, moment, accessor)
                 || !comingPasses(proc, moment, accessor) || !blockPasses(proc, moment, accessor)
                 || !thrownPasses(proc, moment, accessor) || !projectilePasses(proc, moment)
-                || !ownPasses(proc, moment)) {
-                || !HandUses.matches(proc.use(), moment, accessor)) {
+                || !ownPasses(proc, moment) || !HandUses.matches(proc.use(), moment, accessor)
                 || !carePasses(proc, moment)) {
             return;
         }
@@ -561,10 +560,8 @@ public final class Procs {
             return false;
         }
         // A hit the holder took from themselves (their own blast) names no attacker on the moment: it is theirs.
-        Ref<EntityStore> attacker = moment.trigger().taken()
-                ? (moment.target() == null && ownHit(moment) ? moment.holder() : moment.target())
-                : moment.holder();
-        Ref<EntityStore> attacker = moment.attacker();
+        Ref<EntityStore> attacker = moment.trigger().taken() && moment.target() == null && ownHit(moment)
+                ? moment.holder() : moment.attacker();
         Ref<EntityStore> struck = moment.trigger().taken() ? moment.holder() : moment.target();
         if (hit != null && !hit.isEmpty()) {
             boolean attributed = attacker != null && attacker.isValid();

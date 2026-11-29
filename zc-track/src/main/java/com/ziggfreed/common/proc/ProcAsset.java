@@ -434,8 +434,6 @@ public final class ProcAsset implements JsonAssetWithMap<String, DefaultAssetMap
                     + "fire, which reaches them only while they wear an effect tagged ZigOwnHits or the world's PvP is "
                     + "on, and only HitIncoming hears it), false only one someone or something else dealt. Either "
                     + "when unauthored.").add()
-                    + "matching any run of letters (Spear_* for every thrown spear). Every projectile when "
-                    + "unauthored.").add()
             .appendInherited(new KeyedCodec<>("Use", ProcUse.CODEC, false),
                     (a, v) -> a.use = v, a -> a.use, (a, p) -> a.use = p.use)
             .documentation("For HandUse: which press counts (the use key unless Press names the secondary press), "
@@ -731,6 +729,8 @@ public final class ProcAsset implements JsonAssetWithMap<String, DefaultAssetMap
     @Nullable
     public Boolean ownHit() {
         return ownHit;
+    }
+
     /** The {@code Match} keys, parsed once; empty when unwritten (anything passes). */
     @Nonnull
     public List<MatchKey> matchKeys() {
@@ -762,6 +762,12 @@ public final class ProcAsset implements JsonAssetWithMap<String, DefaultAssetMap
         String lower = id.toLowerCase(Locale.ROOT);
         for (MatchKey key : keys) {
             if (key.matches(id, lower)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** The cares an AnimalCare must be, as written, trimmed (an unknown one kept for the validator); empty for all. */
     @Nonnull
     public List<String> care() {

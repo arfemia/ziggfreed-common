@@ -4,7 +4,7 @@
   "Description": "ziggfreedcommon.held.form.desc",
   "Icon": "Ingredient_Stick",
   "Section": "ziggfreedcommon",
-  "Order": 93,
+  "Order": 97,
   "File": "ziggfreedcommon/held-unlocks.json",
   "Entries": {
     "Remove": false

@@ -4,7 +4,7 @@
   "Description": "ziggfreedcommon.guide.form.desc",
   "Icon": "Tool_Shovel_Iron",
   "Section": "ziggfreedcommon",
-  "Order": 83,
+  "Order": 98,
   "File": "ziggfreedcommon/guide-settings.json",
   "Entries": {
     "Remove": false

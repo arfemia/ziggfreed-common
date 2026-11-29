@@ -4,7 +4,7 @@
   "Description": "ziggfreedcommon.build.form.rules.desc",
   "Icon": "Bench_Builders",
   "Section": "ziggfreedcommon",
-  "Order": 83,
+  "Order": 101,
   "File": "ziggfreedcommon/build-rules.json",
   "Entries": {
     "Remove": false

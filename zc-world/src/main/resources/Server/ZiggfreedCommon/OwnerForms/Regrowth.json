@@ -4,7 +4,7 @@
   "Description": "ziggfreedcommon.guide.form.regrowth.desc",
   "Icon": "Plant_Fruit_Berries_Red",
   "Section": "ziggfreedcommon",
-  "Order": 84,
+  "Order": 99,
   "File": "ziggfreedcommon/regrowth.json",
   "Entries": { "Remove": false, "Gate": "Requires" },
   "Sections": [

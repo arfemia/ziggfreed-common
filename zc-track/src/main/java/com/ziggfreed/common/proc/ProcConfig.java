@@ -41,8 +41,7 @@ public final class ProcConfig extends AbstractKeyedAssetConfig<ProcAsset> {
      */
     record Folded(@Nonnull Map<ProcTrigger, List<Def>> byTrigger, boolean asksRoots,
             @Nonnull List<ProcAsset.Effect> ownWatch, @Nonnull List<ProcAsset.Effect> foeWatch, double allyReach,
-            boolean givesBack) {
-            double creatureReach) {
+            boolean givesBack, double creatureReach) {
     }
 
     private volatile Folded folded;
@@ -112,6 +111,8 @@ public final class ProcConfig extends AbstractKeyedAssetConfig<ProcAsset> {
     /** Does any live proc write a GiveBack (so the library notes what each throw spent)? */
     public boolean givesBack() {
         return folded().givesBack();
+    }
+
     /**
      * The farthest any live AllyHitIncoming proc that counts a creature's coming hit ({@code Ally} with Owned or
      * Tamed) asks it to stand, in blocks; 0 for none.
@@ -182,7 +183,7 @@ public final class ProcConfig extends AbstractKeyedAssetConfig<ProcAsset> {
         for (Map.Entry<ProcTrigger, List<Def>> entry : out.entrySet()) {
             frozen.put(entry.getKey(), List.copyOf(entry.getValue()));
         }
-        return new Folded(frozen, asksRoots, List.copyOf(own), List.copyOf(foe), allyReach, givesBack);
-        return new Folded(frozen, asksRoots, List.copyOf(own), List.copyOf(foe), allyReach, creatureReach);
+        return new Folded(frozen, asksRoots, List.copyOf(own), List.copyOf(foe), allyReach, givesBack,
+                creatureReach);
     }
 }

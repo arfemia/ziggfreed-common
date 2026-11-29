@@ -172,11 +172,10 @@ public final class ProcValidator {
                 continue;
             }
             String id = entry.getKey();
-            // A file may carry a sense or a light and no effect; one that carries nothing names an unknown effect.
-            boolean effectless = file.effect() == null && (file.sense() != null || file.light() != null);
+            // A file may carry something else and no effect (a sense, a light, a block swap, an item pull, a share or
+            // a fetch); one that carries nothing names an unknown effect.
+            boolean effectless = file.effect() == null && file.carriesAnything();
             if (!effectless && (file.effect() == null || !known.effect().test(file.effect()))) {
-            if ((file.effect() == null && !file.carriesMore())
-                    || (file.effect() != null && !known.effect().test(file.effect()))) {
                 out.add(Finding.error(DOMAIN, UNKNOWN_EFFECT, "held effect '" + id + "' names the effect '"
                         + file.effect() + "', which this server does not have", id));
             }

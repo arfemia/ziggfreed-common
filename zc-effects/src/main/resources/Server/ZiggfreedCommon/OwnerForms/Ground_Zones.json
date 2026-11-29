@@ -4,7 +4,7 @@
   "Description": "ziggfreedcommon.ground.form.desc",
   "Icon": "Weapon_Bomb",
   "Section": "ziggfreedcommon",
-  "Order": 91,
+  "Order": 96,
   "File": "ziggfreedcommon/ground-zones.json",
   "Entries": {
     "Remove": false

@@ -759,11 +759,10 @@ final class ProjectileMisses {
         }
     }
 
-    /** Hears a player's inventory changes while throws are noted: a throw spending its item, a launcher loading. */
     /**
-     * Hears a player's inventory changes: while a proc asks for ProjectileMiss, a throw spending its item; while a use
-     * of a creature waits ({@link AnimalCares}), the creature taking the food it was offered. The one system on the
-     * event.
+     * Hears a player's inventory changes: while throws are noted, a throw spending its item and a launcher loading;
+     * while a use of a creature waits ({@link AnimalCares}), the creature taking the food it was offered. The one
+     * system on the event.
      */
     public static final class Spent extends EntityEventSystem<EntityStore, InventoryChangeEvent> {
 
@@ -781,11 +780,10 @@ final class ProjectileMisses {
         public void handle(int index, @Nonnull ArchetypeChunk<EntityStore> chunk, @Nonnull Store<EntityStore> store,
                 @Nonnull CommandBuffer<EntityStore> commandBuffer, @Nonnull InventoryChangeEvent event) {
             try {
-                if ((LAST_THROWN.isEmpty() && LAST_HELD.isEmpty()) || !noting()) {
                 if (AnimalCares.waiting()) {
                     AnimalCares.inventoryChanged(store, commandBuffer, chunk.getReferenceTo(index), event);
                 }
-                if (LAST_THROWN.isEmpty() || !Procs.listens(ProcTrigger.PROJECTILE_MISS)) {
+                if ((LAST_THROWN.isEmpty() && LAST_HELD.isEmpty()) || !noting()) {
                     return;
                 }
                 inventoryChanged(chunk.getReferenceTo(index), event);

@@ -2,16 +2,27 @@ package com.ziggfreed.common.entity;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import com.hypixel.hytale.builtin.deployables.component.DeployableComponent;
+import com.hypixel.hytale.component.AddReason;
+import com.hypixel.hytale.component.CommandBuffer;
 import com.hypixel.hytale.component.ComponentAccessor;
 import com.hypixel.hytale.component.Ref;
+import com.hypixel.hytale.component.RemoveReason;
+import com.hypixel.hytale.component.Store;
+import com.hypixel.hytale.component.query.Query;
+import com.hypixel.hytale.component.system.RefSystem;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.Universe;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
@@ -29,13 +40,21 @@ import com.ziggfreed.common.util.SafeLog;
  * another world still owns it ({@link #ownerOf}), but has no entity beside it ({@link #ownerIn}), so nothing they hold
  * reaches it until they come back.
  *
+ * <p>Before every source the record of claims answers ({@link #claim}, {@link #release}, {@link #owned}): a creature a
+ * mod spawned for a player (a summon its ability makes) is claimed by that mod as it enters the world and released as
+ * it goes, and the engine's own deployables (a turret, a totem: anything carrying the native
+ * {@link DeployableComponent}) are claimed under their owner by {@link Deployables}, a ref system the library
+ * registers, so a mod's turret counts with no wiring. A claim on a creature that left without a release is dropped at
+ * the next read ({@link Ref#isValid}); nothing is saved.
+ *
  * <p>On a server running the library alone the default answers for every game animal a player tamed there; a creature
  * nobody answers for has no owner. A tamed animal still counts as tamed through zc-entity's {@code Zig_Tamed} NPC group
  * whatever answers here.
  *
  * <p>World thread: a source reads the creature's components through the caller's accessor and is cheap (a component
  * read or a map lookup), since an aura asks it of every creature in reach a few times a second. A source never throws
- * past the seam (a throw reads as no answer from it).
+ * past the seam (a throw reads as no answer from it). The claims are concurrent maps: world-thread writes, a consistent
+ * snapshot per owner from any thread.
  */
 public final class CreatureOwners {
 
@@ -63,7 +82,90 @@ public final class CreatureOwners {
 
     private static final AtomicBoolean FALLBACK_SAID = new AtomicBoolean();
 
+    /** Owner to the creatures claimed under them. */
+    private static final Map<UUID, Set<Ref<EntityStore>>> BY_OWNER = new ConcurrentHashMap<>();
+
+    /** A claimed creature to its owner, for a release that names only the creature. */
+    private static final Map<Ref<EntityStore>, UUID> CLAIMED = new ConcurrentHashMap<>();
+
     private CreatureOwners() {
+    }
+
+    /** Claim {@code creature} as {@code owner}'s, replacing any earlier claim. A null owner claims nothing. */
+    public static void claim(@Nonnull Ref<EntityStore> creature, @Nullable UUID owner) {
+        if (owner == null) {
+            return;
+        }
+        UUID before = CLAIMED.put(creature, owner);
+        if (before != null && !before.equals(owner)) {
+            drop(before, creature);
+        }
+        BY_OWNER.computeIfAbsent(owner, k -> ConcurrentHashMap.newKeySet()).add(creature);
+    }
+
+    /** Release {@code creature}'s claim, whoever held it. Idempotent. */
+    public static void release(@Nonnull Ref<EntityStore> creature) {
+        UUID owner = CLAIMED.remove(creature);
+        if (owner != null) {
+            drop(owner, creature);
+        }
+    }
+
+    /** The owner {@code creature} is claimed under, or null when none is (or it left the world). */
+    @Nullable
+    public static UUID claimedOwner(@Nullable Ref<EntityStore> creature) {
+        if (creature == null) {
+            return null;
+        }
+        UUID owner = CLAIMED.get(creature);
+        if (owner != null && !creature.isValid()) {
+            release(creature);
+            return null;
+        }
+        return owner;
+    }
+
+    /**
+     * The live creatures claimed under {@code owner} (a mod's summons, the engine's deployables), in no order; empty for
+     * none. Drops any that left the world.
+     */
+    @Nonnull
+    public static List<Ref<EntityStore>> owned(@Nullable UUID owner) {
+        Set<Ref<EntityStore>> set = owner == null ? null : BY_OWNER.get(owner);
+        if (set == null || set.isEmpty()) {
+            return List.of();
+        }
+        List<Ref<EntityStore>> out = new ArrayList<>(set.size());
+        Iterator<Ref<EntityStore>> it = set.iterator();
+        while (it.hasNext()) {
+            Ref<EntityStore> ref = it.next();
+            if (ref.isValid()) {
+                out.add(ref);
+            } else {
+                it.remove();
+                CLAIMED.remove(ref);
+            }
+        }
+        if (set.isEmpty()) {
+            BY_OWNER.remove(owner, set);
+        }
+        return out;
+    }
+
+    /** Forget every claim (a test, a shutdown). */
+    public static void clear() {
+        BY_OWNER.clear();
+        CLAIMED.clear();
+    }
+
+    private static void drop(@Nonnull UUID owner, @Nonnull Ref<EntityStore> creature) {
+        Set<Ref<EntityStore>> set = BY_OWNER.get(owner);
+        if (set != null) {
+            set.remove(creature);
+            if (set.isEmpty()) {
+                BY_OWNER.remove(owner, set);
+            }
+        }
     }
 
     /**
@@ -99,13 +201,18 @@ public final class CreatureOwners {
     }
 
     /**
-     * The player {@code creature} acts for, or null: none for a player, for a creature no source knows, and when it
-     * cannot be read. World thread; never throws.
+     * The player {@code creature} acts for, or null: none for a player, for a creature no claim and no source knows,
+     * and when it cannot be read. A claim answers first, then the sources in asking order, then the default. World
+     * thread; never throws.
      */
     @Nullable
     public static UUID ownerOf(@Nonnull ComponentAccessor<EntityStore> accessor, @Nullable Ref<EntityStore> creature) {
         if (creature == null || !creature.isValid()) {
             return null;
+        }
+        UUID claimed = claimedOwner(creature);
+        if (claimed != null) {
+            return claimed;
         }
         try {
             if (accessor.getComponent(creature, PlayerRef.getComponentType()) != null) {
@@ -196,10 +303,43 @@ public final class CreatureOwners {
         return out;
     }
 
-    /** Clear every source and the default (a test). */
+    /** Clear every source, the default and every claim (a test). */
     static synchronized void resetForTests() {
         sources = List.of();
         fallback = null;
         FALLBACK_SAID.set(false);
+        clear();
+    }
+
+    /**
+     * Claims every engine deployable under its owner as it enters the store and releases it as it leaves, so a turret
+     * or a totem counts as its owner's creature with no wiring from the mod that deployed it.
+     */
+    public static final class Deployables extends RefSystem<EntityStore> {
+
+        @Nonnull
+        @Override
+        public Query<EntityStore> getQuery() {
+            return DeployableComponent.getComponentType();
+        }
+
+        @Override
+        public void onEntityAdded(@Nonnull Ref<EntityStore> ref, @Nonnull AddReason reason,
+                @Nonnull Store<EntityStore> store, @Nonnull CommandBuffer<EntityStore> commandBuffer) {
+            try {
+                DeployableComponent deployable = store.getComponent(ref, DeployableComponent.getComponentType());
+                if (deployable != null) {
+                    claim(ref, deployable.getOwnerUUID());
+                }
+            } catch (Throwable ignored) {
+                // A deployable whose owner cannot be read is nobody's creature.
+            }
+        }
+
+        @Override
+        public void onEntityRemove(@Nonnull Ref<EntityStore> ref, @Nonnull RemoveReason reason,
+                @Nonnull Store<EntityStore> store, @Nonnull CommandBuffer<EntityStore> commandBuffer) {
+            release(ref);
+        }
     }
 }

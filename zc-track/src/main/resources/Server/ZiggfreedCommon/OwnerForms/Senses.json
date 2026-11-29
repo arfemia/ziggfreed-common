@@ -4,7 +4,7 @@
   "Description": "ziggfreedcommon.proc.form.sense.desc",
   "Icon": "Ingredient_Crystal_Blue",
   "Section": "ziggfreedcommon",
-  "Order": 87,
+  "Order": 95,
   "File": "ziggfreedcommon/senses.json",
   "Entries": {
     "Remove": false

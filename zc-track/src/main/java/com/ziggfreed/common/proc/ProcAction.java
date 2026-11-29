@@ -230,6 +230,7 @@ public final class ProcAction {
             .documentation("Run a Step gather shape (zc-world's Server/ZiggfreedCommon/GatherShapes, its On Step) "
                     + "for the holder at the same point a Ground goes down: every block through the engine's own "
                     + "break with the holder, so a claim refuses and the break pays as a hand break. Runs once an "
+                    + "entry.").add()
             .appendInherited(new KeyedCodec<>("DotStacks", DotStacksAction.CODEC, false),
                     (o, v) -> o.dotStacks = v, o -> o.dotStacks, (o, p) -> o.dotStacks = p.dotStacks)
             .documentation("Change a damage over time's stacks on the target (with an Area, each one reached): add "
@@ -408,11 +409,14 @@ public final class ProcAction {
     public boolean isEmpty() {
         return sense() == null && light == null
                 && applyEffect == null && removeEffect == null && changeStat == null && counter == null
-                && push == null && taunt == null && !breakGuard() && runInteraction == null && heal == null
+                && push == null && taunt == null && !breakGuard() && runInteraction == null && lead == null
+                && heal == null
                 && soak == null && guardCost == null && reflect == null && strike == null && returnThrown == null
                 && giveBack == null && dropLoot == null && delayAttack == null && forget == null && !turn()
                 && takeShare == null && (ground == null || ground.spawner() == null)
-                && (gatherShape == null || gatherShape.shape() == null);
+                && (gatherShape == null || gatherShape.shape() == null)
+                && dotStacks == null && swapBlocks == null && pullItems == null && processHeld == null
+                && rerollBonus == null && catchGroup == null && !breakOwnGuard();
     }
 
     /**
@@ -448,48 +452,6 @@ public final class ProcAction {
 
         public boolean onSelf() {
             return Boolean.TRUE.equals(onSelf);
-                && rerollBonus == null && catchGroup == null && !breakOwnGuard();
-    }
-
-    /**
-     * The RerollBonus group: on a block broken or a harvest, the bonus rows that answer it rolled again, each through
-     * its own {@code Requires} and chance, {@code Times} more times ({@code Groups} keeps it to rows of those bonus
-     * groups). A count, never scaled by the proc's strength.
-     */
-    public static final class RerollBonus {
-
-        /** How many more rolls unless written. */
-        public static final double DEFAULT_TIMES = 1.0;
-
-        /** The most rolls one entry adds, whatever Times says. */
-        public static final int TIMES_CAP = 10;
-
-        @Nullable protected FactorFormula times;
-        @Nullable protected String[] groups;
-
-        public static final BuilderCodec<RerollBonus> CODEC = BuilderCodec.builder(RerollBonus.class,
-                        RerollBonus::new)
-                .appendInherited(new KeyedCodec<>("Times", FactorFormula.codec(EditorDataSets.FACTORS), false),
-                        (o, v) -> o.times = v, o -> o.times, (o, p) -> o.times = p.times)
-                .documentation("How many more times the rows roll, a formula (a talent's rank adds one), rounded "
-                        + "down, never past 10. 1 when unauthored.").add()
-                .appendInherited(new KeyedCodec<>("Groups", Codec.STRING_ARRAY, false),
-                        (o, v) -> o.groups = v, o -> o.groups, (o, p) -> o.groups = p.groups)
-                .documentation("Bonus row groups (a row's Group) whose rows roll again, any case. Every row that "
-                        + "answers the moment when unauthored.").add()
-                .build();
-
-        public RerollBonus() {
-        }
-
-        @Nullable
-        public FactorFormula times() {
-            return times;
-        }
-
-        @Nonnull
-        public List<String> groups() {
-            return trimmed(groups);
         }
     }
 
@@ -573,7 +535,51 @@ public final class ProcAction {
         public FactorFormula share() {
             return share;
         }
-                && dotStacks == null && swapBlocks == null && pullItems == null && processHeld == null;
+    }
+
+    /**
+     * The RerollBonus group: on a block broken or a harvest, the bonus rows that answer it rolled again, each through
+     * its own {@code Requires} and chance, {@code Times} more times ({@code Groups} keeps it to rows of those bonus
+     * groups). A count, never scaled by the proc's strength.
+     */
+    public static final class RerollBonus {
+
+        /** How many more rolls unless written. */
+        public static final double DEFAULT_TIMES = 1.0;
+
+        /** The most rolls one entry adds, whatever Times says. */
+        public static final int TIMES_CAP = 10;
+
+        @Nullable protected FactorFormula times;
+        @Nullable protected String[] groups;
+
+        public static final BuilderCodec<RerollBonus> CODEC = BuilderCodec.builder(RerollBonus.class,
+                        RerollBonus::new)
+                .appendInherited(new KeyedCodec<>("Times", FactorFormula.codec(EditorDataSets.FACTORS), false),
+                        (o, v) -> o.times = v, o -> o.times, (o, p) -> o.times = p.times)
+                .documentation("How many more times the rows roll, a formula (a talent's rank adds one), rounded "
+                        + "down, never past 10. 1 when unauthored.").add()
+                .appendInherited(new KeyedCodec<>("Groups", Codec.STRING_ARRAY, false),
+                        (o, v) -> o.groups = v, o -> o.groups, (o, p) -> o.groups = p.groups)
+                .documentation("Bonus row groups (a row's Group) whose rows roll again, any case. Every row that "
+                        + "answers the moment when unauthored.").add()
+                .build();
+
+        public RerollBonus() {
+        }
+
+        @Nullable
+        public FactorFormula times() {
+            return times;
+        }
+
+        @Nonnull
+        public List<String> groups() {
+            return trimmed(groups);
+        }
+    }
+
+    /**
      * The Catch group: the target creature taken as the item that spawns it (a fish as its fish item, read off each
      * item's own spawn interaction), handed to the holder as a pickup goes. Nothing else to set: which creatures count
      * is the proc's {@code Target} conditions (an NPC group), how often its {@code Chance}.
@@ -598,10 +604,6 @@ public final class ProcAction {
         public boolean removes() {
             return remove == null || remove;
         }
-        return applyEffect == null && removeEffect == null && changeStat == null && counter == null
-                && push == null && taunt == null && !breakGuard() && runInteraction == null && lead == null
-                && heal == null && soak == null && guardCost == null && reflect == null && strike == null
-                && returnThrown == null;
     }
 
     /**
@@ -975,9 +977,13 @@ public final class ProcAction {
         /** Is {@code MostHurt} written true on a reach of foes, where it reads nothing? */
         public boolean mostHurtOnFoes() {
             return mostHurt() && !allies();
+        }
+
         /** Does it reach every creature, not only foes (read only when {@link #allies()} is false)? */
         public boolean creatures() {
             return Boolean.TRUE.equals(creatures);
+        }
+
         public boolean owned() {
             return Boolean.TRUE.equals(owned);
         }

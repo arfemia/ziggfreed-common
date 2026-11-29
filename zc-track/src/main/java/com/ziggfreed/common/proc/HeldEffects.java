@@ -85,14 +85,11 @@ final class HeldEffects {
         ColorLight light = null;
         ColorLight reachLight = null;
         List<Ref<EntityStore>> lightReached = new ArrayList<>();
-        for (HeldEffectAsset file : files) {
-            String effect = file.effect();
         HeldShares.Pass shares = new HeldShares.Pass();
         for (HeldEffectAsset file : files) {
+            // Every file here carries something (HeldEffectConfig keeps only those): an effect, a sense, a light, a
+            // share or a fetch.
             String effect = file.effect();
-            if (effect == null && !file.carriesMore()) {
-                continue;
-            }
             HeldEffectAsset.Reach reach = file.reach();
             List<Ref<EntityStore>> reached = new ArrayList<>();
             boolean on = on(accessor, holder, file, context, now, nanos, times, reached);
@@ -100,10 +97,6 @@ final class HeldEffects {
                 String key = effect.toLowerCase(Locale.ROOT);
                 spelled.putIfAbsent(key, effect);
                 wanted.merge(key, on && (reach == null || reach.self()), Boolean::logicalOr);
-                if (on && reach != null) {
-                    for (Ref<EntityStore> other : reached) {
-                        topUp(accessor, other, effect, holder);
-                    }
             }
             if (on && reach != null) {
                 if (effect != null) {

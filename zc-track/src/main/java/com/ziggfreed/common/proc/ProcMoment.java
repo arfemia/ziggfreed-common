@@ -29,46 +29,59 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
  * from no held item the library saw), whether or not the throw spent it ({@code ReturnThrown} gives one back only
  * when it did), what the moment is about by id ({@code subjectId}, the one a proc's {@code Match} reads: the block
  * broken, the block harvested (else the item picked), the item eaten, the creature slain's role, the gather shape that
- * finished, the farming block that came ready; null when the moment names nothing), and where it happened
- * ({@code spot}: the block broken or harvested, the shape's origin, the block that came ready; null when it names no
- * place, and a {@code RunInteraction} runs with it as its target block). World thread; the command buffer is the
- * producing system's, null outside one.
- * when it did), and, on an AnimalCare, the care it is ({@code care}: fed, harvested, petted or bred; null on every
- * other moment). World thread; the command buffer is the producing system's, null outside one.
+ * finished, the farming block that came ready; null when the moment names nothing), where it happened ({@code spot}:
+ * the block broken or harvested, the shape's origin, the block that came ready; null when it names no place, and a
+ * {@code RunInteraction} runs with it as its target block), and, on an AnimalCare, the care it is ({@code care}: fed,
+ * harvested, petted or bred; null on every other moment). World thread; the command buffer is the producing system's,
+ * null outside one.
  */
 public record ProcMoment(@Nonnull ProcTrigger trigger, @Nonnull Store<EntityStore> store,
         @Nullable CommandBuffer<EntityStore> commandBuffer, @Nonnull Ref<EntityStore> holder,
         @Nullable Ref<EntityStore> target, @Nullable Damage damage, double amount, @Nullable String blockId,
         @Nullable String root, @Nullable String ability, @Nullable EffectSeen effect, double cost,
         @Nullable String projectile, @Nullable String costStat, @Nullable ItemStack thrown,
-        @Nullable String subjectId, @Nullable Vector3i spot) {
-        @Nullable AnimalCare care) {
+        @Nullable String subjectId, @Nullable Vector3i spot, @Nullable AnimalCare care) {
 
     /** The pool a moment's {@code cost} is drawn from when it names none. */
     public static final String STAMINA = "Stamina";
 
-    /** A moment about no animal's care. */
+    /** A moment about a subject at a spot, about no animal's care. */
     public ProcMoment(@Nonnull ProcTrigger trigger, @Nonnull Store<EntityStore> store,
             @Nullable CommandBuffer<EntityStore> commandBuffer, @Nonnull Ref<EntityStore> holder,
             @Nullable Ref<EntityStore> target, @Nullable Damage damage, double amount, @Nullable String blockId,
             @Nullable String root, @Nullable String ability, @Nullable EffectSeen effect, double cost,
-            @Nullable String projectile, @Nullable String costStat, @Nullable ItemStack thrown) {
+            @Nullable String projectile, @Nullable String costStat, @Nullable ItemStack thrown,
+            @Nullable String subjectId, @Nullable Vector3i spot) {
         this(trigger, store, commandBuffer, holder, target, damage, amount, blockId, root, ability, effect, cost,
-                projectile, costStat, thrown, null);
+                projectile, costStat, thrown, subjectId, spot, null);
+    }
+
+    /** A moment about an animal's care: about its block alone (none), at no place. */
+    public ProcMoment(@Nonnull ProcTrigger trigger, @Nonnull Store<EntityStore> store,
+            @Nullable CommandBuffer<EntityStore> commandBuffer, @Nonnull Ref<EntityStore> holder,
+            @Nullable Ref<EntityStore> target, @Nullable Damage damage, double amount, @Nullable String blockId,
+            @Nullable String root, @Nullable String ability, @Nullable EffectSeen effect, double cost,
+            @Nullable String projectile, @Nullable String costStat, @Nullable ItemStack thrown,
+            @Nullable AnimalCare care) {
+        this(trigger, store, commandBuffer, holder, target, damage, amount, blockId, root, ability, effect, cost,
+                projectile, costStat, thrown, blockId, null, care);
     }
 
     /** The effect an EffectLanded or EffectEnded moment is about: its id, and whether it is on a foe. */
     public record EffectSeen(@Nonnull String id, boolean onFoe) {
     }
 
-    /** The record's components before the subject and the spot: a moment about its block alone, at no place. */
+    /**
+     * The record's components before the subject, the spot and the care: a moment about its block alone, at no place,
+     * about no animal's care.
+     */
     public ProcMoment(@Nonnull ProcTrigger trigger, @Nonnull Store<EntityStore> store,
             @Nullable CommandBuffer<EntityStore> commandBuffer, @Nonnull Ref<EntityStore> holder,
             @Nullable Ref<EntityStore> target, @Nullable Damage damage, double amount, @Nullable String blockId,
             @Nullable String root, @Nullable String ability, @Nullable EffectSeen effect, double cost,
             @Nullable String projectile, @Nullable String costStat, @Nullable ItemStack thrown) {
         this(trigger, store, commandBuffer, holder, target, damage, amount, blockId, root, ability, effect, cost,
-                projectile, costStat, thrown, blockId, null);
+                projectile, costStat, thrown, blockId, null, null);
     }
 
     /** A moment about {@code subjectId}, at {@code spot}, that names no move, no effect and no cost. */
@@ -180,7 +193,6 @@ public record ProcMoment(@Nonnull ProcTrigger trigger, @Nonnull Store<EntityStor
     @Nonnull
     ProcMoment about(@Nullable Ref<EntityStore> other) {
         return new ProcMoment(trigger, store, commandBuffer, holder, other, damage, amount, blockId, root, ability,
-                effect, cost, projectile, costStat, thrown, subjectId, spot);
-                effect, cost, projectile, costStat, thrown, care);
+                effect, cost, projectile, costStat, thrown, subjectId, spot, care);
     }
 }
