@@ -552,9 +552,10 @@ public final class TrackComponent implements Component<EntityStore> {
      * The saved shape of the picks made on one climb, every one of them in one leaf ({@code Build}): {@code Choices}
      * (each slot made, to the options chosen there, in the order chosen), {@code Order} (every choice, as its slot
      * key, and every take, as its pick id, once per take, in the order made: a take's count is read off it),
-     * {@code Remembered} (what a Remember prestige put aside), {@code Loadouts} (the saved builds) and {@code Active}
-     * (the saved build the picks in use came from). Absent when nothing is picked, remembered or saved. A new fact
-     * is a new leaf, never a rename.
+     * {@code Remembered} (what a Remember prestige put aside), {@code Loadouts} (the saved builds), {@code Active}
+     * (the saved build the picks in use came from) and {@code Plans} (the player's plan per saved build, {@code Slot} 0
+     * the plan while none is in use). Absent when nothing is picked, remembered, saved or planned. A new fact is a new
+     * leaf, never a rename.
      */
     static final class BuildSave {
 
@@ -563,6 +564,7 @@ public final class TrackComponent implements Component<EntityStore> {
         @Nullable RememberedSave remembered;
         @Nullable LoadoutSave[] loadouts;
         @Nullable Integer active;
+        @Nullable PlanSave[] plans;
 
         static final BuilderCodec<BuildSave> CODEC = BuilderCodec.builder(BuildSave.class, BuildSave::new)
                 .append(new KeyedCodec<>("Choices", new MapCodec<>(Codec.STRING_ARRAY, LinkedHashMap::new, false),
@@ -577,6 +579,9 @@ public final class TrackComponent implements Component<EntityStore> {
                         false), (o, v) -> o.loadouts = v, o -> o.loadouts)
                 .add()
                 .append(new KeyedCodec<>("Active", Codec.INTEGER, false), (o, v) -> o.active = v, o -> o.active)
+                .add()
+                .append(new KeyedCodec<>("Plans", new ArrayCodec<>(PlanSave.CODEC, PlanSave[]::new), false),
+                        (o, v) -> o.plans = v, o -> o.plans)
                 .add()
                 .build();
 
@@ -599,6 +604,11 @@ public final class TrackComponent implements Component<EntityStore> {
                 save.loadouts = builds.toArray(new LoadoutSave[0]);
             }
             save.active = picks.activeLoadout() == 0 ? null : picks.activeLoadout();
+            if (!picks.plans().isEmpty()) {
+                List<PlanSave> plans = new ArrayList<>();
+                new TreeMap<>(picks.plans()).forEach((slot, plan) -> plans.add(PlanSave.of(slot, plan)));
+                save.plans = plans.toArray(new PlanSave[0]);
+            }
             return save;
         }
 
@@ -618,9 +628,43 @@ public final class TrackComponent implements Component<EntityStore> {
                     }
                 }
             }
+            Map<Integer, List<String>> plans = new HashMap<>();
+            if (save.plans != null) {
+                for (PlanSave plan : save.plans) {
+                    if (plan != null && plan.slot != null) {
+                        plans.put(plan.slot, list(plan.picks));
+                    }
+                }
+            }
             return new PickState(choices(save.choices), takesIn(order),
                     aside == null ? Map.of() : choices(aside.choices), order,
-                    aside == null ? List.of() : list(aside.takes), builds, save.active == null ? 0 : save.active);
+                    aside == null ? List.of() : list(aside.takes), builds, save.active == null ? 0 : save.active,
+                    plans);
+        }
+    }
+
+    /** One build's plan: its {@code Slot} (0 while no build is in use) and its {@code Picks}, one a rank, in order. */
+    static final class PlanSave {
+
+        @Nullable Integer slot;
+        @Nullable String[] picks;
+
+        static final BuilderCodec<PlanSave> CODEC = BuilderCodec.builder(PlanSave.class, PlanSave::new)
+                .append(new KeyedCodec<>("Slot", Codec.INTEGER, false), (o, v) -> o.slot = v, o -> o.slot)
+                .add()
+                .append(new KeyedCodec<>("Picks", Codec.STRING_ARRAY, false), (o, v) -> o.picks = v, o -> o.picks)
+                .add()
+                .build();
+
+        PlanSave() {
+        }
+
+        @Nonnull
+        static PlanSave of(int slot, @Nonnull List<String> plan) {
+            PlanSave save = new PlanSave();
+            save.slot = slot;
+            save.picks = savedIds(plan);
+            return save;
         }
     }
 

@@ -78,6 +78,12 @@ public final class KitText {
         return Msg.key(PREFIX + "medallion.rank", taken, ranks);
     }
 
+    /** "Rank {0}": a medallion's rank line for a talent taken as often as a player likes. */
+    @Nonnull
+    public static Message rankOpen(long taken) {
+        return Msg.key(PREFIX + "medallion.rank.open", taken);
+    }
+
     /** "Top rank": a medallion's rank line once it is taken as often as it may be. */
     @Nonnull
     public static Message topRank() {

@@ -150,6 +150,9 @@ public final class MedallionPainter {
         if (own != null) {
             return own;
         }
+        if (view.ranks() == BoardNode.UNLIMITED) {
+            return KitText.rankOpen(view.taken());
+        }
         return view.top() ? KitText.topRank() : KitText.rank(view.taken(), view.ranks());
     }
 

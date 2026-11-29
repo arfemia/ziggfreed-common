@@ -54,7 +54,8 @@ class ZigKitDocumentsTest {
             "@ZigStatTwoLine", "@ZigPill",
             "@ZigProgressBar", "@ZigProgressBlock", "@ZigSectionHeader", "@ZigPicture", "@ZigDetailPage",
             "@ZigActionBar", "@ZigEmptyState", "@ZigHeroPlate", "@ZigPayMark", "@ZigTreeNode", "@ZigTreeRow",
-            "@ZigTreeColumn", "@ZigTreeBoard", "@ZigMedallion", "@ZigStripCell", "@ZigStrip", "@ZigStripLadder");
+            "@ZigTreeColumn", "@ZigTreeBoard", "@ZigMedallion", "@ZigStripCell", "@ZigStrip", "@ZigStripLadder",
+            "@ZigAccentBar", "@ZigBannerPlate");
 
     /**
      * The glyph set ({@code Common/Glyphs/}), white on transparent, the last six the kinds of screen a
@@ -757,6 +758,44 @@ class ZigKitDocumentsTest {
         assertEquals(lines, size(leaf(box, "Height")), "the box holds the chip and three lines exactly");
         int fade = size(leaf(property(block(hero, "#HeroFade"), "Anchor"), "Height"));
         assertTrue(size(leaf(box, "Bottom")) + size(leaf(box, "Height")) <= fade, "every line sits on the fade");
+    }
+
+    /**
+     * The banner plate is the size its painter places pictures on and keeps every id it spells, each figure the kit's
+     * stat and its badge the kit's pill; the accent bar's fill carries a Background the painter recolours and an anchor
+     * held between the bar's top and bottom, so its whole-Anchor width push never loses its height.
+     */
+    @Test
+    void theBannerPlateAndTheAccentBarKeepTheirIdsAndSizes() throws IOException {
+        String kit = document("Common/ZigKit.ui");
+        String banner = template(kit, "@ZigBannerPlate");
+        String anchor = property(banner, "Anchor");
+        assertEquals(BannerPainter.WIDTH, size(leaf(anchor, "Width")), "the plate's width is the painter's");
+        assertEquals(BannerPainter.HEIGHT, size(leaf(anchor, "Height")), "the plate's height is the painter's");
+        assertNotNull(property(banner, "Background"), "the plate's own fill, which the painter recolours");
+        for (String id : List.of("#BannerArt", "#BannerSky", "#BannerGlow", "#BannerItems", "#BannerBack",
+                "#BannerFrame", "#BannerPic", "#BannerName", "#BannerLine", "#BannerBar", "#BannerBadge")) {
+            assertEquals(1, declarations(banner, id), id);
+        }
+        for (int i = 0; i < BannerPainter.MAX_FIGURES; i++) {
+            assertEquals("@ZigStat", type(banner, "#BannerFigure" + i), "figure " + i + " is the kit's stat");
+        }
+        assertEquals("@ZigPill", type(banner, "#BannerBadge"));
+        String figures = property(block(banner, "#BannerFigures"), "Anchor");
+        assertEquals(BannerPainter.FIGURES_TOP, size(leaf(figures, "Top")), "the figures' top the painter keeps");
+        assertEquals(BannerPainter.FIGURE_HEIGHT, size(leaf(figures, "Height")), "the figures' height it keeps");
+        assertEquals(BannerPainter.MAX_FIGURES * BannerPainter.FIGURE_WIDTH, size(leaf(figures, "Width")),
+                "room for every figure until the painter sizes it to those shown");
+        assertEquals(BannerPainter.FIGURE_WIDTH, size(leaf(property(template(kit, "@ZigStat"), "Anchor"), "Width")),
+                "a figure is one kit stat wide");
+        assertEquals("$C.@DefaultTextTooltipStyle", property(block(banner, "#BannerBack"), "TextTooltipStyle"));
+        String bar = template(kit, "@ZigAccentBar");
+        String fill = block(bar, "#Fill");
+        assertNotNull(property(fill, "Background"), "a tint lands only on an element with a Background");
+        String fillAnchor = property(fill, "Anchor");
+        assertEquals(0, size(leaf(fillAnchor, "Top")));
+        assertEquals(0, size(leaf(fillAnchor, "Bottom")), "held between the bar's top and bottom");
+        assertNotNull(property(bar, "Background"), "the unlit line under the fill");
     }
 
     @Test

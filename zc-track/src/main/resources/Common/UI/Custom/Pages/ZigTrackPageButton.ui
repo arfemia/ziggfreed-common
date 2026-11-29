@@ -1,0 +1,23 @@
+$C = "../Common.ui";
+$ZX = "../Common/ZigText.ui";
+$ZS = "../Common/ZigStyles.ui";
+
+// One consumer's button on a track's page (com.ziggfreed.common.track.tree.TreePages.Button), appended into
+// #HeaderButtons beside the views and addressed by index as "#HeaderButtons[i] #PageButton": the kit's secondary
+// button holding #Label, with the tooltip style so its tooltip shows.
+
+Group #ZigTrackPageButton {
+  Anchor: (Width: 168, Height: 40);
+
+  Button #PageButton {
+    Anchor: (Width: 160, Height: 34, Top: 3, Left: 8);
+    Style: $ZS.@ZigButtonSecondaryStyle;
+    TextTooltipStyle: $C.@DefaultTextTooltipStyle;
+
+    Label #Label {
+      FlexWeight: 1;
+      Text: "";
+      Style: $ZX.@ZigButtonLabelStyle;
+    }
+  }
+}

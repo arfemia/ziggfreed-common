@@ -14,7 +14,9 @@ import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
 import com.hypixel.hytale.server.core.ui.builder.UIEventBuilder;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.ziggfreed.common.i18n.Msg;
+import com.ziggfreed.common.inventory.ItemIds;
 import com.ziggfreed.common.ui.ZigFrame;
+import com.ziggfreed.common.ui.page.ComposedPlate;
 
 /**
  * The kit gallery's third view ({@link KitGalleryPage}, {@code /zigkit gallery}, the band view's "Show the new pieces"):
@@ -23,7 +25,9 @@ import com.ziggfreed.common.ui.ZigFrame;
  * medallion able to take, partway, at its top rank (its sheen played once), locked, planned, switched off and at 96;
  * the strip's
  * eleven cells at 22, a tile's strip at 16 and a ladder; track tiles at rest, with points waiting and switched off; road
- * rows of every marker, a folded decade and a rank road's row; a whole board and Compare's small board. Painted by the
+ * rows of every marker, a folded decade and a rank road's row; a whole board and Compare's small board; the banner plate
+ * plain and composed; the accent bar in each branch colour; and the tree shapes no mock drew (four branches with a wide
+ * row and a branch switched off, no basics, a long basics row, a long tree in a shorter host). Painted by the
  * kit's own painters, on the gallery's own sample words ({@code gallery.track.*} in {@code ziggfreedcommon.ui.lang}), the
  * game's own item pictures; nothing is bound but the page's close and its way back to the kit.
  */
@@ -70,6 +74,119 @@ final class KitGalleryTrack {
         tiles(cmd, events);
         road(cmd, events, viewer);
         boards(cmd, events, viewer);
+        banners(cmd, events);
+        bars(cmd);
+        shapes(cmd, events, viewer);
+    }
+
+    /**
+     * Two banners: the plain plate with no way back, at the top level, and a composed plate (a sky, a glow and three
+     * pictures kept on it) with its way back, a prestige pill, the bar and three figures.
+     */
+    private static void banners(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events) {
+        BannerPainter.paint(cmd, events, "#GalBannerPlain", new Banner(null, Picture.item("Weapon_Axe_Copper"), null,
+                text("tile.locked"), null, Msg.key(PREFIX + "banner.top", 100), null,
+                List.of(new Stat(Msg.num(0), text("banner.left"), Tone.NEUTRAL)), null), null);
+        List<ComposedPlate.Placed> pictures = new ArrayList<>();
+        int[][] places = {{760, 18, 72}, {840, 8, 96}, {940, 24, 64}};
+        String[] items = {"Weapon_Sword_Steel", "Weapon_Shield_Iron", "Weapon_Sword_Bone"};
+        for (int i = 0; i < items.length; i++) {
+            String icon = iconOf(items[i]);
+            if (icon != null) {
+                pictures.add(PlatePainter.placePicture(places[i][0], places[i][1], places[i][2], BannerPainter.WIDTH,
+                        BannerPainter.HEIGHT, (x, y, w, h) -> new ComposedPlate.Placed(icon,
+                                new ComposedPlate.Box(x, y, w, h), false)));
+            }
+        }
+        ComposedPlate.Box glow = PlatePainter.fitGlow(800, -60, 240, BannerPainter.WIDTH, BannerPainter.HEIGHT,
+                ComposedPlate.Box::new);
+        ComposedPlate plate = new ComposedPlate(null, "#0a1119", "#1a2a4a",
+                glow == null ? null : new ComposedPlate.Light("#e8a93b", glow), pictures);
+        BannerPainter.paint(cmd, events, "#GalBannerComposed", new Banner(text("banner.back"),
+                Picture.item("Weapon_Sword_Iron"), null, text("tile.second"),
+                new Pill(text("banner.badge"), Tone.DONE, null), Msg.key(PREFIX + "banner.line", 52, 41200, 53),
+                new Progress(38, 100), List.of(new Stat(Msg.num(3), text("banner.left"), Tone.COLLECT),
+                        new Stat(Msg.num(48), text("banner.spent"), Tone.NEUTRAL),
+                        new Stat(Msg.key(PREFIX + "banner.givesvalue", 12), text("banner.gives"), Tone.NEUTRAL)),
+                plate), null);
+    }
+
+    /** An item's own picture path for a composed plate, or null where none reads (a JVM with no item store). */
+    @Nullable
+    private static String iconOf(@Nonnull String itemId) {
+        try {
+            return ItemIds.iconPath(itemId);
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    /** Accent bars in each branch colour: empty, a third, two thirds and full. */
+    private static void bars(@Nonnull UICommandBuilder cmd) {
+        long[] filled = {0, 19, 37, 56};
+        for (int i = 0; i < filled.length; i++) {
+            AccentBarPainter.paint(cmd, "#GalBar" + i, new Progress(filled[i], 56), ZigTokens.BRANCHES.get(i),
+                    BAR_WIDTH);
+        }
+    }
+
+    /** The accent bars' width in the gallery's document. */
+    static final int BAR_WIDTH = 430;
+
+    /**
+     * Tree shapes the approved mocks did not draw, each inside its host: four branches (a row of five laid on two rows
+     * of its gate, and a branch switched off entirely), a board with no basics row, a basics row longer than a line, and
+     * a tree of sixteen rows scrolling in a host shorter than it.
+     */
+    private static void shapes(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
+            @Nullable PlayerRef viewer) {
+        TreeBoardPainter.Size size = TreeBoardPainter.Size.BOARD;
+        int perRow = TreeBoardPainter.nodesPerRow(size, 4);
+        List<BoardColumn> four = new ArrayList<>();
+        four.add(shapeColumn("first", 0, 3, perRow, 5, NodeState.CAN_TAKE));
+        four.add(shapeColumn("second", 1, 3, perRow, 2, NodeState.NO_POINTS));
+        four.add(shapeColumn("fourth", 3, 3, perRow, 3, NodeState.LOCKED));
+        four.add(shapeColumn("off", 2, 3, perRow, 2, NodeState.OFF));
+        TreeBoardPainter.paint(cmd, events, "#GalShapeFour", new TreeBoard(null, sampleBoard().basics(),
+                text("board.basicsline"), four), size, TreeBoardPainter.READ_ONLY, viewer);
+        TreeBoardPainter.paint(cmd, events, "#GalShapeNoBasics", new TreeBoard(null, List.of(), null,
+                sampleBoard().columns()), size, TreeBoardPainter.READ_ONLY, viewer);
+        List<BoardNode> many = new ArrayList<>();
+        for (int i = 0; i < 14; i++) {
+            many.add(BoardNode.of("basics/" + i, Picture.item(PICTURES[i % 2]), FRAMES[i % 2], i % 3, 2,
+                    i % 4 == 0 ? NodeState.CAN_TAKE : NodeState.NO_POINTS, null));
+        }
+        TreeBoardPainter.paint(cmd, events, "#GalShapeBasics", new TreeBoard(null, many, text("board.basicsline"),
+                List.of()), size, TreeBoardPainter.READ_ONLY, viewer);
+        TreeBoardPainter.paint(cmd, events, "#GalShapeLong", new TreeBoard(null, List.of(), null,
+                List.of(shapeColumn("first", 0, 16, TreeBoardPainter.nodesPerRow(size, 1), 2, NodeState.LOCKED))),
+                size, TreeBoardPainter.READ_ONLY, viewer);
+    }
+
+    /**
+     * A sample branch of {@code rows} rows, its first row holding {@code wide} talents laid on as many rows of its gate
+     * as {@code perRow} needs, each later row two; every node in {@code state}.
+     */
+    @Nonnull
+    private static BoardColumn shapeColumn(@Nonnull String id, int place, int rows, int perRow, int wide,
+            @Nonnull NodeState state) {
+        List<BoardRow> out = new ArrayList<>();
+        for (int r = 0; r < rows; r++) {
+            int count = r == 0 ? wide : 2;
+            List<BoardNode> nodes = new ArrayList<>();
+            for (int n = 0; n < count; n++) {
+                nodes.add(BoardNode.of(id + "/" + r + "/" + n, Picture.item(PICTURES[(r + n) % 2]),
+                        FRAMES[(r + n) % 2], 0, 3, state, Msg.key(PREFIX + (state == NodeState.OFF ? "node.offtip"
+                                : "node.tip"))));
+            }
+            BoardRow.State rowState = r == 0 ? BoardRow.State.OPEN : r == 1 ? BoardRow.State.NEXT
+                    : BoardRow.State.LOCKED;
+            for (int at = 0; at < nodes.size(); at += perRow) {
+                out.add(new BoardRow(r * 5, rowState, nodes.subList(at, Math.min(at + perRow, nodes.size()))));
+            }
+        }
+        return new BoardColumn(id, text("branch." + id), ZigTokens.branchAccent(null, place),
+                Msg.key(PREFIX + "branch.points", 0), null, out);
     }
 
     /** The node grid: each frame in each of the seven states at 46, then one of each frame at 26. */

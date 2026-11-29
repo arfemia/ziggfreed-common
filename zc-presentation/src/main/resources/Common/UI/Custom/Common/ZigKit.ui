@@ -439,7 +439,9 @@ $ZS = "ZigStyles.ui";
 
 // ── @ZigTreeBoard: a track's whole tree on one board (TreeBoardPainter): #Basics (the picks in no branch: #BasicsName,
 // the nodes in #BasicsNodes, a caption #BasicsLine) over #Columns, where the branch columns are appended. @Width is the
-// board's (860 on the board, 434 on Compare's small board), @Basics the basics row's height. ──
+// board's (860 on the board, 434 on Compare's small board), @Basics the basics row's least height. #BasicsNodes wraps:
+// the painter sets its width (a whole Anchor) to as many nodes as fit beside the name and a readable caption, so a
+// track with more picks outside its branches than one line holds grows the row by a line, never past the board. ──
 @ZigTreeBoard = Group {
   @Anchor = ();
   @Width = 860;
@@ -450,7 +452,7 @@ $ZS = "ZigStyles.ui";
 
   Group #Basics {
     LayoutMode: Left;
-    Anchor: (Height: @Basics, Bottom: 12);
+    Anchor: (Bottom: 12);
 
     Label #BasicsName {
       Anchor: (Width: @BasicsName, Height: @Basics);
@@ -459,8 +461,8 @@ $ZS = "ZigStyles.ui";
     }
 
     Group #BasicsNodes {
-      LayoutMode: Left;
-      Anchor: (Height: @Basics);
+      LayoutMode: LeftWrap;
+      Anchor: (Width: 0);
     }
 
     Label #BasicsLine {
@@ -1016,5 +1018,153 @@ $ZS = "ZigStyles.ui";
   Group #HeroAccent {
     Anchor: (Left: 0, Bottom: 0, Width: 962, Height: 4);
     Background: (Color: $ZK.@ZigAccent);
+  }
+};
+
+// ── @ZigAccentBar: a bar drawn in a colour of its own (a tree branch's), @Height high (com.ziggfreed.common.ui.kit.
+// AccentBarPainter): the unlit line on the plate, and #Fill, its lit part from the left, whose width (one whole Anchor,
+// held between the bar's top and bottom) and colour (its Background) the painter sets. The game's own bar
+// (@ZigProgressBar) draws a fill texture that takes no tint, so a bar that reads in a branch's colour is this one. ──
+@ZigAccentBar = Group {
+  @Anchor = ();
+  @Height = 6;
+  LayoutMode: Full;
+  Anchor: (...@Anchor, Height: @Height);
+  Background: (Color: $ZK.@ZigMarkUnlit);
+
+  Group #Fill {
+    Anchor: (Left: 0, Top: 0, Bottom: 0, Width: 0);
+    Background: (Color: $ZK.@ZigMarkLit);
+    Visible: false;
+  }
+};
+
+// ── @ZigBannerPlate: a page's banner, 1250 x 112 (com.ziggfreed.common.ui.kit.BannerPainter): the hero plate's layers at
+// a banner's size, then one row of words over them. The plate's layers stack, each placed by its own anchor: the plate's
+// own fill (its Background, which the painter recolours), #BannerArt (art, shown only when there is some), #BannerSky
+// and #BannerGlow (two white layers tinted to compose a plate with no art) and #BannerItems (the composed pictures, each
+// placed by its own anchor, every one kept on the plate). Over them, left to right: #BannerBack (the way back, a kit
+// button holding #Label, hidden without one), #BannerSlot (the game's item slot art, #BannerFrame, under the page's
+// picture, #BannerPic), #BannerText (#BannerName under the gold mask beside #BannerBadge, a pill, hidden without one;
+// #BannerLine; #BannerBar, the game's bar, hidden without one), and #BannerFigures, up to three @ZigStat figures, each
+// hidden until painted. Nothing clips a child to the plate, so every layer stays inside 1250 x 112. ──
+@ZigBannerPlate = Group {
+  @Anchor = ();
+  LayoutMode: Full;
+  Anchor: (...@Anchor, Width: 1250, Height: 112);
+  Background: (Color: $ZK.@ZigSurfaceRow);
+
+  AssetImage #BannerArt {
+    Anchor: (Left: 0, Top: 0, Width: 1250, Height: 112);
+    FallbackTexturePath: "UI/Custom/Common/Glyphs/Blank.png";
+    Visible: false;
+  }
+
+  Group #BannerSky {
+    Anchor: (Left: 0, Top: 0, Width: 1250, Height: 112);
+    Background: (TexturePath: "../Common/Kit/HeroGradient.png", Color: $ZK.@ZigInkBright);
+    Visible: false;
+  }
+
+  Group #BannerGlow {
+    Anchor: (Right: 40, Top: 0, Width: 112, Height: 112);
+    Background: (TexturePath: "../Common/Kit/HeroGlow.png", Color: $ZK.@ZigInkBright);
+    Visible: false;
+  }
+
+  Group #BannerItems {
+    Anchor: (Left: 0, Top: 0, Width: 1250, Height: 112);
+    LayoutMode: Full;
+  }
+
+  Group #BannerRow {
+    Anchor: (Left: 0, Top: 0, Width: 1250, Height: 112);
+    LayoutMode: Left;
+    Padding: (Horizontal: 14);
+
+    Button #BannerBack {
+      Anchor: (Width: 110, Height: 34, Top: 39, Right: 14);
+      Style: $ZS.@ZigButtonSecondaryStyle;
+      TextTooltipStyle: $C.@DefaultTextTooltipStyle;
+      Visible: false;
+
+      Label #Label {
+        FlexWeight: 1;
+        Text: "";
+        Style: $ZX.@ZigButtonLabelStyle;
+      }
+    }
+
+    Group #BannerSlot {
+      Anchor: (Width: 84, Height: 84, Top: 14, Right: 16);
+      LayoutMode: Full;
+
+      AssetImage #BannerFrame {
+        Anchor: (Left: 0, Top: 0, Width: 84, Height: 84);
+        FallbackTexturePath: "UI/Custom/Common/Glyphs/Blank.png";
+      }
+
+      Group #BannerPic {
+        Anchor: (Left: 10, Top: 10, Width: 64, Height: 64);
+
+        AssetImage #IcoTex {
+          Anchor: (Full: 0);
+          Visible: false;
+          FallbackTexturePath: "UI/Custom/Common/Glyphs/Blank.png";
+        }
+      }
+    }
+
+    Group #BannerText {
+      FlexWeight: 1;
+      LayoutMode: Top;
+      Padding: (Top: 16, Right: 12);
+
+      Group #BannerNameRow {
+        LayoutMode: Left;
+        Anchor: (Height: 40);
+
+        Label #BannerName {
+          FlexWeight: 1;
+          Text: "";
+          Style: (...$ZX.@ZigDisplayTitleStyle, HorizontalAlignment: Start);
+          MaskTexturePath: $C.@TextHighlightGradientMask;
+        }
+
+        @ZigPill #BannerBadge {
+          @Anchor = (Top: 8, Left: 8);
+          Visible: false;
+        }
+      }
+
+      Label #BannerLine {
+        Anchor: (Height: 22);
+        Text: "";
+        Style: (...$ZX.@ZigBodyStyle, TextColor: $ZK.@ZigInkStrong, Wrap: true, WrapMaxLines: 1);
+      }
+
+      @ZigProgressBar #BannerBar {
+        @Height = 6;
+        @Anchor = (Top: 6, Width: 360);
+        Visible: false;
+      }
+    }
+
+    Group #BannerFigures {
+      LayoutMode: Left;
+      Anchor: (Top: 26, Width: 450, Height: 60);
+
+      @ZigStat #BannerFigure0 {
+        Visible: false;
+      }
+
+      @ZigStat #BannerFigure1 {
+        Visible: false;
+      }
+
+      @ZigStat #BannerFigure2 {
+        Visible: false;
+      }
+    }
   }
 };

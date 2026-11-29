@@ -1,5 +1,6 @@
 package com.ziggfreed.common.ui.kit;
 
+import java.util.Objects;
 import java.util.function.Function;
 
 import javax.annotation.Nonnull;
@@ -56,6 +57,17 @@ final class KitPaint {
     @Nonnull
     static String child(@Nonnull String list, int index) {
         return list + "[" + index + "]";
+    }
+
+    /**
+     * Do two messages paint the same words? Compared by what the client is sent ({@code FormattedMessage}, which has its
+     * own equality), since a {@code Message} compares only as the same instance; two absent ones are the same.
+     */
+    static boolean same(@Nullable Message a, @Nullable Message b) {
+        if (a == null || b == null) {
+            return a == b;
+        }
+        return a == b || Objects.equals(a.getFormattedMessage(), b.getFormattedMessage());
     }
 
     /**

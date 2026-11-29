@@ -1439,6 +1439,7 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
         @Nullable protected Integer every;
         @Nullable protected RewardEntryAsset[] rewards;
         @Nullable protected RewardEntryAsset[] auto;
+        @Nullable protected UnlockText text;
 
         /** {@link #key()}, worked out on first ask (a row is never changed once decoded). */
         @Nullable private volatile String key;
@@ -1482,9 +1483,19 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
                         + "an achievement's Auto rewards land: for a title, which lands the moment it is earned. "
                         + "Anything a player should collect belongs in Rewards. A grant that cannot land now (the "
                         + "player gone) waits with its level for the next pass.").add()
+                .appendInherited(new KeyedCodec<>("Text", UnlockText.CODEC, false),
+                        (o, v) -> o.text = v, o -> o.text, (o, p) -> o.text = p.text)
+                .documentation("This row's own words: its NameKey names what a level of it pays on a track's road "
+                        + "(\"Level 50 cache\"). Unauthored, the road reads \"Level 50 reward\".").add()
                 .build();
 
         public Unlock() {
+        }
+
+        /** The lang key naming what a level of this row pays (its {@code Text.NameKey}), or null for none. */
+        @Nullable
+        public String nameKey() {
+            return text == null ? null : blankToNull(text.nameKey);
         }
 
         /** Java-side factory, for a test or a consumer's own default; sets the same fields the codec fills. */
@@ -1675,6 +1686,22 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
         @Nonnull
         public RewardEntryAsset[] presentAutoEntries() {
             return RewardEntryAsset.present(auto);
+        }
+    }
+
+    /** An unlock row's own words ({@code Text}): its {@code NameKey}, what a level of it pays. */
+    public static final class UnlockText {
+
+        @Nullable protected String nameKey;
+
+        public static final BuilderCodec<UnlockText> CODEC = BuilderCodec.builder(UnlockText.class, UnlockText::new)
+                .appendInherited(new KeyedCodec<>("NameKey", Codec.STRING, false),
+                        (o, v) -> o.nameKey = v, o -> o.nameKey, (o, p) -> o.nameKey = p.nameKey)
+                .documentation("The lang key naming what a level of this row pays on a track's road, written in "
+                        + "full (\"yourmod.track.mining.cache\" reading \"Level {0} cache\", its level as {0}).").add()
+                .build();
+
+        public UnlockText() {
         }
     }
 }

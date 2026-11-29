@@ -29,6 +29,9 @@ public record BoardNode(@Nonnull String id, @Nonnull Picture picture, @Nonnull L
     /** How many of a choice's faces an untaken choice node shows. */
     public static final int FACES_SHOWN = 2;
 
+    /** The ranks of a talent taken as often as a player likes: its count reads the ranks taken alone, never a top. */
+    public static final int UNLIMITED = Integer.MAX_VALUE;
+
     public BoardNode {
         Objects.requireNonNull(id, "id");
         picture = picture == null ? Picture.NONE : picture;
@@ -72,14 +75,31 @@ public record BoardNode(@Nonnull String id, @Nonnull Picture picture, @Nonnull L
         return new BoardNode(id, picture, choices, frame, taken, ranks, state, selected, plan, tooltip);
     }
 
-    /** Taken as often as it may be. */
+    /** Taken as often as it may be (never, for a talent with no limit). */
     public boolean top() {
-        return taken >= ranks;
+        return ranks != UNLIMITED && taken >= ranks;
     }
 
     /** Taken, but not as often as it may be. */
     public boolean partway() {
-        return taken > 0 && taken < ranks;
+        return taken > 0 && !top();
+    }
+
+    /** Taken as often as a player likes ({@link #UNLIMITED}). */
+    public boolean unlimited() {
+        return ranks == UNLIMITED;
+    }
+
+    /**
+     * Does this node paint exactly as {@code other} does (the same talent in the same place, every part a paint shows
+     * alike, its words compared by what the client is sent)? What an in-place repaint skips
+     * ({@link TreeBoardPainter#repaint}).
+     */
+    public boolean paintsLike(@Nonnull BoardNode other) {
+        return id.equals(other.id) && picture.equals(other.picture) && faces.equals(other.faces)
+                && frame.equals(other.frame) && taken == other.taken && ranks == other.ranks && state == other.state
+                && selected == other.selected && KitPaint.same(plan, other.plan)
+                && KitPaint.same(tooltip, other.tooltip);
     }
 
     /** One face of a choice. */

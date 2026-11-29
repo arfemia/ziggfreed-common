@@ -114,6 +114,43 @@ class TrackComponentCodecTest {
     }
 
     /**
+     * The player's plan per saved build (the {@code Build} leaf's {@code Plans}, slot 0 while no build is in use)
+     * survives a restart in order, a pick once per rank, and reads back from its written shape; the plan read is the
+     * build in use's, its places met by the takes made left out.
+     */
+    @Test
+    void plansRoundTripPerBuild() throws IOException {
+        TrackKey swords = TrackKey.player(PLAYER, "Your_Swords");
+        PickState state = PickState.EMPTY
+                .withTakes("Your_Keen_Edge", 1)
+                .withPlanAt(0, List.of("Your_Flow"))
+                .withPlanAt(1, List.of("Your_Keen_Edge", "Your_Keen_Edge", "Your_Lunge"))
+                .withActiveLoadout(1);
+        TrackRecord built = new TrackRecord(9_000L, 0.0, 30, 0, Map.of()).withPicks(state);
+        TrackComponent record = new TrackComponent();
+        record.put(swords, built);
+
+        ExtraInfo info = new ExtraInfo();
+        PickState restarted = TrackComponent.CODEC.decode(TrackComponent.CODEC.encode(record, info), info).get(swords)
+                .picks();
+        assertEquals(state, restarted, "every build's plan, in order");
+        assertEquals(List.of("your_keen_edge", "your_keen_edge", "your_lunge"), restarted.plan(),
+                "the plan read is the build in use's");
+        assertEquals(List.of("your_keen_edge", "your_lunge"), restarted.planLeft(),
+                "the first rank of Keen Edge is taken, so its place is met");
+        assertEquals(List.of("your_flow"), restarted.withActiveLoadout(0).plan(), "no build in use: slot 0's plan");
+        assertEquals(List.of("your_a", "your_a", "your_a"), PickState.planWith(List.of(), "Your_A", 2),
+                "a place names its rank: two taken, the third planned after the two met");
+        assertEquals(List.of("your_b"), PickState.planWithout(List.of("your_a", "your_b", "your_a"), "YOUR_A"));
+
+        TrackComponent written = TrackComponent.CODEC.decodeJson(RawJsonReader.fromJsonString(
+                "{\"Tracks\": [ { \"Track\": \"Your_Swords\", \"Build\": {"
+                        + " \"Plans\": [ { \"Slot\": 0, \"Picks\": [ \"Your_A\", \"Your_B\", \"Your_A\" ] } ] } } ]}"),
+                new ExtraInfo());
+        assertEquals(List.of("your_a", "your_b", "your_a"), written.get(swords).picks().plan());
+    }
+
+    /**
      * The faces held in stances, the record's own {@code Stances} leaf beside the climbs: each row survives a restart,
      * reads back from its written shape in any case, a row missing a part is left out, and the climbs beside it are
      * untouched. The record's {@code Version} stays, so an older build reads the save and drops only this leaf.

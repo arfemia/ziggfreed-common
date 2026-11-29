@@ -37,11 +37,15 @@ import com.ziggfreed.common.track.asset.PrestigeBuild;
  * @param loadouts        the saved builds, by slot (1 and up): what a swap puts back
  * @param activeLoadout   the saved build the picks in use came from (0 for none): a swap to another build first writes
  *                        the picks in use back over it, every saved pick they lack kept ({@link Loadout#writtenOver})
+ * @param plans           the player's plan per saved build (0: the plan while no build is in use), each an ordered list
+ *                        of pick ids where a pick's n-th place is its n-th rank: a place is met once the pick is taken
+ *                        that often, so a take (on the page, by a walk, or undone) moves a plan with no write
+ *                        ({@link #planLeft})
  */
 public record PickState(@Nonnull Map<String, List<String>> slots, @Nonnull Map<String, Integer> takes,
                         @Nonnull Map<String, List<String>> remembered, @Nonnull List<String> order,
                         @Nonnull List<String> rememberedTakes, @Nonnull Map<Integer, Loadout> loadouts,
-                        int activeLoadout) {
+                        int activeLoadout, @Nonnull Map<Integer, List<String>> plans) {
 
     /** No pick made. */
     public static final PickState EMPTY = new PickState(Map.of(), Map.of(), Map.of());
@@ -165,18 +169,101 @@ public record PickState(@Nonnull Map<String, List<String>> slots, @Nonnull Map<S
         rememberedTakes = ids(rememberedTakes);
         loadouts = builds(loadouts);
         activeLoadout = Math.max(0, activeLoadout);
+        plans = plansOf(plans);
+    }
+
+    /** The picks made, with no plan. */
+    public PickState(@Nonnull Map<String, List<String>> slots, @Nonnull Map<String, Integer> takes,
+            @Nonnull Map<String, List<String>> remembered, @Nonnull List<String> order,
+            @Nonnull List<String> rememberedTakes, @Nonnull Map<Integer, Loadout> loadouts, int activeLoadout) {
+        this(slots, takes, remembered, order, rememberedTakes, loadouts, activeLoadout, Map.of());
     }
 
     /** The picks made, with no take order, nothing remembered in order and no saved build. */
     public PickState(@Nonnull Map<String, List<String>> slots, @Nonnull Map<String, Integer> takes,
             @Nonnull Map<String, List<String>> remembered) {
-        this(slots, takes, remembered, List.of(), List.of(), Map.of(), 0);
+        this(slots, takes, remembered, List.of(), List.of(), Map.of(), 0, Map.of());
     }
 
-    /** Has nothing been picked, remembered or saved? */
+    /** Has nothing been picked, remembered, saved or planned? */
     public boolean isEmpty() {
         return slots.isEmpty() && takes.isEmpty() && remembered.isEmpty() && rememberedTakes.isEmpty()
-                && loadouts.isEmpty() && activeLoadout == 0;
+                && loadouts.isEmpty() && activeLoadout == 0 && plans.isEmpty();
+    }
+
+    // ==================== the plan ====================
+
+    /** The plan of the build in use (its places, met or not), empty for none. */
+    @Nonnull
+    public List<String> plan() {
+        List<String> held = plans.get(activeLoadout);
+        return held == null ? List.of() : held;
+    }
+
+    /**
+     * The plan of the build in use still to take, in order: each place whose rank the pick has not reached (a pick's
+     * n-th place is met once it is taken n times).
+     */
+    @Nonnull
+    public List<String> planLeft() {
+        return planLeft(plan(), this::takesOf);
+    }
+
+    /** {@code plan}'s places still to take, against {@code taken} (a pick's takes): the pure reading. */
+    @Nonnull
+    public static List<String> planLeft(@Nonnull List<String> plan, @Nonnull Function<String, Integer> taken) {
+        Map<String, Integer> seen = new HashMap<>();
+        List<String> out = new ArrayList<>();
+        for (String pick : plan) {
+            int rank = seen.merge(pick, 1, Integer::sum);
+            if (rank > Math.max(0, taken.apply(pick))) {
+                out.add(pick);
+            }
+        }
+        return List.copyOf(out);
+    }
+
+    /**
+     * {@code plan} with one more rank of {@code pick} at its end: the place after every rank already taken or planned
+     * (its places up to the ranks taken laid first, so a place always names its rank).
+     */
+    @Nonnull
+    public static List<String> planWith(@Nonnull List<String> plan, @Nonnull String pick, int taken) {
+        String id = TrackKey.normalize(pick);
+        List<String> next = new ArrayList<>(plan);
+        long held = next.stream().filter(id::equals).count();
+        for (long rank = held; rank < taken; rank++) {
+            next.add(id);
+        }
+        next.add(id);
+        return List.copyOf(next);
+    }
+
+    /** {@code plan} with every place of {@code pick} gone. */
+    @Nonnull
+    public static List<String> planWithout(@Nonnull List<String> plan, @Nonnull String pick) {
+        String id = TrackKey.normalize(pick);
+        List<String> next = new ArrayList<>(plan);
+        next.removeIf(id::equals);
+        return List.copyOf(next);
+    }
+
+    /** This state with {@code plan} as the plan of the build in use (empty clears it). */
+    @Nonnull
+    public PickState withPlan(@Nonnull List<String> plan) {
+        return withPlanAt(activeLoadout, plan);
+    }
+
+    /** This state with {@code plan} as the plan of the saved build {@code slot} (0: no build). */
+    @Nonnull
+    public PickState withPlanAt(int slot, @Nonnull List<String> plan) {
+        Map<Integer, List<String>> next = new HashMap<>(plans);
+        if (plan.isEmpty()) {
+            next.remove(Math.max(0, slot));
+        } else {
+            next.put(Math.max(0, slot), plan);
+        }
+        return new PickState(slots, takes, remembered, order, rememberedTakes, loadouts, activeLoadout, next);
     }
 
     /** The options chosen at {@code slot}, empty when it is not made. */
@@ -270,7 +357,7 @@ public record PickState(@Nonnull Map<String, List<String>> slots, @Nonnull Map<S
         }
         Map<String, List<String>> next = new HashMap<>(remembered);
         next.put(TrackKey.normalize(slot), options);
-        return new PickState(slots, takes, next, order, rememberedTakes, loadouts, activeLoadout);
+        return new PickState(slots, takes, next, order, rememberedTakes, loadouts, activeLoadout, plans);
     }
 
     /**
@@ -296,7 +383,7 @@ public record PickState(@Nonnull Map<String, List<String>> slots, @Nonnull Map<S
             kept = new HashMap<>(remembered);
             kept.remove(key);
         }
-        return new PickState(next, takes, kept, sequence, rememberedTakes, loadouts, activeLoadout);
+        return new PickState(next, takes, kept, sequence, rememberedTakes, loadouts, activeLoadout, plans);
     }
 
     /**
@@ -321,7 +408,7 @@ public record PickState(@Nonnull Map<String, List<String>> slots, @Nonnull Map<S
         for (int i = now; i < was; i++) {
             sequence.remove(sequence.lastIndexOf(key));
         }
-        return new PickState(slots, next, remembered, sequence, rememberedTakes, loadouts, activeLoadout);
+        return new PickState(slots, next, remembered, sequence, rememberedTakes, loadouts, activeLoadout, plans);
     }
 
     /**
@@ -345,7 +432,7 @@ public record PickState(@Nonnull Map<String, List<String>> slots, @Nonnull Map<S
     /** This state with {@code takes} as the takes a Remember prestige keeps aside, in order. */
     @Nonnull
     public PickState withRememberedTakes(@Nonnull List<String> takes) {
-        return new PickState(slots, this.takes, remembered, order, takes, loadouts, activeLoadout);
+        return new PickState(slots, this.takes, remembered, order, takes, loadouts, activeLoadout, plans);
     }
 
     /**
@@ -381,13 +468,13 @@ public record PickState(@Nonnull Map<String, List<String>> slots, @Nonnull Map<S
         } else {
             next.put(slot, build);
         }
-        return new PickState(slots, takes, remembered, order, rememberedTakes, next, activeLoadout);
+        return new PickState(slots, takes, remembered, order, rememberedTakes, next, activeLoadout, plans);
     }
 
     /** This state with the picks in use known as coming from the saved build {@code slot} (0 for none). */
     @Nonnull
     public PickState withActiveLoadout(int slot) {
-        return new PickState(slots, takes, remembered, order, rememberedTakes, loadouts, slot);
+        return new PickState(slots, takes, remembered, order, rememberedTakes, loadouts, slot, plans);
     }
 
     /**
@@ -431,7 +518,7 @@ public record PickState(@Nonnull Map<String, List<String>> slots, @Nonnull Map<S
                 nextTakes.put(node, count);
             }
         });
-        return new PickState(nextSlots, nextTakes, remembered, order, rememberedTakes, loadouts, activeLoadout);
+        return new PickState(nextSlots, nextTakes, remembered, order, rememberedTakes, loadouts, activeLoadout, plans);
     }
 
     /**
@@ -478,7 +565,7 @@ public record PickState(@Nonnull Map<String, List<String>> slots, @Nonnull Map<S
             }
             asideTakes.addAll(rememberedTakes);
         }
-        return new PickState(nextSlots, nextTakes, aside, order, asideTakes, loadouts, 0);
+        return new PickState(nextSlots, nextTakes, aside, order, asideTakes, loadouts, 0, plans);
     }
 
     /** The pick a slot key ({@code <pick>/<group>/<level>}) belongs to. */
@@ -644,6 +731,22 @@ public record PickState(@Nonnull Map<String, List<String>> slots, @Nonnull Map<S
         raw.forEach((slot, build) -> {
             if (slot != null && slot >= 1 && build != null && !build.isEmpty()) {
                 out.put(slot, build);
+            }
+        });
+        return Map.copyOf(out);
+    }
+
+    /** Each build's plan as pick ids (lower-cased, blanks dropped); a slot under 0 or an empty plan left out. */
+    @Nonnull
+    private static Map<Integer, List<String>> plansOf(@Nullable Map<Integer, List<String>> raw) {
+        if (raw == null || raw.isEmpty()) {
+            return Map.of();
+        }
+        Map<Integer, List<String>> out = new HashMap<>();
+        raw.forEach((slot, plan) -> {
+            List<String> picks = ids(plan);
+            if (slot != null && slot >= 0 && !picks.isEmpty()) {
+                out.put(slot, picks);
             }
         });
         return Map.copyOf(out);

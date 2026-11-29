@@ -8,6 +8,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import com.hypixel.hytale.server.core.Message;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -35,10 +36,22 @@ public final class PickTrainers {
         boolean teaches(@Nonnull String placementId);
     }
 
+    /** What a trainer standing at a placement is called, for a page that says where a pick is learned. */
+    @FunctionalInterface
+    public interface Naming {
+
+        /** The name of the trainer at {@code placementId} (lower-cased), or null when none can be read. */
+        @Nullable
+        Message name(@Nonnull String placementId);
+    }
+
     /** The answer a track alone gives: every placement a pick names teaches. */
     private static final Teaching EVERY = id -> true;
 
     private static volatile Teaching teaching = EVERY;
+
+    /** Unfilled, no trainer has a name here, and a page says only that a trainer teaches it. */
+    private static volatile Naming naming = id -> null;
 
     /** Whether the unfilled default has said so, once. */
     private static final AtomicBoolean FALLBACK_REPORTED = new AtomicBoolean();
@@ -49,6 +62,31 @@ public final class PickTrainers {
     /** Answer which placements teach with {@code answer}; null puts back the default, every named placement. */
     public static void install(@Nullable Teaching answer) {
         teaching = answer == null ? EVERY : answer;
+    }
+
+    /**
+     * Name the trainers with {@code answer} (the library's trainer bootstrap: the trainer page's own name for a
+     * placement); null puts back the default, no names.
+     */
+    public static void installNaming(@Nullable Naming answer) {
+        naming = answer == null ? id -> null : answer;
+    }
+
+    /**
+     * What the trainer at {@code placementId} is called, or null for a blank id, none named, or a reading that throws
+     * (logged), so a page falls back to saying only that a trainer teaches it.
+     */
+    @Nullable
+    public static Message nameOf(@Nullable String placementId) {
+        if (placementId == null || placementId.isBlank()) {
+            return null;
+        }
+        try {
+            return naming.name(placementId.trim().toLowerCase(Locale.ROOT));
+        } catch (Throwable t) {
+            SafeLog.fine("[track] could not read a trainer's name: " + t.getMessage());
+            return null;
+        }
     }
 
     /**

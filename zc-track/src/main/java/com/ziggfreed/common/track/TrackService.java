@@ -164,6 +164,15 @@ public final class TrackService {
         return def(trackId) != null;
     }
 
+    /**
+     * The id of the Claim one level of an unlock row pays as, {@code <track>:<row key>:<level>}: what a page showing a
+     * track's unlocks asks the Claims store for, the one id the pass writes.
+     */
+    @Nonnull
+    public static String unlockClaimId(@Nonnull String trackId, @Nonnull String rowKey, int level) {
+        return TrackUnlocks.claimId(trackId, rowKey, level);
+    }
+
     /** Every usable track, by {@code Order} then id. */
     @Nonnull
     public static List<TrackDef> defs() {

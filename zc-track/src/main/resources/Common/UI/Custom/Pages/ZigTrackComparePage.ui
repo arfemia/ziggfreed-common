@@ -1,0 +1,236 @@
+$C = "../Common.ui";
+$F = "../Common/ZigFrames.ui";
+$ZK = "../Common/ZigTokens.ui";
+$ZX = "../Common/ZigText.ui";
+$ZS = "../Common/ZigStyles.ui";
+
+// A track's Compare (com.ziggfreed.common.track.tree.TrackComparePage): the build in use beside a saved build, on the
+// band frame (1550 x 750). The frame's hero (HeroPainter) holds "Compare builds" and the track. Every kit template's
+// child ids are its painters' to spell; this document names only its own hosts.
+//
+// #LeftCol and #RightCol (446 each): a small caps head, the build's state, and the kit's small board (TreeBoardPainter at
+// 26, read only) in a scrolling host, so a tree taller than the page scrolls.
+// #ChangesCol: What changes (#Changes, the kit's detail lines: each stat the two give differently, the one in use's
+// figure and the other's in its pill), the line when they give alike (#CompareSame), and the talents only each holds.
+// #CompareWarn: the warning when using the other build would lose picks in use; hidden otherwise.
+// #CompareActions: Use build N (#UseButton) and its price (#UsePrice), Back to the tree (#BackButton), Save to the build
+// in use first (#SaveFirstButton, only when it changed since saved) and Save the one in use as build N (#SaveHereButton,
+// armed on its first press).
+// Height inside the frame's padding: hero 128 + body 430 + 12 + 40 + 12 + 40 = 662 of 714.
+
+$C.@PageOverlay {}
+
+$F.@ZigDecoratedFrame {
+  @CloseButton = true;
+  Anchor: (Width: 1550, Height: 750);
+
+  #Content {
+    Group #CompareBody {
+      LayoutMode: Left;
+      Anchor: (Height: 430);
+
+      Group #LeftCol {
+        LayoutMode: Top;
+        Anchor: (Width: 446);
+
+        Label #LeftHead {
+          Anchor: (Height: 20);
+          Text: "";
+          Style: (...$ZX.@ZigSmallCapsStyle, TextColor: $ZK.@ZigInkSection, Wrap: true, WrapMaxLines: 1);
+        }
+
+        Label #LeftState {
+          Anchor: (Height: 24, Bottom: 8);
+          Text: "";
+          Style: (...$ZX.@ZigHeadStyle, Wrap: true, WrapMaxLines: 1);
+        }
+
+        Group #LeftScroll {
+          FlexWeight: 1;
+          LayoutMode: TopScrolling;
+          ScrollbarStyle: $C.@DefaultScrollbarStyle;
+          Padding: (Right: 12);
+
+          Group #LeftBoard {
+            LayoutMode: Top;
+            Anchor: (Width: 434);
+          }
+        }
+      }
+
+      Group #ColGapLeft {
+        Anchor: (Width: 24);
+      }
+
+      Group #RightCol {
+        LayoutMode: Top;
+        Anchor: (Width: 446);
+
+        Label #RightHead {
+          Anchor: (Height: 20);
+          Text: "";
+          Style: (...$ZX.@ZigSmallCapsStyle, TextColor: $ZK.@ZigInkSection, Wrap: true, WrapMaxLines: 1);
+        }
+
+        Label #RightState {
+          Anchor: (Height: 24, Bottom: 8);
+          Text: "";
+          Style: (...$ZX.@ZigHeadStyle, Wrap: true, WrapMaxLines: 1);
+        }
+
+        Group #RightScroll {
+          FlexWeight: 1;
+          LayoutMode: TopScrolling;
+          ScrollbarStyle: $C.@DefaultScrollbarStyle;
+          Padding: (Right: 12);
+
+          Group #RightBoard {
+            LayoutMode: Top;
+            Anchor: (Width: 434);
+          }
+        }
+      }
+
+      Group #ColGapRight {
+        Anchor: (Width: 24);
+      }
+
+      Group #ChangesCol {
+        FlexWeight: 1;
+        LayoutMode: Top;
+
+        Label #ChangesHead {
+          Anchor: (Height: 20, Bottom: 8);
+          Text: "";
+          Style: (...$ZX.@ZigSmallCapsStyle, TextColor: $ZK.@ZigInkSection, Wrap: true, WrapMaxLines: 1);
+        }
+
+        Group #ChangesScroll {
+          FlexWeight: 1;
+          LayoutMode: TopScrolling;
+          ScrollbarStyle: $C.@DefaultScrollbarStyle;
+          Padding: (Right: 8);
+
+          Group #Changes {
+            LayoutMode: Top;
+            Anchor: (Bottom: 8);
+          }
+
+          Label #CompareSame {
+            Anchor: (Bottom: 12);
+            Text: "";
+            Visible: false;
+            Style: (...$ZX.@ZigCaptionStyle, Wrap: true);
+          }
+
+          Label #OnlyRightHead {
+            Anchor: (Height: 20);
+            Text: "";
+            Visible: false;
+            Style: (...$ZX.@ZigSmallCapsStyle, TextColor: $ZK.@ZigInkSection, Wrap: true, WrapMaxLines: 1);
+          }
+
+          Label #OnlyRight {
+            Anchor: (Bottom: 10);
+            Text: "";
+            Visible: false;
+            Style: (...$ZX.@ZigBodyStyle, Wrap: true);
+          }
+
+          Label #OnlyLeftHead {
+            Anchor: (Height: 20);
+            Text: "";
+            Visible: false;
+            Style: (...$ZX.@ZigSmallCapsStyle, TextColor: $ZK.@ZigInkSection, Wrap: true, WrapMaxLines: 1);
+          }
+
+          Label #OnlyLeft {
+            Text: "";
+            Visible: false;
+            Style: (...$ZX.@ZigBodyStyle, Wrap: true);
+          }
+        }
+      }
+    }
+
+    Group #CompareWarn {
+      LayoutMode: Left;
+      Anchor: (Height: 40, Top: 12);
+      Padding: (Right: 14);
+      Background: (Color: $ZK.@ZigSurfaceWaiting);
+      Visible: false;
+
+      Group #CompareWarnEdge {
+        Anchor: (Width: 3, Right: 11);
+        Background: (Color: $ZK.@ZigMarkLit);
+      }
+
+      Label #CompareWarnLine {
+        FlexWeight: 1;
+        Text: "";
+        Style: (...$ZX.@ZigBodyStyle, VerticalAlignment: Center, Wrap: true, WrapMaxLines: 1);
+      }
+    }
+
+    Group #CompareActions {
+      LayoutMode: Left;
+      Anchor: (Height: 40, Top: 12);
+
+      Button #UseButton {
+        Anchor: (Width: 220, Height: 40);
+        Style: $ZS.@ZigButtonPrimaryStyle;
+
+        Label #Label {
+          FlexWeight: 1;
+          Text: "";
+          Style: $ZX.@ZigButtonLabelStyle;
+        }
+      }
+
+      Label #UsePrice {
+        Anchor: (Width: 300, Height: 40, Left: 16);
+        Text: "";
+        Visible: false;
+        Style: (...$ZX.@ZigBodyStyle, VerticalAlignment: Center, Wrap: true, WrapMaxLines: 1);
+      }
+
+      Group #ActionSpace {
+        FlexWeight: 1;
+      }
+
+      Button #BackButton {
+        Anchor: (Width: 210, Height: 40, Right: 12);
+        Style: $ZS.@ZigButtonSecondaryStyle;
+
+        Label #Label {
+          FlexWeight: 1;
+          Text: "";
+          Style: $ZX.@ZigButtonLabelStyle;
+        }
+      }
+
+      Button #SaveFirstButton {
+        Anchor: (Width: 260, Height: 40, Right: 12);
+        Style: $ZS.@ZigButtonSecondaryStyle;
+        Visible: false;
+
+        Label #Label {
+          FlexWeight: 1;
+          Text: "";
+          Style: $ZX.@ZigButtonLabelStyle;
+        }
+      }
+
+      Button #SaveHereButton {
+        Anchor: (Width: 340, Height: 40);
+        Style: $ZS.@ZigButtonSecondaryStyle;
+
+        Label #Label {
+          FlexWeight: 1;
+          Text: "";
+          Style: $ZX.@ZigButtonLabelStyle;
+        }
+      }
+    }
+  }
+}

@@ -1,8 +1,17 @@
 {
-  "$Comment": "The combat category. A prestige of a track in it keeps every pick the player made (Build Keep), unless the track says otherwise. A swap to one of a track's saved builds costs one copper bar (Loadouts.SwapCost, any wallet or item, an empty group for free); a respec is free unless a track or this file writes a Respec.Cost. A track keeps no saved builds until it writes Loadouts.Max.",
+  "$Comment": "The combat category. A prestige of a track in it keeps every pick the player made (Build Keep), unless the track says otherwise. A swap to one of a track's saved builds costs one copper bar (Loadouts.SwapCost, any wallet or item, an empty group for free); a respec is free unless a track or this file writes a Respec.Cost. A track keeps no saved builds until it writes Loadouts.Max. Plate is the banner across the top of each of its tracks' pages (a sky, a glow and a few of the game's own item pictures placed on a 1250 x 112 plate, kept on it); a track writing its own Plate shows that one instead.",
   "Order": 0,
   "Icon": "Weapon_Sword_Crude",
   "TitleKey": "ziggfreedcommon.track.category.combat",
   "Prestige": { "Build": "Keep" },
-  "Loadouts": { "SwapCost": { "Items": [ { "Item": "Ingredient_Bar_Copper", "Count": 1 } ] } }
+  "Loadouts": { "SwapCost": { "Items": [ { "Item": "Ingredient_Bar_Copper", "Count": 1 } ] } },
+  "Plate": {
+    "Gradient": { "Top": "#2a2030", "Bottom": "#11151f" },
+    "Glow": { "Color": "#d08a4a", "X": 520, "Y": -60, "Size": 260 },
+    "Items": [
+      { "Item": "Weapon_Longsword_Flame", "X": 580, "Y": 14, "Size": 72 },
+      { "Item": "Weapon_Shield_Orbis_Knight", "X": 660, "Y": 20, "Size": 80 },
+      { "Item": "Weapon_Battleaxe_Onyxium", "X": 750, "Y": 10, "Size": 72 }
+    ]
+  }
 }

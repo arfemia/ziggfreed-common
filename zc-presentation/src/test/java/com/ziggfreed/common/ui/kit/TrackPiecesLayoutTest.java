@@ -7,15 +7,19 @@ import static com.ziggfreed.common.ui.kit.KitDocs.property;
 import static com.ziggfreed.common.ui.kit.KitDocs.size;
 import static com.ziggfreed.common.ui.kit.KitDocs.template;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
 import javax.annotation.Nonnull;
 
 import org.junit.jupiter.api.Test;
+
+import com.hypixel.hytale.server.core.Message;
 
 /**
  * The pure layout arithmetic a track's page and its tiles stand on, which a wrong number would push off its piece (the
@@ -39,6 +43,64 @@ class TrackPiecesLayoutTest {
                         size + " with " + n + " columns keeps to its width");
             }
         }
+    }
+
+    /**
+     * A row of talents never runs past its column, nor the basics row past the board: three branches hold four a row,
+     * four branches three, one branch alone fourteen; a basics line holds ten beside its name and a readable caption.
+     * Every count fits the column it is reckoned for (the client clips nothing).
+     */
+    @Test
+    void aRowsTalentsAndTheBasicsRowKeepToTheirWidths() {
+        assertEquals(4, TreeBoardPainter.nodesPerRow(TreeBoardPainter.Size.BOARD, 3));
+        assertEquals(3, TreeBoardPainter.nodesPerRow(TreeBoardPainter.Size.BOARD, 4));
+        assertEquals(14, TreeBoardPainter.nodesPerRow(TreeBoardPainter.Size.BOARD, 1));
+        assertEquals(10, TreeBoardPainter.basicsPerRow(TreeBoardPainter.Size.BOARD));
+        for (TreeBoardPainter.Size size : TreeBoardPainter.Size.values()) {
+            for (int n = 1; n <= TreeBoardPainter.MAX_COLUMNS; n++) {
+                int width = TreeBoardPainter.columnWidth(size.width(), n, TreeBoardPainter.COLUMN_GAP);
+                int perRow = TreeBoardPainter.nodesPerRow(size, n);
+                int gap = size.pitch() - (size.face() + 4);
+                assertTrue(size.gutter() + perRow * size.pitch() - gap <= width,
+                        size + " with " + n + " columns: " + perRow + " talents fit a row");
+            }
+            assertTrue(TreeBoardPainter.basicsPerRow(size) * size.pitch() <= size.width(), size + "'s basics line");
+        }
+    }
+
+    /** An accent bar's lit part is its share of the bar, never past it, nothing for none made. */
+    @Test
+    void anAccentBarsFillIsItsShareOfTheBar() {
+        assertEquals(0, AccentBarPainter.fillWidth(430, null));
+        assertEquals(0, AccentBarPainter.fillWidth(430, new Progress(0, 56)));
+        assertEquals(215, AccentBarPainter.fillWidth(430, new Progress(28, 56)));
+        assertEquals(430, AccentBarPainter.fillWidth(430, new Progress(90, 56)), "never past the bar");
+        assertEquals(1, AccentBarPainter.fillWidth(430, new Progress(1, 10000)), "anything made shows");
+    }
+
+    /** A talent with no limit on its ranks is never at its top, and its count reads its ranks taken alone. */
+    @Test
+    void aTalentWithNoLimitIsNeverAtItsTop() {
+        BoardNode open = BoardNode.of("open", Picture.NONE, null, 7, BoardNode.UNLIMITED, NodeState.CAN_TAKE, null);
+        assertTrue(open.unlimited());
+        assertFalse(open.top());
+        assertTrue(open.partway());
+        assertTrue(open.canTake(), "it can always be taken once more");
+        assertFalse(MedallionView.of(Picture.NONE, null, Message.raw("Open"), null, 9, BoardNode.UNLIMITED,
+                NodeState.CAN_TAKE).top());
+    }
+
+    /** Two boards are one shape only with the same talents in the same places: what an in-place repaint needs. */
+    @Test
+    void twoBoardsAreOneShapeOnlyWithTheSameTalentsInTheSamePlaces() {
+        TreeBoard board = KitGalleryTrack.sampleBoard();
+        assertTrue(TreeBoardPainter.sameShape(board, board));
+        List<BoardNode> basics = new ArrayList<>(board.basics());
+        basics.add(BoardNode.of("extra", Picture.NONE, null, 0, 1, NodeState.LOCKED, null));
+        assertFalse(TreeBoardPainter.sameShape(board, new TreeBoard(null, basics, null, board.columns())));
+        List<BoardColumn> columns = new ArrayList<>(board.columns());
+        columns.remove(columns.size() - 1);
+        assertFalse(TreeBoardPainter.sameShape(board, new TreeBoard(null, board.basics(), null, columns)));
     }
 
     @Test

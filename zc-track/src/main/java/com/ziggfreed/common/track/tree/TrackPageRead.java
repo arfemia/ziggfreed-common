@@ -1,0 +1,436 @@
+package com.ziggfreed.common.track.tree;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
+
+import com.hypixel.hytale.server.core.Message;
+import com.ziggfreed.common.commerce.page.CommerceChips;
+import com.ziggfreed.common.grant.Grant;
+import com.ziggfreed.common.i18n.Msg;
+import com.ziggfreed.common.loot.claim.ClaimStore;
+import com.ziggfreed.common.loot.reward.RewardChip;
+import com.ziggfreed.common.loot.reward.RewardChips;
+import com.ziggfreed.common.track.PickState;
+import com.ziggfreed.common.track.TrackDef;
+import com.ziggfreed.common.track.TrackKey;
+import com.ziggfreed.common.track.TrackReading;
+import com.ziggfreed.common.track.TrackRecord;
+import com.ziggfreed.common.track.TrackService;
+import com.ziggfreed.common.track.TrackText;
+import com.ziggfreed.common.track.asset.TrackAsset;
+import com.ziggfreed.common.track.asset.TrackCategoryAsset;
+import com.ziggfreed.common.track.asset.TrackCategoryConfig;
+import com.ziggfreed.common.track.pick.PickService;
+import com.ziggfreed.common.track.pick.PickTrainers;
+import com.ziggfreed.common.track.pick.TrackPickAsset;
+import com.ziggfreed.common.track.pick.TrackPicks;
+import com.ziggfreed.common.track.pick.TrackTree;
+import com.ziggfreed.common.ui.kit.BannerPainter;
+import com.ziggfreed.common.ui.kit.DetailLine;
+import com.ziggfreed.common.ui.kit.Pill;
+import com.ziggfreed.common.ui.kit.Plate;
+import com.ziggfreed.common.ui.kit.Stat;
+import com.ziggfreed.common.ui.page.ComposedPlate;
+import com.ziggfreed.common.ui.page.PlateComposition;
+
+/**
+ * One player's track as its page reads it, gathered once per paint ({@link #read}) and read by the pure plans
+ * ({@link RoadPlan}, {@link TreePagePlan}) through a {@link Lookup}, so a unit JVM lays a page out from a fixture
+ * track: the track, its tree ({@link TrackTree#read}, null for a track with none), the climb's level, the level picks
+ * open up to, the best level, its value, how many times it was started again, the points earned, spent and left, the
+ * takes paid from this track's points in the order they were made (this track's own first, then a pick on another track
+ * priced in them), each unlock level with its Claim's state, each trainer's pick on this track, and the respec.
+ *
+ * <p>Store reads on a page open: one read of the climb, one more of each other track whose picks are priced in this
+ * track's points (none on a shipped tree), the tree's one read ({@link TrackTree#read}: the climb again, the player's
+ * gate query, a take status per pick), and one Claim lookup per unlock level the best level has passed; everything else
+ * is the folded files.
+ */
+record TrackPageRead(@Nonnull TrackDef def, @Nullable TrackTree.View tree, int level, int pickLevel, int best,
+        long value, int prestige, int earned, int spent, int left, @Nonnull List<String> takes,
+        @Nonnull List<UnlockStep> unlocks, @Nonnull List<TrainerStep> trainers, boolean canUndo,
+        boolean offersRespec, int respecClears, @Nullable Message respecPrice, @Nonnull List<String> plan,
+        int remembered, @Nonnull PickService.Loadouts loadouts) {
+
+    TrackPageRead {
+        takes = List.copyOf(takes);
+        unlocks = List.copyOf(unlocks);
+        trainers = List.copyOf(trainers);
+        plan = List.copyOf(plan);
+        remembered = Math.max(0, remembered);
+    }
+
+    /** A read with no plan, nothing remembered and no saved build. */
+    TrackPageRead(@Nonnull TrackDef def, @Nullable TrackTree.View tree, int level, int pickLevel, int best,
+            long value, int prestige, int earned, int spent, int left, @Nonnull List<String> takes,
+            @Nonnull List<UnlockStep> unlocks, @Nonnull List<TrainerStep> trainers, boolean canUndo,
+            boolean offersRespec, int respecClears, @Nullable Message respecPrice) {
+        this(def, tree, level, pickLevel, best, value, prestige, earned, spent, left, takes, unlocks, trainers, canUndo,
+                offersRespec, respecClears, respecPrice, List.of(), 0, PickService.Loadouts.none(def.id()));
+    }
+
+    /** This read with {@code next} as its plan still to take (the plan's write answered in place). */
+    @Nonnull
+    TrackPageRead withPlan(@Nonnull List<String> next) {
+        return new TrackPageRead(def, tree, level, pickLevel, best, value, prestige, earned, spent, left, takes,
+                unlocks, trainers, canUndo, offersRespec, respecClears, respecPrice, next, remembered, loadouts);
+    }
+
+    /** The places still to take of {@code pickId} in the plan, each its place's number (1 first). */
+    @Nonnull
+    List<Integer> planPlaces(@Nonnull String pickId) {
+        String id = TrackKey.normalize(pickId);
+        List<Integer> out = new ArrayList<>();
+        for (int i = 0; i < plan.size(); i++) {
+            if (plan.get(i).equals(id)) {
+                out.add(i + 1);
+            }
+        }
+        return out;
+    }
+
+    /** Where an unlock level's Claim stands for the player. */
+    enum UnlockState {
+        /** Paid and waiting on the Claims tab: Collect. */
+        WAITING,
+        /** Paid and collected (or paid on the spot, so never held). */
+        COLLECTED,
+        /** Not reached yet. */
+        AHEAD
+    }
+
+    /**
+     * One level an unlock row pays at: the row, the level, its Claim's id, where it stands, what it pays, and the row's
+     * own name for it ({@code Text.NameKey}, null for none).
+     */
+    record UnlockStep(@Nonnull String row, int level, @Nonnull String claimId, @Nonnull UnlockState state,
+            @Nonnull List<RewardChip> chips, @Nullable String nameKey) {
+
+        UnlockStep {
+            chips = List.copyOf(chips);
+        }
+
+        UnlockStep(@Nonnull String row, int level, @Nonnull String claimId, @Nonnull UnlockState state,
+                @Nonnull List<RewardChip> chips) {
+            this(row, level, claimId, state, chips, null);
+        }
+
+        /** What this level of the row pays, named: the row's own name, else "Level 50 reward". */
+        @Nonnull
+        Message title() {
+            return nameKey != null ? Msg.key(nameKey, level) : TreeText.line("road.unlock", level);
+        }
+    }
+
+    /** A pick a trainer teaches on this track: the level it opens at, whether it is learned, and who teaches it. */
+    record TrainerStep(@Nonnull String pickId, int opensAt, boolean learned, @Nonnull List<String> placements) {
+
+        TrainerStep {
+            placements = List.copyOf(placements);
+        }
+    }
+
+    /** What the plans read besides the snapshot: names, words and prices from the folded files. */
+    interface Lookup {
+
+        /** The pick file {@code pickId} names, or null for one the fold lacks. */
+        @Nullable
+        TrackPickAsset asset(@Nonnull String pickId);
+
+        /** What the pick is called. */
+        @Nonnull
+        Message pickName(@Nonnull String pickId);
+
+        /** Its one plain sentence, or null for none. */
+        @Nullable
+        Message description(@Nonnull String pickId);
+
+        /** What the branch is called. */
+        @Nonnull
+        Message branchName(@Nonnull TrackAsset track, @Nonnull String branch);
+
+        /** What the trainer at a placement is called, or null when none reads. */
+        @Nullable
+        Message trainerName(@Nonnull String placement);
+
+        /** What a track is called. */
+        @Nonnull
+        Message trackName(@Nullable String trackId);
+
+        /** The pick's price beside its points at its next take, as lines; empty when it charges nothing else. */
+        @Nonnull
+        List<DetailLine> priceLines(@Nonnull String pickId, int taken);
+
+        /** Is its next take free of any price beside its points? */
+        boolean free(@Nonnull String pickId, int taken);
+
+        /** The banner's plate: the track's composition, else its category's, read onto the banner. */
+        @Nullable
+        Plate.Layers plate(@Nonnull TrackAsset track);
+
+        /** The figure for what every point spent gives, summed over {@code spent} points; null for none. */
+        @Nullable
+        Stat pointsFigure(@Nonnull TrackAsset track, int spent);
+
+        /** The badge for a climb started again {@code prestige} times; null for none. */
+        @Nullable
+        Pill badge(int prestige);
+
+        /** What one take of the pick grants (its file's {@code Grants}); empty for none. */
+        @Nonnull
+        default List<Grant> grants(@Nonnull String pickId) {
+            TrackPickAsset asset = asset(pickId);
+            return asset == null ? List.of() : asset.grants();
+        }
+
+        /** What the pick is good for (its {@code Text.GoodForKey}), or null for none. */
+        @Nullable
+        default Message goodFor(@Nonnull String pickId) {
+            TrackPickAsset asset = asset(pickId);
+            String key = asset == null ? null : asset.goodForKey();
+            return key == null ? null : Msg.key(key);
+        }
+    }
+
+    /** The server's own reading: the folded files, the trainers' names and the prestige look. */
+    static final Lookup LIVE = new Lookup() {
+        @Nullable
+        @Override
+        public TrackPickAsset asset(@Nonnull String pickId) {
+            TrackPicks.PickDef def = TrackPicks.pick(pickId);
+            if (def == null) {
+                def = TrackPicks.authored().get(TrackKey.normalize(pickId));
+            }
+            return def == null ? null : def.asset();
+        }
+
+        @Nonnull
+        @Override
+        public Message pickName(@Nonnull String pickId) {
+            return TrackText.pickName(pickId);
+        }
+
+        @Nullable
+        @Override
+        public Message description(@Nonnull String pickId) {
+            return TrackText.pickDescription(pickId);
+        }
+
+        @Nonnull
+        @Override
+        public Message branchName(@Nonnull TrackAsset track, @Nonnull String branch) {
+            return TrackText.branchName(track, branch);
+        }
+
+        @Nullable
+        @Override
+        public Message trainerName(@Nonnull String placement) {
+            return PickTrainers.nameOf(placement);
+        }
+
+        @Nonnull
+        @Override
+        public Message trackName(@Nullable String trackId) {
+            Message name = TrackText.nameOf(trackId);
+            return name != null ? name : Msg.raw(trackId == null ? "" : trackId);
+        }
+
+        @Nonnull
+        @Override
+        public List<DetailLine> priceLines(@Nonnull String pickId, int taken) {
+            return CommerceChips.priceLines(PickService.price(pickId, taken));
+        }
+
+        @Override
+        public boolean free(@Nonnull String pickId, int taken) {
+            return PickService.price(pickId, taken).isFree();
+        }
+
+        @Nullable
+        @Override
+        public Plate.Layers plate(@Nonnull TrackAsset track) {
+            TrackCategoryAsset category = TrackCategoryConfig.getInstance().category(track.category());
+            PlateComposition own = track.plate() != null ? track.plate() : category == null ? null : category.plate();
+            String accent = category == null ? null : category.getAccent();
+            return ComposedPlate.of(own, accent, BannerPainter.WIDTH, BannerPainter.HEIGHT);
+        }
+
+        @Nullable
+        @Override
+        public Stat pointsFigure(@Nonnull TrackAsset track, int spent) {
+            return TreeGrants.figure(track.pointsGrants(), spent);
+        }
+
+        @Nullable
+        @Override
+        public Pill badge(int prestige) {
+            return TreePages.prestigeBadge(prestige);
+        }
+    };
+
+    /** The furthest an open-ended track's unlock levels are listed past the best level reached. */
+    static final int OPEN_UNLOCK_REACH = 100;
+
+    /**
+     * {@code player}'s track {@code trackId} as its page reads it now, or null when the track is unknown or switched off
+     * or the player is not live here. World thread.
+     */
+    @Nullable
+    static TrackPageRead read(@Nonnull UUID player, @Nonnull String trackId) {
+        TrackDef def = TrackService.def(trackId);
+        if (def == null) {
+            return null;
+        }
+        TrackReading reading = TrackService.read(TrackKey.player(player, def.asset().getId()));
+        if (reading == null) {
+            return null;
+        }
+        TrackRecord record = reading.record();
+        TrackTree.View tree = TrackTree.read(player, def.id());
+        Map<String, TrackRecord> records = new HashMap<>();
+        records.put(def.id(), record);
+        int earned = tree != null ? tree.earned() : PickService.pointsEarned(def, record);
+        int spent = tree != null ? tree.spent()
+                : TrackPicks.spentOn(def.id(), TrackPicks.all().values(), id -> recordOf(player, id, records));
+        List<String> takes = takesFromPool(player, def, records);
+        int best = reading.best();
+        List<UnlockStep> unlocks = unlocks(player, def, record, best);
+        List<TrainerStep> trainers = trainers(def, record.picks());
+        Message respecPrice = null;
+        boolean offersRespec = TreePagePlan.offersRespec(def);
+        int clears = 0;
+        if (offersRespec) {
+            clears = PickService.respecClears(player, def.id());
+            List<DetailLine> price = CommerceChips.priceLines(PickService.respecPrice(player, def.id()));
+            respecPrice = price.isEmpty() ? null : price.get(0).text();
+        }
+        return new TrackPageRead(def, tree, reading.level(), PickService.pickLevel(def, record), best, reading.value(),
+                reading.prestige(), earned, spent, Math.max(0, earned - spent), takes, unlocks, trainers,
+                PickService.canUndo(player), offersRespec, clears, respecPrice, record.picks().planLeft(),
+                record.picks().rememberedTakes().size(), PickService.loadouts(player, def.id()));
+    }
+
+    /**
+     * Every take paid from {@code def}'s points, a pick taken twice listed twice, in the order made: this track's own
+     * first ({@code Build.Order}), then each other track's pick priced in these points, in that track's order.
+     */
+    @Nonnull
+    private static List<String> takesFromPool(@Nonnull UUID player, @Nonnull TrackDef def,
+            @Nonnull Map<String, TrackRecord> records) {
+        List<String> out = new ArrayList<>();
+        List<String> otherTracks = new ArrayList<>();
+        for (TrackPicks.PickDef pick : TrackPicks.all().values()) {
+            if (paysFrom(pick.asset(), pick.trackId(), def.id()) && !pick.trackId().equals(def.id())
+                    && !otherTracks.contains(pick.trackId())) {
+                otherTracks.add(pick.trackId());
+            }
+        }
+        otherTracks.sort(String::compareTo);
+        List<String> tracks = new ArrayList<>();
+        tracks.add(def.id());
+        tracks.addAll(otherTracks);
+        for (String track : tracks) {
+            TrackRecord record = recordOf(player, track, records);
+            if (record == null) {
+                continue;
+            }
+            for (String step : record.picks().order()) {
+                if (PickState.isSlotKey(step)) {
+                    continue;
+                }
+                TrackPicks.PickDef pick = TrackPicks.pick(step);
+                if (pick != null && paysFrom(pick.asset(), pick.trackId(), def.id())) {
+                    out.add(pick.id());
+                }
+            }
+        }
+        return out;
+    }
+
+    /** Is {@code pick} (on {@code onTrack}) paid for in {@code pool}'s points? */
+    private static boolean paysFrom(@Nonnull TrackPickAsset pick, @Nonnull String onTrack, @Nonnull String pool) {
+        if (pick.costPoints() <= 0) {
+            return false;
+        }
+        String from = pick.costTrack() == null ? onTrack : TrackKey.normalize(pick.costTrack());
+        return pool.equals(from);
+    }
+
+    /** Each level every unlock row pays at, up to the cap (or past the best level by {@link #OPEN_UNLOCK_REACH}). */
+    @Nonnull
+    private static List<UnlockStep> unlocks(@Nonnull UUID player, @Nonnull TrackDef def, @Nonnull TrackRecord record,
+            int best) {
+        List<UnlockStep> out = new ArrayList<>();
+        int cap = def.capLevel();
+        int last = cap == Integer.MAX_VALUE ? best + OPEN_UNLOCK_REACH : cap;
+        for (TrackAsset.Unlock unlock : def.asset().unlocks()) {
+            if (!unlock.namesALevel()) {
+                continue;
+            }
+            String row = unlock.key();
+            int paid = record.paidThrough(row);
+            List<RewardChip> chips = chips(unlock);
+            int level = unlock.nextLevelAfter(0);
+            int guard = 0;
+            while (level != Integer.MAX_VALUE && level <= last && guard++ < 1000) {
+                String claim = TrackService.unlockClaimId(def.id(), row, level);
+                UnlockState state = level > paid ? UnlockState.AHEAD
+                        : held(player, claim) ? UnlockState.WAITING : UnlockState.COLLECTED;
+                out.add(new UnlockStep(row, level, claim, state, chips, unlock.nameKey()));
+                level = unlock.nextLevelAfter(level);
+            }
+        }
+        return out;
+    }
+
+    @Nonnull
+    private static List<RewardChip> chips(@Nonnull TrackAsset.Unlock unlock) {
+        try {
+            return RewardChips.chipsFor(unlock.rewards(), null);
+        } catch (Throwable t) {
+            return List.of();
+        }
+    }
+
+    private static boolean held(@Nonnull UUID player, @Nonnull String claimId) {
+        try {
+            return ClaimStore.shared().holds(player, claimId);
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    /** Every pick on the track a trainer teaches now (a trainer's ability, a Technique), by Order then id. */
+    @Nonnull
+    private static List<TrainerStep> trainers(@Nonnull TrackDef def, @Nonnull PickState state) {
+        List<TrainerStep> out = new ArrayList<>();
+        for (TrackPicks.PickDef pick : TrackPicks.onTrack(def.id())) {
+            if (pick.isChoice() || pick.asset().taughtOnly()) {
+                continue;
+            }
+            List<String> placements = PickTrainers.of(pick.asset());
+            if (!placements.isEmpty()) {
+                out.add(new TrainerStep(pick.id(), pick.asset().opensAt(), state.count(pick.id()) > 0, placements));
+            }
+        }
+        return out;
+    }
+
+    @Nullable
+    private static TrackRecord recordOf(@Nonnull UUID player, @Nonnull String trackId,
+            @Nonnull Map<String, TrackRecord> records) {
+        if (records.containsKey(trackId)) {
+            return records.get(trackId);
+        }
+        TrackReading reading = TrackService.read(TrackKey.player(player, trackId));
+        TrackRecord record = reading == null ? null : reading.record();
+        records.put(trackId, record);
+        return record;
+    }
+}

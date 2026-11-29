@@ -162,6 +162,7 @@ Every field is optional and defaults to `null` unless its Default column reads *
 | `Every` | `integer` | `null` | Pay at every multiple of this level as well (15 pays at 15, 30, 45, ...). Zero or less, or unauthored, adds no levels. |
 | `Rewards` | array of [RewardEntry](#type-rewardentry) | `null` | What each level of this row pays, as one Claim the player collects: the same reward entries a quest pays. |
 | `Auto` | array of [RewardEntry](#type-rewardentry) | `null` | What reaching each level of this row grants on the spot, beside its Claim, the way an achievement's Auto rewards land: for a title, which lands the moment it is earned. Anything a player should collect belongs in Rewards. A grant that cannot land now (the player gone) waits with its level for the next pass. |
+| `Text` | [UnlockText](#field-trackasset-unlocks-item-text) | `null` | This row's own words: its NameKey names what a level of it pays on a track's road ("Level 50 cache"). Unauthored, the road reads "Level 50 reward". |
 
 <a id="field-trackasset-gain"></a>
 ### TrackAsset.Gain
@@ -191,6 +192,13 @@ Every field is optional and defaults to `null` unless its Default column reads *
 | `TrainerPicks` | `boolean` | `null` | Does a prestige reset what a trainer taught (a pick whose Where names a trainer and which names no other kind)? False when unauthored. |
 | `Abilities` | `boolean` | `null` | Does a prestige reset learned abilities (picks writing ResetsAs Abilities)? False when unauthored. |
 | `Techniques` | `boolean` | `null` | Does a prestige reset Techniques (picks writing ResetsAs Techniques)? True when unauthored. |
+
+<a id="field-trackasset-unlocks-item-text"></a>
+#### TrackAsset.Unlocks[].Text
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `NameKey` | `string` | `null` | The lang key naming what a level of this row pays on a track's road, written in full ("yourmod.track.mining.cache" reading "Level {0} cache", its level as {0}). |
 
 <a id="field-trackasset-gain-rested"></a>
 #### TrackAsset.Gain.Rested

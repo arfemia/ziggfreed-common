@@ -1,5 +1,7 @@
 package com.ziggfreed.common.ui.kit;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
@@ -402,6 +404,113 @@ class KitSelectorsTest {
             r.record();
             r.assertDeclared("TreeBoardPainter " + size);
         }
+    }
+
+    /**
+     * A board repainted in place (a partial update after a press): every node, gate, gate line and column head the
+     * update touches is one the full paint drew; a board of another shape is refused, sending nothing.
+     */
+    @Test
+    void theTreeBoardsInPlaceRepaintAddressesOnlyDeclaredIds() throws IOException {
+        Recorder r = new Recorder(Map.of());
+        TreeBoard board = KitGalleryTrack.sampleBoard();
+        TreeBoardPainter.paint(r.cmd(), r.events(), "#BoardHost", board, TreeBoardPainter.Size.BOARD,
+                (column, node) -> EventData.of("Node", node.id()), null, quality -> slotLook());
+        r.record();
+        TreeBoard moved = moved(board);
+        assertTrue(TreeBoardPainter.repaint(r.cmd(), "#BoardHost", board, moved, TreeBoardPainter.Size.BOARD, null,
+                quality -> slotLook()), "the same shape repaints in place");
+        assertFalse(r.cmd().getCommands().length == 0, "the moved nodes, gates and heads are sent");
+        r.record();
+        List<BoardColumn> fewer = new ArrayList<>(board.columns());
+        fewer.remove(0);
+        assertFalse(TreeBoardPainter.repaint(r.cmd(), "#BoardHost", board,
+                new TreeBoard(null, board.basics(), null, fewer), TreeBoardPainter.Size.BOARD, null),
+                "another shape is refused");
+        assertEquals(0, r.cmd().getCommands().length, "a refused repaint sends nothing");
+        r.record();
+        r.assertDeclared("TreeBoardPainter.repaint");
+    }
+
+    /** {@code board} with every node read, every row a step further open, and every column's words new. */
+    @Nonnull
+    private static TreeBoard moved(@Nonnull TreeBoard board) {
+        List<BoardNode> basics = new ArrayList<>();
+        for (BoardNode node : board.basics()) {
+            basics.add(node.withSelected(!node.selected()));
+        }
+        List<BoardColumn> columns = new ArrayList<>();
+        for (BoardColumn column : board.columns()) {
+            List<BoardRow> rows = new ArrayList<>();
+            for (BoardRow row : column.rows()) {
+                List<BoardNode> nodes = new ArrayList<>();
+                for (BoardNode node : row.nodes()) {
+                    nodes.add(node.withSelected(!node.selected()));
+                }
+                rows.add(new BoardRow(row.gate(), row.state() == BoardRow.State.OPEN ? BoardRow.State.OPEN
+                        : BoardRow.State.NEXT, nodes));
+            }
+            columns.add(new BoardColumn(column.id(), Message.raw("Renamed"), "#9a7bc8", Message.raw("1 point"),
+                    Message.raw("Next"), rows));
+        }
+        return new TreeBoard(null, basics, Message.raw("Line"), columns);
+    }
+
+    /** The banner in a full paint (layers, way back, picture, badge, line, bar, figures) and a repaint; the accent bar. */
+    @Test
+    void theBannerAndTheAccentBarPaintersAddressOnlyDeclaredIds() throws IOException {
+        Recorder r = new Recorder(Map.of("#Banner", "@ZigBannerPlate", "#Bar", "@ZigAccentBar"));
+        Stat figure = new Stat(Message.raw("3"), Message.raw("Points"), Tone.COLLECT);
+        Plate.Layers layers = new Plate.Layers() {
+            @Override
+            public String artTexture() {
+                return TEXTURE;
+            }
+
+            @Override
+            public String fillHex() {
+                return "#0a1119";
+            }
+
+            @Override
+            public String skyHex() {
+                return "#1a2a4a";
+            }
+
+            @Override
+            public Plate.Light glow() {
+                return new Plate.Light() {
+                    @Override
+                    public String colorHex() {
+                        return "#e8a93b";
+                    }
+
+                    @Override
+                    public Plate.Box box() {
+                        return new MedallionPainter.Box(10, 0, 100, 100);
+                    }
+                };
+            }
+
+            @Override
+            public List<? extends Plate.Picture> pictures() {
+                return List.of();
+            }
+        };
+        Banner full = new Banner(Message.raw("Back"), Picture.texture(TEXTURE), "Rare", Message.raw("Swords"),
+                Pill.of(Message.raw("Prestige I"), Tone.DONE), Message.raw("Level 52"), new Progress(3, 10),
+                List.of(figure, figure, figure, figure), layers);
+        BannerPainter.paint(r.cmd(), r.events(), "#Banner", full, EventData.of("Action", "back"), quality -> slotLook());
+        r.record();
+        BannerPainter.paint(r.cmd(), r.events(), "#Banner", new Banner(null, Picture.NONE, null, Message.raw("Bare"),
+                null, null, null, List.of(), null), null);
+        r.record();
+        BannerPainter.repaint(r.cmd(), "#Banner", full);
+        r.record();
+        AccentBarPainter.paint(r.cmd(), "#Bar", new Progress(3, 10), "#d08a4a", 430);
+        AccentBarPainter.paint(r.cmd(), "#Bar", null, null, 430);
+        r.record();
+        r.assertDeclared("BannerPainter and AccentBarPainter");
     }
 
     /** A medallion inline in every state at both faces, its sheen played, and one appended on its own. */

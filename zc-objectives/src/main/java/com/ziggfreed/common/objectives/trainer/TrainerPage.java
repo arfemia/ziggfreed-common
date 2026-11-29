@@ -20,8 +20,6 @@ import com.hypixel.hytale.server.core.ui.builder.UIEventBuilder;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.commerce.page.ConfirmArm;
-import com.ziggfreed.common.i18n.Msg;
-import com.ziggfreed.common.npc.NpcNames;
 import com.ziggfreed.common.npc.placement.asset.NpcPlacementAsset;
 import com.ziggfreed.common.ui.kit.ActionSlot;
 import com.ziggfreed.common.ui.kit.DetailAction;
@@ -249,19 +247,8 @@ public final class TrainerPage extends ToastablePage<TrainerEventData> {
     /** The trainer's name: its role's nameplate, else its character's, else a plain title. */
     @Nonnull
     private Message name() {
-        try {
-            String key = NpcNames.nameKeyOfPlacement(placementId);
-            if (key != null) {
-                return Msg.key(key);
-            }
-            Message name = NpcNames.nameFor(Trainers.npcOf(placementId));
-            if (name != null) {
-                return name;
-            }
-        } catch (Throwable t) {
-            SafeLog.fine("[trainer] a trainer's name could not be read: " + t.getMessage());
-        }
-        return TrainerText.line("page.title.none");
+        Message name = Trainers.nameOf(placementId);
+        return name != null ? name : TrainerText.line("page.title.none");
     }
 
     /** The empty state in the reading page's place. */

@@ -56,8 +56,8 @@ public record MedallionView(@Nonnull Picture picture, @Nullable String frame, @N
         return new MedallionView(picture, frame, name, tag, rank, taken, ranks, state, plan, justTaken, face);
     }
 
-    /** Taken as often as it may be. */
+    /** Taken as often as it may be (never, for a talent with no limit, {@link BoardNode#UNLIMITED}). */
     public boolean top() {
-        return taken >= ranks;
+        return ranks != BoardNode.UNLIMITED && taken >= ranks;
     }
 }

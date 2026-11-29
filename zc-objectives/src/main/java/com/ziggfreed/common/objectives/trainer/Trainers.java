@@ -9,7 +9,10 @@ import java.util.Map;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import com.hypixel.hytale.server.core.Message;
+import com.ziggfreed.common.i18n.Msg;
 import com.ziggfreed.common.npc.NpcIdentities;
+import com.ziggfreed.common.npc.NpcNames;
 import com.ziggfreed.common.npc.placement.asset.NpcPlacementAsset;
 import com.ziggfreed.common.npc.placement.asset.NpcPlacementConfig;
 import com.ziggfreed.common.npc.placement.asset.NpcPlacementOverrides;
@@ -136,6 +139,25 @@ public final class Trainers {
             }
         }
         return List.copyOf(out.values());
+    }
+
+    /**
+     * What the trainer at {@code placementId} is called: its role's nameplate, else its character's; null when neither
+     * reads. The trainer page's title and zc-track's {@code PickTrainers} naming seam (a track's page saying where a pick
+     * is learned) read it alike.
+     */
+    @Nullable
+    public static Message nameOf(@Nonnull String placementId) {
+        try {
+            String key = NpcNames.nameKeyOfPlacement(placementId);
+            if (key != null) {
+                return Msg.key(key);
+            }
+            return NpcNames.nameFor(npcOf(placementId));
+        } catch (Throwable t) {
+            SafeLog.fine("[trainer] a trainer's name could not be read: " + t.getMessage());
+            return null;
+        }
     }
 
     /** The character standing at {@code placementId}: its {@code Identity.NpcId}, else its role; null for neither. */

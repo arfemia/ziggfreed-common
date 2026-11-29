@@ -23,6 +23,7 @@ import com.ziggfreed.common.encounter.validate.EncounterAudit;
 import com.ziggfreed.common.entity.Allies;
 import com.ziggfreed.common.instance.claims.ClaimNotices;
 import com.ziggfreed.common.instance.claims.ClaimsDestinations;
+import com.ziggfreed.common.instance.claims.ClaimsInPlace;
 import com.ziggfreed.common.instance.claims.RewardChestConfig;
 import com.ziggfreed.common.instance.claims.RewardChestForm;
 import com.ziggfreed.common.instance.claims.SpoilsChest;
@@ -80,6 +81,7 @@ import com.ziggfreed.common.party.board.PartyBoardDestinations;
 import com.ziggfreed.common.party.board.PartyBoardForm;
 import com.ziggfreed.common.party.board.PartyNoteConfig;
 import com.ziggfreed.common.party.command.ZigPartyCommand;
+import com.ziggfreed.common.ui.kit.ClaimPresses;
 import com.ziggfreed.common.ui.menu.MenuSlot;
 import com.ziggfreed.common.ui.menu.ZigMenu;
 import com.ziggfreed.common.util.SafeLog;
@@ -170,6 +172,7 @@ public final class InstanceBootstrap {
         try {
             ClaimsDestinations.register();
             ZigMenu.fill(MenuSlot.CLAIMS, ClaimsDestinations.entry());
+            ClaimPresses.install(ClaimsInPlace::collect);
         } catch (Throwable t) {
             SafeLog.warn("[claims] the Claims destination and menu tab could not be registered", t);
         }

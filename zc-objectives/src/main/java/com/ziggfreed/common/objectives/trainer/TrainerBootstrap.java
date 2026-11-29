@@ -15,7 +15,8 @@ import com.ziggfreed.common.util.SafeLog;
  * library's own three services (the prestige, choosing again what a prestige put aside, the suggested build), the
  * {@code Trainer} destination, the native {@code ZigOpenTrainer} interaction Type (a failed registration throws
  * here, R700), zc-track's {@code PickTrainers} seam filled with the placement store's answer, so a pick whose
- * trainers are all switched off is learned on its track's page, and the trainers' audit at the first player ready
+ * trainers are all switched off is learned on its track's page, and with each trainer's name, so a track's page says
+ * who teaches a pick, and the trainers' audit at the first player ready
  * (zc's boot audit takes that run instead when asked). Registration only ({@code RootRegistrationOnlyTest}).
  */
 public final class TrainerBootstrap {
@@ -31,6 +32,7 @@ public final class TrainerBootstrap {
         InteractionTypes.register(plugin, InteractionTypeSpec.of(ZigOpenTrainerInteraction.TYPE_NAME,
                 ZigOpenTrainerInteraction.class, ZigOpenTrainerInteraction::getCODEC));
         PickTrainers.install(Trainers::teaches);
+        PickTrainers.installNaming(Trainers::nameOf);
         try {
             plugin.getEventRegistry().registerGlobal(PlayerReadyEvent.class, event -> TrainerAudit.runLateAudit());
         } catch (Throwable t) {

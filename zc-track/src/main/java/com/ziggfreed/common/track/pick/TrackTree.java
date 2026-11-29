@@ -49,20 +49,37 @@ public final class TrackTree {
      * One pick of the tree as the player stands now: its id, branch (null for none), the points its row asks spent
      * in that branch, the level it opens at, how often it was taken and may be ({@link Integer#MAX_VALUE} for no
      * limit), the points one take costs and the track they come from (0 and null for a free pick), the other faces of
-     * its choice node, the picks it needs first and which of them are not taken yet, what a take would answer, and
-     * which of its other faces the player holds (on this track or another, read off that track's record as a take's
-     * own check reads it).
+     * its choice node, the picks it needs first and which of them are not taken yet, what a take would answer, which
+     * of its other faces the player holds (on this track or another, read off that track's record as a take's own
+     * check reads it), the trainers that teach it now (a pick in a branch that is learned at a trainer, not here:
+     * empty for one taken on this page) and whether it is switched off on this server ({@code off}: a node shipped
+     * off in its own file, shown in its place and never taken).
      */
     public record Node(@Nonnull String pickId, @Nullable String branch, int gate, int opensAt, int taken, int ranks,
                        int cost, @Nullable String costTrack, @Nonnull List<String> faces,
                        @Nonnull List<String> prerequisites, @Nonnull List<String> missing, @Nonnull Status status,
-                       @Nonnull List<String> heldFaces) {
+                       @Nonnull List<String> heldFaces, @Nonnull List<String> trainers, boolean off) {
 
         public Node {
             faces = List.copyOf(faces);
             prerequisites = List.copyOf(prerequisites);
             missing = List.copyOf(missing);
             heldFaces = List.copyOf(heldFaces);
+            trainers = trainers == null ? List.of() : List.copyOf(trainers);
+        }
+
+        /** A pick taken on the track's own page, switched on. */
+        public Node(@Nonnull String pickId, @Nullable String branch, int gate, int opensAt, int taken, int ranks,
+                int cost, @Nullable String costTrack, @Nonnull List<String> faces,
+                @Nonnull List<String> prerequisites, @Nonnull List<String> missing, @Nonnull Status status,
+                @Nonnull List<String> heldFaces) {
+            this(pickId, branch, gate, opensAt, taken, ranks, cost, costTrack, faces, prerequisites, missing, status,
+                    heldFaces, List.of(), false);
+        }
+
+        /** Is it learned at a trainer, not on this page? */
+        public boolean atTrainer() {
+            return !trainers.isEmpty();
         }
 
         /** Does the player hold {@code face} (any case), one of this pick's other faces? */
@@ -213,10 +230,8 @@ public final class TrackTree {
 
         List<TrackPicks.PickDef> onTrack = TrackPicks.onTrack(def.id());
         Map<String, List<Node>> byBranch = new LinkedHashMap<>();
-        for (TrackPicks.PickDef pick : onTrack) {
-            if (!inTree(pick)) {
-                continue;
-            }
+        for (Shown shown : shownOn(def.id(), onTrack)) {
+            TrackPicks.PickDef pick = shown.pick();
             String branch = pick.asset().branch();
             List<String> missing = new ArrayList<>();
             for (String needed : pick.asset().prerequisites()) {
@@ -224,12 +239,13 @@ public final class TrackTree {
                     missing.add(needed);
                 }
             }
+            Status status = shown.off() ? Status.UNKNOWN
+                    : PickService.takeStatus(player, def, reading.record(), pick, null, query, records);
             Node node = new Node(pick.id(), branch, rowGate(pick.asset(), def.id()), pick.asset().opensAt(),
                     state.takesOf(pick.id()), pick.asset().repeatMax(), pick.asset().costPoints(),
                     pick.asset().costPoints() > 0 ? TrackKey.normalize(pick.asset().costTrack()) : null,
-                    pick.otherFaces(), pick.asset().prerequisites(), missing,
-                    PickService.takeStatus(player, def, reading.record(), pick, null, query, records),
-                    heldFaces(player, pick, state, records));
+                    pick.otherFaces(), pick.asset().prerequisites(), missing, status,
+                    heldFaces(player, pick, state, records), shown.trainers(), shown.off());
             byBranch.computeIfAbsent(branch == null ? "" : branch, k -> new ArrayList<>()).add(node);
         }
         List<Branch> branches = new ArrayList<>();
@@ -271,6 +287,50 @@ public final class TrackTree {
      */
     static boolean inTree(@Nonnull TrackPicks.PickDef pick) {
         return !pick.isChoice() && !pick.asset().taughtOnly() && PickTrainers.of(pick.asset()).isEmpty();
+    }
+
+    /** Where a pick the tree shows is taken: on this page, at a trainer, or nowhere (switched off). */
+    enum ShownKind { HERE, AT_TRAINER, OFF }
+
+    /** One pick a page shows in its place on the tree: the trainers that teach it instead, and whether it is off. */
+    record Shown(@Nonnull ShownKind kind, @Nonnull TrackPicks.PickDef pick, @Nonnull List<String> trainers) {
+
+        boolean off() {
+            return kind == ShownKind.OFF;
+        }
+    }
+
+    /**
+     * What the tree shows on {@code trackId}, by Order then id: every pick of the tree ({@link #inTree}); every pick in a
+     * branch learned at a trainer instead (so the tree says where, never leaves a hole in its row); and every pick of the
+     * tree as authored that its own file switched off ({@link TrackPicks#authored}: a node shipped off for a later pass,
+     * shown in its place, never taken). A trainer's pick in no branch (an ability, a Technique) is the road's to show,
+     * not the tree's, until its trainers stop teaching and it is taken here like any other.
+     */
+    @Nonnull
+    static List<Shown> shownOn(@Nonnull String trackId, @Nonnull List<TrackPicks.PickDef> onTrack) {
+        List<Shown> out = new ArrayList<>();
+        for (TrackPicks.PickDef pick : onTrack) {
+            if (pick.isChoice() || pick.asset().taughtOnly()) {
+                continue;
+            }
+            List<String> trainers = PickTrainers.of(pick.asset());
+            if (trainers.isEmpty()) {
+                out.add(new Shown(ShownKind.HERE, pick, List.of()));
+            } else if (pick.asset().branch() != null) {
+                out.add(new Shown(ShownKind.AT_TRAINER, pick, trainers));
+            }
+        }
+        String track = TrackKey.normalize(trackId);
+        for (TrackPicks.PickDef pick : TrackPicks.authored().values()) {
+            if (track.equals(pick.trackId()) && TrackPicks.pick(pick.id()) == null && !pick.isChoice()
+                    && !pick.asset().taughtOnly()
+                    && (pick.asset().branch() != null || PickTrainers.of(pick.asset()).isEmpty())) {
+                out.add(new Shown(ShownKind.OFF, pick, List.of()));
+            }
+        }
+        out.sort(Comparator.comparingInt((Shown s) -> s.pick().asset().order()).thenComparing(s -> s.pick().id()));
+        return out;
     }
 
     /**

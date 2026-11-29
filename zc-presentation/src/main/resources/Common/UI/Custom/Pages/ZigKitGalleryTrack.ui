@@ -9,7 +9,9 @@ $ZW = "../Common/ZigKit.ui";
 // so 920 + 156 = 1076 of a 1080 screen). Under the hero a bar with the way back to the kit, then a scrolling body: the
 // tree node (five frames by eight states at 46, each in its own cell; one of each frame at 26), the medallion (seven
 // instances), the decade strip (its eleven cells at 22, each in its own cell over its word; a tile's strip at 16; a
-// ladder), track tiles, a road, the whole board and the small board. Every appended template is painted by its kit
+// ladder), track tiles, a road, the whole board and the small board, the banner plate (plain and composed), the accent
+// bar in each branch colour, and the tree shapes no mock drew (four branches with a wide row and a branch switched off,
+// no basics, a long basics row, a long tree scrolling in a host shorter than it). Every appended template is painted by its kit
 // painter, which owns its ids; this document names only its own hosts, the inline medallions and its button. Every
 // word is a key of ziggfreedcommon.ui.lang (gallery.track.*). KitSelectorsTest walks every selector the view sends.
 
@@ -425,6 +427,77 @@ $F.@ZigDecoratedFrame {
       Group #GalBoardSmall {
         LayoutMode: Top;
         Anchor: (Bottom: 18);
+      }
+
+      // ── Banner plate ──
+      Label {
+        Anchor: (Height: 32, Bottom: 6);
+        Text: %ziggfreedcommon.ui.gallery.track.head.banner;
+        Style: $ZX.@ZigHeadStyle;
+      }
+
+      $ZW.@ZigBannerPlate #GalBannerPlain {
+        @Anchor = (Bottom: 12);
+      }
+
+      $ZW.@ZigBannerPlate #GalBannerComposed {
+        @Anchor = (Bottom: 18);
+      }
+
+      // ── Accent bar ──
+      Label {
+        Anchor: (Height: 32, Bottom: 6);
+        Text: %ziggfreedcommon.ui.gallery.track.head.bars;
+        Style: $ZX.@ZigHeadStyle;
+      }
+
+      $ZW.@ZigAccentBar #GalBar0 {
+        @Anchor = (Width: 430, Bottom: 10);
+      }
+
+      $ZW.@ZigAccentBar #GalBar1 {
+        @Anchor = (Width: 430, Bottom: 10);
+      }
+
+      $ZW.@ZigAccentBar #GalBar2 {
+        @Anchor = (Width: 430, Bottom: 10);
+      }
+
+      $ZW.@ZigAccentBar #GalBar3 {
+        @Anchor = (Width: 430, Bottom: 18);
+      }
+
+      // ── Tree shapes ──
+      Label {
+        Anchor: (Height: 32, Bottom: 6);
+        Text: %ziggfreedcommon.ui.gallery.track.head.shapes;
+        Style: $ZX.@ZigHeadStyle;
+      }
+
+      Group #GalShapeFour {
+        LayoutMode: Top;
+        Anchor: (Bottom: 18);
+      }
+
+      Group #GalShapeNoBasics {
+        LayoutMode: Top;
+        Anchor: (Bottom: 18);
+      }
+
+      Group #GalShapeBasics {
+        LayoutMode: Top;
+        Anchor: (Bottom: 18);
+      }
+
+      Group #GalShapeLongHost {
+        LayoutMode: TopScrolling;
+        ScrollbarStyle: $C.@DefaultScrollbarStyle;
+        Anchor: (Width: 880, Height: 320, Bottom: 18);
+        Padding: (Right: 12);
+
+        Group #GalShapeLong {
+          LayoutMode: Top;
+        }
       }
     }
   }

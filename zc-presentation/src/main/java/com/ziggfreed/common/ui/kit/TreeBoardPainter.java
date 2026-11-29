@@ -49,24 +49,37 @@ public final class TreeBoardPainter {
     /** The gap between two columns. */
     public static final int COLUMN_GAP = 10;
 
-    /** A board's two sizes: its width, its node's frame, and the four templates it appends. */
+    /**
+     * A board's two sizes: its width, its node's frame, how far one node's place runs (its button and the gap after
+     * it, as its {@code Pages/} instance spells them), a row's gate gutter, the basics row's name and the least room its
+     * caption keeps, and the four templates it appends.
+     */
     public enum Size {
-        /** The tree page's board: 860 wide, nodes at 46, rows 58 high. */
-        BOARD(860, 46, TreeBoardPainter.BOARD, COLUMN, ROW, NODE),
-        /** Compare's small board: 434 wide, nodes at 26, rows 34 high; no next-row line, no counts. */
-        SMALL(434, 26, BOARD_SMALL, COLUMN_SMALL, ROW_SMALL, NODE_SMALL);
+        /** The tree page's board: 860 wide, nodes at 46 (a 50 button and 10 after it), rows 58 high. */
+        BOARD(860, 46, 60, 30, 90, 160, TreeBoardPainter.BOARD, COLUMN, ROW, NODE),
+        /** Compare's small board: 434 wide, nodes at 26 (a 30 button and 2 after it), rows 34 high; no next-row line,
+         * no counts, no basics caption. */
+        SMALL(434, 26, 32, 18, 70, 0, BOARD_SMALL, COLUMN_SMALL, ROW_SMALL, NODE_SMALL);
 
         private final int width;
         private final int face;
+        private final int pitch;
+        private final int gutter;
+        private final int basicsName;
+        private final int basicsLine;
         private final String board;
         private final String column;
         private final String row;
         private final String node;
 
-        Size(int width, int face, @Nonnull String board, @Nonnull String column, @Nonnull String row,
-                @Nonnull String node) {
+        Size(int width, int face, int pitch, int gutter, int basicsName, int basicsLine, @Nonnull String board,
+                @Nonnull String column, @Nonnull String row, @Nonnull String node) {
             this.width = width;
             this.face = face;
+            this.pitch = pitch;
+            this.gutter = gutter;
+            this.basicsName = basicsName;
+            this.basicsLine = basicsLine;
             this.board = board;
             this.column = column;
             this.row = row;
@@ -81,6 +94,16 @@ public final class TreeBoardPainter {
         /** A node's frame side. */
         public int face() {
             return face;
+        }
+
+        /** One node's place in a row: its button and the gap after it. */
+        public int pitch() {
+            return pitch;
+        }
+
+        /** A row's gate gutter. */
+        public int gutter() {
+            return gutter;
         }
 
         /** The node template this size appends. */
@@ -139,6 +162,10 @@ public final class TreeBoardPainter {
             KitPaint.text(cmd, b + " #BasicsName", name != null ? name : KitText.basics());
             KitPaint.optional(cmd, b + " #BasicsLine", size.small() ? null : board.basicsLine());
             String nodes = b + " #BasicsNodes";
+            // As wide as its nodes, up to a line of them; more wrap onto the next line and the row grows.
+            Anchor wrap = new Anchor();
+            wrap.setWidth(Value.of(Math.min(basics.size(), basicsPerRow(size)) * size.pitch));
+            cmd.setObject(nodes + ".Anchor", wrap);
             for (int i = 0; i < basics.size(); i++) {
                 node(cmd, events, nodes, i, basics.get(i), size, bindings.node(null, basics.get(i)), viewer,
                         qualities);
@@ -250,7 +277,8 @@ public final class TreeBoardPainter {
         boolean count = !size.small() && node.showsCount();
         cmd.set(n + " #CountBack.Visible", count);
         if (count) {
-            KitPaint.text(cmd, n + " #Count", KitText.nodeCount(node.taken(), node.ranks()));
+            KitPaint.text(cmd, n + " #Count", node.unlimited() ? Msg.num(node.taken())
+                    : KitText.nodeCount(node.taken(), node.ranks()));
             cmd.set(n + " #Count.Style.TextColor", countInk(node));
         }
         Message plan = node.plan();
@@ -309,6 +337,150 @@ public final class TreeBoardPainter {
     public static int columnWidth(int boardWidth, int columns, int gap) {
         int n = Math.max(1, columns);
         return Math.max(0, (boardWidth - gap * (n - 1)) / n);
+    }
+
+    /**
+     * How many nodes one row of a branch holds on a board of {@code size} drawing {@code columns} branches (pure): its
+     * column's width less the gate's gutter, in node places (the last node's trailing gap not needed); at least one. A
+     * reader lays a wider row of talents onto two rows of the same gate, so no node is ever drawn past its column (the
+     * client clips nothing). Three branches on the board hold 4 a row, four hold 3.
+     */
+    public static int nodesPerRow(@Nonnull Size size, int columns) {
+        int width = columnWidth(size.width, Math.min(MAX_COLUMNS, Math.max(1, columns)), COLUMN_GAP);
+        return Math.max(1, (width - size.gutter + gapAfterNode(size)) / size.pitch);
+    }
+
+    /**
+     * How many nodes one line of the basics row holds on a board of {@code size} (pure): the board's width less the
+     * row's name and the least room its caption keeps, in node places; a longer basics row wraps onto more lines. The
+     * board holds 10 a line, the small board 11.
+     */
+    public static int basicsPerRow(@Nonnull Size size) {
+        return Math.max(1, (size.width - size.basicsName - size.basicsLine + gapAfterNode(size)) / size.pitch);
+    }
+
+    /** The gap a node keeps after it (its {@code Pages/} instance's {@code Right}): its place less its button. */
+    private static int gapAfterNode(@Nonnull Size size) {
+        return size.pitch - (size.face + 4);
+    }
+
+    /**
+     * Repaint a board painted at {@code host} from {@code painted} to {@code next} in place, in a partial update (a
+     * selection, a take, an undo), sending only what changed: each node that paints differently
+     * ({@link BoardNode#paintsLike}), each column head whose words changed, each gate whose state changed and the gate
+     * line when the last open row moved. Binds nothing: the nodes keep the bindings the full paint gave them, which carry
+     * each node's id. Returns false, having sent nothing, when the two boards are not the same shape (another basics row,
+     * another branch, row or talent in some place), and the page paints the board whole instead.
+     */
+    public static boolean repaint(@Nonnull UICommandBuilder cmd, @Nonnull String host, @Nonnull TreeBoard painted,
+            @Nonnull TreeBoard next, @Nonnull Size size, @Nullable PlayerRef viewer) {
+        return repaint(cmd, host, painted, next, size, viewer, ItemQualityLook::ofQuality);
+    }
+
+    static boolean repaint(@Nonnull UICommandBuilder cmd, @Nonnull String host, @Nonnull TreeBoard painted,
+            @Nonnull TreeBoard next, @Nonnull Size size, @Nullable PlayerRef viewer,
+            @Nonnull Function<String, ItemQualityLook> qualities) {
+        if (!sameShape(painted, next)) {
+            return false;
+        }
+        String b = KitPaint.child(host, 0) + " #Board";
+        List<BoardNode> basics = next.basics();
+        for (int i = 0; i < basics.size(); i++) {
+            if (!painted.basics().get(i).paintsLike(basics.get(i))) {
+                paintNode(cmd, KitPaint.child(b + " #BasicsNodes", i) + " #Node", basics.get(i), size, viewer,
+                        qualities);
+            }
+        }
+        if (!basics.isEmpty() && !size.small() && !KitPaint.same(painted.basicsLine(), next.basicsLine())) {
+            KitPaint.optional(cmd, b + " #BasicsLine", next.basicsLine());
+        }
+        int count = Math.min(MAX_COLUMNS, next.columns().size());
+        for (int c = 0; c < count; c++) {
+            BoardColumn was = painted.columns().get(c);
+            BoardColumn now = next.columns().get(c);
+            String col = KitPaint.child(b + " #Columns", c) + " #Column";
+            if (!KitPaint.same(was.name(), now.name())) {
+                KitPaint.text(cmd, col + " #ColName", now.name());
+            }
+            if (!was.accent().equals(now.accent())) {
+                cmd.set(col + " #ColName.Style.TextColor", now.accent());
+                UiRetint.fill(cmd, col + " #ColBar", now.accent());
+            }
+            if (!KitPaint.same(was.points(), now.points())) {
+                KitPaint.optional(cmd, col + " #ColPoints", now.points());
+            }
+            if (!size.small() && !KitPaint.same(was.next(), now.next())) {
+                KitPaint.optional(cmd, col + " #ColNext", now.next());
+            }
+            int lineWas = lastOpenRow(was.rows());
+            int lineNow = lastOpenRow(now.rows());
+            for (int r = 0; r < now.rows().size(); r++) {
+                BoardRow rowWas = was.rows().get(r);
+                BoardRow rowNow = now.rows().get(r);
+                String row = KitPaint.child(col + " #Rows", r) + " #Row";
+                if (rowWas.gate() != rowNow.gate()) {
+                    KitPaint.text(cmd, row + " #Gate", Msg.num(rowNow.gate()));
+                }
+                if (rowWas.state() != rowNow.state()) {
+                    ZigStyles.apply(cmd, row + " #Gate.Style", gateStyle(rowNow.state()), viewer);
+                }
+                if (lineWas != lineNow || !was.accent().equals(now.accent())) {
+                    if (r == lineWas && r != lineNow) {
+                        UiRetint.fill(cmd, row + " #GateLine", ZigTokens.SURFACE_CLEAR);
+                    }
+                    if (r == lineNow) {
+                        UiRetint.fill(cmd, row + " #GateLine", now.accent());
+                    }
+                }
+                List<BoardNode> nodes = rowNow.nodes();
+                for (int n = 0; n < nodes.size(); n++) {
+                    if (!rowWas.nodes().get(n).paintsLike(nodes.get(n))) {
+                        paintNode(cmd, KitPaint.child(row + " #Nodes", n) + " #Node", nodes.get(n), size, viewer,
+                                qualities);
+                    }
+                }
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Are two boards the same shape (pure): the same basics talents in the same places, and the same branches drawn with
+     * the same rows holding the same talents in the same places? Only then can one be repainted into the other in place.
+     */
+    public static boolean sameShape(@Nonnull TreeBoard a, @Nonnull TreeBoard b) {
+        if (!sameIds(a.basics(), b.basics())) {
+            return false;
+        }
+        int count = Math.min(MAX_COLUMNS, a.columns().size());
+        if (count != Math.min(MAX_COLUMNS, b.columns().size())) {
+            return false;
+        }
+        for (int c = 0; c < count; c++) {
+            BoardColumn x = a.columns().get(c);
+            BoardColumn y = b.columns().get(c);
+            if (!x.id().equals(y.id()) || x.rows().size() != y.rows().size()) {
+                return false;
+            }
+            for (int r = 0; r < x.rows().size(); r++) {
+                if (!sameIds(x.rows().get(r).nodes(), y.rows().get(r).nodes())) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    private static boolean sameIds(@Nonnull List<BoardNode> a, @Nonnull List<BoardNode> b) {
+        if (a.size() != b.size()) {
+            return false;
+        }
+        for (int i = 0; i < a.size(); i++) {
+            if (!a.get(i).id().equals(b.get(i).id())) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /**

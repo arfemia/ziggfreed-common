@@ -1300,8 +1300,12 @@ public final class PickService {
         }
         PickState state = climb.record().picks();
         PickState.Loadout build = state.snapshot(keptInUse(def));
-        if (!climb.store().put(climb.key(), climb.record().withPicks(state.withLoadout(slot, build)
-                .withActiveLoadout(slot)))) {
+        PickState saved = state.withLoadout(slot, build).withActiveLoadout(slot);
+        if (state.activeLoadout() != slot && !saved.plans().containsKey(slot) && !state.plan().isEmpty()) {
+            // The plan goes with the picks in use into the build they are saved as, when that build has none.
+            saved = saved.withPlanAt(slot, state.plan());
+        }
+        if (!climb.store().put(climb.key(), climb.record().withPicks(saved))) {
             return Result.of(Status.NOT_LIVE);
         }
         return new Result(Status.DONE, def.id(), null, null, List.of(), build.size());
@@ -1394,6 +1398,20 @@ public final class PickService {
     }
 
     /**
+     * What a swap to the build {@code slot} on {@code trackId} would cost {@code player} now ({@link #swapLoadout}'s
+     * charge): free to the build in use, else the track's {@code Loadouts.SwapCost} (its category's, else free).
+     */
+    @Nonnull
+    public static Cost swapPrice(@Nonnull UUID player, @Nullable String trackId, int slot) {
+        TrackDef def = TrackService.def(trackId);
+        TrackReading reading = def == null ? null : TrackService.read(TrackKey.player(player, def.id()));
+        if (reading == null || reading.record().picks().activeLoadout() == slot || def.swapCost() == null) {
+            return Cost.FREE;
+        }
+        return CommerceFold.cost(def.swapCost(), "a build swap on " + def.id());
+    }
+
+    /**
      * Spend again, in order, the takes a Remember prestige put aside on {@code trackId} (R641), as far as the points
      * that have come back allow: each is taken by every rule a pick obeys, and the walk stops at the first that must
      * wait (for points, a level, a gate or a prerequisite), keeping it and every later one for the next time; one
@@ -1463,6 +1481,97 @@ public final class PickService {
         PickUndo.record(player, PickUndo.Entry.batch(def.id(), walk.spent(), false, System.currentTimeMillis()));
         changed(player, walk.climb(), ZigTrackPicksChangedEvent.Change.TAKEN, null, null, List.of());
         return new Result(Status.DONE, def.id(), null, null, List.of(), walk.spent().size());
+    }
+
+    // ==================== the plan ====================
+
+    /**
+     * {@code player}'s plan on {@code trackId} still to take, in order: the build in use's plan ({@code PickState.plan},
+     * slot 0 while none is in use), each place a rank of its pick, a place met once the pick is taken that often (so a
+     * take, a walk or an undo moves the plan with no write). Empty with no plan or no climb.
+     */
+    @Nonnull
+    public static List<String> plan(@Nonnull UUID player, @Nullable String trackId) {
+        TrackReading reading = trackId == null ? null : TrackService.read(TrackKey.player(player, trackId));
+        return reading == null ? List.of() : reading.record().picks().planLeft();
+    }
+
+    /**
+     * Plan one more rank of {@code pickId} on {@code trackId}, after everything planned: refused for a pick that is not
+     * this track's or not bought outright on its page ({@link Status#UNKNOWN}: a trainer's, one only ever taught, one
+     * switched off, or one with a {@code Cost.Price}, which a plan's spend never buys), and one whose ranks are all taken
+     * or planned ({@link Status#MAXED}). Free, no undo: a plan only says what the player means to take. World thread.
+     */
+    @Nonnull
+    public static Result planAdd(@Nonnull UUID player, @Nullable String trackId, @Nullable String pickId) {
+        Climb climb = climb(player, trackId);
+        if (climb == null) {
+            return Result.of(TrackService.def(trackId) == null ? Status.UNKNOWN : Status.NOT_LIVE);
+        }
+        TrackPicks.PickDef pick = TrackPicks.pick(pickId);
+        if (pick == null || !pick.trackId().equals(climb.def().id()) || pick.asset().taughtOnly()
+                || !pick.asset().placements().isEmpty() || pick.asset().price() != null) {
+            return Result.of(Status.UNKNOWN);
+        }
+        PickState state = climb.record().picks();
+        int taken = state.takesOf(pick.id());
+        long planned = state.planLeft().stream().filter(pick.id()::equals).count();
+        if (taken + planned >= pick.asset().repeatMax()) {
+            return Result.of(Status.MAXED);
+        }
+        return writePlan(climb, PickState.planWith(state.plan(), pick.id(), taken), pick.id());
+    }
+
+    /** Take every rank of {@code pickId} out of {@code player}'s plan on {@code trackId}. World thread. */
+    @Nonnull
+    public static Result planRemove(@Nonnull UUID player, @Nullable String trackId, @Nullable String pickId) {
+        Climb climb = climb(player, trackId);
+        if (climb == null || pickId == null) {
+            return Result.of(Status.NOT_LIVE);
+        }
+        PickState state = climb.record().picks();
+        List<String> next = PickState.planWithout(state.plan(), pickId);
+        return next.size() == state.plan().size() ? Result.of(Status.NOTHING)
+                : writePlan(climb, next, TrackKey.normalize(pickId));
+    }
+
+    /** Clear {@code player}'s plan on {@code trackId} (the build in use's). World thread. */
+    @Nonnull
+    public static Result planClear(@Nonnull UUID player, @Nullable String trackId) {
+        Climb climb = climb(player, trackId);
+        if (climb == null) {
+            return Result.of(Status.NOT_LIVE);
+        }
+        return climb.record().picks().plan().isEmpty() ? Result.of(Status.NOTHING)
+                : writePlan(climb, List.of(), null);
+    }
+
+    /**
+     * Spend {@code player}'s plan on {@code trackId} in its order, as far as the points allow: the places still to take
+     * walked through {@link #spendInOrder}'s rules (stopping at the first that must wait, passing over one that can
+     * never be taken here), one undo for the whole walk. The plan keeps every place: a place taken is met, so it leaves
+     * what the plan shows, and an undo brings it back. World thread.
+     *
+     * @return the result, its {@code count} the takes made ({@link Status#NOTHING} when none could be)
+     */
+    @Nonnull
+    public static Result spendPlan(@Nonnull UUID player, @Nullable String trackId) {
+        TrackReading reading = trackId == null ? null : TrackService.read(TrackKey.player(player, trackId));
+        if (reading == null) {
+            return Result.of(TrackService.def(trackId) == null ? Status.UNKNOWN : Status.NOT_LIVE);
+        }
+        List<String> left = reading.record().picks().planLeft();
+        return left.isEmpty() ? Result.of(Status.NOTHING) : spendInOrder(player, trackId, left);
+    }
+
+    /** Keep {@code plan} as the plan of the build in use on {@code climb}. */
+    @Nonnull
+    private static Result writePlan(@Nonnull Climb climb, @Nonnull List<String> plan, @Nullable String pickId) {
+        PickState next = climb.record().picks().withPlan(plan);
+        if (!climb.store().put(climb.key(), climb.record().withPicks(next))) {
+            return Result.of(Status.NOT_LIVE);
+        }
+        return new Result(Status.DONE, climb.def().id(), pickId, null, List.of(), next.planLeft().size());
     }
 
     /** What a walk along an ordered list of takes did: the climb after it, the takes made, and the ids left. */
