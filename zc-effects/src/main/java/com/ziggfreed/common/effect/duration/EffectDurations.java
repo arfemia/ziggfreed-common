@@ -188,9 +188,22 @@ public final class EffectDurations {
      */
     public static double lasting(double remaining, double addedSeconds, double cutPercent, double cutCap,
             double maxSeconds) {
+        return lasting(remaining, addedSeconds, cutPercent, 0.0, cutCap, maxSeconds);
+    }
+
+    /**
+     * The length after the rules: {@code remaining} plus {@code addedSeconds}, then less {@code cutSeconds} and
+     * {@code cutPercent} of that, the two together never past {@code cutCap} percent of it (so no stat makes anyone
+     * immune), never below a tenth of a second, and never past {@code maxSeconds} when that is above 0. Pure.
+     */
+    public static double lasting(double remaining, double addedSeconds, double cutPercent, double cutSeconds,
+            double cutCap, double maxSeconds) {
         double longer = remaining + (Double.isFinite(addedSeconds) ? Math.max(0.0, addedSeconds) : 0.0);
-        double cut = Double.isFinite(cutPercent) ? Math.max(0.0, Math.min(Math.max(0.0, cutCap), cutPercent)) : 0.0;
-        double held = Math.max(0.1, longer * (1.0 - cut / 100.0));
+        double cap = Math.max(0.0, cutCap);
+        double percent = Double.isFinite(cutPercent) ? Math.max(0.0, Math.min(cap, cutPercent)) : 0.0;
+        double seconds = Double.isFinite(cutSeconds) ? Math.max(0.0, cutSeconds) : 0.0;
+        double cut = Math.min(longer * cap / 100.0, seconds + longer * percent / 100.0);
+        double held = Math.max(0.1, longer - cut);
         return maxSeconds > 0.0 && Double.isFinite(maxSeconds) ? Math.min(held, Math.max(0.1, maxSeconds)) : held;
     }
 
@@ -207,8 +220,20 @@ public final class EffectDurations {
      */
     public static double lasting(double remaining, double addedSeconds, double cutPercent, double cutCap,
             double maxSeconds, boolean fixed, boolean skipsAddedSeconds, boolean skipsResist) {
-        return lasting(remaining, fixed && skipsAddedSeconds ? 0.0 : addedSeconds,
-                fixed && skipsResist ? 0.0 : cutPercent, cutCap, maxSeconds);
+        return lasting(remaining, addedSeconds, cutPercent, 0.0, cutCap, maxSeconds, fixed, skipsAddedSeconds,
+                skipsResist);
+    }
+
+    /**
+     * {@link #lasting(double, double, double, double, double, double)}, for a fixed control ({@code fixed}) dropping
+     * the owner's added seconds when {@code skipsAddedSeconds} and the carrier's cuts (percent and seconds) when
+     * {@code skipsResist}; a kind's cap holds either way. Pure.
+     */
+    public static double lasting(double remaining, double addedSeconds, double cutPercent, double cutSeconds,
+            double cutCap, double maxSeconds, boolean fixed, boolean skipsAddedSeconds, boolean skipsResist) {
+        boolean resisted = !(fixed && skipsResist);
+        return lasting(remaining, fixed && skipsAddedSeconds ? 0.0 : addedSeconds, resisted ? cutPercent : 0.0,
+                resisted ? cutSeconds : 0.0, cutCap, maxSeconds);
     }
 
     /** {@code seconds} through the effect at {@code index}'s rules, as {@link #lasting} reads them. */
@@ -216,8 +241,9 @@ public final class EffectDurations {
             @Nonnull Ref<EntityStore> carrier, int index, @Nullable Ref<EntityStore> owner, float seconds) {
         List<EffectFamilies.DurationRule> rules = EffectFamilies.durationRules(index);
         return (float) lasting(seconds, secondsAdded(accessor, owner, rules), percentCut(accessor, carrier, rules),
-                cap(rules), ControlKinds.maxSeconds(EffectFamilies.controlKindMask(index)),
-                EffectFamilies.isFixed(index), ControlKinds.fixedSkipsAddedSeconds(), ControlKinds.fixedSkipsResist());
+                secondsCut(accessor, carrier, rules), cap(rules),
+                ControlKinds.maxSeconds(EffectFamilies.controlKindMask(index)), EffectFamilies.isFixed(index),
+                ControlKinds.fixedSkipsAddedSeconds(), ControlKinds.fixedSkipsResist());
     }
 
     /** The owner's added seconds: each rule's {@code AddedBy} stat, each stat counted once. */
@@ -256,11 +282,29 @@ public final class EffectDurations {
         return sum;
     }
 
-    /** The lowest cap among the rules that cut (the strictest family wins). */
+    /** The carrier's seconds off: each rule's {@code CutSecondsBy} stat, each stat counted once. */
+    private static double secondsCut(@Nonnull ComponentAccessor<EntityStore> accessor, @Nonnull Ref<EntityStore> ref,
+            @Nonnull List<EffectFamilies.DurationRule> rules) {
+        if (rules.isEmpty()) {
+            return 0.0;
+        }
+        EntityStatMap stats = accessor.getComponent(ref, EntityStatMap.getComponentType());
+        if (stats == null) {
+            return 0.0;
+        }
+        double sum = 0.0;
+        List<Integer> counted = new ArrayList<>();
+        for (EffectFamilies.DurationRule rule : rules) {
+            sum += readOnce(stats, rule.cutSecondsBy(), counted);
+        }
+        return sum;
+    }
+
+    /** The lowest cap among the rules that cut, in percent or in seconds (the strictest family wins). */
     private static double cap(@Nonnull List<EffectFamilies.DurationRule> rules) {
         double cap = 99.0;
         for (EffectFamilies.DurationRule rule : rules) {
-            if (rule.cutBy() != null) {
+            if (rule.cuts()) {
                 cap = Math.min(cap, rule.cutCap());
             }
         }

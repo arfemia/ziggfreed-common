@@ -1,11 +1,14 @@
 package com.ziggfreed.common.world.gather;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.TreeMap;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 
 import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
 
@@ -24,7 +27,8 @@ public final class GatherShapeConfig extends AbstractKeyedAssetConfig<GatherShap
 
     /** One fold: the live shapes of each moment, in id order. */
     private record Folded(@Nonnull List<GatherShapeAsset> breaks, @Nonnull List<GatherShapeAsset> instants,
-            @Nonnull List<GatherShapeAsset> harvests) {
+            @Nonnull List<GatherShapeAsset> harvests, @Nonnull List<GatherShapeAsset> breakAs,
+            @Nonnull Map<String, GatherShapeAsset> steps) {
     }
 
     private volatile Folded folded;
@@ -74,6 +78,18 @@ public final class GatherShapeConfig extends AbstractKeyedAssetConfig<GatherShap
         return folded().harvests();
     }
 
+    /** The live {@code Break} shapes naming tools to break as, in id order. */
+    @Nonnull
+    public List<GatherShapeAsset> breakAsShapes() {
+        return folded().breakAs();
+    }
+
+    /** The live {@code Step} shape of id {@code id} (any case), or null when none is live. */
+    @Nullable
+    public GatherShapeAsset stepShape(@Nullable String id) {
+        return id == null ? null : folded().steps().get(id.toLowerCase(Locale.ROOT));
+    }
+
     @Nonnull
     private Folded folded() {
         Folded local = folded;
@@ -90,6 +106,8 @@ public final class GatherShapeConfig extends AbstractKeyedAssetConfig<GatherShap
         List<GatherShapeAsset> breaks = new ArrayList<>();
         List<GatherShapeAsset> instants = new ArrayList<>();
         List<GatherShapeAsset> harvests = new ArrayList<>();
+        List<GatherShapeAsset> breakAs = new ArrayList<>();
+        Map<String, GatherShapeAsset> steps = new HashMap<>();
         for (GatherShapeAsset shape : new TreeMap<>(all).values()) {
             if (shape == null || !shape.isEnabled() || shape.moment() == null) {
                 continue;
@@ -100,14 +118,24 @@ public final class GatherShapeConfig extends AbstractKeyedAssetConfig<GatherShap
                 }
                 continue;
             }
+            if (shape.moment() == GatherShapeAsset.Moment.STEP) {
+                if (shape.getId() != null) {
+                    steps.put(shape.getId().toLowerCase(Locale.ROOT), shape);
+                }
+                continue;
+            }
             if (shape.instant()) {
                 instants.add(shape);
+            }
+            if (shape.breakAs().length > 0) {
+                breakAs.add(shape);
             }
             if (shape.shape() != null && shape.shape().walk() != null) {
                 breaks.add(shape);
             }
         }
-        return new Folded(List.copyOf(breaks), List.copyOf(instants), List.copyOf(harvests));
+        return new Folded(List.copyOf(breaks), List.copyOf(instants), List.copyOf(harvests), List.copyOf(breakAs),
+                Map.copyOf(steps));
     }
 
     private void invalidate() {

@@ -16,8 +16,9 @@ import com.ziggfreed.common.util.SafeLog;
 /**
  * Registers crowd control: the four native interaction Types ({@code ZigStun}, {@code ZigTaunt},
  * {@code ZigAggroDrop}, {@code ZigAggroSuppress}), the per-world aggro windows, the attitude provider, the
- * sweep, the shedding of the game's own stuns from a stun-immune entity ({@link StunImmunitySystem}), and the emptying
- * of a knockback on a creature whose rules shrug a push ({@link ShruggedKnockbackSystem}). Registration only.
+ * sweep, the shedding of the game's own stuns from a stun-immune entity ({@link StunImmunitySystem}), the emptying
+ * of a knockback on a creature whose rules shrug a push ({@link ShruggedKnockbackSystem}), and the guard hold
+ * ({@link GuardHoldSystem}). Registration only.
  */
 public final class ControlBootstrap {
 
@@ -57,6 +58,12 @@ public final class ControlBootstrap {
         } catch (Throwable t) {
             SafeLog.warn("[control] the knockback guard could not be registered: a boss whose rules shrug a push is"
                     + " still moved by the game's own knockback this boot", t);
+        }
+        try {
+            plugin.getEntityStoreRegistry().registerSystem(new GuardHoldSystem());
+        } catch (Throwable t) {
+            SafeLog.warn("[control] the guard hold could not be registered: an effect of the GuardHeld family keeps"
+                    + " no guard down this boot", t);
         }
     }
 

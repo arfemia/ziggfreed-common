@@ -6,7 +6,8 @@ import com.hypixel.hytale.server.core.plugin.PluginBase;
 
 /**
  * Registers the PvP hit step ({@link PvpHitSystem}: a disarmed attacker's hits cancelled, a player's hits on another
- * player cut by the victim's PvP stats) and the disarm's chain refusal ({@link DisarmChainSystem}) at plugin
+ * player cut by the victim's PvP stats), the hits let past the engine's PvP switch ({@link PvpLetThrough}: a player's
+ * own hits on a wearer of its tag, a duel's pair) and the disarm's chain refusal ({@link DisarmChainSystem}) at plugin
  * {@code setup()}, after the crit step. Registration only. Nothing to wire for a consumer: a server running the library
  * alone gets both, and content only raises the stats or tags an effect. A failed registration rethrows (R700).
  */
@@ -22,6 +23,8 @@ public final class PvpHitBootstrap {
             plugin.getEntityStoreRegistry().registerSystem(new PvpHitSystem.Stamp());
             plugin.getEntityStoreRegistry().registerSystem(new PvpHitSystem());
             plugin.getEntityStoreRegistry().registerSystem(new DisarmChainSystem());
+            plugin.getEntityStoreRegistry().registerSystem(new PvpLetThrough.Mark());
+            plugin.getEntityStoreRegistry().registerSystem(new PvpLetThrough.Restore());
         } catch (Throwable t) {
             throw new IllegalStateException("[pvp] could not register the PvP hit step and the disarm", t);
         }

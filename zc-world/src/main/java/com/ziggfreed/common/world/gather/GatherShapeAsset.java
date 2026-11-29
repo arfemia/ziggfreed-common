@@ -40,7 +40,11 @@ import com.ziggfreed.common.progress.gate.StoreGates;
  * every block must be one the held tool could break by hand and one the world lets the player break ({@code
  * world/BreakPermission}). A {@code Harvest} shape runs after a farming block was harvested by hand and harvests each
  * further ripe one the engine's own way, once the engine's use event for it goes uncancelled. {@code Instant} makes
- * a {@code Break} shape's first block break in one hit. Every number is a factor formula, so a talent's rank sizes it.
+ * a {@code Break} shape's first block break in one hit. {@code BreakAs} names tools a hit breaks as when what the
+ * player holds cannot (a weapon, an empty hand: the {@code ZigBreakBlock} step every swing's block hit runs asks it). A
+ * {@code Step} shape is run by a chain's {@code ZigGatherShape} step (a blast, a slam) at its point, for the chain's
+ * owner, every block through the same permission, break event and drop rules. Every number is a factor formula, so a
+ * talent's rank sizes it.
  * A server owner retunes or switches off a shape by id in {@code mods/ziggfreedcommon/gather-shapes.json}.
  */
 public final class GatherShapeAsset implements JsonAssetWithMap<String, DefaultAssetMap<String, GatherShapeAsset>> {
@@ -48,9 +52,9 @@ public final class GatherShapeAsset implements JsonAssetWithMap<String, DefaultA
     /** Where the shapes live under a pack's {@code Server/} folder. */
     public static final String TYPE_ROOT = "ZiggfreedCommon/GatherShapes";
 
-    /** The moment a shape answers. */
+    /** The moment a shape answers: a hand break, a hand harvest, or a chain's step (a blast, a slam) that names it. */
     public enum Moment {
-        BREAK, HARVEST;
+        BREAK, HARVEST, STEP;
 
         /** The moment {@code raw} names, {@link #BREAK} when blank, null when unknown. */
         @Nullable
@@ -97,6 +101,7 @@ public final class GatherShapeAsset implements JsonAssetWithMap<String, DefaultA
         @Nullable protected FactorFormula placedWithin;
         @Nullable protected Boolean lowest;
         @Nullable protected Boolean own;
+        @Nullable protected Boolean emptyHand;
 
         public static final BuilderCodec<Origin> CODEC = BuilderCodec.builder(Origin.class, Origin::new)
                 .appendInherited(new KeyedCodec<>("Families", Codec.STRING_ARRAY, false),
@@ -124,9 +129,17 @@ public final class GatherShapeAsset implements JsonAssetWithMap<String, DefaultA
                 .documentation("True: only a block this player placed, as the placed-block ledger answers it: the "
                         + "engine's own record on a block that keeps one (a crop, a sapling, a trap, a chest), the "
                         + "ledger's own elsewhere, whatever its anti-exploit guard says.").add()
+                .appendInherited(new KeyedCodec<>("EmptyHand", Codec.BOOLEAN, false),
+                        (o, v) -> o.emptyHand = v, o -> o.emptyHand, (o, p) -> o.emptyHand = p.emptyHand)
+                .documentation("True: only while the player's active hand holds nothing (bare fists, as a "
+                        + "BreakAs shape that lets fists break like a tool asks).").add()
                 .build();
 
         public Origin() {
+        }
+
+        public boolean emptyHand() {
+            return Boolean.TRUE.equals(emptyHand);
         }
 
         @Nonnull
@@ -208,6 +221,7 @@ public final class GatherShapeAsset implements JsonAssetWithMap<String, DefaultA
         @Nullable protected Boolean aboveFeet;
         @Nullable protected Boolean own;
         @Nullable protected Canopy canopy;
+        @Nullable protected Boolean round;
 
         public static final BuilderCodec<Shape> CODEC = BuilderCodec.builder(Shape.class, Shape::new)
                 .appendInherited(new KeyedCodec<>("Type", Codec.STRING, false),
@@ -251,9 +265,18 @@ public final class GatherShapeAsset implements JsonAssetWithMap<String, DefaultA
                 .appendInherited(new KeyedCodec<>("Canopy", Canopy.CODEC, false),
                         (o, v) -> o.canopy = v, o -> o.canopy, (o, p) -> o.canopy = p.canopy)
                 .documentation("A Tree walk's leaves: taken too, for a player meeting its own Requires.").add()
+                .appendInherited(new KeyedCodec<>("Round", Codec.BOOLEAN, false),
+                        (o, v) -> o.round = v, o -> o.round, (o, p) -> o.round = p.round)
+                .metadata(EditorSchema.defaultValue(false))
+                .documentation("True: an Area walk keeps only the cells within Radius of the first block, a ball "
+                        + "(with Above and Below as tall as Radius) rather than a box.").add()
                 .build();
 
         public Shape() {
+        }
+
+        public boolean round() {
+            return Boolean.TRUE.equals(round);
         }
 
         /** The walk named, or null when none (or an unknown one) was. */
@@ -358,6 +381,8 @@ public final class GatherShapeAsset implements JsonAssetWithMap<String, DefaultA
     @Nullable private FactorFormula wear;
     @Nullable private Boolean pickup;
     @Nullable private GateSpec rows;
+    @Nullable private String[] breakAs;
+    @Nullable private Boolean drops;
     @Nullable private Boolean enabled;
     @Nullable private volatile GateSpec[] live;
     @Nullable private volatile GateSpec[] liveRows;
@@ -374,8 +399,11 @@ public final class GatherShapeAsset implements JsonAssetWithMap<String, DefaultA
                     (a, v) -> a.on = v, a -> a.on, (a, p) -> a.on = p.on)
             .metadata(EditorSchema.oneOfDocumented(
                     "Break", "After a block the player broke by hand is gone",
-                    "Harvest", "After a farming block the player harvested by hand"))
-            .documentation("The moment the shape answers: Break (the default) or Harvest.").add()
+                    "Harvest", "After a farming block the player harvested by hand",
+                    "Step", "When a chain's ZigGatherShape step names it (a blast, a slam), at the step's point"))
+            .documentation("The moment the shape answers: Break (the default), Harvest, or Step (run only by a "
+                    + "ZigGatherShape step naming it, for the chain's owner, its first block the one at the step's "
+                    + "point, taken too).").add()
             .appendInherited(new KeyedCodec<>("Requires", GateSpec.CODEC, false),
                     (a, v) -> a.requires = v, a -> a.requires, (a, p) -> a.requires = p.requires)
             .documentation(StoreGates.DOCUMENTATION).add()
@@ -409,6 +437,18 @@ public final class GatherShapeAsset implements JsonAssetWithMap<String, DefaultA
                     (a, v) -> a.rows = v, a -> a.rows, (a, p) -> a.rows = p.rows)
             .documentation("Who has the further blocks of a Break shape roll a mod's bonus drops as a hand break "
                     + "would. Left out, they never do: a mod's bonus rows ask ShapedBreaks.rowsAllowed.").add()
+            .appendInherited(new KeyedCodec<>("BreakAs", new ArrayCodec<>(Codec.STRING, String[]::new), false),
+                    (a, v) -> a.breakAs = v, a -> a.breakAs, (a, p) -> a.breakAs = p.breakAs)
+            .documentation("Tools (item ids) the shape breaks as. On a Break shape: when what the player holds "
+                    + "cannot break its first block (a weapon, an empty hand), their hit strikes it as the first "
+                    + "named tool able to would, through the engine's own break with the player, so a claim mod "
+                    + "still refuses; with Instant, in one hit. On a Step shape: each block breaks as the first named "
+                    + "tool able to, else as what the player holds. Left out, only what the player holds.").add()
+            .appendInherited(new KeyedCodec<>("Drops", Codec.BOOLEAN, false),
+                    (a, v) -> a.drops = v, a -> a.drops, (a, p) -> a.drops = p.drops)
+            .metadata(EditorSchema.defaultValue(true))
+            .documentation("False: the blocks a Break or Step shape takes beyond a hand break drop nothing. True "
+                    + "or left out: each drops what a hand break would.").add()
             .appendInherited(new KeyedCodec<>("Enabled", Codec.BOOLEAN, false),
                     (a, v) -> a.enabled = v, a -> a.enabled, (a, p) -> a.enabled = p.enabled)
             .metadata(EditorSchema.defaultValue(true))
@@ -465,6 +505,17 @@ public final class GatherShapeAsset implements JsonAssetWithMap<String, DefaultA
 
     public boolean pickup() {
         return Boolean.TRUE.equals(pickup);
+    }
+
+    /** The tools (item ids) the shape breaks as, in order; empty when it names none. */
+    @Nonnull
+    public String[] breakAs() {
+        return breakAs == null ? new String[0] : breakAs;
+    }
+
+    /** Whether the blocks the shape takes beyond a hand break drop what a hand break would (true when unwritten). */
+    public boolean drops() {
+        return drops == null || drops;
     }
 
     public boolean isEnabled() {

@@ -66,7 +66,9 @@ public final class Nearby {
         /** Other players the holder may harm: PvP on in the world, and not the holder's allies. */
         ENEMIES,
         /** Every other player. */
-        PLAYERS
+        PLAYERS,
+        /** Every living creature, hostile or not (a fish, a grazing animal, a foe). */
+        CREATURES
     }
 
     /**
@@ -222,6 +224,27 @@ public final class Nearby {
         return nearestFirst(accessor, holder, Kind.PLAYERS, center, radius, conditions, now, limit);
     }
 
+    /**
+     * Every living creature within {@code radius} blocks of {@code center} that meets every one of {@code conditions},
+     * hostile to {@code holder} or not (a fish, a grazing animal, a foe), nearest the center first, no more than
+     * {@code limit} (0 or less: no limit): what a sense that marks creatures of any kind walks. Empty, never null.
+     */
+    @Nonnull
+    public static List<Ref<EntityStore>> creaturesAround(@Nonnull ComponentAccessor<EntityStore> accessor,
+            @Nonnull Ref<EntityStore> holder, @Nullable Vector3d center, double radius,
+            @Nullable Condition[] conditions, @Nonnull Instant now, int limit) {
+        return nearestFirst(accessor, holder, Kind.CREATURES, center, radius, conditions, now, limit);
+    }
+
+    /**
+     * Is {@code creature} a creature whose locked target is {@code who} (it has turned on them)? False when it is no
+     * creature or the read fails. The read the foe walk and the hit step's "not targeting you" share.
+     */
+    public static boolean isTargeting(@Nonnull ComponentAccessor<EntityStore> accessor,
+            @Nonnull Ref<EntityStore> creature, @Nonnull Ref<EntityStore> who) {
+        return Targets.isTargeting(accessor, creature, who);
+    }
+
     /** The count every count read makes: the walk around the holder's own spot, stopping at {@code stopAt}. */
     private static int count(@Nonnull ComponentAccessor<EntityStore> accessor, @Nonnull Ref<EntityStore> holder,
             @Nonnull Kind kind, double radius, @Nullable Condition[] conditions, @Nonnull Instant now, int stopAt) {
@@ -282,6 +305,7 @@ public final class Nearby {
             }
         }
         SpatialResource<Ref<EntityStore>, EntityStore> tree = accessor.getResource(kind == Kind.FOES
+                || kind == Kind.CREATURES
                 ? NPCPlugin.get().getNpcSpatialResource() : EntityModule.get().getPlayerSpatialResourceType());
         if (tree == null) {
             return;
@@ -321,6 +345,7 @@ public final class Nearby {
                         && !Allies.areAllies(holderId, otherId, true);
             }
             case PLAYERS -> true;
+            case CREATURES -> Targets.isCreature(accessor, other);
         };
     }
 
@@ -347,6 +372,16 @@ public final class Nearby {
     /** Are two refs one live entity (the same slot of the same store)? */
     public static boolean same(@Nullable Ref<EntityStore> a, @Nullable Ref<EntityStore> b) {
         return Targets.same(a, b);
+    }
+
+    /**
+     * Is {@code creature} unaware of {@code who}: a creature (one with a target slot at all) whose target is someone
+     * else, or no one? The one read behind {@code Hit.NotTargeted} and the weak-spot step's unaware way. False for a
+     * player or an entity it cannot read.
+     */
+    public static boolean unaware(@Nonnull ComponentAccessor<EntityStore> accessor, @Nonnull Ref<EntityStore> creature,
+            @Nonnull Ref<EntityStore> who) {
+        return Targets.isCreature(accessor, creature) && !Targets.isTargeting(accessor, creature, who);
     }
 
     /** Is the creature hostile to {@code holder}, or locked on to it? */

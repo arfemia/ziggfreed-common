@@ -46,6 +46,33 @@ final class ToolTier {
      */
     @Nullable
     static Drop dropFor(@Nullable ItemStack held, @Nullable BlockType blockType, boolean deco) {
+        return dropFor(held == null || held.isEmpty() ? null : held.getItem(), blockType, deco);
+    }
+
+    /**
+     * Whether {@code tool} (an item, by its own tool specs) can break {@code blockType} by hand: a spec of the block's
+     * gather type, of at least its quality, with power; or a soft block, which any tool breaks (only a weapon is ever
+     * refused one).
+     */
+    static boolean breaksWith(@Nullable Item tool, @Nullable BlockType blockType) {
+        if (tool == null || blockType == null || tool.getTool() == null) {
+            return false;
+        }
+        try {
+            BlockGathering gathering = blockType.getGathering();
+            if (gathering == null) {
+                return false;
+            }
+            ItemToolSpec spec = specFor(tool, gathering);
+            return (spec != null && spec.getPower() != 0.0f) || gathering.isSoft();
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    /** As {@link #dropFor(ItemStack, BlockType, boolean)}, for the item (null for an empty hand) standing in. */
+    @Nullable
+    static Drop dropFor(@Nullable Item item, @Nullable BlockType blockType, boolean deco) {
         if (blockType == null) {
             return null;
         }
@@ -54,7 +81,6 @@ final class ToolTier {
             if (gathering == null) {
                 return null;
             }
-            Item item = held == null || held.isEmpty() ? null : held.getItem();
             Drop drop;
             ItemToolSpec spec = specFor(item, gathering);
             if (spec != null && spec.getPower() != 0.0f) {

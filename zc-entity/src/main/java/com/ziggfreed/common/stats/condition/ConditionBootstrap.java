@@ -9,6 +9,7 @@ import com.hypixel.hytale.builtin.tagset.config.NPCGroup;
 import com.hypixel.hytale.server.core.asset.type.entityeffect.config.EntityEffect;
 import com.hypixel.hytale.server.core.modules.entity.condition.Condition;
 import com.hypixel.hytale.server.core.plugin.PluginBase;
+import com.ziggfreed.common.entity.CreatureOwners;
 import com.ziggfreed.common.health.HealthUtil;
 import com.ziggfreed.common.owner.OwnerFileBinding;
 import com.ziggfreed.common.owner.OwnerFileBindings;
@@ -59,6 +60,8 @@ public final class ConditionBootstrap {
             conditions.register(ZigHoldingCondition.TYPE_NAME, ZigHoldingCondition.class, ZigHoldingCondition.codec());
             conditions.register(ZigOpenSkyCondition.TYPE_NAME, ZigOpenSkyCondition.class, ZigOpenSkyCondition.codec());
             conditions.register(ZigHeightCondition.TYPE_NAME, ZigHeightCondition.class, ZigHeightCondition.codec());
+            conditions.register(ZigOverlookCondition.TYPE_NAME, ZigOverlookCondition.class,
+                    ZigOverlookCondition.codec());
             conditions.register(ZigCrouchingCondition.TYPE_NAME, ZigCrouchingCondition.class,
                     ZigCrouchingCondition.codec());
             conditions.register(ZigWorkingAtCondition.TYPE_NAME, ZigWorkingAtCondition.class,
@@ -71,12 +74,25 @@ public final class ConditionBootstrap {
                     ZigBossOrEliteCondition.codec());
             conditions.register(ZigOnHitCondition.TYPE_NAME, ZigOnHitCondition.class, ZigOnHitCondition.codec());
             conditions.register(ZigOnHealCondition.TYPE_NAME, ZigOnHealCondition.class, ZigOnHealCondition.codec());
+            // The hit-target conditions (SK7h-b1): a hit's target asked through ZigHitTarget, the off hand, a creature
+            // coming at the one asking, the holder's creatures out, a projectile that bounced and a blast.
+            conditions.register(ZigHitTargetCondition.TYPE_NAME, ZigHitTargetCondition.class,
+                    ZigHitTargetCondition.codec());
+            conditions.register(ZigOffHandCondition.TYPE_NAME, ZigOffHandCondition.class, ZigOffHandCondition.codec());
+            conditions.register(ZigApproachingCondition.TYPE_NAME, ZigApproachingCondition.class,
+                    ZigApproachingCondition.codec());
+            conditions.register(ZigSummonOutCondition.TYPE_NAME, ZigSummonOutCondition.class,
+                    ZigSummonOutCondition.codec());
+            conditions.register(ZigBouncedCondition.TYPE_NAME, ZigBouncedCondition.class, ZigBouncedCondition.codec());
+            conditions.register(ZigBlastCondition.TYPE_NAME, ZigBlastCondition.class, ZigBlastCondition.codec());
             StationStatReading.contribute();
             plugin.getEntityStoreRegistry().registerSystem(new ConditionalStatSystems.HolderPass());
             plugin.getEntityStoreRegistry().registerSystem(new ConditionalStatSystems.FirstHitRecord());
             plugin.getEntityStoreRegistry().registerSystem(new ConditionalStatSystems.SwingOrderStamp());
             plugin.getEntityStoreRegistry().registerSystem(new ConditionalStatSystems.HitTargetStamp());
             plugin.getEntityStoreRegistry().registerSystem(new ConditionalStatSystems.Left());
+            // The engine's deployables claimed under their owners, so ZigSummonOut counts a turret with no wiring.
+            plugin.getEntityStoreRegistry().registerSystem(new CreatureOwners.Deployables());
             TypedDamageBonuses.registerRouteTerm(ConditionalStats.ROUTE_TERM_OWNER, ConditionalStats::damagePoints);
             TypedDamageBonuses.registerRouteTerm(BoundGrants.ROUTE_TERM_OWNER, BoundGrants::damagePoints);
             HealthUtil.installHealingTerm(ConditionalStats::healingTerm);

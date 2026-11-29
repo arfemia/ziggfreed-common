@@ -1,0 +1,16 @@
+{
+  "$Comment": "Its wearer cannot raise a guard while it lasts: its ZigEffectFamily tag puts it in the GuardHeld family, whose guard hold takes any guard it puts up straight down every tick (a creature's and a player's alike), and a player's own game also greys out the guard press (AbilityEffects). It shows the game's own broken-guard mark. Its kind of control is Interrupt (the GuardHeld family's), so a talent's lands on a boss or an elite only where its rules let one. The length is set by whoever puts it on, so this file's Duration only counts for a plain ApplyEffect. Restyle it by shipping a file with this same id.",
+  "Name": "ziggfreedcommon.control.guard_held.name",
+  "Duration": 2,
+  "OverlapBehavior": "Overwrite",
+  "Debuff": true,
+  "StatusEffectIcon": "UI/Crosshairs/Reticle_BlockingStateBreak.png",
+  "Tags": { "ZigEffectFamily": ["GuardHeld"] },
+  "ApplicationEffects": {
+    "AbilityEffects": {
+      "Disabled": [
+        "Secondary"
+      ]
+    }
+  }
+}

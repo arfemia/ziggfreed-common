@@ -120,7 +120,7 @@ final class ProcSystems {
                     ProjectileMisses.struck(damage);
                 }
                 boolean player = chunk.getComponent(index, PlayerRef.getComponentType()) != null;
-                if (!player && !Procs.listens(ProcTrigger.GUARD_BROKE)) {
+                if (!player && !Procs.listens(ProcTrigger.GUARD_BROKE) && !Procs.listens(ProcTrigger.GUARD_HIT)) {
                     return;
                 }
                 if (damage.isCancelled()) {
@@ -147,6 +147,13 @@ final class ProcSystems {
                         Procs.fire(new ProcMoment(ProcTrigger.BLOCKED, store, commandBuffer, victim, attacker, damage,
                                 damage.getAmount(), null, null, null, null, guardCost(chunk, index, damage)));
                     }
+                }
+                // The attacker's GuardHit, after the blocker's own Blocked procs and before the guard pays: a GuardCost
+                // Raise there makes the guard pay more for this hit.
+                if (blocked && Procs.listens(ProcTrigger.GUARD_HIT)
+                        && commandBuffer.getComponent(attacker, PlayerRef.getComponentType()) != null) {
+                    Procs.fire(new ProcMoment(ProcTrigger.GUARD_HIT, store, commandBuffer, attacker, victim, damage,
+                            damage.getInitialAmount(), null, null, null, null, guardCost(chunk, index, damage)));
                 }
                 // Read after the blocker's own Blocked procs (which may spare the block): only the player whose
                 // blocked hit drains the guard below nothing broke it, so only they are watched for the break.
@@ -381,7 +388,7 @@ final class ProcSystems {
                 if (ProcConfig.getInstance().asksRoots()) {
                     ChainRoots.started(holder, chain, root, nanos);
                 }
-                if (Procs.listens(ProcTrigger.PROJECTILE_MISS)) {
+                if (ProjectileMisses.noting()) {
                     ProjectileMisses.chainStarted(holder, chain, event.getContext(), nanos);
                 }
                 if (chain.getChainId() < 0 && !MoveProofs.takeHandedBack(holder, root, nanos)) {

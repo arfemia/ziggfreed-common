@@ -201,6 +201,22 @@ final class ShapeWalks {
     }
 
     /**
+     * {@code cells} kept to a ball: a cell counts only within {@code radius} blocks of {@code (ox, oy, oz)}, measured
+     * centre to centre with half a block of slack, so the box's corners are left and a radius of 2 makes a round lump.
+     */
+    @Nonnull
+    static Cells within(int ox, int oy, int oz, int radius, @Nonnull Cells cells) {
+        double reach = Math.max(0, radius) + 0.5;
+        double reachSquared = reach * reach;
+        return (x, y, z) -> {
+            double dx = x - ox;
+            double dy = y - oy;
+            double dz = z - oz;
+            return dx * dx + dy * dy + dz * dz <= reachSquared && cells.takes(x, y, z);
+        };
+    }
+
+    /**
      * The flat direction a player at {@code (px, pz)} faces a block centred at {@code (bx, bz)} along: the larger of
      * the two horizontal axes, signed; north {@code (0, -1)} when they stand on the block.
      */

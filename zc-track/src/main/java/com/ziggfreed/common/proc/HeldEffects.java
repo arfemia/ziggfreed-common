@@ -17,6 +17,7 @@ import org.joml.Vector3d;
 import com.hypixel.hytale.assetstore.map.AssetMapWithIndexes;
 import com.hypixel.hytale.component.ComponentAccessor;
 import com.hypixel.hytale.component.Ref;
+import com.hypixel.hytale.protocol.ColorLight;
 import com.hypixel.hytale.server.core.asset.type.entityeffect.config.EntityEffect;
 import com.hypixel.hytale.server.core.asset.type.entityeffect.config.OverlapBehavior;
 import com.hypixel.hytale.server.core.entity.effect.ActiveEntityEffect;
@@ -42,6 +43,11 @@ import com.ziggfreed.common.stats.condition.Nearby;
  * leaves the effect to run out on its own within that time. One that already wears it with no end (their own held
  * effect) is left alone. Bounded: one pass reaches at most {@code Max} (never past 32) within {@code Radius} (never
  * past 64), four times a second.
+ *
+ * <p><b>Senses and lights.</b> While a file is on, its {@code Sense} is kept up a pass more ({@link Senses#hold}) and
+ * its {@code Light} shines: the brightest of the holder's own on the holder, the brightest an aura carries on each ally
+ * it reached ({@link Lights#settle}, once a pass, also when no light is wanted, so the last one goes out). A file may
+ * name a sense or a light and no effect.
  */
 final class HeldEffects {
 
@@ -68,28 +74,49 @@ final class HeldEffects {
             @Nonnull FactorContext context, @Nonnull Instant now, long nanos) {
         List<HeldEffectAsset> files = HeldEffectConfig.getInstance().held();
         if (files.isEmpty()) {
+            Lights.settle(accessor, holder, null, List.of(), null, nanos);
             return;
         }
         Map<String, Times> times = TIMES.computeIfAbsent(holder, h -> new HashMap<>());
         Map<String, Boolean> wanted = new LinkedHashMap<>();
         Map<String, String> spelled = new LinkedHashMap<>();
+        ColorLight light = null;
+        ColorLight reachLight = null;
+        List<Ref<EntityStore>> lightReached = new ArrayList<>();
         for (HeldEffectAsset file : files) {
             String effect = file.effect();
-            if (effect == null) {
-                continue;
-            }
-            String key = effect.toLowerCase(Locale.ROOT);
-            spelled.putIfAbsent(key, effect);
             HeldEffectAsset.Reach reach = file.reach();
             List<Ref<EntityStore>> reached = new ArrayList<>();
             boolean on = on(accessor, holder, file, context, now, nanos, times, reached);
-            wanted.merge(key, on && (reach == null || reach.self()), Boolean::logicalOr);
-            if (on && reach != null) {
-                for (Ref<EntityStore> other : reached) {
-                    topUp(accessor, other, effect, holder);
+            if (effect != null) {
+                String key = effect.toLowerCase(Locale.ROOT);
+                spelled.putIfAbsent(key, effect);
+                wanted.merge(key, on && (reach == null || reach.self()), Boolean::logicalOr);
+                if (on && reach != null) {
+                    for (Ref<EntityStore> other : reached) {
+                        topUp(accessor, other, effect, holder);
+                    }
+                }
+            }
+            if (!on) {
+                continue;
+            }
+            if (file.sense() != null) {
+                Senses.hold(holder, file.sense(), nanos);
+            }
+            LightSpec spec = file.light();
+            if (spec != null) {
+                ColorLight shine = spec.light(Lights.radiusOf(spec, context));
+                if (reach == null || reach.self()) {
+                    light = brighter(light, shine);
+                }
+                if (reach != null && !reached.isEmpty()) {
+                    reachLight = brighter(reachLight, shine);
+                    lightReached.addAll(reached);
                 }
             }
         }
+        Lights.settle(accessor, holder, light, lightReached, reachLight, nanos);
         for (Map.Entry<String, Boolean> entry : wanted.entrySet()) {
             String effect = spelled.get(entry.getKey());
             Float remaining = NativeEffectUtil.remaining(accessor, holder, effect);
@@ -242,6 +269,15 @@ final class HeldEffects {
         } catch (Throwable t) {
             Procs.failed("an aura reaching another", t);
         }
+    }
+
+    /** The wider of two lights (the first on a tie); either may be null. Pure. */
+    @Nullable
+    static ColorLight brighter(@Nullable ColorLight a, @Nullable ColorLight b) {
+        if (a == null) {
+            return b;
+        }
+        return b == null || a.radius >= b.radius ? a : b;
     }
 
     private static long seconds(@Nullable FactorFormula formula, @Nonnull FactorContext context) {

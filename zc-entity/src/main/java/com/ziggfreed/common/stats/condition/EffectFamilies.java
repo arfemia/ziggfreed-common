@@ -57,9 +57,22 @@ public final class EffectFamilies {
 
     private static final AtomicBoolean BUILD_FAILURE_LOGGED = new AtomicBoolean();
 
-    /** One family's duration rule over an effect: the owner's stat (seconds added), the carrier's (percent off). */
+    /**
+     * One family's duration rule over an effect: the owner's stat (seconds added), the carrier's (percent off, and
+     * seconds off), the cut held to {@code cutCap} percent of the length.
+     */
     public record DurationRule(@Nonnull String family, @Nullable String addedBy, @Nullable String cutBy,
-            double cutCap) {
+            double cutCap, @Nullable String cutSecondsBy) {
+
+        /** A rule that cuts no seconds. */
+        public DurationRule(@Nonnull String family, @Nullable String addedBy, @Nullable String cutBy, double cutCap) {
+            this(family, addedBy, cutBy, cutCap, null);
+        }
+
+        /** Does the carrier's stat cut it at all, in percent or in seconds? */
+        public boolean cuts() {
+            return cutBy != null || cutSecondsBy != null;
+        }
     }
 
     /**
@@ -312,8 +325,10 @@ public final class EffectFamilies {
             BitSet bits = new BitSet(Math.max(0, end));
             EffectFamilyAsset family = families.get(entry.getKey());
             EffectFamilyAsset.Duration duration = family == null ? null : family.duration();
-            DurationRule rule = duration == null || (duration.addedBy() == null && duration.cutBy() == null) ? null
-                    : new DurationRule(entry.getKey(), duration.addedBy(), duration.cutBy(), duration.cutCap());
+            DurationRule rule = duration == null || (duration.addedBy() == null && duration.cutBy() == null
+                    && duration.cutSecondsBy() == null) ? null
+                    : new DurationRule(entry.getKey(), duration.addedBy(), duration.cutBy(), duration.cutCap(),
+                            duration.cutSecondsBy());
             int kind = kindOf(entry.getKey(), family);
             kindMask |= kind;
             for (String id : entry.getValue()) {

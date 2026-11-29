@@ -1,7 +1,9 @@
 package com.ziggfreed.common.proc;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.function.BiPredicate;
 import java.util.function.Predicate;
@@ -72,6 +74,8 @@ public final class ProcValidator {
     public static final String REACH_NOBODY = "REACH_NOBODY";
     public static final String MOMENT_ONLY = "MOMENT_ONLY";
     public static final String CONTROL_NO_KIND = "CONTROL_NO_KIND";
+    public static final String UNKNOWN_SENSE = "UNKNOWN_SENSE";
+    public static final String SENSE_SHOWS_NOTHING = "SENSE_SHOWS_NOTHING";
 
     /**
      * What the audit asks of the server: each answers whether an id is known here. {@code stat} asks of a stat read or
@@ -133,8 +137,11 @@ public final class ProcValidator {
                     id -> DamageCause.getAssetMap().getAsset(id) != null,
                     StatIndexCache::resolvesForWrite,
                     id -> EffectFamilies.controlKindMask(EntityEffect.getAssetMap().getIndex(id)) != 0);
-            return audit(ProcConfig.getInstance().all(), CounterConfig.getInstance().all(),
-                    HeldEffectConfig.getInstance().all(), vocabulary);
+            List<Finding> out = new ArrayList<>(audit(ProcConfig.getInstance().all(),
+                    CounterConfig.getInstance().all(), HeldEffectConfig.getInstance().all(), vocabulary));
+            out.addAll(auditSenses(ProcConfig.getInstance().all(), HeldEffectConfig.getInstance().all(),
+                    SenseConfig.getInstance().all()));
+            return out;
         } catch (Throwable t) {
             SafeLog.warn("[proc] the proc audit failed: " + t.getMessage(), t);
             return List.of();
@@ -164,7 +171,9 @@ public final class ProcValidator {
                 continue;
             }
             String id = entry.getKey();
-            if (file.effect() == null || !known.effect().test(file.effect())) {
+            // A file may carry a sense or a light and no effect; one that carries nothing names an unknown effect.
+            boolean effectless = file.effect() == null && (file.sense() != null || file.light() != null);
+            if (!effectless && (file.effect() == null || !known.effect().test(file.effect()))) {
                 out.add(Finding.error(DOMAIN, UNKNOWN_EFFECT, "held effect '" + id + "' names the effect '"
                         + file.effect() + "', which this server does not have", id));
             }
@@ -180,6 +189,48 @@ public final class ProcValidator {
         return out;
     }
 
+    /**
+     * The senses' half of the audit: every sense a live proc's {@code Sense} or a live held effect's {@code Sense} names
+     * must be a sense this server has (an unknown one would silently show nothing, an ERROR, as an unknown effect is),
+     * and every sense loaded must show something ({@code SENSE_SHOWS_NOTHING}, a WARNING). Pure.
+     */
+    @Nonnull
+    public static List<Finding> auditSenses(@Nonnull Map<String, ProcAsset> procs,
+            @Nonnull Map<String, HeldEffectAsset> held, @Nonnull Map<String, SenseAsset> senses) {
+        List<Finding> out = new ArrayList<>();
+        Map<String, SenseAsset> byId = new HashMap<>();
+        senses.forEach((id, sense) -> byId.put(id.toLowerCase(Locale.ROOT), sense));
+        for (Map.Entry<String, ProcAsset> entry : procs.entrySet()) {
+            ProcAsset proc = entry.getValue();
+            if (proc == null || proc.isAbstract() || !proc.isEnabled()) {
+                continue;
+            }
+            for (ProcAction action : proc.actions()) {
+                String sense = action.sense();
+                if (sense != null && !byId.containsKey(sense.toLowerCase(Locale.ROOT))) {
+                    out.add(Finding.error(DOMAIN, UNKNOWN_SENSE, "proc '" + entry.getKey() + "' casts the sense '"
+                            + sense + "', which this server does not have, so it shows nothing", entry.getKey()));
+                }
+            }
+        }
+        for (Map.Entry<String, HeldEffectAsset> entry : held.entrySet()) {
+            HeldEffectAsset file = entry.getValue();
+            String sense = file == null || file.isAbstract() || !file.isEnabled() ? null : file.sense();
+            if (sense != null && !byId.containsKey(sense.toLowerCase(Locale.ROOT))) {
+                out.add(Finding.error(DOMAIN, UNKNOWN_SENSE, "held effect '" + entry.getKey() + "' keeps up the sense '"
+                        + sense + "', which this server does not have, so it shows nothing", entry.getKey()));
+            }
+        }
+        for (Map.Entry<String, SenseAsset> entry : senses.entrySet()) {
+            SenseAsset sense = entry.getValue();
+            if (sense != null && !sense.isAbstract() && sense.isEnabled() && sense.show().isEmpty()) {
+                out.add(Finding.warning(DOMAIN, SENSE_SHOWS_NOTHING, "sense '" + entry.getKey() + "' names nothing in "
+                        + "its Show, so it shows nothing", entry.getKey()));
+            }
+        }
+        return out;
+    }
+
     private static void auditProc(@Nonnull String id, @Nonnull ProcAsset proc, @Nonnull Map<String, CounterAsset> counters,
             @Nonnull Vocabulary known, @Nonnull List<Finding> out) {
         ProcTrigger trigger = proc.trigger();
@@ -189,6 +240,14 @@ public final class ProcValidator {
         } else if (!trigger.struck() && (proc.like() != null || (proc.hit() != null && !proc.hit().isEmpty()))) {
             out.add(Finding.warning(DOMAIN, HIT_WITHOUT_HIT, "proc '" + id + "' asks something of a hit on "
                     + trigger.id() + ", a moment that carries none, so it never runs", id));
+        }
+        if (proc.hit() != null) {
+            for (String cause : proc.hit().causes()) {
+                if (!known.cause().test(cause)) {
+                    out.add(Finding.error(DOMAIN, UNKNOWN_CAUSE, "proc '" + id + "' asks for a hit of the damage cause '"
+                            + cause + "', which this server does not have, so it never runs", id));
+                }
+            }
         }
         if (proc.like() != null && !known.line().test(proc.like())) {
             out.add(Finding.warning(DOMAIN, LIKE_NO_LINE, "proc '" + id + "' follows the damage line of '"
@@ -337,9 +396,20 @@ public final class ProcValidator {
             out.add(Finding.warning(DOMAIN, BLOCK_ONLY, "proc '" + id + "' asks WouldBreakGuard on " + trigger.id()
                     + ", which is no block, so it never runs", id));
         }
-        if (trigger != ProcTrigger.THROWN_LANDING && proc.thrown() != null) {
+        if (trigger != ProcTrigger.THROWN_LANDING && trigger != ProcTrigger.THROWN_IMPACT
+                && trigger != ProcTrigger.PROJECTILE_MISS && proc.thrown() != null) {
             out.add(Finding.warning(DOMAIN, MOMENT_ONLY, "proc '" + id + "' asks Thrown on " + trigger.id()
-                    + ", which only ThrownLanding reads, so it never runs", id));
+                    + ", which only ThrownLanding, ThrownImpact and ProjectileMiss read, so it never runs", id));
+        }
+        if (!trigger.taken() && proc.ownHit() != null) {
+            out.add(Finding.warning(DOMAIN, MOMENT_ONLY, "proc '" + id + "' asks OwnHit on " + trigger.id()
+                    + ", which is no hit the holder takes, so it never runs", id));
+        }
+        if (trigger != ProcTrigger.PROJECTILE_MISS && !trigger.struck() && trigger != ProcTrigger.KILL
+                && proc.actions().stream().anyMatch(action -> action.giveBack() != null)) {
+            out.add(Finding.warning(DOMAIN, MOMENT_ONLY, "proc '" + id + "' writes GiveBack on " + trigger.id()
+                    + ", which carries no projectile's hit (a hit, a kill or a miss does), so it hands nothing back",
+                    id));
         }
         if (trigger != ProcTrigger.PROJECTILE_MISS && !proc.projectiles().isEmpty()) {
             out.add(Finding.warning(DOMAIN, MOMENT_ONLY, "proc '" + id + "' names Projectiles on " + trigger.id()
@@ -374,9 +444,19 @@ public final class ProcValidator {
                         + "LeavePercent, so it lowers nothing", id));
             }
         }
-        if (trigger != null && trigger != ProcTrigger.BLOCKED && action.guardCost() != null) {
-            out.add(Finding.warning(DOMAIN, BLOCK_ONLY, "proc '" + id + "' cuts a block's stamina cost (GuardCost) on "
-                    + trigger.id() + ", which is no block: it does nothing", id));
+        if (trigger != null && trigger != ProcTrigger.BLOCKED && trigger != ProcTrigger.GUARD_HIT
+                && action.guardCost() != null) {
+            out.add(Finding.warning(DOMAIN, BLOCK_ONLY, "proc '" + id + "' changes a block's stamina cost (GuardCost) "
+                    + "on " + trigger.id() + ", which is no block: it does nothing", id));
+        }
+        if (trigger == ProcTrigger.GUARD_HIT && action.guardCost() != null && action.guardCost().raise() == null) {
+            out.add(Finding.warning(DOMAIN, BLOCK_ONLY, "proc '" + id + "' has a GuardCost with no Raise on GuardHit, "
+                    + "where only Raise counts: it does nothing", id));
+        }
+        if (trigger != null && !trigger.incoming() && action.takeShare() != null) {
+            out.add(Finding.warning(DOMAIN, COMING_ONLY, "proc '" + id + "' has a TakeShare on " + trigger.id()
+                    + ", which is no coming hit (only HitIncoming and AllyHitIncoming carry one): it does nothing",
+                    id));
         }
         boolean costed = trigger == ProcTrigger.BLOCKED || trigger == ProcTrigger.CAST || trigger == ProcTrigger.DODGE;
         if (trigger != null && !costed && ((action.changeStat() != null && action.changeStat().byCost())

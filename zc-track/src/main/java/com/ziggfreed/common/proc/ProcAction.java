@@ -13,6 +13,7 @@ import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.hypixel.hytale.codec.codecs.array.ArrayCodec;
 import com.hypixel.hytale.server.core.asset.type.entityeffect.config.EntityEffect;
 import com.hypixel.hytale.server.core.asset.type.entityeffect.config.OverlapBehavior;
+import com.hypixel.hytale.server.core.asset.type.item.config.Item;
 import com.hypixel.hytale.server.core.modules.entity.condition.Condition;
 import com.hypixel.hytale.server.core.modules.entity.damage.DamageCause;
 import com.hypixel.hytale.server.core.modules.entitystats.asset.EntityStatType;
@@ -20,6 +21,7 @@ import com.hypixel.hytale.server.core.modules.interaction.interaction.config.Roo
 import com.ziggfreed.common.asset.EditorDataSets;
 import com.ziggfreed.common.asset.EditorSchema;
 import com.ziggfreed.common.factor.FactorFormula;
+import com.ziggfreed.common.loot.LootRef;
 
 /**
  * One entry of a proc's {@code Actions}: one or more of its groups, run in a fixed order: the groups on the moment
@@ -50,6 +52,8 @@ import com.ziggfreed.common.factor.FactorFormula;
 public final class ProcAction {
 
     @Nullable protected Area area;
+    @Nullable protected String sense;
+    @Nullable protected LightSpec light;
     @Nullable protected ApplyEffect applyEffect;
     @Nullable protected RemoveEffect removeEffect;
     @Nullable protected ChangeStat changeStat;
@@ -65,6 +69,14 @@ public final class ProcAction {
     @Nullable protected Reflect reflect;
     @Nullable protected Strike strike;
     @Nullable protected ReturnThrown returnThrown;
+    @Nullable protected GiveBack giveBack;
+    @Nullable protected DropLoot dropLoot;
+    @Nullable protected Lapse delayAttack;
+    @Nullable protected Lapse forget;
+    @Nullable protected Boolean turn;
+    @Nullable protected TakeShare takeShare;
+    @Nullable protected Ground ground;
+    @Nullable protected GatherShape gatherShape;
 
     public static final BuilderCodec<ProcAction> CODEC = BuilderCodec.builder(ProcAction.class, ProcAction::new)
             .appendInherited(new KeyedCodec<>("Area", Area.CODEC, false),
@@ -72,6 +84,17 @@ public final class ProcAction {
             .documentation("Aim this entry's target groups at every foe (or, with Allies, every ally) in reach, "
                     + "each in turn, instead of the moment's one target. Its OnSelf groups and its Counter still run "
                     + "once. The moment's target alone when unauthored.").add()
+            .appendInherited(new KeyedCodec<>("Sense", Codec.STRING, false),
+                    (o, v) -> o.sense = v, o -> o.sense, (o, p) -> o.sense = p.sense)
+            .metadata(EditorSchema.assetRef(SenseAsset.class))
+            .documentation("Cast a sense (Server/ZiggfreedCommon/Senses) for its Seconds: what it shows is marked to "
+                    + "the holder alone (and their allies near, with its Party), the moment's target among it when it "
+                    + "shows the Target. Runs once an entry, whatever its Area.").add()
+            .appendInherited(new KeyedCodec<>("Light", LightSpec.CODEC, false),
+                    (o, v) -> o.light = v, o -> o.light, (o, p) -> o.light = p.light)
+            .documentation("Set a light at a point for its Seconds (the engine's own dynamic light, as a dropped "
+                    + "torch carries): where a missed projectile landed, else the target's spot with OnTarget, else "
+                    + "the holder's feet. Runs once an entry.").add()
             .appendInherited(new KeyedCodec<>("RemoveEffect", RemoveEffect.CODEC, false),
                     (o, v) -> o.removeEffect = v, o -> o.removeEffect, (o, p) -> o.removeEffect = p.removeEffect)
             .documentation("Take effects off: named ones, or ones of named effect families. Runs first.").add()
@@ -149,12 +172,60 @@ public final class ProcAction {
                     + "hand; into their inventory as a pickup goes, at their feet when it is full. Nothing for a throw "
                     + "that spent no item (one that keeps it in hand), and nothing once they died, left or changed "
                     + "worlds.").add()
+            .appendInherited(new KeyedCodec<>("GiveBack", GiveBack.CODEC, false),
+                    (o, v) -> o.giveBack = v, o -> o.giveBack, (o, p) -> o.giveBack = p.giveBack)
+            .documentation("Hand the holder back one of what the throw behind the moment's projectile spent: the "
+                    + "arrow their bow loaded, the bomb or spear thrown from their hand. Read off a hit or a crit a "
+                    + "projectile of theirs dealt, a kill its hit or blast landed, or a miss (where the projectile "
+                    + "lying there is taken away too). Runs first.").add()
+            .appendInherited(new KeyedCodec<>("DropLoot", DropLoot.CODEC, false),
+                    (o, v) -> o.dropLoot = v, o -> o.dropLoot, (o, p) -> o.dropLoot = p.dropLoot)
+            .documentation("Roll a loot table for the holder and drop what it gives on the ground: where a missed "
+                    + "projectile landed, else at the target (OnSelf: at the holder). Runs first.").add()
+            .appendInherited(new KeyedCodec<>("DelayAttack", Lapse.CODEC, false),
+                    (o, v) -> o.delayAttack = v, o -> o.delayAttack, (o, p) -> o.delayAttack = p.delayAttack)
+            .documentation("The target creature's next attack waits its Seconds longer (the engine's own pause "
+                    + "between attacks, set once it is free, never cutting short what it does now), unless its rules "
+                    + "refuse an Interrupt (asked as a talent's unless the entry writes ByTalent false). A player has "
+                    + "no attack pause and is passed over.").add()
+            .appendInherited(new KeyedCodec<>("Forget", Lapse.CODEC, false),
+                    (o, v) -> o.forget = v, o -> o.forget, (o, p) -> o.forget = p.forget)
+            .documentation("The target creature loses track of the holder for its Seconds: it ignores and forgets "
+                    + "them alone, so its other foes still stand, and may find them again once the time is up. A "
+                    + "Decoy to its rules, asked as a talent's unless the entry writes ByTalent false.").add()
+            .appendInherited(new KeyedCodec<>("Turn", Codec.BOOLEAN, false),
+                    (o, v) -> o.turn = v, o -> o.turn, (o, p) -> o.turn = p.turn)
+            .metadata(EditorSchema.defaultValue(false))
+            .documentation("True: the target is spun to face straight away from the holder, its body and head at "
+                    + "once, unless its rules refuse a Push (asked as a talent's unless the entry writes ByTalent "
+                    + "false). A creature turns back on its own as it fights, so pair it with a stagger for a "
+                    + "lasting opening. False when unauthored.").add()
+            .appendInherited(new KeyedCodec<>("TakeShare", TakeShare.CODEC, false),
+                    (o, v) -> o.takeShare = v, o -> o.takeShare, (o, p) -> o.takeShare = p.takeShare)
+            .documentation("For AllyHitIncoming and HitIncoming: the holder takes the Share of the coming hit "
+                    + "themselves, as a hit of its own damage type from whoever dealt it, through the engine's own "
+                    + "damage, so their armor, resistances and death all hold (pair it with a Soak of the same Share "
+                    + "to move that share off the ally). Never on the holder's own coming hit's share twice.").add()
+            .appendInherited(new KeyedCodec<>("Ground", Ground.CODEC, false),
+                    (o, v) -> o.ground = v, o -> o.ground, (o, p) -> o.ground = p.ground)
+            .documentation("Place a ground zone, mine or trap (zc-effects' ZigPlaceGround, a DeployableSpawner) "
+                    + "owned by the holder: where a missed projectile came to rest, else where the blast behind the "
+                    + "moment's hit went off, else at the target (OnSelf: at the holder). Runs once an entry.").add()
+            .appendInherited(new KeyedCodec<>("GatherShape", GatherShape.CODEC, false),
+                    (o, v) -> o.gatherShape = v, o -> o.gatherShape, (o, p) -> o.gatherShape = p.gatherShape)
+            .documentation("Run a Step gather shape (zc-world's Server/ZiggfreedCommon/GatherShapes, its On Step) "
+                    + "for the holder at the same point a Ground goes down: every block through the engine's own "
+                    + "break with the holder, so a claim refuses and the break pays as a hand break. Runs once an "
+                    + "entry.").add()
             .build();
 
     public ProcAction() {
     }
 
     @Nullable public Area area() { return area; }
+    /** The sense this entry casts, by id, or null. */
+    @Nullable public String sense() { return sense == null || sense.isBlank() ? null : sense.trim(); }
+    @Nullable public LightSpec light() { return light; }
     @Nullable public ApplyEffect applyEffect() { return applyEffect; }
     @Nullable public RemoveEffect removeEffect() { return removeEffect; }
     @Nullable public ChangeStat changeStat() { return changeStat; }
@@ -171,12 +242,142 @@ public final class ProcAction {
     @Nullable public Reflect reflect() { return reflect; }
     @Nullable public Strike strike() { return strike; }
     @Nullable public ReturnThrown returnThrown() { return returnThrown; }
+    @Nullable public GiveBack giveBack() { return giveBack; }
+    @Nullable public DropLoot dropLoot() { return dropLoot; }
+    @Nullable public Lapse delayAttack() { return delayAttack; }
+    @Nullable public Lapse forget() { return forget; }
+    public boolean turn() { return Boolean.TRUE.equals(turn); }
+    @Nullable public TakeShare takeShare() { return takeShare; }
+    @Nullable public Ground ground() { return ground; }
+    @Nullable public GatherShape gatherShape() { return gatherShape; }
 
     /** Does it name no group at all (an Area alone does nothing)? */
     public boolean isEmpty() {
-        return applyEffect == null && removeEffect == null && changeStat == null && counter == null
+        return sense() == null && light == null
+                && applyEffect == null && removeEffect == null && changeStat == null && counter == null
                 && push == null && taunt == null && !breakGuard() && runInteraction == null && heal == null
-                && soak == null && guardCost == null && reflect == null && strike == null && returnThrown == null;
+                && soak == null && guardCost == null && reflect == null && strike == null && returnThrown == null
+                && giveBack == null && dropLoot == null && delayAttack == null && forget == null && !turn()
+                && takeShare == null && (ground == null || ground.spawner() == null)
+                && (gatherShape == null || gatherShape.shape() == null);
+    }
+
+    /**
+     * The GatherShape group: a Step gather shape run for the holder (zc-world's {@code GatherShapes.runStep}, the
+     * {@code ZigGatherShape} step's one run, so every block goes through the engine's break with the holder) at the
+     * point a {@link Ground} would go down.
+     */
+    public static final class GatherShape {
+
+        @Nullable protected String shape;
+        @Nullable protected Boolean onSelf;
+
+        public static final BuilderCodec<GatherShape> CODEC = BuilderCodec.builder(GatherShape.class,
+                        GatherShape::new)
+                .appendInherited(new KeyedCodec<>("Shape", Codec.STRING, false),
+                        (o, v) -> o.shape = v, o -> o.shape, (o, p) -> o.shape = p.shape)
+                .documentation("The gather shape run, by id (one whose On is Step). Nothing when unauthored.").add()
+                .appendInherited(new KeyedCodec<>("OnSelf", Codec.BOOLEAN, false),
+                        (o, v) -> o.onSelf = v, o -> o.onSelf, (o, p) -> o.onSelf = p.onSelf)
+                .metadata(EditorSchema.defaultValue(false))
+                .documentation("True: it runs at the holder's feet, never at a landing, a blast or a target. False "
+                        + "when unauthored.").add()
+                .build();
+
+        public GatherShape() {
+        }
+
+        /** The shape named, or null. */
+        @Nullable
+        public String shape() {
+            return shape == null || shape.isBlank() ? null : shape.trim();
+        }
+
+        public boolean onSelf() {
+            return Boolean.TRUE.equals(onSelf);
+        }
+    }
+
+    /**
+     * The Ground group: a ground zone, mine or trap placed for the holder (zc-effects' {@code GroundZones.place}, the
+     * {@code ZigPlaceGround} step's one placing, so the zone's own {@code Requires}, {@code Holder}, cap and life all
+     * hold), where the projectile of a ProjectileMiss came to rest, else where the blast behind the moment's hit went
+     * off, else where the moment's target stands, or the holder with {@code OnSelf}.
+     */
+    public static final class Ground {
+
+        @Nullable protected String spawner;
+        @Nullable protected Boolean onSelf;
+
+        public static final BuilderCodec<Ground> CODEC = BuilderCodec.builder(Ground.class, Ground::new)
+                .appendInherited(new KeyedCodec<>("Spawner", Codec.STRING, false),
+                        (o, v) -> o.spawner = v, o -> o.spawner, (o, p) -> o.spawner = p.spawner)
+                .documentation("The DeployableSpawner placed (Server/DeployableSpawners), by id: usually one whose "
+                        + "Config is ZigGround, a ground zone of CommonLib's. Nothing when unauthored.").add()
+                .appendInherited(new KeyedCodec<>("OnSelf", Codec.BOOLEAN, false),
+                        (o, v) -> o.onSelf = v, o -> o.onSelf, (o, p) -> o.onSelf = p.onSelf)
+                .metadata(EditorSchema.defaultValue(false))
+                .documentation("True: it goes down at the holder's feet, never at a landing, a blast or a target. "
+                        + "False when unauthored.").add()
+                .build();
+
+        public Ground() {
+        }
+
+        /** The spawner named, or null. */
+        @Nullable
+        public String spawner() {
+            return spawner == null || spawner.isBlank() ? null : spawner.trim();
+        }
+
+        public boolean onSelf() {
+            return Boolean.TRUE.equals(onSelf);
+        }
+    }
+
+    /** A {@code DelayAttack} or {@code Forget} group: how long it lasts. */
+    public static final class Lapse {
+
+        /** The seconds unless written. */
+        public static final double DEFAULT_SECONDS = 2.0;
+
+        @Nullable protected FactorFormula seconds;
+
+        public static final BuilderCodec<Lapse> CODEC = BuilderCodec.builder(Lapse.class, Lapse::new)
+                .appendInherited(new KeyedCodec<>("Seconds", FactorFormula.codec(EditorDataSets.FACTORS), false),
+                        (o, v) -> o.seconds = v, o -> o.seconds, (o, p) -> o.seconds = p.seconds)
+                .documentation("How long it lasts, a formula (never scaled by the proc's strength). 2 when "
+                        + "unauthored.").add()
+                .build();
+
+        public Lapse() {
+        }
+
+        @Nullable
+        public FactorFormula seconds() {
+            return seconds;
+        }
+    }
+
+    /** The TakeShare group: the share of a coming hit the holder takes on themselves. */
+    public static final class TakeShare {
+
+        @Nullable protected FactorFormula share;
+
+        public static final BuilderCodec<TakeShare> CODEC = BuilderCodec.builder(TakeShare.class, TakeShare::new)
+                .appendInherited(new KeyedCodec<>("Share", FactorFormula.codec(EditorDataSets.FACTORS), false),
+                        (o, v) -> o.share = v, o -> o.share, (o, p) -> o.share = p.share)
+                .documentation("The share of the coming hit the holder takes, a formula (0.1 is a tenth), never "
+                        + "past 1 and never scaled by the proc's strength. Nothing when unauthored.").add()
+                .build();
+
+        public TakeShare() {
+        }
+
+        @Nullable
+        public FactorFormula share() {
+            return share;
+        }
     }
 
     /**
@@ -404,17 +605,29 @@ public final class ProcAction {
         }
     }
 
-    /** The GuardCost group: the share of a block's stamina cost the holder's guard is spared. */
+    /**
+     * The GuardCost group: on Blocked, the share of a block's stamina cost the holder's guard is spared; on GuardHit,
+     * the share more the foe's guard pays for the holder's blocked hit.
+     */
     public static final class GuardCost {
 
+        /** The most a Raise adds, as a share of the guard's own cost (3: four times the drain). */
+        public static final double MAX_RAISE = 3.0;
+
         @Nullable protected FactorFormula cut;
+        @Nullable protected FactorFormula raise;
 
         public static final BuilderCodec<GuardCost> CODEC = BuilderCodec.builder(GuardCost.class, GuardCost::new)
                 .appendInherited(new KeyedCodec<>("Cut", FactorFormula.codec(EditorDataSets.FACTORS), false),
                         (o, v) -> o.cut = v, o -> o.cut, (o, p) -> o.cut = p.cut)
-                .documentation("The share of the block's stamina cost taken off, a formula held to [0, 1] (1: the "
-                        + "block costs nothing, so it can never break the guard). Never scaled by the proc's "
-                        + "strength. 1 when unauthored.").add()
+                .documentation("For Blocked: the share of the block's stamina cost taken off, a formula held to "
+                        + "[0, 1] (1: the block costs nothing, so it can never break the guard). Never scaled by the "
+                        + "proc's strength. 1 when unauthored and no Raise is written.").add()
+                .appendInherited(new KeyedCodec<>("Raise", FactorFormula.codec(EditorDataSets.FACTORS), false),
+                        (o, v) -> o.raise = v, o -> o.raise, (o, p) -> o.raise = p.raise)
+                .documentation("For GuardHit: the share more stamina the foe's guard pays for the holder's blocked "
+                        + "hit, a formula held to [0, 3] (0.1: a tenth more, so it breaks sooner). Never scaled by the "
+                        + "proc's strength. Nothing when unauthored.").add()
                 .build();
 
         public GuardCost() {
@@ -423,6 +636,11 @@ public final class ProcAction {
         @Nullable
         public FactorFormula cut() {
             return cut;
+        }
+
+        @Nullable
+        public FactorFormula raise() {
+            return raise;
         }
     }
 
@@ -668,6 +886,83 @@ public final class ProcAction {
         @Nullable
         public FactorFormula delay() {
             return delay;
+        }
+    }
+
+    /**
+     * The GiveBack group: the holder gets back one of what the throw behind the moment's projectile spent, read off a
+     * hit, a crit, a hit taken or blocked (the moment's own hit), a kill (its killing blow, a blast included) or a miss:
+     * the item thrown from their hand when the throw took it (a bomb, a spear, its durability and metadata kept), else
+     * what their launcher loaded from elsewhere in the bag (the arrow a bow's draw took), once per projectile, never
+     * sooner than half a second after the moment ({@code Delay}, so the throw's own spend is in), into their inventory
+     * the way a picked-up item goes, with the game's own pickup notice, at their feet when it is full; on a miss the
+     * projectile still lying where it landed is taken out of the world. A projectile no throw of the holder's spent on
+     * (a creature's arrow, a shot in creative) hands back {@code Item} when written, else nothing. Nothing comes back
+     * to a holder who died, left or changed worlds before the wait ends.
+     */
+    public static final class GiveBack {
+
+        @Nullable protected FactorFormula delay;
+        @Nullable protected String item;
+
+        public static final BuilderCodec<GiveBack> CODEC = BuilderCodec.builder(GiveBack.class, GiveBack::new)
+                .appendInherited(new KeyedCodec<>("Delay", FactorFormula.codec(EditorDataSets.FACTORS), false),
+                        (o, v) -> o.delay = v, o -> o.delay, (o, p) -> o.delay = p.delay)
+                .documentation("The seconds from the moment before the item comes back, a formula, never under half "
+                        + "a second (a throw's own spend lands just after it). Half a second when unauthored.").add()
+                .appendInherited(new KeyedCodec<>("Item", Codec.STRING, false),
+                        (o, v) -> o.item = v, o -> o.item, (o, p) -> o.item = p.item)
+                .metadata(EditorSchema.assetRef(Item.class))
+                .documentation("An item id handed back, one of it, for a projectile no throw of the holder's spent on "
+                        + "(a creature's arrow caught on a shield). Nothing then when unauthored.").add()
+                .build();
+
+        public GiveBack() {
+        }
+
+        @Nullable
+        public FactorFormula delay() {
+            return delay;
+        }
+
+        @Nullable
+        public String item() {
+            return item == null || item.isBlank() ? null : item.trim();
+        }
+    }
+
+    /**
+     * The DropLoot group: a loot table rolled for the holder (their gates and factors, the table's own odds), what it
+     * gives dropped on the ground as one pile: where the projectile of a ProjectileMiss landed, else where the
+     * moment's target stands, or the holder with {@code OnSelf}. A moment with nowhere to drop it drops nothing.
+     */
+    public static final class DropLoot {
+
+        @Nullable protected LootRef loot;
+        @Nullable protected Boolean onSelf;
+
+        public static final BuilderCodec<DropLoot> CODEC = BuilderCodec.builder(DropLoot.class, DropLoot::new)
+                .appendInherited(new KeyedCodec<>("Loot", LootRef.CODEC, false),
+                        (o, v) -> o.loot = v, o -> o.loot, (o, p) -> o.loot = p.loot)
+                .documentation("What is rolled: loot table ids (Lootables) and inline Rolls, as everywhere a loot "
+                        + "reference is written. Nothing drops when unauthored.").add()
+                .appendInherited(new KeyedCodec<>("OnSelf", Codec.BOOLEAN, false),
+                        (o, v) -> o.onSelf = v, o -> o.onSelf, (o, p) -> o.onSelf = p.onSelf)
+                .metadata(EditorSchema.defaultValue(false))
+                .documentation("True: it drops at the holder's feet, never at a landing or a target. False when "
+                        + "unauthored.").add()
+                .build();
+
+        public DropLoot() {
+        }
+
+        @Nullable
+        public LootRef loot() {
+            return loot;
+        }
+
+        public boolean onSelf() {
+            return Boolean.TRUE.equals(onSelf);
         }
     }
 

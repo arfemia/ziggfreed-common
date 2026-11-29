@@ -1,0 +1,23 @@
+{
+  "$Comment": "The in-game screen for duels, on the owner menu (/zigadmin): one row per kind of duel players can challenge each other to with /zigduel, each opening its switch and its numbers (how long it lasts, how far apart the two may stand, the health the beaten one keeps), saved straight into mods/ziggfreedcommon/duels.json under that id, beside the value it has without your file. Who may challenge with it and which hits count stay in its file. Every word is a key of ziggfreedcommon.duel.lang. Retune this screen (its place on the menu) in mods/ziggfreedcommon/owner-forms.json under the id Duels.",
+  "Title": "ziggfreedcommon.duel.form.title",
+  "Description": "ziggfreedcommon.duel.form.desc",
+  "Icon": "Weapon_Sword_Iron",
+  "Section": "ziggfreedcommon",
+  "Order": 94,
+  "File": "ziggfreedcommon/duels.json",
+  "Entries": {
+    "Remove": false
+  },
+  "Sections": [
+    {
+      "Note": "ziggfreedcommon.duel.form.note",
+      "Fields": [
+        { "Path": "Enabled", "Kind": "Switch", "Label": "ziggfreedcommon.duel.form.on", "Hint": "ziggfreedcommon.duel.form.on.hint" },
+        { "Path": "Seconds", "Kind": "Number", "Label": "ziggfreedcommon.duel.form.seconds", "Hint": "ziggfreedcommon.duel.form.seconds.hint", "Min": 10, "Max": 3600 },
+        { "Path": "Reach", "Kind": "Number", "Label": "ziggfreedcommon.duel.form.reach", "Hint": "ziggfreedcommon.duel.form.reach.hint", "Min": 4, "Max": 256 },
+        { "Path": "Leave", "Kind": "Number", "Label": "ziggfreedcommon.duel.form.leave", "Hint": "ziggfreedcommon.duel.form.leave.hint", "Min": 1 }
+      ]
+    }
+  ]
+}

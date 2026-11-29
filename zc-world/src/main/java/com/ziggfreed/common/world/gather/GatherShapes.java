@@ -16,6 +16,8 @@ import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.protocol.GameMode;
 import com.hypixel.hytale.protocol.InteractionType;
 import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType;
+import com.hypixel.hytale.server.core.asset.type.item.config.Item;
+import com.hypixel.hytale.server.core.asset.type.item.config.ItemTool;
 import com.hypixel.hytale.server.core.blocktype.component.BlockPhysics;
 import com.hypixel.hytale.server.core.entity.InteractionContext;
 import com.hypixel.hytale.server.core.entity.InteractionManager;
@@ -88,6 +90,84 @@ public final class GatherShapes {
             }
         }
         return false;
+    }
+
+    /**
+     * The tool a {@code BreakAs} shape lets {@code ref}'s hit on {@code blockId} at {@code pos} strike as, when what
+     * they hold cannot break it: the first named tool of the first starting shape (id order) able to break the block
+     * (any tool for a soft block, which a held weapon is refused), or null when no shape answers. World-thread only.
+     */
+    @Nullable
+    public static ItemTool breakAsFor(@Nonnull Store<EntityStore> store, @Nonnull Ref<EntityStore> ref,
+            @Nonnull String blockId, @Nullable Vector3i pos) {
+        List<GatherShapeAsset> shapes = GatherShapeConfig.getInstance().breakAsShapes();
+        BlockType type = shapes.isEmpty() || pos == null ? null : BlockType.getAssetMap().getAsset(blockId);
+        if (type == null) {
+            return null;
+        }
+        Moment moment = Moment.of(store, ref, blockId, pos, held(store, ref));
+        for (GatherShapeAsset shape : shapes) {
+            if (startsOn(shape, moment)) {
+                Item item = breakAsItem(shape, type);
+                if (item != null) {
+                    return item.getTool();
+                }
+            }
+        }
+        return null;
+    }
+
+    /** The first tool {@code shape} breaks as that can break {@code type}, or null. */
+    @Nullable
+    private static Item breakAsItem(@Nonnull GatherShapeAsset shape, @Nullable BlockType type) {
+        for (String id : shape.breakAs()) {
+            Item item = id == null || id.isBlank() ? null : Item.getAssetMap().getAsset(id);
+            if (item != null && ToolTier.breaksWith(item, type)) {
+                return item;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Run the {@code Step} shape {@code shapeId} for {@code ref} at {@code origin} (a chain's point: a blast, a slam),
+     * the first block the one there when the walk takes it: only its {@code Origin}'s {@code Crouching} and
+     * {@code EmptyHand} and its {@code Requires} are asked, then every block goes through the permission, break event
+     * and drop rules a shape's further blocks do. Answers how many blocks it set out to take (0 when the shape is not
+     * live or does not start). World-thread only, outside any system's tick.
+     */
+    public static int runStep(@Nonnull Store<EntityStore> store, @Nonnull Ref<EntityStore> ref, @Nonnull String shapeId,
+            @Nonnull Vector3i origin) {
+        GatherShapeAsset shape = GatherShapeConfig.getInstance().stepShape(shapeId);
+        World world = store.getExternalData().getWorld();
+        if (shape == null || world == null || !ref.isValid() || shape.shape() == null
+                || shape.shape().walk() == null) {
+            return 0;
+        }
+        SectionBlockCursor cursor = SectionBlockCursor.of(world);
+        int originIndex = cursor.blockId(origin.x, origin.y, origin.z);
+        BlockType originType = originIndex == BlockType.EMPTY_ID ? null : BlockType.getAssetMap().getAsset(originIndex);
+        Moment moment = Moment.of(store, ref, originType == null ? "Empty" : originType.getId(), origin,
+                held(store, ref));
+        GatherShapeAsset.Origin asked = shape.origin();
+        if (asked.crouching() != null && asked.crouching() != GatherReads.crouching(store, ref)) {
+            return 0;
+        }
+        if (asked.emptyHand() && moment.held() != null && !moment.held().isEmpty()) {
+            return 0;
+        }
+        if (!passes(shape.liveRequires(), moment.context())) {
+            return 0;
+        }
+        List<int[]> cells = new ArrayList<>();
+        if (cellTest(shape.shape(), moment, originIndex, cursor).takes(origin.x, origin.y, origin.z)) {
+            cells.add(new int[] {origin.x, origin.y, origin.z});
+        }
+        cells.addAll(cellsOf(shape, moment, originIndex, cursor));
+        if (!cells.isEmpty()) {
+            breakAll(moment, shape, cells);
+        }
+        return cells.size();
     }
 
     /**
@@ -178,6 +258,9 @@ public final class GatherShapes {
         }
         if (origin.own() && !ownedBy(moment.playerId(), moment.worldId(), moment.pos().x, moment.pos().y,
                 moment.pos().z)) {
+            return false;
+        }
+        if (origin.emptyHand() && moment.held() != null && !moment.held().isEmpty()) {
             return false;
         }
         return passes(shape.liveRequires(), moment.context());
@@ -347,7 +430,8 @@ public final class GatherShapes {
                 if (walk.aboveFeet()) {
                     minY = Math.max(minY, feetY(moment));
                 }
-                return ShapeWalks.area(o.x, o.y, o.z, radius, minY, o.y + walk.above(), max, takes);
+                ShapeWalks.Cells area = walk.round() ? ShapeWalks.within(o.x, o.y, o.z, radius, takes) : takes;
+                return ShapeWalks.area(o.x, o.y, o.z, radius, minY, o.y + walk.above(), max, area);
             }
             default:
                 return List.of();
@@ -399,6 +483,7 @@ public final class GatherShapes {
         int budget = costs ? (int) Math.max(0.0, Math.floor((held.getDurability() - 1.0) / wear)) : Integer.MAX_VALUE;
         boolean rows = shape.writesRows() && passes(shape.liveRows(), moment.context());
         boolean pickup = shape.pickup() && BlockInteractionUtils.isNaturalAction(ref, store);
+        boolean drops = shape.drops();
         ChunkStore chunks = world.getChunkStore();
         Store<ChunkStore> chunkStore = chunks.getStore();
         SectionBlockCursor cursor = SectionBlockCursor.of(world);
@@ -415,24 +500,31 @@ public final class GatherShapes {
                 int z = cell[2];
                 int id = cursor.blockId(x, y, z);
                 BlockType type = id == BlockType.EMPTY_ID ? null : BlockType.getAssetMap().getAsset(id);
-                boolean paid = costs && ToolTier.wears(type);
+                Ref<ChunkStore> section = type == null ? null : ChunkSections.at(chunks, x, y, z);
+                boolean isDeco = section != null && deco(chunkStore, section, x, y, z);
+                ToolTier.Drop drop = section == null ? null : ToolTier.dropFor(held, type, isDeco);
+                boolean asTool = false;
+                if (drop == null && section != null && shape.breakAs().length > 0) {
+                    // What the player holds cannot break it: the shape's own tools may, and they wear nothing.
+                    Item standIn = breakAsItem(shape, type);
+                    drop = standIn == null ? null : ToolTier.dropFor(standIn, type, isDeco);
+                    asTool = drop != null;
+                }
+                if (drop == null) {
+                    // Neither the held tool nor the shape's own could break this block by hand: it is left standing.
+                    continue;
+                }
+                boolean paid = costs && !asTool && ToolTier.wears(type);
                 if (paid && worn[0] >= budget) {
                     // The tool would break on the next block it pays for: the shape stops here.
                     break;
-                }
-                Ref<ChunkStore> section = type == null ? null : ChunkSections.at(chunks, x, y, z);
-                ToolTier.Drop drop = section == null ? null
-                        : ToolTier.dropFor(held, type, deco(chunkStore, section, x, y, z));
-                if (drop == null) {
-                    // The held tool could not break this block by hand: the shape leaves it standing.
-                    continue;
                 }
                 if (!BreakPermission.allowsBreaking(world, mode, type, x, y, z)) {
                     // Refused: the shape stops here, so a refusal is heard once, not once a cell.
                     break;
                 }
                 boolean spared = worldId != null && ledger.isSpared(worldId, x, y, z, type);
-                int quantity = spared || pickup ? 0 : drop.quantity();
+                int quantity = spared || pickup || !drops ? 0 : drop.quantity();
                 Vector3i pos = new Vector3i(x, y, z);
                 BlockHarvestUtils.performBlockBreak(pos, type, held, quantity, drop.itemId(), drop.dropListId(),
                         SetBlockSettings.NONE, ref, section, store, chunkStore);
@@ -442,7 +534,7 @@ public final class GatherShapes {
                 }
                 if (spared) {
                     ledger.clearSpared(worldId, x, y, z);
-                } else if (pickup) {
+                } else if (pickup && drops) {
                     pickUp(store, ref, type, drop, pos);
                 }
                 if (paid) {

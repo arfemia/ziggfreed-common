@@ -227,8 +227,8 @@ public final class ProcAsset implements JsonAssetWithMap<String, DefaultAssetMap
     }
 
     /**
-     * The Thrown group: where a ThrownLanding's creature came down. Each leaf asks one thing of the landing, true
-     * only, false only, or either when unauthored.
+     * The Thrown group: where a ThrownLanding's creature came down, or what a ThrownImpact's creature struck. Each leaf
+     * asks one thing of it, true only, false only, or either when unauthored.
      */
     public static final class Thrown {
 
@@ -239,12 +239,13 @@ public final class ProcAsset implements JsonAssetWithMap<String, DefaultAssetMap
                 .appendInherited(new KeyedCodec<>("OnCreature", Codec.BOOLEAN, false),
                         (o, v) -> o.onCreature = v, o -> o.onCreature, (o, p) -> o.onCreature = p.onCreature)
                 .documentation("True: only a creature that came down on another (one standing where it landed, "
-                        + "never the holder; reach it with an Area around the Target that skips it). False: only one "
-                        + "that did not. Either when unauthored.").add()
+                        + "never the holder; reach it with an Area around the Target that skips it), or on a "
+                        + "ThrownImpact one that slammed into another creature. False: only one that did not (on a "
+                        + "ThrownImpact, one that slammed into a wall). Either when unauthored.").add()
                 .appendInherited(new KeyedCodec<>("InWater", Codec.BOOLEAN, false),
                         (o, v) -> o.inWater = v, o -> o.inWater, (o, p) -> o.inWater = p.inWater)
-                .documentation("True: only a creature that came down in water. False: only one that landed dry. "
-                        + "Either when unauthored.").add()
+                .documentation("True: only a creature (or, on ProjectileMiss, a projectile) that came down in water. "
+                        + "False: only one that landed dry. Either when unauthored.").add()
                 .build();
 
         public Thrown() {
@@ -286,6 +287,7 @@ public final class ProcAsset implements JsonAssetWithMap<String, DefaultAssetMap
     @Nullable protected Boolean wouldBreakGuard;
     @Nullable protected Thrown thrown;
     @Nullable protected String[] projectiles;
+    @Nullable protected Boolean ownHit;
     @Nullable protected FactorFormula chance;
     @Nullable protected FactorFormula strength;
     @Nullable protected Cooldown cooldown;
@@ -382,12 +384,22 @@ public final class ProcAsset implements JsonAssetWithMap<String, DefaultAssetMap
             .appendInherited(new KeyedCodec<>("Thrown", Thrown.CODEC, false),
                     (a, v) -> a.thrown = v, a -> a.thrown, (a, p) -> a.thrown = p.thrown)
             .documentation("For ThrownLanding: where the creature came down (on another creature, in water); "
-                    + "MinAmount asks how far it dropped. Anywhere when unauthored.").add()
+                    + "MinAmount asks how far it dropped. For ProjectileMiss: InWater asks whether the projectile "
+                    + "landed in water (a fluid whose id holds Water, at the block it came to rest or burst in), and a "
+                    + "miss never came down on a creature. For ThrownImpact: what the creature slammed into (another "
+                    + "creature or a wall, OnCreature); MinAmount asks how fast. Anywhere when unauthored.").add()
             .appendInherited(new KeyedCodec<>("Projectiles", Codec.STRING_ARRAY, false),
                     (a, v) -> a.projectiles = v, a -> a.projectiles, (a, p) -> a.projectiles = p.projectiles)
             .documentation("For ProjectileMiss: the projectiles that count, by their asset id, any case, a * "
-                    + "matching any run of letters (Spear_* for every thrown spear). Every projectile when "
-                    + "unauthored.").add()
+                    + "matching any run of letters (Spear_* for every thrown spear). A projectile a Projectile "
+                    + "interaction spawned (a bomb) answers to the id of the item it was thrown from (Weapon_Bomb*), "
+                    + "the engine keeping no other name on it. Every projectile when unauthored.").add()
+            .appendInherited(new KeyedCodec<>("OwnHit", Codec.BOOLEAN, false),
+                    (a, v) -> a.ownHit = v, a -> a.ownHit, (a, p) -> a.ownHit = p.ownHit)
+            .documentation("For a hit the holder takes: true only a hit they dealt themselves (their own blast or "
+                    + "fire, which reaches them only while they wear an effect tagged ZigOwnHits or the world's PvP is "
+                    + "on, and only HitIncoming hears it), false only one someone or something else dealt. Either "
+                    + "when unauthored.").add()
             .appendInherited(new KeyedCodec<>("Chance", FactorFormula.codec(EditorDataSets.FACTORS), false),
                     (a, v) -> a.chance = v, a -> a.chance, (a, p) -> a.chance = p.chance)
             .documentation("The percent chance it runs when everything else holds, a formula (25 is one time in "
@@ -593,6 +605,12 @@ public final class ProcAsset implements JsonAssetWithMap<String, DefaultAssetMap
     @Nonnull
     public List<String> projectiles() {
         return ProcAction.trimmed(projectiles);
+    }
+
+    /** The OwnHit ask: true only a hit the holder dealt themselves, false only another's, null either. */
+    @Nullable
+    public Boolean ownHit() {
+        return ownHit;
     }
 
     /**

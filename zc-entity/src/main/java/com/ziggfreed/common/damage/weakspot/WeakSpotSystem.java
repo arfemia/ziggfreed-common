@@ -34,6 +34,7 @@ import com.hypixel.hytale.server.core.modules.entitystats.asset.DefaultEntitySta
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.damage.onhit.HitWords;
 import com.ziggfreed.common.stats.condition.BoundGrants;
+import com.ziggfreed.common.stats.condition.Nearby;
 import com.ziggfreed.common.stats.damage.NativeOutgoing;
 import com.ziggfreed.common.stats.damage.TypedDamageBonusSystem;
 import com.ziggfreed.common.stats.damage.TypedDamageBonuses;
@@ -330,6 +331,13 @@ public final class WeakSpotSystem extends DamageEventSystem {
                 found |= BACK;
                 weak = true;
             }
+        }
+        // The unaware way: an attacker wearing a ZigWeakSpot_Unaware effect strikes a creature busy with someone else
+        // (or with no one) as from behind, whatever side they strike it from.
+        if ((found & BACK) == 0 && (!weak || ways.back() > 0.0) && settings.backstabEnabled()
+                && WeakSpotWindows.unawareOn(store, attacker) && Nearby.unaware(store, target, attacker)) {
+            found |= BACK;
+            weak = true;
         }
         if ((!weak || ways.head() > 0.0) && targetAt != null && settings.headEnabled()
                 && inHead(store, damage, target, targetAt, settings.headMargin())) {

@@ -1,0 +1,29 @@
+{
+  "$Comment": "The game's own Block_Break (a hand's or a tool's swing on a block) with its BreakBlock step written as CommonLib's ZigBreakBlock: the game's step exactly, which also lets a gather shape's BreakAs name a tool the swing strikes as when the hand cannot break the block (bare fists that break like a pick). Keep it in step with the game's file.",
+  "Type": "UseBlock",
+  "Failed": {
+    "Type": "ZigBreakBlock",
+    "UseLatestTarget": true,
+    "Next": {
+      "Type": "Serial",
+      "Interactions": [
+        "Trigger_Explosion_State_Generic",
+        {
+          "Type": "Replace",
+          "Var": "Block_Hit_Camera_Effects",
+          "DefaultOk": true,
+          "DefaultValue": {
+            "Interactions": [
+              {
+                "Type": "Simple",
+                "Effects": {
+                  "CameraEffect": "Unarmed_Block_Impact"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

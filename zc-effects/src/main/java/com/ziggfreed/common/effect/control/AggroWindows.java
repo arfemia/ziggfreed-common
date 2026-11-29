@@ -39,7 +39,8 @@ public final class AggroWindows implements Resource<EntityStore> {
      * the taunter is hostile or neutral, as an area taunt asks) is recorded by the sweep, and only a pin it took
      * makes the attitude provider answer hostile, so a friendly creature the holder struck never turns on them. Its
      * kind of control (a taunt, or a decoy's draw) is what the creature's rules are asked of each sweep: a creature
-     * that comes to shrug it is let go and the pin ends.
+     * that comes to shrug it is let go and the pin ends. A forgetting pin ({@link AggroControl#forgetOne}) is the
+     * other way round: for its time the creature ignores the one it names and forgets it every sweep.
      */
     static final class Pin {
 
@@ -47,14 +48,26 @@ public final class AggroWindows implements Resource<EntityStore> {
         @Nonnull private final Ref<EntityStore> taunter;
         private final long endsAtNanos;
         @Nonnull private final ControlKind kind;
+        private final boolean ignores;
         private boolean taken;
 
         Pin(@Nonnull Ref<EntityStore> creature, @Nonnull Ref<EntityStore> taunter, long endsAtNanos,
                 @Nonnull ControlKind kind) {
+            this(creature, taunter, endsAtNanos, kind, false);
+        }
+
+        Pin(@Nonnull Ref<EntityStore> creature, @Nonnull Ref<EntityStore> taunter, long endsAtNanos,
+                @Nonnull ControlKind kind, boolean ignores) {
             this.creature = creature;
             this.taunter = taunter;
             this.endsAtNanos = endsAtNanos;
             this.kind = kind;
+            this.ignores = ignores;
+        }
+
+        /** Does the creature ignore and forget the one it names, rather than turn on it? */
+        boolean ignores() {
+            return ignores;
         }
 
         /** The kind of control the pin is (a taunt, a decoy's draw). */

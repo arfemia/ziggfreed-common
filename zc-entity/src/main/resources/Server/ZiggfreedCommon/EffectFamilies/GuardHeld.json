@@ -1,0 +1,4 @@
+{
+  "$Comment": "Effects that keep their wearer from raising a guard: while one is on, any guard it puts up comes straight down (zc-effects' guard hold, every tick, a creature's and a player's alike). Its kind of control is Interrupt, as a guard break's is, so a boss or an elite takes a talent's only where its rules let one land. CommonLib's Zig_Guard_Held is one; a mod's own joins by tagging its effect ZigEffectFamily GuardHeld.",
+  "Control": "Interrupt"
+}

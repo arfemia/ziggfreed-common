@@ -398,7 +398,7 @@ public final class ConditionalStats {
                 if (onSelf != null && onSelf != Nearby.Targets.same(healer, target)) {
                     continue;
                 }
-                if (!Nearby.allHold(accessor, target, asset.targetConditions(), now(accessor))) {
+                if (!HitTargets.allHoldAbout(accessor, target, healer, asset.targetConditions(), now(accessor))) {
                     continue;
                 }
                 sum += paid(reading);
@@ -509,7 +509,7 @@ public final class ConditionalStats {
             if (target == null || !target.isValid()) {
                 return false;
             }
-            if (!Nearby.allHold(accessor, target, conditions, now(accessor))) {
+            if (!HitTargets.allHoldAbout(accessor, target, attacker, conditions, now(accessor))) {
                 return false;
             }
         }

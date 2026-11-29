@@ -17,6 +17,12 @@ import com.ziggfreed.common.camera.CameraSequenceAsset;
 import com.ziggfreed.common.damage.HitTags;
 import com.ziggfreed.common.damage.weakspot.WeakSpotSettingsAsset;
 import com.ziggfreed.common.damage.weakspot.WeakSpotSettingsConfig;
+import com.ziggfreed.common.effect.ground.GroundZoneAsset;
+import com.ziggfreed.common.effect.ground.GroundZoneConfig;
+import com.ziggfreed.common.objectives.duel.DuelAsset;
+import com.ziggfreed.common.objectives.duel.DuelConfig;
+import com.ziggfreed.common.objectives.held.HeldUnlockAsset;
+import com.ziggfreed.common.objectives.held.HeldUnlockConfig;
 import com.ziggfreed.common.proc.CounterAsset;
 import com.ziggfreed.common.proc.CounterConfig;
 import com.ziggfreed.common.proc.HeldEffectAsset;
@@ -24,6 +30,8 @@ import com.ziggfreed.common.proc.HeldEffectConfig;
 import com.ziggfreed.common.proc.ProcAsset;
 import com.ziggfreed.common.proc.ProcConfig;
 import com.ziggfreed.common.proc.ProcOwnerLayers;
+import com.ziggfreed.common.proc.SenseAsset;
+import com.ziggfreed.common.proc.SenseConfig;
 import com.ziggfreed.common.stats.condition.ConditionalStatAsset;
 import com.ziggfreed.common.stats.condition.ConditionalStatConfig;
 import com.ziggfreed.common.stats.condition.ControlKindAsset;
@@ -1664,6 +1672,63 @@ public final class FrameworkAssetRegistrar {
                     ProcOwnerLayers.reloadHeldEffects();
                 });
 
+        // --- Senses (Pattern A) - what a proc's Sense action or a held effect's Sense shows one player alone (blocks,
+        //     creatures, items, a point), and how. The library ships none. No top-level Requires: the proc or held
+        //     effect running it carries the gate. Owner file mods/ziggfreedcommon/senses.json, re-read on this event. ---
+        AssetStoreRegistrar.registerStore(SenseAsset.class,
+                new DefaultAssetMap<String, SenseAsset>(), SenseAsset.TYPE_ROOT,
+                SenseAsset::getId, SenseAsset.CODEC, null);
+        plugin.getEventRegistry().register(LoadedAssetsEvent.class, SenseAsset.class,
+                (LoadedAssetsEvent<String, SenseAsset, DefaultAssetMap<String, SenseAsset>> ev) -> {
+                    SenseConfig.getInstance().mergePackLayer(AssetMergeAdapter.layer(ev.getAssetMap()));
+                    ProcOwnerLayers.reloadSenses();
+                });
+
+        // --- Ground zones (Pattern A) - what a ZigGround deployable does once placed: a field's effects on who
+        //     stands in it, a mine's burst and link, its owner's cap, its life, each a formula read off the owner as it
+        //     is placed. The library ships none. Files may carry a top-level Requires, so it folds through the
+        //     reporting mod gate. Owner layer mods/ziggfreedcommon/ground-zones.json, re-read on this same event. ---
+        AssetStoreRegistrar.registerStore(GroundZoneAsset.class,
+                new DefaultAssetMap<String, GroundZoneAsset>(), GroundZoneAsset.TYPE_ROOT,
+                GroundZoneAsset::getId, GroundZoneAsset.CODEC, null);
+        plugin.getEventRegistry().register(LoadedAssetsEvent.class, GroundZoneAsset.class,
+                (LoadedAssetsEvent<String, GroundZoneAsset, DefaultAssetMap<String, GroundZoneAsset>> ev) -> {
+                    GroundZoneConfig.getInstance().mergePackLayer(AssetMergeAdapter.gate(
+                            GroundZoneConfig.MOD_GATE_STORE, ev.getAssetMap(), z -> GateSpec.missingMod(z.requires())));
+                    GroundZoneConfig.reloadOwner();
+                });
+
+        // --- Held unlocks (Pattern A) - the recipes (the game's own KnowledgeRequired ones), flairs and titles a
+        //     player holds while a file's Requires holds (a talent, a quest, a trainer's lesson). The library ships
+        //     none. Files may carry a top-level Requires, so it folds through the reporting mod gate. Owner layer
+        //     mods/ziggfreedcommon/held-unlocks.json, re-read on this same event; every online player is read again
+        //     after the fold. ---
+        AssetStoreRegistrar.registerStore(HeldUnlockAsset.class,
+                new DefaultAssetMap<String, HeldUnlockAsset>(), HeldUnlockAsset.TYPE_ROOT,
+                HeldUnlockAsset::getId, HeldUnlockAsset.CODEC, null);
+        plugin.getEventRegistry().register(LoadedAssetsEvent.class, HeldUnlockAsset.class,
+                (LoadedAssetsEvent<String, HeldUnlockAsset, DefaultAssetMap<String, HeldUnlockAsset>> ev) -> {
+                    HeldUnlockConfig.getInstance().mergePackLayer(AssetMergeAdapter.gate(
+                            HeldUnlockConfig.MOD_GATE_STORE, ev.getAssetMap(),
+                            held -> GateSpec.missingMod(held.requires())));
+                    HeldUnlockConfig.reloadOwner();
+                });
+
+        // --- Duels (Pattern A) - the kinds of duel a player may challenge another to (who may, which hits count,
+        //     how long, how far apart, the health the beaten one keeps). The library ships none. Files may carry a
+        //     top-level Requires, so it folds through the reporting mod gate. Owner layer
+        //     mods/ziggfreedcommon/duels.json, re-read on this same event. ---
+        AssetStoreRegistrar.registerStore(DuelAsset.class,
+                new DefaultAssetMap<String, DuelAsset>(), DuelAsset.TYPE_ROOT,
+                DuelAsset::getId, DuelAsset.CODEC, null);
+        plugin.getEventRegistry().register(LoadedAssetsEvent.class, DuelAsset.class,
+                (LoadedAssetsEvent<String, DuelAsset, DefaultAssetMap<String, DuelAsset>> ev) -> {
+                    DuelConfig.getInstance().mergePackLayer(AssetMergeAdapter.gate(
+                            DuelConfig.MOD_GATE_STORE, ev.getAssetMap(),
+                            duel -> GateSpec.missingMod(duel.requires())));
+                    DuelConfig.reloadOwner();
+                });
+
         // --- Stats (Pattern A) - one stat the player stat store keeps per file, keyed by the file name
         //     (the tally key every player's record files it under): its name, what its number means, how
         //     it reads, the moments it counts and its breakdown. The library ships its own (Mob_Kills,
@@ -1764,6 +1829,7 @@ public final class FrameworkAssetRegistrar {
                         + "Procs (owner file mods/ziggfreedcommon/procs.json), "
                         + "Counters (owner file mods/ziggfreedcommon/counters.json), "
                         + "HeldEffects (owner file mods/ziggfreedcommon/held-effects.json), "
+                        + "Senses (owner file mods/ziggfreedcommon/senses.json), "
                         + "Stats (owner file mods/ziggfreedcommon/stats.json)).");
     }
 }

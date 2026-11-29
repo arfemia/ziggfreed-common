@@ -59,7 +59,16 @@ public enum ProcTrigger {
             + "target is that creature, its amount the blocks it dropped; Thrown reads where it landed)", false,
             false),
     PROJECTILE_MISS("ProjectileMiss", "A projectile the holder launched lands without striking a creature (heard "
-            + "the moment it meets the ground or a wall; Projectiles names which count)", false, false);
+            + "the moment it meets the ground or a wall; Projectiles names which count)", false, false),
+    GUARD_HIT("GuardHit", "A hit the holder lands that a foe's guard blocks (the foe is the moment's target, the "
+            + "amount the hit before the guard took it; a GuardCost here changes what that foe's guard pays)", true,
+            false),
+    BUMP("Bump", "The holder runs into a foe with no hit: their body meets it while they move toward it (the foe is "
+            + "the moment's target, the amount the holder's speed in blocks a second); once per foe until they part",
+            false, false),
+    THROWN_IMPACT("ThrownImpact", "A creature the holder struck or pushed slams into a wall or another creature while "
+            + "it flies (the moment's target is the thrown creature, its amount the speed it hit at in blocks a "
+            + "second; Thrown OnCreature tells a creature from a wall)", false, false);
 
     @Nonnull private final String id;
     @Nonnull private final String meaning;

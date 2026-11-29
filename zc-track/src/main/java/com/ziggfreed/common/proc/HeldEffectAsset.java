@@ -60,6 +60,8 @@ public final class HeldEffectAsset implements JsonAssetWithMap<String, DefaultAs
     @Nullable protected FactorFormula hold;
     @Nullable protected FactorFormula linger;
     @Nullable protected Reach reach;
+    @Nullable protected String sense;
+    @Nullable protected LightSpec light;
     @Nullable private volatile GateSpec[] live;
 
     /**
@@ -227,6 +229,18 @@ public final class HeldEffectAsset implements JsonAssetWithMap<String, DefaultAs
             .documentation("Make it an aura: while it is on, the holder's allies (or the creatures their taunt "
                     + "holds) in reach wear it too, a moment at a time, so it leaves them soon after they step out of "
                     + "reach or it goes off. Worn by the holder alone when unauthored.").add()
+            .appendInherited(new KeyedCodec<>("Sense", Codec.STRING, false),
+                    (a, v) -> a.sense = v, a -> a.sense, (a, p) -> a.sense = p.sense)
+            .metadata(EditorSchema.assetRef(SenseAsset.class))
+            .documentation("A sense (Server/ZiggfreedCommon/Senses) kept up while this is on: what it shows is marked "
+                    + "to the holder alone (and their allies near, with its Party). A file may name a sense and no "
+                    + "Effect. None when unauthored.").add()
+            .appendInherited(new KeyedCodec<>("Light", LightSpec.CODEC, false),
+                    (a, v) -> a.light = v, a -> a.light, (a, p) -> a.light = p.light)
+            .documentation("A light the holder shines while this is on (the engine's own dynamic light, as a held "
+                    + "torch's), its Color and Radius read; with Reach, each ally reached shines it too, unless they "
+                    + "shine their own. The brightest of a holder's held lights wins. A file may name a light and no "
+                    + "Effect. None when unauthored.").add()
             .build();
 
     public HeldEffectAsset() {
@@ -290,5 +304,22 @@ public final class HeldEffectAsset implements JsonAssetWithMap<String, DefaultAs
     @Nullable
     public Reach reach() {
         return reach;
+    }
+
+    /** The sense it keeps up while on, by id, or null. */
+    @Nullable
+    public String sense() {
+        return sense == null || sense.isBlank() ? null : sense.trim();
+    }
+
+    /** The light it shines while on, or null. */
+    @Nullable
+    public LightSpec light() {
+        return light;
+    }
+
+    /** Does it do anything while on: an effect worn, a sense kept up or a light shone? */
+    public boolean carriesAnything() {
+        return effect() != null || sense() != null || light != null;
     }
 }

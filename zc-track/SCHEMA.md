@@ -940,8 +940,9 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | `LeavesUnder` | `double` | `null` | For HitIncoming and AllyHitIncoming: only a hit that would drop the one it lands on from above this share of their maximum health to it or under, a percent (25 is a quarter); 0 asks only for a hit that would kill them. Every coming hit when unauthored. |
 | `AllyRadius` | `double` | `null` | For AllyHitIncoming: how far, in blocks, the ally may stand from the holder, never past 64. 8 when unauthored. |
 | `WouldBreakGuard` | `boolean` | `null` | For Blocked: true runs only on a block whose stamina cost is more than the holder has left (it would break their guard), false only on one that would not. Either when unauthored. |
-| `Thrown` | [Thrown](#field-procasset-thrown) | `null` | For ThrownLanding: where the creature came down (on another creature, in water); MinAmount asks how far it dropped. Anywhere when unauthored. |
-| `Projectiles` | array of `string` | `null` | For ProjectileMiss: the projectiles that count, by their asset id, any case, a * matching any run of letters (Spear_* for every thrown spear). Every projectile when unauthored. |
+| `Thrown` | [Thrown](#field-procasset-thrown) | `null` | For ThrownLanding: where the creature came down (on another creature, in water); MinAmount asks how far it dropped. For ProjectileMiss: InWater asks whether the projectile landed in water (a fluid whose id holds Water, at the block it came to rest or burst in), and a miss never came down on a creature. For ThrownImpact: what the creature slammed into (another creature or a wall, OnCreature); MinAmount asks how fast. Anywhere when unauthored. |
+| `Projectiles` | array of `string` | `null` | For ProjectileMiss: the projectiles that count, by their asset id, any case, a * matching any run of letters (Spear_* for every thrown spear). A projectile a Projectile interaction spawned (a bomb) answers to the id of the item it was thrown from (Weapon_Bomb*), the engine keeping no other name on it. Every projectile when unauthored. |
+| `OwnHit` | `boolean` | `null` | For a hit the holder takes: true only a hit they dealt themselves (their own blast or fire, which reaches them only while they wear an effect tagged ZigOwnHits or the world's PvP is on, and only HitIncoming hears it), false only one someone or something else dealt. Either when unauthored. |
 | `Chance` | [FactorFormula](#field-procasset-chance) | `null` | The percent chance it runs when everything else holds, a formula (25 is one time in four), raised by the holder's ProcChance stat. 0 or less never runs. Always when unauthored. |
 | `Strength` | [FactorFormula](#field-procasset-strength) | `null` | What the actions' amounts are multiplied by, a formula (a talent's rank, a stat), raised by the holder's ProcStrength stat. 0 or less: the proc never runs. 1 when unauthored. |
 | `Cooldown` | [Cooldown](#field-procasset-cooldown) | `null` | How long it waits after it runs. No wait when unauthored. |
@@ -965,6 +966,9 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | `WeakSpot` | `boolean` | `null` | True: only a hit the weak-spot step paid as a weak spot. False: only one it did not. Either when unauthored. The step runs after the damage bonuses, so a damage payout never sees it: ask it of a proc's hit, a crit or a lifesteal. |
 | `LaterTarget` | `boolean` | `null` | True: only a hit on a foe past the first one swing struck (the second foe a sweep reaches, and every one after it). False: only the first foe a swing struck. Either when unauthored. A hit with no swing behind it (a projectile's, a damage-over-time tick, an effect's) reads as a first. |
 | `Crit` | `boolean` | `null` | True: only a hit the crit step made a critical hit. False: only one it did not. Either when unauthored. The crit step runs after the damage bonuses and the weak-spot step, so a damage payout never sees it: ask it of a lifesteal, the true multiplier or a proc's hit. |
+| `Causes` | array of `string` | `null` | Damage cause ids, any of which counts: the hit's own cause, or one its cause inherits from (Fall, Physical, Fire), any case. The one leaf a hit with no attacker (a fall, a burn) can meet, with MinFall and MaxFall. Any cause when unauthored. |
+| `MinFall` | `double` | `null` | For a hit of the game's Fall cause: only one from a fall of at least this many blocks, as the game counted the fall of the player who landed (any other hit, or a fall the game names no height for, never counts). No least when unauthored. |
+| `MaxFall` | `double` | `null` | For a hit of the game's Fall cause: only one from a fall of at most this many blocks, read as MinFall reads it. No most when unauthored. |
 
 <a id="field-procasset-ability"></a>
 ### ProcAsset.Ability
@@ -995,8 +999,8 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 
 | Key | Type | Default | Documentation |
 |---|---|---|---|
-| `OnCreature` | `boolean` | `null` | True: only a creature that came down on another (one standing where it landed, never the holder; reach it with an Area around the Target that skips it). False: only one that did not. Either when unauthored. |
-| `InWater` | `boolean` | `null` | True: only a creature that came down in water. False: only one that landed dry. Either when unauthored. |
+| `OnCreature` | `boolean` | `null` | True: only a creature that came down on another (one standing where it landed, never the holder; reach it with an Area around the Target that skips it), or on a ThrownImpact one that slammed into another creature. False: only one that did not (on a ThrownImpact, one that slammed into a wall). Either when unauthored. |
+| `InWater` | `boolean` | `null` | True: only a creature (or, on ProjectileMiss, a projectile) that came down in water. False: only one that landed dry. Either when unauthored. |
 
 <a id="field-procasset-chance"></a>
 ### ProcAsset.Chance
@@ -1030,6 +1034,8 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | Key | Type | Default | Documentation |
 |---|---|---|---|
 | `Area` | [Area](#field-procasset-actions-item-area) | `null` | Aim this entry's target groups at every foe (or, with Allies, every ally) in reach, each in turn, instead of the moment's one target. Its OnSelf groups and its Counter still run once. The moment's target alone when unauthored. |
+| `Sense` | `string` | `null` | Cast a sense (Server/ZiggfreedCommon/Senses) for its Seconds: what it shows is marked to the holder alone (and their allies near, with its Party), the moment's target among it when it shows the Target. Runs once an entry, whatever its Area. |
+| `Light` | [LightSpec](#field-procasset-actions-item-light) | `null` | Set a light at a point for its Seconds (the engine's own dynamic light, as a dropped torch carries): where a missed projectile landed, else the target's spot with OnTarget, else the holder's feet. Runs once an entry. |
 | `RemoveEffect` | [RemoveEffect](#field-procasset-actions-item-removeeffect) | `null` | Take effects off: named ones, or ones of named effect families. Runs first. |
 | `ApplyEffect` | [ApplyEffect](#field-procasset-actions-item-applyeffect) | `null` | Put a native effect on, owned by the holder, so its damage credits them. |
 | `ChangeStat` | [ChangeStat](#field-procasset-actions-item-changestat) | `null` | Add to a stat's current value (stamina, mana, health), held between its minimum and maximum by the engine. |
@@ -1045,6 +1051,14 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | `Reflect` | [Reflect](#field-procasset-actions-item-reflect) | `null` | For HitIncoming: a projectile's coming hit is turned back at whoever shot it, dealt to them as the holder's own hit of the same damage type. Runs first, beside Soak. |
 | `Strike` | [Strike](#field-procasset-actions-item-strike) | `null` | Strike the target (with an Area, each foe reached) as the holder's own hit, through the engine's own damage: with ByAmount, the moment's own amount (a Kill's overkill, a hit's damage). It spares nothing a plain hit would not. |
 | `ReturnThrown` | [ReturnThrown](#field-procasset-actions-item-returnthrown) | `null` | For ProjectileMiss: Delay seconds after the projectile lands, take it out of the world and hand the holder back one of the item it was thrown from (a thrown spear), as it left their hand; into their inventory as a pickup goes, at their feet when it is full. Nothing for a throw that spent no item (one that keeps it in hand), and nothing once they died, left or changed worlds. |
+| `GiveBack` | [GiveBack](#field-procasset-actions-item-giveback) | `null` | Hand the holder back one of what the throw behind the moment's projectile spent: the arrow their bow loaded, the bomb or spear thrown from their hand. Read off a hit or a crit a projectile of theirs dealt, a kill its hit or blast landed, or a miss (where the projectile lying there is taken away too). Runs first. |
+| `DropLoot` | [DropLoot](#field-procasset-actions-item-droploot) | `null` | Roll a loot table for the holder and drop what it gives on the ground: where a missed projectile landed, else at the target (OnSelf: at the holder). Runs first. |
+| `DelayAttack` | [Lapse](#field-procasset-actions-item-delayattack) | `null` | The target creature's next attack waits its Seconds longer (the engine's own pause between attacks, set once it is free, never cutting short what it does now), unless its rules refuse an Interrupt (asked as a talent's unless the entry writes ByTalent false). A player has no attack pause and is passed over. |
+| `Forget` | [Lapse](#field-procasset-actions-item-forget) | `null` | The target creature loses track of the holder for its Seconds: it ignores and forgets them alone, so its other foes still stand, and may find them again once the time is up. A Decoy to its rules, asked as a talent's unless the entry writes ByTalent false. |
+| `Turn` | `boolean` | `null` | True: the target is spun to face straight away from the holder, its body and head at once, unless its rules refuse a Push (asked as a talent's unless the entry writes ByTalent false). A creature turns back on its own as it fights, so pair it with a stagger for a lasting opening. False when unauthored. |
+| `TakeShare` | [TakeShare](#field-procasset-actions-item-takeshare) | `null` | For AllyHitIncoming and HitIncoming: the holder takes the Share of the coming hit themselves, as a hit of its own damage type from whoever dealt it, through the engine's own damage, so their armor, resistances and death all hold (pair it with a Soak of the same Share to move that share off the ally). Never on the holder's own coming hit's share twice. |
+| `Ground` | [Ground](#field-procasset-actions-item-ground) | `null` | Place a ground zone, mine or trap (zc-effects' ZigPlaceGround, a DeployableSpawner) owned by the holder: where a missed projectile came to rest, else where the blast behind the moment's hit went off, else at the target (OnSelf: at the holder). Runs once an entry. |
+| `GatherShape` | [GatherShape](#field-procasset-actions-item-gathershape) | `null` | Run a Step gather shape (zc-world's Server/ZiggfreedCommon/GatherShapes, its On Step) for the holder at the same point a Ground goes down: every block through the engine's own break with the holder, so a claim refuses and the break pays as a hand break. Runs once an entry. |
 
 <a id="field-procasset-chance-factors-item"></a>
 #### ProcAsset.Chance.Factors[]
@@ -1101,6 +1115,16 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | `SkipTarget` | `boolean` | `null` | True: the moment's own target is left out (a splash onto the others). False when unauthored. |
 | `Conditions` | array of `codecMap` | `null` | Entity conditions each one reached must meet. To keep out a foe a talent's control never lands on by its rules, ask ZigControl with the Kind and ByTalent true; to keep bosses and elites out whatever their rules, ZigBossOrElite with Inverse true. None when unauthored. |
 | `Arc` | `double` | `null` | Only those ahead of the holder, within this many degrees across of where they look, level with the ground (120 is a wide cone in front). Every side when unauthored or 360 and more. |
+
+<a id="field-procasset-actions-item-light"></a>
+#### ProcAsset.Actions[].Light
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `Color` | `string` | `null` | The light's colour as an item's own Light writes it: #rgb, each digit how bright that channel shines (#fc8 a torch's warm light), or #rrggbb. A torch's warm light when unauthored. |
+| `Radius` | [FactorFormula](#field-procasset-actions-item-light-radius) | `null` | How far it shines, as an item's own Light Radius (a brazier's is 12), a formula read with the holder as subject, never past 24. 8 when unauthored. |
+| `Seconds` | [FactorFormula](#field-procasset-actions-item-light-seconds) | `null` | For a proc's light at a point: how long it lasts, a formula, never past 600. A held effect's light lasts while the effect is on, whatever this says. 20 when unauthored. |
+| `OnTarget` | `boolean` | `null` | For a proc's light at a point: true sets it where the moment's target stands. A missed projectile's light is always where it landed. False when unauthored: at the holder's feet. |
 
 <a id="field-procasset-actions-item-removeeffect"></a>
 #### ProcAsset.Actions[].RemoveEffect
@@ -1198,7 +1222,8 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 
 | Key | Type | Default | Documentation |
 |---|---|---|---|
-| `Cut` | [FactorFormula](#field-procasset-actions-item-guardcost-cut) | `null` | The share of the block's stamina cost taken off, a formula held to [0, 1] (1: the block costs nothing, so it can never break the guard). Never scaled by the proc's strength. 1 when unauthored. |
+| `Cut` | [FactorFormula](#field-procasset-actions-item-guardcost-cut) | `null` | For Blocked: the share of the block's stamina cost taken off, a formula held to [0, 1] (1: the block costs nothing, so it can never break the guard). Never scaled by the proc's strength. 1 when unauthored and no Raise is written. |
+| `Raise` | [FactorFormula](#field-procasset-actions-item-guardcost-raise) | `null` | For GuardHit: the share more stamina the foe's guard pays for the holder's blocked hit, a formula held to [0, 3] (0.1: a tenth more, so it breaks sooner). Never scaled by the proc's strength. Nothing when unauthored. |
 
 <a id="field-procasset-actions-item-reflect"></a>
 #### ProcAsset.Actions[].Reflect
@@ -1225,6 +1250,59 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 |---|---|---|---|
 | `Delay` | [FactorFormula](#field-procasset-actions-item-returnthrown-delay) | `null` | The seconds from the landing before the item comes back, a formula, never under half a second (the throw's own spend lands just after it). Half a second when unauthored. |
 
+<a id="field-procasset-actions-item-giveback"></a>
+#### ProcAsset.Actions[].GiveBack
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `Delay` | [FactorFormula](#field-procasset-actions-item-giveback-delay) | `null` | The seconds from the moment before the item comes back, a formula, never under half a second (a throw's own spend lands just after it). Half a second when unauthored. |
+| `Item` | `string` | `null` | An item id handed back, one of it, for a projectile no throw of the holder's spent on (a creature's arrow caught on a shield). Nothing then when unauthored. |
+
+<a id="field-procasset-actions-item-droploot"></a>
+#### ProcAsset.Actions[].DropLoot
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `Loot` | [LootRef](#field-procasset-actions-item-droploot-loot) | `null` | What is rolled: loot table ids (Lootables) and inline Rolls, as everywhere a loot reference is written. Nothing drops when unauthored. |
+| `OnSelf` | `boolean` | `null` | True: it drops at the holder's feet, never at a landing or a target. False when unauthored. |
+
+<a id="field-procasset-actions-item-delayattack"></a>
+#### ProcAsset.Actions[].DelayAttack
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `Seconds` | [FactorFormula](#field-procasset-actions-item-delayattack-seconds) | `null` | How long it lasts, a formula (never scaled by the proc's strength). 2 when unauthored. |
+
+<a id="field-procasset-actions-item-forget"></a>
+#### ProcAsset.Actions[].Forget
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `Seconds` | [FactorFormula](#field-procasset-actions-item-forget-seconds) | `null` | How long it lasts, a formula (never scaled by the proc's strength). 2 when unauthored. |
+
+<a id="field-procasset-actions-item-takeshare"></a>
+#### ProcAsset.Actions[].TakeShare
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `Share` | [FactorFormula](#field-procasset-actions-item-takeshare-share) | `null` | The share of the coming hit the holder takes, a formula (0.1 is a tenth), never past 1 and never scaled by the proc's strength. Nothing when unauthored. |
+
+<a id="field-procasset-actions-item-ground"></a>
+#### ProcAsset.Actions[].Ground
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `Spawner` | `string` | `null` | The DeployableSpawner placed (Server/DeployableSpawners), by id: usually one whose Config is ZigGround, a ground zone of CommonLib's. Nothing when unauthored. |
+| `OnSelf` | `boolean` | `null` | True: it goes down at the holder's feet, never at a landing, a blast or a target. False when unauthored. |
+
+<a id="field-procasset-actions-item-gathershape"></a>
+#### ProcAsset.Actions[].GatherShape
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `Shape` | `string` | `null` | The gather shape run, by id (one whose On is Step). Nothing when unauthored. |
+| `OnSelf` | `boolean` | `null` | True: it runs at the holder's feet, never at a landing, a blast or a target. False when unauthored. |
+
 <a id="field-procasset-cooldown-seconds-factors-item"></a>
 ##### ProcAsset.Cooldown.Seconds.Factors[]
 
@@ -1241,6 +1319,24 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 |---|---|---|---|
 | `Min` | `double` | `null` | Inclusive floor: a result below this is raised to it. Omit for no floor. |
 | `Max` | `double` | `null` | Inclusive ceiling: a result above this is lowered to it. Omit for no ceiling. |
+
+<a id="field-procasset-actions-item-light-radius"></a>
+##### ProcAsset.Actions[].Light.Radius
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `Base` | `double` | `null` | The value before any factor is added. Omit for 0. This is what the formula is worth when nothing else resolves, so author it whenever the result must never be 0. |
+| `Factors` | array of [Term](#field-procasset-actions-item-light-radius-factors-item) | `null` | The weighted readings added to Base. A term whose factor cannot be answered contributes 0, so an optional bonus from an absent mod costs only that bonus. |
+| `Clamp` | [Clamp](#field-procasset-actions-item-light-radius-clamp) | `null` | Inclusive bounds applied to the finished sum. Author Min as the floor the value may never fall through, whatever is missing. |
+
+<a id="field-procasset-actions-item-light-seconds"></a>
+##### ProcAsset.Actions[].Light.Seconds
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `Base` | `double` | `null` | The value before any factor is added. Omit for 0. This is what the formula is worth when nothing else resolves, so author it whenever the result must never be 0. |
+| `Factors` | array of [Term](#field-procasset-actions-item-light-seconds-factors-item) | `null` | The weighted readings added to Base. A term whose factor cannot be answered contributes 0, so an optional bonus from an absent mod costs only that bonus. |
+| `Clamp` | [Clamp](#field-procasset-actions-item-light-seconds-clamp) | `null` | Inclusive bounds applied to the finished sum. Author Min as the floor the value may never fall through, whatever is missing. |
 
 <a id="field-procasset-actions-item-applyeffect-duration"></a>
 ##### ProcAsset.Actions[].ApplyEffect.Duration
@@ -1377,6 +1473,15 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | `Factors` | array of [Term](#field-procasset-actions-item-guardcost-cut-factors-item) | `null` | The weighted readings added to Base. A term whose factor cannot be answered contributes 0, so an optional bonus from an absent mod costs only that bonus. |
 | `Clamp` | [Clamp](#field-procasset-actions-item-guardcost-cut-clamp) | `null` | Inclusive bounds applied to the finished sum. Author Min as the floor the value may never fall through, whatever is missing. |
 
+<a id="field-procasset-actions-item-guardcost-raise"></a>
+##### ProcAsset.Actions[].GuardCost.Raise
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `Base` | `double` | `null` | The value before any factor is added. Omit for 0. This is what the formula is worth when nothing else resolves, so author it whenever the result must never be 0. |
+| `Factors` | array of [Term](#field-procasset-actions-item-guardcost-raise-factors-item) | `null` | The weighted readings added to Base. A term whose factor cannot be answered contributes 0, so an optional bonus from an absent mod costs only that bonus. |
+| `Clamp` | [Clamp](#field-procasset-actions-item-guardcost-raise-clamp) | `null` | Inclusive bounds applied to the finished sum. Author Min as the floor the value may never fall through, whatever is missing. |
+
 <a id="field-procasset-actions-item-reflect-share"></a>
 ##### ProcAsset.Actions[].Reflect.Share
 
@@ -1403,6 +1508,84 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | `Base` | `double` | `null` | The value before any factor is added. Omit for 0. This is what the formula is worth when nothing else resolves, so author it whenever the result must never be 0. |
 | `Factors` | array of [Term](#field-procasset-actions-item-returnthrown-delay-factors-item) | `null` | The weighted readings added to Base. A term whose factor cannot be answered contributes 0, so an optional bonus from an absent mod costs only that bonus. |
 | `Clamp` | [Clamp](#field-procasset-actions-item-returnthrown-delay-clamp) | `null` | Inclusive bounds applied to the finished sum. Author Min as the floor the value may never fall through, whatever is missing. |
+
+<a id="field-procasset-actions-item-giveback-delay"></a>
+##### ProcAsset.Actions[].GiveBack.Delay
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `Base` | `double` | `null` | The value before any factor is added. Omit for 0. This is what the formula is worth when nothing else resolves, so author it whenever the result must never be 0. |
+| `Factors` | array of [Term](#field-procasset-actions-item-giveback-delay-factors-item) | `null` | The weighted readings added to Base. A term whose factor cannot be answered contributes 0, so an optional bonus from an absent mod costs only that bonus. |
+| `Clamp` | [Clamp](#field-procasset-actions-item-giveback-delay-clamp) | `null` | Inclusive bounds applied to the finished sum. Author Min as the floor the value may never fall through, whatever is missing. |
+
+<a id="field-procasset-actions-item-droploot-loot"></a>
+##### ProcAsset.Actions[].DropLoot.Loot
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `Lootables` | array of `containedAsset` | `null` | Shared loot table ids; each table's rolls evaluate here. An entry may instead be a whole table written inline, but a table's Rolls replace rather than append on inherit, so use the sibling Rolls leaf below to ADD to a shared table. |
+| `Rolls` | array of [Roll](#field-procasset-actions-item-droploot-loot-rolls-item) | `null` | Rolls written directly here, evaluated after any referenced tables'. |
+
+<a id="field-procasset-actions-item-delayattack-seconds"></a>
+##### ProcAsset.Actions[].DelayAttack.Seconds
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `Base` | `double` | `null` | The value before any factor is added. Omit for 0. This is what the formula is worth when nothing else resolves, so author it whenever the result must never be 0. |
+| `Factors` | array of [Term](#field-procasset-actions-item-delayattack-seconds-factors-item) | `null` | The weighted readings added to Base. A term whose factor cannot be answered contributes 0, so an optional bonus from an absent mod costs only that bonus. |
+| `Clamp` | [Clamp](#field-procasset-actions-item-delayattack-seconds-clamp) | `null` | Inclusive bounds applied to the finished sum. Author Min as the floor the value may never fall through, whatever is missing. |
+
+<a id="field-procasset-actions-item-forget-seconds"></a>
+##### ProcAsset.Actions[].Forget.Seconds
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `Base` | `double` | `null` | The value before any factor is added. Omit for 0. This is what the formula is worth when nothing else resolves, so author it whenever the result must never be 0. |
+| `Factors` | array of [Term](#field-procasset-actions-item-forget-seconds-factors-item) | `null` | The weighted readings added to Base. A term whose factor cannot be answered contributes 0, so an optional bonus from an absent mod costs only that bonus. |
+| `Clamp` | [Clamp](#field-procasset-actions-item-forget-seconds-clamp) | `null` | Inclusive bounds applied to the finished sum. Author Min as the floor the value may never fall through, whatever is missing. |
+
+<a id="field-procasset-actions-item-takeshare-share"></a>
+##### ProcAsset.Actions[].TakeShare.Share
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `Base` | `double` | `null` | The value before any factor is added. Omit for 0. This is what the formula is worth when nothing else resolves, so author it whenever the result must never be 0. |
+| `Factors` | array of [Term](#field-procasset-actions-item-takeshare-share-factors-item) | `null` | The weighted readings added to Base. A term whose factor cannot be answered contributes 0, so an optional bonus from an absent mod costs only that bonus. |
+| `Clamp` | [Clamp](#field-procasset-actions-item-takeshare-share-clamp) | `null` | Inclusive bounds applied to the finished sum. Author Min as the floor the value may never fall through, whatever is missing. |
+
+<a id="field-procasset-actions-item-light-radius-factors-item"></a>
+###### ProcAsset.Actions[].Light.Radius.Factors[]
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `Factor` | `string` | `null` | The namespaced factor id to read. An id nobody can answer contributes 0 to the sum rather than voiding it, so an optional bonus stays optional. |
+| `Param` | `string` | `null` | Optional provider-interpreted argument, opaque here - whatever the factor's own owner documents (a stat id, an item id, a tag). Each term is read with its own Param, so one factor id can appear twice with different arguments. |
+| `Weight` | `double` | `null` | What one point of this factor is worth in the result. Omit for 1.0; author a fraction to make a factor a nudge, or a negative number to make it a penalty. |
+
+<a id="field-procasset-actions-item-light-radius-clamp"></a>
+###### ProcAsset.Actions[].Light.Radius.Clamp
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `Min` | `double` | `null` | Inclusive floor: a result below this is raised to it. Omit for no floor. |
+| `Max` | `double` | `null` | Inclusive ceiling: a result above this is lowered to it. Omit for no ceiling. |
+
+<a id="field-procasset-actions-item-light-seconds-factors-item"></a>
+###### ProcAsset.Actions[].Light.Seconds.Factors[]
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `Factor` | `string` | `null` | The namespaced factor id to read. An id nobody can answer contributes 0 to the sum rather than voiding it, so an optional bonus stays optional. |
+| `Param` | `string` | `null` | Optional provider-interpreted argument, opaque here - whatever the factor's own owner documents (a stat id, an item id, a tag). Each term is read with its own Param, so one factor id can appear twice with different arguments. |
+| `Weight` | `double` | `null` | What one point of this factor is worth in the result. Omit for 1.0; author a fraction to make a factor a nudge, or a negative number to make it a penalty. |
+
+<a id="field-procasset-actions-item-light-seconds-clamp"></a>
+###### ProcAsset.Actions[].Light.Seconds.Clamp
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `Min` | `double` | `null` | Inclusive floor: a result below this is raised to it. Omit for no floor. |
+| `Max` | `double` | `null` | Inclusive ceiling: a result above this is lowered to it. Omit for no ceiling. |
 
 <a id="field-procasset-actions-item-applyeffect-duration-factors-item"></a>
 ###### ProcAsset.Actions[].ApplyEffect.Duration.Factors[]
@@ -1642,6 +1825,23 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | `Min` | `double` | `null` | Inclusive floor: a result below this is raised to it. Omit for no floor. |
 | `Max` | `double` | `null` | Inclusive ceiling: a result above this is lowered to it. Omit for no ceiling. |
 
+<a id="field-procasset-actions-item-guardcost-raise-factors-item"></a>
+###### ProcAsset.Actions[].GuardCost.Raise.Factors[]
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `Factor` | `string` | `null` | The namespaced factor id to read. An id nobody can answer contributes 0 to the sum rather than voiding it, so an optional bonus stays optional. |
+| `Param` | `string` | `null` | Optional provider-interpreted argument, opaque here - whatever the factor's own owner documents (a stat id, an item id, a tag). Each term is read with its own Param, so one factor id can appear twice with different arguments. |
+| `Weight` | `double` | `null` | What one point of this factor is worth in the result. Omit for 1.0; author a fraction to make a factor a nudge, or a negative number to make it a penalty. |
+
+<a id="field-procasset-actions-item-guardcost-raise-clamp"></a>
+###### ProcAsset.Actions[].GuardCost.Raise.Clamp
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `Min` | `double` | `null` | Inclusive floor: a result below this is raised to it. Omit for no floor. |
+| `Max` | `double` | `null` | Inclusive ceiling: a result above this is lowered to it. Omit for no ceiling. |
+
 <a id="field-procasset-actions-item-reflect-share-factors-item"></a>
 ###### ProcAsset.Actions[].Reflect.Share.Factors[]
 
@@ -1692,6 +1892,205 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 |---|---|---|---|
 | `Min` | `double` | `null` | Inclusive floor: a result below this is raised to it. Omit for no floor. |
 | `Max` | `double` | `null` | Inclusive ceiling: a result above this is lowered to it. Omit for no ceiling. |
+
+<a id="field-procasset-actions-item-giveback-delay-factors-item"></a>
+###### ProcAsset.Actions[].GiveBack.Delay.Factors[]
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `Factor` | `string` | `null` | The namespaced factor id to read. An id nobody can answer contributes 0 to the sum rather than voiding it, so an optional bonus stays optional. |
+| `Param` | `string` | `null` | Optional provider-interpreted argument, opaque here - whatever the factor's own owner documents (a stat id, an item id, a tag). Each term is read with its own Param, so one factor id can appear twice with different arguments. |
+| `Weight` | `double` | `null` | What one point of this factor is worth in the result. Omit for 1.0; author a fraction to make a factor a nudge, or a negative number to make it a penalty. |
+
+<a id="field-procasset-actions-item-giveback-delay-clamp"></a>
+###### ProcAsset.Actions[].GiveBack.Delay.Clamp
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `Min` | `double` | `null` | Inclusive floor: a result below this is raised to it. Omit for no floor. |
+| `Max` | `double` | `null` | Inclusive ceiling: a result above this is lowered to it. Omit for no ceiling. |
+
+<a id="field-procasset-actions-item-droploot-loot-rolls-item"></a>
+###### ProcAsset.Actions[].DropLoot.Loot.Rolls[]
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `Trigger` | `string` | `null` | Which moment this roll answers to. The granting site names the moments it offers; omit to fire on that site's plain default moment. |
+| `Conditions` | array of [FactorCondition](#type-factorcondition) | `null` | Every entry must pass before the roll is considered. A factor nobody can answer shuts the gate, so a roll gated on an absent mod stays hidden. |
+| `Chance` | [FactorFormula](#field-procasset-actions-item-droploot-loot-rolls-item-chance) | `null` | The percentage chance the whole roll fires, rolled once. Base is the flat chance with no bonuses; each factor term adds its weighted reading; Clamp.Max is the ceiling a stacking bonus may never pass. Omit the whole group for a roll that always fires. |
+| `Ladder` | [Ladder](#field-procasset-actions-item-droploot-loot-rolls-item-ladder) | `null` | Tiers over a summed factor value; the highest reached floor pays out ON TOP of the top-level Grants. |
+| `Grants` | [LootGrants](#field-procasset-actions-item-droploot-loot-rolls-item-grants) | `null` | What this roll hands over whenever its gates passed, whether or not a ladder floor was also reached. |
+| `Cue` | `string` | `null` | An opaque celebration id the granting site plays (a sound, a toast). With no Grants beside it, it always plays on the hit; with Grants beside it, only once they actually produced something. |
+| `Expected` | `boolean` | `null` | True when what this roll hands over is the moment's EXPECTED payout, a wage or a return the player is owed, rather than a find: a granting site that tells the two apart shows an expected item as ordinary output and a find as a windfall. It changes nothing about what the roll pays or when; a Chance or a Ladder still applies. Default false, so every roll reads as a find unless it says otherwise. |
+| `HideInPreview` | `boolean` | `null` | True keeps this roll, its ladder included, out of the list a table shows of what it pays (hovering a reward that pays the table): the list ends with one line saying a few more rare finds are left unsaid. It changes nothing about what the roll pays or when. Default false. |
+| `Pity` | [Pity](#field-procasset-actions-item-droploot-loot-rolls-item-pity) | `null` | Bad-luck protection: each Claim a player is paid from this roll's table without the roll firing raises its Chance by Step for that player, up to Max, and the count starts over once it fires. Counted per player per Id, so several tables may share one count. Only a payout written as a Claim reads or counts it; a world drop or a bonus row rolls the plain Chance, and a table's preview shows the plain odds. Omit for a roll whose odds never grow. |
+| `NameKey` | `string` | `null` | The localization key of what this roll hands over, in words, such as "a gem": wherever a table's pays are listed by name (hovering a reward that pays the table, a dungeon tier's card and its tooltip) the roll reads as this, its ladder included, in place of its grants one by one, so a native drop list, which names nothing on its own, reads as what it is. It changes nothing about what the roll pays or when. Unauthored, each grant reads as itself. |
+
+<a id="field-procasset-actions-item-delayattack-seconds-factors-item"></a>
+###### ProcAsset.Actions[].DelayAttack.Seconds.Factors[]
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `Factor` | `string` | `null` | The namespaced factor id to read. An id nobody can answer contributes 0 to the sum rather than voiding it, so an optional bonus stays optional. |
+| `Param` | `string` | `null` | Optional provider-interpreted argument, opaque here - whatever the factor's own owner documents (a stat id, an item id, a tag). Each term is read with its own Param, so one factor id can appear twice with different arguments. |
+| `Weight` | `double` | `null` | What one point of this factor is worth in the result. Omit for 1.0; author a fraction to make a factor a nudge, or a negative number to make it a penalty. |
+
+<a id="field-procasset-actions-item-delayattack-seconds-clamp"></a>
+###### ProcAsset.Actions[].DelayAttack.Seconds.Clamp
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `Min` | `double` | `null` | Inclusive floor: a result below this is raised to it. Omit for no floor. |
+| `Max` | `double` | `null` | Inclusive ceiling: a result above this is lowered to it. Omit for no ceiling. |
+
+<a id="field-procasset-actions-item-forget-seconds-factors-item"></a>
+###### ProcAsset.Actions[].Forget.Seconds.Factors[]
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `Factor` | `string` | `null` | The namespaced factor id to read. An id nobody can answer contributes 0 to the sum rather than voiding it, so an optional bonus stays optional. |
+| `Param` | `string` | `null` | Optional provider-interpreted argument, opaque here - whatever the factor's own owner documents (a stat id, an item id, a tag). Each term is read with its own Param, so one factor id can appear twice with different arguments. |
+| `Weight` | `double` | `null` | What one point of this factor is worth in the result. Omit for 1.0; author a fraction to make a factor a nudge, or a negative number to make it a penalty. |
+
+<a id="field-procasset-actions-item-forget-seconds-clamp"></a>
+###### ProcAsset.Actions[].Forget.Seconds.Clamp
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `Min` | `double` | `null` | Inclusive floor: a result below this is raised to it. Omit for no floor. |
+| `Max` | `double` | `null` | Inclusive ceiling: a result above this is lowered to it. Omit for no ceiling. |
+
+<a id="field-procasset-actions-item-takeshare-share-factors-item"></a>
+###### ProcAsset.Actions[].TakeShare.Share.Factors[]
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `Factor` | `string` | `null` | The namespaced factor id to read. An id nobody can answer contributes 0 to the sum rather than voiding it, so an optional bonus stays optional. |
+| `Param` | `string` | `null` | Optional provider-interpreted argument, opaque here - whatever the factor's own owner documents (a stat id, an item id, a tag). Each term is read with its own Param, so one factor id can appear twice with different arguments. |
+| `Weight` | `double` | `null` | What one point of this factor is worth in the result. Omit for 1.0; author a fraction to make a factor a nudge, or a negative number to make it a penalty. |
+
+<a id="field-procasset-actions-item-takeshare-share-clamp"></a>
+###### ProcAsset.Actions[].TakeShare.Share.Clamp
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `Min` | `double` | `null` | Inclusive floor: a result below this is raised to it. Omit for no floor. |
+| `Max` | `double` | `null` | Inclusive ceiling: a result above this is lowered to it. Omit for no ceiling. |
+
+<a id="field-procasset-actions-item-droploot-loot-rolls-item-chance"></a>
+###### ProcAsset.Actions[].DropLoot.Loot.Rolls[].Chance
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `Base` | `double` | `null` | The value before any factor is added. Omit for 0. This is what the formula is worth when nothing else resolves, so author it whenever the result must never be 0. |
+| `Factors` | array of [Term](#field-procasset-actions-item-droploot-loot-rolls-item-chance-factors-item) | `null` | The weighted readings added to Base. A term whose factor cannot be answered contributes 0, so an optional bonus from an absent mod costs only that bonus. |
+| `Clamp` | [Clamp](#field-procasset-actions-item-droploot-loot-rolls-item-chance-clamp) | `null` | Inclusive bounds applied to the finished sum. Author Min as the floor the value may never fall through, whatever is missing. |
+
+<a id="field-procasset-actions-item-droploot-loot-rolls-item-ladder"></a>
+###### ProcAsset.Actions[].DropLoot.Loot.Rolls[].Ladder
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `Factors` | array of [Term](#field-procasset-actions-item-droploot-loot-rolls-item-ladder-factors-item) | `null` | The readings summed into the ladder value before the floor lookup. One entry is the common case; several let a tier be earned from more than one source. Omit for a value of 0, which still reaches a Min 0 floor. |
+| `Floors` | array of [Floor](#field-procasset-actions-item-droploot-loot-rolls-item-ladder-floors-item) | `null` | The tiers. The HIGHEST floor whose Min the summed value reaches pays out, and only that one - floors are not cumulative. |
+
+<a id="field-procasset-actions-item-droploot-loot-rolls-item-grants"></a>
+###### ProcAsset.Actions[].DropLoot.Loot.Rolls[].Grants
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `Items` | array of [Item](#field-procasset-actions-item-droploot-loot-rolls-item-grants-items-item) | `null` | Exact items to hand over, each {Item, Count}. The direct form: it needs no other asset and no other mod. Use DropLists instead when the outcome should be random. |
+| `DropLists` | array of `string` | `null` | Native ItemDropList asset ids. Each rolls INDEPENDENTLY, in authored order, so a guaranteed table plus a rare one is two entries. The table's own weights decide what comes out, including nothing at all. |
+| `Commands` | array of `string` | `null` | Console commands run when this grants, with the granting site's placeholders substituted (commonly {player} and {uuid}). A positional /give count is rewritten to --quantity= for you, since the engine ignores the positional form. |
+| `Rewards` | array of [Reward](#field-procasset-actions-item-droploot-loot-rolls-item-grants-rewards-item) | `null` | Registered reward kinds to pay out, each {Kind, Params}. This is how a roll reaches currency, experience, an effect, or anything else a mod on this server registered. |
+
+<a id="field-procasset-actions-item-droploot-loot-rolls-item-pity"></a>
+###### ProcAsset.Actions[].DropLoot.Loot.Rolls[].Pity
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `Id` | `string` | `null` | The count this roll's misses go to, kept per player and matched in any case (Is_Like_This). Rolls in several tables naming one Id share one count, and any of them firing starts it over. Blank turns the group off. |
+| `Step` | `double` | `null` | Percent points the chance grows by for each Claim paid without this roll firing (0.5 is half a percent a miss). 0 or less never grows. |
+| `Max` | `double` | `null` | The chance, in percent, the growth stops at. It never lowers a chance already above it. Unwritten grows up to 100. |
+
+<a id="field-procasset-actions-item-droploot-loot-rolls-item-chance-factors-item"></a>
+###### ProcAsset.Actions[].DropLoot.Loot.Rolls[].Chance.Factors[]
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `Factor` | `string` | `null` | The namespaced factor id to read. An id nobody can answer contributes 0 to the sum rather than voiding it, so an optional bonus stays optional. |
+| `Param` | `string` | `null` | Optional provider-interpreted argument, opaque here - whatever the factor's own owner documents (a stat id, an item id, a tag). Each term is read with its own Param, so one factor id can appear twice with different arguments. |
+| `Weight` | `double` | `null` | What one point of this factor is worth in the result. Omit for 1.0; author a fraction to make a factor a nudge, or a negative number to make it a penalty. |
+
+<a id="field-procasset-actions-item-droploot-loot-rolls-item-chance-clamp"></a>
+###### ProcAsset.Actions[].DropLoot.Loot.Rolls[].Chance.Clamp
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `Min` | `double` | `null` | Inclusive floor: a result below this is raised to it. Omit for no floor. |
+| `Max` | `double` | `null` | Inclusive ceiling: a result above this is lowered to it. Omit for no ceiling. |
+
+<a id="field-procasset-actions-item-droploot-loot-rolls-item-ladder-factors-item"></a>
+###### ProcAsset.Actions[].DropLoot.Loot.Rolls[].Ladder.Factors[]
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `Factor` | `string` | `null` | The namespaced factor id to read. An id nobody can answer contributes 0 to the sum rather than voiding it, so an optional bonus stays optional. |
+| `Param` | `string` | `null` | Optional provider-interpreted argument, opaque here - whatever the factor's own owner documents (a stat id, an item id, a tag). Each term is read with its own Param, so one factor id can appear twice with different arguments. |
+| `Weight` | `double` | `null` | What one point of this factor is worth in the result. Omit for 1.0; author a fraction to make a factor a nudge, or a negative number to make it a penalty. |
+
+<a id="field-procasset-actions-item-droploot-loot-rolls-item-ladder-floors-item"></a>
+###### ProcAsset.Actions[].DropLoot.Loot.Rolls[].Ladder.Floors[]
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `Min` | `double` | `null` | The summed value this tier needs, inclusive. Omit for 0, and a 0 tier IS reachable - author one as the baseline everybody gets. |
+| `Grants` | [LootGrants](#field-procasset-actions-item-droploot-loot-rolls-item-ladder-floors-item-grants) | `null` | What reaching this tier hands over, on top of the roll's own Grants. |
+| `Cue` | `string` | `null` | An opaque celebration id for reaching this tier, judged against THIS floor's own Grants exactly as the roll-level cue is judged against the roll's. |
+
+<a id="field-procasset-actions-item-droploot-loot-rolls-item-grants-items-item"></a>
+###### ProcAsset.Actions[].DropLoot.Loot.Rolls[].Grants.Items[]
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `Item` | `string` | `null` | The item asset id to hand over (the item file's name). |
+| `Count` | `integer` | `null` | How many. Omit for 1. A stack that does not fit goes wherever the granting site sends overflow, so a full inventory never silently eats the find. |
+| `CountMax` | `integer` | `null` | The top of a varying quantity, inclusive: the payout is drawn evenly between Count and this. Omit for exactly Count. A value below Count is ignored rather than inverting the range. |
+
+<a id="field-procasset-actions-item-droploot-loot-rolls-item-grants-rewards-item"></a>
+###### ProcAsset.Actions[].DropLoot.Loot.Rolls[].Grants.Rewards[]
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `Kind` | `string` | `null` | The registered reward kind that pays this out. A kind nobody registered pays nothing, so a line written for an absent mod costs only that line. |
+| `Params` | map of `scalarString` | `null` | The arguments handed to that kind. Which keys mean what is documented by whoever owns the kind (the built-in item kind reads Item and Count). A number or true/false may be written bare (Count: 3); other values take quotes. |
+
+<a id="field-procasset-actions-item-droploot-loot-rolls-item-ladder-floors-item-grants"></a>
+###### ProcAsset.Actions[].DropLoot.Loot.Rolls[].Ladder.Floors[].Grants
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `Items` | array of [Item](#field-procasset-actions-item-droploot-loot-rolls-item-ladder-floors-item-grants-items-item) | `null` | Exact items to hand over, each {Item, Count}. The direct form: it needs no other asset and no other mod. Use DropLists instead when the outcome should be random. |
+| `DropLists` | array of `string` | `null` | Native ItemDropList asset ids. Each rolls INDEPENDENTLY, in authored order, so a guaranteed table plus a rare one is two entries. The table's own weights decide what comes out, including nothing at all. |
+| `Commands` | array of `string` | `null` | Console commands run when this grants, with the granting site's placeholders substituted (commonly {player} and {uuid}). A positional /give count is rewritten to --quantity= for you, since the engine ignores the positional form. |
+| `Rewards` | array of [Reward](#field-procasset-actions-item-droploot-loot-rolls-item-ladder-floors-item-grants-rewards-item) | `null` | Registered reward kinds to pay out, each {Kind, Params}. This is how a roll reaches currency, experience, an effect, or anything else a mod on this server registered. |
+
+<a id="field-procasset-actions-item-droploot-loot-rolls-item-ladder-floors-item-grants-items-item"></a>
+###### ProcAsset.Actions[].DropLoot.Loot.Rolls[].Ladder.Floors[].Grants.Items[]
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `Item` | `string` | `null` | The item asset id to hand over (the item file's name). |
+| `Count` | `integer` | `null` | How many. Omit for 1. A stack that does not fit goes wherever the granting site sends overflow, so a full inventory never silently eats the find. |
+| `CountMax` | `integer` | `null` | The top of a varying quantity, inclusive: the payout is drawn evenly between Count and this. Omit for exactly Count. A value below Count is ignored rather than inverting the range. |
+
+<a id="field-procasset-actions-item-droploot-loot-rolls-item-ladder-floors-item-grants-rewards-item"></a>
+###### ProcAsset.Actions[].DropLoot.Loot.Rolls[].Ladder.Floors[].Grants.Rewards[]
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `Kind` | `string` | `null` | The registered reward kind that pays this out. A kind nobody registered pays nothing, so a line written for an absent mod costs only that line. |
+| `Params` | map of `scalarString` | `null` | The arguments handed to that kind. Which keys mean what is documented by whoever owns the kind (the built-in item kind reads Item and Count). A number or true/false may be written bare (Count: 3); other values take quotes. |
 
 <a id="type-when"></a>
 ## When

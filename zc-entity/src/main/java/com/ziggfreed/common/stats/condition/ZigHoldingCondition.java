@@ -124,8 +124,11 @@ public final class ZigHoldingCondition extends Condition {
         }
     }
 
-    /** {@link #matchesItem} answered once per item id until the match sets move. */
-    private boolean remembered(@Nullable String itemId) {
+    /**
+     * {@link #matchesItem} answered once per item id until the match sets move: the one item match every "while
+     * holding" reads, {@link ZigOffHandCondition}'s off-hand item included.
+     */
+    boolean remembered(@Nullable String itemId) {
         if (itemId == null || itemId.isBlank()) {
             return false;
         }

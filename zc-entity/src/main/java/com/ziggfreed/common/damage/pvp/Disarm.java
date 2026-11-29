@@ -1,18 +1,13 @@
 package com.ziggfreed.common.damage.pvp;
 
-import java.util.Locale;
 import java.util.Map;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
-import com.hypixel.hytale.assetstore.AssetExtraInfo;
 import com.hypixel.hytale.component.ComponentAccessor;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.protocol.InteractionType;
-import com.hypixel.hytale.server.core.asset.type.entityeffect.config.EntityEffect;
-import com.hypixel.hytale.server.core.entity.effect.ActiveEntityEffect;
-import com.hypixel.hytale.server.core.entity.effect.EffectControllerComponent;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 
 /**
@@ -59,51 +54,12 @@ public final class Disarm {
      * (any casing)? Pure.
      */
     static boolean carries(@Nullable Map<String, String[]> rawTags, @Nullable String typeName) {
-        if (rawTags == null || rawTags.isEmpty()) {
-            return false;
-        }
-        for (Map.Entry<String, String[]> entry : rawTags.entrySet()) {
-            if (entry.getKey() == null || !entry.getKey().equalsIgnoreCase(TAG)) {
-                continue;
-            }
-            if (typeName == null) {
-                return true;
-            }
-            String wanted = typeName.trim().toLowerCase(Locale.ROOT);
-            String[] values = entry.getValue();
-            if (values == null) {
-                continue;
-            }
-            for (String value : values) {
-                if (value != null && value.trim().toLowerCase(Locale.ROOT).equals(wanted)) {
-                    return true;
-                }
-            }
-        }
-        return false;
+        return WornTags.carries(rawTags, TAG, typeName);
     }
 
     /** {@link #carries} over every effect the entity wears. Never throws: one that cannot be read wears none. */
     private static boolean wornTag(@Nonnull ComponentAccessor<EntityStore> accessor, @Nonnull Ref<EntityStore> ref,
             @Nullable String typeName) {
-        try {
-            if (!ref.isValid()) {
-                return false;
-            }
-            EffectControllerComponent ctrl = accessor.getComponent(ref, EffectControllerComponent.getComponentType());
-            if (ctrl == null || ctrl.getActiveEffects().isEmpty()) {
-                return false;
-            }
-            for (ActiveEntityEffect active : ctrl.getActiveEffects().values()) {
-                EntityEffect effect = EntityEffect.getAssetMap().getAsset(active.getEntityEffectIndex());
-                AssetExtraInfo.Data data = effect == null ? null : EntityEffect.CODEC.getData(effect);
-                if (carries(data == null ? null : data.getRawTags(), typeName)) {
-                    return true;
-                }
-            }
-        } catch (Throwable ignored) {
-            // An entity whose effects cannot be read wears no disarm.
-        }
-        return false;
+        return WornTags.wears(accessor, ref, TAG, typeName);
     }
 }

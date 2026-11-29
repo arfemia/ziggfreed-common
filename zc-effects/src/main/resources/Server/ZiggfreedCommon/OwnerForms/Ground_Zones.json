@@ -1,0 +1,42 @@
+{
+  "$Comment": "The in-game screen for ground zones, on the owner menu (/zigadmin): one row per zone (a smoke, a fire, a cloud or a mine a player places on the ground), each opening its switch, how long it lasts, how far it reaches, how many one player keeps at once, how long a mine takes to arm and what its burst does, every setting saved straight into mods/ziggfreedcommon/ground-zones.json under that zone's id, beside the value it has without your file. A number here is the Base of the zone's formula; what a factor adds to it (a talent's rank) stays in the file. What a zone puts on who stands in it stays in the files. Every word is a key of ziggfreedcommon.ground.lang. Retune this screen (its place on the menu, a bound) in mods/ziggfreedcommon/owner-forms.json under the id Ground_Zones.",
+  "Title": "ziggfreedcommon.ground.form.title",
+  "Description": "ziggfreedcommon.ground.form.desc",
+  "Icon": "Weapon_Bomb",
+  "Section": "ziggfreedcommon",
+  "Order": 91,
+  "File": "ziggfreedcommon/ground-zones.json",
+  "Entries": {
+    "Remove": false
+  },
+  "Sections": [
+    {
+      "Note": "ziggfreedcommon.ground.form.note",
+      "Fields": [
+        { "Path": "Enabled", "Kind": "Switch", "Label": "ziggfreedcommon.ground.form.on", "Hint": "ziggfreedcommon.ground.form.on.hint" }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.ground.form.heading.zone",
+      "Note": "ziggfreedcommon.ground.form.numbers.note",
+      "Fields": [
+        { "Path": "Life.Base", "Kind": "Number", "Label": "ziggfreedcommon.ground.form.life", "Hint": "ziggfreedcommon.ground.form.life.hint", "Min": 0, "Max": 3600 },
+        { "Path": "Reach.Base", "Kind": "Number", "Label": "ziggfreedcommon.ground.form.reach", "Hint": "ziggfreedcommon.ground.form.reach.hint", "Min": 0, "Max": 32 },
+        { "Path": "Cap.Base", "Kind": "Whole", "Label": "ziggfreedcommon.ground.form.cap", "Hint": "ziggfreedcommon.ground.form.cap.hint", "Min": 0, "Max": 64 },
+        { "Path": "Every", "Kind": "Number", "Label": "ziggfreedcommon.ground.form.every", "Hint": "ziggfreedcommon.ground.form.every.hint", "Min": 0.1, "Max": 30 }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.ground.form.heading.mine",
+      "Note": "ziggfreedcommon.ground.form.mine.note",
+      "Fields": [
+        { "Path": "Arm.Base", "Kind": "Number", "Label": "ziggfreedcommon.ground.form.arm", "Hint": "ziggfreedcommon.ground.form.arm.hint", "Min": 0, "Max": 60 },
+        { "Path": "Burst.Trigger.Base", "Kind": "Number", "Label": "ziggfreedcommon.ground.form.trigger", "Hint": "ziggfreedcommon.ground.form.trigger.hint", "Min": 0, "Max": 16 },
+        { "Path": "Burst.Blast.Damage.Base", "Kind": "Number", "Label": "ziggfreedcommon.ground.form.damage", "Hint": "ziggfreedcommon.ground.form.damage.hint", "Min": 0, "Max": 1000 },
+        { "Path": "Burst.Blast.Radius.Base", "Kind": "Number", "Label": "ziggfreedcommon.ground.form.radius", "Hint": "ziggfreedcommon.ground.form.radius.hint", "Min": 0, "Max": 16 },
+        { "Path": "Chain.Base", "Kind": "Number", "Label": "ziggfreedcommon.ground.form.chain", "Hint": "ziggfreedcommon.ground.form.chain.hint", "Min": 0, "Max": 32 },
+        { "Path": "Link.Range.Base", "Kind": "Number", "Label": "ziggfreedcommon.ground.form.link", "Hint": "ziggfreedcommon.ground.form.link.hint", "Min": 0, "Max": 32 }
+      ]
+    }
+  ]
+}

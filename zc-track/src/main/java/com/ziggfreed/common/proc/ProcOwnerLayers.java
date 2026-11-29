@@ -15,9 +15,10 @@ import com.ziggfreed.common.progress.gate.GateSpec;
 import com.ziggfreed.common.util.OwnerFiles;
 
 /**
- * The server owner's last word on procs, counters and held effects, each a bare map from an id to the leaves that
- * file should read differently, decoded against the packs' own answer through the file's own codec:
- * {@code mods/ziggfreedcommon/}{@value #PROCS_FILE}, {@value #COUNTERS_FILE} and {@value #HELD_EFFECTS_FILE}.
+ * The server owner's last word on procs, counters, held effects and senses, each a bare map from an id to the leaves
+ * that file should read differently, decoded against the packs' own answer through the file's own codec:
+ * {@code mods/ziggfreedcommon/}{@value #PROCS_FILE}, {@value #COUNTERS_FILE}, {@value #HELD_EFFECTS_FILE} and
+ * {@value #SENSES_FILE}.
  *
  * <pre>{@code
  * // mods/ziggfreedcommon/procs.json
@@ -48,6 +49,12 @@ public final class ProcOwnerLayers {
 
     /** The held effects' owner file as the Held Effects form names it: its path under {@code mods/}. */
     public static final String HELD_EFFECTS_BINDING = "ziggfreedcommon/" + HELD_EFFECTS_FILE;
+
+    /** The owner file over the senses. */
+    public static final String SENSES_FILE = "senses.json";
+
+    /** The senses' owner file as the Senses form names it: its path under {@code mods/}. */
+    public static final String SENSES_BINDING = "ziggfreedcommon/" + SENSES_FILE;
 
     private static final String LOG_TAG = "proc";
 
@@ -138,6 +145,18 @@ public final class ProcOwnerLayers {
     @Nonnull
     public static Path heldEffectsFile() {
         return directory.resolve(HELD_EFFECTS_FILE);
+    }
+
+    /** {@value #SENSES_FILE} where it lives right now, for the Senses screen's binding. */
+    @Nonnull
+    public static Path sensesFile() {
+        return directory.resolve(SENSES_FILE);
+    }
+
+    /** (Re)read {@value #SENSES_FILE} into the sense fold's owner layer. A sense carries no gate of its own. */
+    public static void reloadSenses() {
+        OwnerLayerReader.apply(LOG_TAG, sensesFile(), SenseAsset.class, SenseAsset.CODEC, SenseConfig.getInstance(),
+                "sense");
     }
 
     /** (Re)read {@value #HELD_EFFECTS_FILE} into the held-effect fold's owner layer. */

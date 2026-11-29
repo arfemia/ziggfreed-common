@@ -45,6 +45,7 @@ import com.ziggfreed.common.stats.condition.ConditionalStats;
 import com.ziggfreed.common.stats.condition.FirstHits;
 import com.ziggfreed.common.stats.condition.HitAwareCondition;
 import com.ziggfreed.common.stats.condition.HitReads;
+import com.ziggfreed.common.stats.condition.HitTargets;
 import com.ziggfreed.common.stats.condition.Nearby;
 import com.ziggfreed.common.stats.condition.ZigCrouchingCondition;
 import com.ziggfreed.common.stats.condition.ZigMovingCondition;
@@ -383,7 +384,8 @@ public final class Procs {
         }
         if (!effectPasses(proc, moment) || !hitPasses(proc, moment, accessor) || !movePasses(proc, moment, accessor)
                 || !comingPasses(proc, moment, accessor) || !blockPasses(proc, moment, accessor)
-                || !thrownPasses(proc, moment, accessor) || !projectilePasses(proc, moment)) {
+                || !thrownPasses(proc, moment, accessor) || !projectilePasses(proc, moment)
+                || !ownPasses(proc, moment)) {
             return;
         }
         Instant now = ConditionalStats.now(accessor);
@@ -408,7 +410,8 @@ public final class Procs {
             }
             context = context(moment, target);
         } else if (proc.targetConditions().length > 0) {
-            if (target == null || !target.isValid() || !Nearby.allHold(accessor, target, proc.targetConditions(), now)) {
+            if (target == null || !target.isValid()
+                    || !HitTargets.allHoldAbout(accessor, target, holder, proc.targetConditions(), now)) {
                 return;
             }
         }
@@ -452,10 +455,17 @@ public final class Procs {
                 && Boolean.TRUE.equals(overTimeWanted) != HitReads.isOverTime(damage)) {
             return false;
         }
-        Ref<EntityStore> attacker = moment.trigger().taken() ? moment.target() : moment.holder();
+        // A hit the holder took from themselves (their own blast) names no attacker on the moment: it is theirs.
+        Ref<EntityStore> attacker = moment.trigger().taken()
+                ? (moment.target() == null && ownHit(moment) ? moment.holder() : moment.target())
+                : moment.holder();
         Ref<EntityStore> struck = moment.trigger().taken() ? moment.holder() : moment.target();
         if (hit != null && !hit.isEmpty()) {
-            if (attacker == null || !attacker.isValid() || !HitReads.meets(accessor, attacker, struck, damage, hit)) {
+            boolean attributed = attacker != null && attacker.isValid();
+            // A hit no entity dealt (a fall, a burn) meets only a group asking what such a hit answers (its cause,
+            // its fall's height).
+            if (attributed ? !HitReads.meets(accessor, attacker, struck, damage, hit)
+                    : !HitReads.meetsWithoutAttacker(accessor, struck, damage, hit)) {
                 return false;
             }
         }
@@ -578,15 +588,48 @@ public final class Procs {
         if (thrown == null) {
             return true;
         }
+        if (moment.trigger() == ProcTrigger.PROJECTILE_MISS) {
+            // A missed projectile came down on no creature; in water or not is read where it landed.
+            ProjectileMisses.Answer answer = ProjectileMisses.answer();
+            if (answer == null || Boolean.TRUE.equals(thrown.onCreature())) {
+                return false;
+            }
+            return thrown.inWater() == null || thrown.inWater() == answer.inWater();
+        }
         Ref<EntityStore> landed = moment.target();
-        if (moment.trigger() != ProcTrigger.THROWN_LANDING || landed == null || !landed.isValid()) {
+        if ((moment.trigger() != ProcTrigger.THROWN_LANDING && moment.trigger() != ProcTrigger.THROWN_IMPACT)
+                || landed == null || !landed.isValid()) {
             return false;
         }
         if (thrown.inWater() != null && thrown.inWater() != ThrownLandings.inWater(accessor, landed)) {
             return false;
         }
-        return thrown.onCreature() == null
-                || thrown.onCreature() == ThrownLandings.onCreature(accessor, moment.holder(), landed);
+        if (thrown.onCreature() == null) {
+            return true;
+        }
+        // An impact says what it struck as it is answered; a landing reads who stands where it came down.
+        Boolean impact = moment.trigger() == ProcTrigger.THROWN_IMPACT ? ThrownLandings.impactOnCreature() : null;
+        return thrown.onCreature() == (impact != null ? impact
+                : ThrownLandings.onCreature(accessor, moment.holder(), landed));
+    }
+
+    /**
+     * Does a hit the holder took pass the proc's {@code OwnHit}: one they dealt themselves (their own blast or fire), or
+     * one another dealt? Every proc that asks nothing passes; one asking it of a moment carrying no hit taken never runs.
+     */
+    private static boolean ownPasses(@Nonnull ProcAsset proc, @Nonnull ProcMoment moment) {
+        Boolean wanted = proc.ownHit();
+        if (wanted == null) {
+            return true;
+        }
+        return moment.trigger().taken() && moment.damage() != null && ownHit(moment) == wanted;
+    }
+
+    /** Is the moment's hit one the holder dealt themselves (its source is the holder)? */
+    static boolean ownHit(@Nonnull ProcMoment moment) {
+        Damage damage = moment.damage();
+        return damage != null && damage.getSource() instanceof Damage.EntitySource source
+                && Nearby.same(source.getRef(), moment.holder());
     }
 
     /**
@@ -653,9 +696,11 @@ public final class Procs {
 
     /**
      * The holder pass, every tick for every living player: the moves waiting for their proof and a guard going up
-     * ({@link MoveProofs}) and the creatures they threw into the air ({@link ThrownLandings}) each tick; then, a few
-     * times a second ({@value #PASS_EVERY_NANOS} ns), the counters' sweep and decay, the held effects, and the crouch a
-     * {@code CrouchStill} proc answers (its amount the seconds held). The effect moments are zc-effects' one landing
+     * ({@link MoveProofs}), the creatures they threw into the air ({@link ThrownLandings}) and the attack delays waiting
+     * for a creature to be free ({@link AttackDelays}) each tick; then, a few times a second
+     * ({@value #PASS_EVERY_NANOS} ns), the counters' sweep and decay, the held effects, the foes they run into
+     * ({@link Bumps}), and the crouch a {@code CrouchStill} proc answers (its amount the seconds held). The effect
+     * moments are zc-effects' one landing
      * watch's ({@link EffectWatch}). World thread; never throws.
      */
     static void holderPass(@Nonnull Store<EntityStore> store, @Nonnull CommandBuffer<EntityStore> commandBuffer,
@@ -665,6 +710,7 @@ public final class Procs {
             MoveProofs.check(store, commandBuffer, holder, nanos);
             GuardBreaks.check(store, commandBuffer, holder, nanos);
             ThrownLandings.check(store, commandBuffer, holder, nanos);
+            AttackDelays.check(commandBuffer, holder, nanos);
             PassState state = PASSES.computeIfAbsent(holder, r -> new PassState());
             if (nanos < state.nextNanos) {
                 return;
@@ -675,6 +721,9 @@ public final class Procs {
             FactorContext context = context(self, null);
             Counters.pass(commandBuffer, holder, context, nanos);
             HeldEffects.pass(commandBuffer, holder, context, ConditionalStats.now(store), nanos);
+            Lights.sweep(commandBuffer, holder, nanos);
+            Senses.tick(store, commandBuffer, holder, context, nanos);
+            Bumps.check(store, commandBuffer, holder, nanos);
             if (!listens(ProcTrigger.CROUCH_STILL)) {
                 state.crouchSince = -1L;
                 return;
@@ -712,9 +761,13 @@ public final class Procs {
         MoveProofs.forget(ref);
         ChainRoots.forget(ref);
         HeldEffects.forget(ref);
+        Senses.forget(ref);
+        Lights.forget(ref);
         GuardBreaks.forget(ref);
         ThrownLandings.forget(ref);
         ProjectileMisses.forget(ref);
+        AttackDelays.forget(ref);
+        Bumps.forget(ref);
     }
 
     // ==================== The reads every part shares ====================

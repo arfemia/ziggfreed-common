@@ -4,6 +4,7 @@ import javax.annotation.Nonnull;
 
 import com.hypixel.hytale.server.core.event.events.player.PlayerDisconnectEvent;
 import com.hypixel.hytale.server.core.modules.entity.condition.Condition;
+import com.hypixel.hytale.server.core.modules.interaction.interaction.config.Interaction;
 import com.hypixel.hytale.server.core.plugin.PluginBase;
 import com.ziggfreed.common.match.MatchSets;
 import com.ziggfreed.common.util.SafeLog;
@@ -69,6 +70,14 @@ public final class GatherBootstrap {
         } catch (Throwable t) {
             SafeLog.warn("[gather] the gather shapes could not be registered: no shape runs this boot", t);
         }
+        // The two steps the shapes ride: the swing's block hit that may break as a shape's tool (the library's
+        // Block_Break and Block_Break_Adventure write it), and the block break step a chain runs a Step shape with.
+        // Both decode inside the library's own interaction files, so a failed registration rethrows (R700).
+        var interactions = plugin.getCodecRegistry(Interaction.CODEC);
+        interactions.register(ZigBreakBlockInteraction.TYPE_NAME, ZigBreakBlockInteraction.class,
+                ZigBreakBlockInteraction.getCODEC());
+        interactions.register(ZigGatherShapeInteraction.TYPE_NAME, ZigGatherShapeInteraction.class,
+                ZigGatherShapeInteraction.getCODEC());
         try {
             GrowthSpeedSystem growth = GrowthSpeedSystem.create();
             if (growth == null) {

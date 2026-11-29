@@ -18,6 +18,7 @@ import com.hypixel.hytale.codec.KeyedCodec;
 import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.hypixel.hytale.codec.codecs.array.ArrayCodec;
 import com.hypixel.hytale.server.core.modules.entity.condition.Condition;
+import com.hypixel.hytale.server.core.modules.entity.damage.DamageCause;
 import com.hypixel.hytale.server.core.modules.entitystats.asset.EntityStatType;
 import com.ziggfreed.common.asset.EditorSchema;
 
@@ -231,6 +232,9 @@ public final class ConditionalStatAsset implements JsonAssetWithMap<String, Defa
         @Nullable protected Boolean weakSpot;
         @Nullable protected Boolean laterTarget;
         @Nullable protected Boolean crit;
+        @Nullable protected String[] causes;
+        @Nullable protected Double minFall;
+        @Nullable protected Double maxFall;
 
         public static final BuilderCodec<Hit> CODEC = BuilderCodec.builder(Hit.class, Hit::new)
                 .appendInherited(new KeyedCodec<>("FirstHit", Codec.BOOLEAN, false),
@@ -295,6 +299,21 @@ public final class ConditionalStatAsset implements JsonAssetWithMap<String, Defa
                         + "when unauthored. The crit step runs after the damage bonuses and the weak-spot step, so a "
                         + "damage payout never sees it: ask it of a lifesteal, the true multiplier or a proc's hit.")
                 .add()
+                .appendInherited(new KeyedCodec<>("Causes", Codec.STRING_ARRAY, false),
+                        (o, v) -> o.causes = v, o -> o.causes, (o, p) -> o.causes = p.causes)
+                .metadata(EditorSchema.assetRef(DamageCause.class))
+                .documentation("Damage cause ids, any of which counts: the hit's own cause, or one its cause "
+                        + "inherits from (Fall, Physical, Fire), any case. The one leaf a hit with no attacker (a "
+                        + "fall, a burn) can meet, with MinFall and MaxFall. Any cause when unauthored.").add()
+                .appendInherited(new KeyedCodec<>("MinFall", Codec.DOUBLE, false),
+                        (o, v) -> o.minFall = v, o -> o.minFall, (o, p) -> o.minFall = p.minFall)
+                .documentation("For a hit of the game's Fall cause: only one from a fall of at least this many "
+                        + "blocks, as the game counted the fall of the player who landed (any other hit, or a fall "
+                        + "the game names no height for, never counts). No least when unauthored.").add()
+                .appendInherited(new KeyedCodec<>("MaxFall", Codec.DOUBLE, false),
+                        (o, v) -> o.maxFall = v, o -> o.maxFall, (o, p) -> o.maxFall = p.maxFall)
+                .documentation("For a hit of the game's Fall cause: only one from a fall of at most this many "
+                        + "blocks, read as MinFall reads it. No most when unauthored.").add()
                 .build();
 
         public Hit() {
@@ -306,7 +325,35 @@ public final class ConditionalStatAsset implements JsonAssetWithMap<String, Defa
                     && minHeightAbove == null && (classes == null || classes.length == 0) && projectile == null
                     && overTime == null && onSelf == null && headshot == null && weakSpot == null
                     && laterTarget == null && crit == null;
+                    && laterTarget == null && causes().isEmpty() && minFall == null && maxFall == null;
         }
+
+        /**
+         * Does it ask only what a hit with no attacker can answer (its cause, its fall's height, whether it is a
+         * damage-over-time tick or a projectile's), so a fall or a burn may meet it?
+         */
+        public boolean asksNoAttacker() {
+            return firstHit == null && notTargeted == null && minDistance == null && maxDistance == null
+                    && minHeightAbove == null && (classes == null || classes.length == 0) && onSelf == null
+                    && headshot == null && weakSpot == null && laterTarget == null;
+        }
+
+        /** The cause ids as written, trimmed, blanks dropped. */
+        @Nonnull
+        public List<String> causes() {
+            List<String> out = new ArrayList<>();
+            if (causes != null) {
+                for (String cause : causes) {
+                    if (cause != null && !cause.isBlank() && !out.contains(cause.trim())) {
+                        out.add(cause.trim());
+                    }
+                }
+            }
+            return out;
+        }
+
+        @Nullable public Double minFall() { return finite(minFall); }
+        @Nullable public Double maxFall() { return finite(maxFall); }
 
         @Nullable public Boolean firstHit() { return firstHit; }
         @Nullable public Boolean notTargeted() { return notTargeted; }

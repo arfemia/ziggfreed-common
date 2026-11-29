@@ -36,6 +36,8 @@ public final class ProcBootstrap {
         plugin.getEntityStoreRegistry().registerSystem(new ProcSystems.Jump());
         plugin.getEntityStoreRegistry().registerSystem(new KillBlows.Stamp());
         plugin.getEntityStoreRegistry().registerSystem(new ProjectileMisses.Left());
+        plugin.getEntityStoreRegistry().registerSystem(new ProjectileMisses.ConfigLeft());
+        plugin.getEntityStoreRegistry().registerSystem(new ProjectileMisses.Launched());
         plugin.getEntityStoreRegistry().registerSystem(new ProjectileMisses.Landed());
         plugin.getEntityStoreRegistry().registerSystem(new ProjectileMisses.Spent());
         plugin.getEntityStoreRegistry().registerSystem(new ProjectileMisses.Dropped());
@@ -53,6 +55,12 @@ public final class ProcBootstrap {
                 HeldEffectConfig.getInstance(), HeldEffectAsset.CODEC, ProcOwnerLayers::reloadHeldEffects));
         // The procs' owner file, edited one proc at a time on the Procs screen (switch, order, chance, strength, wait).
         OwnerFileBindings.register(ProcOwnerLayers.procsBinding());
+        // The Senses screen (OwnerForms/Senses.json) writes senses.json one sense at a time; a player leaving takes
+        // the compass marks their senses put up.
+        OwnerFileBindings.register(OwnerFileBinding.keyedStore(ProcOwnerLayers.SENSES_BINDING,
+                ProcOwnerLayers::sensesFile, SenseConfig.getInstance(), SenseAsset.CODEC,
+                ProcOwnerLayers::reloadSenses));
+        plugin.getEventRegistry().register(PlayerDisconnectEvent.class, Senses::onDisconnect);
         try {
             ProcFactors.contribute();
             ProgressionRuntime.defaults(Procs.OWNER).momentListener(ProcMoments.INSTANCE);

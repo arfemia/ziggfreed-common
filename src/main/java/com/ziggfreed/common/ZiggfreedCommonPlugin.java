@@ -49,6 +49,9 @@ import com.ziggfreed.common.damage.weakspot.WeakSpotSettingsConfig;
 import com.ziggfreed.common.effect.NativeEffectUtil;
 import com.ziggfreed.common.effect.buff.BuffBootstrap;
 import com.ziggfreed.common.effect.control.ControlBootstrap;
+import com.ziggfreed.common.effect.ground.GroundBootstrap;
+import com.ziggfreed.common.objectives.duel.DuelBootstrap;
+import com.ziggfreed.common.objectives.held.HeldUnlockBootstrap;
 import com.ziggfreed.common.effect.warcry.WarCryBootstrap;
 import com.ziggfreed.common.effect.costume.CostumeBootstrap;
 import com.ziggfreed.common.effect.duration.DurationBootstrap;
@@ -354,6 +357,14 @@ public class ZiggfreedCommonPlugin extends JavaPlugin {
         // Crowd control: the ZigStun, ZigTaunt, ZigAggroDrop and ZigAggroSuppress Types before any asset decodes,
         // and the per-world aggro windows with their attitude provider and sweep.
         ControlBootstrap.install(this);
+        // Ground zones: the ZigGround deployable config, the ZigPlaceGround Type and the ZigInGround condition, before
+        // any spawner, chain or condition decodes.
+        GroundBootstrap.install(this);
+        // Held unlocks: the recipes, flairs and titles a player holds while a file's Requires holds, kept at their
+        // ready settle and every gate move.
+        HeldUnlockBootstrap.install(this);
+        // Duels: a consented one-on-one fight where the world's PvP is off, ending before anyone falls.
+        DuelBootstrap.install(this);
         // War cries: a creature wearing an effect tagged ZigWarCry shouts and rallies the foes round it.
         WarCryBootstrap.install(this);
         // Timed buffs on the native buff bar: the per-player slot record (unconditional, so a saved one

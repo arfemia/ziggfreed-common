@@ -136,7 +136,8 @@ public final class EffectFamilyAsset implements JsonAssetWithMap<String, Default
     /**
      * The Duration group: how long an effect of the family lasts as it lands. {@code AddedBy} is a stat of whoever put
      * the effect on (its owner), in seconds added; {@code CutBy} a stat of whoever carries it, in percent taken off,
-     * held to {@code CutCap} so no stat makes anyone immune.
+     * and {@code CutSecondsBy} one in seconds taken off, both together held to {@code CutCap} so no stat makes anyone
+     * immune.
      */
     public static final class Duration {
 
@@ -145,6 +146,7 @@ public final class EffectFamilyAsset implements JsonAssetWithMap<String, Default
 
         @Nullable protected String addedBy;
         @Nullable protected String cutBy;
+        @Nullable protected String cutSecondsBy;
         @Nullable protected Double cutCap;
 
         public static final BuilderCodec<Duration> CODEC = BuilderCodec.builder(Duration.class, Duration::new)
@@ -158,11 +160,17 @@ public final class EffectFamilyAsset implements JsonAssetWithMap<String, Default
                 .metadata(EditorSchema.assetRef(EntityStatType.class))
                 .documentation("A stat of whoever carries the effect: each point takes a percent off it as it lands "
                         + "(EffectTaken_Control). None when unauthored.").add()
+                .appendInherited(new KeyedCodec<>("CutSecondsBy", Codec.STRING, false),
+                        (o, v) -> o.cutSecondsBy = v, o -> o.cutSecondsBy, (o, p) -> o.cutSecondsBy = p.cutSecondsBy)
+                .metadata(EditorSchema.assetRef(EntityStatType.class))
+                .documentation("A stat of whoever carries the effect: each point takes a second off it as it lands "
+                        + "(EffectTakenSeconds_Stunned), before any CutBy percent, the two together never past "
+                        + "CutCap of its length. None when unauthored.").add()
                 .appendInherited(new KeyedCodec<>("CutCap", Codec.DOUBLE, false),
                         (o, v) -> o.cutCap = v, o -> o.cutCap, (o, p) -> o.cutCap = p.cutCap)
                 .metadata(EditorSchema.defaultValue(DEFAULT_CUT_CAP))
-                .documentation("The most CutBy takes off, in percent, so no stat makes anyone immune. 80 when "
-                        + "unauthored.").add()
+                .documentation("The most CutBy and CutSecondsBy take off together, in percent of the length, so no "
+                        + "stat makes anyone immune. 80 when unauthored.").add()
                 .build();
 
         public Duration() {
@@ -178,6 +186,12 @@ public final class EffectFamilyAsset implements JsonAssetWithMap<String, Default
         @Nullable
         public String cutBy() {
             return cutBy == null || cutBy.isBlank() ? null : cutBy.trim();
+        }
+
+        /** The carrier's stat that cuts seconds, or null. */
+        @Nullable
+        public String cutSecondsBy() {
+            return cutSecondsBy == null || cutSecondsBy.isBlank() ? null : cutSecondsBy.trim();
         }
 
         /** The cap in percent, held to [0, 99]. */

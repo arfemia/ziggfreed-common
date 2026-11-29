@@ -1,4 +1,5 @@
 immune = IMMUNE
+guard_held.name = Guard Broken
 form.settings.title = Crowd Control
 form.settings.desc = How much a stun, root or slow builds a foe's immunity, and what a fixed control skips.
 form.settings.heading.repeat = Repeat holds

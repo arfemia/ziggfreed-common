@@ -1,0 +1,12 @@
+{
+  "$Comment": "The game's own Block_Break_Adventure (a weapon's swing on a block) with its BreakBlock step written as CommonLib's ZigBreakBlock: the game's step exactly, which also lets a gather shape's BreakAs name a tool the swing strikes as when the weapon cannot break the block. Keep it in step with the game's file.",
+  "Type": "Condition",
+  "RequiredGameMode": "Adventure",
+  "Next": {
+    "Type": "ZigBreakBlock",
+    "Next": "Trigger_Explosion_State_Generic"
+  },
+  "Failed": {
+    "Type": "Simple"
+  }
+}

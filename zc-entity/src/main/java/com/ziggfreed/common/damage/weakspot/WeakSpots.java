@@ -23,7 +23,8 @@ import com.ziggfreed.common.stats.damage.TypedDamageBonuses;
  * while the target carries a window effect (one tagged {@value #TAG} in its own native {@code Tags}, R751, or one
  * the settings list for vanilla's own: a stun, a flinch's lockout, a freeze, a boss broken down; one tagged
  * {@value #ONCE} too is spent by the hit it pays), while the attacker wears an effect tagged {@value #TAG_NEXT} (their
- * next hit, which spends it), or on a target at or under the attacker's {@value #FOE_LOW_STAT} percent of its
+ * next hit, which spends it), on a creature busy with someone else while the attacker wears one tagged
+ * {@value #TAG_UNAWARE} (read as a hit from behind), or on a target at or under the attacker's {@value #FOE_LOW_STAT} percent of its
  * health. {@link WeakSpotSystem} applies it; the
  * settings are {@code Server/ZiggfreedCommon/WeakSpotSettings/Default.json} ({@link WeakSpotSettingsAsset}).
  *
@@ -97,6 +98,16 @@ public final class WeakSpots {
      * (its {@code RawStatModifiers} on {@value #DAMAGE_STAT}'s maximum) when its wearer may have none.
      */
     public static final String TAG_NEXT = "ZigWeakSpot_Next";
+
+    /**
+     * The native {@code Tags} key an effect on the ATTACKER carries to make every direct hit of theirs on an unaware
+     * foe a weak spot from behind: {@code "Tags": { "ZigWeakSpot_Unaware": ["Self"] }} (any value). While they wear it,
+     * a hit on a creature whose target is someone else, or no one (it has not turned on them: the hit read
+     * {@code Hit.NotTargeted} reads the same way), is a weak spot paying {@value #DAMAGE_STAT} and {@value #BACK_STAT},
+     * as a hit from behind does, under the settings' backstab switch; nothing is spent. A held effect puts it on while a
+     * talent and a weapon hold ("every dagger hit on a foe busy with someone else counts as a backstab").
+     */
+    public static final String TAG_UNAWARE = "ZigWeakSpot_Unaware";
 
     /**
      * The airborne effect (R744): put on a foe your own hit launched (a native {@code ApplyEffect} in the hit's

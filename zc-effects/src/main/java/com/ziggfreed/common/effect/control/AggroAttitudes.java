@@ -34,6 +34,9 @@ final class AggroAttitudes {
             return null;
         }
         AggroWindows.Pin pin = windows.pinOn(creature);
+        if (pin != null && pin.ignores() && AggroWindows.sameEntity(pin.taunter(), target)) {
+            return Attitude.IGNORE;
+        }
         if (pin != null && pin.taken() && AggroWindows.sameEntity(pin.taunter(), target)) {
             return Attitude.HOSTILE;
         }

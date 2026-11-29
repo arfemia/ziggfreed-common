@@ -8,27 +8,26 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import org.joml.Vector3d;
+import org.joml.Vector3i;
 
 import com.hypixel.hytale.assetstore.map.AssetMapWithIndexes;
 import com.hypixel.hytale.component.CommandBuffer;
 import com.hypixel.hytale.component.ComponentAccessor;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
+import com.hypixel.hytale.math.vector.Rotation3f;
 import com.hypixel.hytale.protocol.ChangeVelocityType;
-import com.hypixel.hytale.protocol.InteractionState;
 import com.hypixel.hytale.protocol.InteractionType;
 import com.hypixel.hytale.protocol.VelocityThresholdStyle;
 import com.hypixel.hytale.server.core.asset.type.entityeffect.config.EntityEffect;
 import com.hypixel.hytale.server.core.asset.type.entityeffect.config.OverlapBehavior;
-import com.hypixel.hytale.server.core.entity.InteractionChain;
-import com.hypixel.hytale.server.core.entity.InteractionManager;
-import com.hypixel.hytale.server.core.entity.damage.DamageDataComponent;
 import com.hypixel.hytale.server.core.entity.effect.ActiveEntityEffect;
 import com.hypixel.hytale.server.core.entity.effect.EffectControllerComponent;
 import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.entity.knockback.KnockbackComponent;
 import com.hypixel.hytale.server.core.inventory.ItemStack;
 import com.hypixel.hytale.server.core.modules.entity.component.HeadRotation;
+import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.modules.entity.damage.Damage;
 import com.hypixel.hytale.server.core.modules.entity.damage.DamageCause;
 import com.hypixel.hytale.server.core.modules.entity.damage.DamageSystems;
@@ -36,20 +35,27 @@ import com.hypixel.hytale.server.core.modules.entity.damage.DeathComponent;
 import com.hypixel.hytale.server.core.modules.entitystats.EntityStatMap;
 import com.hypixel.hytale.server.core.modules.entitystats.EntityStatValue;
 import com.hypixel.hytale.server.core.modules.entitystats.asset.DefaultEntityStatTypes;
-import com.hypixel.hytale.server.core.modules.interaction.InteractionModule;
 import com.hypixel.hytale.server.core.modules.interaction.interaction.config.Interaction;
 import com.hypixel.hytale.server.core.modules.physics.component.Velocity;
 import com.hypixel.hytale.server.core.modules.splitvelocity.VelocityConfig;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
+import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.cast.WorldTasks;
 import com.ziggfreed.common.effect.EffectAdds;
 import com.ziggfreed.common.effect.control.AggroControl;
+import com.ziggfreed.common.effect.control.GuardControl;
 import com.ziggfreed.common.effect.control.ControlLanding;
+import com.ziggfreed.common.effect.ground.GroundZones;
 import com.ziggfreed.common.effect.landing.EffectLandings;
 import com.ziggfreed.common.factor.FactorContext;
 import com.ziggfreed.common.health.HealthUtil;
 import com.ziggfreed.common.interaction.NativeChainFire;
+import com.ziggfreed.common.instance.reward.NativeLootService;
+import com.ziggfreed.common.loot.FactorLookup;
+import com.ziggfreed.common.loot.GroundSpillSinks;
+import com.ziggfreed.common.loot.LootEngine;
+import com.ziggfreed.common.loot.LootRef;
 import com.ziggfreed.common.loot.reward.LootRewardKinds;
 import com.ziggfreed.common.stats.StatIndexCache;
 import com.ziggfreed.common.stats.condition.BossRules;
@@ -57,6 +63,8 @@ import com.ziggfreed.common.stats.condition.ConditionalStats;
 import com.ziggfreed.common.stats.condition.ControlKind;
 import com.ziggfreed.common.stats.condition.EffectFamilies;
 import com.ziggfreed.common.stats.condition.Nearby;
+import com.ziggfreed.common.stats.condition.ProjectileHits;
+import com.ziggfreed.common.world.gather.GatherShapes;
 import com.ziggfreed.common.subject.Subject;
 import com.ziggfreed.common.util.SafeLog;
 
@@ -88,6 +96,9 @@ final class ProcActions {
     /** The payout a {@code ReturnThrown} hands over, named in the line a lost pile leaves. */
     private static final String RETURN_SOURCE = "proc:return_thrown";
 
+    /** The payout a {@code GiveBack} hands over, named in the line a lost pile leaves. */
+    private static final String GIVE_BACK_SOURCE = "proc:give_back";
+
     private ProcActions() {
     }
 
@@ -97,8 +108,23 @@ final class ProcActions {
         // A heal this proc gives names the track its talent sits on, so that track's healing source can pay it.
         String healSource = proc.track();
         for (ProcAction action : proc.actions()) {
+            // A share taken on is read off the coming hit before a Soak lowers it.
+            if (action.takeShare() != null) {
+                guarded("TakeShare", () -> takeShare(moment, action.takeShare(), context));
+            }
             if (action.soak() != null) {
                 guarded("Soak", () -> soak(moment, action.soak(), context));
+            }
+            if (action.sense() != null) {
+                guarded("Sense", () -> Senses.cast(moment, action.sense(), context));
+            }
+            if (action.light() != null) {
+                guarded("Light", () -> {
+                    Vector3d at = Lights.pointOf(moment, action.light());
+                    if (at != null) {
+                        Lights.place(moment, action.light(), context, at);
+                    }
+                });
             }
             if (action.guardCost() != null) {
                 guarded("GuardCost", () -> guardCost(moment, action.guardCost(), context));
@@ -108,6 +134,18 @@ final class ProcActions {
             }
             if (action.returnThrown() != null) {
                 guarded("ReturnThrown", () -> returnThrown(moment, action.returnThrown(), context));
+            }
+            if (action.giveBack() != null) {
+                guarded("GiveBack", () -> giveBack(moment, action.giveBack(), context));
+            }
+            if (action.dropLoot() != null) {
+                guarded("DropLoot", () -> dropLoot(moment, action.dropLoot()));
+            }
+            if (action.ground() != null && action.ground().spawner() != null) {
+                guarded("Ground", () -> ground(moment, action.ground()));
+            }
+            if (action.gatherShape() != null && action.gatherShape().shape() != null) {
+                guarded("GatherShape", () -> gatherShape(moment, action.gatherShape()));
             }
             List<Ref<EntityStore>> aims = aims(moment, action.area());
             runSelf(action, moment, strength, context, healSource);
@@ -211,6 +249,100 @@ final class ProcActions {
         if (action.strike() != null) {
             guarded("Strike", () -> strike(moment, on, action.strike(), strength, context));
         }
+        if (action.delayAttack() != null) {
+            guarded("DelayAttack", () -> delayAttack(moment, on, action.delayAttack(), action.byTalent(), context));
+        }
+        if (action.forget() != null) {
+            guarded("Forget", () -> forget(moment, on, action.forget(), action.byTalent(), context));
+        }
+        if (action.turn()) {
+            guarded("Turn", () -> turn(moment, on, action.byTalent()));
+        }
+    }
+
+    /** The seconds a {@code DelayAttack} or {@code Forget} group lasts, never below 0. */
+    private static double lapseSeconds(@Nonnull ProcAction.Lapse lapse, @Nonnull FactorContext context) {
+        double seconds = lapse.seconds() == null ? ProcAction.Lapse.DEFAULT_SECONDS
+                : Procs.evaluate(lapse.seconds(), context);
+        return Double.isFinite(seconds) ? Math.max(0.0, seconds) : 0.0;
+    }
+
+    /**
+     * Delay {@code on}'s next attack ({@code DelayAttack}): an Interrupt to its rules, a talent's unless the entry
+     * writes ByTalent false, through {@link AttackDelays}, which waits for it to be free. Never the holder.
+     */
+    private static void delayAttack(@Nonnull ProcMoment moment, @Nonnull Ref<EntityStore> on,
+            @Nonnull ProcAction.Lapse lapse, boolean byTalent, @Nonnull FactorContext context) {
+        double seconds = lapseSeconds(lapse, context);
+        if (!(seconds > 0.0) || Nearby.same(on, moment.holder())
+                || !BossRules.lands(moment.accessor(), on, ControlKind.INTERRUPT, byTalent, moment.holder())) {
+            return;
+        }
+        AttackDelays.delay(moment.accessor(), moment.holder(), on, seconds, System.nanoTime());
+    }
+
+    /**
+     * Make {@code on} lose track of the holder alone ({@code Forget}): a Decoy to its rules, asked as a talent's unless
+     * the entry writes ByTalent false, then zc-effects' one forgetting pin ({@code AggroControl.forgetOne}).
+     */
+    private static void forget(@Nonnull ProcMoment moment, @Nonnull Ref<EntityStore> on,
+            @Nonnull ProcAction.Lapse lapse, boolean byTalent, @Nonnull FactorContext context) {
+        double seconds = lapseSeconds(lapse, context);
+        if (!(seconds > 0.0)
+                || (byTalent && !BossRules.lands(moment.accessor(), on, ControlKind.DECOY, true, moment.holder()))) {
+            return;
+        }
+        AggroControl.forgetOne(moment.accessor(), moment.holder(), on, (float) seconds);
+    }
+
+    /**
+     * Spin {@code on} to face straight away from the holder ({@code Turn}), its body and head at once through the
+     * engine's own rotation snap: a Push to its rules, a talent's unless the entry writes ByTalent false. Never the
+     * holder; nothing when the two stand in one spot.
+     */
+    private static void turn(@Nonnull ProcMoment moment, @Nonnull Ref<EntityStore> on, boolean byTalent) {
+        ComponentAccessor<EntityStore> accessor = moment.accessor();
+        Ref<EntityStore> holder = moment.holder();
+        if (Nearby.same(on, holder) || !BossRules.lands(accessor, on, ControlKind.PUSH, byTalent, holder)) {
+            return;
+        }
+        Vector3d from = Nearby.positionOf(accessor, holder);
+        Vector3d at = Nearby.positionOf(accessor, on);
+        double[] away = from == null || at == null ? null : level(at.x - from.x, at.z - from.z);
+        if (away == null) {
+            return;
+        }
+        Rotation3f facing = Rotation3f.lookAt(new Vector3d(away[0], 0.0, away[1]));
+        TransformComponent transform = accessor.getComponent(on, TransformComponent.getComponentType());
+        if (transform != null) {
+            transform.teleportRotation(new Rotation3f(facing));
+        }
+        HeadRotation head = accessor.getComponent(on, HeadRotation.getComponentType());
+        if (head != null) {
+            head.teleportRotation(new Rotation3f(facing));
+        }
+    }
+
+    /**
+     * The holder takes the {@code TakeShare} of the coming hit themselves (an ally's on AllyHitIncoming, their own on
+     * HitIncoming): of its damage type, from whoever dealt it (none: the hit's own source), through the engine's own
+     * damage, marked a proc's own ({@link #CHAIN_TYPE}) so no proc or counter answers it, and their armor,
+     * resistances and death all hold. Never scaled by the proc's strength; a share past 1 is held to 1.
+     */
+    private static void takeShare(@Nonnull ProcMoment moment, @Nonnull ProcAction.TakeShare group,
+            @Nonnull FactorContext context) {
+        Damage damage = moment.damage();
+        if (!moment.trigger().incoming() || damage == null || damage.isCancelled() || group.share() == null) {
+            return;
+        }
+        double share = Procs.evaluate(group.share(), context);
+        double amount = Double.isFinite(share) ? damage.getAmount() * Math.max(0.0, Math.min(1.0, share)) : 0.0;
+        if (!(amount > 0.0)) {
+            return;
+        }
+        Damage taken = new Damage(damage.getSource(), damage.getDamageCauseIndex(), (float) amount);
+        taken.putMetaObject(Damage.INTERACTION_TYPE, CHAIN_TYPE);
+        DamageSystems.executeDamage(moment.holder(), moment.accessor(), taken);
     }
 
     // ==================== Who an entry aims at ====================
@@ -546,22 +678,44 @@ final class ProcActions {
     private static void guardCost(@Nonnull ProcMoment moment, @Nonnull ProcAction.GuardCost guard,
             @Nonnull FactorContext context) {
         Damage damage = moment.damage();
-        if (moment.trigger() != ProcTrigger.BLOCKED || damage == null) {
-            return;
-        }
-        double cut = guard.cut() == null ? 1.0 : unit(Procs.evaluate(guard.cut(), context));
-        if (!(cut > 0.0)) {
+        if (damage == null) {
             return;
         }
         Float existing = damage.getIfPresentMetaObject(Damage.STAMINA_DRAIN_MULTIPLIER);
-        damage.putMetaObject(Damage.STAMINA_DRAIN_MULTIPLIER,
-                (float) cutDrain(existing == null ? 1.0 : existing, cut));
+        double base = existing == null ? 1.0 : existing;
+        if (moment.trigger() == ProcTrigger.GUARD_HIT) {
+            // The holder's hit on a foe's guard: the foe's guard pays a share more, so it breaks sooner.
+            double raise = guard.raise() == null ? 0.0 : Procs.evaluate(guard.raise(), context);
+            if (raise > 0.0) {
+                damage.putMetaObject(Damage.STAMINA_DRAIN_MULTIPLIER, (float) raisedDrain(base, raise));
+            }
+            return;
+        }
+        if (moment.trigger() != ProcTrigger.BLOCKED) {
+            return;
+        }
+        double cut = guard.cut() == null ? (guard.raise() == null ? 1.0 : 0.0)
+                : unit(Procs.evaluate(guard.cut(), context));
+        if (!(cut > 0.0)) {
+            return;
+        }
+        damage.putMetaObject(Damage.STAMINA_DRAIN_MULTIPLIER, (float) cutDrain(base, cut));
     }
 
     /** A drain multiplier of {@code base} with {@code cut} of it taken off, never below 0. Pure. */
     static double cutDrain(double base, double cut) {
         double held = Double.isFinite(base) ? Math.max(0.0, base) : 1.0;
         return held * (1.0 - unit(cut));
+    }
+
+    /**
+     * A drain multiplier of {@code base} with {@code raise} of it more, the raise held to
+     * [0, {@value ProcAction.GuardCost#MAX_RAISE}]. Pure.
+     */
+    static double raisedDrain(double base, double raise) {
+        double held = Double.isFinite(base) ? Math.max(0.0, base) : 1.0;
+        double more = Double.isFinite(raise) ? Math.max(0.0, Math.min(ProcAction.GuardCost.MAX_RAISE, raise)) : 0.0;
+        return held * (1.0 + more);
     }
 
     /** {@code value} held to [0, 1]; 0 when it is not a number. */
@@ -845,35 +999,7 @@ final class ProcActions {
      * whether a guard was up to break (a GuardBroke for the holder, on their next pass).
      */
     static boolean breakGuard(@Nonnull ComponentAccessor<EntityStore> accessor, @Nonnull Ref<EntityStore> on) {
-        DamageDataComponent data = accessor.getComponent(on, DamageDataComponent.getComponentType());
-        if (data == null || data.getCurrentWielding() == null) {
-            return false;
-        }
-        data.setCurrentWielding(null);
-        InteractionManager manager = accessor.getComponent(on,
-                InteractionModule.get().getInteractionManagerComponent());
-        if (manager == null) {
-            return true;
-        }
-        List<InteractionChain> guards = new ArrayList<>(1);
-        for (InteractionChain chain : manager.getChains().values()) {
-            if (chain != null && chain.getServerState() == InteractionState.NotFinished && holdsGuard(chain)) {
-                guards.add(chain);
-            }
-        }
-        for (InteractionChain chain : guards) {
-            manager.cancelChains(chain);
-        }
-        return true;
-    }
-
-    /**
-     * Is {@code chain} the one holding a guard up: an input chain whose type a guard rides (a sword's Secondary, a
-     * shield's), or a Wielding chain? Ability and Primary chains are never cancelled.
-     */
-    private static boolean holdsGuard(@Nonnull InteractionChain chain) {
-        InteractionType type = chain.getType();
-        return type == InteractionType.Secondary || type == InteractionType.Wielding;
+        return GuardControl.breakGuard(accessor, on);
     }
 
     /**
@@ -916,6 +1042,168 @@ final class ProcActions {
             thrown.takeFromWorld(store);
             LootRewardKinds.handToPlayer(subject, RETURN_SOURCE, SafeLog::warn).build().spill(List.of(item));
         }
+    }
+
+    /**
+     * Hand the holder back one of what the throw behind the moment's projectile spent ({@code GiveBack}): the miss
+     * being answered's note on a ProjectileMiss, else the note of the projectile that dealt the moment's hit, or a
+     * Kill's killing blow ({@link KillBlows#blow}). A projectile hit no note answers hands back the group's
+     * {@code Item} when written. On the holder's world thread after the wait ({@code WorldTasks}), as
+     * {@link #returnThrown} does.
+     */
+    private static void giveBack(@Nonnull ProcMoment moment, @Nonnull ProcAction.GiveBack group,
+            @Nonnull FactorContext context) {
+        ProjectileMisses.Thrown thrown;
+        boolean fromMiss = moment.trigger() == ProcTrigger.PROJECTILE_MISS;
+        boolean byProjectile;
+        if (fromMiss) {
+            ProjectileMisses.Answer answer = ProjectileMisses.answer();
+            if (answer == null) {
+                return;
+            }
+            thrown = answer.thrown();
+            byProjectile = true;
+        } else {
+            Damage damage = moment.damage();
+            if (damage == null && moment.trigger() == ProcTrigger.KILL) {
+                damage = KillBlows.blow(moment.accessor(), moment.target());
+            }
+            thrown = ProjectileMisses.thrownOf(damage);
+            byProjectile = damage != null && damage.getSource() instanceof Damage.ProjectileSource;
+        }
+        String fallback = group.item();
+        if (thrown == null && (fallback == null || !byProjectile)) {
+            return;
+        }
+        double seconds = group.delay() == null ? 0.0 : Procs.evaluate(group.delay(), context);
+        long delayMs = Math.max(ProjectileMisses.MIN_RETURN_MS, Math.round(Math.max(0.0, seconds) * 1000.0));
+        Ref<EntityStore> holder = moment.holder();
+        WorldTasks.later(holder, delayMs, store -> giveBackNow(store, holder, thrown, fallback, fromMiss));
+    }
+
+    /**
+     * What {@code thrown}'s throw spent (else one of {@code fallback} for a projectile no note answers) to the live
+     * {@code holder} through the library's one hand-over, the projectile of a miss taken out of the world first;
+     * nothing when they are dead or the throw spent nothing.
+     */
+    private static void giveBackNow(@Nonnull Store<EntityStore> store, @Nonnull Ref<EntityStore> holder,
+            @Nullable ProjectileMisses.Thrown thrown, @Nullable String fallback, boolean fromMiss) {
+        if (store.getComponent(holder, DeathComponent.getComponentType()) != null) {
+            return;
+        }
+        Subject subject = Subject.of(store.getComponent(holder, PlayerRef.getComponentType()),
+                store.getComponent(holder, Player.getComponentType()));
+        if (subject == null) {
+            return;
+        }
+        ItemStack item = thrown != null ? thrown.claimSpent() : new ItemStack(fallback, 1);
+        if (item == null || item.isEmpty()) {
+            return;
+        }
+        if (fromMiss && thrown != null) {
+            thrown.takeFromWorld(store);
+        }
+        LootRewardKinds.handToPlayer(subject, GIVE_BACK_SOURCE, SafeLog::warn).build().spill(List.of(item));
+    }
+
+    /**
+     * Roll {@code group}'s loot for the holder and drop it as one pile ({@code DropLoot}): where a ProjectileMiss's
+     * projectile landed, else at the moment's target, or the holder with {@code OnSelf}; nothing when there is nowhere
+     * to drop it.
+     */
+    private static void dropLoot(@Nonnull ProcMoment moment, @Nonnull ProcAction.DropLoot group) {
+        LootRef loot = group.loot();
+        if (loot == null) {
+            return;
+        }
+        ComponentAccessor<EntityStore> accessor = moment.accessor();
+        Vector3d at = null;
+        if (!group.onSelf() && moment.trigger() == ProcTrigger.PROJECTILE_MISS) {
+            ProjectileMisses.Answer answer = ProjectileMisses.answer();
+            at = answer == null || answer.at() == null ? null : new Vector3d(answer.at()).add(0.0, 0.5, 0.0);
+        }
+        if (at == null) {
+            Ref<EntityStore> on = group.onSelf() ? moment.holder() : moment.target();
+            at = on == null || !on.isValid() ? null : NativeLootService.dropPointOf(accessor, on);
+        }
+        if (at == null) {
+            return;
+        }
+        Vector3d where = at;
+        LootEngine.Resolved resolved = LootEngine.resolve(loot,
+                missing -> SafeLog.warn("[proc] DropLoot names the loot table '" + missing + "', which is unknown"));
+        if (resolved.rolls().isEmpty() && resolved.pools().isEmpty()) {
+            return;
+        }
+        FactorLookup lookup = LootRewardKinds.lookupAbout(FactorContext.about(moment.store(), moment.holder()));
+        LootEngine.Sinks sinks = GroundSpillSinks.at(pile ->
+                        NativeLootService.spawnInWorld(accessor, where, Rotation3f.ZERO, new ArrayList<>(pile)))
+                .warn(SafeLog::warn).build().into(LootEngine.Sinks.builder()).build();
+        LootEngine.rollAndGrant(resolved.rolls(), resolved.pools(), null, lookup, Math::random, sinks);
+    }
+
+    /**
+     * Place {@code group}'s ground zone for the holder ({@code Ground}): where a ProjectileMiss's projectile came to
+     * rest, else where the blast behind the moment's hit went off, else at the moment's target, or the holder with
+     * {@code OnSelf}; through zc-effects' one placing, so the zone's own rules hold. Nothing without a command buffer
+     * (the engine's deployable is spawned through one) or anywhere to put it.
+     */
+    private static void ground(@Nonnull ProcMoment moment, @Nonnull ProcAction.Ground group) {
+        CommandBuffer<EntityStore> buffer = moment.commandBuffer();
+        Ref<EntityStore> holder = moment.holder();
+        if (buffer == null || holder == null || !holder.isValid()) {
+            return;
+        }
+        GroundZones.place(buffer, holder, group.spawner(), pointOf(moment, buffer, group.onSelf()));
+    }
+
+    /**
+     * Run {@code group}'s Step gather shape for the holder ({@code GatherShape}) at the point a {@code Ground} would go
+     * down, in a world task once this tick is done (a shape's breaks run outside any system's tick, as the
+     * {@code ZigGatherShape} step's do).
+     */
+    private static void gatherShape(@Nonnull ProcMoment moment, @Nonnull ProcAction.GatherShape group) {
+        Ref<EntityStore> holder = moment.holder();
+        ComponentAccessor<EntityStore> accessor = moment.accessor();
+        World world = moment.store().getExternalData().getWorld();
+        Vector3d at = holder == null || !holder.isValid() ? null : pointOf(moment, accessor, group.onSelf());
+        if (at == null || world == null) {
+            return;
+        }
+        Vector3i point = new Vector3i((int) Math.floor(at.x), (int) Math.floor(at.y), (int) Math.floor(at.z));
+        Store<EntityStore> store = moment.store();
+        String shape = group.shape();
+        world.execute(() -> {
+            if (holder.isValid()) {
+                GatherShapes.runStep(store, holder, shape, point);
+            }
+        });
+    }
+
+    /**
+     * Where a {@code Ground} or a {@code GatherShape} acts: where a ProjectileMiss's projectile came to rest, else where
+     * the blast behind the moment's hit went off, else at the moment's target, or the holder with {@code onSelf}; null
+     * when there is nowhere.
+     */
+    @Nullable
+    private static Vector3d pointOf(@Nonnull ProcMoment moment, @Nonnull ComponentAccessor<EntityStore> accessor,
+            boolean onSelf) {
+        Vector3d at = null;
+        if (!onSelf && moment.trigger() == ProcTrigger.PROJECTILE_MISS) {
+            ProjectileMisses.Answer answer = ProjectileMisses.answer();
+            at = answer == null || answer.at() == null ? null : new Vector3d(answer.at());
+        }
+        Damage damage = moment.damage();
+        if (at == null && !onSelf && damage != null && ProjectileHits.isBlast(damage)) {
+            Vector3d burst = ProjectileHits.burstPoint(accessor, damage);
+            at = burst == null ? null : new Vector3d(burst);
+        }
+        if (at == null) {
+            Ref<EntityStore> on = onSelf ? moment.holder() : moment.target();
+            Vector3d there = on == null || !on.isValid() ? null : Nearby.positionOf(accessor, on);
+            at = there == null ? null : new Vector3d(there);
+        }
+        return at;
     }
 
     private static void runInteraction(@Nonnull ProcMoment moment, @Nonnull ProcAction.RunInteraction run) {

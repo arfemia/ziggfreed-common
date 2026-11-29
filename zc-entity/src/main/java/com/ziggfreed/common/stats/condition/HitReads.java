@@ -7,6 +7,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Supplier;
+import java.util.function.UnaryOperator;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -14,13 +15,16 @@ import javax.annotation.Nullable;
 import org.joml.Vector3d;
 
 import com.hypixel.hytale.assetstore.AssetExtraInfo;
+import com.hypixel.hytale.assetstore.map.AssetMapWithIndexes;
 import com.hypixel.hytale.component.ComponentAccessor;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.server.core.asset.type.entityeffect.config.EntityEffect;
 import com.hypixel.hytale.server.core.entity.effect.ActiveEntityEffect;
 import com.hypixel.hytale.server.core.entity.effect.EffectControllerComponent;
+import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.meta.MetaKey;
 import com.hypixel.hytale.server.core.modules.entity.damage.Damage;
+import com.hypixel.hytale.server.core.modules.entity.damage.DamageCause;
 import com.hypixel.hytale.server.core.modules.entity.damage.DamageCalculatorSystems;
 import com.hypixel.hytale.server.core.modules.entity.damage.DamageSourceType;
 import com.hypixel.hytale.server.core.modules.interaction.interaction.config.server.combat.DamageCalculator;
@@ -160,6 +164,9 @@ public final class HitReads {
         if (hit.projectile() != null && hit.projectile() != (damage.getSource() instanceof Damage.ProjectileSource)) {
             return false;
         }
+        if (!causeAndFallMeet(accessor, target, damage, hit)) {
+            return false;
+        }
         if (hit.onSelf() != null && hit.onSelf() != (target != null && Nearby.Targets.same(holder, target))) {
             return false;
         }
@@ -190,8 +197,7 @@ public final class HitReads {
             return false;
         }
         if (hit.notTargeted() != null) {
-            boolean notTargeted = Nearby.Targets.isCreature(accessor, target)
-                    && !Nearby.Targets.isTargeting(accessor, target, holder);
+            boolean notTargeted = Nearby.unaware(accessor, target, holder);
             if (hit.notTargeted() != notTargeted) {
                 return false;
             }
@@ -214,6 +220,108 @@ public final class HitReads {
             }
         }
         return true;
+    }
+
+    /**
+     * Does a hit no entity dealt (a fall, a burn, a drowning: no attacker to read) meet {@code hit}? Only a group that
+     * asks nothing but what such a hit can answer ({@link ConditionalStatAsset.Hit#asksNoAttacker}: its cause, its
+     * fall's height, damage over time, a projectile) can; {@code struck} is the one it lands on, whose fall
+     * {@code MinFall} and {@code MaxFall} read. Null or empty: always.
+     */
+    public static boolean meetsWithoutAttacker(@Nonnull ComponentAccessor<EntityStore> accessor,
+            @Nullable Ref<EntityStore> struck, @Nonnull Damage damage, @Nullable ConditionalStatAsset.Hit hit) {
+        if (hit == null || hit.isEmpty()) {
+            return true;
+        }
+        if (!hit.asksNoAttacker()) {
+            return false;
+        }
+        if (hit.overTime() != null && hit.overTime() != isOverTime(damage)) {
+            return false;
+        }
+        if (hit.projectile() != null && hit.projectile() != (damage.getSource() instanceof Damage.ProjectileSource)) {
+            return false;
+        }
+        return causeAndFallMeet(accessor, struck, damage, hit);
+    }
+
+    /**
+     * Does the hit's cause and, on a fall, its height meet {@code hit}'s {@code Causes}, {@code MinFall} and
+     * {@code MaxFall}? A fall's height is the struck player's fall as the game counted it: the engine deals a fall's
+     * damage while that count still stands, and clears it right after. Never throws.
+     */
+    private static boolean causeAndFallMeet(@Nonnull ComponentAccessor<EntityStore> accessor,
+            @Nullable Ref<EntityStore> struck, @Nonnull Damage damage, @Nonnull ConditionalStatAsset.Hit hit) {
+        List<String> causes = hit.causes();
+        if (!causes.isEmpty() && !causeMatches(damage.getDamageCauseIndex(), causes)) {
+            return false;
+        }
+        if (hit.minFall() == null && hit.maxFall() == null) {
+            return true;
+        }
+        Double fallen = fallOf(accessor, struck, damage);
+        return fallen != null && withinFall(fallen, hit.minFall(), hit.maxFall());
+    }
+
+    /** Is {@code fallen} blocks at least {@code min} and at most {@code max} (null: no bound)? Pure. */
+    static boolean withinFall(double fallen, @Nullable Double min, @Nullable Double max) {
+        return (min == null || fallen >= min) && (max == null || fallen <= max);
+    }
+
+    /**
+     * Is the cause at {@code causeIndex} one of {@code wanted}, or does it inherit from one of them (its
+     * {@code Inherits} line, any case)? False for an unknown cause. Never throws.
+     */
+    static boolean causeMatches(int causeIndex, @Nonnull List<String> wanted) {
+        try {
+            DamageCause cause = DamageCause.getAssetMap().getAsset(causeIndex);
+            return causeMatches(cause == null ? null : cause.getId(), wanted, id -> {
+                DamageCause named = id == null ? null : DamageCause.getAssetMap().getAsset(id);
+                return named == null ? null : named.getInherits();
+            });
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    /**
+     * Is {@code causeId} one of {@code wanted}, or one up its inheritance line ({@code inherits} answers a cause's
+     * parent id, or null at the top), any case, at most eight steps up? Pure over the lookup.
+     */
+    static boolean causeMatches(@Nullable String causeId, @Nonnull List<String> wanted,
+            @Nonnull UnaryOperator<String> inherits) {
+        String at = causeId;
+        for (int step = 0; step < 8 && at != null && !at.isBlank(); step++) {
+            for (String asked : wanted) {
+                if (asked.trim().equalsIgnoreCase(at.trim())) {
+                    return true;
+                }
+            }
+            at = inherits.apply(at);
+        }
+        return false;
+    }
+
+    /**
+     * The blocks the struck player fell, on a hit of the game's Fall cause (the engine's own fall count, which it
+     * clears only after dealing the fall's damage); null for any other hit, a struck entity that is no player, or
+     * whenever it cannot tell.
+     */
+    @Nullable
+    static Double fallOf(@Nonnull ComponentAccessor<EntityStore> accessor, @Nullable Ref<EntityStore> struck,
+            @Nonnull Damage damage) {
+        try {
+            int fall = DamageCause.getAssetMap().getIndex("Fall");
+            if (struck == null || !struck.isValid() || fall == AssetMapWithIndexes.NOT_FOUND
+                    || damage.getDamageCauseIndex() != fall) {
+                return null;
+            }
+            Player player = accessor.getComponent(struck, Player.getComponentType());
+            double fallen = player == null ? Double.NaN : player.getCurrentFallDistance();
+            return Double.isFinite(fallen) && fallen > 0.0 ? fallen : null;
+        } catch (Throwable t) {
+            return null;
+        }
     }
 
     /**

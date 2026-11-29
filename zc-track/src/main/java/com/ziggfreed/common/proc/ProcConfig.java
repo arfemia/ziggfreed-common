@@ -40,7 +40,8 @@ public final class ProcConfig extends AbstractKeyedAssetConfig<ProcAsset> {
      * effect groups the effect moments watch on the holder and on the foes they struck.
      */
     record Folded(@Nonnull Map<ProcTrigger, List<Def>> byTrigger, boolean asksRoots,
-            @Nonnull List<ProcAsset.Effect> ownWatch, @Nonnull List<ProcAsset.Effect> foeWatch, double allyReach) {
+            @Nonnull List<ProcAsset.Effect> ownWatch, @Nonnull List<ProcAsset.Effect> foeWatch, double allyReach,
+            boolean givesBack) {
     }
 
     private volatile Folded folded;
@@ -107,6 +108,11 @@ public final class ProcConfig extends AbstractKeyedAssetConfig<ProcAsset> {
         return folded().allyReach();
     }
 
+    /** Does any live proc write a GiveBack (so the library notes what each throw spent)? */
+    public boolean givesBack() {
+        return folded().givesBack();
+    }
+
     @Nonnull
     private Folded folded() {
         Folded local = folded;
@@ -137,6 +143,7 @@ public final class ProcConfig extends AbstractKeyedAssetConfig<ProcAsset> {
                 entry.getValue() == null ? 0 : entry.getValue().order()));
         Map<ProcTrigger, List<Def>> out = new EnumMap<>(ProcTrigger.class);
         boolean asksRoots = false;
+        boolean givesBack = false;
         double allyReach = 0.0;
         List<ProcAsset.Effect> own = new ArrayList<>();
         List<ProcAsset.Effect> foe = new ArrayList<>();
@@ -152,6 +159,7 @@ public final class ProcConfig extends AbstractKeyedAssetConfig<ProcAsset> {
             }
             ProcAsset.Ability ability = proc.ability();
             asksRoots |= ability != null && !ability.roots().isEmpty();
+            givesBack |= proc.actions().stream().anyMatch(action -> action.giveBack() != null);
             ProcAsset.Effect effect = proc.effect();
             if (trigger.aboutEffect() && effect != null) {
                 (effect.onFoe() ? foe : own).add(effect);
@@ -161,6 +169,6 @@ public final class ProcConfig extends AbstractKeyedAssetConfig<ProcAsset> {
         for (Map.Entry<ProcTrigger, List<Def>> entry : out.entrySet()) {
             frozen.put(entry.getKey(), List.copyOf(entry.getValue()));
         }
-        return new Folded(frozen, asksRoots, List.copyOf(own), List.copyOf(foe), allyReach);
+        return new Folded(frozen, asksRoots, List.copyOf(own), List.copyOf(foe), allyReach, givesBack);
     }
 }

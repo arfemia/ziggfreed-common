@@ -1,0 +1,6 @@
+{
+  "$Comment": "A broken guard: the effect the game puts on whoever's stamina a blocked hit drained to nothing (its combat config's StaminaBrokenEffectId, Stamina_Broken as shipped), which keeps their guard down until their stamina is full again. A proc that answers a broken guard of the holder's own (an EffectLanded on this family) reads it here; a world whose combat config names another effect lists that one too.",
+  "Effects": [
+    "Stamina_Broken"
+  ]
+}

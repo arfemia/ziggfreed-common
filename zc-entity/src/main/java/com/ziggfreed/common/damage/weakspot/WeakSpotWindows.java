@@ -50,13 +50,19 @@ final class WeakSpotWindows {
     /** On the attacker: their next hit is a weak spot, spent by it ({@value WeakSpots#TAG_NEXT}). */
     static final byte NEXT = 8;
 
+    /** On the attacker: their hits on an unaware foe are weak spots from behind ({@value WeakSpots#TAG_UNAWARE}). */
+    static final byte UNAWARE = 16;
+
     private static final Object LOCK = new Object();
 
     private static final AtomicBoolean BUILD_FAILURE_LOGGED = new AtomicBoolean();
 
-    /** The table, the ids it classified (lower-cased), for the load and removal checks, and whether any is NEXT. */
-    private record Table(@Nonnull byte[] kinds, @Nonnull Set<String> ids, boolean anyNext) {
-        static final Table EMPTY = new Table(new byte[0], Set.of(), false);
+    /**
+     * The table, the ids it classified (lower-cased), for the load and removal checks, and whether any is NEXT or
+     * UNAWARE.
+     */
+    private record Table(@Nonnull byte[] kinds, @Nonnull Set<String> ids, boolean anyNext, boolean anyUnaware) {
+        static final Table EMPTY = new Table(new byte[0], Set.of(), false, false);
     }
 
     @Nonnull
@@ -162,24 +168,37 @@ final class WeakSpotWindows {
      */
     static int nextOn(@Nonnull ComponentAccessor<EntityStore> accessor, @Nonnull Ref<EntityStore> attacker) {
         Table now = current();
-        if (!now.anyNext()) {
-            return NO_EFFECT;
-        }
+        return now.anyNext() ? wornWith(accessor, attacker, now, NEXT) : NO_EFFECT;
+    }
+
+    /**
+     * Does {@code attacker} wear an effect that makes their hits on an unaware foe weak spots
+     * ({@value WeakSpots#TAG_UNAWARE})? One look at a flag first, so a server with no such effect reads no attacker's
+     * effects. Never throws.
+     */
+    static boolean unawareOn(@Nonnull ComponentAccessor<EntityStore> accessor, @Nonnull Ref<EntityStore> attacker) {
+        Table now = current();
+        return now.anyUnaware() && wornWith(accessor, attacker, now, UNAWARE) != NO_EFFECT;
+    }
+
+    /** The index of an effect {@code wearer} wears whose kind carries {@code bit}, or {@link #NO_EFFECT}. */
+    private static int wornWith(@Nonnull ComponentAccessor<EntityStore> accessor, @Nonnull Ref<EntityStore> wearer,
+            @Nonnull Table now, byte bit) {
         try {
             EffectControllerComponent ctrl =
-                    accessor.getComponent(attacker, EffectControllerComponent.getComponentType());
+                    accessor.getComponent(wearer, EffectControllerComponent.getComponentType());
             if (ctrl == null || ctrl.getActiveEffects().isEmpty()) {
                 return NO_EFFECT;
             }
             byte[] kinds = now.kinds();
             for (ActiveEntityEffect active : ctrl.getActiveEffects().values()) {
                 int index = active.getEntityEffectIndex();
-                if (index >= 0 && index < kinds.length && (kinds[index] & NEXT) != 0) {
+                if (index >= 0 && index < kinds.length && (kinds[index] & bit) != 0) {
                     return index;
                 }
             }
         } catch (Throwable ignored) {
-            // An attacker whose effects cannot be read wears none.
+            // A wearer whose effects cannot be read wears none.
         }
         return NO_EFFECT;
     }
@@ -187,12 +206,13 @@ final class WeakSpotWindows {
     /**
      * The window an effect opens: {@link #OWNER} when its tag names {@value WeakSpots#OWNER_ONLY}, {@link #ANYONE}
      * when it carries the tag otherwise or is listed, else {@link #NONE}; with {@link #ONCE} beside it when the tag
-     * names {@value WeakSpots#ONCE}, and {@link #NEXT} when it carries {@value WeakSpots#TAG_NEXT}. Pure over the
-     * effect's raw tags.
+     * names {@value WeakSpots#ONCE}, {@link #NEXT} when it carries {@value WeakSpots#TAG_NEXT}, and {@link #UNAWARE}
+     * when it carries {@value WeakSpots#TAG_UNAWARE}. Pure over the effect's raw tags.
      */
     static byte kindOf(@Nullable Map<String, String[]> rawTags, boolean listed) {
         String[] values = rawTags == null ? null : tagValues(rawTags, WeakSpots.TAG);
-        byte next = rawTags != null && tagValues(rawTags, WeakSpots.TAG_NEXT) != null ? NEXT : NONE;
+        byte next = (byte) ((rawTags != null && tagValues(rawTags, WeakSpots.TAG_NEXT) != null ? NEXT : NONE)
+                | (rawTags != null && tagValues(rawTags, WeakSpots.TAG_UNAWARE) != null ? UNAWARE : NONE));
         if (values != null) {
             byte window = ANYONE;
             byte once = NONE;
@@ -264,6 +284,7 @@ final class WeakSpotWindows {
         byte[] kinds = new byte[Math.max(0, end)];
         Set<String> ids = new HashSet<>();
         boolean anyNext = false;
+        boolean anyUnaware = false;
         for (int index = 0; index < end; index++) {
             EntityEffect effect = map.getAsset(index);
             if (effect == null || effect.getId() == null) {
@@ -275,8 +296,9 @@ final class WeakSpotWindows {
                 kinds[index] = kind;
                 ids.add(id);
                 anyNext |= (kind & NEXT) != 0;
+                anyUnaware |= (kind & UNAWARE) != 0;
             }
         }
-        return new Table(kinds, Set.copyOf(ids), anyNext);
+        return new Table(kinds, Set.copyOf(ids), anyNext, anyUnaware);
     }
 }
