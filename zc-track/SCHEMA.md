@@ -939,6 +939,8 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | `MinAmount` | `double` | `null` | The least the moment's amount may be: the damage of a hit dealt or taken, the blocks fallen on Landing, the seconds held on CrouchStill. No least when unauthored. |
 | `LeavesUnder` | `double` | `null` | For HitIncoming and AllyHitIncoming: only a hit that would drop the one it lands on from above this share of their maximum health to it or under, a percent (25 is a quarter); 0 asks only for a hit that would kill them. Every coming hit when unauthored. |
 | `AllyRadius` | `double` | `null` | For AllyHitIncoming: how far, in blocks, the ally may stand from the holder, never past 64. 8 when unauthored. |
+| `Ally` | [AllyKinds](#field-procasset-ally) | `null` | For AllyHitIncoming: whose coming hit counts: the holder's allies (Players), the creatures that act for them (Owned), any tamed creature (Tamed). The allies alone when unauthored. |
+| `Companion` | array of `codecMap` | `null` | For CompanionHit: entity conditions every one of which must hold on the creature that struck (ZigFoeFamily naming its NPC group: only one kind of companion). None when unauthored. |
 | `WouldBreakGuard` | `boolean` | `null` | For Blocked: true runs only on a block whose stamina cost is more than the holder has left (it would break their guard), false only on one that would not. Either when unauthored. |
 | `Thrown` | [Thrown](#field-procasset-thrown) | `null` | For ThrownLanding: where the creature came down (on another creature, in water); MinAmount asks how far it dropped. For ProjectileMiss: InWater asks whether the projectile landed in water (a fluid whose id holds Water, at the block it came to rest or burst in), and a miss never came down on a creature. For ThrownImpact: what the creature slammed into (another creature or a wall, OnCreature); MinAmount asks how fast. Anywhere when unauthored. |
 | `Projectiles` | array of `string` | `null` | For ProjectileMiss: the projectiles that count, by their asset id, any case, a * matching any run of letters (Spear_* for every thrown spear). A projectile a Projectile interaction spawned (a bomb) answers to the id of the item it was thrown from (Weapon_Bomb*), the engine keeping no other name on it. Every projectile when unauthored. |
@@ -997,6 +999,15 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | Key | Type | Default | Documentation |
 |---|---|---|---|
 | `Radius` | `double` | `null` | How far, in blocks, a foe may stand. The nearest foe meeting the proc's Target conditions and off its wait is the target. 3 when unauthored. |
+
+<a id="field-procasset-ally"></a>
+### ProcAsset.Ally
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `Players` | `boolean` | `null` | False: no player ally's hit counts. True when unauthored. |
+| `Owned` | `boolean` | `null` | True: a hit on a creature that acts for the holder counts. False when unauthored. |
+| `Tamed` | `boolean` | `null` | True: a hit on any tamed creature counts (anyone's). False when unauthored. |
 
 <a id="field-procasset-thrown"></a>
 ### ProcAsset.Thrown
@@ -1061,6 +1072,7 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | `BreakGuard` | `boolean` | `null` | True: a guard the target holds up breaks: its block stops at once and its guard chain is cancelled (it may raise its guard again on its next press), unless its rules refuse an Interrupt (asked as a talent's unless the entry writes ByTalent false, so a boss's or an elite's guard holds by the family default). False when unauthored. |
 | `ByTalent` | `boolean` | `null` | True: this entry's Push, Taunt, BreakGuard and every control its ApplyEffect lands on a foe are a talent's, added to the move, which a boss or an elite takes only where its rules let every one of the kind land (a window, a phase), so a file that forgets the setting keeps bosses safe. False: the move's own control, as an ability's own push is, which one takes at the cast's own strength unless its rules shrug the kind. An ApplyEffect's Control may say its own with SpareBossOrElite. True when unauthored. |
 | `RunInteraction` | [RunInteraction](#field-procasset-actions-item-runinteraction) | `null` | Run a native RootInteraction chain on the holder or the target. Runs last. |
+| `Lead` | [Lead](#field-procasset-actions-item-lead) | `null` | An order to creatures (the moment's target, the creatures acting for the holder, the tamed ones in reach): come, follow a while, go home, take a new home, calm down, be forgotten. The same order as the ZigLead interaction, its numbers formulas. Runs once, after RunInteraction, whatever the Area. |
 | `Heal` | [Heal](#field-procasset-actions-item-heal) | `null` | Heal the holder or the target through CommonLib's one heal, given by the holder, so their healing power raises it and it counts as a heal they gave (a HealGiven moment, run once this proc is done). |
 | `Soak` | [Soak](#field-procasset-actions-item-soak) | `null` | For HitIncoming and AllyHitIncoming: lower the coming hit before it lands, or stop it, or leave the one it lands on standing. Runs first. |
 | `GuardCost` | [GuardCost](#field-procasset-actions-item-guardcost) | `null` | For Blocked: cut the stamina the holder's guard is about to pay for this block, through the engine's own stamina drain, before it is paid. Runs first. |
@@ -1182,6 +1194,8 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | `Seconds` | [FactorFormula](#field-procasset-actions-item-light-seconds) | `null` | For a proc's light at a point: how long it lasts, a formula, never past 600. A held effect's light lasts while the effect is on, whatever this says. 20 when unauthored. |
 | `OnTarget` | `boolean` | `null` | For a proc's light at a point: true sets it where the moment's target stands. A missed projectile's light is always where it landed. False when unauthored: at the holder's feet. |
 | `Creatures` | `boolean` | `null` | True: every creature in reach, whatever it thinks of the holder (a passive animal, a fish, a critter as well as a foe), never a player; narrow it with Conditions (an NPC group). Read only when Allies is not true. False when unauthored: foes only. |
+| `Owned` | `boolean` | `null` | True: the creatures that act for the holder (their companions, summons and the animals they tamed) instead of their foes. False when unauthored. |
+| `Tamed` | `boolean` | `null` | True: the tamed creatures, anyone's (the Zig_Tamed NPC group, and every creature some player owns), the holder's own first, instead of their foes. False when unauthored. |
 
 <a id="field-procasset-actions-item-removeeffect"></a>
 #### ProcAsset.Actions[].RemoveEffect
@@ -1215,6 +1229,7 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | `OnSelf` | `boolean` | `null` | True: the holder's stat. False: the target's. False when unauthored. |
 | `Scaled` | `boolean` | `null` | False: the amount is never multiplied by the proc's strength. Write it on a refund that gives back a cost (a dodge's stamina), so gear raising ProcStrength never pays back more than was spent. True when unauthored. |
 | `ByCost` | `boolean` | `null` | True: Amount is multiplied by what the moment cost the holder from this Stat (on Blocked, the stamina their guard pays for the block; on a mod's own Cast or Dodge, what it spent from the pool it names; 0 when another pool paid), so 0.5 is half of it. False when unauthored. |
+| `ByAmount` | `boolean` | `null` | True: Amount is multiplied by the moment's amount (the damage of a hit dealt or coming), so -0.25 takes a quarter of it. False when unauthored. |
 
 <a id="field-procasset-actions-item-counter"></a>
 #### ProcAsset.Actions[].Counter
@@ -1252,6 +1267,24 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 |---|---|---|---|
 | `Interaction` | `string` | `null` | The RootInteraction to run, by id. |
 | `OnSelf` | `boolean` | `null` | True: it runs on the holder, the moment's target as its target entity. False: it runs on the target, the holder as its target entity. True when unauthored. |
+
+<a id="field-procasset-actions-item-lead"></a>
+#### ProcAsset.Actions[].Lead
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `Target` | `boolean` | `null` | True: the moment's target, when it is a creature. False when unauthored. |
+| `Owned` | `boolean` | `null` | True: the creatures acting for the holder within Radius. False when unauthored. |
+| `Tamed` | `boolean` | `null` | True: every tamed creature within Radius, anyone's, the holder's own first. False when unauthored. |
+| `Radius` | [FactorFormula](#field-procasset-actions-item-lead-radius) | `null` | How far Owned and Tamed reach, in blocks, a formula, never past 64. 16 when unauthored. |
+| `Around` | `string` | `null` | Where Radius is centred. Holder when unauthored. |
+| `Max` | `integer` | `null` | The most it reaches, never past 32. 16 when unauthored. |
+| `Come` | `boolean` | `null` | True: each makes its way to the holder. False when unauthored. |
+| `FollowSeconds` | [FactorFormula](#field-procasset-actions-item-lead-followseconds) | `null` | Seconds each keeps following the holder, a formula, never past 600. No follow when unauthored. |
+| `Home` | `boolean` | `null` | True: each goes back to its home. False when unauthored. |
+| `MarkHome` | `boolean` | `null` | True: the holder's spot becomes each one's home. False when unauthored. |
+| `CalmSeconds` | [FactorFormula](#field-procasset-actions-item-lead-calmseconds) | `null` | Seconds each stops fleeing or charging, a formula, never past 600. Never when unauthored. |
+| `Forget` | `boolean` | `null` | True: the creatures near each one stop targeting it and forget it. False when unauthored. |
 
 <a id="field-procasset-actions-item-heal"></a>
 #### ProcAsset.Actions[].Heal
@@ -1543,6 +1576,33 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | `Base` | `double` | `null` | The value before any factor is added. Omit for 0. This is what the formula is worth when nothing else resolves, so author it whenever the result must never be 0. |
 | `Factors` | array of [Term](#field-procasset-actions-item-taunt-seconds-factors-item) | `null` | The weighted readings added to Base. A term whose factor cannot be answered contributes 0, so an optional bonus from an absent mod costs only that bonus. |
 | `Clamp` | [Clamp](#field-procasset-actions-item-taunt-seconds-clamp) | `null` | Inclusive bounds applied to the finished sum. Author Min as the floor the value may never fall through, whatever is missing. |
+
+<a id="field-procasset-actions-item-lead-radius"></a>
+##### ProcAsset.Actions[].Lead.Radius
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `Base` | `double` | `null` | The value before any factor is added. Omit for 0. This is what the formula is worth when nothing else resolves, so author it whenever the result must never be 0. |
+| `Factors` | array of [Term](#field-procasset-actions-item-lead-radius-factors-item) | `null` | The weighted readings added to Base. A term whose factor cannot be answered contributes 0, so an optional bonus from an absent mod costs only that bonus. |
+| `Clamp` | [Clamp](#field-procasset-actions-item-lead-radius-clamp) | `null` | Inclusive bounds applied to the finished sum. Author Min as the floor the value may never fall through, whatever is missing. |
+
+<a id="field-procasset-actions-item-lead-followseconds"></a>
+##### ProcAsset.Actions[].Lead.FollowSeconds
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `Base` | `double` | `null` | The value before any factor is added. Omit for 0. This is what the formula is worth when nothing else resolves, so author it whenever the result must never be 0. |
+| `Factors` | array of [Term](#field-procasset-actions-item-lead-followseconds-factors-item) | `null` | The weighted readings added to Base. A term whose factor cannot be answered contributes 0, so an optional bonus from an absent mod costs only that bonus. |
+| `Clamp` | [Clamp](#field-procasset-actions-item-lead-followseconds-clamp) | `null` | Inclusive bounds applied to the finished sum. Author Min as the floor the value may never fall through, whatever is missing. |
+
+<a id="field-procasset-actions-item-lead-calmseconds"></a>
+##### ProcAsset.Actions[].Lead.CalmSeconds
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `Base` | `double` | `null` | The value before any factor is added. Omit for 0. This is what the formula is worth when nothing else resolves, so author it whenever the result must never be 0. |
+| `Factors` | array of [Term](#field-procasset-actions-item-lead-calmseconds-factors-item) | `null` | The weighted readings added to Base. A term whose factor cannot be answered contributes 0, so an optional bonus from an absent mod costs only that bonus. |
+| `Clamp` | [Clamp](#field-procasset-actions-item-lead-calmseconds-clamp) | `null` | Inclusive bounds applied to the finished sum. Author Min as the floor the value may never fall through, whatever is missing. |
 
 <a id="field-procasset-actions-item-heal-amount"></a>
 ##### ProcAsset.Actions[].Heal.Amount
@@ -1879,6 +1939,57 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 
 <a id="field-procasset-actions-item-taunt-seconds-clamp"></a>
 ###### ProcAsset.Actions[].Taunt.Seconds.Clamp
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `Min` | `double` | `null` | Inclusive floor: a result below this is raised to it. Omit for no floor. |
+| `Max` | `double` | `null` | Inclusive ceiling: a result above this is lowered to it. Omit for no ceiling. |
+
+<a id="field-procasset-actions-item-lead-radius-factors-item"></a>
+###### ProcAsset.Actions[].Lead.Radius.Factors[]
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `Factor` | `string` | `null` | The namespaced factor id to read. An id nobody can answer contributes 0 to the sum rather than voiding it, so an optional bonus stays optional. |
+| `Param` | `string` | `null` | Optional provider-interpreted argument, opaque here - whatever the factor's own owner documents (a stat id, an item id, a tag). Each term is read with its own Param, so one factor id can appear twice with different arguments. |
+| `Weight` | `double` | `null` | What one point of this factor is worth in the result. Omit for 1.0; author a fraction to make a factor a nudge, or a negative number to make it a penalty. |
+
+<a id="field-procasset-actions-item-lead-radius-clamp"></a>
+###### ProcAsset.Actions[].Lead.Radius.Clamp
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `Min` | `double` | `null` | Inclusive floor: a result below this is raised to it. Omit for no floor. |
+| `Max` | `double` | `null` | Inclusive ceiling: a result above this is lowered to it. Omit for no ceiling. |
+
+<a id="field-procasset-actions-item-lead-followseconds-factors-item"></a>
+###### ProcAsset.Actions[].Lead.FollowSeconds.Factors[]
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `Factor` | `string` | `null` | The namespaced factor id to read. An id nobody can answer contributes 0 to the sum rather than voiding it, so an optional bonus stays optional. |
+| `Param` | `string` | `null` | Optional provider-interpreted argument, opaque here - whatever the factor's own owner documents (a stat id, an item id, a tag). Each term is read with its own Param, so one factor id can appear twice with different arguments. |
+| `Weight` | `double` | `null` | What one point of this factor is worth in the result. Omit for 1.0; author a fraction to make a factor a nudge, or a negative number to make it a penalty. |
+
+<a id="field-procasset-actions-item-lead-followseconds-clamp"></a>
+###### ProcAsset.Actions[].Lead.FollowSeconds.Clamp
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `Min` | `double` | `null` | Inclusive floor: a result below this is raised to it. Omit for no floor. |
+| `Max` | `double` | `null` | Inclusive ceiling: a result above this is lowered to it. Omit for no ceiling. |
+
+<a id="field-procasset-actions-item-lead-calmseconds-factors-item"></a>
+###### ProcAsset.Actions[].Lead.CalmSeconds.Factors[]
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `Factor` | `string` | `null` | The namespaced factor id to read. An id nobody can answer contributes 0 to the sum rather than voiding it, so an optional bonus stays optional. |
+| `Param` | `string` | `null` | Optional provider-interpreted argument, opaque here - whatever the factor's own owner documents (a stat id, an item id, a tag). Each term is read with its own Param, so one factor id can appear twice with different arguments. |
+| `Weight` | `double` | `null` | What one point of this factor is worth in the result. Omit for 1.0; author a fraction to make a factor a nudge, or a negative number to make it a penalty. |
+
+<a id="field-procasset-actions-item-lead-calmseconds-clamp"></a>
+###### ProcAsset.Actions[].Lead.CalmSeconds.Clamp
 
 | Key | Type | Default | Documentation |
 |---|---|---|---|

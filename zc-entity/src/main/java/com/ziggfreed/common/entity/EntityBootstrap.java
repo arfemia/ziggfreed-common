@@ -238,6 +238,23 @@ public final class EntityBootstrap {
     }
 
     /**
+     * Register the library's record of who tamed a game animal ({@link ZigTamerComponent}, saved on the animal, so it
+     * must be registered before any world loads), its two systems ({@link CreatureTamers}) and its answer as zc-core's
+     * {@code CreatureOwners} default, asked after every mod that keeps companions.
+     */
+    public static void registerCreatureTamers(@Nonnull PluginBase plugin) {
+        try {
+            ZigTamerComponent.register(plugin.getEntityStoreRegistry());
+            plugin.getEntityStoreRegistry().registerSystem(new CreatureTamers.Uses());
+            plugin.getEntityStoreRegistry().registerSystem(new CreatureTamers.Tamed());
+            CreatureOwners.installDefault(CreatureTamers::tamerOf);
+        } catch (Throwable t) {
+            SafeLog.warn("[creatures] the record of tamers could not be registered: no game animal reads as anyone's "
+                    + "this boot unless a mod that keeps companions names its owner", t);
+        }
+    }
+
+    /**
      * Register the per-player unlocked-flair set ({@link ZigFlairComponent}) and hang its connect
      * hook, so what a player unlocked is remembered by the library whoever grants it and whoever
      * renders it - the same reasoning as the progress component: per-player state two different

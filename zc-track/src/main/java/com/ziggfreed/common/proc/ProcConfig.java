@@ -42,6 +42,7 @@ public final class ProcConfig extends AbstractKeyedAssetConfig<ProcAsset> {
     record Folded(@Nonnull Map<ProcTrigger, List<Def>> byTrigger, boolean asksRoots,
             @Nonnull List<ProcAsset.Effect> ownWatch, @Nonnull List<ProcAsset.Effect> foeWatch, double allyReach,
             boolean givesBack) {
+            double creatureReach) {
     }
 
     private volatile Folded folded;
@@ -111,6 +112,12 @@ public final class ProcConfig extends AbstractKeyedAssetConfig<ProcAsset> {
     /** Does any live proc write a GiveBack (so the library notes what each throw spent)? */
     public boolean givesBack() {
         return folded().givesBack();
+    /**
+     * The farthest any live AllyHitIncoming proc that counts a creature's coming hit ({@code Ally} with Owned or
+     * Tamed) asks it to stand, in blocks; 0 for none.
+     */
+    public double creatureReach() {
+        return folded().creatureReach();
     }
 
     @Nonnull
@@ -145,6 +152,7 @@ public final class ProcConfig extends AbstractKeyedAssetConfig<ProcAsset> {
         boolean asksRoots = false;
         boolean givesBack = false;
         double allyReach = 0.0;
+        double creatureReach = 0.0;
         List<ProcAsset.Effect> own = new ArrayList<>();
         List<ProcAsset.Effect> foe = new ArrayList<>();
         for (Map.Entry<String, ProcAsset> entry : sorted) {
@@ -155,7 +163,12 @@ public final class ProcConfig extends AbstractKeyedAssetConfig<ProcAsset> {
             }
             out.computeIfAbsent(trigger, t -> new ArrayList<>()).add(new Def(entry.getKey(), proc));
             if (trigger == ProcTrigger.ALLY_HIT_INCOMING) {
-                allyReach = Math.max(allyReach, proc.allyRadius());
+                if (proc.allyKinds().players()) {
+                    allyReach = Math.max(allyReach, proc.allyRadius());
+                }
+                if (proc.allyKinds().creatures()) {
+                    creatureReach = Math.max(creatureReach, proc.allyRadius());
+                }
             }
             ProcAsset.Ability ability = proc.ability();
             asksRoots |= ability != null && !ability.roots().isEmpty();
@@ -170,5 +183,6 @@ public final class ProcConfig extends AbstractKeyedAssetConfig<ProcAsset> {
             frozen.put(entry.getKey(), List.copyOf(entry.getValue()));
         }
         return new Folded(frozen, asksRoots, List.copyOf(own), List.copyOf(foe), allyReach, givesBack);
+        return new Folded(frozen, asksRoots, List.copyOf(own), List.copyOf(foe), allyReach, creatureReach);
     }
 }

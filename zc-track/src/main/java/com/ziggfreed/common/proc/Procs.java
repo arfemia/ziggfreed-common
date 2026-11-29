@@ -31,6 +31,8 @@ import com.hypixel.hytale.server.core.modules.time.WorldTimeResource;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.ziggfreed.common.effect.control.CreatureLeads;
+import com.ziggfreed.common.entity.CreatureOwners;
 import com.ziggfreed.common.factor.FactorContext;
 import com.ziggfreed.common.factor.FactorFormula;
 import com.ziggfreed.common.factor.FactorRegistry;
@@ -406,6 +408,13 @@ public final class Procs {
                 () -> HitAwareCondition.allHold(accessor, holder, holderConditions, dealt, now))) {
             return;
         }
+        if (proc.companionConditions().length > 0) {
+            Ref<EntityStore> companion = moment.trigger() == ProcTrigger.COMPANION_HIT ? moment.attacker() : null;
+            if (companion == null || !companion.isValid()
+                    || !Nearby.allHold(accessor, companion, proc.companionConditions(), now)) {
+                return;
+            }
+        }
         UUID holderId = FirstHits.idOf(accessor, holder);
         if (holderId == null) {
             return;
@@ -510,6 +519,7 @@ public final class Procs {
         Ref<EntityStore> attacker = moment.trigger().taken()
                 ? (moment.target() == null && ownHit(moment) ? moment.holder() : moment.target())
                 : moment.holder();
+        Ref<EntityStore> attacker = moment.attacker();
         Ref<EntityStore> struck = moment.trigger().taken() ? moment.holder() : moment.target();
         if (hit != null && !hit.isEmpty()) {
             boolean attributed = attacker != null && attacker.isValid();
@@ -551,7 +561,7 @@ public final class Procs {
         if (!trigger.struck() || damage == null) {
             return false;
         }
-        Ref<EntityStore> attacker = trigger.taken() ? moment.target() : moment.holder();
+        Ref<EntityStore> attacker = moment.attacker();
         String root = ability.roots().isEmpty() ? null : ChainRoots.rootOf(attacker, damage);
         String named = ability.names().isEmpty() ? null : ProcAbilities.hitAbility(accessor, attacker, damage);
         return ability.matches(root, named);
@@ -575,6 +585,9 @@ public final class Procs {
             return false;
         }
         if (trigger == ProcTrigger.ALLY_HIT_INCOMING) {
+            if (!allyKindPasses(proc.allyKinds(), accessor, moment.holder(), struck)) {
+                return false;
+            }
             Vector3d holderAt = Nearby.positionOf(accessor, moment.holder());
             Vector3d allyAt = Nearby.positionOf(accessor, struck);
             double reach = proc.allyRadius();
@@ -588,6 +601,23 @@ public final class Procs {
         EntityStatMap stats = accessor.getComponent(struck, EntityStatMap.getComponentType());
         EntityStatValue health = stats == null ? null : stats.get(DefaultEntityStatTypes.getHealth());
         return health != null && dropsUnder(health.get(), health.getMin(), health.getMax(), damage.getAmount(), under);
+    }
+
+    /**
+     * Is the one an AllyHitIncoming is about of a kind the proc's {@code Ally} group counts: a player while it counts
+     * players, a creature acting for the holder while it counts the owned, any tamed creature while it counts the
+     * tamed?
+     */
+    private static boolean allyKindPasses(@Nonnull ProcAsset.AllyKinds kinds,
+            @Nonnull ComponentAccessor<EntityStore> accessor, @Nonnull Ref<EntityStore> holder,
+            @Nonnull Ref<EntityStore> struck) {
+        if (accessor.getComponent(struck, PlayerRef.getComponentType()) != null) {
+            return kinds.players();
+        }
+        if (kinds.tamed() && Nearby.isTamed(accessor, struck)) {
+            return true;
+        }
+        return kinds.owned() && CreatureOwners.ownedBy(accessor, struck, holder);
     }
 
     /**
@@ -820,6 +850,7 @@ public final class Procs {
         AttackDelays.forget(ref);
         Bumps.forget(ref);
         ProcSystems.MoveEdges.forget(ref);
+        CreatureLeads.forget(ref);
     }
 
     // ==================== The reads every part shares ====================

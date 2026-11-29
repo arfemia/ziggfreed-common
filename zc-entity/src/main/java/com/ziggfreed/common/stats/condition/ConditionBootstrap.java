@@ -79,6 +79,8 @@ public final class ConditionBootstrap {
             conditions.register(ZigControlCondition.TYPE_NAME, ZigControlCondition.class, ZigControlCondition.codec());
             conditions.register(ZigBossOrEliteCondition.TYPE_NAME, ZigBossOrEliteCondition.class,
                     ZigBossOrEliteCondition.codec());
+            conditions.register(ZigTamedNearCondition.TYPE_NAME, ZigTamedNearCondition.class,
+                    ZigTamedNearCondition.codec());
             conditions.register(ZigOnHitCondition.TYPE_NAME, ZigOnHitCondition.class, ZigOnHitCondition.codec());
             conditions.register(ZigOnHealCondition.TYPE_NAME, ZigOnHealCondition.class, ZigOnHealCondition.codec());
             // The hit-target conditions (SK7h-b1): a hit's target asked through ZigHitTarget, the off hand, a creature

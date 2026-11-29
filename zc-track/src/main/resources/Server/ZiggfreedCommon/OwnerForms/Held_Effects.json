@@ -54,6 +54,32 @@
           "Kind": "Switch",
           "Label": "ziggfreedcommon.proc.form.held.self",
           "Hint": "ziggfreedcommon.proc.form.held.self.hint"
+        },
+        {
+          "Path": "Reach.Owned",
+          "Kind": "Switch",
+          "Label": "ziggfreedcommon.proc.form.held.owned",
+          "Hint": "ziggfreedcommon.proc.form.held.owned.hint"
+        },
+        {
+          "Path": "Reach.Tamed",
+          "Kind": "Switch",
+          "Label": "ziggfreedcommon.proc.form.held.tamed",
+          "Hint": "ziggfreedcommon.proc.form.held.tamed.hint"
+        }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.proc.form.held.heading.fetch",
+      "Note": "ziggfreedcommon.proc.form.held.fetch.note",
+      "Fields": [
+        {
+          "Path": "Fetch.Every",
+          "Kind": "Number",
+          "Label": "ziggfreedcommon.proc.form.held.fetch.every",
+          "Hint": "ziggfreedcommon.proc.form.held.fetch.every.hint",
+          "Min": 1,
+          "Max": 60
         }
       ]
     }

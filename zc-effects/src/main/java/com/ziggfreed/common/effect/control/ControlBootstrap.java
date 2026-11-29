@@ -69,6 +69,10 @@ public final class ControlBootstrap {
         } catch (Throwable t) {
             SafeLog.warn("[control] the aggro ignores could not be registered: an effect tagged to be ignored or to"
                     + " calm a creature does nothing this boot", t);
+            plugin.getEntityStoreRegistry().registerSystem(new CreatureLeads.Pass());
+        } catch (Throwable t) {
+            SafeLog.warn("[control] the creature leads could not be registered: a creature told to follow or calm "
+                    + "down does it once this boot", t);
         }
         try {
             plugin.getEntityStoreRegistry().registerSystem(new ShruggedKnockbackSystem());
@@ -84,7 +88,7 @@ public final class ControlBootstrap {
         }
     }
 
-    /** The four Types as specs. Building them never builds a codec. */
+    /** The five Types as specs. Building them never builds a codec. */
     @Nonnull
     static List<InteractionTypeSpec> specs() {
         return List.of(
@@ -95,7 +99,9 @@ public final class ControlBootstrap {
                 InteractionTypeSpec.of(ZigAggroDropInteraction.TYPE_NAME, ZigAggroDropInteraction.class,
                         ZigAggroDropInteraction::getCODEC),
                 InteractionTypeSpec.of(ZigAggroSuppressInteraction.TYPE_NAME, ZigAggroSuppressInteraction.class,
-                        ZigAggroSuppressInteraction::getCODEC));
+                        ZigAggroSuppressInteraction::getCODEC),
+                InteractionTypeSpec.of(ZigLeadInteraction.TYPE_NAME, ZigLeadInteraction.class,
+                        ZigLeadInteraction::getCODEC));
     }
 
     /** The Types, through zc-cast's one registration path, which rethrows a failed one at setup (R700). */

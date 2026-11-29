@@ -301,6 +301,8 @@ public final class ProcAsset implements JsonAssetWithMap<String, DefaultAssetMap
     @Nullable protected Double minAmount;
     @Nullable protected Double leavesUnder;
     @Nullable protected Double allyRadius;
+    @Nullable protected AllyKinds allyKinds;
+    @Nullable protected Condition[] companion;
     @Nullable protected Boolean wouldBreakGuard;
     @Nullable protected Thrown thrown;
     @Nullable protected String[] projectiles;
@@ -395,6 +397,17 @@ public final class ProcAsset implements JsonAssetWithMap<String, DefaultAssetMap
             .metadata(EditorSchema.defaultValue(DEFAULT_ALLY_RADIUS))
             .documentation("For AllyHitIncoming: how far, in blocks, the ally may stand from the holder, never past "
                     + "64. 8 when unauthored.").add()
+            .appendInherited(new KeyedCodec<>("Ally", AllyKinds.CODEC, false),
+                    (a, v) -> a.allyKinds = v, a -> a.allyKinds, (a, p) -> a.allyKinds = p.allyKinds)
+            .documentation("For AllyHitIncoming: whose coming hit counts: the holder's allies (Players), the "
+                    + "creatures that act for them (Owned), any tamed creature (Tamed). The allies alone when "
+                    + "unauthored.").add()
+            .appendInherited(new KeyedCodec<>("Companion", new ArrayCodec<>(Condition.CODEC, Condition[]::new),
+                            false),
+                    (a, v) -> a.companion = v, a -> a.companion, (a, p) -> a.companion = p.companion)
+            .documentation("For CompanionHit: entity conditions every one of which must hold on the creature that "
+                    + "struck (ZigFoeFamily naming its NPC group: only one kind of companion). None when "
+                    + "unauthored.").add()
             .appendInherited(new KeyedCodec<>("WouldBreakGuard", Codec.BOOLEAN, false),
                     (a, v) -> a.wouldBreakGuard = v, a -> a.wouldBreakGuard,
                     (a, p) -> a.wouldBreakGuard = p.wouldBreakGuard)
@@ -622,6 +635,72 @@ public final class ProcAsset implements JsonAssetWithMap<String, DefaultAssetMap
     /** Is {@code AllyRadius} written? */
     public boolean allyRadiusWritten() {
         return allyRadius != null;
+    }
+
+    /** Whose coming hit an AllyHitIncoming answers: the player allies alone when unauthored. */
+    @Nonnull
+    public AllyKinds allyKinds() {
+        return allyKinds == null ? AllyKinds.PLAYERS_ONLY : allyKinds;
+    }
+
+    /** Is the {@code Ally} group written? */
+    public boolean allyKindsWritten() {
+        return allyKinds != null;
+    }
+
+    /** The conditions a CompanionHit asks of the creature that struck; empty for none. */
+    @Nonnull
+    public Condition[] companionConditions() {
+        return companion == null ? new Condition[0] : companion;
+    }
+
+    /**
+     * The Ally group of an AllyHitIncoming: whose coming hit it answers. The holder's allies (zc-core's {@code Allies}
+     * rule) unless {@code Players} is false; with {@code Owned} also the creatures that act for the holder (zc-core's
+     * {@code CreatureOwners}), with {@code Tamed} every tamed creature (the {@code Zig_Tamed} NPC group, and each one
+     * a player owns).
+     */
+    public static final class AllyKinds {
+
+        /** What an unwritten group reads as. */
+        static final AllyKinds PLAYERS_ONLY = new AllyKinds();
+
+        @Nullable protected Boolean players;
+        @Nullable protected Boolean owned;
+        @Nullable protected Boolean tamed;
+
+        public static final BuilderCodec<AllyKinds> CODEC = BuilderCodec.builder(AllyKinds.class, AllyKinds::new)
+                .append(new KeyedCodec<>("Players", Codec.BOOLEAN, false), (o, v) -> o.players = v, o -> o.players)
+                .metadata(EditorSchema.defaultValue(true))
+                .documentation("False: no player ally's hit counts. True when unauthored.").add()
+                .append(new KeyedCodec<>("Owned", Codec.BOOLEAN, false), (o, v) -> o.owned = v, o -> o.owned)
+                .metadata(EditorSchema.defaultValue(false))
+                .documentation("True: a hit on a creature that acts for the holder counts. False when unauthored.")
+                .add()
+                .append(new KeyedCodec<>("Tamed", Codec.BOOLEAN, false), (o, v) -> o.tamed = v, o -> o.tamed)
+                .metadata(EditorSchema.defaultValue(false))
+                .documentation("True: a hit on any tamed creature counts (anyone's). False when unauthored.").add()
+                .build();
+
+        public AllyKinds() {
+        }
+
+        public boolean players() {
+            return players == null || players;
+        }
+
+        public boolean owned() {
+            return Boolean.TRUE.equals(owned);
+        }
+
+        public boolean tamed() {
+            return Boolean.TRUE.equals(tamed);
+        }
+
+        /** Does it count any creature's coming hit? */
+        public boolean creatures() {
+            return owned() || tamed();
+        }
     }
 
     /** True: only a block that would break the guard; false: only one that would not; null: either. */

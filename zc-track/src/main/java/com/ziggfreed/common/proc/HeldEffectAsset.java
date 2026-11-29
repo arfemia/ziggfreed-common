@@ -64,6 +64,7 @@ public final class HeldEffectAsset implements JsonAssetWithMap<String, DefaultAs
     @Nullable protected LightSpec light;
     @Nullable protected SwapBlocksStep swapBlocks;
     @Nullable protected PullItemsStep pullItems;
+    @Nullable protected Fetch fetch;
     @Nullable private volatile GateSpec[] live;
 
     /**
@@ -94,6 +95,73 @@ public final class HeldEffectAsset implements JsonAssetWithMap<String, DefaultAs
         @Nullable protected Boolean behind;
         @Nullable protected Boolean self;
         @Nullable protected Condition[] conditions;
+        @Nullable protected Boolean owned;
+        @Nullable protected Boolean tamed;
+        @Nullable protected ShareRow[] share;
+
+        /**
+         * One row of the Share group: a stat each one reached is given while the aura reaches it, worked out from the
+         * holder each pass: its {@code Amount} formula (read on the holder: a talent's ranks), plus its {@code Percent}
+         * of the holder's own points of that stat, rounded to whole points and summed over every live file of the
+         * holder's that gives it. A {@code Stat} ending in {@code *} names every loaded stat it starts (a share of every
+         * resistance the holder has: {@code DamageResist*}). With {@code Every} written it is a regain instead: the
+         * stat moves by {@code Amount} percent of its range every {@code Every} seconds (Health, 1, every 5: a
+         * hundredth of its health every five seconds), its maximum untouched.
+         */
+        public static final class ShareRow {
+
+            /** The longest a regain may wait between two steps, in seconds. */
+            public static final double EVERY_CAP = 60.0;
+
+            @Nullable protected String stat;
+            @Nullable protected FactorFormula amount;
+            @Nullable protected Double percent;
+            @Nullable protected Double every;
+
+            public static final BuilderCodec<ShareRow> CODEC = BuilderCodec.builder(ShareRow.class, ShareRow::new)
+                    .append(new KeyedCodec<>("Stat", Codec.STRING, false), (o, v) -> o.stat = v, o -> o.stat)
+                    .documentation("The stat given, by id (DamageBonus, DamageResist, Health), or ending in * for "
+                            + "every loaded stat whose id starts so (DamageResist* names the every-type resistance "
+                            + "and each type's own).").add()
+                    .append(new KeyedCodec<>("Amount", FactorFormula.codec(EditorDataSets.FACTORS), false),
+                            (o, v) -> o.amount = v, o -> o.amount)
+                    .documentation("Points given, a formula read on the holder (a talent's ranks times its points); "
+                            + "with Every, the percent of the stat's range regained each step. None when "
+                            + "unauthored.").add()
+                    .append(new KeyedCodec<>("Percent", Codec.DOUBLE, false), (o, v) -> o.percent = v, o -> o.percent)
+                    .metadata(EditorSchema.defaultValue(0.0))
+                    .documentation("This share, in percent, of the holder's own points of the stat, added to Amount "
+                            + "(50: half of what the holder has). Never read with Every. 0 when unauthored.").add()
+                    .append(new KeyedCodec<>("Every", Codec.DOUBLE, false), (o, v) -> o.every = v, o -> o.every)
+                    .documentation("Make it a regain: seconds between two steps, never past 60, each step moving the "
+                            + "stat by Amount percent of its range. A raised maximum when unauthored.").add()
+                    .build();
+
+            public ShareRow() {
+            }
+
+            @Nullable
+            public String stat() {
+                return stat == null || stat.isBlank() ? null : stat.trim();
+            }
+
+            @Nullable
+            public FactorFormula amount() {
+                return amount;
+            }
+
+            public double percent() {
+                return percent == null || !Double.isFinite(percent) ? 0.0 : percent;
+            }
+
+            /** The seconds between two regain steps, held to [1, {@value #EVERY_CAP}], or 0 for a raised maximum. */
+            public int everySeconds() {
+                if (every == null || !Double.isFinite(every) || every <= 0.0) {
+                    return 0;
+                }
+                return (int) Math.max(1L, Math.min((long) EVERY_CAP, Math.round(every)));
+            }
+        }
 
         public static final BuilderCodec<Reach> CODEC = BuilderCodec.builder(Reach.class, Reach::new)
                 .appendInherited(new KeyedCodec<>("Allies", Codec.BOOLEAN, false),
@@ -134,9 +202,38 @@ public final class HeldEffectAsset implements JsonAssetWithMap<String, DefaultAs
                         (o, v) -> o.conditions = v, o -> o.conditions, (o, p) -> o.conditions = p.conditions)
                 .documentation("Entity conditions each one reached must meet (Sprinting: only allies who sprint). "
                         + "None when unauthored.").add()
+                .appendInherited(new KeyedCodec<>("Owned", Codec.BOOLEAN, false),
+                        (o, v) -> o.owned = v, o -> o.owned, (o, p) -> o.owned = p.owned)
+                .metadata(EditorSchema.defaultValue(false))
+                .documentation("True: the creatures in reach that act for the holder (their companions, summons and "
+                        + "the animals they tamed, as the mods that keep them say). False when unauthored.").add()
+                .appendInherited(new KeyedCodec<>("Tamed", Codec.BOOLEAN, false),
+                        (o, v) -> o.tamed = v, o -> o.tamed, (o, p) -> o.tamed = p.tamed)
+                .metadata(EditorSchema.defaultValue(false))
+                .documentation("True: the tamed creatures in reach, anyone's (the Zig_Tamed NPC group, and every "
+                        + "creature some player owns), the holder's own first. False when unauthored.").add()
+                .appendInherited(new KeyedCodec<>("Share", new ArrayCodec<>(ShareRow.CODEC, ShareRow[]::new), false),
+                        (o, v) -> o.share = v, o -> o.share, (o, p) -> o.share = p.share)
+                .documentation("Stats each one reached is given while it is reached (never the holder), worked out "
+                        + "from the holder: a talent's points through Amount, a share of the holder's own through "
+                        + "Percent, a regain through Every. With Share written the file may name no Effect. None when "
+                        + "unauthored.").add()
                 .build();
 
         public Reach() {
+        }
+
+        public boolean owned() {
+            return Boolean.TRUE.equals(owned);
+        }
+
+        public boolean tamed() {
+            return Boolean.TRUE.equals(tamed);
+        }
+
+        @Nonnull
+        public ShareRow[] share() {
+            return share == null ? new ShareRow[0] : share;
         }
 
         public boolean allies() {
@@ -179,9 +276,9 @@ public final class HeldEffectAsset implements JsonAssetWithMap<String, DefaultAs
             return conditions == null ? new Condition[0] : conditions;
         }
 
-        /** Does it name no one to reach (neither allies nor the taunted)? */
+        /** Does it name no one to reach (no allies, taunted, owned or tamed creatures)? */
         public boolean reachesNoKind() {
-            return !allies() && !taunted();
+            return !allies() && !taunted() && !owned() && !tamed();
         }
     }
 
@@ -253,7 +350,50 @@ public final class HeldEffectAsset implements JsonAssetWithMap<String, DefaultAs
             .documentation("While it is on, loose items around the holder come to them, a little further than the "
                     + "game's own pickup reaches (its Radius a formula a stat may raise). Nothing pulled when "
                     + "unauthored.").add()
+            .appendInherited(new KeyedCodec<>("Fetch", Fetch.CODEC, false),
+                    (a, v) -> a.fetch = v, a -> a.fetch, (a, p) -> a.fetch = p.fetch)
+            .documentation("While it is on, each creature its Reach reaches brings the holder the loose items lying "
+                    + "near it, set down at their feet for the game's own pickup. None when unauthored.").add()
             .build();
+
+    /**
+     * The Fetch group: while the file is on, each creature its {@code Reach} reaches brings the holder the loose items
+     * lying within {@code Radius} blocks of it, every {@code Every} seconds: each such item is set down at the
+     * holder's feet, where the game's own pickup takes it (a full bag leaves it lying there).
+     */
+    public static final class Fetch {
+
+        /** Seconds between two fetches unless written. */
+        public static final double DEFAULT_EVERY = 3.0;
+
+        /** The farthest a creature fetches from, in blocks. */
+        public static final double RADIUS_CAP = 24.0;
+
+        @Nullable protected FactorFormula radius;
+        @Nullable protected Double every;
+
+        public static final BuilderCodec<Fetch> CODEC = BuilderCodec.builder(Fetch.class, Fetch::new)
+                .append(new KeyedCodec<>("Radius", FactorFormula.codec(EditorDataSets.FACTORS), false),
+                        (o, v) -> o.radius = v, o -> o.radius)
+                .documentation("How far from each creature it fetches from, in blocks, a formula read on the holder "
+                        + "(a talent's rank), never past 24. Nothing when unauthored.").add()
+                .append(new KeyedCodec<>("Every", Codec.DOUBLE, false), (o, v) -> o.every = v, o -> o.every)
+                .metadata(EditorSchema.defaultValue(DEFAULT_EVERY))
+                .documentation("Seconds between two fetches, at least 1. 3 when unauthored.").add()
+                .build();
+
+        public Fetch() {
+        }
+
+        @Nullable
+        public FactorFormula radius() {
+            return radius;
+        }
+
+        public double every() {
+            return every == null || !Double.isFinite(every) || every <= 0.0 ? DEFAULT_EVERY : Math.max(1.0, every);
+        }
+    }
 
     public HeldEffectAsset() {
     }
@@ -343,5 +483,14 @@ public final class HeldEffectAsset implements JsonAssetWithMap<String, DefaultAs
     @Nullable
     public PullItemsStep pullItems() {
         return pullItems;
+    /** What the creatures it reaches fetch for the holder, or null for nothing. */
+    @Nullable
+    public Fetch fetch() {
+        return fetch;
+    }
+
+    /** Does it carry anything but its effect: a Share on its Reach, or a Fetch with a Reach? */
+    public boolean carriesMore() {
+        return reach != null && (reach.share().length > 0 || fetch != null);
     }
 }

@@ -48,8 +48,10 @@ import com.ziggfreed.common.effect.control.AggroControl;
 import com.ziggfreed.common.effect.control.GuardControl;
 import com.ziggfreed.common.effect.control.ControlLanding;
 import com.ziggfreed.common.effect.ground.GroundZones;
+import com.ziggfreed.common.effect.control.CreatureLeads;
 import com.ziggfreed.common.effect.landing.EffectLandings;
 import com.ziggfreed.common.factor.FactorContext;
+import com.ziggfreed.common.factor.FactorFormula;
 import com.ziggfreed.common.health.HealthUtil;
 import com.ziggfreed.common.interaction.NativeChainFire;
 import com.ziggfreed.common.instance.reward.NativeLootService;
@@ -161,6 +163,7 @@ final class ProcActions {
             }
             List<Ref<EntityStore>> aims = aims(moment, action.area());
             runSelf(action, moment, strength, context, healSource);
+            Ref<EntityStore> pushFrom = pushOrigin(moment, action.area());
             for (Ref<EntityStore> aim : aims) {
                 boolean own = aim == moment.target();
                 ProcMoment about = own ? moment : moment.about(aim);
@@ -171,6 +174,10 @@ final class ProcActions {
                     guarded("DotStacks", () -> DotStacksAction.run(about, aim, moment.target(), action.dotStacks(),
                             aimContext));
                 }
+                // The moment's own target is the one its hit lands on (the holder's, or on a CompanionHit the
+                // creature's); any other aim is not.
+                runAimed(action, about, strength, aimContext, healSource, own ? landing(landingHit(moment)) : null,
+                        pushFrom);
             }
             ProcAction.CounterChange change = action.counter();
             if (change != null) {
@@ -195,7 +202,30 @@ final class ProcActions {
                     }
                 }
             }
+            ProcAction.Lead lead = action.lead();
+            if (lead != null) {
+                guarded("Lead", () -> lead(moment, lead, context));
+            }
         }
+    }
+
+    /** An entry's {@code Lead}: zc-effects' one creature order, whom it reaches chosen there, its numbers read here. */
+    private static void lead(@Nonnull ProcMoment moment, @Nonnull ProcAction.Lead lead,
+            @Nonnull FactorContext context) {
+        ComponentAccessor<EntityStore> accessor = moment.accessor();
+        double radius = lead.radius() == null ? CreatureLeads.DEFAULT_RADIUS : Procs.evaluate(lead.radius(), context);
+        CreatureLeads.Reach reach = new CreatureLeads.Reach(lead.target(), lead.owned(), lead.tamed(),
+                Double.isFinite(radius) ? radius : 0.0, lead.aroundTarget(), lead.max());
+        CreatureLeads.Order order = new CreatureLeads.Order(lead.come(), leadSeconds(lead.followSeconds(), context),
+                lead.home(), lead.markHome(), leadSeconds(lead.calmSeconds(), context), lead.forget());
+        CreatureLeads.give(accessor, moment.holder(), CreatureLeads.select(accessor, moment.holder(),
+                moment.target(), reach, ConditionalStats.now(accessor)), order);
+    }
+
+    /** A seconds formula read on the holder; 0 when unwritten or not a finite positive number. */
+    private static double leadSeconds(@Nullable FactorFormula formula, @Nonnull FactorContext context) {
+        double value = formula == null ? 0.0 : Procs.evaluate(formula, context);
+        return Double.isFinite(value) && value > 0.0 ? value : 0.0;
     }
 
     /** The entry's groups aimed at the holder, once. */
@@ -231,7 +261,8 @@ final class ProcActions {
      * holder dealt it on this moment, or null when no hit of the moment lands on it.
      */
     private static void runAimed(@Nonnull ProcAction action, @Nonnull ProcMoment moment, double strength,
-            @Nonnull FactorContext context, @Nullable String healSource, @Nullable KnockbackComponent landing) {
+            @Nonnull FactorContext context, @Nullable String healSource, @Nullable KnockbackComponent landing,
+            @Nullable Ref<EntityStore> pushFrom) {
         Ref<EntityStore> on = moment.target();
         if (on == null || !on.isValid()) {
             return;
@@ -250,7 +281,7 @@ final class ProcActions {
             guarded("Heal", () -> heal(moment, on, action.heal(), strength, context, healSource));
         }
         if (action.push() != null && !action.push().onSelf()) {
-            guarded("Push", () -> push(moment, on, moment.holder(), action.push(), action.byTalent(), context,
+            guarded("Push", () -> push(moment, on, pushFrom, action.push(), action.byTalent(), context,
                     landing));
         }
         if (action.taunt() != null) {
@@ -410,6 +441,26 @@ final class ProcActions {
                             ? Nearby.creaturesAround(accessor, holder, centre, area.radius(), area.conditions(), now,
                                     ask)
                             : Nearby.foesAround(accessor, holder, centre, area.radius(), area.conditions(), now, ask);
+            // The allies are zc-core's one rule (R859), read through the one walk; owned and tamed creatures the
+            // creature-owner seam's, the holder's own first, an ally or a creature in place of a foe.
+            List<Ref<EntityStore>> found;
+            if (area.friendly()) {
+                found = new ArrayList<>();
+                if (area.allies()) {
+                    found.addAll(Nearby.alliesAround(accessor, holder, centre, area.radius(), area.conditions(), now,
+                            ask));
+                }
+                if (area.owned() || area.tamed()) {
+                    addNew(found, Nearby.ownedAround(accessor, holder, centre, area.radius(), area.conditions(), now,
+                            ask));
+                }
+                if (area.tamed()) {
+                    addNew(found, Nearby.tamedAround(accessor, holder, centre, area.radius(), area.conditions(), now,
+                            ask));
+                }
+            } else {
+                found = Nearby.foesAround(accessor, holder, centre, area.radius(), area.conditions(), now, ask);
+            }
             double[] look = area.ahead() ? levelLook(accessor, holder) : null;
             Vector3d from = look == null ? null : Nearby.positionOf(accessor, holder);
             List<Ref<EntityStore>> out = new ArrayList<>(found.size());
@@ -573,7 +624,8 @@ final class ProcActions {
             return;
         }
         // ByCost gives back only what the moment spent from this same stat (a cast paid in health gives no stamina).
-        double authored = Procs.evaluate(change.amount(), context) * (change.byCost() ? moment.costIn(stat) : 1.0);
+        double authored = Procs.evaluate(change.amount(), context) * (change.byCost() ? moment.costIn(stat) : 1.0)
+                * (change.byAmount() ? moment.amount() : 1.0);
         double amount = statAmount(authored, change.scaled(), strength);
         if (amount != 0.0 && Double.isFinite(amount)) {
             for (StatIndexCache.Landing landing : landings) {
@@ -820,6 +872,28 @@ final class ProcActions {
     }
 
     /**
+     * Where an aimed push comes from: the centre of an Area written around the moment's target (the foes beside a
+     * struck ally go away from it), else on a CompanionHit the creature that struck, else the holder.
+     */
+    @Nullable
+    private static Ref<EntityStore> pushOrigin(@Nonnull ProcMoment moment, @Nullable ProcAction.Area area) {
+        if (area != null && area.aroundTarget() && moment.target() != null && moment.target().isValid()) {
+            return moment.target();
+        }
+        if (moment.trigger() == ProcTrigger.COMPANION_HIT) {
+            Ref<EntityStore> striker = moment.attacker();
+            return striker != null && striker.isValid() ? striker : moment.holder();
+        }
+        return moment.holder();
+    }
+
+    /** The hit that lands on the moment's own target: the holder's dealt hit, or on a CompanionHit the creature's. */
+    @Nullable
+    private static Damage landingHit(@Nonnull ProcMoment moment) {
+        return moment.trigger() == ProcTrigger.COMPANION_HIT ? moment.damage() : moment.dealt();
+    }
+
+    /**
      * The knockback a hit is about to put on the one it lands on (the engine's own, written by the hit's interaction
      * and turned into a velocity instruction later this tick), or null for no hit, a cancelled one or one with none.
      */
@@ -984,6 +1058,22 @@ final class ProcActions {
     static double reflectedAmount(double hit, double share, double strength) {
         double amount = hit * share * strength;
         return Double.isFinite(amount) ? Math.max(0.0, amount) : 0.0;
+    }
+
+    /** Add each of {@code more} that {@code into} does not hold yet (a ref holds no equality of its own). */
+    private static void addNew(@Nonnull List<Ref<EntityStore>> into, @Nonnull List<Ref<EntityStore>> more) {
+        for (Ref<EntityStore> one : more) {
+            boolean held = false;
+            for (Ref<EntityStore> ref : into) {
+                if (Nearby.same(ref, one)) {
+                    held = true;
+                    break;
+                }
+            }
+            if (!held) {
+                into.add(one);
+            }
+        }
     }
 
     /**

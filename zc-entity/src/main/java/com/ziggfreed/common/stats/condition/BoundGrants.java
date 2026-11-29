@@ -885,7 +885,7 @@ public final class BoundGrants {
      */
     static boolean isSpatial(@Nullable Condition condition) {
         return condition instanceof ZigFoesNearCondition || condition instanceof ZigPlayersNearCondition
-                || condition instanceof ZigOutnumberedCondition;
+                || condition instanceof ZigOutnumberedCondition || condition instanceof ZigTamedNearCondition;
     }
 
     /** Take off every saved bound modifier on {@code stats}; a wanted one is written again on this same pass. */

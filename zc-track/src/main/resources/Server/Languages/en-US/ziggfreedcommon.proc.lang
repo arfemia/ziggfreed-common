@@ -21,6 +21,14 @@ form.held.min = Allies needed
 form.held.min.hint = How many others must be in reach for the effect to hold at all. 0 holds alone.
 form.held.self = Wearer wears it too
 form.held.self.hint = Off: only the others the aura reaches wear it, never the wearer.
+form.held.owned = Reaches the wearer's companions
+form.held.owned.hint = On: the creatures that act for the wearer in reach (their companions, summons and the animals they tamed) are reached too.
+form.held.tamed = Reaches every tamed animal
+form.held.tamed.hint = On: every tamed animal in reach, anyone's, is reached too, the wearer's own first.
+form.held.heading.fetch = Fetching
+form.held.fetch.note = An effect that fetches has each creature its aura reaches bring the wearer the loose items lying near it.
+form.held.fetch.every = Seconds between fetches
+form.held.fetch.every.hint = How often each creature brings the items near it to the wearer's feet.
 # The Procs screen on the owner menu (OwnerForms/Procs.json).
 form.title = Procs
 form.desc = The knacks that fire on a hit, a kill, a dodge and the rest: switch one off, or change its chance, strength or wait. Pick one to change it.

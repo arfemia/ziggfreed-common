@@ -37,7 +37,9 @@ import com.ziggfreed.common.stats.condition.Nearby;
  * same effect by something else runs out on its own. World thread; a holder's times are its world's thread's alone.
  *
  * <p><b>Auras.</b> A file with {@code Reach} also puts its effect on the others in reach while it is on (the holder's
- * allies, the creatures their taunt holds), each for {@value #REACH_SECONDS} seconds at a time with the holder as its
+ * allies, the creatures their taunt holds, the creatures that act for them or every tamed one, and its {@code Share}
+ * of stats, summed over the holder's files, through {@link HeldShares}; its {@code Fetch} through {@link HeldFetch}),
+ * each for {@value #REACH_SECONDS} seconds at a time with the holder as its
  * owner, topped up while it has under {@value #REFRESH_BELOW} seconds left. Nothing keeps a record of who wears it, so
  * nothing goes stale: whoever steps out of reach, a hold that ends, a holder that dies, leaves or changes worlds, each
  * leaves the effect to run out on its own within that time. One that already wears it with no end (their own held
@@ -85,6 +87,12 @@ final class HeldEffects {
         List<Ref<EntityStore>> lightReached = new ArrayList<>();
         for (HeldEffectAsset file : files) {
             String effect = file.effect();
+        HeldShares.Pass shares = new HeldShares.Pass();
+        for (HeldEffectAsset file : files) {
+            String effect = file.effect();
+            if (effect == null && !file.carriesMore()) {
+                continue;
+            }
             HeldEffectAsset.Reach reach = file.reach();
             List<Ref<EntityStore>> reached = new ArrayList<>();
             boolean on = on(accessor, holder, file, context, now, nanos, times, reached);
@@ -96,6 +104,16 @@ final class HeldEffects {
                     for (Ref<EntityStore> other : reached) {
                         topUp(accessor, other, effect, holder);
                     }
+            }
+            if (on && reach != null) {
+                if (effect != null) {
+                    for (Ref<EntityStore> other : reached) {
+                        topUp(accessor, other, effect, holder);
+                    }
+                }
+                shares.add(accessor, holder, context, reach.share(), reached);
+                if (file.fetch() != null) {
+                    HeldFetch.fetch(accessor, holder, context, file, reached, nanos);
                 }
             }
             if (!on) {
@@ -125,6 +143,7 @@ final class HeldEffects {
             }
         }
         Lights.settle(accessor, holder, light, lightReached, reachLight, nanos);
+        shares.give(accessor);
         for (Map.Entry<String, Boolean> entry : wanted.entrySet()) {
             String effect = spelled.get(entry.getKey());
             Float remaining = NativeEffectUtil.remaining(accessor, holder, effect);
@@ -235,7 +254,40 @@ final class HeldEffects {
                 }
             }
         }
+        // The holder's own creatures first, so a full reach never leaves them out for another's.
+        if (reach.owned() || reach.tamed()) {
+            addCreatures(accessor, Nearby.ownedAround(accessor, holder, at, reach.radius(), reach.conditions(), now,
+                    0), at, look, out, max);
+        }
+        if (reach.tamed() && out.size() < max) {
+            addCreatures(accessor, Nearby.tamedAround(accessor, holder, at, reach.radius(), reach.conditions(), now,
+                    0), at, look, out, max);
+        }
         return out;
+    }
+
+    /** Add {@code found} to {@code out} (behind the holder when asked, none twice) until it holds {@code max}. */
+    private static void addCreatures(@Nonnull ComponentAccessor<EntityStore> accessor,
+            @Nonnull List<Ref<EntityStore>> found, @Nonnull Vector3d at, @Nullable double[] look,
+            @Nonnull List<Ref<EntityStore>> out, int max) {
+        for (Ref<EntityStore> one : found) {
+            if (out.size() >= max) {
+                return;
+            }
+            if (!containsSame(out, one) && (look == null || behind(at, look, Nearby.positionOf(accessor, one)))) {
+                out.add(one);
+            }
+        }
+    }
+
+    /** Does {@code refs} hold {@code one} (a ref holds no equality of its own)? */
+    private static boolean containsSame(@Nonnull List<Ref<EntityStore>> refs, @Nonnull Ref<EntityStore> one) {
+        for (Ref<EntityStore> ref : refs) {
+            if (Nearby.same(ref, one)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -309,5 +361,6 @@ final class HeldEffects {
     /** Forget a holder that left its store. */
     static void forget(@Nonnull Ref<EntityStore> ref) {
         TIMES.remove(ref);
+        HeldFetch.forget(ref);
     }
 }

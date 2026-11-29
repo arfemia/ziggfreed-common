@@ -33,6 +33,8 @@ public final class ProcBootstrap {
     public static void install(@Nonnull JavaPlugin plugin) {
         plugin.getEntityStoreRegistry().registerSystem(new ProcSystems.Taken());
         plugin.getEntityStoreRegistry().registerSystem(new ProcSystems.Incoming());
+        plugin.getEntityStoreRegistry().registerSystem(new CompanionHits.Coming());
+        plugin.getEntityStoreRegistry().registerSystem(new CompanionHits.Landed());
         plugin.getEntityStoreRegistry().registerSystem(new ProcSystems.ChainStarts());
         plugin.getEntityStoreRegistry().registerSystem(new ProcSystems.Landing());
         plugin.getEntityStoreRegistry().registerSystem(new ProcSystems.Jump());

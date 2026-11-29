@@ -316,6 +316,7 @@ public class ZiggfreedCommonPlugin extends JavaPlugin {
         NpcBootstrap.setupPlacementEngine(this);
         DialogueBootstrap.registerActiveObjectiveHeader();
         EntityBootstrap.registerPerformerIdentity(this);
+        EntityBootstrap.registerCreatureTamers(this);
         EntityBootstrap.registerFlairs(this);
         FlairBootstrap.registerFlairRewards(this);
         EntityBootstrap.registerTitles(this);

@@ -63,6 +63,7 @@ public final class ProcAction {
     @Nullable protected Boolean breakGuard;
     @Nullable protected Boolean byTalent;
     @Nullable protected RunInteraction runInteraction;
+    @Nullable protected Lead lead;
     @Nullable protected Heal heal;
     @Nullable protected Soak soak;
     @Nullable protected GuardCost guardCost;
@@ -150,6 +151,12 @@ public final class ProcAction {
                     (o, v) -> o.runInteraction = v, o -> o.runInteraction,
                     (o, p) -> o.runInteraction = p.runInteraction)
             .documentation("Run a native RootInteraction chain on the holder or the target. Runs last.").add()
+            .appendInherited(new KeyedCodec<>("Lead", Lead.CODEC, false),
+                    (o, v) -> o.lead = v, o -> o.lead, (o, p) -> o.lead = p.lead)
+            .documentation("An order to creatures (the moment's target, the creatures acting for the holder, the "
+                    + "tamed ones in reach): come, follow a while, go home, take a new home, calm down, be forgotten. "
+                    + "The same order as the ZigLead interaction, its numbers formulas. Runs once, after "
+                    + "RunInteraction, whatever the Area.").add()
             .appendInherited(new KeyedCodec<>("Heal", Heal.CODEC, false),
                     (o, v) -> o.heal = v, o -> o.heal, (o, p) -> o.heal = p.heal)
             .documentation("Heal the holder or the target through CommonLib's one heal, given by the holder, so "
@@ -280,6 +287,101 @@ public final class ProcAction {
     /** Are this entry's Push, Taunt, BreakGuard and ApplyEffect controls a talent's (true unless written false)? */
     public boolean byTalent() { return byTalent == null || byTalent; }
     @Nullable public RunInteraction runInteraction() { return runInteraction; }
+    @Nullable public Lead lead() { return lead; }
+
+    /**
+     * The Lead group: an order to creatures, zc-effects' {@code CreatureLeads} shape (the {@code ZigLead}
+     * interaction's), its numbers formulas read on the holder.
+     */
+    public static final class Lead {
+
+        @Nullable protected Boolean target;
+        @Nullable protected Boolean owned;
+        @Nullable protected Boolean tamed;
+        @Nullable protected FactorFormula radius;
+        @Nullable protected String around;
+        @Nullable protected Integer max;
+        @Nullable protected Boolean come;
+        @Nullable protected FactorFormula followSeconds;
+        @Nullable protected Boolean home;
+        @Nullable protected Boolean markHome;
+        @Nullable protected FactorFormula calmSeconds;
+        @Nullable protected Boolean forget;
+
+        public static final BuilderCodec<Lead> CODEC = BuilderCodec.builder(Lead.class, Lead::new)
+                .appendInherited(new KeyedCodec<>("Target", Codec.BOOLEAN, false),
+                        (o, v) -> o.target = v, o -> o.target, (o, p) -> o.target = p.target)
+                .metadata(EditorSchema.defaultValue(false))
+                .documentation("True: the moment's target, when it is a creature. False when unauthored.").add()
+                .appendInherited(new KeyedCodec<>("Owned", Codec.BOOLEAN, false),
+                        (o, v) -> o.owned = v, o -> o.owned, (o, p) -> o.owned = p.owned)
+                .metadata(EditorSchema.defaultValue(false))
+                .documentation("True: the creatures acting for the holder within Radius. False when unauthored.")
+                .add()
+                .appendInherited(new KeyedCodec<>("Tamed", Codec.BOOLEAN, false),
+                        (o, v) -> o.tamed = v, o -> o.tamed, (o, p) -> o.tamed = p.tamed)
+                .metadata(EditorSchema.defaultValue(false))
+                .documentation("True: every tamed creature within Radius, anyone's, the holder's own first. False "
+                        + "when unauthored.").add()
+                .appendInherited(new KeyedCodec<>("Radius", FactorFormula.codec(EditorDataSets.FACTORS), false),
+                        (o, v) -> o.radius = v, o -> o.radius, (o, p) -> o.radius = p.radius)
+                .documentation("How far Owned and Tamed reach, in blocks, a formula, never past 64. 16 when "
+                        + "unauthored.").add()
+                .appendInherited(new KeyedCodec<>("Around", Codec.STRING, false),
+                        (o, v) -> o.around = v, o -> o.around, (o, p) -> o.around = p.around)
+                .metadata(EditorSchema.oneOfDocumented(
+                        "Holder", "Centred on the holder",
+                        "Target", "Centred on the moment's target"))
+                .documentation("Where Radius is centred. Holder when unauthored.").add()
+                .appendInherited(new KeyedCodec<>("Max", Codec.INTEGER, false),
+                        (o, v) -> o.max = v, o -> o.max, (o, p) -> o.max = p.max)
+                .metadata(EditorSchema.defaultValue(16L))
+                .documentation("The most it reaches, never past 32. 16 when unauthored.").add()
+                .appendInherited(new KeyedCodec<>("Come", Codec.BOOLEAN, false),
+                        (o, v) -> o.come = v, o -> o.come, (o, p) -> o.come = p.come)
+                .metadata(EditorSchema.defaultValue(false))
+                .documentation("True: each makes its way to the holder. False when unauthored.").add()
+                .appendInherited(new KeyedCodec<>("FollowSeconds", FactorFormula.codec(EditorDataSets.FACTORS),
+                                false),
+                        (o, v) -> o.followSeconds = v, o -> o.followSeconds,
+                        (o, p) -> o.followSeconds = p.followSeconds)
+                .documentation("Seconds each keeps following the holder, a formula, never past 600. No follow when "
+                        + "unauthored.").add()
+                .appendInherited(new KeyedCodec<>("Home", Codec.BOOLEAN, false),
+                        (o, v) -> o.home = v, o -> o.home, (o, p) -> o.home = p.home)
+                .metadata(EditorSchema.defaultValue(false))
+                .documentation("True: each goes back to its home. False when unauthored.").add()
+                .appendInherited(new KeyedCodec<>("MarkHome", Codec.BOOLEAN, false),
+                        (o, v) -> o.markHome = v, o -> o.markHome, (o, p) -> o.markHome = p.markHome)
+                .metadata(EditorSchema.defaultValue(false))
+                .documentation("True: the holder's spot becomes each one's home. False when unauthored.").add()
+                .appendInherited(new KeyedCodec<>("CalmSeconds", FactorFormula.codec(EditorDataSets.FACTORS), false),
+                        (o, v) -> o.calmSeconds = v, o -> o.calmSeconds, (o, p) -> o.calmSeconds = p.calmSeconds)
+                .documentation("Seconds each stops fleeing or charging, a formula, never past 600. Never when "
+                        + "unauthored.").add()
+                .appendInherited(new KeyedCodec<>("Forget", Codec.BOOLEAN, false),
+                        (o, v) -> o.forget = v, o -> o.forget, (o, p) -> o.forget = p.forget)
+                .metadata(EditorSchema.defaultValue(false))
+                .documentation("True: the creatures near each one stop targeting it and forget it. False when "
+                        + "unauthored.").add()
+                .build();
+
+        public Lead() {
+        }
+
+        public boolean target() { return Boolean.TRUE.equals(target); }
+        public boolean owned() { return Boolean.TRUE.equals(owned); }
+        public boolean tamed() { return Boolean.TRUE.equals(tamed); }
+        @Nullable public FactorFormula radius() { return radius; }
+        public boolean aroundTarget() { return around != null && around.trim().equalsIgnoreCase("Target"); }
+        public int max() { return max == null ? 16 : max; }
+        public boolean come() { return Boolean.TRUE.equals(come); }
+        @Nullable public FactorFormula followSeconds() { return followSeconds; }
+        public boolean home() { return Boolean.TRUE.equals(home); }
+        public boolean markHome() { return Boolean.TRUE.equals(markHome); }
+        @Nullable public FactorFormula calmSeconds() { return calmSeconds; }
+        public boolean forget() { return Boolean.TRUE.equals(forget); }
+    }
     @Nullable public Heal heal() { return heal; }
     @Nullable public Soak soak() { return soak; }
     @Nullable public GuardCost guardCost() { return guardCost; }
@@ -496,6 +598,10 @@ public final class ProcAction {
         public boolean removes() {
             return remove == null || remove;
         }
+        return applyEffect == null && removeEffect == null && changeStat == null && counter == null
+                && push == null && taunt == null && !breakGuard() && runInteraction == null && lead == null
+                && heal == null && soak == null && guardCost == null && reflect == null && strike == null
+                && returnThrown == null;
     }
 
     /**
@@ -789,6 +895,8 @@ public final class ProcAction {
         @Nullable protected Double arc;
         @Nullable protected Boolean mostHurt;
         @Nullable protected Boolean creatures;
+        @Nullable protected Boolean owned;
+        @Nullable protected Boolean tamed;
 
         public static final BuilderCodec<Area> CODEC = BuilderCodec.builder(Area.class, Area::new)
                 .appendInherited(new KeyedCodec<>("Radius", Codec.DOUBLE, false),
@@ -844,6 +952,16 @@ public final class ProcAction {
                 .documentation("True: every creature in reach, whatever it thinks of the holder (a passive animal, "
                         + "a fish, a critter as well as a foe), never a player; narrow it with Conditions (an NPC "
                         + "group). Read only when Allies is not true. False when unauthored: foes only.").add()
+                .appendInherited(new KeyedCodec<>("Owned", Codec.BOOLEAN, false),
+                        (o, v) -> o.owned = v, o -> o.owned, (o, p) -> o.owned = p.owned)
+                .metadata(EditorSchema.defaultValue(false))
+                .documentation("True: the creatures that act for the holder (their companions, summons and the "
+                        + "animals they tamed) instead of their foes. False when unauthored.").add()
+                .appendInherited(new KeyedCodec<>("Tamed", Codec.BOOLEAN, false),
+                        (o, v) -> o.tamed = v, o -> o.tamed, (o, p) -> o.tamed = p.tamed)
+                .metadata(EditorSchema.defaultValue(false))
+                .documentation("True: the tamed creatures, anyone's (the Zig_Tamed NPC group, and every creature some "
+                        + "player owns), the holder's own first, instead of their foes. False when unauthored.").add()
                 .build();
 
         public Area() {
@@ -860,6 +978,17 @@ public final class ProcAction {
         /** Does it reach every creature, not only foes (read only when {@link #allies()} is false)? */
         public boolean creatures() {
             return Boolean.TRUE.equals(creatures);
+        public boolean owned() {
+            return Boolean.TRUE.equals(owned);
+        }
+
+        public boolean tamed() {
+            return Boolean.TRUE.equals(tamed);
+        }
+
+        /** Does it reach someone other than the holder's foes (allies, owned or tamed creatures)? */
+        public boolean friendly() {
+            return allies() || owned() || tamed();
         }
 
         /** The arc ahead in degrees, held to (0, 360]; 360 reaches every side. */
@@ -1316,6 +1445,7 @@ public final class ProcAction {
         @Nullable protected Boolean onSelf;
         @Nullable protected Boolean scaled;
         @Nullable protected Boolean byCost;
+        @Nullable protected Boolean byAmount;
 
         public static final BuilderCodec<ChangeStat> CODEC = BuilderCodec.builder(ChangeStat.class, ChangeStat::new)
                 .appendInherited(new KeyedCodec<>("Stat", Codec.STRING, false),
@@ -1343,6 +1473,11 @@ public final class ProcAction {
                         + "Blocked, the stamina their guard pays for the block; on a mod's own Cast or Dodge, what it "
                         + "spent from the pool it names; 0 when another pool paid), so 0.5 is half of it. False when "
                         + "unauthored.").add()
+                .appendInherited(new KeyedCodec<>("ByAmount", Codec.BOOLEAN, false),
+                        (o, v) -> o.byAmount = v, o -> o.byAmount, (o, p) -> o.byAmount = p.byAmount)
+                .metadata(EditorSchema.defaultValue(false))
+                .documentation("True: Amount is multiplied by the moment's amount (the damage of a hit dealt or "
+                        + "coming), so -0.25 takes a quarter of it. False when unauthored.").add()
                 .build();
 
         public ChangeStat() {
@@ -1351,6 +1486,11 @@ public final class ProcAction {
         /** Is the amount multiplied by the moment's cost? */
         public boolean byCost() {
             return Boolean.TRUE.equals(byCost);
+        }
+
+        /** Is the amount multiplied by the moment's amount? */
+        public boolean byAmount() {
+            return Boolean.TRUE.equals(byAmount);
         }
 
         /** Is the amount multiplied by the proc's strength? True unless written false. */

@@ -175,8 +175,21 @@ public final class ProcValidator {
             // A file may carry a sense or a light and no effect; one that carries nothing names an unknown effect.
             boolean effectless = file.effect() == null && (file.sense() != null || file.light() != null);
             if (!effectless && (file.effect() == null || !known.effect().test(file.effect()))) {
+            if ((file.effect() == null && !file.carriesMore())
+                    || (file.effect() != null && !known.effect().test(file.effect()))) {
                 out.add(Finding.error(DOMAIN, UNKNOWN_EFFECT, "held effect '" + id + "' names the effect '"
                         + file.effect() + "', which this server does not have", id));
+            }
+            if (file.reach() != null) {
+                for (HeldEffectAsset.Reach.ShareRow row : file.reach().share()) {
+                    String stat = row == null ? null : row.stat();
+                    boolean named = stat != null && (stat.endsWith("*") ? !HeldShares.statsNamed(stat).isEmpty()
+                            : known.stat().test(stat));
+                    if (!named) {
+                        out.add(Finding.error(DOMAIN, UNKNOWN_STAT, "held effect '" + id + "' shares the stat '"
+                                + stat + "', which this server does not have", id));
+                    }
+                }
             }
             // A held effect reads its stat as a value (Procs.statPoints), which asks the claim first: a claimed
             // reading (a skill's level) answers with no stat file, so it is no unknown stat here.
@@ -400,6 +413,14 @@ public final class ProcValidator {
             out.add(Finding.warning(DOMAIN, COMING_ONLY, "proc '" + id + "' writes AllyRadius on " + trigger.id()
                     + ", which only AllyHitIncoming reads: it is ignored", id));
         }
+        if (trigger != ProcTrigger.ALLY_HIT_INCOMING && proc.allyKindsWritten()) {
+            out.add(Finding.warning(DOMAIN, COMING_ONLY, "proc '" + id + "' writes Ally on " + trigger.id()
+                    + ", which only AllyHitIncoming reads: it is ignored", id));
+        }
+        if (trigger != ProcTrigger.COMPANION_HIT && proc.companionConditions().length > 0) {
+            out.add(Finding.warning(DOMAIN, MOMENT_ONLY, "proc '" + id + "' names Companion on " + trigger.id()
+                    + ", which only CompanionHit reads, so it never runs", id));
+        }
         if (trigger != ProcTrigger.BLOCKED && proc.wouldBreakGuard() != null) {
             out.add(Finding.warning(DOMAIN, BLOCK_ONLY, "proc '" + id + "' asks WouldBreakGuard on " + trigger.id()
                     + ", which is no block, so it never runs", id));
@@ -518,8 +539,8 @@ public final class ProcValidator {
             return;
         }
         if (reach.reachesNoKind() || !(reach.radius() > 0.0) || Math.max(reach.max(), reach.min()) <= 0) {
-            out.add(Finding.warning(DOMAIN, REACH_NOBODY, "held effect '" + id + "' has a Reach naming neither "
-                    + "Allies nor Taunted, or with no radius or a Max of 0, so it reaches no one", id));
+            out.add(Finding.warning(DOMAIN, REACH_NOBODY, "held effect '" + id + "' has a Reach naming none of "
+                    + "Allies, Taunted, Owned or Tamed, or with no radius or a Max of 0, so it reaches no one", id));
         }
         if (reach.radiusPastCap()) {
             out.add(Finding.warning(DOMAIN, AREA_TOO_WIDE, "held effect '" + id + "' reaches past "

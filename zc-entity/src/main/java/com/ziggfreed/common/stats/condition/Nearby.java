@@ -32,6 +32,8 @@ import com.hypixel.hytale.server.npc.blackboard.view.attitude.AttitudeView;
 import com.hypixel.hytale.server.npc.entities.NPCEntity;
 import com.hypixel.hytale.server.npc.role.support.MarkedEntitySupport;
 import com.ziggfreed.common.entity.Allies;
+import com.ziggfreed.common.entity.CreatureOwners;
+import com.ziggfreed.common.entity.CreatureTamers;
 import com.ziggfreed.common.factor.HytaleFactors;
 
 /**
@@ -70,6 +72,10 @@ public final class Nearby {
         /** Every living creature, hostile or not (a fish, a grazing animal, a foe). */
         /** Every creature, whatever its attitude to the holder (a passive animal, a fish, a critter, a foe). */
         CREATURES
+        /** Living creatures that act for a player holder (zc-core's {@link CreatureOwners}: companions, summons). */
+        OWNED,
+        /** Living tamed creatures, anyone's: the tamed roles' NPC group, and every creature some player owns. */
+        TAMED
     }
 
     /**
@@ -257,6 +263,44 @@ public final class Nearby {
     public static boolean isTargeting(@Nonnull ComponentAccessor<EntityStore> accessor,
             @Nonnull Ref<EntityStore> creature, @Nonnull Ref<EntityStore> who) {
         return Targets.isTargeting(accessor, creature, who);
+     * The creatures that act for the player {@code holder} (zc-core's {@link CreatureOwners}: their companions,
+     * summons and the animals they tamed) within {@code radius} blocks of {@code center} that meet every one of
+     * {@code conditions}, nearest the center first, no more than {@code limit} (0 or less: no limit). Empty, never
+     * null; empty for a holder that is no player. A heal, an aura or an order looking for a player's companions reads
+     * this.
+     */
+    @Nonnull
+    public static List<Ref<EntityStore>> ownedAround(@Nonnull ComponentAccessor<EntityStore> accessor,
+            @Nonnull Ref<EntityStore> holder, @Nullable Vector3d center, double radius,
+            @Nullable Condition[] conditions, @Nonnull Instant now, int limit) {
+        return nearestFirst(accessor, holder, Kind.OWNED, center, radius, conditions, now, limit);
+    }
+
+    /**
+     * The tamed creatures within {@code radius} blocks of {@code center}, anyone's (the tamed roles' NPC group, and
+     * every creature some player owns), that meet every one of {@code conditions}, nearest the center first, no more
+     * than {@code limit} (0 or less: no limit). Empty, never null.
+     */
+    @Nonnull
+    public static List<Ref<EntityStore>> tamedAround(@Nonnull ComponentAccessor<EntityStore> accessor,
+            @Nonnull Ref<EntityStore> holder, @Nullable Vector3d center, double radius,
+            @Nullable Condition[] conditions, @Nonnull Instant now, int limit) {
+        return nearestFirst(accessor, holder, Kind.TAMED, center, radius, conditions, now, limit);
+    }
+
+    /**
+     * How many tamed creatures (anyone's), or with {@code ownedOnly} the holder's own, are within {@code radius} blocks
+     * of the holder and meet every one of {@code conditions}, counting no further than {@code stopAt}.
+     */
+    public static int tamed(@Nonnull ComponentAccessor<EntityStore> accessor, @Nonnull Ref<EntityStore> holder,
+            double radius, boolean ownedOnly, @Nullable Condition[] conditions, @Nonnull Instant now, int stopAt) {
+        return count(accessor, holder, ownedOnly ? Kind.OWNED : Kind.TAMED, radius, conditions, now, stopAt);
+    }
+
+    /** Is {@code creature} a tamed one, anyone's: in the tamed roles' NPC group, or owned by a player? */
+    public static boolean isTamed(@Nonnull ComponentAccessor<EntityStore> accessor,
+            @Nonnull Ref<EntityStore> creature) {
+        return CreatureTamers.inTamedRole(accessor, creature) || CreatureOwners.isOwned(accessor, creature);
     }
 
     /** The count every count read makes: the walk around the holder's own spot, stopping at {@code stopAt}. */
@@ -307,6 +351,13 @@ public final class Nearby {
         }
         UUID holderId = null;
         boolean pvp = true;
+        if (kind == Kind.OWNED) {
+            holderId = accessor.getComponent(holder, PlayerRef.getComponentType()) == null
+                    ? null : FirstHits.idOf(accessor, holder);
+            if (holderId == null) {
+                return; // only a player owns creatures
+            }
+        }
         if (kind == Kind.ALLIES || kind == Kind.ENEMIES) {
             holderId = accessor.getComponent(holder, PlayerRef.getComponentType()) == null
                     ? null : FirstHits.idOf(accessor, holder);
@@ -320,6 +371,8 @@ public final class Nearby {
         }
         SpatialResource<Ref<EntityStore>, EntityStore> tree = accessor.getResource(kind == Kind.FOES
                 || kind == Kind.CREATURES
+        boolean creatures = kind == Kind.FOES || kind == Kind.OWNED || kind == Kind.TAMED;
+        SpatialResource<Ref<EntityStore>, EntityStore> tree = accessor.getResource(creatures
                 ? NPCPlugin.get().getNpcSpatialResource() : EntityModule.get().getPlayerSpatialResourceType());
         SpatialResource<Ref<EntityStore>, EntityStore> tree = accessor.getResource(
                 kind == Kind.FOES || kind == Kind.CREATURES
@@ -364,6 +417,8 @@ public final class Nearby {
             case PLAYERS -> true;
             case CREATURES -> Targets.isCreature(accessor, other);
             case CREATURES -> accessor.getComponent(other, PlayerRef.getComponentType()) == null;
+            case OWNED -> holderId != null && holderId.equals(CreatureOwners.ownerOf(accessor, other));
+            case TAMED -> isTamed(accessor, other);
         };
     }
 

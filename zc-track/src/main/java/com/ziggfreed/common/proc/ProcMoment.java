@@ -132,7 +132,22 @@ public record ProcMoment(@Nonnull ProcTrigger trigger, @Nonnull Store<EntityStor
      */
     @Nullable
     Damage dealt() {
-        return trigger.struck() && !trigger.taken() ? damage : null;
+        return trigger.struck() && !trigger.taken() && trigger != ProcTrigger.COMPANION_HIT ? damage : null;
+    }
+
+    /**
+     * Who struck the moment's hit: its target on a hit the holder took, the creature on a CompanionHit (the hit's own
+     * source: a companion's hit is its own, never the holder's), else the holder.
+     */
+    @Nullable
+    Ref<EntityStore> attacker() {
+        if (trigger.taken()) {
+            return target;
+        }
+        if (trigger == ProcTrigger.COMPANION_HIT) {
+            return damage != null && damage.getSource() instanceof Damage.EntitySource source ? source.getRef() : null;
+        }
+        return holder;
     }
 
     /**

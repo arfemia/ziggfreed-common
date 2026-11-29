@@ -53,6 +53,10 @@ public enum ProcTrigger {
             + "target)", false, false),
     FINISHER("Finisher", "A hit the holder lands that a mod decided closed a combo, the last swing of a chain (never "
             + "on a server with no mod deciding combos)", true, false),
+    COMPANION_HIT("CompanionHit", "A hit a creature acting for the holder lands (their companion, summon or an "
+            + "animal they tamed, as zc-core's creature owners say), the holder in that creature's world (the moment's "
+            + "target is the one it struck, its amount the damage; Companion asks conditions of the creature)", true,
+            false),
     JUMP("Jump", "The holder jumps (ask ZigCrouching in Holder for a jump made crouching, or with Inverse for one "
             + "made standing)", false, false),
     THROWN_LANDING("ThrownLanding", "A creature the holder struck or pushed into the air lands again (the moment's "
