@@ -204,7 +204,7 @@ final class RoadPlan {
             return rankRoad(read, lookup);
         }
         Map<Integer, List<Point>> points = points(read, lookup);
-        Events events = Events.of(read, lookup);
+        LevelEvents events = LevelEvents.of(read, lookup);
         int reach = reach(read);
         int top = Math.min(read.def().capLevel(), reach + AHEAD_SHOWN);
         int floor = Math.max(0, decade(reach) - UNFOLDED_BACK);
@@ -245,7 +245,7 @@ final class RoadPlan {
     /** One level's rows: its point, its unlocks' rewards, the talents it opens, the trainer picks it makes ready. */
     @Nonnull
     private static List<RoadEntry> rows(@Nonnull TrackPageRead read, @Nonnull TrackPageRead.Lookup lookup,
-            @Nullable List<Point> points, @Nonnull Events events, int level) {
+            @Nullable List<Point> points, @Nonnull LevelEvents events, int level) {
         List<RoadEntry> out = new ArrayList<>();
         int here = read.level();
         boolean ahead = level > reach(read);
@@ -395,7 +395,7 @@ final class RoadPlan {
     /** A folded decade: its ten levels as one strip, and how its points went and what it paid. */
     @Nonnull
     private static RoadEntry.Decade decadeRow(@Nonnull TrackPageRead read, @Nonnull TrackPageRead.Lookup lookup,
-            @Nonnull Map<Integer, List<Point>> points, @Nonnull Events events, int decade) {
+            @Nonnull Map<Integer, List<Point>> points, @Nonnull LevelEvents events, int decade) {
         int from = decade * 10 + 1;
         int to = decade * 10 + 10;
         List<StripCell> cells = new ArrayList<>();
@@ -438,8 +438,8 @@ final class RoadPlan {
 
     /** One level's cell on a decade's strip, the first that applies: a reward waiting, a point waiting, here, a point spent, a reward collected, something opened, else ahead. */
     @Nonnull
-    private static StripCell cell(@Nonnull TrackPageRead read, @Nonnull TrackPageRead.Lookup lookup,
-            @Nullable List<Point> paid, @Nonnull Events events, int level) {
+    static StripCell cell(@Nonnull TrackPageRead read, @Nonnull TrackPageRead.Lookup lookup,
+            @Nullable List<Point> paid, @Nonnull LevelEvents events, int level) {
         boolean waiting = false;
         Point spent = null;
         if (paid != null) {
@@ -492,7 +492,7 @@ final class RoadPlan {
     @Nonnull
     private static RoadModel rankRoad(@Nonnull TrackPageRead read, @Nonnull TrackPageRead.Lookup lookup) {
         List<CurveTable.Tier> tiers = read.def().table().tiers();
-        Events events = Events.of(read, lookup);
+        LevelEvents events = LevelEvents.of(read, lookup);
         CurveTable.Tier current = read.def().table().tierOf(read.best());
         List<RoadEntry> entries = new ArrayList<>();
         for (int i = tiers.size() - 1; i >= 0; i--) {
@@ -640,7 +640,7 @@ final class RoadPlan {
     @Nonnull
     private static List<DetailLine> further(@Nonnull TrackPageRead read, @Nonnull TrackPageRead.Lookup lookup) {
         int from = Math.min(read.def().capLevel(), reach(read) + AHEAD_SHOWN) + 1;
-        Events events = Events.of(read, lookup);
+        LevelEvents events = LevelEvents.of(read, lookup);
         TreeMap<Integer, List<Message>> byLevel = new TreeMap<>();
         for (TrackPageRead.UnlockStep step : read.unlocks()) {
             if (step.level() >= from && step.state() == TrackPageRead.UnlockState.AHEAD) {
@@ -683,68 +683,5 @@ final class RoadPlan {
     @Nullable
     static Message joined(@Nonnull List<Message> parts) {
         return TreeGrants.joined(parts);
-    }
-
-    /** What happens at each level besides its point: unlock levels, the talents a level opens, trainers' picks. */
-    private record Events(@Nonnull Map<Integer, List<TrackPageRead.UnlockStep>> unlocks,
-            @Nonnull TreeMap<Integer, List<Message>> opens, @Nonnull Map<Integer, List<TrackPageRead.TrainerStep>> trainers) {
-
-        @Nonnull
-        static Events of(@Nonnull TrackPageRead read, @Nonnull TrackPageRead.Lookup lookup) {
-            Map<Integer, List<TrackPageRead.UnlockStep>> unlocks = new HashMap<>();
-            for (TrackPageRead.UnlockStep step : read.unlocks()) {
-                unlocks.computeIfAbsent(step.level(), k -> new ArrayList<>()).add(step);
-            }
-            TreeMap<Integer, List<Message>> opens = new TreeMap<>();
-            TrackTree.View tree = read.tree();
-            if (tree != null) {
-                for (TrackTree.Branch branch : tree.branches()) {
-                    for (TrackTree.Row row : branch.rows()) {
-                        for (TrackTree.Node node : row.nodes()) {
-                            if (!node.off() && !node.atTrainer() && node.opensAt() > 1) {
-                                opens.computeIfAbsent(node.opensAt(), k -> new ArrayList<>())
-                                        .add(lookup.pickName(node.pickId()));
-                            }
-                        }
-                    }
-                }
-            }
-            Map<Integer, List<TrackPageRead.TrainerStep>> trainers = new HashMap<>();
-            for (TrackPageRead.TrainerStep step : read.trainers()) {
-                trainers.computeIfAbsent(Math.max(1, step.opensAt()), k -> new ArrayList<>()).add(step);
-            }
-            return new Events(unlocks, opens, trainers);
-        }
-
-        @Nonnull
-        List<TrackPageRead.UnlockStep> unlocks(int level) {
-            List<TrackPageRead.UnlockStep> at = unlocks.get(level);
-            return at == null ? List.of() : at;
-        }
-
-        /** Every level an unlock pays at, the highest first. */
-        @Nonnull
-        List<Integer> unlockLevelsDescending() {
-            List<Integer> levels = new ArrayList<>(unlocks.keySet());
-            levels.sort((a, b) -> Integer.compare(b, a));
-            return levels;
-        }
-
-        @Nonnull
-        List<Message> opens(int level) {
-            List<Message> at = opens.get(level);
-            return at == null ? List.of() : at;
-        }
-
-        @Nonnull
-        Map<Integer, List<Message>> opensByLevel() {
-            return opens;
-        }
-
-        @Nonnull
-        List<TrackPageRead.TrainerStep> trainers(int level) {
-            List<TrackPageRead.TrainerStep> at = trainers.get(level);
-            return at == null ? List.of() : at;
-        }
     }
 }
