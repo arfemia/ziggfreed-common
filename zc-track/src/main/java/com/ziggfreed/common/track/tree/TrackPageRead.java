@@ -16,6 +16,7 @@ import com.ziggfreed.common.i18n.Msg;
 import com.ziggfreed.common.loot.claim.ClaimStore;
 import com.ziggfreed.common.loot.reward.RewardChip;
 import com.ziggfreed.common.loot.reward.RewardChips;
+import com.ziggfreed.common.loot.reward.RewardSpec;
 import com.ziggfreed.common.track.PickState;
 import com.ziggfreed.common.track.TrackDef;
 import com.ziggfreed.common.track.TrackKey;
@@ -373,9 +374,15 @@ record TrackPageRead(@Nonnull TrackDef def, @Nullable TrackTree.View tree, int l
             if (!unlock.namesALevel()) {
                 continue;
             }
+            // What a level pays as the pass pays it ({Track} filled); a row waiting on an item no pack loads pays
+            // nothing until it ships, so the road leaves it out.
+            List<RewardSpec> pays = TrackService.unlockShown(def.asset().getId(), unlock);
+            if (pays == null) {
+                continue;
+            }
             String row = unlock.key();
             int paid = record.paidThrough(row);
-            List<RewardChip> chips = chips(unlock);
+            List<RewardChip> chips = chips(pays);
             int level = unlock.nextLevelAfter(0);
             int guard = 0;
             while (level != Integer.MAX_VALUE && level <= last && guard++ < 1000) {
@@ -390,9 +397,9 @@ record TrackPageRead(@Nonnull TrackDef def, @Nullable TrackTree.View tree, int l
     }
 
     @Nonnull
-    private static List<RewardChip> chips(@Nonnull TrackAsset.Unlock unlock) {
+    private static List<RewardChip> chips(@Nonnull List<RewardSpec> pays) {
         try {
-            return RewardChips.chipsFor(unlock.rewards(), null);
+            return RewardChips.chipsFor(pays, null);
         } catch (Throwable t) {
             return List.of();
         }

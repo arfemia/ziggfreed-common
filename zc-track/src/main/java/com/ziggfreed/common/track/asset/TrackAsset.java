@@ -1521,6 +1521,7 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
             u.every = every != null ? every : parent.every;
             u.rewards = rewards != null ? rewards.clone() : parent.rewards == null ? null : parent.rewards.clone();
             u.auto = auto != null ? auto.clone() : parent.auto == null ? null : parent.auto.clone();
+            u.text = text != null ? text : parent.text;
             return u;
         }
 

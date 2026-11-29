@@ -7,6 +7,8 @@ import com.ziggfreed.common.i18n.Msg;
 import com.ziggfreed.common.track.TrackText;
 import com.ziggfreed.common.track.asset.RomanNumerals;
 import com.ziggfreed.common.track.gain.TrackSettingsAsset;
+import com.ziggfreed.common.ui.kit.Pill;
+import com.ziggfreed.common.ui.kit.Tone;
 
 /**
  * How a prestige rank looks, the same on every track and every surface: its colour (the track settings'
@@ -34,7 +36,19 @@ public final class PrestigeLook {
     /** The badge a page shows for rank {@code rank}: "Prestige III", in the rank's colour. Paint it on a TextSpans. */
     @Nonnull
     public static Message badge(int rank) {
-        return Msg.color(TrackText.line("prestige.badge", Msg.raw(numeral(rank))), colour(rank));
+        return Msg.color(label(rank), colour(rank));
+    }
+
+    /** The badge's words alone ("Prestige III"), for a surface that paints the rank's colour itself. */
+    @Nonnull
+    public static Message label(int rank) {
+        return TrackText.line("prestige.badge", Msg.raw(numeral(rank)));
+    }
+
+    /** The badge as a kit pill: "Prestige III" on the rank's colour, as a track page's banner shows it. */
+    @Nonnull
+    public static Pill pill(int rank) {
+        return new Pill(label(rank), Tone.NEUTRAL, colour(rank));
     }
 
     /** The mark beside a name in a menu: "[III]" in the rank's colour. */

@@ -308,6 +308,31 @@ final class TrackUnlocks {
                 : null;
     }
 
+    /**
+     * What one level of {@code unlock} pays as {@code trackId}'s page shows it: its {@code Rewards}, then its
+     * {@code Auto} (one whose kind nothing here answers left out, as {@link #autoMetBy} leaves it), each leaf filled as
+     * a pass fills it ({@link #filled}), no player's gate asked; null when the row waits on an item no pack loads
+     * ({@link #missingItem}), so a page never offers what a pass would not pay. Logs nothing.
+     */
+    @Nullable
+    static List<RewardSpec> shown(@Nonnull TrackAsset.Unlock unlock, @Nonnull String trackId) {
+        List<RewardSpec> out = new ArrayList<>();
+        List<RewardSpec> auto = unlock.autoRewards();
+        for (List<RewardSpec> specs : List.of(unlock.rewards(), auto)) {
+            for (RewardSpec spec : specs) {
+                RewardSpec filled = filled(spec, trackId);
+                if (filled != spec && missingItem(filled, ItemIds::loaded) != null) {
+                    return null;
+                }
+                if (specs == auto && RewardKinds.shared().handler(filled.kind()) == null) {
+                    continue;
+                }
+                out.add(filled);
+            }
+        }
+        return out;
+    }
+
     /** The reward leaf naming an item, as the {@code Item} kind writes it. */
     static final String ITEM_PARAM = "Item";
 

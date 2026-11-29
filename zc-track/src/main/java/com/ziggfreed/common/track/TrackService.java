@@ -20,6 +20,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.entity.PlayerActivity;
 import com.ziggfreed.common.factor.FactorContext;
 import com.ziggfreed.common.inventory.PlayerAccess;
+import com.ziggfreed.common.loot.reward.RewardSpec;
 import com.ziggfreed.common.progress.gate.GateEpochs;
 import com.ziggfreed.common.progress.gate.GateQuery;
 import com.ziggfreed.common.progress.gate.GateSpec;
@@ -171,6 +172,16 @@ public final class TrackService {
     @Nonnull
     public static String unlockClaimId(@Nonnull String trackId, @Nonnull String rowKey, int level) {
         return TrackUnlocks.claimId(trackId, rowKey, level);
+    }
+
+    /**
+     * What one level of {@code unlock} pays on {@code trackId} (the track's id as its file spells it), as a page shows
+     * it: its {@code Rewards} then its {@code Auto}, each {@code {Track}} filled as the pass fills it; null while the row
+     * waits on an item no pack loads, since it pays nothing until the item ships.
+     */
+    @Nullable
+    public static List<RewardSpec> unlockShown(@Nonnull String trackId, @Nonnull TrackAsset.Unlock unlock) {
+        return TrackUnlocks.shown(unlock, trackId);
     }
 
     /** Every usable track, by {@code Order} then id. */

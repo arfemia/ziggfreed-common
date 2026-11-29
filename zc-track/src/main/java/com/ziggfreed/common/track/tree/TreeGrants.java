@@ -159,31 +159,23 @@ public final class TreeGrants {
     }
 
     /**
-     * A stat grant's flat part and its percent part, each a line when it moves the stat; a grant scoped to an act
-     * (zc-entity's {@code ActCondition}: on hits against Undead, on what you earn toward one track) reads its act's words
-     * after the amount, so its line never claims a bonus that counts everywhere.
+     * A stat grant's flat part and its percent part, each summed over {@code times} takes, a line when it moves the
+     * stat; a grant scoped to an act (zc-entity's {@code ActCondition}: on hits against Undead, on what you earn toward
+     * one track) reads its act's words after the amount, so its line never claims a bonus that counts everywhere.
      */
-    /** A stat grant's flat part and its percent part, each summed over {@code times} takes, a line when it moves. */
     @Nonnull
     private static List<Message> statLines(@Nonnull StatGrant grant, int times) {
         List<Message> out = new ArrayList<>(2);
         Message act = ActConditions.words(grant.whileConditions());
-        if (grant.add() != 0.0) {
-            out.add(scoped(statLine(grant.stat(), TreeText.line(grant.add() > 0 ? "grant.amount.more"
-                    : "grant.amount.less", Math.abs(grant.add()))), act));
-        }
-        if (grant.percent() != 0.0) {
-            out.add(scoped(statLine(grant.stat(), TreeText.line(grant.percent() > 0
-                    ? "grant.amount.more.percent" : "grant.amount.less.percent", Math.abs(grant.percent()))), act));
         double add = grant.add() * times;
         double percent = grant.percent() * times;
         if (add != 0.0) {
-            out.add(statLine(grant.stat(), TreeText.line(add > 0 ? "grant.amount.more" : "grant.amount.less",
-                    Math.abs(add))));
+            out.add(scoped(statLine(grant.stat(), TreeText.line(add > 0 ? "grant.amount.more" : "grant.amount.less",
+                    Math.abs(add))), act));
         }
         if (percent != 0.0) {
-            out.add(statLine(grant.stat(), TreeText.line(percent > 0
-                    ? "grant.amount.more.percent" : "grant.amount.less.percent", Math.abs(percent))));
+            out.add(scoped(statLine(grant.stat(), TreeText.line(percent > 0
+                    ? "grant.amount.more.percent" : "grant.amount.less.percent", Math.abs(percent))), act));
         }
         return out;
     }
