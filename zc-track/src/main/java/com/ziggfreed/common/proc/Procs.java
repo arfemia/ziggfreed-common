@@ -366,6 +366,17 @@ public final class Procs {
         boolean procs = listens(ProcTrigger.ANIMAL_CARE);
         boolean announced = CARE_EVENTS.listening(ZigAnimalCareEvent.class);
         if ((!procs && !announced) || !holder.isValid() || !animal.isValid() || holder.equals(animal)) {
+        animalCare(store, commandBuffer, holder, animal, care, null);
+    }
+
+    /**
+     * {@link #animalCare(Store, CommandBuffer, Ref, Ref, AnimalCare)} that also names the item the care was done with
+     * ({@code itemId}: the food a Feed was, read by a proc's {@code Match} as the moment's subject); null names none.
+     */
+    public static void animalCare(@Nonnull Store<EntityStore> store, @Nullable CommandBuffer<EntityStore> commandBuffer,
+            @Nonnull Ref<EntityStore> holder, @Nonnull Ref<EntityStore> animal, @Nonnull AnimalCare care,
+            @Nullable String itemId) {
+        if (!listens(ProcTrigger.ANIMAL_CARE) || !holder.isValid() || !animal.isValid() || holder.equals(animal)) {
             return;
         }
         try {
@@ -387,7 +398,7 @@ public final class Procs {
             double max = health == null ? 0.0 : health.getMax();
             fire(new ProcMoment(ProcTrigger.ANIMAL_CARE, store, commandBuffer, holder, animal, null,
                     Double.isFinite(max) && max > 0.0 ? max : 0.0, null, null, null, null, 0.0, null, null, null,
-                    care));
+                    itemId == null || itemId.isBlank() ? null : itemId, null, care));
         } catch (Throwable t) {
             failed("an animal's care", t);
         }

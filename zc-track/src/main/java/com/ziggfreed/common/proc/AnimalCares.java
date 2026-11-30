@@ -203,6 +203,7 @@ final class AnimalCares {
         Procs.animalCare(store, commandBuffer, holder, used.animal, AnimalCare.FEED);
         if (tamed) {
             Procs.animalCare(store, commandBuffer, holder, used.animal, AnimalCare.TAME);
+            Procs.animalCare(store, commandBuffer, holder, used.animal, AnimalCare.FEED, used.itemId);
         }
     }
 
@@ -247,7 +248,7 @@ final class AnimalCares {
             return;
         }
         WAITING.remove(holder, used);
-        Procs.animalCare(store, commandBuffer, holder, used.animal, care);
+        Procs.animalCare(store, commandBuffer, holder, used.animal, care, care == AnimalCare.FEED ? used.itemId : null);
     }
 
     /**

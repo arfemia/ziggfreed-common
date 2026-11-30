@@ -32,7 +32,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
  * finished, the farming block that came ready; null when the moment names nothing), where it happened ({@code spot}:
  * the block broken or harvested, the shape's origin, the block that came ready; null when it names no place, and a
  * {@code RunInteraction} runs with it as its target block), and, on an AnimalCare, the care it is ({@code care}: fed,
- * harvested, petted or bred; null on every other moment). World thread; the command buffer is the producing system's,
+ * harvested, petted or bred; null on every other moment; on a Feed the {@code subjectId} is the food fed). World thread; the command buffer is the producing system's,
  * null outside one.
  */
 public record ProcMoment(@Nonnull ProcTrigger trigger, @Nonnull Store<EntityStore> store,
