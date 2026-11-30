@@ -281,6 +281,18 @@ public final class QuestAssetStore {
         return compose(new ArrayList<>(), new LinkedHashMap<>());
     }
 
+    /**
+     * The loaded files with the contributed layer laid over them and NOT the owner folder: every quest as it reads
+     * without the server owner's word for it, as a fresh copy. Generated quests are in neither this view nor
+     * {@link #composedAssets()}, since an owner file decodes against these layers alone.
+     */
+    @Nonnull
+    public synchronized Map<String, QuestAsset> belowOwner() {
+        Map<String, QuestAsset> below = new LinkedHashMap<>(quests);
+        below.putAll(contributed);
+        return below;
+    }
+
     /** Unmodifiable view of the loaded generators, keyed by id. */
     @Nonnull
     public Map<String, QuestGeneratorAsset> generators() {

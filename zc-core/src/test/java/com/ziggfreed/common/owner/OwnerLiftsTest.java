@@ -6,15 +6,23 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.hypixel.hytale.codec.Codec;
 import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
+import com.ziggfreed.common.asset.OwnerEntryStore;
+import com.ziggfreed.common.util.JsonOverrideWriter;
 
 /**
  * The two lifts every owner form over a pack's keys reads through: a map keyed by ids with underscores (a price's
@@ -92,6 +100,55 @@ class OwnerLiftsTest {
                 "every leaf is one the entry writer takes");
         assertEquals("killentity", OwnerLifts.spelling("kill-entity"),
                 "a form names a hyphenated key without its hyphens");
+    }
+
+    /** An owner FOLDER (one file per entry): a Reset of a word list takes the owner's keys out of that entry's file. */
+    @Test
+    void aResetOverAnOwnerFolderTakesTheOwnersKeysOutOfTheEntrysFile(@TempDir Path dir)
+            throws IOException {
+        Files.writeString(dir.resolve("Q1.json"),
+                "{ \"Enabled\": false, \"Objectives\": { \"kill\": { \"Amount\": 10 } } }");
+        OwnerEntryStore<String> store = new OwnerEntryStore<>() {
+            @Override
+            public Map<String, String> all() {
+                return Map.of("q1", "x");
+            }
+
+            @Override
+            public String resolve(String id) {
+                return "x";
+            }
+
+            @Override
+            public String resolveBelowOwner(String id) {
+                return "x";
+            }
+
+            @Override
+            public boolean acceptsOwnerEntryId(String id) {
+                return true;
+            }
+
+            @Override
+            public boolean putOwnerLeaves(Path folder, String id, Map<String, Object> leaves) {
+                return JsonOverrideWriter.setLeaves(folder.resolve("Q1.json"), leaves);
+            }
+
+            @Override
+            public boolean removeOwnerEntry(Path folder, String id) {
+                return false;
+            }
+        };
+        OwnerFileBinding binding = OwnerLifts.keyedStore("test/folder", () -> dir, store,
+                Codec.STRING, () -> { },
+                List.of(OwnerLifts.mapWords("ObjectiveAmounts", "Objectives", "Amount")));
+        Map<String, Object> reset = new LinkedHashMap<>();
+        reset.put("ObjectiveAmounts", null);
+        assertTrue(binding.putEntry("q1", reset));
+        JsonObject body = json(Files.readString(dir.resolve("Q1.json")));
+        assertFalse(body.getAsJsonObject("Objectives").getAsJsonObject("kill").has("Amount"),
+                "the owner's amount is taken out");
+        assertFalse(body.get("Enabled").getAsBoolean(), "every other leaf of the file stays");
     }
 
     private static JsonObject json(String text) {

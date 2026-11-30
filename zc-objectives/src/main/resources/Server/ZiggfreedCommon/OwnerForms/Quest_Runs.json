@@ -1,0 +1,31 @@
+{
+  "$Comment": "The in-game screen for a quest that comes once a run of a calendar event, on the owner menu (/zigadmin): one row per quest that already has a Repeat.PerRun block, each opening how many finishes count in one run and whether an unfinished quest keeps its progress for the next run. Saved into that quest's own file in mods/ziggfreedcommon/quests/. Every word is a key of ziggfreedcommon.progression.admin.lang. Retune this screen in mods/ziggfreedcommon/owner-forms.json under the id Quest_Runs.",
+  "Title": "ziggfreedcommon.progression.admin.form.questrun.title",
+  "Description": "ziggfreedcommon.progression.admin.form.questrun.desc",
+  "Icon": "Ziggfreed_Objective_Book",
+  "Section": "ziggfreedcommon",
+  "Order": 24,
+  "File": "ziggfreedcommon/quests",
+  "Entries": { "Having": "Repeat.PerRun", "Name": "Text.TitleKey" },
+  "Sections": [
+    {
+      "Heading": "ziggfreedcommon.progression.admin.form.questrun.heading",
+      "Fields": [
+        {
+          "Path": "Repeat.PerRun.Times",
+          "Kind": "Whole",
+          "Label": "ziggfreedcommon.progression.admin.form.questrun.times",
+          "Hint": "ziggfreedcommon.progression.admin.form.questrun.times.hint",
+          "Min": 1,
+          "Max": 1000
+        },
+        {
+          "Path": "Repeat.PerRun.Carry",
+          "Kind": "Switch",
+          "Label": "ziggfreedcommon.progression.admin.form.questrun.carry",
+          "Hint": "ziggfreedcommon.progression.admin.form.questrun.carry.hint"
+        }
+      ]
+    }
+  ]
+}

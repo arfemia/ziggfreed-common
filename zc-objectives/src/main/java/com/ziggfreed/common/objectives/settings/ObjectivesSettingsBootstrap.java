@@ -6,7 +6,9 @@ import com.ziggfreed.common.achievement.asset.AchievementOwnerLayer;
 import com.ziggfreed.common.objectives.bonus.BonusFindSettings;
 import com.ziggfreed.common.objectives.hud.TrackerSettings;
 import com.ziggfreed.common.objectives.runtime.ProgressionDefaults;
+import com.ziggfreed.common.objectives.title.TitleOwnerForm;
 import com.ziggfreed.common.objectives.title.TitleSettings;
+import com.ziggfreed.common.quest.asset.QuestOwnerEntries;
 import com.ziggfreed.common.owner.OwnerFileBinding;
 import com.ziggfreed.common.owner.OwnerFileBindings;
 import com.ziggfreed.common.owner.OwnerLifts;
@@ -68,6 +70,17 @@ public final class ObjectivesSettingsBootstrap {
         } catch (Throwable t) {
             SafeLog.warn("[progression] achievements.json could not be bound, so the Achievements form writes nothing",
                     t);
+        }
+        try {
+            OwnerFileBindings.register(QuestOwnerEntries.binding(ProgressionDefaults::republishAssetContent));
+        } catch (Throwable t) {
+            SafeLog.warn("[progression] the quests owner folder could not be bound, so the Quests forms write nothing",
+                    t);
+        }
+        try {
+            OwnerFileBindings.register(TitleOwnerForm.binding());
+        } catch (Throwable t) {
+            SafeLog.warn("[title] titles.json could not be bound, so the Titles form writes nothing", t);
         }
     }
 }

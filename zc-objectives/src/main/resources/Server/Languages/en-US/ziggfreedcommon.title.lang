@@ -60,3 +60,16 @@ picker.collect = Collect it from "{0}"
 picker.none_yet = No titles yet. Here is where each one comes from:
 picker.none_on_server = This server has no titles to earn.
 picker.secret_only = Some titles stay secret until you earn them.
+
+form.titles.title = Titles
+form.titles.desc = Switch a title off, keep it secret until earned, and set where it sorts in the picker.
+form.titles.heading.chat = Chat
+form.titles.chat = Show titles in chat
+form.titles.chat.hint = On puts a player's shown title beside their name in chat. Off leaves chat as it is. Reset gives back the server's own value.
+form.titles.heading.title = This title
+form.titles.enabled = Title is on offer
+form.titles.enabled.hint = Off hides the title from the picker and every list without taking it from anybody who earned it. Reset gives back the pack's own value.
+form.titles.hidden = Keep it secret until earned
+form.titles.hidden.hint = On keeps the title off the Not earned yet list and out of the count until a player earns it. Reset gives back the pack's own value.
+form.titles.order = Place in the picker
+form.titles.order.hint = A lower number sorts first. Titles with the same number sort by name. Leave gaps (10, 20, 30) so a new title can slot between. Reset gives back the pack's own value.

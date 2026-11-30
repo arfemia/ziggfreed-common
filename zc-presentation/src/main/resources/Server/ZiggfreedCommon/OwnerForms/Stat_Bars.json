@@ -1,5 +1,5 @@
 {
-  "$Comment": "The in-game screen for mods/ziggfreedcommon/stat-bars.json, on the owner menu (/zigadmin): one row per stat bar a mod or pack ships under Server/ZiggfreedCommon/StatBars/ (named by its own label), each opening whether it shows, its colour and where it sits, beside the value its file ships. Save writes the entry under the bar's id and every player's bars repaint at once; Reset takes your entry back out. A bar beside another HUD moves with that HUD, so it is moved wherever that HUD's own mod moves it; the standing place below is only for a bar with no such HUD. When a bar shows stays in its file (ShowWhen). Every word is a key of ziggfreedcommon.hud.lang. Retune this screen (its place on the menu, a bound) in mods/ziggfreedcommon/owner-forms.json under the id Stat_Bars.",
+  "$Comment": "The in-game screen for mods/ziggfreedcommon/stat-bars.json, on the owner menu (/zigadmin): one row per stat bar a mod or pack ships under Server/ZiggfreedCommon/StatBars/ (named by its own label), each opening whether it shows, its colour and where it sits, beside the value its file ships. Save writes the entry under the bar's id and every player's bars repaint at once; Reset takes your entry back out. A bar beside another HUD moves with that HUD, so it is moved wherever that HUD's own mod moves it; the standing place below is only for a bar with no such HUD. When a bar shows stays in its file, except the one number a pool bar hides at (how full its stat may be). Every word is a key of ziggfreedcommon.hud.lang. Retune this screen (its place on the menu, a bound) in mods/ziggfreedcommon/owner-forms.json under the id Stat_Bars.",
   "Title": "ziggfreedcommon.hud.statbar.form.title",
   "Description": "ziggfreedcommon.hud.statbar.form.desc",
   "Icon": "Potion_Signature_Large",
@@ -25,6 +25,14 @@
           "Kind": "Text",
           "Label": "ziggfreedcommon.hud.statbar.form.color",
           "Hint": "ziggfreedcommon.hud.statbar.form.color.hint"
+        },
+        {
+          "Path": "ShowWhenPercent",
+          "Kind": "Number",
+          "Label": "ziggfreedcommon.hud.statbar.form.showpercent",
+          "Hint": "ziggfreedcommon.hud.statbar.form.showpercent.hint",
+          "Min": 0,
+          "Max": 100
         }
       ]
     },

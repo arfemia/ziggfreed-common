@@ -1,0 +1,43 @@
+{
+  "$Comment": "The in-game screen for how often a quest comes round, on the owner menu (/zigadmin): one row per quest that already repeats (a quest with no Repeat block is not listed, since writing one would make it repeatable), each opening its rolling wait and its lifetime cap, saved into that quest's own file in mods/ziggfreedcommon/quests/. Every word is a key of ziggfreedcommon.progression.admin.lang. Retune this screen in mods/ziggfreedcommon/owner-forms.json under the id Quest_Repeats.",
+  "Title": "ziggfreedcommon.progression.admin.form.questrepeat.title",
+  "Description": "ziggfreedcommon.progression.admin.form.questrepeat.desc",
+  "Icon": "Ziggfreed_Objective_Book",
+  "Section": "ziggfreedcommon",
+  "Order": 22,
+  "File": "ziggfreedcommon/quests",
+  "Entries": { "Having": "Repeat", "Name": "Text.TitleKey" },
+  "Sections": [
+    {
+      "Heading": "ziggfreedcommon.progression.admin.form.questrepeat.heading",
+      "Fields": [
+        {
+          "Path": "Repeat.CooldownMinutes",
+          "Kind": "Whole",
+          "Label": "ziggfreedcommon.progression.admin.form.questrepeat.wait",
+          "Hint": "ziggfreedcommon.progression.admin.form.questrepeat.wait.hint",
+          "Min": 0,
+          "Max": 5259600
+        },
+        {
+          "Path": "Repeat.CooldownFrom",
+          "Kind": "Choice",
+          "Label": "ziggfreedcommon.progression.admin.form.questrepeat.from",
+          "Hint": "ziggfreedcommon.progression.admin.form.questrepeat.from.hint",
+          "Choices": [
+            { "Value": "Claim", "Label": "ziggfreedcommon.progression.admin.form.questrepeat.from.claim" },
+            { "Value": "Complete", "Label": "ziggfreedcommon.progression.admin.form.questrepeat.from.complete" }
+          ]
+        },
+        {
+          "Path": "Repeat.MaxCompletions",
+          "Kind": "Whole",
+          "Label": "ziggfreedcommon.progression.admin.form.questrepeat.max",
+          "Hint": "ziggfreedcommon.progression.admin.form.questrepeat.max.hint",
+          "Min": 0,
+          "Max": 1000000
+        }
+      ]
+    }
+  ]
+}

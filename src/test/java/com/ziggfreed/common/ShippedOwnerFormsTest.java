@@ -28,6 +28,10 @@ import com.ziggfreed.common.commerce.fold.CommerceOwnerBindings;
 import com.ziggfreed.common.encounter.EncounterOwnerForm;
 import com.ziggfreed.common.instance.claims.RewardChestForm;
 import com.ziggfreed.common.instance.dungeon.DungeonOwnerForm;
+import com.ziggfreed.common.npc.placement.asset.NpcPlacementOwnerForm;
+import com.ziggfreed.common.objectives.title.TitleOwnerForm;
+import com.ziggfreed.common.quest.asset.QuestOwnerEntries;
+import com.ziggfreed.common.settings.PlayerSettingsOwnerLayers;
 import com.ziggfreed.common.instance.hub.HubDistrictOwnerLayers;
 import com.ziggfreed.common.instance.leaderboard.statboard.StatPeriodForm;
 import com.ziggfreed.common.owner.OwnerFileBinding;
@@ -83,6 +87,14 @@ class ShippedOwnerFormsTest {
         BOUND.put("Encounters", EncounterOwnerForm.BINDINGS);
         BOUND.put("Encounter_Participation", EncounterOwnerForm.PARTICIPATION);
         BOUND.put("Record_Periods", StatPeriodForm.BINDING);
+        BOUND.put("Quests", QuestOwnerEntries.BINDING);
+        BOUND.put("Quest_Repeats", QuestOwnerEntries.BINDING);
+        BOUND.put("Quest_Resets", QuestOwnerEntries.BINDING);
+        BOUND.put("Quest_Runs", QuestOwnerEntries.BINDING);
+        BOUND.put("Titles", TitleOwnerForm.BINDING);
+        BOUND.put("Player_Defaults", PlayerSettingsOwnerLayers.BINDING);
+        BOUND.put("Npc_Placement_Details", NpcPlacementOwnerForm.BINDING);
+        BOUND.put("Npc_Trainer_Reach", NpcPlacementOwnerForm.BINDING);
     }
 
     private static final Path FORMS = Path.of("src", "main", "resources", "Server", "ZiggfreedCommon", "OwnerForms");

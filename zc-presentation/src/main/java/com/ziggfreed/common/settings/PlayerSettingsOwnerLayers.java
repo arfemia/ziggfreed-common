@@ -10,6 +10,7 @@ import javax.annotation.Nonnull;
 
 import com.google.gson.JsonObject;
 import com.ziggfreed.common.asset.OwnerLayerReader;
+import com.ziggfreed.common.owner.OwnerFileBinding;
 import com.ziggfreed.common.util.JsonOverrideWriter;
 import com.ziggfreed.common.util.OwnerFiles;
 import com.ziggfreed.common.util.SafeLog;
@@ -113,6 +114,19 @@ public final class PlayerSettingsOwnerLayers {
             reload();
         }
         return written;
+    }
+
+    /** The owner file's id as an owner form names it: its path under {@code mods/}. */
+    public static final String BINDING = "ziggfreedcommon/" + FILE;
+
+    /**
+     * The owner file as an in-game editor may write it (the Player Defaults form, settings under the {@value #ENTRY}
+     * entry): its Default read off the packs' record, its reload this class's, which re-anchors every open tracker.
+     */
+    @Nonnull
+    public static OwnerFileBinding binding() {
+        return OwnerFileBinding.keyedStore(BINDING, PlayerSettingsOwnerLayers::file, PlayerSettingsConfig.getInstance(),
+                PlayerSettingsAsset.CODEC, PlayerSettingsOwnerLayers::reload);
     }
 
     /** The key the record is already filed under in {@code file}, in its own spelling, else {@value #ENTRY}. */

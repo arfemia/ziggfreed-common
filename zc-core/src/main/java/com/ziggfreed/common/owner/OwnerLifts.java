@@ -549,6 +549,9 @@ public final class OwnerLifts {
     @Nonnull
     private static JsonObject ownerEntry(@Nonnull Path file, @Nonnull String id) {
         try {
+            if (Files.isDirectory(file)) {
+                return folderEntry(file, id);
+            }
             if (!Files.isRegularFile(file)) {
                 return new JsonObject();
             }
@@ -568,6 +571,24 @@ public final class OwnerLifts {
             }
         } catch (Exception unreadable) {
             // The writer refuses a file it cannot read; an empty entry stands here.
+        }
+        return new JsonObject();
+    }
+
+    /**
+     * The owner's entry for {@code id} in an owner FOLDER (one {@code <Id>.json} per entry, the quests'): that file's
+     * whole body, found without regard to case; empty when there is none or it is not an object.
+     */
+    @Nonnull
+    private static JsonObject folderEntry(@Nonnull Path folder, @Nonnull String id) throws java.io.IOException {
+        String wanted = id.trim() + ".json";
+        try (java.util.stream.Stream<Path> files = Files.list(folder)) {
+            for (Path candidate : files.toList()) {
+                if (Files.isRegularFile(candidate) && candidate.getFileName().toString().equalsIgnoreCase(wanted)) {
+                    JsonElement root = JsonParser.parseString(Files.readString(candidate, StandardCharsets.UTF_8));
+                    return root.isJsonObject() ? root.getAsJsonObject() : new JsonObject();
+                }
+            }
         }
         return new JsonObject();
     }

@@ -1,6 +1,7 @@
 package com.ziggfreed.common.ui.hud.statbar;
 
 import java.nio.file.Path;
+import java.util.List;
 
 import javax.annotation.Nonnull;
 
@@ -58,6 +59,6 @@ public final class StatBarOwnerLayers {
     @Nonnull
     public static OwnerFileBinding binding() {
         return OwnerFileBinding.keyedStore(BINDING, StatBarOwnerLayers::file, StatBarConfig.getInstance(),
-                StatBarAsset.CODEC, StatBarOwnerLayers::reload);
+                StatBarAsset.CODEC, StatBarOwnerLayers::reload, List.of(new ShowWhenLift()));
     }
 }

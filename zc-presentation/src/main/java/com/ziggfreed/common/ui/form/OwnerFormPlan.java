@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.function.Predicate;
+import java.util.stream.Stream;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -298,6 +299,9 @@ public final class OwnerFormPlan {
         if (!Files.exists(file)) {
             return new JsonObject();
         }
+        if (Files.isDirectory(file)) {
+            return readFolder(file);
+        }
         String body = Files.readString(file, StandardCharsets.UTF_8);
         if (body.isBlank()) {
             return new JsonObject();
@@ -307,6 +311,27 @@ public final class OwnerFormPlan {
             throw new IllegalStateException("its root is not a JSON object");
         }
         return parsed.getAsJsonObject();
+    }
+
+    /**
+     * An owner folder (one entry per {@code <Id>.json} file, as the quests' is) read as the one object a form reads: each
+     * readable {@code .json} file's body under its file name, minus the suffix. A file that is not a JSON object, or
+     * cannot be read, throws, so the form lists what it can and writes nothing, as for a single file.
+     */
+    @Nonnull
+    private static JsonObject readFolder(@Nonnull Path folder) throws Exception {
+        JsonObject root = new JsonObject();
+        List<Path> files;
+        try (Stream<Path> listed = Files.list(folder)) {
+            files = listed.filter(p -> Files.isRegularFile(p) && p.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".json")
+                    && !OwnerFiles.isReservedKey(p.getFileName().toString())).sorted()
+                    .toList();
+        }
+        for (Path one : files) {
+            String name = one.getFileName().toString();
+            root.add(name.substring(0, name.length() - ".json".length()), readObject(one));
+        }
+        return root;
     }
 
     /**

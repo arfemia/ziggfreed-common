@@ -1,0 +1,59 @@
+{
+  "$Comment": "The in-game screen for a quest's calendar allowance (a daily, a weekly), on the owner menu (/zigadmin): one row per quest that already has a Repeat.Reset block (writing one on another quest would add a limit it never had), each opening how many finishes fit in a window, when the window rolls over and which day a week starts. Saved into that quest's own file in mods/ziggfreedcommon/quests/. Every word is a key of ziggfreedcommon.progression.admin.lang. Retune this screen in mods/ziggfreedcommon/owner-forms.json under the id Quest_Resets.",
+  "Title": "ziggfreedcommon.progression.admin.form.questreset.title",
+  "Description": "ziggfreedcommon.progression.admin.form.questreset.desc",
+  "Icon": "Ziggfreed_Objective_Book",
+  "Section": "ziggfreedcommon",
+  "Order": 23,
+  "File": "ziggfreedcommon/quests",
+  "Entries": { "Having": "Repeat.Reset", "Name": "Text.TitleKey" },
+  "Sections": [
+    {
+      "Heading": "ziggfreedcommon.progression.admin.form.questreset.heading",
+      "Note": "ziggfreedcommon.progression.admin.form.questreset.note",
+      "Fields": [
+        {
+          "Path": "Repeat.Reset.Times",
+          "Kind": "Whole",
+          "Label": "ziggfreedcommon.progression.admin.form.questreset.times",
+          "Hint": "ziggfreedcommon.progression.admin.form.questreset.times.hint",
+          "Min": 1,
+          "Max": 1000
+        },
+        {
+          "Path": "Repeat.Reset.Period",
+          "Kind": "Choice",
+          "Label": "ziggfreedcommon.progression.admin.form.questreset.period",
+          "Hint": "ziggfreedcommon.progression.admin.form.questreset.period.hint",
+          "Choices": [
+            { "Value": "Daily", "Label": "ziggfreedcommon.progression.admin.form.questreset.period.daily" },
+            { "Value": "Weekly", "Label": "ziggfreedcommon.progression.admin.form.questreset.period.weekly" }
+          ]
+        },
+        {
+          "Path": "Repeat.Reset.AtMinutes",
+          "Kind": "Whole",
+          "Label": "ziggfreedcommon.progression.admin.form.questreset.at",
+          "Hint": "ziggfreedcommon.progression.admin.form.questreset.at.hint",
+          "Min": 0,
+          "Max": 100000
+        },
+        {
+          "Path": "Repeat.Reset.Weekday",
+          "Kind": "Choice",
+          "Label": "ziggfreedcommon.progression.admin.form.questreset.weekday",
+          "Hint": "ziggfreedcommon.progression.admin.form.questreset.weekday.hint",
+          "Choices": [
+            { "Value": "Monday", "Label": "ziggfreedcommon.progression.admin.form.questreset.day.monday" },
+            { "Value": "Tuesday", "Label": "ziggfreedcommon.progression.admin.form.questreset.day.tuesday" },
+            { "Value": "Wednesday", "Label": "ziggfreedcommon.progression.admin.form.questreset.day.wednesday" },
+            { "Value": "Thursday", "Label": "ziggfreedcommon.progression.admin.form.questreset.day.thursday" },
+            { "Value": "Friday", "Label": "ziggfreedcommon.progression.admin.form.questreset.day.friday" },
+            { "Value": "Saturday", "Label": "ziggfreedcommon.progression.admin.form.questreset.day.saturday" },
+            { "Value": "Sunday", "Label": "ziggfreedcommon.progression.admin.form.questreset.day.sunday" }
+          ]
+        }
+      ]
+    }
+  ]
+}
