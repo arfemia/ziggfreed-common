@@ -86,6 +86,7 @@ public final class ProcAction {
     @Nullable protected RerollBonus rerollBonus;
     @Nullable protected Catch catchGroup;
     @Nullable protected Boolean breakOwnGuard;
+    @Nullable protected Recall recall;
 
     public static final BuilderCodec<ProcAction> CODEC = BuilderCodec.builder(ProcAction.class, ProcAction::new)
             .appendInherited(new KeyedCodec<>("Area", Area.CODEC, false),
@@ -276,6 +277,12 @@ public final class ProcAction {
             .documentation("True: a guard the holder holds up breaks, as BreakGuard breaks a target's: their block "
                     + "stops at once (a drawback: answer GuardStart with it to keep them from guarding while a mark "
                     + "lasts). False when unauthored.").add()
+            .appendInherited(new KeyedCodec<>("Recall", Recall.CODEC, false),
+                    (o, v) -> o.recall = v, o -> o.recall, (o, p) -> o.recall = p.recall)
+            .documentation("Send the holder home or to a mark of theirs, or mark where they stand (CommonLib's "
+                    + "ZigRecall, run in place). A recall that is refused (no such mark, or the holder fights) did "
+                    + "nothing, so the proc stamps none of its waits: a refused step never burns a cooldown. "
+                    + "Runs once for the entry.").add()
             .build();
 
     public ProcAction() {
@@ -446,7 +453,55 @@ public final class ProcAction {
                 && (gatherShape == null || gatherShape.shape() == null)
                 && (standBlock == null || standBlock.block() == null)
                 && dotStacks == null && swapBlocks == null && pullItems == null && processHeld == null
-                && rerollBonus == null && catchGroup == null && !breakOwnGuard();
+                && rerollBonus == null && catchGroup == null && !breakOwnGuard() && recall == null;
+    }
+
+    @Nullable public Recall recall() { return recall; }
+
+    /**
+     * The Recall group: where the holder goes. With no {@code Mark}, to where the game would respawn them (their
+     * bed, else the world's spawn); with a {@code Mark}, to that mark of theirs, or with {@code SetMark} the mark is
+     * set where they stand instead.
+     */
+    public static final class Recall {
+
+        @Nullable protected String mark;
+        @Nullable protected Boolean setMark;
+        @Nullable protected Boolean inCombat;
+
+        public static final BuilderCodec<Recall> CODEC = BuilderCodec.builder(Recall.class, Recall::new)
+                .appendInherited(new KeyedCodec<>("Mark", Codec.STRING, false),
+                        (o, v) -> o.mark = v, o -> o.mark, (o, p) -> o.mark = p.mark)
+                .documentation("A mark of the holder's own, by id, any case: they are recalled to it, or with "
+                        + "SetMark it is set where they stand. Unauthored: to their bed, else the world's spawn.")
+                .add()
+                .appendInherited(new KeyedCodec<>("SetMark", Codec.BOOLEAN, false),
+                        (o, v) -> o.setMark = v, o -> o.setMark, (o, p) -> o.setMark = p.setMark)
+                .metadata(EditorSchema.defaultValue(false))
+                .documentation("True: mark where the holder stands as Mark instead of recalling them. False when "
+                        + "unauthored.").add()
+                .appendInherited(new KeyedCodec<>("InCombat", Codec.BOOLEAN, false),
+                        (o, v) -> o.inCombat = v, o -> o.inCombat, (o, p) -> o.inCombat = p.inCombat)
+                .metadata(EditorSchema.defaultValue(false))
+                .documentation("True: a recall goes even while the holder fights. False when unauthored: it is "
+                        + "refused then.").add()
+                .build();
+
+        public Recall() {
+        }
+
+        @Nullable
+        public String mark() {
+            return mark == null || mark.isBlank() ? null : mark.trim();
+        }
+
+        public boolean setMark() {
+            return Boolean.TRUE.equals(setMark);
+        }
+
+        public boolean inCombat() {
+            return Boolean.TRUE.equals(inCombat);
+        }
     }
 
     /**
@@ -929,6 +984,7 @@ public final class ProcAction {
         @Nullable protected Boolean creatures;
         @Nullable protected Boolean owned;
         @Nullable protected Boolean tamed;
+        @Nullable protected Boolean friends;
 
         public static final BuilderCodec<Area> CODEC = BuilderCodec.builder(Area.class, Area::new)
                 .appendInherited(new KeyedCodec<>("Radius", Codec.DOUBLE, false),
@@ -994,6 +1050,13 @@ public final class ProcAction {
                 .metadata(EditorSchema.defaultValue(false))
                 .documentation("True: the tamed creatures, anyone's (the Zig_Tamed NPC group, and every creature some "
                         + "player owns), the holder's own first, instead of their foes. False when unauthored.").add()
+                .appendInherited(new KeyedCodec<>("Friends", Codec.BOOLEAN, false),
+                        (o, v) -> o.friends = v, o -> o.friends, (o, p) -> o.friends = p.friends)
+                .metadata(EditorSchema.defaultValue(false))
+                .documentation("True: the holder's friends and no one else: their allies (the party, else other "
+                        + "players while PvP is off) and the creatures that act for the holder or for an ally "
+                        + "(companions, summons, tamed animals). A wild animal, a stranger's pet and an enemy "
+                        + "player stay out. Stands in place of foes. False when unauthored.").add()
                 .build();
 
         public Area() {
@@ -1022,9 +1085,14 @@ public final class ProcAction {
             return Boolean.TRUE.equals(tamed);
         }
 
-        /** Does it reach someone other than the holder's foes (allies, owned or tamed creatures)? */
+        /** Does it reach the holder's friends: allies and the creatures acting for the holder or an ally? */
+        public boolean friends() {
+            return Boolean.TRUE.equals(friends);
+        }
+
+        /** Does it reach someone other than the holder's foes (allies, owned or tamed creatures, friends)? */
         public boolean friendly() {
-            return allies() || owned() || tamed();
+            return allies() || owned() || tamed() || friends();
         }
 
         /** The arc ahead in degrees, held to (0, 360]; 360 reaches every side. */

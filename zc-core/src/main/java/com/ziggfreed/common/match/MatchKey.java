@@ -18,6 +18,9 @@ import javax.annotation.Nullable;
  *       the block's own {@code ZigBlockFamily} tag decide (zc-world fills the reader).</li>
  *   <li>{@code NpcGroup:<id>} ({@link Form#NPC_GROUP}): a creature whose role is in that native NPC group
  *       ({@code Server/NPC/Groups/}).</li>
+ *   <li>{@code ItemQuality:<id>} ({@link Form#ITEM_QUALITY}): an item whose native {@code Quality} is that quality
+ *       ({@code ItemQuality:Rare}); one key names one quality, so a Rare-or-better catch lists Rare, Epic and
+ *       Legendary.</li>
  * </ul>
  *
  * <p>A prefix is matched without regard to case and the set id after it is trimmed; the set id is exact (a
@@ -43,7 +46,9 @@ public final class MatchKey {
         /** A block family. */
         BLOCK_FAMILY("BlockFamily:", "a block family"),
         /** A native NPC group. */
-        NPC_GROUP("NpcGroup:", "an NPC group");
+        NPC_GROUP("NpcGroup:", "an NPC group"),
+        /** The native quality an item is authored with (Common, Rare, Epic, Legendary, a pack's own). */
+        ITEM_QUALITY("ItemQuality:", "an item quality");
 
         private final String prefix;
         private final String lowerPrefix;

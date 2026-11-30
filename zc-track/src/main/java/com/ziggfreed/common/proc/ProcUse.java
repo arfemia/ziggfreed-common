@@ -40,8 +40,14 @@ public final class ProcUse {
 
         @Nullable protected Boolean empty;
         @Nullable protected String[] items;
+        @Nullable protected Integer take;
 
         public static final BuilderCodec<Hand> CODEC = BuilderCodec.builder(Hand.class, Hand::new)
+                .appendInherited(new KeyedCodec<>("Take", Codec.INTEGER, false),
+                        (o, v) -> o.take = v, o -> o.take, (o, p) -> o.take = p.take)
+                .documentation("How many of the held item the proc takes from the stack in the holder's hand when it "
+                        + "runs (never past 64). The press counts only while the hand holds at least that many. "
+                        + "Nothing taken when unauthored.").add()
                 .appendInherited(new KeyedCodec<>("Empty", Codec.BOOLEAN, false),
                         (o, v) -> o.empty = v, o -> o.empty, (o, p) -> o.empty = p.empty)
                 .documentation("True: an empty hand counts. Written alone, only an empty hand counts.").add()
@@ -53,6 +59,11 @@ public final class ProcUse {
                 .build();
 
         public Hand() {
+        }
+
+        /** How many of the held item the proc takes when it runs, held to [0, 64]. */
+        public int take() {
+            return take == null ? 0 : Math.max(0, Math.min(64, take));
         }
 
         /** Does an empty hand count? */

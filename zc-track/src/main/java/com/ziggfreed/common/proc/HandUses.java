@@ -16,6 +16,7 @@ import com.hypixel.hytale.protocol.InteractionType;
 import com.hypixel.hytale.server.core.entity.InteractionChain;
 import com.hypixel.hytale.server.core.entity.InteractionContext;
 import com.hypixel.hytale.server.core.inventory.ItemStack;
+import com.hypixel.hytale.server.core.inventory.container.ItemContainer;
 import com.hypixel.hytale.server.core.modules.interaction.event.InteractionChainStartEvent;
 import com.hypixel.hytale.server.core.modules.interaction.interaction.config.Interaction;
 import com.hypixel.hytale.server.core.universe.world.World;
@@ -54,6 +55,9 @@ public final class HandUses {
         @Nullable private final String heldId;
         @Nullable private final Vector4d hitLocation;
         private boolean consumed;
+        private int heldQuantity;
+        @Nullable private ItemContainer heldContainer;
+        private short heldSlot;
 
         Press(@Nonnull InteractionType type, @Nullable Ref<EntityStore> entity, @Nullable BlockPosition block,
                 @Nullable String blockId, @Nullable String heldId, @Nullable Vector4d hitLocation) {
@@ -189,7 +193,13 @@ public final class HandUses {
         if (data != null && data.hitLocation != null) {
             hit = new Vector4d(data.hitLocation.x(), data.hitLocation.y(), data.hitLocation.z(), 1.0);
         }
-        return new Press(type, entity, block, blockId, heldId, hit);
+        Press press = new Press(type, entity, block, blockId, heldId, hit);
+        if (held != null && !held.isEmpty()) {
+            press.heldQuantity = held.getQuantity();
+            press.heldContainer = context.getHeldItemContainer();
+            press.heldSlot = context.getHeldItemSlot();
+        }
+        return press;
     }
 
     /** The base cell of the block at {@code raw} (a filler cell names its block's), or null when unread. */
@@ -225,6 +235,9 @@ public final class HandUses {
         if (hand != null && !hand.holds(press.heldId)) {
             return false;
         }
+        if (hand != null && hand.take() > 0 && press.heldQuantity < hand.take()) {
+            return false;
+        }
         ProcUse.Block block = use.block();
         if (block != null) {
             if (press.blockId == null || press.entity != null) {
@@ -255,6 +268,15 @@ public final class HandUses {
         Press press = answering();
         if (press != null && use != null && use.consumes()) {
             press.consumed = true;
+        }
+        if (press != null && use != null && use.hand() != null && use.hand().take() > 0
+                && press.heldContainer != null && press.heldQuantity >= use.hand().take()) {
+            try {
+                press.heldContainer.removeItemStackFromSlot(press.heldSlot, use.hand().take());
+                press.heldQuantity -= use.hand().take();
+            } catch (Throwable t) {
+                Procs.failed("the items a HandUse takes", t);
+            }
         }
     }
 

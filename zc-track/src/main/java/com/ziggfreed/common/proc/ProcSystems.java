@@ -678,7 +678,14 @@ final class ProcSystems {
                 }
                 if (edges.dove() && Procs.listens(ProcTrigger.DIVE)) {
                     double fallen = Math.max(0.0, player.getCurrentFallDistance());
-                    Procs.fire(new ProcMoment(ProcTrigger.DIVE, store, commandBuffer, ref, null, null, fallen, null));
+                    // The fall is read here, before the engine's own move zeroes it. The moment fires a tick on, once
+                    // the engine has moved the player into the water: a Holder InFluid reads the body's position,
+                    // which this tick still holds above it.
+                    WorldTasks.later(ref, SPRINT_END_SETTLE_MS, later -> {
+                        if (ref.isValid()) {
+                            Procs.fire(new ProcMoment(ProcTrigger.DIVE, later, null, ref, null, null, fallen, null));
+                        }
+                    });
                 }
                 if (edges.sprintEnded()) {
                     Long since = SPRINTING_SINCE.remove(ref);

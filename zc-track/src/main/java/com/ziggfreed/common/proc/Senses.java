@@ -14,6 +14,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import org.joml.Vector3d;
+import org.joml.Vector3i;
 
 import com.hypixel.hytale.assetstore.map.AssetMapWithIndexes;
 import com.hypixel.hytale.component.ComponentAccessor;
@@ -37,6 +38,7 @@ import com.hypixel.hytale.server.core.universe.world.SoundUtil;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.cast.ModelParticleService;
+import com.ziggfreed.common.effect.ground.GroundZones;
 import com.ziggfreed.common.factor.FactorContext;
 import com.ziggfreed.common.match.MatchKey;
 import com.ziggfreed.common.stats.condition.ConditionalStats;
@@ -44,7 +46,10 @@ import com.ziggfreed.common.stats.condition.EffectFamilies;
 import com.ziggfreed.common.stats.condition.FirstHits;
 import com.ziggfreed.common.stats.condition.Nearby;
 import com.ziggfreed.common.world.SectionBlockCursor;
+import com.ziggfreed.common.world.cache.BuriedCaches;
 import com.ziggfreed.common.world.gather.BlockFamilyConfig;
+import com.ziggfreed.common.world.growth.FarmingStates;
+import com.ziggfreed.common.world.placed.PlacedBlockLedger;
 import com.ziggfreed.common.worldmap.GatewayAsset;
 import com.ziggfreed.common.worldmap.Gateways;
 import com.ziggfreed.common.worldmap.WaypointPosition;
@@ -85,6 +90,7 @@ final class Senses {
         boolean found;
         @Nullable Ref<EntityStore> target;
         @Nullable Vector3d point;
+        @Nullable Vector3d spotAt;
         @Nonnull List<Vector3d> scanned = List.of();
         @Nonnull List<SenseScan.Cell> cells = List.of();
         final long serial;
@@ -147,8 +153,38 @@ final class Senses {
             Vector3d at = Nearby.positionOf(moment.accessor(), holder);
             run.point = at == null ? null : new Vector3d(at);
         }
+        if (sense.show().spot() && moment.spot() != null) {
+            run.spotAt = new Vector3d(moment.spot().x + 0.5, moment.spot().y + 0.5, moment.spot().z + 0.5);
+        }
         runs.add(run);
         draw(moment.store(), moment.accessor(), holder, context, run, sense, nanos);
+    }
+
+    /**
+     * The test each block of a family read must pass besides its family: placed by the viewing holder (the
+     * placed-block ledger) and at the growth stage the sense's {@code Where} names ({@link FarmingStates}). Accepts
+     * every cell for a sense that narrows nothing.
+     */
+    @Nonnull
+    private static SenseScan.CellFilter cellFilter(@Nonnull ComponentAccessor<EntityStore> accessor,
+            @Nonnull Ref<EntityStore> holder, @Nonnull World world, @Nullable SenseAsset.Where where) {
+        if (where == null || !where.narrows()) {
+            return (x, y, z) -> true;
+        }
+        UUID placer = where.own() ? FirstHits.idOf(accessor, holder) : null;
+        UUID worldId = where.own() ? world.getWorldConfig().getUuid() : null;
+        String stage = where.stage();
+        boolean own = where.own();
+        return (x, y, z) -> {
+            if (own && (placer == null || worldId == null
+                    || !PlacedBlockLedger.getInstance().isPlacedBy(placer, worldId, x, y, z))) {
+                return false;
+            }
+            if (stage == null) {
+                return true;
+            }
+            return SenseAsset.Where.GROWING.equals(stage) == FarmingStates.growing(world, x, y, z);
+        };
     }
 
     /** A held effect's {@code Sense}: keep the sense {@code senseId} up on {@code holder} past this pass. */
@@ -312,7 +348,7 @@ final class Senses {
                         Math.min(SenseAsset.BLOCK_RADIUS_CAP, radius), id -> {
                             BlockType type = BlockType.getAssetMap().getAsset(id);
                             return type != null && type.getId() != null && config.holdsAny(families, type.getId());
-                        }, cap);
+                        }, cellFilter(accessor, holder, world, show.where()), cap);
             }
             if (items != null) {
                 run.scanned = items(accessor, feet, radius, items, cap);
@@ -338,8 +374,34 @@ final class Senses {
                 out.add(new Find(at, "i" + Math.round(at.x) + "_" + Math.round(at.y) + "_" + Math.round(at.z), false));
             }
         }
+        if (show.zones() != null && out.size() < cap) {
+            // The viewer's own ground zones, each at its centre.
+            for (Vector3d centre : GroundZones.ownedAround(holder, show.zones().ids(), feet, radius)) {
+                if (out.size() >= cap) {
+                    break;
+                }
+                out.add(new Find(new Vector3d(centre).add(0.0, 0.5, 0.0), "z" + Math.round(centre.x) + "_"
+                        + Math.round(centre.y) + "_" + Math.round(centre.z), false));
+            }
+        }
+        if (show.caches() && out.size() < cap) {
+            UUID owner = FirstHits.idOf(accessor, holder);
+            if (owner != null) {
+                for (Vector3i cell : BuriedCaches.near(world, owner, feet, radius)) {
+                    if (out.size() >= cap) {
+                        break;
+                    }
+                    out.add(new Find(new Vector3d(cell.x + 0.5, cell.y + 0.5, cell.z + 0.5),
+                            "c" + cell.x + "_" + cell.y + "_" + cell.z, false));
+                }
+            }
+        }
         if (show.here() && run.point != null && out.size() < cap) {
             out.add(new Find(new Vector3d(run.point).add(0.0, 0.5, 0.0), "here" + run.serial, true));
+        }
+        // The moment's own place (a ripened crop, a filled trap): shown only while it lies within the sense's reach.
+        if (show.spot() && run.spotAt != null && out.size() < cap && run.spotAt.distance(feet) <= radius) {
+            out.add(new Find(new Vector3d(run.spotAt), "spot" + run.serial, true));
         }
         if (show.respawn() && out.size() < cap) {
             Vector3d home = respawnOf(accessor, holder, world, feet);

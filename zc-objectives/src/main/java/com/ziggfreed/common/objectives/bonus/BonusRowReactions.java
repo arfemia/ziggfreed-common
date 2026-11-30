@@ -63,6 +63,7 @@ import com.ziggfreed.common.stats.condition.ConditionalStats;
 import com.ziggfreed.common.stats.condition.Nearby;
 import com.ziggfreed.common.subject.PlayerRefSubjectHandle;
 import com.ziggfreed.common.subject.Subject;
+import com.ziggfreed.common.proc.Procs;
 import com.ziggfreed.common.util.SafeLog;
 import com.ziggfreed.common.world.MomentPoint;
 import com.ziggfreed.common.world.gather.BreakItems;
@@ -259,6 +260,24 @@ public final class BonusRowReactions implements MomentListener {
             standChest(chests, store, moment.ref(), new Vector3d(block.x + 0.5, block.y, block.z + 0.5),
                     NativeNames.targetNameMsg(moment.target()), "block=" + moment.target(), sourceId);
             announce(store, moment.ref(), BonusMoment.BREAK_BLOCK, pass, chests);
+            finds(store, buffer, moment.ref(), pass, block);
+        }
+    }
+
+    /** Tell the procs each cue a paid roll of {@code pass} carried (a relic find): BonusFind moments, at {@code spot}. */
+    private static void finds(@Nonnull Store<EntityStore> store, @Nullable CommandBuffer<EntityStore> buffer,
+            @Nullable Ref<EntityStore> player, @Nonnull BonusPasses.Outcome pass, @Nullable Vector3i spot) {
+        if (player == null || !player.isValid()) {
+            return;
+        }
+        try {
+            for (String cue : pass.result().getCues()) {
+                if (cue != null && !cue.isBlank()) {
+                    Procs.bonusFind(store, buffer, player, cue, spot);
+                }
+            }
+        } catch (Throwable t) {
+            SafeLog.warn("A bonus find's procs failed: " + t.getMessage());
         }
     }
 
@@ -402,6 +421,7 @@ public final class BonusRowReactions implements MomentListener {
                             placeholders(subject, "item", target), sourceId, SafeLog::warn);
                     LootCues.presentAll(pass.result().getCues(), subject, sourceId);
                     announce(store, ref, BonusMoment.PICKUP_ITEM, pass, null);
+                    finds(store, null, ref, pass, spot);
                 } catch (Throwable t) {
                     SafeLog.warn("Bonus row '" + row.sourceId() + "' harvest pass failed: " + t.getMessage());
                 }

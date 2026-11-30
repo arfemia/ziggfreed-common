@@ -27,6 +27,7 @@ import com.hypixel.hytale.builtin.tagset.TagSetPlugin;
 import com.hypixel.hytale.builtin.tagset.config.NPCGroup;
 import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType;
 import com.hypixel.hytale.server.core.asset.type.item.config.Item;
+import com.hypixel.hytale.server.core.asset.type.item.config.ItemQuality;
 import com.hypixel.hytale.server.npc.NPCPlugin;
 import com.ziggfreed.common.util.SafeLog;
 
@@ -188,6 +189,7 @@ public final class MatchSets {
                     yield family != null && family.inSet(targetId, setId);
                 }
                 case NPC_GROUP -> inGroup(targetId, setId);
+                case ITEM_QUALITY -> setId.equalsIgnoreCase(qualityOf(targetId));
                 case NAME -> false;
             };
         } catch (Throwable t) {
@@ -212,6 +214,7 @@ public final class MatchSets {
                 }
                 case NPC_GROUP -> groupKnown(key.set());
                 case ITEM_TAG, NAME -> null;
+                case ITEM_QUALITY -> ItemQuality.getAssetMap().getAsset(key.set()) != null;
             };
         } catch (Throwable t) {
             return null;
@@ -236,6 +239,10 @@ public final class MatchSets {
                     yield family == null ? List.of() : sorted(family.setsOf(targetId));
                 }
                 case NPC_GROUP -> groupsOf(targetId);
+                case ITEM_QUALITY -> {
+                    String quality = qualityOf(targetId);
+                    yield quality == null ? List.of() : List.of(quality);
+                }
                 case NAME -> List.of();
             };
         } catch (Throwable t) {
@@ -257,6 +264,7 @@ public final class MatchSets {
                     yield family == null ? List.of() : sorted(family.ids());
                 }
                 case NPC_GROUP -> sorted(NPCGroup.getAssetMap().getAssetMap().keySet());
+                case ITEM_QUALITY -> sorted(ItemQuality.getAssetMap().getAssetMap().keySet());
                 case NAME -> List.of();
             };
         } catch (Throwable t) {
@@ -339,6 +347,21 @@ public final class MatchSets {
             }
         }
         return false;
+    }
+
+    /** The id of the native quality the item {@code id} names (a block's item too) is authored with; null for none. */
+    @Nullable
+    private static String qualityOf(@Nonnull String id) {
+        Item item = Item.getAssetMap().getAsset(id);
+        if (item == null) {
+            BlockType block = BlockType.getAssetMap().getAsset(id);
+            item = block == null ? null : block.getItem();
+        }
+        if (item == null) {
+            return null;
+        }
+        ItemQuality quality = ItemQuality.getAssetMap().getAsset(item.getQualityIndex());
+        return quality == null ? null : quality.getId();
     }
 
     /** The raw tags of the item {@code id} names, else of the item the block {@code id} lives in; null for none. */

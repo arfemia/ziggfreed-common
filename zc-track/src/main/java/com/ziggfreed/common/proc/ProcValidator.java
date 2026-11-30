@@ -458,7 +458,7 @@ public final class ProcValidator {
             out.add(Finding.warning(DOMAIN, MOMENT_ONLY, "proc '" + id + "' writes ReturnThrown on " + trigger.id()
                     + ", which carries no thrown item (only ProjectileMiss does), so it hands nothing back", id));
         }
-        if (!proc.matchKeys().isEmpty() && !namesSubject(trigger)) {
+        if ((!proc.matchKeys().isEmpty() || !proc.alsoKeys().isEmpty()) && !namesSubject(trigger)) {
             out.add(Finding.warning(DOMAIN, MOMENT_ONLY, "proc '" + id + "' writes Match on " + trigger.id()
                     + ", a moment about no block, item, creature or shape (only BlockBreak, BlockPlace, Harvest, Consume, "
                     + "Kill, ShapeDone, Ripened and a Feed's AnimalCare name one), so it never runs", id));
@@ -476,6 +476,9 @@ public final class ProcValidator {
                 || trigger == ProcTrigger.CONSUME
                 || trigger == ProcTrigger.KILL || trigger == ProcTrigger.SHAPE_DONE || trigger == ProcTrigger.RIPENED
                 || trigger == ProcTrigger.ANIMAL_CARE;
+        return trigger == ProcTrigger.BLOCK_BREAK || trigger == ProcTrigger.HARVEST || trigger == ProcTrigger.CONSUME
+                || trigger == ProcTrigger.KILL || trigger == ProcTrigger.SHAPE_DONE || trigger == ProcTrigger.RIPENED
+                || trigger == ProcTrigger.BONUS_FIND;
     }
 
     /**

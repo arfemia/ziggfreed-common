@@ -74,7 +74,9 @@ public final class Nearby {
         /** Living creatures that act for a player holder (zc-core's {@link CreatureOwners}: companions, summons). */
         OWNED,
         /** Living tamed creatures, anyone's: the tamed roles' NPC group, and every creature some player owns. */
-        TAMED
+        TAMED,
+        /** Living creatures that act for the player holder or for one of the holder's allies. */
+        ALLIED_OWNED
     }
 
     /**
@@ -267,6 +269,21 @@ public final class Nearby {
     }
 
     /**
+     * The creatures that act for the player {@code holder} or for one of the holder's allies ({@link Allies}: their
+     * party, else other players while PvP is off) within {@code radius} blocks of {@code center} that meet every one of
+     * {@code conditions}, nearest the center first, no more than {@code limit} (0 or less: no limit). Empty, never
+     * null; empty for a holder that is no player. With {@link #alliesAround} it is the holder's friends: the one
+     * reach for a help that is meant for the party and its companions and no one else (a wild animal, a stranger's
+     * pet, an enemy player's companion stay out).
+     */
+    @Nonnull
+    public static List<Ref<EntityStore>> alliedOwnedAround(@Nonnull ComponentAccessor<EntityStore> accessor,
+            @Nonnull Ref<EntityStore> holder, @Nullable Vector3d center, double radius,
+            @Nullable Condition[] conditions, @Nonnull Instant now, int limit) {
+        return nearestFirst(accessor, holder, Kind.ALLIED_OWNED, center, radius, conditions, now, limit);
+    }
+
+    /**
      * The tamed creatures within {@code radius} blocks of {@code center}, anyone's (the tamed roles' NPC group, and
      * every creature some player owns), that meet every one of {@code conditions}, nearest the center first, no more
      * than {@code limit} (0 or less: no limit). Empty, never null.
@@ -341,11 +358,14 @@ public final class Nearby {
         }
         UUID holderId = null;
         boolean pvp = true;
-        if (kind == Kind.OWNED) {
+        if (kind == Kind.OWNED || kind == Kind.ALLIED_OWNED) {
             holderId = accessor.getComponent(holder, PlayerRef.getComponentType()) == null
                     ? null : FirstHits.idOf(accessor, holder);
             if (holderId == null) {
                 return; // only a player owns creatures
+            }
+            if (kind == Kind.ALLIED_OWNED) {
+                pvp = Allies.pvpOn(accessor);
             }
         }
         if (kind == Kind.ALLIES || kind == Kind.ENEMIES) {
@@ -359,7 +379,8 @@ public final class Nearby {
                 return; // with PvP off no player may harm another
             }
         }
-        boolean creatures = kind == Kind.FOES || kind == Kind.CREATURES || kind == Kind.OWNED || kind == Kind.TAMED;
+        boolean creatures = kind == Kind.FOES || kind == Kind.CREATURES || kind == Kind.OWNED || kind == Kind.TAMED
+                || kind == Kind.ALLIED_OWNED;
         SpatialResource<Ref<EntityStore>, EntityStore> tree = accessor.getResource(creatures
                 ? NPCPlugin.get().getNpcSpatialResource() : EntityModule.get().getPlayerSpatialResourceType());
         if (tree == null) {
@@ -403,6 +424,7 @@ public final class Nearby {
             case CREATURES -> Targets.isCreature(accessor, other);
             case OWNED -> holderId != null && holderId.equals(CreatureOwners.ownerOf(accessor, other));
             case TAMED -> isTamed(accessor, other);
+            case ALLIED_OWNED -> holderId != null && Allies.actsForFriend(accessor, holderId, other, pvp);
         };
     }
 

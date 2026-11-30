@@ -235,7 +235,12 @@ final class HeldEffects {
             return List.of();
         }
         List<Ref<EntityStore>> out = new ArrayList<>();
-        if (reach.allies()) {
+        if (reach.friends()) {
+            // The holder's own creatures lead, so a full party never crowds them out of the reach.
+            addCreatures(accessor, Nearby.ownedAround(accessor, holder, at, reach.radius(), reach.conditions(), now,
+                    0), at, look, out, max);
+        }
+        if (reach.allies() || reach.friends()) {
             for (Ref<EntityStore> other : Nearby.alliesAround(accessor, holder, at, reach.radius(),
                     reach.conditions(), now, 0)) {
                 if (look == null || behind(at, look, Nearby.positionOf(accessor, other))) {
@@ -257,6 +262,10 @@ final class HeldEffects {
                     }
                 }
             }
+        }
+        if (reach.friends() && out.size() < max) {
+            addCreatures(accessor, Nearby.alliedOwnedAround(accessor, holder, at, reach.radius(), reach.conditions(),
+                    now, 0), at, look, out, max);
         }
         // The holder's own creatures first, so a full reach never leaves them out for another's.
         if (reach.owned() || reach.tamed()) {

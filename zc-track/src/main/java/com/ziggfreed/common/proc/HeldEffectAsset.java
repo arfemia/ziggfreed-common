@@ -98,6 +98,7 @@ public final class HeldEffectAsset implements JsonAssetWithMap<String, DefaultAs
         @Nullable protected Condition[] conditions;
         @Nullable protected Boolean owned;
         @Nullable protected Boolean tamed;
+        @Nullable protected Boolean friends;
         @Nullable protected ShareRow[] share;
 
         /**
@@ -232,6 +233,12 @@ public final class HeldEffectAsset implements JsonAssetWithMap<String, DefaultAs
                 .metadata(EditorSchema.defaultValue(false))
                 .documentation("True: the tamed creatures in reach, anyone's (the Zig_Tamed NPC group, and every "
                         + "creature some player owns), the holder's own first. False when unauthored.").add()
+                .appendInherited(new KeyedCodec<>("Friends", Codec.BOOLEAN, false),
+                        (o, v) -> o.friends = v, o -> o.friends, (o, p) -> o.friends = p.friends)
+                .metadata(EditorSchema.defaultValue(false))
+                .documentation("True: the holder's friends and no one else: their allies and the creatures in reach "
+                        + "that act for the holder or for an ally (companions, summons, tamed animals), never a wild "
+                        + "animal, a stranger's pet or an enemy player. False when unauthored.").add()
                 .appendInherited(new KeyedCodec<>("Share", new ArrayCodec<>(ShareRow.CODEC, ShareRow[]::new), false),
                         (o, v) -> o.share = v, o -> o.share, (o, p) -> o.share = p.share)
                 .documentation("Stats each one reached is given while it is reached (never the holder), worked out "
@@ -249,6 +256,10 @@ public final class HeldEffectAsset implements JsonAssetWithMap<String, DefaultAs
 
         public boolean tamed() {
             return Boolean.TRUE.equals(tamed);
+        }
+
+        public boolean friends() {
+            return Boolean.TRUE.equals(friends);
         }
 
         @Nonnull
@@ -303,7 +314,7 @@ public final class HeldEffectAsset implements JsonAssetWithMap<String, DefaultAs
 
         /** Does it name no one to reach (no allies, taunted, owned or tamed creatures)? */
         public boolean reachesNoKind() {
-            return !allies() && !taunted() && !owned() && !tamed();
+            return !allies() && !taunted() && !owned() && !tamed() && !friends();
         }
     }
 

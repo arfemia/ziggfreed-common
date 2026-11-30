@@ -299,6 +299,7 @@ public final class ProcAsset implements JsonAssetWithMap<String, DefaultAssetMap
     @Nullable protected Condition[] target;
     @Nullable protected Seek seek;
     @Nullable protected Double minAmount;
+    @Nullable protected Boolean oncePerCrouch;
     @Nullable protected Double leavesUnder;
     @Nullable protected Double allyRadius;
     @Nullable protected AllyKinds allyKinds;
@@ -310,6 +311,8 @@ public final class ProcAsset implements JsonAssetWithMap<String, DefaultAssetMap
     @Nullable protected ProcUse use;
     @Nullable protected String[] match;
     @Nullable private volatile List<MatchKey> matchKeys;
+    @Nullable protected String[] alsoMatch;
+    @Nullable private volatile List<MatchKey> alsoKeys;
     @Nullable protected String[] care;
     @Nullable protected FactorFormula chance;
     @Nullable protected FactorFormula strength;
@@ -388,6 +391,12 @@ public final class ProcAsset implements JsonAssetWithMap<String, DefaultAssetMap
                     (a, v) -> a.minAmount = v, a -> a.minAmount, (a, p) -> a.minAmount = p.minAmount)
             .documentation("The least the moment's amount may be: the damage of a hit dealt or taken, the blocks "
                     + "fallen on Landing, the seconds held on CrouchStill. No least when unauthored.").add()
+            .appendInherited(new KeyedCodec<>("OncePerCrouch", Codec.BOOLEAN, false),
+                    (a, v) -> a.oncePerCrouch = v, a -> a.oncePerCrouch, (a, p) -> a.oncePerCrouch = p.oncePerCrouch)
+            .metadata(EditorSchema.defaultValue(false))
+            .documentation("For CrouchStill: run at most once for each crouch, so holding the crouch on never runs "
+                    + "it again (a mark that would otherwise replace the older ones every wait); the crouch must "
+                    + "end first. False when unauthored: it runs whenever its wait is over.").add()
             .appendInherited(new KeyedCodec<>("LeavesUnder", Codec.DOUBLE, false),
                     (a, v) -> a.leavesUnder = v, a -> a.leavesUnder, (a, p) -> a.leavesUnder = p.leavesUnder)
             .documentation("For HitIncoming and AllyHitIncoming: only a hit that would drop the one it lands on from "
@@ -447,6 +456,13 @@ public final class ProcAsset implements JsonAssetWithMap<String, DefaultAssetMap
                     + "Each is a name pattern (a * matching any run of letters, Ore_Iron_*), or a set the thing's own "
                     + "asset says it is in: BlockFamily:Ore, ItemTag:Type=Ore, NpcGroup:Fish. A moment naming "
                     + "nothing never runs a proc that writes it. Anything when unauthored.").add()
+            .appendInherited(new KeyedCodec<>("AlsoMatch", Codec.STRING_ARRAY, false),
+                    (a, v) -> a.alsoMatch = v, a -> a.alsoMatch, (a, p) -> a.alsoMatch = p.alsoMatch)
+            .documentation("A second group any one of which the item the moment is about must pass, written as Match "
+                    + "is (a name pattern or a set such as ItemQuality:Rare): the proc runs only when the subject "
+                    + "passes Match and the item passes this too. On Harvest the item is the one picked, while "
+                    + "Match reads the block harvested (else that item), so a Rare-or-better catch is a fish or a "
+                    + "trap in Match and Rare, Epic or Legendary here. Nothing more asked when unauthored.").add()
             .appendInherited(new KeyedCodec<>("Care", Codec.STRING_ARRAY, false),
                     (a, v) -> a.care = v, a -> a.care, (a, p) -> a.care = p.care)
             .metadata(EditorSchema.oneOfDocumented(AnimalCare.documented()))
@@ -618,6 +634,10 @@ public final class ProcAsset implements JsonAssetWithMap<String, DefaultAssetMap
         return seek;
     }
 
+    public boolean oncePerCrouch() {
+        return Boolean.TRUE.equals(oncePerCrouch);
+    }
+
     @Nullable
     public Double minAmount() {
         return minAmount == null || !Double.isFinite(minAmount) ? null : minAmount;
@@ -751,21 +771,65 @@ public final class ProcAsset implements JsonAssetWithMap<String, DefaultAssetMap
      * thing's own asset is in)? True when nothing is written; false for a blank id when something is.
      */
     public boolean matchesSubject(@Nullable String subjectId) {
+        return matchesSubject(subjectId, subjectId);
+    }
+
+    /**
+     * {@link #matchesSubject(String)} where {@code AlsoMatch} reads {@code itemId}, the item a harvest picked, while
+     * {@code Match} reads the subject (the block harvested, else that item): a trap harvest names the trap in
+     * {@code Match} and the catch it gave in {@code AlsoMatch}.
+     */
+    public boolean matchesSubject(@Nullable String subjectId, @Nullable String itemId) {
         List<MatchKey> keys = matchKeys();
+        List<MatchKey> also = alsoKeys();
+        if (keys.isEmpty() && also.isEmpty()) {
+            return true;
+        }
+        if (!keys.isEmpty()) {
+            if (subjectId == null || subjectId.isBlank()) {
+                return false;
+            }
+            String id = subjectId.trim();
+            if (!anyCovers(keys, id, id.toLowerCase(Locale.ROOT))) {
+                return false;
+            }
+        }
+        if (!also.isEmpty()) {
+            if (itemId == null || itemId.isBlank()) {
+                return false;
+            }
+            String id = itemId.trim();
+            return anyCovers(also, id, id.toLowerCase(Locale.ROOT));
+        }
+        return true;
+    }
+
+    /** Does one of {@code keys} cover the id? True for none (an unwritten group asks nothing). */
+    private static boolean anyCovers(@Nonnull List<MatchKey> keys, @Nonnull String id, @Nonnull String lower) {
         if (keys.isEmpty()) {
             return true;
         }
-        if (subjectId == null || subjectId.isBlank()) {
-            return false;
-        }
-        String id = subjectId.trim();
-        String lower = id.toLowerCase(Locale.ROOT);
         for (MatchKey key : keys) {
             if (key.matches(id, lower)) {
                 return true;
             }
         }
         return false;
+    }
+
+    /** The {@code AlsoMatch} keys, parsed once; empty when unwritten. */
+    @Nonnull
+    public List<MatchKey> alsoKeys() {
+        List<MatchKey> held = alsoKeys;
+        if (held == null) {
+            List<MatchKey> parsed = new ArrayList<>();
+            for (String raw : ProcAction.trimmed(alsoMatch)) {
+                parsed.add(MatchKey.parse(raw));
+            }
+            held = List.copyOf(parsed);
+            alsoKeys = held;
+        }
+        return held;
     }
 
     /** The cares an AnimalCare must be, as written, trimmed (an unknown one kept for the validator); empty for all. */

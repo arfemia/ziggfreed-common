@@ -15,6 +15,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import org.joml.Vector3d;
+import org.joml.Vector3i;
 
 import com.hypixel.hytale.component.CommandBuffer;
 import com.hypixel.hytale.component.ComponentAccessor;
@@ -49,6 +50,7 @@ import com.ziggfreed.common.stats.MirroredStats;
 import com.ziggfreed.common.stats.StatIndexCache;
 import com.ziggfreed.common.stats.condition.BoundGrants;
 import com.ziggfreed.common.stats.condition.ConditionalStatAsset;
+import com.ziggfreed.common.progress.runtime.Moment;
 import com.ziggfreed.common.stats.condition.ConditionalStats;
 import com.ziggfreed.common.stats.condition.FirstHits;
 import com.ziggfreed.common.stats.condition.HitAwareCondition;
@@ -134,6 +136,8 @@ public final class Procs {
     private static final class PassState {
         long nextNanos;
         long crouchSince = -1L;
+        /** Per proc id, the crouch (its start) a OncePerCrouch proc last ran in. */
+        final Map<String, Long> crouchFired = new java.util.HashMap<>();
     }
 
     private static final Map<Ref<EntityStore>, PassState> PASSES = new ConcurrentHashMap<>();
@@ -237,6 +241,19 @@ public final class Procs {
         }
         fire(new ProcMoment(ProcTrigger.CRIT, store, commandBuffer, attacker, target, damage, damage.getAmount(),
                 null));
+    }
+
+    /**
+     * A bonus row's roll that names a {@code cue} paid the player {@code holder} (a relic find, a rare drop): a
+     * BonusFind moment about that cue, at {@code spot} when the find came from a block. World thread, from zc-objectives'
+     * bonus passes; pass the command buffer when there is one.
+     */
+    public static void bonusFind(@Nonnull Store<EntityStore> store, @Nullable CommandBuffer<EntityStore> commandBuffer,
+            @Nonnull Ref<EntityStore> holder, @Nonnull String cue, @Nullable Vector3i spot) {
+        if (!listens(ProcTrigger.BONUS_FIND)) {
+            return;
+        }
+        fire(ProcMoment.about(ProcTrigger.BONUS_FIND, store, commandBuffer, holder, 1.0, null, cue, spot));
     }
 
     /**
@@ -477,7 +494,14 @@ public final class Procs {
     private static void run(@Nonnull ProcConfig.Def def, @Nonnull ProcMoment moment) {
         ProcAsset proc = def.asset();
         // What the moment is about, by id: the cheapest ask, before any gate or condition.
-        if (!proc.matchesSubject(moment.subjectId())) {
+        String itemId = moment.subjectId();
+        if (moment.trigger() == ProcTrigger.HARVEST) {
+            Moment harvest = ProcMoments.answering();
+            if (harvest != null && harvest.target() != null) {
+                itemId = harvest.target(); // the item the harvest picked, whatever block it came from
+            }
+        }
+        if (!proc.matchesSubject(moment.subjectId(), itemId)) {
             return;
         }
         ComponentAccessor<EntityStore> accessor = moment.accessor();
@@ -538,6 +562,15 @@ public final class Procs {
         if (!ProcCooldowns.ready(holderId, def.key(), perTarget ? target : null, nanos)) {
             return;
         }
+        PassState crouchState = proc.oncePerCrouch() && moment.trigger() == ProcTrigger.CROUCH_STILL
+                ? PASSES.get(holder) : null;
+        if (proc.oncePerCrouch() && moment.trigger() == ProcTrigger.CROUCH_STILL) {
+            Long last = crouchState == null ? null : crouchState.crouchFired.get(def.key());
+            if (crouchState == null || crouchState.crouchSince < 0L
+                    || (last != null && last == crouchState.crouchSince)) {
+                return; // already ran in this crouch
+            }
+        }
         boolean gameWait = cooldown != null && cooldown.gameHours() != null;
         String clockWorld = gameWait ? clockWorld(moment.store()) : null;
         Long gameMillis = gameWait ? gameMillis(moment.store()) : null;
@@ -556,9 +589,16 @@ public final class Procs {
         if (!(strength > 0.0)) {
             return;
         }
-        ProcActions.run(proc, moment.about(target), strength, context);
-        if (moment.trigger() == ProcTrigger.HAND_USE) {
+        boolean did = ProcActions.run(proc, moment.about(target), strength, context);
+        if (moment.trigger() == ProcTrigger.HAND_USE && did) {
             HandUses.ran(proc.use());
+        }
+        if (crouchState != null) {
+            // Ran (or was refused) in this crouch: a refusal is told once, not on every pass of a held crouch.
+            crouchState.crouchFired.put(def.key(), crouchState.crouchSince);
+        }
+        if (!did) {
+            return; // an action was refused (a recall with no mark): nothing was done, so no wait is stamped
         }
         if (cooldown != null && cooldown.seconds() != null) {
             double seconds = evaluate(cooldown.seconds(), context);

@@ -565,6 +565,30 @@ public final class GroundZones {
         return false;
     }
 
+    /**
+     * The centres of the live zones of {@code owner}'s own (of one of {@code ids}, any case; any zone when empty) in
+     * {@code owner}'s world within {@code radius} blocks of {@code near}, nearest first. The read a sense or a guide
+     * that points a player to their own zones asks. World thread of the owner's world; empty for none.
+     */
+    @Nonnull
+    public static List<Vector3d> ownedAround(@Nonnull Ref<EntityStore> owner, @Nonnull String[] ids,
+            @Nonnull Vector3d near, double radius) {
+        List<Vector3d> out = new ArrayList<>();
+        if (!(radius > 0.0)) {
+            return out;
+        }
+        double reachSq = radius * radius;
+        for (Zone zone : liveZones()) {
+            if (zone.ref.getStore() != owner.getStore() || !Nearby.same(zone.owner, owner) || !named(zone.id, ids)
+                    || zone.center.distanceSquared(near) > reachSq) {
+                continue;
+            }
+            out.add(new Vector3d(zone.center));
+        }
+        out.sort(java.util.Comparator.comparingDouble(c -> c.distanceSquared(near)));
+        return out;
+    }
+
     private static boolean named(@Nonnull String id, @Nonnull String[] ids) {
         if (ids.length == 0) {
             return true;

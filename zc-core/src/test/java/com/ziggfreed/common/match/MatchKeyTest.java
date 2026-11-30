@@ -32,6 +32,9 @@ class MatchKeyTest {
         assertEquals(Form.BLOCK_FAMILY, MatchKey.parse("BLOCKFAMILY:Ore").form());
         assertEquals(Form.NPC_GROUP, MatchKey.parse("NpcGroup:Goblin").form());
         assertEquals(Form.NPC_GROUP, MatchKey.parse("npcgroup:Goblin").form());
+        assertEquals(Form.ITEM_QUALITY, MatchKey.parse("ItemQuality:Rare").form());
+        assertEquals(Form.ITEM_QUALITY, MatchKey.parse("itemquality:epic").form());
+        assertEquals("Rare", MatchKey.parse("ItemQuality: Rare ").set());
     }
 
     @Test

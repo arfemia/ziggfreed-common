@@ -119,6 +119,30 @@ public final class Allies {
         return playerId != null && otherId != null && areAllies(playerId, otherId, pvpOn);
     }
 
+    /**
+     * Does the creature at {@code creature} act for the player {@code player} or for one of their allies (a companion,
+     * a summon, a tamed animal: {@link CreatureOwners#ownerOf}, the one owner read)? False for a creature nobody owns,
+     * a stranger's, an enemy player's, and when the owner cannot be read. The one "friendly creature" rule a
+     * reach that helps the party and its companions asks (a held effect's and a proc's {@code Friends}, a sweep's
+     * friend filter). World thread; never throws.
+     */
+    public static boolean actsForFriend(@Nonnull ComponentAccessor<EntityStore> accessor, @Nonnull UUID player,
+            @Nonnull Ref<EntityStore> creature, boolean pvpOn) {
+        try {
+            UUID owner = CreatureOwners.ownerOf(accessor, creature);
+            return owner != null && (owner.equals(player) || areAllies(player, owner, pvpOn));
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    /** {@link #actsForFriend(ComponentAccessor, UUID, Ref, boolean)} for the player at {@code player}. */
+    public static boolean actsForFriend(@Nonnull ComponentAccessor<EntityStore> accessor,
+            @Nonnull Ref<EntityStore> player, @Nonnull Ref<EntityStore> creature, boolean pvpOn) {
+        UUID playerId = idOfPlayer(accessor, player);
+        return playerId != null && actsForFriend(accessor, playerId, creature, pvpOn);
+    }
+
     /** {@link #areAllies(ComponentAccessor, Ref, Ref, boolean)} in the accessor's own world. */
     public static boolean areAllies(@Nonnull ComponentAccessor<EntityStore> accessor, @Nonnull Ref<EntityStore> player,
             @Nonnull Ref<EntityStore> other) {

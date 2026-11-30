@@ -951,6 +951,7 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | `Target` | array of `codecMap` | `null` | Entity conditions every one of which must hold on the moment's target (ZigFoeFamily, ZigEffectFamily, ZigStatPercent for a health band). Written, a moment with no target never runs the proc. None when unauthored. |
 | `Seek` | [Seek](#field-procasset-seek) | `null` | For a moment with no target of its own (CrouchStill, Dodge, Landing, Cast, Jump, ProjectileMiss): the nearest foe within Radius becomes it, or the proc does not run. No target sought when unauthored. |
 | `MinAmount` | `double` | `null` | The least the moment's amount may be: the damage of a hit dealt or taken, the blocks fallen on Landing, the seconds held on CrouchStill. No least when unauthored. |
+| `OncePerCrouch` | `boolean` | `null` | For CrouchStill: run at most once for each crouch, so holding the crouch on never runs it again (a mark that would otherwise replace the older ones every wait); the crouch must end first. False when unauthored: it runs whenever its wait is over. |
 | `LeavesUnder` | `double` | `null` | For HitIncoming and AllyHitIncoming: only a hit that would drop the one it lands on from above this share of their maximum health to it or under, a percent (25 is a quarter); 0 asks only for a hit that would kill them. Every coming hit when unauthored. |
 | `AllyRadius` | `double` | `null` | For AllyHitIncoming: how far, in blocks, the ally may stand from the holder, never past 64. 8 when unauthored. |
 | `Ally` | [AllyKinds](#field-procasset-ally) | `null` | For AllyHitIncoming: whose coming hit counts: the holder's allies (Players), the creatures that act for them (Owned), any tamed creature (Tamed). The allies alone when unauthored. |
@@ -961,6 +962,7 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | `OwnHit` | `boolean` | `null` | For a hit the holder takes: true only a hit they dealt themselves (their own blast or fire, which reaches them only while they wear an effect tagged ZigOwnHits or the world's PvP is on, and only HitIncoming hears it), false only one someone or something else dealt. Either when unauthored. |
 | `Use` | [ProcUse](#field-procasset-use) | `null` | For HandUse: which press counts (the use key unless Press names the secondary press), what the hand must hold, and the block or the one it must aim at. A HandUse proc with none never runs. |
 | `Match` | array of `string` | `null` | What the moment must be about, by id, any one of these passing: on BlockBreak the block broken, on Harvest the block harvested (else the item picked), on Consume the item eaten, on Kill the creature's role, on ShapeDone the gather shape's id, on Ripened the farming block. Each is a name pattern (a * matching any run of letters, Ore_Iron_*), or a set the thing's own asset says it is in: BlockFamily:Ore, ItemTag:Type=Ore, NpcGroup:Fish. A moment naming nothing never runs a proc that writes it. Anything when unauthored. |
+| `AlsoMatch` | array of `string` | `null` | A second group any one of which the item the moment is about must pass, written as Match is (a name pattern or a set such as ItemQuality:Rare): the proc runs only when the subject passes Match and the item passes this too. On Harvest the item is the one picked, while Match reads the block harvested (else that item), so a Rare-or-better catch is a fish or a trap in Match and Rare, Epic or Legendary here. Nothing more asked when unauthored. |
 | `Care` | array of `string` | `null` | For AnimalCare: the cares that count (Feed, Harvest, Pet, Breed). Every care when unauthored. |
 | `Chance` | [FactorFormula](#field-procasset-chance) | `null` | The percent chance it runs when everything else holds, a formula (25 is one time in four), raised by the holder's ProcChance stat. 0 or less never runs. Always when unauthored. |
 | `Strength` | [FactorFormula](#field-procasset-strength) | `null` | What the actions' amounts are multiplied by, a formula (a talent's rank, a stat), raised by the holder's ProcStrength stat. 0 or less: the proc never runs. 1 when unauthored. |
@@ -1108,12 +1110,14 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | `RerollBonus` | [RerollBonus](#field-procasset-actions-item-rerollbonus) | `null` | For BlockBreak and Harvest: roll the moment's bonus rows again (each row that answers this block or harvest, with its own Requires and chance), Times more times. Once per entry, whatever its Area. |
 | `Catch` | [Catch](#field-procasset-actions-item-catch) | `null` | Take the target creature (with an Area, each one reached) as the item that spawns it (a fish as its fish item): it leaves the world and the item goes to the holder as a pickup goes. A creature no item spawns is left alone, and a slain one gives its item and stays where it fell. Never a player. |
 | `BreakOwnGuard` | `boolean` | `null` | True: a guard the holder holds up breaks, as BreakGuard breaks a target's: their block stops at once (a drawback: answer GuardStart with it to keep them from guarding while a mark lasts). False when unauthored. |
+| `Recall` | [Recall](#field-procasset-actions-item-recall) | `null` | Send the holder home or to a mark of theirs, or mark where they stand (CommonLib's ZigRecall, run in place). A recall that is refused (no such mark, or the holder fights) did nothing, so the proc stamps none of its waits: a refused step never burns a cooldown. Runs once for the entry. |
 
 <a id="field-procasset-use-hand"></a>
 #### ProcAsset.Use.Hand
 
 | Key | Type | Default | Documentation |
 |---|---|---|---|
+| `Take` | `integer` | `null` | How many of the held item the proc takes from the stack in the holder's hand when it runs (never past 64). The press counts only while the hand holds at least that many. Nothing taken when unauthored. |
 | `Empty` | `boolean` | `null` | True: an empty hand counts. Written alone, only an empty hand counts. |
 | `Items` | array of `string` | `null` | The held items that count, by item id, any case, a * matching any run of letters (Ore_* for every ore; * for any item held). Written beside Empty true, either counts. |
 
@@ -1200,6 +1204,7 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | `Creatures` | `boolean` | `null` | True: every creature in reach, whatever it thinks of the holder (a passive animal, a fish, a critter as well as a foe), never a player; narrow it with Conditions (an NPC group). Read only when Allies is not true. False when unauthored: foes only. |
 | `Owned` | `boolean` | `null` | True: the creatures that act for the holder (their companions, summons and the animals they tamed) instead of their foes. False when unauthored. |
 | `Tamed` | `boolean` | `null` | True: the tamed creatures, anyone's (the Zig_Tamed NPC group, and every creature some player owns), the holder's own first, instead of their foes. False when unauthored. |
+| `Friends` | `boolean` | `null` | True: the holder's friends and no one else: their allies (the party, else other players while PvP is off) and the creatures that act for the holder or for an ally (companions, summons, tamed animals). A wild animal, a stranger's pet and an enemy player stay out. Stands in place of foes. False when unauthored. |
 
 <a id="field-procasset-actions-item-light"></a>
 #### ProcAsset.Actions[].Light
@@ -1476,6 +1481,15 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | Key | Type | Default | Documentation |
 |---|---|---|---|
 | `Remove` | `boolean` | `null` | True: a living creature caught leaves the world (it is in the holder's bag now). False: it stays where it is, and the holder gets one of its item besides. True when unauthored. |
+
+<a id="field-procasset-actions-item-recall"></a>
+#### ProcAsset.Actions[].Recall
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `Mark` | `string` | `null` | A mark of the holder's own, by id, any case: they are recalled to it, or with SetMark it is set where they stand. Unauthored: to their bed, else the world's spawn. |
+| `SetMark` | `boolean` | `null` | True: mark where the holder stands as Mark instead of recalling them. False when unauthored. |
+| `InCombat` | `boolean` | `null` | True: a recall goes even while the holder fights. False when unauthored: it is refused then. |
 
 <a id="field-procasset-cooldown-seconds-factors-item"></a>
 ##### ProcAsset.Cooldown.Seconds.Factors[]

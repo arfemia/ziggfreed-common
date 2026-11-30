@@ -50,6 +50,22 @@ final class SenseScan {
     @Nonnull
     static List<Cell> cells(@Nonnull Blocks blocks, @Nonnull Vector3d centre, double reach,
             @Nonnull Predicate<Integer> wanted, int cap) {
+        return cells(blocks, centre, reach, wanted, (x, y, z) -> true, cap);
+    }
+
+    /** A test of one cell that already matched by block id: its owner, its growth stage. */
+    @FunctionalInterface
+    interface CellFilter {
+        boolean accepts(int x, int y, int z);
+    }
+
+    /**
+     * {@link #cells(Blocks, Vector3d, double, Predicate, int)} that also asks {@code filter} of each cell whose block
+     * matched, before the cell counts toward a find or the cap.
+     */
+    @Nonnull
+    static List<Cell> cells(@Nonnull Blocks blocks, @Nonnull Vector3d centre, double reach,
+            @Nonnull Predicate<Integer> wanted, @Nonnull CellFilter filter, int cap) {
         List<Cell> out = new ArrayList<>();
         if (!(reach > 0.0) || cap <= 0) {
             return out;
@@ -76,7 +92,7 @@ final class SenseScan {
                         continue;
                     }
                     Boolean match = matches.computeIfAbsent(id, wanted::test);
-                    if (!match) {
+                    if (!match || !filter.accepts(x, y, z)) {
                         continue;
                     }
                     long cube = (((long) (x >> 1)) & 0x1FFFFFL) << 42 | (((long) (y >> 1)) & 0x1FFFFFL) << 21

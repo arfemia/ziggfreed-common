@@ -86,6 +86,8 @@ public enum ProcTrigger {
             + "met it, 0 for a walk in)", false, false),
     RIPENED("Ripened", "A farming block the holder placed comes ready (a crop ripens, a trap fills: Match names the "
             + "block; its place is the moment's), heard while the holder is in that block's world", false, false),
+    BONUS_FIND("BonusFind", "A bonus row's roll that names a Cue paid the holder (a relic find, a rare drop: Match names "
+            + "the Cue; the place is the block the find came from, none for a kill's)", false, false),
     CONSUME("Consume", "The holder eats or drinks something (zc's CONSUME_ITEM moment: Match names the item)", false,
             false),
     SPRINT_END("SprintEnd", "The holder stops sprinting (the moment's amount is the seconds the sprint lasted)", false,

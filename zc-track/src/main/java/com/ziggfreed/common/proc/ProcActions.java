@@ -69,6 +69,7 @@ import com.ziggfreed.common.stats.condition.EffectFamilies;
 import com.ziggfreed.common.stats.condition.Nearby;
 import com.ziggfreed.common.stats.condition.ProjectileHits;
 import com.ziggfreed.common.world.gather.GatherShapes;
+import com.ziggfreed.common.world.recall.Recalls;
 import com.ziggfreed.common.subject.Subject;
 import com.ziggfreed.common.util.SafeLog;
 
@@ -106,12 +107,39 @@ final class ProcActions {
     private ProcActions() {
     }
 
-    /** Run every action of {@code proc} on {@code moment} (its target already sought) at {@code strength}. */
-    static void run(@Nonnull ProcAsset proc, @Nonnull ProcMoment moment, double strength,
+    /**
+     * Set by an action that tried and was refused (a recall with no mark, or while the holder fights) while
+     * {@link #run} is on this thread: such a proc did nothing, so it stamps none of its waits.
+     */
+    private static final ThreadLocal<boolean[]> REFUSED = ThreadLocal.withInitial(() -> new boolean[1]);
+
+    /** An action reports it was refused and did nothing, so the proc running it stamps no wait. */
+    static void refused() {
+        REFUSED.get()[0] = true;
+    }
+
+    /**
+     * Run every action of {@code proc} on {@code moment} (its target already sought) at {@code strength}. False
+     * when an action reported it was refused ({@link #refused()}): the proc did nothing and stamps no wait.
+     */
+    static boolean run(@Nonnull ProcAsset proc, @Nonnull ProcMoment moment, double strength,
+            @Nonnull FactorContext context) {
+        boolean[] flag = REFUSED.get();
+        flag[0] = false;
+        runActions(proc, moment, strength, context);
+        boolean did = !flag[0];
+        flag[0] = false;
+        return did;
+    }
+
+    private static void runActions(@Nonnull ProcAsset proc, @Nonnull ProcMoment moment, double strength,
             @Nonnull FactorContext context) {
         // A heal this proc gives names the track its talent sits on, so that track's healing source can pay it.
         String healSource = proc.track();
         for (ProcAction action : proc.actions()) {
+            if (action.recall() != null) {
+                guarded("Recall", () -> recall(moment, action.recall()));
+            }
             // A share taken on is read off the coming hit before a Soak lowers it.
             if (action.takeShare() != null) {
                 guarded("TakeShare", () -> takeShare(moment, action.takeShare(), context));
@@ -209,6 +237,24 @@ final class ProcActions {
             if (lead != null) {
                 guarded("Lead", () -> lead(moment, lead, context));
             }
+        }
+    }
+
+    /** An entry's {@code Recall}: zc-world's one recall, run in place; a refusal reports the proc did nothing. */
+    private static void recall(@Nonnull ProcMoment moment, @Nonnull ProcAction.Recall recall) {
+        ComponentAccessor<EntityStore> accessor = moment.accessor();
+        Ref<EntityStore> holder = moment.holder();
+        String mark = recall.mark();
+        Recalls.Outcome outcome;
+        if (mark == null) {
+            outcome = Recalls.toRespawn(accessor, holder, recall.inCombat());
+        } else if (recall.setMark()) {
+            outcome = Recalls.mark(accessor, holder, mark);
+        } else {
+            outcome = Recalls.toMark(accessor, holder, mark, recall.inCombat());
+        }
+        if (outcome != Recalls.Outcome.SENT && outcome != Recalls.Outcome.MARKED) {
+            refused();
         }
     }
 
@@ -439,7 +485,16 @@ final class ProcActions {
             List<Ref<EntityStore>> found;
             if (area.friendly()) {
                 found = new ArrayList<>();
-                if (area.allies()) {
+                if (area.friends()) {
+                    // The holder's own creatures first, so a full reach never leaves them out for an ally's.
+                    found.addAll(Nearby.ownedAround(accessor, holder, centre, area.radius(), area.conditions(), now,
+                            ask));
+                    addNew(found, Nearby.alliesAround(accessor, holder, centre, area.radius(), area.conditions(), now,
+                            ask));
+                    addNew(found, Nearby.alliedOwnedAround(accessor, holder, centre, area.radius(),
+                            area.conditions(), now, ask));
+                }
+                if (area.allies() && !area.friends()) {
                     found.addAll(area.mostHurt()
                             ? Nearby.hurtAlliesAround(accessor, holder, centre, area.radius(), area.conditions(), now,
                                     ask, true)
@@ -1311,7 +1366,13 @@ final class ProcActions {
     private static Vector3d pointOf(@Nonnull ProcMoment moment, @Nonnull ComponentAccessor<EntityStore> accessor,
             boolean onSelf) {
         Vector3d at = null;
-        if (!onSelf && moment.trigger() == ProcTrigger.PROJECTILE_MISS) {
+        if (!onSelf && moment.trigger() == ProcTrigger.HAND_USE) {
+            // A press at a block acts at that block (the campfire fed, the plot used), not where the holder stands.
+            HandUses.Press press = HandUses.answering();
+            BlockPosition block = press == null ? null : press.block();
+            at = block == null ? null : new Vector3d(block.x + 0.5, block.y, block.z + 0.5);
+        }
+        if (at == null && !onSelf && moment.trigger() == ProcTrigger.PROJECTILE_MISS) {
             ProjectileMisses.Answer answer = ProjectileMisses.answer();
             at = answer == null || answer.at() == null ? null : new Vector3d(answer.at());
         }
@@ -1319,6 +1380,10 @@ final class ProcActions {
         if (at == null && !onSelf && damage != null && ProjectileHits.isBlast(damage)) {
             Vector3d burst = ProjectileHits.burstPoint(accessor, damage);
             at = burst == null ? null : new Vector3d(burst);
+        }
+        if (at == null && !onSelf && moment.target() == null && moment.spot() != null) {
+            // A moment about a place and no creature (a block broken, a find made, a crop come ripe) acts there.
+            at = new Vector3d(moment.spot().x + 0.5, moment.spot().y, moment.spot().z + 0.5);
         }
         if (at == null) {
             Ref<EntityStore> on = onSelf ? moment.holder() : moment.target();

@@ -106,6 +106,10 @@ public final class SenseAsset implements JsonAssetWithMap<String, DefaultAssetMa
         @Nullable protected Boolean respawn;
         @Nullable protected Boolean here;
         @Nullable protected Boolean gateways;
+        @Nullable protected Boolean spot;
+        @Nullable protected Where where;
+        @Nullable protected Zones zones;
+        @Nullable protected Boolean caches;
 
         public static final BuilderCodec<Show> CODEC = BuilderCodec.builder(Show.class, Show::new)
                 .appendInherited(new KeyedCodec<>("Families", new ArrayCodec<>(Codec.STRING, String[]::new), false),
@@ -139,9 +143,48 @@ public final class SenseAsset implements JsonAssetWithMap<String, DefaultAssetMa
                 .metadata(EditorSchema.defaultValue(false))
                 .documentation("True: every way into another world standing within reach (Server/ZiggfreedCommon/"
                         + "Gateways: the game's portals and a pack's own). False when unauthored.").add()
+                .appendInherited(new KeyedCodec<>("Spot", Codec.BOOLEAN, false),
+                        (o, v) -> o.spot = v, o -> o.spot, (o, p) -> o.spot = p.spot)
+                .metadata(EditorSchema.defaultValue(false))
+                .documentation("True: the block or point the casting moment is about (the crop that ripened, the "
+                        + "trap that filled), shown while the sense runs when it lies within Radius, with the "
+                        + "Mark and its sound. Only a proc's cast of a moment that names a place has one. False "
+                        + "when unauthored.").add()
+                .appendInherited(new KeyedCodec<>("Where", Where.CODEC, false),
+                        (o, v) -> o.where = v, o -> o.where, (o, p) -> o.where = p.where)
+                .documentation("Narrows the blocks of Families to those in a state: placed by the viewer, or at a "
+                        + "growth stage. None when unauthored: every block of the families.").add()
+                .appendInherited(new KeyedCodec<>("Zones", Zones.CODEC, false),
+                        (o, v) -> o.zones = v, o -> o.zones, (o, p) -> o.zones = p.zones)
+                .documentation("The viewer's own live ground zones (Server/ZiggfreedCommon/GroundZones) within "
+                        + "Radius, the ones its Ids name or every one with none, each shown at its centre. None when "
+                        + "unauthored.").add()
+                .appendInherited(new KeyedCodec<>("Caches", Codec.BOOLEAN, false),
+                        (o, v) -> o.caches = v, o -> o.caches, (o, p) -> o.caches = p.caches)
+                .metadata(EditorSchema.defaultValue(false))
+                .documentation("True: the viewer's own buried caches still to dig up (CommonLib's buried cache) "
+                        + "within Radius, each shown where it lies. False when unauthored.").add()
                 .build();
 
         public Show() {
+        }
+
+        public boolean spot() {
+            return Boolean.TRUE.equals(spot);
+        }
+
+        @Nullable
+        public Where where() {
+            return where;
+        }
+
+        @Nullable
+        public Zones zones() {
+            return zones;
+        }
+
+        public boolean caches() {
+            return Boolean.TRUE.equals(caches);
         }
 
         @Nonnull
@@ -178,7 +221,79 @@ public final class SenseAsset implements JsonAssetWithMap<String, DefaultAssetMa
         /** Does it show nothing at all? */
         public boolean isEmpty() {
             return families().length == 0 && creatures == null && items == null && !target() && !respawn() && !here()
-                    && !gateways();
+                    && !gateways() && !spot() && zones == null && !caches();
+        }
+    }
+
+    /** Which of the viewer's own ground zones a sense shows: the ones {@code Ids} name, every one with none. */
+    public static final class Zones {
+        @Nullable protected String[] ids;
+
+        public static final BuilderCodec<Zones> CODEC = BuilderCodec.builder(Zones.class, Zones::new)
+                .appendInherited(new KeyedCodec<>("Ids", new ArrayCodec<>(Codec.STRING, String[]::new), false),
+                        (o, v) -> o.ids = v, o -> o.ids, (o, p) -> o.ids = p.ids)
+                .documentation("The ground zone ids that count (any case). Every zone of the viewer's when "
+                        + "unauthored.").add()
+                .build();
+
+        public Zones() {
+        }
+
+        @Nonnull
+        public String[] ids() {
+            return ids == null ? new String[0] : ids;
+        }
+    }
+
+    /**
+     * The state a block of {@code Families} must be in to be shown: {@code Own} (the holder placed it, by the
+     * placed-block ledger, so a block nobody recorded never counts) and {@code Stage}, where the farming block is in
+     * its growth: {@code Growing} (still has stages to go: a sapling, a crop not yet ripe) or {@code Ready} (its growth
+     * is over: ripe to pick, a trap full, a tree grown). A block that is no farming block reads {@code Ready}.
+     */
+    public static final class Where {
+        /** The stage names a sense reads. */
+        public static final String GROWING = "Growing";
+        public static final String READY = "Ready";
+
+        @Nullable protected Boolean own;
+        @Nullable protected String stage;
+
+        public static final BuilderCodec<Where> CODEC = BuilderCodec.builder(Where.class, Where::new)
+                .appendInherited(new KeyedCodec<>("Own", Codec.BOOLEAN, false),
+                        (o, v) -> o.own = v, o -> o.own, (o, p) -> o.own = p.own)
+                .metadata(EditorSchema.defaultValue(false))
+                .documentation("True: only blocks the viewing holder placed (the placed-block ledger's answer; a "
+                        + "block no one recorded never counts). False when unauthored.").add()
+                .appendInherited(new KeyedCodec<>("Stage", Codec.STRING, false),
+                        (o, v) -> o.stage = v, o -> o.stage, (o, p) -> o.stage = p.stage)
+                .metadata(EditorSchema.oneOfDocumented(
+                        GROWING, "A farming block still growing: a sapling, a crop not yet ripe",
+                        READY, "A farming block whose growth is over (ripe, full, grown), or any block that is no "
+                                + "farming block"))
+                .documentation("The growth stage a block must be at. Any when unauthored.").add()
+                .build();
+
+        public Where() {
+        }
+
+        public boolean own() {
+            return Boolean.TRUE.equals(own);
+        }
+
+        /** The stage named, {@link #GROWING} or {@link #READY}; null for any (or an unknown word). */
+        @Nullable
+        public String stage() {
+            if (stage == null) {
+                return null;
+            }
+            String s = stage.trim();
+            return GROWING.equalsIgnoreCase(s) ? GROWING : READY.equalsIgnoreCase(s) ? READY : null;
+        }
+
+        /** Does it narrow anything? */
+        public boolean narrows() {
+            return own() || stage() != null;
         }
     }
 
