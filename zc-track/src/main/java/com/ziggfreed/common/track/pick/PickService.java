@@ -31,11 +31,13 @@ import com.ziggfreed.common.factor.FactorContext;
 import com.ziggfreed.common.inventory.PlayerAccess;
 import com.ziggfreed.common.progress.gate.GateEpochs;
 import com.ziggfreed.common.progress.gate.GateQuery;
+import com.ziggfreed.common.progress.gate.GateRefusal;
 import com.ziggfreed.common.progress.gate.GateSpec;
 import com.ziggfreed.common.progress.gate.StoreGates;
 import com.ziggfreed.common.track.PickState;
 import com.ziggfreed.common.track.TrackDef;
 import com.ziggfreed.common.track.TrackDerived;
+import com.ziggfreed.common.track.TrackFactors;
 import com.ziggfreed.common.track.TrackKey;
 import com.ziggfreed.common.track.TrackReading;
 import com.ziggfreed.common.track.TrackRecord;
@@ -1654,7 +1656,10 @@ public final class PickService {
             String node = TrackKey.normalize(picks.get(i));
             TrackPicks.PickDef pick = TrackPicks.pick(node);
             Status status = takeStatus(player, now, pick, null, query);
-            if (status == Status.UNKNOWN || status == Status.ELSEWHERE || status == Status.TAUGHT_ONLY) {
+            if (status == Status.UNKNOWN || status == Status.ELSEWHERE || status == Status.TAUGHT_ONLY
+                    || (status == Status.LOCKED && shutPastItsRow(lockedBy(pick, query)))) {
+                // A pick shut past its own row (a feature this server lacks) is passed over and left like a
+                // trainer's: the walk goes on past it, and it comes back once it opens.
                 left.add(node);
                 continue;
             }
@@ -1820,6 +1825,53 @@ public final class PickService {
             }
         }
         return Status.DONE;
+    }
+
+    /**
+     * What of {@code pick}'s own live Requires is unmet for {@code query} (every leaf, never kept), for a page saying
+     * why a {@link Status#LOCKED} pick is shut ({@code RefusalLines.bestLineOf}); empty when it asks nothing, all of it
+     * is met, or there is no query.
+     */
+    @Nonnull
+    public static List<GateRefusal> lockedBy(@Nonnull TrackPicks.PickDef pick, @Nullable GateQuery query) {
+        return query == null ? List.of() : StoreGates.refusals(pick.asset().liveRequires(), query);
+    }
+
+    /**
+     * Is a pick shut past its own row: unmet only on something other than its track's branch points (a feature this
+     * server lacks, a quest not done)? A walk passes such a pick over and leaves it, where one its row still shuts
+     * stops the walk there, as a level does.
+     */
+    static boolean shutPastItsRow(@Nonnull List<GateRefusal> refusals) {
+        return !refusals.isEmpty() && pastItsRow(refusals).size() == refusals.size();
+    }
+
+    /** The unmet parts of {@code refusals} past the pick's own row: each that asks no track's branch points. */
+    @Nonnull
+    public static List<GateRefusal> pastItsRow(@Nonnull List<GateRefusal> refusals) {
+        List<GateRefusal> past = new ArrayList<>();
+        for (GateRefusal refusal : refusals) {
+            if (refusal != null && !asksBranchPoints(refusal)) {
+                past.add(refusal);
+            }
+        }
+        return past;
+    }
+
+    /** Does {@code refusal}, or a group inside it, ask for a track's branch points? */
+    private static boolean asksBranchPoints(@Nullable GateRefusal refusal) {
+        if (refusal == null) {
+            return false;
+        }
+        if (refusal.kind() == GateRefusal.Kind.FACTOR) {
+            return TrackFactors.BRANCH_SPENT.equalsIgnoreCase(refusal.factorId());
+        }
+        for (GateRefusal child : refusal.children()) {
+            if (asksBranchPoints(child)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** {@link #gates} as a yes or no: what an undo weighs each held pick by. */

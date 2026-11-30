@@ -34,7 +34,8 @@ import com.hypixel.hytale.server.npc.util.Alarm;
  * on the creature's own next ticks, never through an event, so the answer is read there (the shared source's
  * {@code Template_Livestock}): a feeding takes one of the held food from that slot ({@code Inventory RemoveHeldItem},
  * heard on the player's {@code InventoryChangeEvent}) and puts the creature in {@value #FED_STATE}.{@value #FED_SUBSTATE}
- * (a wild one taming on the food changes role instead), and both must be seen for a Feed; a harvest (milk, shears)
+ * (a wild one taming on the food changes role instead, which is a Feed and then a Tame), and both must be seen for a
+ * Feed; a harvest (milk, shears)
  * sets the creature's {@value #HARVEST_ALARM} wait; a pet, with an empty hand, its {@value #PET_ALARM} wait. Within
  * {@value #WINDOW_MILLIS} ms of the use, the first proven is the care ({@link Procs#animalCare}); a creature that turns
  * the use down answers nothing, and a stack spent another way (thrown, eaten, broken) proves no feeding. Milking takes
@@ -191,7 +192,17 @@ final class AnimalCares {
         used.took = true;
         if (fed(accessor, used)) {
             WAITING.remove(holder, used);
-            Procs.animalCare(store, commandBuffer, holder, used.animal, AnimalCare.FEED);
+            answerFeed(store, commandBuffer, accessor, holder, used);
+        }
+    }
+
+    /** A feeding proven: its Feed, then its Tame when the food turned a wild one to another role. */
+    private static void answerFeed(@Nonnull Store<EntityStore> store, @Nullable CommandBuffer<EntityStore> commandBuffer,
+            @Nonnull ComponentAccessor<EntityStore> accessor, @Nonnull Ref<EntityStore> holder, @Nonnull Used used) {
+        boolean tamed = tamed(accessor, used);
+        Procs.animalCare(store, commandBuffer, holder, used.animal, AnimalCare.FEED);
+        if (tamed) {
+            Procs.animalCare(store, commandBuffer, holder, used.animal, AnimalCare.TAME);
         }
     }
 
@@ -215,7 +226,11 @@ final class AnimalCares {
         }
         AnimalCare care = null;
         if (used.took) {
-            care = fed(commandBuffer, used) ? AnimalCare.FEED : null;
+            if (fed(commandBuffer, used)) {
+                WAITING.remove(holder, used);
+                answerFeed(store, commandBuffer, commandBuffer, holder, used);
+            }
+            return;
         } else {
             AlarmStore alarms = commandBuffer.getComponent(used.animal, AlarmStore.getComponentType());
             if (alarms == null) {
@@ -244,6 +259,11 @@ final class AnimalCares {
         if (states != null && states.inState(FED_STATE, FED_SUBSTATE)) {
             return true;
         }
+        return tamed(accessor, used);
+    }
+
+    /** Has the creature gone over to another role since the use (a wild one the food tamed)? */
+    private static boolean tamed(@Nonnull ComponentAccessor<EntityStore> accessor, @Nonnull Used used) {
         String role = roleOf(accessor, used.animal);
         return used.role != null && role != null && !Objects.equals(role, used.role);
     }

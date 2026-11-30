@@ -218,14 +218,16 @@ final class ProcActions {
         ComponentAccessor<EntityStore> accessor = moment.accessor();
         double radius = lead.radius() == null ? CreatureLeads.DEFAULT_RADIUS : Procs.evaluate(lead.radius(), context);
         CreatureLeads.Reach reach = new CreatureLeads.Reach(lead.target(), lead.owned(), lead.tamed(),
-                Double.isFinite(radius) ? radius : 0.0, lead.aroundTarget(), lead.max());
+                Double.isFinite(radius) ? radius : 0.0, lead.aroundTarget(), lead.max(), lead.creatures(),
+                lead.conditions());
         CreatureLeads.Order order = new CreatureLeads.Order(lead.come(), leadSeconds(lead.followSeconds(), context),
-                lead.home(), lead.markHome(), leadSeconds(lead.calmSeconds(), context), lead.forget());
+                lead.home(), lead.markHome(), leadSeconds(lead.calmSeconds(), context), lead.forget(),
+                (int) Math.floor(leadSeconds(lead.pens(), context)));
         CreatureLeads.give(accessor, moment.holder(), CreatureLeads.select(accessor, moment.holder(),
                 moment.target(), reach, ConditionalStats.now(accessor)), order);
     }
 
-    /** A seconds formula read on the holder; 0 when unwritten or not a finite positive number. */
+    /** A seconds or count formula read on the holder; 0 when unwritten or not a finite positive number. */
     private static double leadSeconds(@Nullable FactorFormula formula, @Nonnull FactorContext context) {
         double value = formula == null ? 0.0 : Procs.evaluate(formula, context);
         return Double.isFinite(value) && value > 0.0 ? value : 0.0;

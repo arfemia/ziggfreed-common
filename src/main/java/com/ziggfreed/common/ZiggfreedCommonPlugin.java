@@ -192,6 +192,7 @@ import com.ziggfreed.common.world.placed.PlacedBlockBootstrap;
 import com.ziggfreed.common.world.stash.BlockStashBootstrap;
 import com.ziggfreed.common.world.ignite.IgniteBootstrap;
 import com.ziggfreed.common.world.mend.MendBootstrap;
+import com.ziggfreed.common.world.pull.PullBootstrap;
 import com.ziggfreed.common.world.recall.RecallBootstrap;
 import com.ziggfreed.common.world.temp.TempBlocksBootstrap;
 
@@ -416,6 +417,8 @@ public class ZiggfreedCommonPlugin extends JavaPlugin {
         RecallBootstrap.install(this);
         // The ZigMendHeld Type: durability given back to the item in hand, through the engine's own write.
         MendBootstrap.install(this);
+        // Whose a loose item is (a player's drop or death spill), which every item pull asks first.
+        PullBootstrap.install(this);
         // The ZigIgnite Type: lights that are out (a block in its Off state) turned back on.
         IgniteBootstrap.install(this);
         // A gameplay config's ZigBlockRules group (CreativeOnlyBreaking, which zc's dungeon config writes)

@@ -1,7 +1,9 @@
 package com.ziggfreed.common.effect.control;
 
 import java.time.Instant;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -19,6 +21,7 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.component.query.Query;
 import com.hypixel.hytale.component.system.tick.EntityTickingSystem;
+import com.hypixel.hytale.server.core.modules.entity.condition.Condition;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.entities.NPCEntity;
@@ -34,7 +37,8 @@ import com.ziggfreed.common.util.SafeLog;
  * fleeing or charging one lets go), and {@link AggroControl#drop} for the creatures near it. One shape for every door
  * ({@link Order}): the {@code ZigLead} interaction Type and a proc's {@code Lead} action both hand an order here, and
  * {@link #select} is the one read of whom it reaches (the chain's or moment's target, the creatures acting for the
- * holder, the tamed creatures in reach).
+ * holder, the tamed creatures in reach). A {@code MarkHome} skips a creature whose home another mod keeps
+ * ({@link HomeKeeper}), and with {@code Pens} keeps the holder's marked homes to that many ({@link #keepPens}).
  *
  * <p>A timed order ({@code FollowSeconds}, {@code CalmSeconds}) is kept in memory per holder ({@link #LEADS}, transient
  * and single-process by design: an order lasts seconds), stepped by {@link Pass} on the holder's world thread every
@@ -67,9 +71,17 @@ public final class CreatureLeads {
     /**
      * One order: what each creature it reaches does. Every knob is off unless written, and any mix runs (come and
      * calm, mark a home and follow), in the order {@code MarkHome}, {@code Home}, {@code Come}, then the timed ones.
+     * {@code pens} above 0 keeps the homes a holder marked to that many pens: a mark past it moves the creatures of
+     * the holder's oldest pen onto the new one ({@link #give}).
      */
     public record Order(boolean come, double followSeconds, boolean home, boolean markHome, double calmSeconds,
-            boolean forget) {
+            boolean forget, int pens) {
+
+        /** An order that keeps no count of its homes. */
+        public Order(boolean come, double followSeconds, boolean home, boolean markHome, double calmSeconds,
+                boolean forget) {
+            this(come, followSeconds, home, markHome, calmSeconds, forget, 0);
+        }
 
         /** Does it order anything at all? */
         public boolean any() {
@@ -77,8 +89,76 @@ public final class CreatureLeads {
         }
     }
 
-    /** Whom an order reaches: the given target, the creatures acting for the holder, any tamed creature, in reach. */
-    public record Reach(boolean target, boolean owned, boolean tamed, double radius, boolean aroundTarget, int max) {
+    /**
+     * A mod that keeps a creature's home its own way (a taming mod's own pen for its companion): a creature it answers
+     * true for takes no {@code MarkHome}, so the order never fights the mod over where the creature lives.
+     */
+    @FunctionalInterface
+    public interface HomeKeeper {
+
+        /** Does this mod keep {@code creature}'s home? World thread; never throws. */
+        boolean keepsHome(@Nonnull ComponentAccessor<EntityStore> accessor, @Nonnull Ref<EntityStore> creature);
+    }
+
+    /** The home keepers mods registered, by id. */
+    private static final Map<String, HomeKeeper> HOME_KEEPERS = new ConcurrentHashMap<>();
+
+    /** Register a mod's home keeper under {@code id} (a later one of the same id replaces it). */
+    public static void registerHomeKeeper(@Nonnull String id, @Nonnull HomeKeeper keeper) {
+        HOME_KEEPERS.put(id, keeper);
+    }
+
+    /** Take the home keeper registered under {@code id} away. */
+    public static void unregisterHomeKeeper(@Nonnull String id) {
+        HOME_KEEPERS.remove(id);
+    }
+
+    /** Does a registered mod keep {@code creature}'s home? */
+    public static boolean homeKeptElsewhere(@Nonnull ComponentAccessor<EntityStore> accessor,
+            @Nonnull Ref<EntityStore> creature) {
+        for (HomeKeeper keeper : HOME_KEEPERS.values()) {
+            try {
+                if (keeper.keepsHome(accessor, creature)) {
+                    return true;
+                }
+            } catch (Throwable t) {
+                SafeLog.fine("[leads] a home keeper failed: " + t.getMessage());
+            }
+        }
+        return false;
+    }
+
+    /** The most pens one holder keeps, whatever an order asks. */
+    public static final int PENS_CAP = 8;
+
+    /** One home a holder marked: where, and the creatures that took it. */
+    static final class Pen {
+        final Vector3d spot;
+        final List<Ref<EntityStore>> creatures = new ArrayList<>();
+
+        Pen(@Nonnull Vector3d spot) {
+            this.spot = spot;
+        }
+    }
+
+    /**
+     * Each holder's pens, oldest first, for an order that counts them; touched on the holder's world thread alone,
+     * transient and single-process (a holder leaving the world drops them, the homes themselves staying on the
+     * creatures, which keep their leash point).
+     */
+    private static final Map<Ref<EntityStore>, Deque<Pen>> PENS = new ConcurrentHashMap<>();
+
+    /**
+     * Whom an order reaches: the given target, the creatures acting for the holder, any tamed creature, and with
+     * {@code creatures} any creature, in reach; each reached by radius meeting every one of {@code conditions}.
+     */
+    public record Reach(boolean target, boolean owned, boolean tamed, double radius, boolean aroundTarget, int max,
+            boolean creatures, @Nullable Condition[] conditions) {
+
+        /** A reach over the holder's own and the tamed creatures, asking nothing of them. */
+        public Reach(boolean target, boolean owned, boolean tamed, double radius, boolean aroundTarget, int max) {
+            this(target, owned, tamed, radius, aroundTarget, max, false, null);
+        }
     }
 
     /** One creature under a timed or homing order of one holder. */
@@ -116,13 +196,19 @@ public final class CreatureLeads {
                 out.add(target);
             }
             double radius = Math.max(0.0, Math.min(RADIUS_CAP, reach.radius()));
-            if ((reach.owned() || reach.tamed()) && radius > 0.0) {
+            if ((reach.owned() || reach.tamed() || reach.creatures()) && radius > 0.0) {
                 Ref<EntityStore> centreOn = reach.aroundTarget() ? target : holder;
                 Vector3d centre = centreOn == null || !centreOn.isValid() ? null
                         : Nearby.positionOf(accessor, centreOn);
-                addNew(out, Nearby.ownedAround(accessor, holder, centre, radius, null, now, max));
+                Condition[] asked = reach.conditions();
+                if (reach.owned() || reach.tamed()) {
+                    addNew(out, Nearby.ownedAround(accessor, holder, centre, radius, asked, now, max));
+                }
                 if (reach.tamed()) {
-                    addNew(out, Nearby.tamedAround(accessor, holder, centre, radius, null, now, max));
+                    addNew(out, Nearby.tamedAround(accessor, holder, centre, radius, asked, now, max));
+                }
+                if (reach.creatures()) {
+                    addNew(out, Nearby.creaturesAround(accessor, holder, centre, radius, asked, now, max));
                 }
             }
             return out.size() > max ? List.copyOf(out.subList(0, max)) : out;
@@ -147,6 +233,8 @@ public final class CreatureLeads {
         }
         long nowNanos = System.nanoTime();
         LEADS.keySet().removeIf(gone -> !gone.isValid());
+        PENS.keySet().removeIf(gone -> !gone.isValid());
+        Pen pen = order.markHome() && order.pens() > 0 ? new Pen(new Vector3d(at)) : null;
         int took = 0;
         for (Ref<EntityStore> creature : creatures) {
             try {
@@ -156,7 +244,8 @@ public final class CreatureLeads {
                     continue;
                 }
                 Lead lead = leadOf(holder, creature, order);
-                if (order.markHome()) {
+                boolean marks = order.markHome() && !homeKeptElsewhere(accessor, creature);
+                if (marks) {
                     npc.setLeashPoint(new Vector3d(at));
                     if (lead != null) {
                         lead.before = new Vector3d(at);
@@ -186,12 +275,70 @@ public final class CreatureLeads {
                 if (order.forget()) {
                     AggroControl.drop(accessor, creature, FORGET_RADIUS);
                 }
+                if (pen != null && marks) {
+                    pen.creatures.add(creature);
+                }
                 took++;
             } catch (Throwable t) {
                 SafeLog.fine("[leads] an order to a creature failed: " + t.getMessage());
             }
         }
+        if (pen != null && !pen.creatures.isEmpty()) {
+            keepPens(accessor, holder, pen, Math.min(PENS_CAP, order.pens()));
+        }
         return took;
+    }
+
+    /**
+     * Keep {@code pen} as {@code holder}'s newest pen and at most {@code pens} of them: each creature leaves any older
+     * pen it was in, and the creatures of a pen past the count, still in this world, take the new one as their home.
+     */
+    private static void keepPens(@Nonnull ComponentAccessor<EntityStore> accessor, @Nonnull Ref<EntityStore> holder,
+            @Nonnull Pen pen, int pens) {
+        Deque<Pen> kept = PENS.computeIfAbsent(holder, h -> new ArrayDeque<>());
+        for (Pen older : kept) {
+            older.creatures.removeIf(one -> !one.isValid()
+                    || pen.creatures.stream().anyMatch(n -> Nearby.same(n, one)));
+        }
+        kept.removeIf(older -> older.creatures.isEmpty());
+        kept.addLast(pen);
+        while (kept.size() > Math.max(1, pens)) {
+            Pen oldest = kept.pollFirst();
+            if (oldest == null) {
+                break;
+            }
+            for (Ref<EntityStore> creature : oldest.creatures) {
+                try {
+                    NPCEntity npc = creature.isValid() && creature.getStore() == holder.getStore()
+                            ? accessor.getComponent(creature, NPCEntity.getComponentType()) : null;
+                    if (npc == null) {
+                        continue;
+                    }
+                    npc.setLeashPoint(new Vector3d(pen.spot));
+                    Lead lead = leadIn(holder, creature);
+                    if (lead != null) {
+                        lead.before = new Vector3d(pen.spot);
+                    }
+                    pen.creatures.add(creature);
+                } catch (Throwable t) {
+                    SafeLog.fine("[leads] moving a creature to its new pen failed: " + t.getMessage());
+                }
+            }
+        }
+    }
+
+    /** The lead {@code holder} keeps on {@code creature}, or null. */
+    @Nullable
+    private static Lead leadIn(@Nonnull Ref<EntityStore> holder, @Nonnull Ref<EntityStore> creature) {
+        List<Lead> leads = LEADS.get(holder);
+        if (leads != null) {
+            for (Lead lead : leads) {
+                if (Nearby.same(lead.creature, creature)) {
+                    return lead;
+                }
+            }
+        }
+        return null;
     }
 
     /** The lead to keep for a timed or homing order, made on first need; null for an order that keeps none. */
@@ -274,9 +421,10 @@ public final class CreatureLeads {
         }
     }
 
-    /** Forget a holder's orders (they left the world). */
+    /** Forget a holder's orders and pens (they left the world). */
     public static void forget(@Nonnull Ref<EntityStore> holder) {
         LEADS.remove(holder);
+        PENS.remove(holder);
     }
 
     private static void addNew(@Nonnull List<Ref<EntityStore>> into, @Nonnull List<Ref<EntityStore>> more) {

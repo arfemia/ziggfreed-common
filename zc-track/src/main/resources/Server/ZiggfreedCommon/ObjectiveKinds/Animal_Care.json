@@ -1,0 +1,11 @@
+{
+  "$Comment": "Caring for an animal: feeding it, taming it by feeding it, milking, shearing or gathering from it, petting it, or, through a mod that keeps animals, breeding it (one moment for each parent). The game's own livestock is heard with the library alone, and a care that both the game and a taming mod report counts once. Target is the care: Feed, Tame, Harvest, Pet or Breed (a feeding that tames is a Feed and then a Tame); the Qualifier is the animal's NPC role (Cow, Tamed_Sheep); the amount 1 a care. A step reads {\"Kind\": \"ANIMAL_CARE\", \"Target\": \"Feed\", \"Amount\": 5}.",
+  "ValueBased": false,
+  "Producible": true,
+  "Presentation": {
+    "TextKey": "ziggfreedcommon.track.objective.animal_care",
+    "Icon": {
+      "ItemId": "Tool_Feedbag"
+    }
+  }
+}

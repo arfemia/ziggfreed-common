@@ -118,6 +118,7 @@ public final class HeldEffectAsset implements JsonAssetWithMap<String, DefaultAs
             @Nullable protected FactorFormula amount;
             @Nullable protected Double percent;
             @Nullable protected Double every;
+            @Nullable protected Boolean ofMax;
 
             public static final BuilderCodec<ShareRow> CODEC = BuilderCodec.builder(ShareRow.class, ShareRow::new)
                     .append(new KeyedCodec<>("Stat", Codec.STRING, false), (o, v) -> o.stat = v, o -> o.stat)
@@ -136,9 +137,19 @@ public final class HeldEffectAsset implements JsonAssetWithMap<String, DefaultAs
                     .append(new KeyedCodec<>("Every", Codec.DOUBLE, false), (o, v) -> o.every = v, o -> o.every)
                     .documentation("Make it a regain: seconds between two steps, never past 60, each step moving the "
                             + "stat by Amount percent of its range. A raised maximum when unauthored.").add()
+                    .append(new KeyedCodec<>("OfMax", Codec.BOOLEAN, false), (o, v) -> o.ofMax = v, o -> o.ofMax)
+                    .metadata(EditorSchema.defaultValue(false))
+                    .documentation("True: Amount (and Percent) is a percent of each one's own maximum of the stat, "
+                            + "never points (Health, 25: a quarter more max health, whatever the creature's size). "
+                            + "Never read with Every. Points when unauthored.").add()
                     .build();
 
             public ShareRow() {
+            }
+
+            /** Is the share a percent of each one's own maximum of the stat, never points? */
+            public boolean ofMax() {
+                return Boolean.TRUE.equals(ofMax) && everySeconds() == 0;
             }
 
             @Nullable

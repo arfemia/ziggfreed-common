@@ -1298,6 +1298,9 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | `MarkHome` | `boolean` | `null` | True: the holder's spot becomes each one's home. False when unauthored. |
 | `CalmSeconds` | [FactorFormula](#field-procasset-actions-item-lead-calmseconds) | `null` | Seconds each stops fleeing or charging, a formula, never past 600. Never when unauthored. |
 | `Forget` | `boolean` | `null` | True: the creatures near each one stop targeting it and forget it. False when unauthored. |
+| `Pens` | [FactorFormula](#field-procasset-actions-item-lead-pens) | `null` | With MarkHome, how many homes the holder keeps, a formula (a talent's rank), never past 8: a mark past it moves the creatures of the holder's oldest one onto the new one. Every mark stands alone when unauthored. |
+| `Creatures` | `boolean` | `null` | True: any creature within Radius, wild ones too (name which with Conditions). False when unauthored. |
+| `Conditions` | array of `codecMap` | `null` | Entity conditions each creature reached by Radius must meet (an NPC group through ZigFoeFamily). Every one when unauthored. |
 
 <a id="field-procasset-actions-item-heal"></a>
 #### ProcAsset.Actions[].Heal
@@ -1632,6 +1635,15 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | `Base` | `double` | `null` | The value before any factor is added. Omit for 0. This is what the formula is worth when nothing else resolves, so author it whenever the result must never be 0. |
 | `Factors` | array of [Term](#field-procasset-actions-item-lead-calmseconds-factors-item) | `null` | The weighted readings added to Base. A term whose factor cannot be answered contributes 0, so an optional bonus from an absent mod costs only that bonus. |
 | `Clamp` | [Clamp](#field-procasset-actions-item-lead-calmseconds-clamp) | `null` | Inclusive bounds applied to the finished sum. Author Min as the floor the value may never fall through, whatever is missing. |
+
+<a id="field-procasset-actions-item-lead-pens"></a>
+##### ProcAsset.Actions[].Lead.Pens
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `Base` | `double` | `null` | The value before any factor is added. Omit for 0. This is what the formula is worth when nothing else resolves, so author it whenever the result must never be 0. |
+| `Factors` | array of [Term](#field-procasset-actions-item-lead-pens-factors-item) | `null` | The weighted readings added to Base. A term whose factor cannot be answered contributes 0, so an optional bonus from an absent mod costs only that bonus. |
+| `Clamp` | [Clamp](#field-procasset-actions-item-lead-pens-clamp) | `null` | Inclusive bounds applied to the finished sum. Author Min as the floor the value may never fall through, whatever is missing. |
 
 <a id="field-procasset-actions-item-heal-amount"></a>
 ##### ProcAsset.Actions[].Heal.Amount
@@ -2050,6 +2062,23 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 
 <a id="field-procasset-actions-item-lead-calmseconds-clamp"></a>
 ###### ProcAsset.Actions[].Lead.CalmSeconds.Clamp
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `Min` | `double` | `null` | Inclusive floor: a result below this is raised to it. Omit for no floor. |
+| `Max` | `double` | `null` | Inclusive ceiling: a result above this is lowered to it. Omit for no ceiling. |
+
+<a id="field-procasset-actions-item-lead-pens-factors-item"></a>
+###### ProcAsset.Actions[].Lead.Pens.Factors[]
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `Factor` | `string` | `null` | The namespaced factor id to read. An id nobody can answer contributes 0 to the sum rather than voiding it, so an optional bonus stays optional. |
+| `Param` | `string` | `null` | Optional provider-interpreted argument, opaque here - whatever the factor's own owner documents (a stat id, an item id, a tag). Each term is read with its own Param, so one factor id can appear twice with different arguments. |
+| `Weight` | `double` | `null` | What one point of this factor is worth in the result. Omit for 1.0; author a fraction to make a factor a nudge, or a negative number to make it a penalty. |
+
+<a id="field-procasset-actions-item-lead-pens-clamp"></a>
+###### ProcAsset.Actions[].Lead.Pens.Clamp
 
 | Key | Type | Default | Documentation |
 |---|---|---|---|

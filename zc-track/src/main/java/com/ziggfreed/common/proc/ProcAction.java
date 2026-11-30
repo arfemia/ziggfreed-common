@@ -315,6 +315,9 @@ public final class ProcAction {
         @Nullable protected Boolean markHome;
         @Nullable protected FactorFormula calmSeconds;
         @Nullable protected Boolean forget;
+        @Nullable protected FactorFormula pens;
+        @Nullable protected Boolean creatures;
+        @Nullable protected Condition[] conditions;
 
         public static final BuilderCodec<Lead> CODEC = BuilderCodec.builder(Lead.class, Lead::new)
                 .appendInherited(new KeyedCodec<>("Target", Codec.BOOLEAN, false),
@@ -372,6 +375,21 @@ public final class ProcAction {
                 .metadata(EditorSchema.defaultValue(false))
                 .documentation("True: the creatures near each one stop targeting it and forget it. False when "
                         + "unauthored.").add()
+                .appendInherited(new KeyedCodec<>("Pens", FactorFormula.codec(EditorDataSets.FACTORS), false),
+                        (o, v) -> o.pens = v, o -> o.pens, (o, p) -> o.pens = p.pens)
+                .documentation("With MarkHome, how many homes the holder keeps, a formula (a talent's rank), never "
+                        + "past 8: a mark past it moves the creatures of the holder's oldest one onto the new one. "
+                        + "Every mark stands alone when unauthored.").add()
+                .appendInherited(new KeyedCodec<>("Creatures", Codec.BOOLEAN, false),
+                        (o, v) -> o.creatures = v, o -> o.creatures, (o, p) -> o.creatures = p.creatures)
+                .metadata(EditorSchema.defaultValue(false))
+                .documentation("True: any creature within Radius, wild ones too (name which with Conditions). False "
+                        + "when unauthored.").add()
+                .appendInherited(new KeyedCodec<>("Conditions", new ArrayCodec<>(Condition.CODEC, Condition[]::new),
+                                false),
+                        (o, v) -> o.conditions = v, o -> o.conditions, (o, p) -> o.conditions = p.conditions)
+                .documentation("Entity conditions each creature reached by Radius must meet (an NPC group through "
+                        + "ZigFoeFamily). Every one when unauthored.").add()
                 .build();
 
         public Lead() {
@@ -389,6 +407,9 @@ public final class ProcAction {
         public boolean markHome() { return Boolean.TRUE.equals(markHome); }
         @Nullable public FactorFormula calmSeconds() { return calmSeconds; }
         public boolean forget() { return Boolean.TRUE.equals(forget); }
+        @Nullable public FactorFormula pens() { return pens; }
+        public boolean creatures() { return Boolean.TRUE.equals(creatures); }
+        @Nullable public Condition[] conditions() { return conditions; }
     }
     @Nullable public Heal heal() { return heal; }
     @Nullable public Soak soak() { return soak; }

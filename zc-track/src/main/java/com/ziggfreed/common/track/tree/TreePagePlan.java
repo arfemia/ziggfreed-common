@@ -13,6 +13,8 @@ import com.hypixel.hytale.server.core.Message;
 import com.ziggfreed.common.grant.Grant;
 import com.ziggfreed.common.i18n.Msg;
 import com.ziggfreed.common.icon.Portraits;
+import com.ziggfreed.common.progress.gate.GateRefusal;
+import com.ziggfreed.common.progress.gate.RefusalLines;
 import com.ziggfreed.common.track.TrackDef;
 import com.ziggfreed.common.track.TrackKey;
 import com.ziggfreed.common.track.TrackText;
@@ -677,8 +679,8 @@ final class TreePagePlan {
         for (String needed : node.prerequisites()) {
             lines.add(ticked(TreeText.line("need.before", lookup.pickName(needed)), !node.missing().contains(needed)));
         }
-        if (node.status() == Status.LOCKED && (row == null || row.open())) {
-            lines.add(ticked(TreeText.line("need.other"), false));
+        if (node.status() == Status.LOCKED && (specificLock(node) != null || row == null || row.open())) {
+            lines.add(ticked(lockLine(node), false));
         }
         List<DetailLine> price = lookup.priceLines(node.pickId(), node.taken());
         if (node.cost() <= 0) {
@@ -773,6 +775,10 @@ final class TreePagePlan {
         if (node.atTrainer()) {
             return TrackText.refusal(Status.ELSEWHERE);
         }
+        if (status == Status.LOCKED && specificLock(node) != null) {
+            // What shuts it past its row (a feature this server lacks) first: no branch points open it.
+            return lockLine(node);
+        }
         if (status == Status.LOCKED && row != null && !row.open() && node.branch() != null) {
             return TreeText.line("refused.row", lookup.branchName(read.def().asset(), node.branch()), row.missing());
         }
@@ -784,6 +790,31 @@ final class TreePagePlan {
             }
         }
         return TrackText.refusal(status, node.opensAt(), TrackText.name(read.def().asset()));
+    }
+
+    /**
+     * Why the pick's own Requires shuts it, in the one wording every requirement reads with (zc-core's
+     * {@code RefusalLines}: a factor its Factors file names reads as that name, as "Requires a mod on this server"),
+     * else the page's own "something else it asks" line.
+     */
+    @Nonnull
+    static Message lockLine(@Nonnull TrackTree.Node node) {
+        GateRefusal refusal = specificLock(node);
+        return refusal == null ? TreeText.line("need.other") : RefusalLines.line(refusal);
+    }
+
+    /**
+     * The first unmet part of the pick's own Requires past its row (its branch points are the row's own line) that
+     * names what it asks, or null for none.
+     */
+    @Nullable
+    private static GateRefusal specificLock(@Nonnull TrackTree.Node node) {
+        for (GateRefusal refusal : PickService.pastItsRow(node.lockedBy())) {
+            if (RefusalLines.isSpecific(refusal)) {
+                return refusal;
+            }
+        }
+        return null;
     }
 
     // ==================== the presses ====================

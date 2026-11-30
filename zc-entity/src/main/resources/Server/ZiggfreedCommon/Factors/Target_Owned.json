@@ -1,0 +1,5 @@
+{
+  "$Comment": "Names the ziggfreedcommon:target_owned reading for requirement lines: 1 while the creature a gate is asked about acts for the player (their companion, their summon, an animal they tamed), else 0. A sense's Requires reads it to show a player only their own animals.",
+  "Factor": "ziggfreedcommon:target_owned",
+  "Text": { "TitleKey": "ziggfreedcommon.progress.factor.target_owned" }
+}

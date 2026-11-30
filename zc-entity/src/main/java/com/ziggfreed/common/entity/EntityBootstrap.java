@@ -249,6 +249,7 @@ public final class EntityBootstrap {
             plugin.getEntityStoreRegistry().registerSystem(new CreatureTamers.Uses());
             plugin.getEntityStoreRegistry().registerSystem(new CreatureTamers.Tamed());
             CreatureOwners.installDefault(CreatureTamers::tamerOf);
+            CreatureOwners.contributeFactor();
         } catch (Throwable t) {
             SafeLog.warn("[creatures] the record of tamers could not be registered: no game animal reads as anyone's "
                     + "this boot unless a mod that keeps companions names its owner", t);

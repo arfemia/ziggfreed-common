@@ -1,6 +1,7 @@
 package com.ziggfreed.common.world.pull;
 
 import java.util.List;
+import java.util.UUID;
 import java.util.function.Predicate;
 
 import javax.annotation.Nonnull;
@@ -19,6 +20,7 @@ import com.hypixel.hytale.server.core.modules.entity.component.TransformComponen
 import com.hypixel.hytale.server.core.modules.entity.item.ItemComponent;
 import com.hypixel.hytale.server.core.modules.entity.item.PickupItemComponent;
 import com.hypixel.hytale.server.core.modules.entity.item.PreventPickup;
+import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.util.SafeLog;
 
@@ -27,9 +29,11 @@ import com.ziggfreed.common.util.SafeLog;
  * pickup (its delay, its full-bag rule, its pickup notice), so nothing here gives an item. An item counts only where
  * the game's own pickup would take it (no {@code PreventPickup}, no {@code Interactable} or prop, not already being
  * picked up), once its pickup delay has run out (so a stack the player just threw is never yanked back at once), and
- * one already within {@value #NEAR} blocks of them is left where it is. The item is moved to the player's feet through
- * the engine's own teleport of its transform, so it is never left inside a wall between. Every pull in the library
- * goes through here (a proc's or a held effect's {@code PullItems}). World thread.
+ * never one another player threw, dropped or spilled at their death ({@link LooseItemOwners#mayTake}, the one rule
+ * every pull asks); one already within {@value #NEAR} blocks of them is left where it is. The item is moved to the
+ * player's feet through the engine's own teleport of its transform, so it is never left inside a wall between. Every
+ * pull in the library goes through here (a proc's or a held effect's {@code PullItems}, a held effect's
+ * {@code Fetch}). World thread.
  */
 public final class ItemPulls {
 
@@ -68,6 +72,8 @@ public final class ItemPulls {
             if (items == null) {
                 return 0;
             }
+            PlayerRef taker = accessor.getComponent(player, PlayerRef.getComponentType());
+            UUID takerId = taker == null ? null : taker.getUuid();
             List<Ref<EntityStore>> found = SpatialResource.getThreadLocalReferenceList();
             items.getSpatialStructure().ordered(centre, Math.min(RADIUS_CAP, radius), found);
             int moved = 0;
@@ -76,7 +82,7 @@ public final class ItemPulls {
                 if (moved >= cap) {
                     break;
                 }
-                if (pullOne(accessor, item, feet, accepts)) {
+                if (LooseItemOwners.mayTake(item, takerId) && pullOne(accessor, item, feet, accepts)) {
                     moved++;
                 }
             }

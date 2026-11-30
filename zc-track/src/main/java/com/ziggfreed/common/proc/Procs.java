@@ -1,7 +1,9 @@
 package com.ziggfreed.common.proc;
 
 import java.time.Instant;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -31,8 +33,10 @@ import com.hypixel.hytale.server.core.modules.time.WorldTimeResource;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.hypixel.hytale.server.npc.entities.NPCEntity;
 import com.ziggfreed.common.effect.control.CreatureLeads;
 import com.ziggfreed.common.entity.CreatureOwners;
+import com.ziggfreed.common.event.NativeEventSeam;
 import com.ziggfreed.common.factor.FactorContext;
 import com.ziggfreed.common.factor.FactorFormula;
 import com.ziggfreed.common.factor.FactorRegistry;
@@ -353,23 +357,31 @@ public final class Procs {
      * animal's maximum health (so a {@code Heal} with {@code ByAmount} heals a share of it). The game's own feeding,
      * harvest and petting are heard by the library ({@link AnimalCares}). One care of one animal by one holder counts
      * once within {@value #CARE_REPEAT_MILLIS} ms, whoever told it first, so a mod hearing the game's own feeding
-     * never makes it count twice. World thread, the animal in the holder's world; pass the command buffer when there is
-     * one.
+     * never makes it count twice. The care is announced once as {@link ZigAnimalCareEvent} (zc-objectives' moment,
+     * which track sources pay XP on, heard on every server) and then answered by the AnimalCare procs. World thread, the
+     * animal in the holder's world; pass the command buffer when there is one.
      */
     public static void animalCare(@Nonnull Store<EntityStore> store, @Nullable CommandBuffer<EntityStore> commandBuffer,
             @Nonnull Ref<EntityStore> holder, @Nonnull Ref<EntityStore> animal, @Nonnull AnimalCare care) {
-        if (!listens(ProcTrigger.ANIMAL_CARE) || !holder.isValid() || !animal.isValid() || holder.equals(animal)) {
+        boolean procs = listens(ProcTrigger.ANIMAL_CARE);
+        boolean announced = CARE_EVENTS.listening(ZigAnimalCareEvent.class);
+        if ((!procs && !announced) || !holder.isValid() || !animal.isValid() || holder.equals(animal)) {
             return;
         }
         try {
-            long now = System.nanoTime();
-            CareSeen last = CARES.get(holder);
-            if (last != null && last.care() == care && last.animal().equals(animal)
-                    && now - last.nanos() < CARE_REPEAT_MILLIS * 1_000_000L) {
+            if (!firstCare(holder, animal, care, System.nanoTime())) {
                 return;
             }
-            CARES.put(holder, new CareSeen(animal, care, now));
             ComponentAccessor<EntityStore> accessor = commandBuffer != null ? commandBuffer : store;
+            if (announced) {
+                NPCEntity npc = accessor.getComponent(animal, NPCEntity.getComponentType());
+                String role = npc == null ? null : npc.getRoleName();
+                CARE_EVENTS.fire("animal care", ZigAnimalCareEvent.class,
+                        () -> new ZigAnimalCareEvent(store, holder, animal, care, role));
+            }
+            if (!procs) {
+                return;
+            }
             EntityStatMap stats = accessor.getComponent(animal, EntityStatMap.getComponentType());
             EntityStatValue health = stats == null ? null : stats.get(DefaultEntityStatTypes.getHealth());
             double max = health == null ? 0.0 : health.getMax();
@@ -381,15 +393,48 @@ public final class Procs {
         }
     }
 
+    /** Where a care's announcement goes (the engine bus): {@link ZigAnimalCareEvent}. */
+    public static final NativeEventSeam CARE_EVENTS = new NativeEventSeam("[procs]");
+
+    /** Is anything hearing an animal's care (an AnimalCare proc, or a listener on {@link ZigAnimalCareEvent})? */
+    static boolean caresHeard() {
+        return listens(ProcTrigger.ANIMAL_CARE) || CARE_EVENTS.listening(ZigAnimalCareEvent.class);
+    }
+
     /** How long one care of one animal by one holder counts once, in milliseconds. */
     static final long CARE_REPEAT_MILLIS = 2000L;
 
-    /** The care a holder's latest AnimalCare was: the animal, the care, and when. */
+    /** The most recent cares kept per holder, so a care told by two mods a moment apart is still one. */
+    static final int CARES_KEPT = 4;
+
+    /** One care a holder gave: the animal, the care, and when. */
     private record CareSeen(@Nonnull Ref<EntityStore> animal, @Nonnull AnimalCare care, long nanos) {
     }
 
-    /** Each holder's latest care, for {@link #CARE_REPEAT_MILLIS}; dropped when the holder leaves. */
-    private static final Map<Ref<EntityStore>, CareSeen> CARES = new ConcurrentHashMap<>();
+    /** Each holder's latest cares, newest last, for {@link #CARE_REPEAT_MILLIS}; dropped when the holder leaves. */
+    private static final Map<Ref<EntityStore>, Deque<CareSeen>> CARES = new ConcurrentHashMap<>();
+
+    /**
+     * Is this the first time {@code holder} gave {@code animal} this {@code care} within {@link #CARE_REPEAT_MILLIS}?
+     * Notes it when so. A Feed and the Tame it brought are two cares, each counted once.
+     */
+    static boolean firstCare(@Nonnull Ref<EntityStore> holder, @Nonnull Ref<EntityStore> animal,
+            @Nonnull AnimalCare care, long nanos) {
+        Deque<CareSeen> seen = CARES.computeIfAbsent(holder, h -> new ArrayDeque<>());
+        synchronized (seen) {
+            seen.removeIf(old -> nanos - old.nanos() >= CARE_REPEAT_MILLIS * 1_000_000L);
+            for (CareSeen old : seen) {
+                if (old.care() == care && old.animal().equals(animal)) {
+                    return false;
+                }
+            }
+            seen.addLast(new CareSeen(animal, care, nanos));
+            while (seen.size() > CARES_KEPT) {
+                seen.pollFirst();
+            }
+            return true;
+        }
+    }
 
     /**
      * The seam a consumer that took the player {@code holder}'s ability key calls when it hands a press back to the
@@ -846,6 +891,7 @@ public final class Procs {
             ThrownLandings.check(store, commandBuffer, holder, nanos);
             AttackDelays.check(commandBuffer, holder, nanos);
             AnimalCares.check(store, commandBuffer, holder, nanos);
+            AnimalPaces.check(store, holder, nanos);
             PassState state = PASSES.computeIfAbsent(holder, r -> new PassState());
             if (nanos < state.nextNanos) {
                 return;
@@ -907,6 +953,7 @@ public final class Procs {
         CreatureLeads.forget(ref);
         CARES.remove(ref);
         AnimalCares.forget(ref);
+        AnimalPaces.forget(ref);
     }
 
     // ==================== The reads every part shares ====================

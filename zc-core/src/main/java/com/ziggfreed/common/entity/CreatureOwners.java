@@ -27,6 +27,8 @@ import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.Universe;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.inventory.PlayerAccess;
+import com.ziggfreed.common.factor.FactorContext;
+import com.ziggfreed.common.factor.FactorContributions;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -291,6 +293,29 @@ public final class CreatureOwners {
         } catch (Throwable t) {
             return null;
         }
+    }
+
+    /**
+     * {@code ziggfreedcommon:target_owned}: 1 while the context's target is a creature acting for the subject (their
+     * companion, summon or an animal they tamed, {@link #ownedBy}), else 0; unanswerable with no live subject. A gate
+     * asked about a creature reads it (a sense showing only the holder's own animals).
+     */
+    public static final String TARGET_OWNED = "ziggfreedcommon:target_owned";
+
+    /** Claim {@value #TARGET_OWNED} process-wide. Once, from setup. */
+    public static void contributeFactor() {
+        FactorContributions.register(TARGET_OWNED, "ziggfreedcommon", CreatureOwners::targetOwned);
+    }
+
+    @Nullable
+    static Double targetOwned(@Nonnull FactorContext ctx) {
+        Store<EntityStore> store = ctx.store();
+        Ref<EntityStore> subject = ctx.subject();
+        if (store == null || subject == null || !subject.isValid()) {
+            return null;
+        }
+        Ref<EntityStore> target = ctx.target();
+        return target != null && ownedBy(store, target, subject) ? 1.0 : 0.0;
     }
 
     /** The registered source ids in asking order, for an admin line or a test. */

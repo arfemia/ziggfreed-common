@@ -70,6 +70,15 @@ public final class StoreGates {
     }
 
     /**
+     * What of {@code live} is unmet for {@code query}, every leaf (the evaluator's explaining twin, never kept), for a
+     * surface saying why ({@link RefusalLines#bestLineOf}); empty when nothing is asked or all of it is met.
+     */
+    @Nonnull
+    public static List<GateRefusal> refusals(@Nullable GateSpec live, @Nonnull GateQuery query) {
+        return live == null ? List.of() : GateRuntime.evaluator().refusals(live, query);
+    }
+
+    /**
      * Name, once at INFO, the files of {@code store} whose {@code Requires} carries conditions beyond mod
      * presence, which apply from this version on: their count and the first ten ids in id order, with the
      * whole list at FINE when there are more (a store of hundreds of gated files stays one short

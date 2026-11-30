@@ -112,6 +112,9 @@ claim.prestige = {0}: Prestige {1}
 # step names no track or tier; a TRACK_TIER step naming no tier counts tiers reached, {0} of them.
 objective.track_level = Reach level {0} in {1}
 objective.track_level.any = Reach level {0} on any track
+# An ANIMAL_CARE step: {0} how many cares, {1} the care (Feed, Tame, Harvest, Pet, Breed).
+objective.animal_care = Care for animals {0} times ({1})
+objective.animal_care.any = Care for animals {0} times
 objective.track_tier = Reach {1}
 objective.track_tier.any = Reach {0} tiers
 # A TRACK_PICKS step: {0} how many takes, {1} what it counts (a pick's name, or objective.track_picks.family for a

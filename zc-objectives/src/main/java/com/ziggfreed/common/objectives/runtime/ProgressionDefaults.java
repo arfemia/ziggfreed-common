@@ -52,6 +52,7 @@ import com.ziggfreed.common.objectives.producer.ZigDungeonMilestoneProducer;
 import com.ziggfreed.common.objectives.producer.ZigEncounterProducer;
 import com.ziggfreed.common.objectives.producer.ZigFallDamageProducer;
 import com.ziggfreed.common.objectives.producer.ZigGearSetProducer;
+import com.ziggfreed.common.objectives.producer.ZigAnimalCareProducer;
 import com.ziggfreed.common.objectives.producer.ZigHealProducer;
 import com.ziggfreed.common.objectives.producer.ZigPvpProducer;
 import com.ziggfreed.common.objectives.producer.ZigInstanceRoundProducer;
@@ -246,6 +247,8 @@ public final class ProgressionDefaults {
         ZigDamageProducer.install(plugin);
         // HEAL_GIVEN, a heal on oneself or an ally, credited for the creature damage it gives back.
         ZigHealProducer.install(plugin);
+        // ANIMAL_CARE, a player's care of an animal (fed, tamed, harvested, petted, bred), counted once whoever told it.
+        ZigAnimalCareProducer.install(plugin);
         // PLAYER_KILL, PLAYER_ASSIST and PLAYER_BOUNTY, PvP's own moments, off the PvP ledger's credited deaths.
         ZigPvpProducer.install(plugin);
         plugin.getEntityStoreRegistry().registerSystem(new ZigCraftProducer());
