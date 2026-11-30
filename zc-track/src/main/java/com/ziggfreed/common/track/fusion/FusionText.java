@@ -9,6 +9,7 @@ import javax.annotation.Nullable;
 import com.hypixel.hytale.server.core.Message;
 import com.ziggfreed.common.i18n.Msg;
 import com.ziggfreed.common.track.TrackDef;
+import com.ziggfreed.common.track.TrackKey;
 import com.ziggfreed.common.track.TrackText;
 import com.ziggfreed.common.track.asset.RomanNumerals;
 
@@ -57,6 +58,47 @@ public final class FusionText {
     @Nonnull
     public static Message slotName(@Nonnull Fusions.Slot slot) {
         return line("slot.name", TrackText.nameOf(slot.trackId()), RomanNumerals.of(slot.number()));
+    }
+
+    /**
+     * The name of the slot a saved key names ({@code <track>/<n>}), open or not, so a key bound to a slot that has
+     * closed still says which; the key as written when it is no slot key.
+     */
+    @Nonnull
+    public static Message slotName(@Nonnull String slotKey) {
+        String key = TrackKey.normalize(slotKey);
+        int at = key.lastIndexOf('/');
+        int number = 0;
+        if (at > 0 && at < key.length() - 1) {
+            try {
+                number = Integer.parseInt(key.substring(at + 1));
+            } catch (NumberFormatException e) {
+                number = 0;
+            }
+        }
+        return number < 1 ? line("name.unknown", slotKey)
+                : line("slot.name", TrackText.nameOf(key.substring(0, at)), RomanNumerals.of(number));
+    }
+
+    /** What an open slot holding nothing says, wherever it shows: "Nothing fused here yet". */
+    @Nonnull
+    public static Message emptySlot() {
+        return line("slot.empty");
+    }
+
+    /** What a slot the player no longer has open says, wherever a key bound to it shows: "Closed for now". */
+    @Nonnull
+    public static Message closedSlot() {
+        return line("slot.closed");
+    }
+
+    /** What a key bound to a fusion slot says it holds: the fusion's name, else the empty or the closed words. */
+    @Nonnull
+    public static Message keyed(@Nonnull Fusions.Keyed keyed) {
+        if (!keyed.open()) {
+            return closedSlot();
+        }
+        return keyed.fusion() == null ? emptySlot() : name(keyed.fusion());
     }
 
     /** Why a fuse, a clear or a cast came to {@code status} (a done one reads as done). */

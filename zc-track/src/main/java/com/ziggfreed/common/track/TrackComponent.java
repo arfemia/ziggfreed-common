@@ -53,7 +53,9 @@ import com.ziggfreed.common.util.SafeLog;
  * claims, the picks themselves stay in each climb's {@code Build}, and a later build reads the player as holding
  * nothing, each face held again at its stance's {@code Hold} price (free unless written). What the player keeps in
  * their fusion slots rides beside them too ({@code Fusions}: each row's slot and its two parts in cast order), absent
- * when nothing is fused; a build from before it reads the player as having fused nothing. {@link #VERSION} stays,
+ * when nothing is fused; a build from before it reads the player as having fused nothing. Which of a consumer's keys
+ * names which fusion slot is {@code FusionKeys} (a key's id to the slot's {@code <track>/<n>}), absent when no key is
+ * bound, so a key bound to a slot rides this record, never a consumer's own older one. {@link #VERSION} stays,
  * since a bump would make an older build refuse the whole record.
  *
  * <p>{@link #register} runs once at library setup, before any world loads (a component type registered later
@@ -93,7 +95,14 @@ public final class TrackComponent implements Component<EntityStore> {
             .add()
             // What the player keeps in their fusion slots (the track store's fusion seam): absent when nothing is.
             .append(new KeyedCodec<>("Fusions", new ArrayCodec<>(FusionSave.CODEC, FusionSave[]::new), false),
-                    (c, v) -> c.fusions = FusionSave.read(v), c -> FusionSave.of(c.fusions))
+                    (c, v) -> c.fusions = new HeldFusions(FusionSave.read(v).rows(), c.fusions.keys()),
+                    c -> FusionSave.of(c.fusions))
+            .add()
+            // Which of a consumer's keys names which fusion slot (a key's id to the slot's `<track>/<n>`): absent
+            // when no key is bound. Its own leaf, read in either order beside `Fusions`.
+            .append(new KeyedCodec<>("FusionKeys", new MapCodec<>(Codec.STRING, LinkedHashMap::new, false), false),
+                    (c, v) -> c.fusions = new HeldFusions(c.fusions.rows(), v == null ? Map.of() : v),
+                    c -> c.fusions.keys().isEmpty() ? null : new LinkedHashMap<>(c.fusions.keys()))
             .add()
             .build();
 
@@ -355,10 +364,10 @@ public final class TrackComponent implements Component<EntityStore> {
         FusionSave() {
         }
 
-        /** {@code held} as saved, or null (the leaf left out) when nothing is fused. */
+        /** {@code held}'s rows as saved, or null (the leaf left out) when nothing is fused. */
         @Nullable
         static FusionSave[] of(@Nonnull HeldFusions held) {
-            if (held.isEmpty()) {
+            if (held.rows().isEmpty()) {
                 return null;
             }
             List<FusionSave> rows = new ArrayList<>(held.rows().size());

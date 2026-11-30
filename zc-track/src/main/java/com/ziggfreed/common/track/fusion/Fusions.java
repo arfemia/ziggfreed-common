@@ -3,6 +3,7 @@ package com.ziggfreed.common.track.fusion;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
@@ -55,6 +56,12 @@ import com.ziggfreed.common.util.SafeLog;
  *       pair already in another slot ({@link Status#ALREADY_FUSED}).</li>
  *   <li><b>Using</b> one ({@link #usable}) asks it all again at the moment of the cast: an open slot holding it, the
  *       pair still allowed, both parts learned, its {@code Requires} met.</li>
+ *   <li><b>Previewing</b> one ({@link #check}) answers what {@link #fuse} would, writing nothing, so a page's preview
+ *       and its Fuse never disagree.</li>
+ *   <li><b>A key</b> a consumer binds to a fusion ({@link #bindKey}) names the SLOT, saved on the same record
+ *       ({@link HeldFusions#keys}), and casts whatever the slot holds at the press ({@link #keyed}): an owner switching
+ *       off the file that named a pair, a clear, a respec or a prestige never empties it, and a slot that closes keeps
+ *       its key, dormant.</li>
  * </ul>
  *
  * <p>A mod with its own cast pipeline (cost, cooldown, the HUD) casts a fused ability through that pipeline and runs
@@ -259,16 +266,43 @@ public final class Fusions {
         return TrackKey.normalize(trackId) + "/" + n;
     }
 
-    /** The open slot {@code slot} names (any case) for the player, or null. World thread. */
+    /**
+     * The open slot {@code slot} names (any case) for the player, or null: the one track its key names read alone (its
+     * {@code n}th slot open once that track's prestige count reaches {@code ceil(n / SlotsPerRank)}), so a press or a
+     * paint asking about one slot reads one climb. Null with fusions switched off. World thread.
+     */
     @Nullable
     public static Slot slot(@Nonnull UUID player, @Nullable String slot) {
         String key = TrackKey.normalize(slot);
-        for (Slot open : slots(player)) {
-            if (open.key().equals(key)) {
-                return open;
-            }
+        int at = key.lastIndexOf('/');
+        if (at <= 0 || at == key.length() - 1) {
+            return null;
         }
-        return null;
+        int number;
+        try {
+            number = Integer.parseInt(key.substring(at + 1));
+        } catch (NumberFormatException e) {
+            return null;
+        }
+        TrackSettingsAsset settings = settings();
+        int perRank = settings.fusionSlotsPerRank();
+        if (number < 1 || !settings.fusionEnabled() || perRank <= 0) {
+            return null;
+        }
+        TrackDef def = TrackService.def(key.substring(0, at));
+        if (def == null || !def.asset().prestiges()) {
+            return null;
+        }
+        TrackReading reading = TrackService.read(TrackKey.player(player, def.id()));
+        int open = reading == null ? 0 : Math.max(0, reading.prestige()) * perRank;
+        if (number > open) {
+            return null;
+        }
+        String track = TrackKey.normalize(def.id());
+        TrackStore store = TrackStores.of(TrackKey.Subject.PLAYER);
+        HeldFusions held = store == null ? null : store.fusions(TrackKey.Subject.player(player));
+        String own = slotKey(track, number);
+        return new Slot(own, track, number, held == null ? null : held.in(own));
     }
 
     /** Fuse {@code first} then {@code second} into the open slot {@code slot}, replacing what it held. World thread. */
@@ -279,14 +313,41 @@ public final class Fusions {
         if (live == null) {
             return Result.of(Status.NOT_LIVE);
         }
+        Result checked = check(live, slot, first, second);
+        if (!checked.done()) {
+            return checked;
+        }
+        String key = checked.slot() == null ? TrackKey.normalize(slot) : checked.slot();
+        if (!live.store().putFusions(live.subject(),
+                live.record().with(key, TrackKey.normalize(first), TrackKey.normalize(second)))) {
+            return Result.of(Status.NOT_LIVE);
+        }
+        return checked;
+    }
+
+    /**
+     * What {@link #fuse} would answer for {@code first} then {@code second} in {@code slot}, writing nothing: the same
+     * refusals in the same order, else {@link Status#DONE} with the slot and the fusion it would hold. What a page
+     * previews before a player commits, so the preview and the fuse never disagree. World thread.
+     */
+    @Nonnull
+    public static Result check(@Nonnull UUID player, @Nullable String slot, @Nullable String first,
+            @Nullable String second) {
+        Live live = live(player);
+        return live == null ? Result.of(Status.NOT_LIVE) : check(live, slot, first, second);
+    }
+
+    @Nonnull
+    private static Result check(@Nonnull Live live, @Nullable String slot, @Nullable String first,
+            @Nullable String second) {
         if (!settings().fusionEnabled()) {
             return Result.of(Status.OFF);
         }
-        Status refused = fightRefusal(player);
+        Status refused = fightRefusal(live.player());
         if (refused != null) {
             return Result.of(refused);
         }
-        Slot open = slot(player, slot);
+        Slot open = slot(live.player(), slot);
         if (open == null) {
             return Result.of(Status.NO_SLOT);
         }
@@ -305,14 +366,20 @@ public final class Fusions {
         }
         for (HeldFusions.Held row : live.record().rows()) {
             if (!row.slot().equals(open.key()) && row.first().equals(a) && row.second().equals(b)
-                    && slot(player, row.slot()) != null) {
+                    && slot(live.player(), row.slot()) != null) {
                 return new Result(Status.ALREADY_FUSED, row.slot(), fusion);
             }
         }
-        if (!live.store().putFusions(live.subject(), live.record().with(open.key(), a, b))) {
-            return Result.of(Status.NOT_LIVE);
-        }
         return new Result(Status.DONE, open.key(), fusion);
+    }
+
+    /**
+     * Does the player at {@code ref} meet {@code fusion}'s own {@code Requires} (always, for a plain chain)? What a
+     * page asks to mark a named pair locked before the player picks it, by the one rule {@link #fuse} reads. World
+     * thread.
+     */
+    public static boolean unlocked(@Nonnull Ref<EntityStore> ref, @Nonnull Fusion fusion) {
+        return passes(ref, fusion);
     }
 
     /** Empty the slot {@code slot} (open or not). World thread. */
@@ -336,14 +403,118 @@ public final class Fusions {
         return new Result(Status.DONE, row.slot(), pair(row.first(), row.second()));
     }
 
-    /** An admin's empty of every slot the player holds a fusion in; how many were emptied. World thread. */
+    /**
+     * An admin's empty of every slot the player holds a fusion in; how many were emptied. A key bound to a slot stays
+     * bound, so it casts again once the slot is filled. World thread.
+     */
     public static int clearAll(@Nonnull UUID player) {
         Live live = live(player);
-        if (live == null || live.record().isEmpty()) {
+        if (live == null || live.record().rows().isEmpty()) {
             return 0;
         }
         int count = live.record().rows().size();
-        return live.store().putFusions(live.subject(), HeldFusions.EMPTY) ? count : 0;
+        return live.store().putFusions(live.subject(), live.record().withoutRows()) ? count : 0;
+    }
+
+    // ==================== keys bound to slots ====================
+
+    /**
+     * What a consumer's key bound to a fusion slot casts now: the slot it names ({@code <track>/<n>}), whether that
+     * slot is open for the player, and the fusion it holds ({@code null} for an empty slot, a closed one, or two parts
+     * that no longer fuse here). Whether the fusion may be cast is asked at the cast ({@link #usable}).
+     */
+    public record Keyed(@Nonnull String slot, boolean open, @Nullable Fusion fusion) {
+
+        /** An open slot holding nothing that fuses: the key casts nothing until the player fuses there. */
+        public boolean empty() {
+            return open && fusion == null;
+        }
+    }
+
+    /**
+     * Bind the consumer's key {@code key} (its own id, such as {@code mymod:key_1}) to the open slot {@code slot} for
+     * the player, replacing what the key named: the key then casts whatever the slot holds at each press, the slot's
+     * key saved, never the fusion's id (R1253). Refused off ({@link Status#OFF}) and for a slot not open
+     * ({@link Status#NO_SLOT}); a slot holding nothing yet binds. World thread.
+     */
+    @Nonnull
+    public static Result bindKey(@Nonnull UUID player, @Nullable String key, @Nullable String slot) {
+        Live live = live(player);
+        if (live == null) {
+            return Result.of(Status.NOT_LIVE);
+        }
+        if (!settings().fusionEnabled()) {
+            return Result.of(Status.OFF);
+        }
+        String id = TrackKey.normalize(key);
+        Slot open = slot(player, slot);
+        if (id.isEmpty() || open == null) {
+            return Result.of(Status.NO_SLOT);
+        }
+        if (!open.key().equals(live.record().keyed(id))
+                && !live.store().putFusions(live.subject(), live.record().withKey(id, open.key()))) {
+            return Result.of(Status.NOT_LIVE);
+        }
+        forgetTold(player, id);
+        return new Result(Status.DONE, open.key(), open.held() == null ? null
+                : pair(open.held().first(), open.held().second()));
+    }
+
+    /** Let the consumer's key {@code key} name no slot for the player; true when it named one. World thread. */
+    public static boolean unbindKey(@Nonnull UUID player, @Nullable String key) {
+        Live live = live(player);
+        String id = TrackKey.normalize(key);
+        if (live == null || live.record().keyed(id) == null) {
+            return false;
+        }
+        forgetTold(player, id);
+        return live.store().putFusions(live.subject(), live.record().withoutKey(id));
+    }
+
+    /** The slot the consumer's key {@code key} names for the player as saved (open or not), or null. World thread. */
+    @Nullable
+    public static String keyedSlot(@Nonnull UUID player, @Nullable String key) {
+        TrackStore store = TrackStores.of(TrackKey.Subject.PLAYER);
+        HeldFusions held = store == null ? null : store.fusions(TrackKey.Subject.player(player));
+        return held == null ? null : held.keyed(key);
+    }
+
+    /**
+     * What the consumer's key {@code key} casts now for the player ({@link Keyed}), or null when it names no slot.
+     * A slot that closed (an owner turned prestige off, an admin lowered a rank) reads closed and the key stays bound,
+     * dormant, until it opens again. World thread.
+     */
+    @Nullable
+    public static Keyed keyed(@Nonnull UUID player, @Nullable String key) {
+        String slotKey = keyedSlot(player, key);
+        if (slotKey == null) {
+            return null;
+        }
+        Slot open = slot(player, slotKey);
+        if (open == null) {
+            return new Keyed(slotKey, false, null);
+        }
+        HeldFusions.Held held = open.held();
+        return new Keyed(open.key(), true, held == null ? null : pair(held.first(), held.second()));
+    }
+
+    /** The keys already told this session that their slot held nothing to cast, by player (transient). */
+    private static final Map<UUID, Set<String>> TOLD = new ConcurrentHashMap<>();
+
+    /**
+     * True the first time a press of the key {@code key} finds its slot holding nothing to cast (empty, or closed)
+     * since the player joined or the key was bound again; false after, so a press surface says its one line once,
+     * never at every press. Transient, single-process.
+     */
+    public static boolean firstQuietPress(@Nonnull UUID player, @Nullable String key) {
+        return TOLD.computeIfAbsent(player, k -> ConcurrentHashMap.newKeySet()).add(TrackKey.normalize(key));
+    }
+
+    private static void forgetTold(@Nonnull UUID player, @Nonnull String key) {
+        Set<String> told = TOLD.get(player);
+        if (told != null) {
+            told.remove(key);
+        }
     }
 
     /**
@@ -528,10 +699,11 @@ public final class Fusions {
         return new Result(Status.DONE, null, fusion);
     }
 
-    /** Forget a departing player's in-memory fused cooldowns. */
+    /** Forget a departing player's in-memory fused cooldowns and the keys told they cast nothing. */
     public static void forget(@Nullable UUID player) {
         if (player != null) {
             READY_AT.remove(player);
+            TOLD.remove(player);
         }
     }
 

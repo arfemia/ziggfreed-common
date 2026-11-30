@@ -216,6 +216,46 @@ class TrackComponentCodecTest {
     }
 
     /**
+     * A consumer's key bound to a fusion slot ({@code FusionKeys}: the key's id to the slot's {@code <track>/<n>}),
+     * the one saved form of a key bound to a fusion (R1253): it survives a restart beside the slots, read in either
+     * leaf order, in any case; a key bound to a slot holding nothing is saved alone; a save from before it binds no
+     * key; a blank key or slot is left out. A leaf of this record, so a rollback to a build that knows no Track record
+     * keeps it whole, and a consumer's own older record never holds it.
+     */
+    @Test
+    void fusionKeysRoundTripBesideTheSlots() throws IOException {
+        HeldFusions held = HeldFusions.EMPTY.with("Your_Track/1", "Your_Leap", "Your_Strike")
+                .withKey("Your_Mod:Key_1", "Your_Track/1").withKey("your_mod:key_3", "Your_Track/2");
+        TrackComponent record = new TrackComponent();
+        record.fusions(held);
+
+        ExtraInfo info = new ExtraInfo();
+        TrackComponent restarted = TrackComponent.CODEC.decode(TrackComponent.CODEC.encode(record, info), info);
+        assertEquals(held, restarted.fusions(), "the slots and the keys bound to them");
+        assertEquals("your_track/1", restarted.fusions().keyed("YOUR_MOD:KEY_1"), "a key reads in any case");
+        assertEquals("your_track/2", restarted.fusions().keyed("your_mod:key_3"),
+                "a key bound to a slot holding nothing is kept");
+
+        HeldFusions keysAlone = HeldFusions.EMPTY.withKey("your_mod:key_2", "your_track/1");
+        TrackComponent alone = new TrackComponent();
+        alone.fusions(keysAlone);
+        assertEquals(keysAlone, TrackComponent.CODEC.decode(TrackComponent.CODEC.encode(alone, info), info).fusions(),
+                "a key with nothing fused anywhere is saved alone");
+
+        TrackComponent keysFirst = TrackComponent.CODEC.decodeJson(RawJsonReader.fromJsonString(
+                "{\"FusionKeys\": { \"Your_Mod:Key_1\": \"Your_Track/1\", \"Your_Mod:Key_2\": \"\" },"
+                        + " \"Fusions\": [ { \"Slot\": \"Your_Track/1\", \"Parts\": [ \"Your_Leap\", \"Your_Strike\" ] } ]}"),
+                new ExtraInfo());
+        assertEquals(Map.of("your_mod:key_1", "your_track/1"), keysFirst.fusions().keys(),
+                "read before the slots, a key stays; a key naming no slot is left out");
+        assertEquals(new HeldFusions.Held("your_track/1", "your_leap", "your_strike"),
+                keysFirst.fusions().in("your_track/1"), "and the slots read after it keep the key");
+        assertEquals(Map.of(), TrackComponent.CODEC.decodeJson(RawJsonReader.fromJsonString(
+                "{\"Fusions\": [ { \"Slot\": \"Your_Track/1\", \"Parts\": [ \"A\", \"B\" ] } ]}"),
+                new ExtraInfo()).fusions().keys(), "a save from before keys binds none");
+    }
+
+    /**
      * The value a prestige started a climb again from ({@code PrestigedFrom}), the climb's own leaf: it survives a
      * restart, a climb that never prestiged writes none, a save from before it reads it as nothing held, and a record
      * holding only it is still on record (a copy for an older build is held at it).
