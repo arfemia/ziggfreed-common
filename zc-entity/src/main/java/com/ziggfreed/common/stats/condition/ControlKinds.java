@@ -25,16 +25,22 @@ public final class ControlKinds {
 
     /** One kind's rule, as its file folds. */
     public record Rule(boolean refusedByImmune, boolean shrinks, boolean ramps, @Nullable Double rampAmount,
-            double maxSeconds, @Nullable ControlReading onBossOrElite) {
+            double maxSeconds, @Nullable ControlReading onBossOrElite, @Nullable Double perHitRampAmount) {
 
         /** A kind with no file: nothing of the landing's own, usual on a boss. */
         public static final Rule NONE = new Rule(false, false, false, null, 0.0, null);
+
+        /** A rule with no per-hit amount of its own: a landing hit by hit adds what any landing of the kind does. */
+        public Rule(boolean refusedByImmune, boolean shrinks, boolean ramps, @Nullable Double rampAmount,
+                double maxSeconds, @Nullable ControlReading onBossOrElite) {
+            this(refusedByImmune, shrinks, ramps, rampAmount, maxSeconds, onBossOrElite, null);
+        }
 
         /** The rule {@code asset} writes. */
         @Nonnull
         public static Rule of(@Nonnull ControlKindAsset asset) {
             return new Rule(asset.refusedByImmune(), asset.shrinks(), asset.ramps(), asset.rampAmount(),
-                    asset.maxSeconds(), asset.onBossOrElite());
+                    asset.maxSeconds(), asset.onBossOrElite(), asset.perHitRampAmount());
         }
     }
 
@@ -100,8 +106,17 @@ public final class ControlKinds {
     /** What a landing of the kinds in {@code kindMask} follows; {@link Landing#NONE} for none. */
     @Nonnull
     public static Landing landing(int kindMask) {
+        return landing(kindMask, false);
+    }
+
+    /**
+     * What a landing of the kinds in {@code kindMask} follows, one that lands hit by hit or tick by tick
+     * ({@code perHit}) adding the kind's {@code PerHitRampAmount} where it writes one (R1222).
+     */
+    @Nonnull
+    public static Landing landing(int kindMask, boolean perHit) {
         Snapshot local = current();
-        return combine(local.byBit(), kindMask, local.rampAmount());
+        return combine(local.byBit(), kindMask, local.rampAmount(), perHit);
     }
 
     /** The longest a control of the kinds in {@code kindMask} lasts, in seconds: the lowest cap among them, 0 none. */
@@ -150,6 +165,15 @@ public final class ControlKinds {
      */
     @Nonnull
     public static Landing combine(@Nonnull Rule[] byBit, int kindMask, double sharedRamp) {
+        return combine(byBit, kindMask, sharedRamp, false);
+    }
+
+    /**
+     * {@link #combine(Rule[], int, double)} for a landing that lands hit by hit or tick by tick ({@code perHit}): a
+     * kind that writes a {@code PerHitRampAmount} adds that in place of its own or the shared amount. Pure.
+     */
+    @Nonnull
+    public static Landing combine(@Nonnull Rule[] byBit, int kindMask, double sharedRamp, boolean perHit) {
         if (kindMask == 0) {
             return Landing.NONE;
         }
@@ -165,7 +189,8 @@ public final class ControlKinds {
             refused |= rule.refusedByImmune();
             shrinks |= rule.shrinks();
             if (rule.ramps()) {
-                double amount = rule.rampAmount() != null ? rule.rampAmount() : sharedRamp;
+                double amount = perHit && rule.perHitRampAmount() != null ? rule.perHitRampAmount()
+                        : rule.rampAmount() != null ? rule.rampAmount() : sharedRamp;
                 ramp = Math.max(ramp, Double.isFinite(amount) ? Math.max(0.0, amount) : 0.0);
             }
             if (rule.maxSeconds() > 0.0) {

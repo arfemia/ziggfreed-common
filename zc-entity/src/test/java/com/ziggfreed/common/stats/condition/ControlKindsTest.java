@@ -108,6 +108,20 @@ class ControlKindsTest {
     }
 
     @Test
+    void aPerHitAmount_replacesTheKindsOwnOnlyForALandingHitByHit() {
+        ControlKinds.Rule[] byBit = new ControlKinds.Rule[ControlKind.MAX];
+        byBit[bit(ControlKind.SLOW)] = new ControlKinds.Rule(true, true, true, null, 0.0, null, 10.0);
+        byBit[bit(ControlKind.STUN)] = new ControlKinds.Rule(true, true, true, null, 0.0, null);
+
+        assertEquals(10.0, ControlKinds.combine(byBit, ControlKind.SLOW.bit(), 25.0, true).rampAmount(),
+                "a slow that lands hit by hit adds the kind's per-hit amount");
+        assertEquals(25.0, ControlKinds.combine(byBit, ControlKind.SLOW.bit(), 25.0, false).rampAmount(),
+                "a slow once per cast adds the shared amount");
+        assertEquals(25.0, ControlKinds.combine(byBit, ControlKind.STUN.bit(), 25.0, true).rampAmount(),
+                "a kind with no per-hit amount adds its usual one either way");
+    }
+
+    @Test
     void anEffectsFixedTag_readsThroughItsOwnTags_andAnUnknownValueIsReported() {
         List<String> unknown = new ArrayList<>();
         assertTrue(EffectFamilies.fixedIn(Map.of("zigcontrol", new String[] {" fixed ", "Loud"}), unknown::add),

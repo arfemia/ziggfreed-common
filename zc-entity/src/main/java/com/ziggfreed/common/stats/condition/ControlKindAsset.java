@@ -52,6 +52,7 @@ public final class ControlKindAsset implements JsonAssetWithMap<String, DefaultA
     @Nullable protected Boolean shrinks;
     @Nullable protected Boolean ramps;
     @Nullable protected Double rampAmount;
+    @Nullable protected Double perHitRampAmount;
     @Nullable protected Double maxSeconds;
     @Nullable protected String onBossOrElite;
 
@@ -89,6 +90,13 @@ public final class ControlKindAsset implements JsonAssetWithMap<String, DefaultA
                     (a, v) -> a.rampAmount = v, a -> a.rampAmount, (a, p) -> a.rampAmount = p.rampAmount)
             .documentation("The Immunity one landing of this kind adds, when it Ramps. The Crowd Control settings' "
                     + "RampAmount when unauthored.").add()
+            .appendInherited(new KeyedCodec<>("PerHitRampAmount", Codec.DOUBLE, false),
+                    (a, v) -> a.perHitRampAmount = v, a -> a.perHitRampAmount,
+                    (a, p) -> a.perHitRampAmount = p.perHitRampAmount)
+            .documentation("The Immunity one landing of this kind adds when it lands hit by hit or tick by tick "
+                    + "(a talent's proc on each hit, a zone's pulse), where it Ramps: written once here, so every "
+                    + "such control of the kind changes together. A landing once per cast adds RampAmount. "
+                    + "RampAmount's own when unauthored.").add()
             .appendInherited(new KeyedCodec<>("MaxSeconds", Codec.DOUBLE, false),
                     (a, v) -> a.maxSeconds = v, a -> a.maxSeconds, (a, p) -> a.maxSeconds = p.maxSeconds)
             .metadata(EditorSchema.defaultValue(0.0))
@@ -138,6 +146,13 @@ public final class ControlKindAsset implements JsonAssetWithMap<String, DefaultA
     @Nullable
     public Double rampAmount() {
         return rampAmount == null || !Double.isFinite(rampAmount) ? null : Math.max(0.0, rampAmount);
+    }
+
+    /** The kind's own ramp amount for a landing hit by hit or tick by tick, or null; never below 0. */
+    @Nullable
+    public Double perHitRampAmount() {
+        return perHitRampAmount == null || !Double.isFinite(perHitRampAmount) ? null
+                : Math.max(0.0, perHitRampAmount);
     }
 
     /** The longest one landing lasts, in seconds; 0 for no cap. */

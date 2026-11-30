@@ -342,7 +342,7 @@ public final class GroundZones {
                 inside.put(foe, new Vector3d(at));
             }
             zone.config.attack(foe, zone.owner, buffer);
-            land(zone.rows, foe, Kind.FOE, zone.owner, buffer);
+            land(zone.rows, foe, Kind.FOE, zone.owner, buffer, true);
             if (zone.hideFoes) {
                 AggroControl.forgetTarget(buffer, foe);
             }
@@ -354,11 +354,11 @@ public final class GroundZones {
             Vector3d ownerAt = Nearby.positionOf(store, zone.owner);
             boolean ownerIn = ownerAt != null && ownerAt.distanceSquared(zone.center) <= zone.reach * zone.reach;
             for (Ref<EntityStore> ally : friends) {
-                land(zone.rows, ally, Kind.ALLY, zone.owner, buffer);
+                land(zone.rows, ally, Kind.ALLY, zone.owner, buffer, true);
                 hideAlly(zone, ally, store, buffer);
             }
             if (ownerIn) {
-                land(zone.rows, zone.owner, Kind.OWNER, zone.owner, buffer);
+                land(zone.rows, zone.owner, Kind.OWNER, zone.owner, buffer, true);
                 hideAlly(zone, zone.owner, store, buffer);
             }
         }
@@ -470,7 +470,7 @@ public final class GroundZones {
                     DamageSystems.executeDamage(foe, buffer, new Damage(new Damage.EntitySource(owner),
                             cause, (float) blast.damage()));
                 }
-                land(blast.rows(), foe, Kind.FOE, owner, buffer);
+                land(blast.rows(), foe, Kind.FOE, owner, buffer, false);
             }
         }
         if (blast.particles() != null) {
@@ -500,7 +500,7 @@ public final class GroundZones {
 
     /** Put each row reaching a {@code kind} on {@code target}: a control on a foe through the one landing. */
     private static void land(@Nonnull List<LiveRow> rows, @Nonnull Ref<EntityStore> target, @Nonnull Kind kind,
-            @Nonnull Ref<EntityStore> owner, @Nonnull CommandBuffer<EntityStore> buffer) {
+            @Nonnull Ref<EntityStore> owner, @Nonnull CommandBuffer<EntityStore> buffer, boolean pulse) {
         for (LiveRow live : rows) {
             GroundZoneAsset.Row row = live.row();
             boolean reaches = switch (kind) {
@@ -528,6 +528,7 @@ public final class GroundZones {
                         .talent(control == null || control.byTalent())
                         .overlap(overlap)
                         .shrinks(control == null ? null : control.diminish())
+                        .perHit(pulse)
                         .ramp(ramp == null ? null : ControlLanding.Amount.of(ramp)));
             } else {
                 EffectDurations.landOwned(buffer, target, id, seconds, overlap, owner);

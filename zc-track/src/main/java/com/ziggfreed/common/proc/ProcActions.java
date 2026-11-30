@@ -636,11 +636,13 @@ final class ProcActions {
             boolean byTalent) {
         Boolean spare = control == null ? null : control.writtenSpareBossOrElite();
         Double ramp = control == null ? null : control.writtenRamp();
+        Boolean perHit = control == null ? null : control.writtenPerHit();
         return ControlLanding.Landing.effect(effectId, ControlLanding.Amount.of(seconds))
                 .by(moment.holder())
                 .talent(spare != null ? spare : byTalent)
                 .overlap(overlap)
                 .shrinks(control == null ? null : control.writtenDiminish())
+                .perHit(perHit != null ? perHit : moment.trigger().struck())
                 .ramp(ramp == null ? null : ControlLanding.Amount.of(ramp));
     }
 

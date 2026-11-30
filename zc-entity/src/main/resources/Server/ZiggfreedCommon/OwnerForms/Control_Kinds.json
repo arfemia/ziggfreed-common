@@ -40,6 +40,14 @@
           "Max": 100
         },
         {
+          "Path": "PerHitRampAmount",
+          "Kind": "Number",
+          "Label": "ziggfreedcommon.control.form.kinds.perhit",
+          "Hint": "ziggfreedcommon.control.form.kinds.perhit.hint",
+          "Min": 0,
+          "Max": 100
+        },
+        {
           "Path": "MaxSeconds",
           "Kind": "Number",
           "Label": "ziggfreedcommon.control.form.kinds.max",

@@ -1525,6 +1525,7 @@ public final class ProcAction {
         @Nullable protected Double ramp;
         @Nullable protected Boolean diminish;
         @Nullable protected Boolean spareBossOrElite;
+        @Nullable protected Boolean perHit;
 
         public static final BuilderCodec<Control> CODEC = BuilderCodec.builder(Control.class, Control::new)
                 .appendInherited(new KeyedCodec<>("Ramp", Codec.DOUBLE, false),
@@ -1538,6 +1539,14 @@ public final class ProcAction {
                         + "already carries, so it is shorter each time on a foe held again soon. False: its full "
                         + "time. The kind's own when unauthored (shorter on repeat for Stun, Hold and Slow as "
                         + "shipped).").add()
+                .appendInherited(new KeyedCodec<>("PerHit", Codec.BOOLEAN, false),
+                        (o, v) -> o.perHit = v, o -> o.perHit, (o, p) -> o.perHit = p.perHit)
+                .documentation("True: the control lands hit by hit or beat by beat, so it adds its kind's "
+                        + "PerHitRampAmount (the Control Kinds screen: a Slow adds less than a stun) where the kind "
+                        + "writes one. False: it lands once per move and adds the kind's usual amount. When "
+                        + "unauthored, true for a proc that fires on a hit (any trigger that carries a hit), "
+                        + "false for the rest. Write it only for a beat that is no hit (an effect running out "
+                        + "every second).").add()
                 .appendInherited(new KeyedCodec<>("SpareBossOrElite", Codec.BOOLEAN, false),
                         (o, v) -> o.spareBossOrElite = v, o -> o.spareBossOrElite,
                         (o, p) -> o.spareBossOrElite = p.spareBossOrElite)
@@ -1555,6 +1564,12 @@ public final class ProcAction {
         @Nullable
         public Boolean writtenSpareBossOrElite() {
             return spareBossOrElite;
+        }
+
+        /** {@code PerHit} as written, or null for the trigger's own (a hit moment lands hit by hit). */
+        @Nullable
+        public Boolean writtenPerHit() {
+            return perHit;
         }
 
         /** {@code Ramp} as written (never below 0), or null for the kind's own. */

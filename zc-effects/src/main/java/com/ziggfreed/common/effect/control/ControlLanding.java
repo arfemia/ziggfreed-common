@@ -184,11 +184,12 @@ public final class ControlLanding {
         @Nullable private final Boolean shrinks;
         @Nullable private final Amount ramp;
         @Nonnull private final Tally tally;
+        private final boolean perHit;
 
         private Landing(@Nullable String effectId, boolean stun, boolean stagger, @Nonnull Amount seconds,
                 @Nullable ControlKind kind, @Nullable Ref<EntityStore> source, boolean talent,
                 @Nullable OverlapBehavior overlap, boolean ignoringImmunity, @Nullable Boolean shrinks,
-                @Nullable Amount ramp, @Nonnull Tally tally) {
+                @Nullable Amount ramp, @Nonnull Tally tally, boolean perHit) {
             this.effectId = effectId;
             this.stun = stun;
             this.stagger = stagger;
@@ -201,27 +202,28 @@ public final class ControlLanding {
             this.shrinks = shrinks;
             this.ramp = ramp;
             this.tally = tally;
+            this.perHit = perHit;
         }
 
         /** Put the timed effect {@code effectId} on for {@code seconds}; its kinds are its effect families'. */
         @Nonnull
         public static Landing effect(@Nonnull String effectId, @Nonnull Amount seconds) {
             return new Landing(effectId.trim(), false, false, seconds, null, null, false, null, false, null, null,
-                    Tally.EACH);
+                    Tally.EACH, false);
         }
 
         /** Stun for {@code seconds} ({@link StunControl#stun}): a Stun. */
         @Nonnull
         public static Landing stun(@Nonnull Amount seconds) {
             return new Landing(null, true, false, seconds, ControlKind.STUN, null, false, null, false, null, null,
-                    Tally.EACH);
+                    Tally.EACH, false);
         }
 
         /** Stagger for {@code seconds} ({@link StunControl#stagger}): a Stun to the foe's rules. */
         @Nonnull
         public static Landing stagger(@Nonnull Amount seconds) {
             return new Landing(null, true, true, seconds, ControlKind.STUN, null, false, null, false, null, null,
-                    Tally.EACH);
+                    Tally.EACH, false);
         }
 
         /**
@@ -232,14 +234,14 @@ public final class ControlLanding {
         @Nonnull
         public Landing under(@Nonnull String stunEffectId) {
             return !stun || stagger ? this : new Landing(stunEffectId.trim(), true, false, seconds, kind, source,
-                    talent, overlap, ignoringImmunity, shrinks, ramp, tally);
+                    talent, overlap, ignoringImmunity, shrinks, ramp, tally, perHit);
         }
 
         /** Who cast it: its owner (unless the foe is a boss or an elite) and who hears a refusal. */
         @Nonnull
         public Landing by(@Nullable Ref<EntityStore> caster) {
             return new Landing(effectId, stun, stagger, seconds, kind, caster, talent, overlap, ignoringImmunity,
-                    shrinks, ramp, tally);
+                    shrinks, ramp, tally, perHit);
         }
 
         /**
@@ -249,49 +251,59 @@ public final class ControlLanding {
         @Nonnull
         public Landing talent(boolean byTalent) {
             return new Landing(effectId, stun, stagger, seconds, kind, source, byTalent, overlap, ignoringImmunity,
-                    shrinks, ramp, tally);
+                    shrinks, ramp, tally, perHit);
         }
 
         /** The kind the step names, in place of its effect's families' (null for theirs). */
         @Nonnull
         public Landing kind(@Nullable ControlKind named) {
             return new Landing(effectId, stun, stagger, seconds, named != null ? named : stun ? ControlKind.STUN
-                    : null, source, talent, overlap, ignoringImmunity, shrinks, ramp, tally);
+                    : null, source, talent, overlap, ignoringImmunity, shrinks, ramp, tally, perHit);
         }
 
         /** What a second landing of the effect does while it is on; the effect's own when null. */
         @Nonnull
         public Landing overlap(@Nullable OverlapBehavior behavior) {
             return new Landing(effectId, stun, stagger, seconds, kind, source, talent, behavior, ignoringImmunity,
-                    shrinks, ramp, tally);
+                    shrinks, ramp, tally, perHit);
         }
 
         /** A fight's own control on its boss: no immunity refuses it and none shortens it. */
         @Nonnull
         public Landing ignoringImmunity() {
             return new Landing(effectId, stun, stagger, seconds, kind, source, talent, overlap, true, shrinks, ramp,
-                    tally);
+                    tally, perHit);
         }
 
         /** Whether it is shorter for the foe's Immunity, over its kinds' {@code Shrinks} (null: theirs). */
         @Nonnull
         public Landing shrinks(@Nullable Boolean shrinksOnRepeat) {
             return new Landing(effectId, stun, stagger, seconds, kind, source, talent, overlap, ignoringImmunity,
-                    shrinksOnRepeat, ramp, tally);
+                    shrinksOnRepeat, ramp, tally, perHit);
         }
 
         /** The Immunity a landing adds, over its kinds' ramp (null: theirs; 0 adds none). */
         @Nonnull
         public Landing ramp(@Nullable Amount amount) {
             return new Landing(effectId, stun, stagger, seconds, kind, source, talent, overlap, ignoringImmunity,
-                    shrinks, amount, tally);
+                    shrinks, amount, tally, perHit);
+        }
+
+        /**
+         * Does it land hit by hit or tick by tick (a proc on each hit, a zone's pulse), adding its kinds'
+         * {@code PerHitRampAmount} where one is written (R1222)? False: once per cast, the kind's own amount.
+         */
+        @Nonnull
+        public Landing perHit(boolean hitByHit) {
+            return new Landing(effectId, stun, stagger, seconds, kind, source, talent, overlap, ignoringImmunity,
+                    shrinks, ramp, tally, hitByHit);
         }
 
         /** One cast's record of each foe it holds ({@link Tally}). */
         @Nonnull
         public Landing tally(@Nonnull Tally record) {
             return new Landing(effectId, stun, stagger, seconds, kind, source, talent, overlap, ignoringImmunity,
-                    shrinks, ramp, record);
+                    shrinks, ramp, record, perHit);
         }
     }
 
@@ -326,7 +338,7 @@ public final class ControlLanding {
             // its rank's length and ramp (R672).
             boolean bossOrElite = BossRules.isBossOrElite(accessor, target);
             Ref<EntityStore> owner = bossOrElite ? null : caster;
-            Steps steps = steps(ControlKinds.landing(kinds), EffectFamilies.isFixed(index),
+            Steps steps = steps(ControlKinds.landing(kinds, landing.perHit), EffectFamilies.isFixed(index),
                     ControlKinds.fixedSkipsImmunity(), landing.ignoringImmunity, landing.shrinks,
                     landing.ramp == null ? null : landing.ramp.at(bossOrElite));
             // 2. The foe's immunity.
