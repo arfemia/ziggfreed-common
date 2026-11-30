@@ -224,6 +224,7 @@ public final class TrackPickConfig extends AbstractKeyedAssetConfig<TrackPickAss
     private ModGateFold<TrackPickAsset> composed(@Nonnull ModGateFold<TrackPickAsset> fold) {
         if (generators.isEmpty()) {
             generatorIssues = List.of();
+            locks = Map.of();
             return fold;
         }
         Bases bases = ownerBases(fold);
@@ -247,8 +248,37 @@ public final class TrackPickConfig extends AbstractKeyedAssetConfig<TrackPickAss
         refused.putAll(fold.refused());
         layer.keySet().removeAll(fold.refused().keySet());
         layer.putAll(fold.layer());
+        TrackPickGenerators.Locks laid = TrackPickGenerators.locks(generators.values(), CommerceCatalogs.axisValues());
+        issues.addAll(laid.issues());
+        for (String pickId : laid.byPick().keySet()) {
+            if (!layer.containsKey(pickId) && !refused.containsKey(pickId)) {
+                issues.add(Finding.warning(TrackPicks.DOMAIN, LOCK_ON_NO_PICK, "a track pick generator locks '"
+                        + pickId + "', which no TrackPicks file or generator writes, so the lock gates nothing; "
+                        + "check its IdPattern", pickId));
+            }
+        }
+        locks = laid.byPick();
         generatorIssues = List.copyOf(issues);
         return new ModGateFold<>(fold.store(), layer, refused);
+    }
+
+    /** A generator's {@code Lock} names a pick nobody ships (a WARNING; the pick of a mod not installed says nothing). */
+    public static final String LOCK_ON_NO_PICK = "LOCK_ON_NO_PICK";
+
+    /** The locks the generators lay, by the lower-cased id of the pick each gates, as last expanded. */
+    @Nonnull private volatile Map<String, List<PickLock>> locks = Map.of();
+
+    /**
+     * The locks the generators' {@code Lock} groups lay on {@code pickId} (any case), in generator order; empty for a
+     * pick no generator locks. Read by the pick fold, which hands them to each pick it folds.
+     */
+    @Nonnull
+    public List<PickLock> locksOf(@Nullable String pickId) {
+        if (pickId == null) {
+            return List.of();
+        }
+        List<PickLock> laid = locks.get(pickId.trim().toLowerCase(Locale.ROOT));
+        return laid == null ? List.of() : laid;
     }
 
     /**

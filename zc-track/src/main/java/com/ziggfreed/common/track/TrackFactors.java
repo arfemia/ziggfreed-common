@@ -38,6 +38,9 @@ import com.ziggfreed.common.track.stance.TrackStanceConfig;
  *       lives: a pick in a stance ({@code Stance}) only while its face is held, every other pick exactly as taken.</li>
  *   <li>{@value #PICK_OWNED} (the same Param): the same count owned for good, a pick in a stance counted whether its
  *       face is held or not.</li>
+ *   <li>{@value #PICK_LIVE} (the same Param): 1 while that pick is live on this server (switched on, its lineage live,
+ *       its track switched on), else 0; no player is asked, so content tied to a pick (a task that opens it) is
+ *       offered only while the pick exists.</li>
  *   <li>{@value #PICKS_TAKEN} (Param a pick id pattern, {@code *} matching any run of characters:
  *       {@code Your_*_Rank}): the owned count summed over every pick or option whose id matches, on every track the
  *       player climbs ({@code PickService.takenMatching}): ranks of a family bought anywhere, or any of a set of steps
@@ -76,6 +79,8 @@ public final class TrackFactors {
 
     public static final String PICKS_TAKEN = "ziggfreedcommon:track_picks_taken";
 
+    public static final String PICK_LIVE = "ziggfreedcommon:track_pick_live";
+
     public static final String STANCE = "ziggfreedcommon:track_stance";
 
     public static final String STANCE_SLOTS = "ziggfreedcommon:track_stance_slots";
@@ -88,10 +93,12 @@ public final class TrackFactors {
     private TrackFactors() {
     }
 
-    /** Claim the ten ids process-wide and word their lock lines. Once, at library setup. */
+    /** Claim the eleven ids process-wide and word their lock lines. Once, at library setup. */
     public static void contribute() {
         FactorContributions.register(PICK, OWNER, TrackFactors::pick);
         FactorNames.registerParamNamer(PICK, TrackFactors::pickLockName);
+        FactorContributions.register(PICK_LIVE, OWNER, TrackFactors::pickLive);
+        FactorNames.registerParamNamer(PICK_LIVE, TrackFactors::pickLockName);
         FactorContributions.register(PICK_OWNED, OWNER, TrackFactors::pickOwned);
         FactorNames.registerParamNamer(PICK_OWNED, TrackFactors::pickLockName);
         FactorContributions.register(PICKS_TAKEN, OWNER, TrackFactors::picksTaken);
@@ -146,6 +153,21 @@ public final class TrackFactors {
         TrackReading reading = reading(ctx, parts[0]);
         return reading == null ? null : (double) TrackPicks.liveCount(TrackPicks.onTrack(reading.def().id()),
                 reading.record().picks(), parts[1], Stances.counts(playerOf(ctx.store(), ctx.subject())));
+    }
+
+    /**
+     * Whether the pick {@code <Track>/<Id>} names is live on this server: 1 while it folds on that switched-on track
+     * (its own file and every pick up its {@code Parent} chain switched on), 0 while it does not (switched off, an
+     * unknown id, a track switched off), null for a Param of another shape. A server reading: no player is asked.
+     */
+    @Nullable
+    static Double pickLive(@Nonnull FactorContext ctx) {
+        String[] parts = split(ctx.param());
+        if (parts == null) {
+            return null;
+        }
+        TrackPicks.PickDef pick = TrackPicks.pick(parts[1]);
+        return pick != null && pick.trackId().equals(TrackKey.normalize(parts[0])) ? 1.0 : 0.0;
     }
 
     /**

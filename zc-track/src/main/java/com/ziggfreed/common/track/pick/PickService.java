@@ -1809,8 +1809,9 @@ public final class PickService {
     }
 
     /**
-     * Does {@code pick} meet what it asks on {@code state}: its live Requires, asked of {@code query}'s player
-     * ({@link Status#LOCKED}; not asked without one), then its prerequisites ({@link Status#NEEDS_PREREQUISITE}).
+     * Does {@code pick} meet what it asks on {@code state}: its live Requires and every lock a pick generator lays on
+     * it ({@link TrackPicks.PickDef#locks}), asked of {@code query}'s player ({@link Status#LOCKED}; not asked without
+     * one), then its prerequisites ({@link Status#NEEDS_PREREQUISITE}).
      */
     @Nonnull
     private static Status gates(@Nonnull TrackPicks.PickDef pick, @Nonnull PickState state,
@@ -1818,6 +1819,11 @@ public final class PickService {
         GateSpec requires = pick.asset().liveRequires();
         if (requires != null && query != null && !StoreGates.passes(requires, query)) {
             return Status.LOCKED;
+        }
+        for (PickLock lock : pick.locks()) {
+            if (lock.holds(query)) {
+                return Status.LOCKED;
+            }
         }
         for (String needed : pick.asset().prerequisites()) {
             if (state.count(needed) < 1) {

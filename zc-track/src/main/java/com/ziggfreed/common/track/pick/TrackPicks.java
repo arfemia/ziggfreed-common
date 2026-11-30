@@ -157,6 +157,8 @@ public final class TrackPicks {
         @Nonnull private final List<GroupDef> groups;
         /** The other faces of this pick's choice node on any track, set once by the fold before it is published. */
         @Nonnull private List<String> otherFaces = List.of();
+        /** The locks pick generators lay on this pick, set once by the fold before it is published. */
+        @Nonnull private List<PickLock> locks = List.of();
 
         PickDef(@Nonnull TrackPickAsset asset, @Nonnull String id, @Nonnull String trackId,
                 @Nullable String categoryId, @Nonnull List<GroupDef> groups) {
@@ -175,6 +177,15 @@ public final class TrackPicks {
         @Nonnull
         public List<String> otherFaces() {
             return otherFaces;
+        }
+
+        /**
+         * The gates pick generators lay on this pick ({@code TrackPickGeneratorAsset}'s {@code Lock}), each asked
+         * beside its own {@code Requires} before a take: empty for a pick no generator locks.
+         */
+        @Nonnull
+        public List<PickLock> locks() {
+            return locks;
         }
 
         /** How many times this pick's cost was paid on {@code state}: each slot made for a choice, each take else. */
@@ -358,6 +369,7 @@ public final class TrackPicks {
                     local = fold(TrackPickConfig.getInstance().all(),
                             id -> PickOptionConfig.getInstance().resolve(id),
                             id -> TrackConfig.getInstance().live(id));
+                    lockAll(local, TrackPickConfig.getInstance()::locksOf);
                     folded = local;
                 }
             }
@@ -440,6 +452,18 @@ public final class TrackPicks {
         });
         linkFaces(frozen);
         return new Folded(Collections.unmodifiableMap(frozen), Collections.unmodifiableMap(byId), List.copyOf(issues));
+    }
+
+    /**
+     * Hand each pick of {@code folded} the locks {@code locksOf} answers for its id (the pick generators' {@code Lock}
+     * groups, {@link TrackPickConfig#locksOf}), before the fold is published. A test folding its own picks passes its
+     * own answer.
+     */
+    public static void lockAll(@Nonnull Folded folded, @Nonnull Function<String, List<PickLock>> locksOf) {
+        for (PickDef pick : folded.byId().values()) {
+            List<PickLock> laid = locksOf.apply(pick.id());
+            pick.locks = laid == null ? List.of() : List.copyOf(laid);
+        }
     }
 
     /**

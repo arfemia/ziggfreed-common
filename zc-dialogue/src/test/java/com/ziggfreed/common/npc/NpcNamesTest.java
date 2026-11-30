@@ -87,6 +87,20 @@ class NpcNamesTest {
         }
 
         @Test
+        void aStandInThatAnswersForACharacterNeverLendsItItsOwnName() {
+            // The stand-in sorts first by id and aliases the character; the character's own standing must still win.
+            loadPlacements(roled("a_stand_in", "Plain_Trainer", null, "weapons_trainer"),
+                    roled("weapons_trainer", "Weapons_Trainer", null));
+            NpcNames.cacheForTests("Plain_Trainer", "npcs.Plain_Trainer.name");
+            NpcNames.cacheForTests("Weapons_Trainer", "npcs.Weapons_Trainer.name");
+
+            assertEquals("npcs.Weapons_Trainer.name", NpcNames.nameKeyFor("weapons_trainer"),
+                    "an alias is what a stand-in answers to, never what the character it stands in for is called");
+            assertEquals("npcs.Plain_Trainer.name", NpcNames.nameKeyFor("Plain_Trainer"),
+                    "and the stand-in, the character its role is, keeps its own name");
+        }
+
+        @Test
         void aPlacementIsAskedBeforeTheRoleConvention() {
             loadPlacements(roled("shrine", "Sage_Orenna", "wandering_sage"));
             NpcNames.cacheForTests("Sage_Orenna", "npcs.Sage_Orenna.name");

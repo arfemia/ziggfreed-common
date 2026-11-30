@@ -10,14 +10,19 @@ import java.util.UUID;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.server.core.Message;
+import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.commerce.page.CommerceChips;
+import com.ziggfreed.common.factor.FactorContext;
 import com.ziggfreed.common.grant.Grant;
 import com.ziggfreed.common.i18n.Msg;
+import com.ziggfreed.common.inventory.PlayerAccess;
 import com.ziggfreed.common.loot.claim.ClaimStore;
 import com.ziggfreed.common.loot.reward.RewardChip;
 import com.ziggfreed.common.loot.reward.RewardChips;
 import com.ziggfreed.common.loot.reward.RewardSpec;
+import com.ziggfreed.common.progress.gate.GateQuery;
 import com.ziggfreed.common.track.PickState;
 import com.ziggfreed.common.track.TrackDef;
 import com.ziggfreed.common.track.TrackKey;
@@ -28,6 +33,7 @@ import com.ziggfreed.common.track.TrackText;
 import com.ziggfreed.common.track.asset.TrackAsset;
 import com.ziggfreed.common.track.asset.TrackCategoryAsset;
 import com.ziggfreed.common.track.asset.TrackCategoryConfig;
+import com.ziggfreed.common.track.pick.PickLock;
 import com.ziggfreed.common.track.pick.PickService;
 import com.ziggfreed.common.track.pick.PickTrainers;
 import com.ziggfreed.common.track.pick.TrackPickAsset;
@@ -61,6 +67,7 @@ record TrackPageRead(@Nonnull TrackDef def, @Nullable TrackTree.View tree, int l
         @Nonnull List<UnlockStep> unlocks, @Nonnull List<TrainerStep> trainers, boolean canUndo,
         boolean offersRespec, int respecClears, @Nullable Message respecPrice, @Nonnull List<String> plan,
         int remembered, @Nonnull PickService.Loadouts loadouts, long reachedAt) {
+        int remembered, @Nonnull PickService.Loadouts loadouts, @Nonnull Map<String, List<LockLine>> locks) {
 
     TrackPageRead {
         takes = List.copyOf(takes);
@@ -72,6 +79,10 @@ record TrackPageRead(@Nonnull TrackDef def, @Nullable TrackTree.View tree, int l
     }
 
     /** A read with no time on record for the level the climb stands at. */
+        locks = locks == null ? Map.of() : Map.copyOf(locks);
+    }
+
+    /** A read whose tree's picks carry no lock a generator laid. */
     TrackPageRead(@Nonnull TrackDef def, @Nullable TrackTree.View tree, int level, int pickLevel, int best,
             long value, int prestige, int earned, int spent, int left, @Nonnull List<String> takes,
             @Nonnull List<UnlockStep> unlocks, @Nonnull List<TrainerStep> trainers, boolean canUndo,
@@ -79,6 +90,21 @@ record TrackPageRead(@Nonnull TrackDef def, @Nullable TrackTree.View tree, int l
             int remembered, @Nonnull PickService.Loadouts loadouts) {
         this(def, tree, level, pickLevel, best, value, prestige, earned, spent, left, takes, unlocks, trainers, canUndo,
                 offersRespec, respecClears, respecPrice, plan, remembered, loadouts, 0L);
+                offersRespec, respecClears, respecPrice, plan, remembered, loadouts, Map.of());
+    }
+
+    /**
+     * One lock a pick generator laid on a pick of the tree ({@code PickLock}), as the player stands: the line it shows
+     * and whether the player meets it now.
+     */
+    record LockLine(@Nonnull Message line, boolean met) {
+    }
+
+    /** The locks on {@code pickId}'s node that show a line, in order; empty for none. */
+    @Nonnull
+    List<LockLine> locksOf(@Nonnull String pickId) {
+        List<LockLine> laid = locks.get(TrackKey.normalize(pickId));
+        return laid == null ? List.of() : laid;
     }
 
     /** A read with no plan, nothing remembered and no saved build. */
@@ -96,6 +122,7 @@ record TrackPageRead(@Nonnull TrackDef def, @Nullable TrackTree.View tree, int l
         return new TrackPageRead(def, tree, level, pickLevel, best, value, prestige, earned, spent, left, takes,
                 unlocks, trainers, canUndo, offersRespec, respecClears, respecPrice, next, remembered, loadouts,
                 reachedAt);
+                unlocks, trainers, canUndo, offersRespec, respecClears, respecPrice, next, remembered, loadouts, locks);
     }
 
     /** The places still to take of {@code pickId} in the plan, each its place's number (1 first). */
@@ -345,6 +372,34 @@ record TrackPageRead(@Nonnull TrackDef def, @Nullable TrackTree.View tree, int l
                 PickService.canUndo(player), offersRespec, clears, respecPrice, record.picks().planLeft(),
                 record.picks().rememberedTakes().size(), PickService.loadouts(player, def.id()),
                 record.reached().at(reading.level()));
+                locks(player, def.id()));
+    }
+
+    /**
+     * The locks pick generators laid on {@code trackId}'s picks that word a line, each read for {@code player} now
+     * (by lower-cased pick id); empty when the player is not live here or no pick carries one.
+     */
+    @Nonnull
+    private static Map<String, List<LockLine>> locks(@Nonnull UUID player, @Nonnull String trackId) {
+        Map<String, List<LockLine>> out = new HashMap<>();
+        GateQuery query = null;
+        for (TrackPicks.PickDef pick : TrackPicks.onTrack(trackId)) {
+            for (PickLock lock : pick.locks()) {
+                Message line = lock.line();
+                if (line == null) {
+                    continue;
+                }
+                if (query == null) {
+                    Ref<EntityStore> ref = PlayerAccess.liveRef(player);
+                    if (ref == null) {
+                        return Map.of();
+                    }
+                    query = GateQuery.of(FactorContext.about(ref.getStore(), ref));
+                }
+                out.computeIfAbsent(pick.id(), k -> new ArrayList<>()).add(new LockLine(line, !lock.holds(query)));
+            }
+        }
+        return out;
     }
 
     /**

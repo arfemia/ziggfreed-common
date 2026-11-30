@@ -64,6 +64,7 @@ public final class TrackPickGeneratorAsset
     @Nullable private String idPattern;
     @Nullable private GeneratorAxisAsset[] forEach;
     @Nullable private JsonElement child;
+    @Nullable private JsonElement lock;
 
     public static final AssetBuilderCodec<String, TrackPickGeneratorAsset> CODEC = AssetBuilderCodec.builder(
                     TrackPickGeneratorAsset.class,
@@ -98,6 +99,16 @@ public final class TrackPickGeneratorAsset
                     (a, v) -> a.child = v, a -> a.child, (a, p) -> a.child = p.child)
             .documentation("The pick body to write for each combination: a partial pick file in the same shape as "
                     + "a hand-written one, with {token} placeholders wherever the rows differ.").add()
+            .appendInherited(new KeyedCodec<>("Lock", JsonTreeCodec.object(), false),
+                    (a, v) -> a.lock = v, a -> a.lock, (a, p) -> a.lock = p.lock)
+            .documentation("A gate to lay on a pick this generator does not write: for each combination, the pick "
+                    + "IdPattern names (a hand-written or generated pick of that id) also asks this Requires before "
+                    + "it may be taken, and while it is not met the pick shows this TextKey's line, filled from "
+                    + "TextArgs (@key: a lang key's line, @item: an item's name, @num: a number), in place of the "
+                    + "general one. Written { \"Requires\": { ... }, \"TextKey\": \"yourmod.lock.line\", "
+                    + "\"TextArgs\": [ \"@key:yourmod.npc.{Giver}\" ] }, with {token} placeholders like Child. Leave "
+                    + "Child out to only lock; write both to write a pick and lock it. One row of a roster can so "
+                    + "open a pick with a task it sets, the pick's own file untouched.").add()
             .build();
 
     public TrackPickGeneratorAsset() {
@@ -147,5 +158,11 @@ public final class TrackPickGeneratorAsset
     @Nullable
     public JsonObject getChild() {
         return child != null && child.isJsonObject() ? child.getAsJsonObject() : null;
+    }
+
+    /** The authored lock body ({@code Requires}, {@code TextKey}, {@code TextArgs}), or null when it locks nothing. */
+    @Nullable
+    public JsonObject getLock() {
+        return lock != null && lock.isJsonObject() ? lock.getAsJsonObject() : null;
     }
 }

@@ -681,6 +681,13 @@ final class TreePagePlan {
         }
         if (node.status() == Status.LOCKED && (specificLock(node) != null || row == null || row.open())) {
             lines.add(ticked(lockLine(node), false));
+        boolean lockHolds = false;
+        for (TrackPageRead.LockLine lock : read.locksOf(node.pickId())) {
+            lines.add(ticked(lock.line(), lock.met()));
+            lockHolds |= !lock.met();
+        }
+        if (node.status() == Status.LOCKED && (row == null || row.open()) && !lockHolds) {
+            lines.add(ticked(TreeText.line("need.other"), false));
         }
         List<DetailLine> price = lookup.priceLines(node.pickId(), node.taken());
         if (node.cost() <= 0) {
@@ -781,6 +788,13 @@ final class TreePagePlan {
         }
         if (status == Status.LOCKED && row != null && !row.open() && node.branch() != null) {
             return TreeText.line("refused.row", lookup.branchName(read.def().asset(), node.branch()), row.missing());
+        }
+        if (status == Status.LOCKED) {
+            for (TrackPageRead.LockLine lock : read.locksOf(node.pickId())) {
+                if (!lock.met()) {
+                    return lock.line();
+                }
+            }
         }
         if (status == Status.NODE_TAKEN && !node.heldFaces().isEmpty()) {
             String face = node.heldFaces().get(0);

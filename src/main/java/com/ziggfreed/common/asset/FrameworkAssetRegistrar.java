@@ -217,6 +217,7 @@ import com.ziggfreed.common.track.pick.PickOptionConfig;
 import com.ziggfreed.common.track.pick.TrackPickAsset;
 import com.ziggfreed.common.track.pick.TrackPickConfig;
 import com.ziggfreed.common.track.pick.TrackPickGeneratorAsset;
+import com.ziggfreed.common.track.pick.TrackPickGenerators;
 import com.ziggfreed.common.track.pick.TrackPickOwnerLayers;
 import com.ziggfreed.common.track.pick.TrackPickRespecAsset;
 import com.ziggfreed.common.track.pick.TrackPickRespecConfig;
@@ -997,10 +998,13 @@ public final class FrameworkAssetRegistrar {
                 });
         GeneratorRows.onRefold(QuestGeneratorAsset.class, ProgressionDefaults::republishAssetContent);
         GeneratorRows.onRefold(ShopEntryGeneratorAsset.class, CommerceCatalogs::refreshShops);
-        GeneratorRows.onRefold(TrackPickGeneratorAsset.class, () -> {
+        Runnable pickRefold = () -> {
             TrackPickConfig.getInstance().mergeGenerators(TrackPickConfig.getInstance().generators());
             TrackPickOwnerLayers.reload();
-        });
+        };
+        GeneratorRows.onRefold(TrackPickGeneratorAsset.class, pickRefold);
+        // A generator's Lock walks its rows as its own spec: a move of them lays the locks again with the picks.
+        GeneratorRows.onRefold(TrackPickGenerators.LockSpec.class, pickRefold);
         GeneratorRows.onRefold(TrackSourceGeneratorAsset.class, () -> {
             TrackSourceConfig.getInstance().mergeGenerators(TrackSourceConfig.getInstance().generators());
             TrackSourceOwnerLayers.reload();
