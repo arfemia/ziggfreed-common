@@ -23,6 +23,7 @@ import com.ziggfreed.common.track.source.HarvestPayload;
 import com.ziggfreed.common.track.source.SpotPayload;
 import com.ziggfreed.common.track.source.TrackSources;
 import com.ziggfreed.common.track.source.VictimPayload;
+import com.ziggfreed.common.track.source.ZigCreatureReleasedEvent;
 import com.ziggfreed.common.world.gather.ZigGatherShapeDoneEvent;
 import com.ziggfreed.common.world.growth.ZigFarmBlockReadyEvent;
 
@@ -229,6 +230,41 @@ final class ProcMoments implements MomentListener {
                     event.blockId(), event.position()));
         } catch (Throwable t) {
             Procs.failed("a farming block come ready", t);
+        }
+    }
+
+    /**
+     * A player set free a creature an item stands up (zc-track's {@code ZigCreatureReleasedEvent}: one born into the
+     * world, or one let go with no body by a {@code TakeHeld} release): a Release moment for that player while they
+     * stand in that world, about the creature (its role what a proc's {@code Match} reads, the creature its target,
+     * none for a release with no body), at the block it stood up in or was let go at. Nothing for a player who is
+     * offline or in another world. World thread. Never throws.
+     */
+    static void onCreatureReleased(@Nonnull ZigCreatureReleasedEvent event) {
+        try {
+            if (!Procs.listens(ProcTrigger.RELEASE)) {
+                return;
+            }
+            PlayerRef player = Universe.get().getPlayer(event.playerId());
+            World world = event.world();
+            if (player == null || world.getWorldConfig() == null
+                    || !world.getWorldConfig().getUuid().equals(player.getWorldUuid())) {
+                return;
+            }
+            Ref<EntityStore> ref = player.getReference();
+            if (ref == null || !ref.isValid()) {
+                return;
+            }
+            // A creature let go with no body (a TakeHeld release) names none: the moment is about its role alone.
+            Ref<EntityStore> creature = event.creatureId() == null ? null
+                    : ref.getStore().getExternalData().getRefFromUUID(event.creatureId());
+            Vector3i spot = new Vector3i((int) Math.floor(event.position().x), (int) Math.floor(event.position().y),
+                    (int) Math.floor(event.position().z));
+            Procs.fire(new ProcMoment(ProcTrigger.RELEASE, ref.getStore(), null, ref,
+                    creature != null && creature.isValid() ? creature : null, null, 1.0, null, null, null, null,
+                    0.0, null, null, null, event.roleId(), spot));
+        } catch (Throwable t) {
+            Procs.failed("a creature stood up from an item", t);
         }
     }
 

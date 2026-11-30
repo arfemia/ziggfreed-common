@@ -311,6 +311,11 @@ public final class ProcValidator {
                 out.add(Finding.error(DOMAIN, UNKNOWN_INTERACTION, "proc '" + id + "' runs the RootInteraction '"
                         + run.interaction() + "', which this server does not have", id));
             }
+            ProcAction.TakeHeld take = action.takeHeld();
+            if (take != null && take.then() != null && !known.interaction().test(take.then())) {
+                out.add(Finding.error(DOMAIN, UNKNOWN_INTERACTION, "proc '" + id + "' runs the RootInteraction '"
+                        + take.then() + "' once its TakeHeld lands, which this server does not have", id));
+            }
             ProcAction.CounterChange counter = action.counter();
             if (counter != null && !liveCounter(counter.of(), counters)) {
                 out.add(Finding.error(DOMAIN, UNKNOWN_COUNTER, "proc '" + id + "' changes the counter '"
@@ -479,6 +484,7 @@ public final class ProcValidator {
         return trigger == ProcTrigger.BLOCK_BREAK || trigger == ProcTrigger.HARVEST || trigger == ProcTrigger.CONSUME
                 || trigger == ProcTrigger.KILL || trigger == ProcTrigger.SHAPE_DONE || trigger == ProcTrigger.RIPENED
                 || trigger == ProcTrigger.BONUS_FIND;
+                || trigger == ProcTrigger.RELEASE;
     }
 
     /**

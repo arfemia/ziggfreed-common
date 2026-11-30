@@ -8,9 +8,10 @@ import com.ziggfreed.common.effect.sync.StatEffectSync;
 /**
  * Registers the movement pass ({@link MovementReconciler}): its channel on the one stat-to-effect pass, which keeps
  * every living carrier's speed and knockback effects in step with its {@code MoveSpeed} and {@code KnockbackResist}
- * stats; and the thrown projectile's speed ({@link ThrowSpeeds}), which a thrower's {@code ThrowSpeed} stat raises.
- * Registration only. Nothing to wire for a consumer: a server running the library alone gets the stats' speed,
- * knockback and throw, and a consumer only raises the stats.
+ * stats; the thrown projectile's speed ({@link ThrowSpeeds}), which a thrower's {@code ThrowSpeed} stat raises; and a
+ * player's climbing speed ({@link ClimbSpeeds}), which their {@code ClimbSpeed} stat raises. Registration only. Nothing
+ * to wire for a consumer: a server running the library alone gets the stats' speed, knockback, throw and climb, and a
+ * consumer only raises the stats.
  */
 public final class MovementBootstrap {
 
@@ -22,5 +23,6 @@ public final class MovementBootstrap {
         StatEffectSync.register(MovementReconciler.CHANNEL);
         plugin.getEntityStoreRegistry().registerSystem(new ThrowSpeeds.Launched());
         plugin.getEntityStoreRegistry().registerSystem(new ThrowSpeeds.Speeding());
+        plugin.getEntityStoreRegistry().registerSystem(new ClimbSpeeds.Climbing());
     }
 }

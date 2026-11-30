@@ -87,6 +87,7 @@ public final class ProcAction {
     @Nullable protected Catch catchGroup;
     @Nullable protected Boolean breakOwnGuard;
     @Nullable protected Recall recall;
+    @Nullable protected TakeHeld takeHeld;
 
     public static final BuilderCodec<ProcAction> CODEC = BuilderCodec.builder(ProcAction.class, ProcAction::new)
             .appendInherited(new KeyedCodec<>("Area", Area.CODEC, false),
@@ -283,6 +284,13 @@ public final class ProcAction {
                     + "ZigRecall, run in place). A recall that is refused (no such mark, or the holder fights) did "
                     + "nothing, so the proc stamps none of its waits: a refused step never burns a cooldown. "
                     + "Runs once for the entry.").add()
+            .appendInherited(new KeyedCodec<>("TakeHeld", TakeHeld.CODEC, false),
+                    (o, v) -> o.takeHeld = v, o -> o.takeHeld, (o, p) -> o.takeHeld = p.takeHeld)
+            .documentation("Take some of the stack in the holder's hand (a player's): Count of it, all or nothing, "
+                    + "and only while the hand still holds what the moment saw. With Release, the item taken sets "
+                    + "free the creature its own spawn step stands up (a live fish its fish): the Release moment "
+                    + "fires for that role, with no creature born. Then runs a RootInteraction on the holder only "
+                    + "once the take landed, so a pay never comes without the take. Runs once for the entry.").add()
             .build();
 
     public ProcAction() {
@@ -440,6 +448,7 @@ public final class ProcAction {
     @Nullable public RerollBonus rerollBonus() { return rerollBonus; }
     @Nullable public Catch catchGroup() { return catchGroup; }
     public boolean breakOwnGuard() { return Boolean.TRUE.equals(breakOwnGuard); }
+    @Nullable public TakeHeld takeHeld() { return takeHeld; }
 
     /** Does it name no group at all (an Area alone does nothing)? */
     public boolean isEmpty() {
@@ -501,6 +510,65 @@ public final class ProcAction {
 
         public boolean inCombat() {
             return Boolean.TRUE.equals(inCombat);
+                && rerollBonus == null && catchGroup == null && !breakOwnGuard() && takeHeld == null;
+    }
+
+    /**
+     * The TakeHeld group: some of the stack in a player holder's hand taken ({@code HeldTakes}), {@code Count} of it
+     * (1 to {@link #MAX_COUNT}), all or nothing, and only while the hand still holds the item the moment saw, so a
+     * hotbar turned in between takes nothing. With {@code Release} the item taken sets free the creature its own spawn
+     * step stands up (zc-track's {@code ZigCreatureReleasedEvent} with no body, its role what a {@code Release} proc
+     * matches), and an item that stands up none is refused, nothing taken. {@code Then} names a RootInteraction run on
+     * the holder only once the take landed: a later entry of the same proc runs whether or not it did, so a pay that
+     * must never come without the take rides here.
+     */
+    public static final class TakeHeld {
+
+        /** The most one take removes, whatever a file writes. */
+        public static final int MAX_COUNT = 64;
+
+        @Nullable protected Integer count;
+        @Nullable protected Boolean release;
+        @Nullable protected String then;
+
+        public static final BuilderCodec<TakeHeld> CODEC = BuilderCodec.builder(TakeHeld.class, TakeHeld::new)
+                .appendInherited(new KeyedCodec<>("Count", Codec.INTEGER, false),
+                        (o, v) -> o.count = v, o -> o.count, (o, p) -> o.count = p.count)
+                .metadata(EditorSchema.defaultValue(1))
+                .documentation("How many of the held stack to take, all or nothing (a hand holding fewer gives none), "
+                        + "held to 1 to 64. 1 when unauthored.").add()
+                .appendInherited(new KeyedCodec<>("Release", Codec.BOOLEAN, false),
+                        (o, v) -> o.release = v, o -> o.release, (o, p) -> o.release = p.release)
+                .metadata(EditorSchema.defaultValue(false))
+                .documentation("True: the item taken sets free the creature its own spawn step stands up (a live "
+                        + "fish its fish, read off the item's SpawnNPC_Entity variable): the Release moment fires for "
+                        + "that role, with no creature born, and an item that stands up none is refused, nothing "
+                        + "taken. False when unauthored.").add()
+                .appendInherited(new KeyedCodec<>("Then", Codec.STRING, false),
+                        (o, v) -> o.then = v, o -> o.then, (o, p) -> o.then = p.then)
+                .metadata(EditorSchema.assetRef(RootInteraction.class))
+                .documentation("A RootInteraction run on the holder only once the take landed (a pay, a splash), "
+                        + "never when it was refused; one this server lacks refuses the take, and one that cannot "
+                        + "start hands what was taken back. None when unauthored.").add()
+                .build();
+
+        public TakeHeld() {
+        }
+
+        /** How many to take: {@code Count} held to 1 to {@link #MAX_COUNT}, 1 when unwritten. */
+        public int count() {
+            return count == null ? 1 : Math.max(1, Math.min(MAX_COUNT, count));
+        }
+
+        /** Does the item taken set its creature free? False unless {@code Release} is written true. */
+        public boolean releases() {
+            return Boolean.TRUE.equals(release);
+        }
+
+        /** The RootInteraction run once the take landed, or null. */
+        @Nullable
+        public String then() {
+            return then == null || then.isBlank() ? null : then.trim();
         }
     }
 

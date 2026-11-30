@@ -31,6 +31,7 @@ import com.ziggfreed.common.loot.LootableConfig;
 import com.ziggfreed.common.loot.trigger.BonusRowConfig;
 import com.ziggfreed.common.npc.placement.asset.NpcPlacementConfig;
 import com.ziggfreed.common.objectives.title.MarkConfig;
+import com.ziggfreed.common.playerstats.asset.StatConfig;
 import com.ziggfreed.common.proc.CounterConfig;
 import com.ziggfreed.common.proc.HeldEffectConfig;
 import com.ziggfreed.common.proc.ProcConfig;
@@ -127,6 +128,7 @@ class FrameworkModGateWiringTest {
                 new Gated("Factors", "DerivedFactorConfig", DerivedFactorConfig.MOD_GATE_STORE));
         GATED.put("AlmanacEntryAsset", new Gated("Almanac", "AlmanacEntryConfig", AlmanacEntryConfig.MOD_GATE_STORE));
         GATED.put("MarkAsset", new Gated("Marks", "MarkConfig", MarkConfig.MOD_GATE_STORE));
+        GATED.put("StatAsset", new Gated("Stats", "StatConfig", StatConfig.MOD_GATE_STORE));
     }
 
     /**
@@ -213,7 +215,7 @@ class FrameworkModGateWiringTest {
 
     /** The gated stores that keep no owner file, so there is no owner reader to wire. */
     private static final Set<String> NO_OWNER_FILE =
-            Set.of("LootableAsset", "BountyAsset", "DerivedFactorAsset");
+            Set.of("LootableAsset", "BountyAsset", "DerivedFactorAsset", "StatAsset");
 
     private static final Path QUEST_STORE = module("zc-progression", "quest", "asset", "QuestAssetStore.java");
 
@@ -314,6 +316,7 @@ class FrameworkModGateWiringTest {
         assertEquals("OwnerForms", OwnerFormConfig.getInstance().modGateStore());
         assertEquals("Factors", DerivedFactorConfig.getInstance().modGateStore());
         assertEquals("Almanac", AlmanacEntryConfig.getInstance().modGateStore());
+        assertEquals("Stats", StatConfig.getInstance().modGateStore());
     }
 
     @Test

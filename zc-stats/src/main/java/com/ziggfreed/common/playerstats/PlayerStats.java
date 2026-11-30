@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -19,12 +20,16 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.ziggfreed.common.factor.FactorContext;
 import com.ziggfreed.common.instance.leaderboard.statboard.StatSection;
 import com.ziggfreed.common.instance.leaderboard.statboard.StatSectionConfig;
 import com.ziggfreed.common.occurrence.Occurrence;
 import com.ziggfreed.common.occurrence.Occurrences;
 import com.ziggfreed.common.playerdata.PlayerRecords;
 import com.ziggfreed.common.playerstats.asset.StatConfig;
+import com.ziggfreed.common.progress.gate.GateQuery;
+import com.ziggfreed.common.progress.gate.GateSpec;
+import com.ziggfreed.common.progress.gate.StoreGates;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -49,7 +54,8 @@ import com.ziggfreed.common.util.SafeLog;
  * <p>Writes are called on the world thread that owns {@code store}, the way every producer runs. A
  * player with no record (the component never registered, or an entity that is not a player) counts
  * nothing; a stat id the key format cannot hold ({@link StatKeys#usableStatId}) counts nothing and is
- * reported once. With the store switched off ({@link StatsSwitch}) nothing is counted or ranked. Every write that
+ * reported once. A stat whose file writes a {@code Requires} counts only for a player it lets through, asked at
+ * each write by every way in. With the store switched off ({@link StatsSwitch}) nothing is counted or ranked. Every write that
  * lands on a record says so ({@code PlayerRecords.changed}), so a consumer keeping the record elsewhere saves it.
  */
 public final class PlayerStats {
@@ -304,7 +310,7 @@ public final class PlayerStats {
             return;
         }
         PlayerStatsComponent record = PlayerStatsComponent.peek(store, ref);
-        if (record == null) {
+        if (record == null || !countsFor(store, ref, statId)) {
             return;
         }
         Map<String, Long> keys = new LinkedHashMap<>();
@@ -334,6 +340,28 @@ public final class PlayerStats {
         PlayerRef player = playerRef(store, ref);
         if (player != null) {
             rank(kind, player.getUuid(), player.getUsername(), keys);
+        }
+    }
+
+    /**
+     * Does stat {@code statId} count for the player at {@code ref} now? True when its file's {@code Requires} asks
+     * nothing of the player; otherwise that block's answer through the server's one evaluator, a gate that throws
+     * read as a refusal (the count is skipped, never the moment).
+     */
+    private static boolean countsFor(@Nonnull Store<EntityStore> store, @Nonnull Ref<EntityStore> ref,
+            @Nonnull String statId) {
+        GateSpec gate = StatConfig.getInstance().index().countsFor(statId);
+        if (gate == null) {
+            return true;
+        }
+        try {
+            return StoreGates.passes(gate, GateQuery.of(FactorContext.about(store, ref)));
+        } catch (RuntimeException e) {
+            if (WARNED_IDS.add("gate:" + statId.toLowerCase(Locale.ROOT))) {
+                SafeLog.warn("[stats] the Requires of the stat '" + statId + "' could not be read, so it counts "
+                        + "nothing: " + e.getMessage());
+            }
+            return false;
         }
     }
 

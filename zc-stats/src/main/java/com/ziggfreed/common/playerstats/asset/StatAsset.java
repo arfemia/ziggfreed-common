@@ -17,6 +17,8 @@ import com.ziggfreed.common.asset.EditorSchema;
 import com.ziggfreed.common.playerstats.StatBreakdown;
 import com.ziggfreed.common.playerstats.StatFormat;
 import com.ziggfreed.common.playerstats.StatKind;
+import com.ziggfreed.common.progress.gate.GateSpec;
+import com.ziggfreed.common.progress.gate.StoreGates;
 
 /**
  * One stat the player stat store knows, written as a file:
@@ -34,6 +36,16 @@ import com.ziggfreed.common.playerstats.StatKind;
  * Min stat is counted off the shared moment stream through its {@code From} entries, or by the mod that
  * ships it through {@code PlayerStats}; a Gauge is set by the mod that owns the number; a Native stat is
  * read from what the engine records.
+ *
+ * <p>A counted stat may be kept for some players only: its {@code Requires} (the shared gate shape) is asked of the
+ * player at every count, by every way in ({@code PlayerStats.add}, {@code raise}, {@code lower} and the moment
+ * listener), so a player it refuses counts nothing on it and holds no line of it to rank, while what they counted
+ * while they met it stays theirs. Its plain mod-presence condition keeps the whole file out where that mod is missing.
+ * <pre>{@code
+ * // a record only a talent's holder keeps
+ * { "NameKey": "yourmod.stats.trophies", "From": [ { "Kind": "PICKUP_ITEM", "Target": "Trophy_", "MatchMode": "PREFIX" } ],
+ *   "Breakdown": "Target", "Requires": { "Factors": [ { "Factor": "yourmod:talent", "Param": "trophy_hunter", "Min": 1 } ] } }
+ * }</pre>
  */
 public final class StatAsset implements JsonAssetWithMap<String, DefaultAssetMap<String, StatAsset>> {
 
@@ -48,6 +60,7 @@ public final class StatAsset implements JsonAssetWithMap<String, DefaultAssetMap
     @Nullable protected String format;
     @Nullable protected StatSourceAsset[] from;
     @Nullable protected String breakdown;
+    @Nullable protected GateSpec requires;
 
     public static final AssetBuilderCodec<String, StatAsset> CODEC = AssetBuilderCodec.builder(
                     StatAsset.class,
@@ -102,6 +115,14 @@ public final class StatAsset implements JsonAssetWithMap<String, DefaultAssetMap
             .metadata(EditorSchema.defaultValue("None"))
             .documentation("Which part of a counted moment names the line it is also filed under, beside the "
                     + "grand total: None, Target, Qualifier or TargetAtQualifier. Unauthored means None.").add()
+            .appendInherited(new KeyedCodec<>("Requires", GateSpec.CODEC, false),
+                    (a, v) -> a.requires = v, a -> a.requires, (a, p) -> a.requires = p.requires)
+            .documentation("Who this stat is kept for, in the Requires shape quests use (Factors, Permission, "
+                    + "Quests, Custom, AllOf, AnyOf, Not), asked of the player at every count of a Sum, Max or Min "
+                    + "stat: a player it refuses counts nothing on it and so is not ranked by it, and what they "
+                    + "counted while they met it stays theirs. A plain { \"Factor\": \"hytale:mod_installed\", "
+                    + "\"Param\": \"Group:Name\", \"Min\": 1 } keeps the file out entirely where that mod is not "
+                    + "installed. Unauthored means it counts for everyone.").add()
             .build();
 
     public StatAsset() {
@@ -153,6 +174,21 @@ public final class StatAsset implements JsonAssetWithMap<String, DefaultAssetMap
     @Nullable
     public StatBreakdown breakdown() {
         return StatBreakdown.parse(breakdown);
+    }
+
+    /** The authored {@code Requires}, whole (mod presence included), or null when the file writes none. */
+    @Nullable
+    public GateSpec requires() {
+        return requires;
+    }
+
+    /**
+     * What of {@code Requires} is asked of the player at each count: the block less its plain mod-presence
+     * conditions (the fold decided those), or null when nothing is left to ask.
+     */
+    @Nullable
+    public GateSpec countsFor() {
+        return StoreGates.live(requires);
     }
 
     /** The {@code From} entries, in file order, nulls skipped; empty when none is authored. */

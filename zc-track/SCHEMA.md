@@ -963,6 +963,7 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | `Use` | [ProcUse](#field-procasset-use) | `null` | For HandUse: which press counts (the use key unless Press names the secondary press), what the hand must hold, and the block or the one it must aim at. A HandUse proc with none never runs. |
 | `Match` | array of `string` | `null` | What the moment must be about, by id, any one of these passing: on BlockBreak the block broken, on Harvest the block harvested (else the item picked), on Consume the item eaten, on Kill the creature's role, on ShapeDone the gather shape's id, on Ripened the farming block. Each is a name pattern (a * matching any run of letters, Ore_Iron_*), or a set the thing's own asset says it is in: BlockFamily:Ore, ItemTag:Type=Ore, NpcGroup:Fish. A moment naming nothing never runs a proc that writes it. Anything when unauthored. |
 | `AlsoMatch` | array of `string` | `null` | A second group any one of which the item the moment is about must pass, written as Match is (a name pattern or a set such as ItemQuality:Rare): the proc runs only when the subject passes Match and the item passes this too. On Harvest the item is the one picked, while Match reads the block harvested (else that item), so a Rare-or-better catch is a fish or a trap in Match and Rare, Epic or Legendary here. Nothing more asked when unauthored. |
+| `Match` | array of `string` | `null` | What the moment must be about, by id, any one of these passing: on BlockBreak the block broken, on Harvest the block harvested (else the item picked), on Consume the item eaten, on Kill the creature's role, on ShapeDone the gather shape's id, on Ripened the farming block, on Release the role of the creature set free. Each is a name pattern (a * matching any run of letters, Ore_Iron_*), or a set the thing's own asset says it is in: BlockFamily:Ore, ItemTag:Type=Ore, NpcGroup:Fish. A moment naming nothing never runs a proc that writes it. Anything when unauthored. |
 | `Care` | array of `string` | `null` | For AnimalCare: the cares that count (Feed, Harvest, Pet, Breed). Every care when unauthored. |
 | `Chance` | [FactorFormula](#field-procasset-chance) | `null` | The percent chance it runs when everything else holds, a formula (25 is one time in four), raised by the holder's ProcChance stat. 0 or less never runs. Always when unauthored. |
 | `Strength` | [FactorFormula](#field-procasset-strength) | `null` | What the actions' amounts are multiplied by, a formula (a talent's rank, a stat), raised by the holder's ProcStrength stat. 0 or less: the proc never runs. 1 when unauthored. |
@@ -1111,6 +1112,7 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | `Catch` | [Catch](#field-procasset-actions-item-catch) | `null` | Take the target creature (with an Area, each one reached) as the item that spawns it (a fish as its fish item): it leaves the world and the item goes to the holder as a pickup goes. A creature no item spawns is left alone, and a slain one gives its item and stays where it fell. Never a player. |
 | `BreakOwnGuard` | `boolean` | `null` | True: a guard the holder holds up breaks, as BreakGuard breaks a target's: their block stops at once (a drawback: answer GuardStart with it to keep them from guarding while a mark lasts). False when unauthored. |
 | `Recall` | [Recall](#field-procasset-actions-item-recall) | `null` | Send the holder home or to a mark of theirs, or mark where they stand (CommonLib's ZigRecall, run in place). A recall that is refused (no such mark, or the holder fights) did nothing, so the proc stamps none of its waits: a refused step never burns a cooldown. Runs once for the entry. |
+| `TakeHeld` | [TakeHeld](#field-procasset-actions-item-takeheld) | `null` | Take some of the stack in the holder's hand (a player's): Count of it, all or nothing, and only while the hand still holds what the moment saw. With Release, the item taken sets free the creature its own spawn step stands up (a live fish its fish): the Release moment fires for that role, with no creature born. Then runs a RootInteraction on the holder only once the take landed, so a pay never comes without the take. Runs once for the entry. |
 
 <a id="field-procasset-use-hand"></a>
 #### ProcAsset.Use.Hand
@@ -1490,6 +1492,14 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | `Mark` | `string` | `null` | A mark of the holder's own, by id, any case: they are recalled to it, or with SetMark it is set where they stand. Unauthored: to their bed, else the world's spawn. |
 | `SetMark` | `boolean` | `null` | True: mark where the holder stands as Mark instead of recalling them. False when unauthored. |
 | `InCombat` | `boolean` | `null` | True: a recall goes even while the holder fights. False when unauthored: it is refused then. |
+<a id="field-procasset-actions-item-takeheld"></a>
+#### ProcAsset.Actions[].TakeHeld
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `Count` | `integer` | `null` | How many of the held stack to take, all or nothing (a hand holding fewer gives none), held to 1 to 64. 1 when unauthored. |
+| `Release` | `boolean` | `null` | True: the item taken sets free the creature its own spawn step stands up (a live fish its fish, read off the item's SpawnNPC_Entity variable): the Release moment fires for that role, with no creature born, and an item that stands up none is refused, nothing taken. False when unauthored. |
+| `Then` | `string` | `null` | A RootInteraction run on the holder only once the take landed (a pay, a splash), never when it was refused; one this server lacks refuses the take, and one that cannot start hands what was taken back. None when unauthored. |
 
 <a id="field-procasset-cooldown-seconds-factors-item"></a>
 ##### ProcAsset.Cooldown.Seconds.Factors[]

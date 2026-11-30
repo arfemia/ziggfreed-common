@@ -95,7 +95,11 @@ public enum ProcTrigger {
     ANIMAL_CARE("AnimalCare", "An animal the holder cared for: fed, harvested (milked, sheared) or petted it, as the "
             + "game's own livestock answered, or bred it, as a mod that keeps animals says (a breeding is one moment "
             + "for each parent; the animal is the moment's target, its amount the animal's maximum health; Care "
-            + "names which count)", false, false);
+            + "names which count)", false, false),
+    RELEASE("Release", "The holder sets free a creature an item stands up: one comes into the world (a spawn egg "
+            + "hatched, a live fish placed; the creature is the moment's target), or one is let go with no body (a "
+            + "TakeHeld with Release took the item; no target). Match names its role, its place the moment's",
+            false, false);
 
     @Nonnull private final String id;
     @Nonnull private final String meaning;

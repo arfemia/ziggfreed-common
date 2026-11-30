@@ -24,6 +24,12 @@ public final class MovementStats {
     /** Percent of knockback shrugged off, whole points; its file names the most it takes off. */
     public static final String KNOCKBACK_RESIST = "KnockbackResist";
 
+    /** Percent bonus to climbing speed, whole points; its file names the most it adds ({@link ClimbSpeeds}). */
+    public static final String CLIMB_SPEED = "ClimbSpeed";
+
+    /** The climb cap when {@link #CLIMB_SPEED}'s file names none: the number the library ships in its tag. */
+    public static final double DEFAULT_CLIMB_CEILING = 100.0;
+
     /** The slowest the speed stat makes a player: a tenth of their speed, never a stop. */
     public static final int SPEED_FLOOR = -90;
 

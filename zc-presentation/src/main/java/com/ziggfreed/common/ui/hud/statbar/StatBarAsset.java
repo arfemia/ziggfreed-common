@@ -28,7 +28,9 @@ import com.ziggfreed.common.progress.gate.GateSpec;
  *   "ShowWhen": { "Factors": [ { "Factor": "hytale:stat_percent", "Param": "Focus", "Max": 99.5 } ] } }
  * }</pre>
  *
- * <p>The bar reads the stat live a few times a second, as a cost reads it, and shows its fill and its whole value.
+ * <p>The bar reads the stat live a few times a second, as a cost reads it, and shows its fill and its whole value. A
+ * bar may show a reading of the player in place of a stat ({@code Reading}, {@link StatBarReadings}: the library's
+ * {@code ziggfreedcommon:height}, how high or deep they stand, or a mod's own).
  * {@code ShowWhen} is a {@code Requires} block asked of the player each time (left out, the bar shows whenever its
  * place does). A server owner switches a bar off, moves it or recolours it on the Stat Bars screen of the owner menu,
  * saved in {@code mods/ziggfreedcommon/stat-bars.json} by id.
@@ -46,6 +48,7 @@ public final class StatBarAsset implements JsonAssetWithMap<String, DefaultAsset
 
     @Nullable private Boolean enabled;
     @Nullable private String stat;
+    @Nullable private String reading;
     @Nullable private String label;
     @Nullable private String color;
     @Nullable private StatBarPlacement placement;
@@ -70,7 +73,14 @@ public final class StatBarAsset implements JsonAssetWithMap<String, DefaultAsset
             .metadata(EditorSchema.assetRef(EntityStatType.class))
             .documentation("The stat the bar shows, by id (an EntityStatType: Energy, Mana, or one a pack ships). "
                     + "The bar fills from the stat's minimum to its maximum as the player carries it. Left out, or "
-                    + "naming a stat the server has not loaded, the bar is not drawn.")
+                    + "naming a stat the server has not loaded, the bar is not drawn (unless it names a Reading).")
+            .add()
+            .appendInherited(new KeyedCodec<>("Reading", Codec.STRING, false),
+                    (a, v) -> a.reading = v, a -> a.reading, (a, p) -> a.reading = p.reading)
+            .documentation("A reading of the player the bar shows in place of a stat, by id: "
+                    + StatBarReadings.HEIGHT + " (the block height they stand at, filling from the world's floor to "
+                    + "a fixed scale), or one a mod registers. Written, it wins over Stat; naming a reading nobody "
+                    + "answers, the bar is not drawn.")
             .add()
             .appendInherited(new KeyedCodec<>("Label", Codec.STRING, false),
                     (a, v) -> a.label = v, a -> a.label, (a, p) -> a.label = p.label)
@@ -120,6 +130,12 @@ public final class StatBarAsset implements JsonAssetWithMap<String, DefaultAsset
     @Nullable
     public String stat() {
         return stat == null || stat.isBlank() ? null : stat.trim();
+    }
+
+    /** The reading id the bar shows in place of a stat ({@link StatBarReadings}), trimmed, or null when unwritten. */
+    @Nullable
+    public String reading() {
+        return reading == null || reading.isBlank() ? null : reading.trim();
     }
 
     /** The bar's name key as written, trimmed, or null for a bar that names none. */

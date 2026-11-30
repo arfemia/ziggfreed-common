@@ -13,6 +13,7 @@ import com.hypixel.hytale.component.system.EntityEventSystem;
 import com.hypixel.hytale.component.system.tick.EntityTickingSystem;
 import com.hypixel.hytale.math.vector.Rotation3f;
 import com.hypixel.hytale.server.core.event.events.player.PlayerDisconnectEvent;
+import com.hypixel.hytale.server.core.inventory.ItemStack;
 import com.hypixel.hytale.server.core.modules.entity.component.HeadRotation;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.modules.interaction.event.InteractionChainStartEvent;
@@ -110,14 +111,17 @@ public final class ActivityWatch {
                 if (playerStarted(event)) {
                     PlayerActivity.acted(player.getUuid(), now);
                 }
-                if (!ItemSpawnedMobs.spawnsCreature(event.getRootInteractionId())) {
+                ItemStack held = event.getContext() == null ? null : event.getContext().getHeldItem();
+                if (!ItemSpawnedMobs.spawnsCreature(event.getRootInteractionId())
+                        && !ItemSpawnedMobs.carriesCreature(held)) {
                     return;
                 }
                 TransformComponent transform = chunk.getComponent(index, TransformComponent.getComponentType());
                 World world = store.getExternalData().getWorld();
                 Vector3d at = transform == null ? null : transform.getPosition();
                 if (world != null && at != null) {
-                    ItemSpawnedMobs.armed(world, at.x, at.y, at.z, now);
+                    ItemSpawnedMobs.armed(world, at.x, at.y, at.z, now, player.getUuid(),
+                            held == null || held.isEmpty() ? null : held.getItemId());
                 }
             } catch (Throwable t) {
                 SafeLog.fine("[track] a player's interaction could not be read: " + t.getMessage());

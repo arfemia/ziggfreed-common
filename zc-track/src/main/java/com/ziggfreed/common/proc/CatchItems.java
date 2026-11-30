@@ -35,8 +35,9 @@ import com.ziggfreed.common.util.SafeLog;
  * A proc's {@code Catch}: a creature taken as the item that spawns it. Which item spawns which creature is read off
  * the items themselves (R858: data on the asset, never a list): an item whose interaction variables hold the game's own
  * spawn step ({@code SpawnNPCInteraction}, its {@code EntityId}) spawns that role, as every vanilla fish item spawns its
- * fish, so a pack's fish item is covered with no file of ours. The map is built once and rebuilt when an item store
- * load moves zc-core's {@code MatchSets.generation()}. A living creature caught leaves the world (by the command buffer
+ * fish, so a pack's fish item is covered with no file of ours. The table is built once, both ways (the item a role is
+ * caught as, and the role an item stands up: {@link #roleFor}, which a {@code TakeHeld} release reads), and rebuilt when
+ * an item store load moves zc-core's {@code MatchSets.generation()}. A living creature caught leaves the world (by the command buffer
  * when the moment has one, else on the next world task), a slain one stays where it fell; either way the holder gets one
  * of its item through the library's one hand-over ({@code LootRewardKinds.handToPlayer}: as a pickup goes, the rest at
  * their feet). Never a player, never a creature no item spawns. World thread.
@@ -49,7 +50,11 @@ final class CatchItems {
     /** The spawn step's own codec key for the role it spawns. */
     private static final String ENTITY_ID_KEY = "EntityId";
 
-    private static volatile Map<String, String> itemByRole = Map.of();
+    /** Which item spawns which role, both ways, keyed lower-cased: the first item a role meets, each item's role. */
+    private record Table(@Nonnull Map<String, String> itemByRole, @Nonnull Map<String, String> roleByItem) {
+    }
+
+    private static volatile Table table = new Table(Map.of(), Map.of());
     private static volatile long builtAt = Long.MIN_VALUE;
 
     private CatchItems() {
@@ -101,18 +106,37 @@ final class CatchItems {
         if (role == null || role.isBlank()) {
             return null;
         }
-        long generation = MatchSets.generation();
-        if (generation != builtAt) {
-            itemByRole = build();
-            builtAt = generation;
-        }
-        return itemByRole.get(role.trim().toLowerCase(Locale.ROOT));
+        return current().itemByRole().get(role.trim().toLowerCase(Locale.ROOT));
     }
 
-    /** Every item whose interaction variables hold a spawn step, by the role it spawns (the first item a role meets). */
+    /**
+     * The role {@code itemId} (any case) stands up through its own spawn step (a live fish's fish), or null when it
+     * stands up none.
+     */
+    @Nullable
+    static String roleFor(@Nullable String itemId) {
+        if (itemId == null || itemId.isBlank()) {
+            return null;
+        }
+        return current().roleByItem().get(itemId.trim().toLowerCase(Locale.ROOT));
+    }
+
+    /** The table as the item stores stand now, built again when a load moved them. */
     @Nonnull
-    private static Map<String, String> build() {
-        Map<String, String> out = new HashMap<>();
+    private static Table current() {
+        long generation = MatchSets.generation();
+        if (generation != builtAt) {
+            table = build();
+            builtAt = generation;
+        }
+        return table;
+    }
+
+    /** Every item whose interaction variables hold a spawn step, both ways: the first item a role meets, its role. */
+    @Nonnull
+    private static Table build() {
+        Map<String, String> byRole = new HashMap<>();
+        Map<String, String> byItem = new HashMap<>();
         try {
             for (Item item : Item.getAssetMap().getAssetMap().values()) {
                 Map<String, String> vars = item == null ? null : item.getInteractionVars();
@@ -122,14 +146,15 @@ final class CatchItems {
                 for (String rootId : vars.values()) {
                     String role = spawnedRole(rootId);
                     if (role != null) {
-                        out.putIfAbsent(role.toLowerCase(Locale.ROOT), item.getId());
+                        byRole.putIfAbsent(role.toLowerCase(Locale.ROOT), item.getId());
+                        byItem.putIfAbsent(item.getId().toLowerCase(Locale.ROOT), role);
                     }
                 }
             }
         } catch (Throwable t) {
             Procs.failed("reading which item spawns which creature", t);
         }
-        return Map.copyOf(out);
+        return new Table(Map.copyOf(byRole), Map.copyOf(byItem));
     }
 
     /** The role a root interaction's first spawn step spawns ({@code EntityId}), or null when it has none. */

@@ -1864,16 +1864,19 @@ public final class FrameworkAssetRegistrar {
 
         // --- Stats (Pattern A) - one stat the player stat store keeps per file, keyed by the file name
         //     (the tally key every player's record files it under): its name, what its number means, how
-        //     it reads, the moments it counts and its breakdown. The library ships its own (Mob_Kills,
-        //     Deaths, ...) in its jar, and a consumer ships the stats it feeds. Owner file
+        //     it reads, the moments it counts, its breakdown and who it counts for. The library ships its own
+        //     (Mob_Kills, Deaths, ...) in its jar, and a consumer ships the stats it feeds. Files may carry a
+        //     top-level Requires, so it folds through the reporting mod gate. Owner file
         //     mods/ziggfreedcommon/stats.json, whose $Enabled is the store's switch (also read once at
-        //     setup by StatsBootstrap), re-read on this same event. ---
+        //     setup by StatsBootstrap), re-read on this same event; its other entries are the board's. ---
         AssetStoreRegistrar.registerStore(StatAsset.class,
                 new DefaultAssetMap<String, StatAsset>(), StatAsset.TYPE_ROOT,
                 StatAsset::getId, StatAsset.CODEC, null);
         plugin.getEventRegistry().register(LoadedAssetsEvent.class, StatAsset.class,
                 (LoadedAssetsEvent<String, StatAsset, DefaultAssetMap<String, StatAsset>> ev) -> {
-                    StatConfig.getInstance().mergePackLayer(AssetMergeAdapter.layer(ev.getAssetMap()));
+                    StatConfig.getInstance().mergePackLayer(AssetMergeAdapter.gate(
+                            StatConfig.MOD_GATE_STORE, ev.getAssetMap(),
+                            stat -> GateSpec.missingMod(stat.requires())));
                     StatsSwitch.reload();
                 });
 

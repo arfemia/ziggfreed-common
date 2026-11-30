@@ -452,7 +452,8 @@ public final class ProcAsset implements JsonAssetWithMap<String, DefaultAssetMap
                     (a, v) -> a.match = v, a -> a.match, (a, p) -> a.match = p.match)
             .documentation("What the moment must be about, by id, any one of these passing: on BlockBreak the block "
                     + "broken, on Harvest the block harvested (else the item picked), on Consume the item eaten, on "
-                    + "Kill the creature's role, on ShapeDone the gather shape's id, on Ripened the farming block. "
+                    + "Kill the creature's role, on ShapeDone the gather shape's id, on Ripened the farming block, on "
+                    + "Release the role of the creature set free. "
                     + "Each is a name pattern (a * matching any run of letters, Ore_Iron_*), or a set the thing's own "
                     + "asset says it is in: BlockFamily:Ore, ItemTag:Type=Ore, NpcGroup:Fish. A moment naming "
                     + "nothing never runs a proc that writes it. Anything when unauthored.").add()

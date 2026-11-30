@@ -11,9 +11,15 @@ import com.ziggfreed.common.playerstats.StatIndex;
  * The runtime table of authored {@link StatAsset}s, folded {@code defaults < pack < owner} like every
  * other keyed type, with the {@link StatIndex} the counter and the board read rebuilt whole on every
  * load. The library's own stats ship as JSON in its jar and ride the pack layer, so a pack's same-id
- * file replaces one.
+ * file replaces one. A file's top-level {@code Requires} follows the mod gate ({@link #MOD_GATE_STORE}): one
+ * gated on a mod this server lacks never reaches the table, and the rest of the block is asked of each player as
+ * they count ({@link StatIndex#countsFor}). The store keeps no owner layer of its own: the owner file's top-level
+ * entries belong to the stat board's periods.
  */
 public final class StatConfig extends AbstractKeyedAssetConfig<StatAsset> {
+
+    /** The store's mod-gate label, which its drop lines carry. */
+    public static final String MOD_GATE_STORE = "Stats";
 
     private static final StatConfig INSTANCE = new StatConfig();
 
@@ -25,6 +31,7 @@ public final class StatConfig extends AbstractKeyedAssetConfig<StatAsset> {
     }
 
     private StatConfig() {
+        super(MOD_GATE_STORE);
     }
 
     @Override

@@ -194,6 +194,9 @@ final class ProcActions {
             if (action.rerollBonus() != null) {
                 guarded("RerollBonus", () -> rerollBonus(moment, action.rerollBonus(), context));
             }
+            if (action.takeHeld() != null) {
+                guarded("TakeHeld", () -> HeldTakes.run(moment, action.takeHeld()));
+            }
             List<Ref<EntityStore>> aims = aims(moment, action.area());
             runSelf(action, moment, strength, context, healSource);
             Ref<EntityStore> pushFrom = pushOrigin(moment, action.area());

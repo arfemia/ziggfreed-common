@@ -12,6 +12,7 @@ import com.ziggfreed.common.owner.OwnerFileBindings;
 import com.ziggfreed.common.progress.runtime.ProgressionRuntime;
 import com.ziggfreed.common.util.SafeLog;
 import com.ziggfreed.common.world.gather.ZigGatherShapeDoneEvent;
+import com.ziggfreed.common.track.source.ZigCreatureReleasedEvent;
 import com.ziggfreed.common.world.growth.ZigFarmBlockReadyEvent;
 
 /**
@@ -54,6 +55,7 @@ public final class ProcBootstrap {
         plugin.getEventRegistry().register(ZigCritEvent.class, ProcMoments::onCrit);
         plugin.getEventRegistry().register(ZigGatherShapeDoneEvent.class, ProcMoments::onShapeDone);
         plugin.getEventRegistry().register(ZigFarmBlockReadyEvent.class, ProcMoments::onFarmBlockReady);
+        plugin.getEventRegistry().register(ZigCreatureReleasedEvent.class, ProcMoments::onCreatureReleased);
         EffectLandings.register(EffectWatch.WATCHER);
         // The Held Effects screen (OwnerForms/Held_Effects.json) writes held-effects.json one effect at a time: each
         // Default read off the store under the owner's layer, each write through the store's own entry writer.

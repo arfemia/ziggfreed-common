@@ -163,10 +163,12 @@ public final class StatBarHud extends KeyedCustomHud {
             }
             StatBarPlacement placement = bar.placement();
             String stat = bar.stat();
-            if (placement == null || stat == null) {
+            String reading = bar.reading();
+            if (placement == null || (stat == null && reading == null)) {
                 continue;
             }
-            ResourceCosts.Level level = ResourceCosts.level(accessor, ref, stat);
+            ResourceCosts.Level level = reading != null ? StatBarReadings.read(reading, accessor, ref)
+                    : ResourceCosts.level(accessor, ref, stat);
             if (level == null) {
                 continue;
             }
