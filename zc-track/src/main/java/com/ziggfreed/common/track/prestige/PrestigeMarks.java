@@ -21,6 +21,8 @@ import com.ziggfreed.common.track.TrackService;
 import com.ziggfreed.common.track.TrackText;
 import com.ziggfreed.common.track.asset.TrackAsset;
 import com.ziggfreed.common.track.asset.TrackConfig;
+import com.ziggfreed.common.track.gain.TrackSettingsAsset;
+import com.ziggfreed.common.ui.name.PlayerDisplayNames;
 import com.ziggfreed.common.util.RecordFile;
 import com.ziggfreed.common.util.SafeLog;
 import com.ziggfreed.common.util.ZigScheduler;
@@ -54,6 +56,24 @@ public final class PrestigeMarks {
 
     /** Where the mark wraps a name: inside a title's wrap (100), so a title reads around "Name [III]". */
     public static final int NAME_ORDER = 50;
+
+    /**
+     * What prestige puts into the display-name seam: {@link #wrap} in a menu and in chat, and the plain {@code [III]}
+     * on the nameplate while the track settings' {@code Prestige.Nameplate} is on ({@link #plate}).
+     */
+    public static final PlayerDisplayNames.Contribution CONTRIBUTION = new PlayerDisplayNames.Contribution() {
+        @Override
+        @Nullable
+        public Message wrap(@Nonnull UUID playerId, @Nonnull Message name) {
+            return PrestigeMarks.wrap(playerId, name);
+        }
+
+        @Override
+        @Nullable
+        public String plate(@Nonnull UUID playerId, @Nonnull String name) {
+            return PrestigeMarks.plate(playerId, name);
+        }
+    };
 
     /**
      * One player's highest prestige: the track it is on (lower-cased) and how many times they prestiged it.
@@ -123,6 +143,20 @@ public final class PrestigeMarks {
     public static Message wrap(@Nonnull UUID playerId, @Nonnull Message name) {
         Mark mark = top(playerId);
         return mark == null ? null : TrackText.line("prestige.name", name, PrestigeLook.nameMark(mark.rank()));
+    }
+
+    /**
+     * The nameplate {@code name} with {@code playerId}'s plain mark after it ({@code "Name [III]"}), or null to leave it
+     * as it is: none recorded, or the track settings' {@code Prestige.Nameplate} off. Plain text, since the nameplate
+     * is one string every viewer sees as sent. Any thread.
+     */
+    @Nullable
+    public static String plate(@Nonnull UUID playerId, @Nonnull String name) {
+        if (!TrackSettingsAsset.Config.getInstance().settings().prestigeNameplate()) {
+            return null;
+        }
+        Mark mark = top(playerId);
+        return mark == null ? null : name + " " + PrestigeLook.plainMark(mark.rank());
     }
 
     /**

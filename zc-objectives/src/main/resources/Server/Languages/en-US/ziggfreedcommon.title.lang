@@ -76,3 +76,12 @@ form.titles.hidden = Keep it secret until earned
 form.titles.hidden.hint = On keeps the title off the Not earned yet list and out of the count until a player earns it. Reset gives back the pack's own value.
 form.titles.order = Place in the picker
 form.titles.order.hint = A lower number sorts first. Titles with the same number sort by name. Leave gaps (10, 20, 30) so a new title can slot between. Reset gives back the pack's own value.
+# The picker's marks, above the titles: a mark is a short sign shown after your name, one at a time. In
+# marks_count, {0} is how many marks the player holds and {1} how many they can see in all. In mark_shown and
+# mark_locked, {0} is the mark's name.
+picker.marks_count = Marks ({0, number} of {1, number})
+picker.marks_note = Shown after your name, above your head and in menus.
+picker.marks_none = No marks yet. A mark shows after your name, above your head.
+picker.mark_shown = Now showing the mark {0}.
+picker.mark_cleared = No mark is shown now.
+picker.mark_locked = You cannot show {0} right now.

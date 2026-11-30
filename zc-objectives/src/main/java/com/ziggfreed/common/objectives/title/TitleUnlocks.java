@@ -250,7 +250,10 @@ public final class TitleUnlocks {
         TitleEvents.fireChanged(who, titleId, change, shown);
     }
 
-    /** A title id this write path can hold, trimmed and lower-cased, or null for a blank or reserved one. */
+    /**
+     * A title id this write path can hold, trimmed and lower-cased, or null for a blank or reserved one. The mark write
+     * path holds its ids to the same rule ({@link MarkUnlocks}).
+     */
     @Nullable
     static String usable(@Nullable String titleId) {
         if (titleId == null || titleId.isBlank() || ZigTitleComponent.usesReservedDelimiter(titleId)) {
@@ -265,7 +268,7 @@ public final class TitleUnlocks {
      * progression runtime.
      */
     @Nonnull
-    private static Subject subjectOf(@Nonnull PlayerRef playerRef) {
+    static Subject subjectOf(@Nonnull PlayerRef playerRef) {
         return PlayerRefSubjectHandle.subjectFor(playerRef, playerRef.getUsername());
     }
 }

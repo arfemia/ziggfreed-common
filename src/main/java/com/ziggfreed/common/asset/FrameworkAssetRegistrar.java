@@ -161,6 +161,9 @@ import com.ziggfreed.common.objectives.runtime.ProgressionDefaults;
 import com.ziggfreed.common.objectives.settings.ProgressionSettingsAsset;
 import com.ziggfreed.common.objectives.settings.ProgressionSettingsConfig;
 import com.ziggfreed.common.objectives.settings.ProgressionSettingsOwnerLayers;
+import com.ziggfreed.common.objectives.title.MarkAsset;
+import com.ziggfreed.common.objectives.title.MarkConfig;
+import com.ziggfreed.common.objectives.title.MarkOwnerLayers;
 import com.ziggfreed.common.objectives.title.TitleAsset;
 import com.ziggfreed.common.objectives.title.TitleConfig;
 import com.ziggfreed.common.objectives.title.TitleGeneratorAsset;
@@ -1336,6 +1339,21 @@ public final class FrameworkAssetRegistrar {
             TitleConfig.getInstance().refoldGenerators();
             TitleOwnerLayers.reload();
         });
+        // --- Marks (Pattern A) - one MARK per file: the short sign a player shows after their name above their
+        //     head, in menus and in chat, its look per surface, its name for the picker, where it sorts, whether
+        //     it is on offer. A player gets one through the Mark reward kind or /zigmark grant and chooses which
+        //     one shows in the title picker. Like every store whose files carry a Requires, it folds through the
+        //     reporting mod gate. Owner layer mods/ziggfreedcommon/marks.json (its $Show switches say where marks
+        //     show), re-read on this same event for the usual reason. ---
+        AssetStoreRegistrar.registerStore(MarkAsset.class,
+                new DefaultAssetMap<String, MarkAsset>(), MarkAsset.TYPE_ROOT,
+                MarkAsset::getId, MarkAsset.CODEC, null);
+        plugin.getEventRegistry().register(LoadedAssetsEvent.class, MarkAsset.class,
+                (LoadedAssetsEvent<String, MarkAsset, DefaultAssetMap<String, MarkAsset>> ev) -> {
+                    MarkConfig.getInstance().mergePackLayer(AssetMergeAdapter.gate(MarkConfig.MOD_GATE_STORE,
+                            ev.getAssetMap(), m -> GateSpec.missingMod(m.requires())));
+                    MarkOwnerLayers.reload();
+                });
 
         // --- Reputations (Pattern A) - zc's companion to a native ReputationGroup of the same id (the
         //     file name, any case): what it is called, its picture, the stat gear moves it by, its cap,
@@ -1898,6 +1916,7 @@ public final class FrameworkAssetRegistrar {
                         + "GearSets (owner file mods/ziggfreedcommon/gear-sets.json), "
                         + "UseGates (owner file mods/ziggfreedcommon/use-gates.json), "
                         + "Titles (owner file mods/ziggfreedcommon/titles.json), "
+                        + "Marks (owner file mods/ziggfreedcommon/marks.json), "
                         + "Reputations (owner file mods/ziggfreedcommon/reputation.json), "
                         + "TrackCurves (owner file mods/ziggfreedcommon/track-curves.json), TrackCategories, "
                         + "Tracks (owner file mods/ziggfreedcommon/tracks.json), "

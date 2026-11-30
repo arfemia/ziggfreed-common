@@ -122,6 +122,7 @@ import com.ziggfreed.common.objectives.interaction.ProgressInteractionsBootstrap
 import com.ziggfreed.common.objectives.runtime.ProgressionBootstrap;
 import com.ziggfreed.common.objectives.runtime.ProgressionDefaults;
 import com.ziggfreed.common.objectives.settings.ObjectivesSettingsBootstrap;
+import com.ziggfreed.common.objectives.title.MarkValidator;
 import com.ziggfreed.common.objectives.title.TitleBootstrap;
 import com.ziggfreed.common.objectives.title.TitleValidator;
 import com.ziggfreed.common.objectives.title.ZigTitles;
@@ -972,6 +973,7 @@ public class ZiggfreedCommonPlugin extends JavaPlugin {
                     new BootAudit.Pass(UseGateValidator.LOG_LABEL, UseGateValidator::audit),
                     new BootAudit.Pass(CalendarEventValidator.LOG_LABEL, CalendarEventValidator::audit),
                     new BootAudit.Pass(TitleValidator.LOG_LABEL, TitleValidator::auditForcingBuild),
+                    new BootAudit.Pass(MarkValidator.LOG_LABEL, MarkValidator::auditForcingBuild),
                     new BootAudit.Pass(AlmanacValidator.LOG_LABEL, AlmanacValidator::audit),
                     new BootAudit.Pass(StatValidator.LOG_LABEL, StatValidator::audit),
                     new BootAudit.Pass(DerivedFactorConfig.LOG_LABEL, () -> DerivedFactorConfig.getInstance().audit()),

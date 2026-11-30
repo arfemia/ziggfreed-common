@@ -207,6 +207,43 @@ class ActiveTitlesTest {
         assertNull(ActiveTitles.usernameOf(earlier), "only the latest holder resolves");
     }
 
+    /**
+     * Tagged {@code engine-items}: it reads back what the engine's atomic writer wrote. A player's shown mark and held
+     * marks survive a restart beside their titles, each kept apart from the other: a mark never reads as a title.
+     */
+    @Tag("engine-items")
+    @Test
+    void theMarksSurviveASaveAndARestartBesideTheTitles() {
+        Path file = dir.resolve("shown-titles.json");
+        UUID player = UUID.randomUUID();
+        ActiveTitles.persistTo(file, null);
+        ActiveTitles.refresh(player, "Ziggfreed", "Pumpkin_King", List.of("Pumpkin_King"));
+        ActiveTitles.refreshMarks(player, "Gold_Badge", List.of("Gold_Badge", "silver_badge"));
+        ActiveTitles.flush();
+
+        restart(file);
+
+        assertEquals("gold_badge", ActiveTitles.markOf(player));
+        assertEquals(List.of("gold_badge", "silver_badge"), List.copyOf(ActiveTitles.heldMarks(player)));
+        assertEquals(List.of(player), ActiveTitles.markHoldersOf("SILVER_BADGE"));
+        assertEquals("pumpkin_king", ActiveTitles.of(player), "the titles read as before");
+        assertEquals(List.of("pumpkin_king"), List.copyOf(ActiveTitles.earned(player)));
+        assertTrue(ActiveTitles.holdersOf("gold_badge").isEmpty(), "a mark is never a title");
+    }
+
+    @Test
+    void aMarkIsKeptApartFromTheTitlesAndShowingNoneForgetsIt() {
+        UUID player = UUID.randomUUID();
+        ActiveTitles.refreshMarks(player, "Gold_Badge", List.of("Gold_Badge"));
+        assertEquals("gold_badge", ActiveTitles.markOf(player));
+        assertNull(ActiveTitles.of(player), "a mark shown sets no title");
+
+        ActiveTitles.refreshMarks(player, null, List.of());
+        assertNull(ActiveTitles.markOf(player));
+        assertTrue(ActiveTitles.heldMarks(player).isEmpty());
+        assertTrue(ActiveTitles.markHoldersOf("gold_badge").isEmpty());
+    }
+
     @Test
     void aFileFromBeforeTheEarnedSetAndUsernamesReadsThemEmpty() throws IOException {
         Path file = dir.resolve("shown-titles.json");
@@ -218,6 +255,8 @@ class ActiveTitlesTest {
         assertEquals("pumpkin_king", ActiveTitles.of(player), "the shown title still reads");
         assertTrue(ActiveTitles.earned(player).isEmpty());
         assertNull(ActiveTitles.usernameOf(player));
+        assertNull(ActiveTitles.markOf(player), "a file from before marks reads none");
+        assertTrue(ActiveTitles.heldMarks(player).isEmpty());
     }
 
     /**

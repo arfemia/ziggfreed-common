@@ -7,10 +7,13 @@ import com.hypixel.hytale.server.core.event.events.player.PlayerReadyEvent;
 import com.hypixel.hytale.server.core.plugin.PluginBase;
 import com.ziggfreed.common.loot.reward.RewardChips;
 import com.ziggfreed.common.loot.reward.RewardKinds;
+import com.ziggfreed.common.objectives.title.command.ZigMarkCommand;
 import com.ziggfreed.common.objectives.title.command.ZigTitleCommand;
 import com.ziggfreed.common.objectives.title.page.TitleDestinations;
+import com.ziggfreed.common.owner.OwnerFileBindings;
 import com.ziggfreed.common.playerdata.ZigPlayerRecordsRestoredEvent;
 import com.ziggfreed.common.track.event.ZigTrackChangedEvent;
+import com.ziggfreed.common.ui.form.OwnerFormAudits;
 import com.ziggfreed.common.ui.name.PlayerDisplayNames;
 import com.ziggfreed.common.util.SafeLog;
 
@@ -52,6 +55,17 @@ public final class TitleBootstrap {
                     + " a title reward reads as an unregistered kind this boot", t);
         }
         try {
+            MarkRewardKind.registerInto(RewardKinds.shared());
+            plugin.getCommandRegistry().registerCommand(new ZigMarkCommand());
+            OwnerFileBindings.register(MarkOwnerLayers.binding());
+            OwnerFormAudits.register(MarkValidator.FORM_AUDIT, MarkValidator::auditForcingBuild);
+            plugin.getEventRegistry().registerGlobal(EventPriority.LATE, ZigPlayerRecordsRestoredEvent.class,
+                    MarkUnlocks::onRecordsRestored);
+        } catch (Throwable t) {
+            SafeLog.warn("[mark] could not wire the Mark reward kind, the /zigmark family and the Marks screen;"
+                    + " a mark reward reads as an unregistered kind this boot", t);
+        }
+        try {
             TitleFactors.contribute();
         } catch (Throwable t) {
             SafeLog.warn("[title] could not contribute the title factors; a condition on a title stays shut"
@@ -83,6 +97,7 @@ public final class TitleBootstrap {
         }
         try {
             PlayerDisplayNames.contribute(TitleDisplay.OWNER, TitleDisplay.ORDER, TitleDisplay.contribution());
+            PlayerDisplayNames.contribute(MarkDisplay.OWNER, MarkDisplay.ORDER, MarkDisplay.CONTRIBUTION);
         } catch (Throwable t) {
             SafeLog.warn("[title] could not contribute to the display-name seam, so menus show names without"
                     + " titles this boot", t);

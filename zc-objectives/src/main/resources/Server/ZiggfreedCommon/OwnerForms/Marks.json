@@ -1,0 +1,67 @@
+{
+  "$Comment": "The in-game screen for the marks, on the owner menu (/zigadmin): the short signs a player shows after their name. Above the rows, four switches say where marks show (above a player's head, in menus and leaderboards, in chat) and whether a new mark shows itself; they write the file's own $Show group, the one $ key this screen may write. Below, one row per mark, each opening its switch, its place in the picker and whether it stays a secret until earned, every setting saved straight into mods/ziggfreedcommon/marks.json under that mark's id, beside the value it has without your file. What a mark looks like stays in its file. Every word is a key of ziggfreedcommon.mark.lang. Retune this screen (its place on the menu, a bound) in mods/ziggfreedcommon/owner-forms.json under the id Marks.",
+  "Title": "ziggfreedcommon.mark.form.title",
+  "Description": "ziggfreedcommon.mark.form.desc",
+  "Icon": "Ziggfreed_Objective_Book",
+  "Section": "ziggfreedcommon",
+  "Order": 57,
+  "File": "ziggfreedcommon/marks.json",
+  "Audit": "ziggfreedcommon:marks",
+  "Entries": { "Gate": "Requires" },
+  "Sections": [
+    {
+      "Heading": "ziggfreedcommon.mark.form.heading.where",
+      "Fields": [
+        {
+          "Path": "$Show.Nameplate",
+          "Kind": "Switch",
+          "Label": "ziggfreedcommon.mark.form.nameplate",
+          "Hint": "ziggfreedcommon.mark.form.nameplate.hint"
+        },
+        {
+          "Path": "$Show.Menus",
+          "Kind": "Switch",
+          "Label": "ziggfreedcommon.mark.form.menus",
+          "Hint": "ziggfreedcommon.mark.form.menus.hint"
+        },
+        {
+          "Path": "$Show.Chat",
+          "Kind": "Switch",
+          "Label": "ziggfreedcommon.mark.form.chat",
+          "Hint": "ziggfreedcommon.mark.form.chat.hint"
+        },
+        {
+          "Path": "$Show.AutoShow",
+          "Kind": "Switch",
+          "Label": "ziggfreedcommon.mark.form.auto_show",
+          "Hint": "ziggfreedcommon.mark.form.auto_show.hint"
+        }
+      ]
+    },
+    {
+      "Note": "ziggfreedcommon.mark.form.note",
+      "Fields": [
+        {
+          "Path": "Enabled",
+          "Kind": "Switch",
+          "Label": "ziggfreedcommon.mark.form.enabled",
+          "Hint": "ziggfreedcommon.mark.form.enabled.hint"
+        },
+        {
+          "Path": "Order",
+          "Kind": "Whole",
+          "Label": "ziggfreedcommon.mark.form.order",
+          "Hint": "ziggfreedcommon.mark.form.order.hint",
+          "Min": -100000,
+          "Max": 100000
+        },
+        {
+          "Path": "Hidden",
+          "Kind": "Switch",
+          "Label": "ziggfreedcommon.mark.form.hidden",
+          "Hint": "ziggfreedcommon.mark.form.hidden.hint"
+        }
+      ]
+    }
+  ]
+}

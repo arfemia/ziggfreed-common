@@ -8,9 +8,9 @@ import com.ziggfreed.common.loot.reward.RewardChips;
 import com.ziggfreed.common.loot.reward.RewardSpec;
 
 /**
- * How a {@code Title} reward READS, contributed process-wide so no reward has to say it: "Title:"
- * and the title's own name ({@link TitleText#chip}). It answers only where the generic reading found
- * nothing, so an authored {@code NameKey} still wins.
+ * How a {@code Title} or a {@code Mark} reward READS, contributed process-wide so no reward has to say it: "Title:" and
+ * the title's own name ({@link TitleText#chip}), or "Mark:", the mark's name and its sign ({@link MarkText#chip}). It
+ * answers only where the generic reading found nothing, so an authored {@code NameKey} still wins.
  */
 public final class TitleChipReading {
 
@@ -25,6 +25,10 @@ public final class TitleChipReading {
 
     @Nullable
     private static RewardChip chipFor(@Nonnull RewardSpec spec) {
+        if (MarkRewardKind.isMarkReward(spec)) {
+            String markId = MarkRewardKind.markOf(spec);
+            return markId.isEmpty() ? null : RewardChip.of(null, MarkText.chip(markId));
+        }
         if (!TitleRewardKind.KIND.equalsIgnoreCase(spec.kind())) {
             return null;
         }

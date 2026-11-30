@@ -30,6 +30,7 @@ import com.ziggfreed.common.instance.hub.HubDistrictConfig;
 import com.ziggfreed.common.loot.LootableConfig;
 import com.ziggfreed.common.loot.trigger.BonusRowConfig;
 import com.ziggfreed.common.npc.placement.asset.NpcPlacementConfig;
+import com.ziggfreed.common.objectives.title.MarkConfig;
 import com.ziggfreed.common.proc.CounterConfig;
 import com.ziggfreed.common.proc.HeldEffectConfig;
 import com.ziggfreed.common.proc.ProcConfig;
@@ -123,6 +124,7 @@ class FrameworkModGateWiringTest {
         GATED.put("DerivedFactorAsset",
                 new Gated("Factors", "DerivedFactorConfig", DerivedFactorConfig.MOD_GATE_STORE));
         GATED.put("AlmanacEntryAsset", new Gated("Almanac", "AlmanacEntryConfig", AlmanacEntryConfig.MOD_GATE_STORE));
+        GATED.put("MarkAsset", new Gated("Marks", "MarkConfig", MarkConfig.MOD_GATE_STORE));
     }
 
     /**
@@ -187,6 +189,9 @@ class FrameworkModGateWiringTest {
                     "public static void reload()", "GateSpec.missingMod("),
             new OwnerReader("AlmanacEntryAsset", "AlmanacOwnerLayers.reload();",
                     module("zc-almanac", "almanac", "asset", "AlmanacOwnerLayers.java"),
+                    "public static void reload()", "GateSpec.missingMod("),
+            new OwnerReader("MarkAsset", "MarkOwnerLayers.reload();",
+                    module("zc-objectives", "objectives", "title", "MarkOwnerLayers.java"),
                     "public static void reload()", "GateSpec.missingMod("),
             new OwnerReader("NpcPlacementAsset", "NpcPlacementOverrides.getInstance().applyOwnerLayer();",
                     module("zc-dialogue", "npc", "placement", "asset", "NpcPlacementOverrides.java"),

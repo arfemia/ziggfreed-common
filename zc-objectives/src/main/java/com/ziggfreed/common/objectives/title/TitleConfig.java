@@ -11,6 +11,9 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Supplier;
+import java.util.function.Function;
+import java.util.function.Predicate;
+import java.util.function.ToIntFunction;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -187,20 +190,7 @@ public final class TitleConfig extends AbstractKeyedAssetConfig<TitleAsset> {
      */
     @Nonnull
     public List<String> listing(@Nonnull Collection<String> titleIds) {
-        Set<String> seen = new LinkedHashSet<>();
-        List<TitleAsset> offered = new ArrayList<>();
-        for (String id : titleIds) {
-            TitleAsset title = id == null ? null : shown(id);
-            if (title != null && seen.add(title.getId().toLowerCase(Locale.ROOT))) {
-                offered.add(title);
-            }
-        }
-        offered.sort(Comparator.comparingInt(TitleAsset::order).thenComparing(TitleAsset::getId));
-        List<String> ids = new ArrayList<>(offered.size());
-        for (TitleAsset title : offered) {
-            ids.add(title.getId());
-        }
-        return ids;
+        return listingOf(titleIds, this::shown, TitleAsset::order, TitleAsset::getId);
     }
 
     /**
@@ -209,15 +199,46 @@ public final class TitleConfig extends AbstractKeyedAssetConfig<TitleAsset> {
      */
     @Nonnull
     public Tally tally(@Nonnull Collection<String> unlocked) {
-        List<String> earned = listing(unlocked);
+        return tallyOf(unlocked, ids(), this::shown, TitleAsset::order, TitleAsset::getId, TitleAsset::hidden);
+    }
+
+    /**
+     * The one picker order of what shows beside a name (titles, marks): of {@code ids}, those {@code shown} answers,
+     * lower-cased, by {@code order} then id, unknown, switched-off and repeated ids left out.
+     */
+    @Nonnull
+    static <T> List<String> listingOf(@Nonnull Collection<String> ids, @Nonnull Function<String, T> shown,
+            @Nonnull ToIntFunction<T> order, @Nonnull Function<T, String> idOf) {
+        Set<String> seen = new LinkedHashSet<>();
+        List<T> offered = new ArrayList<>();
+        for (String id : ids) {
+            T item = id == null ? null : shown.apply(id);
+            if (item != null && seen.add(idOf.apply(item).toLowerCase(Locale.ROOT))) {
+                offered.add(item);
+            }
+        }
+        offered.sort(Comparator.comparingInt(order).thenComparing(idOf));
+        List<String> out = new ArrayList<>(offered.size());
+        for (T item : offered) {
+            out.add(idOf.apply(item));
+        }
+        return out;
+    }
+
+    /** The one tally of what shows beside a name (titles, marks), over {@link #listingOf}. */
+    @Nonnull
+    static <T> Tally tallyOf(@Nonnull Collection<String> held, @Nonnull Collection<String> all,
+            @Nonnull Function<String, T> shown, @Nonnull ToIntFunction<T> order, @Nonnull Function<T, String> idOf,
+            @Nonnull Predicate<T> hidden) {
+        List<String> earned = listingOf(held, shown, order, idOf);
         List<String> toEarn = new ArrayList<>();
         int secret = 0;
-        for (String id : listing(ids())) {
+        for (String id : listingOf(all, shown, order, idOf)) {
             if (earned.contains(id)) {
                 continue;
             }
-            TitleAsset title = shown(id);
-            if (title != null && title.hidden()) {
+            T item = shown.apply(id);
+            if (item != null && hidden.test(item)) {
                 secret++;
             } else {
                 toEarn.add(id);

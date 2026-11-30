@@ -30,6 +30,13 @@ public final class TitleEvents {
                 () -> new ZigTitleChangedEvent(who.id(), liveRef(who), titleId, change, active));
     }
 
+    /** The mark family's change, fired by {@link MarkUnlocks} alone, for a real change only. */
+    static void fireMarkChanged(@Nonnull Subject who, @Nonnull String markId,
+                                @Nonnull MarkUnlocks.Outcome change, @Nullable String shown) {
+        SEAM.fire("ZigMarkChanged", ZigMarkChangedEvent.class,
+                () -> new ZigMarkChangedEvent(who.id(), liveRef(who), markId, change, shown));
+    }
+
     @Nonnull
     private static PlayerRef liveRef(@Nonnull Subject who) {
         PlayerRef playerRef = who.handleAs(PlayerRef.class);

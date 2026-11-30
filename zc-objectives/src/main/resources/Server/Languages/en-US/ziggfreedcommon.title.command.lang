@@ -31,3 +31,26 @@ list.none = {0} has no titles unlocked.
 list.queued = {1, number} queued title {1, plural, one {change waits} other {changes wait}} for {0} to log in.
 open.needs_player = Only a player can open the title picker.
 open.failed = The title picker could not be opened.
+
+# The /zigmark family: a player's marks, the short signs shown beside their name. In grant.done and the
+# others, {0} is the player's name and {1} the mark id. In list.header, {1} is how many marks they hold.
+desc.mark.family = Grant, revoke and list a player's marks, the signs shown beside their name.
+desc.mark.grant = Give a player a mark.
+desc.mark.revoke = Take a mark away from a player.
+desc.mark.list = List the marks a player holds.
+desc.mark.arg.player = The player to act on. Defaults to you.
+desc.mark.arg.mark = The mark id.
+mark.player.needed = Name a player with --player=<name>.
+mark.player.offline = That player is not online, and their marks live on their own entity.
+mark.player.no_record = {0} has no mark record to write to.
+mark.needed = Name a mark with --mark=<id>.
+mark.refused = '{0}' is not a usable mark id: it carries '|' or ':', which the save format reserves.
+mark.grant.done = Gave {0} the mark '{1}'.
+mark.grant.already = {0} already holds the mark '{1}'.
+mark.grant.unknown = Nothing loaded defines a mark '{0}'; it is given anyway, in case the pack that ships it loads later.
+mark.revoke.done = Took the mark '{1}' away from {0}.
+mark.revoke.absent = {0} did not hold the mark '{1}'.
+mark.list.header = Marks {0} holds ({1, number}):
+mark.list.row = - {0}
+mark.list.row_shown = - {0} (shown)
+mark.list.none = {0} holds no marks.

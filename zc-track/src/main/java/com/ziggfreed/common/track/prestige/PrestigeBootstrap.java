@@ -32,7 +32,7 @@ public final class PrestigeBootstrap {
         events.registerGlobal(PlayerReadyEvent.class, PrestigeWatch::onPlayerReady);
         events.register(PlayerDisconnectEvent.class, PrestigeWatch::onDisconnect);
         events.registerGlobal(ZigPlayerRecordsRestoredEvent.class, PrestigeWatch::onRecordsRestored);
-        PlayerDisplayNames.contribute(PrestigeMarks.NAME_OWNER, PrestigeMarks.NAME_ORDER, PrestigeMarks::wrap);
+        PlayerDisplayNames.contribute(PrestigeMarks.NAME_OWNER, PrestigeMarks.NAME_ORDER, PrestigeMarks.CONTRIBUTION);
         TreePages.prestigeLook(PrestigeLook::pill);
     }
 }

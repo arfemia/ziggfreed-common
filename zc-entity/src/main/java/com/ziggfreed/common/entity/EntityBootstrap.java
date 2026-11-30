@@ -20,6 +20,7 @@ import com.ziggfreed.common.entity.overhead.OverheadVisibilityFilter;
 import com.ziggfreed.common.entity.performer.PerformerIdentityComponent;
 import com.ziggfreed.common.entity.title.ActiveTitles;
 import com.ziggfreed.common.entity.title.PendingTitles;
+import com.ziggfreed.common.entity.title.ZigMarkComponent;
 import com.ziggfreed.common.entity.title.ZigTitleComponent;
 import com.ziggfreed.common.grant.Grants;
 import com.ziggfreed.common.grant.StatGrant;
@@ -275,7 +276,9 @@ public final class EntityBootstrap {
      * attaches the component to every player's holder before the entity joins a store and seeds
      * {@code ActiveTitles} with the shown title, and the disconnect hook writes that record down, so
      * a player who left keeps their title on every row. The library's for the flair reason: the mod
-     * that grants a title and the menus that show it are routinely different mods.
+     * that grants a title and the menus that show it are routinely different mods. The mark record
+     * ({@link ZigMarkComponent}, what else shows beside a name) registers beside it, its own record with
+     * the same hooks, seeding the same process-wide record.
      */
     public static void registerTitles(@Nonnull PluginBase plugin) {
         try {
@@ -283,6 +286,12 @@ public final class EntityBootstrap {
             ZigTitleComponent.install(plugin);
         } catch (Throwable t) {
             SafeLog.warn("[title] could not register ZigTitleComponent", t);
+        }
+        try {
+            ZigMarkComponent.register(plugin.getEntityStoreRegistry());
+            ZigMarkComponent.install(plugin);
+        } catch (Throwable t) {
+            SafeLog.warn("[mark] could not register ZigMarkComponent", t);
         }
     }
 

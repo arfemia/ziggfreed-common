@@ -4,6 +4,7 @@ import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.function.Predicate;
 
 import javax.annotation.Nonnull;
@@ -17,6 +18,11 @@ import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.achievement.Achievement;
 import com.ziggfreed.common.achievement.AchievementEngine;
+import com.ziggfreed.common.commerce.CommerceStore;
+import com.ziggfreed.common.commerce.CommerceStores;
+import com.ziggfreed.common.commerce.fold.CommerceCatalogs;
+import com.ziggfreed.common.commerce.fold.ShopEntryOffer;
+import com.ziggfreed.common.loot.reward.RewardSpec;
 import com.ziggfreed.common.progress.runtime.ProgressionRuntime;
 import com.ziggfreed.common.progress.runtime.ProgressionSystem;
 import com.ziggfreed.common.quest.Quest;
@@ -24,10 +30,14 @@ import com.ziggfreed.common.quest.QuestEngine;
 import com.ziggfreed.common.quest.QuestProgressStore;
 import com.ziggfreed.common.quest.QuestStatus;
 import com.ziggfreed.common.subject.Subject;
+import com.ziggfreed.common.ui.name.PlayerNameplates;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
- * The login pass that hands a player every title their achievements and quests already owe them. An
+ * The login pass that hands a player every title and every mark their achievements, quests and bought shop offers
+ * already owe them (a
+ * mark's half reads {@code Mark} rows the same way and writes through {@link MarkUnlocks}, then writes the nameplate
+ * again). An
  * achievement earned, or a quest collected, before its {@code Title} reward existed (a save from before the
  * title shipped) never paid it, and nothing else would: the reward pays only at the moment of earning or
  * collecting. So at every player-ready each achievement and quest with a {@code Title} reward is read where
@@ -73,22 +83,53 @@ public final class TitleBackfill {
             }
             Store<EntityStore> store = ref.getStore();
             PlayerRef playerRef = store.getComponent(ref, PlayerRef.getComponentType());
-            if (playerRef == null || TitleUnlocks.peek(store, ref) == null) {
+            if (playerRef == null) {
                 return;
             }
-            Set<String> owed = new LinkedHashSet<>(owedByAchievements(store, ref));
-            owed.addAll(owedByQuests(store, ref));
-            for (String titleId : owed) {
-                // Each title on its own: one that throws costs itself, never the titles after it.
-                try {
-                    TitleUnlocks.unlock(store, ref, playerRef, titleId);
-                } catch (Throwable t) {
-                    SafeLog.warn("[title] the login title pass could not unlock '" + titleId + "'", t);
+            if (TitleUnlocks.peek(store, ref) != null) {
+                Set<String> owed = new LinkedHashSet<>(owedByAchievements(store, ref, TitleRewardKind::titlesIn));
+                owed.addAll(owedByQuests(store, ref, TitleRewardKind::titlesIn));
+                owed.addAll(owedByOffers(store, ref, TitleRewardKind::titlesIn));
+                for (String titleId : owed) {
+                    // Each title on its own: one that throws costs itself, never the titles after it.
+                    try {
+                        TitleUnlocks.unlock(store, ref, playerRef, titleId);
+                    } catch (Throwable t) {
+                        SafeLog.warn("[title] the login title pass could not unlock '" + titleId + "'", t);
+                    }
                 }
             }
+            backfillMarks(store, ref, playerRef);
         } catch (Throwable t) {
             SafeLog.warn("[title] the login title pass failed", t);
         }
+    }
+
+    /**
+     * The marks half of the pass, run whether or not the player carries a title record: every mark their achievements,
+     * collected quests and bought offers owe them, each on its own guard through {@link MarkUnlocks} (a held mark is a
+     * silent no-op), then the nameplate written again, so a mark shows above the head from the first ready whatever else
+     * runs there. World thread.
+     */
+    private static void backfillMarks(@Nonnull Store<EntityStore> store, @Nonnull Ref<EntityStore> ref,
+            @Nonnull PlayerRef playerRef) {
+        try {
+            if (MarkUnlocks.peek(store, ref) != null) {
+                Set<String> owed = new LinkedHashSet<>(owedByAchievements(store, ref, MarkRewardKind::marksIn));
+                owed.addAll(owedByQuests(store, ref, MarkRewardKind::marksIn));
+                owed.addAll(owedByOffers(store, ref, MarkRewardKind::marksIn));
+                for (String markId : owed) {
+                    try {
+                        MarkUnlocks.unlock(store, ref, playerRef, markId);
+                    } catch (Throwable t) {
+                        SafeLog.warn("[mark] the login pass could not give '" + markId + "'", t);
+                    }
+                }
+            }
+        } catch (Throwable t) {
+            SafeLog.warn("[mark] the login mark pass failed", t);
+        }
+        PlayerNameplates.apply(store, ref);
     }
 
     /**
@@ -96,7 +137,8 @@ public final class TitleBackfill {
      * read that throws costs only this half, never the quests' titles.
      */
     @Nonnull
-    private static List<String> owedByAchievements(@Nonnull Store<EntityStore> store, @Nonnull Ref<EntityStore> ref) {
+    private static List<String> owedByAchievements(@Nonnull Store<EntityStore> store, @Nonnull Ref<EntityStore> ref,
+            @Nonnull Function<List<RewardSpec>, List<String>> idsIn) {
         try {
             Subject subject = ProgressionRuntime.subjects().achievementSubject(store, ref);
             if (subject == null || !ProgressionRuntime.systemEnabled(ProgressionSystem.ACHIEVEMENT, subject)) {
@@ -104,7 +146,7 @@ public final class TitleBackfill {
             }
             AchievementEngine engine = ProgressionRuntime.achievements();
             return owed(engine.achievements(), id -> engine.isUnlocked(subject, id),
-                    id -> engine.isClaimed(subject, id));
+                    id -> engine.isClaimed(subject, id), idsIn);
         } catch (Throwable t) {
             SafeLog.warn("[title] the login title pass could not read the achievements' titles", t);
             return List.of();
@@ -116,7 +158,8 @@ public final class TitleBackfill {
      * that throws costs only this half, never the achievements' titles.
      */
     @Nonnull
-    private static List<String> owedByQuests(@Nonnull Store<EntityStore> store, @Nonnull Ref<EntityStore> ref) {
+    private static List<String> owedByQuests(@Nonnull Store<EntityStore> store, @Nonnull Ref<EntityStore> ref,
+            @Nonnull Function<List<RewardSpec>, List<String>> idsIn) {
         try {
             Subject subject = ProgressionRuntime.subjects().questSubject(store, ref);
             if (subject == null || !ProgressionRuntime.systemEnabled(ProgressionSystem.QUEST, subject)) {
@@ -124,11 +167,51 @@ public final class TitleBackfill {
             }
             QuestEngine engine = ProgressionRuntime.quests();
             QuestProgressStore progress = engine.store();
-            return owedByQuests(engine.quests(), id -> collected(progress, subject, id));
+            return owedByQuests(engine.quests(), id -> collected(progress, subject, id), idsIn);
         } catch (Throwable t) {
             SafeLog.warn("[title] the login title pass could not read the quests' titles", t);
             return List.of();
         }
+    }
+
+    /**
+     * The titles or marks ({@code idsIn}) the shop offers the player has bought owe them: every offer whose purchase
+     * count for them is above 0 owes what its rewards give today, so an offer whose reward was changed after it was
+     * bought (a title made a mark) pays the new one at the next login, and a held one is a silent no-op. Nothing where
+     * the commerce store keeps no counts. A read that throws costs only this part.
+     */
+    @Nonnull
+    private static List<String> owedByOffers(@Nonnull Store<EntityStore> store, @Nonnull Ref<EntityStore> ref,
+            @Nonnull Function<List<RewardSpec>, List<String>> idsIn) {
+        try {
+            CommerceStore purchases = CommerceStores.get();
+            Subject subject = ProgressionRuntime.subjects().questSubject(store, ref);
+            if (subject == null || !purchases.recordsPurchases()) {
+                return List.of();
+            }
+            return owedByOffers(CommerceCatalogs.shopContent().offers(),
+                    offerId -> purchases.purchasesTotal(subject, offerId) > 0, idsIn);
+        } catch (Throwable t) {
+            SafeLog.warn("[title] the login pass could not read the shop offers bought", t);
+            return List.of();
+        }
+    }
+
+    /** What {@code offers} owe a player whose purchases {@code bought} accepts, lower-cased, each once, in order. */
+    @Nonnull
+    static List<String> owedByOffers(@Nonnull Collection<ShopEntryOffer> offers, @Nonnull Predicate<String> bought,
+            @Nonnull Function<List<RewardSpec>, List<String>> idsIn) {
+        Set<String> owed = new LinkedHashSet<>();
+        for (ShopEntryOffer offer : offers) {
+            if (offer == null) {
+                continue;
+            }
+            List<String> ids = idsIn.apply(offer.rewards());
+            if (!ids.isEmpty() && bought.test(offer.offerId())) {
+                owed.addAll(ids);
+            }
+        }
+        return List.copyOf(owed);
     }
 
     /**
@@ -139,13 +222,20 @@ public final class TitleBackfill {
     @Nonnull
     static List<String> owed(@Nonnull Collection<Achievement> catalogue, @Nonnull Predicate<String> unlocked,
             @Nonnull Predicate<String> claimed) {
+        return owed(catalogue, unlocked, claimed, TitleRewardKind::titlesIn);
+    }
+
+    /** {@link #owed(Collection, Predicate, Predicate)} for the ids {@code idsIn} reads off a reward list (a mark's). */
+    @Nonnull
+    static List<String> owed(@Nonnull Collection<Achievement> catalogue, @Nonnull Predicate<String> unlocked,
+            @Nonnull Predicate<String> claimed, @Nonnull Function<List<RewardSpec>, List<String>> idsIn) {
         Set<String> owed = new LinkedHashSet<>();
         for (Achievement achievement : catalogue) {
             if (achievement == null) {
                 continue;
             }
-            List<String> onEarn = TitleRewardKind.titlesIn(achievement.autoRewards());
-            List<String> onCollect = TitleRewardKind.titlesIn(achievement.claimRewards());
+            List<String> onEarn = idsIn.apply(achievement.autoRewards());
+            List<String> onCollect = idsIn.apply(achievement.claimRewards());
             if ((onEarn.isEmpty() && onCollect.isEmpty()) || !unlocked.test(achievement.id())) {
                 continue;
             }
@@ -164,12 +254,19 @@ public final class TitleBackfill {
      */
     @Nonnull
     static List<String> owedByQuests(@Nonnull Collection<Quest> catalogue, @Nonnull Predicate<String> collected) {
+        return owedByQuests(catalogue, collected, TitleRewardKind::titlesIn);
+    }
+
+    /** {@link #owedByQuests(Collection, Predicate)} for the ids {@code idsIn} reads off a reward list (a mark's). */
+    @Nonnull
+    static List<String> owedByQuests(@Nonnull Collection<Quest> catalogue, @Nonnull Predicate<String> collected,
+            @Nonnull Function<List<RewardSpec>, List<String>> idsIn) {
         Set<String> owed = new LinkedHashSet<>();
         for (Quest quest : catalogue) {
             if (quest == null) {
                 continue;
             }
-            List<String> titles = TitleRewardKind.titlesIn(quest.rewards());
+            List<String> titles = idsIn.apply(quest.rewards());
             if (!titles.isEmpty() && collected.test(quest.id())) {
                 owed.addAll(titles);
             }

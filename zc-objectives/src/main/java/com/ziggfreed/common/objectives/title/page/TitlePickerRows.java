@@ -10,6 +10,7 @@ import java.util.function.Function;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import com.ziggfreed.common.objectives.title.MarkConfig;
 import com.ziggfreed.common.objectives.title.TitleConfig;
 import com.ziggfreed.common.util.SafeLog;
 
@@ -66,7 +67,36 @@ final class TitlePickerRows {
         }
     }
 
+    /**
+     * The picker's marks: the marks the player holds that are on offer, as tiles in picker order (at most one shown),
+     * and the tally they come from; nothing to show when the server offers no mark and they hold none on offer.
+     */
+    record MarkRows(@Nonnull List<Tile> held, @Nonnull TitleConfig.Tally tally) {
+
+        MarkRows {
+            held = List.copyOf(held);
+            Objects.requireNonNull(tally, "tally");
+        }
+
+        /** Does the marks part show at all: a mark held, or one on offer to earn (a secret one included)? */
+        boolean shows() {
+            return tally.total() > 0 || tally.secret() > 0;
+        }
+    }
+
     private TitlePickerRows() {
+    }
+
+    /** The marks part for a player holding {@code held} and showing {@code shown}, against {@code marks}. */
+    @Nonnull
+    static MarkRows marks(@Nonnull Collection<String> held, @Nullable String shown, @Nonnull MarkConfig marks) {
+        TitleConfig.Tally tally = marks.tally(held);
+        String on = key(shown);
+        List<Tile> tiles = new ArrayList<>(tally.earned().size());
+        for (String id : tally.earned()) {
+            tiles.add(new Tile(id, id.equals(on)));
+        }
+        return new MarkRows(tiles, tally);
     }
 
     /**

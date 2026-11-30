@@ -80,8 +80,17 @@ public final class TitleText {
     /** What the title is called, as a client-resolved {@link Message}, by the ladder above. */
     @Nonnull
     public static Message nameOf(@Nonnull String titleId, @Nullable TitleAsset title) {
-        ContentTextAsset text = title == null ? null : title.text();
-        String key = ContentKeys.pick(text == null ? null : text.getTitleKey(), nameKey(titleId));
+        return named(title == null ? null : title.text(), nameKey(titleId), titleId);
+    }
+
+    /**
+     * The one name ladder of what stands beside a name (a title, a mark): {@code text}'s {@code TitleKey} with its
+     * slots filled, else {@code conventionKey} from any loaded lang file, else its typed {@code DisplayName}, else
+     * {@code id} spelled out.
+     */
+    @Nonnull
+    static Message named(@Nullable ContentTextAsset text, @Nonnull String conventionKey, @Nonnull String id) {
+        String key = ContentKeys.pick(text == null ? null : text.getTitleKey(), conventionKey);
         if (key != null) {
             return text == null || text.titleArgs().isEmpty() ? ContentKeys.tr(key)
                     : ContentKeys.tr(key, ContentArgs.expand(text.titleArgs(), null));
@@ -90,7 +99,7 @@ public final class TitleText {
         if (typed != null && !typed.isBlank()) {
             return Msg.raw(typed.trim());
         }
-        return Msg.raw(NativeNames.prettify(lower(titleId)));
+        return Msg.raw(NativeNames.prettify(lower(id)));
     }
 
     /** How the title was earned, reading its folded file; null when nothing describes it. */
@@ -102,8 +111,13 @@ public final class TitleText {
     /** How the title was earned: {@code Text.FlavorKey}, else {@code title.<id>.flavor}, else null. */
     @Nullable
     public static Message flavorOf(@Nonnull String titleId, @Nullable TitleAsset title) {
-        ContentTextAsset text = title == null ? null : title.text();
-        String key = ContentKeys.pick(text == null ? null : text.getFlavorKey(), flavorKey(titleId));
+        return described(title == null ? null : title.text(), flavorKey(titleId));
+    }
+
+    /** The one line ladder: {@code text}'s {@code FlavorKey} with its slots filled, else {@code conventionKey}; or null. */
+    @Nullable
+    static Message described(@Nullable ContentTextAsset text, @Nonnull String conventionKey) {
+        String key = ContentKeys.pick(text == null ? null : text.getFlavorKey(), conventionKey);
         if (key == null) {
             return null;
         }
