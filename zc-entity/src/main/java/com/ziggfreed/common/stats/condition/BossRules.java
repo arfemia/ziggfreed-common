@@ -11,6 +11,7 @@ import com.hypixel.hytale.server.core.entity.effect.EffectControllerComponent;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.entities.NPCEntity;
 import com.ziggfreed.common.damage.onhit.ShrugWords;
+import com.ziggfreed.common.match.MatchSets;
 
 /**
  * The one answer to who is a boss or an elite and whether a kind of crowd control lands on a foe now, so every site
@@ -321,6 +322,19 @@ public final class BossRules {
             }
         }
         return new Layers(bossOrElite, window, standing, own, ControlKinds.familyRule());
+    }
+
+    /** Is the role (by index) a boss or an elite, as {@link #isBossOrElite} asks of a live foe? */
+    static boolean isBossOrEliteRole(int role) {
+        return role >= 0 && bossOrEliteRole(role, ControlRuleTables.groups());
+    }
+
+    /**
+     * Make {@code NpcGroup:Zig_Boss_Or_Elite} in a source or bonus row read this one check, a mod's tagged group
+     * included. Called once from {@code ConditionBootstrap.install}.
+     */
+    static void installMatchKey() {
+        MatchSets.extraGroupMembers(FAMILY_GROUP, BossRules::isBossOrEliteRole);
     }
 
     /** Is the role in the family group (looked up live, as every group ask is) or in a ranked group? */

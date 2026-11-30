@@ -178,6 +178,20 @@ public final class TreePages {
      */
     public static boolean open(@Nullable String trackId, @Nullable View view, @Nullable Back back,
             @Nonnull Store<EntityStore> store, @Nonnull Ref<EntityStore> ref, @Nonnull Player player) {
+        return open(trackId, view, back, store, ref, player, null);
+    }
+
+    /**
+     * {@link #open(String, View, Back, Store, Ref, Player)} as a page of {@code joining}, the undo window of the page it
+     * is opened from (a menu that spends a suggested build, itself a {@link PickPage}): the opener runs this inside its
+     * window's {@link PickWindow#hop}, so its own dismiss keeps the window open and the picks made there stay undoable
+     * on the track's page (Undo last) until the player leaves it. Null opens a window of its own.
+     *
+     * @return whether the screen was taken
+     */
+    public static boolean open(@Nullable String trackId, @Nullable View view, @Nullable Back back,
+            @Nonnull Store<EntityStore> store, @Nonnull Ref<EntityStore> ref, @Nonnull Player player,
+            @Nullable PickWindow joining) {
         PlayerRef playerRef = PlayerAccess.playerRef(player);
         if (playerRef == null) {
             SafeLog.fine("[tree] a track page was asked for by an entity that is not a player");
@@ -190,7 +204,8 @@ public final class TreePages {
         try {
             String id = TrackService.def(trackId).id();
             player.getPageManager().openCustomPage(ref, store,
-                    new TreePage(playerRef, id, view != null ? view : openingView(playerRef.getUuid(), id), back));
+                    new TreePage(playerRef, id, view != null ? view : openingView(playerRef.getUuid(), id), back,
+                            joining));
             return true;
         } catch (Throwable t) {
             SafeLog.warn("[tree] the track page failed to open", t);

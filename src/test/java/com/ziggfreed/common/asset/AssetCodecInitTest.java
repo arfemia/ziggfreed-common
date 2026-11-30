@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Test;
 
 import com.ziggfreed.common.achievement.asset.AchievementAsset;
 import com.ziggfreed.common.achievement.asset.AchievementCategoryAsset;
+import com.ziggfreed.common.achievement.asset.AchievementGeneratorAsset;
 import com.ziggfreed.common.achievement.asset.AchievementMilestoneAsset;
 import com.ziggfreed.common.almanac.AlmanacComponent;
 import com.ziggfreed.common.almanac.asset.AlmanacActionsAsset;
@@ -84,6 +85,7 @@ import com.ziggfreed.common.npc.placement.runtime.PlacedNpcComponent;
 import com.ziggfreed.common.objectives.store.ZigProgressComponent;
 import com.ziggfreed.common.objectives.settings.ProgressionSettingsAsset;
 import com.ziggfreed.common.objectives.title.TitleAsset;
+import com.ziggfreed.common.objectives.title.TitleGeneratorAsset;
 import com.ziggfreed.common.party.PartySettingsAsset;
 import com.ziggfreed.common.party.board.PartyBoardAsset;
 import com.ziggfreed.common.party.board.PartyNoteAsset;
@@ -300,6 +302,9 @@ class AssetCodecInitTest {
         assertNotNull(TrackSourceAsset.CODEC, "TrackSourceAsset.CODEC must static-init (PascalCase keys)");
         assertNotNull(TrackSourceGeneratorAsset.CODEC,
                 "TrackSourceGeneratorAsset.CODEC must static-init (PascalCase keys)");
+        assertNotNull(AchievementGeneratorAsset.CODEC,
+                "AchievementGeneratorAsset.CODEC must static-init (PascalCase keys)");
+        assertNotNull(TitleGeneratorAsset.CODEC, "TitleGeneratorAsset.CODEC must static-init (PascalCase keys)");
         assertNotNull(SourceRow.CODEC, "the source row codec must static-init");
         assertNotNull(DiminishKeyAsset.CODEC, "DiminishKeyAsset.CODEC must static-init (PascalCase keys)");
         assertNotNull(PackFloorAsset.CODEC, "PackFloorAsset.CODEC must static-init (PascalCase keys)");

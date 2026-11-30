@@ -141,6 +141,9 @@ public final class AlmanacEntryAsset implements JsonAssetWithMap<String, Default
     /** A finding's code: a roll naming one title twice, whose holders it names once. */
     public static final String FINDING_ROLL_TITLE_REPEATED = "ROLL_TITLE_REPEATED";
 
+    /** A finding's code: a page written {@code OnlyWithNames} with no {@code Roll}, so it is never listed. */
+    public static final String FINDING_NAMES_WITHOUT_ROLL = "ONLY_WITH_NAMES_NO_ROLL";
+
     /** A finding's code: a record that names no source, so it is skipped. */
     public static final String FINDING_RECORD_NO_SOURCE = "RECORD_NAMES_NO_SOURCE";
 
@@ -185,6 +188,7 @@ public final class AlmanacEntryAsset implements JsonAssetWithMap<String, Default
     @Nullable private AlmanacSectionAsset[] sections;
     @Nullable private Boolean standing;
     @Nullable private Boolean enabled;
+    @Nullable private Boolean onlyWithNames;
     @Nullable private GateSpec requires;
 
     /** The live part of {@link #requires}, lifted once ({@link #liveRequires}); null until first asked. */
@@ -212,6 +216,14 @@ public final class AlmanacEntryAsset implements JsonAssetWithMap<String, Default
             .documentation("Set false to take the page out of the Almanac. A server owner switches a page on or off "
                     + "on the Almanac's screen in the owner menu (/zigadmin), saved in mods/ziggfreedcommon/almanac.json "
                     + "under the page's id. A season's tallies keep counting while its page is off.")
+            .add()
+            .appendInherited(new KeyedCodec<>("OnlyWithNames", Codec.BOOLEAN, false),
+                    (a, v) -> a.onlyWithNames = v, a -> a.onlyWithNames, (a, p) -> a.onlyWithNames = p.onlyWithNames)
+            .metadata(EditorSchema.defaultValue(false))
+            .documentation("True lists the page only while a Roll on it names somebody: a hall whose titles nobody "
+                    + "can earn any more stays out of the Almanac on a server where nobody holds one, and the "
+                    + "Almanac tab does not appear for it alone. False or unwritten, the page is listed whatever its "
+                    + "rolls say. Enabled false still takes the page out either way.")
             .add()
             .appendInherited(new KeyedCodec<>("Requires", GateSpec.CODEC, false),
                     (a, v) -> a.requires = v, a -> a.requires, (a, p) -> a.requires = p.requires)
@@ -296,6 +308,11 @@ public final class AlmanacEntryAsset implements JsonAssetWithMap<String, Default
     /** {@code Enabled}: true unless written false. */
     public boolean isEnabled() {
         return enabled == null || enabled;
+    }
+
+    /** {@code OnlyWithNames}: is the page listed only while a Roll on it names somebody? False unless written true. */
+    public boolean onlyWithNames() {
+        return onlyWithNames != null && onlyWithNames;
     }
 
     /** {@code Requires}, or null when unwritten. */
@@ -449,7 +466,22 @@ public final class AlmanacEntryAsset implements JsonAssetWithMap<String, Default
             }
         }
         sectionFindings(source, out);
+        if (onlyWithNames() && !anyRoll()) {
+            out.add(Finding.warning(DOMAIN, FINDING_NAMES_WITHOUT_ROLL, "OnlyWithNames lists the page only while a "
+                    + "Roll on it names somebody, and it has no Roll, so it is never listed", source));
+        }
         return List.copyOf(out);
+    }
+
+    /** Does a {@code Sections} entry the page draws hold a {@code Roll}? */
+    private boolean anyRoll() {
+        List<AlmanacSectionAsset> entries = sections();
+        for (int i = 0; i < entries.size() && i < SECTIONS_MAX; i++) {
+            if (entries.get(i).roll() != null) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** The three colour checks a composition gets, the hero's and every banner's alike. */
@@ -542,9 +574,9 @@ public final class AlmanacEntryAsset implements JsonAssetWithMap<String, Default
             @Nonnull String source, @Nonnull List<Finding> out) {
         AlmanacRollAsset roll = entry.roll();
         if (roll != null) {
-            if (roll.titles().isEmpty()) {
-                out.add(Finding.warning(DOMAIN, FINDING_ROLL_EMPTY, where + ".Roll names no title in Titles, so it "
-                        + "is skipped", source));
+            if (roll.titles().isEmpty() && roll.source() == null) {
+                out.add(Finding.warning(DOMAIN, FINDING_ROLL_EMPTY, where + ".Roll names no title in Titles and no "
+                        + "Source, so it is skipped", source));
             } else if (roll.repeatsATitle()) {
                 out.add(Finding.warning(DOMAIN, FINDING_ROLL_TITLE_REPEATED, where + ".Roll names a title twice in "
                         + "Titles; its holders are named once, under its first place", source));

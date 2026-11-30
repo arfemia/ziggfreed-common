@@ -58,6 +58,18 @@ class FrameworkStoreOrderTest {
             new String[]{"TrackSourceGeneratorAsset", "GeneratorRowAsset",
                     "an axis may walk a set of generator rows, so a generator that folds first writes that "
                             + "family empty and has to be expanded again when the rows land"},
+            new String[]{"AchievementGeneratorAsset", "AchievementAsset",
+                    "a generated achievement is decoded against its Base out of the achievement files, so a "
+                            + "generator that folds first writes a family inheriting nothing"},
+            new String[]{"AchievementGeneratorAsset", "GeneratorRowAsset",
+                    "an axis may walk a set of generator rows, so a generator that folds first writes that "
+                            + "family empty and has to be expanded again when the rows land"},
+            new String[]{"TitleGeneratorAsset", "TitleAsset",
+                    "a generated title is decoded against its Base (a skeleton title) out of the title files, so "
+                            + "a generator that folds first writes no title of its family"},
+            new String[]{"TitleGeneratorAsset", "GeneratorRowAsset",
+                    "an axis may walk a set of generator rows, so a generator that folds first writes that "
+                            + "family empty and has to be expanded again when the rows land"},
             new String[]{"AchievementAsset", "CalendarEventAsset",
                     "a yearly achievement's Occurrence names a calendar event, so an achievement fold "
                             + "that runs first finds no event and makes no yearly copy until the next fold"});

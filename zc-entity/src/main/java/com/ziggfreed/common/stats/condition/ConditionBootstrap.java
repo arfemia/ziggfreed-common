@@ -43,6 +43,9 @@ public final class ConditionBootstrap {
         try {
             ConditionalStats.registerRetiredAliases();
             RenamedStats.register();
+            // NpcGroup:Zig_Boss_Or_Elite in a source or bonus row reads the same check as ZigBossOrElite (our rank
+            // tag included), never a second list of bosses.
+            BossRules.installMatchKey();
             var conditions = plugin.getCodecRegistry(Condition.CODEC);
             conditions.register(ZigNightCondition.TYPE_NAME, ZigNightCondition.class, ZigNightCondition.codec());
             conditions.register(ZigWeatherCondition.TYPE_NAME, ZigWeatherCondition.class,

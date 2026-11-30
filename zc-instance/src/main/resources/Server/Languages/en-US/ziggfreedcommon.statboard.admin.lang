@@ -1,0 +1,35 @@
+# The owner screen for the Records board's time windows (the Record Periods form on /zigadmin). The file name is the key PREFIX: an entry here resolves as ziggfreedcommon.statboard.admin.<key>.
+
+form.period.title = Record Periods
+form.period.desc = The time windows the Records board ranks over, such as today, this week or a range you set. Pick a period to change it, or add one.
+form.period.kind = Kind of window
+form.period.kind.hint = What the window is: one that never ends, a day, a week, a month, one for each run of a calendar event, or a range between two dates. A new period needs a kind before it shows a tab.
+form.period.kind.alltime = All time
+form.period.kind.daily = Day
+form.period.kind.weekly = Week
+form.period.kind.monthly = Month
+form.period.kind.season = Each run of an event
+form.period.kind.range = Range of dates
+form.period.order = Tab place
+form.period.order.hint = Where its tab sits among the others. Lower comes first.
+form.period.heading.window = Window
+form.period.startson = Week starts on
+form.period.startson.hint = The day a weekly window starts on. Other kinds ignore it.
+form.period.zone = Time zone
+form.period.zone.hint = The time zone a day, week, month or range is counted in, such as UTC or America/New_York. A zone that does not exist is refused. Empty means UTC. Keep the daily board on UTC so it turns over with a daily dungeon.
+form.period.keep = Windows kept
+form.period.keep.hint = How many windows the board keeps, the running one included, and how many runs of each event a season period keeps. Older ones are dropped. The smallest is 1.
+form.period.heading.range = Range and events
+form.period.from = Range starts
+form.period.from.hint = The first moment of a range, written like 2026-10-12T00:00 in the time zone above. Something that is not a real date and time is refused. Empty means it has always been running.
+form.period.to = Range ends
+form.period.to.hint = The moment a range ends, left out of it, written like 2026-10-19T00:00. Something that is not a real date and time is refused. Empty means it never ends.
+form.period.event = Calendar event
+form.period.event.hint = For a period of each run of an event: which event, by its id. Empty or an asterisk follows every event that is running. Other kinds ignore it.
+form.period.day.monday = Monday
+form.period.day.tuesday = Tuesday
+form.period.day.wednesday = Wednesday
+form.period.day.thursday = Thursday
+form.period.day.friday = Friday
+form.period.day.saturday = Saturday
+form.period.day.sunday = Sunday

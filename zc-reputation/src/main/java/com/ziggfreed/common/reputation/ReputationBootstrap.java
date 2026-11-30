@@ -12,6 +12,7 @@ import com.ziggfreed.common.loot.reward.RewardChips;
 import com.ziggfreed.common.loot.reward.RewardKinds;
 import com.ziggfreed.common.playerdata.ZigPlayerRecordsRestoredEvent;
 import com.ziggfreed.common.progress.runtime.ProgressionRuntime;
+import com.ziggfreed.common.owner.OwnerFileBindings;
 import com.ziggfreed.common.reputation.asset.ReputationOwnerLayers;
 import com.ziggfreed.common.reputation.authoring.ReputationWizard;
 import com.ziggfreed.common.reputation.page.ReputationDestinations;
@@ -58,6 +59,7 @@ public final class ReputationBootstrap {
         registerTracks(plugin);
         registerAudit(plugin);
         registerAuthoring(plugin);
+        OwnerFileBindings.register(ReputationOwnerForm.binding());
     }
 
     /**

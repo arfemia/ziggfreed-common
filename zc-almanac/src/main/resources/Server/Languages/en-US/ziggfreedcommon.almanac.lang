@@ -190,6 +190,8 @@ form.tab.live.hint = On shows the tab only while a season is running, and hides 
 form.page.heading = This page
 form.page.enabled = Show this page
 form.page.enabled.hint = Off takes this page out of the Almanac for every player. A season's tallies keep counting while its page is off.
+form.page.names = Only while a name is on it
+form.page.names.hint = On shows this page only while a list of title holders on it names somebody, so a hall of titles nobody holds stays out of the Almanac. Off shows it whatever its lists say.
 
 # The library's sample standing page (Almanac/ZiggfreedCommon/Zc_Example_Hall.json, switched off) and its sample
 # title and record.

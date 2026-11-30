@@ -8,6 +8,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -156,6 +157,36 @@ class GeneratorRowsTest {
                 """, StandardCharsets.UTF_8);
         GeneratorRowConfig.reloadOwner();
         assertEquals(1, refolds.get(), "a set no generator walked expands nothing");
+    }
+
+    /**
+     * Rows a mod keeps in a record of its own (a settings screen's) are provided under a set: walked after the set's
+     * files, in the provider's order, and a move of them re-expands the store that walked the set at the provider's
+     * settle, and only then.
+     */
+    @Test
+    void providedRowsFollowTheFilesAndTheirMoveExpandsTheWalkingStoreAgain() throws IOException {
+        packRows();
+        AtomicInteger refolds = new AtomicInteger();
+        GeneratorRows.onRefold(QuestGeneratorAsset.class, refolds::incrementAndGet);
+        List<Map<String, JsonPrimitive>> kept = new ArrayList<>();
+        kept.add(Map.of("School", new JsonPrimitive("Void"), "First", new JsonPrimitive(7),
+                "Second", new JsonPrimitive(8), "Line", new JsonPrimitive("DamageBonus_Void")));
+        GeneratorRows.provide(SET, () -> List.copyOf(kept));
+        GeneratorRows.settle();
+
+        GeneratorCore.Expansion expansion = GeneratorCore.expand(generator(STEPS), "test", "entry", null);
+        assertEquals(List.of("yours_ice_first", "yours_ice_second", "yours_fire_first", "yours_fire_second",
+                "yours_void_first", "yours_void_second"), expansion.bodies().stream().map(GeneratedBody::id).toList(),
+                "the provided row follows the set's files");
+        assertEquals(new JsonPrimitive(7), grantOf(expansion.bodies().get(4)).get("Add"));
+
+        GeneratorRows.settle();
+        assertEquals(0, refolds.get(), "a settle that finds nothing moved expands nothing");
+        kept.add(Map.of("School", new JsonPrimitive("Life"), "First", new JsonPrimitive(1),
+                "Second", new JsonPrimitive(2), "Line", new JsonPrimitive("DamageBonus_Life")));
+        GeneratorRows.settle();
+        assertEquals(1, refolds.get(), "a provided row added expands the store that walked the set again");
     }
 
     /**

@@ -82,6 +82,29 @@ public final class AlmanacPages {
     }
 
     /**
+     * Is {@code pageId} a page the Almanac would list but for its rolls: there, switched on, written
+     * {@code OnlyWithNames}, and naming nobody yet? For a consumer's own way in (a plaque) to say why it opens nothing,
+     * apart from a page an owner switched off. False when the Almanac is off, or the read fails.
+     */
+    public static boolean waitsForNames(@Nullable String pageId) {
+        if (pageId == null || pageId.isBlank() || !AlmanacSwitch.isOn()) {
+            return false;
+        }
+        try {
+            String wanted = AlmanacKeys.normalize(pageId);
+            for (Map.Entry<String, AlmanacEntryAsset> entry : AlmanacEntryConfig.getInstance().all().entrySet()) {
+                AlmanacEntryAsset page = entry.getValue();
+                if (page != null && AlmanacKeys.normalize(entry.getKey()).equals(wanted)) {
+                    return page.isEnabled() && !AlmanacView.namesSomebodyIfAsked(page);
+                }
+            }
+            return false;
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    /**
      * The one rule a menu tab or a hub tile asks: the Almanac is on and lists a season, the owner shows
      * the tab, and, when it is shown only while a season runs, one is running. A failing read hides it.
      */

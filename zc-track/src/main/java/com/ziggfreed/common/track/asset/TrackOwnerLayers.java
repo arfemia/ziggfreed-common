@@ -4,6 +4,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import javax.annotation.Nonnull;
 
@@ -12,6 +13,7 @@ import com.ziggfreed.common.factor.ModGates;
 import com.ziggfreed.common.progress.gate.GateSpec;
 import com.ziggfreed.common.progress.gate.StoreGates;
 import com.ziggfreed.common.util.OwnerFiles;
+import com.ziggfreed.common.util.SafeLog;
 
 /**
  * The server owner's word on tracks, at {@code mods/ziggfreedcommon/tracks.json}: a map from a track id to the
@@ -62,9 +64,21 @@ public final class TrackOwnerLayers {
         return directory.resolve(FILE);
     }
 
-    /** (Re)read {@code tracks.json} into the fold's owner layer, then count the gated unlock rows. */
+    /**
+     * (Re)read {@code tracks.json} into the fold's owner layer, then count the gated unlock rows. First the layer under
+     * the owner file is rebuilt ({@link TrackConfig#refoldBelowOwner}: every consumer's contribution, and every track
+     * under a parent the file or a contribution changed decoded again over that parent), so an entry on a parent
+     * reaches each track under it and an entry on a child decodes over that.
+     */
     public static void reload() {
-        OwnerLayerReader.apply(LOG_TAG, directory.resolve(FILE), TrackAsset.class, TrackAsset.CODEC,
+        Path file = directory.resolve(FILE);
+        Set<String> refolded = TrackConfig.getInstance().refoldBelowOwner(OwnerLayerReader.readEntries(LOG_TAG, file),
+                t -> GateSpec.missingMod(t.requires()));
+        if (!refolded.isEmpty()) {
+            SafeLog.info("[" + LOG_TAG + "] " + refolded.size() + " track(s) read again under a parent or a mod's word"
+                    + " that " + file.getFileName() + " or a mod changed");
+        }
+        OwnerLayerReader.apply(LOG_TAG, file, TrackAsset.class, TrackAsset.CODEC,
                 TrackConfig.getInstance(), "track", t -> GateSpec.missingMod(t.requires()));
         List<String> gatedRows = new ArrayList<>();
         List<String> widened = new ArrayList<>();

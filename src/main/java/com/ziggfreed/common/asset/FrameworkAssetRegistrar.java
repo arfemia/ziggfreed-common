@@ -123,6 +123,7 @@ import com.ziggfreed.common.board.asset.BoardAsset;
 import com.ziggfreed.common.board.asset.BoardAssetStore;
 import com.ziggfreed.common.board.asset.BoardConfig;
 import com.ziggfreed.common.board.asset.BountyAsset;
+import com.ziggfreed.common.board.asset.BountyOwnerLayer;
 import com.ziggfreed.common.calendar.CalendarContent;
 import com.ziggfreed.common.calendar.asset.CalendarEventAsset;
 import com.ziggfreed.common.calendar.asset.CalendarSpawnAsset;
@@ -140,6 +141,7 @@ import com.ziggfreed.common.shop.asset.ShopPoolConfig;
 import com.ziggfreed.common.achievement.asset.AchievementAsset;
 import com.ziggfreed.common.achievement.asset.AchievementAssetStore;
 import com.ziggfreed.common.achievement.asset.AchievementCategoryAsset;
+import com.ziggfreed.common.achievement.asset.AchievementGeneratorAsset;
 import com.ziggfreed.common.achievement.asset.AchievementCategoryConfig;
 import com.ziggfreed.common.achievement.asset.AchievementMilestoneAsset;
 import com.ziggfreed.common.achievement.asset.AchievementMilestoneConfig;
@@ -160,6 +162,7 @@ import com.ziggfreed.common.objectives.settings.ProgressionSettingsConfig;
 import com.ziggfreed.common.objectives.settings.ProgressionSettingsOwnerLayers;
 import com.ziggfreed.common.objectives.title.TitleAsset;
 import com.ziggfreed.common.objectives.title.TitleConfig;
+import com.ziggfreed.common.objectives.title.TitleGeneratorAsset;
 import com.ziggfreed.common.objectives.title.TitleOwnerLayers;
 import com.ziggfreed.common.progress.asset.GeneratorRowAsset;
 import com.ziggfreed.common.progress.asset.GeneratorRowConfig;
@@ -1017,6 +1020,24 @@ public final class FrameworkAssetRegistrar {
                     ProgressionDefaults.republishAssetContent();
                 });
 
+        // --- Achievement generators (Pattern A) - a family of achievements from one file (one per member of a
+        //     roster: each tier of a ladder), through zc-progression's GeneratorCore. Loaded AFTER the
+        //     achievements, because each generated one is decoded against its Base out of the achievement files,
+        //     and after the generator rows an axis may walk. The store expands them at every fold, under the files
+        //     (a file of a generated id wins) and the owner's word, so the shared publish after them sees the
+        //     family, and a move of their rows republishes it. ---
+        AssetStoreRegistrar.registerStore(AchievementGeneratorAsset.class,
+                new DefaultAssetMap<String, AchievementGeneratorAsset>(), AchievementGeneratorAsset.TYPE_ROOT,
+                AchievementGeneratorAsset::getId, AchievementGeneratorAsset.CODEC,
+                new Class<?>[]{AchievementAsset.class, GeneratorRowAsset.class});
+        plugin.getEventRegistry().register(LoadedAssetsEvent.class, AchievementGeneratorAsset.class,
+                (LoadedAssetsEvent<String, AchievementGeneratorAsset, DefaultAssetMap<String, AchievementGeneratorAsset>> ev) -> {
+                    AchievementAssetStore.getInstance().mergeGenerators(AssetMergeAdapter.layer(ev.getAssetMap()));
+                    ProgressionDefaults.republishAssetContent();
+                });
+        AchievementAssetStore.getInstance().axisValues(CommerceCatalogs::axisValues);
+        GeneratorRows.onRefold(AchievementGeneratorAsset.class, ProgressionDefaults::republishAssetContent);
+
         // --- Achievement categories (Pattern A) - the presentation half of the shared
         //     Listing.Category leaf: where a grouping label sits, what illustrates it, what it is
         //     called, and the order its subcategories read in. Every leaf is nullable, so a pack
@@ -1167,7 +1188,8 @@ public final class FrameworkAssetRegistrar {
         plugin.getEventRegistry().register(LoadedAssetsEvent.class, BountyAsset.class,
                 (LoadedAssetsEvent<String, BountyAsset, DefaultAssetMap<String, BountyAsset>> ev) -> {
                     BoardAssetStore.getInstance().merge(AssetMergeAdapter.gate(BoardAssetStore.MOD_GATE_STORE,
-                            ev.getAssetMap(), b -> GateSpec.missingMod(b.getRequires())).layer());
+                            ev.getAssetMap(), b -> GateSpec.missingMod(b.getRequires())));
+                    BountyOwnerLayer.reload();
                     CommerceCatalogs.publishBounties();
                 });
 
@@ -1293,6 +1315,26 @@ public final class FrameworkAssetRegistrar {
                     TitleConfig.getInstance().mergePackLayer(AssetMergeAdapter.layer(ev.getAssetMap()));
                     TitleOwnerLayers.reload();
                 });
+
+        // --- Title generators (Pattern A) - a family of titles from one file (one per member of a roster: each
+        //     tier of a ladder), through zc-progression's GeneratorCore. Loaded AFTER the titles, because each
+        //     generated title is decoded against its Base (a skeleton title) out of the title files, and after
+        //     the generator rows an axis may walk; the generated titles fold under the files (a file of a
+        //     generated id wins), then the owner file is re-read over both. ---
+        AssetStoreRegistrar.registerStore(TitleGeneratorAsset.class,
+                new DefaultAssetMap<String, TitleGeneratorAsset>(), TitleGeneratorAsset.TYPE_ROOT,
+                TitleGeneratorAsset::getId, TitleGeneratorAsset.CODEC,
+                new Class<?>[]{TitleAsset.class, GeneratorRowAsset.class});
+        plugin.getEventRegistry().register(LoadedAssetsEvent.class, TitleGeneratorAsset.class,
+                (LoadedAssetsEvent<String, TitleGeneratorAsset, DefaultAssetMap<String, TitleGeneratorAsset>> ev) -> {
+                    TitleConfig.getInstance().mergeGenerators(AssetMergeAdapter.layer(ev.getAssetMap()));
+                    TitleOwnerLayers.reload();
+                });
+        TitleConfig.getInstance().axisValues(CommerceCatalogs::axisValues);
+        GeneratorRows.onRefold(TitleGeneratorAsset.class, () -> {
+            TitleConfig.getInstance().refoldGenerators();
+            TitleOwnerLayers.reload();
+        });
 
         // --- Reputations (Pattern A) - zc's companion to a native ReputationGroup of the same id (the
         //     file name, any case): what it is called, its picture, the stat gear moves it by, its cap,

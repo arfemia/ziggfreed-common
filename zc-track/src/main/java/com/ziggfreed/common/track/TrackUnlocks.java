@@ -10,6 +10,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
+import java.util.function.Supplier;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -42,8 +43,8 @@ import com.ziggfreed.common.util.SafeLog;
  * the player.
  *
  * <p>Each level is one Claim, {@code <track>:<row key>:<level>}, paying the row's rewards as they are written at
- * that moment ({@code {Track}} in a leaf filled with the paying track's id, so a row a parent track writes
- * serves every track under it), through the one deferral every Claim uses ({@code DeferredRewards}). A row's
+ * that moment ({@code {Track}} in a leaf filled with the paying track's id and {@code {TrackName}} with what it is
+ * called, so a row a parent track writes serves every track under it), through the one deferral every Claim uses ({@code DeferredRewards}). A row's
  * {@code Auto} rewards are granted on the spot beside it, the way an achievement's Auto rewards land (a title, R327),
  * through the one payout every grant takes ({@code RewardGrants}). A row's reward that its own {@code Requires}
  * refuses the player is left out; a level whose row pays nothing here still moves the mark; a row switched off
@@ -345,15 +346,36 @@ final class TrackUnlocks {
     /**
      * {@code spec} with {@value SlotRow#TRACK_TOKEN} in any of its leaves standing for {@code trackId} as the track's
      * file spells it, so one row on a parent track hands each track under it its own (an item named after the
-     * track, a lamp that leaves the paying track out); its live {@code Requires} kept. Pure.
+     * track, a lamp that leaves the paying track out), and {@value TrackText#NAME_TOKEN} for what the track is called
+     * ({@link TrackText#plainName}, read only for a leaf that writes it); its live {@code Requires} kept.
      */
     @Nonnull
     static RewardSpec filled(@Nonnull RewardSpec spec, @Nonnull String trackId) {
+        return filled(spec, trackId, () -> TrackText.plainName(trackId));
+    }
+
+    /** {@link #filled(RewardSpec, String)} with the track's name read from {@code name}. Pure over {@code name}. */
+    @Nonnull
+    static RewardSpec filled(@Nonnull RewardSpec spec, @Nonnull String trackId, @Nonnull Supplier<String> name) {
         RewardSpec out = spec;
+        String named = null;
         for (Map.Entry<String, String> param : spec.params().entrySet()) {
             String value = param.getValue();
-            if (value != null && value.contains(SlotRow.TRACK_TOKEN)) {
-                out = out.with(param.getKey(), value.replace(SlotRow.TRACK_TOKEN, trackId));
+            if (value == null) {
+                continue;
+            }
+            String filled = value;
+            if (filled.contains(SlotRow.TRACK_TOKEN)) {
+                filled = filled.replace(SlotRow.TRACK_TOKEN, trackId);
+            }
+            if (filled.contains(TrackText.NAME_TOKEN)) {
+                if (named == null) {
+                    named = name.get();
+                }
+                filled = filled.replace(TrackText.NAME_TOKEN, named);
+            }
+            if (!filled.equals(value)) {
+                out = out.with(param.getKey(), filled);
             }
         }
         return out;

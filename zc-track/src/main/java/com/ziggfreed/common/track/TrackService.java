@@ -758,7 +758,9 @@ public final class TrackService {
         }
         // How long the player was away, asked once per login: a world change counts none.
         TrackComponent held = PlayerTrackStore.live(ref.getStore(), ref);
-        long awayMs = held == null ? 0L : held.takeAwayMs(System.currentTimeMillis());
+        long nowMs = System.currentTimeMillis();
+        long awayMs = held == null ? 0L : held.takeAwayMs(nowMs);
+        TrackAway.took(playerId, awayMs, nowMs);
         for (TrackDef def : defs()) {
             if (def.asset().isDerived()) {
                 // A derived track keeps no climb, so nothing of its own to mirror or fill; its rows pay on its reading.

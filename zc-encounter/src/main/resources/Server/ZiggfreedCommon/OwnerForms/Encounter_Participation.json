@@ -1,0 +1,34 @@
+{
+  "$Comment": "The in-game screen for who counts as having fought a boss, on the owner menu (/zigadmin): one row per credit rule (the library ships a rule for every fight, a pack may add rules for particular bosses or worlds), each opening what a point of damage, a hit taken and a second present are worth, the smallest share that is paid, and whether the dead and the offline keep their share, every setting saved straight into mods/ziggfreedcommon/encounter-participation.json under that rule's id, beside the value it has without your file. A fight's own row in the Encounters screen wins over its rule. A weight may be a plain number or, in the rule's file, a formula; typing a number here replaces a formula. Every word is a key of ziggfreedcommon.encounter.admin.lang. Retune this screen (its place on the menu) in mods/ziggfreedcommon/owner-forms.json under the id Encounter_Participation.",
+  "Title": "ziggfreedcommon.encounter.admin.form.part.title",
+  "Description": "ziggfreedcommon.encounter.admin.form.part.desc",
+  "Icon": "Ingredient_Bar_Gold",
+  "Section": "ziggfreedcommon",
+  "Order": 51,
+  "File": "ziggfreedcommon/encounter-participation.json",
+  "Entries": {},
+  "Sections": [
+    {
+      "Fields": [
+        { "Path": "Enabled", "Kind": "Switch", "Label": "ziggfreedcommon.encounter.admin.form.part.enabled", "Hint": "ziggfreedcommon.encounter.admin.form.part.enabled.hint" }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.encounter.admin.form.part.heading.weights",
+      "Fields": [
+        { "Path": "DamageDealt", "Kind": "Number", "Label": "ziggfreedcommon.encounter.admin.form.enc.dealt", "Hint": "ziggfreedcommon.encounter.admin.form.enc.dealt.hint", "Min": 0, "Max": 100000 },
+        { "Path": "DamageTaken", "Kind": "Number", "Label": "ziggfreedcommon.encounter.admin.form.enc.taken", "Hint": "ziggfreedcommon.encounter.admin.form.enc.taken.hint", "Min": 0, "Max": 100000 },
+        { "Path": "Presence", "Kind": "Number", "Label": "ziggfreedcommon.encounter.admin.form.enc.presence", "Hint": "ziggfreedcommon.encounter.admin.form.enc.presence.hint", "Min": 0, "Max": 100000 },
+        { "Path": "DamageToAdds", "Kind": "Number", "Label": "ziggfreedcommon.encounter.admin.form.enc.adds", "Hint": "ziggfreedcommon.encounter.admin.form.enc.adds.hint", "Min": 0, "Max": 100000 }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.encounter.admin.form.part.heading.who",
+      "Fields": [
+        { "Path": "MinShare", "Kind": "Chance", "Label": "ziggfreedcommon.encounter.admin.form.enc.minshare", "Hint": "ziggfreedcommon.encounter.admin.form.enc.minshare.hint" },
+        { "Path": "CreditDead", "Kind": "Switch", "Label": "ziggfreedcommon.encounter.admin.form.enc.dead", "Hint": "ziggfreedcommon.encounter.admin.form.enc.dead.hint" },
+        { "Path": "CreditDisconnected", "Kind": "Switch", "Label": "ziggfreedcommon.encounter.admin.form.enc.offline", "Hint": "ziggfreedcommon.encounter.admin.form.enc.offline.hint" }
+      ]
+    }
+  ]
+}

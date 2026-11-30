@@ -373,10 +373,13 @@ form.respec.per_level = Paid per level
 form.respec.per_level.hint = How many times the price is paid for each level of the player's best level, rounded up. Half is once every two levels. Zero pays it once, whatever the level.
 # The Unlock Levels screen on the owner menu (OwnerForms/Track_Unlocks.json), which edits tracks.json one track at a time.
 form.unlocks.title = Unlock Levels
-form.unlocks.desc = The levels each track's rewards pay at. Pick a track to move a reward to another level.
-form.unlocks.note = Each reward row pays once for each of its levels a player reaches, waiting on their Claims tab. Moving a row to a level a player has already passed pays it to them. A change saves the track's whole list of rows, rewards included, into tracks.json, so an update that changes this track's rewards reaches your server only once you reset this track here. What a row pays stays in the file.
+form.unlocks.desc = The levels each track's rewards pay at, and the commands they run. Pick a track to move a reward to another level, or pick an all at once row to change it for every track under it.
+form.unlocks.note = Each reward row pays once for each of its levels a player reaches, waiting on their Claims tab. Moving a row to a level a player has already passed pays it to them. Only the rows you change are saved into tracks.json, so an update to the rows you left alone still reaches your server. A change on an all at once row reaches every track under it, but a track that changed that row itself keeps its own.
 form.unlocks.rows = Reward rows
 form.unlocks.rows.hint = Each row is its name, an equals sign and the levels it pays at, split by spaces, with every and a number for a row that pays at every multiple of it, rows split by commas: level_500=500, points=every 15. A row you leave out keeps its levels. A row with nothing after the equals sign pays at no level.
+form.unlocks.parent = All at once: every track under this one
+form.unlocks.commands = Commands the rows run
+form.unlocks.commands.hint = Only a server operator sees this. Each command is its row's name, an equals sign and the command line, run as the console when the player collects the row's reward: level_500=/say {player} reached 500. A row can run more than one. Take a command out to stop it. A command with a comma in it is changed in tracks.json.
 # The Combined Tracks screen on the owner menu (OwnerForms/Track_Derived.json), which edits tracks.json one track at a time.
 form.derived.title = Combined Tracks
 form.derived.desc = Tracks whose level is read from other tracks, such as a total level. Pick one to change which tracks count and from what level.

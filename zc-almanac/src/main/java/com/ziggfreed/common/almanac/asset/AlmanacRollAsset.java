@@ -27,10 +27,15 @@ import com.ziggfreed.common.text.ContentTextAsset;
  *     "CountKey": "yourmod.hall.roll.count",
  *     "Empty": { "TitleKey": "yourmod.hall.roll.empty", "FlavorKey": "yourmod.hall.roll.empty.line" } } }
  * }</pre>
+ *
+ * <p>Or its titles come from a mod ({@code "Source": "<id>"}, registered through {@code AlmanacRolls.register}): a
+ * ladder the mod keeps as rows (one title a tier, the tiers an owner adds on a screen) reaches the roll with no title
+ * written here. While nothing answers for the source, the roll reads its own {@code Titles}.
  */
 public final class AlmanacRollAsset {
 
     @Nullable private ContentTextAsset text;
+    @Nullable private String source;
     @Nullable private String[] titles;
     @Nullable private String countKey;
     @Nullable private ContentTextAsset empty;
@@ -40,11 +45,17 @@ public final class AlmanacRollAsset {
                     .append(new KeyedCodec<>("Text", ContentTextAsset.CODEC, false), (r, v) -> r.text = v, r -> r.text)
                     .documentation("The roll's heading (TitleKey) and a line under it (FlavorKey), as localization "
                             + "keys.").add()
+                    .append(new KeyedCodec<>("Source", Codec.STRING, false), (r, v) -> r.source = v, r -> r.source)
+                    .documentation("A source a mod registers for the roll's titles, by id: while one answers, the "
+                            + "roll names the holders of the titles it lists (the highest first) in place of Titles, "
+                            + "so a ladder the mod keeps as rows needs no title written here. With none registered "
+                            + "under the id, Titles is read.").add()
                     .append(new KeyedCodec<>("Titles", new ArrayCodec<>(Codec.STRING, String[]::new), false),
                             (r, v) -> r.titles = v, r -> r.titles)
                     .documentation("The titles whose holders the roll names, by title id, the highest first: each "
                             + "holder is named once, under the first title of this list they hold. A title nobody "
-                            + "holds shows no group.").add()
+                            + "holds shows no group. Read while the roll writes no Source, or nothing answers for "
+                            + "it.").add()
                     .append(new KeyedCodec<>("CountKey", Codec.STRING, false),
                             (r, v) -> r.countKey = v, r -> r.countKey)
                     .documentation("How the count beside the heading reads, as a localization key whose {0} is the "
@@ -58,7 +69,16 @@ public final class AlmanacRollAsset {
     public AlmanacRollAsset() {
     }
 
-    /** The title ids written, trimmed, each once (matched without case), in the order written. */
+    /** The source id written, trimmed, or null for none. */
+    @Nullable
+    public String source() {
+        return AlmanacHeroAsset.blankToNull(source);
+    }
+
+    /**
+     * The title ids written, trimmed, each once (matched without case), in the order written: the file's own list.
+     * A reader of the titles a roll names now asks {@code AlmanacRolls.titlesOf}, which reads a source first.
+     */
     @Nonnull
     public List<String> titles() {
         if (titles == null) {

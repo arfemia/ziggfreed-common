@@ -2,6 +2,7 @@ package com.ziggfreed.common.objectives.title;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -9,11 +10,15 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Supplier;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
+import com.ziggfreed.common.progress.asset.GeneratorCore;
+import com.ziggfreed.common.util.SafeLog;
+import com.ziggfreed.common.validation.ValidationReport;
 
 /**
  * The {@code defaults < pack < owner} fold of {@link TitleAsset}, keyed by title id. The one place
@@ -52,7 +57,96 @@ public final class TitleConfig extends AbstractKeyedAssetConfig<TitleAsset> {
 
     private static final TitleConfig INSTANCE = new TitleConfig();
 
+    /** The title files the last store load handed over, by id as handed, before the generated titles join them. */
+    @Nonnull
+    private Map<String, TitleAsset> files = Map.of();
+
+    /** The loaded title generators ({@link TitleGeneratorAsset}), by lower-cased id. */
+    @Nonnull
+    private Map<String, TitleGeneratorAsset> generators = Map.of();
+
+    /** Where a generator's axis naming a registered {@code Source} reads its rows; none until the wiring root fills it. */
+    @Nullable
+    private volatile Supplier<GeneratorCore.AxisValueSource> axisValues;
+
+    /** The ids the generators wrote at the last fold, so a fold that writes the same family says nothing again. */
+    @Nonnull
+    private List<String> lastGenerated = List.of();
+
     private TitleConfig() {
+    }
+
+    /**
+     * The pack layer from the title files: each generated title ({@link TitleGenerators}, over these files) first, the
+     * files over them, so a file of a generated id replaces it. Idempotent on re-import.
+     */
+    @Override
+    public synchronized void mergePackLayer(@Nonnull Map<String, TitleAsset> layer) {
+        Map<String, TitleAsset> held = new LinkedHashMap<>();
+        layer.forEach((id, title) -> {
+            if (id != null && title != null) {
+                held.put(id, title);
+            }
+        });
+        files = Collections.unmodifiableMap(held);
+        super.mergePackLayer(withGenerated());
+    }
+
+    /** Rebuild the generator layer from a load event's generators and fold the pack layer again over it. */
+    public synchronized void mergeGenerators(@Nonnull Map<String, TitleGeneratorAsset> layer) {
+        Map<String, TitleGeneratorAsset> next = new LinkedHashMap<>();
+        layer.forEach((id, generator) -> {
+            if (id != null && generator != null) {
+                next.put(id.toLowerCase(Locale.ROOT), generator);
+            }
+        });
+        generators = Collections.unmodifiableMap(next);
+        super.mergePackLayer(withGenerated());
+    }
+
+    /** Expand the loaded generators again over the loaded files (their rows moved) and fold the pack layer again. */
+    public synchronized void refoldGenerators() {
+        super.mergePackLayer(withGenerated());
+    }
+
+    /** The loaded title generators, by lower-cased id. */
+    @Nonnull
+    public Map<String, TitleGeneratorAsset> generators() {
+        return generators;
+    }
+
+    /** Fill where a generator's registered axis sources come from (the wiring root, at setup). */
+    public void axisValues(@Nullable Supplier<GeneratorCore.AxisValueSource> source) {
+        axisValues = source;
+    }
+
+    /** The generated titles with the files over them; the expansion's findings logged. */
+    @Nonnull
+    private Map<String, TitleAsset> withGenerated() {
+        if (generators.isEmpty()) {
+            return files;
+        }
+        GeneratorCore.AxisValueSource values = null;
+        Supplier<GeneratorCore.AxisValueSource> source = axisValues;
+        if (source != null) {
+            try {
+                values = source.get();
+            } catch (Throwable t) {
+                SafeLog.warn("[title] the generator value source could not be read, so a family naming one writes "
+                        + "nothing this fold", t);
+            }
+        }
+        TitleGenerators.Expansion expansion = TitleGenerators.expand(files, generators.values(), values);
+        ValidationReport.logAll("[title] title generators", expansion.issues(), SafeLog::warn, SafeLog::info);
+        List<String> written = new ArrayList<>(expansion.titles().keySet());
+        if (!written.equals(lastGenerated)) {
+            lastGenerated = List.copyOf(written);
+            SafeLog.info("[title] " + generators.size() + " title generator(s) wrote " + written.size() + " title(s)"
+                    + (written.isEmpty() ? "" : " (" + String.join(", ", written) + ")"));
+        }
+        Map<String, TitleAsset> merged = new LinkedHashMap<>(expansion.titles());
+        merged.putAll(files);
+        return merged;
     }
 
     @Nonnull
@@ -84,7 +178,7 @@ public final class TitleConfig extends AbstractKeyedAssetConfig<TitleAsset> {
             return null;
         }
         TitleAsset title = resolve(titleId.trim());
-        return title != null && title.enabled() ? title : null;
+        return title != null && title.enabled() && !title.isAbstract() ? title : null;
     }
 
     /**

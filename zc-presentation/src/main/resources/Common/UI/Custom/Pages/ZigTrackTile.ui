@@ -1,3 +1,4 @@
+$C = "../Common.ui";
 $ZT = "../Common/ZigType.ui";
 $ZK = "../Common/ZigTokens.ui";
 $ZX = "../Common/ZigText.ui";
@@ -10,7 +11,8 @@ $ZW = "../Common/ZigKit.ui";
 // (ZigCardButtonStyle). Inside it: #Pic (40), #Name (the headline face), #Sub (the XP line), #Badge (a pill beside the
 // level: a prestige rank), #Level (the level in gold), #BarTrack (a 6px bar), #Strip (the current ten levels at 16,
 // StripPainter; no tooltips, inside a button) and #Span beside it, #State (one line in its tone), and for a track
-// switched off for the player #Veil and #Lock. Nothing inside carries a tooltip, so a click anywhere reaches the tile.
+// switched off for the player #Veil and #Lock. Nothing inside carries a tooltip, so a click anywhere reaches the tile;
+// the tile's own tooltip, when it has one (what its next step does), is the button's.
 
 Group #ZigTrackTile {
   Anchor: (Width: 296, Height: 132, Right: $ZK.@ZigSpace3, Bottom: $ZK.@ZigSpace3);
@@ -19,6 +21,7 @@ Group #ZigTrackTile {
     Anchor: (Full: 0);
     LayoutMode: Full;
     Style: $ZS.@ZigCardButtonStyle;
+    TextTooltipStyle: $C.@DefaultTextTooltipStyle;
 
     Group #TileBody {
       Anchor: (Full: 0);

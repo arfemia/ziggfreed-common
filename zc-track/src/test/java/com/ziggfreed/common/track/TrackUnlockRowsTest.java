@@ -80,6 +80,23 @@ class TrackUnlockRowsTest {
     }
 
     @Test
+    void theNameTokenStandsForWhatThePayingTrackIsCalled() {
+        RewardSpec spec = RewardSpec.of("Command", Map.of("Command", "say {player} reached {TrackName} 25 ({Track})"));
+        int[] asked = {0};
+        RewardSpec filled = TrackUnlocks.filled(spec, "Your_Track_Two", () -> {
+            asked[0]++;
+            return "Your Second Track";
+        });
+        assertEquals("say {player} reached Your Second Track 25 (Your_Track_Two)", filled.param("Command"),
+                "the name as its source says it, the id as written, every other placeholder left for the reward");
+        assertEquals(1, asked[0], "the name is read once a reward");
+        RewardSpec plain = RewardSpec.of("Item", Map.of("Item", "Your_Cache"));
+        assertSame(plain, TrackUnlocks.filled(plain, "Mining", () -> {
+            throw new AssertionError("a reward naming no track reads no name");
+        }));
+    }
+
+    @Test
     void aFilledItemNoPackLoadsIsLeftOutAndNamedByTheAudit() throws IOException {
         TrackAsset parent = decode("Your_Skill_Base", null, PARENT);
         TrackAsset child = decode("Your_Skill", parent, "{ \"Parent\": \"Your_Skill_Base\" }");

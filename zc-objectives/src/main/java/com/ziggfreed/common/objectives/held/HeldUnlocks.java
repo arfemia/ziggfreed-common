@@ -27,6 +27,8 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.cast.WorldEvictors;
 import com.ziggfreed.common.factor.FactorContext;
 import com.ziggfreed.common.objectives.flair.FlairUnlocks;
+import com.ziggfreed.common.objectives.title.TitleAsset;
+import com.ziggfreed.common.objectives.title.TitleConfig;
 import com.ziggfreed.common.objectives.title.TitleUnlocks;
 import com.ziggfreed.common.progress.gate.GateQuery;
 import com.ziggfreed.common.progress.gate.StoreGates;
@@ -174,12 +176,20 @@ public final class HeldUnlocks {
             Sets titles = sets(all, holding, HeldUnlockAsset::titles);
             if (!titles.named().isEmpty()) {
                 Plan plan = plan(TitleUnlocks.unlocked(store, ref), titles);
-                plan.gain().forEach(id -> TitleUnlocks.unlock(store, ref, playerRef, id));
+                // A skeleton title (Abstract, a title family's Base) is never one to hold: it is never granted.
+                plan.gain().stream().filter(id -> !skeletonTitle(id))
+                        .forEach(id -> TitleUnlocks.unlock(store, ref, playerRef, id));
                 plan.lose().forEach(id -> TitleUnlocks.revoke(store, ref, playerRef, id));
             }
         } catch (Throwable t) {
             SafeLog.warn("[held] a player's held unlocks could not be kept: " + t.getMessage());
         }
+    }
+
+    /** Is {@code titleId} a skeleton title ({@code Abstract}: a generator's Base, never on offer)? */
+    private static boolean skeletonTitle(@Nonnull String titleId) {
+        TitleAsset title = TitleConfig.getInstance().resolve(titleId);
+        return title != null && title.isAbstract();
     }
 
     /** What every file names of one kind, and what the holding ones give, lower-cased. Pure. */

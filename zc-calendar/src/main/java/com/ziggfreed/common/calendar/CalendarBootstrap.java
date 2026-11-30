@@ -11,6 +11,7 @@ import com.ziggfreed.common.calendar.command.ZigCalendarCommand;
 import com.ziggfreed.common.calendar.moon.MoonPhaseSystems;
 import com.ziggfreed.common.calendar.spawn.CalendarSpawns;
 import com.ziggfreed.common.occurrence.Occurrences;
+import com.ziggfreed.common.owner.OwnerFileBindings;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -35,6 +36,7 @@ public final class CalendarBootstrap {
         registerTick(plugin);
         registerMoon(plugin);
         registerCommand(plugin);
+        OwnerFileBindings.register(CalendarOwnerForm.binding());
     }
 
     /** Stop the minute tick. Called from the library's {@code shutdown()}. */

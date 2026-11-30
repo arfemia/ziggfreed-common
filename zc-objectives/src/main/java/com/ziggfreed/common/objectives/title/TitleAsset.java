@@ -43,6 +43,7 @@ public final class TitleAsset implements JsonAssetWithMap<String, DefaultAssetMa
     @Nullable private ContentTextAsset text;
     @Nullable private Integer order;
     @Nullable private Boolean hidden;
+    @Nullable private Boolean isAbstract;
 
     public static final AssetBuilderCodec<String, TitleAsset> CODEC = AssetBuilderCodec.builder(
                     TitleAsset.class,
@@ -78,6 +79,13 @@ public final class TitleAsset implements JsonAssetWithMap<String, DefaultAssetMa
             .documentation("Whether the title stays a secret until a player earns it; unauthored means false. "
                     + "True keeps it off the picker's \"Not earned yet\" list and out of the count of titles "
                     + "to earn until it is theirs; once earned it shows like any other.")
+            .add()
+            .append(new KeyedCodec<>("Abstract", Codec.BOOLEAN, false),
+                    (a, v) -> a.isAbstract = v, a -> a.isAbstract)
+            .metadata(EditorSchema.defaultValue(false))
+            .documentation("Whether this file is only a body other titles inherit from (through Parent, or as a "
+                    + "title generator's Base); unauthored means false. A skeleton is never on offer, listed, counted "
+                    + "or shown, and it is not inherited: a child of it is a real title.")
             .add()
             .build();
 
@@ -118,6 +126,11 @@ public final class TitleAsset implements JsonAssetWithMap<String, DefaultAssetMa
     /** Whether it stays a secret until earned; unauthored means false. */
     public boolean hidden() {
         return hidden != null && hidden;
+    }
+
+    /** Whether it is only a skeleton other titles inherit from, never a title of its own; unauthored means false. */
+    public boolean isAbstract() {
+        return isAbstract != null && isAbstract;
     }
 
     /** The authored text group, or null when the file wrote none. */

@@ -1,0 +1,70 @@
+{
+  "$Comment": "The in-game screen for the contracts boards post, on the owner menu (/zigadmin): one row per contract, each opening its switch, the boards it hangs on with their weights, how much work each step asks and the amount each reward pays, every setting saved straight into mods/ziggfreedcommon/bounties.json under that contract's id, beside the value it has without your file. A change reaches the next posting. What the work is, which items are paid and the contract's words stay in the files. A contract has no wait or cap of its own: how often a board turns over and how many rerolls it gives are set on the Contract Boards screen. Every word is a key of ziggfreedcommon.commerce.admin.lang. Retune this screen (its place on the menu, a bound) in mods/ziggfreedcommon/owner-forms.json under the id Bounties.",
+  "Title": "ziggfreedcommon.commerce.admin.form.bounties.title",
+  "Description": "ziggfreedcommon.commerce.admin.form.bounties.desc",
+  "Icon": "Deco_Scroll",
+  "Section": "ziggfreedcommon",
+  "Order": 39,
+  "File": "ziggfreedcommon/bounties.json",
+  "Entries": {
+    "Gate": "Requires",
+    "Name": "Text.TitleKey"
+  },
+  "Sections": [
+    {
+      "Fields": [
+        {
+          "Path": "Enabled",
+          "Kind": "Switch",
+          "Label": "ziggfreedcommon.commerce.admin.form.bounties.enabled",
+          "Hint": "ziggfreedcommon.commerce.admin.form.bounties.enabled.hint"
+        },
+        {
+          "Path": "Season",
+          "Kind": "Text",
+          "Label": "ziggfreedcommon.commerce.admin.form.bounties.season",
+          "Hint": "ziggfreedcommon.commerce.admin.form.bounties.season.hint"
+        }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.commerce.admin.form.bounties.heading.boards",
+      "Fields": [
+        {
+          "Path": "BoardList",
+          "Kind": "List",
+          "Label": "ziggfreedcommon.commerce.admin.form.bounties.boards",
+          "Hint": "ziggfreedcommon.commerce.admin.form.bounties.boards.hint"
+        }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.commerce.admin.form.bounties.heading.work",
+      "Fields": [
+        {
+          "Path": "ObjectiveAmounts",
+          "Kind": "List",
+          "Label": "ziggfreedcommon.commerce.admin.form.bounties.work",
+          "Hint": "ziggfreedcommon.commerce.admin.form.bounties.work.hint"
+        }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.commerce.admin.form.bounties.heading.pay",
+      "Fields": [
+        {
+          "Path": "ClaimAmounts",
+          "Kind": "List",
+          "Label": "ziggfreedcommon.commerce.admin.form.bounties.claim",
+          "Hint": "ziggfreedcommon.commerce.admin.form.bounties.claim.hint"
+        },
+        {
+          "Path": "AutoAmounts",
+          "Kind": "List",
+          "Label": "ziggfreedcommon.commerce.admin.form.bounties.auto",
+          "Hint": "ziggfreedcommon.commerce.admin.form.bounties.auto.hint"
+        }
+      ]
+    }
+  ]
+}

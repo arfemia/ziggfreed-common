@@ -18,6 +18,7 @@ import com.ziggfreed.common.achievement.asset.AchievementAssetStore;
 import com.ziggfreed.common.almanac.AlmanacKeepsakeCheck;
 import com.ziggfreed.common.almanac.AlmanacKeys;
 import com.ziggfreed.common.almanac.AlmanacRecords;
+import com.ziggfreed.common.almanac.AlmanacRolls;
 import com.ziggfreed.common.almanac.AlmanacSwitch;
 import com.ziggfreed.common.almanac.view.AlmanacView;
 import com.ziggfreed.common.inventory.ItemIds;
@@ -59,7 +60,9 @@ import com.ziggfreed.common.validation.TextKeyAudit;
  *       never count; the last two are the tokens the quest and achievement pools use);</li>
  *   <li>WARNING {@link #UNKNOWN_EVENT} (a season's page is never listed; a standing page, which no event answers
  *       for, is never asked), {@link #UNKNOWN_RECORD_SOURCE} (a {@code Record} part names a source no installed mod
- *       registered, so it draws nothing; the engine walk asks it of the live sources), {@link #UNKNOWN_KEEPSAKE} (the page's
+ *       registered, so it draws nothing; the engine walk asks it of the live sources), {@link #UNKNOWN_ROLL_SOURCE} (a
+ *       {@code Roll} names such a source and writes no {@code Titles} to read instead; INFO {@link #PAGE_WAITS_FOR_NAMES}
+ *       in the engine walk, a page written {@code OnlyWithNames} not listed yet), {@link #UNKNOWN_KEEPSAKE} (the page's
  *       {@code Keepsake} names no achievement file this server loads, or only an {@code Abstract} one, so the
  *       page shows no keepsake shelf), {@link #UNKNOWN_ICON}, {@link #UNKNOWN_HERO_ITEM}, {@link #UNKNOWN_KIND},
  *       {@link #UNKNOWN_COLLECTION_ITEM} (that slot is left out), {@link #COLLECTION_EMPTY} (a collection none
@@ -100,6 +103,8 @@ public final class AlmanacValidator {
     public static final String UNKNOWN_HERO_NPC = "UNKNOWN_HERO_NPC";
     public static final String UNKNOWN_BANNER_NPC = "UNKNOWN_BANNER_NPC";
     public static final String UNKNOWN_RECORD_SOURCE = "UNKNOWN_RECORD_SOURCE";
+    public static final String UNKNOWN_ROLL_SOURCE = "UNKNOWN_ROLL_SOURCE";
+    public static final String PAGE_WAITS_FOR_NAMES = "PAGE_WAITS_FOR_NAMES";
 
     /** The pure core's destination check when none is asked: nothing to say. */
     private static final BiFunction<Destination, String, List<Finding>> NO_DESTINATION_CHECK =
@@ -128,6 +133,9 @@ public final class AlmanacValidator {
                             || AchievementAssetStore.getInstance().modGateRefused(keepsake),
                     Destinations::validate, AlmanacView::roleLoaded));
             out.addAll(unknownRecordSources(AlmanacEntryConfig.getInstance().all().values(), AlmanacRecords::has));
+            out.addAll(unknownRollSources(AlmanacEntryConfig.getInstance().all().values(), AlmanacRolls::has));
+            out.addAll(waitingForNames(AlmanacEntryConfig.getInstance().all().values(),
+                    AlmanacView::namesSomebodyIfAsked));
             out.addAll(AlmanacKeepsakeCheck.findings());
             return out;
         } catch (Throwable t) {
@@ -255,6 +263,64 @@ public final class AlmanacValidator {
                             + i + "].Record names the source '" + source + "', which no installed mod registers, so it "
                             + "draws nothing", page.getId()));
                 }
+            }
+        }
+        return out;
+    }
+
+    /**
+     * Every {@code Roll} part, among the parts each page draws, naming a source {@code sourceKnown} says no installed
+     * mod registered and writing no {@code Titles} to read instead: a {@link #UNKNOWN_ROLL_SOURCE} warning, since it
+     * draws nothing until that mod is installed. A roll with its own Titles reads them meanwhile, and says nothing.
+     * Pages in id order.
+     */
+    @Nonnull
+    public static List<Finding> unknownRollSources(@Nonnull Collection<AlmanacEntryAsset> pages,
+            @Nonnull Predicate<String> sourceKnown) {
+        List<AlmanacEntryAsset> ordered = new ArrayList<>();
+        for (AlmanacEntryAsset page : pages) {
+            if (page != null && page.getId() != null && page.sections() != null) {
+                ordered.add(page);
+            }
+        }
+        ordered.sort(Comparator.comparing(AlmanacEntryAsset::getId));
+        List<Finding> out = new ArrayList<>();
+        for (AlmanacEntryAsset page : ordered) {
+            List<AlmanacSectionAsset> sections = page.sections();
+            for (int i = 0; i < sections.size() && i < AlmanacEntryAsset.SECTIONS_MAX; i++) {
+                AlmanacRollAsset roll = sections.get(i).roll();
+                String source = roll == null ? null : roll.source();
+                if (source != null && roll.titles().isEmpty() && !sourceKnown.test(source)) {
+                    out.add(Finding.warning(DOMAIN, UNKNOWN_ROLL_SOURCE, "the page '" + page.getId() + "' Sections["
+                            + i + "].Roll names the source '" + source + "', which no installed mod registers, and "
+                            + "writes no Titles to read instead, so it names nobody", page.getId()));
+                }
+            }
+        }
+        return out;
+    }
+
+    /**
+     * Every switched-on page written {@code OnlyWithNames} that {@code named} says no roll of names anybody yet: an
+     * INFO {@link #PAGE_WAITS_FOR_NAMES} line, since the Almanac does not list it until somebody holds one of its
+     * titles. Pages in id order.
+     */
+    @Nonnull
+    public static List<Finding> waitingForNames(@Nonnull Collection<AlmanacEntryAsset> pages,
+            @Nonnull Predicate<AlmanacEntryAsset> named) {
+        List<AlmanacEntryAsset> ordered = new ArrayList<>();
+        for (AlmanacEntryAsset page : pages) {
+            if (page != null && page.getId() != null && page.isEnabled() && page.onlyWithNames()) {
+                ordered.add(page);
+            }
+        }
+        ordered.sort(Comparator.comparing(AlmanacEntryAsset::getId));
+        List<Finding> out = new ArrayList<>();
+        for (AlmanacEntryAsset page : ordered) {
+            if (!named.test(page)) {
+                out.add(Finding.info(DOMAIN, PAGE_WAITS_FOR_NAMES, "the page '" + page.getId() + "' is listed only "
+                        + "while a Roll on it names somebody, and none does yet, so the Almanac does not list it",
+                        page.getId()));
             }
         }
         return out;
@@ -392,7 +458,7 @@ public final class AlmanacValidator {
             @Nonnull BiFunction<Destination, String, List<Finding>> destinationCheck, @Nonnull String id,
             @Nonnull List<Finding> out) {
         AlmanacRollAsset roll = section.roll();
-        if (roll != null && !roll.titles().isEmpty()) {
+        if (roll != null && (!roll.titles().isEmpty() || roll.source() != null)) {
             String at = where + ".Roll";
             TextKeyAudit.check(out, DOMAIN, id, at + ".Text.TitleKey", roll.titleKey(), keyShipped,
                     "the roll's heading shows the raw key");

@@ -150,6 +150,17 @@ public final class TilePainter {
      */
     public static void trackTiles(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events, @Nonnull String grid,
             @Nonnull List<TrackTile> tiles, @Nonnull Function<TrackTile, EventData> binding) {
+        trackTiles(cmd, events, grid, tiles, binding, tile -> null);
+    }
+
+    /**
+     * {@link #trackTiles(UICommandBuilder, UIEventBuilder, String, List, Function)} with each tile's tooltip, the whole
+     * tile's (its one button holds it, so a hover anywhere shows it and a click still reaches the tile): {@code tooltip}'s
+     * answer, null for none (what a track's next step does, read before the player goes to take it).
+     */
+    public static void trackTiles(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events, @Nonnull String grid,
+            @Nonnull List<TrackTile> tiles, @Nonnull Function<TrackTile, EventData> binding,
+            @Nonnull Function<TrackTile, Message> tooltip) {
         cmd.clear(grid);
         for (int i = 0; i < tiles.size(); i++) {
             TrackTile tile = tiles.get(i);
@@ -177,6 +188,10 @@ public final class TilePainter {
             }
             cmd.set(t + " #Veil.Visible", tile.locked());
             cmd.set(t + " #Lock.Visible", tile.locked());
+            Message tip = tooltip.apply(tile);
+            if (tip != null) {
+                KitPaint.tooltip(cmd, t, tip);
+            }
             EventData data = binding.apply(tile);
             if (data != null) {
                 events.addEventBinding(CustomUIEventBindingType.Activating, t, data);
