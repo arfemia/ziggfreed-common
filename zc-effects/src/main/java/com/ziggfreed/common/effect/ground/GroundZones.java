@@ -93,8 +93,8 @@ public final class GroundZones {
     }
 
     /** One blast as it counts for one zone. */
-    private record LiveBlast(double damage, @Nonnull String cause, double radius, @Nonnull List<LiveRow> rows,
-            @Nullable String particles, @Nullable String sound) {
+    private record LiveBlast(double damage, @Nonnull String cause, double radius, double arc,
+            @Nonnull List<LiveRow> rows, @Nullable String particles, @Nullable String sound) {
     }
 
     /** One standing zone. Touched by its own world's thread. */
@@ -465,7 +465,11 @@ public final class GroundZones {
         if (owner.isValid()) {
             DamageCause named = DamageCause.getAssetMap().getAsset(blast.cause());
             DamageCause cause = named != null ? named : DamageCause.getAssetMap().getAsset("Physical");
-            for (Ref<EntityStore> foe : Nearby.foesAround(store, owner, at, blast.radius(), null, Instant.now(), 0)) {
+            List<Ref<EntityStore>> caught = Nearby.foesAround(store, owner, at, blast.radius(), null, Instant.now(), 0);
+            if (blast.arc() < 360.0) {
+                caught = inCone(store, at, caught, blast.arc());
+            }
+            for (Ref<EntityStore> foe : caught) {
                 if (blast.damage() > 0.0 && cause != null) {
                     DamageSystems.executeDamage(foe, buffer, new Damage(new Damage.EntitySource(owner),
                             cause, (float) blast.damage()));
@@ -482,6 +486,46 @@ public final class GroundZones {
                 SoundUtil.playSoundEvent3d(null, sound, at, buffer);
             }
         }
+    }
+
+    /**
+     * The foes inside a cone of {@code arc} degrees across, level with the ground, aimed from {@code at} at the
+     * nearest of {@code foes} (the one that set a mine off): the aimed-at foe is always in.
+     */
+    @Nonnull
+    private static List<Ref<EntityStore>> inCone(@Nonnull Store<EntityStore> store, @Nonnull Vector3d at,
+            @Nonnull List<Ref<EntityStore>> foes, double arc) {
+        List<Ref<EntityStore>> out = new ArrayList<>(foes.size());
+        List<Vector3d> where = new ArrayList<>(foes.size());
+        Vector3d aim = null;
+        double best = Double.MAX_VALUE;
+        for (Ref<EntityStore> foe : foes) {
+            Vector3d p = Nearby.positionOf(store, foe);
+            where.add(p);
+            if (p != null) {
+                double d = flatDistanceSquared(at, p);
+                if (d < best) {
+                    best = d;
+                    aim = p;
+                }
+            }
+        }
+        if (aim == null) {
+            return foes;
+        }
+        for (int i = 0; i < foes.size(); i++) {
+            Vector3d p = where.get(i);
+            if (p != null && ConeArc.contains(at.x, at.z, aim.x, aim.z, p.x, p.z, arc)) {
+                out.add(foes.get(i));
+            }
+        }
+        return out;
+    }
+
+    private static double flatDistanceSquared(@Nonnull Vector3d a, @Nonnull Vector3d b) {
+        double dx = b.x - a.x;
+        double dz = b.z - a.z;
+        return dx * dx + dz * dz;
     }
 
     /** Who a row reaches. */
@@ -677,6 +721,7 @@ public final class GroundZones {
     private static LiveBlast liveBlast(@Nonnull GroundZoneAsset.Blast blast, @Nonnull FactorContext context) {
         return new LiveBlast(Math.max(0.0, eval(blast.damage(), context)), blast.cause(),
                 blast.radius() == null ? 3.0 : Math.max(0.0, eval(blast.radius(), context)),
+                blast.arc() == null ? 360.0 : Math.max(0.0, eval(blast.arc(), context)),
                 liveRows(blast.effects(), context), blast.particles(), blast.sound());
     }
 

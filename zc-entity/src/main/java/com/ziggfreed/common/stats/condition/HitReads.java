@@ -29,7 +29,10 @@ import com.hypixel.hytale.server.core.modules.entity.damage.DamageCalculatorSyst
 import com.hypixel.hytale.server.core.modules.entity.damage.DamageSourceType;
 import com.hypixel.hytale.server.core.modules.interaction.interaction.config.server.combat.DamageCalculator;
 import com.hypixel.hytale.server.core.modules.interaction.interaction.config.server.combat.DamageClass;
+import com.hypixel.hytale.server.core.entity.entities.ProjectileComponent;
+import com.hypixel.hytale.server.core.modules.entity.component.ModelComponent;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.ziggfreed.common.match.NamePattern;
 import com.ziggfreed.common.damage.HitTags;
 import com.ziggfreed.common.damage.onhit.Crits;
 import com.ziggfreed.common.damage.weakspot.WeakSpots;
@@ -164,6 +167,9 @@ public final class HitReads {
         if (hit.projectile() != null && hit.projectile() != (damage.getSource() instanceof Damage.ProjectileSource)) {
             return false;
         }
+        if (!projectileIdMeets(accessor, damage, hit)) {
+            return false;
+        }
         if (!causeAndFallMeet(accessor, target, damage, hit)) {
             return false;
         }
@@ -242,7 +248,47 @@ public final class HitReads {
         if (hit.projectile() != null && hit.projectile() != (damage.getSource() instanceof Damage.ProjectileSource)) {
             return false;
         }
+        if (!projectileIdMeets(accessor, damage, hit)) {
+            return false;
+        }
         return causeAndFallMeet(accessor, struck, damage, hit);
+    }
+
+    /**
+     * Does the projectile behind {@code damage} wear one of {@code hit}'s {@code Projectiles} (true when it asks
+     * none)? False for a hit no projectile dealt, or one whose projectile is gone or names no asset.
+     */
+    private static boolean projectileIdMeets(@Nonnull ComponentAccessor<EntityStore> accessor,
+            @Nonnull Damage damage, @Nonnull ConditionalStatAsset.Hit hit) {
+        List<String> wanted = hit.projectiles();
+        if (wanted.isEmpty()) {
+            return true;
+        }
+        try {
+            Ref<EntityStore> projectile = ProjectileHits.projectileOf(damage);
+            if (projectile == null) {
+                return false;
+            }
+            ProjectileComponent component = accessor.getComponent(projectile, ProjectileComponent.getComponentType());
+            String id = component != null ? component.getProjectileAssetName() : null;
+            if (id == null || id.isBlank()) {
+                // A projectile launched from a ProjectileConfig keeps no id of its own: it wears the config's model.
+                ModelComponent worn = accessor.getComponent(projectile, ModelComponent.getComponentType());
+                id = worn != null && worn.getModel() != null ? worn.getModel().getModelAssetId() : null;
+            }
+            if (id == null || id.isBlank()) {
+                return false;
+            }
+            String folded = id.trim().toLowerCase(Locale.ROOT);
+            for (String pattern : wanted) {
+                if (NamePattern.parse(pattern).matches(folded)) {
+                    return true;
+                }
+            }
+            return false;
+        } catch (Throwable t) {
+            return false;
+        }
     }
 
     /**

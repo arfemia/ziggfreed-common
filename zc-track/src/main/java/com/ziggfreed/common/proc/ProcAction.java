@@ -1245,6 +1245,8 @@ public final class ProcAction {
         @Nullable protected FactorFormula up;
         @Nullable protected Boolean onSelf;
         @Nullable protected Boolean aim;
+        @Nullable protected String origin;
+        @Nullable protected Double delay;
 
         public static final BuilderCodec<Push> CODEC = BuilderCodec.builder(Push.class, Push::new)
                 .appendInherited(new KeyedCodec<>("Force", FactorFormula.codec(EditorDataSets.FACTORS), false),
@@ -1268,9 +1270,31 @@ public final class ProcAction {
                 .documentation("True: Force runs along the way the holder looks (level with the ground) instead of "
                         + "away from the other one: with OnSelf the holder is carried forward, else the target is "
                         + "carried the way the holder looks. False when unauthored.").add()
+                .appendInherited(new KeyedCodec<>("Origin", Codec.STRING, false),
+                        (o, v) -> o.origin = v, o -> o.origin, (o, p) -> o.origin = p.origin)
+                .metadata(EditorSchema.oneOf("Holder", "Blast"))
+                .documentation("Where the target is pushed away from: Holder (the holder, the default) or Blast (the "
+                        + "point the blast behind the moment's hit went off, a bomb's burst; the holder when the "
+                        + "hit is no blast).").add()
+                .appendInherited(new KeyedCodec<>("Delay", Codec.DOUBLE, false),
+                        (o, v) -> o.delay = v, o -> o.delay, (o, p) -> o.delay = p.delay)
+                .documentation("Seconds to wait before the push is added (at most 2), so a knockback the hit's own "
+                        + "explosion put on the target, which sets its velocity a tick later, has been applied "
+                        + "first and does not wipe it. The direction is read when the proc runs. No wait when "
+                        + "unauthored.").add()
                 .build();
 
         public Push() {
+        }
+
+        /** Is the push away from the blast the moment's hit came from, rather than from the holder? */
+        public boolean fromBlast() {
+            return "Blast".equalsIgnoreCase(origin == null ? "" : origin.trim());
+        }
+
+        /** The wait in milliseconds before the push is added, 0 for none, at most two seconds. */
+        public long delayMs() {
+            return delay == null || !(delay > 0.0) ? 0L : Math.min(2000L, Math.round(delay * 1000.0));
         }
 
         /** Does Force run along the holder's look instead of away from the other one? */
@@ -1363,6 +1387,7 @@ public final class ProcAction {
 
         @Nullable protected FactorFormula delay;
         @Nullable protected String item;
+        @Nullable protected Boolean always;
 
         public static final BuilderCodec<GiveBack> CODEC = BuilderCodec.builder(GiveBack.class, GiveBack::new)
                 .appendInherited(new KeyedCodec<>("Delay", FactorFormula.codec(EditorDataSets.FACTORS), false),
@@ -1374,9 +1399,20 @@ public final class ProcAction {
                 .metadata(EditorSchema.assetRef(Item.class))
                 .documentation("An item id handed back, one of it, for a projectile no throw of the holder's spent on "
                         + "(a creature's arrow caught on a shield). Nothing then when unauthored.").add()
+                .appendInherited(new KeyedCodec<>("Always", Codec.BOOLEAN, false),
+                        (o, v) -> o.always = v, o -> o.always, (o, p) -> o.always = p.always)
+                .metadata(EditorSchema.defaultValue(false))
+                .documentation("True: Item is handed back for any hit or kill of the holder's whose throw spent "
+                        + "nothing, not only one a projectile dealt (a ray, a spell that fires no arrow). False when "
+                        + "unauthored.").add()
                 .build();
 
         public GiveBack() {
+        }
+
+        /** Is the fallback Item handed back for a hit no projectile dealt too? */
+        public boolean always() {
+            return Boolean.TRUE.equals(always);
         }
 
         @Nullable

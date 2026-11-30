@@ -982,6 +982,7 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | `MinHeightAbove` | `double` | `null` | The holder standing at least this many blocks above the target. No limit when unauthored. |
 | `Classes` | array of `string` | `null` | The damage classes the hit's interaction declares (Light, Charged, Signature), any of which counts. Only the first damage of a strike carries its class, and the hit's other damages take the same answer. Any class, or none, when unauthored. |
 | `Projectile` | `boolean` | `null` | True: only a hit a projectile dealt (an arrow, a thrown spear, a bomb). False: only one that none dealt. Either when unauthored. |
+| `Projectiles` | array of `string` | `null` | Only a hit a projectile of one of these ids dealt: a projectile's own asset id (a creature's arrow), else the model asset the projectile wears, which is what a ProjectileConfig shot (a player's bow or a thrown bomb) carries (Arrow_Crude for a bow's arrow); any case, a * at the front or the back matches a run of letters. A hit no projectile dealt never meets it. Any projectile, or none, when unauthored. |
 | `OverTime` | `boolean` | `null` | True: only a damage-over-time tick of an effect the holder put on. False: only a direct hit. Either when unauthored. |
 | `OnSelf` | `boolean` | `null` | For a heal: true only on the holder, false only on someone else. Either when unauthored. |
 | `Headshot` | `boolean` | `null` | True: only a hit that took its weapon's own Head branch (the interaction's TargetedDamage Head entry: in vanilla, a shortbow's full-draw arrow to the head). False: only one that did not. Either when unauthored. |
@@ -1275,6 +1276,8 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | `Up` | [FactorFormula](#field-procasset-actions-item-push-up) | `null` | The speed added upward, in blocks a second, a formula (10 throws a creature about 2 blocks up). None when unauthored. |
 | `OnSelf` | `boolean` | `null` | True: the holder moves instead, away from the moment's target (a leap back). False when unauthored. |
 | `Aim` | `boolean` | `null` | True: Force runs along the way the holder looks (level with the ground) instead of away from the other one: with OnSelf the holder is carried forward, else the target is carried the way the holder looks. False when unauthored. |
+| `Origin` | `string` | `null` | Where the target is pushed away from: Holder (the holder, the default) or Blast (the point the blast behind the moment's hit went off, a bomb's burst; the holder when the hit is no blast). |
+| `Delay` | `double` | `null` | Seconds to wait before the push is added (at most 2), so a knockback the hit's own explosion put on the target, which sets its velocity a tick later, has been applied first and does not wipe it. The direction is read when the proc runs. No wait when unauthored. |
 
 <a id="field-procasset-actions-item-taunt"></a>
 #### ProcAsset.Actions[].Taunt
@@ -1373,6 +1376,7 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 |---|---|---|---|
 | `Delay` | [FactorFormula](#field-procasset-actions-item-giveback-delay) | `null` | The seconds from the moment before the item comes back, a formula, never under half a second (a throw's own spend lands just after it). Half a second when unauthored. |
 | `Item` | `string` | `null` | An item id handed back, one of it, for a projectile no throw of the holder's spent on (a creature's arrow caught on a shield). Nothing then when unauthored. |
+| `Always` | `boolean` | `null` | True: Item is handed back for any hit or kill of the holder's whose throw spent nothing, not only one a projectile dealt (a ray, a spell that fires no arrow). False when unauthored. |
 
 <a id="field-procasset-actions-item-droploot"></a>
 #### ProcAsset.Actions[].DropLoot

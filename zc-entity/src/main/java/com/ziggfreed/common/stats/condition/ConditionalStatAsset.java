@@ -226,6 +226,7 @@ public final class ConditionalStatAsset implements JsonAssetWithMap<String, Defa
         @Nullable protected Double minHeightAbove;
         @Nullable protected String[] classes;
         @Nullable protected Boolean projectile;
+        @Nullable protected String[] projectiles;
         @Nullable protected Boolean overTime;
         @Nullable protected Boolean onSelf;
         @Nullable protected Boolean headshot;
@@ -269,6 +270,12 @@ public final class ConditionalStatAsset implements JsonAssetWithMap<String, Defa
                         (o, v) -> o.projectile = v, o -> o.projectile, (o, p) -> o.projectile = p.projectile)
                 .documentation("True: only a hit a projectile dealt (an arrow, a thrown spear, a bomb). False: only "
                         + "one that none dealt. Either when unauthored.").add()
+                .appendInherited(new KeyedCodec<>("Projectiles", Codec.STRING_ARRAY, false),
+                        (o, v) -> o.projectiles = v, o -> o.projectiles, (o, p) -> o.projectiles = p.projectiles)
+                .documentation("Only a hit a projectile of one of these ids dealt: a projectile's own asset id (a creature's "
+                        + "arrow), else the model asset the projectile wears, which is what a ProjectileConfig shot "
+                        + "(a player's bow or a thrown bomb) carries (Arrow_Crude for a bow's arrow); any case, a * at "
+                        + "the front or the back matches a run of letters. A hit no projectile dealt never meets it. Any projectile, or none, when unauthored.").add()
                 .appendInherited(new KeyedCodec<>("OverTime", Codec.BOOLEAN, false),
                         (o, v) -> o.overTime = v, o -> o.overTime, (o, p) -> o.overTime = p.overTime)
                 .documentation("True: only a damage-over-time tick of an effect the holder put on. False: only a "
@@ -322,7 +329,7 @@ public final class ConditionalStatAsset implements JsonAssetWithMap<String, Defa
         /** Does it ask nothing at all? */
         public boolean isEmpty() {
             return firstHit == null && notTargeted == null && minDistance == null && maxDistance == null
-                    && minHeightAbove == null && (classes == null || classes.length == 0) && projectile == null
+                    && minHeightAbove == null && (classes == null || classes.length == 0) && projectile == null && projectiles().isEmpty()
                     && overTime == null && onSelf == null && headshot == null && weakSpot == null
                     && laterTarget == null && crit == null && causes().isEmpty() && minFall == null && maxFall == null;
         }
@@ -360,6 +367,20 @@ public final class ConditionalStatAsset implements JsonAssetWithMap<String, Defa
         @Nullable public Double maxDistance() { return finite(maxDistance); }
         @Nullable public Double minHeightAbove() { return finite(minHeightAbove); }
         @Nullable public Boolean projectile() { return projectile; }
+
+        /** The projectile asset ids (or end-starred patterns) as written, trimmed, blanks dropped. */
+        @Nonnull
+        public List<String> projectiles() {
+            List<String> out = new ArrayList<>();
+            if (projectiles != null) {
+                for (String id : projectiles) {
+                    if (id != null && !id.isBlank() && !out.contains(id.trim())) {
+                        out.add(id.trim());
+                    }
+                }
+            }
+            return out;
+        }
         @Nullable public Boolean overTime() { return overTime; }
         @Nullable public Boolean onSelf() { return onSelf; }
         @Nullable public Boolean headshot() { return headshot; }

@@ -200,6 +200,7 @@ public final class GroundZoneAsset implements JsonAssetWithMap<String, DefaultAs
         @Nullable protected FactorFormula damage;
         @Nullable protected String cause;
         @Nullable protected FactorFormula radius;
+        @Nullable protected FactorFormula arc;
         @Nullable protected Row[] effects;
         @Nullable protected String particles;
         @Nullable protected String sound;
@@ -217,6 +218,11 @@ public final class GroundZoneAsset implements JsonAssetWithMap<String, DefaultAs
                 .appendInherited(new KeyedCodec<>("Radius", FactorFormula.codec(EditorDataSets.FACTORS), false),
                         (o, v) -> o.radius = v, o -> o.radius, (o, p) -> o.radius = p.radius)
                 .documentation("Blocks it reaches around the point, a formula. 3 when unauthored.").add()
+                .appendInherited(new KeyedCodec<>("Arc", FactorFormula.codec(EditorDataSets.FACTORS), false),
+                        (o, v) -> o.arc = v, o -> o.arc, (o, p) -> o.arc = p.arc)
+                .documentation("Degrees across of a cone that keeps only the foes ahead of the point, level with the "
+                        + "ground, aimed from the point at the nearest foe in reach (the one that set a mine "
+                        + "off), a formula. Every side when unauthored or 360 and more.").add()
                 .appendInherited(new KeyedCodec<>("Effects", new ArrayCodec<>(Row.CODEC, Row[]::new), false),
                         (o, v) -> o.effects = v, o -> o.effects, (o, p) -> o.effects = p.effects)
                 .documentation("Effects it puts on who it catches, each row as a field's (a stun on small "
@@ -245,6 +251,11 @@ public final class GroundZoneAsset implements JsonAssetWithMap<String, DefaultAs
         @Nullable
         public FactorFormula radius() {
             return radius;
+        }
+
+        @Nullable
+        public FactorFormula arc() {
+            return arc;
         }
 
         @Nonnull

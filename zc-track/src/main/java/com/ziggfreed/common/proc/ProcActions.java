@@ -1007,15 +1007,21 @@ final class ProcActions {
         }
         double dx = 0.0;
         double dz = 0.0;
+        Vector3d blast = null;
+        if (push.fromBlast() && !push.aim()) {
+            Damage hit = moment.damage();
+            blast = hit != null && ProjectileHits.isBlast(hit) ? ProjectileHits.burstPoint(accessor, hit) : null;
+        }
         if (force != 0.0 && push.aim()) {
             double[] look = levelLook(accessor, moment.holder());
             if (look != null) {
                 dx = look[0] * force;
                 dz = look[1] * force;
             }
-        } else if (force != 0.0 && from != null && from.isValid() && !Nearby.same(on, from)) {
+        } else if (force != 0.0 && (blast != null
+                || from != null && from.isValid() && !Nearby.same(on, from))) {
             Vector3d at = Nearby.positionOf(accessor, on);
-            Vector3d away = Nearby.positionOf(accessor, from);
+            Vector3d away = blast != null ? blast : Nearby.positionOf(accessor, from);
             if (at != null && away != null) {
                 double x = at.x - away.x;
                 double z = at.z - away.z;
@@ -1030,7 +1036,17 @@ final class ProcActions {
             return;
         }
         boolean moved = false;
-        if (landing != null && landing.getVelocityConfig() != null) {
+        long waitMs = push.delayMs();
+        if (waitMs > 0L) {
+            // After the wait: the explosion's own knockback (a Set a tick after the blast) is spent, so this Add stays.
+            final Vector3d added = new Vector3d(dx, up, dz);
+            moved = WorldTasks.later(on, waitMs, store -> {
+                Velocity later = store.getComponent(on, Velocity.getComponentType());
+                if (later != null) {
+                    later.addInstruction(added, GameKnockback.SETTINGS, ChangeVelocityType.Add);
+                }
+            });
+        } else if (landing != null && landing.getVelocityConfig() != null) {
             landing.setVelocity(new Vector3d(landing.getVelocity()).add(dx, up, dz));
             moved = true;
         } else {
@@ -1275,7 +1291,7 @@ final class ProcActions {
             byProjectile = damage != null && damage.getSource() instanceof Damage.ProjectileSource;
         }
         String fallback = group.item();
-        if (thrown == null && (fallback == null || !byProjectile)) {
+        if (thrown == null && (fallback == null || !(byProjectile || group.always()))) {
             return;
         }
         double seconds = group.delay() == null ? 0.0 : Procs.evaluate(group.delay(), context);
