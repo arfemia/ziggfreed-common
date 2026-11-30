@@ -47,6 +47,10 @@ shop.filter.locked = Locked
 shop.empty.locked_below = Nothing to buy right now. See what is locked below.
 shop.badge.also_needs = And {0, number} more
 
+# The first run filter entry on a shop opened for one thing's offers (a button on a track's own page, say): {0} is what
+# the offers are for. Picking any other entry shows the whole shop.
+shop.filter.tag = {0} only
+
 # A ware's tile: the price line of an offer that costs nothing, and of a price with more parts than a
 # tile has room for (the first part's amount, then how many more parts the full price lists).
 shop.tile.free = Free

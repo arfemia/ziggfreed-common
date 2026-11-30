@@ -84,13 +84,8 @@ public final class CounterOwnerForm {
                         if (!inner.putEntry(id, leaves)) {
                             return false;
                         }
-                        List<String> touched = new ArrayList<>();
-                        for (String group : EMPTY_GROUPS) {
-                            if (leaves.keySet().stream().anyMatch(k -> k.equals(group) || k.startsWith(group + "."))) {
-                                touched.add(group);
-                            }
-                        }
-                        JsonOverrideWriter.pruneEmptyGroups(file, id, touched);
+                        JsonOverrideWriter.pruneEmptyGroups(file, id,
+                                JsonOverrideWriter.touchedGroups(EMPTY_GROUPS, leaves.keySet()));
                         return true;
                     }
 

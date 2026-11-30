@@ -71,7 +71,27 @@ public final class ShopSections {
     /** The run-filter value that keeps only the Locked head, open with every group ({@link ShopPlan}). */
     public static final String FILTER_LOCKED = "locked";
 
+    /**
+     * The run-filter value of a storefront opened for one listing tag ({@code CommercePages.openShop} with a tag): only
+     * the offers whose {@code Listing.Tags} carry it, in their runs, the Locked head and every count among them.
+     * Offered only while something carrying the tag is listed; picking any other entry shows the whole storefront.
+     */
+    public static final String FILTER_TAGGED = "tagged";
+
     private ShopSections() {
+    }
+
+    /** Whether {@code tags} (an offer's {@code Listing.Tags}) carry {@code tag}, matched without case. Pure. */
+    public static boolean tagged(@Nullable List<String> tags, @Nullable String tag) {
+        if (tags == null || tag == null || tag.isBlank()) {
+            return false;
+        }
+        for (String one : tags) {
+            if (one != null && one.trim().equalsIgnoreCase(tag.trim())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**

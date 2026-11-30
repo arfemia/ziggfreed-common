@@ -63,14 +63,15 @@ public final class TempBlockSets {
     @Nonnull
     public static TempBlocks.Outcome stand(@Nullable World world, @Nonnull Ref<EntityStore> placer,
             @Nonnull ComponentAccessor<EntityStore> entities, @Nonnull UUID player, @Nonnull String key,
-            @Nonnull String block, int x, int y, int z, long lifeMs, boolean allowInInstance, boolean needsWall) {
-        // A creature or a player standing in the cell never takes a block, and a block that hangs on a wall (a
-        // banner) goes only where a block stands to its west or east, or the engine's physics would pop it off.
+            @Nonnull String block, int x, int y, int z, long lifeMs, boolean allowInInstance) {
+        // A creature or a player standing in the cell never takes a block, and a block the game's support physics would
+        // pop off (a banner with no whole block west or east of it, a flag on a tuft of grass) never stands there, or
+        // it would drop a free item; both asked before the old block goes, so a refused cell leaves it standing.
         if (BlockSwaps.occupied(entities, x, y, z, false)) {
             return TempBlocks.Outcome.OCCUPIED;
         }
-        if (needsWall && world != null && !wallBeside(world, x, y, z)) {
-            return TempBlocks.Outcome.NOT_MATCHED;
+        if (world != null && !supportedAt(world, block, x, y, z)) {
+            return TempBlocks.Outcome.UNSUPPORTED;
         }
         Cell old = CELLS.remove(keyOf(player, key));
         if (old != null) {
@@ -86,10 +87,11 @@ public final class TempBlockSets {
         return outcome;
     }
 
-    /** Does a block stand west or east of the cell (the sides a wall block's support rides on)? */
-    private static boolean wallBeside(@Nonnull World world, int x, int y, int z) {
-        SectionBlockCursor cursor = SectionBlockCursor.of(world);
-        return cursor.blockId(x - 1, y, z) != BlockType.EMPTY_ID || cursor.blockId(x + 1, y, z) != BlockType.EMPTY_ID;
+    /** Would {@code block} stand at the cell under the game's support physics ({@link TempBlocks#supported})? */
+    private static boolean supportedAt(@Nonnull World world, @Nonnull String block, int x, int y, int z) {
+        int index = BlockType.getAssetMap().getIndex(block);
+        BlockType type = index == Integer.MIN_VALUE ? null : BlockType.getAssetMap().getAsset(index);
+        return type == null || TempBlocks.supported(SectionBlockCursor.of(world), type, x, y, z);
     }
 
     /** Take away the block {@code player} stands under {@code key}, if any. True when there was one. */

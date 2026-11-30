@@ -372,12 +372,6 @@ public final class OwnerFileBinding {
         return false;
     }
 
-    /** The first reserved setting an editor may write in this file ({@code $MenuTab}), or null for none. */
-    @Nullable
-    public String reserved() {
-        return reserved.isEmpty() ? null : reserved.get(0);
-    }
-
     /** Every reserved setting an editor may write in this file, in the order declared; empty for none. */
     @Nonnull
     public List<String> reservedKeys() {

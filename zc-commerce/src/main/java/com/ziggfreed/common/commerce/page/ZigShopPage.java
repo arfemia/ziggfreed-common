@@ -213,11 +213,27 @@ public final class ZigShopPage extends ToastablePage<ShopEventData> {
     private record ShelfPosition(@Nonnull String shelfId, int position) {
     }
 
+    /**
+     * The listing tag this visit was opened for (a page's own button: one track's offers), null for none: the run
+     * filter starts on {@link ShopSections#FILTER_TAGGED}, and the player may pick any other entry to see everything.
+     */
+    @Nullable private final String tag;
+
     public ZigShopPage(@Nonnull PlayerRef playerRef, @Nonnull String shopId,
             @Nonnull CommercePageDeps deps) {
+        this(playerRef, shopId, deps, null);
+    }
+
+    /** A storefront opened on the offers whose {@code Listing.Tags} carry {@code tag} (null or blank: all of them). */
+    public ZigShopPage(@Nonnull PlayerRef playerRef, @Nonnull String shopId,
+            @Nonnull CommercePageDeps deps, @Nullable String tag) {
         super(playerRef, CustomPageLifetime.CanDismissOrCloseThroughInteraction, ShopEventData.CODEC);
         this.shopId = shopId;
         this.deps = deps;
+        this.tag = tag == null || tag.isBlank() ? null : tag.trim();
+        if (this.tag != null) {
+            this.runFilter = ShopSections.FILTER_TAGGED;
+        }
     }
 
     // ==================== build ====================
@@ -266,8 +282,8 @@ public final class ZigShopPage extends ToastablePage<ShopEventData> {
 
         long now = System.currentTimeMillis();
         ShopEngine engine = CommerceEngines.shopsAt(shopId);
-        List<Run> runs = runsOf(engine, subject, now);
-        if (runs.isEmpty()) {
+        List<Run> all = runsOf(engine, subject, now);
+        if (all.isEmpty()) {
             // The filters stay hidden with nothing to narrow: an empty storefront is its own line.
             showEmpty(cmd, text("shop.empty.nothing"));
             renderToastInto(cmd);
@@ -275,20 +291,31 @@ public final class ZigShopPage extends ToastablePage<ShopEventData> {
         }
         // What he can buy reads first in its runs, and what he cannot buy yet waits below under the Locked head,
         // grouped by what opens it (ShopPlan): the page only paints the plan.
-        Map<String, ShopPlan.Status> statuses = statusesOf(engine, subject, runs, now);
+        Map<String, ShopPlan.Status> statuses = statusesOf(engine, subject, all, now);
         Function<String, ShopPlan.Status> status = id -> statuses.get(CommerceText.normalize(id));
-        ShopPlan.Layout layout = ShopPlan.layout(planRuns(runs), status, ShopPlan.Settings.of(
-                asset == null ? StorefrontAsset.LockedRows.DEFAULT : asset.lockedRowsOrDefault()));
+        ShopPlan.Settings settings = ShopPlan.Settings.of(
+                asset == null ? StorefrontAsset.LockedRows.DEFAULT : asset.lockedRowsOrDefault());
+        // Opened for one tag: only the rows carrying it, in their runs, so the Locked head and every count follow. With
+        // nothing carrying it that the page would draw (none listed now, or every one kept off the page while locked),
+        // the tag's entry is not offered and the visit reads as the whole storefront.
+        List<Run> tagged = taggedRuns(all);
+        boolean hasTagged = !tagged.isEmpty() && !ShopPlan.layout(planRuns(tagged), status, settings).isEmpty();
+        if (!hasTagged && CommerceText.sameId(ShopSections.FILTER_TAGGED, runFilter)) {
+            this.runFilter = ShopSections.FILTER_ALL;
+        }
+        boolean taggedView = CommerceText.sameId(ShopSections.FILTER_TAGGED, runFilter);
+        List<Run> runs = taggedView ? tagged : all;
+        ShopPlan.Layout layout = ShopPlan.layout(planRuns(runs), status, settings);
         if (layout.isEmpty()) {
             // Every row is kept off the page until it opens: an empty storefront, as far as he can see.
             showEmpty(cmd, text("shop.empty.nothing"));
             renderToastInto(cmd);
             return;
         }
-        renderFilters(cmd, events, pageRuns(runs, layout.drawable()), layout.hasLocked());
+        renderFilters(cmd, events, pageRuns(runs, layout.drawable()), layout.hasLocked(), hasTagged);
 
-        ShopPlan.Plan plan = ShopPlan.view(layout, status,
-                new ShopPlan.View(runFilter, kindFilter, lockedOpen, lockedExpanded), MAX_TILES);
+        ShopPlan.Plan plan = ShopPlan.view(layout, status, new ShopPlan.View(
+                taggedView ? ShopSections.FILTER_ALL : runFilter, kindFilter, lockedOpen, lockedExpanded), MAX_TILES);
         // The count reports what is actually on the page, filters applied, or the line would say
         // "13 for sale" over a list showing three; the Locked head carries its own count.
         cmd.set("#OfferCount.TextSpans", plan.lockedOnly() && plan.locked() != null
@@ -456,6 +483,48 @@ public final class ZigShopPage extends ToastablePage<ShopEventData> {
     }
 
     /**
+     * {@code runs} narrowed to the offers whose {@code Listing.Tags} carry this visit's {@link #tag}, each run keeping
+     * its heading and order, a run left with none dropped; empty with no tag.
+     */
+    @Nonnull
+    private List<Run> taggedRuns(@Nonnull List<Run> runs) {
+        if (tag == null) {
+            return List.of();
+        }
+        List<Run> out = new ArrayList<>();
+        for (Run run : runs) {
+            List<ShopOffer> kept = new ArrayList<>();
+            for (ShopOffer offer : run.offers()) {
+                if (offer instanceof ShopEntryOffer entry && entry.asset().getListing() != null
+                        && ShopSections.tagged(entry.asset().getListing().tagList(), tag)) {
+                    kept.add(offer);
+                }
+            }
+            if (!kept.isEmpty()) {
+                out.add(new Run(run.heading(), run.meta(), kept, run.kind(), run.runId()));
+            }
+        }
+        return out;
+    }
+
+    /**
+     * The run filter's entry for this visit's tag: "{0} only", {0} being what follows the tag's last {@code :} (a
+     * track's id in {@code track:Mining}), named through the consumer's {@link CommercePageDeps#titleArgs} as a
+     * generated row's argument is, else as written.
+     */
+    @Nonnull
+    private Message tagEntry() {
+        String value = tag == null ? "" : tag.substring(tag.lastIndexOf(':') + 1).trim();
+        Object named = null;
+        try {
+            named = value.isEmpty() ? null : deps.titleArgs().resolve(value);
+        } catch (Throwable ignored) {
+            // A consumer's naming failing costs the word, never the filter.
+        }
+        return text("shop.filter.tag", named instanceof Message message ? message : Message.raw(value));
+    }
+
+    /**
      * What a category run is called, on the one ladder both screens use: what the storefront (or a
      * storefront it includes) wrote beside that category, then what a consumer ships for it, then this
      * library's own word for the common shelves, then the category itself. The bucket carrying no
@@ -476,20 +545,25 @@ public final class ZigShopPage extends ToastablePage<ShopEventData> {
      * is no longer drawn (its shelf rotated away) heals to All rather than pinning the page to an
      * empty list nothing on screen explains; the dropdowns are String-only sinks, so every label
      * flattens. While some rows are locked, the run filter also offers Can buy now, second, and
-     * Locked, last ({@link ShopPlan}); with none it is exactly the list it always was.
+     * Locked, last ({@link ShopPlan}); with none it is exactly the list it always was. A visit opened
+     * for a tag that something listed carries offers that tag's rows first ({@link #tagEntry}).
      */
     private void renderFilters(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
-            @Nonnull List<Run> runs, boolean hasLocked) {
+            @Nonnull List<Run> runs, boolean hasLocked, boolean hasTagged) {
         cmd.set("#FilterRow.Visible", true);
 
-        List<DropdownEntryInfo> runEntries = new ArrayList<>(runs.size() + 3);
+        List<DropdownEntryInfo> runEntries = new ArrayList<>(runs.size() + 4);
+        boolean filterStillDrawn = false;
+        if (hasTagged) {
+            runEntries.add(SettingsUiUtil.entry(UiText.flatten(tagEntry()), ShopSections.FILTER_TAGGED));
+            filterStillDrawn = CommerceText.sameId(ShopSections.FILTER_TAGGED, runFilter);
+        }
         runEntries.add(SettingsUiUtil.entry(UiText.flatten(text("shop.filter.all_sections")),
                 ShopSections.FILTER_ALL));
-        boolean filterStillDrawn = false;
         if (hasLocked) {
             runEntries.add(SettingsUiUtil.entry(UiText.flatten(text("shop.filter.buyable")),
                     ShopSections.FILTER_BUYABLE));
-            filterStillDrawn = CommerceText.sameId(ShopSections.FILTER_BUYABLE, runFilter);
+            filterStillDrawn = filterStillDrawn || CommerceText.sameId(ShopSections.FILTER_BUYABLE, runFilter);
         }
         for (Run run : runs) {
             String value = ShopSections.runKey(run.kind(), run.runId());

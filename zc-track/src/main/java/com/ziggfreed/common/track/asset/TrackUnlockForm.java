@@ -97,24 +97,6 @@ public final class TrackUnlockForm {
     static final List<String> EMPTY_GROUPS = List.of("Respec.Cost.Currencies", "Respec.Cost", "Respec", "Points",
             "Gain.Rested", "Gain");
 
-    /**
-     * The groups of {@code groups} this write's leaves ({@code written}, dotted paths) sit in or under: only those are
-     * pruned, so a group an owner wrote empty by hand is left alone by a save that never touched it.
-     */
-    @Nonnull
-    static List<String> touched(@Nonnull List<String> groups, @Nonnull java.util.Collection<String> written) {
-        List<String> out = new ArrayList<>();
-        for (String group : groups) {
-            for (String leaf : written) {
-                if (leaf.equals(group) || leaf.startsWith(group + ".")) {
-                    out.add(group);
-                    break;
-                }
-            }
-        }
-        return out;
-    }
-
     private TrackUnlockForm() {
     }
 
@@ -173,7 +155,8 @@ public final class TrackUnlockForm {
                         }
                         // A Reset can leave a group empty that changes meaning: a rested pool switches on once its
                         // group is written, and a price group stands whole over the pack's. Take those out.
-                        JsonOverrideWriter.pruneEmptyGroups(file, id, touched(EMPTY_GROUPS, written.keySet()));
+                        JsonOverrideWriter.pruneEmptyGroups(file, id,
+                                JsonOverrideWriter.touchedGroups(EMPTY_GROUPS, written.keySet()));
                         return true;
                     }
 

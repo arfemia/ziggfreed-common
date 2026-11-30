@@ -459,9 +459,8 @@ public final class TrackService {
         if (after.equals(before)) {
             return Result.of(Status.UNCHANGED).explained(explain ? breakdown(call, landed, before, after) : null);
         }
-        Result result = commit(store, key, def, before, after, source, ref, amount, at.epoch());
         after = reachedOn(def, before, after, System.currentTimeMillis());
-        Result result = commit(store, key, def, before, after, source, ref, amount);
+        Result result = commit(store, key, def, before, after, source, ref, amount, at.epoch());
         return result.explained(explain ? breakdown(call, landed, before, after) : null);
     }
 

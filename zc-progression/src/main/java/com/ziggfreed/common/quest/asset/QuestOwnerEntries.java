@@ -3,7 +3,6 @@ package com.ziggfreed.common.quest.asset;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -19,7 +18,6 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
 import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
 import com.ziggfreed.common.asset.OwnerEntryStore;
-import com.ziggfreed.common.asset.OwnerLayerReader;
 import com.ziggfreed.common.owner.OwnerFileBinding;
 import com.ziggfreed.common.owner.OwnerLift;
 import com.ziggfreed.common.owner.OwnerLifts;
@@ -65,10 +63,13 @@ public final class QuestOwnerEntries implements OwnerEntryStore<QuestAsset> {
     /** A quest's repeat rule, the group the Repeats, Resets and Runs forms write inside. */
     private static final String REPEAT = "Repeat";
 
-    /** The groups inside {@link #REPEAT} a form's Reset can leave empty, deepest first. */
-    static final List<String> REPEAT_GROUPS = List.of("Cooldown", "Reset", "PerRun");
+    /**
+     * The groups a form's Reset can leave empty, dotted from the quest file's root (a quest's own file is its entry),
+     * deepest first: those inside {@link #REPEAT}, then {@code Repeat} itself.
+     */
+    static final List<String> REPEAT_GROUPS = List.of(REPEAT + ".Cooldown", REPEAT + ".Reset", REPEAT + ".PerRun",
+            REPEAT);
 
-    private static final String LOG_TAG = "quest";
     private static final List<String> UNITS = List.of("Weeks", "Days", "Hours", "Minutes", "Seconds");
     private static final long[] UNIT_SECONDS = {604_800L, 86_400L, 3_600L, 60L, 1L};
 
@@ -199,21 +200,9 @@ public final class QuestOwnerEntries implements OwnerEntryStore<QuestAsset> {
      * nothing is left in it: a quest's own file is its entry, so {@code Repeat} sits at the file's root.
      */
     private static void pruneRepeat(@Nonnull Path file, @Nonnull Collection<String> written) {
-        if (written.stream().noneMatch(leaf -> leaf.startsWith(REPEAT + "."))) {
-            return;
-        }
-        List<String> touched = new ArrayList<>();
-        for (String group : REPEAT_GROUPS) {
-            String path = REPEAT + "." + group;
-            if (written.stream().anyMatch(leaf -> leaf.equals(path) || leaf.startsWith(path + "."))) {
-                touched.add(group);
-            }
-        }
-        JsonOverrideWriter.pruneEmptyGroups(file, REPEAT, touched);
-        JsonObject root = OwnerLayerReader.readObject(LOG_TAG, file);
-        JsonElement repeat = root == null ? null : root.get(REPEAT);
-        if (repeat != null && repeat.isJsonObject() && repeat.getAsJsonObject().size() == 0) {
-            JsonOverrideWriter.setLeaf(file, REPEAT, null);
+        List<String> touched = JsonOverrideWriter.touchedGroups(REPEAT_GROUPS, written);
+        if (!touched.isEmpty()) {
+            JsonOverrideWriter.pruneEmptyGroups(file, touched);
         }
     }
 

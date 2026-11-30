@@ -187,7 +187,6 @@ public final class StandBlockStep {
                         step.ahead())
                 : java.util.List.of(cellAhead(feet.x, feet.y, feet.z, look == null ? 0.0 : look.x,
                         look == null ? 1.0 : look.z, step.ahead()));
-        boolean wall = step.needsWall();
         long life = lifeMs(step.seconds() == null ? DEFAULT_SECONDS : Procs.evaluate(step.seconds(), context));
         UUID player = id.getUuid();
         String key = step.key();
@@ -199,9 +198,10 @@ public final class StandBlockStep {
                 }
                 for (int[] cell : cells) {
                     TempBlocks.Outcome outcome = TempBlockSets.stand(world, holder, world.getEntityStore().getStore(),
-                            player, key, blockId, cell[0], cell[1], cell[2], life, allowInstance, wall);
-                    // Only a cell that cannot take it (no wall, a body in it, no air) sends it to the next.
-                    if (outcome != TempBlocks.Outcome.NOT_MATCHED && outcome != TempBlocks.Outcome.OCCUPIED
+                            player, key, blockId, cell[0], cell[1], cell[2], life, allowInstance);
+                    // Only a cell that cannot take it (nothing whole to stand on or hang from, a body in it, no air)
+                    // sends it to the next.
+                    if (outcome != TempBlocks.Outcome.UNSUPPORTED && outcome != TempBlocks.Outcome.OCCUPIED
                             && outcome != TempBlocks.Outcome.NOT_AIR) {
                         break;
                     }

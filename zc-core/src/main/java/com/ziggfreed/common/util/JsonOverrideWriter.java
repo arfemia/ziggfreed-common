@@ -7,6 +7,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
@@ -209,29 +210,68 @@ public final class JsonOverrideWriter {
             if (body == null) {
                 return true;
             }
-            boolean changed = false;
-            for (String path : groupPaths) {
-                String[] parts = path.split("\\.");
-                JsonObject cursor = body;
-                for (int i = 0; i < parts.length - 1 && cursor != null; i++) {
-                    JsonElement next = cursor.get(parts[i]);
-                    cursor = next != null && next.isJsonObject() ? next.getAsJsonObject() : null;
-                }
-                if (cursor == null) {
-                    continue;
-                }
-                String last = parts[parts.length - 1];
-                JsonElement target = cursor.get(last);
-                if (target != null && target.isJsonObject() && target.getAsJsonObject().size() == 0) {
-                    cursor.remove(last);
-                    changed = true;
-                }
-            }
-            return !changed || write(file, root);
+            return !pruneIn(body, groupPaths) || write(file, root);
         } catch (Exception ex) {
             warn("pruneEmptyGroups failed for " + file + ": " + ex.getMessage());
             return false;
         }
+    }
+
+    /**
+     * {@link #pruneEmptyGroups(Path, String, List)} for a file whose root is the entry (one file per id, such as an
+     * owner folder's {@code <Id>.json}): each of {@code groupPaths} (dotted from the file's root, deepest first) that is
+     * an empty object goes. Writes nothing when no group was empty; false on any failure (file left intact).
+     */
+    public static boolean pruneEmptyGroups(@Nonnull Path file, @Nonnull List<String> groupPaths) {
+        try {
+            JsonObject root = readRoot(file);
+            return !pruneIn(root, groupPaths) || write(file, root);
+        } catch (Exception ex) {
+            warn("pruneEmptyGroups failed for " + file + ": " + ex.getMessage());
+            return false;
+        }
+    }
+
+    /**
+     * The groups of {@code groups} a write's leaves ({@code written}, dotted paths) sit in or under, in
+     * {@code groups}' order: only those are pruned after it, so a group an owner wrote empty by hand is left alone by a
+     * save that never touched it.
+     */
+    @Nonnull
+    public static List<String> touchedGroups(@Nonnull List<String> groups, @Nonnull Collection<String> written) {
+        List<String> out = new ArrayList<>();
+        for (String group : groups) {
+            for (String leaf : written) {
+                if (leaf.equals(group) || leaf.startsWith(group + ".")) {
+                    out.add(group);
+                    break;
+                }
+            }
+        }
+        return out;
+    }
+
+    /** Take each empty group of {@code groupPaths} out of {@code body}; whether any went. */
+    private static boolean pruneIn(@Nonnull JsonObject body, @Nonnull List<String> groupPaths) {
+        boolean changed = false;
+        for (String path : groupPaths) {
+            String[] parts = path.split("\\.");
+            JsonObject cursor = body;
+            for (int i = 0; i < parts.length - 1 && cursor != null; i++) {
+                JsonElement next = cursor.get(parts[i]);
+                cursor = next != null && next.isJsonObject() ? next.getAsJsonObject() : null;
+            }
+            if (cursor == null) {
+                continue;
+            }
+            String last = parts[parts.length - 1];
+            JsonElement target = cursor.get(last);
+            if (target != null && target.isJsonObject() && target.getAsJsonObject().size() == 0) {
+                cursor.remove(last);
+                changed = true;
+            }
+        }
+        return changed;
     }
 
     /**

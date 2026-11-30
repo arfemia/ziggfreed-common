@@ -1,11 +1,13 @@
 package com.ziggfreed.common.world.temp;
 
+import java.util.Map;
 import java.util.UUID;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import org.joml.Vector3i;
+import org.joml.Vector3ic;
 
 import com.hypixel.hytale.builtin.instances.config.InstanceWorldConfig;
 import com.hypixel.hytale.component.ComponentAccessor;
@@ -14,8 +16,15 @@ import com.hypixel.hytale.component.ComponentType;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.protocol.BlockRotation;
+import com.hypixel.hytale.math.shape.Box;
 import com.hypixel.hytale.protocol.GameMode;
+import com.hypixel.hytale.server.core.asset.type.blockhitbox.BlockBoundingBoxes;
+import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockFace;
+import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockSupportsRequiredForType;
 import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType;
+import com.hypixel.hytale.server.core.asset.type.blocktype.config.RequiredBlockFaceSupport;
+import com.hypixel.hytale.server.core.asset.type.blocktype.config.RotationTuple;
+import com.hypixel.hytale.server.core.asset.type.blocktype.config.SupportDropType;
 import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.inventory.InventoryComponent;
@@ -41,7 +50,8 @@ import com.ziggfreed.common.world.record.BlockRecordSection;
  * mod or a world rule that cancels it refuses the block; before that it asks {@link BuildPermission} (the world's
  * building rule, and the environment's for a non-creative placer), and an instance world refuses unless the caller
  * allows it. It goes only into air: a cell holding anything, grass and flowers included, is skipped, so a temporary
- * block never breaks or drops what was there.
+ * block never breaks or drops what was there; and only where the game's support physics would keep it standing
+ * ({@link #supported}), so a block that needs a whole block under it or beside it never pops off and drops its item.
  *
  * <p><b>It gives nothing back.</b> The cell is marked in the placed-block ledger as a placement (so breaking it pays
  * no gathering credit) and as spared (so the thrift step's break hands no item back, the same mark a spared Thrift
@@ -90,7 +100,12 @@ public final class TempBlocks {
         /** A swap: the cell holds nothing the swap takes (no fluid it names, no full block of a family it names). */
         NOT_MATCHED,
         /** A creature or a player stands in the cell, which never takes a block. */
-        OCCUPIED
+        OCCUPIED,
+        /**
+         * The game's support physics would not keep the block standing there ({@link #supported}: a bench on a tuft of
+         * grass, a banner beside a flower), so it would pop off and drop its item: never put down.
+         */
+        UNSUPPORTED
     }
 
     @Nullable
@@ -176,6 +191,9 @@ public final class TempBlocks {
             if (cursor.blockId(x, y, z) != BlockType.EMPTY_ID) {
                 return Outcome.NOT_AIR;
             }
+            if (!supported(cursor, type, x, y, z)) {
+                return Outcome.UNSUPPORTED;
+            }
             if (!BuildPermission.allowsPlacement(world, gameModeOf(entities, placer), x, y, z)) {
                 return Outcome.NOT_ALLOWED;
             }
@@ -210,6 +228,104 @@ public final class TempBlocks {
                     + t.getMessage());
             return Outcome.FAILED;
         }
+    }
+
+    /**
+     * Would the game's support physics keep {@code type} standing with its origin at the cell, unturned, as
+     * {@link #place} puts it down? A type with no native {@code Support}, or one that drops nothing when it goes
+     * ({@code SupportDropType.DESTROY}), always; any other only where, for every cell its box covers that the game tests
+     * (a cell none of whose support faces reaches outside the box is not tested), one of the six faces its support
+     * names is met (with {@code BlockSupportsRequiredFor} {@code All}, the default, every tested cell; with {@code Any},
+     * one). A face is met only by a plain requirement (a {@code FaceType} of {@code Full} that names no block set, block,
+     * fluid, tag or filler, and is required) facing a whole block ({@code BlockType.isFullySupportive}: no plant, flower,
+     * slab or model), so the reading never says yes where the game would pop the block off and drop its item, and may
+     * say no where the game is kinder (a partial face, an edge). Pure over the cursor's reads.
+     */
+    public static boolean supported(@Nonnull SectionBlockCursor cursor, @Nonnull BlockType type, int x, int y, int z) {
+        if (!type.hasSupport() || type.getSupportDropType() == SupportDropType.DESTROY) {
+            return true;
+        }
+        Map<BlockFace, RequiredBlockFaceSupport[]> needs = type.getSupport(RotationTuple.NONE_INDEX);
+        if (needs == null || needs.isEmpty()) {
+            return true;
+        }
+        int minX = 0;
+        int minY = 0;
+        int minZ = 0;
+        int maxX = 1;
+        int maxY = 1;
+        int maxZ = 1;
+        BlockBoundingBoxes boxes = BlockBoundingBoxes.getAssetMap().getAsset(type.getHitboxTypeIndex());
+        if (boxes != null && boxes.protrudesUnitBox()) {
+            Box box = boxes.get(RotationTuple.NONE_INDEX).getBoundingBox();
+            minX = (int) Math.floor(box.min.x);
+            minY = (int) Math.floor(box.min.y);
+            minZ = (int) Math.floor(box.min.z);
+            maxX = Math.max(minX + 1, (int) Math.ceil(box.max.x));
+            maxY = Math.max(minY + 1, (int) Math.ceil(box.max.y));
+            maxZ = Math.max(minZ + 1, (int) Math.ceil(box.max.z));
+        }
+        boolean all = type.getBlockSupportsRequiredFor() != BlockSupportsRequiredForType.Any;
+        boolean anyTested = false;
+        boolean anyMet = false;
+        for (int cx = minX; cx < maxX; cx++) {
+            for (int cy = minY; cy < maxY; cy++) {
+                for (int cz = minZ; cz < maxZ; cz++) {
+                    boolean tested = false;
+                    boolean met = false;
+                    for (Map.Entry<BlockFace, RequiredBlockFaceSupport[]> need : needs.entrySet()) {
+                        RequiredBlockFaceSupport[] rules = need.getValue();
+                        if (rules == null || rules.length == 0) {
+                            continue;
+                        }
+                        Vector3ic d = need.getKey().getDirection();
+                        if (Math.abs(d.x()) + Math.abs(d.y()) + Math.abs(d.z()) != 1) {
+                            // An edge or a corner: never read here, so it never vouches for the block.
+                            tested = true;
+                            continue;
+                        }
+                        int nx = cx + d.x();
+                        int ny = cy + d.y();
+                        int nz = cz + d.z();
+                        if (nx >= minX && nx < maxX && ny >= minY && ny < maxY && nz >= minZ && nz < maxZ) {
+                            continue;
+                        }
+                        tested = true;
+                        int neighbour = cursor.blockId(x + nx, y + ny, z + nz);
+                        BlockType beside = neighbour == BlockType.EMPTY_ID ? null
+                                : BlockType.getAssetMap().getAsset(neighbour);
+                        met = met || (beside != null && beside.isFullySupportive() && plainFull(rules));
+                    }
+                    if (!tested) {
+                        continue;
+                    }
+                    anyTested = true;
+                    anyMet = anyMet || met;
+                    if (all && !met) {
+                        return false;
+                    }
+                }
+            }
+        }
+        return !anyTested || all || anyMet;
+    }
+
+    /** Is every rule of one face a plain required {@code Full} face, met by any whole block beside it? */
+    private static boolean plainFull(@Nonnull RequiredBlockFaceSupport[] rules) {
+        boolean required = false;
+        for (RequiredBlockFaceSupport rule : rules) {
+            if (rule == null || rule.getSupport() == RequiredBlockFaceSupport.Match.IGNORED) {
+                continue;
+            }
+            if (rule.getSupport() != RequiredBlockFaceSupport.Match.REQUIRED
+                    || !"Full".equalsIgnoreCase(rule.getFaceType()) || rule.getBlockSetId() != null
+                    || rule.getBlockTypeId() != null || rule.getFluidId() != null || rule.getTagId() != null
+                    || rule.getFiller() != null) {
+                return false;
+            }
+            required = true;
+        }
+        return required;
     }
 
     /**
