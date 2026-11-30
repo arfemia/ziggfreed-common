@@ -56,6 +56,7 @@ public final class TrackSettingsAsset implements JsonAssetWithMap<String, Defaul
     @Nullable protected Sources sources;
     @Nullable protected Prestige prestige;
     @Nullable protected Fusion fusion;
+    @Nullable protected GainStats gainStats;
 
     public static final AssetBuilderCodec<String, TrackSettingsAsset> CODEC = AssetBuilderCodec.builder(
                     TrackSettingsAsset.class,
@@ -87,7 +88,75 @@ public final class TrackSettingsAsset implements JsonAssetWithMap<String, Defaul
                     + "two abilities may be fused or only the pairs a Fusions file names, how much more the fused "
                     + "cast costs and waits than the larger of its two parts, and how long the second part waits "
                     + "after the first.").add()
+            .appendInherited(new KeyedCodec<>("GainStats", GainStats.CODEC, false),
+                    (a, v) -> a.gainStats = v, a -> a.gainStats, (a, p) -> a.gainStats = p.gainStats)
+            .documentation("The one shape of every track's own gain stat, TrackGain_<Track>: the library makes that "
+                    + "stat for every track and every reputation from this group, with no stat file per track, so gear, "
+                    + "a talent or a meal can raise one track's gains by naming it. Min is the lowest the stat can be "
+                    + "taken to (-100 stops a gain, never a loss), Max what it stands at with nothing raising it, "
+                    + "HideFromTooltip whether the game leaves its line off an item's tooltip. A stat file of the same "
+                    + "id a pack ships wins over the one made here.")
+            .add()
             .build();
+
+    /** {@code GainStats.Min} when unwritten: a subtractive modifier can at most stop a gain. */
+    public static final double DEFAULT_GAIN_STAT_MIN = -100.0;
+
+    /** {@code GainStats.Max} when unwritten: nothing raises a track's gain on an entity that carries nothing. */
+    public static final double DEFAULT_GAIN_STAT_MAX = 0.0;
+
+    /**
+     * The GainStats group: the skeleton every track's own {@code TrackGain_<Track>} stat is made from
+     * ({@link TrackGainStatTypes}), its leaves the native stat's own.
+     */
+    public static final class GainStats {
+
+        @Nullable protected Double min;
+        @Nullable protected Double max;
+        @Nullable protected Boolean hideFromTooltip;
+
+        public static final BuilderCodec<GainStats> CODEC = BuilderCodec.builder(GainStats.class, GainStats::new)
+                .appendInherited(new KeyedCodec<>("Min", Codec.DOUBLE, false),
+                        (o, v) -> o.min = v, o -> o.min, (o, p) -> o.min = p.min)
+                .metadata(EditorSchema.defaultValue(DEFAULT_GAIN_STAT_MIN))
+                .documentation("The lowest a track's gain stat can be taken to, in percent points. -100 when "
+                        + "unauthored: a subtractive modifier can at most stop a gain, never turn it into a loss.")
+                .add()
+                .appendInherited(new KeyedCodec<>("Max", Codec.DOUBLE, false),
+                        (o, v) -> o.max = v, o -> o.max, (o, p) -> o.max = p.max)
+                .metadata(EditorSchema.defaultValue(DEFAULT_GAIN_STAT_MAX))
+                .documentation("What a track's gain stat stands at with nothing raising it, in percent points, for "
+                        + "every player on every track (gear and talents add to it); a new entity's value starts "
+                        + "there too. 0 when unauthored.").add()
+                .appendInherited(new KeyedCodec<>("HideFromTooltip", Codec.BOOLEAN, false),
+                        (o, v) -> o.hideFromTooltip = v, o -> o.hideFromTooltip,
+                        (o, p) -> o.hideFromTooltip = p.hideFromTooltip)
+                .metadata(EditorSchema.defaultValue(false))
+                .documentation("Whether the game leaves a track's gain stat off an item's tooltip. False when "
+                        + "unauthored: an item raising one track's gains says so.").add()
+                .build();
+
+        public GainStats() {
+        }
+    }
+
+    /** The lowest a track's gain stat can be taken to ({@code GainStats.Min}), in percent points. */
+    public double gainStatMin() {
+        Double written = gainStats == null ? null : gainStats.min;
+        return written == null || !Double.isFinite(written) ? DEFAULT_GAIN_STAT_MIN : written;
+    }
+
+    /** What a track's gain stat stands at with nothing raising it ({@code GainStats.Max}), never below its Min. */
+    public double gainStatMax() {
+        Double written = gainStats == null ? null : gainStats.max;
+        double max = written == null || !Double.isFinite(written) ? DEFAULT_GAIN_STAT_MAX : written;
+        return Math.max(gainStatMin(), max);
+    }
+
+    /** Does the game leave a track's gain stat off an item's tooltip ({@code GainStats.HideFromTooltip})? */
+    public boolean gainStatHidden() {
+        return gainStats != null && Boolean.TRUE.equals(gainStats.hideFromTooltip);
+    }
 
     /** The extra a fused cast costs over its larger part, in percent, when {@code Fusion.CostPercent} is unwritten. */
     public static final double DEFAULT_FUSION_COST_PERCENT = 10.0;
@@ -352,11 +421,13 @@ public final class TrackSettingsAsset implements JsonAssetWithMap<String, Defaul
             return INSTANCE;
         }
 
+        // A fold may move the gain stats' shape (GainStats), so the made stats are written again where it moved.
         @Override
         public synchronized void mergePackLayer(@Nonnull Map<String, TrackSettingsAsset> layer) {
             super.mergePackLayer(layer);
             GainPlans.invalidateAll();
             TrackSources.invalidate();
+            TrackGainStatTypes.refresh();
         }
 
         @Override
@@ -364,6 +435,7 @@ public final class TrackSettingsAsset implements JsonAssetWithMap<String, Defaul
             super.mergeOwnerLayer(layer);
             GainPlans.invalidateAll();
             TrackSources.invalidate();
+            TrackGainStatTypes.refresh();
         }
 
         /** The folded record every gain reads, or the defaults when no layer authored one. */

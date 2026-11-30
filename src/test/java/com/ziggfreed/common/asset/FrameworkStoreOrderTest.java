@@ -72,7 +72,39 @@ class FrameworkStoreOrderTest {
                             + "family empty and has to be expanded again when the rows land"},
             new String[]{"AchievementAsset", "CalendarEventAsset",
                     "a yearly achievement's Occurrence names a calendar event, so an achievement fold "
-                            + "that runs first finds no event and makes no yearly copy until the next fold"});
+                            + "that runs first finds no event and makes no yearly copy until the next fold"},
+            new String[]{"ReputationAsset", "ReputationGroup",
+                    "the native groups' gain stats are made as the groups load, and only this store's edge "
+                            + "before the items and effects puts the groups ahead of them in every pack"});
+
+    /**
+     * {store, an engine store it must load BEFORE, why}: its last argument array (the {@code loadsBefore} one) names
+     * the second.
+     */
+    private static final List<String[]> REQUIRED_BEFORE = List.of(
+            new String[]{"TrackAsset", "Item",
+                    "a track's fold makes its own gain stat, and an item's stat lines naming a stat not loaded yet are "
+                            + "dropped as it decodes"},
+            new String[]{"TrackAsset", "EntityEffect",
+                    "a track's fold makes its own gain stat, and an effect naming a stat not loaded yet fails to load"},
+            new String[]{"ReputationAsset", "Item",
+                    "a reputation's gain stat is made as its native group loads, and an item's stat lines naming a "
+                            + "stat not loaded yet are dropped as it decodes"},
+            new String[]{"ReputationAsset", "EntityEffect",
+                    "a reputation's gain stat is made as its native group loads, and an effect naming a stat not "
+                            + "loaded yet fails to load"});
+
+    @Test
+    void everyStoreThatMakesStatsLoadsBeforeTheItemsAndEffects() throws IOException {
+        String source = strip(Files.readString(REGISTRAR, StandardCharsets.UTF_8));
+        for (String[] edge : REQUIRED_BEFORE) {
+            String call = registerStoreCall(source, edge[0]);
+            int last = call.lastIndexOf("new Class<?>[]{");
+            assertTrue(last >= 0 && call.substring(last).contains(edge[1] + ".class"),
+                    () -> edge[0] + " must be registered loadsBefore " + edge[1] + ": " + edge[2]
+                            + ". Its registerStore call reads: " + call);
+        }
+    }
 
     @Test
     void everyDeclaredStoreOrderingEdgeIsRegistered() throws IOException {

@@ -85,6 +85,7 @@ Every field is optional and defaults to `null` unless its Default column reads *
 | `Prestige` | [Prestige](#field-trackasset-prestige) | `null` | Whether a player may prestige this track: start the climb again from the bottom, keeping the best level they ever reached, so nothing they unlocked locks again and no unlock pays twice. Leave it out for a track that never prestiges. |
 | `Unlocks` | array of [Unlock](#field-trackasset-unlocks-item) | `null` | Rewards for reaching levels: each row pays its Rewards as a Claim the player collects, once for each of its levels the best level ever reached passes, and never twice, whatever a prestige does. A row added later pays what is already behind the player. A player's record knows each row by its Id (or, unauthored, by its levels), never by its place, so the rows can be reordered freely. Under Parent, and in the owner file, rows merge by that name: a row of the same name changes only the leaves it writes, and every other row is kept, so one ladder on a parent track serves every track under it and a track adds or retunes one row of its own. A reward's leaf may write {Track} for the id of the track paying it (Cape_{Track} on a parent track hands each track its own), and {TrackName} for what that track is called in the server's language (a command naming the track a level paid on). |
 | `Gain` | [Gain](#field-trackasset-gain) | `null` | How a gain on this track is worked out before it lands: the named factors it runs, in order, the ones that add together, and the rested pool. Leave it out for the usual order (Idle, World, Bonus, Boost, Prestige, Rested), Bonus and Boost adding together, and no rested pool. |
+| `Pooled` | `boolean` | `null` | Whether the shared pools may pay this track: a lamp that offers every track or a category, and the gain stats that lift every track (TrackGain) or every track of a category (CategoryGain_<Category>). False keeps the track to its own sources and its own TrackGain_<Id> stat: a lamp that names it by id still reaches it. True when unauthored. |
 | `Derived` | [Derived](#field-trackasset-derived) | `null` | Makes this track a reading of other tracks instead of a climb of its own: its level, its best level and whether it is usable are read live from its sources, so every requirement, level tag and reading that names it sees them with no change of its own. It holds no value: a gain or a set on it lands on its highest source under Highest, and is refused under Sum. A source that is itself derived is skipped. A derived track with no usable source is not usable. Its Unlocks pay as an ordinary track's do, each level once, as its reading reaches it. It still names a Curve, which its tiers read on. Leave it out for an ordinary track. |
 
 <a id="field-trackasset-points"></a>
@@ -353,7 +354,7 @@ Every field is optional and defaults to `null` unless its Default column reads *
 | `Token` | `string` | `null` | The placeholder name this axis fills in, written {token} wherever it is used. A row that names its own tokens does not need it. |
 | `Values` | `json` | `null` | The values, written out. A plain entry fills this axis's Token; an object entry binds several tokens at once, which is how values that belong together stay together. |
 | `Source` | `string` | `null` | The id of a list some mod enumerates, used when Values is not authored. A source nothing registered produces no rows, so the whole generator falls silent. |
-| `Filter` | map of `string` | `null` | Arguments handed to the Source, meaning whatever that source documents. Nothing here reads them. |
+| `Filter` | map of `string` | `null` | Arguments handed to the Source, meaning whatever that source documents. A value may name a {token} an axis written before this one binds: the source is then asked once for each combination so far, with the token filled in, so one axis can keep only the members that fit another's row (a combination none fits is left out). |
 
 <a id="type-diminishkeyasset"></a>
 ## DiminishKeyAsset
@@ -387,6 +388,7 @@ Every field is optional and defaults to `null` unless its Default column reads *
 | `Sources` | [Sources](#field-tracksettingsasset-sources) | `null` | How the track sources pay a moment several of them match: the default for every source in an Exclusive group that writes no EveryMatch of its own. |
 | `Prestige` | [Prestige](#field-tracksettingsasset-prestige) | `null` | How a prestige rank looks wherever it is shown, the same for every track: its colour, the mark beside a player's name on their nameplate, and how many ranks of a track earn a title of their own. Whether and how often a track prestiges is the track's own Prestige group. |
 | `Fusion` | [Fusion](#field-tracksettingsasset-fusion) | `null` | Fusion slots, the same for every track: each prestige rank a player earns opens slots where two abilities they know become one on one button. Whether fusions exist, whether any two abilities may be fused or only the pairs a Fusions file names, how much more the fused cast costs and waits than the larger of its two parts, and how long the second part waits after the first. |
+| `GainStats` | [GainStats](#field-tracksettingsasset-gainstats) | `null` | The one shape of every track's own gain stat, TrackGain_<Track>: the library makes that stat for every track and every reputation from this group, with no stat file per track, so gear, a talent or a meal can raise one track's gains by naming it. Min is the lowest the stat can be taken to (-100 stops a gain, never a loss), Max what it stands at with nothing raising it, HideFromTooltip whether the game leaves its line off an item's tooltip. A stat file of the same id a pack ships wins over the one made here. |
 
 <a id="field-tracksettingsasset-idle"></a>
 ### TrackSettingsAsset.Idle
@@ -423,6 +425,15 @@ Every field is optional and defaults to `null` unless its Default column reads *
 | `CooldownPercent` | `double` | `null` | How much longer a fused cast waits before it can be cast again than the longer cooldown of its two parts, in percent. A fusion's own Cooldown.ExtraPercent wins. 10 when unauthored. |
 | `GapMs` | `long` | `null` | How long, in milliseconds, the second part of a fused cast waits after the first, for every fusion that writes no GapMs of its own. 500 when unauthored. |
 | `SlotsPerRank` | `integer` | `null` | How many fusion slots each prestige rank of a track opens. 1 when unauthored; 0 opens none. |
+
+<a id="field-tracksettingsasset-gainstats"></a>
+### TrackSettingsAsset.GainStats
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `Min` | `double` | `null` | The lowest a track's gain stat can be taken to, in percent points. -100 when unauthored: a subtractive modifier can at most stop a gain, never turn it into a loss. |
+| `Max` | `double` | `null` | What a track's gain stat stands at with nothing raising it, in percent points, for every player on every track (gear and talents add to it); a new entity's value starts there too. 0 when unauthored. |
+| `HideFromTooltip` | `boolean` | `null` | Whether the game leaves a track's gain stat off an item's tooltip. False when unauthored: an item raising one track's gains says so. |
 
 <a id="type-tracklamp"></a>
 ## TrackLamp
@@ -636,7 +647,7 @@ What this world does to tracks: whether gains land and at what multiplier, and w
 | `Token` | `string` | `null` | The placeholder name this axis fills in, written {token} wherever it is used. A row that names its own tokens does not need it. |
 | `Values` | `json` | `null` | The values, written out. A plain entry fills this axis's Token; an object entry binds several tokens at once, which is how values that belong together stay together. |
 | `Source` | `string` | `null` | The id of a list some mod enumerates, used when Values is not authored. A source nothing registered produces no rows, so the whole generator falls silent. |
-| `Filter` | map of `string` | `null` | Arguments handed to the Source, meaning whatever that source documents. Nothing here reads them. |
+| `Filter` | map of `string` | `null` | Arguments handed to the Source, meaning whatever that source documents. A value may name a {token} an axis written before this one binds: the source is then asked once for each combination so far, with the token filled in, so one axis can keep only the members that fit another's row (a combination none fits is left out). |
 
 <a id="type-pickoptionasset"></a>
 ## PickOptionAsset

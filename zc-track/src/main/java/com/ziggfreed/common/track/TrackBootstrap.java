@@ -11,6 +11,7 @@ import com.hypixel.hytale.assetstore.map.IndexedLookupTableAssetMap;
 import com.hypixel.hytale.builtin.rewards.asset.RewardAsset;
 import com.hypixel.hytale.server.core.asset.type.gameplay.GameplayConfig;
 import com.hypixel.hytale.server.core.event.events.BootEvent;
+import com.hypixel.hytale.event.EventPriority;
 import com.hypixel.hytale.event.EventRegistry;
 import com.hypixel.hytale.server.core.event.events.permissions.GroupPermissionChangeEvent;
 import com.hypixel.hytale.server.core.event.events.permissions.PlayerGroupEvent;
@@ -44,6 +45,8 @@ import com.ziggfreed.common.track.command.ZigTrackCommand;
 import com.ziggfreed.common.track.fusion.FusionBootstrap;
 import com.ziggfreed.common.track.gain.ActivityWatch;
 import com.ziggfreed.common.track.gain.GainPlans;
+import com.ziggfreed.common.track.gain.TrackGainStatLabels;
+import com.ziggfreed.common.track.gain.TrackGainStatTypes;
 import com.ziggfreed.common.track.gain.TrackSettingsAsset;
 import com.ziggfreed.common.track.gain.ZigOnGainCondition;
 import com.ziggfreed.common.track.lamp.TrackLampRewardKind;
@@ -125,6 +128,11 @@ public final class TrackBootstrap {
         // Fusion slots (each prestige rank opens one): the native ZigFusion Type, the Fusions form's binding and the
         // line a prestige adds about the slot it opens.
         FusionBootstrap.install(plugin);
+    }
+
+    /** At the library's {@code shutdown()}: the gain stats' tooltip pack let go on a plugin unload. */
+    public static void shutdown() {
+        TrackGainStatLabels.release();
     }
 
     /**
@@ -297,6 +305,8 @@ public final class TrackBootstrap {
         EditorDataSets.fixed(plugin.getEventRegistry(), DiminishSpec.WINDOW_DATA_SET, DiminishSpec.SUGGESTED_WINDOWS);
         plugin.getEventRegistry().registerGlobal(PlayerReadyEvent.class, TrackLogin::onPlayerReady);
         plugin.getEventRegistry().register(BootEvent.class, event -> TrackValidator.logErrorsOnce());
+        // Late, after every module's own boot fold (a reputation's track): the tracks' own gain stats and their line.
+        plugin.getEventRegistry().register(EventPriority.LATE, BootEvent.class, event -> TrackGainStatTypes.onBoot());
         plugin.getCommandRegistry().registerCommand(new ZigTrackCommand());
     }
 }

@@ -33,6 +33,34 @@
       ]
     },
     {
+      "Heading": "ziggfreedcommon.track.form.settings.heading.gainstats",
+      "Note": "ziggfreedcommon.track.form.settings.gainstats.note",
+      "Fields": [
+        {
+          "Path": "GainStats.Min",
+          "Kind": "Number",
+          "Label": "ziggfreedcommon.track.form.settings.gainstats.min",
+          "Hint": "ziggfreedcommon.track.form.settings.gainstats.min.hint",
+          "Min": -100,
+          "Max": 0
+        },
+        {
+          "Path": "GainStats.Max",
+          "Kind": "Number",
+          "Label": "ziggfreedcommon.track.form.settings.gainstats.max",
+          "Hint": "ziggfreedcommon.track.form.settings.gainstats.max.hint",
+          "Min": -100,
+          "Max": 1000
+        },
+        {
+          "Path": "GainStats.HideFromTooltip",
+          "Kind": "Switch",
+          "Label": "ziggfreedcommon.track.form.settings.gainstats.hide",
+          "Hint": "ziggfreedcommon.track.form.settings.gainstats.hide.hint"
+        }
+      ]
+    },
+    {
       "Heading": "ziggfreedcommon.track.form.settings.heading.prestige",
       "Note": "ziggfreedcommon.track.form.settings.prestige.note",
       "Fields": [

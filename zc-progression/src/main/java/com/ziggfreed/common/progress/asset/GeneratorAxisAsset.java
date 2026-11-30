@@ -49,8 +49,10 @@ public final class GeneratorAxisAsset {
                             + "nothing registered produces no rows, so the whole generator falls silent.").add()
                     .appendInherited(new KeyedCodec<>("Filter", new InheritMapCodec<>(Codec.STRING), false),
                             (o, v) -> o.filter = v, o -> o.filter, (o, p) -> o.filter = p.filter)
-                    .documentation("Arguments handed to the Source, meaning whatever that source documents. Nothing "
-                            + "here reads them.").add()
+                    .documentation("Arguments handed to the Source, meaning whatever that source documents. A value "
+                            + "may name a {token} an axis written before this one binds: the source is then asked once "
+                            + "for each combination so far, with the token filled in, so one axis can keep only the "
+                            + "members that fit another's row (a combination none fits is left out).").add()
                     .build();
 
     public GeneratorAxisAsset() {

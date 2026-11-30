@@ -184,6 +184,15 @@ public final class GeneratorCore {
         collectTokens(child, usedTokens);
         collectTokens(idPattern, usedTokens);
         collectTokens(baseId, usedTokens);
+        for (GeneratorAxisAsset axis : generator.axesOrEmpty()) {
+            if (axis != null) {
+                for (String value : axis.filterOrEmpty().values()) {
+                    if (value != null) {
+                        collectTokens(value, usedTokens);
+                    }
+                }
+            }
+        }
         addNestedUses(combinations, usedTokens);
         for (String token : boundTokens) {
             if (!usedTokens.contains(token) && !sharedTokens.contains(token)) {
@@ -259,8 +268,38 @@ public final class GeneratorCore {
         List<Map<String, JsonPrimitive>> combinations = new ArrayList<>();
         combinations.add(Map.of());
         for (GeneratorAxisAsset axis : axes) {
+            if (axis != null && filterHoldsTokens(axis.filterOrEmpty())) {
+                // A Filter naming an earlier axis's token: asked once per combination so far, so the source keeps
+                // only the members that fit each row, never one answer for all.
+                List<Map<String, JsonPrimitive>> next = new ArrayList<>();
+                Set<Finding> seen = new LinkedHashSet<>();
+                for (Map<String, JsonPrimitive> carried : combinations) {
+                    List<Finding> scratch = new ArrayList<>();
+                    List<Map<String, JsonPrimitive>> rows = rowsOf(axis, generator, values, lookup, domain, sourceId,
+                            scratch, sharedTokens, filled(axis.filterOrEmpty(), carried));
+                    for (Finding finding : scratch) {
+                        if (seen.add(finding) && !"EMPTY_AXIS".equals(finding.code())) {
+                            issues.add(finding);
+                        }
+                    }
+                    for (Map<String, JsonPrimitive> row : rows) {
+                        Map<String, JsonPrimitive> merged = new LinkedHashMap<>(carried);
+                        merged.putAll(row);
+                        next.add(merged);
+                    }
+                }
+                if (next.isEmpty()) {
+                    issues.add(Finding.warning(domain, "EMPTY_AXIS",
+                            "axis '" + axis.describe() + "' keeps no value for any combination before it, so no "
+                                    + "combination exists and this generator writes nothing", sourceId));
+                    return List.of();
+                }
+                combinations = next;
+                continue;
+            }
             List<Map<String, JsonPrimitive>> rows =
-                    rowsOf(axis, generator, values, lookup, domain, sourceId, issues, sharedTokens);
+                    rowsOf(axis, generator, values, lookup, domain, sourceId, issues, sharedTokens,
+                            axis == null ? Map.of() : axis.filterOrEmpty());
             if (rows.isEmpty()) {
                 return List.of();
             }
@@ -277,6 +316,39 @@ public final class GeneratorCore {
         return combinations;
     }
 
+    /** Does any value of an axis {@code Filter} name a {@code {token}} an earlier axis binds? */
+    private static boolean filterHoldsTokens(@Nonnull Map<String, String> filter) {
+        for (String value : filter.values()) {
+            if (value != null && TOKEN.matcher(value).find()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** {@code filter} with each {@code {token}} in a value replaced by what {@code carried} binds it to. */
+    @Nonnull
+    private static Map<String, String> filled(@Nonnull Map<String, String> filter,
+            @Nonnull Map<String, JsonPrimitive> carried) {
+        Map<String, String> out = new LinkedHashMap<>();
+        for (Map.Entry<String, String> entry : filter.entrySet()) {
+            String value = entry.getValue();
+            if (value != null) {
+                Matcher matcher = TOKEN.matcher(value);
+                StringBuilder text = new StringBuilder();
+                while (matcher.find()) {
+                    JsonPrimitive bound = carried.get(matcher.group(1));
+                    matcher.appendReplacement(text,
+                            Matcher.quoteReplacement(bound == null ? matcher.group() : bound.getAsString()));
+                }
+                matcher.appendTail(text);
+                value = text.toString();
+            }
+            out.put(entry.getKey(), value);
+        }
+        return out;
+    }
+
     /**
      * The bindings one axis contributes: from its authored values, from the library's rows source (each token added
      * to {@code sharedTokens}), or from a registered source.
@@ -285,7 +357,8 @@ public final class GeneratorCore {
     private static List<Map<String, JsonPrimitive>> rowsOf(@Nullable GeneratorAxisAsset axis,
             @Nonnull GeneratorSpec generator, @Nullable AxisValueSource values,
             @Nullable Function<String, List<Map<String, JsonPrimitive>>> lookup, @Nonnull String domain,
-            @Nonnull String sourceId, @Nonnull List<Finding> issues, @Nonnull Set<String> sharedTokens) {
+            @Nonnull String sourceId, @Nonnull List<Finding> issues, @Nonnull Set<String> sharedTokens,
+            @Nonnull Map<String, String> filter) {
 
         if (axis == null) {
             return List.of();
@@ -302,7 +375,7 @@ public final class GeneratorCore {
                 }
             }
         } else if (GeneratorRows.isSource(axis.getSource())) {
-            String set = GeneratorRows.setOf(axis.filterOrEmpty());
+            String set = GeneratorRows.setOf(filter);
             if (set == null) {
                 issues.add(Finding.warning(domain, "ROWS_WITHOUT_SET",
                         "axis '" + axis.describe() + "' reads the rows source but its Filter names no Set, so it "
@@ -316,7 +389,7 @@ public final class GeneratorCore {
                 sharedTokens.addAll(row.keySet());
             }
             if (members != null) {
-                rows.addAll(GeneratorRows.matching(members, axis.filterOrEmpty()));
+                rows.addAll(GeneratorRows.matching(members, filter));
             }
             if (rows.isEmpty()) {
                 issues.add(Finding.warning(domain, "EMPTY_AXIS",
@@ -335,7 +408,7 @@ public final class GeneratorCore {
                 return List.of();
             }
             try {
-                for (Map<String, JsonPrimitive> row : values.rows(source, token, axis.filterOrEmpty())) {
+                for (Map<String, JsonPrimitive> row : values.rows(source, token, filter)) {
                     if (row != null && !row.isEmpty()) {
                         rows.add(row);
                     }

@@ -28,6 +28,7 @@ import com.hypixel.hytale.codec.util.RawJsonReader;
 import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
 import com.ziggfreed.common.progress.gate.GateEpochs;
 import com.ziggfreed.common.track.gain.GainPlans;
+import com.ziggfreed.common.track.gain.TrackGainStatTypes;
 import com.ziggfreed.common.track.pick.TrackPicks;
 import com.ziggfreed.common.track.source.TrackSources;
 import com.ziggfreed.common.util.OwnerFiles;
@@ -491,6 +492,8 @@ public final class TrackConfig extends AbstractKeyedAssetConfig<TrackAsset> {
         GainPlans.invalidateAll();
         TrackSources.invalidate();
         TrackPicks.invalidate();
+        // A track that arrived gets its own gain stat (TrackGain_<Track>), before an item or effect naming it decodes.
+        TrackGainStatTypes.refresh();
     }
 
     /**

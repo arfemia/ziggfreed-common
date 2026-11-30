@@ -10,6 +10,7 @@ import javax.annotation.Nonnull;
 
 import com.ziggfreed.common.asset.OwnerLayerReader;
 import com.ziggfreed.common.factor.ModGates;
+import com.ziggfreed.common.progress.asset.GeneratorRows;
 import com.ziggfreed.common.progress.gate.GateSpec;
 import com.ziggfreed.common.progress.gate.StoreGates;
 import com.ziggfreed.common.util.OwnerFiles;
@@ -90,5 +91,7 @@ public final class TrackOwnerLayers {
         }
         ModGates.reportRewardRows(TrackConfig.MOD_GATE_STORE, gatedRows);
         StoreGates.reportWidened(TrackConfig.MOD_GATE_STORE + " unlock rows", widened);
+        // A cap or a prestige written here can move what a generated family's source answers: write them again now.
+        GeneratorRows.refoldAll();
     }
 }

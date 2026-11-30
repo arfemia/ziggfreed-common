@@ -1015,6 +1015,8 @@ public class ZiggfreedCommonPlugin extends JavaPlugin {
         EntityBootstrap.shutdown();
         // The text pack's zip is let go on a plugin unload (never on a server stop: the engine closes it then).
         ServerContentBootstrap.shutdown();
+        // The tracks' gain stat rows pack likewise.
+        TrackBootstrap.shutdown();
         CalendarBootstrap.shutdown();
         // The Almanac's server totals and the encounter board are written by a 3-second debounce the
         // server may never run before it exits, so the last counts and defeats are written here; every

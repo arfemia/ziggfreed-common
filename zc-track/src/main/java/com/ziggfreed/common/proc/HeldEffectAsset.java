@@ -92,6 +92,7 @@ public final class HeldEffectAsset implements JsonAssetWithMap<String, DefaultAs
         @Nullable protected Double radius;
         @Nullable protected Integer max;
         @Nullable protected Integer min;
+        @Nullable protected Integer enemyPlayers;
         @Nullable protected Boolean behind;
         @Nullable protected Boolean self;
         @Nullable protected Condition[] conditions;
@@ -187,6 +188,14 @@ public final class HeldEffectAsset implements JsonAssetWithMap<String, DefaultAs
                 .metadata(EditorSchema.defaultValue(0L))
                 .documentation("How many others must be in reach (meeting the conditions) for the hold to stand at "
                         + "all (2: with two or more allies near), the holder not counted. 0 when unauthored.").add()
+                .appendInherited(new KeyedCodec<>("EnemyPlayers", Codec.INTEGER, false),
+                        (o, v) -> o.enemyPlayers = v, o -> o.enemyPlayers, (o, p) -> o.enemyPlayers = p.enemyPlayers)
+                .metadata(EditorSchema.defaultValue(0L))
+                .documentation("How many enemy players must be within Radius of the holder for the hold to stand "
+                        + "(1: only while an enemy player is near). An enemy player is another living player the "
+                        + "holder may harm: the world's PvP is on and they are not in the holder's party. Creatures "
+                        + "never count, so the effect stays off against monsters. 0 when unauthored: no enemy "
+                        + "needed.").add()
                 .appendInherited(new KeyedCodec<>("Behind", Codec.BOOLEAN, false),
                         (o, v) -> o.behind = v, o -> o.behind, (o, p) -> o.behind = p.behind)
                 .metadata(EditorSchema.defaultValue(false))
@@ -261,6 +270,11 @@ public final class HeldEffectAsset implements JsonAssetWithMap<String, DefaultAs
 
         public int min() {
             return Math.max(0, min == null ? 0 : min);
+        }
+
+        /** The enemy players the hold needs within the radius; 0 when none are. */
+        public int enemyPlayers() {
+            return enemyPlayers == null ? 0 : Math.max(0, enemyPlayers);
         }
 
         public boolean behind() {

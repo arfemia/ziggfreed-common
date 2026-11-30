@@ -151,6 +151,9 @@ public final class TrackLamps {
                 }
                 continue;
             }
+            if (!def.asset().pooled()) {
+                continue;
+            }
             String own = def.asset().category();
             if (categories.isEmpty() || (own != null && categories.contains(own.toLowerCase(Locale.ROOT)))) {
                 out.add(def);

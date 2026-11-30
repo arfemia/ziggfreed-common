@@ -32,8 +32,9 @@ import com.ziggfreed.common.track.asset.TrackConfig;
  * {@code Inverse} says. Registered into the engine's entity condition map as {@value #TYPE_NAME}. A grant of
  * {@code TrackGain} bound {@code While} it raises only that track's gains, read by the gain pipeline's {@code Bonus}
  * factor beside the stats it already reads and held under the same cap; a reputation's gain reads
- * {@code CategoryGain_Reputation} bound the same way at its one writer. So "more of one track" is the shared stat
- * bound to the gain, never a {@code TrackGain_<Track>} stat per track. {@code Inverse} turns the gain's answer
+ * {@code CategoryGain_Reputation} bound the same way at its one writer. "More of one track" is that track's own made
+ * {@code TrackGain_<Track>} stat ({@link TrackGainStatTypes}); this condition is for a grant whose tracks are several,
+ * a category's, or every one but some ({@code Inverse}), on the shared stat. {@code Inverse} turns the gain's answer
  * around: every gain but the ones it names. A gain to a player who is not in a world (an award while offline) has no
  * player to read, so no stat counts on it, bound or not.
  *

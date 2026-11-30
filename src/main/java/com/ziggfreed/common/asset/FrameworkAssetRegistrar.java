@@ -6,6 +6,7 @@ import com.hypixel.hytale.assetstore.event.LoadedAssetsEvent;
 import com.hypixel.hytale.assetstore.event.RemovedAssetsEvent;
 import com.hypixel.hytale.assetstore.map.DefaultAssetMap;
 import com.hypixel.hytale.assetstore.map.IndexedLookupTableAssetMap;
+import com.hypixel.hytale.builtin.adventure.reputation.assets.ReputationGroup;
 import com.hypixel.hytale.server.core.asset.type.entityeffect.config.EntityEffect;
 import com.hypixel.hytale.server.core.asset.type.item.config.CraftingRecipe;
 import com.hypixel.hytale.server.core.asset.type.item.config.Item;
@@ -1342,10 +1343,14 @@ public final class FrameworkAssetRegistrar {
         //     Owner file mods/ziggfreedcommon/reputation.json ($Enabled switches the module off; an entry
         //     retunes or switches off one), re-read on this same event for the usual reason. Each fold builds
         //     the reputations' tracks and curves again (zc-reputation's ReputationTracks; it also runs at boot,
-        //     once the native groups and ranks are in). ---
+        //     once the native groups and ranks are in). Loads after the native groups (when the game's reputation
+        //     plugin runs) and before the items and effects, in every pack: each native group gets its own gain stat
+        //     (TrackGain_<Id>, zc-track's TrackGainStatTypes, made as the groups load), which a pack's gear and meals
+        //     name as they decode. ---
         AssetStoreRegistrar.registerStore(ReputationAsset.class,
                 new DefaultAssetMap<String, ReputationAsset>(), ReputationAsset.TYPE_ROOT,
-                ReputationAsset::getId, ReputationAsset.CODEC, null);
+                ReputationAsset::getId, ReputationAsset.CODEC, AssetStoreRegistrar.ifRegistered(ReputationGroup.class),
+                new Class<?>[]{Item.class, EntityEffect.class});
         plugin.getEventRegistry().register(LoadedAssetsEvent.class, ReputationAsset.class,
                 (LoadedAssetsEvent<String, ReputationAsset, DefaultAssetMap<String, ReputationAsset>> ev) -> {
                     ReputationConfig.getInstance().mergePackLayer(AssetMergeAdapter.layer(ev.getAssetMap()));
@@ -1380,10 +1385,12 @@ public final class FrameworkAssetRegistrar {
         //     prestige setting and unlock rows. A file may gate on a mod through its top-level Requires. The
         //     library ships one sample track, switched off. Owner file mods/ziggfreedcommon/tracks.json, re-read
         //     on this same event, which then counts the unlock rows the mod gate leaves out. No loadsAfter: a
-        //     track names its curve and category by id and resolves them at read time. ---
+        //     track names its curve and category by id and resolves them at read time. Loads before the items and
+        //     effects in every pack: each track's fold makes its own gain stat (TrackGain_<Track>, zc-track's
+        //     TrackGainStatTypes), which a pack's gear and meals name as they decode. ---
         AssetStoreRegistrar.registerStore(TrackAsset.class,
                 new DefaultAssetMap<String, TrackAsset>(), TrackAsset.TYPE_ROOT,
-                TrackAsset::getId, TrackAsset.CODEC, null);
+                TrackAsset::getId, TrackAsset.CODEC, null, new Class<?>[]{Item.class, EntityEffect.class});
         plugin.getEventRegistry().register(LoadedAssetsEvent.class, TrackAsset.class,
                 (LoadedAssetsEvent<String, TrackAsset, DefaultAssetMap<String, TrackAsset>> ev) -> {
                     TrackConfig.getInstance().mergePackLayer(AssetMergeAdapter.gate(TrackConfig.MOD_GATE_STORE,

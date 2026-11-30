@@ -79,6 +79,38 @@ class GeneratorRowsTest {
         assertEquals("yours_tier_ii", expansion.bodies().get(1).baseId(), "Base takes the second axis's token");
     }
 
+    /** A source axis written after another may name its token in a Filter, and keeps only the members that fit. */
+    @Test
+    void aSourceFilterNamingAnEarlierTokenIsAskedOncePerCombination() throws IOException {
+        GeneratorCore.AxisValueSource capped = new GeneratorCore.AxisValueSource() {
+            @Override
+            public boolean isRegistered(String sourceId) {
+                return true;
+            }
+
+            @Override
+            public List<Map<String, JsonPrimitive>> rows(String sourceId, String token, Map<String, String> filter) {
+                int needed = Integer.parseInt(filter.get("MinCap"));
+                List<Map<String, JsonPrimitive>> out = new ArrayList<>();
+                out.add(Map.of(token, new JsonPrimitive("Mining")));
+                if (needed <= 100) {
+                    out.add(Map.of(token, new JsonPrimitive("Pvp")));
+                }
+                return out;
+            }
+        };
+        GeneratorCore.Expansion expansion = GeneratorCore.expand(generator("""
+                { "Base": "b", "IdPattern": "q_{Tier}_{skill}",
+                  "ForEach": [ { "Values": [ { "Tier": "Low", "At": 50 }, { "Tier": "High", "At": 150 } ] },
+                               { "Token": "skill", "Source": "yours:skills", "Filter": { "MinCap": "{At}" } } ],
+                  "Child": { "Text": "{skill}" } }
+                """), "test", "entry", capped);
+        assertEquals(List.of("q_low_mining", "q_low_pvp", "q_high_mining"),
+                expansion.bodies().stream().map(GeneratedBody::id).toList(),
+                "the skill whose cap is under a row's At gets no entry for that row");
+        assertEquals(List.of(), expansion.issues());
+    }
+
     @Test
     void aLoopOrATokenNothingBindsSkipsTheEntryWithAnError() throws IOException {
         GeneratorCore.Expansion loop = GeneratorCore.expand(generator("""

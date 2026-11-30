@@ -605,7 +605,7 @@ Every field is optional and defaults to `null` unless its Default column reads *
 | `Token` | `string` | `null` | The placeholder name this axis fills in, written {token} wherever it is used. A row that names its own tokens does not need it. |
 | `Values` | `json` | `null` | The values, written out. A plain entry fills this axis's Token; an object entry binds several tokens at once, which is how values that belong together stay together. |
 | `Source` | `string` | `null` | The id of a list some mod enumerates, used when Values is not authored. A source nothing registered produces no rows, so the whole generator falls silent. |
-| `Filter` | map of `string` | `null` | Arguments handed to the Source, meaning whatever that source documents. Nothing here reads them. |
+| `Filter` | map of `string` | `null` | Arguments handed to the Source, meaning whatever that source documents. A value may name a {token} an axis written before this one binds: the source is then asked once for each combination so far, with the token filled in, so one axis can keep only the members that fit another's row (a combination none fits is left out). |
 
 <a id="type-generatorrowasset"></a>
 ## GeneratorRowAsset

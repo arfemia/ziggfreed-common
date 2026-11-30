@@ -23,8 +23,9 @@ import com.ziggfreed.common.util.SafeLog;
  * the category and the track file are named. A category's line has its own prefix so a track named like its category
  * (a Crafting track in the Crafting category) never shares a stat with every other track there. The library ships
  * {@value #GLOBAL_STAT} (zc-entity's {@code Server/Entity/Stats/}), whose file names the cap on the summed stats in
- * its {@code ZigCeiling} tag (zc-entity's {@code CeilingTags}); a pack that wants gear to favour a category or a track
- * ships that stat in the same shape, and one nobody ships counts nothing.
+ * its {@code ZigCeiling} tag (zc-entity's {@code CeilingTags}), and makes every track's own {@code TrackGain_<Track>}
+ * and every reputation's ({@link TrackGainStatTypes}), so no track ships a stat file for it; a pack that wants gear to
+ * favour a category ships that stat in the same shape, and one nobody ships counts nothing.
  * A reputation's standing reads its own two of this kind ({@code CategoryGain_Reputation} and {@code TrackGain_<Id>})
  * at zc-reputation's writer, never through this factor.
  *
@@ -90,14 +91,19 @@ public final class TrackGainStats {
 
     /**
      * Every stat id that adds to {@code scope}'s gain, each once in the order the reading is explained: the global
-     * stat, the category's, the track's, then each consumer's sources. A source that throws adds nothing, warned.
+     * stat, the category's, the track's own (made for every track, pooled or not: {@link TrackGainStatTypes}), then
+     * each consumer's sources. A source that throws adds nothing, warned.
      */
     @Nonnull
     public static List<String> statIdsFor(@Nonnull GainScope scope) {
         Set<String> ids = new LinkedHashSet<>();
-        ids.add(GLOBAL_STAT);
+        // A track that is not pooled (its Pooled leaf) takes neither the every-track stat nor its category's.
+        boolean pooled = scope.def().asset().pooled();
+        if (pooled) {
+            ids.add(GLOBAL_STAT);
+        }
         String category = scope.categoryId();
-        if (category != null && !category.isBlank()) {
+        if (pooled && category != null && !category.isBlank()) {
             ids.add(categoryStatFor(category));
         }
         String track = scope.def().asset().getId();

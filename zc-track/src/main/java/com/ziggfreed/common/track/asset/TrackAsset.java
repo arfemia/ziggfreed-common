@@ -111,6 +111,7 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
     @Nullable protected Prestige prestige;
     @Nullable protected Unlock[] unlocks;
     @Nullable protected Gain gain;
+    @Nullable protected Boolean pooled;
     @Nullable protected Derived derived;
 
     /** The live part of the {@code Requires} block, lifted once per instance ({@link StoreGates#live}). */
@@ -237,6 +238,13 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
                     + "in order, the ones that add together, and the rested pool. Leave it out for the usual order "
                     + "(Idle, World, Bonus, Boost, Prestige, Rested), Bonus and Boost adding together, and no "
                     + "rested pool.").add()
+            .appendInherited(new KeyedCodec<>("Pooled", Codec.BOOLEAN, false),
+                    (a, v) -> a.pooled = v, a -> a.pooled, (a, p) -> a.pooled = p.pooled)
+            .metadata(EditorSchema.defaultValue(true))
+            .documentation("Whether the shared pools may pay this track: a lamp that offers every track or a "
+                    + "category, and the gain stats that lift every track (TrackGain) or every track of a category "
+                    + "(CategoryGain_<Category>). False keeps the track to its own sources and its own TrackGain_<Id> "
+                    + "stat: a lamp that names it by id still reaches it. True when unauthored.").add()
             .appendInherited(new KeyedCodec<>("Derived", Derived.CODEC, false),
                     (a, v) -> a.derived = v, a -> a.derived, (a, p) -> a.derived = p.derived)
             .documentation("Makes this track a reading of other tracks instead of a climb of its own: its level, "
@@ -306,6 +314,14 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
     @Override
     public String getId() {
         return id;
+    }
+
+    /**
+     * May the shared pools pay this track (a lamp offering every track or a category, the {@code TrackGain} and
+     * {@code CategoryGain_<Category>} stats)? The one read each of those asks; unauthored means true.
+     */
+    public boolean pooled() {
+        return pooled == null || pooled;
     }
 
     /** Is the track switched on in its own file? Unauthored means true. */
@@ -771,6 +787,34 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
         } catch (Throwable t) {
             return null;
         }
+     * The values this track's file lists under the native tag {@code tag} (its own or by {@code Parent}, the engine
+     * merging a parent's tags into its child's), the tag's name matched without regard to case, each value trimmed, in
+     * the order written; empty for a blank tag, no such tag, or a track a module provided in code, which carries none.
+     */
+    @Nonnull
+    public List<String> tagValues(@Nullable String tag) {
+        if (tag == null || tag.isBlank() || data == null) {
+            return List.of();
+        }
+        Map<String, String[]> tags;
+        try {
+            tags = data.getRawTags();
+        } catch (Throwable t) {
+            return List.of();
+        }
+        String wanted = tag.trim();
+        List<String> out = new ArrayList<>();
+        for (Map.Entry<String, String[]> entry : tags.entrySet()) {
+            if (entry.getKey() == null || !entry.getKey().equalsIgnoreCase(wanted) || entry.getValue() == null) {
+                continue;
+            }
+            for (String value : entry.getValue()) {
+                if (value != null && !value.isBlank()) {
+                    out.add(value.trim());
+                }
+            }
+        }
+        return out;
     }
 
     /** Is {@code trackId} usable as a track id: not blank, and free of the run separator? */

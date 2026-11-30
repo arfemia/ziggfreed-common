@@ -50,6 +50,14 @@
           "Max": 32
         },
         {
+          "Path": "Reach.EnemyPlayers",
+          "Kind": "Whole",
+          "Label": "ziggfreedcommon.proc.form.held.enemies",
+          "Hint": "ziggfreedcommon.proc.form.held.enemies.hint",
+          "Min": 0,
+          "Max": 32
+        },
+        {
           "Path": "Reach.Self",
           "Kind": "Switch",
           "Label": "ziggfreedcommon.proc.form.held.self",

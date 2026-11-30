@@ -166,7 +166,7 @@ final class HeldEffects {
         // A hold that does not stand, with no linger to keep the file on, reaches no one: skip the look around.
         if (reach != null && (standing || file.linger() != null)) {
             reached.addAll(reach(accessor, context, holder, reach, now));
-            standing &= reached.size() >= reach.min();
+            standing &= reached.size() >= reach.min() && enemiesNear(accessor, holder, reach, now);
         }
         if (file.hold() == null && file.linger() == null) {
             times.remove(key);
@@ -174,6 +174,17 @@ final class HeldEffects {
         }
         Times state = times.computeIfAbsent(key, k -> new Times());
         return step(state, standing, nanos, seconds(file.hold(), context), seconds(file.linger(), context));
+    }
+
+    /**
+     * Are at least {@code Reach.EnemyPlayers} enemy players within the reach's radius of {@code holder}
+     * ({@link Nearby#enemyPlayers}: the players the holder may harm, none with PvP off)? True when the file needs none.
+     */
+    private static boolean enemiesNear(@Nonnull ComponentAccessor<EntityStore> accessor,
+            @Nonnull Ref<EntityStore> holder, @Nonnull HeldEffectAsset.Reach reach, @Nonnull Instant now) {
+        int needed = reach.enemyPlayers();
+        return needed <= 0
+                || Nearby.enemyPlayers(accessor, holder, reach.radius(), null, now, needed) >= needed;
     }
 
     /**
