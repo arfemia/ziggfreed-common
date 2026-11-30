@@ -124,6 +124,7 @@ objective.zone = {0} in {1}
 # name another channel by shipping ziggfreedcommon.progress.factor.stat.<ChannelId> in your own
 # lang file, or ship your own overlay with your own pattern.
 factor.held_item = Held item
+factor.item_match = Piece
 factor.held_tag = Held item type
 factor.permission = Permission
 factor.mod_installed = Installed mod

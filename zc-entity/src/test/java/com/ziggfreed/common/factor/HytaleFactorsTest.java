@@ -52,6 +52,7 @@ class HytaleFactorsTest {
                         HytaleFactors.HELD_TAG,
                         HytaleFactors.ITEM_DURABILITY_PERCENT,
                         HytaleFactors.ITEM_LEVEL,
+                        HytaleFactors.ITEM_MATCH,
                         HytaleFactors.ITEM_QUALITY,
                         HytaleFactors.ITEM_STAT,
                         HytaleFactors.OPERATOR,

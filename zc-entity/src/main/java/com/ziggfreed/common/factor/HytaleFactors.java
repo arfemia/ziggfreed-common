@@ -26,6 +26,7 @@ import com.ziggfreed.common.codec.TagMatch;
 import com.ziggfreed.common.entity.HeldItemUtil;
 import com.ziggfreed.common.entity.ItemReadings;
 import com.ziggfreed.common.inventory.ItemLineage;
+import com.ziggfreed.common.match.MatchKey;
 import com.ziggfreed.common.match.NamePattern;
 import com.ziggfreed.common.owner.ServerOperators;
 import com.ziggfreed.common.stats.MirroredStats;
@@ -75,6 +76,8 @@ import com.ziggfreed.common.stats.StatIndexCache;
  *   <tr><td>{@code hytale:item_quality}</td><td>ignored</td>
  *       <td>the context STACK's quality tier value (a quality stamped on it, else its item's)</td></tr>
  *   <tr><td>{@code hytale:item_level}</td><td>ignored</td><td>the context item's native item level</td></tr>
+ *   <tr><td>{@code hytale:item_match}</td><td>an item id, a name pattern, or an {@code ItemTag:} or
+ *       {@code BlockFamily:} key</td><td>1 when the context item answers it, else 0</td></tr>
  *   <tr><td>{@code hytale:item_durability_percent}</td><td>ignored</td>
  *       <td>0..100 of the context stack; 100 for an item that tracks no durability</td></tr>
  *   <tr><td>{@code hytale:item_stat}</td><td>a registered {@code EntityStatType} id</td>
@@ -174,6 +177,12 @@ public final class HytaleFactors {
     public static final String ITEM_QUALITY = "hytale:item_quality";
     /** {@code hytale:item_level} - the context item's native item level. */
     public static final String ITEM_LEVEL = "hytale:item_level";
+    /**
+     * {@code hytale:item_match} - 1 when the context item is Param (an exact id), matches it (a name pattern along its
+     * {@code Parent} lineage), or is in the set a key names ({@code ItemTag:Type=Weapon}, {@code BlockFamily:Hard_Wood}),
+     * else 0. The piece-on-a-work-surface twin of {@link #HELD_ITEM}.
+     */
+    public static final String ITEM_MATCH = "hytale:item_match";
     /** {@code hytale:item_durability_percent} - the context stack's remaining durability, 0..100. */
     public static final String ITEM_DURABILITY_PERCENT = "hytale:item_durability_percent";
     /**
@@ -216,6 +225,7 @@ public final class HytaleFactors {
         registry.register(OPERATOR, owner, HytaleFactors::resolveOperator);
         registry.register(ITEM_QUALITY, owner, HytaleFactors::resolveItemQuality);
         registry.register(ITEM_LEVEL, owner, HytaleFactors::resolveItemLevel);
+        registry.register(ITEM_MATCH, owner, HytaleFactors::resolveItemMatch);
         registry.register(ITEM_DURABILITY_PERCENT, owner, HytaleFactors::resolveItemDurabilityPercent);
         registry.register(ITEM_STAT, owner, HytaleFactors::resolveItemStat);
         registry.register(WORN_ITEM_LEVEL, owner, HytaleFactors::resolveWornItemLevel);
@@ -575,6 +585,27 @@ public final class HytaleFactors {
     @Nullable
     static Double resolveItemLevel(@Nonnull FactorContext ctx) {
         return ItemReadings.itemLevel(ctx.item());
+    }
+
+    /**
+     * {@code 1} when the context item answers {@code Param}, else {@code 0}: the same question {@code hytale:held_item}
+     * asks of the hand, asked of the piece the moment carries, and a set key ({@code ItemTag:Type=Weapon},
+     * {@code BlockFamily:Hard_Wood}) reads what the item's own asset says it is. Null when the context carries no item
+     * or no {@code Param} was authored, so a gate on a piece that is not there stays shut.
+     */
+    @Nullable
+    static Double resolveItemMatch(@Nonnull FactorContext ctx) {
+        String wanted = trimmed(ctx.param());
+        ItemStack item = ctx.item();
+        String itemId = item == null || item.isEmpty() ? null : item.getItemId();
+        if (wanted == null || itemId == null || itemId.isBlank()) {
+            return null;
+        }
+        MatchKey key = MatchKey.parse(wanted);
+        if (key.isSet()) {
+            return key.matches(itemId, itemId.toLowerCase(Locale.ROOT)) ? YES : NO;
+        }
+        return heldItemMatches(wanted, itemId, ItemLineage::of) ? YES : NO;
     }
 
     /**

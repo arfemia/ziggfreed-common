@@ -265,7 +265,7 @@ class FactorNamesTest {
                 "Hytale_Tool_Durability", "Hytale_Tool_Item_Level", "Hytale_Tool_Power",
                 "Hytale_Tool_Quality", "Hytale_Tool_Tier", "Hytale_Item_Quality", "Hytale_Item_Level",
                 "Hytale_Item_Durability", "Hytale_Item_Stat", "Hytale_Operator", "Hytale_Worn_Item_Level",
-                "Hytale_Best_Weapon_Item_Level"};
+                "Hytale_Best_Weapon_Item_Level", "Hytale_Item_Match"};
         for (String file : files) {
             String path = "/Server/ZiggfreedCommon/Factors/" + file + ".json";
             String json;
