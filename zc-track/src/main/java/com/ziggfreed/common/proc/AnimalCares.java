@@ -196,14 +196,13 @@ final class AnimalCares {
         }
     }
 
-    /** A feeding proven: its Feed, then its Tame when the food turned a wild one to another role. */
+    /** A feeding proven: its Feed (naming the food), then its Tame when the food turned a wild one to another role. */
     private static void answerFeed(@Nonnull Store<EntityStore> store, @Nullable CommandBuffer<EntityStore> commandBuffer,
             @Nonnull ComponentAccessor<EntityStore> accessor, @Nonnull Ref<EntityStore> holder, @Nonnull Used used) {
         boolean tamed = tamed(accessor, used);
-        Procs.animalCare(store, commandBuffer, holder, used.animal, AnimalCare.FEED);
+        Procs.animalCare(store, commandBuffer, holder, used.animal, AnimalCare.FEED, used.itemId);
         if (tamed) {
             Procs.animalCare(store, commandBuffer, holder, used.animal, AnimalCare.TAME);
-            Procs.animalCare(store, commandBuffer, holder, used.animal, AnimalCare.FEED, used.itemId);
         }
     }
 
@@ -248,7 +247,7 @@ final class AnimalCares {
             return;
         }
         WAITING.remove(holder, used);
-        Procs.animalCare(store, commandBuffer, holder, used.animal, care, care == AnimalCare.FEED ? used.itemId : null);
+        Procs.animalCare(store, commandBuffer, holder, used.animal, care);
     }
 
     /**

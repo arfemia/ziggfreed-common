@@ -450,7 +450,7 @@ public final class ProcValidator {
         for (String raw : proc.care()) {
             if (AnimalCare.parse(raw) == null) {
                 out.add(Finding.error(DOMAIN, UNKNOWN_TRIGGER, "proc '" + id + "' names the care '" + raw
-                        + "', which is none of Feed, Harvest, Pet, Breed, so it never counts", id));
+                        + "', which is none of Feed, Harvest, Pet, Breed, Tame, so it never counts", id));
             }
         }
         if (trigger != ProcTrigger.PROJECTILE_MISS
@@ -460,10 +460,8 @@ public final class ProcValidator {
         }
         if (!proc.matchKeys().isEmpty() && !namesSubject(trigger)) {
             out.add(Finding.warning(DOMAIN, MOMENT_ONLY, "proc '" + id + "' writes Match on " + trigger.id()
-                    + ", a moment about no block, item, creature or shape (only BlockBreak, BlockPlace, Harvest, Consume, Kill, "
-                    + "ShapeDone and Ripened name one), so it never runs", id));
-                    + ", a moment about no block, item, creature or shape (only BlockBreak, Harvest, Consume, Kill, "
-                    + "ShapeDone, Ripened and a Feed's AnimalCare name one), so it never runs", id));
+                    + ", a moment about no block, item, creature or shape (only BlockBreak, BlockPlace, Harvest, Consume, "
+                    + "Kill, ShapeDone, Ripened and a Feed's AnimalCare name one), so it never runs", id));
         }
         if (trigger != ProcTrigger.BLOCK_BREAK && trigger != ProcTrigger.HARVEST
                 && proc.actions().stream().anyMatch(action -> action.rerollBonus() != null)) {
@@ -476,8 +474,6 @@ public final class ProcValidator {
     static boolean namesSubject(@Nullable ProcTrigger trigger) {
         return trigger == ProcTrigger.BLOCK_BREAK || trigger == ProcTrigger.BLOCK_PLACE || trigger == ProcTrigger.HARVEST
                 || trigger == ProcTrigger.CONSUME
-                || trigger == ProcTrigger.KILL || trigger == ProcTrigger.SHAPE_DONE || trigger == ProcTrigger.RIPENED;
-        return trigger == ProcTrigger.BLOCK_BREAK || trigger == ProcTrigger.HARVEST || trigger == ProcTrigger.CONSUME
                 || trigger == ProcTrigger.KILL || trigger == ProcTrigger.SHAPE_DONE || trigger == ProcTrigger.RIPENED
                 || trigger == ProcTrigger.ANIMAL_CARE;
     }

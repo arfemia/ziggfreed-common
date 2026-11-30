@@ -66,8 +66,8 @@ record TrackPageRead(@Nonnull TrackDef def, @Nullable TrackTree.View tree, int l
         long value, int prestige, int earned, int spent, int left, @Nonnull List<String> takes,
         @Nonnull List<UnlockStep> unlocks, @Nonnull List<TrainerStep> trainers, boolean canUndo,
         boolean offersRespec, int respecClears, @Nullable Message respecPrice, @Nonnull List<String> plan,
-        int remembered, @Nonnull PickService.Loadouts loadouts, long reachedAt) {
-        int remembered, @Nonnull PickService.Loadouts loadouts, @Nonnull Map<String, List<LockLine>> locks) {
+        int remembered, @Nonnull PickService.Loadouts loadouts, long reachedAt,
+        @Nonnull Map<String, List<LockLine>> locks) {
 
     TrackPageRead {
         takes = List.copyOf(takes);
@@ -76,21 +76,17 @@ record TrackPageRead(@Nonnull TrackDef def, @Nullable TrackTree.View tree, int l
         plan = List.copyOf(plan);
         remembered = Math.max(0, remembered);
         reachedAt = Math.max(0L, reachedAt);
-    }
-
-    /** A read with no time on record for the level the climb stands at. */
         locks = locks == null ? Map.of() : Map.copyOf(locks);
     }
 
-    /** A read whose tree's picks carry no lock a generator laid. */
+    /** A read with no time on record for the level the climb stands at, whose picks carry no lock a generator laid. */
     TrackPageRead(@Nonnull TrackDef def, @Nullable TrackTree.View tree, int level, int pickLevel, int best,
             long value, int prestige, int earned, int spent, int left, @Nonnull List<String> takes,
             @Nonnull List<UnlockStep> unlocks, @Nonnull List<TrainerStep> trainers, boolean canUndo,
             boolean offersRespec, int respecClears, @Nullable Message respecPrice, @Nonnull List<String> plan,
             int remembered, @Nonnull PickService.Loadouts loadouts) {
         this(def, tree, level, pickLevel, best, value, prestige, earned, spent, left, takes, unlocks, trainers, canUndo,
-                offersRespec, respecClears, respecPrice, plan, remembered, loadouts, 0L);
-                offersRespec, respecClears, respecPrice, plan, remembered, loadouts, Map.of());
+                offersRespec, respecClears, respecPrice, plan, remembered, loadouts, 0L, Map.of());
     }
 
     /**
@@ -121,8 +117,7 @@ record TrackPageRead(@Nonnull TrackDef def, @Nullable TrackTree.View tree, int l
     TrackPageRead withPlan(@Nonnull List<String> next) {
         return new TrackPageRead(def, tree, level, pickLevel, best, value, prestige, earned, spent, left, takes,
                 unlocks, trainers, canUndo, offersRespec, respecClears, respecPrice, next, remembered, loadouts,
-                reachedAt);
-                unlocks, trainers, canUndo, offersRespec, respecClears, respecPrice, next, remembered, loadouts, locks);
+                reachedAt, locks);
     }
 
     /** The places still to take of {@code pickId} in the plan, each its place's number (1 first). */
@@ -371,8 +366,7 @@ record TrackPageRead(@Nonnull TrackDef def, @Nullable TrackTree.View tree, int l
                 reading.prestige(), earned, spent, Math.max(0, earned - spent), takes, unlocks, trainers,
                 PickService.canUndo(player), offersRespec, clears, respecPrice, record.picks().planLeft(),
                 record.picks().rememberedTakes().size(), PickService.loadouts(player, def.id()),
-                record.reached().at(reading.level()));
-                locks(player, def.id()));
+                record.reached().at(reading.level()), locks(player, def.id()));
     }
 
     /**

@@ -658,7 +658,8 @@ final class TreePagePlan {
     }
 
     /**
-     * What the talent needs, each ticked when met: its row's points in its branch, its level, what comes first,
+     * What the talent needs, each ticked when met: its row's points in its branch, its level, what comes first, what
+     * shuts it past its row (a feature this server lacks, a lock a pick generator laid such as a trainer's task), else
      * something else its files ask, its points (from another track's when they pay), its price beside them; then where
      * it is learned when a trainer teaches it, or that it is switched off here.
      */
@@ -679,14 +680,18 @@ final class TreePagePlan {
         for (String needed : node.prerequisites()) {
             lines.add(ticked(TreeText.line("need.before", lookup.pickName(needed)), !node.missing().contains(needed)));
         }
-        if (node.status() == Status.LOCKED && (specificLock(node) != null || row == null || row.open())) {
-            lines.add(ticked(lockLine(node), false));
+        // What shuts it past its row reads as one list: its own Requires' named part (a feature this server lacks)
+        // first, then each lock a pick generator laid on it (a trainer's task), ticked once met.
+        GateRefusal own = node.status() == Status.LOCKED ? specificLock(node) : null;
+        if (own != null) {
+            lines.add(ticked(RefusalLines.line(own), false));
+        }
         boolean lockHolds = false;
         for (TrackPageRead.LockLine lock : read.locksOf(node.pickId())) {
             lines.add(ticked(lock.line(), lock.met()));
             lockHolds |= !lock.met();
         }
-        if (node.status() == Status.LOCKED && (row == null || row.open()) && !lockHolds) {
+        if (node.status() == Status.LOCKED && own == null && !lockHolds && (row == null || row.open())) {
             lines.add(ticked(TreeText.line("need.other"), false));
         }
         List<DetailLine> price = lookup.priceLines(node.pickId(), node.taken());

@@ -363,9 +363,6 @@ public final class Procs {
      */
     public static void animalCare(@Nonnull Store<EntityStore> store, @Nullable CommandBuffer<EntityStore> commandBuffer,
             @Nonnull Ref<EntityStore> holder, @Nonnull Ref<EntityStore> animal, @Nonnull AnimalCare care) {
-        boolean procs = listens(ProcTrigger.ANIMAL_CARE);
-        boolean announced = CARE_EVENTS.listening(ZigAnimalCareEvent.class);
-        if ((!procs && !announced) || !holder.isValid() || !animal.isValid() || holder.equals(animal)) {
         animalCare(store, commandBuffer, holder, animal, care, null);
     }
 
@@ -376,7 +373,9 @@ public final class Procs {
     public static void animalCare(@Nonnull Store<EntityStore> store, @Nullable CommandBuffer<EntityStore> commandBuffer,
             @Nonnull Ref<EntityStore> holder, @Nonnull Ref<EntityStore> animal, @Nonnull AnimalCare care,
             @Nullable String itemId) {
-        if (!listens(ProcTrigger.ANIMAL_CARE) || !holder.isValid() || !animal.isValid() || holder.equals(animal)) {
+        boolean procs = listens(ProcTrigger.ANIMAL_CARE);
+        boolean announced = CARE_EVENTS.listening(ZigAnimalCareEvent.class);
+        if ((!procs && !announced) || !holder.isValid() || !animal.isValid() || holder.equals(animal)) {
             return;
         }
         try {

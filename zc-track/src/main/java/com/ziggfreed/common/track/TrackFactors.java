@@ -14,6 +14,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.factor.FactorContext;
 import com.ziggfreed.common.factor.FactorContributions;
 import com.ziggfreed.common.factor.FactorNames;
+import com.ziggfreed.common.progress.gate.GateQuery;
 import com.ziggfreed.common.track.curve.CurveTable;
 import com.ziggfreed.common.track.pick.PickService;
 import com.ziggfreed.common.track.pick.TrackPicks;
@@ -41,6 +42,10 @@ import com.ziggfreed.common.track.stance.TrackStanceConfig;
  *   <li>{@value #PICK_LIVE} (the same Param): 1 while that pick is live on this server (switched on, its lineage live,
  *       its track switched on), else 0; no player is asked, so content tied to a pick (a task that opens it) is
  *       offered only while the pick exists.</li>
+ *   <li>{@value #PICK_OPEN} (the same Param): 1 while that pick is live and the asking player meets every part of its
+ *       own Requires past its row's branch points ({@code PickService.lockedBy}, {@code pastItsRow}: a feature this
+ *       server lacks, a quest not done), the locks a pick generator laid on it left aside, else 0: content that opens
+ *       a pick (a task) is offered only where taking the pick could follow.</li>
  *   <li>{@value #PICKS_TAKEN} (Param a pick id pattern, {@code *} matching any run of characters:
  *       {@code Your_*_Rank}): the owned count summed over every pick or option whose id matches, on every track the
  *       player climbs ({@code PickService.takenMatching}): ranks of a family bought anywhere, or any of a set of steps
@@ -81,6 +86,8 @@ public final class TrackFactors {
 
     public static final String PICK_LIVE = "ziggfreedcommon:track_pick_live";
 
+    public static final String PICK_OPEN = "ziggfreedcommon:track_pick_open";
+
     public static final String STANCE = "ziggfreedcommon:track_stance";
 
     public static final String STANCE_SLOTS = "ziggfreedcommon:track_stance_slots";
@@ -93,12 +100,14 @@ public final class TrackFactors {
     private TrackFactors() {
     }
 
-    /** Claim the eleven ids process-wide and word their lock lines. Once, at library setup. */
+    /** Claim the twelve ids process-wide and word their lock lines. Once, at library setup. */
     public static void contribute() {
         FactorContributions.register(PICK, OWNER, TrackFactors::pick);
         FactorNames.registerParamNamer(PICK, TrackFactors::pickLockName);
         FactorContributions.register(PICK_LIVE, OWNER, TrackFactors::pickLive);
         FactorNames.registerParamNamer(PICK_LIVE, TrackFactors::pickLockName);
+        FactorContributions.register(PICK_OPEN, OWNER, TrackFactors::pickOpen);
+        FactorNames.registerParamNamer(PICK_OPEN, TrackFactors::pickLockName);
         FactorContributions.register(PICK_OWNED, OWNER, TrackFactors::pickOwned);
         FactorNames.registerParamNamer(PICK_OWNED, TrackFactors::pickLockName);
         FactorContributions.register(PICKS_TAKEN, OWNER, TrackFactors::picksTaken);
@@ -168,6 +177,25 @@ public final class TrackFactors {
         }
         TrackPicks.PickDef pick = TrackPicks.pick(parts[1]);
         return pick != null && pick.trackId().equals(TrackKey.normalize(parts[0])) ? 1.0 : 0.0;
+    }
+
+    /**
+     * Whether the asking player could take the pick {@code <Track>/<Id>} names but for its row and the locks a pick
+     * generator laid on it: 1 while it is live ({@link #pickLive}) and every part of its own Requires past its row's
+     * branch points holds for them ({@code PickService.lockedBy}, {@code pastItsRow}), 0 while it is not live or such a
+     * part is unmet (a feature this server lacks), null for a Param of another shape.
+     */
+    @Nullable
+    static Double pickOpen(@Nonnull FactorContext ctx) {
+        String[] parts = split(ctx.param());
+        if (parts == null) {
+            return null;
+        }
+        TrackPicks.PickDef pick = TrackPicks.pick(parts[1]);
+        if (pick == null || !pick.trackId().equals(TrackKey.normalize(parts[0]))) {
+            return 0.0;
+        }
+        return PickService.pastItsRow(PickService.lockedBy(pick, GateQuery.of(ctx))).isEmpty() ? 1.0 : 0.0;
     }
 
     /**

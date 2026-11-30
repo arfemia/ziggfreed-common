@@ -45,6 +45,7 @@ public final class ControlBootstrap {
         }
         try {
             plugin.getEntityStoreRegistry().registerSystem(new StunImmunitySystem());
+            EffectLandings.register(StunWakes.INSTANCE);
             plugin.getEventRegistry().register(LoadedAssetsEvent.class, EntityEffect.class,
                     (LoadedAssetsEvent<String, EntityEffect, IndexedLookupTableAssetMap<String, EntityEffect>> ev) ->
                             StunImmunity.markDirty());

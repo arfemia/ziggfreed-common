@@ -1657,7 +1657,7 @@ public final class PickService {
             TrackPicks.PickDef pick = TrackPicks.pick(node);
             Status status = takeStatus(player, now, pick, null, query);
             if (status == Status.UNKNOWN || status == Status.ELSEWHERE || status == Status.TAUGHT_ONLY
-                    || (status == Status.LOCKED && shutPastItsRow(lockedBy(pick, query)))) {
+                    || (status == Status.LOCKED && shutPastItsRow(pick, query))) {
                 // A pick shut past its own row (a feature this server lacks) is passed over and left like a
                 // trainer's: the walk goes on past it, and it comes back once it opens.
                 left.add(node);
@@ -1844,12 +1844,22 @@ public final class PickService {
     }
 
     /**
-     * Is a pick shut past its own row: unmet only on something other than its track's branch points (a feature this
-     * server lacks, a quest not done)? A walk passes such a pick over and leaves it, where one its row still shuts
-     * stops the walk there, as a level does.
+     * Is a {@link Status#LOCKED} pick shut past its own row for {@code query}'s player: its own Requires unmet only on
+     * something other than its track's branch points (a feature this server lacks, a quest not done), or met while a
+     * lock a pick generator laid on it holds (a trainer's task not done)? A walk passes such a pick over and leaves it,
+     * where one its row still shuts stops the walk there, as a level does.
      */
-    static boolean shutPastItsRow(@Nonnull List<GateRefusal> refusals) {
-        return !refusals.isEmpty() && pastItsRow(refusals).size() == refusals.size();
+    static boolean shutPastItsRow(@Nonnull TrackPicks.PickDef pick, @Nullable GateQuery query) {
+        List<GateRefusal> refusals = lockedBy(pick, query);
+        if (!refusals.isEmpty()) {
+            return pastItsRow(refusals).size() == refusals.size();
+        }
+        for (PickLock lock : pick.locks()) {
+            if (lock.holds(query)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** The unmet parts of {@code refusals} past the pick's own row: each that asks no track's branch points. */

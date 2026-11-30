@@ -18,6 +18,7 @@ factor.track_pick = picks taken on a track
 factor.track_pick_owned = picks learned on a track
 factor.track_picks_taken = picks learned
 factor.track_pick_live = a talent on this server
+factor.track_pick_open = a talent you could take
 factor.pick_of = {0} picks
 # How a requirement on the points spent in a branch of a track's tree is named: generic, then for a branch ({0}).
 factor.track_branch_spent = points spent in a branch

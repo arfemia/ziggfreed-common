@@ -415,7 +415,7 @@ class TrackPagePlanTest {
         TrackDef def = def(100);
         return new TrackPageRead(def, tree(List.of(branch("first", 0, row(1, 0, 0, nodes("f", 1))))), 52, 52, 52, 0L,
                 0, 51, 0, 51, List.of(), List.of(), List.of(), false, false, 0, null, List.of(), 0,
-                PickService.Loadouts.none(def.id()), reachedAt);
+                PickService.Loadouts.none(def.id()), reachedAt, Map.of());
     }
 
     @Nullable

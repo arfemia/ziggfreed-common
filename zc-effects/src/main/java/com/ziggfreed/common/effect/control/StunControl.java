@@ -1,6 +1,7 @@
 package com.ziggfreed.common.effect.control;
 
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import javax.annotation.Nonnull;
@@ -118,6 +119,19 @@ public final class StunControl {
 
     private static final AtomicBoolean WARNED_NO_EFFECT = new AtomicBoolean();
 
+    /** A stun's hold on a creature's attacks: when the stun itself ends ({@code System.nanoTime}), and its wake. */
+    private record Hold(long untilNanos, float wake) {
+    }
+
+    /** How many holds the record keeps before a new one sweeps the gone and the ended out. */
+    private static final int SWEEP_PAST = 256;
+
+    /**
+     * The creatures whose attacks a stun here holds, until the stun ends or the landing watch sees it end: in memory,
+     * per entity, concurrent since each world's thread writes its own.
+     */
+    private static final Map<Ref<EntityStore>, Hold> HELD = new ConcurrentHashMap<>();
+
     private static volatile int uninterruptibleTagIndex = AssetRegistry.TAG_NOT_FOUND;
 
     private StunControl() {
@@ -148,7 +162,7 @@ public final class StunControl {
         }
         interrupt(accessor, target);
         stopCurrentAction(accessor, target);
-        holdAttacks(accessor, target, seconds + STUN_WAKE_SECONDS);
+        holdForStun(accessor, target, seconds, STUN_WAKE_SECONDS);
         return true;
     }
 
@@ -191,6 +205,7 @@ public final class StunControl {
                 effects.removeEffect(target, index, accessor);
             }
             if (any) {
+                HELD.remove(target);
                 holdAttacks(accessor, target, full ? STUN_WAKE_SECONDS : STAGGER_WAKE_SECONDS);
             }
             return any;
@@ -387,7 +402,7 @@ public final class StunControl {
         }
         interrupt(accessor, target);
         stopCurrentAction(accessor, target);
-        holdAttacks(accessor, target, seconds + (full ? STUN_WAKE_SECONDS : STAGGER_WAKE_SECONDS));
+        holdForStun(accessor, target, seconds, full ? STUN_WAKE_SECONDS : STAGGER_WAKE_SECONDS);
         return true;
     }
 
@@ -465,6 +480,40 @@ public final class StunControl {
             }
         } catch (Throwable t) {
             SafeLog.fine("[control] could not stop a stunned creature's action: " + t.getMessage());
+        }
+    }
+
+    /**
+     * Hold a creature's attacks for a stun or stagger of {@code seconds} and its {@code wake}, and note when the stun
+     * itself ends, so its ending before then ({@link #stunEnded}) lets the creature attack again after the wake.
+     */
+    private static void holdForStun(@Nonnull ComponentAccessor<EntityStore> accessor, @Nonnull Ref<EntityStore> target,
+            float seconds, float wake) {
+        holdAttacks(accessor, target, seconds + wake);
+        long now = System.nanoTime();
+        HELD.put(target, new Hold(now + (long) (seconds * 1_000_000_000L), wake));
+        if (HELD.size() > SWEEP_PAST) {
+            HELD.entrySet().removeIf(e -> !e.getKey().isValid() || e.getValue().untilNanos() < now);
+        }
+    }
+
+    /** Is any stun's attack pause held now (the landing watch's cheap switch)? */
+    static boolean holdingAny() {
+        return !HELD.isEmpty();
+    }
+
+    /**
+     * A stun or stagger came off {@code target} ({@link StunWakes}): when no other one still holds it and the one held
+     * was due to last longer, its attack pause ends after the short wake instead of running the stun's time out.
+     */
+    static void stunEnded(@Nonnull ComponentAccessor<EntityStore> accessor, @Nonnull Ref<EntityStore> target) {
+        Hold hold = HELD.get(target);
+        if (hold == null || isStunned(accessor, target)) {
+            return;
+        }
+        HELD.remove(target, hold);
+        if (hold.untilNanos() - System.nanoTime() > 0L) {
+            holdAttacks(accessor, target, hold.wake());
         }
     }
 
