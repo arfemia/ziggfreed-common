@@ -462,7 +462,8 @@ public final class ProcAction {
                 && (gatherShape == null || gatherShape.shape() == null)
                 && (standBlock == null || standBlock.block() == null)
                 && dotStacks == null && swapBlocks == null && pullItems == null && processHeld == null
-                && rerollBonus == null && catchGroup == null && !breakOwnGuard() && recall == null;
+                && rerollBonus == null && catchGroup == null && !breakOwnGuard() && recall == null
+                && takeHeld == null;
     }
 
     @Nullable public Recall recall() { return recall; }
@@ -510,7 +511,7 @@ public final class ProcAction {
 
         public boolean inCombat() {
             return Boolean.TRUE.equals(inCombat);
-                && rerollBonus == null && catchGroup == null && !breakOwnGuard() && takeHeld == null;
+        }
     }
 
     /**

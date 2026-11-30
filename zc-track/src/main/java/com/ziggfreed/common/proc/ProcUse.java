@@ -45,6 +45,7 @@ public final class ProcUse {
         public static final BuilderCodec<Hand> CODEC = BuilderCodec.builder(Hand.class, Hand::new)
                 .appendInherited(new KeyedCodec<>("Take", Codec.INTEGER, false),
                         (o, v) -> o.take = v, o -> o.take, (o, p) -> o.take = p.take)
+                .metadata(EditorSchema.defaultValue(0L))
                 .documentation("How many of the held item the proc takes from the stack in the holder's hand when it "
                         + "runs (never past 64). The press counts only while the hand holds at least that many. "
                         + "Nothing taken when unauthored.").add()

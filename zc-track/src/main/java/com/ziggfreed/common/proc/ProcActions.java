@@ -490,13 +490,6 @@ final class ProcActions {
             if (area.friendly()) {
                 found = new ArrayList<>();
                 if (area.friends()) {
-                    // The holder's own creatures first, so a full reach never leaves them out for an ally's.
-                    found.addAll(Nearby.ownedAround(accessor, holder, centre, area.radius(), area.conditions(), now,
-                            ask));
-                    addNew(found, Nearby.alliesAround(accessor, holder, centre, area.radius(), area.conditions(), now,
-                            ask));
-                    addNew(found, Nearby.alliedOwnedAround(accessor, holder, centre, area.radius(),
-                            area.conditions(), now, ask));
                     if (area.mostHurt()) {
                         // A heal's read: the hurt ones alone, pets as much as players, the most hurt first.
                         found.addAll(Nearby.hurtAlliesAround(accessor, holder, centre, area.radius(),

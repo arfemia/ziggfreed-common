@@ -86,8 +86,6 @@ public enum ProcTrigger {
             + "met it, 0 for a walk in)", false, false),
     RIPENED("Ripened", "A farming block the holder placed comes ready (a crop ripens, a trap fills: Match names the "
             + "block; its place is the moment's), heard while the holder is in that block's world", false, false),
-    BONUS_FIND("BonusFind", "A bonus row's roll that names a Cue paid the holder (a relic find, a rare drop: Match names "
-            + "the Cue; the place is the block the find came from, none for a kill's)", false, false),
     CONSUME("Consume", "The holder eats or drinks something (zc's CONSUME_ITEM moment: Match names the item)", false,
             false),
     SPRINT_END("SprintEnd", "The holder stops sprinting (the moment's amount is the seconds the sprint lasted)", false,
@@ -96,6 +94,8 @@ public enum ProcTrigger {
             + "game's own livestock answered, or bred it, as a mod that keeps animals says (a breeding is one moment "
             + "for each parent; the animal is the moment's target, its amount the animal's maximum health; Care "
             + "names which count)", false, false),
+    BONUS_FIND("BonusFind", "A bonus row's roll that names a Cue paid the holder (a relic find, a rare drop: Match names "
+            + "the Cue; the place is the block the find came from, none for a kill's)", false, false),
     RELEASE("Release", "The holder sets free a creature an item stands up: one comes into the world (a spawn egg "
             + "hatched, a live fish placed; the creature is the moment's target), or one is let go with no body (a "
             + "TakeHeld with Release took the item; no target). Match names its role, its place the moment's",
