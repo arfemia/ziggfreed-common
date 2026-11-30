@@ -141,8 +141,9 @@ public final class OwnerFormValidator {
         boolean reserved = binding != null && binding.reservesPath(path);
         if (!reserved && OwnerFileBinding.isReservedPath(path)) {
             out.add(Finding.error(DOMAIN, "UNDECLARED_RESERVED", where + " names a reserved $ key its file's binding "
-                    + "does not let a form write" + (binding == null || binding.reserved() == null ? ""
-                    : " (it declares " + binding.reserved() + " alone)") + ", so it is left off the form", id));
+                    + "does not let a form write" + (binding == null || binding.reservedKeys().isEmpty() ? ""
+                    : " (it declares " + String.join(", ", binding.reservedKeys()) + " alone)")
+                    + ", so it is left off the form", id));
             return;
         }
         if (!reserved && !OwnerFormAsset.isPath(path)) {

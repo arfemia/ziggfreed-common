@@ -1,5 +1,5 @@
 {
-  "$Comment": "The in-game screen for titles, on the owner menu (/zigadmin). Above the list, one switch says whether a chat line names its sender with their title. Below it, one row per real title (a skeleton a family stands on is left out once the title codec has an Abstract leaf), each opening whether it is on offer, whether it stays secret until earned and where it sorts in the picker, saved into mods/ziggfreedcommon/titles.json under the title's id, beside the value it has without your file. Every word is a key of ziggfreedcommon.title.lang. Retune this screen in mods/ziggfreedcommon/owner-forms.json under the id Titles.",
+  "$Comment": "The in-game screen for titles, on the owner menu (/zigadmin). Above the list, one switch says whether a chat line names its sender with their title, and one whether a title a player earns shows itself while they show none (both file-wide switches, $Chat and $AutoShow). Below them, one row per real title (a skeleton a family stands on, Abstract, is left out), each opening whether it is on offer, whether it stays secret until earned and where it sorts in the picker, saved into mods/ziggfreedcommon/titles.json under the title's id, beside the value it has without your file. Every word is a key of ziggfreedcommon.title.lang. Retune this screen in mods/ziggfreedcommon/owner-forms.json under the id Titles.",
   "Title": "ziggfreedcommon.title.form.titles.title",
   "Description": "ziggfreedcommon.title.form.titles.desc",
   "Icon": "Deco_Scroll",
@@ -16,6 +16,17 @@
           "Kind": "Switch",
           "Label": "ziggfreedcommon.title.form.titles.chat",
           "Hint": "ziggfreedcommon.title.form.titles.chat.hint"
+        }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.title.form.titles.heading.autoshow",
+      "Fields": [
+        {
+          "Path": "$AutoShow",
+          "Kind": "Switch",
+          "Label": "ziggfreedcommon.title.form.titles.autoshow",
+          "Hint": "ziggfreedcommon.title.form.titles.autoshow.hint"
         }
       ]
     },

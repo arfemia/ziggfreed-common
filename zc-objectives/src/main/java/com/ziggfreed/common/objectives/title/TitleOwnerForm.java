@@ -15,9 +15,9 @@ import com.ziggfreed.common.owner.OwnerFileBinding;
 
 /**
  * {@code mods/ziggfreedcommon/titles.json} as the Titles owner form edits it: one entry per title, its switch, its
- * place in the picker and whether it stays a secret, and the file's one reserved setting, {@value
- * TitleOwnerLayers#CHAT_KEY} (a title in chat). The file's other switch, {@value TitleOwnerLayers#AUTO_SHOW_KEY}, is
- * not on the form: a binding declares one reserved setting.
+ * place in the picker and whether it stays a secret, and the file's two reserved settings, {@value
+ * TitleOwnerLayers#CHAT_KEY} (a title in chat) and {@value TitleOwnerLayers#AUTO_SHOW_KEY} (a title a player earns
+ * showing itself while they show none).
  *
  * <p>The listing is the titles in force less any that is {@code Abstract} (a skeleton another title or a generator
  * stands on), read off the encoded title so it holds the day that leaf exists on the codec, and holds today too (an
@@ -41,7 +41,8 @@ public final class TitleOwnerForm {
         OwnerFileBinding.Below titles = OwnerFileBinding.belowFrom(config, TitleAsset.CODEC);
         return OwnerFileBinding.builder(BINDING, () -> TitleOwnerLayers.directory().resolve(TitleOwnerLayers.TITLES_FILE))
                 .reserved(TitleOwnerLayers.CHAT_KEY)
-                .below((entry, path) -> entry != null ? titles.read(entry, path) : chatDefault(path))
+                .reserved(TitleOwnerLayers.AUTO_SHOW_KEY)
+                .below((entry, path) -> entry != null ? titles.read(entry, path) : switchDefault(path))
                 .entries(new OwnerFileBinding.Entries() {
                     @Override
                     @Nonnull
@@ -93,9 +94,15 @@ public final class TitleOwnerForm {
         return value != null && value.isBoolean() && value.asBoolean().getValue();
     }
 
-    /** The chat switch's default, as it reads unwritten: off. Any other file-level path has none. */
+    /**
+     * A file-level switch's default, as it reads unwritten: the chat switch off, the show-itself switch on. Any other
+     * file-level path has none.
+     */
     @Nullable
-    private static Object chatDefault(@Nonnull String path) {
-        return TitleOwnerLayers.CHAT_KEY.equals(path) ? Boolean.FALSE : null;
+    private static Object switchDefault(@Nonnull String path) {
+        if (TitleOwnerLayers.CHAT_KEY.equals(path)) {
+            return Boolean.FALSE;
+        }
+        return TitleOwnerLayers.AUTO_SHOW_KEY.equals(path) ? Boolean.TRUE : null;
     }
 }

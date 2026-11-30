@@ -18,9 +18,13 @@
           "Kind": "Switch",
           "Label": "ziggfreedcommon.commerce.admin.form.offers.enabled",
           "Hint": "ziggfreedcommon.commerce.admin.form.offers.enabled.hint"
+        },
+        {
+          "Path": "Listing.RequirePrerequisites",
+          "Kind": "Switch",
+          "Label": "ziggfreedcommon.commerce.admin.form.offers.secret",
+          "Hint": "ziggfreedcommon.commerce.admin.form.offers.secret.hint"
         }
-        { "Path": "Enabled", "Kind": "Switch", "Label": "ziggfreedcommon.commerce.admin.form.offers.enabled", "Hint": "ziggfreedcommon.commerce.admin.form.offers.enabled.hint" },
-        { "Path": "Listing.RequirePrerequisites", "Kind": "Switch", "Label": "ziggfreedcommon.commerce.admin.form.offers.secret", "Hint": "ziggfreedcommon.commerce.admin.form.offers.secret.hint" }
       ]
     },
     {

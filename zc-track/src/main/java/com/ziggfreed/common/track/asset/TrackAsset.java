@@ -787,6 +787,9 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
         } catch (Throwable t) {
             return null;
         }
+    }
+
+    /**
      * The values this track's file lists under the native tag {@code tag} (its own or by {@code Parent}, the engine
      * merging a parent's tags into its child's), the tag's name matched without regard to case, each value trimmed, in
      * the order written; empty for a blank tag, no such tag, or a track a module provided in code, which carries none.

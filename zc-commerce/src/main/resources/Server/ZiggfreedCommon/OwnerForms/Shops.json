@@ -1,5 +1,5 @@
 {
-  "$Comment": "The in-game screen for the shops, on the owner menu (/zigadmin): one row per shop, each opening its switch, its place in the list, its season, the wallets in its header and the order of its shelves, every setting saved straight into mods/ziggfreedcommon/shops.json under that shop's id, beside the value it has without your file, and the shops folded again at once. What a shop sells, its words and the worlds it stands in stay in the files. Every word is a key of ziggfreedcommon.commerce.admin.lang. Retune this screen (its place on the menu, a bound) in mods/ziggfreedcommon/owner-forms.json under the id Shops.",
+  "$Comment": "The in-game screen for the shops, on the owner menu (/zigadmin): one row per shop, each opening its switch, its place in the list, its season, the wallets in its header, the order of its shelves and how it shows what a player cannot buy yet (LockedRows: listed under one Locked head or kept off the page, the head open or folded, how many groups show before Show more; each leaf saved on its own, the others kept as the pack has them), every setting saved straight into mods/ziggfreedcommon/shops.json under that shop's id, beside the value it has without your file, and the shops folded again at once. What a shop sells, its words and the worlds it stands in stay in the files. Every word is a key of ziggfreedcommon.commerce.admin.lang. Retune this screen (its place on the menu, a bound) in mods/ziggfreedcommon/owner-forms.json under the id Shops.",
   "Title": "ziggfreedcommon.commerce.admin.form.shops.title",
   "Description": "ziggfreedcommon.commerce.admin.form.shops.desc",
   "Icon": "Furniture_Crude_Chest_Small",
@@ -49,6 +49,31 @@
           "Kind": "List",
           "Label": "ziggfreedcommon.commerce.admin.form.shops.categories",
           "Hint": "ziggfreedcommon.commerce.admin.form.shops.categories.hint"
+        }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.commerce.admin.form.shops.heading.locked",
+      "Fields": [
+        {
+          "Path": "LockedRows.Show",
+          "Kind": "Switch",
+          "Label": "ziggfreedcommon.commerce.admin.form.shops.locked.show",
+          "Hint": "ziggfreedcommon.commerce.admin.form.shops.locked.show.hint"
+        },
+        {
+          "Path": "LockedRows.StartOpen",
+          "Kind": "Switch",
+          "Label": "ziggfreedcommon.commerce.admin.form.shops.locked.startopen",
+          "Hint": "ziggfreedcommon.commerce.admin.form.shops.locked.startopen.hint"
+        },
+        {
+          "Path": "LockedRows.Preview",
+          "Kind": "Whole",
+          "Label": "ziggfreedcommon.commerce.admin.form.shops.locked.preview",
+          "Hint": "ziggfreedcommon.commerce.admin.form.shops.locked.preview.hint",
+          "Min": 0,
+          "Max": 50
         }
       ]
     }

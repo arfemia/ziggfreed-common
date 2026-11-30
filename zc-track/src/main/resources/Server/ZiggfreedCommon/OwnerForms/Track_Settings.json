@@ -38,7 +38,7 @@
       "Fields": [
         {
           "Path": "GainStats.Min",
-          "Kind": "Number",
+          "Kind": "Signed",
           "Label": "ziggfreedcommon.track.form.settings.gainstats.min",
           "Hint": "ziggfreedcommon.track.form.settings.gainstats.min.hint",
           "Min": -100,
@@ -46,7 +46,7 @@
         },
         {
           "Path": "GainStats.Max",
-          "Kind": "Number",
+          "Kind": "Signed",
           "Label": "ziggfreedcommon.track.form.settings.gainstats.max",
           "Hint": "ziggfreedcommon.track.form.settings.gainstats.max.hint",
           "Min": -100,

@@ -189,6 +189,52 @@ public final class JsonOverrideWriter {
     }
 
     /**
+     * Take out the groups of one entry that a Reset left empty: each of {@code groupPaths} (dotted paths inside the
+     * entry, deepest first, so a group emptied by its child going is itself taken out) that is an empty object in the
+     * file's entry {@code entry} (matched ignoring case). For a group whose bare presence changes meaning (a rested
+     * pool that switches on once written, a map that stands whole over the pack's). Writes nothing when no group was
+     * empty. Returns whether the file now holds none of those empty groups; false on any failure (file left intact).
+     */
+    public static boolean pruneEmptyGroups(@Nonnull Path file, @Nonnull String entry,
+            @Nonnull List<String> groupPaths) {
+        try {
+            JsonObject root = readRoot(file);
+            JsonObject body = null;
+            for (Map.Entry<String, JsonElement> candidate : root.entrySet()) {
+                if (candidate.getKey().equalsIgnoreCase(entry) && candidate.getValue().isJsonObject()) {
+                    body = candidate.getValue().getAsJsonObject();
+                    break;
+                }
+            }
+            if (body == null) {
+                return true;
+            }
+            boolean changed = false;
+            for (String path : groupPaths) {
+                String[] parts = path.split("\\.");
+                JsonObject cursor = body;
+                for (int i = 0; i < parts.length - 1 && cursor != null; i++) {
+                    JsonElement next = cursor.get(parts[i]);
+                    cursor = next != null && next.isJsonObject() ? next.getAsJsonObject() : null;
+                }
+                if (cursor == null) {
+                    continue;
+                }
+                String last = parts[parts.length - 1];
+                JsonElement target = cursor.get(last);
+                if (target != null && target.isJsonObject() && target.getAsJsonObject().size() == 0) {
+                    cursor.remove(last);
+                    changed = true;
+                }
+            }
+            return !changed || write(file, root);
+        } catch (Exception ex) {
+            warn("pruneEmptyGroups failed for " + file + ": " + ex.getMessage());
+            return false;
+        }
+    }
+
+    /**
      * The {@code field} value of every object element of a top-level array (e.g. every {@code Match} in
      * {@code WorldOverrides}), in file order. Empty on absent array / any failure. Used to badge which
      * entries the owner file itself authored (vs jar/pack defaults).

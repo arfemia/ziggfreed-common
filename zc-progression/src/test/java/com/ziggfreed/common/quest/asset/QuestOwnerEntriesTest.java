@@ -1,12 +1,14 @@
 package com.ziggfreed.common.quest.asset;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -99,5 +101,25 @@ class QuestOwnerEntriesTest {
 
         assertTrue(entries.putOwnerLeaves(dir, "Town_Errand", Map.of("Enabled", false)));
         assertTrue(Files.exists(dir.resolve("town_errand.json")));
+    }
+
+    /** A Reset that empties the repeat rule takes the emptied groups out, Repeat itself last: a bare one reads as written. */
+    @Test
+    void aResetThatEmptiesTheRepeatRuleLeavesNoEmptyGroupBehind(@TempDir Path dir) throws IOException {
+        Path file = dir.resolve("Daily_Copper.json");
+        Files.writeString(file, "{ \"Enabled\": true, \"Repeat\": { \"Reset\": { \"Times\": 2 },"
+                + " \"Cooldown\": { \"Hours\": 4 } } }");
+        QuestOwnerEntries entries = QuestOwnerEntries.getInstance();
+        Map<String, Object> reset = new LinkedHashMap<>();
+        reset.put("Repeat.Reset.Times", null);
+        assertTrue(entries.putOwnerLeaves(dir, "Daily_Copper", reset));
+        JsonObject body = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
+        assertFalse(body.getAsJsonObject("Repeat").has("Reset"), "the emptied Reset goes: " + body);
+        assertEquals(4, body.getAsJsonObject("Repeat").getAsJsonObject("Cooldown").get("Hours").getAsInt());
+
+        assertTrue(entries.putOwnerLeaves(dir, "Daily_Copper", QuestOwnerEntries.lowerCooldown("")));
+        body = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
+        assertFalse(body.has("Repeat"), "with nothing left in it, Repeat goes too: " + body);
+        assertTrue(body.get("Enabled").getAsBoolean(), "and every other leaf stays");
     }
 }

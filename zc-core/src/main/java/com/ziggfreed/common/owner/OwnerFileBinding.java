@@ -50,11 +50,12 @@ import com.ziggfreed.common.util.SafeLog;
  * them, and its {@link Entries} writer turns those leaves back into the file's own shape. Unnamed, an editor reads the
  * file as written.
  *
- * <p><b>One reserved setting.</b> A file's {@code $} keys are its own (a file-wide switch, a schema mark) and an
- * editor never writes one, with a single exception the binding declares: {@link Builder#reserved} names ONE top-level
- * {@code $} key of the file (almanac.json's {@code $MenuTab}, track-world-rules.json's {@code $Enabled}) that an editor
- * may write, at that key or a dotted path inside it ({@link #reservesPath}). {@link #write} refuses, writing nothing,
- * any leaf under a {@code $} key the binding did not declare, so a form can never reach a second one.
+ * <p><b>Reserved settings.</b> A file's {@code $} keys are its own (a file-wide switch, a schema mark) and an editor
+ * never writes one, but those the binding declares: each {@link Builder#reserved} call names one top-level {@code $}
+ * key of the file (almanac.json's {@code $MenuTab}, track-world-rules.json's {@code $Enabled}, titles.json's
+ * {@code $Chat} and {@code $AutoShow}) that an editor may write, at that key or a dotted path inside it
+ * ({@link #reservesPath}). {@link #write} refuses, writing nothing, any leaf under a {@code $} key the binding did not
+ * declare (a schema mark such as {@code $SchemaVersion} among them), so a form never reaches one.
  */
 public final class OwnerFileBinding {
 
@@ -129,7 +130,7 @@ public final class OwnerFileBinding {
     @Nonnull private final Runnable reload;
     @Nullable private final Entries entries;
     @Nullable private final View view;
-    @Nullable private final String reserved;
+    @Nonnull private final List<String> reserved;
 
     private OwnerFileBinding(@Nonnull Builder builder) {
         this.id = builder.id;
@@ -139,7 +140,7 @@ public final class OwnerFileBinding {
         this.reload = builder.reload;
         this.entries = builder.entries;
         this.view = builder.view;
-        this.reserved = builder.reserved;
+        this.reserved = List.copyOf(builder.reserved);
     }
 
     /** Is {@code key} the shape of a reserved setting's key: {@code $}, a letter, then letters and digits? */
@@ -371,22 +372,33 @@ public final class OwnerFileBinding {
         return false;
     }
 
-    /** The one reserved setting an editor may write in this file ({@code $MenuTab}), or null for none. */
+    /** The first reserved setting an editor may write in this file ({@code $MenuTab}), or null for none. */
     @Nullable
     public String reserved() {
+        return reserved.isEmpty() ? null : reserved.get(0);
+    }
+
+    /** Every reserved setting an editor may write in this file, in the order declared; empty for none. */
+    @Nonnull
+    public List<String> reservedKeys() {
         return reserved;
     }
 
     /**
-     * May an editor write {@code path} as this file's reserved setting: the declared key itself, or a dotted path of
-     * letters and digits inside it ({@code $MenuTab.Show})? False for any other {@code $} key, and for a binding that
-     * declares none. The key matches exactly as the binding spells it.
+     * May an editor write {@code path} as one of this file's reserved settings: a declared key itself, or a dotted path
+     * of letters and digits inside it ({@code $MenuTab.Show})? False for any other {@code $} key, and for a binding
+     * that declares none. A key matches exactly as the binding spells it.
      */
     public boolean reservesPath(@Nullable String path) {
-        if (reserved == null || path == null || !isReservedPath(path)) {
+        if (reserved.isEmpty() || path == null || !isReservedPath(path)) {
             return false;
         }
-        return path.equals(reserved) || path.startsWith(reserved + ".");
+        for (String key : reserved) {
+            if (path.equals(key) || path.startsWith(key + ".")) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Is the file id-keyed, with {@link Entries} an editor may list and write one at a time? */
@@ -541,7 +553,7 @@ public final class OwnerFileBinding {
         @Nonnull private Runnable reload = () -> { };
         @Nullable private Entries entries;
         @Nullable private View view;
-        @Nullable private String reserved;
+        @Nonnull private final List<String> reserved = new ArrayList<>();
 
         private Builder(@Nonnull String id, @Nonnull Supplier<Path> file) {
             this.id = Objects.requireNonNull(id, "id").trim();
@@ -587,16 +599,18 @@ public final class OwnerFileBinding {
         }
 
         /**
-         * The ONE top-level {@code $} key of the file an editor may write ({@code $MenuTab}, {@code $Enabled}), at the
-         * key or a dotted path inside it; null for none (unset). A binding declares at most one: a second call
-         * replaces the first. Throws for a key that is not {@code $} and letters and digits.
+         * A top-level {@code $} key of the file an editor may write ({@code $MenuTab}, {@code $Enabled}), at the key or
+         * a dotted path inside it. Each call declares one more (titles.json's {@code $Chat} and {@code $AutoShow}), in
+         * the order declared; null declares nothing. Throws for a key that is not {@code $} and letters and digits.
          */
         @Nonnull
         public Builder reserved(@Nullable String key) {
             if (key != null && !isReservedKey(key.trim())) {
                 throw new IllegalArgumentException("a reserved setting is a $ key of letters and digits: " + key);
             }
-            this.reserved = key == null ? null : key.trim();
+            if (key != null && !reserved.contains(key.trim())) {
+                reserved.add(key.trim());
+            }
             return this;
         }
 

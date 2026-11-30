@@ -167,4 +167,24 @@ class OwnerFormWriteTest {
             OwnerFileBindings.clearForTests();
         }
     }
+
+    /** A binding may declare several reserved settings (titles.json's two switches): each writes, any other is refused. */
+    @Test
+    void aBindingDeclaringTwoReservedSettingsWritesEachAndRefusesAThird(@TempDir Path dir) throws IOException {
+        Path file = dir.resolve("titles.json");
+        Files.writeString(file, "{ \"$SchemaVersion\": 1, \"Example_Title\": { \"Order\": 3 } }",
+                StandardCharsets.UTF_8);
+        OwnerFileBinding binding = OwnerFileBinding.builder("yourmod/titles.json", () -> file)
+                .reserved("$Chat").reserved("$AutoShow").reserved("$Chat").build();
+        assertEquals(List.of("$Chat", "$AutoShow"), binding.reservedKeys(), "each declared once, in order");
+        Map<String, Object> both = new LinkedHashMap<>();
+        both.put("$Chat", true);
+        both.put("$AutoShow", false);
+        assertTrue(binding.write(both));
+        JsonObject after = JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8)).getAsJsonObject();
+        assertTrue(after.get("$Chat").getAsBoolean());
+        assertFalse(after.get("$AutoShow").getAsBoolean());
+        assertEquals(3, after.getAsJsonObject("Example_Title").get("Order").getAsInt());
+        assertFalse(binding.write(Map.of("$SchemaVersion", 2)), "a $ key it did not declare is still refused");
+    }
 }
