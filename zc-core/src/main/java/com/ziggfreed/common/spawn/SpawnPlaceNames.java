@@ -73,7 +73,9 @@ public final class SpawnPlaceNames {
     @Nonnull
     public static List<String> ranked(@Nonnull Map<String, Double> weightByPlace, int cap) {
         List<Map.Entry<String, Double>> entries = new ArrayList<>(weightByPlace.entrySet());
-        entries.sort(Comparator.<Map.Entry<String, Double>>comparingDouble(Map.Entry::getValue).reversed()
+        // Shares are compared to six places, so a sum's rounding never decides a tie that the place word should.
+        entries.sort(Comparator.<Map.Entry<String, Double>>comparingLong(e -> Math.round(e.getValue() * 1_000_000d))
+                .reversed()
                 .thenComparing(Map.Entry::getKey));
         List<String> out = new ArrayList<>();
         for (Map.Entry<String, Double> entry : entries) {

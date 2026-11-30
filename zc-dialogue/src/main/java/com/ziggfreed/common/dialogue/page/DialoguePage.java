@@ -451,7 +451,8 @@ public class DialoguePage extends ToastablePage<DialogueEventData> {
     private static void setNodeText(@Nonnull UICommandBuilder cmd,
                                     @Nonnull NpcDialogue dialogue, @Nonnull String nodeId, @Nonnull DialogueNode node) {
         String conventionKey = "dialogue." + dialogue.getId() + "." + nodeId + ".text";
-        Message text = DialogueMessages.resolve(node.getTextKey(), conventionKey, node.getText());
+        Message text = DialogueMessages.resolve(node.getTextKey(), conventionKey, node.getText(),
+                node.getTextArgs());
         cmd.set("#NodeText.TextSpans", text != null ? text : DialogueMessages.raw(conventionKey));
     }
 

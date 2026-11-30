@@ -376,6 +376,12 @@ public final class DialogueTypeTable {
                 .documentation("A plain fallback line for a screen whose key is not written yet. It reaches "
                         + "every player in the one language it is typed in, so author TextKey for anything "
                         + "you ship.").add()
+                .appendInherited(new KeyedCodec<>("TextArgs", Codec.STRING_ARRAY, false),
+                        (n, v) -> n.textArgs = v, n -> n.textArgs,
+                        (child, parent) -> child.textArgs = parent.textArgs)
+                .documentation("The words that fill {0}, {1} in this screen's line, in order. Plain text, or "
+                        + "@found:<Role>[,<Role>] (where those creatures are found, read from the spawn "
+                        + "assets), @key:<lang key>, @item:<Item_Id> or @num:<number>.").add()
                 .appendInherited(new KeyedCodec<>("Conditions", conditionsArray, false),
                         (n, v) -> n.conditions = v, n -> n.conditions,
                         (child, parent) -> child.conditions = parent.conditions)

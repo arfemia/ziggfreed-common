@@ -19,6 +19,7 @@ public class DialogueNode {
 
     @Nullable String textKey;
     @Nullable String text;
+    @Nullable String[] textArgs;
     @Nullable DialogueCondition[] conditions;
     @Nullable DialogueOption[] options;
     @Nullable String[] includeOptions;
@@ -67,6 +68,7 @@ public class DialogueNode {
         DialogueNode copy = new DialogueNode();
         copy.textKey = textKey;
         copy.text = text;
+        copy.textArgs = textArgs;
         copy.conditions = conditions;
         copy.options = options;
         copy.includeOptions = includeOptions;
@@ -91,6 +93,15 @@ public class DialogueNode {
 
     /** Explicit i18n key for the NPC text, or null (by-convention key, then raw fallback). */
     @Nullable public String getTextKey() { return textKey; }
+
+    /**
+     * The words that fill the {@code {0}}, {@code {1}} of this screen's line, in order, each plain text or one of the
+     * content text words ({@code @found:<role>}, {@code @key:}, {@code @item:}, {@code @num:}); empty when it has none.
+     */
+    @Nonnull
+    public List<String> getTextArgs() {
+        return textArgs == null ? Collections.emptyList() : List.of(textArgs);
+    }
 
     /** Deprecated raw text fallback, or null. */
     @Nullable public String getText() { return text; }

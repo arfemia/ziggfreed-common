@@ -23,7 +23,8 @@ import com.ziggfreed.common.text.ContentTextAsset;
  *   <li>{@value #ITEM}{@code <item id>}: the item's own name ({@link NativeNames#itemNameMsg}), nested the same
  *       way;</li>
  *   <li>{@value #FOUND}{@code <role>[,<role>...]}: where those creatures are found, read from their spawn assets and
- *       nested as a {@link Message}: {@code "@found:Wolf_Black,Wolf_White"} ("the mountains, the plains and the glaciers");</li>
+ *       nested as a {@link Message}: {@code "@found:Wolf_Black,Wolf_White"} ("the mountains, the plains and the glaciers");
+ *       a role ending in {@code *} names every role that starts with the rest ({@code "@found:Scarak*"});</li>
  *   <li>{@value #NUM}{@code <number>}: a number bound as a typed param, so the reader's client formats it (a
  *       {@code {0, number}} slot): {@code "@num:5"}, {@code "@num:0.6"}; text that reads as no number stays the
  *       literal it was written as.</li>

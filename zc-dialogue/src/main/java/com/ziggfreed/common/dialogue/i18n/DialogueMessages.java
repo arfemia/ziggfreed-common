@@ -1,10 +1,13 @@
 package com.ziggfreed.common.dialogue.i18n;
 
+import java.util.List;
+
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.hypixel.hytale.server.core.Message;
 
+import com.ziggfreed.common.i18n.ContentArgs;
 import com.ziggfreed.common.i18n.ContentKeys;
 import com.ziggfreed.common.i18n.Msg;
 
@@ -86,12 +89,34 @@ public final class DialogueMessages {
         return (rawFallback != null && !rawFallback.isEmpty()) ? Msg.raw(rawFallback) : null;
     }
 
+    /**
+     * {@link #resolve(String, String, String)} for a line whose key carries arguments: {@code textArgs} are expanded
+     * through {@link ContentArgs} (so a {@code @found:} word reads the spawn assets each time the line is built).
+     */
+    @Nullable
+    public static Message resolve(@Nullable String explicitKey, @Nullable String conventionKey,
+            @Nullable String rawFallback, @Nonnull List<String> textArgs) {
+        if (textArgs.isEmpty()) {
+            return resolve(explicitKey, conventionKey, rawFallback);
+        }
+        Object[] args = ContentArgs.expand(textArgs, null);
+        Message explicit = known(explicitKey, args);
+        if (explicit != null) {
+            return explicit;
+        }
+        Message convention = known(conventionKey, args);
+        if (convention != null) {
+            return convention;
+        }
+        return (rawFallback != null && !rawFallback.isEmpty()) ? Msg.raw(rawFallback) : null;
+    }
+
     /** The key resolved through whichever loaded catalogue ships it, or null when none does. */
     @Nullable
-    private static Message known(@Nullable String authoredKey) {
+    private static Message known(@Nullable String authoredKey, @Nonnull Object... args) {
         if (authoredKey == null || authoredKey.isEmpty() || !ContentKeys.known(authoredKey)) {
             return null;
         }
-        return ContentKeys.tr(authoredKey);
+        return ContentKeys.tr(authoredKey, args);
     }
 }

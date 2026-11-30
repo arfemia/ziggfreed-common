@@ -1,6 +1,7 @@
 package com.ziggfreed.common.content.command;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
 
 import javax.annotation.Nonnull;
@@ -37,6 +38,15 @@ final class PackFoundCommand extends AbstractAsyncCommand {
                 ? PackAdminMessages.line("found.empty", named)
                 : PackAdminMessages.line("found.places", named, Msg.raw(String.join(", ", places)));
         ctx.sendMessage(line);
+        // Each source named, so an owner sees why a line says what it says.
+        for (SpawnPlaces.Origin origin : SpawnPlaces.origins(roles)) {
+            String from = origin.source() + " " + origin.rule() + (origin.event() == null ? "" : " (event " + origin.event() + ")");
+            String detail = origin.role() + " -> " + origin.place() + " from " + from + ", share "
+                    + String.format(Locale.ROOT, "%.2f", origin.share());
+            SafeLog.info("[spawn]   " + detail);
+            ctx.sendMessage(PackAdminMessages.line("found.source", origin.role(), origin.place(), from,
+                    String.format(Locale.ROOT, "%.2f", origin.share())));
+        }
         return CompletableFuture.completedFuture(null);
     }
 }
