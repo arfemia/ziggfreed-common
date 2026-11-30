@@ -62,6 +62,15 @@ public final class ShopSections {
     /** The kind-filter value that keeps only the standing catalogue. */
     public static final String KIND_STANDING = "standing";
 
+    /**
+     * The run-filter value that keeps only what the buyer can buy this moment, in its runs ({@link ShopPlan}); offered
+     * only while the storefront has rows he cannot buy yet. No run key can spell it, since every one carries its kind.
+     */
+    public static final String FILTER_BUYABLE = "buyable";
+
+    /** The run-filter value that keeps only the Locked head, open with every group ({@link ShopPlan}). */
+    public static final String FILTER_LOCKED = "locked";
+
     private ShopSections() {
     }
 

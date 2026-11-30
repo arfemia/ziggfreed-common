@@ -16,6 +16,7 @@ import com.hypixel.hytale.server.core.ui.builder.EventData;
 import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
 import com.hypixel.hytale.server.core.ui.builder.UIEventBuilder;
 
+import com.ziggfreed.common.i18n.Msg;
 import com.ziggfreed.common.ui.UiRetint;
 import com.ziggfreed.common.ui.icon.ItemQualityLook;
 import com.ziggfreed.common.ui.menu.MenuPalette;
@@ -420,6 +421,76 @@ public final class TilePainter {
     public static void selectWare(@Nonnull UICommandBuilder cmd, @Nonnull String wareSelector, boolean selected) {
         ZigStyles.apply(cmd, wareSelector + ".Style",
                 selected ? ZigStyles.Name.TILE_SELECTED : ZigStyles.Name.TILE, null);
+    }
+
+    /**
+     * The root of the titled run {@link #section} appended into {@code list} at {@code index}: what
+     * {@link #setShown} takes to show or hide the whole run, its heading with it.
+     */
+    @Nonnull
+    public static String sectionRoot(@Nonnull String list, int index) {
+        return KitPaint.child(list, index);
+    }
+
+    /**
+     * A run of titled runs that folds, appended into {@code list} at {@code index}: the kit list's own section
+     * ({@link LedgerPainter#SECTION_TEMPLATE}: its head a button with the chevron, the label and the count), whose
+     * rows host takes titled runs of tiles ({@link #section} into {@link #foldRows}) where a list takes its rows. The
+     * head is bound to {@code toggle} without locking the interface (null leaves it unbound and shows no chevron, so
+     * it never looks as if it folds); closed, its runs stay appended and hidden, so {@link #openFold} in a later
+     * partial update shows them again with every binding they were painted with.
+     *
+     * @return the fold's root, what {@link #foldRows} and {@link #openFold} take
+     */
+    @Nonnull
+    public static String fold(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events, @Nonnull String list,
+            int index, @Nonnull Message label, long count, boolean open, @Nullable EventData toggle) {
+        cmd.append(list, LedgerPainter.SECTION_TEMPLATE);
+        String root = KitPaint.child(list, index);
+        String head = root + " #Head";
+        KitPaint.text(cmd, head + " #Label", label);
+        KitPaint.text(cmd, head + " #Count", Msg.num(count));
+        cmd.set(head + " #Chevron.Visible", toggle != null);
+        if (toggle != null) {
+            events.addEventBinding(CustomUIEventBindingType.Activating, head, toggle, false);
+        }
+        openFold(cmd, root, open);
+        return root;
+    }
+
+    /** Where a fold's titled runs go: {@link #section}'s {@code list} for each of them. */
+    @Nonnull
+    public static String foldRows(@Nonnull String fold) {
+        return fold + " #Rows";
+    }
+
+    /** Open or close a painted fold ({@link #fold}'s root), in a build or a partial update: its chevron and its runs. */
+    public static void openFold(@Nonnull UICommandBuilder cmd, @Nonnull String fold, boolean open) {
+        LedgerPainter.chevron(cmd, fold + " #Head", open);
+        cmd.set(foldRows(fold) + ".Visible", open);
+    }
+
+    /**
+     * The kit's "Show N more" row ({@link LedgerPainter#SHOW_MORE_TEMPLATE}) appended into {@code host} at
+     * {@code index}, bound to {@code binding} without locking the interface (null leaves it unbound).
+     *
+     * @return the row's root, what {@link #setShown} takes to hide it once what it held is shown
+     */
+    @Nonnull
+    public static String showMore(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events, @Nonnull String host,
+            int index, long more, @Nullable EventData binding) {
+        cmd.append(host, LedgerPainter.SHOW_MORE_TEMPLATE);
+        String root = KitPaint.child(host, index);
+        KitPaint.text(cmd, root + " #More #Label", KitText.showMore(more));
+        if (binding != null) {
+            events.addEventBinding(CustomUIEventBindingType.Activating, root + " #More", binding, false);
+        }
+        return root;
+    }
+
+    /** Show or hide a painted root this painter answered ({@link #sectionRoot}, {@link #showMore}), whole. */
+    public static void setShown(@Nonnull UICommandBuilder cmd, @Nonnull String root, boolean shown) {
+        cmd.set(root + ".Visible", shown);
     }
 
     /**

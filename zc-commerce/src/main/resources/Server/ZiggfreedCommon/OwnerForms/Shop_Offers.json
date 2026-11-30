@@ -1,5 +1,5 @@
 {
-  "$Comment": "The in-game screen for shop offers, on the owner menu (/zigadmin): one row per offer (a generated one included, and the skeletons a family of offers is generated on), each opening its switch, its price in Life Essence and in items, and how often one player may buy it, every setting saved straight into mods/ziggfreedcommon/shop-entries.json under that offer's id, beside the value it has without your file, and the shops folded again at once. A price set on a skeleton reaches every offer generated on it. Its binding (the wiring root, shop/asset/ShopEntryOwnerLayer) reads a wallet by its id without underscores (Cost.Currencies.LifeEssence) and the price's items as words (Cost.ItemList); a price in another wallet goes on a screen of its own mod, or in the file. An offer whose Requires asks for a switched-off feature or a missing mod is left off the list. What an offer hands over stays in the files. Every word is a key of ziggfreedcommon.commerce.admin.lang. Retune this screen (its place on the menu, a bound) in mods/ziggfreedcommon/owner-forms.json under the id Shop_Offers.",
+  "$Comment": "The in-game screen for shop offers, on the owner menu (/zigadmin): one row per offer (a generated one included, and the skeletons a family of offers is generated on), each opening its switch, whether it stays off the page until the player meets its Requires (Listing.RequirePrerequisites; off, the page lists it under Locked with what opens it), its price in Life Essence and in items, and how often one player may buy it, every setting saved straight into mods/ziggfreedcommon/shop-entries.json under that offer's id, beside the value it has without your file, and the shops folded again at once. A price set on a skeleton reaches every offer generated on it. Its binding (the wiring root, shop/asset/ShopEntryOwnerLayer) reads a wallet by its id without underscores (Cost.Currencies.LifeEssence) and the price's items as words (Cost.ItemList); a price in another wallet goes on a screen of its own mod, or in the file. An offer whose Requires asks for a switched-off feature or a missing mod is left off the list. What an offer hands over stays in the files. Every word is a key of ziggfreedcommon.commerce.admin.lang. Retune this screen (its place on the menu, a bound) in mods/ziggfreedcommon/owner-forms.json under the id Shop_Offers.",
   "Title": "ziggfreedcommon.commerce.admin.form.offers.title",
   "Description": "ziggfreedcommon.commerce.admin.form.offers.desc",
   "Icon": "Furniture_Crude_Chest_Small",
@@ -19,6 +19,8 @@
           "Label": "ziggfreedcommon.commerce.admin.form.offers.enabled",
           "Hint": "ziggfreedcommon.commerce.admin.form.offers.enabled.hint"
         }
+        { "Path": "Enabled", "Kind": "Switch", "Label": "ziggfreedcommon.commerce.admin.form.offers.enabled", "Hint": "ziggfreedcommon.commerce.admin.form.offers.enabled.hint" },
+        { "Path": "Listing.RequirePrerequisites", "Kind": "Switch", "Label": "ziggfreedcommon.commerce.admin.form.offers.secret", "Hint": "ziggfreedcommon.commerce.admin.form.offers.secret.hint" }
       ]
     },
     {

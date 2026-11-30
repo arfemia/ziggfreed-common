@@ -163,7 +163,9 @@ public final class ShopEntryAsset
                     (a, v) -> a.requires = v, a -> a.requires, (a, p) -> a.requires = p.requires)
             .documentation("What a player must already have or have done before they may buy it. An unauthored "
                     + "block asks for nothing; a requirement nothing can answer keeps the offer locked, and a "
-                    + "locked offer is still SHOWN, so a player can see what to work towards. A plain feature or "
+                    + "locked offer is still SHOWN, so a player can see what to work towards: under the page's "
+                    + "Locked head, beside what opens it, unless Listing.RequirePrerequisites keeps it off the page "
+                    + "until then. A plain feature or "
                     + "mod condition at the top level decides instead whether the offer exists at all: while it "
                     + "reads off, the offer is off the page and cannot be bought.")
             .add()
@@ -247,6 +249,14 @@ public final class ShopEntryAsset
     @Nullable
     public Listing getListing() {
         return listing;
+    }
+
+    /**
+     * Is the offer kept off the page while its requirement is unmet ({@code Listing.RequirePrerequisites}), rather than
+     * shown locked with what opens it? Unauthored means shown.
+     */
+    public boolean hidesWhileLocked() {
+        return listing != null && listing.isRequirePrerequisites();
     }
 
     @Nullable

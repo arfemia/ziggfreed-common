@@ -337,7 +337,8 @@ public final class LedgerPainter {
         index.markAppended(section.id());
     }
 
-    private static void chevron(@Nonnull UICommandBuilder cmd, @Nonnull String head, boolean open) {
+    /** A section head's chevron, down while open and right while closed; {@link TilePainter#openFold} shares it. */
+    static void chevron(@Nonnull UICommandBuilder cmd, @Nonnull String head, boolean open) {
         cmd.set(head + " #Chevron #Open.Visible", open);
         cmd.set(head + " #Chevron #Closed.Visible", !open);
     }

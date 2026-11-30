@@ -19,8 +19,10 @@ $ZW = "../Common/ZigKit.ui";
 //
 // LEFT: #LeftPanel, the panel a consumer's theme repaints, holding #OfferList: one Pages/ZigTileSection.ui per run
 // (rotating shelves first, each heading carrying its countdown, then the standing catalogue by category), each
-// holding its Pages/ZigWareTile.ui tiles, all appended through the kit's TilePainter. #EmptyLabel carries the one line
-// an empty or filtered-to-nothing storefront shows.
+// holding its Pages/ZigWareTile.ui tiles, then the Locked head (Pages/ZigLedgerSection.ui, the kit's foldable section)
+// holding one titled run per thing that opens its rows and the kit's Pages/ZigShowMoreRow.ui, all appended through the
+// kit's TilePainter. #EmptyLabel carries the one line an empty or filtered-to-nothing storefront shows, #ListNote the
+// line over a list with nothing to buy now but rows locked below.
 //
 // RIGHT: #RightPanel, hidden outright when nothing is selected: the ware's name, its category, its picture, then a
 // scrolling #DetailBody whose appended containers (#CostRow, #RewardsList, #StatusList) take chips or
@@ -122,6 +124,15 @@ $C.@PageOverlay {
           Background: (TexturePath: "../Pages/Memories/MemoriesRunes.png", Border: 15);
           LayoutMode: Top;
           Padding: (Left: 16, Right: 6, Vertical: 14);
+
+          // The one line over a list holding nothing he can buy now but rows locked below ("See what is locked
+          // below"); hidden, it takes no room, so every other list reads as it always did.
+          Label #ListNote {
+            Text: "";
+            Visible: false;
+            Anchor: (Height: 40, Bottom: 8);
+            Style: (...$ZX.@ZigBodyStyle, TextColor: $ZK.@ZigInkMuted, HorizontalAlignment: Center, Wrap: true);
+          }
 
           Group #OfferList {
             FlexWeight: 1;

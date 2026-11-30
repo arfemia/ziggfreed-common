@@ -15,6 +15,7 @@ import com.hypixel.hytale.assetstore.map.DefaultAssetMap;
 import com.hypixel.hytale.assetstore.map.JsonAssetWithMap;
 import com.hypixel.hytale.codec.Codec;
 import com.hypixel.hytale.codec.KeyedCodec;
+import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.hypixel.hytale.codec.schema.metadata.ui.UIEditor;
 import com.hypixel.hytale.server.core.asset.type.item.config.Item;
 import com.ziggfreed.common.asset.EditorSchema;
@@ -103,6 +104,7 @@ public final class StorefrontAsset implements JsonAssetWithMap<String, DefaultAs
     @Nullable private String season;
     @Nullable private WorldSelector where;
     @Nullable private String[] includes;
+    @Nullable private LockedRows lockedRows;
     @Nullable private Map<String, JsonElement> meta;
 
     public static final AssetBuilderCodec<String, StorefrontAsset> CODEC = SeasonLeaf.append(AssetBuilderCodec.builder(
@@ -190,6 +192,16 @@ public final class StorefrontAsset implements JsonAssetWithMap<String, DefaultAs
                     + "offer. Includes reach through, each "
                     + "storefront once. Their categories follow this storefront's CategoryOrder, and their "
                     + "wallets join the header. This is ONE leaf: authoring it replaces an inherited list whole.")
+            .add()
+            .appendInherited(new KeyedCodec<>("LockedRows", LockedRows.CODEC, false),
+                    (a, v) -> a.lockedRows = v, a -> a.lockedRows, (a, p) -> a.lockedRows = p.lockedRows)
+            .documentation("How the page shows what a player cannot buy yet. What they can buy reads first, in its "
+                    + "categories; the rows behind a requirement wait below under one Locked head, grouped by what "
+                    + "opens them, the nearest first, so the few a player can buy are never buried. Unauthored shows "
+                    + "the Locked rows, starting open with its first two groups and a Show more row for the rest. A "
+                    + "rotating shelf keeps its locked rows in their slots, unless Show is false or the offer is kept "
+                    + "off the page. An offer that should stay secret until it opens writes "
+                    + "Listing.RequirePrerequisites instead.")
             .add()
             .appendInherited(new KeyedCodec<>(ContentMeta.KEY, ContentMeta.CODEC, false),
                     (a, v) -> a.meta = v, a -> a.meta, (a, p) -> a.meta = p.meta)
@@ -331,6 +343,97 @@ public final class StorefrontAsset implements JsonAssetWithMap<String, DefaultAs
     @Nonnull
     public Map<String, JsonElement> metaOrEmpty() {
         return ContentMeta.orEmpty(meta);
+    }
+
+    /** How the page shows the rows a player cannot buy yet; the defaults when the file writes none. */
+    @Nonnull
+    public LockedRows lockedRowsOrDefault() {
+        return lockedRows == null ? LockedRows.DEFAULT : lockedRows;
+    }
+
+    // ==================== LockedRows ====================
+
+    /**
+     * How a storefront's page shows the offers a player cannot buy yet (a requirement unmet): whether it lists them at
+     * all, whether their Locked head starts open, and how many of their groups show before a Show more row. Three
+     * independent leaves, each inherited on its own.
+     */
+    public static final class LockedRows {
+
+        /** The groups an open Locked head shows before its Show more row, unauthored. */
+        public static final int DEFAULT_PREVIEW = 2;
+
+        /** Everything unauthored. */
+        public static final LockedRows DEFAULT = new LockedRows();
+
+        @Nullable protected Boolean show;
+        @Nullable protected Boolean startOpen;
+        @Nullable protected Integer preview;
+
+        public static final BuilderCodec<LockedRows> CODEC = BuilderCodec.builder(LockedRows.class, LockedRows::new)
+                .appendInherited(new KeyedCodec<>("Show", Codec.BOOLEAN, false),
+                        (o, v) -> o.show = v, o -> o.show, (o, p) -> o.show = p.show)
+                .metadata(EditorSchema.defaultValue(true))
+                .documentation("List the offers a player cannot buy yet, under the Locked head with what opens each "
+                        + "group. False keeps every one of them off the page until its requirement passes, the way "
+                        + "an offer's own Listing.RequirePrerequisites does. Unauthored means true.").add()
+                .appendInherited(new KeyedCodec<>("StartOpen", Codec.BOOLEAN, false),
+                        (o, v) -> o.startOpen = v, o -> o.startOpen, (o, p) -> o.startOpen = p.startOpen)
+                .metadata(EditorSchema.defaultValue(true))
+                .documentation("Open the Locked head when the page opens, showing its first groups. False starts it "
+                        + "folded to the head and its count, one press away. A player's press holds while the page "
+                        + "stays open. Unauthored means true.").add()
+                .appendInherited(new KeyedCodec<>("Preview", Codec.INTEGER, false),
+                        (o, v) -> o.preview = v, o -> o.preview, (o, p) -> o.preview = p.preview)
+                .metadata(EditorSchema.defaultValue((long) DEFAULT_PREVIEW))
+                .documentation("How many groups of locked offers (one group for each thing that opens them, such as "
+                        + "a skill's level) an open Locked head shows before a Show more row for the rest. 0 shows "
+                        + "every group. Unauthored means 2, about a screen.").add()
+                .build();
+
+        public LockedRows() {
+        }
+
+        /** Java-side factory; sets the same fields the codec fills. */
+        @Nonnull
+        public static LockedRows of(@Nullable Boolean show, @Nullable Boolean startOpen, @Nullable Integer preview) {
+            LockedRows rows = new LockedRows();
+            rows.show = show;
+            rows.startOpen = startOpen;
+            rows.preview = preview;
+            return rows;
+        }
+
+        /** Does the page list the offers a player cannot buy yet? True unless written false. */
+        public boolean show() {
+            return show == null || show;
+        }
+
+        /** Does the Locked head start open? True unless written false. */
+        public boolean startOpen() {
+            return startOpen == null || startOpen;
+        }
+
+        /** The groups an open Locked head shows before its Show more row; 0 for every group (a negative reads as 0). */
+        public int preview() {
+            return preview == null ? DEFAULT_PREVIEW : Math.max(0, preview);
+        }
+
+        /** The authored leaves exactly as written, for an audit or an owner form. */
+        @Nullable
+        public Boolean getShow() {
+            return show;
+        }
+
+        @Nullable
+        public Boolean getStartOpen() {
+            return startOpen;
+        }
+
+        @Nullable
+        public Integer getPreview() {
+            return preview;
+        }
     }
 
     @Nonnull

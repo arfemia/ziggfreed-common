@@ -167,6 +167,22 @@ class KitSelectorsTest {
         TilePainter.selectWare(r.cmd(), wares.get(0), false);
         TilePainter.selectWare(r.cmd(), wares.get(1), true);
         r.record();
+        // A fold after the two runs, holding two runs of its own and the "Show N more" row; then the partial
+        // updates that open it, show its hidden run and hide the row.
+        String fold = TilePainter.fold(r.cmd(), r.events(), "#Runs", 2, Message.raw("Locked"), 3, false,
+                EventData.of("Action", "fold"));
+        String rows = TilePainter.foldRows(fold);
+        String first = TilePainter.section(r.cmd(), rows, 0, Message.raw("Requires A"), Message.raw("2 / 3"));
+        TilePainter.wares(r.cmd(), r.events(), first, List.of(new WareTile("y", Message.raw("Y"), Picture.NONE,
+                Picture.NONE, null, false, null, false, true, null, false)), t -> EventData.of("OfferId", t.id()));
+        TilePainter.section(r.cmd(), rows, 1, Message.raw("Requires B"), null);
+        TilePainter.setShown(r.cmd(), TilePainter.sectionRoot(rows, 1), false);
+        String more = TilePainter.showMore(r.cmd(), r.events(), rows, 2, 2, EventData.of("Action", "more"));
+        r.record();
+        TilePainter.openFold(r.cmd(), fold, true);
+        TilePainter.setShown(r.cmd(), TilePainter.sectionRoot(rows, 1), true);
+        TilePainter.setShown(r.cmd(), more, false);
+        r.record();
         r.assertDeclared("TilePainter");
     }
 

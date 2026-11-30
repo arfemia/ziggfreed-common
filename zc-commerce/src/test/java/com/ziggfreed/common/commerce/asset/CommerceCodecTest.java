@@ -736,5 +736,29 @@ class CommerceCodecTest {
             assertNotNull(includes.getMarkdownDescription(), "and says what it does");
             assertNotNull(((ArraySchema) includes).getItems(), "an array declares what it holds");
         }
+
+        @Test
+        void lockedRowsReadTheirDefaultsAndInheritLeafByLeaf() throws Exception {
+            StorefrontAsset plain = shop("{}", "Test_Plain");
+            assertTrue(plain.lockedRowsOrDefault().show(), "unauthored lists the locked rows");
+            assertTrue(plain.lockedRowsOrDefault().startOpen(), "under a head that starts open");
+            assertEquals(StorefrontAsset.LockedRows.DEFAULT_PREVIEW, plain.lockedRowsOrDefault().preview());
+
+            StorefrontAsset base = shop("{ \"LockedRows\": { \"StartOpen\": false, \"Preview\": 0 } }", "Test_Host",
+                    null, null);
+            StorefrontAsset child = shop("{ \"LockedRows\": { \"Show\": false } }", "Test_Host_Child", "test_host",
+                    base);
+            assertFalse(base.lockedRowsOrDefault().startOpen());
+            assertEquals(0, base.lockedRowsOrDefault().preview(), "0 shows every group");
+            assertFalse(child.lockedRowsOrDefault().show(), "the child's own leaf");
+            assertFalse(child.lockedRowsOrDefault().startOpen(), "and the parent's other leaves, kept");
+            assertEquals(0, child.lockedRowsOrDefault().preview());
+            assertEquals(0, shop("{ \"LockedRows\": { \"Preview\": -3 } }", "Test_Neg").lockedRowsOrDefault()
+                    .preview(), "a negative preview reads as every group");
+
+            Schema rows = StorefrontAsset.CODEC.toSchema(new SchemaContext()).getProperties().get("LockedRows");
+            assertNotNull(rows, "the storefront declares its LockedRows group");
+            assertNotNull(rows.getMarkdownDescription(), "and says what it does");
+        }
     }
 }
