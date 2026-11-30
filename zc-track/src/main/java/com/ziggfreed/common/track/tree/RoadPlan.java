@@ -253,7 +253,8 @@ final class RoadPlan {
             out.add(pointRow(read, lookup, points, level));
         } else if (level == here) {
             out.add(new RoadEntry.Level(ROW_POINT + level, RoadEntry.Marker.HERE, null, Msg.num(level), null,
-                    TreeText.line("header.level", level), null, List.of(), null, true, false));
+                    TreeText.line("header.level", level), hereMeta(read, lookup, null), List.of(), null, true,
+                    false));
         }
         for (TrackPageRead.UnlockStep step : events.unlocks(level)) {
             out.add(unlockRow(step));
@@ -291,18 +292,35 @@ final class RoadPlan {
             DetailAction spend = read.tree() == null ? null : new DetailAction(ActionSlot.PRIMARY,
                     TreeText.line("road.spend"), ActionLook.COLLECT, "spend", null, true, null);
             return new RoadEntry.Level(id, isHere ? RoadEntry.Marker.HERE : RoadEntry.Marker.WAITING, null,
-                    Msg.num(level), null, TreeText.line("road.point.waiting"), null, List.of(), spend, isHere, false);
+                    Msg.num(level), null, TreeText.line("road.point.waiting"),
+                    isHere ? hereMeta(read, lookup, null) : null, List.of(), spend, isHere, false);
         }
         if (last.pickId() == null) {
             return new RoadEntry.Level(id, isHere ? RoadEntry.Marker.HERE : RoadEntry.Marker.TAKEN, null,
-                    Msg.num(level), null, TreeText.line("road.point.used"), null, List.of(), null, isHere, false);
+                    Msg.num(level), null, TreeText.line("road.point.used"),
+                    isHere ? hereMeta(read, lookup, null) : null, List.of(), null, isHere, false);
         }
         TrackPickAsset asset = lookup.asset(last.pickId());
         String branch = asset == null ? null : asset.branch();
         String accent = branch == null ? null : TrackTree.branchAccent(read.def().asset(), branch);
+        Message meta = takeMeta(read, lookup, asset, branch, last.rank());
         return new RoadEntry.Level(id, isHere ? RoadEntry.Marker.HERE : RoadEntry.Marker.TAKEN, accent,
                 Msg.num(level), null, TreeText.line("road.point.spent", lookup.pickName(last.pickId())),
-                takeMeta(read, lookup, asset, branch, last.rank()), List.of(), null, isHere, false);
+                isHere ? hereMeta(read, lookup, meta) : meta, List.of(), null, isHere, false);
+    }
+
+    /**
+     * The You are here row's second line: what it already says ({@code meta}, null for nothing), then when the climb
+     * reached this level ("You reached level 52 today", {@link ReachedLine}) while a gain's time is on record for it.
+     */
+    @Nullable
+    static Message hereMeta(@Nonnull TrackPageRead read, @Nonnull TrackPageRead.Lookup lookup,
+            @Nullable Message meta) {
+        Message reached = ReachedLine.of(read.level(), read.reachedAt(), lookup.nowMs(), lookup.zone());
+        if (reached == null) {
+            return meta;
+        }
+        return meta == null ? reached : TreeText.line("road.here.meta", meta, reached);
     }
 
     /** Where a take sits and its rank: "Gale, rank 3 of 3", "Basics, rank 1 of 2"; the branch alone with no limit. */

@@ -45,7 +45,9 @@ import com.ziggfreed.common.util.SafeLog;
  * {@code Remembered} (what a Remember prestige put aside: its {@code Choices} and its {@code Takes} in order),
  * {@code Loadouts} (each saved build: its {@code Slot}, {@code Choices} and {@code Order}, as the picks in use write
  * them) and {@code Active} (the saved build the picks in use came from). {@code PrestigedFrom} is the highest value a
- * prestige started the climb again from, absent until its first prestige. The player's own boosts ride beside the
+ * prestige started the climb again from, absent until its first prestige. {@code Reached} is the level a gain last
+ * raised the climb to and when ({@code Level}, {@code At}), absent until a gain raised one. The player's own boosts
+ * ride beside the
  * climbs ({@code Boosts}: each running start and each wait before the next start of a boost), absent when they hold
  * none, so a save from before boosts reads as none held; and so do the faces they hold in their stances
  * ({@code Stances}: each row's stance, slot and face), absent when they hold none. A save carrying {@code Stances} read
@@ -241,7 +243,8 @@ public final class TrackComponent implements Component<EntityStore> {
             TrackRecord record = new TrackRecord(entry.value == null ? 0L : entry.value,
                     entry.fraction == null ? 0.0 : entry.fraction, entry.best == null ? 0 : entry.best,
                     entry.prestige == null ? 0 : entry.prestige, paid, entry.rested == null ? 0L : entry.rested,
-                    BuildSave.read(entry.build), entry.prestigedFrom == null ? 0L : entry.prestigedFrom);
+                    BuildSave.read(entry.build), entry.prestigedFrom == null ? 0L : entry.prestigedFrom,
+                    ReachedSave.read(entry.reached));
             keep(TrackKey.normalize(entry.namespace), TrackKey.normalize(entry.track),
                     TrackKey.normalize(entry.run), record);
         }
@@ -574,6 +577,7 @@ public final class TrackComponent implements Component<EntityStore> {
         @Nullable Long rested;
         @Nullable BuildSave build;
         @Nullable Long prestigedFrom;
+        @Nullable ReachedSave reached;
 
         static final BuilderCodec<Entry> CODEC = BuilderCodec.builder(Entry.class, Entry::new)
                 .append(new KeyedCodec<>("Track", Codec.STRING, false), (o, v) -> o.track = v, o -> o.track)
@@ -605,6 +609,10 @@ public final class TrackComponent implements Component<EntityStore> {
                 .append(new KeyedCodec<>("PrestigedFrom", Codec.LONG, false), (o, v) -> o.prestigedFrom = v,
                         o -> o.prestigedFrom)
                 .add()
+                // The level a gain last raised the climb to and when, absent until one did.
+                .append(new KeyedCodec<>("Reached", ReachedSave.CODEC, false), (o, v) -> o.reached = v,
+                        o -> o.reached)
+                .add()
                 .build();
 
         Entry() {
@@ -629,7 +637,47 @@ public final class TrackComponent implements Component<EntityStore> {
             }
             e.build = BuildSave.of(record.picks());
             e.prestigedFrom = record.prestigedFrom() == 0L ? null : record.prestigedFrom();
+            e.reached = ReachedSave.of(record.reached());
             return e;
+        }
+    }
+
+    /**
+     * When a gain last raised one climb's level ({@code Reached}): the {@code Level} it reached and the epoch
+     * milliseconds it reached it {@code At}. Absent until a gain raised a level; a new fact is a new leaf here.
+     */
+    static final class ReachedSave {
+
+        @Nullable Integer level;
+        @Nullable Long at;
+
+        static final BuilderCodec<ReachedSave> CODEC = BuilderCodec.builder(ReachedSave.class, ReachedSave::new)
+                .append(new KeyedCodec<>("Level", Codec.INTEGER, false), (o, v) -> o.level = v, o -> o.level)
+                .add()
+                .append(new KeyedCodec<>("At", Codec.LONG, false), (o, v) -> o.at = v, o -> o.at)
+                .add()
+                .build();
+
+        ReachedSave() {
+        }
+
+        /** {@code reached} as saved, or null (the leaf left out) when nothing is on record. */
+        @Nullable
+        static ReachedSave of(@Nonnull TrackRecord.Reached reached) {
+            if (reached.isNone()) {
+                return null;
+            }
+            ReachedSave save = new ReachedSave();
+            save.level = reached.level();
+            save.at = reached.atMs();
+            return save;
+        }
+
+        /** What {@code saved} holds; {@link TrackRecord.Reached#NONE} for none or a part missing. */
+        @Nonnull
+        static TrackRecord.Reached read(@Nullable ReachedSave saved) {
+            return saved == null || saved.level == null || saved.at == null ? TrackRecord.Reached.NONE
+                    : new TrackRecord.Reached(saved.level, saved.at);
         }
     }
 

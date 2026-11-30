@@ -225,14 +225,34 @@ final class TreePage extends PickPage<TreeEventData> {
     private void paintButtons(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
             @Nonnull TreePages.Host host, @Nonnull Store<EntityStore> store, @Nonnull Ref<EntityStore> ref,
             @Nullable Player player) {
-        List<TreePages.Button> buttons = List.of();
-        if (player != null) {
-            try {
-                buttons = List.copyOf(host.buttons(trackId, DestinationContext.of(store, ref, player)));
-            } catch (Throwable t) {
-                SafeLog.warn("[tree] a track page host's buttons could not be read", t);
-            }
+        paintButtonRow(cmd, events, readButtons(host, store, ref, player));
+    }
+
+    /**
+     * The host's buttons for this page as it answers now (a button may show only once a talent is taken, or while an
+     * offer is on sale); none with no player, or when the host throws.
+     */
+    @Nonnull
+    private List<TreePages.Button> readButtons(@Nonnull TreePages.Host host, @Nonnull Store<EntityStore> store,
+            @Nonnull Ref<EntityStore> ref, @Nullable Player player) {
+        if (player == null) {
+            return List.of();
         }
+        try {
+            return List.copyOf(host.buttons(trackId, DestinationContext.of(store, ref, player)));
+        } catch (Throwable t) {
+            SafeLog.warn("[tree] a track page host's buttons could not be read", t);
+            return List.of();
+        }
+    }
+
+    /**
+     * The button row painted afresh with {@code buttons}: cleared, each button appended and bound by its id (in a build,
+     * or in a partial update that appends them, which may bind what it appends), and kept as what a press is answered
+     * from.
+     */
+    private void paintButtonRow(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
+            @Nonnull List<TreePages.Button> buttons) {
         paintedButtons = buttons;
         cmd.clear(TreePagePlan.HEADER_BUTTONS);
         // As wide as the buttons it holds (a whole Anchor), so the space beside the views takes the rest of the row.
@@ -369,9 +389,11 @@ final class TreePage extends PickPage<TreeEventData> {
         cmd.set(TreePagePlan.SPEND_PLAN + ".Visible", spends);
         if (spends) {
             ZigRichButton.text(cmd, TreePagePlan.SPEND_PLAN, TreeText.line("tree.plan.spend", toolbar.planLeft()));
+            // What the plan costs in points, against the points there are, on the button's hover (digest 221).
+            UiText.setTooltip(cmd, TreePagePlan.SPEND_PLAN, toolbar.planCount());
         }
         Message count = remembered || spends ? null
-                : toolbar.planLeft() > 0 ? TreeText.line("tree.plan.count", toolbar.planLeft())
+                : toolbar.planLeft() > 0 ? toolbar.planCount()
                 : toolbar.planMode() ? TreeText.line("tree.plan.empty") : null;
         optional(cmd, TreePagePlan.PLAN_COUNT, count);
     }
@@ -438,10 +460,13 @@ final class TreePage extends PickPage<TreeEventData> {
 
     /**
      * Answer a step on the Talent tree in place: the read again, each board repainted node by node where a node changed,
-     * the banner's words and bar, the respec and the panel, in one partial update. False, having sent nothing, when the
-     * page must repaint instead (another view, a fold, nothing painted yet, or a tree whose shape moved).
+     * the banner's words and bar, the respec, the panel, and the consumer's buttons beside the views asked again and
+     * the row painted afresh when they changed (a button that shows once a talent is taken appears with the take and
+     * leaves with its undo), in one partial update. False, having sent nothing, when the page must repaint instead
+     * (another view, a fold, nothing painted yet, or a tree whose shape moved).
      */
-    private boolean update() {
+    private boolean update(@Nonnull Store<EntityStore> store, @Nonnull Ref<EntityStore> ref,
+            @Nonnull Player player) {
         TrackPageRead before = painted;
         TreePagePlan.Plan was = paintedTree;
         UUID uuid = playerRef.getUuid();
@@ -475,6 +500,12 @@ final class TreePage extends PickPage<TreeEventData> {
         }
         paintToolbar(cmd, events, plan.toolbar(), false);
         paintPanel(cmd, events, plan.panel());
+        List<TreePages.Button> buttons = readButtons(TreePages.hostOf(trackId), store, ref, player);
+        if (TreePagePlan.buttonsMoved(paintedButtons, buttons)) {
+            // Only a row that changed is painted again: its fresh buttons are bound in this update, and a live one is
+            // never bound twice.
+            paintButtonRow(cmd, events, buttons);
+        }
         painted = read;
         paintedTree = plan;
         selected = plan.selected();
@@ -744,12 +775,11 @@ final class TreePage extends PickPage<TreeEventData> {
                 TreePages.Back back = paintedBack;
                 return back != null && Destinations.open(back.to(), viewer);
             }
-            for (TreePages.Button button : paintedButtons) {
-                if (button.id().equals(tab)) {
-                    return button.open().open(viewer, trackId);
-                }
-            }
-            return false;
+            // The host is asked again, so a button gone since it was painted (its talent undone, its offer off sale)
+            // opens nothing: the press repaints the page on what now stands.
+            TreePages.Button button = TreePagePlan.pressed(
+                    readButtons(TreePages.hostOf(trackId), store, ref, player), tab);
+            return button != null && button.open().open(viewer, trackId);
         }
 
         @Override
@@ -759,7 +789,7 @@ final class TreePage extends PickPage<TreeEventData> {
             if (open != null && open(player, open)) {
                 return;
             }
-            if (!update()) {
+            if (!update(store, ref, player)) {
                 reopen(player);
             }
         }

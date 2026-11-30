@@ -478,6 +478,22 @@ public record PickState(@Nonnull Map<String, List<String>> slots, @Nonnull Map<S
     }
 
     /**
+     * This state with no saved build in use (a respec or a prestige unlinks the build the picks came from), the plan in
+     * view kept in view (R1255): the build in use's plan is copied to the plan held while no build is in use (slot 0),
+     * exactly as it stood (an empty one clears slot 0, so a plan the page did not show never comes back), and the saved
+     * build keeps its own copy. So the player respends by plan at once and each level-up names its next talent. Itself
+     * when no build is in use. A swap never comes here: it puts another build in use with its own plan.
+     */
+    @Nonnull
+    public PickState unlinked() {
+        if (activeLoadout == 0) {
+            return this;
+        }
+        return new PickState(slots, takes, remembered, order, rememberedTakes, loadouts, 0, plans)
+                .withPlanAt(0, plan());
+    }
+
+    /**
      * The picks in use as a saved build: every slot and every take, in the order they were made, of a pick
      * {@code kept} answers false for (a trainer's pick, or a priced one, stays in use through every swap and is never
      * saved).
@@ -528,7 +544,8 @@ public record PickState(@Nonnull Map<String, List<String>> slots, @Nonnull Map<S
      * re-offers its old choice preselected as it is re-levelled, and puts their takes aside in the order they were
      * made, ahead of any an earlier prestige put aside and not yet re-spent, so they are re-spent in that order as
      * points come back; {@code Clear} clears their slots, takes and what an earlier prestige put aside. Saved builds
-     * stay under every build; under {@code Remember} and {@code Clear} the picks in use no longer count as one.
+     * stay under every build; under {@code Remember} and {@code Clear} the picks in use no longer count as one, and the
+     * plan of the build they came from stays in view ({@link #unlinked}).
      */
     @Nonnull
     public PickState afterPrestige(@Nonnull PrestigeBuild build, @Nonnull Predicate<String> kept) {
@@ -565,7 +582,7 @@ public record PickState(@Nonnull Map<String, List<String>> slots, @Nonnull Map<S
             }
             asideTakes.addAll(rememberedTakes);
         }
-        return new PickState(nextSlots, nextTakes, aside, order, asideTakes, loadouts, 0, plans);
+        return new PickState(nextSlots, nextTakes, aside, order, asideTakes, loadouts, activeLoadout, plans).unlinked();
     }
 
     /** The pick a slot key ({@code <pick>/<group>/<level>}) belongs to. */

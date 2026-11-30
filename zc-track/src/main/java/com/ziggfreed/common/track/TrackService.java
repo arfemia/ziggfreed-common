@@ -460,6 +460,8 @@ public final class TrackService {
             return Result.of(Status.UNCHANGED).explained(explain ? breakdown(call, landed, before, after) : null);
         }
         Result result = commit(store, key, def, before, after, source, ref, amount, at.epoch());
+        after = reachedOn(def, before, after, System.currentTimeMillis());
+        Result result = commit(store, key, def, before, after, source, ref, amount);
         return result.explained(explain ? breakdown(call, landed, before, after) : null);
     }
 
@@ -820,6 +822,19 @@ public final class TrackService {
     }
 
     // ==================== the pieces ====================
+
+    /**
+     * {@code after} with the level a gain raised the climb to stamped at {@code nowMs} ({@link TrackRecord#reached}),
+     * pure: only when the level rose from {@code before}'s; a move that keeps or lowers the level keeps the stamp it
+     * had, which a page reads only while the climb stands at its level. Only a gain stamps: a set, a seed or a
+     * migration's move never says a level was reached today.
+     */
+    @Nonnull
+    static TrackRecord reachedOn(@Nonnull TrackDef def, @Nonnull TrackRecord before, @Nonnull TrackRecord after,
+            long nowMs) {
+        int level = def.level(after);
+        return level > def.level(before) ? after.withReached(new TrackRecord.Reached(level, nowMs)) : after;
+    }
 
     /** {@code value} held between the curve's level 1 and the track's ceiling. */
     private static long inRange(@Nonnull TrackDef def, long value) {

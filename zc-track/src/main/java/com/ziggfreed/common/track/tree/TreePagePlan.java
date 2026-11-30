@@ -168,15 +168,31 @@ final class TreePagePlan {
     /**
      * The tools over the board: the saved builds (each a tile, the one in use lit), the open builds the toolbar has no
      * room for (each a tile on the row under it, {@link #BUILD_TILES_MORE}; empty for none), the build Compare opens
-     * beside the one in use (0 for none: no other build is open), the plan's switch, its places still to take, how many
-     * of them the points now allow (Spend my plan), and the remembered takes waiting to be taken back.
+     * beside the one in use (0 for none: no other build is open), the plan's switch, its places still to take, whether
+     * the points now allow Spend my plan, the remembered takes waiting to be taken back, what the places still to take
+     * cost in this track's points ({@code planPoints}: a rank's cost each, so a perk at 3 points counts 3) and the
+     * points there are to spend ({@code points}).
      */
     record Toolbar(@Nonnull List<PickService.LoadoutView> builds, @Nonnull List<PickService.LoadoutView> moreBuilds,
-            int compare, boolean planMode, int planLeft, boolean planSpends, int remembered) {
+            int compare, boolean planMode, int planLeft, boolean planSpends, int remembered, int planPoints,
+            int points) {
 
         Toolbar {
             builds = List.copyOf(builds);
             moreBuilds = List.copyOf(moreBuilds);
+        }
+
+        /**
+         * What the plan costs, in points, said truly (digest 221): "Your plan: 5 points" while the points to spend cover
+         * it, else both numbers ("12 points planned, 5 to spend"); null for no plan left.
+         */
+        @Nullable
+        Message planCount() {
+            if (planLeft <= 0) {
+                return null;
+            }
+            return planPoints <= points ? TreeText.line("tree.plan.count", planPoints)
+                    : TreeText.line("tree.plan.count.over", planPoints, points);
         }
     }
 
@@ -207,7 +223,7 @@ final class TreePagePlan {
     @Nonnull
     static Plan of(@Nonnull TrackPageRead read, @Nonnull TrackPageRead.Lookup lookup, @Nullable String selected,
             @Nullable String justTaken, boolean planMode, boolean numbers) {
-        Toolbar toolbar = toolbar(read, planMode);
+        Toolbar toolbar = toolbar(read, lookup, planMode);
         TrackTree.View tree = read.tree();
         if (tree == null) {
             return new Plan(List.of(), null, null, toolbar);
@@ -220,9 +236,43 @@ final class TreePagePlan {
         return new Plan(boards, panel, shown, toolbar);
     }
 
+    /**
+     * Does the row of a consumer's buttons beside the views need painting again: the host now answers other buttons, by
+     * id and in order, than the row holds ({@code painted}). A button whose showing hangs on what the player just did
+     * on the page (a talent taken, an offer on sale) appears or leaves with that step this way.
+     */
+    static boolean buttonsMoved(@Nonnull List<TreePages.Button> painted, @Nonnull List<TreePages.Button> now) {
+        if (painted.size() != now.size()) {
+            return true;
+        }
+        for (int i = 0; i < now.size(); i++) {
+            if (!painted.get(i).id().equals(now.get(i).id())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * The button a press names ({@code id}) among those the host answers {@code now}; null when it is gone (its talent
+     * undone, its offer off sale), so the press repaints the page rather than opening what is no longer offered.
+     */
+    @Nullable
+    static TreePages.Button pressed(@Nonnull List<TreePages.Button> now, @Nullable String id) {
+        if (id == null) {
+            return null;
+        }
+        for (TreePages.Button button : now) {
+            if (button.id().equals(id)) {
+                return button;
+            }
+        }
+        return null;
+    }
+
     /** The tools for {@code read}: its open builds, the one Compare opens, and the plan. */
     @Nonnull
-    static Toolbar toolbar(@Nonnull TrackPageRead read, boolean planMode) {
+    static Toolbar toolbar(@Nonnull TrackPageRead read, @Nonnull TrackPageRead.Lookup lookup, boolean planMode) {
         PickService.Loadouts loadouts = read.loadouts();
         int compare = 0;
         for (PickService.LoadoutView build : loadouts.slots()) {
@@ -233,7 +283,22 @@ final class TreePagePlan {
         boolean spends = !read.plan().isEmpty() && read.left() > 0 && read.tree() != null;
         List<PickService.LoadoutView> tiles = tiles(loadouts.slots());
         return new Toolbar(tiles, rest(loadouts.slots(), tiles), compare, planMode, read.plan().size(), spends,
-                read.remembered());
+                read.remembered(), planPoints(read, lookup), read.left());
+    }
+
+    /**
+     * What the plan's places still to take cost in {@code read}'s track's points: each place its pick's points per rank
+     * ({@code Cost.Points}), a pick paid from another track's points or one the fold no longer has counting nothing.
+     */
+    static int planPoints(@Nonnull TrackPageRead read, @Nonnull TrackPageRead.Lookup lookup) {
+        long sum = 0L;
+        for (String pickId : read.plan()) {
+            TrackPickAsset asset = lookup.asset(pickId);
+            if (asset != null && TrackPageRead.paysFrom(asset, read.def().id(), read.def().id())) {
+                sum += asset.costPoints();
+            }
+        }
+        return (int) Math.min(Integer.MAX_VALUE, sum);
     }
 
     /**
@@ -786,13 +851,39 @@ final class TreePagePlan {
         };
     }
 
-    /** Spend the plan in its order as far as the points allow, and say how far it went. */
+    /**
+     * Spend the plan in its order as far as the points allow, and say how far it went, naming in the same line any
+     * talent it passed over because it cannot be taken as planned (switched off, its gate changed), so a press never
+     * does nothing unexplained.
+     */
     @Nonnull
     static ToastSpec spendPlan(@Nonnull UUID player, @Nonnull String trackId) {
-        PickService.Result result = PickService.spendPlan(player, trackId);
-        return result.done()
-                ? ToastSpec.of(ToastKind.SUCCESS, TreeText.line("toast.plan.spent", result.count()))
-                : ToastSpec.of(ToastKind.WARNING, TreeText.line("toast.plan.none"));
+        PickService.PlanSpent spent = PickService.spendPlanPassing(player, trackId);
+        return planToast(spent.result().done() ? spent.result().count() : 0, names(spent.passedOver()));
+    }
+
+    /** The toast a plan's spend raises (pure): {@code took} talents taken, {@code passed} what it passed over or null. */
+    @Nonnull
+    static ToastSpec planToast(int took, @Nullable Message passed) {
+        if (took > 0) {
+            return ToastSpec.of(ToastKind.SUCCESS, passed == null ? TreeText.line("toast.plan.spent", took)
+                    : TreeText.line("toast.plan.spent.passed", took, passed));
+        }
+        return ToastSpec.of(ToastKind.WARNING, passed == null ? TreeText.line("toast.plan.none")
+                : TreeText.line("toast.plan.passed", passed));
+    }
+
+    /** What the picks {@code pickIds} are called, joined as one list; null for none. */
+    @Nullable
+    private static Message names(@Nonnull List<String> pickIds) {
+        if (pickIds.isEmpty()) {
+            return null;
+        }
+        List<Message> names = new ArrayList<>();
+        for (String pickId : pickIds) {
+            names.add(TrackText.pickName(pickId));
+        }
+        return RoadPlan.joined(names);
     }
 
     /** Take back the picks a Remember prestige put aside, as far as the points allow, and say how many came back. */

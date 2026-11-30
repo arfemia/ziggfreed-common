@@ -7,11 +7,14 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Function;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -23,10 +26,12 @@ import com.hypixel.hytale.assetstore.JsonAsset;
 import com.hypixel.hytale.assetstore.codec.AssetBuilderCodec;
 import com.hypixel.hytale.codec.util.RawJsonReader;
 import com.hypixel.hytale.server.core.Message;
+import com.ziggfreed.common.track.PickState;
 import com.ziggfreed.common.track.TrackDef;
 import com.ziggfreed.common.track.TrackKey;
 import com.ziggfreed.common.track.asset.TrackAsset;
 import com.ziggfreed.common.track.curve.CurveTable;
+import com.ziggfreed.common.track.pick.PickService;
 import com.ziggfreed.common.track.pick.PickService.Status;
 import com.ziggfreed.common.track.pick.TrackPickAsset;
 import com.ziggfreed.common.track.pick.TrackTree;
@@ -302,6 +307,115 @@ class TrackPagePlanTest {
                 }
             }
         }
+    }
+
+    // ==================== the plan's points, its spend's line, and when a level was reached ====================
+
+    /**
+     * The plan's count is in points (digest 221): each rank planned costs its pick's points, so a perk at 3 points
+     * counts 3; while the points to spend cover it the line says the sum, else both numbers; no plan, no line.
+     */
+    @Test
+    void thePlansCountSumsWhatEachRankCostsAndSaysBothWhenItHoldsMore() throws IOException {
+        picks.put("perk", pick("perk", "{ \"Branch\": \"first\", \"Cost\": { \"Points\": 3 }, \"Repeat\": { \"Max\": 3 } }"));
+        picks.put("cheap", pick("cheap", "{ \"Branch\": \"first\", \"Cost\": { \"Points\": 1 } }"));
+        TreePagePlan.Toolbar over = TreePagePlan.toolbar(planRead(List.of("perk", "perk", "cheap"), 5), lookup, false);
+        assertEquals(3, over.planLeft(), "three ranks planned");
+        assertEquals(7, over.planPoints(), "two ranks at 3 points and one at 1 cost 7 points, not 3");
+        assertTrue(over.planCount().getMessageId().endsWith("tree.plan.count.over"), "7 planned, 5 to spend: both");
+        TreePagePlan.Toolbar covered = TreePagePlan.toolbar(planRead(List.of("cheap", "perk"), 5), lookup, false);
+        assertEquals(4, covered.planPoints());
+        assertTrue(covered.planCount().getMessageId().endsWith("tree.plan.count"), "the points cover it: the sum");
+        assertNull(TreePagePlan.toolbar(planRead(List.of(), 5), lookup, false).planCount(), "no plan, no line");
+    }
+
+    /** A plan's spend always says what it did, naming in the same line what it passed over. */
+    @Test
+    void aPlansSpendSaysWhatItTookAndWhatItPassedOver() {
+        Message passed = Message.raw("Flow");
+        assertTrue(TreePagePlan.planToast(3, null).message().getMessageId().endsWith("toast.plan.spent"));
+        assertTrue(TreePagePlan.planToast(3, passed).message().getMessageId().endsWith("toast.plan.spent.passed"));
+        assertTrue(TreePagePlan.planToast(0, passed).message().getMessageId().endsWith("toast.plan.passed"),
+                "nothing taken but something passed over: it says which");
+        assertTrue(TreePagePlan.planToast(0, null).message().getMessageId().endsWith("toast.plan.none"));
+    }
+
+    /**
+     * When a level was reached reads in whole days of the server's zone, so the words move on at midnight and read
+     * the same after a restart: today, yesterday, a few days ago, the date, then over a year ago.
+     */
+    @Test
+    void aReachedLevelReadsTodayYesterdayDaysADateThenOverAYear() {
+        ZoneId zone = ZoneId.of("UTC");
+        long reached = LocalDateTime.of(2026, 11, 29, 23, 59).atZone(zone).toInstant().toEpochMilli();
+        long sameNight = LocalDateTime.of(2026, 11, 29, 23, 59, 59).atZone(zone).toInstant().toEpochMilli();
+        long pastMidnight = LocalDateTime.of(2026, 11, 30, 0, 0, 1).atZone(zone).toInstant().toEpochMilli();
+        assertEquals(ReachedLine.When.TODAY, ReachedLine.dayOf(reached, sameNight, zone).when());
+        assertEquals(ReachedLine.When.YESTERDAY, ReachedLine.dayOf(reached, pastMidnight, zone).when(),
+                "two minutes later, past midnight: yesterday");
+        ReachedLine.Day three = ReachedLine.dayOf(reached, pastMidnight + 2L * 86_400_000L, zone);
+        assertEquals(ReachedLine.When.DAYS, three.when());
+        assertEquals(3, three.days());
+        ReachedLine.Day week = ReachedLine.dayOf(reached, pastMidnight + 6L * 86_400_000L, zone);
+        assertEquals(ReachedLine.When.DATE, week.when(), "a week on: the date");
+        assertEquals(11, week.month());
+        assertEquals(29, week.dayOfMonth());
+        assertEquals(ReachedLine.When.LONG_AGO, ReachedLine.dayOf(reached, reached + 400L * 86_400_000L, zone).when());
+        assertEquals(ReachedLine.When.TODAY, ReachedLine.dayOf(reached, reached - 3_600_000L, zone).when(),
+                "a clock set back never reads a day in the future");
+        assertNull(ReachedLine.of(52, 0L, sameNight, zone), "no time on record: no line");
+    }
+
+    /** The You are here row carries when its level was reached, and nothing while no time is on record. */
+    @Test
+    void theHereRowSaysWhenItsLevelWasReachedOnlyWhileATimeIsOnRecord() throws IOException {
+        TrackPageRead none = hereRead(0L);
+        assertNull(levelRow(RoadPlan.road(none, lookup, Set.of()), "point:52").meta(), "no time: nothing said");
+        TrackPageRead today = hereRead(System.currentTimeMillis());
+        Message meta = levelRow(RoadPlan.road(today, lookup, Set.of()), "point:52").meta();
+        assertNotNull(meta);
+        assertTrue(meta.getMessageId().startsWith(TreeText.PREFIX + "road.reached."), meta.getMessageId());
+    }
+
+    /**
+     * A consumer's button that shows once a talent is taken appears with the take and leaves with its undo: the row is
+     * painted again only when the host's buttons changed, and a press on a button gone since opens nothing.
+     */
+    @Test
+    void aHostsButtonAppearsWithTheTakeThatShowsItAndLeavesWithItsUndo() {
+        TreePages.Button sources = new TreePages.Button("stat_sources", Message.raw("Stat sources"), null,
+                (viewer, track) -> false);
+        TreePages.Button herd = new TreePages.Button("herd_book", Message.raw("Herd Book"), null,
+                (viewer, track) -> false);
+        // A host answering its buttons off the picks: the second button while its talent is taken.
+        Function<PickState, List<TreePages.Button>> host = state -> state.takesOf("Your_Herd_Book") > 0
+                ? List.of(sources, herd) : List.of(sources);
+        List<TreePages.Button> painted = host.apply(PickState.EMPTY);
+        PickState spent = PickState.EMPTY.withTakes("Your_Herd_Book", 1);
+        List<TreePages.Button> afterSpend = host.apply(spent);
+        assertTrue(TreePagePlan.buttonsMoved(painted, afterSpend), "the spend shows the button: the row is painted again");
+        assertNotNull(TreePagePlan.pressed(afterSpend, "herd_book"));
+        List<TreePages.Button> afterUndo = host.apply(spent.withTakes("Your_Herd_Book", -1));
+        assertTrue(TreePagePlan.buttonsMoved(afterSpend, afterUndo), "its undo takes the button away again");
+        assertNull(TreePagePlan.pressed(afterUndo, "herd_book"), "a press on the gone button opens nothing");
+        assertFalse(TreePagePlan.buttonsMoved(afterUndo, host.apply(PickState.EMPTY)),
+                "the same buttons: the row is left as it is, never bound twice");
+    }
+
+    @Nonnull
+    private TrackPageRead planRead(@Nonnull List<String> plan, int left) throws IOException {
+        TrackDef def = def(100);
+        return new TrackPageRead(def, tree(List.of(branch("first", 0, row(1, 0, 0, nodes("f", 1))))), 20, 20, 20, 0L,
+                0, left, 0, left, List.of(), List.of(), List.of(), false, false, 0, null, plan, 0,
+                PickService.Loadouts.none(def.id()));
+    }
+
+    @Nonnull
+    private TrackPageRead hereRead(long reachedAt) throws IOException {
+        TrackDef def = def(100);
+        return new TrackPageRead(def, tree(List.of(branch("first", 0, row(1, 0, 0, nodes("f", 1))))), 52, 52, 52, 0L,
+                0, 51, 0, 51, List.of(), List.of(), List.of(), false, false, 0, null, List.of(), 0,
+                PickService.Loadouts.none(def.id()), reachedAt);
     }
 
     @Nullable

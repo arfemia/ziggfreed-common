@@ -38,6 +38,15 @@ road.collect = Collect
 road.collect.claims = It waits for you on your Claims tab.
 road.opens = Opens in your tree: {0}
 road.trainer = Ready to learn from a trainer: {0}
+# You are here: when the climb reached its level ({0} the level; {1} the days since; on a date, {1} the month and {2}
+# the day of the month as numbers, ordered as the locale writes a date), counted in the server's days. road.here.meta
+# joins what the row already says ({0}) with that line ({1}).
+road.reached.today = You reached level {0, number} today
+road.reached.yesterday = You reached level {0, number} yesterday
+road.reached.days = You reached level {0, number} {1, number} days ago
+road.reached.on = You reached level {0, number} on {1, number}/{2, number}
+road.reached.long = You reached level {0, number} over a year ago
+road.here.meta = {0}. {1}
 road.trainer.at = Learn {0} from {1}
 road.trainer.later = From a trainer: {0}
 road.trainer.learned = Learned from a trainer: {0}
@@ -189,6 +198,7 @@ tree.build.in_use = Build {0, number}: in use
 tree.compare = Compare
 tree.plan = Plan
 tree.plan.count = Your plan: {0, number} {0, plural, one {point} other {points}}
+tree.plan.count.over = {0, number} {0, plural, one {point} other {points}} planned, {1, number} to spend
 tree.plan.spend = Spend my plan ({0, number})
 tree.plan.empty = Press talents to add them to your plan, in order.
 tree.remembered = Take back your old picks ({0, number})
@@ -200,6 +210,8 @@ toast.plan.full = Every rank of {0} is already taken or planned.
 toast.plan.cannot = {0} cannot go in your plan.
 toast.plan.spent = You took {0, number} {0, plural, one {talent} other {talents}} from your plan.
 toast.plan.none = Nothing in your plan can be taken right now.
+toast.plan.passed = Your plan passed over what cannot be taken now: {0}.
+toast.plan.spent.passed = You took {0, number} {0, plural, one {talent} other {talents}} from your plan. It passed over what cannot be taken now: {1}.
 toast.respent = You took back {0, number} of your old {0, plural, one {pick} other {picks}}.
 toast.respent.none = None of your old picks can come back yet.
 

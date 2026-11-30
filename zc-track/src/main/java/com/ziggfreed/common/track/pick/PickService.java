@@ -1265,7 +1265,7 @@ public final class PickService {
                 }
             }
             before.put(trackId, state);
-            after.put(trackId, unlink ? next.withActiveLoadout(0) : next);
+            after.put(trackId, unlink ? next.unlinked() : next);
             cleared += gone;
         }
         return new KindPlan(before, after, cleared, PickPrices.shared(paid, respec::currencyShare,
@@ -1548,21 +1548,77 @@ public final class PickService {
     }
 
     /**
-     * Spend {@code player}'s plan on {@code trackId} in its order, as far as the points allow: the places still to take
-     * walked through {@link #spendInOrder}'s rules (stopping at the first that must wait, passing over one that can
-     * never be taken here), one undo for the whole walk. The plan keeps every place: a place taken is met, so it leaves
-     * what the plan shows, and an undo brings it back. World thread.
+     * What a plan's spend did ({@link #spendPlanPassing}): its result (its {@code count} the takes made) and the places
+     * it passed over because they cannot be taken as planned, in the plan's order, each a pick id.
+     */
+    public record PlanSpent(@Nonnull Result result, @Nonnull List<String> passedOver) {
+
+        public PlanSpent {
+            passedOver = List.copyOf(passedOver);
+        }
+    }
+
+    /**
+     * Spend {@code player}'s plan on {@code trackId} in its order, as far as the points allow
+     * ({@link #spendPlanPassing}, the places it passed over left unsaid). World thread.
      *
      * @return the result, its {@code count} the takes made ({@link Status#NOTHING} when none could be)
      */
     @Nonnull
     public static Result spendPlan(@Nonnull UUID player, @Nullable String trackId) {
-        TrackReading reading = trackId == null ? null : TrackService.read(TrackKey.player(player, trackId));
-        if (reading == null) {
-            return Result.of(TrackService.def(trackId) == null ? Status.UNKNOWN : Status.NOT_LIVE);
+        return spendPlanPassing(player, trackId).result();
+    }
+
+    /**
+     * Spend {@code player}'s plan on {@code trackId} in its order, as far as the points and the level allow, one undo for
+     * the whole walk. A place waiting for points or a level stops the walk, it and every later one kept for the next
+     * time. A place whose gate is not met yet (a row's branch points, a pick it needs first) waits while the places
+     * after it are taken, and is taken as soon as one of them opens it; one still shut once the whole plan is walked
+     * cannot be taken as planned. A place that can never be taken here (switched off, a trainer's, only ever taught,
+     * given a price since, taken as often as it now may be, its node taken another way, its pool's spend cap reached)
+     * is passed over. Both are named in {@link PlanSpent#passedOver}, so a page says what it skipped, and never a press
+     * that does nothing unexplained. The plan keeps every place: a place taken is met, so it leaves what the plan shows,
+     * and an undo brings it back. World thread.
+     */
+    @Nonnull
+    public static PlanSpent spendPlanPassing(@Nonnull UUID player, @Nullable String trackId) {
+        TrackDef def = TrackService.def(trackId);
+        if (def == null) {
+            return new PlanSpent(Result.of(Status.UNKNOWN), List.of());
         }
-        List<String> left = reading.record().picks().planLeft();
-        return left.isEmpty() ? Result.of(Status.NOTHING) : spendInOrder(player, trackId, left);
+        Climb climb = climb(player, trackId);
+        if (climb == null) {
+            return new PlanSpent(Result.of(Status.NOT_LIVE), List.of());
+        }
+        List<String> left = climb.record().picks().planLeft();
+        if (left.isEmpty()) {
+            return new PlanSpent(Result.of(Status.NOTHING), List.of());
+        }
+        GateQuery query = queryOf(climb.ref());
+        Climb[] now = {climb};
+        List<String> spent = new ArrayList<>();
+        PlanWalk.Outcome walked = PlanWalk.walk(left, node -> {
+            TrackPicks.PickDef pick = TrackPicks.pick(node);
+            Status status = takeStatus(player, now[0], pick, null, query);
+            return PlanWalk.stepOf(status, pick != null && pick.asset().price() != null);
+        }, node -> {
+            Climb after = takeInto(player, now[0], TrackPicks.pick(node), query);
+            if (after == null) {
+                return false;
+            }
+            now[0] = after;
+            spent.add(TrackKey.normalize(node));
+            return true;
+        });
+        Result result;
+        if (spent.isEmpty()) {
+            result = Result.of(Status.NOTHING);
+        } else {
+            PickUndo.record(player, PickUndo.Entry.batch(def.id(), spent, false, System.currentTimeMillis()));
+            changed(player, now[0], ZigTrackPicksChangedEvent.Change.TAKEN, null, null, List.of());
+            result = new Result(Status.DONE, def.id(), null, null, List.of(), spent.size());
+        }
+        return new PlanSpent(result, walked.passedOver());
     }
 
     /** Keep {@code plan} as the plan of the build in use on {@code climb}. */
@@ -1948,11 +2004,12 @@ public final class PickService {
 
     /**
      * {@code state} after a respec on {@code def}: only what a trainer taught stays ({@link #taughtByTrainer}), and
-     * the picks in use no longer count as any saved build's. Nothing held is re-gated.
+     * the picks in use no longer count as any saved build's, the plan of the build they came from staying in view
+     * ({@code PickState.unlinked}, R1255). Nothing held is re-gated.
      */
     @Nonnull
-    private static PickState respecced(@Nonnull TrackDef def, @Nonnull PickState state) {
-        return state.keptOnly(taughtByTrainer(def)).withActiveLoadout(0);
+    static PickState respecced(@Nonnull TrackDef def, @Nonnull PickState state) {
+        return state.keptOnly(taughtByTrainer(def)).unlinked();
     }
 
     /**

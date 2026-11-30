@@ -1,5 +1,6 @@
 package com.ziggfreed.common.track.tree;
 
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -46,7 +47,9 @@ import com.ziggfreed.common.ui.page.PlateComposition;
  * track: the track, its tree ({@link TrackTree#read}, null for a track with none), the climb's level, the level picks
  * open up to, the best level, its value, how many times it was started again, the points earned, spent and left, the
  * takes paid from this track's points in the order they were made (this track's own first, then a pick on another track
- * priced in them), each unlock level with its Claim's state, each trainer's pick on this track, and the respec.
+ * priced in them), each unlock level with its Claim's state, each trainer's pick on this track, the respec, and when a
+ * gain raised the climb to the level it stands at ({@code reachedAt}, epoch milliseconds, 0 when none is on record for
+ * this level).
  *
  * <p>Store reads on a page open: one read of the climb, one more of each other track whose picks are priced in this
  * track's points (none on a shipped tree), the tree's one read ({@link TrackTree#read}: the climb again, the player's
@@ -57,7 +60,7 @@ record TrackPageRead(@Nonnull TrackDef def, @Nullable TrackTree.View tree, int l
         long value, int prestige, int earned, int spent, int left, @Nonnull List<String> takes,
         @Nonnull List<UnlockStep> unlocks, @Nonnull List<TrainerStep> trainers, boolean canUndo,
         boolean offersRespec, int respecClears, @Nullable Message respecPrice, @Nonnull List<String> plan,
-        int remembered, @Nonnull PickService.Loadouts loadouts) {
+        int remembered, @Nonnull PickService.Loadouts loadouts, long reachedAt) {
 
     TrackPageRead {
         takes = List.copyOf(takes);
@@ -65,6 +68,17 @@ record TrackPageRead(@Nonnull TrackDef def, @Nullable TrackTree.View tree, int l
         trainers = List.copyOf(trainers);
         plan = List.copyOf(plan);
         remembered = Math.max(0, remembered);
+        reachedAt = Math.max(0L, reachedAt);
+    }
+
+    /** A read with no time on record for the level the climb stands at. */
+    TrackPageRead(@Nonnull TrackDef def, @Nullable TrackTree.View tree, int level, int pickLevel, int best,
+            long value, int prestige, int earned, int spent, int left, @Nonnull List<String> takes,
+            @Nonnull List<UnlockStep> unlocks, @Nonnull List<TrainerStep> trainers, boolean canUndo,
+            boolean offersRespec, int respecClears, @Nullable Message respecPrice, @Nonnull List<String> plan,
+            int remembered, @Nonnull PickService.Loadouts loadouts) {
+        this(def, tree, level, pickLevel, best, value, prestige, earned, spent, left, takes, unlocks, trainers, canUndo,
+                offersRespec, respecClears, respecPrice, plan, remembered, loadouts, 0L);
     }
 
     /** A read with no plan, nothing remembered and no saved build. */
@@ -80,7 +94,8 @@ record TrackPageRead(@Nonnull TrackDef def, @Nullable TrackTree.View tree, int l
     @Nonnull
     TrackPageRead withPlan(@Nonnull List<String> next) {
         return new TrackPageRead(def, tree, level, pickLevel, best, value, prestige, earned, spent, left, takes,
-                unlocks, trainers, canUndo, offersRespec, respecClears, respecPrice, next, remembered, loadouts);
+                unlocks, trainers, canUndo, offersRespec, respecClears, respecPrice, next, remembered, loadouts,
+                reachedAt);
     }
 
     /** The places still to take of {@code pickId} in the plan, each its place's number (1 first). */
@@ -182,6 +197,20 @@ record TrackPageRead(@Nonnull TrackDef def, @Nullable TrackTree.View tree, int l
         /** The badge for a climb started again {@code prestige} times; null for none. */
         @Nullable
         Pill badge(int prestige);
+
+        /** The time now, in epoch milliseconds: what a "you reached it today" line counts its days from. */
+        default long nowMs() {
+            return System.currentTimeMillis();
+        }
+
+        /**
+         * The time zone a day turns over in for such a line: the server's own, since the server never reads a player's
+         * locale or zone.
+         */
+        @Nonnull
+        default ZoneId zone() {
+            return ZoneId.systemDefault();
+        }
 
         /** What one take of the pick grants (its file's {@code Grants}); empty for none. */
         @Nonnull
@@ -314,7 +343,8 @@ record TrackPageRead(@Nonnull TrackDef def, @Nullable TrackTree.View tree, int l
         return new TrackPageRead(def, tree, reading.level(), PickService.pickLevel(def, record), best, reading.value(),
                 reading.prestige(), earned, spent, Math.max(0, earned - spent), takes, unlocks, trainers,
                 PickService.canUndo(player), offersRespec, clears, respecPrice, record.picks().planLeft(),
-                record.picks().rememberedTakes().size(), PickService.loadouts(player, def.id()));
+                record.picks().rememberedTakes().size(), PickService.loadouts(player, def.id()),
+                record.reached().at(reading.level()));
     }
 
     /**
@@ -355,7 +385,7 @@ record TrackPageRead(@Nonnull TrackDef def, @Nullable TrackTree.View tree, int l
     }
 
     /** Is {@code pick} (on {@code onTrack}) paid for in {@code pool}'s points? */
-    private static boolean paysFrom(@Nonnull TrackPickAsset pick, @Nonnull String onTrack, @Nonnull String pool) {
+    static boolean paysFrom(@Nonnull TrackPickAsset pick, @Nonnull String onTrack, @Nonnull String pool) {
         if (pick.costPoints() <= 0) {
             return false;
         }

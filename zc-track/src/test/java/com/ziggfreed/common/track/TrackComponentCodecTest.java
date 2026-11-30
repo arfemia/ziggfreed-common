@@ -1,6 +1,7 @@
 package com.ziggfreed.common.track;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.util.List;
@@ -149,6 +150,42 @@ class TrackComponentCodecTest {
                         + " \"Plans\": [ { \"Slot\": 0, \"Picks\": [ \"Your_A\", \"Your_B\", \"Your_A\" ] } ] } } ]}"),
                 new ExtraInfo());
         assertEquals(List.of("your_a", "your_b", "your_a"), written.get(swords).picks().plan());
+    }
+
+    /**
+     * When a gain last raised a climb's level, the entry's own {@code Reached} leaf ({@code Level}, {@code At}): it
+     * survives a restart, reads back from its written shape, answers only for its own level, and a climb with none
+     * writes no leaf, so a save from before it reads as nothing reached.
+     */
+    @Test
+    void theLevelAGainReachedAndWhenRoundTrip() throws IOException {
+        TrackKey swords = TrackKey.player(PLAYER, "Your_Swords");
+        long at = 1_764_000_000_000L;
+        TrackRecord reached = new TrackRecord(9_000L, 0.0, 30, 0, Map.of())
+                .withReached(new TrackRecord.Reached(30, at));
+        TrackComponent record = new TrackComponent();
+        record.put(swords, reached);
+        ExtraInfo info = new ExtraInfo();
+        TrackRecord restarted = TrackComponent.CODEC.decode(TrackComponent.CODEC.encode(record, info), info)
+                .get(swords);
+        assertEquals(reached, restarted, "the level and the time it was reached");
+        assertEquals(at, restarted.reached().at(30));
+        assertEquals(0L, restarted.reached().at(31), "another level reads no time");
+        assertEquals(reached.reached(), reached.withValue(9_500L, 0.0).withBest(31).reached(),
+                "every other change to the climb carries it");
+
+        TrackComponent written = TrackComponent.CODEC.decodeJson(RawJsonReader.fromJsonString(
+                "{\"Tracks\": [ { \"Track\": \"Your_Swords\", \"Value\": 10, \"Reached\": { \"Level\": 3, \"At\": 5 } } ]}"),
+                new ExtraInfo());
+        assertEquals(new TrackRecord.Reached(3, 5L), written.get(swords).reached());
+
+        TrackComponent plain = new TrackComponent();
+        plain.put(swords, new TrackRecord(9_000L, 0.0, 30, 0, Map.of()));
+        String saved = String.valueOf(TrackComponent.CODEC.encode(plain, new ExtraInfo()));
+        assertTrue(!saved.contains("Reached"), "a climb no gain raised writes no leaf: " + saved);
+        TrackComponent older = TrackComponent.CODEC.decodeJson(RawJsonReader.fromJsonString(
+                "{\"Tracks\": [ { \"Track\": \"Your_Swords\", \"Value\": 10 } ]}"), new ExtraInfo());
+        assertTrue(older.get(swords).reached().isNone(), "a save from before the leaf reads as nothing reached");
     }
 
     /**
