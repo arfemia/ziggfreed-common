@@ -36,6 +36,7 @@ import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.entities.NPCEntity;
 import com.ziggfreed.common.effect.control.CreatureLeads;
+import com.ziggfreed.common.entity.Allies;
 import com.ziggfreed.common.entity.CreatureOwners;
 import com.ziggfreed.common.event.NativeEventSeam;
 import com.ziggfreed.common.factor.FactorContext;
@@ -753,6 +754,9 @@ public final class Procs {
         }
         if (kinds.tamed() && Nearby.isTamed(accessor, struck)) {
             return true;
+        }
+        if (kinds.friends() && Allies.actsForFriend(accessor, holder, struck, Allies.pvpOn(accessor))) {
+            return true; // the one friendly-creature rule: the holder's own or an ally's
         }
         return kinds.owned() && CreatureOwners.ownedBy(accessor, struck, holder);
     }

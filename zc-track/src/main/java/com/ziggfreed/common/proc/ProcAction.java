@@ -1053,6 +1053,7 @@ public final class ProcAction {
         @Nullable protected Boolean owned;
         @Nullable protected Boolean tamed;
         @Nullable protected Boolean friends;
+        @Nullable protected Boolean nearestFirst;
 
         public static final BuilderCodec<Area> CODEC = BuilderCodec.builder(Area.class, Area::new)
                 .appendInherited(new KeyedCodec<>("Radius", Codec.DOUBLE, false),
@@ -1099,9 +1100,9 @@ public final class ProcAction {
                 .appendInherited(new KeyedCodec<>("MostHurt", Codec.BOOLEAN, false),
                         (o, v) -> o.mostHurt = v, o -> o.mostHurt, (o, p) -> o.mostHurt = p.mostHurt)
                 .metadata(EditorSchema.defaultValue(false))
-                .documentation("With Allies: only the hurt ones (below full health), the most hurt first (the "
+                .documentation("With Allies or Friends: only the hurt ones (below full health), the most hurt first (the "
                         + "lowest share of health left, the nearer on a tie), so a Max of 1 heals whoever needs it "
-                        + "most. Read with Allies alone. False when unauthored: the nearest first.").add()
+                        + "most. Read with Allies or Friends alone. False when unauthored: the nearest first.").add()
                 .appendInherited(new KeyedCodec<>("Creatures", Codec.BOOLEAN, false),
                         (o, v) -> o.creatures = v, o -> o.creatures, (o, p) -> o.creatures = p.creatures)
                 .metadata(EditorSchema.defaultValue(false))
@@ -1125,6 +1126,13 @@ public final class ProcAction {
                         + "players while PvP is off) and the creatures that act for the holder or for an ally "
                         + "(companions, summons, tamed animals). A wild animal, a stranger's pet and an enemy "
                         + "player stay out. Stands in place of foes. False when unauthored.").add()
+                .appendInherited(new KeyedCodec<>("NearestFirst", Codec.BOOLEAN, false),
+                        (o, v) -> o.nearestFirst = v, o -> o.nearestFirst, (o, p) -> o.nearestFirst = p.nearestFirst)
+                .metadata(EditorSchema.defaultValue(false))
+                .documentation("With Friends: one list nearest the centre first, players and creatures together, "
+                        + "so a Max of 1 takes the nearest of them (a heal for \"the nearest hurt friend\"). "
+                        + "False when unauthored: the holder's own creatures first, then allies, then an ally's "
+                        + "creatures.").add()
                 .build();
 
         public Area() {
@@ -1137,7 +1145,7 @@ public final class ProcAction {
 
         /** Is {@code MostHurt} written true on a reach of foes, where it reads nothing? */
         public boolean mostHurtOnFoes() {
-            return mostHurt() && !allies();
+            return mostHurt() && !allies() && !friends();
         }
 
         /** Does it reach every creature, not only foes (read only when {@link #allies()} is false)? */
@@ -1156,6 +1164,11 @@ public final class ProcAction {
         /** Does it reach the holder's friends: allies and the creatures acting for the holder or an ally? */
         public boolean friends() {
             return Boolean.TRUE.equals(friends);
+        }
+
+        /** With {@code Friends}: is the whole reach one list nearest the centre first? */
+        public boolean nearestFirst() {
+            return Boolean.TRUE.equals(nearestFirst);
         }
 
         /** Does it reach someone other than the holder's foes (allies, owned or tamed creatures, friends)? */

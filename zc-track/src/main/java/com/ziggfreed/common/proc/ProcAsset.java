@@ -693,6 +693,7 @@ public final class ProcAsset implements JsonAssetWithMap<String, DefaultAssetMap
         @Nullable protected Boolean players;
         @Nullable protected Boolean owned;
         @Nullable protected Boolean tamed;
+        @Nullable protected Boolean friends;
 
         public static final BuilderCodec<AllyKinds> CODEC = BuilderCodec.builder(AllyKinds.class, AllyKinds::new)
                 .append(new KeyedCodec<>("Players", Codec.BOOLEAN, false), (o, v) -> o.players = v, o -> o.players)
@@ -705,9 +706,18 @@ public final class ProcAsset implements JsonAssetWithMap<String, DefaultAssetMap
                 .append(new KeyedCodec<>("Tamed", Codec.BOOLEAN, false), (o, v) -> o.tamed = v, o -> o.tamed)
                 .metadata(EditorSchema.defaultValue(false))
                 .documentation("True: a hit on any tamed creature counts (anyone's). False when unauthored.").add()
+                .append(new KeyedCodec<>("Friends", Codec.BOOLEAN, false), (o, v) -> o.friends = v, o -> o.friends)
+                .metadata(EditorSchema.defaultValue(false))
+                .documentation("True: a hit on a creature that acts for the holder or for one of their allies (a "
+                        + "pet or summon of theirs or their party's; a stranger's never) counts, by the library's "
+                        + "one friendly-creature rule. False when unauthored.").add()
                 .build();
 
         public AllyKinds() {
+        }
+
+        public boolean friends() {
+            return Boolean.TRUE.equals(friends);
         }
 
         public boolean players() {
@@ -724,7 +734,7 @@ public final class ProcAsset implements JsonAssetWithMap<String, DefaultAssetMap
 
         /** Does it count any creature's coming hit? */
         public boolean creatures() {
-            return owned() || tamed();
+            return owned() || tamed() || friends();
         }
     }
 

@@ -44,6 +44,8 @@ public final class ZigPlayersNearCondition extends Condition {
     private Integer max;
     @Nullable
     private Condition[] conditions;
+    @Nullable
+    private Boolean friends;
 
     private static final class Holder {
         static final BuilderCodec<ZigPlayersNearCondition> CODEC = BuilderCodec.builder(
@@ -66,6 +68,12 @@ public final class ZigPlayersNearCondition extends Condition {
                         (c, v) -> c.conditions = v, c -> c.conditions)
                 .documentation("Entity conditions each ally must meet to count, asked of that ally. Every ally "
                         + "counts when unauthored.")
+                .add()
+                .append(new KeyedCodec<>("Friends", Codec.BOOLEAN, false), (c, v) -> c.friends = v, c -> c.friends)
+                .metadata(EditorSchema.defaultValue(false))
+                .documentation("True: the creatures that act for the entity or for one of its allies (a pet or "
+                        + "summon of theirs or their party's) count too, asked the same Conditions. False when "
+                        + "unauthored: players alone.")
                 .add()
                 .build();
     }
@@ -91,6 +99,10 @@ public final class ZigPlayersNearCondition extends Condition {
             return lowest <= 0;
         }
         int count = Nearby.players(componentAccessor, ref, radius(), conditions, currentTime, stopAt);
+        if (Boolean.TRUE.equals(friends) && count < stopAt) {
+            count += Nearby.alliedOwnedAround(componentAccessor, ref, Nearby.positionOf(componentAccessor, ref),
+                    radius(), conditions, currentTime, stopAt - count).size();
+        }
         return ZigFoesNearCondition.inRange(count, lowest, highest);
     }
 }

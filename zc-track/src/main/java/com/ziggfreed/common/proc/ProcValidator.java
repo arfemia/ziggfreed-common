@@ -390,7 +390,7 @@ public final class ProcValidator {
             }
             if (area.mostHurtOnFoes()) {
                 out.add(Finding.warning(DOMAIN, MOST_HURT_ON_FOES, "proc '" + id + "' writes MostHurt on an Area of "
-                        + "foes, where it reads nothing (it picks among allies): add Allies, or take it out", id));
+                        + "foes, where it reads nothing (it picks among allies): add Allies or Friends, or take it out", id));
             }
         }
         ProcAction.Push push = action.push();

@@ -174,17 +174,35 @@ public final class Nearby {
     public static List<Ref<EntityStore>> hurtAlliesAround(@Nonnull ComponentAccessor<EntityStore> accessor,
             @Nonnull Ref<EntityStore> holder, @Nullable Vector3d center, double radius,
             @Nullable Condition[] conditions, @Nonnull Instant now, int limit, boolean mostHurtFirst) {
+        return hurtAlliesAround(accessor, holder, center, radius, conditions, now, limit, mostHurtFirst, false);
+    }
+
+    /**
+     * {@link #hurtAlliesAround(ComponentAccessor, Ref, Vector3d, double, Condition[], Instant, int, boolean)}, and with
+     * {@code friends} the hurt creatures that act for the holder or an ally of theirs ({@link #alliedOwnedAround}: a
+     * pet, a summon) read in the same list: a hurt creature counts exactly as a hurt player does, by its share of
+     * health left and its distance, and one at full health is left out. A creature a stranger owns is never in it.
+     */
+    @Nonnull
+    public static List<Ref<EntityStore>> hurtAlliesAround(@Nonnull ComponentAccessor<EntityStore> accessor,
+            @Nonnull Ref<EntityStore> holder, @Nullable Vector3d center, double radius,
+            @Nullable Condition[] conditions, @Nonnull Instant now, int limit, boolean mostHurtFirst,
+            boolean friends) {
         try {
             if (center == null) {
                 return List.of();
             }
             List<Hurt<Ref<EntityStore>>> found = new ArrayList<>();
-            walk(accessor, holder, Kind.ALLIES, center, radius, conditions, now, ref -> {
+            Predicate<Ref<EntityStore>> note = ref -> {
                 Vector3d there = positionOf(accessor, ref);
                 found.add(new Hurt<>(ref, there == null ? Double.MAX_VALUE : there.distanceSquared(center),
                         healthPercent(accessor, ref)));
                 return true;
-            });
+            };
+            walk(accessor, holder, Kind.ALLIES, center, radius, conditions, now, note);
+            if (friends) {
+                walk(accessor, holder, Kind.ALLIED_OWNED, center, radius, conditions, now, note);
+            }
             return capped(hurtFirst(found, mostHurtFirst), limit);
         } catch (Throwable t) {
             return List.of();

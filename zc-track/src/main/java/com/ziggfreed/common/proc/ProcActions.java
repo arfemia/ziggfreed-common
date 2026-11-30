@@ -2,6 +2,7 @@ package com.ziggfreed.common.proc;
 
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 import javax.annotation.Nonnull;
@@ -496,6 +497,26 @@ final class ProcActions {
                             ask));
                     addNew(found, Nearby.alliedOwnedAround(accessor, holder, centre, area.radius(),
                             area.conditions(), now, ask));
+                    if (area.mostHurt()) {
+                        // A heal's read: the hurt ones alone, pets as much as players, the most hurt first.
+                        found.addAll(Nearby.hurtAlliesAround(accessor, holder, centre, area.radius(),
+                                area.conditions(), now, ask, true, true));
+                    } else {
+                        // The holder's own creatures first, so a full reach never leaves them out for an ally's.
+                        found.addAll(Nearby.ownedAround(accessor, holder, centre, area.radius(), area.conditions(),
+                                now, ask));
+                        addNew(found, Nearby.alliesAround(accessor, holder, centre, area.radius(),
+                                area.conditions(), now, ask));
+                        addNew(found, Nearby.alliedOwnedAround(accessor, holder, centre, area.radius(),
+                                area.conditions(), now, ask));
+                        if (area.nearestFirst()) {
+                            // One list nearest the centre first, players and creatures together (a heal's "nearest").
+                            found.sort(Comparator.comparingDouble(one -> {
+                                Vector3d there = Nearby.positionOf(accessor, one);
+                                return there == null ? Double.MAX_VALUE : there.distanceSquared(centre);
+                            }));
+                        }
+                    }
                 }
                 if (area.allies() && !area.friends()) {
                     found.addAll(area.mostHurt()
