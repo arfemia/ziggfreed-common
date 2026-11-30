@@ -381,7 +381,9 @@ public final class DialogueTypeTable {
                         (child, parent) -> child.textArgs = parent.textArgs)
                 .documentation("The words that fill {0}, {1} in this screen's line, in order. Plain text, or "
                         + "@found:<Role>[,<Role>] (where those creatures are found, read from the spawn "
-                        + "assets), @key:<lang key>, @item:<Item_Id> or @num:<number>.").add()
+                        + "assets), @when:<Role>[,<Role>] (when they appear, \", by day\" or \", at night\", empty when their "
+                        + "rules span the day or disagree), @zone:<Zone_Id> (a zone's own name), @key:<lang key>, "
+                        + "@item:<Item_Id> or @num:<number>.").add()
                 .appendInherited(new KeyedCodec<>("Conditions", conditionsArray, false),
                         (n, v) -> n.conditions = v, n -> n.conditions,
                         (child, parent) -> child.conditions = parent.conditions)

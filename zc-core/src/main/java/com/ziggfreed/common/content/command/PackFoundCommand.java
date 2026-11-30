@@ -38,6 +38,10 @@ final class PackFoundCommand extends AbstractAsyncCommand {
                 ? PackAdminMessages.line("found.empty", named)
                 : PackAdminMessages.line("found.places", named, Msg.raw(String.join(", ", places)));
         ctx.sendMessage(line);
+        SpawnPlaceNames.Time time = SpawnPlaces.time(roles);
+        String timeWord = time.name().toLowerCase(Locale.ROOT);
+        SafeLog.info("[spawn] time " + roles + " -> " + timeWord);
+        ctx.sendMessage(PackAdminMessages.line("found.time", named, Msg.raw(timeWord)));
         // Each source named, so an owner sees why a line says what it says.
         for (SpawnPlaces.Origin origin : SpawnPlaces.origins(roles)) {
             String from = origin.source() + " " + origin.rule() + (origin.event() == null ? "" : " (event " + origin.event() + ")");

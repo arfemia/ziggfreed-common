@@ -23,6 +23,8 @@ place.wastes = the wastes
 place.volcanoes = the volcanoes
 place.jungles = the jungles
 place.warm = the warm seas
+place.temperate = the temperate seas
+place.cold = the cold seas
 place.caves = the caves
 place.sewers = the sewers
 place.mineshafts = the mineshafts
@@ -31,6 +33,11 @@ place.outlander = the Outlander lands
 # Two or three places joined. The words are the translator's to order.
 join.two = {0} and {1}
 join.three = {0}, {1} and {2}
+
+# When a creature appears, read from its spawn rules' hours and joined after a place ("in the forests, by day").
+# Said only when every rule agrees; a creature out at any hour, or whose rules disagree, reads nothing here.
+when.day = , by day
+when.night = , at night
 
 # A creature with no spawn data, or none in a place with a name above.
 none = the wild

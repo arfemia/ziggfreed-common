@@ -90,7 +90,21 @@ public final class CalendarSpawnReading implements SpawnPlaces.Source {
         if (environments.isEmpty() || weights.isEmpty()) {
             return null;
         }
-        return new SpawnPlaces.Rule(NAME, id, List.copyOf(environments), Map.copyOf(weights), event);
+        return new SpawnPlaces.Rule(NAME, id, List.copyOf(environments), Map.copyOf(weights), event, hours(body));
+    }
+
+    /** The rule's {@code DayTimeRange} as hours of the day, or null when it states none. */
+    @Nullable
+    private static double[] hours(@Nonnull JsonObject body) {
+        JsonArray range = array(body, "DayTimeRange");
+        if (range.size() < 2) {
+            return null;
+        }
+        try {
+            return new double[] { range.get(0).getAsDouble(), range.get(1).getAsDouble() };
+        } catch (RuntimeException unreadable) {
+            return null;
+        }
     }
 
     @Nonnull

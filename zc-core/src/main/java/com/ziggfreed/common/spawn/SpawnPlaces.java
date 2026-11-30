@@ -54,7 +54,18 @@ public final class SpawnPlaces {
 
     /** One spawn rule from any source: the environments it names and the weight of each role in it. */
     public record Rule(@Nonnull String source, @Nonnull String name, @Nonnull List<String> environments,
-            @Nonnull Map<String, Double> weights, @Nullable String event) {
+            @Nonnull Map<String, Double> weights, @Nullable String event, @Nullable double[] hours) {
+
+        /** A rule that states no hours (the whole day). */
+        public Rule(@Nonnull String source, @Nonnull String name, @Nonnull List<String> environments,
+                @Nonnull Map<String, Double> weights, @Nullable String event) {
+            this(source, name, environments, weights, event, null);
+        }
+    }
+
+    /** What a build reads: each role's places, and the time every rule naming it keeps it to. */
+    private record Reading(@Nonnull Map<String, List<Seen>> places,
+            @Nonnull Map<String, List<SpawnPlaceNames.Time>> times) {
     }
 
     /** A place a module reads spawn rules from; {@link #rules} may throw when its store is not up yet (read again). */
@@ -82,7 +93,7 @@ public final class SpawnPlaces {
     /** The no-place line's authored key (a pack's lang file may reword it). */
     private static final String NONE_KEY = "found.none";
 
-    private static final ReadingCache<Map<String, List<Seen>>> CACHE = new ReadingCache<>();
+    private static final ReadingCache<Reading> CACHE = new ReadingCache<>();
 
     private static final List<Source> SOURCES = new CopyOnWriteArrayList<>();
 
@@ -128,7 +139,7 @@ public final class SpawnPlaces {
     public static List<Origin> origins(@Nonnull List<String> roles) {
         // One entry per role, place and rule: several environments of one rule that read as one place add up.
         Map<String, Origin> out = new LinkedHashMap<>();
-        Map<String, List<Seen>> all = snapshot();
+        Map<String, List<Seen>> all = snapshot().places();
         for (String role : roles) {
             for (Map.Entry<String, List<Seen>> named : matching(all, role)) {
                 for (Seen seen : named.getValue()) {
@@ -153,10 +164,9 @@ public final class SpawnPlaces {
      * comes before it ({@code Scarak*} is the whole Scarak family, as a bounty's {@code Scarak} target counts it).
      */
     @Nonnull
-    private static List<Map.Entry<String, List<Seen>>> matching(@Nonnull Map<String, List<Seen>> all,
-            @Nonnull String role) {
+    private static <V> List<Map.Entry<String, V>> matching(@Nonnull Map<String, V> all, @Nonnull String role) {
         String wanted = role.toLowerCase(Locale.ROOT);
-        List<Map.Entry<String, List<Seen>>> out = new ArrayList<>();
+        List<Map.Entry<String, V>> out = new ArrayList<>();
         if (wanted.endsWith("*")) {
             String prefix = wanted.substring(0, wanted.length() - 1);
             all.entrySet().stream().filter(e -> e.getKey().startsWith(prefix))
@@ -178,6 +188,33 @@ public final class SpawnPlaces {
             weight.merge(origin.place(), origin.share(), Double::sum);
         }
         return SpawnPlaceNames.ranked(weight, SpawnPlaceNames.CAP);
+    }
+
+    /**
+     * When {@code roles} appear, read from the {@code DayTimeRange} of every spawn rule that names them (the world and
+     * beacon spawns, and any source's rules): day or night only when every rule agrees, else {@code ANY}.
+     */
+    @Nonnull
+    public static SpawnPlaceNames.Time time(@Nonnull List<String> roles) {
+        Map<String, List<SpawnPlaceNames.Time>> all = snapshot().times();
+        List<SpawnPlaceNames.Time> seen = new ArrayList<>();
+        for (String role : roles) {
+            for (Map.Entry<String, List<SpawnPlaceNames.Time>> named : matching(all, role)) {
+                seen.addAll(named.getValue());
+            }
+        }
+        return SpawnPlaceNames.agreed(seen);
+    }
+
+    /**
+     * The sentence part for when {@code roles} appear, to follow a place: {@code ", by day"} or {@code ", at night"}
+     * (the {@code found.when.*} keys), and an empty text when their rules span the whole day or disagree.
+     */
+    @Nonnull
+    public static Message whenMessage(@Nonnull List<String> roles) {
+        SpawnPlaceNames.Time time = time(roles);
+        return time == SpawnPlaceNames.Time.ANY ? Message.raw("")
+                : ContentKeys.tr(SpawnPlaceNames.WHEN_KEY + time.name().toLowerCase(Locale.ROOT));
     }
 
     /** The sentence part for {@code roles} ({@code "the plains and the glaciers"}), or the {@code found.none} line. */
@@ -203,7 +240,7 @@ public final class SpawnPlaces {
     }
 
     @Nonnull
-    private static Map<String, List<Seen>> snapshot() {
+    private static Reading snapshot() {
         RuntimeException last = null;
         for (int attempt = 0; attempt < 4; attempt++) {
             try {
@@ -214,11 +251,11 @@ public final class SpawnPlaces {
             }
         }
         SafeLog.warn("[spawn] could not read the spawn assets: " + (last == null ? "" : last.getMessage()));
-        return Map.of();
+        return new Reading(Map.of(), Map.of());
     }
 
     @Nonnull
-    private static Map<String, List<Seen>> build() {
+    private static Reading build() {
         List<Rule> rules = new ArrayList<>();
         readNative("world spawns", new ArrayList<NPCSpawn>(WorldNPCSpawn.getAssetMap().getAssetMap().values()), rules);
         readNative("beacon spawns", new ArrayList<NPCSpawn>(BeaconNPCSpawn.getAssetMap().getAssetMap().values()), rules);
@@ -237,12 +274,15 @@ public final class SpawnPlaces {
             }
         }
         Map<String, List<Seen>> out = new HashMap<>();
+        Map<String, List<SpawnPlaceNames.Time>> times = new HashMap<>();
         for (Rule rule : rules) {
-            fold(rule, out);
+            fold(rule, out, times);
         }
         Map<String, List<Seen>> frozen = new HashMap<>();
         out.forEach((role, seen) -> frozen.put(role, List.copyOf(seen)));
-        return Map.copyOf(frozen);
+        Map<String, List<SpawnPlaceNames.Time>> frozenTimes = new HashMap<>();
+        times.forEach((role, seen) -> frozenTimes.put(role, List.copyOf(seen)));
+        return new Reading(Map.copyOf(frozen), Map.copyOf(frozenTimes));
     }
 
     private static void readNative(@Nonnull String source, @Nonnull Collection<NPCSpawn> spawns,
@@ -259,12 +299,17 @@ public final class SpawnPlaces {
                     weights.merge(npc.getId(), (double) npc.getWeight(), Double::sum);
                 }
             }
-            into.add(new Rule(source, spawn.getId(), List.of(environments), weights, null));
+            double[] range = spawn.getDayTimeRange();
+            // The engine keeps the hours as a share of the day (a file's 6 to 18 is held as 0.25 to 0.75).
+            double[] hours = range == null || range.length < 2 ? null
+                    : new double[] { range[0] * NPCSpawn.HOURS_PER_DAY, range[1] * NPCSpawn.HOURS_PER_DAY };
+            into.add(new Rule(source, spawn.getId(), List.of(environments), weights, null, hours));
         }
     }
 
     /** Each role's weight taken as its share of its own rule. */
-    private static void fold(@Nonnull Rule rule, @Nonnull Map<String, List<Seen>> into) {
+    private static void fold(@Nonnull Rule rule, @Nonnull Map<String, List<Seen>> into,
+            @Nonnull Map<String, List<SpawnPlaceNames.Time>> times) {
         double total = 0;
         for (double weight : rule.weights().values()) {
             total += weight;
@@ -272,7 +317,10 @@ public final class SpawnPlaces {
         if (total <= 0) {
             return;
         }
+        SpawnPlaceNames.Time time = rule.hours() == null || rule.hours().length < 2 ? SpawnPlaceNames.Time.ANY
+                : SpawnPlaceNames.classify(rule.hours()[0], rule.hours()[1]);
         for (Map.Entry<String, Double> npc : rule.weights().entrySet()) {
+            times.computeIfAbsent(npc.getKey().toLowerCase(Locale.ROOT), k -> new ArrayList<>()).add(time);
             List<Seen> list = into.computeIfAbsent(npc.getKey().toLowerCase(Locale.ROOT), k -> new ArrayList<>());
             for (String environment : rule.environments()) {
                 List<String> chain = SpawnPlaceNames.chain(environment);

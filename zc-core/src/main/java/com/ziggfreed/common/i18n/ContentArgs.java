@@ -25,6 +25,14 @@ import com.ziggfreed.common.text.ContentTextAsset;
  *   <li>{@value #FOUND}{@code <role>[,<role>...]}: where those creatures are found, read from their spawn assets and
  *       nested as a {@link Message}: {@code "@found:Wolf_Black,Wolf_White"} ("the mountains, the plains and the glaciers");
  *       a role ending in {@code *} names every role that starts with the rest ({@code "@found:Scarak*"});</li>
+ *   <li>{@value #WHEN}{@code <role>[,<role>...]}: when those creatures appear, read from the {@code DayTimeRange} of
+ *       every spawn rule that names them and nested as a {@link Message} that follows a place
+ *       ({@code ", by day"}, {@code ", at night"}); it is empty when their rules span the whole day or disagree, so
+ *       write it right after the place: {@code "in {0}{1}"} with {@code ["@found:Wolf", "@when:Wolf"]};</li>
+ *   <li>{@value #ZONE}{@code <zone id>}: the zone's own name, as the game names it ({@link NativeNames#zoneNameMsg}:
+ *       its {@code map.zone} key, else its {@code map.region} key), nested the same way:
+ *       {@code "@zone:Emerald_Wilds"} reads "Emerald Wilds" in the reader's language, so a line that names a zone
+ *       never types the name;</li>
  *   <li>{@value #NUM}{@code <number>}: a number bound as a typed param, so the reader's client formats it (a
  *       {@code {0, number}} slot): {@code "@num:5"}, {@code "@num:0.6"}; text that reads as no number stays the
  *       literal it was written as.</li>
@@ -51,6 +59,16 @@ public final class ContentArgs {
      */
     public static final String FOUND = "@found:";
 
+    /**
+     * What starts an argument that reads as a zone's own name: {@code "@zone:Howling_Sands"} is the game's own
+     * {@code map.zone.Howling_Sands} line (a zone with no such key reads as its prettified id), nested as a
+     * {@link Message}.
+     */
+    public static final String ZONE = "@zone:";
+
+    /** What starts an argument that reads as when creatures appear; the roles are named as {@link #FOUND} names them. */
+    public static final String WHEN = "@when:";
+
     private ContentArgs() {
     }
 
@@ -59,7 +77,7 @@ public final class ContentArgs {
      * rather than freeze the answer at the moment its content loaded (spawn assets load and reload on their own).
      */
     public static boolean isLive(@Nullable String arg) {
-        return arg != null && arg.startsWith(FOUND);
+        return arg != null && (arg.startsWith(FOUND) || arg.startsWith(WHEN));
     }
 
     /**
@@ -79,6 +97,12 @@ public final class ContentArgs {
         }
         if (arg.startsWith(FOUND) && arg.length() > FOUND.length()) {
             return SpawnPlaces.message(SpawnPlaceNames.roles(arg.substring(FOUND.length())));
+        }
+        if (arg.startsWith(WHEN) && arg.length() > WHEN.length()) {
+            return SpawnPlaces.whenMessage(SpawnPlaceNames.roles(arg.substring(WHEN.length())));
+        }
+        if (arg.startsWith(ZONE) && arg.length() > ZONE.length()) {
+            return NativeNames.zoneNameMsg(arg.substring(ZONE.length()).trim());
         }
         if (arg.startsWith(NUM) && arg.length() > NUM.length()) {
             return number(arg.substring(NUM.length()).trim());

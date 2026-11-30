@@ -1,6 +1,7 @@
 package com.ziggfreed.common.spawn;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
@@ -27,6 +28,9 @@ public final class SpawnPlaceNames {
 
     /** The lang key family a place word resolves under ({@code found.place.plains}). */
     public static final String PLACE_KEY = "found.place.";
+
+    /** The lang key family a time reads under ({@code found.when.day}, {@code found.when.night}). */
+    public static final String WHEN_KEY = "found.when.";
 
     private SpawnPlaceNames() {
     }
@@ -85,6 +89,50 @@ public final class SpawnPlaceNames {
             out.add(entry.getKey());
         }
         return out;
+    }
+
+    /** When a creature's spawn rules let it appear, as far as their hours honestly say. */
+    public enum Time {
+        /** The rules span the whole day, or name no hours, or disagree: nothing is said. */
+        ANY,
+        /** Every rule keeps it to the daylight hours. */
+        DAY,
+        /** Every rule keeps it to the night hours. */
+        NIGHT
+    }
+
+    /** A rule keeping a creature to this many hours of the day or more is read as the whole day. */
+    private static final double WHOLE_DAY_HOURS = 16;
+
+    /**
+     * What one rule's {@code DayTimeRange} (hours of a 24-hour day; a range that wraps midnight has {@code from}
+     * above {@code to}) says: its middle hour decides day (6 to 18) or night, and a range of 16 hours or more, or none
+     * at all, says nothing.
+     */
+    @Nonnull
+    public static Time classify(@Nullable Double from, @Nullable Double to) {
+        if (from == null || to == null) {
+            return Time.ANY;
+        }
+        double span = to >= from ? to - from : to + 24 - from;
+        if (span <= 0 || span >= WHOLE_DAY_HOURS) {
+            return Time.ANY;
+        }
+        double middle = (from + span / 2) % 24;
+        return middle >= 6 && middle < 18 ? Time.DAY : Time.NIGHT;
+    }
+
+    /** The one time every reading in {@code times} agrees on, else {@link Time#ANY} (also for none at all). */
+    @Nonnull
+    public static Time agreed(@Nonnull Collection<Time> times) {
+        Time out = null;
+        for (Time time : times) {
+            if (time == Time.ANY || (out != null && out != time)) {
+                return Time.ANY;
+            }
+            out = time;
+        }
+        return out == null ? Time.ANY : out;
     }
 
     /** The role ids of an authored list ({@code Wolf_Black,Wolf_White}): trimmed, blanks dropped, in order, no repeat. */

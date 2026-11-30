@@ -51,4 +51,33 @@ class SpawnPlaceNamesTest {
         assertFalse(ContentArgs.isLive(null));
         assertNull(ContentArgs.nested("@found:"));
     }
+
+    @Test
+    void whenAndZoneTokens_areWordsOfTheSharedGrammar() {
+        assertTrue(ContentArgs.isLive("@when:Wolf_Black"));
+        assertNull(ContentArgs.nested("@when:"));
+        assertNull(ContentArgs.nested("@zone:"));
+        // A zone word is answered by the shared grammar itself, so a consumer's lookup never sees it as a literal.
+        assertTrue(ContentArgs.nested("@zone:Emerald_Wilds") != null);
+    }
+
+    @Test
+    void classify_readsTheHoursAFileStates_andSaysNothingElse() {
+        assertEquals(SpawnPlaceNames.Time.DAY, SpawnPlaceNames.classify(6.0, 18.0));
+        assertEquals(SpawnPlaceNames.Time.NIGHT, SpawnPlaceNames.classify(19.0, 5.0));
+        assertEquals(SpawnPlaceNames.Time.ANY, SpawnPlaceNames.classify(0.0, 24.0));
+        assertEquals(SpawnPlaceNames.Time.ANY, SpawnPlaceNames.classify(6.0, 24.0));
+        assertEquals(SpawnPlaceNames.Time.ANY, SpawnPlaceNames.classify(null, null));
+    }
+
+    @Test
+    void agreed_isSaidOnlyWhenEveryRuleAgrees() {
+        assertEquals(SpawnPlaceNames.Time.NIGHT,
+                SpawnPlaceNames.agreed(List.of(SpawnPlaceNames.Time.NIGHT, SpawnPlaceNames.Time.NIGHT)));
+        assertEquals(SpawnPlaceNames.Time.ANY,
+                SpawnPlaceNames.agreed(List.of(SpawnPlaceNames.Time.NIGHT, SpawnPlaceNames.Time.ANY)));
+        assertEquals(SpawnPlaceNames.Time.ANY,
+                SpawnPlaceNames.agreed(List.of(SpawnPlaceNames.Time.NIGHT, SpawnPlaceNames.Time.DAY)));
+        assertEquals(SpawnPlaceNames.Time.ANY, SpawnPlaceNames.agreed(List.of()));
+    }
 }
