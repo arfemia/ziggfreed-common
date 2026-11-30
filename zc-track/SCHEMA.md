@@ -1454,7 +1454,8 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 
 | Key | Type | Default | Documentation |
 |---|---|---|---|
-| `Benches` | array of `string` | `null` | The processing benches whose recipes the held stack runs through, by the bench id their recipes name (Furnace, Campfire), any case, the first that has a recipe for it winning. Nothing processed when unauthored. |
+| `Benches` | array of `string` | `null` | The benches whose recipes the held stack runs through, by the bench id their recipes name (Furnace, Campfire, Builders), any case, the first that has a recipe for it winning. Nothing processed when unauthored. |
+| `Categories` | array of `string` | `null` | Only a recipe in one of these categories of its bench counts (a builder's bench's WoodPlanks), any case. Every recipe of the bench counts when unauthored. |
 | `Batches` | `integer` | `null` | How many times the recipe runs at most, as the stack holds inputs for (never past 64). 1 when unauthored. |
 
 <a id="field-procasset-actions-item-rerollbonus"></a>

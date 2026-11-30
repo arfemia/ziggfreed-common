@@ -45,6 +45,7 @@ final class ProcMoments implements MomentListener {
     static final String KILL_KIND = "KILL_ENTITY";
     static final String BREAK_KIND = "BREAK_BLOCK";
     static final String HARVEST_KIND = "PICKUP_ITEM";
+    static final String PLACE_KIND = "PLACE_BLOCK";
     static final String CONSUME_KIND = "CONSUME_ITEM";
 
     /**
@@ -76,6 +77,10 @@ final class ProcMoments implements MomentListener {
             if (Procs.listens(ProcTrigger.BLOCK_BREAK)) {
                 answering(moment, () -> fire(moment, ProcTrigger.BLOCK_BREAK, null, null,
                         Math.max(1L, moment.amount()), moment.target(), moment.target(), spotOf(moment)));
+            }
+        } else if (PLACE_KIND.equalsIgnoreCase(kind)) {
+            if (Procs.listens(ProcTrigger.BLOCK_PLACE)) {
+                fire(moment, ProcTrigger.BLOCK_PLACE, null, null, 1.0, null, moment.target(), spotOf(moment));
             }
         } else if (HARVEST_KIND.equalsIgnoreCase(kind)) {
             if (Procs.listens(ProcTrigger.HARVEST)) {

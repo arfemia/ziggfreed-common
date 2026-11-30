@@ -10,7 +10,6 @@ import javax.annotation.Nullable;
 import com.hypixel.hytale.component.ComponentAccessor;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.protocol.BenchRequirement;
-import com.hypixel.hytale.protocol.BenchType;
 import com.hypixel.hytale.protocol.ItemResourceType;
 import com.hypixel.hytale.server.core.asset.type.item.config.CraftingRecipe;
 import com.hypixel.hytale.server.core.asset.type.item.config.Item;
@@ -28,7 +27,7 @@ import com.ziggfreed.common.util.SafeLog;
  * In-hand processing: the stack in the active hotbar slot run through a processing bench's own recipe as if it sat in
  * that bench (an ore smelted as a furnace smelts it, raw food cooked as a campfire cooks it), read straight off the
  * game's recipes, never a list of ours, so a pack's own furnace recipe counts unasked: a recipe counts when its
- * {@code BenchRequirement} names one of the benches asked (by id, any case, a {@code Processing} bench) and it takes one
+ * {@code BenchRequirement} names one of the benches asked (by id, any case, of any bench type) and it takes one
  * input the held item meets, by its item id or by one of its resource types. The input is taken from the held stack
  * and the output handed over through the library's one hand-over ({@code LootRewardKinds.handToPlayer}: where their
  * pickup settings send it, the rest at their feet). No time is waited. World thread, outside any system's tick.
@@ -49,6 +48,15 @@ public final class HeldProcessing {
      */
     public static int process(@Nonnull ComponentAccessor<EntityStore> accessor, @Nonnull Ref<EntityStore> holder,
             @Nonnull List<String> benches, int batches) {
+        return process(accessor, holder, benches, List.of(), batches);
+    }
+
+    /**
+     * As {@link #process(ComponentAccessor, Ref, List, int)}, counting only a recipe that sits in one of
+     * {@code categories} of its bench (a builder's bench's WoodPlanks); no category asked counts every recipe.
+     */
+    public static int process(@Nonnull ComponentAccessor<EntityStore> accessor, @Nonnull Ref<EntityStore> holder,
+            @Nonnull List<String> benches, @Nonnull List<String> categories, int batches) {
         try {
             InventoryComponent.Hotbar hotbar = accessor.getComponent(holder,
                     InventoryComponent.Hotbar.getComponentType());
@@ -56,7 +64,7 @@ public final class HeldProcessing {
             if (held == null || held.isEmpty() || benches.isEmpty()) {
                 return 0;
             }
-            CraftingRecipe recipe = recipeFor(held.getItemId(), benches);
+            CraftingRecipe recipe = recipeFor(held.getItemId(), benches, categories);
             MaterialQuantity input = recipe == null ? null : recipe.getInput()[0];
             MaterialQuantity output = recipe == null ? null : recipe.getPrimaryOutput();
             if (input == null || output == null || output.getItemId() == null) {
@@ -85,19 +93,26 @@ public final class HeldProcessing {
     }
 
     /**
-     * The first loaded recipe of one of {@code benches} (a {@code Processing} bench requirement of that id, any case)
+     * The first loaded recipe of one of {@code benches} (a bench requirement of that id, any case, of any bench type)
      * whose one input {@code itemId} meets, or null. Read fresh off the recipe store each time, so a recipe a pack adds
      * or an owner changes counts at once.
      */
     @Nullable
     public static CraftingRecipe recipeFor(@Nullable String itemId, @Nonnull List<String> benches) {
+        return recipeFor(itemId, benches, List.of());
+    }
+
+    /** As {@link #recipeFor(String, List)}, counting only a recipe in one of {@code categories} (none: every one). */
+    @Nullable
+    public static CraftingRecipe recipeFor(@Nullable String itemId, @Nonnull List<String> benches,
+            @Nonnull List<String> categories) {
         if (itemId == null) {
             return null;
         }
         Item item = Item.getAssetMap().getAsset(itemId);
         for (CraftingRecipe recipe : CraftingRecipe.getAssetMap().getAssetMap().values()) {
             MaterialQuantity[] inputs = recipe == null ? null : recipe.getInput();
-            if (inputs == null || inputs.length != 1 || inputs[0] == null || !atBench(recipe, benches)) {
+            if (inputs == null || inputs.length != 1 || inputs[0] == null || !atBench(recipe, benches, categories)) {
                 continue;
             }
             if (meets(inputs[0], itemId, item)) {
@@ -107,17 +122,35 @@ public final class HeldProcessing {
         return null;
     }
 
-    private static boolean atBench(@Nonnull CraftingRecipe recipe, @Nonnull List<String> benches) {
+    private static boolean atBench(@Nonnull CraftingRecipe recipe, @Nonnull List<String> benches,
+            @Nonnull List<String> categories) {
         BenchRequirement[] needs = recipe.getBenchRequirement();
         if (needs == null) {
             return false;
         }
         for (BenchRequirement need : needs) {
-            if (need == null || need.id == null || need.type != BenchType.Processing) {
+            if (need == null || need.id == null || !inCategory(need, categories)) {
                 continue;
             }
             for (String bench : benches) {
                 if (bench != null && bench.trim().equalsIgnoreCase(need.id)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static boolean inCategory(@Nonnull BenchRequirement need, @Nonnull List<String> categories) {
+        if (categories.isEmpty()) {
+            return true;
+        }
+        if (need.categories == null) {
+            return false;
+        }
+        for (String have : need.categories) {
+            for (String want : categories) {
+                if (have != null && want != null && have.equalsIgnoreCase(want.trim())) {
                     return true;
                 }
             }

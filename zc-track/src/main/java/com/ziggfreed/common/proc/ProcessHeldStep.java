@@ -16,7 +16,7 @@ import com.ziggfreed.common.asset.EditorSchema;
 import com.ziggfreed.common.world.process.HeldProcessing;
 
 /**
- * A proc's {@code ProcessHeld} action: the stack in the holder's hand run through a processing bench's own recipe as
+ * A proc's {@code ProcessHeld} action: the stack in the holder's hand run through a bench's own recipe as
  * if it sat in that bench (zc-world's {@link HeldProcessing}: the game's recipes, never a list), as a world task after
  * the moment. With a HandUse proc it is a smelt or a cook in the hand.
  *
@@ -27,15 +27,20 @@ import com.ziggfreed.common.world.process.HeldProcessing;
 public final class ProcessHeldStep {
 
     @Nullable protected String[] benches;
+    @Nullable protected String[] categories;
     @Nullable protected Integer batches;
 
     public static final BuilderCodec<ProcessHeldStep> CODEC = BuilderCodec.builder(ProcessHeldStep.class,
                     ProcessHeldStep::new)
             .appendInherited(new KeyedCodec<>("Benches", Codec.STRING_ARRAY, false),
                     (o, v) -> o.benches = v, o -> o.benches, (o, p) -> o.benches = p.benches)
-            .documentation("The processing benches whose recipes the held stack runs through, by the bench id their "
-                    + "recipes name (Furnace, Campfire), any case, the first that has a recipe for it winning. Nothing "
+            .documentation("The benches whose recipes the held stack runs through, by the bench id their "
+                    + "recipes name (Furnace, Campfire, Builders), any case, the first that has a recipe for it winning. Nothing "
                     + "processed when unauthored.").add()
+            .appendInherited(new KeyedCodec<>("Categories", Codec.STRING_ARRAY, false),
+                    (o, v) -> o.categories = v, o -> o.categories, (o, p) -> o.categories = p.categories)
+            .documentation("Only a recipe in one of these categories of its bench counts (a builder's bench's "
+                    + "WoodPlanks), any case. Every recipe of the bench counts when unauthored.").add()
             .appendInherited(new KeyedCodec<>("Batches", Codec.INTEGER, false),
                     (o, v) -> o.batches = v, o -> o.batches, (o, p) -> o.batches = p.batches)
             .metadata(EditorSchema.defaultValue(1))
@@ -51,6 +56,11 @@ public final class ProcessHeldStep {
         return benches == null ? List.of() : Arrays.asList(benches);
     }
 
+    @Nonnull
+    public List<String> categories() {
+        return categories == null ? List.of() : Arrays.asList(categories);
+    }
+
     public int batches() {
         return batches == null ? 1 : Math.max(1, Math.min(HeldProcessing.MAX_BATCHES, batches));
     }
@@ -62,11 +72,12 @@ public final class ProcessHeldStep {
         if (world == null || names.isEmpty()) {
             return;
         }
+        List<String> categories = step.categories();
         int times = step.batches();
         // The stack and the bag change outside any system's tick.
         world.execute(() -> {
             if (holder.isValid()) {
-                HeldProcessing.process(world.getEntityStore().getStore(), holder, names, times);
+                HeldProcessing.process(world.getEntityStore().getStore(), holder, names, categories, times);
             }
         });
     }

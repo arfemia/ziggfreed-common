@@ -32,6 +32,8 @@ public enum ProcTrigger {
             + "from their input once it got past its opening (it finished, or still runs half a second on)",
             false, false),
     BLOCK_BREAK("BlockBreak", "A block the holder broke (zc's BREAK_BLOCK moment)", false, false),
+    BLOCK_PLACE("BlockPlace", "A block the holder placed (zc's PLACE_BLOCK moment: Match names the item placed, its "
+            + "place the block's)", false, false),
     HARVEST("Harvest", "Something the holder harvested (zc's PICKUP_ITEM moment)", false, false),
     DODGED("Dodged", "A foe's hit that came to nothing because the holder's dodge made them invulnerable",
             true, true),
