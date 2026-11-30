@@ -8,6 +8,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
+import com.ziggfreed.common.track.TrackEpoch;
 import com.ziggfreed.common.track.curve.TrackCurves;
 
 /**
@@ -63,23 +64,31 @@ public final class TrackCurveConfig extends AbstractKeyedAssetConfig<TrackCurveA
      * entry of the owner file inherits them. Drops every tabulated curve. Any thread.
      */
     public synchronized void ownerWord(@Nonnull String owner, @Nonnull Map<String, TrackCurveAsset> curves) {
-        fromConsumers = ownerWords.provide(owner, curves);
-        super.mergeOwnerLayer(union());
-        TrackCurves.invalidate();
+        TrackEpoch.fold(() -> {
+            fromConsumers = ownerWords.provide(owner, curves);
+            super.mergeOwnerLayer(union());
+            TrackCurves.invalidate();
+        });
     }
 
+    // Each layer change lands inside TrackEpoch.fold: a curve decides whether a track is usable, so a write reading a
+    // track while one lands never takes the fold for one it was caught up for (TrackCatchUps).
     @Override
     public synchronized void loadDefaults(@Nonnull Map<String, TrackCurveAsset> jarDefaults) {
-        super.loadDefaults(jarDefaults);
-        rereadWords();
-        TrackCurves.invalidate();
+        TrackEpoch.fold(() -> {
+            super.loadDefaults(jarDefaults);
+            rereadWords();
+            TrackCurves.invalidate();
+        });
     }
 
     @Override
     public synchronized void mergePackLayer(@Nonnull Map<String, TrackCurveAsset> layer) {
-        super.mergePackLayer(layer);
-        rereadWords();
-        TrackCurves.invalidate();
+        TrackEpoch.fold(() -> {
+            super.mergePackLayer(layer);
+            rereadWords();
+            TrackCurves.invalidate();
+        });
     }
 
     /** The consumers' words read over the layers under the owner's again, since they inherit from them. */
@@ -98,9 +107,11 @@ public final class TrackCurveConfig extends AbstractKeyedAssetConfig<TrackCurveA
                 file.put(id.trim().toLowerCase(Locale.ROOT), curve);
             }
         });
-        fromFile = Map.copyOf(file);
-        super.mergeOwnerLayer(union());
-        TrackCurves.invalidate();
+        TrackEpoch.fold(() -> {
+            fromFile = Map.copyOf(file);
+            super.mergeOwnerLayer(union());
+            TrackCurves.invalidate();
+        });
     }
 
     /**

@@ -27,6 +27,7 @@ import com.hypixel.hytale.assetstore.map.DefaultAssetMap;
 import com.hypixel.hytale.codec.util.RawJsonReader;
 import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
 import com.ziggfreed.common.progress.gate.GateEpochs;
+import com.ziggfreed.common.track.TrackEpoch;
 import com.ziggfreed.common.track.gain.GainPlans;
 import com.ziggfreed.common.track.gain.TrackGainStatTypes;
 import com.ziggfreed.common.track.pick.TrackPicks;
@@ -380,26 +381,31 @@ public final class TrackConfig extends AbstractKeyedAssetConfig<TrackAsset> {
     // the gate server epoch moves, so no verdict kept over them outlives it. It may also change a track's gain
     // factors or switch off a track a source pays or a pick sits on, so every compiled gain plan, the source index
     // and the folded picks go too (the picks' fold rebuilds every online player's grants). The defaults layer (what
-    // modules provide) moves them the same way.
+    // modules provide) moves them the same way. Each layer change lands inside TrackEpoch.fold, so a write reading a
+    // track while it lands never takes the fold for one it was caught up for (TrackCatchUps).
     @Override
     public synchronized void loadDefaults(@Nonnull Map<String, TrackAsset> jarDefaults) {
-        super.loadDefaults(jarDefaults);
-        refolded = Map.of(); // decoded over the layers just replaced: the next owner read refolds them
+        TrackEpoch.fold(() -> {
+            super.loadDefaults(jarDefaults);
+            refolded = Map.of(); // decoded over the layers just replaced: the next owner read refolds them
+        });
         folded();
     }
 
     @Override
     public synchronized void mergePackLayer(@Nonnull Map<String, TrackAsset> layer) {
-        super.mergePackLayer(layer);
-        refolded = Map.of(); // decoded over the layers just replaced: the next owner read refolds them
-        packsLanded = true;
+        TrackEpoch.fold(() -> {
+            super.mergePackLayer(layer);
+            refolded = Map.of(); // decoded over the layers just replaced: the next owner read refolds them
+            packsLanded = true;
+        });
         folded();
     }
 
     /** The owner file's layer ({@link TrackOwnerLayers}), with every consumer's Cap word under it id by id. */
     @Override
     public synchronized void mergeOwnerLayer(@Nonnull Map<String, TrackAsset> layer) {
-        super.mergeOwnerLayer(withCapWords(layer));
+        TrackEpoch.fold(() -> super.mergeOwnerLayer(withCapWords(layer)));
         folded();
     }
 

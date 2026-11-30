@@ -415,7 +415,9 @@ public final class TrackService {
     @Nonnull
     private static Result add(@Nonnull TrackKey key, double amount, @Nonnull String source, boolean explain,
             boolean exact) {
-        TrackDef def = def(key.track());
+        // The track and the fold epoch in one snapshot, every consumer's catch-up run at that epoch first.
+        TrackEpoch.Read<TrackDef> at = TrackCatchUps.caughtUp(key);
+        TrackDef def = at.state();
         if (def == null) {
             return Result.of(Status.UNKNOWN);
         }
@@ -457,7 +459,7 @@ public final class TrackService {
         if (after.equals(before)) {
             return Result.of(Status.UNCHANGED).explained(explain ? breakdown(call, landed, before, after) : null);
         }
-        Result result = commit(store, key, def, before, after, source, ref, amount);
+        Result result = commit(store, key, def, before, after, source, ref, amount, at.epoch());
         return result.explained(explain ? breakdown(call, landed, before, after) : null);
     }
 
@@ -514,7 +516,8 @@ public final class TrackService {
      */
     @Nonnull
     public static Result set(@Nonnull TrackKey key, long value, double fraction, @Nonnull String source) {
-        TrackDef def = def(key.track());
+        TrackEpoch.Read<TrackDef> at = TrackCatchUps.caughtUp(key);
+        TrackDef def = at.state();
         if (def == null) {
             return Result.of(Status.UNKNOWN);
         }
@@ -535,7 +538,8 @@ public final class TrackService {
         if (after.equals(before)) {
             return Result.of(Status.UNCHANGED);
         }
-        return commit(store, key, def, before, after, source, liveRef(key), (double) (held - before.value()));
+        return commit(store, key, def, before, after, source, liveRef(key), (double) (held - before.value()),
+                at.epoch());
     }
 
     @Nonnull
@@ -561,7 +565,8 @@ public final class TrackService {
      */
     @Nonnull
     public static Result prestige(@Nonnull TrackKey key, @Nonnull String source) {
-        TrackDef def = def(key.track());
+        TrackEpoch.Read<TrackDef> at = TrackCatchUps.caughtUp(key);
+        TrackDef def = at.state();
         if (def == null) {
             return Result.of(Status.UNKNOWN);
         }
@@ -582,7 +587,7 @@ public final class TrackService {
         TrackRecord after = before.withBest(def.best(before)).withValue(def.start(), 0.0).withPrestige(done + 1)
                 .withPrestigedFrom(Math.max(before.prestigedFrom(), before.value()))
                 .withPicks(before.picks().afterPrestige(def.prestigeBuild(), PickService.keptThroughPrestige(def)));
-        Result result = commit(store, key, def, before, after, source, liveRef(key), Double.NaN);
+        Result result = commit(store, key, def, before, after, source, liveRef(key), Double.NaN, at.epoch());
         UUID playerId = key.playerId();
         if (result.moved() && playerId != null && key.isDefault()) {
             PickService.prestiged(playerId, def, !after.picks().equals(before.picks()));
@@ -871,12 +876,13 @@ public final class TrackService {
     /**
      * Keep a move and announce it: the move itself first, and, when a reading moved, the mirror and the epoch, so
      * the unlock pass after it reads the new climb (a reward gated on this track's own level sees the level that
-     * pays it); then the Claims it owes, marks saved before Claims; the event always.
+     * pays it); then the Claims it owes, marks saved before Claims; the event always, carrying {@code epoch}, the fold
+     * epoch the write read its track under ({@link TrackCatchUps#caughtUp}).
      */
     @Nonnull
     private static Result commit(@Nonnull TrackStore store, @Nonnull TrackKey key, @Nonnull TrackDef def,
             @Nonnull TrackRecord before, @Nonnull TrackRecord after, @Nonnull String source,
-            @Nullable Ref<EntityStore> ref, double asked) {
+            @Nullable Ref<EntityStore> ref, double asked, long epoch) {
         UUID playerId = key.playerId();
         if (!store.put(key, after)) {
             return Result.of(Status.NOT_LIVE);
@@ -911,7 +917,7 @@ public final class TrackService {
         }
         TrackChange change = claims == 0 && kept == after ? moved
                 : new TrackChange(key, def, before, kept, source, claims);
-        TrackEvents.fireChanged(change, asked);
+        TrackEvents.fireChanged(change, asked, epoch);
         return new Result(Status.CHANGED, change, null);
     }
 

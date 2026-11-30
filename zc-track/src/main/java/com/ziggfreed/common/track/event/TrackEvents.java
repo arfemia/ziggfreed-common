@@ -8,6 +8,7 @@ import javax.annotation.Nullable;
 
 import com.ziggfreed.common.event.NativeEventSeam;
 import com.ziggfreed.common.track.TrackChange;
+import com.ziggfreed.common.track.TrackEpoch;
 import com.ziggfreed.common.track.boost.BoostRun;
 
 /**
@@ -28,7 +29,15 @@ public final class TrackEvents {
 
     /** {@link #fireChanged(TrackChange)}, saying what the write asked for ({@code ZigTrackChangedEvent.asked}). */
     public static void fireChanged(@Nonnull TrackChange change, double asked) {
-        SEAM.fire("ZigTrackChanged", ZigTrackChangedEvent.class, () -> ZigTrackChangedEvent.of(change, asked));
+        fireChanged(change, asked, TrackEpoch.UNSETTLED);
+    }
+
+    /**
+     * {@link #fireChanged(TrackChange, double)}, saying the fold epoch the write read its track under
+     * ({@code ZigTrackChangedEvent.epoch}, {@link TrackEpoch}).
+     */
+    public static void fireChanged(@Nonnull TrackChange change, double asked, long epoch) {
+        SEAM.fire("ZigTrackChanged", ZigTrackChangedEvent.class, () -> ZigTrackChangedEvent.of(change, asked, epoch));
     }
 
     /** The picks on {@code trackId} changed for {@code playerId}; built only when something listens. */
