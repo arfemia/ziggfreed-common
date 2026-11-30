@@ -78,6 +78,7 @@ public final class ProcAction {
     @Nullable protected TakeShare takeShare;
     @Nullable protected Ground ground;
     @Nullable protected GatherShape gatherShape;
+    @Nullable protected StandBlockStep standBlock;
     @Nullable protected DotStacksAction dotStacks;
     @Nullable protected SwapBlocksStep swapBlocks;
     @Nullable protected PullItemsStep pullItems;
@@ -231,6 +232,12 @@ public final class ProcAction {
                     + "for the holder at the same point a Ground goes down: every block through the engine's own "
                     + "break with the holder, so a claim refuses and the break pays as a hand break. Runs once an "
                     + "entry.").add()
+            .appendInherited(new KeyedCodec<>("StandBlock", StandBlockStep.CODEC, false),
+                    (o, v) -> o.standBlock = v, o -> o.standBlock, (o, p) -> o.standBlock = p.standBlock)
+            .documentation("Stand a block ahead of the holder for Seconds, theirs alone (a rally banner): through "
+                    + "the engine's own place path as the holder, so a claim or a world rule refuses it and nothing "
+                    + "errors; one per holder and Key, taken away at its time, on the holder's death or when they "
+                    + "leave the server. Runs once an entry.").add()
             .appendInherited(new KeyedCodec<>("DotStacks", DotStacksAction.CODEC, false),
                     (o, v) -> o.dotStacks = v, o -> o.dotStacks, (o, p) -> o.dotStacks = p.dotStacks)
             .documentation("Change a damage over time's stacks on the target (with an Area, each one reached): add "
@@ -397,6 +404,7 @@ public final class ProcAction {
     @Nullable public TakeShare takeShare() { return takeShare; }
     @Nullable public Ground ground() { return ground; }
     @Nullable public GatherShape gatherShape() { return gatherShape; }
+    @Nullable public StandBlockStep standBlock() { return standBlock; }
     @Nullable public DotStacksAction dotStacks() { return dotStacks; }
     @Nullable public SwapBlocksStep swapBlocks() { return swapBlocks; }
     @Nullable public PullItemsStep pullItems() { return pullItems; }
@@ -415,6 +423,7 @@ public final class ProcAction {
                 && giveBack == null && dropLoot == null && delayAttack == null && forget == null && !turn()
                 && takeShare == null && (ground == null || ground.spawner() == null)
                 && (gatherShape == null || gatherShape.shape() == null)
+                && (standBlock == null || standBlock.block() == null)
                 && dotStacks == null && swapBlocks == null && pullItems == null && processHeld == null
                 && rerollBonus == null && catchGroup == null && !breakOwnGuard();
     }

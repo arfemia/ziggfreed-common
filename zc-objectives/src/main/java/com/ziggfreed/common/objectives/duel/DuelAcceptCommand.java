@@ -50,6 +50,7 @@ final class DuelAcceptCommand extends AbstractAsyncCommand {
             case EXPIRED -> DuelCommandMessages.refused(ctx, "accept.expired");
             case BUSY -> DuelCommandMessages.refused(ctx, "accept.busy");
             case TOO_FAR -> DuelCommandMessages.refused(ctx, "accept.far");
+            case IN_HUB -> DuelCommandMessages.refused(ctx, "hub");
             case GONE -> DuelCommandMessages.refused(ctx, "accept.gone");
         }
     }

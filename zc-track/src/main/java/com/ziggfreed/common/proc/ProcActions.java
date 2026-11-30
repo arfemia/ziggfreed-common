@@ -151,6 +151,9 @@ final class ProcActions {
             if (action.gatherShape() != null && action.gatherShape().shape() != null) {
                 guarded("GatherShape", () -> gatherShape(moment, action.gatherShape()));
             }
+            if (action.standBlock() != null && action.standBlock().block() != null) {
+                guarded("StandBlock", () -> StandBlockStep.runForProc(moment, action.standBlock(), context));
+            }
             if (action.swapBlocks() != null) {
                 guarded("SwapBlocks", () -> SwapBlocksStep.runForProc(moment, action.swapBlocks(), context));
             }

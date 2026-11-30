@@ -2,6 +2,7 @@ package com.ziggfreed.common.objectives.duel;
 
 import javax.annotation.Nonnull;
 
+import com.hypixel.hytale.server.core.event.events.player.AddPlayerToWorldEvent;
 import com.hypixel.hytale.server.core.event.events.player.PlayerDisconnectEvent;
 import com.hypixel.hytale.server.core.plugin.PluginBase;
 import com.ziggfreed.common.damage.pvp.PvpLetThrough;
@@ -25,6 +26,7 @@ public final class DuelBootstrap {
             PvpLetThrough.register(Duels::allows);
             plugin.getEntityStoreRegistry().registerSystem(new DuelFinishSystem());
             plugin.getEventRegistry().register(PlayerDisconnectEvent.class, Duels::onDisconnect);
+            plugin.getEventRegistry().registerGlobal(AddPlayerToWorldEvent.class, Duels::onWorldEnter);
             plugin.getCommandRegistry().registerCommand(new ZigDuelCommand());
             OwnerFileBindings.register(OwnerFileBinding.keyedStore(DuelConfig.BINDING, DuelConfig::file,
                     DuelConfig.getInstance(), DuelAsset.CODEC, DuelConfig::reloadOwner));

@@ -64,6 +64,7 @@ final class DuelChallengeCommand extends AbstractTargetPlayerCommand<PlayerRef> 
             case YOU_BUSY -> DuelCommandMessages.refused(ctx, "challenge.you_busy");
             case TARGET_BUSY -> DuelCommandMessages.refused(ctx, "challenge.busy", name);
             case TOO_FAR -> DuelCommandMessages.refused(ctx, "challenge.far", name);
+            case IN_HUB -> DuelCommandMessages.refused(ctx, "hub");
         }
     }
 }

@@ -1099,6 +1099,7 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | `TakeShare` | [TakeShare](#field-procasset-actions-item-takeshare) | `null` | For AllyHitIncoming and HitIncoming: the holder takes the Share of the coming hit themselves, as a hit of its own damage type from whoever dealt it, through the engine's own damage, so their armor, resistances and death all hold (pair it with a Soak of the same Share to move that share off the ally). Never on the holder's own coming hit's share twice. |
 | `Ground` | [Ground](#field-procasset-actions-item-ground) | `null` | Place a ground zone, mine or trap (zc-effects' ZigPlaceGround, a DeployableSpawner) owned by the holder: where a missed projectile came to rest, else where the blast behind the moment's hit went off, else at the target (OnSelf: at the holder). Runs once an entry. |
 | `GatherShape` | [GatherShape](#field-procasset-actions-item-gathershape) | `null` | Run a Step gather shape (zc-world's Server/ZiggfreedCommon/GatherShapes, its On Step) for the holder at the same point a Ground goes down: every block through the engine's own break with the holder, so a claim refuses and the break pays as a hand break. Runs once an entry. |
+| `StandBlock` | [StandBlockStep](#field-procasset-actions-item-standblock) | `null` | Stand a block ahead of the holder for Seconds, theirs alone (a rally banner): through the engine's own place path as the holder, so a claim or a world rule refuses it and nothing errors; one per holder and Key, taken away at its time, on the holder's death or when they leave the server. Runs once an entry. |
 | `DotStacks` | [DotStacksAction](#field-procasset-actions-item-dotstacks) | `null` | Change a damage over time's stacks on the target (with an Area, each one reached): add or set them, start its time again, or copy the moment's own target's onto them. Runs after Strike. |
 | `SwapBlocks` | [SwapBlocksStep](#field-procasset-actions-item-swapblocks) | `null` | Trade the blocks around the moment's target (or the holder) for another for a while, then put them back as they were, dropping nothing: water to ice, lava to stone, a passage through stone. Asked like the holder's own building (the world's rules, a claim, an instance). Runs once for the entry. |
 | `PullItems` | [PullItemsStep](#field-procasset-actions-item-pullitems) | `null` | Bring the loose items around the moment's target (or the holder) to the holder, who picks them up through the game's own pickup: a spell's impact gathering what lies near it. Runs once for the entry. |
@@ -1404,6 +1405,18 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 |---|---|---|---|
 | `Shape` | `string` | `null` | The gather shape run, by id (one whose On is Step). Nothing when unauthored. |
 | `OnSelf` | `boolean` | `null` | True: it runs at the holder's feet, never at a landing, a blast or a target. False when unauthored. |
+
+<a id="field-procasset-actions-item-standblock"></a>
+#### ProcAsset.Actions[].StandBlock
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `Block` | `string` | `null` | The block that stands, by id. Nothing stands when unauthored. |
+| `Seconds` | [FactorFormula](#field-procasset-actions-item-standblock-seconds) | `null` | How long it stands before it crumbles, a formula, in seconds, never past 600. Not scaled by the proc's strength. 30 when unauthored. |
+| `Key` | `string` | `null` | What the holder's block is called: standing another under the same key takes the first away, so a holder has at most one. 'Block' when unauthored. |
+| `Ahead` | `double` | `null` | How many blocks ahead of the holder's feet it stands, along where they face (0 to 4). 1 when unauthored: the holder's own cell never takes a block. |
+| `InInstances` | `boolean` | `null` | True: it may stand in an instance world (a dungeon, an event run). False when unauthored: nothing stands there. |
+| `NeedsWall` | `boolean` | `null` | True for a block that hangs on a wall (a banner): it stands only in a free cell at the holder's level with a block to its west or east, tried ahead of the holder first and then around them, and nothing stands where there is none. False when unauthored. |
 
 <a id="field-procasset-actions-item-dotstacks"></a>
 #### ProcAsset.Actions[].DotStacks
@@ -1752,6 +1765,15 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | `Base` | `double` | `null` | The value before any factor is added. Omit for 0. This is what the formula is worth when nothing else resolves, so author it whenever the result must never be 0. |
 | `Factors` | array of [Term](#field-procasset-actions-item-takeshare-share-factors-item) | `null` | The weighted readings added to Base. A term whose factor cannot be answered contributes 0, so an optional bonus from an absent mod costs only that bonus. |
 | `Clamp` | [Clamp](#field-procasset-actions-item-takeshare-share-clamp) | `null` | Inclusive bounds applied to the finished sum. Author Min as the floor the value may never fall through, whatever is missing. |
+
+<a id="field-procasset-actions-item-standblock-seconds"></a>
+##### ProcAsset.Actions[].StandBlock.Seconds
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `Base` | `double` | `null` | The value before any factor is added. Omit for 0. This is what the formula is worth when nothing else resolves, so author it whenever the result must never be 0. |
+| `Factors` | array of [Term](#field-procasset-actions-item-standblock-seconds-factors-item) | `null` | The weighted readings added to Base. A term whose factor cannot be answered contributes 0, so an optional bonus from an absent mod costs only that bonus. |
+| `Clamp` | [Clamp](#field-procasset-actions-item-standblock-seconds-clamp) | `null` | Inclusive bounds applied to the finished sum. Author Min as the floor the value may never fall through, whatever is missing. |
 
 <a id="field-procasset-actions-item-dotstacks-add"></a>
 ##### ProcAsset.Actions[].DotStacks.Add
@@ -2281,6 +2303,23 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 
 <a id="field-procasset-actions-item-takeshare-share-clamp"></a>
 ###### ProcAsset.Actions[].TakeShare.Share.Clamp
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `Min` | `double` | `null` | Inclusive floor: a result below this is raised to it. Omit for no floor. |
+| `Max` | `double` | `null` | Inclusive ceiling: a result above this is lowered to it. Omit for no ceiling. |
+
+<a id="field-procasset-actions-item-standblock-seconds-factors-item"></a>
+###### ProcAsset.Actions[].StandBlock.Seconds.Factors[]
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `Factor` | `string` | `null` | The namespaced factor id to read. An id nobody can answer contributes 0 to the sum rather than voiding it, so an optional bonus stays optional. |
+| `Param` | `string` | `null` | Optional provider-interpreted argument, opaque here - whatever the factor's own owner documents (a stat id, an item id, a tag). Each term is read with its own Param, so one factor id can appear twice with different arguments. |
+| `Weight` | `double` | `null` | What one point of this factor is worth in the result. Omit for 1.0; author a fraction to make a factor a nudge, or a negative number to make it a penalty. |
+
+<a id="field-procasset-actions-item-standblock-seconds-clamp"></a>
+###### ProcAsset.Actions[].StandBlock.Seconds.Clamp
 
 | Key | Type | Default | Documentation |
 |---|---|---|---|

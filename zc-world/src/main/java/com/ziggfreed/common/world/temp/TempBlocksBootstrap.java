@@ -3,6 +3,7 @@ package com.ziggfreed.common.world.temp;
 import javax.annotation.Nonnull;
 
 import com.hypixel.hytale.component.ComponentType;
+import com.hypixel.hytale.server.core.event.events.player.PlayerDisconnectEvent;
 import com.hypixel.hytale.server.core.plugin.PluginBase;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 import com.ziggfreed.common.interaction.type.InteractionTypeSpec;
@@ -46,6 +47,8 @@ public final class TempBlocksBootstrap {
             }
             plugin.getChunkStoreRegistry().registerSystem(new TempBlockSystem(type));
             plugin.getEntityStoreRegistry().registerSystem(new TempBlockPlaceSystem());
+            plugin.getEntityStoreRegistry().registerSystem(new TempBlockSets.Died());
+            plugin.getEventRegistry().register(PlayerDisconnectEvent.class, TempBlockSets::onDisconnect);
         } catch (Throwable t) {
             SafeLog.warn("[temp] temporary blocks could not be registered: no temporary block is placed or crumbles"
                     + " this boot", t);

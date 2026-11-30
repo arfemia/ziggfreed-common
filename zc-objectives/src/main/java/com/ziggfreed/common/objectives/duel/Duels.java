@@ -17,6 +17,7 @@ import com.hypixel.hytale.component.ComponentAccessor;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.Message;
+import com.hypixel.hytale.server.core.event.events.player.AddPlayerToWorldEvent;
 import com.hypixel.hytale.server.core.event.events.player.PlayerDisconnectEvent;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.modules.entity.damage.Damage;
@@ -25,13 +26,16 @@ import com.hypixel.hytale.server.core.modules.entitystats.EntityStatValue;
 import com.hypixel.hytale.server.core.modules.entitystats.asset.DefaultEntityStatTypes;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.Universe;
+import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.factor.FactorContext;
 import com.ziggfreed.common.i18n.Msg;
+import com.ziggfreed.common.instance.hub.ZigHubWorldGenProvider;
 import com.ziggfreed.common.progress.gate.GateQuery;
 import com.ziggfreed.common.progress.gate.StoreGates;
 import com.ziggfreed.common.stats.condition.Nearby;
 import com.ziggfreed.common.util.SafeLog;
+import com.ziggfreed.common.world.WorldSelector;
 
 /**
  * The one keeper of duels ({@link DuelAsset}): a challenge waits {@value #CHALLENGE_SECONDS} seconds for the one
@@ -71,13 +75,13 @@ public final class Duels {
     }
 
     /** What a challenge answered. */
-    public enum Sent { SENT, SELF, NO_KIND, UNKNOWN_KIND, YOU_BUSY, TARGET_BUSY, TOO_FAR }
+    public enum Sent { SENT, SELF, NO_KIND, UNKNOWN_KIND, YOU_BUSY, TARGET_BUSY, TOO_FAR, IN_HUB }
 
     /** What an accept answered. */
-    public enum Accepted { STARTED, NONE, EXPIRED, BUSY, TOO_FAR, GONE }
+    public enum Accepted { STARTED, NONE, EXPIRED, BUSY, TOO_FAR, GONE, IN_HUB }
 
     /** Why a bout ended. */
-    enum Ended { WON, YIELDED, APART, TIME, LEFT, OFF }
+    enum Ended { WON, YIELDED, APART, TIME, LEFT, OFF, HUB }
 
     /** Waiting challenges, by the one challenged. */
     private static final Map<UUID, Challenge> CHALLENGES = new ConcurrentHashMap<>();
@@ -85,7 +89,41 @@ public final class Duels {
     /** Running bouts, under each of their two fighters. */
     private static final Map<UUID, Bout> BOUTS = new ConcurrentHashMap<>();
 
+    /**
+     * The worlds nothing is fought in (the Forgotten Temple and the temple hub copy built on its gameplay config,
+     * where every creature and every block is protected): by authored gameplay config, the one way the family names
+     * a world by what it runs, beside the hub's own world generator.
+     */
+    private static final WorldSelector NO_FIGHT_WORLDS = WorldSelector.of(null,
+            new String[] {"ForgottenTemple", "ZiggfreedCommon_Hub"}, null);
+
     private Duels() {
+    }
+
+    /** Is {@code world} the Forgotten Temple or the temple hub, where nothing is fought (no duel starts or goes on)? */
+    public static boolean inHub(@Nullable World world) {
+        return world != null && (ZigHubWorldGenProvider.of(world) != null || NO_FIGHT_WORLDS.match(world) != null);
+    }
+
+    /** A player was added to a world: a bout that walks into the hub ends as a draw. */
+    static void onWorldEnter(@Nonnull AddPlayerToWorldEvent event) {
+        try {
+            if (BOUTS.isEmpty() || !inHub(event.getWorld())) {
+                return;
+            }
+            PlayerRef player = event.getHolder().getComponent(PlayerRef.getComponentType());
+            UUID id = player == null ? null : player.getUuid();
+            Bout bout = id == null ? null : BOUTS.get(id);
+            if (bout != null) {
+                end(bout, Ended.HUB, null);
+            }
+            if (id != null) {
+                CHALLENGES.remove(id);
+                CHALLENGES.values().removeIf(challenge -> challenge.challenger().equals(id));
+            }
+        } catch (Throwable t) {
+            SafeLog.warn("[duel] a duel could not be ended at the hub: " + t.getMessage());
+        }
     }
 
     /** Is the player with {@code id} fighting a bout now? */
@@ -119,6 +157,9 @@ public final class Duels {
         UUID to = target.getUuid();
         if (from.equals(to)) {
             return Sent.SELF;
+        }
+        if (inHub(store.getExternalData().getWorld())) {
+            return Sent.IN_HUB;
         }
         List<DuelAsset> kinds = kindsFor(store, challengerRef);
         DuelAsset kind = null;
@@ -160,6 +201,9 @@ public final class Duels {
         Challenge challenge = CHALLENGES.remove(target.getUuid());
         if (challenge == null) {
             return Accepted.NONE;
+        }
+        if (inHub(store.getExternalData().getWorld())) {
+            return Accepted.IN_HUB;
         }
         if (System.currentTimeMillis() > challenge.expiresAt()) {
             return Accepted.EXPIRED;
@@ -316,6 +360,10 @@ public final class Duels {
             end(bout, Ended.TIME, null);
             return null;
         }
+        if (inHub(one.getStore().getExternalData().getWorld())) {
+            end(bout, Ended.HUB, null);
+            return null;
+        }
         if (one.getStore() != other.getStore() || apart(accessor, one, other, kind.reach())) {
             end(bout, Ended.APART, null);
             return null;
@@ -346,6 +394,7 @@ public final class Duels {
             case TIME -> "end.time";
             case LEFT -> "end.left";
             case OFF -> "end.off";
+            case HUB -> "end.hub";
         };
         say(to, key, name);
     }
