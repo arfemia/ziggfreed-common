@@ -6,6 +6,7 @@ import com.hypixel.hytale.server.core.event.events.player.AddPlayerToWorldEvent;
 import com.hypixel.hytale.server.core.event.events.player.PlayerDisconnectEvent;
 import com.hypixel.hytale.server.core.plugin.PluginBase;
 import com.ziggfreed.common.damage.pvp.PvpLetThrough;
+import com.ziggfreed.common.entity.CombatState;
 import com.ziggfreed.common.owner.OwnerFileBinding;
 import com.ziggfreed.common.owner.OwnerFileBindings;
 
@@ -24,6 +25,9 @@ public final class DuelBootstrap {
     public static void install(@Nonnull PluginBase plugin) {
         try {
             PvpLetThrough.register(Duels::allows);
+            // A bout is a fight for its whole length, its lulls between hits included, so every gate that keeps a
+            // step out of a fight (a recall, a pocket) keeps it out of a duel.
+            CombatState.countsAsFight("ziggfreedcommon:duels", Duels::inLiveBout);
             plugin.getEntityStoreRegistry().registerSystem(new DuelFinishSystem());
             plugin.getEventRegistry().register(PlayerDisconnectEvent.class, Duels::onDisconnect);
             plugin.getEventRegistry().registerGlobal(AddPlayerToWorldEvent.class, Duels::onWorldEnter);

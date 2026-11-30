@@ -168,6 +168,7 @@ import com.ziggfreed.common.world.WeightedPrefabPlacementAsset;
 import com.ziggfreed.common.world.gather.BlockFamilyAsset;
 import com.ziggfreed.common.world.gather.GatherRulesAsset;
 import com.ziggfreed.common.world.gather.GatherShapeAsset;
+import com.ziggfreed.common.world.pocket.PocketAsset;
 import com.ziggfreed.common.world.WorldSelector;
 import com.ziggfreed.common.worldmap.GatewayAsset;
 
@@ -769,6 +770,7 @@ class AssetCodecInitTest {
     void gatherCodecsInitialize() {
         assertNotNull(BlockFamilyAsset.CODEC, "BlockFamilyAsset.CODEC must static-init (PascalCase keys)");
         assertNotNull(BlockFamilyAsset.Selector.CODEC, "BlockFamilyAsset.Selector.CODEC must static-init");
+        assertNotNull(PocketAsset.CODEC, "PocketAsset.CODEC must static-init (PascalCase keys)");
         assertNotNull(GatherShapeAsset.CODEC, "GatherShapeAsset.CODEC must static-init (PascalCase keys)");
         assertNotNull(GatherShapeAsset.Origin.CODEC, "GatherShapeAsset.Origin.CODEC must static-init");
         assertNotNull(GatherShapeAsset.Shape.CODEC, "GatherShapeAsset.Shape.CODEC must static-init");

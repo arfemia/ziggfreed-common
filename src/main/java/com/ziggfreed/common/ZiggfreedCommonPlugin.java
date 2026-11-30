@@ -193,6 +193,7 @@ import com.ziggfreed.common.world.stash.BlockStashBootstrap;
 import com.ziggfreed.common.world.ignite.IgniteBootstrap;
 import com.ziggfreed.common.world.mend.MendBootstrap;
 import com.ziggfreed.common.world.pull.PullBootstrap;
+import com.ziggfreed.common.world.pocket.PocketBootstrap;
 import com.ziggfreed.common.world.recall.RecallBootstrap;
 import com.ziggfreed.common.world.temp.TempBlocksBootstrap;
 
@@ -415,6 +416,9 @@ public class ZiggfreedCommonPlugin extends JavaPlugin {
         // Recalls (home to the bed or the spawn, or to a mark): the saved marks record, before any world loads, and
         // the ZigRecall Type.
         RecallBootstrap.install(this);
+        // Pockets (a player's own small container that opens anywhere): the saved record, before any world loads, the
+        // Pocket destination, and the Claims tab's rows for a pocket its player can no longer use.
+        PocketBootstrap.install(this);
         // The ZigMendHeld Type: durability given back to the item in hand, through the engine's own write.
         MendBootstrap.install(this);
         // Whose a loose item is (a player's drop or death spill), which every item pull asks first.

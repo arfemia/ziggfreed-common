@@ -1,0 +1,25 @@
+# Pockets: a small container each player has of their own that opens anywhere (world/pocket).
+name = Pocket
+closed = Your {0} is empty, and you cannot put anything in it right now.
+unknown = There is no such pocket on this server.
+held = Your {0} stays shut while your own things are put away here. It opens again once you leave.
+in_fight = Your {0} will not open while you fight.
+factor.opens = a pocket that can open here
+claims.section = Pockets to empty
+claims.row.meta = {0, number} {0, plural, one {stack is} other {stacks are}} still in it
+claims.line.count = {0, number}
+claims.block.held = What it holds
+claims.page.lead = You can no longer put things in this pocket, but nothing in it is lost. Open it to take them out.
+claims.page.more = and {0, number} more
+claims.open = Open to take out
+notice.waiting = Your {0} still holds things you can no longer put back. Take them out from the Claims tab.
+
+# The Pockets screen on the owner menu (/zigadmin).
+form.title = Pockets
+form.desc = Each player's own small container that opens anywhere: its size, and whether it can be used.
+form.on = Can be used
+form.on.hint = Off: nobody puts anything in this pocket. What players already keep in it is never lost: they take it out from the Claims tab.
+form.size = Size
+form.size.hint = How many slots the pocket has. 9 is a row, 18 a small chest. A smaller size keeps what the slots past it hold; those slots only give.
+form.fights = Opens in a fight
+form.fights.hint = Off: the pocket never opens while its player fights, a duel included, however it is opened. On: it opens in a fight too.

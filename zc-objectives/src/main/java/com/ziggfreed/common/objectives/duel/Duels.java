@@ -131,6 +131,22 @@ public final class Duels {
         return BOUTS.containsKey(id);
     }
 
+    /**
+     * Is the player with {@code id} in a bout that can still go on: one is held for them, its time is not out and its
+     * kind is still on? The fight the combat reading counts ({@code CombatState.countsAsFight}): a bout whose time ran
+     * out, or whose kind was switched off, with no hit since to end it, holds nobody in combat. Fighters who walked
+     * apart with no hit since stay held at most until the bout's time runs out (its kind's {@code Seconds}), since
+     * that needs both of them in hand to ask. Reads only; the held bout is ended where it always was.
+     */
+    public static boolean inLiveBout(@Nonnull UUID id) {
+        Bout bout = BOUTS.get(id);
+        if (bout == null || System.currentTimeMillis() > bout.endsAt()) {
+            return false;
+        }
+        DuelAsset kind = DuelConfig.getInstance().resolve(bout.kind());
+        return kind != null && kind.isEnabled();
+    }
+
     /** The switched-on kinds the player at {@code ref} may challenge with, in id order. World thread. */
     @Nonnull
     static List<DuelAsset> kindsFor(@Nonnull Store<EntityStore> store, @Nonnull Ref<EntityStore> ref) {

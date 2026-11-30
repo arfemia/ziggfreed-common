@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -21,6 +22,7 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.inventory.ItemStack;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.ziggfreed.common.event.NativeEventSeam;
 import com.ziggfreed.common.util.RecordFile;
 
 /**
@@ -40,6 +42,15 @@ import com.ziggfreed.common.util.RecordFile;
  * threads never lose or corrupt the file.
  */
 public final class InventorySnapshotStore {
+
+    /**
+     * Every store made in this process, so {@link #holds} answers for all of them: a mode that takes the bag away (a
+     * minigame round stripping its players) makes one store and keeps it, so this never grows past a handful.
+     */
+    private static final List<InventorySnapshotStore> LIVE = new CopyOnWriteArrayList<>();
+
+    /** Where {@link ZigInventoryHeldEvent} goes: the engine bus. */
+    private static final NativeEventSeam EVENTS = new NativeEventSeam("[inventory]");
 
     private final String fileName;
     private final Gson gson = new Gson();
@@ -79,6 +90,24 @@ public final class InventorySnapshotStore {
                 })
                 .lostWrite("a crash may lose a player's saved inventory")
                 .build();
+        LIVE.add(this);
+    }
+
+    /**
+     * Is {@code uuid}'s own bag held by any store right now: put away for a mode that took it (and maybe handed out a
+     * kit), to come back when they leave or at their next login? While it is, nothing of the player's own may come or
+     * go another way (a pocket stays shut, so no item rides into or out of the mode). Never throws.
+     */
+    public static boolean holds(@Nullable UUID uuid) {
+        if (uuid == null) {
+            return false;
+        }
+        for (InventorySnapshotStore store : LIVE) {
+            if (store.has(uuid)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Resolve the file under {@code dataDir} and load any snapshots left over from a crash/restart. */
@@ -99,6 +128,9 @@ public final class InventorySnapshotStore {
      */
     public void captureAndStrip(@Nonnull Store<EntityStore> store, @Nonnull Ref<EntityStore> ref,
                                 @Nonnull UUID uuid, @Nonnull InventoryStripPolicy policy) {
+        // Said first, so anything that can move the player's own items another way (a pocket window) shuts before the
+        // bag is captured, and nothing rides past the strip.
+        announce(uuid, store, ref, true);
         InventorySnapshot snap = InventorySnapshot.capture(store, ref);
         snapshots.put(uuid, snap);
         flush(); // persist BEFORE we mutate the live inventory
@@ -122,7 +154,17 @@ public final class InventorySnapshotStore {
         snap.apply(store, ref); // idempotent (clear what it captured, then reapply)
         snapshots.remove(uuid);
         flush();
+        announce(uuid, store, ref, holds(uuid));
         return true;
+    }
+
+    /** Say that {@code uuid}'s bag is now held (or no longer is), to whoever listens; nobody listening costs nothing. */
+    private static void announce(@Nonnull UUID uuid, @Nonnull Store<EntityStore> store, @Nonnull Ref<EntityStore> ref,
+            boolean held) {
+        if (EVENTS.listening(ZigInventoryHeldEvent.class)) {
+            EVENTS.fire("InventoryHeld", ZigInventoryHeldEvent.class,
+                    () -> new ZigInventoryHeldEvent(uuid, store, ref, held));
+        }
     }
 
     /** Whether a snapshot is currently held for {@code uuid}. */

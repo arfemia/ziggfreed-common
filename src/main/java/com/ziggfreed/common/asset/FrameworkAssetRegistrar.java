@@ -274,6 +274,8 @@ import com.ziggfreed.common.world.growth.RegrowthAsset;
 import com.ziggfreed.common.world.growth.RegrowthConfig;
 import com.ziggfreed.common.world.guide.GuideSettingsAsset;
 import com.ziggfreed.common.world.guide.GuideSettingsConfig;
+import com.ziggfreed.common.world.pocket.PocketAsset;
+import com.ziggfreed.common.world.pocket.PocketConfig;
 import com.ziggfreed.common.worldmap.GatewayAsset;
 import com.ziggfreed.common.worldmap.GatewayConfig;
 import com.ziggfreed.common.worldmap.PortalGateways;
@@ -572,6 +574,19 @@ public final class FrameworkAssetRegistrar {
                     RegrowthConfig.getInstance().mergePackLayer(AssetMergeAdapter.gate(RegrowthConfig.MOD_GATE_STORE,
                             ev.getAssetMap(), s -> GateSpec.missingMod(s.requires())));
                     RegrowthConfig.reloadOwner();
+                });
+
+        // --- Pockets (Pattern A) - a small container each player has of their own that opens anywhere (Size,
+        //     Requires, TitleKey, Icon). The library ships none. Owner layer mods/ziggfreedcommon/pockets.json, re-read on
+        //     this same event. A top-level Requires follows the mod gate. ---
+        AssetStoreRegistrar.registerStore(PocketAsset.class,
+                new DefaultAssetMap<String, PocketAsset>(), PocketAsset.TYPE_ROOT,
+                PocketAsset::getId, PocketAsset.CODEC, null);
+        plugin.getEventRegistry().register(LoadedAssetsEvent.class, PocketAsset.class,
+                (LoadedAssetsEvent<String, PocketAsset, DefaultAssetMap<String, PocketAsset>> ev) -> {
+                    PocketConfig.getInstance().mergePackLayer(AssetMergeAdapter.gate(PocketConfig.MOD_GATE_STORE,
+                            ev.getAssetMap(), s -> GateSpec.missingMod(s.requires())));
+                    PocketConfig.reloadOwner();
                 });
 
         // --- Guide settings (Pattern A) - the ground guides' and buried caches' bounds and switches (how far a

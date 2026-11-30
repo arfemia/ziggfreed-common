@@ -1,0 +1,19 @@
+{
+  "$Comment": "The in-game screen for the pockets (each player's own small container that opens anywhere, a consumer's or a pack's), on the owner menu (/zigadmin): one row per pocket, each opening its switch and its size, every setting saved straight into mods/ziggfreedcommon/pockets.json under that pocket's id, beside the value it has without your file. Who may use a pocket (its Requires), its name and its icon stay in the files. Nothing a player keeps in a pocket is ever lost: a pocket switched off, made smaller or left by its player's talent still gives back what it holds. Every word is a key of ziggfreedcommon.pocket.lang. Retune this screen (its place on the menu, a bound) in mods/ziggfreedcommon/owner-forms.json under the id Pockets.",
+  "Title": "ziggfreedcommon.pocket.form.title",
+  "Description": "ziggfreedcommon.pocket.form.desc",
+  "Icon": "Furniture_Crude_Chest_Small",
+  "Section": "ziggfreedcommon",
+  "Order": 104,
+  "File": "ziggfreedcommon/pockets.json",
+  "Entries": { "Remove": false, "Gate": "Requires" },
+  "Sections": [
+    {
+      "Fields": [
+        { "Path": "Enabled", "Kind": "Switch", "Label": "ziggfreedcommon.pocket.form.on", "Hint": "ziggfreedcommon.pocket.form.on.hint" },
+        { "Path": "Size", "Kind": "Whole", "Label": "ziggfreedcommon.pocket.form.size", "Hint": "ziggfreedcommon.pocket.form.size.hint", "Min": 1, "Max": 54 },
+        { "Path": "OpensInFights", "Kind": "Switch", "Label": "ziggfreedcommon.pocket.form.fights", "Hint": "ziggfreedcommon.pocket.form.fights.hint" }
+      ]
+    }
+  ]
+}
