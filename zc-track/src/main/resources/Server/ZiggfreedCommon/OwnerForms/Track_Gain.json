@@ -1,0 +1,31 @@
+{
+  "$Comment": "The in-game screen for how a gain on a track is worked out, on the owner menu (/zigadmin): one row per track (and a template other tracks take as their Parent, whose row sets the value for every track under it that writes none of its own), each opening which factors add together and the rested pool, the extra XP a player earns after time away, saved straight into mods/ziggfreedcommon/tracks.json under that track's id as its Gain.Additive and Gain.Rested, beside the value it has without your file. A track has a rested pool only once a value is written for it here or in its file. The order of the factors stays in the track's file, and each factor's own numbers are on their own screens: idle minutes on Track Settings, the world's multiplier on World Rules, boosts on the boost screens, the prestige bonus on Prestige. Every word is a key of ziggfreedcommon.track.lang. Retune this screen (its place on the menu, a bound) in mods/ziggfreedcommon/owner-forms.json under the id Track_Gain.",
+  "Title": "ziggfreedcommon.track.form.gain.title",
+  "Description": "ziggfreedcommon.track.form.gain.desc",
+  "Icon": "Rock_Crystal_Blue_Small",
+  "Section": "ziggfreedcommon",
+  "Order": 61,
+  "File": "ziggfreedcommon/tracks.json",
+  "Entries": { "Having": "Curve", "Name": "Text.TitleKey" },
+  "Sections": [
+    {
+      "Heading": "ziggfreedcommon.track.form.gain.heading.add",
+      "Fields": [
+        { "Path": "Gain.Additive", "Kind": "List", "Label": "ziggfreedcommon.track.form.gain.additive", "Hint": "ziggfreedcommon.track.form.gain.additive.hint" }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.track.form.gain.heading.rested",
+      "Note": "ziggfreedcommon.track.form.gain.rested.note",
+      "Fields": [
+        { "Path": "Gain.Rested.Enabled", "Kind": "Switch", "Label": "ziggfreedcommon.track.form.gain.rested.enabled", "Hint": "ziggfreedcommon.track.form.gain.rested.enabled.hint" },
+        { "Path": "Gain.Rested.Multiplier", "Kind": "Number", "Label": "ziggfreedcommon.track.form.gain.rested.multiplier", "Hint": "ziggfreedcommon.track.form.gain.rested.multiplier.hint", "Min": 1, "Max": 100 },
+        { "Path": "Gain.Rested.PerHour", "Kind": "Number", "Label": "ziggfreedcommon.track.form.gain.rested.perhour", "Hint": "ziggfreedcommon.track.form.gain.rested.perhour.hint", "Min": 0, "Max": 10000000 },
+        { "Path": "Gain.Rested.PercentPerHour", "Kind": "Number", "Label": "ziggfreedcommon.track.form.gain.rested.percent", "Hint": "ziggfreedcommon.track.form.gain.rested.percent.hint", "Min": 0, "Max": 1000 },
+        { "Path": "Gain.Rested.MaxPool", "Kind": "Whole", "Label": "ziggfreedcommon.track.form.gain.rested.maxpool", "Hint": "ziggfreedcommon.track.form.gain.rested.maxpool.hint", "Min": 0, "Max": 1000000000 },
+        { "Path": "Gain.Rested.MinOfflineMinutes", "Kind": "Whole", "Label": "ziggfreedcommon.track.form.gain.rested.minaway", "Hint": "ziggfreedcommon.track.form.gain.rested.minaway.hint", "Min": 0, "Max": 100000 },
+        { "Path": "Gain.Rested.MaxOfflineHours", "Kind": "Whole", "Label": "ziggfreedcommon.track.form.gain.rested.maxaway", "Hint": "ziggfreedcommon.track.form.gain.rested.maxaway.hint", "Min": 0, "Max": 100000 }
+      ]
+    }
+  ]
+}

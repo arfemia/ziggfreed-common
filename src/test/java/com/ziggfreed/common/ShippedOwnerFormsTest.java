@@ -67,7 +67,11 @@ class ShippedOwnerFormsTest {
         BOUND.put("Track_Pick_Respecs", TrackPickRespecConfig.BINDING);
         BOUND.put("Track_Pick_Prices", TrackPickOwnerLayers.BINDING);
         BOUND.put("Track_Builds", TrackOwnerLayers.BINDING);
+        BOUND.put("Track_Respec", TrackOwnerLayers.BINDING);
+        BOUND.put("Track_Levels", TrackOwnerLayers.BINDING);
+        BOUND.put("Track_Gain", TrackOwnerLayers.BINDING);
         BOUND.put("Procs", ProcOwnerLayers.PROCS_BINDING);
+        BOUND.put("Counters", ProcOwnerLayers.COUNTERS_BINDING);
         BOUND.put("Generator_Rows", GeneratorRowConfig.BINDING);
         BOUND.put("Achievements", AchievementOwnerLayer.BINDING);
         BOUND.put("Shop_Offers", ShopEntryOwnerLayer.BINDING);

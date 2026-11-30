@@ -367,8 +367,8 @@ form.curves.scale.hint = The part that doubles about every seven levels. Higher 
 form.curves.preview = To reach level {0, number}: {1, number}. Level {2, number}: {3, number}. Level {4, number}: {5, number}. Level {6, number}: {7, number}.
 # The Respec Prices screen on the owner menu (OwnerForms/Track_Respec.json), which edits tracks.json one track at a time.
 form.respec.title = Respec Prices
-form.respec.desc = What a player pays to reset a track's picks, at a trainer or on its tree. Pick a track to change it.
-form.respec.note = A reset costs the track's respec price once for every share of the player's best level written here. What the price is paid in stays in tracks.json.
+form.respec.desc = What a player pays to reset a track's picks, at a trainer or on its tree. Pick a track to change it, or a template track to change every track under it.
+form.respec.note = The price of a reset, in Life Essence and in items. A template track's row sets it for every track under it that writes none of its own. A price in another wallet stays in tracks.json. A combined track, which reads other tracks, has no picks to reset, so a price there does nothing.
 form.respec.per_level = Paid per level
 form.respec.per_level.hint = How many times the price is paid for each level of the player's best level, rounded up. Half is once every two levels. Zero pays it once, whatever the level.
 # The Unlock Levels screen on the owner menu (OwnerForms/Track_Unlocks.json), which edits tracks.json one track at a time.
@@ -425,7 +425,7 @@ form.settings.desc = How every track pays on this server, beside what each track
 form.settings.heading.idle = Idle players
 form.settings.idle = Minutes before idle
 form.settings.idle.hint = After this many minutes without moving, looking around or using anything, a player earns nothing until they move again. 0 never stops them.
-form.settings.heading.sources = Sources that share a moment
+form.settings.heading.sources = XP sources
 form.settings.everymatch = Every match pays
 form.settings.everymatch.hint = When one block, catch or hit matches XP rows in several skills that share a group (a log two skills both list): on pays every skill that lists it, off pays only the one whose row names it most closely. A source can say otherwise on the XP Sources screen.
 form.settings.heading.gainstats = Each track's own XP bonus
@@ -629,3 +629,48 @@ form.builds.swap.essence.hint = What a swap to a saved build costs in Life Essen
 form.builds.swap.items = Items per swap
 act.gain = on what you earn toward {0}
 act.gain.any = on everything you earn
+form.respec.heading.price = Price of a reset
+form.respec.essence = Life Essence in the price
+form.respec.essence.hint = Life Essence taken for one share of the price. 0 takes none. This adds to the items below.
+form.respec.items = Items in the price
+form.respec.items.hint = Items taken for one share of the price, one per entry as Item_Id=count, such as Ingredient_Life_Essence=1. Reset gives back the pack's own list. Leave it empty for none.
+# The Track Settings screen's kill and hit switches.
+form.settings.killxp = Kills pay XP
+form.settings.killxp.hint = Off stops every XP source that pays for killing a creature, a content pack's own included, on every track. Hits, gathering, crafting and the rest still pay. Fights between players and standing with a faction are their own.
+form.settings.hitxp = Hits pay XP
+form.settings.hitxp.hint = Off stops every XP source that pays for hitting a creature or being hit by one, a content pack's own included, on every track. Kills, gathering, crafting and the rest still pay. Fights between players are their own.
+# The Track Levels screen (OwnerForms/Track_Levels.json), which edits tracks.json one track at a time.
+form.levels.title = Levels and Points
+form.levels.desc = The highest level a track reaches and the talent points its levels earn. Pick a track to change it, or a template track to change every track under it.
+form.levels.note = A template track's row sets a value for every track under it that writes none of its own. A track's own row wins. A combined track, which reads other tracks, climbs no levels of its own, so a value there does nothing.
+form.levels.heading.cap = Highest level
+form.levels.cap = Highest level
+form.levels.cap.hint = The level a climb stops at: a gain past it is not paid. Leave it as it reads for the usual cap. A level above the curve's pieces keeps climbing at the last piece's pace.
+form.levels.heading.points = Talent points
+form.levels.points = Points per level
+form.levels.points.hint = The talent points each level past the first earns, to spend on the track's picks. 0 earns none.
+form.levels.points_to = Last level that earns a point
+form.levels.points_to.hint = Points stop after this level: 100 earns one at every level from 2 to 100 and none past it. Reset gives back the pack's own last level.
+# The Track Gain screen (OwnerForms/Track_Gain.json), which edits tracks.json one track at a time.
+form.gain.title = Gain and Rested XP
+form.gain.desc = Which bonuses add together and the rested pool of a track. Pick a track to change it, or a template track to change every track under it.
+form.gain.heading.add = Bonuses that add together
+form.gain.additive = Added together
+form.gain.additive.hint = The factors whose extras add up instead of multiplying, such as Bonus and Boost: a bonus of 20 percent and a boost of 50 percent pay 70 percent more, not 80. One name per entry. A template track's row sets it for every track under it that writes none of its own. A combined track earns nothing of its own, so nothing changes there.
+form.gain.heading.rested = Rested pool
+form.gain.rested.note = While a player is away the pool fills, and their gains pay extra until it is spent. A track has a pool only once a value is set here. A template track's row sets it for every track under it that writes none of its own.
+form.gain.rested.enabled = Pool on
+form.gain.rested.enabled.hint = Off turns a pool a pack wrote off. A track that has none stays without one.
+form.gain.rested.multiplier = Pay while it lasts
+form.gain.rested.multiplier.hint = What a gain pays while the pool lasts: 2 doubles it, the extra taken from the pool. 1 pays nothing extra.
+form.gain.rested.perhour = Fills per hour away
+form.gain.rested.perhour.hint = How much XP the pool gains for each hour a player is away.
+form.gain.rested.percent = Fills per hour away, percent of a level
+form.gain.rested.percent.hint = How much the pool gains for each hour away as a percent of what the player's next level takes, on top of the amount above. 5 is five percent.
+form.gain.rested.maxpool = Most the pool holds
+form.gain.rested.maxpool.hint = The most XP the pool holds. 0 sets no limit.
+form.gain.rested.minaway = Shortest time away (minutes)
+form.gain.rested.minaway.hint = A player must be away at least this long for the pool to fill at all.
+form.gain.rested.maxaway = Longest time away counted (hours)
+form.gain.rested.maxaway.hint = Time away past this does not fill the pool further. 168 is a week.
+

@@ -91,7 +91,7 @@ public final class TrackSourceReactions implements MomentListener {
     @Override
     public void react(@Nonnull Moment moment) {
         List<TrackSources.TrackTable> tables = TrackSources.forKind(moment.kindId());
-        if (tables == null) {
+        if (tables == null || !TrackSourceKinds.pays(moment.kindId())) {
             return;
         }
         UUID player = null;
@@ -218,7 +218,7 @@ public final class TrackSourceReactions implements MomentListener {
      */
     public static void payMatched(@Nonnull Moment moment, @Nonnull UUID player, @Nonnull TrackSources.Paid paid,
             double amount) {
-        if (!(amount > 0.0) || refused(moment, paid)) {
+        if (!(amount > 0.0) || !TrackSourceKinds.pays(moment.kindId()) || refused(moment, paid)) {
             return;
         }
         World world = moment.store().getExternalData().getWorld();
@@ -243,7 +243,7 @@ public final class TrackSourceReactions implements MomentListener {
      * so a source that writes one pays through {@link #payMatched}. World thread, inside the moment's reaction.
      */
     public static double share(@Nonnull Moment moment, @Nonnull UUID player, @Nonnull TrackSources.Paid paid) {
-        if (refused(moment, paid)) {
+        if (!TrackSourceKinds.pays(moment.kindId()) || refused(moment, paid)) {
             return 0.0;
         }
         DiminishSpec spec = paid.diminish();

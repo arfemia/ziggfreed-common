@@ -256,6 +256,8 @@ public final class TrackSettingsAsset implements JsonAssetWithMap<String, Defaul
     public static final class Sources {
 
         @Nullable protected Boolean everyMatch;
+        @Nullable protected Boolean killXp;
+        @Nullable protected Boolean hitXp;
 
         public static final BuilderCodec<Sources> CODEC = BuilderCodec.builder(Sources.class, Sources::new)
                 .appendInherited(new KeyedCodec<>("EveryMatch", Codec.BOOLEAN, false),
@@ -265,6 +267,18 @@ public final class TrackSettingsAsset implements JsonAssetWithMap<String, Defaul
                         + "two tracks' sources both list): true pays every source that matches, false "
                         + "pays only the most specific match. A source's own EveryMatch wins. Unauthored means "
                         + "false.").add()
+                .appendInherited(new KeyedCodec<>("KillXp", Codec.BOOLEAN, false),
+                        (o, v) -> o.killXp = v, o -> o.killXp, (o, p) -> o.killXp = p.killXp)
+                .metadata(EditorSchema.defaultValue(true))
+                .documentation("Whether the XP a kill pays is paid at all: false stops every source whose moment is "
+                        + "a kill (the kinds the library and each mod name as kills), a pack's own included, and "
+                        + "pays nothing for a kill on any track. Unauthored means true.").add()
+                .appendInherited(new KeyedCodec<>("HitXp", Codec.BOOLEAN, false),
+                        (o, v) -> o.hitXp = v, o -> o.hitXp, (o, p) -> o.hitXp = p.hitXp)
+                .metadata(EditorSchema.defaultValue(true))
+                .documentation("Whether the XP a hit pays is paid at all: false stops every source whose moment is "
+                        + "a hit (the kinds the library and each mod name as hits: a hit dealt, or taken), a "
+                        + "pack's own included. Unauthored means true.").add()
                 .build();
 
         public Sources() {
@@ -352,6 +366,16 @@ public final class TrackSettingsAsset implements JsonAssetWithMap<String, Defaul
      */
     public boolean everyMatch() {
         return sources != null && Boolean.TRUE.equals(sources.everyMatch);
+    }
+
+    /** Do the sources that pay for a kill pay at all ({@code Sources.KillXp})? True unless written false. */
+    public boolean paysKillXp() {
+        return sources == null || sources.killXp == null || sources.killXp;
+    }
+
+    /** Do the sources that pay for a hit pay at all ({@code Sources.HitXp})? True unless written false. */
+    public boolean paysHitXp() {
+        return sources == null || sources.hitXp == null || sources.hitXp;
     }
 
     /**

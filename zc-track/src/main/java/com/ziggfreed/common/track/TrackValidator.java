@@ -54,6 +54,7 @@ import com.ziggfreed.common.track.source.SourceRow;
 import com.ziggfreed.common.track.source.TrackRoutes;
 import com.ziggfreed.common.track.source.TrackSourceAsset;
 import com.ziggfreed.common.track.source.TrackSourceConfig;
+import com.ziggfreed.common.track.source.TrackSourceKinds;
 import com.ziggfreed.common.track.source.TrackSources;
 import com.ziggfreed.common.track.fusion.FusionValidator;
 import com.ziggfreed.common.track.stance.StanceValidator;
@@ -237,6 +238,7 @@ public final class TrackValidator {
                             "track source", GateRuntime.kinds(), GateRuntime.vocabulary()::isRegistered, null));
                 }
             }
+            out.addAll(auditSwitchedKinds(TrackSourceConfig.getInstance().all().values()));
             out.addAll(TrackSourceConfig.getInstance().generatorIssues());
             for (Map.Entry<String, TrackWorldRuleAsset> entry : TrackWorldRuleConfig.getInstance().all().entrySet()) {
                 if (entry.getValue().isEnabled()) {
@@ -670,6 +672,34 @@ public final class TrackValidator {
             }
         }
         return String.join(",", out);
+    }
+
+    /** INFO: a source of a kill or hit kind that pays nothing while the track settings' switch for it is off. */
+    public static final String SOURCE_SWITCHED_OFF = "SOURCE_SWITCHED_OFF";
+
+    /**
+     * One INFO a source (skeletons left out) answering a kill or a hit kind whose switch ({@code Sources.KillXp},
+     * {@code Sources.HitXp}) is off: the source pays nothing, a content pack's own included. Names what the switch
+     * silences so an owner sees the reach of it.
+     */
+    @Nonnull
+    static List<Finding> auditSwitchedKinds(@Nonnull Collection<TrackSourceAsset> sources) {
+        List<Finding> out = new ArrayList<>();
+        for (TrackSourceAsset source : sources) {
+            if (source.isAbstract()) {
+                continue;
+            }
+            for (String kind : source.kindIds()) {
+                if (!TrackSourceKinds.pays(kind)) {
+                    boolean kill = TrackSourceKinds.isKill(kind);
+                    out.add(Finding.info(DOMAIN, SOURCE_SWITCHED_OFF, "track source '" + source.getId()
+                            + "' pays nothing while " + (kill ? "Kills" : "Hits") + " pay XP is off on Track Settings",
+                            source.getId()));
+                    break;
+                }
+            }
+        }
+        return out;
     }
 
     private static void auditSource(@Nonnull TrackSourceAsset source, @Nonnull Predicate<String> trackKnown,

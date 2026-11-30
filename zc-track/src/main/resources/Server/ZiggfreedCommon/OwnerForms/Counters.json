@@ -1,0 +1,41 @@
+{
+  "$Comment": "The in-game screen for the counters (a build-up that grows with each hit, dodge or kill and falls away again: a rage, a charge, a streak), on the owner menu (/zigadmin): one row per counter, each opening its switch, the most stacks it holds, how its stacks fall away and what each stack adds, every setting saved straight into mods/ziggfreedcommon/counters.json under that counter's id, beside the value it has without your file. A number here is the Base of the counter's formula; what a factor adds to it (a talent's rank) stays in the file. What a stack adds is read as one word a stat (Stat=amount): the amount can change, which stat and what it counts under stay in the pack's file. A counter whose Requires asks for a switched-off feature or a missing mod is left off the list. Every word is a key of ziggfreedcommon.proc.lang. Retune this screen (its place on the menu, a bound) in mods/ziggfreedcommon/owner-forms.json under the id Counters.",
+  "Title": "ziggfreedcommon.proc.form.counters.title",
+  "Description": "ziggfreedcommon.proc.form.counters.desc",
+  "Icon": "Weapon_Wand_Wood",
+  "Section": "ziggfreedcommon",
+  "Order": 62,
+  "File": "ziggfreedcommon/counters.json",
+  "Entries": { "Gate": "Requires" },
+  "Sections": [
+    {
+      "Fields": [
+        { "Path": "Enabled", "Kind": "Switch", "Label": "ziggfreedcommon.proc.form.counters.enabled", "Hint": "ziggfreedcommon.proc.form.counters.enabled.hint" }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.proc.form.counters.heading.stacks",
+      "Fields": [
+        { "Path": "Size.Base", "Kind": "Number", "Label": "ziggfreedcommon.proc.form.counters.size", "Hint": "ziggfreedcommon.proc.form.counters.size.hint", "Min": 0, "Max": 1000 },
+        { "Path": "StackAmounts", "Kind": "List", "Label": "ziggfreedcommon.proc.form.counters.amounts", "Hint": "ziggfreedcommon.proc.form.counters.amounts.hint" }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.proc.form.counters.heading.foe",
+      "Note": "ziggfreedcommon.proc.form.counters.foe.note",
+      "Fields": [
+        { "Path": "OnFoe.Weakness.PerStack.Base", "Kind": "Number", "Label": "ziggfreedcommon.proc.form.counters.weakness", "Hint": "ziggfreedcommon.proc.form.counters.weakness.hint", "Min": 0, "Max": 50 },
+        { "Path": "OnFoe.Weakness.SpareBossOrElite", "Kind": "Switch", "Label": "ziggfreedcommon.proc.form.counters.spare", "Hint": "ziggfreedcommon.proc.form.counters.spare.hint" }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.proc.form.counters.heading.decay",
+      "Note": "ziggfreedcommon.proc.form.counters.decay.note",
+      "Fields": [
+        { "Path": "Decay.After.Base", "Kind": "Number", "Label": "ziggfreedcommon.proc.form.counters.after", "Hint": "ziggfreedcommon.proc.form.counters.after.hint", "Min": 0, "Max": 3600 },
+        { "Path": "Decay.Every.Base", "Kind": "Number", "Label": "ziggfreedcommon.proc.form.counters.every", "Hint": "ziggfreedcommon.proc.form.counters.every.hint", "Min": 0, "Max": 3600 },
+        { "Path": "Decay.Lose", "Kind": "Number", "Label": "ziggfreedcommon.proc.form.counters.lose", "Hint": "ziggfreedcommon.proc.form.counters.lose.hint", "Min": 0, "Max": 1000 }
+      ]
+    }
+  ]
+}

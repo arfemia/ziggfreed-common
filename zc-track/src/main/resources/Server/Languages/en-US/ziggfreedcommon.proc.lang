@@ -76,3 +76,27 @@ form.sense.sound = Sound
 form.sense.sound.hint = The sound played to the shown players when the sense first finds something. Empty is silent.
 form.sense.party = Party reach (blocks)
 form.sense.party.hint = How close a party member must stand to be shown too. 0 shows the player alone.
+# The Counters screen on the owner menu (OwnerForms/Counters.json), which edits counters.json one counter at a time.
+form.counters.title = Counters
+form.counters.desc = The build-ups that grow with each hit, dodge or kill and fall away again: switch one off, or change its size, its decay or what a stack adds. Pick one to change it.
+form.counters.enabled = Counter on
+form.counters.enabled.hint = Off stops anything adding to it, and the bonus it gives goes.
+form.counters.heading.stacks = Stacks
+form.counters.size = Most stacks
+form.counters.size.hint = The most stacks it holds. A talent rank can add to this, and the holder's counter size stat raises it. The number here is the starting value.
+form.counters.amounts = What a stack adds
+form.counters.amounts.hint = One entry for each stat a stack raises, in order, as Stat=amount, such as DamageDealt=2. Only the amounts can change here. Reset gives back the pack's own.
+form.counters.heading.decay = Falling away
+form.counters.decay.note = Once nothing has changed the counter for a while its stacks fall. A counter with no decay keeps its stacks until they are spent or cleared, and setting any value here switches decay on for it: a value left empty then reads as zero, so every stack falls at once. Set all three together.
+form.counters.after = Seconds before it falls
+form.counters.after.hint = Seconds after the counter last changed before its stacks begin to fall.
+form.counters.every = Seconds between falls
+form.counters.every.hint = Seconds between each fall after that. 0 takes every stack at once.
+form.counters.lose = Stacks lost each fall
+form.counters.lose.hint = How many stacks each fall takes.
+form.counters.heading.foe = On a foe
+form.counters.foe.note = Only for a counter that marks the foes it is about: how much more damage such a foe takes for each stack.
+form.counters.weakness = Extra damage per stack (percent)
+form.counters.weakness.hint = The percent more damage a foe takes for each stack, from anyone. It is rounded to a whole percent and never passes 50. A talent rank can add to it. The number here is the starting value.
+form.counters.spare = Spare bosses and elites
+form.counters.spare.hint = On, a boss or elite whose own rules leave weaknesses at the usual reading is passed over. Off, the weakness lands on any foe.

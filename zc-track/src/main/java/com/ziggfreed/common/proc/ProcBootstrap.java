@@ -68,6 +68,8 @@ public final class ProcBootstrap {
                 ProcOwnerLayers::sensesFile, SenseConfig.getInstance(), SenseAsset.CODEC,
                 ProcOwnerLayers::reloadSenses));
         plugin.getEventRegistry().register(PlayerDisconnectEvent.class, Senses::onDisconnect);
+        // The counters' owner file, edited one counter at a time on the Counters screen (switch, size, decay, stack amounts).
+        OwnerFileBindings.register(CounterOwnerForm.binding());
         try {
             ProcFactors.contribute();
             DotFactors.contribute();

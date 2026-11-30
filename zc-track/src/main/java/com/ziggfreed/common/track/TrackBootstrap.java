@@ -154,6 +154,8 @@ public final class TrackBootstrap {
         OwnerFormPreviews.register(TrackCurveForm.PREVIEW, TrackCurveForm::preview);
         List<OwnerLift> builds = new ArrayList<>(CostLifts.at("Loadouts.SwapCost"));
         builds.add(SlotRowLift.at("Loadouts.Slots", "Loadouts.SlotList"));
+        // The Respec Prices screen's price: wallets and items, in the one price spelling every form shares.
+        builds.addAll(CostLifts.at("Respec.Cost"));
         builds.add(CurrencyRewardLifts.at("Prestige.Rewards", "Prestige.RewardCurrencies"));
         OwnerFileBindings.register(TrackUnlockForm.binding(builds));
         OwnerFileBindings.register(OwnerFileBinding.keyedStore(TrackPickOwnerLayers.BINDING,

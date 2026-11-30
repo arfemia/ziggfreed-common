@@ -29,6 +29,18 @@
           "Kind": "Switch",
           "Label": "ziggfreedcommon.track.form.settings.everymatch",
           "Hint": "ziggfreedcommon.track.form.settings.everymatch.hint"
+        },
+        {
+          "Path": "Sources.KillXp",
+          "Kind": "Switch",
+          "Label": "ziggfreedcommon.track.form.settings.killxp",
+          "Hint": "ziggfreedcommon.track.form.settings.killxp.hint"
+        },
+        {
+          "Path": "Sources.HitXp",
+          "Kind": "Switch",
+          "Label": "ziggfreedcommon.track.form.settings.hitxp",
+          "Hint": "ziggfreedcommon.track.form.settings.hitxp.hint"
         }
       ]
     },

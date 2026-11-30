@@ -403,6 +403,8 @@ Every field is optional and defaults to `null` unless its Default column reads *
 | Key | Type | Default | Documentation |
 |---|---|---|---|
 | `EveryMatch` | `boolean` | `null` | When one moment matches the rows of several sources in one Exclusive group (a log two tracks' sources both list): true pays every source that matches, false pays only the most specific match. A source's own EveryMatch wins. Unauthored means false. |
+| `KillXp` | `boolean` | `null` | Whether the XP a kill pays is paid at all: false stops every source whose moment is a kill (the kinds the library and each mod name as kills), a pack's own included, and pays nothing for a kill on any track. Unauthored means true. |
+| `HitXp` | `boolean` | `null` | Whether the XP a hit pays is paid at all: false stops every source whose moment is a hit (the kinds the library and each mod name as hits: a hit dealt, or taken), a pack's own included. Unauthored means true. |
 
 <a id="field-tracksettingsasset-prestige"></a>
 ### TrackSettingsAsset.Prestige

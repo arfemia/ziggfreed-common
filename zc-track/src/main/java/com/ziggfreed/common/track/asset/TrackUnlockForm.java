@@ -31,6 +31,7 @@ import com.hypixel.hytale.codec.ExtraInfo;
 import com.ziggfreed.common.asset.OwnerLayerReader;
 import com.ziggfreed.common.owner.OwnerFileBinding;
 import com.ziggfreed.common.owner.OwnerLift;
+import com.ziggfreed.common.util.JsonOverrideWriter;
 import com.ziggfreed.common.util.OwnerFiles;
 
 /**
@@ -89,6 +90,31 @@ public final class TrackUnlockForm {
     private static final String COMMAND_KIND = "Command";
     private static final String COMMAND_PARAM = "Command";
 
+    /**
+     * The groups of a track's owner entry a form's Reset can leave empty, deepest first, taken out after each write
+     * (a bare {@code Gain.Rested} switches a rested pool on with its defaults).
+     */
+    static final List<String> EMPTY_GROUPS = List.of("Respec.Cost.Currencies", "Respec.Cost", "Respec", "Points",
+            "Gain.Rested", "Gain");
+
+    /**
+     * The groups of {@code groups} this write's leaves ({@code written}, dotted paths) sit in or under: only those are
+     * pruned, so a group an owner wrote empty by hand is left alone by a save that never touched it.
+     */
+    @Nonnull
+    static List<String> touched(@Nonnull List<String> groups, @Nonnull java.util.Collection<String> written) {
+        List<String> out = new ArrayList<>();
+        for (String group : groups) {
+            for (String leaf : written) {
+                if (leaf.equals(group) || leaf.startsWith(group + ".")) {
+                    out.add(group);
+                    break;
+                }
+            }
+        }
+        return out;
+    }
+
     private TrackUnlockForm() {
     }
 
@@ -142,7 +168,13 @@ public final class TrackUnlockForm {
                     @Override
                     public boolean put(@Nonnull Path file, @Nonnull String id, @Nonnull Map<String, Object> leaves) {
                         Map<String, Object> written = written(config, id, leaves, ownerRows(file, id));
-                        return written != null && lifted.putEntry(id, written);
+                        if (written == null || !lifted.putEntry(id, written)) {
+                            return false;
+                        }
+                        // A Reset can leave a group empty that changes meaning: a rested pool switches on once its
+                        // group is written, and a price group stands whole over the pack's. Take those out.
+                        JsonOverrideWriter.pruneEmptyGroups(file, id, touched(EMPTY_GROUPS, written.keySet()));
+                        return true;
                     }
 
                     @Override
