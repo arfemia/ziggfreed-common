@@ -9,10 +9,13 @@ import javax.annotation.Nullable;
 
 import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.util.MessageUtil;
+import com.ziggfreed.common.factor.FactorFormula;
 import com.ziggfreed.common.i18n.ContentArgs;
 import com.ziggfreed.common.i18n.ContentKeys;
 import com.ziggfreed.common.i18n.Msg;
 import com.ziggfreed.common.loot.claim.Claim;
+import com.ziggfreed.common.proc.ProcAsset;
+import com.ziggfreed.common.proc.ProcConfig;
 import com.ziggfreed.common.text.ContentTextAsset;
 import com.ziggfreed.common.track.asset.TrackAsset;
 import com.ziggfreed.common.track.asset.TrackCategoryAsset;
@@ -118,6 +121,33 @@ public final class TrackText {
         return key == null || key.isBlank() ? Msg.raw(categoryId) : ContentKeys.tr(key);
     }
 
+    /** What starts a pick text argument that reads a proc's own wait: {@code "@proc:<Proc id>.Seconds"}. */
+    public static final String PROC_SECONDS = "@proc:";
+
+    /**
+     * A pick text's own words past {@link ContentArgs}: {@code @proc:<Proc id>.Seconds}, the seconds of that proc's
+     * {@code Cooldown} as the resolved file (an owner's retune included) holds them, a typed number; null for a proc
+     * that is none or names no whole wait, so the authored text stays as written. A line saying how often a talent
+     * works reads it from the proc, so a retune on the owner screen changes the line with it.
+     */
+    private static final ContentTextAsset.ArgLookup PROC_ARGS = sentinel -> {
+        if (!sentinel.startsWith(PROC_SECONDS) || !sentinel.endsWith(".Seconds")) {
+            return null;
+        }
+        String id = sentinel.substring(PROC_SECONDS.length(), sentinel.length() - ".Seconds".length()).trim();
+        ProcAsset proc = id.isEmpty() ? null : ProcConfig.getInstance().resolve(id);
+        ProcAsset.Cooldown cooldown = proc == null ? null : proc.cooldown();
+        FactorFormula seconds = cooldown == null ? null : cooldown.seconds();
+        Double base = seconds == null ? null : seconds.getBase();
+        if (base == null || base <= 0 || !Double.isFinite(base)) {
+            return null;
+        }
+        if (base == Math.rint(base)) {
+            return Long.valueOf((long) base.doubleValue());
+        }
+        return base;
+    };
+
     /**
      * What the option or pick {@code id} is called: an option file's {@code Text.TitleKey}, else a pick file's, its
      * slots filled from {@code Text.TextArgs.Title} ({@link ContentArgs}: a family's one key naming each member, a
@@ -131,7 +161,7 @@ public final class TrackText {
         String trimmed = id.trim();
         ContentTextAsset text = pickText(trimmed, true);
         String key = text == null ? null : blankToNull(text.getTitleKey());
-        return key != null ? ContentKeys.tr(key, ContentArgs.expand(text.titleArgs(), null)) : Msg.raw(trimmed);
+        return key != null ? ContentKeys.tr(key, ContentArgs.expand(text.titleArgs(), PROC_ARGS)) : Msg.raw(trimmed);
     }
 
     /**
@@ -146,7 +176,7 @@ public final class TrackText {
         }
         ContentTextAsset text = pickText(id.trim(), false);
         String key = text == null ? null : blankToNull(text.getFlavorKey());
-        return key == null ? null : ContentKeys.tr(key, ContentArgs.expand(text.flavorArgs(), null));
+        return key == null ? null : ContentKeys.tr(key, ContentArgs.expand(text.flavorArgs(), PROC_ARGS));
     }
 
     /** The {@code Text} of the option file {@code id} names if it writes the key asked for, else the pick file's. */

@@ -1,6 +1,7 @@
 package com.ziggfreed.common.i18n;
 
 import java.util.List;
+import java.util.function.Predicate;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -19,7 +20,11 @@ import com.ziggfreed.common.text.ContentTextAsset;
  * <ul>
  *   <li>{@value #KEY}{@code <lang key>}: that key's own line, resolved on the reader's client in the reader's
  *       language ({@link ContentKeys#tr}, so an authored key without its file's namespace still resolves), nested as
- *       a {@link Message}: {@code "@key:skill.swords"} names a skill, {@code "@key:yourmod.foe.undead"} a family;</li>
+ *       a {@link Message}: {@code "@key:skill.swords"} names a skill, {@code "@key:yourmod.foe.undead"} a family;
+ *       a key whose line has its own slots takes them after a {@code |}, each one of this list's words (or one the
+ *       reader's own lookup answers), nested the same way: {@code "@key:yourmod.wait|@num:6"}. A word nothing
+ *       answers leaves its slot unfilled, so a key that ships a {@value #UNSET} variant ({@code yourmod.wait.unset},
+ *       the same line without the number) reads that one instead, and a clause that cannot be told is left out cleanly;</li>
  *   <li>{@value #ITEM}{@code <item id>}: the item's own name ({@link NativeNames#itemNameMsg}), nested the same
  *       way;</li>
  *   <li>{@value #FOUND}{@code <role>[,<role>...]}: where those creatures are found, read from their spawn assets and
@@ -45,6 +50,9 @@ public final class ContentArgs {
 
     /** What starts an argument that reads as a lang key's own line. */
     public static final String KEY = "@key:";
+
+    /** What ends the variant of a key read when one of its slot words is answered by nothing. */
+    public static final String UNSET = ".unset";
 
     /** What starts an argument that reads as an item's name. */
     public static final String ITEM = "@item:";
@@ -86,11 +94,28 @@ public final class ContentArgs {
      */
     @Nullable
     public static Object nested(@Nullable String arg) {
+        return nested(arg, null);
+    }
+
+    /** {@link #nested(String)}, the slots of a key asked of {@code more} too. */
+    @Nullable
+    private static Object nested(@Nullable String arg, @Nullable ContentTextAsset.ArgLookup more) {
         if (arg == null || arg.length() < 2 || arg.charAt(0) != '@') {
             return null;
         }
         if (arg.startsWith(KEY) && arg.length() > KEY.length()) {
-            return ContentKeys.tr(arg.substring(KEY.length()).trim());
+            String[] parts = arg.substring(KEY.length()).split("\\|");
+            Object[] slots = new Object[parts.length - 1];
+            boolean unanswered = false;
+            for (int i = 1; i < parts.length; i++) {
+                String slot = parts[i].trim();
+                Object own = nested(slot, more);
+                Object value = own != null || more == null || !slot.startsWith("@") ? own : more.resolve(slot);
+                unanswered |= value == null && slot.startsWith("@");
+                slots[i - 1] = value != null ? value : slot;
+            }
+            String key = keyFor(parts[0].trim(), unanswered, ContentKeys::known);
+            return key.equals(parts[0].trim()) ? ContentKeys.tr(key, slots) : ContentKeys.tr(key);
         }
         if (arg.startsWith(ITEM) && arg.length() > ITEM.length()) {
             return NativeNames.itemNameMsg(arg.substring(ITEM.length()).trim());
@@ -117,9 +142,18 @@ public final class ContentArgs {
     @Nonnull
     public static Object[] expand(@Nullable List<String> authored, @Nullable ContentTextAsset.ArgLookup more) {
         return ContentTextAsset.expand(authored, sentinel -> {
-            Object own = nested(sentinel);
+            Object own = nested(sentinel, more);
             return own != null || more == null ? own : more.resolve(sentinel);
         });
+    }
+
+    /**
+     * The key a nested key reads as: its {@value #UNSET} variant when a slot word was answered by nothing and the
+     * catalogue ships that variant, else the key itself. Pure.
+     */
+    @Nonnull
+    static String keyFor(@Nonnull String key, boolean unanswered, @Nonnull Predicate<String> known) {
+        return unanswered && known.test(key + UNSET) ? key + UNSET : key;
     }
 
     /** {@code text} as a typed number (a whole one as a Long), or null when it reads as none. */
