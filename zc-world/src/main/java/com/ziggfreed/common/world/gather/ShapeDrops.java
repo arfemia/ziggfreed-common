@@ -168,7 +168,7 @@ public final class ShapeDrops {
 
     /** What one hand break's drop shapes decide, read while the block is still there. */
     record Plan(@Nullable Swap swap, boolean rows, boolean dropsToBag, boolean findsToBag,
-            @Nonnull List<GatherShapeAsset> shapes) {
+            @Nonnull List<GatherShapeAsset> shapes, boolean receivers) {
     }
 
     /**
@@ -181,8 +181,10 @@ public final class ShapeDrops {
     static Plan planFor(@Nonnull Store<EntityStore> store, @Nonnull Ref<EntityStore> ref, @Nonnull String blockId,
             @Nonnull Vector3i pos, @Nullable ItemStack held) {
         List<GatherShapeAsset> shapes = GatherShapeConfig.getInstance().dropShapes();
+        boolean receivers = DropReceivers.wants(store, ref, blockId, pos);
         if (shapes.isEmpty()) {
-            return null;
+            // No shape: a registered receiver that wants this block is the whole plan (its drops are offered to it).
+            return receivers ? new Plan(null, true, false, false, List.of(), true) : null;
         }
         GatherShapes.Moment moment = GatherShapes.Moment.of(store, ref, blockId, pos, held);
         Swap swap = null;
@@ -213,10 +215,10 @@ public final class ShapeDrops {
                 started.add(shape);
             }
         }
-        if (swap == null && !toBag && !finds) {
+        if (swap == null && !toBag && !finds && !receivers) {
             return null;
         }
-        return new Plan(swap, rows, toBag, finds, List.copyOf(started));
+        return new Plan(swap, rows, toBag, finds, List.copyOf(started), receivers);
     }
 
     /** Is the moment's block within the bag's {@code Reach} of the player's feet, and above their head if asked? */
@@ -289,7 +291,8 @@ public final class ShapeDrops {
             if (plan.swap() != null) {
                 stacks = plan.swap().apply(type, stacks, drop.quantity());
             }
-            GatherShapes.deliver(store, ref, stacks, pos, plan.dropsToBag());
+            GatherShapes.deliver(store, ref, plan.receivers()
+                    ? DropReceivers.offer(store, ref, blockId, pos, stacks) : stacks, pos, plan.dropsToBag());
         } catch (Throwable t) {
             SafeLog.warn("[gather] a drop shape's break could not run: " + t.getMessage());
         }

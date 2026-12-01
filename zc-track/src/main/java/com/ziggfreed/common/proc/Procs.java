@@ -370,6 +370,62 @@ public final class Procs {
     }
 
     /**
+     * The seam a mod that runs work for a player (a station, a bench that keeps working while nobody is there) calls as
+     * that work reaches a point the player {@code holder} should hear of: a WorkNotice moment of {@code kind}, about the
+     * work {@code workId} (its subject, so a proc's {@code Match} names the work it hears, a station's id), its amount
+     * the pieces still waiting ({@code left}, 0 for work that keeps no queue), at the work's block {@code (x, y, z)} in
+     * the holder's world (its spot, so {@code Notice.Within} and a {@code Notify} read it). Nothing is raised by the
+     * library itself; a mod that has nobody to tell (an offline owner, one in another world) calls nothing. World thread
+     * of the holder's world; pass the command buffer when there is one.
+     */
+    public static void workNotice(@Nonnull Store<EntityStore> store, @Nullable CommandBuffer<EntityStore> commandBuffer,
+            @Nonnull Ref<EntityStore> holder, @Nonnull WorkNotice kind, @Nullable String workId, int left, int x, int y,
+            int z) {
+        if (!listens(ProcTrigger.WORK_NOTICE) || !holder.isValid()) {
+            return;
+        }
+        try {
+            ProcMoment moment = new ProcMoment(ProcTrigger.WORK_NOTICE, store, commandBuffer, holder, null, null,
+                    Math.max(0, left), null, null, null, null, 0.0, null, null, null,
+                    workId == null || workId.isBlank() ? null : workId.trim(), new Vector3i(x, y, z));
+            WorkNotice.answer(kind, () -> fire(moment));
+        } catch (Throwable t) {
+            failed("a work notice", t);
+        }
+    }
+
+    /**
+     * Does a WorkNotice pass the proc's {@code Notice}: its kind one of those named, the pieces still waiting inside
+     * {@code MaxLeft} and {@code MinLeft}, and the holder within {@code Within} blocks of the work's block (each a
+     * formula read of the holder)? Every other moment passes; a proc asking a Notice of another moment never runs.
+     */
+    private static boolean noticePasses(@Nonnull ProcAsset proc, @Nonnull ProcMoment moment,
+            @Nonnull ComponentAccessor<EntityStore> accessor, @Nonnull FactorContext context) {
+        WorkNotice.Filter filter = proc.notice();
+        if (filter == null) {
+            return true;
+        }
+        if (moment.trigger() != ProcTrigger.WORK_NOTICE || !filter.counts(WorkNotice.answering())) {
+            return false;
+        }
+        Double max = filter.maxLeft() == null ? null : evaluate(filter.maxLeft(), context);
+        Double min = filter.minLeft() == null ? null : evaluate(filter.minLeft(), context);
+        Double within = filter.within() == null ? null : evaluate(filter.within(), context);
+        double distanceSquared = -1.0;
+        Vector3i spot = moment.spot();
+        if (within != null && spot != null) {
+            Vector3d at = Nearby.positionOf(accessor, moment.holder());
+            if (at != null) {
+                double dx = at.x - (spot.x + 0.5);
+                double dy = at.y - (spot.y + 0.5);
+                double dz = at.z - (spot.z + 0.5);
+                distanceSquared = dx * dx + dy * dy + dz * dz;
+            }
+        }
+        return WorkNotice.numbersPass((int) Math.round(moment.amount()), distanceSquared, max, min, within);
+    }
+
+    /**
      * The seam a mod that keeps animals calls as the player {@code holder} cares for {@code animal}: fed, harvested or
      * petted it, or bred it (once for each parent of a breeding): an AnimalCare moment about that animal, its amount the
      * animal's maximum health (so a {@code Heal} with {@code ByAmount} heals a share of it). The game's own feeding,
@@ -519,7 +575,7 @@ public final class Procs {
                 || !comingPasses(proc, moment, accessor) || !blockPasses(proc, moment, accessor)
                 || !thrownPasses(proc, moment, accessor) || !projectilePasses(proc, moment)
                 || !ownPasses(proc, moment) || !HandUses.matches(proc.use(), moment, accessor)
-                || !carePasses(proc, moment)) {
+                || !carePasses(proc, moment) || !noticePasses(proc, moment, accessor, context)) {
             return;
         }
         Instant now = ConditionalStats.now(accessor);
@@ -707,15 +763,18 @@ public final class Procs {
 
     /**
      * Does a coming hit pass the proc's {@code LeavesUnder} (it would drop the one it lands on from above that share of
-     * their health to it or under; 0: it would kill them) and, on an ally's, its {@code AllyRadius}? Every other
-     * moment passes; a proc asking {@code LeavesUnder} of a moment that is no coming hit never runs.
+     * their health to it or under; 0: it would kill them) and, on an ally's, its {@code AllyRadius}? On an ItemWore,
+     * {@code LeavesUnder} asks whether this wear took the piece from above that share of its durability to it or under
+     * ({@link ItemCares#fellUnder}), so it answers once per crossing. Every other moment passes; a proc asking
+     * {@code LeavesUnder} of any other moment never runs.
      */
     private static boolean comingPasses(@Nonnull ProcAsset proc, @Nonnull ProcMoment moment,
             @Nonnull ComponentAccessor<EntityStore> accessor) {
         ProcTrigger trigger = moment.trigger();
         Double under = proc.leavesUnder();
         if (!trigger.incoming()) {
-            return under == null;
+            // On an ItemWore it reads the piece's durability share: this wear took it from above to it or under.
+            return under == null || (trigger == ProcTrigger.ITEM_WORE && ItemCares.fellUnder(under));
         }
         Ref<EntityStore> struck = moment.struck();
         Damage damage = moment.damage();

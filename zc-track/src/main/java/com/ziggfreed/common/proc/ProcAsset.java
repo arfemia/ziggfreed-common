@@ -314,6 +314,7 @@ public final class ProcAsset implements JsonAssetWithMap<String, DefaultAssetMap
     @Nullable protected String[] alsoMatch;
     @Nullable private volatile List<MatchKey> alsoKeys;
     @Nullable protected String[] care;
+    @Nullable protected WorkNotice.Filter notice;
     @Nullable protected FactorFormula chance;
     @Nullable protected FactorFormula strength;
     @Nullable protected Cooldown cooldown;
@@ -401,7 +402,9 @@ public final class ProcAsset implements JsonAssetWithMap<String, DefaultAssetMap
                     (a, v) -> a.leavesUnder = v, a -> a.leavesUnder, (a, p) -> a.leavesUnder = p.leavesUnder)
             .documentation("For HitIncoming and AllyHitIncoming: only a hit that would drop the one it lands on from "
                     + "above this share of their maximum health to it or under, a percent (25 is a quarter); 0 asks "
-                    + "only for a hit that would kill them. Every coming hit when unauthored.").add()
+                    + "only for a hit that would kill them. For ItemWore: only a wear that takes the piece from above "
+                    + "this share of its durability to it or under, so it answers once as the piece crosses it. Every "
+                    + "coming hit or wear when unauthored.").add()
             .appendInherited(new KeyedCodec<>("AllyRadius", Codec.DOUBLE, false),
                     (a, v) -> a.allyRadius = v, a -> a.allyRadius, (a, p) -> a.allyRadius = p.allyRadius)
             .metadata(EditorSchema.defaultValue(DEFAULT_ALLY_RADIUS))
@@ -469,6 +472,11 @@ public final class ProcAsset implements JsonAssetWithMap<String, DefaultAssetMap
             .metadata(EditorSchema.oneOfDocumented(AnimalCare.documented()))
             .documentation("For AnimalCare: the cares that count (Feed, Harvest, Pet, Breed). Every care when "
                     + "unauthored.").add()
+            .appendInherited(new KeyedCodec<>("Notice", WorkNotice.Filter.CODEC, false),
+                    (a, v) -> a.notice = v, a -> a.notice, (a, p) -> a.notice = p.notice)
+            .documentation("For WorkNotice: the kinds of notice that count (Kinds), the pieces that may still be "
+                    + "waiting (MaxLeft, MinLeft) and how far the holder may stand from the work (Within). Every "
+                    + "notice, anywhere in the holder's world, when unauthored.").add()
             .appendInherited(new KeyedCodec<>("Chance", FactorFormula.codec(EditorDataSets.FACTORS), false),
                     (a, v) -> a.chance = v, a -> a.chance, (a, p) -> a.chance = p.chance)
             .documentation("The percent chance it runs when everything else holds, a formula (25 is one time in "
@@ -847,6 +855,12 @@ public final class ProcAsset implements JsonAssetWithMap<String, DefaultAssetMap
     @Nonnull
     public List<String> care() {
         return ProcAction.trimmed(care);
+    }
+
+    /** The Notice group a WorkNotice is read by, or null when it asks nothing. */
+    @Nullable
+    public WorkNotice.Filter notice() {
+        return notice == null || notice.isEmpty() ? null : notice;
     }
 
     /** Does an AnimalCare of {@code seen} pass {@link #care()}: none written, or one naming it (any case)? */

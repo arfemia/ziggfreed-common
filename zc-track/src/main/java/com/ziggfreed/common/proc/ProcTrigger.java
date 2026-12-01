@@ -100,6 +100,14 @@ public enum ProcTrigger {
             + "hatched, a live fish placed; the creature is the moment's target), or one is let go with no body (a "
             + "TakeHeld with Release took the item; no target). Match names its role, its place the moment's",
             false, false);
+    ITEM_WORE("ItemWore", "A tool or a piece of the holder's lost durability (the moment's amount is the durability "
+            + "it has left as a percent of its maximum, 0 once it broke; Match names the item)", false, false),
+    HAND_EMPTIED("HandEmptied", "The stack in the holder's hand ran out: used up or placed, never one they asked to "
+            + "drop (Match names the item; the moment's amount is how many it held)", false, false),
+    WORK_NOTICE("WorkNotice", "A mod's work place tells the holder their work reached a point: a round finished, the "
+            + "work ended, work going on with nobody there ran dry, or a queue moved on with pieces waiting (Match names "
+            + "the work by its id, a station's; the moment's amount is the pieces still waiting; Notice names which "
+            + "count and how near the holder must be)", false, false);
 
     @Nonnull private final String id;
     @Nonnull private final String meaning;

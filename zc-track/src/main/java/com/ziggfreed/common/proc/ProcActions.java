@@ -20,9 +20,11 @@ import com.hypixel.hytale.math.vector.Rotation3f;
 import com.hypixel.hytale.protocol.BlockPosition;
 import com.hypixel.hytale.protocol.ChangeVelocityType;
 import com.hypixel.hytale.protocol.InteractionType;
+import com.hypixel.hytale.protocol.SoundCategory;
 import com.hypixel.hytale.protocol.VelocityThresholdStyle;
 import com.hypixel.hytale.server.core.asset.type.entityeffect.config.EntityEffect;
 import com.hypixel.hytale.server.core.asset.type.entityeffect.config.OverlapBehavior;
+import com.hypixel.hytale.server.core.asset.type.soundevent.config.SoundEvent;
 import com.hypixel.hytale.server.core.entity.effect.ActiveEntityEffect;
 import com.hypixel.hytale.server.core.entity.effect.EffectControllerComponent;
 import com.hypixel.hytale.server.core.entity.entities.Player;
@@ -41,6 +43,7 @@ import com.hypixel.hytale.server.core.modules.interaction.interaction.config.Int
 import com.hypixel.hytale.server.core.modules.physics.component.Velocity;
 import com.hypixel.hytale.server.core.modules.splitvelocity.VelocityConfig;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
+import com.hypixel.hytale.server.core.universe.world.SoundUtil;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.cast.WorldTasks;
@@ -197,6 +200,11 @@ final class ProcActions {
             }
             if (action.takeHeld() != null) {
                 guarded("TakeHeld", () -> HeldTakes.run(moment, action.takeHeld()));
+            if (action.notifyGroup() != null) {
+                guarded("Notify", () -> notifyHolder(moment, action.notifyGroup()));
+            }
+            if (action.itemCare() != null) {
+                guarded("ItemCare", () -> itemCare(moment, action.itemCare(), context));
             }
             List<Ref<EntityStore>> aims = aims(moment, action.area());
             runSelf(action, moment, strength, context, healSource);
@@ -1449,6 +1457,69 @@ final class ProcActions {
             }
             HandUses.aim(context);
         });
+    }
+
+    /**
+     * The Notify group: a sound to the holder alone, played where they stand (a sound event's own reach is short, so
+     * one played at a far place would never be heard), and a compass mark at the moment's place ({@code spot}) for its
+     * seconds, keyed by that place so a later notice there keeps the one mark up.
+     */
+    private static void notifyHolder(@Nonnull ProcMoment moment, @Nonnull ProcAction.Notify group) {
+        ComponentAccessor<EntityStore> accessor = moment.accessor();
+        Ref<EntityStore> holder = moment.holder();
+        Vector3d heardAt = Nearby.positionOf(accessor, holder);
+        String sound = group.sound();
+        if (sound != null && heardAt != null) {
+            int index = SoundEvent.getAssetMap().getIndex(sound);
+            if (index != AssetMapWithIndexes.NOT_FOUND) {
+                SoundUtil.playSoundEvent3dToPlayer(holder, index, SoundCategory.SFX, heardAt, accessor);
+            }
+        }
+        Vector3i spot = moment.spot();
+        SenseAsset.Compass compass = group.compass();
+        if (compass == null || spot == null) {
+            return;
+        }
+        Vector3d at = new Vector3d(spot.x + 0.5, spot.y + 0.5, spot.z + 0.5);
+        PlayerRef player = accessor.getComponent(holder, PlayerRef.getComponentType());
+        World world = moment.store().getExternalData().getWorld();
+        if (player == null || player.getUuid() == null || world == null) {
+            return;
+        }
+        long until = System.currentTimeMillis() + (long) (group.seconds() * 1000.0);
+        SenseMarks.put(world, player.getUuid(), "notify:" + spot.x + "," + spot.y + "," + spot.z, at.x, at.y, at.z,
+                compass.title(), compass.icon(), until);
+    }
+
+    /**
+     * The ItemCare group on an ItemWore or HandEmptied moment: a hold first (a piece that broke kept at its points),
+     * then a refill of the moment's slot from the bag, a worn piece's only once its durability left is at most
+     * {@code AtOrBelow} and only with one holding more. Nothing on any other moment.
+     */
+    private static void itemCare(@Nonnull ProcMoment moment, @Nonnull ProcAction.ItemCare group,
+            @Nonnull FactorContext context) {
+        ItemCares.Change change = ItemCares.answering();
+        if (change == null) {
+            return;
+        }
+        ProcAction.Hold hold = group.hold();
+        if (hold != null && moment.trigger() == ProcTrigger.ITEM_WORE) {
+            double points = hold.points() == null ? 1.0 : Procs.evaluate(hold.points(), context);
+            ItemCares.hold(change, points, hold.daily());
+        }
+        ProcAction.Refill refill = group.refill();
+        if (refill == null) {
+            return;
+        }
+        double below = 0.0;
+        if (moment.trigger() == ProcTrigger.ITEM_WORE) {
+            below = refill.atOrBelow() == null ? 0.0 : Math.max(0.0, Procs.evaluate(refill.atOrBelow(), context));
+            if (ItemCares.share(change.container().getItemStack(change.slot())) > below) {
+                return;
+            }
+        }
+        ItemCares.refill(moment.accessor(), moment.holder(), change, refill.kind(), refill.family(), refill.blocks(),
+                below);
     }
 
     /**

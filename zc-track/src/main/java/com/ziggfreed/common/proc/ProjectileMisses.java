@@ -783,6 +783,9 @@ final class ProjectileMisses {
                 if (AnimalCares.waiting()) {
                     AnimalCares.inventoryChanged(store, commandBuffer, chunk.getReferenceTo(index), event);
                 }
+                if (ItemCares.listening()) {
+                    ItemCares.inventoryChanged(store, commandBuffer, chunk.getReferenceTo(index), event);
+                }
                 if ((LAST_THROWN.isEmpty() && LAST_HELD.isEmpty()) || !noting()) {
                     return;
                 }
@@ -810,6 +813,7 @@ final class ProjectileMisses {
         public void handle(int index, @Nonnull ArchetypeChunk<EntityStore> chunk, @Nonnull Store<EntityStore> store,
                 @Nonnull CommandBuffer<EntityStore> commandBuffer, @Nonnull DropItemEvent.PlayerRequest event) {
             try {
+                ItemCares.dropAsked(chunk.getReferenceTo(index), event.getInventorySectionId(), event.getSlotId());
                 if (!noting()) {
                     return;
                 }

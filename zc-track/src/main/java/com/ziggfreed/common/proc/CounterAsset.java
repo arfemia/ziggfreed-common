@@ -26,7 +26,9 @@ import com.ziggfreed.common.progress.gate.StoreGates;
 
 /**
  * A counter: stacks a player builds and spends (Flow, Momentum, Rage, Hot Streak, Static, Resolve), filled and
- * emptied by procs' {@code Counter} actions, never saved. One per file at
+ * emptied by procs' {@code Counter} actions and by the {@code Counter} reward kind (a lootable's or a station's roll),
+ * kept only while its holder is in the world unless its {@code Keep.Saved} puts it on the player's own record (a
+ * tally of days: the pieces unmade today, the cycles since a trophy). One per file at
  * {@code Server/ZiggfreedCommon/Counters/<Id>.json}, the filename its id; a server owner retunes one by id in
  * {@code mods/ziggfreedcommon/counters.json}. Not zc-core's lifetime tallies ({@code ziggfreedcommon:counter}): a
  * counter here lives only while its holder fights.
@@ -90,6 +92,44 @@ public final class CounterAsset implements JsonAssetWithMap<String, DefaultAsset
 
         public double lose() {
             return lose == null || !Double.isFinite(lose) ? 1.0 : Math.max(0.0, lose);
+        }
+    }
+
+    /**
+     * The Keep group: how long a counter's stacks last beyond the moments that move them. A counter with none lives only
+     * while its holder fights (dropped at a world change, a login and a death); {@code Saved} keeps it on the player's
+     * own record (zc-track's {@code TrackComponent}, its {@code Counters} leaf), so it survives a restart, a world change
+     * and a death and a lootable or a station roll can read a tally the player built up over days; {@code Daily} sets it
+     * back to 0 when the server's day turns (UTC midnight).
+     */
+    public static final class Keep {
+
+        @Nullable protected Boolean saved;
+        @Nullable protected Boolean daily;
+
+        public static final BuilderCodec<Keep> CODEC = BuilderCodec.builder(Keep.class, Keep::new)
+                .appendInherited(new KeyedCodec<>("Saved", Codec.BOOLEAN, false),
+                        (o, v) -> o.saved = v, o -> o.saved, (o, p) -> o.saved = p.saved)
+                .metadata(EditorSchema.defaultValue(false))
+                .documentation("True: the stacks are kept on the player's own record, so a restart, a world change "
+                        + "and a death keep them (a tally a talent builds up over days). False when unauthored: they "
+                        + "last only while the holder is in this world.").add()
+                .appendInherited(new KeyedCodec<>("Daily", Codec.BOOLEAN, false),
+                        (o, v) -> o.daily = v, o -> o.daily, (o, p) -> o.daily = p.daily)
+                .metadata(EditorSchema.defaultValue(false))
+                .documentation("True: the stacks go back to 0 when the server's day turns (UTC midnight), so a count "
+                        + "reads what the player did today. False when unauthored.").add()
+                .build();
+
+        public Keep() {
+        }
+
+        public boolean saved() {
+            return Boolean.TRUE.equals(saved);
+        }
+
+        public boolean daily() {
+            return Boolean.TRUE.equals(daily);
         }
     }
 
@@ -160,6 +200,8 @@ public final class CounterAsset implements JsonAssetWithMap<String, DefaultAsset
     @Nullable protected PerStack[] perStack;
     @Nullable protected String[] effects;
     @Nullable protected OnFoe onFoe;
+    @Nullable protected Keep keep;
+    @Nullable protected Boolean wraps;
     @Nullable private volatile GateSpec[] live;
 
     /**
@@ -325,6 +367,17 @@ public final class CounterAsset implements JsonAssetWithMap<String, DefaultAsset
                     (a, v) -> a.onFoe = v, a -> a.onFoe, (a, p) -> a.onFoe = p.onFoe)
             .documentation("For a PerTarget counter: how the stacks about a foe show on that foe (a look by count, a "
                     + "weakness that grows with the stacks). Nothing on the foe when unauthored.").add()
+            .appendInherited(new KeyedCodec<>("Keep", Keep.CODEC, false),
+                    (a, v) -> a.keep = v, a -> a.keep, (a, p) -> a.keep = p.keep)
+            .documentation("How long its stacks last: Saved on the player's own record (a restart, a world change "
+                    + "and a death keep them), and Daily back to 0 when the server's day turns. Unauthored, they last "
+                    + "only while the holder is in this world. A PerTarget counter is never saved.").add()
+            .appendInherited(new KeyedCodec<>("Wraps", Codec.BOOLEAN, false),
+                    (a, v) -> a.wraps = v, a -> a.wraps, (a, p) -> a.wraps = p.wraps)
+            .metadata(EditorSchema.defaultValue(false))
+            .documentation("True: an add that would reach its Size starts the count over, what is past the Size kept "
+                    + "(one in every Size reads 0 again, a round of three reads 0, 1, 2). False when unauthored: the "
+                    + "stacks stop at the Size.").add()
             .build();
 
     public CounterAsset() {
@@ -430,5 +483,20 @@ public final class CounterAsset implements JsonAssetWithMap<String, DefaultAsset
     @Nullable
     public OnFoe rawOnFoe() {
         return onFoe;
+    }
+
+    /** Is it kept on the player's own record (never for a per-foe count)? */
+    public boolean saved() {
+        return keep != null && keep.saved() && !perTarget();
+    }
+
+    /** Does it go back to 0 when the server's day turns? */
+    public boolean daily() {
+        return keep != null && keep.daily();
+    }
+
+    /** Does an add that would reach its Size start the count over? */
+    public boolean wraps() {
+        return Boolean.TRUE.equals(wraps);
     }
 }

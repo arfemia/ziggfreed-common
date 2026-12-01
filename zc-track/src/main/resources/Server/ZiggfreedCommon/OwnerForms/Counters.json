@@ -35,6 +35,39 @@
         { "Path": "Decay.After.Base", "Kind": "Number", "Label": "ziggfreedcommon.proc.form.counters.after", "Hint": "ziggfreedcommon.proc.form.counters.after.hint", "Min": 0, "Max": 3600 },
         { "Path": "Decay.Every.Base", "Kind": "Number", "Label": "ziggfreedcommon.proc.form.counters.every", "Hint": "ziggfreedcommon.proc.form.counters.every.hint", "Min": 0, "Max": 3600 },
         { "Path": "Decay.Lose", "Kind": "Number", "Label": "ziggfreedcommon.proc.form.counters.lose", "Hint": "ziggfreedcommon.proc.form.counters.lose.hint", "Min": 0, "Max": 1000 }
+  "$Comment": "The in-game screen for the counters, on the owner menu (/zigadmin): one row per counter (the stacks a talent builds and spends: a fighter's momentum, a tally of the pieces unmade today), each opening its switch, its size, whether it starts over past its size, whether it is kept on the player's record and set back each day, and how fast its stacks fall away, every setting saved straight into mods/ziggfreedcommon/counters.json under that counter's id, beside the value it has without your file. A number here is the Base of the counter's formula; what a factor adds to it (a talent's rank) stays in the file. What fills and spends a counter, and every new one, stay in the files. Every word is a key of ziggfreedcommon.proc.lang. Retune this screen (its place on the menu, a bound) in mods/ziggfreedcommon/owner-forms.json under the id Counters.",
+  "Title": "ziggfreedcommon.proc.form.counter.title",
+  "Description": "ziggfreedcommon.proc.form.counter.desc",
+  "Icon": "Ingredient_Crystal_Purple",
+  "Section": "ziggfreedcommon",
+  "Order": 105,
+  "File": "ziggfreedcommon/counters.json",
+  "Entries": {
+    "Remove": false
+  },
+  "Sections": [
+    {
+      "Note": "ziggfreedcommon.proc.form.counter.note",
+      "Fields": [
+        { "Path": "Enabled", "Kind": "Switch", "Label": "ziggfreedcommon.proc.form.counter.on", "Hint": "ziggfreedcommon.proc.form.counter.on.hint" }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.proc.form.counter.heading.size",
+      "Note": "ziggfreedcommon.proc.form.counter.size.note",
+      "Fields": [
+        { "Path": "Size.Base", "Kind": "Number", "Label": "ziggfreedcommon.proc.form.counter.size", "Hint": "ziggfreedcommon.proc.form.counter.size.hint", "Min": 0, "Max": 10000 },
+        { "Path": "Wraps", "Kind": "Switch", "Label": "ziggfreedcommon.proc.form.counter.wraps", "Hint": "ziggfreedcommon.proc.form.counter.wraps.hint" }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.proc.form.counter.heading.keep",
+      "Fields": [
+        { "Path": "Keep.Saved", "Kind": "Switch", "Label": "ziggfreedcommon.proc.form.counter.saved", "Hint": "ziggfreedcommon.proc.form.counter.saved.hint" },
+        { "Path": "Keep.Daily", "Kind": "Switch", "Label": "ziggfreedcommon.proc.form.counter.daily", "Hint": "ziggfreedcommon.proc.form.counter.daily.hint" },
+        { "Path": "Decay.After.Base", "Kind": "Number", "Label": "ziggfreedcommon.proc.form.counter.after", "Hint": "ziggfreedcommon.proc.form.counter.after.hint", "Min": 0, "Max": 86400 },
+        { "Path": "Decay.Every.Base", "Kind": "Number", "Label": "ziggfreedcommon.proc.form.counter.every", "Hint": "ziggfreedcommon.proc.form.counter.every.hint", "Min": 0, "Max": 86400 },
+        { "Path": "Decay.Lose", "Kind": "Number", "Label": "ziggfreedcommon.proc.form.counter.lose", "Hint": "ziggfreedcommon.proc.form.counter.lose.hint", "Min": 0, "Max": 10000 }
       ]
     }
   ]

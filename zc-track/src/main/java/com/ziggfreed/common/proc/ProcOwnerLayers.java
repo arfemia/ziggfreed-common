@@ -46,6 +46,9 @@ public final class ProcOwnerLayers {
     /** The owner file over the counters. */
     public static final String COUNTERS_FILE = "counters.json";
 
+    /** The counters' owner file as the Counters form names it: its path under {@code mods/}. */
+    public static final String COUNTERS_BINDING = "ziggfreedcommon/" + COUNTERS_FILE;
+
     /** The owner file over the held effects. */
     public static final String HELD_EFFECTS_FILE = "held-effects.json";
 
@@ -152,6 +155,7 @@ public final class ProcOwnerLayers {
     public static final String COUNTERS_BINDING = "ziggfreedcommon/" + COUNTERS_FILE;
 
     /** The owner file over the counters ({@value #COUNTERS_FILE}). */
+    /** {@value #COUNTERS_FILE} where it lives right now, for the Counters screen's binding. */
     @Nonnull
     public static Path countersFile() {
         return directory.resolve(COUNTERS_FILE);
@@ -159,7 +163,7 @@ public final class ProcOwnerLayers {
 
     /** (Re)read {@value #COUNTERS_FILE} into the counter fold's owner layer. */
     public static void reloadCounters() {
-        OwnerLayerReader.apply(LOG_TAG, directory.resolve(COUNTERS_FILE), CounterAsset.class, CounterAsset.CODEC,
+        OwnerLayerReader.apply(LOG_TAG, countersFile(), CounterAsset.class, CounterAsset.CODEC,
                 CounterConfig.getInstance(), "counter", c -> GateSpec.missingMod(c.requires()));
     }
 

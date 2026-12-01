@@ -5,6 +5,7 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.TreeMap;
 
@@ -58,6 +59,9 @@ import com.ziggfreed.common.util.SafeLog;
  * when nothing is fused; a build from before it reads the player as having fused nothing. Which of a consumer's keys
  * names which fusion slot is {@code FusionKeys} (a key's id to the slot's {@code <track>/<n>}), absent when no key is
  * bound, so a key bound to a slot rides this record, never a consumer's own older one. {@link #VERSION} stays,
+ * when nothing is fused; a build from before it reads the player as having fused nothing. The stacks of their saved
+ * counters ride beside them too ({@code Counters}: each row's counter id, its stacks and when they last changed; the
+ * proc package's {@code Counters} the one reader and writer), absent when none holds any. {@link #VERSION} stays,
  * since a bump would make an older build refuse the whole record.
  *
  * <p>{@link #register} runs once at library setup, before any world loads (a component type registered later
@@ -106,6 +110,11 @@ public final class TrackComponent implements Component<EntityStore> {
                     (c, v) -> c.fusions = new HeldFusions(c.fusions.rows(), v == null ? Map.of() : v),
                     c -> c.fusions.keys().isEmpty() ? null : new LinkedHashMap<>(c.fusions.keys()))
             .add()
+            // The stacks of the player's saved counters (a proc counter whose file writes Keep.Saved): absent when
+            // none holds any.
+            .append(new KeyedCodec<>("Counters", new ArrayCodec<>(CountSave.CODEC, CountSave[]::new), false),
+                    (c, v) -> CountSave.read(v, c.counts), c -> CountSave.of(c.counts))
+            .add()
             .build();
 
     /** Every climb on record, by {@link #storageKey}, sorted so a save is stable. */
@@ -127,7 +136,39 @@ public final class TrackComponent implements Component<EntityStore> {
     @Nonnull
     private HeldFusions fusions = HeldFusions.EMPTY;
 
+    /** The stacks of the player's saved counters, by counter id lower-cased, sorted so a save is stable. */
+    @Nonnull
+    private final TreeMap<String, SavedCount> counts = new TreeMap<>();
+
+    /**
+     * One saved counter's stacks and the wall-clock time they last changed (milliseconds), which a counter's decay and
+     * its daily reset count from.
+     */
+    public record SavedCount(double stacks, long atMillis) {
+    }
+
     public TrackComponent() {
+    }
+
+    /** The saved stacks of counter {@code counterKey} (lower-cased id), or null when none are kept. */
+    @Nullable
+    public SavedCount savedCount(@Nonnull String counterKey) {
+        return counts.get(counterKey);
+    }
+
+    /** Every saved counter's stacks, by lower-cased id (a copy). */
+    @Nonnull
+    public Map<String, SavedCount> savedCounts() {
+        return new TreeMap<>(counts);
+    }
+
+    /** Keep {@code stacks} for counter {@code counterKey} as of {@code atMillis}; none (0 or less) forgets it. */
+    public void keepCount(@Nonnull String counterKey, double stacks, long atMillis) {
+        if (!(stacks > 0.0) || !Double.isFinite(stacks)) {
+            counts.remove(counterKey);
+        } else {
+            counts.put(counterKey, new SavedCount(stacks, atMillis));
+        }
     }
 
     /** What the player keeps in their fusion slots, as last kept ({@link HeldFusions#EMPTY} when nothing). */
@@ -345,7 +386,63 @@ public final class TrackComponent implements Component<EntityStore> {
         copy.boosts = boosts;
         copy.stances = stances;
         copy.fusions = fusions;
+        copy.counts.putAll(counts);
         return copy;
+    }
+
+    /**
+     * One saved counter ({@code Counters}): its {@code Id}, the {@code Stacks} it holds and {@code At}, the wall-clock
+     * millisecond they last changed. A list of rows, so a later fact about a saved counter is a new leaf on its row,
+     * never a reshape.
+     */
+    static final class CountSave {
+
+        @Nullable String id;
+        @Nullable Double stacks;
+        @Nullable Long at;
+
+        static final BuilderCodec<CountSave> CODEC = BuilderCodec.builder(CountSave.class, CountSave::new)
+                .append(new KeyedCodec<>("Id", Codec.STRING, false), (o, v) -> o.id = v, o -> o.id)
+                .add()
+                .append(new KeyedCodec<>("Stacks", Codec.DOUBLE, false), (o, v) -> o.stacks = v, o -> o.stacks)
+                .add()
+                .append(new KeyedCodec<>("At", Codec.LONG, false), (o, v) -> o.at = v, o -> o.at)
+                .add()
+                .build();
+
+        CountSave() {
+        }
+
+        /** {@code counts} as saved, or null (the leaf left out) when no counter holds any stacks. */
+        @Nullable
+        static CountSave[] of(@Nonnull Map<String, SavedCount> counts) {
+            if (counts.isEmpty()) {
+                return null;
+            }
+            List<CountSave> rows = new ArrayList<>(counts.size());
+            for (Map.Entry<String, SavedCount> one : counts.entrySet()) {
+                CountSave row = new CountSave();
+                row.id = one.getKey();
+                row.stacks = one.getValue().stacks();
+                row.at = one.getValue().atMillis();
+                rows.add(row);
+            }
+            return rows.toArray(new CountSave[0]);
+        }
+
+        /** Read {@code saved} into {@code into}, replacing what it held; a row missing its id or stacks left out. */
+        static void read(@Nullable CountSave[] saved, @Nonnull Map<String, SavedCount> into) {
+            into.clear();
+            if (saved == null) {
+                return;
+            }
+            for (CountSave row : saved) {
+                if (row != null && row.id != null && !row.id.isBlank() && row.stacks != null && row.stacks > 0.0) {
+                    into.put(row.id.trim().toLowerCase(Locale.ROOT), new SavedCount(row.stacks,
+                            row.at == null ? 0L : row.at));
+                }
+            }
+        }
     }
 
     /**

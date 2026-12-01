@@ -135,6 +135,33 @@ public final class DropAhead {
         return id != BlockType.EMPTY_ID && solid.test(id);
     }
 
+    /**
+     * How many open cells lie straight under {@code feet} in {@code world}, counted down from the cell below the one
+     * the feet stand in, stopping at the first solid one or at {@code max} (held to {@link #MAX_DEPTH}): 0 for one
+     * standing on the ground. zc-entity's {@code ZigAirBelow} condition reads it. World thread.
+     */
+    public static int openBelow(@Nonnull World world, @Nonnull Vector3d feet, int max) {
+        SectionBlockCursor cursor = SectionBlockCursor.of(world);
+        return openBelow(cursor::blockId, DropAhead::isSolid, feet.x, feet.y, feet.z, max);
+    }
+
+    /** {@link #openBelow(World, Vector3d, int)} over a block-id source and a solid test. Pure. */
+    public static int openBelow(@Nonnull Cells cells, @Nonnull IntPredicate solid, double x, double y, double z,
+            int max) {
+        if (!Double.isFinite(x + y + z)) {
+            return 0;
+        }
+        int cap = Math.max(0, Math.min(MAX_DEPTH, max));
+        int cx = (int) Math.floor(x);
+        int cz = (int) Math.floor(z);
+        int level = (int) Math.floor(y + 1.0E-6);
+        int open = 0;
+        while (open < cap && !solidAt(cells, solid, cx, level - 1 - open, cz)) {
+            open++;
+        }
+        return open;
+    }
+
     /** A loaded block type whose material is {@link BlockMaterial#Solid}; an id no block answers is open. */
     public static boolean isSolid(int blockId) {
         try {

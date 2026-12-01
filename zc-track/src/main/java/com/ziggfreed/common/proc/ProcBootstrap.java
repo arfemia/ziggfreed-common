@@ -7,6 +7,8 @@ import com.hypixel.hytale.server.core.plugin.JavaPlugin;
 import com.ziggfreed.common.damage.onhit.ZigCritEvent;
 import com.ziggfreed.common.effect.landing.EffectLandings;
 import com.ziggfreed.common.health.ZigHealGivenEvent;
+import com.ziggfreed.common.interaction.type.InteractionTypes;
+import com.ziggfreed.common.loot.reward.RewardKinds;
 import com.ziggfreed.common.owner.OwnerFileBinding;
 import com.ziggfreed.common.owner.OwnerFileBindings;
 import com.ziggfreed.common.progress.runtime.ProgressionRuntime;
@@ -72,6 +74,15 @@ public final class ProcBootstrap {
         plugin.getEventRegistry().register(PlayerDisconnectEvent.class, Senses::onDisconnect);
         // The counters' owner file, edited one counter at a time on the Counters screen (switch, size, decay, stack amounts).
         OwnerFileBindings.register(CounterOwnerForm.binding());
+        // The Counters screen (OwnerForms/Counters.json) writes counters.json one counter at a time; the Counter
+        // reward kind moves a counter from a roll no proc answers (a lootable a station rolls each cycle).
+        OwnerFileBindings.register(OwnerFileBinding.keyedStore(ProcOwnerLayers.COUNTERS_BINDING,
+                ProcOwnerLayers::countersFile, CounterConfig.getInstance(), CounterAsset.CODEC,
+                ProcOwnerLayers::reloadCounters));
+        CounterRewardKind.registerInto(RewardKinds.shared());
+        // The chain step that moves a counter (an ability's body spending a saved charge).
+        InteractionTypes.register(plugin, ZigCounterInteraction.TYPE_NAME, ZigCounterInteraction.class,
+                ZigCounterInteraction.codec());
         try {
             ProcFactors.contribute();
             DotFactors.contribute();

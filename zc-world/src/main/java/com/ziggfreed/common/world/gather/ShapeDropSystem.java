@@ -26,7 +26,7 @@ import com.ziggfreed.common.world.placed.PlacedBlockLedger;
 
 /**
  * A player's hand break that a drop shape starts on ({@link ShapeDrops#planFor}: a {@code Drop} swap, or a {@code Bag}
- * the block is in reach of) is refused before anything else hears it (this step runs first, as the spared block's
+ * the block is in reach of) or that a registered {@link DropReceivers.Receiver} wants is refused before anything else hears it (this step runs first, as the spared block's
  * does) and broken again in a world task through the engine's own break with the player and no drop
  * ({@link ShapeDrops#rebreak}): that break fires the event afresh, so every listener (a claim mod, a block-break
  * reward, a gather shape starting) hears one break, and only the drop is the shape's, swapped or bagged. A break a shape
@@ -58,7 +58,7 @@ public final class ShapeDropSystem extends EntityEventSystem<EntityStore, BreakB
             @Nonnull CommandBuffer<EntityStore> commandBuffer, @Nonnull BreakBlockEvent event) {
         try {
             if (event.isCancelled() || ShapedBreaks.active() || ShapeDrops.rewriting()
-                    || GatherShapeConfig.getInstance().dropShapes().isEmpty()) {
+                    || (GatherShapeConfig.getInstance().dropShapes().isEmpty() && DropReceivers.isEmpty())) {
                 return;
             }
             BlockType type = event.getBlockType();

@@ -933,8 +933,11 @@ public final class GatherShapes {
                 boolean spared = worldId != null && ledger.isSpared(worldId, x, y, z, type);
                 ShapeDrops.Swap swap = spared ? null : swaps.forCell(type.getId(), x, y, z);
                 Vector3i pos = new Vector3i(x, y, z);
+                // A registered receiver that wants this cell's drops (a mod's own taker) gets them offered first: the
+                // block breaks bare and what it breaks into goes through the same hand-over as a pickup's.
+                boolean offered = !spared && natural && drops && DropReceivers.wants(store, ref, type.getId(), pos);
                 if (swap == null) {
-                    int quantity = spared || pickup || !drops ? 0 : drop.quantity();
+                    int quantity = spared || pickup || offered || !drops ? 0 : drop.quantity();
                     BlockHarvestUtils.performBlockBreak(pos, type, held, quantity, drop.itemId(), drop.dropListId(),
                             SetBlockSettings.NONE, ref, section, store, chunkStore);
                 } else {
@@ -959,8 +962,13 @@ public final class GatherShapes {
                     if (natural && drops) {
                         List<ItemStack> stacks = BlockHarvestUtils.getDrops(type, drop.quantity(), drop.itemId(),
                                 drop.dropListId());
-                        deliver(store, ref, swap.apply(type, stacks, drop.quantity()), pos, pickup);
+                        deliver(store, ref, DropReceivers.offer(store, ref, type.getId(), pos,
+                                swap.apply(type, stacks, drop.quantity())), pos, pickup);
                     }
+                } else if (offered) {
+                    deliver(store, ref, DropReceivers.offer(store, ref, type.getId(), pos,
+                            BlockHarvestUtils.getDrops(type, drop.quantity(), drop.itemId(), drop.dropListId())),
+                            pos, pickup);
                 } else if (pickup && drops) {
                     pickUp(store, ref, BlockHarvestUtils.getDrops(type, drop.quantity(), drop.itemId(),
                             drop.dropListId()), pos);

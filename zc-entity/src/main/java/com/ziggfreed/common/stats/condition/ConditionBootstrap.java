@@ -99,6 +99,8 @@ public final class ConditionBootstrap {
             conditions.register(ZigBlastCondition.TYPE_NAME, ZigBlastCondition.class, ZigBlastCondition.codec());
             conditions.register(ZigWaterDepthCondition.TYPE_NAME, ZigWaterDepthCondition.class,
                     ZigWaterDepthCondition.codec());
+            conditions.register(ZigAirBelowCondition.TYPE_NAME, ZigAirBelowCondition.class,
+                    ZigAirBelowCondition.codec());
             StationStatReading.contribute();
             CombatState.contribute();
             plugin.getEntityStoreRegistry().registerSystem(new ConditionalStatSystems.HolderPass());

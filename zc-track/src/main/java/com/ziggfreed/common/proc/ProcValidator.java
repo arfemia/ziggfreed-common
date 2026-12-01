@@ -13,6 +13,7 @@ import javax.annotation.Nullable;
 
 import com.hypixel.hytale.assetstore.map.AssetMapWithIndexes;
 import com.hypixel.hytale.server.core.asset.type.entityeffect.config.EntityEffect;
+import com.hypixel.hytale.server.core.asset.type.soundevent.config.SoundEvent;
 import com.hypixel.hytale.server.core.modules.entity.damage.DamageCause;
 import com.hypixel.hytale.server.core.modules.interaction.interaction.config.RootInteraction;
 import com.ziggfreed.common.factor.FactorCondition;
@@ -76,6 +77,16 @@ public final class ProcValidator {
     public static final String MOMENT_ONLY = "MOMENT_ONLY";
     public static final String CONTROL_NO_KIND = "CONTROL_NO_KIND";
     public static final String UNKNOWN_SENSE = "UNKNOWN_SENSE";
+    public static final String UNKNOWN_SOUND = "UNKNOWN_SOUND";
+
+    /** Is {@code soundId} a loaded sound event? True when the store cannot be read (a unit-test JVM): never a guess. */
+    private static boolean soundLoaded(@Nonnull String soundId) {
+        try {
+            return SoundEvent.getAssetMap().getIndex(soundId) != AssetMapWithIndexes.NOT_FOUND;
+        } catch (Throwable t) {
+            return true;
+        }
+    }
     public static final String SENSE_SHOWS_NOTHING = "SENSE_SHOWS_NOTHING";
 
     /**
@@ -409,9 +420,19 @@ public final class ProcValidator {
         if (trigger == null) {
             return;
         }
-        if (!trigger.incoming() && proc.leavesUnder() != null) {
+        if (trigger != ProcTrigger.WORK_NOTICE && proc.notice() != null) {
+            out.add(Finding.warning(DOMAIN, GROUP_NOTHING, "proc '" + id + "' asks a Notice on " + trigger.id()
+                    + ", which is no WorkNotice, so it never runs", id));
+        }
+        for (String kind : proc.notice() == null ? List.<String>of() : proc.notice().kinds()) {
+            if (WorkNotice.parse(kind) == null) {
+                out.add(Finding.warning(DOMAIN, GROUP_NOTHING, "proc '" + id + "' names the notice kind '" + kind
+                        + "', which is none of Cycle, Done, Empty, QueueLeft, so it never counts", id));
+            }
+        }
+        if (!trigger.incoming() && trigger != ProcTrigger.ITEM_WORE && proc.leavesUnder() != null) {
             out.add(Finding.warning(DOMAIN, COMING_ONLY, "proc '" + id + "' asks LeavesUnder on " + trigger.id()
-                    + ", which is no coming hit (HitIncoming, AllyHitIncoming), so it never runs", id));
+                    + ", which is no coming hit (HitIncoming, AllyHitIncoming) nor ItemWore, so it never runs", id));
         }
         if (trigger != ProcTrigger.ALLY_HIT_INCOMING && proc.allyRadiusWritten()) {
             out.add(Finding.warning(DOMAIN, COMING_ONLY, "proc '" + id + "' writes AllyRadius on " + trigger.id()
@@ -483,6 +504,10 @@ public final class ProcValidator {
                 || trigger == ProcTrigger.KILL || trigger == ProcTrigger.SHAPE_DONE || trigger == ProcTrigger.RIPENED
                 || trigger == ProcTrigger.ANIMAL_CARE || trigger == ProcTrigger.BONUS_FIND
                 || trigger == ProcTrigger.RELEASE;
+        return trigger == ProcTrigger.BLOCK_BREAK || trigger == ProcTrigger.HARVEST || trigger == ProcTrigger.CONSUME
+                || trigger == ProcTrigger.KILL || trigger == ProcTrigger.SHAPE_DONE || trigger == ProcTrigger.RIPENED
+                || trigger == ProcTrigger.ITEM_WORE || trigger == ProcTrigger.HAND_EMPTIED
+                || trigger == ProcTrigger.WORK_NOTICE;
     }
 
     /**
@@ -491,6 +516,11 @@ public final class ProcValidator {
      */
     private static void auditThirdRoundGroups(@Nonnull String id, @Nonnull ProcAction action,
             @Nullable ProcTrigger trigger, @Nonnull Vocabulary known, @Nonnull List<Finding> out) {
+        ProcAction.Notify notify = action.notifyGroup();
+        if (notify != null && notify.sound() != null && !soundLoaded(notify.sound())) {
+            out.add(Finding.error(DOMAIN, UNKNOWN_SOUND, "proc '" + id + "' plays the sound '" + notify.sound()
+                    + "', which this server does not have, so it plays nothing", id));
+        }
         ProcAction.Soak soak = action.soak();
         if (soak != null) {
             if (soak.onto() != null && !known.stat().test(soak.onto())) {

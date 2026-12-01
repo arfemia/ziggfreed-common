@@ -14,6 +14,7 @@ import com.hypixel.hytale.codec.codecs.array.ArrayCodec;
 import com.hypixel.hytale.server.core.asset.type.entityeffect.config.EntityEffect;
 import com.hypixel.hytale.server.core.asset.type.entityeffect.config.OverlapBehavior;
 import com.hypixel.hytale.server.core.asset.type.item.config.Item;
+import com.hypixel.hytale.server.core.asset.type.soundevent.config.SoundEvent;
 import com.hypixel.hytale.server.core.modules.entity.condition.Condition;
 import com.hypixel.hytale.server.core.modules.entity.damage.DamageCause;
 import com.hypixel.hytale.server.core.modules.entitystats.asset.EntityStatType;
@@ -84,6 +85,8 @@ public final class ProcAction {
     @Nullable protected PullItemsStep pullItems;
     @Nullable protected ProcessHeldStep processHeld;
     @Nullable protected RerollBonus rerollBonus;
+    @Nullable protected ItemCare itemCare;
+    @Nullable protected Notify notify;
     @Nullable protected Catch catchGroup;
     @Nullable protected Boolean breakOwnGuard;
     @Nullable protected Recall recall;
@@ -291,6 +294,16 @@ public final class ProcAction {
                     + "free the creature its own spawn step stands up (a live fish its fish): the Release moment "
                     + "fires for that role, with no creature born. Then runs a RootInteraction on the holder only "
                     + "once the take landed, so a pay never comes without the take. Runs once for the entry.").add()
+            .appendInherited(new KeyedCodec<>("ItemCare", ItemCare.CODEC, false),
+                    (o, v) -> o.itemCare = v, o -> o.itemCare, (o, p) -> o.itemCare = p.itemCare)
+            .documentation("For ItemWore and HandEmptied: hold the piece that broke at a few points of durability, "
+                    + "or fill the slot from the holder's bag with the next stack like it. Once per entry, whatever "
+                    + "its Area.").add()
+            .appendInherited(new KeyedCodec<>("Notify", Notify.CODEC, false),
+                    (o, v) -> o.notify = v, o -> o.notify, (o, p) -> o.notify = p.notify)
+            .documentation("Tell the holder alone: a sound only they hear, played where they stand, and a mark on "
+                    + "their compass and map at the moment's place (a WorkNotice's work, a broken block) for a while. "
+                    + "Once per entry, whatever its Area.").add()
             .build();
 
     public ProcAction() {
@@ -446,6 +459,8 @@ public final class ProcAction {
     @Nullable public PullItemsStep pullItems() { return pullItems; }
     @Nullable public ProcessHeldStep processHeld() { return processHeld; }
     @Nullable public RerollBonus rerollBonus() { return rerollBonus; }
+    @Nullable public ItemCare itemCare() { return itemCare == null || itemCare.isEmpty() ? null : itemCare; }
+    @Nullable public Notify notifyGroup() { return notify == null || notify.isEmpty() ? null : notify; }
     @Nullable public Catch catchGroup() { return catchGroup; }
     public boolean breakOwnGuard() { return Boolean.TRUE.equals(breakOwnGuard); }
     @Nullable public TakeHeld takeHeld() { return takeHeld; }
@@ -571,6 +586,8 @@ public final class ProcAction {
         public String then() {
             return then == null || then.isBlank() ? null : then.trim();
         }
+                && rerollBonus == null && catchGroup == null && !breakOwnGuard() && itemCare() == null
+                && notifyGroup() == null;
     }
 
     /**
@@ -730,6 +747,183 @@ public final class ProcAction {
         @Nonnull
         public List<String> groups() {
             return trimmed(groups);
+        }
+    }
+
+    /**
+     * The ItemCare group, for ItemWore and HandEmptied: what is done to the slot the moment names. {@code Hold} keeps a
+     * piece that broke at a few points of durability (at most once a day per piece with {@code Daily}); {@code Refill}
+     * fills the slot from the holder's bag with the next stack like the one it held (with {@code Kind} one of its kind,
+     * with {@code Family} one of its family; {@code Blocks} for a stack of blocks alone), only while the piece has at
+     * most {@code AtOrBelow} percent of its durability left (0: once it broke), and only with a piece that holds more.
+     * A hold runs before a refill in one entry. Never scaled by the proc's strength.
+     */
+    public static final class ItemCare {
+
+        @Nullable protected Hold hold;
+        @Nullable protected Refill refill;
+
+        public static final BuilderCodec<ItemCare> CODEC = BuilderCodec.builder(ItemCare.class, ItemCare::new)
+                .appendInherited(new KeyedCodec<>("Hold", Hold.CODEC, false),
+                        (o, v) -> o.hold = v, o -> o.hold, (o, p) -> o.hold = p.hold)
+                .documentation("Keep a piece that broke at a few points of durability. None when unauthored.").add()
+                .appendInherited(new KeyedCodec<>("Refill", Refill.CODEC, false),
+                        (o, v) -> o.refill = v, o -> o.refill, (o, p) -> o.refill = p.refill)
+                .documentation("Fill the slot from the holder's bag with the next stack like it. None when "
+                        + "unauthored.").add()
+                .build();
+
+        public ItemCare() {
+        }
+
+        @Nullable
+        public Hold hold() {
+            return hold;
+        }
+
+        @Nullable
+        public Refill refill() {
+            return refill;
+        }
+
+        public boolean isEmpty() {
+            return hold == null && refill == null;
+        }
+    }
+
+    /**
+     * The Notify group: what the holder alone is told. {@code Sound} plays to them alone, where they stand (so it is
+     * heard however far the moment's place is); {@code Compass} stands a mark on their compass and
+     * map at the moment's place for {@code Seconds} (CommonLib's personal map marks, one per place, a later notice at
+     * the same place keeping it up), only on a moment about a place. Nothing anyone else sees or hears.
+     */
+    public static final class Notify {
+
+        /** How long a compass mark stands unless written, in seconds. */
+        public static final double DEFAULT_SECONDS = 30.0;
+
+        @Nullable protected String sound;
+        @Nullable protected SenseAsset.Compass compass;
+        @Nullable protected Double seconds;
+
+        public static final BuilderCodec<Notify> CODEC = BuilderCodec.builder(Notify.class, Notify::new)
+                .appendInherited(new KeyedCodec<>("Sound", Codec.STRING, false),
+                        (o, v) -> o.sound = v, o -> o.sound, (o, p) -> o.sound = p.sound)
+                .metadata(EditorSchema.assetRef(SoundEvent.class))
+                .documentation("A sound event played to the holder alone (a chime). Silent when unauthored.").add()
+                .appendInherited(new KeyedCodec<>("Compass", SenseAsset.Compass.CODEC, false),
+                        (o, v) -> o.compass = v, o -> o.compass, (o, p) -> o.compass = p.compass)
+                .documentation("A mark on the holder's compass and map at the moment's place (its Title a lang key, "
+                        + "its Icon the client's map picture). None when unauthored, or on a moment about no place.")
+                .add()
+                .appendInherited(new KeyedCodec<>("Seconds", Codec.DOUBLE, false),
+                        (o, v) -> o.seconds = v, o -> o.seconds, (o, p) -> o.seconds = p.seconds)
+                .metadata(EditorSchema.defaultValue(DEFAULT_SECONDS))
+                .documentation("How long the compass mark stands, in seconds. 30 when unauthored.").add()
+                .build();
+
+        public Notify() {
+        }
+
+        @Nullable
+        public String sound() {
+            return sound == null || sound.isBlank() ? null : sound.trim();
+        }
+
+        @Nullable
+        public SenseAsset.Compass compass() {
+            return compass;
+        }
+
+        public double seconds() {
+            return seconds == null || !Double.isFinite(seconds) || seconds <= 0.0 ? DEFAULT_SECONDS : seconds;
+        }
+
+        public boolean isEmpty() {
+            return sound() == null && compass == null;
+        }
+    }
+
+    /** ItemCare's Hold: the points a piece that broke is held at, and whether each piece is held once a day. */
+    public static final class Hold {
+
+        @Nullable protected FactorFormula points;
+        @Nullable protected Boolean daily;
+
+        public static final BuilderCodec<Hold> CODEC = BuilderCodec.builder(Hold.class, Hold::new)
+                .appendInherited(new KeyedCodec<>("Points", FactorFormula.codec(EditorDataSets.FACTORS), false),
+                        (o, v) -> o.points = v, o -> o.points, (o, p) -> o.points = p.points)
+                .documentation("The durability points the piece is held at, a formula, at least 1, never past its "
+                        + "maximum. 1 when unauthored.").add()
+                .appendInherited(new KeyedCodec<>("Daily", Codec.BOOLEAN, false),
+                        (o, v) -> o.daily = v, o -> o.daily, (o, p) -> o.daily = p.daily)
+                .metadata(EditorSchema.defaultValue(false))
+                .documentation("True: each piece is held at most once a day (UTC), the day stamped on the piece. "
+                        + "False when unauthored: every time it breaks.").add()
+                .build();
+
+        public Hold() {
+        }
+
+        @Nullable
+        public FactorFormula points() {
+            return points;
+        }
+
+        public boolean daily() {
+            return Boolean.TRUE.equals(daily);
+        }
+    }
+
+    /** ItemCare's Refill: what a stack must be to fill the slot, and when the slot is filled. */
+    public static final class Refill {
+
+        @Nullable protected Boolean kind;
+        @Nullable protected Boolean family;
+        @Nullable protected Boolean blocks;
+        @Nullable protected FactorFormula atOrBelow;
+
+        public static final BuilderCodec<Refill> CODEC = BuilderCodec.builder(Refill.class, Refill::new)
+                .appendInherited(new KeyedCodec<>("Kind", Codec.BOOLEAN, false),
+                        (o, v) -> o.kind = v, o -> o.kind, (o, p) -> o.kind = p.kind)
+                .metadata(EditorSchema.defaultValue(false))
+                .documentation("True: with none of the same item, any of its kind serves (its Parent line ends at the "
+                        + "same template: any pickaxe for a pickaxe). False when unauthored: the same item only.").add()
+                .appendInherited(new KeyedCodec<>("Family", Codec.BOOLEAN, false),
+                        (o, v) -> o.family = v, o -> o.family, (o, p) -> o.family = p.family)
+                .metadata(EditorSchema.defaultValue(false))
+                .documentation("True: with none of the same item, any sharing one of its resource types serves (any "
+                        + "wood's planks for planks). False when unauthored.").add()
+                .appendInherited(new KeyedCodec<>("Blocks", Codec.BOOLEAN, false),
+                        (o, v) -> o.blocks = v, o -> o.blocks, (o, p) -> o.blocks = p.blocks)
+                .metadata(EditorSchema.defaultValue(false))
+                .documentation("True: only a stack of blocks (an item that places one) is refilled. False when "
+                        + "unauthored.").add()
+                .appendInherited(new KeyedCodec<>("AtOrBelow", FactorFormula.codec(EditorDataSets.FACTORS), false),
+                        (o, v) -> o.atOrBelow = v, o -> o.atOrBelow, (o, p) -> o.atOrBelow = p.atOrBelow)
+                .documentation("On ItemWore: refill only once the piece has at most this percent of its durability "
+                        + "left, a formula (0: once it broke), and only with a piece that holds more. 0 when "
+                        + "unauthored. HandEmptied ignores it.").add()
+                .build();
+
+        public Refill() {
+        }
+
+        public boolean kind() {
+            return Boolean.TRUE.equals(kind);
+        }
+
+        public boolean family() {
+            return Boolean.TRUE.equals(family);
+        }
+
+        public boolean blocks() {
+            return Boolean.TRUE.equals(blocks);
+        }
+
+        @Nullable
+        public FactorFormula atOrBelow() {
+            return atOrBelow;
         }
     }
 
