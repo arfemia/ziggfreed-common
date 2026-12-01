@@ -6,6 +6,7 @@ import javax.annotation.Nullable;
 import com.hypixel.hytale.component.ComponentAccessor;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
+import com.hypixel.hytale.server.core.inventory.ItemStack;
 import com.hypixel.hytale.server.core.modules.entity.condition.Condition;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.factor.FactorContext;
@@ -47,6 +48,15 @@ public final class StationStatReading {
     /** The factor reading a stat as it reads at a station. */
     public static final String FACTOR = "ziggfreedcommon:station_stat";
 
+    /**
+     * The factor reading a stat as it WOULD read while its holder works at a station on the first cycle with the
+     * moment's piece ({@code FactorContext.item()}) standing there: {@value #FACTOR}'s reading, except that a share
+     * that is off now counts only when its session and piece knobs hold for that cycle and piece, as the holder pass
+     * tests them while working (an absent piece fails a knob that asks about the piece). For a readout made before the
+     * work starts; a roll made away from the work keeps {@value #FACTOR} and its taken-as-holding rule (R958).
+     */
+    public static final String FACTOR_NOW = "ziggfreedcommon:station_stat_now";
+
     /** The factor reading only the shares of a stat bound to working at a station. */
     public static final String SHARE_FACTOR = "ziggfreedcommon:station_share";
 
@@ -67,6 +77,7 @@ public final class StationStatReading {
     public static void contribute() {
         FactorContributions.register(FACTOR, OWNER, StationStatReading::resolve);
         FactorContributions.register(SHARE_FACTOR, OWNER, StationStatReading::resolveShare);
+        FactorContributions.register(FACTOR_NOW, OWNER, StationStatReading::resolveNow);
     }
 
     /**
@@ -101,6 +112,24 @@ public final class StationStatReading {
         double elsewhere = BoundGrants.onPoints(ref, statId, condition -> boundElsewhere(condition, stationId));
         double away = BoundGrants.offPoints(accessor, ref, statId,
                 condition -> countsAway(condition, stationId, working));
+        return stat - elsewhere + away;
+    }
+
+    /**
+     * {@link #read} for a holder who would work at {@code stationId} on the first cycle with {@code piece} there: an
+     * off share counts only when {@link ZigWorkingAtCondition#countsAtFor} says its knobs hold. World thread.
+     */
+    public static double readNow(@Nonnull ComponentAccessor<EntityStore> accessor, @Nonnull Ref<EntityStore> ref,
+            double stat, @Nonnull String statId, @Nonnull String stationId, @Nullable ItemStack piece) {
+        if (MirroredStats.claimOf(statId) != null) {
+            return stat;
+        }
+        String working = StationWork.stationAt(accessor, ref);
+        StationWork.Piece reading = StationWork.pieceOf(ref, piece);
+        double elsewhere = BoundGrants.onPoints(ref, statId, condition -> boundElsewhere(condition, stationId));
+        double away = BoundGrants.offPoints(accessor, ref, statId,
+                condition -> countsAway(condition, stationId, working)
+                        && condition instanceof ZigWorkingAtCondition at && at.countsAtFor(stationId, 1, reading));
         return stat - elsewhere + away;
     }
 
@@ -153,6 +182,22 @@ public final class StationStatReading {
             return stat;
         }
         return read(store, subject, stat, param.statId(), param.stationId());
+    }
+
+    /** {@value #FACTOR_NOW}'s reading; see {@link #readNow}. */
+    @Nullable
+    static Double resolveNow(@Nonnull FactorContext ctx) {
+        Param param = parse(ctx.param());
+        if (param == null) {
+            return null;
+        }
+        Double stat = HytaleFactors.resolveStat(ctx.withParam(param.statId()));
+        Store<EntityStore> store = ctx.store();
+        Ref<EntityStore> subject = ctx.subject();
+        if (stat == null || store == null || subject == null) {
+            return stat;
+        }
+        return readNow(store, subject, stat, param.statId(), param.stationId(), ctx.item());
     }
 
     /** {@value #SHARE_FACTOR}'s reading; see the class javadoc. */

@@ -161,6 +161,22 @@ public final class ZigWorkingAtCondition extends Condition {
     }
 
     /**
+     * Would a grant bound under this condition count if its holder were working at {@code stationId} on cycle
+     * {@code cycle} with {@code piece} standing there: it counts at the station ({@link #countsAt}) AND its session and
+     * piece knobs hold for that cycle and piece, tested as the holder pass tests them while working. What
+     * {@link StationStatReading#FACTOR_NOW} asks of a modifier's conditions.
+     */
+    public boolean countsAtFor(@Nullable String stationId, int cycle, @Nonnull StationWork.Piece piece) {
+        if (!countsAt(stationId)) {
+            return false;
+        }
+        if (cyclesMin != null && cycle < cyclesMin) {
+            return false;
+        }
+        return !asksAboutPiece() || pieceHolds(piece);
+    }
+
+    /**
      * Does this condition bind a grant to working at some station other than {@code stationId}: not inverted, and it
      * names stations that leave this one out? What a reading at one station takes back out of the stat while another
      * station's share is on ({@link StationStatReading}).

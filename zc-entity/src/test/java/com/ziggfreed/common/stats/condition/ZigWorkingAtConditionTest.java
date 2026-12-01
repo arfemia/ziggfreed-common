@@ -138,6 +138,23 @@ class ZigWorkingAtConditionTest {
         assertFalse(StationStatReading.countsAt(new ZigCrouchingCondition(), "Sawmill"), "only a station condition");
     }
 
+    @Test
+    void aReadoutBeforeTheWork_countsAnOffShareOnlyWhenItsKnobsHoldForThePieceAndCycle() throws IOException {
+        ZigWorkingAtCondition fine = (ZigWorkingAtCondition) decode(
+                "{ \"Id\": \"ZigWorkingAt\", \"Stations\": [ \"Sawmill\" ], \"QualityMin\": 3 }");
+        assertTrue(fine.countsAtFor("Sawmill", 1, piece(1.0, 3.0, 100.0, 0.0)));
+        assertFalse(fine.countsAtFor("Sawmill", 1, piece(1.0, 2.0, 100.0, 0.0)), "a plain piece misses a quality knob");
+        assertFalse(fine.countsAtFor("Sawmill", 1, StationWork.Piece.NONE), "no piece fails a piece knob");
+        assertFalse(fine.countsAtFor("Disenchanting_Table", 1, piece(1.0, 3.0, 100.0, 0.0)), "another station");
+
+        ZigWorkingAtCondition longSession = (ZigWorkingAtCondition) decode(
+                "{ \"Id\": \"ZigWorkingAt\", \"Stations\": [ \"Sawmill\" ], \"CyclesMin\": 5 }");
+        assertFalse(longSession.countsAtFor("Sawmill", 1, StationWork.Piece.NONE), "the first cycle is under CyclesMin");
+
+        ZigWorkingAtCondition plain = ZigWorkingAtCondition.at("Sawmill");
+        assertTrue(plain.countsAtFor("Sawmill", 1, StationWork.Piece.NONE), "no knob asks anything");
+    }
+
     private static StationWork.Piece piece(double level, double quality, double durability, double stampPoints) {
         return new StationWork.Piece(null, level, quality, durability, stampPoints);
     }
