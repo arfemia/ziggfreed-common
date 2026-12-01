@@ -24,6 +24,7 @@ import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.chunk.section.BlockSection;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.ziggfreed.common.world.PlaceProbe;
 import com.ziggfreed.common.util.SafeLog;
 import com.ziggfreed.common.world.placed.PlacedBlockLedger;
 
@@ -156,6 +157,10 @@ final class GrowthMoments {
         public void handle(int index, @Nonnull ArchetypeChunk<EntityStore> archetypeChunk,
                 @Nonnull Store<EntityStore> store, @Nonnull CommandBuffer<EntityStore> commandBuffer,
                 @Nonnull PlaceBlockEvent event) {
+        if (PlaceProbe.active()) {
+            // A probe asks a claim mod a question and places nothing: no mark, no count, no payment.
+            return;
+        }
             try {
                 Vector3i at = event.getTargetBlock();
                 World world = store.getExternalData().getWorld();

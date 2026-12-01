@@ -102,3 +102,7 @@ form.counters.weakness = Extra damage per stack (percent)
 form.counters.weakness.hint = The percent more damage a foe takes for each stack, from anyone. It is rounded to a whole percent and never passes 50. A talent rank can add to it. The number here is the starting value.
 form.counters.spare = Spare bosses and elites
 form.counters.spare.hint = On, a boss or elite whose own rules leave weaknesses at the usual reading is passed over. Off, the weakness lands on any foe.
+
+# What a block a proc stands says when it found nothing solid to stand on or hang from (the StandBlock action).
+stand.refused_wall = Needs a solid wall beside it.
+stand.refused_ground = Needs solid, level ground.

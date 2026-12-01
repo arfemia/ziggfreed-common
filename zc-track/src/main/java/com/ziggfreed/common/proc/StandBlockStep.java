@@ -12,15 +12,18 @@ import com.hypixel.hytale.codec.KeyedCodec;
 import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.hypixel.hytale.component.ComponentAccessor;
 import com.hypixel.hytale.component.Ref;
+import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType;
 import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.core.modules.entity.component.HeadRotation;
+import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.asset.EditorDataSets;
 import com.ziggfreed.common.asset.EditorSchema;
 import com.ziggfreed.common.factor.FactorContext;
 import com.ziggfreed.common.factor.FactorFormula;
+import com.ziggfreed.common.feedback.Notify;
 import com.ziggfreed.common.stats.condition.Nearby;
 import com.ziggfreed.common.world.temp.TempBlockSets;
 import com.ziggfreed.common.world.temp.TempBlocks;
@@ -28,10 +31,12 @@ import com.ziggfreed.common.world.temp.TempBlocks;
 /**
  * A proc's {@code StandBlock} action: stands a block ahead of the holder for {@code Seconds}, theirs alone (a rally
  * banner, a marker post). It goes down through zc-world's {@link TempBlockSets}: the engine's own place path as the
- * holder (the world's building rules, a claim, an instance all asked), only into air, nothing handed back; at most one
+ * holder (the world's building rules, a claim, an instance all asked), only into air (or over a natural soft plant, taken
+ * with no drop), only where the game's support physics keeps it standing, nothing handed back; at most one
  * per holder and {@code Key}, so standing another takes the first away; and it is taken away at its time, when the
  * holder dies or leaves the server. Where the block cannot go (a claim, a world that does not allow building, no room)
- * nothing happens and nothing errors: the rest of the proc's action still runs.
+ * nothing happens and nothing errors: the rest of the proc's action still runs. Where it cannot go for want of solid
+ * ground or a solid wall the holder is told so (the proc's own wait is already stamped, which a step cannot refund).
  *
  * <pre>{@code
  * "StandBlock": { "Block": "Furniture_Outlander_Banner", "Seconds": { "Base": 60 }, "Key": "Rally_Banner" }
@@ -50,6 +55,12 @@ public final class StandBlockStep {
 
     /** The key unless written. */
     public static final String DEFAULT_KEY = "Block";
+
+    /** What the holder reads when a block that hangs on a wall found no whole block to hang from (this module's proc lang). */
+    static final String REFUSED_WALL_KEY = "ziggfreedcommon.proc.stand.refused_wall";
+
+    /** What the holder reads when a block that stands on the ground found no solid, level ground. */
+    static final String REFUSED_GROUND_KEY = "ziggfreedcommon.proc.stand.refused_ground";
 
     @Nullable protected String block;
     @Nullable protected FactorFormula seconds;
@@ -86,8 +97,9 @@ public final class StandBlockStep {
                     (o, v) -> o.needsWall = v, o -> o.needsWall, (o, p) -> o.needsWall = p.needsWall)
             .metadata(EditorSchema.defaultValue(false))
             .documentation("True for a block that hangs on a wall (a banner): it stands only in a free cell at the "
-                    + "holder's level with a block to its west or east, tried ahead of the holder first and then "
-                    + "around them, and nothing stands where there is none. False when unauthored.").add()
+                    + "holder's level with a whole block (not a plant, a slab or a model) to its west or east, tried "
+                    + "ahead of the holder first and then around them; where there is none nothing stands and the "
+                    + "holder is told it needs a solid wall. False when unauthored.").add()
             .build();
 
     public StandBlockStep() {
@@ -191,19 +203,35 @@ public final class StandBlockStep {
         UUID player = id.getUuid();
         String key = step.key();
         boolean allowInstance = step.inInstances();
+        boolean needsWall = step.needsWall();
         world.execute(() -> {
             try {
                 if (!holder.isValid()) {
                     return;
                 }
+                boolean unsupported = false;
+                boolean stands = false;
+                boolean ranOut = true;
                 for (int[] cell : cells) {
                     TempBlocks.Outcome outcome = TempBlockSets.stand(world, holder, world.getEntityStore().getStore(),
                             player, key, blockId, cell[0], cell[1], cell[2], life, allowInstance);
+                    stands = outcome == TempBlocks.Outcome.PLACED;
+                    unsupported = unsupported || outcome == TempBlocks.Outcome.UNSUPPORTED;
                     // Only a cell that cannot take it (nothing whole to stand on or hang from, a body in it, no air)
                     // sends it to the next.
                     if (outcome != TempBlocks.Outcome.UNSUPPORTED && outcome != TempBlocks.Outcome.OCCUPIED
                             && outcome != TempBlocks.Outcome.NOT_AIR) {
+                        ranOut = false;
                         break;
+                    }
+                }
+                if (!stands && unsupported && ranOut) {
+                    // Every cell was tried and the block was refused only for want of something solid (a claim or a world that
+                    // stopped the search is another cause, and is not named): the holder is told what it needs, never
+                    // left to wonder (a claim or a world that forbids building stays quiet, as it always did).
+                    PlayerRef told = world.getEntityStore().getStore().getComponent(holder, PlayerRef.getComponentType());
+                    if (told != null) {
+                        Notify.warning(told, Message.translation(needsWall ? REFUSED_WALL_KEY : REFUSED_GROUND_KEY));
                     }
                 }
             } catch (Throwable t) {

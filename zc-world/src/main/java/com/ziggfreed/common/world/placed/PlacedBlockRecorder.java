@@ -14,6 +14,7 @@ import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.event.events.ecs.PlaceBlockEvent;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.ziggfreed.common.world.PlaceProbe;
 import com.ziggfreed.common.world.BuildPermission;
 
 /**
@@ -69,6 +70,10 @@ public final class PlacedBlockRecorder extends EntityEventSystem<EntityStore, Pl
             @Nonnull final Store<EntityStore> store,
             @Nonnull final CommandBuffer<EntityStore> commandBuffer,
             @Nonnull final PlaceBlockEvent event) {
+        if (PlaceProbe.active()) {
+            // A probe asks a claim mod a question and places nothing: no mark, no count, no payment.
+            return;
+        }
         var placed = event.getItemInHand();
         String itemId = placed == null ? null : placed.getItemId();
         Ref<EntityStore> ref = archetypeChunk.getReferenceTo(index);

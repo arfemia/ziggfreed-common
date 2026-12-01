@@ -1432,7 +1432,7 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | `Key` | `string` | `null` | What the holder's block is called: standing another under the same key takes the first away, so a holder has at most one. 'Block' when unauthored. |
 | `Ahead` | `double` | `null` | How many blocks ahead of the holder's feet it stands, along where they face (0 to 4). 1 when unauthored: the holder's own cell never takes a block. |
 | `InInstances` | `boolean` | `null` | True: it may stand in an instance world (a dungeon, an event run). False when unauthored: nothing stands there. |
-| `NeedsWall` | `boolean` | `null` | True for a block that hangs on a wall (a banner): it stands only in a free cell at the holder's level with a block to its west or east, tried ahead of the holder first and then around them, and nothing stands where there is none. False when unauthored. |
+| `NeedsWall` | `boolean` | `null` | True for a block that hangs on a wall (a banner): it stands only in a free cell at the holder's level with a whole block (not a plant, a slab or a model) to its west or east, tried ahead of the holder first and then around them; where there is none nothing stands and the holder is told it needs a solid wall. False when unauthored. |
 
 <a id="field-procasset-actions-item-dotstacks"></a>
 #### ProcAsset.Actions[].DotStacks

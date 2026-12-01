@@ -21,8 +21,7 @@ import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.core.event.events.player.PlayerDisconnectEvent;
 import com.hypixel.hytale.server.core.modules.entity.damage.DeathComponent;
 import com.hypixel.hytale.server.core.modules.entity.damage.DeathSystems;
-import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType;
-import com.ziggfreed.common.world.SectionBlockCursor;
+import com.hypixel.hytale.server.core.asset.type.blocktype.config.RotationTuple;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
@@ -30,7 +29,7 @@ import com.ziggfreed.common.util.SafeLog;
 
 /**
  * A block a player stands for a while that is theirs alone: at most one per player and key, put down as a
- * {@link TempBlocks temporary block} (the engine's own place path, only into air, nothing handed back) and taken
+ * {@link TempBlocks temporary block} (the engine's own place path, into air or over a natural soft plant, nothing handed back) and taken
  * away again when its time is up, when the same player stands another under the same key, when they die, when they
  * leave the server (a stop sends every player out first), or on request. A rally banner, a marker post, a camp flag.
  * Never into a cell a creature or player stands in; a block that hangs on a wall goes only beside one.
@@ -64,34 +63,37 @@ public final class TempBlockSets {
     public static TempBlocks.Outcome stand(@Nullable World world, @Nonnull Ref<EntityStore> placer,
             @Nonnull ComponentAccessor<EntityStore> entities, @Nonnull UUID player, @Nonnull String key,
             @Nonnull String block, int x, int y, int z, long lifeMs, boolean allowInInstance) {
-        // A creature or a player standing in the cell never takes a block, and a block the game's support physics would
-        // pop off (a banner with no whole block west or east of it, a flag on a tuft of grass) never stands there, or
-        // it would drop a free item; both asked before the old block goes, so a refused cell leaves it standing.
+        // A creature or a player standing in the cell never takes a block.
         if (BlockSwaps.occupied(entities, x, y, z, false)) {
             return TempBlocks.Outcome.OCCUPIED;
         }
-        if (world != null && !supportedAt(world, block, x, y, z)) {
-            return TempBlocks.Outcome.UNSUPPORTED;
+        // The new block is asked whole (the instance and permission asks, its cells, its support, a claim's place event)
+        // BEFORE the old one goes, the old block's own cell reading as air, so a refusal never costs the holder the
+        // block that stands.
+        Cell standing = CELLS.get(keyOf(player, key));
+        int[] ignore = standing != null && standing.world() == world
+                ? new int[] {standing.x(), standing.y(), standing.z()} : null;
+        TempBlocks.Outcome ok = TempBlocks.canPlace(world, placer, entities, block, RotationTuple.NONE_INDEX, x, y, z,
+                allowInInstance, ignore);
+        if (ok != TempBlocks.Outcome.PLACED) {
+            return ok;
         }
         Cell old = CELLS.remove(keyOf(player, key));
         if (old != null) {
-            // Already on the world thread: the old block goes before the new one is put down, so a block in the same
-            // cell is gone first.
-            TempBlocks.crumble(old.world(), old.x(), old.y(), old.z());
+            // The old block goes before the new one is put down, so a block in the same cell is gone first; on its own
+            // world's thread when the holder has changed world since.
+            if (old.world() == world) {
+                TempBlocks.crumble(old.world(), old.x(), old.y(), old.z());
+            } else {
+                crumble(old);
+            }
         }
-        TempBlocks.Outcome outcome = TempBlocks.place(world, placer, entities, x, y, z, block, lifeMs,
-                allowInInstance);
+        TempBlocks.Outcome outcome = TempBlocks.placeAsked(world, placer, entities, x, y, z, block,
+                RotationTuple.NONE_INDEX, lifeMs, allowInInstance);
         if (outcome == TempBlocks.Outcome.PLACED && world != null) {
             CELLS.put(keyOf(player, key), new Cell(world, x, y, z));
         }
         return outcome;
-    }
-
-    /** Would {@code block} stand at the cell under the game's support physics ({@link TempBlocks#supported})? */
-    private static boolean supportedAt(@Nonnull World world, @Nonnull String block, int x, int y, int z) {
-        int index = BlockType.getAssetMap().getIndex(block);
-        BlockType type = index == Integer.MIN_VALUE ? null : BlockType.getAssetMap().getAsset(index);
-        return type == null || TempBlocks.supported(SectionBlockCursor.of(world), type, x, y, z);
     }
 
     /** Take away the block {@code player} stands under {@code key}, if any. True when there was one. */

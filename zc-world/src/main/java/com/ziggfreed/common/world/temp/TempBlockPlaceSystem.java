@@ -11,6 +11,7 @@ import com.hypixel.hytale.component.query.Query;
 import com.hypixel.hytale.component.system.EntityEventSystem;
 import com.hypixel.hytale.server.core.event.events.ecs.PlaceBlockEvent;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.ziggfreed.common.world.PlaceProbe;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -35,6 +36,10 @@ public final class TempBlockPlaceSystem extends EntityEventSystem<EntityStore, P
     @Override
     public void handle(int index, @Nonnull ArchetypeChunk<EntityStore> archetypeChunk, @Nonnull Store<EntityStore> store,
             @Nonnull CommandBuffer<EntityStore> commandBuffer, @Nonnull PlaceBlockEvent event) {
+        if (PlaceProbe.active()) {
+            // A probe asks a claim mod a question and places nothing: no mark, no count, no payment.
+            return;
+        }
         try {
             Vector3i target = event.getTargetBlock();
             if (target != null) {

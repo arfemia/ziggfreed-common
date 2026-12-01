@@ -22,7 +22,6 @@ import com.hypixel.hytale.server.core.asset.type.blocktype.config.RotationTuple;
 import com.hypixel.hytale.server.core.asset.type.fluid.Fluid;
 import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.core.entity.entities.Player;
-import com.hypixel.hytale.server.core.event.events.ecs.PlaceBlockEvent;
 import com.hypixel.hytale.server.core.modules.entity.EntityModule;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.universe.world.World;
@@ -39,6 +38,7 @@ import com.ziggfreed.common.world.BlockOps;
 import com.ziggfreed.common.world.BreakPermission;
 import com.ziggfreed.common.world.BuildPermission;
 import com.ziggfreed.common.world.ChunkSections;
+import com.ziggfreed.common.world.PlaceProbe;
 import com.ziggfreed.common.world.SectionBlockCursor;
 import com.ziggfreed.common.world.gather.BlockFamilyConfig;
 import com.ziggfreed.common.world.placed.PlacedBlockLedger;
@@ -180,6 +180,10 @@ public final class BlockSwaps {
             if (swap.surface() && fluidAbove(chunks, x, y, z)) {
                 return TempBlocks.Outcome.NOT_MATCHED;
             }
+            if (!TempBlocks.supported(SectionBlockCursor.of(world), toType, x, y, z)) {
+                // The swap's block names a Support the game would not find met there: it would pop off and drop its item.
+                return TempBlocks.Outcome.UNSUPPORTED;
+            }
             GameMode mode = gameModeOf(entities, placer);
             if (!BuildPermission.allowsPlacement(world, mode, x, y, z)
                     || (held != null && !BreakPermission.allowsBreaking(world, mode, held, x, y, z))) {
@@ -188,9 +192,7 @@ public final class BlockSwaps {
             if (!swap.opens() && occupied(world.getEntityStore().getStore(), x, y, z, false)) {
                 return TempBlocks.Outcome.OCCUPIED;
             }
-            PlaceBlockEvent asked = new PlaceBlockEvent(null, new Vector3i(x, y, z), RotationTuple.NONE);
-            entities.invoke(placer, asked);
-            if (asked.isCancelled()) {
+            if (PlaceProbe.refused(entities, placer, new Vector3i(x, y, z), RotationTuple.NONE)) {
                 return TempBlocks.Outcome.REFUSED;
             }
             int rotation = held != null ? blocks.getRotationIndex(x, y, z) : RotationTuple.NONE_INDEX;
@@ -198,6 +200,7 @@ public final class BlockSwaps {
                     && SectionBlockCursor.of(world).blockId(x, y, z) != toIndex) {
                 return TempBlocks.Outcome.REFUSED;
             }
+            TempBlocks.decorateAfterSwap(world, toType, x, y, z);
             if (fluidKey != null && fluids != null && !swap.opens()) {
                 fluids.setFluid(x, y, z, Fluid.EMPTY_ID, (byte) 0);
                 wake(chunkStore, section, blocks, x, y, z);

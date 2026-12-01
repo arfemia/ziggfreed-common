@@ -32,6 +32,27 @@ public final class TempBlocksBootstrap {
     }
 
     /**
+     * The decoration keeper: after the game's processing benches where that system exists, else (a server with the
+     * crafting module off, where no bench changes state at all, so no mark is ever wiped) with no such order. Where the
+     * block physics module is off nothing breaks a block, so no keeper is needed.
+     */
+    private static void registerKeeper(@Nonnull PluginBase plugin,
+            @Nonnull ComponentType<ChunkStore, BlockRecordSection<TempBlock>> type) {
+        try {
+            plugin.getChunkStoreRegistry().registerSystem(new TempBlockDecoSystem(type, true));
+            return;
+        } catch (Throwable t) {
+            SafeLog.fine("[temp] the decoration keeper could not be ordered after the processing benches: " + t.getMessage());
+        }
+        try {
+            plugin.getChunkStoreRegistry().registerSystem(new TempBlockDecoSystem(type, false));
+        } catch (Throwable t) {
+            SafeLog.warn("[temp] the decoration keeper could not be registered (the block physics module is off?): a temporary"
+                    + " block's mark is kept only as it is placed this boot", t);
+        }
+    }
+
+    /**
      * Register the temporary-block record component, its crumble sweep and the swap Type. The Type registers before
      * any asset decode and throws at setup when it fails ({@link InteractionTypes}); the record is fail-soft.
      */
@@ -49,6 +70,7 @@ public final class TempBlocksBootstrap {
             plugin.getEntityStoreRegistry().registerSystem(new TempBlockPlaceSystem());
             plugin.getEntityStoreRegistry().registerSystem(new TempBlockSets.Died());
             plugin.getEventRegistry().register(PlayerDisconnectEvent.class, TempBlockSets::onDisconnect);
+            registerKeeper(plugin, type);
         } catch (Throwable t) {
             SafeLog.warn("[temp] temporary blocks could not be registered: no temporary block is placed or crumbles"
                     + " this boot", t);
