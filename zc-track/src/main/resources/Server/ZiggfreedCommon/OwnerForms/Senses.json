@@ -36,6 +36,31 @@
         { "Path": "Mark.Sound", "Kind": "Text", "Label": "ziggfreedcommon.proc.form.sense.sound", "Hint": "ziggfreedcommon.proc.form.sense.sound.hint" },
         { "Path": "Party.Radius", "Kind": "Number", "Label": "ziggfreedcommon.proc.form.sense.party", "Hint": "ziggfreedcommon.proc.form.sense.party.hint", "Min": 0, "Max": 128 }
       ]
+    },
+    {
+      "Heading": "ziggfreedcommon.proc.form.sense.heading.far",
+      "Note": "ziggfreedcommon.proc.form.sense.far.note",
+      "Fields": [
+        { "Path": "Show.Far.Reach", "Kind": "Number", "Label": "ziggfreedcommon.proc.form.sense.far.reach", "Hint": "ziggfreedcommon.proc.form.sense.far.reach.hint", "Min": 0, "Max": 128 },
+        { "Path": "Show.Far.Budget", "Kind": "Whole", "Label": "ziggfreedcommon.proc.form.sense.far.budget", "Hint": "ziggfreedcommon.proc.form.sense.far.budget.hint", "Min": 1, "Max": 65536 },
+        { "Path": "Show.Far.Stride", "Kind": "Whole", "Label": "ziggfreedcommon.proc.form.sense.far.stride", "Hint": "ziggfreedcommon.proc.form.sense.far.stride.hint", "Min": 1, "Max": 4 },
+        { "Path": "Show.Far.Moved", "Kind": "Number", "Label": "ziggfreedcommon.proc.form.sense.far.moved", "Hint": "ziggfreedcommon.proc.form.sense.far.moved.hint", "Min": 1, "Max": 256 },
+        { "Path": "Show.Items.Carrying", "Kind": "List", "Label": "ziggfreedcommon.proc.form.sense.carrying", "Hint": "ziggfreedcommon.proc.form.sense.carrying.hint" },
+        {
+          "Path": "Show.Draw.As",
+          "Kind": "Choice",
+          "Label": "ziggfreedcommon.proc.form.sense.draw.as",
+          "Hint": "ziggfreedcommon.proc.form.sense.draw.as.hint",
+          "Choices": [
+            { "Value": "Shape", "Label": "ziggfreedcommon.proc.form.sense.draw.as.shape" },
+            { "Value": "Particles", "Label": "ziggfreedcommon.proc.form.sense.draw.as.particles" }
+          ]
+        },
+        { "Path": "Show.Draw.Step", "Kind": "Number", "Label": "ziggfreedcommon.proc.form.sense.draw.step", "Hint": "ziggfreedcommon.proc.form.sense.draw.step.hint", "Min": 0.25, "Max": 16 },
+        { "Path": "Show.Draw.Color", "Kind": "Text", "Label": "ziggfreedcommon.proc.form.sense.draw.color", "Hint": "ziggfreedcommon.proc.form.sense.draw.color.hint" },
+        { "Path": "Show.Draw.Opacity", "Kind": "Number", "Label": "ziggfreedcommon.proc.form.sense.draw.opacity", "Hint": "ziggfreedcommon.proc.form.sense.draw.opacity.hint", "Min": 0, "Max": 1 },
+        { "Path": "Show.Draw.Thickness", "Kind": "Number", "Label": "ziggfreedcommon.proc.form.sense.draw.thickness", "Hint": "ziggfreedcommon.proc.form.sense.draw.thickness.hint", "Min": 0.01, "Max": 0.5 }
+      ]
     }
   ]
 }

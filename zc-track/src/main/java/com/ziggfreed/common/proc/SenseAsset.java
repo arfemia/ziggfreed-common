@@ -110,6 +110,8 @@ public final class SenseAsset implements JsonAssetWithMap<String, DefaultAssetMa
         @Nullable protected Where where;
         @Nullable protected Zones zones;
         @Nullable protected Boolean caches;
+        @Nullable protected SenseFar far;
+        @Nullable protected SenseDraw draw;
 
         public static final BuilderCodec<Show> CODEC = BuilderCodec.builder(Show.class, Show::new)
                 .appendInherited(new KeyedCodec<>("Families", new ArrayCodec<>(Codec.STRING, String[]::new), false),
@@ -164,6 +166,14 @@ public final class SenseAsset implements JsonAssetWithMap<String, DefaultAssetMa
                 .metadata(EditorSchema.defaultValue(false))
                 .documentation("True: the viewer's own buried caches still to dig up (CommonLib's buried cache) "
                         + "within Radius, each shown where it lies. False when unauthored.").add()
+                .appendInherited(new KeyedCodec<>("Far", SenseFar.CODEC, false),
+                        (o, v) -> o.far = v, o -> o.far, (o, p) -> o.far = p.far)
+                .documentation("Blocks of a block family read far off, up to 128 blocks, by a scan spread over many "
+                        + "passes. None when unauthored.").add()
+                .appendInherited(new KeyedCodec<>("Draw", SenseDraw.CODEC, false),
+                        (o, v) -> o.draw = v, o -> o.draw, (o, p) -> o.draw = p.draw)
+                .documentation("Lines and a blueprint outline drawn in the world to the viewers alone. None when "
+                        + "unauthored.").add()
                 .build();
 
         public Show() {
@@ -216,6 +226,16 @@ public final class SenseAsset implements JsonAssetWithMap<String, DefaultAssetMa
 
         public boolean gateways() {
             return Boolean.TRUE.equals(gateways);
+        }
+
+        @Nullable
+        public SenseFar far() {
+            return far == null || far.isEmpty() ? null : far;
+        }
+
+        @Nullable
+        public SenseDraw draw() {
+            return draw == null || draw.isEmpty() ? null : draw;
         }
 
         /** Does it show nothing at all? */
@@ -294,6 +314,7 @@ public final class SenseAsset implements JsonAssetWithMap<String, DefaultAssetMa
         /** Does it narrow anything? */
         public boolean narrows() {
             return own() || stage() != null;
+                    && !gateways() && far() == null && draw() == null;
         }
     }
 
@@ -383,12 +404,18 @@ public final class SenseAsset implements JsonAssetWithMap<String, DefaultAssetMa
     /** Which loose items a sense shows: those lying within reach whose item id one of {@code Match} names. */
     public static final class Items {
         @Nullable protected String[] match;
+        @Nullable protected String[] carrying;
 
         public static final BuilderCodec<Items> CODEC = BuilderCodec.builder(Items.class, Items::new)
                 .appendInherited(new KeyedCodec<>("Match", new ArrayCodec<>(Codec.STRING, String[]::new), false),
                         (o, v) -> o.match = v, o -> o.match, (o, p) -> o.match = p.match)
                 .documentation("What counts, any one of them: an item id or a name pattern (Weapon_*), or a set key "
                         + "(ItemTag:Type=Ore, BlockFamily:Ore). Nothing when unauthored.").add()
+                .appendInherited(new KeyedCodec<>("Carrying", new ArrayCodec<>(Codec.STRING, String[]::new), false),
+                        (o, v) -> o.carrying = v, o -> o.carrying, (o, p) -> o.carrying = p.carrying)
+                .documentation("Stack metadata keys (the document an enhancing or enchanting mod writes onto a stack "
+                        + "it changed): with Match, an item must also carry one of these; with no Match, any item "
+                        + "carrying one counts. Not asked when unauthored.").add()
                 .build();
 
         public Items() {
@@ -397,6 +424,11 @@ public final class SenseAsset implements JsonAssetWithMap<String, DefaultAssetMa
         @Nonnull
         public String[] match() {
             return match == null ? new String[0] : match;
+        }
+
+        @Nonnull
+        public String[] carrying() {
+            return carrying == null ? new String[0] : carrying;
         }
     }
 

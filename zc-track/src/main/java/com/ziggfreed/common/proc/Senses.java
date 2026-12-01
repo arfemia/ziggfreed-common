@@ -20,6 +20,7 @@ import com.hypixel.hytale.assetstore.map.AssetMapWithIndexes;
 import com.hypixel.hytale.component.ComponentAccessor;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
+import com.hypixel.hytale.codec.Codec;
 import com.hypixel.hytale.component.spatial.SpatialResource;
 import com.hypixel.hytale.protocol.Color;
 import com.hypixel.hytale.protocol.SoundCategory;
@@ -93,6 +94,8 @@ final class Senses {
         @Nullable Vector3d spotAt;
         @Nonnull List<Vector3d> scanned = List.of();
         @Nonnull List<SenseScan.Cell> cells = List.of();
+        @Nullable SenseFarState far;
+        @Nullable Vector3d drawAt;
         final long serial;
 
         Run(@Nonnull String id, boolean held, long serial) {
@@ -155,6 +158,9 @@ final class Senses {
         }
         if (sense.show().spot() && moment.spot() != null) {
             run.spotAt = new Vector3d(moment.spot().x + 0.5, moment.spot().y + 0.5, moment.spot().z + 0.5);
+        SenseDraw drawing = sense.show().draw();
+        if (drawing != null && drawing.onSpot() && moment.spot() != null) {
+            run.drawAt = new Vector3d(moment.spot().x + 0.5, moment.spot().y + 0.5, moment.spot().z + 0.5);
         }
         runs.add(run);
         draw(moment.store(), moment.accessor(), holder, context, run, sense, nanos);
@@ -224,6 +230,7 @@ final class Senses {
                 it.remove();
                 continue;
             }
+            stepFar(store, accessor, holder, run, sense, nanos);
             if (nanos >= run.nextDraw) {
                 draw(store, accessor, holder, context, run, sense, nanos);
             }
@@ -264,6 +271,14 @@ final class Senses {
         radius = Math.max(0.0, Math.min(SenseAsset.RADIUS_CAP, radius));
         List<Ref<EntityStore>> viewers = viewers(accessor, holder, feet, sense);
         List<Find> finds = finds(store, accessor, holder, context, run, sense, feet, radius, world, nanos);
+        SenseDraw drawing = sense.show().draw();
+        if (drawing != null) {
+            Vector3d eye = new Vector3d(feet).add(0.0, EYE_HEIGHT, 0.0);
+            SenseShapes.draw(store, accessor, holder, viewers, drawing, context,
+                    run.drawAt != null ? run.drawAt : new Vector3d(feet).add(0.0, 0.5, 0.0), eye,
+                    SenseScan.Blocks.of(SectionBlockCursor.of(world)),
+                    Math.max(SenseAsset.MIN_INTERVAL, Math.min(interval, (run.until - nanos) / 1_000_000_000.0)), sense);
+        }
         if (finds.isEmpty()) {
             run.found = false;
             return;
@@ -394,6 +409,13 @@ final class Senses {
                     out.add(new Find(new Vector3d(cell.x + 0.5, cell.y + 0.5, cell.z + 0.5),
                             "c" + cell.x + "_" + cell.y + "_" + cell.z, false));
                 }
+        SenseFar far = show.far();
+        if (far != null && run.far != null && out.size() < cap) {
+            for (Vector3d at : run.far.finds(feet, far.reach())) {
+                if (out.size() >= cap) {
+                    break;
+                }
+                out.add(new Find(at, "f" + Math.round(at.x) + "_" + Math.round(at.y) + "_" + Math.round(at.z), true));
             }
         }
         if (show.here() && run.point != null && out.size() < cap) {
@@ -427,6 +449,25 @@ final class Senses {
             }
         }
         return out;
+    }
+
+    /** Spend this pass's far-ground budget (a sense with a {@code Far} group), every pass and not only each draw. */
+    private static void stepFar(@Nonnull Store<EntityStore> store, @Nonnull ComponentAccessor<EntityStore> accessor,
+            @Nonnull Ref<EntityStore> holder, @Nonnull Run run, @Nonnull SenseAsset sense, long nanos) {
+        SenseFar far = sense.show().far();
+        if (far == null) {
+            run.far = null;
+            return;
+        }
+        Vector3d feet = Nearby.positionOf(accessor, holder);
+        World world = worldOf(store);
+        if (feet == null || world == null) {
+            return;
+        }
+        if (run.far == null) {
+            run.far = new SenseFarState();
+        }
+        run.far.step(world, feet, far, sense, nanos);
     }
 
     /** The creatures a sense's {@code Creatures} group shows, nearest first. */
@@ -476,7 +517,8 @@ final class Senses {
             }
         }
         List<Vector3d> out = new ArrayList<>();
-        if (keys.isEmpty()) {
+        String[] carrying = group.carrying();
+        if (keys.isEmpty() && carrying.length == 0) {
             return out;
         }
         try {
@@ -493,7 +535,8 @@ final class Senses {
                         : accessor.getComponent(ref, ItemComponent.getComponentType());
                 ItemStack stack = item == null ? null : item.getItemStack();
                 Vector3d at = stack == null || stack.isEmpty() ? null : Nearby.positionOf(accessor, ref);
-                if (at == null || !matchesAny(keys, stack.getItemId())) {
+                if (at == null || !(keys.isEmpty() || matchesAny(keys, stack.getItemId()))
+                        || !carriesAny(stack, carrying)) {
                     continue;
                 }
                 double distance = at.distanceSquared(feet);
@@ -508,6 +551,24 @@ final class Senses {
             Procs.failed("a sense reading loose items", t);
         }
         return out.size() > cap ? new ArrayList<>(out.subList(0, cap)) : out;
+    }
+
+    /** Does the stack's metadata hold a document under one of {@code keys}? True when none are asked. */
+    private static boolean carriesAny(@Nonnull ItemStack stack, @Nonnull String[] keys) {
+        if (keys.length == 0) {
+            return true;
+        }
+        for (String key : keys) {
+            try {
+                // DEPRECATION-KEPT: no other read of a stack's raw BSON metadata exists in the shared source yet.
+                if (key != null && !key.isBlank() && stack.getFromMetadataOrNull(key.trim(), Codec.BSON_DOCUMENT) != null) {
+                    return true;
+                }
+            } catch (Throwable t) {
+                // a document this reader cannot decode counts as absent
+            }
+        }
+        return false;
     }
 
     private static boolean matchesAny(@Nonnull List<MatchKey> keys, @Nullable String itemId) {

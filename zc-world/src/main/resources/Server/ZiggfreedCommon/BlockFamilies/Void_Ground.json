@@ -1,0 +1,9 @@
+{
+  "$Comment": "Void-touched ground: the void crystals the game grows in its dark places and the voidstone gem block, named by id since no native tag tells them from other crystals. A far-reading sense (Show.Far) names this family to point at the nearest of them. A block joins any family by naming it in its own item Tags under ZigBlockFamily, so another mod opts its blocks in from its own files. Retune or switch it off by id in mods/ziggfreedcommon/block-families.json.",
+  "Match": {
+    "Blocks": [
+      "Rock_Crystal_Void_*",
+      "Rock_Gem_Voidstone*"
+    ]
+  }
+}

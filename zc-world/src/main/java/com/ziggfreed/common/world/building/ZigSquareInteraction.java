@@ -227,7 +227,7 @@ public final class ZigSquareInteraction extends SimpleInstantInteraction {
     }
 
     /** The way a look faces, level: 0 +Z, 1 +X, 2 -Z, 3 -X; +Z when it cannot be read. */
-    static int facingIndex(@Nullable Vector3d look) {
+    public static int facingIndex(@Nullable Vector3d look) {
         if (look == null) {
             return 0;
         }
