@@ -108,6 +108,11 @@ public enum ProcTrigger {
             + "work ended, work going on with nobody there ran dry, or a queue moved on with pieces waiting (Match names "
             + "the work by its id, a station's; the moment's amount is the pieces still waiting; Notice names which "
             + "count and how near the holder must be)", false, false);
+    WOKE("Woke", "The holder wakes from a night in a bed: the game's sleep state goes back to awake after the world "
+            + "slept, or, where another player stayed up so the world never slept, after the holder lay in a bed for a "
+            + "minute that began in the sleeping hours (at most once a game night; the moment's amount is the seconds "
+            + "in bed, a slept night at least an hour, MinAmount raises the minute); the moment is at the place they "
+            + "wake, so a Holder condition such as ZigRoom reads the room they slept in", false, false);
 
     @Nonnull private final String id;
     @Nonnull private final String meaning;

@@ -3,7 +3,6 @@ package com.ziggfreed.common.world.near;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 import javax.annotation.Nonnull;
@@ -20,7 +19,6 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.modules.entity.condition.Condition;
-import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.asset.EditorSchema;
@@ -29,8 +27,6 @@ import com.ziggfreed.common.match.MatchSets;
 import com.ziggfreed.common.world.BlockOps;
 import com.ziggfreed.common.world.MomentPoint;
 import com.ziggfreed.common.world.SectionBlockCursor;
-import com.ziggfreed.common.world.gather.RecentPlacements;
-import com.ziggfreed.common.world.placed.PlacedBlockLedger;
 
 /**
  * An entity condition: how many blocks near the entity match {@code Blocks} (zc-core {@link MatchKey}s: a block
@@ -258,7 +254,7 @@ public final class ZigBlocksNearCondition extends Condition {
             return lowest <= 0 && needKinds <= 0;
         }
         BlockScan.Cells also = ownership(accessor, ref, world);
-        if (also == NOBODY) {
+        if (also == Ownership.NOBODY) {
             return lowest <= 0 && needKinds <= 0;
         }
         SectionBlockCursor cursor = SectionBlockCursor.of(world);
@@ -269,30 +265,11 @@ public final class ZigBlocksNearCondition extends Condition {
                 && found.kinds() >= needKinds;
     }
 
-    /** Stands for "ownership was asked of an entity that owns nothing": nothing counts. */
-    private static final BlockScan.Cells NOBODY = (x, y, z) -> false;
-
     /** The ownership test {@code Own} and {@code PlacedWithinSeconds} ask, null when neither is written. */
     @Nullable
     private BlockScan.Cells ownership(@Nonnull ComponentAccessor<EntityStore> accessor,
             @Nonnull Ref<EntityStore> ref, @Nonnull World world) {
-        boolean recent = placedWithinSeconds != null && placedWithinSeconds > 0.0;
-        if (!Boolean.TRUE.equals(own) && !recent) {
-            return null;
-        }
-        PlayerRef player = accessor.getComponent(ref, PlayerRef.getComponentType());
-        UUID placer = player == null ? null : player.getUuid();
-        UUID worldId = world.getWorldConfig().getUuid();
-        if (placer == null || worldId == null) {
-            return NOBODY;
-        }
-        if (recent) {
-            long windowMs = (long) (placedWithinSeconds * 1000.0);
-            long nowMs = System.currentTimeMillis();
-            return (cx, cy, cz) -> RecentPlacements.placedWithin(placer, worldId, cx, cy, cz, nowMs, windowMs);
-        }
-        PlacedBlockLedger ledger = PlacedBlockLedger.getInstance();
-        return (cx, cy, cz) -> ledger.isPlacedBy(placer, worldId, cx, cy, cz);
+        return Ownership.of(accessor, ref, world, Boolean.TRUE.equals(own), placedWithinSeconds);
     }
 
     /** The walk's shape: the box when written, else the ball of the held radius. */

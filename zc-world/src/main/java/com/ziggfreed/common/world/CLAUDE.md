@@ -21,6 +21,7 @@
 - `record/BlockRecordSection` registers before any world loads. Its mutators flag the section for saving; a caller mutating a fetched record in place calls `markDirty`; `clone` deep-copies so an IO-thread save never tears.
 - `pattern/BlockPattern` has exactly one anchor cell, and one positive quarter-turn maps `(x, y, z)` to `(z, y, -x)`, the engine's `Rotation.Ninety`, so a matched orientation carries straight into a block write.
 - `stash/BlockStashes` is pure storage on world game time (an outage advances nothing); item insertion order, oldest first, is load-bearing.
+- `near/ZigRoomCondition` answers "is the entity in a closed room" by `near/RoomScan`'s bounded flood fill (never more than `MaxCells` open cells and `Reach` blocks from the start; an unloaded section is a leak); never an unbounded scan for a room, a roof or a wall. Who placed the blocks it counts is `near/Ownership`, the one reading `ZigBlocksNear` shares.
 - Placed-block ledger rules live in `placed/CLAUDE.md`.
 
 ## Gathering and building (gather/)

@@ -42,6 +42,7 @@ public final class ProcBootstrap {
         plugin.getEntityStoreRegistry().registerSystem(new ProcSystems.Landing());
         plugin.getEntityStoreRegistry().registerSystem(new ProcSystems.Jump());
         plugin.getEntityStoreRegistry().registerSystem(new ProcSystems.MoveEdges());
+        plugin.getEntityStoreRegistry().registerSystem(new WokeSystem());
         plugin.getEntityStoreRegistry().registerSystem(new KillBlows.Stamp());
         plugin.getEntityStoreRegistry().registerSystem(new ProjectileMisses.Left());
         plugin.getEntityStoreRegistry().registerSystem(new ProjectileMisses.ConfigLeft());

@@ -154,6 +154,14 @@ public final class Procs {
 
     // ==================== The moments ====================
 
+    /** How many procs ran their actions on this thread, ever: a producer compares it before and after a fire. */
+    private static final ThreadLocal<int[]> RAN = ThreadLocal.withInitial(() -> new int[1]);
+
+    /** The number of procs that have run their actions on this thread; a producer that fired a moment reads it before and after to learn whether any proc ran. */
+    static int ranCount() {
+        return RAN.get()[0];
+    }
+
     /** Does any live proc answer {@code trigger}, or any counter clear on it? One lookup; a producer asks it first. */
     public static boolean listens(@Nonnull ProcTrigger trigger) {
         return !ProcConfig.getInstance().forTrigger(trigger).isEmpty()
@@ -648,6 +656,9 @@ public final class Procs {
         }
         boolean did = ProcActions.run(proc, moment.about(target), strength, context);
         if (moment.trigger() == ProcTrigger.HAND_USE && did) {
+        RAN.get()[0]++;
+        ProcActions.run(proc, moment.about(target), strength, context);
+        if (moment.trigger() == ProcTrigger.HAND_USE) {
             HandUses.ran(proc.use());
         }
         if (crouchState != null) {
@@ -1063,6 +1074,7 @@ public final class Procs {
         AttackDelays.forget(ref);
         Bumps.forget(ref);
         ProcSystems.MoveEdges.forget(ref);
+        WokeSystem.forget(ref);
         CreatureLeads.forget(ref);
         CARES.remove(ref);
         AnimalCares.forget(ref);

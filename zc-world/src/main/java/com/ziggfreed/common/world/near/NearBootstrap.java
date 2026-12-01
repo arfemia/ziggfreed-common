@@ -27,6 +27,7 @@ public final class NearBootstrap {
                     ZigBlocksNearCondition.codec());
             conditions.register(ZigAwayFromRecentBreaksCondition.TYPE_NAME, ZigAwayFromRecentBreaksCondition.class,
                     ZigAwayFromRecentBreaksCondition.codec());
+            conditions.register(ZigRoomCondition.TYPE_NAME, ZigRoomCondition.class, ZigRoomCondition.codec());
             plugin.getEventRegistry().register(PlayerDisconnectEvent.class, RecentBreaks::onDisconnect);
         } catch (Throwable t) {
             throw new IllegalStateException("[near] could not register the block conditions", t);

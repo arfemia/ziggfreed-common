@@ -136,6 +136,7 @@ import com.ziggfreed.common.playerstats.asset.StatValidator;
 import com.ziggfreed.common.proc.ProcBootstrap;
 import com.ziggfreed.common.proc.ProcValidator;
 import com.ziggfreed.common.progress.asset.ProgressEditorDataSets;
+import com.ziggfreed.common.repair.RepairBootstrap;
 import com.ziggfreed.common.reputation.ReputationBootstrap;
 import com.ziggfreed.common.reputation.ReputationValidator;
 import com.ziggfreed.common.reward.CostumeRewardKind;
@@ -353,6 +354,8 @@ public class ZiggfreedCommonPlugin extends JavaPlugin {
         // and the ZigGrounded condition that ends Zig_Airborne on landing, before any asset decodes; it orders itself
         // after the use gate and the route step above.
         WeakSpotBootstrap.install(this);
+        // The repair kit page over the game's own ItemRepair id: RepairKeep and RepairSpare, before any asset decodes.
+        RepairBootstrap.install(this);
         // Crits and lifesteal (R865, R866): the crit step right after the weak spot's, for any attacker raising
         // CritChance, and the lifesteal step once a hit is applied, for any attacker raising Lifesteal.
         OnHitBootstrap.install(this);

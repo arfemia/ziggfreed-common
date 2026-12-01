@@ -1,0 +1,8 @@
+{
+  "$Comment": "How much of a repair kit's toll on maximum durability its user keeps, in whole percent points (15 is 15 percent less taken). A repair kit opened by a player (any kit that uses the game's ItemRepair page, which ziggfreed-common's repair page replaces) takes its RepairPenalty times (1 - RepairKeep / 100) off the repaired piece's maximum, held between none and all of it, so 100 or more makes a repair free of any toll. Any item's StatModifiers raise it like any stat, and so does an effect's RawStatModifiers. Base 0; Min is a generous negative so a subtractive modifier never clamps.",
+  "InitialValue": 0.0,
+  "Min": -1000.0,
+  "Max": 0.0,
+  "Shared": false,
+  "HideFromTooltip": false
+}
