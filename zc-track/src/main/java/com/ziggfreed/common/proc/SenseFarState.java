@@ -26,9 +26,9 @@ final class SenseFarState {
     private long nextBegin;
     @Nullable private Vector3d lastOrigin;
 
-    /** Spend this pass's budget. */
+    /** Spend this pass's budget; a find must also pass {@code keep}, the sense's {@code Where} cell filter. */
     void step(@Nonnull World world, @Nonnull Vector3d feet, @Nonnull SenseFar far, @Nonnull SenseAsset sense,
-            long nanos) {
+            @Nonnull SenseScan.CellFilter keep, long nanos) {
         if (far.isEmpty()) {
             return;
         }
@@ -48,7 +48,7 @@ final class SenseFarState {
         scan.step(cursor::blockIdOrUnseen, id -> {
             BlockType type = BlockType.getAssetMap().getAsset(id);
             return type != null && type.getId() != null && config.holdsAny(families, type.getId());
-        }, far.budget());
+        }, keep, far.budget());
         if (scan.done()) {
             last = scan.result(Math.max(1, sense.maxMarks()));
             lastOrigin = scan.origin();

@@ -58,8 +58,7 @@ import com.ziggfreed.common.util.SafeLog;
  * their fusion slots rides beside them too ({@code Fusions}: each row's slot and its two parts in cast order), absent
  * when nothing is fused; a build from before it reads the player as having fused nothing. Which of a consumer's keys
  * names which fusion slot is {@code FusionKeys} (a key's id to the slot's {@code <track>/<n>}), absent when no key is
- * bound, so a key bound to a slot rides this record, never a consumer's own older one. {@link #VERSION} stays,
- * when nothing is fused; a build from before it reads the player as having fused nothing. The stacks of their saved
+ * bound, so a key bound to a slot rides this record, never a consumer's own older one. The stacks of their saved
  * counters ride beside them too ({@code Counters}: each row's counter id, its stacks and when they last changed; the
  * proc package's {@code Counters} the one reader and writer), absent when none holds any. {@link #VERSION} stays,
  * since a bump would make an older build refuse the whole record.

@@ -178,7 +178,30 @@ public final class StandBlockStep {
         return out;
     }
 
-    /** A proc's {@code StandBlock}: ahead of the holder. Placed in a world task, outside any system's tick. */
+    /**
+     * Does the world alone refuse the block in every cell for want of support ({@link TempBlockSets#preview}: each cell
+     * either holds no room or offers nothing whole to stand on or hang from, at least one of them the latter)? A cell
+     * that would stand, or one the preview cannot read, leaves the answer to the placing itself. Reads only.
+     */
+    static boolean refusedForSupport(@Nonnull World world, @Nonnull UUID player, @Nonnull String key,
+            @Nonnull String blockId, @Nonnull java.util.List<int[]> cells) {
+        boolean unsupported = false;
+        for (int[] cell : cells) {
+            TempBlocks.Outcome outcome = TempBlockSets.preview(world, player, key, blockId, cell[0], cell[1], cell[2]);
+            if (outcome == TempBlocks.Outcome.UNSUPPORTED) {
+                unsupported = true;
+            } else if (outcome != TempBlocks.Outcome.NOT_AIR) {
+                return false;
+            }
+        }
+        return unsupported;
+    }
+
+    /**
+     * A proc's {@code StandBlock}: ahead of the holder. A block the world alone refuses in every cell for want of support
+     * is refused at once ({@link ProcActions#refused}, no wait stamped) with its line; otherwise placed in a world task,
+     * outside any system's tick.
+     */
     static void runForProc(@Nonnull ProcMoment moment, @Nonnull StandBlockStep step, @Nonnull FactorContext context) {
         Ref<EntityStore> holder = moment.holder();
         String blockId = step.block();
@@ -204,6 +227,17 @@ public final class StandBlockStep {
         String key = step.key();
         boolean allowInstance = step.inInstances();
         boolean needsWall = step.needsWall();
+        if (refusedForSupport(world, player, key, blockId, cells)) {
+            // Asked now, before the proc stamps its waits: the world alone says the block can stand in none of the
+            // cells, for want of something whole to stand on or hang from. The step did nothing, so it is refused
+            // (the proc stamps no wait and its holder may try again at once) and the holder is told what it needs.
+            ProcActions.refused();
+            PlayerRef told = accessor.getComponent(holder, PlayerRef.getComponentType());
+            if (told != null) {
+                Notify.warning(told, Message.translation(needsWall ? REFUSED_WALL_KEY : REFUSED_GROUND_KEY));
+            }
+            return;
+        }
         world.execute(() -> {
             try {
                 if (!holder.isValid()) {

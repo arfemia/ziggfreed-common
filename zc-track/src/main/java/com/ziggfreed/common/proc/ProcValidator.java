@@ -487,8 +487,8 @@ public final class ProcValidator {
         if ((!proc.matchKeys().isEmpty() || !proc.alsoKeys().isEmpty()) && !namesSubject(trigger)) {
             out.add(Finding.warning(DOMAIN, MOMENT_ONLY, "proc '" + id + "' writes Match on " + trigger.id()
                     + ", a moment about no block, item, creature or shape (only BlockBreak, BlockPlace, Harvest, Consume, "
-                    + "Kill, ShapeDone, Ripened, a Feed's AnimalCare, BonusFind and Release name one), so it never "
-                    + "runs", id));
+                    + "Kill, ShapeDone, Ripened, a Feed's AnimalCare, BonusFind, Release, ItemWore, HandEmptied and "
+                    + "WorkNotice name one), so it never runs", id));
         }
         if (trigger != ProcTrigger.BLOCK_BREAK && trigger != ProcTrigger.HARVEST
                 && proc.actions().stream().anyMatch(action -> action.rerollBonus() != null)) {
@@ -503,11 +503,8 @@ public final class ProcValidator {
                 || trigger == ProcTrigger.CONSUME
                 || trigger == ProcTrigger.KILL || trigger == ProcTrigger.SHAPE_DONE || trigger == ProcTrigger.RIPENED
                 || trigger == ProcTrigger.ANIMAL_CARE || trigger == ProcTrigger.BONUS_FIND
-                || trigger == ProcTrigger.RELEASE;
-        return trigger == ProcTrigger.BLOCK_BREAK || trigger == ProcTrigger.HARVEST || trigger == ProcTrigger.CONSUME
-                || trigger == ProcTrigger.KILL || trigger == ProcTrigger.SHAPE_DONE || trigger == ProcTrigger.RIPENED
-                || trigger == ProcTrigger.ITEM_WORE || trigger == ProcTrigger.HAND_EMPTIED
-                || trigger == ProcTrigger.WORK_NOTICE;
+                || trigger == ProcTrigger.RELEASE || trigger == ProcTrigger.ITEM_WORE
+                || trigger == ProcTrigger.HAND_EMPTIED || trigger == ProcTrigger.WORK_NOTICE;
     }
 
     /**

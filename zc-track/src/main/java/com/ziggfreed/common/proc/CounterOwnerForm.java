@@ -38,7 +38,7 @@ public final class CounterOwnerForm {
     public static final String STACK_AMOUNTS = "StackAmounts";
 
     /** The groups an entry's Reset can leave empty, deepest first. */
-    static final List<String> EMPTY_GROUPS = List.of("Size", "Decay.After", "Decay.Every", "Decay",
+    static final List<String> EMPTY_GROUPS = List.of("Size", "Keep", "Decay.After", "Decay.Every", "Decay",
             "OnFoe.Weakness.PerStack", "OnFoe.Weakness", "OnFoe");
 
     private static final String PER_STACK = "PerStack";

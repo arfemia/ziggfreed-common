@@ -22,9 +22,10 @@ import com.ziggfreed.common.text.ContentTextAsset;
  *       language ({@link ContentKeys#tr}, so an authored key without its file's namespace still resolves), nested as
  *       a {@link Message}: {@code "@key:skill.swords"} names a skill, {@code "@key:yourmod.foe.undead"} a family;
  *       a key whose line has its own slots takes them after a {@code |}, each one of this list's words (or one the
- *       reader's own lookup answers), nested the same way: {@code "@key:yourmod.wait|@num:6"}. A word nothing
- *       answers leaves its slot unfilled, so a key that ships a {@value #UNSET} variant ({@code yourmod.wait.unset},
- *       the same line without the number) reads that one instead, and a clause that cannot be told is left out cleanly;</li>
+ *       reader's own lookup answers), nested the same way: {@code "@key:yourmod.wait|@num:6"}. When a word nothing
+ *       answers, a key that ships a {@value #UNSET} variant ({@code yourmod.wait.unset}, the same line without the
+ *       number) reads that one instead, so a clause that cannot be told is left out cleanly; a key without one shows
+ *       the word as written in its slot;</li>
  *   <li>{@value #ITEM}{@code <item id>}: the item's own name ({@link NativeNames#itemNameMsg}), nested the same
  *       way;</li>
  *   <li>{@value #FOUND}{@code <role>[,<role>...]}: where those creatures are found, read from their spawn assets and

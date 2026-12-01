@@ -123,8 +123,9 @@ final class ProcActions {
     }
 
     /**
-     * Run every action of {@code proc} on {@code moment} (its target already sought) at {@code strength}. False
-     * when an action reported it was refused ({@link #refused()}): the proc did nothing and stamps no wait.
+     * Run every action of {@code proc} on {@code moment} (its target already sought) at {@code strength}, in order,
+     * stopping at the first entry an action of which reported it was refused ({@link #refused()}): no later entry runs.
+     * False then: the proc did nothing and stamps no wait.
      */
     static boolean run(@Nonnull ProcAsset proc, @Nonnull ProcMoment moment, double strength,
             @Nonnull FactorContext context) {
@@ -141,6 +142,11 @@ final class ProcActions {
         // A heal this proc gives names the track its talent sits on, so that track's healing source can pay it.
         String healSource = proc.track();
         for (ProcAction action : proc.actions()) {
+            if (REFUSED.get()[0]) {
+                // An earlier entry was refused (it changed nothing as asked): the proc did nothing, so no later entry
+                // runs either (a light or a mark beside a block that could not stand), and no wait is stamped.
+                return;
+            }
             if (action.recall() != null) {
                 guarded("Recall", () -> recall(moment, action.recall()));
             }
@@ -200,6 +206,7 @@ final class ProcActions {
             }
             if (action.takeHeld() != null) {
                 guarded("TakeHeld", () -> HeldTakes.run(moment, action.takeHeld()));
+            }
             if (action.notifyGroup() != null) {
                 guarded("Notify", () -> notifyHolder(moment, action.notifyGroup()));
             }

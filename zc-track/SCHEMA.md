@@ -952,7 +952,6 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | `Seek` | [Seek](#field-procasset-seek) | `null` | For a moment with no target of its own (CrouchStill, Dodge, Landing, Cast, Jump, ProjectileMiss): the nearest foe within Radius becomes it, or the proc does not run. No target sought when unauthored. |
 | `MinAmount` | `double` | `null` | The least the moment's amount may be: the damage of a hit dealt or taken, the blocks fallen on Landing, the seconds held on CrouchStill. No least when unauthored. |
 | `OncePerCrouch` | `boolean` | `null` | For CrouchStill: run at most once for each crouch, so holding the crouch on never runs it again (a mark that would otherwise replace the older ones every wait); the crouch must end first. False when unauthored: it runs whenever its wait is over. |
-| `LeavesUnder` | `double` | `null` | For HitIncoming and AllyHitIncoming: only a hit that would drop the one it lands on from above this share of their maximum health to it or under, a percent (25 is a quarter); 0 asks only for a hit that would kill them. Every coming hit when unauthored. |
 | `LeavesUnder` | `double` | `null` | For HitIncoming and AllyHitIncoming: only a hit that would drop the one it lands on from above this share of their maximum health to it or under, a percent (25 is a quarter); 0 asks only for a hit that would kill them. For ItemWore: only a wear that takes the piece from above this share of its durability to it or under, so it answers once as the piece crosses it. Every coming hit or wear when unauthored. |
 | `AllyRadius` | `double` | `null` | For AllyHitIncoming: how far, in blocks, the ally may stand from the holder, never past 64. 8 when unauthored. |
 | `Ally` | [AllyKinds](#field-procasset-ally) | `null` | For AllyHitIncoming: whose coming hit counts: the holder's allies (Players), the creatures that act for them (Owned), any tamed creature (Tamed). The allies alone when unauthored. |
@@ -1547,6 +1546,7 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | `Count` | `integer` | `null` | How many of the held stack to take, all or nothing (a hand holding fewer gives none), held to 1 to 64. 1 when unauthored. |
 | `Release` | `boolean` | `null` | True: the item taken sets free the creature its own spawn step stands up (a live fish its fish, read off the item's SpawnNPC_Entity variable): the Release moment fires for that role, with no creature born, and an item that stands up none is refused, nothing taken. False when unauthored. |
 | `Then` | `string` | `null` | A RootInteraction run on the holder only once the take landed (a pay, a splash), never when it was refused; one this server lacks refuses the take, and one that cannot start hands what was taken back. None when unauthored. |
+
 <a id="field-procasset-actions-item-itemcare"></a>
 #### ProcAsset.Actions[].ItemCare
 

@@ -44,8 +44,9 @@ import com.ziggfreed.common.track.stance.TrackStanceConfig;
  *       offered only while the pick exists.</li>
  *   <li>{@value #PICK_OPEN} (the same Param): 1 while that pick is live and the asking player meets every part of its
  *       own Requires past its row's branch points ({@code PickService.lockedBy}, {@code pastItsRow}: a feature this
- *       server lacks, a quest not done), the locks a pick generator laid on it left aside, else 0: content that opens
- *       a pick (a task) is offered only where taking the pick could follow.</li>
+ *       server lacks, a quest not done) and holds no face of one of its later either-or groups
+ *       ({@code PickService.closedPastItsRow}, its row's own choice left aside), the locks a pick generator laid on it
+ *       left aside, else 0: content that opens a pick (a task) is offered only where taking the pick could follow.</li>
  *   <li>{@value #PICKS_TAKEN} (Param a pick id pattern, {@code *} matching any run of characters:
  *       {@code Your_*_Rank}): the owned count summed over every pick or option whose id matches, on every track the
  *       player climbs ({@code PickService.takenMatching}): ranks of a family bought anywhere, or any of a set of steps
@@ -181,9 +182,11 @@ public final class TrackFactors {
 
     /**
      * Whether the asking player could take the pick {@code <Track>/<Id>} names but for its row and the locks a pick
-     * generator laid on it: 1 while it is live ({@link #pickLive}) and every part of its own Requires past its row's
-     * branch points holds for them ({@code PickService.lockedBy}, {@code pastItsRow}), 0 while it is not live or such a
-     * part is unmet (a feature this server lacks), null for a Param of another shape.
+     * generator laid on it: 1 while it is live ({@link #pickLive}), every part of its own Requires past its row's
+     * branch points holds for them ({@code PickService.lockedBy}, {@code pastItsRow}) and no face of one of its later
+     * either-or groups is held ({@code PickService.closedPastItsRow}: its row's own choice left aside), 0 while it is
+     * not live or such a part shuts it (a feature this server lacks, a face held across the either-or), null for a
+     * Param of another shape.
      */
     @Nullable
     static Double pickOpen(@Nonnull FactorContext ctx) {
@@ -195,7 +198,13 @@ public final class TrackFactors {
         if (pick == null || !pick.trackId().equals(TrackKey.normalize(parts[0]))) {
             return 0.0;
         }
-        return PickService.pastItsRow(PickService.lockedBy(pick, GateQuery.of(ctx))).isEmpty() ? 1.0 : 0.0;
+        if (!PickService.pastItsRow(PickService.lockedBy(pick, GateQuery.of(ctx))).isEmpty()) {
+            return 0.0;
+        }
+        return PickService.closedPastItsRow(pick, trackId -> {
+            TrackReading reading = reading(ctx, trackId);
+            return reading == null ? null : reading.record().picks();
+        }) ? 0.0 : 1.0;
     }
 
     /**

@@ -96,6 +96,21 @@ public final class TempBlockSets {
         return outcome;
     }
 
+    /**
+     * What the world alone says of standing {@code block} at the cell for {@code player} under {@code key}
+     * ({@link TempBlocks#preview}: the cells of its box and its support), the block this player stands under the same
+     * key reading as air, as {@link #stand} reads it. Asks nothing of the placer, so a caller can refuse before it
+     * spends; {@link #stand} still asks everything. Reads only; world thread.
+     */
+    @Nonnull
+    public static TempBlocks.Outcome preview(@Nullable World world, @Nonnull UUID player, @Nonnull String key,
+            @Nonnull String block, int x, int y, int z) {
+        Cell standing = CELLS.get(keyOf(player, key));
+        int[] ignore = standing != null && standing.world() == world
+                ? new int[] {standing.x(), standing.y(), standing.z()} : null;
+        return TempBlocks.preview(world, block, RotationTuple.NONE_INDEX, x, y, z, ignore);
+    }
+
     /** Take away the block {@code player} stands under {@code key}, if any. True when there was one. */
     public static boolean clear(@Nonnull UUID player, @Nonnull String key) {
         Cell cell = CELLS.remove(keyOf(player, key));

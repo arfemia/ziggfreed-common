@@ -655,10 +655,10 @@ public final class Procs {
             return;
         }
         boolean did = ProcActions.run(proc, moment.about(target), strength, context);
+        if (did) {
+            RAN.get()[0]++; // a refused proc did nothing, so it is no run a caller counts (ranCount)
+        }
         if (moment.trigger() == ProcTrigger.HAND_USE && did) {
-        RAN.get()[0]++;
-        ProcActions.run(proc, moment.about(target), strength, context);
-        if (moment.trigger() == ProcTrigger.HAND_USE) {
             HandUses.ran(proc.use());
         }
         if (crouchState != null) {

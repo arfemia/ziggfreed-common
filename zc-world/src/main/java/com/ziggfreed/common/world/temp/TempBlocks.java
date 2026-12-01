@@ -289,6 +289,7 @@ public final class TempBlocks {
         }
         List<int[]> cleared = null;
         boolean landed = false;
+        UUID placerId = null;
         try {
             if (!allowInInstance && isInstance(world)) {
                 return Outcome.INSTANCE;
@@ -331,7 +332,7 @@ public final class TempBlocks {
             }
             landed = true;
             decorate(chunks, type, x, y, z);
-            UUID placerId = uuidOf(entities, placer);
+            placerId = uuidOf(entities, placer);
             UUID worldId = world.getWorldConfig().getUuid();
             PlacedBlockLedger ledger = PlacedBlockLedger.getInstance();
             if (placerId != null) {
@@ -339,20 +340,44 @@ public final class TempBlocks {
             }
             ledger.markSpared(worldId, x, y, z, type);
             TempBlock record = h.ensureAndGet(chunkStore, section, x, y, z);
-            if (record != null) {
-                record.set(blockTypeKey, System.currentTimeMillis() + Math.max(0L, lifeMs),
-                        placerId != null ? placerId.toString() : null, x, y, z);
-                h.markDirty(chunkStore, section);
+            if (record == null) {
+                // Down with no record, nothing would ever take it away: take it back bare at once.
+                takeBackUnrecorded(world, placerId, x, y, z);
+                return Outcome.FAILED;
             }
+            record.set(blockTypeKey, System.currentTimeMillis() + Math.max(0L, lifeMs),
+                    placerId != null ? placerId.toString() : null, x, y, z);
+            h.markDirty(chunkStore, section);
             return Outcome.PLACED;
         } catch (Throwable t) {
             if (!landed) {
                 // Nothing went down: the tufts cleared for it go back.
                 restorePlants(world.getChunkStore(), cleared);
+            } else {
+                // It went down but its record was not written: no sweep would ever crumble it.
+                takeBackUnrecorded(world, placerId, x, y, z);
             }
             SafeLog.warn("[temp] a temporary block at (" + x + ", " + y + ", " + z + ") could not be placed: "
                     + t.getMessage());
             return Outcome.FAILED;
+        }
+    }
+
+    /**
+     * A temporary block that went down but holds no record (its record could not be written): set back to air with no
+     * drop, its spared mark cleared and its placement consumed as a crumble's are, so it never stands for good. Never
+     * throws.
+     */
+    private static void takeBackUnrecorded(@Nonnull World world, @Nullable UUID placerId, int x, int y, int z) {
+        try {
+            BlockOps.setBlock(world.getChunkStore(), x, y, z, BlockType.EMPTY_KEY);
+            UUID worldId = world.getWorldConfig().getUuid();
+            PlacedBlockLedger ledger = PlacedBlockLedger.getInstance();
+            ledger.clearSpared(worldId, x, y, z);
+            ledger.consumePlacement(placerId != null ? placerId : new UUID(0L, 0L), worldId, x, y, z);
+        } catch (Throwable t) {
+            SafeLog.warn("[temp] a temporary block at (" + x + ", " + y + ", " + z + ") went down without its record and "
+                    + "could not be taken back: " + t.getMessage());
         }
     }
 
@@ -611,8 +636,12 @@ public final class TempBlocks {
         return preview(world, blockTypeKey, rotationIndex, x, y, z, null);
     }
 
+    /**
+     * {@link #preview(World, String, int, int, int, int)} with the cell {@code ignore} (a block of the placer's own
+     * about to be taken away) read as air, as {@link #canPlace} reads it. Reads only; world thread.
+     */
     @Nonnull
-    private static Outcome preview(@Nullable World world, @Nonnull String blockTypeKey, int rotationIndex, int x, int y,
+    public static Outcome preview(@Nullable World world, @Nonnull String blockTypeKey, int rotationIndex, int x, int y,
             int z, @Nullable int[] ignore) {
         if (world == null) {
             return Outcome.FAILED;

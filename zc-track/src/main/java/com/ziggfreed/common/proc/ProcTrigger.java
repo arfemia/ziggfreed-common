@@ -99,7 +99,7 @@ public enum ProcTrigger {
     RELEASE("Release", "The holder sets free a creature an item stands up: one comes into the world (a spawn egg "
             + "hatched, a live fish placed; the creature is the moment's target), or one is let go with no body (a "
             + "TakeHeld with Release took the item; no target). Match names its role, its place the moment's",
-            false, false);
+            false, false),
     ITEM_WORE("ItemWore", "A tool or a piece of the holder's lost durability (the moment's amount is the durability "
             + "it has left as a percent of its maximum, 0 once it broke; Match names the item)", false, false),
     HAND_EMPTIED("HandEmptied", "The stack in the holder's hand ran out: used up or placed, never one they asked to "
@@ -107,7 +107,7 @@ public enum ProcTrigger {
     WORK_NOTICE("WorkNotice", "A mod's work place tells the holder their work reached a point: a round finished, the "
             + "work ended, work going on with nobody there ran dry, or a queue moved on with pieces waiting (Match names "
             + "the work by its id, a station's; the moment's amount is the pieces still waiting; Notice names which "
-            + "count and how near the holder must be)", false, false);
+            + "count and how near the holder must be)", false, false),
     WOKE("Woke", "The holder wakes from a night in a bed: the game's sleep state goes back to awake after the world "
             + "slept, or, where another player stayed up so the world never slept, after the holder lay in a bed for a "
             + "minute that began in the sleeping hours (at most once a game night; the moment's amount is the seconds "

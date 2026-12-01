@@ -80,11 +80,18 @@ final class SenseFarScan {
         return done;
     }
 
+    /** {@link #step(Cells, Predicate, SenseScan.CellFilter, int)} with every cell of a wanted block kept. */
+    int step(@Nonnull Cells cells, @Nonnull Predicate<Integer> wanted, int budget) {
+        return step(cells, wanted, (x, y, z) -> true, budget);
+    }
+
     /**
      * Read up to {@code budget} cells more; every cell holding a block {@code wanted} accepts (asked once per block id)
-     * is a find, one per two-block cube. Answers how many cells it read.
+     * that {@code keep} also accepts (the sense's {@code Where}: placed by the viewer, a growth stage) is a find, one per
+     * two-block cube. Answers how many cells it read.
      */
-    int step(@Nonnull Cells cells, @Nonnull Predicate<Integer> wanted, int budget) {
+    int step(@Nonnull Cells cells, @Nonnull Predicate<Integer> wanted, @Nonnull SenseScan.CellFilter keep,
+            int budget) {
         int used = 0;
         while (!done && used < budget) {
             if (!rowReady) {
@@ -113,7 +120,7 @@ final class SenseFarScan {
                 dx = Math.max(dx + stride, jump);
                 continue;
             }
-            if (id != BlockType.EMPTY_ID && matches.computeIfAbsent(id, wanted::test)) {
+            if (id != BlockType.EMPTY_ID && matches.computeIfAbsent(id, wanted::test) && keep.accepts(x, y, z)) {
                 if (cubes.add(cubeOf(x, y, z))) {
                     found.add(new Found(x, y, z, (double) dx * dx + (double) dy * dy + (double) dz * dz));
                     if (found.size() > KEEP_FINDS) {

@@ -293,6 +293,40 @@ class TrackComponentCodecTest {
     }
 
     /**
+     * A saved counter's stacks ({@code Counters}, the leaf appended after {@code FusionKeys}): each counter's stacks and
+     * when they last changed survive a restart beside the climbs and the fusions, an id reads in any case, a counter
+     * holding none is not saved, and a save from before the leaf (or one with a row missing its stacks) keeps none.
+     */
+    @Test
+    void savedCountersRoundTripBesideTheRest() throws IOException {
+        TrackKey mining = TrackKey.player(PLAYER, "Your_Mining");
+        TrackRecord climbed = new TrackRecord(9_000L, 0.0, 12, 0, Map.of());
+        TrackComponent record = new TrackComponent();
+        record.put(mining, climbed);
+        record.fusions(HeldFusions.EMPTY.withKey("Your_Mod:Key_1", "Your_Track/1"));
+        record.keepCount("your_daily_tally", 7.0, 1_764_547_200_000L);
+        record.keepCount("your_charge", 2.5, 1_764_550_000_000L);
+        record.keepCount("your_spent", 0.0, 1_764_550_000_000L);
+
+        ExtraInfo info = new ExtraInfo();
+        TrackComponent restarted = TrackComponent.CODEC.decode(TrackComponent.CODEC.encode(record, info), info);
+        assertEquals(Map.of("your_daily_tally", new TrackComponent.SavedCount(7.0, 1_764_547_200_000L),
+                "your_charge", new TrackComponent.SavedCount(2.5, 1_764_550_000_000L)), restarted.savedCounts(),
+                "each counter's stacks and when they last changed; a counter holding none is not saved");
+        assertEquals(climbed, restarted.get(mining), "the climbs beside them");
+        assertEquals("your_track/1", restarted.fusions().keyed("your_mod:key_1"), "the fusion keys beside them");
+
+        TrackComponent written = TrackComponent.CODEC.decodeJson(RawJsonReader.fromJsonString(
+                "{\"Counters\": [ { \"Id\": \"Your_Daily_Tally\", \"Stacks\": 3, \"At\": 5 }, { \"Id\": \"Your_Empty\" } ]}"),
+                new ExtraInfo());
+        assertEquals(Map.of("your_daily_tally", new TrackComponent.SavedCount(3.0, 5L)), written.savedCounts(),
+                "an id reads in any case; a row with no stacks is left out");
+        assertEquals(Map.of(), TrackComponent.CODEC.decodeJson(RawJsonReader.fromJsonString(
+                "{\"Tracks\": [ { \"Track\": \"Your_Mining\", \"Value\": 10 } ]}"), new ExtraInfo()).savedCounts(),
+                "a save from before the leaf keeps no counter");
+    }
+
+    /**
      * The value a prestige started a climb again from ({@code PrestigedFrom}), the climb's own leaf: it survives a
      * restart, a climb that never prestiged writes none, a save from before it reads it as nothing held, and a record
      * holding only it is still on record (a copy for an older build is held at it).

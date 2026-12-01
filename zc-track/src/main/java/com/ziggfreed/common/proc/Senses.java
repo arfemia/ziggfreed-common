@@ -95,7 +95,6 @@ final class Senses {
         @Nonnull List<Vector3d> scanned = List.of();
         @Nonnull List<SenseScan.Cell> cells = List.of();
         @Nullable SenseFarState far;
-        @Nullable Vector3d drawAt;
         final long serial;
 
         Run(@Nonnull String id, boolean held, long serial) {
@@ -156,11 +155,10 @@ final class Senses {
             Vector3d at = Nearby.positionOf(moment.accessor(), holder);
             run.point = at == null ? null : new Vector3d(at);
         }
-        if (sense.show().spot() && moment.spot() != null) {
-            run.spotAt = new Vector3d(moment.spot().x + 0.5, moment.spot().y + 0.5, moment.spot().z + 0.5);
+        // The moment's place, kept for a Spot find and for a drawing that starts on the spot alike.
         SenseDraw drawing = sense.show().draw();
-        if (drawing != null && drawing.onSpot() && moment.spot() != null) {
-            run.drawAt = new Vector3d(moment.spot().x + 0.5, moment.spot().y + 0.5, moment.spot().z + 0.5);
+        if ((sense.show().spot() || (drawing != null && drawing.onSpot())) && moment.spot() != null) {
+            run.spotAt = new Vector3d(moment.spot().x + 0.5, moment.spot().y + 0.5, moment.spot().z + 0.5);
         }
         runs.add(run);
         draw(moment.store(), moment.accessor(), holder, context, run, sense, nanos);
@@ -275,7 +273,7 @@ final class Senses {
         if (drawing != null) {
             Vector3d eye = new Vector3d(feet).add(0.0, EYE_HEIGHT, 0.0);
             SenseShapes.draw(store, accessor, holder, viewers, drawing, context,
-                    run.drawAt != null ? run.drawAt : new Vector3d(feet).add(0.0, 0.5, 0.0), eye,
+                    drawing.onSpot() && run.spotAt != null ? run.spotAt : new Vector3d(feet).add(0.0, 0.5, 0.0), eye,
                     SenseScan.Blocks.of(SectionBlockCursor.of(world)),
                     Math.max(SenseAsset.MIN_INTERVAL, Math.min(interval, (run.until - nanos) / 1_000_000_000.0)), sense);
         }
@@ -409,6 +407,8 @@ final class Senses {
                     out.add(new Find(new Vector3d(cell.x + 0.5, cell.y + 0.5, cell.z + 0.5),
                             "c" + cell.x + "_" + cell.y + "_" + cell.z, false));
                 }
+            }
+        }
         SenseFar far = show.far();
         if (far != null && run.far != null && out.size() < cap) {
             for (Vector3d at : run.far.finds(feet, far.reach())) {
@@ -467,7 +467,7 @@ final class Senses {
         if (run.far == null) {
             run.far = new SenseFarState();
         }
-        run.far.step(world, feet, far, sense, nanos);
+        run.far.step(world, feet, far, sense, cellFilter(accessor, holder, world, sense.show().where()), nanos);
     }
 
     /** The creatures a sense's {@code Creatures} group shows, nearest first. */

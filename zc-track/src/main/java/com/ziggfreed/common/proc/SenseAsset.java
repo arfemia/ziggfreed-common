@@ -241,7 +241,7 @@ public final class SenseAsset implements JsonAssetWithMap<String, DefaultAssetMa
         /** Does it show nothing at all? */
         public boolean isEmpty() {
             return families().length == 0 && creatures == null && items == null && !target() && !respawn() && !here()
-                    && !gateways() && !spot() && zones == null && !caches();
+                    && !gateways() && !spot() && zones == null && !caches() && far() == null && draw() == null;
         }
     }
 
@@ -314,7 +314,6 @@ public final class SenseAsset implements JsonAssetWithMap<String, DefaultAssetMa
         /** Does it narrow anything? */
         public boolean narrows() {
             return own() || stage() != null;
-                    && !gateways() && far() == null && draw() == null;
         }
     }
 

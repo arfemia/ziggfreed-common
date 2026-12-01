@@ -478,7 +478,7 @@ public final class ProcAction {
                 && (standBlock == null || standBlock.block() == null)
                 && dotStacks == null && swapBlocks == null && pullItems == null && processHeld == null
                 && rerollBonus == null && catchGroup == null && !breakOwnGuard() && recall == null
-                && takeHeld == null;
+                && takeHeld == null && itemCare() == null && notifyGroup() == null;
     }
 
     @Nullable public Recall recall() { return recall; }
@@ -586,8 +586,6 @@ public final class ProcAction {
         public String then() {
             return then == null || then.isBlank() ? null : then.trim();
         }
-                && rerollBonus == null && catchGroup == null && !breakOwnGuard() && itemCare() == null
-                && notifyGroup() == null;
     }
 
     /**

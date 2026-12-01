@@ -151,10 +151,6 @@ public final class ProcOwnerLayers {
                 ProcConfig.getInstance(), "proc", p -> GateSpec.missingMod(p.requires()));
     }
 
-    /** The counters' owner file's id as the Counters form names it: its path under {@code mods/}. */
-    public static final String COUNTERS_BINDING = "ziggfreedcommon/" + COUNTERS_FILE;
-
-    /** The owner file over the counters ({@value #COUNTERS_FILE}). */
     /** {@value #COUNTERS_FILE} where it lives right now, for the Counters screen's binding. */
     @Nonnull
     public static Path countersFile() {

@@ -2,6 +2,7 @@ package com.ziggfreed.common.track.pick;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -1856,6 +1857,33 @@ public final class PickService {
         }
         for (PickLock lock : pick.locks()) {
             if (lock.holds(query)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Is {@code pick} closed past its own row by an either-or: a face of one of its LATER {@code Node} groups (every
+     * group after its row's own choice, {@code node()}) held by the player, read off {@code states} by the face's
+     * lower-cased track id (null for a track the player holds nothing on)? A face taken in the row's own choice is the
+     * row's to settle, so it is left aside here as {@link #pastItsRow} leaves the row's branch points aside; a later
+     * group (one choice across rows or tracks, R859) shuts the pick for as long as its face is held. Pure over the fold.
+     */
+    public static boolean closedPastItsRow(@Nonnull TrackPicks.PickDef pick,
+            @Nonnull Function<String, PickState> states) {
+        List<String> nodes = pick.asset().nodes();
+        if (nodes.size() < 2) {
+            return false;
+        }
+        List<String> later = nodes.subList(1, nodes.size());
+        for (String face : pick.otherFaces()) {
+            TrackPicks.PickDef other = TrackPicks.pick(face);
+            if (other == null || Collections.disjoint(other.asset().nodes(), later)) {
+                continue;
+            }
+            PickState holder = states.apply(other.trackId());
+            if (holder != null && holder.count(face) > 0) {
                 return true;
             }
         }
