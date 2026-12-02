@@ -64,8 +64,8 @@ public class EncounterBindingCodecTest {
         assertEquals(20, row.getTiming().wipeGraceSeconds());
         assertEquals(EncounterBindingAsset.Timing.DEFAULT_MAX_RUN_SECONDS, row.getTiming().maxRunSeconds());
         assertNull(row.getTiming().rest(), "no rest beyond the script's own timeout when none is authored");
-        assertTrue(row.getLoot().toKiller());
-        assertTrue(row.getLoot().queueIfOffline());
+        assertEquals(java.util.List.of("ToKiller"), row.getLoot().retiredLeaves(),
+                "a retired leaf is still read from a file, so it can be named once in the log");
         assertEquals("My_Defeated", row.getFeedback().defeated());
         assertEquals(EncounterBindingAsset.DEFAULT_ENGAGED_MOMENT, row.getFeedback().engaged());
         assertTrue(row.getDiscovery().mapMarker());

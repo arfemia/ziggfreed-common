@@ -84,6 +84,21 @@ public final class OwnerFileBinding {
 
         /** Take {@code file}'s whole entry for {@code id} out. */
         boolean remove(@Nonnull Path file, @Nonnull String id);
+
+        /** The entry {@code id} names as the layers under the owner's file read it; null when none (or not known). */
+        @Nullable
+        default BsonDocument belowResolved(@Nonnull String id) {
+            return null;
+        }
+
+        /**
+         * Why the store's own codec refuses {@code candidate} as the entry {@code id} (a whole entry as it would read),
+         * or null when it reads (or the store cannot tell).
+         */
+        @Nullable
+        default String refuses(@Nonnull String id, @Nonnull BsonDocument candidate) {
+            return null;
+        }
     }
 
     /** The value under the owner's word for one leaf of the file: a Boolean, a Number, a String or a List, else null. */
@@ -238,6 +253,32 @@ public final class OwnerFileBinding {
                 }
                 BsonValue encoded = codec.encode(value, new ExtraInfo());
                 return encoded != null && encoded.isDocument() ? encoded.asDocument() : null;
+            }
+
+            @Override
+            @Nullable
+            public BsonDocument belowResolved(@Nonnull String id) {
+                T value = config.resolveBelowOwner(id.trim());
+                if (value == null) {
+                    return null;
+                }
+                BsonValue encoded = codec.encode(value, new ExtraInfo());
+                return encoded != null && encoded.isDocument() ? encoded.asDocument() : null;
+            }
+
+            @Override
+            @Nullable
+            public String refuses(@Nonnull String id, @Nonnull BsonDocument candidate) {
+                try {
+                    // Keys the asset base owns (Tags, Parent) are written from a loaded asset's data, which a bare decode
+                    // has none of, so they are left out of the check.
+                    BsonDocument bare = candidate.clone();
+                    bare.remove("Tags");
+                    bare.remove("Parent");
+                    return codec.decode(bare, new ExtraInfo()) == null ? "it reads as nothing" : null;
+                } catch (Throwable t) {
+                    return String.valueOf(t.getMessage());
+                }
             }
 
             @Override
@@ -439,6 +480,33 @@ public final class OwnerFileBinding {
         } catch (Throwable t) {
             SafeLog.warn("[owner] " + entryId + " in " + id + " could not be read: " + t.getMessage());
             return null;
+        }
+    }
+
+    /** The entry {@code entryId} names as the layers under the owner's file read it, or null (none, not id-keyed, threw). */
+    @Nullable
+    public BsonDocument entryBelow(@Nonnull String entryId) {
+        if (entries == null) {
+            return null;
+        }
+        try {
+            return entries.belowResolved(entryId);
+        } catch (Throwable t) {
+            SafeLog.warn("[owner] " + entryId + " in " + id + " could not be read under the owner's word: " + t.getMessage());
+            return null;
+        }
+    }
+
+    /** Why the store's codec refuses {@code candidate} as the entry {@code entryId}, or null when it reads. */
+    @Nullable
+    public String entryRefusal(@Nonnull String entryId, @Nonnull BsonDocument candidate) {
+        if (entries == null) {
+            return null;
+        }
+        try {
+            return entries.refuses(entryId, candidate);
+        } catch (Throwable t) {
+            return String.valueOf(t.getMessage());
         }
     }
 

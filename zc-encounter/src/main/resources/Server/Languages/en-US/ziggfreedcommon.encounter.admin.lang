@@ -78,6 +78,19 @@ form.enc.bysize.hint = On keeps a separate record for each party size. Off keeps
 form.enc.bydiff = Records by difficulty
 form.enc.bydiff.hint = On keeps a separate record for each difficulty. Off keeps one record for all of them.
 
+form.defeat.title = Boss Rewards
+form.defeat.desc = The rolls in each boss fight's defeat reward: how likely each is, which drop lists it hands over and where it sits.
+form.defeat.heading = One roll of the defeat reward
+form.defeat.note = To add a roll, type the id of the fight and press Add. A roll the packs ship can be reset but not removed. Changing a roll saves the whole list, so after that the fight's rolls are yours and no longer follow the packs. Rows a pack adds or moves later do not reach you once the list is yours. Each roll pays a share of what it wins, by how much each player did.
+form.defeat.chance = Chance (percent)
+form.defeat.chance.hint = How likely this roll is to pay out, from 0 to 100. Blank means it always pays out.
+form.defeat.droplists = Drop lists
+form.defeat.droplists.hint = Drop lists this roll rolls, separated by commas. Each one rolls on its own. What wins waits on the Claims tab.
+form.defeat.commands = Commands
+form.defeat.commands.hint = Console commands this roll runs, separated by commas, so a command cannot hold a comma here. They run with the server's own authority, so only operators see this.
+form.defeat.position = Place in the list
+form.defeat.position.hint = Where this roll sits in the fight's list, first is 1. Rolls pay in this order.
+
 form.part.title = Boss Credit Rules
 form.part.desc = Who counts as having fought a boss: what damage, hits taken and time present are worth. Pick a rule to change it.
 form.part.enabled = Rule on

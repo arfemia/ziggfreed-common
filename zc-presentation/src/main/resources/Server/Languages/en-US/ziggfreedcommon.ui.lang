@@ -331,6 +331,8 @@ owner.form.entries.add.label = Add a new one by its id
 owner.form.entries.add = Add
 owner.form.entries.bad_id = An id is letters, digits and underscores, with no spaces.
 owner.form.entries.taken = There is already one called {0}. Pick another id.
+owner.form.rows.unknown = There is nothing called {0} to add a row to. Type the id of one that is listed.
+owner.form.rows.full = This list is full: it holds at most {0, number} rows.
 owner.form.entries.added = Added {0}.
 owner.form.entries.unkeyed = {0} is not a file of entries by id, so this screen cannot list it.
 # The line an owner form shows when it counts the problems a content audit finds in what it edits. In

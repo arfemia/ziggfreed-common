@@ -203,6 +203,9 @@ class FrameworkModGateWiringTest {
             new OwnerReader("NpcPlacementAsset", "NpcPlacementOverrides.getInstance().applyOwnerLayer();",
                     module("zc-dialogue", "npc", "placement", "asset", "NpcPlacementOverrides.java"),
                     "public void applyOwnerLayer()", "NpcPlacementAsset.Requires.missingMod("),
+            new OwnerReader("BountyAsset", "BountyOwnerLayer.reload();",
+                    module("zc-commerce", "board", "asset", "BountyOwnerLayer.java"),
+                    "public static void reload()", "GateSpec.missingMod("),
             new OwnerReader("QuestAsset", null,
                     module("zc-progression", "quest", "asset", "QuestOwnerLayers.java"),
                     "private static QuestAsset decode(", "GateSpec.missingMod("),
@@ -216,6 +219,7 @@ class FrameworkModGateWiringTest {
     /** The gated stores that keep no owner file, so there is no owner reader to wire. */
     private static final Set<String> NO_OWNER_FILE =
             Set.of("LootableAsset", "BountyAsset", "DerivedFactorAsset", "StatAsset");
+            Set.of("LootableAsset", "DerivedFactorAsset");
 
     private static final Path QUEST_STORE = module("zc-progression", "quest", "asset", "QuestAssetStore.java");
 

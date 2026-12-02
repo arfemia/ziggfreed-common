@@ -7,7 +7,7 @@ import java.util.List;
 
 import javax.annotation.Nonnull;
 
-import com.ziggfreed.common.encounter.asset.OwnerLeafChecks;
+import com.ziggfreed.common.owner.OwnerLeafChecks;
 import com.ziggfreed.common.owner.OwnerFileBinding;
 import com.ziggfreed.common.owner.OwnerLifts;
 

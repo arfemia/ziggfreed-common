@@ -20,6 +20,7 @@ import com.hypixel.hytale.codec.ExtraInfo;
 
 import com.ziggfreed.common.owner.OwnerFileBinding;
 import com.ziggfreed.common.owner.OwnerFileBindings;
+import com.ziggfreed.common.owner.OwnerRows;
 import com.ziggfreed.common.progress.gate.FeatureLift;
 import com.ziggfreed.common.progress.gate.GateSpec;
 import com.ziggfreed.common.util.OwnerFiles;
@@ -150,6 +151,10 @@ public final class OwnerFormEntries {
             if (existing.equalsIgnoreCase(id)) {
                 return true;
             }
+        }
+        if (OwnerRows.isDerived(binding)) {
+            // An id typed on a list of rows names the parent entry, which the owner's file holds (a row is appended).
+            return false;
         }
         try {
             JsonObject root = OwnerFormPlan.readObject(binding.file());

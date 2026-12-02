@@ -722,16 +722,14 @@ public final class EncounterBindingAsset
                 .add()
                 .appendInherited(new KeyedCodec<>("ToKiller", Codec.BOOLEAN, false),
                         (o, v) -> o.toKiller = v, o -> o.toKiller, (o, p) -> o.toKiller = p.toKiller)
-                .metadata(EditorSchema.defaultValue(false))
-                .documentation("Ignored, with one warning: the player who landed the killing blow is paid "
+                .documentation("Retired, read and reported once: the player who landed the killing blow is paid "
                         + "the share they earned, like everyone else. Leave it out.")
                 .add()
                 .appendInherited(new KeyedCodec<>("QueueIfOffline", Codec.BOOLEAN, false),
                         (o, v) -> o.queueIfOffline = v, o -> o.queueIfOffline,
                         (o, p) -> o.queueIfOffline = p.queueIfOffline)
-                .metadata(EditorSchema.defaultValue(true))
-                .documentation("Ignored, with one warning: a credited participant's Claim always waits for "
-                        + "them, online or not. Leave it out.")
+                .documentation("Retired, read and reported once: a credited participant's Claim always waits "
+                        + "for them, online or not. Leave it out.")
                 .add()
                 .build();
 
@@ -748,15 +746,10 @@ public final class EncounterBindingAsset
             return onPhase;
         }
 
-        public boolean toKiller() {
-            return toKiller != null && toKiller;
-        }
-
-        public boolean queueIfOffline() {
-            return queueIfOffline == null || queueIfOffline;
-        }
-
-        /** The leaves this group writes that no longer change the payout ({@code ToKiller}, {@code QueueIfOffline}). */
+        /**
+         * The leaves this group writes that no longer change the payout ({@code ToKiller}, {@code QueueIfOffline}):
+         * still read from a pack or owner file, named once in the log by {@code EncounterLoot}, and never acted on.
+         */
         @Nonnull
         public List<String> retiredLeaves() {
             List<String> out = new ArrayList<>(2);

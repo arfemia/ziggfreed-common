@@ -22,6 +22,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 
 import com.ziggfreed.common.owner.OwnerAudience;
 import com.ziggfreed.common.owner.OwnerFileBinding;
+import com.ziggfreed.common.owner.OwnerRows;
 import com.ziggfreed.common.ui.kit.FormLeaf;
 import com.ziggfreed.common.ui.kit.FormLeafPainter;
 import com.ziggfreed.common.ui.menu.ZigMenu;
@@ -263,6 +264,15 @@ public final class OwnerFormPage extends InteractiveCustomUIPage<OwnerFormEventD
             return false;
         }
         String id = typedId == null ? "" : typedId.trim();
+        if (OwnerRows.isDerived(binding) && OwnerFormAsset.isEntry(id)) {
+            // A list of rows takes a row for an entry that is there; an id naming none, or a full list, says so.
+            if (!binding.acceptsEntryId(id)) {
+                return push(new UICommandBuilder(), OwnerText.line("form.rows.unknown", id), true);
+            }
+            if (OwnerRows.full(binding, id)) {
+                return push(new UICommandBuilder(), OwnerText.line("form.rows.full", OwnerRows.MAX_ROWS), true);
+            }
+        }
         if (!OwnerFormAsset.isEntry(id) || !binding.acceptsEntryId(id)) {
             return push(new UICommandBuilder(), OwnerText.line("form.entries.bad_id"), true);
         }
@@ -364,6 +374,14 @@ public final class OwnerFormPage extends InteractiveCustomUIPage<OwnerFormEventD
         }
         if (binding.reshapes()) {
             typed.clear();
+            Object moved = collected.leaves().get(OwnerRows.POSITION);
+            if (current.entryId() != null && OwnerRows.isDerived(binding) && moved instanceof Number place) {
+                // A row is named by its place, so a moved row's page follows it to its new one.
+                String next = OwnerRows.movedId(current.entryId(), place.intValue());
+                if (next != null) {
+                    entryId = next;
+                }
+            }
             return rebuild(ref, store, player, OwnerText.line("form.saved"), false);
         }
         UICommandBuilder cmd = new UICommandBuilder();

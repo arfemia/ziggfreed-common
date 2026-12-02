@@ -104,6 +104,18 @@ public final class OwnerLifts {
                     }
 
                     @Override
+                    @Nullable
+                    public BsonDocument belowResolved(@Nonnull String entryId) {
+                        return plain.belowResolved(entryId);
+                    }
+
+                    @Override
+                    @Nullable
+                    public String refuses(@Nonnull String entryId, @Nonnull BsonDocument candidate) {
+                        return plain.refuses(entryId, candidate);
+                    }
+
+                    @Override
                     public boolean accepts(@Nullable String entryId) {
                         return plain.accepts(entryId);
                     }

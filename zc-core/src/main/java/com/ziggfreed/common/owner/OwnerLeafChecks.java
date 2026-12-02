@@ -1,4 +1,4 @@
-package com.ziggfreed.common.encounter.asset;
+package com.ziggfreed.common.owner;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -8,13 +8,12 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.google.gson.JsonObject;
-import com.ziggfreed.common.owner.OwnerLift;
 
 /**
  * A typed word an owner form writes as the file's own leaf, held to what the store's codec reads before anything is
  * written ({@link OwnerLift}'s refusal): a duration, a time zone, a date and time. A word the codec would refuse could
  * drop the whole entry, with every other leaf of it, so the lift refuses it first and writes nothing. A blank word is a
- * Reset. Shared by the owner forms of this module and of zc-instance's record periods.
+ * Reset. Shared by every owner form that types a word the store's codec must read.
  */
 public final class OwnerLeafChecks {
 

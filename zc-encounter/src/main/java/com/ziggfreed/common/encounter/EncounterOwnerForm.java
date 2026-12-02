@@ -11,7 +11,7 @@ import com.ziggfreed.common.encounter.asset.EncounterBindingConfig;
 import com.ziggfreed.common.encounter.asset.EncounterOwnerLayers;
 import com.ziggfreed.common.encounter.asset.EncounterParticipationAsset;
 import com.ziggfreed.common.encounter.asset.EncounterParticipationConfig;
-import com.ziggfreed.common.encounter.asset.OwnerLeafChecks;
+import com.ziggfreed.common.owner.OwnerLeafChecks;
 import com.ziggfreed.common.owner.OwnerFileBinding;
 import com.ziggfreed.common.owner.OwnerLifts;
 

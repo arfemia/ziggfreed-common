@@ -1,0 +1,32 @@
+{
+  "$Comment": "The in-game screen for endless dungeons, on the owner menu (/zigadmin): one row per dungeon that has an endless wave run, each opening how often a boss wave comes, how many waves a band raises, how big the waves grow and how much tougher each wave is, every setting saved straight into mods/ziggfreedcommon/dungeons.json under that dungeon's id, beside the value it has without your file. A dungeon without an endless run is not listed, since writing any of these would turn it into one. A change reaches the next run; a copy already open keeps what it opened with. Which bands there are and what each cleared wave banks stay in the dungeon's own file. Every word is a key of ziggfreedcommon.dungeon.admin.lang. Retune this screen (its place on the menu) in mods/ziggfreedcommon/owner-forms.json under the id Dungeon_Endless.",
+  "Title": "ziggfreedcommon.dungeon.admin.form.endless.title",
+  "Description": "ziggfreedcommon.dungeon.admin.form.endless.desc",
+  "Icon": "Ingredient_Crystal_Blue",
+  "Section": "ziggfreedcommon",
+  "Order": 68,
+  "File": "ziggfreedcommon/dungeons.json",
+  "Entries": { "Having": "Run.Endless", "Name": "Text.NameKey" },
+  "Sections": [
+    {
+      "Heading": "ziggfreedcommon.dungeon.admin.form.endless.heading.waves",
+      "Fields": [
+        { "Path": "Run.Endless.BossEvery", "Kind": "Whole", "Label": "ziggfreedcommon.dungeon.admin.form.endless.boss", "Hint": "ziggfreedcommon.dungeon.admin.form.endless.boss.hint", "Min": 2, "Max": 100 },
+        { "Path": "Run.Endless.BandWaves", "Kind": "Whole", "Label": "ziggfreedcommon.dungeon.admin.form.endless.band", "Hint": "ziggfreedcommon.dungeon.admin.form.endless.band.hint", "Min": 1, "Max": 100 },
+        { "Path": "Run.Endless.Sizes.Max", "Kind": "Whole", "Label": "ziggfreedcommon.dungeon.admin.form.endless.size", "Hint": "ziggfreedcommon.dungeon.admin.form.endless.size.hint", "Min": 1, "Max": 3 },
+        { "Path": "Run.Endless.Sizes.Every", "Kind": "Whole", "Label": "ziggfreedcommon.dungeon.admin.form.endless.every", "Hint": "ziggfreedcommon.dungeon.admin.form.endless.every.hint", "Min": 1, "Max": 100 }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.dungeon.admin.form.endless.heading.ramp",
+      "Note": "ziggfreedcommon.dungeon.admin.form.endless.ramp.note",
+      "Fields": [
+        { "Path": "Run.Endless.Ramp.HealthPerWave", "Kind": "Number", "Label": "ziggfreedcommon.dungeon.admin.form.endless.hp", "Hint": "ziggfreedcommon.dungeon.admin.form.endless.hp.hint", "Min": 0, "Max": 10 },
+        { "Path": "Run.Endless.Ramp.DamagePerWave", "Kind": "Number", "Label": "ziggfreedcommon.dungeon.admin.form.endless.dmg", "Hint": "ziggfreedcommon.dungeon.admin.form.endless.dmg.hint", "Min": 0, "Max": 10 },
+        { "Path": "Run.Endless.Ramp.HealthPerReturn", "Kind": "Number", "Label": "ziggfreedcommon.dungeon.admin.form.endless.hpboss", "Hint": "ziggfreedcommon.dungeon.admin.form.endless.hpboss.hint", "Min": 0, "Max": 10 },
+        { "Path": "Run.Endless.Ramp.DamagePerReturn", "Kind": "Number", "Label": "ziggfreedcommon.dungeon.admin.form.endless.dmgboss", "Hint": "ziggfreedcommon.dungeon.admin.form.endless.dmgboss.hint", "Min": 0, "Max": 10 },
+        { "Path": "Run.Endless.Ramp.Max", "Kind": "Number", "Label": "ziggfreedcommon.dungeon.admin.form.endless.cap", "Hint": "ziggfreedcommon.dungeon.admin.form.endless.cap.hint", "Min": 1, "Max": 10 }
+      ]
+    }
+  ]
+}

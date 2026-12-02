@@ -10,7 +10,7 @@ import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 import com.google.gson.JsonObject;
-import com.ziggfreed.common.encounter.asset.OwnerLeafChecks;
+import com.ziggfreed.common.owner.OwnerLeafChecks;
 import com.ziggfreed.common.owner.OwnerLift;
 
 /** The Record Periods form's typed words are read the way a period reads them, so a refused one writes nothing. */

@@ -1,0 +1,28 @@
+{
+  "$Comment": "The Boss Rewards screen on the owner menu (/zigadmin): one row per roll in a boss fight's defeat reward (Loot.OnDefeat), named by the fight and its place (Brood_Queen_01 is the first roll of Brood_Queen). Each opens how likely the roll is, the drop lists it hands over, the commands it runs (server operators only, since a command runs with the server's own authority, asked when the screen is drawn and again at every save) and its place in the list. The list is saved whole into mods/ziggfreedcommon/encounters.json under the fight's id, so after the first change the fight's rolls are yours and no longer follow the packs. A roll the packs ship is reset, never removed; a roll you added is removed. A change reaches the next fight. Every word is a key of ziggfreedcommon.encounter.admin.lang.",
+  "Title": "ziggfreedcommon.encounter.admin.form.defeat.title",
+  "Description": "ziggfreedcommon.encounter.admin.form.defeat.desc",
+  "Icon": "Weapon_Sword_Iron",
+  "Section": "ziggfreedcommon",
+  "Order": 54,
+  "File": "ziggfreedcommon/encounters.json#Loot.OnDefeat.Rolls",
+  "Entries": { "Name": "NameKey", "Add": true, "Remove": true },
+  "Sections": [
+    {
+      "Heading": "ziggfreedcommon.encounter.admin.form.defeat.heading",
+      "Note": "ziggfreedcommon.encounter.admin.form.defeat.note",
+      "Fields": [
+        { "Path": "Chance.Base", "Kind": "Number", "Label": "ziggfreedcommon.encounter.admin.form.defeat.chance", "Hint": "ziggfreedcommon.encounter.admin.form.defeat.chance.hint", "Min": 0, "Max": 100 },
+        { "Path": "Grants.DropLists", "Kind": "List", "Label": "ziggfreedcommon.encounter.admin.form.defeat.droplists", "Hint": "ziggfreedcommon.encounter.admin.form.defeat.droplists.hint" },
+        {
+          "Path": "Grants.Commands",
+          "Kind": "List",
+          "Label": "ziggfreedcommon.encounter.admin.form.defeat.commands",
+          "Hint": "ziggfreedcommon.encounter.admin.form.defeat.commands.hint",
+          "Requires": { "Factors": [ { "Factor": "hytale:operator", "Min": 1 } ] }
+        },
+        { "Path": "Position", "Kind": "Whole", "Label": "ziggfreedcommon.encounter.admin.form.defeat.position", "Hint": "ziggfreedcommon.encounter.admin.form.defeat.position.hint", "Min": 1, "Max": 99 }
+      ]
+    }
+  ]
+}

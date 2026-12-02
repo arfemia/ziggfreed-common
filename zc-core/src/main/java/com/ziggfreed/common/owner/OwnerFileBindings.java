@@ -28,7 +28,12 @@ public final class OwnerFileBindings {
     /** The binding {@code id} names, or null when no installed mod registered one. */
     @Nullable
     public static OwnerFileBinding find(@Nullable String id) {
-        return id == null || id.isBlank() ? null : BINDINGS.get(key(id));
+        if (id == null || id.isBlank()) {
+            return null;
+        }
+        OwnerFileBinding found = BINDINGS.get(key(id));
+        // A list of rows (<binding id>#<List.Path>) is derived from the keyed binding it names, never registered.
+        return found != null || id.indexOf(OwnerRows.MARK) <= 0 ? found : OwnerRows.derive(id.trim());
     }
 
     /** Every registered id, sorted. */
