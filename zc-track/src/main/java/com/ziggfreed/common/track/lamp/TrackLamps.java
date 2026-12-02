@@ -18,10 +18,7 @@ import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.asset.type.item.config.Item;
 import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.inventory.ItemStack;
-import com.hypixel.hytale.server.core.inventory.container.CombinedItemContainer;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.ziggfreed.common.inventory.PlayerAccess;
-import com.ziggfreed.common.loot.reward.LootRewardKinds;
 import com.ziggfreed.common.subject.Subject;
 import com.ziggfreed.common.track.TrackDef;
 import com.ziggfreed.common.track.TrackKey;
@@ -177,7 +174,7 @@ public final class TrackLamps {
 
     /** How many picks the player must make: the lamp's, or every choice when fewer are open (never a choice nobody can make). */
     public static int required(@Nonnull TrackLamp lamp, int choices) {
-        return Math.min(lamp.picks(), Math.max(0, choices));
+        return LampKit.required(lamp.picks(), choices);
     }
 
     /**
@@ -267,24 +264,20 @@ public final class TrackLamps {
     @Nullable
     private static Outcome pick(@Nonnull List<Choice> choices, @Nonnull TrackLamp lamp,
             @Nonnull List<String> chosen, @Nonnull Map<String, Choice> picked) {
-        int required = required(lamp, choices.size());
-        for (String id : chosen) {
-            Choice match = id == null ? null : matchOf(choices, id);
-            if (match == null) {
-                return Outcome.NOT_CHOOSABLE;
-            }
-            picked.put(match.def().id(), match);
-        }
-        return required <= 0 || picked.size() != required || picked.size() != chosen.size() ? Outcome.WRONG_COUNT
-                : null;
-    }
-
-    @Nullable
-    private static Choice matchOf(@Nonnull List<Choice> choices, @Nonnull String id) {
-        String folded = id.trim().toLowerCase(Locale.ROOT);
+        List<String> ids = new ArrayList<>(choices.size());
         for (Choice choice : choices) {
-            if (choice.def().id().equals(folded)) {
-                return choice;
+            ids.add(choice.def().id());
+        }
+        List<String> matched = new ArrayList<>();
+        LampKit.Refusal refusal = LampKit.check(ids, lamp.picks(), chosen, matched);
+        if (refusal != null) {
+            return refusal == LampKit.Refusal.NOT_CHOOSABLE ? Outcome.NOT_CHOOSABLE : Outcome.WRONG_COUNT;
+        }
+        for (String id : matched) {
+            for (Choice choice : choices) {
+                if (choice.def().id().equals(id)) {
+                    picked.put(id, choice);
+                }
             }
         }
         return null;
@@ -296,12 +289,7 @@ public final class TrackLamps {
      */
     public static int give(@Nonnull Subject subject, @Nonnull TrackLamp lamp, int quantity, @Nonnull String source) {
         ItemStack stack = TrackLamp.mint(lamp, Math.max(1, Math.min(quantity, maxStack(lamp.itemId()))));
-        int landed = 0;
-        for (int count : LootRewardKinds.handToPlayer(subject, source, SafeLog::warn).build()
-                .spill(List.of(stack)).values()) {
-            landed += count;
-        }
-        return landed;
+        return LampKit.handOver(subject, stack, source);
     }
 
     /** How many lamps one stack of {@code itemId} holds, as its item file says; 1 when it cannot be read. */
@@ -316,27 +304,11 @@ public final class TrackLamps {
 
     /** Does the player still carry a lamp of {@code lamp}'s numbers? */
     public static boolean holds(@Nonnull Player player, @Nonnull TrackLamp lamp) {
-        return slotOf(PlayerAccess.combinedBackpackStorageHotbar(player), lamp) >= 0;
+        return LampKit.holds(player, stack -> lamp.equals(TrackLamp.of(stack)));
     }
 
     /** Take one lamp of {@code lamp}'s numbers from the bag; false when none is there. */
     private static boolean takeOne(@Nonnull Player player, @Nonnull TrackLamp lamp) {
-        CombinedItemContainer bag = PlayerAccess.combinedBackpackStorageHotbar(player);
-        short slot = slotOf(bag, lamp);
-        return slot >= 0 && bag.removeItemStackFromSlot(slot, 1).succeeded();
-    }
-
-    /** The first slot holding a lamp of {@code lamp}'s numbers, or -1. */
-    private static short slotOf(@Nullable CombinedItemContainer bag, @Nonnull TrackLamp lamp) {
-        if (bag == null) {
-            return -1;
-        }
-        short capacity = bag.getCapacity();
-        for (short slot = 0; slot < capacity; slot++) {
-            if (lamp.equals(TrackLamp.of(bag.getItemStack(slot)))) {
-                return slot;
-            }
-        }
-        return -1;
+        return LampKit.takeOne(player, stack -> lamp.equals(TrackLamp.of(stack)));
     }
 }

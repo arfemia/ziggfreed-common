@@ -56,16 +56,30 @@ public interface ObjectiveComposer {
             try {
                 Message composed = installed.compose(objective, authoredKey);
                 if (composed != null) {
-                    return composed;
+                    return whileOf(objective, composed);
                 }
             } catch (Throwable costsOnlyThisLine) {
                 // The neutral family below still answers for the step.
             }
         }
         try {
-            return NeutralObjectiveComposer.INSTANCE.compose(objective, authoredKey);
+            Message neutral = NeutralObjectiveComposer.INSTANCE.compose(objective, authoredKey);
+            return neutral == null ? null : whileOf(objective, neutral);
         } catch (Throwable costsOnlyThisLine) {
             return null;
+        }
+    }
+
+    /**
+     * {@code sentence} with the step's own condition said after it ({@link ObjectiveWhile#withClause}: "while held in
+     * a stance"), so every surface that lists the step tells the player when it counts. A failure costs the clause.
+     */
+    @Nonnull
+    static Message whileOf(@Nonnull ObjectiveDef objective, @Nonnull Message sentence) {
+        try {
+            return ObjectiveWhile.withClause(objective, sentence);
+        } catch (Throwable costsOnlyTheClause) {
+            return sentence;
         }
     }
 

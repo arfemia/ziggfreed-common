@@ -95,6 +95,8 @@ public final class TrackSourceAsset implements JsonAssetWithMap<String, DefaultA
     @Nullable protected Double perAmount;
     @Nullable protected Double perMaxHealth;
     @Nullable protected Double max;
+    @Nullable protected Double minutes;
+    @Nullable protected Double minutesPerAmount;
     @Nullable protected Map<String, SourceRow> rows;
     @Nullable protected GateSpec requires;
     @Nullable protected DiminishSpec diminish;
@@ -161,6 +163,17 @@ public final class TrackSourceAsset implements JsonAssetWithMap<String, DefaultA
             .documentation("What each point of the target's maximum health pays for a moment When.Match covers, "
                     + "when no more specific row does: 1 on a KILL_ENTITY source pays every creature's whole health "
                     + "bar, so a tougher creature pays more with nothing written per creature.").add()
+            .appendInherited(new KeyedCodec<>("Minutes", Codec.DOUBLE, false),
+                    (a, v) -> a.minutes = v, a -> a.minutes, (a, p) -> a.minutes = p.minutes)
+            .documentation("What a moment When.Match covers pays, as minutes of the track's Pace at the player's "
+                    + "level, when no more specific row does: it rises with the skill instead of staying flat. "
+                    + "Never beside Xp, PerAmount or PerMaxHealth.").add()
+            .appendInherited(new KeyedCodec<>("MinutesPerAmount", Codec.DOUBLE, false),
+                    (a, v) -> a.minutesPerAmount = v, a -> a.minutesPerAmount,
+                    (a, p) -> a.minutesPerAmount = p.minutesPerAmount)
+            .documentation("What each unit of a moment's amount pays, as minutes of the track's Pace at the "
+                    + "player's level, for a moment When.Match covers. Never beside Xp, PerAmount or "
+                    + "PerMaxHealth.").add()
             .appendInherited(new KeyedCodec<>("Max", Codec.DOUBLE, false),
                     (a, v) -> a.max = v, a -> a.max, (a, p) -> a.max = p.max)
             .documentation("The most one moment pays from any row of this source that writes no Max of its own: a "
@@ -283,8 +296,15 @@ public final class TrackSourceAsset implements JsonAssetWithMap<String, DefaultA
      */
     @Nullable
     public SourceRow baseRow() {
-        return xp == null && perAmount == null && perMaxHealth == null ? null
-                : SourceRow.of(xp, perAmount, perMaxHealth, max, null);
+        if (xp == null && perAmount == null && perMaxHealth == null && minutes == null && minutesPerAmount == null) {
+            return null;
+        }
+        SourceRow flat = SourceRow.of(xp, perAmount, perMaxHealth, max, null);
+        if (minutes == null && minutesPerAmount == null) {
+            return flat;
+        }
+        // A base row writing both kinds keeps both, so the audit can name it; it reads as its flat leaves.
+        return SourceRow.merged(flat, minutes, minutesPerAmount);
     }
 
     /** The rows as written, by pattern, or an empty map. */
@@ -400,6 +420,8 @@ public final class TrackSourceAsset implements JsonAssetWithMap<String, DefaultA
         asset.perAmount = from.perAmount;
         asset.perMaxHealth = from.perMaxHealth;
         asset.max = from.max;
+        asset.minutes = from.minutes;
+        asset.minutesPerAmount = from.minutesPerAmount;
         asset.rows = from.rows == null ? null : new LinkedHashMap<>(from.rows);
         asset.requires = from.requires;
         asset.diminish = from.diminish;

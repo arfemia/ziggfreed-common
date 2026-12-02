@@ -541,6 +541,12 @@ form.sources.rows = Rows
 form.sources.rows.hint = Each row is a name pattern, an equals sign and what it pays, with an at sign and a level if it waits for one, split by commas: Ore_Iron*=50@10, Ore_*=6. A row you leave out keeps what it usually pays. A row of 0 pays nothing, and no broader row pays in its place.
 form.sources.xp = For anything else
 form.sources.xp.hint = What a moment no row covers pays.
+form.sources.minuterows = Rows paid in minutes
+form.sources.minuterows.hint = Rows that pay minutes of a focused hour at the player's level, so they keep pace as the skill rises. Each is a name pattern, an equals sign and the minutes, with an at sign and a level if it waits for one, split by commas: Furniture_*=0.19@30. A row belongs in this list or in Rows, never both.
+form.sources.minutes = Minutes for anything else
+form.sources.minutes.hint = Minutes of a focused hour a moment no row covers pays, at the player's level. Leave the plain amount above at 0 when you use this.
+form.sources.minutesperamount = Minutes per point
+form.sources.minutesperamount.hint = Minutes of a focused hour each point of the moment pays at the player's level, when no row covers it. Leave the per point amount above at 0 when you use this.
 form.sources.peramount = Per point
 form.sources.peramount.hint = What each point of the moment pays when no row covers it: a point of damage, a block walked.
 form.sources.permaxhealth = Per point of health

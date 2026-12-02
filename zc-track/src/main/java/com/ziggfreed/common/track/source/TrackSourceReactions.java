@@ -124,7 +124,7 @@ public final class TrackSourceReactions implements MomentListener {
     private static void pay(@Nonnull Moment moment, @Nonnull UUID player, @Nonnull List<TrackSources.Paid> ladder) {
         TrackSources.Paid paid = TrackSources.reached(ladder, () -> levelOn(player, ladder.get(0).trackId()));
         if (paid != null) {
-            payMatched(moment, player, paid, priced(moment, paid.row()));
+            payMatched(moment, player, paid, priced(moment, paid.row(), player, paid.trackId()));
         }
     }
 
@@ -137,7 +137,7 @@ public final class TrackSourceReactions implements MomentListener {
             @Nonnull List<TrackSources.Paid> ladder) {
         TrackSources.Paid best = best(ladder, track -> levelOn(player, track));
         if (best != null) {
-            payMatched(moment, player, best, priced(moment, best.row()));
+            payMatched(moment, player, best, priced(moment, best.row(), player, best.trackId()));
         }
     }
 
@@ -187,7 +187,7 @@ public final class TrackSourceReactions implements MomentListener {
             if (paid == null) {
                 continue;
             }
-            double amount = priced(moment, paid.row()) * routed.share();
+            double amount = priced(moment, paid.row(), player, trackId) * routed.share();
             if (!(amount > 0.0)) {
                 continue;
             }
@@ -203,9 +203,16 @@ public final class TrackSourceReactions implements MomentListener {
         }
     }
 
-    /** What {@code row} pays for {@code moment}: its Xp, its PerAmount of the amount, its PerMaxHealth of the victim. */
-    private static double priced(@Nonnull Moment moment, @Nonnull SourceRow row) {
-        return row.payFor(amountOf(moment), row.perMaxHealth() > 0.0 ? maxHealthOf(moment) : 0.0);
+    /**
+     * What {@code row} pays {@code player} on {@code trackId} for {@code moment}: its Xp, its PerAmount of the amount,
+     * its PerMaxHealth of the victim, or, for a row priced in minutes, its Minutes of the track's Pace at the
+     * player's level ({@link SourcePace}, the one reading a screen shows too).
+     */
+    private static double priced(@Nonnull Moment moment, @Nonnull SourceRow row, @Nonnull UUID player,
+            @Nonnull String trackId) {
+        int level = row.inMinutes() ? Math.max(1, levelOn(player, trackId)) : 1;
+        return SourcePace.payFor(row, trackId, level, amountOf(moment),
+                row.perMaxHealth() > 0.0 ? maxHealthOf(moment) : 0.0);
     }
 
     /**

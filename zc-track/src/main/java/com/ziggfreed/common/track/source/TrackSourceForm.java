@@ -43,6 +43,9 @@ public final class TrackSourceForm {
     /** A source's rows as one list of words, as the form names it. */
     public static final String ROW_LIST = "RowList";
 
+    /** A source's rows priced in minutes of the Pace as one list of words, as the form names it. */
+    public static final String MINUTE_LIST = "MinuteList";
+
     /** A source's diminishing steps as one list, as the form names it. */
     public static final String STEP_LIST = "StepList";
 
@@ -89,6 +92,7 @@ public final class TrackSourceForm {
                         TrackSourceAsset source = config.resolve(id.trim());
                         if (doc != null && source != null) {
                             doc.put(ROW_LIST, strings(rowWords(source.rows())));
+                            doc.put(MINUTE_LIST, strings(minuteWords(source.rows())));
                             doc.put(STEP_LIST, strings(stepWords(source.diminish())));
                         }
                         return doc;
@@ -126,12 +130,15 @@ public final class TrackSourceForm {
         if (entry == null || entry.isBlank()) {
             return null;
         }
-        if (ROW_LIST.equals(path) || STEP_LIST.equals(path)) {
+        if (ROW_LIST.equals(path) || MINUTE_LIST.equals(path) || STEP_LIST.equals(path)) {
             TrackSourceAsset source = TrackSourceConfig.getInstance().resolveBelowOwner(entry.trim());
             if (source == null) {
                 return null;
             }
-            return ROW_LIST.equals(path) ? rowWords(source.rows()) : stepWords(source.diminish());
+            if (STEP_LIST.equals(path)) {
+                return stepWords(source.diminish());
+            }
+            return ROW_LIST.equals(path) ? rowWords(source.rows()) : minuteWords(source.rows());
         }
         return plain.read(entry, path);
     }
@@ -147,13 +154,17 @@ public final class TrackSourceForm {
             JsonElement rows = entry.get(ROWS);
             if (rows != null && rows.isJsonObject()) {
                 JsonArray words = new JsonArray();
+                JsonArray minutes = new JsonArray();
                 for (Map.Entry<String, JsonElement> row : rows.getAsJsonObject().entrySet()) {
-                    String word = rowWord(row.getKey(), row.getValue());
+                    boolean inMinutes = minutesRow(row.getValue());
+                    String word = inMinutes ? minuteWord(row.getKey(), row.getValue())
+                            : rowWord(row.getKey(), row.getValue());
                     if (word != null) {
-                        words.add(word);
+                        (inMinutes ? minutes : words).add(word);
                     }
                 }
                 entry.add(ROW_LIST, words);
+                entry.add(MINUTE_LIST, minutes);
             }
             JsonElement diminish = entry.get(DIMINISH);
             JsonElement steps = diminish != null && diminish.isJsonObject()
@@ -180,21 +191,86 @@ public final class TrackSourceForm {
     static Map<String, Object> written(@Nonnull TrackSourceConfig config, @Nonnull String id,
             @Nonnull Map<String, Object> leaves) {
         Map<String, Object> out = new LinkedHashMap<>(leaves);
-        if (out.containsKey(ROW_LIST)) {
-            Object words = out.remove(ROW_LIST);
+        if (out.containsKey(ROW_LIST) || out.containsKey(MINUTE_LIST)) {
             TrackSourceAsset inForce = config.resolve(id.trim());
             TrackSourceAsset below = config.resolveBelowOwner(id.trim());
-            Map<String, Object> rows = words == null ? Map.of()
-                    : changedRows(parseRows(wordsOf(words)), inForce == null ? Map.of() : inForce.rows(),
-                            below == null ? Map.of() : below.rows());
+            Map<String, SourceRow> now = inForce == null ? Map.of() : inForce.rows();
+            Map<String, SourceRow> under = below == null ? Map.of() : below.rows();
+            // A list the save leaves out reads as it does now, so saving one never drops the owner's rows of the other.
+            List<String> flat = !out.containsKey(ROW_LIST) ? rowWords(now)
+                    : out.get(ROW_LIST) == null ? List.of() : wordsOf(out.get(ROW_LIST));
+            List<String> priced = !out.containsKey(MINUTE_LIST) ? minuteWords(now)
+                    : out.get(MINUTE_LIST) == null ? List.of() : wordsOf(out.get(MINUTE_LIST));
+            out.remove(ROW_LIST);
+            out.remove(MINUTE_LIST);
+            List<RowWord> pricedWords = parseRows(priced);
+            Map<String, Object> rows = new LinkedHashMap<>();
+            for (Map.Entry<String, Object> row : changedRows(parseRows(flat), now, under).entrySet()) {
+                // A pattern listed in both is a row in minutes: a row never carries both.
+                if (!pricedWord(pricedWords, row.getKey())) {
+                    rows.put(row.getKey(), row.getValue());
+                }
+            }
+            rows.putAll(changedMinuteRows(pricedWords, now, under));
             out.put(ROWS, rows.isEmpty() ? null : rows);
         }
+        exclusiveKinds(out, config.resolveBelowOwner(id.trim()));
         if (out.containsKey(STEP_LIST)) {
             Object words = out.remove(STEP_LIST);
             List<Double> steps = DiminishSpec.parseStepValue(words);
             out.put(DIMINISH_STEPS, steps.isEmpty() ? null : new ArrayList<Object>(steps));
         }
         return out;
+    }
+
+    private static final List<String> FLAT_LEAVES = List.of("Xp", "PerAmount", "PerMaxHealth");
+    private static final List<String> MINUTE_LEAVES = List.of("Minutes", "MinutesPerAmount");
+
+    /**
+     * Keep a source's top-level row to one kind, so the form never writes (or leaves, by inheritance) a row of both a
+     * flat amount and minutes: when the owner's word sets one kind above 0, every leaf of the other kind is written
+     * as an explicit 0, which clears it whether the leaf is the owner's own or inherited from the pack (a 0 is how an
+     * owner layer overrides an inherited leaf; taking the leaf out would let the pack's value show through). When the
+     * save carries both kinds, the kind that reads otherwise than the row without the owner's word wins. A
+     * hand-authored file writing both is still the boot ERROR. {@code leaves} is changed in place.
+     */
+    static void exclusiveKinds(@Nonnull Map<String, Object> leaves, @Nullable TrackSourceAsset below) {
+        boolean flat = positive(leaves, FLAT_LEAVES);
+        boolean minutes = positive(leaves, MINUTE_LEAVES);
+        SourceRow base = below == null ? null : below.baseRow();
+        boolean belowFlat = base != null && base.flat();
+        boolean belowMinutes = base != null && base.writesMinutes();
+        if (flat && minutes) {
+            // The owner changed one kind and left the other as the form showed it: keep the one that moved.
+            if (belowFlat && !belowMinutes) {
+                flat = false;
+            } else {
+                minutes = false;
+            }
+        }
+        if (minutes) {
+            clear(leaves, FLAT_LEAVES, belowFlat);
+        } else if (flat) {
+            clear(leaves, MINUTE_LEAVES, belowMinutes);
+        }
+    }
+
+    private static boolean positive(@Nonnull Map<String, Object> leaves, @Nonnull List<String> names) {
+        for (String name : names) {
+            if (leaves.get(name) instanceof Number n && n.doubleValue() > 0.0) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Write each of {@code names} as 0 where the save names it or the pack's row holds the kind; else leave it be. */
+    private static void clear(@Nonnull Map<String, Object> leaves, @Nonnull List<String> names, boolean inherited) {
+        for (String name : names) {
+            if (leaves.containsKey(name) || inherited) {
+                leaves.put(name, 0.0);
+            }
+        }
     }
 
     /**
@@ -241,11 +317,68 @@ public final class TrackSourceForm {
     static List<String> rowWords(@Nonnull Map<String, SourceRow> rows) {
         List<String> out = new ArrayList<>();
         for (Map.Entry<String, SourceRow> row : rows.entrySet()) {
-            if (row.getKey() != null && row.getValue() != null) {
+            if (row.getKey() != null && row.getValue() != null && !row.getValue().inMinutes()) {
                 out.add(rowWord(row.getKey(), row.getValue()));
             }
         }
         return out;
+    }
+
+    /** Every row priced in minutes as a word ({@code pattern=minutes@level}), in the source's own order. Pure. */
+    @Nonnull
+    static List<String> minuteWords(@Nonnull Map<String, SourceRow> rows) {
+        List<String> out = new ArrayList<>();
+        for (Map.Entry<String, SourceRow> row : rows.entrySet()) {
+            if (row.getKey() != null && row.getValue() != null && row.getValue().inMinutes()) {
+                out.add(row.getKey() + "=" + number(minutesOf(row.getValue()))
+                        + (row.getValue().level() > 1 ? "@" + row.getValue().level() : ""));
+            }
+        }
+        return out;
+    }
+
+    /** What a minutes row's word reads: its Minutes, or its MinutesPerAmount for a row paying per point alone. Pure. */
+    static double minutesOf(@Nonnull SourceRow row) {
+        return row.minutes() > 0.0 ? row.minutes() : row.minutesPerAmount();
+    }
+
+    /** Does {@code row} pay in minutes per point alone (MinutesPerAmount, no Minutes)? Pure. */
+    static boolean perPointMinutes(@Nonnull SourceRow row) {
+        return !(row.minutes() > 0.0) && row.minutesPerAmount() > 0.0;
+    }
+
+    /** Is the owner's file row, as written, one priced in minutes (Minutes above 0 and no flat leaf)? */
+    private static boolean minutesRow(@Nullable JsonElement value) {
+        if (value == null || !value.isJsonObject()) {
+            return false;
+        }
+        JsonObject row = value.getAsJsonObject();
+        boolean minutes = positive(row, "Minutes") || positive(row, "MinutesPerAmount");
+        return minutes && !positive(row, "Xp") && !positive(row, "PerAmount") && !positive(row, "PerMaxHealth");
+    }
+
+    private static boolean positive(@Nonnull JsonObject row, @Nonnull String leaf) {
+        return row.has(leaf) && row.get(leaf).isJsonPrimitive() && row.get(leaf).getAsJsonPrimitive().isNumber()
+                && row.get(leaf).getAsDouble() > 0.0;
+    }
+
+    /** A file row priced in minutes as a word. */
+    @Nullable
+    private static String minuteWord(@Nonnull String pattern, @Nonnull JsonElement value) {
+        JsonObject row = value.getAsJsonObject();
+        double minutes = positive(row, "Minutes") ? row.get("Minutes").getAsDouble()
+                : row.get("MinutesPerAmount").getAsDouble();
+        int level = row.has("Level") && row.get("Level").isJsonPrimitive() ? row.get("Level").getAsInt() : 0;
+        return pattern + "=" + number(minutes) + (level > 1 ? "@" + level : "");
+    }
+
+    private static boolean pricedWord(@Nonnull List<RowWord> priced, @Nonnull String pattern) {
+        for (RowWord word : priced) {
+            if (word.pattern().equalsIgnoreCase(pattern)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** The steps as words, in order; empty for no diminishing returns ({@link DiminishSpec#stepWords}). Pure. */
@@ -321,6 +454,36 @@ public final class TrackSourceForm {
             if (now != null && now.perMaxHealth() > 0.0) {
                 row.put("PerMaxHealth", now.perMaxHealth());
             }
+            if (now != null && now.max() > 0.0) {
+                row.put("Max", now.max());
+            }
+            if (word.level() > 0) {
+                row.put("Level", word.level());
+            }
+            out.put(word.pattern(), row);
+        }
+        return out;
+    }
+
+    /**
+     * The rows priced in minutes to write: each parsed word whose minutes or Level read otherwise than the row without
+     * the owner's word, written whole as a row in minutes (never beside a flat leaf; its Max kept as the row in force
+     * reads it, its MinutesPerAmount where the row in force pays per point alone). Pure.
+     */
+    @Nonnull
+    static Map<String, Object> changedMinuteRows(@Nonnull List<RowWord> parsed,
+            @Nonnull Map<String, SourceRow> inForce, @Nonnull Map<String, SourceRow> below) {
+        Map<String, Object> out = new LinkedHashMap<>();
+        for (RowWord word : parsed) {
+            SourceRow under = find(below, word.pattern());
+            if (under != null && under.inMinutes() && Double.compare(minutesOf(under), word.xp()) == 0
+                    && under.level() == word.level()) {
+                continue;
+            }
+            SourceRow now = find(inForce, word.pattern());
+            Map<String, Object> row = new LinkedHashMap<>();
+            row.put(now != null && now.inMinutes() && perPointMinutes(now) ? "MinutesPerAmount" : "Minutes",
+                    word.xp());
             if (now != null && now.max() > 0.0) {
                 row.put("Max", now.max());
             }

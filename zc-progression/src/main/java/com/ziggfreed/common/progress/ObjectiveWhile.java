@@ -7,7 +7,12 @@ import java.util.function.Predicate;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import com.hypixel.hytale.server.core.Message;
+import com.ziggfreed.common.factor.FactorNames;
+import com.ziggfreed.common.i18n.Msg;
+import com.ziggfreed.common.progress.gate.GateEvaluator;
 import com.ziggfreed.common.progress.gate.GateKindRegistry;
+import com.ziggfreed.common.progress.gate.GateRefusal;
 import com.ziggfreed.common.progress.gate.GateQuery;
 import com.ziggfreed.common.progress.gate.GateRuntime;
 import com.ziggfreed.common.progress.gate.GateSpec;
@@ -35,6 +40,8 @@ import com.ziggfreed.common.validation.Finding;
  * holds counts as usual.
  */
 public final class ObjectiveWhile {
+
+    private static final String NS = "ziggfreedcommon.";
 
     private ObjectiveWhile() {
     }
@@ -78,5 +85,102 @@ public final class ObjectiveWhile {
                     finding.sourceId(), finding.domain()));
         }
         return out;
+    }
+
+    /**
+     * What a player reads for {@code step}'s condition, as the end of a sentence ("while held in a stance"): each
+     * factor the block asks for, named by the Factors files' own naming overlays ({@link FactorNames}, the names every
+     * lock line and requirement line already read, so no objective types a word of its own), the routes of an
+     * {@code AnyOf} joined with "or". A factor no file names, a permission, a quest and a negation say nothing here
+     * (the generic requirements line is a lock's, not a step's). Null for a step writing no condition, or one with
+     * nothing nameable; never a raw id.
+     */
+    @Nullable
+    public static Message clause(@Nonnull ObjectiveDef step) {
+        GateSpec condition = step.countsWhile();
+        if (condition == null) {
+            return null;
+        }
+        List<Message> names = new ArrayList<>();
+        for (GateRefusal ask : GateEvaluator.asks(condition)) {
+            Message named = nameOf(ask);
+            if (named != null) {
+                names.add(named);
+            }
+        }
+        if (names.isEmpty()) {
+            return null;
+        }
+        List<Message> parts = new ArrayList<>();
+        for (Message name : names) {
+            if (!parts.isEmpty()) {
+                parts.add(Msg.raw(", "));
+            }
+            parts.add(name);
+        }
+        return Msg.tr("ziggfreedcommon.", "progress.objective.while", Msg.cat(parts.toArray(new Message[0])));
+    }
+
+    /** {@code sentence} with {@code step}'s {@link #clause} after it; {@code sentence} as it is when there is none. */
+    @Nonnull
+    public static Message withClause(@Nonnull ObjectiveDef step, @Nonnull Message sentence) {
+        Message clause = clause(step);
+        return clause == null ? sentence : Msg.cat(sentence, Msg.raw(" "), clause);
+    }
+
+    /**
+     * The factor's own name with the bound the block writes: bare when the block only asks for it to be held (a Min of
+     * 1 and no Max), else "at least", "at most" or "between" the numbers, typed so each client writes the digits.
+     * Null when no file names the factor.
+     */
+    @Nullable
+    private static Message boundedName(@Nonnull GateRefusal ask) {
+        Message name = FactorNames.name(ask.factorId(), ask.param());
+        if (name == null) {
+            return null;
+        }
+        Double min = ask.min();
+        Double max = ask.max();
+        if (min != null && !Double.isFinite(min)) {
+            min = null;
+        }
+        if (max != null && !Double.isFinite(max)) {
+            max = null;
+        }
+        if ((min == null && max == null) || (min != null && min == 1.0 && max == null)) {
+            return name;
+        }
+        if (min != null && max != null) {
+            return Msg.tr(NS, "progress.objective.while.between", name, min, max);
+        }
+        return min != null ? Msg.tr(NS, "progress.objective.while.min", name, min)
+                : Msg.tr(NS, "progress.objective.while.max", name, max);
+    }
+
+    @Nullable
+    private static Message nameOf(@Nonnull GateRefusal ask) {
+        switch (ask.kind()) {
+            case FACTOR:
+                return boundedName(ask);
+            case ANY_OF:
+            case ALL_OF: {
+                List<Message> parts = new ArrayList<>();
+                for (GateRefusal child : ask.children()) {
+                    Message named = nameOf(child);
+                    if (named != null) {
+                        if (!parts.isEmpty()) {
+                            parts.add(ask.kind() == GateRefusal.Kind.ANY_OF
+                                    ? Msg.cat(Msg.raw(" "), Msg.tr("ziggfreedcommon.", "progress.lock.any_of.join"),
+                                            Msg.raw(" "))
+                                    : Msg.raw(", "));
+                        }
+                        parts.add(named);
+                    }
+                }
+                return parts.isEmpty() ? null : Msg.cat(parts.toArray(new Message[0]));
+            }
+            default:
+                return null;
+        }
     }
 }

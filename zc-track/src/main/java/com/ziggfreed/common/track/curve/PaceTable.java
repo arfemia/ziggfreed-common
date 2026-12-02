@@ -117,11 +117,21 @@ public final class PaceTable {
      * minutes that are no number above 0.
      */
     public long price(double minutes, int level) {
+        return Math.round(worth(minutes, level));
+    }
+
+    /**
+     * What {@code minutes} of play at {@code level} earns, unrounded, 0 or more: the one reading of the Pace that
+     * {@link #price} rounds and a source row priced in minutes pays and shows (a fraction of a minute of a rising band
+     * stays exact, so a row paying a few points a moment is not lost to rounding). 0 for no band, and for minutes
+     * that are no number above 0.
+     */
+    public double worth(double minutes, int level) {
         if (!Double.isFinite(minutes) || minutes <= 0.0) {
-            return 0L;
+            return 0.0;
         }
         double paid = minutes * perHour(level) / 60.0;
-        return Double.isFinite(paid) && paid > 0.0 ? Math.round(paid) : 0L;
+        return Double.isFinite(paid) && paid > 0.0 ? paid : 0.0;
     }
 
     /**

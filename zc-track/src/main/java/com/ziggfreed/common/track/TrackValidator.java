@@ -50,6 +50,8 @@ import com.ziggfreed.common.track.pick.PickRespecValidator;
 import com.ziggfreed.common.track.pick.TrackPickAsset;
 import com.ziggfreed.common.track.pick.TrackPickConfig;
 import com.ziggfreed.common.track.pick.TrackPicks;
+import com.ziggfreed.common.track.source.OwnClimbs;
+import com.ziggfreed.common.track.source.SourcePace;
 import com.ziggfreed.common.track.source.SourceRow;
 import com.ziggfreed.common.track.source.TrackRoutes;
 import com.ziggfreed.common.track.source.TrackSourceAsset;
@@ -167,6 +169,10 @@ public final class TrackValidator {
     public static final String UNKNOWN_SOURCE_ROUTE = "UNKNOWN_SOURCE_ROUTE";
     public static final String UNKNOWN_SOURCE_SET = "UNKNOWN_SOURCE_SET";
     public static final String SOURCE_PAYS_NOTHING = "SOURCE_PAYS_NOTHING";
+    /** An ERROR: a source row writing both a flat leaf (Xp, PerAmount, PerMaxHealth) and Minutes; it pays flat. */
+    public static final String ROW_FLAT_AND_MINUTES = "ROW_FLAT_AND_MINUTES";
+    /** A WARNING: a source row priced in minutes on a track whose curve writes no Pace, so it pays nothing. */
+    public static final String SOURCE_MINUTES_WITHOUT_PACE = "SOURCE_MINUTES_WITHOUT_PACE";
     public static final String RULE_WITHOUT_WHERE = "RULE_WITHOUT_WHERE";
     public static final String UNKNOWN_RULE_TRACK = "UNKNOWN_RULE_TRACK";
     public static final String DUPLICATE_RULE_WHERE = "DUPLICATE_RULE_WHERE";
@@ -732,13 +738,33 @@ public final class TrackValidator {
         }
         auditSetKeys(source, where, out);
         boolean pays = source.baseRow() != null && source.baseRow().pays();
-        for (SourceRow row : source.rows().values()) {
+        boolean minutes = source.baseRow() != null && source.baseRow().inMinutes();
+        if (source.baseRow() != null && source.baseRow().mixed()) {
+            out.add(mixedRow(where, "its top-level row", id));
+        }
+        for (Map.Entry<String, SourceRow> entry : source.rows().entrySet()) {
+            SourceRow row = entry.getValue();
             pays |= row != null && row.pays();
+            minutes |= row != null && row.inMinutes();
+            if (row != null && row.mixed()) {
+                out.add(mixedRow(where, "the row '" + entry.getKey() + "'", id));
+            }
         }
         if (!pays) {
-            out.add(Finding.warning(DOMAIN, SOURCE_PAYS_NOTHING, where + " writes no Xp or PerAmount above 0, "
-                    + "so it pays nothing (a row of 0 only stops a broader pattern)", id));
+            out.add(Finding.warning(DOMAIN, SOURCE_PAYS_NOTHING, where + " writes no Xp, PerAmount or Minutes "
+                    + "above 0, so it pays nothing (a row of 0 only stops a broader pattern)", id));
         }
+        if (minutes && track != null && (trackKnown.test(track) || OwnClimbs.owns(track))
+                && SourcePace.of(track).isEmpty()) {
+            out.add(Finding.warning(DOMAIN, SOURCE_MINUTES_WITHOUT_PACE, where + " prices rows in minutes on the "
+                    + "track '" + track + "', whose curve writes no Pace, so those rows pay nothing", id));
+        }
+    }
+
+    private static Finding mixedRow(@Nonnull String where, @Nonnull String what, @Nonnull String id) {
+        return Finding.error(DOMAIN, ROW_FLAT_AND_MINUTES, where + " writes both a flat amount (Xp, PerAmount or "
+                + "PerMaxHealth) and Minutes in " + what + "; a row writes one or the other, so it pays only its "
+                + "flat amount until one is taken out", id);
     }
 
     /**

@@ -112,6 +112,10 @@ objective.loot_received = Receive {0} {1}
 objective.loot_received.any = Receive {0} items
 objective.stat_threshold = Reach {1} {0}
 objective.stat_threshold.any = Reach {0}
+objective.while = while {0}
+objective.while.min = {0} at least {1, number}
+objective.while.max = {0} at most {1, number}
+objective.while.between = {0} from {1, number} to {2, number}
 objective.default = {1} x{0}
 objective.default.any = x{0}
 

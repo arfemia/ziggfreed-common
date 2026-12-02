@@ -35,6 +35,12 @@
           "Hint": "ziggfreedcommon.track.form.sources.rows.hint"
         },
         {
+          "Path": "MinuteList",
+          "Kind": "List",
+          "Label": "ziggfreedcommon.track.form.sources.minuterows",
+          "Hint": "ziggfreedcommon.track.form.sources.minuterows.hint"
+        },
+        {
           "Path": "Xp",
           "Kind": "Number",
           "Label": "ziggfreedcommon.track.form.sources.xp",
@@ -43,12 +49,28 @@
           "Max": 1000000
         },
         {
+          "Path": "Minutes",
+          "Kind": "Number",
+          "Label": "ziggfreedcommon.track.form.sources.minutes",
+          "Hint": "ziggfreedcommon.track.form.sources.minutes.hint",
+          "Min": 0,
+          "Max": 10000
+        },
+        {
           "Path": "PerAmount",
           "Kind": "Number",
           "Label": "ziggfreedcommon.track.form.sources.peramount",
           "Hint": "ziggfreedcommon.track.form.sources.peramount.hint",
           "Min": 0,
           "Max": 100000
+        },
+        {
+          "Path": "MinutesPerAmount",
+          "Kind": "Number",
+          "Label": "ziggfreedcommon.track.form.sources.minutesperamount",
+          "Hint": "ziggfreedcommon.track.form.sources.minutesperamount.hint",
+          "Min": 0,
+          "Max": 1000
         },
         {
           "Path": "PerMaxHealth",

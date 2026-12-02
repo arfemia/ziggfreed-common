@@ -5,6 +5,8 @@ import java.util.UUID;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import com.ziggfreed.common.track.curve.PaceTable;
+
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -33,6 +35,16 @@ public final class OwnClimbs {
          * track gain is), at once. World thread.
          */
         void pay(@Nonnull UUID player, @Nonnull String trackId, double amount, @Nonnull String label);
+
+        /**
+         * The Pace (minutes of play at a level) of the climb {@code trackId}, which a source row priced in minutes
+         * is worth by; {@link PaceTable#NONE} (the default) when the climb has none, so such a row pays nothing and
+         * the track audit says so.
+         */
+        @Nonnull
+        default PaceTable pace(@Nonnull String trackId) {
+            return PaceTable.NONE;
+        }
     }
 
     @Nullable
@@ -66,6 +78,25 @@ public final class OwnClimbs {
                     + t.getMessage());
             return false;
         }
+    }
+
+    /** The Pace of the own climb {@code trackId}, {@link PaceTable#NONE} when no consumer keeps it or it has none. */
+    @Nonnull
+    public static PaceTable pace(@Nullable String trackId) {
+        Keeper held = keeper;
+        if (held == null || !keeps(trackId)) {
+            return PaceTable.NONE;
+        }
+        try {
+            return held.pace(trackId.trim());
+        } catch (Throwable t) {
+            return PaceTable.NONE;
+        }
+    }
+
+    /** Does a consumer keep {@code trackId} as a climb of its own? For the track audit. */
+    public static boolean owns(@Nullable String trackId) {
+        return keeps(trackId);
     }
 
     /** {@code player}'s level on the own climb {@code trackId}, 1 when it cannot be read. */

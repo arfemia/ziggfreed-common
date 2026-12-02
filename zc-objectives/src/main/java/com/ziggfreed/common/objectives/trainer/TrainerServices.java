@@ -44,6 +44,9 @@ public final class TrainerServices {
     /** The shop offers tagged with the track ({@link TrackOffers}). */
     public static final String OFFERS = "Offers";
 
+    /** The stance screen, for a track whose picks join a stance held at this trainer ({@link StanceOffers}). */
+    public static final String STANCES = "Stances";
+
     /** The owner the library's own services are registered under. */
     static final String LIBRARY = "ziggfreedcommon";
 
@@ -67,6 +70,7 @@ public final class TrainerServices {
         register(RECHOOSE, LIBRARY, ClimbServices.RESPEND);
         register(SUGGESTED_BUILD, LIBRARY, ClimbServices.STARTER);
         register(OFFERS, LIBRARY, TrackOffers.SERVICE);
+        register(STANCES, LIBRARY, StanceOffers.SERVICE);
     }
 
     /**
