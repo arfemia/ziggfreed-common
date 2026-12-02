@@ -1,0 +1,35 @@
+{
+  "$Comment": "Listed only for the conditional stats that already have PerFoe in force, so a save never gives a stat a behaviour it did not have. Saved into mods/ziggfreedcommon/conditional-stats.json under that stat's id, beside the value it has without your file. Every word is a key of ziggfreedcommon.entity.owner.lang.",
+  "Title": "ziggfreedcommon.entity.owner.form.foesnear.title",
+  "Description": "ziggfreedcommon.entity.owner.form.foesnear.desc",
+  "Icon": "Weapon_Sword_Iron",
+  "Section": "ziggfreedcommon",
+  "Order": 117,
+  "File": "ziggfreedcommon/conditional-stats.json",
+  "Entries": {
+    "Having": "PerFoe"
+  },
+  "Sections": [
+    {
+      "Heading": "ziggfreedcommon.entity.owner.form.condstats.heading.foes",
+      "Fields": [
+        {
+          "Path": "PerFoe.Radius",
+          "Kind": "Number",
+          "Label": "ziggfreedcommon.entity.owner.form.condstats.radius",
+          "Hint": "ziggfreedcommon.entity.owner.form.condstats.radius.hint",
+          "Min": 0,
+          "Max": 64
+        },
+        {
+          "Path": "PerFoe.UpTo",
+          "Kind": "Whole",
+          "Label": "ziggfreedcommon.entity.owner.form.condstats.upto",
+          "Hint": "ziggfreedcommon.entity.owner.form.condstats.upto.hint",
+          "Min": 1,
+          "Max": 50
+        }
+      ]
+    }
+  ]
+}

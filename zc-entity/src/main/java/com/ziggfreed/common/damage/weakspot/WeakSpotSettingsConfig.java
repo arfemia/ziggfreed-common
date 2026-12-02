@@ -20,6 +20,9 @@ public final class WeakSpotSettingsConfig extends AbstractKeyedAssetConfig<WeakS
     /** The owner file over the settings. */
     public static final String OWNER_FILE = "weak-spots.json";
 
+    /** The file's id among the owner files an in-game editor may write ({@code OwnerFileBindings}). */
+    public static final String BINDING = "ziggfreedcommon/" + OWNER_FILE;
+
     private static final WeakSpotSettingsConfig INSTANCE = new WeakSpotSettingsConfig();
 
     /** What a server with no record reads: every leaf unauthored. */
@@ -45,6 +48,12 @@ public final class WeakSpotSettingsConfig extends AbstractKeyedAssetConfig<WeakS
     public static void reloadOwner() {
         OwnerLayerReader.apply("weakspot", directory.resolve(OWNER_FILE), WeakSpotSettingsAsset.class,
                 WeakSpotSettingsAsset.CODEC, INSTANCE, "weak spot settings");
+    }
+
+    /** The owner file being read. */
+    @Nonnull
+    public static Path file() {
+        return directory.resolve(OWNER_FILE);
     }
 
     @Override

@@ -320,7 +320,7 @@ public final class LootableAsset implements JsonAssetWithMap<String, DefaultAsse
     /** This table's rolls as a list, empty when it authors none. */
     @Nonnull
     public List<Roll> rollsOrEmpty() {
-        return rolls == null ? List.of() : Arrays.asList(rolls);
+        return rolls == null ? List.of() : Arrays.stream(rolls).filter(r -> r == null || r.isEnabled()).toList();
     }
 
     /** This table's pool as a list of one, empty when it declares none - the shape a pass takes. */

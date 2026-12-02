@@ -19,6 +19,9 @@ public final class GatherRulesConfig extends AbstractKeyedAssetConfig<GatherRule
     /** The owner file over the rules. */
     public static final String OWNER_FILE = "gather-rules.json";
 
+    /** The file's id among the owner files an in-game editor may write ({@code OwnerFileBindings}). */
+    public static final String BINDING = "ziggfreedcommon/" + OWNER_FILE;
+
     private static final GatherRulesConfig INSTANCE = new GatherRulesConfig();
 
     /** What a server with no record reads: every leaf unauthored. */
@@ -44,6 +47,12 @@ public final class GatherRulesConfig extends AbstractKeyedAssetConfig<GatherRule
     public static void reloadOwner() {
         OwnerLayerReader.apply("gather", directory.resolve(OWNER_FILE), GatherRulesAsset.class,
                 GatherRulesAsset.CODEC, INSTANCE, "gather rules");
+    }
+
+    /** The owner file being read. */
+    @Nonnull
+    public static Path file() {
+        return directory.resolve(OWNER_FILE);
     }
 
     /** The folded record every gather step reads, or the defaults when no layer authored one. */

@@ -30,6 +30,7 @@ import com.hypixel.hytale.codec.Codec;
 import com.hypixel.hytale.codec.ExtraInfo;
 
 import com.ziggfreed.common.asset.OwnerEntryStore;
+import com.ziggfreed.common.util.JsonOverrideWriter;
 import com.ziggfreed.common.util.OwnerFiles;
 import com.ziggfreed.common.util.SafeLog;
 
@@ -67,9 +68,22 @@ public final class OwnerLifts {
     public static <T> OwnerFileBinding keyedStore(@Nonnull String id, @Nonnull Supplier<Path> file,
             @Nonnull OwnerEntryStore<T> store, @Nonnull Codec<T> codec, @Nonnull Runnable reload,
             @Nonnull List<OwnerLift> lifts) {
+        return keyedStore(id, file, store, codec, reload, lifts, List.of());
+    }
+
+    /**
+     * {@link #keyedStore(String, Supplier, OwnerEntryStore, Codec, Runnable, List)} that also takes out, after each
+     * write, the groups of {@code emptyGroups} (dotted paths inside an entry, deepest first) the write touched and left
+     * empty ({@link JsonOverrideWriter#pruneEmptyGroups}), so a Reset never leaves an empty group standing over the
+     * pack's.
+     */
+    @Nonnull
+    public static <T> OwnerFileBinding keyedStore(@Nonnull String id, @Nonnull Supplier<Path> file,
+            @Nonnull OwnerEntryStore<T> store, @Nonnull Codec<T> codec, @Nonnull Runnable reload,
+            @Nonnull List<OwnerLift> lifts, @Nonnull List<String> emptyGroups) {
         OwnerFileBinding.Builder builder = OwnerFileBinding.builder(id, file).reload(reload);
         OwnerFileBinding.Entries plain = OwnerFileBinding.entriesOf(store, codec);
-        if (lifts.isEmpty()) {
+        if (lifts.isEmpty() && emptyGroups.isEmpty()) {
             return builder.below(OwnerFileBinding.belowFrom(store, codec)).entries(plain).build();
         }
         List<OwnerLift> held = List.copyOf(lifts);
@@ -124,7 +138,14 @@ public final class OwnerLifts {
                     public boolean put(@Nonnull Path path, @Nonnull String entryId,
                             @Nonnull Map<String, Object> leaves) {
                         Map<String, Object> lowered = lower(held, path, entryId, leaves, store, codec);
-                        return lowered != null && plain.put(path, entryId, lowered);
+                        if (lowered == null || !plain.put(path, entryId, lowered)) {
+                            return false;
+                        }
+                        if (!emptyGroups.isEmpty()) {
+                            JsonOverrideWriter.pruneEmptyGroups(path, entryId,
+                                    JsonOverrideWriter.touchedGroups(emptyGroups, lowered.keySet()));
+                        }
+                        return true;
                     }
 
                     @Override

@@ -1,5 +1,7 @@
 package com.ziggfreed.common.objectives.bonus;
 
+import java.util.List;
+
 import javax.annotation.Nonnull;
 
 import com.hypixel.hytale.server.core.event.events.player.PlayerDisconnectEvent;
@@ -8,7 +10,8 @@ import com.ziggfreed.common.loot.trigger.BonusRowAsset;
 import com.ziggfreed.common.loot.trigger.BonusRowConfig;
 import com.ziggfreed.common.loot.trigger.BonusRowOwnerLayers;
 import com.ziggfreed.common.objectives.runtime.ProgressionDefaults;
-import com.ziggfreed.common.owner.OwnerFileBinding;
+import com.ziggfreed.common.owner.OwnerLift;
+import com.ziggfreed.common.owner.OwnerLifts;
 import com.ziggfreed.common.owner.OwnerFileBindings;
 import com.ziggfreed.common.proc.BonusRerolls;
 import com.ziggfreed.common.progress.runtime.ProgressionRuntime;
@@ -40,9 +43,9 @@ public final class BonusRowBootstrap {
      */
     public static void registerOwnerFile() {
         try {
-            OwnerFileBindings.register(OwnerFileBinding.keyedStore(BonusRowOwnerLayers.BINDING,
+            OwnerFileBindings.register(OwnerLifts.keyedStore(BonusRowOwnerLayers.BINDING,
                     BonusRowOwnerLayers::file, BonusRowConfig.getInstance(), BonusRowAsset.CODEC,
-                    BonusRowOwnerLayers::reload));
+                    BonusRowOwnerLayers::reload, List.<OwnerLift>of(), List.of("Chance")));
         } catch (Throwable t) {
             SafeLog.warn("[loot] the bonus rows' owner file could not be bound, so the kill drops screen writes nothing",
                     t);

@@ -1,0 +1,31 @@
+{
+  "$Comment": "The in-game screen for the drop rarity bands, on the owner menu (/zigadmin): one row per band (Common, Uncommon, Rare, Epic, Legendary and any a pack adds), each opening its switch and the most chance it covers, saved into mods/ziggfreedcommon/drop-rarities.json under that band's id, beside the value it has without your file. Every word is a key of ziggfreedcommon.loot.owner.lang.",
+  "Title": "ziggfreedcommon.loot.owner.form.rarities.title",
+  "Description": "ziggfreedcommon.loot.owner.form.rarities.desc",
+  "Icon": "Rock_Gem_Ruby",
+  "Section": "ziggfreedcommon",
+  "Order": 109,
+  "File": "ziggfreedcommon/drop-rarities.json",
+  "Entries": {},
+  "Sections": [
+    {
+      "Heading": "ziggfreedcommon.loot.owner.form.rarities.heading.band",
+      "Fields": [
+        {
+          "Path": "Enabled",
+          "Kind": "Switch",
+          "Label": "ziggfreedcommon.loot.owner.form.rarities.enabled",
+          "Hint": "ziggfreedcommon.loot.owner.form.rarities.enabled.hint"
+        },
+        {
+          "Path": "AtMostPercent",
+          "Kind": "Number",
+          "Label": "ziggfreedcommon.loot.owner.form.rarities.percent",
+          "Hint": "ziggfreedcommon.loot.owner.form.rarities.percent.hint",
+          "Min": 0,
+          "Max": 100
+        }
+      ]
+    }
+  ]
+}

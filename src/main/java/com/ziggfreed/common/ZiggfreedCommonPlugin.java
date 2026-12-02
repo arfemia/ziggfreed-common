@@ -78,6 +78,7 @@ import com.ziggfreed.common.factor.FactorRegistry;
 import com.ziggfreed.common.factor.HytaleFactors;
 import com.ziggfreed.common.feedback.moment.FeedbackEngine;
 import com.ziggfreed.common.gearset.GearSetNoticeBridge;
+import com.ziggfreed.common.loot.LootOwnerBootstrap;
 import com.ziggfreed.common.loot.LootAudit;
 import com.ziggfreed.common.loot.LootCues;
 import com.ziggfreed.common.loot.LootEditorDataSets;
@@ -151,6 +152,7 @@ import com.ziggfreed.common.commerce.fold.CommerceOwnerBindings;
 import com.ziggfreed.common.shop.asset.ShopEntryOwnerLayer;
 import com.ziggfreed.common.shop.asset.ShopPoolConfig;
 import com.ziggfreed.common.stats.StatTypeCeiling;
+import com.ziggfreed.common.stats.EntityOwnerBootstrap;
 import com.ziggfreed.common.stats.condition.ConditionBootstrap;
 import com.ziggfreed.common.stats.condition.ConditionalStatValidator;
 import com.ziggfreed.common.stats.gearset.GearSetValidator;
@@ -182,6 +184,7 @@ import com.ziggfreed.common.validation.BootAudit;
 import com.ziggfreed.common.world.BlockRulesBootstrap;
 import com.ziggfreed.common.world.building.BuildBootstrap;
 import com.ziggfreed.common.world.gather.GatherBootstrap;
+import com.ziggfreed.common.world.gather.GatherOwnerBootstrap;
 import com.ziggfreed.common.world.cache.BuriedCacheRewardKind;
 import com.ziggfreed.common.world.growth.GrowthBootstrap;
 import com.ziggfreed.common.world.growth.MomentSeedRewardKind;
@@ -466,6 +469,9 @@ public class ZiggfreedCommonPlugin extends JavaPlugin {
         BonusRowBootstrap.registerDropCredit(this);
         BonusRowBootstrap.registerFindNotes(this);
         BonusRowBootstrap.registerOwnerFile();
+        LootOwnerBootstrap.registerOwnerFiles();
+        EntityOwnerBootstrap.registerOwnerFiles();
+        GatherOwnerBootstrap.registerOwnerFiles();
         // What a break and a harvest remember about their blocks: the harvest's block (its state, place and time
         // full) read off the engine's use of it, and each break offered to the recent-break memory.
         BlockMomentBootstrap.install(this);

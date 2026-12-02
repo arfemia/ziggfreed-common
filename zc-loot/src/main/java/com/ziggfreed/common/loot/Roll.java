@@ -90,6 +90,7 @@ public final class Roll {
     @Nullable protected Boolean hideInPreview;
     @Nullable protected Pity pity;
     @Nullable protected String nameKey;
+    @Nullable protected Boolean enabled;
 
     /**
      * The table gates this roll carries, never authored: the live {@code Requires} of the table it was
@@ -170,6 +171,12 @@ public final class Roll {
                         + "place of its grants one by one, so a native drop list, which names nothing on its own, "
                         + "reads as what it is. It changes nothing about what the roll pays or when. Unauthored, "
                         + "each grant reads as itself.").add()
+                .appendInherited(new KeyedCodec<>("Enabled", Codec.BOOLEAN, false),
+                        (o, v) -> o.enabled = v, o -> o.enabled, (o, p) -> o.enabled = p.enabled)
+                .metadata(EditorSchema.defaultValue(true))
+                .documentation("False takes this roll out of its table: it never fires, pays nothing and shows in "
+                        + "no preview. A server owner switches a roll off from the Lootables screen without "
+                        + "touching its other leaves. Default true.").add()
                 .build();
     }
 
@@ -303,11 +310,17 @@ public final class Roll {
         copy.hideInPreview = hideInPreview;
         copy.pity = pity;
         copy.nameKey = nameKey;
+        copy.enabled = enabled;
         GateSpec[] more = new GateSpec[gates.length + 1];
         System.arraycopy(gates, 0, more, 0, gates.length);
         more[gates.length] = gate;
         copy.gates = more;
         return copy;
+    }
+
+    /** Is this roll in its table (the {@code Enabled} leaf, true when unauthored)? */
+    public boolean isEnabled() {
+        return enabled == null || enabled;
     }
 
     /** {@link #getTrigger()}, reader-defaulted to {@link #DEFAULT_TRIGGER} when absent or blank. */

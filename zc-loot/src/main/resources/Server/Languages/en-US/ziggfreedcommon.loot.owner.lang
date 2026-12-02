@@ -1,0 +1,34 @@
+# The owner screens for loot: tables, roll pools, bonus rows and drop rarities (on /zigadmin).
+form.lootables.title = Loot Tables
+form.lootables.desc = The chance of each roll, the weight of each outcome and how many picks a table makes.
+form.lootables.heading.picks = Picks
+form.lootables.heading.rolls = Rolls
+form.lootables.heading.entries = Weighted outcomes
+form.lootables.picks = Picks from the pool
+form.lootables.picks.hint = How many outcomes the pool draws each time the table pays, before any bonus a player has. Only a table with a pool of outcomes uses it.
+form.lootables.rolls = Roll chances and switches
+form.lootables.rolls.hint = One line for each roll, such as 1 Coin_Gold:Chance=25 (a chance in percent, 100 always pays) and 1 Coin_Gold:Enabled=off to switch a roll off. Change the number or on and off after the equals sign. Adding or removing a roll is done in the pack's file.
+form.lootables.entries = Outcome weights
+form.lootables.entries.hint = One line for each outcome in the pool, such as 2 Gem_Ruby:Weight=3. A bigger weight comes up more often next to the others, and 0 is never picked. Adding or removing an outcome is done in the pack's file.
+form.rollpools.title = Roll Pools
+form.rollpools.desc = The weight of each stat a stamped item can roll.
+form.rollpools.heading.entries = Weighted rolls
+form.rollpools.entries = Roll weights
+form.rollpools.entries.hint = One line for each stat the pool can roll, such as 1 Damage:Weight=4. A bigger weight rolls more often, and 0 never rolls. Adding or removing a stat is done in the pack's file.
+form.bonusrows.title = Bonus Rows
+form.bonusrows.desc = Each extra find on breaking a block, picking something up or a kill: whether it is on, how often it comes and whether yield adds to it.
+form.bonusrows.heading.row = The find
+form.bonusrows.note = This is the find itself. The rolls inside it, what they hand over and the commands they run, are on their own screen.
+form.bonusrows.enabled = On
+form.bonusrows.enabled.hint = Off takes the whole find out, so the moment pays what the game pays and nothing extra.
+form.bonusrows.chance = Chance
+form.bonusrows.chance.hint = The chance in percent that the find comes up each time its moment happens, before any bonus a player has.
+form.bonusrows.yield = Grows with the moment's yield
+form.bonusrows.yield.hint = On lets a player's yield bonus add to the chance, as the packs set it. Off keeps the chance exactly as written.
+form.rarities.title = Drop Rarities
+form.rarities.desc = What chance a reward chest drop needs to read as Common, Rare and the rest.
+form.rarities.heading.band = The band
+form.rarities.enabled = On
+form.rarities.enabled.hint = Off takes the band out, so its drops read as the next band up.
+form.rarities.percent = Chance it covers
+form.rarities.percent.hint = The most chance in percent a drop may have and still read as this band. A drop reads as the narrowest band it fits, and one above every band reads as the widest.

@@ -92,6 +92,7 @@ import com.ziggfreed.common.instance.preset.InstancePresetAsset;
 import com.ziggfreed.common.instance.preset.InstancePresetConfig;
 import com.ziggfreed.common.loot.LootableAsset;
 import com.ziggfreed.common.loot.LootableConfig;
+import com.ziggfreed.common.loot.LootableOwnerLayers;
 import com.ziggfreed.common.loot.reward.RewardKindAsset;
 import com.ziggfreed.common.loot.reward.RewardKindConfig;
 import com.ziggfreed.common.loot.reward.RewardKindFold;
@@ -101,6 +102,7 @@ import com.ziggfreed.common.instance.reward.DropRarityConfig;
 import com.ziggfreed.common.instance.reward.DropRarityOwnerLayers;
 import com.ziggfreed.common.loot.stamp.RollPoolAsset;
 import com.ziggfreed.common.loot.stamp.RollPoolConfig;
+import com.ziggfreed.common.loot.stamp.RollPoolOwnerLayers;
 import com.ziggfreed.common.loot.stamp.StatDisplayAsset;
 import com.ziggfreed.common.loot.stamp.StatDisplayConfig;
 import com.ziggfreed.common.loot.trigger.BonusRowAsset;
@@ -381,18 +383,22 @@ public final class FrameworkAssetRegistrar {
                 new DefaultAssetMap<String, LootableAsset>(), LootableAsset.TYPE_ROOT,
                 LootableAsset::getId, LootableAsset.CODEC, null);
         plugin.getEventRegistry().register(LoadedAssetsEvent.class, LootableAsset.class,
-                (LoadedAssetsEvent<String, LootableAsset, DefaultAssetMap<String, LootableAsset>> ev) ->
-                        LootableConfig.getInstance().mergePackLayer(AssetMergeAdapter.gate(
-                                LootableConfig.MOD_GATE_STORE, ev.getAssetMap(),
-                                t -> GateSpec.missingMod(t.requires()))));
+                (LoadedAssetsEvent<String, LootableAsset, DefaultAssetMap<String, LootableAsset>> ev) -> {
+                    LootableConfig.getInstance().mergePackLayer(AssetMergeAdapter.gate(
+                            LootableConfig.MOD_GATE_STORE, ev.getAssetMap(),
+                            t -> GateSpec.missingMod(t.requires())));
+                    LootableOwnerLayers.reload();
+                });
 
         // --- Roll pools (Pattern A) - named, reusable stat-roll tables a stamp draws from. ---
         AssetStoreRegistrar.registerStore(RollPoolAsset.class,
                 new DefaultAssetMap<String, RollPoolAsset>(), RollPoolAsset.TYPE_ROOT,
                 RollPoolAsset::getId, RollPoolAsset.CODEC, null);
         plugin.getEventRegistry().register(LoadedAssetsEvent.class, RollPoolAsset.class,
-                (LoadedAssetsEvent<String, RollPoolAsset, DefaultAssetMap<String, RollPoolAsset>> ev) ->
-                        RollPoolConfig.getInstance().mergePackLayer(AssetMergeAdapter.layer(ev.getAssetMap())));
+                (LoadedAssetsEvent<String, RollPoolAsset, DefaultAssetMap<String, RollPoolAsset>> ev) -> {
+                    RollPoolConfig.getInstance().mergePackLayer(AssetMergeAdapter.layer(ev.getAssetMap()));
+                    RollPoolOwnerLayers.reload();
+                });
 
         // --- Drop rarities (Pattern A) - the rarity bands a reward reads as from its drop's chance, one
         //     file per item quality id with its AtMostPercent; zc-loot ships the five vanilla qualities

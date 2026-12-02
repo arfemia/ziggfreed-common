@@ -1,0 +1,27 @@
+{
+  "$Comment": "Listed only for the conditional stats that already have Hit.MinDistance in force, so a save never gives a stat a behaviour it did not have. Saved into mods/ziggfreedcommon/conditional-stats.json under that stat's id, beside the value it has without your file. Every word is a key of ziggfreedcommon.entity.owner.lang.",
+  "Title": "ziggfreedcommon.entity.owner.form.hitmin.title",
+  "Description": "ziggfreedcommon.entity.owner.form.hitmin.desc",
+  "Icon": "Weapon_Sword_Iron",
+  "Section": "ziggfreedcommon",
+  "Order": 118,
+  "File": "ziggfreedcommon/conditional-stats.json",
+  "Entries": {
+    "Having": "Hit.MinDistance"
+  },
+  "Sections": [
+    {
+      "Heading": "ziggfreedcommon.entity.owner.form.condstats.heading.hit",
+      "Fields": [
+        {
+          "Path": "Hit.MinDistance",
+          "Kind": "Number",
+          "Label": "ziggfreedcommon.entity.owner.form.condstats.mindist",
+          "Hint": "ziggfreedcommon.entity.owner.form.condstats.mindist.hint",
+          "Min": 0,
+          "Max": 200
+        }
+      ]
+    }
+  ]
+}

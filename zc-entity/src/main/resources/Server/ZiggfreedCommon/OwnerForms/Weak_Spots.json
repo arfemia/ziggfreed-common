@@ -1,0 +1,102 @@
+{
+  "$Comment": "The in-game screen for the weak spots, on the owner menu (/zigadmin): whether headshots and backstabs count and how wide they are, the effects under which every hit is a weak spot, and the floating words a player sees. Each setting is saved into mods/ziggfreedcommon/weak-spots.json under the record Default, beside the value it has without your file. Every word is a key of ziggfreedcommon.entity.owner.lang.",
+  "Title": "ziggfreedcommon.entity.owner.form.weakspots.title",
+  "Description": "ziggfreedcommon.entity.owner.form.weakspots.desc",
+  "Icon": "Weapon_Daggers_Iron",
+  "Section": "ziggfreedcommon",
+  "Order": 114,
+  "File": "ziggfreedcommon/weak-spots.json",
+  "Entry": "Default",
+  "Sections": [
+    {
+      "Heading": "ziggfreedcommon.entity.owner.form.weakspots.heading.head",
+      "Fields": [
+        {
+          "Path": "Head.Enabled",
+          "Kind": "Switch",
+          "Label": "ziggfreedcommon.entity.owner.form.weakspots.head",
+          "Hint": "ziggfreedcommon.entity.owner.form.weakspots.head.hint"
+        },
+        {
+          "Path": "Head.Margin",
+          "Kind": "Number",
+          "Label": "ziggfreedcommon.entity.owner.form.weakspots.margin",
+          "Hint": "ziggfreedcommon.entity.owner.form.weakspots.margin.hint",
+          "Min": 0,
+          "Max": 5
+        }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.entity.owner.form.weakspots.heading.back",
+      "Fields": [
+        {
+          "Path": "Backstab.Enabled",
+          "Kind": "Switch",
+          "Label": "ziggfreedcommon.entity.owner.form.weakspots.back",
+          "Hint": "ziggfreedcommon.entity.owner.form.weakspots.back.hint"
+        },
+        {
+          "Path": "Backstab.Arc",
+          "Kind": "Number",
+          "Label": "ziggfreedcommon.entity.owner.form.weakspots.arc",
+          "Hint": "ziggfreedcommon.entity.owner.form.weakspots.arc.hint",
+          "Min": 0,
+          "Max": 360
+        }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.entity.owner.form.weakspots.heading.windows",
+      "Fields": [
+        {
+          "Path": "Windows.Effects",
+          "Kind": "List",
+          "Label": "ziggfreedcommon.entity.owner.form.weakspots.windows",
+          "Hint": "ziggfreedcommon.entity.owner.form.weakspots.windows.hint"
+        }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.entity.owner.form.weakspots.heading.words",
+      "Fields": [
+        {
+          "Path": "CombatText.Enabled",
+          "Kind": "Switch",
+          "Label": "ziggfreedcommon.entity.owner.form.weakspots.combat.on",
+          "Hint": "ziggfreedcommon.entity.owner.form.weakspots.combat.on.hint"
+        },
+        {
+          "Path": "CombatText.Color",
+          "Kind": "Text",
+          "Label": "ziggfreedcommon.entity.owner.form.weakspots.combat.color",
+          "Hint": "ziggfreedcommon.entity.owner.form.weakspots.combat.color.hint"
+        },
+        {
+          "Path": "CritText.Enabled",
+          "Kind": "Switch",
+          "Label": "ziggfreedcommon.entity.owner.form.weakspots.crit.on",
+          "Hint": "ziggfreedcommon.entity.owner.form.weakspots.crit.on.hint"
+        },
+        {
+          "Path": "CritText.Color",
+          "Kind": "Text",
+          "Label": "ziggfreedcommon.entity.owner.form.weakspots.crit.color",
+          "Hint": "ziggfreedcommon.entity.owner.form.weakspots.crit.color.hint"
+        },
+        {
+          "Path": "ShrugText.Enabled",
+          "Kind": "Switch",
+          "Label": "ziggfreedcommon.entity.owner.form.weakspots.shrug.on",
+          "Hint": "ziggfreedcommon.entity.owner.form.weakspots.shrug.on.hint"
+        },
+        {
+          "Path": "ShrugText.Color",
+          "Kind": "Text",
+          "Label": "ziggfreedcommon.entity.owner.form.weakspots.shrug.color",
+          "Hint": "ziggfreedcommon.entity.owner.form.weakspots.shrug.color.hint"
+        }
+      ]
+    }
+  ]
+}

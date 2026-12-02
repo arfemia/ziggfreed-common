@@ -1,0 +1,25 @@
+{
+  "$Comment": "The in-game screen for the stat ceilings, on the owner menu (/zigadmin): one row per stat whose own file writes a ZigCeiling tag (the PvP resist caps, gather speed, build thrift, move speed and the rest), each opening the most it may reach. Saved into mods/ziggfreedcommon/stat-ceilings.json under that stat's id and read ahead of the tag in the stat's file, which stays as shipped. Every word is a key of ziggfreedcommon.entity.owner.lang.",
+  "Title": "ziggfreedcommon.entity.owner.form.ceilings.title",
+  "Description": "ziggfreedcommon.entity.owner.form.ceilings.desc",
+  "Icon": "Rock_Gem_Diamond",
+  "Section": "ziggfreedcommon",
+  "Order": 113,
+  "File": "ziggfreedcommon/stat-ceilings.json",
+  "Entries": {},
+  "Sections": [
+    {
+      "Heading": "ziggfreedcommon.entity.owner.form.ceilings.heading.cap",
+      "Fields": [
+        {
+          "Path": "Max",
+          "Kind": "Signed",
+          "Label": "ziggfreedcommon.entity.owner.form.ceilings.max",
+          "Hint": "ziggfreedcommon.entity.owner.form.ceilings.max.hint",
+          "Min": -100000,
+          "Max": 100000
+        }
+      ]
+    }
+  ]
+}

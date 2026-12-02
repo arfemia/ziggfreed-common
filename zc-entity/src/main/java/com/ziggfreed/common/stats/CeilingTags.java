@@ -19,7 +19,8 @@ import com.ziggfreed.common.util.SafeLog;
  * "Tags": { "ZigCeiling": [ "200" ] }
  * }</pre>
  *
- * so a server owner changes a cap by shipping the stat's file with another value, and a cap costs no stat type of its
+ * so a server owner changes a cap on the Stat Ceilings screen ({@link StatCeilings}, read ahead of the tag) or by
+ * shipping the stat's file with another value, and a cap costs no stat type of its
  * own (every living entity holds a slot for each loaded stat type, {@link StatTypeCeiling}). A cap is the server's,
  * the same for every entity: no gear, effect or grant raises it.
  *
@@ -52,6 +53,10 @@ public final class CeilingTags {
      * The cap {@code statId}'s file names in its {@value #TAG} tag, else {@code fallback}. Any thread; never throws.
      */
     public static double ceilingOf(@Nullable String statId, double fallback) {
+        Double owner = StatCeilings.ownerCeiling(statId);
+        if (owner != null) {
+            return owner;
+        }
         Read read = readOf(statId);
         if (read == null) {
             return fallback;
@@ -73,8 +78,33 @@ public final class CeilingTags {
      */
     @Nullable
     public static Double writtenCeiling(@Nullable String statId) {
+        Double owner = StatCeilings.ownerCeiling(statId);
+        if (owner != null) {
+            return owner;
+        }
         Read read = readOf(statId);
         return read == null ? null : read.value();
+    }
+
+    /**
+     * The cap {@code statId}'s own file names, with no owner word over it (what the Stat Ceilings screen shows as its
+     * Default); null when it names none. Any thread; never throws.
+     */
+    @Nullable
+    public static Double tagCeiling(@Nullable String statId) {
+        Read read = readOf(statId);
+        return read == null ? null : read.value();
+    }
+
+    /** Does the loaded stat {@code type} write a {@value #TAG} tag? */
+    static boolean tagged(@Nonnull EntityStatType type) {
+        try {
+            AssetExtraInfo.Data data = EntityStatType.CODEC.getData(type);
+            Map<String, String[]> tags = data == null ? null : data.getRawTags();
+            return tags != null && tags.containsKey(TAG);
+        } catch (Throwable t) {
+            return false;
+        }
     }
 
     /** {@code statId}'s read off its loaded asset, kept until that stat loads again; null when it is not loaded. */

@@ -229,7 +229,7 @@ final class KillDropsPlan {
         int rollCount = 0;
         if (rolls != null) {
             for (Roll roll : rolls) {
-                if (roll == null) {
+                if (roll == null || !roll.isEnabled()) {
                     continue;
                 }
                 rollCount++;
