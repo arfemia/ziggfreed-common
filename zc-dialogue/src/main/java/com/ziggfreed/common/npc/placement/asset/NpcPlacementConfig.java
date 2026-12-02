@@ -215,11 +215,20 @@ public final class NpcPlacementConfig extends AbstractKeyedAssetConfig<NpcPlacem
         logFindings();
     }
 
+    /** Moves on every change of the folded pool (defaults, pack layer, owner layer): a derived read keys on it. */
+    private final java.util.concurrent.atomic.AtomicLong generation = new java.util.concurrent.atomic.AtomicLong();
+
+    /** The pool's generation: it moves whenever {@link #onPoolChanged} runs, so a cache built from the pool can tell it is stale. */
+    public long generation() {
+        return generation.get();
+    }
+
     /**
      * Drop every derived cache that was computed from the previous pool. Also safe (and correct)
      * to call from a consumer's own config-reload command.
      */
     public void onPoolChanged() {
+        generation.incrementAndGet();
         NpcPlacementReconciler.clearDebounce();
         NpcPlacementPositionCache.invalidateAll();
         NpcIdentities.invalidate();

@@ -1,0 +1,23 @@
+{
+  "$Comment": "The in-game screen for which skills a trainer takes over from another trainer, on the owner menu (/zigadmin): one row per placement that already is a trainer, each opening one list of Trainer=Track words (the placement id of the trainer it replaces, then the track id; a trainer taking two skills over writes two words). While the trainer stands, its lessons, tasks and lines replace the other trainer's for those skills. Saved into mods/ziggfreedcommon/npc-placements.json under the placement's id, beside the list the pack gives it. Every word is a key of ziggfreedcommon.npc.admin.lang. Retune this screen in mods/ziggfreedcommon/owner-forms.json under the id Npc_Trainer_Takes.",
+  "Title": "ziggfreedcommon.npc.admin.form.takes.title",
+  "Description": "ziggfreedcommon.npc.admin.form.takes.desc",
+  "Icon": "Furniture_Crude_Sign",
+  "Section": "ziggfreedcommon",
+  "Order": 54,
+  "File": "ziggfreedcommon/npc-placements.json",
+  "Entries": { "Having": "Trainer" },
+  "Sections": [
+    {
+      "Heading": "ziggfreedcommon.npc.admin.form.takes.heading",
+      "Fields": [
+        {
+          "Path": "TakeList",
+          "Kind": "List",
+          "Label": "ziggfreedcommon.npc.admin.form.takes.list",
+          "Hint": "ziggfreedcommon.npc.admin.form.takes.list.hint"
+        }
+      ]
+    }
+  ]
+}

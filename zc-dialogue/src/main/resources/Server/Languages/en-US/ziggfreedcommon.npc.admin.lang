@@ -65,3 +65,8 @@ form.reach.desc = How near a trainer a player must stand to learn or buy.
 form.reach.heading = Trainers
 form.reach.reach = Reach in blocks
 form.reach.reach.hint = How near the trainer a player must stand. 0 lets a player learn from anywhere. Reset gives back the pack's own value.
+form.takes.title = Trainer Takeovers
+form.takes.desc = Which skills a trainer teaches in another trainer's place.
+form.takes.heading = Trainers
+form.takes.list = Takes over
+form.takes.list.hint = Words like Trainer_Id=Track_Id, separated by commas: the trainer taken over from, then the skill. While this trainer stands, it gives that skill's lessons and tasks and the other trainer gives none. Reset gives back the pack's own list.

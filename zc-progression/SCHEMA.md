@@ -93,6 +93,7 @@ Every field is optional and defaults to `null` unless its Default column reads *
 |---|---|---|---|
 | `ViewId` | `string` | `null` | The id of whoever offers this quest, so a listing can show the right quests at the right character. |
 | `TurnInId` | `string` | `null` | Where the quest is handed in. The literal 'giver' means ViewId, so moving a quest giver needs one edit rather than two. When no objective is a TURN_IN step, naming a place here adds the report-back step for you: a hand-in of nothing under the id 'turn_in', listed after every authored step and locked to this place. Unauthored means any hand-in surface will do, and an objective may still name its own. |
+| `Subject` | `string` | `null` | What this quest is about, by id (a track id), so a character the server says stands in for ViewId's character on that subject (a trainer taking a track over) gives it instead, and every line naming the giver names them. Unauthored, ViewId's character always gives it. Ignored (with a log line) on a quest that also hands in or collects at the giver, which binds that place when the quest loads. |
 
 <a id="field-questasset-rewards"></a>
 ### QuestAsset.Rewards

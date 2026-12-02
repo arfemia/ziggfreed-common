@@ -47,4 +47,16 @@ public record PickLock(@Nonnull String pickId, @Nonnull String generatorId, @Nul
     public Message line() {
         return textKey == null ? null : Msg.key(textKey, ContentArgs.expand(textArgs, null));
     }
+
+    /**
+     * The name this line's first argument words, when it is one (a lock that names who sets its task:
+     * {@code @giver:<character>/<track>} reads the trainer standing in for that character now), or null: for a
+     * surface that names the trainer without the whole line.
+     */
+    @Nullable
+    public Message giverName() {
+        Object first = textArgs.isEmpty() || !textArgs.get(0).startsWith(ContentArgs.GIVER) ? null
+                : ContentArgs.nested(textArgs.get(0));
+        return first instanceof Message name ? name : null;
+    }
 }

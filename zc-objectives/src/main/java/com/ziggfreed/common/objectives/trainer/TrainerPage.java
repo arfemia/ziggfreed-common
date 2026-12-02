@@ -240,7 +240,8 @@ public final class TrainerPage extends ToastablePage<TrainerEventData> {
         if (block == null || player == null || id == null) {
             return null;
         }
-        return new TrainerAt(placementId, placement, Trainers.npcOf(placementId), Trainers.tracksTaught(block), store,
+        return new TrainerAt(placementId, placement, Trainers.npcOf(placementId), Trainers.tracksTaught(block).stream()
+                .filter(def -> !TrainerTakeovers.takenOver(placementId, def.id())).toList(), store,
                 ref, player, id, npcAnchor);
     }
 

@@ -600,7 +600,7 @@ public final class PickService {
         for (TrackDef def : TrackService.defs()) {
             List<TrackPicks.PickDef> taught = new ArrayList<>();
             for (TrackPicks.PickDef pick : TrackPicks.onTrack(def.id())) {
-                if (!pick.isChoice() && !pick.asset().taughtOnly() && pick.asset().placements().contains(at)) {
+                if (!pick.isChoice() && !pick.asset().taughtOnly() && PickTrainers.namesAt(pick.asset(), at)) {
                     taught.add(pick);
                 }
             }

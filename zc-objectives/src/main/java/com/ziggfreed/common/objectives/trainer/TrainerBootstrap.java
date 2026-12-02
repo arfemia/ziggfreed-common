@@ -4,6 +4,7 @@ import javax.annotation.Nonnull;
 
 import com.hypixel.hytale.server.core.event.events.player.PlayerReadyEvent;
 import com.hypixel.hytale.server.core.plugin.PluginBase;
+import com.ziggfreed.common.giver.GiverSuccession;
 import com.ziggfreed.common.interaction.type.InteractionTypeSpec;
 import com.ziggfreed.common.interaction.type.InteractionTypes;
 import com.ziggfreed.common.track.pick.PickTrainers;
@@ -33,6 +34,9 @@ public final class TrainerBootstrap {
                 ZigOpenTrainerInteraction.class, ZigOpenTrainerInteraction::getCODEC));
         PickTrainers.install(Trainers::teaches);
         PickTrainers.installNaming(Trainers::nameOf);
+        PickTrainers.installSuccession(TrainerTakeovers.INSTANCE);
+        GiverSuccession.install(TrainerTakeovers.INSTANCE.giverReader());
+        TrainerTakeovers.contribute();
         try {
             plugin.getEventRegistry().registerGlobal(PlayerReadyEvent.class, event -> TrainerAudit.runLateAudit());
         } catch (Throwable t) {

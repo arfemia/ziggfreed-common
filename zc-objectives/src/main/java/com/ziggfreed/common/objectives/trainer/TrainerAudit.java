@@ -57,6 +57,15 @@ public final class TrainerAudit {
     public static final String TRAINER_SWITCHED_OFF = "TRAINER_SWITCHED_OFF";
     public static final String TRAINER_GATED = "TRAINER_GATED";
 
+    /** A {@code Takes.From} names no trainer placement (WARNING). */
+    public static final String TAKE_FROM_NO_TRAINER = "TAKE_FROM_NO_TRAINER";
+
+    /** A {@code Takes} track the taking trainer does not list in its own {@code Tracks} (WARNING). */
+    public static final String TAKE_TRACK_NOT_TAUGHT = "TAKE_TRACK_NOT_TAUGHT";
+
+    /** Two standing trainers take the same track over from the same trainer (WARNING: the first one read wins). */
+    public static final String TAKE_TWO_TAKERS = "TAKE_TWO_TAKERS";
+
     /** What a placement id may be spelt with: an asset's file name (letters, digits, {@code _} and {@code -}). */
     private static final Pattern PLACEMENT_ID = Pattern.compile("[A-Za-z0-9_-]+");
 
@@ -158,6 +167,44 @@ public final class TrainerAudit {
                 byCharacter.computeIfAbsent(npc.trim().toLowerCase(Locale.ROOT), k -> new ArrayList<>()).add(id);
             }
         }
+        Map<String, List<String>> takers = new TreeMap<>();
+        for (NpcPlacementAsset placement : placements) {
+            NpcPlacementAsset.Trainer block = placement == null ? null : placement.getTrainer();
+            if (block == null || placement.getId() == null) {
+                continue;
+            }
+            String id = placement.getId();
+            String key = id.toLowerCase(Locale.ROOT);
+            boolean standing = placement.isEnabled() && switchedOn.test(key) && !gated.test(key);
+            List<String> taught = new ArrayList<>();
+            for (String track : block.tracks()) {
+                taught.add(track.toLowerCase(Locale.ROOT));
+            }
+            for (NpcPlacementAsset.Trainer.Take take : block.takes()) {
+                String from = take.from().toLowerCase(Locale.ROOT);
+                if (!trainers.contains(from)) {
+                    out.add(Finding.warning(DOMAIN, TAKE_FROM_NO_TRAINER, "Takes names '" + take.from()
+                            + "', which is no trainer placement, so it takes nothing over", id));
+                }
+                for (String track : take.tracks()) {
+                    String lower = track.toLowerCase(Locale.ROOT);
+                    if (!taught.contains(lower)) {
+                        out.add(Finding.warning(DOMAIN, TAKE_TRACK_NOT_TAUGHT, "Takes names the track '" + track
+                                + "', which this trainer's own Tracks does not list, so its page offers no respec "
+                                + "or service of it", id));
+                    }
+                    if (standing) {
+                        takers.computeIfAbsent(from + "/" + lower, k -> new ArrayList<>()).add(id);
+                    }
+                }
+            }
+        }
+        takers.forEach((slot, ids) -> {
+            if (ids.size() > 1) {
+                out.add(Finding.warning(DOMAIN, TAKE_TWO_TAKERS, ids.size() + " standing trainers (" + String.join(", ",
+                        ids) + ") take '" + slot + "' over (trainer/track): only the first read teaches it", ids.get(0)));
+            }
+        });
         byCharacter.forEach((npc, ids) -> {
             if (ids.size() > 1) {
                 for (String id : ids) {

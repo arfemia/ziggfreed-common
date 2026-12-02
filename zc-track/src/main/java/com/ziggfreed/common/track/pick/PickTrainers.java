@@ -45,6 +45,24 @@ public final class PickTrainers {
         Message name(@Nonnull String placementId);
     }
 
+    /**
+     * Which trainer stands in for another on one track: the seam that lets a trainer take a track over from the
+     * trainer a pick's {@code Where} names, while it stands and teaches.
+     */
+    @FunctionalInterface
+    public interface Succession {
+
+        /**
+         * The placement (lower-cased) standing in for {@code placementId} on {@code trackId} (lower-cased) now, or
+         * null when none does. Any thread; never slow.
+         */
+        @Nullable
+        String standingIn(@Nonnull String placementId, @Nonnull String trackId);
+    }
+
+    /** Unfilled, nobody takes anything over: every pick stays with the trainers its {@code Where} names. */
+    private static volatile Succession succession;
+
     /** The answer a track alone gives: every placement a pick names teaches. */
     private static final Teaching EVERY = id -> true;
 
@@ -62,6 +80,11 @@ public final class PickTrainers {
     /** Answer which placements teach with {@code answer}; null puts back the default, every named placement. */
     public static void install(@Nullable Teaching answer) {
         teaching = answer == null ? EVERY : answer;
+    }
+
+    /** Answer which trainer stands in for another on a track with {@code answer}; null puts back the default, none. */
+    public static void installSuccession(@Nullable Succession answer) {
+        succession = answer;
     }
 
     /**
@@ -117,7 +140,42 @@ public final class PickTrainers {
      */
     @Nonnull
     public static List<String> of(@Nonnull TrackPickAsset pick) {
-        return teachingAmong(pick.placements());
+        return teachingAmong(named(pick));
+    }
+
+    /**
+     * The trainers {@code pick}'s {@code Where} names, each one a standing trainer has taken over for the pick's track
+     * replaced by that trainer ({@link Succession}), lower-cased, once each, in authored order: what a trainer's page
+     * lists, before the question of which of them teach now ({@link #of}). A trainer taken over for the track
+     * teaches nothing of it; unfilled, every named trainer stays as authored.
+     */
+    @Nonnull
+    public static List<String> named(@Nonnull TrackPickAsset pick) {
+        List<String> authored = pick.placements();
+        Succession answer = succession;
+        String track = pick.trackId();
+        if (authored.isEmpty() || answer == null || track == null || track.isBlank()) {
+            return authored;
+        }
+        List<String> out = new ArrayList<>(authored.size());
+        for (String placement : authored) {
+            String standing = null;
+            try {
+                standing = answer.standingIn(placement, track.trim().toLowerCase(Locale.ROOT));
+            } catch (Throwable t) {
+                SafeLog.fine("[track] could not read whether a trainer was taken over: " + t.getMessage());
+            }
+            String named = standing == null || standing.isBlank() ? placement : standing.trim().toLowerCase(Locale.ROOT);
+            if (!out.contains(named)) {
+                out.add(named);
+            }
+        }
+        return List.copyOf(out);
+    }
+
+    /** Is {@code placementId} one of the trainers {@code pick} is taught by ({@link #named}), standing or not? */
+    public static boolean namesAt(@Nonnull TrackPickAsset pick, @Nonnull String placementId) {
+        return named(pick).contains(placementId.trim().toLowerCase(Locale.ROOT));
     }
 
     /**

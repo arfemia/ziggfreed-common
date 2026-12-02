@@ -125,6 +125,7 @@ class ShippedOwnerFormsTest {
         BOUND.put("Weak_Spots", WeakSpotSettingsConfig.BINDING);
         BOUND.put("Gather_Shapes", GatherShapeOwnerLayers.BINDING);
         BOUND.put("Gather_Rules", GatherRulesConfig.BINDING);
+        BOUND.put("Npc_Trainer_Takes", NpcPlacementOwnerForm.BINDING);
     }
 
     private static final Path FORMS = Path.of("src", "main", "resources", "Server", "ZiggfreedCommon", "OwnerForms");

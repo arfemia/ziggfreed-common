@@ -7,6 +7,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.hypixel.hytale.server.core.Message;
+import com.ziggfreed.common.giver.GiverSuccession;
 import com.ziggfreed.common.spawn.SpawnPlaceNames;
 import com.ziggfreed.common.spawn.SpawnPlaces;
 import com.ziggfreed.common.text.ContentTextAsset;
@@ -77,16 +78,24 @@ public final class ContentArgs {
 
     /** What starts an argument that reads as when creatures appear; the roles are named as {@link #FOUND} names them. */
     public static final String WHEN = "@when:";
+     * What starts an argument that reads as a character's name, after whoever stands in for them:
+     * {@code "@giver:yourmod_guide/mining"} is the name of the character giving what that character
+     * authored for that subject now ({@link GiverSuccession}), plain {@code "@giver:yourmod_guide"} the
+     * character's own name. Nested as a {@link Message}; it follows who stands, so it is {@link #isLive}.
+     */
+    public static final String GIVER = "@giver:";
 
     private ContentArgs() {
     }
 
     /**
      * Whether {@code arg} reads the live world, so a surface that keeps its arguments should ask again on every use
-     * rather than freeze the answer at the moment its content loaded (spawn assets load and reload on their own).
+     * rather than freeze the answer at the moment its content loaded (spawn assets load and reload on their own, and
+     * a character standing in for another comes and goes).
      */
     public static boolean isLive(@Nullable String arg) {
         return arg != null && (arg.startsWith(FOUND) || arg.startsWith(WHEN));
+        return arg != null && (arg.startsWith(FOUND) || arg.startsWith(GIVER));
     }
 
     /**
@@ -133,7 +142,21 @@ public final class ContentArgs {
         if (arg.startsWith(NUM) && arg.length() > NUM.length()) {
             return number(arg.substring(NUM.length()).trim());
         }
+        if (arg.startsWith(GIVER) && arg.length() > GIVER.length()) {
+            return giver(arg.substring(GIVER.length()).trim());
+        }
         return null;
+    }
+
+    /** {@code <npc id>[/<subject>]} as the name of whoever gives it now. */
+    @Nonnull
+    private static Message giver(@Nonnull String word) {
+        int slash = word.indexOf('/');
+        String authored = slash < 0 ? word : word.substring(0, slash).trim();
+        String subject = slash < 0 ? null : word.substring(slash + 1).trim();
+        String id = GiverSuccession.resolve(authored, subject);
+        Message name = GiverSuccession.nameOf(id);
+        return name != null ? name : ContentKeys.tr("npcs." + id + ".name");
     }
 
     /**

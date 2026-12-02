@@ -76,11 +76,20 @@ public final class OwnerLifts {
      * write, the groups of {@code emptyGroups} (dotted paths inside an entry, deepest first) the write touched and left
      * empty ({@link JsonOverrideWriter#pruneEmptyGroups}), so a Reset never leaves an empty group standing over the
      * pack's.
+        return keyedStore(id, file, store, codec, reload, lifts, entries -> entries);
+    }
+
+    /**
+     * {@link #keyedStore(String, Supplier, OwnerEntryStore, Codec, Runnable, List)} whose entry writer is wrapped by
+     * {@code wrapEntries} after the lifts are in place (a store that must do more after each write, such as tidy a group
+     * a Reset left empty, wraps the lowered writer rather than replacing it).
      */
     @Nonnull
     public static <T> OwnerFileBinding keyedStore(@Nonnull String id, @Nonnull Supplier<Path> file,
             @Nonnull OwnerEntryStore<T> store, @Nonnull Codec<T> codec, @Nonnull Runnable reload,
             @Nonnull List<OwnerLift> lifts, @Nonnull List<String> emptyGroups) {
+            @Nonnull List<OwnerLift> lifts,
+            @Nonnull java.util.function.UnaryOperator<OwnerFileBinding.Entries> wrapEntries) {
         OwnerFileBinding.Builder builder = OwnerFileBinding.builder(id, file).reload(reload);
         OwnerFileBinding.Entries plain = OwnerFileBinding.entriesOf(store, codec);
         if (lifts.isEmpty() && emptyGroups.isEmpty()) {
@@ -99,7 +108,7 @@ public final class OwnerLifts {
                     liftAll(held, below);
                     return javaValue(elementAt(below, path));
                 })
-                .entries(new OwnerFileBinding.Entries() {
+                .entries(wrapEntries.apply(new OwnerFileBinding.Entries() {
                     @Override
                     @Nonnull
                     public List<String> ids() {
@@ -152,7 +161,7 @@ public final class OwnerLifts {
                     public boolean remove(@Nonnull Path path, @Nonnull String entryId) {
                         return plain.remove(path, entryId);
                     }
-                })
+                }))
                 .view(root -> {
                     for (Map.Entry<String, JsonElement> entry : root.entrySet()) {
                         if (!OwnerFiles.isReservedKey(entry.getKey()) && entry.getValue().isJsonObject()) {

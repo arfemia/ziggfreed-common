@@ -10,6 +10,7 @@ import java.util.function.BooleanSupplier;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import com.ziggfreed.common.giver.GiverSuccession;
 import com.ziggfreed.common.loot.reward.RewardSpec;
 import com.ziggfreed.common.progress.ContentText;
 import com.ziggfreed.common.progress.ObjectiveDef;
@@ -267,6 +268,7 @@ public final class Quest {
     @Nullable private final GateSpec requires;
     private final ContentText text;
     @Nullable private final String npcViewId;
+    @Nullable private final String npcSubject;
     private final int listOrder;
     @Nullable private final String category;
     @Nullable private final String icon;
@@ -293,6 +295,7 @@ public final class Quest {
         this.requires = b.requires;
         this.text = b.text;
         this.npcViewId = b.npcViewId;
+        this.npcSubject = b.npcSubject;
         this.listOrder = b.listOrder;
         this.category = b.category;
         this.icon = b.icon;
@@ -327,6 +330,7 @@ public final class Quest {
                 .requires(requires)
                 .text(text)
                 .npcViewId(npcViewId)
+                .npcSubject(npcSubject)
                 .listOrder(listOrder)
                 .category(category)
                 .icon(icon)
@@ -367,6 +371,7 @@ public final class Quest {
                 .requires(requires)
                 .text(text)
                 .npcViewId(npcViewId)
+                .npcSubject(npcSubject)
                 .listOrder(listOrder)
                 .category(category)
                 .icon(icon)
@@ -554,8 +559,18 @@ public final class Quest {
      */
     @Nullable
     public String npcViewId() {
+        return GiverSuccession.resolve(npcViewId, npcSubject);
+    }
+
+    /**
+     * The character the quest's file names as its giver, whoever stands in for them now ({@link #npcViewId} answers
+     * that): for an audit asking what content binds an id, never for a surface that shows or offers the quest.
+     */
+    @Nullable
+    public String authoredNpcViewId() {
         return npcViewId;
     }
+
 
     /**
      * Where this quest reads among the others a listing shows, lower first; {@code 0} for content
@@ -717,6 +732,7 @@ public final class Quest {
         @Nullable private GateSpec requires;
         private ContentText text = ContentText.EMPTY;
         @Nullable private String npcViewId;
+        @Nullable private String npcSubject;
         private int listOrder;
         @Nullable private String category;
         @Nullable private String icon;
@@ -948,6 +964,16 @@ public final class Quest {
         @Nonnull
         public Builder npcViewId(@Nullable String npcViewId) {
             this.npcViewId = npcViewId == null || npcViewId.isBlank() ? null : npcViewId.trim();
+            return this;
+        }
+
+        /**
+         * What this quest is about (a track id), so a character standing in for its giver on that subject gives it
+         * instead ({@link GiverSuccession}); null (the default) leaves the authored giver the giver.
+         */
+        @Nonnull
+        public Builder npcSubject(@Nullable String npcSubject) {
+            this.npcSubject = npcSubject == null || npcSubject.isBlank() ? null : npcSubject.trim();
             return this;
         }
 

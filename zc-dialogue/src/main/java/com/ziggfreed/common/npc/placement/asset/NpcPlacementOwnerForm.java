@@ -14,6 +14,7 @@ import com.hypixel.hytale.server.core.universe.Universe;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.ziggfreed.common.npc.placement.runtime.NpcPlacementReconciler;
 import com.ziggfreed.common.owner.OwnerFileBinding;
+import com.ziggfreed.common.owner.OwnerLifts;
 import com.ziggfreed.common.util.JsonOverrideWriter;
 import com.ziggfreed.common.util.SafeLog;
 
@@ -42,58 +43,66 @@ public final class NpcPlacementOwnerForm {
      */
     static final List<String> EMPTY_GROUPS = List.of("Trainer");
 
-    /** The binding of {@code npc-placements.json}, edited one placement at a time. */
+    /**
+     * The binding of {@code npc-placements.json}, edited one placement at a time, with a trainer's {@code Takes} lifted
+     * to one list of {@code Trainer=Track} words ({@link TakeLift}).
+     */
     @Nonnull
     public static OwnerFileBinding binding() {
         NpcPlacementConfig config = NpcPlacementConfig.getInstance();
-        OwnerFileBinding.Entries plain = OwnerFileBinding.entriesOf(config, NpcPlacementAsset.CODEC);
-        return OwnerFileBinding.builder(BINDING, () -> NpcPlacementOverrides.getInstance().getFile())
-                .below(OwnerFileBinding.belowFrom(config, NpcPlacementAsset.CODEC))
-                .entries(new OwnerFileBinding.Entries() {
+        return OwnerLifts.keyedStore(BINDING, () -> NpcPlacementOverrides.getInstance().getFile(), config,
+                NpcPlacementAsset.CODEC, () -> {
+                    NpcPlacementOverrides overrides = NpcPlacementOverrides.getInstance();
+                    overrides.load();
+                    overrides.applyOwnerLayer();
+                    sweepEveryWorld();
+                }, List.of(TakeLift.lift()), written -> new OwnerFileBinding.Entries() {
                     @Override
                     @Nonnull
                     public List<String> ids() {
-                        return plain.ids();
+                        return written.ids();
                     }
 
                     @Override
                     public boolean hasBelow(@Nonnull String id) {
-                        return plain.hasBelow(id);
+                        return written.hasBelow(id);
                     }
 
                     @Override
                     @Nullable
                     public BsonDocument resolved(@Nonnull String id) {
-                        return plain.resolved(id);
+                        return written.resolved(id);
                     }
 
                     @Override
                     public boolean accepts(@Nullable String id) {
-                        return plain.accepts(id);
+                        return written.accepts(id);
                     }
 
                     @Override
                     public boolean put(@Nonnull Path file, @Nonnull String id, @Nonnull Map<String, Object> leaves) {
-                        if (!plain.put(file, id, leaves)) {
+                        if (!written.put(file, id, leaves)) {
                             return false;
                         }
                         JsonOverrideWriter.pruneEmptyGroups(file, id,
-                                JsonOverrideWriter.touchedGroups(EMPTY_GROUPS, leaves.keySet()));
+                                JsonOverrideWriter.touchedGroups(EMPTY_GROUPS, touched(leaves)));
                         return true;
                     }
 
                     @Override
                     public boolean remove(@Nonnull Path file, @Nonnull String id) {
-                        return plain.remove(file, id);
+                        return written.remove(file, id);
                     }
-                })
-                .reload(() -> {
-                    NpcPlacementOverrides overrides = NpcPlacementOverrides.getInstance();
-                    overrides.load();
-                    overrides.applyOwnerLayer();
-                    sweepEveryWorld();
-                })
-                .build();
+                });
+    }
+
+    /** The leaves a write touched as the file spells them: the lifted takes list is the Trainer group's own leaf. */
+    private static java.util.Set<String> touched(Map<String, Object> leaves) {
+        java.util.Set<String> out = new java.util.LinkedHashSet<>(leaves.keySet());
+        if (out.remove(TakeLift.TAKE_LIST)) {
+            out.add("Trainer.Takes");
+        }
+        return out;
     }
 
     /** A forced sweep of every live world, as the placement router asks after a write of this file. Never throws. */

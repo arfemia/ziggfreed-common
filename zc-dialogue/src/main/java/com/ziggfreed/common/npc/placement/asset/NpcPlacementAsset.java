@@ -1526,8 +1526,17 @@ public final class NpcPlacementAsset
         @Nullable protected String[] categories;
         @Nullable protected PageSection[] sections;
         @Nullable protected Double reach;
+        @Nullable protected Take[] takes;
 
         public static final BuilderCodec<Trainer> CODEC = BuilderCodec.builder(Trainer.class, Trainer::new)
+                .appendInherited(new KeyedCodec<>("Takes", new ArrayCodec<>(Take.CODEC, Take[]::new), false),
+                        (o, v) -> o.takes = v, o -> o.takes, (o, p) -> o.takes = p.takes)
+                .documentation("Tracks this trainer takes over from another trainer while it stands and teaches: "
+                        + "each entry names the placement whose trainer it replaces (From) and the tracks "
+                        + "(Tracks). While this trainer teaches, every lesson, quest and line that named the From "
+                        + "trainer for one of those tracks names this trainer instead, and the From trainer stops "
+                        + "teaching them. Switch this trainer off (or let its Requires refuse it) and the From "
+                        + "trainer teaches them again. Authoring this replaces the parent's whole list.").add()
                 .appendInherited(new KeyedCodec<>("Tracks", Codec.STRING_ARRAY, false),
                         (o, v) -> o.tracks = v, o -> o.tracks, (o, p) -> o.tracks = p.tracks)
                 .documentation("The tracks this trainer teaches, by id: its page offers a respec of each, and any "
@@ -1577,6 +1586,21 @@ public final class NpcPlacementAsset
             return ids(categories);
         }
 
+        /** The takeovers as authored, in order (an entry naming no trainer or no track left out). */
+        @Nonnull
+        public List<Take> takes() {
+            if (takes == null) {
+                return List.of();
+            }
+            List<Take> out = new ArrayList<>();
+            for (Take take : takes) {
+                if (take != null && take.from() != null && !take.tracks().isEmpty()) {
+                    out.add(take);
+                }
+            }
+            return List.copyOf(out);
+        }
+
         /** How near, in blocks, a player must stand to learn or buy: {@link #DEFAULT_REACH} unwritten; 0 for anywhere. */
         public double reach() {
             if (reach == null) {
@@ -1617,6 +1641,37 @@ public final class NpcPlacementAsset
                 }
             }
             return List.copyOf(out.values());
+        }
+
+        /** One entry of {@code Takes}: the trainer replaced, and the tracks it is replaced for. */
+        public static final class Take {
+
+            @Nullable protected String from;
+            @Nullable protected String[] tracks;
+
+            public static final BuilderCodec<Take> CODEC = BuilderCodec.builder(Take.class, Take::new)
+                    .appendInherited(new KeyedCodec<>("From", Codec.STRING, false),
+                            (o, v) -> o.from = v, o -> o.from, (o, p) -> o.from = p.from)
+                    .documentation("The placement id of the trainer this one replaces for the tracks below.").add()
+                    .appendInherited(new KeyedCodec<>("Tracks", Codec.STRING_ARRAY, false),
+                            (o, v) -> o.tracks = v, o -> o.tracks, (o, p) -> o.tracks = p.tracks)
+                    .documentation("The tracks, by id, this trainer teaches in the From trainer's place.").add()
+                    .build();
+
+            public Take() {
+            }
+
+            /** The replaced trainer's placement id as written, or null when none. */
+            @Nullable
+            public String from() {
+                return from == null || from.isBlank() ? null : from.trim();
+            }
+
+            /** The track ids as written, trimmed, blanks left out. */
+            @Nonnull
+            public List<String> tracks() {
+                return ids(tracks);
+            }
         }
     }
 

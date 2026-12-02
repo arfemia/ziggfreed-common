@@ -613,6 +613,19 @@ class QuestAssetCodecTest {
         }
 
         @Test
+        void aSubjectDecodesAndIsDroppedWhereTheGiverIsBoundAtLoad() throws Exception {
+            QuestAsset kept = decodeRoot("""
+                    { "Npc": { "ViewId": "guide", "Subject": "Mining" } }
+                    """, "q");
+            assertEquals("Mining", kept.getNpc().getSubject());
+
+            Quest bound = decodeRoot("""
+                    { "Npc": { "ViewId": "guide", "Subject": "Mining", "TurnInId": "giver" } }
+                    """, "q2").toDefinition(null).quest();
+            assertEquals("guide", bound.npcViewId(), "the authored giver stays where the hand-in is bound to it");
+        }
+
+        @Test
         void aStepWithNoHandInPlaceFallsBackToTheQuestsOwn() throws Exception {
             Quest quest = decodeRoot("""
                     { "Npc": { "ViewId": "guide", "TurnInId": "giver" },
