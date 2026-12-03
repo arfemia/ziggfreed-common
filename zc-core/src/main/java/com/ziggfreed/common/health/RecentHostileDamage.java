@@ -9,6 +9,8 @@ import javax.annotation.Nullable;
 
 import com.hypixel.hytale.component.ComponentAccessor;
 import com.hypixel.hytale.component.Ref;
+import com.hypixel.hytale.component.Store;
+import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.core.event.events.player.PlayerDisconnectEvent;
 import com.hypixel.hytale.server.core.event.events.player.RemovedPlayerFromWorldEvent;
 import com.hypixel.hytale.server.core.modules.entity.damage.Damage;
@@ -33,6 +35,10 @@ import com.ziggfreed.common.util.SafeLog;
  * ({@link HostileDamagePool#MAX_ENTRIES} entries each) and pruned as it fades, and forgotten when the player leaves
  * the server or their world, or dies. Works on a server running the library alone; a consumer only reads it.
  *
+ * <p>A creature that acts for a player (a pet, a summon, a tamed animal) keeps a pool the same way under its own id
+ * ({@link HostileDamageSystems.CreatureTaken}), so a heal given to it is credited only for what a hostile creature took
+ * off it, never for a hit its owner or any player dealt it, a fall or fire; a faded pool is swept away as others land.
+ *
  * <p>World thread: a player's pool is filled and drawn on their own world's thread; the map is concurrent so a
  * departure on another thread can forget it.
  */
@@ -42,6 +48,9 @@ public final class RecentHostileDamage {
     public static final long WINDOW_MS = HostileDamagePool.WINDOW_MS;
 
     private static final Map<UUID, HostileDamagePool> POOLS = new ConcurrentHashMap<>();
+
+    /** When the faded pools were last swept, in epoch millis. */
+    private static volatile long lastSweep;
 
     private RecentHostileDamage() {
     }
@@ -55,6 +64,7 @@ public final class RecentHostileDamage {
      */
     public static void landed(@Nonnull UUID player, double missingBefore, double creatureDamage) {
         long now = System.currentTimeMillis();
+        sweep(now);
         HostileDamagePool pool = POOLS.get(player);
         if (pool != null) {
             pool.clampTo(missingBefore, now);
@@ -64,6 +74,19 @@ public final class RecentHostileDamage {
         } else if (pool != null && pool.isEmpty(now)) {
             POOLS.remove(player, pool);
         }
+    }
+
+    /**
+     * Drop every pool that has faded, at most once a {@link #WINDOW_MS} window: a pet's pool is never forgotten by a
+     * departure (a creature does not leave the server), so one that died or wandered off goes here.
+     */
+    private static void sweep(long now) {
+        long last = lastSweep;
+        if (now - last < WINDOW_MS) {
+            return;
+        }
+        lastSweep = now;
+        POOLS.entrySet().removeIf(entry -> entry.getValue().isEmpty(now));
     }
 
     /** Does {@code player} hold a pool now (a hit on them that a creature did not deal still has one to hold back)? */
@@ -112,6 +135,29 @@ public final class RecentHostileDamage {
             POOLS.remove(player, pool);
         }
         return drawn;
+    }
+
+    /**
+     * A heal restoring {@code restored} lands on {@code creature}, a creature (a pet, a summon, a tamed animal), before
+     * its health moves: what of it the hostile creatures' hits on it in the last ten seconds credit, drawn down as
+     * {@link #draw} does, held to the health it is missing now; 0 for one with no such hit, and when it cannot be read.
+     * What a heal given to a creature must find before anything pays on it (R788). World thread; never throws.
+     */
+    public static double drawOnCreature(@Nonnull Store<EntityStore> store, @Nullable Ref<EntityStore> creature,
+            double restored) {
+        try {
+            if (creature == null || !creature.isValid()) {
+                return 0.0;
+            }
+            UUIDComponent id = store.getComponent(creature, UUIDComponent.getComponentType());
+            if (id == null || !holds(id.getUuid())) {
+                return 0.0;
+            }
+            double missing = HealthUtil.max(store, creature) - HealthUtil.current(store, creature);
+            return draw(id.getUuid(), restored, Math.max(0.0, missing));
+        } catch (Throwable t) {
+            return 0.0;
+        }
     }
 
     /** Forget {@code player}'s pool (they died, left their world or the server). */

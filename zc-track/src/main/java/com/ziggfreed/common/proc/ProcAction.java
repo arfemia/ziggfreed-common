@@ -1317,8 +1317,10 @@ public final class ProcAction {
                 .metadata(EditorSchema.defaultValue(false))
                 .documentation("True: the holder's friends and no one else: their allies (the party, else other "
                         + "players while PvP is off) and the creatures that act for the holder or for an ally "
-                        + "(companions, summons, tamed animals). A wild animal, a stranger's pet and an enemy "
-                        + "player stay out. Stands in place of foes. False when unauthored.").add()
+                        + "(companions, summons, tamed animals). A wild animal, an enemy player and the pet of a "
+                        + "player who is no ally stay out: with PvP on, one outside the party; with PvP off every "
+                        + "player is an ally, so every player's pet is in. Stands in place of foes. False when "
+                        + "unauthored.").add()
                 .appendInherited(new KeyedCodec<>("NearestFirst", Codec.BOOLEAN, false),
                         (o, v) -> o.nearestFirst = v, o -> o.nearestFirst, (o, p) -> o.nearestFirst = p.nearestFirst)
                 .metadata(EditorSchema.defaultValue(false))

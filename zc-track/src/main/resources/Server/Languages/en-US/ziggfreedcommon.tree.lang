@@ -119,6 +119,9 @@ need.before = {0} first
 need.points = {0, number} {0, plural, one {point} other {points}} to spend
 need.points.from = {0, number} {0, plural, one {point} other {points}} from {1}
 need.other = Something else it asks for
+# Under a talent nobody on this server can take (the server lacks what it needs): its points count toward the rows
+# above it, as if taken.
+need.counts_above = Nobody here can take it, so its points count toward the rows above it
 need.free = Free to take
 tag.taken = Taken
 tag.this = This one

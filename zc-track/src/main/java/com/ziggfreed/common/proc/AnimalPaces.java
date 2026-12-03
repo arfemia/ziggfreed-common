@@ -38,6 +38,9 @@ import com.ziggfreed.common.util.SafeLog;
  * running (after a restart, a creature that just came near, or one nobody looked at for a few passes) is only noted,
  * so none is shortened twice and none on what changed while nobody looked.
  *
+ * <p>A produce wait newly set is also a lay just made, which {@link AnimalYields} may pay once more; the pass runs while
+ * either kind of source is registered.
+ *
  * <p>With no source registered nothing is read (one list read a player), so a server running the library alone pays
  * nothing for it. The waits noted are transient and single-process. World thread.
  */
@@ -99,7 +102,7 @@ public final class AnimalPaces {
 
     /** The holder pass for the player {@code holder}: their creatures' newly set waits, paced. World thread. */
     static void check(@Nonnull Store<EntityStore> store, @Nonnull Ref<EntityStore> holder, long nanos) {
-        if (SOURCES.isEmpty()) {
+        if (SOURCES.isEmpty() && !AnimalYields.any()) {
             return;
         }
         Long next = NEXT.get(holder);
@@ -149,6 +152,11 @@ public final class AnimalPaces {
         Instant before = seen.put(name, ends);
         if (!steady || before == null || ends == UNSET || ends.equals(before) || !ends.isAfter(now)) {
             return;
+        }
+        if (PRODUCE_ALARM.equals(name) && before != UNSET && !before.isAfter(now)) {
+            // A produce wait set again after the last one ran out is a lay just made: it may pay once more. One set
+            // from unset is the game starting the wait on a creature that just came into the world, no lay.
+            AnimalYields.laid(store, owner, creature);
         }
         double percent = percentSooner(store, owner, creature);
         if (!(percent > 0.0)) {

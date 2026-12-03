@@ -717,8 +717,9 @@ public final class ProcAsset implements JsonAssetWithMap<String, DefaultAssetMap
                 .append(new KeyedCodec<>("Friends", Codec.BOOLEAN, false), (o, v) -> o.friends = v, o -> o.friends)
                 .metadata(EditorSchema.defaultValue(false))
                 .documentation("True: a hit on a creature that acts for the holder or for one of their allies (a "
-                        + "pet or summon of theirs or their party's; a stranger's never) counts, by the library's "
-                        + "one friendly-creature rule. False when unauthored.").add()
+                        + "pet or summon of theirs or their allies'; never one whose owner is no ally, with PvP on a "
+                        + "player outside the party, while with PvP off every player is an ally) counts, by the "
+                        + "library's one friendly-creature rule. False when unauthored.").add()
                 .build();
 
         public AllyKinds() {

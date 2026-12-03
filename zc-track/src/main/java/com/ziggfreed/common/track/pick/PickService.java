@@ -34,6 +34,7 @@ import com.ziggfreed.common.progress.gate.GateEpochs;
 import com.ziggfreed.common.progress.gate.GateQuery;
 import com.ziggfreed.common.progress.gate.GateRefusal;
 import com.ziggfreed.common.progress.gate.GateSpec;
+import com.ziggfreed.common.progress.gate.ServerWideGates;
 import com.ziggfreed.common.progress.gate.StoreGates;
 import com.ziggfreed.common.track.PickState;
 import com.ziggfreed.common.track.TrackDef;
@@ -409,13 +410,34 @@ public final class PickService {
     }
 
     /**
-     * The points {@code player} has spent in the branch {@code branch} of {@code trackId}'s tree (what a row's
-     * {@code ziggfreedcommon:track_branch_spent} gate reads); 0 when not live.
+     * The points {@code player} counts as spent in the branch {@code branch} of {@code trackId}'s tree (what a row's
+     * {@code ziggfreedcommon:track_branch_spent} gate reads: a node shut for everyone counted taken,
+     * {@link TrackPicks#branchSpent(Collection, PickState, String, Predicate)}); 0 when not live.
      */
     public static int branchSpent(@Nonnull UUID player, @Nullable String trackId, @Nullable String branch) {
         TrackReading reading = trackId == null ? null : TrackService.read(TrackKey.player(player, trackId));
+        Ref<EntityStore> ref = PlayerAccess.liveRef(player);
         return reading == null ? 0
-                : TrackPicks.branchSpent(TrackPicks.onTrack(reading.def().id()), reading.record().picks(), branch);
+                : TrackPicks.branchSpent(TrackPicks.onTrack(reading.def().id()), reading.record().picks(), branch,
+                        shutForEveryone(ref == null ? null : queryOf(ref)));
+    }
+
+    /**
+     * Is {@code pick} shut for every player on this server by its own {@code Requires}, whatever they do: the part of
+     * it that reads the same for everyone (a feature the server lacks, a mod not installed: zc-core's
+     * {@code ServerWideGates}) is unmet for {@code query}? Such a pick shows locked with its reason, takes no points,
+     * a walk passes it over, and its branch counts it as taken for the rows above it ({@link #branchSpent}). A pick
+     * shut only for the player's own reasons (a level, a quest, a task, branch points, an either-or) is never one.
+     * False without a query.
+     */
+    public static boolean shutForEveryone(@Nonnull TrackPicks.PickDef pick, @Nullable GateQuery query) {
+        return query != null && ServerWideGates.shuts(pick.asset().liveRequires(), query);
+    }
+
+    /** {@link #shutForEveryone(TrackPicks.PickDef, GateQuery)} for one question, the predicate a branch reading takes. */
+    @Nonnull
+    public static Predicate<TrackPicks.PickDef> shutForEveryone(@Nullable GateQuery query) {
+        return query == null ? pick -> false : pick -> shutForEveryone(pick, query);
     }
 
     /**

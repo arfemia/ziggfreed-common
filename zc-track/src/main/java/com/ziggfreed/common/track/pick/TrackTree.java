@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.UUID;
+import java.util.function.Predicate;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -54,14 +55,17 @@ public final class TrackTree {
      * of its other faces the player holds (on this track or another, read off that track's record as a take's own
      * check reads it), the trainers that teach it now (a pick in a branch that is learned at a trainer, not here:
      * empty for one taken on this page), whether it is switched off on this server ({@code off}: a node shipped
-     * off in its own file, shown in its place and never taken) and, for one its own Requires shuts
-     * ({@link Status#LOCKED}), what of it is unmet ({@code lockedBy}, {@link PickService#lockedBy}; empty otherwise).
+     * off in its own file, shown in its place and never taken), for one its own Requires shuts
+     * ({@link Status#LOCKED}), what of it is unmet ({@code lockedBy}, {@link PickService#lockedBy}; empty otherwise),
+     * and whether its branch counts it as taken for the rows above it ({@code shutForEveryone}: no player on this
+     * server can take it, {@link PickService#shutForEveryone}, nor any other face of its choice,
+     * {@link TrackPicks#countsAsTaken}).
      */
     public record Node(@Nonnull String pickId, @Nullable String branch, int gate, int opensAt, int taken, int ranks,
                        int cost, @Nullable String costTrack, @Nonnull List<String> faces,
                        @Nonnull List<String> prerequisites, @Nonnull List<String> missing, @Nonnull Status status,
                        @Nonnull List<String> heldFaces, @Nonnull List<String> trainers, boolean off,
-                       @Nonnull List<GateRefusal> lockedBy) {
+                       @Nonnull List<GateRefusal> lockedBy, boolean shutForEveryone) {
 
         public Node {
             faces = List.copyOf(faces);
@@ -70,6 +74,16 @@ public final class TrackTree {
             heldFaces = List.copyOf(heldFaces);
             trainers = trainers == null ? List.of() : List.copyOf(trainers);
             lockedBy = lockedBy == null ? List.of() : List.copyOf(lockedBy);
+        }
+
+        /** A pick no player on this server is shut out of by the server itself. */
+        public Node(@Nonnull String pickId, @Nullable String branch, int gate, int opensAt, int taken, int ranks,
+                int cost, @Nullable String costTrack, @Nonnull List<String> faces,
+                @Nonnull List<String> prerequisites, @Nonnull List<String> missing, @Nonnull Status status,
+                @Nonnull List<String> heldFaces, @Nonnull List<String> trainers, boolean off,
+                @Nonnull List<GateRefusal> lockedBy) {
+            this(pickId, branch, gate, opensAt, taken, ranks, cost, costTrack, faces, prerequisites, missing, status,
+                    heldFaces, trainers, off, lockedBy, false);
         }
 
         /** A pick with nothing of its own Requires to explain. */
@@ -242,6 +256,8 @@ public final class TrackTree {
         int spent = spentOn(player, def.id(), records);
 
         List<TrackPicks.PickDef> onTrack = TrackPicks.onTrack(def.id());
+        // What a branch counts as taken (a node no player here can take), as its rows' gates and the panel read it.
+        Predicate<TrackPicks.PickDef> shut = PickService.shutForEveryone(query);
         Map<String, List<Node>> byBranch = new LinkedHashMap<>();
         for (Shown shown : shownOn(def.id(), onTrack)) {
             TrackPicks.PickDef pick = shown.pick();
@@ -259,7 +275,8 @@ public final class TrackTree {
                     pick.asset().costPoints() > 0 ? TrackKey.normalize(pick.asset().costTrack()) : null,
                     pick.otherFaces(), pick.asset().prerequisites(), missing, status,
                     heldFaces(player, pick, state, records), shown.trainers(), shown.off(),
-                    status == Status.LOCKED ? PickService.lockedBy(pick, query) : List.of());
+                    status == Status.LOCKED ? PickService.lockedBy(pick, query) : List.of(),
+                    status == Status.LOCKED && TrackPicks.countsAsTaken(pick, onTrack, shut));
             byBranch.computeIfAbsent(branch == null ? "" : branch, k -> new ArrayList<>()).add(node);
         }
         List<Branch> branches = new ArrayList<>();
@@ -268,7 +285,7 @@ public final class TrackTree {
             branches.add(branch(null, 0, root));
         }
         for (String id : branchOrder(def.asset(), byBranch.keySet())) {
-            branches.add(branch(id, TrackPicks.branchSpent(onTrack, state, id), byBranch.get(id)));
+            branches.add(branch(id, TrackPicks.branchSpent(onTrack, state, id, shut), byBranch.get(id)));
         }
         return new View(def, level, earned, spent, Math.max(0, earned - spent), branches);
     }

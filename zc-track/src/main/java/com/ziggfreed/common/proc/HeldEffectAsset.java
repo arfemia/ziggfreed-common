@@ -238,7 +238,9 @@ public final class HeldEffectAsset implements JsonAssetWithMap<String, DefaultAs
                 .metadata(EditorSchema.defaultValue(false))
                 .documentation("True: the holder's friends and no one else: their allies and the creatures in reach "
                         + "that act for the holder or for an ally (companions, summons, tamed animals), never a wild "
-                        + "animal, a stranger's pet or an enemy player. False when unauthored.").add()
+                        + "animal, an enemy player or the pet of a player who is no ally (with PvP on, one outside the "
+                        + "party; with PvP off every player is an ally, so every player's pet is in). False when "
+                        + "unauthored.").add()
                 .appendInherited(new KeyedCodec<>("Share", new ArrayCodec<>(ShareRow.CODEC, ShareRow[]::new), false),
                         (o, v) -> o.share = v, o -> o.share, (o, p) -> o.share = p.share)
                 .documentation("Stats each one reached is given while it is reached (never the holder), worked out "

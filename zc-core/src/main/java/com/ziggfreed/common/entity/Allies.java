@@ -122,8 +122,9 @@ public final class Allies {
     /**
      * Does the creature at {@code creature} act for the player {@code player} or for one of their allies (a companion,
      * a summon, a tamed animal: {@link CreatureOwners#ownerOf}, the one owner read)? False for a creature nobody owns,
-     * a stranger's, an enemy player's, and when the owner cannot be read. The one "friendly creature" rule a
-     * reach that helps the party and its companions asks (a held effect's and a proc's {@code Friends}, a sweep's
+     * one whose owner is no ally ({@link #areAllies}: with PvP on, a player outside the party; with PvP off every player
+     * is one, so every player's creature is friendly), and when the owner cannot be read. The one "friendly creature"
+     * rule a reach that helps the party and its companions asks (a held effect's and a proc's {@code Friends}, a sweep's
      * friend filter). World thread; never throws.
      */
     public static boolean actsForFriend(@Nonnull ComponentAccessor<EntityStore> accessor, @Nonnull UUID player,

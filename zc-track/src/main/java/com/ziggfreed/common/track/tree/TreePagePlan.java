@@ -686,6 +686,10 @@ final class TreePagePlan {
         if (own != null) {
             lines.add(ticked(RefusalLines.line(own), false));
         }
+        if (node.shutForEveryone()) {
+            // Shut for everyone here: its branch counts it as taken, so the rows above it still open.
+            lines.add(DetailLine.of(Picture.NONE, TreeText.line("need.counts_above")));
+        }
         boolean lockHolds = false;
         for (TrackPageRead.LockLine lock : read.locksOf(node.pickId())) {
             lines.add(ticked(lock.line(), lock.met()));

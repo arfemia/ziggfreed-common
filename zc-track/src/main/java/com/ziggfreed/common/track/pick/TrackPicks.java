@@ -9,6 +9,7 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.function.Function;
@@ -606,22 +607,91 @@ public final class TrackPicks {
 
     /**
      * The points spent in the branch {@code branch} (any case) of one track's tree (pure): every pick of
-     * {@code onTrack} whose {@code Branch} names it, its cost once for each time it was paid on {@code state}. What
-     * {@code ziggfreedcommon:track_branch_spent} reads.
+     * {@code onTrack} whose {@code Branch} names it, its cost once for each time it was paid on {@code state}. A tree
+     * where no pick is shut for everyone; {@link #branchSpent(Collection, PickState, String, Predicate)} is the rule.
      */
     public static int branchSpent(@Nonnull Collection<PickDef> onTrack, @Nonnull PickState state,
             @Nullable String branch) {
+        return branchSpent(onTrack, state, branch, pick -> false);
+    }
+
+    /**
+     * The points the branch {@code branch} (any case) of one track's tree counts as spent (pure), what
+     * {@code ziggfreedcommon:track_branch_spent} reads and the tree page shows: every pick of {@code onTrack} whose
+     * {@code Branch} names it, its cost once for each time it was paid on {@code state}; and each node of the branch
+     * that {@code shutForEveryone} says no player on this server can take (its own {@code Requires} shut by the server
+     * itself: a feature the server lacks) counted as taken whole, as soon as its own row is open, its points counting
+     * toward every row above it. A node is a pick bought outright, or the faces of its row's own choice
+     * ({@code Node}, counted only when every face of it in the branch is shut, at its dearest face, since a player
+     * takes one); "taken whole" is its cost times its ranks, less what was already paid on it (a pick held from when
+     * the server could open it). Nodes are counted lowest row first, each only once the count so far reaches its row's
+     * gate ({@code track_branch_spent} on its own branch), so a shut node never opens its own row or one below it. A
+     * pick shut for the player's own reasons (a level, a task, an either-or) is never asked, so nothing moves on a
+     * tree where nothing is shut for everyone; a node with no rank limit is never counted.
+     */
+    public static int branchSpent(@Nonnull Collection<PickDef> onTrack, @Nonnull PickState state,
+            @Nullable String branch, @Nonnull Predicate<PickDef> shutForEveryone) {
         String wanted = TrackKey.normalize(branch);
         if (wanted.isEmpty()) {
             return 0;
         }
         long spent = 0L;
+        // A shut node: its row's gate, its full cost (the dearest face's) and what was paid on it.
+        Map<String, long[]> shut = new LinkedHashMap<>();
         for (PickDef pick : onTrack) {
-            if (wanted.equals(pick.asset().branch())) {
-                spent += (long) pick.asset().costPoints() * pick.paidTimes(state);
+            if (!wanted.equals(pick.asset().branch())) {
+                continue;
             }
+            long paid = (long) pick.asset().costPoints() * pick.paidTimes(state);
+            spent += paid;
+            if (!countsAsTaken(pick, onTrack, shutForEveryone)) {
+                continue;
+            }
+            String node = pick.asset().node();
+            long[] unit = shut.computeIfAbsent(node != null ? "node:" + node : "pick:" + pick.id(), k -> new long[3]);
+            unit[0] = Math.max(unit[0], TrackTree.rowGate(pick.asset(), pick.trackId()));
+            unit[1] = Math.max(unit[1], (long) pick.asset().costPoints() * pick.asset().repeatMax());
+            unit[2] += paid;
+        }
+        List<long[]> byRow = new ArrayList<>(shut.values());
+        byRow.sort((a, b) -> Long.compare(a[0], b[0]));
+        for (long[] unit : byRow) {
+            if (spent < unit[0]) {
+                break;
+            }
+            spent += Math.max(0L, unit[1] - unit[2]);
         }
         return (int) Math.min(Integer.MAX_VALUE, spent);
+    }
+
+    /**
+     * Does {@code pick} count as taken whole in its branch once its row is open
+     * ({@link #branchSpent(Collection, PickState, String, Predicate)}, the one rule; the tree page's panel line asks
+     * it too): a pick bought outright with a rank limit that {@code shutForEveryone} says no player on this server can
+     * take, and, as a face of its row's own choice ({@code Node}), every other face of that choice in its branch shut
+     * the same way (one open face leaves the choice to the player). Pure.
+     */
+    public static boolean countsAsTaken(@Nonnull PickDef pick, @Nonnull Collection<PickDef> onTrack,
+            @Nonnull Predicate<PickDef> shutForEveryone) {
+        if (pick.isChoice() || pick.asset().repeatMax() == Integer.MAX_VALUE || !shutForEveryone.test(pick)) {
+            return false;
+        }
+        String node = pick.asset().node();
+        if (node == null) {
+            return true;
+        }
+        String branch = pick.asset().branch();
+        for (PickDef other : onTrack) {
+            if (other == pick || !node.equals(other.asset().node())
+                    || !Objects.equals(branch, other.asset().branch())) {
+                continue;
+            }
+            if (other.isChoice() || other.asset().repeatMax() == Integer.MAX_VALUE
+                    || !shutForEveryone.test(other)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /** One group folded, or null when it names no level (reported). */

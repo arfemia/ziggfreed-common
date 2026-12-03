@@ -41,7 +41,7 @@ import com.hypixel.hytale.server.npc.util.Alarm;
  * the use down answers nothing, and a stack spent another way (thrown, eaten, broken) proves no feeding. Milking takes
  * the empty bucket from the hand as it sets the harvest wait, so a take with the harvest wait newly set is a harvest.
  * One use waits per player, the newest. Breeding the game has none of: a mod that keeps animals says it through the
- * seam.
+ * seam. A proven harvest is also handed to {@link AnimalYields}, which may pay it once more.
  */
 final class AnimalCares {
 
@@ -187,6 +187,7 @@ final class AnimalCares {
         if (harvested) {
             WAITING.remove(holder, used);
             Procs.animalCare(store, commandBuffer, holder, used.animal, AnimalCare.HARVEST);
+            AnimalYields.harvested(accessor, holder, used.animal, used.itemId);
             return;
         }
         used.took = true;
@@ -248,6 +249,9 @@ final class AnimalCares {
         }
         WAITING.remove(holder, used);
         Procs.animalCare(store, commandBuffer, holder, used.animal, care);
+        if (care == AnimalCare.HARVEST) {
+            AnimalYields.harvested(commandBuffer, holder, used.animal, used.itemId);
+        }
     }
 
     /**

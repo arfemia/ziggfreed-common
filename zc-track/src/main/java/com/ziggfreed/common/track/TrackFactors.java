@@ -56,8 +56,10 @@ import com.ziggfreed.common.track.stance.TrackStanceConfig;
  *   <li>{@value #STANCE_SLOTS} (Param {@code <Stance>}): how many of the stance's slots are open for the player, each
  *       row's {@code Requires} asked.</li>
  *   <li>{@value #BRANCH_SPENT} (Param {@code <Track>:<Branch>}): the points the player spent on that track's picks
- *       whose {@code Branch} names that branch, each pick's cost once per take (or slot made). What a tree's later
- *       row opens on (R736): {@code Min 5} for the second row.</li>
+ *       whose {@code Branch} names that branch, each pick's cost once per take (or slot made), and each node of it no
+ *       player on this server can take (its own Requires shut by the server itself, a feature it lacks) counted taken
+ *       whole once its own row is open ({@code TrackPicks.branchSpent}). What a tree's later row opens on (R736):
+ *       {@code Min 5} for the second row.</li>
  * </ul>
  * Null (fail closed) for an unknown, switched-off or curve-less track, an unknown tier, or no live player; a
  * usable track the player never touched reads level 1 (and 0 picks). {@value #LEVEL} and {@value #CLIMB} alone also
@@ -316,8 +318,9 @@ public final class TrackFactors {
     }
 
     /**
-     * The points the asking player spent in the branch {@code <Track>:<Branch>} names on that track's tree; null for
-     * no track (a branch no pick names reads 0).
+     * The points the asking player counts as spent in the branch {@code <Track>:<Branch>} names on that track's tree,
+     * a node no player on this server can take counted as taken for the rows above it
+     * ({@code PickService.shutForEveryone}); null for no track (a branch no pick names reads 0).
      */
     @Nullable
     static Double branchSpent(@Nonnull FactorContext ctx) {
@@ -327,7 +330,7 @@ public final class TrackFactors {
         }
         TrackReading reading = reading(ctx, parts[0]);
         return reading == null ? null : (double) TrackPicks.branchSpent(TrackPicks.onTrack(reading.def().id()),
-                reading.record().picks(), parts[1]);
+                reading.record().picks(), parts[1], PickService.shutForEveryone(GateQuery.of(ctx)));
     }
 
     /**

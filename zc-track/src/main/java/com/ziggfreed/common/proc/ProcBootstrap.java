@@ -2,6 +2,8 @@ package com.ziggfreed.common.proc;
 
 import javax.annotation.Nonnull;
 
+import com.hypixel.hytale.event.EventPriority;
+import com.hypixel.hytale.server.core.event.events.BootEvent;
 import com.hypixel.hytale.server.core.event.events.player.PlayerDisconnectEvent;
 import com.hypixel.hytale.server.core.plugin.JavaPlugin;
 import com.ziggfreed.common.damage.onhit.ZigCritEvent;
@@ -59,6 +61,8 @@ public final class ProcBootstrap {
         plugin.getEventRegistry().register(ZigGatherShapeDoneEvent.class, ProcMoments::onShapeDone);
         plugin.getEventRegistry().register(ZigFarmBlockReadyEvent.class, ProcMoments::onFarmBlockReady);
         plugin.getEventRegistry().register(ZigCreatureReleasedEvent.class, ProcMoments::onCreatureReleased);
+        // Once the roles are in: prove the read a harvest or lay that pays once more makes (nothing while no mod asks).
+        plugin.getEventRegistry().register(EventPriority.LATE, BootEvent.class, event -> LivestockRoles.onBoot());
         EffectLandings.register(EffectWatch.WATCHER);
         // The Held Effects screen (OwnerForms/Held_Effects.json) writes held-effects.json one effect at a time: each
         // Default read off the store under the owner's layer, each write through the store's own entry writer.

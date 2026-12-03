@@ -181,7 +181,8 @@ public final class Nearby {
      * {@link #hurtAlliesAround(ComponentAccessor, Ref, Vector3d, double, Condition[], Instant, int, boolean)}, and with
      * {@code friends} the hurt creatures that act for the holder or an ally of theirs ({@link #alliedOwnedAround}: a
      * pet, a summon) read in the same list: a hurt creature counts exactly as a hurt player does, by its share of
-     * health left and its distance, and one at full health is left out. A creature a stranger owns is never in it.
+     * health left and its distance, and one at full health is left out. A creature whose owner is no ally of the
+     * holder's (with PvP on, a player outside their party) is never in it; with PvP off every player's is.
      */
     @Nonnull
     public static List<Ref<EntityStore>> hurtAlliesAround(@Nonnull ComponentAccessor<EntityStore> accessor,
@@ -291,8 +292,9 @@ public final class Nearby {
      * party, else other players while PvP is off) within {@code radius} blocks of {@code center} that meet every one of
      * {@code conditions}, nearest the center first, no more than {@code limit} (0 or less: no limit). Empty, never
      * null; empty for a holder that is no player. With {@link #alliesAround} it is the holder's friends: the one
-     * reach for a help that is meant for the party and its companions and no one else (a wild animal, a stranger's
-     * pet, an enemy player's companion stay out).
+     * reach for a help that is meant for the holder's allies and their companions and no one else (a wild animal and
+     * the companion of a player who is no ally stay out: with PvP on, one outside the party; with PvP off every
+     * player is an ally, so every player's pet is in).
      */
     @Nonnull
     public static List<Ref<EntityStore>> alliedOwnedAround(@Nonnull ComponentAccessor<EntityStore> accessor,

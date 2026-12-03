@@ -1027,7 +1027,7 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | `Players` | `boolean` | `null` | False: no player ally's hit counts. True when unauthored. |
 | `Owned` | `boolean` | `null` | True: a hit on a creature that acts for the holder counts. False when unauthored. |
 | `Tamed` | `boolean` | `null` | True: a hit on any tamed creature counts (anyone's). False when unauthored. |
-| `Friends` | `boolean` | `null` | True: a hit on a creature that acts for the holder or for one of their allies (a pet or summon of theirs or their party's; a stranger's never) counts, by the library's one friendly-creature rule. False when unauthored. |
+| `Friends` | `boolean` | `null` | True: a hit on a creature that acts for the holder or for one of their allies (a pet or summon of theirs or their allies'; never one whose owner is no ally, with PvP on a player outside the party, while with PvP off every player is an ally) counts, by the library's one friendly-creature rule. False when unauthored. |
 
 <a id="field-procasset-thrown"></a>
 ### ProcAsset.Thrown
@@ -1249,7 +1249,7 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | `Creatures` | `boolean` | `null` | True: every creature in reach, whatever it thinks of the holder (a passive animal, a fish, a critter as well as a foe), never a player; narrow it with Conditions (an NPC group). Read only when Allies is not true. False when unauthored: foes only. |
 | `Owned` | `boolean` | `null` | True: the creatures that act for the holder (their companions, summons and the animals they tamed) instead of their foes. False when unauthored. |
 | `Tamed` | `boolean` | `null` | True: the tamed creatures, anyone's (the Zig_Tamed NPC group, and every creature some player owns), the holder's own first, instead of their foes. False when unauthored. |
-| `Friends` | `boolean` | `null` | True: the holder's friends and no one else: their allies (the party, else other players while PvP is off) and the creatures that act for the holder or for an ally (companions, summons, tamed animals). A wild animal, a stranger's pet and an enemy player stay out. Stands in place of foes. False when unauthored. |
+| `Friends` | `boolean` | `null` | True: the holder's friends and no one else: their allies (the party, else other players while PvP is off) and the creatures that act for the holder or for an ally (companions, summons, tamed animals). A wild animal, an enemy player and the pet of a player who is no ally stay out: with PvP on, one outside the party; with PvP off every player is an ally, so every player's pet is in. Stands in place of foes. False when unauthored. |
 | `NearestFirst` | `boolean` | `null` | With Friends: one list nearest the centre first, players and creatures together, so a Max of 1 takes the nearest of them (a heal for "the nearest hurt friend"). False when unauthored: the holder's own creatures first, then allies, then an ally's creatures. |
 
 <a id="field-procasset-actions-item-light"></a>
