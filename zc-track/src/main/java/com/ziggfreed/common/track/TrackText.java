@@ -61,7 +61,7 @@ public final class TrackText {
 
     /**
      * A consumer answers its own pick-text sentinels here: an argument an author writes as {@code "<prefix><rest>"}
-     * (for instance {@code "@station:LogKeep:10"}, the prefix {@code "@station:"}) reaches {@code source} with
+     * (for instance {@code "@yourmod:LogKeep:10"}, the prefix {@code "@yourmod:"}) reaches {@code source} with
      * {@code rest}, and a typed number or a {@code Message} it answers is bound in place of the sentinel, so a line
      * quoting an owner's setting follows the setting. A null answer leaves the authored text as written. Registering
      * again under one prefix replaces its source. The prefix starts with {@code @} and is not one this module reads.

@@ -35,9 +35,11 @@ import com.ziggfreed.common.world.temp.TempBlocks;
  * holder (the world's building rules, a claim, an instance all asked), only into air (or over a natural soft plant, taken
  * with no drop), only where the game's support physics keeps it standing, nothing handed back; at most one
  * per holder and {@code Key}, so standing another takes the first away; and it is taken away at its time, when the
- * holder dies or leaves the server. Where the block cannot go (a claim, a world that does not allow building, no room)
- * nothing happens and nothing errors: the rest of the proc's action still runs. Where it cannot go for want of solid
- * ground or a solid wall the holder is told so (the proc's own wait, already stamped, is given back through {@link Procs#refundWait}).
+ * holder dies or leaves the server. Where the holder may not build ({@link BlockAsk}: a claim, a world that does not
+ * allow building such as the Forgotten Temple, an instance) nothing is planted or recorded and nothing errors: the rest
+ * of the proc's action still runs and its wait is spent. Where it cannot go for want of solid ground, a solid wall or
+ * room the holder is told so and the step is refused, or, found only in the world task, the proc's own wait, already
+ * stamped, is given back through {@link Procs#refundWait}.
  *
  * <pre>{@code
  * "StandBlock": { "Block": "Furniture_Human_Ruins_Banner_Double", "Seconds": { "Base": 60 }, "Key": "Rally_Banner" }
@@ -183,11 +185,13 @@ public final class StandBlockStep {
     }
 
     /**
-     * Does the world alone refuse the block in every cell for want of support ({@link TempBlockSets#preview}: each cell
-     * either holds no room or offers nothing whole to stand on or hang from, at least one of them the latter)? A cell
-     * that would stand, or one the preview cannot read, leaves the answer to the placing itself. Reads only.
+     * Does the world alone refuse the block in every cell ({@link TempBlockSets#preview}: each cell either holds no room
+     * or offers nothing whole to stand on or hang from)? {@link TempBlocks.Outcome#UNSUPPORTED} when at least one cell
+     * lacks support, {@link TempBlocks.Outcome#NOT_AIR} when every cell holds a block, null when a cell would stand or
+     * the preview cannot read one, which leaves the answer to the placing itself. Reads only.
      */
-    static boolean refusedForSupport(@Nonnull World world, @Nonnull UUID player, @Nonnull String key,
+    @Nullable
+    static TempBlocks.Outcome refusedUpFront(@Nonnull World world, @Nonnull UUID player, @Nonnull String key,
             @Nonnull String blockId, @Nonnull java.util.List<int[]> cells) {
         boolean unsupported = false;
         for (int[] cell : cells) {
@@ -195,15 +199,16 @@ public final class StandBlockStep {
             if (outcome == TempBlocks.Outcome.UNSUPPORTED) {
                 unsupported = true;
             } else if (outcome != TempBlocks.Outcome.NOT_AIR) {
-                return false;
+                return null;
             }
         }
-        return unsupported;
+        return unsupported ? TempBlocks.Outcome.UNSUPPORTED : TempBlocks.Outcome.NOT_AIR;
     }
 
     /**
      * The one check ({@link BlockAsk}) over every candidate cell: {@link BlockAsk.Refusal#NONE} as soon as one cell may
-     * take a block for the holder, else the first cell's refusal. World thread, through the proc's own accessor.
+     * take a block for the holder, else the first cell's refusal (then nothing is planted, and the proc runs on). World
+     * thread, through the proc's own accessor.
      */
     @Nonnull
     private static BlockAsk.Refusal refusedEverywhere(@Nonnull World world, @Nonnull Ref<EntityStore> holder,
@@ -224,11 +229,15 @@ public final class StandBlockStep {
     }
 
     /**
-     * A proc's {@code StandBlock}: ahead of the holder. A block the world alone refuses in every cell for want of support
-     * is refused at once ({@link ProcActions#refused}, no wait stamped) with its line; otherwise placed in a world task,
-     * outside any system's tick, where a support refusal that only shows then gives the proc's wait back
-     * ({@link Procs#refundWait}). What stays after that: a claim or a creature in the way (the proc ran, as designed)
-     * and the light and mark its other entries already showed.
+     * A proc's {@code StandBlock}: ahead of the holder. Where the holder may build in none of the cells
+     * ({@link BlockAsk}) nothing is planted and the proc runs on (its mark and light show, its wait is spent). A block
+     * the world alone refuses in every cell for want of support or room is refused at once ({@link ProcActions#refused},
+     * no wait stamped) with its line; otherwise placed in a world task, outside any system's tick, where a refusal for
+     * want of support or room that only shows then (a creature in every cell, a change between the two) gives the
+     * proc's wait back ({@link Procs#refundWait}) with its line.
+     * A cell the holder may not build in is passed over for the next there too. What stays after that: every cell left
+     * refused by a claim or the world's rule (the proc ran, as designed) and the light and mark its other entries
+     * already showed.
      */
     static void runForProc(@Nonnull ProcMoment moment, @Nonnull StandBlockStep step, @Nonnull FactorContext context) {
         Ref<EntityStore> holder = moment.holder();
@@ -252,24 +261,25 @@ public final class StandBlockStep {
         String key = step.key();
         boolean allowInstance = step.inInstances();
         boolean needsWall = step.needsWall();
-        BlockAsk.Refusal refusal = refusedEverywhere(world, holder, accessor, cells, allowInstance);
-        if (refusal.refuses()) {
-            // The family's one check (zc-world's BlockAsk), first and now, before the proc stamps its waits: the
-            // Forgotten Temple, an instance, or a claim the holder may not build in refuses every cell, so the step did
-            // nothing (no wait, no later entry) and the holder is told why.
-            ProcActions.refused();
-            BlockAsk.tell(accessor, holder, refusal);
+        if (refusedEverywhere(world, holder, accessor, cells, allowInstance).refuses()) {
+            // The family's one check (zc-world's BlockAsk), first and now: where the holder may build in none of the
+            // cells (the Forgotten Temple, a claim they may not build in, an instance), no block is planted or
+            // recorded. The step is no refusal: the proc's other entries (a mark, a light) still run and its wait is
+            // spent as for any stand that worked.
             return;
         }
         String procKey = Procs.runningProc();
-        if (refusedForSupport(world, player, key, blockId, cells)) {
+        TempBlocks.Outcome upFront = refusedUpFront(world, player, key, blockId, cells);
+        if (upFront != null) {
             // Asked now, before the proc stamps its waits: the world alone says the block can stand in none of the
-            // cells, for want of something whole to stand on or hang from. The step did nothing, so it is refused
-            // (the proc stamps no wait and its holder may try again at once) and the holder is told what it needs.
+            // cells, for want of something whole to stand on or hang from, or of room. The step did nothing, so it is
+            // refused whole (no wait stamped, no later entry, and its holder may try again at once) and the holder is
+            // told what it needs.
             ProcActions.refused();
             PlayerRef told = accessor.getComponent(holder, PlayerRef.getComponentType());
             if (told != null) {
-                Notify.warning(told, Message.translation(needsWall ? REFUSED_WALL_KEY : REFUSED_GROUND_KEY));
+                Notify.warning(told, Message.translation(upFront == TempBlocks.Outcome.NOT_AIR ? REFUSED_ROOM_KEY
+                        : needsWall ? REFUSED_WALL_KEY : REFUSED_GROUND_KEY));
             }
             return;
         }
@@ -281,23 +291,28 @@ public final class StandBlockStep {
                 boolean unsupported = false;
                 boolean stands = false;
                 boolean ranOut = true;
+                boolean forbidden = false;
                 for (int[] cell : cells) {
                     TempBlocks.Outcome outcome = TempBlockSets.stand(world, holder, world.getEntityStore().getStore(),
                             player, key, blockId, cell[0], cell[1], cell[2], life, allowInstance);
                     stands = outcome == TempBlocks.Outcome.PLACED;
                     unsupported = unsupported || outcome == TempBlocks.Outcome.UNSUPPORTED;
-                    // Only a cell that cannot take it (nothing whole to stand on or hang from, a body in it, no air)
-                    // sends it to the next.
+                    forbidden = forbidden || outcome == TempBlocks.Outcome.REFUSED
+                            || outcome == TempBlocks.Outcome.NOT_ALLOWED || outcome == TempBlocks.Outcome.INSTANCE;
+                    // A cell that cannot take it (nothing whole to stand on or hang from, a body in it, no air) or that
+                    // the holder may not build in (a claim, the world's rule) sends it to the next, as the one check
+                    // before asked whether any cell may take it.
                     if (outcome != TempBlocks.Outcome.UNSUPPORTED && outcome != TempBlocks.Outcome.OCCUPIED
-                            && outcome != TempBlocks.Outcome.NOT_AIR) {
+                            && outcome != TempBlocks.Outcome.NOT_AIR && outcome != TempBlocks.Outcome.REFUSED
+                            && outcome != TempBlocks.Outcome.NOT_ALLOWED && outcome != TempBlocks.Outcome.INSTANCE) {
                         ranOut = false;
                         break;
                     }
                 }
-                if (!stands && ranOut) {
-                    // Every cell was tried and the block was refused only for want of something solid (a claim or a world that
-                    // stopped the search is another cause, and is not named): the holder is told what it needs, never
-                    // left to wonder (a claim or a world that forbids building stays quiet, as it always did).
+                if (!stands && ranOut && !forbidden) {
+                    // Every cell was tried and the block was refused only for want of something solid or of room (a
+                    // cell the holder may not build in is the claim's or the world's, R1269: only the mark and the light
+                    // show, the wait spent, nothing said): the holder is told what it needs, never left to wonder.
                     if (procKey != null) {
                         // The cells stood when the proc asked and none did when the world task ran (a change between
                         // the two): the stand did nothing, so the proc's wait, already stamped, is given back.
