@@ -97,8 +97,19 @@ public final class ProcUse {
 
         @Nullable protected String[] families;
         @Nullable protected String[] ids;
+        @Nullable protected String stage;
 
         public static final BuilderCodec<Block> CODEC = BuilderCodec.builder(Block.class, Block::new)
+                .appendInherited(new KeyedCodec<>("Stage", Codec.STRING, false),
+                        (o, v) -> o.stage = v, o -> o.stage, (o, p) -> o.stage = p.stage)
+                .metadata(EditorSchema.oneOfDocumented(
+                        SenseAsset.Where.GROWING, "A farming block still growing: a sapling, a crop not yet ripe",
+                        SenseAsset.Where.READY, "A farming block whose growth is over (ripe, full, grown), or any "
+                                + "block that is no farming block"))
+                .documentation("The growth stage the block must be at, as a sense's Where.Stage reads it. A press "
+                        + "on a block at the other stage does not answer the proc, so it stamps none of its waits. "
+                        + "The words read are Growing and Ready (any case); a proc naming another word is a "
+                        + "validator warning and never runs. Any when unauthored.").add()
                 .appendInherited(new KeyedCodec<>("Families", Codec.STRING_ARRAY, false),
                         (o, v) -> o.families = v, o -> o.families, (o, p) -> o.families = p.families)
                 .documentation("Block families (Server/ZiggfreedCommon/BlockFamilies) the block may be of.").add()
@@ -120,6 +131,23 @@ public final class ProcUse {
         @Nonnull
         public List<String> ids() {
             return ProcAction.trimmed(ids);
+        }
+
+        /** The stage as written, trimmed, or null when unwritten: the audit reads it to name an unknown word. */
+        @Nullable
+        public String rawStage() {
+            return stage == null || stage.isBlank() ? null : stage.trim();
+        }
+
+        /** The stage named, {@link SenseAsset.Where#GROWING} or {@link SenseAsset.Where#READY}; null for any. */
+        @Nullable
+        public String stage() {
+            if (stage == null) {
+                return null;
+            }
+            String s = stage.trim();
+            return SenseAsset.Where.GROWING.equalsIgnoreCase(s) ? SenseAsset.Where.GROWING
+                    : SenseAsset.Where.READY.equalsIgnoreCase(s) ? SenseAsset.Where.READY : null;
         }
     }
 

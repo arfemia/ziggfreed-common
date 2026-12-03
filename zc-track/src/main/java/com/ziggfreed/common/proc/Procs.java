@@ -796,6 +796,12 @@ public final class Procs {
         Ref<EntityStore> attacker = moment.attacker();
         String root = ability.roots().isEmpty() ? null : ChainRoots.rootOf(attacker, damage);
         String named = ability.names().isEmpty() ? null : ProcAbilities.hitAbility(accessor, attacker, damage);
+        if (!ability.skipKinds().isEmpty()) {
+            String kind = ProcAbilities.hitKind(accessor, attacker, damage);
+            if (kind != null && ability.skipKinds().stream().anyMatch(k -> k.equalsIgnoreCase(kind))) {
+                return false;
+            }
+        }
         return ability.matches(root, named);
     }
 

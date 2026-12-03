@@ -34,6 +34,17 @@ public final class ProcAbilities {
                 @Nonnull Damage damage);
 
         /**
+         * The kind the consumer gives {@code damage} within its ability (a zap of a flying orb, say), or null for a hit
+         * of no kind; a proc's {@code Ability.SkipKinds} does not count a hit of a kind it names. World thread, inside
+         * the damage dispatch: read only. Null unless said.
+         */
+        @Nullable
+        default String hitKind(@Nonnull ComponentAccessor<EntityStore> accessor, @Nonnull Ref<EntityStore> attacker,
+                @Nonnull Damage damage) {
+            return null;
+        }
+
+        /**
          * Does a chain from {@code rootId} start one of the consumer's own casts, which it fires as Cast moments
          * itself? False unless said.
          */
@@ -67,6 +78,26 @@ public final class ProcAbilities {
                 }
             } catch (Throwable t) {
                 Procs.failed("naming a hit's ability", t);
+            }
+        }
+        return null;
+    }
+
+    /** The kind a consumer gives {@code damage}, or null for a hit of none. Never throws. */
+    @Nullable
+    static String hitKind(@Nonnull ComponentAccessor<EntityStore> accessor, @Nullable Ref<EntityStore> attacker,
+            @Nonnull Damage damage) {
+        if (attacker == null || !attacker.isValid() || NAMERS.isEmpty()) {
+            return null;
+        }
+        for (Namer namer : NAMERS.values()) {
+            try {
+                String kind = namer.hitKind(accessor, attacker, damage);
+                if (kind != null && !kind.isBlank()) {
+                    return kind.trim();
+                }
+            } catch (Throwable t) {
+                Procs.failed("naming a hit's kind", t);
             }
         }
         return null;

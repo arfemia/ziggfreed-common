@@ -12,8 +12,9 @@ import com.ziggfreed.common.factor.FactorContext;
  * numbers the board ranks, on any server. A consumer that keeps tallies of its own installs its own
  * source after this one.
  *
- * <p>No answer (null) with the store switched off, or for a player with no record; a thing never done
- * reads zero, and a key is matched without regard to case.
+ * <p>No answer (null) with the store switched off, so a gate on a tally stays shut where nothing is counted; a
+ * player with no record yet has done nothing, so a thing never done reads zero for them too, and a key is matched
+ * without regard to case.
  */
 public final class StatsCounterSource implements CounterSource {
 
@@ -24,6 +25,6 @@ public final class StatsCounterSource implements CounterSource {
             return null;
         }
         PlayerStatsComponent record = PlayerStatsComponent.peek(ctx.store(), ctx.subject());
-        return record == null ? null : record.get(key.trim());
+        return record == null ? Long.valueOf(0L) : record.get(key.trim());
     }
 }

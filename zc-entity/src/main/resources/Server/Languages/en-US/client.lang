@@ -55,6 +55,7 @@ itemTooltip.stats.Damage_PerBurningFoe = Damage per Burning Foe Near: {value}%
 itemTooltip.stats.Damage_PerFoeNear = Damage per Foe Near: {value}%
 itemTooltip.stats.Damage_VsControlled = Damage to Slowed, Rooted or Frozen Foes: {value}%
 itemTooltip.stats.CritChance_VsControlled = Critical Chance on Slowed, Rooted or Frozen Foes: {value}%
+itemTooltip.stats.CritChance_VsFrozen = Critical Chance on Frozen Foes: {value}%
 itemTooltip.stats.Damage_VsLowHealth = Damage to Badly Hurt Foes: {value}%
 itemTooltip.stats.Damage_VsPoisoned = Damage to Poisoned Foes: {value}%
 itemTooltip.stats.Damage_VsBurning = Damage to Burning Foes: {value}%

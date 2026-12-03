@@ -153,8 +153,14 @@ public final class ProcAsset implements JsonAssetWithMap<String, DefaultAssetMap
 
         @Nullable protected String[] roots;
         @Nullable protected String[] names;
+        @Nullable protected String[] skipKinds;
 
         public static final BuilderCodec<Ability> CODEC = BuilderCodec.builder(Ability.class, Ability::new)
+                .appendInherited(new KeyedCodec<>("SkipKinds", Codec.STRING_ARRAY, false),
+                        (o, v) -> o.skipKinds = v, o -> o.skipKinds, (o, p) -> o.skipKinds = p.skipKinds)
+                .documentation("Hit kinds a mod gives its own hits within an ability (the kind of a flying orb's zap, "
+                        + "say), any case: a hit of one of these does not count, however its ability matches. None "
+                        + "when unauthored.").add()
                 .appendInherited(new KeyedCodec<>("Roots", Codec.STRING_ARRAY, false),
                         (o, v) -> o.roots = v, o -> o.roots, (o, p) -> o.roots = p.roots)
                 .metadata(EditorSchema.assetRef(RootInteraction.class))
@@ -181,8 +187,13 @@ public final class ProcAsset implements JsonAssetWithMap<String, DefaultAssetMap
             return ProcAction.trimmed(names);
         }
 
+        @Nonnull
+        public List<String> skipKinds() {
+            return ProcAction.trimmed(skipKinds);
+        }
+
         public boolean isEmpty() {
-            return roots().isEmpty() && names().isEmpty();
+            return roots().isEmpty() && names().isEmpty() && skipKinds().isEmpty();
         }
 
         /** Does a move from {@code root}, or named {@code ability}, match (any case)? True when nothing is asked. */

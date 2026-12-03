@@ -28,6 +28,7 @@ import com.ziggfreed.common.entity.Allies;
 import com.ziggfreed.common.stats.condition.Nearby;
 import com.ziggfreed.common.world.BlockOps;
 import com.ziggfreed.common.world.ChunkSections;
+import com.ziggfreed.common.world.growth.FarmingStates;
 import com.ziggfreed.common.world.gather.BlockFamilyConfig;
 
 /**
@@ -249,6 +250,13 @@ public final class HandUses {
             if (!named && !family) {
                 return false;
             }
+            String stage = block.stage();
+            if (block.rawStage() != null && stage == null) {
+                return false; // an unknown word never reads as "any stage" (the audit names it)
+            }
+            if (stage != null && !atStage(stage, moment, press)) {
+                return false;
+            }
         }
         ProcUse.Entity entity = use.entity();
         if (entity != null) {
@@ -261,6 +269,16 @@ public final class HandUses {
             }
         }
         return true;
+    }
+
+    /** Is the block the press aims at at {@code stage} (Growing or Ready), as a sense's Where.Stage reads it? */
+    private static boolean atStage(@Nonnull String stage, @Nonnull ProcMoment moment, @Nonnull Press press) {
+        BlockPosition at = press.block;
+        World world = moment.store().getExternalData().getWorld();
+        if (at == null || world == null) {
+            return false;
+        }
+        return SenseAsset.Where.GROWING.equals(stage) == FarmingStates.growing(world, at.x, at.y, at.z);
     }
 
     /** A HandUse proc of {@code use} ran on the press being answered: it goes no further when the proc consumes it. */

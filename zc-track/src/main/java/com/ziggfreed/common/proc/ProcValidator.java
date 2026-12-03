@@ -76,6 +76,7 @@ public final class ProcValidator {
     public static final String REACH_NOBODY = "REACH_NOBODY";
     public static final String MOMENT_ONLY = "MOMENT_ONLY";
     public static final String CONTROL_NO_KIND = "CONTROL_NO_KIND";
+    public static final String UNKNOWN_BLOCK_STAGE = "UNKNOWN_BLOCK_STAGE";
     public static final String UNKNOWN_SENSE = "UNKNOWN_SENSE";
     public static final String UNKNOWN_SOUND = "UNKNOWN_SOUND";
 
@@ -279,6 +280,12 @@ public final class ProcValidator {
         }
         auditMoveAndEffect(id, proc, trigger, known, out);
         auditMomentFields(id, proc, trigger, out);
+        ProcUse.Block useBlock = proc.use() == null ? null : proc.use().block();
+        if (useBlock != null && useBlock.rawStage() != null && useBlock.stage() == null) {
+            out.add(Finding.warning(DOMAIN, UNKNOWN_BLOCK_STAGE, "proc '" + id + "' names the block stage '"
+                    + useBlock.rawStage() + "' in Use.Block.Stage, which is neither Growing nor Ready, so it "
+                    + "never runs", id));
+        }
         if (proc.actions().isEmpty()) {
             out.add(Finding.warning(DOMAIN, NO_ACTIONS, "proc '" + id + "' has no actions, so it does nothing", id));
         }

@@ -1001,6 +1001,7 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 
 | Key | Type | Default | Documentation |
 |---|---|---|---|
+| `SkipKinds` | array of `string` | `null` | Hit kinds a mod gives its own hits within an ability (the kind of a flying orb's zap, say), any case: a hit of one of these does not count, however its ability matches. None when unauthored. |
 | `Roots` | array of `string` | `null` | RootInteraction ids: a hit counts when the chain that dealt it started from one of these (a direct hit, while that chain still runs; a projectile's hit lands after it), a cast when its chain did. None when unauthored. |
 | `Names` | array of `string` | `null` | Ability ids a mod names for its own moves (its abilities' ids, such as Fireball or Leap_Strike), any case: a hit that mod says one of these dealt (a damage-over-time tick of it included), a cast of one of these. None when unauthored. |
 
@@ -1145,6 +1146,7 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 
 | Key | Type | Default | Documentation |
 |---|---|---|---|
+| `Stage` | `string` | `null` | The growth stage the block must be at, as a sense's Where.Stage reads it. A press on a block at the other stage does not answer the proc, so it stamps none of its waits. The words read are Growing and Ready (any case); a proc naming another word is a validator warning and never runs. Any when unauthored. |
 | `Families` | array of `string` | `null` | Block families (Server/ZiggfreedCommon/BlockFamilies) the block may be of. |
 | `Ids` | array of `string` | `null` | Block ids the block may be, any case, a * matching any run of letters (a state of a block reads under its own id, so Bench_Campfire* takes every state of the campfire). |
 
