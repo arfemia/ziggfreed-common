@@ -38,10 +38,12 @@ import com.hypixel.hytale.server.core.modules.entity.item.ItemComponent;
 import com.hypixel.hytale.server.core.universe.world.SoundUtil;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.hypixel.hytale.server.npc.entities.NPCEntity;
 import com.ziggfreed.common.cast.ModelParticleService;
 import com.ziggfreed.common.effect.ground.GroundZones;
 import com.ziggfreed.common.factor.FactorContext;
 import com.ziggfreed.common.match.MatchKey;
+import com.ziggfreed.common.progress.runtime.Moment;
 import com.ziggfreed.common.stats.condition.ConditionalStats;
 import com.ziggfreed.common.stats.condition.EffectFamilies;
 import com.ziggfreed.common.stats.condition.FirstHits;
@@ -78,6 +80,9 @@ final class Senses {
     /** How long a gateway index read here may be old, in milliseconds. */
     static final long GATEWAY_INDEX_MILLIS = 5000L;
 
+    /** The blocks between the marks of a zone's edge ring. */
+    static final double ZONE_EDGE_GAP = 2.0;
+
     /** How long past the next draw a compass mark is kept, in milliseconds, so it never blinks between draws. */
     static final long COMPASS_SLACK_MILLIS = 1500L;
 
@@ -95,6 +100,8 @@ final class Senses {
         @Nonnull List<Vector3d> scanned = List.of();
         @Nonnull List<SenseScan.Cell> cells = List.of();
         @Nullable SenseFarState far;
+        @Nullable String role;
+        long graceNanos;
         final long serial;
 
         Run(@Nonnull String id, boolean held, long serial) {
@@ -146,10 +153,22 @@ final class Senses {
         }
         Run run = new Run(key, false, SERIALS.incrementAndGet());
         run.until = nanos + (long) (seconds * 1_000_000_000.0);
+        if (sense.show().zones() != null && sense.show().zones().lasts()) {
+            run.graceNanos = run.until - nanos;
+        }
         run.nextDraw = nanos;
         run.nextScan = nanos;
         if (sense.show().target()) {
             run.target = moment.target();
+        }
+        if (sense.show().creatures() != null && sense.show().creatures().ofItem()) {
+            // The kind the moment's item stands up: the item a harvest picked, else what the moment names.
+            String itemId = moment.subjectId();
+            Moment harvest = moment.trigger() == ProcTrigger.HARVEST ? ProcMoments.answering() : null;
+            if (harvest != null && harvest.target() != null) {
+                itemId = harvest.target();
+            }
+            run.role = CatchItems.roleFor(itemId);
         }
         if (sense.show().here()) {
             Vector3d at = Nearby.positionOf(moment.accessor(), holder);
@@ -224,11 +243,19 @@ final class Senses {
         for (Iterator<Run> it = runs.iterator(); it.hasNext(); ) {
             Run run = it.next();
             SenseAsset sense = SenseConfig.getInstance().live(run.id);
+            if (sense != null && run.graceNanos > 0L && sense.show().zones() != null) {
+                // A cast that lasts as long as a zone does: while one stands it runs on, else the grace runs out.
+                Vector3d at = Nearby.positionOf(accessor, holder);
+                if (at != null && !GroundZones.ownedZonesAround(holder, sense.show().zones().ids(), at,
+                        SenseAsset.RADIUS_CAP).isEmpty()) {
+                    run.until = nanos + run.graceNanos;
+                }
+            }
             if (sense == null || nanos >= run.until) {
                 it.remove();
                 continue;
             }
-            stepFar(store, accessor, holder, run, sense, nanos);
+            stepFar(store, accessor, holder, context, run, sense, nanos);
             if (nanos >= run.nextDraw) {
                 draw(store, accessor, holder, context, run, sense, nanos);
             }
@@ -267,8 +294,29 @@ final class Senses {
         }
         double radius = sense.radius() == null ? SenseAsset.DEFAULT_RADIUS : Procs.evaluate(sense.radius(), context);
         radius = Math.max(0.0, Math.min(SenseAsset.RADIUS_CAP, radius));
-        List<Ref<EntityStore>> viewers = viewers(accessor, holder, feet, sense);
-        List<Find> finds = finds(store, accessor, holder, context, run, sense, feet, radius, world, nanos);
+        SenseAsset.Zones zones = sense.show().zones();
+        if (zones != null && zones.around()) {
+            // Read round each of the holder's live zones, out to that zone's own reach, shown to who is near it.
+            boolean any = false;
+            for (GroundZones.Placed zone : GroundZones.ownedZonesAround(holder, zones.ids(), feet,
+                    SenseAsset.RADIUS_CAP)) {
+                Vector3d at = new Vector3d(zone.center()).add(0.0, 0.5, 0.0);
+                any |= drawView(store, accessor, holder, context, run, sense, feet, at,
+                        Math.min(SenseAsset.RADIUS_CAP, zone.reach()), world, nanos, interval);
+            }
+            run.found = any;
+            return;
+        }
+        run.found = drawView(store, accessor, holder, context, run, sense, feet, feet, radius, world, nanos, interval);
+    }
+
+    /** One place a sense reads round and draws: true when it found something. */
+    private static boolean drawView(@Nonnull Store<EntityStore> store, @Nonnull ComponentAccessor<EntityStore> accessor,
+            @Nonnull Ref<EntityStore> holder, @Nonnull FactorContext context, @Nonnull Run run,
+            @Nonnull SenseAsset sense, @Nonnull Vector3d feet, @Nonnull Vector3d centre, double radius,
+            @Nonnull World world, long nanos, double interval) {
+        List<Ref<EntityStore>> viewers = viewers(accessor, holder, centre, sense);
+        List<Find> finds = finds(store, accessor, holder, context, run, sense, centre, radius, world, nanos);
         SenseDraw drawing = sense.show().draw();
         if (drawing != null) {
             Vector3d eye = new Vector3d(feet).add(0.0, EYE_HEIGHT, 0.0);
@@ -278,11 +326,9 @@ final class Senses {
                     Math.max(SenseAsset.MIN_INTERVAL, Math.min(interval, (run.until - nanos) / 1_000_000_000.0)), sense);
         }
         if (finds.isEmpty()) {
-            run.found = false;
-            return;
+            return false;
         }
         boolean firstFind = !run.found;
-        run.found = true;
         SenseAsset.Mark mark = sense.mark();
         if (mark != null) {
             drawMarks(store, accessor, viewers, finds, sense, mark, (float) interval, world, radius);
@@ -304,6 +350,7 @@ final class Senses {
                 }
             }
         }
+        return true;
     }
 
     /** Who is shown: the holder, and with {@code Party} their allies within its reach. */
@@ -314,8 +361,11 @@ final class Senses {
         out.add(holder);
         SenseAsset.Party party = sense.party();
         if (party != null && party.radius() > 0.0) {
-            out.addAll(Nearby.alliesAround(accessor, holder, feet, party.radius(), null,
-                    ConditionalStats.now(accessor), 0));
+            out.addAll(party.everyone()
+                    ? Nearby.playersAround(accessor, holder, feet, party.radius(), null,
+                            ConditionalStats.now(accessor), 0)
+                    : Nearby.alliesAround(accessor, holder, feet, party.radius(), null,
+                            ConditionalStats.now(accessor), 0));
         }
         return out;
     }
@@ -339,7 +389,7 @@ final class Senses {
         }
         SenseAsset.Creatures creatures = show.creatures();
         if (creatures != null && out.size() < cap) {
-            for (Ref<EntityStore> creature : creatures(accessor, holder, context, creatures, feet, radius)) {
+            for (Ref<EntityStore> creature : creatures(accessor, holder, context, creatures, feet, radius, run.role)) {
                 Vector3d at = Nearby.positionOf(accessor, creature);
                 if (at != null) {
                     out.add(new Find(new Vector3d(at).add(0.0, CHEST_HEIGHT, 0.0), "c" + creature.getIndex(), false));
@@ -387,14 +437,29 @@ final class Senses {
                 out.add(new Find(at, "i" + Math.round(at.x) + "_" + Math.round(at.y) + "_" + Math.round(at.z), false));
             }
         }
-        if (show.zones() != null && out.size() < cap) {
+        if (show.zones() != null && !show.zones().around() && out.size() < cap) {
             // The viewer's own ground zones, each at its centre.
-            for (Vector3d centre : GroundZones.ownedAround(holder, show.zones().ids(), feet, radius)) {
+            boolean edge = show.zones().edge();
+            for (GroundZones.Placed zone : GroundZones.ownedZonesAround(holder, show.zones().ids(), feet, radius)) {
+                Vector3d centre = zone.center();
+                if (!edge) {
+                    out.add(new Find(new Vector3d(centre).add(0.0, 0.5, 0.0), "z" + Math.round(centre.x) + "_"
+                            + Math.round(centre.y) + "_" + Math.round(centre.z), false));
+                } else {
+                    // A ring along the edge, a mark every two blocks.
+                    int points = Math.max(6, (int) Math.ceil(2.0 * Math.PI * zone.reach() / ZONE_EDGE_GAP));
+                    SectionBlockCursor ground = SectionBlockCursor.of(world);
+                    for (int i = 0; i < points && out.size() < cap; i++) {
+                        double angle = 2.0 * Math.PI * i / points;
+                        double x = centre.x + Math.cos(angle) * zone.reach();
+                        double z = centre.z + Math.sin(angle) * zone.reach();
+                        out.add(new Find(new Vector3d(x, edgeHeight(ground, x, centre.y, z), z), "e"
+                                + Math.round(centre.x) + "_" + Math.round(centre.z) + "_" + i, false));
+                    }
+                }
                 if (out.size() >= cap) {
                     break;
                 }
-                out.add(new Find(new Vector3d(centre).add(0.0, 0.5, 0.0), "z" + Math.round(centre.x) + "_"
-                        + Math.round(centre.y) + "_" + Math.round(centre.z), false));
             }
         }
         if (show.caches() && out.size() < cap) {
@@ -411,7 +476,7 @@ final class Senses {
         }
         SenseFar far = show.far();
         if (far != null && run.far != null && out.size() < cap) {
-            for (Vector3d at : run.far.finds(feet, far.reach())) {
+            for (Vector3d at : run.far.finds(feet, far.reachFor(radius))) {
                 if (out.size() >= cap) {
                     break;
                 }
@@ -451,9 +516,27 @@ final class Senses {
         return out;
     }
 
+    /**
+     * How high a mark on a zone's edge stands at ({@code x}, {@code z}): half a block into the first open cell that
+     * has a block under it, looking from two blocks under the zone's centre up to six over it, so a ring on level
+     * ground stands on the ground and never inside it. The centre's own height when no such cell is read.
+     */
+    private static double edgeHeight(@Nonnull SectionBlockCursor ground, double x, double centreY, double z) {
+        int cx = (int) Math.floor(x);
+        int cz = (int) Math.floor(z);
+        int from = (int) Math.floor(centreY) - 2;
+        for (int y = from; y <= from + 8; y++) {
+            if (ground.blockId(cx, y, cz) == BlockType.EMPTY_ID && ground.blockId(cx, y - 1, cz) != BlockType.EMPTY_ID) {
+                return y + 0.5;
+            }
+        }
+        return centreY + 1.0;
+    }
+
     /** Spend this pass's far-ground budget (a sense with a {@code Far} group), every pass and not only each draw. */
     private static void stepFar(@Nonnull Store<EntityStore> store, @Nonnull ComponentAccessor<EntityStore> accessor,
-            @Nonnull Ref<EntityStore> holder, @Nonnull Run run, @Nonnull SenseAsset sense, long nanos) {
+            @Nonnull Ref<EntityStore> holder, @Nonnull FactorContext context, @Nonnull Run run,
+            @Nonnull SenseAsset sense, long nanos) {
         SenseFar far = sense.show().far();
         if (far == null) {
             run.far = null;
@@ -467,18 +550,36 @@ final class Senses {
         if (run.far == null) {
             run.far = new SenseFarState();
         }
-        run.far.step(world, feet, far, sense, cellFilter(accessor, holder, world, sense.show().where()), nanos);
+        double reach = far.reach();
+        if (far.followsRadius()) {
+            double radius = sense.radius() == null ? SenseAsset.DEFAULT_RADIUS : Procs.evaluate(sense.radius(), context);
+            reach = far.reachFor(Math.max(0.0, Math.min(SenseAsset.RADIUS_CAP, radius)));
+        }
+        run.far.step(world, feet, far, reach, sense, cellFilter(accessor, holder, world, sense.show().where()), nanos);
     }
 
     /** The creatures a sense's {@code Creatures} group shows, nearest first. */
     @Nonnull
     private static List<Ref<EntityStore>> creatures(@Nonnull ComponentAccessor<EntityStore> accessor,
             @Nonnull Ref<EntityStore> holder, @Nonnull FactorContext context, @Nonnull SenseAsset.Creatures group,
-            @Nonnull Vector3d feet, double radius) {
+            @Nonnull Vector3d feet, double radius, @Nullable String role) {
+        if (group.ofItem() && role == null) {
+            return List.of();
+        }
         Instant now = ConditionalStats.now(accessor);
         List<Ref<EntityStore>> near = group.foes()
                 ? Nearby.foesAround(accessor, holder, feet, radius, group.conditions(), now, 0)
                 : Nearby.creaturesAround(accessor, holder, feet, radius, group.conditions(), now, 0);
+        if (group.ofItem()) {
+            List<Ref<EntityStore>> kind = new ArrayList<>();
+            for (Ref<EntityStore> creature : near) {
+                NPCEntity npc = accessor.getComponent(creature, NPCEntity.getComponentType());
+                if (npc != null && role != null && role.equalsIgnoreCase(npc.getRoleName())) {
+                    kind.add(creature);
+                }
+            }
+            near = kind;
+        }
         if (!group.onHolder() && group.carriesFrom().length == 0 && group.liveRequires() == null) {
             return near;
         }

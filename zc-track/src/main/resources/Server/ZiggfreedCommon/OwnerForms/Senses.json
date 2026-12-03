@@ -45,6 +45,8 @@
         { "Path": "Show.Far.Budget", "Kind": "Whole", "Label": "ziggfreedcommon.proc.form.sense.far.budget", "Hint": "ziggfreedcommon.proc.form.sense.far.budget.hint", "Min": 1, "Max": 65536 },
         { "Path": "Show.Far.Stride", "Kind": "Whole", "Label": "ziggfreedcommon.proc.form.sense.far.stride", "Hint": "ziggfreedcommon.proc.form.sense.far.stride.hint", "Min": 1, "Max": 4 },
         { "Path": "Show.Far.Moved", "Kind": "Number", "Label": "ziggfreedcommon.proc.form.sense.far.moved", "Hint": "ziggfreedcommon.proc.form.sense.far.moved.hint", "Min": 1, "Max": 256 },
+        { "Path": "Show.Far.FollowsRadius", "Kind": "Switch", "Label": "ziggfreedcommon.proc.form.sense.far.follows", "Hint": "ziggfreedcommon.proc.form.sense.far.follows.hint" },
+        { "Path": "Show.Zones.Edge", "Kind": "Switch", "Label": "ziggfreedcommon.proc.form.sense.zone.edge", "Hint": "ziggfreedcommon.proc.form.sense.zone.edge.hint" },
         { "Path": "Show.Items.Carrying", "Kind": "List", "Label": "ziggfreedcommon.proc.form.sense.carrying", "Hint": "ziggfreedcommon.proc.form.sense.carrying.hint" },
         {
           "Path": "Show.Draw.As",

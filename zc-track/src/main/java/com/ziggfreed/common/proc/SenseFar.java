@@ -46,6 +46,7 @@ public final class SenseFar {
     @Nullable protected Integer budget;
     @Nullable protected Integer stride;
     @Nullable protected Double moved;
+    @Nullable protected Boolean followsRadius;
 
     public static final BuilderCodec<SenseFar> CODEC = BuilderCodec.builder(SenseFar.class, SenseFar::new)
             .appendInherited(new KeyedCodec<>("Families", new ArrayCodec<>(Codec.STRING, String[]::new), false),
@@ -72,6 +73,11 @@ public final class SenseFar {
             .metadata(EditorSchema.defaultValue(DEFAULT_MOVED))
             .documentation("How far the holder may walk from where a scan began, in blocks, before it is dropped and "
                     + "begun again where they now stand. 24 when unauthored.").add()
+            .appendInherited(new KeyedCodec<>("FollowsRadius", Codec.BOOLEAN, false),
+                    (o, v) -> o.followsRadius = v, o -> o.followsRadius, (o, p) -> o.followsRadius = p.followsRadius)
+            .metadata(EditorSchema.defaultValue(false))
+            .documentation("True: how far it reads is the sense's own Radius (a formula, so a talent's rank widens "
+                    + "it), held to Reach as the farthest. False when unauthored: Reach alone.").add()
             .build();
 
     public SenseFar() {
@@ -96,6 +102,16 @@ public final class SenseFar {
 
     public double moved() {
         return moved == null || !Double.isFinite(moved) ? DEFAULT_MOVED : Math.max(1.0, moved);
+    }
+
+    /** Does its reach follow the sense's own radius? */
+    public boolean followsRadius() {
+        return Boolean.TRUE.equals(followsRadius);
+    }
+
+    /** The reach in force: {@link #reach()}, or the sense's {@code radius} where it follows that, never past either. */
+    public double reachFor(double radius) {
+        return followsRadius() ? Math.max(0.0, Math.min(reach(), radius)) : reach();
     }
 
     /** Does it read nothing at all? */

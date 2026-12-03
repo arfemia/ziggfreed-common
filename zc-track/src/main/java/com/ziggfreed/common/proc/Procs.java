@@ -1040,8 +1040,13 @@ public final class Procs {
             if (state.crouchSince < 0L) {
                 state.crouchSince = nanos;
             }
-            fire(new ProcMoment(ProcTrigger.CROUCH_STILL, store, commandBuffer, holder, null, null,
-                    (nanos - state.crouchSince) / 1_000_000_000.0, null));
+            // The crouch is about the water cell at the holder's feet, when they stand in water: its spot.
+            Vector3d feet = Nearby.positionOf(commandBuffer, holder);
+            Vector3i water = feet != null && ProjectileMisses.inWater(store, feet)
+                    ? new Vector3i((int) Math.floor(feet.x), (int) Math.floor(feet.y + 0.05), (int) Math.floor(feet.z))
+                    : null;
+            fire(ProcMoment.about(ProcTrigger.CROUCH_STILL, store, commandBuffer, holder,
+                    (nanos - state.crouchSince) / 1_000_000_000.0, null, null, water));
         } catch (Throwable t) {
             failed("a holder pass", t);
         }

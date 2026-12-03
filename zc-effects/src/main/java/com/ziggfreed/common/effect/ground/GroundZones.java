@@ -619,6 +619,25 @@ public final class GroundZones {
     public static List<Vector3d> ownedAround(@Nonnull Ref<EntityStore> owner, @Nonnull String[] ids,
             @Nonnull Vector3d near, double radius) {
         List<Vector3d> out = new ArrayList<>();
+        for (Placed zone : ownedZonesAround(owner, ids, near, radius)) {
+            out.add(zone.center());
+        }
+        return out;
+    }
+
+    /** A live zone as a read sees it: its centre and how far it reaches, in blocks. */
+    public record Placed(@Nonnull Vector3d center, double reach) {
+    }
+
+    /**
+     * The live zones of {@code owner}'s own (of one of {@code ids}, any case; any zone when empty) in {@code owner}'s
+     * world whose centre is within {@code radius} blocks of {@code near}, nearest first, each with its reach: the read
+     * a sense that draws a zone's edge asks. World thread of the owner's world; empty for none.
+     */
+    @Nonnull
+    public static List<Placed> ownedZonesAround(@Nonnull Ref<EntityStore> owner, @Nonnull String[] ids,
+            @Nonnull Vector3d near, double radius) {
+        List<Placed> out = new ArrayList<>();
         if (!(radius > 0.0)) {
             return out;
         }
@@ -628,9 +647,9 @@ public final class GroundZones {
                     || zone.center.distanceSquared(near) > reachSq) {
                 continue;
             }
-            out.add(new Vector3d(zone.center));
+            out.add(new Placed(new Vector3d(zone.center), zone.reach));
         }
-        out.sort(java.util.Comparator.comparingDouble(c -> c.distanceSquared(near)));
+        out.sort(java.util.Comparator.comparingDouble(p -> p.center().distanceSquared(near)));
         return out;
     }
 

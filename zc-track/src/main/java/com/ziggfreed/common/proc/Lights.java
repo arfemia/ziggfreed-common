@@ -14,6 +14,7 @@ import com.hypixel.hytale.component.ComponentAccessor;
 import com.hypixel.hytale.component.Holder;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.math.vector.Rotation3f;
+import com.hypixel.hytale.protocol.BlockPosition;
 import com.hypixel.hytale.protocol.ColorLight;
 import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.core.modules.entity.DespawnComponent;
@@ -135,8 +136,9 @@ final class Lights {
     }
 
     /**
-     * Where a proc's light at a point goes on {@code moment}: where a missed projectile landed, else the target's spot
-     * with {@code OnTarget}, else the holder's feet; null when none can be read.
+     * Where a proc's light at a point goes on {@code moment}: where a missed projectile landed, else the block a hand
+     * press was made at, else the target's spot with {@code OnTarget}, else the holder's feet; null when none can be
+     * read.
      */
     @Nullable
     static Vector3d pointOf(@Nonnull ProcMoment moment, @Nonnull LightSpec spec) {
@@ -144,6 +146,14 @@ final class Lights {
             ProjectileMisses.Answer answer = ProjectileMisses.answer();
             if (answer != null && answer.at() != null) {
                 return new Vector3d(answer.at()).add(0.0, 0.5, 0.0);
+            }
+        }
+        if (!spec.onTarget() && moment.trigger() == ProcTrigger.HAND_USE) {
+            // A press at a block shines at that block (the campfire fed), not at the holder's feet.
+            HandUses.Press press = HandUses.answering();
+            BlockPosition block = press == null ? null : press.block();
+            if (block != null) {
+                return new Vector3d(block.x + 0.5, block.y + 1.0, block.z + 0.5);
             }
         }
         Ref<EntityStore> on = spec.onTarget() ? moment.target() : moment.holder();

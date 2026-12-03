@@ -27,8 +27,8 @@ final class SenseFarState {
     @Nullable private Vector3d lastOrigin;
 
     /** Spend this pass's budget; a find must also pass {@code keep}, the sense's {@code Where} cell filter. */
-    void step(@Nonnull World world, @Nonnull Vector3d feet, @Nonnull SenseFar far, @Nonnull SenseAsset sense,
-            @Nonnull SenseScan.CellFilter keep, long nanos) {
+    void step(@Nonnull World world, @Nonnull Vector3d feet, @Nonnull SenseFar far, double reach,
+            @Nonnull SenseAsset sense, @Nonnull SenseScan.CellFilter keep, long nanos) {
         if (far.isEmpty()) {
             return;
         }
@@ -37,7 +37,7 @@ final class SenseFarState {
         }
         boolean walkedOn = scan == null && lastOrigin != null && lastOrigin.distance(feet) > far.moved();
         if (scan == null && (nanos >= nextBegin || walkedOn)) {
-            scan = new SenseFarScan(feet, far.reach(), far.stride());
+            scan = new SenseFarScan(feet, reach, far.stride());
         }
         if (scan == null) {
             return;

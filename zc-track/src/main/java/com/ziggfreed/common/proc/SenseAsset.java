@@ -248,8 +248,28 @@ public final class SenseAsset implements JsonAssetWithMap<String, DefaultAssetMa
     /** Which of the viewer's own ground zones a sense shows: the ones {@code Ids} name, every one with none. */
     public static final class Zones {
         @Nullable protected String[] ids;
+        @Nullable protected Boolean edge;
+        @Nullable protected Boolean around;
+        @Nullable protected Boolean lasts;
 
         public static final BuilderCodec<Zones> CODEC = BuilderCodec.builder(Zones.class, Zones::new)
+                .appendInherited(new KeyedCodec<>("Around", Codec.BOOLEAN, false),
+                        (o, v) -> o.around = v, o -> o.around, (o, p) -> o.around = p.around)
+                .metadata(EditorSchema.defaultValue(false))
+                .documentation("True: the zones are no marks themselves but the places the sense reads: round each "
+                        + "live zone, out to that zone's own reach, shown to the holder and, with Party, the players "
+                        + "near that zone. False when unauthored.").add()
+                .appendInherited(new KeyedCodec<>("Lasts", Codec.BOOLEAN, false),
+                        (o, v) -> o.lasts = v, o -> o.lasts, (o, p) -> o.lasts = p.lasts)
+                .metadata(EditorSchema.defaultValue(false))
+                .documentation("True: a proc's cast stands for as long as one of these zones does, not for Seconds: "
+                        + "Seconds is the wait for the zone to appear and the grace after the last one is gone. "
+                        + "False when unauthored.").add()
+                .appendInherited(new KeyedCodec<>("Edge", Codec.BOOLEAN, false),
+                        (o, v) -> o.edge = v, o -> o.edge, (o, p) -> o.edge = p.edge)
+                .metadata(EditorSchema.defaultValue(false))
+                .documentation("True: each zone is shown as a ring of marks along its edge (every two blocks, as many "
+                        + "as MaxMarks allows) instead of one mark at its centre. False when unauthored.").add()
                 .appendInherited(new KeyedCodec<>("Ids", new ArrayCodec<>(Codec.STRING, String[]::new), false),
                         (o, v) -> o.ids = v, o -> o.ids, (o, p) -> o.ids = p.ids)
                 .documentation("The ground zone ids that count (any case). Every zone of the viewer's when "
@@ -262,6 +282,18 @@ public final class SenseAsset implements JsonAssetWithMap<String, DefaultAssetMa
         @Nonnull
         public String[] ids() {
             return ids == null ? new String[0] : ids;
+        }
+
+        public boolean edge() {
+            return Boolean.TRUE.equals(edge);
+        }
+
+        public boolean around() {
+            return Boolean.TRUE.equals(around);
+        }
+
+        public boolean lasts() {
+            return Boolean.TRUE.equals(lasts);
         }
     }
 
@@ -330,8 +362,15 @@ public final class SenseAsset implements JsonAssetWithMap<String, DefaultAssetMa
         @Nullable protected Condition[] conditions;
         @Nullable protected String[] carriesFrom;
         @Nullable protected GateSpec requires;
+        @Nullable protected Boolean ofItem;
 
         public static final BuilderCodec<Creatures> CODEC = BuilderCodec.builder(Creatures.class, Creatures::new)
+                .appendInherited(new KeyedCodec<>("OfItem", Codec.BOOLEAN, false),
+                        (o, v) -> o.ofItem = v, o -> o.ofItem, (o, p) -> o.ofItem = p.ofItem)
+                .metadata(EditorSchema.defaultValue(false))
+                .documentation("True: only creatures of the kind the casting moment's item stands up through its own "
+                        + "spawn step (a harvested fish item's fish); nothing when the moment has no such item or the "
+                        + "sense is held. False when unauthored.").add()
                 .appendInherited(new KeyedCodec<>("Foes", Codec.BOOLEAN, false),
                         (o, v) -> o.foes = v, o -> o.foes, (o, p) -> o.foes = p.foes)
                 .metadata(EditorSchema.defaultValue(true))
@@ -371,6 +410,10 @@ public final class SenseAsset implements JsonAssetWithMap<String, DefaultAssetMa
 
         public boolean onHolder() {
             return Boolean.TRUE.equals(onHolder);
+        }
+
+        public boolean ofItem() {
+            return Boolean.TRUE.equals(ofItem);
         }
 
         @Nonnull
@@ -520,8 +563,14 @@ public final class SenseAsset implements JsonAssetWithMap<String, DefaultAssetMa
         public static final double DEFAULT_RADIUS = 32.0;
 
         @Nullable protected Double radius;
+        @Nullable protected Boolean everyone;
 
         public static final BuilderCodec<Party> CODEC = BuilderCodec.builder(Party.class, Party::new)
+                .appendInherited(new KeyedCodec<>("Everyone", Codec.BOOLEAN, false),
+                        (o, v) -> o.everyone = v, o -> o.everyone, (o, p) -> o.everyone = p.everyone)
+                .metadata(EditorSchema.defaultValue(false))
+                .documentation("True: every player within Radius is shown it, allies or not (a camp's watch for "
+                        + "everyone standing near it). False when unauthored: only the holder's allies.").add()
                 .appendInherited(new KeyedCodec<>("Radius", Codec.DOUBLE, false),
                         (o, v) -> o.radius = v, o -> o.radius, (o, p) -> o.radius = p.radius)
                 .metadata(EditorSchema.defaultValue(DEFAULT_RADIUS))
@@ -530,6 +579,10 @@ public final class SenseAsset implements JsonAssetWithMap<String, DefaultAssetMa
                 .build();
 
         public Party() {
+        }
+
+        public boolean everyone() {
+            return Boolean.TRUE.equals(everyone);
         }
 
         public double radius() {

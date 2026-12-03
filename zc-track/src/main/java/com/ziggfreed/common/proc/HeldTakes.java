@@ -7,10 +7,12 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import org.joml.Vector3d;
+import org.joml.Vector3i;
 
 import com.hypixel.hytale.component.ComponentAccessor;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
+import com.hypixel.hytale.math.vector.Rotation3f;
 import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.inventory.InventoryComponent;
 import com.hypixel.hytale.server.core.inventory.ItemStack;
@@ -18,11 +20,13 @@ import com.hypixel.hytale.server.core.modules.interaction.interaction.config.Roo
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.hypixel.hytale.server.npc.NPCPlugin;
 import com.ziggfreed.common.interaction.NativeChainFire;
 import com.ziggfreed.common.loot.reward.LootRewardKinds;
 import com.ziggfreed.common.stats.condition.Nearby;
 import com.ziggfreed.common.subject.Subject;
 import com.ziggfreed.common.track.source.ZigCreatureReleasedEvent;
+import com.ziggfreed.common.world.TickingSections;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -35,7 +39,9 @@ import com.ziggfreed.common.util.SafeLog;
  * holder (through the engine's own chain start, as a {@code RunInteraction} does), so its pay never comes without the
  * take; a chain that cannot start hands what was taken back through the library's one hand-over and sets nothing free.
  * Then the creature is set free with no body ({@link ZigCreatureReleasedEvent}, no creature id, at the holder's feet),
- * which a {@code Release} proc answers. Nothing is spawned and no block is touched. World thread; never throws.
+ * which a {@code Release} proc answers. When the moment names a place (a crouch in water names the water cell at the
+ * holder's feet) the creature is also stood there as a body, unsaved, so the setting free shows; no block is touched.
+ * World thread; never throws.
  */
 final class HeldTakes {
 
@@ -60,10 +66,11 @@ final class HeldTakes {
         }
         String itemId = held.getItemId();
         byte slot = hotbar.getActiveSlot();
+        Vector3i spot = moment.spot() == null ? null : new Vector3i(moment.spot());
         world.execute(() -> {
             try {
                 if (holder.isValid()) {
-                    take(world, world.getEntityStore().getStore(), holder, itemId, slot, group);
+                    take(world, world.getEntityStore().getStore(), holder, itemId, slot, group, spot);
                 }
             } catch (Throwable t) {
                 Procs.failed("a proc's TakeHeld", t);
@@ -73,7 +80,7 @@ final class HeldTakes {
 
     /** The take itself, refused with nothing taken unless the hand is as the moment saw it. */
     private static void take(@Nonnull World world, @Nonnull Store<EntityStore> store, @Nonnull Ref<EntityStore> holder,
-            @Nonnull String itemId, byte slot, @Nonnull ProcAction.TakeHeld group) {
+            @Nonnull String itemId, byte slot, @Nonnull ProcAction.TakeHeld group, @Nullable Vector3i spot) {
         PlayerRef player = store.getComponent(holder, PlayerRef.getComponentType());
         InventoryComponent.Hotbar hotbar = store.getComponent(holder, InventoryComponent.Hotbar.getComponentType());
         if (player == null || hotbar == null || hotbar.getActiveSlot() != slot) {
@@ -103,6 +110,35 @@ final class HeldTakes {
         }
         if (role != null) {
             released(world, store, holder, player.getUuid(), role, itemId);
+            if (spot != null) {
+                swimOff(world, store, role, spot);
+            }
+        }
+    }
+
+    /**
+     * The fish set free, standing in the water cell the moment was about (the holder's feet): spawned there as the
+     * creature its item stands up, kept out of the save (it is a sight, not a catch). Nothing when the cell is no
+     * water now, the role is unknown or its chunk is not ticking. World thread; never throws.
+     */
+    private static void swimOff(@Nonnull World world, @Nonnull Store<EntityStore> store, @Nonnull String role,
+            @Nonnull Vector3i spot) {
+        try {
+            Vector3d at = new Vector3d(spot.x + 0.5, spot.y + 0.1, spot.z + 0.5);
+            NPCPlugin npc = NPCPlugin.get();
+            if (npc == null || !npc.hasRoleName(role) || !ProjectileMisses.inWater(store, at)
+                    || !TickingSections.ensureTicking(world, at.x, at.y, at.z)) {
+                return;
+            }
+            int index = npc.getIndex(role);
+            if (index < 0) {
+                return;
+            }
+            npc.spawnEntity(store, index, at, new Rotation3f(0f, 0f, 0f), null,
+                    (entity, holder, st) -> holder.ensureComponent(EntityStore.REGISTRY.getNonSerializedComponentType()),
+                    null);
+        } catch (Throwable t) {
+            Procs.failed("a freed fish", t);
         }
     }
 
