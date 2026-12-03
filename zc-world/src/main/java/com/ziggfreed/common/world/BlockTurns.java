@@ -90,12 +90,7 @@ public final class BlockTurns {
                     break;
                 }
                 BlockType held = BlockType.getAssetMap().getAsset(cursor.blockId(cell.x, cell.y, cell.z));
-                BlockAsk.Refusal refusal = BlockAsk.ask(world, player, entities, BlockAsk.Act.PLACE, toType, cell.x,
-                        cell.y, cell.z, allowInInstance);
-                if (!refusal.refuses()) {
-                    refusal = BlockAsk.world(world, null, BlockAsk.Act.BREAK, held, cell.x, cell.y, cell.z,
-                            allowInInstance);
-                }
+                BlockAsk.Refusal refusal = refusalFor(world, player, entities, toType, held, cell, allowInInstance);
                 if (!refusal.refuses()) {
                     return new Found(cell, BlockAsk.Refusal.NONE);
                 }
@@ -139,6 +134,50 @@ public final class BlockTurns {
             return true;
         } catch (Throwable t) {
             SafeLog.warn("[turn] a block turn at (" + cell.x + ", " + cell.y + ", " + cell.z + ") failed: "
+                    + t.getMessage());
+            return false;
+        }
+    }
+
+    /** The one check for turning the {@code held} block at the cell into {@code toType}: the new block, then the old. */
+    @Nonnull
+    private static BlockAsk.Refusal refusalFor(@Nonnull World world, @Nonnull Ref<EntityStore> player,
+            @Nonnull ComponentAccessor<EntityStore> entities, @Nonnull BlockType toType, @Nullable BlockType held,
+            @Nonnull Vector3i cell, boolean allowInInstance) {
+        BlockAsk.Refusal refusal = BlockAsk.ask(world, player, entities, BlockAsk.Act.PLACE, toType, cell.x, cell.y,
+                cell.z, allowInInstance);
+        if (!refusal.refuses()) {
+            refusal = BlockAsk.world(world, null, BlockAsk.Act.BREAK, held, cell.x, cell.y, cell.z, allowInInstance);
+        }
+        return refusal;
+    }
+
+    /**
+     * Turn one named cell into {@code to} for {@code player}: when it holds a natural full block of one of
+     * {@code families} (not already {@code to}, never one a player placed) and {@link BlockAsk} lets the player change
+     * it, as {@link #find} asks for each candidate. A cell the check refuses, or that holds something else, is left
+     * as it is: false, with nothing written and nothing said. World thread, outside any system's tick.
+     */
+    public static boolean turnAt(@Nullable World world, @Nonnull Ref<EntityStore> player,
+            @Nonnull ComponentAccessor<EntityStore> entities, @Nonnull Vector3i cell, @Nonnull String[] families,
+            @Nonnull String to, boolean allowInInstance) {
+        int toIndex = BlockType.getAssetMap().getIndex(to);
+        BlockType toType = toIndex == Integer.MIN_VALUE ? null : BlockType.getAssetMap().getAsset(toIndex);
+        if (world == null || toType == null || families.length == 0 || !player.isValid()) {
+            return false;
+        }
+        try {
+            int id = SectionBlockCursor.of(world).blockId(cell.x, cell.y, cell.z);
+            BlockType held = id == BlockType.EMPTY_ID || id == toIndex ? null : BlockType.getAssetMap().getAsset(id);
+            if (held == null || !fullBlock(held) || !BlockFamilyConfig.getInstance().holdsAny(families, held.getId())
+                    || PlacedBlockLedger.getInstance().wasPlaced(world.getWorldConfig().getUuid(), cell.x, cell.y,
+                            cell.z)
+                    || refusalFor(world, player, entities, toType, held, cell, allowInInstance).refuses()) {
+                return false;
+            }
+            return turn(world, player, entities, cell, families, to);
+        } catch (Throwable t) {
+            SafeLog.warn("[turn] a block turn at (" + cell.x + ", " + cell.y + ", " + cell.z + ") could not be read: "
                     + t.getMessage());
             return false;
         }

@@ -293,6 +293,8 @@ public final class GatherShapeAsset implements JsonAssetWithMap<String, DefaultA
         @Nullable protected Spread spread;
         @Nullable protected Boolean belowFeet;
         @Nullable protected Mark mark;
+        @Nullable protected Keep keep;
+        @Nullable protected Regrow regrow;
 
         public static final BuilderCodec<Shape> CODEC = BuilderCodec.builder(Shape.class, Shape::new)
                 .appendInherited(new KeyedCodec<>("Type", Codec.STRING, false),
@@ -354,9 +356,28 @@ public final class GatherShapeAsset implements JsonAssetWithMap<String, DefaultA
                         (o, v) -> o.mark = v, o -> o.mark, (o, p) -> o.mark = p.mark)
                 .documentation("A Marked walk's corners: how wide an area may be and what the player sees where "
                         + "they marked.").add()
+                .appendInherited(new KeyedCodec<>("Keep", Keep.CODEC, false),
+                        (o, v) -> o.keep = v, o -> o.keep, (o, p) -> o.keep = p.keep)
+                .documentation("Blocks the walk passes over and leaves standing, by block family, for a player "
+                        + "meeting its own Requires.").add()
+                .appendInherited(new KeyedCodec<>("Regrow", Regrow.CODEC, false),
+                        (o, v) -> o.regrow = v, o -> o.regrow, (o, p) -> o.regrow = p.regrow)
+                .documentation("An Area walk that cuts a column down whose highest block was of these families "
+                        + "leaves the column's new top as that same block, for a player meeting its own "
+                        + "Requires.").add()
                 .build();
 
         public Shape() {
+        }
+
+        @Nullable
+        public Regrow regrow() {
+            return regrow;
+        }
+
+        @Nullable
+        public Keep keep() {
+            return keep;
         }
 
         public boolean round() {
@@ -427,6 +448,82 @@ public final class GatherShapeAsset implements JsonAssetWithMap<String, DefaultA
         @Nullable
         public Canopy canopy() {
             return canopy;
+        }
+    }
+
+    /** Cover a cut column keeps: the families of the block that topped it, and who it keeps it for. */
+    public static final class Regrow {
+
+        @Nullable protected String[] families;
+        @Nullable protected GateSpec requires;
+        @Nullable private volatile GateSpec[] live;
+
+        public static final BuilderCodec<Regrow> CODEC = BuilderCodec.builder(Regrow.class, Regrow::new)
+                .appendInherited(new KeyedCodec<>("Families", Codec.STRING_ARRAY, false),
+                        (o, v) -> o.families = v, o -> o.families, (o, p) -> o.families = p.families)
+                .documentation("The block families a column's highest block is of for the cut to leave the "
+                        + "column's new top as that block (grass).").add()
+                .appendInherited(new KeyedCodec<>("Requires", GateSpec.CODEC, false),
+                        (o, v) -> o.requires = v, o -> o.requires, (o, p) -> o.requires = p.requires)
+                .documentation("What a player must meet for the cut to keep the cover. Left out, it always "
+                        + "does.").add()
+                .build();
+
+        public Regrow() {
+        }
+
+        @Nonnull
+        public String[] families() {
+            return families == null ? new String[0] : families;
+        }
+
+        /** The part of the {@code Requires} asked of the player; null when nothing is. */
+        @Nullable
+        public GateSpec liveRequires() {
+            GateSpec[] held = live;
+            if (held == null) {
+                held = new GateSpec[] {StoreGates.live(requires)};
+                live = held;
+            }
+            return held[0];
+        }
+    }
+
+    /** Blocks a walk leaves standing: the families they are in, and who it leaves them for. */
+    public static final class Keep {
+
+        @Nullable protected String[] families;
+        @Nullable protected GateSpec requires;
+        @Nullable private volatile GateSpec[] live;
+
+        public static final BuilderCodec<Keep> CODEC = BuilderCodec.builder(Keep.class, Keep::new)
+                .appendInherited(new KeyedCodec<>("Families", Codec.STRING_ARRAY, false),
+                        (o, v) -> o.families = v, o -> o.families, (o, p) -> o.families = p.families)
+                .documentation("The block families the walk passes over: a block in any of them is never taken, "
+                        + "even when the walk's own families hold it.").add()
+                .appendInherited(new KeyedCodec<>("Requires", GateSpec.CODEC, false),
+                        (o, v) -> o.requires = v, o -> o.requires, (o, p) -> o.requires = p.requires)
+                .documentation("What a player must meet for the walk to leave those blocks standing. Left out, it "
+                        + "always does.").add()
+                .build();
+
+        public Keep() {
+        }
+
+        @Nonnull
+        public String[] families() {
+            return families == null ? new String[0] : families;
+        }
+
+        /** The part of the keep's {@code Requires} asked of the player; null when nothing is. */
+        @Nullable
+        public GateSpec liveRequires() {
+            GateSpec[] held = live;
+            if (held == null) {
+                held = new GateSpec[] {StoreGates.live(requires)};
+                live = held;
+            }
+            return held[0];
         }
     }
 

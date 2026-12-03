@@ -85,6 +85,18 @@
           "Hint": "ziggfreedcommon.gather.owner.form.shapes.below.hint",
           "Min": 0,
           "Max": 64
+        },
+        {
+          "Path": "Shape.Keep.Families",
+          "Kind": "List",
+          "Label": "ziggfreedcommon.gather.owner.form.shapes.keep",
+          "Hint": "ziggfreedcommon.gather.owner.form.shapes.keep.hint"
+        },
+        {
+          "Path": "Shape.Regrow.Families",
+          "Kind": "List",
+          "Label": "ziggfreedcommon.gather.owner.form.shapes.regrow",
+          "Hint": "ziggfreedcommon.gather.owner.form.shapes.regrow.hint"
         }
       ]
     },

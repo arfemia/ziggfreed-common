@@ -776,6 +776,8 @@ class AssetCodecInitTest {
         assertNotNull(GatherShapeAsset.Shape.CODEC, "GatherShapeAsset.Shape.CODEC must static-init");
         assertNotNull(GatherShapeAsset.Offset.CODEC, "GatherShapeAsset.Offset.CODEC must static-init");
         assertNotNull(GatherShapeAsset.Canopy.CODEC, "GatherShapeAsset.Canopy.CODEC must static-init");
+        assertNotNull(GatherShapeAsset.Keep.CODEC, "GatherShapeAsset.Keep.CODEC must static-init");
+        assertNotNull(GatherShapeAsset.Regrow.CODEC, "GatherShapeAsset.Regrow.CODEC must static-init");
         assertNotNull(GatherRulesAsset.CODEC, "GatherRulesAsset.CODEC must static-init (PascalCase keys)");
         assertNotNull(GatherRulesAsset.TallTree.CODEC, "GatherRulesAsset.TallTree.CODEC must static-init");
         assertNotNull(GatherRulesAsset.Rhythm.CODEC, "GatherRulesAsset.Rhythm.CODEC must static-init");

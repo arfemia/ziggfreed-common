@@ -844,9 +844,15 @@ public final class GatherShapes {
         Boolean placed = walk.walk() == GatherShapeAsset.Walk.TREE && walk.placed() == null ? Boolean.FALSE
                 : walk.placed();
         boolean own = walk.own();
+        // The blocks the walk leaves standing for this player (a Keep whose Requires they meet), by family.
+        GatherShapeAsset.Keep keep = walk.keep();
+        String[] kept = keep != null && passes(keep.liveRequires(), moment.context()) ? keep.families() : new String[0];
         return (x, y, z) -> {
             int id = cursor.blockId(x, y, z);
             if (id == BlockType.EMPTY_ID) {
+                return false;
+            }
+            if (kept.length > 0 && inFamilies(id, kept)) {
                 return false;
             }
             if (families.length == 0 ? id != originIndex : !inFamilies(id, families)) {
@@ -938,6 +944,7 @@ public final class GatherShapes {
         UUID worldId = moment.worldId();
         ShapeDrops.Further swaps = ShapeDrops.further(moment);
         int[] broke = {0};
+        List<ShapeRegrow.Column> regrow = ShapeRegrow.plan(shape, moment, cells, cursor);
         ShapedBreaks.run(rows, () -> {
             for (int[] cell : cells) {
                 if (!ref.isValid()) {
@@ -1022,6 +1029,9 @@ public final class GatherShapes {
             }
         });
         wear.charge(store, ref);
+        if (broke[0] > 0) {
+            ShapeRegrow.apply(shape, moment, regrow, cursor);
+        }
         return broke[0];
     }
 

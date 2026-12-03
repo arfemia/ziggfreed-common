@@ -27,7 +27,7 @@ public final class GatherOwnerBootstrap {
                             OwnerLifts.formulaWeights("RadiusWeights", "Shape.Radius"),
                             OwnerLifts.formulaWeights("WearWeights", "Wear"),
                             OwnerLifts.formulaWeights("WaitWeights", "Wait")),
-                    List.of("Shape.Radius", "Shape", "Count", "Wear", "Wait")));
+                    List.of("Shape.Radius", "Shape.Keep", "Shape.Regrow", "Shape", "Count", "Wear", "Wait")));
             OwnerFileBindings.register(OwnerLifts.keyedStore(GatherRulesConfig.BINDING, GatherRulesConfig::file,
                     GatherRulesConfig.getInstance(), GatherRulesAsset.CODEC, GatherRulesConfig::reloadOwner,
                     List.<OwnerLift>of(), List.of("TallTree", "Rhythm", "Shaped")));
