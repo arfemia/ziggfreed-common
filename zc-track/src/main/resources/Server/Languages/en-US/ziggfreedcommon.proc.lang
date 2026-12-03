@@ -86,7 +86,7 @@ form.counters.enabled = Counter on
 form.counters.enabled.hint = Off stops anything adding to it, and the bonus it gives goes.
 form.counters.heading.stacks = Stacks
 form.counters.size = Most stacks
-form.counters.size.hint = The most stacks it holds. A talent rank can add to this, and the holder's counter size stat raises it. The number here is the starting value.
+form.counters.size.hint = The most stacks it holds. A talent that fires when this counter is full fires once it holds this many, so a lower number makes it fire sooner and a higher one later. A talent rank can add to this, and the holder's counter size stat raises it. The number here is the starting value.
 form.counters.amounts = What a stack adds
 form.counters.amounts.hint = One entry for each stat a stack raises, in order, as Stat=amount, such as DamageDealt=2. Only the amounts can change here. Reset gives back the pack's own.
 form.counters.heading.decay = Falling away

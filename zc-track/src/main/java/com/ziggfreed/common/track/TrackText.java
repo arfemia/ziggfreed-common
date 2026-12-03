@@ -153,9 +153,9 @@ public final class TrackText {
      * A pick text's own words past {@link ContentArgs}: {@code @proc:<Proc id>.Seconds}, the seconds of that proc's
      * {@code Cooldown} as the resolved file (an owner's retune included) holds them, a typed number; null for a proc
      * that is none or names no whole wait, so the authored text stays as written. A line saying how often a talent
-     * works reads it from the proc, so a retune on the owner screen changes the line with it.
+     * works reads it from the proc, so a retune on the owner screen changes the line with it. It also answers
+     * {@link #COUNTER_SIZE} and, first, each consumer's {@link #argSource} prefix.
      */
-    // Also answers COUNTER_SIZE.
     private static final ContentTextAsset.ArgLookup PROC_ARGS = sentinel -> {
         for (Map.Entry<String, Function<String, Object>> source : ARG_SOURCES.entrySet()) {
             if (sentinel.startsWith(source.getKey())) {
