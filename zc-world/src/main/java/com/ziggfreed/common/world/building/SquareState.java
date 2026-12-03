@@ -17,7 +17,8 @@ import com.ziggfreed.common.util.SafeLog;
 
 /**
  * What a player has set with a builder's square, in memory per player and forgotten when they leave: two marks (the
- * corners a measure reads and a blueprint saves between) and up to two mirror lines. A mirror line runs level through
+ * corners a measure reads and a blueprint saves between) and up to two mirror lines, or one mirror point where a rule
+ * makes the mirror a point. A mirror line runs level through
  * its block along X or along Z; a placement mirrored across it flips the other axis about the block's centre, so a
  * line along Z through x = 4 sends x = 6 to x = 2. Each player's state is touched by their own world thread.
  */
@@ -49,6 +50,7 @@ public final class SquareState {
         @Nullable Mark second;
         boolean nextIsFirst = true;
         final List<Line> lines = new ArrayList<>(2);
+        @Nullable Mark point;
     }
 
     private static final Map<UUID, Held> HELD = new ConcurrentHashMap<>();
@@ -110,6 +112,50 @@ public final class SquareState {
         }
         held.lines.add(new Line(world, new Vector3i(at), along));
         return List.copyOf(held.lines);
+    }
+
+    /**
+     * Set the player's mirror point at {@code at}, or clear it when it is already there (a point set in another world is
+     * replaced). Answers true when the point is set now, false when it was cleared.
+     */
+    public static boolean togglePoint(@Nonnull UUID player, @Nonnull UUID world, @Nonnull Vector3i at) {
+        Held held = of(player);
+        Mark now = held.point;
+        if (now != null && now.world().equals(world) && now.at().equals(at)) {
+            held.point = null;
+            return false;
+        }
+        held.point = new Mark(world, new Vector3i(at));
+        return true;
+    }
+
+    /** The player's mirror point in {@code world}, or null when they have none set there. */
+    @Nullable
+    public static Vector3i point(@Nonnull UUID player, @Nonnull UUID world) {
+        Held held = HELD.get(player);
+        Mark point = held == null ? null : held.point;
+        return point != null && point.world().equals(world) ? new Vector3i(point.at()) : null;
+    }
+
+    /**
+     * The cells {@code cell} is mirrored to round {@code centre}, a point: eight-way symmetry, each of the (up to) seven
+     * other places the offset from the centre takes when turned a quarter at a time and flipped, at the same height.
+     * Only for a cell within {@code reach} blocks of the centre along each axis; {@code cell} itself is left out, and a
+     * place two of them share is listed once. Pure.
+     */
+    @Nonnull
+    public static List<Vector3i> pointMirrored(@Nonnull Vector3i cell, @Nonnull Vector3i centre, int reach) {
+        int dx = cell.x - centre.x;
+        int dz = cell.z - centre.z;
+        List<Vector3i> out = new ArrayList<>(7);
+        if (Math.max(Math.abs(dx), Math.abs(dz)) > reach) {
+            return out;
+        }
+        int[][] offsets = {{dx, -dz}, {-dx, dz}, {-dx, -dz}, {dz, dx}, {dz, -dx}, {-dz, dx}, {-dz, -dx}};
+        for (int[] offset : offsets) {
+            addDistinct(out, cell, new Vector3i(centre.x + offset[0], cell.y, centre.z + offset[1]));
+        }
+        return out;
     }
 
     /** The player's mirror lines in {@code world}, at most {@code max} (the oldest first). Empty, never null. */

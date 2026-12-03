@@ -33,7 +33,9 @@ import com.ziggfreed.common.progress.gate.StoreGates;
  * {@code Priority} (then id) whose {@code Holder} and {@code Blocks} match the placement runs.</li>
  * <li>{@code Crumble}: a block of {@code Blocks} the player places crumbles after {@code Seconds}, dropping nothing.</li>
  * <li>{@code Mirror}: the player may set mirror lines with a builder's square ({@code ZigSquare}); a block placed within
- * {@code Reach} of one is placed again across it from the bag.</li>
+ * {@code Reach} of one is placed again across it from the bag. With {@code Point}, the mirror is one point instead,
+ * and a block placed within {@code Reach} of it is placed again at the seven other places round it (eight-way
+ * symmetry).</li>
  * <li>{@code Air}: the player may place a block against thin air within {@code Reach}, one every {@code EverySeconds}.</li>
  * <li>{@code Blueprint}: the player may save a build of their own placed blocks with a builder's square and raise it
  * again from the bag, a course at a time.</li>
@@ -199,6 +201,7 @@ public final class BuildRuleAsset implements JsonAssetWithMap<String, DefaultAss
         @Nullable protected FactorFormula reach;
         @Nullable protected FactorFormula lines;
         @Nullable protected FactorFormula thriftScale;
+        @Nullable protected FactorFormula point;
 
         public static final BuilderCodec<Mirror> CODEC = BuilderCodec.builder(Mirror.class, Mirror::new)
                 .appendInherited(new KeyedCodec<>("Reach", FactorFormula.CODEC, false),
@@ -212,7 +215,18 @@ public final class BuildRuleAsset implements JsonAssetWithMap<String, DefaultAss
                         (o, v) -> o.thriftScale = v, o -> o.thriftScale, (o, p) -> o.thriftScale = p.thriftScale)
                 .documentation("Times the player's thrift on a mirrored block: 2 doubles it, 0 always uses the block "
                         + "up. Unwritten, 1.").add()
+                .appendInherited(new KeyedCodec<>("Point", FactorFormula.CODEC, false),
+                        (o, v) -> o.point = v, o -> o.point, (o, p) -> o.point = p.point)
+                .documentation("At 1 or more, the mirror the player sets is one point, not a line: a block placed "
+                        + "within Reach of it (level, either way) is placed again at each of the seven other places "
+                        + "round that point, turned and flipped, eight-way symmetry. Lines is not used then. At 0 or "
+                        + "unwritten, mirror lines.").add()
                 .build();
+
+        @Nullable
+        public FactorFormula point() {
+            return point;
+        }
 
         @Nullable
         public FactorFormula reach() {

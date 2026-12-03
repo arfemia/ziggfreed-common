@@ -151,6 +151,12 @@ public final class ZigSquareInteraction extends SimpleInstantInteraction {
             player.sendMessage(Msg.key(LANG + "square.mirror.unknown"));
             return;
         }
+        if (BuildRules.number(BuildRules.leaf(rules, BuildRuleAsset::mirror, BuildRuleAsset.Mirror::point, null, true,
+                null), context, 0.0) >= 1.0) {
+            boolean set = SquareState.togglePoint(player.getUuid(), player.getWorldUuid(), at);
+            player.sendMessage(Msg.key(LANG + (set ? "square.mirror.point" : "square.mirror.point_cleared")));
+            return;
+        }
         int max = (int) Math.floor(BuildRules.number(BuildRules.leaf(rules, BuildRuleAsset::mirror,
                 BuildRuleAsset.Mirror::lines, null, true, null), context, 1.0));
         int before = SquareState.lines(player.getUuid(), player.getWorldUuid(), 2).size();

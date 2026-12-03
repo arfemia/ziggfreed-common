@@ -49,6 +49,14 @@
           "Max": 128
         },
         {
+          "Path": "Mirror.Point.Base",
+          "Kind": "Whole",
+          "Label": "ziggfreedcommon.build.form.rules.mirror.point",
+          "Hint": "ziggfreedcommon.build.form.rules.mirror.point.hint",
+          "Min": 0,
+          "Max": 1
+        },
+        {
           "Path": "Air.Reach.Base",
           "Kind": "Number",
           "Label": "ziggfreedcommon.build.form.rules.air.reach",

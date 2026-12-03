@@ -139,14 +139,20 @@ public final class BuildPlaceSystem extends EntityEventSystem<EntityStore, Place
                         BuildRuleAsset.Mirror::lines, null, true, itemId), context, 1.0));
                 mirrorThrift = Math.max(0.0, BuildRules.number(BuildRules.leaf(rules, BuildRuleAsset::mirror,
                         BuildRuleAsset.Mirror::thriftScale, null, true, itemId), context, 1.0));
-                List<SquareState.Line> held = SquareState.lines(player.getUuid(), player.getWorldUuid(), lines);
-                if (!held.isEmpty() && reach > 0) {
+                boolean point = BuildRules.number(BuildRules.leaf(rules, BuildRuleAsset::mirror,
+                        BuildRuleAsset.Mirror::point, null, true, itemId), context, 0.0) >= 1.0;
+                List<SquareState.Line> held = point ? List.of()
+                        : SquareState.lines(player.getUuid(), player.getWorldUuid(), lines);
+                Vector3i centre = point ? SquareState.point(player.getUuid(), player.getWorldUuid()) : null;
+                if ((!held.isEmpty() || centre != null) && reach > 0) {
                     List<Vector3i> out = new ArrayList<>();
                     List<Vector3i> sources = new ArrayList<>(shape.size() + 1);
                     sources.add(new Vector3i(pos));
                     sources.addAll(shape);
                     for (Vector3i source : sources) {
-                        for (Vector3i copy : SquareState.mirrored(source, held, reach)) {
+                        List<Vector3i> copies = centre != null ? SquareState.pointMirrored(source, centre, reach)
+                                : SquareState.mirrored(source, held, reach);
+                        for (Vector3i copy : copies) {
                             if (!sources.contains(copy) && !out.contains(copy)) {
                                 out.add(copy);
                             }
