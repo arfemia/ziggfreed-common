@@ -53,7 +53,23 @@ public final class TrackText {
     /** Each consumer's names for its own tracks ({@link #nameSource}), by owner. */
     private static final Map<String, Function<String, Message>> NAME_SOURCES = new ConcurrentHashMap<>();
 
+    /** Each consumer's own pick-text words ({@link #argSource}), by the prefix a sentinel starts with. */
+    private static final Map<String, Function<String, Object>> ARG_SOURCES = new ConcurrentHashMap<>();
+
     private TrackText() {
+    }
+
+    /**
+     * A consumer answers its own pick-text sentinels here: an argument an author writes as {@code "<prefix><rest>"}
+     * (for instance {@code "@station:LogKeep:10"}, the prefix {@code "@station:"}) reaches {@code source} with
+     * {@code rest}, and a typed number or a {@code Message} it answers is bound in place of the sentinel, so a line
+     * quoting an owner's setting follows the setting. A null answer leaves the authored text as written. Registering
+     * again under one prefix replaces its source. The prefix starts with {@code @} and is not one this module reads.
+     * Where nothing answers (the consumer's mod is not running), a sentinel ending in {@code :<whole number>} binds
+     * that number, so its line quotes the authored figure.
+     */
+    public static void argSource(@Nonnull String prefix, @Nonnull Function<String, Object> source) {
+        ARG_SOURCES.put(prefix, source);
     }
 
     /** One of this module's lines, its arguments bound as given. */
@@ -131,7 +147,25 @@ public final class TrackText {
      * works reads it from the proc, so a retune on the owner screen changes the line with it.
      */
     private static final ContentTextAsset.ArgLookup PROC_ARGS = sentinel -> {
+        for (Map.Entry<String, Function<String, Object>> source : ARG_SOURCES.entrySet()) {
+            if (sentinel.startsWith(source.getKey())) {
+                try {
+                    return source.getValue().apply(sentinel.substring(source.getKey().length()));
+                } catch (Throwable t) {
+                    return null;
+                }
+            }
+        }
         if (!sentinel.startsWith(PROC_SECONDS) || !sentinel.endsWith(".Seconds")) {
+            // A word no consumer answered (its mod is not running): the number it ends in, so the line still reads.
+            int colon = sentinel.lastIndexOf(':');
+            if (colon > 0 && colon < sentinel.length() - 1 && !sentinel.startsWith(PROC_SECONDS)) {
+                try {
+                    return Long.valueOf(Long.parseLong(sentinel.substring(colon + 1).trim()));
+                } catch (NumberFormatException e) {
+                    return null;
+                }
+            }
             return null;
         }
         String id = sentinel.substring(PROC_SECONDS.length(), sentinel.length() - ".Seconds".length()).trim();

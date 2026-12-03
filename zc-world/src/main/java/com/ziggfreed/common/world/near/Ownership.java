@@ -51,4 +51,23 @@ final class Ownership {
         PlacedBlockLedger ledger = PlacedBlockLedger.getInstance();
         return (cx, cy, cz) -> ledger.isPlacedBy(placer, worldId, cx, cy, cz);
     }
+
+    /**
+     * {@code own} replaced: a cell counts only when the player who placed it (the entity itself included) passes
+     * {@code rule} for {@code param} ({@link RoomBuilders}), so a block nobody of that kind placed never counts;
+     * {@code own} null (nothing asked) stays null, and a world with no id reads as {@code own}.
+     */
+    @Nullable
+    static BlockScan.Cells orBuiltBy(@Nullable BlockScan.Cells own, @Nonnull World world,
+            @Nonnull RoomBuilders.Rule rule, @Nullable String param) {
+        UUID worldId = world.getWorldConfig().getUuid();
+        if (own == null || worldId == null) {
+            return own;
+        }
+        PlacedBlockLedger ledger = PlacedBlockLedger.getInstance();
+        return (cx, cy, cz) -> {
+            UUID placer = ledger.placedBy(worldId, cx, cy, cz);
+            return placer != null && rule.counts(placer, param);
+        };
+    }
 }

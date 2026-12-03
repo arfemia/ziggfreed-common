@@ -1,5 +1,6 @@
 package com.ziggfreed.common.proc;
 
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -19,6 +20,8 @@ import com.hypixel.hytale.component.system.tick.EntityTickingSystem;
 import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.modules.time.WorldTimeResource;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.ziggfreed.common.stats.condition.ConditionalStats;
+import com.ziggfreed.common.stats.condition.Nearby;
 
 /**
  * The {@link ProcTrigger#WOKE} moment. A player WAKES when their sleep state (the game's {@code PlayerSomnolence}, which
@@ -104,6 +107,9 @@ public final class WokeSystem extends EntityTickingSystem<EntityStore> {
                 Lain lain = LAIN.computeIfAbsent(ref, r -> began(store));
                 LAIN.put(ref, new Lain(lain.sinceNanos(), true, lain.nightId(), true));
             } else if (state instanceof PlayerSleep.NoddingOff) {
+                if (!LAIN.containsKey(ref)) {
+                    warm(store, ref);
+                }
                 LAIN.computeIfAbsent(ref, r -> began(store));
             } else {
                 Lain lain = LAIN.remove(ref);
@@ -113,6 +119,24 @@ public final class WokeSystem extends EntityTickingSystem<EntityStore> {
             }
         } catch (Throwable t) {
             Procs.failed("a player's waking", t);
+        }
+    }
+
+    /**
+     * A lie-down begins: ask the Holder conditions of the live Woke procs that answer guests once, so a room check
+     * that must read an absent builder's saved talent has started that read before the player wakes (the answer of a
+     * first ask is no; {@link RoomBuilderPicks}).
+     */
+    private static void warm(@Nonnull Store<EntityStore> store, @Nonnull Ref<EntityStore> ref) {
+        try {
+            Instant now = ConditionalStats.now(store);
+            for (ProcConfig.Def def : ProcConfig.getInstance().forTrigger(ProcTrigger.WOKE)) {
+                if (def.asset().guests() && def.asset().holderConditions().length > 0) {
+                    Nearby.allHold(store, ref, def.asset().holderConditions(), now);
+                }
+            }
+        } catch (Throwable t) {
+            // a warm-up only; the wake asks again
         }
     }
 

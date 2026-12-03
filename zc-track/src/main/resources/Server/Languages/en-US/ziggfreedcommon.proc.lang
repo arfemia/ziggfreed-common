@@ -113,6 +113,7 @@ form.counters.daily.hint = On: the stacks go back to 0 when the server's day tur
 # What a block a proc stands says when it found nothing solid to stand on or hang from (the StandBlock action).
 stand.refused_wall = Needs a solid wall beside it.
 stand.refused_ground = Needs solid, level ground.
+stand.refused_room = No room here.
 form.sense.heading.far = Far ground and drawing
 form.sense.far.note = What it reads far off and what it draws in the world. Which blocks and which lines stay in the sense's file.
 form.sense.far.reach = Far reach (blocks)

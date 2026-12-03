@@ -300,6 +300,7 @@ public final class ProcAsset implements JsonAssetWithMap<String, DefaultAssetMap
     @Nullable protected Seek seek;
     @Nullable protected Double minAmount;
     @Nullable protected Boolean oncePerCrouch;
+    @Nullable protected Boolean guests;
     @Nullable protected Double leavesUnder;
     @Nullable protected Double allyRadius;
     @Nullable protected AllyKinds allyKinds;
@@ -398,6 +399,13 @@ public final class ProcAsset implements JsonAssetWithMap<String, DefaultAssetMap
             .documentation("For CrouchStill: run at most once for each crouch, so holding the crouch on never runs "
                     + "it again (a mark that would otherwise replace the older ones every wait); the crouch must "
                     + "end first. False when unauthored: it runs whenever its wait is over.").add()
+            .appendInherited(new KeyedCodec<>("Guests", Codec.BOOLEAN, false),
+                    (a, v) -> a.guests = v, a -> a.guests, (a, p) -> a.guests = p.guests)
+            .metadata(EditorSchema.defaultValue(false))
+            .documentation("For Woke: the proc answers any player who wakes, and its Requires is not asked of the "
+                    + "waker, so a guest who has not the talent is served too. Its Holder conditions then carry the "
+                    + "rule (a ZigRoom naming BuiltBy asks that a holder of the talent built the room). False when "
+                    + "unauthored: Requires is asked of whoever wakes.").add()
             .appendInherited(new KeyedCodec<>("LeavesUnder", Codec.DOUBLE, false),
                     (a, v) -> a.leavesUnder = v, a -> a.leavesUnder, (a, p) -> a.leavesUnder = p.leavesUnder)
             .documentation("For HitIncoming and AllyHitIncoming: only a hit that would drop the one it lands on from "
@@ -645,6 +653,11 @@ public final class ProcAsset implements JsonAssetWithMap<String, DefaultAssetMap
 
     public boolean oncePerCrouch() {
         return Boolean.TRUE.equals(oncePerCrouch);
+    }
+
+    /** Does this Woke proc answer a waking player whatever they hold (its Requires not asked of them)? */
+    public boolean guests() {
+        return Boolean.TRUE.equals(guests);
     }
 
     @Nullable

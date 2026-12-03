@@ -30,17 +30,17 @@ import com.ziggfreed.common.world.temp.TempBlockSets;
 import com.ziggfreed.common.world.temp.TempBlocks;
 
 /**
- * A proc's {@code StandBlock} action: stands a block ahead of the holder for {@code Seconds}, theirs alone (a rally
+ * A proc's {@code StandBlock} action: stands a block ahead of the holder (or, where that cell cannot take it, in the nearest of the cells around them) for {@code Seconds}, theirs alone (a rally
  * banner, a marker post). It goes down through zc-world's {@link TempBlockSets}: the engine's own place path as the
  * holder (the world's building rules, a claim, an instance all asked), only into air (or over a natural soft plant, taken
  * with no drop), only where the game's support physics keeps it standing, nothing handed back; at most one
  * per holder and {@code Key}, so standing another takes the first away; and it is taken away at its time, when the
  * holder dies or leaves the server. Where the block cannot go (a claim, a world that does not allow building, no room)
  * nothing happens and nothing errors: the rest of the proc's action still runs. Where it cannot go for want of solid
- * ground or a solid wall the holder is told so (the proc's own wait is already stamped, which a step cannot refund).
+ * ground or a solid wall the holder is told so (the proc's own wait, already stamped, is given back through {@link Procs#refundWait}).
  *
  * <pre>{@code
- * "StandBlock": { "Block": "Furniture_Outlander_Banner", "Seconds": { "Base": 60 }, "Key": "Rally_Banner" }
+ * "StandBlock": { "Block": "Furniture_Human_Ruins_Banner_Double", "Seconds": { "Base": 60 }, "Key": "Rally_Banner" }
  * }</pre>
  */
 public final class StandBlockStep {
@@ -59,6 +59,9 @@ public final class StandBlockStep {
 
     /** What the holder reads when a block that hangs on a wall found no whole block to hang from (this module's proc lang). */
     static final String REFUSED_WALL_KEY = "ziggfreedcommon.proc.stand.refused_wall";
+
+    /** What the holder reads when every cell tried held something (a block, a creature) and the block could not stand. */
+    static final String REFUSED_ROOM_KEY = "ziggfreedcommon.proc.stand.refused_room";
 
     /** What the holder reads when a block that stands on the ground found no solid, level ground. */
     static final String REFUSED_GROUND_KEY = "ziggfreedcommon.proc.stand.refused_ground";
@@ -223,7 +226,9 @@ public final class StandBlockStep {
     /**
      * A proc's {@code StandBlock}: ahead of the holder. A block the world alone refuses in every cell for want of support
      * is refused at once ({@link ProcActions#refused}, no wait stamped) with its line; otherwise placed in a world task,
-     * outside any system's tick.
+     * outside any system's tick, where a support refusal that only shows then gives the proc's wait back
+     * ({@link Procs#refundWait}). What stays after that: a claim or a creature in the way (the proc ran, as designed)
+     * and the light and mark its other entries already showed.
      */
     static void runForProc(@Nonnull ProcMoment moment, @Nonnull StandBlockStep step, @Nonnull FactorContext context) {
         Ref<EntityStore> holder = moment.holder();
@@ -240,11 +245,8 @@ public final class StandBlockStep {
             return;
         }
         Vector3d look = head == null ? null : head.getDirection();
-        java.util.List<int[]> cells = step.needsWall()
-                ? candidates(feet.x, feet.y, feet.z, look == null ? 0.0 : look.x, look == null ? 1.0 : look.z,
-                        step.ahead())
-                : java.util.List.of(cellAhead(feet.x, feet.y, feet.z, look == null ? 0.0 : look.x,
-                        look == null ? 1.0 : look.z, step.ahead()));
+        java.util.List<int[]> cells = candidates(feet.x, feet.y, feet.z, look == null ? 0.0 : look.x,
+                look == null ? 1.0 : look.z, step.ahead());
         long life = lifeMs(step.seconds() == null ? DEFAULT_SECONDS : Procs.evaluate(step.seconds(), context));
         UUID player = id.getUuid();
         String key = step.key();
@@ -259,6 +261,7 @@ public final class StandBlockStep {
             BlockAsk.tell(accessor, holder, refusal);
             return;
         }
+        String procKey = Procs.runningProc();
         if (refusedForSupport(world, player, key, blockId, cells)) {
             // Asked now, before the proc stamps its waits: the world alone says the block can stand in none of the
             // cells, for want of something whole to stand on or hang from. The step did nothing, so it is refused
@@ -291,13 +294,19 @@ public final class StandBlockStep {
                         break;
                     }
                 }
-                if (!stands && unsupported && ranOut) {
+                if (!stands && ranOut) {
                     // Every cell was tried and the block was refused only for want of something solid (a claim or a world that
                     // stopped the search is another cause, and is not named): the holder is told what it needs, never
                     // left to wonder (a claim or a world that forbids building stays quiet, as it always did).
+                    if (procKey != null) {
+                        // The cells stood when the proc asked and none did when the world task ran (a change between
+                        // the two): the stand did nothing, so the proc's wait, already stamped, is given back.
+                        Procs.refundWait(player, procKey);
+                    }
                     PlayerRef told = world.getEntityStore().getStore().getComponent(holder, PlayerRef.getComponentType());
                     if (told != null) {
-                        Notify.warning(told, Message.translation(needsWall ? REFUSED_WALL_KEY : REFUSED_GROUND_KEY));
+                        Notify.warning(told, Message.translation(!unsupported ? REFUSED_ROOM_KEY
+                                : needsWall ? REFUSED_WALL_KEY : REFUSED_GROUND_KEY));
                     }
                 }
             } catch (Throwable t) {

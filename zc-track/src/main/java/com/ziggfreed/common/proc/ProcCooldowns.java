@@ -130,6 +130,14 @@ final class ProcCooldowns {
         return wait > 0.0 ? nanos + (long) (wait * 1_000_000_000L) : nanos;
     }
 
+    /** Give back the player's own wait of the proc {@code proc} (lower-cased): a step the proc ran was refused after the wait was stamped. */
+    static void unstamp(@Nonnull UUID holder, @Nonnull String proc) {
+        Map<Key, Long> waits = BY_HOLDER.get(holder);
+        if (waits != null) {
+            waits.remove(new Key(proc, null));
+        }
+    }
+
     /** Forget every wait kept for {@code target} (it left its store). */
     static void forgetTarget(@Nonnull Ref<EntityStore> target) {
         for (Map<Key, Long> waits : BY_HOLDER.values()) {

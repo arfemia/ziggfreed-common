@@ -84,6 +84,11 @@ import com.ziggfreed.common.world.record.BlockRecordSection;
  * and every pass of the sweep (a break by physics, an explosion or another mod, which fires no placement). A record
  * that comes back with its chunk after a restart or an unload is read the same way before anything is removed.
  *
+ * <p><b>One path.</b> Callers put a temporary block down through {@link TempStand#raise} (a wall, a bench of a set, a
+ * banner replacing the one before; {@link TempBlockSets#stand} is its one-block form), which asks this class's support
+ * rule, probe marker and place in one place and keeps a set's all-or-none rule ({@link StandSet}); never a loop of
+ * {@link #place} calls of a caller's own.
+ *
  * <p><b>World-thread only, outside any system's tick</b> (the place event and the block writes): a caller inside an
  * interaction or a system defers onto {@code world.execute}.
  *

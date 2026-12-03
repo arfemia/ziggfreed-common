@@ -85,6 +85,11 @@ public final class ProcBootstrap {
         // The chain step that moves a counter (an ability's body spending a saved charge).
         InteractionTypes.register(plugin, ZigCounterInteraction.TYPE_NAME, ZigCounterInteraction.class,
                 ZigCounterInteraction.codec());
+        // A room's builder, for a ZigRoom naming BuiltBy Pick: a player who holds the talent (Track/Pick) built it.
+        RoomBuilderPicks.register();
+        // The chain step that gives a proc's wait back (a cast a proc ran, refused after the wait was stamped).
+        InteractionTypes.register(plugin, ZigProcRefundInteraction.TYPE_NAME, ZigProcRefundInteraction.class,
+                ZigProcRefundInteraction.codec());
         try {
             ProcFactors.contribute();
             DotFactors.contribute();

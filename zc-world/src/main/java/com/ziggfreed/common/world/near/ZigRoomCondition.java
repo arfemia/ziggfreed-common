@@ -89,6 +89,28 @@ public final class ZigRoomCondition extends Condition {
         }
     }
 
+    /** Whom besides the entity counts as a builder: a {@link RoomBuilders} rule and its parameter. */
+    public static final class BuiltBy {
+
+        @Nullable
+        private String kind;
+        @Nullable
+        private String param;
+
+        public static final BuilderCodec<BuiltBy> CODEC = BuilderCodec.builder(BuiltBy.class, BuiltBy::new)
+                .append(new KeyedCodec<>("Kind", Codec.STRING, false), (b, v) -> b.kind = v, b -> b.kind)
+                .documentation("The kind of builder that counts besides the entity itself: Pick, a player who holds "
+                        + "the talent named by Param (Track/Pick). A kind nothing answers counts nobody.")
+                .add()
+                .append(new KeyedCodec<>("Param", Codec.STRING, false), (b, v) -> b.param = v, b -> b.param)
+                .documentation("What the kind asks about (Track/Pick for Pick).")
+                .add()
+                .build();
+
+        public BuiltBy() {
+        }
+    }
+
     @Nullable
     private Need[] needs;
     @Nullable
@@ -101,6 +123,8 @@ public final class ZigRoomCondition extends Condition {
     private Double builtShare;
     @Nullable
     private Boolean ownNeeds;
+    @Nullable
+    private BuiltBy builtBy;
 
     /** Each need's keys, parsed once. */
     @Nullable
@@ -138,6 +162,12 @@ public final class ZigRoomCondition extends Condition {
                         c -> c.builtShare)
                 .documentation("The share, in percent, of the room's walls and roof (not its floor) that must be "
                         + "blocks the entity placed. Not asked when unauthored.")
+                .add()
+                .append(new KeyedCodec<>("BuiltBy", BuiltBy.CODEC, false), (c, v) -> c.builtBy = v,
+                        c -> c.builtBy)
+                .documentation("Whom besides the entity counts as the builder for BuiltShare and OwnNeeds: a block "
+                        + "placed counts only when a player this rule names placed it (the entity itself only if it passes "
+                        + "the rule too), so a guest in a host's room is served and a room nobody of that kind built is not. Only the entity's own blocks count when unauthored.")
                 .add()
                 .append(new KeyedCodec<>("OwnNeeds", Codec.BOOLEAN, false), (c, v) -> c.ownNeeds = v,
                         c -> c.ownNeeds)
@@ -193,7 +223,7 @@ public final class ZigRoomCondition extends Condition {
         if (start == null) {
             return false;
         }
-        BlockScan.Cells owned = Ownership.of(accessor, ref, world, true, null);
+        BlockScan.Cells owned = ownership(accessor, ref, world);
         double share = builtShare == null ? 0.0 : Math.max(0.0, Math.min(100.0, builtShare));
         RoomScan.Result room = RoomScan.fill(start[0], start[1], start[2], reach == null ? DEFAULT_REACH : reach,
                 maxCells == null ? DEFAULT_MAX_CELLS : maxCells, cells, share > 0.0 ? owned : null);
@@ -204,6 +234,15 @@ public final class ZigRoomCondition extends Condition {
             return false;
         }
         return needsMet(accessor, ref, world, cursor, x, y, z);
+    }
+
+    /** The test a cell passes to count as built by the entity, or by a builder {@code BuiltBy} names; null counts all. */
+    @Nullable
+    private BlockScan.Cells ownership(@Nonnull ComponentAccessor<EntityStore> accessor, @Nonnull Ref<EntityStore> ref,
+            @Nonnull World world) {
+        BlockScan.Cells own = Ownership.of(accessor, ref, world, true, null);
+        RoomBuilders.Rule rule = builtBy == null ? null : RoomBuilders.of(builtBy.kind);
+        return rule == null ? own : Ownership.orBuiltBy(own, world, rule, builtBy.param);
     }
 
     /** The cell the fill starts from: the feet, else the cell above, else a neighbour, whichever is open first. */
@@ -228,7 +267,7 @@ public final class ZigRoomCondition extends Condition {
         }
         double radius = within == null || !Double.isFinite(within) ? DEFAULT_WITHIN
                 : Math.max(0.0, Math.min(MAX_WITHIN, within));
-        BlockScan.Cells own = Boolean.TRUE.equals(ownNeeds) ? Ownership.of(accessor, ref, world, true, null) : null;
+        BlockScan.Cells own = Boolean.TRUE.equals(ownNeeds) ? ownership(accessor, ref, world) : null;
         if (own == Ownership.NOBODY) {
             return false;
         }

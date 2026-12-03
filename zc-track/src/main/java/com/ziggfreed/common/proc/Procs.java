@@ -5,6 +5,7 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -156,6 +157,9 @@ public final class Procs {
 
     /** How many procs ran their actions on this thread, ever: a producer compares it before and after a fire. */
     private static final ThreadLocal<int[]> RAN = ThreadLocal.withInitial(() -> new int[1]);
+
+    /** The id of the proc whose actions run on this thread now (one slot). */
+    private static final ThreadLocal<String[]> RUNNING = ThreadLocal.withInitial(() -> new String[1]);
 
     /** The number of procs that have run their actions on this thread; a producer that fired a moment reads it before and after to learn whether any proc ran. */
     static int ranCount() {
@@ -572,7 +576,7 @@ public final class Procs {
         ComponentAccessor<EntityStore> accessor = moment.accessor();
         Ref<EntityStore> holder = moment.holder();
         FactorContext context = context(moment, moment.target());
-        if (!gatePasses(proc.liveRequires(), context)) {
+        if (!(proc.guests() && moment.trigger() == ProcTrigger.WOKE) && !gatePasses(proc.liveRequires(), context)) {
             return;
         }
         Double minAmount = proc.minAmount();
@@ -654,7 +658,15 @@ public final class Procs {
         if (!(strength > 0.0)) {
             return;
         }
-        boolean did = ProcActions.run(proc, moment.about(target), strength, context);
+        String[] running = RUNNING.get();
+        String before = running[0];
+        running[0] = def.key();
+        boolean did;
+        try {
+            did = ProcActions.run(proc, moment.about(target), strength, context);
+        } finally {
+            running[0] = before;
+        }
         if (did) {
             RAN.get()[0]++; // a refused proc did nothing, so it is no run a caller counts (ranCount)
         }
@@ -680,6 +692,21 @@ public final class Procs {
                     statPoints(accessor, holder, COOLDOWN_CUT_STAT, dealt),
                     CeilingTags.ceilingOf(COOLDOWN_CUT_STAT, FALLBACK_COOLDOWN_CUT_MAX));
         }
+    }
+
+    /**
+     * Give back the wait the proc {@code procId} stamped for the player {@code holder} (the proc's own, not a
+     * per-target one): for a step the proc ran whose refusal came only after the wait was stamped (a cast that found no
+     * ground, a stand that lost its footing in the world task). Never extends a wait; nothing for a proc with none.
+     */
+    public static void refundWait(@Nonnull UUID holder, @Nonnull String procId) {
+        ProcCooldowns.unstamp(holder, procId.toLowerCase(Locale.ROOT));
+    }
+
+    /** The id (lower-cased) of the proc whose actions run on this thread now, or null. */
+    @Nullable
+    static String runningProc() {
+        return RUNNING.get()[0];
     }
 
     /** The world whose game clock a wait in {@code store} is kept on, by name; null when it cannot be read. */

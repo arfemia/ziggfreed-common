@@ -63,37 +63,31 @@ public final class TempBlockSets {
     public static TempBlocks.Outcome stand(@Nullable World world, @Nonnull Ref<EntityStore> placer,
             @Nonnull ComponentAccessor<EntityStore> entities, @Nonnull UUID player, @Nonnull String key,
             @Nonnull String block, int x, int y, int z, long lifeMs, boolean allowInInstance) {
-        // A creature or a player standing in the cell never takes a block.
-        if (BlockSwaps.occupied(entities, x, y, z, false)) {
-            return TempBlocks.Outcome.OCCUPIED;
-        }
-        // The new block is asked whole (the instance and permission asks, its cells, its support, a claim's place event)
+        // The one path ({@link TempStand#raise}): a creature or a player standing in the cell never takes a block; the
+        // new block is asked whole (the instance and permission asks, its cells, its support, a claim's place event)
         // BEFORE the old one goes, the old block's own cell reading as air, so a refusal never costs the holder the
         // block that stands.
         Cell standing = CELLS.get(keyOf(player, key));
         int[] ignore = standing != null && standing.world() == world
                 ? new int[] {standing.x(), standing.y(), standing.z()} : null;
-        TempBlocks.Outcome ok = TempBlocks.canPlace(world, placer, entities, block, RotationTuple.NONE_INDEX, x, y, z,
-                allowInInstance, ignore);
-        if (ok != TempBlocks.Outcome.PLACED) {
-            return ok;
-        }
-        Cell old = CELLS.remove(keyOf(player, key));
-        if (old != null) {
-            // The old block goes before the new one is put down, so a block in the same cell is gone first; on its own
-            // world's thread when the holder has changed world since.
-            if (old.world() == world) {
-                TempBlocks.crumble(old.world(), old.x(), old.y(), old.z());
-            } else {
-                crumble(old);
-            }
-        }
-        TempBlocks.Outcome outcome = TempBlocks.placeAsked(world, placer, entities, x, y, z, block,
-                RotationTuple.NONE_INDEX, lifeMs, allowInInstance);
-        if (outcome == TempBlocks.Outcome.PLACED && world != null) {
+        TempStand.Result result = TempStand.raise(world, placer, entities, List.<int[]>of(new int[] {x, y, z}),
+                new int[] {RotationTuple.NONE_INDEX}, block, lifeMs, allowInInstance, null,
+                (cx, cy, cz) -> BlockSwaps.occupied(entities, cx, cy, cz, false), ignore, () -> {
+                    Cell old = CELLS.remove(keyOf(player, key));
+                    if (old != null) {
+                        // The old block goes before the new one is put down, so a block in the same cell is gone
+                        // first; on its own world's thread when the holder has changed world since.
+                        if (old.world() == world) {
+                            TempBlocks.crumble(old.world(), old.x(), old.y(), old.z());
+                        } else {
+                            crumble(old);
+                        }
+                    }
+                });
+        if (result.outcome() == TempBlocks.Outcome.PLACED && world != null) {
             CELLS.put(keyOf(player, key), new Cell(world, x, y, z));
         }
-        return outcome;
+        return result.outcome();
     }
 
     /**
