@@ -44,22 +44,25 @@ class ShutForEveryoneBranchTest {
 
     private static final Predicate<TrackPicks.PickDef> SHUT = pick -> pick.id().startsWith("your_shut");
 
+    /** A player who has earned more points than every shut node is worth: the credit counts in full. */
+    private static final int TOP = Integer.MAX_VALUE;
+
     @Test
     void aShutNodeCountsAsTakenForTheRowsAboveIt() throws IOException {
         TrackPicks.Folded folded = fold();
         List<TrackPicks.PickDef> onTrack = folded.byTrack().get("your_sample");
         assertEquals(0, TrackPicks.branchSpent(onTrack, PickState.EMPTY, "Breed"), "nothing shut, nothing paid");
-        assertEquals(0, TrackPicks.branchSpent(onTrack, PickState.EMPTY, "Breed", pick -> false),
+        assertEquals(0, TrackPicks.branchSpent(onTrack, PickState.EMPTY, "Breed", pick -> false, TOP),
                 "a server that shuts nothing counts only what was paid");
         // Row 0 (3 + 2) opens row 5, where the pair (both faces shut, the dearest 2) adds; row 10's trade has an
         // open face, so it is the player's to take; row 12 waits on points the player has not spent.
-        assertEquals(7, TrackPicks.branchSpent(onTrack, PickState.EMPTY, "Breed", SHUT),
+        assertEquals(7, TrackPicks.branchSpent(onTrack, PickState.EMPTY, "Breed", SHUT, TOP),
                 "the first row and the shut choice above it count; nothing reaches row 12 yet");
         PickState taken = PickState.EMPTY.withTakes("Your_Open_C", 3).withTakes("Your_Open_Face_Q", 1);
-        assertEquals(6 + 7 + 5, TrackPicks.branchSpent(onTrack, taken, "Breed", SHUT),
+        assertEquals(6 + 7 + 5, TrackPicks.branchSpent(onTrack, taken, "Breed", SHUT, TOP),
                 "the player's own points open row 12, and its shut node counts whole");
         PickState held = PickState.EMPTY.withTakes("Your_Shut_A", 2);
-        assertEquals(7, TrackPicks.branchSpent(onTrack, held, "Breed", SHUT),
+        assertEquals(7, TrackPicks.branchSpent(onTrack, held, "Breed", SHUT, TOP),
                 "a shut node held from before counts once, at its full rank");
         assertEquals(2, TrackPicks.branchSpent(onTrack, held, "Breed"), "the plain reading is the points paid");
         Map<String, TrackPicks.PickDef> byId = folded.byId();
@@ -74,7 +77,32 @@ class ShutForEveryoneBranchTest {
         List<TrackPicks.PickDef> onTrack = fold().byTrack().get("your_sample");
         Set<String> onlyTop = Set.of("your_shut_top");
         assertEquals(0, TrackPicks.branchSpent(onTrack, PickState.EMPTY, "Breed",
-                pick -> onlyTop.contains(pick.id())), "a shut node above an unopened row adds nothing");
+                pick -> onlyTop.contains(pick.id()), TOP), "a shut node above an unopened row adds nothing");
+    }
+
+    /**
+     * The shut nodes never count for more than the points the player has earned and not paid in the branch (R1290),
+     * so the branch never counts more than was earned and a row opens at the same level as where a player spends every
+     * point he has there.
+     */
+    @Test
+    void theShutNodesCountForNoMoreThanThePointsEarned() throws IOException {
+        List<TrackPicks.PickDef> onTrack = fold().byTrack().get("your_sample");
+        assertEquals(0, TrackPicks.branchSpent(onTrack, PickState.EMPTY, "Breed", SHUT, 0),
+                "nothing earned, nothing counted: a new player opens no row on the locked ones");
+        assertEquals(4, TrackPicks.branchSpent(onTrack, PickState.EMPTY, "Breed", SHUT, 4),
+                "four points earned count four of row 0's five, so row 5 stays shut");
+        assertEquals(5, TrackPicks.branchSpent(onTrack, PickState.EMPTY, "Breed", SHUT, 5),
+                "five earned open row 5 at the level a player spending his own five would");
+        assertEquals(7, TrackPicks.branchSpent(onTrack, PickState.EMPTY, "Breed", SHUT, 6 + 7),
+                "past what the shut nodes are worth, the credit is theirs in full");
+        PickState taken = PickState.EMPTY.withTakes("Your_Open_C", 3).withTakes("Your_Open_Face_Q", 1);
+        assertEquals(7, TrackPicks.branchSpent(onTrack, taken, "Breed", SHUT, 7),
+                "six paid of seven earned: the shut nodes add the one point earned and not paid here");
+        assertEquals(6 + 7, TrackPicks.branchSpent(onTrack, taken, "Breed", SHUT, 13),
+                "with every point earned spent here or counted, the branch reads what was earned");
+        assertEquals(6, TrackPicks.branchSpent(onTrack, taken, "Breed", SHUT, 4),
+                "what was paid counts whole even past what is earned (a pick held from before)");
     }
 
     private static String pick(int gate, String body) {

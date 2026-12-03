@@ -13,13 +13,15 @@ factor.prestige_of = {0} prestige
 # A lock line's name for a tier gate: {0} the tier, {1} the track.
 factor.tier_in = {0} in {1}
 # How a requirement on how often a pick was taken is named: generic, then for a pick or option that names
-# itself ({0} the pick or option).
+# itself ({0} the pick or option): pick_of where it asks for the pick held ("Requires Edge"), pick_rank_of
+# beside the rank it asks for ("Requires Edge rank 2").
 factor.track_pick = picks taken on a track
 factor.track_pick_owned = picks learned on a track
 factor.track_picks_taken = picks learned
 factor.track_pick_live = a talent on this server
 factor.track_pick_open = a talent you could take
-factor.pick_of = {0} picks
+factor.pick_of = {0}
+factor.pick_rank_of = {0} rank
 # How a requirement on the points spent in a branch of a track's tree is named: generic, then for a branch ({0}).
 factor.track_branch_spent = points spent in a branch
 factor.branch_points = {0} points

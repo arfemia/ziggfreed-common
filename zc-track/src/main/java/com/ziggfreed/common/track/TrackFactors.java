@@ -58,7 +58,8 @@ import com.ziggfreed.common.track.stance.TrackStanceConfig;
  *   <li>{@value #BRANCH_SPENT} (Param {@code <Track>:<Branch>}): the points the player spent on that track's picks
  *       whose {@code Branch} names that branch, each pick's cost once per take (or slot made), and each node of it no
  *       player on this server can take (its own Requires shut by the server itself, a feature it lacks) counted taken
- *       whole once its own row is open ({@code TrackPicks.branchSpent}). What a tree's later row opens on (R736):
+ *       whole once its own row is open, never for more than the points the player has earned on the track and not
+ *       paid in the branch ({@code PickService.branchSpent}). What a tree's later row opens on (R736):
  *       {@code Min 5} for the second row.</li>
  * </ul>
  * Null (fail closed) for an unknown, switched-off or curve-less track, an unknown tier, or no live player; a
@@ -103,18 +104,25 @@ public final class TrackFactors {
     private TrackFactors() {
     }
 
-    /** Claim the twelve ids process-wide and word their lock lines. Once, at library setup. */
+    /**
+     * Claim the twelve ids process-wide and word their lock lines. The readings that count a pick's ranks name the
+     * pick alone where they ask for it held ("Requires Edge") and the pick's rank beside a number ("Requires Edge
+     * rank 2"); the two that read 1 or 0 name it alone. Once, at library setup.
+     */
     public static void contribute() {
         FactorContributions.register(PICK, OWNER, TrackFactors::pick);
         FactorNames.registerParamNamer(PICK, TrackFactors::pickLockName);
+        FactorNames.registerCountNamer(PICK, TrackFactors::pickRankName);
         FactorContributions.register(PICK_LIVE, OWNER, TrackFactors::pickLive);
         FactorNames.registerParamNamer(PICK_LIVE, TrackFactors::pickLockName);
         FactorContributions.register(PICK_OPEN, OWNER, TrackFactors::pickOpen);
         FactorNames.registerParamNamer(PICK_OPEN, TrackFactors::pickLockName);
         FactorContributions.register(PICK_OWNED, OWNER, TrackFactors::pickOwned);
         FactorNames.registerParamNamer(PICK_OWNED, TrackFactors::pickLockName);
+        FactorNames.registerCountNamer(PICK_OWNED, TrackFactors::pickRankName);
         FactorContributions.register(PICKS_TAKEN, OWNER, TrackFactors::picksTaken);
         FactorNames.registerParamNamer(PICKS_TAKEN, TrackFactors::picksTakenLockName);
+        FactorNames.registerCountNamer(PICKS_TAKEN, TrackFactors::picksTakenRankName);
         FactorContributions.register(STANCE, OWNER, TrackFactors::stance);
         FactorNames.registerParamNamer(STANCE, TrackFactors::stanceLockName);
         FactorContributions.register(STANCE_SLOTS, OWNER, TrackFactors::stanceSlots);
@@ -243,8 +251,22 @@ public final class TrackFactors {
      */
     @Nullable
     static Message picksTakenLockName(@Nonnull String param) {
+        return picksTakenLine("factor.pick_of", param);
+    }
+
+    /**
+     * What a line quoting a number beside a picks-taken pattern naming one pick calls it: that pick's rank
+     * ({@code factor.pick_rank_of}); null, so the generic line reads, for a pattern with a {@code *}.
+     */
+    @Nullable
+    static Message picksTakenRankName(@Nonnull String param) {
+        return picksTakenLine("factor.pick_rank_of", param);
+    }
+
+    @Nullable
+    private static Message picksTakenLine(@Nonnull String key, @Nonnull String param) {
         return param.isBlank() || param.indexOf('*') >= 0 ? null
-                : TrackText.line("factor.pick_of", TrackText.pickName(param.trim()));
+                : TrackText.line(key, TrackText.pickName(param.trim()));
     }
 
     /**
@@ -307,20 +329,35 @@ public final class TrackFactors {
     }
 
     /**
-     * What a lock line on {@code <Track>/<Id>} calls the gate: the pick's or option's own name ({@code factor.pick_of}).
-     * Null, so the generic line reads, when the track is unknown.
+     * What a lock line on {@code <Track>/<Id>} calls the gate: the pick's or option's own name ({@code factor.pick_of}:
+     * "Requires Edge"). Null, so the generic line reads, when the track is unknown.
      */
     @Nullable
     static Message pickLockName(@Nonnull String param) {
+        return pickLine("factor.pick_of", param);
+    }
+
+    /**
+     * What a line quoting a number beside {@code <Track>/<Id>} calls it: the pick's or option's rank
+     * ({@code factor.pick_rank_of}: "Requires Edge rank 2"). Null, so the generic line reads, when the track is
+     * unknown.
+     */
+    @Nullable
+    static Message pickRankName(@Nonnull String param) {
+        return pickLine("factor.pick_rank_of", param);
+    }
+
+    @Nullable
+    private static Message pickLine(@Nonnull String key, @Nonnull String param) {
         String[] parts = split(param);
         TrackDef def = parts == null ? null : TrackService.def(parts[0]);
-        return def == null ? null : TrackText.line("factor.pick_of", TrackText.pickName(parts[1]));
+        return def == null ? null : TrackText.line(key, TrackText.pickName(parts[1]));
     }
 
     /**
      * The points the asking player counts as spent in the branch {@code <Track>:<Branch>} names on that track's tree,
-     * a node no player on this server can take counted as taken for the rows above it
-     * ({@code PickService.shutForEveryone}); null for no track (a branch no pick names reads 0).
+     * a node no player on this server can take counted as taken for the rows above it, up to the points the player
+     * has earned there ({@code PickService.branchSpent}); null for no track (a branch no pick names reads 0).
      */
     @Nullable
     static Double branchSpent(@Nonnull FactorContext ctx) {
@@ -329,8 +366,8 @@ public final class TrackFactors {
             return null;
         }
         TrackReading reading = reading(ctx, parts[0]);
-        return reading == null ? null : (double) TrackPicks.branchSpent(TrackPicks.onTrack(reading.def().id()),
-                reading.record().picks(), parts[1], PickService.shutForEveryone(GateQuery.of(ctx)));
+        return reading == null ? null
+                : (double) PickService.branchSpent(reading.def(), reading.record(), parts[1], GateQuery.of(ctx));
     }
 
     /**

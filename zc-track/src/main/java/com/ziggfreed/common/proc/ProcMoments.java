@@ -274,26 +274,24 @@ final class ProcMoments implements MomentListener {
      * moment for the healer, about the one healed (no one on a self-heal), its amount what the heal restores. A heal a
      * proc's own actions gave runs once that proc is done ({@link Procs#fire}). A tick of a heal over time is no
      * moment ({@code ZigHealGivenEvent.overTime}): it still earns healing credit, but a knack answering heals given
-     * never hears every tick of a running heal. A heal on a creature (a pet, a summon) is a moment only for what a
-     * hostile creature's hits took off it in the last ten seconds, drawn from its record as healing credit is (zc-core's
-     * {@code RecentHostileDamage.drawOnCreature}, R788), its amount that share: a pet its own owner hurt, or one hurt by
-     * a fall or fire, heals for nothing a knack hears, so no heal-given talent is farmed on it. World thread, inside the
-     * heal.
+     * never hears every tick of a running heal. One rule for every heal, on oneself, another player or a creature
+     * acting for one (R1291): it is a moment only for what the hits of creatures and enemy players took off the one
+     * healed in the last ten seconds, drawn from its hostile record (zc-core's {@code RecentHostileDamage.drawHostile},
+     * held to what it is missing, apart from the healing credit), its amount that share: a fall, drowning, fire, a
+     * hurt of the healed one's own or of the healer's heals for nothing a knack hears, so no heal-given talent is
+     * farmed, while a healer in a PvP fight keeps every one. World thread, inside the heal.
      */
     static void onHealGiven(@Nonnull ZigHealGivenEvent event) {
         try {
             if (event.overTime() || !Procs.listens(ProcTrigger.HEAL_GIVEN) || !event.healer().isValid()) {
                 return;
             }
-            Ref<EntityStore> target = event.selfHeal() ? null : event.target();
-            double amount = event.amount();
-            if (target != null && target.isValid()
-                    && event.store().getComponent(target, PlayerRef.getComponentType()) == null) {
-                amount = RecentHostileDamage.drawOnCreature(event.store(), target, amount);
-                if (!(amount > 0.0)) {
-                    return;
-                }
+            double amount = RecentHostileDamage.drawHostile(event.store(), event.healer(), event.target(),
+                    event.amount());
+            if (!(amount > 0.0)) {
+                return;
             }
+            Ref<EntityStore> target = event.selfHeal() ? null : event.target();
             Procs.fire(new ProcMoment(ProcTrigger.HEAL_GIVEN, event.store(), null, event.healer(), target, null,
                     amount, null));
         } catch (Throwable t) {

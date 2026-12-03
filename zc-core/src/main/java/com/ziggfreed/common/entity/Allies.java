@@ -162,8 +162,16 @@ public final class Allies {
         }
         UUID attackerId = idOfPlayer(accessor, attacker);
         UUID playerId = idOfPlayer(accessor, player);
-        return attackerId != null && playerId != null && !attackerId.equals(playerId)
-                && !areAllies(attackerId, playerId, true);
+        return attackerId != null && playerId != null && mayHarm(attackerId, playerId, true);
+    }
+
+    /**
+     * May the player {@code attacker} harm the player {@code player} in a world whose PvP is {@code pvpOn}: PvP on and
+     * the rule does not count them as allies; never oneself. The id form of {@link #mayHarm(ComponentAccessor, Ref,
+     * Ref)}, for a reader holding ids (the owner of a creature hit). Never throws.
+     */
+    public static boolean mayHarm(@Nonnull UUID attacker, @Nonnull UUID player, boolean pvpOn) {
+        return pvpOn && !attacker.equals(player) && !areAllies(attacker, player, true);
     }
 
     /**

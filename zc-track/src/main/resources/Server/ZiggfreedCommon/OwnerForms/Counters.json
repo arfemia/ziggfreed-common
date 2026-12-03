@@ -16,7 +16,7 @@
     {
       "Heading": "ziggfreedcommon.proc.form.counters.heading.stacks",
       "Fields": [
-        { "Path": "Size.Base", "Kind": "Number", "Label": "ziggfreedcommon.proc.form.counters.size", "Hint": "ziggfreedcommon.proc.form.counters.size.hint", "Min": 0, "Max": 10000 },
+        { "Path": "Size.Base", "Kind": "Number", "Label": "ziggfreedcommon.proc.form.counters.size", "Hint": "ziggfreedcommon.proc.form.counters.size.hint", "Min": 0, "Max": 1000000 },
         { "Path": "Wraps", "Kind": "Switch", "Label": "ziggfreedcommon.proc.form.counters.wraps", "Hint": "ziggfreedcommon.proc.form.counters.wraps.hint" },
         { "Path": "StackAmounts", "Kind": "List", "Label": "ziggfreedcommon.proc.form.counters.amounts", "Hint": "ziggfreedcommon.proc.form.counters.amounts.hint" }
       ]

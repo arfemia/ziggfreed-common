@@ -411,15 +411,29 @@ public final class PickService {
 
     /**
      * The points {@code player} counts as spent in the branch {@code branch} of {@code trackId}'s tree (what a row's
-     * {@code ziggfreedcommon:track_branch_spent} gate reads: a node shut for everyone counted taken,
-     * {@link TrackPicks#branchSpent(Collection, PickState, String, Predicate)}); 0 when not live.
+     * {@code ziggfreedcommon:track_branch_spent} gate reads: a node shut for everyone counted taken, up to the points
+     * the player has earned there, {@link TrackPicks#branchSpent(Collection, PickState, String, Predicate, int)}); 0
+     * when not live.
      */
     public static int branchSpent(@Nonnull UUID player, @Nullable String trackId, @Nullable String branch) {
         TrackReading reading = trackId == null ? null : TrackService.read(TrackKey.player(player, trackId));
         Ref<EntityStore> ref = PlayerAccess.liveRef(player);
-        return reading == null ? 0
-                : TrackPicks.branchSpent(TrackPicks.onTrack(reading.def().id()), reading.record().picks(), branch,
-                        shutForEveryone(ref == null ? null : queryOf(ref)));
+        return reading == null ? 0 : branchSpent(reading.def(), reading.record(), branch,
+                ref == null ? null : queryOf(ref));
+    }
+
+    /**
+     * The points {@code record} counts as spent in the branch {@code branch} of {@code def}'s tree for {@code query}'s
+     * player: what was paid there, and each node no player on this server can take counted taken for the rows above
+     * it, never for more than the points {@code record} has earned on the track ({@link #pointsEarned}, spent or not)
+     * and not paid in the branch, so with them the branch never counts more than was earned.
+     * The one reading of a branch's points: the {@code track_branch_spent} gate, the tree page and this service's own
+     * read all ask it.
+     */
+    public static int branchSpent(@Nonnull TrackDef def, @Nonnull TrackRecord record, @Nullable String branch,
+            @Nullable GateQuery query) {
+        return TrackPicks.branchSpent(TrackPicks.onTrack(def.id()), record.picks(), branch, shutForEveryone(query),
+                pointsEarned(def, record));
     }
 
     /**

@@ -150,11 +150,14 @@ public final class ObjectiveWhile {
         if ((min == null && max == null) || (min != null && min == 1.0 && max == null)) {
             return name;
         }
+        // A number beside it reads the count's own name where the factor counts something ("Edge rank").
+        Message counted = FactorNames.countedName(ask.factorId(), ask.param());
+        Message shown = counted != null ? counted : name;
         if (min != null && max != null) {
-            return Msg.tr(NS, "progress.objective.while.between", name, min, max);
+            return Msg.tr(NS, "progress.objective.while.between", shown, min, max);
         }
-        return min != null ? Msg.tr(NS, "progress.objective.while.min", name, min)
-                : Msg.tr(NS, "progress.objective.while.max", name, max);
+        return min != null ? Msg.tr(NS, "progress.objective.while.min", shown, min)
+                : Msg.tr(NS, "progress.objective.while.max", shown, max);
     }
 
     @Nullable

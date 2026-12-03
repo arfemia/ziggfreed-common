@@ -37,7 +37,8 @@ import com.ziggfreed.common.world.temp.TempBlocks;
  * per holder and {@code Key}, so standing another takes the first away; and it is taken away at its time, when the
  * holder dies or leaves the server. Where the holder may not build ({@link BlockAsk}: a claim, a world that does not
  * allow building such as the Forgotten Temple, an instance) nothing is planted or recorded and nothing errors: the rest
- * of the proc's action still runs and its wait is spent. Where it cannot go for want of solid ground, a solid wall or
+ * of the proc's action still runs, its wait is spent, and the holder is told the check's own plain line
+ * ({@link BlockAsk#tell}). Where it cannot go for want of solid ground, a solid wall or
  * room the holder is told so and the step is refused, or, found only in the world task, the proc's own wait, already
  * stamped, is given back through {@link Procs#refundWait}.
  *
@@ -230,9 +231,11 @@ public final class StandBlockStep {
 
     /**
      * A proc's {@code StandBlock}: ahead of the holder. Where the holder may build in none of the cells
-     * ({@link BlockAsk}) nothing is planted and the proc runs on (its mark and light show, its wait is spent). A block
-     * the world alone refuses in every cell for want of support or room is refused at once ({@link ProcActions#refused},
-     * no wait stamped) with its line; otherwise placed in a world task, outside any system's tick, where a refusal for
+     * ({@link BlockAsk}) nothing is planted and the proc runs on (its mark and light show, its wait is spent), the
+     * check's own line said ({@link BlockAsk#tell}: "You can't build here.", "Nothing can be built or broken
+     * here."). A block the world alone refuses in every cell for want of support or room is refused at once
+     * ({@link ProcActions#refused}, no wait stamped) with its line; otherwise placed in a world task, outside any
+     * system's tick, where a refusal for
      * want of support or room that only shows then (a creature in every cell, a change between the two) gives the
      * proc's wait back ({@link Procs#refundWait}) with its line.
      * A cell the holder may not build in is passed over for the next there too. What stays after that: every cell left
@@ -261,11 +264,14 @@ public final class StandBlockStep {
         String key = step.key();
         boolean allowInstance = step.inInstances();
         boolean needsWall = step.needsWall();
-        if (refusedEverywhere(world, holder, accessor, cells, allowInstance).refuses()) {
+        BlockAsk.Refusal everywhere = refusedEverywhere(world, holder, accessor, cells, allowInstance);
+        if (everywhere.refuses()) {
             // The family's one check (zc-world's BlockAsk), first and now: where the holder may build in none of the
             // cells (the Forgotten Temple, a claim they may not build in, an instance), no block is planted or
             // recorded. The step is no refusal: the proc's other entries (a mark, a light) still run and its wait is
-            // spent as for any stand that worked.
+            // spent as for any stand that worked. The check's own plain line says why no block stood (BlockAsk.tell,
+            // at most one line every 3 seconds a player), as every other refused build says it.
+            BlockAsk.tell(accessor, holder, everywhere);
             return;
         }
         String procKey = Procs.runningProc();

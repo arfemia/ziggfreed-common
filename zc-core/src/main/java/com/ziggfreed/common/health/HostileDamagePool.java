@@ -2,13 +2,19 @@ package com.ziggfreed.common.health;
 
 import java.util.ArrayDeque;
 import java.util.Iterator;
+import java.util.Objects;
+import java.util.UUID;
+
+import javax.annotation.Nullable;
 
 /**
- * One player's recent creature damage, the pure half of {@link RecentHostileDamage}: what a creature's hits took
- * from them in the last {@link #WINDOW_MS}, each hit fading whole once it is that old, and what a heal draws out of it.
- * Hits landing within {@link #BUCKET_MS} of the newest one join it (and fade with it, a moment early at worst), so a
- * pool never holds more than {@link #MAX_ENTRIES} entries however fast it is hit. Pure: the caller passes the moment.
- * Synchronized, since a world transfer can race a heal against a forget.
+ * One entity's recent hostile damage, the pure half of {@link RecentHostileDamage}: what hits took from it in the
+ * last {@link #WINDOW_MS}, each hit fading whole once it is that old, and what a heal draws out of it. Each hit may
+ * name who dealt it ({@code by}: the player, or the owner of the creature, behind it), so a heal by that same player
+ * draws past it ({@link #draw(double, long, UUID)}). Hits of one dealer landing within {@link #BUCKET_MS} of the newest
+ * one join it (and fade with it, a moment early at worst), so a pool never holds more than {@link #MAX_ENTRIES}
+ * entries however fast it is hit. Pure: the caller passes the moment. Synchronized, since a world transfer can race a
+ * heal against a forget.
  */
 final class HostileDamagePool {
 
@@ -21,32 +27,43 @@ final class HostileDamagePool {
     /** The most entries one pool holds: one per bucket across the window, and one more. */
     static final int MAX_ENTRIES = (int) (WINDOW_MS / BUCKET_MS) + 1;
 
-    /** One bucket: when its first hit landed, and the damage of its hits still undrawn. */
+    /** One bucket: when its first hit landed, the damage of its hits still undrawn, and who dealt them (or null). */
     private static final class Entry {
         final long atMs;
+        @Nullable final UUID by;
         double left;
 
-        Entry(long atMs, double left) {
+        Entry(long atMs, double left, @Nullable UUID by) {
             this.atMs = atMs;
             this.left = left;
+            this.by = by;
         }
     }
 
     /** Oldest first. */
     private final ArrayDeque<Entry> entries = new ArrayDeque<>();
 
-    /** A creature's hit of {@code amount} landed at {@code nowMs}. Nothing for an amount that is not above 0. */
+    /** A hit of {@code amount} no one is named for landed at {@code nowMs}. Nothing for an amount not above 0. */
     synchronized void add(double amount, long nowMs) {
+        add(amount, nowMs, null);
+    }
+
+    /**
+     * A hit of {@code amount} that {@code by} dealt (null for no one named) landed at {@code nowMs}. Nothing for an
+     * amount that is not above 0.
+     */
+    synchronized void add(double amount, long nowMs, @Nullable UUID by) {
         if (!(amount > 0.0) || !Double.isFinite(amount)) {
             return;
         }
         prune(nowMs);
         Entry newest = entries.peekLast();
-        if (newest != null && nowMs - newest.atMs < BUCKET_MS && nowMs >= newest.atMs) {
+        if (newest != null && nowMs - newest.atMs < BUCKET_MS && nowMs >= newest.atMs
+                && Objects.equals(newest.by, by)) {
             newest.left += amount;
             return;
         }
-        entries.addLast(new Entry(nowMs, amount));
+        entries.addLast(new Entry(nowMs, amount, by));
         while (entries.size() > MAX_ENTRIES) {
             entries.pollFirst();
         }
@@ -67,11 +84,20 @@ final class HostileDamagePool {
      * much it gave: never more than {@code wanted}, never more than it holds, 0 for a wish that is not above 0.
      */
     synchronized double draw(double wanted, long nowMs) {
+        return draw(wanted, nowMs, null);
+    }
+
+    /**
+     * {@link #draw(double, long)} for a heal {@code healer} gives: a hit {@code healer} dealt (named {@code by} them)
+     * stays in the pool and gives nothing, so nobody heals back for credit what he hurt himself. A null healer draws
+     * from every hit.
+     */
+    synchronized double draw(double wanted, long nowMs, @Nullable UUID healer) {
         if (!(wanted > 0.0) || !Double.isFinite(wanted)) {
             return 0.0;
         }
         prune(nowMs);
-        return take(wanted);
+        return take(wanted, healer);
     }
 
     /**
@@ -90,7 +116,7 @@ final class HostileDamagePool {
         }
         double over = total - Math.max(0.0, missing);
         if (over > 0.0) {
-            take(over);
+            take(over, null);
         }
     }
 
@@ -107,12 +133,18 @@ final class HostileDamagePool {
         return Math.max(0.0, max - current - applied);
     }
 
-    /** Take up to {@code wanted} from the oldest entries on, and say how much was taken. Pruned already. */
-    private double take(double wanted) {
+    /**
+     * Take up to {@code wanted} from the oldest entries on, passing over those {@code except} dealt (none passed over
+     * for null), and say how much was taken. Pruned already.
+     */
+    private double take(double wanted, @Nullable UUID except) {
         double taken = 0.0;
         Iterator<Entry> it = entries.iterator();
         while (it.hasNext() && taken < wanted) {
             Entry entry = it.next();
+            if (except != null && except.equals(entry.by)) {
+                continue;
+            }
             double part = Math.min(entry.left, wanted - taken);
             entry.left -= part;
             taken += part;

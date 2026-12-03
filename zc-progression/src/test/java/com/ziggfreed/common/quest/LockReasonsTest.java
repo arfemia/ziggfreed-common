@@ -16,6 +16,8 @@ import com.hypixel.hytale.protocol.LongParamValue;
 import com.hypixel.hytale.server.core.Message;
 import com.ziggfreed.common.factor.DerivedFactorAsset;
 import com.ziggfreed.common.factor.DerivedFactorConfig;
+import com.ziggfreed.common.factor.FactorNames;
+import com.ziggfreed.common.i18n.Msg;
 import com.ziggfreed.common.i18n.PlainText;
 import com.ziggfreed.common.progress.gate.GateEvaluator;
 import com.ziggfreed.common.progress.gate.GateRefusal;
@@ -35,7 +37,9 @@ class LockReasonsTest {
             NS + "lock.any_of", "Unlocked by: {0}",
             NS + "lock.any_of.join", "or",
             NS + "lock.not.met", "Unavailable while this is met: {0}",
+            NS + "lock.factor", "Requires {0}",
             NS + "lock.factor.bound", "Requires {0} {1}",
+            NS + "lock.factor.none", "Not with {0}",
             NS + "lock.quest", "Complete quest: {0}",
             "ziggfreedcommon.fmt.cat", "{0}{1}")::get;
 
@@ -139,6 +143,28 @@ class LockReasonsTest {
         assertEquals(NS + "lock.factor",
                 LockReasons.line(GateRefusal.factor("yourmod:rank", null, 1.0, null, 0.0)).getMessageId(),
                 "the presence idiom stays the unbounded line - the arm rides only on a real bound");
+    }
+
+    /**
+     * A factor counting something of what its Param names (a talent's ranks) reads the thing alone where it asks for
+     * it held, the count's own name beside a number, and none of it at Max 0: the lock line on a talent that needs
+     * another bit as "Requires Edge picks" before.
+     */
+    @Test
+    void aCountingFactorNamesItsCountOnlyBesideANumberAndReadsMaxZeroAsNoneOfIt() {
+        FactorNames.registerParamNamer("yourmod:count_test", param -> Msg.raw("Edge"));
+        FactorNames.registerCountNamer("yourmod:count_test", param -> Msg.raw("Edge rank"));
+        name("yourmod:rank", "Rank");
+
+        assertEquals("Requires Edge", PlainText.render(LockReasons.line(
+                GateRefusal.factor("yourmod:count_test", "T/Edge", 1.0, null)).getFormattedMessage(), CATALOGUE));
+        assertEquals("Requires Edge rank 2", PlainText.render(LockReasons.line(
+                GateRefusal.factor("yourmod:count_test", "T/Edge", 2.0, null)).getFormattedMessage(), CATALOGUE));
+        assertEquals("Not with Edge", PlainText.render(LockReasons.line(
+                GateRefusal.factor("yourmod:count_test", "T/Edge", null, 0.0)).getFormattedMessage(), CATALOGUE));
+        assertEquals(NS + "lock.factor.bound",
+                LockReasons.line(GateRefusal.factor("yourmod:rank", null, null, 0.0)).getMessageId(),
+                "a factor that counts nothing keeps its own bounded line at Max 0");
     }
 
     @Test

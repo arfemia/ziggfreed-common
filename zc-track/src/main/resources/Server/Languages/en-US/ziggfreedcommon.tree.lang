@@ -120,8 +120,8 @@ need.points = {0, number} {0, plural, one {point} other {points}} to spend
 need.points.from = {0, number} {0, plural, one {point} other {points}} from {1}
 need.other = Something else it asks for
 # Under a talent nobody on this server can take (the server lacks what it needs): its points count toward the rows
-# above it, as if taken.
-need.counts_above = Nobody here can take it, so its points count toward the rows above it
+# above it, as if taken, but such talents together never count for more than the points the player has earned.
+need.counts_above = Nobody here can take it, so its points count toward the rows above it, but never for more than the points you have earned
 need.free = Free to take
 tag.taken = Taken
 tag.this = This one
@@ -132,7 +132,10 @@ action.undo = Undo last
 hint.undo = Undo last takes back the newest pick you made, here or anywhere else. Closing this page ends it.
 # Why a pick in a row its branch has not opened yet cannot be taken: {0} the branch and {1} the points still to spend
 # there. Every other reason a pick, a respec or a swap is refused is the track module's (ziggfreedcommon.track.lang).
+# refused.row.earned: the same row in a branch whose talents nobody here can take count as the player earns points, so
+# earning that many more opens it with nothing spent ({0} the branch, unused in English).
 refused.row = Spend {1, number} more {1, plural, one {point} other {points}} in {0} to open this row.
+refused.row.earned = Earn {1, number} more {1, plural, one {point} other {points}} to open this row.
 
 # What a press did, as a toast: {0} the pick.
 toast.taken = You took {0}.

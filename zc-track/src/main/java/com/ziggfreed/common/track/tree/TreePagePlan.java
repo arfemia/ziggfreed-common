@@ -796,7 +796,11 @@ final class TreePagePlan {
             return lockLine(node);
         }
         if (status == Status.LOCKED && row != null && !row.open() && node.branch() != null) {
-            return TreeText.line("refused.row", lookup.branchName(read.def().asset(), node.branch()), row.missing());
+            // A branch counting a node nobody here can take opens this row as the points are earned, spent or not.
+            TrackTree.View tree = read.tree();
+            TrackTree.Branch branch = tree == null ? null : tree.branch(node.branch());
+            return TreeText.line(branch != null && branch.opensByEarning(row) ? "refused.row.earned" : "refused.row",
+                    lookup.branchName(read.def().asset(), node.branch()), row.missing());
         }
         if (status == Status.LOCKED) {
             for (TrackPageRead.LockLine lock : read.locksOf(node.pickId())) {

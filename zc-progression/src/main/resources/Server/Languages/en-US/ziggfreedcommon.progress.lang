@@ -23,6 +23,7 @@ lock.log_full = Quest log is full
 lock.factor = Requires {0}
 lock.factor.bound = Requires {0} {1}
 lock.factor.bound.current = Requires {0} {1} (currently {2})
+lock.factor.none = Not with {0}
 lock.achievement = Earn achievement: {0}
 lock.permission = You do not have permission to use this
 lock.any_of = Unlocked by: {0}

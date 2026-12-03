@@ -146,11 +146,29 @@ public final class TrackTree {
         }
     }
 
-    /** One branch ({@code id} null for the picks in no branch), the points spent in it, and its rows by gate. */
-    public record Branch(@Nullable String id, int spent, @Nonnull List<Row> rows) {
+    /**
+     * One branch ({@code id} null for the picks in no branch), the points spent in it, the points it would count once
+     * the player has earned enough ({@code whenEarned}: a node nobody on this server can take counts for no more than
+     * the points earned, so a branch holding one counts more as the player levels; {@code spent} where it holds none),
+     * and its rows by gate.
+     */
+    public record Branch(@Nullable String id, int spent, int whenEarned, @Nonnull List<Row> rows) {
 
         public Branch {
             rows = List.copyOf(rows);
+        }
+
+        /** A branch that counts no more as the player levels: {@code whenEarned} is {@code spent}. */
+        public Branch(@Nullable String id, int spent, @Nonnull List<Row> rows) {
+            this(id, spent, spent, rows);
+        }
+
+        /**
+         * Does earning more points alone open {@code row} (a node nobody here can take counting as the points come),
+         * so the player need not spend them in the branch?
+         */
+        public boolean opensByEarning(@Nonnull Row row) {
+            return !row.open() && whenEarned > spent && whenEarned >= row.gate();
         }
 
         /** Is it the root row: the picks in no branch? */
@@ -284,8 +302,13 @@ public final class TrackTree {
         if (root != null) {
             branches.add(branch(null, 0, root));
         }
+        // The most points the track can earn: what a branch counts once the player has earned them all.
+        int most = (int) Math.min(Integer.MAX_VALUE,
+                (long) def.asset().pointsPerLevel() * Math.max(0, def.asset().pointsTo() - 1));
         for (String id : branchOrder(def.asset(), byBranch.keySet())) {
-            branches.add(branch(id, TrackPicks.branchSpent(onTrack, state, id, shut), byBranch.get(id)));
+            int counted = PickService.branchSpent(def, reading.record(), id, query);
+            branches.add(branch(id, counted,
+                    Math.max(counted, TrackPicks.branchSpent(onTrack, state, id, shut, most)), byBranch.get(id)));
         }
         return new View(def, level, earned, spent, Math.max(0, earned - spent), branches);
     }
@@ -413,6 +436,12 @@ public final class TrackTree {
      */
     @Nonnull
     static Branch branch(@Nullable String id, int spent, @Nonnull List<Node> nodes) {
+        return branch(id, spent, spent, nodes);
+    }
+
+    /** {@link #branch(String, int, List)} for a branch that would count {@code whenEarned} once enough is earned. */
+    @Nonnull
+    static Branch branch(@Nullable String id, int spent, int whenEarned, @Nonnull List<Node> nodes) {
         TreeMap<Integer, List<Node>> byGate = new TreeMap<>();
         for (Node node : nodes) {
             byGate.computeIfAbsent(id == null ? 0 : node.gate(), k -> new ArrayList<>()).add(node);
@@ -422,7 +451,7 @@ public final class TrackTree {
         for (Map.Entry<Integer, List<Node>> row : byGate.entrySet()) {
             rows.add(new Row(index++, row.getKey(), Math.max(0, row.getKey() - spent), row.getValue()));
         }
-        return new Branch(id, spent, rows);
+        return new Branch(id, spent, whenEarned, rows);
     }
 
     /**
