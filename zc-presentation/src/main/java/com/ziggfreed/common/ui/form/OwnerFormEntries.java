@@ -19,7 +19,6 @@ import com.google.gson.JsonObject;
 import com.hypixel.hytale.codec.ExtraInfo;
 
 import com.ziggfreed.common.owner.OwnerFileBinding;
-import com.ziggfreed.common.owner.OwnerFileBindings;
 import com.ziggfreed.common.owner.OwnerRows;
 import com.ziggfreed.common.progress.gate.FeatureLift;
 import com.ziggfreed.common.progress.gate.GateSpec;
@@ -74,7 +73,7 @@ public final class OwnerFormEntries {
     /** Read what {@code form} lists against its file's binding and the owner's file as it stands. */
     @Nonnull
     public static OwnerFormEntries read(@Nonnull OwnerFormAsset form) {
-        OwnerFileBinding binding = OwnerFileBindings.find(form.file());
+        OwnerFileBinding binding = form.binding();
         OwnerFormAsset.Entries spec = form.entries();
         JsonObject root = new JsonObject();
         boolean malformed = false;
@@ -134,7 +133,7 @@ public final class OwnerFormEntries {
      */
     public static boolean lists(@Nonnull OwnerFormAsset form, @Nullable String id) {
         OwnerFormAsset.Entries spec = form.entries();
-        OwnerFileBinding binding = OwnerFileBindings.find(form.file());
+        OwnerFileBinding binding = form.binding();
         if (spec == null || binding == null || !binding.keyed() || !OwnerFormAsset.isEntry(id) || !spec.listsId(id)) {
             return false;
         }
@@ -168,7 +167,7 @@ public final class OwnerFormEntries {
     @Nullable
     public static String nameKeyOf(@Nonnull OwnerFormAsset form, @Nonnull String id) {
         OwnerFormAsset.Entries spec = form.entries();
-        OwnerFileBinding binding = OwnerFileBindings.find(form.file());
+        OwnerFileBinding binding = form.binding();
         BsonDocument entry = spec == null || binding == null ? null : binding.entry(id);
         return entry == null ? null : nameKey(spec, entry);
     }

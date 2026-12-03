@@ -95,6 +95,14 @@ public final class ShopPlan {
         public boolean locked() {
             return gated && !owned;
         }
+
+        /**
+         * Kept off every list until it opens, by the offer's own word ({@code Listing.RequirePrerequisites}): locked, and
+         * marked so. The one rule the storefront and a trainer's offer list both read ({@link ShopStatuses}).
+         */
+        public boolean hiddenUntilOpen() {
+            return locked() && hideWhileLocked;
+        }
     }
 
     /** The storefront's say ({@code LockedRows}): list locked rows, start their head open, groups before Show more. */
@@ -240,7 +248,7 @@ public final class ShopPlan {
                     kept.add(id);
                     continue;
                 }
-                if (s.hideWhileLocked() || !settings.show()) {
+                if (s.hiddenUntilOpen() || !settings.show()) {
                     // Secret until it opens, by the offer's own word or the storefront's.
                     continue;
                 }

@@ -1,5 +1,5 @@
 {
-  "$Comment": "The in-game screen for how far a track climbs and what its levels earn, on the owner menu (/zigadmin): one row per track (every skill, reputation and other track a mod adds, and a template other tracks take as their Parent, whose row sets the value for every track under it that writes none of its own), each opening the highest level a player can reach and the talent points a level earns, saved straight into mods/ziggfreedcommon/tracks.json under that track's id as its Cap and Points.PerLevel and Points.To, beside the value it has without your file. What a point spent grants, a track's talent rows and its tree checks stay in the pack's files. Every word is a key of ziggfreedcommon.track.lang. Retune this screen (its place on the menu, a bound) in mods/ziggfreedcommon/owner-forms.json under the id Track_Levels.",
+  "$Comment": "The in-game screen for how far a track climbs and what its levels earn, on the owner menu (/zigadmin): one row per track (every skill, reputation and other track a mod adds, and a template other tracks take as their Parent, whose row sets the value for every track under it that writes none of its own), each opening the highest level a player can reach, the talent points a level earns and whether lamps and the bonuses that lift every track reach it, saved straight into mods/ziggfreedcommon/tracks.json under that track's id as its Cap, Points.PerLevel, Points.To and Pooled, beside the value it has without your file. What a point spent grants, a track's talent rows and its tree checks stay in the pack's files. Every word is a key of ziggfreedcommon.track.lang. Retune this screen (its place on the menu, a bound) in mods/ziggfreedcommon/owner-forms.json under the id Track_Levels.",
   "Title": "ziggfreedcommon.track.form.levels.title",
   "Description": "ziggfreedcommon.track.form.levels.desc",
   "Icon": "Rock_Gem_Ruby",
@@ -20,6 +20,12 @@
       "Fields": [
         { "Path": "Points.PerLevel", "Kind": "Whole", "Label": "ziggfreedcommon.track.form.levels.points", "Hint": "ziggfreedcommon.track.form.levels.points.hint", "Min": 0, "Max": 100 },
         { "Path": "Points.To", "Kind": "Whole", "Label": "ziggfreedcommon.track.form.levels.points_to", "Hint": "ziggfreedcommon.track.form.levels.points_to.hint", "Min": 1, "Max": 100000 }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.track.form.levels.heading.pooled",
+      "Fields": [
+        { "Path": "Pooled", "Kind": "Switch", "Label": "ziggfreedcommon.track.form.levels.pooled", "Hint": "ziggfreedcommon.track.form.levels.pooled.hint" }
       ]
     }
   ]

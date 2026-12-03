@@ -356,6 +356,7 @@ public final class QuestAssetStore {
 
         List<String> authoredIds = new ArrayList<>(authored.keySet());
         Collections.sort(authoredIds);
+        Map<String, QuestAsset> underOwner = belowOwner();
         for (String id : authoredIds) {
             QuestAsset asset = authored.get(id);
             if (asset == null) {
@@ -373,7 +374,9 @@ public final class QuestAssetStore {
             ContentRewardsAsset.collectWidened(asset.getRewards(), id, widenedRows);
             // Reported at the fold because only the ASSET still carries what the author typed;
             // the folded rule has already fallen back to a default for anything unparseable.
-            issues.addAll(QuestPoolValidator.repeatFindings(asset.getRepeat(), id));
+            QuestAsset under = underOwner.get(id);
+            issues.addAll(QuestPoolValidator.repeatFindings(asset.getRepeat(),
+                    under == null ? null : under.getRepeat(), id));
         }
 
         List<String> generatorIds = new ArrayList<>(generators.keySet());

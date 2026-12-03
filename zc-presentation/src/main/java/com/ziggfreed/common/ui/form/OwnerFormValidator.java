@@ -11,7 +11,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.ziggfreed.common.owner.OwnerFileBinding;
-import com.ziggfreed.common.owner.OwnerFileBindings;
+import com.ziggfreed.common.owner.OwnerLifts;
 import com.ziggfreed.common.validation.Finding;
 import com.ziggfreed.common.validation.TextKeyAudit;
 
@@ -53,7 +53,7 @@ public final class OwnerFormValidator {
     static void audit(@Nonnull OwnerFormAsset form, @Nonnull Predicate<String> shipped, @Nonnull List<Finding> out) {
         String id = form.getId();
         String where = "the owner form '" + id + "'";
-        OwnerFileBinding binding = OwnerFileBindings.find(form.file());
+        OwnerFileBinding binding = form.binding();
         if (form.file() == null) {
             out.add(Finding.error(DOMAIN, "NO_FILE", where + " names no File, so it can change nothing", id));
         } else if (binding == null) {
@@ -164,6 +164,12 @@ public final class OwnerFormValidator {
         if (kind == OwnerFormKind.CHOICE && field.choices().isEmpty()) {
             out.add(Finding.error(DOMAIN, "NO_CHOICES", where + " is a Choice with no Choices, so nothing can be "
                     + "picked", id));
+        }
+        OwnerFormAsset.Lift lift = field.lift();
+        if (lift != null && OwnerLifts.named(lift.type(), path, lift.leaf()) == null) {
+            out.add(Finding.error(DOMAIN, "UNKNOWN_LIFT", where + " names the Lift '" + lift.type() + "' over '"
+                    + lift.leaf() + "', which is no lift this library knows (" + OwnerLifts.FORMULA_WEIGHTS + ", "
+                    + OwnerLifts.FORMULA + ") over a Leaf, so it reads and writes its Path as written", id));
         }
         if (field.min() != null && field.max() != null && field.min() > field.max()) {
             out.add(Finding.error(DOMAIN, "BOUNDS_REVERSED", where + " has a Min over its Max, so every value is "

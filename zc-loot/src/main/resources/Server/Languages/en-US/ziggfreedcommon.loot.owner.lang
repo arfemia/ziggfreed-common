@@ -10,6 +10,8 @@ form.lootrolls.heading = One roll of a table
 form.lootrolls.note = Each roll is named by its table and its place: the first roll of My_Table is My_Table_01. To add a roll, type the table's id and press Add. A roll the packs ship can be reset but not removed. Changing a roll saves the table's whole list of rolls, so after that its rolls are yours and no longer follow the packs.
 form.lootrolls.chance = Chance (percent)
 form.lootrolls.chance.hint = How likely this roll is to pay out, from 0 to 100, before any bonus a player has. Blank means it always pays out.
+form.lootrolls.weights = What each bonus adds to the chance
+form.lootrolls.weights.hint = One word for each thing that raises this roll's chance, its name, an equals sign and how much each point of it adds, separated by commas: GatherFind_Soil=0.04. Change a number to change what it adds. Only the ones the pack already names are listed, and none can be added here.
 form.lootrolls.enabled = On
 form.lootrolls.enabled.hint = Off takes this roll out of its table, so it never pays, without losing what it would hand over.
 form.lootrolls.droplists = Drop lists

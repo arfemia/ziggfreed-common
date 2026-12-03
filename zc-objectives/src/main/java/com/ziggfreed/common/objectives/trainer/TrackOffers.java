@@ -18,6 +18,7 @@ import com.ziggfreed.common.commerce.page.CommerceChips;
 import com.ziggfreed.common.commerce.page.CommercePages;
 import com.ziggfreed.common.commerce.page.CommerceRefusals;
 import com.ziggfreed.common.commerce.page.CommerceText;
+import com.ziggfreed.common.commerce.page.ShopStatuses;
 import com.ziggfreed.common.i18n.Msg;
 import com.ziggfreed.common.progress.gate.GateRefusal;
 import com.ziggfreed.common.progress.runtime.ProgressionRuntime;
@@ -49,8 +50,11 @@ import com.ziggfreed.common.util.SafeLog;
  * storefront page's own and a player who buys here and on the page is counted once. There is no second engine:
  * this class only lists, asks the engine and presses its purchase.
  *
+ * <p>An offer marked "hidden until it opens" ({@code Listing.RequirePrerequisites}) is left off the trainer's list
+ * while its requirement is unmet, by the storefront's own rule ({@link #hiddenUntilOpen}).
+ *
  * <p>It is also the seam another page lists a track's offers through ({@link #offersFor}, {@link #standing},
- * {@link #buy}), so a track's own page and its trainer show one set. A server running the library alone offers
+ * {@link #buy}, {@link #hiddenUntilOpen}), so a track's own page and its trainer show one set. A server running the library alone offers
  * whatever carries the tag (M513); a mod's content only writes the tag.
  */
 public final class TrackOffers {
@@ -137,7 +141,10 @@ public final class TrackOffers {
                         : "ziggfreedcommon.commerce.shop.toast.bought", nameOf(offer))), false);
     }
 
-    /** The service's entries for {@code track}: one per offer naming it. */
+    /**
+     * The service's entries for {@code track}: one per offer naming it, less each one kept off the list until it opens
+     * ({@link #hiddenUntilOpen}).
+     */
     @Nonnull
     static List<TrainerEntry> entries(@Nonnull TrainerAt at, @Nonnull TrackDef track) {
         List<ShopEntryOffer> offers = offersFor(track.id());
@@ -150,9 +157,22 @@ public final class TrackOffers {
         }
         List<TrainerEntry> out = new ArrayList<>(offers.size());
         for (ShopEntryOffer offer : offers) {
-            out.add(entry(subject, offer, track));
+            if (!hiddenUntilOpen(subject, offer)) {
+                out.add(entry(subject, offer, track));
+            }
         }
         return out;
+    }
+
+    /**
+     * Is {@code offer} kept off {@code subject}'s list until it opens: marked "hidden until it opens"
+     * ({@code Listing.RequirePrerequisites}) and still behind a requirement he has not met? The storefront's own rule
+     * ({@link ShopStatuses}, {@code ShopPlan.Status.hiddenUntilOpen}), so a trainer never lists what the shop hides.
+     */
+    public static boolean hiddenUntilOpen(@Nonnull Subject subject, @Nonnull ShopEntryOffer offer) {
+        ShopEngine engine = CommerceEngines.shops();
+        return ShopStatuses.of(engine, subject, offer, engine.canPurchase(subject, offer, System.currentTimeMillis()))
+                .hiddenUntilOpen();
     }
 
     @Nonnull

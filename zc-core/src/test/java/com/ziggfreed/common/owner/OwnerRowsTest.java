@@ -354,6 +354,45 @@ class OwnerRowsTest {
         assertTrue(lines.removeEntry("Kit_01_Luck_01"), "a line the owner added is");
     }
 
+    /**
+     * A form's field lift over a row (zc-presentation's field {@code Lift}): a roll's {@code Chance} weights read and
+     * write as words beside its Base through the keyed forms' own {@link OwnerLifts#formulaWeights}, the list written
+     * whole with every other leaf of the row kept, and a Reset puts the packs' weights back.
+     */
+    @Test
+    void aFieldsLiftReadsAndWritesARowsChanceWeightsThroughTheOneFormulaLift() throws IOException {
+        pack.put("Lucky", BsonDocument.parse("{\"Loot\":{\"Rolls\":[{\"Chance\":{\"Base\":5.0,\"Factors\":["
+                + "{\"Factor\":\"hytale:stat\",\"Param\":\"Luck\",\"Weight\":0.5}]},\"Grants\":{\"DropLists\":[\"L\"]}}]}}"));
+        OwnerFileBinding lifted = OwnerLifts.withLifts(rows, List.of(OwnerLifts.formulaWeights("ChanceWeights", "Chance")));
+        assertNotNull(lifted);
+        assertEquals(List.of("Luck=0.5"), lifted.below("Lucky_01", "ChanceWeights"));
+        assertEquals(5.0, ((Number) lifted.below("Lucky_01", "Chance.Base")).doubleValue(), "a plain path is the rows' own");
+
+        assertTrue(lifted.putEntry("Lucky_01", leaf("ChanceWeights", List.of("Luck=0.75"))));
+        JsonObject row = owner().getAsJsonObject("Lucky").getAsJsonObject("Loot").getAsJsonArray("Rolls").get(0)
+                .getAsJsonObject();
+        JsonObject chance = row.getAsJsonObject("Chance");
+        assertEquals(0.75, chance.getAsJsonArray("Factors").get(0).getAsJsonObject().get("Weight").getAsDouble());
+        assertEquals("Luck", chance.getAsJsonArray("Factors").get(0).getAsJsonObject().get("Param").getAsString());
+        assertEquals(5.0, chance.get("Base").getAsDouble(), "the Base stays as the packs ship it");
+        assertEquals("L", row.getAsJsonObject("Grants").getAsJsonArray("DropLists").get(0).getAsString());
+        assertEquals(List.of("Luck=0.75"), wordsAt(lifted.ownerView(owner()), "Lucky_01"), "the owner's word reads back");
+
+        assertTrue(lifted.putEntry("Lucky_01", leaf("ChanceWeights", null)));
+        assertEquals(0.5, owner().getAsJsonObject("Lucky").getAsJsonObject("Loot").getAsJsonArray("Rolls").get(0)
+                .getAsJsonObject().getAsJsonObject("Chance").getAsJsonArray("Factors").get(0).getAsJsonObject()
+                .get("Weight").getAsDouble(), "a Reset puts the packs' weights back");
+        assertFalse(lifted.putEntry("Lucky_01", leaf("ChanceWeights", List.of("Speed=2"))),
+                "a factor the packs do not name cannot be added, so nothing is written");
+    }
+
+    @Nonnull
+    private static List<String> wordsAt(@Nonnull JsonObject view, @Nonnull String id) {
+        List<String> out = new ArrayList<>();
+        view.getAsJsonObject(id).getAsJsonArray("ChanceWeights").forEach(word -> out.add(word.getAsString()));
+        return out;
+    }
+
     private static Map<String, Object> leaf(String path, Object value) {
         Map<String, Object> out = new LinkedHashMap<>();
         out.put(path, value);

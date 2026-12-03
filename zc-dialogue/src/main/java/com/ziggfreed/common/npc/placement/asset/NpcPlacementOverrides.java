@@ -20,9 +20,11 @@ import com.google.gson.JsonParser;
 import com.hypixel.hytale.assetstore.AssetExtraInfo;
 import com.hypixel.hytale.codec.util.RawJsonReader;
 import com.ziggfreed.common.factor.ModGates;
+import com.ziggfreed.common.owner.OwnerLifts;
 import com.ziggfreed.common.util.JsonOverrideWriter;
 import com.ziggfreed.common.util.OwnerFiles;
 import com.ziggfreed.common.util.SafeLog;
+import com.ziggfreed.common.validation.Finding;
 
 /**
  * The server owner's switch over placements, at {@code mods/ziggfreedcommon/npc-placements.json}.
@@ -274,9 +276,18 @@ public final class NpcPlacementOverrides {
      *
      * <p><b>Call this once the pack layer has folded, never at plugin setup.</b> Each entry is
      * decoded against what the packs already say about its id, so a file overriding one leaf of a
-     * placement somebody shipped keeps every other leaf; run before the packs land, that base is
-     * empty and a partial entry would silently become the whole placement. A single unreadable entry
-     * is skipped and named rather than costing the rest of the file.
+     * placement somebody shipped keeps every other leaf. A single unreadable entry is skipped and named
+     * rather than costing the rest of the file.
+     *
+     * <p><b>A change waits for the placement it changes.</b> The store's load event runs once per pack
+     * that ships placements, each time over the packs loaded so far, so an entry is read before the pack
+     * that ships its placement has landed. An entry with nothing below it that names nothing to place (no
+     * {@code Identity}, no {@code Props}: a screen's save, such as a trainer's {@code Trainer.Takes} or a
+     * placement's {@code Limits}) is a change to such a placement, never a placement of its own, so it stays
+     * out of the pool until a later fold finds its placement, then reads every other leaf from it. Standing
+     * alone, it read as a placement with nothing to place and nowhere to stand until its pack loaded. An
+     * entry no installed pack ever ships waits for good, changes nothing, and the late audit names it
+     * ({@link #audit}).
      *
      * <p>A body follows the mod gate as every owner file does: one over a placement the pack fold's gate
      * refused goes with it, whatever it writes, and one whose own {@code Requires} gates on a missing mod
@@ -295,12 +306,14 @@ public final class NpcPlacementOverrides {
         Map<String, NpcPlacementAsset> layer = new LinkedHashMap<>();
         Map<String, String> gatedOut = new LinkedHashMap<>();
         List<String> dropped = new ArrayList<>();
+        int waiting = 0;
         for (Map.Entry<String, JsonObject> e : snapshot.entrySet()) {
             if (refused.containsKey(e.getKey())) {
                 dropped.add(refused.get(e.getKey())); // a body goes with the pack placement the gate refused
                 continue;
             }
-            NpcPlacementAsset decoded = decode(e.getKey(), e.getValue(), config);
+            NpcPlacementAsset base = config.resolveBelowOwner(e.getKey());
+            NpcPlacementAsset decoded = decode(e.getKey(), e.getValue(), base);
             if (decoded == null) {
                 continue;
             }
@@ -311,25 +324,145 @@ public final class NpcPlacementOverrides {
                 dropped.add(missing);
                 continue;
             }
+            if (base == null && !decoded.namesSomethingToPlace()) {
+                waiting++; // a change to a placement no pack loaded so far ships: it waits for that pack
+                continue;
+            }
             layer.put(e.getKey(), decoded);
         }
         config.mergeOwnerLayer(layer, gatedOut);
         ModGates.reportOwnerOverrides(config.modGateStore(), dropped);
-        if (!layer.isEmpty()) {
-            SafeLog.info("[placement] " + file + ": " + layer.size() + " placement(s) authored or"
-                    + " overridden by the server owner");
+        if (!layer.isEmpty() || waiting > 0) {
+            SafeLog.info("[placement] " + file + ": " + layer.size() + " placement override(s) in force"
+                    + (waiting == 0 ? "" : ", " + waiting + " waiting for the pack placement it changes"));
         }
     }
 
+    // ==================== the late audit ====================
+
+    /** An owner entry changing a placement no loaded pack ships: it changes nothing here (a WARNING). */
+    public static final String OWNER_ENTRY_NO_PLACEMENT = "OWNER_ENTRY_NO_PLACEMENT";
+
+    /** An owner entry laid over a pack's placement: what it sets and what the placement keeps (an INFO note). */
+    public static final String OWNER_ENTRY = "OWNER_ENTRY";
+
     /**
-     * One entry, decoded against whatever the packs already say about its id: never against the last
-     * read's owner layer, so a re-read neither stacks on it nor loses the pack's leaves for an id that
-     * read took out.
+     * The owner file's own findings, for the late audit (every pack has folded, so an id no layer holds is
+     * truly absent): each entry still waiting for the placement it changes is {@link #OWNER_ENTRY_NO_PLACEMENT},
+     * a WARNING, as for a pack this server does not run; each entry laid over a pack's placement is an
+     * {@link #OWNER_ENTRY} note naming every leaf it writes as the store now reads it, and the role, anchor,
+     * props and lifecycle the pack's placement keeps. An entry the mod gate took out, and the owner's own whole
+     * placement, are audited where every placement is. Empty when the file has no bodies.
+     */
+    @Nonnull
+    public List<Finding> audit() {
+        Map<String, JsonObject> snapshot = bodies;
+        if (snapshot.isEmpty()) {
+            return List.of();
+        }
+        NpcPlacementConfig config = NpcPlacementConfig.getInstance();
+        Map<String, String> refused = config.modGateRefused();
+        List<Finding> out = new ArrayList<>();
+        for (Map.Entry<String, JsonObject> e : snapshot.entrySet()) {
+            String id = e.getKey();
+            if (refused.containsKey(id)) {
+                continue;
+            }
+            NpcPlacementAsset below = config.resolveBelowOwner(id);
+            NpcPlacementAsset inForce = config.resolve(id);
+            if (inForce == null && below == null) {
+                out.add(Finding.warning(NpcPlacementValidator.DOMAIN, OWNER_ENTRY_NO_PLACEMENT,
+                        "the server owner's entry in " + file + " changes a placement no loaded pack ships, so it"
+                                + " changes nothing here. Remove it, or install the pack that ships this placement",
+                        id));
+            } else if (inForce != null && below != null) {
+                out.add(Finding.info(NpcPlacementValidator.DOMAIN, OWNER_ENTRY, describe(e.getValue(), inForce), id));
+            }
+        }
+        return out;
+    }
+
+    /** One laid entry for the late audit: each leaf it writes as the store reads it, then what the pack's placement keeps. */
+    @Nonnull
+    private String describe(@Nonnull JsonObject body, @Nonnull NpcPlacementAsset inForce) {
+        JsonObject encoded = OwnerLifts.encoded(inForce, NpcPlacementAsset.CODEC);
+        List<String> written = new ArrayList<>();
+        for (String path : leafPaths(body, "")) {
+            JsonElement value = OwnerLifts.elementAt(encoded, path);
+            written.add(path + "=" + (value == null ? "unset" : value.toString()));
+        }
+        NpcPlacementAsset.Identity identity = inForce.getIdentity();
+        String role = identity == null || !identity.namesRole() ? "none" : identity.getRole().trim();
+        NpcPlacementAsset.Lifecycle lifecycle = inForce.getLifecycle();
+        List<String> lives = new ArrayList<>();
+        if (lifecycle != null && lifecycle.effectiveKeepAlive()) {
+            lives.add("KeepAlive");
+        }
+        if (lifecycle != null && lifecycle.effectiveRespawn()) {
+            lives.add("Respawn");
+        }
+        if (lifecycle != null && lifecycle.effectiveFortify()) {
+            lives.add("Fortify");
+        }
+        return "the server owner's entry sets " + (written.isEmpty() ? "nothing" : String.join(", ", written))
+                + " over the placement the packs ship, which keeps its role " + role + ", its anchor "
+                + anchorGroups(inForce.getAnchor()) + ", " + inForce.getProps().size() + " prop(s) and its lifecycle "
+                + (lives.isEmpty() ? "none" : String.join(" ", lives));
+    }
+
+    /** The anchor groups a placement authors, by name, or "none". */
+    @Nonnull
+    private static String anchorGroups(@Nullable NpcPlacementAsset.Anchor anchor) {
+        if (anchor == null || anchor.isBlank()) {
+            return "none";
+        }
+        List<String> groups = new ArrayList<>();
+        if (anchor.getWorldSpawn() != null) {
+            groups.add("WorldSpawn");
+        }
+        if (anchor.getCoords() != null) {
+            groups.add("Coords");
+        }
+        if (anchor.getStructure() != null) {
+            groups.add("Structure");
+        }
+        if (anchor.getZone() != null) {
+            groups.add("Zone");
+        }
+        if (anchor.getCustom() != null) {
+            groups.add("Custom");
+        }
+        return String.join(" ", groups);
+    }
+
+    /** Every leaf path a body writes, dotted, a list counting as one leaf; the lower-case switch and {@code $} keys left out. */
+    @Nonnull
+    private static List<String> leafPaths(@Nonnull JsonObject body, @Nonnull String prefix) {
+        List<String> out = new ArrayList<>();
+        for (Map.Entry<String, JsonElement> e : body.entrySet()) {
+            String key = e.getKey();
+            if (OwnerFiles.isReservedKey(key) || (prefix.isEmpty() && ENABLED.equals(key))) {
+                continue;
+            }
+            String path = prefix.isEmpty() ? key : prefix + "." + key;
+            JsonElement value = e.getValue();
+            if (value != null && value.isJsonObject() && !value.getAsJsonObject().isEmpty()) {
+                out.addAll(leafPaths(value.getAsJsonObject(), path));
+            } else {
+                out.add(path);
+            }
+        }
+        return out;
+    }
+
+    /**
+     * One entry, decoded over {@code base}, what the packs already say about its id (null: it stands on its
+     * own): never over the last read's owner layer, so a re-read neither stacks on it nor loses the pack's
+     * leaves for an id that read took out.
      */
     @Nullable
     private NpcPlacementAsset decode(@Nonnull String id, @Nonnull JsonObject body,
-            @Nonnull NpcPlacementConfig config) {
-        NpcPlacementAsset base = config.resolveBelowOwner(id);
+            @Nullable NpcPlacementAsset base) {
         try {
             AssetExtraInfo.Data data =
                     new AssetExtraInfo.Data(NpcPlacementAsset.class, id, base == null ? null : id);

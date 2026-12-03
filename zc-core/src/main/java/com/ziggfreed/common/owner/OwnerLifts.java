@@ -192,6 +192,168 @@ public final class OwnerLifts {
                 .build();
     }
 
+    // ==================== a form's own lifts ====================
+
+    /** The lift type of {@link #formula}, as an owner form's field names it. */
+    public static final String FORMULA = "Formula";
+
+    /** The lift type of {@link #formulaWeights}, as an owner form's field names it. */
+    public static final String FORMULA_WEIGHTS = "FormulaWeights";
+
+    /**
+     * The lift an owner form's field names by type ({@value #FORMULA}, {@value #FORMULA_WEIGHTS}, matched without regard
+     * to case) over the formula at {@code leaf} inside an entry, read and written at {@code formPath}; null for a type
+     * this library does not know or a blank leaf, which the form's audit names.
+     */
+    @Nullable
+    public static OwnerLift named(@Nullable String type, @Nonnull String formPath, @Nullable String leaf) {
+        if (type == null || leaf == null || leaf.isBlank()) {
+            return null;
+        }
+        if (FORMULA_WEIGHTS.equalsIgnoreCase(type.trim())) {
+            return formulaWeights(formPath, leaf.trim());
+        }
+        if (FORMULA.equalsIgnoreCase(type.trim())) {
+            return formula(formPath, leaf.trim());
+        }
+        return null;
+    }
+
+    /**
+     * {@code binding} as one editor reads it through {@code lifts} its form names on its own fields (zc-presentation's
+     * owner form, a field's {@code Lift}), for paths the binding itself does not lift: a rows binding above all
+     * ({@link OwnerRows}), whose row is an entry of its own, so a roll's {@code Chance} weights read and write beside its
+     * {@code Base} through the very lift a keyed binding names in code. The owner's view lifts each entry; a Default at
+     * a path a lift owns is read off the entry under the owner's word, lifted; an entry write lowers each leaf a lift
+     * owns (against the owner's entry as written, the entry in force and the one under it) before the binding's own
+     * writer takes it, which for a row writes the list whole. Every other read and write is the binding's own. No lifts,
+     * or no binding, answers {@code binding} itself.
+     */
+    @Nullable
+    public static OwnerFileBinding withLifts(@Nullable OwnerFileBinding binding, @Nonnull List<OwnerLift> lifts) {
+        if (binding == null || lifts.isEmpty()) {
+            return binding;
+        }
+        List<OwnerLift> held = List.copyOf(lifts);
+        OwnerFileBinding.Builder builder = OwnerFileBinding.builder(binding.id(), binding::file)
+                .reload(binding::reload)
+                .writer((file, leaves) -> binding.write(leaves))
+                .below((entry, path) -> {
+                    if (entry == null || owning(held, path) == null) {
+                        return binding.below(entry, path);
+                    }
+                    JsonObject under = asObject(binding.entryBelow(entry));
+                    if (under == null) {
+                        return null;
+                    }
+                    liftAll(held, under);
+                    return javaValue(elementAt(under, path));
+                })
+                .view(root -> {
+                    JsonObject seen = binding.ownerView(root);
+                    for (Map.Entry<String, JsonElement> entry : seen.entrySet()) {
+                        if (!OwnerFiles.isReservedKey(entry.getKey()) && entry.getValue().isJsonObject()) {
+                            liftAll(held, entry.getValue().getAsJsonObject());
+                        }
+                    }
+                    return seen;
+                });
+        for (String key : binding.reservedKeys()) {
+            builder.reserved(key);
+        }
+        if (binding.keyed()) {
+            builder.entries(new LiftedEntries(binding, held));
+        }
+        return builder.build();
+    }
+
+    /** A binding's entries with an editor's lifts lowered on each write; every read is the binding's own. */
+    private static final class LiftedEntries implements OwnerFileBinding.Entries {
+
+        private final OwnerFileBinding binding;
+        private final List<OwnerLift> lifts;
+
+        LiftedEntries(@Nonnull OwnerFileBinding binding, @Nonnull List<OwnerLift> lifts) {
+            this.binding = binding;
+            this.lifts = lifts;
+        }
+
+        @Override
+        @Nonnull
+        public List<String> ids() {
+            return binding.entryIds();
+        }
+
+        @Override
+        public boolean hasBelow(@Nonnull String id) {
+            return binding.entryHasBelow(id);
+        }
+
+        @Override
+        @Nullable
+        public BsonDocument resolved(@Nonnull String id) {
+            return binding.entry(id);
+        }
+
+        @Override
+        @Nullable
+        public BsonDocument belowResolved(@Nonnull String id) {
+            return binding.entryBelow(id);
+        }
+
+        @Override
+        @Nullable
+        public String refuses(@Nonnull String id, @Nonnull BsonDocument candidate) {
+            return binding.entryRefusal(id, candidate);
+        }
+
+        @Override
+        public boolean accepts(@Nullable String id) {
+            return binding.acceptsEntryId(id);
+        }
+
+        @Override
+        public boolean put(@Nonnull Path file, @Nonnull String id, @Nonnull Map<String, Object> leaves) {
+            return put(file, id, leaves, Map.of());
+        }
+
+        @Override
+        public boolean put(@Nonnull Path file, @Nonnull String id, @Nonnull Map<String, Object> leaves,
+                @Nonnull Map<String, Object> fileLeaves) {
+            Map<String, Object> lowered = lower(lifts, id, leaves, () -> new OwnerLift.Entry(ownerEntryOf(binding, id),
+                    orEmpty(asObject(binding.entry(id))), orEmpty(asObject(binding.entryBelow(id)))));
+            return lowered != null && binding.putEntry(id, lowered, fileLeaves);
+        }
+
+        @Override
+        public boolean remove(@Nonnull Path file, @Nonnull String id) {
+            return binding.removeEntry(id);
+        }
+    }
+
+    /**
+     * The owner's own entry for {@code id} as the binding's editor addresses it: a row of a rows binding as its view
+     * lists it (the row the owner's list holds), any other binding's entry as the file writes it; empty for none.
+     */
+    @Nonnull
+    private static JsonObject ownerEntryOf(@Nonnull OwnerFileBinding binding, @Nonnull String id) {
+        if (!OwnerRows.isDerived(binding)) {
+            return ownerEntry(binding.file(), id);
+        }
+        try {
+            return entryIn(binding.ownerView(fileRoot(binding.file())), id);
+        } catch (Exception unreadable) {
+            return new JsonObject();
+        }
+    }
+
+    /** A BSON entry as a JSON object, or null for none. */
+    @Nullable
+    private static JsonObject asObject(@Nullable BsonDocument document) {
+        JsonElement json = document == null ? null : json(document);
+        return json != null && json.isJsonObject() ? json.getAsJsonObject() : null;
+    }
+
     // ==================== the lifts ====================
 
     /**
@@ -742,23 +904,25 @@ public final class OwnerLifts {
     private static <T> Map<String, Object> lower(@Nonnull List<OwnerLift> lifts, @Nonnull Path file,
             @Nonnull String id, @Nonnull Map<String, Object> leaves, @Nonnull OwnerEntryStore<T> store,
             @Nonnull Codec<T> codec) {
+        return lower(lifts, id, leaves, () -> new OwnerLift.Entry(ownerEntry(file, id),
+                orEmpty(encoded(store.resolve(id.trim()), codec)),
+                orEmpty(encoded(store.resolveBelowOwner(id.trim()), codec))));
+    }
+
+    /** {@link #lower(List, Path, String, Map, OwnerEntryStore, Codec)} with the entry a lift reads asked of {@code entryOf}. */
+    @Nullable
+    private static Map<String, Object> lower(@Nonnull List<OwnerLift> lifts, @Nonnull String id,
+            @Nonnull Map<String, Object> leaves, @Nonnull Supplier<OwnerLift.Entry> entryOf) {
         Map<String, Object> out = new LinkedHashMap<>();
         OwnerLift.Entry entry = null;
         for (Map.Entry<String, Object> leaf : leaves.entrySet()) {
-            OwnerLift lift = null;
-            for (OwnerLift candidate : lifts) {
-                if (candidate.owns(leaf.getKey())) {
-                    lift = candidate;
-                    break;
-                }
-            }
+            OwnerLift lift = owning(lifts, leaf.getKey());
             if (lift == null) {
                 out.put(leaf.getKey(), leaf.getValue());
                 continue;
             }
             if (entry == null) {
-                entry = new OwnerLift.Entry(ownerEntry(file, id), orEmpty(encoded(store.resolve(id.trim()), codec)),
-                        orEmpty(encoded(store.resolveBelowOwner(id.trim()), codec)));
+                entry = entryOf.get();
             }
             try {
                 for (Map.Entry<String, Object> lowered : lift.lower(leaf.getKey(), leaf.getValue(), entry).entrySet()) {
@@ -777,6 +941,17 @@ public final class OwnerLifts {
         return out;
     }
 
+    /** The lift of {@code lifts} that owns {@code path}, the first listed, or null. */
+    @Nullable
+    private static OwnerLift owning(@Nonnull List<OwnerLift> lifts, @Nonnull String path) {
+        for (OwnerLift candidate : lifts) {
+            if (candidate.owns(path)) {
+                return candidate;
+            }
+        }
+        return null;
+    }
+
     /** The owner's own entry for {@code id} in {@code file} (any case), as written; empty when there is none. */
     @Nonnull
     private static JsonObject ownerEntry(@Nonnull Path file, @Nonnull String id) {
@@ -784,25 +959,35 @@ public final class OwnerLifts {
             if (Files.isDirectory(file)) {
                 return folderEntry(file, id);
             }
-            if (!Files.isRegularFile(file)) {
-                return new JsonObject();
-            }
-            String body = Files.readString(file, StandardCharsets.UTF_8);
-            if (body.isBlank()) {
-                return new JsonObject();
-            }
-            JsonElement root = JsonParser.parseString(body);
-            if (!root.isJsonObject()) {
-                return new JsonObject();
-            }
-            for (Map.Entry<String, JsonElement> entry : root.getAsJsonObject().entrySet()) {
-                if (!OwnerFiles.isReservedKey(entry.getKey()) && entry.getKey().equalsIgnoreCase(id.trim())
-                        && entry.getValue().isJsonObject()) {
-                    return entry.getValue().getAsJsonObject();
-                }
-            }
+            return entryIn(fileRoot(file), id);
         } catch (Exception unreadable) {
             // The writer refuses a file it cannot read; an empty entry stands here.
+            return new JsonObject();
+        }
+    }
+
+    /** The owner's file as written, its root object; empty when there is none, or it is blank or not an object. */
+    @Nonnull
+    private static JsonObject fileRoot(@Nonnull Path file) throws java.io.IOException {
+        if (!Files.isRegularFile(file)) {
+            return new JsonObject();
+        }
+        String body = Files.readString(file, StandardCharsets.UTF_8);
+        if (body.isBlank()) {
+            return new JsonObject();
+        }
+        JsonElement root = JsonParser.parseString(body);
+        return root.isJsonObject() ? root.getAsJsonObject() : new JsonObject();
+    }
+
+    /** The entry {@code id} names in {@code root} (any case, never a reserved key); empty when there is none. */
+    @Nonnull
+    private static JsonObject entryIn(@Nonnull JsonObject root, @Nonnull String id) {
+        for (Map.Entry<String, JsonElement> entry : root.entrySet()) {
+            if (!OwnerFiles.isReservedKey(entry.getKey()) && entry.getKey().equalsIgnoreCase(id.trim())
+                    && entry.getValue().isJsonObject()) {
+                return entry.getValue().getAsJsonObject();
+            }
         }
         return new JsonObject();
     }

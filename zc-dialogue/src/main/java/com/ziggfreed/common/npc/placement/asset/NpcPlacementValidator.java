@@ -268,7 +268,7 @@ public final class NpcPlacementValidator {
             return;
         }
         NpcPlacementAsset.Identity identity = placement.getIdentity();
-        if (identity == null) {
+        if (!placement.namesSomethingToPlace() || identity == null) {
             out.add(Finding.error(DOMAIN, "NO_IDENTITY",
                     "no Identity is authored and no Props, so there is nothing to place", id));
             return;

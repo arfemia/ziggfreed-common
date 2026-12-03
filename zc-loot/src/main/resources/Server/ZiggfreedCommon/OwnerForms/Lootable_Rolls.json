@@ -1,5 +1,5 @@
 {
-  "$Comment": "The Loot Table Rolls screen on the owner menu (/zigadmin): one row per roll of a loot table, named by the table and its place (My_Table_01 is the first roll of My_Table). Each opens how likely the roll is, whether it is on, the drop lists it hands over and its place in the table's list. The list is saved whole into mods/ziggfreedcommon/lootables.json under the table's id, so after the first change the table's rolls are yours and no longer follow the packs. A roll the packs ship is reset, never removed; a roll you added is removed. How many picks the table's pool makes is on the Loot Tables screen. Every word is a key of ziggfreedcommon.loot.owner.lang.",
+  "$Comment": "The Loot Table Rolls screen on the owner menu (/zigadmin): one row per roll of a loot table, named by the table and its place (My_Table_01 is the first roll of My_Table). Each opens how likely the roll is (its Chance Base, and what each factor of its Chance adds, read and written through the FormulaWeights lift its field names), whether it is on, the drop lists it hands over and its place in the table's list. The list is saved whole into mods/ziggfreedcommon/lootables.json under the table's id, so after the first change the table's rolls are yours and no longer follow the packs. A roll the packs ship is reset, never removed; a roll you added is removed. How many picks the table's pool makes is on the Loot Tables screen. Every word is a key of ziggfreedcommon.loot.owner.lang.",
   "Title": "ziggfreedcommon.loot.owner.form.lootrolls.title",
   "Description": "ziggfreedcommon.loot.owner.form.lootrolls.desc",
   "Icon": "Furniture_Crude_Chest_Small",
@@ -23,6 +23,13 @@
           "Hint": "ziggfreedcommon.loot.owner.form.lootrolls.chance.hint",
           "Min": 0,
           "Max": 100
+        },
+        {
+          "Path": "ChanceWeights",
+          "Kind": "List",
+          "Label": "ziggfreedcommon.loot.owner.form.lootrolls.weights",
+          "Hint": "ziggfreedcommon.loot.owner.form.lootrolls.weights.hint",
+          "Lift": { "Type": "FormulaWeights", "Leaf": "Chance" }
         },
         {
           "Path": "Enabled",

@@ -21,7 +21,6 @@ import com.google.gson.JsonParser;
 import com.google.gson.JsonPrimitive;
 
 import com.ziggfreed.common.owner.OwnerFileBinding;
-import com.ziggfreed.common.owner.OwnerFileBindings;
 import com.ziggfreed.common.util.OwnerFiles;
 import com.ziggfreed.common.util.SafeLog;
 
@@ -115,7 +114,7 @@ public final class OwnerFormPlan {
     @Nonnull
     public static OwnerFormPlan read(@Nonnull OwnerFormAsset form, @Nullable String entryId,
             @Nonnull Predicate<OwnerFormAsset.Field> shown) {
-        OwnerFileBinding binding = OwnerFileBindings.find(form.file());
+        OwnerFileBinding binding = form.binding();
         JsonObject root = new JsonObject();
         boolean malformed = false;
         if (binding != null) {

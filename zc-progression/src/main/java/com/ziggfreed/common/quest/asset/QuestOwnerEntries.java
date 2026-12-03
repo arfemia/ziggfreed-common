@@ -40,8 +40,8 @@ import com.ziggfreed.common.util.SafeLog;
  * file laying over what the editor saved.
  *
  * <p>The lifts read what a quest's own paths cannot address: the objectives' amounts as one list of words, the
- * rolling wait as a number of minutes (the codec adds its units, so one unit written alone would add to the pack's),
- * and the reward amounts of each list ({@link RewardAmountLift}).
+ * rolling wait and a calendar allowance's window as a number of minutes each (the codec adds a duration's units, so
+ * one unit written alone would add to the pack's), and the reward amounts of each list ({@link RewardAmountLift}).
  */
 public final class QuestOwnerEntries implements OwnerEntryStore<QuestAsset> {
 
@@ -54,11 +54,16 @@ public final class QuestOwnerEntries implements OwnerEntryStore<QuestAsset> {
     /** The form path of the rolling wait in minutes. */
     public static final String COOLDOWN_MINUTES = "Repeat.CooldownMinutes";
 
+    /** The form path of a calendar allowance's window length in minutes. */
+    public static final String EVERY_MINUTES = "Repeat.Reset.EveryMinutes";
+
     /** The form paths of the two reward lists' amounts. */
     public static final String CLAIM_AMOUNTS = "ClaimAmounts";
     public static final String AUTO_AMOUNTS = "AutoAmounts";
 
     private static final String COOLDOWN = "Repeat.Cooldown";
+
+    private static final String EVERY = "Repeat.Reset.Every";
 
     /** A quest's repeat rule, the group the Repeats, Resets and Runs forms write inside. */
     private static final String REPEAT = "Repeat";
@@ -67,8 +72,8 @@ public final class QuestOwnerEntries implements OwnerEntryStore<QuestAsset> {
      * The groups a form's Reset can leave empty, dotted from the quest file's root (a quest's own file is its entry),
      * deepest first: those inside {@link #REPEAT}, then {@code Repeat} itself.
      */
-    static final List<String> REPEAT_GROUPS = List.of(REPEAT + ".Cooldown", REPEAT + ".Reset", REPEAT + ".PerRun",
-            REPEAT);
+    static final List<String> REPEAT_GROUPS = List.of(REPEAT + ".Cooldown", EVERY, REPEAT + ".Reset",
+            REPEAT + ".PerRun", REPEAT);
 
     private static final List<String> UNITS = List.of("Weeks", "Days", "Hours", "Minutes", "Seconds");
     private static final long[] UNIT_SECONDS = {604_800L, 86_400L, 3_600L, 60L, 1L};
@@ -121,6 +126,7 @@ public final class QuestOwnerEntries implements OwnerEntryStore<QuestAsset> {
         return List.of(
                 OwnerLifts.mapWords(OBJECTIVE_AMOUNTS, "Objectives", "Amount"),
                 cooldownMinutes(),
+                minutes(EVERY_MINUTES, EVERY),
                 RewardAmountLift.of(CLAIM_AMOUNTS, "Rewards.Claim"),
                 RewardAmountLift.of(AUTO_AMOUNTS, "Rewards.Auto"));
     }
@@ -240,32 +246,40 @@ public final class QuestOwnerEntries implements OwnerEntryStore<QuestAsset> {
         return folder.resolve(wanted.toLowerCase(Locale.ROOT));
     }
 
-    // ==================== the cooldown lift ====================
+    // ==================== the minutes lifts ====================
 
-    /**
-     * {@code Repeat.Cooldown} as {@value #COOLDOWN_MINUTES}: the group's units summed to whole minutes. A write puts
-     * every unit, the other four at 0, so the pack's own units never add to the typed wait; a Reset takes all five out.
-     */
+    /** {@code Repeat.Cooldown} as {@value #COOLDOWN_MINUTES} ({@link #minutes}). */
     @Nonnull
     static OwnerLift cooldownMinutes() {
+        return minutes(COOLDOWN_MINUTES, COOLDOWN);
+    }
+
+    /**
+     * A duration group ({@code Weeks}, {@code Days}, {@code Hours}, {@code Minutes}, {@code Seconds}, adding up) at
+     * {@code group} as {@code formPath}: the group's units summed to whole minutes. A write puts every unit, the other
+     * four at 0, so the pack's own units never add to the typed length; a Reset takes all five out. The rolling wait
+     * ({@code Repeat.Cooldown}) and a calendar allowance's window ({@code Repeat.Reset.Every}) both read through it.
+     */
+    @Nonnull
+    static OwnerLift minutes(@Nonnull String formPath, @Nonnull String group) {
         return new OwnerLift() {
             @Override
             public void lift(@Nonnull JsonObject entry) {
-                JsonObject group = OwnerLifts.objectAt(entry, COOLDOWN);
-                if (group != null) {
-                    OwnerLifts.put(entry, COOLDOWN_MINUTES, new JsonPrimitive(minutesOf(group)));
+                JsonObject units = OwnerLifts.objectAt(entry, group);
+                if (units != null) {
+                    OwnerLifts.put(entry, formPath, new JsonPrimitive(minutesOf(units)));
                 }
             }
 
             @Override
             public boolean owns(@Nonnull String path) {
-                return COOLDOWN_MINUTES.equals(path);
+                return formPath.equals(path);
             }
 
             @Override
             @Nonnull
             public Map<String, Object> lower(@Nonnull String path, @Nullable Object value, @Nonnull Entry entry) {
-                return lowerCooldown(value);
+                return lowerMinutes(group, value);
             }
         };
     }
@@ -282,18 +296,25 @@ public final class QuestOwnerEntries implements OwnerEntryStore<QuestAsset> {
         return seconds / 60L;
     }
 
+    /** {@link #lowerMinutes} for the rolling wait. Pure. */
+    @Nonnull
+    static Map<String, Object> lowerCooldown(@Nullable Object value) {
+        return lowerMinutes(COOLDOWN, value);
+    }
+
     /**
-     * The leaves a typed number of minutes puts in the file, or the five units out for a blank (a Reset). Pure.
+     * The leaves a typed number of minutes puts in the duration group at {@code group}, or the five units out for a
+     * blank (a Reset). Pure.
      *
      * @throws IllegalArgumentException for a value that is no whole number of 0 or more
      */
     @Nonnull
-    static Map<String, Object> lowerCooldown(@Nullable Object value) {
+    static Map<String, Object> lowerMinutes(@Nonnull String group, @Nullable Object value) {
         Map<String, Object> out = new LinkedHashMap<>();
         String text = value == null ? "" : String.valueOf(value).trim();
         if (text.isEmpty()) {
             for (String unit : UNITS) {
-                out.put(COOLDOWN + "." + unit, null);
+                out.put(group + "." + unit, null);
             }
             return out;
         }
@@ -304,10 +325,10 @@ public final class QuestOwnerEntries implements OwnerEntryStore<QuestAsset> {
                 throw new NumberFormatException(text);
             }
         } catch (NumberFormatException e) {
-            throw new IllegalArgumentException("the wait is a whole number of minutes, 0 or more");
+            throw new IllegalArgumentException("the length is a whole number of minutes, 0 or more");
         }
         for (String unit : UNITS) {
-            out.put(COOLDOWN + "." + unit, "Minutes".equals(unit) ? (Object) (int) minutes : (Object) 0);
+            out.put(group + "." + unit, "Minutes".equals(unit) ? (Object) (int) minutes : (Object) 0);
         }
         return out;
     }

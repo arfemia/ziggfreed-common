@@ -48,6 +48,8 @@ admin.rolls.heading = One roll of a bonus row
 admin.rolls.note = Whether the find itself is on, its own chance and whether yield adds to it are on the Bonus Rows screen. To add a roll, type the id of the bonus row and press Add. A roll the packs ship can be reset but not removed. Changing a roll saves the whole list, so after that the row's rolls are yours and no longer follow the packs. Rows a pack adds or moves later do not reach you once the list is yours.
 admin.rolls.chance = Chance (percent)
 admin.rolls.chance.hint = How likely this roll is to pay out, from 0 to 100. Blank means it always pays out.
+admin.rolls.weights = What each bonus adds to the chance
+admin.rolls.weights.hint = One word for each thing that raises this roll's chance, its name, an equals sign and how much each point of it adds, separated by commas: GatherFind_Soil=0.04. Change a number to change what it adds. Only the ones the pack already names are listed, and none can be added here.
 admin.rolls.droplists = Drop lists
 admin.rolls.droplists.hint = Drop lists this roll rolls, separated by commas. Each one rolls on its own.
 admin.rolls.commands = Commands

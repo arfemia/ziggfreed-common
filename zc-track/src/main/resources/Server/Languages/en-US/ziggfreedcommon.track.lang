@@ -662,6 +662,9 @@ form.levels.points = Points per level
 form.levels.points.hint = The talent points each level past the first earns, to spend on the track's picks. 0 earns none.
 form.levels.points_to = Last level that earns a point
 form.levels.points_to.hint = Points stop after this level: 100 earns one at every level from 2 to 100 and none past it. Reset gives back the pack's own last level.
+form.levels.heading.pooled = Shared bonuses
+form.levels.pooled = Open to lamps and every-track bonuses
+form.levels.pooled.hint = Off keeps this track out of lamps and awards that reach every track or a whole category, and out of the XP bonuses that lift every track or its category, so it levels only from its own sources. A lamp or a bonus that names this track still reaches it. On lets them reach it like any other track.
 # The Track Gain screen (OwnerForms/Track_Gain.json), which edits tracks.json one track at a time.
 form.gain.title = Gain and Rested XP
 form.gain.desc = Which bonuses add together and the rested pool of a track. Pick a track to change it, or a template track to change every track under it.

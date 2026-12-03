@@ -1,5 +1,5 @@
 {
-  "$Comment": "The in-game screen for a quest's calendar allowance (a daily, a weekly), on the owner menu (/zigadmin): one row per quest that already has a Repeat.Reset block (writing one on another quest would add a limit it never had), each opening how many finishes fit in a window, when the window rolls over and which day a week starts. Saved into that quest's own file in mods/ziggfreedcommon/quests/. Every word is a key of ziggfreedcommon.progression.admin.lang. Retune this screen in mods/ziggfreedcommon/owner-forms.json under the id Quest_Resets.",
+  "$Comment": "The in-game screen for a quest's calendar allowance (a daily, a weekly), on the owner menu (/zigadmin): one row per quest that already has a Repeat.Reset block (writing one on another quest would add a limit it never had), each opening how many finishes fit in a window, how long a window lasts (a day, a week, or a length in minutes, saved as the five units of Repeat.Reset.Every), when the window rolls over and which day a week starts. Saved into that quest's own file in mods/ziggfreedcommon/quests/. Every word is a key of ziggfreedcommon.progression.admin.lang. Retune this screen in mods/ziggfreedcommon/owner-forms.json under the id Quest_Resets.",
   "Title": "ziggfreedcommon.progression.admin.form.questreset.title",
   "Description": "ziggfreedcommon.progression.admin.form.questreset.desc",
   "Icon": "Ziggfreed_Objective_Book",
@@ -29,6 +29,14 @@
             { "Value": "Daily", "Label": "ziggfreedcommon.progression.admin.form.questreset.period.daily" },
             { "Value": "Weekly", "Label": "ziggfreedcommon.progression.admin.form.questreset.period.weekly" }
           ]
+        },
+        {
+          "Path": "Repeat.Reset.EveryMinutes",
+          "Kind": "Whole",
+          "Label": "ziggfreedcommon.progression.admin.form.questreset.every",
+          "Hint": "ziggfreedcommon.progression.admin.form.questreset.every.hint",
+          "Min": 1,
+          "Max": 527040
         },
         {
           "Path": "Repeat.Reset.AtMinutes",

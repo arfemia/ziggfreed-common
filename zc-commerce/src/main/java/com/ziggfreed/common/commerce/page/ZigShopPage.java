@@ -696,21 +696,7 @@ public final class ZigShopPage extends ToastablePage<ShopEventData> {
                 if (out.containsKey(id)) {
                     continue;
                 }
-                ShopEngine.PurchaseCheck check = checkOf(engine, subject, offer, now);
-                if (check.ok()) {
-                    out.put(id, ShopPlan.Status.READY);
-                    continue;
-                }
-                GateRefusal token = GateRefusal.fromToken(check.reason());
-                if (token == null) {
-                    out.put(id, ShopPlan.Status.OUT_OF_REACH);
-                    continue;
-                }
-                boolean owned = ownsAll(offer, subject);
-                List<GateRefusal> refusals = engine.gateRefusals(subject, offer);
-                boolean hides = offer instanceof ShopEntryOffer entry && entry.asset().hidesWhileLocked();
-                out.put(id, new ShopPlan.Status(false, owned, true, hides,
-                        refusals.isEmpty() ? List.of(token) : refusals));
+                out.put(id, ShopStatuses.of(engine, subject, offer, checkOf(engine, subject, offer, now)));
             }
         }
         return out;
@@ -776,20 +762,6 @@ public final class ZigShopPage extends ToastablePage<ShopEventData> {
             }
         }
         return out;
-    }
-
-    /**
-     * Has this buyer bought an offer as often as he ever may (its lifetime limit spent), so it is his? Read from the
-     * store as the tile's pill reads it ({@link #limitBadge}), never through the engine's limit check, which warns
-     * on a store that keeps no counts and would repeat that line for every locked row at every build; such a store
-     * owns nothing.
-     */
-    private static boolean ownsAll(@Nonnull ShopOffer offer, @Nonnull Subject subject) {
-        PurchaseLimits limits = offer.limits();
-        if (limits == null || limits.total() == null || !CommerceStores.get().recordsPurchases()) {
-            return false;
-        }
-        return limits.totalReached(CommerceStores.get().purchasesTotal(subject, offer.offerId()));
     }
 
     /** This build's purchase check for one listed offer, asked of the engine once. */

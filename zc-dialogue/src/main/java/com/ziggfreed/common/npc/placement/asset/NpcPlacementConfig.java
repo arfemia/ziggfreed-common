@@ -1,5 +1,6 @@
 package com.ziggfreed.common.npc.placement.asset;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -236,12 +237,15 @@ public final class NpcPlacementConfig extends AbstractKeyedAssetConfig<NpcPlacem
 
     /**
      * Audit every folded placement in full, cross-asset checks included (see
-     * {@link NpcPlacementValidator}). Meaningful once the server is up: a consumer's validation
+     * {@link NpcPlacementValidator}), and the server owner's entries over them
+     * ({@link NpcPlacementOverrides#audit}). Meaningful once the server is up: a consumer's validation
      * command is the natural caller.
      */
     @Nonnull
     public List<Finding> audit() {
-        return NpcPlacementValidator.audit(all().values());
+        List<Finding> out = new ArrayList<>(NpcPlacementValidator.audit(all().values()));
+        out.addAll(NpcPlacementOverrides.getInstance().audit());
+        return out;
     }
 
     /**

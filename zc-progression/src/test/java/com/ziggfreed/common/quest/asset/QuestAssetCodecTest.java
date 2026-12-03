@@ -206,6 +206,37 @@ class QuestAssetCodecTest {
                     "the author is told the Period is redundant");
         }
 
+        /**
+         * The Quest Resets screen writes the owner's window ({@code Every}) over a pack that wrote only {@code Period}:
+         * the owner's choice by design, so no "drop Period" for a leaf the owner cannot drop; a pack that wrote both
+         * is still told.
+         */
+        @Test
+        void anOwnersWindowOverThePacksPeriodIsNoWarningButOneFileWritingBothStillIs() throws Exception {
+            QuestAsset composed = decodeRoot("""
+                    { "Repeat": { "Reset": { "Period": "Daily", "Every": { "Minutes": 720 } } } }
+                    """, "owner");
+            QuestAsset packPeriodOnly = decodeRoot("""
+                    { "Repeat": { "Reset": { "Period": "Daily" } } }
+                    """, "pack");
+            QuestAsset packBoth = decodeRoot("""
+                    { "Repeat": { "Reset": { "Period": "Daily", "Every": { "Hours": 8 } } } }
+                    """, "packboth");
+
+            QuestAsset ownerPeriodToo = decodeRoot("""
+                    { "Repeat": { "Reset": { "Period": "Weekly", "Every": { "Minutes": 720 } } } }
+                    """, "ownerboth");
+
+            assertFalse(QuestPoolValidator.repeatFindings(composed.getRepeat(), packPeriodOnly.getRepeat(), "r")
+                    .stream().anyMatch(f -> "REPEAT_EVERY_AND_PERIOD".equals(f.code())),
+                    "the owner's window over the pack's own Period");
+            assertTrue(QuestPoolValidator.repeatFindings(composed.getRepeat(), packBoth.getRepeat(), "r")
+                    .stream().anyMatch(f -> "REPEAT_EVERY_AND_PERIOD".equals(f.code())), "a pack that wrote both");
+            assertTrue(QuestPoolValidator.repeatFindings(ownerPeriodToo.getRepeat(), packPeriodOnly.getRepeat(), "r")
+                    .stream().anyMatch(f -> "REPEAT_EVERY_AND_PERIOD".equals(f.code())),
+                    "an owner file writing a Period of its own beside its Every");
+        }
+
         @Test
         void anEveryThatAddsUpToNothingFallsBackToADayAndTheAuditSaysSo() throws Exception {
             QuestAsset asset = decodeRoot("""

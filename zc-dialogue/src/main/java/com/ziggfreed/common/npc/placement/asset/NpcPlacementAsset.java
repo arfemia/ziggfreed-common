@@ -329,6 +329,15 @@ public final class NpcPlacementAsset
         return props != null && props.length > 0;
     }
 
+    /**
+     * True when this placement names something to place: an {@code Identity} or props. One naming neither describes
+     * no placement by itself (the validator's {@code NO_IDENTITY}); in the owner's file that is a change to a placement
+     * some layer below ships, which waits for that placement to load ({@link NpcPlacementOverrides#applyOwnerLayer}).
+     */
+    public boolean namesSomethingToPlace() {
+        return identity != null || hasProps();
+    }
+
     /** The trainer block, or null for a placement that is no trainer. */
     @Nullable
     public Trainer getTrainer() {

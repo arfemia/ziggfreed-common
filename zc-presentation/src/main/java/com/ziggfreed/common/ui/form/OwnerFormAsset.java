@@ -20,6 +20,10 @@ import com.hypixel.hytale.server.core.asset.type.item.config.Item;
 import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
 import com.ziggfreed.common.asset.EditorSchema;
 import com.ziggfreed.common.match.NamePattern;
+import com.ziggfreed.common.owner.OwnerFileBinding;
+import com.ziggfreed.common.owner.OwnerFileBindings;
+import com.ziggfreed.common.owner.OwnerLift;
+import com.ziggfreed.common.owner.OwnerLifts;
 import com.ziggfreed.common.progress.gate.GateSpec;
 import com.ziggfreed.common.progress.gate.StoreGates;
 
@@ -209,6 +213,34 @@ public final class OwnerFormAsset implements JsonAssetWithMap<String, DefaultAss
     @Nullable
     public String file() {
         return blankToNull(file);
+    }
+
+    /**
+     * The binding the form reads and writes through: the one its {@code File} names ({@link OwnerFileBindings#find}),
+     * with the lifts its own fields name laid over it ({@link #lifts}, {@link OwnerLifts#withLifts}); null when no mod
+     * bound that file. Every read and write of the form goes through it.
+     */
+    @Nullable
+    public OwnerFileBinding binding() {
+        String id = file();
+        return id == null ? null : OwnerLifts.withLifts(OwnerFileBindings.find(id), lifts());
+    }
+
+    /** The lifts this form's fields name ({@link Field#lift}), each at its field's path; a type no lift knows is left out. */
+    @Nonnull
+    public List<OwnerLift> lifts() {
+        List<OwnerLift> out = new ArrayList<>();
+        for (Section section : sections()) {
+            for (Field field : section.fields()) {
+                Lift named = field.lift();
+                String path = field.path();
+                OwnerLift lift = named == null || path == null ? null : OwnerLifts.named(named.type(), path, named.leaf());
+                if (lift != null) {
+                    out.add(lift);
+                }
+            }
+        }
+        return out;
     }
 
     /** The entry the settings sit under, trimmed, or null for a file of plain settings. */
@@ -478,6 +510,7 @@ public final class OwnerFormAsset implements JsonAssetWithMap<String, DefaultAss
         @Nullable protected Double max;
         @Nullable protected Choice[] choices;
         @Nullable protected GateSpec requires;
+        @Nullable protected Lift lift;
 
         public static final BuilderCodec<Field> CODEC = BuilderCodec.builder(Field.class, Field::new)
                 .append(new KeyedCodec<>("Path", Codec.STRING, false),
@@ -521,9 +554,22 @@ public final class OwnerFormAsset implements JsonAssetWithMap<String, DefaultAss
                         + "(a Factors condition on hytale:operator with Min 1 keeps a setting to the server's "
                         + "operators, the game's own operator status, which no permission grants). An owner who "
                         + "does not meet it sees the form without the setting. Leave it out for every owner.").add()
+                .append(new KeyedCodec<>("Lift", Lift.CODEC, false),
+                        (o, v) -> o.lift = v, o -> o.lift)
+                .documentation("For a setting the file holds in a shape a plain path cannot reach, the lift that reads "
+                        + "and writes it at this field's Path (a word of your own, such as ChanceWeights), the same "
+                        + "lift a mod's binding names in code: FormulaWeights over a formula's Leaf (Chance) reads "
+                        + "its weights as one word per factor and writes only them back. Leave it out for a plain "
+                        + "setting.").add()
                 .build();
 
         public Field() {
+        }
+
+        /** The lift that reads and writes this setting, or null for a plain path. */
+        @Nullable
+        public Lift lift() {
+            return lift;
         }
 
         /** Who of the owners may see and change this setting, or null for every owner. */
@@ -582,6 +628,40 @@ public final class OwnerFormAsset implements JsonAssetWithMap<String, DefaultAss
                 }
             }
             return out;
+        }
+    }
+
+    /**
+     * A field's lift ({@code OwnerLifts.named}): which one ({@code Type}) and over what leaf of the entry ({@code Leaf}),
+     * read and written at the field's own {@code Path}.
+     */
+    public static final class Lift {
+
+        @Nullable protected String type;
+        @Nullable protected String leaf;
+
+        public static final BuilderCodec<Lift> CODEC = BuilderCodec.builder(Lift.class, Lift::new)
+                .append(new KeyedCodec<>("Type", Codec.STRING, false),
+                        (o, v) -> o.type = v, o -> o.type)
+                .documentation("Which lift: FormulaWeights (a formula's weights alone, beside a field of its Base) or "
+                        + "Formula (its Base and its weights as one list of words).").add()
+                .append(new KeyedCodec<>("Leaf", Codec.STRING, false),
+                        (o, v) -> o.leaf = v, o -> o.leaf)
+                .documentation("The dotted path of the formula inside the entry (Chance, Count, Work.Carry.Within).")
+                .add()
+                .build();
+
+        public Lift() {
+        }
+
+        @Nullable
+        public String type() {
+            return blankToNull(type);
+        }
+
+        @Nullable
+        public String leaf() {
+            return blankToNull(leaf);
         }
     }
 

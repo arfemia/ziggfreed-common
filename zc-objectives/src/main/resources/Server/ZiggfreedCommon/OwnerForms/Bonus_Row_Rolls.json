@@ -1,5 +1,5 @@
 {
-  "$Comment": "The Bonus Drops screen on the owner menu (/zigadmin): one row per roll in a bonus drop row's loot (a kill, a break or a harvest), named by the row and its place (Zombie_Bonus_01 is the first roll of Zombie_Bonus). Each opens how likely the roll is, the drop lists it hands over, the commands it runs (server operators only, since a command runs with the server's own authority, asked when the screen is drawn and again at every save) and its place in the row's list. The list is saved whole into mods/ziggfreedcommon/bonus-rows.json under the row's id, so after the first change the row's rolls are yours and no longer follow the packs; the Kill Drops page keeps the row's own switches. A roll the packs ship is reset, never removed; a roll you added is removed.",
+  "$Comment": "The Bonus Drops screen on the owner menu (/zigadmin): one row per roll in a bonus drop row's loot (a kill, a break or a harvest), named by the row and its place (Zombie_Bonus_01 is the first roll of Zombie_Bonus). Each opens how likely the roll is (its Chance Base, and what each factor of its Chance adds, read and written through the FormulaWeights lift its field names), the drop lists it hands over, the commands it runs (server operators only, since a command runs with the server's own authority, asked when the screen is drawn and again at every save) and its place in the row's list. The list is saved whole into mods/ziggfreedcommon/bonus-rows.json under the row's id, so after the first change the row's rolls are yours and no longer follow the packs; the Kill Drops page keeps the row's own switches. A roll the packs ship is reset, never removed; a roll you added is removed.",
   "Title": "ziggfreedcommon.bonus.admin.rolls.title",
   "Description": "ziggfreedcommon.bonus.admin.rolls.desc",
   "Icon": "Furniture_Crude_Sign",
@@ -22,6 +22,13 @@
           "Hint": "ziggfreedcommon.bonus.admin.rolls.chance.hint",
           "Min": 0,
           "Max": 100
+        },
+        {
+          "Path": "ChanceWeights",
+          "Kind": "List",
+          "Label": "ziggfreedcommon.bonus.admin.rolls.weights",
+          "Hint": "ziggfreedcommon.bonus.admin.rolls.weights.hint",
+          "Lift": { "Type": "FormulaWeights", "Leaf": "Chance" }
         },
         {
           "Path": "Grants.DropLists",
