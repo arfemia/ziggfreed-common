@@ -18,8 +18,8 @@ import com.ziggfreed.common.util.OwnerFiles;
  * }</pre>
  *
  * <p>{@code Rolls} and {@code Pool.Entries} are lists the codec replaces whole, so an entry that writes one carries
- * every row of it: the Lootables owner screen does that for an owner (it writes the whole list back with only the
- * numbers and switches the owner changed, {@code OwnerRowLeaves}). An id no pack authored stands on its own as a new
+ * every row of it: the Loot Table Rolls and Loot Table Pool screens do that for an owner (zc-core's rows kind writes
+ * the whole list back with only the changed row different, {@code OwnerRows}). An id no pack authored stands on its own as a new
  * table. Read from the store's own load event, since an owner entry has nothing to inherit from until the packs have
  * landed. An entry follows the mod gate as a table file does.
  */

@@ -82,6 +82,16 @@ public final class OwnerFileBinding {
         /** Write {@code leaves} (dotted paths inside the entry) into {@code file}'s entry for {@code id}. */
         boolean put(@Nonnull Path file, @Nonnull String id, @Nonnull Map<String, Object> leaves);
 
+        /**
+         * {@link #put(Path, String, Map)} and {@code fileLeaves} (dotted paths from the file's root, each under a
+         * reserved {@code $} key, such as the rows kind's {@code $Rows}) as one write where the store's writer can, else
+         * the entry first and the file's leaves after it.
+         */
+        default boolean put(@Nonnull Path file, @Nonnull String id, @Nonnull Map<String, Object> leaves,
+                @Nonnull Map<String, Object> fileLeaves) {
+            return put(file, id, leaves) && (fileLeaves.isEmpty() || JsonOverrideWriter.setLeaves(file, fileLeaves));
+        }
+
         /** Take {@code file}'s whole entry for {@code id} out. */
         boolean remove(@Nonnull Path file, @Nonnull String id);
 
@@ -289,6 +299,12 @@ public final class OwnerFileBinding {
             @Override
             public boolean put(@Nonnull Path file, @Nonnull String id, @Nonnull Map<String, Object> leaves) {
                 return config.putOwnerLeaves(file, id, leaves);
+            }
+
+            @Override
+            public boolean put(@Nonnull Path file, @Nonnull String id, @Nonnull Map<String, Object> leaves,
+                    @Nonnull Map<String, Object> fileLeaves) {
+                return config.putOwnerLeaves(file, id, leaves, fileLeaves);
             }
 
             @Override
@@ -528,11 +544,21 @@ public final class OwnerFileBinding {
      * write failed. The caller reads the file back ({@link #reload}).
      */
     public boolean putEntry(@Nonnull String entryId, @Nonnull Map<String, Object> leaves) {
+        return putEntry(entryId, leaves, Map.of());
+    }
+
+    /**
+     * {@link #putEntry(String, Map)} and {@code fileLeaves} (dotted paths from the file's root under a reserved
+     * {@code $} key) in the same write where the store's writer can ({@link Entries#put(Path, String, Map, Map)}).
+     */
+    public boolean putEntry(@Nonnull String entryId, @Nonnull Map<String, Object> leaves,
+            @Nonnull Map<String, Object> fileLeaves) {
         if (entries == null || !acceptsEntryId(entryId)) {
             return false;
         }
         try {
-            return entries.put(file(), entryId, leaves);
+            return fileLeaves.isEmpty() ? entries.put(file(), entryId, leaves)
+                    : entries.put(file(), entryId, leaves, fileLeaves);
         } catch (Throwable t) {
             SafeLog.warn("[owner] " + entryId + " in " + id + " could not be written: " + t.getMessage());
             return false;

@@ -151,9 +151,17 @@ public final class PickTrainers {
      */
     @Nonnull
     public static List<String> named(@Nonnull TrackPickAsset pick) {
-        List<String> authored = pick.placements();
+        return named(pick.placements(), pick.trackId());
+    }
+
+    /**
+     * {@code authored} (placement ids, as a {@code Where} names them) with each one a standing trainer has taken over for
+     * {@code track} replaced by that trainer, lower-cased, once each, in authored order: {@link #named(TrackPickAsset)}
+     * for any list of trainers about one track (a stance's {@code Where}, read for each track its faces sit on).
+     */
+    @Nonnull
+    public static List<String> named(@Nonnull List<String> authored, @Nullable String track) {
         Succession answer = succession;
-        String track = pick.trackId();
         if (authored.isEmpty() || answer == null || track == null || track.isBlank()) {
             return authored;
         }

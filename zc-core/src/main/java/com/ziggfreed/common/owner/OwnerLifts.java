@@ -13,6 +13,7 @@ import java.util.Map;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Supplier;
+import java.util.function.UnaryOperator;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -76,7 +77,12 @@ public final class OwnerLifts {
      * write, the groups of {@code emptyGroups} (dotted paths inside an entry, deepest first) the write touched and left
      * empty ({@link JsonOverrideWriter#pruneEmptyGroups}), so a Reset never leaves an empty group standing over the
      * pack's.
-        return keyedStore(id, file, store, codec, reload, lifts, entries -> entries);
+     */
+    @Nonnull
+    public static <T> OwnerFileBinding keyedStore(@Nonnull String id, @Nonnull Supplier<Path> file,
+            @Nonnull OwnerEntryStore<T> store, @Nonnull Codec<T> codec, @Nonnull Runnable reload,
+            @Nonnull List<OwnerLift> lifts, @Nonnull List<String> emptyGroups) {
+        return keyedStore(id, file, store, codec, reload, lifts, emptyGroups, UnaryOperator.identity());
     }
 
     /**
@@ -87,13 +93,19 @@ public final class OwnerLifts {
     @Nonnull
     public static <T> OwnerFileBinding keyedStore(@Nonnull String id, @Nonnull Supplier<Path> file,
             @Nonnull OwnerEntryStore<T> store, @Nonnull Codec<T> codec, @Nonnull Runnable reload,
-            @Nonnull List<OwnerLift> lifts, @Nonnull List<String> emptyGroups) {
-            @Nonnull List<OwnerLift> lifts,
-            @Nonnull java.util.function.UnaryOperator<OwnerFileBinding.Entries> wrapEntries) {
+            @Nonnull List<OwnerLift> lifts, @Nonnull UnaryOperator<OwnerFileBinding.Entries> wrapEntries) {
+        return keyedStore(id, file, store, codec, reload, lifts, List.of(), wrapEntries);
+    }
+
+    @Nonnull
+    private static <T> OwnerFileBinding keyedStore(@Nonnull String id, @Nonnull Supplier<Path> file,
+            @Nonnull OwnerEntryStore<T> store, @Nonnull Codec<T> codec, @Nonnull Runnable reload,
+            @Nonnull List<OwnerLift> lifts, @Nonnull List<String> emptyGroups,
+            @Nonnull UnaryOperator<OwnerFileBinding.Entries> wrapEntries) {
         OwnerFileBinding.Builder builder = OwnerFileBinding.builder(id, file).reload(reload);
         OwnerFileBinding.Entries plain = OwnerFileBinding.entriesOf(store, codec);
         if (lifts.isEmpty() && emptyGroups.isEmpty()) {
-            return builder.below(OwnerFileBinding.belowFrom(store, codec)).entries(plain).build();
+            return builder.below(OwnerFileBinding.belowFrom(store, codec)).entries(wrapEntries.apply(plain)).build();
         }
         List<OwnerLift> held = List.copyOf(lifts);
         return builder
@@ -146,8 +158,15 @@ public final class OwnerLifts {
                     @Override
                     public boolean put(@Nonnull Path path, @Nonnull String entryId,
                             @Nonnull Map<String, Object> leaves) {
+                        return put(path, entryId, leaves, Map.of());
+                    }
+
+                    @Override
+                    public boolean put(@Nonnull Path path, @Nonnull String entryId,
+                            @Nonnull Map<String, Object> leaves, @Nonnull Map<String, Object> fileLeaves) {
                         Map<String, Object> lowered = lower(held, path, entryId, leaves, store, codec);
-                        if (lowered == null || !plain.put(path, entryId, lowered)) {
+                        if (lowered == null || !(fileLeaves.isEmpty() ? plain.put(path, entryId, lowered)
+                                : plain.put(path, entryId, lowered, fileLeaves))) {
                             return false;
                         }
                         if (!emptyGroups.isEmpty()) {
@@ -307,6 +326,177 @@ public final class OwnerLifts {
                     }
                     return out;
                 });
+    }
+
+    /**
+     * One factor formula of an entry ({@code Base} plus weighted {@code Factors} terms, the shape every
+     * {@code FactorFormula} leaf writes: a roll's {@code Chance}, a gather shape's {@code Count}, a station's per-worker
+     * {@code Within}) as one list of words at {@code formPath}: {@code Base=<n>} and one {@code <name>=<weight>} for each
+     * weighted term, a term named by its {@code Param} (else its {@code Factor}). A term the packs do not write cannot be
+     * added, since which factor counts is the pack's to name, and a formula no layer writes cannot be started here. The
+     * write puts the whole formula back with the changed numbers only when it reads otherwise than the layer under the
+     * owner's word; a Reset takes the owner's formula out.
+     *
+     * @param leaf the dotted path of the formula inside an entry ({@code Work.Carry.Within}, {@code Count})
+     */
+    @Nonnull
+    public static OwnerLift formula(@Nonnull String formPath, @Nonnull String leaf) {
+        return words(formPath,
+                entry -> {
+                    JsonObject formula = objectAt(entry, leaf);
+                    if (formula == null) {
+                        return null;
+                    }
+                    List<String> out = new ArrayList<>();
+                    String base = text(formula.get("Base"));
+                    out.add("Base=" + (base == null ? "0" : base));
+                    JsonElement terms = formula.get("Factors");
+                    if (terms != null && terms.isJsonArray()) {
+                        for (JsonElement term : terms.getAsJsonArray()) {
+                            String name = term.isJsonObject() ? termName(term.getAsJsonObject()) : null;
+                            if (name != null) {
+                                String weight = text(term.getAsJsonObject().get("Weight"));
+                                out.add(name + "=" + (weight == null ? "1" : weight));
+                            }
+                        }
+                    }
+                    return out;
+                },
+                (words, entry) -> {
+                    Map<String, Object> out = new LinkedHashMap<>();
+                    if (words == null || words.isEmpty()) {
+                        out.put(leaf, null);
+                        return out;
+                    }
+                    JsonObject own = objectAt(entry.owner(), leaf);
+                    JsonObject start = own != null ? own : objectAt(entry.below(), leaf);
+                    if (start == null) {
+                        throw new IllegalArgumentException("has no " + leaf + " to change: the packs' file starts it");
+                    }
+                    JsonObject formula = start.deepCopy();
+                    for (String word : words) {
+                        int eq = word.lastIndexOf('=');
+                        String name = eq <= 0 ? "" : word.substring(0, eq).trim();
+                        String raw = eq < 0 ? "" : word.substring(eq + 1).trim();
+                        if (name.isEmpty() || raw.isEmpty()) {
+                            throw new IllegalArgumentException("'" + word
+                                    + "' is not Base or a factor's name, an equals sign and a number");
+                        }
+                        double value = wordNumber(raw, word);
+                        if ("Base".equalsIgnoreCase(name)) {
+                            formula.add("Base", new JsonPrimitive(value));
+                            continue;
+                        }
+                        JsonObject term = termNamed(formula.get("Factors"), name);
+                        if (term == null) {
+                            throw new IllegalArgumentException("has no factor named '" + name
+                                    + "': a factor can be changed here, not added");
+                        }
+                        term.add("Weight", new JsonPrimitive(value));
+                    }
+                    JsonObject below = objectAt(entry.below(), leaf);
+                    out.put(leaf, below != null && below.equals(formula) ? null : javaValue(formula));
+                    return out;
+                });
+    }
+
+    /**
+     * The weights of a factor formula's terms alone ({@link #formula}'s words without {@code Base}), for a form that
+     * edits the {@code Base} as a number field of its own: one {@code <name>=<weight>} word for each weighted term, a
+     * write putting back only the {@code Factors} list (so a {@code Base} saved beside it never collides), with the
+     * changed weights, when it reads otherwise than the layer under the owner's word. A term cannot be added.
+     */
+    @Nonnull
+    public static OwnerLift formulaWeights(@Nonnull String formPath, @Nonnull String leaf) {
+        String factorsPath = leaf + ".Factors";
+        return words(formPath,
+                entry -> {
+                    JsonElement terms = elementAt(entry, factorsPath);
+                    if (terms == null || !terms.isJsonArray()) {
+                        return null;
+                    }
+                    List<String> out = new ArrayList<>();
+                    for (JsonElement term : terms.getAsJsonArray()) {
+                        String name = term.isJsonObject() ? termName(term.getAsJsonObject()) : null;
+                        if (name != null) {
+                            String weight = text(term.getAsJsonObject().get("Weight"));
+                            out.add(name + "=" + (weight == null ? "1" : weight));
+                        }
+                    }
+                    return out.isEmpty() ? null : out;
+                },
+                (words, entry) -> {
+                    Map<String, Object> out = new LinkedHashMap<>();
+                    if (words == null || words.isEmpty()) {
+                        out.put(factorsPath, null);
+                        return out;
+                    }
+                    JsonElement own = elementAt(entry.owner(), factorsPath);
+                    JsonElement start = own != null && own.isJsonArray() ? own : elementAt(entry.below(), factorsPath);
+                    if (start == null || !start.isJsonArray()) {
+                        throw new IllegalArgumentException("has no factors in " + leaf + " to change: the packs' file "
+                                + "names them");
+                    }
+                    JsonArray terms = start.getAsJsonArray().deepCopy();
+                    for (String word : words) {
+                        int eq = word.lastIndexOf('=');
+                        String name = eq <= 0 ? "" : word.substring(0, eq).trim();
+                        String raw = eq < 0 ? "" : word.substring(eq + 1).trim();
+                        if (name.isEmpty() || raw.isEmpty()) {
+                            throw new IllegalArgumentException("'" + word + "' is not a factor's name, an equals sign "
+                                    + "and a number");
+                        }
+                        JsonObject term = termNamed(terms, name);
+                        if (term == null) {
+                            throw new IllegalArgumentException("has no factor named '" + name
+                                    + "': a factor can be changed here, not added");
+                        }
+                        term.add("Weight", new JsonPrimitive(wordNumber(raw, word)));
+                    }
+                    JsonElement below = elementAt(entry.below(), factorsPath);
+                    out.put(factorsPath, below != null && below.equals(terms) ? null : javaValue(terms));
+                    return out;
+                });
+    }
+
+    /** A formula term's name: its {@code Param}, else its {@code Factor}. */
+    @Nullable
+    private static String termName(@Nonnull JsonObject term) {
+        String param = text(term.get("Param"));
+        if (param != null && !param.isBlank()) {
+            return param.trim();
+        }
+        String factor = text(term.get("Factor"));
+        return factor == null || factor.isBlank() ? null : factor.trim();
+    }
+
+    /** The term {@code name} names (any case), the live object inside {@code terms}, or null. */
+    @Nullable
+    private static JsonObject termNamed(@Nullable JsonElement terms, @Nonnull String name) {
+        if (terms == null || !terms.isJsonArray()) {
+            return null;
+        }
+        for (JsonElement term : terms.getAsJsonArray()) {
+            if (term.isJsonObject()) {
+                String own = termName(term.getAsJsonObject());
+                if (own != null && own.equalsIgnoreCase(name)) {
+                    return term.getAsJsonObject();
+                }
+            }
+        }
+        return null;
+    }
+
+    private static double wordNumber(@Nonnull String raw, @Nonnull String word) {
+        try {
+            double value = Double.parseDouble(raw);
+            if (!Double.isFinite(value)) {
+                throw new NumberFormatException(raw);
+            }
+            return value;
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("'" + word + "' has '" + raw + "', which is not a number");
+        }
     }
 
     /**

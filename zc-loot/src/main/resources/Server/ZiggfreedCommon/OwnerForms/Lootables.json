@@ -1,5 +1,5 @@
 {
-  "$Comment": "The in-game screen for the loot tables, on the owner menu (/zigadmin): one row per table, each opening how many picks its pool makes, the chance and switch of each roll and the weight of each outcome in its pool. Every setting is saved into mods/ziggfreedcommon/lootables.json under that table's id, beside the value it has without your file; a roll or an outcome is changed by its place in the table, and the rows themselves stay in the pack's file. Every word is a key of ziggfreedcommon.loot.owner.lang. Retune this screen (its place on the menu) in mods/ziggfreedcommon/owner-forms.json under the id Lootables.",
+  "$Comment": "The in-game screen for the loot tables, on the owner menu (/zigadmin): one row per table, each opening how many picks its pool makes. Saved into mods/ziggfreedcommon/lootables.json under that table's id, beside the value it has without your file. A table's rolls and the outcomes of its pool are rows of their own, on the Loot Table Rolls and Loot Table Outcomes screens. Every word is a key of ziggfreedcommon.loot.owner.lang. Retune this screen (its place on the menu) in mods/ziggfreedcommon/owner-forms.json under the id Lootables.",
   "Title": "ziggfreedcommon.loot.owner.form.lootables.title",
   "Description": "ziggfreedcommon.loot.owner.form.lootables.desc",
   "Icon": "Furniture_Crude_Chest_Small",
@@ -21,28 +21,6 @@
           "Hint": "ziggfreedcommon.loot.owner.form.lootables.picks.hint",
           "Min": 0,
           "Max": 64
-        }
-      ]
-    },
-    {
-      "Heading": "ziggfreedcommon.loot.owner.form.lootables.heading.rolls",
-      "Fields": [
-        {
-          "Path": "RollWords",
-          "Kind": "List",
-          "Label": "ziggfreedcommon.loot.owner.form.lootables.rolls",
-          "Hint": "ziggfreedcommon.loot.owner.form.lootables.rolls.hint"
-        }
-      ]
-    },
-    {
-      "Heading": "ziggfreedcommon.loot.owner.form.lootables.heading.entries",
-      "Fields": [
-        {
-          "Path": "EntryWords",
-          "Kind": "List",
-          "Label": "ziggfreedcommon.loot.owner.form.lootables.entries",
-          "Hint": "ziggfreedcommon.loot.owner.form.lootables.entries.hint"
         }
       ]
     }

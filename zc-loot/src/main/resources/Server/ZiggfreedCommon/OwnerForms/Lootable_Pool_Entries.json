@@ -1,0 +1,37 @@
+{
+  "$Comment": "The Loot Table Outcomes screen on the owner menu (/zigadmin): one row per outcome in a loot table's pool, named by the table and its place (My_Table_01 is the first outcome of My_Table's pool). Each opens how often the outcome comes up next to the others (its weight; 0 parks it) and its place in the list. The list is saved whole into mods/ziggfreedcommon/lootables.json under the table's id, so after the first change the pool's outcomes are yours and no longer follow the packs. An outcome the packs ship is reset, never removed; one you added is removed. Every word is a key of ziggfreedcommon.loot.owner.lang.",
+  "Title": "ziggfreedcommon.loot.owner.form.lootentries.title",
+  "Description": "ziggfreedcommon.loot.owner.form.lootentries.desc",
+  "Icon": "Furniture_Crude_Chest_Small",
+  "Section": "ziggfreedcommon",
+  "Order": 121,
+  "File": "ziggfreedcommon/lootables.json#Pool.Entries",
+  "Entries": {
+    "Add": true,
+    "Remove": true
+  },
+  "Sections": [
+    {
+      "Heading": "ziggfreedcommon.loot.owner.form.lootentries.heading",
+      "Note": "ziggfreedcommon.loot.owner.form.lootentries.note",
+      "Fields": [
+        {
+          "Path": "Weight",
+          "Kind": "Number",
+          "Label": "ziggfreedcommon.loot.owner.form.lootentries.weight",
+          "Hint": "ziggfreedcommon.loot.owner.form.lootentries.weight.hint",
+          "Min": 0,
+          "Max": 100000
+        },
+        {
+          "Path": "Position",
+          "Kind": "Whole",
+          "Label": "ziggfreedcommon.loot.owner.form.lootentries.position",
+          "Hint": "ziggfreedcommon.loot.owner.form.lootentries.position.hint",
+          "Min": 1,
+          "Max": 99
+        }
+      ]
+    }
+  ]
+}

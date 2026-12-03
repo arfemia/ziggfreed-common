@@ -1,12 +1,29 @@
 # The owner screens for gear sets, conditional stats, effect families, stat ceilings and weak spots (on /zigadmin).
 form.gearsets.title = Gear Sets
-form.gearsets.desc = Switch a set off, and change what each of its tiers adds.
+form.gearsets.desc = Switch a set off. Its tiers and what each tier adds are on the Gear Set Tiers and Gear Set Tier Stats screens.
 form.gearsets.heading.set = The set
-form.gearsets.heading.tiers = Its tiers
 form.gearsets.enabled = On
 form.gearsets.enabled.hint = Off takes the whole set out, so wearing its pieces gives nothing.
-form.gearsets.tiers = What each tier adds
-form.gearsets.tiers.hint = One line for each number a tier writes, such as 2 Pieces 3:DamageBonus=5 (the second tier adds 5 to DamageBonus) or 2 Pieces 3:HoldSeconds=2. Change the number after the equals sign. Which stats a tier raises and which pieces count is done in the pack's file.
+form.tiers.title = Gear Set Tiers
+form.tiers.desc = Each tier of a gear set: how many pieces or worn armor pieces it needs, how long its conditions must hold and where it sits.
+form.tiers.heading = One tier of a set
+form.tiers.note = Each tier is named by its set and its place: the first tier of My_Set is My_Set_01. To add a tier, type the set's id and press Add. A tier the packs ship can be reset but not removed. Changing a tier saves the set's whole list of tiers, so after that its tiers are yours and no longer follow the packs. What a tier adds is on the Gear Set Tier Stats screen.
+form.tiers.hold = Hold for (seconds)
+form.tiers.hold.hint = How long the tier's conditions must hold without a break before what it adds counts. Only a tier with conditions uses it; 0 counts at once.
+form.tiers.pieces = Pieces needed
+form.tiers.pieces.hint = How many pieces of the set, worn or held, the tier needs. 0 or blank asks for none.
+form.tiers.armor = Worn armor pieces needed
+form.tiers.armor.hint = How many of the set's armor pieces must be worn for the tier. 0 or blank asks for none.
+form.tiers.position = Place in the list
+form.tiers.position.hint = Where this tier sits in its set's list, first is 1.
+form.tierstats.title = Gear Set Tier Stats
+form.tierstats.desc = Each stat line a gear set's tier adds: how much it adds and where it sits under its stat.
+form.tierstats.heading = One stat line of a tier
+form.tierstats.note = Each line is named by its tier, its stat and its place: the first DamageBonus line of My_Set's first tier is My_Set_01_DamageBonus_01. To add a line, type the tier and the stat, such as My_Set_01_DamageBonus, and press Add. A line the packs ship can be reset but not removed. Changing a line saves the set's whole list of tiers, so after that its tiers are yours and no longer follow the packs.
+form.tierstats.amount = Amount
+form.tierstats.amount.hint = How much this line adds to its stat while the tier holds, in the stat's own units.
+form.tierstats.position = Place under its stat
+form.tierstats.position.hint = Where this line sits among the tier's lines for the same stat, first is 1.
 form.condstats.title = Conditional Stats
 form.condstats.desc = When a stat that only counts under a condition applies, and the most it can pay.
 form.condstats.heading.stat = The stat

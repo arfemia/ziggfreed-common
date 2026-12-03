@@ -20,6 +20,7 @@ import javax.annotation.Nullable;
 import com.ziggfreed.common.npc.placement.asset.NpcPlacementAsset;
 import com.ziggfreed.common.npc.placement.asset.NpcPlacementConfig;
 import com.ziggfreed.common.npc.placement.asset.NpcPlacementOverrides;
+import com.ziggfreed.common.track.asset.TrackAsset;
 import com.ziggfreed.common.track.asset.TrackCategoryConfig;
 import com.ziggfreed.common.track.asset.TrackConfig;
 import com.ziggfreed.common.track.pick.TrackPickAsset;
@@ -93,7 +94,10 @@ public final class TrainerAudit {
         return audit(placements.all().values(), id -> TrackConfig.getInstance().resolve(id) != null,
                 id -> TrackCategoryConfig.getInstance().category(id) != null, Trainers::npcOf, picks,
                 id -> refused.contains(id.toLowerCase(Locale.ROOT)), NpcPlacementOverrides.getInstance()::isEnabled,
-                gated::contains);
+                gated::contains, id -> {
+                    TrackAsset track = TrackConfig.getInstance().resolve(id);
+                    return track == null ? null : track.category();
+                });
     }
 
     /**
@@ -125,6 +129,19 @@ public final class TrainerAudit {
             @Nonnull Function<String, String> npcOf, @Nonnull Collection<TrackPickAsset> picks,
             @Nonnull Predicate<String> refused, @Nonnull Predicate<String> switchedOn,
             @Nonnull Predicate<String> gated) {
+        return audit(placements, trackKnown, categoryKnown, npcOf, picks, refused, switchedOn, gated, track -> null);
+    }
+
+    /**
+     * The pure core, {@code categoryOf} answering a track's category (null for none), so a trainer teaching a track
+     * by its {@code Categories} teaches it as much as one naming it in {@code Tracks}.
+     */
+    @Nonnull
+    static List<Finding> audit(@Nonnull Collection<NpcPlacementAsset> placements,
+            @Nonnull Predicate<String> trackKnown, @Nonnull Predicate<String> categoryKnown,
+            @Nonnull Function<String, String> npcOf, @Nonnull Collection<TrackPickAsset> picks,
+            @Nonnull Predicate<String> refused, @Nonnull Predicate<String> switchedOn,
+            @Nonnull Predicate<String> gated, @Nonnull Function<String, String> categoryOf) {
         List<Finding> out = new ArrayList<>();
         // Every placement file loaded, switched on or off; those with a Trainer block; those of them switched off;
         // those its own Requires keeps from teaching.
@@ -180,6 +197,10 @@ public final class TrainerAudit {
             for (String track : block.tracks()) {
                 taught.add(track.toLowerCase(Locale.ROOT));
             }
+            List<String> categories = new ArrayList<>();
+            for (String category : block.categories()) {
+                categories.add(category.toLowerCase(Locale.ROOT));
+            }
             for (NpcPlacementAsset.Trainer.Take take : block.takes()) {
                 String from = take.from().toLowerCase(Locale.ROOT);
                 if (!trainers.contains(from)) {
@@ -188,10 +209,12 @@ public final class TrainerAudit {
                 }
                 for (String track : take.tracks()) {
                     String lower = track.toLowerCase(Locale.ROOT);
-                    if (!taught.contains(lower)) {
+                    String category = categoryOf.apply(track);
+                    if (!taught.contains(lower)
+                            && (category == null || !categories.contains(category.toLowerCase(Locale.ROOT)))) {
                         out.add(Finding.warning(DOMAIN, TAKE_TRACK_NOT_TAUGHT, "Takes names the track '" + track
-                                + "', which this trainer's own Tracks does not list, so its page offers no respec "
-                                + "or service of it", id));
+                                + "', which this trainer's own Tracks and Categories do not teach, so its page offers "
+                                + "no respec or service of it", id));
                     }
                     if (standing) {
                         takers.computeIfAbsent(from + "/" + lower, k -> new ArrayList<>()).add(id);

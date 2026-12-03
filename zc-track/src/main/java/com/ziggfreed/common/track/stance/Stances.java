@@ -291,11 +291,43 @@ public final class Stances {
 
     /**
      * Is {@code placement} somewhere {@code stance}'s faces are held and released: one of the placements its
-     * {@code Where} names that stand now ({@code PickTrainers}), or anywhere for a stance naming none that stands.
+     * {@code Where} names that stand now ({@code PickTrainers}), a trainer that took one of them over for a track the
+     * stance's faces sit on standing in its place ({@link PickTrainers#named(List, String)}, as for a pick), or anywhere
+     * for a stance naming none that stands.
      */
     public static boolean here(@Nonnull TrackStanceAsset stance, @Nullable String placement) {
-        List<String> trainers = PickTrainers.teachingAmong(stance.placements());
+        List<String> trainers = PickTrainers.teachingAmong(named(stance));
         return trainers.isEmpty() || (placement != null && trainers.contains(TrackKey.normalize(placement)));
+    }
+
+    /** The stance's {@code Where}, read through the takeovers for each track its faces sit on. */
+    @Nonnull
+    private static List<String> named(@Nonnull TrackStanceAsset stance) {
+        List<String> authored = stance.placements();
+        if (authored.isEmpty() || stance.getId() == null) {
+            return authored;
+        }
+        String id = TrackKey.normalize(stance.getId());
+        Set<String> tracks = new LinkedHashSet<>();
+        for (TrackPicks.PickDef pick : TrackPicks.all().values()) {
+            String joins = pick.asset().stanceId();
+            String track = pick.asset().trackId();
+            if (joins != null && track != null && TrackKey.normalize(joins).equals(id)) {
+                tracks.add(track);
+            }
+        }
+        if (tracks.isEmpty()) {
+            return authored;
+        }
+        List<String> out = new ArrayList<>();
+        for (String track : tracks) {
+            for (String trainer : PickTrainers.named(authored, track)) {
+                if (!out.contains(trainer)) {
+                    out.add(trainer);
+                }
+            }
+        }
+        return out;
     }
 
     // ==================== writes ====================

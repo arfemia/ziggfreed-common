@@ -61,8 +61,12 @@ public final class JsonOverrideWriter {
      */
     @Nullable private static final HytaleLogger LOGGER = initLogger();
 
-    /** Pretty-printed, HTML-escaping OFF so patterns / comments stay human-readable in the owner file. */
-    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
+    /**
+     * Pretty-printed, HTML-escaping OFF so patterns / comments stay human-readable in the owner file, and a JSON
+     * {@code null} the file holds written back as it stands (a write removes a leaf by taking it out, never by a null).
+     */
+    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().serializeNulls()
+            .create();
 
     private JsonOverrideWriter() {
     }
@@ -388,6 +392,10 @@ public final class JsonOverrideWriter {
      */
     @Nonnull
     private static JsonElement toElement(@Nonnull Object value) {
+        if (value instanceof JsonElement json) {
+            // Raw JSON as read (a list of rows written back whole): kept exactly, a null and a number's spelling included.
+            return json.deepCopy();
+        }
         if (value instanceof List<?> list) {
             JsonArray arr = new JsonArray();
             for (Object item : list) {

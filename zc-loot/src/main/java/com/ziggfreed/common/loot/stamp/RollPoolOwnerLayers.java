@@ -12,9 +12,9 @@ import com.ziggfreed.common.util.OwnerFiles;
  * {@code mods/ziggfreedcommon/roll-pools.json}: a bare map from a pool's id to the leaves that pool should read
  * differently, decoded against the packs' own answer through the pool's own codec.
  *
- * <p>{@code Entries} replaces whole, so an entry that writes it carries every row: the Roll Pools owner screen writes
- * the whole list back with only the weights an owner changed ({@code OwnerRowLeaves}). Read from the store's own load
- * event.
+ * <p>{@code Entries} replaces whole, so an entry that writes it carries every row: the Roll Pool Entries owner screen
+ * writes the whole list back with only the changed entry different (zc-core's rows kind, {@code OwnerRows}). Read from
+ * the store's own load event.
  */
 public final class RollPoolOwnerLayers {
 

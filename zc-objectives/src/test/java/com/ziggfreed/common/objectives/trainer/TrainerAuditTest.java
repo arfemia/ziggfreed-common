@@ -93,4 +93,16 @@ class TrainerAuditTest {
         assertEquals(List.of(TrainerAudit.TAKE_TRACK_NOT_TAUGHT, TrainerAudit.TAKE_FROM_NO_TRAINER,
                 TrainerAudit.TAKE_TWO_TAKERS), findings.stream().map(Finding::code).toList());
     }
+
+    @Test
+    void aTakerTeachingTheTrackByItsCategoryTeachesIt() throws Exception {
+        List<NpcPlacementAsset> placements = List.of(
+                placement("Taker_C", "{ \"Trainer\": { \"Categories\": [ \"Gathering\" ], \"Takes\": "
+                        + "[ { \"From\": \"Hall\", \"Tracks\": [ \"Fishing\", \"Swords\" ] } ] } }"),
+                placement("Hall", "{ \"Trainer\": {} }"));
+        List<Finding> findings = TrainerAudit.audit(placements, id -> true, id -> true, id -> null, List.of(),
+                id -> false, id -> true, id -> false, track -> "Fishing".equals(track) ? "Gathering" : "Combat");
+        assertEquals(List.of(TrainerAudit.TAKE_TRACK_NOT_TAUGHT), findings.stream().map(Finding::code).toList(),
+                "only the track outside its category: " + findings);
+    }
 }

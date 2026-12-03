@@ -40,6 +40,8 @@ import com.ziggfreed.common.text.ContentTextAsset;
  *       its {@code map.zone} key, else its {@code map.region} key), nested the same way:
  *       {@code "@zone:Emerald_Wilds"} reads "Emerald Wilds" in the reader's language, so a line that names a zone
  *       never types the name;</li>
+ *   <li>{@value #GIVER}{@code <npc id>[/<subject>]}: the name of the character giving what that character authored
+ *       for that subject now ({@link GiverSuccession}), nested the same way and live like {@value #FOUND};</li>
  *   <li>{@value #NUM}{@code <number>}: a number bound as a typed param, so the reader's client formats it (a
  *       {@code {0, number}} slot): {@code "@num:5"}, {@code "@num:0.6"}; text that reads as no number stays the
  *       literal it was written as.</li>
@@ -78,6 +80,8 @@ public final class ContentArgs {
 
     /** What starts an argument that reads as when creatures appear; the roles are named as {@link #FOUND} names them. */
     public static final String WHEN = "@when:";
+
+    /**
      * What starts an argument that reads as a character's name, after whoever stands in for them:
      * {@code "@giver:yourmod_guide/mining"} is the name of the character giving what that character
      * authored for that subject now ({@link GiverSuccession}), plain {@code "@giver:yourmod_guide"} the
@@ -94,8 +98,7 @@ public final class ContentArgs {
      * a character standing in for another comes and goes).
      */
     public static boolean isLive(@Nullable String arg) {
-        return arg != null && (arg.startsWith(FOUND) || arg.startsWith(WHEN));
-        return arg != null && (arg.startsWith(FOUND) || arg.startsWith(GIVER));
+        return arg != null && (arg.startsWith(FOUND) || arg.startsWith(WHEN) || arg.startsWith(GIVER));
     }
 
     /**

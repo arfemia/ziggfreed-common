@@ -6,6 +6,8 @@ import java.util.Map;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import com.ziggfreed.common.util.JsonOverrideWriter;
+
 /**
  * A store an in-game editor writes one entry at a time through its id-keyed owner file
  * ({@code mods/ziggfreedcommon/<x>.json}): every entry in force, each as it reads now and as it reads under the
@@ -39,6 +41,17 @@ public interface OwnerEntryStore<T> {
      * reads the file back.
      */
     boolean putOwnerLeaves(@Nonnull Path ownerFile, @Nonnull String id, @Nonnull Map<String, Object> leaves);
+
+    /**
+     * {@link #putOwnerLeaves(Path, String, Map)} and {@code fileLeaves} (dotted paths from the file's root, each under
+     * a reserved {@code $} key): one write where the store writes through {@link AbstractKeyedAssetConfig#putOwnerLeavesIn},
+     * else the entry first and the file's leaves after it.
+     */
+    default boolean putOwnerLeaves(@Nonnull Path ownerFile, @Nonnull String id, @Nonnull Map<String, Object> leaves,
+            @Nonnull Map<String, Object> fileLeaves) {
+        return putOwnerLeaves(ownerFile, id, leaves)
+                && (fileLeaves.isEmpty() || JsonOverrideWriter.setLeaves(ownerFile, fileLeaves));
+    }
 
     /** Take {@code ownerFile}'s whole entry for {@code id} out; true when nothing is left under the id. */
     boolean removeOwnerEntry(@Nonnull Path ownerFile, @Nonnull String id);

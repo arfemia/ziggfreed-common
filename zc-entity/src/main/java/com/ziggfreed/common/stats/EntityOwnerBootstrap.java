@@ -11,11 +11,14 @@ import com.ziggfreed.common.stats.condition.ConditionalStatAsset;
 import com.ziggfreed.common.stats.condition.ConditionalStatConfig;
 import com.ziggfreed.common.stats.condition.EffectFamilyAsset;
 import com.ziggfreed.common.stats.condition.EffectFamilyConfig;
-import com.ziggfreed.common.stats.gearset.GearSetOwnerForm;
+import com.ziggfreed.common.stats.gearset.GearSetAsset;
+import com.ziggfreed.common.stats.gearset.GearSetConfig;
+import com.ziggfreed.common.stats.gearset.GearSetOwnerLayers;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
- * The entity stores' owner files as ones an in-game editor may write: gear sets (tiers read as words), conditional
+ * The entity stores' owner files as ones an in-game editor may write: gear sets (their tiers and each tier's stat lines
+ * as rows), conditional
  * stats, effect families, the weak spot settings and the stat ceilings. Called once from the wiring root's
  * {@code setup()}. Registration only (the ceilings file is read here too, since it needs no pack to inherit from).
  */
@@ -26,7 +29,9 @@ public final class EntityOwnerBootstrap {
 
     public static void registerOwnerFiles() {
         try {
-            OwnerFileBindings.register(GearSetOwnerForm.binding());
+            // A tier's numbers are rows of their own: the Gear Set Tiers and Tier Stats forms over gear-sets.json#Bonuses.
+            OwnerFileBindings.register(OwnerLifts.keyedStore(GearSetOwnerLayers.BINDING, GearSetOwnerLayers::file,
+                    GearSetConfig.getInstance(), GearSetAsset.CODEC, GearSetOwnerLayers::reload, List.<OwnerLift>of()));
             OwnerFileBindings.register(OwnerLifts.keyedStore(ConditionalStatConfig.BINDING,
                     ConditionalStatConfig::file, ConditionalStatConfig.forForms(), ConditionalStatAsset.CODEC,
                     ConditionalStatConfig::reloadOwner, List.<OwnerLift>of(), List.of("PerFoe", "Hit")));

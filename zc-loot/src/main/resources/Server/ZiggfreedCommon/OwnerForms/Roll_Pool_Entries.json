@@ -1,0 +1,37 @@
+{
+  "$Comment": "The Roll Pool Stats screen on the owner menu (/zigadmin): one row per stat a roll pool can stamp on an item, named by the pool and its place (My_Pool_01 is the first stat of My_Pool). Each opens how often the stat rolls next to the others (its weight; 0 never rolls) and its place in the list. The list is saved whole into mods/ziggfreedcommon/roll-pools.json under the pool's id, so after the first change the pool's stats are yours and no longer follow the packs. A stat the packs ship is reset, never removed; one you added is removed. Every word is a key of ziggfreedcommon.loot.owner.lang.",
+  "Title": "ziggfreedcommon.loot.owner.form.poolentries.title",
+  "Description": "ziggfreedcommon.loot.owner.form.poolentries.desc",
+  "Icon": "Rock_Gem_Diamond",
+  "Section": "ziggfreedcommon",
+  "Order": 122,
+  "File": "ziggfreedcommon/roll-pools.json#Entries",
+  "Entries": {
+    "Add": true,
+    "Remove": true
+  },
+  "Sections": [
+    {
+      "Heading": "ziggfreedcommon.loot.owner.form.poolentries.heading",
+      "Note": "ziggfreedcommon.loot.owner.form.poolentries.note",
+      "Fields": [
+        {
+          "Path": "Weight",
+          "Kind": "Number",
+          "Label": "ziggfreedcommon.loot.owner.form.poolentries.weight",
+          "Hint": "ziggfreedcommon.loot.owner.form.poolentries.weight.hint",
+          "Min": 0,
+          "Max": 100000
+        },
+        {
+          "Path": "Position",
+          "Kind": "Whole",
+          "Label": "ziggfreedcommon.loot.owner.form.poolentries.position",
+          "Hint": "ziggfreedcommon.loot.owner.form.poolentries.position.hint",
+          "Min": 1,
+          "Max": 99
+        }
+      ]
+    }
+  ]
+}

@@ -175,7 +175,7 @@ public final class Roll {
                         (o, v) -> o.enabled = v, o -> o.enabled, (o, p) -> o.enabled = p.enabled)
                 .metadata(EditorSchema.defaultValue(true))
                 .documentation("False takes this roll out of its table: it never fires, pays nothing and shows in "
-                        + "no preview. A server owner switches a roll off from the Lootables screen without "
+                        + "no preview. A server owner switches a roll off from the Loot Table Rolls screen without "
                         + "touching its other leaves. Default true.").add()
                 .build();
     }

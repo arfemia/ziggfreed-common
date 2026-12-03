@@ -4,7 +4,7 @@
   "Description": "ziggfreedcommon.encounter.admin.form.defeat.desc",
   "Icon": "Weapon_Sword_Iron",
   "Section": "ziggfreedcommon",
-  "Order": 54,
+  "Order": 58,
   "File": "ziggfreedcommon/encounters.json#Loot.OnDefeat.Rolls",
   "Entries": { "Name": "NameKey", "Add": true, "Remove": true },
   "Sections": [

@@ -18,7 +18,9 @@ import com.hypixel.hytale.codec.schema.SchemaContext;
 import com.hypixel.hytale.codec.schema.config.ArraySchema;
 import com.hypixel.hytale.codec.schema.config.Schema;
 import com.hypixel.hytale.codec.util.RawJsonReader;
+import com.hypixel.hytale.server.core.Message;
 import com.ziggfreed.common.factor.FeatureFlags;
+import com.ziggfreed.common.giver.GiverSuccession;
 import com.ziggfreed.common.progress.MatchMode;
 import com.ziggfreed.common.progress.ObjectiveDef;
 import com.ziggfreed.common.quest.Quest;
@@ -619,10 +621,31 @@ class QuestAssetCodecTest {
                     """, "q");
             assertEquals("Mining", kept.getNpc().getSubject());
 
-            Quest bound = decodeRoot("""
-                    { "Npc": { "ViewId": "guide", "Subject": "Mining", "TurnInId": "giver" } }
-                    """, "q2").toDefinition(null).quest();
-            assertEquals("guide", bound.npcViewId(), "the authored giver stays where the hand-in is bound to it");
+            // A stand-in reader that takes every subject over, so a Subject left in place would move the giver.
+            GiverSuccession.install(new GiverSuccession.Reader() {
+                @Override
+                public String standingIn(String npcId, String subject) {
+                    return "stand_in";
+                }
+
+                @Override
+                public Message nameOf(String npcId) {
+                    return null;
+                }
+            });
+            try {
+                Quest followed = decodeRoot("""
+                        { "Npc": { "ViewId": "guide", "Subject": "Mining" } }
+                        """, "q3").toDefinition(null).quest();
+                assertEquals("stand_in", followed.npcViewId(), "a quest naming its Subject follows who stands in");
+
+                Quest bound = decodeRoot("""
+                        { "Npc": { "ViewId": "guide", "Subject": "Mining", "TurnInId": "giver" } }
+                        """, "q2").toDefinition(null).quest();
+                assertEquals("guide", bound.npcViewId(), "the authored giver stays where the hand-in is bound to it");
+            } finally {
+                GiverSuccession.install(null);
+            }
         }
 
         @Test

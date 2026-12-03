@@ -18,9 +18,15 @@ public final class GatherOwnerBootstrap {
 
     public static void registerOwnerFiles() {
         try {
+            // A shape's numbers are factor formulas: each Base is a number field, the weights of its terms (what a
+            // talent rank adds) one word list each.
             OwnerFileBindings.register(OwnerLifts.keyedStore(GatherShapeOwnerLayers.BINDING,
                     GatherShapeOwnerLayers::file, GatherShapeConfig.getInstance(), GatherShapeAsset.CODEC,
-                    GatherShapeOwnerLayers::reload, List.<OwnerLift>of(),
+                    GatherShapeOwnerLayers::reload,
+                    List.<OwnerLift>of(OwnerLifts.formulaWeights("CountWeights", "Count"),
+                            OwnerLifts.formulaWeights("RadiusWeights", "Shape.Radius"),
+                            OwnerLifts.formulaWeights("WearWeights", "Wear"),
+                            OwnerLifts.formulaWeights("WaitWeights", "Wait")),
                     List.of("Shape.Radius", "Shape", "Count", "Wear", "Wait")));
             OwnerFileBindings.register(OwnerLifts.keyedStore(GatherRulesConfig.BINDING, GatherRulesConfig::file,
                     GatherRulesConfig.getInstance(), GatherRulesAsset.CODEC, GatherRulesConfig::reloadOwner,

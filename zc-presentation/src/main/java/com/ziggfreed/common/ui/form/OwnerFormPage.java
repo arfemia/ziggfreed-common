@@ -377,7 +377,7 @@ public final class OwnerFormPage extends InteractiveCustomUIPage<OwnerFormEventD
             Object moved = collected.leaves().get(OwnerRows.POSITION);
             if (current.entryId() != null && OwnerRows.isDerived(binding) && moved instanceof Number place) {
                 // A row is named by its place, so a moved row's page follows it to its new one.
-                String next = OwnerRows.movedId(current.entryId(), place.intValue());
+                String next = OwnerRows.movedId(binding, current.entryId(), place.intValue());
                 if (next != null) {
                     entryId = next;
                 }

@@ -1,5 +1,5 @@
 {
-  "$Comment": "The in-game screen for the gear sets, on the owner menu (/zigadmin): one row per set, each opening its switch and the numbers of each of its tiers (what a tier adds to a stat, and how long its conditions must hold). Saved into mods/ziggfreedcommon/gear-sets.json under that set's id, beside the value it has without your file; which pieces belong to a set and which stats a tier raises stay in the pack's file. Every word is a key of ziggfreedcommon.entity.owner.lang.",
+  "$Comment": "The in-game screen for the gear sets, on the owner menu (/zigadmin): one row per set, each opening its switch. Saved into mods/ziggfreedcommon/gear-sets.json under that set's id, beside the value it has without your file. A set's tiers and each tier's stat lines are rows of their own, on the Gear Set Tiers and Gear Set Tier Stats screens; which pieces belong to a set stays in the pack's file. Every word is a key of ziggfreedcommon.entity.owner.lang.",
   "Title": "ziggfreedcommon.entity.owner.form.gearsets.title",
   "Description": "ziggfreedcommon.entity.owner.form.gearsets.desc",
   "Icon": "Armor_Iron_Chest",
@@ -19,17 +19,6 @@
           "Kind": "Switch",
           "Label": "ziggfreedcommon.entity.owner.form.gearsets.enabled",
           "Hint": "ziggfreedcommon.entity.owner.form.gearsets.enabled.hint"
-        }
-      ]
-    },
-    {
-      "Heading": "ziggfreedcommon.entity.owner.form.gearsets.heading.tiers",
-      "Fields": [
-        {
-          "Path": "TierWords",
-          "Kind": "List",
-          "Label": "ziggfreedcommon.entity.owner.form.gearsets.tiers",
-          "Hint": "ziggfreedcommon.entity.owner.form.gearsets.tiers.hint"
         }
       ]
     }

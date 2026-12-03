@@ -235,6 +235,125 @@ class OwnerRowsTest {
         OwnerFileBindings.clearForTests();
     }
 
+    @Test
+    void aPackReorderIsFollowedByItsPrintAndAPackRowThatChangedRefusesItsReset() throws IOException {
+        assertTrue(rows.putEntry("Epic_01", leaf("Chance.Base", 99.0)));
+        // the pack moves its two rolls round
+        pack.put("Epic", BsonDocument.parse("{\"Name\":\"Epic\",\"Loot\":{\"Rolls\":["
+                + "{\"Grants\":{\"DropLists\":[\"B\"]}},"
+                + "{\"Chance\":{\"Base\":10.0},\"Grants\":{\"DropLists\":[\"A\"],\"Commands\":[\"say hi {player}\"]},\"Pack\":\"extra\"}]}}"));
+        assertTrue(rows.putEntry("Epic_01", leaf("Chance.Base", null)));
+        assertEquals(10.0, ownerRows().get(0).getAsJsonObject().getAsJsonObject("Chance").get("Base").getAsDouble(),
+                "Reset copies the packs' row this row is, wherever the packs moved it");
+        // the pack changes that roll itself: no pack row is this one any more, so its Reset refuses
+        pack.put("Epic", BsonDocument.parse("{\"Name\":\"Epic\",\"Loot\":{\"Rolls\":["
+                + "{\"Grants\":{\"DropLists\":[\"B\"]}},"
+                + "{\"Chance\":{\"Base\":12.0},\"Grants\":{\"DropLists\":[\"A\"]}}]}}"));
+        assertTrue(rows.putEntry("Epic_01", leaf("Chance.Base", 50.0)));
+        assertFalse(rows.putEntry("Epic_01", leaf("Chance.Base", null)), "no other row's value is copied");
+        assertFalse(rows.removeEntry("Epic_01"), "and it stays a row the packs shipped");
+    }
+
+    @Test
+    void aListChangedByHandIsTakenByItsPlaces() throws IOException {
+        assertTrue(rows.putEntry("Epic_02", leaf("Chance.Base", 7.0)));
+        JsonObject root = owner();
+        JsonArray list = root.getAsJsonObject("Epic").getAsJsonObject("Loot").getAsJsonArray("Rolls");
+        JsonElement first = list.remove(0);
+        list.add(first);
+        Files.writeString(file, root.toString(), StandardCharsets.UTF_8);
+        // the kept identity no longer matches the list, so the first row now reads as the packs' first row
+        assertEquals(10.0, ((Number) rows.below("Epic_01", "Chance.Base")).doubleValue());
+    }
+
+    @Test
+    void aRowIdThatWouldSpellAnotherEntryTakesThreeDigits() throws IOException {
+        pack.put("Epic_02", BsonDocument.parse("{\"Loot\":{\"Rolls\":[{}]}}"));
+        assertEquals(List.of("Epic_01", "Epic_002", "Epic_02_01"), rows.entryIds());
+        assertTrue(rows.putEntry("Epic_002", leaf("Chance.Base", 5.0)));
+        assertEquals(5.0, ownerRows().get(1).getAsJsonObject().getAsJsonObject("Chance").get("Base").getAsDouble());
+        assertEquals("Epic_002", OwnerRows.movedId(rows, "Epic_01", 2));
+    }
+
+    @Test
+    void aMoveBeyondTheListIsHeldToItsLengthAndAJsonNullIsKept() throws IOException {
+        Files.writeString(file, "{\"Epic\":{\"Loot\":{\"Rolls\":[{\"Chance\":{\"Base\":10.0},\"Mark\":null},{}]}}}",
+                StandardCharsets.UTF_8);
+        assertEquals("Epic_02", OwnerRows.movedId(rows, "Epic_01", 50));
+        assertTrue(rows.putEntry("Epic_02", leaf("Chance.Base", 3.0)));
+        assertTrue(ownerRows().get(0).getAsJsonObject().has("Mark"), "a null another row wrote is written back");
+        assertTrue(ownerRows().get(0).getAsJsonObject().get("Mark").isJsonNull());
+    }
+
+    @Test
+    void aMapOfRowsUnderARowIsEditedThroughItsParentRowInOneWrite() throws IOException {
+        Path sets = dir.resolve("sets.json");
+        BsonDocument kit = BsonDocument.parse("{\"Bonuses\":[{\"Pieces\":2,\"While\":[{\"Type\":\"Mine\"}],"
+                + "\"StatModifiers\":{\"Armor\":[{\"Amount\":1.0},{\"Amount\":2.0}],\"Speed\":[{\"Amount\":3.0}]}}]}");
+        OwnerFileBinding store = OwnerFileBinding.builder("test/sets.json", () -> sets)
+                .entries(new OwnerFileBinding.Entries() {
+                    @Override
+                    @Nonnull
+                    public List<String> ids() {
+                        return List.of("Kit");
+                    }
+
+                    @Override
+                    public boolean hasBelow(@Nonnull String id) {
+                        return "Kit".equalsIgnoreCase(id);
+                    }
+
+                    @Override
+                    @Nullable
+                    public BsonDocument resolved(@Nonnull String id) {
+                        return "Kit".equalsIgnoreCase(id) ? kit : null;
+                    }
+
+                    @Override
+                    @Nullable
+                    public BsonDocument belowResolved(@Nonnull String id) {
+                        return resolved(id);
+                    }
+
+                    @Override
+                    public boolean accepts(@Nullable String id) {
+                        return AbstractKeyedAssetConfig.isOwnerEntryId(id);
+                    }
+
+                    @Override
+                    public boolean put(@Nonnull Path path, @Nonnull String id, @Nonnull Map<String, Object> leaves) {
+                        return AbstractKeyedAssetConfig.putOwnerLeavesIn(path, id, leaves);
+                    }
+
+                    @Override
+                    public boolean put(@Nonnull Path path, @Nonnull String id, @Nonnull Map<String, Object> leaves,
+                            @Nonnull Map<String, Object> fileLeaves) {
+                        return AbstractKeyedAssetConfig.putOwnerLeavesIn(path, id, leaves, fileLeaves);
+                    }
+
+                    @Override
+                    public boolean remove(@Nonnull Path path, @Nonnull String id) {
+                        return AbstractKeyedAssetConfig.removeOwnerEntryIn(path, id);
+                    }
+                }).build();
+        OwnerFileBinding lines = OwnerRows.over(OwnerRows.over(store, "Bonuses"), "StatModifiers.*");
+        assertEquals(List.of("Kit_01_Armor_01", "Kit_01_Armor_02", "Kit_01_Speed_01"), lines.entryIds());
+        assertTrue(lines.putEntry("Kit_01_Armor_02", leaf("Amount", 9.0)));
+        JsonObject tier = JsonParser.parseString(Files.readString(sets, StandardCharsets.UTF_8)).getAsJsonObject()
+                .getAsJsonObject("Kit").getAsJsonArray("Bonuses").get(0).getAsJsonObject();
+        assertEquals(9.0, tier.getAsJsonObject("StatModifiers").getAsJsonArray("Armor").get(1).getAsJsonObject()
+                .get("Amount").getAsDouble());
+        assertEquals(1.0, tier.getAsJsonObject("StatModifiers").getAsJsonArray("Armor").get(0).getAsJsonObject()
+                .get("Amount").getAsDouble());
+        assertTrue(tier.has("While"), "the tier's conditions are written back as they were");
+        assertTrue(lines.putEntry("Kit_01_Luck", leaf("Amount", 4.0)), "a typed tier and stat adds a line");
+        assertTrue(lines.entryIds().contains("Kit_01_Luck_01"));
+        assertTrue(lines.putEntry("Kit_01_Armor_02", leaf("Amount", null)));
+        assertEquals(2.0, ((Number) lines.below("Kit_01_Armor_02", "Amount")).doubleValue());
+        assertFalse(lines.removeEntry("Kit_01_Armor_02"), "a line the packs ship is never removed");
+        assertTrue(lines.removeEntry("Kit_01_Luck_01"), "a line the owner added is");
+    }
+
     private static Map<String, Object> leaf(String path, Object value) {
         Map<String, Object> out = new LinkedHashMap<>();
         out.put(path, value);

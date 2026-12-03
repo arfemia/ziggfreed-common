@@ -1,0 +1,37 @@
+{
+  "$Comment": "The Gear Set Tier Stats screen on the owner menu (/zigadmin): one row per stat line a gear set's tier adds, named by the tier, the stat and its place (My_Set_01_DamageBonus_01 is the first DamageBonus line of My_Set's first tier). Each opens how much the line adds and its place among the tier's lines for that stat; typing a tier and a stat (My_Set_01_DamageBonus) adds a line, for a stat the tier did not raise before too. The whole list of the set's tiers is saved into mods/ziggfreedcommon/gear-sets.json under the set's id, so after the first change the set's tiers are yours and no longer follow the packs; every other leaf of every tier (its conditions, how a line is calculated) is kept as written. A line the packs ship is reset, never removed; a line you added is removed. Every word is a key of ziggfreedcommon.entity.owner.lang.",
+  "Title": "ziggfreedcommon.entity.owner.form.tierstats.title",
+  "Description": "ziggfreedcommon.entity.owner.form.tierstats.desc",
+  "Icon": "Armor_Iron_Chest",
+  "Section": "ziggfreedcommon",
+  "Order": 124,
+  "File": "ziggfreedcommon/gear-sets.json#Bonuses#StatModifiers.*",
+  "Entries": {
+    "Add": true,
+    "Remove": true
+  },
+  "Sections": [
+    {
+      "Heading": "ziggfreedcommon.entity.owner.form.tierstats.heading",
+      "Note": "ziggfreedcommon.entity.owner.form.tierstats.note",
+      "Fields": [
+        {
+          "Path": "Amount",
+          "Kind": "Signed",
+          "Label": "ziggfreedcommon.entity.owner.form.tierstats.amount",
+          "Hint": "ziggfreedcommon.entity.owner.form.tierstats.amount.hint",
+          "Min": -1000,
+          "Max": 1000
+        },
+        {
+          "Path": "Position",
+          "Kind": "Whole",
+          "Label": "ziggfreedcommon.entity.owner.form.tierstats.position",
+          "Hint": "ziggfreedcommon.entity.owner.form.tierstats.position.hint",
+          "Min": 1,
+          "Max": 99
+        }
+      ]
+    }
+  ]
+}

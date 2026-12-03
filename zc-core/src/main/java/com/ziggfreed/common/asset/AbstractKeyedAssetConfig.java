@@ -374,12 +374,28 @@ public abstract class AbstractKeyedAssetConfig<T> implements OwnerEntryStore<T> 
         return acceptsOwnerEntryId(id) && putOwnerLeavesIn(ownerFile, id, leaves);
     }
 
+    @Override
+    public boolean putOwnerLeaves(@Nonnull Path ownerFile, @Nonnull String id, @Nonnull Map<String, Object> leaves,
+            @Nonnull Map<String, Object> fileLeaves) {
+        return acceptsOwnerEntryId(id) && putOwnerLeavesIn(ownerFile, id, leaves, fileLeaves);
+    }
+
     /**
      * The entry writer itself, for a store that folds its own way ({@link OwnerEntryStore}) and keeps an id-keyed owner
      * file all the same: {@link #putOwnerLeaves}'s rules, the id held only to {@link #isOwnerEntryId}.
      */
     public static boolean putOwnerLeavesIn(@Nonnull Path ownerFile, @Nonnull String id,
             @Nonnull Map<String, Object> leaves) {
+        return putOwnerLeavesIn(ownerFile, id, leaves, Map.of());
+    }
+
+    /**
+     * {@link #putOwnerLeavesIn(Path, String, Map)} and, in the same write, {@code fileLeaves}: dotted paths from the
+     * file's root, each under a reserved {@code $} key (the rows kind's {@code $Rows}); false, nothing written, when one
+     * names no {@code $} key.
+     */
+    public static boolean putOwnerLeavesIn(@Nonnull Path ownerFile, @Nonnull String id,
+            @Nonnull Map<String, Object> leaves, @Nonnull Map<String, Object> fileLeaves) {
         if (!isOwnerEntryId(id)) {
             return false;
         }
@@ -388,7 +404,23 @@ public abstract class AbstractKeyedAssetConfig<T> implements OwnerEntryStore<T> 
                 return false;
             }
         }
+        for (String path : fileLeaves.keySet()) {
+            if (path == null || !path.startsWith("$")) {
+                return false;
+            }
+        }
         String entry = ownerKeyIn(ownerFile, id);
+        if (leaves.isEmpty() && !fileLeaves.isEmpty()) {
+            Map<String, Object> only = new LinkedHashMap<>(fileLeaves);
+            Boolean written = entryWritten(ownerFile, entry);
+            if (written == null) {
+                return false;
+            }
+            if (!written) {
+                only.put(entry, new LinkedHashMap<String, Object>());
+            }
+            return JsonOverrideWriter.setLeaves(ownerFile, only);
+        }
         if (leaves.isEmpty()) {
             Boolean written = entryWritten(ownerFile, entry);
             return written != null
@@ -398,6 +430,7 @@ public abstract class AbstractKeyedAssetConfig<T> implements OwnerEntryStore<T> 
         for (Map.Entry<String, Object> leaf : leaves.entrySet()) {
             dotted.put(entry + "." + leaf.getKey(), leaf.getValue());
         }
+        dotted.putAll(fileLeaves);
         return JsonOverrideWriter.setLeaves(ownerFile, dotted);
     }
 

@@ -140,6 +140,9 @@ class FrameworkModGateWiringTest {
     }
 
     private static final List<OwnerReader> OWNER_READERS = List.of(
+            new OwnerReader("LootableAsset", "LootableOwnerLayers.reload();",
+                    module("zc-loot", "loot", "LootableOwnerLayers.java"),
+                    "public static void reload()", "GateSpec.missingMod("),
             new OwnerReader("BonusRowAsset", "BonusRowOwnerLayers.reload();",
                     module("zc-loot", "loot", "trigger", "BonusRowOwnerLayers.java"),
                     "public static void reload()", "GateSpec.missingMod("),
@@ -218,8 +221,7 @@ class FrameworkModGateWiringTest {
 
     /** The gated stores that keep no owner file, so there is no owner reader to wire. */
     private static final Set<String> NO_OWNER_FILE =
-            Set.of("LootableAsset", "BountyAsset", "DerivedFactorAsset", "StatAsset");
-            Set.of("LootableAsset", "DerivedFactorAsset");
+            Set.of("DerivedFactorAsset", "StatAsset");
 
     private static final Path QUEST_STORE = module("zc-progression", "quest", "asset", "QuestAssetStore.java");
 

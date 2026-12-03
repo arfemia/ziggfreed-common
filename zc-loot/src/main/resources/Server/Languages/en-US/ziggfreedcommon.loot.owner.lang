@@ -1,24 +1,41 @@
-# The owner screens for loot: tables, roll pools, bonus rows and drop rarities (on /zigadmin).
+# The owner screens for loot: tables, their rolls and outcomes, roll pools, bonus rows and drop rarities (on /zigadmin).
 form.lootables.title = Loot Tables
-form.lootables.desc = The chance of each roll, the weight of each outcome and how many picks a table makes.
+form.lootables.desc = How many picks each table makes from its pool. Its rolls and its outcomes are on the Loot Table Rolls and Loot Table Outcomes screens.
 form.lootables.heading.picks = Picks
-form.lootables.heading.rolls = Rolls
-form.lootables.heading.entries = Weighted outcomes
 form.lootables.picks = Picks from the pool
 form.lootables.picks.hint = How many outcomes the pool draws each time the table pays, before any bonus a player has. Only a table with a pool of outcomes uses it.
-form.lootables.rolls = Roll chances and switches
-form.lootables.rolls.hint = One line for each roll, such as 1 Coin_Gold:Chance=25 (a chance in percent, 100 always pays) and 1 Coin_Gold:Enabled=off to switch a roll off. Change the number or on and off after the equals sign. Adding or removing a roll is done in the pack's file.
-form.lootables.entries = Outcome weights
-form.lootables.entries.hint = One line for each outcome in the pool, such as 2 Gem_Ruby:Weight=3. A bigger weight comes up more often next to the others, and 0 is never picked. Adding or removing an outcome is done in the pack's file.
-form.rollpools.title = Roll Pools
-form.rollpools.desc = The weight of each stat a stamped item can roll.
-form.rollpools.heading.entries = Weighted rolls
-form.rollpools.entries = Roll weights
-form.rollpools.entries.hint = One line for each stat the pool can roll, such as 1 Damage:Weight=4. A bigger weight rolls more often, and 0 never rolls. Adding or removing a stat is done in the pack's file.
+form.lootrolls.title = Loot Table Rolls
+form.lootrolls.desc = Each roll of a loot table: how likely it is, whether it is on, the drop lists it hands over and where it sits.
+form.lootrolls.heading = One roll of a table
+form.lootrolls.note = Each roll is named by its table and its place: the first roll of My_Table is My_Table_01. To add a roll, type the table's id and press Add. A roll the packs ship can be reset but not removed. Changing a roll saves the table's whole list of rolls, so after that its rolls are yours and no longer follow the packs.
+form.lootrolls.chance = Chance (percent)
+form.lootrolls.chance.hint = How likely this roll is to pay out, from 0 to 100, before any bonus a player has. Blank means it always pays out.
+form.lootrolls.enabled = On
+form.lootrolls.enabled.hint = Off takes this roll out of its table, so it never pays, without losing what it would hand over.
+form.lootrolls.droplists = Drop lists
+form.lootrolls.droplists.hint = Drop lists this roll hands over, separated by commas. Each one rolls on its own.
+form.lootrolls.position = Place in the list
+form.lootrolls.position.hint = Where this roll sits in its table's list of rolls, first is 1. Rolls pay in this order.
+form.lootentries.title = Loot Table Outcomes
+form.lootentries.desc = Each outcome in a loot table's pool: how often it comes up next to the others and where it sits.
+form.lootentries.heading = One outcome of a pool
+form.lootentries.note = Each outcome is named by its table and its place: the first outcome of My_Table is My_Table_01. To add one, type the table's id and press Add. An outcome the packs ship can be reset but not removed. Changing an outcome saves the pool's whole list, so after that it is yours and no longer follows the packs.
+form.lootentries.weight = Weight
+form.lootentries.weight.hint = How often this outcome comes up next to the others in its pool. A bigger weight comes up more often, and 0 is never picked.
+form.lootentries.position = Place in the list
+form.lootentries.position.hint = Where this outcome sits in its pool's list, first is 1.
+form.poolentries.title = Roll Pool Stats
+form.poolentries.desc = Each stat a stamped item can roll from a roll pool: how often it rolls next to the others and where it sits.
+form.poolentries.heading = One stat of a pool
+form.poolentries.note = Each stat is named by its pool and its place: the first stat of My_Pool is My_Pool_01. To add one, type the pool's id and press Add. A stat the packs ship can be reset but not removed. Changing one saves the pool's whole list, so after that it is yours and no longer follows the packs.
+form.poolentries.weight = Weight
+form.poolentries.weight.hint = How often this stat rolls next to the others in its pool. A bigger weight rolls more often, and 0 never rolls.
+form.poolentries.position = Place in the list
+form.poolentries.position.hint = Where this stat sits in its pool's list, first is 1.
 form.bonusrows.title = Bonus Rows
 form.bonusrows.desc = Each extra find on breaking a block, picking something up or a kill: whether it is on, how often it comes and whether yield adds to it.
 form.bonusrows.heading.row = The find
-form.bonusrows.note = This is the find itself. The rolls inside it, what they hand over and the commands they run, are on their own screen.
+form.bonusrows.note = This is the find itself. The rolls inside it, what they hand over and the commands they run, are on the Bonus Drops screen.
 form.bonusrows.enabled = On
 form.bonusrows.enabled.hint = Off takes the whole find out, so the moment pays what the game pays and nothing extra.
 form.bonusrows.chance = Chance

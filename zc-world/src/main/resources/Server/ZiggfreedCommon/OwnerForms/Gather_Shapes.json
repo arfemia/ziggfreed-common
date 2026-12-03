@@ -51,12 +51,24 @@
           "Max": 128
         },
         {
+          "Path": "CountWeights",
+          "Kind": "List",
+          "Label": "ziggfreedcommon.gather.owner.form.shapes.countweights",
+          "Hint": "ziggfreedcommon.gather.owner.form.shapes.countweights.hint"
+        },
+        {
           "Path": "Shape.Radius.Base",
           "Kind": "Number",
           "Label": "ziggfreedcommon.gather.owner.form.shapes.radius",
           "Hint": "ziggfreedcommon.gather.owner.form.shapes.radius.hint",
           "Min": 0,
           "Max": 16
+        },
+        {
+          "Path": "RadiusWeights",
+          "Kind": "List",
+          "Label": "ziggfreedcommon.gather.owner.form.shapes.radiusweights",
+          "Hint": "ziggfreedcommon.gather.owner.form.shapes.radiusweights.hint"
         },
         {
           "Path": "Shape.Above",
@@ -88,12 +100,24 @@
           "Max": 1000
         },
         {
+          "Path": "WearWeights",
+          "Kind": "List",
+          "Label": "ziggfreedcommon.gather.owner.form.shapes.wearweights",
+          "Hint": "ziggfreedcommon.gather.owner.form.shapes.wearweights.hint"
+        },
+        {
           "Path": "Wait.Base",
           "Kind": "Number",
           "Label": "ziggfreedcommon.gather.owner.form.shapes.wait",
           "Hint": "ziggfreedcommon.gather.owner.form.shapes.wait.hint",
           "Min": 0,
           "Max": 3600
+        },
+        {
+          "Path": "WaitWeights",
+          "Kind": "List",
+          "Label": "ziggfreedcommon.gather.owner.form.shapes.waitweights",
+          "Hint": "ziggfreedcommon.gather.owner.form.shapes.waitweights.hint"
         }
       ]
     }

@@ -1,0 +1,53 @@
+{
+  "$Comment": "The Gear Set Tiers screen on the owner menu (/zigadmin): one row per tier of a gear set, named by the set and its place (My_Set_01 is the first tier of My_Set). Each opens how many pieces and worn armor pieces the tier needs, how long its conditions must hold and its place in the list. The list is saved whole into mods/ziggfreedcommon/gear-sets.json under the set's id, so after the first change the set's tiers are yours and no longer follow the packs; a tier's conditions, its look and its badge are kept as written. A tier the packs ship is reset, never removed; a tier you added is removed. What each tier adds is on the Gear Set Tier Stats screen. Every word is a key of ziggfreedcommon.entity.owner.lang.",
+  "Title": "ziggfreedcommon.entity.owner.form.tiers.title",
+  "Description": "ziggfreedcommon.entity.owner.form.tiers.desc",
+  "Icon": "Armor_Iron_Chest",
+  "Section": "ziggfreedcommon",
+  "Order": 123,
+  "File": "ziggfreedcommon/gear-sets.json#Bonuses",
+  "Entries": {
+    "Add": true,
+    "Remove": true
+  },
+  "Sections": [
+    {
+      "Heading": "ziggfreedcommon.entity.owner.form.tiers.heading",
+      "Note": "ziggfreedcommon.entity.owner.form.tiers.note",
+      "Fields": [
+        {
+          "Path": "HoldSeconds",
+          "Kind": "Number",
+          "Label": "ziggfreedcommon.entity.owner.form.tiers.hold",
+          "Hint": "ziggfreedcommon.entity.owner.form.tiers.hold.hint",
+          "Min": 0,
+          "Max": 600
+        },
+        {
+          "Path": "Pieces",
+          "Kind": "Whole",
+          "Label": "ziggfreedcommon.entity.owner.form.tiers.pieces",
+          "Hint": "ziggfreedcommon.entity.owner.form.tiers.pieces.hint",
+          "Min": 0,
+          "Max": 20
+        },
+        {
+          "Path": "Armor",
+          "Kind": "Whole",
+          "Label": "ziggfreedcommon.entity.owner.form.tiers.armor",
+          "Hint": "ziggfreedcommon.entity.owner.form.tiers.armor.hint",
+          "Min": 0,
+          "Max": 20
+        },
+        {
+          "Path": "Position",
+          "Kind": "Whole",
+          "Label": "ziggfreedcommon.entity.owner.form.tiers.position",
+          "Hint": "ziggfreedcommon.entity.owner.form.tiers.position.hint",
+          "Min": 1,
+          "Max": 99
+        }
+      ]
+    }
+  ]
+}
