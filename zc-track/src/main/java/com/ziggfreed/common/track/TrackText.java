@@ -1,5 +1,6 @@
 package com.ziggfreed.common.track;
 
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
@@ -14,6 +15,7 @@ import com.ziggfreed.common.i18n.ContentArgs;
 import com.ziggfreed.common.i18n.ContentKeys;
 import com.ziggfreed.common.i18n.Msg;
 import com.ziggfreed.common.loot.claim.Claim;
+import com.ziggfreed.common.proc.CounterConfig;
 import com.ziggfreed.common.proc.ProcAsset;
 import com.ziggfreed.common.proc.ProcConfig;
 import com.ziggfreed.common.text.ContentTextAsset;
@@ -141,11 +143,19 @@ public final class TrackText {
     public static final String PROC_SECONDS = "@proc:";
 
     /**
+     * What starts a pick text argument that reads a counter's own size: {@code "@counter:<Counter id>.Size"}, the
+     * {@code Size.Base} of the resolved counter (an owner's retune included), so a line saying how many it takes
+     * follows the counter and quotes no copied number.
+     */
+    public static final String COUNTER_SIZE = "@counter:";
+
+    /**
      * A pick text's own words past {@link ContentArgs}: {@code @proc:<Proc id>.Seconds}, the seconds of that proc's
      * {@code Cooldown} as the resolved file (an owner's retune included) holds them, a typed number; null for a proc
      * that is none or names no whole wait, so the authored text stays as written. A line saying how often a talent
      * works reads it from the proc, so a retune on the owner screen changes the line with it.
      */
+    // Also answers COUNTER_SIZE.
     private static final ContentTextAsset.ArgLookup PROC_ARGS = sentinel -> {
         for (Map.Entry<String, Function<String, Object>> source : ARG_SOURCES.entrySet()) {
             if (sentinel.startsWith(source.getKey())) {
@@ -155,6 +165,17 @@ public final class TrackText {
                     return null;
                 }
             }
+        }
+        if (sentinel.startsWith(COUNTER_SIZE) && sentinel.endsWith(".Size")) {
+            String counter = sentinel.substring(COUNTER_SIZE.length(), sentinel.length() - ".Size".length()).trim();
+            CounterConfig.Def def = counter.isEmpty() ? null
+                    : CounterConfig.getInstance().live(counter.toLowerCase(Locale.ROOT));
+            FactorFormula size = def == null ? null : def.asset().size();
+            Double base = size == null ? null : size.getBase();
+            if (base == null || base <= 0 || !Double.isFinite(base)) {
+                return null;
+            }
+            return base == Math.rint(base) ? (Object) Long.valueOf(Math.round(base)) : (Object) base;
         }
         if (!sentinel.startsWith(PROC_SECONDS) || !sentinel.endsWith(".Seconds")) {
             // A word no consumer answered (its mod is not running): the number it ends in, so the line still reads.

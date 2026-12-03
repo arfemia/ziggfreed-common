@@ -1,4 +1,5 @@
 factor.counter_stacks = stacks held of a counter
+factor.counter_full = a counter at its full size
 factor.dot_stacks = stacks of a damage over time on the target
 factor.dot_stacks_to_full = stacks a damage over time on the target lacks of full
 factor.dot_tick = damage one tick of a damage over time on the target deals

@@ -1,0 +1,5 @@
+{
+  "$Comment": "Names the ziggfreedcommon:counter_full reading for requirement lines. Param is a counter's id (Server/ZiggfreedCommon/Counters); the reading is 1 while the player holds as many stacks of it as the counter's own Size, else 0. Write Min 1 to ask for a full counter: the size is then written on the counter alone, so retuning it never leaves a copied number in a proc. It moves with every add, take and decay, outside any moment, so no gate keeps a verdict over it.",
+  "Factor": "ziggfreedcommon:counter_full",
+  "Text": { "TitleKey": "ziggfreedcommon.proc.factor.counter_full" }
+}

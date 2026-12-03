@@ -137,6 +137,25 @@ public final class Counters {
     }
 
     /**
+     * 1 while {@code holder}'s stacks of the counter {@code counterId} (any case) have reached the counter's own size
+     * (its formula, raised by the holder's counter-size stat, as the counter fills against), else 0; 0 as well for a
+     * counter no file defines, a size of nothing or no holder. A gate asking for a full counter keeps the size on the
+     * counter alone, so an owner who retunes it never leaves a copied number behind.
+     */
+    public static double full(@Nullable Ref<EntityStore> holder, @Nullable String counterId,
+            @Nullable Ref<EntityStore> target, @Nonnull FactorContext context) {
+        if (holder == null || !holder.isValid() || counterId == null || counterId.isBlank()) {
+            return 0.0;
+        }
+        CounterConfig.Def def = CounterConfig.getInstance().live(counterId.trim().toLowerCase(Locale.ROOT));
+        if (def == null) {
+            return 0.0;
+        }
+        double size = sizeOf(def, holder.getStore(), holder, context, null);
+        return size > 0.0 && stacks(holder, counterId, target) >= size - 1.0e-9 ? 1.0 : 0.0;
+    }
+
+    /**
      * A saved counter's stacks read straight off the player's record, for a holder whose first pass has not run yet
      * (just joined): its day asked, nothing written. 0 for an unsaved counter or none kept.
      */

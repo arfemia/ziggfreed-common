@@ -17,12 +17,29 @@ final class ProcFactors {
     /** {@code ziggfreedcommon:counter_stacks}: the asking player's stacks of the counter Param names. */
     public static final String COUNTER_STACKS = "ziggfreedcommon:counter_stacks";
 
+    /**
+     * {@code ziggfreedcommon:counter_full}: 1 while the asking player's stacks of the counter Param names have reached
+     * that counter's own size, else 0 (null with no player). Write Min 1 to ask for a full counter, so the size lives
+     * on the counter alone.
+     */
+    public static final String COUNTER_FULL = "ziggfreedcommon:counter_full";
+
     private ProcFactors() {
     }
 
-    /** Claim the reading process-wide. */
+    /** Claim the readings process-wide. */
     public static void contribute() {
         FactorContributions.register(COUNTER_STACKS, Procs.OWNER, ProcFactors::stacks);
+        FactorContributions.register(COUNTER_FULL, Procs.OWNER, ProcFactors::full);
+    }
+
+    @Nullable
+    static Double full(@Nonnull FactorContext context) {
+        String counter = context.param();
+        if (counter == null || counter.isBlank() || context.subject() == null) {
+            return null;
+        }
+        return Counters.full(context.subject(), counter, context.target(), context);
     }
 
     @Nullable
