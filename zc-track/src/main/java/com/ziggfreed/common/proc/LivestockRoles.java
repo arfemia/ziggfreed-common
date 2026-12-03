@@ -1,10 +1,7 @@
 package com.ziggfreed.common.proc;
 
-import java.io.Reader;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeSet;
@@ -13,9 +10,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
+import com.google.gson.JsonPrimitive;
 import com.hypixel.hytale.server.npc.NPCPlugin;
 import com.hypixel.hytale.server.npc.asset.builder.Builder;
 import com.hypixel.hytale.server.npc.asset.builder.BuilderInfo;
@@ -23,15 +18,16 @@ import com.hypixel.hytale.server.npc.asset.builder.BuilderManager;
 import com.hypixel.hytale.server.npc.role.Role;
 import com.hypixel.hytale.server.npc.role.builders.BuilderRoleVariant;
 import com.hypixel.hytale.server.npc.util.expression.ValueType;
+import com.ziggfreed.common.entity.RoleParameters;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
  * What a creature's role file writes for one of the game's livestock parameters (the shared source's
  * {@code Template_Livestock}: {@value #HARVEST_DROP_LIST}, {@value #HARVEST_BUCKET}, {@value #HARVEST_DECO_BUCKET},
- * {@value #PRODUCE_ITEM}), read off the role's own file the engine loaded ({@code BuilderInfo.getPath}): its
- * {@code Modify} block, then the role it names as its {@code Reference}, up its chain. A parameter is engine data the
- * built role keeps to itself (it becomes an action's field), so this is the one read of it. Each role is read once for
- * the life of the process (a role file changed while the server runs is read again only after a restart).
+ * {@value #PRODUCE_ITEM}), read off the role's own file the engine loaded through zc-entity's one read of a role's
+ * files ({@link RoleParameters}: its {@code Modify} block, then the role it names as its {@code Reference}, up its
+ * chain). A parameter is engine data the built role keeps to itself (it becomes an action's field). Each role is read
+ * once for the life of the process (a role file changed while the server runs is read again only after a restart).
  *
  * <p>A role that cannot be read is said once at WARN with its id, so a server owner and the boot check see it; the
  * boot read ({@link #onBoot}) proves the read against the livestock roles the server loaded (every role whose
@@ -81,50 +77,23 @@ final class LivestockRoles {
         return KEPT.computeIfAbsent(role, LivestockRoles::read);
     }
 
+    /** {@code role}'s livestock parameters through zc-entity's one read of a role's files ({@link RoleParameters}). */
     @Nonnull
     private static Values read(@Nonnull String role) {
-        try {
-            BuilderManager builders = NPCPlugin.get().getBuilderManager();
-            Map<String, String> found = new ConcurrentHashMap<>();
-            String name = role;
-            for (int depth = 0; depth < MAX_DEPTH && name != null && !name.isBlank(); depth++) {
-                BuilderInfo info = builders.tryGetBuilderInfo(builders.getIndex(name));
-                Path path = info == null ? null : info.getPath();
-                if (path == null || !Files.isRegularFile(path)) {
-                    SafeLog.warn("[procs] role '" + role + "' could not be read for its livestock parameters (its file "
-                            + (path == null ? "is unknown" : "'" + path + "' is not readable")
-                            + "), so a harvest or lay of it never pays once more");
-                    return Values.UNREADABLE;
-                }
-                JsonObject file;
-                try (Reader reader = Files.newBufferedReader(path, StandardCharsets.UTF_8)) {
-                    JsonElement parsed = JsonParser.parseReader(reader);
-                    file = parsed != null && parsed.isJsonObject() ? parsed.getAsJsonObject() : null;
-                }
-                if (file == null) {
-                    SafeLog.warn("[procs] role '" + role + "' could not be read for its livestock parameters (its file '"
-                            + path + "' holds no object), so a harvest or lay of it never pays once more");
-                    return Values.UNREADABLE;
-                }
-                JsonElement modify = file.get("Modify");
-                if (modify != null && modify.isJsonObject()) {
-                    for (String parameter : PARAMETERS) {
-                        JsonElement value = modify.getAsJsonObject().get(parameter);
-                        if (!found.containsKey(parameter) && value != null && value.isJsonPrimitive()
-                                && value.getAsJsonPrimitive().isString() && !value.getAsString().isBlank()) {
-                            found.put(parameter, value.getAsString().trim());
-                        }
-                    }
-                }
-                JsonElement reference = file.get("Reference");
-                name = reference != null && reference.isJsonPrimitive() ? reference.getAsString() : null;
-            }
-            return new Values(true, Map.copyOf(found));
-        } catch (Throwable t) {
+        RoleParameters.Read read = RoleParameters.of(role);
+        if (!read.readable()) {
             SafeLog.warn("[procs] role '" + role + "' could not be read for its livestock parameters ("
-                    + t.getMessage() + "), so a harvest or lay of it never pays once more");
+                    + read.problem() + "), so a harvest or lay of it never pays once more");
             return Values.UNREADABLE;
         }
+        Map<String, String> found = new HashMap<>();
+        for (String parameter : PARAMETERS) {
+            JsonPrimitive value = read.get(parameter);
+            if (value != null && value.isString() && !value.getAsString().isBlank()) {
+                found.put(parameter, value.getAsString().trim());
+            }
+        }
+        return new Values(true, Map.copyOf(found));
     }
 
     /**

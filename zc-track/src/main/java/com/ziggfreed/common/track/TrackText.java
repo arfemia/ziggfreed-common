@@ -8,6 +8,8 @@ import java.util.function.Function;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.util.MessageUtil;
 import com.ziggfreed.common.factor.FactorFormula;
@@ -15,6 +17,7 @@ import com.ziggfreed.common.i18n.ContentArgs;
 import com.ziggfreed.common.i18n.ContentKeys;
 import com.ziggfreed.common.i18n.Msg;
 import com.ziggfreed.common.loot.claim.Claim;
+import com.ziggfreed.common.owner.OwnerLifts;
 import com.ziggfreed.common.proc.CounterConfig;
 import com.ziggfreed.common.proc.ProcAsset;
 import com.ziggfreed.common.proc.ProcConfig;
@@ -139,7 +142,13 @@ public final class TrackText {
         return key == null || key.isBlank() ? Msg.raw(categoryId) : ContentKeys.tr(key);
     }
 
-    /** What starts a pick text argument that reads a proc's own wait: {@code "@proc:<Proc id>.Seconds"}. */
+    /**
+     * What starts a pick text argument that reads a proc's own number: {@code "@proc:<Proc id>.Seconds"}, its wait, or
+     * {@code "@proc:<Proc id>.<Leaf>"}, the number at that dotted path inside the proc as the resolved file holds it (an
+     * owner's retune included): at the proc's own top level, else inside the first of its {@code Actions} that writes it
+     * ({@code "@proc:Herd.Lead.Radius"}, {@code "@proc:Mark.ApplyEffect.Duration"}), a formula read at its
+     * {@code Base}.
+     */
     public static final String PROC_SECONDS = "@proc:";
 
     /**
@@ -153,7 +162,8 @@ public final class TrackText {
      * A pick text's own words past {@link ContentArgs}: {@code @proc:<Proc id>.Seconds}, the seconds of that proc's
      * {@code Cooldown} as the resolved file (an owner's retune included) holds them, a typed number; null for a proc
      * that is none or names no whole wait, so the authored text stays as written. A line saying how often a talent
-     * works reads it from the proc, so a retune on the owner screen changes the line with it. It also answers
+     * works reads it from the proc, so a retune on the owner screen changes the line with it; any other number the proc
+     * holds reads the same way, {@code @proc:<Proc id>.<Leaf>} ({@link #procLeaf}). It also answers
      * {@link #COUNTER_SIZE} and, first, each consumer's {@link #argSource} prefix.
      */
     private static final ContentTextAsset.ArgLookup PROC_ARGS = sentinel -> {
@@ -177,10 +187,13 @@ public final class TrackText {
             }
             return base == Math.rint(base) ? (Object) Long.valueOf(Math.round(base)) : (Object) base;
         }
-        if (!sentinel.startsWith(PROC_SECONDS) || !sentinel.endsWith(".Seconds")) {
+        if (sentinel.startsWith(PROC_SECONDS) && !sentinel.endsWith(".Seconds")) {
+            return procLeaf(sentinel.substring(PROC_SECONDS.length()));
+        }
+        if (!sentinel.startsWith(PROC_SECONDS)) {
             // A word no consumer answered (its mod is not running): the number it ends in, so the line still reads.
             int colon = sentinel.lastIndexOf(':');
-            if (colon > 0 && colon < sentinel.length() - 1 && !sentinel.startsWith(PROC_SECONDS)) {
+            if (colon > 0 && colon < sentinel.length() - 1) {
                 try {
                     return Long.valueOf(Long.parseLong(sentinel.substring(colon + 1).trim()));
                 } catch (NumberFormatException e) {
@@ -202,6 +215,62 @@ public final class TrackText {
         }
         return base;
     };
+
+    /**
+     * {@code word} ({@code <Proc id>.<Leaf>}) as the number at that leaf of the resolved proc, a typed number; null for
+     * a proc that is none or a leaf holding no number, so the authored text stays as written.
+     */
+    @Nullable
+    private static Object procLeaf(@Nonnull String word) {
+        int dot = word.indexOf('.');
+        if (dot <= 0 || dot == word.length() - 1) {
+            return null;
+        }
+        ProcAsset proc = ProcConfig.getInstance().resolve(word.substring(0, dot).trim());
+        Double value = proc == null ? null : leafNumber(OwnerLifts.encoded(proc, ProcAsset.CODEC),
+                word.substring(dot + 1).trim());
+        if (value == null || !Double.isFinite(value)) {
+            return null;
+        }
+        return value == Math.rint(value) ? (Object) Long.valueOf(Math.round(value)) : (Object) value;
+    }
+
+    /**
+     * The number at the dotted {@code path} inside an encoded proc: at its top level, else inside the first of its
+     * {@code Actions} that writes the path; a formula ({@code Base} and its factors) read at its {@code Base}. Null when
+     * none holds a number there. Pure.
+     */
+    @Nullable
+    static Double leafNumber(@Nullable JsonObject proc, @Nonnull String path) {
+        if (proc == null || path.isBlank()) {
+            return null;
+        }
+        Double own = numberOf(OwnerLifts.elementAt(proc, path));
+        if (own != null) {
+            return own;
+        }
+        JsonElement actions = proc.get("Actions");
+        if (actions != null && actions.isJsonArray()) {
+            for (JsonElement action : actions.getAsJsonArray()) {
+                Double found = action.isJsonObject() ? numberOf(OwnerLifts.elementAt(action.getAsJsonObject(), path))
+                        : null;
+                if (found != null) {
+                    return found;
+                }
+            }
+        }
+        return null;
+    }
+
+    /** A number, or a formula's {@code Base}, as a double; null for anything else. */
+    @Nullable
+    private static Double numberOf(@Nullable JsonElement value) {
+        if (value != null && value.isJsonObject()) {
+            value = value.getAsJsonObject().get("Base");
+        }
+        return value != null && value.isJsonPrimitive() && value.getAsJsonPrimitive().isNumber()
+                ? value.getAsDouble() : null;
+    }
 
     /**
      * What the option or pick {@code id} is called: an option file's {@code Text.TitleKey}, else a pick file's, its

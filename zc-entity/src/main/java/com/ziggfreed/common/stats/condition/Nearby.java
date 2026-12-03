@@ -483,6 +483,23 @@ public final class Nearby {
         return Targets.isCreature(accessor, creature) && !Targets.isTargeting(accessor, creature, who);
     }
 
+    /**
+     * Is the creature {@code creature} hostile toward {@code who}, by its attitude as the game reads it now (its role's
+     * attitude group, an override a hit gave it)? Not whether it is locked onto them: a creature following a player for
+     * the food in their hand targets them and is not hostile. False for an entity that is no creature and when it
+     * cannot tell. World thread; never throws.
+     */
+    public static boolean hostileToward(@Nonnull ComponentAccessor<EntityStore> accessor,
+            @Nonnull Ref<EntityStore> creature, @Nonnull Ref<EntityStore> who) {
+        try {
+            NPCEntity npc = accessor.getComponent(creature, NPCEntity.getComponentType());
+            AttitudeView view = npc == null ? null : attitudes(accessor);
+            return view != null && view.getAttitude(creature, npc.getRoleIndex(), who, accessor) == Attitude.HOSTILE;
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
     /** Is the creature hostile to {@code holder}, or locked on to it? */
     private static boolean isFoe(@Nonnull ComponentAccessor<EntityStore> accessor, @Nonnull Ref<EntityStore> creature,
             @Nonnull Ref<EntityStore> holder, @Nullable AttitudeView attitudes) {

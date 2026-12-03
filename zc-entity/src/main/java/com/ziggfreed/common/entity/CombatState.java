@@ -139,6 +139,23 @@ public final class CombatState {
         return false;
     }
 
+    /**
+     * Does {@code accessor}'s world keep its creatures from harm: its gameplay config switches every creature's incoming
+     * damage off ({@code Combat.DisableNPCIncomingDamage}: the Forgotten Temple's, and so the hub built on it)? Nothing a
+     * player calls fights there and an order moves no creature there but the player's own (R80). False when it cannot
+     * tell. World thread; never throws.
+     */
+    public static boolean keepsCreaturesSafe(@Nonnull ComponentAccessor<EntityStore> accessor) {
+        try {
+            World world = accessor.getExternalData().getWorld();
+            GameplayConfig config = world == null ? null : world.getGameplayConfig();
+            CombatConfig combat = config == null ? null : config.getCombatConfig();
+            return combat != null && combat.isNpcIncomingDamageDisabled();
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
     @Nullable
     private static Duration delayIn(@Nullable World world) {
         GameplayConfig config = world == null ? null : world.getGameplayConfig();

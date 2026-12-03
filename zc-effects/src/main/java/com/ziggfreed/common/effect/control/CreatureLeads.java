@@ -24,6 +24,9 @@ import com.hypixel.hytale.component.system.tick.EntityTickingSystem;
 import com.hypixel.hytale.server.core.modules.entity.condition.Condition;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.ziggfreed.common.entity.CombatState;
+import com.ziggfreed.common.entity.CreatureOwners;
+import com.ziggfreed.common.stats.condition.HitTargets;
 import com.hypixel.hytale.server.npc.entities.NPCEntity;
 import com.hypixel.hytale.server.npc.role.support.MarkedEntitySupport;
 import com.ziggfreed.common.stats.condition.Nearby;
@@ -150,7 +153,8 @@ public final class CreatureLeads {
 
     /**
      * Whom an order reaches: the given target, the creatures acting for the holder, any tamed creature, and with
-     * {@code creatures} any creature, in reach; each reached by radius meeting every one of {@code conditions}.
+     * {@code creatures} any creature, in reach; each reached by radius meeting every one of {@code conditions}, asked
+     * about it for the holder ({@code HitTargets.asker}).
      */
     public record Reach(boolean target, boolean owned, boolean tamed, double radius, boolean aroundTarget, int max,
             boolean creatures, @Nullable Condition[] conditions) {
@@ -181,8 +185,11 @@ public final class CreatureLeads {
 
     /**
      * The creatures {@code reach} names for {@code holder}: the target (when asked and a creature), then the creatures
-     * acting for the holder, then the tamed ones, within the radius of the holder (or of the target), none twice, at
-     * most {@code max}. World thread; never throws.
+     * acting for the holder, then the tamed ones, then with {@code creatures} any creature, within the radius of the
+     * holder (or of the target), none twice, at most {@code max}. In a world that keeps its creatures from harm
+     * (zc-entity's {@link CombatState#keepsCreaturesSafe}: the Forgotten Temple, a hub built on it) only the holder's
+     * own creatures, so no order moves a wild creature, another player's animal or one of the world's there. World
+     * thread; never throws.
      */
     @Nonnull
     public static List<Ref<EntityStore>> select(@Nonnull ComponentAccessor<EntityStore> accessor,
@@ -190,9 +197,12 @@ public final class CreatureLeads {
             @Nonnull Instant now) {
         List<Ref<EntityStore>> out = new ArrayList<>();
         try {
+            // In a world that keeps its creatures from harm (the Forgotten Temple) an order moves only the holder's own.
+            boolean safe = CombatState.keepsCreaturesSafe(accessor);
             int max = Math.max(0, Math.min(MAX_CAP, reach.max()));
             if (reach.target() && target != null && target.isValid() && !Nearby.same(target, holder)
-                    && accessor.getComponent(target, NPCEntity.getComponentType()) != null) {
+                    && accessor.getComponent(target, NPCEntity.getComponentType()) != null
+                    && (!safe || CreatureOwners.ownedBy(accessor, target, holder))) {
                 out.add(target);
             }
             double radius = Math.max(0.0, Math.min(RADIUS_CAP, reach.radius()));
@@ -201,14 +211,24 @@ public final class CreatureLeads {
                 Vector3d centre = centreOn == null || !centreOn.isValid() ? null
                         : Nearby.positionOf(accessor, centreOn);
                 Condition[] asked = reach.conditions();
+                // Each creature in reach is asked the conditions for the holder (HitTargets.asker), as a proc's
+                // Target group is, so a condition about the two (calm toward the one giving the order) reads both;
+                // with conditions the walks take every creature in reach, the list held to max below.
+                int limit = asked == null || asked.length == 0 ? max : 0;
+                List<Ref<EntityStore>> found = new ArrayList<>();
                 if (reach.owned() || reach.tamed()) {
-                    addNew(out, Nearby.ownedAround(accessor, holder, centre, radius, asked, now, max));
+                    addNew(found, Nearby.ownedAround(accessor, holder, centre, radius, null, now, limit));
                 }
-                if (reach.tamed()) {
-                    addNew(out, Nearby.tamedAround(accessor, holder, centre, radius, asked, now, max));
+                if (reach.tamed() && !safe) {
+                    addNew(found, Nearby.tamedAround(accessor, holder, centre, radius, null, now, limit));
                 }
-                if (reach.creatures()) {
-                    addNew(out, Nearby.creaturesAround(accessor, holder, centre, radius, asked, now, max));
+                if (reach.creatures() && !safe) {
+                    addNew(found, Nearby.creaturesAround(accessor, holder, centre, radius, null, now, limit));
+                }
+                for (Ref<EntityStore> one : found) {
+                    if (HitTargets.allHoldAbout(accessor, one, holder, asked, now)) {
+                        addNew(out, List.of(one));
+                    }
                 }
             }
             return out.size() > max ? List.copyOf(out.subList(0, max)) : out;
