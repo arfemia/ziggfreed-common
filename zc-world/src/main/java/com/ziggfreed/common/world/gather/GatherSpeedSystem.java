@@ -108,7 +108,7 @@ public final class GatherSpeedSystem extends EntityEventSystem<EntityStore, Dama
             }
             Ref<EntityStore> ref = archetypeChunk.getReferenceTo(index);
             Vector3i pos = event.getTargetBlock();
-            if (GatherShapes.instantFor(store, ref, blockId, pos)) {
+            if (GatherShapes.instantFor(store, commandBuffer, ref, blockId, pos)) {
                 event.setDamage(Math.max(event.getDamage(), event.getCurrentDamage() + 0.01f));
                 return;
             }

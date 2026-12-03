@@ -14,6 +14,7 @@ import com.hypixel.hytale.server.core.universe.world.chunk.section.BlockSection;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.util.SafeLog;
+import com.ziggfreed.common.world.BlockAsk;
 import com.ziggfreed.common.world.BlockOps;
 import com.ziggfreed.common.world.BuildPermission;
 import com.ziggfreed.common.world.ChunkSections;
@@ -76,7 +77,7 @@ public final class BlockIgnites {
                         int x = cx + dx;
                         int y = cy + dy;
                         int z = cz + dz;
-                        if (isOut(chunks, x, y, z) && BuildPermission.allowsPlacement(world, mode, x, y, z)
+                        if (isOut(chunks, x, y, z) && mayChange(world, igniter, mode, x, y, z)
                                 && BlockOps.setInteractionState(chunks, x, y, z, LIT_STATE, false)) {
                             lit++;
                         }
@@ -88,6 +89,19 @@ public final class BlockIgnites {
             SafeLog.warn("[ignite] the lights around a point could not be lit", t);
             return 0;
         }
+    }
+
+    /**
+     * The family's one check ({@link BlockAsk}) for one light: the world's building rule (the Forgotten Temple's config
+     * forbids it), then, with an igniter, a claim the igniter may not build in.
+     */
+    private static boolean mayChange(@Nonnull World world, @Nullable Ref<EntityStore> igniter, @Nullable GameMode mode,
+            int x, int y, int z) {
+        if (igniter == null || !igniter.isValid()) {
+            return !BlockAsk.world(world, mode, BlockAsk.Act.PLACE, null, x, y, z, true).refuses();
+        }
+        return !BlockAsk.ask(world, igniter, world.getEntityStore().getStore(), BlockAsk.Act.PLACE, null, x, y, z, true)
+                .refuses();
     }
 
     /** Is the block at the cell a light that is out: its own state the game's {@value #OFF_STATE}? */

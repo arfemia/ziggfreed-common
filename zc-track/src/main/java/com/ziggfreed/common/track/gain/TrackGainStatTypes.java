@@ -238,10 +238,17 @@ public final class TrackGainStatTypes {
     }
 
     /**
-     * The roster read now, the missing and moved stats written in one batch. A safe thread. {@link #LOCK} guards the
-     * records alone and is never held across the store write, which takes the engine's asset write lock: a thread
-     * already holding that lock (a hot reload's fold) may be the next to ask for {@link #LOCK}. Two batches racing
-     * write the same body twice, which changes nothing.
+     * The roster read now, the missing and moved stats written in one batch. A safe thread (the loading thread inside
+     * the engine's asset write lock, or the asset writer's).
+     *
+     * <p>The batch is decided while the engine's asset write lock is held, the same hold its write takes
+     * ({@link AssetStoreWriter#writeBuffersPlanned}): which pack holds a stat's id and whether the id is loaded cannot
+     * change between the read and the write, so a pack's own stat file landing on another thread (the file watcher, a
+     * later pack's load) is never shadowed by a made stat written over a read taken before it. Lock order is always
+     * the engine's asset lock, then {@link #LOCK} (a hot reload's fold holds the first when it asks for the second);
+     * {@link #LOCK} guards the records alone and is never held across the store write. The store map's own locks are
+     * held only inside its puts, which call out to nothing, so a map read under {@link #LOCK} waits on no one who
+     * waits on {@link #LOCK}. Two batches racing write the same body twice, which changes nothing.
      */
     private static void applyNow() {
         AssetStore<String, EntityStatType, IndexedLookupTableAssetMap<String, EntityStatType>> store = store();
@@ -251,37 +258,40 @@ public final class TrackGainStatTypes {
         List<String> wanted = statIdsFor(trackIds(), rosterIds());
         String body = statBody(TrackSettingsAsset.Config.getInstance().settings());
         IndexedLookupTableAssetMap<String, EntityStatType> map = store.getAssetMap();
-        List<RawAsset<String>> writes = new ArrayList<>();
         Map<String, Made> written = new LinkedHashMap<>();
         Set<String> fresh = new TreeSet<>();
-        synchronized (LOCK) {
-            for (String statId : wanted) {
-                String key = statId.toLowerCase(Locale.ROOT);
-                String pack = map.getAssetPack(statId);
-                if (pack != null && !PACK.equals(pack)) {
-                    // A pack's own stat file of this id stands (a file that came after a made stat took its place).
-                    FILED.add(key);
-                    MADE.remove(key);
-                    continue;
-                }
-                Made before = MADE.get(key);
-                if (before != null && before.body().equals(body) && map.getIndex(statId) >= 0) {
-                    continue;
-                }
-                String spelled = before != null ? before.statId() : statId;
-                writes.add(new RawAsset<>(null, spelled, null, 0, body.toCharArray(), null,
-                        ContainedAssetCodec.Mode.NONE));
-                written.put(key, new Made(spelled, body));
-                if (before == null) {
-                    fresh.add(key);
+        int[] planned = {0};
+        AssetStoreWriter.Result result = AssetStoreWriter.writeBuffersPlanned("track gain stats", store, PACK, () -> {
+            List<RawAsset<String>> writes = new ArrayList<>();
+            synchronized (LOCK) {
+                for (String statId : wanted) {
+                    String key = statId.toLowerCase(Locale.ROOT);
+                    String pack = map.getAssetPack(statId);
+                    if (pack != null && !PACK.equals(pack)) {
+                        // A pack's own stat file of this id stands (a file that came after a made stat took its place).
+                        FILED.add(key);
+                        MADE.remove(key);
+                        continue;
+                    }
+                    Made before = MADE.get(key);
+                    if (before != null && before.body().equals(body) && map.getIndex(statId) >= 0) {
+                        continue;
+                    }
+                    String spelled = before != null ? before.statId() : statId;
+                    writes.add(new RawAsset<>(null, spelled, null, 0, body.toCharArray(), null,
+                            ContainedAssetCodec.Mode.NONE));
+                    written.put(key, new Made(spelled, body));
+                    if (before == null) {
+                        fresh.add(key);
+                    }
                 }
             }
-        }
-        if (writes.isEmpty()) {
+            planned[0] = writes.size();
+            return writes;
+        });
+        if (planned[0] == 0 && !result.deferred()) {
             return;
         }
-        AssetStoreWriter.Result result = AssetStoreWriter.writeBuffers("track gain stats (" + writes.size() + ")",
-                store, PACK, writes);
         if (result.failed()) {
             return;
         }

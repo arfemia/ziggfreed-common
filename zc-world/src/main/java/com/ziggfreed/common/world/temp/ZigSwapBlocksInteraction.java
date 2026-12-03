@@ -9,6 +9,7 @@ import org.joml.Vector4d;
 import com.hypixel.hytale.codec.Codec;
 import com.hypixel.hytale.codec.KeyedCodec;
 import com.hypixel.hytale.codec.builder.BuilderCodec;
+import com.hypixel.hytale.component.CommandBuffer;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.protocol.InteractionType;
 import com.hypixel.hytale.server.core.entity.InteractionContext;
@@ -21,6 +22,7 @@ import com.ziggfreed.common.asset.EditorSchema;
 import com.ziggfreed.common.interaction.type.InteractionCtx;
 import com.ziggfreed.common.interaction.type.InteractionOutcome;
 import com.ziggfreed.common.util.SafeLog;
+import com.ziggfreed.common.world.BlockAsk;
 
 /**
  * Swaps the blocks around where a chain landed for a while ({@link BlockSwaps}): at the chain's hit location (the
@@ -108,6 +110,18 @@ public final class ZigSwapBlocksInteraction extends SimpleInstantInteraction {
         }
         long life = lifeMs(seconds);
         boolean allowInstance = Boolean.TRUE.equals(inInstances);
+        CommandBuffer<EntityStore> buffer = InteractionCtx.buffer(ctx);
+        if (buffer != null) {
+            // The family's one check (BlockAsk) at the centre, now: in the Forgotten Temple, an instance not allowed, or
+            // on a claim the runner may not build in, the swap changes nothing, so the step is skipped and said.
+            BlockAsk.Refusal refusal = BlockAsk.ask(world, placer, buffer, BlockAsk.Act.PLACE, null,
+                    (int) Math.floor(centre.x), (int) Math.floor(centre.y), (int) Math.floor(centre.z), allowInstance);
+            if (refusal.refuses()) {
+                BlockAsk.tell(buffer, placer, refusal);
+                InteractionOutcome.skip(ctx);
+                return;
+            }
+        }
         // The place event and the block writes run outside any system's tick.
         world.execute(() -> {
             try {

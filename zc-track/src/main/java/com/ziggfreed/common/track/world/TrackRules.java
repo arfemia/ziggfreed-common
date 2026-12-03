@@ -36,7 +36,9 @@ import com.ziggfreed.common.asset.EditorSchema;
  * gameplay config cannot say, takes the same group from a {@link TrackWorldRuleAsset}. Where both apply, the
  * world's own gameplay config wins whole ({@link TrackWorldRules}).
  *
- * <p>{@code Gain}: an XP multiplier ({@code Multiplier}, 0 stops every gain), a deny list ({@code DisabledTracks})
+ * <p>{@code Gain}: an XP multiplier ({@code Multiplier}, 0 stops every gain; a track that keeps to its own pool,
+ * {@code Pooled} false, takes the group's or its category's only as a cut, never above 1, while an entry naming it
+ * applies as written, R1248), a deny list ({@code DisabledTracks})
  * and an allow list ({@code EnabledTracks}: when written, only the tracks it names gain). Each list and each
  * {@code Gain.Tracks} entry names a track id or a category id, a track entry winning over its category's. Each of
  * those switches only takes away: a track any of them turns off gains nothing here. {@code PlayerHits} is the one
@@ -108,8 +110,19 @@ public final class TrackRules {
      * entry, then its category's, then the group's), 1 when none is.
      */
     public double gainMultiplier(@Nonnull String trackId, @Nullable String categoryId) {
+        return gainMultiplier(trackId, categoryId, true);
+    }
+
+    /**
+     * {@link #gainMultiplier(String, String)} for a track that may or may not take the shared pools ({@code pooled},
+     * the track's own {@code Pooled}, R1248). A track that keeps to its own pool takes a multiplier written for every
+     * track or for its category only as a cut (held at 1 at most: a world paying half, or nothing, still holds it),
+     * never as a bonus, as the lamps and the every-track gain stats leave it out; an entry naming the track itself is
+     * the admin's path and applies as written.
+     */
+    public double gainMultiplier(@Nonnull String trackId, @Nullable String categoryId, boolean pooled) {
         GainRules g = gain;
-        return g == null ? 1.0 : g.multiplier(trackId, categoryId);
+        return g == null ? 1.0 : g.multiplier(trackId, categoryId, pooled);
     }
 
     /**
@@ -491,6 +504,15 @@ public final class TrackRules {
         }
 
         double multiplier(@Nonnull String trackId, @Nullable String categoryId) {
+            return multiplier(trackId, categoryId, true);
+        }
+
+        /**
+         * The multiplier for a track, as {@link TrackRules#gainMultiplier(String, String, boolean)} reads it: a track
+         * that keeps to its own pool ({@code pooled} false) takes the category's or the group's {@code Multiplier} only
+         * as a cut, its own entry's as written.
+         */
+        double multiplier(@Nonnull String trackId, @Nullable String categoryId, boolean pooled) {
             Folded f = folded();
             String track = trackId.trim().toLowerCase(Locale.ROOT);
             String category = categoryId == null || categoryId.isBlank() ? null
@@ -511,13 +533,20 @@ public final class TrackRules {
                 return 0.0;
             }
             Double m = byTrack == null ? null : byTrack.writtenMultiplier();
-            if (m == null && byCategory != null) {
-                m = byCategory.writtenMultiplier();
+            if (m != null) {
+                // An entry naming the track itself: the admin's own word, whatever the track's pool.
+                return m;
             }
-            if (m == null) {
-                m = writtenMultiplier();
+            Double shared = byCategory == null ? null : byCategory.writtenMultiplier();
+            if (shared == null) {
+                shared = writtenMultiplier();
             }
-            return m == null ? 1.0 : m;
+            if (shared == null) {
+                return 1.0;
+            }
+            // A multiplier for every track or a whole category is a shared bonus: a track that keeps to its own pool
+            // (R1248) takes it only as a cut, never above 1.
+            return pooled ? shared : Math.min(shared, 1.0);
         }
 
         @Nonnull

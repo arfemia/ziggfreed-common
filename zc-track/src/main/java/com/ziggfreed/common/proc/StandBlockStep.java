@@ -25,6 +25,7 @@ import com.ziggfreed.common.factor.FactorContext;
 import com.ziggfreed.common.factor.FactorFormula;
 import com.ziggfreed.common.feedback.Notify;
 import com.ziggfreed.common.stats.condition.Nearby;
+import com.ziggfreed.common.world.BlockAsk;
 import com.ziggfreed.common.world.temp.TempBlockSets;
 import com.ziggfreed.common.world.temp.TempBlocks;
 
@@ -198,6 +199,28 @@ public final class StandBlockStep {
     }
 
     /**
+     * The one check ({@link BlockAsk}) over every candidate cell: {@link BlockAsk.Refusal#NONE} as soon as one cell may
+     * take a block for the holder, else the first cell's refusal. World thread, through the proc's own accessor.
+     */
+    @Nonnull
+    private static BlockAsk.Refusal refusedEverywhere(@Nonnull World world, @Nonnull Ref<EntityStore> holder,
+            @Nonnull ComponentAccessor<EntityStore> accessor, @Nonnull java.util.List<int[]> cells,
+            boolean allowInstance) {
+        BlockAsk.Refusal first = BlockAsk.Refusal.NONE;
+        for (int[] cell : cells) {
+            BlockAsk.Refusal refusal = BlockAsk.ask(world, holder, accessor, BlockAsk.Act.PLACE, null, cell[0], cell[1],
+                    cell[2], allowInstance);
+            if (!refusal.refuses()) {
+                return BlockAsk.Refusal.NONE;
+            }
+            if (!first.refuses()) {
+                first = refusal;
+            }
+        }
+        return first;
+    }
+
+    /**
      * A proc's {@code StandBlock}: ahead of the holder. A block the world alone refuses in every cell for want of support
      * is refused at once ({@link ProcActions#refused}, no wait stamped) with its line; otherwise placed in a world task,
      * outside any system's tick.
@@ -227,6 +250,15 @@ public final class StandBlockStep {
         String key = step.key();
         boolean allowInstance = step.inInstances();
         boolean needsWall = step.needsWall();
+        BlockAsk.Refusal refusal = refusedEverywhere(world, holder, accessor, cells, allowInstance);
+        if (refusal.refuses()) {
+            // The family's one check (zc-world's BlockAsk), first and now, before the proc stamps its waits: the
+            // Forgotten Temple, an instance, or a claim the holder may not build in refuses every cell, so the step did
+            // nothing (no wait, no later entry) and the holder is told why.
+            ProcActions.refused();
+            BlockAsk.tell(accessor, holder, refusal);
+            return;
+        }
         if (refusedForSupport(world, player, key, blockId, cells)) {
             // Asked now, before the proc stamps its waits: the world alone says the block can stand in none of the
             // cells, for want of something whole to stand on or hang from. The step did nothing, so it is refused

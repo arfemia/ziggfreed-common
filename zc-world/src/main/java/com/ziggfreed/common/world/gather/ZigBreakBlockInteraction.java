@@ -25,6 +25,7 @@ import com.hypixel.hytale.server.core.universe.world.chunk.section.BlockSection;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.util.SafeLog;
+import com.ziggfreed.common.world.BlockAsk;
 
 /**
  * The game's own block break ({@code BreakBlock}), which also lets a gather shape's {@code BreakAs} name a tool a
@@ -106,6 +107,14 @@ public class ZigBreakBlockInteraction extends BreakBlockInteraction {
             Store<EntityStore> store = commandBuffer.getStore();
             ItemTool tool = GatherShapes.breakAsFor(store, breaker, blockType.getId(), target);
             if (tool == null) {
+                return false;
+            }
+            BlockAsk.Refusal refusal = BlockAsk.ask(world, breaker, commandBuffer, BlockAsk.Act.BREAK, blockType,
+                    target.x, target.y, target.z, true);
+            if (refusal.refuses()) {
+                // The family's one check (the Forgotten Temple, a claim the player may not build in): the shape's tool
+                // never strikes, the player is told why, and the game's own step runs (which cannot break it either).
+                BlockAsk.tell(commandBuffer, breaker, refusal);
                 return false;
             }
             BlockHarvestUtils.performBlockDamage(breaker, ref, target, null, tool, toolId, matchTool, 1.0F,

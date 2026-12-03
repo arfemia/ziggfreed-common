@@ -42,3 +42,6 @@ form.rules.guard.delay = Seconds before a wall block is put back
 form.rules.guard.delay.hint = How long after someone breaks a player's block it is put back from their bag.
 form.rules.guard.cooldown = Seconds between put-backs
 form.rules.guard.cooldown.hint = The wait before another of the player's blocks is put back.
+refused.world = Nothing can be built or broken here.
+refused.claim = You can't build here.
+refused.instance = You can't build in here.

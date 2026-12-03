@@ -39,5 +39,22 @@ join.three = {0}, {1} and {2}
 when.day = , by day
 when.night = , at night
 
+# When a creature's rules give its places different hours, each place is said with its own, read after "in":
+# "in the autumn woods and the plains at night, and in the forests at any hour". {0} is a place or places.
+hours.day = {0} by day
+hours.night = {0} at night
+hours.any = {0} at any hour
+hours.two = {0}, and in {1}
+hours.three = {0}, in {1}, and in {2}
+
+# A place whose zones keep different hours is said with its zone ("the forests of the Emerald Wilds"), so no zone is
+# promised hours only another zone keeps. A zone word is the environment id's Zone<n> tier, lowercased
+# (Env_Zone3_Forests is zone3), named as the game names its zones; a pack adds its own zone in its own lang file.
+zoned = {0} of {1}
+zone.zone1 = the Emerald Wilds
+zone.zone2 = the Howling Sands
+zone.zone3 = the Whisperfrost Frontiers
+zone.zone4 = the Devastated Lands
+
 # A creature with no spawn data, or none in a place with a name above.
 none = the wild

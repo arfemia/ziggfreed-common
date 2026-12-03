@@ -25,6 +25,7 @@ import com.ziggfreed.common.factor.FactorFormula;
 import com.ziggfreed.common.match.MatchKey;
 import com.ziggfreed.common.match.NameMatchRank;
 import com.ziggfreed.common.util.SafeLog;
+import com.ziggfreed.common.world.BlockAsk;
 import com.ziggfreed.common.world.ChunkSections;
 import com.ziggfreed.common.world.SectionBlockCursor;
 
@@ -264,6 +265,14 @@ public final class ShapeDrops {
             ChunkStore chunks = world.getChunkStore();
             Ref<ChunkStore> section = type == null ? null : ChunkSections.at(chunks, pos.x, pos.y, pos.z);
             if (type == null || section == null) {
+                return;
+            }
+            BlockAsk.Refusal refusal = BlockAsk.ask(world, ref, store, BlockAsk.Act.BREAK, type, pos.x, pos.y, pos.z,
+                    true);
+            if (refusal.refuses()) {
+                // The family's one check (the Forgotten Temple, a claim the player may not build in): the block stays,
+                // nothing is spent, and the player is told why.
+                BlockAsk.tell(store, ref, refusal);
                 return;
             }
             ItemStack held = GatherShapes.held(store, ref);

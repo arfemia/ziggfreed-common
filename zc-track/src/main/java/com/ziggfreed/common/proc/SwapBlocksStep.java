@@ -17,6 +17,7 @@ import com.ziggfreed.common.asset.EditorSchema;
 import com.ziggfreed.common.factor.FactorContext;
 import com.ziggfreed.common.factor.FactorFormula;
 import com.ziggfreed.common.stats.condition.Nearby;
+import com.ziggfreed.common.world.BlockAsk;
 import com.ziggfreed.common.world.temp.BlockSwap;
 import com.ziggfreed.common.world.temp.BlockSwaps;
 
@@ -114,7 +115,23 @@ public final class SwapBlocksStep {
         if (centreOn == null || !centreOn.isValid()) {
             return;
         }
-        run(moment.accessor(), moment.holder(), centreOn, step, context);
+        Ref<EntityStore> holder = moment.holder();
+        ComponentAccessor<EntityStore> accessor = moment.accessor();
+        Vector3d at = Nearby.positionOf(accessor, centreOn);
+        World world = accessor.getExternalData().getWorld();
+        if (holder != null && holder.isValid() && at != null && world != null) {
+            // The family's one check (zc-world's BlockAsk) at the centre, now, before the proc stamps its waits: in the
+            // Forgotten Temple, an instance not allowed, or on a claim the holder may not build in, the swap changes
+            // nothing, so the step is refused (no wait, no later entry) and the holder told why.
+            BlockAsk.Refusal refusal = BlockAsk.ask(world, holder, accessor, BlockAsk.Act.PLACE, null,
+                    (int) Math.floor(at.x), (int) Math.floor(at.y), (int) Math.floor(at.z), step.inInstances());
+            if (refusal.refuses()) {
+                ProcActions.refused();
+                BlockAsk.tell(accessor, holder, refusal);
+                return;
+            }
+        }
+        run(accessor, holder, centreOn, step, context);
     }
 
     /** A held effect's {@code SwapBlocks}, one pass: centred on the holder's feet. */

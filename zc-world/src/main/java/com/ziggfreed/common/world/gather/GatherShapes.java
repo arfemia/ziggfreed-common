@@ -13,6 +13,7 @@ import org.joml.Vector3d;
 import org.joml.Vector3i;
 
 import com.hypixel.hytale.builtin.adventure.farming.FarmingUtil;
+import com.hypixel.hytale.component.ComponentAccessor;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.math.vector.Rotation3f;
@@ -57,6 +58,7 @@ import com.ziggfreed.common.progress.gate.StoreGates;
 import com.ziggfreed.common.stats.condition.ConditionalStats;
 import com.ziggfreed.common.stats.condition.Nearby;
 import com.ziggfreed.common.util.SafeLog;
+import com.ziggfreed.common.world.BlockAsk;
 import com.ziggfreed.common.world.BreakPermission;
 import com.ziggfreed.common.world.BuildPermission;
 import com.ziggfreed.common.world.ChunkSections;
@@ -69,7 +71,10 @@ import com.ziggfreed.common.world.placed.PlacedBlockLedger;
  * event, the block still as it was), whether its {@code Origin}, {@code Wait}, {@code Holder} and {@code Requires}
  * hold for the player, the block and the held item; then, once the world has run the moment (a world task), whether
  * it really happened (an uncancelled event does not prove the engine broke, harvested, changed or placed the block),
- * and if so its further blocks. A further block breaks only where the held tool could break it by hand ({@link
+ * and if so its further blocks. Every further block, and a {@code Step} shape's point before anything is taken, asks
+ * the family's one check ({@link BlockAsk}: an instance, the world's rule, which the Forgotten Temple's config makes
+ * refuse every change, then a claim the player may not build in); a refusal stops the shape, tells the player once in
+ * plain words and spends nothing more. A further block breaks only where the held tool could break it by hand ({@link
  * ToolTier}) and the world lets the player break it ({@link BreakPermission}), through the engine's own break call with
  * the player and the drop a hand break picks (or a {@code Drop} shape's swap, {@link ShapeDrops}), inside {@link
  * ShapedBreaks#run} so listeners can tell it apart; the held tool pays {@code Wear} for each block that broke and would
@@ -111,6 +116,17 @@ public final class GatherShapes {
     /** Does any {@code Instant} shape break the block {@code blockId} at {@code pos} in one hit for {@code ref}? */
     public static boolean instantFor(@Nonnull Store<EntityStore> store, @Nonnull Ref<EntityStore> ref,
             @Nonnull String blockId, @Nullable Vector3i pos) {
+        return instantFor(store, store, ref, blockId, pos);
+    }
+
+    /**
+     * {@link #instantFor(Store, Ref, String, Vector3i)} asked inside a system's tick: {@code entities} is that system's
+     * {@code CommandBuffer}, through which the one check ({@link BlockAsk}) asks a claim. A hit the one check refuses
+     * (the Forgotten Temple, a claim the player may not build in) is never made instant, so the shape's {@code Wait}
+     * is not spent on a block that will not break.
+     */
+    public static boolean instantFor(@Nonnull Store<EntityStore> store, @Nonnull ComponentAccessor<EntityStore> entities,
+            @Nonnull Ref<EntityStore> ref, @Nonnull String blockId, @Nullable Vector3i pos) {
         List<GatherShapeAsset> shapes = GatherShapeConfig.getInstance().instantShapes();
         if (shapes.isEmpty() || pos == null) {
             return false;
@@ -118,6 +134,11 @@ public final class GatherShapes {
         Moment moment = Moment.of(store, ref, blockId, pos, held(store, ref));
         for (GatherShapeAsset shape : shapes) {
             if (startsOn(shape, moment)) {
+                if (BlockAsk.ask(moment.world(), ref, entities, BlockAsk.Act.BREAK,
+                        BlockType.getAssetMap().getAsset(blockId), pos.x, pos.y, pos.z, true).refuses()) {
+                    // The engine refuses this hit's break too: nothing is made instant, and no Wait starts.
+                    return false;
+                }
                 ran(shape, moment);
                 return true;
             }
@@ -191,6 +212,14 @@ public final class GatherShapes {
             return 0;
         }
         if (!playerHolds(shape, moment, true)) {
+            return 0;
+        }
+        // The one check (BlockAsk) at the point, before anything is taken or spent: in the Forgotten Temple, or on a
+        // claim the player may not build in, the whole shape is refused and the player told why.
+        BlockAsk.Refusal refusal = BlockAsk.ask(world, ref, store, BlockAsk.Act.BREAK, originType, origin.x, origin.y,
+                origin.z, true);
+        if (refusal.refuses()) {
+            BlockAsk.tell(store, ref, refusal);
             return 0;
         }
         List<int[]> cells = new ArrayList<>();
@@ -469,7 +498,6 @@ public final class GatherShapes {
             return;
         }
         Store<ChunkStore> chunks = world.getChunkStore().getStore();
-        GameMode mode = GatherReads.gameMode(store, ref);
         InteractionManager manager = store.getComponent(ref,
                 InteractionModule.get().getInteractionManagerComponent());
         for (GatherShapeAsset shape : shapes) {
@@ -486,8 +514,14 @@ public final class GatherShapes {
                     if (type == null) {
                         continue;
                     }
-                    if (!BreakPermission.allowsBreaking(world, mode, type, pos.x, pos.y, pos.z)
-                            || !useAllowed(store, ref, manager, use, pos, type)) {
+                    BlockAsk.Refusal refusal = BlockAsk.ask(world, ref, store, BlockAsk.Act.GATHER, type, pos.x, pos.y,
+                            pos.z, true);
+                    if (refusal.refuses()) {
+                        // Refused by the one check: the shape stops here, the player told once why.
+                        BlockAsk.tell(store, ref, refusal);
+                        break;
+                    }
+                    if (!useAllowed(store, ref, manager, use, pos, type)) {
                         // Refused: the shape stops here, so a claim mod's refusal is heard once, not once a cell.
                         break;
                     }
@@ -550,8 +584,13 @@ public final class GatherShapes {
                         break;
                     }
                     Vector3i pos = new Vector3i(x, y, z);
-                    if (!BuildPermission.allowsPlacement(world, mode, x, y, z)
-                            || !useAllowed(store, ref, manager, use, pos, type)) {
+                    BlockAsk.Refusal refusal = BlockAsk.ask(world, ref, store, BlockAsk.Act.PLACE, type, x, y, z, true);
+                    if (refusal.refuses()) {
+                        // Refused by the one check: the shape stops here, the player told once why.
+                        BlockAsk.tell(store, ref, refusal);
+                        break;
+                    }
+                    if (!useAllowed(store, ref, manager, use, pos, type)) {
                         // Refused: the shape stops here, so a claim mod's refusal is heard once, not once a cell.
                         break;
                     }
@@ -628,7 +667,10 @@ public final class GatherShapes {
                     if (section == null) {
                         continue;
                     }
-                    if (!BuildPermission.allowsPlacement(world, mode, x, y, z)) {
+                    BlockAsk.Refusal refusal = BlockAsk.ask(world, ref, store, BlockAsk.Act.PLACE, type, x, y, z, true);
+                    if (refusal.refuses()) {
+                        // Refused by the one check: the shape stops here, the player told once why.
+                        BlockAsk.tell(store, ref, refusal);
                         break;
                     }
                     boolean placed;
@@ -926,8 +968,11 @@ public final class GatherShapes {
                     // The tool would break on the next block it pays for: the shape stops here.
                     break;
                 }
-                if (!BreakPermission.allowsBreaking(world, mode, type, x, y, z)) {
-                    // Refused: the shape stops here, so a refusal is heard once, not once a cell.
+                BlockAsk.Refusal refusal = BlockAsk.ask(world, ref, store, BlockAsk.Act.BREAK, type, x, y, z, true);
+                if (refusal.refuses()) {
+                    // Refused by the one check (the Forgotten Temple, a claim the player may not build in): the shape
+                    // stops here, so a refusal is heard once, not once a cell.
+                    BlockAsk.tell(store, ref, refusal);
                     break;
                 }
                 boolean spared = worldId != null && ledger.isSpared(worldId, x, y, z, type);

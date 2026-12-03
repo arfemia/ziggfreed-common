@@ -11,7 +11,6 @@ import javax.annotation.Nullable;
 import org.joml.Vector3i;
 import org.joml.Vector3ic;
 
-import com.hypixel.hytale.builtin.instances.config.InstanceWorldConfig;
 import com.hypixel.hytale.component.ComponentAccessor;
 import com.hypixel.hytale.component.ComponentRegistryProxy;
 import com.hypixel.hytale.component.ComponentType;
@@ -42,7 +41,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.util.SafeLog;
 import com.ziggfreed.common.world.BlockOps;
-import com.ziggfreed.common.world.BreakPermission;
+import com.ziggfreed.common.world.BlockAsk;
 import com.ziggfreed.common.world.BuildPermission;
 import com.ziggfreed.common.world.ChunkSections;
 import com.ziggfreed.common.world.PlaceProbe;
@@ -56,9 +55,10 @@ import com.ziggfreed.common.world.record.BlockRecordSection;
  *
  * <p><b>Asked like a player's own placement.</b> {@link #place} puts the block down with {@code BlockPlaceUtils
  * .placeBlock} as the player (no item in hand, nothing consumed), so the native place event fires first and a claim
- * mod or a world rule that cancels it refuses the block; before that it asks {@link BuildPermission} (the world's
- * building rule, and the environment's for a non-creative placer), and an instance world refuses unless the caller
- * allows it. It goes only into air, or over a natural soft plant (a grass tuft, a flower) that it clears with no drop
+ * mod or a world rule that cancels it refuses the block; before that it asks the family's one check's world half
+ * ({@link BlockAsk#world}: {@link BuildPermission}, the world's building rule, which the Forgotten Temple's config
+ * forbids, and the environment's for a non-creative placer), and an instance world refuses unless the caller allows it;
+ * {@link #canPlace} asks the one check's claim half too ({@link BlockAsk#claimRefuses}). It goes only into air, or over a natural soft plant (a grass tuft, a flower) that it clears with no drop
  * (the game's own replace would drop the plant's soft item; here it can never be farmed): every cell its box covers
  * must hold one of those, and a cell holding anything else is skipped, so a temporary block never breaks or drops
  * anything else that was there. It goes only where the game's support physics would keep it standing
@@ -230,17 +230,20 @@ public final class TempBlocks {
         return h != null ? h.componentType() : null;
     }
 
-    /** Is {@code world} an instance (a dungeon, an event run)? False for no world. */
+    /** Is {@code world} an instance (a dungeon, an event run)? False for no world. {@link BlockAsk#isInstance}. */
     public static boolean isInstance(@Nullable World world) {
-        if (world == null) {
-            return false;
-        }
-        try {
-            return InstanceWorldConfig.get(world.getWorldConfig()) != null;
-        } catch (Throwable t) {
-            SafeLog.fine("[temp] could not tell whether a world is an instance: " + t.getMessage());
-            return false;
-        }
+        return BlockAsk.isInstance(world);
+    }
+
+    /** A refusal of the one check ({@link BlockAsk}) as this class's outcome. */
+    @Nonnull
+    static Outcome outcomeOf(@Nonnull BlockAsk.Refusal refusal) {
+        return switch (refusal) {
+            case NONE -> Outcome.PLACED;
+            case INSTANCE -> Outcome.INSTANCE;
+            case WORLD -> Outcome.NOT_ALLOWED;
+            case CLAIM -> Outcome.REFUSED;
+        };
     }
 
     /**
@@ -309,8 +312,11 @@ public final class TempBlocks {
             if (fits != Outcome.PLACED) {
                 return fits;
             }
-            if (!BuildPermission.allowsPlacement(world, gameModeOf(entities, placer), x, y, z)) {
-                return Outcome.NOT_ALLOWED;
+            // The one check's world half (BlockAsk): the engine's own place event fires below, as the claim question.
+            BlockAsk.Refusal refusal = BlockAsk.world(world, gameModeOf(entities, placer), BlockAsk.Act.PLACE, type, x,
+                    y, z, allowInInstance);
+            if (refusal.refuses()) {
+                return outcomeOf(refusal);
             }
             InventoryComponent.Hotbar hotbar = entities.getComponent(placer, InventoryComponent.Hotbar.getComponentType());
             ItemContainer container = hotbar != null ? hotbar.getInventory() : null;
@@ -686,11 +692,13 @@ public final class TempBlocks {
             if (fits != Outcome.PLACED) {
                 return fits;
             }
-            if (!BuildPermission.allowsPlacement(world, gameModeOf(entities, placer), x, y, z)) {
-                return Outcome.NOT_ALLOWED;
-            }
             int typeIndex = BlockType.getAssetMap().getIndex(blockTypeKey);
             BlockType type = typeIndex == Integer.MIN_VALUE ? null : BlockType.getAssetMap().getAsset(typeIndex);
+            BlockAsk.Refusal refusal = BlockAsk.world(world, gameModeOf(entities, placer), BlockAsk.Act.PLACE, type, x,
+                    y, z, allowInInstance);
+            if (refusal.refuses()) {
+                return outcomeOf(refusal);
+            }
             if (type != null && plantCells(world, placer, entities, SectionBlockCursor.of(world), type, rotationIndex, x, y,
                     z, ignore, true) == null) {
                 return Outcome.NOT_ALLOWED;
@@ -698,7 +706,7 @@ public final class TempBlocks {
             // The standing block's own cell (the one told to ignore) passed this question when it went down: asking
             // again is never needed, and the probe is marked ({@link PlaceProbe}) so no listener writes on it.
             if (!isCell(ignore, x, y, z)
-                    && PlaceProbe.refused(entities, placer, new Vector3i(x, y, z), RotationTuple.get(rotationIndex))) {
+                    && BlockAsk.claimRefuses(entities, placer, x, y, z, RotationTuple.get(rotationIndex))) {
                 return Outcome.REFUSED;
             }
             return Outcome.PLACED;
@@ -742,8 +750,8 @@ public final class TempBlocks {
             if (plant == null) {
                 return null;
             }
-            if (ask && (!BreakPermission.allowsBreaking(world, mode, plant, cx, cy, cz)
-                    || PlaceProbe.refused(entities, placer, new Vector3i(cx, cy, cz), RotationTuple.get(rotationIndex)))) {
+            if (ask && (BlockAsk.world(world, mode, BlockAsk.Act.BREAK, plant, cx, cy, cz, true).refuses()
+                    || BlockAsk.claimRefuses(entities, placer, cx, cy, cz, RotationTuple.get(rotationIndex)))) {
                 return null;
             }
             plants.add(new int[] {cx, cy, cz, id});

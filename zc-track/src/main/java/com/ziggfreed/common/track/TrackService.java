@@ -409,7 +409,8 @@ public final class TrackService {
             return false;
         }
         World world = ref == null ? null : ref.getStore().getExternalData().getWorld();
-        return TrackWorldRules.gainMultiplier(world, def.asset().getId(), def.asset().category()) > 0.0;
+        return TrackWorldRules.gainMultiplier(world, def.asset().getId(), def.asset().category(),
+                def.asset().pooled()) > 0.0;
     }
 
     @Nonnull
@@ -497,7 +498,7 @@ public final class TrackService {
         Ref<EntityStore> ref = call.ref();
         World world = ref == null ? null : ref.getStore().getExternalData().getWorld();
         double multiplier = TrackWorldRules.gainMultiplier(world, call.def().asset().getId(),
-                call.track().category());
+                call.track().category(), call.def().asset().pooled());
         return Double.isFinite(multiplier) ? asked * Math.max(0.0, multiplier) : asked;
     }
 

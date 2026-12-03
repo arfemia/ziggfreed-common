@@ -22,6 +22,7 @@ import com.hypixel.hytale.protocol.ChangeVelocityType;
 import com.hypixel.hytale.protocol.InteractionType;
 import com.hypixel.hytale.protocol.SoundCategory;
 import com.hypixel.hytale.protocol.VelocityThresholdStyle;
+import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType;
 import com.hypixel.hytale.server.core.asset.type.entityeffect.config.EntityEffect;
 import com.hypixel.hytale.server.core.asset.type.entityeffect.config.OverlapBehavior;
 import com.hypixel.hytale.server.core.asset.type.soundevent.config.SoundEvent;
@@ -72,6 +73,8 @@ import com.ziggfreed.common.stats.condition.ControlKind;
 import com.ziggfreed.common.stats.condition.EffectFamilies;
 import com.ziggfreed.common.stats.condition.Nearby;
 import com.ziggfreed.common.stats.condition.ProjectileHits;
+import com.ziggfreed.common.world.BlockAsk;
+import com.ziggfreed.common.world.SectionBlockCursor;
 import com.ziggfreed.common.world.gather.GatherShapes;
 import com.ziggfreed.common.world.recall.Recalls;
 import com.ziggfreed.common.subject.Subject;
@@ -1400,6 +1403,18 @@ final class ProcActions {
         Vector3i point = new Vector3i((int) Math.floor(at.x), (int) Math.floor(at.y), (int) Math.floor(at.z));
         Store<EntityStore> store = moment.store();
         String shape = group.shape();
+        // The family's one check (zc-world's BlockAsk) at the point, now, before the proc stamps its waits: in the
+        // Forgotten Temple or on a claim the holder may not build in the shape takes nothing, so the step is refused (no
+        // wait, no later entry) and the holder told why. The shape asks again for every block it takes.
+        int index = SectionBlockCursor.of(world).blockId(point.x, point.y, point.z);
+        BlockAsk.Refusal refusal = BlockAsk.ask(world, holder, accessor, BlockAsk.Act.BREAK,
+                index == BlockType.EMPTY_ID ? null : BlockType.getAssetMap().getAsset(index), point.x, point.y, point.z,
+                true);
+        if (refusal.refuses()) {
+            refused();
+            BlockAsk.tell(accessor, holder, refusal);
+            return;
+        }
         world.execute(() -> {
             if (holder.isValid()) {
                 GatherShapes.runStep(store, holder, shape, point);

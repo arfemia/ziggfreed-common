@@ -1,5 +1,6 @@
 package com.ziggfreed.common.content.command;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
@@ -42,6 +43,14 @@ final class PackFoundCommand extends AbstractAsyncCommand {
         String timeWord = time.name().toLowerCase(Locale.ROOT);
         SafeLog.info("[spawn] time " + roles + " -> " + timeWord);
         ctx.sendMessage(PackAdminMessages.line("found.time", named, Msg.raw(timeWord)));
+        // Each place with its own hours, as a line naming the places and the time reads them where they differ.
+        List<String> byPlace = new ArrayList<>();
+        for (SpawnPlaceNames.HoursGroup group : SpawnPlaces.hourGroups(roles)) {
+            byPlace.add(String.join(", ", group.places()) + " " + group.time().name().toLowerCase(Locale.ROOT));
+        }
+        String hoursWords = String.join("; ", byPlace);
+        SafeLog.info("[spawn] hours " + roles + " -> " + hoursWords);
+        ctx.sendMessage(PackAdminMessages.line("found.hours", named, Msg.raw(hoursWords)));
         // Each source named, so an owner sees why a line says what it says.
         for (SpawnPlaces.Origin origin : SpawnPlaces.origins(roles)) {
             String from = origin.source() + " " + origin.rule() + (origin.event() == null ? "" : " (event " + origin.event() + ")");

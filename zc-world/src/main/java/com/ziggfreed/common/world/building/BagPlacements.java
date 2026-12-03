@@ -25,6 +25,7 @@ import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.util.SafeLog;
+import com.ziggfreed.common.world.BlockAsk;
 import com.ziggfreed.common.world.BuildPermission;
 import com.ziggfreed.common.world.ChunkSections;
 import com.ziggfreed.common.world.SectionBlockCursor;
@@ -130,7 +131,10 @@ public final class BagPlacements {
             if (!free(world, x, y, z)) {
                 return Outcome.NOT_FREE;
             }
-            if (!BuildPermission.allowsPlacement(world, gameModeOf(entities, player), x, y, z)) {
+            // The family's one check's world half (BlockAsk; the Forgotten Temple's config forbids building): the
+            // engine's own place event, fired below, is the claim question.
+            if (BlockAsk.world(world, gameModeOf(entities, player), BlockAsk.Act.PLACE, null, x, y, z, true)
+                    .refuses()) {
                 return Outcome.NOT_ALLOWED;
             }
             Slot slot = find(entities, player, itemId);

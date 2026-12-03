@@ -34,11 +34,11 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.core.util.FillerBlockUtil;
 import com.hypixel.hytale.server.npc.NPCPlugin;
 import com.ziggfreed.common.util.SafeLog;
+import com.ziggfreed.common.world.BlockAsk;
 import com.ziggfreed.common.world.BlockOps;
 import com.ziggfreed.common.world.BreakPermission;
 import com.ziggfreed.common.world.BuildPermission;
 import com.ziggfreed.common.world.ChunkSections;
-import com.ziggfreed.common.world.PlaceProbe;
 import com.ziggfreed.common.world.SectionBlockCursor;
 import com.ziggfreed.common.world.gather.BlockFamilyConfig;
 import com.ziggfreed.common.world.placed.PlacedBlockLedger;
@@ -50,11 +50,12 @@ import com.ziggfreed.common.world.record.BlockRecordSection;
  * ({@link TempBlock}, one store with {@link TempBlocks}), saved with the chunk and swept by {@link TempBlockSystem}, so
  * a swap comes back across a restart too.
  *
- * <p><b>Asked like a player's own placement.</b> A cell is swapped for a player only where the world and its
- * environment let them build ({@link BuildPermission}), and, for a cell whose block it takes away, break that block
- * ({@link BreakPermission}); never in an instance unless the caller allows it; and only once the native place event
- * fired for the cell as the player went uncancelled, so a claim mod or a world rule refusing a placement there refuses
- * the swap. A cell a creature or a player stands in never takes a block.
+ * <p><b>Asked like a player's own placement</b>, through the family's one check ({@link BlockAsk}). A cell is swapped
+ * for a player only where the world and its environment let them build ({@link BuildPermission}; the Forgotten
+ * Temple's config forbids it), and, for a cell whose block it takes away, break that block ({@link BreakPermission});
+ * never in an instance unless the caller allows it; and only once the native place event fired for the cell as the
+ * player went uncancelled ({@link BlockAsk#claimRefuses}), so a claim mod or a world rule refusing a placement there
+ * refuses the swap. A cell a creature or a player stands in never takes a block.
  *
  * <p><b>It gives nothing back.</b> A block put in is marked in the placed-block ledger as a placement and as spared, as
  * a temporary block is, so breaking it pays nothing and drops nothing; a block taken away is removed bare. The fluid a
@@ -184,15 +185,21 @@ public final class BlockSwaps {
                 // The swap's block names a Support the game would not find met there: it would pop off and drop its item.
                 return TempBlocks.Outcome.UNSUPPORTED;
             }
+            // The family's one check (BlockAsk): the world's rule for the block put down and for the block taken away,
+            // then (once no body stands in the way) the claim question.
             GameMode mode = gameModeOf(entities, placer);
-            if (!BuildPermission.allowsPlacement(world, mode, x, y, z)
-                    || (held != null && !BreakPermission.allowsBreaking(world, mode, held, x, y, z))) {
-                return TempBlocks.Outcome.NOT_ALLOWED;
+            BlockAsk.Refusal refusal = BlockAsk.world(world, mode, BlockAsk.Act.PLACE, toType, x, y, z,
+                    allowInInstance);
+            if (!refusal.refuses() && held != null) {
+                refusal = BlockAsk.world(world, mode, BlockAsk.Act.BREAK, held, x, y, z, allowInInstance);
+            }
+            if (refusal.refuses()) {
+                return TempBlocks.outcomeOf(refusal);
             }
             if (!swap.opens() && occupied(world.getEntityStore().getStore(), x, y, z, false)) {
                 return TempBlocks.Outcome.OCCUPIED;
             }
-            if (PlaceProbe.refused(entities, placer, new Vector3i(x, y, z), RotationTuple.NONE)) {
+            if (BlockAsk.claimRefuses(entities, placer, x, y, z, RotationTuple.NONE)) {
                 return TempBlocks.Outcome.REFUSED;
             }
             int rotation = held != null ? blocks.getRotationIndex(x, y, z) : RotationTuple.NONE_INDEX;

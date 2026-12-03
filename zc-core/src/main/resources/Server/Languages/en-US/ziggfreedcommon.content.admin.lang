@@ -12,6 +12,7 @@ found.places = Places for {0}: {1}
 found.empty = No named place in the spawn assets for {0}.
 found.source = {0}: {1} from {2}, share {3}
 found.time = Time of day for {0}: {1}
+found.hours = Hours by place for {0}: {1}
 
 status.pack = Server content pack {0}: {1}
 status.folder = Folder: {0}

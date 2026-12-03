@@ -29,6 +29,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.inventory.InventoryUtil;
 import com.ziggfreed.common.util.SafeLog;
+import com.ziggfreed.common.world.BlockAsk;
 import com.ziggfreed.common.world.BuildPermission;
 import com.ziggfreed.common.world.ChunkSections;
 import com.ziggfreed.common.world.SectionBlockCursor;
@@ -169,7 +170,9 @@ final class Planting {
         try {
             Player body = entities.getComponent(player, Player.getComponentType());
             GameMode mode = body == null ? null : body.getGameMode();
-            if (!BuildPermission.allowsPlacement(world, mode, spot.x, spot.y, spot.z)) {
+            // The family's one check's world half (BlockAsk; the Forgotten Temple's config forbids building): the
+            // engine's own place event, fired below, is the claim question.
+            if (BlockAsk.world(world, mode, BlockAsk.Act.PLACE, planted, spot.x, spot.y, spot.z, true).refuses()) {
                 return false;
             }
             ChunkStore chunks = world.getChunkStore();
