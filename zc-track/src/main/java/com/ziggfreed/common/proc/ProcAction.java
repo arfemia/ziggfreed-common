@@ -82,6 +82,7 @@ public final class ProcAction {
     @Nullable protected StandBlockStep standBlock;
     @Nullable protected DotStacksAction dotStacks;
     @Nullable protected SwapBlocksStep swapBlocks;
+    @Nullable protected TurnBlockStep turnBlock;
     @Nullable protected PullItemsStep pullItems;
     @Nullable protected ProcessHeldStep processHeld;
     @Nullable protected RerollBonus rerollBonus;
@@ -254,6 +255,13 @@ public final class ProcAction {
                     + "then put them back as they were, dropping nothing: water to ice, lava to stone, a passage "
                     + "through stone. Asked like the holder's own building (the world's rules, a claim, an instance). "
                     + "Runs once for the entry.").add()
+            .appendInherited(new KeyedCodec<>("TurnBlock", TurnBlockStep.CODEC, false),
+                    (o, v) -> o.turnBlock = v, o -> o.turnBlock, (o, p) -> o.turnBlock = p.turnBlock)
+            .documentation("For a moment about a place (a block broken): turn one natural block of Families within "
+                    + "Radius blocks of that place into the block just broken (or Into) for good. Asked like the "
+                    + "holder's own building (the world's rules, a claim, an instance) before the proc spends its "
+                    + "wait; a block a player placed is never taken, and the turned block counts as the holder's own "
+                    + "placement, so breaking it pays no progress or loot. Runs once for the entry.").add()
             .appendInherited(new KeyedCodec<>("PullItems", PullItemsStep.CODEC, false),
                     (o, v) -> o.pullItems = v, o -> o.pullItems, (o, p) -> o.pullItems = p.pullItems)
             .documentation("Bring the loose items around the moment's target (or the holder) to the holder, who "
@@ -456,6 +464,7 @@ public final class ProcAction {
     @Nullable public StandBlockStep standBlock() { return standBlock; }
     @Nullable public DotStacksAction dotStacks() { return dotStacks; }
     @Nullable public SwapBlocksStep swapBlocks() { return swapBlocks; }
+    @Nullable public TurnBlockStep turnBlock() { return turnBlock; }
     @Nullable public PullItemsStep pullItems() { return pullItems; }
     @Nullable public ProcessHeldStep processHeld() { return processHeld; }
     @Nullable public RerollBonus rerollBonus() { return rerollBonus; }
@@ -476,7 +485,7 @@ public final class ProcAction {
                 && takeShare == null && (ground == null || ground.spawner() == null)
                 && (gatherShape == null || gatherShape.shape() == null)
                 && (standBlock == null || standBlock.block() == null)
-                && dotStacks == null && swapBlocks == null && pullItems == null && processHeld == null
+                && dotStacks == null && swapBlocks == null && turnBlock == null && pullItems == null && processHeld == null
                 && rerollBonus == null && catchGroup == null && !breakOwnGuard() && recall == null
                 && takeHeld == null && itemCare() == null && notifyGroup() == null;
     }

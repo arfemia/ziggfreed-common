@@ -1122,6 +1122,7 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | `StandBlock` | [StandBlockStep](#field-procasset-actions-item-standblock) | `null` | Stand a block ahead of the holder for Seconds, theirs alone (a rally banner): through the engine's own place path as the holder, so a claim or a world rule refuses it and nothing errors; one per holder and Key, taken away at its time, on the holder's death or when they leave the server. Runs once an entry. |
 | `DotStacks` | [DotStacksAction](#field-procasset-actions-item-dotstacks) | `null` | Change a damage over time's stacks on the target (with an Area, each one reached): add or set them, start its time again, or copy the moment's own target's onto them. Runs after Strike. |
 | `SwapBlocks` | [SwapBlocksStep](#field-procasset-actions-item-swapblocks) | `null` | Trade the blocks around the moment's target (or the holder) for another for a while, then put them back as they were, dropping nothing: water to ice, lava to stone, a passage through stone. Asked like the holder's own building (the world's rules, a claim, an instance). Runs once for the entry. |
+| `TurnBlock` | [TurnBlockStep](#field-procasset-actions-item-turnblock) | `null` | For a moment about a place (a block broken): turn one natural block of Families within Radius blocks of that place into the block just broken (or Into) for good. Asked like the holder's own building (the world's rules, a claim, an instance) before the proc spends its wait; a block a player placed is never taken, and the turned block counts as the holder's own placement, so breaking it pays no progress or loot. Runs once for the entry. |
 | `PullItems` | [PullItemsStep](#field-procasset-actions-item-pullitems) | `null` | Bring the loose items around the moment's target (or the holder) to the holder, who picks them up through the game's own pickup: a spell's impact gathering what lies near it. Runs once for the entry. |
 | `ProcessHeld` | [ProcessHeldStep](#field-procasset-actions-item-processheld) | `null` | Run the stack in the holder's hand through a processing bench's own recipe (a furnace's smelt, a campfire's cook), its input taken and its output handed over. Runs once for the entry. |
 | `RerollBonus` | [RerollBonus](#field-procasset-actions-item-rerollbonus) | `null` | For BlockBreak and Harvest: roll the moment's bonus rows again (each row that answers this block or harvest, with its own Requires and chance), Times more times. Once per entry, whatever its Area. |
@@ -1499,6 +1500,16 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | `Seconds` | [FactorFormula](#field-procasset-actions-item-swapblocks-seconds) | `null` | How long the cells stay swapped before they come back as they were, a formula, in seconds, never past 120 (a talent's rank may lengthen it). Not scaled by the proc's strength. 6 when unauthored. |
 | `Around` | `string` | `null` | Where the swap is centred, for a proc. Target when unauthored; a held effect's group is always centred on its holder. |
 | `InInstances` | `boolean` | `null` | True: it may swap in an instance world (a dungeon, an event run). False when unauthored: nothing is swapped there. |
+
+<a id="field-procasset-actions-item-turnblock"></a>
+#### ProcAsset.Actions[].TurnBlock
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `Families` | array of `string` | `null` | The block families a block must be of to be turned (Stone), any of which counts. Nothing is turned when unauthored. |
+| `Into` | `string` | `null` | The block it becomes: a block id, or Broken for the block the moment is about (the one just broken). Broken when unauthored. |
+| `Radius` | `integer` | `null` | How many blocks from the moment's place a block may stand to be turned, at most 8. One block is turned each time, the nearest the rules allow. |
+| `InInstances` | `boolean` | `null` | True: it may turn a block in an instance world (a dungeon, an event run). False when unauthored: nothing is turned there. |
 
 <a id="field-procasset-actions-item-pullitems"></a>
 #### ProcAsset.Actions[].PullItems

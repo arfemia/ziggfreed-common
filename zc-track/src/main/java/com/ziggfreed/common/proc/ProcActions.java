@@ -198,6 +198,9 @@ final class ProcActions {
             if (action.swapBlocks() != null) {
                 guarded("SwapBlocks", () -> SwapBlocksStep.runForProc(moment, action.swapBlocks(), context));
             }
+            if (action.turnBlock() != null) {
+                guarded("TurnBlock", () -> TurnBlockStep.runForProc(moment, action.turnBlock()));
+            }
             if (action.pullItems() != null) {
                 guarded("PullItems", () -> PullItemsStep.runForProc(moment, action.pullItems(), context));
             }
