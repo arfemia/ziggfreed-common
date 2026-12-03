@@ -9,6 +9,7 @@ import com.hypixel.hytale.server.core.plugin.JavaPlugin;
 import com.ziggfreed.common.damage.onhit.ZigCritEvent;
 import com.ziggfreed.common.effect.landing.EffectLandings;
 import com.ziggfreed.common.health.ZigHealGivenEvent;
+import com.ziggfreed.common.health.ZigHealPastFullEvent;
 import com.ziggfreed.common.interaction.type.InteractionTypes;
 import com.ziggfreed.common.loot.reward.RewardKinds;
 import com.ziggfreed.common.owner.OwnerFileBinding;
@@ -23,7 +24,8 @@ import com.ziggfreed.common.world.growth.ZigFarmBlockReadyEvent;
  * Registers the proc runtime at library setup, called once from the wiring root's {@code setup()}: the systems behind
  * the triggers the family had no moment for (a jump, a projectile's miss, the health a killing blow took), the holder
  * pass and the forgetting of an entity that left; the reaction
- * on the library's own moments (hit, kill, break, harvest) at library-default rank, on zc-core's heal given, on
+ * on the library's own moments (hit, kill, break, harvest) at library-default rank, on zc-core's heal given and heal
+ * past full, on
  * zc-entity's critical hit and on zc-effects' one landing watch (the effect moments, {@link EffectWatch}); the
  * counters' reading; and a departing player's waits forgotten. The three stores (procs, counters, held effects) are registered with the other
  * framework stores. Registration only ({@code RootRegistrationOnlyTest}); a failed system registration throws here,
@@ -57,6 +59,7 @@ public final class ProcBootstrap {
         plugin.getEntityStoreRegistry().registerSystem(new ProcSystems.Died());
         plugin.getEventRegistry().register(PlayerDisconnectEvent.class, ProcCooldowns::onDisconnect);
         plugin.getEventRegistry().register(ZigHealGivenEvent.class, ProcMoments::onHealGiven);
+        plugin.getEventRegistry().register(ZigHealPastFullEvent.class, ProcMoments::onHealPastFull);
         plugin.getEventRegistry().register(ZigCritEvent.class, ProcMoments::onCrit);
         plugin.getEventRegistry().register(ZigGatherShapeDoneEvent.class, ProcMoments::onShapeDone);
         plugin.getEventRegistry().register(ZigFarmBlockReadyEvent.class, ProcMoments::onFarmBlockReady);

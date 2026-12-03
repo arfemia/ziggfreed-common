@@ -210,7 +210,7 @@ public final class Procs {
 
     /** Is a moment a proc's actions raise held back and run once that proc is done (else dropped)? */
     static boolean runsAfter(@Nonnull ProcTrigger trigger) {
-        return trigger == ProcTrigger.HEAL_GIVEN;
+        return trigger == ProcTrigger.HEAL_GIVEN || trigger == ProcTrigger.HEAL_PAST_FULL;
     }
 
     /** One moment's run: its clears, then every proc answering it. */

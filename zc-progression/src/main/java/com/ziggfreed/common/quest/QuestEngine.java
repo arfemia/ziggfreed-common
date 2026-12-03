@@ -1350,18 +1350,20 @@ public final class QuestEngine implements QuestStateReader {
      * reads as the label of the run it pays for ({@link RunLabels}) and one that is {@code @year} as that run's
      * year ({@link RunSentinels}). The run is the one the player's finish counted for while that finish stands
      * (waiting to be collected, or collected and not yet offered again), and before a finish the one a finish now
-     * would count for.
+     * would count for. A row whose own {@code Requires} refuses {@code subject} is left out, as the payout pays it
+     * nothing ({@code RewardGrants.payableTo}, the one rule every listing reads).
      */
     @Nonnull
     public List<RewardSpec> rewardsFor(@Nonnull Subject subject, @Nonnull Quest quest,
             @Nonnull List<RewardSpec> rows) {
-        if (quest.perRun() == null || rows.isEmpty()) {
-            return rows;
+        List<RewardSpec> paying = RewardGrants.payableTo(rows, subject);
+        if (quest.perRun() == null || paying.isEmpty()) {
+            return paying;
         }
         QuestStatus status = status(subject, quest);
         boolean finishStands = status == QuestStatus.COMPLETED_UNCLAIMED || status == QuestStatus.ON_COOLDOWN
                 || status == QuestStatus.COMPLETED;
-        return paidRows(subject, quest, rows, finishStands);
+        return paidRows(subject, quest, paying, finishStands);
     }
 
     /** {@link #checkCompletion(Subject, Quest, String)} from nowhere in particular. */
@@ -2777,8 +2779,9 @@ public final class QuestEngine implements QuestStateReader {
      * omits it.
      */
     private void fireParked(@Nonnull Quest quest, @Nonnull Subject subject, @Nonnull String reason) {
+        // The promise lists only what the collect will pay: a row whose own Requires refuses the player is left out.
         fireCompletion(quest, subject, true, reason,
-                (Supplier<?>) () -> paidRows(subject, quest, quest.rewards(), true));
+                (Supplier<?>) () -> paidRows(subject, quest, RewardGrants.payableTo(quest.rewards(), subject), true));
     }
 
     /** See {@link #fireParked}: the settled twin, fired AFTER the grant with what it handed over. */

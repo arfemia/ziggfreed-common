@@ -17,6 +17,7 @@ import com.ziggfreed.common.damage.onhit.ZigCritEvent;
 import com.ziggfreed.common.effect.landing.EffectLandings;
 import com.ziggfreed.common.health.RecentHostileDamage;
 import com.ziggfreed.common.health.ZigHealGivenEvent;
+import com.ziggfreed.common.health.ZigHealPastFullEvent;
 import com.ziggfreed.common.progress.runtime.Moment;
 import com.ziggfreed.common.progress.runtime.MomentListener;
 import com.ziggfreed.common.track.source.ExactAmountPayload;
@@ -296,6 +297,29 @@ final class ProcMoments implements MomentListener {
                     amount, null));
         } catch (Throwable t) {
             Procs.failed("a heal given", t);
+        }
+    }
+
+    /**
+     * A heal a player gives carries more than the one healed has room for (zc-core's {@code ZigHealPastFullEvent},
+     * fired by the one heal): a HealPastFull moment for the healer, about the one healed (the healer on a self-heal, so
+     * what it does lands on whoever the heal reached), its amount the part past full. It asks nothing of what hurt them
+     * (R1291's hostile record gates heals given, not this): the part past full restores nothing and pays no healing
+     * credit, so a knack answering it gives the one healed something (a ward) and the healer nothing to farm. A heal a
+     * proc's own actions gave runs once that proc is done ({@link Procs#fire}). A tick of a heal over time counts too,
+     * since its part past full is healing past full as much as an instant heal's: a knack that must not answer every
+     * tick keeps its own wait (a per-target one, once a second). World thread, inside the heal.
+     */
+    static void onHealPastFull(@Nonnull ZigHealPastFullEvent event) {
+        try {
+            if (!Procs.listens(ProcTrigger.HEAL_PAST_FULL) || !event.healer().isValid()
+                    || !event.target().isValid() || !(event.amount() > 0f)) {
+                return;
+            }
+            Procs.fire(new ProcMoment(ProcTrigger.HEAL_PAST_FULL, event.store(), null, event.healer(), event.target(),
+                    null, event.amount(), null));
+        } catch (Throwable t) {
+            Procs.failed("a heal past full", t);
         }
     }
 }

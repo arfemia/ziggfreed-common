@@ -306,7 +306,9 @@ public final class LootRewardKinds {
      * skips them: a {@code Lootable} rolls its contents at grant time and another mod's kind is
      * that mod's business, unless its kind file's {@code Hands} names the item it hands over. A
      * payout with no player behind it is not blocked, since it never reaches an inventory. So a
-     * false answer always names specific items that specifically will not fit.
+     * false answer always names specific items that specifically will not fit. A row whose own
+     * {@code Requires} refuses the player takes no room ({@link RewardGrants#payableTo}), as the
+     * payout pays it nothing.
      */
     public static boolean canAddAll(@Nonnull List<RewardSpec> rewards, @Nonnull Subject subject) {
         return canAddAll(rewards, subject, "");
@@ -334,7 +336,8 @@ public final class LootRewardKinds {
             return true;
         }
         List<ItemStack> incoming = new ArrayList<>();
-        for (RewardSpec spec : rewards) {
+        // Only the rows that would pay take room: one whose own Requires refuses the player is paid nothing.
+        for (RewardSpec spec : RewardGrants.payableTo(rewards, subject)) {
             if (spec == null) {
                 continue;
             }

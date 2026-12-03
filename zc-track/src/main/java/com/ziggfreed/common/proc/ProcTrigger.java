@@ -112,7 +112,12 @@ public enum ProcTrigger {
             + "slept, or, where another player stayed up so the world never slept, after the holder lay in a bed for a "
             + "minute that began in the sleeping hours (at most once a game night; the moment's amount is the seconds "
             + "in bed, a slept night at least an hour, MinAmount raises the minute); the moment is at the place they "
-            + "wake, so a Holder condition such as ZigRoom reads the room they slept in", false, false);
+            + "wake, so a Holder condition such as ZigRoom reads the room they slept in", false, false),
+    HEAL_PAST_FULL("HealPastFull", "A heal the holder gives through CommonLib's heal that carries more than the one "
+            + "healed has room for, as it lands (the moment's amount is the part past full, what the heal carried less "
+            + "the room it found; its target the one healed, the holder on a heal they give themselves), whoever or "
+            + "whatever hurt them, at full health too; a tick of a heal over time counts too, so a proc that must not "
+            + "answer every tick keeps a wait", false, false);
 
     @Nonnull private final String id;
     @Nonnull private final String meaning;

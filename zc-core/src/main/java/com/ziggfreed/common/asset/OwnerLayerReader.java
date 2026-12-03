@@ -113,7 +113,8 @@ public final class OwnerLayerReader {
     }
 
     /**
-     * What one read of an owner file found: each entry decoded over the layer under it, by lower-cased id; the ids an
+     * What one read of an owner file found: each entry decoded over the layer under it (under that entry's own spelling,
+     * {@link #spelledAs}), by lower-cased id; the ids an
      * entry gated on a missing mod takes out whole, each to that mod; and the missing mod of every entry the mod gate
      * dropped, one per entry, for the store's owner drop line ({@code ModGates.reportOwnerOverrides}).
      */
@@ -207,7 +208,8 @@ public final class OwnerLayerReader {
                 dropped.add(refused.get(id)); // an override goes with the pack file the mod gate refused
                 continue;
             }
-            T decoded = decodeOver(logTag, entry.getValue(), id, assetClass, codec, below.apply(id), null, file,
+            T base = below.apply(id);
+            T decoded = decodeOver(logTag, entry.getValue(), spelledAs(base, id), assetClass, codec, base, null, file,
                     noun);
             if (decoded == null) {
                 continue;
@@ -225,12 +227,26 @@ public final class OwnerLayerReader {
         return new Layer<>(layer, gatedOut, dropped);
     }
 
-    /** One entry, decoded against whatever the packs already say about its id. */
+    /** One entry, decoded against whatever the packs already say about its id, under that pack entry's spelling. */
     @Nullable
     public static <T extends JsonAsset<String>> T decode(@Nonnull String logTag, @Nullable JsonElement body,
             @Nonnull String id, @Nonnull Class<T> assetClass, @Nonnull AssetBuilderCodec<String, T> codec,
             @Nonnull AbstractKeyedAssetConfig<T> config, @Nonnull Path file, @Nonnull String noun) {
-        return decodeOver(logTag, body, id, assetClass, codec, config.resolveBelowOwner(id), null, file, noun);
+        T base = config.resolveBelowOwner(id);
+        return decodeOver(logTag, body, spelledAs(base, id), assetClass, codec, base, null, file, noun);
+    }
+
+    /**
+     * The id an owner entry keyed {@code id} (lower-cased) decodes under: the spelling of the entry it decodes over
+     * ({@code base}, the pack's {@code Old_Mill}) where that is the same id read without case, so an audit line, a log
+     * line and a screen name it as the pack does, with or without the owner's word; else {@code id} as it always was
+     * (an id only the owner's file holds). Ids are still matched without case everywhere: the layer stays keyed by the
+     * lower-cased id, and a save or an owner file holding the lower-cased spelling resolves as before. Pure.
+     */
+    @Nonnull
+    static String spelledAs(@Nullable JsonAsset<String> base, @Nonnull String id) {
+        String own = base == null ? null : base.getId();
+        return own != null && own.trim().equalsIgnoreCase(id) ? own.trim() : id;
     }
 
     /**
