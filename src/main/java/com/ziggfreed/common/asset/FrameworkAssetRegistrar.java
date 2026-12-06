@@ -273,6 +273,8 @@ import com.ziggfreed.common.world.building.BuildRuleConfig;
 import com.ziggfreed.common.world.gather.GatherShapeAsset;
 import com.ziggfreed.common.world.gather.GatherShapeConfig;
 import com.ziggfreed.common.world.gather.GatherShapeOwnerLayers;
+import com.ziggfreed.common.world.growth.FertilizerReachAsset;
+import com.ziggfreed.common.world.growth.FertilizerReachConfig;
 import com.ziggfreed.common.world.growth.RegrowthAsset;
 import com.ziggfreed.common.world.growth.RegrowthConfig;
 import com.ziggfreed.common.world.guide.GuideSettingsAsset;
@@ -581,6 +583,21 @@ public final class FrameworkAssetRegistrar {
                     RegrowthConfig.getInstance().mergePackLayer(AssetMergeAdapter.gate(RegrowthConfig.MOD_GATE_STORE,
                             ev.getAssetMap(), s -> GateSpec.missingMod(s.requires())));
                     RegrowthConfig.reloadOwner();
+                });
+
+        // --- FertilizerReach (Pattern A) - one use of the game's fertilizer covers a square, per rule (Requires,
+        //     Across), read by the ZigFertilize step the library's Fertilizer_Use runs. The library ships none. Owner
+        //     layer mods/ziggfreedcommon/fertilizer-reach.json, re-read on this same event. A top-level Requires
+        //     follows the mod gate. ---
+        AssetStoreRegistrar.registerStore(FertilizerReachAsset.class,
+                new DefaultAssetMap<String, FertilizerReachAsset>(), FertilizerReachAsset.TYPE_ROOT,
+                FertilizerReachAsset::getId, FertilizerReachAsset.CODEC, null);
+        plugin.getEventRegistry().register(LoadedAssetsEvent.class, FertilizerReachAsset.class,
+                (LoadedAssetsEvent<String, FertilizerReachAsset, DefaultAssetMap<String, FertilizerReachAsset>> ev) -> {
+                    FertilizerReachConfig.getInstance().mergePackLayer(AssetMergeAdapter.gate(
+                            FertilizerReachConfig.MOD_GATE_STORE, ev.getAssetMap(),
+                            s -> GateSpec.missingMod(s.requires())));
+                    FertilizerReachConfig.reloadOwner();
                 });
 
         // --- Pockets (Pattern A) - a small container each player has of their own that opens anywhere (Size,

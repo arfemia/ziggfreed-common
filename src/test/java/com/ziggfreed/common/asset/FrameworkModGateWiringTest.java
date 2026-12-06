@@ -47,6 +47,7 @@ import com.ziggfreed.common.track.pick.TrackPickConfig;
 import com.ziggfreed.common.track.source.TrackSourceConfig;
 import com.ziggfreed.common.ui.form.OwnerFormConfig;
 import com.ziggfreed.common.world.gather.GatherShapeConfig;
+import com.ziggfreed.common.world.growth.FertilizerReachConfig;
 import com.ziggfreed.common.world.pocket.PocketConfig;
 
 /**
@@ -118,6 +119,8 @@ class FrameworkModGateWiringTest {
         GATED.put("GatherShapeAsset",
                 new Gated("GatherShapes", "GatherShapeConfig", GatherShapeConfig.MOD_GATE_STORE));
         GATED.put("PocketAsset", new Gated("Pockets", "PocketConfig", PocketConfig.MOD_GATE_STORE));
+        GATED.put("FertilizerReachAsset",
+                new Gated("FertilizerReach", "FertilizerReachConfig", FertilizerReachConfig.MOD_GATE_STORE));
         GATED.put("ProcAsset", new Gated("Procs", "ProcConfig", ProcConfig.MOD_GATE_STORE));
         GATED.put("CounterAsset", new Gated("Counters", "CounterConfig", CounterConfig.MOD_GATE_STORE));
         GATED.put("HeldEffectAsset", new Gated("HeldEffects", "HeldEffectConfig", HeldEffectConfig.MOD_GATE_STORE));
@@ -178,6 +181,9 @@ class FrameworkModGateWiringTest {
                     "public static void reload()", "GateSpec.missingMod("),
             new OwnerReader("PocketAsset", "PocketConfig.reloadOwner();",
                     module("zc-world", "world", "pocket", "PocketConfig.java"),
+                    "public static void reloadOwner()", "GateSpec.missingMod("),
+            new OwnerReader("FertilizerReachAsset", "FertilizerReachConfig.reloadOwner();",
+                    module("zc-world", "world", "growth", "FertilizerReachConfig.java"),
                     "public static void reloadOwner()", "GateSpec.missingMod("),
             new OwnerReader("ProcAsset", "ProcOwnerLayers.reloadProcs();",
                     Path.of("zc-track", "src", "main", "java", "com", "ziggfreed", "common", "proc",
@@ -315,6 +321,7 @@ class FrameworkModGateWiringTest {
         assertEquals("Boosts", BoostConfig.getInstance().modGateStore());
         assertEquals("GatherShapes", GatherShapeConfig.getInstance().modGateStore());
         assertEquals("Pockets", PocketConfig.getInstance().modGateStore());
+        assertEquals("FertilizerReach", FertilizerReachConfig.getInstance().modGateStore());
         assertEquals("Procs", ProcConfig.getInstance().modGateStore());
         assertEquals("Counters", CounterConfig.getInstance().modGateStore());
         assertEquals("HeldEffects", HeldEffectConfig.getInstance().modGateStore());

@@ -18,12 +18,12 @@ import com.ziggfreed.common.util.SafeLog;
 
 /**
  * Wires the growth pieces at plugin {@code setup()}: the growth interaction Types ({@code ZigGrow}, {@code ZigPlant},
- * {@code ZigReplant}) before any asset decodes, the growth marks on the chunk sections before any world loads, the
- * moments they remember (a break, a harvest, a placement), the tree readings every vocabulary resolves, the owner
- * binding of {@code regrowth.json} the Regrowth screen writes, and the watch over the engine's farming blocks (a block
- * come ready, a grown tree's planter, a picker's regrowth), which a server without the farming module goes without. The
- * {@code Moment_Seed} reward kind registers with the library's loot vocabulary, and the regrowth store with the other
- * framework stores. Registration only; a failed Type registration rethrows (R700).
+ * {@code ZigReplant}, {@code ZigFertilize}) before any asset decodes, the growth marks on the chunk sections before any
+ * world loads, the moments they remember (a break, a harvest, a placement), the tree readings every vocabulary
+ * resolves, the owner bindings of {@code regrowth.json} and {@code fertilizer-reach.json} their screens write, and the
+ * watch over the engine's farming blocks (a block come ready, a grown tree's planter, a picker's regrowth), which a
+ * server without the farming module goes without. The {@code Moment_Seed} reward kind registers with the library's loot
+ * vocabulary, and the regrowth and fertilizer reach stores with the other framework stores. Registration only; a failed Type registration rethrows (R700).
  */
 public final class GrowthBootstrap {
 
@@ -38,6 +38,8 @@ public final class GrowthBootstrap {
                 ZigPlantInteraction.getCODEC());
         InteractionTypes.register(plugin, ZigReplantInteraction.TYPE_NAME, ZigReplantInteraction.class,
                 ZigReplantInteraction.getCODEC());
+        InteractionTypes.register(plugin, ZigFertilizeInteraction.TYPE_NAME, ZigFertilizeInteraction.class,
+                ZigFertilizeInteraction.getCODEC());
         GrowthMarks.register(plugin.getChunkStoreRegistry());
         TreeFactors.contribute();
         // The seeds and saplings are read off the game's items (and the saplings' tree prefabs): an item load or
@@ -48,6 +50,9 @@ public final class GrowthBootstrap {
                 (RemovedAssetsEvent<String, Item, DefaultAssetMap<String, Item>> ev) -> PlantSeeds.invalidate());
         OwnerFileBindings.register(OwnerFileBinding.keyedStore(RegrowthConfig.BINDING, RegrowthConfig::file,
                 RegrowthConfig.getInstance(), RegrowthAsset.CODEC, RegrowthConfig::reloadOwner));
+        OwnerFileBindings.register(OwnerFileBinding.keyedStore(FertilizerReachConfig.BINDING,
+                FertilizerReachConfig::file, FertilizerReachConfig.getInstance(), FertilizerReachAsset.CODEC,
+                FertilizerReachConfig::reloadOwner));
         try {
             plugin.getEntityStoreRegistry().registerSystem(new GrowthMoments.Broke());
             plugin.getEntityStoreRegistry().registerSystem(new GrowthMoments.Picked());

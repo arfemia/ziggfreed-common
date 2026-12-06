@@ -1,0 +1,22 @@
+{
+  "$Comment": "The game's own Fertilizer_Use (the fertilizer's use on tilled soil) with CommonLib's ZigFertilize step put after the game's FertilizeSoil: a player a Fertilizer Reach rule covers fertilizes every tilled block of that rule's square, each the game's own way and each asked of the one block check, for the one use the next step spends. A player no rule covers fertilizes the one block, as the game does. Keep it in step with the game's file.",
+  "Type": "FertilizeSoil",
+  "RefreshModifiers": [
+    "Fertilizer"
+  ],
+  "Next": {
+    "Type": "ZigFertilize",
+    "Next": {
+      "Type": "ModifyInventory",
+      "AdjustHeldItemDurability": -1,
+      "BrokenItem": "Empty",
+      "Next": {
+        "Type": "Simple",
+        "RunTime": 0.15,
+        "Effects": {
+          "ItemAnimationId": "Till"
+        }
+      }
+    }
+  }
+}

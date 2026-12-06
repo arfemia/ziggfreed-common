@@ -363,8 +363,8 @@ public final class GatherShapeAsset implements JsonAssetWithMap<String, DefaultA
                 .appendInherited(new KeyedCodec<>("Regrow", Regrow.CODEC, false),
                         (o, v) -> o.regrow = v, o -> o.regrow, (o, p) -> o.regrow = p.regrow)
                 .documentation("An Area walk that cuts a column down whose highest block was of these families "
-                        + "leaves the column's new top as that same block, for a player meeting its own "
-                        + "Requires.").add()
+                        + "leaves the column's new top as that same block, and moves a grass tuft or flower that "
+                        + "stood on it down onto it, for a player meeting its own Requires.").add()
                 .build();
 
         public Shape() {
