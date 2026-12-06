@@ -19,10 +19,10 @@ import com.hypixel.hytale.server.core.modules.entitystats.asset.EntityStatType;
 import com.ziggfreed.common.asset.EditorSchema;
 
 /**
- * A family of effects a condition or an effect stat names as one (Burning, Poisoned, Slowed, Controlled): the FILE
+ * A family of effects a condition or an effect stat names as one (Burning, Poisoned, Slowed, Hindered): the FILE
  * NAME is the family's id. An effect joins a family through its own native {@code Tags} ({@value #TAG}, R751), so a
  * mod's own effect opts in from its own file; {@code Effects} lists the game's own, which no other file can tag, and
- * {@code Includes} folds whole families in (Controlled is Slowed, Rooted, Frozen and Withered).
+ * {@code Includes} folds whole families in (Hindered is Slowed, Rooted, Frozen and Withered).
  *
  * <pre>{@code
  * // Server/ZiggfreedCommon/EffectFamilies/Burning.json
@@ -30,6 +30,9 @@ import com.ziggfreed.common.asset.EditorSchema;
  * // a mod's own effect, in its own file
  * "Tags": { "ZigEffectFamily": [ "Burning" ] }
  * }</pre>
+ *
+ * <p>A family's {@code Control} names the kind of crowd control its effects are ({@link ControlKind}), the kind a
+ * foe's rules ({@link BossRules}) read off an effect a control puts on.
  *
  * <p>The library ships the families its own stats read; the owner layer is
  * {@code mods/ziggfreedcommon/}{@value EffectFamilyConfig#OWNER_FILE}.
@@ -48,6 +51,7 @@ public final class EffectFamilyAsset implements JsonAssetWithMap<String, Default
     @Nullable protected String[] effects;
     @Nullable protected String[] includes;
     @Nullable protected Duration duration;
+    @Nullable protected String control;
 
     public static final AssetBuilderCodec<String, EffectFamilyAsset> CODEC = AssetBuilderCodec.builder(
                     EffectFamilyAsset.class,
@@ -65,12 +69,20 @@ public final class EffectFamilyAsset implements JsonAssetWithMap<String, Default
                     + "server does not have counts nothing. Under Parent this list replaces the parent's whole.").add()
             .appendInherited(new KeyedCodec<>("Includes", Codec.STRING_ARRAY, false),
                     (a, v) -> a.includes = v, a -> a.includes, (a, p) -> a.includes = p.includes)
-            .documentation("Other families whose every effect is in this one too (Controlled includes Slowed and "
+            .documentation("Other families whose every effect is in this one too (Hindered includes Slowed and "
                     + "Rooted). A family naming itself, or a loop, counts each member once.").add()
             .appendInherited(new KeyedCodec<>("Duration", Duration.CODEC, false),
                     (a, v) -> a.duration = v, a -> a.duration, (a, p) -> a.duration = p.duration)
             .documentation("Stats that change how long an effect of this family lasts as it lands: one of whoever "
                     + "put it on, one of whoever carries it. Neither when unauthored.").add()
+            .appendInherited(new KeyedCodec<>("Control", Codec.STRING, false),
+                    (a, v) -> a.control = v, a -> a.control, (a, p) -> a.control = p.control)
+            .metadata(EditorSchema.assetRef(ControlKindAsset.class))
+            .documentation("The kind of crowd control every effect of this family is (a ControlKinds file: the "
+                    + "library's Stun, Hold, Slow and the rest, or a pack's own), the name a boss's rules use "
+                    + "(ZigControlLands and ZigControlShrugs tags) and the row its landing follows: Stunned and "
+                    + "Frozen are Stun, Rooted is Hold, Slowed is Slow. A family of mixed kinds (Control, Hindered) "
+                    + "names none. None when unauthored.").add()
             .build();
 
     public EffectFamilyAsset() {
@@ -109,10 +121,23 @@ public final class EffectFamilyAsset implements JsonAssetWithMap<String, Default
         return duration;
     }
 
+    /** The kind of control its effects are, or null when unauthored or naming no kind. */
+    @Nullable
+    public ControlKind control() {
+        return ControlKind.parse(control);
+    }
+
+    /** The {@code Control} as written, or null. */
+    @Nullable
+    public String rawControl() {
+        return control;
+    }
+
     /**
      * The Duration group: how long an effect of the family lasts as it lands. {@code AddedBy} is a stat of whoever put
      * the effect on (its owner), in seconds added; {@code CutBy} a stat of whoever carries it, in percent taken off,
-     * held to {@code CutCap} so no stat makes anyone immune.
+     * and {@code CutSecondsBy} one in seconds taken off, both together held to {@code CutCap} so no stat makes anyone
+     * immune.
      */
     public static final class Duration {
 
@@ -121,6 +146,7 @@ public final class EffectFamilyAsset implements JsonAssetWithMap<String, Default
 
         @Nullable protected String addedBy;
         @Nullable protected String cutBy;
+        @Nullable protected String cutSecondsBy;
         @Nullable protected Double cutCap;
 
         public static final BuilderCodec<Duration> CODEC = BuilderCodec.builder(Duration.class, Duration::new)
@@ -134,11 +160,17 @@ public final class EffectFamilyAsset implements JsonAssetWithMap<String, Default
                 .metadata(EditorSchema.assetRef(EntityStatType.class))
                 .documentation("A stat of whoever carries the effect: each point takes a percent off it as it lands "
                         + "(EffectTaken_Control). None when unauthored.").add()
+                .appendInherited(new KeyedCodec<>("CutSecondsBy", Codec.STRING, false),
+                        (o, v) -> o.cutSecondsBy = v, o -> o.cutSecondsBy, (o, p) -> o.cutSecondsBy = p.cutSecondsBy)
+                .metadata(EditorSchema.assetRef(EntityStatType.class))
+                .documentation("A stat of whoever carries the effect: each point takes a second off it as it lands "
+                        + "(EffectTakenSeconds_Stunned), before any CutBy percent, the two together never past "
+                        + "CutCap of its length. None when unauthored.").add()
                 .appendInherited(new KeyedCodec<>("CutCap", Codec.DOUBLE, false),
                         (o, v) -> o.cutCap = v, o -> o.cutCap, (o, p) -> o.cutCap = p.cutCap)
                 .metadata(EditorSchema.defaultValue(DEFAULT_CUT_CAP))
-                .documentation("The most CutBy takes off, in percent, so no stat makes anyone immune. 80 when "
-                        + "unauthored.").add()
+                .documentation("The most CutBy and CutSecondsBy take off together, in percent of the length, so no "
+                        + "stat makes anyone immune. 80 when unauthored.").add()
                 .build();
 
         public Duration() {
@@ -154,6 +186,12 @@ public final class EffectFamilyAsset implements JsonAssetWithMap<String, Default
         @Nullable
         public String cutBy() {
             return cutBy == null || cutBy.isBlank() ? null : cutBy.trim();
+        }
+
+        /** The carrier's stat that cuts seconds, or null. */
+        @Nullable
+        public String cutSecondsBy() {
+            return cutSecondsBy == null || cutSecondsBy.isBlank() ? null : cutSecondsBy.trim();
         }
 
         /** The cap in percent, held to [0, 99]. */

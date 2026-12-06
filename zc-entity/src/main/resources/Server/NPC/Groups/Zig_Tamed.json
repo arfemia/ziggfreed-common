@@ -1,0 +1,6 @@
+{
+  "$Comment": "The tamed animals: every role the game turns an animal into once a player tames it (its Tamed_ roles). An aura, a proc's Area, a coming hit or an order that reaches tamed creatures (Tamed in a held effect's Reach, a proc's Area, Ally or Lead) reads this group, beside every creature a mod names a player owner for, and the library records who tamed an animal that turns into one of these roles. A pack that tames creatures of its own ships a file of this same id listing Tamed_* and its own roles under IncludeRoles.",
+  "IncludeRoles": [
+    "Tamed_*"
+  ]
+}

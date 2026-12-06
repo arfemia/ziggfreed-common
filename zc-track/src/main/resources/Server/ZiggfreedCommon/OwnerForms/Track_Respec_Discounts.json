@@ -1,0 +1,18 @@
+{
+  "$Comment": "The in-game screen for the picks that make a respec cheaper, on the owner menu (/zigadmin): one row per pick writing a RespecDiscount (a pick a shop sells as a convenience, and the skeleton a generator writes a family of them under), each opening its switch and how many percent less a respec of its own track costs while a player owns it, saved straight into mods/ziggfreedcommon/track-picks.json under that pick's id, beside the value it has without your file. A percent set on a skeleton reaches every pick a generator writes under it. A pick whose Requires asks for a switched-off feature or a missing mod is left off the list. Every word is a key of ziggfreedcommon.track.lang. Retune this screen (its place on the menu, a bound) in mods/ziggfreedcommon/owner-forms.json under the id Track_Respec_Discounts.",
+  "Title": "ziggfreedcommon.track.form.respecdiscounts.title",
+  "Description": "ziggfreedcommon.track.form.respecdiscounts.desc",
+  "Icon": "Ingredient_Life_Essence",
+  "Section": "ziggfreedcommon",
+  "Order": 93,
+  "File": "ziggfreedcommon/track-picks.json",
+  "Entries": { "Having": "RespecDiscount", "Gate": "Requires", "Name": "Text.TitleKey" },
+  "Sections": [
+    {
+      "Fields": [
+        { "Path": "Enabled", "Kind": "Switch", "Label": "ziggfreedcommon.track.form.pickprices.enabled", "Hint": "ziggfreedcommon.track.form.pickprices.enabled.hint" },
+        { "Path": "RespecDiscount", "Kind": "Whole", "Label": "ziggfreedcommon.track.form.respecdiscounts.percent", "Hint": "ziggfreedcommon.track.form.respecdiscounts.percent.hint", "Min": 0, "Max": 100 }
+      ]
+    }
+  ]
+}

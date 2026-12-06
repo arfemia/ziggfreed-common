@@ -8,6 +8,7 @@ import javax.annotation.Nullable;
 
 import com.hypixel.hytale.server.core.Message;
 import com.ziggfreed.common.feedback.moment.FeedbackEngine;
+import com.ziggfreed.common.i18n.ContentArgs;
 import com.ziggfreed.common.i18n.ContentKeys;
 import com.ziggfreed.common.i18n.Msg;
 import com.ziggfreed.common.i18n.NativeNames;
@@ -19,7 +20,8 @@ import com.ziggfreed.common.util.SafeLog;
  * What a title is CALLED and where it sits around a player's name: the readings every title
  * surface shares, so the picker, a menu row, the reward chip and the unlock notice cannot disagree.
  *
- * <p><b>The name ladder.</b> The title's {@code Text.TitleKey}, else {@code title.<id>.name} from
+ * <p><b>The name ladder.</b> The title's {@code Text.TitleKey} (its slots filled from {@code Text.TextArgs.Title},
+ * zc-core's {@link ContentArgs}, so a family of titles names itself with one key), else {@code title.<id>.name} from
  * whichever loaded lang file ships it ({@link ContentKeys}, namespace-agnostic), else its typed
  * {@code Text.DisplayName}, else the id spelled out ({@code example_title} as "Example Title"), a
  * traceable fallback rather than a raw key at a player.
@@ -78,16 +80,26 @@ public final class TitleText {
     /** What the title is called, as a client-resolved {@link Message}, by the ladder above. */
     @Nonnull
     public static Message nameOf(@Nonnull String titleId, @Nullable TitleAsset title) {
-        ContentTextAsset text = title == null ? null : title.text();
-        String key = ContentKeys.pick(text == null ? null : text.getTitleKey(), nameKey(titleId));
+        return named(title == null ? null : title.text(), nameKey(titleId), titleId);
+    }
+
+    /**
+     * The one name ladder of what stands beside a name (a title, a mark): {@code text}'s {@code TitleKey} with its
+     * slots filled, else {@code conventionKey} from any loaded lang file, else its typed {@code DisplayName}, else
+     * {@code id} spelled out.
+     */
+    @Nonnull
+    static Message named(@Nullable ContentTextAsset text, @Nonnull String conventionKey, @Nonnull String id) {
+        String key = ContentKeys.pick(text == null ? null : text.getTitleKey(), conventionKey);
         if (key != null) {
-            return ContentKeys.tr(key);
+            return text == null || text.titleArgs().isEmpty() ? ContentKeys.tr(key)
+                    : ContentKeys.tr(key, ContentArgs.expand(text.titleArgs(), null));
         }
         String typed = text == null ? null : text.getDisplayName();
         if (typed != null && !typed.isBlank()) {
             return Msg.raw(typed.trim());
         }
-        return Msg.raw(NativeNames.prettify(lower(titleId)));
+        return Msg.raw(NativeNames.prettify(lower(id)));
     }
 
     /** How the title was earned, reading its folded file; null when nothing describes it. */
@@ -99,9 +111,18 @@ public final class TitleText {
     /** How the title was earned: {@code Text.FlavorKey}, else {@code title.<id>.flavor}, else null. */
     @Nullable
     public static Message flavorOf(@Nonnull String titleId, @Nullable TitleAsset title) {
-        ContentTextAsset text = title == null ? null : title.text();
-        String key = ContentKeys.pick(text == null ? null : text.getFlavorKey(), flavorKey(titleId));
-        return key == null ? null : ContentKeys.tr(key);
+        return described(title == null ? null : title.text(), flavorKey(titleId));
+    }
+
+    /** The one line ladder: {@code text}'s {@code FlavorKey} with its slots filled, else {@code conventionKey}; or null. */
+    @Nullable
+    static Message described(@Nullable ContentTextAsset text, @Nonnull String conventionKey) {
+        String key = ContentKeys.pick(text == null ? null : text.getFlavorKey(), conventionKey);
+        if (key == null) {
+            return null;
+        }
+        return text == null || text.flavorArgs().isEmpty() ? ContentKeys.tr(key)
+                : ContentKeys.tr(key, ContentArgs.expand(text.flavorArgs(), null));
     }
 
     /**

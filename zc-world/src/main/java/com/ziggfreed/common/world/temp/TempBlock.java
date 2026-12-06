@@ -20,7 +20,15 @@ import com.hypixel.hytale.codec.builder.BuilderCodec;
  *   <li>{@code Placer} - the uuid string of the player it was placed for, carried for a reader.</li>
  *   <li>{@code X}, {@code Y}, {@code Z} - the block's world cell, so the crumble sweep reads where it stands off
  *       the record alone.</li>
+ *   <li>{@code Swapped} - true for a swap ({@link BlockSwaps}): the cell held something before (a fluid, or a block
+ *       of a family), which comes back when the time is up instead of air. Absent for a block put into air.</li>
+ *   <li>{@code Restore}, {@code RestoreRotation} - for a swap, the block the cell held and its rotation (absent: air,
+ *       as under a fluid).</li>
+ *   <li>{@code RestoreFluid}, {@code RestoreFluidLevel} - for a swap, the fluid the cell held and its level (absent:
+ *       none).</li>
  * </ul>
+ *
+ * <p>Saved with the chunk, so its leaves are append-only: a new fact is a new leaf.
  */
 public final class TempBlock {
 
@@ -30,6 +38,11 @@ public final class TempBlock {
     @Nullable protected Integer x;
     @Nullable protected Integer y;
     @Nullable protected Integer z;
+    @Nullable protected Boolean swapped;
+    @Nullable protected String restore;
+    @Nullable protected Integer restoreRotation;
+    @Nullable protected String restoreFluid;
+    @Nullable protected Integer restoreFluidLevel;
 
     public static final BuilderCodec<TempBlock> CODEC = BuilderCodec.builder(TempBlock.class, TempBlock::new)
             .append(new KeyedCodec<>("Block", Codec.STRING, false),
@@ -56,6 +69,26 @@ public final class TempBlock {
                     (r, v) -> r.z = v, r -> r.z)
             .documentation("The block's world Z.")
             .add()
+            .append(new KeyedCodec<>("Swapped", Codec.BOOLEAN, false),
+                    (r, v) -> r.swapped = v, r -> r.swapped)
+            .documentation("True for a swap: what the cell held before comes back when the time is up.")
+            .add()
+            .append(new KeyedCodec<>("Restore", Codec.STRING, false),
+                    (r, v) -> r.restore = v, r -> r.restore)
+            .documentation("For a swap, the block type key the cell held; absent for air.")
+            .add()
+            .append(new KeyedCodec<>("RestoreRotation", Codec.INTEGER, false),
+                    (r, v) -> r.restoreRotation = v, r -> r.restoreRotation)
+            .documentation("For a swap, the rotation index of the block the cell held.")
+            .add()
+            .append(new KeyedCodec<>("RestoreFluid", Codec.STRING, false),
+                    (r, v) -> r.restoreFluid = v, r -> r.restoreFluid)
+            .documentation("For a swap, the fluid id the cell held; absent for none.")
+            .add()
+            .append(new KeyedCodec<>("RestoreFluidLevel", Codec.INTEGER, false),
+                    (r, v) -> r.restoreFluidLevel = v, r -> r.restoreFluidLevel)
+            .documentation("For a swap, the level of the fluid the cell held.")
+            .add()
             .build();
 
     public TempBlock() {
@@ -72,6 +105,57 @@ public final class TempBlock {
         this.x = x;
         this.y = y;
         this.z = z;
+    }
+
+    /**
+     * Record a swap at the world cell: {@code block} put in for {@code placer}, crumbling at {@code expiresAt}, the
+     * cell's {@code restore} block (null: air) at {@code restoreRotation} and its {@code restoreFluid} (null: none) at
+     * {@code restoreFluidLevel} put back then; the caller marks the section dirty.
+     */
+    void setSwap(@Nonnull String block, long expiresAt, @Nullable String placer, int x, int y, int z,
+            @Nullable String restore, int restoreRotation, @Nullable String restoreFluid, int restoreFluidLevel) {
+        set(block, expiresAt, placer, x, y, z);
+        this.swapped = Boolean.TRUE;
+        this.restore = restore;
+        this.restoreRotation = restore != null ? restoreRotation : null;
+        this.restoreFluid = restoreFluid;
+        this.restoreFluidLevel = restoreFluid != null ? restoreFluidLevel : null;
+    }
+
+    /** Push the crumble time out to {@code expiresAt} when that is later; the caller marks the section dirty. */
+    boolean extendTo(long expiresAt) {
+        if (expiresAt <= getExpiresAt()) {
+            return false;
+        }
+        this.expiresAt = expiresAt;
+        return true;
+    }
+
+    /** Is this a swap, whose cell's old content comes back instead of air? */
+    public boolean isSwap() {
+        return Boolean.TRUE.equals(swapped);
+    }
+
+    /** For a swap, the block the cell held; null for air (or a plain placement). */
+    @Nullable
+    public String getRestore() {
+        return restore == null || restore.isBlank() ? null : restore;
+    }
+
+    /** For a swap, the rotation index of the block the cell held; 0 when unrecorded. */
+    public int getRestoreRotation() {
+        return restoreRotation != null ? restoreRotation : 0;
+    }
+
+    /** For a swap, the fluid the cell held; null for none. */
+    @Nullable
+    public String getRestoreFluid() {
+        return restoreFluid == null || restoreFluid.isBlank() ? null : restoreFluid;
+    }
+
+    /** For a swap, the level of the fluid the cell held; 0 when unrecorded. */
+    public int getRestoreFluidLevel() {
+        return restoreFluidLevel != null ? restoreFluidLevel : 0;
     }
 
     /** Whether the record names its cell (a record written by this class always does). */

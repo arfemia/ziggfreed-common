@@ -6,6 +6,7 @@ import com.hypixel.hytale.assetstore.event.LoadedAssetsEvent;
 import com.hypixel.hytale.assetstore.event.RemovedAssetsEvent;
 import com.hypixel.hytale.assetstore.map.DefaultAssetMap;
 import com.hypixel.hytale.assetstore.map.IndexedLookupTableAssetMap;
+import com.hypixel.hytale.builtin.adventure.reputation.assets.ReputationGroup;
 import com.hypixel.hytale.server.core.asset.type.entityeffect.config.EntityEffect;
 import com.hypixel.hytale.server.core.asset.type.item.config.CraftingRecipe;
 import com.hypixel.hytale.server.core.asset.type.item.config.Item;
@@ -17,6 +18,12 @@ import com.ziggfreed.common.camera.CameraSequenceAsset;
 import com.ziggfreed.common.damage.HitTags;
 import com.ziggfreed.common.damage.weakspot.WeakSpotSettingsAsset;
 import com.ziggfreed.common.damage.weakspot.WeakSpotSettingsConfig;
+import com.ziggfreed.common.effect.ground.GroundZoneAsset;
+import com.ziggfreed.common.effect.ground.GroundZoneConfig;
+import com.ziggfreed.common.objectives.duel.DuelAsset;
+import com.ziggfreed.common.objectives.duel.DuelConfig;
+import com.ziggfreed.common.objectives.held.HeldUnlockAsset;
+import com.ziggfreed.common.objectives.held.HeldUnlockConfig;
 import com.ziggfreed.common.proc.CounterAsset;
 import com.ziggfreed.common.proc.CounterConfig;
 import com.ziggfreed.common.proc.HeldEffectAsset;
@@ -24,8 +31,14 @@ import com.ziggfreed.common.proc.HeldEffectConfig;
 import com.ziggfreed.common.proc.ProcAsset;
 import com.ziggfreed.common.proc.ProcConfig;
 import com.ziggfreed.common.proc.ProcOwnerLayers;
+import com.ziggfreed.common.proc.SenseAsset;
+import com.ziggfreed.common.proc.SenseConfig;
 import com.ziggfreed.common.stats.condition.ConditionalStatAsset;
 import com.ziggfreed.common.stats.condition.ConditionalStatConfig;
+import com.ziggfreed.common.stats.condition.ControlKindAsset;
+import com.ziggfreed.common.stats.condition.ControlKindConfig;
+import com.ziggfreed.common.stats.condition.ControlSettingsAsset;
+import com.ziggfreed.common.stats.condition.ControlSettingsConfig;
 import com.ziggfreed.common.stats.condition.EffectFamilyAsset;
 import com.ziggfreed.common.stats.condition.EffectFamilyConfig;
 import com.ziggfreed.common.dialogue.style.DialogueOptionThemeConfig;
@@ -41,6 +54,8 @@ import com.ziggfreed.common.encounter.asset.EncounterParticipationAsset;
 import com.ziggfreed.common.encounter.asset.EncounterParticipationConfig;
 import com.ziggfreed.common.encounter.asset.EncounterRuleAsset;
 import com.ziggfreed.common.encounter.asset.EncounterRuleConfig;
+import com.ziggfreed.common.encounter.power.PlayerPowerAsset;
+import com.ziggfreed.common.encounter.power.PlayerPowerConfig;
 import com.ziggfreed.common.factor.DerivedFactorAsset;
 import com.ziggfreed.common.factor.DerivedFactorConfig;
 import com.ziggfreed.common.instance.arena.ArenaDefinitionAsset;
@@ -55,8 +70,13 @@ import com.ziggfreed.common.instance.dungeon.layout.asset.DungeonLayoutAsset;
 import com.ziggfreed.common.instance.dungeon.layout.asset.DungeonLayoutConfig;
 import com.ziggfreed.common.instance.dungeon.layout.asset.DungeonRoomAsset;
 import com.ziggfreed.common.instance.dungeon.layout.asset.DungeonRoomConfig;
+import com.ziggfreed.common.instance.dungeon.omen.DungeonOmenAsset;
+import com.ziggfreed.common.instance.dungeon.omen.DungeonOmenConfig;
 import com.ziggfreed.common.instance.effect.BandedEffectAsset;
 import com.ziggfreed.common.instance.effect.BandedEffectConfig;
+import com.ziggfreed.common.instance.hub.HubDistrictAsset;
+import com.ziggfreed.common.instance.hub.HubDistrictConfig;
+import com.ziggfreed.common.instance.hub.HubDistrictOwnerLayers;
 import com.ziggfreed.common.instance.leaderboard.LeaderboardLayoutAsset;
 import com.ziggfreed.common.instance.leaderboard.LeaderboardLayoutConfig;
 import com.ziggfreed.common.instance.leaderboard.statboard.RecordGroupAsset;
@@ -72,6 +92,7 @@ import com.ziggfreed.common.instance.preset.InstancePresetAsset;
 import com.ziggfreed.common.instance.preset.InstancePresetConfig;
 import com.ziggfreed.common.loot.LootableAsset;
 import com.ziggfreed.common.loot.LootableConfig;
+import com.ziggfreed.common.loot.LootableOwnerLayers;
 import com.ziggfreed.common.loot.reward.RewardKindAsset;
 import com.ziggfreed.common.loot.reward.RewardKindConfig;
 import com.ziggfreed.common.loot.reward.RewardKindFold;
@@ -81,6 +102,7 @@ import com.ziggfreed.common.instance.reward.DropRarityConfig;
 import com.ziggfreed.common.instance.reward.DropRarityOwnerLayers;
 import com.ziggfreed.common.loot.stamp.RollPoolAsset;
 import com.ziggfreed.common.loot.stamp.RollPoolConfig;
+import com.ziggfreed.common.loot.stamp.RollPoolOwnerLayers;
 import com.ziggfreed.common.loot.stamp.StatDisplayAsset;
 import com.ziggfreed.common.loot.stamp.StatDisplayConfig;
 import com.ziggfreed.common.loot.trigger.BonusRowAsset;
@@ -93,11 +115,18 @@ import com.ziggfreed.common.npc.placement.asset.NpcPlacementConfig;
 import com.ziggfreed.common.npc.placement.asset.NpcPlacementOverrides;
 import com.ziggfreed.common.objectives.hud.TrackedQuestHuds;
 import com.ziggfreed.common.party.PartySettingsAsset;
+import com.ziggfreed.common.party.PartySettingsAssets;
 import com.ziggfreed.common.party.PartySettingsConfig;
+import com.ziggfreed.common.party.PartySettingsOwnerLayers;
+import com.ziggfreed.common.party.board.PartyBoardAsset;
+import com.ziggfreed.common.party.board.PartyBoardConfig;
+import com.ziggfreed.common.party.board.PartyNoteAsset;
+import com.ziggfreed.common.party.board.PartyNoteConfig;
 import com.ziggfreed.common.board.asset.BoardAsset;
 import com.ziggfreed.common.board.asset.BoardAssetStore;
 import com.ziggfreed.common.board.asset.BoardConfig;
 import com.ziggfreed.common.board.asset.BountyAsset;
+import com.ziggfreed.common.board.asset.BountyOwnerLayer;
 import com.ziggfreed.common.calendar.CalendarContent;
 import com.ziggfreed.common.calendar.asset.CalendarEventAsset;
 import com.ziggfreed.common.calendar.asset.CalendarSpawnAsset;
@@ -115,6 +144,7 @@ import com.ziggfreed.common.shop.asset.ShopPoolConfig;
 import com.ziggfreed.common.achievement.asset.AchievementAsset;
 import com.ziggfreed.common.achievement.asset.AchievementAssetStore;
 import com.ziggfreed.common.achievement.asset.AchievementCategoryAsset;
+import com.ziggfreed.common.achievement.asset.AchievementGeneratorAsset;
 import com.ziggfreed.common.achievement.asset.AchievementCategoryConfig;
 import com.ziggfreed.common.achievement.asset.AchievementMilestoneAsset;
 import com.ziggfreed.common.achievement.asset.AchievementMilestoneConfig;
@@ -130,9 +160,19 @@ import com.ziggfreed.common.objectives.indicator.QuestIndicatorAsset;
 import com.ziggfreed.common.objectives.indicator.QuestIndicatorConfig;
 import com.ziggfreed.common.objectives.indicator.QuestIndicatorOwnerLayers;
 import com.ziggfreed.common.objectives.runtime.ProgressionDefaults;
+import com.ziggfreed.common.objectives.settings.ProgressionSettingsAsset;
+import com.ziggfreed.common.objectives.settings.ProgressionSettingsConfig;
+import com.ziggfreed.common.objectives.settings.ProgressionSettingsOwnerLayers;
+import com.ziggfreed.common.objectives.title.MarkAsset;
+import com.ziggfreed.common.objectives.title.MarkConfig;
+import com.ziggfreed.common.objectives.title.MarkOwnerLayers;
 import com.ziggfreed.common.objectives.title.TitleAsset;
 import com.ziggfreed.common.objectives.title.TitleConfig;
+import com.ziggfreed.common.objectives.title.TitleGeneratorAsset;
 import com.ziggfreed.common.objectives.title.TitleOwnerLayers;
+import com.ziggfreed.common.progress.asset.GeneratorRowAsset;
+import com.ziggfreed.common.progress.asset.GeneratorRowConfig;
+import com.ziggfreed.common.progress.asset.GeneratorRows;
 import com.ziggfreed.common.progress.asset.ObjectiveKindAsset;
 import com.ziggfreed.common.progress.asset.ObjectiveKindConfig;
 import com.ziggfreed.common.progress.asset.ObjectiveKindFold;
@@ -179,10 +219,28 @@ import com.ziggfreed.common.track.pick.PickOptionConfig;
 import com.ziggfreed.common.track.pick.TrackPickAsset;
 import com.ziggfreed.common.track.pick.TrackPickConfig;
 import com.ziggfreed.common.track.pick.TrackPickGeneratorAsset;
+import com.ziggfreed.common.track.pick.TrackPickGenerators;
 import com.ziggfreed.common.track.pick.TrackPickOwnerLayers;
+import com.ziggfreed.common.track.pick.TrackPickRespecAsset;
+import com.ziggfreed.common.track.pick.TrackPickRespecConfig;
+import com.ziggfreed.common.track.gain.TrackSettingsAsset;
+import com.ziggfreed.common.track.price.TrackPriceAsset;
+import com.ziggfreed.common.track.price.TrackPriceConfig;
+import com.ziggfreed.common.track.price.TrackPriceOwnerLayers;
+import com.ziggfreed.common.track.source.DiminishKeyAsset;
+import com.ziggfreed.common.track.source.DiminishKeyConfig;
+import com.ziggfreed.common.pack.PackFloorAsset;
+import com.ziggfreed.common.pack.PackFloorConfig;
+import com.ziggfreed.common.track.fusion.FusionAsset;
+import com.ziggfreed.common.track.fusion.FusionConfig;
+import com.ziggfreed.common.track.stance.TrackStanceAsset;
+import com.ziggfreed.common.track.stance.TrackStanceConfig;
 import com.ziggfreed.common.track.source.TrackSourceAsset;
 import com.ziggfreed.common.track.source.TrackSourceConfig;
+import com.ziggfreed.common.track.source.TrackSourceGeneratorAsset;
 import com.ziggfreed.common.track.source.TrackSourceOwnerLayers;
+import com.ziggfreed.common.pvp.PvpRuleAsset;
+import com.ziggfreed.common.pvp.PvpRuleConfig;
 import com.ziggfreed.common.track.world.TrackWorldRuleAsset;
 import com.ziggfreed.common.track.world.TrackWorldRuleConfig;
 import com.ziggfreed.common.ui.hud.panel.HudOwnerLayers;
@@ -193,9 +251,15 @@ import com.ziggfreed.common.ui.hud.panel.HudRowAsset;
 import com.ziggfreed.common.ui.hud.panel.HudRowConfig;
 import com.ziggfreed.common.ui.hud.panel.HudSpotAsset;
 import com.ziggfreed.common.ui.hud.panel.HudSpotConfig;
+import com.ziggfreed.common.ui.hud.statbar.StatBarAsset;
+import com.ziggfreed.common.ui.hud.statbar.StatBarConfig;
+import com.ziggfreed.common.ui.hud.statbar.StatBarOwnerLayers;
 import com.ziggfreed.common.ui.hud.card.HudCardAsset;
 import com.ziggfreed.common.ui.hud.card.HudCardConfig;
 import com.ziggfreed.common.ui.hud.card.HudCardOwnerLayers;
+import com.ziggfreed.common.ui.form.OwnerFormAsset;
+import com.ziggfreed.common.ui.form.OwnerFormConfig;
+import com.ziggfreed.common.ui.form.OwnerFormOwnerLayers;
 import com.ziggfreed.common.util.SafeLog;
 import com.ziggfreed.common.world.WeightedPrefabPlacementAsset;
 import com.ziggfreed.common.world.WeightedPrefabPlacementConfig;
@@ -204,9 +268,17 @@ import com.ziggfreed.common.world.gather.BlockFamilyConfig;
 import com.ziggfreed.common.world.gather.BlockFamilyOwnerLayers;
 import com.ziggfreed.common.world.gather.GatherRulesAsset;
 import com.ziggfreed.common.world.gather.GatherRulesConfig;
+import com.ziggfreed.common.world.building.BuildRuleAsset;
+import com.ziggfreed.common.world.building.BuildRuleConfig;
 import com.ziggfreed.common.world.gather.GatherShapeAsset;
 import com.ziggfreed.common.world.gather.GatherShapeConfig;
 import com.ziggfreed.common.world.gather.GatherShapeOwnerLayers;
+import com.ziggfreed.common.world.growth.RegrowthAsset;
+import com.ziggfreed.common.world.growth.RegrowthConfig;
+import com.ziggfreed.common.world.guide.GuideSettingsAsset;
+import com.ziggfreed.common.world.guide.GuideSettingsConfig;
+import com.ziggfreed.common.world.pocket.PocketAsset;
+import com.ziggfreed.common.world.pocket.PocketConfig;
 import com.ziggfreed.common.worldmap.GatewayAsset;
 import com.ziggfreed.common.worldmap.GatewayConfig;
 import com.ziggfreed.common.worldmap.PortalGateways;
@@ -311,18 +383,22 @@ public final class FrameworkAssetRegistrar {
                 new DefaultAssetMap<String, LootableAsset>(), LootableAsset.TYPE_ROOT,
                 LootableAsset::getId, LootableAsset.CODEC, null);
         plugin.getEventRegistry().register(LoadedAssetsEvent.class, LootableAsset.class,
-                (LoadedAssetsEvent<String, LootableAsset, DefaultAssetMap<String, LootableAsset>> ev) ->
-                        LootableConfig.getInstance().mergePackLayer(AssetMergeAdapter.gate(
-                                LootableConfig.MOD_GATE_STORE, ev.getAssetMap(),
-                                t -> GateSpec.missingMod(t.requires()))));
+                (LoadedAssetsEvent<String, LootableAsset, DefaultAssetMap<String, LootableAsset>> ev) -> {
+                    LootableConfig.getInstance().mergePackLayer(AssetMergeAdapter.gate(
+                            LootableConfig.MOD_GATE_STORE, ev.getAssetMap(),
+                            t -> GateSpec.missingMod(t.requires())));
+                    LootableOwnerLayers.reload();
+                });
 
         // --- Roll pools (Pattern A) - named, reusable stat-roll tables a stamp draws from. ---
         AssetStoreRegistrar.registerStore(RollPoolAsset.class,
                 new DefaultAssetMap<String, RollPoolAsset>(), RollPoolAsset.TYPE_ROOT,
                 RollPoolAsset::getId, RollPoolAsset.CODEC, null);
         plugin.getEventRegistry().register(LoadedAssetsEvent.class, RollPoolAsset.class,
-                (LoadedAssetsEvent<String, RollPoolAsset, DefaultAssetMap<String, RollPoolAsset>> ev) ->
-                        RollPoolConfig.getInstance().mergePackLayer(AssetMergeAdapter.layer(ev.getAssetMap())));
+                (LoadedAssetsEvent<String, RollPoolAsset, DefaultAssetMap<String, RollPoolAsset>> ev) -> {
+                    RollPoolConfig.getInstance().mergePackLayer(AssetMergeAdapter.layer(ev.getAssetMap()));
+                    RollPoolOwnerLayers.reload();
+                });
 
         // --- Drop rarities (Pattern A) - the rarity bands a reward reads as from its drop's chance, one
         //     file per item quality id with its AtMostPercent; zc-loot ships the five vanilla qualities
@@ -467,6 +543,21 @@ public final class FrameworkAssetRegistrar {
                     GatherShapeOwnerLayers.reload();
                 });
 
+        // --- Building rules (Pattern A) - what a player's placements do beyond the one block for a player who meets
+        //     a rule's Requires (a shape, crumbling, mirrors, air placing, blueprints, a measure, a turn, a guard, a
+        //     mark), every further block through the engine's own place path from the bag. The library ships the
+        //     scaffold's crumbling. Owner layer mods/ziggfreedcommon/build-rules.json, re-read whenever this store
+        //     loads. A top-level Requires follows the mod gate. ---
+        AssetStoreRegistrar.registerStore(BuildRuleAsset.class,
+                new DefaultAssetMap<String, BuildRuleAsset>(), BuildRuleAsset.TYPE_ROOT,
+                BuildRuleAsset::getId, BuildRuleAsset.CODEC, null);
+        plugin.getEventRegistry().register(LoadedAssetsEvent.class, BuildRuleAsset.class,
+                (LoadedAssetsEvent<String, BuildRuleAsset, DefaultAssetMap<String, BuildRuleAsset>> ev) -> {
+                    BuildRuleConfig.getInstance().mergePackLayer(AssetMergeAdapter.gate(BuildRuleConfig.MOD_GATE_STORE,
+                            ev.getAssetMap(), r -> GateSpec.missingMod(r.requires())));
+                    BuildRuleConfig.reloadOwner();
+                });
+
         // --- Gather rules (Pattern A) - the gather steps' own numbers no stat carries: when a tree is tall, the
         //     break chain's window and step cap, the shaped-placement flow. The library ships Default.json. Owner
         //     file mods/ziggfreedcommon/gather-rules.json, re-read on this same event. No top-level Requires. ---
@@ -477,6 +568,45 @@ public final class FrameworkAssetRegistrar {
                 (LoadedAssetsEvent<String, GatherRulesAsset, DefaultAssetMap<String, GatherRulesAsset>> ev) -> {
                     GatherRulesConfig.getInstance().mergePackLayer(AssetMergeAdapter.layer(ev.getAssetMap()));
                     GatherRulesConfig.reloadOwner();
+                });
+
+        // --- Regrowth (Pattern A) - a wild plant a player picked grows back sooner for them, per rule (Requires,
+        //     Match, Percent). The library ships none. Owner layer mods/ziggfreedcommon/regrowth.json, re-read on
+        //     this same event. A top-level Requires follows the mod gate. ---
+        AssetStoreRegistrar.registerStore(RegrowthAsset.class,
+                new DefaultAssetMap<String, RegrowthAsset>(), RegrowthAsset.TYPE_ROOT,
+                RegrowthAsset::getId, RegrowthAsset.CODEC, null);
+        plugin.getEventRegistry().register(LoadedAssetsEvent.class, RegrowthAsset.class,
+                (LoadedAssetsEvent<String, RegrowthAsset, DefaultAssetMap<String, RegrowthAsset>> ev) -> {
+                    RegrowthConfig.getInstance().mergePackLayer(AssetMergeAdapter.gate(RegrowthConfig.MOD_GATE_STORE,
+                            ev.getAssetMap(), s -> GateSpec.missingMod(s.requires())));
+                    RegrowthConfig.reloadOwner();
+                });
+
+        // --- Pockets (Pattern A) - a small container each player has of their own that opens anywhere (Size,
+        //     Requires, TitleKey, Icon). The library ships none. Owner layer mods/ziggfreedcommon/pockets.json, re-read on
+        //     this same event. A top-level Requires follows the mod gate. ---
+        AssetStoreRegistrar.registerStore(PocketAsset.class,
+                new DefaultAssetMap<String, PocketAsset>(), PocketAsset.TYPE_ROOT,
+                PocketAsset::getId, PocketAsset.CODEC, null);
+        plugin.getEventRegistry().register(LoadedAssetsEvent.class, PocketAsset.class,
+                (LoadedAssetsEvent<String, PocketAsset, DefaultAssetMap<String, PocketAsset>> ev) -> {
+                    PocketConfig.getInstance().mergePackLayer(AssetMergeAdapter.gate(PocketConfig.MOD_GATE_STORE,
+                            ev.getAssetMap(), s -> GateSpec.missingMod(s.requires())));
+                    PocketConfig.reloadOwner();
+                });
+
+        // --- Guide settings (Pattern A) - the ground guides' and buried caches' bounds and switches (how far a
+        //     guide may reach and how long it lasts, how far a cache may be buried). The library ships Default.json.
+        //     Owner file mods/ziggfreedcommon/guide-settings.json, re-read on this same event. No top-level
+        //     Requires. ---
+        AssetStoreRegistrar.registerStore(GuideSettingsAsset.class,
+                new DefaultAssetMap<String, GuideSettingsAsset>(), GuideSettingsAsset.TYPE_ROOT,
+                GuideSettingsAsset::getId, GuideSettingsAsset.CODEC, null);
+        plugin.getEventRegistry().register(LoadedAssetsEvent.class, GuideSettingsAsset.class,
+                (LoadedAssetsEvent<String, GuideSettingsAsset, DefaultAssetMap<String, GuideSettingsAsset>> ev) -> {
+                    GuideSettingsConfig.getInstance().mergePackLayer(AssetMergeAdapter.layer(ev.getAssetMap()));
+                    GuideSettingsConfig.reloadOwner();
                 });
 
         // --- Gateways: where the way into another world stands, so a tracked quest whose character
@@ -552,9 +682,37 @@ public final class FrameworkAssetRegistrar {
                 new DefaultAssetMap<String, PartySettingsAsset>(), "ZiggfreedCommon/Party",
                 PartySettingsAsset::getId, PartySettingsAsset.CODEC, null);
         plugin.getEventRegistry().register(LoadedAssetsEvent.class, PartySettingsAsset.class,
-                (LoadedAssetsEvent<String, PartySettingsAsset, DefaultAssetMap<String, PartySettingsAsset>> ev) ->
-                        PartySettingsConfig.getInstance().mergePackLayer(
-                                AssetMergeAdapter.layer(ev.getAssetMap(), (id, a) -> a.toConfig())));
+                (LoadedAssetsEvent<String, PartySettingsAsset, DefaultAssetMap<String, PartySettingsAsset>> ev) -> {
+                    PartySettingsAssets.getInstance().mergePackLayer(AssetMergeAdapter.layer(ev.getAssetMap()));
+                    PartySettingsConfig.getInstance().mergePackLayer(
+                            AssetMergeAdapter.layer(ev.getAssetMap(), (id, a) -> a.toConfig()));
+                    PartySettingsOwnerLayers.reload();
+                });
+
+        // --- Party board settings (Pattern A) - the server's one word on its party boards: a notice's announcement
+        //     (the board's own line to everyone online, the owner's command lines) and how long a notice stays up.
+        //     The library ships Default.json. Owner file mods/ziggfreedcommon/party-board.json, re-read on this same
+        //     event. No top-level Requires. ---
+        AssetStoreRegistrar.registerStore(PartyBoardAsset.class,
+                new DefaultAssetMap<String, PartyBoardAsset>(), PartyBoardAsset.TYPE_ROOT,
+                PartyBoardAsset::getId, PartyBoardAsset.CODEC, null);
+        plugin.getEventRegistry().register(LoadedAssetsEvent.class, PartyBoardAsset.class,
+                (LoadedAssetsEvent<String, PartyBoardAsset, DefaultAssetMap<String, PartyBoardAsset>> ev) -> {
+                    PartyBoardConfig.getInstance().mergePackLayer(AssetMergeAdapter.layer(ev.getAssetMap()));
+                    PartyBoardConfig.reloadOwner();
+                });
+
+        // --- Party notes (Pattern A) - one set note a poster may add to a party board's notice per file. The library
+        //     ships three; a mod adds its own in its own jar. Owner file mods/ziggfreedcommon/party-notes.json, re-read on
+        //     this same event. No top-level Requires. ---
+        AssetStoreRegistrar.registerStore(PartyNoteAsset.class,
+                new DefaultAssetMap<String, PartyNoteAsset>(), PartyNoteAsset.TYPE_ROOT,
+                PartyNoteAsset::getId, PartyNoteAsset.CODEC, null);
+        plugin.getEventRegistry().register(LoadedAssetsEvent.class, PartyNoteAsset.class,
+                (LoadedAssetsEvent<String, PartyNoteAsset, DefaultAssetMap<String, PartyNoteAsset>> ev) -> {
+                    PartyNoteConfig.getInstance().mergePackLayer(AssetMergeAdapter.layer(ev.getAssetMap()));
+                    PartyNoteConfig.reloadOwner();
+                });
 
         // --- Dungeons (Pattern A) - one dungeon per file: the native template its copies start from, the
         //     prefab pasted into each party's area, how many parties share a copy, and how a run ends. The
@@ -588,6 +746,16 @@ public final class FrameworkAssetRegistrar {
                 (LoadedAssetsEvent<String, DungeonLayoutAsset, DefaultAssetMap<String, DungeonLayoutAsset>> ev) ->
                         DungeonLayoutConfig.getInstance().mergePackLayer(AssetMergeAdapter.layer(ev.getAssetMap())));
 
+        // --- Dungeon omens (Pattern A) - a run modifier per file: the game's own effects on a run's creatures or
+        //     players, and a switch a room's logic reads (ziggfreedcommon:dungeon_omen). A dungeon's Omens draws a
+        //     weekly set from them. The library ships none. No owner layer, no top-level Requires. ---
+        AssetStoreRegistrar.registerStore(DungeonOmenAsset.class,
+                new DefaultAssetMap<String, DungeonOmenAsset>(), DungeonOmenAsset.TYPE_ROOT,
+                DungeonOmenAsset::getId, DungeonOmenAsset.CODEC, null);
+        plugin.getEventRegistry().register(LoadedAssetsEvent.class, DungeonOmenAsset.class,
+                (LoadedAssetsEvent<String, DungeonOmenAsset, DefaultAssetMap<String, DungeonOmenAsset>> ev) ->
+                        DungeonOmenConfig.getInstance().mergePackLayer(AssetMergeAdapter.layer(ev.getAssetMap())));
+
         // --- Reward chests (Pattern A) - what a chest a reward source stands is: its look, who opens it, what it
         //     holds of its own, how it shows it, its banner, its words and when it goes. The library ships
         //     Zc_Spoils_Chest (the boss chest a binding row's Spoils names by default) and Zc_Reward_Chest (the
@@ -601,6 +769,21 @@ public final class FrameworkAssetRegistrar {
                 (LoadedAssetsEvent<String, RewardChestAsset, DefaultAssetMap<String, RewardChestAsset>> ev) -> {
                     RewardChestConfig.getInstance().mergePackLayer(AssetMergeAdapter.layer(ev.getAssetMap()));
                     RewardChestOwnerLayers.reload();
+                });
+
+        // --- Hub districts (Pattern A) - one district of the temple hub per file: the fixed lot it stands on, its
+        //     prefabs and floor, its named spots, its map marker. Every hub copy is laid out from them as it opens.
+        //     The library ships the Concourse and the two scaffolding placeholders, zc-instance's resources. Owner
+        //     layer mods/ziggfreedcommon/hub-districts.json, read here once the packs have landed. A top-level
+        //     Requires follows the mod gate. ---
+        AssetStoreRegistrar.registerStore(HubDistrictAsset.class,
+                new DefaultAssetMap<String, HubDistrictAsset>(), HubDistrictAsset.TYPE_ROOT,
+                HubDistrictAsset::getId, HubDistrictAsset.CODEC, null);
+        plugin.getEventRegistry().register(LoadedAssetsEvent.class, HubDistrictAsset.class,
+                (LoadedAssetsEvent<String, HubDistrictAsset, DefaultAssetMap<String, HubDistrictAsset>> ev) -> {
+                    HubDistrictConfig.getInstance().mergePackLayer(AssetMergeAdapter.gate(
+                            HubDistrictConfig.MOD_GATE_STORE, ev.getAssetMap(), d -> GateSpec.missingMod(d.requires())));
+                    HubDistrictOwnerLayers.reload();
                 });
 
         // --- Camera sequences - a short camera move per file (keyframes from an origin the caller gives),
@@ -662,14 +845,16 @@ public final class FrameworkAssetRegistrar {
         //     leaf. No cache to invalidate: a registry that adopts a derived id keeps a provider
         //     that re-reads DerivedFactorConfig every call, and FactorNames walks the fold per
         //     question, so a re-import lands on the next resolve and a dropped file goes straight
-        //     back to failing closed. ---
+        //     back to failing closed. A file's top-level Requires follows the mod gate (since 2.5.3):
+        //     a factor it keeps out is absent on purpose, failing closed with no finding and no warning. ---
         AssetStoreRegistrar.registerStore(DerivedFactorAsset.class,
                 new DefaultAssetMap<String, DerivedFactorAsset>(), "ZiggfreedCommon/Factors",
                 DerivedFactorAsset::getId, DerivedFactorAsset.CODEC, null);
         plugin.getEventRegistry().register(LoadedAssetsEvent.class, DerivedFactorAsset.class,
                 (LoadedAssetsEvent<String, DerivedFactorAsset, DefaultAssetMap<String, DerivedFactorAsset>> ev) ->
-                        DerivedFactorConfig.getInstance().mergePackLayer(
-                                AssetMergeAdapter.layer(ev.getAssetMap())));
+                        DerivedFactorConfig.getInstance().mergePackLayer(AssetMergeAdapter.gate(
+                                DerivedFactorConfig.MOD_GATE_STORE, ev.getAssetMap(),
+                                f -> GateSpec.missingMod(f.requires()))));
 
         // --- Feedback moments (Pattern A) - what this server DOES when one lifecycle moment
         //     happens: a toast, a server banner, a jingle, a command. The asset id IS the moment id
@@ -735,6 +920,19 @@ public final class FrameworkAssetRegistrar {
                     HudPanels.repaintAllOnline();
                 });
 
+        // --- Stat bars (Pattern A) - one bar a player sees per file: the stat it shows, its name and colour, where it
+        //     sits (beside another HUD, or standing at a corner) and when it shows. The library ships none; a mod
+        //     or pack adds a bar for any stat by dropping one file. Owner layer mods/ziggfreedcommon/stat-bars.json
+        //     (the Stat Bars screen); a reload pushes every online player's bars whole on their next paint. ---
+        AssetStoreRegistrar.registerStore(StatBarAsset.class,
+                new DefaultAssetMap<String, StatBarAsset>(), StatBarAsset.TYPE_ROOT,
+                StatBarAsset::getId, StatBarAsset.CODEC, null);
+        plugin.getEventRegistry().register(LoadedAssetsEvent.class, StatBarAsset.class,
+                (LoadedAssetsEvent<String, StatBarAsset, DefaultAssetMap<String, StatBarAsset>> ev) -> {
+                    StatBarConfig.getInstance().mergePackLayer(AssetMergeAdapter.layer(ev.getAssetMap()));
+                    StatBarOwnerLayers.reload();
+                });
+
         // --- HUD cards (Pattern A) - the ONE shared look every HUD card this family draws reads:
         //     the colour and the transparency of the card's frame, as one hex that multiplies the
         //     shipped patch. The library ships Default.json (zc-presentation's resources) with the
@@ -790,14 +988,43 @@ public final class FrameworkAssetRegistrar {
                     ProgressionDefaults.republishAssetContent();
                 });
 
+        // --- Generator rows (Pattern A) - the members of a roster any generator walks, one file a row in
+        //     a Set (an axis naming "ziggfreedcommon:rows" with Filter.Set), owner file
+        //     mods/ziggfreedcommon/generator-rows.json keyed by row id. Loaded BEFORE every generator
+        //     store, so a family reads its rows at its first expansion; a later fold of the rows (a pack
+        //     re-imported, the owner file read again) settles them, re-expanding each store below whose
+        //     generators walked a set that moved. ---
+        AssetStoreRegistrar.registerStore(GeneratorRowAsset.class,
+                new DefaultAssetMap<String, GeneratorRowAsset>(), GeneratorRowAsset.TYPE_ROOT,
+                GeneratorRowAsset::getId, GeneratorRowAsset.CODEC, null);
+        plugin.getEventRegistry().register(LoadedAssetsEvent.class, GeneratorRowAsset.class,
+                (LoadedAssetsEvent<String, GeneratorRowAsset, DefaultAssetMap<String, GeneratorRowAsset>> ev) -> {
+                    GeneratorRowConfig.getInstance().mergePackLayer(AssetMergeAdapter.layer(ev.getAssetMap()));
+                    GeneratorRowConfig.reloadOwner();
+                });
+        GeneratorRows.onRefold(QuestGeneratorAsset.class, ProgressionDefaults::republishAssetContent);
+        GeneratorRows.onRefold(ShopEntryGeneratorAsset.class, CommerceCatalogs::refreshShops);
+        Runnable pickRefold = () -> {
+            TrackPickConfig.getInstance().mergeGenerators(TrackPickConfig.getInstance().generators());
+            TrackPickOwnerLayers.reload();
+        };
+        GeneratorRows.onRefold(TrackPickGeneratorAsset.class, pickRefold);
+        // A generator's Lock walks its rows as its own spec: a move of them lays the locks again with the picks.
+        GeneratorRows.onRefold(TrackPickGenerators.LockSpec.class, pickRefold);
+        GeneratorRows.onRefold(TrackSourceGeneratorAsset.class, () -> {
+            TrackSourceConfig.getInstance().mergeGenerators(TrackSourceConfig.getInstance().generators());
+            TrackSourceOwnerLayers.reload();
+        });
+
         // --- Quest generators (Pattern A) - "the same quest, once per ore" as one file. They are
         //     loaded AFTER the quests they inherit from, because expansion resolves each generated
-        //     child against its Base out of the quest store. The republish after them is the one
-        //     that sees everything on a re-import; the one after the quests costs an idempotent
-        //     fold. ---
+        //     child against its Base out of the quest store, and after the generator rows an axis may
+        //     walk. The republish after them is the one that sees everything on a re-import; the one
+        //     after the quests costs an idempotent fold. ---
         AssetStoreRegistrar.registerStore(QuestGeneratorAsset.class,
                 new DefaultAssetMap<String, QuestGeneratorAsset>(), "ZiggfreedCommon/QuestGenerators",
-                QuestGeneratorAsset::getId, QuestGeneratorAsset.CODEC, new Class<?>[]{QuestAsset.class});
+                QuestGeneratorAsset::getId, QuestGeneratorAsset.CODEC,
+                new Class<?>[]{QuestAsset.class, GeneratorRowAsset.class});
         plugin.getEventRegistry().register(LoadedAssetsEvent.class, QuestGeneratorAsset.class,
                 (LoadedAssetsEvent<String, QuestGeneratorAsset, DefaultAssetMap<String, QuestGeneratorAsset>> ev) -> {
                     QuestAssetStore.getInstance().mergeGenerators(AssetMergeAdapter.layer(ev.getAssetMap()));
@@ -821,6 +1048,24 @@ public final class FrameworkAssetRegistrar {
                             a -> GateSpec.missingMod(a.getRequires())));
                     ProgressionDefaults.republishAssetContent();
                 });
+
+        // --- Achievement generators (Pattern A) - a family of achievements from one file (one per member of a
+        //     roster: each tier of a ladder), through zc-progression's GeneratorCore. Loaded AFTER the
+        //     achievements, because each generated one is decoded against its Base out of the achievement files,
+        //     and after the generator rows an axis may walk. The store expands them at every fold, under the files
+        //     (a file of a generated id wins) and the owner's word, so the shared publish after them sees the
+        //     family, and a move of their rows republishes it. ---
+        AssetStoreRegistrar.registerStore(AchievementGeneratorAsset.class,
+                new DefaultAssetMap<String, AchievementGeneratorAsset>(), AchievementGeneratorAsset.TYPE_ROOT,
+                AchievementGeneratorAsset::getId, AchievementGeneratorAsset.CODEC,
+                new Class<?>[]{AchievementAsset.class, GeneratorRowAsset.class});
+        plugin.getEventRegistry().register(LoadedAssetsEvent.class, AchievementGeneratorAsset.class,
+                (LoadedAssetsEvent<String, AchievementGeneratorAsset, DefaultAssetMap<String, AchievementGeneratorAsset>> ev) -> {
+                    AchievementAssetStore.getInstance().mergeGenerators(AssetMergeAdapter.layer(ev.getAssetMap()));
+                    ProgressionDefaults.republishAssetContent();
+                });
+        AchievementAssetStore.getInstance().axisValues(CommerceCatalogs::axisValues);
+        GeneratorRows.onRefold(AchievementGeneratorAsset.class, ProgressionDefaults::republishAssetContent);
 
         // --- Achievement categories (Pattern A) - the presentation half of the shared
         //     Listing.Category leaf: where a grouping label sits, what illustrates it, what it is
@@ -860,16 +1105,19 @@ public final class FrameworkAssetRegistrar {
                 });
 
         // --- Almanac pages (Pattern A) - what the Almanac shows for one seasonal event beyond what the
-        //     calendar already says: its name and picture, its yearly keepsake, and the tallies it
-        //     keeps. The FILE name is the calendar event id. Common ships none; every page is pack
-        //     JSON. Owner layer mods/ziggfreedcommon/almanac.json, whose $Enabled key is the
-        //     Almanac's kill switch (also read once at setup by AlmanacBootstrap). ---
+        //     calendar already says (its name and picture, its yearly keepsake, and the tallies it
+        //     keeps; the FILE name is the calendar event id), or a standing page no season answers for
+        //     ("Standing": true). Common ships one example standing page, switched off; every other page
+        //     is pack JSON. A top-level Requires follows the mod gate. Owner layer
+        //     mods/ziggfreedcommon/almanac.json, whose $Enabled key is the Almanac's kill switch (also
+        //     read once at setup by AlmanacBootstrap). ---
         AssetStoreRegistrar.registerStore(AlmanacEntryAsset.class,
                 new DefaultAssetMap<String, AlmanacEntryAsset>(), AlmanacEntryAsset.TYPE_ROOT,
                 AlmanacEntryAsset::getId, AlmanacEntryAsset.CODEC, null);
         plugin.getEventRegistry().register(LoadedAssetsEvent.class, AlmanacEntryAsset.class,
                 (LoadedAssetsEvent<String, AlmanacEntryAsset, DefaultAssetMap<String, AlmanacEntryAsset>> ev) -> {
-                    AlmanacEntryConfig.getInstance().mergePackLayer(AssetMergeAdapter.layer(ev.getAssetMap()));
+                    AlmanacEntryConfig.getInstance().mergePackLayer(AssetMergeAdapter.gate(
+                            AlmanacEntryConfig.MOD_GATE_STORE, ev.getAssetMap(), p -> GateSpec.missingMod(p.requires())));
                     AlmanacOwnerLayers.reload();
                 });
 
@@ -930,11 +1178,12 @@ public final class FrameworkAssetRegistrar {
 
         // --- ShopEntryGenerators (Pattern A) - "the same packet, once per skill" as one file. They
         //     are loaded AFTER the offers they inherit from, because expansion resolves each
-        //     generated child against its Base out of the offer store. ---
+        //     generated child against its Base out of the offer store, and after the generator
+        //     rows an axis may walk. ---
         AssetStoreRegistrar.registerStore(ShopEntryGeneratorAsset.class,
                 new DefaultAssetMap<String, ShopEntryGeneratorAsset>(), ShopEntryGeneratorAsset.TYPE_ROOT,
                 ShopEntryGeneratorAsset::getId, ShopEntryGeneratorAsset.CODEC,
-                new Class<?>[]{ShopEntryAsset.class});
+                new Class<?>[]{ShopEntryAsset.class, GeneratorRowAsset.class});
         plugin.getEventRegistry().register(LoadedAssetsEvent.class, ShopEntryGeneratorAsset.class,
                 (LoadedAssetsEvent<String, ShopEntryGeneratorAsset, DefaultAssetMap<String, ShopEntryGeneratorAsset>> ev) -> {
                     ShopAssetStore.getInstance().mergeGenerators(AssetMergeAdapter.layer(ev.getAssetMap()));
@@ -968,7 +1217,8 @@ public final class FrameworkAssetRegistrar {
         plugin.getEventRegistry().register(LoadedAssetsEvent.class, BountyAsset.class,
                 (LoadedAssetsEvent<String, BountyAsset, DefaultAssetMap<String, BountyAsset>> ev) -> {
                     BoardAssetStore.getInstance().merge(AssetMergeAdapter.gate(BoardAssetStore.MOD_GATE_STORE,
-                            ev.getAssetMap(), b -> GateSpec.missingMod(b.getRequires())).layer());
+                            ev.getAssetMap(), b -> GateSpec.missingMod(b.getRequires())));
+                    BountyOwnerLayer.reload();
                     CommerceCatalogs.publishBounties();
                 });
 
@@ -1095,16 +1345,55 @@ public final class FrameworkAssetRegistrar {
                     TitleOwnerLayers.reload();
                 });
 
+        // --- Title generators (Pattern A) - a family of titles from one file (one per member of a roster: each
+        //     tier of a ladder), through zc-progression's GeneratorCore. Loaded AFTER the titles, because each
+        //     generated title is decoded against its Base (a skeleton title) out of the title files, and after
+        //     the generator rows an axis may walk; the generated titles fold under the files (a file of a
+        //     generated id wins), then the owner file is re-read over both. ---
+        AssetStoreRegistrar.registerStore(TitleGeneratorAsset.class,
+                new DefaultAssetMap<String, TitleGeneratorAsset>(), TitleGeneratorAsset.TYPE_ROOT,
+                TitleGeneratorAsset::getId, TitleGeneratorAsset.CODEC,
+                new Class<?>[]{TitleAsset.class, GeneratorRowAsset.class});
+        plugin.getEventRegistry().register(LoadedAssetsEvent.class, TitleGeneratorAsset.class,
+                (LoadedAssetsEvent<String, TitleGeneratorAsset, DefaultAssetMap<String, TitleGeneratorAsset>> ev) -> {
+                    TitleConfig.getInstance().mergeGenerators(AssetMergeAdapter.layer(ev.getAssetMap()));
+                    TitleOwnerLayers.reload();
+                });
+        TitleConfig.getInstance().axisValues(CommerceCatalogs::axisValues);
+        GeneratorRows.onRefold(TitleGeneratorAsset.class, () -> {
+            TitleConfig.getInstance().refoldGenerators();
+            TitleOwnerLayers.reload();
+        });
+        // --- Marks (Pattern A) - one MARK per file: the short sign a player shows after their name above their
+        //     head, in menus and in chat, its look per surface, its name for the picker, where it sorts, whether
+        //     it is on offer. A player gets one through the Mark reward kind or /zigmark grant and chooses which
+        //     one shows in the title picker. Like every store whose files carry a Requires, it folds through the
+        //     reporting mod gate. Owner layer mods/ziggfreedcommon/marks.json (its $Show switches say where marks
+        //     show), re-read on this same event for the usual reason. ---
+        AssetStoreRegistrar.registerStore(MarkAsset.class,
+                new DefaultAssetMap<String, MarkAsset>(), MarkAsset.TYPE_ROOT,
+                MarkAsset::getId, MarkAsset.CODEC, null);
+        plugin.getEventRegistry().register(LoadedAssetsEvent.class, MarkAsset.class,
+                (LoadedAssetsEvent<String, MarkAsset, DefaultAssetMap<String, MarkAsset>> ev) -> {
+                    MarkConfig.getInstance().mergePackLayer(AssetMergeAdapter.gate(MarkConfig.MOD_GATE_STORE,
+                            ev.getAssetMap(), m -> GateSpec.missingMod(m.requires())));
+                    MarkOwnerLayers.reload();
+                });
+
         // --- Reputations (Pattern A) - zc's companion to a native ReputationGroup of the same id (the
         //     file name, any case): what it is called, its picture, the stat gear moves it by, its cap,
         //     its rank names, its kill standing and the payout past the top rank. The library ships none.
         //     Owner file mods/ziggfreedcommon/reputation.json ($Enabled switches the module off; an entry
         //     retunes or switches off one), re-read on this same event for the usual reason. Each fold builds
         //     the reputations' tracks and curves again (zc-reputation's ReputationTracks; it also runs at boot,
-        //     once the native groups and ranks are in). ---
+        //     once the native groups and ranks are in). Loads after the native groups (when the game's reputation
+        //     plugin runs) and before the items and effects, in every pack: each native group gets its own gain stat
+        //     (TrackGain_<Id>, zc-track's TrackGainStatTypes, made as the groups load), which a pack's gear and meals
+        //     name as they decode. ---
         AssetStoreRegistrar.registerStore(ReputationAsset.class,
                 new DefaultAssetMap<String, ReputationAsset>(), ReputationAsset.TYPE_ROOT,
-                ReputationAsset::getId, ReputationAsset.CODEC, null);
+                ReputationAsset::getId, ReputationAsset.CODEC, AssetStoreRegistrar.ifRegistered(ReputationGroup.class),
+                new Class<?>[]{Item.class, EntityEffect.class});
         plugin.getEventRegistry().register(LoadedAssetsEvent.class, ReputationAsset.class,
                 (LoadedAssetsEvent<String, ReputationAsset, DefaultAssetMap<String, ReputationAsset>> ev) -> {
                     ReputationConfig.getInstance().mergePackLayer(AssetMergeAdapter.layer(ev.getAssetMap()));
@@ -1139,10 +1428,12 @@ public final class FrameworkAssetRegistrar {
         //     prestige setting and unlock rows. A file may gate on a mod through its top-level Requires. The
         //     library ships one sample track, switched off. Owner file mods/ziggfreedcommon/tracks.json, re-read
         //     on this same event, which then counts the unlock rows the mod gate leaves out. No loadsAfter: a
-        //     track names its curve and category by id and resolves them at read time. ---
+        //     track names its curve and category by id and resolves them at read time. Loads before the items and
+        //     effects in every pack: each track's fold makes its own gain stat (TrackGain_<Track>, zc-track's
+        //     TrackGainStatTypes), which a pack's gear and meals name as they decode. ---
         AssetStoreRegistrar.registerStore(TrackAsset.class,
                 new DefaultAssetMap<String, TrackAsset>(), TrackAsset.TYPE_ROOT,
-                TrackAsset::getId, TrackAsset.CODEC, null);
+                TrackAsset::getId, TrackAsset.CODEC, null, new Class<?>[]{Item.class, EntityEffect.class});
         plugin.getEventRegistry().register(LoadedAssetsEvent.class, TrackAsset.class,
                 (LoadedAssetsEvent<String, TrackAsset, DefaultAssetMap<String, TrackAsset>> ev) -> {
                     TrackConfig.getInstance().mergePackLayer(AssetMergeAdapter.gate(TrackConfig.MOD_GATE_STORE,
@@ -1165,6 +1456,74 @@ public final class FrameworkAssetRegistrar {
                     TrackSourceOwnerLayers.reload();
                 });
 
+        // --- Track source generators (Pattern A) - a family of track sources from one file (one per member of a
+        //     roster: each school's hits, each healer's heals), through zc-progression's GeneratorCore. Loaded
+        //     AFTER the sources, because each generated source is decoded against its Base out of the source store
+        //     (and after the generator rows an axis may walk); the generated sources fold under the hand-written
+        //     ones (a file of a generated id wins), then the owner file is re-read over both. ---
+        AssetStoreRegistrar.registerStore(TrackSourceGeneratorAsset.class,
+                new DefaultAssetMap<String, TrackSourceGeneratorAsset>(), TrackSourceGeneratorAsset.TYPE_ROOT,
+                TrackSourceGeneratorAsset::getId, TrackSourceGeneratorAsset.CODEC,
+                new Class<?>[]{TrackSourceAsset.class, GeneratorRowAsset.class});
+        plugin.getEventRegistry().register(LoadedAssetsEvent.class, TrackSourceGeneratorAsset.class,
+                (LoadedAssetsEvent<String, TrackSourceGeneratorAsset, DefaultAssetMap<String, TrackSourceGeneratorAsset>> ev) -> {
+                    TrackSourceConfig.getInstance().mergeGenerators(AssetMergeAdapter.layer(ev.getAssetMap()));
+                    TrackSourceOwnerLayers.reload();
+                });
+
+        // --- Diminishing keys (Pattern A) - what a track source's Diminish.Key counts its moments per: the
+        //     target, the qualifier, the victim, the station, a cell of the world, any mix. The library ships
+        //     Cell16, Position, Target, Station and Victim. Owner file mods/ziggfreedcommon/diminish-keys.json,
+        //     re-read on this same event. A source names its key by id, read at each moment. ---
+        AssetStoreRegistrar.registerStore(DiminishKeyAsset.class,
+                new DefaultAssetMap<String, DiminishKeyAsset>(), DiminishKeyAsset.TYPE_ROOT,
+                DiminishKeyAsset::getId, DiminishKeyAsset.CODEC, null);
+        plugin.getEventRegistry().register(LoadedAssetsEvent.class, DiminishKeyAsset.class,
+                (LoadedAssetsEvent<String, DiminishKeyAsset, DefaultAssetMap<String, DiminishKeyAsset>> ev) -> {
+                    DiminishKeyConfig.getInstance().mergePackLayer(AssetMergeAdapter.layer(ev.getAssetMap()));
+                    DiminishKeyConfig.reloadOwnerLayer();
+                });
+
+        // --- Pack floors (Pattern A) - the oldest version of a companion pack a mod works with, one file
+        //     per pack it outgrew; a pack below its floor is left out as the server starts (PackFloors,
+        //     which reads these same files from every pack before any loads). This fold keeps the Pack
+        //     Floors screen on what the files say now. Owner file mods/ziggfreedcommon/pack-floors.json,
+        //     re-read on this same event. ---
+        AssetStoreRegistrar.registerStore(PackFloorAsset.class,
+                new DefaultAssetMap<String, PackFloorAsset>(), PackFloorAsset.TYPE_ROOT,
+                PackFloorAsset::getId, PackFloorAsset.CODEC, null);
+        plugin.getEventRegistry().register(LoadedAssetsEvent.class, PackFloorAsset.class,
+                (LoadedAssetsEvent<String, PackFloorAsset, DefaultAssetMap<String, PackFloorAsset>> ev) -> {
+                    PackFloorConfig.getInstance().mergePackLayer(AssetMergeAdapter.layer(ev.getAssetMap()));
+                    PackFloorConfig.reloadOwnerLayer();
+                });
+
+        // --- XP prices (Pattern A) - the one price table a reward priced in minutes of play reads: each row's
+        //     minutes, and the level they are priced at. The library ships the common rows (quests, board jobs,
+        //     dungeon clears, achievements). Owner file mods/ziggfreedcommon/track-prices.json, re-read on this
+        //     same event. A reward names its row by id, read when it is earned. ---
+        AssetStoreRegistrar.registerStore(TrackPriceAsset.class,
+                new DefaultAssetMap<String, TrackPriceAsset>(), TrackPriceAsset.TYPE_ROOT,
+                TrackPriceAsset::getId, TrackPriceAsset.CODEC, null);
+        plugin.getEventRegistry().register(LoadedAssetsEvent.class, TrackPriceAsset.class,
+                (LoadedAssetsEvent<String, TrackPriceAsset, DefaultAssetMap<String, TrackPriceAsset>> ev) -> {
+                    TrackPriceConfig.getInstance().mergePackLayer(AssetMergeAdapter.layer(ev.getAssetMap()));
+                    TrackPriceOwnerLayers.reload();
+                });
+
+        // --- Track settings (Pattern A) - the server's one word on how every track's gains are paid (when a
+        //     player counts as idle). The library ships Default.json. Owner file
+        //     mods/ziggfreedcommon/track-settings.json, re-read on this same event; every merge builds the gain
+        //     plans again. ---
+        AssetStoreRegistrar.registerStore(TrackSettingsAsset.class,
+                new DefaultAssetMap<String, TrackSettingsAsset>(), TrackSettingsAsset.TYPE_ROOT,
+                TrackSettingsAsset::getId, TrackSettingsAsset.CODEC, null);
+        plugin.getEventRegistry().register(LoadedAssetsEvent.class, TrackSettingsAsset.class,
+                (LoadedAssetsEvent<String, TrackSettingsAsset, DefaultAssetMap<String, TrackSettingsAsset>> ev) -> {
+                    TrackSettingsAsset.Config.getInstance().mergePackLayer(AssetMergeAdapter.layer(ev.getAssetMap()));
+                    TrackSettingsAsset.Config.reloadOwnerLayer();
+                });
+
         // --- Track world rules (Pattern A) - track rules for the worlds a pattern names (Where), for what a
         //     world's own gameplay config (Plugin.ZigTrackRules, the native home, which wins where both apply)
         //     cannot say. The library ships none. Owner file mods/ziggfreedcommon/track-world-rules.json, re-read
@@ -1176,6 +1535,20 @@ public final class FrameworkAssetRegistrar {
                 (LoadedAssetsEvent<String, TrackWorldRuleAsset, DefaultAssetMap<String, TrackWorldRuleAsset>> ev) -> {
                     TrackWorldRuleConfig.getInstance().mergePackLayer(AssetMergeAdapter.layer(ev.getAssetMap()));
                     TrackWorldRuleConfig.reloadOwnerLayer();
+                });
+
+        // --- PvP rules (Pattern A) - what a kill between players counts for in the worlds a Where names (assists,
+        //     what credits nothing, the repeat guard, bounties), for what a world's own gameplay config
+        //     (Plugin.ZigPvp, the native home, which wins where both apply) cannot say; a pack adds a PvP mode by
+        //     one file. The library ships Default (every world). Owner file mods/ziggfreedcommon/pvp-rules.json,
+        //     re-read on this same event. ---
+        AssetStoreRegistrar.registerStore(PvpRuleAsset.class,
+                new DefaultAssetMap<String, PvpRuleAsset>(), PvpRuleAsset.TYPE_ROOT,
+                PvpRuleAsset::getId, PvpRuleAsset.CODEC, null);
+        plugin.getEventRegistry().register(LoadedAssetsEvent.class, PvpRuleAsset.class,
+                (LoadedAssetsEvent<String, PvpRuleAsset, DefaultAssetMap<String, PvpRuleAsset>> ev) -> {
+                    PvpRuleConfig.getInstance().mergePackLayer(AssetMergeAdapter.layer(ev.getAssetMap()));
+                    PvpRuleConfig.reloadOwner();
                 });
 
         // --- Track picks (Pattern A, gated) - one pick per file, the one shape every choice, Mastery node, trainer
@@ -1196,12 +1569,13 @@ public final class FrameworkAssetRegistrar {
 
         // --- Track pick generators (Pattern A) - a family of picks from one file (the node every tree repeats, a
         //     branch's single-stat rows), through zc-progression's GeneratorCore. Loaded AFTER the picks, because
-        //     each generated pick is decoded against its Base out of the pick store; the generated picks fold under
-        //     the hand-written ones (a file of a generated id wins), then the owner file is re-read over both. ---
+        //     each generated pick is decoded against its Base out of the pick store (and after the generator rows an
+        //     axis may walk); the generated picks fold under the hand-written ones (a file of a generated id wins),
+        //     then the owner file is re-read over both. ---
         AssetStoreRegistrar.registerStore(TrackPickGeneratorAsset.class,
                 new DefaultAssetMap<String, TrackPickGeneratorAsset>(), TrackPickGeneratorAsset.TYPE_ROOT,
                 TrackPickGeneratorAsset::getId, TrackPickGeneratorAsset.CODEC,
-                new Class<?>[]{TrackPickAsset.class});
+                new Class<?>[]{TrackPickAsset.class, GeneratorRowAsset.class});
         plugin.getEventRegistry().register(LoadedAssetsEvent.class, TrackPickGeneratorAsset.class,
                 (LoadedAssetsEvent<String, TrackPickGeneratorAsset, DefaultAssetMap<String, TrackPickGeneratorAsset>> ev) -> {
                     TrackPickConfig.getInstance().mergeGenerators(AssetMergeAdapter.layer(ev.getAssetMap()));
@@ -1219,6 +1593,47 @@ public final class FrameworkAssetRegistrar {
                 (LoadedAssetsEvent<String, PickOptionAsset, DefaultAssetMap<String, PickOptionAsset>> ev) -> {
                     PickOptionConfig.getInstance().mergePackLayer(AssetMergeAdapter.layer(ev.getAssetMap()));
                     TrackPickOwnerLayers.reloadOptions();
+                });
+
+        // --- Track stances (Pattern A) - one stance per file: picks owned for good that count only while their face
+        //     is held in one of its slots: the slot rows, the per-kind caps and what holding a face adds, the hold
+        //     and release fees, Where, and the budget. The library ships none. Owner file
+        //     mods/ziggfreedcommon/track-stances.json, re-read on this same event. No loadsAfter: a stance names its
+        //     slot keys by pick id and the picks name their stance, each read live. ---
+        AssetStoreRegistrar.registerStore(TrackStanceAsset.class,
+                new DefaultAssetMap<String, TrackStanceAsset>(), TrackStanceAsset.TYPE_ROOT,
+                TrackStanceAsset::getId, TrackStanceAsset.CODEC, null);
+        plugin.getEventRegistry().register(LoadedAssetsEvent.class, TrackStanceAsset.class,
+                (LoadedAssetsEvent<String, TrackStanceAsset, DefaultAssetMap<String, TrackStanceAsset>> ev) -> {
+                    TrackStanceConfig.getInstance().mergePackLayer(AssetMergeAdapter.layer(ev.getAssetMap()));
+                    TrackStanceConfig.reloadOwnerLayer();
+                });
+
+        // --- Track pick respecs (Pattern A) - one respec of a kind of pick per file: the kind it clears on every
+        //     track (ResetsAs), the picks it keeps, the share of each wallet it gives back, its fee and Where. The
+        //     library ships one sample, switched off. Owner file mods/ziggfreedcommon/track-pick-respecs.json, re-read
+        //     on this same event. No loadsAfter: a respec names picks by pattern and is read when it is bought. ---
+        AssetStoreRegistrar.registerStore(TrackPickRespecAsset.class,
+                new DefaultAssetMap<String, TrackPickRespecAsset>(), TrackPickRespecAsset.TYPE_ROOT,
+                TrackPickRespecAsset::getId, TrackPickRespecAsset.CODEC, null);
+        plugin.getEventRegistry().register(LoadedAssetsEvent.class, TrackPickRespecAsset.class,
+                (LoadedAssetsEvent<String, TrackPickRespecAsset, DefaultAssetMap<String, TrackPickRespecAsset>> ev) -> {
+                    TrackPickRespecConfig.getInstance().mergePackLayer(AssetMergeAdapter.layer(ev.getAssetMap()));
+                    TrackPickRespecConfig.reloadOwnerLayer();
+                });
+
+        // --- Fusions (Pattern A) - one authored fusion per file: two abilities fused into one on one button in a
+        //     fusion slot (each prestige rank opens one), their cast order, the wait before the second, the fused
+        //     effects, the cost and cooldown shares over the larger part, and the Requires a pair opens at. The
+        //     library ships one sample, switched off. Owner file mods/ziggfreedcommon/fusions.json, re-read on this
+        //     same event. No loadsAfter: a fusion names its parts by the owning mod's ids, read when it is fused. ---
+        AssetStoreRegistrar.registerStore(FusionAsset.class,
+                new DefaultAssetMap<String, FusionAsset>(), FusionAsset.TYPE_ROOT,
+                FusionAsset::getId, FusionAsset.CODEC, null);
+        plugin.getEventRegistry().register(LoadedAssetsEvent.class, FusionAsset.class,
+                (LoadedAssetsEvent<String, FusionAsset, DefaultAssetMap<String, FusionAsset>> ev) -> {
+                    FusionConfig.getInstance().mergePackLayer(AssetMergeAdapter.layer(ev.getAssetMap()));
+                    FusionConfig.reloadOwnerLayer();
                 });
 
         // --- Boosts (Pattern A, gated) - one boost per file: the tracks it lifts (by id, by category, or All),
@@ -1249,6 +1664,31 @@ public final class FrameworkAssetRegistrar {
                     BoostOwnerLayers.reloadSettings();
                 });
 
+        // --- Player power (Pattern A) - how the library reads a player's power while no mod fills the player power
+        //     seam: a base, the keyed inputs (factor readings with weights) and the scale it is held on. The library
+        //     ships Default.json (worn gear). Owner file mods/ziggfreedcommon/player-power.json, re-read on this same
+        //     event. ---
+        AssetStoreRegistrar.registerStore(PlayerPowerAsset.class,
+                new DefaultAssetMap<String, PlayerPowerAsset>(), PlayerPowerAsset.TYPE_ROOT,
+                PlayerPowerAsset::getId, PlayerPowerAsset.CODEC, null);
+        plugin.getEventRegistry().register(LoadedAssetsEvent.class, PlayerPowerAsset.class,
+                (LoadedAssetsEvent<String, PlayerPowerAsset, DefaultAssetMap<String, PlayerPowerAsset>> ev) -> {
+                    PlayerPowerConfig.getInstance().mergePackLayer(AssetMergeAdapter.layer(ev.getAssetMap()));
+                    PlayerPowerConfig.reloadOwner();
+                });
+
+        // --- Progression settings (Pattern A) - the server's one word on the shared quest engine: how many quests a
+        //     player may carry at once (Quests.MaxActive, 0 for no limit), read live by the engine. The library ships
+        //     Default.json. Owner file mods/ziggfreedcommon/progression.json, re-read on this same event. ---
+        AssetStoreRegistrar.registerStore(ProgressionSettingsAsset.class,
+                new DefaultAssetMap<String, ProgressionSettingsAsset>(), ProgressionSettingsAsset.TYPE_ROOT,
+                ProgressionSettingsAsset::getId, ProgressionSettingsAsset.CODEC, null);
+        plugin.getEventRegistry().register(LoadedAssetsEvent.class, ProgressionSettingsAsset.class,
+                (LoadedAssetsEvent<String, ProgressionSettingsAsset, DefaultAssetMap<String, ProgressionSettingsAsset>> ev) -> {
+                    ProgressionSettingsConfig.getInstance().mergePackLayer(AssetMergeAdapter.layer(ev.getAssetMap()));
+                    ProgressionSettingsOwnerLayers.reload();
+                });
+
         // --- Weak spot settings (Pattern A) - the server's one word on where a hit is a weak spot: the head box
         //     and its margin, the backstab arc, the vanilla effects that open a window (an effect of a mod's own
         //     carries the ZigWeakSpot tag in its own file instead) and the combat text. The library ships
@@ -1262,8 +1702,24 @@ public final class FrameworkAssetRegistrar {
                     WeakSpotSettingsConfig.reloadOwner();
                 });
 
+        // --- Owner forms (Pattern A, gated) - one in-game editor for one owner file per file: the file it edits (by
+        //     the id the mod reading it registered), the entry, its settings in headed sections with their kinds,
+        //     words, bounds and choices, and its tile on the owner menu. A file may gate on a mod through its
+        //     top-level Requires. The track module ships the boost settings form. Owner file
+        //     mods/ziggfreedcommon/owner-forms.json, re-read on this same event. No loadsAfter: a form names its file by
+        //     id and reads it at open. ---
+        AssetStoreRegistrar.registerStore(OwnerFormAsset.class,
+                new DefaultAssetMap<String, OwnerFormAsset>(), OwnerFormAsset.TYPE_ROOT,
+                OwnerFormAsset::getId, OwnerFormAsset.CODEC, null);
+        plugin.getEventRegistry().register(LoadedAssetsEvent.class, OwnerFormAsset.class,
+                (LoadedAssetsEvent<String, OwnerFormAsset, DefaultAssetMap<String, OwnerFormAsset>> ev) -> {
+                    OwnerFormConfig.getInstance().mergePackLayer(AssetMergeAdapter.gate(OwnerFormConfig.MOD_GATE_STORE,
+                            ev.getAssetMap(), f -> GateSpec.missingMod(f.requires())));
+                    OwnerFormOwnerLayers.reload();
+                });
+
         // --- Effect families (Pattern A) - one family of effects a conditional stat or an effect stat names as one
-        //     (Burning, Slowed, Controlled) per file: the game's own effects it lists and the families it includes;
+        //     (Burning, Slowed, Hindered) per file: the game's own effects it lists and the families it includes;
         //     a mod's own effect joins through its ZigEffectFamily tag in its own file. The library ships its
         //     families. Owner file mods/ziggfreedcommon/effect-families.json, re-read on this same event. ---
         AssetStoreRegistrar.registerStore(EffectFamilyAsset.class,
@@ -1273,6 +1729,31 @@ public final class FrameworkAssetRegistrar {
                 (LoadedAssetsEvent<String, EffectFamilyAsset, DefaultAssetMap<String, EffectFamilyAsset>> ev) -> {
                     EffectFamilyConfig.getInstance().mergePackLayer(AssetMergeAdapter.layer(ev.getAssetMap()));
                     EffectFamilyConfig.reloadOwner();
+                });
+
+        // --- Kinds of control (Pattern A) - one kind of crowd control per file (Stun, Hold, Slow, a pack's own):
+        //     how every control of it lands on a foe (stopped by immunity, shorter on repeat, building immunity, its
+        //     longest hold) and what a boss or an elite takes of it. The library ships its twelve. Owner file
+        //     mods/ziggfreedcommon/control-kinds.json, re-read on this same event. ---
+        AssetStoreRegistrar.registerStore(ControlKindAsset.class,
+                new DefaultAssetMap<String, ControlKindAsset>(), ControlKindAsset.TYPE_ROOT,
+                ControlKindAsset::getId, ControlKindAsset.CODEC, null);
+        plugin.getEventRegistry().register(LoadedAssetsEvent.class, ControlKindAsset.class,
+                (LoadedAssetsEvent<String, ControlKindAsset, DefaultAssetMap<String, ControlKindAsset>> ev) -> {
+                    ControlKindConfig.getInstance().mergePackLayer(AssetMergeAdapter.layer(ev.getAssetMap()));
+                    ControlKindConfig.reloadOwner();
+                });
+
+        // --- Crowd control settings (Pattern A) - the server's one word on crowd control as a whole: the Immunity a
+        //     landing of a kind that ramps adds, and what a fixed control skips. The library ships Default.json.
+        //     Owner file mods/ziggfreedcommon/control-settings.json, re-read on this same event. ---
+        AssetStoreRegistrar.registerStore(ControlSettingsAsset.class,
+                new DefaultAssetMap<String, ControlSettingsAsset>(), ControlSettingsAsset.TYPE_ROOT,
+                ControlSettingsAsset::getId, ControlSettingsAsset.CODEC, null);
+        plugin.getEventRegistry().register(LoadedAssetsEvent.class, ControlSettingsAsset.class,
+                (LoadedAssetsEvent<String, ControlSettingsAsset, DefaultAssetMap<String, ControlSettingsAsset>> ev) -> {
+                    ControlSettingsConfig.getInstance().mergePackLayer(AssetMergeAdapter.layer(ev.getAssetMap()));
+                    ControlSettingsConfig.reloadOwner();
                 });
 
         // --- Conditional stats (Pattern A) - what makes one native entity stat a conditional one (R757): the
@@ -1330,18 +1811,78 @@ public final class FrameworkAssetRegistrar {
                     ProcOwnerLayers.reloadHeldEffects();
                 });
 
+        // --- Senses (Pattern A) - what a proc's Sense action or a held effect's Sense shows one player alone (blocks,
+        //     creatures, items, a point), and how. The library ships none. No top-level Requires: the proc or held
+        //     effect running it carries the gate. Owner file mods/ziggfreedcommon/senses.json, re-read on this event. ---
+        AssetStoreRegistrar.registerStore(SenseAsset.class,
+                new DefaultAssetMap<String, SenseAsset>(), SenseAsset.TYPE_ROOT,
+                SenseAsset::getId, SenseAsset.CODEC, null);
+        plugin.getEventRegistry().register(LoadedAssetsEvent.class, SenseAsset.class,
+                (LoadedAssetsEvent<String, SenseAsset, DefaultAssetMap<String, SenseAsset>> ev) -> {
+                    SenseConfig.getInstance().mergePackLayer(AssetMergeAdapter.layer(ev.getAssetMap()));
+                    ProcOwnerLayers.reloadSenses();
+                });
+
+        // --- Ground zones (Pattern A) - what a ZigGround deployable does once placed: a field's effects on who
+        //     stands in it, a mine's burst and link, its owner's cap, its life, each a formula read off the owner as it
+        //     is placed. The library ships none. Files may carry a top-level Requires, so it folds through the
+        //     reporting mod gate. Owner layer mods/ziggfreedcommon/ground-zones.json, re-read on this same event. ---
+        AssetStoreRegistrar.registerStore(GroundZoneAsset.class,
+                new DefaultAssetMap<String, GroundZoneAsset>(), GroundZoneAsset.TYPE_ROOT,
+                GroundZoneAsset::getId, GroundZoneAsset.CODEC, null);
+        plugin.getEventRegistry().register(LoadedAssetsEvent.class, GroundZoneAsset.class,
+                (LoadedAssetsEvent<String, GroundZoneAsset, DefaultAssetMap<String, GroundZoneAsset>> ev) -> {
+                    GroundZoneConfig.getInstance().mergePackLayer(AssetMergeAdapter.gate(
+                            GroundZoneConfig.MOD_GATE_STORE, ev.getAssetMap(), z -> GateSpec.missingMod(z.requires())));
+                    GroundZoneConfig.reloadOwner();
+                });
+
+        // --- Held unlocks (Pattern A) - the recipes (the game's own KnowledgeRequired ones), flairs and titles a
+        //     player holds while a file's Requires holds (a talent, a quest, a trainer's lesson). The library ships
+        //     none. Files may carry a top-level Requires, so it folds through the reporting mod gate. Owner layer
+        //     mods/ziggfreedcommon/held-unlocks.json, re-read on this same event; every online player is read again
+        //     after the fold. ---
+        AssetStoreRegistrar.registerStore(HeldUnlockAsset.class,
+                new DefaultAssetMap<String, HeldUnlockAsset>(), HeldUnlockAsset.TYPE_ROOT,
+                HeldUnlockAsset::getId, HeldUnlockAsset.CODEC, null);
+        plugin.getEventRegistry().register(LoadedAssetsEvent.class, HeldUnlockAsset.class,
+                (LoadedAssetsEvent<String, HeldUnlockAsset, DefaultAssetMap<String, HeldUnlockAsset>> ev) -> {
+                    HeldUnlockConfig.getInstance().mergePackLayer(AssetMergeAdapter.gate(
+                            HeldUnlockConfig.MOD_GATE_STORE, ev.getAssetMap(),
+                            held -> GateSpec.missingMod(held.requires())));
+                    HeldUnlockConfig.reloadOwner();
+                });
+
+        // --- Duels (Pattern A) - the kinds of duel a player may challenge another to (who may, which hits count,
+        //     how long, how far apart, the health the beaten one keeps). The library ships none. Files may carry a
+        //     top-level Requires, so it folds through the reporting mod gate. Owner layer
+        //     mods/ziggfreedcommon/duels.json, re-read on this same event. ---
+        AssetStoreRegistrar.registerStore(DuelAsset.class,
+                new DefaultAssetMap<String, DuelAsset>(), DuelAsset.TYPE_ROOT,
+                DuelAsset::getId, DuelAsset.CODEC, null);
+        plugin.getEventRegistry().register(LoadedAssetsEvent.class, DuelAsset.class,
+                (LoadedAssetsEvent<String, DuelAsset, DefaultAssetMap<String, DuelAsset>> ev) -> {
+                    DuelConfig.getInstance().mergePackLayer(AssetMergeAdapter.gate(
+                            DuelConfig.MOD_GATE_STORE, ev.getAssetMap(),
+                            duel -> GateSpec.missingMod(duel.requires())));
+                    DuelConfig.reloadOwner();
+                });
+
         // --- Stats (Pattern A) - one stat the player stat store keeps per file, keyed by the file name
         //     (the tally key every player's record files it under): its name, what its number means, how
-        //     it reads, the moments it counts and its breakdown. The library ships its own (Mob_Kills,
-        //     Deaths, ...) in its jar, and a consumer ships the stats it feeds. Owner file
+        //     it reads, the moments it counts, its breakdown and who it counts for. The library ships its own
+        //     (Mob_Kills, Deaths, ...) in its jar, and a consumer ships the stats it feeds. Files may carry a
+        //     top-level Requires, so it folds through the reporting mod gate. Owner file
         //     mods/ziggfreedcommon/stats.json, whose $Enabled is the store's switch (also read once at
-        //     setup by StatsBootstrap), re-read on this same event. ---
+        //     setup by StatsBootstrap), re-read on this same event; its other entries are the board's. ---
         AssetStoreRegistrar.registerStore(StatAsset.class,
                 new DefaultAssetMap<String, StatAsset>(), StatAsset.TYPE_ROOT,
                 StatAsset::getId, StatAsset.CODEC, null);
         plugin.getEventRegistry().register(LoadedAssetsEvent.class, StatAsset.class,
                 (LoadedAssetsEvent<String, StatAsset, DefaultAssetMap<String, StatAsset>> ev) -> {
-                    StatConfig.getInstance().mergePackLayer(AssetMergeAdapter.layer(ev.getAssetMap()));
+                    StatConfig.getInstance().mergePackLayer(AssetMergeAdapter.gate(
+                            StatConfig.MOD_GATE_STORE, ev.getAssetMap(),
+                            stat -> GateSpec.missingMod(stat.requires())));
                     StatsSwitch.reload();
                 });
 
@@ -1386,36 +1927,52 @@ public final class FrameworkAssetRegistrar {
                         + "Lootables, RollPools, DropRarities (owner file mods/ziggfreedcommon/drop-rarities.json), "
                         + "BonusRows (owner file mods/ziggfreedcommon/bonus-rows.json), "
                         + "StatDisplays, RewardKinds, BandedEffects, PrefabPlacements, Gateways, Leaderboard, "
-                        + "Arenas, Party, Dungeons (owner file mods/ziggfreedcommon/dungeons.json), DungeonRooms, "
-                        + "DungeonLayouts, "
+                        + "Arenas, Party (owner file mods/ziggfreedcommon/party.json), PartyBoard (owner file mods/ziggfreedcommon/party-board.json), PartyNotes (owner file mods/ziggfreedcommon/party-notes.json), "
+                        + "Dungeons (owner file mods/ziggfreedcommon/dungeons.json), DungeonRooms, "
+                        + "DungeonLayouts, DungeonOmens, "
                         + "RewardChests (owner file mods/ziggfreedcommon/reward-chests.json), "
                         + "NpcPlacements, NpcIdentities, Factors, FeedbackMoments, HudRows, HudSpots, HudPanels, HudCards, "
+                        + "StatBars (owner file mods/ziggfreedcommon/stat-bars.json), "
                         + "PlayerSettings (owner file mods/ziggfreedcommon/player-settings.json), "
+                        + "GeneratorRows (owner file mods/ziggfreedcommon/generator-rows.json), "
                         + "Quests (owner folder mods/ziggfreedcommon/quests/), QuestGenerators, QuestCategories, "
-                        + "Achievements, AchievementCategories, "
+                        + "Achievements (owner file mods/ziggfreedcommon/achievements.json), AchievementCategories, "
                         + "AchievementMilestones, Almanac (owner file mods/ziggfreedcommon/almanac.json), "
-                        + "Currencies, Shops, ShopPools, ShopEntries, "
+                        + "Currencies, Shops, ShopPools, ShopEntries (owner file mods/ziggfreedcommon/shop-entries.json), "
                         + "ShopEntryGenerators, Boards, Bounties, Encounters, EncounterParticipation, "
                         + "CalendarEvents (owner file mods/ziggfreedcommon/calendar.json), CalendarSpawns, "
                         + "GearSets (owner file mods/ziggfreedcommon/gear-sets.json), "
                         + "UseGates (owner file mods/ziggfreedcommon/use-gates.json), "
                         + "Titles (owner file mods/ziggfreedcommon/titles.json), "
+                        + "Marks (owner file mods/ziggfreedcommon/marks.json), "
                         + "Reputations (owner file mods/ziggfreedcommon/reputation.json), "
                         + "TrackCurves (owner file mods/ziggfreedcommon/track-curves.json), TrackCategories, "
                         + "Tracks (owner file mods/ziggfreedcommon/tracks.json), "
-                        + "TrackSources (owner file mods/ziggfreedcommon/track-sources.json), "
+                        + "TrackSources (owner file mods/ziggfreedcommon/track-sources.json), TrackSourceGenerators, "
+                        + "DiminishKeys (owner file mods/ziggfreedcommon/diminish-keys.json), "
+                        + "PackFloors (owner file mods/ziggfreedcommon/pack-floors.json), "
+                        + "TrackPrices (owner file mods/ziggfreedcommon/track-prices.json), "
+                        + "TrackSettings (owner file mods/ziggfreedcommon/track-settings.json), "
                         + "TrackWorldRules (owner file mods/ziggfreedcommon/track-world-rules.json), "
+                        + "PvpRules (owner file mods/ziggfreedcommon/pvp-rules.json), "
                         + "TrackPicks (owner file mods/ziggfreedcommon/track-picks.json), TrackPickGenerators, "
                         + "TrackPickOptions (owner file mods/ziggfreedcommon/track-pick-options.json), "
+                        + "TrackStances (owner file mods/ziggfreedcommon/track-stances.json), "
+                        + "TrackPickRespecs (owner file mods/ziggfreedcommon/track-pick-respecs.json), "
+                        + "Fusions (owner file mods/ziggfreedcommon/fusions.json), "
                         + "Boosts (owner file mods/ziggfreedcommon/boosts.json), "
                         + "BoostSettings (owner file mods/ziggfreedcommon/boost-settings.json), "
+                        + "PlayerPower (owner file mods/ziggfreedcommon/player-power.json), "
+                        + "ProgressionSettings (owner file mods/ziggfreedcommon/progression.json), "
                         + "WeakSpotSettings (owner file mods/ziggfreedcommon/weak-spots.json), "
+                        + "OwnerForms (owner file mods/ziggfreedcommon/owner-forms.json), "
                         + "GatherRules (owner file mods/ziggfreedcommon/gather-rules.json), "
                         + "EffectFamilies (owner file mods/ziggfreedcommon/effect-families.json), "
                         + "ConditionalStats (owner file mods/ziggfreedcommon/conditional-stats.json), "
                         + "Procs (owner file mods/ziggfreedcommon/procs.json), "
                         + "Counters (owner file mods/ziggfreedcommon/counters.json), "
                         + "HeldEffects (owner file mods/ziggfreedcommon/held-effects.json), "
+                        + "Senses (owner file mods/ziggfreedcommon/senses.json), "
                         + "Stats (owner file mods/ziggfreedcommon/stats.json)).");
     }
 }

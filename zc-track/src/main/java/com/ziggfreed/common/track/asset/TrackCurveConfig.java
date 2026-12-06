@@ -5,8 +5,10 @@ import java.util.Locale;
 import java.util.Map;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 
 import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
+import com.ziggfreed.common.track.TrackEpoch;
 import com.ziggfreed.common.track.curve.TrackCurves;
 
 /**
@@ -57,25 +59,43 @@ public final class TrackCurveConfig extends AbstractKeyedAssetConfig<TrackCurveA
     /**
      * The curves {@code owner} writes from the server owner's own settings kept in that consumer's older files (a
      * level formula's settings), by id, replacing whatever it wrote before; an empty map withdraws them. They sit in
-     * the owner layer over every pack file, under {@code track-curves.json}'s entry of the same id. Drops every
-     * tabulated curve. Any thread.
+     * the owner layer over every pack file, under {@code track-curves.json}'s entry of the same id. A word's Tiers and
+     * Pace, where it writes none, are the curve's below the owner layer, read again whenever those layers move, as an
+     * entry of the owner file inherits them. Drops every tabulated curve. Any thread.
      */
     public synchronized void ownerWord(@Nonnull String owner, @Nonnull Map<String, TrackCurveAsset> curves) {
-        fromConsumers = ownerWords.provide(owner, curves);
-        super.mergeOwnerLayer(union());
-        TrackCurves.invalidate();
+        TrackEpoch.fold(() -> {
+            fromConsumers = ownerWords.provide(owner, curves);
+            super.mergeOwnerLayer(union());
+            TrackCurves.invalidate();
+        });
     }
 
+    // Each layer change lands inside TrackEpoch.fold: a curve decides whether a track is usable, so a write reading a
+    // track while one lands never takes the fold for one it was caught up for (TrackCatchUps).
     @Override
     public synchronized void loadDefaults(@Nonnull Map<String, TrackCurveAsset> jarDefaults) {
-        super.loadDefaults(jarDefaults);
-        TrackCurves.invalidate();
+        TrackEpoch.fold(() -> {
+            super.loadDefaults(jarDefaults);
+            rereadWords();
+            TrackCurves.invalidate();
+        });
     }
 
     @Override
     public synchronized void mergePackLayer(@Nonnull Map<String, TrackCurveAsset> layer) {
-        super.mergePackLayer(layer);
-        TrackCurves.invalidate();
+        TrackEpoch.fold(() -> {
+            super.mergePackLayer(layer);
+            rereadWords();
+            TrackCurves.invalidate();
+        });
+    }
+
+    /** The consumers' words read over the layers under the owner's again, since they inherit from them. */
+    private void rereadWords() {
+        if (!fromConsumers.isEmpty()) {
+            super.mergeOwnerLayer(union());
+        }
     }
 
     /** The owner file's layer ({@link TrackCurveOwnerLayers}), over every consumer's owner word. */
@@ -87,15 +107,33 @@ public final class TrackCurveConfig extends AbstractKeyedAssetConfig<TrackCurveA
                 file.put(id.trim().toLowerCase(Locale.ROOT), curve);
             }
         });
-        fromFile = Map.copyOf(file);
-        super.mergeOwnerLayer(union());
-        TrackCurves.invalidate();
+        TrackEpoch.fold(() -> {
+            fromFile = Map.copyOf(file);
+            super.mergeOwnerLayer(union());
+            TrackCurves.invalidate();
+        });
     }
 
-    /** The owner layer: every consumer's owner word, the file's entries over them id by id. */
+    /**
+     * {@code id}'s curve as it reads without the owner file's entry: a consumer's owner word for it, else the packs'
+     * and the defaults' answer; null when none holds it. What an editor of {@code track-curves.json} shows as the value
+     * the server uses without the owner's word.
+     */
+    @Nullable
+    public synchronized TrackCurveAsset resolveBelowFile(@Nonnull String id) {
+        TrackCurveAsset word = fromConsumers.get(id.trim().toLowerCase(Locale.ROOT));
+        TrackCurveAsset below = resolveBelowOwner(id.trim());
+        return word != null ? word.over(below) : below;
+    }
+
+    /**
+     * The owner layer: every consumer's owner word over the curve below it ({@link TrackCurveAsset#over}), the file's
+     * entries over them id by id.
+     */
     @Nonnull
     private Map<String, TrackCurveAsset> union() {
-        Map<String, TrackCurveAsset> out = new LinkedHashMap<>(fromConsumers);
+        Map<String, TrackCurveAsset> out = new LinkedHashMap<>();
+        fromConsumers.forEach((id, word) -> out.put(id, word.over(resolveBelowOwner(id))));
         out.putAll(fromFile);
         return out;
     }

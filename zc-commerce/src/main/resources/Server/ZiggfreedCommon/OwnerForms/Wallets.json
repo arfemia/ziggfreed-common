@@ -1,0 +1,56 @@
+{
+  "$Comment": "The in-game screen for the wallets, on the owner menu (/zigadmin): one row per currency, each opening its switch, the most a player may hold, the share lost on death and the share that wears away each day, every setting saved straight into mods/ziggfreedcommon/currencies.json under that currency's id, beside the value it has without your file. What backs a currency (an item or a counter), its colour and its words stay in the files. A currency has no starting amount: players begin at nothing and earn it. Every word is a key of ziggfreedcommon.commerce.admin.lang. Retune this screen (its place on the menu, a bound) in mods/ziggfreedcommon/owner-forms.json under the id Wallets.",
+  "Title": "ziggfreedcommon.commerce.admin.form.wallets.title",
+  "Description": "ziggfreedcommon.commerce.admin.form.wallets.desc",
+  "Icon": "Ingredient_Bar_Gold",
+  "Section": "ziggfreedcommon",
+  "Order": 38,
+  "File": "ziggfreedcommon/currencies.json",
+  "Entries": {
+    "Gate": "Requires",
+    "Name": "Text.TitleKey"
+  },
+  "Sections": [
+    {
+      "Fields": [
+        {
+          "Path": "Enabled",
+          "Kind": "Switch",
+          "Label": "ziggfreedcommon.commerce.admin.form.wallets.enabled",
+          "Hint": "ziggfreedcommon.commerce.admin.form.wallets.enabled.hint"
+        },
+        {
+          "Path": "Season",
+          "Kind": "Text",
+          "Label": "ziggfreedcommon.commerce.admin.form.wallets.season",
+          "Hint": "ziggfreedcommon.commerce.admin.form.wallets.season.hint"
+        }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.commerce.admin.form.wallets.heading.rules",
+      "Fields": [
+        {
+          "Path": "Cap",
+          "Kind": "Whole",
+          "Label": "ziggfreedcommon.commerce.admin.form.wallets.cap",
+          "Hint": "ziggfreedcommon.commerce.admin.form.wallets.cap.hint",
+          "Min": 0,
+          "Max": 2000000000
+        },
+        {
+          "Path": "OnDeath.LossPercent",
+          "Kind": "Chance",
+          "Label": "ziggfreedcommon.commerce.admin.form.wallets.loss",
+          "Hint": "ziggfreedcommon.commerce.admin.form.wallets.loss.hint"
+        },
+        {
+          "Path": "Decay.PerDayPercent",
+          "Kind": "Chance",
+          "Label": "ziggfreedcommon.commerce.admin.form.wallets.decay",
+          "Hint": "ziggfreedcommon.commerce.admin.form.wallets.decay.hint"
+        }
+      ]
+    }
+  ]
+}

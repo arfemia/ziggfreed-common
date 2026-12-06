@@ -9,41 +9,81 @@ import com.ziggfreed.common.ui.kit.ActionSlot;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
- * How the tree page ({@link TreePage}) answers each event, apart from the page so a unit JVM drives it: every event
- * gets exactly one answer, since a client whose event goes unanswered stays locked. A tab or a row picked, and a press
- * of one of the reading page's three buttons, each do their part and then repaint the page on what now stands, so a
- * press that throws, or a stale row, still repaints and shows the truth; a close closes it; anything else (an empty
- * action, one this page never binds) gets an empty update. A player who cannot be read is answered with an empty
- * update too, and an answer that throws falls back to one.
+ * How a track's page ({@link TreePage}) answers each event, apart from the page so a unit JVM drives it: every event
+ * gets exactly one answer, since a client whose event goes unanswered stays locked. A view, a talent, a road row, a
+ * decade, the respec and each of the panel's buttons do their part and then refresh the page on what now stands (a
+ * partial update where the page can send one, else a repaint), so a press that throws, or a stale row, still answers
+ * and shows the truth; the way back and a consumer's button leave for another screen, or repaint when nothing took it;
+ * a close closes; anything else (an empty action, one this page never binds) gets an empty update. A player who cannot
+ * be read is answered with an empty update too, and an answer that throws falls back to one.
  *
- * <p>The page's undo window ({@link Window}) closes with the page: on its close, on the client's dismiss, and when
- * another page takes its place, but never on its own repaint.
+ * <p>The page's undo window ({@link PickWindow}, kept by its base, {@link PickPage}) closes with the page: on its
+ * close, on the client's dismiss, when the way back or a consumer's button opens another screen, and when another page
+ * takes its place, but never on its own repaint or refresh, nor a hop to another page of the same window.
+ *
+ * <p>A page of the same shape (tabs, a list, a reading page with three buttons) answers through it too: the stance
+ * page ({@code stance.StancePage}) does, with {@link TreeEventData} as its event, its host leaving the track page's
+ * own steps at their defaults.
  */
-final class TreeActions {
+public final class TreeActions {
 
     /** The frame's close button. */
-    static final String CLOSE = "close";
+    public static final String CLOSE = "close";
 
-    /** A tab's click ({@code Tab} on the event). */
-    static final String TAB = "tab";
+    /** A tab's click ({@code Tab} on the event): a page's tab, or a track page's view. */
+    public static final String TAB = "tab";
 
-    /** A row's click ({@code Row} on the event). */
-    static final String SELECT = "select";
+    /** A row's click ({@code Row} on the event): a page's row, or a talent on a track page's board. */
+    public static final String SELECT = "select";
 
-    /** The reading page's main button, on whatever row it shows. */
-    static final String PRIMARY = "primary";
+    /** The reading page's main button, on whatever row it shows (a track page's Spend). */
+    public static final String PRIMARY = "primary";
 
-    /** The reading page's second button. */
-    static final String SECONDARY = "secondary";
+    /** The reading page's second button (a track page's Undo last). */
+    public static final String SECONDARY = "secondary";
 
     /** The reading page's danger button. */
-    static final String DANGER = "danger";
+    public static final String DANGER = "danger";
+
+    /** A road row's action ({@code Row} on the event: the row's id): a point to spend, a reward to collect. */
+    public static final String ROAD = "road";
+
+    /** A folded decade's click ({@code Row} on the event: the decade's id): it unfolds, or folds again. */
+    public static final String DECADE = "decade";
+
+    /** A track page's respec, armed on its first press. */
+    public static final String RESPEC = "respec";
+
+    /** The banner's way back: another screen. */
+    public static final String BACK = "back";
+
+    /** A consumer's button beside the views ({@code Tab} on the event: the button's id): another screen. */
+    public static final String BUTTON = "button";
+
+    /**
+     * One of a page's own tools ({@code Tab} on the event: which): a track page's plan switch, its plan's spend, the
+     * take back of remembered picks, a talent added to or taken out of the plan, the numbers shown or hidden.
+     */
+    public static final String TOOL = "tool";
+
+    /**
+     * Another page of the same undo window ({@code Tab} on the event: which, and what it reads, as
+     * {@code <page>:<id>}): the Choose screen for a choice, Compare for a saved build.
+     */
+    public static final String OPEN = "open";
+
+    /** Every action that steps on the page and then refreshes it. */
+    static final List<String> STEPS = List.of(TAB, SELECT, PRIMARY, SECONDARY, DANGER, ROAD, DECADE, RESPEC, TOOL);
+
+    /** Every action that leaves for another screen. */
+    static final List<String> LEAVES = List.of(BACK, BUTTON, OPEN);
 
     /** Every action the page binds. */
-    static final List<String> ALL = List.of(CLOSE, TAB, SELECT, PRIMARY, SECONDARY, DANGER);
+    static final List<String> ALL = List.of(CLOSE, TAB, SELECT, PRIMARY, SECONDARY, DANGER, ROAD, DECADE, RESPEC,
+            TOOL, BACK, BUTTON, OPEN);
 
-    /** What the page does for an event: its steps, and its three ways to answer. */
-    interface Host<P> {
+    /** What the page does for an event: its steps, and its ways to answer. */
+    public interface Host<P> {
 
         /** The player the event came from, or null when there is none to answer for. */
         @Nullable
@@ -58,6 +98,36 @@ final class TreeActions {
         /** Press the button in {@code slot} on the row the page shows (it may only arm, or raise a toast). */
         void press(@Nonnull P player, @Nonnull ActionSlot slot);
 
+        /** Press the road row {@code row}'s action. Nothing on a page with no road. */
+        default void road(@Nonnull P player, @Nonnull String row) {
+        }
+
+        /** Fold or unfold the road's decade {@code decade}. Nothing on a page with no road. */
+        default void decade(@Nonnull P player, @Nonnull String decade) {
+        }
+
+        /** Press the respec (it may only arm, or raise a toast). Nothing on a page with none. */
+        default void respec(@Nonnull P player) {
+        }
+
+        /** Use the page's own tool {@code tool} ({@link #TOOL}). Nothing on a page with none. */
+        default void tool(@Nonnull P player, @Nonnull String tool) {
+        }
+
+        /**
+         * Leave for another screen ({@link #BACK}, a consumer's {@link #BUTTON} named by {@code tab}, or another page of
+         * the window, {@link #OPEN}): true when one took the screen, which is the answer; false repaints. A page with
+         * nowhere to go answers false.
+         */
+        default boolean leave(@Nonnull P player, @Nonnull String action, @Nullable String tab) {
+            return false;
+        }
+
+        /** Answer a step on what now stands: a partial update where the page can send one, else a repaint. */
+        default void refresh(@Nonnull P player) {
+            reopen(player);
+        }
+
         /** Repaint the page on what now stands: an answer. */
         void reopen(@Nonnull P player);
 
@@ -68,43 +138,11 @@ final class TreeActions {
         void answer();
     }
 
-    /**
-     * When the picks made on one tree page stop being undoable: whenever the page is dismissed (its close, the
-     * client's own dismiss, another page opened over it), except by its own repaint, which the engine also runs as a
-     * dismiss before it builds the page again. World thread, like every page event and dismiss.
-     */
-    static final class Window {
-
-        @Nonnull private final Runnable closeUndo;
-        private boolean reopening;
-
-        Window(@Nonnull Runnable closeUndo) {
-            this.closeUndo = closeUndo;
-        }
-
-        /** Run the page's own repaint: the dismiss it causes keeps the undo window open. */
-        void reopen(@Nonnull Runnable reopen) {
-            reopening = true;
-            try {
-                reopen.run();
-            } finally {
-                reopening = false;
-            }
-        }
-
-        /** The page was dismissed: unless by its own repaint, nothing made on it can be undone any more. */
-        void dismissed() {
-            if (!reopening) {
-                closeUndo.run();
-            }
-        }
-    }
-
     private TreeActions() {
     }
 
     /** Answer one event on {@code page}, exactly once. Never throws. */
-    static <P> void event(@Nonnull Host<P> page, @Nullable String action, @Nullable String tab,
+    public static <P> void event(@Nonnull Host<P> page, @Nullable String action, @Nullable String tab,
             @Nullable String row) {
         P player;
         try {
@@ -122,9 +160,13 @@ final class TreeActions {
         try {
             if (CLOSE.equals(act)) {
                 page.close(player);
-            } else if (ALL.contains(act)) {
+            } else if (LEAVES.contains(act)) {
+                if (!leave(page, player, act, tab)) {
+                    page.reopen(player);
+                }
+            } else if (STEPS.contains(act)) {
                 step(page, player, act, tab, row);
-                page.reopen(player);
+                page.refresh(player);
             } else {
                 page.answer();
             }
@@ -152,11 +194,38 @@ final class TreeActions {
                 case PRIMARY -> page.press(player, ActionSlot.PRIMARY);
                 case SECONDARY -> page.press(player, ActionSlot.SECONDARY);
                 case DANGER -> page.press(player, ActionSlot.DANGER);
+                case ROAD -> {
+                    if (row != null && !row.isBlank()) {
+                        page.road(player, row.trim());
+                    }
+                }
+                case DECADE -> {
+                    if (row != null && !row.isBlank()) {
+                        page.decade(player, row.trim());
+                    }
+                }
+                case RESPEC -> page.respec(player);
+                case TOOL -> {
+                    if (tab != null && !tab.isBlank()) {
+                        page.tool(player, tab.trim());
+                    }
+                }
                 default -> {
                 }
             }
         } catch (Throwable t) {
             SafeLog.warn("[tree] a step on the tree page failed; the page shows what stands", t);
+        }
+    }
+
+    /** A leave; one that throws is logged and counts as opening nothing, so the page repaints. */
+    private static <P> boolean leave(@Nonnull Host<P> page, @Nonnull P player, @Nonnull String act,
+            @Nullable String tab) {
+        try {
+            return page.leave(player, act, tab == null ? null : tab.trim());
+        } catch (Throwable t) {
+            SafeLog.warn("[tree] the tree page could not open what was asked; it shows what stands", t);
+            return false;
         }
     }
 

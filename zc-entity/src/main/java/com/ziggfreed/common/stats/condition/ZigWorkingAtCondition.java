@@ -13,6 +13,7 @@ import com.hypixel.hytale.codec.KeyedCodec;
 import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.hypixel.hytale.component.ComponentAccessor;
 import com.hypixel.hytale.component.Ref;
+import com.hypixel.hytale.server.core.inventory.ItemStack;
 import com.hypixel.hytale.server.core.modules.entity.condition.Condition;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 
@@ -23,7 +24,10 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
  * reached that cycle (the first is 1); {@code ItemLevelMin}, {@code QualityMin}, {@code DurabilityBelow} and
  * {@code Stamped}, the piece being worked (its item level, its quality tier value, its durability percent, whether it
  * carries stamped enhancement points), each read as the {@code hytale:item_*} factors and
- * {@code ziggfreedcommon:item_stamp_points} read the same stack, once per piece ({@link StationWork#pieceOf}). A piece
+ * {@code ziggfreedcommon:item_stamp_points} read the same stack, once per piece ({@link StationWork#pieceOf}), and
+ * {@code Pieces}, what kind of piece it is (the one item match {@link ZigHoldingCondition}'s {@code Items} reads: an
+ * item tag, a block family, a name pattern along its {@code Parent} line, so a pack's leather or a rare log opts in
+ * from its own files). A piece
  * knob fails with no piece. The library knows no station: the answer comes through {@link StationWork}, which a station
  * mod fills at setup, so on a server without one the condition never holds and a file naming it still loads (R948).
  * Registered into the engine's entity condition map as {@value #TYPE_NAME} (R700), it is the one "while working at a
@@ -53,6 +57,12 @@ public final class ZigWorkingAtCondition extends Condition {
     private Double durabilityBelow;
     @Nullable
     private Boolean stamped;
+    @Nullable
+    private String[] pieces;
+
+    /** The {@code Pieces} keys as one held-item matcher (ZigHolding's), built on the first read; null for none. */
+    @Nullable
+    private volatile ZigHoldingCondition pieceMatcher;
 
     /** {@link #stations} lower-cased once, on the first read; empty for any station. */
     @Nullable
@@ -93,6 +103,13 @@ public final class ZigWorkingAtCondition extends Condition {
                 .append(new KeyedCodec<>("Stamped", Codec.BOOLEAN, false), (c, v) -> c.stamped = v, c -> c.stamped)
                 .documentation("True: only while the piece being worked carries stamped enhancement points. False: "
                         + "only while it carries none. Either when unauthored.")
+                .add()
+                .append(new KeyedCodec<>("Pieces", Codec.STRING_ARRAY, false), (c, v) -> c.pieces = v,
+                        c -> c.pieces)
+                .documentation("Only while the piece being worked is one of these, by the one item match a held item's "
+                        + "reads (ZigHolding's Items): an item tag (ItemTag:Type=Leather), a block family "
+                        + "(BlockFamily:Rare_Log, for a log at a mill) or a name pattern read along the item's Parent "
+                        + "line. Any piece when unauthored.")
                 .add()
                 .build();
     }
@@ -144,6 +161,22 @@ public final class ZigWorkingAtCondition extends Condition {
     }
 
     /**
+     * Would a grant bound under this condition count if its holder were working at {@code stationId} on cycle
+     * {@code cycle} with {@code piece} standing there: it counts at the station ({@link #countsAt}) AND its session and
+     * piece knobs hold for that cycle and piece, tested as the holder pass tests them while working. What
+     * {@link StationStatReading#FACTOR_NOW} asks of a modifier's conditions.
+     */
+    public boolean countsAtFor(@Nullable String stationId, int cycle, @Nonnull StationWork.Piece piece) {
+        if (!countsAt(stationId)) {
+            return false;
+        }
+        if (cyclesMin != null && cycle < cyclesMin) {
+            return false;
+        }
+        return !asksAboutPiece() || pieceHolds(piece);
+    }
+
+    /**
      * Does this condition bind a grant to working at some station other than {@code stationId}: not inverted, and it
      * names stations that leave this one out? What a reading at one station takes back out of the stat while another
      * station's share is on ({@link StationStatReading}).
@@ -183,12 +216,35 @@ public final class ZigWorkingAtCondition extends Condition {
                 return false;
             }
         }
+        if (asksPieceKind()) {
+            ItemStack stack = piece.stack();
+            if (stack == null || stack.isEmpty() || !matcher().remembered(stack.getItemId())) {
+                return false;
+            }
+        }
         return true;
     }
 
     /** Does a knob ask about the piece being worked? */
     private boolean asksAboutPiece() {
-        return itemLevelMin != null || qualityMin != null || durabilityBelow != null || stamped != null;
+        return itemLevelMin != null || qualityMin != null || durabilityBelow != null || stamped != null
+                || asksPieceKind();
+    }
+
+    /** Does {@code Pieces} ask what kind of piece it is? */
+    private boolean asksPieceKind() {
+        return pieces != null && pieces.length > 0;
+    }
+
+    /** ZigHolding's matcher over the {@code Pieces} keys, built once (its own memo by item id and match sets). */
+    @Nonnull
+    private ZigHoldingCondition matcher() {
+        ZigHoldingCondition built = pieceMatcher;
+        if (built == null) {
+            built = ZigHoldingCondition.holdingAny(pieces == null ? new String[0] : pieces);
+            pieceMatcher = built;
+        }
+        return built;
     }
 
     @Override

@@ -1,0 +1,25 @@
+{
+  "$Comment": "The in-game screen for generator rows (one member of a family a generator writes from one file, such as one of a pack's oaths, with the values its file fills in), on the owner menu (/zigadmin): one row per row file, each opening its switch, the set it belongs to, its place in that set and its values as words, every setting saved straight into mods/ziggfreedcommon/generator-rows.json under that row's id, beside the value it has without your file. Add makes a row of your own by a new id: name its set and its values, and every generator walking that set writes one more member. A value keeps the type the row has now (a whole number stays whole); a value only you write takes a switch word, a number or else text. Every word is a key of ziggfreedcommon.progress.lang. Retune this screen (its place on the menu, a bound) in mods/ziggfreedcommon/owner-forms.json under the id Generator_Rows.",
+  "Title": "ziggfreedcommon.progress.form.rows.title",
+  "Description": "ziggfreedcommon.progress.form.rows.desc",
+  "Icon": "Bench_Arcane",
+  "Section": "ziggfreedcommon",
+  "Order": 90,
+  "File": "ziggfreedcommon/generator-rows.json",
+  "Entries": { "Add": true, "Remove": true },
+  "Sections": [
+    {
+      "Fields": [
+        { "Path": "Enabled", "Kind": "Switch", "Label": "ziggfreedcommon.progress.form.rows.enabled", "Hint": "ziggfreedcommon.progress.form.rows.enabled.hint" },
+        { "Path": "Set", "Kind": "Text", "Label": "ziggfreedcommon.progress.form.rows.set", "Hint": "ziggfreedcommon.progress.form.rows.set.hint" },
+        { "Path": "Order", "Kind": "Whole", "Label": "ziggfreedcommon.progress.form.rows.order", "Hint": "ziggfreedcommon.progress.form.rows.order.hint", "Min": -100000, "Max": 100000 }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.progress.form.rows.heading.values",
+      "Fields": [
+        { "Path": "ValueList", "Kind": "List", "Label": "ziggfreedcommon.progress.form.rows.values", "Hint": "ziggfreedcommon.progress.form.rows.values.hint" }
+      ]
+    }
+  ]
+}

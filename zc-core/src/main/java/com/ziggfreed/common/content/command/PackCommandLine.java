@@ -12,6 +12,8 @@ public final class PackCommandLine {
 
     public static final String STATUS = "status";
 
+    public static final String FOUND = "found";
+
     private PackCommandLine() {
     }
 }

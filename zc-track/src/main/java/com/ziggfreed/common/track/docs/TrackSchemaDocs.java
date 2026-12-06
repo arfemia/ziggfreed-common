@@ -11,8 +11,10 @@ import com.ziggfreed.common.progress.asset.RewardEntryAsset;
 import com.ziggfreed.common.progress.docs.SchemaDocWriter;
 import com.ziggfreed.common.progress.gate.GateClause;
 import com.ziggfreed.common.progress.gate.GateSpec;
+import com.ziggfreed.common.proc.ProcAsset;
 import com.ziggfreed.common.text.ContentTextAsset;
 import com.ziggfreed.common.track.ZigTrackReward;
+import com.ziggfreed.common.track.asset.SlotRow;
 import com.ziggfreed.common.track.asset.TrackAsset;
 import com.ziggfreed.common.track.asset.TrackCategoryAsset;
 import com.ziggfreed.common.track.asset.TrackCurveAsset;
@@ -20,18 +22,26 @@ import com.ziggfreed.common.track.boost.BoostAsset;
 import com.ziggfreed.common.track.boost.BoostSettingsAsset;
 import com.ziggfreed.common.track.boost.BoostToken;
 import com.ziggfreed.common.track.boost.ZigBoostReward;
+import com.ziggfreed.common.track.fusion.FusionAsset;
+import com.ziggfreed.common.track.gain.TrackSettingsAsset;
+import com.ziggfreed.common.track.lamp.TrackLamp;
 import com.ziggfreed.common.track.pick.PickOptionAsset;
 import com.ziggfreed.common.track.pick.TrackPickAsset;
 import com.ziggfreed.common.track.pick.TrackPickGeneratorAsset;
+import com.ziggfreed.common.track.pick.TrackPickRespecAsset;
+import com.ziggfreed.common.track.price.TrackPriceAsset;
+import com.ziggfreed.common.track.source.DiminishKeyAsset;
 import com.ziggfreed.common.track.source.SourceRow;
 import com.ziggfreed.common.track.source.TrackSourceAsset;
+import com.ziggfreed.common.track.source.TrackSourceGeneratorAsset;
+import com.ziggfreed.common.track.stance.TrackStanceAsset;
 import com.ziggfreed.common.track.world.TrackRules;
 import com.ziggfreed.common.track.world.TrackWorldRuleAsset;
 import com.ziggfreed.common.world.WorldSelector;
 
 /**
  * This module's authoring reference, {@code zc-track/SCHEMA.md}: the track, curve and category files, the
- * boost files and settings, and the native {@code ZigTrack} and {@code ZigBoost} rewards, rendered from their codecs by zc-progression's {@link SchemaDocWriter}, and
+ * boost files and settings, the proc files, and the native {@code ZigTrack} and {@code ZigBoost} rewards, rendered from their codecs by zc-progression's {@link SchemaDocWriter}, and
  * regenerated on demand with {@code :zc-track:generateSchemaDocs} through the lane.
  */
 public final class TrackSchemaDocs {
@@ -55,6 +65,13 @@ public final class TrackSchemaDocs {
                     + "`Plugin` group as `ZigTrackRules` (the `TrackRules` shape), which wins over a rule file for "
                     + "that world. A `ZigTrack` reward is a native reward file under `Server/Rewards/`, which an "
                     + "encounter script's `GrantReward` pays as a Claim.\n\n"
+                    + "One source generator (a family of sources, one per member of a roster: `Base`, `IdPattern`, "
+                    + "`ForEach` axes, usually the rows source over one set, and a `Child` source body, each row's "
+                    + "tokens filled in; `Base` may carry tokens too) is one file under "
+                    + "`Server/ZiggfreedCommon/TrackSourceGenerators/`, and a source file of a generated id replaces "
+                    + "that source. A source with `Abstract` true is a skeleton sources and generators inherit from: "
+                    + "it pays nothing and no owner screen lists it. The server owner retunes a generated source in "
+                    + "`track-sources.json` by its id, like any other.\n\n"
                     + "One pick (the one shape every choice, Mastery node, trainer offer and prestige perk is) is one "
                     + "file under `Server/ZiggfreedCommon/TrackPicks/`, and one option a choice may offer one file "
                     + "under `Server/ZiggfreedCommon/TrackPickOptions/`. One pick generator (a family of picks "
@@ -68,6 +85,22 @@ public final class TrackSchemaDocs {
                     + "own, R757); other mods register their own kinds. A track's swap and respec prices are the "
                     + "library's one price shape (`Cost`), the "
                     + "one shops use.\n\n"
+                    + "One stance (picks owned for good that count only while their face is held in one of its "
+                    + "slots) is one file under `Server/ZiggfreedCommon/TrackStances/`, retuned in "
+                    + "`track-stances.json`: its `Slots` rows (the `SlotRow` shape, each open while its `Requires` "
+                    + "holds and its `Pick` is owned), its `Kinds` (the most of each kind held at once and what "
+                    + "holding one adds), its `Hold` and `Break` fees, its `Where` and its `Budget`. A pick joins one "
+                    + "through its `Stance` group (a pick naming no `Face` is a face itself), and a pick written "
+                    + "`TaughtOnly` is never offered or taken, only taught, as a `Pick` reward (`Params`: `Track`, "
+                    + "`Pick`) teaches it when its Claim is collected.\n\n"
+                    + "A pick's `Cost.Scaling` grows its `Cost.Price` with each take already owned (`Curve`, "
+                    + "`Multiplier`, `SoftCap`). A track's `Loadouts.Slots` opens further saved builds past "
+                    + "`Loadouts.Max`, each a `SlotRow` whose `Id` is the build's number and whose `Pick` may write "
+                    + "`{Track}` for the track's id. One respec of a kind of pick (it clears every pick of one "
+                    + "`ResetsAs` kind on every track, or only those its `Only` names, gives back each take's price "
+                    + "today at its `Refund` shares and keeps what was only ever taught and what its `Keep` names) is "
+                    + "one file under "
+                    + "`Server/ZiggfreedCommon/TrackPickRespecs/`, retuned in `track-pick-respecs.json`.\n\n"
                     + "One boost (a percent more on every gain on the tracks it names) is one file under "
                     + "`Server/ZiggfreedCommon/Boosts/`, retuned in `mods/ziggfreedcommon/boosts.json`; how boosts add "
                     + "up and how many may run is the one `Server/ZiggfreedCommon/BoostSettings/Default.json` record, "
@@ -81,17 +114,50 @@ public final class TrackSchemaDocs {
                     + "or by a mod onto its own) starts what the stack says in place of the interaction's own leaves. "
                     + "A boost with a `Reusable` group is one a player may start themselves (`/zigboost own`, or a "
                     + "mod's page), its `Reusable.Requires` asked only then.\n\n"
+                    + "One proc (what a moment does for a player who meets its `Requires`: a talent's knack) is one "
+                    + "file under `Server/ZiggfreedCommon/Procs/`, retuned in `mods/ziggfreedcommon/procs.json`. The "
+                    + "procs answering one moment run by their `Order`, lower first, then by their ids compared "
+                    + "lower-cased.\n\n"
+                    + "The XP pace: a curve's `Pace` is what a focused hour earns from each level on, and a reward "
+                    + "priced in minutes (a `Track` reward's or a `ZigTrack` reward file's `Price`, `Minutes`, "
+                    + "`Level`, `MaxLevel`) pays that many minutes of it when earned, past every boost. One price (a "
+                    + "row of the XP price table) is one file under `Server/ZiggfreedCommon/TrackPrices/`, retuned in "
+                    + "`track-prices.json`. A `Track_Lamp` reward hands a lamp (the `TrackLamp` shape, minted onto "
+                    + "the library's `Zig_Track_Lamp` item, used through its native `ZigTrackLamp` interaction), "
+                    + "priced when used at the level of the track picked, never going to a track its `Except` names; "
+                    + "with a `Boost` (and its optional `Percent` and `Seconds`) it hands a boost lamp instead, "
+                    + "minted onto `Zig_Boost_Lamp`, whose pick starts that boost on the track picked. A source's "
+                    + "`Diminish.Key` names one "
+                    + "diminishing key, one file under `Server/ZiggfreedCommon/DiminishKeys/`, retuned in "
+                    + "`diminish-keys.json`. When a player counts as idle is the one "
+                    + "`Server/ZiggfreedCommon/TrackSettings/Default.json` record, retuned in "
+                    + "`track-settings.json`.\n\n"
+                    + "One fusion (two abilities a player fuses into one on one button, in a fusion slot each "
+                    + "prestige rank opens) is one file under `Server/ZiggfreedCommon/Fusions/`, retuned in "
+                    + "`fusions.json`; a pair no file names fuses as the plain chain where the track settings' "
+                    + "`Fusion.AnyPair` allows. A part is an ability of the mod that fills the library's fusion seam, "
+                    + "else a game `RootInteraction` id, pressed through the native `ZigFusion` interaction "
+                    + "(`Slot`, 1 for the player's first fusion).\n\n"
                     + "Every field is optional and defaults to `null` unless its Default column reads "
                     + "*(required)*.\n\n")
             .register("TrackAsset", TrackAsset.CODEC)
             .register("TrackCurveAsset", TrackCurveAsset.CODEC)
             .register("TrackCategoryAsset", TrackCategoryAsset.CODEC)
             .register("TrackSourceAsset", TrackSourceAsset.CODEC)
+            .register("TrackSourceGeneratorAsset", TrackSourceGeneratorAsset.CODEC)
+            .register("DiminishKeyAsset", DiminishKeyAsset.CODEC)
+            .register("TrackPriceAsset", TrackPriceAsset.CODEC)
+            .register("TrackSettingsAsset", TrackSettingsAsset.CODEC)
+            .register("TrackLamp", TrackLamp.CODEC)
             .register("TrackWorldRuleAsset", TrackWorldRuleAsset.CODEC)
             .register("TrackRules", TrackRules.CODEC)
             .register("TrackPickAsset", TrackPickAsset.CODEC)
             .register("TrackPickGeneratorAsset", TrackPickGeneratorAsset.CODEC)
             .register("PickOptionAsset", PickOptionAsset.CODEC)
+            .register("TrackStanceAsset", TrackStanceAsset.CODEC)
+            .register("TrackPickRespecAsset", TrackPickRespecAsset.CODEC)
+            .register("FusionAsset", FusionAsset.CODEC)
+            .register("SlotRow", SlotRow.CODEC)
             .register("StatGrant", StatGrant.CODEC)
             .register("Cost", CostAsset.CODEC)
             .register("ZigTrackReward", ZigTrackReward.CODEC)
@@ -99,6 +165,7 @@ public final class TrackSchemaDocs {
             .register("BoostSettingsAsset", BoostSettingsAsset.CODEC)
             .register("ZigBoostReward", ZigBoostReward.CODEC)
             .register("BoostToken", BoostToken.CODEC)
+            .register("ProcAsset", ProcAsset.CODEC)
             .register("When", When.CODEC)
             .register("SourceRow", SourceRow.CODEC)
             .register("Where", WorldSelector.CODEC)

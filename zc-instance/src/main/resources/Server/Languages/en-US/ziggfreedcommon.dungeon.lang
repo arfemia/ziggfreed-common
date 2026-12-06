@@ -9,12 +9,15 @@ command.desc.list = List every dungeon and how it is set up.
 command.desc.status = List the dungeon copies open right now.
 command.desc.close = Close a dungeon copy now. Everyone inside goes back where they came in.
 command.desc.enter = Go into a dungeon yourself, in an empty area.
+command.desc.layout = List the rooms a generated dungeon lays out from one seed.
 command.desc.arg.copy = The copy to close, by its world name, like crypt-1.
 command.desc.arg.dungeon = The dungeon to go into, by its id, like crypt.
+command.desc.arg.seed = The run seed, a whole number, like 42.
 command.list.none = No dungeons are loaded.
 command.list.header = {0, number} {0, plural, one {dungeon} other {dungeons}}:
 command.list.dungeon = {0} ({1}): {2}. Difficulty {3}, season {4}.
 command.list.place = Template {0}, prefab {1}.
+command.list.place.layout = Template {0}, rooms laid out from the plan {1} on every run.
 command.list.share = {0, number} {0, plural, one {area} other {areas}} a copy, {1, number} {1, plural, one {block} other {blocks}} apart, {2, number} {2, plural, one {player} other {players}} an area, {3}.
 command.list.run = Players land at {0, number}, {1, number}, {2, number} in their area. {3}. A wipe {4}. A copy closes {5, number} {5, plural, one {second} other {seconds}} after it empties.
 command.status.none = No dungeon copies are open.
@@ -27,12 +30,21 @@ command.enter.unknown = No dungeon called {0} is loaded. /zigdungeon list shows 
 command.enter.closed = {0} cannot be entered right now: it is {1}.
 command.enter.no_prefab = {0} names no prefab, so its areas would be empty void.
 command.enter.missing_prefab = {0} names the prefab {1}, which no loaded pack ships.
+command.enter.missing_layout = {0} lays its rooms out from the plan {1}, which no loaded pack defines.
 command.enter.audit_error = {0} cannot be entered: its dungeon file has an error. The server log says what to fix.
 command.enter.on_the_way = You are already on your way into a dungeon.
 command.enter.inside = You are already in a dungeon area. Leave it first.
 command.enter.full = That area is full.
 command.enter.copy_gone = That dungeon copy just closed. Try again.
 command.enter.failed = The dungeon copy could not be opened, or the teleport was refused. The server log says why.
+# /zigdungeon layout: {0} is the plan, {1} the seed, {2} the rooms, {3} the rooms on the path, {4} a layout.relax.*
+# word, {5} the milliseconds it took. Each room line: {0} its place in the list, {1} its room id, {2} the variant,
+# {3} {4} {5} its anchor in the layout's own coordinates, {6} its turn in degrees, {7} its role, {8} a layout.part.* word.
+command.layout.not_generated = {0} pastes one prefab, so it has no layout. Only a dungeon with an Area.Layout does.
+command.layout.bad_seed = {0} is not a seed. Write a whole number, like 42.
+command.layout.none = The plan {0} made no layout from seed {1} in {2, number} {2, plural, one {try} other {tries}}: {3}
+command.layout.header = Plan {0}, seed {1}: {2, number} {2, plural, one {room} other {rooms}}, {3, number} on the path, {4}, laid out in {5, number} ms.
+command.layout.room = {0, number}. {1} variant {2, number} at {3, number} {4, number} {5, number}, turned {6, number} degrees, {7} ({8})
 
 # Words the lines above nest.
 state.open = open
@@ -52,6 +64,15 @@ status.tick.unknown = Tick time not known yet
 status.taking = Taking parties
 status.empty = Empty, closes in {0, number} {0, plural, one {second} other {seconds}}
 status.closing = Closing
+layout.relax.none = as written
+layout.relax.optional_branches_dropped = its optional branches dropped
+layout.relax.counts_at_minimum = every count at its least
+layout.part.path = on the path
+layout.part.link = a link on the path
+layout.part.gate = a branch's gate
+layout.part.branch = on a branch
+layout.part.need = answering a need
+layout.part.cap = a cap
 
 # What a player is told when a way in (a block, a character, a conversation) cannot send them into a dungeon.
 # {0} is the dungeon's name, {1} its season's. In entry.cost, {1} is the item the dungeon takes on the way in and
@@ -66,6 +87,8 @@ entry.copy_gone = {0} closed just as you got there. Try again.
 entry.unavailable = {0} cannot be entered right now.
 entry.unavailable.unnamed = That dungeon cannot be entered right now.
 entry.cost = You need {1} x{2, number} to go into {0}.
+# A tier the party has not opened: {0} is the tier, {1} the dungeon every member standing with them must clear first.
+entry.tier_locked = {0} is not open to your party yet. Everyone with you needs to clear {1} first.
 # The title of the Claim that gives a dungeon's entry cost back when its area fails to open after the loading
 # screen began; {0} is the dungeon's name.
 entry.refund.title = Your entry cost for {0}
@@ -84,6 +107,8 @@ results.rooms = Rooms cleared
 results.puzzles = Puzzles solved
 results.secrets = Secrets found
 results.deaths = Deaths
+# Shown with the par it beat (m:ss) only when the run cleared in less than its dungeon's Complete.ParSeconds.
+results.under_par = Beat the target time
 results.rewards = Completion reward
 results.no_rewards = No completion reward this time.
 results.pending = Your bags are full. The rest is waiting under Claims in your menu.
@@ -96,15 +121,21 @@ results.team_total = Total {0, number}
 # The banner in place of that screen when the dungeon's Rewards.InChest puts the reward in the boss's chest: {0} is
 # the dungeon's name; the line under it is the dungeon's Text.ChestKey, else the Claims tab's spoils.banner.
 clear.banner = {0} cleared
+# The toast a member who sees that banner instead of the results screen reads when the run beat its par: {0} is the
+# run's length and {1} the par, both m:ss.
+clear.under_par.title = Beat the target time
+clear.under_par = Your party finished in {0}, under the {1} target time.
 
 # What a player reads a moment after they arrive in a dungeon area while its run is going. The dungeon's name
 # heads it; under it, what to do there (the dungeon's own GoalKey line, else the lines below built from what
-# clears a run), then the run's rules. {0} in goal.survive and goal.time_limit is a goal.time.* length.
+# clears a run), then the run's rules. {0} in goal.survive, goal.time_limit and goal.par is a goal.time.* length;
+# goal.par shows when the dungeon has a par (Complete.ParSeconds), the time a clear beats to count as under par.
 goal.boss = Defeat the boss.
 goal.all_bosses = Defeat every boss.
 goal.objective = Finish the dungeon's task.
 goal.survive = Hold out for {0}.
 goal.time_limit = Finish within {0}, or the run fails.
+goal.par = Finish in under {0} to beat the target time.
 goal.wipe = If everyone falls at once, the run fails.
 goal.time.seconds = {0, number} {0, plural, one {second} other {seconds}}
 goal.time.minutes = {0, number} {0, plural, one {minute} other {minutes}}
@@ -114,6 +145,39 @@ goal.time.minutes_seconds = {0, number} {0, plural, one {minute} other {minutes}
 goal.endless = Hold out as long as you can. Every wave you clear adds to your chest.
 goal.endless_limit = The run ends after {0}.
 goal.endless_end = The run ends when everyone is down at once, and you keep your chest. You can also leave between waves and take it with you.
+# Under the rules: goal.daily on a daily run, then goal.omen once for each of this week's omens on its tier, {0} its
+# name.
+goal.daily = Today's daily: every party walks these same rooms.
+goal.omen = Omen: {0}
+
+# A tier's name wherever one is listed or named: {0} is the dungeon's name, {1} the tier's rank. tier.named.own is
+# used instead for a tier whose file names its own word (Tier.NameKey): {1} is then that line. tier.name is a tier
+# alone, {0} its rank, where its file names no word of its own: the tier a Claim was paid on.
+tier.named = {0}: Tier {1, number}
+tier.named.own = {0}: {1}
+tier.name = Tier {0, number}
+
+# A dungeon's gate, when it has tiers or a daily: the tiers the party may pick, the daily, then this week's omens.
+# gate.lead shows when the dungeon names no description of its own. In gate.tier.omens and gate.daily.omens, {0} is
+# the omens every run of that tier meets this week, by name, joined by omen.list. In gate.next, {0} is the dungeon to
+# clear and {1} the tier it opens.
+gate.lead = Pick how deep your party goes. You can pick any tier everyone with you has opened.
+gate.tiers = Tiers
+gate.daily = Today's daily
+gate.omens = This week's omens, new every Monday at midnight UTC
+gate.tier.omens = This week: {0}
+gate.tier.no_omens = No omens
+gate.daily.meta = The same rooms for every party today. A new layout comes at midnight UTC.
+gate.daily.omens = The same rooms for every party today. This week: {0}
+gate.next = Clear {0} to open {1}.
+gate.none = No tier is open to your party here yet.
+# Two omen names in a list, the list so far first: {0}, {1}.
+omen.list = {0}, {1}
+
+# The omen reading's name on a requirement line (ziggfreedcommon:dungeon_omen).
+factor.dungeon_omen = an omen of this run
+# The tier reading's name on a requirement line (ziggfreedcommon:dungeon_tier).
+factor.dungeon_tier = this run's tier
 
 # An endless run's waves. The toast after each cleared wave: {0} in endless.breather.title is the wave that fell, {0}
 # in endless.breather the next one to rise.
@@ -136,3 +200,60 @@ run.failed.wipe = Your whole party fell in {0}. The run failed.
 
 # Records' Boss Fights, for a fight fought inside a dungeon. {0} is the fight's name, {1} the dungeon's.
 records.fight = {0} in {1}
+
+# The skill lock blocks' names (Server/Item/Items/Dungeon_Locks), each a way a room keeps a secret shut until a player
+# with the right skill uses it.
+lock.cracked_wall.name = Cracked Wall
+lock.root_wall.name = Root Wall
+lock.sunken_chest.name = Sunken Chest
+lock.rubble_heap.name = Rubble Heap
+lock.glowing_bloom.name = Glowing Bloom
+
+# ---- The gate page on the game's Chapter look: the depths as cards, the party's place, what each depth pays. ----
+# A dungeon's name with a daily's (tier.daily_named): {0} is the dungeon's name. The one name a list of every depth
+# shows a daily by, as tier.named.own names a depth.
+tier.daily_named = {0}: Daily Run
+# The head over the cards: in a party with anyone else, or alone.
+gate.open.party = Open to your party
+gate.open.you = Open to you
+# The head over this week's omens, and the line under it.
+gate.omens.head = This week's omens
+gate.omens.sub = New every Monday at midnight UTC
+gate.chests = Chests
+# A card's words. gate.daily.tag sits over the daily's card. In gate.daily.target, {0} is the daily's target time (m:ss).
+gate.daily.tag = Today's daily
+gate.daily.target = Target time {0}
+gate.go = Go in
+# What a depth pays. gate.pays is the small head over its pictures; gate.pays.line is the card's tooltip, {0} what
+# each clear pays, joined by gate.list; a pay that comes only some clears reads as gate.pays.sometimes, and the first
+# such one shows under the pictures as gate.pays.note. gate.pays.one_of names a pay that is one of a few items, {0}
+# their names joined by gate.list.
+gate.pays = Pays
+gate.pays.line = Pays: {0}
+gate.pays.sometimes = sometimes {0}
+gate.pays.note = Sometimes {0}
+gate.pays.one_of = one of {0}
+# Two things in a list, the list so far first: {0}, {1}.
+gate.list = {0}, {1}
+# What the next clear of a depth today pays, over its diamonds: four lit for full, three, two, one, none.
+gate.mark.head = Next clear
+gate.mark.full = Full pay
+gate.mark.most = Three quarters pay
+gate.mark.half = Half pay
+gate.mark.quarter = Quarter pay
+gate.mark.none = No pay
+# Where the party is. {0} in gate.party.in and gate.party.join is a depth; in gate.party.inside, the names of the
+# party inside it. gate.party.unopened sits on a locked depth's card when someone with you holds it back: {0} is who,
+# {1} the depth; in gate.party.unopened.how {0} is the depth, {1} who and {2} the depth they need to clear.
+gate.party.in = Your party is in {0}
+gate.party.join = Pick {0} to join them.
+gate.party.inside = Inside now: {0}.
+gate.party.unopened = {0} has not opened {1} yet
+gate.party.unopened.how = Your party can pick {0} once {1} clears {2}.
+# A chest the gate shows: its state word, and once taken, when it fills again (by its window). gate.chest.name names a
+# chest whose file names no title.
+gate.chest.waiting = Waiting
+gate.chest.taken = Taken
+gate.chest.taken.week = You took it this week. It fills again on Monday.
+gate.chest.taken.day = You took it today. It fills again at midnight UTC.
+gate.chest.name = Reward Chest

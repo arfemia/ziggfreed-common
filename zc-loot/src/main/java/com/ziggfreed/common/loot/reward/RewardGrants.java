@@ -8,7 +8,6 @@ import java.util.function.Consumer;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
-import com.ziggfreed.common.progress.gate.GateEvaluator;
 import com.ziggfreed.common.progress.gate.GateQuery;
 import com.ziggfreed.common.progress.gate.GateRuntime;
 import com.ziggfreed.common.progress.gate.StoreGates;
@@ -141,10 +140,11 @@ public final class RewardGrants {
         int queued = 0;
         int failed = 0;
         List<RewardSpec> receipt = new ArrayList<>(rewards.size());
+        GateQuery query = GateQuery.of(subject);
         for (RewardSpec spec : rewards) {
             // A row's own Requires: a player it refuses is paid nothing for it, which is neither a grant
             // nor a loss.
-            if (!StoreGates.passes(spec.requires(), GateQuery.of(subject))) {
+            if (!pays(spec, query)) {
                 continue;
             }
             RewardHandler handler = kinds.handler(spec.kind());
@@ -176,6 +176,48 @@ public final class RewardGrants {
     }
 
     /**
+     * Does {@code spec}'s own {@code Requires} ({@link RewardSpec#requires()}) let the player {@code query} asks about be
+     * paid for it? A row writing none pays everyone. The one question {@link #grantAll} asks of each row and every
+     * listing asks through {@link #payableTo}, so a page never shows a row the payout would refuse.
+     */
+    public static boolean pays(@Nonnull RewardSpec spec, @Nonnull GateQuery query) {
+        return StoreGates.passes(spec.requires(), query);
+    }
+
+    /**
+     * The rows of {@code rewards} that would pay {@code viewer} now, in order: each row whose own {@code Requires}
+     * refuses them left out, exactly as {@link #grantAll} pays it nothing (and as the fold already leaves out a row whose
+     * mod is missing). What a surface listing rewards before payment shows (a quest, a task, a board's contract, an
+     * achievement), so nothing is listed that Collect will not pay and a row that would pay is listed as before.
+     * The list itself when no row writes a gate.
+     */
+    @Nonnull
+    public static List<RewardSpec> payableTo(@Nonnull List<RewardSpec> rewards, @Nonnull Subject viewer) {
+        GateQuery query = null;
+        List<RewardSpec> out = null;
+        for (int i = 0; i < rewards.size(); i++) {
+            RewardSpec spec = rewards.get(i);
+            if (spec == null || spec.requires() == null) {
+                if (out != null) {
+                    out.add(spec);
+                }
+                continue;
+            }
+            if (query == null) {
+                query = GateQuery.of(viewer);
+            }
+            if (pays(spec, query)) {
+                if (out != null) {
+                    out.add(spec);
+                }
+            } else if (out == null) {
+                out = new ArrayList<>(rewards.subList(0, i));
+            }
+        }
+        return out == null ? rewards : out;
+    }
+
+    /**
      * The gate's reason token for the first of {@code rewards} whose own {@code Requires}
      * ({@link RewardSpec#requires()}) refuses {@code subject}, or null when every reward would pay them: what a
      * payout that charges first asks before it charges, since {@link #grantAll} pays a refused reward nothing.
@@ -197,22 +239,6 @@ public final class RewardGrants {
             }
         }
         return null;
-    }
-
-    /**
-     * 2.5.0's form of {@link #firstRowFailure}: the factor id of the first condition a reward's row asks that
-     * {@code subject} fails, without the {@code factor:} prefix, or null when every reward would pay them. A
-     * refusal that is not a factor's comes back as the gate's whole token.
-     *
-     * @deprecated a row's gate is its whole {@code Requires}, which may refuse on more than a factor; use
-     *             {@link #firstRowFailure}, whose token a refusal carries as it is.
-     */
-    @Deprecated(since = "2.6.0")
-    @Nullable
-    public static String firstRefusal(@Nonnull List<RewardSpec> rewards, @Nonnull Subject subject) {
-        String failed = firstRowFailure(rewards, subject);
-        return failed != null && failed.startsWith(GateEvaluator.REASON_FACTOR)
-                ? failed.substring(GateEvaluator.REASON_FACTOR.length()) : failed;
     }
 
     /**

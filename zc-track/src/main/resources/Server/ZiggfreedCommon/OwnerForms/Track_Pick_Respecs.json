@@ -1,0 +1,54 @@
+{
+  "$Comment": "The in-game screen for the kind respecs (a reset of one kind of pick on every track, such as a pack's reset of its trainer steps), on the owner menu (/zigadmin): one row per respec, each opening its switch, the kind it clears, the picks it narrows to, the picks it keeps, how much of a Life Essence price and of the items comes back, its own fee, the trainers that offer it, its place and its picture, every setting saved straight into mods/ziggfreedcommon/track-pick-respecs.json under that respec's id, beside the value it has without your file. Add makes a respec of your own by a new id. Its binding (zc-track TrackBootstrap) reads a wallet by its id without underscores (Refund.Currencies.LifeEssence) and the fee's items as words (Cost.ItemList). A refund share in another wallet stays in the file; a wallet it does not name comes back in full. Every word is a key of ziggfreedcommon.track.lang. Retune this screen (its place on the menu, a bound) in mods/ziggfreedcommon/owner-forms.json under the id Track_Pick_Respecs.",
+  "Title": "ziggfreedcommon.track.form.kindrespec.title",
+  "Description": "ziggfreedcommon.track.form.kindrespec.desc",
+  "Icon": "Ingredient_Life_Essence",
+  "Section": "ziggfreedcommon",
+  "Order": 72,
+  "File": "ziggfreedcommon/track-pick-respecs.json",
+  "Entries": { "Name": "Text.TitleKey", "Add": true, "Remove": true },
+  "Sections": [
+    {
+      "Fields": [
+        { "Path": "Enabled", "Kind": "Switch", "Label": "ziggfreedcommon.track.form.kindrespec.enabled", "Hint": "ziggfreedcommon.track.form.kindrespec.enabled.hint" },
+        {
+          "Path": "ResetsAs",
+          "Kind": "Choice",
+          "Label": "ziggfreedcommon.track.form.kindrespec.kind",
+          "Hint": "ziggfreedcommon.track.form.kindrespec.kind.hint",
+          "Choices": [
+            { "Value": "Picks", "Label": "ziggfreedcommon.track.form.kindrespec.kind.picks" },
+            { "Value": "Mastery", "Label": "ziggfreedcommon.track.form.kindrespec.kind.mastery" },
+            { "Value": "TrainerPicks", "Label": "ziggfreedcommon.track.form.kindrespec.kind.trainer" },
+            { "Value": "Abilities", "Label": "ziggfreedcommon.track.form.kindrespec.kind.abilities" },
+            { "Value": "Techniques", "Label": "ziggfreedcommon.track.form.kindrespec.kind.techniques" }
+          ]
+        },
+        { "Path": "Only", "Kind": "List", "Label": "ziggfreedcommon.track.form.kindrespec.only", "Hint": "ziggfreedcommon.track.form.kindrespec.only.hint" },
+        { "Path": "Keep", "Kind": "List", "Label": "ziggfreedcommon.track.form.kindrespec.keep", "Hint": "ziggfreedcommon.track.form.kindrespec.keep.hint" }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.track.form.kindrespec.heading.refund",
+      "Fields": [
+        { "Path": "Refund.Currencies.LifeEssence", "Kind": "Chance", "Label": "ziggfreedcommon.track.form.kindrespec.refund.essence", "Hint": "ziggfreedcommon.track.form.kindrespec.refund.essence.hint", "Min": 0, "Max": 1 },
+        { "Path": "Refund.Items", "Kind": "Chance", "Label": "ziggfreedcommon.track.form.kindrespec.refund.items", "Hint": "ziggfreedcommon.track.form.kindrespec.refund.items.hint", "Min": 0, "Max": 1 }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.track.form.kindrespec.heading.fee",
+      "Fields": [
+        { "Path": "Cost.Currencies.LifeEssence", "Kind": "Whole", "Label": "ziggfreedcommon.track.form.kindrespec.fee.essence", "Hint": "ziggfreedcommon.track.form.kindrespec.fee.essence.hint", "Min": 0, "Max": 10000000 },
+        { "Path": "Cost.ItemList", "Kind": "List", "Label": "ziggfreedcommon.track.form.kindrespec.fee.items", "Hint": "ziggfreedcommon.commerce.admin.form.cost.items.hint" },
+        { "Path": "Where.Placements", "Kind": "List", "Label": "ziggfreedcommon.track.form.kindrespec.where", "Hint": "ziggfreedcommon.track.form.kindrespec.where.hint" }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.track.form.kindrespec.heading.page",
+      "Fields": [
+        { "Path": "Order", "Kind": "Whole", "Label": "ziggfreedcommon.track.form.shared.order", "Hint": "ziggfreedcommon.track.form.shared.order.hint", "Min": -1000, "Max": 1000 },
+        { "Path": "Icon", "Kind": "Text", "Label": "ziggfreedcommon.track.form.shared.icon", "Hint": "ziggfreedcommon.track.form.shared.icon.hint" }
+      ]
+    }
+  ]
+}

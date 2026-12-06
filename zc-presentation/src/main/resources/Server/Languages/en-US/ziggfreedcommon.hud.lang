@@ -14,7 +14,7 @@ panel.world_bars = XP and reputation gains
 
 # The HUD settings page.
 settings.title = HUD bars
-settings.subtitle = Where the bar panels sit, and which ones show.
+settings.subtitle = Where the quest tracker and the bar panels sit, and which ones show.
 settings.back = Back
 settings.save = Save
 settings.on = On
@@ -86,3 +86,71 @@ settings.layout_tile_line = Where the HUD sits for everyone
 # /zighud on a choice the server has fixed for everyone (player-settings.json or a panel's Player group).
 place.locked = The server has fixed where {0} sits.
 hide.locked = The server has fixed whether {0} shows.
+
+# The HUD settings page's quest tracker section: on for everyone, and where it sits (player-settings.json).
+settings.tracker = Quest tracker
+settings.tracker_enabled_hint = Off takes the tracker off every player's screen.
+settings.tracker_corner = Corner
+settings.tracker_corner_hint = Where the tracker sits for a player who has not picked a spot of their own.
+settings.shipped_corner = As shipped
+settings.corner.topleft = Top left
+settings.corner.topcenter = Top center
+settings.corner.topright = Top right
+settings.corner.centerleft = Center left
+settings.corner.center = Center
+settings.corner.centerright = Center right
+settings.corner.bottomleft = Bottom left
+settings.corner.bottomcenter = Bottom center
+settings.corner.bottomright = Bottom right
+settings.tracker_note = A blank field keeps the shipped value. Save applies to everyone at once, and writes mods/ziggfreedcommon/player-settings.json.
+settings.tracker_on = The quest tracker is on for everyone.
+settings.tracker_off = The quest tracker is off for everyone.
+
+# The Stat Bars screen on the owner menu (/zigadmin, OwnerForms/Stat_Bars.json): one row per bar a mod or pack
+# ships under Server/ZiggfreedCommon/StatBars/, each opening whether it shows, its colour and where it sits.
+statbar.form.title = Stat Bars
+statbar.form.desc = The bars that show how full a pool like Energy is, and where they sit.
+statbar.form.note = A change reaches every player at once, and Reset puts the bar back the way it ships.
+statbar.form.enabled.hint = Off hides this bar for everyone.
+statbar.form.color = Color
+statbar.form.color.hint = Six hex digits, like #f2c94c. Left empty, the bar keeps its own color.
+statbar.form.heading.look = The bar
+statbar.form.heading.beside = Beside another HUD
+statbar.form.side = Side
+statbar.form.side.hint = Whether the bar sits above or below the HUD it belongs to. It moves wherever that HUD is moved.
+statbar.form.side.above = Above
+statbar.form.side.below = Below
+statbar.form.gap = Gap
+statbar.form.gap.hint = Pixels between this bar and the HUD it sits beside.
+statbar.form.order = Order
+statbar.form.order.hint = Lower numbers sit closer when two bars share a side.
+statbar.form.heading.standing = Standing on its own
+statbar.form.corner = Corner
+statbar.form.corner.hint = Only for a bar with no HUD to sit beside.
+statbar.form.offset_x = Offset X
+statbar.form.offset_x.hint = Pixels in from the corner's left or right edge.
+statbar.form.offset_y = Offset Y
+statbar.form.offset_y.hint = Pixels in from the corner's top or bottom edge.
+statbar.form.width = Width
+statbar.form.width.hint = How wide the bar is when it stands on its own.
+statbar.form.showpercent = Hide once the stat is this full (percent)
+statbar.form.showpercent.hint = For a bar that shows only while its stat is being spent: the bar hides once the stat reaches this percent. A bar whose rule has no such limit cannot take one here. Reset gives back the pack's own value.
+
+defaults.form.title = Player Defaults
+defaults.form.desc = What a new player starts with for the quest tracker and quest notices, and what players may change.
+defaults.form.heading.tracker = Quest tracker
+defaults.form.tracker_show = Show the tracker to new players
+defaults.form.tracker_show.hint = Whether the tracker shows for a player who has not chosen. Players can still turn it on or off unless you lock it below. Reset gives back the pack's own value.
+defaults.form.tracker_show_locked = Lock the tracker on or off
+defaults.form.tracker_show_locked.hint = On fixes the tracker at the value above for everyone and takes the switch off their Settings tab. A player's own choice comes back when you unlock it. Reset gives back the pack's own value.
+defaults.form.tracker_spot_locked = Lock where it sits
+defaults.form.tracker_spot_locked.hint = On keeps the tracker where the server puts it and takes the choice off the Settings tab. Reset gives back the pack's own value.
+defaults.form.heading.notices = Quest and achievement notices
+defaults.form.level = How chatty notices are
+defaults.form.level.hint = What a player who has not chosen gets. Finished quests, rewards and unlocks show at every level but None. Reset gives back the pack's own value.
+defaults.form.level.every = Every update
+defaults.form.level.milestones = Milestones
+defaults.form.level.finishes = Finishes only
+defaults.form.level.none = None
+defaults.form.level_locked = Lock the notice level
+defaults.form.level_locked.hint = On fixes the level at the value above for everyone and takes the choice off the Settings tab. A player's own choice comes back when you unlock it. Reset gives back the pack's own value.

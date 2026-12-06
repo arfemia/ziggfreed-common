@@ -29,7 +29,9 @@ import com.ziggfreed.common.util.SafeLog;
  * <p><b>The gate's own tokens are the default family</b> ({@link GateEvaluator}'s {@code factor:},
  * {@code quest:}, {@code gate:}, {@code permission}, {@code any_of}, {@code not}, {@code all_of}): a
  * prerequisite names its content ("Complete quest: X"), a FACTOR whose Factors file names it reads that name
- * with its bound, and the "(currently N)" readout when the record carries the value the evaluation resolved;
+ * with its bound (a factor that counts something reading its count's name beside the number,
+ * {@code FactorNames.countedName}, and its Max 0 as "Not with X"), and the "(currently N)" readout when the record
+ * carries the value the evaluation resolved;
  * a permission reads its own sentence however it was spelled (the leaf or a {@code hytale:permission}
  * condition); an {@code AnyOf} reads its routes as one either-or list ("Unlocked by: A or B", a single route
  * as its own line), a {@code Not} that shut the gate by passing as the negated sentence naming what is met.
@@ -384,14 +386,26 @@ public final class RefusalLines {
         if (name == null) {
             return text("lock.prerequisites");
         }
+        if (asksNone(refusal) && FactorNames.counts(refusal.factorId())) {
+            // A count's Max 0 asks for none of it: "Not with Edge", never "Requires Edge rank 0".
+            return text("lock.factor.none", name);
+        }
         String bound = boundOf(refusal);
         if (bound == null) {
             return text("lock.factor", name);
         }
+        // A line quoting a number reads the count's own name beside it ("Edge rank 2"), else the bare name.
+        Message counted = FactorNames.countedName(refusal.factorId(), refusal.param());
+        Message shown = counted != null ? counted : name;
         String current = numberOf(refusal.value());
         return current != null
-                ? text("lock.factor.bound.current", name, bound, current)
-                : text("lock.factor.bound", name, bound);
+                ? text("lock.factor.bound.current", shown, bound, current)
+                : text("lock.factor.bound", shown, bound);
+    }
+
+    /** Is {@code refusal} the ABSENCE idiom: a Max of exactly 0 and no Min, none of what the factor reads? */
+    private static boolean asksNone(@Nonnull GateRefusal refusal) {
+        return refusal.min() == null && refusal.max() != null && refusal.max() == 0.0;
     }
 
     /**

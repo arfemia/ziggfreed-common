@@ -27,15 +27,23 @@ import com.hypixel.hytale.server.core.modules.entitystats.EntityStatMap;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.ziggfreed.common.world.PlaceProbe;
+import com.ziggfreed.common.stats.CeilingTags;
+import com.ziggfreed.common.stats.condition.BoundGrants;
 import com.ziggfreed.common.util.SafeLog;
 import com.ziggfreed.common.world.BlockRuleSystems;
 import com.ziggfreed.common.world.SectionBlockCursor;
+import com.ziggfreed.common.world.building.BagPlacements;
 import com.ziggfreed.common.world.placed.PlacedBlockLedger;
 
 /**
  * The thrift step: with {@code BuildThrift} in a hundred, plus each {@code BuildThrift_<Family>} whose block family
- * holds the block and {@code BuildThrift_Shaped} on a shaped placement ({@link RecentPlacements}), held at the
- * player's {@code BuildThriftMax}, a block a player places is not used up: the engine's own place event is told not
+ * holds the block, {@code BuildThrift_Shaped} on a shaped placement of either half, {@code BuildThrift_Straight} on
+ * one continuing a straight run and {@code BuildThrift_Flow} on one in the flow after a run
+ * ({@link RecentPlacements.Shape}), each with the placer's grants of it scoped to this placement
+ * ({@link ZigOnBlockCondition}, a {@link BlockAct}), held at the cap
+ * {@code BuildThrift}'s file names in its {@code ZigCeiling} tag ({@link CeilingTags}), a block a player places is
+ * not used up: the engine's own place event is told not
  * to take it ({@code PlaceBlockEvent.setConsumeItem}). Only a block the {@value #ELIGIBLE_FAMILY} family holds is
  * ever spared, the cheap building blocks, and never one that can pop off or fall ({@link #canLoseSupport}: the block's
  * own native support rule, sand, a torch, a lantern on a floor), though one the game keeps standing once a player
@@ -50,22 +58,25 @@ import com.ziggfreed.common.world.placed.PlacedBlockLedger;
  */
 public final class ThriftSystem extends EntityEventSystem<EntityStore, PlaceBlockEvent> {
 
-    /** The base thrift stat. */
+    /** The base thrift stat; its file names the cap. */
     public static final String THRIFT_STAT = "BuildThrift";
-
-    /** Its ceiling stat. */
-    public static final String CEILING_STAT = "BuildThriftMax";
 
     /** A family's thrift stat is this prefix and the family's id. */
     public static final String FAMILY_PREFIX = "BuildThrift_";
 
-    /** Thrift on a shaped placement. */
+    /** Thrift on a shaped placement, either half. */
     public static final String SHAPED_STAT = "BuildThrift_Shaped";
+
+    /** Thrift on a placement continuing a straight run of three, the run alone. */
+    public static final String STRAIGHT_STAT = "BuildThrift_Straight";
+
+    /** Thrift on a placement in the flow after a straight run, the flow alone. */
+    public static final String FLOW_STAT = "BuildThrift_Flow";
 
     /** The family that holds every block thrift may spare. */
     public static final String ELIGIBLE_FAMILY = "Thrift";
 
-    /** The ceiling a player reads when the ceiling stat cannot be read. */
+    /** The cap when {@link #THRIFT_STAT}'s file names none: the number the library ships in its tag. */
     public static final double FALLBACK_CEILING = 75.0;
 
     private static final Set<Dependency<EntityStore>> DEPENDENCIES =
@@ -90,6 +101,10 @@ public final class ThriftSystem extends EntityEventSystem<EntityStore, PlaceBloc
     @Override
     public void handle(int index, @Nonnull ArchetypeChunk<EntityStore> archetypeChunk, @Nonnull Store<EntityStore> store,
             @Nonnull CommandBuffer<EntityStore> commandBuffer, @Nonnull PlaceBlockEvent event) {
+        if (PlaceProbe.active()) {
+            // A probe asks a claim mod a question and places nothing: no mark, no count, no payment.
+            return;
+        }
         try {
             if (event.isCancelled()) {
                 return;
@@ -100,9 +115,9 @@ public final class ThriftSystem extends EntityEventSystem<EntityStore, PlaceBloc
             if (player == null || pos == null) {
                 return;
             }
-            boolean shaped = RecentPlacements.place(player.getUuid(), player.getWorldUuid(), pos.x, pos.y, pos.z,
-                    System.currentTimeMillis());
-            boolean spare = spares(store, ref, event, shaped);
+            RecentPlacements.Shape shape = RecentPlacements.placement(player.getUuid(), player.getWorldUuid(), pos.x,
+                    pos.y, pos.z, System.currentTimeMillis());
+            boolean spare = spares(store, ref, event, shape);
             if (spare) {
                 event.setConsumeItem(false);
             }
@@ -117,7 +132,7 @@ public final class ThriftSystem extends EntityEventSystem<EntityStore, PlaceBloc
      * off or fall ({@link #canLoseSupport}), on the placer's roll?
      */
     private static boolean spares(@Nonnull Store<EntityStore> store, @Nonnull Ref<EntityStore> ref,
-            @Nonnull PlaceBlockEvent event, boolean shaped) {
+            @Nonnull PlaceBlockEvent event, @Nonnull RecentPlacements.Shape shape) {
         if (!event.isConsumeItem() || GatherReads.gameMode(store, ref) == GameMode.Creative) {
             return false;
         }
@@ -131,7 +146,18 @@ public final class ThriftSystem extends EntityEventSystem<EntityStore, PlaceBloc
         if (placed == null || canLoseSupport(placed, overridesPlacement(store, ref))) {
             return false;
         }
-        return GatherReads.roll(percentFor(GatherReads.stats(store, ref), blockId, shaped));
+        // The act a grant scoped to a placement reads (ZigOnBlock): built only for a player holding one.
+        BlockAct act = BoundGrants.hasActTerms(ref) ? BlockAct.placing(blockId, shape) : null;
+        double percent = sum(store, ref, GatherReads.stats(store, ref), blockId, shape.shaped(), shape.straight(),
+                shape.flowing(), act);
+        // A block a building rule lays from the bag may carry its own scale (a mirrored block's doubled or spent
+        // thrift), still held at the cap.
+        BagPlacements.Context laid = BagPlacements.current();
+        if (laid != null && laid.thriftScale() != 1.0) {
+            percent = Math.max(0.0, Math.min(CeilingTags.ceilingOf(THRIFT_STAT, FALLBACK_CEILING),
+                    percent * laid.thriftScale()));
+        }
+        return GatherReads.roll(percent);
     }
 
     /**
@@ -195,19 +221,55 @@ public final class ThriftSystem extends EntityEventSystem<EntityStore, PlaceBloc
         });
     }
 
-    /** The chance in a hundred that placing {@code blockId} spares it, held at the placer's ceiling. */
+    /**
+     * The chance in a hundred that placing {@code blockId} spares it, held at the cap, for a placement whose shaped
+     * halves the caller does not tell apart: {@code BuildThrift_Shaped} when it is shaped, neither half's own stat.
+     */
     public static double percentFor(@Nullable EntityStatMap stats, @Nonnull String blockId, boolean shaped) {
+        return sum(null, null, stats, blockId, shaped, false, false, null);
+    }
+
+    /**
+     * The chance in a hundred that placing {@code blockId} spares it, held at the cap: {@code BuildThrift_Shaped} on
+     * either half of {@code shape}, {@code BuildThrift_Straight} on the straight run, {@code BuildThrift_Flow} in the
+     * flow after one.
+     */
+    public static double percentFor(@Nullable EntityStatMap stats, @Nonnull String blockId,
+            @Nonnull RecentPlacements.Shape shape) {
+        return sum(null, null, stats, blockId, shape.shaped(), shape.straight(), shape.flowing(), null);
+    }
+
+    /**
+     * The sum, held at the cap: each stat read with the placer's grants of it scoped to {@code act}
+     * ({@link GatherReads#atAct}; none with no act, the public readings above, which name no placer).
+     */
+    private static double sum(@Nullable Store<EntityStore> store, @Nullable Ref<EntityStore> ref,
+            @Nullable EntityStatMap stats, @Nonnull String blockId, boolean shaped, boolean straight, boolean flowing,
+            @Nullable BlockAct act) {
         if (stats == null) {
             return 0.0;
         }
-        double sum = GatherReads.max(stats, THRIFT_STAT);
+        double sum = read(store, ref, stats, THRIFT_STAT, act);
         BlockFamilyConfig families = BlockFamilyConfig.getInstance();
         for (String family : families.familiesOf(blockId)) {
-            sum += GatherReads.max(stats, FAMILY_PREFIX + families.displayId(family));
+            sum += read(store, ref, stats, FAMILY_PREFIX + families.displayId(family), act);
         }
         if (shaped) {
-            sum += GatherReads.max(stats, SHAPED_STAT);
+            sum += read(store, ref, stats, SHAPED_STAT, act);
         }
-        return Math.max(0.0, Math.min(GatherReads.ceiling(stats, CEILING_STAT, FALLBACK_CEILING), sum));
+        if (straight) {
+            sum += read(store, ref, stats, STRAIGHT_STAT, act);
+        }
+        if (flowing) {
+            sum += read(store, ref, stats, FLOW_STAT, act);
+        }
+        return Math.max(0.0, Math.min(CeilingTags.ceilingOf(THRIFT_STAT, FALLBACK_CEILING), sum));
+    }
+
+    /** One stat at the placement: with its act-scoped grants when there is an act and a store to read them on. */
+    private static double read(@Nullable Store<EntityStore> store, @Nullable Ref<EntityStore> ref,
+            @Nonnull EntityStatMap stats, @Nonnull String statId, @Nullable BlockAct act) {
+        return store == null || act == null ? GatherReads.max(stats, statId)
+                : GatherReads.atAct(store, ref, stats, statId, act);
     }
 }

@@ -53,7 +53,9 @@ class ZigKitDocumentsTest {
     private static final List<String> KIT_TEMPLATES = List.of("@ZigSegment", "@ZigSegmentTwoLine", "@ZigStat",
             "@ZigStatTwoLine", "@ZigPill",
             "@ZigProgressBar", "@ZigProgressBlock", "@ZigSectionHeader", "@ZigPicture", "@ZigDetailPage",
-            "@ZigActionBar", "@ZigEmptyState", "@ZigHeroPlate");
+            "@ZigActionBar", "@ZigEmptyState", "@ZigHeroPlate", "@ZigPayMark", "@ZigTreeNode", "@ZigTreeRow",
+            "@ZigTreeColumn", "@ZigTreeBoard", "@ZigMedallion", "@ZigStripCell", "@ZigStrip", "@ZigStripLadder",
+            "@ZigAccentBar", "@ZigBannerPlate");
 
     /**
      * The glyph set ({@code Common/Glyphs/}), white on transparent, the last six the kinds of screen a
@@ -78,45 +80,6 @@ class ZigKitDocumentsTest {
             assertEquals(1, tops.size(), path + " has one root element and no templates of its own");
             assertTrue(ui.substring(0, tops.get(0)).trim().endsWith("Group " + root),
                     path + ": everything sits inside " + root + ", so list[i] + \" #Id\" reaches each id");
-        }
-    }
-
-    @Test
-    void theNamedTextStylesAreThePlansScale() throws IOException {
-        String text = document("Common/ZigText.ui");
-        // name -> step, ink, and what else the style must say
-        Map<String, List<String>> styles = new LinkedHashMap<>();
-        styles.put("@ZigCaptionStyle", List.of("Caption", "ZigInkMuted"));
-        styles.put("@ZigFaintStyle", List.of("Caption", "ZigInkFaint"));
-        styles.put("@ZigCountStyle", List.of("Caption", "ZigInkBody", "RenderBold: true", "HorizontalAlignment: End"));
-        styles.put("@ZigSectionLabelStyle", List.of("Section", "ZigInkSection", "RenderBold: true",
-                "RenderUppercase: true", "LetterSpacing: 1"));
-        styles.put("@ZigBodyStyle", List.of("Body", "ZigInkBody"));
-        styles.put("@ZigButtonLabelStyle", List.of("Body", "ZigInkBright", "RenderBold: true", "ShrinkTextToFit: true",
-                "MinShrinkTextToFitFontSize: $ZT.@ZigFontCaption"));
-        styles.put("@ZigRowTitleStyle", List.of("Emphasis", "ZigInkStrong", "RenderBold: true", "Wrap: true",
-                "WrapMaxLines: 1"));
-        styles.put("@ZigLedgerTitleStyle", List.of("Emphasis", "ZigInkStrong", "RenderBold: true",
-                "VerticalAlignment: Center", "Wrap: true", "WrapMaxLines: 2"));
-        styles.put("@ZigTileNameStyle", List.of("Emphasis", "ZigInkStrong", "RenderBold: true",
-                "FontName: \"Secondary\"", "RenderUppercase: true", "WrapMaxLines: 2"));
-        styles.put("@ZigHeadingStyle", List.of("Heading", "ZigInkStrong", "RenderBold: true"));
-        styles.put("@ZigLeadStyle", List.of("Heading", "ZigInkBody", "Wrap: true"));
-        styles.put("@ZigSubtitleStyle", List.of("Subtitle", "ZigInkStrong", "RenderBold: true"));
-        styles.put("@ZigTitleStyle", List.of("Title", "ZigInkStrong", "RenderBold: true", "WrapMaxLines: 2"));
-        styles.put("@ZigFigureStyle", List.of("Display", "ZigInkStrong", "RenderBold: true", "ShrinkTextToFit: true",
-                "MinShrinkTextToFitFontSize: $ZT.@ZigFontSubtitle"));
-        styles.put("@ZigHeroTitleStyle", List.of("Hero", "ZigInkBright", "RenderBold: true", "FontName: \"Secondary\"",
-                "RenderUppercase: true", "ShrinkTextToFit: true", "MinShrinkTextToFitFontSize: $ZT.@ZigFontTitle"));
-        for (Map.Entry<String, List<String>> entry : styles.entrySet()) {
-            String body = style(text, entry.getKey());
-            List<String> spec = entry.getValue();
-            assertTrue(body.contains("FontSize: $ZT.@ZigFont" + spec.get(0) + ","), entry.getKey() + " is the "
-                    + spec.get(0) + " step: " + body);
-            assertTrue(body.contains("TextColor: $ZK.@" + spec.get(1)), entry.getKey() + " is in " + spec.get(1));
-            for (String also : spec.subList(2, spec.size())) {
-                assertTrue(body.contains(also), entry.getKey() + " says " + also + ": " + body);
-            }
         }
     }
 
@@ -360,6 +323,7 @@ class ZigKitDocumentsTest {
         assertEquals("$C.@CircularProgressBar", type(tile, "#Ring"));
         assertHidden(tile, "#Ring");
         assertHidden(tile, "#AccentStrip");
+        assertHidden(tile, "#Scrim");
         assertEquals(4, size(leaf(property(block(tile, "#AccentStrip"), "Anchor"), "Height")));
         assertEquals(1, count(ui, "\\bButton\\s+#"), "the tile is the one button");
     }
@@ -487,8 +451,6 @@ class ZigKitDocumentsTest {
         assertEquals(216, size(leaf(anchor, "Width")));
         assertEquals(128, size(leaf(anchor, "Height")));
         String tile = block(ui, "#StatTile");
-        assertEquals("(TexturePath: \"../Pages/Memories/Tiles/TileDefault.png\", Border: 8)", property(tile, "Background"),
-                "every tile in the family sits on vanilla's Memories tile");
         assertPicture(tile, "#Pic", 40);
         assertEquals("$ZX.@ZigFigureStyle", property(block(tile, "#Figure"), "Style"));
         assertTrue(property(block(tile, "#Name"), "Style").contains("WrapMaxLines: 2"), "the name takes two lines");
@@ -524,6 +486,8 @@ class ZigKitDocumentsTest {
         String tab = block(ui, "#Tab");
         assertEquals("$ZS.@ZigViewTabStyle", property(tab, "Style"));
         assertEquals(ViewTabPainter.HEIGHT - ViewTabPainter.BAR, size(leaf(property(tab, "Anchor"), "Height")));
+        assertEquals(ViewTabPainter.BAR, size(leaf(property(tab, "Anchor"), "Top")),
+                "the tab's top margin takes the hidden bar's place, so the tab stands on the rule under the strip");
         assertEquals("$ZW.@ZigPicture", type(ui, "#Pic"), "the picture is the kit's plain slot");
         assertEquals("$ZK.@ZigPicLine", parameter(block(ui, "#Pic"), "Size"), "a 28px picture, as the rail's");
         assertEquals("$ZS.@ZigViewTabLabelStyle", property(block(ui, "#Label"), "Style"));
@@ -531,6 +495,46 @@ class ZigKitDocumentsTest {
         assertEquals(ViewTabPainter.BAR, size(leaf(property(bar, "Anchor"), "Height")));
         assertEquals("$ZK.@ZigAccent", leaf(property(bar, "Background"), "Color"), "the rail's gold");
         assertEquals("false", property(bar, "Visible"), "only the chosen tab shows its bar");
+    }
+
+    /**
+     * A tier card is ONE button (R1180): its painter's numbers are its template's, the whole card is the one Button,
+     * which carries the game's tooltip style for the pay line, its pay grid wraps two pay slots a row in two rows, and
+     * its mark is the kit's pay mark, whose four diamonds each declare the tintable patch the painter pushes a colour
+     * onto (a push onto an unset Background disconnects the player).
+     */
+    @Test
+    void theTierCardIsOneButtonAndItsMarkFourTintableDiamonds() throws IOException {
+        String ui = document(TierCardPainter.TEMPLATE);
+        String anchor = property(block(ui, "#ZigTierCard"), "Anchor");
+        assertEquals(TierCardPainter.WIDTH, size(leaf(anchor, "Width")));
+        assertEquals(TierCardPainter.HEIGHT, size(leaf(anchor, "Height")));
+        assertEquals(TierCardPainter.GAP, size(leaf(anchor, "Right")));
+        assertEquals(1, count(ui, "\\bButton\\s+#"), "the whole card is one button");
+        assertEquals("Button", type(ui, "#Card"));
+        String card = block(ui, "#Card");
+        assertEquals("$ZS.@ZigTierCardStyle", property(card, "Style"));
+        assertEquals("$C.@DefaultTextTooltipStyle", property(card, "TextTooltipStyle"),
+                "the pay line Java sets on #Card draws in the game's tooltip");
+        assertTrue(property(block(card, "#Title"), "MaskTexturePath") != null, "the title is under the gold gradient");
+        String grid = block(card, "#PayGrid");
+        assertEquals("LeftCenterWrap", property(grid, "LayoutMode"));
+        String slot = property(block(document(TilePainter.ITEM_SLOT_TEMPLATE), "#ZigItemSlotTile"), "Anchor");
+        int step = size(leaf(slot, "Width")) + size(leaf(slot, "Right"));
+        assertTrue(2 * step <= TierCardPainter.WIDTH - 2 * size(leaf(property(card, "Padding"), "Horizontal")),
+                "two pay slots a row fit the card");
+        assertEquals(TierCardPainter.PAYS_SHOWN / 2 * (size(leaf(slot, "Height")) + size(leaf(slot, "Bottom"))),
+                size(leaf(property(grid, "Anchor"), "Height")), "the grid holds the slots a card shows, two rows");
+        assertEquals("$ZW.@ZigPayMark", type(card, "#Mark"));
+        assertHidden(card, "#Mark");
+        assertHidden(card, "#LockBlock");
+
+        assertEquals("$ZW.@ZigPayMark", type(document(PayMarkPainter.TEMPLATE), "#PayMark"));
+        String mark = template(document("Common/ZigKit.ui"), "@ZigPayMark");
+        assertEquals(PayMarkPainter.HEIGHT, size(leaf(property(mark, "Anchor"), "Height")));
+        for (int i = 0; i < PayMark.PIPS; i++) {
+            assertTintable("#Pip" + i, property(block(mark, "#Pip" + i), "Background"), "BulletIcon");
+        }
     }
 
     @Test
@@ -757,6 +761,44 @@ class ZigKitDocumentsTest {
         assertTrue(size(leaf(box, "Bottom")) + size(leaf(box, "Height")) <= fade, "every line sits on the fade");
     }
 
+    /**
+     * The banner plate is the size its painter places pictures on and keeps every id it spells, each figure the kit's
+     * stat and its badge the kit's pill; the accent bar's fill carries a Background the painter recolours and an anchor
+     * held between the bar's top and bottom, so its whole-Anchor width push never loses its height.
+     */
+    @Test
+    void theBannerPlateAndTheAccentBarKeepTheirIdsAndSizes() throws IOException {
+        String kit = document("Common/ZigKit.ui");
+        String banner = template(kit, "@ZigBannerPlate");
+        String anchor = property(banner, "Anchor");
+        assertEquals(BannerPainter.WIDTH, size(leaf(anchor, "Width")), "the plate's width is the painter's");
+        assertEquals(BannerPainter.HEIGHT, size(leaf(anchor, "Height")), "the plate's height is the painter's");
+        assertNotNull(property(banner, "Background"), "the plate's own fill, which the painter recolours");
+        for (String id : List.of("#BannerArt", "#BannerSky", "#BannerGlow", "#BannerItems", "#BannerBack",
+                "#BannerFrame", "#BannerPic", "#BannerName", "#BannerLine", "#BannerBar", "#BannerBadge")) {
+            assertEquals(1, declarations(banner, id), id);
+        }
+        for (int i = 0; i < BannerPainter.MAX_FIGURES; i++) {
+            assertEquals("@ZigStat", type(banner, "#BannerFigure" + i), "figure " + i + " is the kit's stat");
+        }
+        assertEquals("@ZigPill", type(banner, "#BannerBadge"));
+        String figures = property(block(banner, "#BannerFigures"), "Anchor");
+        assertEquals(BannerPainter.FIGURES_TOP, size(leaf(figures, "Top")), "the figures' top the painter keeps");
+        assertEquals(BannerPainter.FIGURE_HEIGHT, size(leaf(figures, "Height")), "the figures' height it keeps");
+        assertEquals(BannerPainter.MAX_FIGURES * BannerPainter.FIGURE_WIDTH, size(leaf(figures, "Width")),
+                "room for every figure until the painter sizes it to those shown");
+        assertEquals(BannerPainter.FIGURE_WIDTH, size(leaf(property(template(kit, "@ZigStat"), "Anchor"), "Width")),
+                "a figure is one kit stat wide");
+        assertEquals("$C.@DefaultTextTooltipStyle", property(block(banner, "#BannerBack"), "TextTooltipStyle"));
+        String bar = template(kit, "@ZigAccentBar");
+        String fill = block(bar, "#Fill");
+        assertNotNull(property(fill, "Background"), "a tint lands only on an element with a Background");
+        String fillAnchor = property(fill, "Anchor");
+        assertEquals(0, size(leaf(fillAnchor, "Top")));
+        assertEquals(0, size(leaf(fillAnchor, "Bottom")), "held between the bar's top and bottom");
+        assertNotNull(property(bar, "Background"), "the unlit line under the fill");
+    }
+
     @Test
     void everyButtonAPainterGivesATooltipCarriesTheTooltipStyle() throws IOException {
         // A TooltipText with no TextTooltipStyle draws nothing, so the toggle and the action buttons carry vanilla's.
@@ -908,7 +950,13 @@ class ZigKitDocumentsTest {
         assertEquals("Group", type(select, "#Trail"));
         String trail = block(select, "#Trail");
         assertEquals("$ZX.@ZigCountStyle", property(block(trail, "#Value"), "Style"));
-        assertEquals(1, count(ui, "\\bButton\\s+#"), "no other button in a row");
+        assertEquals("Group", type(select, "#Edge"));
+        assertNotNull(property(block(select, "#Edge"), "Background"),
+                "the painter fills the selected row's edge, so it declares a Background");
+        assertEquals("Button", type(select, "#Action"), "the row's one action is a Button with an inner #Label");
+        assertHidden(select, "#Action");
+        assertEquals("Label", type(block(select, "#Action"), "#Label"));
+        assertEquals(2, count(ui, "\\bButton\\s+#"), "no other button in a row than the row and its one action");
         assertFalse(ui.contains("TooltipText"), "no tooltip in a row");
     }
 

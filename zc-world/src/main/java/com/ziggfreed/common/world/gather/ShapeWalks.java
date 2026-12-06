@@ -93,6 +93,107 @@ final class ShapeWalks {
     }
 
     /**
+     * Every qualifying cell joined to {@code (ox, oy, oz)} through qualifying cells or through cells {@code through}
+     * passes (a tree's leaves, which join one tree to the next), corner to corner, breadth first, at most {@code max}
+     * of them. Only cells {@code takes} answers are returned; a cell both answer counts as taken.
+     */
+    @Nonnull
+    static List<int[]> spread(int ox, int oy, int oz, int max, @Nonnull Cells takes, @Nonnull Cells through) {
+        List<int[]> out = new ArrayList<>();
+        if (max <= 0) {
+            return out;
+        }
+        Set<Long> seen = new HashSet<>();
+        ArrayDeque<int[]> queue = new ArrayDeque<>();
+        seen.add(pack(ox, oy, oz));
+        queue.add(new int[] {ox, oy, oz});
+        int visited = 0;
+        while (!queue.isEmpty() && out.size() < max && visited < VISIT_LIMIT) {
+            int[] at = queue.poll();
+            for (int dx = -1; dx <= 1; dx++) {
+                for (int dy = -1; dy <= 1; dy++) {
+                    for (int dz = -1; dz <= 1; dz++) {
+                        if (dx == 0 && dy == 0 && dz == 0) {
+                            continue;
+                        }
+                        int x = at[0] + dx;
+                        int y = at[1] + dy;
+                        int z = at[2] + dz;
+                        if (Math.abs(x - ox) > REACH || Math.abs(y - oy) > REACH || Math.abs(z - oz) > REACH
+                                || !seen.add(pack(x, y, z))) {
+                            continue;
+                        }
+                        if (++visited > VISIT_LIMIT) {
+                            return out;
+                        }
+                        if (takes.takes(x, y, z)) {
+                            int[] cell = {x, y, z};
+                            out.add(cell);
+                            queue.add(cell);
+                            if (out.size() >= max) {
+                                return out;
+                            }
+                        } else if (through.takes(x, y, z)) {
+                            queue.add(new int[] {x, y, z});
+                        }
+                    }
+                }
+            }
+        }
+        return out;
+    }
+
+    /**
+     * The qualifying cells of the box from {@code (minX, minY, minZ)} to {@code (maxX, maxY, maxZ)}, both corners in,
+     * held within {@link #REACH} of {@code (ox, oy, oz)}, nearest it first, never that cell itself, at most {@code max}.
+     */
+    @Nonnull
+    static List<int[]> box(int ox, int oy, int oz, int minX, int minY, int minZ, int maxX, int maxY, int maxZ,
+            int max, @Nonnull Cells cells) {
+        List<int[]> out = new ArrayList<>();
+        if (max <= 0) {
+            return out;
+        }
+        int x0 = Math.max(Math.min(minX, maxX), ox - REACH);
+        int x1 = Math.min(Math.max(minX, maxX), ox + REACH);
+        int y0 = Math.max(Math.min(minY, maxY), oy - REACH);
+        int y1 = Math.min(Math.max(minY, maxY), oy + REACH);
+        int z0 = Math.max(Math.min(minZ, maxZ), oz - REACH);
+        int z1 = Math.min(Math.max(minZ, maxZ), oz + REACH);
+        for (int y = y0; y <= y1; y++) {
+            for (int x = x0; x <= x1; x++) {
+                for (int z = z0; z <= z1; z++) {
+                    if (x == ox && y == oy && z == oz) {
+                        continue;
+                    }
+                    if (cells.takes(x, y, z)) {
+                        out.add(new int[] {x, y, z});
+                    }
+                }
+            }
+        }
+        out.sort(Comparator.comparingInt(c -> Math.abs(c[0] - ox) + Math.abs(c[1] - oy) + Math.abs(c[2] - oz)));
+        return out.size() > max ? new ArrayList<>(out.subList(0, max)) : out;
+    }
+
+    /** {@code cells} lowest layer first, nearest {@code (ox, oz)} first within a layer: the order a fill goes in. */
+    @Nonnull
+    static List<int[]> bottomUp(@Nonnull List<int[]> cells, int ox, int oz) {
+        List<int[]> out = new ArrayList<>(cells);
+        out.sort(Comparator.<int[]>comparingInt(c -> c[1])
+                .thenComparingInt(c -> Math.abs(c[0] - ox) + Math.abs(c[2] - oz)));
+        return out;
+    }
+
+    /**
+     * Whether a marked area from {@code (ax, az)} to {@code (bx, bz)} is at most {@code size} blocks on each side
+     * (both corners counted). Pure.
+     */
+    static boolean fits(int ax, int az, int bx, int bz, int size) {
+        return size > 0 && Math.abs(ax - bx) + 1 <= size && Math.abs(az - bz) + 1 <= size;
+    }
+
+    /**
      * The leaves around {@code logs}: qualifying cells joined to any log or to each other, within {@link #REACH} of
      * the first block, at most {@code max}. The logs themselves are not answered.
      */
@@ -198,6 +299,22 @@ final class ShapeWalks {
         }
         out.sort(Comparator.comparingInt(c -> Math.abs(c[0] - ox) + Math.abs(c[1] - oy) + Math.abs(c[2] - oz)));
         return out.size() > max ? new ArrayList<>(out.subList(0, Math.max(0, max))) : out;
+    }
+
+    /**
+     * {@code cells} kept to a ball: a cell counts only within {@code radius} blocks of {@code (ox, oy, oz)}, measured
+     * centre to centre with half a block of slack, so the box's corners are left and a radius of 2 makes a round lump.
+     */
+    @Nonnull
+    static Cells within(int ox, int oy, int oz, int radius, @Nonnull Cells cells) {
+        double reach = Math.max(0, radius) + 0.5;
+        double reachSquared = reach * reach;
+        return (x, y, z) -> {
+            double dx = x - ox;
+            double dy = y - oy;
+            double dz = z - oz;
+            return dx * dx + dy * dy + dz * dz <= reachSquared && cells.takes(x, y, z);
+        };
     }
 
     /**

@@ -6,7 +6,9 @@ import java.util.Map;
 import javax.annotation.Nonnull;
 
 import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
+import com.ziggfreed.common.asset.OwnerEntryStore;
 import com.ziggfreed.common.asset.OwnerLayerReader;
+import com.ziggfreed.common.stats.StatIndexCache;
 import com.ziggfreed.common.util.OwnerFiles;
 
 /**
@@ -19,6 +21,9 @@ public final class ConditionalStatConfig extends AbstractKeyedAssetConfig<Condit
 
     /** The owner file over the conditional stats. */
     public static final String OWNER_FILE = "conditional-stats.json";
+
+    /** The file's id among the owner files an in-game editor may write ({@code OwnerFileBindings}). */
+    public static final String BINDING = "ziggfreedcommon/" + OWNER_FILE;
 
     private static final ConditionalStatConfig INSTANCE = new ConditionalStatConfig();
 
@@ -38,10 +43,26 @@ public final class ConditionalStatConfig extends AbstractKeyedAssetConfig<Condit
         directory = dir;
     }
 
-    /** (Re)read the owner file into the owner layer. From the store's own load event, after the packs. */
+    /**
+     * (Re)read the owner file into the owner layer. From the store's own load event, after the packs. The file is keyed
+     * by stat id, so an entry under a stat id retired onto one successor applies as that successor's override, the old
+     * id named once ({@link StatIndexCache#currentId}).
+     */
     public static void reloadOwner() {
         OwnerLayerReader.apply("condition", directory.resolve(OWNER_FILE), ConditionalStatAsset.class,
-                ConditionalStatAsset.CODEC, INSTANCE, "conditional stat");
+                ConditionalStatAsset.CODEC, INSTANCE, "conditional stat", asset -> null, StatIndexCache::currentId);
+    }
+
+    /** The owner file being read. */
+    @Nonnull
+    public static Path file() {
+        return directory.resolve(OWNER_FILE);
+    }
+
+    /** This store as the Conditional Stats forms see it: no skeleton listed, none written under. */
+    @Nonnull
+    public static OwnerEntryStore<ConditionalStatAsset> forForms() {
+        return new SkeletonFreeStore<>(INSTANCE, ConditionalStatAsset::isAbstract);
     }
 
     @Override

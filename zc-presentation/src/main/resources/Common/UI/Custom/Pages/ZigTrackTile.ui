@@ -1,0 +1,109 @@
+$C = "../Common.ui";
+$ZT = "../Common/ZigType.ui";
+$ZK = "../Common/ZigTokens.ui";
+$ZX = "../Common/ZigText.ui";
+$ZS = "../Common/ZigStyles.ui";
+$ZW = "../Common/ZigKit.ui";
+
+// One track as a tile on a menu of tracks (a skill on the Skills menu), 296 x 132, appended by
+// com.ziggfreed.common.ui.kit.TilePainter.trackTiles into a wrapping grid (four a row in 1220) and addressed by index as
+// "#Grid[i] #Tile". The whole tile is ONE button on the Memories tile, the gold Selected tile under the cursor
+// (ZigCardButtonStyle). Inside it: #Pic (40), #Name (the headline face), #Sub (the XP line), #Badge (a pill beside the
+// level: a prestige rank), #Level (the level in gold), #BarTrack (a 6px bar), #Strip (the current ten levels at 16,
+// StripPainter; no tooltips, inside a button) and #Span beside it, #State (one line in its tone), and for a track
+// switched off for the player #Veil and #Lock. Nothing inside carries a tooltip, so a click anywhere reaches the tile;
+// the tile's own tooltip, when it has one (what its next step does), is the button's.
+
+Group #ZigTrackTile {
+  Anchor: (Width: 296, Height: 132, Right: $ZK.@ZigSpace3, Bottom: $ZK.@ZigSpace3);
+
+  Button #Tile {
+    Anchor: (Full: 0);
+    LayoutMode: Full;
+    Style: $ZS.@ZigCardButtonStyle;
+    TextTooltipStyle: $C.@DefaultTextTooltipStyle;
+
+    Group #TileBody {
+      Anchor: (Full: 0);
+      LayoutMode: Top;
+      Padding: (Left: 14, Right: 14, Top: 12, Bottom: 10);
+
+      Group #TileHead {
+        LayoutMode: Left;
+        Anchor: (Height: $ZK.@ZigPicTile);
+
+        $ZW.@ZigPicture #Pic {
+          @Size = $ZK.@ZigPicTile;
+          @Anchor = (Right: 10);
+        }
+
+        Group #NameCol {
+          FlexWeight: 1;
+          LayoutMode: Top;
+
+          Label #Name {
+            Anchor: (Height: 21);
+            Text: "";
+            Style: (...$ZX.@ZigHeadStyle, TextColor: $ZK.@ZigInkStrong, Wrap: true, WrapMaxLines: 1);
+          }
+
+          Label #Sub {
+            Anchor: (Height: 19);
+            Text: "";
+            Style: (...$ZX.@ZigCaptionStyle, Wrap: true, WrapMaxLines: 1);
+          }
+        }
+
+        $ZW.@ZigPill #Badge {
+          @Anchor = (Top: 8, Left: 6);
+          Visible: false;
+        }
+
+        Label #Level {
+          Anchor: (Width: 60, Height: $ZK.@ZigPicTile);
+          Text: "";
+          Style: (FontSize: $ZT.@ZigFontDisplayLarge, TextColor: $ZK.@ZigMarkLit, RenderBold: true, FontName: "Secondary", HorizontalAlignment: End, VerticalAlignment: Center, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: $ZT.@ZigFontSubtitle);
+        }
+      }
+
+      $ZW.@ZigProgressBar #BarTrack {
+        @Height = 6;
+        @Anchor = (Top: 6);
+      }
+
+      Group #StripLine {
+        LayoutMode: Left;
+        Anchor: (Height: 16, Top: 9);
+
+        $ZW.@ZigStrip #Strip {
+          @Anchor = (Height: 16);
+        }
+
+        Label #Span {
+          FlexWeight: 1;
+          Anchor: (Height: 16);
+          Text: "";
+          Style: (...$ZX.@ZigSmallCapsStyle, HorizontalAlignment: End, Wrap: true, WrapMaxLines: 1);
+        }
+      }
+
+      Label #State {
+        Anchor: (Height: 18, Top: 6);
+        Text: "";
+        Style: (FontSize: $ZT.@ZigFontCaption, TextColor: $ZK.@ZigInkBody, RenderBold: true, VerticalAlignment: Center, Wrap: true, WrapMaxLines: 1);
+      }
+    }
+
+    Group #Veil {
+      Anchor: (Full: 0);
+      Background: (Color: $ZK.@ZigVeilLocked);
+      Visible: false;
+    }
+
+    Group #Lock {
+      Anchor: (Top: 10, Right: 10, Width: 16, Height: 16);
+      Background: (TexturePath: "../Common/Glyphs/Lock.png", Color: $ZK.@ZigInkBody);
+      Visible: false;
+    }
+  }
+}

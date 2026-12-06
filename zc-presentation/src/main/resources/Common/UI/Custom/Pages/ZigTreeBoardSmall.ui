@@ -1,0 +1,15 @@
+$ZW = "../Common/ZigKit.ui";
+
+// A track's whole tree on Compare's small board, appended by com.ziggfreed.common.ui.kit.TreeBoardPainter (Size.SMALL)
+// and addressed as "#Host[0] #Board": the kit's @ZigTreeBoard (Common/ZigKit.ui), 434 wide, its basics row 34 high
+// (its name in 70, no caption).
+
+Group #ZigTreeBoardSmall {
+  LayoutMode: Top;
+
+  $ZW.@ZigTreeBoard #Board {
+    @Width = 434;
+    @Basics = 34;
+    @BasicsName = 70;
+  }
+}

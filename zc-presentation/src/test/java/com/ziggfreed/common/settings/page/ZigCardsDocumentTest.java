@@ -147,22 +147,10 @@ class ZigCardsDocumentTest {
     }
 
     @Test
-    void theHeadingAndThePageTypeAreTheGamesOwn() throws IOException {
-        String cards = document("Common/ZigCards.ui");
-
-        String header = definition(cards, "@ZigCardHeaderStyle");
-        // Sizes are type-scale steps (Common/ZigType.ui): vanilla's section label, its page title, and the
-        // description on the readability floor (the maintainer's "Floor 13, body 14", 2026-10-06).
-        assertTrue(header.contains("FontSize: $ZT.@ZigFontSection") && header.contains("RenderUppercase: true")
-                && header.contains("RenderBold: true") && header.contains("#9aacbc"), header);
-        String title = definition(cards, "@ZigPageTitleStyle");
-        assertTrue(title.contains("FontSize: $ZT.@ZigFontSubtitle") && title.contains("#d6e4ee"), title);
-        String description = definition(cards, "@ZigPageDescriptionStyle");
-        assertTrue(description.contains("FontSize: $ZT.@ZigFontCaption") && description.contains("#7f93a6")
-                && description.contains("Wrap: true"), description);
-        String card = definition(cards, "@ZigSectionCard");
-        assertTrue(card.contains("Padding: (Full: " + SettingsLayout.CARD_PADDING + ")"));
-        assertTrue(card.contains("ContainerPanelPatch.png"));
+    void theSectionCardIsPaddedAsTheLayoutSizesIt() throws IOException {
+        String card = definition(document("Common/ZigCards.ui"), "@ZigSectionCard");
+        assertTrue(card.contains("Padding: (Full: " + SettingsLayout.CARD_PADDING + ")"),
+                "SettingsLayout sizes the tile grid from the card's padding: " + card);
     }
 
     @Test
@@ -171,14 +159,14 @@ class ZigCardsDocumentTest {
         assertTrue(page.contains("$F.@ZigMenuFrame"), "the Settings tab carries the shared rail");
         assertFalse(page.contains("@ZigDecoratedFrame"));
         assertTrue(page.contains("Group #Sections"));
-        assertTrue(page.contains("Style: $K.@ZigPageTitleStyle"));
+        assertTrue(page.contains("Style: (...$ZX.@ZigTitleStyle,"), "the page title is the kit's, as every menu tab's");
         assertTrue(page.contains("Style: $K.@ZigPageDescriptionStyle"));
         assertTrue(page.contains("Padding: (Left: " + SettingsLayout.PANEL_PADDING_LEFT + ")"));
         assertTrue(page.contains("Padding: (Right: " + SettingsLayout.SECTIONS_PADDING_RIGHT + ")"));
 
         String section = document("Pages/ZigSettingsSection.ui");
         assertTrue(section.contains("$K.@ZigSectionCard #Card"));
-        assertTrue(section.contains("Style: $K.@ZigCardHeaderStyle"));
+        assertTrue(section.contains("Style: $ZX.@ZigSectionLabelStyle"), "a section's heading is the kit's head");
         assertTrue(section.contains("Group #Rows"));
         assertTrue(section.contains("LayoutMode: LeftCenterWrap"));
         assertTrue(section.contains("Anchor: (Height: " + SettingsLayout.TILE_ROW_HEIGHT + ")"));
@@ -222,9 +210,12 @@ class ZigCardsDocumentTest {
 
         String title = block(row, "#PanelTitle");
         assertEquals("1", property(title, "FlexWeight"), "the title takes the rest of the row");
-        assertEquals("$K.@ZigPageTitleStyle", property(title, "Style"), "the page title's own style");
-        assertTrue(definition(document("Common/ZigCards.ui"), "@ZigPageTitleStyle").contains("VerticalAlignment: Center"),
-                "the title sits centred against the logo");
+        String titleStyle = property(title, "Style");
+        assertNotNull(titleStyle, "the title has a style");
+        assertTrue(titleStyle.startsWith("(...$ZX.@ZigTitleStyle,"), "the kit's page title: " + titleStyle);
+        assertTrue(titleStyle.contains("VerticalAlignment: Center"), "the title sits centred against the logo");
+        assertTrue(titleStyle.contains("WrapMaxLines: 1"),
+                "one line, ending in ..., so a long server name never runs out of the row: " + titleStyle);
 
         String description = block(page, "#BrandingDescriptionRight");
         assertEquals("false", property(description, "Visible"), "the branding description ships hidden");

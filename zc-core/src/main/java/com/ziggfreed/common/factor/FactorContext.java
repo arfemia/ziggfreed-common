@@ -3,6 +3,8 @@ package com.ziggfreed.common.factor;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import org.joml.Vector3i;
+
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.inventory.ItemStack;
@@ -39,6 +41,9 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
  *       work session holding a snapshot). The held readings read it first, then the live hand.</li>
  *   <li>{@link #blockId()} - the block type the moment is about (the block being broken or used),
  *       as its asset id.</li>
+ *   <li>{@link #blockPos()} - where that block is, in {@link #world()}, when the moment names a place
+ *       (a block broken, a crop harvested): a plain copied value, so a reading about the block's
+ *       surroundings (the tree a broken log belongs to) can look there.</li>
  *   <li>{@link #payload()} - an opaque consumer extension, so a consumer can carry its own
  *       evaluation subject (a placement id, a session handle) without this class learning that
  *       domain.</li>
@@ -54,6 +59,7 @@ public final class FactorContext {
     @Nullable private final ItemStack item;
     @Nullable private final ItemStack held;
     @Nullable private final String blockId;
+    @Nullable private final Vector3i blockPos;
     @Nullable private final Object payload;
 
     private FactorContext(@Nonnull Builder b) {
@@ -65,6 +71,7 @@ public final class FactorContext {
         this.item = b.item;
         this.held = b.held;
         this.blockId = b.blockId;
+        this.blockPos = b.blockPos;
         this.payload = b.payload;
     }
 
@@ -144,6 +151,15 @@ public final class FactorContext {
         return blockId;
     }
 
+    /**
+     * Where the block {@link #blockId()} names is, in {@link #world()}, or null when the moment names no place. A
+     * copy: changing it changes nothing here.
+     */
+    @Nullable
+    public Vector3i blockPos() {
+        return blockPos == null ? null : new Vector3i(blockPos);
+    }
+
     /** The consumer's own opaque extension value, or null when the call site supplied none. */
     @Nullable
     public Object payload() {
@@ -192,6 +208,7 @@ public final class FactorContext {
                 .item(item)
                 .held(held)
                 .blockId(blockId)
+                .blockPos(blockPos)
                 .payload(payload);
     }
 
@@ -247,6 +264,7 @@ public final class FactorContext {
         @Nullable private ItemStack item;
         @Nullable private ItemStack held;
         @Nullable private String blockId;
+        @Nullable private Vector3i blockPos;
         @Nullable private Object payload;
 
         private Builder() {
@@ -301,6 +319,13 @@ public final class FactorContext {
         @Nonnull
         public Builder blockId(@Nullable String blockId) {
             this.blockId = blockId;
+            return this;
+        }
+
+        /** Where the moment's block is, in the question's world; copied, so the caller may reuse its vector. */
+        @Nonnull
+        public Builder blockPos(@Nullable Vector3i blockPos) {
+            this.blockPos = blockPos == null ? null : new Vector3i(blockPos);
             return this;
         }
 

@@ -1,0 +1,5 @@
+form.title = Held Unlocks
+form.desc = Recipes, flairs and titles players hold while they keep a talent, a quest or a trainer's lesson.
+form.note = A player holds what this gives while they meet what it asks for, and loses it when that no longer holds, unless something else here gives it too.
+form.on = In use
+form.on.hint = Off: nobody holds what this gives through it, and a player who held it only through this loses it.

@@ -15,7 +15,9 @@ Every field is optional and defaults to `null` unless its Default column reads *
 - [AchievementCategoryAsset](#type-achievementcategoryasset)
 - [AchievementMilestoneAsset](#type-achievementmilestoneasset)
 - [QuestGeneratorAsset](#type-questgeneratorasset)
+- [AchievementGeneratorAsset](#type-achievementgeneratorasset)
 - [GeneratorAxis](#type-generatoraxis)
+- [GeneratorRowAsset](#type-generatorrowasset)
 - [ContentText](#type-contenttext)
 - [ObjectiveLeaf](#type-objectiveleaf)
 - [RewardEntry](#type-rewardentry)
@@ -91,6 +93,7 @@ Every field is optional and defaults to `null` unless its Default column reads *
 |---|---|---|---|
 | `ViewId` | `string` | `null` | The id of whoever offers this quest, so a listing can show the right quests at the right character. |
 | `TurnInId` | `string` | `null` | Where the quest is handed in. The literal 'giver' means ViewId, so moving a quest giver needs one edit rather than two. When no objective is a TURN_IN step, naming a place here adds the report-back step for you: a hand-in of nothing under the id 'turn_in', listed after every authored step and locked to this place. Unauthored means any hand-in surface will do, and an objective may still name its own. |
+| `Subject` | `string` | `null` | What this quest is about, by id (a track id), so a character the server says stands in for ViewId's character on that subject (a trainer taking a track over) gives it instead, and every line naming the giver names them. Unauthored, ViewId's character always gives it. Ignored (with a log line) on a quest that also hands in or collects at the giver, which binds that place when the quest loads. |
 
 <a id="field-questasset-rewards"></a>
 ### QuestAsset.Rewards
@@ -286,6 +289,7 @@ Every field is optional and defaults to `null` unless its Default column reads *
 | `Amount` | `long` | `null` | How many are needed. Unauthored means 1. |
 | `Zone` | `string` | `null` | Only count it inside this zone or region. Unauthored means anywhere. |
 | `TextKey` | `string` | `null` | Localization key for the line a player reads for this step. Unauthored leaves the wording to whatever renders it. |
+| `While` | [Requires](#type-requires) | `null` | What must hold for this step to count, in the Requires shape (Factors, Permission, Quests, Custom, AllOf, AnyOf, Not), asked of the player each time a moment would be credited. A moment that comes while it does not hold counts nothing toward this step and is not saved for later; it still counts toward every other step and every other piece of content. A content file's own Requires is asked only when the content is taken: this one is asked at every moment. Quest steps, board contract steps, achievement criteria and a native objective's ZigMoment task read it, at each moment, at a hand-in and when a standing value is read; a statistic's From entry and an Almanac line count every match and never read it. Nothing is added to the line a player reads, so say the condition in the step's own TextKey line (kill thirty foes with your guild banner raised). Write Min on every factor condition. Unauthored, or empty, the step counts whenever it matches. |
 | `Order` | `integer` | `null` | Sequencing group. An objective unlocks once every objective with a strictly lower non-zero Order is done; equal numbers run side by side. 0 or unauthored means no constraint, and a quest that authors none of them can still use Flow.Sequential. |
 | `TurnInNpcId` | `string` | `null` | For a TURN_IN step: the one place it may be handed in at. The literal 'giver' means the quest's own Npc.ViewId, so a moved quest giver needs no objective edit. Unauthored means any hand-in surface will do. |
 | `Indicator` | [QuestIndicatorSpec](#field-questobjective-indicator) | `null` | How the situation THIS step raises at a character shows, narrowing the quest's own Indicator block per leaf: a hand-in step's TurnIn group, a carried step's InProgress group. The quest-level Collect and Available groups are never read from a step. Leave it out to take the quest's word. |
@@ -582,6 +586,18 @@ Every field is optional and defaults to `null` unless its Default column reads *
 | `ForEach` | array of [GeneratorAxis](#type-generatoraxis) | `null` | The axes to walk. Several axes multiply, so keep the count small and bind related values on one row instead of adding an axis for each. |
 | `Child` | `json` | `null` | The quest body to write for each combination: a partial quest file, in the same shape as a hand-written one, with {token} placeholders wherever the values differ. |
 
+<a id="type-achievementgeneratorasset"></a>
+## AchievementGeneratorAsset
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `Tags` | map of array of `string` | `null` | Tags are a general way to describe an asset that can be interpreted by other systems in a way they see fit.<br><br>For example you could tag something with a **Material** tag with the values **Solid** and **Stone**, And another single tag **Ore**.<br><br>Tags will be expanded into a single list of tags automatically. Using the above example with **Material** and **Ore** the end result would be the following list of tags: **Ore**, **Material**, **Solid**, **Stone**, **Material=Solid** and **Material=Stone**. |
+| `Enabled` | `boolean` | `null` | Whether this generator writes its achievements at all; unauthored means true. Set false to take the whole family away without deleting the file. |
+| `Base` | `string` | `null` | The achievement every generated one inherits from, by id, usually a skeleton (Abstract) carrying what the family shares: its listing, its scoring, its criterion's kind. It takes {token} placeholders like IdPattern, so a member may sit under a skeleton of its own. A Base nobody ships writes nothing. |
+| `IdPattern` | `string` | `null` | How each generated achievement's id is spelled, with {token} placeholders. Include enough tokens to keep every combination distinct. An achievement id is saved in every player's record, so changing the pattern on a live server starts each one over. |
+| `ForEach` | array of [GeneratorAxis](#type-generatoraxis) | `null` | The axes to walk: usually one, the roster's rows ("Source": "ziggfreedcommon:rows", "Filter": { "Set": "<set>" }, any other Filter key keeping only the rows whose value of that name reads the same). Several axes multiply. |
+| `Child` | `json` | `null` | The achievement body to write for each combination: a partial achievement file in the same shape as a hand-written one, with {token} placeholders wherever the members differ. Its Criteria merge by key over the Base's. |
+
 <a id="type-generatoraxis"></a>
 ## GeneratorAxis
 
@@ -590,7 +606,20 @@ Every field is optional and defaults to `null` unless its Default column reads *
 | `Token` | `string` | `null` | The placeholder name this axis fills in, written {token} wherever it is used. A row that names its own tokens does not need it. |
 | `Values` | `json` | `null` | The values, written out. A plain entry fills this axis's Token; an object entry binds several tokens at once, which is how values that belong together stay together. |
 | `Source` | `string` | `null` | The id of a list some mod enumerates, used when Values is not authored. A source nothing registered produces no rows, so the whole generator falls silent. |
-| `Filter` | map of `string` | `null` | Arguments handed to the Source, meaning whatever that source documents. Nothing here reads them. |
+| `Filter` | map of `string` | `null` | Arguments handed to the Source, meaning whatever that source documents. A value may name a {token} an axis written before this one binds: the source is then asked once for each combination so far, with the token filled in, so one axis can keep only the members that fit another's row (a combination none fits is left out). |
+
+<a id="type-generatorrowasset"></a>
+## GeneratorRowAsset
+
+One member of a roster generators walk: a row of named values in a set. A generator's axis reads every switched-on row of a set with "Source": "ziggfreedcommon:rows" and "Filter": { "Set": "<set>" }, so a member is added with one file and reaches every generator over the set. The file name is the row's id, unique across every set; an owner retunes or switches one row off by that id in mods/ziggfreedcommon/generator-rows.json.
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `Tags` | map of array of `string` | `null` | Tags are a general way to describe an asset that can be interpreted by other systems in a way they see fit.<br><br>For example you could tag something with a **Material** tag with the values **Solid** and **Stone**, And another single tag **Ore**.<br><br>Tags will be expanded into a single list of tags automatically. Using the above example with **Material** and **Ore** the end result would be the following list of tags: **Ore**, **Material**, **Solid**, **Stone**, **Material=Solid** and **Material=Stone**. |
+| `Set` | `string` | `null` | The set this row belongs to, matched without regard to case: the name a generator's axis writes in Filter.Set. A row with no Set is in no set and nothing reads it. |
+| `Enabled` | `boolean` | `null` | Whether the row is in its set; unauthored means true. Set false to take the member out of every generator over the set without deleting the file. |
+| `Order` | `integer` | `null` | Where the row sits in its set, lowest first, the row id breaking a tie; unauthored means 0. A generator writes its members in this order. Leave gaps (10, 20, 30). |
+| `Values` | map of `json` | `null` | The tokens this row fills, by name, each to one value: text, a number or true/false, a number staying a number where a generator's body writes it as exactly "{Name}". A value may hold {token} placeholders of its own, filled from the same combination when a generator expands. Merged per name under Parent and in an owner entry, so one value is retuned alone. |
 
 <a id="type-contenttext"></a>
 ## ContentText
@@ -635,6 +664,7 @@ Every field is optional and defaults to `null` unless its Default column reads *
 | `Amount` | `long` | `null` | How many are needed. Unauthored means 1. |
 | `Zone` | `string` | `null` | Only count it inside this zone or region. Unauthored means anywhere. |
 | `TextKey` | `string` | `null` | Localization key for the line a player reads for this step. Unauthored leaves the wording to whatever renders it. |
+| `While` | [Requires](#type-requires) | `null` | What must hold for this step to count, in the Requires shape (Factors, Permission, Quests, Custom, AllOf, AnyOf, Not), asked of the player each time a moment would be credited. A moment that comes while it does not hold counts nothing toward this step and is not saved for later; it still counts toward every other step and every other piece of content. A content file's own Requires is asked only when the content is taken: this one is asked at every moment. Quest steps, board contract steps, achievement criteria and a native objective's ZigMoment task read it, at each moment, at a hand-in and when a standing value is read; a statistic's From entry and an Almanac line count every match and never read it. Nothing is added to the line a player reads, so say the condition in the step's own TextKey line (kill thirty foes with your guild banner raised). Write Min on every factor condition. Unauthored, or empty, the step counts whenever it matches. |
 
 <a id="type-rewardentry"></a>
 ## RewardEntry
@@ -643,7 +673,7 @@ Every field is optional and defaults to `null` unless its Default column reads *
 |---|---|---|---|
 | `Kind` | `string` | `null` | Which registered reward kind pays this out, by id: Item, Lootable, Stamped_Item, Effect, Droplist, Command and Flair come with the framework, and a kind a mod brings carries that mod's prefix (Yourmod_Coin). A kind nothing registered is reported rather than silently skipped, so an owner can see which mod was expected to provide it; a row that only some servers can pay names its mod in Requires instead. |
 | `Params` | map of `scalarString` | `null` | The kind's own parameters. Which keys matter is documented by whoever registered the kind; nothing here interprets them. A number or true/false may be written bare (Amount: 50), a value with any other shape takes quotes. |
-| `Requires` | [Requires](#type-requires) | `null` | What a player must meet for this reward row to pay, in the Requires shape quests use, every condition read. A plain { "Factor": "hytale:mod_installed", "Param": "Group:Name", "Min": 1 } leaves the row out where that mod is not installed (it pays nothing, shows nowhere and is not reported); the rest is asked of the player when the row pays, and a row they do not meet pays them nothing while the rest of the list pays as written. |
+| `Requires` | [Requires](#type-requires) | `null` | What a player must meet for this reward row to pay, in the Requires shape quests use, every condition read. A plain { "Factor": "hytale:mod_installed", "Param": "Group:Name", "Min": 1 } leaves the row out where that mod is not installed (it pays nothing, shows nowhere and is not reported), and one with "Max": 0 leaves it out where that mod IS installed (a stand-in for servers without it); the rest is asked of the player when the row pays, and a row they do not meet pays them nothing while the rest of the list pays as written. |
 
 <a id="type-requires"></a>
 ## Requires

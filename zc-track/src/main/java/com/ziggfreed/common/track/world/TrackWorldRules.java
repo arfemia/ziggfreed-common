@@ -113,17 +113,29 @@ public final class TrackWorldRules {
      */
     public static double gainMultiplier(@Nullable World world, @Nonnull String trackId) {
         TrackAsset track = TrackConfig.getInstance().live(trackId);
-        return gainMultiplier(world, trackId, track == null ? null : track.category());
+        return gainMultiplier(world, trackId, track == null ? null : track.category(), track == null || track.pooled());
     }
 
     /**
      * {@link #gainMultiplier(World, String)} for a climb no track file names (a consumer's own), with the
-     * {@code categoryId} the consumer files it under (null for none).
+     * {@code categoryId} the consumer files it under (null for none); a track of that id still answers its own
+     * {@code Pooled}.
      */
     public static double gainMultiplier(@Nullable World world, @Nonnull String trackId,
             @Nullable String categoryId) {
+        TrackAsset track = TrackConfig.getInstance().live(trackId);
+        return gainMultiplier(world, trackId, categoryId, track == null || track.pooled());
+    }
+
+    /**
+     * {@link #gainMultiplier(World, String, String)} for a track whose {@code Pooled} the caller holds: one that keeps
+     * to its own pool takes the world's every-track or category multiplier only as a cut, never as a bonus (R1248;
+     * {@link TrackRules#gainMultiplier(String, String, boolean)}).
+     */
+    public static double gainMultiplier(@Nullable World world, @Nonnull String trackId, @Nullable String categoryId,
+            boolean pooled) {
         TrackRules rules = forWorld(world);
-        return rules == null ? 1.0 : rules.gainMultiplier(trackId, categoryId);
+        return rules == null ? 1.0 : rules.gainMultiplier(trackId, categoryId, pooled);
     }
 
     /**

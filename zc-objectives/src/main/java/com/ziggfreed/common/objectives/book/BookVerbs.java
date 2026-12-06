@@ -18,7 +18,12 @@ import com.ziggfreed.common.i18n.Msg;
 import com.ziggfreed.common.i18n.NativeNames;
 import com.ziggfreed.common.loot.reward.RewardGrants;
 import com.ziggfreed.common.loot.reward.RewardSpec;
+import com.ziggfreed.common.npc.NpcIdentities;
 import com.ziggfreed.common.npc.NpcNames;
+import com.ziggfreed.common.npc.placement.asset.NpcPlacementAsset;
+import com.ziggfreed.common.npc.placement.asset.NpcPlacementConfig;
+import com.ziggfreed.common.npc.placement.asset.NpcPlacementOverrides;
+import com.ziggfreed.common.npc.placement.registry.PlacementFactorRegistry;
 import com.ziggfreed.common.objectives.journal.QuestVerbs;
 import com.ziggfreed.common.objectives.render.ClaimToasts;
 import com.ziggfreed.common.progress.ClaimAttempt;
@@ -354,11 +359,47 @@ public final class BookVerbs {
      * Whether {@code quest} is taken AT its giver, so the book never offers Accept for it: its page shows where to
      * go instead, and {@link #accept} refuses it. A quest that arms itself ({@link Quest#autoAccept()}) never is:
      * the engine puts it in the log rather than the giver handing it out, so its giver is only where it is handed
-     * in, and a player who dropped it takes it back from the book like a quest with no giver. Everything else
-     * (listing, objectives, rewards, hand-in, abandon) is untouched.
+     * in, and a player who dropped it takes it back from the book like a quest with no giver. Nor is one whose giver
+     * stands nowhere on this server ({@link #giverStands}): content whose character an owner switched off is taken
+     * from the book rather than stranded, as a pick whose trainers are all off is learned on its track's page.
+     * Everything else (listing, objectives, rewards, hand-in, abandon) is untouched.
      */
     public static boolean takenAtGiver(@Nonnull Quest quest) {
-        return giverBound(quest) && !quest.autoAccept();
+        return giverBound(quest) && !quest.autoAccept() && giverStands(quest.npcViewId());
+    }
+
+    /**
+     * Whether a character {@code npcId} names stands on this server: some NPC placement answering to it (its primary
+     * or an alias, {@code NpcIdentities.placementsForNpcId}) is loaded, switched on (its own {@code Enabled} and the
+     * owner's switch) and not refused by its own {@code Requires} wherever it is asked
+     * ({@code PlacementFactorRegistry.refusesOnServer}: a stand-in's rule, a feature switched off). A character no
+     * placement declares (one a mod spawns itself) counts as standing, and so does any read that fails: only a
+     * character every placement of which is known to be off is gone. Its season and its world are where it stands,
+     * never whether it does.
+     */
+    public static boolean giverStands(@Nullable String npcId) {
+        if (npcId == null || npcId.isBlank()) {
+            return false;
+        }
+        try {
+            List<String> placements = NpcIdentities.placementsForNpcId(npcId);
+            if (placements.isEmpty()) {
+                return true;
+            }
+            for (String id : placements) {
+                NpcPlacementAsset placement = NpcPlacementConfig.getInstance().resolve(id);
+                if (placement != null && placement.isEnabled()
+                        && NpcPlacementOverrides.getInstance().isEnabled(placement.getId())
+                        && !PlacementFactorRegistry.refusesOnServer(placement.getRequires(),
+                                placement.getId() == null ? "" : placement.getId())) {
+                    return true;
+                }
+            }
+            return false;
+        } catch (Throwable t) {
+            SafeLog.fine("[book] could not read whether a quest's giver stands: " + t.getMessage());
+            return true;
+        }
     }
 
     /**

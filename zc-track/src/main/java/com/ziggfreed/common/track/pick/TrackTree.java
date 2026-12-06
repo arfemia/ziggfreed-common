@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.UUID;
+import java.util.function.Predicate;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -20,6 +21,7 @@ import com.ziggfreed.common.factor.FactorContext;
 import com.ziggfreed.common.inventory.PlayerAccess;
 import com.ziggfreed.common.progress.gate.GateClause;
 import com.ziggfreed.common.progress.gate.GateQuery;
+import com.ziggfreed.common.progress.gate.GateRefusal;
 import com.ziggfreed.common.progress.gate.GateSpec;
 import com.ziggfreed.common.track.PickState;
 import com.ziggfreed.common.track.TrackDef;
@@ -30,6 +32,7 @@ import com.ziggfreed.common.track.TrackRecord;
 import com.ziggfreed.common.track.TrackService;
 import com.ziggfreed.common.track.asset.TrackAsset;
 import com.ziggfreed.common.track.pick.PickService.Status;
+import com.ziggfreed.common.ui.kit.ZigTokens;
 
 /**
  * One player's tree on one track, read for a page (R736): the picks bought outright on the track's own page (a
@@ -48,20 +51,62 @@ public final class TrackTree {
      * One pick of the tree as the player stands now: its id, branch (null for none), the points its row asks spent
      * in that branch, the level it opens at, how often it was taken and may be ({@link Integer#MAX_VALUE} for no
      * limit), the points one take costs and the track they come from (0 and null for a free pick), the other faces of
-     * its choice node, the picks it needs first and which of them are not taken yet, what a take would answer, and
-     * which of its other faces the player holds (on this track or another, read off that track's record as a take's
-     * own check reads it).
+     * its choice node, the picks it needs first and which of them are not taken yet, what a take would answer, which
+     * of its other faces the player holds (on this track or another, read off that track's record as a take's own
+     * check reads it), the trainers that teach it now (a pick in a branch that is learned at a trainer, not here:
+     * empty for one taken on this page), whether it is switched off on this server ({@code off}: a node shipped
+     * off in its own file, shown in its place and never taken), for one its own Requires shuts
+     * ({@link Status#LOCKED}), what of it is unmet ({@code lockedBy}, {@link PickService#lockedBy}; empty otherwise),
+     * and whether its branch counts it as taken for the rows above it ({@code shutForEveryone}: no player on this
+     * server can take it, {@link PickService#shutForEveryone}, nor any other face of its choice,
+     * {@link TrackPicks#countsAsTaken}).
      */
     public record Node(@Nonnull String pickId, @Nullable String branch, int gate, int opensAt, int taken, int ranks,
                        int cost, @Nullable String costTrack, @Nonnull List<String> faces,
                        @Nonnull List<String> prerequisites, @Nonnull List<String> missing, @Nonnull Status status,
-                       @Nonnull List<String> heldFaces) {
+                       @Nonnull List<String> heldFaces, @Nonnull List<String> trainers, boolean off,
+                       @Nonnull List<GateRefusal> lockedBy, boolean shutForEveryone) {
 
         public Node {
             faces = List.copyOf(faces);
             prerequisites = List.copyOf(prerequisites);
             missing = List.copyOf(missing);
             heldFaces = List.copyOf(heldFaces);
+            trainers = trainers == null ? List.of() : List.copyOf(trainers);
+            lockedBy = lockedBy == null ? List.of() : List.copyOf(lockedBy);
+        }
+
+        /** A pick no player on this server is shut out of by the server itself. */
+        public Node(@Nonnull String pickId, @Nullable String branch, int gate, int opensAt, int taken, int ranks,
+                int cost, @Nullable String costTrack, @Nonnull List<String> faces,
+                @Nonnull List<String> prerequisites, @Nonnull List<String> missing, @Nonnull Status status,
+                @Nonnull List<String> heldFaces, @Nonnull List<String> trainers, boolean off,
+                @Nonnull List<GateRefusal> lockedBy) {
+            this(pickId, branch, gate, opensAt, taken, ranks, cost, costTrack, faces, prerequisites, missing, status,
+                    heldFaces, trainers, off, lockedBy, false);
+        }
+
+        /** A pick with nothing of its own Requires to explain. */
+        public Node(@Nonnull String pickId, @Nullable String branch, int gate, int opensAt, int taken, int ranks,
+                int cost, @Nullable String costTrack, @Nonnull List<String> faces,
+                @Nonnull List<String> prerequisites, @Nonnull List<String> missing, @Nonnull Status status,
+                @Nonnull List<String> heldFaces, @Nonnull List<String> trainers, boolean off) {
+            this(pickId, branch, gate, opensAt, taken, ranks, cost, costTrack, faces, prerequisites, missing, status,
+                    heldFaces, trainers, off, List.of());
+        }
+
+        /** A pick taken on the track's own page, switched on. */
+        public Node(@Nonnull String pickId, @Nullable String branch, int gate, int opensAt, int taken, int ranks,
+                int cost, @Nullable String costTrack, @Nonnull List<String> faces,
+                @Nonnull List<String> prerequisites, @Nonnull List<String> missing, @Nonnull Status status,
+                @Nonnull List<String> heldFaces) {
+            this(pickId, branch, gate, opensAt, taken, ranks, cost, costTrack, faces, prerequisites, missing, status,
+                    heldFaces, List.of(), false);
+        }
+
+        /** Is it learned at a trainer, not on this page? */
+        public boolean atTrainer() {
+            return !trainers.isEmpty();
         }
 
         /** Does the player hold {@code face} (any case), one of this pick's other faces? */
@@ -101,11 +146,29 @@ public final class TrackTree {
         }
     }
 
-    /** One branch ({@code id} null for the picks in no branch), the points spent in it, and its rows by gate. */
-    public record Branch(@Nullable String id, int spent, @Nonnull List<Row> rows) {
+    /**
+     * One branch ({@code id} null for the picks in no branch), the points spent in it, the points it would count once
+     * the player has earned enough ({@code whenEarned}: a node nobody on this server can take counts for no more than
+     * the points earned, so a branch holding one counts more as the player levels; {@code spent} where it holds none),
+     * and its rows by gate.
+     */
+    public record Branch(@Nullable String id, int spent, int whenEarned, @Nonnull List<Row> rows) {
 
         public Branch {
             rows = List.copyOf(rows);
+        }
+
+        /** A branch that counts no more as the player levels: {@code whenEarned} is {@code spent}. */
+        public Branch(@Nullable String id, int spent, @Nonnull List<Row> rows) {
+            this(id, spent, spent, rows);
+        }
+
+        /**
+         * Does earning more points alone open {@code row} (a node nobody here can take counting as the points come),
+         * so the player need not spend them in the branch?
+         */
+        public boolean opensByEarning(@Nonnull Row row) {
+            return !row.open() && whenEarned > spent && whenEarned >= row.gate();
         }
 
         /** Is it the root row: the picks in no branch? */
@@ -211,11 +274,11 @@ public final class TrackTree {
         int spent = spentOn(player, def.id(), records);
 
         List<TrackPicks.PickDef> onTrack = TrackPicks.onTrack(def.id());
+        // What a branch counts as taken (a node no player here can take), as its rows' gates and the panel read it.
+        Predicate<TrackPicks.PickDef> shut = PickService.shutForEveryone(query);
         Map<String, List<Node>> byBranch = new LinkedHashMap<>();
-        for (TrackPicks.PickDef pick : onTrack) {
-            if (!inTree(pick)) {
-                continue;
-            }
+        for (Shown shown : shownOn(def.id(), onTrack)) {
+            TrackPicks.PickDef pick = shown.pick();
             String branch = pick.asset().branch();
             List<String> missing = new ArrayList<>();
             for (String needed : pick.asset().prerequisites()) {
@@ -223,12 +286,15 @@ public final class TrackTree {
                     missing.add(needed);
                 }
             }
+            Status status = shown.off() ? Status.UNKNOWN
+                    : PickService.takeStatus(player, def, reading.record(), pick, null, query, records);
             Node node = new Node(pick.id(), branch, rowGate(pick.asset(), def.id()), pick.asset().opensAt(),
                     state.takesOf(pick.id()), pick.asset().repeatMax(), pick.asset().costPoints(),
                     pick.asset().costPoints() > 0 ? TrackKey.normalize(pick.asset().costTrack()) : null,
-                    pick.otherFaces(), pick.asset().prerequisites(), missing,
-                    PickService.takeStatus(player, def, reading.record(), pick, null, query, records),
-                    heldFaces(player, pick, state, records));
+                    pick.otherFaces(), pick.asset().prerequisites(), missing, status,
+                    heldFaces(player, pick, state, records), shown.trainers(), shown.off(),
+                    status == Status.LOCKED ? PickService.lockedBy(pick, query) : List.of(),
+                    status == Status.LOCKED && TrackPicks.countsAsTaken(pick, onTrack, shut));
             byBranch.computeIfAbsent(branch == null ? "" : branch, k -> new ArrayList<>()).add(node);
         }
         List<Branch> branches = new ArrayList<>();
@@ -236,8 +302,13 @@ public final class TrackTree {
         if (root != null) {
             branches.add(branch(null, 0, root));
         }
+        // The most points the track can earn: what a branch counts once the player has earned them all.
+        int most = (int) Math.min(Integer.MAX_VALUE,
+                (long) def.asset().pointsPerLevel() * Math.max(0, def.asset().pointsTo() - 1));
         for (String id : branchOrder(def.asset(), byBranch.keySet())) {
-            branches.add(branch(id, TrackPicks.branchSpent(onTrack, state, id), byBranch.get(id)));
+            int counted = PickService.branchSpent(def, reading.record(), id, query);
+            branches.add(branch(id, counted,
+                    Math.max(counted, TrackPicks.branchSpent(onTrack, state, id, shut, most)), byBranch.get(id)));
         }
         return new View(def, level, earned, spent, Math.max(0, earned - spent), branches);
     }
@@ -265,11 +336,55 @@ public final class TrackTree {
     }
 
     /**
-     * Is {@code pick} one of the tree's: bought outright, and taken on its track's own page (no trainer its
-     * {@code Where} names teaches now)?
+     * Is {@code pick} one of the tree's: bought outright, taken on its track's own page (no trainer its
+     * {@code Where} names teaches now), and not only ever taught ({@code TaughtOnly})?
      */
     static boolean inTree(@Nonnull TrackPicks.PickDef pick) {
-        return !pick.isChoice() && PickTrainers.of(pick.asset()).isEmpty();
+        return !pick.isChoice() && !pick.asset().taughtOnly() && PickTrainers.of(pick.asset()).isEmpty();
+    }
+
+    /** Where a pick the tree shows is taken: on this page, at a trainer, or nowhere (switched off). */
+    enum ShownKind { HERE, AT_TRAINER, OFF }
+
+    /** One pick a page shows in its place on the tree: the trainers that teach it instead, and whether it is off. */
+    record Shown(@Nonnull ShownKind kind, @Nonnull TrackPicks.PickDef pick, @Nonnull List<String> trainers) {
+
+        boolean off() {
+            return kind == ShownKind.OFF;
+        }
+    }
+
+    /**
+     * What the tree shows on {@code trackId}, by Order then id: every pick of the tree ({@link #inTree}); every pick in a
+     * branch learned at a trainer instead (so the tree says where, never leaves a hole in its row); and every pick of the
+     * tree as authored that its own file switched off ({@link TrackPicks#authored}: a node shipped off for a later pass,
+     * shown in its place, never taken). A trainer's pick in no branch (an ability, a Technique) is the road's to show,
+     * not the tree's, until its trainers stop teaching and it is taken here like any other.
+     */
+    @Nonnull
+    static List<Shown> shownOn(@Nonnull String trackId, @Nonnull List<TrackPicks.PickDef> onTrack) {
+        List<Shown> out = new ArrayList<>();
+        for (TrackPicks.PickDef pick : onTrack) {
+            if (pick.isChoice() || pick.asset().taughtOnly()) {
+                continue;
+            }
+            List<String> trainers = PickTrainers.of(pick.asset());
+            if (trainers.isEmpty()) {
+                out.add(new Shown(ShownKind.HERE, pick, List.of()));
+            } else if (pick.asset().branch() != null) {
+                out.add(new Shown(ShownKind.AT_TRAINER, pick, trainers));
+            }
+        }
+        String track = TrackKey.normalize(trackId);
+        for (TrackPicks.PickDef pick : TrackPicks.authored().values()) {
+            if (track.equals(pick.trackId()) && TrackPicks.pick(pick.id()) == null && !pick.isChoice()
+                    && !pick.asset().taughtOnly()
+                    && (pick.asset().branch() != null || PickTrainers.of(pick.asset()).isEmpty())) {
+                out.add(new Shown(ShownKind.OFF, pick, List.of()));
+            }
+        }
+        out.sort(Comparator.comparingInt((Shown s) -> s.pick().asset().order()).thenComparing(s -> s.pick().id()));
+        return out;
     }
 
     /**
@@ -299,11 +414,34 @@ public final class TrackTree {
     }
 
     /**
+     * The colour {@code branchId}'s column, name and marks are drawn in on the track's page: the {@code Color} the
+     * branch writes (clamped to the row's mark floor), else the kit's branch colour by its place among the track's
+     * branches ({@link #branchOrder}: copper, blue, rust, violet, round again past the fourth).
+     */
+    @Nonnull
+    public static String branchAccent(@Nonnull TrackAsset track, @Nullable String branchId) {
+        String id = TrackKey.normalize(branchId);
+        TrackAsset.Branch branch = track.branch(id);
+        List<String> present = new ArrayList<>(track.branches().keySet());
+        if (!present.contains(id)) {
+            present.add(id);
+        }
+        int place = branchOrder(track, present).indexOf(id);
+        return ZigTokens.branchAccent(branch == null ? null : branch.color(), Math.max(0, place));
+    }
+
+    /**
      * One branch's nodes in rows (pure): grouped by the points their row asks spent in the branch, lowest first, each
      * row's nodes in the order given, and how many more points each row needs at {@code spent}.
      */
     @Nonnull
     static Branch branch(@Nullable String id, int spent, @Nonnull List<Node> nodes) {
+        return branch(id, spent, spent, nodes);
+    }
+
+    /** {@link #branch(String, int, List)} for a branch that would count {@code whenEarned} once enough is earned. */
+    @Nonnull
+    static Branch branch(@Nullable String id, int spent, int whenEarned, @Nonnull List<Node> nodes) {
         TreeMap<Integer, List<Node>> byGate = new TreeMap<>();
         for (Node node : nodes) {
             byGate.computeIfAbsent(id == null ? 0 : node.gate(), k -> new ArrayList<>()).add(node);
@@ -313,7 +451,7 @@ public final class TrackTree {
         for (Map.Entry<Integer, List<Node>> row : byGate.entrySet()) {
             rows.add(new Row(index++, row.getKey(), Math.max(0, row.getKey() - spent), row.getValue()));
         }
-        return new Branch(id, spent, rows);
+        return new Branch(id, spent, whenEarned, rows);
     }
 
     /**

@@ -1,0 +1,26 @@
+{
+  "$Comment": "The in-game screen for the companion pack floors, on the owner menu (/zigadmin): one row per floor a mod ships (the oldest version of a companion pack it works with), each opening the switch that keeps an older copy of that pack out of the server, saved straight into mods/ziggfreedcommon/pack-floors.json under that floor's id, beside the value it has without your file. A change takes effect at the next start. A new floor is a mod's or a pack's file under Server/ZiggfreedCommon/PackFloors. Every word is a key of ziggfreedcommon.packs.lang. Retune this screen (its place on the menu) in mods/ziggfreedcommon/owner-forms.json under the id Pack_Floors.",
+  "Title": "ziggfreedcommon.packs.form.floors.title",
+  "Description": "ziggfreedcommon.packs.form.floors.desc",
+  "Icon": "Deco_Book_Pile_Large",
+  "Section": "ziggfreedcommon",
+  "Order": 92,
+  "File": "ziggfreedcommon/pack-floors.json",
+  "Entries": {
+    "Name": "Title",
+    "Remove": false
+  },
+  "Sections": [
+    {
+      "Note": "ziggfreedcommon.packs.form.floors.note",
+      "Fields": [
+        {
+          "Path": "LeaveOut",
+          "Kind": "Switch",
+          "Label": "ziggfreedcommon.packs.form.floors.leave_out",
+          "Hint": "ziggfreedcommon.packs.form.floors.leave_out.hint"
+        }
+      ]
+    }
+  ]
+}

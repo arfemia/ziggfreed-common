@@ -1,0 +1,107 @@
+{
+  "$Comment": "The in-game screen for the districts of the temple hub, on the owner menu (/zigadmin): one row per district, each opening its switch, the lot it stands on, what it is built from and its map marker, every setting saved straight into mods/ziggfreedcommon/hub-districts.json under that district's id, beside the value it has without your file. Switching a district off here leaves it out of every hub copy that opens afterwards; a copy already open keeps its layout until it closes. Add makes a district of your own by a new id (give it a lot and a prefab). A district's named spots and its Requires stay in its own file. Every word is a key of ziggfreedcommon.hub.admin.lang. Retune this screen (its place on the menu, a bound) in mods/ziggfreedcommon/owner-forms.json under the id Hub_Districts.",
+  "Title": "ziggfreedcommon.hub.admin.form.districts.title",
+  "Description": "ziggfreedcommon.hub.admin.form.districts.desc",
+  "Icon": "Furniture_Crude_Sign",
+  "Section": "ziggfreedcommon",
+  "Order": 33,
+  "File": "ziggfreedcommon/hub-districts.json",
+  "Entries": { "Gate": "Requires", "Add": true, "Remove": true },
+  "Sections": [
+    {
+      "Fields": [
+        {
+          "Path": "Enabled",
+          "Kind": "Switch",
+          "Label": "ziggfreedcommon.hub.admin.form.districts.enabled",
+          "Hint": "ziggfreedcommon.hub.admin.form.districts.enabled.hint"
+        },
+        {
+          "Path": "Season",
+          "Kind": "Text",
+          "Label": "ziggfreedcommon.hub.admin.form.districts.season",
+          "Hint": "ziggfreedcommon.hub.admin.form.districts.season.hint"
+        }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.hub.admin.form.districts.heading.lot",
+      "Fields": [
+        {
+          "Path": "Lot.Id",
+          "Kind": "Text",
+          "Label": "ziggfreedcommon.hub.admin.form.districts.lot",
+          "Hint": "ziggfreedcommon.hub.admin.form.districts.lot.hint"
+        },
+        {
+          "Path": "Lot.Size",
+          "Kind": "Choice",
+          "Label": "ziggfreedcommon.hub.admin.form.districts.size",
+          "Hint": "ziggfreedcommon.hub.admin.form.districts.size.hint",
+          "Choices": [
+            { "Value": "Small", "Label": "ziggfreedcommon.hub.admin.form.districts.size.small" },
+            { "Value": "Large", "Label": "ziggfreedcommon.hub.admin.form.districts.size.large" }
+          ]
+        },
+        {
+          "Path": "Lot.FillsEmpty",
+          "Kind": "Switch",
+          "Label": "ziggfreedcommon.hub.admin.form.districts.fills",
+          "Hint": "ziggfreedcommon.hub.admin.form.districts.fills.hint"
+        }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.hub.admin.form.districts.heading.prefab",
+      "Fields": [
+        {
+          "Path": "Prefab.Base",
+          "Kind": "Text",
+          "Label": "ziggfreedcommon.hub.admin.form.districts.base",
+          "Hint": "ziggfreedcommon.hub.admin.form.districts.base.hint"
+        },
+        {
+          "Path": "Prefab.Overlays",
+          "Kind": "List",
+          "Label": "ziggfreedcommon.hub.admin.form.districts.overlays",
+          "Hint": "ziggfreedcommon.hub.admin.form.districts.overlays.hint"
+        },
+        {
+          "Path": "Prefab.Floor",
+          "Kind": "Text",
+          "Label": "ziggfreedcommon.hub.admin.form.districts.floor",
+          "Hint": "ziggfreedcommon.hub.admin.form.districts.floor.hint"
+        },
+        {
+          "Path": "Prefab.KeepContainers",
+          "Kind": "Switch",
+          "Label": "ziggfreedcommon.hub.admin.form.districts.containers",
+          "Hint": "ziggfreedcommon.hub.admin.form.districts.containers.hint"
+        }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.hub.admin.form.districts.heading.marker",
+      "Fields": [
+        {
+          "Path": "Marker.Icon",
+          "Kind": "Text",
+          "Label": "ziggfreedcommon.hub.admin.form.districts.icon",
+          "Hint": "ziggfreedcommon.hub.admin.form.districts.icon.hint"
+        },
+        {
+          "Path": "Marker.NameKey",
+          "Kind": "Text",
+          "Label": "ziggfreedcommon.hub.admin.form.districts.markername",
+          "Hint": "ziggfreedcommon.hub.admin.form.districts.markername.hint"
+        },
+        {
+          "Path": "Marker.Anchor",
+          "Kind": "Text",
+          "Label": "ziggfreedcommon.hub.admin.form.districts.markeranchor",
+          "Hint": "ziggfreedcommon.hub.admin.form.districts.markeranchor.hint"
+        }
+      ]
+    }
+  ]
+}

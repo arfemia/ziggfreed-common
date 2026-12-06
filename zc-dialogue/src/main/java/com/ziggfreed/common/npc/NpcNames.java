@@ -1,5 +1,6 @@
 package com.ziggfreed.common.npc;
 
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -107,9 +108,11 @@ public final class NpcNames {
      *
      * <p>The id is asked about as a CHARACTER first: whichever placements answer to it (its own
      * standings plus any that alias it, in the stable order {@link NpcIdentities} lists them) are
-     * tried in turn, so the first one whose role carries a key wins. An id nothing has stood up
-     * falls through to being read as a role id directly, which is what makes the naming convention
-     * work with no file anywhere.
+     * tried in turn, its own standings (the placements whose primary it is) before any that only
+     * alias it, so the first one whose role carries a key wins. An alias is what a character answers
+     * to, never what it is called: a stand-in that answers for another character never lends it its
+     * own name. An id nothing has stood up falls through to being read as a role id directly, which
+     * is what makes the naming convention work with no file anywhere.
      */
     @Nullable
     public static String nameKeyFor(@Nullable String npcId) {
@@ -117,10 +120,17 @@ public final class NpcNames {
         if (id == null) {
             return null;
         }
-        for (String placementId : NpcIdentities.placementsForNpcId(id)) {
-            String key = nameKeyOfPlacement(placementId);
-            if (key != null) {
-                return key;
+        List<String> placements = NpcIdentities.placementsForNpcId(id);
+        for (boolean own : new boolean[] {true, false}) {
+            for (String placementId : placements) {
+                String primary = NpcIdentities.npcIdOfPlacement(placementId);
+                if ((primary != null && primary.equalsIgnoreCase(id)) != own) {
+                    continue;
+                }
+                String key = nameKeyOfPlacement(placementId);
+                if (key != null) {
+                    return key;
+                }
             }
         }
         return nameKeyOfRole(id);

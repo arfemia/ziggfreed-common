@@ -39,17 +39,35 @@ import com.ziggfreed.common.util.SafeLog;
  * guarded on its own: one that throws is skipped, so the row keeps its name and every other wrap, and
  * warns once until its owner contributes again.
  *
- * <p><b>Scope.</b> Menus and leaderboards always. A chat line goes through {@link #displayName} only
- * where a module formats chat that way (zc-objectives' title chat, off unless a server owner switches
- * it on), and then the whole name shows there, every contribution included. A notice names a player
- * plainly: {@link #plainName} is that plain name, never wrapped. The seam ships filled: with nothing
- * contributed, every name is its plain text.
+ * <p><b>Surfaces.</b> The one place a displayed name is built, on each surface the game lets a server
+ * write one. {@link Surface#MENU} (menus, leaderboards, party rows, the Almanac's rolls, {@link #displayName})
+ * and {@link Surface#CHAT} (a chat line, {@link #displayName(Surface, UUID, String)}, which zc-objectives'
+ * title chat formats while a server owner switches chat names on) are {@link Message}s, so a wrap may
+ * carry a translated word and a colour. The nameplate above the head is the third ({@link #plateName}):
+ * the engine keeps it as one plain string sent unchanged to every viewer and copied from the display name
+ * in the server's own language, so a contribution's {@link Contribution#plate} adds plain text that needs
+ * no translation (a mark from the game's font), never a key; {@code PlayerNameplates} writes it. A
+ * contribution answers per surface; one that only writes {@link Contribution#wrap(UUID, Message)} wraps
+ * both Message surfaces alike and adds nothing to the nameplate. A notice names a player plainly:
+ * {@link #plainName} is that plain name, never wrapped. The seam ships filled: with nothing contributed,
+ * every name is its plain text on every surface.
  *
  * <p><b>Presence.</b> A contribution answers the same whether the player is online or not, and a row
  * names every player through {@link #displayName}, online or not, so a wrap never tells a viewer who
  * is online.
  */
 public final class PlayerDisplayNames {
+
+    /**
+     * Where a name is shown as a {@link Message}: a menu row (and every leaderboard, party and Almanac row), or a chat
+     * line. The nameplate is no surface here: it is plain text, {@link #plateName}.
+     */
+    public enum Surface {
+        /** A menu, a leaderboard, a party row, an Almanac roll: every page that names a player. */
+        MENU,
+        /** A chat line naming its sender. */
+        CHAT
+    }
 
     /** How many characters of a player's id stand in for a name nothing else can give. */
     static final int ID_PREFIX = 8;
@@ -76,6 +94,27 @@ public final class PlayerDisplayNames {
          */
         @Nullable
         Message wrap(@Nonnull UUID playerId, @Nonnull Message name);
+
+        /**
+         * {@code name} wrapped on {@code surface}, or null to leave it as it is there. Unwritten, both surfaces wrap as
+         * {@link #wrap(UUID, Message)} does; a contribution an owner shows on one surface and not the other answers
+         * here. Any thread; never touches an entity store.
+         */
+        @Nullable
+        default Message wrap(@Nonnull Surface surface, @Nonnull UUID playerId, @Nonnull Message name) {
+            return wrap(playerId, name);
+        }
+
+        /**
+         * The nameplate built so far ({@code name}, plain text) with this contribution's plain text added, or null to
+         * leave it as it is. Plain text only: the nameplate is one string every viewer sees as sent, so it carries no
+         * key and no colour. Unwritten, a contribution adds nothing above the head. Any thread; never touches an
+         * entity store.
+         */
+        @Nullable
+        default String plate(@Nonnull UUID playerId, @Nonnull String name) {
+            return null;
+        }
     }
 
     /** Where a live username comes from; the default asks the universe. */
@@ -92,15 +131,19 @@ public final class PlayerDisplayNames {
     private interface Step {
 
         @Nullable
-        Message apply(@Nonnull UUID playerId, @Nonnull String plainName, @Nonnull Message soFar);
+        Message apply(@Nonnull Surface surface, @Nonnull UUID playerId, @Nonnull String plainName,
+                @Nonnull Message soFar);
     }
 
-    /** One filled slot. {@code warned} is its own, so a fresh contribution warns afresh. */
+    /**
+     * One filled slot. {@code plate} is its nameplate text, or null for a slot that adds none (the default slot).
+     * {@code warned} is its own, so a fresh contribution warns afresh.
+     */
     private record Slot(@Nonnull String owner, int order, boolean isDefault, @Nonnull Step step,
-            @Nonnull AtomicBoolean warned) {
+            @Nullable Contribution plate, @Nonnull AtomicBoolean warned) {
 
-        Slot(@Nonnull String owner, int order, boolean isDefault, @Nonnull Step step) {
-            this(owner, order, isDefault, step, new AtomicBoolean());
+        Slot(@Nonnull String owner, int order, boolean isDefault, @Nonnull Step step, @Nullable Contribution plate) {
+            this(owner, order, isDefault, step, plate, new AtomicBoolean());
         }
     }
 
@@ -135,7 +178,7 @@ public final class PlayerDisplayNames {
         synchronized (LOCK) {
             defaultSlot = decorator == null ? null
                     : new Slot("decorator", DECORATOR_ORDER, true,
-                            (playerId, plainName, soFar) -> decorator.decorate(playerId, plainName));
+                            (surface, playerId, plainName, soFar) -> decorator.decorate(playerId, plainName), null);
             publish();
         }
     }
@@ -151,7 +194,8 @@ public final class PlayerDisplayNames {
                 CONTRIBUTED.remove(owner);
             } else {
                 CONTRIBUTED.put(owner, new Slot(owner, order, false,
-                        (playerId, plainName, soFar) -> contribution.wrap(playerId, soFar)));
+                        (surface, playerId, plainName, soFar) -> contribution.wrap(surface, playerId, soFar),
+                        contribution));
             }
             publish();
         }
@@ -179,22 +223,60 @@ public final class PlayerDisplayNames {
     /** The name a menu paints, on a Label's {@code .TextSpans}: the plain name, wrapped by every slot in order. */
     @Nonnull
     public static Message displayName(@Nonnull UUID playerId, @Nullable String storedName) {
+        return displayName(Surface.MENU, playerId, storedName);
+    }
+
+    /**
+     * The name {@code surface} shows: the plain name, wrapped by every slot in order as it wraps on that surface. A
+     * menu paints it on a Label's {@code .TextSpans}; a chat line nests it as the sender's name.
+     */
+    @Nonnull
+    public static Message displayName(@Nonnull Surface surface, @Nonnull UUID playerId, @Nullable String storedName) {
         String plain = plainName(playerId, storedName);
         Message name = Msg.raw(plain);
         for (Slot slot : slots) {
             try {
-                Message wrapped = slot.step().apply(playerId, plain, name);
+                Message wrapped = slot.step().apply(surface, playerId, plain, name);
                 if (wrapped != null) {
                     name = wrapped;
                 }
             } catch (Throwable t) {
-                if (slot.warned().compareAndSet(false, true)) {
-                    SafeLog.warn("[names] the display-name " + (slot.isDefault() ? "decorator" : "contribution '"
-                            + slot.owner() + "'") + " failed, so names show without it: " + t.getMessage());
-                }
+                warnOnce(slot, t);
             }
         }
         return name;
+    }
+
+    /**
+     * The nameplate above {@code playerId}'s head: {@code baseName} (the name the engine writes there, the player's
+     * display name in the server's language) with every contribution's plain text added in wrap order. Plain text,
+     * the same for every viewer; {@code baseName} itself when nothing adds any. Any thread.
+     */
+    @Nonnull
+    public static String plateName(@Nonnull UUID playerId, @Nonnull String baseName) {
+        String name = baseName;
+        for (Slot slot : slots) {
+            Contribution plate = slot.plate();
+            if (plate == null) {
+                continue;
+            }
+            try {
+                String added = plate.plate(playerId, name);
+                if (added != null && !added.isBlank()) {
+                    name = added;
+                }
+            } catch (Throwable t) {
+                warnOnce(slot, t);
+            }
+        }
+        return name;
+    }
+
+    private static void warnOnce(@Nonnull Slot slot, @Nonnull Throwable t) {
+        if (slot.warned().compareAndSet(false, true)) {
+            SafeLog.warn("[names] the display-name " + (slot.isDefault() ? "decorator" : "contribution '"
+                    + slot.owner() + "'") + " failed, so names show without it: " + t.getMessage());
+        }
     }
 
     /** Rebuild the read-side list. Under {@link #LOCK}. */

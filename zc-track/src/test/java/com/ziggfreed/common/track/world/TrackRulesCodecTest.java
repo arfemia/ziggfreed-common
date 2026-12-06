@@ -32,6 +32,21 @@ class TrackRulesCodecTest {
     }
 
     @Test
+    void aSharedMultiplierIsOnlyACutOnATrackThatKeepsToItsOwnPool() throws IOException {
+        TrackRules weekend = decode("{ \"Gain\": { \"Multiplier\": 2.0 } }");
+        assertEquals(2.0, weekend.gainMultiplier("Swords", "Combat", true), 1e-9);
+        assertEquals(1.0, weekend.gainMultiplier("Arena", "Combat", false), 1e-9,
+                "an every-track bonus skips a track out of the shared pools");
+        TrackRules byCategory = decode("{ \"Gain\": { \"Tracks\": { \"Combat\": { \"Multiplier\": 3.0 } } } }");
+        assertEquals(1.0, byCategory.gainMultiplier("Arena", "Combat", false), 1e-9, "and so does a category's");
+        TrackRules named = decode("{ \"Gain\": { \"Multiplier\": 2.0, \"Tracks\": { \"Arena\": { \"Multiplier\": 1.5 } } } }");
+        assertEquals(1.5, named.gainMultiplier("Arena", "Combat", false), 1e-9, "a rule naming the track stands");
+        TrackRules half = decode("{ \"Gain\": { \"Multiplier\": 0.5 } }");
+        assertEquals(0.5, half.gainMultiplier("Arena", "Combat", false), 1e-9, "a cut still holds it");
+        assertEquals(0.0, decode("{ \"Gain\": { \"Multiplier\": 0.0 } }").gainMultiplier("Arena", null, false), 1e-9);
+    }
+
+    @Test
     void aFamilyWordTakesItsGrantsAway() throws IOException {
         TrackRules rules = decode("{ \"Grants\": { \"Kinds\": { \"Combat\": false } } }");
         assertFalse(rules.grantsOn("Stat", List.of("Combat"), "Swords", null), "a stat tagged Combat goes");

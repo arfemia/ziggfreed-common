@@ -11,13 +11,15 @@ import com.ziggfreed.common.track.curve.CurveTable;
 
 /**
  * One climb read against its track: the record as kept, and what it reads as on the track's curve. A derived track's
- * reading ({@code Derived}) also carries its sources' readings, and its level, best level and value read from them
- * ({@link TrackDerivation#combine}); its own record holds no value, only what is kept on the track itself.
+ * reading ({@code Derived}) also carries the readings of the sources that count ({@link TrackDerivation#counted}), and
+ * its level, best level and value read from them ({@link TrackDerivation#combine}, a source under its
+ * {@code MinLevel} counting for nothing); its own record holds no value, only what is kept on the track itself (its
+ * unlock rows' paid marks).
  *
  * @param key     whose climb on which track
  * @param def     the track and its curve
  * @param record  the climb as kept (a derived track's own, which holds no value)
- * @param sources a derived track's sources, read for the same subject; empty for an ordinary track
+ * @param sources a derived track's counted sources, read for the same subject; empty for an ordinary track
  */
 public record TrackReading(@Nonnull TrackKey key, @Nonnull TrackDef def, @Nonnull TrackRecord record,
                            @Nonnull List<TrackReading> sources) {
@@ -31,19 +33,24 @@ public record TrackReading(@Nonnull TrackKey key, @Nonnull TrackDef def, @Nonnul
         this(key, def, record, List.of());
     }
 
-    /** Does this reading read other tracks (a derived track with its sources read)? */
+    /**
+     * Does this reading read other tracks (a derived track, its counted sources read)? A derived track none of whose
+     * sources counts reads 0.
+     */
     public boolean isDerived() {
-        return !sources.isEmpty() && def.asset().isDerived();
+        return def.asset().isDerived();
     }
 
     /** The current climb's level; a derived track's, its sources' as it reads them. */
     public int level() {
-        return isDerived() ? TrackDerivation.combine(readingRule(), sources, TrackReading::level) : def.level(record);
+        return isDerived() ? TrackDerivation.combine(readingRule(), minLevel(), sources, TrackReading::level)
+                : def.level(record);
     }
 
     /** The best level ever reached: what gates read. A derived track's, its sources' best as it reads them. */
     public int best() {
-        return isDerived() ? TrackDerivation.combine(readingRule(), sources, TrackReading::best) : def.best(record);
+        return isDerived() ? TrackDerivation.combine(readingRule(), minLevel(), sources, TrackReading::best)
+                : def.best(record);
     }
 
     /** How many times this climb was started again (a derived track keeps none). */
@@ -90,5 +97,10 @@ public record TrackReading(@Nonnull TrackKey key, @Nonnull TrackDef def, @Nonnul
     private DerivedReading readingRule() {
         TrackAsset.Derived derived = def.asset().derived();
         return derived == null ? DerivedReading.HIGHEST : derived.reading();
+    }
+
+    private int minLevel() {
+        TrackAsset.Derived derived = def.asset().derived();
+        return derived == null ? TrackAsset.Derived.DEFAULT_MIN_LEVEL : derived.minLevel();
     }
 }

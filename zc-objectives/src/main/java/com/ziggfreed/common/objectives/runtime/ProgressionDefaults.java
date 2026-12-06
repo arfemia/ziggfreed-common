@@ -48,10 +48,13 @@ import com.ziggfreed.common.objectives.producer.ZigConsumeItemProducer;
 import com.ziggfreed.common.objectives.producer.ZigCraftProducer;
 import com.ziggfreed.common.objectives.producer.ZigCurrencyProducer;
 import com.ziggfreed.common.objectives.producer.ZigDamageProducer;
+import com.ziggfreed.common.objectives.producer.ZigDungeonMilestoneProducer;
 import com.ziggfreed.common.objectives.producer.ZigEncounterProducer;
 import com.ziggfreed.common.objectives.producer.ZigFallDamageProducer;
 import com.ziggfreed.common.objectives.producer.ZigGearSetProducer;
+import com.ziggfreed.common.objectives.producer.ZigAnimalCareProducer;
 import com.ziggfreed.common.objectives.producer.ZigHealProducer;
+import com.ziggfreed.common.objectives.producer.ZigPvpProducer;
 import com.ziggfreed.common.objectives.producer.ZigInstanceRoundProducer;
 import com.ziggfreed.common.objectives.producer.ZigLootReceivedProducer;
 import com.ziggfreed.common.objectives.producer.ZigMobKillProducer;
@@ -61,9 +64,11 @@ import com.ziggfreed.common.objectives.producer.ZigPlayerDeathProducer;
 import com.ziggfreed.common.objectives.producer.ZigQuestCompletionProducer;
 import com.ziggfreed.common.objectives.producer.ZigReachLocationProducer;
 import com.ziggfreed.common.objectives.producer.ZigReputationProducer;
+import com.ziggfreed.common.objectives.producer.ZigTrackPicksProducer;
 import com.ziggfreed.common.objectives.producer.ZigTrackProducer;
 import com.ziggfreed.common.objectives.producer.ZigTalkProducer;
 import com.ziggfreed.common.objectives.producer.ZigTravelDistanceProducer;
+import com.ziggfreed.common.objectives.settings.ProgressionSettingsConfig;
 import com.ziggfreed.common.objectives.store.ProgressHandle;
 import com.ziggfreed.common.objectives.store.ProgressSubjects;
 import com.ziggfreed.common.objectives.store.ZigAchievementStore;
@@ -184,10 +189,11 @@ public final class ProgressionDefaults {
                     .momentListener(ProgressionGates.EPOCHS)
                     .textSource(RuntimeText.INSTANCE)
                     .maxTrackedQuests(MAX_TRACKED)
-                    // No cap on how many quests may be carried at once. Capping it would make the
-                    // engine's log_full refusal reachable, and a surface would then need a line for
-                    // it - there is deliberately none, because there is deliberately no cap.
-                    .maxActiveQuests(0)
+                    // How many quests may be carried at once is the server owner's word, read LIVE off
+                    // progression.json (Quests.MaxActive, 0 for no limit, which is what ships), so a
+                    // change on the Quest Settings screen counts at the next accept. The log_full
+                    // refusal built on it stays the engine's, and every surface words it.
+                    .maxActiveQuests(ProgressionSettingsConfig.getInstance()::maxActiveQuests)
                     .maxPinnedAchievements(MAX_PINNED)
                     .warn(SafeLog::warn);
 
@@ -211,8 +217,8 @@ public final class ProgressionDefaults {
      * Register everything that has to exist whoever ends up owning the runtime: the player lifecycle
      * listeners, the five producer systems, the five that read what happens to a player on their own
      * (a death, a fall that hurts, a meal, ground covered at a sprint or swimming, a place a step names
-     * reached), plus the ten producers that are event-bus listeners
-     * (a finished instance round, a boss fight's beat, a calendar attendance, the items a reward
+     * reached), plus the producers that are event-bus listeners
+     * (a finished instance round, a dungeon run's milestone, a boss fight's beat, a calendar attendance, the items a reward
      * payout handed over, a collected quest, a collected board contract, a wallet paid into or out
      * of, the ranks a reputation check credited, a gear-set tier coming on and a heal given are
      * announced about players rather than happening to an entity, so each arrives on the shared
@@ -241,6 +247,10 @@ public final class ProgressionDefaults {
         ZigDamageProducer.install(plugin);
         // HEAL_GIVEN, a heal on oneself or an ally, credited for the creature damage it gives back.
         ZigHealProducer.install(plugin);
+        // ANIMAL_CARE, a player's care of an animal (fed, tamed, harvested, petted, bred), counted once whoever told it.
+        ZigAnimalCareProducer.install(plugin);
+        // PLAYER_KILL, PLAYER_ASSIST and PLAYER_BOUNTY, PvP's own moments, off the PvP ledger's credited deaths.
+        ZigPvpProducer.install(plugin);
         plugin.getEntityStoreRegistry().registerSystem(new ZigCraftProducer());
         plugin.getEntityStoreRegistry().registerSystem(new ZigPickupProducer());
         plugin.getEntityStoreRegistry().registerSystem(new ZigPlaceBlockProducer());
@@ -252,6 +262,8 @@ public final class ProgressionDefaults {
         ZigTravelDistanceProducer.install(plugin);
         ZigReachLocationProducer.install(plugin);
         ZigInstanceRoundProducer.install(plugin);
+        // A dungeon run's milestones (a room's volume, a clear's own two) for every member it names.
+        ZigDungeonMilestoneProducer.install(plugin);
         // A dungeon's Complete.Objective is met off the same moments, which the instance module cannot see.
         ProgressionRuntime.defaults(OWNER).momentListener(DungeonObjectives.INSTANCE);
         // A quest step's Drop is met off the kill and boss-win moments, for the player each credits, and a
@@ -268,6 +280,7 @@ public final class ProgressionDefaults {
         ZigReputationProducer.install(plugin);
         ZigGearSetProducer.install(plugin);
         ZigTrackProducer.install(plugin);
+        ZigTrackPicksProducer.install(plugin);
         GatedContent.register(RankAchievementGatedContent.ID, RankAchievementGatedContent::entries);
         ZigTalkProducer.install(plugin);
         SafeLog.info("[progression] producers always-on: " + producedKinds()
@@ -291,12 +304,14 @@ public final class ProgressionDefaults {
                 ZigCraftProducer.KIND, ZigPickupProducer.KIND, ZigPlaceBlockProducer.KIND,
                 ZigInstanceRoundProducer.KIND_STARTED, ZigInstanceRoundProducer.KIND_ENDED,
                 ZigInstanceRoundProducer.KIND_WON, ZigInstanceRoundProducer.KIND_LOST,
-                ZigEncounterProducer.KIND_ATTEMPT, ZigEncounterProducer.KIND_DEFEATED,
+                ZigDungeonMilestoneProducer.KIND, ZigEncounterProducer.KIND_ATTEMPT, ZigEncounterProducer.KIND_DEFEATED,
                 ZigEncounterProducer.KIND_PHASE, ZigEncounterProducer.KIND_FEAT, ZigCalendarProducer.KIND,
                 ZigLootReceivedProducer.KIND,
                 ZigQuestCompletionProducer.KIND, ZigReputationProducer.KIND, ZigGearSetProducer.KIND,
-                TrackObjectives.LEVEL, TrackObjectives.TIER, ZigTalkProducer.KIND, ZigDamageProducer.KIND,
-                ZigHealProducer.KIND, ZigPlayerDeathProducer.KIND, ZigFallDamageProducer.KIND,
+                TrackObjectives.LEVEL, TrackObjectives.TIER, TrackObjectives.PICKS, ZigTalkProducer.KIND,
+                ZigDamageProducer.KIND,
+                ZigHealProducer.KIND, ZigPvpProducer.KILL, ZigPvpProducer.ASSIST, ZigPvpProducer.BOUNTY,
+                ZigPlayerDeathProducer.KIND, ZigFallDamageProducer.KIND,
                 ZigConsumeItemProducer.KIND, ZigTravelDistanceProducer.KIND_SPRINT,
                 ZigTravelDistanceProducer.KIND_SWIM, ZigReachLocationProducer.KIND, ZigBountyProducer.KIND,
                 ZigBountyProducer.KIND_STREAK, ZigCurrencyProducer.KIND_EARN, ZigCurrencyProducer.KIND_SPEND);

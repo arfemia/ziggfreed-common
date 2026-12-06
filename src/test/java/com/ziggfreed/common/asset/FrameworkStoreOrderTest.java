@@ -43,9 +43,68 @@ class FrameworkStoreOrderTest {
             new String[]{"TrackPickGeneratorAsset", "TrackPickAsset",
                     "a generated pick is decoded against its Base out of the pick store, so a generator "
                             + "that folds first writes no tree node at all until the picks load again"},
+            new String[]{"QuestGeneratorAsset", "GeneratorRowAsset",
+                    "an axis may walk a set of generator rows, so a generator that folds first writes that "
+                            + "family empty and has to be expanded again when the rows land"},
+            new String[]{"ShopEntryGeneratorAsset", "GeneratorRowAsset",
+                    "an axis may walk a set of generator rows, so a generator that folds first writes that "
+                            + "family empty and has to be expanded again when the rows land"},
+            new String[]{"TrackPickGeneratorAsset", "GeneratorRowAsset",
+                    "an axis may walk a set of generator rows, so a generator that folds first writes that "
+                            + "family empty and has to be expanded again when the rows land"},
+            new String[]{"TrackSourceGeneratorAsset", "TrackSourceAsset",
+                    "a generated source is decoded against its Base out of the source store, so a generator "
+                            + "that folds first pays none of its family until the sources load again"},
+            new String[]{"TrackSourceGeneratorAsset", "GeneratorRowAsset",
+                    "an axis may walk a set of generator rows, so a generator that folds first writes that "
+                            + "family empty and has to be expanded again when the rows land"},
+            new String[]{"AchievementGeneratorAsset", "AchievementAsset",
+                    "a generated achievement is decoded against its Base out of the achievement files, so a "
+                            + "generator that folds first writes a family inheriting nothing"},
+            new String[]{"AchievementGeneratorAsset", "GeneratorRowAsset",
+                    "an axis may walk a set of generator rows, so a generator that folds first writes that "
+                            + "family empty and has to be expanded again when the rows land"},
+            new String[]{"TitleGeneratorAsset", "TitleAsset",
+                    "a generated title is decoded against its Base (a skeleton title) out of the title files, so "
+                            + "a generator that folds first writes no title of its family"},
+            new String[]{"TitleGeneratorAsset", "GeneratorRowAsset",
+                    "an axis may walk a set of generator rows, so a generator that folds first writes that "
+                            + "family empty and has to be expanded again when the rows land"},
             new String[]{"AchievementAsset", "CalendarEventAsset",
                     "a yearly achievement's Occurrence names a calendar event, so an achievement fold "
-                            + "that runs first finds no event and makes no yearly copy until the next fold"});
+                            + "that runs first finds no event and makes no yearly copy until the next fold"},
+            new String[]{"ReputationAsset", "ReputationGroup",
+                    "the native groups' gain stats are made as the groups load, and only this store's edge "
+                            + "before the items and effects puts the groups ahead of them in every pack"});
+
+    /**
+     * {store, an engine store it must load BEFORE, why}: its last argument array (the {@code loadsBefore} one) names
+     * the second.
+     */
+    private static final List<String[]> REQUIRED_BEFORE = List.of(
+            new String[]{"TrackAsset", "Item",
+                    "a track's fold makes its own gain stat, and an item's stat lines naming a stat not loaded yet are "
+                            + "dropped as it decodes"},
+            new String[]{"TrackAsset", "EntityEffect",
+                    "a track's fold makes its own gain stat, and an effect naming a stat not loaded yet fails to load"},
+            new String[]{"ReputationAsset", "Item",
+                    "a reputation's gain stat is made as its native group loads, and an item's stat lines naming a "
+                            + "stat not loaded yet are dropped as it decodes"},
+            new String[]{"ReputationAsset", "EntityEffect",
+                    "a reputation's gain stat is made as its native group loads, and an effect naming a stat not "
+                            + "loaded yet fails to load"});
+
+    @Test
+    void everyStoreThatMakesStatsLoadsBeforeTheItemsAndEffects() throws IOException {
+        String source = strip(Files.readString(REGISTRAR, StandardCharsets.UTF_8));
+        for (String[] edge : REQUIRED_BEFORE) {
+            String call = registerStoreCall(source, edge[0]);
+            int last = call.lastIndexOf("new Class<?>[]{");
+            assertTrue(last >= 0 && call.substring(last).contains(edge[1] + ".class"),
+                    () -> edge[0] + " must be registered loadsBefore " + edge[1] + ": " + edge[2]
+                            + ". Its registerStore call reads: " + call);
+        }
+    }
 
     @Test
     void everyDeclaredStoreOrderingEdgeIsRegistered() throws IOException {

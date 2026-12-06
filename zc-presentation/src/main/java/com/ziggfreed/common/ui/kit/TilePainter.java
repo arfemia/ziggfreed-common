@@ -16,16 +16,20 @@ import com.hypixel.hytale.server.core.ui.builder.EventData;
 import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
 import com.hypixel.hytale.server.core.ui.builder.UIEventBuilder;
 
+import com.ziggfreed.common.i18n.Msg;
 import com.ziggfreed.common.ui.UiRetint;
 import com.ziggfreed.common.ui.icon.ItemQualityLook;
 import com.ziggfreed.common.ui.menu.MenuPalette;
 
 /**
  * Paints tile grids: category tiles ({@code Pages/ZigCollectionTile.ui}), keepsake shelves
- * ({@code Pages/ZigKeepsakeTile.ui}), statistic tiles ({@code Pages/ZigStatTile.ui}), item slots
- * ({@code Pages/ZigItemSlotTile.ui}), wares ({@code Pages/ZigWareTile.ui}) and reward cards
+ * ({@code Pages/ZigKeepsakeTile.ui}), statistic tiles ({@code Pages/ZigStatTile.ui}, the figure tile on the game's
+ * panel patch), item slots, pay slots and chest slots (one template, {@code Pages/ZigItemSlotTile.ui}, each showing
+ * one background layer), wares ({@code Pages/ZigWareTile.ui}) and reward cards
  * ({@code Pages/ZigRewardCard.ui}, with {@code Pages/ZigRewardDivider.ui} between a run that is not items and the
- * items), the last two under titled runs ({@code Pages/ZigTileSection.ui}). Each tile call clears its grid and appends
+ * items), the last two under titled runs ({@code Pages/ZigTileSection.ui}), and track tiles
+ * ({@code Pages/ZigTrackTile.ui}, a track on a menu of tracks, its strip of ten levels painted by
+ * {@link StripPainter}). Each tile call clears its grid and appends
  * one template per tile, so a grid is repainted whole (in a build, or a partial update that binds only the tiles it
  * appended).
  *
@@ -34,7 +38,7 @@ import com.ziggfreed.common.ui.menu.MenuPalette;
  * {@code grid[i] #StatTile}, an item slot {@code grid[i] #Slot} (its three background layers {@code #SlotOwned},
  * {@code #SlotSeen}, {@code #SlotHidden}, exactly one shown), a ware's button {@code grid[i] #Ware}, a reward card's
  * two faces {@code grid[i] #ItemCard} and {@code grid[i] #PlainCard} (exactly one shown; a gold card's own size set on
- * {@code grid[i]}'s whole Anchor), a section's grid {@code list[i] #SecGrid}.
+ * {@code grid[i]}'s whole Anchor), a section's grid {@code list[i] #SecGrid}, a track tile's button {@code grid[i] #Tile}.
  */
 public final class TilePainter {
 
@@ -46,6 +50,7 @@ public final class TilePainter {
     public static final String SECTION_TEMPLATE = "Pages/ZigTileSection.ui";
     public static final String REWARD_CARD_TEMPLATE = "Pages/ZigRewardCard.ui";
     public static final String REWARD_DIVIDER_TEMPLATE = "Pages/ZigRewardDivider.ui";
+    public static final String TRACK_TEMPLATE = "Pages/ZigTrackTile.ui";
 
     /**
      * A gold card's size (a reward card showing its gold face): five a row in a reward chest's 596px grid with the
@@ -84,7 +89,8 @@ public final class TilePainter {
     /**
      * Category tiles into {@code grid}: picture, name, count, bar, the check and complete style when complete (the
      * completion ring while underway), the pill, the accent strip (clamped to the row contrast floor), the "new"
-     * mark; each tile bound to {@code binding}'s answer (null leaves it unbound).
+     * mark, the scrim over a dimmed picture, the count line in its tone's ink and the hover tooltip; each tile bound to
+     * {@code binding}'s answer (null leaves it unbound).
      */
     public static void collection(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events, @Nonnull String grid,
             @Nonnull List<CollectionTile> tiles, @Nonnull Function<CollectionTile, EventData> binding) {
@@ -121,6 +127,72 @@ public final class TilePainter {
                 UiRetint.fill(cmd, t + " #AccentStrip", ZigTokens.clampAccent(accent));
             }
             cmd.set(t + " #New.Visible", tile.unseen());
+            cmd.set(t + " #Scrim.Visible", tile.dimmed());
+            if (tile.countTone() != null) {
+                cmd.set(t + " #Count.Style.TextColor", tile.countTone().textHex());
+            }
+            if (tile.tooltip() != null) {
+                KitPaint.tooltip(cmd, t, tile.tooltip());
+            }
+            EventData data = binding.apply(tile);
+            if (data != null) {
+                events.addEventBinding(CustomUIEventBindingType.Activating, t, data);
+            }
+        }
+    }
+
+    /**
+     * Track tiles into {@code grid} ({@code Pages/ZigTrackTile.ui}, 296 x 132, four a row in a 1220-wide grid): the
+     * whole tile one button (the Memories tile, gold under the pointer), its picture, name, the line under it, its
+     * level in gold, its bar (hidden without progress), its strip of ten levels ({@link StripPainter}, 16; no tooltips,
+     * inside a button) and the span beside it, its state line in its tone's colour, a pill beside its level, and for a
+     * track switched off for the player its veil and lock; each tile bound to {@code binding}'s answer (null leaves it
+     * unbound).
+     */
+    public static void trackTiles(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events, @Nonnull String grid,
+            @Nonnull List<TrackTile> tiles, @Nonnull Function<TrackTile, EventData> binding) {
+        trackTiles(cmd, events, grid, tiles, binding, tile -> null);
+    }
+
+    /**
+     * {@link #trackTiles(UICommandBuilder, UIEventBuilder, String, List, Function)} with each tile's tooltip, the whole
+     * tile's (its one button holds it, so a hover anywhere shows it and a click still reaches the tile): {@code tooltip}'s
+     * answer, null for none (what a track's next step does, read before the player goes to take it).
+     */
+    public static void trackTiles(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events, @Nonnull String grid,
+            @Nonnull List<TrackTile> tiles, @Nonnull Function<TrackTile, EventData> binding,
+            @Nonnull Function<TrackTile, Message> tooltip) {
+        cmd.clear(grid);
+        for (int i = 0; i < tiles.size(); i++) {
+            TrackTile tile = tiles.get(i);
+            cmd.append(grid, TRACK_TEMPLATE);
+            String t = KitPaint.child(grid, i) + " #Tile";
+            KitPaint.picture(cmd, t + " #Pic", tile.picture());
+            KitPaint.text(cmd, t + " #Name", tile.name());
+            KitPaint.optional(cmd, t + " #Sub", tile.sub());
+            KitPaint.text(cmd, t + " #Level", tile.level());
+            Progress progress = tile.progress();
+            cmd.set(t + " #BarTrack.Visible", progress != null);
+            if (progress != null) {
+                cmd.set(t + " #Bar.Value", progress.fraction());
+            }
+            StripPainter.paintInButton(cmd, t + " #Strip", tile.strip());
+            KitPaint.optional(cmd, t + " #Span", tile.span());
+            KitPaint.optional(cmd, t + " #State", tile.state());
+            if (tile.state() != null) {
+                cmd.set(t + " #State.Style.TextColor", tile.stateTone().textHex());
+            }
+            Pill badge = tile.badge();
+            cmd.set(t + " #Badge.Visible", badge != null);
+            if (badge != null) {
+                PillPainter.paint(cmd, t + " #Badge", badge);
+            }
+            cmd.set(t + " #Veil.Visible", tile.locked());
+            cmd.set(t + " #Lock.Visible", tile.locked());
+            Message tip = tooltip.apply(tile);
+            if (tip != null) {
+                KitPaint.tooltip(cmd, t, tip);
+            }
             EventData data = binding.apply(tile);
             if (data != null) {
                 events.addEventBinding(CustomUIEventBindingType.Activating, t, data);
@@ -160,7 +232,9 @@ public final class TilePainter {
     }
 
     /**
-     * Statistic tiles into {@code grid}: picture, figure (faint when it is zero), name, caption and server line.
+     * Statistic tiles into {@code grid}: picture (its slot hidden with none, so the figure takes the whole head),
+     * figure (faint when it is zero, else in its tone's colour when it has one, as a header {@link Stat}'s), name,
+     * caption and server line.
      */
     public static void stats(@Nonnull UICommandBuilder cmd, @Nonnull String grid, @Nonnull List<StatTile> tiles) {
         cmd.clear(grid);
@@ -168,10 +242,12 @@ public final class TilePainter {
             StatTile tile = tiles.get(i);
             cmd.append(grid, STAT_TEMPLATE);
             String s = KitPaint.child(grid, i) + " #StatTile";
-            KitPaint.picture(cmd, s + " #Pic", tile.picture());
+            cmd.set(s + " #Pic.Visible", KitPaint.picture(cmd, s + " #Pic", tile.picture()));
             KitPaint.text(cmd, s + " #Figure", tile.figure());
             if (tile.zero()) {
                 cmd.set(s + " #Figure.Style.TextColor", ZigTokens.INK_FAINT);
+            } else if (tile.tone() != null) {
+                cmd.set(s + " #Figure.Style.TextColor", StatPainter.figureColour(tile.tone()));
             }
             KitPaint.text(cmd, s + " #Name", tile.name());
             KitPaint.optional(cmd, s + " #Caption", tile.caption());
@@ -205,6 +281,72 @@ public final class TilePainter {
             }
             if (tile.tooltip() != null) {
                 KitPaint.tooltip(cmd, s, tile.tooltip());
+            }
+        }
+    }
+
+    /**
+     * Pay slots into {@code grid} (a tier card's {@code #PayGrid}, {@link TierCardPainter}, or a page's own wrapping
+     * grid), one {@code Pages/ZigItemSlotTile.ui} each: the quality's slot art ({@code #SlotArt}) under the picture
+     * ({@code #Pic}), or a slot of choices ({@code #Choices}, up to four pictures two by two) over the Memories tile;
+     * a slot with no slot art to read sits on the Memories tile ({@code #SlotSeen}). {@code dimmed} lays the scrim over
+     * every picture (a locked card's). No tooltip is set, so a slot inside a card that is one button never takes its
+     * click.
+     */
+    public static void paySlots(@Nonnull UICommandBuilder cmd, @Nonnull String grid, @Nonnull List<PaySlot> slots,
+            boolean dimmed) {
+        paySlots(cmd, grid, slots, dimmed, ItemQualityLook::of, ItemQualityLook::ofQuality);
+    }
+
+    /**
+     * {@link #paySlots} over injected readings: an item's quality ({@code looks}, null for an item the server does not
+     * ship) and a quality's by its id ({@code qualities}, null for one it does not ship).
+     */
+    static void paySlots(@Nonnull UICommandBuilder cmd, @Nonnull String grid, @Nonnull List<PaySlot> slots,
+            boolean dimmed, @Nonnull Function<String, ItemQualityLook> looks,
+            @Nonnull Function<String, ItemQualityLook> qualities) {
+        cmd.clear(grid);
+        for (int i = 0; i < slots.size(); i++) {
+            PaySlot slot = slots.get(i);
+            cmd.append(grid, ITEM_SLOT_TEMPLATE);
+            String s = KitPaint.child(grid, i) + " #Slot";
+            String art = KitPaint.slotArt(slot, looks, qualities);
+            cmd.set(s + " #SlotSeen.Visible", art == null);
+            cmd.set(s + " #SlotArt.Visible", art != null);
+            if (art != null) {
+                cmd.set(s + " #SlotArt.AssetPath", art);
+            }
+            if (slot.isChoice()) {
+                cmd.set(s + " #Choices.Visible", true);
+                List<Picture> choices = slot.choices();
+                for (int c = 0; c < PaySlot.MAX_CHOICES; c++) {
+                    KitPaint.picture(cmd, s + " #Choice" + c, c < choices.size() ? choices.get(c) : Picture.NONE);
+                }
+            } else {
+                KitPaint.picture(cmd, s + " #Pic", slot.picture());
+            }
+            cmd.set(s + " #Scrim.Visible", dimmed);
+        }
+    }
+
+    /**
+     * Chest slots into {@code grid}, one {@code Pages/ZigItemSlotTile.ui} each: the game's panel patch
+     * ({@code #SlotFrame}) under the chest's picture ({@code #Pic}), the game's gold check hanging under it once taken
+     * ({@code #Taken}), and the tooltip on {@code #Slot}.
+     */
+    public static void chestSlots(@Nonnull UICommandBuilder cmd, @Nonnull String grid,
+            @Nonnull List<ChestSlot> chests) {
+        cmd.clear(grid);
+        for (int i = 0; i < chests.size(); i++) {
+            ChestSlot chest = chests.get(i);
+            cmd.append(grid, ITEM_SLOT_TEMPLATE);
+            String s = KitPaint.child(grid, i) + " #Slot";
+            cmd.set(s + " #SlotSeen.Visible", false);
+            cmd.set(s + " #SlotFrame.Visible", true);
+            KitPaint.picture(cmd, s + " #Pic", chest.picture());
+            cmd.set(s + " #Taken.Visible", chest.taken());
+            if (chest.tooltip() != null) {
+                KitPaint.tooltip(cmd, s, chest.tooltip());
             }
         }
     }
@@ -279,6 +421,76 @@ public final class TilePainter {
     public static void selectWare(@Nonnull UICommandBuilder cmd, @Nonnull String wareSelector, boolean selected) {
         ZigStyles.apply(cmd, wareSelector + ".Style",
                 selected ? ZigStyles.Name.TILE_SELECTED : ZigStyles.Name.TILE, null);
+    }
+
+    /**
+     * The root of the titled run {@link #section} appended into {@code list} at {@code index}: what
+     * {@link #setShown} takes to show or hide the whole run, its heading with it.
+     */
+    @Nonnull
+    public static String sectionRoot(@Nonnull String list, int index) {
+        return KitPaint.child(list, index);
+    }
+
+    /**
+     * A run of titled runs that folds, appended into {@code list} at {@code index}: the kit list's own section
+     * ({@link LedgerPainter#SECTION_TEMPLATE}: its head a button with the chevron, the label and the count), whose
+     * rows host takes titled runs of tiles ({@link #section} into {@link #foldRows}) where a list takes its rows. The
+     * head is bound to {@code toggle} without locking the interface (null leaves it unbound and shows no chevron, so
+     * it never looks as if it folds); closed, its runs stay appended and hidden, so {@link #openFold} in a later
+     * partial update shows them again with every binding they were painted with.
+     *
+     * @return the fold's root, what {@link #foldRows} and {@link #openFold} take
+     */
+    @Nonnull
+    public static String fold(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events, @Nonnull String list,
+            int index, @Nonnull Message label, long count, boolean open, @Nullable EventData toggle) {
+        cmd.append(list, LedgerPainter.SECTION_TEMPLATE);
+        String root = KitPaint.child(list, index);
+        String head = root + " #Head";
+        KitPaint.text(cmd, head + " #Label", label);
+        KitPaint.text(cmd, head + " #Count", Msg.num(count));
+        cmd.set(head + " #Chevron.Visible", toggle != null);
+        if (toggle != null) {
+            events.addEventBinding(CustomUIEventBindingType.Activating, head, toggle, false);
+        }
+        openFold(cmd, root, open);
+        return root;
+    }
+
+    /** Where a fold's titled runs go: {@link #section}'s {@code list} for each of them. */
+    @Nonnull
+    public static String foldRows(@Nonnull String fold) {
+        return fold + " #Rows";
+    }
+
+    /** Open or close a painted fold ({@link #fold}'s root), in a build or a partial update: its chevron and its runs. */
+    public static void openFold(@Nonnull UICommandBuilder cmd, @Nonnull String fold, boolean open) {
+        LedgerPainter.chevron(cmd, fold + " #Head", open);
+        cmd.set(foldRows(fold) + ".Visible", open);
+    }
+
+    /**
+     * The kit's "Show N more" row ({@link LedgerPainter#SHOW_MORE_TEMPLATE}) appended into {@code host} at
+     * {@code index}, bound to {@code binding} without locking the interface (null leaves it unbound).
+     *
+     * @return the row's root, what {@link #setShown} takes to hide it once what it held is shown
+     */
+    @Nonnull
+    public static String showMore(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events, @Nonnull String host,
+            int index, long more, @Nullable EventData binding) {
+        cmd.append(host, LedgerPainter.SHOW_MORE_TEMPLATE);
+        String root = KitPaint.child(host, index);
+        KitPaint.text(cmd, root + " #More #Label", KitText.showMore(more));
+        if (binding != null) {
+            events.addEventBinding(CustomUIEventBindingType.Activating, root + " #More", binding, false);
+        }
+        return root;
+    }
+
+    /** Show or hide a painted root this painter answered ({@link #sectionRoot}, {@link #showMore}), whole. */
+    public static void setShown(@Nonnull UICommandBuilder cmd, @Nonnull String root, boolean shown) {
+        cmd.set(root + ".Visible", shown);
     }
 
     /**

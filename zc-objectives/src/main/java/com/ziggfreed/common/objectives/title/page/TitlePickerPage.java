@@ -28,11 +28,16 @@ import com.ziggfreed.common.i18n.Msg;
 import com.ziggfreed.common.objectives.book.ObjectiveBookPage;
 import com.ziggfreed.common.objectives.book.ObjectiveBookPages;
 import com.ziggfreed.common.objectives.runtime.ProgressionDefaults;
+import com.ziggfreed.common.objectives.title.MarkAsset;
+import com.ziggfreed.common.objectives.title.MarkConfig;
+import com.ziggfreed.common.objectives.title.MarkText;
+import com.ziggfreed.common.objectives.title.MarkUnlocks;
 import com.ziggfreed.common.objectives.title.TitleConfig;
 import com.ziggfreed.common.objectives.title.TitleOwnerLayers;
 import com.ziggfreed.common.objectives.title.TitleText;
 import com.ziggfreed.common.objectives.title.TitleUnlocks;
 import com.ziggfreed.common.objectives.title.page.TitlePickerRows.Line;
+import com.ziggfreed.common.objectives.title.page.TitlePickerRows.MarkRows;
 import com.ziggfreed.common.objectives.title.page.TitlePickerRows.Plan;
 import com.ziggfreed.common.objectives.title.page.TitlePickerRows.Tile;
 import com.ziggfreed.common.progress.runtime.ProgressionRuntime;
@@ -47,6 +52,8 @@ import com.ziggfreed.common.ui.kit.DetailLine;
 import com.ziggfreed.common.ui.kit.DetailPainter;
 import com.ziggfreed.common.ui.kit.EmptyState;
 import com.ziggfreed.common.ui.kit.EmptyStatePainter;
+import com.ziggfreed.common.ui.kit.Hero;
+import com.ziggfreed.common.ui.kit.HeroPainter;
 import com.ziggfreed.common.ui.kit.Picture;
 import com.ziggfreed.common.ui.kit.Progress;
 import com.ziggfreed.common.ui.kit.Tick;
@@ -61,7 +68,8 @@ import com.ziggfreed.common.ui.toast.ToastablePage;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
- * The title picker: the preview bar saying how the player appears, the titles they have earned as tiles with a Show
+ * The title picker: the preview bar saying how the player appears, the marks they hold (the signs beside a name) as
+ * tiles with a Show button each (at most one shown), the titles they have earned as tiles with a Show
  * button each (at most one shown) under an "n of N" head, and every other title on offer they may see as a line
  * naming the achievement or quest that gives it and how far along they are (or that it waits on their collecting it);
  * a line opens the objective book on that achievement or quest. What it shows is the pure plan
@@ -84,14 +92,26 @@ public final class TitlePickerPage extends ToastablePage<TitlePickerEventData> {
     /** The host the not-earned lines append into. */
     private static final String NOT_EARNED = "#NotEarned";
 
+    /** The column the held marks' tiles append into, flat: {@code #Marks[i]}. */
+    private static final String MARKS = "#Marks";
+
     /** Between a title's name and where it comes from on a not-earned line: spacing, not words. */
     private static final String GAP = "   ";
+
+    /** Between a mark's sign and its name on its tile: spacing, not words. */
+    private static final String SPACE = " ";
 
     /** The earned tiles as last painted, so a press repaints only those whose state it moved. */
     private List<Tile> tiles = List.of();
 
     /** Title id to its tile's root. */
     private final Map<String, String> tileOf = new LinkedHashMap<>();
+
+    /** The held marks' tiles as last painted. */
+    private List<Tile> markTiles = List.of();
+
+    /** Mark id to its tile's root. */
+    private final Map<String, String> markTileOf = new LinkedHashMap<>();
 
     /** Where Back goes for this open, winning over the consumer's deps; null leaves Back to them. */
     @Nullable private final Destination back;
@@ -107,18 +127,22 @@ public final class TitlePickerPage extends ToastablePage<TitlePickerEventData> {
         appendTemplate(cmd);
         tileOf.clear();
         tiles = List.of();
+        markTileOf.clear();
+        markTiles = List.of();
         Plan plan = readPlan(ref);
+        MarkRows marks = readMarks(ref);
 
-        cmd.set("#Title.TextSpans", TitleText.picker("title"));
-        cmd.set("#Subtitle.TextSpans", TitleOwnerLayers.chat()
-                ? TitleText.picker("subtitle_chat") : TitleText.picker("subtitle"));
+        // The title and subtitle are the band frame's hero: the gold title, the line under the game's rule.
+        HeroPainter.paint(cmd, new Hero(null, TitleText.picker("title"), null, TitleOwnerLayers.chat()
+                ? TitleText.picker("subtitle_chat") : TitleText.picker("subtitle")));
         cmd.set("#Preview.TextSpans", preview());
         ZigRichButton.text(cmd, "#BackButton", TitleText.picker("back"));
         ZigRichButton.text(cmd, "#ShowNone", TitleText.picker("show_none"));
         SettingsUiUtil.bindNavigation(events);
         SettingsUiUtil.bindButton(events, "#ShowNone", "none");
 
-        render(cmd, events, plan);
+        renderMarks(cmd, events, marks);
+        render(cmd, events, plan, marks.shows());
         renderToastInto(cmd);
     }
 
@@ -143,6 +167,20 @@ public final class TitlePickerPage extends ToastablePage<TitlePickerEventData> {
         } catch (Throwable t) {
             SafeLog.warn("[title] the picker could not read the player's titles: " + t.getMessage());
             return new Plan(List.of(), List.of(), TitleConfig.Tally.NONE);
+        }
+    }
+
+    /** The player's marks against what is on offer; a read that fails shows no marks rather than failing the page. */
+    @Nonnull
+    private MarkRows readMarks(@Nonnull Ref<EntityStore> ref) {
+        try {
+            Ref<EntityStore> own = playerEntityRef(ref);
+            Store<EntityStore> ownStore = own.getStore();
+            return TitlePickerRows.marks(MarkUnlocks.held(ownStore, own), MarkUnlocks.shown(ownStore, own),
+                    MarkConfig.getInstance());
+        } catch (Throwable t) {
+            SafeLog.warn("[mark] the picker could not read the player's marks: " + t.getMessage());
+            return new MarkRows(List.of(), TitleConfig.Tally.NONE);
         }
     }
 
@@ -186,7 +224,66 @@ public final class TitlePickerPage extends ToastablePage<TitlePickerEventData> {
                 PlayerDisplayNames.displayName(playerRef.getUuid(), playerRef.getUsername()));
     }
 
-    private void render(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events, @Nonnull Plan plan) {
+    /**
+     * The marks part, above the titles: its head ("Marks (n of N)"), the line saying what a mark is, and the held marks
+     * as tiles, each its sign and name with a Show button. Nothing shows on a server that offers no mark to a player
+     * holding none.
+     */
+    private void renderMarks(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events, @Nonnull MarkRows marks) {
+        if (!marks.shows()) {
+            return;
+        }
+        cmd.set("#MarksHead.Visible", true);
+        cmd.set("#MarksHead.TextSpans", TitleText.picker("marks_count", marks.tally().earnedCount(),
+                marks.tally().total()));
+        cmd.set("#MarksNote.Visible", true);
+        cmd.set("#MarksNote.TextSpans", marks.held().isEmpty() ? TitleText.picker("marks_none")
+                : TitleText.picker("marks_note"));
+        if (marks.held().isEmpty()) {
+            return;
+        }
+        cmd.set(MARKS + ".Visible", true);
+        for (int i = 0; i < marks.held().size(); i++) {
+            Tile tile = marks.held().get(i);
+            cmd.append(MARKS, TILE_TEMPLATE);
+            String sel = MARKS + "[" + i + "]";
+            markTileOf.put(tile.titleId(), sel);
+            cmd.set(sel + " #Name.TextSpans", markName(tile.titleId()));
+            Message flavor = MarkText.flavorOf(tile.titleId());
+            if (flavor != null) {
+                cmd.set(sel + " #Flavor.TextSpans", flavor);
+                cmd.set(sel + " #Flavor.Visible", true);
+            }
+            paintTile(cmd, sel, tile.shown());
+            SettingsUiUtil.bindButton(events, sel + " #Show", "mark", "Mark", tile.titleId());
+        }
+        markTiles = marks.held();
+    }
+
+    /** A mark's tile name: its sign, then its name ("¤ Gold Badge"). */
+    @Nonnull
+    private static Message markName(@Nonnull String markId) {
+        MarkAsset mark = MarkConfig.getInstance().resolve(markId);
+        Message sign = MarkText.sign(mark);
+        Message name = MarkText.nameOf(markId, mark);
+        return sign == null ? name : Msg.join(sign, Msg.raw(SPACE), name);
+    }
+
+    private void render(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events, @Nonnull Plan plan,
+            boolean marksShow) {
+        if (marksShow && (plan.noneOnServer() || plan.secretsOnly())) {
+            // Marks to show but no title in sight: the titles' part stays empty, the marks above it stand.
+            cmd.set("#ShowNone.Visible", false);
+            cmd.set("#EarnedHead.Visible", false);
+            cmd.set(EARNED + ".Visible", false);
+            cmd.set("#NotEarnedHead.Visible", false);
+            cmd.set(NOT_EARNED + ".Visible", false);
+            if (plan.secretsOnly()) {
+                cmd.set("#NoneYet.Visible", true);
+                cmd.set("#NoneYet.TextSpans", TitleText.picker("secret_only"));
+            }
+            return;
+        }
         if (plan.noneOnServer() || plan.secretsOnly()) {
             // Nothing to show or earn in sight: the server offers no title, or only secret ones (R166).
             Message empty = plan.secretsOnly() ? TitleText.picker("secret_only") : TitleText.picker("none_on_server");
@@ -332,6 +429,7 @@ public final class TitlePickerPage extends ToastablePage<TitlePickerEventData> {
             String action = data.action == null ? "" : data.action;
             switch (action) {
                 case "press" -> handlePress(store, ref, data.title);
+                case "mark" -> handleMark(store, ref, data.mark);
                 case "none" -> handleNone(store, ref);
                 case "open" -> {
                     if (data.quest != null && !data.quest.isBlank()) {
@@ -379,6 +477,43 @@ public final class TitlePickerPage extends ToastablePage<TitlePickerEventData> {
                 : TitleUnlocks.activate(store, ref, playerRef, id);
         answer(store, ref, outcome, takingOff ? TitleText.picker("cleared")
                 : TitleText.picker("shown", TitleText.nameOf(id)));
+    }
+
+    /**
+     * Show the pressed mark, or take it off when it is the one shown. A mark whose Requires the player does not meet
+     * says so and changes nothing.
+     */
+    private void handleMark(@Nonnull Store<EntityStore> store, @Nonnull Ref<EntityStore> ref,
+            @Nullable String markId) {
+        String id = key(markId);
+        if (id == null || !markTileOf.containsKey(id)) {
+            answerNothing();
+            return;
+        }
+        boolean takingOff = id.equals(key(MarkUnlocks.shown(store, ref)));
+        MarkUnlocks.Outcome outcome = takingOff
+                ? MarkUnlocks.showNone(store, ref, playerRef)
+                : MarkUnlocks.show(store, ref, playerRef, id);
+        UICommandBuilder cmd = new UICommandBuilder();
+        if (outcome.changed()) {
+            List<Tile> next = TitlePickerRows.showing(markTiles, MarkUnlocks.shown(store, ref));
+            for (int i = 0; i < next.size(); i++) {
+                Tile tile = next.get(i);
+                String sel = markTileOf.get(tile.titleId());
+                if (sel != null && tile.shown() != markTiles.get(i).shown()) {
+                    paintTile(cmd, sel, tile.shown());
+                }
+            }
+            markTiles = next;
+            cmd.set("#Preview.TextSpans", preview());
+            showToast(ToastKind.SUCCESS, takingOff ? TitleText.picker("mark_cleared")
+                    : TitleText.picker("mark_shown", MarkText.nameOf(id)));
+        } else if (outcome == MarkUnlocks.Outcome.LOCKED) {
+            showToast(ToastKind.ERROR, TitleText.picker("mark_locked", MarkText.nameOf(id)));
+        } else if (outcome == MarkUnlocks.Outcome.NO_RECORD) {
+            showToast(ToastKind.ERROR, TitleText.picker("not_kept"));
+        }
+        this.sendUpdate(cmd, new UIEventBuilder(), false);
     }
 
     /** Take off whatever title is shown; with none shown there is nothing to do. */

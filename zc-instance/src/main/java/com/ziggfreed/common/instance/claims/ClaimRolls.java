@@ -24,9 +24,11 @@ import com.ziggfreed.common.loot.FactorLookup;
 import com.ziggfreed.common.loot.LootEngine;
 import com.ziggfreed.common.loot.LootFactors;
 import com.ziggfreed.common.loot.LootableAsset;
+import com.ziggfreed.common.loot.Roll;
 import com.ziggfreed.common.loot.claim.Claim;
 import com.ziggfreed.common.loot.claim.ClaimStore;
 import com.ziggfreed.common.loot.diminish.DiminishSpec;
+import com.ziggfreed.common.loot.pity.PityLedger;
 import com.ziggfreed.common.loot.reward.LootRewardKinds;
 import com.ziggfreed.common.loot.reward.RewardKinds;
 import com.ziggfreed.common.subject.Subject;
@@ -82,11 +84,16 @@ public final class ClaimRolls {
     /**
      * What a payout writes: whose Claim, the Claim as it reads with no rewards yet ({@code draft}: its id, its source,
      * which the rolls are kept under too, its title, difficulty, time and fight), the tables it rolls, the returns
-     * that count it ({@code diminish}, null for every payout in full, under {@code diminishKey}), and where a reward
-     * that cannot be kept is reported.
+     * that count it ({@code diminish}, null for every payout in full, under {@code diminishKey}, counted once per
+     * {@code occasion} when it names one: {@link ClaimStore#award(UUID, Claim, DiminishSpec, String, String, long)}),
+     * and where a reward that cannot be kept is reported.
+     *
+     * @param occasion what the payout belongs to (a run's id), so every payout of its key naming it counts once; null
+     *                 to count each one
      */
     public record Payout(@Nonnull UUID player, @Nonnull Claim draft, @Nonnull List<Draw> draws,
-            @Nullable DiminishSpec diminish, @Nonnull String diminishKey, @Nonnull Consumer<String> warn) {
+            @Nullable DiminishSpec diminish, @Nonnull String diminishKey, @Nullable String occasion,
+            @Nonnull Consumer<String> warn) {
 
         public Payout {
             Objects.requireNonNull(player, "player");
@@ -94,6 +101,12 @@ public final class ClaimRolls {
             draws = List.copyOf(draws);
             Objects.requireNonNull(diminishKey, "diminishKey");
             Objects.requireNonNull(warn, "warn");
+        }
+
+        /** A payout naming no occasion: every payout of its key counts. */
+        public Payout(@Nonnull UUID player, @Nonnull Claim draft, @Nonnull List<Draw> draws,
+                @Nullable DiminishSpec diminish, @Nonnull String diminishKey, @Nonnull Consumer<String> warn) {
+            this(player, draft, draws, diminish, diminishKey, null, warn);
         }
     }
 
@@ -123,11 +136,12 @@ public final class ClaimRolls {
     private static Claim write(@Nonnull Payout payout, @Nullable Ref<EntityStore> ref) {
         Claim draft = payout.draft();
         try {
-            FactorLookup lookup = lookupFor(ref);
+            FactorLookup lookup = PityLedger.shared().over(lookupFor(ref), payout.player());
+            PityLedger.Tally pity = new PityLedger.Tally();
             List<InstanceReward> rewards = new ArrayList<>();
             for (Draw draw : payout.draws()) {
                 for (int i = 0; i < draw.times(); i++) {
-                    rewards.addAll(roll(draw.table(), payout.player(), draft.source(), lookup, payout.warn()));
+                    rewards.addAll(roll(draw.table(), payout.player(), draft.source(), lookup, payout.warn(), pity));
                 }
             }
             if (rewards.isEmpty()) {
@@ -135,9 +149,10 @@ public final class ClaimRolls {
             }
             long now = draft.createdAt();
             if (!ClaimStore.shared().award(payout.player(), draft.withRewards(rewards), payout.diminish(),
-                    payout.diminishKey(), now)) {
+                    payout.diminishKey(), payout.occasion(), now)) {
                 return null;
             }
+            PityLedger.shared().settle(payout.player(), pity);
             for (Claim held : ClaimStore.shared().list(payout.player())) {
                 if (held.is(draft.id())) {
                     return held;
@@ -150,13 +165,18 @@ public final class ClaimRolls {
         }
     }
 
-    /** One pass of {@code table} under {@code lookup}, as rewards kept for later under {@code source}. */
+    /**
+     * One pass of {@code table} under {@code lookup}, as rewards kept for later under {@code source}; what it decided
+     * for each pity roll joins {@code pity}, settled once the Claim is written.
+     */
     @Nonnull
     private static List<InstanceReward> roll(@Nonnull LootableAsset table, @Nonnull UUID player, @Nonnull String source,
-            @Nonnull FactorLookup lookup, @Nonnull Consumer<String> warn) {
+            @Nonnull FactorLookup lookup, @Nonnull Consumer<String> warn, @Nonnull PityLedger.Tally pity) {
         ThreadLocalRandom random = ThreadLocalRandom.current();
-        List<LootEngine.Selected> decided = LootEngine.select(table.payingRolls(), table.payingPool(), null, lookup,
+        List<Roll> rolls = table.payingRolls();
+        List<LootEngine.Selected> decided = LootEngine.select(rolls, table.payingPool(), null, lookup,
                 random::nextDouble);
+        pity.add(rolls, decided, lookup);
         return InstanceReward.merge(DeferredRewards.fromSelection(decided, RewardKinds.shared(),
                 Subject.of(player, CLAIMER), source, warn));
     }

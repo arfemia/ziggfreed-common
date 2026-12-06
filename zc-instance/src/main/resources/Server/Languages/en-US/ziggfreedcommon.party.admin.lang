@@ -1,0 +1,34 @@
+# The owner screens for the party (the Party Settings, Party Board and Party Notes forms on /zigadmin). The file name is
+# the key PREFIX: an entry here resolves as ziggfreedcommon.party.admin.<key>.
+
+form.settings.title = Party
+form.settings.desc = How big a party can be, how long an invite lasts and who may invite.
+form.settings.heading = The party
+form.settings.note = A change reaches the next party that is formed. A party already formed keeps the settings it was made with.
+form.settings.max = Most players in a party
+form.settings.max.hint = The most players one party can hold, the leader included. A full party cannot take another player, and the board and the invite list say so.
+form.settings.invite = Invite lasts (seconds)
+form.settings.invite.hint = How long an invite stays open before it runs out. 0 means an invite never runs out.
+form.settings.owneronly = Only the leader can invite
+form.settings.owneronly.hint = On, only the party's leader can send invites. Off, any member can.
+
+form.board.title = Party Board
+form.board.desc = What a notice on the party board announces, and how long it stays up.
+form.board.heading.announce = Announcing a notice
+form.board.announce.note = A notice is announced only when the player who puts it up ticks its Announce box, and at most once per player in the time a notice stays up.
+form.board.message = Tell everyone online
+form.board.message.hint = On, every player online reads a line about the notice: who wants how many more, for what, and where to answer. Off, an announced notice only shows on the board.
+form.board.commands = Commands to run
+form.board.commands.hint = Console command lines run for an announced notice, one after another, between vertical bars (first line | second line). A line can use these words in curly braces: player, uuid, wants, dungeon, tier, dungeon_name, for, place and notice. Do not use a vertical bar inside a line. Empty removes your lines and runs none. Only a server operator sees and changes this.
+form.board.heading.notices = Notices
+form.board.minutes = Notice stays up (minutes)
+form.board.minutes.hint = How many minutes a notice stays up before it comes down on its own, 1 to 1440. Notices are not kept over a restart.
+
+form.notes.title = Party Notes
+form.notes.desc = The set notes a player can add to a party board notice. Pick a note to change it.
+form.notes.enabled = Offer this note
+form.notes.enabled.hint = Off keeps the note but stops offering it to players who put up a notice.
+form.notes.order = Place in the list
+form.notes.order.hint = Where the note sits among the others, lowest first. Notes with the same number go by name.
+form.notes.words = Words (language key)
+form.notes.words.hint = The language key that holds the note's words. Change it only to point at another line a lang file already has. A note with no words is not offered.

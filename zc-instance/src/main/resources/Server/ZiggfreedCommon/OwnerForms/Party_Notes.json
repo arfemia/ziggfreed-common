@@ -1,0 +1,36 @@
+{
+  "$Comment": "The in-game screen for the set notes a poster may add to a party board notice, on the owner menu (/zigadmin): one row per note, each opening its switch, its place in the list and its words, saved straight into mods/ziggfreedcommon/party-notes.json under that note's id, beside the value it has without your file. A note's words are a language key, so new wording comes from a lang file; here an owner turns a note off or puts the notes in another order. A change reaches the next notice at once. Every word is a key of ziggfreedcommon.party.admin.lang. Retune this screen (its place on the menu, a bound) in mods/ziggfreedcommon/owner-forms.json under the id Party_Notes.",
+  "Title": "ziggfreedcommon.party.admin.form.notes.title",
+  "Description": "ziggfreedcommon.party.admin.form.notes.desc",
+  "Icon": "Deco_Scroll",
+  "Section": "ziggfreedcommon",
+  "Order": 32,
+  "File": "ziggfreedcommon/party-notes.json",
+  "Entries": { "Name": "TextKey" },
+  "Sections": [
+    {
+      "Fields": [
+        {
+          "Path": "Enabled",
+          "Kind": "Switch",
+          "Label": "ziggfreedcommon.party.admin.form.notes.enabled",
+          "Hint": "ziggfreedcommon.party.admin.form.notes.enabled.hint"
+        },
+        {
+          "Path": "Order",
+          "Kind": "Whole",
+          "Label": "ziggfreedcommon.party.admin.form.notes.order",
+          "Hint": "ziggfreedcommon.party.admin.form.notes.order.hint",
+          "Min": -1000,
+          "Max": 100000
+        },
+        {
+          "Path": "TextKey",
+          "Kind": "Text",
+          "Label": "ziggfreedcommon.party.admin.form.notes.words",
+          "Hint": "ziggfreedcommon.party.admin.form.notes.words.hint"
+        }
+      ]
+    }
+  ]
+}

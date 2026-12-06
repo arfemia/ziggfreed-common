@@ -1,0 +1,6 @@
+{
+  "$Comment": "Names the hytale:item_match reading (does the piece a moment is about answer an id, a name pattern or a set key such as ItemTag:Type=Weapon) for requirement lines. A piece that does not match reads a definite 0 (AbsentReads), so a condition on it needs Min 1.",
+  "Factor": "hytale:item_match",
+  "Text": { "TitleKey": "ziggfreedcommon.progress.factor.item_match" },
+  "AbsentReads": 0
+}

@@ -6,11 +6,13 @@ import javax.annotation.Nullable;
 import com.hypixel.hytale.component.ComponentAccessor;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
+import com.hypixel.hytale.server.core.inventory.ItemStack;
 import com.hypixel.hytale.server.core.modules.entity.condition.Condition;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.factor.FactorContext;
 import com.ziggfreed.common.factor.FactorContributions;
 import com.ziggfreed.common.factor.HytaleFactors;
+import com.ziggfreed.common.stats.MirroredStats;
 
 /**
  * A stat as it reads at one station, whether or not its holder is working there (R958), and the share of it bound to
@@ -33,6 +35,10 @@ import com.ziggfreed.common.factor.HytaleFactors;
  * a share it left off stays off and a roll there reads exactly the stat, whichever of the condition's stations the
  * {@code Param} names.
  *
+ * <p>A stat its owner mirrors from a record ({@link MirroredStats}: a level) reads exactly that record at any station:
+ * {@code hytale:stat} already answers the record, so no bound share is added or taken out, and its station share
+ * reads 0. A grant bound to working at a station never lifts a mirror, as gear never does.
+ *
  * <p>Contributed process-wide at setup ({@link #contribute}), so a station's loot table, a quest's reward and a gate
  * all resolve them. Unanswerable where {@code hytale:stat} is (no live subject, an unknown stat) and for a {@code Param}
  * naming no stat and station. A reading of the subject's own state, so their volatility is the default {@code Moment}.
@@ -41,6 +47,15 @@ public final class StationStatReading {
 
     /** The factor reading a stat as it reads at a station. */
     public static final String FACTOR = "ziggfreedcommon:station_stat";
+
+    /**
+     * The factor reading a stat as it WOULD read while its holder works at a station on the first cycle with the
+     * moment's piece ({@code FactorContext.item()}) standing there: {@value #FACTOR}'s reading, except that a share
+     * that is off now counts only when its session and piece knobs hold for that cycle and piece, as the holder pass
+     * tests them while working (an absent piece fails a knob that asks about the piece). For a readout made before the
+     * work starts; a roll made away from the work keeps {@value #FACTOR} and its taken-as-holding rule (R958).
+     */
+    public static final String FACTOR_NOW = "ziggfreedcommon:station_stat_now";
 
     /** The factor reading only the shares of a stat bound to working at a station. */
     public static final String SHARE_FACTOR = "ziggfreedcommon:station_share";
@@ -62,6 +77,7 @@ public final class StationStatReading {
     public static void contribute() {
         FactorContributions.register(FACTOR, OWNER, StationStatReading::resolve);
         FactorContributions.register(SHARE_FACTOR, OWNER, StationStatReading::resolveShare);
+        FactorContributions.register(FACTOR_NOW, OWNER, StationStatReading::resolveNow);
     }
 
     /**
@@ -84,11 +100,14 @@ public final class StationStatReading {
 
     /**
      * What the entity at {@code ref} reads on {@code statId} at {@code stationId}, given the stat's own reading
-     * {@code stat}: less the on shares bound to another station, plus the off shares that would count there. World
-     * thread.
+     * {@code stat}: less the on shares bound to another station, plus the off shares that would count there; a
+     * mirrored stat's own reading unchanged ({@link MirroredStats}). World thread.
      */
     public static double read(@Nonnull ComponentAccessor<EntityStore> accessor, @Nonnull Ref<EntityStore> ref,
             double stat, @Nonnull String statId, @Nonnull String stationId) {
+        if (MirroredStats.claimOf(statId) != null) {
+            return stat;
+        }
         String working = StationWork.stationAt(accessor, ref);
         double elsewhere = BoundGrants.onPoints(ref, statId, condition -> boundElsewhere(condition, stationId));
         double away = BoundGrants.offPoints(accessor, ref, statId,
@@ -97,11 +116,32 @@ public final class StationStatReading {
     }
 
     /**
+     * {@link #read} for a holder who would work at {@code stationId} on the first cycle with {@code piece} there: an
+     * off share counts only when {@link ZigWorkingAtCondition#countsAtFor} says its knobs hold. World thread.
+     */
+    public static double readNow(@Nonnull ComponentAccessor<EntityStore> accessor, @Nonnull Ref<EntityStore> ref,
+            double stat, @Nonnull String statId, @Nonnull String stationId, @Nullable ItemStack piece) {
+        if (MirroredStats.claimOf(statId) != null) {
+            return stat;
+        }
+        String working = StationWork.stationAt(accessor, ref);
+        StationWork.Piece reading = StationWork.pieceOf(ref, piece);
+        double elsewhere = BoundGrants.onPoints(ref, statId, condition -> boundElsewhere(condition, stationId));
+        double away = BoundGrants.offPoints(accessor, ref, statId,
+                condition -> countsAway(condition, stationId, working)
+                        && condition instanceof ZigWorkingAtCondition at && at.countsAtFor(stationId, 1, reading));
+        return stat - elsewhere + away;
+    }
+
+    /**
      * What the shares of {@code statId} bound to working at {@code stationId} add for the entity at {@code ref}, on or
-     * off: none of the stat's unbound modifiers. World thread.
+     * off: none of the stat's unbound modifiers; 0 on a mirrored stat ({@link MirroredStats}). World thread.
      */
     public static double share(@Nonnull ComponentAccessor<EntityStore> accessor, @Nonnull Ref<EntityStore> ref,
             @Nonnull String statId, @Nonnull String stationId) {
+        if (MirroredStats.claimOf(statId) != null) {
+            return 0.0;
+        }
         String working = StationWork.stationAt(accessor, ref);
         return BoundGrants.onPoints(ref, statId, condition -> countsAt(condition, stationId))
                 + BoundGrants.offPoints(accessor, ref, statId, condition -> countsAway(condition, stationId, working));
@@ -142,6 +182,22 @@ public final class StationStatReading {
             return stat;
         }
         return read(store, subject, stat, param.statId(), param.stationId());
+    }
+
+    /** {@value #FACTOR_NOW}'s reading; see {@link #readNow}. */
+    @Nullable
+    static Double resolveNow(@Nonnull FactorContext ctx) {
+        Param param = parse(ctx.param());
+        if (param == null) {
+            return null;
+        }
+        Double stat = HytaleFactors.resolveStat(ctx.withParam(param.statId()));
+        Store<EntityStore> store = ctx.store();
+        Ref<EntityStore> subject = ctx.subject();
+        if (stat == null || store == null || subject == null) {
+            return stat;
+        }
+        return readNow(store, subject, stat, param.statId(), param.stationId(), ctx.item());
     }
 
     /** {@value #SHARE_FACTOR}'s reading; see the class javadoc. */

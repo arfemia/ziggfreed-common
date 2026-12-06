@@ -10,8 +10,8 @@ import com.ziggfreed.common.ui.menu.ZigMenu;
  * {@code season}, read in {@code year}: a year, {@link #EVERY} for every season, absent for the season's
  * default), {@code month} (open the page on the first season the year at a glance marked in {@code month},
  * 1 to 12), {@code link} (open the season's {@code link}-th link, counted in the order the last build
- * painted them), {@code section} (open the button the last build painted on the {@code section}-th part),
- * or {@code close}; a rail click carries {@code menu} instead.
+ * painted them), {@code section} (open the button the last build painted on the {@code section}-th part; on a
+ * row of buttons, the {@code link}-th of the row), or {@code close}; a rail click carries {@code menu} instead.
  */
 public class AlmanacEventData {
 
@@ -24,7 +24,7 @@ public class AlmanacEventData {
     public String year;
     /** A month row of the year at a glance, 1 to 12; null for every other event. */
     public String month;
-    /** Which of the season's links, from 0; null for every other event. */
+    /** Which of the season's links, or which button of a part's row on a section event, from 0; else null. */
     public String link;
     /** Which of the season's parts a button was pressed on, from 0; null for every other event. */
     public String section;

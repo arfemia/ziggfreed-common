@@ -1,0 +1,31 @@
+{
+  "$Comment": [
+    "What a player sees and hears the instant a mark is given to them, whether a quest, an achievement, a shop or a",
+    "track level paid it as a Mark reward or an administrator ran /zigmark grant. It fires only for a mark the",
+    "player did not already hold; giving one again is silent. The second line tells them what a mark is and where",
+    "to choose the one they show, since nothing else does.",
+    "",
+    "This is the library's own neutral default, so a bare server gets a notice out of the box. A mod that ships a",
+    "file with this same name in its own pack replaces it, and a server owner can do the same from the owner layer.",
+    "",
+    "The moment carries 'mark' (its id), 'name' (what the mark is called, already in the reader's language: its",
+    "TitleKey, else mark.<id>.name from whichever lang file ships it, else the id spelled out) and 'sign' (the mark as",
+    "it shows beside a name, in its colour). 'player' is always the name of who got it.",
+    "",
+    "Key is a line from a .lang file; Args names which of those values fill its blanks, in order. Sound is any",
+    "SoundEvent id, played at the player's own position. Tone colours the whole notification: gold Reward here."
+  ],
+  "Toast": {
+    "Title": {
+      "Key": "ziggfreedcommon.mark.unlocked",
+      "Args": ["name", "sign"]
+    },
+    "Secondary": {
+      "Key": "ziggfreedcommon.mark.unlocked_hint"
+    },
+    "Tone": "Reward"
+  },
+  "Sound": {
+    "Id": "SFX_Discovery_Z2_Short"
+  }
+}

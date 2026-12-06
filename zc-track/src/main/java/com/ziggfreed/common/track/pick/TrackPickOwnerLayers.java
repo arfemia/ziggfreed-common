@@ -32,6 +32,13 @@ public final class TrackPickOwnerLayers {
     /** The owner file for picks. */
     public static final String FILE = "track-picks.json";
 
+    /**
+     * The picks' owner file's id as an owner form names it (zc-core's {@code OwnerFileBindings}): its path under
+     * {@code mods/}. A pick's price reads at {@code Cost.Price.Currencies.<currency id without underscores>} and
+     * {@code Cost.Price.ItemList} (zc-commerce's {@code CostLifts}).
+     */
+    public static final String BINDING = "ziggfreedcommon/" + FILE;
+
     /** The owner file for options. */
     public static final String OPTIONS_FILE = "track-pick-options.json";
 
@@ -48,9 +55,23 @@ public final class TrackPickOwnerLayers {
         directory = dir;
     }
 
-    /** (Re)read {@code track-picks.json} into the picks' owner layer. */
+    /**
+     * The owner file over the picks ({@value #FILE}), for a consumer's owner form binding over it (its entries through
+     * the pick store) or a page that writes it, then {@link #reload}s.
+     */
+    @Nonnull
+    public static Path file() {
+        return directory.resolve(FILE);
+    }
+
+    /**
+     * (Re)read {@code track-picks.json} into the picks' owner layer. The generated picks are written again first
+     * ({@link TrackPickConfig#refoldOverOwnerBases}), so an entry on a Base (a skeleton such as a price tier) reaches
+     * every pick a generator writes under it, and an entry on a generated pick reads over what that wrote.
+     */
     public static void reload() {
-        OwnerLayerReader.apply(LOG_TAG, directory.resolve(FILE), TrackPickAsset.class, TrackPickAsset.CODEC,
+        TrackPickConfig.getInstance().refoldOverOwnerBases();
+        OwnerLayerReader.apply(LOG_TAG, file(), TrackPickAsset.class, TrackPickAsset.CODEC,
                 TrackPickConfig.getInstance(), "track pick", p -> GateSpec.missingMod(p.requires()));
     }
 

@@ -12,6 +12,7 @@ import com.hypixel.hytale.server.core.Message;
 import com.ziggfreed.common.i18n.LangCatalog;
 import com.ziggfreed.common.i18n.Msg;
 import com.ziggfreed.common.registry.RegistryLedger;
+import com.ziggfreed.common.stats.StatAliases;
 import com.ziggfreed.common.text.ContentTextAsset;
 import com.ziggfreed.common.util.SafeLog;
 
@@ -22,7 +23,10 @@ import com.ziggfreed.common.util.SafeLog;
  * shipped the file. The one code seam is a {@link ParamNamer}, for a factor whose {@code Param}
  * names content its own module owns (a reputation's rank): it is asked only when no file claims
  * that exact Param, after the patterns and before the factor's bare name, so a file always
- * outranks it and a factor with no namer reads exactly as the files say.
+ * outranks it and a factor with no namer reads exactly as the files say. A factor that counts
+ * something of that content (a pick's ranks) may also register a count namer, the name a line
+ * reads where it quotes a number beside it ({@link #countedName}: "Edge rank" in "Requires Edge
+ * rank 2", where the presence line reads "Requires Edge").
  *
  * <p><b>Overlays COMPOSE, most specific first.</b> Several files may target one factor id, and a
  * question about {@code (factor, param)} walks them in three passes: an EXACT param claim first (a
@@ -59,6 +63,8 @@ public final class FactorNames {
 
     private static final Map<String, ParamNamer> PARAM_NAMERS = new ConcurrentHashMap<>();
 
+    private static final Map<String, ParamNamer> COUNT_NAMERS = new ConcurrentHashMap<>();
+
     private FactorNames() {
     }
 
@@ -70,22 +76,64 @@ public final class FactorNames {
         PARAM_NAMERS.put(RegistryLedger.normalize(factorId), namer);
     }
 
+    /**
+     * Register what a line calls {@code factorId}'s Param where it quotes a count beside the name, for a factor that
+     * counts something of the content its Param names (a pick's ranks): the name a presence line reads stays
+     * {@link #name}'s ("Requires Edge"), and a line quoting a number reads this one ("Requires Edge rank 2").
+     * Registering one also marks the factor as a count ({@link #counts}), so its "none of it" bound reads as such.
+     * Replaces an earlier one. Once, at the owning module's setup.
+     */
+    public static void registerCountNamer(@Nullable String factorId, @Nullable ParamNamer namer) {
+        if (factorId == null || factorId.isBlank() || namer == null) {
+            return;
+        }
+        COUNT_NAMERS.put(RegistryLedger.normalize(factorId), namer);
+    }
+
+    /** Does {@code factorId} count something of what its Param names ({@link #registerCountNamer})? */
+    public static boolean counts(@Nullable String factorId) {
+        return factorId != null && !factorId.isBlank() && COUNT_NAMERS.containsKey(RegistryLedger.normalize(factorId));
+    }
+
     /** Forget every registered namer. Tests only. */
     static void clearParamNamersForTests() {
         PARAM_NAMERS.clear();
+        COUNT_NAMERS.clear();
     }
 
     /**
      * The name for {@code factorId} (narrowed by {@code param} when the requirement authored one),
-     * or {@code null} when no folded file names it.
+     * or {@code null} when no folded file names it. A {@code param} naming a stat retired onto one
+     * successor at scale 1 ({@link StatAliases#soleSuccessor}: a renamed stat) is named as that
+     * successor, so a requirement written before a rename reads as the one written after it.
      */
     @Nullable
     public static Message name(@Nullable String factorId, @Nullable String param) {
         if (factorId == null || factorId.isBlank()) {
             return null;
         }
-        return name(factorId, param, DerivedFactorConfig.getInstance().all(), LangCatalog::has,
-                PARAM_NAMERS.get(RegistryLedger.normalize(factorId)));
+        String successor = StatAliases.soleSuccessor(param == null ? null : param.trim());
+        return name(factorId, successor != null ? successor : param, DerivedFactorConfig.getInstance().all(),
+                LangCatalog::has, PARAM_NAMERS.get(RegistryLedger.normalize(factorId)));
+    }
+
+    /**
+     * The name a line quoting a number beside it reads for {@code factorId} narrowed by {@code param}: the same walk as
+     * {@link #name(String, String)} with the factor's count namer in its namer's place ({@link #registerCountNamer}),
+     * so a file claiming the Param still wins; exactly {@link #name(String, String)} for a factor with none.
+     */
+    @Nullable
+    public static Message countedName(@Nullable String factorId, @Nullable String param) {
+        if (factorId == null || factorId.isBlank()) {
+            return null;
+        }
+        ParamNamer counter = COUNT_NAMERS.get(RegistryLedger.normalize(factorId));
+        if (counter == null) {
+            return name(factorId, param);
+        }
+        String successor = StatAliases.soleSuccessor(param == null ? null : param.trim());
+        return name(factorId, successor != null ? successor : param, DerivedFactorConfig.getInstance().all(),
+                LangCatalog::has, counter);
     }
 
     /**

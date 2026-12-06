@@ -36,6 +36,21 @@ shop.empty.nothing = Nothing is for sale here right now.
 shop.empty.filtered = Nothing for sale matches these filters.
 shop.offer.untitled = Unnamed offer
 
+# What a player cannot buy yet, under the catalogue: the head over it (its count beside it), what the count line
+# reads when the Locked filter shows those rows alone, the two filter entries that appear only while some rows are
+# locked, the line over a list with nothing to buy now, and the pill on a locked ware that asks for more than its
+# group's requirement ({0} how many more; its tooltip names each).
+shop.locked.head = Locked
+shop.count.locked = {0, number} locked
+shop.filter.buyable = Can buy now
+shop.filter.locked = Locked
+shop.empty.locked_below = Nothing to buy right now. See what is locked below.
+shop.badge.also_needs = And {0, number} more
+
+# The first run filter entry on a shop opened for one thing's offers (a button on a track's own page, say): {0} is what
+# the offers are for. Picking any other entry shows the whole shop.
+shop.filter.tag = {0} only
+
 # A ware's tile: the price line of an offer that costs nothing, and of a price with more parts than a
 # tile has room for (the first part's amount, then how many more parts the full price lists).
 shop.tile.free = Free

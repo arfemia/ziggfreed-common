@@ -48,11 +48,27 @@ public final class AssetStoreRegistrar {
      * @param loadsAfter classes whose stores must load first (e.g. a pack-control
      *                   asset), or {@code null} for none
      */
-    @SuppressWarnings({"rawtypes", "unchecked"})
     public static <T extends JsonAssetWithMap<String, M>, M extends AssetMap<String, T>> void registerStore(
             @Nonnull Class<T> assetClass, @Nonnull M map, @Nonnull String path,
             @Nonnull Function<T, String> keyFn, @Nonnull AssetCodec<String, T> codec,
             @Nullable Class<?>[] loadsAfter) {
+        registerStore(assetClass, map, path, keyFn, codec, loadsAfter, null);
+    }
+
+    /**
+     * {@link #registerStore(Class, AssetMap, String, Function, AssetCodec, Class[])}, plus the stores this one must
+     * load BEFORE in every pack (the engine turns each into the other store's {@code loadsAfter} before the first
+     * pack loads): for a store whose fold makes something another store's files name as they decode, such as a stat an
+     * item or effect names. Each class must have a registered store already (an engine store, or one registered
+     * earlier), and none of them may load after this store, or the load can never order them.
+     *
+     * @param loadsBefore classes whose stores must load after this one, or {@code null} for none
+     */
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    public static <T extends JsonAssetWithMap<String, M>, M extends AssetMap<String, T>> void registerStore(
+            @Nonnull Class<T> assetClass, @Nonnull M map, @Nonnull String path,
+            @Nonnull Function<T, String> keyFn, @Nonnull AssetCodec<String, T> codec,
+            @Nullable Class<?>[] loadsAfter, @Nullable Class<?>[] loadsBefore) {
         HytaleAssetStore.Builder b = HytaleAssetStore.builder(assetClass, map);
         b = (HytaleAssetStore.Builder) b.setPath(path);
         b = (HytaleAssetStore.Builder) b.setKeyFunction(keyFn);
@@ -60,6 +76,24 @@ public final class AssetStoreRegistrar {
         if (loadsAfter != null && loadsAfter.length > 0) {
             b = (HytaleAssetStore.Builder) b.loadsAfter(loadsAfter);
         }
+        if (loadsBefore != null && loadsBefore.length > 0) {
+            b = (HytaleAssetStore.Builder) b.loadsBefore(loadsBefore);
+        }
         AssetRegistry.register(b.build());
+    }
+
+    /**
+     * {@code {storeClass}} when the engine has a store registered for it now, else null: for a {@code loadsAfter} edge
+     * onto a store a plugin the server may run without registers (a builtin a server can switch off), which the load
+     * would otherwise refuse to order at all.
+     */
+    @Nullable
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    public static Class<?>[] ifRegistered(@Nonnull Class<?> storeClass) {
+        try {
+            return AssetRegistry.getAssetStore((Class) storeClass) != null ? new Class<?>[]{storeClass} : null;
+        } catch (Throwable t) {
+            return null;
+        }
     }
 }

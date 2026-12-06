@@ -24,6 +24,8 @@ import com.hypixel.hytale.server.npc.blackboard.Blackboard;
 import com.hypixel.hytale.server.npc.blackboard.view.attitude.AttitudeView;
 import com.hypixel.hytale.server.npc.entities.NPCEntity;
 import com.hypixel.hytale.server.npc.role.support.MarkedEntitySupport;
+import com.ziggfreed.common.stats.condition.BossRules;
+import com.ziggfreed.common.stats.condition.ControlKind;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -32,7 +34,9 @@ import com.ziggfreed.common.util.SafeLog;
  * source from its target slots, target memory and combat evaluator. It records which creatures each window reached,
  * which is what the attitude provider ({@link AggroAttitudes}) answers from between sweeps. A creature pinned onto one
  * taunter ({@link AggroControl#tauntOne}) is re-pointed at it every sweep, ahead of any window's taunt, and let go
- * (its default slot cleared if it still holds the taunter) the sweep its pin ends.
+ * (its default slot cleared if it still holds the taunter) the sweep its pin ends, or the sweep its rules (zc-entity's
+ * {@code BossRules}) come to shrug the pin's kind, which ends the pin. A creature whose rules shrug a taunt is passed
+ * over by every taunt window. Either way the taunter, a player, sees the shrug word ({@code BossRules.shrugged}).
  *
  * <p>The engine's query-less {@link TickingSystem}, called once per world store per tick; a world with no window
  * open costs one resource read. Every write here is a field of a component the creature already has (its
@@ -47,16 +51,16 @@ public final class AggroSweepSystem extends TickingSystem<EntityStore> {
     @Override
     public void tick(float dt, int systemIndex, @Nonnull Store<EntityStore> store) {
         AggroWindows windows = AggroWindows.of(store);
-        if (windows == null || (windows.isEmpty() && !windows.hasPins())) {
+        if (windows == null || (windows.isEmpty() && !windows.hasPins() && !windows.hasIgnores())) {
             return;
         }
         long now = System.nanoTime();
         List<AggroWindow> live = windows.live(now);
         List<AggroWindows.Pin> ended = windows.endedPins(now, taunter -> isDown(store, taunter));
-        if (!live.isEmpty() || windows.hasPins() || !ended.isEmpty()) {
+        if (!live.isEmpty() || windows.hasPins() || !ended.isEmpty() || windows.hasIgnores()) {
             try {
                 letGo(store, ended);
-                sweep(store, windows, live);
+                sweep(store, windows, live, now);
             } catch (Throwable t) {
                 // The first failure is named at WARN so a systematic misuse shows at the default level.
                 if (SWEEP_FAILURE_WARNED.compareAndSet(false, true)) {
@@ -80,6 +84,10 @@ public final class AggroSweepSystem extends TickingSystem<EntityStore> {
         }
         ComponentType<EntityStore, MarkedEntitySupport> markedType = MarkedEntitySupport.getComponentType();
         for (AggroWindows.Pin pin : ended) {
+            if (pin.ignores()) {
+                // A forgetting pin held no slot on its source: the creature may find it again on its own.
+                continue;
+            }
             try {
                 MarkedEntitySupport marked = store.getComponent(pin.creature(), markedType);
                 if (marked != null && AggroWindows.sameEntity(
@@ -93,8 +101,8 @@ public final class AggroSweepSystem extends TickingSystem<EntityStore> {
     }
 
     private static void sweep(@Nonnull Store<EntityStore> store, @Nonnull AggroWindows windows,
-            @Nonnull List<AggroWindow> live) {
-        if (live.isEmpty() && !windows.hasPins()) {
+            @Nonnull List<AggroWindow> live, long now) {
+        if (live.isEmpty() && !windows.hasPins() && !windows.hasIgnores()) {
             return;
         }
         ComponentType<EntityStore, NPCEntity> npcType = NPCEntity.getComponentType();
@@ -105,10 +113,16 @@ public final class AggroSweepSystem extends TickingSystem<EntityStore> {
         for (AggroWindow window : live) {
             window.beginSweep(positionOf(store, window.source()));
         }
+        List<AggroWindows.IgnoreEntry> ignores = windows.liveIgnores();
+        for (AggroWindows.IgnoreEntry entry : ignores) {
+            entry.beginSweep();
+        }
         store.forEachChunk(npcType, (chunk, buffer) -> {
             int size = chunk.size();
             for (int i = 0; i < size; i++) {
                 visit(chunk, i, store, windows, live, parts, npcType);
+                AggroIgnoreSweep.visit(chunk, i, store, windows, ignores, now, parts.marked, parts.memory,
+                        (c, at, source) -> forget(c, at, parts, source));
             }
         });
     }
@@ -118,6 +132,25 @@ public final class AggroSweepSystem extends TickingSystem<EntityStore> {
             @Nonnull ComponentType<EntityStore, NPCEntity> npcType) {
         Ref<EntityStore> creature = chunk.getReferenceTo(index);
         AggroWindows.Pin pin = windows.pinOn(creature);
+        if (pin != null && BossRules.shrugs(store, creature, pin.kind(), pin.taunter())) {
+            // Its rules came to shrug the pin (a phase that turns taunts off): it ends, the creature lets go, and the
+            // taunter sees the shrug word.
+            windows.unpin(pin);
+            if (!pin.ignores()) {
+                release(chunk, index, parts, pin.taunter());
+            }
+            pin = null;
+        }
+        if (pin != null && pin.ignores()) {
+            // A forgetting pin: the creature drops the one it names every sweep while it lasts (the provider has it
+            // ignore them between sweeps), and no window's taunt is held back by it.
+            try {
+                forget(chunk, index, parts, pin.taunter());
+            } catch (Throwable t) {
+                SafeLog.fine("[control] the aggro sweep skipped a forgetting creature: " + t.getMessage());
+            }
+            pin = null;
+        }
         if (pin != null) {
             try {
                 NPCEntity npc = chunk.getComponent(index, npcType);
@@ -132,12 +165,21 @@ public final class AggroSweepSystem extends TickingSystem<EntityStore> {
         }
         TransformComponent transform = chunk.getComponent(index, TransformComponent.getComponentType());
         Vector3d position = transform == null ? null : transform.getPosition();
+        Boolean shrugsTaunt = null;
         for (AggroWindow window : live) {
             if (!window.reaches(creature, position) || (pin != null && window.kind() == AggroWindow.Kind.TAUNT)) {
                 continue;
             }
             try {
                 if (window.kind() == AggroWindow.Kind.TAUNT) {
+                    if (shrugsTaunt == null) {
+                        shrugsTaunt = BossRules.shrugs(store, creature, ControlKind.TAUNT);
+                    }
+                    if (shrugsTaunt) {
+                        // Told to each window's source, the throttle keeping it to one word every few seconds.
+                        BossRules.shrugged(store, creature, ControlKind.TAUNT, window.source());
+                        continue;
+                    }
                     NPCEntity npc = chunk.getComponent(index, npcType);
                     if (takesTaunt(store, windows, parts, creature, npc, window.source())) {
                         pointAt(chunk, index, parts, window.source());
@@ -174,6 +216,16 @@ public final class AggroSweepSystem extends TickingSystem<EntityStore> {
         return own == Attitude.HOSTILE || own == Attitude.NEUTRAL;
     }
 
+    /** A creature whose pin ended lets go: its default target slot is cleared if it still holds the taunter. */
+    private static void release(@Nonnull ArchetypeChunk<EntityStore> chunk, int index, @Nonnull Parts parts,
+            @Nonnull Ref<EntityStore> taunter) {
+        MarkedEntitySupport marked = parts.marked == null ? null : chunk.getComponent(index, parts.marked);
+        if (marked != null && AggroWindows.sameEntity(
+                marked.getMarkedEntityRef(MarkedEntitySupport.DEFAULT_TARGET_SLOT), taunter)) {
+            marked.setMarkedEntity(MarkedEntitySupport.DEFAULT_TARGET_SLOT, null);
+        }
+    }
+
     /**
      * Point a creature at its taunter: its default target slot, its target memory (remembered as a hostile, the way
      * the engine's own target collector records one, and as its closest).
@@ -196,7 +248,18 @@ public final class AggroSweepSystem extends TickingSystem<EntityStore> {
     /** Wipe {@code source} from a creature: every target slot holding it, its target memory, its evaluator. */
     private static void forget(@Nonnull ArchetypeChunk<EntityStore> chunk, int index, @Nonnull Parts parts,
             @Nonnull Ref<EntityStore> source) {
-        MarkedEntitySupport marked = parts.marked == null ? null : chunk.getComponent(index, parts.marked);
+        wipe(parts.marked == null ? null : chunk.getComponent(index, parts.marked),
+                parts.memory == null ? null : chunk.getComponent(index, parts.memory),
+                parts.evaluator == null ? null : chunk.getComponent(index, parts.evaluator), source);
+    }
+
+    /**
+     * Wipe {@code source} from a creature's parts (any of them null when it has none): every target slot holding it,
+     * its target memory, its evaluator's primary target. The one wipe the sweep and {@link AggroControl#forgetTarget}
+     * share; every write is a field of a component the creature already has.
+     */
+    static void wipe(@Nullable MarkedEntitySupport marked, @Nullable TargetMemory memory,
+            @Nullable CombatActionEvaluator evaluator, @Nonnull Ref<EntityStore> source) {
         if (marked != null) {
             int slots = marked.getMarkedEntitySlotCount();
             for (int slot = 0; slot < slots; slot++) {
@@ -205,7 +268,6 @@ public final class AggroSweepSystem extends TickingSystem<EntityStore> {
                 }
             }
         }
-        TargetMemory memory = parts.memory == null ? null : chunk.getComponent(index, parts.memory);
         if (memory != null) {
             memory.getKnownHostiles().remove(source.getIndex());
             memory.getKnownHostilesList().removeIf(known -> AggroWindows.sameEntity(known, source));
@@ -213,7 +275,6 @@ public final class AggroSweepSystem extends TickingSystem<EntityStore> {
                 memory.setClosestHostile(null);
             }
         }
-        CombatActionEvaluator evaluator = parts.evaluator == null ? null : chunk.getComponent(index, parts.evaluator);
         if (evaluator != null && AggroWindows.sameEntity(evaluator.getPrimaryTarget(), source)) {
             evaluator.clearPrimaryTarget();
         }

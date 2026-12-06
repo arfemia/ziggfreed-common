@@ -1,0 +1,110 @@
+{
+  "$Comment": "The in-game screen for the building rules, on the owner menu (/zigadmin): one row per rule file (the library's scaffold and every rule a mod or pack ships, such as a talent's row or mirror), each opening its switch, its priority and the base of each number it sets, every setting saved straight into mods/ziggfreedcommon/build-rules.json under that rule's id, beside the value it has without your file. A number that grows with a talent's rank keeps growing from the base you set. Who a rule helps and its shapes stay in the files. Every word is a key of ziggfreedcommon.build.lang. Retune this screen (its place on the menu, a bound) in mods/ziggfreedcommon/owner-forms.json under the id Build_Rules.",
+  "Title": "ziggfreedcommon.build.form.rules.title",
+  "Description": "ziggfreedcommon.build.form.rules.desc",
+  "Icon": "Bench_Builders",
+  "Section": "ziggfreedcommon",
+  "Order": 101,
+  "File": "ziggfreedcommon/build-rules.json",
+  "Entries": {
+    "Remove": false
+  },
+  "Sections": [
+    {
+      "Note": "ziggfreedcommon.build.form.rules.note",
+      "Fields": [
+        {
+          "Path": "Enabled",
+          "Kind": "Switch",
+          "Label": "ziggfreedcommon.build.form.rules.enabled",
+          "Hint": "ziggfreedcommon.build.form.rules.enabled.hint"
+        },
+        {
+          "Path": "Priority",
+          "Kind": "Whole",
+          "Label": "ziggfreedcommon.build.form.rules.priority",
+          "Hint": "ziggfreedcommon.build.form.rules.priority.hint",
+          "Min": -100,
+          "Max": 100
+        }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.build.form.rules.heading.numbers",
+      "Fields": [
+        {
+          "Path": "Crumble.Seconds.Base",
+          "Kind": "Number",
+          "Label": "ziggfreedcommon.build.form.rules.crumble",
+          "Hint": "ziggfreedcommon.build.form.rules.crumble.hint",
+          "Min": 0,
+          "Max": 86400
+        },
+        {
+          "Path": "Mirror.Reach.Base",
+          "Kind": "Number",
+          "Label": "ziggfreedcommon.build.form.rules.mirror.reach",
+          "Hint": "ziggfreedcommon.build.form.rules.mirror.reach.hint",
+          "Min": 0,
+          "Max": 128
+        },
+        {
+          "Path": "Mirror.Point.Base",
+          "Kind": "Whole",
+          "Label": "ziggfreedcommon.build.form.rules.mirror.point",
+          "Hint": "ziggfreedcommon.build.form.rules.mirror.point.hint",
+          "Min": 0,
+          "Max": 1
+        },
+        {
+          "Path": "Air.Reach.Base",
+          "Kind": "Number",
+          "Label": "ziggfreedcommon.build.form.rules.air.reach",
+          "Hint": "ziggfreedcommon.build.form.rules.air.reach.hint",
+          "Min": 0,
+          "Max": 16
+        },
+        {
+          "Path": "Air.EverySeconds.Base",
+          "Kind": "Number",
+          "Label": "ziggfreedcommon.build.form.rules.air.every",
+          "Hint": "ziggfreedcommon.build.form.rules.air.every.hint",
+          "Min": 0,
+          "Max": 60
+        },
+        {
+          "Path": "Blueprint.MaxSide.Base",
+          "Kind": "Number",
+          "Label": "ziggfreedcommon.build.form.rules.blueprint.side",
+          "Hint": "ziggfreedcommon.build.form.rules.blueprint.side.hint",
+          "Min": 1,
+          "Max": 32
+        },
+        {
+          "Path": "Blueprint.CourseSeconds.Base",
+          "Kind": "Number",
+          "Label": "ziggfreedcommon.build.form.rules.blueprint.course",
+          "Hint": "ziggfreedcommon.build.form.rules.blueprint.course.hint",
+          "Min": 0,
+          "Max": 60
+        },
+        {
+          "Path": "Guard.DelaySeconds.Base",
+          "Kind": "Number",
+          "Label": "ziggfreedcommon.build.form.rules.guard.delay",
+          "Hint": "ziggfreedcommon.build.form.rules.guard.delay.hint",
+          "Min": 0,
+          "Max": 600
+        },
+        {
+          "Path": "Guard.CooldownSeconds.Base",
+          "Kind": "Number",
+          "Label": "ziggfreedcommon.build.form.rules.guard.cooldown",
+          "Hint": "ziggfreedcommon.build.form.rules.guard.cooldown.hint",
+          "Min": 0,
+          "Max": 3600
+        }
+      ]
+    }
+  ]
+}

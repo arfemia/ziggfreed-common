@@ -1,5 +1,7 @@
 package com.ziggfreed.common.objectives.producer;
 
+import java.util.UUID;
+
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
@@ -12,6 +14,7 @@ import com.hypixel.hytale.component.system.EntityEventSystem;
 import com.hypixel.hytale.server.core.event.events.ecs.InteractivelyPickupItemEvent;
 import com.hypixel.hytale.server.core.inventory.ItemStack;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
+import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.world.placed.PlacedBlockLedger;
 
@@ -26,7 +29,10 @@ import com.ziggfreed.common.world.placed.PlacedBlockLedger;
  * roll reacts to the moment this producer fires (through the {@link PickupPayload} it carries), so
  * progress and XP can never disagree about whether an item was placed.
  *
- * <p>One event is one pickup, so the amount is always one.
+ * <p>One event is one pickup, so the amount is always one. The engine's pickup event names only the stack, so
+ * the block the harvest was of (a trap, a crop, a wild plant: its state, its place and how long it sat full) is read
+ * from {@link HarvestWatch}'s note, which the engine's own announcement of the block on this player just before its
+ * give left there, and rides the payload ({@link PickupPayload#harvested}).
  */
 public final class ZigPickupProducer extends EntityEventSystem<EntityStore, InteractivelyPickupItemEvent> {
 
@@ -74,7 +80,23 @@ public final class ZigPickupProducer extends EntityEventSystem<EntityStore, Inte
                 System.identityHashCode(stack))) {
             return;
         }
+        // The block the harvest was of, as the engine announced it on this player just before its give; every stack
+        // one harvest gives reads the same note, and the block's ready time is spent once it has been read.
+        UUID worldId = worldOf(store);
+        HarvestedBlock harvested = HarvestWatch.pendingFor(playerRef.getUuid(), worldId);
+        HarvestWatch.harvested(worldId, harvested);
         ProgressDispatch.fire(store, ref, commandBuffer, KIND, itemId, null, 1L,
-                new PickupPayload(event));
+                new PickupPayload(event, harvested));
+    }
+
+    /** The id of the world {@code store} belongs to, or null when it cannot be read. */
+    @Nullable
+    private static UUID worldOf(@Nonnull Store<EntityStore> store) {
+        try {
+            World world = store.getExternalData().getWorld();
+            return world == null ? null : world.getWorldConfig().getUuid();
+        } catch (Throwable t) {
+            return null;
+        }
     }
 }

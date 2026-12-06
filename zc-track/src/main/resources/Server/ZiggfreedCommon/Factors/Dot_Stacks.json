@@ -1,0 +1,5 @@
+{
+  "$Comment": "Names the ziggfreedcommon:dot_stacks reading for requirement lines. Param is the id of a damage over time (an effect with its own DamageCalculator); the reading is how many stacks of it the context's target carries right now (a proc's moment target, or each one its Area reaches), 0 when it is not on. An effect put on by something other than a stacking damage over time reads as one stack. It moves with every landing, tick and ending, outside any moment, so no gate keeps a verdict over it.",
+  "Factor": "ziggfreedcommon:dot_stacks",
+  "Text": { "TitleKey": "ziggfreedcommon.proc.factor.dot_stacks" }
+}

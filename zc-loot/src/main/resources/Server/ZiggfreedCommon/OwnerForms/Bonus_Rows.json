@@ -1,0 +1,40 @@
+{
+  "$Comment": "The in-game screen for the bonus rows (the extra finds on a broken block, a pickup or a kill), on the owner menu (/zigadmin): one row per find, each opening its switch, its chance, whether the moment's yield adds to it. Saved into mods/ziggfreedcommon/bonus-rows.json under that find's id, beside the value it has without your file; the rolls inside a find are on their own screen. Every word is a key of ziggfreedcommon.loot.owner.lang.",
+  "Title": "ziggfreedcommon.loot.owner.form.bonusrows.title",
+  "Description": "ziggfreedcommon.loot.owner.form.bonusrows.desc",
+  "Icon": "Rock_Gem_Emerald",
+  "Section": "ziggfreedcommon",
+  "Order": 108,
+  "File": "ziggfreedcommon/bonus-rows.json",
+  "Entries": {
+    "Gate": "Requires"
+  },
+  "Sections": [
+    {
+      "Heading": "ziggfreedcommon.loot.owner.form.bonusrows.heading.row",
+      "Fields": [
+        {
+          "Path": "Enabled",
+          "Kind": "Switch",
+          "Label": "ziggfreedcommon.loot.owner.form.bonusrows.enabled",
+          "Hint": "ziggfreedcommon.loot.owner.form.bonusrows.enabled.hint"
+        },
+        {
+          "Path": "Chance.Base",
+          "Kind": "Number",
+          "Label": "ziggfreedcommon.loot.owner.form.bonusrows.chance",
+          "Hint": "ziggfreedcommon.loot.owner.form.bonusrows.chance.hint",
+          "Min": 0,
+          "Max": 100
+        },
+        {
+          "Path": "AddsYield",
+          "Kind": "Switch",
+          "Label": "ziggfreedcommon.loot.owner.form.bonusrows.yield",
+          "Hint": "ziggfreedcommon.loot.owner.form.bonusrows.yield.hint"
+        }
+      ],
+      "Note": "ziggfreedcommon.loot.owner.form.bonusrows.note"
+    }
+  ]
+}

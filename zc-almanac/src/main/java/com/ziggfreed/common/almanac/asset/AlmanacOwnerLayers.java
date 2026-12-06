@@ -12,6 +12,8 @@ import com.google.gson.JsonObject;
 import com.ziggfreed.common.almanac.AlmanacSwitch;
 import com.ziggfreed.common.almanac.page.AlmanacMenuTab;
 import com.ziggfreed.common.asset.OwnerLayerReader;
+import com.ziggfreed.common.owner.OwnerFileBinding;
+import com.ziggfreed.common.progress.gate.GateSpec;
 import com.ziggfreed.common.util.JsonOverrideWriter;
 import com.ziggfreed.common.util.OwnerFiles;
 import com.ziggfreed.common.util.SafeLog;
@@ -35,7 +37,7 @@ import com.ziggfreed.common.util.SafeLog;
  *
  * <p>{@code $MenuTab} says when the shared menu shows the Almanac tab: {@code Show} false hides it,
  * {@code OnlyWhileLive} true shows it only while a season runs; by default it shows whenever a season is
- * listed.
+ * listed. The owner menu's Almanac Tab form edits it in place, through {@link #binding()}.
  */
 public final class AlmanacOwnerLayers {
 
@@ -56,6 +58,12 @@ public final class AlmanacOwnerLayers {
 
     /** Whether it shows only while a season is running. */
     public static final String ONLY_WHILE_LIVE_KEY = "OnlyWhileLive";
+
+    /**
+     * The owner file's id as an owner form names it (zc-core's {@code OwnerFileBindings}): its path under
+     * {@code mods/}. The Almanac tab's form ({@code OwnerForms/Almanac_Tab.json}) writes through it.
+     */
+    public static final String BINDING = "ziggfreedcommon/" + FILE;
 
     private static final String LOG_TAG = "almanac";
 
@@ -84,11 +92,15 @@ public final class AlmanacOwnerLayers {
         AlmanacMenuTab.set(menuTabIn(root, file));
     }
 
-    /** Re-read the whole file: the switch, then the per-season layer over the packs' pages. */
+    /**
+     * Re-read the whole file: the switch, then the per-page layer over the packs' pages (an entry gated on a missing
+     * mod takes its whole id out, and one retuning a page the mod gate kept out goes with it).
+     */
     public static void reload() {
         readSwitch();
         OwnerLayerReader.apply(LOG_TAG, directory.resolve(FILE), AlmanacEntryAsset.class,
-                AlmanacEntryAsset.CODEC, AlmanacEntryConfig.getInstance(), "Almanac page");
+                AlmanacEntryAsset.CODEC, AlmanacEntryConfig.getInstance(), "Almanac page",
+                p -> GateSpec.missingMod(p.requires()));
     }
 
     /** What {@code root} says about the switch: on unless it says false in so many words. */
@@ -130,6 +142,38 @@ public final class AlmanacOwnerLayers {
             return fallback;
         }
         return value.getAsBoolean();
+    }
+
+    /**
+     * {@code almanac.json} as one an owner form may write: its one reserved setting is {@value #MENU_TAB_KEY} (so a
+     * form writes {@code $MenuTab.Show} and {@code $MenuTab.OnlyWhileLive} at the file's root and never
+     * {@value #ENABLED_KEY}), each knob's Default its own default; and the file's pages, one entry each by the page's
+     * id, written through the page store's own entry writer, each leaf's Default what the packs say for that page. Read
+     * again with {@link #reload}, which puts the knobs and the pages in force.
+     */
+    @Nonnull
+    public static OwnerFileBinding binding() {
+        OwnerFileBinding.Below pages = OwnerFileBinding.belowFrom(AlmanacEntryConfig.getInstance(),
+                AlmanacEntryAsset.CODEC);
+        return OwnerFileBinding.builder(BINDING, () -> directory.resolve(FILE))
+                .reserved(MENU_TAB_KEY)
+                .below((entry, path) -> entry != null ? pages.read(entry, path) : menuTabDefault(path))
+                .entries(OwnerFileBinding.entriesOf(AlmanacEntryConfig.getInstance(), AlmanacEntryAsset.CODEC))
+                .reload(AlmanacOwnerLayers::reload)
+                .build();
+    }
+
+    /** The menu tab knob {@code path} names ({@code $MenuTab.Show}) as it reads unwritten, or null for any other path. */
+    @Nullable
+    static Boolean menuTabDefault(@Nonnull String path) {
+        AlmanacMenuTab.Knobs defaults = AlmanacMenuTab.Knobs.DEFAULTS;
+        if ((MENU_TAB_KEY + "." + SHOW_KEY).equals(path)) {
+            return defaults.show();
+        }
+        if ((MENU_TAB_KEY + "." + ONLY_WHILE_LIVE_KEY).equals(path)) {
+            return defaults.onlyWhileLive();
+        }
+        return null;
     }
 
     /** Has anybody written the menu tab's group into the owner file? */

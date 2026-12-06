@@ -1,0 +1,14 @@
+$ZW = "../Common/ZigKit.ui";
+
+// One row of a tree branch on Compare's small board, appended by com.ziggfreed.common.ui.kit.TreeBoardPainter
+// (Size.SMALL) and addressed by index as "#Rows[i] #Row": the kit's @ZigTreeRow (Common/ZigKit.ui), 34 high (its 32
+// band and the 2px gate line), the gate in an 18 gutter.
+
+Group #ZigTreeRowSmall {
+  LayoutMode: Top;
+
+  $ZW.@ZigTreeRow #Row {
+    @Body = 32;
+    @Gutter = 18;
+  }
+}

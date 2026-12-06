@@ -1,0 +1,6 @@
+{
+  "$Comment": "Names the ziggfreedcommon:track_pick_live reading for requirement lines. Param is a track id and a pick id joined by a slash (Your_Swords/Your_Edge); the reading is 1 while that pick is live on this server (its own file and every pick up its Parent chain switched on, on a switched-on track) and 0 while it is not, with no player asked. Write Min 1 on content tied to one pick, such as a task that opens it, so the content is offered only while the pick exists: switch the pick on and the content comes with it. It changes only with a track or pick reload, which moves every gate (Volatility Server).",
+  "Factor": "ziggfreedcommon:track_pick_live",
+  "Text": { "TitleKey": "ziggfreedcommon.track.factor.track_pick_live" },
+  "Volatility": "Server"
+}

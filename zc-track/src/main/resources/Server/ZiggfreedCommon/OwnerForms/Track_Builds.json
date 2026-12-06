@@ -1,0 +1,26 @@
+{
+  "$Comment": "The in-game screen for saved builds, on the owner menu (/zigadmin): one row per track that keeps saved builds (its Loadouts, its own or its Parent's), each opening how many builds every player keeps, the further builds that open on a key pick, and what a swap costs, every setting saved straight into mods/ziggfreedcommon/tracks.json under that track's id, beside the value it has without your file. Its binding (zc-track TrackBootstrap) reads the further builds as words (Loadouts.SlotList, a build's number and the pick that opens it) and a swap's Life Essence at Loadouts.SwapCost.Currencies.LifeEssence. A further build's own condition (Requires) and a swap price in another wallet stay in the file. Every word is a key of ziggfreedcommon.track.lang. Retune this screen (its place on the menu, a bound) in mods/ziggfreedcommon/owner-forms.json under the id Track_Builds.",
+  "Title": "ziggfreedcommon.track.form.builds.title",
+  "Description": "ziggfreedcommon.track.form.builds.desc",
+  "Icon": "Furniture_Village_Bookcase",
+  "Section": "ziggfreedcommon",
+  "Order": 74,
+  "File": "ziggfreedcommon/tracks.json",
+  "Entries": { "Having": "Loadouts", "Name": "Text.TitleKey" },
+  "Sections": [
+    {
+      "Heading": "ziggfreedcommon.track.form.builds.heading.builds",
+      "Fields": [
+        { "Path": "Loadouts.Max", "Kind": "Whole", "Label": "ziggfreedcommon.track.form.builds.max", "Hint": "ziggfreedcommon.track.form.builds.max.hint", "Min": 0, "Max": 20 },
+        { "Path": "Loadouts.SlotList", "Kind": "List", "Label": "ziggfreedcommon.track.form.builds.slots", "Hint": "ziggfreedcommon.track.form.builds.slots.hint" }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.track.form.builds.heading.swap",
+      "Fields": [
+        { "Path": "Loadouts.SwapCost.Currencies.LifeEssence", "Kind": "Whole", "Label": "ziggfreedcommon.track.form.builds.swap.essence", "Hint": "ziggfreedcommon.track.form.builds.swap.essence.hint", "Min": 0, "Max": 10000000 },
+        { "Path": "Loadouts.SwapCost.ItemList", "Kind": "List", "Label": "ziggfreedcommon.track.form.builds.swap.items", "Hint": "ziggfreedcommon.commerce.admin.form.cost.items.hint" }
+      ]
+    }
+  ]
+}

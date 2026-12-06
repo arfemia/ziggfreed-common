@@ -18,7 +18,6 @@ import com.hypixel.hytale.codec.KeyedCodec;
 import com.hypixel.hytale.codec.codecs.array.ArrayCodec;
 import com.ziggfreed.common.asset.EditorDataSets;
 import com.ziggfreed.common.asset.EditorSchema;
-import com.ziggfreed.common.asset.PresenceRequiresCodec;
 import com.ziggfreed.common.progress.gate.GateSpec;
 import com.ziggfreed.common.progress.gate.StoreGates;
 import com.ziggfreed.common.text.ContentTextAsset;
@@ -250,18 +249,6 @@ public final class LootableAsset implements JsonAssetWithMap<String, DefaultAsse
         return requires;
     }
 
-    /**
-     * The block's conditions in the old presence shape.
-     *
-     * @deprecated this table's {@code Requires} is read whole now: {@link #requires()} is the block. Removed
-     *     in a later release.
-     */
-    @Deprecated(since = "2.6.0")
-    @Nullable
-    public PresenceRequiresCodec.Block getRequires() {
-        return requires == null ? null : PresenceRequiresCodec.Block.of(requires.factorsOrEmpty());
-    }
-
     /** The part of {@link #requires()} asked of the player per roll, lifted once; null when nothing is. */
     @Nullable
     public GateSpec liveRequires() {
@@ -333,7 +320,7 @@ public final class LootableAsset implements JsonAssetWithMap<String, DefaultAsse
     /** This table's rolls as a list, empty when it authors none. */
     @Nonnull
     public List<Roll> rollsOrEmpty() {
-        return rolls == null ? List.of() : Arrays.asList(rolls);
+        return rolls == null ? List.of() : Arrays.stream(rolls).filter(r -> r == null || r.isEnabled()).toList();
     }
 
     /** This table's pool as a list of one, empty when it declares none - the shape a pass takes. */

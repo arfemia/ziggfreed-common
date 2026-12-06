@@ -1,0 +1,12 @@
+$ZW = "../Common/ZigKit.ui";
+
+// One cell of a decade strip at 22, appended by com.ziggfreed.common.ui.kit.StripPainter (large) into an @ZigStrip and
+// addressed by index as "#Strip[i] #Cell": the kit's @ZigStripCell (Common/ZigKit.ui) at 22, 4 from the next.
+
+Group #ZigStripCellLarge {
+  Anchor: (Width: 22, Height: 22, Right: 4);
+
+  $ZW.@ZigStripCell #Cell {
+    @Size = 22;
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "$Comment": "The in-game screen for what a new player starts with, on the owner menu (/zigadmin): whether the quest tracker shows, whether players may move it or turn it off, how chatty quest and achievement notices are, and whether players may change that. Each setting shows the value in force and the value the server would use without your file, and saves into mods/ziggfreedcommon/player-settings.json under its Default entry. Whether the tracker is on at all and where it sits are on the HUD layout screen. Every word is a key of ziggfreedcommon.hud.lang. Retune this screen in mods/ziggfreedcommon/owner-forms.json under the id Player_Defaults.",
+  "Title": "ziggfreedcommon.hud.defaults.form.title",
+  "Description": "ziggfreedcommon.hud.defaults.form.desc",
+  "Icon": "Ziggfreed_Objective_Book",
+  "Section": "ziggfreedcommon",
+  "Order": 27,
+  "File": "ziggfreedcommon/player-settings.json",
+  "Entry": "Default",
+  "Sections": [
+    {
+      "Heading": "ziggfreedcommon.hud.defaults.form.heading.tracker",
+      "Fields": [
+        {
+          "Path": "QuestTracker.Show.Default",
+          "Kind": "Switch",
+          "Label": "ziggfreedcommon.hud.defaults.form.tracker_show",
+          "Hint": "ziggfreedcommon.hud.defaults.form.tracker_show.hint"
+        },
+        {
+          "Path": "QuestTracker.Show.Locked",
+          "Kind": "Switch",
+          "Label": "ziggfreedcommon.hud.defaults.form.tracker_show_locked",
+          "Hint": "ziggfreedcommon.hud.defaults.form.tracker_show_locked.hint"
+        },
+        {
+          "Path": "QuestTracker.Spot.Locked",
+          "Kind": "Switch",
+          "Label": "ziggfreedcommon.hud.defaults.form.tracker_spot_locked",
+          "Hint": "ziggfreedcommon.hud.defaults.form.tracker_spot_locked.hint"
+        }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.hud.defaults.form.heading.notices",
+      "Fields": [
+        {
+          "Path": "Notifications.Level.Default",
+          "Kind": "Choice",
+          "Label": "ziggfreedcommon.hud.defaults.form.level",
+          "Hint": "ziggfreedcommon.hud.defaults.form.level.hint",
+          "Choices": [
+            { "Value": "EveryUpdate", "Label": "ziggfreedcommon.hud.defaults.form.level.every" },
+            { "Value": "Milestones", "Label": "ziggfreedcommon.hud.defaults.form.level.milestones" },
+            { "Value": "Finishes", "Label": "ziggfreedcommon.hud.defaults.form.level.finishes" },
+            { "Value": "None", "Label": "ziggfreedcommon.hud.defaults.form.level.none" }
+          ]
+        },
+        {
+          "Path": "Notifications.Level.Locked",
+          "Kind": "Switch",
+          "Label": "ziggfreedcommon.hud.defaults.form.level_locked",
+          "Hint": "ziggfreedcommon.hud.defaults.form.level_locked.hint"
+        }
+      ]
+    }
+  ]
+}

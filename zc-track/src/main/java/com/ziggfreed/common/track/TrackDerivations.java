@@ -1,11 +1,9 @@
 package com.ziggfreed.common.track;
 
 import java.util.ArrayList;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 import javax.annotation.Nonnull;
@@ -82,42 +80,26 @@ final class TrackDerivations {
         return kept;
     }
 
-    /** {@code track}'s sources as loaded now, or null when none is usable. */
+    /**
+     * {@code track}'s sources as loaded now ({@link TrackDerivation#sourcesOf} over the switched-on tracks, a source
+     * whose curve is not loaded left out), or null when none is usable.
+     */
     @Nullable
     private static TrackDerivation resolve(@Nonnull TrackAsset track, @Nonnull CurveTable table) {
         TrackAsset.Derived derived = track.derived();
         if (derived == null) {
             return null;
         }
-        String self = TrackKey.normalize(track.getId());
-        Set<String> seen = new LinkedHashSet<>();
-        seen.add(self);
         List<TrackDef> sources = new ArrayList<>();
-        TrackConfig config = TrackConfig.getInstance();
-        for (String id : derived.tracks()) {
-            add(config.live(id), seen, sources);
-        }
-        for (String category : derived.categories()) {
-            for (TrackAsset candidate : config.liveTracks()) {
-                if (category.equalsIgnoreCase(candidate.category() == null ? "" : candidate.category())) {
-                    add(candidate, seen, sources);
-                }
+        for (TrackAsset source : TrackDerivation.sourcesOf(track, TrackConfig.getInstance().liveTracks(),
+                candidate -> TrackCurves.table(candidate.curveId()) != null)) {
+            CurveTable curve = TrackCurves.table(source.curveId());
+            if (curve != null) {
+                sources.add(new TrackDef(source, curve));
             }
         }
         return sources.isEmpty() ? null
                 : new TrackDerivation(new TrackDef(track, table), derived.reading(), sources);
-    }
-
-    /** Add {@code candidate} as a source when it is usable, not derived and not seen yet. */
-    private static void add(@Nullable TrackAsset candidate, @Nonnull Set<String> seen,
-            @Nonnull List<TrackDef> sources) {
-        if (candidate == null || candidate.isDerived()) {
-            return;
-        }
-        CurveTable table = TrackCurves.table(candidate.curveId());
-        if (table != null && seen.add(TrackKey.normalize(candidate.getId()))) {
-            sources.add(new TrackDef(candidate, table));
-        }
     }
 
     @Nonnull

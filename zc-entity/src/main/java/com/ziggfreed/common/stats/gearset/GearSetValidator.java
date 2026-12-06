@@ -24,7 +24,9 @@ import com.ziggfreed.common.entity.HeldItemUtil;
 import com.ziggfreed.common.factor.HytaleFactors;
 import com.ziggfreed.common.progress.gate.GateRuntime;
 import com.ziggfreed.common.progress.gate.GateValidator;
+import com.ziggfreed.common.stats.MirroredStats;
 import com.ziggfreed.common.stats.StatIndexCache;
+import com.ziggfreed.common.stats.condition.ActConditions;
 import com.ziggfreed.common.util.SafeLog;
 import com.ziggfreed.common.validation.Finding;
 
@@ -43,10 +45,14 @@ import com.ziggfreed.common.validation.Finding;
  *       the member count, {@code Held} or {@code Utility} above one), {@link #JOINS_A_LAYER};</li>
  *   <li>WARN {@link #UNKNOWN_SET_MEMBER}, {@link #UNKNOWN_STAT_ID}, {@link #DUPLICATE_TIER},
  *       {@link #MULTIPLICATIVE_ON_BASE_ZERO} (the token a consumer's item audit already uses for the
- *       same arithmetic, so one filter covers both), {@link #UNKNOWN_SET_EFFECT},
+ *       same arithmetic, so one filter covers both), {@link #MIRRORED_STAT_ON_GEAR} (a tier line on a stat its
+ *       owner mirrors from a record, {@link MirroredStats}: a token a consumer's item audit shares too),
+ *       {@link #UNKNOWN_SET_EFFECT},
  *       {@link #TOO_FEW_MEMBERS}, {@link #UNKNOWN_JOIN_TARGET}, {@link #JOIN_EFFECT_CLASH},
  *       {@link #UNKNOWN_SET_BADGE}, {@link #BADGE_WITHOUT_ICON}, {@link #BADGE_NOT_INFINITE},
- *       {@link #BADGE_ID_CLASH}, {@link #JOIN_BADGE_CLASH}, {@link #LAYER_INHERITS_TARGET_TIERS}, and the
+ *       {@link #BADGE_ID_CLASH}, {@link #JOIN_BADGE_CLASH}, {@link #LAYER_INHERITS_TARGET_TIERS}, each finding of a
+ *       tier line scoped to an act under {@code condition.ActConditions}' codes ({@code ACT_KINDS_MIXED},
+ *       {@code ACT_STAT_UNREAD} and the rest), and the
  *       gate audit's {@code GATE_READS_OWN_STAT} (a set's {@code Requires} reading a stat its own tiers raise,
  *       {@code GateValidator.selfReads});</li>
  *   <li>INFO {@link #UNNAMED_SET}.</li>
@@ -73,6 +79,8 @@ public final class GearSetValidator {
     public static final String UNKNOWN_STAT_ID = "UNKNOWN_STAT_ID";
     public static final String DUPLICATE_TIER = "DUPLICATE_TIER";
     public static final String MULTIPLICATIVE_ON_BASE_ZERO = "MULTIPLICATIVE_ON_BASE_ZERO";
+    /** A tier line on a stat its owner mirrors from a record ({@link MirroredStats}), which no gear raises. */
+    public static final String MIRRORED_STAT_ON_GEAR = "MIRRORED_STAT_ON_GEAR";
     public static final String UNKNOWN_SET_EFFECT = "UNKNOWN_SET_EFFECT";
     public static final String TOO_FEW_MEMBERS = "TOO_FEW_MEMBERS";
     public static final String UNNAMED_SET = "UNNAMED_SET";
@@ -108,7 +116,7 @@ public final class GearSetValidator {
         try {
             List<Finding> out = new ArrayList<>(audit(GearSetConfig.getInstance().all().values(),
                     loadedItemIds(),
-                    id -> StatIndexCache.resolve(id) >= 0,
+                    StatIndexCache::resolvesForWrite,
                     GearSetValidator::effectKnown,
                     GearSetValidator::effectFactsOf,
                     GearSetValidator::baseMaxOf));
@@ -446,6 +454,12 @@ public final class GearSetValidator {
         }
         for (Map.Entry<String, StatModifierSpec[]> entry : tier.statModifiers().entrySet()) {
             auditStat(where, entry.getKey(), entry.getValue(), statKnown, baseMax, id, out);
+            // A tier scoped to an act (an ActCondition in its While): what is wrong with it as authored, per line.
+            for (ActConditions.Problem problem : ActConditions.audit(entry.getKey(), tier.whileConditions(),
+                    tier.holdSeconds())) {
+                out.add(Finding.warning(DOMAIN, problem.code(), where + " raises " + entry.getKey()
+                        + " bound to an act, but " + problem.text(), id));
+            }
         }
     }
 
@@ -470,6 +484,15 @@ public final class GearSetValidator {
             return;
         }
         String stat = statId.trim();
+        // The claim first: a claimed reading needs no stat file (a skill's level ships none), so a line on one is
+        // named for what it is, never as an unknown id.
+        MirroredStats.Claim mirrored = MirroredStats.claimOf(stat);
+        if (mirrored != null) {
+            out.add(Finding.warning(DOMAIN, MIRRORED_STAT_ON_GEAR, where + " authors StatModifiers." + stat
+                    + ", which does nothing: " + mirrored.why() + ", so every reading of " + stat
+                    + " ignores gear. Drop the line", id));
+            return;
+        }
         if (!statKnown.test(stat)) {
             out.add(Finding.warning(DOMAIN, UNKNOWN_STAT_ID, where + " authors StatModifiers." + stat
                     + ", which is no registered stat channel, so that line is skipped", id));

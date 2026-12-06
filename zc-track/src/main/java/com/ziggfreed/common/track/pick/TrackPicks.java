@@ -3,10 +3,13 @@ package com.ziggfreed.common.track.pick;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.function.Function;
@@ -22,6 +25,7 @@ import com.hypixel.hytale.codec.util.RawJsonReader;
 import com.ziggfreed.common.grant.Grant;
 import com.ziggfreed.common.progress.asset.GeneratorCore;
 import com.ziggfreed.common.progress.gate.GateEpochs;
+import com.ziggfreed.common.proc.ProcAsset;
 import com.ziggfreed.common.track.PickState;
 import com.ziggfreed.common.track.TrackDerived;
 import com.ziggfreed.common.track.TrackKey;
@@ -154,6 +158,8 @@ public final class TrackPicks {
         @Nonnull private final List<GroupDef> groups;
         /** The other faces of this pick's choice node on any track, set once by the fold before it is published. */
         @Nonnull private List<String> otherFaces = List.of();
+        /** The locks pick generators lay on this pick, set once by the fold before it is published. */
+        @Nonnull private List<PickLock> locks = List.of();
 
         PickDef(@Nonnull TrackPickAsset asset, @Nonnull String id, @Nonnull String trackId,
                 @Nullable String categoryId, @Nonnull List<GroupDef> groups) {
@@ -172,6 +178,15 @@ public final class TrackPicks {
         @Nonnull
         public List<String> otherFaces() {
             return otherFaces;
+        }
+
+        /**
+         * The gates pick generators lay on this pick ({@code TrackPickGeneratorAsset}'s {@code Lock}), each asked
+         * beside its own {@code Requires} before a take: empty for a pick no generator locks.
+         */
+        @Nonnull
+        public List<PickLock> locks() {
+            return locks;
         }
 
         /** How many times this pick's cost was paid on {@code state}: each slot made for a choice, each take else. */
@@ -313,8 +328,10 @@ public final class TrackPicks {
     /**
      * A pick, option or track folded: the next ask folds again, the gate server epoch moves (a branch's
      * points, {@code ziggfreedcommon:track_branch_spent}, read the picks' {@code Branch} and {@code Cost}, so no
-     * verdict kept over the old files outlives them), and every online player's grants are rebuilt on their own
-     * world thread, so a pick switched off takes its grants off and a retuned option pays its new amount.
+     * verdict kept over the old files outlives them), every online player's picks are held to their rank limits
+     * ({@link PickService#holdToLimits}: a pick that now allows fewer ranks gives the rest back, with their points) and
+     * their grants rebuilt, each on their own world thread, so a pick switched off takes its grants off and a retuned
+     * option pays its new amount.
      */
     public static void invalidate() {
         synchronized (TrackPicks.class) {
@@ -322,6 +339,7 @@ public final class TrackPicks {
             authored = null;
         }
         GateEpochs.bumpServer();
+        PickService.holdAllOnlineToLimits();
         TrackDerived.rebuildAllOnline();
     }
 
@@ -352,6 +370,7 @@ public final class TrackPicks {
                     local = fold(TrackPickConfig.getInstance().all(),
                             id -> PickOptionConfig.getInstance().resolve(id),
                             id -> TrackConfig.getInstance().live(id));
+                    lockAll(local, TrackPickConfig.getInstance()::locksOf);
                     folded = local;
                 }
             }
@@ -437,6 +456,18 @@ public final class TrackPicks {
     }
 
     /**
+     * Hand each pick of {@code folded} the locks {@code locksOf} answers for its id (the pick generators' {@code Lock}
+     * groups, {@link TrackPickConfig#locksOf}), before the fold is published. A test folding its own picks passes its
+     * own answer.
+     */
+    public static void lockAll(@Nonnull Folded folded, @Nonnull Function<String, List<PickLock>> locksOf) {
+        for (PickDef pick : folded.byId().values()) {
+            List<PickLock> laid = locksOf.apply(pick.id());
+            pick.locks = laid == null ? List.of() : List.copyOf(laid);
+        }
+    }
+
+    /**
      * Is every pick above {@code asset} in its {@code Parent} chain switched on ({@code picks} by lower-cased id)? A
      * skeleton switched off takes every pick under it away, whatever they write, so one file or one owner entry turns
      * a whole tree off. A Parent no file is ends the walk (the engine reports it), and so does a loop.
@@ -516,23 +547,161 @@ public final class TrackPicks {
     }
 
     /**
+     * How many times {@code id} (a pick or an option) was taken on {@code state} counting only what lives (pure):
+     * {@link PickState#count} over every pick of {@code onTrack} in no stance, and over a pick in a stance only while
+     * {@code counts} says its face is held. A track with no pick in a stance answers {@link PickState#count} exactly,
+     * and {@code counts} is never asked. What {@code ziggfreedcommon:track_pick} reads (live), beside
+     * {@code track_pick_owned} (owned for good, {@link PickState#count}).
+     */
+    public static int liveCount(@Nonnull Collection<PickDef> onTrack, @Nonnull PickState state, @Nullable String id,
+            @Nonnull Predicate<PickDef> counts) {
+        Map<String, PickDef> inStance = null;
+        for (PickDef pick : onTrack) {
+            if (pick.asset().stanceId() != null) {
+                if (inStance == null) {
+                    inStance = new HashMap<>();
+                }
+                inStance.put(pick.id(), pick);
+            }
+        }
+        if (inStance == null) {
+            return state.count(id);
+        }
+        Map<String, PickDef> bound = inStance;
+        Map<String, Boolean> asked = new HashMap<>();
+        return state.keptOnly(pickId -> {
+            PickDef pick = bound.get(TrackKey.normalize(pickId));
+            return pick == null || asked.computeIfAbsent(pick.id(), key -> counts.test(pick));
+        }).count(id);
+    }
+
+    /**
+     * How many takes {@code state} owns of every pick or option whose id matches {@code pattern} (pure): the pattern
+     * any case, {@code *} matching any run of characters (zc-track's one such matcher, {@code ProcAsset.namesId}), so
+     * {@code Your_*_Rank} names every rank pick; each id the record holds (a take's pick, a slot's choice pick, an option
+     * chosen) counted once by {@link PickState#count}, owned for good. 0 for a blank pattern. What
+     * {@code ziggfreedcommon:track_picks_taken} sums over every track.
+     */
+    public static int takenMatching(@Nonnull PickState state, @Nullable String pattern) {
+        String wanted = TrackKey.normalize(pattern);
+        if (wanted.isEmpty() || state.isEmpty()) {
+            return 0;
+        }
+        Set<String> ids = new LinkedHashSet<>(state.takes().keySet());
+        state.slots().forEach((slot, options) -> {
+            Slot parts = slot(slot);
+            if (parts != null) {
+                ids.add(parts.pickId());
+            }
+            ids.addAll(options);
+        });
+        List<String> patterns = List.of(wanted);
+        long total = 0L;
+        for (String id : ids) {
+            if (ProcAsset.namesId(patterns, id)) {
+                total += state.count(id);
+            }
+        }
+        return (int) Math.min(Integer.MAX_VALUE, total);
+    }
+
+    /**
      * The points spent in the branch {@code branch} (any case) of one track's tree (pure): every pick of
-     * {@code onTrack} whose {@code Branch} names it, its cost once for each time it was paid on {@code state}. What
-     * {@code ziggfreedcommon:track_branch_spent} reads.
+     * {@code onTrack} whose {@code Branch} names it, its cost once for each time it was paid on {@code state}. A tree
+     * where no pick is shut for everyone; {@link #branchSpent(Collection, PickState, String, Predicate, int)} is the
+     * rule.
      */
     public static int branchSpent(@Nonnull Collection<PickDef> onTrack, @Nonnull PickState state,
             @Nullable String branch) {
+        return branchSpent(onTrack, state, branch, pick -> false, 0);
+    }
+
+    /**
+     * The points the branch {@code branch} (any case) of one track's tree counts as spent (pure), what
+     * {@code ziggfreedcommon:track_branch_spent} reads and the tree page shows: every pick of {@code onTrack} whose
+     * {@code Branch} names it, its cost once for each time it was paid on {@code state}; and each node of the branch
+     * that {@code shutForEveryone} says no player on this server can take (its own {@code Requires} shut by the server
+     * itself: a feature the server lacks) counted as taken whole, as soon as its own row is open, its points counting
+     * toward every row above it, but never for more in all than {@code earned} less what was paid in the branch:
+     * {@code earned} the points the player's level has given them on the track, spent or not
+     * ({@code PickService.pointsEarned}), so with the shut nodes the branch never counts more than was earned, and a
+     * row opens at the same level on a server that shuts the node as on one where a player spends every point he has
+     * there. A node is a pick bought
+     * outright, or the faces of its row's own choice ({@code Node}, counted only when every face of it in the branch is
+     * shut, at its dearest face, since a player takes one); "taken whole" is its cost times its ranks, less what was
+     * already paid on it (a pick held from when the server could open it). Nodes are counted lowest row first, each
+     * only once the count so far reaches its row's gate ({@code track_branch_spent} on its own branch), so a shut node
+     * never opens its own row or one below it. A pick shut for the player's own reasons (a level, a task, an
+     * either-or) is never asked, so nothing moves on a tree where nothing is shut for everyone; a node with no rank
+     * limit is never counted.
+     */
+    public static int branchSpent(@Nonnull Collection<PickDef> onTrack, @Nonnull PickState state,
+            @Nullable String branch, @Nonnull Predicate<PickDef> shutForEveryone, int earned) {
         String wanted = TrackKey.normalize(branch);
         if (wanted.isEmpty()) {
             return 0;
         }
         long spent = 0L;
+        // A shut node: its row's gate, its full cost (the dearest face's) and what was paid on it.
+        Map<String, long[]> shut = new LinkedHashMap<>();
         for (PickDef pick : onTrack) {
-            if (wanted.equals(pick.asset().branch())) {
-                spent += (long) pick.asset().costPoints() * pick.paidTimes(state);
+            if (!wanted.equals(pick.asset().branch())) {
+                continue;
+            }
+            long paid = (long) pick.asset().costPoints() * pick.paidTimes(state);
+            spent += paid;
+            if (!countsAsTaken(pick, onTrack, shutForEveryone)) {
+                continue;
+            }
+            String node = pick.asset().node();
+            long[] unit = shut.computeIfAbsent(node != null ? "node:" + node : "pick:" + pick.id(), k -> new long[3]);
+            unit[0] = Math.max(unit[0], TrackTree.rowGate(pick.asset(), pick.trackId()));
+            unit[1] = Math.max(unit[1], (long) pick.asset().costPoints() * pick.asset().repeatMax());
+            unit[2] += paid;
+        }
+        List<long[]> byRow = new ArrayList<>(shut.values());
+        byRow.sort((a, b) -> Long.compare(a[0], b[0]));
+        // What the shut nodes add, held to the points earned and not paid here (R1290): with them the branch never
+        // counts more than the player's level gave, as on a server where he spends every point of his in it.
+        long cap = Math.max(0L, (long) earned - spent);
+        long credit = 0L;
+        for (long[] unit : byRow) {
+            if (spent + credit < unit[0] || credit >= cap) {
+                break;
+            }
+            credit = Math.min(cap, credit + Math.max(0L, unit[1] - unit[2]));
+        }
+        return (int) Math.min(Integer.MAX_VALUE, spent + credit);
+    }
+
+    /**
+     * Does {@code pick} count as taken whole in its branch once its row is open
+     * ({@link #branchSpent(Collection, PickState, String, Predicate, int)}, the one rule; the tree page's panel line asks
+     * it too): a pick bought outright with a rank limit that {@code shutForEveryone} says no player on this server can
+     * take, and, as a face of its row's own choice ({@code Node}), every other face of that choice in its branch shut
+     * the same way (one open face leaves the choice to the player). Pure.
+     */
+    public static boolean countsAsTaken(@Nonnull PickDef pick, @Nonnull Collection<PickDef> onTrack,
+            @Nonnull Predicate<PickDef> shutForEveryone) {
+        if (pick.isChoice() || pick.asset().repeatMax() == Integer.MAX_VALUE || !shutForEveryone.test(pick)) {
+            return false;
+        }
+        String node = pick.asset().node();
+        if (node == null) {
+            return true;
+        }
+        String branch = pick.asset().branch();
+        for (PickDef other : onTrack) {
+            if (other == pick || !node.equals(other.asset().node())
+                    || !Objects.equals(branch, other.asset().branch())) {
+                continue;
+            }
+            if (other.isChoice() || other.asset().repeatMax() == Integer.MAX_VALUE
+                    || !shutForEveryone.test(other)) {
+                return false;
             }
         }
-        return (int) Math.min(Integer.MAX_VALUE, spent);
+        return true;
     }
 
     /** One group folded, or null when it names no level (reported). */

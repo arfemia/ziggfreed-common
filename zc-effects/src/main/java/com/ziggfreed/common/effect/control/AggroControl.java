@@ -3,10 +3,14 @@ package com.ziggfreed.common.effect.control;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import com.hypixel.hytale.builtin.npccombatactionevaluator.evaluator.CombatActionEvaluator;
+import com.hypixel.hytale.builtin.npccombatactionevaluator.memory.TargetMemory;
 import com.hypixel.hytale.component.ComponentAccessor;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.role.support.MarkedEntitySupport;
+import com.ziggfreed.common.stats.condition.BossRules;
+import com.ziggfreed.common.stats.condition.ControlKind;
 
 /**
  * Who the creatures near an entity go after, the one way the family does it (the {@code ZigTaunt},
@@ -47,7 +51,8 @@ public final class AggroControl {
     }
 
     /**
-     * Pull every creature within {@code radius} blocks onto {@code taunter} for {@code seconds}.
+     * Pull every creature within {@code radius} blocks onto {@code taunter} for {@code seconds}. A creature whose
+     * rules shrug a taunt (zc-entity's {@code BossRules}) is passed over by every sweep that finds it shrugging one.
      *
      * @return true when the window opened
      */
@@ -61,21 +66,60 @@ public final class AggroControl {
      * wherever either goes, and a pin of its own, so a taunter holds several creatures at once and an area taunt
      * leaves them be. When the time is up the creature's default target slot is cleared if it still holds the
      * taunter, so it picks its next target on its own. A newer pin on the same creature replaces the older one. A
-     * creature friendly toward the taunter is left alone, as {@link #taunt} leaves one.
+     * creature friendly toward the taunter is left alone, as {@link #taunt} leaves one, and so is one whose rules
+     * shrug a taunt (zc-entity's {@code BossRules}); one that comes to shrug it is let go.
      *
      * @return true when the pin was set
      */
     public static boolean tauntOne(@Nonnull ComponentAccessor<EntityStore> accessor,
             @Nullable Ref<EntityStore> taunter, @Nullable Ref<EntityStore> creature, float seconds) {
+        return tauntOne(accessor, taunter, creature, seconds, ControlKind.TAUNT);
+    }
+
+    /**
+     * {@link #tauntOne(ComponentAccessor, Ref, Ref, float)} as a pin of {@code kind}: a {@link ControlKind#TAUNT}, or
+     * a {@link ControlKind#DECOY} for a decoy that draws the creature, so the creature's rules are asked of that kind
+     * as the pin is set and every sweep after. Asked as an ability's own: a caller that adds it as a talent asks
+     * {@code BossRules} first.
+     *
+     * @return true when the pin was set
+     */
+    public static boolean tauntOne(@Nonnull ComponentAccessor<EntityStore> accessor,
+            @Nullable Ref<EntityStore> taunter, @Nullable Ref<EntityStore> creature, float seconds,
+            @Nonnull ControlKind kind) {
         if (!(seconds > 0f) || creature == null || !creature.isValid() || AggroWindows.sameEntity(taunter, creature)) {
             return false;
         }
         AggroWindows windows = windowsFor(accessor, taunter);
-        if (windows == null) {
+        if (windows == null || !BossRules.lands(accessor, creature, kind, false, taunter)) {
             return false;
         }
         long endsAt = System.nanoTime() + (long) (seconds * 1_000_000_000.0);
-        windows.pin(new AggroWindows.Pin(creature, taunter, endsAt));
+        windows.pin(new AggroWindows.Pin(creature, taunter, endsAt, kind));
+        return true;
+    }
+
+    /**
+     * Make one creature ignore and forget {@code source} for {@code seconds}: like {@link #suppress}, but only
+     * {@code creature}, wherever either goes (a pin of its own, replacing any pin it had, a taunt's included), so every
+     * other creature still sees {@code source}. When the time is up the creature may find {@code source} again on its
+     * own. The pin is a {@link ControlKind#DECOY}, the kind a foe drawn off its target is: the creature's rules are
+     * asked of it as the pin is set and every sweep after, asked as an ability's own; a caller that adds it as a talent
+     * asks {@code BossRules} first.
+     *
+     * @return true when the pin was set
+     */
+    public static boolean forgetOne(@Nonnull ComponentAccessor<EntityStore> accessor,
+            @Nullable Ref<EntityStore> source, @Nullable Ref<EntityStore> creature, float seconds) {
+        if (!(seconds > 0f) || creature == null || !creature.isValid() || AggroWindows.sameEntity(source, creature)) {
+            return false;
+        }
+        AggroWindows windows = windowsFor(accessor, source);
+        if (windows == null || !BossRules.lands(accessor, creature, ControlKind.DECOY, false, source)) {
+            return false;
+        }
+        long endsAt = System.nanoTime() + (long) (seconds * 1_000_000_000.0);
+        windows.pin(new AggroWindows.Pin(creature, source, endsAt, ControlKind.DECOY, true));
         return true;
     }
 
@@ -182,6 +226,54 @@ public final class AggroControl {
         long endsAt = System.nanoTime() + (long) (seconds * 1_000_000_000.0);
         windows.open(new AggroWindow(source, kind, radius, endsAt));
         return true;
+    }
+
+    /**
+     * Make one creature forget whom it is after right now (its default target slot's entity: every slot holding it,
+     * its target memory, its evaluator), once, as a suppress's sweep forgets a source: it may find the same target
+     * again once it sees them. A creature with no target, or none at all, is left alone. World thread; never throws.
+     *
+     * @return true when it had a target to forget
+     */
+    public static boolean forgetTarget(@Nonnull ComponentAccessor<EntityStore> accessor,
+            @Nullable Ref<EntityStore> creature) {
+        if (creature == null || !creature.isValid()) {
+            return false;
+        }
+        try {
+            MarkedEntitySupport marked = accessor.getComponent(creature, MarkedEntitySupport.getComponentType());
+            Ref<EntityStore> target = marked == null ? null
+                    : marked.getMarkedEntityRef(MarkedEntitySupport.DEFAULT_TARGET_SLOT);
+            if (target == null) {
+                return false;
+            }
+            AggroSweepSystem.wipe(marked, memoryOf(accessor, creature), evaluatorOf(accessor, creature), target);
+            return true;
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    /** The creature's target memory, or null when it has none or its plugin is not running. */
+    @Nullable
+    private static TargetMemory memoryOf(@Nonnull ComponentAccessor<EntityStore> accessor,
+            @Nonnull Ref<EntityStore> creature) {
+        try {
+            return accessor.getComponent(creature, TargetMemory.getComponentType());
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    /** The creature's combat evaluator, or null when it has none or its plugin is not running. */
+    @Nullable
+    private static CombatActionEvaluator evaluatorOf(@Nonnull ComponentAccessor<EntityStore> accessor,
+            @Nonnull Ref<EntityStore> creature) {
+        try {
+            return accessor.getComponent(creature, CombatActionEvaluator.getComponentType());
+        } catch (Throwable t) {
+            return null;
+        }
     }
 
     @Nullable

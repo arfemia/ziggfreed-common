@@ -21,12 +21,17 @@ import org.junit.jupiter.api.Test;
 
 import com.ziggfreed.common.achievement.asset.AchievementAssetStore;
 import com.ziggfreed.common.achievement.asset.AchievementMilestoneConfig;
+import com.ziggfreed.common.almanac.asset.AlmanacEntryConfig;
 import com.ziggfreed.common.board.asset.BoardAssetStore;
 import com.ziggfreed.common.board.asset.BoardConfig;
 import com.ziggfreed.common.currency.asset.CurrencyConfig;
+import com.ziggfreed.common.factor.DerivedFactorConfig;
+import com.ziggfreed.common.instance.hub.HubDistrictConfig;
 import com.ziggfreed.common.loot.LootableConfig;
 import com.ziggfreed.common.loot.trigger.BonusRowConfig;
 import com.ziggfreed.common.npc.placement.asset.NpcPlacementConfig;
+import com.ziggfreed.common.objectives.title.MarkConfig;
+import com.ziggfreed.common.playerstats.asset.StatConfig;
 import com.ziggfreed.common.proc.CounterConfig;
 import com.ziggfreed.common.proc.HeldEffectConfig;
 import com.ziggfreed.common.proc.ProcConfig;
@@ -40,7 +45,9 @@ import com.ziggfreed.common.track.asset.TrackConfig;
 import com.ziggfreed.common.track.boost.BoostConfig;
 import com.ziggfreed.common.track.pick.TrackPickConfig;
 import com.ziggfreed.common.track.source.TrackSourceConfig;
+import com.ziggfreed.common.ui.form.OwnerFormConfig;
 import com.ziggfreed.common.world.gather.GatherShapeConfig;
+import com.ziggfreed.common.world.pocket.PocketConfig;
 
 /**
  * Every store whose files carry a top-level {@code Requires} folds its load event through the reporting
@@ -54,16 +61,18 @@ import com.ziggfreed.common.world.gather.GatherShapeConfig;
  * the MMO show MMO content.
  *
  * <p>Not listed, because their files carry no top-level {@code Requires} and so cannot be gated:
- * QuestGenerators, ShopEntryGenerators and TrackPickGenerators (a family follows its {@code Base}); DialogueFragments,
+ * QuestGenerators, ShopEntryGenerators and TrackPickGenerators (a family follows its {@code Base}), and the
+ * GeneratorRows they walk (each generated entry still follows its {@code Base} and its own gate); DialogueFragments,
  * DialogueExtensions and Dialogues (a line gates on its own {@code Conditions}); Instances, RollPools, DropRarities,
  * StatDisplays, ObjectiveKinds, OverheadIndicators, QuestIndicators, RewardKinds, BandedEffects,
- * PrefabPlacements, Leaderboard, Arenas, Party, Dungeons, DungeonRooms, DungeonLayouts, RewardChests,
- * DialogueOptionTheme, NpcIdentities, Factors,
- * FeedbackMoments, HudRows, HudSpots, HudPanels, HudCards, PlayerSettings, AchievementCategories,
- * QuestCategories, AchievementMilestones, Almanac (a collection slot gates on its own {@code Requires}: absent
- * where its mod is missing, asked of each viewer otherwise), ShopPools, EncounterBindings,
+ * PrefabPlacements, Leaderboard, Arenas, Party, Dungeons, DungeonRooms, DungeonLayouts, DungeonOmens, RewardChests,
+ * DialogueOptionTheme, NpcIdentities,
+ * FeedbackMoments, HudRows, HudSpots, HudPanels, HudCards, StatBars (a bar's ShowWhen is asked of each player),
+ * PlayerSettings, AchievementCategories,
+ * QuestCategories, AchievementMilestones, ShopPools, EncounterBindings,
  * EncounterParticipation, EncounterRules, CalendarEvents, CalendarSpawns, Titles, Reputations, TrackCurves,
- * TrackCategories, TrackWorldRules, TrackPickOptions, BoostSettings, WeakSpotSettings, EffectFamilies,
+ * TrackCategories, TrackWorldRules, PvpRules, TrackPickOptions, TrackStances, TrackPickRespecs, DiminishKeys,
+ * PackFloors, TrackPrices, TrackSettings, BoostSettings, PlayerPower, WeakSpotSettings, EffectFamilies,
  * ConditionalStats, BlockFamilies, GatherRules and Gateways. A
  * store that gains a
  * top-level {@code Requires} moves from this paragraph into {@code GATED}, and into {@code OWNER_READERS}
@@ -108,9 +117,18 @@ class FrameworkModGateWiringTest {
         GATED.put("BoostAsset", new Gated("Boosts", "BoostConfig", BoostConfig.MOD_GATE_STORE));
         GATED.put("GatherShapeAsset",
                 new Gated("GatherShapes", "GatherShapeConfig", GatherShapeConfig.MOD_GATE_STORE));
+        GATED.put("PocketAsset", new Gated("Pockets", "PocketConfig", PocketConfig.MOD_GATE_STORE));
         GATED.put("ProcAsset", new Gated("Procs", "ProcConfig", ProcConfig.MOD_GATE_STORE));
         GATED.put("CounterAsset", new Gated("Counters", "CounterConfig", CounterConfig.MOD_GATE_STORE));
         GATED.put("HeldEffectAsset", new Gated("HeldEffects", "HeldEffectConfig", HeldEffectConfig.MOD_GATE_STORE));
+        GATED.put("HubDistrictAsset",
+                new Gated("HubDistricts", "HubDistrictConfig", HubDistrictConfig.MOD_GATE_STORE));
+        GATED.put("OwnerFormAsset", new Gated("OwnerForms", "OwnerFormConfig", OwnerFormConfig.MOD_GATE_STORE));
+        GATED.put("DerivedFactorAsset",
+                new Gated("Factors", "DerivedFactorConfig", DerivedFactorConfig.MOD_GATE_STORE));
+        GATED.put("AlmanacEntryAsset", new Gated("Almanac", "AlmanacEntryConfig", AlmanacEntryConfig.MOD_GATE_STORE));
+        GATED.put("MarkAsset", new Gated("Marks", "MarkConfig", MarkConfig.MOD_GATE_STORE));
+        GATED.put("StatAsset", new Gated("Stats", "StatConfig", StatConfig.MOD_GATE_STORE));
     }
 
     /**
@@ -122,6 +140,9 @@ class FrameworkModGateWiringTest {
     }
 
     private static final List<OwnerReader> OWNER_READERS = List.of(
+            new OwnerReader("LootableAsset", "LootableOwnerLayers.reload();",
+                    module("zc-loot", "loot", "LootableOwnerLayers.java"),
+                    "public static void reload()", "GateSpec.missingMod("),
             new OwnerReader("BonusRowAsset", "BonusRowOwnerLayers.reload();",
                     module("zc-loot", "loot", "trigger", "BonusRowOwnerLayers.java"),
                     "public static void reload()", "GateSpec.missingMod("),
@@ -155,6 +176,9 @@ class FrameworkModGateWiringTest {
             new OwnerReader("GatherShapeAsset", "GatherShapeOwnerLayers.reload();",
                     module("zc-world", "world", "gather", "GatherShapeOwnerLayers.java"),
                     "public static void reload()", "GateSpec.missingMod("),
+            new OwnerReader("PocketAsset", "PocketConfig.reloadOwner();",
+                    module("zc-world", "world", "pocket", "PocketConfig.java"),
+                    "public static void reloadOwner()", "GateSpec.missingMod("),
             new OwnerReader("ProcAsset", "ProcOwnerLayers.reloadProcs();",
                     Path.of("zc-track", "src", "main", "java", "com", "ziggfreed", "common", "proc",
                             "ProcOwnerLayers.java"),
@@ -167,16 +191,37 @@ class FrameworkModGateWiringTest {
                     Path.of("zc-track", "src", "main", "java", "com", "ziggfreed", "common", "proc",
                             "ProcOwnerLayers.java"),
                     "public static void reloadHeldEffects()", "GateSpec.missingMod("),
+            new OwnerReader("HubDistrictAsset", "HubDistrictOwnerLayers.reload();",
+                    module("zc-instance", "instance", "hub", "HubDistrictOwnerLayers.java"),
+                    "public static void reload()", "GateSpec.missingMod("),
+            new OwnerReader("OwnerFormAsset", "OwnerFormOwnerLayers.reload();",
+                    module("zc-presentation", "ui", "form", "OwnerFormOwnerLayers.java"),
+                    "public static void reload()", "GateSpec.missingMod("),
+            new OwnerReader("AlmanacEntryAsset", "AlmanacOwnerLayers.reload();",
+                    module("zc-almanac", "almanac", "asset", "AlmanacOwnerLayers.java"),
+                    "public static void reload()", "GateSpec.missingMod("),
+            new OwnerReader("MarkAsset", "MarkOwnerLayers.reload();",
+                    module("zc-objectives", "objectives", "title", "MarkOwnerLayers.java"),
+                    "public static void reload()", "GateSpec.missingMod("),
             new OwnerReader("NpcPlacementAsset", "NpcPlacementOverrides.getInstance().applyOwnerLayer();",
                     module("zc-dialogue", "npc", "placement", "asset", "NpcPlacementOverrides.java"),
                     "public void applyOwnerLayer()", "NpcPlacementAsset.Requires.missingMod("),
+            new OwnerReader("BountyAsset", "BountyOwnerLayer.reload();",
+                    module("zc-commerce", "board", "asset", "BountyOwnerLayer.java"),
+                    "public static void reload()", "GateSpec.missingMod("),
             new OwnerReader("QuestAsset", null,
                     module("zc-progression", "quest", "asset", "QuestOwnerLayers.java"),
-                    "private static QuestAsset decode(", "GateSpec.missingMod("));
+                    "private static QuestAsset decode(", "GateSpec.missingMod("),
+            new OwnerReader("AchievementAsset", null,
+                    module("zc-progression", "achievement", "asset", "AchievementAssetStore.java"),
+                    "private Map<String, AchievementAsset> withOwnerWord()", "GateSpec.missingMod("),
+            new OwnerReader("ShopEntryAsset", null,
+                    module("zc-commerce", "shop", "asset", "ShopAssetStore.java"),
+                    "public Resolution resolve(", "GateSpec.missingMod("));
 
     /** The gated stores that keep no owner file, so there is no owner reader to wire. */
     private static final Set<String> NO_OWNER_FILE =
-            Set.of("LootableAsset", "AchievementAsset", "ShopEntryAsset", "BountyAsset");
+            Set.of("DerivedFactorAsset", "StatAsset");
 
     private static final Path QUEST_STORE = module("zc-progression", "quest", "asset", "QuestAssetStore.java");
 
@@ -269,9 +314,15 @@ class FrameworkModGateWiringTest {
         assertEquals("TrackPicks", TrackPickConfig.getInstance().modGateStore());
         assertEquals("Boosts", BoostConfig.getInstance().modGateStore());
         assertEquals("GatherShapes", GatherShapeConfig.getInstance().modGateStore());
+        assertEquals("Pockets", PocketConfig.getInstance().modGateStore());
         assertEquals("Procs", ProcConfig.getInstance().modGateStore());
         assertEquals("Counters", CounterConfig.getInstance().modGateStore());
         assertEquals("HeldEffects", HeldEffectConfig.getInstance().modGateStore());
+        assertEquals("HubDistricts", HubDistrictConfig.getInstance().modGateStore());
+        assertEquals("OwnerForms", OwnerFormConfig.getInstance().modGateStore());
+        assertEquals("Factors", DerivedFactorConfig.getInstance().modGateStore());
+        assertEquals("Almanac", AlmanacEntryConfig.getInstance().modGateStore());
+        assertEquals("Stats", StatConfig.getInstance().modGateStore());
     }
 
     @Test

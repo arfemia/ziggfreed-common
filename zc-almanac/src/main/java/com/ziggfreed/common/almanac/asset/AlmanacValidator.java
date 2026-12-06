@@ -17,6 +17,8 @@ import javax.annotation.Nullable;
 import com.ziggfreed.common.achievement.asset.AchievementAssetStore;
 import com.ziggfreed.common.almanac.AlmanacKeepsakeCheck;
 import com.ziggfreed.common.almanac.AlmanacKeys;
+import com.ziggfreed.common.almanac.AlmanacRecords;
+import com.ziggfreed.common.almanac.AlmanacRolls;
 import com.ziggfreed.common.almanac.AlmanacSwitch;
 import com.ziggfreed.common.almanac.view.AlmanacView;
 import com.ziggfreed.common.inventory.ItemIds;
@@ -33,7 +35,8 @@ import com.ziggfreed.common.validation.Finding;
 import com.ziggfreed.common.validation.TextKeyAudit;
 
 /**
- * The content audit over the folded season pages, filed under the {@value #DOMAIN} domain: what an author
+ * The content audit over the folded pages (a season's and a standing one), filed under the {@value #DOMAIN} domain:
+ * what an author
  * got wrong in a page, said while the file is still open. While the owner has the Almanac switched off the
  * engine walk reports nothing, since off means absent.
  *
@@ -55,7 +58,11 @@ import com.ziggfreed.common.validation.TextKeyAudit;
  *   <li>ERROR {@link #PAGE_ID_UNUSABLE} (the page is skipped whole, so nothing more is asked of it),
  *       {@link #STAT_ID_UNUSABLE}, {@link #MISSING_KIND} and {@link #UNPRODUCIBLE_KIND} (the tally line can
  *       never count; the last two are the tokens the quest and achievement pools use);</li>
- *   <li>WARNING {@link #UNKNOWN_EVENT} (the page is never listed), {@link #UNKNOWN_KEEPSAKE} (the page's
+ *   <li>WARNING {@link #UNKNOWN_EVENT} (a season's page is never listed; a standing page, which no event answers
+ *       for, is never asked), {@link #UNKNOWN_RECORD_SOURCE} (a {@code Record} part names a source no installed mod
+ *       registered, so it draws nothing; the engine walk asks it of the live sources), {@link #UNKNOWN_ROLL_SOURCE} (a
+ *       {@code Roll} names such a source and writes no {@code Titles} to read instead; INFO {@link #PAGE_WAITS_FOR_NAMES}
+ *       in the engine walk, a page written {@code OnlyWithNames} not listed yet), {@link #UNKNOWN_KEEPSAKE} (the page's
  *       {@code Keepsake} names no achievement file this server loads, or only an {@code Abstract} one, so the
  *       page shows no keepsake shelf), {@link #UNKNOWN_ICON}, {@link #UNKNOWN_HERO_ITEM}, {@link #UNKNOWN_KIND},
  *       {@link #UNKNOWN_COLLECTION_ITEM} (that slot is left out), {@link #COLLECTION_EMPTY} (a collection none
@@ -95,6 +102,9 @@ public final class AlmanacValidator {
     public static final String UNKNOWN_BANNER_ITEM = "UNKNOWN_BANNER_ITEM";
     public static final String UNKNOWN_HERO_NPC = "UNKNOWN_HERO_NPC";
     public static final String UNKNOWN_BANNER_NPC = "UNKNOWN_BANNER_NPC";
+    public static final String UNKNOWN_RECORD_SOURCE = "UNKNOWN_RECORD_SOURCE";
+    public static final String UNKNOWN_ROLL_SOURCE = "UNKNOWN_ROLL_SOURCE";
+    public static final String PAGE_WAITS_FOR_NAMES = "PAGE_WAITS_FOR_NAMES";
 
     /** The pure core's destination check when none is asked: nothing to say. */
     private static final BiFunction<Destination, String, List<Finding>> NO_DESTINATION_CHECK =
@@ -122,6 +132,10 @@ public final class AlmanacValidator {
                     keepsake -> AlmanacKeepsakeCheck.loaded(keepsake, AchievementAssetStore.getInstance().assets())
                             || AchievementAssetStore.getInstance().modGateRefused(keepsake),
                     Destinations::validate, AlmanacView::roleLoaded));
+            out.addAll(unknownRecordSources(AlmanacEntryConfig.getInstance().all().values(), AlmanacRecords::has));
+            out.addAll(unknownRollSources(AlmanacEntryConfig.getInstance().all().values(), AlmanacRolls::has));
+            out.addAll(waitingForNames(AlmanacEntryConfig.getInstance().all().values(),
+                    AlmanacView::namesSomebodyIfAsked));
             out.addAll(AlmanacKeepsakeCheck.findings());
             return out;
         } catch (Throwable t) {
@@ -223,20 +237,109 @@ public final class AlmanacValidator {
         return out;
     }
 
+    /**
+     * Every {@code Record} part, among the parts each page draws, naming a source {@code sourceKnown} says no installed
+     * mod registered: a {@link #UNKNOWN_RECORD_SOURCE} warning, since it draws nothing until that mod is installed.
+     * Pages in id order.
+     */
+    @Nonnull
+    public static List<Finding> unknownRecordSources(@Nonnull Collection<AlmanacEntryAsset> pages,
+            @Nonnull Predicate<String> sourceKnown) {
+        List<AlmanacEntryAsset> ordered = new ArrayList<>();
+        for (AlmanacEntryAsset page : pages) {
+            if (page != null && page.getId() != null && page.sections() != null) {
+                ordered.add(page);
+            }
+        }
+        ordered.sort(Comparator.comparing(AlmanacEntryAsset::getId));
+        List<Finding> out = new ArrayList<>();
+        for (AlmanacEntryAsset page : ordered) {
+            List<AlmanacSectionAsset> sections = page.sections();
+            for (int i = 0; i < sections.size() && i < AlmanacEntryAsset.SECTIONS_MAX; i++) {
+                AlmanacRecordAsset record = sections.get(i).record();
+                String source = record == null ? null : record.source();
+                if (source != null && !sourceKnown.test(source)) {
+                    out.add(Finding.warning(DOMAIN, UNKNOWN_RECORD_SOURCE, "the page '" + page.getId() + "' Sections["
+                            + i + "].Record names the source '" + source + "', which no installed mod registers, so it "
+                            + "draws nothing", page.getId()));
+                }
+            }
+        }
+        return out;
+    }
+
+    /**
+     * Every {@code Roll} part, among the parts each page draws, naming a source {@code sourceKnown} says no installed
+     * mod registered and writing no {@code Titles} to read instead: a {@link #UNKNOWN_ROLL_SOURCE} warning, since it
+     * draws nothing until that mod is installed. A roll with its own Titles reads them meanwhile, and says nothing.
+     * Pages in id order.
+     */
+    @Nonnull
+    public static List<Finding> unknownRollSources(@Nonnull Collection<AlmanacEntryAsset> pages,
+            @Nonnull Predicate<String> sourceKnown) {
+        List<AlmanacEntryAsset> ordered = new ArrayList<>();
+        for (AlmanacEntryAsset page : pages) {
+            if (page != null && page.getId() != null && page.sections() != null) {
+                ordered.add(page);
+            }
+        }
+        ordered.sort(Comparator.comparing(AlmanacEntryAsset::getId));
+        List<Finding> out = new ArrayList<>();
+        for (AlmanacEntryAsset page : ordered) {
+            List<AlmanacSectionAsset> sections = page.sections();
+            for (int i = 0; i < sections.size() && i < AlmanacEntryAsset.SECTIONS_MAX; i++) {
+                AlmanacRollAsset roll = sections.get(i).roll();
+                String source = roll == null ? null : roll.source();
+                if (source != null && roll.titles().isEmpty() && !sourceKnown.test(source)) {
+                    out.add(Finding.warning(DOMAIN, UNKNOWN_ROLL_SOURCE, "the page '" + page.getId() + "' Sections["
+                            + i + "].Roll names the source '" + source + "', which no installed mod registers, and "
+                            + "writes no Titles to read instead, so it names nobody", page.getId()));
+                }
+            }
+        }
+        return out;
+    }
+
+    /**
+     * Every switched-on page written {@code OnlyWithNames} that {@code named} says no roll of names anybody yet: an
+     * INFO {@link #PAGE_WAITS_FOR_NAMES} line, since the Almanac does not list it until somebody holds one of its
+     * titles. Pages in id order.
+     */
+    @Nonnull
+    public static List<Finding> waitingForNames(@Nonnull Collection<AlmanacEntryAsset> pages,
+            @Nonnull Predicate<AlmanacEntryAsset> named) {
+        List<AlmanacEntryAsset> ordered = new ArrayList<>();
+        for (AlmanacEntryAsset page : pages) {
+            if (page != null && page.getId() != null && page.isEnabled() && page.onlyWithNames()) {
+                ordered.add(page);
+            }
+        }
+        ordered.sort(Comparator.comparing(AlmanacEntryAsset::getId));
+        List<Finding> out = new ArrayList<>();
+        for (AlmanacEntryAsset page : ordered) {
+            if (!named.test(page)) {
+                out.add(Finding.info(DOMAIN, PAGE_WAITS_FOR_NAMES, "the page '" + page.getId() + "' is listed only "
+                        + "while a Roll on it names somebody, and none does yet, so the Almanac does not list it",
+                        page.getId()));
+            }
+        }
+        return out;
+    }
+
     private static void auditPage(@Nonnull AlmanacEntryAsset page, @Nonnull Predicate<String> eventLoaded,
             @Nonnull Predicate<String> itemKnown, @Nullable ObjectiveKindRegistry kinds,
             @Nonnull Predicate<String> keyShipped, @Nullable Predicate<String> keepsakeKnown,
             @Nonnull BiFunction<Destination, String, List<Finding>> destinationCheck,
             @Nullable Predicate<String> roleKnown, @Nonnull List<Finding> out) {
         String id = page.getId();
-        String where = "the season page '" + id + "'";
+        String where = (page.standing() ? "the standing page '" : "the season page '") + id + "'";
         if (!AlmanacKeys.usableId(id)) {
             out.add(Finding.error(DOMAIN, PAGE_ID_UNUSABLE, where + " is named with a character the tally format "
                     + "reserves (/ @ | : or a leading $), so the Almanac skips it whole; rename its file", id));
             return;
         }
         out.addAll(page.findings());
-        if (!eventLoaded.test(id)) {
+        if (!page.standing() && !eventLoaded.test(id)) {
             out.add(Finding.warning(DOMAIN, UNKNOWN_EVENT, where + " is named for no calendar event this server "
                     + "loads, so the Almanac never lists it; a page's file name is its event's id", id));
         }
@@ -276,7 +379,8 @@ public final class AlmanacValidator {
         for (int i = 0; i < sections.size() && i < AlmanacEntryAsset.SECTIONS_MAX; i++) {
             AlmanacSectionAsset section = sections.get(i);
             String part = section.part();
-            if (part == null || (AlmanacSectionAsset.BUILT_IN.contains(part) && !placed.add(part))) {
+            if (part == null || (page.standing() && AlmanacSectionAsset.SEASON_ONLY.contains(part))
+                    || (AlmanacSectionAsset.BUILT_IN.contains(part) && !placed.add(part))) {
                 continue;
             }
             auditSection(where + " Sections[" + i + "]", section, itemKnown, keyShipped, destinationCheck, roleKnown,
@@ -343,6 +447,56 @@ public final class AlmanacValidator {
                     "the button into the book shows the raw key");
             if (achievements.buttonDestination() != null) {
                 out.addAll(destinationCheck.apply(achievements.buttonDestination(), id));
+            }
+        }
+        auditRecordParts(where, section, keyShipped, destinationCheck, id, out);
+    }
+
+    /** A roll's, a record's, a note's and a row of buttons' keys, and each button's destination. */
+    private static void auditRecordParts(@Nonnull String where, @Nonnull AlmanacSectionAsset section,
+            @Nonnull Predicate<String> keyShipped,
+            @Nonnull BiFunction<Destination, String, List<Finding>> destinationCheck, @Nonnull String id,
+            @Nonnull List<Finding> out) {
+        AlmanacRollAsset roll = section.roll();
+        if (roll != null && (!roll.titles().isEmpty() || roll.source() != null)) {
+            String at = where + ".Roll";
+            TextKeyAudit.check(out, DOMAIN, id, at + ".Text.TitleKey", roll.titleKey(), keyShipped,
+                    "the roll's heading shows the raw key");
+            TextKeyAudit.check(out, DOMAIN, id, at + ".Text.FlavorKey", roll.flavorKey(), keyShipped,
+                    "the line under the roll's heading shows the raw key");
+            TextKeyAudit.check(out, DOMAIN, id, at + ".CountKey", roll.countKey(), keyShipped,
+                    "the roll's count shows the raw key");
+            TextKeyAudit.check(out, DOMAIN, id, at + ".Empty.TitleKey", roll.emptyTitleKey(), keyShipped,
+                    "the empty roll's title shows the raw key");
+            TextKeyAudit.check(out, DOMAIN, id, at + ".Empty.FlavorKey", roll.emptyFlavorKey(), keyShipped,
+                    "the empty roll's line shows the raw key");
+        }
+        AlmanacRecordAsset record = section.record();
+        if (record != null && record.source() != null) {
+            String at = where + ".Record";
+            TextKeyAudit.check(out, DOMAIN, id, at + ".Text.TitleKey", record.titleKey(), keyShipped,
+                    "the record's heading shows the raw key");
+            TextKeyAudit.check(out, DOMAIN, id, at + ".Text.FlavorKey", record.flavorKey(), keyShipped,
+                    "the line under the record's heading shows the raw key");
+        }
+        AlmanacNoteAsset note = section.note();
+        if (note != null) {
+            String at = where + ".Note";
+            TextKeyAudit.check(out, DOMAIN, id, at + ".Text.TitleKey", note.titleKey(), keyShipped,
+                    "the note's heading shows the raw key");
+            TextKeyAudit.check(out, DOMAIN, id, at + ".Text.FlavorKey", note.flavorKey(), keyShipped,
+                    "the note's paragraph shows the raw key");
+            for (AlmanacNoteAsset.Bullet bullet : note.bullets()) {
+                TextKeyAudit.check(out, DOMAIN, id, at + ".Bullets TitleKey", bullet.titleKey(), keyShipped,
+                        "the bullet shows the raw key");
+                TextKeyAudit.check(out, DOMAIN, id, at + ".Bullets FlavorKey", bullet.flavorKey(), keyShipped,
+                        "the line under the bullet shows the raw key");
+            }
+        }
+        AlmanacActionsAsset actions = section.actions();
+        if (actions != null) {
+            for (AlmanacActionsAsset.Entry entry : actions.entries()) {
+                auditButton(where + ".Actions.Buttons", entry.button(), keyShipped, destinationCheck, id, out);
             }
         }
     }

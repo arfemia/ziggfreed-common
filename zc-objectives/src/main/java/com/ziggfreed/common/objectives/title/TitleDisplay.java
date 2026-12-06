@@ -33,9 +33,27 @@ public final class TitleDisplay {
     }
 
     /** The contribution the bootstrap adds to the seam, under {@link #OWNER} at {@link #ORDER}. */
+    private static final PlayerDisplayNames.Contribution CONTRIBUTION = new PlayerDisplayNames.Contribution() {
+        @Override
+        @Nullable
+        public Message wrap(@Nonnull UUID playerId, @Nonnull Message name) {
+            return TitleDisplay.wrap(playerId, name);
+        }
+
+        /** In chat only while the owner's {@code $Chat} is on (R55); never on the nameplate. */
+        @Override
+        @Nullable
+        public Message wrap(@Nonnull PlayerDisplayNames.Surface surface, @Nonnull UUID playerId,
+                @Nonnull Message name) {
+            return surface == PlayerDisplayNames.Surface.CHAT && !TitleOwnerLayers.chat() ? null
+                    : TitleDisplay.wrap(playerId, name);
+        }
+    };
+
+    /** The contribution the bootstrap adds to the seam, under {@link #OWNER} at {@link #ORDER}. */
     @Nonnull
     public static PlayerDisplayNames.Contribution contribution() {
-        return TitleDisplay::wrap;
+        return CONTRIBUTION;
     }
 
     /** {@link #wrap} over the plain name. */

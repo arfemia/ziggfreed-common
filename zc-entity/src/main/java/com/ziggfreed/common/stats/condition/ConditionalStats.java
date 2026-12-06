@@ -235,6 +235,12 @@ public final class ConditionalStats {
                         int index = StatIndexCache.resolve(onto);
                         if (index != StatIndexCache.UNRESOLVED) {
                             wanted.merge(new OntoKey(index, key), amount, Float::sum);
+                            continue;
+                        }
+                        // A write: a retired id lands on each successor, at its alias's scale.
+                        for (StatIndexCache.Landing landing : StatIndexCache.landingsOf(onto)) {
+                            wanted.merge(new OntoKey(landing.index(), key), (float) (amount * landing.scale()),
+                                    Float::sum);
                         }
                     }
                 }
@@ -392,7 +398,7 @@ public final class ConditionalStats {
                 if (onSelf != null && onSelf != Nearby.Targets.same(healer, target)) {
                     continue;
                 }
-                if (!Nearby.allHold(accessor, target, asset.targetConditions(), now(accessor))) {
+                if (!HitTargets.allHoldAbout(accessor, target, healer, asset.targetConditions(), now(accessor))) {
                     continue;
                 }
                 sum += paid(reading);
@@ -401,6 +407,16 @@ public final class ConditionalStats {
         } catch (Throwable t) {
             return 0.0;
         }
+    }
+
+    /**
+     * The one healing term the library installs in zc-core's healing applier: {@link #healingPoints}, the conditional
+     * healing stats, plus the healer's grants of {@code HealingPower} scoped to this heal
+     * ({@link BoundGrants#healPoints}). Never throws.
+     */
+    public static double healingTerm(@Nonnull ComponentAccessor<EntityStore> accessor,
+            @Nullable Ref<EntityStore> healer, @Nonnull Ref<EntityStore> target) {
+        return healingPoints(accessor, healer, target) + BoundGrants.healPoints(accessor, healer, target);
     }
 
     /**
@@ -476,7 +492,12 @@ public final class ConditionalStats {
 
     /** {@code value} times the reading's count, held to its file's {@code Max}; 0 for a value of 0. */
     private static double paidAt(@Nonnull Reading reading, double value) {
-        return value == 0.0 ? 0.0 : Math.min(value * reading.factor, reading.def.asset().max());
+        return paidAt(value, reading.factor, reading.def.asset().max());
+    }
+
+    /** What a stat at {@code value} pays at a count of {@code factor} under {@code max}; 0 for a value of 0. Pure. */
+    static double paidAt(double value, double factor, double max) {
+        return value == 0.0 ? 0.0 : Math.min(value * factor, max);
     }
 
     /** Do a file's target conditions and hit reads all hold on this hit? */
@@ -488,7 +509,7 @@ public final class ConditionalStats {
             if (target == null || !target.isValid()) {
                 return false;
             }
-            if (!Nearby.allHold(accessor, target, conditions, now(accessor))) {
+            if (!HitTargets.allHoldAbout(accessor, target, attacker, conditions, now(accessor))) {
                 return false;
             }
         }
@@ -539,7 +560,7 @@ public final class ConditionalStats {
 
     /** A stat's current maximum, where modifiers accumulate; 0 when unregistered, absent or not finite. */
     private static double readMax(@Nonnull EntityStatMap stats, @Nonnull String statId) {
-        int index = StatIndexCache.resolve(statId);
+        int index = StatIndexCache.resolveCurrent(statId);
         if (index == StatIndexCache.UNRESOLVED) {
             return 0.0;
         }

@@ -1,0 +1,8 @@
+{
+  "$Comment": "How many kills sooner a bounty goes up on the carrier, in whole kills (2 puts it up two kills before the world's PvP rules say, never below the second kill). A bounty stands on a player who keeps killing other players without dying (the PvP Rules screen on /zigadmin, Bounty.At); this stat lowers that count for its carrier alone, on every read of whether their bounty stands: when it goes up, whether it ends, what the world is told. Any item's StatModifiers raise it like any stat, and so does an effect's RawStatModifiers or a talent's grant. It never reads on a hit and touches nothing but the carrier's own bounty. Base 0; Min -100 so a subtractive modifier never clamps, and a total below 0 changes nothing.",
+  "InitialValue": 0.0,
+  "Min": -100.0,
+  "Max": 0.0,
+  "Shared": false,
+  "HideFromTooltip": false
+}

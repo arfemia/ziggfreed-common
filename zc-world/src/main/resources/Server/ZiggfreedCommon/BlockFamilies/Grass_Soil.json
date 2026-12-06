@@ -1,0 +1,8 @@
+{
+  "$Comment": "Every grass-topped soil block (the plain, deep, dry, wet, sunny, cold and burnt grass and each one's full cover). No native tag tells grass soil apart from other soil, so it is matched by id. A gather shape's Keep names it to leave the grass layer standing. A block joins any family by naming it in its own item Tags under ZigBlockFamily, so another mod opts its blocks in from its own files. Retune or switch it off by id in mods/ziggfreedcommon/block-families.json.",
+  "Match": {
+    "Blocks": [
+      "Soil_Grass*"
+    ]
+  }
+}

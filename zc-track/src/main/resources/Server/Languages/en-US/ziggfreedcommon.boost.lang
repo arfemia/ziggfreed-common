@@ -26,7 +26,7 @@ reward.line = +{0, number}% {1} for {2}
 # Why a boost did not start. {0} the boost; in refused.cooldown {1} how long is left; in the two full lines {0}
 # the most that may run at once.
 refused.unknown = That boost is not on this server.
-refused.standing = {0} runs on its own, so it cannot be started.
+refused.standing = {0} is always on, so there is nothing to start.
 refused.untimed = {0} has no length, so it cannot be started.
 refused.season = {0} is not running right now.
 refused.locked = You do not meet what {0} needs yet.
@@ -81,3 +81,100 @@ command.own.list = Boosts you can start with /zigboost own --boost=<id>:
 command.own.line = {0} ({1})
 command.own.line_wait = {0} ({1}), ready again in {2}
 command.own.refused = That boost did not start.
+# The boost settings screen on the owner menu (OwnerForms/Boost_Settings.json), which edits boost-settings.json.
+form.settings.title = Boost Settings
+form.settings.desc = How boosts add up, how many can run at once, and when your start command runs.
+form.settings.heading.stacking = Adding up
+form.settings.cap = Cap, as a percent
+form.settings.cap.hint = The most every boost on one track adds up to. Zero turns every boost off. A mod's own bonus does not count toward it.
+form.settings.highest = Strongest only
+form.settings.highest.hint = On counts only the strongest server boost and the strongest personal one on a track, added together.
+form.settings.heading.limits = How many can run
+form.settings.personal = Personal boosts
+form.settings.personal.hint = How many boosts one player can have running at once. Zero lets nobody start one.
+form.settings.server = Server boosts
+form.settings.server.hint = How many server boosts can run at once. Zero lets nobody start one.
+form.settings.heading.start = When a boost starts
+form.settings.start.note = A server command of your own that runs as the console whenever any mod's boost starts: an announcement, a webhook, a reward. Only a server operator sees and changes the command itself on this screen; it lives in boost-settings.json, under Default, OnStart, Command.
+form.settings.start.on = Run your command
+form.settings.start.on.hint = On runs the command from boost-settings.json each time a boost starts.
+form.settings.start.personal = On personal boosts
+form.settings.start.personal.hint = Run it when a player's own boost starts.
+form.settings.start.server = On server boosts
+form.settings.start.server.hint = Run it when a server boost starts.
+form.settings.start.replaces = Replaces the announcement
+form.settings.start.replaces.hint = On keeps the usual line to everyone off when a server boost starts, for a command that announces it instead.
+# The boost templates screen on the owner menu (OwnerForms/Boost_Templates.json), which edits boosts.json one boost
+# at a time, and the owner menu's Award Boost screen. In give.done {0} is the boost and {1} the player; in
+# give.received and give.server_done {0} is the boost; in give.player_offline and give.failed {0} is the player; in
+# give.own.personal and give.own.server {0} is what the boost gives on its own, as a reward reads; in
+# give.bad_percent and give.bad_minutes {0} is the most it can be.
+form.templates.title = Boost Templates
+form.templates.desc = The boosts players can switch on themselves
+form.templates.enabled = Switched on
+form.templates.enabled.hint = On unless you switch it off. Off takes the boost away: nobody can start it, and one already running stops.
+form.templates.heading.gives = What it gives
+form.templates.percent = Percent more
+form.templates.percent.hint = How much more every gain on what it lifts earns while it runs. 50 is half as much again, 100 doubles it.
+form.templates.seconds = Length, in seconds
+form.templates.seconds.hint = How long it runs once started. 1800 is half an hour.
+form.templates.heading.stack = Starting it again
+form.templates.cooldown = Wait, in seconds
+form.templates.cooldown.hint = How long a player waits after starting it before they can start it again. Zero is no wait.
+form.templates.max = Running at once
+form.templates.max.hint = How many of it can run at once for one player, or for the server when it is a server boost. Zero sets no limit of its own.
+form.standing.title = Standing Boosts
+form.standing.desc = The boosts that lift every player all the time
+form.standing.enabled = Switched on
+form.standing.enabled.hint = On unless you switch it off. Off takes the boost away until you switch it on again.
+form.standing.percent = Percent more
+form.standing.percent.hint = How much more every gain on what it lifts earns, for every player, all the time. 50 is half as much again, 100 doubles it.
+give.title = Award Boost
+give.tile.line = Give a player a boost, or start one for the whole server.
+give.line = Pick a boost, then give it to a player or start it for everyone.
+give.none = There is no boost to give on this server.
+give.heading.boost = The boost
+give.boost = Boost
+give.track = What it lifts
+give.track.all = Everything it lifts
+give.percent = Percent more
+give.minutes = Length, in minutes
+give.own.blank = The boost's own
+give.own.personal = Left blank, it gives {0}, to one player.
+give.own.server = Left blank, it gives {0}, to everyone on the server.
+give.heading.player = Give it to a player
+give.player.note = It waits in their Claims and starts when they collect it.
+give.player = Player name
+give.give = Give
+give.heading.server = Start it for everyone
+give.server.note = Starts it now for every player on the server.
+give.server = Start for everyone
+give.back = Back
+give.unknown = That boost is not on this server any more.
+give.bad_percent = The percent has to be a number above 0 and at most {0, number}.
+give.bad_minutes = The length has to be a whole number of minutes, from 1 to {0, number}.
+give.bad_track = That boost does not lift what you picked.
+give.player_needed = Type the name of the player to give it to.
+give.player_offline = No player named {0} is online.
+give.failed = Could not give {0} the boost. Try again in a moment.
+give.received = You were given {0}. Collect it from your Claims when you want it to start.
+give.done = {0} is waiting in {1}'s Claims.
+give.server_done = {0} has started for everyone.
+give.server_refused = That boost could not start for everyone.
+# The boost settings screen's start command (OwnerForms/Boost_Settings.json), which only a server operator sees, and
+# the Award Boost screen's permission grant for a boost players start themselves. In give.granted {0} is the
+# permission node, {1} the player and {2} the boost; in give.node.held {0} is the player and {1} the node; in
+# give.node.received {0} is the boost; in give.node.failed {0} is the player.
+form.settings.start.command = The command (runs as the console)
+form.settings.start.command.hint = Runs as the server console, with everything the console can do, each time a boost starts while Run your command is on. Only a server operator sees this setting.
+give.heading.node = Let a player start it themselves
+give.node.note = A boost players start themselves asks for a permission. Pick it here and Grant gives the player named above, online, exactly that permission, so they can start the boost whenever its wait is over.
+give.node = Permission to grant
+give.grant = Grant
+give.node.none = No boost players start themselves asks for a permission on this server.
+give.node.unknown = That boost does not ask for a permission any more.
+give.node.bad = That boost's permission cannot be granted from here. Grant it with your permission tools.
+give.node.held = {0} already holds {1}.
+give.node.failed = Could not grant the permission to {0}. Try again in a moment.
+give.node.received = You were given the permission {0} asks for. /zigboost own lists every boost you can start.
+give.granted = Granted {0} to {1}: the permission {2} asks for.

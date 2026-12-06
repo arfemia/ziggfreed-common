@@ -1,0 +1,33 @@
+$ZK = "../Common/ZigTokens.ui";
+$ZX = "../Common/ZigText.ui";
+$ZW = "../Common/ZigKit.ui";
+
+// A roll of a title's holders on the Almanac page (Pages/ZigAlmanacPage.ui), appended by
+// com.ziggfreed.common.almanac.page.AlmanacRecordParts into #Sections and addressed by index as "#Sections[i] #Id":
+// the header with its count ("12 keepers"), the line under it (#RollLine), #RollList (the kit's list, a section per
+// title, each holder a row, the player looking marked), and #RollEmpty (the kit's empty state, in the list's place
+// while nobody holds one of its titles).
+
+Group #ZigAlmanacRoll {
+  LayoutMode: Top;
+
+  $ZW.@ZigSectionHeader #RollHeader {
+    @Anchor = (Top: $ZK.@ZigSpace4, Bottom: $ZK.@ZigSpace3);
+  }
+
+  Label #RollLine {
+    Anchor: (Bottom: $ZK.@ZigSpace3);
+    Text: "";
+    Visible: false;
+    Style: (...$ZX.@ZigBodyStyle, Wrap: true, WrapMaxLines: 2);
+  }
+
+  Group #RollList {
+    LayoutMode: Top;
+  }
+
+  $ZW.@ZigEmptyState #RollEmpty {
+    Anchor: (Height: 200);
+    Visible: false;
+  }
+}

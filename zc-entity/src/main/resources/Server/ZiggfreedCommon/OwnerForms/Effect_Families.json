@@ -1,0 +1,27 @@
+{
+  "$Comment": "The in-game screen for the effect families (stuns, slows, burning and the rest), on the owner menu (/zigadmin): one row per family that shortens its effects by a stat, each opening the most it can be shortened. Saved into mods/ziggfreedcommon/effect-families.json under that family's id, beside the value it has without your file; which effects belong to a family stays in the pack's file. Every word is a key of ziggfreedcommon.entity.owner.lang.",
+  "Title": "ziggfreedcommon.entity.owner.form.families.title",
+  "Description": "ziggfreedcommon.entity.owner.form.families.desc",
+  "Icon": "Weapon_Bomb_Stun",
+  "Section": "ziggfreedcommon",
+  "Order": 112,
+  "File": "ziggfreedcommon/effect-families.json",
+  "Entries": {
+    "Having": "Duration.CutBy"
+  },
+  "Sections": [
+    {
+      "Heading": "ziggfreedcommon.entity.owner.form.families.heading.duration",
+      "Fields": [
+        {
+          "Path": "Duration.CutCap",
+          "Kind": "Number",
+          "Label": "ziggfreedcommon.entity.owner.form.families.cutcap",
+          "Hint": "ziggfreedcommon.entity.owner.form.families.cutcap.hint",
+          "Min": 0,
+          "Max": 100
+        }
+      ]
+    }
+  ]
+}

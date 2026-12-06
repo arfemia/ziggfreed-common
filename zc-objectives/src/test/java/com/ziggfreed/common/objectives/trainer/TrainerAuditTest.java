@@ -76,4 +76,33 @@ class TrainerAuditTest {
         assertTrue(lines.get(2).message().startsWith("2 pick(s) name the trainer 'gone', which no placement file"),
                 "one line names the trainer and how many picks name it: " + lines.get(2).message());
     }
+
+    @Test
+    void takesDecodeAndEachSlipIsOneWarning() throws Exception {
+        NpcPlacementAsset taker = placement("Taker_A", "{ \"Trainer\": { \"Tracks\": [ \"Mining\" ], \"Takes\": "
+                + "[ { \"From\": \"Hall\", \"Tracks\": [ \"Mining\", \"Fishing\" ] }, "
+                + "{ \"From\": \"Nobody\", \"Tracks\": [ \"Mining\" ] } ] } }");
+        assertEquals(2, taker.getTrainer().takes().size());
+        assertEquals(List.of("Mining", "Fishing"), taker.getTrainer().takes().get(0).tracks());
+        List<NpcPlacementAsset> placements = List.of(taker,
+                placement("Taker_B", "{ \"Trainer\": { \"Tracks\": [ \"Mining\" ], \"Takes\": "
+                        + "[ { \"From\": \"Hall\", \"Tracks\": [ \"Mining\" ] } ] } }"),
+                placement("Hall", "{ \"Trainer\": {} }"));
+        List<Finding> findings = TrainerAudit.audit(placements, id -> true, id -> true, id -> null, List.of(),
+                id -> false, id -> true);
+        assertEquals(List.of(TrainerAudit.TAKE_TRACK_NOT_TAUGHT, TrainerAudit.TAKE_FROM_NO_TRAINER,
+                TrainerAudit.TAKE_TWO_TAKERS), findings.stream().map(Finding::code).toList());
+    }
+
+    @Test
+    void aTakerTeachingTheTrackByItsCategoryTeachesIt() throws Exception {
+        List<NpcPlacementAsset> placements = List.of(
+                placement("Taker_C", "{ \"Trainer\": { \"Categories\": [ \"Gathering\" ], \"Takes\": "
+                        + "[ { \"From\": \"Hall\", \"Tracks\": [ \"Fishing\", \"Swords\" ] } ] } }"),
+                placement("Hall", "{ \"Trainer\": {} }"));
+        List<Finding> findings = TrainerAudit.audit(placements, id -> true, id -> true, id -> null, List.of(),
+                id -> false, id -> true, id -> false, track -> "Fishing".equals(track) ? "Gathering" : "Combat");
+        assertEquals(List.of(TrainerAudit.TAKE_TRACK_NOT_TAUGHT), findings.stream().map(Finding::code).toList(),
+                "only the track outside its category: " + findings);
+    }
 }

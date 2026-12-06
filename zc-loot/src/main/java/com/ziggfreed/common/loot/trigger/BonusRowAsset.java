@@ -12,9 +12,10 @@ import com.hypixel.hytale.assetstore.map.JsonAssetWithMap;
 import com.hypixel.hytale.codec.Codec;
 import com.hypixel.hytale.codec.KeyedCodec;
 import com.hypixel.hytale.codec.builder.BuilderCodec;
+import com.hypixel.hytale.codec.codecs.array.ArrayCodec;
+import com.hypixel.hytale.server.core.modules.entity.condition.Condition;
 import com.ziggfreed.common.asset.EditorDataSets;
 import com.ziggfreed.common.asset.EditorSchema;
-import com.ziggfreed.common.asset.PresenceRequiresCodec;
 import com.ziggfreed.common.asset.SeasonLeaf;
 import com.ziggfreed.common.factor.FactorFormula;
 import com.ziggfreed.common.loot.LootRef;
@@ -70,6 +71,8 @@ public final class BonusRowAsset implements JsonAssetWithMap<String, DefaultAsse
     @Nullable private GateSpec requires;
     @Nullable private String group;
     @Nullable private Boolean addsYield;
+    @Nullable private Condition[] holder;
+    @Nullable private Harvested harvested;
     /** The live part of {@link #requires}, lifted once per instance ({@link StoreGates#live}). */
     @Nullable private volatile GateSpec[] live;
 
@@ -155,6 +158,55 @@ public final class BonusRowAsset implements JsonAssetWithMap<String, DefaultAsse
         }
     }
 
+    /**
+     * What a {@code PickupItem} row asks of the block the harvest was of (zc-objectives' harvest payload: the block, its
+     * state at the harvest, how long it sat at its last stage), each leaf asking nothing when unwritten: a trap's baited
+     * catch, a crop left ripe a while. A harvest that names no block (a loose item picked) fails a row that writes any.
+     */
+    public static final class Harvested {
+
+        @Nullable protected String match;
+        @Nullable protected String state;
+        @Nullable protected Double minFullSeconds;
+
+        public static final BuilderCodec<Harvested> CODEC = BuilderCodec.builder(Harvested.class, Harvested::new)
+                .appendInherited(new KeyedCodec<>("Match", Codec.STRING, false),
+                        (o, v) -> o.match = v, o -> o.match, (o, p) -> o.match = p.match)
+                .documentation("The block harvested, as a name pattern or a set key (BlockFamily:Fishing_Trap). Any "
+                        + "block when unauthored.").add()
+                .appendInherited(new KeyedCodec<>("State", Codec.STRING, false),
+                        (o, v) -> o.state = v, o -> o.state, (o, p) -> o.state = p.state)
+                .documentation("The block's state at the harvest, as a name pattern (Baited_*), any case. Any state "
+                        + "when unauthored.").add()
+                .appendInherited(new KeyedCodec<>("MinFullSeconds", Codec.DOUBLE, false),
+                        (o, v) -> o.minFullSeconds = v, o -> o.minFullSeconds,
+                        (o, p) -> o.minFullSeconds = p.minFullSeconds)
+                .documentation("The least time the block sat at its last stage before the harvest, in seconds (a "
+                        + "trap left full a while). No least when unauthored.").add()
+                .build();
+
+        public Harvested() {
+        }
+
+        /** The block key, trimmed; blank asks nothing. */
+        @Nonnull
+        public String match() {
+            return match == null ? "" : match.trim();
+        }
+
+        /** The state pattern, trimmed; blank asks nothing. */
+        @Nonnull
+        public String state() {
+            return state == null ? "" : state.trim();
+        }
+
+        /** The least seconds full, or null to ask nothing. */
+        @Nullable
+        public Double minFullSeconds() {
+            return minFullSeconds == null || !Double.isFinite(minFullSeconds) ? null : minFullSeconds;
+        }
+    }
+
     public static final AssetBuilderCodec<String, BonusRowAsset> CODEC = SeasonLeaf.append(AssetBuilderCodec.builder(
                     BonusRowAsset.class,
                     BonusRowAsset::new,
@@ -204,7 +256,16 @@ public final class BonusRowAsset implements JsonAssetWithMap<String, DefaultAsse
             .metadata(EditorSchema.defaultValue(true))
             .documentation("Whether the moment's yield adds to the Chance this row writes: a break's or a hand "
                     + "harvest's gathering yield, a kill's kill yield. Set false to keep the Chance exactly as "
-                    + "written. A row writing no Chance always fires either way.").add(),
+                    + "written. A row writing no Chance always fires either way.").add()
+            .appendInherited(new KeyedCodec<>("Holder", new ArrayCodec<>(Condition.CODEC, Condition[]::new), false),
+                    (a, v) -> a.holder = v, a -> a.holder, (a, p) -> a.holder = p.holder)
+            .documentation("Entity conditions every one of which must hold on the player at the moment, asked before "
+                    + "the chance (InFluid for a find dug while standing in water, ZigBlocksNear for one near ruins). "
+                    + "None when unauthored.").add()
+            .appendInherited(new KeyedCodec<>("Harvested", Harvested.CODEC, false),
+                    (a, v) -> a.harvested = v, a -> a.harvested, (a, p) -> a.harvested = p.harvested)
+            .documentation("For a PickupItem row: what the block harvested must be (its block, its state, how long "
+                    + "it sat full). Nothing asked when unauthored.").add(),
                     (a, v) -> a.season = v, a -> a.season)
             .build();
 
@@ -232,6 +293,18 @@ public final class BonusRowAsset implements JsonAssetWithMap<String, DefaultAsse
     @Nullable
     public When getWhen() {
         return when;
+    }
+
+    /** The conditions asked of the player before the chance; empty when unwritten. */
+    @Nonnull
+    public Condition[] holder() {
+        return holder == null ? new Condition[0] : holder;
+    }
+
+    /** What a harvest's block must be, or null to ask nothing. */
+    @Nullable
+    public Harvested harvested() {
+        return harvested;
     }
 
     /** The moment this row answers for, or null when none was named or the name was unknown. */
@@ -290,18 +363,6 @@ public final class BonusRowAsset implements JsonAssetWithMap<String, DefaultAsse
     @Nullable
     public GateSpec requires() {
         return requires;
-    }
-
-    /**
-     * The block's conditions in the old presence shape.
-     *
-     * @deprecated this row's {@code Requires} is read whole now: {@link #requires()} is the block. Removed in
-     *     a later release.
-     */
-    @Deprecated(since = "2.6.0")
-    @Nullable
-    public PresenceRequiresCodec.Block getRequires() {
-        return requires == null ? null : PresenceRequiresCodec.Block.of(requires.factorsOrEmpty());
     }
 
     /** The part of {@link #requires()} asked of the player per moment, lifted once; null when nothing is. */

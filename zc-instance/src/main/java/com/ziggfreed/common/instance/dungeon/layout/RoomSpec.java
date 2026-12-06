@@ -21,7 +21,8 @@ import javax.annotation.Nullable;
  * @param depthMin       the least fraction of the run's path it may stand at, 0 to 1
  * @param depthMax       the most fraction of the run's path it may stand at, 0 to 1
  * @param needs          the roles a room placed earlier, on a branch, must fill before this one
- * @param keepMarkers    whether the painter keeps the prefab's own spawn markers
+ * @param keepMarkers    whether the room logic places the prefab's own entities that are no logic (spawn and patrol
+ *                       markers, NPCs, props); the painter places no entity
  * @param keepContainers whether the painter keeps the prefab's own containers
  * @param fill           the block the painter fills the cells its prefab leaves unlisted inside {@code box} with, as
  *                       written (a block id is the engine's, never folded); null for its stratum's, else none. The
@@ -37,6 +38,9 @@ public record RoomSpec(@Nonnull String id, @Nonnull String prefab, @Nonnull Box 
 
     /** The role of a room that closes one open door. */
     public static final String CAP_ROLE = "cap";
+
+    /** The role of a run's first room, which no room joins onto: it alone may have no door to be entered by. */
+    public static final String ENTRY_ROLE = "entry";
 
     /** The suffix that makes a prefab name a pool of every prefab in its folder. */
     public static final String POOL_SUFFIX = ".*";
@@ -99,6 +103,17 @@ public record RoomSpec(@Nonnull String id, @Nonnull String prefab, @Nonnull Box 
         int n = 0;
         for (DoorSpec door : doors) {
             if (door.usable()) {
+                n++;
+            }
+        }
+        return n;
+    }
+
+    /** How many of its doors it can be entered by: those with a facing that are not exit-only. */
+    public int enterableDoorCount() {
+        int n = 0;
+        for (DoorSpec door : doors) {
+            if (door.enterable()) {
                 n++;
             }
         }

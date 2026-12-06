@@ -1,0 +1,59 @@
+{
+  "$Comment": "The in-game screen for titles, on the owner menu (/zigadmin). Above the list, one switch says whether a chat line names its sender with their title, and one whether a title a player earns shows itself while they show none (both file-wide switches, $Chat and $AutoShow). Below them, one row per real title (a skeleton a family stands on, Abstract, is left out), each opening whether it is on offer, whether it stays secret until earned and where it sorts in the picker, saved into mods/ziggfreedcommon/titles.json under the title's id, beside the value it has without your file. Every word is a key of ziggfreedcommon.title.lang. Retune this screen in mods/ziggfreedcommon/owner-forms.json under the id Titles.",
+  "Title": "ziggfreedcommon.title.form.titles.title",
+  "Description": "ziggfreedcommon.title.form.titles.desc",
+  "Icon": "Deco_Scroll",
+  "Section": "ziggfreedcommon",
+  "Order": 26,
+  "File": "ziggfreedcommon/titles.json",
+  "Entries": { "Name": "Text.TitleKey" },
+  "Sections": [
+    {
+      "Heading": "ziggfreedcommon.title.form.titles.heading.chat",
+      "Fields": [
+        {
+          "Path": "$Chat",
+          "Kind": "Switch",
+          "Label": "ziggfreedcommon.title.form.titles.chat",
+          "Hint": "ziggfreedcommon.title.form.titles.chat.hint"
+        }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.title.form.titles.heading.autoshow",
+      "Fields": [
+        {
+          "Path": "$AutoShow",
+          "Kind": "Switch",
+          "Label": "ziggfreedcommon.title.form.titles.autoshow",
+          "Hint": "ziggfreedcommon.title.form.titles.autoshow.hint"
+        }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.title.form.titles.heading.title",
+      "Fields": [
+        {
+          "Path": "Enabled",
+          "Kind": "Switch",
+          "Label": "ziggfreedcommon.title.form.titles.enabled",
+          "Hint": "ziggfreedcommon.title.form.titles.enabled.hint"
+        },
+        {
+          "Path": "Hidden",
+          "Kind": "Switch",
+          "Label": "ziggfreedcommon.title.form.titles.hidden",
+          "Hint": "ziggfreedcommon.title.form.titles.hidden.hint"
+        },
+        {
+          "Path": "Order",
+          "Kind": "Whole",
+          "Label": "ziggfreedcommon.title.form.titles.order",
+          "Hint": "ziggfreedcommon.title.form.titles.order.hint",
+          "Min": -100000,
+          "Max": 100000
+        }
+      ]
+    }
+  ]
+}

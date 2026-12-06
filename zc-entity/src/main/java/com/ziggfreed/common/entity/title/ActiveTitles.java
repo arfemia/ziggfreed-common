@@ -29,15 +29,16 @@ import com.ziggfreed.common.util.SafeLog;
  * it may not touch, or who are not online at all. It answers the same whether the player is online or
  * not, so a title on a row never tells a viewer who is online.
  *
- * <p>Per player it keeps three things: the title they show, every title they have earned, and the
+ * <p>Per player it keeps five things: the title they show, every title they have earned, the mark they
+ * show and every mark they hold (what shows beside a name: a mark is {@link ZigMarkComponent}'s), and the
  * username they last connected with (so an admin command can name a player who is offline). For an
- * online player it mirrors {@link ZigTitleComponent}: seeded at connect from the saved record and
- * refreshed by every changed write through the title write path, so a row reads the live choice. A
- * player who leaves keeps their entry. The whole record is written to its file ({@link #DEFAULT_FILE})
- * a moment after a change, on the flusher {@link #persistTo} was given, and at once when a player
- * leaves, so a restart names every player with the title they last chose. A file from before the
- * earned set and usernames were kept reads them as empty, and each player enters them at their next
- * connect.
+ * online player it mirrors {@link ZigTitleComponent} and {@link ZigMarkComponent}: seeded at connect from
+ * the saved records and refreshed by every changed write through their write paths, so a row reads the
+ * live choice. A player who leaves keeps their entry. The whole record is written to its file
+ * ({@link #DEFAULT_FILE}) a moment after a change, on the flusher {@link #persistTo} was given, and at once
+ * when a player leaves, so a restart names every player with the title and mark they last chose. A file
+ * from before the earned sets, the marks and usernames were kept reads them as empty, and each player
+ * enters them at their next connect.
  *
  * <p>Single-process: a fleet sharing one database keeps one per server, each corrected at the
  * player's next connect there. Lock-free reads from any thread; writes to the file are serialized.
@@ -50,10 +51,11 @@ public final class ActiveTitles {
     /** How long a change waits before the record is written, so a burst of connects writes once. */
     public static final long FLUSH_DELAY_SECONDS = 2L;
 
-    private static final Map<UUID, String> BY_PLAYER = new ConcurrentHashMap<>();
+    /** The titles: each player's shown title and earned set. */
+    private static final Shown TITLES = new Shown();
 
-    /** Each player's earned ids, lower-cased, as an unmodifiable sorted set; a player with none has no row. */
-    private static final Map<UUID, Set<String>> EARNED = new ConcurrentHashMap<>();
+    /** The marks: each player's shown mark and held set. */
+    private static final Shown MARKS = new Shown();
 
     /** The username each player last connected with, as the engine spelt it. */
     private static final Map<UUID, String> USERNAMES = new ConcurrentHashMap<>();
@@ -86,13 +88,109 @@ public final class ActiveTitles {
 
     /**
      * On-disk shape: a player's id to the lower-cased id of the title they show, to the ids they have
-     * earned, and to the username they last connected with. The last two may be absent (a file written
-     * before they were kept), and read as empty.
+     * earned, to the mark they show and the marks they hold, and to the username they last connected with.
+     * All but the first may be absent (a file written before they were kept), and read as empty.
      */
     private static final class Doc {
         Map<String, String> shownTitles;
         Map<String, List<String>> earnedTitles;
+        Map<String, String> shownMarks;
+        Map<String, List<String>> earnedMarks;
         Map<String, String> usernames;
+    }
+
+    /**
+     * One kind of thing a player shows beside their name: per player, the one they show and every one they hold,
+     * lower-cased. Titles and marks keep the same two facts, so they are one shape twice.
+     */
+    private static final class Shown {
+
+        final Map<UUID, String> byPlayer = new ConcurrentHashMap<>();
+
+        /** Each player's ids, lower-cased, as an unmodifiable sorted set; a player with none has no row. */
+        final Map<UUID, Set<String>> held = new ConcurrentHashMap<>();
+
+        @Nullable
+        String of(@Nullable UUID playerId) {
+            return playerId == null ? null : byPlayer.get(playerId);
+        }
+
+        @Nonnull
+        Set<String> held(@Nullable UUID playerId) {
+            Set<String> ids = playerId == null ? null : held.get(playerId);
+            return ids == null ? Set.of() : ids;
+        }
+
+        @Nonnull
+        List<UUID> holdersOf(@Nullable String anyId) {
+            String id = normalize(anyId);
+            if (id == null) {
+                return List.of();
+            }
+            List<UUID> holders = new ArrayList<>();
+            for (Map.Entry<UUID, Set<String>> e : held.entrySet()) {
+                if (e.getValue().contains(id)) {
+                    holders.add(e.getKey());
+                }
+            }
+            return holders.isEmpty() ? List.of() : Collections.unmodifiableList(holders);
+        }
+
+        boolean putShown(@Nonnull UUID playerId, @Nullable String anyId) {
+            String shown = normalize(anyId);
+            String before = shown == null ? byPlayer.remove(playerId) : byPlayer.put(playerId, shown);
+            return !Objects.equals(before, shown);
+        }
+
+        boolean putHeld(@Nonnull UUID playerId, @Nullable Collection<String> ids) {
+            Set<String> now = normalizedSet(ids);
+            Set<String> before = now.isEmpty() ? held.remove(playerId) : held.put(playerId, now);
+            return !Objects.equals(before == null ? Set.of() : before, now);
+        }
+
+        @Nonnull
+        Map<String, String> writeShown() {
+            Map<String, String> out = new TreeMap<>();
+            for (Map.Entry<UUID, String> e : byPlayer.entrySet()) {
+                out.put(e.getKey().toString(), e.getValue());
+            }
+            return out;
+        }
+
+        @Nonnull
+        Map<String, List<String>> writeHeld() {
+            Map<String, List<String>> out = new TreeMap<>();
+            for (Map.Entry<UUID, Set<String>> e : held.entrySet()) {
+                out.put(e.getKey().toString(), new ArrayList<>(e.getValue()));
+            }
+            return out;
+        }
+
+        void read(@Nullable Map<String, String> shown, @Nullable Map<String, List<String>> heldIds) {
+            if (shown != null) {
+                for (Map.Entry<String, String> e : shown.entrySet()) {
+                    UUID playerId = playerIdOf(e.getKey());
+                    String id = normalize(e.getValue());
+                    if (playerId != null && id != null) {
+                        byPlayer.put(playerId, id);
+                    }
+                }
+            }
+            if (heldIds != null) {
+                for (Map.Entry<String, List<String>> e : heldIds.entrySet()) {
+                    UUID playerId = playerIdOf(e.getKey());
+                    Set<String> ids = normalizedSet(e.getValue());
+                    if (playerId != null && !ids.isEmpty()) {
+                        held.put(playerId, ids);
+                    }
+                }
+            }
+        }
+
+        void clear() {
+            byPlayer.clear();
+            held.clear();
+        }
     }
 
     private ActiveTitles() {
@@ -101,7 +199,7 @@ public final class ActiveTitles {
     /** The lower-cased id of the title {@code playerId} shows, online or not, or null for none or unknown. */
     @Nullable
     public static String of(@Nullable UUID playerId) {
-        return playerId == null ? null : BY_PLAYER.get(playerId);
+        return TITLES.of(playerId);
     }
 
     /**
@@ -110,8 +208,51 @@ public final class ActiveTitles {
      */
     @Nonnull
     public static Set<String> earned(@Nullable UUID playerId) {
-        Set<String> earned = playerId == null ? null : EARNED.get(playerId);
-        return earned == null ? Set.of() : earned;
+        return TITLES.held(playerId);
+    }
+
+    /**
+     * Every player this record knows has earned {@code titleId} (any case), online or not, in no set order: unmodifiable,
+     * and empty for a blank id or a title nobody holds. A roll of a title's holders (a hall of fame, a plaque) reads it,
+     * never a player's store, so it names an offline holder as surely as an online one.
+     */
+    @Nonnull
+    public static List<UUID> holdersOf(@Nullable String titleId) {
+        return TITLES.holdersOf(titleId);
+    }
+
+    /** The lower-cased id of the mark {@code playerId} shows, online or not, or null for none or unknown. */
+    @Nullable
+    public static String markOf(@Nullable UUID playerId) {
+        return MARKS.of(playerId);
+    }
+
+    /**
+     * Every mark {@code playerId} holds, online or not: lower-cased, sorted, unmodifiable, and empty for a player
+     * with none or one this record has never seen.
+     */
+    @Nonnull
+    public static Set<String> heldMarks(@Nullable UUID playerId) {
+        return MARKS.held(playerId);
+    }
+
+    /** Every player this record knows holds {@code markId} (any case), online or not, in no set order; unmodifiable. */
+    @Nonnull
+    public static List<UUID> markHoldersOf(@Nullable String markId) {
+        return MARKS.holdersOf(markId);
+    }
+
+    /**
+     * Record {@code playerId}'s marks at once: the mark they show (null for none) and every mark they hold. The connect
+     * seed and every changed write through the mark write path come through here.
+     */
+    public static void refreshMarks(@Nonnull UUID playerId, @Nullable String shownMarkId,
+            @Nullable Collection<String> heldMarkIds) {
+        boolean changed = MARKS.putShown(playerId, shownMarkId);
+        changed |= MARKS.putHeld(playerId, heldMarkIds);
+        if (changed) {
+            FILE.changed();
+        }
     }
 
     /**
@@ -135,7 +276,7 @@ public final class ActiveTitles {
 
     /** Record what {@code playerId} shows now; a null or blank id records that they show nothing. */
     public static void put(@Nonnull UUID playerId, @Nullable String titleId) {
-        if (putShown(playerId, titleId)) {
+        if (TITLES.putShown(playerId, titleId)) {
             FILE.changed();
         }
     }
@@ -147,8 +288,8 @@ public final class ActiveTitles {
      */
     public static void refresh(@Nonnull UUID playerId, @Nullable String username, @Nullable String shownTitleId,
             @Nullable Collection<String> earnedTitleIds) {
-        boolean changed = putShown(playerId, shownTitleId);
-        changed |= putEarned(playerId, earnedTitleIds);
+        boolean changed = TITLES.putShown(playerId, shownTitleId);
+        changed |= TITLES.putHeld(playerId, earnedTitleIds);
         changed |= putUsername(playerId, username);
         if (changed) {
             FILE.changed();
@@ -173,18 +314,6 @@ public final class ActiveTitles {
     public static void clear() {
         forgetAll();
         FILE.clean();
-    }
-
-    private static boolean putShown(@Nonnull UUID playerId, @Nullable String titleId) {
-        String shown = normalize(titleId);
-        String before = shown == null ? BY_PLAYER.remove(playerId) : BY_PLAYER.put(playerId, shown);
-        return !Objects.equals(before, shown);
-    }
-
-    private static boolean putEarned(@Nonnull UUID playerId, @Nullable Collection<String> titleIds) {
-        Set<String> earned = normalizedSet(titleIds);
-        Set<String> before = earned.isEmpty() ? EARNED.remove(playerId) : EARNED.put(playerId, earned);
-        return !Objects.equals(before == null ? Set.of() : before, earned);
     }
 
     /**
@@ -214,14 +343,10 @@ public final class ActiveTitles {
     @Nonnull
     private static JsonObject writeDoc() {
         Doc doc = new Doc();
-        doc.shownTitles = new TreeMap<>();
-        for (Map.Entry<UUID, String> e : BY_PLAYER.entrySet()) {
-            doc.shownTitles.put(e.getKey().toString(), e.getValue());
-        }
-        doc.earnedTitles = new TreeMap<>();
-        for (Map.Entry<UUID, Set<String>> e : EARNED.entrySet()) {
-            doc.earnedTitles.put(e.getKey().toString(), new ArrayList<>(e.getValue()));
-        }
+        doc.shownTitles = TITLES.writeShown();
+        doc.earnedTitles = TITLES.writeHeld();
+        doc.shownMarks = MARKS.writeShown();
+        doc.earnedMarks = MARKS.writeHeld();
         doc.usernames = new TreeMap<>();
         for (Map.Entry<UUID, String> e : USERNAMES.entrySet()) {
             doc.usernames.put(e.getKey().toString(), e.getValue());
@@ -235,24 +360,8 @@ public final class ActiveTitles {
         if (doc == null) {
             return;
         }
-        if (doc.shownTitles != null) {
-            for (Map.Entry<String, String> e : doc.shownTitles.entrySet()) {
-                UUID playerId = playerIdOf(e.getKey());
-                String shown = normalize(e.getValue());
-                if (playerId != null && shown != null) {
-                    BY_PLAYER.put(playerId, shown);
-                }
-            }
-        }
-        if (doc.earnedTitles != null) {
-            for (Map.Entry<String, List<String>> e : doc.earnedTitles.entrySet()) {
-                UUID playerId = playerIdOf(e.getKey());
-                Set<String> earned = normalizedSet(e.getValue());
-                if (playerId != null && !earned.isEmpty()) {
-                    EARNED.put(playerId, earned);
-                }
-            }
-        }
+        TITLES.read(doc.shownTitles, doc.earnedTitles);
+        MARKS.read(doc.shownMarks, doc.earnedMarks);
         if (doc.usernames != null) {
             readUsernames(doc.usernames);
         }
@@ -288,8 +397,8 @@ public final class ActiveTitles {
     }
 
     private static void forgetAll() {
-        BY_PLAYER.clear();
-        EARNED.clear();
+        TITLES.clear();
+        MARKS.clear();
         USERNAMES.clear();
         BY_USERNAME.clear();
     }

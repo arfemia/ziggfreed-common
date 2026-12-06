@@ -1,0 +1,504 @@
+$C = "../Common.ui";
+$F = "../Common/ZigFrames.ui";
+$ZX = "../Common/ZigText.ui";
+$ZS = "../Common/ZigStyles.ui";
+$ZW = "../Common/ZigKit.ui";
+
+// The kit gallery's third view (com.ziggfreed.common.ui.kit.KitGalleryTrack, /zigkit gallery, owners only): the pieces a
+// track's page and a menu of tracks are built from, in every state, on the band at the menu frame's size (1570 x 920,
+// so 920 + 156 = 1076 of a 1080 screen). Under the hero a bar with the way back to the kit, then a scrolling body: the
+// tree node (five frames by eight states at 46, each in its own cell; one of each frame at 26), the medallion (seven
+// instances), the decade strip (its eleven cells at 22, each in its own cell over its word; a tile's strip at 16; a
+// ladder), track tiles, a road, the whole board and the small board, the banner plate (plain and composed), the accent
+// bar in each branch colour, and the tree shapes no mock drew (four branches with a wide row and a branch switched off,
+// no basics, a long basics row, a long tree scrolling in a host shorter than it). Every appended template is painted by its kit
+// painter, which owns its ids; this document names only its own hosts, the inline medallions and its button. Every
+// word is a key of ziggfreedcommon.ui.lang (gallery.track.*). KitSelectorsTest walks every selector the view sends.
+
+$C.@PageOverlay {}
+
+$F.@ZigDecoratedFrame {
+  @CloseButton = true;
+  Anchor: (Width: 1570, Height: 920);
+
+  #Content {
+    Group #GalleryBar {
+      LayoutMode: Left;
+      Anchor: (Height: 40, Bottom: 12);
+
+      Group {
+        FlexWeight: 1;
+      }
+
+      Button #GalleryKitButton {
+        Anchor: (Width: 280, Height: 40);
+        Style: $ZS.@ZigButtonSecondaryStyle;
+
+        Label #Label {
+          FlexWeight: 1;
+          Text: %ziggfreedcommon.ui.gallery.track.back;
+          Style: $ZX.@ZigButtonLabelStyle;
+        }
+      }
+    }
+
+    Group #GalleryBody {
+      FlexWeight: 1;
+      LayoutMode: TopScrolling;
+      ScrollbarStyle: $C.@DefaultScrollbarStyle;
+      Padding: (Right: 12);
+
+      // ── Tree node ──
+      Label {
+        Anchor: (Height: 32, Bottom: 6);
+        Text: %ziggfreedcommon.ui.gallery.track.head.nodes;
+        Style: $ZX.@ZigHeadStyle;
+      }
+
+      Group {
+        LayoutMode: Left;
+        Anchor: (Height: 20);
+
+        Group {
+          Anchor: (Width: 120);
+        }
+
+        Label {
+          Anchor: (Width: 90);
+          Text: %ziggfreedcommon.ui.gallery.track.state.locked;
+          Style: (...$ZX.@ZigCaptionStyle, HorizontalAlignment: Center);
+        }
+
+        Label {
+          Anchor: (Width: 90);
+          Text: %ziggfreedcommon.ui.gallery.track.state.nopoints;
+          Style: (...$ZX.@ZigCaptionStyle, HorizontalAlignment: Center);
+        }
+
+        Label {
+          Anchor: (Width: 90);
+          Text: %ziggfreedcommon.ui.gallery.track.state.cantake;
+          Style: (...$ZX.@ZigCaptionStyle, HorizontalAlignment: Center);
+        }
+
+        Label {
+          Anchor: (Width: 90);
+          Text: %ziggfreedcommon.ui.gallery.track.state.partway;
+          Style: (...$ZX.@ZigCaptionStyle, HorizontalAlignment: Center);
+        }
+
+        Label {
+          Anchor: (Width: 90);
+          Text: %ziggfreedcommon.ui.gallery.track.state.top;
+          Style: (...$ZX.@ZigCaptionStyle, HorizontalAlignment: Center);
+        }
+
+        Label {
+          Anchor: (Width: 90);
+          Text: %ziggfreedcommon.ui.gallery.track.state.selected;
+          Style: (...$ZX.@ZigCaptionStyle, HorizontalAlignment: Center);
+        }
+
+        Label {
+          Anchor: (Width: 90);
+          Text: %ziggfreedcommon.ui.gallery.track.state.planned;
+          Style: (...$ZX.@ZigCaptionStyle, HorizontalAlignment: Center);
+        }
+
+        Label {
+          Anchor: (Width: 90);
+          Text: %ziggfreedcommon.ui.gallery.track.state.off;
+          Style: (...$ZX.@ZigCaptionStyle, HorizontalAlignment: Center);
+        }
+      }
+
+      Group {
+        LayoutMode: Left;
+        Anchor: (Height: 62);
+
+        Label {
+          Anchor: (Width: 120);
+          Text: %ziggfreedcommon.ui.gallery.track.kind.number;
+          Style: $ZX.@ZigHeadStyle;
+        }
+
+        Group #GalNode00 { LayoutMode: Center; Anchor: (Width: 90, Height: 62); }
+        Group #GalNode01 { LayoutMode: Center; Anchor: (Width: 90, Height: 62); }
+        Group #GalNode02 { LayoutMode: Center; Anchor: (Width: 90, Height: 62); }
+        Group #GalNode03 { LayoutMode: Center; Anchor: (Width: 90, Height: 62); }
+        Group #GalNode04 { LayoutMode: Center; Anchor: (Width: 90, Height: 62); }
+        Group #GalNode05 { LayoutMode: Center; Anchor: (Width: 90, Height: 62); }
+        Group #GalNode06 { LayoutMode: Center; Anchor: (Width: 90, Height: 62); }
+        Group #GalNode07 { LayoutMode: Center; Anchor: (Width: 90, Height: 62); }
+      }
+
+      Group {
+        LayoutMode: Left;
+        Anchor: (Height: 62);
+
+        Label {
+          Anchor: (Width: 120);
+          Text: %ziggfreedcommon.ui.gallery.track.kind.knack;
+          Style: $ZX.@ZigHeadStyle;
+        }
+
+        Group #GalNode10 { LayoutMode: Center; Anchor: (Width: 90, Height: 62); }
+        Group #GalNode11 { LayoutMode: Center; Anchor: (Width: 90, Height: 62); }
+        Group #GalNode12 { LayoutMode: Center; Anchor: (Width: 90, Height: 62); }
+        Group #GalNode13 { LayoutMode: Center; Anchor: (Width: 90, Height: 62); }
+        Group #GalNode14 { LayoutMode: Center; Anchor: (Width: 90, Height: 62); }
+        Group #GalNode15 { LayoutMode: Center; Anchor: (Width: 90, Height: 62); }
+        Group #GalNode16 { LayoutMode: Center; Anchor: (Width: 90, Height: 62); }
+        Group #GalNode17 { LayoutMode: Center; Anchor: (Width: 90, Height: 62); }
+      }
+
+      Group {
+        LayoutMode: Left;
+        Anchor: (Height: 62);
+
+        Label {
+          Anchor: (Width: 120);
+          Text: %ziggfreedcommon.ui.gallery.track.kind.choice;
+          Style: $ZX.@ZigHeadStyle;
+        }
+
+        Group #GalNode20 { LayoutMode: Center; Anchor: (Width: 90, Height: 62); }
+        Group #GalNode21 { LayoutMode: Center; Anchor: (Width: 90, Height: 62); }
+        Group #GalNode22 { LayoutMode: Center; Anchor: (Width: 90, Height: 62); }
+        Group #GalNode23 { LayoutMode: Center; Anchor: (Width: 90, Height: 62); }
+        Group #GalNode24 { LayoutMode: Center; Anchor: (Width: 90, Height: 62); }
+        Group #GalNode25 { LayoutMode: Center; Anchor: (Width: 90, Height: 62); }
+        Group #GalNode26 { LayoutMode: Center; Anchor: (Width: 90, Height: 62); }
+        Group #GalNode27 { LayoutMode: Center; Anchor: (Width: 90, Height: 62); }
+      }
+
+      Group {
+        LayoutMode: Left;
+        Anchor: (Height: 62);
+
+        Label {
+          Anchor: (Width: 120);
+          Text: %ziggfreedcommon.ui.gallery.track.kind.specialty;
+          Style: $ZX.@ZigHeadStyle;
+        }
+
+        Group #GalNode30 { LayoutMode: Center; Anchor: (Width: 90, Height: 62); }
+        Group #GalNode31 { LayoutMode: Center; Anchor: (Width: 90, Height: 62); }
+        Group #GalNode32 { LayoutMode: Center; Anchor: (Width: 90, Height: 62); }
+        Group #GalNode33 { LayoutMode: Center; Anchor: (Width: 90, Height: 62); }
+        Group #GalNode34 { LayoutMode: Center; Anchor: (Width: 90, Height: 62); }
+        Group #GalNode35 { LayoutMode: Center; Anchor: (Width: 90, Height: 62); }
+        Group #GalNode36 { LayoutMode: Center; Anchor: (Width: 90, Height: 62); }
+        Group #GalNode37 { LayoutMode: Center; Anchor: (Width: 90, Height: 62); }
+      }
+
+      Group {
+        LayoutMode: Left;
+        Anchor: (Height: 62);
+
+        Label {
+          Anchor: (Width: 120);
+          Text: %ziggfreedcommon.ui.gallery.track.kind.mastery;
+          Style: $ZX.@ZigHeadStyle;
+        }
+
+        Group #GalNode40 { LayoutMode: Center; Anchor: (Width: 90, Height: 62); }
+        Group #GalNode41 { LayoutMode: Center; Anchor: (Width: 90, Height: 62); }
+        Group #GalNode42 { LayoutMode: Center; Anchor: (Width: 90, Height: 62); }
+        Group #GalNode43 { LayoutMode: Center; Anchor: (Width: 90, Height: 62); }
+        Group #GalNode44 { LayoutMode: Center; Anchor: (Width: 90, Height: 62); }
+        Group #GalNode45 { LayoutMode: Center; Anchor: (Width: 90, Height: 62); }
+        Group #GalNode46 { LayoutMode: Center; Anchor: (Width: 90, Height: 62); }
+        Group #GalNode47 { LayoutMode: Center; Anchor: (Width: 90, Height: 62); }
+      }
+
+      Group {
+        LayoutMode: Left;
+        Anchor: (Height: 40, Top: 6, Bottom: 18);
+
+        Label {
+          Anchor: (Width: 120);
+          Text: %ziggfreedcommon.ui.gallery.track.kind.small;
+          Style: $ZX.@ZigCaptionStyle;
+        }
+
+        Group #GalNodesSmall {
+          LayoutMode: Left;
+          Anchor: (Height: 34);
+        }
+      }
+
+      // ── Medallion ──
+      Label {
+        Anchor: (Height: 32, Bottom: 6);
+        Text: %ziggfreedcommon.ui.gallery.track.head.medallions;
+        Style: $ZX.@ZigHeadStyle;
+      }
+
+      Group {
+        LayoutMode: LeftWrap;
+        Anchor: (Bottom: 12);
+
+        $ZW.@ZigMedallion #GalMedCanTake {
+          @Anchor = (Right: 16, Bottom: 12);
+        }
+
+        $ZW.@ZigMedallion #GalMedPartway {
+          @Anchor = (Right: 16, Bottom: 12);
+        }
+
+        $ZW.@ZigMedallion #GalMedTop {
+          @Anchor = (Right: 16, Bottom: 12);
+        }
+
+        $ZW.@ZigMedallion #GalMedLocked {
+          @Anchor = (Right: 16, Bottom: 12);
+        }
+
+        $ZW.@ZigMedallion #GalMedPlanned {
+          @Anchor = (Right: 16, Bottom: 12);
+        }
+
+        $ZW.@ZigMedallion #GalMedSmall {
+          @Anchor = (Right: 16, Bottom: 12);
+        }
+
+        $ZW.@ZigMedallion #GalMedOff {
+          @Anchor = (Right: 16, Bottom: 12);
+        }
+      }
+
+      // ── Decade strip ──
+      Label {
+        Anchor: (Height: 32, Bottom: 6);
+        Text: %ziggfreedcommon.ui.gallery.track.head.strip;
+        Style: $ZX.@ZigHeadStyle;
+      }
+
+      Group {
+        LayoutMode: Left;
+        Anchor: (Height: 26);
+
+        Group #GalCell0 { LayoutMode: Center; Anchor: (Width: 96, Height: 26); }
+        Group #GalCell1 { LayoutMode: Center; Anchor: (Width: 96, Height: 26); }
+        Group #GalCell2 { LayoutMode: Center; Anchor: (Width: 96, Height: 26); }
+        Group #GalCell3 { LayoutMode: Center; Anchor: (Width: 96, Height: 26); }
+        Group #GalCell4 { LayoutMode: Center; Anchor: (Width: 96, Height: 26); }
+        Group #GalCell5 { LayoutMode: Center; Anchor: (Width: 96, Height: 26); }
+        Group #GalCell6 { LayoutMode: Center; Anchor: (Width: 96, Height: 26); }
+        Group #GalCell7 { LayoutMode: Center; Anchor: (Width: 96, Height: 26); }
+        Group #GalCell8 { LayoutMode: Center; Anchor: (Width: 96, Height: 26); }
+        Group #GalCell9 { LayoutMode: Center; Anchor: (Width: 96, Height: 26); }
+        Group #GalCell10 { LayoutMode: Center; Anchor: (Width: 96, Height: 26); }
+      }
+
+      Group {
+        LayoutMode: Left;
+        Anchor: (Height: 22, Bottom: 10);
+
+        Label {
+          Anchor: (Width: 96);
+          Text: %ziggfreedcommon.ui.gallery.track.cell.spent;
+          Style: (...$ZX.@ZigCaptionStyle, HorizontalAlignment: Center);
+        }
+
+        Label {
+          Anchor: (Width: 96);
+          Text: %ziggfreedcommon.ui.gallery.track.cell.waiting;
+          Style: (...$ZX.@ZigCaptionStyle, HorizontalAlignment: Center);
+        }
+
+        Label {
+          Anchor: (Width: 96);
+          Text: %ziggfreedcommon.ui.gallery.track.cell.here;
+          Style: (...$ZX.@ZigCaptionStyle, HorizontalAlignment: Center);
+        }
+
+        Label {
+          Anchor: (Width: 96);
+          Text: %ziggfreedcommon.ui.gallery.track.cell.herewaiting;
+          Style: (...$ZX.@ZigCaptionStyle, HorizontalAlignment: Center);
+        }
+
+        Label {
+          Anchor: (Width: 96);
+          Text: %ziggfreedcommon.ui.gallery.track.cell.ahead;
+          Style: (...$ZX.@ZigCaptionStyle, HorizontalAlignment: Center);
+        }
+
+        Label {
+          Anchor: (Width: 96);
+          Text: %ziggfreedcommon.ui.gallery.track.cell.rowopens;
+          Style: (...$ZX.@ZigCaptionStyle, HorizontalAlignment: Center);
+        }
+
+        Label {
+          Anchor: (Width: 96);
+          Text: %ziggfreedcommon.ui.gallery.track.cell.opened;
+          Style: (...$ZX.@ZigCaptionStyle, HorizontalAlignment: Center);
+        }
+
+        Label {
+          Anchor: (Width: 96);
+          Text: %ziggfreedcommon.ui.gallery.track.cell.cachewaits;
+          Style: (...$ZX.@ZigCaptionStyle, HorizontalAlignment: Center);
+        }
+
+        Label {
+          Anchor: (Width: 96);
+          Text: %ziggfreedcommon.ui.gallery.track.cell.collected;
+          Style: (...$ZX.@ZigCaptionStyle, HorizontalAlignment: Center);
+        }
+
+        Label {
+          Anchor: (Width: 96);
+          Text: %ziggfreedcommon.ui.gallery.track.cell.cacheahead;
+          Style: (...$ZX.@ZigCaptionStyle, HorizontalAlignment: Center);
+        }
+
+        Label {
+          Anchor: (Width: 96);
+          Text: %ziggfreedcommon.ui.gallery.track.cell.locked;
+          Style: (...$ZX.@ZigCaptionStyle, HorizontalAlignment: Center);
+        }
+      }
+
+      Group {
+        LayoutMode: Left;
+        Anchor: (Height: 22, Bottom: 14);
+
+        $ZW.@ZigStrip #GalTileStrip {
+          @Anchor = (Height: 16, Top: 3, Right: 14);
+        }
+
+        Label {
+          FlexWeight: 1;
+          Text: %ziggfreedcommon.ui.gallery.track.tilestrip;
+          Style: $ZX.@ZigCaptionStyle;
+        }
+      }
+
+      $ZW.@ZigStripLadder #GalLadder {
+        @Anchor = (Width: 960, Bottom: 18);
+      }
+
+      // ── Track tiles ──
+      Label {
+        Anchor: (Height: 32, Bottom: 6);
+        Text: %ziggfreedcommon.ui.gallery.track.head.tiles;
+        Style: $ZX.@ZigHeadStyle;
+      }
+
+      Group #GalTrackTiles {
+        LayoutMode: LeftWrap;
+        Anchor: (Bottom: 12);
+      }
+
+      // ── Road ──
+      Label {
+        Anchor: (Height: 32, Bottom: 6);
+        Text: %ziggfreedcommon.ui.gallery.track.head.road;
+        Style: $ZX.@ZigHeadStyle;
+      }
+
+      Group #GalRoad {
+        LayoutMode: Top;
+        Anchor: (Width: 800, Bottom: 18);
+      }
+
+      // ── Tree board ──
+      Label {
+        Anchor: (Height: 32, Bottom: 6);
+        Text: %ziggfreedcommon.ui.gallery.track.head.board;
+        Style: $ZX.@ZigHeadStyle;
+      }
+
+      Group #GalBoard {
+        LayoutMode: Top;
+        Anchor: (Bottom: 18);
+      }
+
+      Label {
+        Anchor: (Height: 32, Bottom: 6);
+        Text: %ziggfreedcommon.ui.gallery.track.head.boardsmall;
+        Style: $ZX.@ZigHeadStyle;
+      }
+
+      Group #GalBoardSmall {
+        LayoutMode: Top;
+        Anchor: (Bottom: 18);
+      }
+
+      // ── Banner plate ──
+      Label {
+        Anchor: (Height: 32, Bottom: 6);
+        Text: %ziggfreedcommon.ui.gallery.track.head.banner;
+        Style: $ZX.@ZigHeadStyle;
+      }
+
+      $ZW.@ZigBannerPlate #GalBannerPlain {
+        @Anchor = (Bottom: 12);
+      }
+
+      $ZW.@ZigBannerPlate #GalBannerComposed {
+        @Anchor = (Bottom: 18);
+      }
+
+      // ── Accent bar ──
+      Label {
+        Anchor: (Height: 32, Bottom: 6);
+        Text: %ziggfreedcommon.ui.gallery.track.head.bars;
+        Style: $ZX.@ZigHeadStyle;
+      }
+
+      $ZW.@ZigAccentBar #GalBar0 {
+        @Anchor = (Width: 430, Bottom: 10);
+      }
+
+      $ZW.@ZigAccentBar #GalBar1 {
+        @Anchor = (Width: 430, Bottom: 10);
+      }
+
+      $ZW.@ZigAccentBar #GalBar2 {
+        @Anchor = (Width: 430, Bottom: 10);
+      }
+
+      $ZW.@ZigAccentBar #GalBar3 {
+        @Anchor = (Width: 430, Bottom: 18);
+      }
+
+      // ── Tree shapes ──
+      Label {
+        Anchor: (Height: 32, Bottom: 6);
+        Text: %ziggfreedcommon.ui.gallery.track.head.shapes;
+        Style: $ZX.@ZigHeadStyle;
+      }
+
+      Group #GalShapeFour {
+        LayoutMode: Top;
+        Anchor: (Bottom: 18);
+      }
+
+      Group #GalShapeNoBasics {
+        LayoutMode: Top;
+        Anchor: (Bottom: 18);
+      }
+
+      Group #GalShapeBasics {
+        LayoutMode: Top;
+        Anchor: (Bottom: 18);
+      }
+
+      Group #GalShapeLongHost {
+        LayoutMode: TopScrolling;
+        ScrollbarStyle: $C.@DefaultScrollbarStyle;
+        Anchor: (Width: 880, Height: 320, Bottom: 18);
+        Padding: (Right: 12);
+
+        Group #GalShapeLong {
+          LayoutMode: Top;
+        }
+      }
+    }
+  }
+}

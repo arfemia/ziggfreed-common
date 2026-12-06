@@ -1,0 +1,137 @@
+{
+  "$Comment": "The in-game screen for the gather shapes (felling a whole tree, veining a lode, a tool that breaks a block in one hit), on the owner menu (/zigadmin): one row per shape, each opening its switch, how far it reaches, how many extra blocks it takes, what each costs the tool and how long a player waits between runs. Saved into mods/ziggfreedcommon/gather-shapes.json under that shape's id, beside the value it has without your file; which blocks start a shape and the shape's form stay in the pack's file (block families are authoring too). Every word is a key of ziggfreedcommon.gather.owner.lang.",
+  "Title": "ziggfreedcommon.gather.owner.form.shapes.title",
+  "Description": "ziggfreedcommon.gather.owner.form.shapes.desc",
+  "Icon": "Tool_Pickaxe_Iron",
+  "Section": "ziggfreedcommon",
+  "Order": 115,
+  "File": "ziggfreedcommon/gather-shapes.json",
+  "Entries": {
+    "Gate": "Requires"
+  },
+  "Sections": [
+    {
+      "Heading": "ziggfreedcommon.gather.owner.form.shapes.heading.shape",
+      "Fields": [
+        {
+          "Path": "Enabled",
+          "Kind": "Switch",
+          "Label": "ziggfreedcommon.gather.owner.form.shapes.enabled",
+          "Hint": "ziggfreedcommon.gather.owner.form.shapes.enabled.hint"
+        },
+        {
+          "Path": "Instant",
+          "Kind": "Switch",
+          "Label": "ziggfreedcommon.gather.owner.form.shapes.instant",
+          "Hint": "ziggfreedcommon.gather.owner.form.shapes.instant.hint"
+        },
+        {
+          "Path": "Pickup",
+          "Kind": "Switch",
+          "Label": "ziggfreedcommon.gather.owner.form.shapes.pickup",
+          "Hint": "ziggfreedcommon.gather.owner.form.shapes.pickup.hint"
+        },
+        {
+          "Path": "Drops",
+          "Kind": "Switch",
+          "Label": "ziggfreedcommon.gather.owner.form.shapes.drops",
+          "Hint": "ziggfreedcommon.gather.owner.form.shapes.drops.hint"
+        }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.gather.owner.form.shapes.heading.reach",
+      "Fields": [
+        {
+          "Path": "Count.Base",
+          "Kind": "Number",
+          "Label": "ziggfreedcommon.gather.owner.form.shapes.count",
+          "Hint": "ziggfreedcommon.gather.owner.form.shapes.count.hint",
+          "Min": 0,
+          "Max": 128
+        },
+        {
+          "Path": "CountWeights",
+          "Kind": "List",
+          "Label": "ziggfreedcommon.gather.owner.form.shapes.countweights",
+          "Hint": "ziggfreedcommon.gather.owner.form.shapes.countweights.hint"
+        },
+        {
+          "Path": "Shape.Radius.Base",
+          "Kind": "Number",
+          "Label": "ziggfreedcommon.gather.owner.form.shapes.radius",
+          "Hint": "ziggfreedcommon.gather.owner.form.shapes.radius.hint",
+          "Min": 0,
+          "Max": 16
+        },
+        {
+          "Path": "RadiusWeights",
+          "Kind": "List",
+          "Label": "ziggfreedcommon.gather.owner.form.shapes.radiusweights",
+          "Hint": "ziggfreedcommon.gather.owner.form.shapes.radiusweights.hint"
+        },
+        {
+          "Path": "Shape.Above",
+          "Kind": "Whole",
+          "Label": "ziggfreedcommon.gather.owner.form.shapes.above",
+          "Hint": "ziggfreedcommon.gather.owner.form.shapes.above.hint",
+          "Min": 0,
+          "Max": 64
+        },
+        {
+          "Path": "Shape.Below",
+          "Kind": "Whole",
+          "Label": "ziggfreedcommon.gather.owner.form.shapes.below",
+          "Hint": "ziggfreedcommon.gather.owner.form.shapes.below.hint",
+          "Min": 0,
+          "Max": 64
+        },
+        {
+          "Path": "Shape.Keep.Families",
+          "Kind": "List",
+          "Label": "ziggfreedcommon.gather.owner.form.shapes.keep",
+          "Hint": "ziggfreedcommon.gather.owner.form.shapes.keep.hint"
+        },
+        {
+          "Path": "Shape.Regrow.Families",
+          "Kind": "List",
+          "Label": "ziggfreedcommon.gather.owner.form.shapes.regrow",
+          "Hint": "ziggfreedcommon.gather.owner.form.shapes.regrow.hint"
+        }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.gather.owner.form.shapes.heading.cost",
+      "Fields": [
+        {
+          "Path": "Wear.Base",
+          "Kind": "Number",
+          "Label": "ziggfreedcommon.gather.owner.form.shapes.wear",
+          "Hint": "ziggfreedcommon.gather.owner.form.shapes.wear.hint",
+          "Min": 0,
+          "Max": 1000
+        },
+        {
+          "Path": "WearWeights",
+          "Kind": "List",
+          "Label": "ziggfreedcommon.gather.owner.form.shapes.wearweights",
+          "Hint": "ziggfreedcommon.gather.owner.form.shapes.wearweights.hint"
+        },
+        {
+          "Path": "Wait.Base",
+          "Kind": "Number",
+          "Label": "ziggfreedcommon.gather.owner.form.shapes.wait",
+          "Hint": "ziggfreedcommon.gather.owner.form.shapes.wait.hint",
+          "Min": 0,
+          "Max": 3600
+        },
+        {
+          "Path": "WaitWeights",
+          "Kind": "List",
+          "Label": "ziggfreedcommon.gather.owner.form.shapes.waitweights",
+          "Hint": "ziggfreedcommon.gather.owner.form.shapes.waitweights.hint"
+        }
+      ]
+    }
+  ]
+}

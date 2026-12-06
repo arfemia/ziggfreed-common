@@ -47,12 +47,15 @@ class HytaleFactorsTest {
         HytaleFactors.registerInto(registry, "yourmod");
 
         assertEquals(List.of(
+                        HytaleFactors.BEST_WEAPON_ITEM_LEVEL,
                         HytaleFactors.HELD_ITEM,
                         HytaleFactors.HELD_TAG,
                         HytaleFactors.ITEM_DURABILITY_PERCENT,
                         HytaleFactors.ITEM_LEVEL,
+                        HytaleFactors.ITEM_MATCH,
                         HytaleFactors.ITEM_QUALITY,
                         HytaleFactors.ITEM_STAT,
+                        HytaleFactors.OPERATOR,
                         HytaleFactors.PERMISSION,
                         HytaleFactors.STAT,
                         HytaleFactors.STAT_PERCENT,
@@ -60,7 +63,9 @@ class HytaleFactorsTest {
                         HytaleFactors.TOOL_ITEM_LEVEL,
                         HytaleFactors.TOOL_POWER,
                         HytaleFactors.TOOL_QUALITY,
-                        HytaleFactors.TOOL_TIER),
+                        HytaleFactors.TOOL_TIER,
+                        HytaleFactors.WORLD_PVP,
+                        HytaleFactors.WORN_ITEM_LEVEL),
                 registry.ids(),
                 "the portable set is fixed - a new id here is a deliberate vocabulary addition");
         assertEquals("yourmod", registry.info().get(HytaleFactors.STAT).owner());

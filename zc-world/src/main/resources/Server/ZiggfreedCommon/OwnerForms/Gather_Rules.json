@@ -1,0 +1,59 @@
+{
+  "$Comment": "The in-game screen for the gather rules, on the owner menu (/zigadmin): the numbers behind a tall tree, the break rhythm and shaped building. Each setting is saved into mods/ziggfreedcommon/gather-rules.json under the record Default, beside the value it has without your file. Every word is a key of ziggfreedcommon.gather.owner.lang.",
+  "Title": "ziggfreedcommon.gather.owner.form.rules.title",
+  "Description": "ziggfreedcommon.gather.owner.form.rules.desc",
+  "Icon": "Tool_Hatchet_Iron",
+  "Section": "ziggfreedcommon",
+  "Order": 116,
+  "File": "ziggfreedcommon/gather-rules.json",
+  "Entry": "Default",
+  "Sections": [
+    {
+      "Heading": "ziggfreedcommon.gather.owner.form.rules.heading.tree",
+      "Fields": [
+        {
+          "Path": "TallTree.Logs",
+          "Kind": "Whole",
+          "Label": "ziggfreedcommon.gather.owner.form.rules.logs",
+          "Hint": "ziggfreedcommon.gather.owner.form.rules.logs.hint",
+          "Min": 1,
+          "Max": 200
+        }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.gather.owner.form.rules.heading.rhythm",
+      "Fields": [
+        {
+          "Path": "Rhythm.WindowSeconds",
+          "Kind": "Number",
+          "Label": "ziggfreedcommon.gather.owner.form.rules.window",
+          "Hint": "ziggfreedcommon.gather.owner.form.rules.window.hint",
+          "Min": 0,
+          "Max": 60
+        },
+        {
+          "Path": "Rhythm.MaxSteps",
+          "Kind": "Whole",
+          "Label": "ziggfreedcommon.gather.owner.form.rules.steps",
+          "Hint": "ziggfreedcommon.gather.owner.form.rules.steps.hint",
+          "Min": 1,
+          "Max": 50
+        }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.gather.owner.form.rules.heading.shaped",
+      "Fields": [
+        {
+          "Path": "Shaped.FlowSeconds",
+          "Kind": "Number",
+          "Label": "ziggfreedcommon.gather.owner.form.rules.flow",
+          "Hint": "ziggfreedcommon.gather.owner.form.rules.flow.hint",
+          "Min": 0,
+          "Max": 120
+        }
+      ]
+    }
+  ]
+}

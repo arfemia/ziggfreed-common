@@ -1,5 +1,7 @@
 package com.ziggfreed.common.settings.page;
 
+import com.ziggfreed.common.owner.OwnerFileBindings;
+import com.ziggfreed.common.settings.PlayerSettingsOwnerLayers;
 import com.ziggfreed.common.ui.menu.MenuSlot;
 import com.ziggfreed.common.ui.menu.ZigMenu;
 import com.ziggfreed.common.util.SafeLog;
@@ -22,6 +24,12 @@ public final class SettingsBootstrap {
             ZigSettings.fill(SettingsSlot.COMBAT, CombatSettings::section);
         } catch (Throwable t) {
             SafeLog.warn("[settings] the Settings tab could not be registered", t);
+        }
+        try {
+            OwnerFileBindings.register(PlayerSettingsOwnerLayers.binding());
+        } catch (Throwable t) {
+            SafeLog.warn("[settings] player-settings.json could not be bound, so the Player Defaults screen writes "
+                    + "nothing", t);
         }
     }
 }

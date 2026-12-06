@@ -22,17 +22,24 @@ import com.hypixel.hytale.server.core.modules.entitystats.modifier.StaticModifie
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.effect.NativeEffectUtil;
 import com.ziggfreed.common.factor.FactorContext;
+import com.ziggfreed.common.playerdata.PlayerRecords;
 import com.ziggfreed.common.stats.StatIndexCache;
 import com.ziggfreed.common.stats.condition.BoundGrants;
 import com.ziggfreed.common.stats.condition.HitReads;
 import com.ziggfreed.common.stats.condition.Nearby;
+import com.ziggfreed.common.track.TrackComponent;
 
 /**
  * The runtime of counters ({@link CounterAsset}): each holder's stacks, the native modifiers they give, the effect
  * that shows them, and their decay, read a few times a second by the holder pass. Transient and single-process: kept
  * by the holder's ref and dropped when the holder leaves its store, so a world change or a login starts every counter
  * at 0, and emptied when the holder dies ({@code ProcSystems.Died}); the modifiers and the shown effect are saved with
- * the entity like any other, so a holder's first pass sweeps every one an earlier session left.
+ * the entity like any other, so a holder's first pass sweeps every one an earlier session left. A counter whose file
+ * writes {@code Keep.Saved} is the exception: its stacks and when they last changed ride the player's own record
+ * ({@code TrackComponent}'s {@code Counters} leaf), written at every change ({@link #keepSaved}) and taken up again at
+ * the holder's first pass after the sweep ({@link #loadSaved}), so a restart, a world change and a death keep it; a
+ * {@code Keep.Daily} one reads 0 once the server's UTC day has turned since its last change, and a {@code Wraps} one
+ * starts over past its size ({@link #added}).
  *
  * <p>A {@code PerTarget} counter keeps stacks per foe and gives the holder nothing; its {@code OnFoe} marks (a look by
  * count, a weakness) go on each foe its stacks are about, kept up by the holder pass while they last ({@link FoeMarks}).
@@ -56,6 +63,9 @@ public final class Counters {
      */
     public static final String BOUND_OWNER_PREFIX = "counter:";
 
+    /** One server day, in milliseconds: a {@code Keep.Daily} counter's stacks go back to 0 as UTC midnight passes. */
+    static final long DAY_MILLIS = 86_400_000L;
+
     /**
      * One holder's one counter. Every field but the target's is written on the holder's own world thread alone; the
      * target and its gone mark are also written by {@link #targetGone} from the thread of whichever world the target
@@ -66,6 +76,8 @@ public final class Counters {
         /** The stacks and the time of the last add, take or clear, which decay counts from. */
         double baseStacks;
         long baseNanos;
+        /** The wall-clock millisecond the stacks last changed, which a saved counter keeps and its day reads. */
+        long atMillis = System.currentTimeMillis();
         @Nullable volatile Ref<EntityStore> target;
         volatile boolean targetGone;
         /** The index of the effect shown, or -1 for none. */
@@ -105,18 +117,84 @@ public final class Counters {
         if (holder == null || counterId == null || counterId.isBlank()) {
             return 0.0;
         }
+        String key = counterId.trim().toLowerCase(Locale.ROOT);
         Holder h = HOLDERS.get(holder);
         if (h == null) {
-            return 0.0;
+            return savedStacks(holder, key);
         }
-        String key = counterId.trim().toLowerCase(Locale.ROOT);
         Map<Ref<EntityStore>, State> byTarget = h.perTarget.get(key);
         if (byTarget != null) {
             State state = target == null ? null : byTarget.get(target);
             return state == null ? 0.0 : state.stacks;
         }
         State state = h.states.get(key);
-        return state == null ? 0.0 : state.stacks;
+        if (state == null) {
+            return 0.0;
+        }
+        CounterConfig.Def def = CounterConfig.getInstance().live(key);
+        return def != null && def.asset().daily() && dayTurned(state.atMillis, System.currentTimeMillis())
+                ? 0.0 : state.stacks;
+    }
+
+    /**
+     * 1 while {@code holder}'s stacks of the counter {@code counterId} (any case) have reached the counter's own size
+     * (its formula, raised by the holder's counter-size stat, as the counter fills against), else 0; 0 as well for a
+     * counter no file defines, a size of nothing or no holder. A gate asking for a full counter keeps the size on the
+     * counter alone, so an owner who retunes it never leaves a copied number behind.
+     */
+    public static double full(@Nullable Ref<EntityStore> holder, @Nullable String counterId,
+            @Nullable Ref<EntityStore> target, @Nonnull FactorContext context) {
+        if (holder == null || !holder.isValid() || counterId == null || counterId.isBlank()) {
+            return 0.0;
+        }
+        CounterConfig.Def def = CounterConfig.getInstance().live(counterId.trim().toLowerCase(Locale.ROOT));
+        if (def == null) {
+            return 0.0;
+        }
+        double size = sizeOf(def, holder.getStore(), holder, context, null);
+        return size > 0.0 && stacks(holder, counterId, target) >= size - 1.0e-9 ? 1.0 : 0.0;
+    }
+
+    /**
+     * A saved counter's stacks read straight off the player's record, for a holder whose first pass has not run yet
+     * (just joined): its day asked, nothing written. 0 for an unsaved counter or none kept.
+     */
+    private static double savedStacks(@Nonnull Ref<EntityStore> holder, @Nonnull String key) {
+        try {
+            CounterConfig.Def def = CounterConfig.getInstance().live(key);
+            if (def == null || !def.asset().saved() || !holder.isValid() || TrackComponent.TYPE == null) {
+                return 0.0;
+            }
+            TrackComponent record = holder.getStore().getComponent(holder, TrackComponent.TYPE);
+            TrackComponent.SavedCount saved = record == null ? null : record.savedCount(key);
+            if (saved == null || (def.asset().daily() && dayTurned(saved.atMillis(), System.currentTimeMillis()))) {
+                return 0.0;
+            }
+            return saved.stacks();
+        } catch (Throwable t) {
+            return 0.0;
+        }
+    }
+
+    /** Has the server's day (UTC) turned between {@code thenMillis} and {@code nowMillis}? Pure. */
+    static boolean dayTurned(long thenMillis, long nowMillis) {
+        return Math.floorDiv(thenMillis, DAY_MILLIS) != Math.floorDiv(nowMillis, DAY_MILLIS);
+    }
+
+    /**
+     * Where an add of {@code add} to {@code stacks} lands under a counter of {@code size}: held at the size, or with
+     * {@code wraps} started over past it, what is past the size kept (a size of 0 or less holds nothing). Pure.
+     */
+    static double added(double stacks, double add, double size, boolean wraps) {
+        if (!(size > 0.0)) {
+            return 0.0;
+        }
+        double next = stacks + add;
+        if (!wraps) {
+            return Math.min(size, next);
+        }
+        double turned = next % size;
+        return turned < 1e-9 ? 0.0 : turned;
     }
 
     /**
@@ -135,6 +213,10 @@ public final class Counters {
             return;
         }
         State state = h.states.computeIfAbsent(def.key(), k -> new State());
+        long nowMillis = System.currentTimeMillis();
+        if (def.asset().daily() && dayTurned(state.atMillis, nowMillis)) {
+            state.stacks = 0.0;
+        }
         double before = state.stacks;
         if (add > 0.0) {
             Ref<EntityStore> target = moment.target();
@@ -145,7 +227,8 @@ public final class Counters {
                 state.target = target;
                 state.targetGone = false;
             }
-            state.stacks = Math.min(sizeOf(def, accessor, holder, context, moment.dealt()), state.stacks + add);
+            state.stacks = added(state.stacks, add, sizeOf(def, accessor, holder, context, moment.dealt()),
+                    def.asset().wraps());
         }
         if (consume > 0.0) {
             state.stacks = Math.max(0.0, state.stacks - consume);
@@ -156,8 +239,11 @@ public final class Counters {
         state.stacks = Math.max(0.0, state.stacks);
         state.baseStacks = state.stacks;
         state.baseNanos = System.nanoTime();
+        state.atMillis = nowMillis;
         if (state.stacks != before) {
             write(accessor, holder, def, state);
+        } else {
+            keepSaved(accessor, holder, def, state);
         }
     }
 
@@ -264,7 +350,8 @@ public final class Counters {
                 state.stacks = 0.0;
                 state.baseStacks = 0.0;
                 clearModifiers(accessor, holder, entry.getKey());
-            } else {
+            } else if (!def.asset().saved()) {
+                // A saved counter is a tally of days, which a death never takes.
                 empty(accessor, holder, def, state);
             }
         }
@@ -305,7 +392,8 @@ public final class Counters {
                 clearModifiers(accessor, holder, entry.getKey());
                 continue;
             }
-            if (!Procs.gatePasses(def.asset().liveRequires(), context)) {
+            if (!Procs.gatePasses(def.asset().liveRequires(), context)
+                    || (def.asset().daily() && dayTurned(state.atMillis, System.currentTimeMillis()))) {
                 empty(accessor, holder, def, state);
                 continue;
             }
@@ -423,8 +511,65 @@ public final class Counters {
         if (!h.swept) {
             h.swept = true;
             sweep(accessor, holder);
+            loadSaved(accessor, holder, h);
         }
         return h;
+    }
+
+    /**
+     * Take up the saved counters' stacks off the player's record on a holder's first pass (a login, a world change),
+     * after the sweep: each live saved counter's stacks, its day asked (a day turned since reads 0, and is forgotten),
+     * its decay counted from when the stacks last changed, so a streak that lapsed while they were away has lapsed;
+     * then its modifiers and shown effect written again. A kept count whose file is gone or no longer saved stays on
+     * the record, unread, until it is saved again.
+     */
+    private static void loadSaved(@Nonnull ComponentAccessor<EntityStore> accessor, @Nonnull Ref<EntityStore> holder,
+            @Nonnull Holder h) {
+        try {
+            if (TrackComponent.TYPE == null) {
+                return;
+            }
+            TrackComponent record = accessor.getComponent(holder, TrackComponent.TYPE);
+            if (record == null) {
+                return;
+            }
+            long nowMillis = System.currentTimeMillis();
+            long nowNanos = System.nanoTime();
+            for (Map.Entry<String, TrackComponent.SavedCount> saved : record.savedCounts().entrySet()) {
+                CounterConfig.Def def = CounterConfig.getInstance().live(saved.getKey());
+                if (def == null || !def.asset().saved()) {
+                    continue;
+                }
+                State state = new State();
+                long at = saved.getValue().atMillis();
+                state.atMillis = at;
+                state.stacks = def.asset().daily() && dayTurned(at, nowMillis) ? 0.0 : saved.getValue().stacks();
+                state.baseStacks = state.stacks;
+                state.baseNanos = nowNanos - Math.max(0L, nowMillis - at) * 1_000_000L;
+                h.states.put(def.key(), state);
+                write(accessor, holder, def, state);
+            }
+        } catch (Throwable t) {
+            Procs.failed("taking up a holder's saved counters", t);
+        }
+    }
+
+    /** A saved counter's stacks put on the player's record as they now stand, the write announced. */
+    private static void keepSaved(@Nonnull ComponentAccessor<EntityStore> accessor, @Nonnull Ref<EntityStore> holder,
+            @Nonnull CounterConfig.Def def, @Nonnull State state) {
+        if (!def.asset().saved() || TrackComponent.TYPE == null) {
+            return;
+        }
+        try {
+            TrackComponent record = accessor.getComponent(holder, TrackComponent.TYPE);
+            if (record == null) {
+                return;
+            }
+            record.keepCount(def.key(), state.stacks, state.atMillis);
+            PlayerRecords.changed(accessor, holder, TrackComponent.REGISTRY_ID);
+        } catch (Throwable t) {
+            Procs.failed("saving a counter", t);
+        }
     }
 
     /**
@@ -452,16 +597,17 @@ public final class Counters {
             Set<Integer> boundStats = new HashSet<>();
             boolean anyBound = false;
             for (CounterAsset.PerStack row : def.asset().perStack()) {
-                int index = StatIndexCache.resolve(row.stat());
+                // A write: a retired id lands on each successor, at its alias's scale.
+                List<StatIndexCache.Landing> landings = StatIndexCache.landingsOf(row.stat());
                 if (row.bound()) {
                     anyBound = true;
-                    if (index != StatIndexCache.UNRESOLVED) {
-                        boundStats.add(index);
+                    for (StatIndexCache.Landing landing : landings) {
+                        boundStats.add(landing.index());
                     }
                     continue;
                 }
-                if (index != StatIndexCache.UNRESOLVED) {
-                    sums.merge(index, row.amount() * state.stacks, Double::sum);
+                for (StatIndexCache.Landing landing : landings) {
+                    sums.merge(landing.index(), row.amount() * landing.scale() * state.stacks, Double::sum);
                 }
             }
             for (Map.Entry<Integer, Double> sum : sums.entrySet()) {
@@ -484,6 +630,7 @@ public final class Counters {
                     anyBound ? bound(def.asset(), state.stacks) : List.of());
         }
         show(accessor, holder, def, state);
+        keepSaved(accessor, holder, def, state);
     }
 
     /**

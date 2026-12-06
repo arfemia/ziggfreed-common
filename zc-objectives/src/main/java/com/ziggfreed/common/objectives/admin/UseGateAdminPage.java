@@ -33,6 +33,9 @@ import com.ziggfreed.common.progress.gate.GateEvaluator;
 import com.ziggfreed.common.progress.gate.RefusalLines;
 import com.ziggfreed.common.ui.SettingsUiUtil;
 import com.ziggfreed.common.ui.ZigRichButton;
+import com.ziggfreed.common.ui.kit.Hero;
+import com.ziggfreed.common.ui.kit.HeroPainter;
+import com.ziggfreed.common.ui.owner.OwnerPageGuard;
 import com.ziggfreed.common.ui.toast.ToastKind;
 import com.ziggfreed.common.ui.toast.ToastablePage;
 import com.ziggfreed.common.usegate.ItemLevelTags;
@@ -108,8 +111,8 @@ public final class UseGateAdminPage extends ToastablePage<UseGateAdminEventData>
         events.addEventBinding(CustomUIEventBindingType.Activating, "#BackButton",
                 EventData.of("Action", "back"));
 
-        cmd.set("#Title.TextSpans", msg("usegates.title"));
-        cmd.set("#Subtitle.TextSpans", msg("usegates.subtitle"));
+        // The title and subtitle are the band frame's hero: the gold title, the line under the game's rule.
+        HeroPainter.paint(cmd, new Hero(null, msg("usegates.title"), null, msg("usegates.subtitle")));
         ZigRichButton.text(cmd, "#BackButton", msg("page.back"));
         ZigRichButton.text(cmd, "#PrevButton", msg("usegates.prev"));
         ZigRichButton.text(cmd, "#NextButton", msg("usegates.next"));
@@ -294,6 +297,14 @@ public final class UseGateAdminPage extends ToastablePage<UseGateAdminEventData>
             return;
         }
         String action = data.action == null ? "" : data.action;
+        if ("close".equals(action) || action.isEmpty()) {
+            player.getPageManager().setPage(ref, store, Page.None);
+            return;
+        }
+        // Who may act is asked again on every event (a refusal is said and closes the page, answering the client).
+        if (!OwnerPageGuard.stillAllowed(store, ref, player, playerRef, deps::mayOpenGuarded)) {
+            return;
+        }
         int shown = pageOf(data.page);
         switch (action) {
             case "back" -> {
@@ -310,7 +321,6 @@ public final class UseGateAdminPage extends ToastablePage<UseGateAdminEventData>
                 switchFeature(data.id);
                 reopen(player, ref, store, shown);
             }
-            case "close", "" -> player.getPageManager().setPage(ref, store, Page.None);
             default -> this.sendUpdate(new UICommandBuilder(), new UIEventBuilder(), false);
         }
     }

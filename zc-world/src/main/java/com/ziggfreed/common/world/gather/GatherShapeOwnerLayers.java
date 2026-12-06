@@ -26,6 +26,9 @@ public final class GatherShapeOwnerLayers {
     /** The owner file over the shapes. */
     public static final String FILE = "gather-shapes.json";
 
+    /** The file's id among the owner files an in-game editor may write ({@code OwnerFileBindings}). */
+    public static final String BINDING = "ziggfreedcommon/" + FILE;
+
     private static final String LOG_TAG = "gather";
 
     @Nonnull

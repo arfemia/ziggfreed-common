@@ -1,0 +1,53 @@
+$ZK = "../Common/ZigTokens.ui";
+$ZX = "../Common/ZigText.ui";
+$ZS = "../Common/ZigStyles.ui";
+$ZW = "../Common/ZigKit.ui";
+
+// A decade of a road folded into one row, appended by com.ziggfreed.common.ui.kit.RoadPainter and addressed by index as
+// "#Road[i]": 44 high, ONE button (#Fold, the kit's row in its three states) that unfolds it. Inside it: #MarkerCol (the
+// road's #Rail, so the line runs on through the fold, and #Chevron), #Span ("Levels 21 to 30", small capitals),
+// #Strip (the decade's ten cells at 16, StripPainter; none carries a tooltip, inside a button) and #Meta.
+
+Group #ZigRoadDecade {
+  LayoutMode: Left;
+  Anchor: (Height: 44, Bottom: 4);
+
+  Button #Fold {
+    FlexWeight: 1;
+    LayoutMode: Left;
+    Padding: (Right: $ZK.@ZigSpace3);
+    Style: $ZS.@ZigRowStyle;
+
+    Group #MarkerCol {
+      Anchor: (Width: 64);
+      LayoutMode: Full;
+
+      Group #Rail {
+        Anchor: (Left: 31, Width: 2, Top: 0, Bottom: -4);
+        Background: (Color: $ZK.@ZigMarkUnlit);
+      }
+
+      Group #Chevron {
+        Anchor: (Left: 13, Top: 15, Width: 14, Height: 14);
+        Background: (TexturePath: "../Common/Glyphs/ChevronRight.png", Color: $ZK.@ZigInkBody);
+      }
+    }
+
+    Label #Span {
+      Anchor: (Width: 150, Height: 44);
+      Text: "";
+      Style: (...$ZX.@ZigSmallCapsStyle, TextColor: $ZK.@ZigInkSection, Wrap: true, WrapMaxLines: 1);
+    }
+
+    $ZW.@ZigStrip #Strip {
+      @Anchor = (Top: 14, Height: 16);
+    }
+
+    Label #Meta {
+      FlexWeight: 1;
+      Anchor: (Height: 44, Left: $ZK.@ZigSpace4);
+      Text: "";
+      Style: (...$ZX.@ZigCaptionStyle, Wrap: true, WrapMaxLines: 1);
+    }
+  }
+}

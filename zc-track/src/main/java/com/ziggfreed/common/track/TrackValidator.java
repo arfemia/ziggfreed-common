@@ -23,7 +23,9 @@ import javax.annotation.Nullable;
 import com.ziggfreed.common.factor.FactorCondition;
 import com.ziggfreed.common.grant.Grant;
 import com.ziggfreed.common.grant.StatGrant;
+import com.ziggfreed.common.inventory.ItemIds;
 import com.ziggfreed.common.loot.reward.RewardKinds;
+import com.ziggfreed.common.loot.reward.RewardSpec;
 import com.ziggfreed.common.match.MatchKey;
 import com.ziggfreed.common.match.MatchSets;
 import com.ziggfreed.common.match.When;
@@ -32,7 +34,10 @@ import com.ziggfreed.common.progress.gate.GateClause;
 import com.ziggfreed.common.progress.gate.GateRuntime;
 import com.ziggfreed.common.progress.gate.GateSpec;
 import com.ziggfreed.common.progress.gate.GateValidator;
+import com.ziggfreed.common.stats.MirroredStats;
 import com.ziggfreed.common.stats.StatIndexCache;
+import com.ziggfreed.common.stats.condition.ActConditions;
+import com.ziggfreed.common.track.asset.SlotRow;
 import com.ziggfreed.common.track.asset.TrackAsset;
 import com.ziggfreed.common.track.asset.TrackCategoryConfig;
 import com.ziggfreed.common.track.asset.TrackConfig;
@@ -41,15 +46,24 @@ import com.ziggfreed.common.track.asset.TrackCurveConfig;
 import com.ziggfreed.common.track.boost.BoostValidator;
 import com.ziggfreed.common.track.curve.CurveTable;
 import com.ziggfreed.common.track.gain.GainFactors;
+import com.ziggfreed.common.track.pick.PickRespecValidator;
 import com.ziggfreed.common.track.pick.TrackPickAsset;
 import com.ziggfreed.common.track.pick.TrackPickConfig;
 import com.ziggfreed.common.track.pick.TrackPicks;
+import com.ziggfreed.common.track.source.OwnClimbs;
+import com.ziggfreed.common.track.source.SourcePace;
 import com.ziggfreed.common.track.source.SourceRow;
+import com.ziggfreed.common.track.source.TrackRoutes;
 import com.ziggfreed.common.track.source.TrackSourceAsset;
 import com.ziggfreed.common.track.source.TrackSourceConfig;
+import com.ziggfreed.common.track.source.TrackSourceKinds;
+import com.ziggfreed.common.track.source.TrackSources;
+import com.ziggfreed.common.track.fusion.FusionValidator;
+import com.ziggfreed.common.track.stance.StanceValidator;
 import com.ziggfreed.common.track.world.TrackRules;
 import com.ziggfreed.common.track.world.TrackWorldRuleAsset;
 import com.ziggfreed.common.track.world.TrackWorldRuleConfig;
+import com.ziggfreed.common.ui.icon.ItemQualityLook;
 import com.ziggfreed.common.progress.runtime.ProgressionRuntime;
 import com.ziggfreed.common.util.SafeLog;
 import com.ziggfreed.common.validation.BootAudit;
@@ -69,7 +83,10 @@ import com.ziggfreed.common.validation.Severity;
  *   <li>ERROR {@link #RESERVED_CHARACTER} (a track id with {@code @}: such a track is never usable),
  *       {@link #NO_CURVE}, {@link #PIECE_SHAPE} (a piece with both or neither of Hybrid and Floors),
  *       {@link #PIECE_WITHOUT_TO}, {@link #FLOORS_NOT_ASCENDING}, {@link #TOO_MANY_LEVELS};</li>
- *   <li>WARNING {@link #UNKNOWN_CURVE}, {@link #UNKNOWN_CATEGORY}, {@link #UNKNOWN_MIRROR_STAT},
+ *   <li>WARNING {@link #UNKNOWN_CURVE}, {@link #UNKNOWN_CATEGORY}, {@link #UNKNOWN_MIRROR_STAT} (from the pure core
+ *       only: a {@code Mirror} may name a reading no stat file ships, and every live track's own {@code Mirror} is
+ *       claimed, {@code TrackMirrors}, so the engine walk accepts every switched-on track's; a misspelled one shows
+ *       where content reads the intended id, which {@code hytale:stat} names once as unknown),
  *       {@link #UNKNOWN_REWARD_KIND} (an unknown id is a warning: its owner may register later or be a mod this
  *       server does not run), {@link #UNLOCK_WITHOUT_LEVEL}, {@link #UNLOCK_WITHOUT_REWARDS},
  *       {@link #DUPLICATE_UNLOCK_KEY} (two rows of one track known by one key: they share one record),
@@ -81,7 +98,8 @@ import com.ziggfreed.common.validation.Severity;
  *       prestiging track whose {@code Prestige.GainPercent} is above 0 and whose {@code Gain.Factors} names no
  *       factor to pay it: {@code Prestige}, or {@code Boost} under {@code Prestige.InBoostCap}),
  *       {@link #SOURCE_WITHOUT_TRACK},
- *       {@link #UNKNOWN_SOURCE_TRACK}, {@link #SOURCE_WITHOUT_KIND}, {@link #UNKNOWN_SOURCE_KIND},
+ *       {@link #UNKNOWN_SOURCE_TRACK}, {@link #SOURCE_WITHOUT_KIND}, {@link #UNKNOWN_SOURCE_KIND} (any kind it answers,
+ *       {@code AlsoKinds} included), {@link #UNKNOWN_SOURCE_ROUTE} (a {@code Route} no mod registered),
  *       {@link #UNKNOWN_SOURCE_SET} (a {@code BlockFamily:} or {@code NpcGroup:} key in a source's {@code Rows},
  *       {@code When.Match} or {@code When.Qualifier} naming a set this server does not have, or a set key naming
  *       nothing, which matches nothing; an {@code ItemTag:} key is never judged, since any item may carry any tag),
@@ -89,7 +107,9 @@ import com.ziggfreed.common.validation.Severity;
  *       {@link #DUPLICATE_RULE_WHERE} (two rule files naming the same worlds: one shadows the other),
  *       {@link #CONFLICTING_RULE_TRACK} (one id both allowed and turned off: it stays off), the gate audit over a
  *       source's {@code Requires} and the {@code Where} audit over a world rule file's ({@link #auditWorldRules}
- *       is the rules' part alone, for a consumer's own audit);</li>
+ *       is the rules' part alone, for a consumer's own audit), a skeleton source ({@code Abstract}) weighed by none
+ *       of them; the source generators' findings ({@code source.TrackSourceGenerators}, with zc-progression's
+ *       {@code GeneratorCore}'s own);</li>
  *   <li>for picks: the fold's own findings ({@code TrackPicks}: ERROR {@code UNRESOLVED_PICK_TOKEN} and
  *       {@code UNREADABLE_PICK_GRANTS}, an option left out; WARNING {@code PICK_WITHOUT_TRACK},
  *       {@code UNKNOWN_PICK_TRACK}, {@code UNKNOWN_PICK_OPTION}, {@code GROUP_WITHOUT_LEVEL},
@@ -97,9 +117,17 @@ import com.ziggfreed.common.validation.Severity;
  *       {@link #UNKNOWN_PICK_PREREQUISITE}, {@link #UNKNOWN_COST_TRACK}, {@link #COST_WITHOUT_POINTS},
  *       {@link #WHERE_ON_CHOICE} (a choice naming trainers, which no trainer's page offers),
  *       {@link #PRICE_ON_CHOICE} (a choice with a {@code Cost.Price}, which only a pick bought outright is charged),
- *       {@link #UNKNOWN_GRANT_STAT} ({@link #auditPicks}; also over a track's {@code Points.Grants}) and the gate
- *       audit over a pick's {@code Requires};</li>
- *   <li>WARNING, for trees ({@link #auditTrees}): {@link #UNDECLARED_BRANCH}, {@link #UNKNOWN_GATE_BRANCH}, {@link #UNKNOWN_STARTER_PICK}, {@link #RESERVED_PICK_ID}; then the shape audit
+ *       {@link #UNKNOWN_SCALING_CURVE}, {@link #SCALING_WITHOUT_PRICE} (a {@code Cost.Scaling} on a choice or a pick
+ *       with no price, which grows nothing),
+ *       {@link #UNKNOWN_GRANT_STAT} ({@link #auditPicks}; also over a track's {@code Points.Grants}), each finding of
+ *       a grant scoped to an act under zc-entity's {@code ActConditions} codes ({@code ACT_KINDS_MIXED},
+ *       {@code ACT_STAT_UNREAD}, {@code ACT_UNKNOWN_TRACK} and the rest, over both lists) and the gate
+ *       audit over a pick's {@code Requires}; the kind respecs' own audit ({@code pick.PickRespecValidator});</li>
+ *   <li>WARNING, for the trees' looks ({@link #auditLooks}): {@link #UNKNOWN_PICK_FRAME},
+ *       {@link #UNREADABLE_BRANCH_COLOR};</li>
+ *   <li>WARNING, for trees ({@link #auditTrees}): {@link #UNDECLARED_BRANCH}, {@link #UNKNOWN_GATE_BRANCH}, {@link #UNKNOWN_STARTER_PICK}, {@link #RESERVED_PICK_ID},
+ *       {@link #UNNUMBERED_LOADOUT_SLOT}, {@link #UNKNOWN_LOADOUT_SLOT_PICK} (a track's own {@code Loadouts.Slots}
+ *       row, its {@code Requires} the gate audit's); then the shape audit
  *       ({@link TrackTreeAudit}: branches, row gates and their slack, branch totals, node faces, the starter build
  *       walked to the whole pool, stat ceilings, grant kinds) and the pick generators' findings
  *       ({@code TrackPickGenerators}, with zc-progression's {@code GeneratorCore}'s own).</li>
@@ -122,6 +150,8 @@ public final class TrackValidator {
     public static final String UNKNOWN_REWARD_KIND = "UNKNOWN_REWARD_KIND";
     public static final String UNLOCK_WITHOUT_LEVEL = "UNLOCK_WITHOUT_LEVEL";
     public static final String UNLOCK_WITHOUT_REWARDS = "UNLOCK_WITHOUT_REWARDS";
+    /** An unlock row's {@code {Track}}-filled item that no pack loads for that track (its Claim leaves it out). */
+    public static final String UNLOCK_ITEM_NOT_LOADED = "UNLOCK_ITEM_NOT_LOADED";
     public static final String PRESTIGE_OUT_OF_REACH = "PRESTIGE_OUT_OF_REACH";
     public static final String CAP_PAST_CURVE = "CAP_PAST_CURVE";
     public static final String PIECE_SHAPE = "PIECE_SHAPE";
@@ -136,8 +166,13 @@ public final class TrackValidator {
     public static final String UNKNOWN_SOURCE_TRACK = "UNKNOWN_SOURCE_TRACK";
     public static final String SOURCE_WITHOUT_KIND = "SOURCE_WITHOUT_KIND";
     public static final String UNKNOWN_SOURCE_KIND = "UNKNOWN_SOURCE_KIND";
+    public static final String UNKNOWN_SOURCE_ROUTE = "UNKNOWN_SOURCE_ROUTE";
     public static final String UNKNOWN_SOURCE_SET = "UNKNOWN_SOURCE_SET";
     public static final String SOURCE_PAYS_NOTHING = "SOURCE_PAYS_NOTHING";
+    /** An ERROR: a source row writing both a flat leaf (Xp, PerAmount, PerMaxHealth) and Minutes; it pays flat. */
+    public static final String ROW_FLAT_AND_MINUTES = "ROW_FLAT_AND_MINUTES";
+    /** A WARNING: a source row priced in minutes on a track whose curve writes no Pace, so it pays nothing. */
+    public static final String SOURCE_MINUTES_WITHOUT_PACE = "SOURCE_MINUTES_WITHOUT_PACE";
     public static final String RULE_WITHOUT_WHERE = "RULE_WITHOUT_WHERE";
     public static final String UNKNOWN_RULE_TRACK = "UNKNOWN_RULE_TRACK";
     public static final String DUPLICATE_RULE_WHERE = "DUPLICATE_RULE_WHERE";
@@ -147,6 +182,10 @@ public final class TrackValidator {
     public static final String COST_WITHOUT_POINTS = "COST_WITHOUT_POINTS";
     public static final String WHERE_ON_CHOICE = "WHERE_ON_CHOICE";
     public static final String PRICE_ON_CHOICE = "PRICE_ON_CHOICE";
+    public static final String UNKNOWN_SCALING_CURVE = "UNKNOWN_SCALING_CURVE";
+    public static final String SCALING_WITHOUT_PRICE = "SCALING_WITHOUT_PRICE";
+    public static final String UNNUMBERED_LOADOUT_SLOT = "UNNUMBERED_LOADOUT_SLOT";
+    public static final String UNKNOWN_LOADOUT_SLOT_PICK = "UNKNOWN_LOADOUT_SLOT_PICK";
     public static final String UNKNOWN_GRANT_STAT = "UNKNOWN_GRANT_STAT";
     public static final String UNDECLARED_BRANCH = "UNDECLARED_BRANCH";
     public static final String UNKNOWN_GATE_BRANCH = "UNKNOWN_GATE_BRANCH";
@@ -155,6 +194,10 @@ public final class TrackValidator {
     public static final String DERIVED_WITHOUT_SOURCES = "DERIVED_WITHOUT_SOURCES";
     public static final String UNKNOWN_DERIVED_SOURCE = "UNKNOWN_DERIVED_SOURCE";
     public static final String DERIVED_FROM_DERIVED = "DERIVED_FROM_DERIVED";
+    public static final String UNKNOWN_PICK_FRAME = "UNKNOWN_PICK_FRAME";
+    public static final String UNREADABLE_BRANCH_COLOR = "UNREADABLE_BRANCH_COLOR";
+    /** INFO: an owner entry in {@code tracks.json} for a track that has not loaded, waiting out of the fold. */
+    public static final String OWNER_ENTRY_WAITING = "OWNER_ENTRY_WAITING";
 
     private static final AtomicBoolean LOGGED = new AtomicBoolean();
 
@@ -168,27 +211,41 @@ public final class TrackValidator {
             List<Finding> out = new ArrayList<>(audit(TrackConfig.getInstance().all().values(),
                     TrackCurveConfig.getInstance().all().values(),
                     id -> TrackCategoryConfig.getInstance().category(id) != null,
-                    id -> StatIndexCache.resolve(id) != StatIndexCache.UNRESOLVED,
+                    // A Mirror may name a reading no file ships: a claimed stat answers hytale:stat off its record
+                    // (TrackMirrors claims every live track's), and the mirror write is skipped where none loads. So a
+                    // switched-on track's Mirror always passes here, on a server running this library alone too.
+                    id -> StatIndexCache.resolveCurrent(id) != StatIndexCache.UNRESOLVED
+                            || MirroredStats.claimOf(id) != null,
+                    StatIndexCache::resolvesForWrite,
                     kind -> RewardKinds.shared().isRegistered(kind)));
             out.addAll(auditDerived(TrackConfig.getInstance().all().values()));
+            for (String id : TrackConfig.getInstance().waitingOwnerEntries()) {
+                out.add(Finding.info(DOMAIN, OWNER_ENTRY_WAITING, "tracks.json's entry '" + id + "' names a track"
+                        + " that has not loaded (a mod or pack not installed, a track made later) and no Curve of its"
+                        + " own, so it waits in the file and is laid on the moment a track of that id loads", id));
+            }
+            out.addAll(auditFilledItems(TrackConfig.getInstance().all().values(), ItemIds::loaded));
             for (Map.Entry<String, TrackAsset> entry : TrackConfig.getInstance().all().entrySet()) {
                 if (entry.getValue().isEnabled()) {
                     out.addAll(GateValidator.validate(entry.getValue().requires(), DOMAIN, entry.getKey(), "track",
                             GateRuntime.kinds(), GateRuntime.vocabulary()::isRegistered, null));
                 }
             }
-            Predicate<String> trackKnown = id -> TrackConfig.getInstance().live(id) != null;
+            // A consumer's own climb (OwnClimbs) is paid as a track is, so a source or a rule naming one is known.
+            Predicate<String> trackKnown = id -> TrackSources.trackIdOf(id) != null;
             Predicate<String> categoryKnown = id -> TrackCategoryConfig.getInstance().category(id) != null;
             out.addAll(auditGrowth(TrackConfig.getInstance().all().values(),
                     TrackSourceConfig.getInstance().all().values(), TrackWorldRuleConfig.getInstance().all().values(),
                     trackKnown, categoryKnown, ProgressionRuntime.objectiveKinds()::isRegistered,
                     GainFactors::isRegistered));
             for (Map.Entry<String, TrackSourceAsset> entry : TrackSourceConfig.getInstance().all().entrySet()) {
-                if (entry.getValue().isEnabled()) {
+                if (entry.getValue().isEnabled() && !entry.getValue().isAbstract()) {
                     out.addAll(GateValidator.validate(entry.getValue().requires(), DOMAIN, entry.getKey(),
                             "track source", GateRuntime.kinds(), GateRuntime.vocabulary()::isRegistered, null));
                 }
             }
+            out.addAll(auditSwitchedKinds(TrackSourceConfig.getInstance().all().values()));
+            out.addAll(TrackSourceConfig.getInstance().generatorIssues());
             for (Map.Entry<String, TrackWorldRuleAsset> entry : TrackWorldRuleConfig.getInstance().all().entrySet()) {
                 if (entry.getValue().isEnabled()) {
                     out.addAll(WhereValidator.validateSelector(entry.getValue().where(), entry.getKey() + ".Where"));
@@ -201,11 +258,13 @@ public final class TrackValidator {
                         TrackAsset track = TrackConfig.getInstance().live(id);
                         return track == null ? -1 : track.pointsPerLevel();
                     },
-                    id -> StatIndexCache.resolve(id) != StatIndexCache.UNRESOLVED));
+                    StatIndexCache::resolvesForWrite));
             out.addAll(auditTrees(TrackConfig.getInstance().liveTracks(), TrackPicks.all().values(), id -> {
                 TrackPickAsset file = TrackPickConfig.getInstance().resolve(id);
                 return file != null && (!file.isEnabled() || TrackPicks.pick(id) == null);
             }));
+            out.addAll(auditLooks(TrackConfig.getInstance().liveTracks(), TrackPicks.all().values(),
+                    quality -> ItemQualityLook.ofQuality(quality) != null));
             out.addAll(TrackTreeAudit.audit(TrackConfig.getInstance().liveTracks(), TrackPicks.authored().values()));
             for (Map.Entry<String, TrackPickAsset> entry : TrackPickConfig.getInstance().all().entrySet()) {
                 if (entry.getValue().isEnabled()) {
@@ -214,6 +273,25 @@ public final class TrackValidator {
                 }
             }
             out.addAll(BoostValidator.audit());
+            out.addAll(StanceValidator.audit());
+            out.addAll(PickRespecValidator.audit());
+            out.addAll(FusionValidator.audit());
+            for (TrackDef def : TrackService.defs()) {
+                List<SlotRow> rows = def.loadoutRows();
+                boolean own = def.asset().loadouts() != null && def.asset().loadouts().slots() != null;
+                if (!own) {
+                    // Rows the track's category supplies: the pure tree audit read only the track's own.
+                    auditLoadoutRows(def.asset(), rows, TrackPicks.all().values(), id -> {
+                        TrackPickAsset file = TrackPickConfig.getInstance().resolve(id);
+                        return file != null && !file.isEnabled();
+                    }, out);
+                }
+                for (SlotRow row : rows) {
+                    out.addAll(GateValidator.validate(row.requires(), DOMAIN, def.asset().getId() + "/loadouts/"
+                            + row.key(), "saved build slot", GateRuntime.kinds(), GateRuntime.vocabulary()::isRegistered,
+                            null));
+                }
+            }
             return out;
         } catch (Throwable t) {
             SafeLog.warn("[track] the track audit failed: " + t.getMessage(), t);
@@ -232,6 +310,23 @@ public final class TrackValidator {
     public static List<Finding> audit(@Nonnull Collection<TrackAsset> tracks, @Nonnull Collection<TrackCurveAsset> curves,
             @Nonnull Predicate<String> categoryKnown, @Nonnull Predicate<String> statKnown,
             @Nonnull Predicate<String> kindKnown) {
+        return audit(tracks, curves, categoryKnown, statKnown, statKnown, kindKnown);
+    }
+
+    /**
+     * The pure core, a track's mirror stat (one stat the level is written to) and its point grants (a grant lands on
+     * each successor of a retired id) asked apart.
+     *
+     * @param categoryKnown whether a category id names a loaded category
+     * @param mirrorKnown   whether a mirror stat id resolves to one loaded stat or is a claimed reading (the engine
+     *                      walk accepts a claim, since a {@code Mirror} may name a reading no file ships)
+     * @param grantKnown    whether a granted stat id lands whole
+     * @param kindKnown     whether a reward kind id is registered
+     */
+    @Nonnull
+    public static List<Finding> audit(@Nonnull Collection<TrackAsset> tracks, @Nonnull Collection<TrackCurveAsset> curves,
+            @Nonnull Predicate<String> categoryKnown, @Nonnull Predicate<String> mirrorKnown,
+            @Nonnull Predicate<String> grantKnown, @Nonnull Predicate<String> kindKnown) {
         List<Finding> out = new ArrayList<>();
         Map<String, TrackCurveAsset> byId = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
         for (TrackCurveAsset curve : curves) {
@@ -246,15 +341,15 @@ public final class TrackValidator {
         };
         for (TrackAsset track : tracks) {
             if (track != null && track.getId() != null) {
-                auditTrack(track, tableOf, categoryKnown, statKnown, kindKnown, out);
+                auditTrack(track, tableOf, categoryKnown, mirrorKnown, grantKnown, kindKnown, out);
             }
         }
         return out;
     }
 
     private static void auditTrack(@Nonnull TrackAsset track, @Nonnull Function<String, CurveTable> tableOf,
-            @Nonnull Predicate<String> categoryKnown, @Nonnull Predicate<String> statKnown,
-            @Nonnull Predicate<String> kindKnown, @Nonnull List<Finding> out) {
+            @Nonnull Predicate<String> categoryKnown, @Nonnull Predicate<String> mirrorKnown,
+            @Nonnull Predicate<String> grantKnown, @Nonnull Predicate<String> kindKnown, @Nonnull List<Finding> out) {
         String id = track.getId();
         if (!TrackAsset.usableId(id)) {
             out.add(Finding.error(DOMAIN, RESERVED_CHARACTER, "track '" + id + "' has '" + TrackAsset.RUN_SEPARATOR
@@ -284,16 +379,17 @@ public final class TrackValidator {
                     id));
         }
         String stat = track.mirrorStat();
-        if (stat != null && !statKnown.test(stat)) {
+        if (stat != null && !mirrorKnown.test(stat)) {
             out.add(Finding.warning(DOMAIN, UNKNOWN_MIRROR_STAT, "track '" + id + "' mirrors its level onto the "
                     + "stat '" + stat + "', which is not registered here, so nothing is written", id));
         }
         for (Grant grant : track.pointsGrants()) {
-            if (grant instanceof StatGrant granted && granted.stat() != null && !statKnown.test(granted.stat())) {
+            if (grant instanceof StatGrant granted && granted.stat() != null && !grantKnown.test(granted.stat())) {
                 out.add(Finding.warning(DOMAIN, UNKNOWN_GRANT_STAT, "track '" + id + "' grants the stat '"
                         + granted.stat() + "' for each point spent, which is not registered here, so that grant "
                         + "raises nothing", id));
             }
+            auditActScoped(grant, "track '" + id + "'", id, out);
         }
         if (table != null) {
             Integer cap = track.cap();
@@ -327,7 +423,8 @@ public final class TrackValidator {
                         + "it never pays", id));
             }
             RewardEntryAsset[] entries = unlock.presentEntries();
-            if (entries.length == 0) {
+            RewardEntryAsset[] auto = unlock.presentAutoEntries();
+            if (entries.length == 0 && auto.length == 0) {
                 out.add(Finding.warning(DOMAIN, UNLOCK_WITHOUT_REWARDS, where + " pays no Rewards", id));
             }
             for (RewardEntryAsset entry : entries) {
@@ -338,13 +435,58 @@ public final class TrackValidator {
                             + "its Claims", id));
                 }
             }
+            for (RewardEntryAsset entry : auto) {
+                String kind = entry == null ? null : entry.getKind();
+                if (kind != null && !kind.isBlank() && !kindKnown.test(kind.trim())) {
+                    out.add(Finding.warning(DOMAIN, UNKNOWN_REWARD_KIND, where + " grants the reward kind '"
+                            + kind.trim() + "' at once, which nothing registered here, so that reward is left out",
+                            id));
+                }
+            }
         }
     }
 
     /**
+     * Each switched-on, ordinary track's unlock rows whose {@code {Track}}-filled reward names an item that
+     * {@code loaded} says, for certain, no pack loads ({@link #UNLOCK_ITEM_NOT_LOADED}, a WARNING): a row a parent
+     * track writes for every track under it (each track's own cape), on a track that ships no such item. The row
+     * waits and pays no Claim until the item ships, so the finding names the fix: the row written {@code Enabled}
+     * false on that track.
+     * A check that cannot answer (no items loaded) finds nothing. Pure over {@code loaded}.
+     */
+    @Nonnull
+    static List<Finding> auditFilledItems(@Nonnull Collection<TrackAsset> tracks,
+            @Nonnull Function<String, Boolean> loaded) {
+        List<Finding> out = new ArrayList<>();
+        for (TrackAsset track : tracks) {
+            if (track == null || track.getId() == null || !track.isEnabled() || track.isDerived()) {
+                continue;
+            }
+            for (TrackAsset.Unlock row : track.unlocks()) {
+                List<RewardSpec> named = new ArrayList<>(row.rewards());
+                // An Auto row waits on a missing item just as a Claim's does (TrackUnlocks.metBy reads both).
+                named.addAll(row.autoRewards());
+                for (RewardSpec reward : named) {
+                    RewardSpec filled = TrackUnlocks.filled(reward, track.getId());
+                    String missing = filled == reward ? null : TrackUnlocks.missingItem(filled, loaded);
+                    if (missing != null) {
+                        out.add(Finding.warning(DOMAIN, UNLOCK_ITEM_NOT_LOADED, "track '" + track.getId()
+                                + "' unlock row '" + row.key() + "' names the item '" + missing + "', which no pack "
+                                + "loads, so the row waits and pays no Claim until it ships; write { \"Id\": \""
+                                + row.key() + "\", \"Enabled\": false } in this track's Unlocks until the item ships",
+                                track.getId()));
+                    }
+                }
+            }
+        }
+        return out;
+    }
+
+    /**
      * The pure core of the derived tracks' audit, over every folded track: a switched-on derived track naming no
-     * source ({@link #DERIVED_WITHOUT_SOURCES}), a source id no switched-on track has or a category no switched-on
-     * track sits in ({@link #UNKNOWN_DERIVED_SOURCE}), and a source that is itself derived or is the track itself
+     * source ({@link #DERIVED_WITHOUT_SOURCES}), a source id no switched-on track has, a category no switched-on
+     * track sits in or a tag no switched-on track carries ({@link #UNKNOWN_DERIVED_SOURCE}), and a source that is
+     * itself derived or is the track itself
      * ({@link #DERIVED_FROM_DERIVED}, left out). Every finding is a WARNING: a source may be a mod's that is not
      * installed here.
      */
@@ -363,9 +505,19 @@ public final class TrackValidator {
                 continue;
             }
             String id = track.getId();
-            if (derived.tracks().isEmpty() && derived.categories().isEmpty()) {
+            if (!derived.namesAnySource()) {
                 out.add(Finding.warning(DOMAIN, DERIVED_WITHOUT_SOURCES, "derived track '" + id + "' names no "
-                        + "track and no category in Derived.From, so it has nothing to read and is not usable", id));
+                        + "track, category or tag in Derived.From, so it has nothing to read and is not usable", id));
+            }
+            for (String tag : derived.tags()) {
+                boolean any = false;
+                for (TrackAsset candidate : live.values()) {
+                    any |= candidate != track && candidate.hasTag(tag);
+                }
+                if (!any) {
+                    out.add(Finding.warning(DOMAIN, UNKNOWN_DERIVED_SOURCE, "derived track '" + id + "' reads the "
+                            + "tracks tagged '" + tag + "', and no switched-on track carries that tag", id));
+                }
             }
             for (String source : derived.tracks()) {
                 TrackAsset named = live.get(source);
@@ -424,7 +576,7 @@ public final class TrackValidator {
             }
         }
         for (TrackSourceAsset source : sources) {
-            if (source != null && source.getId() != null && source.isEnabled()) {
+            if (source != null && source.getId() != null && source.isEnabled() && !source.isAbstract()) {
                 auditSource(source, trackKnown, kindKnown, out);
             }
         }
@@ -451,6 +603,23 @@ public final class TrackValidator {
                 + "climb " + track.prestigeGainPercent() + " percent more (Prestige.GainPercent), but its Gain.Factors "
                 + "names no " + needed + " factor, so it is never paid; add " + needed + " to Gain.Factors",
                 track.getId()));
+    }
+
+    /**
+     * The engine walk over the world rules in force alone ({@link #auditWorldRules(Collection, Predicate, Predicate)}
+     * with the switched-on tracks and the loaded categories): the part of this audit the world rules screen counts.
+     * Never throws; empty on failure.
+     */
+    @Nonnull
+    public static List<Finding> auditWorldRules() {
+        try {
+            return auditWorldRules(TrackWorldRuleConfig.getInstance().all().values(),
+                    id -> TrackConfig.getInstance().live(id) != null,
+                    id -> TrackCategoryConfig.getInstance().category(id) != null);
+        } catch (Throwable t) {
+            SafeLog.warn("[track] the world rules' audit failed: " + t.getMessage());
+            return List.of();
+        }
     }
 
     /**
@@ -493,7 +662,8 @@ public final class TrackValidator {
     @Nonnull
     private static String whereKey(@Nonnull WorldSelector where) {
         return "match=" + axisKey(where.getMatch()) + "|config=" + axisKey(where.getGameplayConfig())
-                + "|placement=" + axisKey(where.getPlacement()) + "|exclude=" + axisKey(where.getExcludeMatch());
+                + "|placement=" + axisKey(where.getPlacement()) + "|exclude=" + axisKey(where.getExcludeMatch())
+                + "|pvp=" + where.getPvp();
     }
 
     @Nonnull
@@ -510,12 +680,46 @@ public final class TrackValidator {
         return String.join(",", out);
     }
 
+    /** INFO: a source of a kill or hit kind that pays nothing while the track settings' switch for it is off. */
+    public static final String SOURCE_SWITCHED_OFF = "SOURCE_SWITCHED_OFF";
+
+    /**
+     * One INFO a source (skeletons left out) answering a kill or a hit kind whose switch ({@code Sources.KillXp},
+     * {@code Sources.HitXp}) is off: the source pays nothing, a content pack's own included. Names what the switch
+     * silences so an owner sees the reach of it.
+     */
+    @Nonnull
+    static List<Finding> auditSwitchedKinds(@Nonnull Collection<TrackSourceAsset> sources) {
+        List<Finding> out = new ArrayList<>();
+        for (TrackSourceAsset source : sources) {
+            if (source.isAbstract()) {
+                continue;
+            }
+            for (String kind : source.kindIds()) {
+                if (!TrackSourceKinds.pays(kind)) {
+                    boolean kill = TrackSourceKinds.isKill(kind);
+                    out.add(Finding.info(DOMAIN, SOURCE_SWITCHED_OFF, "track source '" + source.getId()
+                            + "' pays nothing while " + (kill ? "Kills" : "Hits") + " pay XP is off on Track Settings",
+                            source.getId()));
+                    break;
+                }
+            }
+        }
+        return out;
+    }
+
     private static void auditSource(@Nonnull TrackSourceAsset source, @Nonnull Predicate<String> trackKnown,
             @Nonnull Predicate<String> kindKnown, @Nonnull List<Finding> out) {
         String id = source.getId();
         String where = "track source '" + id + "'";
+        String route = source.route();
         String track = source.trackId();
-        if (track == null) {
+        if (route != null) {
+            if (!TrackRoutes.has(route)) {
+                out.add(Finding.warning(DOMAIN, UNKNOWN_SOURCE_ROUTE, where + " pays through the route '" + route
+                        + "', which no mod registered here, so it pays nothing", id));
+            }
+        } else if (track == null) {
             out.add(Finding.warning(DOMAIN, SOURCE_WITHOUT_TRACK, where + " names no Track, so it pays nothing", id));
         } else if (!trackKnown.test(track)) {
             out.add(Finding.warning(DOMAIN, UNKNOWN_SOURCE_TRACK, where + " pays onto the track '" + track
@@ -525,19 +729,42 @@ public final class TrackValidator {
         if (kind == null) {
             out.add(Finding.warning(DOMAIN, SOURCE_WITHOUT_KIND, where + " names no When.Kind, so no moment pays",
                     id));
-        } else if (!kindKnown.test(kind)) {
-            out.add(Finding.warning(DOMAIN, UNKNOWN_SOURCE_KIND, where + " answers the moment '" + kind
-                    + "', which no objective kind registered here is, so it pays nothing until one is", id));
+        }
+        for (String answered : source.kindIds()) {
+            if (!kindKnown.test(answered)) {
+                out.add(Finding.warning(DOMAIN, UNKNOWN_SOURCE_KIND, where + " answers the moment '" + answered
+                        + "', which no objective kind registered here is, so it pays nothing until one is", id));
+            }
         }
         auditSetKeys(source, where, out);
         boolean pays = source.baseRow() != null && source.baseRow().pays();
-        for (SourceRow row : source.rows().values()) {
+        boolean minutes = source.baseRow() != null && source.baseRow().inMinutes();
+        if (source.baseRow() != null && source.baseRow().mixed()) {
+            out.add(mixedRow(where, "its top-level row", id));
+        }
+        for (Map.Entry<String, SourceRow> entry : source.rows().entrySet()) {
+            SourceRow row = entry.getValue();
             pays |= row != null && row.pays();
+            minutes |= row != null && row.inMinutes();
+            if (row != null && row.mixed()) {
+                out.add(mixedRow(where, "the row '" + entry.getKey() + "'", id));
+            }
         }
         if (!pays) {
-            out.add(Finding.warning(DOMAIN, SOURCE_PAYS_NOTHING, where + " writes no Xp or PerAmount above 0, "
-                    + "so it pays nothing (a row of 0 only stops a broader pattern)", id));
+            out.add(Finding.warning(DOMAIN, SOURCE_PAYS_NOTHING, where + " writes no Xp, PerAmount or Minutes "
+                    + "above 0, so it pays nothing (a row of 0 only stops a broader pattern)", id));
         }
+        if (minutes && track != null && (trackKnown.test(track) || OwnClimbs.owns(track))
+                && SourcePace.of(track).isEmpty()) {
+            out.add(Finding.warning(DOMAIN, SOURCE_MINUTES_WITHOUT_PACE, where + " prices rows in minutes on the "
+                    + "track '" + track + "', whose curve writes no Pace, so those rows pay nothing", id));
+        }
+    }
+
+    private static Finding mixedRow(@Nonnull String where, @Nonnull String what, @Nonnull String id) {
+        return Finding.error(DOMAIN, ROW_FLAT_AND_MINUTES, where + " writes both a flat amount (Xp, PerAmount or "
+                + "PerMaxHealth) and Minutes in " + what + "; a row writes one or the other, so it pays only its "
+                + "flat amount until one is taken out", id);
     }
 
     /**
@@ -658,6 +885,17 @@ public final class TrackValidator {
                         + "pick bought outright is charged one, so making its choice costs nothing. Leave Price out "
                         + "of a choice", id));
             }
+            TrackPickAsset.Scaling scaling = asset.priceScaling();
+            if (scaling != null && scaling.hasUnknownCurve()) {
+                out.add(Finding.warning(DOMAIN, UNKNOWN_SCALING_CURVE, where + " grows its price on the Curve '"
+                        + scaling.getCurve() + "', which is neither Exponential nor Polynomial, so it grows "
+                        + "Exponential", id));
+            }
+            if (scaling != null && (pick.isChoice() || asset.price() == null)) {
+                out.add(Finding.warning(DOMAIN, SCALING_WITHOUT_PRICE, where + " writes a Cost.Scaling, but "
+                        + (pick.isChoice() ? "it is a choice, which is charged no price" : "it has no Cost.Price")
+                        + ", so nothing grows. Scaling grows the Price of a pick bought outright", id));
+            }
             if (asset.costPoints() > 0) {
                 String costTrack = asset.costTrack();
                 int perLevel = costTrack == null ? -1 : pointsPerLevel.applyAsInt(costTrack);
@@ -679,6 +917,56 @@ public final class TrackValidator {
                 if (grant instanceof StatGrant stat && stat.stat() != null && !statKnown.test(stat.stat())) {
                     out.add(Finding.warning(DOMAIN, UNKNOWN_GRANT_STAT, where + " grants the stat '" + stat.stat()
                             + "', which is not registered here, so that grant raises nothing", id));
+                }
+                auditActScoped(grant, where, id, out);
+            }
+        }
+        return out;
+    }
+
+    /**
+     * A Stat grant scoped to an act (zc-entity's {@code ActCondition} in its {@code While}): each thing wrong with it
+     * as authored (two kinds of act, a stat its act never reads, a track or family nothing ships), one WARNING each
+     * under its {@code ActConditions} code.
+     */
+    private static void auditActScoped(@Nullable Grant grant, @Nonnull String where, @Nonnull String id,
+            @Nonnull List<Finding> out) {
+        if (!(grant instanceof StatGrant stat) || !ActConditions.isActScoped(stat.whileConditions())) {
+            return;
+        }
+        for (ActConditions.Problem problem : ActConditions.audit(stat.stat(), stat.whileConditions(),
+                stat.holdSeconds())) {
+            out.add(Finding.warning(DOMAIN, problem.code(), where + " grants '" + stat.stat() + "' bound to an act, but "
+                    + problem.text(), id));
+        }
+    }
+
+    /**
+     * The pure core of the looks' audit, over the switched-on tracks and the folded picks: a pick whose {@code Frame}
+     * names an item quality this server does not have, which draws the plain frame ({@link #UNKNOWN_PICK_FRAME}), and a
+     * branch whose {@code Color} is no {@code #rrggbb}, which takes its place's colour ({@link #UNREADABLE_BRANCH_COLOR}).
+     * Every finding is a WARNING.
+     *
+     * @param qualityKnown whether an item quality id is one this server has
+     */
+    @Nonnull
+    public static List<Finding> auditLooks(@Nonnull Collection<TrackAsset> tracks,
+            @Nonnull Collection<TrackPicks.PickDef> picks, @Nonnull Predicate<String> qualityKnown) {
+        List<Finding> out = new ArrayList<>();
+        for (TrackPicks.PickDef pick : picks) {
+            TrackPickAsset asset = pick.asset();
+            if (asset.writesFrame() && !qualityKnown.test(asset.frame())) {
+                out.add(Finding.warning(DOMAIN, UNKNOWN_PICK_FRAME, "track pick '" + asset.getId() + "' is framed by "
+                        + "the item quality '" + asset.frame() + "', which this server does not have, so it draws "
+                        + "the " + TrackPickAsset.DEFAULT_FRAME + " frame", asset.getId()));
+            }
+        }
+        for (TrackAsset track : tracks) {
+            for (Map.Entry<String, TrackAsset.Branch> branch : track.branches().entrySet()) {
+                if (branch.getValue().colorMalformed()) {
+                    out.add(Finding.warning(DOMAIN, UNREADABLE_BRANCH_COLOR, "track '" + track.getId()
+                            + "' gives its branch '" + branch.getKey() + "' a Color that is no #rrggbb, so it takes "
+                            + "the page's own colour for its place", track.getId()));
                 }
             }
         }
@@ -760,8 +1048,41 @@ public final class TrackValidator {
                             + "step is passed over", track.getId()));
                 }
             }
+            List<SlotRow> rows = track.loadouts() == null ? null : track.loadouts().slots();
+            auditLoadoutRows(track, rows == null ? List.of() : rows, picks, switchedOff, out);
         }
         return out;
+    }
+
+    /**
+     * The {@code Loadouts.Slots} rows {@code track} reads (its own, or its category's): a row whose id reads as no
+     * build number opens nothing ({@link #UNNUMBERED_LOADOUT_SLOT}), and a row whose key pick, {@code {Track}} filled
+     * with the track's id, is no loaded pick never opens ({@link #UNKNOWN_LOADOUT_SLOT_PICK}; one switched off is
+     * passed over quietly). A row's {@code Requires} is the gate audit's.
+     */
+    static void auditLoadoutRows(@Nonnull TrackAsset track, @Nonnull List<SlotRow> rows,
+            @Nonnull Collection<TrackPicks.PickDef> picks, @Nonnull Predicate<String> switchedOff,
+            @Nonnull List<Finding> out) {
+        if (rows.isEmpty()) {
+            return;
+        }
+        Set<String> known = new HashSet<>();
+        for (TrackPicks.PickDef pick : picks) {
+            known.add(pick.id());
+        }
+        for (SlotRow row : rows) {
+            if (row.number() <= 0) {
+                out.add(Finding.warning(DOMAIN, UNNUMBERED_LOADOUT_SLOT, "track '" + track.getId() + "' Loadouts "
+                        + "slot '" + row.id() + "' has an id that is no build number (write III or 3), so it opens "
+                        + "nothing", track.getId()));
+            }
+            String key = row.pick(track.getId());
+            if (key != null && !known.contains(key) && !switchedOff.test(key)) {
+                out.add(Finding.warning(DOMAIN, UNKNOWN_LOADOUT_SLOT_PICK, "track '" + track.getId() + "' Loadouts "
+                        + "slot '" + row.id() + "' opens on the pick '" + key + "', which no loaded file defines, so "
+                        + "it never opens", track.getId()));
+            }
+        }
     }
 
     /** Every Param a {@code ziggfreedcommon:track_branch_spent} condition anywhere in {@code requires} names. */

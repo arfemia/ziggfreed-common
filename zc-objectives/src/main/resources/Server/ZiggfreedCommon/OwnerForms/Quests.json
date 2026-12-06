@@ -1,0 +1,52 @@
+{
+  "$Comment": "The in-game screen for the quests a pack ships, on the owner menu (/zigadmin): one row per quest (the ones a generator writes are not listed, and neither is a skeleton other quests stand on), each opening its switch, how many each step asks for and how much each reward pays, saved into that quest's own file in mods/ziggfreedcommon/quests/ beside the value the pack gives it. The quest editor opens only quests made in game, so this screen is where a pack's quest is tuned. Its repeat rules are on Quest Repeats, Quest Resets and Quest Runs. Every word is a key of ziggfreedcommon.progression.admin.lang. Retune this screen (its place on the menu) in mods/ziggfreedcommon/owner-forms.json under the id Quests.",
+  "Title": "ziggfreedcommon.progression.admin.form.questrows.title",
+  "Description": "ziggfreedcommon.progression.admin.form.questrows.desc",
+  "Icon": "Ziggfreed_Objective_Book",
+  "Section": "ziggfreedcommon",
+  "Order": 21,
+  "File": "ziggfreedcommon/quests",
+  "Entries": { "Name": "Text.TitleKey" },
+  "Sections": [
+    {
+      "Heading": "ziggfreedcommon.progression.admin.form.questrows.heading.on",
+      "Fields": [
+        {
+          "Path": "Enabled",
+          "Kind": "Switch",
+          "Label": "ziggfreedcommon.progression.admin.form.questrows.enabled",
+          "Hint": "ziggfreedcommon.progression.admin.form.questrows.enabled.hint"
+        }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.progression.admin.form.questrows.heading.steps",
+      "Fields": [
+        {
+          "Path": "ObjectiveAmounts",
+          "Kind": "List",
+          "Label": "ziggfreedcommon.progression.admin.form.questrows.steps",
+          "Hint": "ziggfreedcommon.progression.admin.form.questrows.steps.hint"
+        }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.progression.admin.form.questrows.heading.rewards",
+      "Note": "ziggfreedcommon.progression.admin.form.questrows.rewards.note",
+      "Fields": [
+        {
+          "Path": "ClaimAmounts",
+          "Kind": "List",
+          "Label": "ziggfreedcommon.progression.admin.form.questrows.claim",
+          "Hint": "ziggfreedcommon.progression.admin.form.questrows.claim.hint"
+        },
+        {
+          "Path": "AutoAmounts",
+          "Kind": "List",
+          "Label": "ziggfreedcommon.progression.admin.form.questrows.auto",
+          "Hint": "ziggfreedcommon.progression.admin.form.questrows.auto.hint"
+        }
+      ]
+    }
+  ]
+}

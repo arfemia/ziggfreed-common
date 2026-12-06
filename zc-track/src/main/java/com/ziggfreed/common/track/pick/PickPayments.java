@@ -1,6 +1,7 @@
 package com.ziggfreed.common.track.pick;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -20,7 +21,9 @@ import com.ziggfreed.common.cost.Cost;
 import com.ziggfreed.common.cost.CostEngine;
 import com.ziggfreed.common.cost.ItemCost;
 import com.ziggfreed.common.subject.Subject;
+import com.ziggfreed.common.track.PickState;
 import com.ziggfreed.common.track.TrackDef;
+import com.ziggfreed.common.track.TrackRecord;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -28,18 +31,19 @@ import com.ziggfreed.common.util.SafeLog;
  * one price: the authored
  * {@link CostAsset}, folded by {@link CommerceFold#cost} and checked, drained and refunded by
  * {@link CommerceEngines#costs()}, so it is payable in whatever wallet or item the owner names (R733, R736). Refund
- * the receipt a charge hands back, never the price. World thread.
+ * the receipt a charge hands back, never the price. A stance's hold and release fees charge through it too
+ * ({@code stance.Stances}), and a kind respec's fee and what it gives back ({@link #give}). World thread.
  */
-final class PickPayments {
+public final class PickPayments {
 
     /** A charge that went through: who paid and what was really taken, to give back if the write fails. */
-    record Paid(@Nullable Subject subject, @Nonnull CostEngine.Receipt receipt) {
+    public record Paid(@Nullable Subject subject, @Nonnull CostEngine.Receipt receipt) {
 
         /** Nothing was charged (a free price). */
-        static final Paid FREE = new Paid(null, CostEngine.Receipt.FREE);
+        public static final Paid FREE = new Paid(null, CostEngine.Receipt.FREE);
 
         /** Give back what this charge took. */
-        void refund() {
+        public void refund() {
             if (subject == null || !receipt.ok() || receipt.paid().isFree()) {
                 return;
             }
@@ -62,18 +66,69 @@ final class PickPayments {
      * @param source what the price is for, named in a line about a bad price
      */
     @Nullable
-    static Paid charge(@Nonnull Ref<EntityStore> ref, @Nonnull CostAsset price, @Nonnull String source) {
+    public static Paid charge(@Nonnull Ref<EntityStore> ref, @Nonnull CostAsset price, @Nonnull String source) {
         return charge(ref, CommerceFold.cost(price, source), source);
     }
 
     /**
-     * What a respec of {@code def} costs at the best level {@code bestLevel}: its {@code Respec.Cost} (else its
-     * category's, else free), paid {@link TrackDef#respecTimes} times, so a price written to scale with the level
-     * does (R665).
+     * What a respec of {@code def} costs the climb {@code record}: its {@code Respec.Cost} (else its category's, else
+     * free), paid {@link TrackDef#respecTimes} times at the climb's best level, so a price written to scale with the
+     * level does (R665), less the percent its owned picks' {@code RespecDiscount} adds up to ({@link #respecDiscount}),
+     * free at 100.
      */
     @Nonnull
-    static Cost respecPrice(@Nonnull TrackDef def, int bestLevel) {
-        return times(CommerceFold.cost(def.respecCost(), "the respec of " + def.id()), def.respecTimes(bestLevel));
+    static Cost respecPrice(@Nonnull TrackDef def, @Nonnull TrackRecord record) {
+        int percent = respecDiscount(TrackPicks.onTrack(def.id()), record.picks());
+        Cost full = times(CommerceFold.cost(def.respecCost(), "the respec of " + def.id()),
+                def.respecTimes(def.best(record)));
+        return discounted(full, percent);
+    }
+
+    /**
+     * The percent a respec of the track costs less for the picks of {@code onTrack} that {@code state} owns: each one's
+     * {@code RespecDiscount}, added up, 100 at most. Pure.
+     */
+    static int respecDiscount(@Nonnull Collection<TrackPicks.PickDef> onTrack, @Nonnull PickState state) {
+        int percent = 0;
+        for (TrackPicks.PickDef pick : onTrack) {
+            int off = pick.asset().respecDiscount();
+            if (off > 0 && state.count(pick.id()) > 0) {
+                percent = Math.min(100, percent + off);
+            }
+        }
+        return percent;
+    }
+
+    /**
+     * {@code cost} with {@code percent} off: every wallet amount and item count scaled down and rounded up, so a price
+     * paid once is cheaper too and anything still owed stays at least 1; free at 100, as written at 0 or less; its
+     * Combine kept. Pure.
+     */
+    @Nonnull
+    static Cost discounted(@Nonnull Cost cost, int percent) {
+        if (percent <= 0 || cost.isFree()) {
+            return cost;
+        }
+        if (percent >= 100) {
+            return Cost.FREE;
+        }
+        Map<String, Long> currencies = new LinkedHashMap<>();
+        cost.currencies().forEach((id, amount) -> currencies.put(id, share(amount, percent)));
+        List<ItemCost> items = new ArrayList<>();
+        for (ItemCost item : cost.items()) {
+            items.add(item.withCount((int) Math.min(Integer.MAX_VALUE, share(item.count(), percent))));
+        }
+        return Cost.of(cost.combine(), currencies, items, null);
+    }
+
+    /** {@code amount} less {@code percent} (1 to 99), rounded up: what is left to pay of it. */
+    private static long share(long amount, int percent) {
+        if (amount <= 0L) {
+            return amount;
+        }
+        long left = 100L - percent;
+        // Divide first where the product could pass a long, which only an amount near the top of one reaches.
+        return amount > Long.MAX_VALUE / 100L ? (amount / 100L) * left + 1L : (amount * left + 99L) / 100L;
     }
 
     /** {@code cost} paid {@code times} times: every wallet amount and item count multiplied, its Combine kept. */
@@ -103,14 +158,12 @@ final class PickPayments {
      * Could the player at {@code ref} pay {@code cost} now, read without charging: true for a free price, false when
      * they cannot be read. What a page's status reads before a press charges.
      */
-    static boolean canPay(@Nonnull Ref<EntityStore> ref, @Nonnull Cost cost) {
+    public static boolean canPay(@Nonnull Ref<EntityStore> ref, @Nonnull Cost cost) {
         if (cost.isFree()) {
             return true;
         }
         try {
-            Store<EntityStore> store = ref.getStore();
-            Subject subject = Subject.of(store.getComponent(ref, PlayerRef.getComponentType()),
-                    store.getComponent(ref, Player.getComponentType()));
+            Subject subject = subjectOf(ref);
             return subject != null && CommerceEngines.costs().canPay(subject, cost);
         } catch (Throwable t) {
             SafeLog.fine("[track] whether a player can pay a price could not be read: " + t.getMessage());
@@ -120,14 +173,12 @@ final class PickPayments {
 
     /** {@link #charge(Ref, CostAsset, String)} for a price already folded. */
     @Nullable
-    static Paid charge(@Nonnull Ref<EntityStore> ref, @Nonnull Cost cost, @Nonnull String source) {
+    public static Paid charge(@Nonnull Ref<EntityStore> ref, @Nonnull Cost cost, @Nonnull String source) {
         if (cost.isFree()) {
             return Paid.FREE;
         }
         try {
-            Store<EntityStore> store = ref.getStore();
-            Subject subject = Subject.of(store.getComponent(ref, PlayerRef.getComponentType()),
-                    store.getComponent(ref, Player.getComponentType()));
+            Subject subject = subjectOf(ref);
             if (subject == null) {
                 return null;
             }
@@ -137,5 +188,37 @@ final class PickPayments {
             SafeLog.warn("[track] the price of " + source + " could not be charged: " + t.getMessage());
             return null;
         }
+    }
+
+    /**
+     * Hand {@code cost} to the player at {@code ref} (what a kind respec gives back), every wallet amount and item
+     * through the library's one price engine ({@code CostEngine.refund}, an item into the bag with the rest at the
+     * player's feet): true when it was handed over or was free, false when the player cannot be read (nothing given).
+     *
+     * @param source what it is for, named in a line when it cannot be handed over
+     */
+    public static boolean give(@Nonnull Ref<EntityStore> ref, @Nonnull Cost cost, @Nonnull String source) {
+        if (cost.isFree()) {
+            return true;
+        }
+        try {
+            Subject subject = subjectOf(ref);
+            if (subject == null) {
+                return false;
+            }
+            CommerceEngines.costs().refund(subject, cost);
+            return true;
+        } catch (Throwable t) {
+            SafeLog.warn("[track] what " + source + " gives back could not be handed over: " + t.getMessage());
+            return false;
+        }
+    }
+
+    /** The paying subject the player at {@code ref} is, or null when they cannot be read. */
+    @Nullable
+    private static Subject subjectOf(@Nonnull Ref<EntityStore> ref) {
+        Store<EntityStore> store = ref.getStore();
+        return Subject.of(store.getComponent(ref, PlayerRef.getComponentType()),
+                store.getComponent(ref, Player.getComponentType()));
     }
 }

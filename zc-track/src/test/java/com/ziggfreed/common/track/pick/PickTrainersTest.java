@@ -23,6 +23,7 @@ class PickTrainersTest {
     @AfterEach
     void restoreTheDefault() {
         PickTrainers.install(null);
+        PickTrainers.installSuccession(null);
     }
 
     private static TrackPickAsset pick(String json) throws IOException {
@@ -55,5 +56,18 @@ class PickTrainersTest {
             throw new IllegalStateException("no store");
         });
         assertEquals(List.of("trainer_a"), PickTrainers.of(taught));
+    }
+
+    @Test
+    void aTrainerTakingATrackOverReplacesTheOneThePickNamesForThatTrackOnly() throws Exception {
+        TrackPickAsset taught = pick("{ \"Track\": \"Mining\", \"Where\": { \"Placements\": [ \"Hall_A\", \"Stand_In\" ] } }");
+        PickTrainers.installSuccession((placement, track) ->
+                "hall_a".equals(placement) && "mining".equals(track) ? "taker" : null);
+        assertEquals(List.of("taker", "stand_in"), PickTrainers.of(taught));
+        assertTrue(PickTrainers.namesAt(taught, "Taker"));
+        assertFalse(PickTrainers.namesAt(taught, "hall_a"), "the replaced trainer teaches none of it");
+
+        PickTrainers.installSuccession((placement, track) -> null);
+        assertEquals(List.of("hall_a", "stand_in"), PickTrainers.of(taught), "nobody standing in: as authored");
     }
 }

@@ -1,0 +1,17 @@
+$ZK = "../Common/ZigTokens.ui";
+$ZX = "../Common/ZigText.ui";
+
+// A head over a run of a road's rows ("Coming up"), appended by com.ziggfreed.common.ui.kit.RoadPainter and addressed
+// by index as "#Road[i]": small capitals in the head ink, its own line, 6 over the row it heads.
+
+Group #ZigRoadHead {
+  LayoutMode: Left;
+  Anchor: (Height: 24, Bottom: 6);
+  Padding: (Left: 4);
+
+  Label #HeadText {
+    FlexWeight: 1;
+    Text: "";
+    Style: (...$ZX.@ZigSmallCapsStyle, TextColor: $ZK.@ZigInkSection, Wrap: true, WrapMaxLines: 1);
+  }
+}

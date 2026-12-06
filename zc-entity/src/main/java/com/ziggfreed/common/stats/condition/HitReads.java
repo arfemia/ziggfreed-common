@@ -1,46 +1,155 @@
 package com.ziggfreed.common.stats.condition;
 
+import java.util.Collection;
+import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Supplier;
+import java.util.function.UnaryOperator;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import org.joml.Vector3d;
 
+import com.hypixel.hytale.assetstore.AssetExtraInfo;
+import com.hypixel.hytale.assetstore.map.AssetMapWithIndexes;
 import com.hypixel.hytale.component.ComponentAccessor;
 import com.hypixel.hytale.component.Ref;
+import com.hypixel.hytale.server.core.asset.type.entityeffect.config.EntityEffect;
+import com.hypixel.hytale.server.core.entity.effect.ActiveEntityEffect;
+import com.hypixel.hytale.server.core.entity.effect.EffectControllerComponent;
+import com.hypixel.hytale.server.core.entity.entities.Player;
+import com.hypixel.hytale.server.core.meta.MetaKey;
 import com.hypixel.hytale.server.core.modules.entity.damage.Damage;
+import com.hypixel.hytale.server.core.modules.entity.damage.DamageCause;
 import com.hypixel.hytale.server.core.modules.entity.damage.DamageCalculatorSystems;
 import com.hypixel.hytale.server.core.modules.entity.damage.DamageSourceType;
 import com.hypixel.hytale.server.core.modules.interaction.interaction.config.server.combat.DamageCalculator;
 import com.hypixel.hytale.server.core.modules.interaction.interaction.config.server.combat.DamageClass;
+import com.hypixel.hytale.server.core.entity.entities.ProjectileComponent;
+import com.hypixel.hytale.server.core.modules.entity.component.ModelComponent;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.ziggfreed.common.match.NamePattern;
+import com.ziggfreed.common.damage.HitTags;
+import com.ziggfreed.common.damage.onhit.Crits;
 import com.ziggfreed.common.damage.weakspot.WeakSpots;
 
 /**
  * The reads a conditional stat's {@code Hit} group asks of one hit ({@link ConditionalStatAsset.Hit}): the first hit,
- * the target's lock, distance and height, the hit's class, projectile, damage-over-time and the weapon's own head
- * branch ({@link WeakSpots#headBranch}). A proc's {@code Hit} group (zc-track's {@code proc/}) asks the same reads.
- * All but the class and the
- * first hit read the entities as they stand; those two are decided ONCE per hit, on its first damage (the one the
+ * the target's lock, distance and height, the hit's class, projectile, damage-over-time, the weapon's own head
+ * branch ({@link WeakSpots#headBranch}), whether the weak-spot step paid it ({@link WeakSpots#isWeakSpot}), whether the
+ * crit step made it a critical hit ({@link Crits#isCrit}) and whether
+ * its swing struck a foe before this one (the engine's own count of a swing's hits, noted before the engine counts
+ * this one, {@link #stampSwingOrder}). A proc's {@code Hit} group (zc-track's {@code proc/}) asks the same reads.
+ * All but the class, the swing's order and the
+ * first hit read the entities as they stand; those three are decided ONCE per hit, on its first damage (the one the
  * engine puts the interaction's calculator on), and every later damage of the same strike (another cause, the same
  * source object and target) takes the same answer, as the weak-spot step decides vanilla's branch.
  */
 public final class HitReads {
+
+    /**
+     * The native {@code Tags} key an effect carries to give its wearer's classless hits a damage class
+     * ({@code "Tags": { "ZigHitClass": ["Charged"] }}, its first value a damage class name): while the attacker wears it,
+     * a hit whose own damage names no class (the engine's {@code UNKNOWN}, as the game's held axe swing's) reads as that
+     * class to every {@code Hit.Classes} read, a conditional stat's and a proc's alike ({@link #classFor}). A hit that
+     * names its own class keeps it, a damage-over-time tick is never given one (a tick carries its effect's calculator,
+     * and reads that calculator's own class as it always did), and the engine's own damage class (what armor's class
+     * enhancement reads) is never touched, so the tag changes only what a {@code Hit.Classes} read hears.
+     */
+    public static final String CLASS_TAG = "ZigHitClass";
 
     /** The last hit decided on this thread: its source object and target, and what was read on it. */
     private static final class LastHit {
         @Nullable Damage.Source source;
         @Nullable Ref<EntityStore> target;
         boolean first;
+        boolean later;
         @Nullable String damageClass;
     }
 
     private static final ThreadLocal<LastHit> LAST = ThreadLocal.withInitial(LastHit::new);
 
+    /**
+     * The hit's place in its swing, put on the hit's first damage before the engine counts that hit into its swing
+     * (its sequence step runs after the Filter group): how many foes the swing struck before this one.
+     */
+    private static final class Meta {
+        static final MetaKey<Integer> SWING_ORDER = Damage.META_REGISTRY.registerMetaObject();
+        /** The class the attacker's tag gave this damage, looked up once ({@code ""} for none). */
+        static final MetaKey<String> TAGGED_CLASS = Damage.META_REGISTRY.registerMetaObject();
+        /** The entity the damage lands on, noted as it enters the pipeline ({@link #noteTarget}). */
+        static final MetaKey<Ref<EntityStore>> TARGET = Damage.META_REGISTRY.registerMetaObject();
+    }
+
     private HitReads() {
+    }
+
+    /**
+     * Note the hit's place in its swing on {@code damage}, once, while the engine's count still names the foes struck
+     * before it: every read of a later step takes this note ({@link #laterInSwing}). A damage with no swing behind it
+     * is left alone. Never throws.
+     */
+    public static void stampSwingOrder(@Nonnull Damage damage) {
+        try {
+            if (damage.getIfPresentMetaObject(Meta.SWING_ORDER) != null) {
+                return;
+            }
+            DamageCalculatorSystems.DamageSequence sequence =
+                    damage.getIfPresentMetaObject(DamageCalculatorSystems.DAMAGE_SEQUENCE);
+            if (sequence != null) {
+                damage.putMetaObject(Meta.SWING_ORDER, sequence.getSequentialHits());
+            }
+        } catch (Throwable ignored) {
+            // A meta store that cannot be read or written: the hit reads as a swing's first.
+        }
+    }
+
+    /**
+     * Note on {@code damage} the entity it lands on, so a reader of the hit that is handed only the damage (a bound
+     * grant's hit term, an act condition asking the hit's target) reads the same target the damage step does: the
+     * library notes it as the damage enters the pipeline ({@code ConditionalStatSystems.HitTargetStamp}, the Gather
+     * group, before every Filter and Inspect step), each time the engine hands the damage to an entity. Never throws.
+     */
+    public static void noteTarget(@Nonnull Damage damage, @Nullable Ref<EntityStore> target) {
+        if (target == null) {
+            return;
+        }
+        try {
+            damage.putMetaObject(Meta.TARGET, target);
+        } catch (Throwable ignored) {
+            // A meta store that cannot be written: the hit reads as one with no known target.
+        }
+    }
+
+    /**
+     * The entity {@code damage} lands on, as noted when it entered the pipeline ({@link #noteTarget}); null for a
+     * damage no pipeline step has seen (a tooltip's sample). Never throws.
+     */
+    @Nullable
+    public static Ref<EntityStore> targetOf(@Nonnull Damage damage) {
+        try {
+            return damage.getIfPresentMetaObject(Meta.TARGET);
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    /**
+     * Is {@code damage} on a foe past the first its swing struck? Read off the note {@link #stampSwingOrder} put on it
+     * (stamped here when no step has yet); false for a damage with no swing behind it. Never throws.
+     */
+    static boolean laterInSwing(@Nonnull Damage damage) {
+        stampSwingOrder(damage);
+        try {
+            Integer order = damage.getIfPresentMetaObject(Meta.SWING_ORDER);
+            return order != null && order > 0;
+        } catch (Throwable t) {
+            return false;
+        }
     }
 
     /**
@@ -58,7 +167,22 @@ public final class HitReads {
         if (hit.projectile() != null && hit.projectile() != (damage.getSource() instanceof Damage.ProjectileSource)) {
             return false;
         }
+        if (!projectileIdMeets(accessor, damage, hit)) {
+            return false;
+        }
+        if (!causeAndFallMeet(accessor, target, damage, hit)) {
+            return false;
+        }
         if (hit.onSelf() != null && hit.onSelf() != (target != null && Nearby.Targets.same(holder, target))) {
+            return false;
+        }
+        if (hit.weakSpot() != null && hit.weakSpot() != WeakSpots.isWeakSpot(damage)) {
+            return false;
+        }
+        if (hit.crit() != null && hit.crit() != Crits.isCrit(damage)) {
+            return false;
+        }
+        if (hit.laterTarget() != null && hit.laterTarget() != decide(accessor, damage, target).later) {
             return false;
         }
         Set<String> classes = hit.classes();
@@ -79,8 +203,7 @@ public final class HitReads {
             return false;
         }
         if (hit.notTargeted() != null) {
-            boolean notTargeted = Nearby.Targets.isCreature(accessor, target)
-                    && !Nearby.Targets.isTargeting(accessor, target, holder);
+            boolean notTargeted = Nearby.unaware(accessor, target, holder);
             if (hit.notTargeted() != notTargeted) {
                 return false;
             }
@@ -105,6 +228,169 @@ public final class HitReads {
         return true;
     }
 
+    /**
+     * Does a hit no entity dealt (a fall, a burn, a drowning: no attacker to read) meet {@code hit}? Only a group that
+     * asks nothing but what such a hit can answer ({@link ConditionalStatAsset.Hit#asksNoAttacker}: its cause, its
+     * fall's height, damage over time, a projectile) can; {@code struck} is the one it lands on, whose fall
+     * {@code MinFall} and {@code MaxFall} read. Null or empty: always.
+     */
+    public static boolean meetsWithoutAttacker(@Nonnull ComponentAccessor<EntityStore> accessor,
+            @Nullable Ref<EntityStore> struck, @Nonnull Damage damage, @Nullable ConditionalStatAsset.Hit hit) {
+        if (hit == null || hit.isEmpty()) {
+            return true;
+        }
+        if (!hit.asksNoAttacker()) {
+            return false;
+        }
+        if (hit.overTime() != null && hit.overTime() != isOverTime(damage)) {
+            return false;
+        }
+        if (hit.projectile() != null && hit.projectile() != (damage.getSource() instanceof Damage.ProjectileSource)) {
+            return false;
+        }
+        if (!projectileIdMeets(accessor, damage, hit)) {
+            return false;
+        }
+        return causeAndFallMeet(accessor, struck, damage, hit);
+    }
+
+    /**
+     * Does the projectile behind {@code damage} wear one of {@code hit}'s {@code Projectiles} (true when it asks
+     * none)? False for a hit no projectile dealt, or one whose projectile is gone or names no asset.
+     */
+    private static boolean projectileIdMeets(@Nonnull ComponentAccessor<EntityStore> accessor,
+            @Nonnull Damage damage, @Nonnull ConditionalStatAsset.Hit hit) {
+        List<String> wanted = hit.projectiles();
+        if (wanted.isEmpty()) {
+            return true;
+        }
+        try {
+            Ref<EntityStore> projectile = ProjectileHits.projectileOf(damage);
+            if (projectile == null) {
+                return false;
+            }
+            ProjectileComponent component = accessor.getComponent(projectile, ProjectileComponent.getComponentType());
+            String id = component != null ? component.getProjectileAssetName() : null;
+            if (id == null || id.isBlank()) {
+                // A projectile launched from a ProjectileConfig keeps no id of its own: it wears the config's model.
+                ModelComponent worn = accessor.getComponent(projectile, ModelComponent.getComponentType());
+                id = worn != null && worn.getModel() != null ? worn.getModel().getModelAssetId() : null;
+            }
+            if (id == null || id.isBlank()) {
+                return false;
+            }
+            String folded = id.trim().toLowerCase(Locale.ROOT);
+            for (String pattern : wanted) {
+                if (NamePattern.parse(pattern).matches(folded)) {
+                    return true;
+                }
+            }
+            return false;
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    /**
+     * Does the hit's cause and, on a fall, its height meet {@code hit}'s {@code Causes}, {@code MinFall} and
+     * {@code MaxFall}? A fall's height is the struck player's fall as the game counted it: the engine deals a fall's
+     * damage while that count still stands, and clears it right after. Never throws.
+     */
+    private static boolean causeAndFallMeet(@Nonnull ComponentAccessor<EntityStore> accessor,
+            @Nullable Ref<EntityStore> struck, @Nonnull Damage damage, @Nonnull ConditionalStatAsset.Hit hit) {
+        List<String> causes = hit.causes();
+        if (!causes.isEmpty() && !causeMatches(damage.getDamageCauseIndex(), causes)) {
+            return false;
+        }
+        if (hit.minFall() == null && hit.maxFall() == null) {
+            return true;
+        }
+        Double fallen = fallOf(accessor, struck, damage);
+        return fallen != null && withinFall(fallen, hit.minFall(), hit.maxFall());
+    }
+
+    /** Is {@code fallen} blocks at least {@code min} and at most {@code max} (null: no bound)? Pure. */
+    static boolean withinFall(double fallen, @Nullable Double min, @Nullable Double max) {
+        return (min == null || fallen >= min) && (max == null || fallen <= max);
+    }
+
+    /**
+     * Is the cause at {@code causeIndex} one of {@code wanted}, or does it inherit from one of them (its
+     * {@code Inherits} line, any case)? False for an unknown cause. Never throws.
+     */
+    static boolean causeMatches(int causeIndex, @Nonnull List<String> wanted) {
+        try {
+            DamageCause cause = DamageCause.getAssetMap().getAsset(causeIndex);
+            return causeMatches(cause == null ? null : cause.getId(), wanted, id -> {
+                DamageCause named = id == null ? null : DamageCause.getAssetMap().getAsset(id);
+                return named == null ? null : named.getInherits();
+            });
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    /**
+     * Is {@code causeId} one of {@code wanted}, or one up its inheritance line ({@code inherits} answers a cause's
+     * parent id, or null at the top), any case, at most eight steps up? Pure over the lookup.
+     */
+    static boolean causeMatches(@Nullable String causeId, @Nonnull List<String> wanted,
+            @Nonnull UnaryOperator<String> inherits) {
+        String at = causeId;
+        for (int step = 0; step < 8 && at != null && !at.isBlank(); step++) {
+            for (String asked : wanted) {
+                if (asked.trim().equalsIgnoreCase(at.trim())) {
+                    return true;
+                }
+            }
+            at = inherits.apply(at);
+        }
+        return false;
+    }
+
+    /**
+     * The blocks the struck player fell, on a hit of the game's Fall cause (the engine's own fall count, which it
+     * clears only after dealing the fall's damage); null for any other hit, a struck entity that is no player, or
+     * whenever it cannot tell.
+     */
+    @Nullable
+    static Double fallOf(@Nonnull ComponentAccessor<EntityStore> accessor, @Nullable Ref<EntityStore> struck,
+            @Nonnull Damage damage) {
+        try {
+            int fall = DamageCause.getAssetMap().getIndex("Fall");
+            if (struck == null || !struck.isValid() || fall == AssetMapWithIndexes.NOT_FOUND
+                    || damage.getDamageCauseIndex() != fall) {
+                return null;
+            }
+            Player player = accessor.getComponent(struck, Player.getComponentType());
+            double fallen = player == null ? Double.NaN : player.getCurrentFallDistance();
+            return Double.isFinite(fallen) && fallen > 0.0 ? fallen : null;
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    /**
+     * Does the hit carry one of {@code tags} in the native {@code Tags} {@code Hit} list of the interaction that dealt
+     * it ({@link HitTags}: the damage node's tags, merged with its {@code Parent}'s and every asset containing it)? Never
+     * for none asked, nor for a hit with no interaction behind it (no calculator: a fall, an explosion). Never throws.
+     */
+    public static boolean carriesTag(@Nonnull Damage damage, @Nonnull Collection<String> tags) {
+        return !tags.isEmpty() && anyTag(HitTags.of(damage), tags);
+    }
+
+    /** Is one of {@code wanted} among {@code hitTags}, without regard to case? Pure. */
+    static boolean anyTag(@Nonnull List<String> hitTags, @Nonnull Collection<String> wanted) {
+        for (String tag : hitTags) {
+            for (String asked : wanted) {
+                if (tag != null && asked != null && tag.trim().equalsIgnoreCase(asked.trim())) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     /** Is the hit a damage-over-time tick? */
     public static boolean isOverTime(@Nonnull Damage damage) {
         return damage.getSource() instanceof Damage.EntitySource source && source.getSourceType() == DamageSourceType.DoT;
@@ -127,7 +413,9 @@ public final class HitReads {
         }
         last.source = damage.getSource();
         last.target = target;
-        last.damageClass = classOf(sequence);
+        last.damageClass = classFor(sequence != null, isOverTime(damage), calculatorClass(sequence),
+                () -> taggedClass(accessor, damage));
+        last.later = sequence != null && laterInSwing(damage);
         // An attacker with no id is never noted, so it never reads as a first hit (it would on every hit).
         UUID attacker = target != null && damage.getSource() instanceof Damage.EntitySource entity
                 && entity.getRef() != null ? FirstHits.idOf(accessor, entity.getRef()) : null;
@@ -135,13 +423,103 @@ public final class HitReads {
         return last;
     }
 
+    /**
+     * The class a classless hit takes from its attacker's effects ({@link #CLASS_TAG}): the first worn effect's tag
+     * value, lower-cased, or null when the attacker wears none or is no entity. Looked up once per damage and kept on
+     * it, so every later read of the same damage takes the answer. Never throws.
+     */
     @Nullable
-    private static String classOf(@Nullable DamageCalculatorSystems.DamageSequence sequence) {
+    private static String taggedClass(@Nonnull ComponentAccessor<EntityStore> accessor, @Nonnull Damage damage) {
+        try {
+            String kept = damage.getIfPresentMetaObject(Meta.TAGGED_CLASS);
+            if (kept != null) {
+                return kept.isEmpty() ? null : kept;
+            }
+            String found = lookUpTag(accessor, damage);
+            damage.putMetaObject(Meta.TAGGED_CLASS, found == null ? "" : found);
+            return found;
+        } catch (Throwable ignored) {
+            // A meta store that cannot be read or written: looked up again on the next read.
+            return lookUpTag(accessor, damage);
+        }
+    }
+
+    /** {@link #taggedClass}'s lookup over the attacker's worn effects. Never throws. */
+    @Nullable
+    private static String lookUpTag(@Nonnull ComponentAccessor<EntityStore> accessor, @Nonnull Damage damage) {
+        if (!(damage.getSource() instanceof Damage.EntitySource entity) || entity.getRef() == null
+                || !entity.getRef().isValid()) {
+            return null;
+        }
+        try {
+            EffectControllerComponent ctrl =
+                    accessor.getComponent(entity.getRef(), EffectControllerComponent.getComponentType());
+            if (ctrl == null || ctrl.getActiveEffects().isEmpty()) {
+                return null;
+            }
+            for (ActiveEntityEffect active : ctrl.getActiveEffects().values()) {
+                EntityEffect effect = EntityEffect.getAssetMap().getAsset(active.getEntityEffectIndex());
+                AssetExtraInfo.Data data = effect == null ? null : EntityEffect.CODEC.getData(effect);
+                String tagged = classTag(data == null ? null : data.getRawTags());
+                if (tagged != null) {
+                    return tagged;
+                }
+            }
+        } catch (Throwable ignored) {
+            // An attacker whose effects cannot be read wears no class.
+        }
+        return null;
+    }
+
+    /**
+     * The class an effect's raw tags give its wearer's classless hits ({@link #CLASS_TAG}), lower-cased, or null.
+     * Pure.
+     */
+    @Nullable
+    static String classTag(@Nullable Map<String, String[]> rawTags) {
+        if (rawTags == null) {
+            return null;
+        }
+        for (Map.Entry<String, String[]> entry : rawTags.entrySet()) {
+            if (entry.getKey() == null || !entry.getKey().equalsIgnoreCase(CLASS_TAG) || entry.getValue() == null) {
+                continue;
+            }
+            for (String value : entry.getValue()) {
+                if (value != null && !value.isBlank()) {
+                    return value.trim().toLowerCase(Locale.ROOT);
+                }
+            }
+        }
+        return null;
+    }
+
+    /**
+     * The class a hit reads as, lower-cased, or null for none. Pure. A hit with no calculator has none. Otherwise its
+     * calculator's own class wins, a damage-over-time tick's included (a tick carries its effect's calculator), unless
+     * that is {@code UNKNOWN}: the engine gives a damage that names no class {@code UNKNOWN}, never null, and a
+     * {@code Classes} entry never names it, so it reads as no class. Such a hit takes the class its attacker's tagged
+     * effect gives ({@link #CLASS_TAG}; {@code tagged} is asked only then), unless it is a damage-over-time tick, which
+     * never takes one.
+     */
+    @Nullable
+    static String classFor(boolean hasCalculator, boolean overTime, @Nullable DamageClass own,
+            @Nonnull Supplier<String> tagged) {
+        if (!hasCalculator) {
+            return null;
+        }
+        if (own != null && own != DamageClass.UNKNOWN) {
+            return own.name().toLowerCase(Locale.ROOT);
+        }
+        return overTime ? null : tagged.get();
+    }
+
+    /** The class the hit's calculator names (the engine's {@code UNKNOWN} for none), or null with no calculator. */
+    @Nullable
+    private static DamageClass calculatorClass(@Nullable DamageCalculatorSystems.DamageSequence sequence) {
         if (sequence == null) {
             return null;
         }
         DamageCalculator calculator = sequence.getDamageCalculator();
-        DamageClass damageClass = calculator == null ? null : calculator.getDamageClass();
-        return damageClass == null ? null : damageClass.name().toLowerCase(Locale.ROOT);
+        return calculator == null ? null : calculator.getDamageClass();
     }
 }

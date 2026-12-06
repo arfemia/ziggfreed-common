@@ -87,10 +87,10 @@ public record AchievementDefinition(@Nonnull String id, @Nonnull Achievement ach
                         : ConventionKeys.achievementTitle(achievement.id()))
                 .titleConventionKey(ConventionKeys.achievementTitle(conventionId))
                 .displayName(displayName)
-                .titleArgs(ContentText.amountArgs(titleArgs, amount))
+                .titleArgsLater(ContentText.lazyArgs(titleArgs, amount))
                 .flavorKey(flavorKey)
                 .flavorConventionKey(ConventionKeys.achievementDescription(conventionId))
-                .flavorArgs(ContentText.amountArgs(flavorArgs, amount));
+                .flavorArgsLater(ContentText.lazyArgs(flavorArgs, amount));
         // A criterion is addressed by its authored KEY, which is the id the engine gives it and
         // therefore the id a surface asks about.
         for (Map.Entry<String, String> entry : criterionTextKeys.entrySet()) {

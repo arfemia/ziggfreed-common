@@ -76,3 +76,146 @@ arg.amount.negative = An amount cannot be negative.
 
 reset.limits = Cleared every purchase count for {0}.
 reset.rerolls = Cleared every reroll for {0}.
+
+# A price's items on every owner screen that edits a price (a stance's fees, a respec's fee, a pick's price, a swap,
+# an offer): the one line under each such row.
+form.cost.items.hint = Each item is its id, an equals sign and a count, split by commas: Ore_Iron=16. A count of 0 takes that item out. Blank puts back the items the packs ask for.
+# The Shop Offers screen on the owner menu (OwnerForms/Shop_Offers.json).
+form.offers.title = Shop Offers
+form.offers.desc = What each shop offer costs and how often one player may buy it. Pick one to change it.
+form.offers.enabled = On
+form.offers.enabled.hint = Off takes the offer off every shop page until you switch it back on.
+form.offers.secret = Hidden until it opens
+form.offers.secret.hint = On keeps the offer off the shop page until the player meets what it requires. Off lists it under Locked with what opens it.
+form.offers.heading.price = Price
+form.offers.essence = Life Essence
+form.offers.essence.hint = What the offer costs in Life Essence. 0 is free. Set on a skeleton, it is the price of every offer generated on it that names none of its own.
+form.offers.items = Items
+form.offers.heading.limits = Limits
+form.offers.daily = Each day
+form.offers.daily.hint = How many one player may buy in a day, counted on the server's clock. 0 sets no daily limit.
+form.offers.total = Ever
+form.offers.total.hint = How many one player may ever buy. 0 sets no limit.
+form.shops.enabled = On
+form.shops.enabled.hint = Off closes the shop: it is off every list and cannot be opened. Switch it back on to bring it back.
+form.shops.order = Order
+form.shops.order.hint = Lower comes first in the list of shops. Leave gaps (10, 20, 30) so one can slip in between. 0 is the default.
+form.shops.season = Season
+form.shops.season.hint = The calendar event this shop belongs to, by id. It is only there while that event runs. Blank means all year.
+form.shops.wallets = Wallets in the header
+form.shops.wallets.hint = The wallets whose balances show at the top of the shop, by id, split by commas, in the order they read. List what a player spends here and nothing else. Blank puts back what the packs ask for.
+form.shops.categories = Shelf order
+form.shops.categories.hint = The shelves of the shop in the order they read, by id, split by commas. A shelf not named here comes after these, in alphabetical order. Blank puts back what the packs ask for.
+form.shops.heading.look = What it shows
+form.shops.heading.locked = What a player cannot buy yet
+form.shops.locked.show = Show locked offers
+form.shops.locked.show.hint = On lists the offers a player cannot buy yet under Locked, grouped by what opens them. Off keeps them off the page until they open.
+form.shops.locked.startopen = Locked starts open
+form.shops.locked.startopen.hint = On opens the Locked list when the shop opens. Off starts it folded to its head.
+form.shops.locked.preview = Groups shown
+form.shops.locked.preview.hint = How many groups of locked offers show before a Show more row. 0 shows them all.
+form.shops.title = Shops
+form.shops.desc = Which shops are open, in what order, which wallets they show and how their shelves are ordered. Pick one to change it.
+form.pools.enabled = On
+form.pools.enabled.hint = Off takes the shelf off its shop until you switch it back on. Switch it back on to bring it back.
+form.pools.order = Order
+form.pools.order.hint = Lower comes first among the rotating shelves of one shop. Leave gaps (10, 20, 30) so one can slip in between. 0 is the default.
+form.rotation.period = Turns over
+form.rotation.period.hint = Once a day or once a week, on the server clock in UTC, so everyone sees the same change at the same moment. Pick this or the span below, not both: picking one here sets the span to 0, and typing a span clears this. Nothing picked, and no span, means it never turns over.
+form.rotation.period.daily = Every day
+form.rotation.period.weekly = Every week
+form.rotation.weekday = Week starts on
+form.rotation.weekday.hint = The day a weekly turnover happens. It does nothing on a daily turnover or a span.
+form.rotation.weekday.monday = Monday
+form.rotation.weekday.tuesday = Tuesday
+form.rotation.weekday.wednesday = Wednesday
+form.rotation.weekday.thursday = Thursday
+form.rotation.weekday.friday = Friday
+form.rotation.weekday.saturday = Saturday
+form.rotation.weekday.sunday = Sunday
+form.rotation.offset = Minutes past the start
+form.rotation.offset.hint = Moves the turnover this many minutes after midnight UTC (240 is 04:00 UTC). 0 turns over at midnight.
+form.rotation.weeks = Or every, weeks
+form.rotation.weeks.hint = A plain repeating span instead of a daily or weekly turnover. The span adds up: 1 week and 12 hours is 180 hours. Leave every span field at 0 to use the turnover above.
+form.rotation.days = Or every, days
+form.rotation.days.hint = Days in the span. 0 adds none.
+form.rotation.hours = Or every, hours
+form.rotation.hours.hint = Hours in the span. 0 adds none.
+form.rotation.minutes = Or every, minutes
+form.rotation.minutes.hint = Minutes in the span. 0 adds none.
+form.rotation.seconds = Or every, seconds
+form.rotation.seconds.hint = Seconds in the span. 0 adds none.
+form.rotation.heading = How often it turns over
+form.rotation.heading.note = Use either a daily or weekly turnover, or a span, never both. Reset a field to put back what the packs ask for.
+form.selection.type = How it is picked
+form.selection.type.hint = Weighted_Random draws seeded picks that favour heavier entries. All shows every entry that fits. A name nothing registered is reported and nothing is picked.
+form.selection.seed = Draw repeats across
+form.selection.seed.hint = What one draw is shared across. Period means everyone sees the same set until it turns over.
+form.selection.heading = What gets picked
+form.slots.tier = Slots
+form.slots.tier.hint = One word per slot, split by commas: the tier, an equals sign and how many, and a question mark for a slot that may stay empty (Easy=2, Hard=1?). A star stands for a slot that takes anything. Blank puts back what the packs ask for. A slot's own requirement stays in the file.
+form.slots.heading = Slots
+form.reroll.max = Rerolls each turnover
+form.reroll.max.hint = How many times one player may swap one pick for another before it turns over. 0 sets no limit, so with no price either, a reroll is free and endless.
+form.reroll.wallets = Reroll price, wallets
+form.reroll.wallets.hint = One word per wallet, split by commas: the wallet id, an equals sign and the amount (Bounty_Token=25). Blank puts back the price the packs ask for.
+form.reroll.items = Reroll price, items
+form.reroll.items.hint = Each item is its id, an equals sign and a count, split by commas: Ore_Iron=2. Blank puts back the packs' items.
+form.reroll.heading = Reroll
+form.pools.title = Shop Shelves That Rotate
+form.pools.desc = How often each rotating shelf turns over, how many offers it shows and what a reroll costs. Pick one to change it.
+form.boards.enabled = On
+form.boards.enabled.hint = Off takes the board down: nobody can open it or take new work from it. Work already taken can still be finished. Switch it back on to bring it back.
+form.boards.order = Order
+form.boards.order.hint = Lower comes first where several boards are listed. Leave gaps (10, 20, 30) so one can slip in between. 0 is the default.
+form.boards.season = Season
+form.boards.season.hint = The calendar event this board belongs to, by id. It is only there while that event runs. Blank means all year.
+form.slots.difficulty = Slots
+form.slots.difficulty.hint = One word per slot, split by commas: the difficulty, an equals sign and how many, and a question mark for a slot that may stay empty (Easy=2, Hard=1?). A star stands for a slot that takes anything. Blank puts back what the packs ask for. A slot's own requirement stays in the file.
+form.boards.wallets = Wallets in the header
+form.boards.wallets.hint = The wallets whose balances show at the top of the board, by id, split by commas. List what a player earns or spends here, including what a reroll costs. Blank puts back what the packs ask for.
+form.boards.colors = Difficulty colours
+form.boards.colors.hint = One word per difficulty, split by commas: the difficulty, an equals sign and a hex colour (hard=#cc4444). Only difficulties the board already names a colour for can be changed here.
+form.boards.heading.header = Header and colours
+form.boards.title = Contract Boards
+form.boards.desc = How often each contract board posts new work, how many of each difficulty it posts and what a reroll costs. Pick one to change it.
+form.wallets.enabled = On
+form.wallets.enabled.hint = Off takes the currency out of every shop, board and balance until you switch it back on. Switch it back on to bring it back.
+form.wallets.season = Season
+form.wallets.season.hint = The calendar event this wallet belongs to, by id. It is only there while that event runs. Blank means all year.
+form.wallets.cap = Most a player can hold
+form.wallets.cap.hint = The most of this currency one player may hold. 0 sets no ceiling.
+form.wallets.loss = Lost on death
+form.wallets.loss.hint = The share of the balance a player loses on dying, from 0 to 1 (0.1 is a tenth). 0 loses nothing.
+form.wallets.decay = Lost each day
+form.wallets.decay.hint = The share of the balance that wears away every day, from 0 to 1 (0.05 is a twentieth). 0 never wears away.
+form.wallets.heading.rules = Limits
+form.wallets.title = Wallets
+form.wallets.desc = The most each currency can hold, what dying costs and how it wears away. Pick one to change it.
+form.bounties.enabled = On
+form.bounties.enabled.hint = Off takes the contract out of circulation: no board posts it. Work already taken can still be finished. Switch it back on to bring it back.
+form.bounties.season = Season
+form.bounties.season.hint = The calendar event this contract belongs to, by id. It is only there while that event runs. Blank means all year.
+form.bounties.boards = Boards
+form.bounties.boards.hint = One word per board it hangs on, split by commas: the board, a colon and the difficulty, an equals sign and a weight (Daily:Hard=2). A weight of 2 is drawn twice as often as 1. Leave the weight off for 1. Writing this replaces the whole list of boards.
+form.bounties.heading.boards = Where and how often it is posted
+form.bounties.work = How much it asks
+form.bounties.work.hint = One word per step, split by commas: the step, an equals sign and how many (main=8). Spell the step exactly as the contract does: a step it does not have would be added with nothing to do.
+form.bounties.heading.work = The work
+form.bounties.claim = Pay collected at the board
+form.bounties.claim.hint = One word per reward, split by commas, in the order they stand: the kind, an equals sign and the amount (Currency=300). Name every reward of the contract in the same order; adding or taking out a reward stays in the file.
+form.bounties.auto = Pay handed over at once
+form.bounties.auto.hint = The same, for rewards paid the moment the work is done. Blank puts back what the packs ask for.
+form.bounties.heading.pay = The pay
+form.bounties.title = Contracts
+form.bounties.desc = Switch a contract off, change how often a board draws it, how much work it asks and what it pays. Pick one to change it.
+form.offers.heading.when = When it is on sale
+form.offers.pool.tier = Shelf tier
+form.offers.pool.tier.hint = For an offer already on a rotating shelf: which of the shelf's slots it can fill, matched to the slot's tier on the Shop Shelves That Rotate screen. Blank fits an unshaped shelf only.
+form.offers.pool.weight = Draw weight
+form.offers.pool.weight.hint = For an offer already on a rotating shelf: how strongly the shelf draws it against the others for one slot, 2 being twice as likely as 1. 0 or less is read as 1.
+form.offers.heading.shelf = On a rotating shelf
+form.offers.dates = Days on sale
+form.offers.dates.hint = The days of the year the offer is on sale, written first day, a colon, last day, each MM-DD: 11-20:01-06. Both days are on sale, and a last day before the first crosses the new year. Write none to put an offer on sale all year that the packs date. Blank puts back the packs' days.
+form.offers.season = Season
+form.offers.season.hint = The calendar event this offer belongs to, by id. It is only on sale while that event runs. Blank means all year.

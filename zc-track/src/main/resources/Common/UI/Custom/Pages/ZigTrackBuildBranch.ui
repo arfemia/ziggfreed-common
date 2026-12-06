@@ -1,0 +1,50 @@
+$ZK = "../Common/ZigTokens.ui";
+$ZX = "../Common/ZigText.ui";
+$ZW = "../Common/ZigKit.ui";
+
+// One branch of the build beside a track's Road (com.ziggfreed.common.track.tree.TreePage), appended into
+// #BuildBranches and addressed by index as "#BuildBranches[i]": #BranchName (the branch's name, recoloured to its
+// colour), #BranchPoints ("30 of 56 points"), #BranchBar (the kit's accent bar in the branch's colour, AccentBarPainter,
+// as wide as the build), #BranchBig (its big talents: taken, or the next and what opens it) and #BranchNext (how far its
+// next row is). The page spells these ids (TreePagePlan); the bar's own child is its painter's.
+
+Group #ZigTrackBuildBranch {
+  LayoutMode: Top;
+  Anchor: (Bottom: 14);
+
+  Group #BranchTop {
+    LayoutMode: Left;
+    Anchor: (Height: 22);
+
+    Label #BranchName {
+      FlexWeight: 1;
+      Text: "";
+      Style: (...$ZX.@ZigHeadStyle, Wrap: true, WrapMaxLines: 1);
+    }
+
+    Label #BranchPoints {
+      Anchor: (Width: 160);
+      Text: "";
+      Style: (...$ZX.@ZigCaptionStyle, HorizontalAlignment: End, Wrap: true, WrapMaxLines: 1);
+    }
+  }
+
+  $ZW.@ZigAccentBar #BranchBar {
+    @Height = 4;
+    @Anchor = (Top: 4, Bottom: 6);
+  }
+
+  Label #BranchBig {
+    Anchor: (Height: 20);
+    Text: "";
+    Visible: false;
+    Style: (...$ZX.@ZigBodyStyle, TextColor: $ZK.@ZigInkStrong, Wrap: true, WrapMaxLines: 1);
+  }
+
+  Label #BranchNext {
+    Anchor: (Height: 18);
+    Text: "";
+    Visible: false;
+    Style: (...$ZX.@ZigCaptionStyle, Wrap: true, WrapMaxLines: 1);
+  }
+}

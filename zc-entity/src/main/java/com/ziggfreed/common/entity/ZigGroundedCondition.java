@@ -14,9 +14,11 @@ import com.hypixel.hytale.server.core.asset.type.entityeffect.config.EntityEffec
 import com.hypixel.hytale.server.core.entity.effect.ActiveEntityEffect;
 import com.hypixel.hytale.server.core.entity.effect.EffectControllerComponent;
 import com.hypixel.hytale.server.core.entity.movement.MovementStatesComponent;
+import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.modules.entity.condition.Condition;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.asset.EditorSchema;
+import com.ziggfreed.common.stats.condition.ActWords;
 
 /**
  * An entity condition: is the entity standing on the ground? Read off the engine's own movement states, which a
@@ -35,7 +37,7 @@ import com.ziggfreed.common.asset.EditorSchema;
  * not count as grounded either. An infinite effect has no age to read, so its grace counts as passed. Asked of
  * anything else (a stat's regeneration conditions), a grace is the same rule: it never counts as grounded there.
  */
-public final class ZigGroundedCondition extends Condition {
+public final class ZigGroundedCondition extends Condition implements ActWords.Described {
 
     /** The authored {@code "Id"} name. */
     public static final String TYPE_NAME = "ZigGrounded";
@@ -98,6 +100,13 @@ public final class ZigGroundedCondition extends Condition {
             return active.getInitialDuration() - active.getRemainingDuration() >= grace;
         }
         return false;
+    }
+
+    /** As an act's target: "a target on the ground", or with Inverse "a target in the air". */
+    @Nonnull
+    @Override
+    public Message words() {
+        return ActWords.line(inverse ? "target.airborne" : "target.grounded");
     }
 
     private boolean holdsThis(@Nullable Condition[] conditions) {

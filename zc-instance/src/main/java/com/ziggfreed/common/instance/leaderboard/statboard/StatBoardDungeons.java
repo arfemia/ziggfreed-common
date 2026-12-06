@@ -13,6 +13,7 @@ import com.ziggfreed.common.instance.dungeon.DungeonAsset;
 import com.ziggfreed.common.instance.dungeon.DungeonConfig;
 import com.ziggfreed.common.instance.dungeon.DungeonResults;
 import com.ziggfreed.common.instance.dungeon.DungeonRuns;
+import com.ziggfreed.common.instance.dungeon.tier.TierNames;
 import com.ziggfreed.common.instance.leaderboard.LeaderboardSplit;
 import com.ziggfreed.common.instance.portal.PortalDungeonConfig;
 
@@ -26,8 +27,9 @@ import com.ziggfreed.common.instance.portal.PortalDungeonConfig;
  * <p>A dungeon is a preset some player holds a line of in All Time: a dungeon stat files each run under
  * {@code dungeon:<difficulty>@<dungeon id>} (the round contract's target and qualifier), so a line's dungeon is its
  * id after the {@code @} and its variant the difficulty before it, empty for normal. A walk-in dungeon is named by its
- * file's {@code NameKey}, a portal dungeon by its {@code PortalDungeons} file's (else the game's own name for the
- * portal), anything else by its id. Dungeons sit in no group: every one shows under All dungeons.
+ * display name ({@link TierNames#displayName}, so each depth of a ladder and its daily read apart), a portal dungeon by
+ * its {@code PortalDungeons} file's (else the game's own name for the portal), anything else by its id. Dungeons sit
+ * in no group: every one shows under All dungeons.
  */
 public final class StatBoardDungeons {
 
@@ -51,6 +53,27 @@ public final class StatBoardDungeons {
      * dungeon's own. Only an endless run writes its lines, so its dungeons are the endless ones alone.
      */
     public static final String ENDLESS_SECTION = "endless_runs";
+
+    /**
+     * The mark a daily dungeon's lines carry ({@code Seed.Daily}), which the library's Daily period names
+     * ({@code StatPeriods/Daily.json}, {@code Marked}), so the Today tab ranks daily runs and shows on this tab alone.
+     */
+    public static final String DAILY = "Daily";
+
+    /**
+     * The Dungeons tab's marks ({@link StatSectionConfig#mark}), registered once at setup for {@value #SECTION}: a stored
+     * line ({@code Stat/dungeon:<difficulty>@<dungeon id>}) carries {@value #DAILY} when its dungeon is a daily as
+     * loaded now; nothing else is marked.
+     */
+    public static boolean marks(@Nonnull String key, @Nonnull String mark) {
+        int slash = key.indexOf('/');
+        if (!DAILY.equalsIgnoreCase(mark.trim()) || slash < 0) {
+            return false;
+        }
+        RecordedThings.Place place = Dungeons.READING.place(key.substring(slash + 1));
+        DungeonAsset dungeon = place == null ? null : DungeonConfig.getInstance().resolve(place.thing());
+        return dungeon != null && dungeon.seedDaily();
+    }
 
     /** The Dungeons tab's split, registered once at setup for {@value #SECTION}; its columns are the section's. */
     @Nonnull
@@ -95,18 +118,20 @@ public final class StatBoardDungeons {
         }
 
         /**
-         * A portal dungeon by its file's (or the game's) name, a walk-in dungeon by its file's {@code NameKey}, as the
-         * client resolves it; else its id ({@link DungeonResults#nameOf}).
+         * A portal dungeon by its file's (or the game's) name; a walk-in dungeon by its display name
+         * ({@link TierNames#displayName}: a tier of a ladder as its dungeon's name and the tier, "The Crypt: Tier 2", a
+         * daily as its dungeon's Daily Run, any other by its file's {@code NameKey}); else its id
+         * ({@link DungeonResults#nameOf}).
          */
         @Override
         @Nonnull
         public Message name(@Nonnull String thing) {
             String key = PortalDungeonConfig.getInstance().nameKeyOf(thing);
-            if (key == null) {
-                DungeonAsset dungeon = DungeonConfig.getInstance().resolve(thing);
-                key = dungeon == null ? null : dungeon.nameKey();
+            if (key != null) {
+                return DungeonResults.nameOf(thing, key);
             }
-            return DungeonResults.nameOf(thing, key);
+            Message named = TierNames.displayName(thing);
+            return named != null ? named : DungeonResults.nameOf(thing, null);
         }
 
         /** A label the board's words name ({@code difficulty.<label>}, Normal and Hard among them) by them, else as written. */

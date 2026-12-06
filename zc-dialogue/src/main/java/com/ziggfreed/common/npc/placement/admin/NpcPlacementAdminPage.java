@@ -38,6 +38,10 @@ import com.ziggfreed.common.ui.UiRetint;
 import com.ziggfreed.common.ui.ZigRichButton;
 import com.ziggfreed.common.ui.ZigSearchRow;
 import com.ziggfreed.common.ui.icon.IconRenderer;
+import com.ziggfreed.common.ui.kit.Hero;
+import com.ziggfreed.common.ui.kit.HeroPainter;
+import com.ziggfreed.common.ui.kit.ZigTokens;
+import com.ziggfreed.common.ui.owner.OwnerPageGuard;
 import com.ziggfreed.common.ui.toast.ToastKind;
 import com.ziggfreed.common.ui.toast.ToastablePage;
 import com.ziggfreed.common.util.SafeLog;
@@ -46,8 +50,9 @@ import com.ziggfreed.common.util.SafeLog;
  * The NPC placement admin page: what should be standing in this world, what actually is, and the
  * two things an admin does about it - switch one off, or stand a new one where they are.
  *
- * <p>Opened only through {@link NpcPlacementAdminPages#open}, whose audience seam defaults to DENY;
- * this page never checks permissions itself, on the family's usual terms.
+ * <p>Opened only through {@link NpcPlacementAdminPages#open}, whose audience seam defaults to the
+ * library's owner audience; every event but Close asks that same audience again (zc-presentation's
+ * {@code OwnerPageGuard}, which closes the page on a refusal), since a client can send any event.
  *
  * <p><b>The rows answer the question the command answers</b>, off the same reads: every placement
  * whose {@code Where} matches this world, its gate verdict, and how many of it the ledger says are
@@ -92,9 +97,10 @@ public final class NpcPlacementAdminPage extends ToastablePage<NpcPlacementAdmin
     /** How many matching roles are worth offering before the filter has to do more work. */
     private static final int MAX_ROLES = 12;
 
-    // A denied row is not merely off, so it must not paint like an off switch somebody chose.
-    private static final String DENIED_BG = "#4a3636";
-    private static final String DENIED_LABEL = "#e08a8a";
+    // A denied row is not merely off, so it must not paint like an off switch somebody chose: the kit's danger tone
+    // (ZigTokens, a tint over the game's patch, so opaque).
+    private static final String DENIED_BG = ZigTokens.TONE_DANGER_FILL;
+    private static final String DENIED_LABEL = ZigTokens.TONE_DANGER_TEXT;
 
     @Nonnull private NpcPlacementAdminDeps deps = NpcPlacementAdminDeps.DEFAULTS;
 
@@ -126,8 +132,8 @@ public final class NpcPlacementAdminPage extends ToastablePage<NpcPlacementAdmin
         World world = store.getExternalData().getWorld();
         String worldName = world == null ? "" : NpcPlacementService.worldName(world);
 
-        cmd.set("#Title.TextSpans", msg("page.title"));
-        cmd.set("#Subtitle.TextSpans", msg("page.subtitle", worldName));
+        // The title and subtitle are the band frame's hero: the gold title, the line under the game's rule.
+        HeroPainter.paint(cmd, new Hero(null, msg("page.title"), null, msg("page.subtitle", worldName)));
         ZigRichButton.text(cmd, "#BackButton", msg("page.back"));
 
         buildPlacements(cmd, events, store, world, worldName);
@@ -197,7 +203,8 @@ public final class NpcPlacementAdminPage extends ToastablePage<NpcPlacementAdmin
         cmd.set(rowSel + " #Hint.TextSpans", hintFor(verdict, standing));
         cmd.set(rowSel + " #Hint.Visible", true);
 
-        boolean enabled = NpcPlacementOverrides.getInstance().isEnabled(id);
+        // On means it may stand: its own Enabled (a placement shipped off reads off) and the owner's switch.
+        boolean enabled = placement.isEnabled() && NpcPlacementOverrides.getInstance().isEnabled(id);
         if (verdict != null && verdict.isDenied() && enabled) {
             // Denied for a reason the switch cannot change: paint it as blocked, not as off.
             ZigRichButton.text(cmd, rowSel + " #Toggle", msg("page.blocked"));
@@ -330,9 +337,18 @@ public final class NpcPlacementAdminPage extends ToastablePage<NpcPlacementAdmin
             @Nonnull NpcPlacementAdminEventData data) {
         Player player = store.getComponent(ref, Player.getComponentType());
         if (player == null) {
+            this.sendUpdate(new UICommandBuilder(), new UIEventBuilder(), false);
             return;
         }
         String action = data.action == null ? "" : data.action;
+        if ("close".equals(action) || action.isEmpty()) {
+            player.getPageManager().setPage(ref, store, Page.None);
+            return;
+        }
+        // Who may act is asked again on every event (a refusal is said and closes the page, answering the client).
+        if (!OwnerPageGuard.stillAllowed(store, ref, player, playerRef, deps::mayOpenGuarded)) {
+            return;
+        }
         String filter = data.search == null ? search : data.search;
         switch (action) {
             case "back" -> {
@@ -344,14 +360,15 @@ public final class NpcPlacementAdminPage extends ToastablePage<NpcPlacementAdmin
             case "place" -> handlePlace(ref, store, player, data.role, filter);
             case "search" -> reopen(player, ref, store, filter);
             case "clear" -> reopen(player, ref, store, "");
-            case "close", "" -> player.getPageManager().setPage(ref, store, Page.None);
             default -> this.sendUpdate(new UICommandBuilder(), new UIEventBuilder(), false);
         }
     }
 
     /**
-     * Flip one placement's owner switch and sweep, so a stop DESPAWNS what is standing rather than
-     * merely declining to place it next time.
+     * Flip one placement on or off and sweep, so a stop DESPAWNS what is standing rather than
+     * merely declining to place it next time. Off is the owner's switch; on is the switch and, for a
+     * placement shipped off (a stand-in an owner turns on), its own {@code Enabled} too
+     * ({@link NpcPlacementOverrides#switchOn}), so every placement the row shows can be switched on here.
      */
     private void handleToggle(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store,
             @Nonnull Player player, @Nullable String id, @Nonnull String filter) {
@@ -360,8 +377,9 @@ public final class NpcPlacementAdminPage extends ToastablePage<NpcPlacementAdmin
             return;
         }
         NpcPlacementOverrides overrides = NpcPlacementOverrides.getInstance();
-        boolean target = !overrides.isEnabled(id);
-        if (!overrides.setEnabled(id, target)) {
+        NpcPlacementAsset placement = NpcPlacementConfig.getInstance().resolve(id.trim());
+        boolean target = !(overrides.isEnabled(id) && (placement == null || placement.isEnabled()));
+        if (!(target ? overrides.switchOn(id) : overrides.setEnabled(id, false))) {
             showToast(ToastKind.ERROR, msg("page.toggle.failed", id));
             reopen(player, ref, store, filter);
             return;

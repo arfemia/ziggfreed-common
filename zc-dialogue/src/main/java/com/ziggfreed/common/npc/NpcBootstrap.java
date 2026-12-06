@@ -18,9 +18,12 @@ import com.ziggfreed.common.npc.placement.asset.NpcPlacementAuthoring;
 import com.ziggfreed.common.npc.placement.asset.NpcPlacementConfig;
 import com.ziggfreed.common.npc.placement.runtime.NpcPlacementLedger;
 import com.ziggfreed.common.npc.placement.asset.NpcPlacementOverrides;
+import com.ziggfreed.common.npc.placement.asset.NpcPlacementOwnerForm;
+import com.ziggfreed.common.owner.OwnerFileBindings;
 import com.ziggfreed.common.npc.placement.runtime.NpcPlacementReconciler;
 import com.ziggfreed.common.npc.placement.runtime.PlacedNpcComponent;
 import com.ziggfreed.common.npc.placement.runtime.PlacementFortifySystem;
+import com.ziggfreed.common.npc.placement.runtime.PlacementLooks;
 import com.ziggfreed.common.npc.placement.runtime.PlacementWorlds;
 import com.ziggfreed.common.npc.placement.runtime.PropSectionWatch;
 import com.ziggfreed.common.npc.placement.anchor.PlacementMarkerSystem;
@@ -72,6 +75,13 @@ public final class NpcBootstrap {
                     SafeLog.warn("[placement] could not register the Fortify system: placed NPCs get their"
                             + " Fortify bonus only from the sweep's upkeep", t);
                 }
+                // A Seasons placement's NPC coming back (a boot, a chunk loading) wears the season in effect.
+                try {
+                    plugin.getEntityStoreRegistry().registerSystem(new PlacementLooks.OnLoad(placedType));
+                } catch (Throwable t) {
+                    SafeLog.warn("[placement] could not register the seasonal look check: a seasonal NPC changes"
+                            + " its look only at a sweep", t);
+                }
             }
             PlacementNpcActions.register();
             // Who answers what a role WEARS, for every portrait the library paints. The creature
@@ -90,6 +100,7 @@ public final class NpcBootstrap {
                         + " back only at the world's next sweep once their section has slept", t);
             }
             NpcPlacementOverrides.getInstance().load();
+            OwnerFileBindings.register(NpcPlacementOwnerForm.binding());
             plugin.getCommandRegistry().registerCommand(new ZigNpcCommand());
             NpcPlacementLedger.getInstance().load();
             plugin.getEventRegistry().registerGlobal(PlayerReadyEvent.class,

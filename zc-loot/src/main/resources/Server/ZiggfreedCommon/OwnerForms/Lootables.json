@@ -1,0 +1,28 @@
+{
+  "$Comment": "The in-game screen for the loot tables, on the owner menu (/zigadmin): one row per table, each opening how many picks its pool makes. Saved into mods/ziggfreedcommon/lootables.json under that table's id, beside the value it has without your file. A table's rolls and the outcomes of its pool are rows of their own, on the Loot Table Rolls and Loot Table Outcomes screens. Every word is a key of ziggfreedcommon.loot.owner.lang. Retune this screen (its place on the menu) in mods/ziggfreedcommon/owner-forms.json under the id Lootables.",
+  "Title": "ziggfreedcommon.loot.owner.form.lootables.title",
+  "Description": "ziggfreedcommon.loot.owner.form.lootables.desc",
+  "Icon": "Furniture_Crude_Chest_Small",
+  "Section": "ziggfreedcommon",
+  "Order": 106,
+  "File": "ziggfreedcommon/lootables.json",
+  "Entries": {
+    "Gate": "Requires",
+    "Name": "Text.TitleKey"
+  },
+  "Sections": [
+    {
+      "Heading": "ziggfreedcommon.loot.owner.form.lootables.heading.picks",
+      "Fields": [
+        {
+          "Path": "Pool.Rolls.Base",
+          "Kind": "Number",
+          "Label": "ziggfreedcommon.loot.owner.form.lootables.picks",
+          "Hint": "ziggfreedcommon.loot.owner.form.lootables.picks.hint",
+          "Min": 0,
+          "Max": 64
+        }
+      ]
+    }
+  ]
+}

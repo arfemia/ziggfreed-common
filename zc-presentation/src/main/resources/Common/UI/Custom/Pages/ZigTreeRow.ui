@@ -1,0 +1,11 @@
+$ZW = "../Common/ZigKit.ui";
+
+// One row of a tree branch on the board, appended by com.ziggfreed.common.ui.kit.TreeBoardPainter into a column's
+// #Rows and addressed by index as "#Rows[i] #Row": the kit's @ZigTreeRow (Common/ZigKit.ui), 58 high (its 56 band of
+// nodes and the 2px gate line under it), the gate in a 30 gutter. The small board's twin is Pages/ZigTreeRowSmall.ui.
+
+Group #ZigTreeRow {
+  LayoutMode: Top;
+
+  $ZW.@ZigTreeRow #Row {}
+}

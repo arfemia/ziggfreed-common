@@ -4,24 +4,32 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.function.Function;
+import java.util.function.Supplier;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import com.hypixel.hytale.component.ComponentType;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.asset.type.item.config.Item;
+import com.hypixel.hytale.server.core.inventory.InventoryComponent;
 import com.hypixel.hytale.server.core.inventory.ItemStack;
+import com.hypixel.hytale.server.core.inventory.container.ItemContainer;
 import com.hypixel.hytale.server.core.modules.entitystats.EntityStatMap;
 import com.hypixel.hytale.server.core.modules.entitystats.EntityStatValue;
 import com.hypixel.hytale.server.core.modules.entitystats.EntityStatsModule;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
+import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.codec.TagMatch;
 import com.ziggfreed.common.entity.HeldItemUtil;
 import com.ziggfreed.common.entity.ItemReadings;
 import com.ziggfreed.common.inventory.ItemLineage;
+import com.ziggfreed.common.match.MatchKey;
 import com.ziggfreed.common.match.NamePattern;
+import com.ziggfreed.common.owner.ServerOperators;
+import com.ziggfreed.common.stats.MirroredStats;
 import com.ziggfreed.common.stats.StatIndexCache;
 
 /**
@@ -62,15 +70,32 @@ import com.ziggfreed.common.stats.StatIndexCache;
  *       {@code Parent} lineage</td><td>1 on a match, else 0</td></tr>
  *   <tr><td>{@code hytale:permission}</td><td>a permission node</td>
  *       <td>1 when the subject's connection holds it, else 0</td></tr>
+ *   <tr><td>{@code hytale:operator}</td><td>ignored</td>
+ *       <td>1 when the subject is one of the server's operators (the game's own operator group, never a node),
+ *       else 0</td></tr>
  *   <tr><td>{@code hytale:item_quality}</td><td>ignored</td>
  *       <td>the context STACK's quality tier value (a quality stamped on it, else its item's)</td></tr>
  *   <tr><td>{@code hytale:item_level}</td><td>ignored</td><td>the context item's native item level</td></tr>
+ *   <tr><td>{@code hytale:item_match}</td><td>an item id, a name pattern, or an {@code ItemTag:} or
+ *       {@code BlockFamily:} key</td><td>1 when the context item answers it, else 0</td></tr>
  *   <tr><td>{@code hytale:item_durability_percent}</td><td>ignored</td>
  *       <td>0..100 of the context stack; 100 for an item that tracks no durability</td></tr>
  *   <tr><td>{@code hytale:item_stat}</td><td>a registered {@code EntityStatType} id</td>
  *       <td>the ADDITIVE amount the context item's own armor, weapon and utility
  *       {@code StatModifiers} author toward that channel</td></tr>
+ *   <tr><td>{@code hytale:worn_item_level}</td><td>ignored</td>
+ *       <td>the mean native item level across the subject's armor slots, an empty slot counting 0</td></tr>
+ *   <tr><td>{@code hytale:best_weapon_item_level}</td><td>ignored</td>
+ *       <td>the highest native item level among the weapons on the subject's hotbar, 0 with none</td></tr>
+ *   <tr><td>{@code hytale:world_pvp}</td><td>ignored</td>
+ *       <td>1 when the world's own PvP switch ({@code WorldConfig.IsPvpEnabled}) is on, else 0</td></tr>
  * </table>
+ *
+ * <p><b>The two gear readings read what the subject CARRIES, not one item.</b> {@code worn_item_level} averages every
+ * armor slot the subject has, so a full set of one tier reads that tier's level and a missing piece pulls it down;
+ * {@code best_weapon_item_level} reads the best weapon anywhere on the hotbar (an item whose asset carries a
+ * {@code Weapon} block, its {@code Parent}'s included), so a reading taken while a tool is in hand is the same one.
+ * Both answer null only when the subject has no such container to read.
  *
  * <p><b>Two families read items, and they read DIFFERENT items.</b> The {@code tool_*} ids (and
  * {@code held_tag}, {@code held_item}) read what is in the SUBJECT'S HAND: the moment's own held leaf
@@ -143,10 +168,21 @@ public final class HytaleFactors {
     public static final String HELD_ITEM = "hytale:held_item";
     /** {@code hytale:permission} - 1 when the subject holds the permission node named by Param, else 0. */
     public static final String PERMISSION = "hytale:permission";
+    /**
+     * {@code hytale:operator} - 1 when the subject is one of the server's operators, the game's own operator status
+     * (zc-core's {@code ServerOperators}), else 0; never a permission node, so no node grant reads as an operator.
+     */
+    public static final String OPERATOR = "hytale:operator";
     /** {@code hytale:item_quality} - the context STACK's quality-tier ordering value (its stamped quality, else its item's). */
     public static final String ITEM_QUALITY = "hytale:item_quality";
     /** {@code hytale:item_level} - the context item's native item level. */
     public static final String ITEM_LEVEL = "hytale:item_level";
+    /**
+     * {@code hytale:item_match} - 1 when the context item is Param (an exact id), matches it (a name pattern along its
+     * {@code Parent} lineage), or is in the set a key names ({@code ItemTag:Type=Weapon}, {@code BlockFamily:Hard_Wood}),
+     * else 0. The piece-on-a-work-surface twin of {@link #HELD_ITEM}.
+     */
+    public static final String ITEM_MATCH = "hytale:item_match";
     /** {@code hytale:item_durability_percent} - the context stack's remaining durability, 0..100. */
     public static final String ITEM_DURABILITY_PERCENT = "hytale:item_durability_percent";
     /**
@@ -154,6 +190,15 @@ public final class HytaleFactors {
      * author toward the {@code EntityStatType} named by Param.
      */
     public static final String ITEM_STAT = "hytale:item_stat";
+    /** {@code hytale:worn_item_level} - the mean native item level across the subject's armor slots, an empty slot 0. */
+    public static final String WORN_ITEM_LEVEL = "hytale:worn_item_level";
+    /** {@code hytale:best_weapon_item_level} - the highest native item level among the weapons on the subject's hotbar. */
+    public static final String BEST_WEAPON_ITEM_LEVEL = "hytale:best_weapon_item_level";
+    /**
+     * {@code hytale:world_pvp} - 1 when the world the question is asked in lets players hurt each other (the world's
+     * own {@code IsPvpEnabled}, set by {@code /world config pvp}), else 0.
+     */
+    public static final String WORLD_PVP = "hytale:world_pvp";
 
     private static final Double YES = 1.0;
     private static final Double NO = 0.0;
@@ -177,10 +222,15 @@ public final class HytaleFactors {
         registry.register(HELD_TAG, owner, HytaleFactors::resolveHeldTag);
         registry.register(HELD_ITEM, owner, HytaleFactors::resolveHeldItem);
         registry.register(PERMISSION, owner, HytaleFactors::resolvePermission);
+        registry.register(OPERATOR, owner, HytaleFactors::resolveOperator);
         registry.register(ITEM_QUALITY, owner, HytaleFactors::resolveItemQuality);
         registry.register(ITEM_LEVEL, owner, HytaleFactors::resolveItemLevel);
+        registry.register(ITEM_MATCH, owner, HytaleFactors::resolveItemMatch);
         registry.register(ITEM_DURABILITY_PERCENT, owner, HytaleFactors::resolveItemDurabilityPercent);
         registry.register(ITEM_STAT, owner, HytaleFactors::resolveItemStat);
+        registry.register(WORN_ITEM_LEVEL, owner, HytaleFactors::resolveWornItemLevel);
+        registry.register(BEST_WEAPON_ITEM_LEVEL, owner, HytaleFactors::resolveBestWeaponItemLevel);
+        registry.register(WORLD_PVP, owner, HytaleFactors::resolveWorldPvp);
     }
 
     // ==================== providers ====================
@@ -193,6 +243,9 @@ public final class HytaleFactors {
      * the only one that is an authoring mistake rather than a normal evaluation shape, so it is
      * named in the log once per channel id. Public so a consumer's own reading composed over a
      * stat ({@code ctx.withParam(statId)}) reads it exactly as {@code hytale:stat} does.
+     *
+     * <p>A stat its owner mirrors from a record ({@link MirroredStats}) reads the owner's record instead, never the
+     * fold, so no modifier on it (gear, an effect, a grant) moves the answer.
      */
     @Nullable
     public static Double resolveStat(@Nonnull FactorContext ctx) {
@@ -200,7 +253,11 @@ public final class HytaleFactors {
         if (statId == null || !ctx.hasLiveSubject()) {
             return null;
         }
-        int index = StatIndexCache.resolve(statId);
+        MirroredStats.Claim mirrored = MirroredStats.claimOf(statId);
+        if (mirrored != null) {
+            return MirroredStats.read(mirrored, ctx);
+        }
+        int index = StatIndexCache.resolveCurrent(statId);
         if (index == StatIndexCache.UNRESOLVED) {
             StatIndexCache.warnUnknownOnce(statId);
             return null;
@@ -230,7 +287,7 @@ public final class HytaleFactors {
         if (statId == null || !ctx.hasLiveSubject()) {
             return null;
         }
-        int index = StatIndexCache.resolve(statId);
+        int index = StatIndexCache.resolveCurrent(statId);
         if (index == StatIndexCache.UNRESOLVED) {
             StatIndexCache.warnUnknownOnce(statId);
             return null;
@@ -476,6 +533,44 @@ public final class HytaleFactors {
     }
 
     /**
+     * {@code 1} when the subject is one of the server's operators, else {@code 0}: the game's own operator status, read
+     * through zc-core's {@link ServerOperators} (the group {@code /op} puts a player in), never a permission node, so a
+     * player granted a node, even {@code *}, reads 0. {@code Param} is ignored.
+     *
+     * <p>Null when there is no live subject or the subject is not a player, as for {@link #resolvePermission}: nobody to
+     * ask is not a definite "no", so a gate on either side stays shut.
+     */
+    @Nullable
+    static Double resolveOperator(@Nonnull FactorContext ctx) {
+        Store<EntityStore> store = ctx.store();
+        Ref<EntityStore> subject = ctx.subject();
+        if (!ctx.hasLiveSubject() || store == null || subject == null) {
+            return null;
+        }
+        PlayerRef playerRef = store.getComponent(subject, PlayerRef.getComponentType());
+        return playerRef == null ? null : (ServerOperators.isOperator(playerRef) ? YES : NO);
+    }
+
+    /**
+     * {@code 1} when the world the question is asked in lets players hurt each other, else {@code 0}: the world's own
+     * {@code WorldConfig.isPvpEnabled}, read live (the engine announces no change to it), so a gate on it follows
+     * {@code /world config pvp} at once. The world is the context's own, else the one its store belongs to. Null when
+     * there is no world to read. {@code Param} is ignored.
+     */
+    @Nullable
+    static Double resolveWorldPvp(@Nonnull FactorContext ctx) {
+        try {
+            World world = ctx.world();
+            if (world == null && ctx.store() != null) {
+                world = ctx.store().getExternalData().getWorld();
+            }
+            return world == null ? null : (world.getWorldConfig().isPvpEnabled() ? YES : NO);
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    /**
      * The context STACK's quality-tier ordering value ({@link FactorContext#item()}): a quality
      * stamped on the stack ({@code ItemStack#withQuality}), else its item's current one, through
      * {@link ItemReadings#quality(ItemStack)}. Null when the context carries no item.
@@ -490,6 +585,27 @@ public final class HytaleFactors {
     @Nullable
     static Double resolveItemLevel(@Nonnull FactorContext ctx) {
         return ItemReadings.itemLevel(ctx.item());
+    }
+
+    /**
+     * {@code 1} when the context item answers {@code Param}, else {@code 0}: the same question {@code hytale:held_item}
+     * asks of the hand, asked of the piece the moment carries, and a set key ({@code ItemTag:Type=Weapon},
+     * {@code BlockFamily:Hard_Wood}) reads what the item's own asset says it is. Null when the context carries no item
+     * or no {@code Param} was authored, so a gate on a piece that is not there stays shut.
+     */
+    @Nullable
+    static Double resolveItemMatch(@Nonnull FactorContext ctx) {
+        String wanted = trimmed(ctx.param());
+        ItemStack item = ctx.item();
+        String itemId = item == null || item.isEmpty() ? null : item.getItemId();
+        if (wanted == null || itemId == null || itemId.isBlank()) {
+            return null;
+        }
+        MatchKey key = MatchKey.parse(wanted);
+        if (key.isSet()) {
+            return key.matches(itemId, itemId.toLowerCase(Locale.ROOT)) ? YES : NO;
+        }
+        return heldItemMatches(wanted, itemId, ItemLineage::of) ? YES : NO;
     }
 
     /**
@@ -515,11 +631,98 @@ public final class HytaleFactors {
         if (statId == null || !ctx.hasItem()) {
             return null;
         }
-        if (StatIndexCache.resolve(statId) == StatIndexCache.UNRESOLVED) {
+        if (StatIndexCache.resolveCurrent(statId) == StatIndexCache.UNRESOLVED) {
             StatIndexCache.warnUnknownOnce(statId);
             return null;
         }
         return ItemReadings.statTotal(ctx.item(), statId);
+    }
+
+    /**
+     * The mean native item level across the subject's armor slots ({@code InventoryComponent.Armor}), every slot it
+     * has counted and an empty one reading 0, so a full set of one tier reads that tier's level. Null when there is
+     * no live subject or it has no armor container. {@code Param} is ignored.
+     */
+    @Nullable
+    static Double resolveWornItemLevel(@Nonnull FactorContext ctx) {
+        ItemContainer worn = containerOf(ctx, InventoryComponent.Armor::getComponentType);
+        if (worn == null) {
+            return null;
+        }
+        try {
+            int slots = Math.max(0, worn.getCapacity());
+            double[] levels = new double[slots];
+            for (short slot = 0; slot < slots; slot++) {
+                Double level = ItemReadings.itemLevel(worn.getItemStack(slot));
+                levels[slot] = level == null ? 0.0 : level;
+            }
+            return meanLevel(levels);
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    /**
+     * The highest native item level among the weapons on the subject's hotbar ({@code InventoryComponent.Hotbar}): an
+     * item whose asset carries a {@code Weapon} block, its {@code Parent}'s included. 0 when the hotbar holds no weapon;
+     * null when there is no live subject or it has no hotbar. {@code Param} is ignored.
+     */
+    @Nullable
+    static Double resolveBestWeaponItemLevel(@Nonnull FactorContext ctx) {
+        ItemContainer hotbar = containerOf(ctx, InventoryComponent.Hotbar::getComponentType);
+        if (hotbar == null) {
+            return null;
+        }
+        try {
+            double best = 0.0;
+            int slots = Math.max(0, hotbar.getCapacity());
+            for (short slot = 0; slot < slots; slot++) {
+                ItemStack stack = hotbar.getItemStack(slot);
+                Item item = HeldItemUtil.itemOf(stack == null || stack.isEmpty() ? null : stack);
+                if (item == null || item.getWeapon() == null) {
+                    continue;
+                }
+                Double level = ItemReadings.itemLevel(item);
+                if (level != null && level > best) {
+                    best = level;
+                }
+            }
+            return best;
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    /** The mean of {@code levels}, 0 for none. Pure. */
+    static double meanLevel(@Nonnull double[] levels) {
+        if (levels.length == 0) {
+            return 0.0;
+        }
+        double sum = 0.0;
+        for (double level : levels) {
+            sum += Double.isFinite(level) ? level : 0.0;
+        }
+        return sum / levels.length;
+    }
+
+    /**
+     * The live subject's container of one inventory section, or null when it has none (or no live subject). The
+     * section's type is resolved only once a subject is there to read, since it asks the engine's entity module.
+     */
+    @Nullable
+    private static <C extends InventoryComponent> ItemContainer containerOf(@Nonnull FactorContext ctx,
+            @Nonnull Supplier<ComponentType<EntityStore, C>> type) {
+        Store<EntityStore> store = ctx.store();
+        Ref<EntityStore> subject = ctx.subject();
+        if (!ctx.hasLiveSubject() || store == null || subject == null) {
+            return null;
+        }
+        try {
+            C section = store.getComponent(subject, type.get());
+            return section == null ? null : section.getInventory();
+        } catch (Throwable t) {
+            return null;
+        }
     }
 
     // ==================== helpers ====================

@@ -1,0 +1,20 @@
+{
+  "$Comment": "The in-game screen for held unlocks, on the owner menu (/zigadmin): one row per held unlock (the recipes, flairs and titles a talent, a quest or a trainer gives a player while they keep it, such as a hand recipe a talent teaches), each opening its switch, saved straight into mods/ziggfreedcommon/held-unlocks.json under that id, beside the value it has without your file. What it gives and who it gives it to stay in its file. Every word is a key of ziggfreedcommon.held.lang. Retune this screen (its place on the menu) in mods/ziggfreedcommon/owner-forms.json under the id Held_Unlocks.",
+  "Title": "ziggfreedcommon.held.form.title",
+  "Description": "ziggfreedcommon.held.form.desc",
+  "Icon": "Ingredient_Stick",
+  "Section": "ziggfreedcommon",
+  "Order": 97,
+  "File": "ziggfreedcommon/held-unlocks.json",
+  "Entries": {
+    "Remove": false
+  },
+  "Sections": [
+    {
+      "Note": "ziggfreedcommon.held.form.note",
+      "Fields": [
+        { "Path": "Enabled", "Kind": "Switch", "Label": "ziggfreedcommon.held.form.on", "Hint": "ziggfreedcommon.held.form.on.hint" }
+      ]
+    }
+  ]
+}

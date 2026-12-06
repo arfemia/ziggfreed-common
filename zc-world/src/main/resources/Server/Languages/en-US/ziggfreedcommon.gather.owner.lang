@@ -1,0 +1,51 @@
+# The owner screens for gather shapes and gather rules (on /zigadmin).
+form.shapes.title = Gather Shapes
+form.shapes.desc = Felling a whole tree, veining a lode and the other breaks that take more than one block.
+form.shapes.heading.shape = The shape
+form.shapes.heading.reach = How far it reaches
+form.shapes.heading.cost = Cost and wait
+form.shapes.enabled = On
+form.shapes.enabled.hint = Off switches the shape off, so a break takes only its own block.
+form.shapes.instant = First block breaks in one hit
+form.shapes.instant.hint = On makes the first block break in one hit, for a tool that can break it at all.
+form.shapes.pickup = Blocks go into the bag
+form.shapes.pickup.hint = On sends the further blocks straight into the player's bag. What does not fit drops at their feet.
+form.shapes.drops = Further blocks drop
+form.shapes.drops.hint = Off makes the further blocks drop nothing. On drops what a hand break would.
+form.shapes.count = Most extra blocks
+form.shapes.count.hint = The most blocks the shape takes beyond the first. A talent rank can add to it, and it never goes over 128.
+form.shapes.countweights = What each talent adds to the extra blocks
+form.shapes.countweights.hint = One line for each talent or other thing the pack adds to the most extra blocks, such as Track/Talent_Id=2 (each rank of that talent adds 2). Change the number after the equals sign. Which things count is the pack's file.
+form.shapes.radius = Reach out
+form.shapes.radius.hint = How many blocks out a wide shape reaches each way. 1 is a 3 by 3.
+form.shapes.radiusweights = What each talent adds to the reach
+form.shapes.radiusweights.hint = One line for each talent or other thing the pack adds to the reach, such as Track/Talent_Id=1. Change the number after the equals sign. Which things count is the pack's file.
+form.shapes.above = Layers above
+form.shapes.above.hint = How many layers above the first block the shape reaches.
+form.shapes.below = Layers below
+form.shapes.below.hint = How many layers below the first block the shape reaches.
+form.shapes.keep = Blocks it leaves standing
+form.shapes.keep.hint = Block families the shape passes over and never breaks, separated by commas, such as Grass_Soil. Which players it leaves them for is the pack's file.
+form.shapes.regrow = Cover a cut keeps
+form.shapes.regrow.hint = Block families, separated by commas, such as Grass_Soil. When the shape cuts a column down whose highest block was one of them, the column's new top becomes that block again. Which players it keeps it for is the pack's file.
+form.shapes.wear = Tool wear for each block
+form.shapes.wear.hint = How much durability each further block costs the held tool. Soft blocks cost nothing.
+form.shapes.wearweights = What each talent adds to the tool wear
+form.shapes.wearweights.hint = One line for each talent or other thing the pack adds to the wear for each block, such as Track/Talent_Id=-1 (each rank takes 1 off). Change the number after the equals sign. Which things count is the pack's file.
+form.shapes.wait = Seconds between runs
+form.shapes.wait.hint = How long a player waits before the shape can run again. 0 means no wait.
+form.shapes.waitweights = What each talent adds to the wait
+form.shapes.waitweights.hint = One line for each talent or other thing the pack adds to the seconds between runs, such as Track/Talent_Id=-5. Change the number after the equals sign. Which things count is the pack's file.
+form.rules.title = Gather Rules
+form.rules.desc = The numbers behind tall trees, the break rhythm and shaped placement.
+form.rules.heading.tree = Tall trees
+form.rules.heading.rhythm = Break rhythm
+form.rules.heading.shaped = Shaped building
+form.rules.logs = Logs for a tall tree
+form.rules.logs.hint = How many logs one column must stand for its tree to count as tall. Speed bonuses for tall trees use it.
+form.rules.window = Rhythm window in seconds
+form.rules.window.hint = A break within this many seconds of the last one adds a step to the rhythm.
+form.rules.steps = Most rhythm steps
+form.rules.steps.hint = The most steps the rhythm can build.
+form.rules.flow = Flow seconds
+form.rules.flow.hint = How long after a placement that continues a straight run of three each further placement still counts as shaped.

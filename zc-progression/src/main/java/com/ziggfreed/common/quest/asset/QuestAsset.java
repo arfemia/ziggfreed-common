@@ -47,6 +47,7 @@ import com.ziggfreed.common.season.SeasonGate;
 import com.ziggfreed.common.text.ContentTextAsset;
 import com.ziggfreed.common.time.DurationGroup;
 import com.ziggfreed.common.util.PeriodMath;
+import com.ziggfreed.common.util.SafeLog;
 
 /**
  * One authored quest, at {@code Server/ZiggfreedCommon/Quests/<id>.json}. The FILE NAME is the
@@ -381,6 +382,31 @@ public final class QuestAsset implements JsonAssetWithMap<String, DefaultAssetMa
         return QuestTurnInSite.character(value);
     }
 
+    /**
+     * The {@code Npc.Subject} the quest keeps, or null. A quest whose hand-in or collection is "the giver" binds that
+     * place once, at load, to the authored giver, so a stand-in for the giver could not follow it there: such a
+     * combination refuses the Subject (the authored giver stays the giver everywhere, one answer for every surface)
+     * and says so once in the log.
+     */
+    @Nullable
+    private String successionSubject(@Nonnull String questId) {
+        String subject = npc == null ? null : npc.getSubject();
+        if (subject == null) {
+            return null;
+        }
+        boolean bindsGiver = npc.turnsInAtGiver()
+                || (turnInAt != null && QuestObjectiveAsset.GIVER_SENTINEL.equalsIgnoreCase(turnInAt.trim()));
+        for (QuestObjectiveAsset step : objectivesOrEmpty().values()) {
+            bindsGiver |= step != null && step.turnsInAtGiver();
+        }
+        if (bindsGiver) {
+            SafeLog.warn("[quest] '" + questId + "' writes Npc.Subject and also hands in or collects at the giver; "
+                    + "the giver is bound at load, so the Subject is ignored and the authored giver stays");
+            return null;
+        }
+        return subject;
+    }
+
     /** The conversation that follows this quest settling, lower-cased, or null when it names none. */
     @Nullable
     public String getCompletionDialogue() {
@@ -471,6 +497,7 @@ public final class QuestAsset implements JsonAssetWithMap<String, DefaultAssetMa
                         : new Quest.Visibility(listing.isHidden(), listing.isRequirePrerequisites(),
                                 listing.getShowWhen()))
                 .turnInAt(turnInSite(giverId))
+                .npcSubject(successionSubject(questId))
                 .tags(listing == null ? List.of() : listing.tagList())
                 .mainLine(listing != null && listing.isMainLine())
                 .indicator(indicator);
@@ -1173,6 +1200,7 @@ public final class QuestAsset implements JsonAssetWithMap<String, DefaultAssetMa
 
         @Nullable protected String viewId;
         @Nullable protected String turnInId;
+        @Nullable protected String subject;
 
         public static final BuilderCodec<Npc> CODEC = BuilderCodec.builder(Npc.class, Npc::new)
                 .appendInherited(new KeyedCodec<>("ViewId", Codec.STRING, false),
@@ -1188,6 +1216,13 @@ public final class QuestAsset implements JsonAssetWithMap<String, DefaultAssetMa
                         + "place here adds the report-back step for you: a hand-in of nothing under the id "
                         + "'turn_in', listed after every authored step and locked to this place. Unauthored means "
                         + "any hand-in surface will do, and an objective may still name its own.").add()
+                .appendInherited(new KeyedCodec<>("Subject", Codec.STRING, false),
+                        (o, v) -> o.subject = v, o -> o.subject, (o, p) -> o.subject = p.subject)
+                .documentation("What this quest is about, by id (a track id), so a character the server says "
+                        + "stands in for ViewId's character on that subject (a trainer taking a track over) gives "
+                        + "it instead, and every line naming the giver names them. Unauthored, "
+                        + "ViewId's character always gives it. Ignored (with a log line) on a quest that also hands in or "
+                        + "collects at the giver, which binds that place when the quest loads.").add()
                 .build();
 
         public Npc() {
@@ -1204,6 +1239,12 @@ public final class QuestAsset implements JsonAssetWithMap<String, DefaultAssetMa
         @Nullable
         public String getViewId() {
             return viewId == null || viewId.isBlank() ? null : viewId.trim();
+        }
+
+        /** The subject a standing-in character is matched on, or null when none is authored. */
+        @Nullable
+        public String getSubject() {
+            return subject == null || subject.isBlank() ? null : subject.trim();
         }
 
         /** The authored hand-in id, sentinel unresolved. */

@@ -1,0 +1,86 @@
+{
+  "$Comment": "The in-game screen for boss fights, on the owner menu (/zigadmin): one row per fight a pack binds, each opening its switch, who earns credit, how much tougher it grows with the party, its timers, the chest it leaves and its map marker, every setting saved straight into mods/ziggfreedcommon/encounters.json under that fight's id, beside the value it has without your file. A change reaches the next fight; one already running keeps what it began with. What the fight does stays in its script, and which creature is the boss in its binding file. Every word is a key of ziggfreedcommon.encounter.admin.lang. Retune this screen (its place on the menu) in mods/ziggfreedcommon/owner-forms.json under the id Encounters.",
+  "Title": "ziggfreedcommon.encounter.admin.form.enc.title",
+  "Description": "ziggfreedcommon.encounter.admin.form.enc.desc",
+  "Icon": "Weapon_Sword_Iron",
+  "Section": "ziggfreedcommon",
+  "Order": 49,
+  "File": "ziggfreedcommon/encounters.json",
+  "Entries": { "Name": "NameKey" },
+  "Sections": [
+    {
+      "Fields": [
+        { "Path": "Enabled", "Kind": "Switch", "Label": "ziggfreedcommon.encounter.admin.form.enc.enabled", "Hint": "ziggfreedcommon.encounter.admin.form.enc.enabled.hint" }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.encounter.admin.form.enc.heading.credit",
+      "Note": "ziggfreedcommon.encounter.admin.form.enc.credit.note",
+      "Fields": [
+        { "Path": "Participation.DamageDealt", "Kind": "Number", "Label": "ziggfreedcommon.encounter.admin.form.enc.dealt", "Hint": "ziggfreedcommon.encounter.admin.form.enc.dealt.hint", "Min": 0, "Max": 100000 },
+        { "Path": "Participation.DamageTaken", "Kind": "Number", "Label": "ziggfreedcommon.encounter.admin.form.enc.taken", "Hint": "ziggfreedcommon.encounter.admin.form.enc.taken.hint", "Min": 0, "Max": 100000 },
+        { "Path": "Participation.Presence", "Kind": "Number", "Label": "ziggfreedcommon.encounter.admin.form.enc.presence", "Hint": "ziggfreedcommon.encounter.admin.form.enc.presence.hint", "Min": 0, "Max": 100000 },
+        { "Path": "Participation.DamageToAdds", "Kind": "Number", "Label": "ziggfreedcommon.encounter.admin.form.enc.adds", "Hint": "ziggfreedcommon.encounter.admin.form.enc.adds.hint", "Min": 0, "Max": 100000 },
+        { "Path": "Participation.MinShare", "Kind": "Chance", "Label": "ziggfreedcommon.encounter.admin.form.enc.minshare", "Hint": "ziggfreedcommon.encounter.admin.form.enc.minshare.hint" },
+        { "Path": "Participation.CreditDead", "Kind": "Switch", "Label": "ziggfreedcommon.encounter.admin.form.enc.dead", "Hint": "ziggfreedcommon.encounter.admin.form.enc.dead.hint" },
+        { "Path": "Participation.CreditDisconnected", "Kind": "Switch", "Label": "ziggfreedcommon.encounter.admin.form.enc.offline", "Hint": "ziggfreedcommon.encounter.admin.form.enc.offline.hint" }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.encounter.admin.form.enc.heading.boss",
+      "Fields": [
+        { "Path": "Scale.HealthPerMember", "Kind": "Number", "Label": "ziggfreedcommon.encounter.admin.form.enc.hpmember", "Hint": "ziggfreedcommon.encounter.admin.form.enc.hpmember.hint", "Min": 0, "Max": 100 },
+        { "Path": "Scale.HealthMultiplier", "Kind": "Number", "Label": "ziggfreedcommon.encounter.admin.form.enc.hpmult", "Hint": "ziggfreedcommon.encounter.admin.form.enc.hpmult.hint", "Min": 0, "Max": 1000 },
+        { "Path": "Scale.HealthPerPowerPoint", "Kind": "Number", "Label": "ziggfreedcommon.encounter.admin.form.enc.hppower", "Hint": "ziggfreedcommon.encounter.admin.form.enc.hppower.hint", "Min": 0, "Max": 100 },
+        { "Path": "Scale.MaxHealthMultiplier", "Kind": "Number", "Label": "ziggfreedcommon.encounter.admin.form.enc.hpmax", "Hint": "ziggfreedcommon.encounter.admin.form.enc.hpmax.hint", "Min": 1, "Max": 1000 },
+        { "Path": "Scale.ReconcileOnPhase", "Kind": "Switch", "Label": "ziggfreedcommon.encounter.admin.form.enc.reconcile", "Hint": "ziggfreedcommon.encounter.admin.form.enc.reconcile.hint" },
+        { "Path": "Scale.Companion.Health", "Kind": "Switch", "Label": "ziggfreedcommon.encounter.admin.form.enc.comphealth", "Hint": "ziggfreedcommon.encounter.admin.form.enc.comphealth.hint" },
+        { "Path": "Scale.Companion.Damage", "Kind": "Switch", "Label": "ziggfreedcommon.encounter.admin.form.enc.compdamage", "Hint": "ziggfreedcommon.encounter.admin.form.enc.compdamage.hint" }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.encounter.admin.form.enc.heading.adds",
+      "Note": "ziggfreedcommon.encounter.admin.form.enc.adds.note",
+      "Fields": [
+        { "Path": "Scale.Adds.HealthPerMember", "Kind": "Number", "Label": "ziggfreedcommon.encounter.admin.form.enc.addmember", "Hint": "ziggfreedcommon.encounter.admin.form.enc.addmember.hint", "Min": 0, "Max": 100 },
+        { "Path": "Scale.Adds.HealthMultiplier", "Kind": "Number", "Label": "ziggfreedcommon.encounter.admin.form.enc.addmult", "Hint": "ziggfreedcommon.encounter.admin.form.enc.addmult.hint", "Min": 0, "Max": 1000 },
+        { "Path": "Scale.Adds.HealthPerPowerPoint", "Kind": "Number", "Label": "ziggfreedcommon.encounter.admin.form.enc.addpower", "Hint": "ziggfreedcommon.encounter.admin.form.enc.addpower.hint", "Min": 0, "Max": 100 },
+        { "Path": "Scale.Adds.MaxHealthMultiplier", "Kind": "Number", "Label": "ziggfreedcommon.encounter.admin.form.enc.addmax", "Hint": "ziggfreedcommon.encounter.admin.form.enc.addmax.hint", "Min": 1, "Max": 1000 }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.encounter.admin.form.enc.heading.timing",
+      "Fields": [
+        { "Path": "Timing.EngageGraceSeconds", "Kind": "Whole", "Label": "ziggfreedcommon.encounter.admin.form.enc.engage", "Hint": "ziggfreedcommon.encounter.admin.form.enc.engage.hint", "Min": 0, "Max": 86400 },
+        { "Path": "Timing.WipeGraceSeconds", "Kind": "Whole", "Label": "ziggfreedcommon.encounter.admin.form.enc.wipe", "Hint": "ziggfreedcommon.encounter.admin.form.enc.wipe.hint", "Min": 0, "Max": 86400 },
+        { "Path": "Timing.MaxRunSeconds", "Kind": "Whole", "Label": "ziggfreedcommon.encounter.admin.form.enc.maxrun", "Hint": "ziggfreedcommon.encounter.admin.form.enc.maxrun.hint", "Min": 1, "Max": 604800 },
+        { "Path": "Timing.Rest", "Kind": "Text", "Label": "ziggfreedcommon.encounter.admin.form.enc.rest", "Hint": "ziggfreedcommon.encounter.admin.form.enc.rest.hint" }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.encounter.admin.form.enc.heading.spoils",
+      "Fields": [
+        { "Path": "Spoils.Enabled", "Kind": "Switch", "Label": "ziggfreedcommon.encounter.admin.form.enc.spoils", "Hint": "ziggfreedcommon.encounter.admin.form.enc.spoils.hint" },
+        { "Path": "Spoils.Chest", "Kind": "Text", "Label": "ziggfreedcommon.encounter.admin.form.enc.chest", "Hint": "ziggfreedcommon.encounter.admin.form.enc.chest.hint" },
+        { "Path": "Spoils.Prop", "Kind": "Text", "Label": "ziggfreedcommon.encounter.admin.form.enc.prop", "Hint": "ziggfreedcommon.encounter.admin.form.enc.prop.hint" },
+        { "Path": "Spoils.Lifetime", "Kind": "Whole", "Label": "ziggfreedcommon.encounter.admin.form.enc.lifetime", "Hint": "ziggfreedcommon.encounter.admin.form.enc.lifetime.hint", "Min": 1, "Max": 86400 }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.encounter.admin.form.enc.heading.marker",
+      "Fields": [
+        { "Path": "Discovery.MapMarker", "Kind": "Switch", "Label": "ziggfreedcommon.encounter.admin.form.enc.marker", "Hint": "ziggfreedcommon.encounter.admin.form.enc.marker.hint" },
+        { "Path": "Discovery.MarkerIcon", "Kind": "Text", "Label": "ziggfreedcommon.encounter.admin.form.enc.icon", "Hint": "ziggfreedcommon.encounter.admin.form.enc.icon.hint" },
+        { "Path": "Discovery.FollowSeconds", "Kind": "Whole", "Label": "ziggfreedcommon.encounter.admin.form.enc.follow", "Hint": "ziggfreedcommon.encounter.admin.form.enc.follow.hint", "Min": 0, "Max": 3600 },
+        { "Path": "Discovery.CompassUpdating", "Kind": "Switch", "Label": "ziggfreedcommon.encounter.admin.form.enc.compass", "Hint": "ziggfreedcommon.encounter.admin.form.enc.compass.hint" }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.encounter.admin.form.enc.heading.records",
+      "Fields": [
+        { "Path": "Leaderboard.ByPartySize", "Kind": "Switch", "Label": "ziggfreedcommon.encounter.admin.form.enc.bysize", "Hint": "ziggfreedcommon.encounter.admin.form.enc.bysize.hint" },
+        { "Path": "Leaderboard.ByDifficulty", "Kind": "Switch", "Label": "ziggfreedcommon.encounter.admin.form.enc.bydiff", "Hint": "ziggfreedcommon.encounter.admin.form.enc.bydiff.hint" }
+      ]
+    }
+  ]
+}

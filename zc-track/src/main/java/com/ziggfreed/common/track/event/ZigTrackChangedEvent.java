@@ -7,6 +7,7 @@ import javax.annotation.Nullable;
 
 import com.hypixel.hytale.event.IEvent;
 import com.ziggfreed.common.track.TrackChange;
+import com.ziggfreed.common.track.TrackEpoch;
 import com.ziggfreed.common.track.TrackKey;
 
 /**
@@ -35,11 +36,23 @@ public final class ZigTrackChangedEvent implements IEvent<Void> {
     private final String source;
     private final boolean startedEmpty;
     private final double asked;
+    private final long epoch;
 
+    /** The event, its fold epoch unsaid ({@link TrackEpoch#UNSETTLED}). */
     public ZigTrackChangedEvent(@Nonnull String subjectKind, @Nonnull String subjectId, @Nullable UUID playerId,
             @Nonnull String namespace, @Nonnull String trackId, @Nonnull String run, long valueBefore, long valueAfter,
             int levelBefore, int levelAfter, int bestBefore, int bestAfter, int prestigeBefore, int prestigeAfter,
             int claims, @Nonnull String source, boolean startedEmpty, double asked) {
+        this(subjectKind, subjectId, playerId, namespace, trackId, run, valueBefore, valueAfter, levelBefore,
+                levelAfter, bestBefore, bestAfter, prestigeBefore, prestigeAfter, claims, source, startedEmpty, asked,
+                TrackEpoch.UNSETTLED);
+    }
+
+    /** The event, made by a write that read its track under the fold epoch {@code epoch} ({@link #epoch()}). */
+    public ZigTrackChangedEvent(@Nonnull String subjectKind, @Nonnull String subjectId, @Nullable UUID playerId,
+            @Nonnull String namespace, @Nonnull String trackId, @Nonnull String run, long valueBefore, long valueAfter,
+            int levelBefore, int levelAfter, int bestBefore, int bestAfter, int prestigeBefore, int prestigeAfter,
+            int claims, @Nonnull String source, boolean startedEmpty, double asked, long epoch) {
         this.subjectKind = subjectKind;
         this.subjectId = subjectId;
         this.playerId = playerId;
@@ -58,6 +71,7 @@ public final class ZigTrackChangedEvent implements IEvent<Void> {
         this.source = source;
         this.startedEmpty = startedEmpty;
         this.asked = asked;
+        this.epoch = epoch;
     }
 
     /** The event for {@code change}, saying nothing of what was asked. */
@@ -69,11 +83,20 @@ public final class ZigTrackChangedEvent implements IEvent<Void> {
     /** The event for {@code change}, made by a write that asked for {@code asked} ({@link #asked()}). */
     @Nonnull
     public static ZigTrackChangedEvent of(@Nonnull TrackChange change, double asked) {
+        return of(change, asked, TrackEpoch.UNSETTLED);
+    }
+
+    /**
+     * The event for {@code change}, made by a write that asked for {@code asked} and read its track under the fold
+     * epoch {@code epoch} ({@link #epoch()}).
+     */
+    @Nonnull
+    public static ZigTrackChangedEvent of(@Nonnull TrackChange change, double asked, long epoch) {
         TrackKey key = change.key();
         return new ZigTrackChangedEvent(key.subject().kind(), key.subject().id(), key.playerId(), key.namespace(),
                 key.track(), key.run(), change.before().value(), change.after().value(), change.levelBefore(),
                 change.levelAfter(), change.bestBefore(), change.bestAfter(), change.before().prestige(),
-                change.after().prestige(), change.claims(), change.source(), change.before().isEmpty(), asked);
+                change.after().prestige(), change.claims(), change.source(), change.before().isEmpty(), asked, epoch);
     }
 
     /** The kind of subject that climbs ({@code player} today). */
@@ -174,5 +197,15 @@ public final class ZigTrackChangedEvent implements IEvent<Void> {
      */
     public double asked() {
         return asked;
+    }
+
+    /**
+     * The fold epoch the write read its track under ({@link TrackEpoch}, the same snapshot as the track's live state),
+     * after every consumer's catch-up ran at it ({@code TrackCatchUps}); {@link TrackEpoch#UNSETTLED} when a fold was
+     * still landing, folds kept moving it past every round of catch-ups, or the firer did not say. A consumer keeping a copy of a climb writes it from this move only when it
+     * caught the player up at this epoch.
+     */
+    public long epoch() {
+        return epoch;
     }
 }

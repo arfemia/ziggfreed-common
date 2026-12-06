@@ -1,0 +1,11 @@
+{
+  "$Comment": "The library's sample fusion, switched off, for a server running the library alone: with no mod naming abilities of its own, a fusion's parts are the game's own interactions, so this one fuses the sword's charged dashing stab with its spinning stab, the spin 450 ms after the press. Turn it on in mods/ziggfreedcommon/fusions.json with { \"Zc_Fusion_Example\": { \"Enabled\": true } } and turn on the sample track (Zc_Track_Example, which prestiges): each prestige of it opens a fusion slot, and an item whose chain names { \"Type\": \"ZigFusion\", \"Slot\": 1 } casts what that slot holds. The fused cast waits at least Cooldown.Ms, since the game's interactions keep no cooldown of their own.",
+  "Enabled": false,
+  "Text": { "TitleKey": "ziggfreedcommon.fusion.example.name", "FlavorKey": "ziggfreedcommon.fusion.example.desc" },
+  "Icon": "Weapon_Sword_Iron",
+  "Order": 1000,
+  "Parts": [ "Sword_Stab_Dash_Charged", "Sword_Spin_Left_Stab" ],
+  "GapMs": 450,
+  "Cooldown": { "Ms": 8000 },
+  "Requires": { "Factors": [ { "Factor": "ziggfreedcommon:track_prestige", "Param": "Zc_Track_Example", "Min": 1 } ] }
+}

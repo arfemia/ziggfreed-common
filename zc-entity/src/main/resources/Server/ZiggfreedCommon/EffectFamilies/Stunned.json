@@ -1,9 +1,13 @@
 {
-  "$Comment": "Stuns.",
+  "$Comment": "Stuns. Their kind of control is Stun, the name a boss's rules use for them. Whoever carries one takes EffectTakenSeconds_Stunned seconds off it as it lands, beside the Control family's percent off, the two together never past 80% of its length.",
+  "Control": "Stun",
   "Effects": [
     "Stun",
     "Bomb_Explode_Stun",
     "Hazard_Electric_Stun",
     "Hit_Interrupt_Stunned"
-  ]
+  ],
+  "Duration": {
+    "CutSecondsBy": "EffectTakenSeconds_Stunned"
+  }
 }

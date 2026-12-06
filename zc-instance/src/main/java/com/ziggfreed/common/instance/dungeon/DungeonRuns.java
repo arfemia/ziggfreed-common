@@ -31,9 +31,13 @@ import com.ziggfreed.common.codec.Vec3;
 import com.ziggfreed.common.encounter.event.EncounterDefeatedEvent;
 import com.ziggfreed.common.encounter.event.EncounterWaveClearedEvent;
 import com.ziggfreed.common.encounter.payout.EncounterClaims;
+import com.ziggfreed.common.encounter.seam.RunScale;
 import com.ziggfreed.common.encounter.seam.RunTag;
 import com.ziggfreed.common.encounter.wave.WaveRules;
 import com.ziggfreed.common.i18n.Msg;
+import com.ziggfreed.common.instance.dungeon.gen.GeneratedRuns;
+import com.ziggfreed.common.instance.dungeon.omen.RunOmens;
+import com.ziggfreed.common.instance.dungeon.room.RunLogic;
 import com.ziggfreed.common.instance.metadata.InstanceRoundCompletedEvent;
 import com.ziggfreed.common.instance.metadata.InstanceRoundStartedEvent;
 import com.ziggfreed.common.instance.metadata.InstanceRounds;
@@ -101,10 +105,24 @@ import com.ziggfreed.common.util.SafeLog;
  * {@code dungeon:<id>} and lets a payout name the run.
  *
  * <p><b>The room kit.</b> A trigger volume's {@code ZigCheckpoint} and {@code ZigRunMilestone} effects
- * ({@code dungeon/kit/}) find the run they act for through {@link #liveRun}. A milestone counts once per run for each
- * id and placement ({@link #milestone}) and raises {@link DungeonMilestoneEvent}; a member's death counts through
- * {@link #died} ({@link RunDeaths}). A clear's results screen lists the run's deaths, and its rooms, puzzles and
- * secrets when it counted any. The run's checkpoint ({@link RunCheckpoints}) goes however the run ends.
+ * ({@code dungeon/kit/}) find the run they act for through {@link #liveRun}, which answers from the run's first arrival
+ * until its party leaves (its area frees), through and after a clear (R1000), so a party may still go back for a
+ * skill-locked secret or a treasure room once the last boss has fallen. A milestone counts once per run for each id
+ * and placement ({@link #milestone}) and raises {@link DungeonMilestoneEvent}, after the run ended too; a member's
+ * death counts through {@link #died} ({@link RunDeaths}) while it is going. A clear's results screen lists the run's
+ * deaths, and its rooms, puzzles and secrets when it counted any, as they stood at the clear, and its par when it beat
+ * one. A clear raises two milestones of its own for its winners, on the world thread after its payout:
+ * {@code Clear_Flawless} when no member died, {@code Clear_Under_Par} when it beat its dungeon's
+ * {@code Complete.ParSeconds} (an arrival's goal line names that par). The run's checkpoint
+ * ({@link RunCheckpoints}) answers until its party leaves, and goes when its area frees; a generated run's room logic
+ * ({@code room/RunLogic}) lasts as long and is removed then ({@link AreaMembers}).
+ *
+ * <p><b>Its seed and omens.</b> A run takes its seed at its start: a generated run's layout seed, else the one
+ * {@link RunSeeds} gives (the day's for a dungeon with {@code Seed.Daily}), and its tier's omens for the week
+ * ({@code omen/RunOmens#draw}, the same for every run of that tier that week), kept on the run. An arrival's goal line names them; while any member stands in the
+ * area, its omens' player effects are renewed once a second on each of them, and taken off a member who leaves; its
+ * creatures' effects go on as each comes into being ({@code omen/OmenMobs}), and the omen factor reads them through
+ * {@link #omensAt}.
  *
  * <p><b>Threads and locks.</b> {@link AreaMembers} calls {@link #arrived}, {@link #left} and {@link #freed}
  * under its own lock and {@link #tick} after it, on its 1 Hz ticker thread; a boss defeat, the run-tag question
@@ -154,11 +172,11 @@ public final class DungeonRuns {
                          boolean failOnWipe, @Nonnull Set<String> bosses, boolean allBosses,
                          @Nullable DungeonObjective objective, long surviveMs, @Nullable String lootable,
                          @Nullable DiminishSpec diminish, boolean inChest, @Nullable String chestKey,
-                         @Nullable Endless endless) {
+                         @Nullable Endless endless, long parMs) {
 
         /** A dungeon no longer loaded: no limit, no clear, no reward, nothing to tell an arrival. */
         static final Knobs BARE = new Knobs("", null, null, 0L, false, Set.of(), false, null, 0L, null, null, false,
-                null, null);
+                null, null, 0L);
 
         /** Whether anything can clear the run: never an endless one, which ends only by a wipe, the limit or leaving. */
         boolean canClear() {
@@ -226,8 +244,17 @@ public final class DungeonRuns {
         final Map<String, Integer> milestones = new HashMap<>();
         /** Every milestone id and placement that has fired in the run, lower-cased, so each fires once. */
         final Set<String> reached = new HashSet<>();
+        /** The run's seed: a generated run's layout seed, else the one {@link RunSeeds} gave it at its start. */
+        final long seed;
+        /** Whether the seed is the dungeon's daily one ({@code Seed.Daily}). */
+        final boolean daily;
+        /** The omens the run drew at its start ({@link RunOmens#draw}), by id as their files name them. */
+        final List<String> omens;
+        /** Whether any of its omens holds effects on its players, renewed on the ticker. */
+        final boolean holdsPlayers;
 
-        Run(CopyKey area, World world, String dungeon, Knobs knobs, long startedAtMs) {
+        Run(CopyKey area, World world, String dungeon, Knobs knobs, long startedAtMs, long seed, boolean daily,
+                List<String> omens) {
             this.area = area;
             this.world = world;
             this.worldId = world.getWorldConfig().getUuid();
@@ -235,6 +262,10 @@ public final class DungeonRuns {
             this.knobs = knobs;
             this.startedAtMs = startedAtMs;
             this.layout = AreaLayout.ofCopy(world);
+            this.seed = seed;
+            this.daily = daily;
+            this.omens = List.copyOf(omens);
+            this.holdsPlayers = RunOmens.holdsPlayers(this.omens);
         }
 
         boolean objectiveOpen() {
@@ -249,8 +280,8 @@ public final class DungeonRuns {
         /** What a player arriving in the run is told to do there ({@link DungeonGoals}). */
         DungeonGoals.Goal goal() {
             return new DungeonGoals.Goal(dungeon, knobs.nameKey, knobs.goalKey, knobs.bosses.size(), knobs.allBosses,
-                    knobs.objective != null, knobs.surviveMs / 1000L, knobs.limitMs / 1000L, knobs.failOnWipe,
-                    knobs.endless != null);
+                    knobs.objective != null, knobs.surviveMs / 1000L, knobs.limitMs / 1000L, knobs.parMs / 1000L,
+                    knobs.failOnWipe, knobs.endless != null, omens, daily);
         }
 
         /** Whether {@code at} in world {@code worldUuid} stands in this run's area. */
@@ -264,9 +295,10 @@ public final class DungeonRuns {
     }
 
     /**
-     * A run still going, as the room kit's trigger-volume effects see it ({@code dungeon/kit/}): its area, which run it
-     * is, its dungeon and {@code Difficulty} label (empty for normal), and every member in the area when it was asked,
-     * in the order they came in. A snapshot: the run may end, and members come and go, after it is taken.
+     * A run its party still holds, going or ended (R1000), as the room kit's trigger-volume effects see it
+     * ({@code dungeon/kit/}): its area, which run it is, its dungeon and {@code Difficulty} label (empty for normal),
+     * and every member in the area when it was asked, in the order they came in. A snapshot: the run may end, its party
+     * leave, and members come and go, after it is taken.
      */
     public record LiveRun(@Nonnull CopyKey area, @Nonnull UUID runId, @Nonnull String dungeonId,
                           @Nonnull String difficulty, @Nonnull List<UUID> members) {
@@ -309,8 +341,10 @@ public final class DungeonRuns {
         synchronized (this) {
             Run run = runs.get(area);
             if (run != null && run.world != world) {
-                // A run still filed under this name belongs to an older copy that closed with it unsettled.
+                // A run still filed under this name belongs to an older copy that closed with it unsettled: its
+                // checkpoint and its room logic go with it, as when an area frees.
                 runs.remove(area);
+                letGo(run);
                 if (!run.ended) {
                     end(run, Ending.ALL_LEFT, nowMs, null);
                 }
@@ -345,6 +379,7 @@ public final class DungeonRuns {
                 run.members.countAll(named);
                 queueStart(run, named);
                 queueGoal(run, player);
+                queueStandingOmens(run);
                 line = startLine(run, player, named.size());
             }
         }
@@ -360,7 +395,9 @@ public final class DungeonRuns {
                         : "; it has no time limit")
                 + "; " + clearWords(run.knobs)
                 + (run.knobs.failOnWipe && run.knobs.endless == null ? "; a wipe fails it" : "")
-                + (run.knobs.lootable == null ? "" : "; a clear pays " + run.knobs.lootable);
+                + (run.knobs.lootable == null ? "" : "; a clear pays " + run.knobs.lootable)
+                + "; seed " + run.seed + (run.daily ? " (the day's)" : "")
+                + (run.omens.isEmpty() ? "" : "; omens " + run.omens);
     }
 
     /**
@@ -372,6 +409,22 @@ public final class DungeonRuns {
         InstanceRoundStartedEvent event = new InstanceRoundStartedEvent(
                 metadata(run, run.members.participantCount(), 0L, null), named);
         outbox.add(new Fire(run.world, () -> InstanceRounds.fireStarted(event)));
+    }
+
+    /**
+     * Queue, at a pasted run's start, its omens' creature effects on the creatures its prefab brought before anyone
+     * arrived ({@code omen/RunOmens#putOnStanding}), once, on the copy's world thread. A generated run's creatures all
+     * come later with its room logic, and get theirs as they come. Under this list's lock.
+     */
+    private void queueStandingOmens(@Nonnull Run run) {
+        if (run.layout.generated() || !RunOmens.holdsMobs(run.omens)) {
+            return;
+        }
+        World world = run.world;
+        AreaLayout layout = run.layout;
+        int index = run.area.area();
+        List<String> omens = run.omens;
+        outbox.add(new Fire(world, () -> RunOmens.putOnStanding(world, (x, z) -> layout.inCell(index, x, z), omens)));
     }
 
     /** Queue the line telling {@code player}, just come into {@code run}, what to do there. Under this list's lock. */
@@ -389,6 +442,15 @@ public final class DungeonRuns {
     }
 
     /**
+     * Is {@code runId} the run {@code area} still holds, going or ended (its party has not all left)? A checkpoint
+     * answers while it is ({@link RunCheckpoints#respawnAt}); the area's next run is another run.
+     */
+    synchronized boolean held(@Nonnull CopyKey area, @Nonnull UUID runId) {
+        Run run = runs.get(area);
+        return run != null && run.runId.equals(runId);
+    }
+
+    /**
      * {@code player} left {@code area}; they stay a participant of its run. In an endless run still going their part
      * ends here: what they banked is paid now (queued, as every payout is), and nothing more banks for them, even
      * should they come back. Under AreaMembers' lock, which calls {@link #freed} next when nobody is left in the area
@@ -398,6 +460,11 @@ public final class DungeonRuns {
         Run run = runs.get(area);
         if (run != null) {
             run.members.leave(player);
+            if (run.holdsPlayers) {
+                // Its omens' effects come off as they go; each wears off on its own besides, never renewed again.
+                List<String> omens = run.omens;
+                outbox.add(new Fire(run.world, () -> RunOmens.takeOff(player, omens)));
+            }
             if (run.knobs.endless != null && !run.ended) {
                 Bank bank = run.banks.computeIfAbsent(player, k -> new Bank());
                 if (!bank.paid) {
@@ -409,14 +476,33 @@ public final class DungeonRuns {
     }
 
     /**
-     * {@code area} is free: every member has left it, and nobody is on the way. Its run is forgotten, and one
-     * still going fails. Under AreaMembers' lock; the end moment is queued, never fired here.
+     * {@code area} is free: every member has left it, and nobody is on the way. Its run is forgotten, its checkpoint
+     * let go, and one still going fails. Under AreaMembers' lock, which removes a generated run's room logic next;
+     * the end moment is queued, never fired here.
      */
     synchronized void freed(@Nonnull CopyKey area, long nowMs) {
         Run run = runs.remove(area);
-        if (run != null && !run.ended) {
+        if (run == null) {
+            return;
+        }
+        RunCheckpoints.shared().clear(run.area, run.runId);
+        if (!run.ended) {
             run.members.clearPresent();
             end(run, Ending.ALL_LEFT, nowMs, null);
+        }
+    }
+
+    /**
+     * A run its area no longer holds (an older copy's, met under the same name): its checkpoint let go, and its room
+     * logic closed and removed on its copy's thread (forgotten there, the copy having closed). Under this list's lock;
+     * the removal is queued.
+     */
+    private void letGo(@Nonnull Run run) {
+        RunCheckpoints.shared().clear(run.area, run.runId);
+        RunLogic logic = GeneratedRuns.logicOf(run.world, run.area.area());
+        if (logic != null && logic.close()) {
+            World world = run.world;
+            outbox.add(new Fire(world, () -> logic.remove(world)));
         }
     }
 
@@ -433,6 +519,13 @@ public final class DungeonRuns {
             List<Run> wipeChecks = new ArrayList<>();
             synchronized (this) {
                 for (Run run : runs.values()) {
+                    if (run.holdsPlayers && run.members.anyPresent()) {
+                        // Held for as long as the party stands in the run, after a clear too (R1000).
+                        World world = run.world;
+                        List<UUID> present = run.members.present();
+                        List<String> omens = run.omens;
+                        outbox.add(new Fire(world, () -> RunOmens.holdOn(world, present, omens)));
+                    }
                     if (run.ended) {
                         continue;
                     }
@@ -652,6 +745,52 @@ public final class DungeonRuns {
         return run == null || run.ended || run.knobs.endless == null ? null : run.knobs.endless.rules();
     }
 
+    /**
+     * The seam zc-encounter asks once per fight: the step of the tier whose run holds the spot {@code at} in world
+     * {@code worldUuid} ({@code Tier.Health} and {@code Tier.Damage} of the run's dungeon as loaded now), so a tier's
+     * boss and the creatures its fight raises are that much tougher; null for a fight in no run, or a tier with no step.
+     * Quick, and under this list's leaf lock only.
+     */
+    @Nullable
+    public RunScale scaleAt(@Nullable UUID worldUuid, @Nonnull Vector3d at) {
+        String dungeonId;
+        synchronized (this) {
+            Run run = runAt(worldUuid, at);
+            dungeonId = run == null ? null : run.dungeon;
+        }
+        if (dungeonId == null) {
+            return null;
+        }
+        DungeonAsset dungeon = DungeonConfig.getInstance().resolve(dungeonId.toLowerCase(Locale.ROOT));
+        if (dungeon == null) {
+            return null;
+        }
+        RunScale scale = new RunScale(dungeon.tierHealth(), dungeon.tierDamage());
+        return scale.none() ? null : scale;
+    }
+
+    /**
+     * The seam zc-encounter asks once per fight, beside {@link #scaleAt}: the {@code Difficulty} label of the run
+     * holding the spot {@code at} in world {@code worldUuid}, as the run read it at its start (the round's mode and the
+     * clear's Claim carry the same), so a boss fought there pays and counts its daily Claims under its tier; null for a
+     * fight in no run, or a run of normal difficulty (an empty label). Quick, and under this list's leaf lock only.
+     */
+    @Nullable
+    public synchronized String difficultyAt(@Nullable UUID worldUuid, @Nonnull Vector3d at) {
+        Run run = runAt(worldUuid, at);
+        return run == null || run.knobs.mode.isEmpty() ? null : run.knobs.mode;
+    }
+
+    /**
+     * How many players the run of {@code area} counts: every participant a start has named so far (the first arriver,
+     * those on the way with them and every later arrival), at least 1; 1 for an area with no run. Room logic sizes a
+     * room's foes by it as the room is placed.
+     */
+    public synchronized int partySize(@Nonnull CopyKey area) {
+        Run run = runs.get(area);
+        return run == null ? 1 : Math.max(1, run.members.participantCount());
+    }
+
     /** Whether dungeon {@code dungeonId} is an endless wave run as loaded now. */
     public static boolean isEndless(@Nullable String dungeonId) {
         if (dungeonId == null || dungeonId.isBlank()) {
@@ -730,7 +869,7 @@ public final class DungeonRuns {
 
     /**
      * What a run's tag source names as its players read it: a dungeon's name ({@code Text.NameKey}, else its id)
-     * for {@code dungeon:<id>}, else the source as written. Boss Fights names a fight's dungeon through it.
+     * for {@code dungeon:<id>}, else the source as written. A room's reward chest names its run through it.
      */
     @Nonnull
     public static Message nameOfSource(@Nonnull String source) {
@@ -742,15 +881,6 @@ public final class DungeonRuns {
         DungeonAsset dungeon = id.isBlank() ? null : DungeonConfig.getInstance().resolve(id);
         return DungeonResults.nameOf(dungeon == null || dungeon.getId() == null ? id : dungeon.getId(),
                 dungeon == null ? null : dungeon.nameKey());
-    }
-
-    /**
-     * A fight's name with the run it was fought in, as Boss Fights' tab reads it ({@code records.fight}, the fight
-     * then the dungeon's name): a translation with nested params, so it goes on a {@code TextSpans} sink.
-     */
-    @Nonnull
-    public static Message fightIn(@Nonnull Message fight, @Nonnull String source) {
-        return Msg.key(DungeonResults.PREFIX + "records.fight", fight, nameOfSource(source));
     }
 
     // ==================== an objective's moments (the player's world thread) ====================
@@ -810,9 +940,11 @@ public final class DungeonRuns {
 
     /**
      * The run a trigger volume of the room kit acts for: with {@code player} (the one who stepped in), the run of the
-     * area they stand in; with none (a signal, a mob), the run of the area holding the spot {@code at}. Null when that
-     * run is over, belongs to a world other than {@code worldUuid}, or there is none, as for a player in no area (an
-     * admin who came in on their own). AreaMembers is asked before this list's lock is taken.
+     * area they stand in; with none (a signal, a mob), the run of the area holding the spot {@code at}. It answers
+     * until the run's party leaves (its area frees), after a clear, a wipe or its time limit too (R1000), so a room's
+     * checkpoint and milestones keep working for a party still inside. Null when that run's area has freed, it belongs
+     * to a world other than {@code worldUuid}, or there is none, as for a player in no area (an admin who came in on
+     * their own). AreaMembers is asked before this list's lock is taken.
      */
     @Nullable
     public LiveRun liveRun(@Nullable UUID player, @Nullable UUID worldUuid, @Nullable Vector3d at) {
@@ -821,23 +953,63 @@ public final class DungeonRuns {
         }
         CopyKey area = player == null ? null : AreaMembers.shared().presentArea(player);
         synchronized (this) {
-            Run run = player != null ? (area == null ? null : runs.get(area))
-                    : (at == null ? null : runAt(worldUuid, at));
-            if (run == null || run.ended || !worldUuid.equals(run.worldId)) {
-                return null;
-            }
-            return new LiveRun(run.area, run.runId, run.dungeon, run.knobs.mode, run.members.present());
+            Run run = heldRun(player, area, worldUuid, at);
+            return run == null ? null
+                    : new LiveRun(run.area, run.runId, run.dungeon, run.knobs.mode, run.members.present());
         }
+    }
+
+    /**
+     * The omens of the run {@link #liveRun} would answer for the same question (by their ids, as their files name them),
+     * empty for a run that drew none; null when that question finds no run. The omen factor and the omens' creature
+     * effects read it ({@code omen/RunOmens}). AreaMembers is asked before this list's lock is taken.
+     */
+    @Nullable
+    public List<String> omensAt(@Nullable UUID player, @Nullable UUID worldUuid, @Nullable Vector3d at) {
+        if (worldUuid == null) {
+            return null;
+        }
+        CopyKey area = player == null ? null : AreaMembers.shared().presentArea(player);
+        synchronized (this) {
+            Run run = heldRun(player, area, worldUuid, at);
+            return run == null ? null : run.omens;
+        }
+    }
+
+    /**
+     * The run {@code player} stands in (their {@code area}), else with no player the run of the area holding {@code at};
+     * null when there is none or it belongs to another world than {@code worldUuid}. Under this list's lock.
+     */
+    @Nullable
+    private Run heldRun(@Nullable UUID player, @Nullable CopyKey area, @Nonnull UUID worldUuid,
+            @Nullable Vector3d at) {
+        Run run = player != null ? (area == null ? null : runs.get(area)) : (at == null ? null : runAt(worldUuid, at));
+        return run == null || !worldUuid.equals(run.worldId) ? null : run;
     }
 
     /**
      * {@code run} reached milestone {@code milestoneId} (matched without regard to case) at {@code placement}, stepped
      * in by {@code player} (null for a volume that fired with no player): counted once per run for each id and
-     * placement, it raises {@link DungeonMilestoneEvent} on this thread once this list's lock is let go. True when it
-     * counted now; false for one the run already counted, a blank id, or a run that is over or no longer its area's.
+     * placement, it raises {@link DungeonMilestoneEvent} on this thread once this list's lock is let go. That holds
+     * until the run's party leaves, after the run ended too (R1000: a skill lock opened after the last boss still pays
+     * its XP from the event); one reached after the end is left out of the run's tally, so the results already shown
+     * stay as they were. True when it counted now; false for one the run already counted, a blank id, or a run whose
+     * area has freed or holds another run. The event names every member present; the
+     * {@link #milestone(LiveRun, String, String, UUID, boolean)} form can name the player alone.
      */
     public boolean milestone(@Nonnull LiveRun run, @Nonnull String milestoneId, @Nonnull String placement,
             @Nullable UUID player) {
+        return milestone(run, milestoneId, placement, player, false);
+    }
+
+    /**
+     * {@link #milestone(LiveRun, String, String, UUID)}, crediting {@code player} alone when {@code playerOnly}: the
+     * event then names them as its only member ({@link DungeonMilestoneEvent#members()}), so stats and a
+     * {@code DUNGEON_MILESTONE} step count it for them only, and with no player it names nobody, crediting nobody.
+     * The run's own tally counts it either way.
+     */
+    public boolean milestone(@Nonnull LiveRun run, @Nonnull String milestoneId, @Nonnull String placement,
+            @Nullable UUID player, boolean playerOnly) {
         String id = milestoneId.trim();
         if (id.isEmpty()) {
             return false;
@@ -846,17 +1018,41 @@ public final class DungeonRuns {
         DungeonMilestoneEvent event;
         synchronized (this) {
             Run live = runs.get(run.area());
-            if (live == null || live.ended || !live.runId.equals(run.runId())
+            if (live == null || !live.runId.equals(run.runId())
                     || !live.reached.add(folded + '\n' + placement.trim().toLowerCase(Locale.ROOT))) {
                 return false;
             }
-            live.milestones.merge(folded, 1, Integer::sum);
+            if (!live.ended) {
+                // The tally a clear's results read; the results already built carry their own copy of it.
+                live.milestones.merge(folded, 1, Integer::sum);
+            }
+            List<UUID> members = !playerOnly ? live.members.present()
+                    : player == null ? List.of() : List.of(player);
             event = new DungeonMilestoneEvent(live.dungeon, live.knobs.mode, live.runId.toString(), id, player,
-                    live.members.present());
+                    members);
         }
         DungeonMilestoneEvent.fire(event);
         SafeLog.fine(LOG + "the run " + run.runId() + " reached " + id + " at " + placement);
         return true;
+    }
+
+    /**
+     * Whether {@code run} takes {@code what} at {@code placement} now: true the first time the run asks, false every
+     * time after, for a blank {@code what}, or once the run's area has freed or holds another run. The room kit's
+     * once-per-run gate for an effect that pays (a room's reward chest), kept beside the run's milestones until its
+     * party leaves (R1000), but raising no event and never counted in its tally.
+     */
+    public boolean once(@Nonnull LiveRun run, @Nonnull String what, @Nonnull String placement) {
+        String id = what.trim();
+        if (id.isEmpty()) {
+            return false;
+        }
+        synchronized (this) {
+            Run live = runs.get(run.area());
+            // A leading line break keeps these apart from every milestone's key, whose id is trimmed.
+            return live != null && live.runId.equals(run.runId()) && live.reached.add('\n'
+                    + id.toLowerCase(Locale.ROOT) + '\n' + placement.trim().toLowerCase(Locale.ROOT));
+        }
     }
 
     /**
@@ -884,7 +1080,13 @@ public final class DungeonRuns {
             @Nullable DungeonAsset dungeon, long nowMs) {
         String preset = dungeon != null && dungeon.getId() != null && !dungeon.getId().isBlank()
                 ? dungeon.getId().trim() : dungeonId == null ? area.world() : dungeonId;
-        return new Run(area, world, preset, dungeon == null ? Knobs.BARE : knobsOf(dungeon), nowMs);
+        // A generated run's layout seed is the run's seed; its omens are its tier's for the week (R1006).
+        Long laidOut = GeneratedRuns.seedOf(world, area.area());
+        long seed = laidOut != null ? laidOut : RunSeeds.seedFor(dungeon, nowMs);
+        List<String> omens = dungeon == null ? List.of() : RunOmens.draw(dungeon, nowMs);
+        // Only a generated daily lays out the day's shared rooms; a pasted one says nothing about it (the audit warns).
+        return new Run(area, world, preset, dungeon == null ? Knobs.BARE : knobsOf(dungeon), nowMs, seed,
+                dungeon != null && dungeon.seedDaily() && dungeon.generated(), omens);
     }
 
     /**
@@ -903,11 +1105,12 @@ public final class DungeonRuns {
         }
         Integer limit = dungeon.timeLimitSeconds();
         Integer survive = endless == null ? dungeon.surviveTimerSeconds() : null;
+        Integer par = endless == null ? dungeon.completeParSeconds() : null;
         return new Knobs(dungeon.difficulty(), dungeon.nameKey(), dungeon.goalKey(),
                 limit == null ? 0L : limit * 1000L, endless != null || dungeon.failOnWipe(), Set.copyOf(bosses),
                 dungeon.completeAllBosses(), endless == null ? dungeon.completeObjective() : null,
                 survive == null ? 0L : survive * 1000L, dungeon.rewardsLootable(), dungeon.rewardsDiminish(),
-                dungeon.rewardsInChest(), dungeon.chestKey(), endless);
+                dungeon.rewardsInChest(), dungeon.chestKey(), endless, par == null ? 0L : par * 1000L);
     }
 
     /** {@code dungeon}'s endless knobs, or null when it is no endless run (or names no band, so nothing rises). */
@@ -981,8 +1184,7 @@ public final class DungeonRuns {
      * still in the area why. {@code why} names what cleared it, for the log.
      */
     private void end(@Nonnull Run run, @Nonnull Ending ending, long nowMs, @Nullable String why) {
-        // However it ends, its checkpoint is let go; one it still holds answers nothing once the run is over.
-        RunCheckpoints.shared().clear(run.area, run.runId);
+        // Its checkpoint and a generated run's room logic outlast the end: both go when its area frees (R1000).
         if (run.knobs.endless != null) {
             endEndless(run, ending, nowMs);
             return;
@@ -990,7 +1192,8 @@ public final class DungeonRuns {
         run.ended = true;
         noteObjectives();
         boolean cleared = ending == Ending.CLEARED;
-        long seconds = Math.max(0L, nowMs - run.startedAtMs) / 1000L;
+        long elapsedMs = nowMs - run.startedAtMs;
+        long seconds = Math.max(0L, elapsedMs) / 1000L;
         List<UUID> participants = run.members.participants();
         List<UUID> winners = run.members.winners(cleared);
         InstanceRoundCompletedEvent event = new InstanceRoundCompletedEvent(
@@ -1002,11 +1205,13 @@ public final class DungeonRuns {
             for (Map.Entry<UUID, Double> entry : run.damage.entrySet()) {
                 dealt.put(entry.getKey(), Math.round(entry.getValue()));
             }
+            boolean underPar = underPar(run.knobs, elapsedMs);
             DungeonResults.Clear clear = new DungeonResults.Clear(run.dungeon, run.runId.toString(), run.knobs.mode,
                     run.knobs.nameKey, run.knobs.lootable, run.knobs.diminish, seconds, winners, Map.copyOf(dealt),
                     run.bossesDefeated, run.knobs.inChest ? run.clearedBy : null, run.knobs.chestKey, run.deaths,
-                    Map.copyOf(run.milestones));
+                    Map.copyOf(run.milestones), run.knobs.parMs / 1000L, underPar);
             outbox.add(new Fire(run.world, () -> DungeonResults.cleared(clear)));
+            queueClearMilestones(run, winners, underPar);
         } else if (ending.lineKey != null && run.members.anyPresent()) {
             DungeonResults.Failure failure = new DungeonResults.Failure(run.dungeon, run.knobs.nameKey,
                     ending.lineKey, run.members.present());
@@ -1018,7 +1223,42 @@ public final class DungeonRuns {
     }
 
     /**
-     * End endless {@code run} (under this list's lock; {@link #end} has let its checkpoint go): however it ends
+     * Whether a run of {@code knobs} that cleared {@code elapsedMs} after its first arrival beat its par: its dungeon
+     * writes {@code Complete.ParSeconds} and the run took less. The one reading, so the {@code Clear_Under_Par}
+     * milestone and the under-par line a clear shows can never disagree.
+     */
+    private static boolean underPar(@Nonnull Knobs knobs, long elapsedMs) {
+        return knobs.parMs > 0L && elapsedMs < knobs.parMs;
+    }
+
+    /**
+     * Queue the milestones a clear reaches by itself, raised for its {@code winners} on the copy's world thread after
+     * its payout and results: {@link DungeonMilestoneEvent#CLEAR_FLAWLESS} when no member died in the area during the
+     * run, and {@link DungeonMilestoneEvent#CLEAR_UNDER_PAR} when it beat its par ({@code underPar}, {@link #underPar}).
+     * A run clears once, so each fires once; neither joins the run's tally, since its results already show its deaths
+     * and its time. Under this list's lock.
+     */
+    private void queueClearMilestones(@Nonnull Run run, @Nonnull List<UUID> winners, boolean underPar) {
+        List<String> reached = new ArrayList<>(2);
+        if (run.deaths == 0) {
+            reached.add(DungeonMilestoneEvent.CLEAR_FLAWLESS);
+        }
+        if (underPar) {
+            reached.add(DungeonMilestoneEvent.CLEAR_UNDER_PAR);
+        }
+        for (String id : reached) {
+            DungeonMilestoneEvent event = new DungeonMilestoneEvent(run.dungeon, run.knobs.mode, run.runId.toString(),
+                    id, null, winners);
+            outbox.add(new Fire(run.world, () -> DungeonMilestoneEvent.fire(event)));
+        }
+        if (!reached.isEmpty()) {
+            SafeLog.info(LOG + "the run " + run.runId + " in " + run.where() + " reached " + String.join(", ", reached)
+                    + " at its clear, for " + winners.size() + " member(s)");
+        }
+    }
+
+    /**
+     * End endless {@code run} (under this list's lock; its checkpoint goes when its area frees): however it ends
      * (every member down at once, its time limit, or everyone gone) it is no failure. Each member still in the area
      * whose part has not ended is paid what they banked, from one chest stood where they came in; the round's winners
      * are every participant who banked a wave (those who left before it ended were paid as they went), a win when

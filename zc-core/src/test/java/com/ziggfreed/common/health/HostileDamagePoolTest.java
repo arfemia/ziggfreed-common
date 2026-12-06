@@ -3,6 +3,8 @@ package com.ziggfreed.common.health;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.UUID;
+
 import org.junit.jupiter.api.Test;
 
 /**
@@ -13,6 +15,24 @@ import org.junit.jupiter.api.Test;
 class HostileDamagePoolTest {
 
     private static final double EPSILON = 1.0e-9;
+
+    /**
+     * A heal-given knack is answered only for hostile damage someone else dealt (R1291): a hit the healer dealt himself
+     * stays in the pool and gives his own heal nothing, while another's heal still draws it.
+     */
+    @Test
+    void aHealerDrawsNothingForAHitHeDealtHimself() {
+        UUID healer = UUID.fromString("00000000-0000-0000-0000-0000000000a1");
+        UUID enemy = UUID.fromString("00000000-0000-0000-0000-0000000000b2");
+        HostileDamagePool pool = new HostileDamagePool();
+        pool.add(30.0, 0L, healer);
+        pool.add(10.0, 50L, enemy);
+
+        assertEquals(10.0, pool.draw(50.0, 100L, healer), EPSILON, "only the enemy's hit answers the healer's heal");
+        assertEquals(30.0, pool.held(100L), EPSILON, "his own hit stays, undrawn");
+        assertEquals(30.0, pool.draw(50.0, 200L, enemy), EPSILON, "another's heal still draws it");
+        assertTrue(pool.isEmpty(200L));
+    }
 
     @Test
     void aHealDrawsThePoolDownAndNeverPaysPastIt() {

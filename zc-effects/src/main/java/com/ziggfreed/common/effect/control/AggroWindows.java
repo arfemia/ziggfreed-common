@@ -1,10 +1,12 @@
 package com.ziggfreed.common.effect.control;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Predicate;
 
@@ -16,6 +18,7 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Resource;
 import com.hypixel.hytale.component.ResourceType;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.ziggfreed.common.stats.condition.ControlKind;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -36,19 +39,43 @@ public final class AggroWindows implements Resource<EntityStore> {
      * One creature pinned onto a taunter until a time ({@link AggroControl#tauntOne}), kept by the creature's entity
      * index: a creature holds one pin at a time, the newest. Whether the creature took it (its own attitude toward
      * the taunter is hostile or neutral, as an area taunt asks) is recorded by the sweep, and only a pin it took
-     * makes the attitude provider answer hostile, so a friendly creature the holder struck never turns on them.
+     * makes the attitude provider answer hostile, so a friendly creature the holder struck never turns on them. Its
+     * kind of control (a taunt, or a decoy's draw) is what the creature's rules are asked of each sweep: a creature
+     * that comes to shrug it is let go and the pin ends. A forgetting pin ({@link AggroControl#forgetOne}) is the
+     * other way round: for its time the creature ignores the one it names and forgets it every sweep.
      */
     static final class Pin {
 
         @Nonnull private final Ref<EntityStore> creature;
         @Nonnull private final Ref<EntityStore> taunter;
         private final long endsAtNanos;
+        @Nonnull private final ControlKind kind;
+        private final boolean ignores;
         private boolean taken;
 
-        Pin(@Nonnull Ref<EntityStore> creature, @Nonnull Ref<EntityStore> taunter, long endsAtNanos) {
+        Pin(@Nonnull Ref<EntityStore> creature, @Nonnull Ref<EntityStore> taunter, long endsAtNanos,
+                @Nonnull ControlKind kind) {
+            this(creature, taunter, endsAtNanos, kind, false);
+        }
+
+        Pin(@Nonnull Ref<EntityStore> creature, @Nonnull Ref<EntityStore> taunter, long endsAtNanos,
+                @Nonnull ControlKind kind, boolean ignores) {
             this.creature = creature;
             this.taunter = taunter;
             this.endsAtNanos = endsAtNanos;
+            this.kind = kind;
+            this.ignores = ignores;
+        }
+
+        /** Does the creature ignore and forget the one it names, rather than turn on it? */
+        boolean ignores() {
+            return ignores;
+        }
+
+        /** The kind of control the pin is (a taunt, a decoy's draw). */
+        @Nonnull
+        ControlKind kind() {
+            return kind;
         }
 
         @Nonnull
@@ -80,6 +107,12 @@ public final class AggroWindows implements Resource<EntityStore> {
     }
 
     private final Map<Integer, Pin> pins = new LinkedHashMap<>();
+
+    /** Each wearer's worn aggro ignores ({@link AggroIgnoreWatch}), by the wearer's entity index. */
+    private final Map<Integer, List<IgnoreEntry>> ignores = new LinkedHashMap<>();
+
+    /** Each calmed creature's calm, by the creature's entity index: one at a time, the newest. */
+    private final Map<Integer, Calm> calms = new LinkedHashMap<>();
 
     /**
      * True while the sweep asks the other attitude providers what a creature thinks of a taunter without this
@@ -180,6 +213,11 @@ public final class AggroWindows implements Resource<EntityStore> {
         pins.put(pin.creature().getIndex(), pin);
     }
 
+    /** End {@code pin} now (its creature's rules came to shrug it). */
+    void unpin(@Nonnull Pin pin) {
+        pins.remove(pin.creature().getIndex(), pin);
+    }
+
     /** The live pin on {@code creature}, or null. */
     @Nullable
     Pin pinOn(@Nullable Ref<EntityStore> creature) {
@@ -213,12 +251,190 @@ public final class AggroWindows implements Resource<EntityStore> {
         return ended;
     }
 
+    /** Is any aggro ignore or calm open? */
+    boolean hasIgnores() {
+        return !ignores.isEmpty() || !calms.isEmpty();
+    }
+
+    /** Record {@code entry} as worn, replacing one of the same effect on the same wearer. */
+    void wear(@Nonnull IgnoreEntry entry) {
+        List<IgnoreEntry> worn = ignores.computeIfAbsent(entry.wearer().getIndex(), k -> new ArrayList<>());
+        worn.removeIf(old -> old.effectIndex() == entry.effectIndex() || !old.wearer().isValid());
+        worn.add(entry);
+    }
+
+    /** {@code wearer}'s ignore of the effect at {@code effectIndex} came off. */
+    void takeOff(@Nonnull Ref<EntityStore> wearer, int effectIndex) {
+        List<IgnoreEntry> worn = ignores.get(wearer.getIndex());
+        if (worn == null) {
+            return;
+        }
+        worn.removeIf(old -> old.effectIndex() == effectIndex || !old.wearer().isValid());
+        if (worn.isEmpty()) {
+            ignores.remove(wearer.getIndex());
+        }
+    }
+
+    /** {@code wearer}'s live ignores, empty for none (one whose wearer left is dropped). */
+    @Nonnull
+    List<IgnoreEntry> ignoresOf(@Nullable Ref<EntityStore> wearer) {
+        if (wearer == null || ignores.isEmpty()) {
+            return List.of();
+        }
+        List<IgnoreEntry> worn = ignores.get(wearer.getIndex());
+        if (worn == null) {
+            return List.of();
+        }
+        worn.removeIf(old -> !old.wearer().isValid());
+        if (worn.isEmpty()) {
+            ignores.remove(wearer.getIndex());
+            return List.of();
+        }
+        return sameEntity(worn.get(0).wearer(), wearer) ? worn : List.of();
+    }
+
+    /** Every live ignore, wearers gone dropped. */
+    @Nonnull
+    List<IgnoreEntry> liveIgnores() {
+        if (ignores.isEmpty()) {
+            return List.of();
+        }
+        List<IgnoreEntry> live = new ArrayList<>();
+        Iterator<List<IgnoreEntry>> it = ignores.values().iterator();
+        while (it.hasNext()) {
+            List<IgnoreEntry> worn = it.next();
+            worn.removeIf(old -> !old.wearer().isValid());
+            if (worn.isEmpty()) {
+                it.remove();
+            } else {
+                live.addAll(worn);
+            }
+        }
+        return live;
+    }
+
+    /** Calm {@code calm.creature()} toward its owner, replacing any calm it had. */
+    void calm(@Nonnull Calm calm) {
+        calms.put(calm.creature().getIndex(), calm);
+    }
+
+    /** {@code creature}'s calm of the effect at {@code effectIndex} came off. */
+    void uncalm(@Nonnull Ref<EntityStore> creature, int effectIndex) {
+        Calm calm = calms.get(creature.getIndex());
+        if (calm != null && (calm.effectIndex() == effectIndex || !calm.creature().isValid())) {
+            calms.remove(creature.getIndex(), calm);
+        }
+    }
+
+    /** The live calm on {@code creature}, or null. */
+    @Nullable
+    Calm calmOn(@Nullable Ref<EntityStore> creature) {
+        if (creature == null || calms.isEmpty()) {
+            return null;
+        }
+        Calm calm = calms.get(creature.getIndex());
+        return calm != null && sameEntity(calm.creature(), creature) && calm.owner().isValid() ? calm : null;
+    }
+
+    /** Take out every calm {@code owner} put on, answering them (their effects come off). */
+    @Nonnull
+    List<Calm> calmsBy(@Nonnull Ref<EntityStore> owner) {
+        if (calms.isEmpty()) {
+            return List.of();
+        }
+        List<Calm> out = new ArrayList<>();
+        Iterator<Calm> it = calms.values().iterator();
+        while (it.hasNext()) {
+            Calm calm = it.next();
+            if (!calm.creature().isValid() || !calm.owner().isValid()) {
+                it.remove();
+            } else if (sameEntity(calm.owner(), owner)) {
+                it.remove();
+                out.add(calm);
+            }
+        }
+        return out;
+    }
+
+    /**
+     * One worn aggro ignore ({@link AggroIgnores}, the family form): the wearer, the effect it rides, the groups whose
+     * creatures ignore it, whether only unseeing ones do, and until when a strike broke it. The creatures the last sweep
+     * found ignoring it are kept, so the attitude provider answers between sweeps without asking anything.
+     */
+    static final class IgnoreEntry {
+
+        @Nonnull private final Ref<EntityStore> wearer;
+        private final int effectIndex;
+        @Nonnull private final AggroIgnores.Ignore ignore;
+        private long brokenUntilNanos = Long.MIN_VALUE;
+        private final Set<Integer> ignoring = new HashSet<>();
+
+        IgnoreEntry(@Nonnull Ref<EntityStore> wearer, int effectIndex, @Nonnull AggroIgnores.Ignore ignore) {
+            this.wearer = wearer;
+            this.effectIndex = effectIndex;
+            this.ignore = ignore;
+        }
+
+        @Nonnull
+        Ref<EntityStore> wearer() {
+            return wearer;
+        }
+
+        int effectIndex() {
+            return effectIndex;
+        }
+
+        @Nonnull
+        AggroIgnores.Ignore ignore() {
+            return ignore;
+        }
+
+        /** A strike of the wearer's at {@code nowNanos}: broken for its break seconds, or until it comes off. */
+        void struck(long nowNanos) {
+            double seconds = ignore.breakSeconds();
+            brokenUntilNanos = seconds > 0.0 ? nowNanos + (long) (seconds * 1_000_000_000.0) : Long.MAX_VALUE;
+            ignoring.clear();
+        }
+
+        /** Is it broken at {@code nowNanos}? */
+        boolean broken(long nowNanos) {
+            return nowNanos < brokenUntilNanos;
+        }
+
+        /** Start a sweep: who ignores it is found again. */
+        void beginSweep() {
+            ignoring.clear();
+        }
+
+        void ignoredBy(@Nonnull Ref<EntityStore> creature) {
+            ignoring.add(creature.getIndex());
+        }
+
+        /** Did the last sweep find {@code creature} ignoring the wearer? */
+        boolean isIgnoredBy(@Nonnull Ref<EntityStore> creature) {
+            return ignoring.contains(creature.getIndex());
+        }
+    }
+
+    /**
+     * One calmed creature ({@link AggroIgnores}, the owner form): it ignores the one who put the effect on it while it
+     * wears that effect.
+     *
+     * @param creature    the calmed creature
+     * @param owner       the one it ignores
+     * @param effectIndex the effect the calm rides
+     */
+    record Calm(@Nonnull Ref<EntityStore> creature, @Nonnull Ref<EntityStore> owner, int effectIndex) {
+    }
+
     @Nonnull
     @Override
     public Resource<EntityStore> clone() {
         AggroWindows copy = new AggroWindows();
         copy.windows.putAll(windows);
         copy.pins.putAll(pins);
+        ignores.forEach((key, worn) -> copy.ignores.put(key, new ArrayList<>(worn)));
+        copy.calms.putAll(calms);
         return copy;
     }
 }

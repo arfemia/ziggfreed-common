@@ -66,3 +66,34 @@ force.clear.condition.done = {0} follows the moon or the events it names again.
 
 reload.done = Read the calendar owner file again.
 reload.done.off = Read the calendar owner file again: every calendar event is switched off.
+
+# The Calendar owner screen (the Calendar Events form on /zigadmin).
+form.events.title = Calendar Events
+form.events.desc = Which seasonal events run on this server, on which days, and which banners they show. Pick an event to change it.
+form.events.heading.all = Whole calendar
+form.events.all = Calendar runs
+form.events.all.hint = Off switches every event off at once, so nothing seasonal runs. On lets each event follow its own switch below. Your own settings for each event are kept either way.
+form.events.heading.event = Event
+form.events.enabled = Event runs
+form.events.enabled.hint = Off means the event never runs on this server and stays off after a restart. Anything a pack tied to it (quests, spawns, shop shelves, almanac pages) is hidden until you switch it back on. Players keep what they earned.
+form.events.heading.days = Days
+form.events.days.note = Days count in the event's own time zone. An event that works its days out by a rule (Easter, a weekday, every month or every week) ignores Start and End.
+form.events.start = First day
+form.events.start.hint = The first day of the event every year, written month and day such as 10-01. Something that is not a real day is refused. Empty keeps the pack's day.
+form.events.end = Last day
+form.events.end.hint = The last day of the event, which is included, written month and day such as 11-12. A last day before the first runs into the next year. Empty keeps the pack's day.
+form.events.firstyear = First year
+form.events.firstyear.hint = The first year the event runs. Years before it have no run. An event with no first year never runs.
+form.events.clock = Time zone
+form.events.clock.hint = The time zone the days are counted in, such as UTC, Europe/Paris or America/New_York. A zone this server does not know is refused, so nothing is saved. Empty keeps the pack's zone.
+form.events.heading.banners = Banners
+form.events.herald = Show banners
+form.events.herald.hint = Off keeps every run quiet: no banner at the start or the end. On shows them as the pack wrote them.
+form.events.firstrun = Only the year's first and last run
+form.events.firstrun.hint = On shows the start banner only on the first run of the year and the end banner only when the last run ends. Meant for an event that comes round every week or month. Off shows them on every run.
+form.events.onceday = Once a day at most
+form.events.onceday.hint = For an event that follows the moon or other events: each player sees its banners at most once a day. Off shows them every time it starts and ends. Events that run on dates ignore it.
+form.events.startmajor = Large start banner
+form.events.startmajor.hint = On shows the start banner in the large style. Off shows the smaller one.
+form.events.endmajor = Large end banner
+form.events.endmajor.hint = On shows the end banner in the large style. Off shows the smaller one.

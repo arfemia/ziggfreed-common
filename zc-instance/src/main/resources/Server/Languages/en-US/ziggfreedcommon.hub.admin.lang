@@ -1,0 +1,34 @@
+# The owner screen for the temple hub's districts (the Hub Districts form on /zigadmin). The file name is the key
+# PREFIX: an entry here resolves as ziggfreedcommon.hub.admin.<key>.
+
+form.districts.title = Hub Districts
+form.districts.desc = Which districts stand in the temple hub and where. Pick a district to change it.
+form.districts.enabled = District stands in the hub
+form.districts.enabled.hint = Off leaves the district out of every hub copy that opens from now on, and its lot shows the scaffolding. A copy already open keeps its layout until it closes.
+form.districts.season = Season
+form.districts.season.hint = The season the district stands in, by its id. Empty means all year.
+form.districts.heading.lot = Lot
+form.districts.lot = Lot it stands on
+form.districts.lot.hint = One of the hub's fixed lots: Concourse in the middle, North, East, South and West around it, or a small corner lot such as North_East_1. Two districts on one lot is reported, and the first keeps it.
+form.districts.size = Size
+form.districts.size.hint = Small is 24 blocks square, Large is 64. A district larger than its lot stands nowhere. Empty fits whatever lot it names.
+form.districts.size.small = Small
+form.districts.size.large = Large
+form.districts.fills = Fills empty lots
+form.districts.fills.hint = On, with no lot named, the district stands on every lot of its size that no other district has. Off means it stands only where it is told.
+form.districts.heading.prefab = Build
+form.districts.base = Prefab
+form.districts.base.hint = The prefab the district is built from, such as MyPack.Hub.Guild_Hall, or a pool ending in .*. Empty means the floor and the spots alone.
+form.districts.overlays = Overlay prefabs
+form.districts.overlays.hint = Prefabs written over the base in order, separated by commas: dressing or seasonal decor. Empty means none.
+form.districts.floor = Floor block
+form.districts.floor.hint = The block the lot's ground is laid in. Empty leaves the ground to the prefab.
+form.districts.containers = Keep chests and containers
+form.districts.containers.hint = On keeps the prefabs' chests and other containers. Off leaves them out, since every copy builds them full again.
+form.districts.heading.marker = Map marker
+form.districts.icon = Marker icon
+form.districts.icon.hint = The map picture the marker uses, such as Warp.png, Portal.png, Home.png, Spawn.png or Campfire.png.
+form.districts.markername = Marker name (language key)
+form.districts.markername.hint = The language key of the name the marker shows. Empty means the marker has no name.
+form.districts.markeranchor = Marker spot
+form.districts.markeranchor.hint = One of the district's named spots to put the marker on. Empty puts it at the lot's centre.

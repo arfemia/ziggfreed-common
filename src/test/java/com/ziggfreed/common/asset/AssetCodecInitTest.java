@@ -12,9 +12,14 @@ import org.junit.jupiter.api.Test;
 
 import com.ziggfreed.common.achievement.asset.AchievementAsset;
 import com.ziggfreed.common.achievement.asset.AchievementCategoryAsset;
+import com.ziggfreed.common.achievement.asset.AchievementGeneratorAsset;
 import com.ziggfreed.common.achievement.asset.AchievementMilestoneAsset;
 import com.ziggfreed.common.almanac.AlmanacComponent;
+import com.ziggfreed.common.almanac.asset.AlmanacActionsAsset;
 import com.ziggfreed.common.almanac.asset.AlmanacEntryAsset;
+import com.ziggfreed.common.almanac.asset.AlmanacNoteAsset;
+import com.ziggfreed.common.almanac.asset.AlmanacRecordAsset;
+import com.ziggfreed.common.almanac.asset.AlmanacRollAsset;
 import com.ziggfreed.common.almanac.asset.AlmanacStatAsset;
 import com.ziggfreed.common.almanac.page.AlmanacDestinations;
 import com.ziggfreed.common.board.asset.BoardAsset;
@@ -51,9 +56,11 @@ import com.ziggfreed.common.factor.FactorCondition;
 import com.ziggfreed.common.factor.FactorFormula;
 import com.ziggfreed.common.feedback.moment.FeedbackMomentAsset;
 import com.ziggfreed.common.instance.claims.RewardChestAsset;
+import com.ziggfreed.common.instance.hub.HubDistrictAsset;
 import com.ziggfreed.common.instance.reward.DropRarityAsset;
 import com.ziggfreed.common.instance.dungeon.DungeonAsset;
 import com.ziggfreed.common.instance.dungeon.layout.asset.DungeonLayoutAsset;
+import com.ziggfreed.common.instance.dungeon.omen.DungeonOmenAsset;
 import com.ziggfreed.common.instance.dungeon.layout.asset.DungeonRoomAsset;
 import com.ziggfreed.common.instance.effect.BandedEffectAsset;
 import com.ziggfreed.common.instance.leaderboard.LeaderboardLayoutAsset;
@@ -76,13 +83,19 @@ import com.ziggfreed.common.npc.NpcIdentityAsset;
 import com.ziggfreed.common.npc.placement.asset.NpcPlacementAsset;
 import com.ziggfreed.common.npc.placement.runtime.PlacedNpcComponent;
 import com.ziggfreed.common.objectives.store.ZigProgressComponent;
+import com.ziggfreed.common.objectives.settings.ProgressionSettingsAsset;
+import com.ziggfreed.common.objectives.title.MarkAsset;
 import com.ziggfreed.common.objectives.title.TitleAsset;
+import com.ziggfreed.common.objectives.title.TitleGeneratorAsset;
 import com.ziggfreed.common.party.PartySettingsAsset;
+import com.ziggfreed.common.party.board.PartyBoardAsset;
+import com.ziggfreed.common.party.board.PartyNoteAsset;
 import com.ziggfreed.common.playerstats.PlayerStatsComponent;
 import com.ziggfreed.common.playerstats.asset.StatAsset;
 import com.ziggfreed.common.playerstats.asset.StatSourceAsset;
 import com.ziggfreed.common.progress.asset.ContentRewardsAsset;
 import com.ziggfreed.common.progress.asset.GeneratorAxisAsset;
+import com.ziggfreed.common.progress.asset.GeneratorRowAsset;
 import com.ziggfreed.common.progress.asset.ObjectiveLeafAsset;
 import com.ziggfreed.common.progress.asset.RewardEntryAsset;
 import com.ziggfreed.common.progress.gate.GateClause;
@@ -95,6 +108,7 @@ import com.ziggfreed.common.reputation.asset.ReputationAsset;
 import com.ziggfreed.common.settings.NotificationRules;
 import com.ziggfreed.common.settings.PlayerSettingsAsset;
 import com.ziggfreed.common.settings.SurfaceRules;
+import com.ziggfreed.common.settings.TrackerRules;
 import com.ziggfreed.common.shop.asset.PoolSlotAsset;
 import com.ziggfreed.common.shop.asset.ShopEntryAsset;
 import com.ziggfreed.common.shop.asset.ShopEntryGeneratorAsset;
@@ -115,8 +129,11 @@ import com.ziggfreed.common.stats.condition.ConditionalStatAsset;
 import com.ziggfreed.common.stats.condition.EffectFamilyAsset;
 import com.ziggfreed.common.track.ZigTrackReward;
 import com.ziggfreed.common.track.pick.PickOptionAsset;
+import com.ziggfreed.common.track.asset.SlotRow;
 import com.ziggfreed.common.track.pick.TrackPickAsset;
 import com.ziggfreed.common.track.pick.TrackPickGeneratorAsset;
+import com.ziggfreed.common.track.pick.TrackPickRespecAsset;
+import com.ziggfreed.common.track.stance.TrackStanceAsset;
 import com.ziggfreed.common.track.asset.TrackAsset;
 import com.ziggfreed.common.track.asset.TrackCategoryAsset;
 import com.ziggfreed.common.track.asset.TrackCurveAsset;
@@ -124,9 +141,16 @@ import com.ziggfreed.common.track.boost.BoostAsset;
 import com.ziggfreed.common.track.boost.BoostSettingsAsset;
 import com.ziggfreed.common.track.boost.ZigBoostReward;
 import com.ziggfreed.common.track.source.SourceRow;
+import com.ziggfreed.common.track.gain.TrackSettingsAsset;
+import com.ziggfreed.common.track.price.TrackPriceAsset;
+import com.ziggfreed.common.track.source.DiminishKeyAsset;
+import com.ziggfreed.common.pack.PackFloorAsset;
 import com.ziggfreed.common.track.source.TrackSourceAsset;
+import com.ziggfreed.common.track.source.TrackSourceGeneratorAsset;
 import com.ziggfreed.common.track.world.TrackRules;
 import com.ziggfreed.common.track.world.TrackWorldRuleAsset;
+import com.ziggfreed.common.pvp.PvpRuleAsset;
+import com.ziggfreed.common.pvp.PvpRules;
 import com.ziggfreed.common.match.When;
 import com.ziggfreed.common.ui.hud.panel.HudPanelAsset;
 import com.ziggfreed.common.ui.hud.panel.HudRowAsset;
@@ -134,12 +158,17 @@ import com.ziggfreed.common.ui.hud.panel.HudSpotAsset;
 import com.ziggfreed.common.ui.hud.panel.HudSpotCutout;
 import com.ziggfreed.common.ui.hud.panel.HudSpotGap;
 import com.ziggfreed.common.ui.hud.panel.HudSpotPosition;
+import com.ziggfreed.common.ui.hud.statbar.StatBarAsset;
+import com.ziggfreed.common.ui.hud.statbar.StatBarPlacement;
+import com.ziggfreed.common.resource.StatPoolAsset;
 import com.ziggfreed.common.ui.hud.card.HudCardAsset;
+import com.ziggfreed.common.ui.form.OwnerFormAsset;
 import com.ziggfreed.common.ui.route.Destination;
 import com.ziggfreed.common.world.WeightedPrefabPlacementAsset;
 import com.ziggfreed.common.world.gather.BlockFamilyAsset;
 import com.ziggfreed.common.world.gather.GatherRulesAsset;
 import com.ziggfreed.common.world.gather.GatherShapeAsset;
+import com.ziggfreed.common.world.pocket.PocketAsset;
 import com.ziggfreed.common.world.WorldSelector;
 import com.ziggfreed.common.worldmap.GatewayAsset;
 
@@ -203,6 +232,9 @@ class AssetCodecInitTest {
         assertNotNull(HudSpotGap.CODEC, "the shared Gap group codec must static-init");
         assertNotNull(HudSpotCutout.CODEC, "the shared Cutout group codec must static-init");
         assertNotNull(HudCardAsset.CODEC, "HudCardAsset.CODEC must static-init (PascalCase keys)");
+        assertNotNull(StatBarAsset.CODEC, "StatBarAsset.CODEC must static-init (PascalCase keys)");
+        assertNotNull(StatBarPlacement.CODEC, "the stat bar's Placement group codec must static-init");
+        assertNotNull(StatPoolAsset.CODEC, "StatPoolAsset.CODEC (the stat pools' owner entries) must static-init");
     }
 
     @Test
@@ -211,8 +243,15 @@ class AssetCodecInitTest {
         assertNotNull(SurfaceRules.CODEC, "the shared Show and Spot group codec must static-init");
         assertNotNull(SurfaceRules.ShowRule.CODEC, "the Show group codec must static-init");
         assertNotNull(SurfaceRules.SpotRule.CODEC, "the Spot group codec must static-init");
+        assertNotNull(TrackerRules.CODEC, "the QuestTracker group codec must static-init (PascalCase keys)");
         assertNotNull(NotificationRules.CODEC, "the Notifications group codec must static-init");
         assertNotNull(NotificationRules.LevelRule.CODEC, "the Level group codec must static-init");
+    }
+
+    @Test
+    void progressionSettingsCodecsInitialize() {
+        assertNotNull(ProgressionSettingsAsset.CODEC, "ProgressionSettingsAsset.CODEC must static-init (PascalCase keys)");
+        assertNotNull(ProgressionSettingsAsset.QuestRules.CODEC, "the Quests group codec must static-init");
     }
 
     @Test
@@ -263,11 +302,23 @@ class AssetCodecInitTest {
         assertNotNull(TrackAsset.Rested.CODEC, "the Rested group codec must static-init");
         assertNotNull(When.CODEC, "the shared When group codec must static-init (PascalCase keys)");
         assertNotNull(TrackSourceAsset.CODEC, "TrackSourceAsset.CODEC must static-init (PascalCase keys)");
+        assertNotNull(TrackSourceGeneratorAsset.CODEC,
+                "TrackSourceGeneratorAsset.CODEC must static-init (PascalCase keys)");
+        assertNotNull(AchievementGeneratorAsset.CODEC,
+                "AchievementGeneratorAsset.CODEC must static-init (PascalCase keys)");
+        assertNotNull(TitleGeneratorAsset.CODEC, "TitleGeneratorAsset.CODEC must static-init (PascalCase keys)");
         assertNotNull(SourceRow.CODEC, "the source row codec must static-init");
+        assertNotNull(DiminishKeyAsset.CODEC, "DiminishKeyAsset.CODEC must static-init (PascalCase keys)");
+        assertNotNull(PackFloorAsset.CODEC, "PackFloorAsset.CODEC must static-init (PascalCase keys)");
+        assertNotNull(TrackPriceAsset.CODEC, "TrackPriceAsset.CODEC must static-init (PascalCase keys)");
+        assertNotNull(TrackSettingsAsset.CODEC, "TrackSettingsAsset.CODEC must static-init (PascalCase keys)");
+        assertNotNull(TrackSettingsAsset.Idle.CODEC, "the track settings' Idle group codec must static-init");
         assertNotNull(TrackWorldRuleAsset.CODEC, "TrackWorldRuleAsset.CODEC must static-init (PascalCase keys)");
         // The native gameplay config group registers into the engine's own Plugin codec, so a lower-case key in
         // it would fail inside a world's gameplay config instead of at this build.
         assertNotNull(TrackRules.CODEC, "TrackRules.CODEC must static-init (PascalCase keys)");
+        assertNotNull(PvpRuleAsset.CODEC, "PvpRuleAsset.CODEC must static-init (PascalCase keys)");
+        assertNotNull(PvpRules.CODEC, "PvpRules.CODEC must static-init (PascalCase keys)");
         assertNotNull(TrackRules.GainRules.CODEC, "the Gain rules group codec must static-init");
         assertNotNull(TrackRules.GrantRules.CODEC, "the Grants rules group codec must static-init");
         assertNotNull(TrackPickAsset.CODEC, "TrackPickAsset.CODEC must static-init (PascalCase keys)");
@@ -275,6 +326,14 @@ class AssetCodecInitTest {
         assertNotNull(TrackPickAsset.Cost.CODEC, "the pick's Cost group codec must static-init");
         assertNotNull(TrackPickAsset.Repeat.CODEC, "the pick's Repeat group codec must static-init");
         assertNotNull(TrackPickAsset.Where.CODEC, "the pick's Where group codec must static-init");
+        assertNotNull(TrackPickAsset.Stance.CODEC, "the pick's Stance group codec must static-init");
+        assertNotNull(TrackStanceAsset.CODEC, "TrackStanceAsset.CODEC must static-init (PascalCase keys)");
+        assertNotNull(TrackStanceAsset.Kind.CODEC, "the stance's Kinds entry codec must static-init");
+        assertNotNull(TrackStanceAsset.Fee.CODEC, "the stance's Hold and Break group codec must static-init");
+        assertNotNull(TrackPickAsset.Scaling.CODEC, "the pick's Cost.Scaling group codec must static-init");
+        assertNotNull(TrackPickRespecAsset.CODEC, "TrackPickRespecAsset.CODEC must static-init (PascalCase keys)");
+        assertNotNull(TrackPickRespecAsset.Refund.CODEC, "the respec's Refund group codec must static-init");
+        assertNotNull(SlotRow.CODEC, "the shared slot row codec must static-init");
         assertNotNull(TrackPickGeneratorAsset.CODEC,
                 "TrackPickGeneratorAsset.CODEC must static-init (PascalCase keys)");
         assertNotNull(TrackAsset.Tree.CODEC, "the track's Tree group codec must static-init");
@@ -295,6 +354,17 @@ class AssetCodecInitTest {
         // fail inside an owner's Server/Rewards file instead of at this build. The ZigBoost interaction Type's
         // codec class-inits the engine's Interaction, which throws outside a live server, so the boot checks it.
         assertNotNull(ZigBoostReward.CODEC, "ZigBoostReward.CODEC must static-init (PascalCase keys)");
+    }
+
+    @Test
+    void ownerFormCodecsInitialize() {
+        assertNotNull(OwnerFormAsset.CODEC, "OwnerFormAsset.CODEC must static-init (PascalCase keys)");
+        // The section, field and choice groups are embedded rather than stored, so a lower-case key in one would
+        // fail at a form's decode instead of at this build.
+        assertNotNull(OwnerFormAsset.Section.CODEC, "the Sections entry codec must static-init");
+        assertNotNull(OwnerFormAsset.Field.CODEC, "the Fields entry codec must static-init");
+        assertNotNull(OwnerFormAsset.Choice.CODEC, "the Choices entry codec must static-init");
+        assertNotNull(OwnerFormAsset.Entries.CODEC, "the Entries group's codec must static-init");
     }
 
     @Test
@@ -340,6 +410,7 @@ class AssetCodecInitTest {
     @Test
     void titleAssetCodecInitializes() {
         assertNotNull(TitleAsset.CODEC, "TitleAsset.CODEC must static-init (PascalCase keys)");
+        assertNotNull(MarkAsset.CODEC, "MarkAsset.CODEC must static-init (PascalCase keys)");
     }
 
     @Test
@@ -419,6 +490,15 @@ class AssetCodecInitTest {
     }
 
     @Test
+    void hubDistrictCodecsInitialize() {
+        assertNotNull(HubDistrictAsset.CODEC, "HubDistrictAsset.CODEC must static-init (PascalCase keys)");
+        assertNotNull(HubDistrictAsset.Lot.CODEC, "the Lot group codec must static-init");
+        assertNotNull(HubDistrictAsset.Prefab.CODEC, "the Prefab group codec must static-init");
+        assertNotNull(HubDistrictAsset.Anchor.CODEC, "the Anchor entry codec must static-init");
+        assertNotNull(HubDistrictAsset.Marker.CODEC, "the Marker group codec must static-init");
+    }
+
+    @Test
     void dropRarityCodecInitializes() {
         assertNotNull(DropRarityAsset.CODEC, "DropRarityAsset.CODEC must static-init (PascalCase keys)");
     }
@@ -426,6 +506,14 @@ class AssetCodecInitTest {
     @Test
     void partySettingsAssetCodecInitializes() {
         assertNotNull(PartySettingsAsset.CODEC, "PartySettingsAsset.CODEC must static-init (PascalCase keys)");
+    }
+
+    @Test
+    void partyBoardCodecsInitialize() {
+        assertNotNull(PartyBoardAsset.CODEC, "PartyBoardAsset.CODEC must static-init (PascalCase keys)");
+        assertNotNull(PartyBoardAsset.Announce.CODEC, "the Announce group codec must static-init");
+        assertNotNull(PartyBoardAsset.Notices.CODEC, "the Notices group codec must static-init");
+        assertNotNull(PartyNoteAsset.CODEC, "PartyNoteAsset.CODEC must static-init (PascalCase keys)");
     }
 
     @Test
@@ -438,6 +526,12 @@ class AssetCodecInitTest {
         assertNotNull(DungeonAsset.Run.CODEC, "the Run group codec must static-init");
         assertNotNull(DungeonAsset.Copy.CODEC, "the Copy group codec must static-init");
         assertNotNull(DungeonAsset.Text.CODEC, "the Text group codec must static-init");
+        assertNotNull(DungeonAsset.Tier.CODEC, "the Tier group codec must static-init");
+        assertNotNull(DungeonAsset.Omens.CODEC, "the Omens group codec must static-init");
+        assertNotNull(DungeonAsset.Seed.CODEC, "the Seed group codec must static-init");
+        assertNotNull(DungeonOmenAsset.CODEC, "DungeonOmenAsset.CODEC must static-init (PascalCase keys)");
+        assertNotNull(DungeonOmenAsset.Effects.CODEC, "the Mobs and Players group codec must static-init");
+        assertNotNull(DungeonOmenAsset.Text.CODEC, "the omen's Text group codec must static-init");
     }
 
     @Test
@@ -541,6 +635,7 @@ class AssetCodecInitTest {
         assertNotNull(GateSpec.CODEC, "GateSpec.CODEC must static-init (PascalCase keys)");
         assertNotNull(GeneratorAxisAsset.CODEC,
                 "GeneratorAxisAsset.CODEC must static-init (PascalCase keys)");
+        assertNotNull(GeneratorRowAsset.CODEC, "GeneratorRowAsset.CODEC must static-init (PascalCase keys)");
         assertNotNull(ObjectiveLeafAsset.CODEC,
                 "ObjectiveLeafAsset.CODEC must static-init (PascalCase keys)");
     }
@@ -604,6 +699,13 @@ class AssetCodecInitTest {
         assertNotNull(AlmanacStatAsset.CODEC, "AlmanacStatAsset.CODEC must static-init (PascalCase keys)");
         assertNotNull(AlmanacComponent.CODEC, "AlmanacComponent.CODEC must static-init (PascalCase keys)");
         assertNotNull(AlmanacDestinations.Almanac.CODEC, "the Almanac destination codec must static-init");
+        // The record parts a page's Sections may place (a standing page's among them).
+        assertNotNull(AlmanacRollAsset.CODEC, "AlmanacRollAsset.CODEC must static-init (PascalCase keys)");
+        assertNotNull(AlmanacRecordAsset.CODEC, "AlmanacRecordAsset.CODEC must static-init (PascalCase keys)");
+        assertNotNull(AlmanacNoteAsset.CODEC, "AlmanacNoteAsset.CODEC must static-init (PascalCase keys)");
+        assertNotNull(AlmanacActionsAsset.CODEC, "AlmanacActionsAsset.CODEC must static-init (PascalCase keys)");
+        assertNotNull(AlmanacActionsAsset.Entry.CODEC,
+                "AlmanacActionsAsset.Entry.CODEC must static-init (PascalCase keys)");
     }
 
     @Test
@@ -668,11 +770,14 @@ class AssetCodecInitTest {
     void gatherCodecsInitialize() {
         assertNotNull(BlockFamilyAsset.CODEC, "BlockFamilyAsset.CODEC must static-init (PascalCase keys)");
         assertNotNull(BlockFamilyAsset.Selector.CODEC, "BlockFamilyAsset.Selector.CODEC must static-init");
+        assertNotNull(PocketAsset.CODEC, "PocketAsset.CODEC must static-init (PascalCase keys)");
         assertNotNull(GatherShapeAsset.CODEC, "GatherShapeAsset.CODEC must static-init (PascalCase keys)");
         assertNotNull(GatherShapeAsset.Origin.CODEC, "GatherShapeAsset.Origin.CODEC must static-init");
         assertNotNull(GatherShapeAsset.Shape.CODEC, "GatherShapeAsset.Shape.CODEC must static-init");
         assertNotNull(GatherShapeAsset.Offset.CODEC, "GatherShapeAsset.Offset.CODEC must static-init");
         assertNotNull(GatherShapeAsset.Canopy.CODEC, "GatherShapeAsset.Canopy.CODEC must static-init");
+        assertNotNull(GatherShapeAsset.Keep.CODEC, "GatherShapeAsset.Keep.CODEC must static-init");
+        assertNotNull(GatherShapeAsset.Regrow.CODEC, "GatherShapeAsset.Regrow.CODEC must static-init");
         assertNotNull(GatherRulesAsset.CODEC, "GatherRulesAsset.CODEC must static-init (PascalCase keys)");
         assertNotNull(GatherRulesAsset.TallTree.CODEC, "GatherRulesAsset.TallTree.CODEC must static-init");
         assertNotNull(GatherRulesAsset.Rhythm.CODEC, "GatherRulesAsset.Rhythm.CODEC must static-init");

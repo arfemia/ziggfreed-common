@@ -1,0 +1,10 @@
+{
+  "$Comment": "Makes CritChance_VsFrozen conditional: a critical chance in whole percent points (3 is +3%, 100 or more always) on its holder's hits on a frozen foe (the Frozen effect family), whoever froze it, added to their CritChance in the crit step.",
+  "Target": [
+    {
+      "Id": "ZigEffectFamily",
+      "Family": "Frozen"
+    }
+  ],
+  "Pays": { "CritChance": true }
+}

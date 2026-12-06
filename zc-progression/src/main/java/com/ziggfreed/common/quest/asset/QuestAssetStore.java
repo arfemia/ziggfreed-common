@@ -281,6 +281,18 @@ public final class QuestAssetStore {
         return compose(new ArrayList<>(), new LinkedHashMap<>());
     }
 
+    /**
+     * The loaded files with the contributed layer laid over them and NOT the owner folder: every quest as it reads
+     * without the server owner's word for it, as a fresh copy. Generated quests are in neither this view nor
+     * {@link #composedAssets()}, since an owner file decodes against these layers alone.
+     */
+    @Nonnull
+    public synchronized Map<String, QuestAsset> belowOwner() {
+        Map<String, QuestAsset> below = new LinkedHashMap<>(quests);
+        below.putAll(contributed);
+        return below;
+    }
+
     /** Unmodifiable view of the loaded generators, keyed by id. */
     @Nonnull
     public Map<String, QuestGeneratorAsset> generators() {
@@ -344,6 +356,7 @@ public final class QuestAssetStore {
 
         List<String> authoredIds = new ArrayList<>(authored.keySet());
         Collections.sort(authoredIds);
+        Map<String, QuestAsset> underOwner = belowOwner();
         for (String id : authoredIds) {
             QuestAsset asset = authored.get(id);
             if (asset == null) {
@@ -361,7 +374,9 @@ public final class QuestAssetStore {
             ContentRewardsAsset.collectWidened(asset.getRewards(), id, widenedRows);
             // Reported at the fold because only the ASSET still carries what the author typed;
             // the folded rule has already fallen back to a default for anything unparseable.
-            issues.addAll(QuestPoolValidator.repeatFindings(asset.getRepeat(), id));
+            QuestAsset under = underOwner.get(id);
+            issues.addAll(QuestPoolValidator.repeatFindings(asset.getRepeat(),
+                    under == null ? null : under.getRepeat(), id));
         }
 
         List<String> generatorIds = new ArrayList<>(generators.keySet());

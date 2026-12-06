@@ -21,11 +21,14 @@ $ZW = "../Common/ZigKit.ui";
 // its #HeroItems, or the season's own picture; then the chip, the name, the dates, a monthly or weekly season's next
 // run on #HeroNext, and the accent strip), over
 // #SeasonBody, which scrolls: the flavor, then #Sections, where the page appends one template per part in the
-// order the season's page writes them (Pages/ZigAlmanacTallies.ui, Pages/ZigAlmanacKeepsakes.ui,
+// order the page being read writes them (Pages/ZigAlmanacTallies.ui, Pages/ZigAlmanacKeepsakes.ui,
 // Pages/ZigAlmanacAchievements.ui, Pages/ZigAlmanacLinks.ui, Pages/ZigAlmanacBanner.ui,
-// Pages/ZigAlmanacCollection.ui), each addressed #Sections[i] #Id.
+// Pages/ZigAlmanacCollection.ui, and the record parts Pages/ZigAlmanacRoll.ui, Pages/ZigAlmanacRecord.ui,
+// Pages/ZigAlmanacNote.ui, Pages/ZigAlmanacActions.ui), each addressed #Sections[i] #Id. A standing page (one no
+// season answers for) is listed after the seasons and read here the same way; while only standing pages are listed,
+// #Glance and #RecordCard hide.
 //
-// #AlmanacEmpty takes the right column's place, and the list's, when no season is listed. Every pick (a season,
+// #AlmanacEmpty takes the right column's place, and the list's, when no page is listed. Every pick (a page,
 // a year, a month) reopens the page, so every build is a full one.
 
 // One month row of the year at a glance: the month's short name, then its marks. A click opens the first season

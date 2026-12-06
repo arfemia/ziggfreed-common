@@ -12,6 +12,7 @@ import com.ziggfreed.common.almanac.page.AlmanacDestinations;
 import com.ziggfreed.common.almanac.page.AlmanacMenuTab;
 import com.ziggfreed.common.almanac.page.AlmanacParts;
 import com.ziggfreed.common.almanac.stats.AlmanacStatistics;
+import com.ziggfreed.common.owner.OwnerFileBindings;
 import com.ziggfreed.common.progress.runtime.ProgressionRuntime;
 import com.ziggfreed.common.ui.kit.LedgerContributions;
 import com.ziggfreed.common.ui.menu.MenuSlot;
@@ -58,6 +59,7 @@ public final class AlmanacBootstrap {
         // data folder, and the first load that finds them only there moves them across.
         ServerTallies.shared().init(AlmanacOwnerLayers.directory(), plugin.getDataDirectory());
         AlmanacOwnerLayers.readSwitch();
+        registerOwnerFiles();
         registerVocabulary();
         try {
             plugin.getCommandRegistry().registerCommand(new ZigAlmanacCommand());
@@ -82,7 +84,8 @@ public final class AlmanacBootstrap {
 
     /**
      * The plugin-free half: the feature (before the first progression publish), the destination, the
-     * page's parts and the menu tab (before any asset decodes), the counter, at the library-default rank, the book's
+     * page's parts, the sample record source and the menu tab (before any asset decodes), the counter, at the
+     * library-default rank, the book's
      * Seasons statistics (read on every look, so it needs nothing loaded yet), and the keepsake check, run
      * once when the shared progression runtime is built (both stores have loaded by then).
      */
@@ -90,6 +93,8 @@ public final class AlmanacBootstrap {
         AlmanacSwitch.registerFeature();
         AlmanacDestinations.register();
         registerParts();
+        // The sample record source the library's sample standing page reads (switched off): the shape a mod's takes.
+        AlmanacRecords.register(AlmanacExampleRecord.ID, OWNER, AlmanacExampleRecord::read);
         ZigMenu.fill(MenuSlot.ALMANAC, AlmanacMenuTab.entry());
         ProgressionRuntime.defaults(OWNER).momentListener(new AlmanacMomentListener(
                 OccurrenceAlmanacCalendar.INSTANCE, ServerTallies.shared()));
@@ -98,9 +103,22 @@ public final class AlmanacBootstrap {
     }
 
     /**
-     * The season page's six parts on the page kit's registry, in {@link AlmanacSectionAsset#PARTS} order (the order
-     * that picks an entry's drawn part), before any page decodes. Registering them again changes nothing, so a test
-     * that decodes a page calls this first.
+     * {@code mods/ziggfreedcommon/almanac.json} as one an owner form may write, its one reserved setting the menu tab's
+     * {@code $MenuTab} ({@link AlmanacOwnerLayers#binding}): the Almanac Tab form ({@code OwnerForms/Almanac_Tab.json})
+     * writes through it, on a server running the library alone.
+     */
+    public static void registerOwnerFiles() {
+        try {
+            OwnerFileBindings.register(AlmanacOwnerLayers.binding());
+        } catch (Throwable t) {
+            SafeLog.warn("[almanac] almanac.json could not be bound, so the Almanac tab form writes nothing", t);
+        }
+    }
+
+    /**
+     * The Almanac page's ten parts on the page kit's registry (the season page's six, then the four record parts), in
+     * {@link AlmanacSectionAsset#PARTS} order (the order that picks an entry's drawn part), before any page decodes.
+     * Registering them again changes nothing, so a test that decodes a page calls this first.
      */
     public static void registerParts() {
         AlmanacParts.ALL.forEach(PageParts.of(AlmanacSectionAsset.PAGE)::register);

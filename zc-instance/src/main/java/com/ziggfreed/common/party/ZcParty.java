@@ -48,6 +48,17 @@ public final class ZcParty {
         return built;
     }
 
+    /**
+     * Read the folded settings again into the service, when it was ever built: a party made from now on starts with
+     * them, one already formed keeps what it was made with. Called after the owner's file is read.
+     */
+    public static void settingsChanged() {
+        PartyService built = service;
+        if (built != null) {
+            built.setDefaultConfig(PartySettingsConfig.getInstance().resolveOrDefault(GAME_ID, FALLBACK));
+        }
+    }
+
     /** The deps the library's party page is built from: the default service, its words, no queue handler. */
     @Nonnull
     public static PartyPageDeps pageDeps() {

@@ -54,6 +54,13 @@ service.respec.free = Free
 service.respec.action = Reset
 service.respec.confirm = Press again to reset
 
+# A respec of one kind of pick on every track (a respec file whose Where names this trainer): its row's meta, {0} how
+# many picks it would clear; the page's line when the file has no description of its own; what it gives back.
+service.respec_kind.meta = {0, number} {0, plural, one {pick} other {picks}} to clear
+service.respec_kind.lead = Clears everything you learned of this kind and gives back what it cost, less any share it keeps. What was given to you stays.
+service.respec_kind.back = You get back
+service.respec_kind.back.none = Nothing to give back
+
 # The next prestige of a track, shown once the climb has reached the level it needs: {0} the track. In
 # service.prestige.meta {0} is the prestige it starts; in service.prestige.done {1} is the prestige now; in
 # service.prestige.line.gain {0} is the percent more every gain on it pays and {1} the track.
@@ -94,6 +101,22 @@ service.starter.action = Spend points
 service.starter.confirm = Press again to spend them
 service.starter.done = You took {0, number} {0, plural, one {pick} other {picks}} of the suggested build on {1}.
 service.starter.none = None of the suggested build can be taken on {0} yet.
+
+# The stance screen a trainer opens, for a track whose picks join a stance held here. {0} is the track.
+service.stances.title = Stances for {0}
+service.stances.meta = Choose which stances you hold
+service.stances.lead = Some of your picks on {0} count only while you hold them in a stance. Open the stance screen to choose which ones, and to put one down again.
+service.stances.action = Open stances
+service.stances.refused = No stance can be held here right now.
+
+# The offers a trainer sells for a track, each one a shop offer tagged with the track. The offer's own name and line
+# come from the offer; these are the words around it.
+service.offers.untitled = Offer
+service.offers.state.bought = Bought
+service.offers.state.locked = Locked
+service.offers.price = Price
+service.offers.action = Buy
+service.offers.confirm = Press again to buy
 
 # A pick a list names more than once: {0} how many times.
 service.picks.ranks = {0, number} {0, plural, one {rank} other {ranks}}

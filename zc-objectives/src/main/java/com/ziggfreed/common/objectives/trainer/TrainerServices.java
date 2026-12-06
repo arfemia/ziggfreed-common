@@ -15,7 +15,7 @@ import com.ziggfreed.common.util.SafeLog;
  * The services a trainer offers for each track it teaches, beside the library's own respec: an open table, each
  * service shown only where it can do something for the player (R623). The library fills the three the design names
  * by default ({@link #registerBuiltIns}, from the trainer's bootstrap), so a server running the library alone offers
- * them (M513):
+ * them (M513), and a fourth, {@link #OFFERS}, the shop offers tagged with a track:
  *
  * <ul>
  *   <li>{@link #PRESTIGE}: the track's next prestige, once the climb has reached the level it needs;</li>
@@ -41,6 +41,12 @@ public final class TrainerServices {
     /** The track's suggested build. */
     public static final String SUGGESTED_BUILD = "Suggested_Build";
 
+    /** The shop offers tagged with the track ({@link TrackOffers}). */
+    public static final String OFFERS = "Offers";
+
+    /** The stance screen, for a track whose picks join a stance held at this trainer ({@link StanceOffers}). */
+    public static final String STANCES = "Stances";
+
     /** The owner the library's own services are registered under. */
     static final String LIBRARY = "ziggfreedcommon";
 
@@ -63,6 +69,8 @@ public final class TrainerServices {
         register(PRESTIGE, LIBRARY, ClimbServices.PRESTIGE);
         register(RECHOOSE, LIBRARY, ClimbServices.RESPEND);
         register(SUGGESTED_BUILD, LIBRARY, ClimbServices.STARTER);
+        register(OFFERS, LIBRARY, TrackOffers.SERVICE);
+        register(STANCES, LIBRARY, StanceOffers.SERVICE);
     }
 
     /**

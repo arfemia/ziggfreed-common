@@ -14,8 +14,9 @@ import com.ziggfreed.common.asset.EditorSchema;
 
 /**
  * The server's one word on the gather steps' own rules, the numbers no stat carries: when a tree counts as tall (for
- * {@code GatherSpeed_Tall_Tree}), how long the break chain keeps its rhythm and how many steps it counts (for
- * {@code GatherRhythm}), and how long a shaped placement keeps every placement shaped (for {@code BuildThrift_Shaped}).
+ * {@code GatherSpeed_TallTree}), how long the break chain keeps its rhythm and how many steps it counts (for
+ * {@code GatherRhythm}), and how long a shaped placement keeps every placement shaped (for {@code BuildThrift_Shaped}
+ * and {@code BuildThrift_Flow}).
  * The FILE NAME is the record's id, and the record every step reads is {@value #SHARED_ID}.
  *
  * <p>Authored at {@code Server/ZiggfreedCommon/GatherRules/Default.json}, which this library ships; a pack's same-id
@@ -61,7 +62,7 @@ public final class GatherRulesAsset implements JsonAssetWithMap<String, DefaultA
                     a -> a.data)
             .appendInherited(new KeyedCodec<>("TallTree", TallTree.CODEC, false),
                     (a, v) -> a.tallTree = v, a -> a.tallTree, (a, p) -> a.tallTree = p.tallTree)
-            .documentation("When a tree counts as tall, for the GatherSpeed_Tall_Tree stat.").add()
+            .documentation("When a tree counts as tall, for the GatherSpeed_TallTree stat.").add()
             .appendInherited(new KeyedCodec<>("Rhythm", Rhythm.CODEC, false),
                     (a, v) -> a.rhythm = v, a -> a.rhythm, (a, p) -> a.rhythm = p.rhythm)
             .documentation("The break chain the GatherRhythm stat reads: a break soon after the last adds a step.")

@@ -59,4 +59,58 @@ public final class KitText {
     public static Message percent(long percent) {
         return Msg.key(PREFIX + "percent", percent);
     }
+
+    /** "{0}/{1}": a tree node's ranks taken of its ranks. */
+    @Nonnull
+    public static Message nodeCount(long taken, long ranks) {
+        return Msg.key(PREFIX + "node.count", taken, ranks);
+    }
+
+    /** "Basics": the name of a tree board's row of picks in no branch, when the reader gives none. */
+    @Nonnull
+    public static Message basics() {
+        return Msg.key(PREFIX + "tree.basics");
+    }
+
+    /** "Rank {0} of {1}": a medallion's rank line. */
+    @Nonnull
+    public static Message rank(long taken, long ranks) {
+        return Msg.key(PREFIX + "medallion.rank", taken, ranks);
+    }
+
+    /** "Rank {0}": a medallion's rank line for a talent taken as often as a player likes. */
+    @Nonnull
+    public static Message rankOpen(long taken) {
+        return Msg.key(PREFIX + "medallion.rank.open", taken);
+    }
+
+    /** "Top rank": a medallion's rank line once it is taken as often as it may be. */
+    @Nonnull
+    public static Message topRank() {
+        return Msg.key(PREFIX + "medallion.top");
+    }
+
+    /** "You are here": the tag over the road's row the player stands on. */
+    @Nonnull
+    public static Message here() {
+        return Msg.key(PREFIX + "road.here");
+    }
+
+    /** "Coming up": the head over the road's levels still ahead. */
+    @Nonnull
+    public static Message comingUp() {
+        return Msg.key(PREFIX + "road.coming");
+    }
+
+    /** "Levels {0} to {1}": a folded decade of the road. */
+    @Nonnull
+    public static Message decade(long from, long to) {
+        return Msg.key(PREFIX + "road.decade", from, to);
+    }
+
+    /** "{0} to {1}": the span a strip of levels covers, beside it. */
+    @Nonnull
+    public static Message span(long from, long to) {
+        return Msg.key(PREFIX + "strip.span", from, to);
+    }
 }

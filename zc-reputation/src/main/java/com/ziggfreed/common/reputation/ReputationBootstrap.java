@@ -2,6 +2,9 @@ package com.ziggfreed.common.reputation;
 
 import javax.annotation.Nonnull;
 
+import com.hypixel.hytale.assetstore.event.LoadedAssetsEvent;
+import com.hypixel.hytale.assetstore.map.DefaultAssetMap;
+import com.hypixel.hytale.builtin.adventure.reputation.assets.ReputationGroup;
 import com.hypixel.hytale.server.core.event.events.BootEvent;
 import com.hypixel.hytale.server.core.event.events.player.PlayerDisconnectEvent;
 import com.hypixel.hytale.server.core.event.events.player.PlayerReadyEvent;
@@ -12,11 +15,13 @@ import com.ziggfreed.common.loot.reward.RewardChips;
 import com.ziggfreed.common.loot.reward.RewardKinds;
 import com.ziggfreed.common.playerdata.ZigPlayerRecordsRestoredEvent;
 import com.ziggfreed.common.progress.runtime.ProgressionRuntime;
+import com.ziggfreed.common.owner.OwnerFileBindings;
 import com.ziggfreed.common.reputation.asset.ReputationOwnerLayers;
 import com.ziggfreed.common.reputation.authoring.ReputationWizard;
 import com.ziggfreed.common.reputation.page.ReputationDestinations;
 import com.ziggfreed.common.reputation.page.ReputationMenuTab;
 import com.ziggfreed.common.track.event.ZigTrackChangedEvent;
+import com.ziggfreed.common.track.gain.TrackGainStatTypes;
 import com.ziggfreed.common.ui.menu.MenuSlot;
 import com.ziggfreed.common.ui.menu.ZigMenu;
 import com.ziggfreed.common.util.SafeLog;
@@ -58,6 +63,7 @@ public final class ReputationBootstrap {
         registerTracks(plugin);
         registerAudit(plugin);
         registerAuthoring(plugin);
+        OwnerFileBindings.register(ReputationOwnerForm.binding());
     }
 
     /**
@@ -106,7 +112,13 @@ public final class ReputationBootstrap {
      * marking the engine's copies behind them.
      */
     private static void registerTracks(@Nonnull PluginBase plugin) {
+        // Each native group's own gain stat (TrackGain_<Id>), made as the groups load, whether its ladder gives it a
+        // track or not: the store that names them loads before every pack's items and effects (the wiring root).
+        TrackGainStatTypes.registerRoster(ReputationTracks.OWNER, ReputationGain::statRoster);
         try {
+            plugin.getEventRegistry().register(LoadedAssetsEvent.class, ReputationGroup.class,
+                    (LoadedAssetsEvent<String, ReputationGroup, DefaultAssetMap<String, ReputationGroup>> event) ->
+                            TrackGainStatTypes.refresh());
             plugin.getEventRegistry().register(BootEvent.class, ReputationTracks::onBoot);
             plugin.getEventRegistry().registerGlobal(ZigTrackChangedEvent.class, ReputationTracks::onTrackChanged);
             plugin.getEventRegistry().registerGlobal(ZigPlayerRecordsRestoredEvent.class,

@@ -19,10 +19,11 @@ import com.hypixel.hytale.assetstore.map.JsonAssetWithMap;
 import com.hypixel.hytale.codec.Codec;
 import com.hypixel.hytale.codec.KeyedCodec;
 import com.hypixel.hytale.codec.builder.BuilderCodec;
-import com.hypixel.hytale.codec.codecs.array.ArrayCodec;
+import com.hypixel.hytale.codec.util.RawJsonReader;
 import com.hypixel.hytale.server.core.asset.type.item.config.Item;
 import com.hypixel.hytale.server.core.modules.entitystats.asset.EntityStatType;
 import com.ziggfreed.common.asset.EditorSchema;
+import com.ziggfreed.common.codec.InheritKeyedArrayCodec;
 import com.ziggfreed.common.codec.InheritMapCodec;
 import com.ziggfreed.common.commerce.asset.CostAsset;
 import com.ziggfreed.common.grant.BuiltInGrants;
@@ -33,6 +34,9 @@ import com.ziggfreed.common.progress.gate.GateSpec;
 import com.ziggfreed.common.progress.gate.StoreGates;
 import com.ziggfreed.common.text.ContentTextAsset;
 import com.ziggfreed.common.track.gain.GainFactors;
+import com.ziggfreed.common.track.gain.TrackSettingsAsset;
+import com.ziggfreed.common.ui.page.PlateComposition;
+import com.ziggfreed.common.util.SafeLog;
 
 /**
  * One track, at {@code Server/ZiggfreedCommon/Tracks/<Owner>/<Id>.json}: a named value a player climbs, read
@@ -55,8 +59,8 @@ import com.ziggfreed.common.track.gain.GainFactors;
  * reached and how often they prestiged. Every read of a level that gates content reads the best ever, so a
  * prestige, which resets only the current climb, never locks anything again. Each {@code Unlocks} row pays a
  * Claim the first time the best level reaches one of its levels, never twice. Every leaf is nullable and
- * inherited through {@code Parent}: {@code Unlocks} replaces whole, every group merges leaf by leaf. The server
- * owner retunes any of it in {@code mods/ziggfreedcommon/tracks.json}.
+ * inherited through {@code Parent}: {@code Unlocks} rows merge by their name ({@link Unlock#key()}), every group
+ * merges leaf by leaf. The server owner retunes any of it in {@code mods/ziggfreedcommon/tracks.json}.
  */
 public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMap<String, TrackAsset>> {
 
@@ -91,6 +95,7 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
     @Nullable protected Boolean enabled;
     @Nullable protected ContentTextAsset text;
     @Nullable protected String icon;
+    @Nullable protected PlateComposition plate;
     @Nullable protected Integer order;
     @Nullable protected String category;
     @Nullable private GateSpec gate;
@@ -106,6 +111,7 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
     @Nullable protected Prestige prestige;
     @Nullable protected Unlock[] unlocks;
     @Nullable protected Gain gain;
+    @Nullable protected Boolean pooled;
     @Nullable protected Derived derived;
 
     /** The live part of the {@code Requires} block, lifted once per instance ({@link StoreGates#live}). */
@@ -115,6 +121,10 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
         // Points.Grants decodes the library's own grant kinds in any JVM, setup or none.
         BuiltInGrants.ensure();
     }
+
+    /** The {@code Unlocks} field's codec: its rows merge by their name under Parent and in the owner file. */
+    private static final InheritKeyedArrayCodec<Unlock> UNLOCKS_CODEC = new InheritKeyedArrayCodec<>(Unlock.CODEC,
+            Unlock[]::new, Unlock::key, Unlock::over);
 
     public static final AssetBuilderCodec<String, TrackAsset> CODEC = AssetBuilderCodec.builder(
                     TrackAsset.class,
@@ -139,6 +149,13 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
             .metadata(EditorSchema.assetRef(Item.class))
             .documentation("The item whose picture stands for the track wherever it is shown, its rewards "
                     + "included.").add()
+            .appendInherited(new KeyedCodec<>("Plate", PlateComposition.whole("track's Plate"), false),
+                    (a, v) -> a.plate = v, a -> a.plate, (a, p) -> a.plate = p.plate)
+            .documentation("The banner across the top of the track's page, made from pictures the game already "
+                    + "has: a colour or a gradient, an optional glow and texture, and item or NPC pictures placed on "
+                    + "the banner, the track's own picture drawn first. Leave it out for its category's Plate, else "
+                    + "the track's picture on a plain plate in its category's colour. One piece: a layer that writes "
+                    + "it replaces the inherited one whole.").add()
             .appendInherited(new KeyedCodec<>("Order", Codec.INTEGER, false),
                     (a, v) -> a.order = v, a -> a.order, (a, p) -> a.order = p.order)
             .metadata(EditorSchema.defaultValue(0L))
@@ -185,8 +202,9 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
                     + "audit alone, never in play. Leave it out to check only that each row can open.").add()
             .appendInherited(new KeyedCodec<>("Loadouts", Loadouts.CODEC, false),
                     (a, v) -> a.loadouts = v, a -> a.loadouts, (a, p) -> a.loadouts = p.loadouts)
-            .documentation("Saved builds: how many a player keeps on this track and what swapping to one costs. "
-                    + "Each leaf left out reads from the track's category, else none are kept and a swap is free.")
+            .documentation("Saved builds: how many a player keeps on this track, the further ones that open on their "
+                    + "own row (Slots), and what swapping to one costs. Each leaf left out reads from the track's "
+                    + "category, else none are kept and a swap is free.")
             .add()
             .appendInherited(new KeyedCodec<>("Respec", Respec.CODEC, false),
                     (a, v) -> a.respec = v, a -> a.respec, (a, p) -> a.respec = p.respec)
@@ -201,20 +219,32 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
             .documentation("Whether a player may prestige this track: start the climb again from the bottom, "
                     + "keeping the best level they ever reached, so nothing they unlocked locks again and no "
                     + "unlock pays twice. Leave it out for a track that never prestiges.").add()
-            .appendInherited(new KeyedCodec<>("Unlocks", new ArrayCodec<>(Unlock.CODEC, Unlock[]::new), false),
+            .appendInherited(new KeyedCodec<>("Unlocks", UNLOCKS_CODEC, false),
                     (a, v) -> a.unlocks = v, a -> a.unlocks, (a, p) -> a.unlocks = p.unlocks)
             .documentation("Rewards for reaching levels: each row pays its Rewards as a Claim the player "
                     + "collects, once for each of its levels the best level ever reached passes, and never "
                     + "twice, whatever a prestige does. A row added later pays what is already behind the "
                     + "player. A player's record knows each row by its Id (or, unauthored, by its levels), never "
-                    + "by its place, so the rows can be reordered freely. Under Parent this list replaces the "
-                    + "parent's whole.").add()
+                    + "by its place, so the rows can be reordered freely. Under Parent, and in the owner file, "
+                    + "rows merge by that name: a row of the same name changes only the leaves it writes, and "
+                    + "every other row is kept, so one ladder on a parent track serves every track under it and "
+                    + "a track adds or retunes one row of its own. A reward's leaf may write {Track} for the id "
+                    + "of the track paying it (Cape_{Track} on a parent track hands each track its own), and "
+                    + "{TrackName} for what that track is called in the server's language (a command naming the "
+                    + "track a level paid on).").add()
             .appendInherited(new KeyedCodec<>("Gain", Gain.CODEC, false),
                     (a, v) -> a.gain = v, a -> a.gain, (a, p) -> a.gain = p.gain)
             .documentation("How a gain on this track is worked out before it lands: the named factors it runs, "
                     + "in order, the ones that add together, and the rested pool. Leave it out for the usual order "
-                    + "(World, Bonus, Boost, Prestige, Rested), Bonus and Boost adding together, and no rested "
-                    + "pool.").add()
+                    + "(Idle, World, Bonus, Boost, Prestige, Rested), Bonus and Boost adding together, and no "
+                    + "rested pool.").add()
+            .appendInherited(new KeyedCodec<>("Pooled", Codec.BOOLEAN, false),
+                    (a, v) -> a.pooled = v, a -> a.pooled, (a, p) -> a.pooled = p.pooled)
+            .metadata(EditorSchema.defaultValue(true))
+            .documentation("Whether the shared pools may pay this track: a lamp that offers every track or a "
+                    + "category, and the gain stats that lift every track (TrackGain) or every track of a category "
+                    + "(CategoryGain_<Category>). False keeps the track to its own sources and its own TrackGain_<Id> "
+                    + "stat: a lamp that names it by id still reaches it. True when unauthored.").add()
             .appendInherited(new KeyedCodec<>("Derived", Derived.CODEC, false),
                     (a, v) -> a.derived = v, a -> a.derived, (a, p) -> a.derived = p.derived)
             .documentation("Makes this track a reading of other tracks instead of a climb of its own: its level, "
@@ -222,7 +252,8 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
                     + "requirement, level tag and reading that names it sees them with no change of its own. It "
                     + "holds no value: a gain or a set on it lands on its highest source under Highest, and is "
                     + "refused under Sum. A source that is itself derived is skipped. A derived track with no usable "
-                    + "source is not usable. It still names a Curve, which its tiers read on. Leave it out for an "
+                    + "source is not usable. Its Unlocks pay as an ordinary track's do, each level once, as its "
+                    + "reading reaches it. It still names a Curve, which its tiers read on. Leave it out for an "
                     + "ordinary track.").add()
             .build();
 
@@ -262,10 +293,35 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
         return this;
     }
 
+    /**
+     * What an owner entry writing {@code "Cap": cap} and nothing else decodes to against this track: the same id,
+     * every other leaf inherited. What a consumer's cap word ({@link TrackConfig#ownerCap}) stands for in the owner
+     * layer. This track itself, with a warning, when the entry cannot be read (never with a whole library jar).
+     */
+    @Nonnull
+    TrackAsset cappedAt(int cap) {
+        try {
+            return CODEC.decodeAndInheritJsonAsset(RawJsonReader.fromJsonString("{ \"Cap\": " + cap + " }"), this,
+                    new AssetExtraInfo<>(new AssetExtraInfo.Data(TrackAsset.class, id, id)));
+        } catch (Exception e) {
+            SafeLog.warn("[track] a consumer's Cap for the track '" + id + "' could not be applied, so its own Cap "
+                    + "stands: " + e.getMessage());
+            return this;
+        }
+    }
+
     /** The track id, exactly as the filename spells it. */
     @Override
     public String getId() {
         return id;
+    }
+
+    /**
+     * May the shared pools pay this track (a lamp offering every track or a category, the {@code TrackGain} and
+     * {@code CategoryGain_<Category>} stats)? The one read each of those asks; unauthored means true.
+     */
+    public boolean pooled() {
+        return pooled == null || pooled;
     }
 
     /** Is the track switched on in its own file? Unauthored means true. */
@@ -288,6 +344,12 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
     @Nullable
     public String icon() {
         return blankToNull(icon);
+    }
+
+    /** The banner its page composes (its {@code Plate}), or null when it writes none (its category's then stands). */
+    @Nullable
+    public PlateComposition plate() {
+        return plate;
     }
 
     /** Its place among the tracks; 0 unless authored. */
@@ -412,7 +474,7 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
         return respec;
     }
 
-    /** The native stat the level is mirrored onto, trimmed, or null for none. */
+    /** The stat id the level is read as (and mirrored onto where it loads), trimmed, or null for none. */
     @Nullable
     public String mirrorStat() {
         return mirror == null ? null : blankToNull(mirror.stat);
@@ -426,6 +488,16 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
     /** Is prestige on for this track: a Prestige group allowing at least one rank? */
     public boolean prestiges() {
         return prestige != null && prestigeRanks() > 0;
+    }
+
+    /**
+     * May a player take this track's next prestige now: prestige on for it ({@link #prestiges}) and on for the server
+     * (the track settings' {@code Prestige.Enabled}, the owner's one switch for every track). What the prestige itself,
+     * a trainer's offer and every "ready" prompt ask; a rank already earned keeps its extra gain, badge and title
+     * whatever the server switch says.
+     */
+    public boolean prestigeOpen() {
+        return prestiges() && TrackSettingsAsset.Config.getInstance().settings().prestigeEnabled();
     }
 
     /**
@@ -455,20 +527,34 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
     }
 
     /**
-     * The unlock rows, in authored order (a null row left out: a row is known by its {@link Unlock#key()}, never
-     * its place); empty when none.
+     * The unlock rows that pay, in authored order (a null row and a row switched off left out: a row is known by its
+     * {@link Unlock#key()}, never its place); empty when none.
      */
     @Nonnull
     public List<Unlock> unlocks() {
         List<Unlock> out = new ArrayList<>();
         if (unlocks != null) {
             for (Unlock row : unlocks) {
-                if (row != null) {
+                if (row != null && row.isEnabled()) {
                     out.add(row);
                 }
             }
         }
         return List.copyOf(out);
+    }
+
+    /**
+     * The lowest level above {@code level} at which a row that pays something pays, or 0 when none does: what a page
+     * shows as the next reward a player is climbing toward. Pure.
+     */
+    public int nextUnlockAbove(int level) {
+        int next = Integer.MAX_VALUE;
+        for (Unlock row : unlocks()) {
+            if (!row.rewards().isEmpty()) {
+                next = Math.min(next, row.nextLevelAfter(level));
+            }
+        }
+        return next == Integer.MAX_VALUE ? 0 : next;
     }
 
     /**
@@ -494,6 +580,9 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
 
     /** Add to {@code into} the missing mod of each unlock reward row its own {@code Requires} keeps off this server. */
     public void collectGatedRows(@Nonnull Collection<String> into) {
+        if (prestige != null) {
+            RewardEntryAsset.collectMissingMods(prestige.rewards, into);
+        }
         if (unlocks == null) {
             return;
         }
@@ -506,6 +595,9 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
 
     /** Does an unlock reward row gate on more than mod presence (a live {@code Requires})? */
     public boolean widensRows() {
+        if (prestige != null && RewardEntryAsset.anyWidened(prestige.rewards)) {
+            return true;
+        }
         if (unlocks == null) {
             return false;
         }
@@ -583,6 +675,48 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
     }
 
     /**
+     * Does each prestige rank of this track earn a title of its own ({@code Prestige.Titles})? True unless written
+     * false; false for a track that never prestiges.
+     */
+    public boolean prestigeTitles() {
+        return prestiges() && !Boolean.FALSE.equals(prestige.titles);
+    }
+
+    /**
+     * What each prestige rank of this track pays as a Claim ({@code Prestige.Rewards}), as reward specs (rows its mod
+     * gate keeps out dropped); empty when none, and for a track that never prestiges.
+     */
+    @Nonnull
+    public List<RewardSpec> prestigeRewards() {
+        if (!prestiges() || prestige.rewards == null) {
+            return List.of();
+        }
+        List<RewardSpec> out = new ArrayList<>();
+        for (RewardEntryAsset entry : prestige.rewards) {
+            RewardSpec spec = entry == null ? null : entry.toSpec();
+            if (spec != null) {
+                out.add(spec);
+            }
+        }
+        return List.copyOf(out);
+    }
+
+    /**
+     * Does a climb of this track owe Claims of its own: an unlock row, or a reward its prestige ranks pay? What decides
+     * whether a move and a login run the track's Claims pass at all.
+     */
+    public boolean paysClaims() {
+        // Asked at every gain: the prestige half reads the array as written, never building the specs.
+        return !unlocks().isEmpty() || (prestiges() && prestige.rewards != null && prestige.rewards.length > 0);
+    }
+
+    /** The {@code Prestige.Rewards} entries as written, for an audit (the mod gate's absent rows left out). */
+    @Nonnull
+    public RewardEntryAsset[] presentPrestigeRewards() {
+        return RewardEntryAsset.present(prestige == null ? null : prestige.rewards);
+    }
+
+    /**
      * Does a Remember or Clear prestige of this track reset picks of {@code kind} ({@code Prestige.Resets}, R852)? The
      * group's leaf for that kind as written, else the kind's own default (R876: the tree's picks and Techniques reset,
      * the Mastery row, what a trainer taught and learned abilities stay). A Keep build resets nothing whatever this
@@ -609,6 +743,81 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
     /** Does this track read other tracks ({@code Derived}) instead of climbing a value of its own? */
     public boolean isDerived() {
         return derived != null;
+    }
+
+    /**
+     * Does this track's file carry the native tag {@code tag} (its own or by {@code Parent}, the engine merging a
+     * parent's tags into its child's), matched without regard to case against every key the engine expands a file's
+     * tags into: a tag's name, each of its values, and {@code Name=Value}? False for a blank tag or a track a module
+     * provided in code, which carries none.
+     */
+    public boolean hasTag(@Nullable String tag) {
+        if (tag == null || tag.isBlank() || data == null) {
+            return false;
+        }
+        Map<String, String[]> tags;
+        try {
+            tags = data.getRawTags();
+        } catch (Throwable t) {
+            return false;
+        }
+        String wanted = tag.trim();
+        for (String key : tags.keySet()) {
+            if (key != null && key.equalsIgnoreCase(wanted)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * The {@code Parent} this track's file names, trimmed, or null for a file naming none (and for a track a module
+     * provided in code, or one an owner entry wrote, which records its own id): what {@link TrackConfig}'s parent
+     * refold reads to find the tracks an owner entry on a parent reaches.
+     */
+    @Nullable
+    public String parentId() {
+        if (data == null) {
+            return null;
+        }
+        try {
+            Object parent = data.getParentKey();
+            String written = parent == null ? null : blankToNull(String.valueOf(parent));
+            return written == null || written.equalsIgnoreCase(id) ? null : written;
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    /**
+     * The values this track's file lists under the native tag {@code tag} (its own or by {@code Parent}, the engine
+     * merging a parent's tags into its child's), the tag's name matched without regard to case, each value trimmed, in
+     * the order written; empty for a blank tag, no such tag, or a track a module provided in code, which carries none.
+     */
+    @Nonnull
+    public List<String> tagValues(@Nullable String tag) {
+        if (tag == null || tag.isBlank() || data == null) {
+            return List.of();
+        }
+        Map<String, String[]> tags;
+        try {
+            tags = data.getRawTags();
+        } catch (Throwable t) {
+            return List.of();
+        }
+        String wanted = tag.trim();
+        List<String> out = new ArrayList<>();
+        for (Map.Entry<String, String[]> entry : tags.entrySet()) {
+            if (entry.getKey() == null || !entry.getKey().equalsIgnoreCase(wanted) || entry.getValue() == null) {
+                continue;
+            }
+            for (String value : entry.getValue()) {
+                if (value != null && !value.isBlank()) {
+                    out.add(value.trim());
+                }
+            }
+        }
+        return out;
     }
 
     /** Is {@code trackId} usable as a track id: not blank, and free of the run separator? */
@@ -651,12 +860,13 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
         }
     }
 
-    /** One branch of a track's tree: what it is called, the item standing for it, and where it sorts. */
+    /** One branch of a track's tree: what it is called, the item standing for it, where it sorts, and its colour. */
     public static final class Branch {
 
         @Nullable protected ContentTextAsset text;
         @Nullable protected String icon;
         @Nullable protected Integer order;
+        @Nullable protected String color;
 
         public static final BuilderCodec<Branch> CODEC = BuilderCodec.builder(Branch.class, Branch::new)
                 .appendInherited(new KeyedCodec<>("Text", ContentTextAsset.CODEC, false),
@@ -671,9 +881,26 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
                         (o, v) -> o.order = v, o -> o.order, (o, p) -> o.order = p.order)
                 .metadata(EditorSchema.defaultValue(0L))
                 .documentation("Where the branch sorts among the track's others: lower first, then by id.").add()
+                .appendInherited(new KeyedCodec<>("Color", Codec.STRING, false),
+                        (o, v) -> o.color = v, o -> o.color, (o, p) -> o.color = p.color)
+                .documentation("The branch's colour on its track's page, as #rrggbb: its name over its column, its "
+                        + "bar, and the marks of the points spent in it. One too dark to read on a row is drawn in the "
+                        + "page's gold instead. Leave it out for the page's own branch colours, given by the branch's "
+                        + "place (copper, blue, rust, violet).").add()
                 .build();
 
         public Branch() {
+        }
+
+        /** The colour the branch writes, as a lower-case {@code #rrggbb}, or null when it writes none it can read. */
+        @Nullable
+        public String color() {
+            return PlateComposition.hex(color);
+        }
+
+        /** Whether the branch writes a {@code Color} that is no {@code #rrggbb}. */
+        public boolean colorMalformed() {
+            return blankToNull(color) != null && color() == null;
         }
 
         /** The localization key the branch is named by, or null. */
@@ -755,20 +982,30 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
     }
 
     /**
-     * The Loadouts group: how many saved builds a player keeps on a track and what a swap costs. A category writes
-     * the same group as its tracks' default, leaf by leaf.
+     * The Loadouts group: how many saved builds a player keeps on a track, the further builds that open on their own
+     * condition ({@code Slots}, rows of the shared {@link SlotRow} shape, the build's number read off each row's id),
+     * and what a swap costs. A category writes the same group as its tracks' default, leaf by leaf.
      */
     public static final class Loadouts {
 
         @Nullable protected Integer max;
+        @Nullable protected SlotRow[] slots;
         @Nullable protected CostAsset swapCost;
 
         public static final BuilderCodec<Loadouts> CODEC = BuilderCodec.builder(Loadouts.class, Loadouts::new)
                 .appendInherited(new KeyedCodec<>("Max", Codec.INTEGER, false),
                         (o, v) -> o.max = v, o -> o.max, (o, p) -> o.max = p.max)
                 .metadata(EditorSchema.defaultValue(0L))
-                .documentation("How many builds a player may save on the track and swap between. 0 when "
-                        + "unauthored (here and on the category): no saved builds.").add()
+                .documentation("How many builds every player may save on the track and swap between. 0 when "
+                        + "unauthored (here and on the category): no saved builds but those Slots opens.").add()
+                .appendInherited(new KeyedCodec<>("Slots", SlotRow.ARRAY_CODEC, false),
+                        (o, v) -> o.slots = v, o -> o.slots, (o, p) -> o.slots = p.slots)
+                .documentation("Further saved builds, past Max, each open on its own row: the row's Id is the "
+                        + "build's number (III or 3 is the third), and it opens while its Requires holds and its Pick "
+                        + "is owned ({Track} in the Pick stands for this track's id, so one row on a parent track "
+                        + "serves every track under it). A row numbered at or under Max changes nothing. A build "
+                        + "saved in a slot that later closes stays saved, out of use until it opens again. Under "
+                        + "Parent this list replaces the parent's whole; left out here, the category's.").add()
                 .appendInherited(new KeyedCodec<>("SwapCost", CostAsset.CODEC, false),
                         (o, v) -> o.swapCost = v, o -> o.swapCost, (o, p) -> o.swapCost = p.swapCost)
                 .documentation("What a swap to a saved build costs, in any wallet or item (the one price shape "
@@ -782,6 +1019,15 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
         @Nullable
         public Integer max() {
             return max == null ? null : Math.max(0, max);
+        }
+
+        /**
+         * The further builds' rows as written ({@link SlotRow#rows}: a row with no id, or repeating one, left out), or
+         * null when unauthored (so a track's own empty list stands over its category's).
+         */
+        @Nullable
+        public List<SlotRow> slots() {
+            return slots == null ? null : SlotRow.rows(slots);
         }
 
         /** The swap's price as written, or null when unauthored. */
@@ -829,7 +1075,7 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
         }
     }
 
-    /** The Mirror group: the native stat the level is written onto. */
+    /** The Mirror group: the stat id the level is read as, and written onto where that stat loads. */
     public static final class Mirror {
 
         @Nullable protected String stat;
@@ -839,9 +1085,10 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
                 .appendInherited(new KeyedCodec<>("Stat", Codec.STRING, false),
                         (o, v) -> o.stat = v, o -> o.stat, (o, p) -> o.stat = p.stat)
                 .metadata(EditorSchema.assetRef(EntityStatType.class))
-                .documentation("The native stat (an EntityStatType id) whose maximum carries the level, written "
-                        + "whenever it changes and again at login. A stat this server does not have is reported "
-                        + "and nothing is written.").add()
+                .documentation("The stat id the level is read as: hytale:stat on it answers this track's level "
+                        + "wherever it is read. Where an EntityStatType of that id loads, its maximum also carries "
+                        + "the level, written whenever it changes and again at login; where none loads, nothing is "
+                        + "written and the reading still answers, so a track needs no stat file for it.").add()
                 .appendInherited(new KeyedCodec<>("Current", Codec.BOOLEAN, false),
                         (o, v) -> o.current = v, o -> o.current, (o, p) -> o.current = p.current)
                 .metadata(EditorSchema.defaultValue(false))
@@ -867,6 +1114,8 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
         @Nullable protected Resets resets;
         @Nullable protected Double gainPercent;
         @Nullable protected Boolean inBoostCap;
+        @Nullable protected Boolean titles;
+        @Nullable protected RewardEntryAsset[] rewards;
 
         public static final BuilderCodec<Prestige> CODEC = BuilderCodec.builder(Prestige.class, Prestige::new)
                 .appendInherited(new KeyedCodec<>("Ranks", Codec.INTEGER, false),
@@ -911,6 +1160,18 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
                 .documentation("True counts GainPercent as one more boost: the Boost factor adds it to the boosts "
                         + "it sums, under the boosts' cap, and the Prestige factor pays nothing of its own. False, or "
                         + "unauthored, pays it as its own factor, outside the cap.").add()
+                .appendInherited(new KeyedCodec<>("Titles", Codec.BOOLEAN, false),
+                        (o, v) -> o.titles = v, o -> o.titles, (o, p) -> o.titles = p.titles)
+                .metadata(EditorSchema.defaultValue(true))
+                .documentation("Whether each prestige rank of this track earns a title of its own (\"Mining "
+                        + "Prestige III\"), kept secret until earned, for as many ranks as the track settings' "
+                        + "Prestige.TitleRanks says. True when unauthored.").add()
+                .appendInherited(new KeyedCodec<>("Rewards", RewardEntryAsset.rows(), false),
+                        (o, v) -> o.rewards = v, o -> o.rewards, (o, p) -> o.rewards = p.rewards)
+                .documentation("What each prestige rank of this track pays, as one Claim the player collects (the "
+                        + "same reward entries a quest pays): a rank pays once, when it is earned, and a rank earned "
+                        + "before a reward was written here pays at the player's next login. Leave it out for none.")
+                .add()
                 .build();
 
         public Prestige() {
@@ -945,6 +1206,8 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
             p.resets = this.resets;
             p.gainPercent = this.gainPercent;
             p.inBoostCap = this.inBoostCap;
+            p.titles = this.titles;
+            p.rewards = this.rewards;
             return p;
         }
     }
@@ -1016,10 +1279,11 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
         public static final BuilderCodec<Gain> CODEC = BuilderCodec.builder(Gain.class, Gain::new)
                 .appendInherited(new KeyedCodec<>("Factors", Codec.STRING_ARRAY, false),
                         (o, v) -> o.factors = v, o -> o.factors, (o, p) -> o.factors = p.factors)
-                .documentation("The named factors every gain on this track runs through, in this order: World "
+                .documentation("The named factors every gain on this track runs through, in this order: Idle "
+                        + "(nothing while the player is idle, as the track settings' Idle.Minutes says), World "
                         + "(the world's track rules), Bonus (the player's TrackGain stats), Boost (boosts), Prestige "
                         + "(the extra a prestiged climb earns), Rested (the rested pool below), and any another mod "
-                        + "registers. A name nothing registered changes nothing. Leave it out for World, Bonus, "
+                        + "registers. A name nothing registered changes nothing. Leave it out for Idle, World, Bonus, "
                         + "Boost, Prestige, Rested. A loss is never changed.").add()
                 .appendInherited(new KeyedCodec<>("Additive", Codec.STRING_ARRAY, false),
                         (o, v) -> o.additive = v, o -> o.additive, (o, p) -> o.additive = p.additive)
@@ -1039,26 +1303,38 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
     }
 
     /**
-     * The Derived group: the tracks a derived track reads ({@code From}) and how it reads them ({@code Reading}).
-     * Shaped so a later reading (unlocks or a level mirror on a derived track) adds leaves beside these without
-     * reshaping them.
+     * The Derived group: the tracks a derived track reads ({@code From}), how it reads them ({@code Reading}) and
+     * from what level a source counts ({@code MinLevel}). Shaped so a later reading (a level mirror on a derived
+     * track) adds leaves beside these without reshaping them.
      */
     public static final class Derived {
 
+        /** The level a source counts from when {@code MinLevel} is unwritten: every level counts. */
+        public static final int DEFAULT_MIN_LEVEL = 1;
+
         @Nullable protected From from;
         @Nullable protected String reading;
+        @Nullable protected Integer minLevel;
 
         public static final BuilderCodec<Derived> CODEC = BuilderCodec.builder(Derived.class, Derived::new)
                 .appendInherited(new KeyedCodec<>("From", From.CODEC, false),
                         (o, v) -> o.from = v, o -> o.from, (o, p) -> o.from = p.from)
                 .documentation("The tracks this one reads: the ones Tracks names, in that order, then every "
-                        + "track in the categories Categories names, by Order then id, each once. A track that is "
+                        + "track in the categories Categories names, then every track carrying a tag Tags names, "
+                        + "each by Order then id and each once, less the ones Except names. A track that is "
                         + "switched off, has no loaded curve, is itself derived or is this track is left out.").add()
                 .appendInherited(new KeyedCodec<>("Reading", Codec.STRING, false),
                         (o, v) -> o.reading = v, o -> o.reading, (o, p) -> o.reading = p.reading)
                 .metadata(DerivedReading.editorHint())
                 .metadata(EditorSchema.defaultValue(DerivedReading.HIGHEST.word()))
                 .documentation(DerivedReading.DOCUMENTATION).add()
+                .appendInherited(new KeyedCodec<>("MinLevel", Codec.INTEGER, false),
+                        (o, v) -> o.minLevel = v, o -> o.minLevel, (o, p) -> o.minLevel = p.minLevel)
+                .metadata(EditorSchema.defaultValue((long) DEFAULT_MIN_LEVEL))
+                .documentation("The level a source must stand at to count: below it a source adds nothing to a Sum "
+                        + "and is passed over by Highest. 2 leaves out every source still at its first level, so a "
+                        + "track added to the sources later moves nobody's reading until it is climbed. 1 when "
+                        + "unauthored: every level counts.").add()
                 .build();
 
         public Derived() {
@@ -1074,6 +1350,28 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
         @Nonnull
         public List<String> categories() {
             return from == null ? List.of() : words(from.categories);
+        }
+
+        /** The native tags {@code From.Tags} names, trimmed, blanks left out, in authored order. */
+        @Nonnull
+        public List<String> tags() {
+            return from == null ? List.of() : words(from.tags);
+        }
+
+        /** The track ids {@code From.Except} leaves out, trimmed, blanks left out, in authored order. */
+        @Nonnull
+        public List<String> except() {
+            return from == null ? List.of() : words(from.except);
+        }
+
+        /** Does {@code From} name any source at all: a track, a category or a tag? */
+        public boolean namesAnySource() {
+            return !tracks().isEmpty() || !categories().isEmpty() || !tags().isEmpty();
+        }
+
+        /** The level a source counts from: the authored {@code MinLevel}, at least 1; 1 when unwritten. */
+        public int minLevel() {
+            return minLevel == null ? DEFAULT_MIN_LEVEL : Math.max(DEFAULT_MIN_LEVEL, minLevel);
         }
 
         /** How the sources are read: the authored word, {@link DerivedReading#HIGHEST} when unwritten or unknown. */
@@ -1099,11 +1397,16 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
         }
     }
 
-    /** The From group of a derived track: the tracks it reads, by id and by category. */
+    /**
+     * The From group of a derived track: the tracks it reads, by id, by category and by a native tag on the track
+     * itself, and the ones it leaves out.
+     */
     public static final class From {
 
         @Nullable protected String[] tracks;
         @Nullable protected String[] categories;
+        @Nullable protected String[] tags;
+        @Nullable protected String[] except;
 
         public static final BuilderCodec<From> CODEC = BuilderCodec.builder(From.class, From::new)
                 .appendInherited(new KeyedCodec<>("Tracks", Codec.STRING_ARRAY, false),
@@ -1114,6 +1417,16 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
                         (o, v) -> o.categories = v, o -> o.categories, (o, p) -> o.categories = p.categories)
                 .documentation("Category ids (a track's Category) whose every track this track reads too, after "
                         + "the ones Tracks names, by Order then id.").add()
+                .appendInherited(new KeyedCodec<>("Tags", Codec.STRING_ARRAY, false),
+                        (o, v) -> o.tags = v, o -> o.tags, (o, p) -> o.tags = p.tags)
+                .documentation("Native tags a track file carries in its own Tags (or its Parent's): every track "
+                        + "carrying one is read too, after the ones Tracks and Categories bring, by Order then id. "
+                        + "Write a tag's name, or Name=Value for one value of it. A track joins by carrying the tag "
+                        + "in its own file, so another mod's track counts with no edit here.").add()
+                .appendInherited(new KeyedCodec<>("Except", Codec.STRING_ARRAY, false),
+                        (o, v) -> o.except = v, o -> o.except, (o, p) -> o.except = p.except)
+                .documentation("Track ids this track never reads, whatever Tracks, Categories or Tags bring: a "
+                        + "server owner's way to leave one track out.").add()
                 .build();
 
         public From() {
@@ -1237,9 +1550,12 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
         static final String NO_LEVEL_KEY = "none";
 
         @Nullable protected String id;
+        @Nullable protected Boolean enabled;
         @Nullable protected int[] at;
         @Nullable protected Integer every;
         @Nullable protected RewardEntryAsset[] rewards;
+        @Nullable protected RewardEntryAsset[] auto;
+        @Nullable protected UnlockText text;
 
         /** {@link #key()}, worked out on first ask (a row is never changed once decoded). */
         @Nullable private volatile String key;
@@ -1254,7 +1570,16 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
                         + "Every 4 is every_4, both together at_2_every_4), so adding a higher level to a live row "
                         + "keeps its record, while changing its lowest level or its Every makes it a new row that "
                         + "pays again: give it an Id before you do. Two rows known by the same name share one "
-                        + "record, so the later one pays no level the first has passed.").add()
+                        + "record, so the later one pays no level the first has passed. A row a Parent track or "
+                        + "the owner file writes under the same name is that row: write only the leaves you change "
+                        + "(its Rewards, its At, Enabled false).").add()
+                .appendInherited(new KeyedCodec<>("Enabled", Codec.BOOLEAN, false),
+                        (o, v) -> o.enabled = v, o -> o.enabled, (o, p) -> o.enabled = p.enabled)
+                .metadata(EditorSchema.defaultValue(true))
+                .documentation("False takes this row out: it pays nothing and a player's record of it stays where "
+                        + "it stood, so switching it back on pays every level of it already behind the player. "
+                        + "To settle a row's levels without paying anything, keep it on and leave its Rewards "
+                        + "empty instead. Unauthored means true.").add()
                 .appendInherited(new KeyedCodec<>("At", Codec.INT_ARRAY, false),
                         (o, v) -> o.at = v, o -> o.at, (o, p) -> o.at = p.at)
                 .documentation("The levels this row pays at, each once.").add()
@@ -1267,9 +1592,26 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
                         (o, v) -> o.rewards = v, o -> o.rewards, (o, p) -> o.rewards = p.rewards)
                 .documentation("What each level of this row pays, as one Claim the player collects: the same "
                         + "reward entries a quest pays.").add()
+                .appendInherited(new KeyedCodec<>("Auto",
+                                RewardEntryAsset.rows(), false),
+                        (o, v) -> o.auto = v, o -> o.auto, (o, p) -> o.auto = p.auto)
+                .documentation("What reaching each level of this row grants on the spot, beside its Claim, the way "
+                        + "an achievement's Auto rewards land: for a title, which lands the moment it is earned. "
+                        + "Anything a player should collect belongs in Rewards. A grant that cannot land now (the "
+                        + "player gone) waits with its level for the next pass.").add()
+                .appendInherited(new KeyedCodec<>("Text", UnlockText.CODEC, false),
+                        (o, v) -> o.text = v, o -> o.text, (o, p) -> o.text = p.text)
+                .documentation("This row's own words: its NameKey names what a level of it pays on a track's road "
+                        + "(\"Level 50 cache\"). Unauthored, the road reads \"Level 50 reward\".").add()
                 .build();
 
         public Unlock() {
+        }
+
+        /** The lang key naming what a level of this row pays (its {@code Text.NameKey}), or null for none. */
+        @Nullable
+        public String nameKey() {
+            return text == null ? null : blankToNull(text.nameKey);
         }
 
         /** Java-side factory, for a test or a consumer's own default; sets the same fields the codec fills. */
@@ -1280,6 +1622,28 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
             u.every = every;
             u.rewards = rewards == null ? null : rewards.clone();
             return u;
+        }
+
+        /**
+         * This row written over {@code parent}, the row of the same name a Parent track or the shipped file holds:
+         * each leaf this row writes wins, each it leaves out is the parent row's. Pure.
+         */
+        @Nonnull
+        public Unlock over(@Nonnull Unlock parent) {
+            Unlock u = new Unlock();
+            u.id = id != null ? id : parent.id;
+            u.enabled = enabled != null ? enabled : parent.enabled;
+            u.at = at != null ? at.clone() : parent.at == null ? null : parent.at.clone();
+            u.every = every != null ? every : parent.every;
+            u.rewards = rewards != null ? rewards.clone() : parent.rewards == null ? null : parent.rewards.clone();
+            u.auto = auto != null ? auto.clone() : parent.auto == null ? null : parent.auto.clone();
+            u.text = text != null ? text : parent.text;
+            return u;
+        }
+
+        /** Is the row switched on (unauthored means on)? */
+        public boolean isEnabled() {
+            return enabled == null || enabled;
         }
 
         /**
@@ -1324,7 +1688,7 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
 
         /** {@code raw} as a key: lower-cased, every character but a letter, a digit, {@code _} and {@code -} as _. */
         @Nonnull
-        private static String keyChars(@Nonnull String raw) {
+        static String keyChars(@Nonnull String raw) {
             String lower = raw.toLowerCase(Locale.ROOT);
             StringBuilder out = new StringBuilder(lower.length());
             for (int i = 0; i < lower.length(); i++) {
@@ -1414,6 +1778,47 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
         @Nonnull
         public RewardEntryAsset[] presentEntries() {
             return RewardEntryAsset.present(rewards);
+        }
+
+        /**
+         * What one level of this row grants on the spot ({@code Auto}), as reward specs (rows its mod gate keeps out
+         * dropped); empty when none.
+         */
+        @Nonnull
+        public List<RewardSpec> autoRewards() {
+            List<RewardSpec> out = new ArrayList<>();
+            if (auto == null) {
+                return out;
+            }
+            for (RewardEntryAsset entry : auto) {
+                RewardSpec spec = entry == null ? null : entry.toSpec();
+                if (spec != null) {
+                    out.add(spec);
+                }
+            }
+            return List.copyOf(out);
+        }
+
+        /** The {@code Auto} entries as written, for an audit (the mod gate's absent rows left out). */
+        @Nonnull
+        public RewardEntryAsset[] presentAutoEntries() {
+            return RewardEntryAsset.present(auto);
+        }
+    }
+
+    /** An unlock row's own words ({@code Text}): its {@code NameKey}, what a level of it pays. */
+    public static final class UnlockText {
+
+        @Nullable protected String nameKey;
+
+        public static final BuilderCodec<UnlockText> CODEC = BuilderCodec.builder(UnlockText.class, UnlockText::new)
+                .appendInherited(new KeyedCodec<>("NameKey", Codec.STRING, false),
+                        (o, v) -> o.nameKey = v, o -> o.nameKey, (o, p) -> o.nameKey = p.nameKey)
+                .documentation("The lang key naming what a level of this row pays on a track's road, written in "
+                        + "full (\"yourmod.track.mining.cache\" reading \"Level {0} cache\", its level as {0}).").add()
+                .build();
+
+        public UnlockText() {
         }
     }
 }

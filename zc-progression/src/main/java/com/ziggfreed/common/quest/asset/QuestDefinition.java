@@ -107,10 +107,10 @@ public record QuestDefinition(@Nonnull String id, @Nonnull Quest quest, @Nullabl
                 .titleKey(titleKey)
                 .titleConventionKey(ConventionKeys.questTitle(quest.id()))
                 .displayName(displayName)
-                .titleArgs(ContentText.amountArgs(titleArgs, amount))
+                .titleArgsLater(ContentText.lazyArgs(titleArgs, amount))
                 .flavorKey(flavorKey)
                 .flavorConventionKey(ConventionKeys.questFlavor(quest.id()))
-                .flavorArgs(ContentText.amountArgs(flavorArgs, amount));
+                .flavorArgsLater(ContentText.lazyArgs(flavorArgs, amount));
         for (Map.Entry<String, String> entry : lore.entrySet()) {
             text.lore(entry.getKey(), entry.getValue());
         }

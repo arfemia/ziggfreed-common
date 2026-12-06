@@ -57,6 +57,16 @@ public interface ReputationNative {
      */
     long statMax(@Nullable Store<EntityStore> store, @Nullable Ref<EntityStore> ref, @Nullable String statId);
 
+    /**
+     * What the player's grants of {@code statId} scoped to a gain on the reputation {@code reputationId} add there
+     * (zc-track's {@code ZigOnGain}, through zc-entity's act term), whole points beside {@link #statMax}. 0 by
+     * default: a seam with no entities holds no such grant.
+     */
+    default long gainActPoints(@Nullable Store<EntityStore> store, @Nullable Ref<EntityStore> ref,
+            @Nullable String statId, @Nonnull String reputationId) {
+        return 0L;
+    }
+
     /** Is the NPC role {@code roleName} a member of the native NPCGroup {@code npcGroupId}? */
     boolean roleInGroup(@Nonnull String roleName, @Nonnull String npcGroupId);
 

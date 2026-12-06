@@ -113,6 +113,15 @@ public class ContentTextAsset {
         return t;
     }
 
+    /** Java-side factory with what fills each key's numbered slots; sets the same fields the codec fills. */
+    @Nonnull
+    public static ContentTextAsset of(@Nullable String titleKey, @Nullable String flavorKey,
+            @Nullable String displayName, @Nullable TextArgs textArgs) {
+        ContentTextAsset t = of(titleKey, flavorKey, displayName);
+        t.textArgs = textArgs;
+        return t;
+    }
+
     @Nullable
     public String getTitleKey() {
         return titleKey;

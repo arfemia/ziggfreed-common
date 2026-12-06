@@ -1,0 +1,78 @@
+{
+  "$Comment": "The library's scaffold: a light wooden block a player can climb, which crumbles away a while after it is placed and gives nothing back (the building rule Zig_Scaffold in Server/ZiggfreedCommon/BuildRules says how long; a talent's rule may make it longer or shorter, and a rule's Shape may lay several at once). Made at the workbench, eight from four sticks. Override this file by id to reskin it.",
+  "TranslationProperties": {
+    "Name": "ziggfreedcommon.build.item.scaffold.name",
+    "Description": "ziggfreedcommon.build.item.scaffold.description"
+  },
+  "Categories": [
+    "Blocks.Wood"
+  ],
+  "MaxStack": 100,
+  "Icon": "Icons/ItemsGenerated/Wood_Softwood_Planks.png",
+  "PlayerAnimationsId": "Block",
+  "Recipe": {
+    "Input": [
+      {
+        "ItemId": "Ingredient_Stick",
+        "Quantity": 4
+      }
+    ],
+    "BenchRequirement": [
+      {
+        "Type": "Crafting",
+        "Categories": [
+          "Workbench_Survival"
+        ],
+        "Id": "Workbench"
+      }
+    ],
+    "OutputQuantity": 8
+  },
+  "BlockType": {
+    "Material": "Solid",
+    "DrawType": "Cube",
+    "Opacity": "Transparent",
+    "Group": "Wood",
+    "Flags": {},
+    "Gathering": {
+      "Breaking": {
+        "GatherType": "Woods"
+      }
+    },
+    "MovementSettings": {
+      "IsClimbable": true
+    },
+    "BlockParticleSetId": "Wood",
+    "Textures": [
+      {
+        "All": "BlockTextures/Wood_Softwood_Planks_02.png",
+        "Weight": 1
+      }
+    ],
+    "ParticleColor": "#65482d",
+    "BlockSoundSetId": "Wood",
+    "PhysicalMaterialId": "Wood",
+    "TextureComputedColor": "#724B2D"
+  },
+  "Tags": {
+    "Type": [
+      "Wood"
+    ],
+    "Family": [
+      "ZiggfreedCommon"
+    ]
+  },
+  "ItemSoundSetId": "ISS_Blocks_Wood",
+  "IconProperties": {
+    "Scale": 0.58823,
+    "Rotation": [
+      22.5,
+      45,
+      22.5
+    ],
+    "Translation": [
+      0,
+      -13.5
+    ]
+  }
+}

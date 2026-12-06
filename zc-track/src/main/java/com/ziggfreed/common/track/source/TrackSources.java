@@ -4,10 +4,12 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.IntSupplier;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -19,12 +21,19 @@ import com.ziggfreed.common.progress.gate.GateSpec;
 import com.ziggfreed.common.track.TrackKey;
 import com.ziggfreed.common.track.asset.TrackAsset;
 import com.ziggfreed.common.track.asset.TrackConfig;
+import com.ziggfreed.common.track.gain.TrackSettingsAsset;
 
 /**
  * Every track source folded into one table per track ({@link MomentTable}, zc-core), and the index a produced
  * moment is answered through: the kinds some source listens for, and per kind the tracks whose table has a row for
  * it. Built on the first ask after a source or track fold ({@link #invalidate}), in sorted id order, so two files
  * writing one pattern for one moment resolve to the one whose id sorts last.
+ *
+ * <p><b>Groups and routes.</b> A source competing in an exclusive group folds into the group's table, across tracks
+ * ({@link #groupTable}: the most specific row the player has reached pays alone), a routed source into its route's
+ * ({@link #routeTable}: paid onto the tracks the route names); a source answering several kinds
+ * ({@code AlsoKinds}) folds its rows under each. A source naming a consumer's own climb ({@link OwnClimbs}) folds as a
+ * track's would.
  *
  * <p><b>What it costs when nothing listens.</b> {@link #listens} is one lookup in a map of the kinds some source
  * names; the reaction ({@link TrackSourceReactions}) asks it before reading anything off the moment.
@@ -77,18 +86,60 @@ public final class TrackSources {
      * @param requires  the source's live {@code Requires}, or null
      * @param diminish  the source's diminishing returns, or null
      * @param skipSpawned whether a spawner's mob pays nothing
+     * @param standSeconds how long a placement's block must stand before it pays, 0 for at once
      */
     public record Paid(@Nonnull String sourceId, @Nonnull String trackId, @Nonnull String label,
                        @Nonnull SourceRow row, @Nullable GateSpec requires, @Nullable DiminishSpec diminish,
-                       boolean skipSpawned) {
+                       boolean skipSpawned, int standSeconds) {
+
+        /** A row paying at once (no stand time). */
+        public Paid(@Nonnull String sourceId, @Nonnull String trackId, @Nonnull String label,
+                @Nonnull SourceRow row, @Nullable GateSpec requires, @Nullable DiminishSpec diminish,
+                boolean skipSpawned) {
+            this(sourceId, trackId, label, row, requires, diminish, skipSpawned, 0);
+        }
     }
 
-    /** One track's table, for the moments of one kind. */
-    record TrackTable(@Nonnull String trackId, @Nonnull MomentTable<Paid> table) {
+    /**
+     * The soft gate (R609): the first of {@code ladder} (most specific first) whose row's {@code Level} the player's
+     * current climb has reached, or null when none has. {@code level} is asked at most once, and only when a row
+     * waits for a level above 1, so a table with no gated row never reads the track. Pure.
+     */
+    @Nullable
+    public static Paid reached(@Nonnull List<Paid> ladder, @Nonnull IntSupplier level) {
+        int read = -1;
+        for (Paid paid : ladder) {
+            if (paid.row().level() <= 1) {
+                return paid;
+            }
+            if (read < 0) {
+                read = Math.max(1, level.getAsInt());
+            }
+            if (paid.row().reachedAt(read)) {
+                return paid;
+            }
+        }
+        return null;
     }
 
-    /** One fold: per kind the tracks listening, per track its table. */
-    record Folded(@Nonnull Map<String, List<TrackTable>> byKind, @Nonnull Map<String, MomentTable<Paid>> byTrack) {
+    /**
+     * What a table answers for: one track's own rows, an exclusive group's rows across every track (the most specific
+     * row the player has reached among them pays, alone), or a route's rows (paid onto each track the route names).
+     */
+    enum Shape {
+        TRACK, GROUP, ROUTE
+    }
+
+    /**
+     * One table, for the moments of one kind: its shape and the id it is kept under (a track id as its file spells
+     * it, a group id, a route id).
+     */
+    record TrackTable(@Nonnull Shape shape, @Nonnull String id, @Nonnull MomentTable<Paid> table) {
+    }
+
+    /** One fold: per kind the tables listening, and each table by its shape and lower-cased id. */
+    record Folded(@Nonnull Map<String, List<TrackTable>> byKind, @Nonnull Map<String, MomentTable<Paid>> byTrack,
+                  @Nonnull Map<String, MomentTable<Paid>> byGroup, @Nonnull Map<String, MomentTable<Paid>> byRoute) {
     }
 
     @Nullable private static volatile Folded folded;
@@ -118,10 +169,37 @@ public final class TrackSources {
         }
     }
 
-    /** {@code trackId}'s folded table (any case), or an empty one (an audit, an admin view). */
+    /**
+     * {@code trackId}'s folded table (any case), or an empty one (an audit, an admin view): its own rows, without
+     * those of its sources that compete in an exclusive group ({@link #groupTable}) or pay through a route.
+     */
     @Nonnull
     public static MomentTable<Paid> tableOf(@Nullable String trackId) {
         MomentTable<Paid> table = trackId == null ? null : folded().byTrack().get(TrackKey.normalize(trackId));
+        return table == null ? MomentTable.empty() : table;
+    }
+
+    /**
+     * The exclusive group {@code group}'s folded table (any case), or an empty one: every competing source's rows
+     * across every track, each row's {@link Paid#trackId} the track it pays, two tracks' rows on one key kept apart
+     * and the first source by id keeping a tie. A reader asking which track a moment would pay walks its ladder.
+     */
+    @Nonnull
+    public static MomentTable<Paid> groupTable(@Nullable String group) {
+        MomentTable<Paid> table = group == null ? null
+                : folded().byGroup().get(group.trim().toLowerCase(Locale.ROOT));
+        return table == null ? MomentTable.empty() : table;
+    }
+
+    /**
+     * The route {@code route}'s folded table (any case), or an empty one: every source naming the route, its rows'
+     * {@link Paid#trackId} blank (the route names the tracks per moment). A reader asking what a target would pay
+     * through the route (a consumer pricing a hit off its kill rows) walks it.
+     */
+    @Nonnull
+    public static MomentTable<Paid> routeTable(@Nullable String route) {
+        MomentTable<Paid> table = route == null ? null
+                : folded().byRoute().get(route.trim().toLowerCase(Locale.ROOT));
         return table == null ? MomentTable.empty() : table;
     }
 
@@ -184,57 +262,146 @@ public final class TrackSources {
         return local;
     }
 
-    /** Fold {@code sources}: enabled ones naming a kind and a switched-on track, in sorted id order. */
+    /**
+     * Fold {@code sources}: enabled ones naming a kind and a switched-on track (or a consumer's own climb,
+     * {@link OwnClimbs}) or a route, never a skeleton ({@code Abstract}), in sorted id order, each answering every kind it names ({@code When.Kind} and
+     * {@code AlsoKinds}). A source competing in an exclusive group ({@link TrackSourceAsset#competesIn}, the server's
+     * Track Settings deciding a source that writes no {@code EveryMatch}) folds into its group's table, keyed by its
+     * track too so two tracks' rows on one key stay two rows; a routed source into its route's table; every other into
+     * its track's.
+     */
     @Nonnull
     static Folded fold(@Nonnull Map<String, TrackSourceAsset> sources) {
+        return fold(sources, serverEveryMatch());
+    }
+
+    /** {@link #fold(Map)} with the server's {@code Sources.EveryMatch} given (a test). */
+    @Nonnull
+    static Folded fold(@Nonnull Map<String, TrackSourceAsset> sources, boolean serverEveryMatch) {
         List<String> ids = new ArrayList<>(sources.keySet());
         Collections.sort(ids);
         Map<String, List<MomentTable.Row<Paid>>> rowsByTrack = new LinkedHashMap<>();
+        Map<String, List<MomentTable.Row<Paid>>> rowsByGroup = new LinkedHashMap<>();
+        Map<String, List<MomentTable.Row<Paid>>> rowsByRoute = new LinkedHashMap<>();
+        Map<String, String> spelling = new LinkedHashMap<>();
         for (String id : ids) {
             TrackSourceAsset source = sources.get(id);
             When when = source == null ? null : source.when();
-            if (source == null || !source.isEnabled() || when == null || when.kindId() == null) {
-                continue;
-            }
-            TrackAsset track = TrackConfig.getInstance().live(source.trackId());
-            if (track == null) {
+            List<String> kinds = source == null ? List.of() : source.kindIds();
+            if (source == null || !source.isEnabled() || source.isAbstract() || when == null || kinds.isEmpty()) {
                 continue;
             }
             String label = SOURCE_PREFIX + id;
-            List<MomentTable.Row<Paid>> rows = rowsByTrack.computeIfAbsent(TrackKey.normalize(track.getId()),
-                    key -> new ArrayList<>());
-            SourceRow base = source.baseRow();
-            if (base != null) {
-                rows.add(MomentTable.Row.of(when, paid(id, track, label, base, source)));
+            String route = source.route();
+            String trackId;
+            List<MomentTable.Row<Paid>> rows;
+            String scope;
+            if (route != null) {
+                trackId = "";
+                scope = "";
+                String key = route.toLowerCase(Locale.ROOT);
+                spelling.putIfAbsent("r:" + key, route);
+                rows = rowsByRoute.computeIfAbsent(key, k -> new ArrayList<>());
+            } else {
+                trackId = trackIdOf(source.trackId());
+                if (trackId == null) {
+                    continue;
+                }
+                String group = source.competesIn(serverEveryMatch);
+                if (group != null) {
+                    String key = group.toLowerCase(Locale.ROOT);
+                    spelling.putIfAbsent("g:" + key, group);
+                    rows = rowsByGroup.computeIfAbsent(key, k -> new ArrayList<>());
+                    scope = TrackKey.normalize(trackId) + '|';
+                } else {
+                    String key = TrackKey.normalize(trackId);
+                    spelling.putIfAbsent("t:" + key, trackId);
+                    rows = rowsByTrack.computeIfAbsent(key, k -> new ArrayList<>());
+                    scope = "";
+                }
             }
-            for (Map.Entry<String, SourceRow> row : source.rows().entrySet()) {
-                if (row.getValue() != null) {
-                    rows.add(MomentTable.Row.of(when.kindId(), row.getKey(), when.qualifier(),
-                            paid(id, track, label, row.getValue().withDefaultMax(source.max()), source)));
+            SourceRow base = source.baseRow();
+            for (String kind : kinds) {
+                if (base != null) {
+                    add(rows, MomentTable.Row.of(kind, when.match(), when.qualifier(),
+                            paid(id, trackId, label, base, source)), scope);
+                }
+                for (Map.Entry<String, SourceRow> row : source.rows().entrySet()) {
+                    if (row.getValue() != null) {
+                        add(rows, MomentTable.Row.of(kind, row.getKey(), when.qualifier(),
+                                paid(id, trackId, label, row.getValue().withDefaultMax(source.max()), source)), scope);
+                    }
                 }
             }
         }
-        Map<String, MomentTable<Paid>> byTrack = new LinkedHashMap<>();
         Map<String, List<TrackTable>> byKind = new LinkedHashMap<>();
-        for (Map.Entry<String, List<MomentTable.Row<Paid>>> e : rowsByTrack.entrySet()) {
+        Map<String, MomentTable<Paid>> byTrack = tables(rowsByTrack, Shape.TRACK, "t:", spelling, byKind);
+        Map<String, MomentTable<Paid>> byGroup = tables(rowsByGroup, Shape.GROUP, "g:", spelling, byKind);
+        Map<String, MomentTable<Paid>> byRoute = tables(rowsByRoute, Shape.ROUTE, "r:", spelling, byKind);
+        Map<String, List<TrackTable>> frozen = new LinkedHashMap<>();
+        byKind.forEach((kind, tables) -> frozen.put(kind, List.copyOf(tables)));
+        return new Folded(Collections.unmodifiableMap(frozen), byTrack, byGroup, byRoute);
+    }
+
+    /** {@code row} into {@code rows}, its fold key scoped by {@code scope} (a group's track; blank for none). */
+    private static void add(@Nonnull List<MomentTable.Row<Paid>> rows, @Nullable MomentTable.Row<Paid> row,
+            @Nonnull String scope) {
+        if (row == null) {
+            return;
+        }
+        rows.add(scope.isEmpty() ? row
+                : new MomentTable.Row<>(row.kindId(), row.match(), row.qualifier(), scope + row.foldKey(), row.entry()));
+    }
+
+    /** Each id's rows folded into a table of {@code shape}, listed under every kind it answers. */
+    @Nonnull
+    private static Map<String, MomentTable<Paid>> tables(@Nonnull Map<String, List<MomentTable.Row<Paid>>> rowsById,
+            @Nonnull Shape shape, @Nonnull String prefix, @Nonnull Map<String, String> spelling,
+            @Nonnull Map<String, List<TrackTable>> byKind) {
+        Map<String, MomentTable<Paid>> out = new LinkedHashMap<>();
+        for (Map.Entry<String, List<MomentTable.Row<Paid>>> e : rowsById.entrySet()) {
             MomentTable<Paid> table = MomentTable.fold(e.getValue());
             if (table.size() == 0) {
                 continue;
             }
-            byTrack.put(e.getKey(), table);
+            out.put(e.getKey(), table);
+            TrackTable listed = new TrackTable(shape, spelling.getOrDefault(prefix + e.getKey(), e.getKey()), table);
             for (String kind : table.kinds()) {
-                byKind.computeIfAbsent(kind, k -> new ArrayList<>()).add(new TrackTable(e.getKey(), table));
+                byKind.computeIfAbsent(kind, k -> new ArrayList<>()).add(listed);
             }
         }
-        Map<String, List<TrackTable>> frozen = new LinkedHashMap<>();
-        byKind.forEach((kind, tables) -> frozen.put(kind, List.copyOf(tables)));
-        return new Folded(Collections.unmodifiableMap(frozen), Collections.unmodifiableMap(byTrack));
+        return Collections.unmodifiableMap(out);
+    }
+
+    /**
+     * The id a source's {@code Track} pays onto: a switched-on track's id as its file spells it, else the id as
+     * written when a consumer keeps it as a climb of its own ({@link OwnClimbs}), else null (the source pays nothing).
+     */
+    @Nullable
+    public static String trackIdOf(@Nullable String written) {
+        if (written == null || written.isBlank()) {
+            return null;
+        }
+        TrackAsset track = TrackConfig.getInstance().live(written);
+        if (track != null) {
+            return track.getId();
+        }
+        return OwnClimbs.keeps(written) ? written.trim() : null;
+    }
+
+    /** The server's {@code Sources.EveryMatch}: false (only the best match in a group pays) when unread. */
+    private static boolean serverEveryMatch() {
+        try {
+            return TrackSettingsAsset.Config.getInstance().settings().everyMatch();
+        } catch (Throwable t) {
+            return false;
+        }
     }
 
     @Nonnull
-    private static Paid paid(@Nonnull String id, @Nonnull TrackAsset track, @Nonnull String label,
+    private static Paid paid(@Nonnull String id, @Nonnull String trackId, @Nonnull String label,
             @Nonnull SourceRow row, @Nonnull TrackSourceAsset source) {
-        return new Paid(id, track.getId(), label, row, source.liveRequires(), source.diminish(),
-                source.skipsSpawnerMobs());
+        return new Paid(id, trackId, label, row, source.liveRequires(), source.diminish(),
+                source.skipsSpawnerMobs(), source.standSeconds());
     }
 }

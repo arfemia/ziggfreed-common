@@ -29,8 +29,10 @@ import com.ziggfreed.common.validation.Finding;
  * The shape audit of a track's tree (R736), pure over the switched-on tracks and the tree as authored
  * ({@link TrackPicks#authored}: the live picks, and the picks switched off in their own pack files whose lineage is
  * live, so a node shipped off for a later pass still counts in every check below, what it will grant once switched
- * on included), filed under the track audit's domain; every finding is a WARNING but {@link #STARTER_WALKS_OFF}, an
- * INFO. A tree is a switched-on track that declares {@code Branches} or writes a {@code Tree} group.
+ * on included), filed under the track audit's domain; every finding is a WARNING but {@link #STARTER_WALKS_OFF} and
+ * {@link #STAT_CEILING_ABOVE_PEAK}, INFOs (each a state shipped trees may carry while nothing breaks: the consumer's
+ * release-seam check fails on both). A tree is a switched-on track that declares {@code Branches} or writes a
+ * {@code Tree} group.
  * What it checks against the track's {@code Tree} group (read by this audit alone) where one is written:
  *
  * <ul>
@@ -51,11 +53,16 @@ import com.ziggfreed.common.validation.Finding;
  *       consumer's release-seam check fails on it; development stays green);</li>
  *   <li>{@link #STAT_PAST_CEILING}: a stat one build can raise past its {@code Tree.Ceilings} entry: its
  *       {@code Points.Grants} for every point of the pool plus the most the pool can buy of the nodes granting it (a
- *       knapsack over the costs, gates aside, so it is the peak a build could ever hold); with a {@code Tree} group
- *       written, {@link #STAT_WITHOUT_CEILING} for a stat the tree grants that it names no ceiling for;</li>
+ *       knapsack over the costs, gates aside, so it is the peak a build could ever hold), a trainer's pick (its
+ *       {@code Where} names a placement) no node of it; at INFO, {@link #STAT_CEILING_ABOVE_PEAK}, an entry set above
+ *       that peak, which checks nothing up to the gap; with a {@code Tree} group written, {@link #STAT_WITHOUT_CEILING} for
+ *       a stat the tree grants that it names no ceiling for;</li>
  *   <li>{@link #NON_STAT_GRANT}: a node, or the track's {@code Points.Grants}, granting a kind other than {@code Stat}
  *       (every quantity a tree gives is a native stat, which gear and effects can carry too).</li>
  * </ul>
+ *
+ * <p>A pick in a stance ({@code Stance}) is no part of its track's tree here: it counts only while its face is held,
+ * and its stance's {@code Budget} holds it ({@code stance.StanceValidator}).
  *
  * <p>Gates are read from a pick's {@code Requires} at its top level and its {@code AllOf} clauses; an {@code AnyOf}
  * or {@code Not} clause is not reasoned about. A {@code Stat} grant's {@code Add} and {@code Percent} are summed as
@@ -75,6 +82,7 @@ public final class TrackTreeAudit {
     public static final String STARTER_STEP_DROPPED = "STARTER_STEP_DROPPED";
     public static final String STARTER_WALKS_OFF = "STARTER_WALKS_OFF";
     public static final String STAT_PAST_CEILING = "STAT_PAST_CEILING";
+    public static final String STAT_CEILING_ABOVE_PEAK = "STAT_CEILING_ABOVE_PEAK";
     public static final String STAT_WITHOUT_CEILING = "STAT_WITHOUT_CEILING";
     public static final String NON_STAT_GRANT = "NON_STAT_GRANT";
 
@@ -97,6 +105,11 @@ public final class TrackTreeAudit {
         // How many picks, on any track, name each either-or group: a group one pick alone names is no choice.
         Map<String, Integer> faceCounts = new HashMap<>();
         for (TrackPicks.PickDef pick : picks) {
+            if (pick.asset().stanceId() != null) {
+                // A pick in a stance counts only while its face is held: its budget is its stance's
+                // (STANCE_FACE_OVER_BUDGET), never its track's tree.
+                continue;
+            }
             byTrack.computeIfAbsent(pick.trackId(), k -> new ArrayList<>()).add(pick);
             for (String node : pick.asset().nodes()) {
                 faceCounts.merge(node, 1, Integer::sum);
@@ -381,7 +394,7 @@ public final class TrackTreeAudit {
         for (int i = 0; i < steps.size(); i++) {
             String step = steps.get(i);
             TrackPicks.PickDef pick = byId.get(TrackKey.normalize(step));
-            if (pick == null || !pick.asset().placements().isEmpty()) {
+            if (pick == null || trainers(pick)) {
                 continue; // not in the tree as authored, or a trainer's: passed over (UNKNOWN_STARTER_PICK names one)
             }
             TrackPickAsset asset = pick.asset();
@@ -476,12 +489,30 @@ public final class TrackTreeAudit {
                 + "points unspent until they are switched on", id));
     }
 
+    /**
+     * Is {@code pick} a trainer's: its {@code Where} names a placement, so a trainer teaches it beside the tree, never as
+     * a node a build spends the tree's points on. The one predicate the starter walk and the ceilings both skip by.
+     */
+    private static boolean trainers(@Nonnull TrackPicks.PickDef pick) {
+        return !pick.asset().placements().isEmpty();
+    }
+
     // ==================== stat ceilings ====================
 
-    /** Each ceiling the Tree group names, against the peak one build of the tree can grant that stat. */
-    private static void auditCeilings(@Nonnull TrackAsset track, @Nonnull List<TrackPicks.PickDef> bought,
+    /**
+     * Each ceiling the Tree group names, against the peak one build of the tree can grant that stat: past it is
+     * {@link #STAT_PAST_CEILING}, above it {@link #STAT_CEILING_ABOVE_PEAK}. A trainer's pick ({@link #trainers}) is no
+     * node of the tree and counts toward neither, nor toward {@link #STAT_WITHOUT_CEILING}.
+     */
+    private static void auditCeilings(@Nonnull TrackAsset track, @Nonnull List<TrackPicks.PickDef> onTree,
             @Nonnull Map<String, Double> ceilings, @Nonnull List<Finding> out) {
         String id = track.getId();
+        List<TrackPicks.PickDef> bought = new ArrayList<>();
+        for (TrackPicks.PickDef pick : onTree) {
+            if (!trainers(pick)) {
+                bought.add(pick);
+            }
+        }
         Set<String> capped = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
         capped.addAll(ceilings.keySet());
         Set<String> granted = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
@@ -531,6 +562,12 @@ public final class TrackTreeAudit {
                         + String.format(Locale.ROOT, "%.2f", peak) + " in one build (" + String.format(Locale.ROOT,
                         "%.2f", mainLine) + " of it the points' own grants), past its Tree.Ceilings entry of "
                         + String.format(Locale.ROOT, "%.2f", ceiling.getValue()), id));
+            } else if (peak < ceiling.getValue() - 1e-9) {
+                out.add(Finding.info(DOMAIN, STAT_CEILING_ABOVE_PEAK, "track '" + id + "' sets '" + stat
+                        + "' a Tree.Ceilings entry of " + String.format(Locale.ROOT, "%.2f", ceiling.getValue())
+                        + ", above the " + String.format(Locale.ROOT, "%.2f", peak) + " one build of its tree can "
+                        + "grant" + (peak == 0.0 ? " (no node grants it)" : "") + ", so the ceiling checks nothing up "
+                        + "to that gap; set it to the peak", id));
             }
         }
     }

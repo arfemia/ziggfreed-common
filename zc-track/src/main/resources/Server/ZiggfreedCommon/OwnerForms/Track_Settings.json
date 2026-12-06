@@ -1,0 +1,158 @@
+{
+  "$Comment": "The in-game screen for mods/ziggfreedcommon/track-settings.json, on the owner menu (/zigadmin): each setting below shows the value in force, the value the server would use without your file, and saves straight into the file under its Default entry. Every word is a key of ziggfreedcommon.track.lang, but the Fusion section's, which are ziggfreedcommon.fusion.lang's. Retune this screen (its place on the menu, a bound) in mods/ziggfreedcommon/owner-forms.json under the id Track_Settings.",
+  "Title": "ziggfreedcommon.track.form.settings.title",
+  "Description": "ziggfreedcommon.track.form.settings.desc",
+  "Icon": "Furniture_Crude_Sign",
+  "Section": "ziggfreedcommon",
+  "Order": 76,
+  "File": "ziggfreedcommon/track-settings.json",
+  "Entry": "Default",
+  "Sections": [
+    {
+      "Heading": "ziggfreedcommon.track.form.settings.heading.idle",
+      "Fields": [
+        {
+          "Path": "Idle.Minutes",
+          "Kind": "Whole",
+          "Label": "ziggfreedcommon.track.form.settings.idle",
+          "Hint": "ziggfreedcommon.track.form.settings.idle.hint",
+          "Min": 0,
+          "Max": 1440
+        }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.track.form.settings.heading.sources",
+      "Fields": [
+        {
+          "Path": "Sources.EveryMatch",
+          "Kind": "Switch",
+          "Label": "ziggfreedcommon.track.form.settings.everymatch",
+          "Hint": "ziggfreedcommon.track.form.settings.everymatch.hint"
+        },
+        {
+          "Path": "Sources.KillXp",
+          "Kind": "Switch",
+          "Label": "ziggfreedcommon.track.form.settings.killxp",
+          "Hint": "ziggfreedcommon.track.form.settings.killxp.hint"
+        },
+        {
+          "Path": "Sources.HitXp",
+          "Kind": "Switch",
+          "Label": "ziggfreedcommon.track.form.settings.hitxp",
+          "Hint": "ziggfreedcommon.track.form.settings.hitxp.hint"
+        }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.track.form.settings.heading.gainstats",
+      "Note": "ziggfreedcommon.track.form.settings.gainstats.note",
+      "Fields": [
+        {
+          "Path": "GainStats.Min",
+          "Kind": "Signed",
+          "Label": "ziggfreedcommon.track.form.settings.gainstats.min",
+          "Hint": "ziggfreedcommon.track.form.settings.gainstats.min.hint",
+          "Min": -100,
+          "Max": 0
+        },
+        {
+          "Path": "GainStats.Max",
+          "Kind": "Signed",
+          "Label": "ziggfreedcommon.track.form.settings.gainstats.max",
+          "Hint": "ziggfreedcommon.track.form.settings.gainstats.max.hint",
+          "Min": -100,
+          "Max": 1000
+        },
+        {
+          "Path": "GainStats.HideFromTooltip",
+          "Kind": "Switch",
+          "Label": "ziggfreedcommon.track.form.settings.gainstats.hide",
+          "Hint": "ziggfreedcommon.track.form.settings.gainstats.hide.hint"
+        }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.track.form.settings.heading.prestige",
+      "Note": "ziggfreedcommon.track.form.settings.prestige.note",
+      "Fields": [
+        {
+          "Path": "Prestige.Enabled",
+          "Kind": "Switch",
+          "Label": "ziggfreedcommon.track.form.settings.prestige.enabled",
+          "Hint": "ziggfreedcommon.track.form.settings.prestige.enabled.hint"
+        },
+        {
+          "Path": "Prestige.Colours",
+          "Kind": "List",
+          "Label": "ziggfreedcommon.track.form.settings.prestige.colours",
+          "Hint": "ziggfreedcommon.track.form.settings.prestige.colours.hint"
+        },
+        {
+          "Path": "Prestige.Nameplate",
+          "Kind": "Switch",
+          "Label": "ziggfreedcommon.track.form.settings.prestige.nameplate",
+          "Hint": "ziggfreedcommon.track.form.settings.prestige.nameplate.hint"
+        },
+        {
+          "Path": "Prestige.TitleRanks",
+          "Kind": "Whole",
+          "Label": "ziggfreedcommon.track.form.settings.prestige.titles",
+          "Hint": "ziggfreedcommon.track.form.settings.prestige.titles.hint",
+          "Min": 0,
+          "Max": 100
+        }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.fusion.form.settings.heading",
+      "Note": "ziggfreedcommon.fusion.form.settings.note",
+      "Fields": [
+        {
+          "Path": "Fusion.Enabled",
+          "Kind": "Switch",
+          "Label": "ziggfreedcommon.fusion.form.settings.enabled",
+          "Hint": "ziggfreedcommon.fusion.form.settings.enabled.hint"
+        },
+        {
+          "Path": "Fusion.AnyPair",
+          "Kind": "Switch",
+          "Label": "ziggfreedcommon.fusion.form.settings.anypair",
+          "Hint": "ziggfreedcommon.fusion.form.settings.anypair.hint"
+        },
+        {
+          "Path": "Fusion.SlotsPerRank",
+          "Kind": "Whole",
+          "Label": "ziggfreedcommon.fusion.form.settings.slots",
+          "Hint": "ziggfreedcommon.fusion.form.settings.slots.hint",
+          "Min": 0,
+          "Max": 5
+        },
+        {
+          "Path": "Fusion.CostPercent",
+          "Kind": "Number",
+          "Label": "ziggfreedcommon.fusion.form.settings.cost",
+          "Hint": "ziggfreedcommon.fusion.form.settings.cost.hint",
+          "Min": 0,
+          "Max": 200
+        },
+        {
+          "Path": "Fusion.CooldownPercent",
+          "Kind": "Number",
+          "Label": "ziggfreedcommon.fusion.form.settings.cooldown",
+          "Hint": "ziggfreedcommon.fusion.form.settings.cooldown.hint",
+          "Min": 0,
+          "Max": 200
+        },
+        {
+          "Path": "Fusion.GapMs",
+          "Kind": "Whole",
+          "Label": "ziggfreedcommon.fusion.form.settings.gap",
+          "Hint": "ziggfreedcommon.fusion.form.settings.gap.hint",
+          "Min": 0,
+          "Max": 5000
+        }
+      ]
+    }
+  ]
+}

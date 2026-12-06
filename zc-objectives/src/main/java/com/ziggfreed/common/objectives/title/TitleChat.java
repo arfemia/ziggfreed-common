@@ -14,10 +14,12 @@ import com.ziggfreed.common.ui.name.PlayerDisplayNames;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
- * A title in chat, behind the owner switch {@code $Chat} in {@code titles.json} (R55; off by default,
- * never the nameplate): while it is on, a chat line names its sender through the display-name seam
- * ({@link PlayerDisplayNames#displayName}), so "Ziggfreed, Hallowed: hello", every other contribution
- * to the seam included.
+ * A title or a mark in chat, behind the owner switches {@code $Chat} in {@code titles.json} (R55; off by
+ * default, never the nameplate) and {@code $Show.Chat} in {@code marks.json} (off by default): while either is
+ * on, a chat line names its sender through the display-name seam on its chat surface
+ * ({@link PlayerDisplayNames#displayName(PlayerDisplayNames.Surface, java.util.UUID, String)}), so
+ * "Ziggfreed ¤, Hallowed: hello", where the title shows only while its own switch is on and the mark only while
+ * its own is, and every other contribution to the seam (a prestige rank) shows as it does in a menu.
  *
  * <p>It listens LATE on the engine's async chat event and sets its formatter only while the switch is on
  * AND the event still carries the engine's {@link PlayerChatEvent#DEFAULT_FORMATTER} (an identity
@@ -60,11 +62,15 @@ public final class TitleChat {
         return future.thenApply(TitleChat::onChat);
     }
 
-    /** Set the title formatter when the switch is on and the engine's own still stands. Never throws. */
+    /**
+     * Set the formatter when a chat switch is on (the titles' {@code $Chat}, or the marks' {@code $Show.Chat}) and the
+     * engine's own still stands. Each contribution then answers for chat on its own switch. Never throws.
+     */
     @Nonnull
     static PlayerChatEvent onChat(@Nonnull PlayerChatEvent event) {
         try {
-            if (TitleOwnerLayers.chat() && event.getFormatter() == PlayerChatEvent.DEFAULT_FORMATTER) {
+            if ((TitleOwnerLayers.chat() || MarkOwnerLayers.chat())
+                    && event.getFormatter() == PlayerChatEvent.DEFAULT_FORMATTER) {
                 event.setFormatter(FORMATTER);
             }
         } catch (Throwable t) {
@@ -81,7 +87,8 @@ public final class TitleChat {
     static Message format(@Nonnull PlayerRef sender, @Nonnull String message) {
         try {
             return Message.translation(PLAYER_MESSAGE_KEY)
-                    .param(USERNAME_PARAM, PlayerDisplayNames.displayName(sender.getUuid(), sender.getUsername()))
+                    .param(USERNAME_PARAM, PlayerDisplayNames.displayName(PlayerDisplayNames.Surface.CHAT,
+                            sender.getUuid(), sender.getUsername()))
                     .param(MESSAGE_PARAM, message);
         } catch (Throwable t) {
             if (FORMATTER_WARNED.compareAndSet(false, true)) {

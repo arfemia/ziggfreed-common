@@ -116,6 +116,56 @@ class PlayerDisplayNamesTest {
     }
 
     @Test
+    void eachSurfaceAsksEveryContributionAndTheNameplateTakesPlainTextOnly() {
+        online.put(ZIG, "Ziggfreed");
+        LangCatalog.overrideForTests(Map.of("test.outer", "[{0}]", "ziggfreedcommon.fmt.cat", "{0}{1}"));
+        PlayerDisplayNames.Contribution chatShy = new PlayerDisplayNames.Contribution() {
+            @Override
+            public Message wrap(UUID playerId, Message name) {
+                return Msg.key("test.outer", name);
+            }
+
+            @Override
+            public Message wrap(PlayerDisplayNames.Surface surface, UUID playerId, Message name) {
+                return surface == PlayerDisplayNames.Surface.CHAT ? null : wrap(playerId, name);
+            }
+
+            @Override
+            public String plate(UUID playerId, String name) {
+                return name + " *";
+            }
+        };
+        try {
+            PlayerDisplayNames.contribute("test:shy", 10, chatShy);
+            PlayerDisplayNames.contribute("test:menu", 20, (id, name) -> Msg.cat(name, Msg.raw("!")));
+            PlayerDisplayNames.contribute("test:broken", 5, new PlayerDisplayNames.Contribution() {
+                @Override
+                public Message wrap(UUID playerId, Message name) {
+                    return null;
+                }
+
+                @Override
+                public String plate(UUID playerId, String name) {
+                    throw new IllegalStateException("boom");
+                }
+            });
+
+            assertEquals("[Ziggfreed]!", PlainText.of(PlayerDisplayNames.displayName(ZIG, null)));
+            assertEquals("Ziggfreed!", PlainText.of(PlayerDisplayNames.displayName(PlayerDisplayNames.Surface.CHAT,
+                    ZIG, null)), "a contribution may stay out of chat; one that writes no surface wraps both");
+            assertEquals("Ziggfreed *", PlayerDisplayNames.plateName(ZIG, "Ziggfreed"),
+                    "only a contribution that writes plate text adds to the nameplate, and a throwing one costs only"
+                            + " itself");
+        } finally {
+            PlayerDisplayNames.contribute("test:shy", 10, null);
+            PlayerDisplayNames.contribute("test:menu", 20, null);
+            PlayerDisplayNames.contribute("test:broken", 5, null);
+            LangCatalog.overrideForTests(null);
+        }
+        assertEquals("Ziggfreed", PlayerDisplayNames.plateName(ZIG, "Ziggfreed"), "nothing contributed: as written");
+    }
+
+    @Test
     void aThrowingLiveLookupFallsBackToTheStoredName() {
         PlayerDisplayNames.fillLiveNames(id -> {
             throw new IllegalStateException("no universe here");

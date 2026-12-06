@@ -19,6 +19,9 @@ public final class EffectFamilyConfig extends AbstractKeyedAssetConfig<EffectFam
     /** The owner file over the families. */
     public static final String OWNER_FILE = "effect-families.json";
 
+    /** The file's id among the owner files an in-game editor may write ({@code OwnerFileBindings}). */
+    public static final String BINDING = "ziggfreedcommon/" + OWNER_FILE;
+
     private static final EffectFamilyConfig INSTANCE = new EffectFamilyConfig();
 
     @Nonnull
@@ -41,6 +44,12 @@ public final class EffectFamilyConfig extends AbstractKeyedAssetConfig<EffectFam
     public static void reloadOwner() {
         OwnerLayerReader.apply("effectfamily", directory.resolve(OWNER_FILE), EffectFamilyAsset.class,
                 EffectFamilyAsset.CODEC, INSTANCE, "effect family");
+    }
+
+    /** The owner file being read. */
+    @Nonnull
+    public static Path file() {
+        return directory.resolve(OWNER_FILE);
     }
 
     @Override

@@ -2,116 +2,432 @@ $C = "../Common.ui";
 $F = "../Common/ZigFrames.ui";
 $ZK = "../Common/ZigTokens.ui";
 $ZX = "../Common/ZigText.ui";
+$ZS = "../Common/ZigStyles.ui";
 $ZW = "../Common/ZigKit.ui";
 
-// A track's tree (com.ziggfreed.common.track.tree.TreePage), built from the kit's pieces the way the trainer page is.
+// A track's page (com.ziggfreed.common.track.tree.TreePage): its Road and its Talent tree, in the shared menu frame
+// (1570 x 920, so 920 + 156 = 1076 of a 1080 screen), the rail first, then #TrackColumn, padded 12, so its words take
+// 1250 x 872. Every kit template's child ids are its painters' to spell; this document names only its own hosts.
 //
-// TOP, #TreeHeader: the track's picture (#TreePic), its name (#TreeName), the player's level on it (#TreeLevel), what
-// every point spent there also gives (#TreeEach, hidden when the track gives nothing per point), and two kit figures,
-// the points spent (#PointsSpent) and the points left to spend (#PointsLeft).
+// TOP: #Banner, the kit's banner plate (1250 x 112, BannerPainter: the way back, the track's picture on the game's item
+// slot, its name, level, bar and three figures, over its composed plate). Under it the row of views: #ViewTabs (the kit's
+// view tabs, ViewTabPainter: Road, Talent tree; two tabs wide), #HeaderButtons (a consumer's own buttons,
+// Pages/ZigTrackPageButton.ui appended by index, the page pushing its width to the buttons it holds) and #RespecButton
+// (armed on its first press), over a rule.
 //
-// #TreeTabs: the kit's view tabs (Pages/ZigViewTab.ui, appended by ViewTabPainter): one per branch in the track's
-// order, the picks in no branch first, and the saved builds with the respec last. A thin rule (#TabRule) under them.
+// ROAD (#RoadView): #Road (800 wide, scrolling, RoadPainter: Coming up, the levels newest first, folded decades) beside the
+// build (430): #BuildHead, #BuildBranches (Pages/ZigTrackBuildBranch.ui per branch: its name in its colour, its points,
+// its bar in its colour, its big talents, its next row), #BuildBasics, #FurtherHead and #FurtherLines (the kit's bullet
+// lines, DetailPainter.lines), and #BuildSpend at its foot.
 //
-// LEFT, #LeftPanel (450 wide): #TreeList, the kit's list (LedgerPainter): a section per row of the branch shown, a row
-// per pick, a locked row's heading saying how many more points it needs in the branch.
-//
-// RIGHT, #RightPanel: #Page, the kit's reading page (@ZigDetailPage, painted by DetailPainter): what the pick gives and
-// needs, its choice's other faces, and Take and Undo in its action bar; #PageEmpty, the kit's empty state, in its
-// place when there is nothing to read. The page never spells a template's child ids: the kit's painters own them.
+// TALENT TREE (#TreeView): #TreeToolbar (hidden: the saved builds, Compare and the plan land here), #BuildTilesMore (the
+// builds past the toolbar's three tiles), #Board and #BoardMore
+// (TreeBoardPainter, 860 wide, in a scrolling host, so a tree taller than the page scrolls; #BoardMore holds a fifth to
+// eighth branch) beside #Panel (372, ContainerPanelPatch): the kit's medallion (#Medallion, MedallionPainter), the
+// talent's sentence (#PanelLead), what it needs (#PanelNeeds) and a choice's faces (#PanelChoice), each the kit's detail
+// lines in a scrolling body, then Spend and Undo last and the caption under them. #PageEmpty takes the views' place when
+// there is nothing to show.
 
 $C.@PageOverlay {}
 
-$F.@ZigDecoratedFrame {
-  @CloseButton = true;
-  @Ornaments = true;
-  Anchor: (Width: 1160, Height: 850);
-
+$F.@ZigMenuFrame {
   #Content {
-    Anchor: (Top: 0);
-    LayoutMode: Top;
-
-    Group #TreeHeader {
-      LayoutMode: Left;
-      Anchor: (Height: 64, Bottom: $ZK.@ZigSpace2);
-
-      $ZW.@ZigPicture #TreePic {
-        @Size = $ZK.@ZigPicHeader;
-        @Anchor = (Top: 8, Right: $ZK.@ZigSpace3);
-      }
-
-      Group #TreeHeadText {
-        FlexWeight: 1;
-        LayoutMode: Top;
-
-        Label #TreeName {
-          Anchor: (Height: 28);
-          Text: "";
-          Style: (...$ZX.@ZigTitleStyle, WrapMaxLines: 1);
-        }
-
-        Label #TreeLevel {
-          Anchor: (Height: 18);
-          Text: "";
-          Style: (...$ZX.@ZigCaptionStyle, Wrap: true, WrapMaxLines: 1);
-        }
-
-        Label #TreeEach {
-          Anchor: (Height: 18);
-          Text: "";
-          Visible: false;
-          Style: (...$ZX.@ZigCaptionStyle, Wrap: true, WrapMaxLines: 1);
-        }
-      }
-
-      $ZW.@ZigStat #PointsSpent {}
-
-      $ZW.@ZigStat #PointsLeft {
-        @Anchor = (Left: $ZK.@ZigSpace3);
-      }
-    }
-
-    Group #TreeTabs {
-      LayoutMode: Left;
-      Anchor: (Height: 40);
-    }
-
-    Group #TabRule {
-      Anchor: (Height: 1, Bottom: $ZK.@ZigSpace2);
-      Background: (Color: $ZK.@ZigDivider);
-    }
-
-    Group #TreeBody {
+    Group #TrackColumn {
       FlexWeight: 1;
-      LayoutMode: Left;
+      LayoutMode: Top;
+      Padding: (Full: 12);
 
-      Group #LeftPanel {
-        Anchor: (Width: 450);
-        Background: (TexturePath: "../Common/ContainerPanelPatch.png", Border: 4);
-        LayoutMode: Top;
-        Padding: (Full: $ZK.@ZigSpace3);
+      $ZW.@ZigBannerPlate #Banner {
+        @Anchor = (Bottom: 8);
+      }
 
-        Group #TreeList {
+      Group #ViewRow {
+        LayoutMode: Left;
+        Anchor: (Height: 40);
+
+        Group #ViewTabs {
+          LayoutMode: Left;
+          Anchor: (Width: 380, Height: 40);
+        }
+
+        Group #ViewSpace {
           FlexWeight: 1;
+        }
+
+        Group #HeaderButtons {
+          LayoutMode: Left;
+          Anchor: (Width: 0, Height: 40);
+        }
+
+        Button #RespecButton {
+          Anchor: (Width: 160, Height: 34, Top: 3, Left: 8);
+          Style: $ZS.@ZigButtonSecondaryStyle;
+          TextTooltipStyle: $C.@DefaultTextTooltipStyle;
+          Visible: false;
+
+          Label #Label {
+            FlexWeight: 1;
+            Text: "";
+            Style: $ZX.@ZigButtonLabelStyle;
+          }
+        }
+      }
+
+      Group #ViewRule {
+        Anchor: (Height: 1, Bottom: 12);
+        Background: (Color: $ZK.@ZigDivider);
+      }
+
+      Group #RoadView {
+        FlexWeight: 1;
+        LayoutMode: Left;
+        Visible: false;
+
+        Group #Road {
+          Anchor: (Width: 800);
           LayoutMode: TopScrolling;
           ScrollbarStyle: $C.@DefaultScrollbarStyle;
-          Padding: (Right: $ZK.@ZigSpace2);
+          Padding: (Right: 8);
+        }
+
+        Group #RoadGap {
+          Anchor: (Width: 20);
+        }
+
+        Group #BuildPanel {
+          FlexWeight: 1;
+          LayoutMode: Top;
+
+          Label #BuildHead {
+            Anchor: (Height: 24, Bottom: 8);
+            Text: "";
+            Style: (...$ZX.@ZigSmallCapsStyle, TextColor: $ZK.@ZigInkSection, Wrap: true, WrapMaxLines: 1);
+          }
+
+          Group #BuildBody {
+            FlexWeight: 1;
+            LayoutMode: TopScrolling;
+            ScrollbarStyle: $C.@DefaultScrollbarStyle;
+            Padding: (Right: 8);
+
+            Group #BuildBranches {
+              LayoutMode: Top;
+            }
+
+            Group #BuildBasics {
+              LayoutMode: Left;
+              Anchor: (Height: 24, Bottom: 12);
+              Visible: false;
+
+              Label #BuildBasicsName {
+                FlexWeight: 1;
+                Text: "";
+                Style: (...$ZX.@ZigHeadStyle, Wrap: true, WrapMaxLines: 1);
+              }
+
+              Label #BuildBasicsPoints {
+                Anchor: (Width: 160);
+                Text: "";
+                Style: (...$ZX.@ZigCaptionStyle, HorizontalAlignment: End, Wrap: true, WrapMaxLines: 1);
+              }
+            }
+
+            Group #BuildRule {
+              Anchor: (Height: 1, Bottom: 12);
+              Background: (Color: $ZK.@ZigDivider);
+            }
+
+            Label #FurtherHead {
+              Anchor: (Height: 24, Bottom: 6);
+              Text: "";
+              Visible: false;
+              Style: (...$ZX.@ZigSmallCapsStyle, TextColor: $ZK.@ZigInkSection, Wrap: true, WrapMaxLines: 1);
+            }
+
+            Group #FurtherLines {
+              LayoutMode: Top;
+            }
+          }
+
+          Button #BuildSpend {
+            Anchor: (Height: 40, Top: 8);
+            Style: $ZS.@ZigButtonCollectStyle;
+            Visible: false;
+
+            Label #Label {
+              FlexWeight: 1;
+              Text: "";
+              Style: $ZX.@ZigButtonLabelStyle;
+            }
+          }
         }
       }
 
-      Group #RightPanel {
+      Group #TreeView {
         FlexWeight: 1;
-        LayoutMode: Top;
-        Padding: (Horizontal: 35, Vertical: $ZK.@ZigSpace2);
+        LayoutMode: Left;
+        Visible: false;
 
-        $ZW.@ZigDetailPage #Page {
-          FlexWeight: 1;
+        Group #TreeMain {
+          Anchor: (Width: 872);
+          LayoutMode: Top;
+
+          Group #TreeToolbar {
+            LayoutMode: Left;
+            Anchor: (Height: 38, Bottom: 10);
+            Visible: false;
+
+            Group #BuildTiles {
+              LayoutMode: Left;
+              Anchor: (Width: 0, Height: 38);
+            }
+
+            Button #CompareButton {
+              Anchor: (Width: 110, Height: 32, Top: 3);
+              Style: $ZS.@ZigButtonSecondaryStyle;
+              Visible: false;
+
+              Label #Label {
+                FlexWeight: 1;
+                Text: "";
+                Style: $ZX.@ZigButtonLabelStyle;
+              }
+            }
+
+            Group #ToolSpace {
+              FlexWeight: 1;
+            }
+
+            $ZW.@ZigSegment #PlanToggle {
+              @Anchor = (Top: 3, Right: 6);
+            }
+
+            Group #ToolAction {
+              LayoutMode: Left;
+              Anchor: (Width: 210, Height: 38);
+
+              Button #SpendPlanButton {
+                Anchor: (Width: 210, Height: 34, Top: 2);
+                Style: $ZS.@ZigButtonCollectStyle;
+                TextTooltipStyle: $C.@DefaultTextTooltipStyle;
+                Visible: false;
+
+                Label #Label {
+                  FlexWeight: 1;
+                  Text: "";
+                  Style: $ZX.@ZigButtonLabelStyle;
+                }
+              }
+
+              Button #RememberedButton {
+                Anchor: (Width: 210, Height: 34, Top: 2);
+                Style: $ZS.@ZigButtonCollectStyle;
+                TextTooltipStyle: $C.@DefaultTextTooltipStyle;
+                Visible: false;
+
+                Label #Label {
+                  FlexWeight: 1;
+                  Text: "";
+                  Style: $ZX.@ZigButtonLabelStyle;
+                }
+              }
+
+              Label #PlanCount {
+                Anchor: (Width: 210, Height: 38);
+                Text: "";
+                Visible: false;
+                Style: (...$ZX.@ZigCaptionStyle, HorizontalAlignment: End, VerticalAlignment: Center, Wrap: true,
+                    WrapMaxLines: 1);
+              }
+            }
+          }
+
+          // The saved builds the toolbar has no room for (past its three tiles), each a tile like those above; shown
+          // only while a player holds more open builds than the toolbar fits.
+          Group #BuildTilesMore {
+            LayoutMode: Left;
+            Anchor: (Height: 38, Bottom: 10);
+            Visible: false;
+          }
+
+          Group #BoardScroll {
+            FlexWeight: 1;
+            LayoutMode: TopScrolling;
+            ScrollbarStyle: $C.@DefaultScrollbarStyle;
+            Padding: (Right: 12);
+
+            Group #Board {
+              LayoutMode: Top;
+              Anchor: (Width: 860);
+            }
+
+            Group #BoardMore {
+              LayoutMode: Top;
+              Anchor: (Width: 860, Top: 16);
+              Visible: false;
+            }
+          }
         }
 
-        $ZW.@ZigEmptyState #PageEmpty {
+        Group #TreeGap {
+          Anchor: (Width: 6);
+        }
+
+        Group #Panel {
           FlexWeight: 1;
+          LayoutMode: Top;
+          Padding: (Full: 20);
+          Background: (TexturePath: "../Common/ContainerPanelPatch.png", Border: 4);
           Visible: false;
+
+          $ZW.@ZigMedallion #Medallion {
+            @Anchor = (Bottom: 8);
+          }
+
+          Group #PanelBody {
+            FlexWeight: 1;
+            LayoutMode: TopScrolling;
+            ScrollbarStyle: $C.@DefaultScrollbarStyle;
+            Padding: (Right: 6);
+
+            Label #PanelLead {
+              Anchor: (Bottom: 12);
+              Text: "";
+              Visible: false;
+              Style: $ZX.@ZigLeadStyle;
+            }
+
+            Button #NumbersToggle {
+              Anchor: (Width: 160, Height: 28, Bottom: 10);
+              Style: $ZS.@ZigButtonSecondaryStyle;
+              Visible: false;
+
+              Label #Label {
+                FlexWeight: 1;
+                Text: "";
+                Style: $ZX.@ZigButtonLabelStyle;
+              }
+            }
+
+            Group #PanelNow {
+              LayoutMode: Top;
+              Anchor: (Bottom: 6);
+              Padding: (Full: 8);
+              Background: (Color: $ZK.@ZigSurfaceRow);
+              Visible: false;
+
+              Label #PanelNowHead {
+                Anchor: (Height: 18);
+                Text: "";
+                Style: (...$ZX.@ZigSmallCapsStyle, TextColor: $ZK.@ZigInkSection, Wrap: true, WrapMaxLines: 1);
+              }
+
+              Label #PanelNowLine {
+                Text: "";
+                Style: (...$ZX.@ZigBodyStyle, Wrap: true);
+              }
+            }
+
+            Group #PanelNextEdge {
+              LayoutMode: Top;
+              Anchor: (Bottom: 12);
+              Padding: (Full: 1);
+              Background: (Color: $ZK.@ZigMarkLit);
+              Visible: false;
+
+              Group #PanelNext {
+                LayoutMode: Top;
+                Padding: (Full: 7);
+                Background: (Color: $ZK.@ZigSurfaceRow);
+
+                Label #PanelNextHead {
+                  Anchor: (Height: 18);
+                  Text: "";
+                  Style: (...$ZX.@ZigSmallCapsStyle, TextColor: $ZK.@ZigMarkLit, Wrap: true, WrapMaxLines: 1);
+                }
+
+                Label #PanelNextLine {
+                  Text: "";
+                  Style: (...$ZX.@ZigBodyStyle, Wrap: true);
+                }
+              }
+            }
+
+            Label #PanelNeedsHead {
+              Anchor: (Height: 22, Bottom: 4);
+              Text: "";
+              Style: (...$ZX.@ZigSmallCapsStyle, TextColor: $ZK.@ZigInkSection, Wrap: true, WrapMaxLines: 1);
+            }
+
+            Group #PanelNeeds {
+              LayoutMode: Top;
+              Anchor: (Bottom: 8);
+            }
+
+            Label #PanelChoiceHead {
+              Anchor: (Height: 22, Bottom: 4);
+              Text: "";
+              Visible: false;
+              Style: (...$ZX.@ZigSmallCapsStyle, TextColor: $ZK.@ZigInkSection, Wrap: true, WrapMaxLines: 1);
+            }
+
+            Group #PanelChoice {
+              LayoutMode: Top;
+            }
+          }
+
+          Group #PanelActions {
+            LayoutMode: Left;
+            Anchor: (Height: 40, Top: 8);
+
+            Button #SpendButton {
+              FlexWeight: 1;
+              Anchor: (Height: 40);
+              Style: $ZS.@ZigButtonPrimaryStyle;
+              TextTooltipStyle: $C.@DefaultTextTooltipStyle;
+
+              Label #Label {
+                FlexWeight: 1;
+                Text: "";
+                Style: $ZX.@ZigButtonLabelStyle;
+              }
+            }
+
+            Button #UndoButton {
+              Anchor: (Width: 130, Height: 40, Left: 8);
+              Style: $ZS.@ZigButtonSecondaryStyle;
+
+              Label #Label {
+                FlexWeight: 1;
+                Text: "";
+                Style: $ZX.@ZigButtonLabelStyle;
+              }
+            }
+          }
+
+          Button #PlanButton {
+            Anchor: (Height: 36, Top: 8);
+            Style: $ZS.@ZigButtonSecondaryStyle;
+            Visible: false;
+
+            Label #Label {
+              FlexWeight: 1;
+              Text: "";
+              Style: $ZX.@ZigButtonLabelStyle;
+            }
+          }
+
+          Label #PanelHint {
+            Anchor: (Top: 6);
+            Text: "";
+            Style: (...$ZX.@ZigCaptionStyle, HorizontalAlignment: Center, Wrap: true);
+          }
         }
+      }
+
+      $ZW.@ZigEmptyState #PageEmpty {
+        FlexWeight: 1;
+        Visible: false;
       }
     }
   }

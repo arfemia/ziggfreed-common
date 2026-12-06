@@ -6,12 +6,81 @@ page.empty = There is no tree to show here right now.
 action.failed = Something went wrong. Try again in a moment.
 
 # The header: {0} the player's level on the track; the two figures; {0} what every point spent gives. header.list
-# joins two of those, {0} and {1}.
+# joins two of those, {0} and {1}. header.xp: {0} the XP still to earn, {1} the next level.
 header.level = Level {0, number}
 header.spent = Points spent
 header.left = Points to spend
 header.each = {0} for every point you spend
 header.list = {0}, {1}
+header.xp = {0, number} XP to level {1, number}
+header.top = The top level
+
+# The two views of a track's page, and the banner's way back when a page names none of its own.
+view.road = Road
+view.tree = Talent tree
+back = Back
+
+# The Road. A level's point: {0} the XP still to earn; {0} the talent it went to; {0} its branch, {1} its rank, {2} its
+# ranks; a point spent somewhere this page cannot name. A level's reward: {0} the level. What a level opens: {0} the
+# talents. A trainer's pick: {0} the pick, {1} the trainer. A folded decade: {0} its points, {1} how they split, each
+# road.split {0} points in the branch {1}; {0} a reward collected.
+road.point.ahead = A talent point
+road.to_go = {0, number} XP to go
+road.point.waiting = Talent point: waiting
+road.point.spent = Talent point: {0}
+road.point.meta = {0}, rank {1, number} of {2, number}
+road.point.root = Basics, rank {0, number} of {1, number}
+road.point.used = Talent point: spent
+road.spend = Spend
+road.unlock = Level {0, number} reward
+road.collected = Collected
+road.collect = Collect
+road.collect.claims = It waits for you on your Claims tab.
+road.opens = Opens in your tree: {0}
+road.trainer = Ready to learn from a trainer: {0}
+# You are here: when the climb reached its level ({0} the level; {1} the days since; on a date, {1} the month and {2}
+# the day of the month as numbers, ordered as the locale writes a date), counted in the server's days. road.here.meta
+# joins what the row already says ({0}) with that line ({1}).
+road.reached.today = You reached level {0, number} today
+road.reached.yesterday = You reached level {0, number} yesterday
+road.reached.days = You reached level {0, number} {1, number} days ago
+road.reached.on = You reached level {0, number} on {1, number}/{2, number}
+road.reached.long = You reached level {0, number} over a year ago
+road.here.meta = {0}. {1}
+road.trainer.at = Learn {0} from {1}
+road.trainer.later = From a trainer: {0}
+road.trainer.learned = Learned from a trainer: {0}
+road.decade.points = {0, number} {0, plural, one {point} other {points}}: {1}
+road.split = {0, number} in {1}
+road.decade.collected = {0} collected
+
+# The build beside the Road. A branch: {0} its points spent of {1} in all. Its big talents: {0} the ones taken; {0} the
+# next, {1} the points it asks in its branch, {2} its level. Its next row: {0} the points it asks, {1} how many more.
+# Further up the road: {0} the level, {1} what it pays; {1} how many talents open; the last level paying a point.
+build.head = Your build
+build.branch = {0, number} of {1, number} points
+build.big.taken = Taken: {0}
+build.big.next = {0}: at {1, number} points and level {2, number}
+build.big.next.points = {0}: at {1, number} points
+build.row.next = Next row at {0, number} points: {1, number} more
+build.row.all = Every row open
+build.ahead.head = Further up the road
+build.ahead.unlock = Level {0, number}: {1}
+build.ahead.opens = Level {0, number}: {1, number} new {1, plural, one {talent opens} other {talents open}} in your tree
+build.ahead.last = Level {0, number}: your last talent point
+build.spend = Spend {0, number} {0, plural, one {point} other {points}}
+
+# The Talent tree: a branch's points; a node's tooltip, {0} its name and {1} where it stands; a node switched off on this
+# server; one learned at a trainer.
+column.points = {0, number} {0, plural, one {point} other {points}}
+node.tip = {0}\n{1}
+state.off = Switched off on this server
+state.trainer = Learned from a trainer
+
+# The panel: Spend, {0} the points a take costs; a pick bought with a price; the caption under the buttons.
+action.spend = Spend {0, number} {0, plural, one {point} other {points}}
+action.buy = Buy
+hint.undo.short = You can undo until you close this page.
 
 # The tabs: the picks outside every branch, and the saved builds with the respec.
 tab.root = Basics
@@ -50,6 +119,9 @@ need.before = {0} first
 need.points = {0, number} {0, plural, one {point} other {points}} to spend
 need.points.from = {0, number} {0, plural, one {point} other {points}} from {1}
 need.other = Something else it asks for
+# Under a talent nobody on this server can take (the server lacks what it needs): its points count toward the rows
+# above it, as if taken, but such talents together never count for more than the points the player has earned.
+need.counts_above = Nobody here can take it, so its points count toward the rows above it, but never for more than the points you have earned
 need.free = Free to take
 tag.taken = Taken
 tag.this = This one
@@ -60,7 +132,10 @@ action.undo = Undo last
 hint.undo = Undo last takes back the newest pick you made, here or anywhere else. Closing this page ends it.
 # Why a pick in a row its branch has not opened yet cannot be taken: {0} the branch and {1} the points still to spend
 # there. Every other reason a pick, a respec or a swap is refused is the track module's (ziggfreedcommon.track.lang).
+# refused.row.earned: the same row in a branch whose talents nobody here can take count as the player earns points, so
+# earning that many more opens it with nothing spent ({0} the branch, unused in English).
 refused.row = Spend {1, number} more {1, plural, one {point} other {points}} in {0} to open this row.
+refused.row.earned = Earn {1, number} more {1, plural, one {point} other {points}} to open this row.
 
 # What a press did, as a toast: {0} the pick.
 toast.taken = You took {0}.
@@ -104,6 +179,8 @@ respec.lead = Clears every pick you made here and gives back every point it cost
 respec.block.price = What it costs
 respec.action = Respec
 respec.confirm = Press again to respec
+# The respec's tooltip on a track's page when it charges: {0} what it costs.
+respec.tip.price = Clears every pick you made here and gives back every point it cost. What a trainer taught you stays. It costs {0}.
 
 # What a pick gives. A stat raised or lowered reads on the stat's own item-tooltip row
 # (client.itemTooltip.stats.<StatId>, such as "Fire Resistance: {value}%"), its {value} the signed amount below
@@ -115,7 +192,74 @@ grant.amount.less = -{0, number}
 grant.amount.more.percent = +{0, number}%
 grant.amount.less.percent = -{0, number}%
 grant.stat.row = {0}: {1}
+grant.act = {0} {1}
 grant.other = A bonus of its own kind
 
 # The Claims tab's waiting row for a track with a tree: the button that opens it.
 claims.open = Open the tree
+
+# The tools over the board: the saved builds, Compare, the plan, and the picks a prestige put aside.
+tree.build = Build {0, number}
+tree.build.in_use = Build {0, number}: in use
+tree.compare = Compare
+tree.plan = Plan
+tree.plan.count = Your plan: {0, number} {0, plural, one {point} other {points}}
+tree.plan.count.over = {0, number} {0, plural, one {point} other {points}} planned, {1, number} to spend
+tree.plan.spend = Spend my plan ({0, number})
+tree.plan.empty = Press talents to add them to your plan, in order.
+tree.remembered = Take back your old picks ({0, number})
+plan.add = Add to my plan
+plan.remove = Take out of my plan
+plan.places = {0, number},{1, number}
+plan.places.more = {0, number}+
+toast.plan.full = Every rank of {0} is already taken or planned.
+toast.plan.cannot = {0} cannot go in your plan.
+toast.plan.spent = You took {0, number} {0, plural, one {talent} other {talents}} from your plan.
+toast.plan.none = Nothing in your plan can be taken right now.
+toast.plan.passed = Your plan passed over what cannot be taken now: {0}.
+toast.plan.spent.passed = You took {0, number} {0, plural, one {talent} other {talents}} from your plan. It passed over what cannot be taken now: {1}.
+toast.respent = You took back {0, number} of your old {0, plural, one {pick} other {picks}}.
+toast.respent.none = None of your old picks can come back yet.
+
+# The panel's numbers: what a talent gives now and at its next rank.
+panel.now = Now
+panel.next = Next rank
+panel.top = At its top rank
+panel.nothing = Nothing yet
+panel.numbers = Show numbers
+panel.words = Hide numbers
+action.choose = Choose
+
+# The Choose screen: one choice of the tree, face beside face.
+choose.headline = Choose one
+choose.tagline = {0}: {1}, row {2, number}
+choose.tagline.root = {0}: outside the branches
+choose.lead = Choosing spends {0, number} {0, plural, one {point} other {points}}. You can undo until you close this page, or change it later with a respec.
+choose.good = Good for
+choose.go = Choose
+choose.back = Back to the tree
+choose.tip = Choose {0}: spend {1, number} {1, plural, one {point} other {points}} in {2}.
+choose.tip.root = Choose {0}: spend {1, number} {1, plural, one {point} other {points}}.
+choose.week.numbers = {0}\n{1}
+choose.gone = This choice is already made. Go back to the tree to see it.
+
+# Compare: the build in use beside a saved build.
+compare.headline = Compare builds
+compare.left = In use now
+compare.left.changed = Build {0, number}, changed since you saved it
+compare.left.saved = Build {0, number}, as you saved it
+compare.left.unsaved = Not saved in any build
+compare.right.meta = As you saved it
+compare.col.right = Build {0, number}
+compare.changes = What changes
+compare.none = Both builds give the same.
+compare.same = Both give {0} from their points.
+compare.figure = {0} {1}
+compare.only.left = Only in the one in use
+compare.only.right = Only in build {0, number}
+compare.warn.changed = Your picks in use have changed since you saved build {0, number}. Using build {1, number} now puts them back as you saved them, unless you save them first.
+compare.warn.unsaved = Your picks in use are not saved in any build. Using build {0, number} clears them for good unless you save them first.
+compare.use = Use build {0, number}
+compare.save_first = Save to build {0, number} first
+compare.save_here = Save the one in use as build {0, number}
+compare.save.confirm = Press again to replace build {0, number}.

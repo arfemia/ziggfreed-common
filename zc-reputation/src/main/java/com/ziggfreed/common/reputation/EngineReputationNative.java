@@ -27,6 +27,8 @@ import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.NPCPlugin;
 import com.ziggfreed.common.stats.StatIndexCache;
+import com.ziggfreed.common.stats.condition.BoundGrants;
+import com.ziggfreed.common.track.gain.GainAct;
 import com.ziggfreed.common.util.SafeLog;
 
 import it.unimi.dsi.fastutil.ints.IntSet;
@@ -143,6 +145,17 @@ public final class EngineReputationNative implements ReputationNative {
         EntityStatMap stats = store.getComponent(ref, EntityStatsModule.get().getEntityStatMapComponentType());
         EntityStatValue value = stats == null ? null : stats.get(index);
         return value == null ? 0L : Math.round(value.getMax());
+    }
+
+    /** The reputation's track is its own id, in the Reputation category: a gain there, as zc-track's act names it. */
+    @Override
+    public long gainActPoints(@Nullable Store<EntityStore> store, @Nullable Ref<EntityStore> ref,
+            @Nullable String statId, @Nonnull String reputationId) {
+        if (store == null || ref == null || statId == null || statId.isBlank() || !BoundGrants.hasActTerms(ref)) {
+            return 0L;
+        }
+        return Math.round(BoundGrants.actPoints(store, ref, statId.trim(),
+                GainAct.of(reputationId, ReputationTracks.CATEGORY)));
     }
 
     @Override

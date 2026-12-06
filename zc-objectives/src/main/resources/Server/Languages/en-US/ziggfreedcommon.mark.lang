@@ -1,0 +1,34 @@
+# The player-facing mark lines. A mark is a short sign a player shows after their name: above their head, in
+# menus and leaderboards, and in chat where the server shows names there. The file name is the key PREFIX: an
+# entry here resolves as ziggfreedcommon.mark.<key>. A mark is named by mark.<id>.name in whichever lang file
+# ships it (else its id spelled out) and described by mark.<id>.flavor; the sign itself is never translated.
+
+# How a name and a mark sit together in a menu or a chat line: {0} is the name, {1} the mark's sign.
+name = {0} {1}
+
+# How a Mark reward reads on a reward chip: {0} is the mark's name, {1} its sign.
+chip = Mark: {0} {1}
+
+# The notice when a player gets a mark: {0} is its name, {1} its sign.
+unlocked = New mark: {0} {1}
+unlocked_hint = A mark shows beside your name, above your head and in menus. Choose yours in Settings, under Title.
+
+# The Marks screen on the owner menu (/zigadmin).
+form.title = Marks
+form.desc = Where the signs beside a player's name show, and each mark's switch, place in the list and secrecy.
+form.heading.where = Where marks show
+form.nameplate = Above the head
+form.nameplate.hint = Show a player's mark after their name above their head. Every player sees the same sign there.
+form.menus = In menus and boards
+form.menus.hint = Show a player's mark after their name in menus, leaderboards, party lists and the Almanac.
+form.chat = In chat
+form.chat.hint = Show a player's mark after their name in chat. Off unless you turn it on, like titles in chat.
+form.auto_show = Show a new mark at once
+form.auto_show.hint = A player who shows no mark and never chose to show none shows the first mark they get.
+form.note = Pick a mark below to change it. Its look stays in its file.
+form.enabled = On offer
+form.enabled.hint = Off hides this mark beside every name and in the list, without taking it from anybody who has it.
+form.order = Place in the list
+form.order.hint = Lower comes first in the title list. Marks with the same number sort by id.
+form.hidden = Secret until earned
+form.hidden.hint = On keeps this mark out of the count of marks to earn until a player has it.

@@ -1,6 +1,8 @@
 package com.ziggfreed.common.reputation;
 
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.List;
 
 import javax.annotation.Nonnull;
 
@@ -19,9 +21,10 @@ import com.ziggfreed.common.track.gain.TrackGainStats;
  * Cap cuts it, so every way standing is paid takes it (a kill, a Reputation reward on a quest, a contract, a
  * daily or anything else that pays the kind) and so does earned standing past the top rank, where Beyond
  * counts. A loss is never scaled, and the Cap still wins. The shared stat ships from zc-entity
- * ({@code Server/Entity/Stats/CategoryGain_Reputation.json}); a pack that wants gear to favour one of its own
- * reputations ships {@code TrackGain_<Id>.json} in the same shape. A reputation's track never runs zc-track's
- * {@code Bonus} factor ({@link ReputationTracks#GAIN_FACTORS}), so these stats count once, here.
+ * ({@code Server/Entity/Stats/CategoryGain_Reputation.json}); each reputation's own {@code TrackGain_<Id>} is made by
+ * zc-track for every native group ({@link #statRoster}, zc-track's {@code TrackGainStatTypes}), so gear favouring one
+ * reputation names it with no stat file of its own (a pack's own file of that id still wins). A reputation's track
+ * never runs zc-track's {@code Bonus} factor ({@link ReputationTracks#GAIN_FACTORS}), so these stats count once, here.
  *
  * <p>The retired {@value #RETIRED_GLOBAL_STAT} and {@code ReputationGain_<Id>} ids read as these
  * ({@link #registerRetiredAliases}), so a saved roll or a write under an old name still lands.
@@ -73,6 +76,27 @@ public final class ReputationGain {
                 StatAliases.register(RETIRED_STAT_PREFIX + id.trim(), statFor(id));
             }
         }
+    }
+
+    /**
+     * Every native reputation group's id as the engine spells it, switched on or off and whether its ladder gives it
+     * a track or not: the ids zc-track makes a gain stat of its own for ({@code TrackGain_<Id>}), since the gain is
+     * raised here at {@link ReputationService#change} by that stat even for a reputation with no track. Empty while
+     * the game's reputation plugin is not running. Never throws.
+     */
+    @Nonnull
+    public static List<String> statRoster() {
+        List<String> out = new ArrayList<>();
+        try {
+            for (ReputationNative.Group group : ReputationRuntime.service().engine().groups()) {
+                if (group != null && group.id() != null && !group.id().isBlank()) {
+                    out.add(group.id());
+                }
+            }
+        } catch (Throwable t) {
+            return List.of();
+        }
+        return out;
     }
 
     /** The total of {@code percentPoints} that counts: held to [{@link #MIN_PERCENT}, {@link #MAX_PERCENT}]. */

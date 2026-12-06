@@ -1,0 +1,5 @@
+{
+  "$Comment": "Names the ziggfreedcommon:dot_stacks_to_full reading for requirement lines. Param is the id of a damage over time (an effect with its own DamageCalculator); the reading is how many more stacks it takes on the context's target to be full (the most it builds to, less what it carries), so Max 0 asks for a target carrying it at full. There is no reading when it is not on, so a line asking it fails on a target without it. It moves with every landing, tick and ending, outside any moment, so no gate keeps a verdict over it.",
+  "Factor": "ziggfreedcommon:dot_stacks_to_full",
+  "Text": { "TitleKey": "ziggfreedcommon.proc.factor.dot_stacks_to_full" }
+}

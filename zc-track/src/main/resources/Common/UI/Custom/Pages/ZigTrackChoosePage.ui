@@ -1,0 +1,74 @@
+$C = "../Common.ui";
+$F = "../Common/ZigFrames.ui";
+$ZX = "../Common/ZigText.ui";
+$ZS = "../Common/ZigStyles.ui";
+$ZW = "../Common/ZigKit.ui";
+
+// A track's Choose screen (com.ziggfreed.common.track.tree.TrackChoosePage): one choice of the tree, face beside face,
+// on the band frame (1180 x 920, the menu frame's height). Every kit template's child ids are its painters' to spell;
+// this document names only its own hosts.
+//
+// #ChooseHead: the kit's medallion at its smaller face (#Medallion, MedallionPainter): the choice's picture on its
+// frame, "Choose one" under the gold mask, the copper line naming the track, the branch and the row.
+// #ChooseLead: what choosing spends, and that it can be undone until the page closes or changed with a respec.
+// #ChooseCards: one kit tier card per face (Pages/ZigTierCard.ui, appended by TierCardPainter, ONE button each, R1180),
+// up to four to the row (1064 of the column's 1144), the page pushing the row's width to the cards it holds.
+// #ChooseFoot: Show numbers (the kit's segment, #NumbersToggle) and Back to the tree (#BackButton).
+// Height: 18 + 236 + 22 + 4 + 576 + 8 + 36 + 18 = 918 of 920.
+
+$C.@PageOverlay {}
+
+$F.@ZigDecoratedFrame {
+  @CloseButton = true;
+  Anchor: (Width: 1180, Height: 920);
+
+  #Content {
+    Group #ChooseHead {
+      LayoutMode: Center;
+      Anchor: (Height: 236);
+
+      $ZW.@ZigMedallion #Medallion {}
+    }
+
+    Label #ChooseLead {
+      Anchor: (Height: 22, Bottom: 4);
+      Text: "";
+      Style: (...$ZX.@ZigLeadStyle, HorizontalAlignment: Center, Wrap: true, WrapMaxLines: 1);
+    }
+
+    Group #ChooseCardsRow {
+      LayoutMode: Center;
+      Anchor: (Height: 576);
+
+      Group #ChooseCards {
+        LayoutMode: Left;
+        Anchor: (Width: 792, Height: 576);
+      }
+    }
+
+    Group #ChooseFoot {
+      LayoutMode: Center;
+      Anchor: (Height: 36, Top: 8);
+
+      Group #ChooseButtons {
+        LayoutMode: Left;
+        Anchor: (Width: 360, Height: 36);
+
+        $ZW.@ZigSegment #NumbersToggle {
+          @Anchor = (Top: 2, Right: 12);
+        }
+
+        Button #BackButton {
+          Anchor: (Width: 210, Height: 36);
+          Style: $ZS.@ZigButtonSecondaryStyle;
+
+          Label #Label {
+            FlexWeight: 1;
+            Text: "";
+            Style: $ZX.@ZigButtonLabelStyle;
+          }
+        }
+      }
+    }
+  }
+}

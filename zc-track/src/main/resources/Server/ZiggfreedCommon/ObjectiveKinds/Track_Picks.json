@@ -1,0 +1,11 @@
+{
+  "$Comment": "Owning picks. Target is a pick id pattern, any case, a * matching any run of characters (Your_*_Rank counts every rank pick); the amount is how many takes the player owns of every pick or option whose id matches, summed over every track they climb, the same count the ziggfreedcommon:track_picks_taken requirement reads. It is restated whenever the player's picks change and at every login, so the step keeps the highest it has seen: a title for owning 10 lands the moment the tenth is bought, and a respec never takes it back. A step naming no Target counts every take. Give each step one pattern: a step listing several Targets reads the largest of their counts, never their sum. A pattern is matched as every Target is (any case, contained), so a step whose pattern sits inside another step's pattern (Eternal beside Your_*_Eternal) writes \"MatchMode\": \"EXACT\". A step reads {\"Kind\": \"TRACK_PICKS\", \"Target\": \"Your_*_Rank\", \"Amount\": 10}.",
+  "ValueBased": true,
+  "Producible": true,
+  "Presentation": {
+    "TextKey": "ziggfreedcommon.track.objective.track_picks",
+    "Icon": {
+      "ItemId": "Ingredient_Life_Essence"
+    }
+  }
+}

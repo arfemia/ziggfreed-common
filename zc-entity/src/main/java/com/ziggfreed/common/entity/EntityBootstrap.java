@@ -20,12 +20,15 @@ import com.ziggfreed.common.entity.overhead.OverheadVisibilityFilter;
 import com.ziggfreed.common.entity.performer.PerformerIdentityComponent;
 import com.ziggfreed.common.entity.title.ActiveTitles;
 import com.ziggfreed.common.entity.title.PendingTitles;
+import com.ziggfreed.common.entity.title.ZigMarkComponent;
 import com.ziggfreed.common.entity.title.ZigTitleComponent;
 import com.ziggfreed.common.grant.Grants;
 import com.ziggfreed.common.grant.StatGrant;
 import com.ziggfreed.common.grant.StatGrantWriter;
+import com.ziggfreed.common.owner.OwnerFileBindings;
 import com.ziggfreed.common.progress.gate.GateEpochs;
 import com.ziggfreed.common.progress.gate.ZigGateEpochMovedEvent;
+import com.ziggfreed.common.resource.StatPools;
 import com.ziggfreed.common.stats.EquipStatBridge;
 import com.ziggfreed.common.stats.damage.DamageTypes;
 import com.ziggfreed.common.stats.damage.TypedDamageBonusSystem;
@@ -139,6 +142,23 @@ public final class EntityBootstrap {
     }
 
     /**
+     * The pools an owner tunes ({@code resource/StatPools}): every load of the stat store keeps each
+     * {@code ZigOwnerPool}-tagged stat's shipped file and writes the owner's maximum and refill onto it, and the owner
+     * file {@code mods/ziggfreedcommon/stat-pools.json} is bound for the Stat Pools screen. With no stat tagged it reads
+     * nothing and writes nothing.
+     */
+    public static void installStatPools(@Nonnull PluginBase plugin) {
+        try {
+            plugin.getEventRegistry().register(LoadedAssetsEvent.class, EntityStatType.class,
+                    (LoadedAssetsEvent<String, EntityStatType, IndexedLookupTableAssetMap<String, EntityStatType>> ev) ->
+                            StatPools.onStatsLoaded(ev));
+            OwnerFileBindings.register(StatPools.binding());
+        } catch (Throwable t) {
+            SafeLog.warn("[pools] the tunable pools could not be installed, so every pool keeps its file's values", t);
+        }
+    }
+
+    /**
      * Register the use-gate engine ({@code usegate/}): the break and hit refusals (the hit step ahead of the
      * per-type bonus step, so register it after {@link #installTypedDamageBonuses}), the worn gate hung on each
      * player's armor slots at every player-ready, the kept-gear stamp declared safe to destroy with its item, and
@@ -219,6 +239,24 @@ public final class EntityBootstrap {
     }
 
     /**
+     * Register the library's record of who tamed a game animal ({@link ZigTamerComponent}, saved on the animal, so it
+     * must be registered before any world loads), its two systems ({@link CreatureTamers}) and its answer as zc-core's
+     * {@code CreatureOwners} default, asked after every mod that keeps companions.
+     */
+    public static void registerCreatureTamers(@Nonnull PluginBase plugin) {
+        try {
+            ZigTamerComponent.register(plugin.getEntityStoreRegistry());
+            plugin.getEntityStoreRegistry().registerSystem(new CreatureTamers.Uses());
+            plugin.getEntityStoreRegistry().registerSystem(new CreatureTamers.Tamed());
+            CreatureOwners.installDefault(CreatureTamers::tamerOf);
+            CreatureOwners.contributeFactor();
+        } catch (Throwable t) {
+            SafeLog.warn("[creatures] the record of tamers could not be registered: no game animal reads as anyone's "
+                    + "this boot unless a mod that keeps companions names its owner", t);
+        }
+    }
+
+    /**
      * Register the per-player unlocked-flair set ({@link ZigFlairComponent}) and hang its connect
      * hook, so what a player unlocked is remembered by the library whoever grants it and whoever
      * renders it - the same reasoning as the progress component: per-player state two different
@@ -239,7 +277,9 @@ public final class EntityBootstrap {
      * attaches the component to every player's holder before the entity joins a store and seeds
      * {@code ActiveTitles} with the shown title, and the disconnect hook writes that record down, so
      * a player who left keeps their title on every row. The library's for the flair reason: the mod
-     * that grants a title and the menus that show it are routinely different mods.
+     * that grants a title and the menus that show it are routinely different mods. The mark record
+     * ({@link ZigMarkComponent}, what else shows beside a name) registers beside it, its own record with
+     * the same hooks, seeding the same process-wide record.
      */
     public static void registerTitles(@Nonnull PluginBase plugin) {
         try {
@@ -247,6 +287,12 @@ public final class EntityBootstrap {
             ZigTitleComponent.install(plugin);
         } catch (Throwable t) {
             SafeLog.warn("[title] could not register ZigTitleComponent", t);
+        }
+        try {
+            ZigMarkComponent.register(plugin.getEntityStoreRegistry());
+            ZigMarkComponent.install(plugin);
+        } catch (Throwable t) {
+            SafeLog.warn("[mark] could not register ZigMarkComponent", t);
         }
     }
 

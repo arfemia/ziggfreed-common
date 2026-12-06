@@ -25,19 +25,18 @@ import com.ziggfreed.common.reputation.ReputationFanOut;
 import com.ziggfreed.common.reputation.ReputationFixtures;
 import com.ziggfreed.common.reputation.ReputationLadder;
 import com.ziggfreed.common.reputation.ReputationService;
-import com.ziggfreed.common.ui.kit.DetailBlock;
 import com.ziggfreed.common.ui.kit.DetailLine;
-import com.ziggfreed.common.ui.kit.DetailView;
 import com.ziggfreed.common.ui.kit.LedgerModel;
 import com.ziggfreed.common.ui.kit.LedgerRow;
 import com.ziggfreed.common.ui.kit.Progress;
-import com.ziggfreed.common.ui.kit.Tick;
+import com.ziggfreed.common.ui.kit.RoadEntry;
+import com.ziggfreed.common.ui.kit.RoadModel;
 import com.ziggfreed.common.ui.kit.Tone;
 
 /**
  * What the page shows, decided where a test can reach it: one row per met reputation with the rank above it
- * or, past the top, the next Beyond reward; the pick; a row's meta, bar and colour; the reading page's blocks;
- * how to earn it; the ladder with what each rank opens; and which gated content a rank opens.
+ * or, past the top, the next Beyond reward; the pick; a row's meta, bar and colour; the reading page's road;
+ * how to earn it; what each rank opens; and which gated content a rank opens.
  */
 class ReputationViewTest {
 
@@ -176,30 +175,51 @@ class ReputationViewTest {
     }
 
     @Test
-    void theReadingPageCarriesTheDescriptionWholeTheBarAndItsBlocksInOrder() {
+    void theRoadRunsFromTheTopRankDownToWhereItStartsWithNoNumberColumnAndTheHeldRankMarked() {
         engine.stored.put("Test_Old_Jack", 1_500);
-        DetailView page = ReputationView.detail(rows().get(0), ladder(), List.of());
-        assertEquals("test.jack.desc", page.lead().getMessageId(), "the description is the page's lead paragraph");
-        assertEquals(PREFIX + "detail.standing", page.progressLabel().getMessageId());
-        assertNotNull(page.progress());
-        assertEquals(List.of(ReputationView.BLOCK_EARN, ReputationView.BLOCK_RANKS, ReputationView.BLOCK_STANDING),
-                page.blocks().stream().map(DetailBlock::id).toList(), "no Beyond block without a Beyond reward");
-        assertEquals(PREFIX + "detail.rank", page.badges().get(0).label().getMessageId());
-        assertTrue(page.actions().isEmpty());
+        ReputationLadder ladder = ladder();
+        GatedContent.Entry lantern = gated("Lantern", GateSpec.OPEN);
+        RoadModel road = ReputationView.road(rows().get(0), ladder, List.of(lantern), 0L);
+        List<RoadEntry.Level> levels = levels(road);
+        assertEquals(List.of("Exalted", "Revered", "Honored", "Friendly", "Neutral"),
+                levels.stream().map(RoadEntry.Level::id).toList(),
+                "top rank first, down to where it starts (the ranks below that are left off)");
+        assertTrue(levels.stream().allMatch(l -> l.number() == null), "a rank road has no number column");
+        RoadEntry.Level held = levels.get(3);
+        assertEquals(RoadEntry.Marker.HERE, held.marker());
+        assertTrue(held.here());
+        assertEquals(RoadEntry.Marker.TAKEN, levels.get(4).marker());
+        assertEquals(PREFIX + "road.start", levels.get(4).meta().getMessageId(), "where everyone starts");
+        RoadEntry.Level ahead = levels.get(2);
+        assertEquals(RoadEntry.Marker.AHEAD, ahead.marker());
+        assertTrue(ahead.faint(), "a rank ahead reads faint");
+        assertEquals(PREFIX + "road.to_go", ahead.meta().getMessageId());
+        assertTrue(levels.stream().noneMatch(l -> l.action() != null), "a rank row has no button");
+        RoadModel withOpening = ReputationView.road(rows().get(0), ladder, List.of(new GatedContent.Entry(
+                spec(FactorCondition.of(ReputationFactors.RANK, "Test_Old_Jack/Revered", 1.0, null)), "Test_Item", true,
+                Msg.raw("Helm"), Msg.raw("Test Stall"))), 0L);
+        RoadEntry.Level revered = levels(withOpening).get(1);
+        assertEquals(1, revered.pays().size(), "what a rank opens shows as an item slot");
+        assertEquals("ziggfreedcommon.fmt.cat", revered.meta().getMessageId(), "and in its words, after where it stands");
     }
 
     @Test
-    void pastTheTopTheReadingPageSaysHowOftenItPaysAndWhereTheNextOneLands() {
+    void pastTheTopTheRoadHasABeyondRowWithCollectOnlyWhilePayoutsWait() {
         engine.stored.put("Test_Hallowed", 25_000);
-        DetailView page = ReputationView.detail(ReputationView.pick(rows(), "Test_Hallowed"), ladder(), List.of());
-        assertEquals(List.of(ReputationView.BLOCK_EARN, ReputationView.BLOCK_RANKS, ReputationView.BLOCK_BEYOND,
-                ReputationView.BLOCK_STANDING), page.blocks().stream().map(DetailBlock::id).toList());
-        DetailBlock beyond = page.blocks().get(2);
-        assertEquals(PREFIX + "block.beyond", beyond.label().getMessageId());
-        assertEquals(PREFIX + "block.beyond.meta", beyond.meta().getMessageId(), "how much each payout takes");
-        assertEquals(PREFIX + "beyond.next", word(beyond.lines().get(beyond.lines().size() - 1)));
-        assertEquals(PREFIX + "detail.standing.reward", page.progressLabel().getMessageId(),
+        ReputationView.Row row = ReputationView.pick(rows(), "Test_Hallowed");
+        RoadEntry.Level none = levels(ReputationView.road(row, ladder(), List.of(), 0L)).get(0);
+        assertEquals(ReputationView.BEYOND_ID, none.id(), "what it pays past the top sits above the top rank");
+        assertEquals(RoadEntry.Marker.CACHE_AHEAD, none.marker());
+        assertNull(none.action());
+        RoadEntry.Level waiting = levels(ReputationView.road(row, ladder(), List.of(), 2L)).get(0);
+        assertEquals(RoadEntry.Marker.CACHE, waiting.marker());
+        assertNotNull(waiting.action(), "Collect shows while a payout waits");
+        assertEquals(ReputationView.ACTION_COLLECT, waiting.action().actionId());
+        assertEquals(PREFIX + "detail.standing.reward", ReputationView.progressLabel(row).getMessageId(),
                 "the bar counts toward the next payout");
+        engine.stored.put("Test_Old_Jack", 10);
+        assertTrue(levels(ReputationView.road(rows().get(0), ladder(), List.of(), 0L)).stream()
+                .noneMatch(l -> l.id().equals(ReputationView.BEYOND_ID)), "no row without a Beyond reward");
     }
 
     @Test
@@ -214,24 +234,26 @@ class ReputationViewTest {
         engine.stored.put("Test_Festival", 200_000);
         ReputationView.Row row = ReputationView.pick(rows(), "Test_Festival");
         assertEquals("Test_Luminary", row.standing().rank().id());
+        ReputationLadder own = service.ladderFor(row.reputation());
 
-        DetailView page = ReputationView.detail(row, service.ladderFor(row.reputation()), List.of());
+        List<RoadEntry.Level> levels = levels(ReputationView.road(row, own, List.of(), 0L));
 
-        DetailBlock ranks = page.blocks().stream().filter(b -> b.id().equals(ReputationView.BLOCK_RANKS))
-                .findFirst().orElseThrow(() -> new AssertionError("a tier held above Exalted keeps its Ranks block"));
-        List<String> rankWords = words(ranks.lines());
-        assertEquals(List.of(PREFIX + "rank.exalted", "test.festival.rank.wayfarer", "test.festival.rank.luminary"),
-                rankWords.subList(rankWords.size() - 3, rankWords.size()), "its own tiers stand above Exalted");
-        assertEquals(Tick.CURRENT, ranks.lines().get(ranks.lines().size() - 1).tick(), "the held tier is marked");
-        assertEquals(Tone.ACTIVE, page.badges().get(0).tone(), "its own top reads as the top");
-        DetailBlock beyond = page.blocks().stream().filter(b -> b.id().equals(ReputationView.BLOCK_BEYOND))
-                .findFirst().orElseThrow(() -> new AssertionError("past its own top it pays Beyond"));
+        assertEquals(List.of(ReputationView.BEYOND_ID, "Test_Luminary", "Test_Wayfarer", "Exalted"),
+                levels.stream().map(RoadEntry.Level::id).toList().subList(0, 4), "its own tiers stand above Exalted");
+        assertEquals(RoadEntry.Marker.HERE, levels.get(1).marker(), "the held tier is the one marked");
+        assertEquals(Tone.ACTIVE, ReputationView.tone(own, row.reputation(), row.standing().rank()),
+                "its own top reads as the top");
         assertEquals("test.festival.rank.luminary",
-                beyond.label().getFormattedMessage().messageParams.get("0").messageId,
+                levels.get(0).title().getFormattedMessage().messageParams.get("0").messageId,
                 "Beyond is titled from its own top tier, never the shared top");
         LedgerRow listed = ReputationView.ledger(rows(), service::ladderFor).sections().get(0).rows().stream()
                 .filter(r -> r.id().equals("Test_Festival")).findFirst().orElseThrow();
         assertEquals(Tone.ACTIVE, listed.tone(), "the list colours the row on the same ladder");
+    }
+
+    private static List<RoadEntry.Level> levels(RoadModel road) {
+        return road.entries().stream().filter(RoadEntry.Level.class::isInstance).map(RoadEntry.Level.class::cast)
+                .toList();
     }
 
     @Test
@@ -256,31 +278,6 @@ class ReputationViewTest {
         ReputationFixtures.loadCompanions(Map.of());
         assertEquals(List.of(PREFIX + "earn.default"),
                 words(ReputationView.earnLines(service.known("Test_Hallowed"))), "with nothing at all, the plain fact");
-    }
-
-    @Test
-    void theLadderRunsFromTheStartToTheTopWithTheHeldRankMarkedAndWhatEachRankOpens() {
-        engine.stored.put("Test_Old_Jack", 1_500);
-        ReputationLadder ladder = ladder();
-        List<ReputationView.Unlock> unlocks = List.of(
-                new ReputationView.Unlock(ladder.byId("Neutral"), gated("Lantern", GateSpec.OPEN)),
-                new ReputationView.Unlock(ladder.byId("Revered"), gated("Helm", GateSpec.OPEN)));
-        List<DetailLine> lines = ReputationView.rankLines(rows().get(0), ladder, unlocks);
-        assertEquals(List.of(PREFIX + "rank.neutral", PREFIX + "unlock.at", PREFIX + "rank.friendly",
-                        PREFIX + "rank.honored", PREFIX + "rank.revered", PREFIX + "unlock.at", PREFIX + "rank.exalted"),
-                words(lines),
-                "from where it starts (the ranks below it are left off) to the top, each rank's openings under it");
-        assertEquals(Tick.DONE, lines.get(0).tick());
-        DetailLine held = lines.get(2);
-        assertEquals(Tick.CURRENT, held.tick());
-        assertTrue(held.current(), "the held rank reads in bright ink");
-        assertEquals(Tick.AHEAD, lines.get(3).tick());
-        assertNotNull(lines.get(1).tag(), "an opening of a rank held is marked unlocked");
-        assertTrue(lines.get(1).picture().tooltip(), "an item handed over keeps its own tooltip");
-        assertNull(lines.get(5).tag(), "an opening of a rank ahead is not");
-        engine.stored.put("Test_Old_Jack", -100);
-        assertEquals(PREFIX + "rank.unfriendly", word(ReputationView.rankLines(rows().get(0), ladder, List.of()).get(0)),
-                "a player standing below the start sees the ladder from where they stand");
     }
 
     @Test

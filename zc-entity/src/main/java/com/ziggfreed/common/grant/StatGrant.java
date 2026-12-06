@@ -43,6 +43,28 @@ import com.ziggfreed.common.asset.EditorSchema;
  * <p>The second holds while the hand is empty: {@code ZigHolding} with no knob holds while anything is held, and the
  * engine's {@code Inverse} turns any condition around.
  *
+ * <p>An act condition ({@code stats.condition.ActCondition}) in {@code While} scopes the grant to one act: it never
+ * sits on its stat, and the stat's reader at that act counts it there (a hit through the bound hit term, a heal, a
+ * gain, a block broken or placed), so one shared stat replaces a stat type per member of a family.
+ *
+ * <pre>{@code
+ * { "Kind": "Stat", "Stat": "DamageBonus", "Add": 5,
+ *   "While": [ { "Id": "ZigOnHit", "Target": [ { "Id": "ZigFoeFamily", "Groups": [ "Zig_Foe_Undead" ] } ] } ] }
+ * { "Kind": "Stat", "Stat": "TrackGain", "Add": 10, "While": [ { "Id": "ZigOnGain", "Tracks": [ "Zc_Track_Example" ] } ] }
+ * { "Kind": "Stat", "Stat": "GatherSpeed", "Add": 15,
+ *   "While": [ { "Id": "ZigOnBlock", "Blocks": [ "BlockFamily:Ore" ] } ] }
+ * }</pre>
+ *
+ * <p>{@code HoldSeconds} asks that the conditions have held without a break that long before the grant counts, so a
+ * "while still" talent waits for the holder to have stood still a moment; it is the same knob, with the same meaning,
+ * as a conditional stat file's {@code HoldSeconds}. A grant with no {@code While} always counts, so a hold alone does
+ * nothing.
+ *
+ * <pre>{@code
+ * { "Kind": "Stat", "Stat": "DamageResist", "Add": 3,
+ *   "While": [ { "Id": "ZigMoving", "Inverse": true } ], "HoldSeconds": 2 }
+ * }</pre>
+ *
  * <p>A world rule switches it off by its kind, {@value #KIND}, or by any family its stat's own
  * {@value GrantFamilies#TAG} tag names ({@link #families()}; the library's damage and resistance stats say
  * {@value GrantFamilies#COMBAT}).
@@ -56,6 +78,7 @@ public final class StatGrant extends Grant {
     @Nullable protected Double add;
     @Nullable protected Double percent;
     @Nullable protected Condition[] whileHolds;
+    @Nullable protected Double holdSeconds;
 
     public static final BuilderCodec<StatGrant> CODEC = BuilderCodec.builder(StatGrant.class, StatGrant::new)
             .documentation("A native stat raised while the grant is held: a flat amount, a percent of the stat's "
@@ -82,8 +105,16 @@ public final class StatGrant extends Grant {
                     (o, v) -> o.whileHolds = v, o -> o.whileHolds, (o, p) -> o.whileHolds = p.whileHolds)
             .documentation("Entity conditions every one of which must hold on the grant's holder for it to count "
                     + "(the engine's own, or ZigHolding, ZigFoesNear or one a mod registers), read every tick for a "
-                    + "player: a weapon talent counts only while its weapon is in hand. Unauthored, the grant always "
-                    + "counts.").add()
+                    + "player: a weapon talent counts only while its weapon is in hand. An act condition makes it "
+                    + "count only at one act, read there: ZigOnHit (a hit against a foe family, a burning foe, a "
+                    + "projectile), ZigOnHeal (a heal given), ZigOnGain (a gain on a track), ZigOnBlock (a block "
+                    + "broken or placed). Unauthored, the grant always counts.").add()
+            .appendInherited(new KeyedCodec<>("HoldSeconds", Codec.DOUBLE, false),
+                    (o, v) -> o.holdSeconds = v, o -> o.holdSeconds, (o, p) -> o.holdSeconds = p.holdSeconds)
+            .metadata(EditorSchema.defaultValue(0.0))
+            .documentation("How long, in seconds, the While conditions must have held without a break before the "
+                    + "grant counts (standing still for 2 seconds). Asks nothing of a grant with no While. 0 when "
+                    + "unauthored.").add()
             .build();
 
     public StatGrant() {
@@ -137,6 +168,11 @@ public final class StatGrant extends Grant {
     /** Whether the grant counts only while its {@code While} conditions hold. */
     public boolean bound() {
         return whileHolds != null && whileHolds.length > 0;
+    }
+
+    /** The seconds the {@code While} conditions must have held before the grant counts, 0 or more. */
+    public double holdSeconds() {
+        return holdSeconds == null || !Double.isFinite(holdSeconds) ? 0.0 : Math.max(0.0, holdSeconds);
     }
 
     /** What one hold of this grant adds to a stat whose base maximum is {@code baseMax}. */

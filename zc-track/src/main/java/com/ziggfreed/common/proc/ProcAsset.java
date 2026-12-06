@@ -2,6 +2,7 @@ package com.ziggfreed.common.proc;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -22,6 +23,7 @@ import com.ziggfreed.common.asset.EditorDataSets;
 import com.ziggfreed.common.asset.EditorSchema;
 import com.ziggfreed.common.factor.FactorCondition;
 import com.ziggfreed.common.factor.FactorFormula;
+import com.ziggfreed.common.match.MatchKey;
 import com.ziggfreed.common.progress.gate.GateClause;
 import com.ziggfreed.common.progress.gate.GateSpec;
 import com.ziggfreed.common.progress.gate.StoreGates;
@@ -54,10 +56,14 @@ import com.ziggfreed.common.track.TrackFactors;
  * of its own finds one through {@code Seek}. {@code Ability} asks which move a hit or a cast came from, and
  * {@code Effect} names what an effect moment watches. A coming hit (HitIncoming, AllyHitIncoming) is read by
  * {@code LeavesUnder} (how low it would drop the one it lands on), an ally's by {@code AllyRadius}, and a block by
- * {@code WouldBreakGuard}; a coming hit's {@code OverTime} asks nothing unless written.
+ * {@code WouldBreakGuard}; a coming hit's {@code OverTime} asks nothing unless written. {@code Match} asks what the
+ * moment is about by id (the block broken or harvested, the item eaten, the creature slain, the shape finished),
+ * through zc-core's one {@code MatchKey} (a name pattern, or a set the thing's own asset is in: a block family, an item
+ * tag, an NPC group).
  *
- * <p><b>Order.</b> The procs on one moment run in the order of their ids, compared lower-cased ({@link ProcConfig}),
- * so a proc that must act before another on the same moment takes an id that sorts first.
+ * <p><b>Order.</b> The procs on one moment run by their {@code Order}, lower first, then in the order of their ids,
+ * compared lower-cased ({@link ProcConfig}), so a proc that must act before another on the same moment writes a lower
+ * {@code Order}, never an id spelt to sort first.
  */
 public final class ProcAsset implements JsonAssetWithMap<String, DefaultAssetMap<String, ProcAsset>> {
 
@@ -74,13 +80,21 @@ public final class ProcAsset implements JsonAssetWithMap<String, DefaultAssetMap
     public static final class Cooldown {
 
         @Nullable protected FactorFormula seconds;
+        @Nullable protected FactorFormula gameHours;
         @Nullable protected Boolean perTarget;
 
         public static final BuilderCodec<Cooldown> CODEC = BuilderCodec.builder(Cooldown.class, Cooldown::new)
                 .appendInherited(new KeyedCodec<>("Seconds", FactorFormula.codec(EditorDataSets.FACTORS), false),
                         (o, v) -> o.seconds = v, o -> o.seconds, (o, p) -> o.seconds = p.seconds)
                 .documentation("Seconds before it can run again, a formula (a talent's rank shortens it), cut by "
-                        + "the holder's ProcCooldownCut stat held at ProcCooldownCutMax. 0 or less: no wait.").add()
+                        + "the holder's ProcCooldownCut stat held at the cap that stat's file names in its ZigCeiling "
+                        + "tag. 0 or less: no wait.").add()
+                .appendInherited(new KeyedCodec<>("GameHours", FactorFormula.codec(EditorDataSets.FACTORS), false),
+                        (o, v) -> o.gameHours = v, o -> o.gameHours, (o, p) -> o.gameHours = p.gameHours)
+                .documentation("Hours of the world's own game clock before it can run again, a formula (24 is once "
+                        + "an in-game day, 1 once an in-game hour), cut by ProcCooldownCut as Seconds is. Kept per "
+                        + "world, since each world keeps its own clock; a world whose clock stands still never ends "
+                        + "it. Written beside Seconds, both waits must end. 0 or less: no wait.").add()
                 .appendInherited(new KeyedCodec<>("PerTarget", Codec.BOOLEAN, false),
                         (o, v) -> o.perTarget = v, o -> o.perTarget, (o, p) -> o.perTarget = p.perTarget)
                 .metadata(EditorSchema.defaultValue(false))
@@ -94,6 +108,12 @@ public final class ProcAsset implements JsonAssetWithMap<String, DefaultAssetMap
         @Nullable
         public FactorFormula seconds() {
             return seconds;
+        }
+
+        /** The wait counted on the world's game clock, in game hours; null when unwritten. */
+        @Nullable
+        public FactorFormula gameHours() {
+            return gameHours;
         }
 
         public boolean perTarget() {
@@ -133,8 +153,14 @@ public final class ProcAsset implements JsonAssetWithMap<String, DefaultAssetMap
 
         @Nullable protected String[] roots;
         @Nullable protected String[] names;
+        @Nullable protected String[] skipKinds;
 
         public static final BuilderCodec<Ability> CODEC = BuilderCodec.builder(Ability.class, Ability::new)
+                .appendInherited(new KeyedCodec<>("SkipKinds", Codec.STRING_ARRAY, false),
+                        (o, v) -> o.skipKinds = v, o -> o.skipKinds, (o, p) -> o.skipKinds = p.skipKinds)
+                .documentation("Hit kinds a mod gives its own hits within an ability (the kind of a flying orb's zap, "
+                        + "say), any case: a hit of one of these does not count, however its ability matches. None "
+                        + "when unauthored.").add()
                 .appendInherited(new KeyedCodec<>("Roots", Codec.STRING_ARRAY, false),
                         (o, v) -> o.roots = v, o -> o.roots, (o, p) -> o.roots = p.roots)
                 .metadata(EditorSchema.assetRef(RootInteraction.class))
@@ -161,8 +187,13 @@ public final class ProcAsset implements JsonAssetWithMap<String, DefaultAssetMap
             return ProcAction.trimmed(names);
         }
 
+        @Nonnull
+        public List<String> skipKinds() {
+            return ProcAction.trimmed(skipKinds);
+        }
+
         public boolean isEmpty() {
-            return roots().isEmpty() && names().isEmpty();
+            return roots().isEmpty() && names().isEmpty() && skipKinds().isEmpty();
         }
 
         /** Does a move from {@code root}, or named {@code ability}, match (any case)? True when nothing is asked. */
@@ -223,11 +254,52 @@ public final class ProcAsset implements JsonAssetWithMap<String, DefaultAssetMap
         }
     }
 
+    /**
+     * The Thrown group: where a ThrownLanding's creature came down, or what a ThrownImpact's creature struck. Each leaf
+     * asks one thing of it, true only, false only, or either when unauthored.
+     */
+    public static final class Thrown {
+
+        @Nullable protected Boolean onCreature;
+        @Nullable protected Boolean inWater;
+
+        public static final BuilderCodec<Thrown> CODEC = BuilderCodec.builder(Thrown.class, Thrown::new)
+                .appendInherited(new KeyedCodec<>("OnCreature", Codec.BOOLEAN, false),
+                        (o, v) -> o.onCreature = v, o -> o.onCreature, (o, p) -> o.onCreature = p.onCreature)
+                .documentation("True: only a creature that came down on another (one standing where it landed, "
+                        + "never the holder; reach it with an Area around the Target that skips it), or on a "
+                        + "ThrownImpact one that slammed into another creature. False: only one that did not (on a "
+                        + "ThrownImpact, one that slammed into a wall). Either when unauthored.").add()
+                .appendInherited(new KeyedCodec<>("InWater", Codec.BOOLEAN, false),
+                        (o, v) -> o.inWater = v, o -> o.inWater, (o, p) -> o.inWater = p.inWater)
+                .documentation("True: only a creature (or, on ProjectileMiss, a projectile) that came down in water. "
+                        + "False: only one that landed dry. Either when unauthored.").add()
+                .build();
+
+        public Thrown() {
+        }
+
+        @Nullable
+        public Boolean onCreature() {
+            return onCreature;
+        }
+
+        @Nullable
+        public Boolean inWater() {
+            return inWater;
+        }
+
+        public boolean isEmpty() {
+            return onCreature == null && inWater == null;
+        }
+    }
+
     private String id;
     private AssetExtraInfo.Data data;
 
     @Nullable protected Boolean isAbstract;
     @Nullable protected Boolean enabled;
+    @Nullable protected Integer order;
     @Nullable protected String trigger;
     @Nullable protected GateSpec requires;
     @Nullable protected ConditionalStatAsset.Hit hit;
@@ -238,9 +310,23 @@ public final class ProcAsset implements JsonAssetWithMap<String, DefaultAssetMap
     @Nullable protected Condition[] target;
     @Nullable protected Seek seek;
     @Nullable protected Double minAmount;
+    @Nullable protected Boolean oncePerCrouch;
+    @Nullable protected Boolean guests;
     @Nullable protected Double leavesUnder;
     @Nullable protected Double allyRadius;
+    @Nullable protected AllyKinds allyKinds;
+    @Nullable protected Condition[] companion;
     @Nullable protected Boolean wouldBreakGuard;
+    @Nullable protected Thrown thrown;
+    @Nullable protected String[] projectiles;
+    @Nullable protected Boolean ownHit;
+    @Nullable protected ProcUse use;
+    @Nullable protected String[] match;
+    @Nullable private volatile List<MatchKey> matchKeys;
+    @Nullable protected String[] alsoMatch;
+    @Nullable private volatile List<MatchKey> alsoKeys;
+    @Nullable protected String[] care;
+    @Nullable protected WorkNotice.Filter notice;
     @Nullable protected FactorFormula chance;
     @Nullable protected FactorFormula strength;
     @Nullable protected Cooldown cooldown;
@@ -264,6 +350,13 @@ public final class ProcAsset implements JsonAssetWithMap<String, DefaultAssetMap
                     (a, v) -> a.enabled = v, a -> a.enabled, (a, p) -> a.enabled = p.enabled)
             .metadata(EditorSchema.defaultValue(true))
             .documentation("Set false to switch the proc off. True when unauthored.").add()
+            .appendInherited(new KeyedCodec<>("Order", Codec.INTEGER, false),
+                    (a, v) -> a.order = v, a -> a.order, (a, p) -> a.order = p.order)
+            .metadata(EditorSchema.defaultValue(0L))
+            .documentation("Where it runs among the procs answering the same moment: lower first, so a proc that must "
+                    + "act before another (one that breaks a freeze, before every one that lays one) writes a lower "
+                    + "Order. Procs of one Order run in the order of their ids, compared lower-cased. 0 when "
+                    + "unauthored.").add()
             .appendInherited(new KeyedCodec<>("Trigger", Codec.STRING, false),
                     (a, v) -> a.trigger = v, a -> a.trigger, (a, p) -> a.trigger = p.trigger)
             .metadata(EditorSchema.oneOfDocumented(ProcTrigger.documented()))
@@ -303,29 +396,106 @@ public final class ProcAsset implements JsonAssetWithMap<String, DefaultAssetMap
                     + "runs the proc. None when unauthored.").add()
             .appendInherited(new KeyedCodec<>("Seek", Seek.CODEC, false),
                     (a, v) -> a.seek = v, a -> a.seek, (a, p) -> a.seek = p.seek)
-            .documentation("For a moment with no target of its own (CrouchStill, Dodge, Landing, Cast): the "
+            .documentation("For a moment with no target of its own (CrouchStill, Dodge, Landing, Cast, Jump, "
+                    + "ProjectileMiss): the "
                     + "nearest foe within Radius becomes it, or the proc does not run. No target sought when "
                     + "unauthored.").add()
             .appendInherited(new KeyedCodec<>("MinAmount", Codec.DOUBLE, false),
                     (a, v) -> a.minAmount = v, a -> a.minAmount, (a, p) -> a.minAmount = p.minAmount)
             .documentation("The least the moment's amount may be: the damage of a hit dealt or taken, the blocks "
                     + "fallen on Landing, the seconds held on CrouchStill. No least when unauthored.").add()
+            .appendInherited(new KeyedCodec<>("OncePerCrouch", Codec.BOOLEAN, false),
+                    (a, v) -> a.oncePerCrouch = v, a -> a.oncePerCrouch, (a, p) -> a.oncePerCrouch = p.oncePerCrouch)
+            .metadata(EditorSchema.defaultValue(false))
+            .documentation("For CrouchStill: run at most once for each crouch, so holding the crouch on never runs "
+                    + "it again (a mark that would otherwise replace the older ones every wait); the crouch must "
+                    + "end first. False when unauthored: it runs whenever its wait is over.").add()
+            .appendInherited(new KeyedCodec<>("Guests", Codec.BOOLEAN, false),
+                    (a, v) -> a.guests = v, a -> a.guests, (a, p) -> a.guests = p.guests)
+            .metadata(EditorSchema.defaultValue(false))
+            .documentation("For Woke: the proc answers any player who wakes, and its Requires is not asked of the "
+                    + "waker, so a guest who has not the talent is served too. Its Holder conditions then carry the "
+                    + "rule (a ZigRoom naming BuiltBy asks that a holder of the talent built the room). False when "
+                    + "unauthored: Requires is asked of whoever wakes.").add()
             .appendInherited(new KeyedCodec<>("LeavesUnder", Codec.DOUBLE, false),
                     (a, v) -> a.leavesUnder = v, a -> a.leavesUnder, (a, p) -> a.leavesUnder = p.leavesUnder)
             .documentation("For HitIncoming and AllyHitIncoming: only a hit that would drop the one it lands on from "
                     + "above this share of their maximum health to it or under, a percent (25 is a quarter); 0 asks "
-                    + "only for a hit that would kill them. Every coming hit when unauthored.").add()
+                    + "only for a hit that would kill them. For ItemWore: only a wear that takes the piece from above "
+                    + "this share of its durability to it or under, so it answers once as the piece crosses it. Every "
+                    + "coming hit or wear when unauthored.").add()
             .appendInherited(new KeyedCodec<>("AllyRadius", Codec.DOUBLE, false),
                     (a, v) -> a.allyRadius = v, a -> a.allyRadius, (a, p) -> a.allyRadius = p.allyRadius)
             .metadata(EditorSchema.defaultValue(DEFAULT_ALLY_RADIUS))
             .documentation("For AllyHitIncoming: how far, in blocks, the ally may stand from the holder, never past "
                     + "64. 8 when unauthored.").add()
+            .appendInherited(new KeyedCodec<>("Ally", AllyKinds.CODEC, false),
+                    (a, v) -> a.allyKinds = v, a -> a.allyKinds, (a, p) -> a.allyKinds = p.allyKinds)
+            .documentation("For AllyHitIncoming: whose coming hit counts: the holder's allies (Players), the "
+                    + "creatures that act for them (Owned), any tamed creature (Tamed). The allies alone when "
+                    + "unauthored.").add()
+            .appendInherited(new KeyedCodec<>("Companion", new ArrayCodec<>(Condition.CODEC, Condition[]::new),
+                            false),
+                    (a, v) -> a.companion = v, a -> a.companion, (a, p) -> a.companion = p.companion)
+            .documentation("For CompanionHit: entity conditions every one of which must hold on the creature that "
+                    + "struck (ZigFoeFamily naming its NPC group: only one kind of companion). None when "
+                    + "unauthored.").add()
             .appendInherited(new KeyedCodec<>("WouldBreakGuard", Codec.BOOLEAN, false),
                     (a, v) -> a.wouldBreakGuard = v, a -> a.wouldBreakGuard,
                     (a, p) -> a.wouldBreakGuard = p.wouldBreakGuard)
             .documentation("For Blocked: true runs only on a block whose stamina cost is more than the holder has "
                     + "left (it would break their guard), false only on one that would not. Either when "
                     + "unauthored.").add()
+            .appendInherited(new KeyedCodec<>("Thrown", Thrown.CODEC, false),
+                    (a, v) -> a.thrown = v, a -> a.thrown, (a, p) -> a.thrown = p.thrown)
+            .documentation("For ThrownLanding: where the creature came down (on another creature, in water); "
+                    + "MinAmount asks how far it dropped. For ProjectileMiss: InWater asks whether the projectile "
+                    + "landed in water (a fluid whose id holds Water, at the block it came to rest or burst in), and a "
+                    + "miss never came down on a creature. For ThrownImpact: what the creature slammed into (another "
+                    + "creature or a wall, OnCreature); MinAmount asks how fast. Anywhere when unauthored.").add()
+            .appendInherited(new KeyedCodec<>("Projectiles", Codec.STRING_ARRAY, false),
+                    (a, v) -> a.projectiles = v, a -> a.projectiles, (a, p) -> a.projectiles = p.projectiles)
+            .documentation("For ProjectileMiss: the projectiles that count, by their asset id, any case, a * "
+                    + "matching any run of letters (Spear_* for every thrown spear). A projectile a Projectile "
+                    + "interaction spawned (a bomb) answers to the id of the item it was thrown from (Weapon_Bomb*), "
+                    + "the engine keeping no other name on it. Every projectile when unauthored.").add()
+            .appendInherited(new KeyedCodec<>("OwnHit", Codec.BOOLEAN, false),
+                    (a, v) -> a.ownHit = v, a -> a.ownHit, (a, p) -> a.ownHit = p.ownHit)
+            .documentation("For a hit the holder takes: true only a hit they dealt themselves (their own blast or "
+                    + "fire, which reaches them only while they wear an effect tagged ZigOwnHits or the world's PvP is "
+                    + "on, and only HitIncoming hears it), false only one someone or something else dealt. Either "
+                    + "when unauthored.").add()
+            .appendInherited(new KeyedCodec<>("Use", ProcUse.CODEC, false),
+                    (a, v) -> a.use = v, a -> a.use, (a, p) -> a.use = p.use)
+            .documentation("For HandUse: which press counts (the use key unless Press names the secondary press), "
+                    + "what the hand must hold, and the block or the one it must aim at. A HandUse proc with none "
+                    + "never runs.").add()
+            .appendInherited(new KeyedCodec<>("Match", Codec.STRING_ARRAY, false),
+                    (a, v) -> a.match = v, a -> a.match, (a, p) -> a.match = p.match)
+            .documentation("What the moment must be about, by id, any one of these passing: on BlockBreak the block "
+                    + "broken, on Harvest the block harvested (else the item picked), on Consume the item eaten, on "
+                    + "Kill the creature's role, on ShapeDone the gather shape's id, on Ripened the farming block, on "
+                    + "Release the role of the creature set free. "
+                    + "Each is a name pattern (a * matching any run of letters, Ore_Iron_*), or a set the thing's own "
+                    + "asset says it is in: BlockFamily:Ore, ItemTag:Type=Ore, NpcGroup:Fish. A moment naming "
+                    + "nothing never runs a proc that writes it. Anything when unauthored.").add()
+            .appendInherited(new KeyedCodec<>("AlsoMatch", Codec.STRING_ARRAY, false),
+                    (a, v) -> a.alsoMatch = v, a -> a.alsoMatch, (a, p) -> a.alsoMatch = p.alsoMatch)
+            .documentation("A second group any one of which the item the moment is about must pass, written as Match "
+                    + "is (a name pattern or a set such as ItemQuality:Rare): the proc runs only when the subject "
+                    + "passes Match and the item passes this too. On Harvest the item is the one picked, while "
+                    + "Match reads the block harvested (else that item), so a Rare-or-better catch is a fish or a "
+                    + "trap in Match and Rare, Epic or Legendary here. Nothing more asked when unauthored.").add()
+            .appendInherited(new KeyedCodec<>("Care", Codec.STRING_ARRAY, false),
+                    (a, v) -> a.care = v, a -> a.care, (a, p) -> a.care = p.care)
+            .metadata(EditorSchema.oneOfDocumented(AnimalCare.documented()))
+            .documentation("For AnimalCare: the cares that count (Feed, Harvest, Pet, Breed). Every care when "
+                    + "unauthored.").add()
+            .appendInherited(new KeyedCodec<>("Notice", WorkNotice.Filter.CODEC, false),
+                    (a, v) -> a.notice = v, a -> a.notice, (a, p) -> a.notice = p.notice)
+            .documentation("For WorkNotice: the kinds of notice that count (Kinds), the pieces that may still be "
+                    + "waiting (MaxLeft, MinLeft) and how far the holder may stand from the work (Within). Every "
+                    + "notice, anywhere in the holder's world, when unauthored.").add()
             .appendInherited(new KeyedCodec<>("Chance", FactorFormula.codec(EditorDataSets.FACTORS), false),
                     (a, v) -> a.chance = v, a -> a.chance, (a, p) -> a.chance = p.chance)
             .documentation("The percent chance it runs when everything else holds, a formula (25 is one time in "
@@ -356,8 +526,23 @@ public final class ProcAsset implements JsonAssetWithMap<String, DefaultAssetMap
         return Boolean.TRUE.equals(isAbstract);
     }
 
+    /**
+     * Carry {@code below}'s {@code Abstract} onto this owner entry, decoded against it: {@code Abstract} is never
+     * inherited, so without this an owner's retune of a skeleton (its {@code Order}, its chance) would make the skeleton
+     * run as a proc of its own. An owner retunes a proc's leaves, never whether it is a skeleton, as a pick's owner
+     * entry keeps its lineage. The owner layer's merge calls it ({@link ProcConfig#mergeOwnerLayer}).
+     */
+    void keepAbstractOf(@Nonnull ProcAsset below) {
+        isAbstract = below.isAbstract;
+    }
+
     public boolean isEnabled() {
         return enabled == null || enabled;
+    }
+
+    /** Where it runs among the procs on one moment, lower first; 0 when unauthored. */
+    public int order() {
+        return order == null ? 0 : order;
     }
 
     /** The trigger named, or null when none or an unknown one was. */
@@ -477,6 +662,15 @@ public final class ProcAsset implements JsonAssetWithMap<String, DefaultAssetMap
         return seek;
     }
 
+    public boolean oncePerCrouch() {
+        return Boolean.TRUE.equals(oncePerCrouch);
+    }
+
+    /** Does this Woke proc answer a waking player whatever they hold (its Requires not asked of them)? */
+    public boolean guests() {
+        return Boolean.TRUE.equals(guests);
+    }
+
     @Nullable
     public Double minAmount() {
         return minAmount == null || !Double.isFinite(minAmount) ? null : minAmount;
@@ -500,10 +694,261 @@ public final class ProcAsset implements JsonAssetWithMap<String, DefaultAssetMap
         return allyRadius != null;
     }
 
+    /** Whose coming hit an AllyHitIncoming answers: the player allies alone when unauthored. */
+    @Nonnull
+    public AllyKinds allyKinds() {
+        return allyKinds == null ? AllyKinds.PLAYERS_ONLY : allyKinds;
+    }
+
+    /** Is the {@code Ally} group written? */
+    public boolean allyKindsWritten() {
+        return allyKinds != null;
+    }
+
+    /** The conditions a CompanionHit asks of the creature that struck; empty for none. */
+    @Nonnull
+    public Condition[] companionConditions() {
+        return companion == null ? new Condition[0] : companion;
+    }
+
+    /**
+     * The Ally group of an AllyHitIncoming: whose coming hit it answers. The holder's allies (zc-core's {@code Allies}
+     * rule) unless {@code Players} is false; with {@code Owned} also the creatures that act for the holder (zc-core's
+     * {@code CreatureOwners}), with {@code Tamed} every tamed creature (the {@code Zig_Tamed} NPC group, and each one
+     * a player owns).
+     */
+    public static final class AllyKinds {
+
+        /** What an unwritten group reads as. */
+        static final AllyKinds PLAYERS_ONLY = new AllyKinds();
+
+        @Nullable protected Boolean players;
+        @Nullable protected Boolean owned;
+        @Nullable protected Boolean tamed;
+        @Nullable protected Boolean friends;
+
+        public static final BuilderCodec<AllyKinds> CODEC = BuilderCodec.builder(AllyKinds.class, AllyKinds::new)
+                .append(new KeyedCodec<>("Players", Codec.BOOLEAN, false), (o, v) -> o.players = v, o -> o.players)
+                .metadata(EditorSchema.defaultValue(true))
+                .documentation("False: no player ally's hit counts. True when unauthored.").add()
+                .append(new KeyedCodec<>("Owned", Codec.BOOLEAN, false), (o, v) -> o.owned = v, o -> o.owned)
+                .metadata(EditorSchema.defaultValue(false))
+                .documentation("True: a hit on a creature that acts for the holder counts. False when unauthored.")
+                .add()
+                .append(new KeyedCodec<>("Tamed", Codec.BOOLEAN, false), (o, v) -> o.tamed = v, o -> o.tamed)
+                .metadata(EditorSchema.defaultValue(false))
+                .documentation("True: a hit on any tamed creature counts (anyone's). False when unauthored.").add()
+                .append(new KeyedCodec<>("Friends", Codec.BOOLEAN, false), (o, v) -> o.friends = v, o -> o.friends)
+                .metadata(EditorSchema.defaultValue(false))
+                .documentation("True: a hit on a creature that acts for the holder or for one of their allies (a "
+                        + "pet or summon of theirs or their allies'; never one whose owner is no ally, with PvP on a "
+                        + "player outside the party, while with PvP off every player is an ally) counts, by the "
+                        + "library's one friendly-creature rule. False when unauthored.").add()
+                .build();
+
+        public AllyKinds() {
+        }
+
+        public boolean friends() {
+            return Boolean.TRUE.equals(friends);
+        }
+
+        public boolean players() {
+            return players == null || players;
+        }
+
+        public boolean owned() {
+            return Boolean.TRUE.equals(owned);
+        }
+
+        public boolean tamed() {
+            return Boolean.TRUE.equals(tamed);
+        }
+
+        /** Does it count any creature's coming hit? */
+        public boolean creatures() {
+            return owned() || tamed() || friends();
+        }
+    }
+
     /** True: only a block that would break the guard; false: only one that would not; null: either. */
     @Nullable
     public Boolean wouldBreakGuard() {
         return wouldBreakGuard;
+    }
+
+    /** The Thrown group, or null when it asks nothing. */
+    @Nullable
+    public Thrown thrown() {
+        return thrown == null || thrown.isEmpty() ? null : thrown;
+    }
+
+    /** The projectile ids a ProjectileMiss must be about, trimmed; empty for every one. */
+    @Nonnull
+    public List<String> projectiles() {
+        return ProcAction.trimmed(projectiles);
+    }
+
+    /** The OwnHit ask: true only a hit the holder dealt themselves, false only another's, null either. */
+    @Nullable
+    public Boolean ownHit() {
+        return ownHit;
+    }
+
+    /** The {@code Match} keys, parsed once; empty when unwritten (anything passes). */
+    @Nonnull
+    public List<MatchKey> matchKeys() {
+        List<MatchKey> held = matchKeys;
+        if (held == null) {
+            List<MatchKey> parsed = new ArrayList<>();
+            for (String raw : ProcAction.trimmed(match)) {
+                parsed.add(MatchKey.parse(raw));
+            }
+            held = List.copyOf(parsed);
+            matchKeys = held;
+        }
+        return held;
+    }
+
+    /**
+     * Does {@code subjectId} pass the proc's {@code Match}: one of its keys covers it (a name pattern, or a set the
+     * thing's own asset is in)? True when nothing is written; false for a blank id when something is.
+     */
+    public boolean matchesSubject(@Nullable String subjectId) {
+        return matchesSubject(subjectId, subjectId);
+    }
+
+    /**
+     * {@link #matchesSubject(String)} where {@code AlsoMatch} reads {@code itemId}, the item a harvest picked, while
+     * {@code Match} reads the subject (the block harvested, else that item): a trap harvest names the trap in
+     * {@code Match} and the catch it gave in {@code AlsoMatch}.
+     */
+    public boolean matchesSubject(@Nullable String subjectId, @Nullable String itemId) {
+        List<MatchKey> keys = matchKeys();
+        List<MatchKey> also = alsoKeys();
+        if (keys.isEmpty() && also.isEmpty()) {
+            return true;
+        }
+        if (!keys.isEmpty()) {
+            if (subjectId == null || subjectId.isBlank()) {
+                return false;
+            }
+            String id = subjectId.trim();
+            if (!anyCovers(keys, id, id.toLowerCase(Locale.ROOT))) {
+                return false;
+            }
+        }
+        if (!also.isEmpty()) {
+            if (itemId == null || itemId.isBlank()) {
+                return false;
+            }
+            String id = itemId.trim();
+            return anyCovers(also, id, id.toLowerCase(Locale.ROOT));
+        }
+        return true;
+    }
+
+    /** Does one of {@code keys} cover the id? True for none (an unwritten group asks nothing). */
+    private static boolean anyCovers(@Nonnull List<MatchKey> keys, @Nonnull String id, @Nonnull String lower) {
+        if (keys.isEmpty()) {
+            return true;
+        }
+        for (MatchKey key : keys) {
+            if (key.matches(id, lower)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** The {@code AlsoMatch} keys, parsed once; empty when unwritten. */
+    @Nonnull
+    public List<MatchKey> alsoKeys() {
+        List<MatchKey> held = alsoKeys;
+        if (held == null) {
+            List<MatchKey> parsed = new ArrayList<>();
+            for (String raw : ProcAction.trimmed(alsoMatch)) {
+                parsed.add(MatchKey.parse(raw));
+            }
+            held = List.copyOf(parsed);
+            alsoKeys = held;
+        }
+        return held;
+    }
+
+    /** The cares an AnimalCare must be, as written, trimmed (an unknown one kept for the validator); empty for all. */
+    @Nonnull
+    public List<String> care() {
+        return ProcAction.trimmed(care);
+    }
+
+    /** The Notice group a WorkNotice is read by, or null when it asks nothing. */
+    @Nullable
+    public WorkNotice.Filter notice() {
+        return notice == null || notice.isEmpty() ? null : notice;
+    }
+
+    /** Does an AnimalCare of {@code seen} pass {@link #care()}: none written, or one naming it (any case)? */
+    public boolean caresFor(@Nullable AnimalCare seen) {
+        List<String> wanted = care();
+        if (wanted.isEmpty()) {
+            return true;
+        }
+        if (seen == null) {
+            return false;
+        }
+        for (String raw : wanted) {
+            if (AnimalCare.parse(raw) == seen) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Does {@code id} match one of {@code wanted} (any case, a {@code *} in one matching any run of characters)?
+     * False for a blank id. Pure.
+     */
+    public static boolean namesId(@Nonnull List<String> wanted, @Nullable String id) {
+        if (id == null || id.isBlank()) {
+            return false;
+        }
+        String folded = id.trim().toLowerCase(Locale.ROOT);
+        for (String pattern : wanted) {
+            if (globMatches(pattern.toLowerCase(Locale.ROOT), folded)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Does {@code text} match {@code pattern}, a {@code *} matching any run of characters? Pure. */
+    static boolean globMatches(@Nonnull String pattern, @Nonnull String text) {
+        int star = pattern.indexOf('*');
+        if (star < 0) {
+            return pattern.equals(text);
+        }
+        String[] parts = pattern.split("\\*", -1);
+        int at = 0;
+        for (int i = 0; i < parts.length; i++) {
+            String part = parts[i];
+            if (part.isEmpty()) {
+                continue;
+            }
+            int found = text.indexOf(part, at);
+            if (found < 0 || (i == 0 && found != 0)) {
+                return false;
+            }
+            at = found + part.length();
+        }
+        String last = parts[parts.length - 1];
+        return last.isEmpty() || text.endsWith(last);
+    }
+
+    /** The Use group a HandUse proc asks of the press, or null. */
+    @Nullable
+    public ProcUse use() {
+        return use;
     }
 
     @Nullable

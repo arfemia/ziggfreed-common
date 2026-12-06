@@ -1,6 +1,7 @@
 package com.ziggfreed.common.proc;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
@@ -12,15 +13,16 @@ import javax.annotation.Nonnull;
 import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
 
 /**
- * The {@code defaults < pack < owner} fold of every {@link ProcAsset}, and the live procs each trigger asks, in id
+ * The {@code defaults < pack < owner} fold of every {@link ProcAsset}, and the live procs each trigger asks, in run
  * order (skeletons, switched-off procs and procs naming no known trigger left out), rebuilt on the first read after
  * any layer merges. Files may gate on a mod through their top-level {@code Requires} (its plain mod presence decided
  * at the fold, the rest asked of the player when the moment comes).
  *
- * <p><b>The order contract.</b> The procs answering one moment run in the order of their ids compared lower-cased
+ * <p><b>The order contract.</b> The procs answering one moment run by their {@code Order} ({@link ProcAsset#order},
+ * lower first, 0 unwritten), and procs of one {@code Order} in the order of their ids compared lower-cased
  * ({@code String} order after a {@code Locale.ROOT} fold), whatever case the files spell them in and whatever order
- * the packs load in: content relies on it (a proc that breaks a freeze is named to run before every proc that lays
- * one), and {@code ProcOrderTest} pins it.
+ * the packs load in, so a file that writes no {@code Order} runs exactly where its id put it: content relies on it (a
+ * proc that breaks a freeze runs before every proc that lays one), and {@code ProcOrderTest} pins it.
  */
 public final class ProcConfig extends AbstractKeyedAssetConfig<ProcAsset> {
 
@@ -38,7 +40,8 @@ public final class ProcConfig extends AbstractKeyedAssetConfig<ProcAsset> {
      * effect groups the effect moments watch on the holder and on the foes they struck.
      */
     record Folded(@Nonnull Map<ProcTrigger, List<Def>> byTrigger, boolean asksRoots,
-            @Nonnull List<ProcAsset.Effect> ownWatch, @Nonnull List<ProcAsset.Effect> foeWatch, double allyReach) {
+            @Nonnull List<ProcAsset.Effect> ownWatch, @Nonnull List<ProcAsset.Effect> foeWatch, double allyReach,
+            boolean givesBack, double creatureReach) {
     }
 
     private volatile Folded folded;
@@ -64,13 +67,24 @@ public final class ProcConfig extends AbstractKeyedAssetConfig<ProcAsset> {
         folded = null;
     }
 
+    /**
+     * The owner's word over the procs, each entry of a proc the packs ship keeping that file's {@code Abstract}
+     * ({@link ProcAsset#keepAbstractOf}): a skeleton retuned by its owner entry stays a skeleton and never runs.
+     */
     @Override
     public synchronized void mergeOwnerLayer(@Nonnull Map<String, ProcAsset> layer) {
+        for (Map.Entry<String, ProcAsset> entry : layer.entrySet()) {
+            ProcAsset below = entry.getKey() == null || entry.getValue() == null ? null
+                    : resolveBelowOwner(entry.getKey());
+            if (below != null) {
+                entry.getValue().keepAbstractOf(below);
+            }
+        }
         super.mergeOwnerLayer(layer);
         folded = null;
     }
 
-    /** The live procs answering {@code trigger}, in id order. Empty, never null. */
+    /** The live procs answering {@code trigger}, in run order. Empty, never null. */
     @Nonnull
     public List<Def> forTrigger(@Nonnull ProcTrigger trigger) {
         List<Def> defs = folded().byTrigger().get(trigger);
@@ -94,6 +108,19 @@ public final class ProcConfig extends AbstractKeyedAssetConfig<ProcAsset> {
         return folded().allyReach();
     }
 
+    /** Does any live proc write a GiveBack (so the library notes what each throw spent)? */
+    public boolean givesBack() {
+        return folded().givesBack();
+    }
+
+    /**
+     * The farthest any live AllyHitIncoming proc that counts a creature's coming hit ({@code Ally} with Owned or
+     * Tamed) asks it to stand, in blocks; 0 for none.
+     */
+    public double creatureReach() {
+        return folded().creatureReach();
+    }
+
     @Nonnull
     private Folded folded() {
         Folded local = folded;
@@ -104,7 +131,7 @@ public final class ProcConfig extends AbstractKeyedAssetConfig<ProcAsset> {
         return local;
     }
 
-    /** The live procs of {@code all} by trigger, each list in id order (compared lower-cased). Pure. */
+    /** The live procs of {@code all} by trigger, each list by Order then id (compared lower-cased). Pure. */
     @Nonnull
     static Map<ProcTrigger, List<Def>> fold(@Nonnull Map<String, ProcAsset> all) {
         return foldAll(all).byTrigger();
@@ -112,18 +139,24 @@ public final class ProcConfig extends AbstractKeyedAssetConfig<ProcAsset> {
 
     @Nonnull
     private static Folded foldAll(@Nonnull Map<String, ProcAsset> all) {
-        TreeMap<String, ProcAsset> sorted = new TreeMap<>();
+        TreeMap<String, ProcAsset> byId = new TreeMap<>();
         for (Map.Entry<String, ProcAsset> entry : all.entrySet()) {
             if (entry.getKey() != null) {
-                sorted.put(entry.getKey().trim().toLowerCase(Locale.ROOT), entry.getValue());
+                byId.put(entry.getKey().trim().toLowerCase(Locale.ROOT), entry.getValue());
             }
         }
+        // Order first, lower first; a tie keeps the lower-cased id order (a stable sort over the id-sorted entries).
+        List<Map.Entry<String, ProcAsset>> sorted = new ArrayList<>(byId.entrySet());
+        sorted.sort(Comparator.comparingInt((Map.Entry<String, ProcAsset> entry) ->
+                entry.getValue() == null ? 0 : entry.getValue().order()));
         Map<ProcTrigger, List<Def>> out = new EnumMap<>(ProcTrigger.class);
         boolean asksRoots = false;
+        boolean givesBack = false;
         double allyReach = 0.0;
+        double creatureReach = 0.0;
         List<ProcAsset.Effect> own = new ArrayList<>();
         List<ProcAsset.Effect> foe = new ArrayList<>();
-        for (Map.Entry<String, ProcAsset> entry : sorted.entrySet()) {
+        for (Map.Entry<String, ProcAsset> entry : sorted) {
             ProcAsset proc = entry.getValue();
             ProcTrigger trigger = proc == null ? null : proc.trigger();
             if (proc == null || proc.isAbstract() || !proc.isEnabled() || trigger == null) {
@@ -131,10 +164,16 @@ public final class ProcConfig extends AbstractKeyedAssetConfig<ProcAsset> {
             }
             out.computeIfAbsent(trigger, t -> new ArrayList<>()).add(new Def(entry.getKey(), proc));
             if (trigger == ProcTrigger.ALLY_HIT_INCOMING) {
-                allyReach = Math.max(allyReach, proc.allyRadius());
+                if (proc.allyKinds().players()) {
+                    allyReach = Math.max(allyReach, proc.allyRadius());
+                }
+                if (proc.allyKinds().creatures()) {
+                    creatureReach = Math.max(creatureReach, proc.allyRadius());
+                }
             }
             ProcAsset.Ability ability = proc.ability();
             asksRoots |= ability != null && !ability.roots().isEmpty();
+            givesBack |= proc.actions().stream().anyMatch(action -> action.giveBack() != null);
             ProcAsset.Effect effect = proc.effect();
             if (trigger.aboutEffect() && effect != null) {
                 (effect.onFoe() ? foe : own).add(effect);
@@ -144,6 +183,7 @@ public final class ProcConfig extends AbstractKeyedAssetConfig<ProcAsset> {
         for (Map.Entry<ProcTrigger, List<Def>> entry : out.entrySet()) {
             frozen.put(entry.getKey(), List.copyOf(entry.getValue()));
         }
-        return new Folded(frozen, asksRoots, List.copyOf(own), List.copyOf(foe), allyReach);
+        return new Folded(frozen, asksRoots, List.copyOf(own), List.copyOf(foe), allyReach, givesBack,
+                creatureReach);
     }
 }

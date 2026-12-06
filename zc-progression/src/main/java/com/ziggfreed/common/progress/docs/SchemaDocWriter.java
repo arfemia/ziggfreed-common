@@ -33,6 +33,7 @@ import com.ziggfreed.common.asset.KindSelectorCodec;
 import com.ziggfreed.common.codec.JsonTreeCodec;
 import com.ziggfreed.common.factor.FactorCondition;
 import com.ziggfreed.common.progress.asset.GeneratorAxisAsset;
+import com.ziggfreed.common.progress.asset.GeneratorRowAsset;
 import com.ziggfreed.common.progress.asset.ObjectiveLeafAsset;
 import com.ziggfreed.common.progress.asset.RewardEntryAsset;
 import com.ziggfreed.common.progress.gate.GateClause;
@@ -40,6 +41,7 @@ import com.ziggfreed.common.progress.gate.GateSpec;
 import com.ziggfreed.common.quest.asset.QuestAsset;
 import com.ziggfreed.common.quest.asset.QuestCategoryAsset;
 import com.ziggfreed.common.quest.asset.QuestGeneratorAsset;
+import com.ziggfreed.common.achievement.asset.AchievementGeneratorAsset;
 import com.ziggfreed.common.quest.asset.QuestObjectiveAsset;
 import com.ziggfreed.common.text.ContentTextAsset;
 import com.ziggfreed.common.time.DurationGroup;
@@ -124,7 +126,9 @@ public final class SchemaDocWriter {
             .register("AchievementCategoryAsset", AchievementCategoryAsset.CODEC)
             .register("AchievementMilestoneAsset", AchievementMilestoneAsset.CODEC)
             .register("QuestGeneratorAsset", QuestGeneratorAsset.CODEC)
+            .register("AchievementGeneratorAsset", AchievementGeneratorAsset.CODEC)
             .register("GeneratorAxis", GeneratorAxisAsset.CODEC)
+            .register("GeneratorRowAsset", GeneratorRowAsset.CODEC)
             .register("ContentText", ContentTextAsset.CODEC)
             .register("ObjectiveLeaf", ObjectiveLeafAsset.CODEC)
             .register("RewardEntry", RewardEntryAsset.CODEC)

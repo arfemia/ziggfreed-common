@@ -7,6 +7,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
@@ -60,8 +61,12 @@ public final class JsonOverrideWriter {
      */
     @Nullable private static final HytaleLogger LOGGER = initLogger();
 
-    /** Pretty-printed, HTML-escaping OFF so patterns / comments stay human-readable in the owner file. */
-    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
+    /**
+     * Pretty-printed, HTML-escaping OFF so patterns / comments stay human-readable in the owner file, and a JSON
+     * {@code null} the file holds written back as it stands (a write removes a leaf by taking it out, never by a null).
+     */
+    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().serializeNulls()
+            .create();
 
     private JsonOverrideWriter() {
     }
@@ -189,6 +194,91 @@ public final class JsonOverrideWriter {
     }
 
     /**
+     * Take out the groups of one entry that a Reset left empty: each of {@code groupPaths} (dotted paths inside the
+     * entry, deepest first, so a group emptied by its child going is itself taken out) that is an empty object in the
+     * file's entry {@code entry} (matched ignoring case). For a group whose bare presence changes meaning (a rested
+     * pool that switches on once written, a map that stands whole over the pack's). Writes nothing when no group was
+     * empty. Returns whether the file now holds none of those empty groups; false on any failure (file left intact).
+     */
+    public static boolean pruneEmptyGroups(@Nonnull Path file, @Nonnull String entry,
+            @Nonnull List<String> groupPaths) {
+        try {
+            JsonObject root = readRoot(file);
+            JsonObject body = null;
+            for (Map.Entry<String, JsonElement> candidate : root.entrySet()) {
+                if (candidate.getKey().equalsIgnoreCase(entry) && candidate.getValue().isJsonObject()) {
+                    body = candidate.getValue().getAsJsonObject();
+                    break;
+                }
+            }
+            if (body == null) {
+                return true;
+            }
+            return !pruneIn(body, groupPaths) || write(file, root);
+        } catch (Exception ex) {
+            warn("pruneEmptyGroups failed for " + file + ": " + ex.getMessage());
+            return false;
+        }
+    }
+
+    /**
+     * {@link #pruneEmptyGroups(Path, String, List)} for a file whose root is the entry (one file per id, such as an
+     * owner folder's {@code <Id>.json}): each of {@code groupPaths} (dotted from the file's root, deepest first) that is
+     * an empty object goes. Writes nothing when no group was empty; false on any failure (file left intact).
+     */
+    public static boolean pruneEmptyGroups(@Nonnull Path file, @Nonnull List<String> groupPaths) {
+        try {
+            JsonObject root = readRoot(file);
+            return !pruneIn(root, groupPaths) || write(file, root);
+        } catch (Exception ex) {
+            warn("pruneEmptyGroups failed for " + file + ": " + ex.getMessage());
+            return false;
+        }
+    }
+
+    /**
+     * The groups of {@code groups} a write's leaves ({@code written}, dotted paths) sit in or under, in
+     * {@code groups}' order: only those are pruned after it, so a group an owner wrote empty by hand is left alone by a
+     * save that never touched it.
+     */
+    @Nonnull
+    public static List<String> touchedGroups(@Nonnull List<String> groups, @Nonnull Collection<String> written) {
+        List<String> out = new ArrayList<>();
+        for (String group : groups) {
+            for (String leaf : written) {
+                if (leaf.equals(group) || leaf.startsWith(group + ".")) {
+                    out.add(group);
+                    break;
+                }
+            }
+        }
+        return out;
+    }
+
+    /** Take each empty group of {@code groupPaths} out of {@code body}; whether any went. */
+    private static boolean pruneIn(@Nonnull JsonObject body, @Nonnull List<String> groupPaths) {
+        boolean changed = false;
+        for (String path : groupPaths) {
+            String[] parts = path.split("\\.");
+            JsonObject cursor = body;
+            for (int i = 0; i < parts.length - 1 && cursor != null; i++) {
+                JsonElement next = cursor.get(parts[i]);
+                cursor = next != null && next.isJsonObject() ? next.getAsJsonObject() : null;
+            }
+            if (cursor == null) {
+                continue;
+            }
+            String last = parts[parts.length - 1];
+            JsonElement target = cursor.get(last);
+            if (target != null && target.isJsonObject() && target.getAsJsonObject().size() == 0) {
+                cursor.remove(last);
+                changed = true;
+            }
+        }
+        return changed;
+    }
+
+    /**
      * The {@code field} value of every object element of a top-level array (e.g. every {@code Match} in
      * {@code WorldOverrides}), in file order. Empty on absent array / any failure. Used to badge which
      * entries the owner file itself authored (vs jar/pack defaults).
@@ -302,6 +392,10 @@ public final class JsonOverrideWriter {
      */
     @Nonnull
     private static JsonElement toElement(@Nonnull Object value) {
+        if (value instanceof JsonElement json) {
+            // Raw JSON as read (a list of rows written back whole): kept exactly, a null and a number's spelling included.
+            return json.deepCopy();
+        }
         if (value instanceof List<?> list) {
             JsonArray arr = new JsonArray();
             for (Object item : list) {

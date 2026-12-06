@@ -1,0 +1,5 @@
+{
+  "$Comment": "Names the ziggfreedcommon:pocket_opens reading for requirement lines: 1 while the pocket its Param names would open for the player now (to use, or to take out what it holds), else 0; never while the player's own bag is put away for a mode that took it. A spell or item that opens a pocket writes it with Min 1 in its cast gate, so a pocket that cannot open costs nothing.",
+  "Factor": "ziggfreedcommon:pocket_opens",
+  "Text": { "TitleKey": "ziggfreedcommon.pocket.factor.opens" }
+}

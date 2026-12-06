@@ -9,6 +9,7 @@ import com.ziggfreed.common.calendar.asset.CalendarEventConfig;
 import com.ziggfreed.common.calendar.asset.CalendarOwnerLayers;
 import com.ziggfreed.common.calendar.asset.CalendarSpawnAsset;
 import com.ziggfreed.common.calendar.asset.CalendarSpawnConfig;
+import com.ziggfreed.common.spawn.SpawnPlaces;
 
 /**
  * The calendar's reload entry points: the asset registrar's load listeners and {@code /zigcalendar reload}
@@ -40,6 +41,8 @@ public final class CalendarContent {
             CalendarSpawnConfig.getInstance().mergePackLayer(packLayer);
             CalendarSpawnConfig.getInstance().reportProblems();
         });
+        // The places a role is found in follow these files, so the cached reading is dropped.
+        SpawnPlaces.invalidate();
     }
 
     /**

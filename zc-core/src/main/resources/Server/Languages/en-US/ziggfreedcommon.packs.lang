@@ -1,0 +1,16 @@
+# Companion pack floors: what a server operator reads on joining when a pack is older than a mod works with,
+# and the owner menu's Pack Floors screen.
+# The file name is the key PREFIX: an entry here resolves as ziggfreedcommon.packs.<key>.
+# {0} is the pack's name, {1} the version installed, {2} the oldest version the mods work with (or, in
+# left_out_with, the pack it needs).
+
+floor.left_out = {0} {1} is older than {2}, the oldest version this server's mods work with, so none of its content runs here. Install {0} {2} or newer.
+floor.left_out_with = {0} {1} needs {2}, which is too old for this server's mods, so none of its content runs here either.
+floor.switched_off = {0} {1} is older than {2}, the oldest version this server's mods work with, but its floor is switched off on the Pack Floors screen, so its old content runs here. Install {0} {2} or newer.
+floor.cannot = {0} {1} is older than {2}, the oldest version this server's mods work with, and its content can't be left out, so it runs here. Install {0} {2} or newer.
+
+form.floors.title = Pack Floors
+form.floors.desc = Companion packs older than the mods that use them, and whether their content stays out.
+form.floors.note = A pack older than its floor loads none of its content, and nothing your players saved in it is touched: it all comes back once the pack is updated. A change here takes effect the next time the server starts.
+form.floors.leave_out = Leave an older copy out
+form.floors.leave_out.hint = On, a copy of this pack older than its floor loads nothing. Off, its old content runs as before, and its quests, shops and rewards can pay old points and prices into this version and tell players things that are no longer true.

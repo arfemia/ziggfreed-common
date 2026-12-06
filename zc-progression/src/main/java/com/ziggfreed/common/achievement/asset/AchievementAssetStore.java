@@ -8,13 +8,20 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import com.hypixel.hytale.assetstore.AssetExtraInfo;
+import com.hypixel.hytale.codec.util.RawJsonReader;
 import com.ziggfreed.common.asset.ModGateFold;
+import com.ziggfreed.common.asset.OwnerLayerReader;
 import com.ziggfreed.common.factor.ModGates;
 import com.ziggfreed.common.progress.asset.ContentRewardsAsset;
+import com.ziggfreed.common.progress.asset.GeneratedBody;
+import com.ziggfreed.common.progress.asset.GeneratorCore;
+import com.ziggfreed.common.progress.gate.GateSpec;
 import com.ziggfreed.common.progress.gate.StoreGates;
 import com.ziggfreed.common.util.SafeLog;
 import com.ziggfreed.common.validation.Finding;
@@ -62,6 +69,8 @@ public final class AchievementAssetStore {
     }
 
     private final Map<String, AchievementAsset> achievements = new ConcurrentHashMap<>();
+    /** The loaded generators ({@link AchievementGeneratorAsset}), by lower-cased id, expanded at every fold. */
+    private final Map<String, AchievementGeneratorAsset> generators = new ConcurrentHashMap<>();
     /** What the last {@link #merge} noticed about the layer itself, replayed by every fold. */
     private final List<Finding> layerFindings = new ArrayList<>();
     /**
@@ -105,12 +114,17 @@ public final class AchievementAssetStore {
             return false;
         }
         String id = achievementId.trim().toLowerCase(Locale.ROOT);
-        if (gatedOut.containsKey(id)) {
+        if (gatedOut.containsKey(id) || ownerGatedOut.containsKey(id)) {
             return true;
         }
         int cut = id.lastIndexOf('_');
-        return cut > 0 && isYear(id.substring(cut + 1)) && gatedOut.containsKey(id.substring(0, cut));
+        return cut > 0 && isYear(id.substring(cut + 1))
+                && (gatedOut.containsKey(id.substring(0, cut)) || ownerGatedOut.containsKey(id.substring(0, cut)));
     }
+
+    /** The ids the owner's own entries took out whole at the last fold, each to its missing mod (M295). */
+    @Nonnull
+    private volatile Map<String, String> ownerGatedOut = Map.of();
 
     /** Is {@code text} a four-digit year, the tail a yearly copy's id carries? */
     private static boolean isYear(@Nonnull String text) {
@@ -168,6 +182,22 @@ public final class AchievementAssetStore {
         return Collections.unmodifiableMap(achievements);
     }
 
+    /** Rebuild the generator layer from a load event's decoded generators. Idempotent on re-import. */
+    public synchronized void mergeGenerators(@Nonnull Map<String, AchievementGeneratorAsset> layer) {
+        generators.clear();
+        for (Map.Entry<String, AchievementGeneratorAsset> e : layer.entrySet()) {
+            if (e.getKey() != null && e.getValue() != null) {
+                generators.put(e.getKey().toLowerCase(Locale.ROOT), e.getValue());
+            }
+        }
+    }
+
+    /** Unmodifiable view of the loaded generators, keyed by lower-cased id. */
+    @Nonnull
+    public Map<String, AchievementGeneratorAsset> generators() {
+        return Collections.unmodifiableMap(generators);
+    }
+
     /** The folded pool, findings logged. */
     @Nonnull
     public AchievementPool resolveAll() {
@@ -193,16 +223,192 @@ public final class AchievementAssetStore {
      */
     @Nonnull
     public Resolution resolve() {
-        Resolution resolution = resolve(achievements, layerFindings, OccurrenceReader.LIVE, this::modGateRefused);
-        ModGates.reportRewardRows(MOD_GATE_STORE, gatedRows(achievements));
+        Map<String, AchievementAsset> folded = withOwnerWord();
+        List<Finding> findings = new ArrayList<>(layerFindings);
+        findings.addAll(generatorFindings);
+        Resolution resolution = resolve(folded, findings, OccurrenceReader.LIVE, this::modGateRefused);
+        ModGates.reportRewardRows(MOD_GATE_STORE, gatedRows(folded));
         List<String> widened = new ArrayList<>();
-        for (Map.Entry<String, AchievementAsset> entry : achievements.entrySet()) {
+        for (Map.Entry<String, AchievementAsset> entry : folded.entrySet()) {
             if (entry.getValue() != null && !entry.getValue().isAbstract()) {
                 ContentRewardsAsset.collectWidened(entry.getValue().getRewards(), entry.getKey(), widened);
             }
         }
         StoreGates.reportWidened(MOD_GATE_STORE + " reward rows", widened);
         return resolution;
+    }
+
+    /**
+     * The loaded achievements, over what the generators write ({@link #generated}: a file of a generated id wins), with
+     * the server owner's word laid over them ({@link AchievementOwnerLayer}, read afresh at every fold): each entry
+     * decoded over the file of its id (a skeleton stays a skeleton, so every file under it that the engine resolves at
+     * load keeps what it resolved, while a yearly base's copies follow it), an id only the owner's file holds standing
+     * on its own, and an entry gated on a missing mod taking its whole id out (M295), counted in the store's owner drop
+     * line. Kept for the owner form's binding ({@link #ownerFold}). The generators' findings are kept for the fold
+     * ({@link #generatorFindings}).
+     */
+    @Nonnull
+    private Map<String, AchievementAsset> withOwnerWord() {
+        List<Finding> issues = new ArrayList<>();
+        Map<String, AchievementAsset> below = new LinkedHashMap<>(generated(issues));
+        generatorFindings = List.copyOf(issues);
+        below.putAll(achievements);
+        Map<String, AchievementAsset> folded = new LinkedHashMap<>(below);
+        OwnerLayerReader.Layer<AchievementAsset> owner = OwnerLayerReader.read("achievement",
+                AchievementOwnerLayer.file(), AchievementAsset.class, AchievementAsset.CODEC, below::get, gatedOut,
+                a -> GateSpec.missingMod(a.getRequires()), "achievement");
+        if (owner != null) {
+            owner.entries().forEach((id, asset) -> {
+                AchievementAsset under = below.get(id);
+                if (under != null) {
+                    asset.keepSkeletonOf(under);
+                }
+                folded.put(id, asset);
+            });
+            folded.keySet().removeAll(owner.gatedOut().keySet());
+            ModGates.reportOwnerOverrides(MOD_GATE_STORE, owner.dropped());
+        }
+        ownerGatedOut = owner == null ? Map.of() : Map.copyOf(owner.gatedOut());
+        ownerFold = new OwnerFold(Collections.unmodifiableMap(folded), Collections.unmodifiableMap(below));
+        return folded;
+    }
+
+    /** Where a generator's axis naming a registered {@code Source} reads its rows; none until the wiring root fills it. */
+    @Nullable
+    private volatile Supplier<GeneratorCore.AxisValueSource> axisValues;
+
+    /** Fill where a generator's registered axis sources come from (the wiring root, at setup). */
+    public void axisValues(@Nullable Supplier<GeneratorCore.AxisValueSource> source) {
+        axisValues = source;
+    }
+
+    /**
+     * What the generators write, in generator id order, by lower-cased id: each body through the shared
+     * {@link GeneratorCore}, decoded against its Base out of the loaded files by the codec a hand-written child goes
+     * through. A family over a Base the mod gate refused is absent and says nothing; one over a Base nobody ships, an id
+     * two generators write, and a body that does not read are WARNINGs on {@code issues}; a generated achievement whose
+     * own {@code Requires} names a missing mod is left out, as its file would be. A file of a generated id wins in the
+     * fold above ({@link #withOwnerWord}) and is named here as an INFO line.
+     */
+    @Nonnull
+    private Map<String, AchievementAsset> generated(@Nonnull List<Finding> issues) {
+        if (generators.isEmpty()) {
+            return Map.of();
+        }
+        GeneratorCore.AxisValueSource values = null;
+        Supplier<GeneratorCore.AxisValueSource> source = axisValues;
+        if (source != null) {
+            try {
+                values = source.get();
+            } catch (Throwable t) {
+                SafeLog.warn("[achievement] the generator value source could not be read, so a family naming one "
+                        + "writes nothing this fold", t);
+            }
+        }
+        List<String> ids = new ArrayList<>(generators.keySet());
+        Collections.sort(ids);
+        Map<String, AchievementAsset> out = new LinkedHashMap<>();
+        for (String generatorId : ids) {
+            AchievementGeneratorAsset generator = generators.get(generatorId);
+            if (generator == null) {
+                continue;
+            }
+            GeneratorCore.Expansion expansion = GeneratorCore.expand(generator, AchievementPoolValidator.DOMAIN,
+                    "achievement", values);
+            issues.addAll(expansion.issues());
+            for (GeneratedBody body : expansion.bodies()) {
+                String baseId = body.baseId().toLowerCase(Locale.ROOT);
+                AchievementAsset base = achievements.get(baseId);
+                if (base == null && gatedOut.containsKey(baseId)) {
+                    continue; // the base belongs to a mod this server lacks, so the family is absent on purpose
+                }
+                if (base == null) {
+                    issues.add(Finding.warning(AchievementPoolValidator.DOMAIN, "UNKNOWN_GENERATOR_BASE",
+                            "achievement generator '" + generatorId + "' writes '" + body.id() + "' under the Base '"
+                                    + body.baseId() + "', which no loaded achievement file is, so it is not written",
+                            generatorId));
+                    continue;
+                }
+                if (out.containsKey(body.id())) {
+                    issues.add(Finding.warning(AchievementPoolValidator.DOMAIN, "GENERATED_ID_TAKEN",
+                            "achievement generator '" + generatorId + "' writes '" + body.id() + "', which an "
+                                    + "earlier generator already wrote, so only the first one exists; widen IdPattern",
+                            generatorId));
+                    continue;
+                }
+                if (achievements.containsKey(body.id())) {
+                    issues.add(Finding.info(AchievementPoolValidator.DOMAIN, "GENERATED_ID_SHADOWED",
+                            "achievement '" + body.id() + "' is written by a generator and by its own file, which "
+                                    + "replaces the generated one", body.id()));
+                    continue;
+                }
+                AchievementAsset decoded = decodeGenerated(body, base, generatorId, issues);
+                if (decoded == null || GateSpec.missingMod(decoded.getRequires()) != null) {
+                    continue; // gated on an absent mod, a generated achievement is not here, as its file would not be
+                }
+                out.put(body.id(), decoded);
+            }
+        }
+        List<String> written = new ArrayList<>(out.keySet());
+        if (!written.equals(lastGenerated)) {
+            lastGenerated = List.copyOf(written);
+            SafeLog.info("[achievement] " + generators.size() + " achievement generator(s) wrote " + written.size()
+                    + " achievement(s)" + (written.isEmpty() ? "" : " (" + String.join(", ", written) + ")"));
+        }
+        return out;
+    }
+
+    /** The ids the generators wrote at the last fold, so a fold that writes the same family says nothing again. */
+    @Nonnull
+    private volatile List<String> lastGenerated = List.of();
+
+    /** What the generators' expansion found at the last fold, which that fold reports with its own findings. */
+    @Nonnull
+    private volatile List<Finding> generatorFindings = List.of();
+
+    /** One generated body decoded against {@code base} as a hand-written child is, or null (reported). */
+    @Nullable
+    private static AchievementAsset decodeGenerated(@Nonnull GeneratedBody body, @Nonnull AchievementAsset base,
+            @Nonnull String generatorId, @Nonnull List<Finding> issues) {
+        try {
+            AssetExtraInfo.Data data = new AssetExtraInfo.Data(AchievementAsset.class, body.id(), body.baseId());
+            AchievementAsset decoded = AchievementAsset.CODEC.decodeAndInheritJsonAsset(
+                    RawJsonReader.fromJsonString(body.body().toString()), base, new AssetExtraInfo<>(data));
+            if (decoded == null) {
+                issues.add(Finding.warning(AchievementPoolValidator.DOMAIN, "GENERATED_ACHIEVEMENT_UNREADABLE",
+                        "achievement generator '" + generatorId + "' wrote '" + body.id() + "', which reads as no "
+                                + "achievement; check its Child against the achievement schema", generatorId));
+            }
+            return decoded;
+        } catch (Exception e) {
+            issues.add(Finding.warning(AchievementPoolValidator.DOMAIN, "GENERATED_ACHIEVEMENT_UNREADABLE",
+                    "achievement generator '" + generatorId + "' wrote '" + body.id() + "', which does not read as an "
+                            + "achievement: " + e.getMessage(), generatorId));
+            return null;
+        }
+    }
+
+    /**
+     * The last fold's achievements as files, by lower-cased id (skeletons and yearly bases included, never a minted
+     * copy): with the server owner's word ({@code inForce}) and without it ({@code below}).
+     */
+    record OwnerFold(@Nonnull Map<String, AchievementAsset> inForce, @Nonnull Map<String, AchievementAsset> below) {
+
+        static final OwnerFold EMPTY = new OwnerFold(Map.of(), Map.of());
+    }
+
+    @Nonnull
+    private volatile OwnerFold ownerFold = OwnerFold.EMPTY;
+
+    /** The last fold's achievement files with and without the owner's word; before any fold, the loaded files alone. */
+    @Nonnull
+    OwnerFold ownerFold() {
+        OwnerFold held = ownerFold;
+        if (held == OwnerFold.EMPTY && !achievements.isEmpty()) {
+            Map<String, AchievementAsset> loaded = Collections.unmodifiableMap(new LinkedHashMap<>(achievements));
+            return new OwnerFold(loaded, loaded);
+        }
+        return held;
     }
 
     /** One entry per reward row the mod gate leaves out of the files that fold, naming its missing mod. */

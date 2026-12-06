@@ -34,7 +34,7 @@ public final class ReputationText {
             "row.next", "row.reward", "row.top",
             "detail.rank", "detail.standing", "detail.standing.reward", "detail.standing.top",
             "block.earn", "earn.kills", "earn.default", "earn.gear.more", "earn.gear.less",
-            "block.ranks", "block.ranks.meta", "unlock.at", "unlock.open",
+            "road.start", "road.from", "road.to_go", "road.opens", "road.unlocked", "road.pays", "unlock.at",
             "block.beyond", "block.beyond.meta", "beyond.next", "beyond.waiting", "beyond.collect",
             "beyond.toast.collected", "beyond.toast.no_room", "beyond.toast.failed",
             "feedback.beyond.title", "feedback.beyond.line",

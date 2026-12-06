@@ -1,0 +1,33 @@
+{
+  "$Comment": "The in-game screen for the fusions (two abilities fused into one on one button in a fusion slot, which each prestige rank opens), on the owner menu (/zigadmin): one row per fusion file, each opening its switch, its place in lists, its picture, how long its second part waits after the first, how much more it costs and waits than the larger of its two parts, and the least it waits, every setting saved straight into mods/ziggfreedcommon/fusions.json under that fusion's id, beside the value it has without your file. Which two abilities a fusion joins, what it adds between them and the prestige rank it opens at stay in the files. The settings every fusion shares (slots per rank, any pair, the shares and the wait no file sets) are on the Track Settings screen. Every word is a key of ziggfreedcommon.fusion.lang. Retune this screen (its place on the menu, a bound) in mods/ziggfreedcommon/owner-forms.json under the id Track_Fusions.",
+  "Title": "ziggfreedcommon.fusion.form.title",
+  "Description": "ziggfreedcommon.fusion.form.desc",
+  "Icon": "Weapon_Sword_Iron",
+  "Section": "ziggfreedcommon",
+  "Order": 91,
+  "File": "ziggfreedcommon/fusions.json",
+  "Entries": { "Name": "Text.TitleKey", "Remove": true },
+  "Sections": [
+    {
+      "Fields": [
+        { "Path": "Enabled", "Kind": "Switch", "Label": "ziggfreedcommon.fusion.form.enabled", "Hint": "ziggfreedcommon.fusion.form.enabled.hint" },
+        { "Path": "Order", "Kind": "Whole", "Label": "ziggfreedcommon.track.form.shared.order", "Hint": "ziggfreedcommon.track.form.shared.order.hint", "Min": -1000, "Max": 1000 },
+        { "Path": "Icon", "Kind": "Text", "Label": "ziggfreedcommon.track.form.shared.icon", "Hint": "ziggfreedcommon.track.form.shared.icon.hint" }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.fusion.form.heading.timing",
+      "Fields": [
+        { "Path": "GapMs", "Kind": "Whole", "Label": "ziggfreedcommon.fusion.form.gap", "Hint": "ziggfreedcommon.fusion.form.gap.hint", "Min": 0, "Max": 5000 },
+        { "Path": "Cooldown.Ms", "Kind": "Whole", "Label": "ziggfreedcommon.fusion.form.floor", "Hint": "ziggfreedcommon.fusion.form.floor.hint", "Min": 0, "Max": 600000 }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.fusion.form.heading.price",
+      "Fields": [
+        { "Path": "Cost.ExtraPercent", "Kind": "Number", "Label": "ziggfreedcommon.fusion.form.cost", "Hint": "ziggfreedcommon.fusion.form.cost.hint", "Min": 0, "Max": 200 },
+        { "Path": "Cooldown.ExtraPercent", "Kind": "Number", "Label": "ziggfreedcommon.fusion.form.cooldown", "Hint": "ziggfreedcommon.fusion.form.cooldown.hint", "Min": 0, "Max": 200 }
+      ]
+    }
+  ]
+}

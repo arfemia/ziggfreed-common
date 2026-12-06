@@ -1,8 +1,11 @@
 package com.ziggfreed.common.proc;
 
 import java.time.Instant;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -13,6 +16,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import org.joml.Vector3d;
+import org.joml.Vector3i;
 
 import com.hypixel.hytale.component.CommandBuffer;
 import com.hypixel.hytale.component.ComponentAccessor;
@@ -20,15 +24,22 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.protocol.InteractionType;
 import com.hypixel.hytale.server.core.asset.type.entityeffect.config.EntityEffect;
+import com.hypixel.hytale.server.core.modules.entity.condition.Condition;
 import com.hypixel.hytale.server.core.modules.entity.damage.Damage;
 import com.hypixel.hytale.server.core.modules.entity.damage.DamageCause;
 import com.hypixel.hytale.server.core.modules.entitystats.EntityStatMap;
 import com.hypixel.hytale.server.core.modules.entitystats.EntityStatValue;
 import com.hypixel.hytale.server.core.modules.entitystats.asset.DefaultEntityStatTypes;
 import com.hypixel.hytale.server.core.modules.physics.component.Velocity;
+import com.hypixel.hytale.server.core.modules.time.WorldTimeResource;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.ziggfreed.common.effect.control.CreatureLeads;
+import com.ziggfreed.common.entity.Allies;
+import com.ziggfreed.common.entity.CreatureOwners;
+import com.ziggfreed.common.event.NativeEventSeam;
 import com.ziggfreed.common.factor.FactorContext;
 import com.ziggfreed.common.factor.FactorFormula;
 import com.ziggfreed.common.factor.FactorRegistry;
@@ -36,18 +47,23 @@ import com.ziggfreed.common.factor.HytaleFactors;
 import com.ziggfreed.common.progress.gate.GateQuery;
 import com.ziggfreed.common.progress.gate.GateSpec;
 import com.ziggfreed.common.progress.gate.StoreGates;
+import com.ziggfreed.common.stats.CeilingTags;
+import com.ziggfreed.common.stats.MirroredStats;
 import com.ziggfreed.common.stats.StatIndexCache;
 import com.ziggfreed.common.stats.condition.BoundGrants;
 import com.ziggfreed.common.stats.condition.ConditionalStatAsset;
+import com.ziggfreed.common.progress.runtime.Moment;
 import com.ziggfreed.common.stats.condition.ConditionalStats;
 import com.ziggfreed.common.stats.condition.FirstHits;
 import com.ziggfreed.common.stats.condition.HitAwareCondition;
 import com.ziggfreed.common.stats.condition.HitReads;
+import com.ziggfreed.common.stats.condition.HitTargets;
 import com.ziggfreed.common.stats.condition.Nearby;
 import com.ziggfreed.common.stats.condition.ZigCrouchingCondition;
 import com.ziggfreed.common.stats.condition.ZigMovingCondition;
 import com.ziggfreed.common.stats.damage.TypedDamageBonuses;
 import com.ziggfreed.common.util.SafeLog;
+import com.ziggfreed.common.world.MomentPoint;
 
 /**
  * The proc runtime ({@link ProcAsset}): a moment comes in ({@link #fire}), every live proc answering its trigger is
@@ -60,7 +76,7 @@ import com.ziggfreed.common.util.SafeLog;
  * vocabulary (a talent's rank through {@code ziggfreedcommon:track_pick}, a stat through {@code hytale:stat}), and the
  * library's bounded families raise them for every proc at once, so gear and buffs reach them too (R757, R758):
  * {@value #CHANCE_STAT} (percent points on a rolled chance), {@value #STRENGTH_STAT} (percent on the strength),
- * {@value #COOLDOWN_CUT_STAT} (percent off a wait, held at {@value #COOLDOWN_CUT_MAX_STAT}) and
+ * {@value #COOLDOWN_CUT_STAT} (percent off a wait, held at the cap its file's {@code ZigCeiling} tag names) and
  * {@value #COUNTER_SIZE_STAT} (percent on a counter's size). Each reads off its stat's maximum.
  *
  * <p><b>A hit the holder dealt</b> (Hit, Crit, SprintHit, Finisher; {@code ProcMoment.dealt}). A {@code Holder}
@@ -89,16 +105,13 @@ public final class Procs {
     /** Whole percent points added to every proc's strength. */
     public static final String STRENGTH_STAT = "ProcStrength";
 
-    /** Whole percent points cut from every proc's wait. */
+    /** Whole percent points cut from every proc's wait; its file names the cap it is held to. */
     public static final String COOLDOWN_CUT_STAT = "ProcCooldownCut";
-
-    /** The ceiling {@value #COOLDOWN_CUT_STAT} is held to. */
-    public static final String COOLDOWN_CUT_MAX_STAT = "ProcCooldownCutMax";
 
     /** Whole percent points added to every counter's size. */
     public static final String COUNTER_SIZE_STAT = "CounterSize";
 
-    /** The cooldown-cut ceiling when its stat is not loaded; mirrors the shipped {@code ProcCooldownCutMax} asset. */
+    /** The cooldown-cut cap when {@value #COOLDOWN_CUT_STAT}'s file names none: the library's shipped number. */
     static final double FALLBACK_COOLDOWN_CUT_MAX = 50.0;
 
     /** How often a holder's pass reads its counters, held effects and crouch again: four times a second. */
@@ -125,6 +138,8 @@ public final class Procs {
     private static final class PassState {
         long nextNanos;
         long crouchSince = -1L;
+        /** Per proc id, the crouch (its start) a OncePerCrouch proc last ran in. */
+        final Map<String, Long> crouchFired = new java.util.HashMap<>();
     }
 
     private static final Map<Ref<EntityStore>, PassState> PASSES = new ConcurrentHashMap<>();
@@ -139,6 +154,17 @@ public final class Procs {
     }
 
     // ==================== The moments ====================
+
+    /** How many procs ran their actions on this thread, ever: a producer compares it before and after a fire. */
+    private static final ThreadLocal<int[]> RAN = ThreadLocal.withInitial(() -> new int[1]);
+
+    /** The id of the proc whose actions run on this thread now (one slot). */
+    private static final ThreadLocal<String[]> RUNNING = ThreadLocal.withInitial(() -> new String[1]);
+
+    /** The number of procs that have run their actions on this thread; a producer that fired a moment reads it before and after to learn whether any proc ran. */
+    static int ranCount() {
+        return RAN.get()[0];
+    }
 
     /** Does any live proc answer {@code trigger}, or any counter clear on it? One lookup; a producer asks it first. */
     public static boolean listens(@Nonnull ProcTrigger trigger) {
@@ -184,7 +210,7 @@ public final class Procs {
 
     /** Is a moment a proc's actions raise held back and run once that proc is done (else dropped)? */
     static boolean runsAfter(@Nonnull ProcTrigger trigger) {
-        return trigger == ProcTrigger.HEAL_GIVEN;
+        return trigger == ProcTrigger.HEAL_GIVEN || trigger == ProcTrigger.HEAL_PAST_FULL;
     }
 
     /** One moment's run: its clears, then every proc answering it. */
@@ -231,6 +257,19 @@ public final class Procs {
     }
 
     /**
+     * A bonus row's roll that names a {@code cue} paid the player {@code holder} (a relic find, a rare drop): a
+     * BonusFind moment about that cue, at {@code spot} when the find came from a block. World thread, from zc-objectives'
+     * bonus passes; pass the command buffer when there is one.
+     */
+    public static void bonusFind(@Nonnull Store<EntityStore> store, @Nullable CommandBuffer<EntityStore> commandBuffer,
+            @Nonnull Ref<EntityStore> holder, @Nonnull String cue, @Nullable Vector3i spot) {
+        if (!listens(ProcTrigger.BONUS_FIND)) {
+            return;
+        }
+        fire(ProcMoment.about(ProcTrigger.BONUS_FIND, store, commandBuffer, holder, 1.0, null, cue, spot));
+    }
+
+    /**
      * The seam a consumer that decides combos calls when one closes: the player {@code attacker}'s hit {@code damage}
      * on {@code target} was the finishing hit of a combo (the last swing of a chain). World thread, from the
      * consumer's damage step; pass its command buffer. The library counts no combo itself, so on a server with no
@@ -254,11 +293,243 @@ public final class Procs {
      */
     public static void cast(@Nonnull Store<EntityStore> store, @Nullable CommandBuffer<EntityStore> commandBuffer,
             @Nonnull Ref<EntityStore> holder, @Nullable String ability) {
+        cast(store, commandBuffer, holder, ability, 0.0);
+    }
+
+    /**
+     * {@link #cast(Store, CommandBuffer, Ref, String)} naming the stamina the cast spent ({@code cost}, after every
+     * cut; 0 when it cost nothing or another pool paid it): {@link #cast(Store, CommandBuffer, Ref, String, String,
+     * double)} with the pool {@link ProcMoment#STAMINA}.
+     */
+    public static void cast(@Nonnull Store<EntityStore> store, @Nullable CommandBuffer<EntityStore> commandBuffer,
+            @Nonnull Ref<EntityStore> holder, @Nullable String ability, double cost) {
+        cast(store, commandBuffer, holder, ability, ProcMoment.STAMINA, cost);
+    }
+
+    /**
+     * {@link #cast(Store, CommandBuffer, Ref, String)} naming what the cast spent ({@code cost}, after every cut; 0
+     * when it cost nothing) and the stat it was drawn from ({@code costStat}, an entity stat id; null reads as
+     * {@link ProcMoment#STAMINA}): the moment's cost, as a block's is. A {@code ChangeStat} with {@code ByCost} gives
+     * back a share of it only to that same stat (a talent that makes a cast free), and a counter's {@code ByCost} keeps
+     * only stamina, so a refund only ever gives back what was spent from the pool it pays into.
+     */
+    public static void cast(@Nonnull Store<EntityStore> store, @Nullable CommandBuffer<EntityStore> commandBuffer,
+            @Nonnull Ref<EntityStore> holder, @Nullable String ability, @Nullable String costStat, double cost) {
         if (!listens(ProcTrigger.CAST)) {
             return;
         }
         fire(new ProcMoment(ProcTrigger.CAST, store, commandBuffer, holder, null, null, 1.0, null, null,
-                ability == null || ability.isBlank() ? null : ability.trim(), null));
+                ability == null || ability.isBlank() ? null : ability.trim(), null,
+                Double.isFinite(cost) && cost > 0.0 ? cost : 0.0, null, pool(costStat)));
+    }
+
+    /** A moment's pool as a producer names it: trimmed, null for none (which reads as stamina). */
+    @Nullable
+    private static String pool(@Nullable String costStat) {
+        return costStat == null || costStat.isBlank() ? null : costStat.trim();
+    }
+
+    /**
+     * The seam a consumer with a dodge of its own calls as one of the player {@code holder}'s dodges goes off (past
+     * its cost and its checks, as a cast does): a Dodge moment, the same one the game's own dodge answers once its
+     * effect lands. The consumer has proven the dodge itself, so nothing waits for an effect: the moment fires now,
+     * and any Dodged moment one of its dodge's foes' hits makes arrives after it. World thread; pass the command buffer
+     * when there is one.
+     */
+    public static void dodge(@Nonnull Store<EntityStore> store, @Nullable CommandBuffer<EntityStore> commandBuffer,
+            @Nonnull Ref<EntityStore> holder) {
+        dodge(store, commandBuffer, holder, 0.0);
+    }
+
+    /**
+     * {@link #dodge(Store, CommandBuffer, Ref)} naming the stamina the dodge spent ({@code cost}, after every cut; 0
+     * when it cost nothing or another pool paid it): {@link #dodge(Store, CommandBuffer, Ref, String, double)} with
+     * the pool {@link ProcMoment#STAMINA}.
+     */
+    public static void dodge(@Nonnull Store<EntityStore> store, @Nullable CommandBuffer<EntityStore> commandBuffer,
+            @Nonnull Ref<EntityStore> holder, double cost) {
+        dodge(store, commandBuffer, holder, ProcMoment.STAMINA, cost);
+    }
+
+    /**
+     * {@link #dodge(Store, CommandBuffer, Ref)} naming what the dodge spent ({@code cost}, after every cut; 0 when it
+     * cost nothing) and the stat it was drawn from ({@code costStat}; null reads as {@link ProcMoment#STAMINA}): the
+     * moment's cost, as a block's is. A {@code ChangeStat} with {@code ByCost} gives back a share of it to that same
+     * stat only, and a {@code Counter} with {@code ByCost} keeps the stamina it cost for a later moment, so a knack
+     * gives back the dodge's own cost (or a share of it), and nothing for a dodge another pool paid.
+     */
+    public static void dodge(@Nonnull Store<EntityStore> store, @Nullable CommandBuffer<EntityStore> commandBuffer,
+            @Nonnull Ref<EntityStore> holder, @Nullable String costStat, double cost) {
+        if (!listens(ProcTrigger.DODGE)) {
+            return;
+        }
+        fire(new ProcMoment(ProcTrigger.DODGE, store, commandBuffer, holder, null, null, 1.0, null, null, null, null,
+                Double.isFinite(cost) && cost > 0.0 ? cost : 0.0, null, pool(costStat)));
+    }
+
+    /**
+     * The seam a consumer that throws a creature through means of its own (a grab and toss, a lift) calls as the
+     * player {@code holder} lets {@code target} fly: it is watched for its landing as a creature their hit or a proc's
+     * push sent up is, and its landing is the holder's ThrownLanding. A hit of theirs already counts, so a throw that
+     * strikes needs no call. World thread.
+     */
+    public static void thrown(@Nonnull Ref<EntityStore> holder, @Nonnull Ref<EntityStore> target) {
+        try {
+            ThrownLandings.launched(holder, target, System.nanoTime());
+        } catch (Throwable t) {
+            failed("a creature thrown", t);
+        }
+    }
+
+    /**
+     * The seam a mod that runs work for a player (a station, a bench that keeps working while nobody is there) calls as
+     * that work reaches a point the player {@code holder} should hear of: a WorkNotice moment of {@code kind}, about the
+     * work {@code workId} (its subject, so a proc's {@code Match} names the work it hears, a station's id), its amount
+     * the pieces still waiting ({@code left}, 0 for work that keeps no queue), at the work's block {@code (x, y, z)} in
+     * the holder's world (its spot, so {@code Notice.Within} and a {@code Notify} read it). Nothing is raised by the
+     * library itself; a mod that has nobody to tell (an offline owner, one in another world) calls nothing. World thread
+     * of the holder's world; pass the command buffer when there is one.
+     */
+    public static void workNotice(@Nonnull Store<EntityStore> store, @Nullable CommandBuffer<EntityStore> commandBuffer,
+            @Nonnull Ref<EntityStore> holder, @Nonnull WorkNotice kind, @Nullable String workId, int left, int x, int y,
+            int z) {
+        if (!listens(ProcTrigger.WORK_NOTICE) || !holder.isValid()) {
+            return;
+        }
+        try {
+            ProcMoment moment = new ProcMoment(ProcTrigger.WORK_NOTICE, store, commandBuffer, holder, null, null,
+                    Math.max(0, left), null, null, null, null, 0.0, null, null, null,
+                    workId == null || workId.isBlank() ? null : workId.trim(), new Vector3i(x, y, z));
+            WorkNotice.answer(kind, () -> fire(moment));
+        } catch (Throwable t) {
+            failed("a work notice", t);
+        }
+    }
+
+    /**
+     * Does a WorkNotice pass the proc's {@code Notice}: its kind one of those named, the pieces still waiting inside
+     * {@code MaxLeft} and {@code MinLeft}, and the holder within {@code Within} blocks of the work's block (each a
+     * formula read of the holder)? Every other moment passes; a proc asking a Notice of another moment never runs.
+     */
+    private static boolean noticePasses(@Nonnull ProcAsset proc, @Nonnull ProcMoment moment,
+            @Nonnull ComponentAccessor<EntityStore> accessor, @Nonnull FactorContext context) {
+        WorkNotice.Filter filter = proc.notice();
+        if (filter == null) {
+            return true;
+        }
+        if (moment.trigger() != ProcTrigger.WORK_NOTICE || !filter.counts(WorkNotice.answering())) {
+            return false;
+        }
+        Double max = filter.maxLeft() == null ? null : evaluate(filter.maxLeft(), context);
+        Double min = filter.minLeft() == null ? null : evaluate(filter.minLeft(), context);
+        Double within = filter.within() == null ? null : evaluate(filter.within(), context);
+        double distanceSquared = -1.0;
+        Vector3i spot = moment.spot();
+        if (within != null && spot != null) {
+            Vector3d at = Nearby.positionOf(accessor, moment.holder());
+            if (at != null) {
+                double dx = at.x - (spot.x + 0.5);
+                double dy = at.y - (spot.y + 0.5);
+                double dz = at.z - (spot.z + 0.5);
+                distanceSquared = dx * dx + dy * dy + dz * dz;
+            }
+        }
+        return WorkNotice.numbersPass((int) Math.round(moment.amount()), distanceSquared, max, min, within);
+    }
+
+    /**
+     * The seam a mod that keeps animals calls as the player {@code holder} cares for {@code animal}: fed, harvested or
+     * petted it, or bred it (once for each parent of a breeding): an AnimalCare moment about that animal, its amount the
+     * animal's maximum health (so a {@code Heal} with {@code ByAmount} heals a share of it). The game's own feeding,
+     * harvest and petting are heard by the library ({@link AnimalCares}). One care of one animal by one holder counts
+     * once within {@value #CARE_REPEAT_MILLIS} ms, whoever told it first, so a mod hearing the game's own feeding
+     * never makes it count twice. The care is announced once as {@link ZigAnimalCareEvent} (zc-objectives' moment,
+     * which track sources pay XP on, heard on every server) and then answered by the AnimalCare procs. World thread, the
+     * animal in the holder's world; pass the command buffer when there is one.
+     */
+    public static void animalCare(@Nonnull Store<EntityStore> store, @Nullable CommandBuffer<EntityStore> commandBuffer,
+            @Nonnull Ref<EntityStore> holder, @Nonnull Ref<EntityStore> animal, @Nonnull AnimalCare care) {
+        animalCare(store, commandBuffer, holder, animal, care, null);
+    }
+
+    /**
+     * {@link #animalCare(Store, CommandBuffer, Ref, Ref, AnimalCare)} that also names the item the care was done with
+     * ({@code itemId}: the food a Feed was, read by a proc's {@code Match} as the moment's subject); null names none.
+     */
+    public static void animalCare(@Nonnull Store<EntityStore> store, @Nullable CommandBuffer<EntityStore> commandBuffer,
+            @Nonnull Ref<EntityStore> holder, @Nonnull Ref<EntityStore> animal, @Nonnull AnimalCare care,
+            @Nullable String itemId) {
+        boolean procs = listens(ProcTrigger.ANIMAL_CARE);
+        boolean announced = CARE_EVENTS.listening(ZigAnimalCareEvent.class);
+        if ((!procs && !announced) || !holder.isValid() || !animal.isValid() || holder.equals(animal)) {
+            return;
+        }
+        try {
+            if (!firstCare(holder, animal, care, System.nanoTime())) {
+                return;
+            }
+            ComponentAccessor<EntityStore> accessor = commandBuffer != null ? commandBuffer : store;
+            if (announced) {
+                NPCEntity npc = accessor.getComponent(animal, NPCEntity.getComponentType());
+                String role = npc == null ? null : npc.getRoleName();
+                CARE_EVENTS.fire("animal care", ZigAnimalCareEvent.class,
+                        () -> new ZigAnimalCareEvent(store, holder, animal, care, role));
+            }
+            if (!procs) {
+                return;
+            }
+            EntityStatMap stats = accessor.getComponent(animal, EntityStatMap.getComponentType());
+            EntityStatValue health = stats == null ? null : stats.get(DefaultEntityStatTypes.getHealth());
+            double max = health == null ? 0.0 : health.getMax();
+            fire(new ProcMoment(ProcTrigger.ANIMAL_CARE, store, commandBuffer, holder, animal, null,
+                    Double.isFinite(max) && max > 0.0 ? max : 0.0, null, null, null, null, 0.0, null, null, null,
+                    itemId == null || itemId.isBlank() ? null : itemId, null, care));
+        } catch (Throwable t) {
+            failed("an animal's care", t);
+        }
+    }
+
+    /** Where a care's announcement goes (the engine bus): {@link ZigAnimalCareEvent}. */
+    public static final NativeEventSeam CARE_EVENTS = new NativeEventSeam("[procs]");
+
+    /** Is anything hearing an animal's care (an AnimalCare proc, or a listener on {@link ZigAnimalCareEvent})? */
+    static boolean caresHeard() {
+        return listens(ProcTrigger.ANIMAL_CARE) || CARE_EVENTS.listening(ZigAnimalCareEvent.class);
+    }
+
+    /** How long one care of one animal by one holder counts once, in milliseconds. */
+    static final long CARE_REPEAT_MILLIS = 2000L;
+
+    /** The most recent cares kept per holder, so a care told by two mods a moment apart is still one. */
+    static final int CARES_KEPT = 4;
+
+    /** One care a holder gave: the animal, the care, and when. */
+    private record CareSeen(@Nonnull Ref<EntityStore> animal, @Nonnull AnimalCare care, long nanos) {
+    }
+
+    /** Each holder's latest cares, newest last, for {@link #CARE_REPEAT_MILLIS}; dropped when the holder leaves. */
+    private static final Map<Ref<EntityStore>, Deque<CareSeen>> CARES = new ConcurrentHashMap<>();
+
+    /**
+     * Is this the first time {@code holder} gave {@code animal} this {@code care} within {@link #CARE_REPEAT_MILLIS}?
+     * Notes it when so. A Feed and the Tame it brought are two cares, each counted once.
+     */
+    static boolean firstCare(@Nonnull Ref<EntityStore> holder, @Nonnull Ref<EntityStore> animal,
+            @Nonnull AnimalCare care, long nanos) {
+        Deque<CareSeen> seen = CARES.computeIfAbsent(holder, h -> new ArrayDeque<>());
+        synchronized (seen) {
+            seen.removeIf(old -> nanos - old.nanos() >= CARE_REPEAT_MILLIS * 1_000_000L);
+            for (CareSeen old : seen) {
+                if (old.care() == care && old.animal().equals(animal)) {
+                    return false;
+                }
+            }
+            seen.addLast(new CareSeen(animal, care, nanos));
+            while (seen.size() > CARES_KEPT) {
+                seen.pollFirst();
+            }
+            return true;
+        }
     }
 
     /**
@@ -291,10 +562,21 @@ public final class Procs {
     /** One proc on one moment. */
     private static void run(@Nonnull ProcConfig.Def def, @Nonnull ProcMoment moment) {
         ProcAsset proc = def.asset();
+        // What the moment is about, by id: the cheapest ask, before any gate or condition.
+        String itemId = moment.subjectId();
+        if (moment.trigger() == ProcTrigger.HARVEST) {
+            Moment harvest = ProcMoments.answering();
+            if (harvest != null && harvest.target() != null) {
+                itemId = harvest.target(); // the item the harvest picked, whatever block it came from
+            }
+        }
+        if (!proc.matchesSubject(moment.subjectId(), itemId)) {
+            return;
+        }
         ComponentAccessor<EntityStore> accessor = moment.accessor();
         Ref<EntityStore> holder = moment.holder();
         FactorContext context = context(moment, moment.target());
-        if (!gatePasses(proc.liveRequires(), context)) {
+        if (!(proc.guests() && moment.trigger() == ProcTrigger.WOKE) && !gatePasses(proc.liveRequires(), context)) {
             return;
         }
         Double minAmount = proc.minAmount();
@@ -302,14 +584,28 @@ public final class Procs {
             return;
         }
         if (!effectPasses(proc, moment) || !hitPasses(proc, moment, accessor) || !movePasses(proc, moment, accessor)
-                || !comingPasses(proc, moment, accessor) || !blockPasses(proc, moment, accessor)) {
+                || !comingPasses(proc, moment, accessor) || !blockPasses(proc, moment, accessor)
+                || !thrownPasses(proc, moment, accessor) || !projectilePasses(proc, moment)
+                || !ownPasses(proc, moment) || !HandUses.matches(proc.use(), moment, accessor)
+                || !carePasses(proc, moment) || !noticePasses(proc, moment, accessor, context)) {
             return;
         }
         Instant now = ConditionalStats.now(accessor);
         // On a hit the holder dealt, a hit-aware Holder condition answers for that hit (R945); else as it stands.
         Damage dealt = moment.dealt();
-        if (!HitAwareCondition.allHold(accessor, holder, proc.holderConditions(), dealt, now)) {
+        // A moment about a place asks its Holder conditions with that block as the moment's point (zc-core's
+        // MomentPoint), so a condition about the moment's place (the traps beside the one harvested) reads it.
+        Condition[] holderConditions = proc.holderConditions();
+        if (holderConditions.length > 0 && !MomentPoint.holds(moment.spot(),
+                () -> HitAwareCondition.allHold(accessor, holder, holderConditions, dealt, now))) {
             return;
+        }
+        if (proc.companionConditions().length > 0) {
+            Ref<EntityStore> companion = moment.trigger() == ProcTrigger.COMPANION_HIT ? moment.attacker() : null;
+            if (companion == null || !companion.isValid()
+                    || !Nearby.allHold(accessor, companion, proc.companionConditions(), now)) {
+                return;
+            }
         }
         UUID holderId = FirstHits.idOf(accessor, holder);
         if (holderId == null) {
@@ -327,11 +623,28 @@ public final class Procs {
             }
             context = context(moment, target);
         } else if (proc.targetConditions().length > 0) {
-            if (target == null || !target.isValid() || !Nearby.allHold(accessor, target, proc.targetConditions(), now)) {
+            if (target == null || !target.isValid()
+                    || !HitTargets.allHoldAbout(accessor, target, holder, proc.targetConditions(), now)) {
                 return;
             }
         }
         if (!ProcCooldowns.ready(holderId, def.key(), perTarget ? target : null, nanos)) {
+            return;
+        }
+        PassState crouchState = proc.oncePerCrouch() && moment.trigger() == ProcTrigger.CROUCH_STILL
+                ? PASSES.get(holder) : null;
+        if (proc.oncePerCrouch() && moment.trigger() == ProcTrigger.CROUCH_STILL) {
+            Long last = crouchState == null ? null : crouchState.crouchFired.get(def.key());
+            if (crouchState == null || crouchState.crouchSince < 0L
+                    || (last != null && last == crouchState.crouchSince)) {
+                return; // already ran in this crouch
+            }
+        }
+        boolean gameWait = cooldown != null && cooldown.gameHours() != null;
+        String clockWorld = gameWait ? clockWorld(moment.store()) : null;
+        Long gameMillis = gameWait ? gameMillis(moment.store()) : null;
+        if (gameWait && !ProcCooldowns.gameReady(holderId, def.key(), perTarget ? target : null, clockWorld,
+                gameMillis)) {
             return;
         }
         if (!rolls(proc, accessor, holder, context, dealt)) {
@@ -345,11 +658,77 @@ public final class Procs {
         if (!(strength > 0.0)) {
             return;
         }
-        ProcActions.run(proc, moment.about(target), strength, context);
+        String[] running = RUNNING.get();
+        String before = running[0];
+        running[0] = def.key();
+        boolean did;
+        try {
+            did = ProcActions.run(proc, moment.about(target), strength, context);
+        } finally {
+            running[0] = before;
+        }
+        if (did) {
+            RAN.get()[0]++; // a refused proc did nothing, so it is no run a caller counts (ranCount)
+        }
+        if (moment.trigger() == ProcTrigger.HAND_USE && did) {
+            HandUses.ran(proc.use());
+        }
+        if (crouchState != null) {
+            // Ran (or was refused) in this crouch: a refusal is told once, not on every pass of a held crouch.
+            crouchState.crouchFired.put(def.key(), crouchState.crouchSince);
+        }
+        if (!did) {
+            return; // an action was refused (a recall with no mark): nothing was done, so no wait is stamped
+        }
         if (cooldown != null && cooldown.seconds() != null) {
             double seconds = evaluate(cooldown.seconds(), context);
             ProcCooldowns.stamp(holderId, def.key(), perTarget ? target : null, nanos, seconds,
-                    statPoints(accessor, holder, COOLDOWN_CUT_STAT, dealt), cooldownCeiling(accessor, holder));
+                    statPoints(accessor, holder, COOLDOWN_CUT_STAT, dealt),
+                    CeilingTags.ceilingOf(COOLDOWN_CUT_STAT, FALLBACK_COOLDOWN_CUT_MAX));
+        }
+        if (gameWait) {
+            double hours = evaluate(cooldown.gameHours(), context);
+            ProcCooldowns.stampGame(holderId, def.key(), perTarget ? target : null, clockWorld, gameMillis, hours,
+                    statPoints(accessor, holder, COOLDOWN_CUT_STAT, dealt),
+                    CeilingTags.ceilingOf(COOLDOWN_CUT_STAT, FALLBACK_COOLDOWN_CUT_MAX));
+        }
+    }
+
+    /**
+     * Give back the wait the proc {@code procId} stamped for the player {@code holder} (the proc's own, not a
+     * per-target one): for a step the proc ran whose refusal came only after the wait was stamped (a cast that found no
+     * ground, a stand that lost its footing in the world task). Never extends a wait; nothing for a proc with none.
+     */
+    public static void refundWait(@Nonnull UUID holder, @Nonnull String procId) {
+        ProcCooldowns.unstamp(holder, procId.toLowerCase(Locale.ROOT));
+    }
+
+    /** The id (lower-cased) of the proc whose actions run on this thread now, or null. */
+    @Nullable
+    static String runningProc() {
+        return RUNNING.get()[0];
+    }
+
+    /** The world whose game clock a wait in {@code store} is kept on, by name; null when it cannot be read. */
+    @Nullable
+    static String clockWorld(@Nonnull Store<EntityStore> store) {
+        try {
+            World world = store.getExternalData().getWorld();
+            return world == null ? null : world.getName();
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    /** {@code store}'s world's game clock, in milliseconds; null when it has none to read. */
+    @Nullable
+    static Long gameMillis(@Nonnull Store<EntityStore> store) {
+        try {
+            WorldTimeResource time = store.getResource(WorldTimeResource.getResourceType());
+            Instant game = time == null ? null : time.getGameTime();
+            return game == null ? null : game.toEpochMilli();
+        } catch (Throwable t) {
+            return null;
         }
     }
 
@@ -370,10 +749,16 @@ public final class Procs {
                 && Boolean.TRUE.equals(overTimeWanted) != HitReads.isOverTime(damage)) {
             return false;
         }
-        Ref<EntityStore> attacker = moment.trigger().taken() ? moment.target() : moment.holder();
+        // A hit the holder took from themselves (their own blast) names no attacker on the moment: it is theirs.
+        Ref<EntityStore> attacker = moment.trigger().taken() && moment.target() == null && ownHit(moment)
+                ? moment.holder() : moment.attacker();
         Ref<EntityStore> struck = moment.trigger().taken() ? moment.holder() : moment.target();
         if (hit != null && !hit.isEmpty()) {
-            if (attacker == null || !attacker.isValid() || !HitReads.meets(accessor, attacker, struck, damage, hit)) {
+            boolean attributed = attacker != null && attacker.isValid();
+            // A hit no entity dealt (a fall, a burn) meets only a group asking what such a hit answers (its cause,
+            // its fall's height).
+            if (attributed ? !HitReads.meets(accessor, attacker, struck, damage, hit)
+                    : !HitReads.meetsWithoutAttacker(accessor, struck, damage, hit)) {
                 return false;
             }
         }
@@ -408,23 +793,32 @@ public final class Procs {
         if (!trigger.struck() || damage == null) {
             return false;
         }
-        Ref<EntityStore> attacker = trigger.taken() ? moment.target() : moment.holder();
+        Ref<EntityStore> attacker = moment.attacker();
         String root = ability.roots().isEmpty() ? null : ChainRoots.rootOf(attacker, damage);
         String named = ability.names().isEmpty() ? null : ProcAbilities.hitAbility(accessor, attacker, damage);
+        if (!ability.skipKinds().isEmpty()) {
+            String kind = ProcAbilities.hitKind(accessor, attacker, damage);
+            if (kind != null && ability.skipKinds().stream().anyMatch(k -> k.equalsIgnoreCase(kind))) {
+                return false;
+            }
+        }
         return ability.matches(root, named);
     }
 
     /**
      * Does a coming hit pass the proc's {@code LeavesUnder} (it would drop the one it lands on from above that share of
-     * their health to it or under; 0: it would kill them) and, on an ally's, its {@code AllyRadius}? Every other
-     * moment passes; a proc asking {@code LeavesUnder} of a moment that is no coming hit never runs.
+     * their health to it or under; 0: it would kill them) and, on an ally's, its {@code AllyRadius}? On an ItemWore,
+     * {@code LeavesUnder} asks whether this wear took the piece from above that share of its durability to it or under
+     * ({@link ItemCares#fellUnder}), so it answers once per crossing. Every other moment passes; a proc asking
+     * {@code LeavesUnder} of any other moment never runs.
      */
     private static boolean comingPasses(@Nonnull ProcAsset proc, @Nonnull ProcMoment moment,
             @Nonnull ComponentAccessor<EntityStore> accessor) {
         ProcTrigger trigger = moment.trigger();
         Double under = proc.leavesUnder();
         if (!trigger.incoming()) {
-            return under == null;
+            // On an ItemWore it reads the piece's durability share: this wear took it from above to it or under.
+            return under == null || (trigger == ProcTrigger.ITEM_WORE && ItemCares.fellUnder(under));
         }
         Ref<EntityStore> struck = moment.struck();
         Damage damage = moment.damage();
@@ -432,6 +826,9 @@ public final class Procs {
             return false;
         }
         if (trigger == ProcTrigger.ALLY_HIT_INCOMING) {
+            if (!allyKindPasses(proc.allyKinds(), accessor, moment.holder(), struck)) {
+                return false;
+            }
             Vector3d holderAt = Nearby.positionOf(accessor, moment.holder());
             Vector3d allyAt = Nearby.positionOf(accessor, struck);
             double reach = proc.allyRadius();
@@ -445,6 +842,26 @@ public final class Procs {
         EntityStatMap stats = accessor.getComponent(struck, EntityStatMap.getComponentType());
         EntityStatValue health = stats == null ? null : stats.get(DefaultEntityStatTypes.getHealth());
         return health != null && dropsUnder(health.get(), health.getMin(), health.getMax(), damage.getAmount(), under);
+    }
+
+    /**
+     * Is the one an AllyHitIncoming is about of a kind the proc's {@code Ally} group counts: a player while it counts
+     * players, a creature acting for the holder while it counts the owned, any tamed creature while it counts the
+     * tamed?
+     */
+    private static boolean allyKindPasses(@Nonnull ProcAsset.AllyKinds kinds,
+            @Nonnull ComponentAccessor<EntityStore> accessor, @Nonnull Ref<EntityStore> holder,
+            @Nonnull Ref<EntityStore> struck) {
+        if (accessor.getComponent(struck, PlayerRef.getComponentType()) != null) {
+            return kinds.players();
+        }
+        if (kinds.tamed() && Nearby.isTamed(accessor, struck)) {
+            return true;
+        }
+        if (kinds.friends() && Allies.actsForFriend(accessor, holder, struck, Allies.pvpOn(accessor))) {
+            return true; // the one friendly-creature rule: the holder's own or an ally's
+        }
+        return kinds.owned() && CreatureOwners.ownedBy(accessor, struck, holder);
     }
 
     /**
@@ -483,6 +900,84 @@ public final class Procs {
     /** Would a block costing {@code cost} stamina, with {@code stamina} left, break the guard? Pure. */
     static boolean breaksGuard(double stamina, double cost) {
         return cost > 0.0 && stamina - cost < 0.0;
+    }
+
+    /**
+     * Does a ThrownLanding pass the proc's {@code Thrown} group: the creature that landed (the moment's target) in
+     * water or not, on another creature or not, read where it lands? Every other moment passes; a proc asking it of
+     * another moment never runs.
+     */
+    private static boolean thrownPasses(@Nonnull ProcAsset proc, @Nonnull ProcMoment moment,
+            @Nonnull ComponentAccessor<EntityStore> accessor) {
+        ProcAsset.Thrown thrown = proc.thrown();
+        if (thrown == null) {
+            return true;
+        }
+        if (moment.trigger() == ProcTrigger.PROJECTILE_MISS) {
+            // A missed projectile came down on no creature; in water or not is read where it landed.
+            ProjectileMisses.Answer answer = ProjectileMisses.answer();
+            if (answer == null || Boolean.TRUE.equals(thrown.onCreature())) {
+                return false;
+            }
+            return thrown.inWater() == null || thrown.inWater() == answer.inWater();
+        }
+        Ref<EntityStore> landed = moment.target();
+        if ((moment.trigger() != ProcTrigger.THROWN_LANDING && moment.trigger() != ProcTrigger.THROWN_IMPACT)
+                || landed == null || !landed.isValid()) {
+            return false;
+        }
+        if (thrown.inWater() != null && thrown.inWater() != ThrownLandings.inWater(accessor, landed)) {
+            return false;
+        }
+        if (thrown.onCreature() == null) {
+            return true;
+        }
+        // An impact says what it struck as it is answered; a landing reads who stands where it came down.
+        Boolean impact = moment.trigger() == ProcTrigger.THROWN_IMPACT ? ThrownLandings.impactOnCreature() : null;
+        return thrown.onCreature() == (impact != null ? impact
+                : ThrownLandings.onCreature(accessor, moment.holder(), landed));
+    }
+
+    /**
+     * Does a hit the holder took pass the proc's {@code OwnHit}: one they dealt themselves (their own blast or fire), or
+     * one another dealt? Every proc that asks nothing passes; one asking it of a moment carrying no hit taken never runs.
+     */
+    private static boolean ownPasses(@Nonnull ProcAsset proc, @Nonnull ProcMoment moment) {
+        Boolean wanted = proc.ownHit();
+        if (wanted == null) {
+            return true;
+        }
+        return moment.trigger().taken() && moment.damage() != null && ownHit(moment) == wanted;
+    }
+
+    /** Is the moment's hit one the holder dealt themselves (its source is the holder)? */
+    static boolean ownHit(@Nonnull ProcMoment moment) {
+        Damage damage = moment.damage();
+        return damage != null && damage.getSource() instanceof Damage.EntitySource source
+                && Nearby.same(source.getRef(), moment.holder());
+    }
+
+    /**
+     * Does a ProjectileMiss pass the proc's {@code Projectiles}: the projectile it is about one of those named? Every
+     * other moment passes; a proc naming projectiles on another moment never runs.
+     */
+    private static boolean projectilePasses(@Nonnull ProcAsset proc, @Nonnull ProcMoment moment) {
+        List<String> wanted = proc.projectiles();
+        if (wanted.isEmpty()) {
+            return true;
+        }
+        return moment.trigger() == ProcTrigger.PROJECTILE_MISS && ProcAsset.namesId(wanted, moment.projectile());
+    }
+
+    /**
+     * Does an AnimalCare pass the proc's {@code Care}: the care it is one of those named? Every other moment passes; a
+     * proc naming cares on another moment never runs.
+     */
+    private static boolean carePasses(@Nonnull ProcAsset proc, @Nonnull ProcMoment moment) {
+        if (proc.care().isEmpty()) {
+            return true;
+        }
+        return moment.trigger() == ProcTrigger.ANIMAL_CARE && proc.caresFor(moment.care());
     }
 
     /**
@@ -537,10 +1032,12 @@ public final class Procs {
 
     /**
      * The holder pass, every tick for every living player: the moves waiting for their proof and a guard going up
-     * ({@link MoveProofs}) and the holder's own watched effects ({@link EffectWatch}) each tick; then, a few times a
-     * second ({@value #PASS_EVERY_NANOS} ns), the counters' sweep and decay, the held effects, the watched effects on
-     * the foes they struck, and the crouch a {@code CrouchStill} proc answers (its amount the seconds held). World
-     * thread; never throws.
+     * ({@link MoveProofs}), the creatures they threw into the air ({@link ThrownLandings}) and the attack delays waiting
+     * for a creature to be free ({@link AttackDelays}) each tick; then, a few times a second
+     * ({@value #PASS_EVERY_NANOS} ns), the counters' sweep and decay, the held effects, the foes they run into
+     * ({@link Bumps}), and the crouch a {@code CrouchStill} proc answers (its amount the seconds held). The effect
+     * moments are zc-effects' one landing
+     * watch's ({@link EffectWatch}). World thread; never throws.
      */
     static void holderPass(@Nonnull Store<EntityStore> store, @Nonnull CommandBuffer<EntityStore> commandBuffer,
             @Nonnull Ref<EntityStore> holder) {
@@ -548,7 +1045,10 @@ public final class Procs {
             long nanos = System.nanoTime();
             MoveProofs.check(store, commandBuffer, holder, nanos);
             GuardBreaks.check(store, commandBuffer, holder, nanos);
-            EffectWatch.checkOwn(store, commandBuffer, holder);
+            ThrownLandings.check(store, commandBuffer, holder, nanos);
+            AttackDelays.check(commandBuffer, holder, nanos);
+            AnimalCares.check(store, commandBuffer, holder, nanos);
+            AnimalPaces.check(store, holder, nanos);
             PassState state = PASSES.computeIfAbsent(holder, r -> new PassState());
             if (nanos < state.nextNanos) {
                 return;
@@ -559,7 +1059,9 @@ public final class Procs {
             FactorContext context = context(self, null);
             Counters.pass(commandBuffer, holder, context, nanos);
             HeldEffects.pass(commandBuffer, holder, context, ConditionalStats.now(store), nanos);
-            EffectWatch.checkFoes(store, commandBuffer, holder, nanos);
+            Lights.sweep(commandBuffer, holder, nanos);
+            Senses.tick(store, commandBuffer, holder, context, nanos);
+            Bumps.check(store, commandBuffer, holder, nanos);
             if (!listens(ProcTrigger.CROUCH_STILL)) {
                 state.crouchSince = -1L;
                 return;
@@ -571,8 +1073,13 @@ public final class Procs {
             if (state.crouchSince < 0L) {
                 state.crouchSince = nanos;
             }
-            fire(new ProcMoment(ProcTrigger.CROUCH_STILL, store, commandBuffer, holder, null, null,
-                    (nanos - state.crouchSince) / 1_000_000_000.0, null));
+            // The crouch is about the water cell at the holder's feet, when they stand in water: its spot.
+            Vector3d feet = Nearby.positionOf(commandBuffer, holder);
+            Vector3i water = feet != null && ProjectileMisses.inWater(store, feet)
+                    ? new Vector3i((int) Math.floor(feet.x), (int) Math.floor(feet.y + 0.05), (int) Math.floor(feet.z))
+                    : null;
+            fire(ProcMoment.about(ProcTrigger.CROUCH_STILL, store, commandBuffer, holder,
+                    (nanos - state.crouchSince) / 1_000_000_000.0, null, null, water));
         } catch (Throwable t) {
             failed("a holder pass", t);
         }
@@ -596,9 +1103,20 @@ public final class Procs {
         ProcCooldowns.forgetTarget(ref);
         MoveProofs.forget(ref);
         ChainRoots.forget(ref);
-        EffectWatch.forget(ref);
         HeldEffects.forget(ref);
+        Senses.forget(ref);
+        Lights.forget(ref);
         GuardBreaks.forget(ref);
+        ThrownLandings.forget(ref);
+        ProjectileMisses.forget(ref);
+        AttackDelays.forget(ref);
+        Bumps.forget(ref);
+        ProcSystems.MoveEdges.forget(ref);
+        WokeSystem.forget(ref);
+        CreatureLeads.forget(ref);
+        CARES.remove(ref);
+        AnimalCares.forget(ref);
+        AnimalPaces.forget(ref);
     }
 
     // ==================== The reads every part shares ====================
@@ -613,7 +1131,7 @@ public final class Procs {
             // A store with no world (a test): read without one.
         }
         return FactorContext.builder().store(moment.store()).subject(moment.holder()).world(world).target(target)
-                .blockId(moment.blockId()).build();
+                .blockId(moment.blockId()).blockPos(moment.spot()).build();
     }
 
     /** Does {@code live} pass for the context's player? Null (nothing to ask) passes. */
@@ -631,11 +1149,21 @@ public final class Procs {
         }
     }
 
-    /** A stat's reading off its maximum, where gear, effects and picks raise it; 0 when it is not there. */
+    /**
+     * A stat's reading off its maximum, where gear, effects and picks raise it (a retired id's one successor,
+     * {@code StatIndexCache.resolveCurrent}); 0 when it is not there. A stat its owner mirrors from a record
+     * ({@link MirroredStats}: a level, a track's mirror) reads that record instead, so a held effect's "stat above 0"
+     * on one asks the real value and no gear line on it counts.
+     */
     static double statPoints(@Nonnull ComponentAccessor<EntityStore> accessor, @Nonnull Ref<EntityStore> ref,
             @Nonnull String statId) {
         try {
-            int index = StatIndexCache.resolve(statId);
+            MirroredStats.Claim mirrored = MirroredStats.claimOf(statId);
+            if (mirrored != null) {
+                Double real = MirroredStats.readAt(mirrored, ref, statId);
+                return real == null || !Double.isFinite(real) ? 0.0 : real;
+            }
+            int index = StatIndexCache.resolveCurrent(statId);
             if (index == StatIndexCache.UNRESOLVED) {
                 return 0.0;
             }
@@ -656,13 +1184,6 @@ public final class Procs {
             @Nonnull String statId, @Nullable Damage dealt) {
         double points = statPoints(accessor, ref, statId);
         return dealt == null ? points : points + BoundGrants.hitPoints(accessor, ref, statId, dealt);
-    }
-
-    /** The holder's cooldown-cut ceiling: its {@value #COOLDOWN_CUT_MAX_STAT}, else the shipped default. */
-    private static double cooldownCeiling(@Nonnull ComponentAccessor<EntityStore> accessor,
-            @Nonnull Ref<EntityStore> holder) {
-        return StatIndexCache.resolve(COOLDOWN_CUT_MAX_STAT) == StatIndexCache.UNRESOLVED
-                ? FALLBACK_COOLDOWN_CUT_MAX : statPoints(accessor, holder, COOLDOWN_CUT_MAX_STAT);
     }
 
     /** Name a failure once at WARN, then at FINE. */

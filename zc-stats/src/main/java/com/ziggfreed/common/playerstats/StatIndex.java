@@ -14,6 +14,7 @@ import com.ziggfreed.common.counter.Counters;
 import com.ziggfreed.common.playerstats.asset.StatAsset;
 import com.ziggfreed.common.playerstats.asset.StatSourceAsset;
 import com.ziggfreed.common.progress.ObjectiveDef;
+import com.ziggfreed.common.progress.gate.GateSpec;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -31,14 +32,18 @@ public final class StatIndex {
     }
 
     /** No stat files: nothing is counted off the moment stream. */
-    public static final StatIndex EMPTY = new StatIndex(Map.of(), Map.of());
+    public static final StatIndex EMPTY = new StatIndex(Map.of(), Map.of(), Map.of());
 
     private final Map<String, List<Line>> byKind;
     private final Map<String, StatAsset> stats;
+    /** Each stat whose {@code Requires} asks the player something, lower-cased id to what it asks. */
+    private final Map<String, GateSpec> gates;
 
-    private StatIndex(@Nonnull Map<String, List<Line>> byKind, @Nonnull Map<String, StatAsset> stats) {
+    private StatIndex(@Nonnull Map<String, List<Line>> byKind, @Nonnull Map<String, StatAsset> stats,
+            @Nonnull Map<String, GateSpec> gates) {
         this.byKind = byKind;
         this.stats = stats;
+        this.gates = gates;
     }
 
     /** The index over {@code stats}, keyed as the config holds them (lower-cased ids). */
@@ -46,6 +51,7 @@ public final class StatIndex {
     public static StatIndex of(@Nonnull Map<String, StatAsset> stats) {
         Map<String, List<Line>> byKind = new HashMap<>();
         Map<String, StatAsset> known = new HashMap<>();
+        Map<String, GateSpec> gates = new HashMap<>();
         for (Map.Entry<String, StatAsset> entry : new TreeMap<>(stats).entrySet()) {
             StatAsset stat = entry.getValue();
             String statId = stat.getId() == null ? entry.getKey() : stat.getId();
@@ -61,6 +67,10 @@ public final class StatIndex {
                 continue;
             }
             known.put(statId.trim().toLowerCase(Locale.ROOT), stat);
+            GateSpec countsFor = stat.countsFor();
+            if (countsFor != null) {
+                gates.put(statId.trim().toLowerCase(Locale.ROOT), countsFor);
+            }
             if (!kind.counted()) {
                 continue;
             }
@@ -79,7 +89,17 @@ public final class StatIndex {
         for (Map.Entry<String, List<Line>> entry : byKind.entrySet()) {
             frozen.put(entry.getKey(), List.copyOf(entry.getValue()));
         }
-        return new StatIndex(Map.copyOf(frozen), Map.copyOf(known));
+        return new StatIndex(Map.copyOf(frozen), Map.copyOf(known), Map.copyOf(gates));
+    }
+
+    /**
+     * What stat {@code statId}'s {@code Requires} asks of the player at each count (its mod-presence conditions
+     * lifted, the fold having decided those), matched without regard to case, or null when it asks nothing: a stat
+     * with no file, one with no block, or one whose block named only a mod.
+     */
+    @Nullable
+    public GateSpec countsFor(@Nullable String statId) {
+        return statId == null || gates.isEmpty() ? null : gates.get(statId.trim().toLowerCase(Locale.ROOT));
     }
 
     /** The lines counting {@code kindId}, matched without regard to case; empty for none. */

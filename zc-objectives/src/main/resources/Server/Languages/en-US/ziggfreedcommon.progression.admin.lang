@@ -150,3 +150,69 @@ status.quest.on_cooldown = on cooldown
 status.achievement.locked = locked
 status.achievement.unlocked = earned, waiting to be collected
 status.achievement.claimed = earned
+
+# The Quest Settings screen on the owner menu (OwnerForms/Quest_Settings.json, over progression.json).
+form.quests.title = Quest Settings
+form.quests.desc = How many quests a player may carry at once.
+form.quests.heading = Quest log
+form.quests.max_active = Max Active Quests
+form.quests.max_active.hint = 0 is no limit. A board contract never counts, and a player at the limit is told their log is full.
+
+form.questrows.title = Quests
+form.questrows.desc = Switch a quest off, and set how much each step asks for and how much each reward pays.
+form.questrows.heading.on = On or off
+form.questrows.enabled = Quest is on
+form.questrows.enabled.hint = Off stops the quest being offered. A player who already holds it can still finish it. Reset gives back the pack's own value.
+form.questrows.heading.steps = Steps
+form.questrows.steps = Amount each step asks for
+form.questrows.steps.hint = One entry for each step, written step=amount, separated by commas (collect=25, kill=10). Leave a step out to keep the pack's amount for it. Reset gives back the pack's own values.
+form.questrows.heading.rewards = Rewards
+form.questrows.rewards.note = Each reward shows as its kind and what it gives, then an equals sign and the amount (Item:Ingredient_Bar_Iron=5). Only the amount can change here. Saving writes the whole reward list into your file, so a later change to the pack's list for this quest no longer reaches it until you Reset.
+form.questrows.claim = Rewards the player collects
+form.questrows.claim.hint = The amount of each reward the player collects from the quest. Reset gives back the pack's own list.
+form.questrows.auto = Rewards paid at once
+form.questrows.auto.hint = The amount of each reward paid the moment the quest is done. Most quests have none. Reset gives back the pack's own list.
+
+form.questrepeat.title = Quest Repeats
+form.questrepeat.desc = How long a repeating quest waits before it can be taken again, and how many times one player can ever finish it.
+form.questrepeat.heading = Repeating quests
+form.questrepeat.wait = Wait before it comes round again (minutes)
+form.questrepeat.wait.hint = A whole number of minutes. 1440 is a day. Saving replaces every unit the pack wrote for the wait. Reset gives back the pack's own value.
+form.questrepeat.from = Count the wait from
+form.questrepeat.from.hint = Whether the wait starts when the reward is collected or when the steps are finished. Reset gives back the pack's own value.
+form.questrepeat.from.claim = The reward being collected
+form.questrepeat.from.complete = The steps being finished
+form.questrepeat.max = Most times a player can finish it
+form.questrepeat.max.hint = 0 means no limit. Reset gives back the pack's own value.
+
+form.questreset.title = Quest Resets
+form.questreset.desc = The daily or weekly allowance of a quest: how many finishes fit in a window, and when the window rolls over.
+form.questreset.heading = Calendar allowance
+form.questreset.note = A window length in minutes, set here or by the quest's pack (every eight hours, every two weeks), takes the place of the day or week choice.
+form.questreset.times = Finishes in one window
+form.questreset.times.hint = How many times a player can finish the quest before the window rolls over. Reset gives back the pack's own value.
+form.questreset.period = Window
+form.questreset.period.hint = A day or a week. Reset gives back the pack's own value.
+form.questreset.period.daily = A day
+form.questreset.period.weekly = A week
+form.questreset.every = Window length in minutes
+form.questreset.every.hint = How long one window lasts: 480 gives three windows a day, 1440 one a day, 10080 one a week. It takes the place of the day or week choice above. Reset gives back the pack's own length, or that choice when the pack sets none.
+form.questreset.at = Rolls over this many minutes after midnight
+form.questreset.at.hint = Server time, in UTC. 240 moves the rollover to 4 in the morning. Reset gives back the pack's own value.
+form.questreset.weekday = Week starts on
+form.questreset.weekday.hint = Only used by a window that is a whole number of weeks. Reset gives back the pack's own value.
+form.questreset.day.monday = Monday
+form.questreset.day.tuesday = Tuesday
+form.questreset.day.wednesday = Wednesday
+form.questreset.day.thursday = Thursday
+form.questreset.day.friday = Friday
+form.questreset.day.saturday = Saturday
+form.questreset.day.sunday = Sunday
+
+form.questrun.title = Quest Runs
+form.questrun.desc = For quests that come once in each run of a seasonal event: how many finishes count in a run.
+form.questrun.heading = Once a run
+form.questrun.times = Finishes counted in one run
+form.questrun.times.hint = How many times a player can finish the quest in one run of its event. Reset gives back the pack's own value.
+form.questrun.carry = Keep progress for the next run
+form.questrun.carry.hint = On keeps an unfinished quest's progress when its run ends. Off drops it. Reset gives back the pack's own value.

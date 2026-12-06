@@ -1,0 +1,28 @@
+$ZK = "../Common/ZigTokens.ui";
+$ZW = "../Common/ZigKit.ui";
+
+// One small pay slot, 40 square, appended by com.ziggfreed.common.ui.kit.RoadPainter into a road row's #Pays and
+// addressed by index as "#Pays[i]": the item quality's own slot art (#SlotArt, an AssetImage of the art the game draws
+// behind an item; else the Memories tile, #SlotSeen) under the 28px picture (#Pic). No tooltip, so it never takes the
+// click of anything round it.
+
+Group #ZigPaySlotSmall {
+  LayoutMode: Full;
+  Anchor: (Width: 40, Height: 40, Right: 6);
+
+  Group #SlotSeen {
+    Anchor: (Full: 0);
+    Background: (TexturePath: "../Pages/Memories/Tiles/TileDefault.png", Border: 8);
+  }
+
+  AssetImage #SlotArt {
+    Anchor: (Full: 0);
+    FallbackTexturePath: "UI/Custom/Common/Glyphs/Blank.png";
+    Visible: false;
+  }
+
+  $ZW.@ZigPicture #Pic {
+    @Size = $ZK.@ZigPicLine;
+    @Anchor = (Left: 6, Top: 6);
+  }
+}

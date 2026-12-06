@@ -1,6 +1,7 @@
 package com.ziggfreed.common.loot;
 
 import java.util.function.BiFunction;
+import java.util.function.ToIntFunction;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -43,12 +44,33 @@ public interface FactorLookup {
     }
 
     /**
+     * The moment this lookup reads about (its player, its world, the item it is about), or null for a lookup that
+     * knows none. A roll pool's named entry source is handed it ({@code stamp/RollPoolConfig.NamedSource}), so code
+     * supplying a stamp's entries sees what is being stamped and who is stamping it. A lookup wrapping another
+     * answers the wrapped one's.
+     */
+    @Nullable
+    default FactorContext context() {
+        return null;
+    }
+
+    /**
      * Percent points this moment adds to every roll's written {@code Chance} ({@link RollEvaluator#effectiveChancePercent}),
      * before the 0..100 hold: a gathering moment's yield, say. 0 for an ordinary lookup; a roll that writes no
      * {@code Chance} is certain and takes nothing from it.
      */
     default double chanceBonusPercent() {
         return 0.0;
+    }
+
+    /**
+     * How many Claims in a row this moment's player was paid without a roll under the pity id {@code pityKey}
+     * firing ({@link Roll.Pity}, keyed by {@link Roll.Pity#keyOf}), which {@link RollEvaluator#effectiveChancePercent(Roll,
+     * FactorLookup)} grows that roll's chance by. 0 for an ordinary lookup, so a roll reads its plain odds
+     * everywhere but a Claim's payout ({@link #withPityMisses}).
+     */
+    default int pityMisses(@Nonnull String pityKey) {
+        return 0;
     }
 
     /** A lookup that answers nothing, so every gate over it fails closed and every sum reads 0. */
@@ -80,9 +102,57 @@ public interface FactorLookup {
                 return base.gateQuery();
             }
 
+            @Nullable
+            @Override
+            public FactorContext context() {
+                return base.context();
+            }
+
             @Override
             public double chanceBonusPercent() {
                 return bonus;
+            }
+
+            @Override
+            public int pityMisses(@Nonnull String pityKey) {
+                return base.pityMisses(pityKey);
+            }
+        };
+    }
+
+    /**
+     * {@code base}, answering the same readings, table question, moment and chance bonus, with {@code misses}
+     * answering {@link #pityMisses} (a player's pity counts, {@code pity/PityLedger.over}).
+     */
+    @Nonnull
+    static FactorLookup withPityMisses(@Nonnull FactorLookup base, @Nonnull ToIntFunction<String> misses) {
+        return new FactorLookup() {
+            @Nullable
+            @Override
+            public Double resolve(@Nonnull String factorId, @Nullable String param) {
+                return base.resolve(factorId, param);
+            }
+
+            @Nullable
+            @Override
+            public GateQuery gateQuery() {
+                return base.gateQuery();
+            }
+
+            @Nullable
+            @Override
+            public FactorContext context() {
+                return base.context();
+            }
+
+            @Override
+            public double chanceBonusPercent() {
+                return base.chanceBonusPercent();
+            }
+
+            @Override
+            public int pityMisses(@Nonnull String pityKey) {
+                return Math.max(0, misses.applyAsInt(pityKey));
             }
         };
     }
@@ -101,6 +171,12 @@ public interface FactorLookup {
             @Override
             public GateQuery gateQuery() {
                 return GateQuery.builder().context(ctx).local(registry).build();
+            }
+
+            @Nonnull
+            @Override
+            public FactorContext context() {
+                return ctx;
             }
         };
     }

@@ -1,0 +1,25 @@
+{
+  "$Comment": "The in-game screen for the levels each track's reward rows pay at and the commands they run, on the owner menu (/zigadmin): one row per track that has reward rows (its Unlocks, its own or its Parent's), each opening its rows as words, a row's name, an equals sign and its levels, saved straight into mods/ziggfreedcommon/tracks.json under that track's id. Only the rows a change touches are written, each as its name and what changed, so an update to a row the owner left alone still reaches the server. A track other tracks name as their Parent (the skills' skeleton) is listed as an all at once row: a change there reaches every track under it, while a row a track writes for itself keeps its own. A row keeps its record however its levels move, so nothing a player was paid pays twice; a row moved to a level a player already passed pays them. The commands the rows run (CommandList) run as the console, so only a server operator (the game's own operator status, never a permission node) sees and changes them here; anyone else with the settings permission sees the screen without them. What a row hands over besides its commands stays in the file. Every word is a key of ziggfreedcommon.track.lang. Retune this screen (its place on the menu, a bound) in mods/ziggfreedcommon/owner-forms.json under the id Track_Unlocks.",
+  "Title": "ziggfreedcommon.track.form.unlocks.title",
+  "Description": "ziggfreedcommon.track.form.unlocks.desc",
+  "Icon": "Ingredient_Bar_Gold",
+  "Section": "ziggfreedcommon",
+  "Order": 83,
+  "File": "ziggfreedcommon/tracks.json",
+  "Entries": { "Having": "UnlockList", "Name": "UnlockName" },
+  "Sections": [
+    {
+      "Note": "ziggfreedcommon.track.form.unlocks.note",
+      "Fields": [
+        { "Path": "UnlockList", "Kind": "List", "Label": "ziggfreedcommon.track.form.unlocks.rows", "Hint": "ziggfreedcommon.track.form.unlocks.rows.hint" },
+        {
+          "Path": "CommandList",
+          "Kind": "List",
+          "Label": "ziggfreedcommon.track.form.unlocks.commands",
+          "Hint": "ziggfreedcommon.track.form.unlocks.commands.hint",
+          "Requires": { "Factors": [ { "Factor": "hytale:operator", "Min": 1 } ] }
+        }
+      ]
+    }
+  ]
+}

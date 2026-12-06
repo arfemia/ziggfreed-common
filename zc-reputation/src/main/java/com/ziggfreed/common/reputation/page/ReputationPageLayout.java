@@ -16,7 +16,9 @@ final class ReputationPageLayout {
      * reading page by the ids their templates declare); a command against a missing one disconnects the player.
      */
     static final List<String> PAINTED_IDS = List.of("#LeftPanel", "#ReputationTitle", "#ReputationLead",
-            ReputationPage.LIST, "#RightPanel", ReputationPage.DETAIL, ReputationPage.EMPTY);
+            ReputationPage.LIST, "#RightPanel", ReputationPage.DETAIL, ReputationPage.EMPTY, "#RepHead", "#RepPic",
+            "#RepName", "#RepRank", "#RepBar", "#RepProgress", ReputationPage.ROAD, "#RepSide", "#RepDesc",
+            "#EarnHead", "#EarnLines", "#StandingHead", "#StandingLines");
 
     /**
      * The list column's width: a third of the shared menu's body ({@link MenuFrame#BODY_WIDTH}), room for a

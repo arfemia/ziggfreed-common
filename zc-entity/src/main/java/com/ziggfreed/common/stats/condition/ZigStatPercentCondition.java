@@ -9,10 +9,13 @@ import com.hypixel.hytale.codec.Codec;
 import com.hypixel.hytale.codec.KeyedCodec;
 import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.hypixel.hytale.component.Ref;
+import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.modules.entity.condition.EntityStatBoundCondition;
 import com.hypixel.hytale.server.core.modules.entitystats.EntityStatValue;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.ziggfreed.common.factor.FactorNames;
 import com.ziggfreed.common.factor.HytaleFactors;
+import com.ziggfreed.common.i18n.Msg;
 
 /**
  * An entity condition: is one of its stats inside a band of its range, in percent ({@code EntityStatValue.asPercentage},
@@ -25,7 +28,7 @@ import com.ziggfreed.common.factor.HytaleFactors;
  * { "Id": "ZigStatPercent", "Stat": "Mana", "Above": 80 }
  * }</pre>
  */
-public final class ZigStatPercentCondition extends EntityStatBoundCondition {
+public final class ZigStatPercentCondition extends EntityStatBoundCondition implements ActWords.Described {
 
     /** The authored {@code "Id"} name. */
     public static final String TYPE_NAME = "ZigStatPercent";
@@ -74,5 +77,26 @@ public final class ZigStatPercentCondition extends EntityStatBoundCondition {
             @Nonnull EntityStatValue statValue) {
         Double percent = HytaleFactors.percentOf(statValue.get(), statValue.getMin(), statValue.getMax());
         return percent != null && inBand(percent, below, above);
+    }
+
+    /** As an act's target: "a target under 50% Health", its band and the stat's name, turned around by Inverse. */
+    @Nonnull
+    @Override
+    public Message words() {
+        Message stat = unknownStat == null ? Msg.raw("") : FactorNames.name("hytale:stat", unknownStat);
+        if (stat == null) {
+            stat = Msg.raw(unknownStat);
+        }
+        Message words;
+        if (below != null && Double.isFinite(below) && above != null && Double.isFinite(above)) {
+            words = ActWords.line("target.stat.between", above, below, stat);
+        } else if (below != null && Double.isFinite(below)) {
+            words = ActWords.line("target.stat.below", below, stat);
+        } else if (above != null && Double.isFinite(above)) {
+            words = ActWords.line("target.stat.above", above, stat);
+        } else {
+            words = ActWords.line("target.other");
+        }
+        return inverse ? ActWords.not(words) : words;
     }
 }

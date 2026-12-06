@@ -1,0 +1,31 @@
+{
+  "$Comment": "The in-game screen for the ground guides and buried caches, on the owner menu (/zigadmin): the one settings record (Default), opening the guides' switch and bounds and the caches' switch, reach and keep time, every setting saved straight into mods/ziggfreedcommon/guide-settings.json beside the value it has without your file. Every word is a key of ziggfreedcommon.guide.lang. Retune this screen (its place on the menu, a bound) in mods/ziggfreedcommon/owner-forms.json under the id Ground_Guides.",
+  "Title": "ziggfreedcommon.guide.form.title",
+  "Description": "ziggfreedcommon.guide.form.desc",
+  "Icon": "Tool_Shovel_Iron",
+  "Section": "ziggfreedcommon",
+  "Order": 98,
+  "File": "ziggfreedcommon/guide-settings.json",
+  "Entries": {
+    "Remove": false
+  },
+  "Sections": [
+    {
+      "Heading": "ziggfreedcommon.guide.form.heading.guides",
+      "Fields": [
+        { "Path": "Guides.Enabled", "Kind": "Switch", "Label": "ziggfreedcommon.guide.form.guides.on", "Hint": "ziggfreedcommon.guide.form.guides.on.hint" },
+        { "Path": "Guides.MaxRadius", "Kind": "Number", "Label": "ziggfreedcommon.guide.form.guides.radius", "Hint": "ziggfreedcommon.guide.form.guides.radius.hint", "Min": 0, "Max": 128 },
+        { "Path": "Guides.MaxSeconds", "Kind": "Number", "Label": "ziggfreedcommon.guide.form.guides.seconds", "Hint": "ziggfreedcommon.guide.form.guides.seconds.hint", "Min": 0, "Max": 600 },
+        { "Path": "Guides.MaxPoints", "Kind": "Whole", "Label": "ziggfreedcommon.guide.form.guides.points", "Hint": "ziggfreedcommon.guide.form.guides.points.hint", "Min": 1, "Max": 1000 }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.guide.form.heading.caches",
+      "Fields": [
+        { "Path": "Caches.Enabled", "Kind": "Switch", "Label": "ziggfreedcommon.guide.form.caches.on", "Hint": "ziggfreedcommon.guide.form.caches.on.hint" },
+        { "Path": "Caches.MaxRadius", "Kind": "Number", "Label": "ziggfreedcommon.guide.form.caches.radius", "Hint": "ziggfreedcommon.guide.form.caches.radius.hint", "Min": 0, "Max": 256 },
+        { "Path": "Caches.ForgetAfterHours", "Kind": "Number", "Label": "ziggfreedcommon.guide.form.caches.forget", "Hint": "ziggfreedcommon.guide.form.caches.forget.hint", "Min": 0, "Max": 8760 }
+      ]
+    }
+  ]
+}

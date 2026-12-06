@@ -5,6 +5,7 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.TreeMap;
 
@@ -24,6 +25,8 @@ import com.hypixel.hytale.server.core.plugin.PluginBase;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.track.boost.BoostRun;
 import com.ziggfreed.common.track.boost.HeldBoosts;
+import com.ziggfreed.common.track.fusion.HeldFusions;
+import com.ziggfreed.common.track.stance.HeldStances;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -42,9 +45,23 @@ import com.ziggfreed.common.util.SafeLog;
  * a pick id once for each take, so a pick taken three times is in it three times and its count is read off it),
  * {@code Remembered} (what a Remember prestige put aside: its {@code Choices} and its {@code Takes} in order),
  * {@code Loadouts} (each saved build: its {@code Slot}, {@code Choices} and {@code Order}, as the picks in use write
- * them) and {@code Active} (the saved build the picks in use came from). The player's own boosts ride beside the
+ * them) and {@code Active} (the saved build the picks in use came from). {@code PrestigedFrom} is the highest value a
+ * prestige started the climb again from, absent until its first prestige. {@code Reached} is the level a gain last
+ * raised the climb to and when ({@code Level}, {@code At}), absent until a gain raised one. The player's own boosts
+ * ride beside the
  * climbs ({@code Boosts}: each running start and each wait before the next start of a boost), absent when they hold
- * none, so a save from before boosts reads as none held.
+ * none, so a save from before boosts reads as none held; and so do the faces they hold in their stances
+ * ({@code Stances}: each row's stance, slot and face), absent when they hold none. A save carrying {@code Stances} read
+ * by a build from before it (CommonLib 2.5.x) loses only that leaf at its next save: the engine drops a key no codec
+ * claims, the picks themselves stay in each climb's {@code Build}, and a later build reads the player as holding
+ * nothing, each face held again at its stance's {@code Hold} price (free unless written). What the player keeps in
+ * their fusion slots rides beside them too ({@code Fusions}: each row's slot and its two parts in cast order), absent
+ * when nothing is fused; a build from before it reads the player as having fused nothing. Which of a consumer's keys
+ * names which fusion slot is {@code FusionKeys} (a key's id to the slot's {@code <track>/<n>}), absent when no key is
+ * bound, so a key bound to a slot rides this record, never a consumer's own older one. The stacks of their saved
+ * counters ride beside them too ({@code Counters}: each row's counter id, its stacks and when they last changed; the
+ * proc package's {@code Counters} the one reader and writer), absent when none holds any. {@link #VERSION} stays,
+ * since a bump would make an older build refuse the whole record.
  *
  * <p>{@link #register} runs once at library setup, before any world loads (a component type registered later
  * cannot be read off entities saved carrying it), and {@link #install} hangs the connect hook that attaches one
@@ -77,6 +94,26 @@ public final class TrackComponent implements Component<EntityStore> {
             .append(new KeyedCodec<>("Boosts", BoostsSave.CODEC, false),
                     (c, v) -> c.boosts = BoostsSave.read(v), c -> BoostsSave.of(c.boosts))
             .add()
+            // The faces the player holds in their stances (the track store's stance seam): absent when none is.
+            .append(new KeyedCodec<>("Stances", new ArrayCodec<>(HeldSave.CODEC, HeldSave[]::new), false),
+                    (c, v) -> c.stances = HeldSave.read(v), c -> HeldSave.of(c.stances))
+            .add()
+            // What the player keeps in their fusion slots (the track store's fusion seam): absent when nothing is.
+            .append(new KeyedCodec<>("Fusions", new ArrayCodec<>(FusionSave.CODEC, FusionSave[]::new), false),
+                    (c, v) -> c.fusions = new HeldFusions(FusionSave.read(v).rows(), c.fusions.keys()),
+                    c -> FusionSave.of(c.fusions))
+            .add()
+            // Which of a consumer's keys names which fusion slot (a key's id to the slot's `<track>/<n>`): absent
+            // when no key is bound. Its own leaf, read in either order beside `Fusions`.
+            .append(new KeyedCodec<>("FusionKeys", new MapCodec<>(Codec.STRING, LinkedHashMap::new, false), false),
+                    (c, v) -> c.fusions = new HeldFusions(c.fusions.rows(), v == null ? Map.of() : v),
+                    c -> c.fusions.keys().isEmpty() ? null : new LinkedHashMap<>(c.fusions.keys()))
+            .add()
+            // The stacks of the player's saved counters (a proc counter whose file writes Keep.Saved): absent when
+            // none holds any.
+            .append(new KeyedCodec<>("Counters", new ArrayCodec<>(CountSave.CODEC, CountSave[]::new), false),
+                    (c, v) -> CountSave.read(v, c.counts), c -> CountSave.of(c.counts))
+            .add()
             .build();
 
     /** Every climb on record, by {@link #storageKey}, sorted so a save is stable. */
@@ -90,7 +127,69 @@ public final class TrackComponent implements Component<EntityStore> {
     @Nonnull
     private HeldBoosts boosts = HeldBoosts.EMPTY;
 
+    /** The faces the player holds in their stances. Immutable, replaced whole. */
+    @Nonnull
+    private HeldStances stances = HeldStances.EMPTY;
+
+    /** What the player keeps in their fusion slots. Immutable, replaced whole. */
+    @Nonnull
+    private HeldFusions fusions = HeldFusions.EMPTY;
+
+    /** The stacks of the player's saved counters, by counter id lower-cased, sorted so a save is stable. */
+    @Nonnull
+    private final TreeMap<String, SavedCount> counts = new TreeMap<>();
+
+    /**
+     * One saved counter's stacks and the wall-clock time they last changed (milliseconds), which a counter's decay and
+     * its daily reset count from.
+     */
+    public record SavedCount(double stacks, long atMillis) {
+    }
+
     public TrackComponent() {
+    }
+
+    /** The saved stacks of counter {@code counterKey} (lower-cased id), or null when none are kept. */
+    @Nullable
+    public SavedCount savedCount(@Nonnull String counterKey) {
+        return counts.get(counterKey);
+    }
+
+    /** Every saved counter's stacks, by lower-cased id (a copy). */
+    @Nonnull
+    public Map<String, SavedCount> savedCounts() {
+        return new TreeMap<>(counts);
+    }
+
+    /** Keep {@code stacks} for counter {@code counterKey} as of {@code atMillis}; none (0 or less) forgets it. */
+    public void keepCount(@Nonnull String counterKey, double stacks, long atMillis) {
+        if (!(stacks > 0.0) || !Double.isFinite(stacks)) {
+            counts.remove(counterKey);
+        } else {
+            counts.put(counterKey, new SavedCount(stacks, atMillis));
+        }
+    }
+
+    /** What the player keeps in their fusion slots, as last kept ({@link HeldFusions#EMPTY} when nothing). */
+    @Nonnull
+    public HeldFusions fusions() {
+        return fusions;
+    }
+
+    /** Keep {@code held} as what the player keeps in their fusion slots, replacing what was kept. */
+    public void fusions(@Nonnull HeldFusions held) {
+        this.fusions = held;
+    }
+
+    /** The faces the player holds in their stances, as last kept ({@link HeldStances#EMPTY} when none). */
+    @Nonnull
+    public HeldStances stances() {
+        return stances;
+    }
+
+    /** Keep {@code held} as the faces the player holds, replacing what was kept. */
+    public void stances(@Nonnull HeldStances held) {
+        this.stances = held;
     }
 
     /** The player's own boosts, as last kept ({@link HeldBoosts#EMPTY} when none). */
@@ -184,7 +283,8 @@ public final class TrackComponent implements Component<EntityStore> {
             TrackRecord record = new TrackRecord(entry.value == null ? 0L : entry.value,
                     entry.fraction == null ? 0.0 : entry.fraction, entry.best == null ? 0 : entry.best,
                     entry.prestige == null ? 0 : entry.prestige, paid, entry.rested == null ? 0L : entry.rested,
-                    BuildSave.read(entry.build));
+                    BuildSave.read(entry.build), entry.prestigedFrom == null ? 0L : entry.prestigedFrom,
+                    ReachedSave.read(entry.reached));
             keep(TrackKey.normalize(entry.namespace), TrackKey.normalize(entry.track),
                     TrackKey.normalize(entry.run), record);
         }
@@ -283,7 +383,174 @@ public final class TrackComponent implements Component<EntityStore> {
         copy.climbs.putAll(climbs);
         copy.savedAtMs = savedAtMs;
         copy.boosts = boosts;
+        copy.stances = stances;
+        copy.fusions = fusions;
+        copy.counts.putAll(counts);
         return copy;
+    }
+
+    /**
+     * One saved counter ({@code Counters}): its {@code Id}, the {@code Stacks} it holds and {@code At}, the wall-clock
+     * millisecond they last changed. A list of rows, so a later fact about a saved counter is a new leaf on its row,
+     * never a reshape.
+     */
+    static final class CountSave {
+
+        @Nullable String id;
+        @Nullable Double stacks;
+        @Nullable Long at;
+
+        static final BuilderCodec<CountSave> CODEC = BuilderCodec.builder(CountSave.class, CountSave::new)
+                .append(new KeyedCodec<>("Id", Codec.STRING, false), (o, v) -> o.id = v, o -> o.id)
+                .add()
+                .append(new KeyedCodec<>("Stacks", Codec.DOUBLE, false), (o, v) -> o.stacks = v, o -> o.stacks)
+                .add()
+                .append(new KeyedCodec<>("At", Codec.LONG, false), (o, v) -> o.at = v, o -> o.at)
+                .add()
+                .build();
+
+        CountSave() {
+        }
+
+        /** {@code counts} as saved, or null (the leaf left out) when no counter holds any stacks. */
+        @Nullable
+        static CountSave[] of(@Nonnull Map<String, SavedCount> counts) {
+            if (counts.isEmpty()) {
+                return null;
+            }
+            List<CountSave> rows = new ArrayList<>(counts.size());
+            for (Map.Entry<String, SavedCount> one : counts.entrySet()) {
+                CountSave row = new CountSave();
+                row.id = one.getKey();
+                row.stacks = one.getValue().stacks();
+                row.at = one.getValue().atMillis();
+                rows.add(row);
+            }
+            return rows.toArray(new CountSave[0]);
+        }
+
+        /** Read {@code saved} into {@code into}, replacing what it held; a row missing its id or stacks left out. */
+        static void read(@Nullable CountSave[] saved, @Nonnull Map<String, SavedCount> into) {
+            into.clear();
+            if (saved == null) {
+                return;
+            }
+            for (CountSave row : saved) {
+                if (row != null && row.id != null && !row.id.isBlank() && row.stacks != null && row.stacks > 0.0) {
+                    into.put(row.id.trim().toLowerCase(Locale.ROOT), new SavedCount(row.stacks,
+                            row.at == null ? 0L : row.at));
+                }
+            }
+        }
+    }
+
+    /**
+     * One saved fusion slot ({@code Fusions}): the {@code Slot} it sits in and its two {@code Parts} in the order they
+     * cast. A list of rows, so a later fact about a fused slot is a new leaf on its row, never a reshape.
+     */
+    static final class FusionSave {
+
+        @Nullable String slot;
+        @Nullable String[] parts;
+
+        static final BuilderCodec<FusionSave> CODEC = BuilderCodec.builder(FusionSave.class, FusionSave::new)
+                .append(new KeyedCodec<>("Slot", Codec.STRING, false), (o, v) -> o.slot = v, o -> o.slot)
+                .add()
+                .append(new KeyedCodec<>("Parts", Codec.STRING_ARRAY, false), (o, v) -> o.parts = v, o -> o.parts)
+                .add()
+                .build();
+
+        FusionSave() {
+        }
+
+        /** {@code held}'s rows as saved, or null (the leaf left out) when nothing is fused. */
+        @Nullable
+        static FusionSave[] of(@Nonnull HeldFusions held) {
+            if (held.rows().isEmpty()) {
+                return null;
+            }
+            List<FusionSave> rows = new ArrayList<>(held.rows().size());
+            for (HeldFusions.Held one : held.rows()) {
+                FusionSave row = new FusionSave();
+                row.slot = one.slot();
+                row.parts = new String[] {one.first(), one.second()};
+                rows.add(row);
+            }
+            return rows.toArray(new FusionSave[0]);
+        }
+
+        /** What {@code saved} holds, a row missing its slot or one of two parts left out; EMPTY for none. */
+        @Nonnull
+        static HeldFusions read(@Nullable FusionSave[] saved) {
+            if (saved == null || saved.length == 0) {
+                return HeldFusions.EMPTY;
+            }
+            List<HeldFusions.Held> rows = new ArrayList<>(saved.length);
+            for (FusionSave row : saved) {
+                if (row != null && row.slot != null && row.parts != null && row.parts.length == 2
+                        && row.parts[0] != null && row.parts[1] != null) {
+                    rows.add(new HeldFusions.Held(row.slot, row.parts[0], row.parts[1]));
+                }
+            }
+            HeldFusions held = new HeldFusions(rows);
+            return held.isEmpty() ? HeldFusions.EMPTY : held;
+        }
+    }
+
+    /**
+     * One saved held face ({@code Stances}): its {@code Stance}, the {@code Slot} holding it and the {@code Face}'s
+     * pick id. A list of rows, so a later fact about a held face is a new leaf on its row, never a reshape.
+     */
+    static final class HeldSave {
+
+        @Nullable String stance;
+        @Nullable String slot;
+        @Nullable String face;
+
+        static final BuilderCodec<HeldSave> CODEC = BuilderCodec.builder(HeldSave.class, HeldSave::new)
+                .append(new KeyedCodec<>("Stance", Codec.STRING, false), (o, v) -> o.stance = v, o -> o.stance)
+                .add()
+                .append(new KeyedCodec<>("Slot", Codec.STRING, false), (o, v) -> o.slot = v, o -> o.slot)
+                .add()
+                .append(new KeyedCodec<>("Face", Codec.STRING, false), (o, v) -> o.face = v, o -> o.face)
+                .add()
+                .build();
+
+        HeldSave() {
+        }
+
+        /** {@code held} as saved, or null (the leaf left out) when nothing is held. */
+        @Nullable
+        static HeldSave[] of(@Nonnull HeldStances held) {
+            if (held.isEmpty()) {
+                return null;
+            }
+            List<HeldSave> rows = new ArrayList<>(held.rows().size());
+            for (HeldStances.Held one : held.rows()) {
+                HeldSave row = new HeldSave();
+                row.stance = one.stance();
+                row.slot = one.slot();
+                row.face = one.face();
+                rows.add(row);
+            }
+            return rows.toArray(new HeldSave[0]);
+        }
+
+        /** What {@code saved} holds, a row missing a part left out; {@link HeldStances#EMPTY} for none. */
+        @Nonnull
+        static HeldStances read(@Nullable HeldSave[] saved) {
+            if (saved == null || saved.length == 0) {
+                return HeldStances.EMPTY;
+            }
+            List<HeldStances.Held> rows = new ArrayList<>(saved.length);
+            for (HeldSave row : saved) {
+                if (row != null && row.stance != null && row.slot != null && row.face != null) {
+                    rows.add(new HeldStances.Held(row.stance, row.slot, row.face));
+                }
+            }
+            HeldStances held = new HeldStances(rows);
+            return held.isEmpty() ? HeldStances.EMPTY : held;
+        }
     }
 
     /**
@@ -405,6 +672,8 @@ public final class TrackComponent implements Component<EntityStore> {
         @Nullable Map<String, Integer> paidThrough;
         @Nullable Long rested;
         @Nullable BuildSave build;
+        @Nullable Long prestigedFrom;
+        @Nullable ReachedSave reached;
 
         static final BuilderCodec<Entry> CODEC = BuilderCodec.builder(Entry.class, Entry::new)
                 .append(new KeyedCodec<>("Track", Codec.STRING, false), (o, v) -> o.track = v, o -> o.track)
@@ -432,6 +701,14 @@ public final class TrackComponent implements Component<EntityStore> {
                 // The picks made on the climb, every one of them in this one leaf.
                 .append(new KeyedCodec<>("Build", BuildSave.CODEC, false), (o, v) -> o.build = v, o -> o.build)
                 .add()
+                // The highest value a prestige started the climb again from, absent when it never prestiged.
+                .append(new KeyedCodec<>("PrestigedFrom", Codec.LONG, false), (o, v) -> o.prestigedFrom = v,
+                        o -> o.prestigedFrom)
+                .add()
+                // The level a gain last raised the climb to and when, absent until one did.
+                .append(new KeyedCodec<>("Reached", ReachedSave.CODEC, false), (o, v) -> o.reached = v,
+                        o -> o.reached)
+                .add()
                 .build();
 
         Entry() {
@@ -455,7 +732,48 @@ public final class TrackComponent implements Component<EntityStore> {
                 e.paidThrough = new LinkedHashMap<>(new TreeMap<>(record.paid()));
             }
             e.build = BuildSave.of(record.picks());
+            e.prestigedFrom = record.prestigedFrom() == 0L ? null : record.prestigedFrom();
+            e.reached = ReachedSave.of(record.reached());
             return e;
+        }
+    }
+
+    /**
+     * When a gain last raised one climb's level ({@code Reached}): the {@code Level} it reached and the epoch
+     * milliseconds it reached it {@code At}. Absent until a gain raised a level; a new fact is a new leaf here.
+     */
+    static final class ReachedSave {
+
+        @Nullable Integer level;
+        @Nullable Long at;
+
+        static final BuilderCodec<ReachedSave> CODEC = BuilderCodec.builder(ReachedSave.class, ReachedSave::new)
+                .append(new KeyedCodec<>("Level", Codec.INTEGER, false), (o, v) -> o.level = v, o -> o.level)
+                .add()
+                .append(new KeyedCodec<>("At", Codec.LONG, false), (o, v) -> o.at = v, o -> o.at)
+                .add()
+                .build();
+
+        ReachedSave() {
+        }
+
+        /** {@code reached} as saved, or null (the leaf left out) when nothing is on record. */
+        @Nullable
+        static ReachedSave of(@Nonnull TrackRecord.Reached reached) {
+            if (reached.isNone()) {
+                return null;
+            }
+            ReachedSave save = new ReachedSave();
+            save.level = reached.level();
+            save.at = reached.atMs();
+            return save;
+        }
+
+        /** What {@code saved} holds; {@link TrackRecord.Reached#NONE} for none or a part missing. */
+        @Nonnull
+        static TrackRecord.Reached read(@Nullable ReachedSave saved) {
+            return saved == null || saved.level == null || saved.at == null ? TrackRecord.Reached.NONE
+                    : new TrackRecord.Reached(saved.level, saved.at);
         }
     }
 
@@ -463,9 +781,10 @@ public final class TrackComponent implements Component<EntityStore> {
      * The saved shape of the picks made on one climb, every one of them in one leaf ({@code Build}): {@code Choices}
      * (each slot made, to the options chosen there, in the order chosen), {@code Order} (every choice, as its slot
      * key, and every take, as its pick id, once per take, in the order made: a take's count is read off it),
-     * {@code Remembered} (what a Remember prestige put aside), {@code Loadouts} (the saved builds) and {@code Active}
-     * (the saved build the picks in use came from). Absent when nothing is picked, remembered or saved. A new fact
-     * is a new leaf, never a rename.
+     * {@code Remembered} (what a Remember prestige put aside), {@code Loadouts} (the saved builds), {@code Active}
+     * (the saved build the picks in use came from) and {@code Plans} (the player's plan per saved build, {@code Slot} 0
+     * the plan while none is in use). Absent when nothing is picked, remembered, saved or planned. A new fact is a new
+     * leaf, never a rename.
      */
     static final class BuildSave {
 
@@ -474,6 +793,7 @@ public final class TrackComponent implements Component<EntityStore> {
         @Nullable RememberedSave remembered;
         @Nullable LoadoutSave[] loadouts;
         @Nullable Integer active;
+        @Nullable PlanSave[] plans;
 
         static final BuilderCodec<BuildSave> CODEC = BuilderCodec.builder(BuildSave.class, BuildSave::new)
                 .append(new KeyedCodec<>("Choices", new MapCodec<>(Codec.STRING_ARRAY, LinkedHashMap::new, false),
@@ -488,6 +808,9 @@ public final class TrackComponent implements Component<EntityStore> {
                         false), (o, v) -> o.loadouts = v, o -> o.loadouts)
                 .add()
                 .append(new KeyedCodec<>("Active", Codec.INTEGER, false), (o, v) -> o.active = v, o -> o.active)
+                .add()
+                .append(new KeyedCodec<>("Plans", new ArrayCodec<>(PlanSave.CODEC, PlanSave[]::new), false),
+                        (o, v) -> o.plans = v, o -> o.plans)
                 .add()
                 .build();
 
@@ -510,6 +833,11 @@ public final class TrackComponent implements Component<EntityStore> {
                 save.loadouts = builds.toArray(new LoadoutSave[0]);
             }
             save.active = picks.activeLoadout() == 0 ? null : picks.activeLoadout();
+            if (!picks.plans().isEmpty()) {
+                List<PlanSave> plans = new ArrayList<>();
+                new TreeMap<>(picks.plans()).forEach((slot, plan) -> plans.add(PlanSave.of(slot, plan)));
+                save.plans = plans.toArray(new PlanSave[0]);
+            }
             return save;
         }
 
@@ -529,9 +857,43 @@ public final class TrackComponent implements Component<EntityStore> {
                     }
                 }
             }
+            Map<Integer, List<String>> plans = new HashMap<>();
+            if (save.plans != null) {
+                for (PlanSave plan : save.plans) {
+                    if (plan != null && plan.slot != null) {
+                        plans.put(plan.slot, list(plan.picks));
+                    }
+                }
+            }
             return new PickState(choices(save.choices), takesIn(order),
                     aside == null ? Map.of() : choices(aside.choices), order,
-                    aside == null ? List.of() : list(aside.takes), builds, save.active == null ? 0 : save.active);
+                    aside == null ? List.of() : list(aside.takes), builds, save.active == null ? 0 : save.active,
+                    plans);
+        }
+    }
+
+    /** One build's plan: its {@code Slot} (0 while no build is in use) and its {@code Picks}, one a rank, in order. */
+    static final class PlanSave {
+
+        @Nullable Integer slot;
+        @Nullable String[] picks;
+
+        static final BuilderCodec<PlanSave> CODEC = BuilderCodec.builder(PlanSave.class, PlanSave::new)
+                .append(new KeyedCodec<>("Slot", Codec.INTEGER, false), (o, v) -> o.slot = v, o -> o.slot)
+                .add()
+                .append(new KeyedCodec<>("Picks", Codec.STRING_ARRAY, false), (o, v) -> o.picks = v, o -> o.picks)
+                .add()
+                .build();
+
+        PlanSave() {
+        }
+
+        @Nonnull
+        static PlanSave of(int slot, @Nonnull List<String> plan) {
+            PlanSave save = new PlanSave();
+            save.slot = slot;
+            save.picks = savedIds(plan);
+            return save;
         }
     }
 

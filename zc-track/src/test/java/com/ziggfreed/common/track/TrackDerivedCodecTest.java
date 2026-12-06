@@ -48,11 +48,46 @@ class TrackDerivedCodecTest {
     }
 
     @Test
+    void theNewLeavesDecodeAsWritten() throws IOException {
+        TrackAsset track = decode("{ \"Derived\": { \"Reading\": \"Sum\", \"MinLevel\": 2, \"From\": { \"Tags\": "
+                + "[ \"Yours_Counts\", \" \" ], \"Except\": [ \"Fishing\" ] } } }");
+        assertEquals(List.of("Yours_Counts"), track.derived().tags());
+        assertEquals(List.of("Fishing"), track.derived().except());
+        assertEquals(2, track.derived().minLevel());
+        assertTrue(track.derived().namesAnySource(), "a tag alone names a source");
+        assertEquals(1, decode("{ \"Derived\": { \"MinLevel\": -4 } }").derived().minLevel(), "held at 1");
+        assertEquals(1, decode("{ \"Derived\": {} }").derived().minLevel(), "1 when unwritten");
+        assertFalse(decode("{ \"Derived\": {} }").derived().namesAnySource());
+    }
+
+    @Test
+    void anUnlockRowsAutoRewardsDecodeBesideItsClaim() throws IOException {
+        TrackAsset track = decode("{ \"Unlocks\": [ { \"Id\": \"Title_Row\", \"At\": [ 500 ], \"Auto\": [ { \"Kind\": "
+                + "\"Title\", \"Params\": { \"Title\": \"Yours_Title\" } } ] } ] }");
+        TrackAsset.Unlock row = track.unlocks().get(0);
+        assertEquals("title_row", row.key());
+        assertTrue(row.rewards().isEmpty(), "nothing to collect");
+        assertEquals(1, row.autoRewards().size());
+        assertEquals("Title", row.autoRewards().get(0).kind());
+    }
+
+    @Test
+    void aSourceUnderTheFloorCountsForNothing() {
+        Map<String, Integer> levels = Map.of("mining", 1, "fishing", 40, "void", 1, "life", 2);
+        List<String> sources = List.of("mining", "fishing", "void", "life");
+        assertEquals(44, TrackDerivation.combine(DerivedReading.SUM, sources, levels::get), "every level counts");
+        assertEquals(42, TrackDerivation.combine(DerivedReading.SUM, 2, sources, levels::get),
+                "a skill still at its first level adds nothing");
+        assertEquals(0, TrackDerivation.combine(DerivedReading.HIGHEST, 50, sources, levels::get),
+                "none reaches the floor");
+    }
+
+    @Test
     void aTieGoesToTheFirstSourceListed() {
-        Map<String, Integer> levels = Map.of("arcana", 30, "pyromancy", 30, "frostweaving", 12);
-        List<String> sources = List.of("arcana", "pyromancy", "frostweaving");
-        assertEquals("arcana", TrackDerivation.highest(sources, levels::get));
-        assertEquals("pyromancy", TrackDerivation.highest(List.of("frostweaving", "pyromancy", "arcana"), levels::get),
+        Map<String, Integer> levels = Map.of("arcane", 30, "fire", 30, "ice", 12);
+        List<String> sources = List.of("arcane", "fire", "ice");
+        assertEquals("arcane", TrackDerivation.highest(sources, levels::get));
+        assertEquals("fire", TrackDerivation.highest(List.of("ice", "fire", "arcane"), levels::get),
                 "the higher one wins whatever its place");
         assertEquals(30, TrackDerivation.combine(DerivedReading.HIGHEST, sources, levels::get));
         assertEquals(72, TrackDerivation.combine(DerivedReading.SUM, sources, levels::get));

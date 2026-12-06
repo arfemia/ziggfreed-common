@@ -1,0 +1,24 @@
+{
+  "$Comment": "The in-game screen for achievements, on the owner menu (/zigadmin): one row per achievement file (a yearly one stands for every year's copy; a skeleton only other files inherit from is left off), each opening its switch, what it is worth toward a player's total and how much each of its criteria asks, every setting saved straight into mods/ziggfreedcommon/achievements.json under that achievement's id, beside the value it has without your file, and the catalogue published again at once. Its binding (zc-objectives ObjectivesSettingsBootstrap, achievement/asset/AchievementOwnerLayer) reads the criteria as words (CriteriaList, a criterion's key and its amount) and each criterion's own leaves at Criteria.<key without underscores or hyphens>. An achievement whose Requires asks for a switched-off feature or a missing mod is left off the list. What a criterion counts and what an achievement pays stay in the files. Every word is a key of ziggfreedcommon.progress.lang. Retune this screen (its place on the menu, a bound) in mods/ziggfreedcommon/owner-forms.json under the id Achievements.",
+  "Title": "ziggfreedcommon.progress.form.achievements.title",
+  "Description": "ziggfreedcommon.progress.form.achievements.desc",
+  "Icon": "Rock_Gem_Ruby",
+  "Section": "ziggfreedcommon",
+  "Order": 17,
+  "File": "ziggfreedcommon/achievements.json",
+  "Entries": { "Gate": "Requires", "Name": "Text.TitleKey" },
+  "Sections": [
+    {
+      "Fields": [
+        { "Path": "Enabled", "Kind": "Switch", "Label": "ziggfreedcommon.progress.form.achievements.enabled", "Hint": "ziggfreedcommon.progress.form.achievements.enabled.hint" },
+        { "Path": "Scoring.Points", "Kind": "Whole", "Label": "ziggfreedcommon.progress.form.achievements.points", "Hint": "ziggfreedcommon.progress.form.achievements.points.hint", "Min": 0, "Max": 100000 }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.progress.form.achievements.heading.criteria",
+      "Fields": [
+        { "Path": "CriteriaList", "Kind": "List", "Label": "ziggfreedcommon.progress.form.achievements.criteria", "Hint": "ziggfreedcommon.progress.form.achievements.criteria.hint" }
+      ]
+    }
+  ]
+}

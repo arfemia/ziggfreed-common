@@ -42,14 +42,30 @@ class ReputationPageDocumentTest {
         }
     }
 
-    /** The list and the reading page are the kit's, so the painters find every id they address inside them. */
+    /**
+     * The list, the road and the head's picture and bar are the kit's, so the painters find every id they address
+     * inside them: the road is a plain group the road painter fills, the picture and bar the kit's templates.
+     */
     @Test
-    void theReadingPageAndItsEmptyStateAreTheKitsOwnTemplates() throws IOException {
+    void theListTheRoadAndTheHeadsPictureAndBarAreTheKitsOwnPieces() throws IOException {
         String ui = document(ReputationPage.PAGE_TEMPLATE);
         assertTrue(ui.contains("$ZW = \"../Common/ZigKit.ui\""), "the page imports the kit");
-        assertTrue(ui.contains("$ZW.@ZigDetailPage " + ReputationPage.DETAIL + " {"), "the reading page is the kit's");
-        assertTrue(ui.contains("$ZW.@ZigEmptyState " + ReputationPage.EMPTY + " {"), "so is its empty state");
+        assertTrue(ui.contains("$ZW.@ZigPicture #RepPic {"), "the head's picture is the kit's picture slot");
+        assertTrue(ui.contains("$ZW.@ZigProgressBar #RepBar {"), "its bar is the kit's bar");
+        assertTrue(ui.contains("$ZW.@ZigEmptyState " + ReputationPage.EMPTY + " {"), "the empty state is the kit's");
         assertTrue(ui.contains("Group " + ReputationPage.LIST + " {"), "the list is a plain group the painter fills");
+        assertTrue(ui.contains("Group " + ReputationPage.ROAD + " {"), "the road is a plain group the painter fills");
+        assertFalse(ui.contains("@ZigDetailPage"), "the reading page is no longer the kit's detail page");
+    }
+
+    /** The road is the kit's and carries no number column; the one press it can answer is Collect. */
+    @Test
+    void thePageDrawsTheRoadThroughTheKitAndBindsOnlyCollect() throws IOException {
+        String page = Files.readString(Path.of("src", "main", "java", "com", "ziggfreed", "common", "reputation",
+                "page", "ReputationPage.java"), StandardCharsets.UTF_8);
+        assertTrue(page.contains("RoadPainter.paint("), "the ranks are the kit's road");
+        assertTrue(page.contains("ReputationView.ACTION_COLLECT"), "its one action is Collect");
+        assertFalse(page.contains("DetailPainter.paint("), "no kit detail page is painted");
     }
 
     @Test

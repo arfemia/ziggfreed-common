@@ -1,0 +1,29 @@
+{
+  "$Comment": "The in-game screen for the procs (a talent's or a pack's knack that fires on a hit, a kill, a dodge and the rest), on the owner menu (/zigadmin): one row per proc, each opening its switch, its place among the procs of the same moment, its chance, its strength and its wait, every setting saved straight into mods/ziggfreedcommon/procs.json under that proc's id, beside the value it has without your file. A number here is the Base of the proc's formula; what a factor adds to it (a talent's rank) stays in the file. A proc whose Requires asks for a switched-off feature or a missing mod is left off the list. Every word is a key of ziggfreedcommon.proc.lang. Retune this screen (its place on the menu, a bound) in mods/ziggfreedcommon/owner-forms.json under the id Procs.",
+  "Title": "ziggfreedcommon.proc.form.title",
+  "Description": "ziggfreedcommon.proc.form.desc",
+  "Icon": "Weapon_Wand_Wood",
+  "Section": "ziggfreedcommon",
+  "Order": 88,
+  "File": "ziggfreedcommon/procs.json",
+  "Entries": { "Having": "Trigger", "Gate": "Requires" },
+  "Sections": [
+    {
+      "Fields": [
+        { "Path": "Enabled", "Kind": "Switch", "Label": "ziggfreedcommon.proc.form.enabled", "Hint": "ziggfreedcommon.proc.form.enabled.hint" },
+        { "Path": "Order", "Kind": "Whole", "Label": "ziggfreedcommon.proc.form.order", "Hint": "ziggfreedcommon.proc.form.order.hint", "Min": -1000, "Max": 1000 }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.proc.form.heading.numbers",
+      "Note": "ziggfreedcommon.proc.form.numbers.note",
+      "Fields": [
+        { "Path": "Chance.Base", "Kind": "Number", "Label": "ziggfreedcommon.proc.form.chance", "Hint": "ziggfreedcommon.proc.form.chance.hint", "Min": 0, "Max": 100 },
+        { "Path": "Strength.Base", "Kind": "Number", "Label": "ziggfreedcommon.proc.form.strength", "Hint": "ziggfreedcommon.proc.form.strength.hint", "Min": 0, "Max": 100 },
+        { "Path": "Cooldown.Seconds.Base", "Kind": "Number", "Label": "ziggfreedcommon.proc.form.cooldown", "Hint": "ziggfreedcommon.proc.form.cooldown.hint", "Min": 0, "Max": 3600 },
+        { "Path": "Cooldown.GameHours.Base", "Kind": "Number", "Label": "ziggfreedcommon.proc.form.game_hours", "Hint": "ziggfreedcommon.proc.form.game_hours.hint", "Min": 0, "Max": 720 },
+        { "Path": "Use.Hand.Take", "Kind": "Whole", "Label": "ziggfreedcommon.proc.form.take", "Hint": "ziggfreedcommon.proc.form.take.hint", "Min": 0, "Max": 64 }
+      ]
+    }
+  ]
+}

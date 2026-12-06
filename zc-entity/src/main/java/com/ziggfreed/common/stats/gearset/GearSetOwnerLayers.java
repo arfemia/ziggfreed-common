@@ -34,6 +34,9 @@ public final class GearSetOwnerLayers {
     /** The owner file over the folded sets. */
     public static final String FILE = "gear-sets.json";
 
+    /** The file's id among the owner files an in-game editor may write ({@code OwnerFileBindings}). */
+    public static final String BINDING = "ziggfreedcommon/" + FILE;
+
     private static final String LOG_TAG = "gearset";
 
     @Nonnull
@@ -51,6 +54,12 @@ public final class GearSetOwnerLayers {
     @Nonnull
     public static Path directory() {
         return directory;
+    }
+
+    /** The owner file being read. */
+    @Nonnull
+    public static Path file() {
+        return directory.resolve(FILE);
     }
 
     /** (Re)read {@code gear-sets.json} into the fold's owner layer. */

@@ -130,6 +130,17 @@ public final class CommercePages {
      */
     public static boolean openShop(@Nullable String shopId, @Nonnull Store<EntityStore> store,
             @Nonnull Ref<EntityStore> ref, @Nonnull Player player) {
+        return openShop(shopId, store, ref, player, null);
+    }
+
+    /**
+     * {@link #openShop(String, Store, Ref, Player)} opened on the offers whose {@code Listing.Tags} carry {@code tag}
+     * (a track's own page opening its offers: {@code track:<id>}), in their runs, the Locked head and every count among
+     * them; the run filter's first entry names it and any other entry shows the whole storefront. Null, or a tag no row
+     * the page would draw carries, opens it whole.
+     */
+    public static boolean openShop(@Nullable String shopId, @Nonnull Store<EntityStore> store,
+            @Nonnull Ref<EntityStore> ref, @Nonnull Player player, @Nullable String tag) {
         String id = shopId != null && !shopId.isBlank() ? shopId : firstShopId(WhereAxis.viewer(store));
         if (id == null) {
             SafeLog.fine("[commerce] a storefront was asked for but this server declares none");
@@ -144,7 +155,7 @@ public final class CommercePages {
         }
         try {
             player.getPageManager().openCustomPage(ref, store,
-                    new ZigShopPage(playerRef, id, resolvedDeps()));
+                    new ZigShopPage(playerRef, id, resolvedDeps(), tag));
             return true;
         } catch (Throwable t) {
             SafeLog.warn("[commerce] the storefront page failed to open", t);

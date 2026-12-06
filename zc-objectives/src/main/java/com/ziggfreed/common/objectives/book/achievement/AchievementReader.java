@@ -29,6 +29,7 @@ import com.ziggfreed.common.i18n.Msg;
 import com.ziggfreed.common.icon.IconSpec;
 import com.ziggfreed.common.loot.reward.RewardChip;
 import com.ziggfreed.common.loot.reward.RewardChips;
+import com.ziggfreed.common.loot.reward.RewardGrants;
 import com.ziggfreed.common.loot.reward.RewardSpec;
 import com.ziggfreed.common.objectives.book.BookActions;
 import com.ziggfreed.common.objectives.book.ObjectiveBookDeps;
@@ -985,10 +986,14 @@ public final class AchievementReader {
         return false;
     }
 
-    /** The reward chips for {@code rewards} through the consumer's reading; a reading that throws shows none. */
+    /**
+     * The reward chips for {@code rewards} through the consumer's reading, leaving out a row whose own {@code Requires}
+     * refuses the subject, which Collect would pay nothing ({@code RewardGrants.payableTo}); a reading that throws shows
+     * none.
+     */
     @Nonnull
     List<RewardChip> chips(@Nonnull List<RewardSpec> rewards) {
-        return rewardChips(rewards, deps);
+        return rewardChips(RewardGrants.payableTo(rewards, subject), deps);
     }
 
     /**

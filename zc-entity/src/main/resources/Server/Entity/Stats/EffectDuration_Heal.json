@@ -1,0 +1,9 @@
+{
+  "$Comment": "Seconds added to every heal over time its holder gives, on themselves or on someone else: each effect of the Healing family its holder puts on, as it lands (the EffectFamilies file Healing names which), and a mod's own heal over time that asks for it as it starts (zc-effects' HealLength). Held at the cap this file's ZigCeiling tag names (6 seconds; nothing raises it, and a server changes it by shipping this file with another value). Any item's StatModifiers raise it like any stat. Base 0.",
+  "InitialValue": 0.0,
+  "Min": -1000.0,
+  "Max": 0.0,
+  "Shared": false,
+  "HideFromTooltip": false,
+  "Tags": { "ZigCeiling": [ "6" ] }
+}

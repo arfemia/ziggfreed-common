@@ -27,6 +27,10 @@ import com.ziggfreed.common.reputation.authoring.ReputationWizard;
 import com.ziggfreed.common.ui.SettingsUiUtil;
 import com.ziggfreed.common.ui.UiRetint;
 import com.ziggfreed.common.ui.ZigRichButton;
+import com.ziggfreed.common.ui.kit.Hero;
+import com.ziggfreed.common.ui.kit.HeroPainter;
+import com.ziggfreed.common.ui.kit.ZigTokens;
+import com.ziggfreed.common.ui.owner.OwnerPageGuard;
 import com.ziggfreed.common.ui.toast.ToastKind;
 import com.ziggfreed.common.ui.toast.ToastablePage;
 import com.ziggfreed.common.util.SafeLog;
@@ -34,8 +38,9 @@ import com.ziggfreed.common.util.SafeLog;
 /**
  * The progression admin page: one row per registered {@link SystemSwitch}, each showing its label,
  * its live SERVER-WIDE state and, where the switch is writable, an on/off toggle. Opened only
- * through {@link ProgressionAdminPages#open}, whose audience seam defaults to DENY - this page
- * never checks permissions itself, on the family's usual terms.
+ * through {@link ProgressionAdminPages#open}, whose audience seam defaults to the library's owner
+ * audience - every event but Close asks that same audience again (zc-presentation's
+ * {@code OwnerPageGuard}, which closes the page on a refusal), since a client can send any event.
  *
  * <p>Three toggle paints, one per honest answer: ON / OFF for a value that read cleanly, a locked
  * tint (no binding) for a read-only switch, and an UNKNOWN "?" for a read that threw - never OFF,
@@ -66,12 +71,13 @@ public final class ProgressionAdminPage extends ToastablePage<ProgressionAdminEv
     /** The editor row's button that opens the achievement editor. */
     private static final String ACHIEVEMENT_EDITOR_BUTTON = "#AchievementEditorButton";
 
-    // The two paints SettingsUiUtil.setToggle does not cover: a read nobody could make (amber
-    // "?") and a switch this page may show but never flip (muted steel, no binding).
-    private static final String UNKNOWN_BG = "#4a4436";
-    private static final String UNKNOWN_LABEL = "#e0c36a";
-    private static final String LOCKED_BG = "#232b36";
-    private static final String LOCKED_LABEL = "#8696a8";
+    // The two paints SettingsUiUtil.setToggle does not cover, both the kit's tones (ZigTokens, a tint over the
+    // game's patch, so opaque): a read nobody could make (the available tone's amber "?") and a switch this page may
+    // show but never flip (the blocked tone's steel, no binding).
+    private static final String UNKNOWN_BG = ZigTokens.TONE_AVAILABLE_FILL;
+    private static final String UNKNOWN_LABEL = ZigTokens.TONE_AVAILABLE_TEXT;
+    private static final String LOCKED_BG = ZigTokens.TONE_BLOCKED_FILL;
+    private static final String LOCKED_LABEL = ZigTokens.TONE_BLOCKED_TEXT;
 
     /** The deps resolved for THIS open, so build and its event handlers read one consistent set. */
     @Nonnull private ProgressionAdminDeps deps = ProgressionAdminDeps.DEFAULTS;
@@ -97,8 +103,8 @@ public final class ProgressionAdminPage extends ToastablePage<ProgressionAdminEv
         events.addEventBinding(CustomUIEventBindingType.Activating, "#BackButton",
                 EventData.of("Action", "back"));
 
-        cmd.set("#Title.TextSpans", msg("page.title"));
-        cmd.set("#Subtitle.TextSpans", msg("page.subtitle"));
+        // The title and subtitle are the band frame's hero: the gold title, the line under the game's rule.
+        HeroPainter.paint(cmd, new Hero(null, msg("page.title"), null, msg("page.subtitle")));
         ZigRichButton.text(cmd, "#BackButton", msg("page.back"));
         paintEditor(cmd, events, QUEST_EDITOR_BUTTON, QuestWizard.ID, "page.quest_editor");
         paintEditor(cmd, events, EDITOR_BUTTON, ReputationWizard.ID, "page.editor.reputation");
@@ -208,9 +214,18 @@ public final class ProgressionAdminPage extends ToastablePage<ProgressionAdminEv
                                 @Nonnull ProgressionAdminEventData data) {
         Player player = store.getComponent(ref, Player.getComponentType());
         if (player == null) {
+            this.sendUpdate(new UICommandBuilder(), new UIEventBuilder(), false);
             return;
         }
         String action = data.action == null ? "" : data.action;
+        if ("close".equals(action) || action.isEmpty()) {
+            player.getPageManager().setPage(ref, store, Page.None);
+            return;
+        }
+        // Who may act is asked again on every event (a refusal is said and closes the page, answering the client).
+        if (!OwnerPageGuard.stillAllowed(store, ref, player, playerRef, deps::mayOpenGuarded)) {
+            return;
+        }
         switch (action) {
             case "back" -> {
                 if (!deps.backGuarded(store, ref, player)) {
@@ -224,7 +239,6 @@ public final class ProgressionAdminPage extends ToastablePage<ProgressionAdminEv
                     reopen(player, ref, store);
                 }
             }
-            case "close", "" -> player.getPageManager().setPage(ref, store, Page.None);
             default -> this.sendUpdate(new UICommandBuilder(), new UIEventBuilder(), false);
         }
     }

@@ -1,0 +1,215 @@
+{
+  "$Comment": "The in-game screen for the contract boards, on the owner menu (/zigadmin): one row per board, each opening its switch, how often it turns over, how many contracts of each difficulty it posts, what a reroll costs, its header wallets and its difficulty colours, every setting saved straight into mods/ziggfreedcommon/boards.json under that board's id, beside the value it has without your file. A change reaches the next posting. Who may take a difficulty, which characters host the board and its words stay in the files. Every word is a key of ziggfreedcommon.commerce.admin.lang. Retune this screen (its place on the menu, a bound) in mods/ziggfreedcommon/owner-forms.json under the id Boards.",
+  "Title": "ziggfreedcommon.commerce.admin.form.boards.title",
+  "Description": "ziggfreedcommon.commerce.admin.form.boards.desc",
+  "Icon": "Furniture_Crude_Sign",
+  "Section": "ziggfreedcommon",
+  "Order": 37,
+  "File": "ziggfreedcommon/boards.json",
+  "Entries": {
+    "Gate": "Requires",
+    "Name": "Text.TitleKey"
+  },
+  "Sections": [
+    {
+      "Fields": [
+        {
+          "Path": "Enabled",
+          "Kind": "Switch",
+          "Label": "ziggfreedcommon.commerce.admin.form.boards.enabled",
+          "Hint": "ziggfreedcommon.commerce.admin.form.boards.enabled.hint"
+        },
+        {
+          "Path": "Order",
+          "Kind": "Whole",
+          "Label": "ziggfreedcommon.commerce.admin.form.boards.order",
+          "Hint": "ziggfreedcommon.commerce.admin.form.boards.order.hint",
+          "Min": -1000,
+          "Max": 1000
+        },
+        {
+          "Path": "Season",
+          "Kind": "Text",
+          "Label": "ziggfreedcommon.commerce.admin.form.boards.season",
+          "Hint": "ziggfreedcommon.commerce.admin.form.boards.season.hint"
+        }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.commerce.admin.form.rotation.heading",
+      "Note": "ziggfreedcommon.commerce.admin.form.rotation.heading.note",
+      "Fields": [
+        {
+          "Path": "Rotation.Period",
+          "Kind": "Choice",
+          "Label": "ziggfreedcommon.commerce.admin.form.rotation.period",
+          "Hint": "ziggfreedcommon.commerce.admin.form.rotation.period.hint",
+          "Choices": [
+            {
+              "Value": "Daily",
+              "Label": "ziggfreedcommon.commerce.admin.form.rotation.period.daily"
+            },
+            {
+              "Value": "Weekly",
+              "Label": "ziggfreedcommon.commerce.admin.form.rotation.period.weekly"
+            }
+          ]
+        },
+        {
+          "Path": "Rotation.Weekday",
+          "Kind": "Choice",
+          "Label": "ziggfreedcommon.commerce.admin.form.rotation.weekday",
+          "Hint": "ziggfreedcommon.commerce.admin.form.rotation.weekday.hint",
+          "Choices": [
+            {
+              "Value": "Monday",
+              "Label": "ziggfreedcommon.commerce.admin.form.rotation.weekday.monday"
+            },
+            {
+              "Value": "Tuesday",
+              "Label": "ziggfreedcommon.commerce.admin.form.rotation.weekday.tuesday"
+            },
+            {
+              "Value": "Wednesday",
+              "Label": "ziggfreedcommon.commerce.admin.form.rotation.weekday.wednesday"
+            },
+            {
+              "Value": "Thursday",
+              "Label": "ziggfreedcommon.commerce.admin.form.rotation.weekday.thursday"
+            },
+            {
+              "Value": "Friday",
+              "Label": "ziggfreedcommon.commerce.admin.form.rotation.weekday.friday"
+            },
+            {
+              "Value": "Saturday",
+              "Label": "ziggfreedcommon.commerce.admin.form.rotation.weekday.saturday"
+            },
+            {
+              "Value": "Sunday",
+              "Label": "ziggfreedcommon.commerce.admin.form.rotation.weekday.sunday"
+            }
+          ]
+        },
+        {
+          "Path": "Rotation.OffsetMinutes",
+          "Kind": "Whole",
+          "Label": "ziggfreedcommon.commerce.admin.form.rotation.offset",
+          "Hint": "ziggfreedcommon.commerce.admin.form.rotation.offset.hint",
+          "Min": 0,
+          "Max": 10080
+        },
+        {
+          "Path": "Rotation.Every.Weeks",
+          "Kind": "Whole",
+          "Label": "ziggfreedcommon.commerce.admin.form.rotation.weeks",
+          "Hint": "ziggfreedcommon.commerce.admin.form.rotation.weeks.hint",
+          "Min": 0,
+          "Max": 520
+        },
+        {
+          "Path": "Rotation.Every.Days",
+          "Kind": "Whole",
+          "Label": "ziggfreedcommon.commerce.admin.form.rotation.days",
+          "Hint": "ziggfreedcommon.commerce.admin.form.rotation.days.hint",
+          "Min": 0,
+          "Max": 3650
+        },
+        {
+          "Path": "Rotation.Every.Hours",
+          "Kind": "Whole",
+          "Label": "ziggfreedcommon.commerce.admin.form.rotation.hours",
+          "Hint": "ziggfreedcommon.commerce.admin.form.rotation.hours.hint",
+          "Min": 0,
+          "Max": 87600
+        },
+        {
+          "Path": "Rotation.Every.Minutes",
+          "Kind": "Whole",
+          "Label": "ziggfreedcommon.commerce.admin.form.rotation.minutes",
+          "Hint": "ziggfreedcommon.commerce.admin.form.rotation.minutes.hint",
+          "Min": 0,
+          "Max": 525600
+        },
+        {
+          "Path": "Rotation.Every.Seconds",
+          "Kind": "Whole",
+          "Label": "ziggfreedcommon.commerce.admin.form.rotation.seconds",
+          "Hint": "ziggfreedcommon.commerce.admin.form.rotation.seconds.hint",
+          "Min": 0,
+          "Max": 31536000
+        }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.commerce.admin.form.selection.heading",
+      "Fields": [
+        {
+          "Path": "Selection.Type",
+          "Kind": "Text",
+          "Label": "ziggfreedcommon.commerce.admin.form.selection.type",
+          "Hint": "ziggfreedcommon.commerce.admin.form.selection.type.hint"
+        },
+        {
+          "Path": "Selection.Seed",
+          "Kind": "Text",
+          "Label": "ziggfreedcommon.commerce.admin.form.selection.seed",
+          "Hint": "ziggfreedcommon.commerce.admin.form.selection.seed.hint"
+        }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.commerce.admin.form.slots.heading",
+      "Fields": [
+        {
+          "Path": "SlotList",
+          "Kind": "List",
+          "Label": "ziggfreedcommon.commerce.admin.form.slots.difficulty",
+          "Hint": "ziggfreedcommon.commerce.admin.form.slots.difficulty.hint"
+        }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.commerce.admin.form.reroll.heading",
+      "Fields": [
+        {
+          "Path": "Reroll.MaxPerPeriod",
+          "Kind": "Whole",
+          "Label": "ziggfreedcommon.commerce.admin.form.reroll.max",
+          "Hint": "ziggfreedcommon.commerce.admin.form.reroll.max.hint",
+          "Min": 0,
+          "Max": 1000
+        },
+        {
+          "Path": "Reroll.Cost.CurrencyList",
+          "Kind": "List",
+          "Label": "ziggfreedcommon.commerce.admin.form.reroll.wallets",
+          "Hint": "ziggfreedcommon.commerce.admin.form.reroll.wallets.hint"
+        },
+        {
+          "Path": "Reroll.Cost.ItemList",
+          "Kind": "List",
+          "Label": "ziggfreedcommon.commerce.admin.form.reroll.items",
+          "Hint": "ziggfreedcommon.commerce.admin.form.reroll.items.hint"
+        }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.commerce.admin.form.boards.heading.header",
+      "Fields": [
+        {
+          "Path": "Currencies",
+          "Kind": "List",
+          "Label": "ziggfreedcommon.commerce.admin.form.boards.wallets",
+          "Hint": "ziggfreedcommon.commerce.admin.form.boards.wallets.hint"
+        },
+        {
+          "Path": "GradeColors",
+          "Kind": "List",
+          "Label": "ziggfreedcommon.commerce.admin.form.boards.colors",
+          "Hint": "ziggfreedcommon.commerce.admin.form.boards.colors.hint"
+        }
+      ]
+    }
+  ]
+}

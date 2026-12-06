@@ -11,7 +11,7 @@ import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
 
 /**
  * The {@code defaults < pack < owner} fold of every {@link HeldEffectAsset}, and the live ones in id order (skeletons,
- * switched-off files and files naming no effect left out), rebuilt on the first read after any layer merges. Files may
+ * switched-off files and files naming no effect, sense or light left out), rebuilt on the first read after any layer merges. Files may
  * gate on a mod through their top-level {@code Requires}. Every effect a file names, live or switched off, is listed
  * too: the one taken off when its hold is not met.
  */
@@ -51,7 +51,10 @@ public final class HeldEffectConfig extends AbstractKeyedAssetConfig<HeldEffectA
         folded = null;
     }
 
-    /** Every non-skeleton file naming an effect, in id order, switched-off ones included (their effect comes off). */
+    /**
+     * Every non-skeleton file naming an effect, a sense or a light, in id order, switched-off ones included (their
+     * effect comes off).
+     */
     @Nonnull
     public List<HeldEffectAsset> held() {
         List<HeldEffectAsset> local = folded;
@@ -62,12 +65,12 @@ public final class HeldEffectConfig extends AbstractKeyedAssetConfig<HeldEffectA
         return local;
     }
 
-    /** The non-skeleton files of {@code all} naming an effect, in id order. Pure. */
+    /** The non-skeleton files of {@code all} naming an effect, a sense or a light, in id order. Pure. */
     @Nonnull
     static List<HeldEffectAsset> fold(@Nonnull Map<String, HeldEffectAsset> all) {
         List<HeldEffectAsset> out = new ArrayList<>();
         for (HeldEffectAsset held : new TreeMap<>(all).values()) {
-            if (held != null && !held.isAbstract() && held.effect() != null) {
+            if (held != null && !held.isAbstract() && held.carriesAnything()) {
                 out.add(held);
             }
         }

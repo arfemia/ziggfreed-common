@@ -23,6 +23,7 @@ lock.log_full = Quest log is full
 lock.factor = Requires {0}
 lock.factor.bound = Requires {0} {1}
 lock.factor.bound.current = Requires {0} {1} (currently {2})
+lock.factor.none = Not with {0}
 lock.achievement = Earn achievement: {0}
 lock.permission = You do not have permission to use this
 lock.any_of = Unlocked by: {0}
@@ -98,6 +99,8 @@ objective.instance_round_started = Start {0} rounds of {1}
 objective.instance_round_started.any = Start {0} rounds
 objective.instance_round_lost = Lose {0} rounds of {1}
 objective.instance_round_lost.any = Lose {0} rounds
+objective.dungeon_milestone = Dungeon milestone: {1}
+objective.dungeon_milestone.any = Reach {0} dungeon milestones
 objective.encounter_defeated = Win {0} fights against {1}
 objective.encounter_defeated.any = Win {0} boss fights
 objective.encounter_phase = Reach {0} phases of {1}
@@ -110,6 +113,10 @@ objective.loot_received = Receive {0} {1}
 objective.loot_received.any = Receive {0} items
 objective.stat_threshold = Reach {1} {0}
 objective.stat_threshold.any = Reach {0}
+objective.while = while {0}
+objective.while.min = {0} at least {1, number}
+objective.while.max = {0} at most {1, number}
+objective.while.between = {0} from {1, number} to {2, number}
 objective.default = {1} x{0}
 objective.default.any = x{0}
 
@@ -122,6 +129,7 @@ objective.zone = {0} in {1}
 # name another channel by shipping ziggfreedcommon.progress.factor.stat.<ChannelId> in your own
 # lang file, or ship your own overlay with your own pattern.
 factor.held_item = Held item
+factor.item_match = Piece
 factor.held_tag = Held item type
 factor.permission = Permission
 factor.mod_installed = Installed mod
@@ -137,9 +145,13 @@ factor.item_quality = Item quality
 factor.item_level = Item level
 factor.item_durability_percent = Item durability
 factor.item_stat = Item stat bonus
+factor.worn_item_level = Armor item level
+factor.best_weapon_item_level = Best weapon item level
 factor.item_stamp_points = Enhancement points
 factor.station_stat = Station bonus
 factor.station_share = Station talents
+factor.in_combat = In a fight
+factor.target_owned = One of your own animals
 factor.stat_percent = Stat percent
 factor.stat_percent.of = {0} percent
 factor.currency_spendable = Currency
@@ -148,3 +160,31 @@ factor.stat.Mana = Mana
 factor.stat.Stamina = Stamina
 factor.stat.Oxygen = Oxygen
 factor.stat.SignatureEnergy = Signature Energy
+factor.stat.Energy = Energy
+# The hytale:operator reading (Factors/Hytale_Operator.json): whether the player is one of the server's operators.
+factor.operator = Server operator
+# The hytale:world_pvp reading (Factors/Hytale_World_Pvp.json): whether players can hurt each other in this world.
+factor.world_pvp = PvP in this world
+
+# The Generator Rows screen on the owner menu (OwnerForms/Generator_Rows.json).
+form.rows.title = Generator Rows
+form.rows.desc = The members a generator writes from one file, one row each: switch one off, change its values, or add one of your own. Pick a row to change it.
+form.rows.enabled = On
+form.rows.enabled.hint = Off takes this member out of its set, so no generator walking the set writes it.
+form.rows.set = Set
+form.rows.set.hint = The set the row belongs to. A generator walks every row of the set its file names.
+form.rows.order = Order
+form.rows.order.hint = Where the row sits in its set, lowest first, which is the order a generator writes its members in.
+form.rows.heading.values = Values
+form.rows.values = Values
+form.rows.values.hint = Each value is its name, an equals sign and what it fills in, split by commas: Line=DamageBonus_Fire, Amount=5. A value keeps its type, so a whole number stays whole. A value you leave out keeps its usual one.
+# The Achievements screen on the owner menu (OwnerForms/Achievements.json).
+form.achievements.title = Achievements
+form.achievements.desc = Switch an achievement off, or change what it is worth and how much each of its criteria asks. Pick one to change it.
+form.achievements.enabled = On
+form.achievements.enabled.hint = Off stops it being earned or listed. Whoever already earned it keeps it.
+form.achievements.points = Points
+form.achievements.points.hint = What earning it adds to a player's total. 10 unless its file says otherwise.
+form.achievements.heading.criteria = Criteria
+form.achievements.criteria = How much each asks
+form.achievements.criteria.hint = Each criterion is its key, an equals sign and the amount it asks for, split by commas: Kills=250. A criterion you leave out keeps its usual amount. What a criterion counts stays in the file.

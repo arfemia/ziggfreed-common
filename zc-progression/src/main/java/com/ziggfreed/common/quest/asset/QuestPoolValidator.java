@@ -11,6 +11,7 @@ import com.ziggfreed.common.progress.ConventionKeys;
 import com.ziggfreed.common.progress.LocationTarget;
 import com.ziggfreed.common.progress.ObjectiveDef;
 import com.ziggfreed.common.progress.ObjectiveKindRegistry;
+import com.ziggfreed.common.progress.ObjectiveWhile;
 import com.ziggfreed.common.progress.asset.ContentListingAsset;
 import com.ziggfreed.common.progress.gate.GateKindRegistry;
 import com.ziggfreed.common.progress.gate.GateSpec;
@@ -131,6 +132,7 @@ public final class QuestPoolValidator {
             validateRewards(definition, rewardKinds, out);
             validateRequires(definition, pool, gateKinds, out);
             validateShowWhen(definition, pool, gateKinds, out);
+            validateStepConditions(definition, pool, gateKinds, out);
             validateTurnInAt(definition, npcIds, out);
             Finding unnamed = ConventionKeys.unresolvedTitle(DOMAIN, id, definition.quest().text());
             if (unnamed != null) {
@@ -169,6 +171,21 @@ public final class QuestPoolValidator {
     @Nonnull
     public static List<Finding> repeatFindings(@Nullable QuestAsset.Repeat repeat,
             @Nonnull String questId) {
+        return repeatFindings(repeat, null, questId);
+    }
+
+    /**
+     * {@link #repeatFindings(QuestAsset.Repeat, String)} for a quest the server owner's folder lays over, with
+     * {@code below} the block as the layers under the owner's word write it (null for none, or a quest no owner file
+     * touches): a window length the owner set ({@code Every}, the Quest Resets screen) over a {@code Period} the pack
+     * wrote replaces that choice by design, so {@code REPEAT_EVERY_AND_PERIOD}, which tells an author to drop a
+     * {@code Period} beside {@code Every}, is not said where the Period in force is the pack's own and the Every is not
+     * ({@link #ownersWindowOverThePacksPeriod}); a pack writing both, or an owner file writing a Period of its own beside
+     * its Every, is still told.
+     */
+    @Nonnull
+    public static List<Finding> repeatFindings(@Nullable QuestAsset.Repeat repeat,
+            @Nullable QuestAsset.Repeat below, @Nonnull String questId) {
         List<Finding> out = new ArrayList<>();
         if (repeat == null) {
             return out;
@@ -207,7 +224,7 @@ public final class QuestPoolValidator {
         }
         QuestAsset.Repeat.Reset reset = repeat.getReset();
         if (reset != null) {
-            validateReset(reset, questId, out);
+            validateReset(reset, below == null ? null : below.getReset(), questId, out);
         }
         return out;
     }
@@ -233,8 +250,22 @@ public final class QuestPoolValidator {
                         + "the id.", questId));
     }
 
-    private static void validateReset(@Nonnull QuestAsset.Repeat.Reset reset, @Nonnull String questId,
-            @Nonnull List<Finding> out) {
+    /**
+     * Is {@code reset}'s {@code Every} the owner's window over the {@code Period} the layers under the owner wrote
+     * ({@code below} writing a Period and no Every, and the Period in force being that same one)? Then the Period is the
+     * pack's, which the owner cannot drop, and the Every replaces it by design. An owner file writing a Period of its own
+     * beside its Every is not this, and is told.
+     */
+    private static boolean ownersWindowOverThePacksPeriod(@Nonnull QuestAsset.Repeat.Reset reset,
+            @Nullable QuestAsset.Repeat.Reset below) {
+        if (below == null || below.getEvery() != null || below.getPeriod() == null || reset.getPeriod() == null) {
+            return false;
+        }
+        return below.getPeriod().trim().equalsIgnoreCase(reset.getPeriod().trim());
+    }
+
+    private static void validateReset(@Nonnull QuestAsset.Repeat.Reset reset, @Nullable QuestAsset.Repeat.Reset below,
+            @Nonnull String questId, @Nonnull List<Finding> out) {
 
         QuestAsset.Repeat.Reset.Period period = reset.parsedPeriod();
         if (period == null) {
@@ -255,7 +286,7 @@ public final class QuestPoolValidator {
                 out.add(Finding.error(DOMAIN, "REPEAT_EVERY_EMPTY",
                         "Repeat.Reset.Every adds up to no time at all, so a daily window is used instead; "
                                 + "write the units the window should last, or drop the group", questId));
-            } else if (reset.getPeriod() != null) {
+            } else if (reset.getPeriod() != null && !ownersWindowOverThePacksPeriod(reset, below)) {
                 out.add(Finding.warning(DOMAIN, "REPEAT_EVERY_AND_PERIOD",
                         "Repeat.Reset authors both Every and Period; Every wins, so drop Period", questId));
             }
@@ -456,6 +487,19 @@ public final class QuestPoolValidator {
             @Nullable GateKindRegistry gateKinds, @Nonnull List<Finding> out) {
         out.addAll(GateValidator.validate(definition.requires(), DOMAIN, definition.id(), NOUN,
                 gateKinds, null, prerequisite -> resolves(pool, prerequisite)));
+    }
+
+    /**
+     * Each step's own {@code While} block, through the SAME gate audit as {@code Requires} with the same codes,
+     * each message naming the step: a condition that can never hold or names a factor nothing on this server
+     * answers leaves the step uncountable, which nothing at runtime says.
+     */
+    private static void validateStepConditions(@Nonnull QuestDefinition definition, @Nonnull QuestPool pool,
+            @Nullable GateKindRegistry gateKinds, @Nonnull List<Finding> out) {
+        for (ObjectiveDef objective : definition.quest().objectives()) {
+            out.addAll(ObjectiveWhile.findings(objective, "step '" + objective.id() + "'", DOMAIN, definition.id(),
+                    "step", gateKinds, prerequisite -> resolves(pool, prerequisite)));
+        }
     }
 
     /**

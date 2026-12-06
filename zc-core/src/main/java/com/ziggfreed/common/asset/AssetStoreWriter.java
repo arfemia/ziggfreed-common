@@ -7,8 +7,10 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReadWriteLock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
+import java.util.function.Supplier;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -168,6 +170,30 @@ public final class AssetStoreWriter {
             @Nonnull String what, @Nonnull AssetStore<K, T, M> store, @Nonnull String packKey,
             @Nonnull List<RawAsset<K>> buffers) {
         return write(what, () -> store.loadBuffersWithKeys(packKey, buffers, AssetUpdateQuery.DEFAULT, false));
+    }
+
+    /**
+     * {@link #writeBuffers} whose batch is decided by {@code plan} while the engine's asset write lock is held, the same
+     * hold the write itself takes (it re-enters), so what the plan reads of the store (which pack holds an id, whether an
+     * id is loaded) cannot change before its writes land: no pack load, file watcher reload or other write runs between.
+     * An empty plan writes nothing. The plan reads and decides only; it runs on the thread the write runs on.
+     */
+    @Nonnull
+    public static <K, T extends JsonAssetWithMap<K, M>, M extends AssetMap<K, T>> Result writeBuffersPlanned(
+            @Nonnull String what, @Nonnull AssetStore<K, T, M> store, @Nonnull String packKey,
+            @Nonnull Supplier<List<RawAsset<K>>> plan) {
+        return write(what, () -> {
+            Lock hold = AssetRegistry.ASSET_LOCK.writeLock();
+            hold.lock();
+            try {
+                List<RawAsset<K>> buffers = plan.get();
+                if (buffers != null && !buffers.isEmpty()) {
+                    store.loadBuffersWithKeys(packKey, buffers, AssetUpdateQuery.DEFAULT, false);
+                }
+            } finally {
+                hold.unlock();
+            }
+        });
     }
 
     /**

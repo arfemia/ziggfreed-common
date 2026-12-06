@@ -1,9 +1,24 @@
 apply from: "$rootDir/gradle/zc-module.gradle"
 
 // World identity (selectors, name index, match ranking), atmosphere and placement helpers, the
-// world-map POI/discovery layer, and the placed-block ledger every anti-exploit reader shares.
+// world-map POI/discovery layer, the placed-block ledger every anti-exploit reader shares, and
+// the PvP ledger and its per-world rules (pvp/). zc-loot is the one diminishing-returns ledger
+// the PvP repeat-kill guard counts on.
 
 dependencies {
     implementation project(':zc-core')
     implementation project(':zc-entity')
+    implementation project(':zc-loot')
+    // zc-cast, for two things. Its interaction-Type toolkit (InteractionCtx, InteractionOutcome, InteractionTypes,
+    // interaction/type) behind the native Types this module ships: ZigSwapBlocks (temporary block swaps), the ground
+    // guide's ZigGroundGuide (world/guide) and the builder's square's (world/building/ZigSquareInteraction). And
+    // ModelParticleService, the one guarded particle seam the ground guide's marks go through to the one player who
+    // sees them. One-way: zc-cast depends on zc-core alone and never imports this module.
+    implementation project(':zc-cast')
+    // zc-presentation, for pockets (world/pocket): the Pocket destination ZigOpen reaches (ui/route) and the Claims
+    // tab's rows for a pocket its player can no longer use (ui/kit's LedgerContributions). One-way: zc-presentation
+    // depends on zc-core, zc-loot, zc-cast and zc-entity, never on this module.
+    implementation project(':zc-presentation')
+    // The engine asset-store swap the pocket record's codec test builds real item stacks under.
+    testImplementation(testFixtures(project(':zc-core')))
 }

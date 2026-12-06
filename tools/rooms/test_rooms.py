@@ -11,7 +11,15 @@
 - Every logic template's volumes, as the sample specs stamp them, use only trigger-volume Types, keys, event names and
   enum values the engine's own codecs read (the release source's builtin TriggerVolumes plugin, read once), and
   CommonLib's own Types the keys their sources declare; a missing source skips the check with the reason.
-- The overlay placer never puts a block on a cell the base fills, and never lets a volume write one there.
+- The overlay placer never puts a block on a cell the base fills, and never lets a volume write one there; a door
+  a spec seals is written ExitOnly; a door cut into a sealed base writes air only over its declared opening.
+- A rune order puts a wrong rune out at every step, the first included; a room hint is said once per player.
+- A skill lock with Branches stamps one volume per branch over the same cells, each tagged ZigWhere with its own
+  Where, asking that Where and its own Requires, and saying only its own line.
+- Two close crash pillars never watch the same cell, and a pillar's shatter notices read the others before it marks
+  itself shattered.
+- A shifting floor's fallen section always rises again, and a settle's last write outlasts every write a crack still
+  has pending, so no section is left down.
 """
 import filecmp
 import os
@@ -336,6 +344,22 @@ class OverlayPlacer(unittest.TestCase):
         room = rb.room()
         self.assertEqual((room["Prefab"], room["Overlay"]), ("Test.Base", "Test.Overlay"))
         self.assertEqual(room["Fill"], "Rock_Stone", "the base room's Fill carries over")
+        self.assertIs(room["Doors"][0].get("ExitOnly"), True, "a sealed door is one the layout never enters by")
+
+    def test_a_tall_block_writes_its_filler_cells(self):
+        doc = pio.load_json(PALETTE)
+        doc["Slots"]["Tall"] = {"Block": "Rock_Stone", "Height": 3}
+        rb = build_room.RoomBuild(overlay_spec(Props=[{"At": {"X": -2, "Z": -5, "OnFloor": True}, "Slot": "Tall"}]),
+                                  build_room.Palette(doc), self.base, SYNTHETIC_ROOM)
+        rb.run()
+        blocks = {(b["x"], b["y"], b["z"]): b for b in rb.prefab()["blocks"]}
+        own = blocks[(-2, 1, -5)]
+        self.assertNotIn("filler", own, "the block's own cell is no filler")
+        for k in (1, 2):
+            above = blocks[(-2, 1 + k, -5)]
+            self.assertEqual((above["name"], above["filler"]), (own["name"], k << 10),
+                             "the cell %d above is the block's filler, as the engine packs it" % k)
+        self.assertNotIn((-2, 4, -5), blocks, "a block three cells tall writes two fillers, no more")
 
     def test_a_block_on_a_filled_cell_is_refused(self):
         cases = {
@@ -351,6 +375,25 @@ class OverlayPlacer(unittest.TestCase):
             with self.subTest(what):
                 with self.assertRaises(build_room.BuildError):
                     self.build(spec)
+
+    def test_a_cut_door_carves_air_only_in_its_declared_opening(self):
+        south = {"At": {"X": 0, "Y": 0, "Z": 0}, "Facing": "South", "Kind": "Test"}
+        east = {"At": {"X": 3, "Y": 0, "Z": -3}, "Facing": "East", "Kind": "Test", "Width": 1, "Height": 2, "Cut": True}
+        rb = self.build(overlay_spec(Doors=[south, east]))
+        self.assertEqual(rb.problems, [])
+        self.assertEqual(sorted(rb.cuts), [(3, 1, -3), (3, 2, -3)], "the cut is the declared opening and no more")
+        self.assertTrue(all(self.base.solid_at(c) for c in rb.cuts), "the cut opens the base's own wall")
+        free = build_room.BaseGround(self.base).free_cells
+        self.assertEqual(sorted(c for c in rb.slots if c not in free and c not in rb.cuts), [],
+                         "every other overlay block still stands on a free cell")
+        listed = {(b["x"], b["y"], b["z"]): b["name"] for b in rb.prefab()["blocks"]}
+        self.assertEqual([listed[c] for c in sorted(rb.cuts)], [pio.EMPTY_BLOCK] * 2,
+                         "the overlay lists the cut as air, which the painter writes over the base")
+        cut = [d for d in rb.room()["Doors"] if d["Facing"] == "East"]
+        self.assertEqual(len(cut), 1, "the cut door is one of the room's doors")
+        self.assertNotIn("ExitOnly", cut[0], "a cut door is a way in")
+        with self.assertRaises(build_room.BuildError):
+            self.build(overlay_spec(Doors=[south, dict(east, Closed="Bars")]))
 
     def test_a_volume_writing_into_a_filled_cell_is_a_problem(self):
         spec = overlay_spec(Logic=[{"Template": "MemoryClue", "Canvas": {"X": 1, "Y": 2, "Z": -3},
@@ -368,6 +411,146 @@ class OverlayPlacer(unittest.TestCase):
             rb = build_sample(name, self.palette, assets)
             self.assertEqual(rb.problems, [], name)
             self.assert_on_free_cells(rb, rb.base, name)
+
+
+class PuzzleLogic(unittest.TestCase):
+    def ctx(self):
+        palette = build_room.Palette(pio.load_json(PALETTE))
+        return {"doors": [], "slot": palette.main_block, "name": "T_", "box": ((-5, 0, -5), (5, 5, 5))}
+
+    def test_a_wrong_first_rune_is_put_out(self):
+        params = {"Runes": [{"X": 0, "Y": 1, "Z": -2}, {"X": 2, "Y": 1, "Z": -2}, {"X": 4, "Y": 1, "Z": -2}],
+                  "Glyphs": ["Rune_A", "Rune_B", "Rune_C"], "Lit": ["Rune_A_Lit", "Rune_B_Lit", "Rune_C_Lit"],
+                  "Variants": [[2, 0, 1]], "Milestone": ""}
+        made = lt.rune_order(params, self.ctx())
+        controller = [tv for _, tv in lt.volumes(made.entities) if tv["Name"].startswith("T_Runes_")][0]
+        for k, rune in enumerate([2, 0, 1]):
+            wrong = [c.get("Entry", 0) for c in controller["Conditions"]
+                     if c.get("TagKey") == "Rune" and c.get("Comparison") == "NotEquals" and c["TagValue"] == str(rune)]
+            self.assertEqual(len(wrong), 1, "step %d has a wrong-rune entry" % k)
+            entry = wrong[0]
+            self.assertIn(str(k), [c["TagValue"] for c in controller["Conditions"]
+                                   if c.get("Entry", 0) == entry and c.get("TagKey") == "Step"])
+            puts_out = [e for e in controller["Effects"] if e.get("Entry", 0) == entry and e["Type"] == "ReplaceBlockType"]
+            self.assertEqual(len(puts_out), 3, "a wrong rune at step %d puts every rune out" % k)
+
+    def test_a_door_lock_fills_exactly_its_doorway(self):
+        ctx = self.ctx()
+        opening = [(0, 1, 0), (0, 2, 0), (0, 3, 0), (1, 1, 0), (1, 2, 0), (-1, 2, 0)]
+        ctx["doors"] = [{"Opening": opening}]
+        made = lt.skill_lock({"Lock": {"Door": 0}, "Param": "Level_Mining", "Min": 10,
+                              "HintKey": "server.test.lock"}, ctx)
+        self.assertEqual(sorted(made.blocks), sorted(opening), "the lock stands in every doorway cell, no other")
+        tv = made.entities[0]["Components"]["TriggerVolume"]
+        swapped = sorted((e["Offset"]["X"], e["Offset"]["Y"], e["Y"]) for e in tv["Effects"]
+                         if e["Type"] == "ReplaceBlockType")
+        self.assertEqual(len(swapped), 3, "opening it swaps the doorway column by column")
+
+    def test_a_two_branch_lock_stamps_one_volume_per_server_each_with_its_own_line(self):
+        with_mod = {"Factors": [{"Factor": "hytale:mod_installed", "Param": "Example:Skills", "Min": 1}]}
+        without = {"Factors": [{"Factor": "hytale:mod_installed", "Param": "Example:Skills", "Max": 0}]}
+        tool = {"Factors": [{"Factor": "hytale:tool_tier", "Param": "Rocks", "Min": 1}]}
+        lock = {"Min": {"X": 0, "Y": 1, "Z": 0}, "Max": {"X": 0, "Y": 2, "Z": 0}}
+        made = lt.skill_lock({"Lock": lock, "Branches": [
+            {"Where": with_mod, "Param": "Level_Mining", "Min": 20, "HintKey": "server.test.level"},
+            {"Where": without, "Requires": tool, "HintKey": "server.test.tool"}]}, self.ctx())
+        vols = [tv for _, tv in lt.volumes(made.entities)]
+        self.assertEqual(len(vols), 2, "one lock volume per branch")
+        self.assertEqual(sorted(made.blocks), [(0, 1, 0), (0, 2, 0)], "the lock's blocks are placed once")
+        level = {"Factors": [{"Factor": "hytale:stat", "Param": "Level_Mining", "Min": 20}]}
+        for tv, where, asks, line in ((vols[0], with_mod, level, "server.test.level"),
+                                      (vols[1], without, tool, "server.test.tool")):
+            self.assertEqual(lt.json.loads(tv["Tags"][lt.WHERE_KEY]), where, "the tag carries the branch's Where")
+            self.assertEqual([e["Message"] for e in tv["RejectionEffects"]], [line], "each says its own line alone")
+            asked = [c["Requires"] for c in tv["Conditions"] if c["Type"] == "ZigRequires"]
+            self.assertEqual(asked, [where, asks], "each opens only by its own server's Where and its own Requires")
+        self.assertEqual(vols[0]["Effects"], vols[1]["Effects"], "both open the lock the same way")
+        self.assertNotIn("Level", vols[1]["Tags"], "a branch with no level names none")
+        single = lt.skill_lock({"Lock": lock, "Param": "Level_Mining", "Min": 20, "HintKey": "server.test.level"},
+                               self.ctx())
+        self.assertNotIn(lt.WHERE_KEY, single.entities[0]["Components"]["TriggerVolume"]["Tags"],
+                         "a lock with no branches is placed on every server")
+        for bad in ({"Lock": lock, "Branches": [{"Where": with_mod, "Param": "Level_Mining", "Min": 20,
+                                                 "HintKey": "server.test.level"}]},
+                    {"Lock": lock, "HintKey": "server.test.level", "Branches": [
+                        {"Where": with_mod, "Requires": tool, "HintKey": "a"},
+                        {"Where": without, "Requires": tool, "HintKey": "b"}]},
+                    {"Lock": lock, "Branches": [{"Requires": tool, "HintKey": "a"},
+                                                {"Where": without, "Requires": tool, "HintKey": "b"}]}):
+            with self.assertRaises(ValueError):
+                lt.skill_lock(bad, self.ctx())
+
+    def test_a_room_hint_is_said_once_per_player(self):
+        made = lt.room_hint({"HintKey": "server.test.hint"}, self.ctx())
+        tv = made.entities[0]["Components"]["TriggerVolume"]
+        self.assertEqual([(e["Event"], e["Type"], e["Message"]) for e in tv["Effects"]],
+                         [("ENTER", "SendMessage", "server.test.hint")])
+        self.assertGreaterEqual(tv["Cooldown"], 3600.0, "a per-player cooldown longer than a run")
+        self.assertNotIn("CooldownMode", tv, "the engine's default cooldown is per entity")
+        plates = lt.pressure_plates({"Plates": [{"X": 0, "Y": 1, "Z": 0}], "HintKey": "server.test.plates"},
+                                    self.ctx())
+        self.assertEqual(sum(1 for _, v in lt.volumes(plates.entities) if v["Name"] == "T_Hint"), 1,
+                         "a puzzle's HintKey stamps the room hint")
+
+
+class ArenaLogic(unittest.TestCase):
+    def ctx(self):
+        palette = build_room.Palette(pio.load_json(PALETTE))
+        return {"doors": [], "slot": palette.main_block, "name": "T_", "box": ((-12, 0, -12), (12, 8, 12))}
+
+    @staticmethod
+    def cells(box):
+        (x0, y0, z0), (x1, y1, z1) = box
+        return {(x, y, z) for x in range(x0, x1 + 1) for y in range(y0, y1 + 1) for z in range(z0, z1 + 1)}
+
+    def test_close_pillars_never_share_a_watched_cell_and_a_lone_one_keeps_its_reach(self):
+        lone = {"Min": {"X": 6, "Y": 0, "Z": 6}, "Max": {"X": 7, "Y": 5, "Z": 7}}
+        near = {"Min": {"X": -8, "Y": 0, "Z": -8}, "Max": {"X": -7, "Y": 5, "Z": -7}}
+        rim = {"Min": {"X": -10, "Y": 2, "Z": -7}, "Max": {"X": -10, "Y": 7, "Z": -7}}
+        boxes = lt.pillar_boxes([lone, near, rim], 2)
+        self.assertEqual(boxes[0], ((4, 0, 4), (9, 5, 9)), "a pillar with no neighbour is watched Reach blocks round")
+        self.assertFalse(self.cells(boxes[1]) & self.cells(boxes[2]), "two close pillars split the gap between them")
+        for box, pillar in ((boxes[1], near), (boxes[2], rim)):
+            plo, phi = lt.region(pillar)
+            self.assertTrue(self.cells((plo, phi)) <= self.cells(box), "a pillar's own cells stay watched")
+
+    def test_the_pillar_notices_read_the_others_before_the_shatter_marks_this_one(self):
+        pillars = [{"Min": {"X": x, "Y": 0, "Z": 0}, "Max": {"X": x, "Y": 4, "Z": 0}} for x in (-8, 0, 8)]
+        made = lt.crash_pillars({"Tag": "T_Arena", "Pillars": pillars, "Effect": "Mark", "Crash": "Root_Crash",
+                                 "Cracked": "Rock_Stone_Cobble", "Stump": "Rock_Stone_Cobble_Half", "Reach": 2,
+                                 "ShatterMoment": "Shattered", "LastMoment": "None_Left"}, self.ctx())
+        for _, tv in lt.volumes(made.entities):
+            notices = {e["Moment"]: e["Entry"] for e in tv["Effects"] if e["Type"] == "ZigFeedback"}
+            shatter = {e["Entry"] for e in tv["Effects"] if e["Type"] == "ModifyTags" and e["TagValue"] == "Shattered"}
+            self.assertEqual(len(shatter), 1)
+            self.assertTrue(all(entry < min(shatter) for entry in notices.values()),
+                            "the volume's entries run in order, so each notice reads the pillars first")
+            counts = {c["Entry"]: c for c in tv["Conditions"] if c.get("Source") == "Radius"}
+            self.assertEqual(counts[notices["None_Left"]]["MinimumCount"], 2, "the last: every other one shattered")
+            self.assertFalse(counts[notices["None_Left"]]["Inverted"])
+            self.assertTrue(counts[notices["Shattered"]]["Inverted"], "one of several: not every other one yet")
+            self.assertTrue(counts[notices["Shattered"]]["MatchKey"].endswith(lt.ROOM), "it counts its own room's")
+
+    def test_a_fallen_section_always_rises_and_a_settle_outlasts_its_pending_writes(self):
+        sections = [{"Min": {"X": x, "Y": 0, "Z": 0}, "Max": {"X": x + 2, "Y": 0, "Z": 2}, "Slot": "Tile"}
+                    for x in (-6, 0)]
+        made = lt.shifting_floor({"Tag": "T_Arena", "Sections": sections, "Orders": [[0, 1], [1, 0]],
+                                  "Crack": "Rock_Stone_Cobble", "GlowBlock": "Rock_Crystal_Void_Block",
+                                  "Warn": 3, "Down": 24}, self.ctx())
+        floor = [tv for _, tv in lt.volumes(made.entities) if "_Section_" in tv["Name"]]
+        self.assertEqual(len(floor), 2)
+        for tv in floor:
+            swaps = {(tuple(e["FromBlockTypes"]), e["ToBlockType"], e["Delay"]) for e in tv["Effects"]
+                     if e["Type"] == "ReplaceBlockType" and e.get("Entry") == 1}
+            self.assertIn((("Rock_Stone_Cobble",), lt.EMPTY, 3.0), swaps, "only cracked stone falls")
+            self.assertIn(((lt.EMPTY,), "Rock_Stone_Brick_Smooth", 27.0), swaps, "every fall is followed by a rise")
+            pending = max(e["Delay"] for e in tv["Effects"] if e.get("Entry") == 1 and e["Type"] == "ModifyTags")
+            for entry in (2, 3, 4):
+                last = max(e["Delay"] for e in tv["Effects"] if e.get("Entry") == entry and e["Type"] == "ModifyTags")
+                self.assertGreater(last, pending, "a settle's last write lands after a crack's last pending one")
+        clocks = [tv for _, tv in lt.volumes(made.entities) if "_Clock_" in tv["Name"]]
+        self.assertEqual(sorted(tv["Tags"][lt.VARIANT_KEY] for tv in clocks), ["Floor:1", "Floor:2"],
+                         "one clock per order, so the run's seed picks one")
 
 
 if __name__ == "__main__":

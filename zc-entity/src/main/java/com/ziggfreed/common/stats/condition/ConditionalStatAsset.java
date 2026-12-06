@@ -18,6 +18,7 @@ import com.hypixel.hytale.codec.KeyedCodec;
 import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.hypixel.hytale.codec.codecs.array.ArrayCodec;
 import com.hypixel.hytale.server.core.modules.entity.condition.Condition;
+import com.hypixel.hytale.server.core.modules.entity.damage.DamageCause;
 import com.hypixel.hytale.server.core.modules.entitystats.asset.EntityStatType;
 import com.ziggfreed.common.asset.EditorSchema;
 
@@ -25,11 +26,14 @@ import com.ziggfreed.common.asset.EditorSchema;
  * What makes a native entity stat a CONDITIONAL one (R757): the stat ({@code Stat}, else the file's own id) is an
  * ordinary {@code EntityStatType} that gear, an effect or a pick raises like any other, and this file says when it
  * counts and what it pays into. The library ships the stats and their files for its own families
- * ({@code Damage_VsUndead}, {@code DamageResist_All_Crowd}); a consumer ships its own the same way.
+ * ({@code Damage_VsUndead}, {@code Damage_WhileInWater}); a consumer ships its own the same way. A bonus about the
+ * holder's own state alone (sprinting, low health, at night) is no conditional stat: a grant raises the plain stat
+ * bound {@code While} that state (R1072), so it costs no stat type.
  *
  * <pre>{@code
- * // Server/ZiggfreedCommon/ConditionalStats/Damage_WhileLoneFoe.json
- * { "Holder": [ { "Id": "ZigFoesNear", "Radius": 10, "Min": 1, "Max": 1 } ],
+ * // Server/ZiggfreedCommon/ConditionalStats/Damage_WhileInWater.json
+ * { "Holder": [ { "Id": "InFluid", "FluidIds": [ "Water_Source", "Water", "Water_Finite" ] } ],
+ *   "Target": [ { "Id": "InFluid", "FluidIds": [ "Water_Source", "Water", "Water_Finite" ] } ],
  *   "Pays": { "Damage": { "Types": [ "*" ] } } }
  * // Server/ZiggfreedCommon/ConditionalStats/Damage_VsUndead.json
  * { "Target": [ { "Id": "ZigFoeFamily", "Groups": [ "Zig_Foe_Undead" ] } ],
@@ -222,9 +226,16 @@ public final class ConditionalStatAsset implements JsonAssetWithMap<String, Defa
         @Nullable protected Double minHeightAbove;
         @Nullable protected String[] classes;
         @Nullable protected Boolean projectile;
+        @Nullable protected String[] projectiles;
         @Nullable protected Boolean overTime;
         @Nullable protected Boolean onSelf;
         @Nullable protected Boolean headshot;
+        @Nullable protected Boolean weakSpot;
+        @Nullable protected Boolean laterTarget;
+        @Nullable protected Boolean crit;
+        @Nullable protected String[] causes;
+        @Nullable protected Double minFall;
+        @Nullable protected Double maxFall;
 
         public static final BuilderCodec<Hit> CODEC = BuilderCodec.builder(Hit.class, Hit::new)
                 .appendInherited(new KeyedCodec<>("FirstHit", Codec.BOOLEAN, false),
@@ -259,6 +270,12 @@ public final class ConditionalStatAsset implements JsonAssetWithMap<String, Defa
                         (o, v) -> o.projectile = v, o -> o.projectile, (o, p) -> o.projectile = p.projectile)
                 .documentation("True: only a hit a projectile dealt (an arrow, a thrown spear, a bomb). False: only "
                         + "one that none dealt. Either when unauthored.").add()
+                .appendInherited(new KeyedCodec<>("Projectiles", Codec.STRING_ARRAY, false),
+                        (o, v) -> o.projectiles = v, o -> o.projectiles, (o, p) -> o.projectiles = p.projectiles)
+                .documentation("Only a hit a projectile of one of these ids dealt: a projectile's own asset id (a creature's "
+                        + "arrow), else the model asset the projectile wears, which is what a ProjectileConfig shot "
+                        + "(a player's bow or a thrown bomb) carries (Arrow_Crude for a bow's arrow); any case, a * at "
+                        + "the front or the back matches a run of letters. A hit no projectile dealt never meets it. Any projectile, or none, when unauthored.").add()
                 .appendInherited(new KeyedCodec<>("OverTime", Codec.BOOLEAN, false),
                         (o, v) -> o.overTime = v, o -> o.overTime, (o, p) -> o.overTime = p.overTime)
                 .documentation("True: only a damage-over-time tick of an effect the holder put on. False: only a "
@@ -272,6 +289,38 @@ public final class ConditionalStatAsset implements JsonAssetWithMap<String, Defa
                 .documentation("True: only a hit that took its weapon's own Head branch (the interaction's "
                         + "TargetedDamage Head entry: in vanilla, a shortbow's full-draw arrow to the head). False: "
                         + "only one that did not. Either when unauthored.").add()
+                .appendInherited(new KeyedCodec<>("WeakSpot", Codec.BOOLEAN, false),
+                        (o, v) -> o.weakSpot = v, o -> o.weakSpot, (o, p) -> o.weakSpot = p.weakSpot)
+                .documentation("True: only a hit the weak-spot step paid as a weak spot. False: only one it did not. "
+                        + "Either when unauthored. The step runs after the damage bonuses, so a damage payout never "
+                        + "sees it: ask it of a proc's hit, a crit or a lifesteal.").add()
+                .appendInherited(new KeyedCodec<>("LaterTarget", Codec.BOOLEAN, false),
+                        (o, v) -> o.laterTarget = v, o -> o.laterTarget, (o, p) -> o.laterTarget = p.laterTarget)
+                .documentation("True: only a hit on a foe past the first one swing struck (the second foe a sweep "
+                        + "reaches, and every one after it). False: only the first foe a swing struck. Either when "
+                        + "unauthored. A hit with no swing behind it (a projectile's, a damage-over-time tick, an "
+                        + "effect's) reads as a first.").add()
+                .appendInherited(new KeyedCodec<>("Crit", Codec.BOOLEAN, false),
+                        (o, v) -> o.crit = v, o -> o.crit, (o, p) -> o.crit = p.crit)
+                .documentation("True: only a hit the crit step made a critical hit. False: only one it did not. Either "
+                        + "when unauthored. The crit step runs after the damage bonuses and the weak-spot step, so a "
+                        + "damage payout never sees it: ask it of a lifesteal, the true multiplier or a proc's hit.")
+                .add()
+                .appendInherited(new KeyedCodec<>("Causes", Codec.STRING_ARRAY, false),
+                        (o, v) -> o.causes = v, o -> o.causes, (o, p) -> o.causes = p.causes)
+                .metadata(EditorSchema.assetRef(DamageCause.class))
+                .documentation("Damage cause ids, any of which counts: the hit's own cause, or one its cause "
+                        + "inherits from (Fall, Physical, Fire), any case. The one leaf a hit with no attacker (a "
+                        + "fall, a burn) can meet, with MinFall and MaxFall. Any cause when unauthored.").add()
+                .appendInherited(new KeyedCodec<>("MinFall", Codec.DOUBLE, false),
+                        (o, v) -> o.minFall = v, o -> o.minFall, (o, p) -> o.minFall = p.minFall)
+                .documentation("For a hit of the game's Fall cause: only one from a fall of at least this many "
+                        + "blocks, as the game counted the fall of the player who landed (any other hit, or a fall "
+                        + "the game names no height for, never counts). No least when unauthored.").add()
+                .appendInherited(new KeyedCodec<>("MaxFall", Codec.DOUBLE, false),
+                        (o, v) -> o.maxFall = v, o -> o.maxFall, (o, p) -> o.maxFall = p.maxFall)
+                .documentation("For a hit of the game's Fall cause: only one from a fall of at most this many "
+                        + "blocks, read as MinFall reads it. No most when unauthored.").add()
                 .build();
 
         public Hit() {
@@ -280,9 +329,37 @@ public final class ConditionalStatAsset implements JsonAssetWithMap<String, Defa
         /** Does it ask nothing at all? */
         public boolean isEmpty() {
             return firstHit == null && notTargeted == null && minDistance == null && maxDistance == null
-                    && minHeightAbove == null && (classes == null || classes.length == 0) && projectile == null
-                    && overTime == null && onSelf == null && headshot == null;
+                    && minHeightAbove == null && (classes == null || classes.length == 0) && projectile == null && projectiles().isEmpty()
+                    && overTime == null && onSelf == null && headshot == null && weakSpot == null
+                    && laterTarget == null && crit == null && causes().isEmpty() && minFall == null && maxFall == null;
         }
+
+        /**
+         * Does it ask only what a hit with no attacker can answer (its cause, its fall's height, whether it is a
+         * damage-over-time tick or a projectile's), so a fall or a burn may meet it?
+         */
+        public boolean asksNoAttacker() {
+            return firstHit == null && notTargeted == null && minDistance == null && maxDistance == null
+                    && minHeightAbove == null && (classes == null || classes.length == 0) && onSelf == null
+                    && headshot == null && weakSpot == null && laterTarget == null;
+        }
+
+        /** The cause ids as written, trimmed, blanks dropped. */
+        @Nonnull
+        public List<String> causes() {
+            List<String> out = new ArrayList<>();
+            if (causes != null) {
+                for (String cause : causes) {
+                    if (cause != null && !cause.isBlank() && !out.contains(cause.trim())) {
+                        out.add(cause.trim());
+                    }
+                }
+            }
+            return out;
+        }
+
+        @Nullable public Double minFall() { return finite(minFall); }
+        @Nullable public Double maxFall() { return finite(maxFall); }
 
         @Nullable public Boolean firstHit() { return firstHit; }
         @Nullable public Boolean notTargeted() { return notTargeted; }
@@ -290,9 +367,26 @@ public final class ConditionalStatAsset implements JsonAssetWithMap<String, Defa
         @Nullable public Double maxDistance() { return finite(maxDistance); }
         @Nullable public Double minHeightAbove() { return finite(minHeightAbove); }
         @Nullable public Boolean projectile() { return projectile; }
+
+        /** The projectile asset ids (or end-starred patterns) as written, trimmed, blanks dropped. */
+        @Nonnull
+        public List<String> projectiles() {
+            List<String> out = new ArrayList<>();
+            if (projectiles != null) {
+                for (String id : projectiles) {
+                    if (id != null && !id.isBlank() && !out.contains(id.trim())) {
+                        out.add(id.trim());
+                    }
+                }
+            }
+            return out;
+        }
         @Nullable public Boolean overTime() { return overTime; }
         @Nullable public Boolean onSelf() { return onSelf; }
         @Nullable public Boolean headshot() { return headshot; }
+        @Nullable public Boolean weakSpot() { return weakSpot; }
+        @Nullable public Boolean laterTarget() { return laterTarget; }
+        @Nullable public Boolean crit() { return crit; }
 
         /** The classes as written, lower-cased, blanks dropped. */
         @Nonnull

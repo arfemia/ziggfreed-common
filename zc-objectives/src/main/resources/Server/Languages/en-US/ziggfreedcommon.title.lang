@@ -16,6 +16,11 @@ factor.title_shown = a title shown beside your name
 unlocked = Title unlocked: {0}
 unlocked_hint = Choose the title you show in Settings, under Title.
 
+# The title each prestige rank of a track pays (PrestigeTitles): {0} is the track's name and {1} the rank as a
+# numeral, such as III.
+prestige.name = {0} Prestige {1}
+prestige.flavor = Prestiged {0} to rank {1}.
+
 # The title picker (/zigtitle open). In preview, {0} is the player's name as menus show it, title
 # included; in shown, {0} is the title's name. subtitle_chat stands in for subtitle on a server that
 # shows titles in chat too.
@@ -55,3 +60,28 @@ picker.collect = Collect it from "{0}"
 picker.none_yet = No titles yet. Here is where each one comes from:
 picker.none_on_server = This server has no titles to earn.
 picker.secret_only = Some titles stay secret until you earn them.
+
+form.titles.title = Titles
+form.titles.desc = Switch a title off, keep it secret until earned, and set where it sorts in the picker.
+form.titles.heading.chat = Chat
+form.titles.chat = Show titles in chat
+form.titles.chat.hint = On puts a player's shown title beside their name in chat. Off leaves chat as it is. Reset gives back the server's own value.
+form.titles.heading.autoshow = New titles
+form.titles.autoshow = Show a new title by itself
+form.titles.autoshow.hint = On shows a title a player earns at once, while they show no title and never chose to show none. Off leaves the choice to them. Reset gives back the server's own value.
+form.titles.heading.title = This title
+form.titles.enabled = Title is on offer
+form.titles.enabled.hint = Off hides the title from the picker and every list without taking it from anybody who earned it. Reset gives back the pack's own value.
+form.titles.hidden = Keep it secret until earned
+form.titles.hidden.hint = On keeps the title off the Not earned yet list and out of the count until a player earns it. Reset gives back the pack's own value.
+form.titles.order = Place in the picker
+form.titles.order.hint = A lower number sorts first. Titles with the same number sort by name. Leave gaps (10, 20, 30) so a new title can slot between. Reset gives back the pack's own value.
+# The picker's marks, above the titles: a mark is a short sign shown after your name, one at a time. In
+# marks_count, {0} is how many marks the player holds and {1} how many they can see in all. In mark_shown and
+# mark_locked, {0} is the mark's name.
+picker.marks_count = Marks ({0, number} of {1, number})
+picker.marks_note = Shown after your name, above your head and in menus.
+picker.marks_none = No marks yet. A mark shows after your name, above your head.
+picker.mark_shown = Now showing the mark {0}.
+picker.mark_cleared = No mark is shown now.
+picker.mark_locked = You cannot show {0} right now.

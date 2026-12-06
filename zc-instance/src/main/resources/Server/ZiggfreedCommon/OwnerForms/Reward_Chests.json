@@ -1,0 +1,64 @@
+{
+  "$Comment": "The in-game screen for the reward chests, on the owner menu (/zigadmin): one row per chest file (the boss chest, the neutral reward chest, a pack's own), each opening how it looks, who may open it, what it holds, its banner, its words and when it goes, every setting saved straight into mods/ziggfreedcommon/reward-chests.json under that chest's id, beside the value it has without your file. A change reaches the next chest that goes up; one already standing keeps what it was made with. Add makes a chest of your own by a new id. A diminishing list is numbers between commas (1, 0.5). Every word is a key of ziggfreedcommon.claims.admin.lang. Retune this screen (its place on the menu, a bound) in mods/ziggfreedcommon/owner-forms.json under the id Reward_Chests.",
+  "Title": "ziggfreedcommon.claims.admin.form.chests.title",
+  "Description": "ziggfreedcommon.claims.admin.form.chests.desc",
+  "Icon": "Furniture_Dungeon_Chest_Epic",
+  "Section": "ziggfreedcommon",
+  "Order": 34,
+  "File": "ziggfreedcommon/reward-chests.json",
+  "Entries": { "Add": true, "Remove": true },
+  "Sections": [
+    {
+      "Heading": "ziggfreedcommon.claims.admin.form.chests.heading.look",
+      "Fields": [
+        { "Path": "Look.Prop", "Kind": "Text", "Label": "ziggfreedcommon.claims.admin.form.chests.prop", "Hint": "ziggfreedcommon.claims.admin.form.chests.prop.hint" },
+        { "Path": "Look.HintKey", "Kind": "Text", "Label": "ziggfreedcommon.claims.admin.form.chests.hintkey", "Hint": "ziggfreedcommon.claims.admin.form.chests.hintkey.hint" },
+        { "Path": "Open.Credited", "Kind": "Switch", "Label": "ziggfreedcommon.claims.admin.form.chests.credited", "Hint": "ziggfreedcommon.claims.admin.form.chests.credited.hint" }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.claims.admin.form.chests.heading.contents",
+      "Note": "ziggfreedcommon.claims.admin.form.chests.contents.note",
+      "Fields": [
+        { "Path": "Contents.Lootable", "Kind": "Text", "Label": "ziggfreedcommon.claims.admin.form.chests.lootable", "Hint": "ziggfreedcommon.claims.admin.form.chests.lootable.hint" },
+        { "Path": "Contents.DiminishSteps", "Kind": "List", "Label": "ziggfreedcommon.claims.admin.form.chests.steps", "Hint": "ziggfreedcommon.claims.admin.form.chests.steps.hint" },
+        { "Path": "Contents.DiminishWindow", "Kind": "Text", "Label": "ziggfreedcommon.claims.admin.form.chests.window", "Hint": "ziggfreedcommon.claims.admin.form.chests.window.hint" },
+        { "Path": "Contents.PerDifficulty", "Kind": "Switch", "Label": "ziggfreedcommon.claims.admin.form.chests.perdifficulty", "Hint": "ziggfreedcommon.claims.admin.form.chests.perdifficulty.hint" },
+        { "Path": "Contents.OncePerRun", "Kind": "Switch", "Label": "ziggfreedcommon.claims.admin.form.chests.oncerun", "Hint": "ziggfreedcommon.claims.admin.form.chests.oncerun.hint" },
+        { "Path": "Contents.TitleKey", "Kind": "Text", "Label": "ziggfreedcommon.claims.admin.form.chests.titlekey", "Hint": "ziggfreedcommon.claims.admin.form.chests.titlekey.hint" }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.claims.admin.form.chests.heading.opener",
+      "Note": "ziggfreedcommon.claims.admin.form.chests.opener.note",
+      "Fields": [
+        { "Path": "Opener.DiminishSteps", "Kind": "List", "Label": "ziggfreedcommon.claims.admin.form.chests.opensteps", "Hint": "ziggfreedcommon.claims.admin.form.chests.opensteps.hint" },
+        { "Path": "Opener.DiminishWindow", "Kind": "Text", "Label": "ziggfreedcommon.claims.admin.form.chests.openwindow", "Hint": "ziggfreedcommon.claims.admin.form.chests.openwindow.hint" },
+        { "Path": "Opener.PerDifficulty", "Kind": "Switch", "Label": "ziggfreedcommon.claims.admin.form.chests.openperdifficulty", "Hint": "ziggfreedcommon.claims.admin.form.chests.openperdifficulty.hint" },
+        { "Path": "Opener.OncePerRun", "Kind": "Switch", "Label": "ziggfreedcommon.claims.admin.form.chests.openoncerun", "Hint": "ziggfreedcommon.claims.admin.form.chests.openoncerun.hint" }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.claims.admin.form.chests.heading.banner",
+      "Fields": [
+        { "Path": "Banner.TitleKey", "Kind": "Text", "Label": "ziggfreedcommon.claims.admin.form.chests.bannertitle", "Hint": "ziggfreedcommon.claims.admin.form.chests.bannertitle.hint" },
+        { "Path": "Banner.SubtitleKey", "Kind": "Text", "Label": "ziggfreedcommon.claims.admin.form.chests.bannersub", "Hint": "ziggfreedcommon.claims.admin.form.chests.bannersub.hint" },
+        { "Path": "Banner.Major", "Kind": "Switch", "Label": "ziggfreedcommon.claims.admin.form.chests.bannermajor", "Hint": "ziggfreedcommon.claims.admin.form.chests.bannermajor.hint" }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.claims.admin.form.chests.heading.text",
+      "Fields": [
+        { "Path": "Text.LeadKey", "Kind": "Text", "Label": "ziggfreedcommon.claims.admin.form.chests.lead", "Hint": "ziggfreedcommon.claims.admin.form.chests.lead.hint" },
+        { "Path": "Text.NoticeKey", "Kind": "Text", "Label": "ziggfreedcommon.claims.admin.form.chests.notice", "Hint": "ziggfreedcommon.claims.admin.form.chests.notice.hint" }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.claims.admin.form.chests.heading.despawn",
+      "Fields": [
+        { "Path": "Despawn.Lifetime", "Kind": "Whole", "Label": "ziggfreedcommon.claims.admin.form.chests.lifetime", "Hint": "ziggfreedcommon.claims.admin.form.chests.lifetime.hint", "Min": 1, "Max": 86400 },
+        { "Path": "Despawn.WhenEmptied", "Kind": "Switch", "Label": "ziggfreedcommon.claims.admin.form.chests.emptied", "Hint": "ziggfreedcommon.claims.admin.form.chests.emptied.hint" }
+      ]
+    }
+  ]
+}

@@ -9,10 +9,14 @@ import java.util.Map;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import com.hypixel.hytale.server.core.Message;
+import com.ziggfreed.common.i18n.Msg;
 import com.ziggfreed.common.npc.NpcIdentities;
+import com.ziggfreed.common.npc.NpcNames;
 import com.ziggfreed.common.npc.placement.asset.NpcPlacementAsset;
 import com.ziggfreed.common.npc.placement.asset.NpcPlacementConfig;
 import com.ziggfreed.common.npc.placement.asset.NpcPlacementOverrides;
+import com.ziggfreed.common.npc.placement.registry.PlacementFactorRegistry;
 import com.ziggfreed.common.track.TrackDef;
 import com.ziggfreed.common.track.TrackService;
 import com.ziggfreed.common.util.SafeLog;
@@ -20,9 +24,14 @@ import com.ziggfreed.common.util.SafeLog;
 /**
  * The one read of which placements are trainers (R608): a trainer is an NPC placement carrying a {@code Trainer}
  * block, loaded and switched on (its own {@code Enabled} and the owner's switch in
- * {@code mods/ziggfreedcommon/npc-placements.json}). Its season and {@code Requires} are where it stands, not
- * whether it teaches, so a trainer standing only in winter keeps its picks at its page all year. What this answers
- * is also zc-track's {@code PickTrainers} seam: a pick whose named trainers none teach is learned on its track's page.
+ * {@code mods/ziggfreedcommon/npc-placements.json}), whose {@code Requires} does not refuse it on this server. Its
+ * season and its world are where it stands, not whether it teaches, so a trainer standing only in winter keeps its
+ * picks at its page all year; but a {@code Requires} that refuses it whoever asks and wherever (a feature switched off,
+ * a stand-in's {@code Max: 0} on a hub district that stands, read through
+ * {@link PlacementFactorRegistry#refusesOnServer}) keeps it from teaching, so its picks go to the other trainers their
+ * {@code Where} names, else to their track's page. A condition that needs a world or a subject to answer never counts
+ * against it. What this answers is also zc-track's {@code PickTrainers} seam: a pick whose named trainers none teach is
+ * learned on its track's page.
  */
 public final class Trainers {
 
@@ -62,7 +71,20 @@ public final class Trainers {
         if (placement == null || !placement.isTrainer() || !placement.isEnabled()) {
             return null;
         }
-        return NpcPlacementOverrides.getInstance().isEnabled(placement.getId()) ? placement : null;
+        if (!NpcPlacementOverrides.getInstance().isEnabled(placement.getId())) {
+            return null;
+        }
+        return refused(placement) ? null : placement;
+    }
+
+    /**
+     * Whether {@code placement}'s own {@code Requires} keeps it from teaching on this server now
+     * ({@link PlacementFactorRegistry#refusesOnServer}): the trainers' audit's {@code TRAINER_GATED} line and
+     * {@link #teaches} read it alike.
+     */
+    static boolean refused(@Nonnull NpcPlacementAsset placement) {
+        String id = placement.getId();
+        return PlacementFactorRegistry.refusesOnServer(placement.getRequires(), id == null ? "" : id);
     }
 
     /**
@@ -117,6 +139,25 @@ public final class Trainers {
             }
         }
         return List.copyOf(out.values());
+    }
+
+    /**
+     * What the trainer at {@code placementId} is called: its role's nameplate, else its character's; null when neither
+     * reads. The trainer page's title and zc-track's {@code PickTrainers} naming seam (a track's page saying where a pick
+     * is learned) read it alike.
+     */
+    @Nullable
+    public static Message nameOf(@Nonnull String placementId) {
+        try {
+            String key = NpcNames.nameKeyOfPlacement(placementId);
+            if (key != null) {
+                return Msg.key(key);
+            }
+            return NpcNames.nameFor(npcOf(placementId));
+        } catch (Throwable t) {
+            SafeLog.fine("[trainer] a trainer's name could not be read: " + t.getMessage());
+            return null;
+        }
     }
 
     /** The character standing at {@code placementId}: its {@code Identity.NpcId}, else its role; null for neither. */

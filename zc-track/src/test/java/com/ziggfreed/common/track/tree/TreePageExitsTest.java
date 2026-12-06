@@ -24,24 +24,59 @@ import com.ziggfreed.common.ui.kit.ActionSlot;
  * buttons do their part and then repaint, a step that throws still repaints, the close button closes, anything else
  * and an event nobody can be read for get an empty update, and a repaint that throws falls back to one. A client whose
  * event goes unanswered stays locked. And the picks made on the page stop being undoable when it goes, by any way but
- * its own repaint.
+ * its own repaint or a hop to another page of the same window ({@link PickWindow}, kept by {@link PickPage}).
  */
 class TreePageExitsTest {
 
     /** Every way the page can answer, counted, and every step it took. */
-    static final class Recorder implements TreeActions.Host<Object> {
+    static class Recorder implements TreeActions.Host<Object> {
 
         @Nullable Object player = new Object();
         boolean lookupThrows;
         boolean stepThrows;
         boolean reopenThrows;
+        boolean leaveOpens;
+        boolean leaveThrows;
         int reopens;
         int closes;
         int answers;
+        int leaves;
         final List<String> steps = new ArrayList<>();
 
         int exits() {
-            return reopens + closes + answers;
+            return reopens + closes + answers + leaves;
+        }
+
+        @Override
+        public void road(@Nonnull Object who, @Nonnull String row) {
+            step("road " + row);
+        }
+
+        @Override
+        public void decade(@Nonnull Object who, @Nonnull String decade) {
+            step("decade " + decade);
+        }
+
+        @Override
+        public void respec(@Nonnull Object who) {
+            step("respec");
+        }
+
+        @Override
+        public void tool(@Nonnull Object who, @Nonnull String tool) {
+            step("tool " + tool);
+        }
+
+        @Override
+        public boolean leave(@Nonnull Object who, @Nonnull String action, @Nullable String tab) {
+            if (leaveThrows) {
+                throw new IllegalStateException("leave boom");
+            }
+            steps.add("leave " + action + (tab == null ? "" : " " + tab));
+            if (leaveOpens) {
+                leaves++;
+            }
+            return leaveOpens;
         }
 
         @Nullable
@@ -118,6 +153,79 @@ class TreePageExitsTest {
         }
     }
 
+    /**
+     * A track page's own steps (a road row's press, a decade folded, the respec) each act and then answer once; a road
+     * row or a decade naming nothing does nothing and still answers.
+     */
+    @Test
+    void aTrackPagesStepsActThenAnswerOnce() {
+        assertEquals(List.of("road unlock:swords:at_50:50"),
+                run(new Recorder(), TreeActions.ROAD, null, " unlock:swords:at_50:50 ").steps);
+        assertEquals(List.of("decade 3"), run(new Recorder(), TreeActions.DECADE, null, "3").steps);
+        assertEquals(List.of("respec"), run(new Recorder(), TreeActions.RESPEC, null, null).steps);
+        assertEquals(List.of("tool planmode"), run(new Recorder(), TreeActions.TOOL, " planmode ", null).steps);
+        Recorder toolNamingNothing = run(new Recorder(), TreeActions.TOOL, " ", null);
+        assertEquals(List.of(), toolNamingNothing.steps, "a tool naming none does nothing");
+        assertEquals(1, toolNamingNothing.exits(), "and still answers once");
+        for (String action : List.of(TreeActions.ROAD, TreeActions.DECADE, TreeActions.RESPEC, TreeActions.TOOL)) {
+            Recorder page = run(new Recorder(), action, null, "row");
+            assertEquals(1, page.reopens, action);
+            assertEquals(1, page.exits(), action);
+            Recorder empty = run(new Recorder(), action, null, " ");
+            assertEquals(1, empty.exits(), action + " naming nothing still answers once");
+        }
+    }
+
+    /**
+     * A step answered in place (a partial update on the Talent tree) is one answer, never a repaint as well; a page that
+     * cannot update in place repaints instead, once.
+     */
+    @Test
+    void aStepAnsweredInPlaceIsTheOneAnswer() {
+        final int[] updates = {0};
+        Recorder inPlace = new Recorder() {
+            @Override
+            public void refresh(@Nonnull Object who) {
+                updates[0]++;
+            }
+        };
+        run(inPlace, TreeActions.SELECT, null, "node");
+        assertEquals(1, updates[0]);
+        assertEquals(0, inPlace.reopens, "updated in place, never repainted too");
+        Recorder fallsBack = run(new Recorder(), TreeActions.PRIMARY, null, null);
+        assertEquals(1, fallsBack.reopens, "a page that cannot update in place repaints, once");
+    }
+
+    /**
+     * The way back and a consumer's button leave for another screen: that screen is the answer; when nothing took the
+     * screen, or the leave threw, the page repaints, once.
+     */
+    @Test
+    void theWayBackAndAConsumersButtonLeaveOrRepaintOnce() {
+        for (String action : List.of(TreeActions.BACK, TreeActions.BUTTON, TreeActions.OPEN)) {
+            Recorder opens = new Recorder();
+            opens.leaveOpens = true;
+            run(opens, action, " stat_sources ", null);
+            assertEquals(1, opens.leaves, action);
+            assertEquals(0, opens.reopens, action + ": the screen it opened is the answer");
+            assertEquals(1, opens.exits(), action);
+
+            Recorder declined = run(new Recorder(), action, "stat_sources", null);
+            assertEquals(1, declined.reopens, action + ": nothing took the screen, so the page repaints");
+            assertEquals(1, declined.exits(), action);
+
+            Recorder throwing = new Recorder();
+            throwing.leaveThrows = true;
+            run(throwing, action, null, null);
+            assertEquals(1, throwing.reopens, action + ": a leave that threw repaints");
+            assertEquals(1, throwing.exits(), action);
+        }
+        Recorder named = new Recorder();
+        named.leaveOpens = true;
+        run(named, TreeActions.BUTTON, " stat_sources ", null);
+        assertEquals(List.of("leave button stat_sources"), named.steps, "the button's id, trimmed");
+    }
+
     @Test
     void aTabOrARowNamingNothingStillRepaintsOnce() {
         for (String[] click : new String[][] {{TreeActions.TAB, null, null}, {TreeActions.TAB, " ", null},
@@ -186,14 +294,24 @@ class TreePageExitsTest {
         assertEquals(List.of(), throwing.steps);
     }
 
+    /**
+     * The window the picks made on a track's pages stay undoable in: the engine runs a page's own repaint, and a hop to
+     * another page of the same window, as a dismiss of the page they replace, and neither ends it; any other dismiss
+     * (a close, the client's own, another page opened over it) does; a repaint or a hop that throws leaves the next
+     * dismiss ending it.
+     */
     @Test
-    void theUndoWindowClosesWithThePageButNeverOnItsOwnRepaint() {
+    void theUndoWindowEndsWhenThePlayerLeavesButNeverOnARepaintOrAHop() {
         AtomicInteger closed = new AtomicInteger();
-        TreeActions.Window window = new TreeActions.Window(closed::incrementAndGet);
+        PickWindow window = new PickWindow(closed::incrementAndGet);
 
-        // The engine dismisses the page before it builds it again, inside the page's own repaint.
         window.reopen(window::dismissed);
         assertEquals(0, closed.get(), "a repaint keeps the picks undoable");
+
+        // The Road hops to the Talent tree, which hops to the Choose screen: each hop dismisses the page it replaces.
+        window.hop(window::dismissed);
+        window.hop(() -> window.reopen(window::dismissed));
+        assertEquals(0, closed.get(), "a hop between the window's pages keeps them undoable");
 
         window.dismissed();
         assertEquals(1, closed.get(), "a close, the client's dismiss or another page ends them");
@@ -201,23 +319,56 @@ class TreePageExitsTest {
         assertThrows(IllegalStateException.class, () -> window.reopen(() -> {
             throw new IllegalStateException("reopen boom");
         }));
+        assertThrows(IllegalStateException.class, () -> window.hop(() -> {
+            throw new IllegalStateException("hop boom");
+        }));
         window.dismissed();
-        assertEquals(2, closed.get(), "a repaint that threw leaves the next dismiss closing the window");
+        assertEquals(2, closed.get(), "a repaint or a hop that threw leaves the next dismiss ending the window");
     }
 
+    /**
+     * Every page that makes picks ends its window through the one base, so none forgets: the base's dismiss is final
+     * and goes through the tested window, its repaint and its hop keep it, a new window's end is the server's own undo
+     * close, and the tree page sits on the base, repaints through it and answers through {@link TreeActions#event}.
+     */
     @Test
-    void thePageAnswersAndClosesItsWindowThroughTheTestedDoors() throws IOException {
-        String page = Files.readString(Path.of("src", "main", "java", "com", "ziggfreed", "common", "track", "tree",
-                "TreePage.java"), StandardCharsets.UTF_8);
-        int handler = page.indexOf("public void handleDataEvent(");
-        assertTrue(handler > 0 && page.indexOf("TreeActions.event(", handler) > handler,
-                "handleDataEvent answers through TreeActions.event, the path these tests drive");
-        int dismiss = page.indexOf("public void onDismiss(");
-        assertTrue(dismiss > 0 && page.indexOf("window.dismissed()", dismiss) > dismiss,
-                "a dismiss ends the undo window through the tested Window");
-        int reopen = page.indexOf("public void reopen(");
-        assertTrue(reopen > 0 && page.indexOf("window.reopen(", reopen) > reopen,
-                "the page's own repaint goes through the tested Window, so it keeps the picks undoable");
-        assertTrue(page.contains("PickService.closeUndo("), "the window's close is the server's own undo close");
+    void everyPageThatMakesPicksEndsItsWindowThroughTheBase() throws IOException {
+        Path tree = Path.of("src", "main", "java", "com", "ziggfreed", "common", "track", "tree");
+        String base = Files.readString(tree.resolve("PickPage.java"), StandardCharsets.UTF_8);
+        int dismiss = base.indexOf("public final void onDismiss(");
+        assertTrue(dismiss > 0 && base.indexOf("window.dismissed()", dismiss) > dismiss,
+                "the base's own dismiss, final, ends the window through the tested PickWindow");
+        int repaint = base.indexOf("protected final void repaint(");
+        assertTrue(repaint > 0 && base.indexOf("window.reopen(", repaint) > repaint,
+                "a page's own repaint keeps the window open");
+        int hop = base.indexOf("protected final void hop(");
+        assertTrue(hop > 0 && base.indexOf("window.hop(", hop) > hop, "a hop keeps the window open");
+        assertTrue(Files.readString(tree.resolve("PickWindow.java"), StandardCharsets.UTF_8)
+                .contains("PickService.closeUndo("), "the window's end is the server's own undo close");
+
+        for (String file : List.of("TreePage.java", "TrackChoosePage.java", "TrackComparePage.java")) {
+            String page = Files.readString(tree.resolve(file), StandardCharsets.UTF_8);
+            assertTrue(page.contains("extends PickPage<"), file + " sits on the base");
+            assertTrue(!page.contains("void onDismiss("), file + " leaves its dismiss to the base");
+            int handler = page.indexOf("public void handleDataEvent(");
+            assertTrue(handler > 0 && page.indexOf("TreeActions.event(", handler) > handler,
+                    file + ": handleDataEvent answers through TreeActions.event, the path these tests drive");
+            int reopen = page.indexOf("public void reopen(");
+            assertTrue(reopen > 0 && page.indexOf("repaint(", reopen) > reopen,
+                    file + ": the page's own repaint goes through the base, so it keeps the picks undoable");
+            assertTrue(!page.contains("openCustomPage("),
+                    file + " never opens a page directly: that would end the undo window of its own picks");
+        }
+        // The Choose screen and Compare are pages of the track page's window: each joins it and goes back by a hop.
+        for (String file : List.of("TrackChoosePage.java", "TrackComparePage.java")) {
+            String page = Files.readString(tree.resolve(file), StandardCharsets.UTF_8);
+            assertTrue(page.contains("TreeEventData.CODEC, joining)"), file + " joins the window it was opened from");
+            assertTrue(page.contains("hop(player, ref, store, new TreePage(") && page.contains("window())"),
+                    file + " goes back to the tree by a hop that keeps the window");
+        }
+        String trackPage = Files.readString(tree.resolve("TreePage.java"), StandardCharsets.UTF_8);
+        assertTrue(trackPage.contains("new TrackChoosePage(") && trackPage.contains("new TrackComparePage(")
+                && trackPage.contains("hop(player, ref, store, next)"),
+                "the track page opens the Choose screen and Compare by a hop, in its window");
     }
 }

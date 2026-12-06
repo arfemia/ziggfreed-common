@@ -1,0 +1,5 @@
+{
+  "$Comment": "Names the ziggfreedcommon:in_combat reading for requirement lines: 1 while the player dealt or took a hit within the world's out-of-combat delay (the game's own CombatConfig.OutOfCombatDelay), or for the whole of a duel's bout, else 0. A gate line with Max 0 keeps something out of a fight (a recall home, a rest).",
+  "Factor": "ziggfreedcommon:in_combat",
+  "Text": { "TitleKey": "ziggfreedcommon.progress.factor.in_combat" }
+}

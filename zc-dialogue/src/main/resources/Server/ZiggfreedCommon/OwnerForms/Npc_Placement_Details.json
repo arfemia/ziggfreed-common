@@ -1,0 +1,68 @@
+{
+  "$Comment": "The in-game screen for the detail of each NPC placement, on the owner menu (/zigadmin): one row per placement, each opening how many may stand in a world, how likely each one is, whether it stands once, and whether it comes back after it is lost. A trainer's reach is on Trainer Reach. Saved into mods/ziggfreedcommon/npc-placements.json under the placement's id, beside the value the pack gives it; the NPC Placements screen keeps the on and off switch. Every word is a key of ziggfreedcommon.npc.admin.lang. Retune this screen in mods/ziggfreedcommon/owner-forms.json under the id Npc_Placement_Details.",
+  "Title": "ziggfreedcommon.npc.admin.form.details.title",
+  "Description": "ziggfreedcommon.npc.admin.form.details.desc",
+  "Icon": "Furniture_Crude_Sign",
+  "Section": "ziggfreedcommon",
+  "Order": 28,
+  "File": "ziggfreedcommon/npc-placements.json",
+  "Entries": {},
+  "Sections": [
+    {
+      "Heading": "ziggfreedcommon.npc.admin.form.details.heading.limits",
+      "Fields": [
+        {
+          "Path": "Limits.MaxPerWorld",
+          "Kind": "Whole",
+          "Label": "ziggfreedcommon.npc.admin.form.details.max",
+          "Hint": "ziggfreedcommon.npc.admin.form.details.max.hint",
+          "Min": 0,
+          "Max": 1000
+        },
+        {
+          "Path": "Limits.OncePerWorld",
+          "Kind": "Switch",
+          "Label": "ziggfreedcommon.npc.admin.form.details.once",
+          "Hint": "ziggfreedcommon.npc.admin.form.details.once.hint"
+        },
+        {
+          "Path": "Limits.SpawnChance",
+          "Kind": "Chance",
+          "Label": "ziggfreedcommon.npc.admin.form.details.chance",
+          "Hint": "ziggfreedcommon.npc.admin.form.details.chance.hint"
+        }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.npc.admin.form.details.heading.life",
+      "Fields": [
+        {
+          "Path": "Lifecycle.Respawn",
+          "Kind": "Switch",
+          "Label": "ziggfreedcommon.npc.admin.form.details.respawn",
+          "Hint": "ziggfreedcommon.npc.admin.form.details.respawn.hint"
+        },
+        {
+          "Path": "Lifecycle.KeepAlive",
+          "Kind": "Switch",
+          "Label": "ziggfreedcommon.npc.admin.form.details.keepalive",
+          "Hint": "ziggfreedcommon.npc.admin.form.details.keepalive.hint"
+        },
+        {
+          "Path": "Lifecycle.Fortify",
+          "Kind": "Switch",
+          "Label": "ziggfreedcommon.npc.admin.form.details.fortify",
+          "Hint": "ziggfreedcommon.npc.admin.form.details.fortify.hint"
+        },
+        {
+          "Path": "Lifecycle.FortifyHealth",
+          "Kind": "Number",
+          "Label": "ziggfreedcommon.npc.admin.form.details.fortifyhealth",
+          "Hint": "ziggfreedcommon.npc.admin.form.details.fortifyhealth.hint",
+          "Min": 0,
+          "Max": 100000000
+        }
+      ]
+    }
+  ]
+}

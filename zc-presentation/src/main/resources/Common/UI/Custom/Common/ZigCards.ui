@@ -1,11 +1,13 @@
 $C = "../Common.ui";
 $ZT = "ZigType.ui";
+$ZK = "ZigTokens.ui";
+$ZX = "ZigText.ui";
 
 // ziggfreed-common's shared CARD shapes, for any page laid out as headed cards (the Settings tab today):
 // a section card, the heading over it, a page's title and description, and a tile that opens another
-// screen. Structure from the family's admin hub; type from the game's own World Event pages
-// (Pages/WorldEvent/WorldEventSectionLabel.ui and WorldEventPanelPage.ui), so a card page reads like a
-// native one. A page imports this file and uses the names:
+// screen. Structure from the family's admin hub; type from the game's Chapter screen through the kit's text
+// styles (Common/ZigText.ui): a card's heading is the head and a page's title the flat gold page title, so a
+// card page reads like the rest of the kit. A page imports this file and uses the names:
 //
 //   $K = "../Common/ZigCards.ui";
 //   Label #Heading { Anchor: (Top: 10, Bottom: 4, Left: 2); Style: $K.@ZigCardHeaderStyle; }
@@ -15,11 +17,15 @@ $ZT = "ZigType.ui";
 // A tile is one Button, so a click anywhere on it opens its screen: an item icon (#TileIcon, an ItemGrid
 // whose one slot Java fills), a title (#TileTitle), one line (#TileSubtitle) and an accent bar
 // (#TileAccent). Those ids and the 210 x 104 size are what every page painting a tile relies on;
-// ZigCardsDocumentTest pins them. All text is set from Java on .TextSpans.
+// ZigCardsDocumentTest pins them. All text is set from Java on .TextSpans. Every colour is a token of
+// Common/ZigTokens.ui.
 
-@ZigCardHeaderStyle = LabelStyle(FontSize: $ZT.@ZigFontSection, RenderBold: true, RenderUppercase: true, TextColor: #9aacbc, HorizontalAlignment: Start);
-@ZigPageTitleStyle = LabelStyle(FontSize: $ZT.@ZigFontSubtitle, RenderBold: true, TextColor: #d6e4ee, VerticalAlignment: Center);
-@ZigPageDescriptionStyle = LabelStyle(FontSize: $ZT.@ZigFontCaption, TextColor: #7f93a6, Wrap: true);
+// A card's heading: the kit's head (the headline face at 15 in capitals) in the heading ink.
+@ZigCardHeaderStyle = LabelStyle(...$ZX.@ZigHeadStyle, TextColor: $ZK.@ZigInkHeading, HorizontalAlignment: Start);
+// A page's title on a card page: the kit's page title (the headline face in capitals, flat gold), on one line that
+// ends in "..." rather than running out of its row.
+@ZigPageTitleStyle = LabelStyle(...$ZX.@ZigTitleStyle, VerticalAlignment: Center, Wrap: true, WrapMaxLines: 1);
+@ZigPageDescriptionStyle = LabelStyle(FontSize: $ZT.@ZigFontCaption, TextColor: $ZK.@ZigInkFaint, Wrap: true);
 
 // One card: the inset panel a section's rows or tiles sit in.
 @ZigSectionCard = Group {
@@ -46,17 +52,17 @@ $ZT = "ZigType.ui";
   EphemeralIconAnchor: (Bottom: 0, Left: 0, Width: 0, Height: 0)
 );
 
-// Flat per-state colours rather than a tinted patch: a PatchStyle tint multiplies and can only darken,
-// and a tile wants to BRIGHTEN under the cursor.
+// The kit's row surfaces in their three states, flat rather than a tinted patch (a PatchStyle tint multiplies and
+// can only darken): the Chapter's panel at rest, bluer under the cursor, darker pressed.
 @ZigTileBtnStyle = ButtonStyle(
-  Default: (Background: #1b2430),
-  Hovered: (Background: #27333f),
-  Pressed: (Background: #141c26),
+  Default: (Background: $ZK.@ZigSurfaceRow),
+  Hovered: (Background: $ZK.@ZigSurfaceRowHover),
+  Pressed: (Background: $ZK.@ZigSurfaceRowPressed),
   Sounds: $C.@ButtonSounds
 );
 
-@ZigTileTitleStyle = LabelStyle(FontSize: $ZT.@ZigFontBody, TextColor: #d6e4ee, RenderBold: true, VerticalAlignment: Center, Wrap: true);
-@ZigTileSubtitleStyle = LabelStyle(FontSize: $ZT.@ZigFontCaption, TextColor: #7f93a6, VerticalAlignment: Start, Wrap: true);
+@ZigTileTitleStyle = LabelStyle(FontSize: $ZT.@ZigFontBody, TextColor: $ZK.@ZigInkStrong, RenderBold: true, VerticalAlignment: Center, Wrap: true);
+@ZigTileSubtitleStyle = LabelStyle(FontSize: $ZT.@ZigFontCaption, TextColor: $ZK.@ZigInkFaint, VerticalAlignment: Start, Wrap: true);
 
 // One tile: drop one in as  $K.@ZigTile #OpenFooBtn {}  and fill it from Java by id.
 @ZigTile = Button {
@@ -95,6 +101,6 @@ $ZT = "ZigType.ui";
 
   Group #TileAccent {
     Anchor: (Height: 3, Left: 0, Right: 0);
-    Background: #4aff7f;
+    Background: $ZK.@ZigAccent;
   }
 };

@@ -74,6 +74,16 @@ class WeakSpotsTest {
         assertEquals(WeakSpotWindows.NONE, WeakSpotWindows.kindOf(Map.of("Other", new String[0]), false));
     }
 
+    @Test
+    void theUnawareTagMarksAnAttackersEffect_andOpensNoWindowOnItsWearer() {
+        byte unaware = WeakSpotWindows.kindOf(Map.of(WeakSpots.TAG_UNAWARE, new String[] {"Self"}), false);
+        assertEquals(WeakSpotWindows.UNAWARE, unaware);
+        assertEquals(WeakSpotWindows.NONE, (byte) (unaware & WeakSpotWindows.WINDOW_BITS),
+                "worn by the attacker, it opens no window on whoever wears it");
+        assertEquals((byte) (WeakSpotWindows.NEXT | WeakSpotWindows.UNAWARE), WeakSpotWindows.kindOf(
+                Map.of(WeakSpots.TAG_UNAWARE, new String[0], WeakSpots.TAG_NEXT, new String[0]), false));
+    }
+
     private static String read(String path) throws IOException {
         try (InputStream in = WeakSpotsTest.class.getResourceAsStream(path)) {
             assertNotNull(in, "missing classpath resource " + path);

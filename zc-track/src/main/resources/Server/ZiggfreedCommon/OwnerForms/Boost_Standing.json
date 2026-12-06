@@ -1,0 +1,39 @@
+{
+  "$Comment": "The in-game screen for the standing boosts (those with Standing true), on the owner menu (/zigadmin): one row per boost, each opening its switch and its percent, every setting saved straight into mods/ziggfreedcommon/boosts.json under that boost's id, beside the value it has without your file. A standing boost lifts every player all the time with nothing to start, so it has no length or stacking. With no standing boost on the server the screen does not show. What a boost lifts stays in the files. Every word is a key of ziggfreedcommon.boost.lang. Retune this screen (its place on the menu, a bound) in mods/ziggfreedcommon/owner-forms.json under the id Boost_Standing.",
+  "Title": "ziggfreedcommon.boost.form.standing.title",
+  "Description": "ziggfreedcommon.boost.form.standing.desc",
+  "Icon": "Potion_Empty",
+  "Section": "ziggfreedcommon",
+  "Order": 56,
+  "File": "ziggfreedcommon/boosts.json",
+  "Entries": {
+    "Having": "Standing",
+    "Name": "Text.TitleKey",
+    "Remove": true
+  },
+  "Sections": [
+    {
+      "Fields": [
+        {
+          "Path": "Enabled",
+          "Kind": "Switch",
+          "Label": "ziggfreedcommon.boost.form.standing.enabled",
+          "Hint": "ziggfreedcommon.boost.form.standing.enabled.hint"
+        }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.boost.form.templates.heading.gives",
+      "Fields": [
+        {
+          "Path": "Percent",
+          "Kind": "Number",
+          "Label": "ziggfreedcommon.boost.form.standing.percent",
+          "Hint": "ziggfreedcommon.boost.form.standing.percent.hint",
+          "Min": 0,
+          "Max": 10000
+        }
+      ]
+    }
+  ]
+}

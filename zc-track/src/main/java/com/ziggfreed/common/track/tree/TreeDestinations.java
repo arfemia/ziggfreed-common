@@ -40,28 +40,41 @@ public final class TreeDestinations {
         Destinations.register(OWNER, DestinationType.of(TYPE, Tree.class, Tree.CODEC, TreeDestinations::open));
     }
 
-    /** The destination that opens {@code trackId}'s tree. */
+    /** The destination that opens {@code trackId}'s page on its own view. */
     @Nonnull
     public static Tree of(@Nonnull String trackId) {
+        return of(trackId, null);
+    }
+
+    /** The destination that opens {@code trackId}'s page on {@code view} (null: its own). */
+    @Nonnull
+    public static Tree of(@Nonnull String trackId, @Nullable TreePages.View view) {
         Tree tree = new Tree();
         tree.track = trackId;
+        tree.view = view == null ? null : view == TreePages.View.TREE ? "Tree" : "Road";
         return tree;
     }
 
     private static boolean open(@Nonnull Tree destination, @Nonnull DestinationContext ctx) {
-        return TreePages.open(destination.track(), ctx.store(), ctx.playerReference(), ctx.player());
+        return TreePages.open(destination.track(), destination.view(), null, ctx.store(), ctx.playerReference(),
+                ctx.player());
     }
 
-    /** Open a track's tree. */
+    /** Open a track's page. */
     public static final class Tree extends Destination {
 
         @Nullable protected String track;
+        @Nullable protected String view;
 
         public static final BuilderCodec<Tree> CODEC = BuilderCodec.builder(Tree.class, Tree::new)
                 .append(new KeyedCodec<>("Track", Codec.STRING, false), (d, v) -> d.track = v, d -> d.track)
                 .metadata(EditorSchema.assetRef(TrackAsset.class))
-                .documentation("The track whose tree to open, by id. A track with no tree opens nothing and says "
-                        + "so.").add()
+                .documentation("The track whose page to open, by id. A track with nothing to show opens nothing and "
+                        + "says so.").add()
+                .append(new KeyedCodec<>("View", Codec.STRING, false), (d, v) -> d.view = v, d -> d.view)
+                .documentation("Which view to open on: Road (every level and what it paid) or Tree (the talent "
+                        + "tree). Leave it out to open on the Road, or on the tree while points wait to be spent.")
+                .add()
                 .build();
 
         public Tree() {
@@ -71,6 +84,17 @@ public final class TreeDestinations {
         @Nullable
         public String track() {
             return track == null || track.isBlank() ? null : track.trim();
+        }
+
+        /** The view named (any case), or null for none or a word that names none. */
+        @Nullable
+        public TreePages.View view() {
+            if (view == null || view.isBlank()) {
+                return null;
+            }
+            String word = view.trim();
+            return word.equalsIgnoreCase("tree") ? TreePages.View.TREE
+                    : word.equalsIgnoreCase("road") ? TreePages.View.ROAD : null;
         }
     }
 }

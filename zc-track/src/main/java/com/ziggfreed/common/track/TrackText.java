@@ -1,15 +1,30 @@
 package com.ziggfreed.common.track;
 
+import java.util.Locale;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Function;
+
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import com.hypixel.hytale.server.core.Message;
+import com.hypixel.hytale.server.core.util.MessageUtil;
+import com.ziggfreed.common.factor.FactorFormula;
 import com.ziggfreed.common.i18n.ContentArgs;
 import com.ziggfreed.common.i18n.ContentKeys;
 import com.ziggfreed.common.i18n.Msg;
 import com.ziggfreed.common.loot.claim.Claim;
+import com.ziggfreed.common.owner.OwnerLifts;
+import com.ziggfreed.common.proc.CounterConfig;
+import com.ziggfreed.common.proc.ProcAsset;
+import com.ziggfreed.common.proc.ProcConfig;
 import com.ziggfreed.common.text.ContentTextAsset;
 import com.ziggfreed.common.track.asset.TrackAsset;
+import com.ziggfreed.common.track.asset.TrackCategoryAsset;
+import com.ziggfreed.common.track.asset.TrackCategoryConfig;
 import com.ziggfreed.common.track.asset.TrackConfig;
 import com.ziggfreed.common.track.curve.CurveTable;
 import com.ziggfreed.common.track.pick.PickOptionAsset;
@@ -18,6 +33,9 @@ import com.ziggfreed.common.track.pick.PickService;
 import com.ziggfreed.common.track.pick.PickService.Status;
 import com.ziggfreed.common.track.pick.TrackPickAsset;
 import com.ziggfreed.common.track.pick.TrackPickConfig;
+import com.ziggfreed.common.track.pick.TrackPickRespecAsset;
+import com.ziggfreed.common.track.stance.StanceText;
+import com.ziggfreed.common.track.stance.Stances;
 
 /**
  * Every word the track module says: its lines are keys in {@code ziggfreedcommon.track.lang}, and a track or a
@@ -30,7 +48,33 @@ public final class TrackText {
     /** The key family every line here resolves under. */
     public static final String PREFIX = "ziggfreedcommon.track.";
 
+    /**
+     * The token a reward leaf of a track's {@code Unlocks} or {@code Prestige.Rewards} writes for the paying track's
+     * name ({@link #plainName}), filled when the row pays, as {@code {Track}} is filled with its id: one row on a
+     * parent track names each track under it in its own words.
+     */
+    public static final String NAME_TOKEN = "{TrackName}";
+
+    /** Each consumer's names for its own tracks ({@link #nameSource}), by owner. */
+    private static final Map<String, Function<String, Message>> NAME_SOURCES = new ConcurrentHashMap<>();
+
+    /** Each consumer's own pick-text words ({@link #argSource}), by the prefix a sentinel starts with. */
+    private static final Map<String, Function<String, Object>> ARG_SOURCES = new ConcurrentHashMap<>();
+
     private TrackText() {
+    }
+
+    /**
+     * A consumer answers its own pick-text sentinels here: an argument an author writes as {@code "<prefix><rest>"}
+     * (for instance {@code "@yourmod:LogKeep:10"}, the prefix {@code "@yourmod:"}) reaches {@code source} with
+     * {@code rest}, and a typed number or a {@code Message} it answers is bound in place of the sentinel, so a line
+     * quoting an owner's setting follows the setting. A null answer leaves the authored text as written. Registering
+     * again under one prefix replaces its source. The prefix starts with {@code @} and is not one this module reads.
+     * Where nothing answers (the consumer's mod is not running), a sentinel ending in {@code :<whole number>} binds
+     * that number, so its line quotes the authored figure.
+     */
+    public static void argSource(@Nonnull String prefix, @Nonnull Function<String, Object> source) {
+        ARG_SOURCES.put(prefix, source);
     }
 
     /** One of this module's lines, its arguments bound as given. */
@@ -57,6 +101,178 @@ public final class TrackText {
     }
 
     /**
+     * A consumer that keeps some tracks' names in its own words (an older file's name, which the track's own file does
+     * not write) answers them here, per owner: {@link #plainName} asks every source first, a null answer passing on to
+     * the track's own {@code Text.TitleKey}. Registering again under one owner replaces its source.
+     */
+    public static void nameSource(@Nonnull String owner, @Nonnull Function<String, Message> source) {
+        NAME_SOURCES.put(owner, source);
+    }
+
+    /**
+     * What the track {@code trackId} is called, as plain text in the server's own language: a consumer's name for it
+     * ({@link #nameSource}), else its {@code Text.TitleKey}, else its id as written. The words a reward leaf's
+     * {@value #NAME_TOKEN} reads when the row pays (a command or a message naming the paying track). Never throws.
+     */
+    @Nonnull
+    public static String plainName(@Nonnull String trackId) {
+        try {
+            Message name = null;
+            for (Function<String, Message> source : NAME_SOURCES.values()) {
+                name = source.apply(trackId);
+                if (name != null) {
+                    break;
+                }
+            }
+            if (name == null) {
+                name = nameOf(trackId);
+            }
+            String text = name == null ? null : MessageUtil.formatMessageToPlainString(name.getFormattedMessage());
+            return text == null || text.isBlank() ? trackId : text;
+        } catch (Throwable t) {
+            return trackId;
+        }
+    }
+
+    /** What the category {@code categoryId} is called: its own {@code TitleKey}, else its id. */
+    @Nonnull
+    public static Message categoryName(@Nonnull String categoryId) {
+        TrackCategoryAsset category = TrackCategoryConfig.getInstance().category(categoryId);
+        String key = category == null ? null : category.getTitleKey();
+        return key == null || key.isBlank() ? Msg.raw(categoryId) : ContentKeys.tr(key);
+    }
+
+    /**
+     * What starts a pick text argument that reads a proc's own number: {@code "@proc:<Proc id>.Seconds"}, its wait, or
+     * {@code "@proc:<Proc id>.<Leaf>"}, the number at that dotted path inside the proc as the resolved file holds it (an
+     * owner's retune included): at the proc's own top level, else inside the first of its {@code Actions} that writes it
+     * ({@code "@proc:Herd.Lead.Radius"}, {@code "@proc:Mark.ApplyEffect.Duration"}), a formula read at its
+     * {@code Base}.
+     */
+    public static final String PROC_SECONDS = "@proc:";
+
+    /**
+     * What starts a pick text argument that reads a counter's own size: {@code "@counter:<Counter id>.Size"}, the
+     * {@code Size.Base} of the resolved counter (an owner's retune included), so a line saying how many it takes
+     * follows the counter and quotes no copied number.
+     */
+    public static final String COUNTER_SIZE = "@counter:";
+
+    /**
+     * A pick text's own words past {@link ContentArgs}: {@code @proc:<Proc id>.Seconds}, the seconds of that proc's
+     * {@code Cooldown} as the resolved file (an owner's retune included) holds them, a typed number; null for a proc
+     * that is none or names no whole wait, so the authored text stays as written. A line saying how often a talent
+     * works reads it from the proc, so a retune on the owner screen changes the line with it; any other number the proc
+     * holds reads the same way, {@code @proc:<Proc id>.<Leaf>} ({@link #procLeaf}). It also answers
+     * {@link #COUNTER_SIZE} and, first, each consumer's {@link #argSource} prefix.
+     */
+    private static final ContentTextAsset.ArgLookup PROC_ARGS = sentinel -> {
+        for (Map.Entry<String, Function<String, Object>> source : ARG_SOURCES.entrySet()) {
+            if (sentinel.startsWith(source.getKey())) {
+                try {
+                    return source.getValue().apply(sentinel.substring(source.getKey().length()));
+                } catch (Throwable t) {
+                    return null;
+                }
+            }
+        }
+        if (sentinel.startsWith(COUNTER_SIZE) && sentinel.endsWith(".Size")) {
+            String counter = sentinel.substring(COUNTER_SIZE.length(), sentinel.length() - ".Size".length()).trim();
+            CounterConfig.Def def = counter.isEmpty() ? null
+                    : CounterConfig.getInstance().live(counter.toLowerCase(Locale.ROOT));
+            FactorFormula size = def == null ? null : def.asset().size();
+            Double base = size == null ? null : size.getBase();
+            if (base == null || base <= 0 || !Double.isFinite(base)) {
+                return null;
+            }
+            return base == Math.rint(base) ? (Object) Long.valueOf(Math.round(base)) : (Object) base;
+        }
+        if (sentinel.startsWith(PROC_SECONDS) && !sentinel.endsWith(".Seconds")) {
+            return procLeaf(sentinel.substring(PROC_SECONDS.length()));
+        }
+        if (!sentinel.startsWith(PROC_SECONDS)) {
+            // A word no consumer answered (its mod is not running): the number it ends in, so the line still reads.
+            int colon = sentinel.lastIndexOf(':');
+            if (colon > 0 && colon < sentinel.length() - 1) {
+                try {
+                    return Long.valueOf(Long.parseLong(sentinel.substring(colon + 1).trim()));
+                } catch (NumberFormatException e) {
+                    return null;
+                }
+            }
+            return null;
+        }
+        String id = sentinel.substring(PROC_SECONDS.length(), sentinel.length() - ".Seconds".length()).trim();
+        ProcAsset proc = id.isEmpty() ? null : ProcConfig.getInstance().resolve(id);
+        ProcAsset.Cooldown cooldown = proc == null ? null : proc.cooldown();
+        FactorFormula seconds = cooldown == null ? null : cooldown.seconds();
+        Double base = seconds == null ? null : seconds.getBase();
+        if (base == null || base <= 0 || !Double.isFinite(base)) {
+            return null;
+        }
+        if (base == Math.rint(base)) {
+            return Long.valueOf((long) base.doubleValue());
+        }
+        return base;
+    };
+
+    /**
+     * {@code word} ({@code <Proc id>.<Leaf>}) as the number at that leaf of the resolved proc, a typed number; null for
+     * a proc that is none or a leaf holding no number, so the authored text stays as written.
+     */
+    @Nullable
+    private static Object procLeaf(@Nonnull String word) {
+        int dot = word.indexOf('.');
+        if (dot <= 0 || dot == word.length() - 1) {
+            return null;
+        }
+        ProcAsset proc = ProcConfig.getInstance().resolve(word.substring(0, dot).trim());
+        Double value = proc == null ? null : leafNumber(OwnerLifts.encoded(proc, ProcAsset.CODEC),
+                word.substring(dot + 1).trim());
+        if (value == null || !Double.isFinite(value)) {
+            return null;
+        }
+        return value == Math.rint(value) ? (Object) Long.valueOf(Math.round(value)) : (Object) value;
+    }
+
+    /**
+     * The number at the dotted {@code path} inside an encoded proc: at its top level, else inside the first of its
+     * {@code Actions} that writes the path; a formula ({@code Base} and its factors) read at its {@code Base}. Null when
+     * none holds a number there. Pure.
+     */
+    @Nullable
+    static Double leafNumber(@Nullable JsonObject proc, @Nonnull String path) {
+        if (proc == null || path.isBlank()) {
+            return null;
+        }
+        Double own = numberOf(OwnerLifts.elementAt(proc, path));
+        if (own != null) {
+            return own;
+        }
+        JsonElement actions = proc.get("Actions");
+        if (actions != null && actions.isJsonArray()) {
+            for (JsonElement action : actions.getAsJsonArray()) {
+                Double found = action.isJsonObject() ? numberOf(OwnerLifts.elementAt(action.getAsJsonObject(), path))
+                        : null;
+                if (found != null) {
+                    return found;
+                }
+            }
+        }
+        return null;
+    }
+
+    /** A number, or a formula's {@code Base}, as a double; null for anything else. */
+    @Nullable
+    private static Double numberOf(@Nullable JsonElement value) {
+        if (value != null && value.isJsonObject()) {
+            value = value.getAsJsonObject().get("Base");
+        }
+        return value != null && value.isJsonPrimitive() && value.getAsJsonPrimitive().isNumber()
+                ? value.getAsDouble() : null;
+    }
+
+    /**
      * What the option or pick {@code id} is called: an option file's {@code Text.TitleKey}, else a pick file's, its
      * slots filled from {@code Text.TextArgs.Title} ({@link ContentArgs}: a family's one key naming each member, a
      * skill's or a foe family's name nested from its own key), else the id as written.
@@ -69,7 +285,7 @@ public final class TrackText {
         String trimmed = id.trim();
         ContentTextAsset text = pickText(trimmed, true);
         String key = text == null ? null : blankToNull(text.getTitleKey());
-        return key != null ? ContentKeys.tr(key, ContentArgs.expand(text.titleArgs(), null)) : Msg.raw(trimmed);
+        return key != null ? ContentKeys.tr(key, ContentArgs.expand(text.titleArgs(), PROC_ARGS)) : Msg.raw(trimmed);
     }
 
     /**
@@ -84,7 +300,7 @@ public final class TrackText {
         }
         ContentTextAsset text = pickText(id.trim(), false);
         String key = text == null ? null : blankToNull(text.getFlavorKey());
-        return key == null ? null : ContentKeys.tr(key, ContentArgs.expand(text.flavorArgs(), null));
+        return key == null ? null : ContentKeys.tr(key, ContentArgs.expand(text.flavorArgs(), PROC_ARGS));
     }
 
     /** The {@code Text} of the option file {@code id} names if it writes the key asked for, else the pick file's. */
@@ -146,6 +362,27 @@ public final class TrackText {
     }
 
     /**
+     * Why a hold or a release of a stance's face was refused ({@code Stances.hold} and {@code release}, or the status
+     * a page reads before it), in the player's words: the stance's own lines ({@code ziggfreedcommon.stance.lang}),
+     * and for a fight, an encounter or a price the very lines a pick's refusal says.
+     */
+    @Nonnull
+    public static Message refusal(@Nonnull Stances.Status status) {
+        return switch (status) {
+            case NOT_OWNED -> StanceText.line("refused.not_owned");
+            case ALREADY_HELD -> StanceText.line("refused.held");
+            case KIND_FULL -> StanceText.line("refused.kind");
+            case NO_SLOT -> StanceText.line("refused.slot");
+            case NOT_HELD -> StanceText.line("refused.not_held");
+            case NOT_HERE -> StanceText.line("refused.here");
+            case IN_COMBAT -> line("refused.combat");
+            case IN_ENCOUNTER -> line("refused.encounter");
+            case CANNOT_PAY -> line("refused.pay");
+            default -> line("refused.other");
+        };
+    }
+
+    /**
      * {@link Status#NODE_TAKEN} for a page that knows which face closed the choice off: the face the player holds
      * ({@code face}) and the track it is held on ({@code track}), so they know what to undo or respec.
      */
@@ -178,6 +415,33 @@ public final class TrackText {
     @Nonnull
     public static Message respecLine(@Nonnull PickService.Result result, @Nonnull Message track) {
         return respecLine(result.status(), result.count(), track);
+    }
+
+    /**
+     * What a player's respec of a kind of pick, the respec called {@code respec}, answered
+     * ({@code PickService.respecKind}): done, with how many picks it cleared; nothing to clear (also what an offer of
+     * it reads before there is anything); else why it was refused ({@link #refusal(Status)}).
+     */
+    @Nonnull
+    public static Message respecKindLine(@Nonnull Status status, int cleared, @Nonnull Message respec) {
+        return switch (status) {
+            case DONE -> line("respec.kind.done", respec, cleared);
+            case NOTHING -> line("respec.kind.nothing", respec);
+            default -> refusal(status);
+        };
+    }
+
+    /** {@link #respecKindLine(Status, int, Message)} straight off a kind respec's result. */
+    @Nonnull
+    public static Message respecKindLine(@Nonnull PickService.Result result, @Nonnull Message respec) {
+        return respecKindLine(result.status(), result.count(), respec);
+    }
+
+    /** What the respec {@code respec} is called: its TitleKey, else its id. */
+    @Nonnull
+    public static Message respecName(@Nonnull TrackPickRespecAsset respec) {
+        String key = respec.titleKey();
+        return key != null ? Msg.key(key) : Msg.raw(respec.getId() == null ? "" : respec.getId());
     }
 
     /** What {@code tier} is called: its {@code Name}, else its id. */

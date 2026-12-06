@@ -1,4 +1,5 @@
 $C = "../Common.ui";
+$ZT = "ZigType.ui";
 $ZK = "ZigTokens.ui";
 $ZX = "ZigText.ui";
 $ZS = "ZigStyles.ui";
@@ -92,7 +93,8 @@ $ZS = "ZigStyles.ui";
   }
 };
 
-// ── @ZigSegment: one choice of a segmented control, 132 x 32; the chosen one swaps to ZigSegmentOnStyle. ──
+// ── @ZigSegment: one choice of a segmented control, 132 x 32: a choice tile, the Memories tile at rest and the gold
+// selected tile once chosen (ZigSegmentStyle, swapped to ZigSegmentOnStyle; Common/ZigStyles.ui). ──
 // #Check marks a choice taken part in (a year); #Dot marks one that is live.
 @ZigSegment = Button {
   @Anchor = ();
@@ -188,6 +190,523 @@ $ZS = "ZigStyles.ui";
     Anchor: (Height: 38);
     Text: "";
     Style: (...$ZX.@ZigCaptionStyle, HorizontalAlignment: End, VerticalAlignment: Start, Wrap: true, WrapMaxLines: 2);
+  }
+};
+
+// ── @ZigPayMark: a pay mark, 66 high, filling its parent's width (com.ziggfreed.common.ui.kit.PayMarkPainter). ──
+// #MarkHead, an optional small-capitals head ("Next clear"); #MarkWord, the mark's word in the headline face, lit gold
+// for a full mark, a lesser ink for less (its colour leaf, which the painter sets); #Pips, four diamonds (the game's
+// own Common/BulletIcon.png, a shaded silver diamond under a Color tint), each tinted lit (@ZigMarkLit) or unlit
+// (@ZigMarkUnlit) by its Background's colour leaf.
+@ZigPayMark = Group {
+  @Anchor = ();
+  LayoutMode: Top;
+  Anchor: (...@Anchor, Height: 66);
+
+  Label #MarkHead {
+    Anchor: (Height: 18);
+    Text: "";
+    Style: (...$ZX.@ZigSmallCapsStyle, HorizontalAlignment: Center);
+  }
+
+  Label #MarkWord {
+    Anchor: (Height: 28, Top: 2);
+    Text: "";
+    Style: (...$ZX.@ZigMarkStyle, HorizontalAlignment: Center);
+  }
+
+  Group #Pips {
+    LayoutMode: Center;
+    Anchor: (Height: 12, Top: 6);
+
+    Group #Pip0 {
+      Anchor: (Width: 12, Height: 12, Right: 6);
+      Background: (TexturePath: "../Common/BulletIcon.png", Color: $ZK.@ZigMarkUnlit);
+    }
+
+    Group #Pip1 {
+      Anchor: (Width: 12, Height: 12, Right: 6);
+      Background: (TexturePath: "../Common/BulletIcon.png", Color: $ZK.@ZigMarkUnlit);
+    }
+
+    Group #Pip2 {
+      Anchor: (Width: 12, Height: 12, Right: 6);
+      Background: (TexturePath: "../Common/BulletIcon.png", Color: $ZK.@ZigMarkUnlit);
+    }
+
+    Group #Pip3 {
+      Anchor: (Width: 12, Height: 12);
+      Background: (TexturePath: "../Common/BulletIcon.png", Color: $ZK.@ZigMarkUnlit);
+    }
+  }
+};
+
+// ── @ZigTreeNode: one talent on a tree board (com.ziggfreed.common.ui.kit.TreeBoardPainter): ONE button, its frame
+// the game's own item slot art for the talent's weight (an AssetImage of the quality's SlotTexture, the art the game
+// draws behind an item), its picture over it. @Face is the frame's side (46 on the board, 26 on Compare's small
+// board, Pages/ZigTreeNode.ui and Pages/ZigTreeNodeSmall.ui); the button is @Edge = @Face + 4, so its own fill, swapped
+// by style (ZigTreeNodeStyle at rest, ZigTreeNodeCanTakeStyle, ZigTreeNodeSelectedStyle), is the 2px edge round the
+// frame. Inside it: #Frame, #Pic (a plain picture slot, #IcoTex), #Faces (an untaken choice's two faces, #Choice0 and
+// #Choice1), #Veil (#VeilLocked or #VeilDim, each a translucent Group laid over the picture, since an image has no
+// opacity), #Lock, #CountBack holding #Count ("1/3"), and #Plan holding #PlanNo (its place in the player's plan). Every
+// overlay ships hidden; nothing inside carries a tooltip, so the button keeps every click and its own tooltip shows. ──
+@ZigTreeNode = Button {
+  @Anchor = ();
+  @Edge = 50;
+  @Face = 46;
+  @PicSide = 33;
+  @PicAt = 8;
+  @FaceSide = 19;
+  @FacesLeft = 5;
+  @FacesTop = 16;
+  @LockSide = 14;
+  @LockAt = 18;
+  LayoutMode: Full;
+  Anchor: (...@Anchor, Width: @Edge, Height: @Edge);
+  Style: $ZS.@ZigTreeNodeStyle;
+  TextTooltipStyle: $C.@DefaultTextTooltipStyle;
+
+  AssetImage #Frame {
+    Anchor: (Left: 2, Top: 2, Width: @Face, Height: @Face);
+    FallbackTexturePath: "UI/Custom/Common/Glyphs/Blank.png";
+  }
+
+  Group #Pic {
+    Anchor: (Left: @PicAt, Top: @PicAt, Width: @PicSide, Height: @PicSide);
+
+    AssetImage #IcoTex {
+      Anchor: (Full: 0);
+      Visible: false;
+      FallbackTexturePath: "UI/Custom/Common/Glyphs/Blank.png";
+    }
+  }
+
+  Group #Faces {
+    Anchor: (Left: @FacesLeft, Top: @FacesTop, Width: 40, Height: @FaceSide);
+    LayoutMode: Left;
+    Visible: false;
+
+    Group #Choice0 {
+      Anchor: (Width: @FaceSide, Height: @FaceSide, Right: 2);
+
+      AssetImage #IcoTex {
+        Anchor: (Full: 0);
+        Visible: false;
+        FallbackTexturePath: "UI/Custom/Common/Glyphs/Blank.png";
+      }
+    }
+
+    Group #Choice1 {
+      Anchor: (Width: @FaceSide, Height: @FaceSide);
+
+      AssetImage #IcoTex {
+        Anchor: (Full: 0);
+        Visible: false;
+        FallbackTexturePath: "UI/Custom/Common/Glyphs/Blank.png";
+      }
+    }
+  }
+
+  Group #VeilLocked {
+    Anchor: (Left: 2, Top: 2, Width: @Face, Height: @Face);
+    Background: (Color: $ZK.@ZigVeilLocked);
+    Visible: false;
+  }
+
+  Group #VeilDim {
+    Anchor: (Left: 2, Top: 2, Width: @Face, Height: @Face);
+    Background: (Color: $ZK.@ZigVeilDim);
+    Visible: false;
+  }
+
+  Group #Lock {
+    Anchor: (Left: @LockAt, Top: @LockAt, Width: @LockSide, Height: @LockSide);
+    Background: (TexturePath: "../Common/Glyphs/Lock.png", Color: $ZK.@ZigInkBody);
+    Visible: false;
+  }
+
+  Group #CountBack {
+    Anchor: (Right: 3, Bottom: 3, Width: 34, Height: 16);
+    Background: (Color: $ZK.@ZigSurfaceScrim);
+    Visible: false;
+
+    Label #Count {
+      Anchor: (Full: 0);
+      Text: "";
+      Style: (FontSize: $ZT.@ZigFontCaption, TextColor: $ZK.@ZigInkBody, RenderBold: true, FontName: "Secondary", HorizontalAlignment: Center, VerticalAlignment: Center);
+    }
+  }
+
+  // The plan's box hangs off the node's upper left corner, as the mock draws it: nothing clips it, and a row's band
+  // keeps 3 above the node for it.
+  Group #Plan {
+    Anchor: (Left: -3, Top: -3, Width: 28, Height: 18);
+    Background: (Color: $ZK.@ZigInkCopper);
+    Visible: false;
+
+    Label #PlanNo {
+      Anchor: (Full: 0);
+      Text: "";
+      Style: (FontSize: $ZT.@ZigFontCaption, TextColor: $ZK.@ZigInkDark, RenderBold: true, FontName: "Secondary", HorizontalAlignment: Center, VerticalAlignment: Center);
+    }
+  }
+};
+
+// ── @ZigTreeRow: one row of a tree branch (TreeBoardPainter): the row's gate in its gutter (#Gate, its style swapped
+// for open, next and locked), the row's nodes laid Left in #Nodes, and #GateLine, a 2px line in the branch's colour
+// the painter fills under the last open row (clear on every other row, so every row keeps one height). @Body is the
+// nodes' band (56 on the board, 32 on the small board), so a row is @Body + 2 (58 or 34; the row fixes no height of
+// its own, a Top stack as tall as its two parts); @Gutter the gate's width. ──
+@ZigTreeRow = Group {
+  @Anchor = ();
+  @Body = 56;
+  @Gutter = 30;
+  LayoutMode: Top;
+  Anchor: (...@Anchor);
+
+  Group #RowBody {
+    LayoutMode: Left;
+    Anchor: (Height: @Body);
+
+    Label #Gate {
+      Anchor: (Width: @Gutter, Height: @Body);
+      Text: "";
+      Style: $ZS.@ZigTreeGateStyle;
+    }
+
+    Group #Nodes {
+      FlexWeight: 1;
+      LayoutMode: Left;
+      Anchor: (Height: @Body);
+    }
+  }
+
+  Group #GateLine {
+    Anchor: (Height: 2, Left: @Gutter);
+    Background: (Color: $ZK.@ZigSurfaceClear);
+  }
+};
+
+// ── @ZigTreeColumn: one branch of a tree (TreeBoardPainter): #ColName (the branch's name in the headline face, on
+// .TextSpans, in the branch's colour), #ColPoints (the points spent in it), #ColNext (how far the next row is; the
+// small board hides it), #ColBar (3px in the branch's colour), then #Rows, where the rows are appended. It fills the
+// column its appended root sets (three branches at 280, four at 207, as one whole Anchor the board's painter sets);
+// @Head is the head's height and @Points the points' width. A long name shrinks, never under 13, then ends in "...". ──
+@ZigTreeColumn = Group {
+  @Anchor = ();
+  @Head = 46;
+  @Points = 90;
+  LayoutMode: Top;
+  Anchor: (...@Anchor);
+
+  Group #ColHead {
+    LayoutMode: Top;
+    Anchor: (Height: @Head);
+
+    Group #ColTop {
+      LayoutMode: Left;
+      Anchor: (Height: 20);
+
+      Label #ColName {
+        FlexWeight: 1;
+        Text: "";
+        Style: (...$ZX.@ZigHeadStyle, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: $ZT.@ZigFontCaption, Wrap: true, WrapMaxLines: 1);
+      }
+
+      Label #ColPoints {
+        Anchor: (Width: @Points);
+        Text: "";
+        Style: (...$ZX.@ZigCaptionStyle, HorizontalAlignment: End, Wrap: true, WrapMaxLines: 1);
+      }
+    }
+
+    Label #ColNext {
+      Anchor: (Height: 18);
+      Text: "";
+      Style: (...$ZX.@ZigCaptionStyle, Wrap: true, WrapMaxLines: 1);
+    }
+
+    Group #ColBar {
+      Anchor: (Height: 3, Top: 4);
+      Background: (Color: $ZK.@ZigDivider);
+    }
+  }
+
+  Group #Rows {
+    LayoutMode: Top;
+  }
+};
+
+// ── @ZigTreeBoard: a track's whole tree on one board (TreeBoardPainter): #Basics (the picks in no branch: #BasicsName,
+// the nodes in #BasicsNodes, a caption #BasicsLine) over #Columns, where the branch columns are appended. @Width is the
+// board's (860 on the board, 434 on Compare's small board), @Basics the basics row's least height. #BasicsNodes wraps:
+// the painter sets its width (a whole Anchor) to as many nodes as fit beside the name and a readable caption, so a
+// track with more picks outside its branches than one line holds grows the row by a line, never past the board. ──
+@ZigTreeBoard = Group {
+  @Anchor = ();
+  @Width = 860;
+  @Basics = 58;
+  @BasicsName = 90;
+  LayoutMode: Top;
+  Anchor: (...@Anchor, Width: @Width);
+
+  Group #Basics {
+    LayoutMode: Left;
+    Anchor: (Bottom: 12);
+
+    Label #BasicsName {
+      Anchor: (Width: @BasicsName, Height: @Basics);
+      Text: "";
+      Style: (...$ZX.@ZigHeadStyle, Wrap: true, WrapMaxLines: 1);
+    }
+
+    Group #BasicsNodes {
+      LayoutMode: LeftWrap;
+      Anchor: (Width: 0);
+    }
+
+    Label #BasicsLine {
+      FlexWeight: 1;
+      Anchor: (Height: @Basics, Left: 4);
+      Text: "";
+      Style: (...$ZX.@ZigCaptionStyle, Wrap: true, WrapMaxLines: 1);
+    }
+  }
+
+  Group #Columns {
+    LayoutMode: Left;
+  }
+};
+
+// ── @ZigMedallion: a talent read whole (com.ziggfreed.common.ui.kit.MedallionPainter), 330 x 236: its face (#Edge, the
+// lit gold edge while a rank can be taken; #Frame, the slot art; #Shine, the reward sheen played once on a take; #Pic;
+// #Veil and #Lock while locked; #Check, the game's gold check at its top rank; #Plan holding #PlanNo, its place in the
+// plan), then #Pips (up to five diamonds, its ranks, each tinted lit or unlit), #Name (the display title under the gold
+// mask, one line, shrinking), #Tag (copper small capitals: the branch and row) and #Rank. The face is 112 as drawn; the
+// painter sets it to 96 by whole Anchors (MedallionPainter.FACE_SMALL), every part keeping its place on it. ──
+@ZigMedallion = Group {
+  @Anchor = ();
+  LayoutMode: Full;
+  Anchor: (...@Anchor, Width: 330, Height: 236);
+
+  Group #Edge {
+    Anchor: (Left: 106, Top: 0, Width: 118, Height: 118);
+    Background: (Color: $ZK.@ZigMarkLit);
+    Visible: false;
+  }
+
+  AssetImage #Frame {
+    Anchor: (Left: 109, Top: 3, Width: 112, Height: 112);
+    FallbackTexturePath: "UI/Custom/Common/Glyphs/Blank.png";
+  }
+
+  Sprite #Shine {
+    Anchor: (Left: 109, Top: 3, Width: 112, Height: 112);
+    TexturePath: "../Common/Kit/RewardShine.png";
+    Frame: (Width: 32, Height: 32, PerRow: 6, Count: 30);
+    FramesPerSecond: 20;
+    RepeatCount: 1;
+    KeepLastFrame: true;
+    Visible: false;
+  }
+
+  Group #Pic {
+    Anchor: (Left: 126, Top: 20, Width: 78, Height: 78);
+
+    AssetImage #IcoTex {
+      Anchor: (Full: 0);
+      Visible: false;
+      FallbackTexturePath: "UI/Custom/Common/Glyphs/Blank.png";
+    }
+  }
+
+  Group #Veil {
+    Anchor: (Left: 109, Top: 3, Width: 112, Height: 112);
+    Background: (Color: $ZK.@ZigVeilLocked);
+    Visible: false;
+  }
+
+  Group #Lock {
+    Anchor: (Left: 152, Top: 46, Width: 26, Height: 26);
+    Background: (TexturePath: "../Common/Glyphs/Lock.png", Color: $ZK.@ZigInkBody);
+    Visible: false;
+  }
+
+  Group #Check {
+    Anchor: (Left: 203, Top: 97, Width: 30, Height: 30);
+    Background: "../Common/RunicCheckChecked.png";
+    Visible: false;
+  }
+
+  Group #Plan {
+    Anchor: (Left: 103, Top: 0, Width: 28, Height: 18);
+    Background: (Color: $ZK.@ZigInkCopper);
+    Visible: false;
+
+    Label #PlanNo {
+      Anchor: (Full: 0);
+      Text: "";
+      Style: (FontSize: $ZT.@ZigFontCaption, TextColor: $ZK.@ZigInkDark, RenderBold: true, FontName: "Secondary", HorizontalAlignment: Center, VerticalAlignment: Center);
+    }
+  }
+
+  Group #Pips {
+    Anchor: (Left: 0, Top: 126, Width: 330, Height: 14);
+    LayoutMode: Center;
+
+    Group #Pip0 {
+      Anchor: (Width: 14, Height: 14, Left: 3, Right: 3);
+      Background: (TexturePath: "../Common/BulletIcon.png", Color: $ZK.@ZigMarkUnlit);
+      Visible: false;
+    }
+
+    Group #Pip1 {
+      Anchor: (Width: 14, Height: 14, Left: 3, Right: 3);
+      Background: (TexturePath: "../Common/BulletIcon.png", Color: $ZK.@ZigMarkUnlit);
+      Visible: false;
+    }
+
+    Group #Pip2 {
+      Anchor: (Width: 14, Height: 14, Left: 3, Right: 3);
+      Background: (TexturePath: "../Common/BulletIcon.png", Color: $ZK.@ZigMarkUnlit);
+      Visible: false;
+    }
+
+    Group #Pip3 {
+      Anchor: (Width: 14, Height: 14, Left: 3, Right: 3);
+      Background: (TexturePath: "../Common/BulletIcon.png", Color: $ZK.@ZigMarkUnlit);
+      Visible: false;
+    }
+
+    // Each diamond keeps 3 on both sides, so however many show they stay centred.
+    Group #Pip4 {
+      Anchor: (Width: 14, Height: 14, Left: 3, Right: 3);
+      Background: (TexturePath: "../Common/BulletIcon.png", Color: $ZK.@ZigMarkUnlit);
+      Visible: false;
+    }
+  }
+
+  // The name takes the medallion's whole width (its FlexWeight in a row laid out Left), its words centred, so its
+  // ShrinkTextToFit always has a bound, as the frame's own headline does.
+  Group #NameRow {
+    Anchor: (Left: 0, Top: 146, Width: 330, Height: 40);
+    LayoutMode: Left;
+
+    Label #Name {
+      FlexWeight: 1;
+      Text: "";
+      Style: (...$ZX.@ZigDisplayTitleStyle, HorizontalAlignment: Center);
+      MaskTexturePath: $C.@TextHighlightGradientMask;
+    }
+  }
+
+  Label #Tag {
+    Anchor: (Left: 0, Top: 188, Width: 330, Height: 20);
+    Text: "";
+    Style: (...$ZX.@ZigSmallCapsStyle, TextColor: $ZK.@ZigInkCopper, HorizontalAlignment: Center, Wrap: true, WrapMaxLines: 1);
+  }
+
+  Label #Rank {
+    Anchor: (Left: 0, Top: 210, Width: 330, Height: 20);
+    Text: "";
+    Style: (...$ZX.@ZigSmallCapsStyle, HorizontalAlignment: Center, Wrap: true, WrapMaxLines: 1);
+  }
+};
+
+// ── @ZigStripCell: one cell of a decade strip (com.ziggfreed.common.ui.kit.StripPainter), @Size square (16 in a tile's
+// strip and a road's folded decade, Pages/ZigStripCell.ui; 22 for the large strip, Pages/ZigStripCellLarge.ui): a dark
+// cell holding one mark. Its layers, each placed by an inset so every mark keeps its place at either size: #Edge (a
+// gold or white edge the painter fills, hidden at rest), #Back (the scrim, inset 1 or 2 under an edge, by a whole
+// Anchor), #Wash (the gold wash where something waits), then one mark: #Dot (the kit's Dot glyph, its tint and inset
+// the painter's), #Bullet (the game's diamond, a row opening), #Chest or #ChestOff (the game's Memories chests, a cache
+// waiting or ahead) or #Lock. A cell outside any button may carry a tooltip; one inside a tile or a folded decade never
+// does, since a tooltip host takes its button's click. ──
+@ZigStripCell = Group {
+  @Anchor = ();
+  @Size = 16;
+  LayoutMode: Full;
+  Anchor: (...@Anchor, Width: @Size, Height: @Size);
+  TextTooltipStyle: $C.@DefaultTextTooltipStyle;
+
+  Group #Edge {
+    Anchor: (Full: 0);
+    Background: (Color: $ZK.@ZigMarkLit);
+    Visible: false;
+  }
+
+  Group #Back {
+    Anchor: (Full: 0);
+    Background: (Color: $ZK.@ZigSurfaceScrim);
+  }
+
+  Group #Wash {
+    Anchor: (Full: 1);
+    Background: (Color: $ZK.@ZigSurfaceWaiting);
+    Visible: false;
+  }
+
+  Group #Dot {
+    Anchor: (Full: 6);
+    Background: (TexturePath: "../Common/Glyphs/Dot.png", Color: $ZK.@ZigMarkUnlit);
+  }
+
+  Group #Bullet {
+    Anchor: (Full: 3);
+    Background: (TexturePath: "../Common/BulletIcon.png", Color: $ZK.@ZigToneBlockedText);
+    Visible: false;
+  }
+
+  Group #Chest {
+    Anchor: (Full: 1);
+    Background: "../Pages/Memories/MemoriesProgress/IconChestActive.png";
+    Visible: false;
+  }
+
+  Group #ChestOff {
+    Anchor: (Full: 1);
+    Background: "../Pages/Memories/MemoriesProgress/IconChestDisabled.png";
+    Visible: false;
+  }
+
+  Group #Lock {
+    Anchor: (Full: 4);
+    Background: (TexturePath: "../Common/Glyphs/Lock.png", Color: $ZK.@ZigInkFaint);
+    Visible: false;
+  }
+};
+
+// ── @ZigStrip: a decade strip's host, cells laid Left (StripPainter.paint appends Pages/ZigStripCell.ui or
+// Pages/ZigStripCellLarge.ui into it). ──
+@ZigStrip = Group {
+  @Anchor = ();
+  LayoutMode: Left;
+  Anchor: (...@Anchor);
+};
+
+// ── @ZigStripLadder: the rung form of the strip (a total-level ladder, StripPainter.ladder): #LadderLine, the unlit line
+// from the first rung's centre to the last's, #LadderFill, its lit part up to the last rung passed (a whole Anchor the
+// painter sets), then #Rungs, where Pages/ZigStripRung.ui rungs (120 wide, a large cell over its level and caption) are
+// appended. @Height holds a rung. ──
+@ZigStripLadder = Group {
+  @Anchor = ();
+  @Height = 64;
+  LayoutMode: Full;
+  Anchor: (...@Anchor, Height: @Height);
+
+  Group #LadderLine {
+    Anchor: (Left: 60, Top: 10, Width: 0, Height: 2);
+    Background: (Color: $ZK.@ZigMarkUnlit);
+  }
+
+  Group #LadderFill {
+    Anchor: (Left: 60, Top: 10, Width: 0, Height: 2);
+    Background: (Color: $ZK.@ZigMarkLit);
+    Visible: false;
+  }
+
+  Group #Rungs {
+    Anchor: (Full: 0);
+    LayoutMode: Left;
   }
 };
 
@@ -295,7 +814,7 @@ $ZS = "ZigStyles.ui";
   }
 };
 
-// ── @ZigDetailPage: the reading page. It fills its parent (a 750 x 852 card in the book, 640 wide elsewhere). ──
+// ── @ZigDetailPage: the reading page. It fills its parent (a 750 x 772 card in the book, 640 wide elsewhere). ──
 // #DHeader: picture, title (two lines), meta, a faint sub-meta, badge pills, and one labelled toggle (Pin, Track);
 // #DProgress; #DLead, the reading paragraph; #DBlocks, the scrolling host of Pages/ZigDetailBlock.ui blocks;
 // #DActions, the action bar the page binds once.
@@ -499,5 +1018,153 @@ $ZS = "ZigStyles.ui";
   Group #HeroAccent {
     Anchor: (Left: 0, Bottom: 0, Width: 962, Height: 4);
     Background: (Color: $ZK.@ZigAccent);
+  }
+};
+
+// ── @ZigAccentBar: a bar drawn in a colour of its own (a tree branch's), @Height high (com.ziggfreed.common.ui.kit.
+// AccentBarPainter): the unlit line on the plate, and #Fill, its lit part from the left, whose width (one whole Anchor,
+// held between the bar's top and bottom) and colour (its Background) the painter sets. The game's own bar
+// (@ZigProgressBar) draws a fill texture that takes no tint, so a bar that reads in a branch's colour is this one. ──
+@ZigAccentBar = Group {
+  @Anchor = ();
+  @Height = 6;
+  LayoutMode: Full;
+  Anchor: (...@Anchor, Height: @Height);
+  Background: (Color: $ZK.@ZigMarkUnlit);
+
+  Group #Fill {
+    Anchor: (Left: 0, Top: 0, Bottom: 0, Width: 0);
+    Background: (Color: $ZK.@ZigMarkLit);
+    Visible: false;
+  }
+};
+
+// ── @ZigBannerPlate: a page's banner, 1250 x 112 (com.ziggfreed.common.ui.kit.BannerPainter): the hero plate's layers at
+// a banner's size, then one row of words over them. The plate's layers stack, each placed by its own anchor: the plate's
+// own fill (its Background, which the painter recolours), #BannerArt (art, shown only when there is some), #BannerSky
+// and #BannerGlow (two white layers tinted to compose a plate with no art) and #BannerItems (the composed pictures, each
+// placed by its own anchor, every one kept on the plate). Over them, left to right: #BannerBack (the way back, a kit
+// button holding #Label, hidden without one), #BannerSlot (the game's item slot art, #BannerFrame, under the page's
+// picture, #BannerPic), #BannerText (#BannerName under the gold mask beside #BannerBadge, a pill, hidden without one;
+// #BannerLine; #BannerBar, the game's bar, hidden without one), and #BannerFigures, up to three @ZigStat figures, each
+// hidden until painted. Nothing clips a child to the plate, so every layer stays inside 1250 x 112. ──
+@ZigBannerPlate = Group {
+  @Anchor = ();
+  LayoutMode: Full;
+  Anchor: (...@Anchor, Width: 1250, Height: 112);
+  Background: (Color: $ZK.@ZigSurfaceRow);
+
+  AssetImage #BannerArt {
+    Anchor: (Left: 0, Top: 0, Width: 1250, Height: 112);
+    FallbackTexturePath: "UI/Custom/Common/Glyphs/Blank.png";
+    Visible: false;
+  }
+
+  Group #BannerSky {
+    Anchor: (Left: 0, Top: 0, Width: 1250, Height: 112);
+    Background: (TexturePath: "../Common/Kit/HeroGradient.png", Color: $ZK.@ZigInkBright);
+    Visible: false;
+  }
+
+  Group #BannerGlow {
+    Anchor: (Right: 40, Top: 0, Width: 112, Height: 112);
+    Background: (TexturePath: "../Common/Kit/HeroGlow.png", Color: $ZK.@ZigInkBright);
+    Visible: false;
+  }
+
+  Group #BannerItems {
+    Anchor: (Left: 0, Top: 0, Width: 1250, Height: 112);
+    LayoutMode: Full;
+  }
+
+  Group #BannerRow {
+    Anchor: (Left: 0, Top: 0, Width: 1250, Height: 112);
+    LayoutMode: Left;
+    Padding: (Horizontal: 14);
+
+    Button #BannerBack {
+      Anchor: (Width: 110, Height: 34, Top: 39, Right: 14);
+      Style: $ZS.@ZigButtonSecondaryStyle;
+      TextTooltipStyle: $C.@DefaultTextTooltipStyle;
+      Visible: false;
+
+      Label #Label {
+        FlexWeight: 1;
+        Text: "";
+        Style: $ZX.@ZigButtonLabelStyle;
+      }
+    }
+
+    Group #BannerSlot {
+      Anchor: (Width: 84, Height: 84, Top: 14, Right: 16);
+      LayoutMode: Full;
+
+      AssetImage #BannerFrame {
+        Anchor: (Left: 0, Top: 0, Width: 84, Height: 84);
+        FallbackTexturePath: "UI/Custom/Common/Glyphs/Blank.png";
+      }
+
+      Group #BannerPic {
+        Anchor: (Left: 10, Top: 10, Width: 64, Height: 64);
+
+        AssetImage #IcoTex {
+          Anchor: (Full: 0);
+          Visible: false;
+          FallbackTexturePath: "UI/Custom/Common/Glyphs/Blank.png";
+        }
+      }
+    }
+
+    Group #BannerText {
+      FlexWeight: 1;
+      LayoutMode: Top;
+      Padding: (Top: 16, Right: 12);
+
+      Group #BannerNameRow {
+        LayoutMode: Left;
+        Anchor: (Height: 40);
+
+        Label #BannerName {
+          FlexWeight: 1;
+          Text: "";
+          Style: (...$ZX.@ZigDisplayTitleStyle, HorizontalAlignment: Start);
+          MaskTexturePath: $C.@TextHighlightGradientMask;
+        }
+
+        @ZigPill #BannerBadge {
+          @Anchor = (Top: 8, Left: 8);
+          Visible: false;
+        }
+      }
+
+      Label #BannerLine {
+        Anchor: (Height: 22);
+        Text: "";
+        Style: (...$ZX.@ZigBodyStyle, TextColor: $ZK.@ZigInkStrong, Wrap: true, WrapMaxLines: 1);
+      }
+
+      @ZigProgressBar #BannerBar {
+        @Height = 6;
+        @Anchor = (Top: 6, Width: 360);
+        Visible: false;
+      }
+    }
+
+    Group #BannerFigures {
+      LayoutMode: Left;
+      Anchor: (Top: 26, Width: 450, Height: 60);
+
+      @ZigStat #BannerFigure0 {
+        Visible: false;
+      }
+
+      @ZigStat #BannerFigure1 {
+        Visible: false;
+      }
+
+      @ZigStat #BannerFigure2 {
+        Visible: false;
+      }
+    }
   }
 };

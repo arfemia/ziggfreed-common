@@ -103,6 +103,21 @@ class TilePainterTest {
         assertFalse(p.has("#G[2] #Tile #Ring.Value"));
     }
 
+    @Test
+    void aDimmedTileLaysItsScrimAndACountToneAndTooltipAreOptional() {
+        CollectionTile plain = new CollectionTile("a", Message.raw("A"), Message.raw("Where"), Picture.NONE, null, false,
+                null, null, false);
+        CollectionTile dimmed = plain.withDimmed(true).withCountTone(Tone.AVAILABLE).withTooltip(Message.raw("Tip"));
+        UICommandBuilder cmd = new UICommandBuilder();
+        TilePainter.collection(cmd, new UIEventBuilder(), "#G", List.of(plain, dimmed), t -> null);
+        Painted p = Painted.of(cmd);
+
+        assertFalse(p.shown("#G[0] #Tile #Scrim.Visible"));
+        assertFalse(p.has("#G[0] #Tile #Count.Style.TextColor"), "no tone leaves the caption ink");
+        assertTrue(p.shown("#G[1] #Tile #Scrim.Visible"));
+        assertTrue(p.set("#G[1] #Tile #Count.Style.TextColor").contains(Tone.AVAILABLE.textHex()));
+    }
+
     /** A set command's value, unwrapped from {@code {"0": value}}. */
     private static String ringValue(String data) {
         int colon = data.indexOf(':');

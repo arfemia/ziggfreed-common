@@ -274,6 +274,14 @@ public final class AchievementAsset
         return isAbstract != null && isAbstract;
     }
 
+    /**
+     * Keep {@code below}'s {@code Abstract} on this server owner's entry decoded over it (the leaf never inherits), so an
+     * owner retunes a skeleton's leaves, never whether it is one.
+     */
+    void keepSkeletonOf(@Nonnull AchievementAsset below) {
+        isAbstract = below.isAbstract;
+    }
+
     @Nullable
     public ContentTextAsset getText() {
         return text;

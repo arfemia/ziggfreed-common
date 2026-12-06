@@ -1,8 +1,9 @@
 {
-  "$Comment": "Seconds added, as it lands, to every effect its holder puts on of the Frozen family. Any item's StatModifiers raise it like any stat. Base 0.",
+  "$Comment": "Seconds added, as it lands, to every effect its holder puts on of the Frozen family. Any item's StatModifiers raise it like any stat; a negative amount shortens them, never below a tenth of a second. Base 0.",
   "InitialValue": 0.0,
   "Min": -1000.0,
   "Max": 0.0,
   "Shared": false,
-  "HideFromTooltip": false
+  "HideFromTooltip": false,
+  "Tags": { "ZigGrantFamily": [ "Combat" ] }
 }

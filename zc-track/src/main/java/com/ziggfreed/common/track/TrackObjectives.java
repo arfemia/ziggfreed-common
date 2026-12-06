@@ -7,11 +7,12 @@ import com.hypixel.hytale.server.core.Message;
 import com.ziggfreed.common.track.curve.CurveTable;
 
 /**
- * The two objective kinds a climb feeds, and how their targets read. The kinds' files
- * ({@code ObjectiveKinds/Track_Level.json}, {@code Track_Tier.json}) and their sentences ship with this module;
- * zc-objectives' {@code ZigTrackProducer} fires them, never this module or a consumer. Both are value-based (a
- * step keeps the highest it has seen), and both are restated whenever the best level rises and at every ready,
- * so a restatement changes nothing and a prestige never undoes a step.
+ * The objective kinds a climb and its picks feed, and how their targets read. The kinds' files
+ * ({@code ObjectiveKinds/Track_Level.json}, {@code Track_Tier.json}, {@code Track_Picks.json}) and their sentences
+ * ship with this module; zc-objectives' {@code ZigTrackProducer} fires the first two and {@code ZigTrackPicksProducer}
+ * the third, never this module or a consumer. All are value-based (a step keeps the highest it has seen), and each is
+ * restated whenever what it reads moves and at every ready, so a restatement changes nothing and a prestige or a
+ * respec never undoes a step.
  * <ul>
  *   <li>{@value #LEVEL}: Target the track id, Amount the best level ever reached. A step naming a track reads
  *       that track's best level; one naming none reads the best of any track.</li>
@@ -20,6 +21,12 @@ import com.ziggfreed.common.track.curve.CurveTable;
  *       reads 1 once it is reached. And one counting them, Target {@code ""} ({@link #TIER_COUNT_TARGET}, which
  *       no step naming a tier matches), Amount how many of the curve's tiers the best level has reached, so a
  *       step naming no tier reads that count.</li>
+ *   <li>{@value #PICKS}: Target a pick id pattern (any case, {@code *} matching any run of characters), Amount the
+ *       takes the player owns, on every track, of every pick or option whose id matches it
+ *       ({@code PickService.takenMatching}, the one count {@code ziggfreedcommon:track_picks_taken} reads too, so a step
+ *       and a gate on one pattern never disagree). One moment goes out per distinct pattern the
+ *       loaded steps of the kind name, its Target the pattern as written, so a step matches its own pattern whatever
+ *       its match mode; a step naming no pattern reads {@value #PICKS_ALL}, every take.</li>
  * </ul>
  */
 public final class TrackObjectives {
@@ -29,6 +36,12 @@ public final class TrackObjectives {
 
     /** Reaching tiers on a track. */
     public static final String TIER = "TRACK_TIER";
+
+    /** Owning picks: so many takes of the picks a pattern names. */
+    public static final String PICKS = "TRACK_PICKS";
+
+    /** The pattern a {@value #PICKS} step naming no Target reads: every take of every pick. */
+    public static final String PICKS_ALL = "*";
 
     /** A {@value #TIER} moment's Amount for one tier reached. */
     public static final long TIER_REACHED = 1L;
@@ -46,6 +59,17 @@ public final class TrackObjectives {
     @Nullable
     public static Message levelTargetName(@Nonnull String trackId) {
         return TrackText.nameOf(trackId);
+    }
+
+    /**
+     * A {@value #PICKS} step's target named: the pick's own name for a pattern naming one pick, else the words for a
+     * family of picks ({@code objective.track_picks.family}), since a pattern with a {@code *} names no one pick.
+     */
+    @Nonnull
+    public static Message picksTargetName(@Nonnull String pattern) {
+        String trimmed = pattern.trim();
+        return trimmed.indexOf('*') >= 0 ? TrackText.line("objective.track_picks.family")
+                : TrackText.pickName(trimmed);
     }
 
     /**

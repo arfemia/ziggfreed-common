@@ -13,6 +13,7 @@ import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.ziggfreed.common.i18n.ContentKeys;
 import com.ziggfreed.common.i18n.Msg;
 import com.ziggfreed.common.i18n.NativeNames;
+import com.ziggfreed.common.instance.dungeon.tier.TierNames;
 import com.ziggfreed.common.occurrence.Occurrences;
 import com.ziggfreed.common.ui.toast.ToastDelivery;
 import com.ziggfreed.common.ui.toast.ToastKind;
@@ -92,9 +93,36 @@ public final class DungeonRefusals {
             case INSIDE -> key("entry.inside");
             case FULL -> named("entry.full", dungeon);
             case COPY_GONE -> named("entry.copy_gone", dungeon);
-            case NO_PREFAB, MISSING_PREFAB, AUDIT_ERROR, FAILED -> named("entry.unavailable", dungeon);
+            case NO_PREFAB, MISSING_PREFAB, MISSING_LAYOUT, AUDIT_ERROR, FAILED -> named("entry.unavailable", dungeon);
             case CANNOT_PAY -> cannotPay(dungeon, outcome.unpaid());
+            case TIER_LOCKED -> tierLocked(dungeon, outcome.prefab());
         };
+    }
+
+    /** The tier the party has not opened, and the dungeon every member standing with them must clear first. */
+    @Nonnull
+    private static Message tierLocked(@Nullable DungeonAsset dungeon, @Nullable String behind) {
+        if (dungeon == null || behind == null) {
+            return key("entry.unavailable.unnamed");
+        }
+        DungeonAsset first = DungeonConfig.getInstance().resolve(behind);
+        return key("entry.tier_locked", tierName(dungeon),
+                first == null ? Msg.raw(behind) : tierName(first));
+    }
+
+    /**
+     * A dungeon's name with its tier when it is one ({@code Tier}): the name, then what players call the tier
+     * ({@code Tier.NameKey}, {@link TierNames#own}), else Tier and its rank; its name alone otherwise. The one helper
+     * the gate and every refusal name a tier through.
+     */
+    @Nonnull
+    public static Message tierName(@Nonnull DungeonAsset dungeon) {
+        Message name = dungeonName(dungeon);
+        if (!dungeon.isTier()) {
+            return name;
+        }
+        Message own = TierNames.own(dungeon);
+        return own != null ? key("tier.named.own", name, own) : key("tier.named", name, dungeon.tierRank());
     }
 
     /** The item the player holds too few of, by its own name, and how many the dungeon asks for. */

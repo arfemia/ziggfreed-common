@@ -14,6 +14,7 @@ import com.hypixel.hytale.server.core.event.events.player.PlayerReadyEvent;
 import com.hypixel.hytale.server.core.plugin.JavaPlugin;
 import com.hypixel.hytale.server.core.plugin.JavaPluginInit;
 import com.ziggfreed.common.almanac.AlmanacBootstrap;
+import com.ziggfreed.common.almanac.AlmanacTitles;
 import com.ziggfreed.common.authoring.AuthoringBootstrap;
 import com.ziggfreed.common.almanac.asset.AlmanacValidator;
 import com.ziggfreed.common.asset.AssetStoreWriter;
@@ -28,6 +29,7 @@ import com.ziggfreed.common.commerce.CommerceComponent;
 import com.ziggfreed.common.commerce.asset.CommerceEditorDataSets;
 import com.ziggfreed.common.commerce.command.ZigCommerceCommand;
 import com.ziggfreed.common.commerce.fold.CommerceAudit;
+import com.ziggfreed.common.commerce.fold.CommerceCatalogs;
 import com.ziggfreed.common.commerce.fold.CommerceDefaults;
 import com.ziggfreed.common.commerce.fold.CommerceDestinations;
 import com.ziggfreed.common.commerce.fold.CommerceEngines;
@@ -41,13 +43,19 @@ import com.ziggfreed.common.progress.runtime.ProgressionRuntime;
 import com.ziggfreed.common.currency.asset.CurrencyConfig;
 import com.ziggfreed.common.damage.onhit.Crits;
 import com.ziggfreed.common.damage.onhit.OnHitBootstrap;
+import com.ziggfreed.common.damage.pvp.PvpHitBootstrap;
 import com.ziggfreed.common.damage.weakspot.WeakSpotBootstrap;
 import com.ziggfreed.common.damage.weakspot.WeakSpotSettingsConfig;
 import com.ziggfreed.common.effect.NativeEffectUtil;
 import com.ziggfreed.common.effect.buff.BuffBootstrap;
 import com.ziggfreed.common.effect.control.ControlBootstrap;
+import com.ziggfreed.common.effect.ground.GroundBootstrap;
+import com.ziggfreed.common.objectives.duel.DuelBootstrap;
+import com.ziggfreed.common.objectives.held.HeldUnlockBootstrap;
+import com.ziggfreed.common.effect.warcry.WarCryBootstrap;
 import com.ziggfreed.common.effect.costume.CostumeBootstrap;
 import com.ziggfreed.common.effect.duration.DurationBootstrap;
+import com.ziggfreed.common.effect.landing.LandingBootstrap;
 import com.ziggfreed.common.effect.movement.MovementBootstrap;
 import com.ziggfreed.common.effect.outgoing.OutgoingBootstrap;
 import com.ziggfreed.common.effect.resist.ResistBootstrap;
@@ -62,11 +70,15 @@ import com.ziggfreed.common.entity.overhead.OverheadIndicators;
 import com.ziggfreed.common.instance.InstanceBootstrap;
 import com.ziggfreed.common.instance.claims.RewardChestValidator;
 import com.ziggfreed.common.instance.dungeon.DungeonValidator;
+import com.ziggfreed.common.instance.hub.HubAnchors;
+import com.ziggfreed.common.instance.hub.HubStanding;
+import com.ziggfreed.common.instance.hub.HubValidator;
 import com.ziggfreed.common.factor.DerivedFactorConfig;
 import com.ziggfreed.common.factor.FactorRegistry;
 import com.ziggfreed.common.factor.HytaleFactors;
 import com.ziggfreed.common.feedback.moment.FeedbackEngine;
 import com.ziggfreed.common.gearset.GearSetNoticeBridge;
+import com.ziggfreed.common.loot.LootOwnerBootstrap;
 import com.ziggfreed.common.loot.LootAudit;
 import com.ziggfreed.common.loot.LootCues;
 import com.ziggfreed.common.loot.LootEditorDataSets;
@@ -89,11 +101,18 @@ import com.ziggfreed.common.npc.NpcBootstrap;
 import com.ziggfreed.common.npc.NpcDestinations;
 import com.ziggfreed.common.npc.NpcIdentities;
 import com.ziggfreed.common.npc.NpcIdentityConfig;
+import com.ziggfreed.common.npc.placement.admin.NpcPlacementAdminPages;
+import com.ziggfreed.common.npc.placement.anchor.AnchorPosition;
 import com.ziggfreed.common.npc.placement.asset.NpcPlacementConfig;
+import com.ziggfreed.common.npc.placement.registry.AnchorResolverRegistry;
 import com.ziggfreed.common.npc.placement.registry.PlacementFactorRegistry;
+import com.ziggfreed.common.objectives.admin.KillDropsAdminPages;
+import com.ziggfreed.common.objectives.admin.ProgressionAdminPages;
+import com.ziggfreed.common.objectives.admin.UseGateAdminPages;
 import com.ziggfreed.common.objectives.authoring.AchievementEditorBootstrap;
 import com.ziggfreed.common.objectives.authoring.QuestEditorBootstrap;
 import com.ziggfreed.common.objectives.bonus.BonusRowBootstrap;
+import com.ziggfreed.common.objectives.producer.BlockMomentBootstrap;
 import com.ziggfreed.common.objectives.book.ObjectiveBookBootstrap;
 import com.ziggfreed.common.objectives.calendar.CalendarSweepBootstrap;
 import com.ziggfreed.common.objectives.dialogue.DialogueAudit;
@@ -104,15 +123,21 @@ import com.ziggfreed.common.objectives.interaction.ProgressInteractionsBootstrap
 import com.ziggfreed.common.objectives.runtime.ProgressionBootstrap;
 import com.ziggfreed.common.objectives.runtime.ProgressionDefaults;
 import com.ziggfreed.common.objectives.settings.ObjectivesSettingsBootstrap;
+import com.ziggfreed.common.objectives.title.MarkValidator;
 import com.ziggfreed.common.objectives.title.TitleBootstrap;
 import com.ziggfreed.common.objectives.title.TitleValidator;
+import com.ziggfreed.common.objectives.title.ZigTitles;
 import com.ziggfreed.common.objectives.trainer.TrainerAudit;
 import com.ziggfreed.common.objectives.trainer.TrainerBootstrap;
+import com.ziggfreed.common.owner.OwnerFileBindings;
+import com.ziggfreed.common.pack.PackFloorBootstrap;
+import com.ziggfreed.common.party.board.PartyBoardValidator;
 import com.ziggfreed.common.playerstats.StatsBootstrap;
 import com.ziggfreed.common.playerstats.asset.StatValidator;
 import com.ziggfreed.common.proc.ProcBootstrap;
 import com.ziggfreed.common.proc.ProcValidator;
 import com.ziggfreed.common.progress.asset.ProgressEditorDataSets;
+import com.ziggfreed.common.repair.RepairBootstrap;
 import com.ziggfreed.common.reputation.ReputationBootstrap;
 import com.ziggfreed.common.reputation.ReputationValidator;
 import com.ziggfreed.common.reward.CostumeRewardKind;
@@ -123,8 +148,11 @@ import com.ziggfreed.common.settings.PlayerSettings;
 import com.ziggfreed.common.settings.page.CombatSettings;
 import com.ziggfreed.common.settings.page.SettingsBootstrap;
 import com.ziggfreed.common.shop.asset.ShopConfig;
+import com.ziggfreed.common.commerce.fold.CommerceOwnerBindings;
+import com.ziggfreed.common.shop.asset.ShopEntryOwnerLayer;
 import com.ziggfreed.common.shop.asset.ShopPoolConfig;
 import com.ziggfreed.common.stats.StatTypeCeiling;
+import com.ziggfreed.common.stats.EntityOwnerBootstrap;
 import com.ziggfreed.common.stats.condition.ConditionBootstrap;
 import com.ziggfreed.common.stats.condition.ConditionalStatValidator;
 import com.ziggfreed.common.stats.gearset.GearSetValidator;
@@ -139,16 +167,38 @@ import com.ziggfreed.common.track.TrackValidator;
 import com.ziggfreed.common.ui.hud.panel.HudPanels;
 import com.ziggfreed.common.ui.hud.panel.HudSpotAsset;
 import com.ziggfreed.common.ui.hud.panel.HudSpotConfig;
+import com.ziggfreed.common.ui.hud.statbar.StatBarBootstrap;
 import com.ziggfreed.common.ui.hud.command.ZigHudCommand;
+import com.ziggfreed.common.ui.form.OwnerFormValidator;
+import com.ziggfreed.common.ui.kit.ZigKitCommand;
 import com.ziggfreed.common.ui.menu.command.ZigMenuCommand;
+import com.ziggfreed.common.ui.owner.OwnerMenu;
+import com.ziggfreed.common.ui.owner.OwnerMenuBootstrap;
+import com.ziggfreed.common.ui.owner.OwnerText;
+import com.ziggfreed.common.ui.owner.OwnerTile;
+import com.ziggfreed.common.ui.route.RouteBootstrap;
 import com.ziggfreed.common.util.RetiredLibrarySettings;
 import com.ziggfreed.common.util.SafeLog;
 import com.ziggfreed.common.util.ZigScheduler;
 import com.ziggfreed.common.validation.BootAudit;
 import com.ziggfreed.common.world.BlockRulesBootstrap;
+import com.ziggfreed.common.world.building.BuildBootstrap;
 import com.ziggfreed.common.world.gather.GatherBootstrap;
+import com.ziggfreed.common.world.gather.GatherOwnerBootstrap;
+import com.ziggfreed.common.world.cache.BuriedCacheRewardKind;
+import com.ziggfreed.common.world.growth.GrowthBootstrap;
+import com.ziggfreed.common.world.growth.MomentSeedRewardKind;
+import com.ziggfreed.common.world.guide.GuideBootstrap;
+import com.ziggfreed.common.world.near.NearBootstrap;
+import com.ziggfreed.common.pvp.PvpBootstrap;
+import com.ziggfreed.common.spawn.SpawnBootstrap;
 import com.ziggfreed.common.world.placed.PlacedBlockBootstrap;
 import com.ziggfreed.common.world.stash.BlockStashBootstrap;
+import com.ziggfreed.common.world.ignite.IgniteBootstrap;
+import com.ziggfreed.common.world.mend.MendBootstrap;
+import com.ziggfreed.common.world.pull.PullBootstrap;
+import com.ziggfreed.common.world.pocket.PocketBootstrap;
+import com.ziggfreed.common.world.recall.RecallBootstrap;
 import com.ziggfreed.common.world.temp.TempBlocksBootstrap;
 
 /**
@@ -246,6 +296,9 @@ public class ZiggfreedCommonPlugin extends JavaPlugin {
         ZigScheduler.start();
         // Settings this release no longer reads come out of the owner's files once, before anything reads one.
         RetiredLibrarySettings.run();
+        // A companion pack older than a mod's floor for it is left out now, the earliest point the engine allows:
+        // every pack in the mods folder is registered and none has loaded yet.
+        PackFloorBootstrap.install(this);
 
         // Seed the shared destination vocabulary before the stores whose assets embed it, so no
         // read can reach a half-built vocabulary.
@@ -271,6 +324,7 @@ public class ZiggfreedCommonPlugin extends JavaPlugin {
         NpcBootstrap.setupPlacementEngine(this);
         DialogueBootstrap.registerActiveObjectiveHeader();
         EntityBootstrap.registerPerformerIdentity(this);
+        EntityBootstrap.registerCreatureTamers(this);
         EntityBootstrap.registerFlairs(this);
         FlairBootstrap.registerFlairRewards(this);
         EntityBootstrap.registerTitles(this);
@@ -303,9 +357,14 @@ public class ZiggfreedCommonPlugin extends JavaPlugin {
         // and the ZigGrounded condition that ends Zig_Airborne on landing, before any asset decodes; it orders itself
         // after the use gate and the route step above.
         WeakSpotBootstrap.install(this);
+        // The repair kit page over the game's own ItemRepair id: RepairKeep and RepairSpare, before any asset decodes.
+        RepairBootstrap.install(this);
         // Crits and lifesteal (R865, R866): the crit step right after the weak spot's, for any attacker raising
         // CritChance, and the lifesteal step once a hit is applied, for any attacker raising Lifesteal.
         OnHitBootstrap.install(this);
+        // PvP hits (SK18): a disarmed attacker's hits cancelled and its tagged chains refused, and a player's hit on
+        // another player cut by the victim's PvpResist and PvpKnockbackResist, after the crit step.
+        PvpHitBootstrap.install(this);
         // Conditional stats (R757): the library's entity conditions into the engine's condition map, the holder pass,
         // the first-hit record and the damage and healing terms a conditional stat pays through, before any asset
         // decodes and after the route step it adds to.
@@ -319,6 +378,16 @@ public class ZiggfreedCommonPlugin extends JavaPlugin {
         // Crowd control: the ZigStun, ZigTaunt, ZigAggroDrop and ZigAggroSuppress Types before any asset decodes,
         // and the per-world aggro windows with their attitude provider and sweep.
         ControlBootstrap.install(this);
+        // Ground zones: the ZigGround deployable config, the ZigPlaceGround Type and the ZigInGround condition, before
+        // any spawner, chain or condition decodes.
+        GroundBootstrap.install(this);
+        // Held unlocks: the recipes, flairs and titles a player holds while a file's Requires holds, kept at their
+        // ready settle and every gate move.
+        HeldUnlockBootstrap.install(this);
+        // Duels: a consented one-on-one fight where the world's PvP is off, ending before anyone falls.
+        DuelBootstrap.install(this);
+        // War cries: a creature wearing an effect tagged ZigWarCry shouts and rallies the foes round it.
+        WarCryBootstrap.install(this);
         // Timed buffs on the native buff bar: the per-player slot record (unconditional, so a saved one
         // always reads back) and the ready and respawn refreshes, inert until a consumer registers a source.
         BuffBootstrap.install(this);
@@ -328,8 +397,10 @@ public class ZiggfreedCommonPlugin extends JavaPlugin {
         // Per-type damage resistance: gear raising DamageResist_<Type> stats takes less of that type,
         // through a hidden native resistance effect kept in step with the stat every tick.
         ResistBootstrap.install(this);
-        // Effect length by stats: an effect family's Duration rule (a stat of whoever put the effect on, one of
-        // whoever carries it), read as each effect lands on a player or on something a player's hit just struck.
+        // The one landing watch (an effect landing, refreshed or ended, on every living carrier), and effect length by
+        // stats as its first reader: an effect family's Duration rule (a stat of whoever put the effect on, one of
+        // whoever carries it) and a kind of control's longest hold, read as each effect lands.
+        LandingBootstrap.install(this);
         DurationBootstrap.install(this);
         // Speed and knockback: gear raising MoveSpeed or KnockbackResist moves the player faster or shrugs off
         // knockback, through one hidden native effect per channel kept in step with the stat every tick.
@@ -337,6 +408,9 @@ public class ZiggfreedCommonPlugin extends JavaPlugin {
         // Health and mana regeneration: the Regen_Health and Regen_Mana stats paid every tick, health paused for
         // 15 seconds after a hit.
         RegenBootstrap.install(this);
+        // Pools an owner tunes: a ZigOwnerPool-tagged stat (Energy) takes the owner's maximum and refill from
+        // stat-pools.json onto the native stat at every stat load, and the file is bound for the Stat Pools screen.
+        EntityBootstrap.installStatPools(this);
         // Recent hostile damage: what creatures' hits took from each player in the last ten seconds, the most a heal
         // given there is credited for (healing XP, a quest's health healed), forgotten at death and departure.
         HealCreditBootstrap.install(this);
@@ -345,12 +419,40 @@ public class ZiggfreedCommonPlugin extends JavaPlugin {
         // Temporary blocks (a wall of cover put down through the engine's own place path): their per-block record,
         // registered before any world loads, and the sweep that crumbles each one when its time is up.
         TempBlocksBootstrap.install(this);
+        // Recalls (home to the bed or the spawn, or to a mark): the saved marks record, before any world loads, and
+        // the ZigRecall Type.
+        RecallBootstrap.install(this);
+        // Pockets (a player's own small container that opens anywhere): the saved record, before any world loads, the
+        // Pocket destination, and the Claims tab's rows for a pocket its player can no longer use.
+        PocketBootstrap.install(this);
+        // The ZigMendHeld Type: durability given back to the item in hand, through the engine's own write.
+        MendBootstrap.install(this);
+        // Whose a loose item is (a player's drop or death spill), which every item pull asks first.
+        PullBootstrap.install(this);
+        // The ZigIgnite Type: lights that are out (a block in its Off state) turned back on.
+        IgniteBootstrap.install(this);
         // A gameplay config's ZigBlockRules group (CreativeOnlyBreaking, which zc's dungeon config writes)
         // registers before any gameplay config decodes, with the systems that enforce it.
         BlockRulesBootstrap.registerBlockRules(this);
         // The gather and build steps (block speed, tool care, thrift, growth, the gather shapes), ordered after
         // the block rules' refusals they read.
         GatherBootstrap.install(this);
+        // The block conditions (ZigBlocksNear, ZigAwayFromRecentBreaks) into the engine's condition map before any
+        // asset decodes, and the forgetting of a departing player's remembered breaks.
+        NearBootstrap.install(this);
+        // The growth pieces (the ZigGrow, ZigPlant and ZigReplant Types, the growth marks on the chunk sections, the
+        // tree readings, the farming watch behind a block come ready) and the ground guides and buried caches (the
+        // ZigGroundGuide Type, the cache record, the dig), each before any asset decodes and any world loads.
+        GrowthBootstrap.install(this);
+        GuideBootstrap.install(this);
+        // The building rules (shapes, crumbling, mirrors, air placing, blueprints, turns, the guard, the mark) and
+        // the builder's square's Type, ordered after thrift, whose spare a laid block reads.
+        BuildBootstrap.install(this);
+        // The PvP ledger (SK18): the Plugin.ZigPvp group before any gameplay config decodes, the per-player record,
+        // the hit tally, the death's credits and bounties, the ZigGrudge condition and the PvP readings.
+        PvpBootstrap.install(this);
+        // Where a creature is found (the @found: text argument): the reading rebuilds when a spawn asset loads.
+        SpawnBootstrap.install(this);
         // The yearly calendar declares its feature switches, its two readings and the occurrence slot
         // here, before the progression runtime is set up over content that gates on them.
         CalendarBootstrap.install(this);
@@ -366,12 +468,20 @@ public class ZiggfreedCommonPlugin extends JavaPlugin {
         BonusRowBootstrap.registerReactions();
         BonusRowBootstrap.registerDropCredit(this);
         BonusRowBootstrap.registerFindNotes(this);
+        BonusRowBootstrap.registerOwnerFile();
+        LootOwnerBootstrap.registerOwnerFiles();
+        EntityOwnerBootstrap.registerOwnerFiles();
+        GatherOwnerBootstrap.registerOwnerFiles();
+        // What a break and a harvest remember about their blocks: the harvest's block (its state, place and time
+        // full) read off the engine's use of it, and each break offered to the recent-break memory.
+        BlockMomentBootstrap.install(this);
         DialogueBootstrap.registerDialogueVocabulary();
         DialogueBootstrap.registerDialogueMemories(this);
         DialogueBootstrap.registerDialogueAudit(this);
         ProgressionBootstrap.registerQuestListHost();
         ObjectiveBookBootstrap.registerMenu();
         ObjectivesSettingsBootstrap.registerSections();
+        ObjectivesSettingsBootstrap.registerOwnerFiles();
         EncounterBootstrap.install(this);
         registerEncounterSeams();
         InstanceBootstrap.installEncounterLeaderboard(this);
@@ -381,6 +491,10 @@ public class ZiggfreedCommonPlugin extends JavaPlugin {
         InstanceBootstrap.installSpoils(this);
         InstanceBootstrap.registerParty(this);
         InstanceBootstrap.registerDungeons(this);
+        // The temple hub: its world generator Type, the Instance and Overworld destinations its doors open, and its
+        // map markers as a copy starts; then the seams only this root can fill (the placement engine's hub spots).
+        InstanceBootstrap.registerHub(this);
+        registerHubSeams();
         // The dungeon room kit: the ZigCheckpoint and ZigRunMilestone trigger-volume effects, before any volume or
         // prefab decodes, and the death count a run's results read.
         InstanceBootstrap.registerRoomKit(this);
@@ -390,8 +504,15 @@ public class ZiggfreedCommonPlugin extends JavaPlugin {
         // them down again. What a player said about their own HUD, and the page and command that
         // say it, are registered right after, beside the panels they move.
         HudPanels.install(this);
+        // The stat bars: one bar per file under StatBars/ for any stat the game draws no bar for (a pool such as
+        // Energy), attached to every player at ready, read and repainted a few times a second.
+        StatBarBootstrap.install(this);
         registerHudSettings();
         registerMenu();
+        registerKitGallery();
+        // The owner menu (/zigadmin): its command, the library's section and its owner screens' tiles; every owner
+        // form joins on its own from its store, and a consumer adds its section and tiles at its own setup.
+        registerOwnerMenu();
         // The Settings tab: its destination, its tab on the rail after Records, and the library's own
         // Notifications and Combat sections. zc-objectives fills the quest tracker and title sections from its own
         // bootstrap; a consumer adds its sections with ZigSettings.consumer.
@@ -401,6 +522,8 @@ public class ZiggfreedCommonPlugin extends JavaPlugin {
         // destination, its moment counter and the /zigalmanac family. Its page store is registered with
         // the other framework stores.
         AlmanacBootstrap.install(this);
+        // A page's roll names a title by the title store's own name, which lives where the titles do.
+        AlmanacTitles.nameWith(ZigTitles::nameOf);
         // Reputation: the per-player record of Beyond rewards waiting and its connect hook, the owner's switch,
         // the two readings, the Reputation reward kind, the kill table on the shared moment stream, the rank
         // check at login, and the once-at-boot log of broken reputation files. Its companion store is
@@ -434,6 +557,10 @@ public class ZiggfreedCommonPlugin extends JavaPlugin {
         // Authoring Tools tab's tools run (registered before any item decodes), the Inspect Tool and its wizard, and
         // /zigauthor. The tab, the tools and their root interaction are assets zc-presentation ships.
         AuthoringBootstrap.install(this);
+        // The ZigOpen interaction Type (zc-presentation's ui/route), registered before any asset decodes: a block, a pad
+        // or an item opens any destination a mod registered, in the same words a placement's press-F writes. The temple
+        // hub's pads are zc-instance assets that run it.
+        RouteBootstrap.install(this);
         // The quest editor on that kit: the Quest wizard and the Quest Tool, which the progression admin page and
         // /zigauthor open too. Its tool item is an asset zc-objectives ships.
         QuestEditorBootstrap.install();
@@ -555,6 +682,8 @@ public class ZiggfreedCommonPlugin extends JavaPlugin {
         LootRewardKinds.registerInto(RewardKinds.shared());
         DroplistRewardKind.registerInto(RewardKinds.shared());
         MomentItems.registerInto(RewardKinds.shared());
+        MomentSeedRewardKind.registerInto(RewardKinds.shared());
+        BuriedCacheRewardKind.registerInto(RewardKinds.shared());
         ChestSite.registerInto(RewardKinds.shared());
         EffectRewardKind.registerInto(RewardKinds.shared());
         CostumeRewardKind.registerInto(RewardKinds.shared());
@@ -660,6 +789,49 @@ public class ZiggfreedCommonPlugin extends JavaPlugin {
     }
 
     /**
+     * {@code /zigkit}, the page kit's owner verbs: {@code gallery} opens the kit gallery, every piece of the kit in
+     * every state on the band and on the panel frame, behind the engine's own node for the verb.
+     */
+    private void registerKitGallery() {
+        try {
+            getCommandRegistry().registerCommand(new ZigKitCommand());
+        } catch (Throwable t) {
+            SafeLog.warn("[kit] /zigkit could not be registered", t);
+        }
+    }
+
+    /**
+     * The owner menu, {@code /zigadmin}: zc-presentation's bootstrap registers the command, the library's section and
+     * its own HUD layout tile; the tiles of the library's other owner screens are wired here, the one place that sees
+     * their modules (the progression switches, the use gates and the kill drops in zc-objectives, the NPC placements in
+     * zc-dialogue).
+     * Each opens through its page's own audience seam, which defaults to the owner audience.
+     */
+    private void registerOwnerMenu() {
+        try {
+            OwnerMenuBootstrap.install(this);
+            OwnerMenu.add(OwnerTile.screen(OwnerMenu.LIBRARY, "ziggfreedcommon:progression",
+                            OwnerText.line("tile.progression.title"),
+                            viewer -> ProgressionAdminPages.open(viewer.store(), viewer.ref(), viewer.player()))
+                    .order(10).line(OwnerText.line("tile.progression.line")).icon("Objective_Bounty"));
+            OwnerMenu.add(OwnerTile.screen(OwnerMenu.LIBRARY, "ziggfreedcommon:use_gates",
+                            OwnerText.line("tile.usegates.title"),
+                            viewer -> UseGateAdminPages.open(viewer.store(), viewer.ref(), viewer.player()))
+                    .order(20).line(OwnerText.line("tile.usegates.line")).icon("Tool_Pickaxe_Iron"));
+            OwnerMenu.add(OwnerTile.screen(OwnerMenu.LIBRARY, "ziggfreedcommon:npc_placements",
+                            OwnerText.line("tile.placements.title"),
+                            viewer -> NpcPlacementAdminPages.open(viewer.store(), viewer.ref(), viewer.player()))
+                    .order(30).line(OwnerText.line("tile.placements.line")).icon("Furniture_Crude_Sign"));
+            OwnerMenu.add(OwnerTile.screen(OwnerMenu.LIBRARY, "ziggfreedcommon:kill_drops",
+                            OwnerText.line("tile.killdrops.title"),
+                            viewer -> KillDropsAdminPages.open(viewer.store(), viewer.ref(), viewer.player()))
+                    .order(40).line(OwnerText.line("tile.killdrops.line")).icon("Deco_Bone_Pile"));
+        } catch (Throwable t) {
+            SafeLog.warn("[owner] the owner menu could not be registered", t);
+        }
+    }
+
+    /**
      * The {@code /zigloot} family, whose {@code validate} verb audits every loaded loot table against
      * the reward kinds this server pays. On demand only, never a boot pass outside a headless dev boot's
      * {@code BootAudit} switch ({@link #registerBootChecks()}): a consumer that audits the tables at its
@@ -688,6 +860,10 @@ public class ZiggfreedCommonPlugin extends JavaPlugin {
             // into a same-rank clash with an actual consumer mod.
             ProgressionRuntime.defaults(CommercePages.OWNER).iconSource(CommerceStepIcons.source());
             CommerceEngines.installGates(ProgressionDefaults::gateEvaluator);
+            // The offers' owner file (shop-entries.json), edited one offer at a time on the Shop Offers screen and
+            // folded again after each write.
+            OwnerFileBindings.register(ShopEntryOwnerLayer.binding(CommerceCatalogs::refreshShops));
+            CommerceOwnerBindings.all().forEach(OwnerFileBindings::register);
             getCommandRegistry().registerCommand(new ZigCommerceCommand());
             getEventRegistry().registerGlobal(PlayerReadyEvent.class,
                     event -> CommerceAudit.runLateAudit());
@@ -719,6 +895,28 @@ public class ZiggfreedCommonPlugin extends JavaPlugin {
             EncounterAudit.addRoleNameSource("placement", NpcPlacementConfig.getInstance()::rolesByPlacement);
         } catch (Throwable t) {
             SafeLog.warn("[encounter] seam wiring failed", t);
+        }
+    }
+
+    /**
+     * The hub's named spots span two modules that cannot see each other: an NPC placement (zc-dialogue) stands on a
+     * spot of a hub district (zc-instance) through the {@code ziggfreedcommon:hub} anchor provider, which the root
+     * registers as a plain type adapter over {@code HubAnchors.resolve}, and the hub audit reads which placements stand
+     * on hub spots, and whether each is switched on, off the placement store. Neither side decides anything here.
+     */
+    private void registerHubSeams() {
+        try {
+            AnchorResolverRegistry.register(HubAnchors.PROVIDER, HubAnchors.OWNER, request ->
+                    HubAnchors.resolve(request.world(), request.params()).stream()
+                            .map(spot -> new AnchorPosition(AnchorPosition.AnchorKind.CUSTOM,
+                                    HubAnchors.instanceId(spot), spot.x(), spot.y(), spot.z(), spot.yaw()))
+                            .toList());
+            HubValidator.placementAnchors(() -> NpcPlacementConfig.getInstance().customAnchorParams(HubAnchors.PROVIDER));
+            HubValidator.placementSwitchedOn(NpcPlacementConfig.getInstance()::isSwitchedOn);
+            HubValidator.placementWaitsOnDistrict((placement, district) ->
+                    NpcPlacementConfig.getInstance().waitsOnReading(placement, HubStanding.FACTOR, district));
+        } catch (Throwable t) {
+            SafeLog.warn("[hub] the hub's spots could not be handed to the placement engine", t);
         }
     }
 
@@ -772,7 +970,8 @@ public class ZiggfreedCommonPlugin extends JavaPlugin {
      * loot, gear sets, calendar events and their spawns, titles (the walk that builds the progression
      * runtime first, so no Title reward goes unchecked), Almanac pages, stats and the board sections that
      * name them, derived factors, NPC identities,
-     * NPC placements (claiming the first join's once-per-boot run, as commerce does), dungeons, reward chests, the
+     * NPC placements (claiming the first join's once-per-boot run, as commerce does), dungeons, reward chests, the hub's
+     * districts, the party board's settings and notes, the
      * conversations (claiming the first join's run too, as placements do), reputations and tracks (whose own
      * boot hooks then stand down, so an error prints once); and, always,
      * the once-per-boot warning for a loaded pack whose ziggfreed-common range this version fails
@@ -790,6 +989,7 @@ public class ZiggfreedCommonPlugin extends JavaPlugin {
                     new BootAudit.Pass(UseGateValidator.LOG_LABEL, UseGateValidator::audit),
                     new BootAudit.Pass(CalendarEventValidator.LOG_LABEL, CalendarEventValidator::audit),
                     new BootAudit.Pass(TitleValidator.LOG_LABEL, TitleValidator::auditForcingBuild),
+                    new BootAudit.Pass(MarkValidator.LOG_LABEL, MarkValidator::auditForcingBuild),
                     new BootAudit.Pass(AlmanacValidator.LOG_LABEL, AlmanacValidator::audit),
                     new BootAudit.Pass(StatValidator.LOG_LABEL, StatValidator::audit),
                     new BootAudit.Pass(DerivedFactorConfig.LOG_LABEL, () -> DerivedFactorConfig.getInstance().audit()),
@@ -798,6 +998,8 @@ public class ZiggfreedCommonPlugin extends JavaPlugin {
                             () -> NpcPlacementConfig.getInstance().claimLateFindings()),
                     new BootAudit.Pass(DungeonValidator.LOG_LABEL, DungeonValidator::audit),
                     new BootAudit.Pass(RewardChestValidator.LOG_LABEL, RewardChestValidator::audit),
+                    new BootAudit.Pass(HubValidator.LOG_LABEL, HubValidator::audit),
+                    new BootAudit.Pass(PartyBoardValidator.LOG_LABEL, PartyBoardValidator::audit),
                     new BootAudit.Pass(DialogueAudit.LOG_LABEL, DialogueAudit::claimLateFindings),
                     new BootAudit.Pass(ReputationValidator.LOG_LABEL, ReputationValidator::audit),
                     new BootAudit.Pass(TrackValidator.LOG_LABEL, TrackValidator::audit),
@@ -805,6 +1007,7 @@ public class ZiggfreedCommonPlugin extends JavaPlugin {
                     new BootAudit.Pass(ConditionalStatValidator.LOG_LABEL, ConditionalStatValidator::audit),
                     new BootAudit.Pass(StatTypeCeiling.LOG_LABEL, StatTypeCeiling::audit),
                     new BootAudit.Pass(ProcValidator.LOG_LABEL, ProcValidator::audit),
+                    new BootAudit.Pass(OwnerFormValidator.LOG_LABEL, OwnerFormValidator::audit),
                     new BootAudit.Pass(EditorSchemaAudit.LOG_LABEL, () -> EditorSchemaAudit.audit(List.of(
                             ProgressEditorDataSets.OBJECTIVE_KINDS, ProgressEditorDataSets.REWARD_KINDS,
                             EditorDataSets.assetIds("BlockType"), EditorDataSets.assetIds("Item"),
@@ -830,6 +1033,8 @@ public class ZiggfreedCommonPlugin extends JavaPlugin {
         EntityBootstrap.shutdown();
         // The text pack's zip is let go on a plugin unload (never on a server stop: the engine closes it then).
         ServerContentBootstrap.shutdown();
+        // The tracks' gain stat rows pack likewise.
+        TrackBootstrap.shutdown();
         CalendarBootstrap.shutdown();
         // The Almanac's server totals and the encounter board are written by a 3-second debounce the
         // server may never run before it exits, so the last counts and defeats are written here; every

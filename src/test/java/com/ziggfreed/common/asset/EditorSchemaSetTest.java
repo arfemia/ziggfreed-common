@@ -33,12 +33,17 @@ import com.hypixel.hytale.codec.schema.config.Schema;
 import com.hypixel.hytale.codec.util.RawJsonReader;
 import com.ziggfreed.common.achievement.asset.AchievementAsset;
 import com.ziggfreed.common.achievement.asset.AchievementCategoryAsset;
+import com.ziggfreed.common.achievement.asset.AchievementGeneratorAsset;
 import com.ziggfreed.common.achievement.asset.AchievementMilestoneAsset;
+import com.ziggfreed.common.almanac.AlmanacBootstrap;
+import com.ziggfreed.common.almanac.asset.AlmanacEntryAsset;
 import com.ziggfreed.common.loot.reward.CommandRewardKind;
 import com.ziggfreed.common.loot.reward.LootRewardKinds;
 import com.ziggfreed.common.loot.reward.RewardKindAsset;
 import com.ziggfreed.common.loot.reward.RewardKinds;
 import com.ziggfreed.common.objectives.title.TitleAsset;
+import com.ziggfreed.common.objectives.title.TitleGeneratorAsset;
+import com.ziggfreed.common.progress.asset.GeneratorRowAsset;
 import com.ziggfreed.common.progress.asset.ObjectiveKindAsset;
 import com.ziggfreed.common.progress.asset.ObjectiveKindConfig;
 import com.ziggfreed.common.progress.asset.ProgressEditorDataSets;
@@ -52,7 +57,14 @@ import com.ziggfreed.common.track.asset.TrackCurveAsset;
 import com.ziggfreed.common.track.pick.PickOptionAsset;
 import com.ziggfreed.common.track.pick.TrackPickAsset;
 import com.ziggfreed.common.track.pick.TrackPickGeneratorAsset;
+import com.ziggfreed.common.track.gain.TrackSettingsAsset;
+import com.ziggfreed.common.track.price.TrackPriceAsset;
+import com.ziggfreed.common.track.source.DiminishKeyAsset;
+import com.ziggfreed.common.pack.PackFloorAsset;
+import com.ziggfreed.common.track.pick.TrackPickRespecAsset;
+import com.ziggfreed.common.track.stance.TrackStanceAsset;
 import com.ziggfreed.common.track.source.TrackSourceAsset;
+import com.ziggfreed.common.track.source.TrackSourceGeneratorAsset;
 
 /**
  * The authored stores an admin makes in the Asset Editor export a schema set the editor can read: built
@@ -81,6 +93,8 @@ class EditorSchemaSetTest {
                         """)));
         ObjectiveKindConfig.getInstance().loadDefaults(Map.of("Kill_Entity", decode(ObjectiveKindAsset.CODEC,
                 ObjectiveKindAsset.class, "Kill_Entity", shipped("Kill_Entity"))));
+        // An Almanac page's Sections offer the parts registered on the page when the set is made, as at setup.
+        AlmanacBootstrap.registerParts();
     }
 
     @AfterEach
@@ -268,7 +282,15 @@ class EditorSchemaSetTest {
         out.put(TrackPickAsset.class, TrackPickAsset.CODEC);
         out.put(PickOptionAsset.class, PickOptionAsset.CODEC);
         out.put(TrackPickGeneratorAsset.class, TrackPickGeneratorAsset.CODEC);
+        out.put(TrackStanceAsset.class, TrackStanceAsset.CODEC);
+        out.put(TrackPickRespecAsset.class, TrackPickRespecAsset.CODEC);
+        out.put(GeneratorRowAsset.class, GeneratorRowAsset.CODEC);
         out.put(TrackSourceAsset.class, TrackSourceAsset.CODEC);
+        out.put(TrackSourceGeneratorAsset.class, TrackSourceGeneratorAsset.CODEC);
+        out.put(DiminishKeyAsset.class, DiminishKeyAsset.CODEC);
+        out.put(PackFloorAsset.class, PackFloorAsset.CODEC);
+        out.put(TrackPriceAsset.class, TrackPriceAsset.CODEC);
+        out.put(TrackSettingsAsset.class, TrackSettingsAsset.CODEC);
         out.put(ReputationAsset.class, ReputationAsset.CODEC);
         out.put(QuestAsset.class, QuestAsset.CODEC);
         out.put(QuestCategoryAsset.class, QuestCategoryAsset.CODEC);
@@ -276,9 +298,12 @@ class EditorSchemaSetTest {
         out.put(AchievementAsset.class, AchievementAsset.CODEC);
         out.put(AchievementCategoryAsset.class, AchievementCategoryAsset.CODEC);
         out.put(AchievementMilestoneAsset.class, AchievementMilestoneAsset.CODEC);
+        out.put(AchievementGeneratorAsset.class, AchievementGeneratorAsset.CODEC);
         out.put(TitleAsset.class, TitleAsset.CODEC);
+        out.put(TitleGeneratorAsset.class, TitleGeneratorAsset.CODEC);
         out.put(ObjectiveKindAsset.class, ObjectiveKindAsset.CODEC);
         out.put(RewardKindAsset.class, RewardKindAsset.CODEC);
+        out.put(AlmanacEntryAsset.class, AlmanacEntryAsset.CODEC);
         return out;
     }
 

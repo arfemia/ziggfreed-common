@@ -22,6 +22,7 @@ import com.hypixel.hytale.server.core.asset.type.item.config.Item;
 import com.ziggfreed.common.asset.EditorSchema;
 import com.ziggfreed.common.commerce.asset.CostAsset;
 import com.ziggfreed.common.codec.JsonTreeCodec;
+import com.ziggfreed.common.cost.CostScaling;
 import com.ziggfreed.common.grant.BuiltInGrants;
 import com.ziggfreed.common.grant.Grant;
 import com.ziggfreed.common.progress.gate.GateSpec;
@@ -52,8 +53,9 @@ import com.ziggfreed.common.track.asset.TrackAsset;
  * the mod is not installed), {@code Prerequisites} (picks or options on the same track taken first), {@code Where}
  * (the trainers whose page offers it; none means the track's own page), {@code SpendCap} (the most points of its
  * Cost's pool a player may have spent with this one taken), {@code Node} (the either-or it is one face of, on any
- * track) and {@code ResetsAs} (which of the track's {@code Prestige.Resets} switches decides what a prestige does to
- * it, R852). A choice's offers are a function of the files alone (R724): every option open at a slot's level, the
+ * track), {@code ResetsAs} (which of the track's {@code Prestige.Resets} switches decides what a prestige does to
+ * it, R852), {@code Stance} (the stance it belongs to: owned for good, counting only while its face is held, see
+ * {@code stance.Stances}) and {@code TaughtOnly} (never offered or taken, only taught). A choice's offers are a function of the files alone (R724): every option open at a slot's level, the
  * same on every server. Every leaf inherits through {@code Parent}; a server owner retunes a pick in
  * {@code mods/ziggfreedcommon/track-picks.json}.
  *
@@ -65,6 +67,12 @@ public final class TrackPickAsset implements JsonAssetWithMap<String, DefaultAss
 
     /** The store's content path; the folders below it are the author's own grouping. */
     public static final String TYPE_ROOT = "ZiggfreedCommon/TrackPicks";
+
+    /** The frame a pick writing none takes: the game's plain item quality. */
+    public static final String DEFAULT_FRAME = "Common";
+
+    /** The engine's asset type a pick's {@code Frame} names, as the Asset Editor's picker knows it. */
+    static final String FRAME_ASSET_TYPE = "ItemQuality";
 
     /** The sentence the Asset Editor shows beside a pick's own {@code Requires}. */
     static final String REQUIRES_DOCUMENTATION = "What a player must meet to take this pick, in the Requires "
@@ -80,8 +88,9 @@ public final class TrackPickAsset implements JsonAssetWithMap<String, DefaultAss
     /** The Parent as the pack layer wrote it, for an owner entry (whose own decode names itself): see {@link #parentId}. */
     @Nullable private String lineage;
     @Nullable protected String track;
-    @Nullable protected ContentTextAsset text;
+    @Nullable protected PickTextAsset text;
     @Nullable protected String icon;
+    @Nullable protected String frame;
     @Nullable protected Integer order;
     @Nullable protected Integer at;
     @Nullable protected Integer choose;
@@ -96,6 +105,9 @@ public final class TrackPickAsset implements JsonAssetWithMap<String, DefaultAss
     @Nullable protected String resetsAs;
     @Nullable protected String branch;
     @Nullable protected String[] node;
+    @Nullable protected Stance stance;
+    @Nullable protected Boolean taughtOnly;
+    @Nullable protected Integer respecDiscount;
     @Nullable protected Grant[] grants;
 
     /** The live part of the {@code Requires} block, lifted once per instance ({@link StoreGates#live}). */
@@ -133,14 +145,23 @@ public final class TrackPickAsset implements JsonAssetWithMap<String, DefaultAss
             .documentation("The track this pick sits on, by id: its levels open the pick, its points pay for it "
                     + "unless Cost names another track, and its prestige setting decides what a prestige does to it. "
                     + "A pick naming no switched-on track is nowhere.").add()
-            .appendInherited(new KeyedCodec<>("Text", ContentTextAsset.CODEC, false),
+            .appendInherited(new KeyedCodec<>("Text", PickTextAsset.CODEC, false),
                     (a, v) -> a.text = v, a -> a.text, (a, p) -> a.text = p.text)
-            .documentation("What the pick is called (TitleKey) and its description (FlavorKey), as localization keys "
-                    + "in your own lang file. Without a TitleKey it is named by its id.").add()
+            .documentation("What the pick is called (TitleKey), its description (FlavorKey) and the short line "
+                    + "saying what it is good for (GoodForKey), as localization keys in your own lang file. Without a "
+                    + "TitleKey it is named by its id.").add()
             .appendInherited(new KeyedCodec<>("Icon", Codec.STRING, false),
                     (a, v) -> a.icon = v, a -> a.icon, (a, p) -> a.icon = p.icon)
             .metadata(EditorSchema.assetRef(Item.class))
             .documentation("The item whose picture stands for the pick.").add()
+            .appendInherited(new KeyedCodec<>("Frame", Codec.STRING, false),
+                    (a, v) -> a.frame = v, a -> a.frame, (a, p) -> a.frame = p.frame)
+            .metadata(EditorSchema.assetRef(FRAME_ASSET_TYPE))
+            .metadata(EditorSchema.defaultValue(DEFAULT_FRAME))
+            .documentation("The item quality whose slot frames the pick's picture on its track's tree, by id, so the "
+                    + "frame says how much the pick weighs: Common for a plain number, Uncommon a knack, Rare a "
+                    + "choice, Epic a Specialty, Legendary the Mastery. Common when unauthored; one the server does "
+                    + "not have draws the Common frame. Write it once on a skeleton for a whole row.").add()
             .appendInherited(new KeyedCodec<>("Order", Codec.INTEGER, false),
                     (a, v) -> a.order = v, a -> a.order, (a, p) -> a.order = p.order)
             .metadata(EditorSchema.defaultValue(0L))
@@ -212,6 +233,28 @@ public final class TrackPickAsset implements JsonAssetWithMap<String, DefaultAss
                     + "by; any after it are further either-ors the pick belongs to (two picks of different rows that "
                     + "rule each other out). Give a group an id no other track's picks use unless they belong to the "
                     + "same choice. Leave it out for a pick that stands alone.").add()
+            .appendInherited(new KeyedCodec<>("Stance", Stance.CODEC, false),
+                    (a, v) -> a.stance = v, a -> a.stance, (a, p) -> a.stance = p.stance)
+            .documentation("The stance this pick belongs to (a file under Server/ZiggfreedCommon/TrackStances): the "
+                    + "pick is owned for good once taken, but what it grants, every proc and ability change that "
+                    + "opens on it, and its ziggfreedcommon:track_pick reading count only while its face is held in "
+                    + "one of the stance's slots. A pick writing no Face is a face itself, of the Kind it writes; one "
+                    + "writing Face is a step of that face and lives while that face is held. Leave it out for a "
+                    + "pick that always counts once taken.").add()
+            .appendInherited(new KeyedCodec<>("TaughtOnly", Codec.BOOLEAN, false),
+                    (a, v) -> a.taughtOnly = v, a -> a.taughtOnly, (a, p) -> a.taughtOnly = p.taughtOnly)
+            .metadata(EditorSchema.defaultValue(false))
+            .documentation("True keeps this pick off every page: it is never offered, owed or taken by a player, "
+                    + "only taught (an admin's /zigtrack pick --pick, a one-time move from an older system, or a "
+                    + "Pick reward when its Claim is collected). A respec, a saved build swap and a prestige keep it. "
+                    + "Write it on a key, such as the pick a stance's slot opens on. False when unauthored.").add()
+            .appendInherited(new KeyedCodec<>("RespecDiscount", Codec.INTEGER, false),
+                    (a, v) -> a.respecDiscount = v, a -> a.respecDiscount, (a, p) -> a.respecDiscount = p.respecDiscount)
+            .metadata(EditorSchema.defaultValue(0L))
+            .documentation("While a player owns this pick, a respec of its own track costs this many percent less "
+                    + "(0 to 100; several such picks add up, 100 at most, and 100 makes it free). A convenience a "
+                    + "pick can be, never power: write it on a TaughtOnly pick a shop's Pick reward teaches, so the "
+                    + "respec that clears the tree keeps it. 0 when unauthored.").add()
             .appendInherited(new KeyedCodec<>("Grants", Grant.ARRAY_CODEC, false),
                     (a, v) -> a.grants = v, a -> a.grants, (a, p) -> a.grants = p.grants)
             .documentation("What a pick bought outright grants each time it is taken (a choice grants what its "
@@ -283,6 +326,24 @@ public final class TrackPickAsset implements JsonAssetWithMap<String, DefaultAss
     @Nullable
     public String icon() {
         return blankToNull(icon);
+    }
+
+    /** The item quality framing the pick on its tree, as written, trimmed; {@link #DEFAULT_FRAME} unauthored. */
+    @Nonnull
+    public String frame() {
+        String written = blankToNull(frame);
+        return written == null ? DEFAULT_FRAME : written;
+    }
+
+    /** Whether the pick writes its own {@code Frame} (or its skeleton does). */
+    public boolean writesFrame() {
+        return blankToNull(frame) != null;
+    }
+
+    /** The key of the line saying what the pick is good for, or null when none is authored. */
+    @Nullable
+    public String goodForKey() {
+        return text == null ? null : text.goodForKey();
     }
 
     public int order() {
@@ -357,6 +418,12 @@ public final class TrackPickAsset implements JsonAssetWithMap<String, DefaultAss
         return cost == null || cost.price == null || cost.price.isFree() ? null : cost.price;
     }
 
+    /** How the price grows with each take ({@code Cost.Scaling}) as written, or null for a price that stays the same. */
+    @Nullable
+    public Scaling priceScaling() {
+        return cost == null ? null : cost.scaling;
+    }
+
     /** The prerequisite ids, lower-cased, blanks left out. */
     @Nonnull
     public List<String> prerequisites() {
@@ -424,6 +491,56 @@ public final class TrackPickAsset implements JsonAssetWithMap<String, DefaultAss
     public String node() {
         List<String> all = nodes();
         return all.isEmpty() ? null : all.get(0);
+    }
+
+    /**
+     * The stance this pick belongs to ({@code Stance.Id}), lower-cased, or null for a pick that always counts once
+     * taken.
+     */
+    @Nullable
+    public String stanceId() {
+        String key = stance == null ? null : TrackKey.normalize(stance.id);
+        return key == null || key.isEmpty() ? null : key;
+    }
+
+    /**
+     * The face of its stance this pick lives with, lower-cased: its {@code Stance.Face}, else its own id (a pick
+     * writing no Face is a face itself); null for a pick in no stance.
+     */
+    @Nullable
+    public String stanceFace() {
+        if (stanceId() == null) {
+            return null;
+        }
+        String face = TrackKey.normalize(stance.face);
+        return face.isEmpty() ? TrackKey.normalize(id) : face;
+    }
+
+    /** Is this pick a face of its stance (it writes a {@code Stance} and no other pick as its Face)? */
+    public boolean isStanceFace() {
+        String face = stanceFace();
+        return face != null && face.equals(TrackKey.normalize(id));
+    }
+
+    /**
+     * The kind this pick is as a face ({@code Stance.Kind}), lower-cased, or null when it writes none (a face of no
+     * kind: held under no kind's cap and paying no kind's grants), is a step of another face (whose kind counts, never
+     * its own) or is in no stance.
+     */
+    @Nullable
+    public String stanceKind() {
+        String key = isStanceFace() ? TrackKey.normalize(stance.kind) : null;
+        return key == null || key.isEmpty() ? null : key;
+    }
+
+    /** Is this pick only ever taught ({@code TaughtOnly}): never offered, owed or taken? */
+    public boolean taughtOnly() {
+        return Boolean.TRUE.equals(taughtOnly);
+    }
+
+    /** How many percent less its own track's respec costs while a player owns this pick: 0 to 100, 0 unauthored. */
+    public int respecDiscount() {
+        return respecDiscount == null ? 0 : Math.max(0, Math.min(100, respecDiscount));
     }
 
     /** The grants a pick bought outright pays (null entries left out). */
@@ -629,12 +746,16 @@ public final class TrackPickAsset implements JsonAssetWithMap<String, DefaultAss
         }
     }
 
-    /** The Cost group: points of a track each take spends, and a price in any wallet or item besides. */
+    /**
+     * The Cost group: points of a track each take spends, a price in any wallet or item besides, and how that price
+     * grows with each take ({@code Scaling}).
+     */
     public static final class Cost {
 
         @Nullable protected Integer points;
         @Nullable protected String track;
         @Nullable protected CostAsset price;
+        @Nullable protected Scaling scaling;
 
         public static final BuilderCodec<Cost> CODEC = BuilderCodec.builder(Cost.class, Cost::new)
                 .appendInherited(new KeyedCodec<>("Points", Codec.INTEGER, false),
@@ -655,9 +776,90 @@ public final class TrackPickAsset implements JsonAssetWithMap<String, DefaultAss
                         + "is free, and a walk that spends picks for the player (a starter build, a re-spend) "
                         + "passes a priced pick over. Free when unauthored.")
                 .add()
+                .appendInherited(new KeyedCodec<>("Scaling", Scaling.CODEC, false),
+                        (o, v) -> o.scaling = v, o -> o.scaling, (o, p) -> o.scaling = p.scaling)
+                .documentation("How the Price grows with each take of a pick taken more than once (Repeat): every "
+                        + "wallet amount and item count of the next take is worked out from the takes already owned, "
+                        + "so the tenth rank costs more than the first. The Points never grow. A respec that gives a "
+                        + "pick back works its refund out from the same prices. Leave it out for a price that stays "
+                        + "the same.")
+                .add()
                 .build();
 
         public Cost() {
+        }
+    }
+
+    /**
+     * The Cost group's {@code Scaling}: how a pick's {@code Price} grows with each take, read into the library's one
+     * growth rule (zc-commerce's {@link CostScaling}): {@code Curve}, {@code Multiplier}, {@code SoftCap}.
+     */
+    public static final class Scaling {
+
+        /** {@code Curve} authored as "multiply by Multiplier for each take owned"; the default. */
+        public static final String EXPONENTIAL = "Exponential";
+
+        /** {@code Curve} authored as "the base times the take's number raised to Multiplier". */
+        public static final String POLYNOMIAL = "Polynomial";
+
+        @Nullable protected String curve;
+        @Nullable protected Double multiplier;
+        @Nullable protected Integer softCap;
+
+        public static final BuilderCodec<Scaling> CODEC = BuilderCodec.builder(Scaling.class, Scaling::new)
+                .appendInherited(new KeyedCodec<>("Curve", Codec.STRING, false),
+                        (o, v) -> o.curve = v, o -> o.curve, (o, p) -> o.curve = p.curve)
+                .metadata(EditorSchema.oneOfDocumented(
+                        EXPONENTIAL, "Each take costs Multiplier times the one before",
+                        POLYNOMIAL, "Take n costs the base times n to the power of Multiplier"))
+                .metadata(EditorSchema.defaultValue(EXPONENTIAL))
+                .documentation("The shape of the growth: Exponential (unauthored) multiplies the price by Multiplier "
+                        + "for every take already owned (500 at 1.1: 500, 550, 605...); Polynomial pays the base times "
+                        + "the take's number raised to Multiplier (500 at 1: 500, 1000, 1500...), gentler at high "
+                        + "ranks.").add()
+                .appendInherited(new KeyedCodec<>("Multiplier", Codec.DOUBLE, false),
+                        (o, v) -> o.multiplier = v, o -> o.multiplier, (o, p) -> o.multiplier = p.multiplier)
+                .metadata(EditorSchema.defaultValue(1.0))
+                .documentation("How steep the growth is. 1 when unauthored (0 or less reads as 1): the same price "
+                        + "every take on Exponential, a straight line on Polynomial.").add()
+                .appendInherited(new KeyedCodec<>("SoftCap", Codec.INTEGER, false),
+                        (o, v) -> o.softCap = v, o -> o.softCap, (o, p) -> o.softCap = p.softCap)
+                .metadata(EditorSchema.defaultValue(0L))
+                .documentation("The number of takes owned the growth stops at: every take past it costs what that "
+                        + "one cost. 0 when unauthored: it never stops.").add()
+                .build();
+
+        public Scaling() {
+        }
+
+        /** Java-side factory (a test); sets the same fields the codec fills. */
+        @Nonnull
+        public static Scaling of(@Nullable String curve, @Nullable Double multiplier, @Nullable Integer softCap) {
+            Scaling scaling = new Scaling();
+            scaling.curve = curve;
+            scaling.multiplier = multiplier;
+            scaling.softCap = softCap;
+            return scaling;
+        }
+
+        /** The curve word as written, or null when unauthored. */
+        @Nullable
+        public String getCurve() {
+            return blankToNull(curve);
+        }
+
+        /** True when a {@code Curve} is written that is neither word (it reads as Exponential). */
+        public boolean hasUnknownCurve() {
+            String word = getCurve();
+            return word != null && !EXPONENTIAL.equalsIgnoreCase(word) && !POLYNOMIAL.equalsIgnoreCase(word);
+        }
+
+        /** The runtime growth rule this group reads as: Exponential unless Polynomial is written. */
+        @Nonnull
+        public CostScaling toScaling() {
+            CostScaling.Curve shape = POLYNOMIAL.equalsIgnoreCase(getCurve() == null ? "" : getCurve())
+                    ? CostScaling.Curve.POLYNOMIAL : CostScaling.Curve.EXPONENTIAL;
+            return CostScaling.of(shape, multiplier == null ? 1.0 : multiplier, softCap == null ? 0 : softCap);
         }
     }
 
@@ -691,6 +893,45 @@ public final class TrackPickAsset implements JsonAssetWithMap<String, DefaultAss
                 .build();
 
         public Where() {
+        }
+
+        /** The placements named, lower-cased, blanks and repeats left out; empty for none. */
+        @Nonnull
+        public List<String> placements() {
+            return lowered(placements);
+        }
+    }
+
+    /**
+     * The Stance group: the stance a pick belongs to, the face it lives with, and (on a face) its kind. A pick naming
+     * no {@code Face} is a face itself.
+     */
+    public static final class Stance {
+
+        @Nullable protected String id;
+        @Nullable protected String face;
+        @Nullable protected String kind;
+
+        public static final BuilderCodec<Stance> CODEC = BuilderCodec.builder(Stance.class, Stance::new)
+                .appendInherited(new KeyedCodec<>("Id", Codec.STRING, false),
+                        (o, v) -> o.id = v, o -> o.id, (o, p) -> o.id = p.id)
+                .metadata(EditorSchema.assetRef("TrackStanceAsset"))
+                .documentation("The stance, by id (a file under Server/ZiggfreedCommon/TrackStances). A stance no "
+                        + "file defines, or one switched off, holds nothing, so a pick naming it counts nowhere.")
+                .add()
+                .appendInherited(new KeyedCodec<>("Face", Codec.STRING, false),
+                        (o, v) -> o.face = v, o -> o.face, (o, p) -> o.face = p.face)
+                .metadata(EditorSchema.assetRef(TrackPickAsset.class))
+                .documentation("The face this pick is a step of, by its pick id: the pick counts while that face is "
+                        + "held. Leave it out on the face itself.").add()
+                .appendInherited(new KeyedCodec<>("Kind", Codec.STRING, false),
+                        (o, v) -> o.kind = v, o -> o.kind, (o, p) -> o.kind = p.kind)
+                .documentation("On a face: its kind, one the stance's Kinds names (your own word, such as Weapon), "
+                        + "which decides how many faces of it may be held at once and what holding one adds. A step "
+                        + "writing Face reads its face's kind, never its own.").add()
+                .build();
+
+        public Stance() {
         }
     }
 }

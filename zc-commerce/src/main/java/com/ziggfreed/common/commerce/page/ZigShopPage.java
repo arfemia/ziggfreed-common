@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -51,7 +52,6 @@ import com.ziggfreed.common.shop.asset.StorefrontAsset;
 import com.ziggfreed.common.subject.Subject;
 import com.ziggfreed.common.text.ContentTextAsset;
 import com.ziggfreed.common.ui.SettingsUiUtil;
-import com.ziggfreed.common.ui.UiRetint;
 import com.ziggfreed.common.ui.UiText;
 import com.ziggfreed.common.ui.ZigRichButton;
 import com.ziggfreed.common.ui.icon.IconRenderer;
@@ -60,6 +60,8 @@ import com.ziggfreed.common.ui.kit.Pill;
 import com.ziggfreed.common.ui.kit.TilePainter;
 import com.ziggfreed.common.ui.kit.Tone;
 import com.ziggfreed.common.ui.kit.WareTile;
+import com.ziggfreed.common.ui.kit.ZigStyles;
+import com.ziggfreed.common.ui.kit.ZigTokens;
 import com.ziggfreed.common.ui.toast.RewardToastLines;
 import com.ziggfreed.common.ui.toast.ToastKind;
 import com.ziggfreed.common.ui.toast.ToastSpec;
@@ -82,6 +84,15 @@ import com.ziggfreed.common.util.SafeLog;
  * reads below, in the category order the storefront itself declared. Every run is the kit's titled
  * section of ware tiles, the vanilla Memories grid: a picture, a name and a price per ware, the way a
  * vendor's window reads, and a ware out of reach dimmed with its reason on hover.
+ *
+ * <h2>What he cannot buy yet waits below</h2>
+ *
+ * <p>A standing ware behind a requirement he has not met leaves its category for the Locked head under the
+ * catalogue: one group per thing that opens it, headed by that requirement in the shared lock words, the nearest
+ * first, each with how far he is. The head opens and folds at a press, its first groups showing and a "Show N more"
+ * row holding back the rest, both partial updates of what the build already appended. Which row goes where, in what
+ * order and under which head is {@link ShopPlan}'s, the pure plan this page paints; a storefront with no locked row
+ * plans exactly as it always did.
  *
  * <p>Two dropdowns narrow the list: one names every run the storefront draws (each shelf, each
  * category), the other keeps only the rotating or only the standing stock. Both are page-instance
@@ -125,11 +136,11 @@ public final class ZigShopPage extends ToastablePage<ShopEventData> {
     /** A ceiling on the chips in one strip, so a wide price cannot push a row off the panel. */
     private static final int MAX_CHIPS = 6;
 
-    /** The reroll button's words at rest; armed, they turn the short colour. */
-    private static final String REROLL_TEXT = "#c6d4e4";
+    /** The reroll button's words at rest, as Pages/ZigShopPage.ui authors them; armed, they turn the short colour. */
+    private static final String REROLL_TEXT = ZigTokens.INK_STRONG;
 
     /** The Buy button's words, as Pages/ZigShopPage.ui authors them. */
-    private static final String BUY_TEXT = "#eef4fb";
+    private static final String BUY_TEXT = ZigTokens.INK_BRIGHT;
 
     /** The rich buttons' style document, rooted at {@code Common/UI/Custom/} as {@code Value.ref} takes it. */
     private static final String BUTTON_STYLES = "Common/ZigButtons.ui";
@@ -178,15 +189,51 @@ public final class ZigShopPage extends ToastablePage<ShopEventData> {
     /** Which shelf and position each drawn offer came from, for a reroll press. */
     private final Map<String, ShelfPosition> shelfOf = new LinkedHashMap<>();
 
+    /**
+     * The buyer's own word on the Locked head (null until he presses it) and on its Show more row. Page-instance state
+     * like the filters: it holds across every rebuild of one visit and is forgotten when the page is next opened.
+     */
+    @Nullable private Boolean lockedOpen;
+    private boolean lockedExpanded;
+
+    /**
+     * What the last full build drew of the Locked head, for its two partial updates: the fold's root (null when none
+     * was drawn), whether it was drawn open, the roots of the groups its Show more row holds back, and that row's root
+     * (null when there is none). A press with nothing recorded reopens the page instead.
+     */
+    @Nullable private String lockedFold;
+    private boolean lockedFoldOpen;
+    private final List<String> lockedHeld = new ArrayList<>();
+    @Nullable private String lockedMore;
+
+    /** Each listed offer's purchase check in the build being painted, asked once for its plan and its tile. */
+    private final Map<String, ShopEngine.PurchaseCheck> checked = new LinkedHashMap<>();
+
     /** Where one drawn offer sits: which rotating shelf, and which slot of it. */
     private record ShelfPosition(@Nonnull String shelfId, int position) {
     }
 
+    /**
+     * The listing tag this visit was opened for (a page's own button: one track's offers), null for none: the run
+     * filter starts on {@link ShopSections#FILTER_TAGGED}, and the player may pick any other entry to see everything.
+     */
+    @Nullable private final String tag;
+
     public ZigShopPage(@Nonnull PlayerRef playerRef, @Nonnull String shopId,
             @Nonnull CommercePageDeps deps) {
+        this(playerRef, shopId, deps, null);
+    }
+
+    /** A storefront opened on the offers whose {@code Listing.Tags} carry {@code tag} (null or blank: all of them). */
+    public ZigShopPage(@Nonnull PlayerRef playerRef, @Nonnull String shopId,
+            @Nonnull CommercePageDeps deps, @Nullable String tag) {
         super(playerRef, CustomPageLifetime.CanDismissOrCloseThroughInteraction, ShopEventData.CODEC);
         this.shopId = shopId;
         this.deps = deps;
+        this.tag = tag == null || tag.isBlank() ? null : tag.trim();
+        if (this.tag != null) {
+            this.runFilter = ShopSections.FILTER_TAGGED;
+        }
     }
 
     // ==================== build ====================
@@ -200,6 +247,10 @@ public final class ZigShopPage extends ToastablePage<ShopEventData> {
 
         wareOf.clear();
         shelfOf.clear();
+        checked.clear();
+        lockedFold = null;
+        lockedHeld.clear();
+        lockedMore = null;
 
         StorefrontAsset asset = shopAsset();
         cmd.set("#ShopTitle.TextSpans", CommerceText.title(asset == null ? null : asset.getText(),
@@ -231,37 +282,63 @@ public final class ZigShopPage extends ToastablePage<ShopEventData> {
 
         long now = System.currentTimeMillis();
         ShopEngine engine = CommerceEngines.shopsAt(shopId);
-        List<Run> runs = runsOf(engine, subject, now);
-        if (runs.isEmpty()) {
+        List<Run> all = runsOf(engine, subject, now);
+        if (all.isEmpty()) {
             // The filters stay hidden with nothing to narrow: an empty storefront is its own line.
             showEmpty(cmd, text("shop.empty.nothing"));
             renderToastInto(cmd);
             return;
         }
-        renderFilters(cmd, events, runs);
-
-        List<Run> visibleRuns = new ArrayList<>(runs.size());
-        List<String> orderedIds = new ArrayList<>();
-        for (Run run : runs) {
-            if (!ShopSections.runMatches(run.kind(), run.runId(), runFilter, kindFilter)) {
-                continue;
-            }
-            visibleRuns.add(run);
-            for (ShopOffer offer : run.offers()) {
-                orderedIds.add(offer.offerId());
-            }
+        // What he can buy reads first in its runs, and what he cannot buy yet waits below under the Locked head,
+        // grouped by what opens it (ShopPlan): the page only paints the plan.
+        Map<String, ShopPlan.Status> statuses = statusesOf(engine, subject, all, now);
+        Function<String, ShopPlan.Status> status = id -> statuses.get(CommerceText.normalize(id));
+        ShopPlan.Settings settings = ShopPlan.Settings.of(
+                asset == null ? StorefrontAsset.LockedRows.DEFAULT : asset.lockedRowsOrDefault());
+        // Opened for one tag: only the rows carrying it, in their runs, so the Locked head and every count follow. With
+        // nothing carrying it that the page would draw (none listed now, or every one kept off the page while locked),
+        // the tag's entry is not offered and the visit reads as the whole storefront.
+        List<Run> tagged = taggedRuns(all);
+        boolean hasTagged = !tagged.isEmpty() && !ShopPlan.layout(planRuns(tagged), status, settings).isEmpty();
+        if (!hasTagged && CommerceText.sameId(ShopSections.FILTER_TAGGED, runFilter)) {
+            this.runFilter = ShopSections.FILTER_ALL;
         }
+        boolean taggedView = CommerceText.sameId(ShopSections.FILTER_TAGGED, runFilter);
+        List<Run> runs = taggedView ? tagged : all;
+        ShopPlan.Layout layout = ShopPlan.layout(planRuns(runs), status, settings);
+        if (layout.isEmpty()) {
+            // Every row is kept off the page until it opens: an empty storefront, as far as he can see.
+            showEmpty(cmd, text("shop.empty.nothing"));
+            renderToastInto(cmd);
+            return;
+        }
+        renderFilters(cmd, events, pageRuns(runs, layout.drawable()), layout.hasLocked(), hasTagged);
+
+        ShopPlan.Plan plan = ShopPlan.view(layout, status, new ShopPlan.View(
+                taggedView ? ShopSections.FILTER_ALL : runFilter, kindFilter, lockedOpen, lockedExpanded), MAX_TILES);
         // The count reports what is actually on the page, filters applied, or the line would say
-        // "13 for sale" over a list showing three.
-        cmd.set("#OfferCount.TextSpans", text("shop.count", orderedIds.size()));
-        if (orderedIds.isEmpty()) {
+        // "13 for sale" over a list showing three; the Locked head carries its own count.
+        cmd.set("#OfferCount.TextSpans", plan.lockedOnly() && plan.locked() != null
+                ? text("shop.count.locked", plan.locked().rows()) : text("shop.count", plan.forSale()));
+        if (plan.orderedIds().isEmpty()) {
             showEmpty(cmd, text("shop.empty.filtered"));
             renderToastInto(cmd);
             return;
         }
-        this.selectedOfferId = ShopSections.select(orderedIds, selectedOfferId);
+        // A selection he made survives while its row is painted; a fresh one opens on the first row he can see, never
+        // on one behind a folded head or a Show more row (none: the panel stays closed).
+        String kept = ShopSections.select(plan.orderedIds(), selectedOfferId);
+        this.selectedOfferId = selectedOfferId != null && CommerceText.sameId(kept, selectedOfferId)
+                ? kept : ShopSections.select(plan.selectable(), null);
 
-        appendRuns(cmd, events, engine, subject, visibleRuns, now);
+        int sections = appendRuns(cmd, events, engine, subject, pageRuns(runs, plan.runs()), now);
+        if (plan.locked() != null) {
+            appendLocked(cmd, events, engine, subject, plan, sections, offersOf(runs), now);
+        }
+        if (plan.nothingToBuy()) {
+            cmd.set("#ListNote.TextSpans", text("shop.empty.locked_below"));
+            cmd.set("#ListNote.Visible", true);
+        }
 
         // Bound ONCE per build with no offer id: the handlers act on whatever the detail panel is
         // showing, so a partial update can swap the panel without needing a binding it cannot add.
@@ -406,6 +483,48 @@ public final class ZigShopPage extends ToastablePage<ShopEventData> {
     }
 
     /**
+     * {@code runs} narrowed to the offers whose {@code Listing.Tags} carry this visit's {@link #tag}, each run keeping
+     * its heading and order, a run left with none dropped; empty with no tag.
+     */
+    @Nonnull
+    private List<Run> taggedRuns(@Nonnull List<Run> runs) {
+        if (tag == null) {
+            return List.of();
+        }
+        List<Run> out = new ArrayList<>();
+        for (Run run : runs) {
+            List<ShopOffer> kept = new ArrayList<>();
+            for (ShopOffer offer : run.offers()) {
+                if (offer instanceof ShopEntryOffer entry && entry.asset().getListing() != null
+                        && ShopSections.tagged(entry.asset().getListing().tagList(), tag)) {
+                    kept.add(offer);
+                }
+            }
+            if (!kept.isEmpty()) {
+                out.add(new Run(run.heading(), run.meta(), kept, run.kind(), run.runId()));
+            }
+        }
+        return out;
+    }
+
+    /**
+     * The run filter's entry for this visit's tag: "{0} only", {0} being what follows the tag's last {@code :} (a
+     * track's id in {@code track:Mining}), named through the consumer's {@link CommercePageDeps#titleArgs} as a
+     * generated row's argument is, else as written.
+     */
+    @Nonnull
+    private Message tagEntry() {
+        String value = tag == null ? "" : tag.substring(tag.lastIndexOf(':') + 1).trim();
+        Object named = null;
+        try {
+            named = value.isEmpty() ? null : deps.titleArgs().resolve(value);
+        } catch (Throwable ignored) {
+            // A consumer's naming failing costs the word, never the filter.
+        }
+        return text("shop.filter.tag", named instanceof Message message ? message : Message.raw(value));
+    }
+
+    /**
      * What a category run is called, on the one ladder both screens use: what the storefront (or a
      * storefront it includes) wrote beside that category, then what a consumer ships for it, then this
      * library's own word for the common shelves, then the category itself. The bucket carrying no
@@ -425,20 +544,36 @@ public final class ZigShopPage extends ToastablePage<ShopEventData> {
      * currently hide - so the way back out is always on the page. A run filter naming a run that
      * is no longer drawn (its shelf rotated away) heals to All rather than pinning the page to an
      * empty list nothing on screen explains; the dropdowns are String-only sinks, so every label
-     * flattens.
+     * flattens. While some rows are locked, the run filter also offers Can buy now, second, and
+     * Locked, last ({@link ShopPlan}); with none it is exactly the list it always was. A visit opened
+     * for a tag that something listed carries offers that tag's rows first ({@link #tagEntry}).
      */
     private void renderFilters(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
-            @Nonnull List<Run> runs) {
+            @Nonnull List<Run> runs, boolean hasLocked, boolean hasTagged) {
         cmd.set("#FilterRow.Visible", true);
 
-        List<DropdownEntryInfo> runEntries = new ArrayList<>(runs.size() + 1);
+        List<DropdownEntryInfo> runEntries = new ArrayList<>(runs.size() + 4);
+        boolean filterStillDrawn = false;
+        if (hasTagged) {
+            runEntries.add(SettingsUiUtil.entry(UiText.flatten(tagEntry()), ShopSections.FILTER_TAGGED));
+            filterStillDrawn = CommerceText.sameId(ShopSections.FILTER_TAGGED, runFilter);
+        }
         runEntries.add(SettingsUiUtil.entry(UiText.flatten(text("shop.filter.all_sections")),
                 ShopSections.FILTER_ALL));
-        boolean filterStillDrawn = false;
+        if (hasLocked) {
+            runEntries.add(SettingsUiUtil.entry(UiText.flatten(text("shop.filter.buyable")),
+                    ShopSections.FILTER_BUYABLE));
+            filterStillDrawn = filterStillDrawn || CommerceText.sameId(ShopSections.FILTER_BUYABLE, runFilter);
+        }
         for (Run run : runs) {
             String value = ShopSections.runKey(run.kind(), run.runId());
             runEntries.add(SettingsUiUtil.entry(UiText.flatten(run.heading()), value));
             filterStillDrawn = filterStillDrawn || CommerceText.sameId(value, runFilter);
+        }
+        if (hasLocked) {
+            runEntries.add(SettingsUiUtil.entry(UiText.flatten(text("shop.filter.locked")),
+                    ShopSections.FILTER_LOCKED));
+            filterStillDrawn = filterStillDrawn || CommerceText.sameId(ShopSections.FILTER_LOCKED, runFilter);
         }
         if (!filterStillDrawn) {
             this.runFilter = ShopSections.FILTER_ALL;
@@ -462,8 +597,10 @@ public final class ZigShopPage extends ToastablePage<ShopEventData> {
      * tile's selector for the partial updates. The tile ceiling is shared by the whole page, and a
      * section is only started with room for at least one tile under it, so a list cut short never
      * ends on a heading with nothing beneath.
+     *
+     * @return how many sections went into the list, where the Locked head goes next
      */
-    private void appendRuns(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
+    private int appendRuns(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
             @Nonnull ShopEngine engine, @Nonnull Subject subject, @Nonnull List<Run> runs, long now) {
         int section = 0;
         int budget = MAX_TILES;
@@ -476,27 +613,176 @@ public final class ZigShopPage extends ToastablePage<ShopEventData> {
             String grid = TilePainter.section(cmd, LIST, section++, run.heading(), run.meta());
             List<WareTile> tiles = new ArrayList<>(shown.size());
             for (ShopOffer offer : shown) {
-                tiles.add(wareTile(engine, subject, offer, now));
+                tiles.add(wareTile(engine, subject, offer, now, 0));
             }
-            List<String> selectors = TilePainter.wares(cmd, events, grid, tiles,
-                    tile -> EventData.of("Action", "select").append("OfferId", tile.id()));
-            for (int i = 0; i < shown.size(); i++) {
-                // An offer drawn twice (two shelves landing on it) answers with its first tile.
-                wareOf.putIfAbsent(CommerceText.normalize(shown.get(i).offerId()), selectors.get(i));
+            paintWares(cmd, events, grid, shown, tiles);
+        }
+        return section;
+    }
+
+    /**
+     * The Locked head after the runs ({@link TilePainter#fold}, its count every locked row), and under it one titled
+     * run per group: what opens it as its heading, how far he is as its meta, its rows as ware tiles, dimmed with the
+     * lock as every locked ware reads. Every group is appended in this build, the ones past the preview hidden behind
+     * the kit's "Show N more" row, so opening the head and showing the rest are partial updates that keep the scroll
+     * and every binding (the head and the row, recorded for {@link #toggleLocked} and {@link #showAllLocked}). Choosing
+     * the Locked run shows every group open, with a head that does not fold.
+     */
+    private void appendLocked(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
+            @Nonnull ShopEngine engine, @Nonnull Subject subject, @Nonnull ShopPlan.Plan plan, int index,
+            @Nonnull Map<String, ShopOffer> offers, long now) {
+        ShopPlan.Locked locked = plan.locked();
+        if (locked == null) {
+            return;
+        }
+        String fold = TilePainter.fold(cmd, events, LIST, index, text("shop.locked.head"), locked.rows(),
+                locked.open(), plan.lockedOnly() ? null : EventData.of("Action", "fold_locked"));
+        String rows = TilePainter.foldRows(fold);
+        List<ShopPlan.Group> groups = locked.groups();
+        for (int g = 0; g < groups.size(); g++) {
+            ShopPlan.Group group = groups.get(g);
+            String grid = TilePainter.section(cmd, rows, g, group.heading(), group.meta());
+            if (g >= locked.shownGroups()) {
+                String root = TilePainter.sectionRoot(rows, g);
+                TilePainter.setShown(cmd, root, false);
+                lockedHeld.add(root);
+            }
+            List<ShopOffer> shown = new ArrayList<>(group.rows().size());
+            List<WareTile> tiles = new ArrayList<>(group.rows().size());
+            for (ShopPlan.Row row : group.rows()) {
+                ShopOffer offer = offers.get(CommerceText.normalize(row.offerId()));
+                if (offer != null) {
+                    shown.add(offer);
+                    tiles.add(wareTile(engine, subject, offer, now, row.alsoNeeds()));
+                }
+            }
+            paintWares(cmd, events, grid, shown, tiles);
+        }
+        if (locked.hiddenRows() > 0) {
+            lockedMore = TilePainter.showMore(cmd, events, rows, groups.size(), locked.hiddenRows(),
+                    EventData.of("Action", "more_locked"));
+        }
+        lockedFold = fold;
+        lockedFoldOpen = locked.open();
+    }
+
+    /** Ware tiles into a run's grid, each bound to select its offer, recording each tile's selector for a partial. */
+    private void paintWares(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events, @Nonnull String grid,
+            @Nonnull List<ShopOffer> shown, @Nonnull List<WareTile> tiles) {
+        List<String> selectors = TilePainter.wares(cmd, events, grid, tiles,
+                tile -> EventData.of("Action", "select").append("OfferId", tile.id()));
+        for (int i = 0; i < shown.size(); i++) {
+            // An offer drawn twice (two shelves landing on it) answers with its first tile.
+            wareOf.putIfAbsent(CommerceText.normalize(shown.get(i).offerId()), selectors.get(i));
+        }
+    }
+
+    // ==================== the plan's inputs ====================
+
+    /**
+     * What stands between this buyer and every listed offer, by normalized id, for {@link ShopPlan}: buyable now,
+     * owned (a lifetime limit spent), refused by a requirement (a gate token, which a shortfall, a full bag or a daily
+     * limit never is), kept off the page while locked by its own {@code Listing.RequirePrerequisites}, and every unmet
+     * requirement in the order the engine asks them, the token's own record when the records name nothing (a reward
+     * row's lock).
+     */
+    @Nonnull
+    private Map<String, ShopPlan.Status> statusesOf(@Nonnull ShopEngine engine, @Nonnull Subject subject,
+            @Nonnull List<Run> runs, long now) {
+        Map<String, ShopPlan.Status> out = new LinkedHashMap<>();
+        for (Run run : runs) {
+            for (ShopOffer offer : run.offers()) {
+                String id = CommerceText.normalize(offer.offerId());
+                if (out.containsKey(id)) {
+                    continue;
+                }
+                out.put(id, ShopStatuses.of(engine, subject, offer, checkOf(engine, subject, offer, now)));
             }
         }
+        return out;
+    }
+
+    /** The page's runs as the plan reads them: each one's kind, id and offer ids, in order. */
+    @Nonnull
+    private static List<ShopPlan.Run> planRuns(@Nonnull List<Run> runs) {
+        List<ShopPlan.Run> out = new ArrayList<>(runs.size());
+        for (Run run : runs) {
+            List<String> ids = new ArrayList<>(run.offers().size());
+            for (ShopOffer offer : run.offers()) {
+                ids.add(offer.offerId());
+            }
+            out.add(new ShopPlan.Run(run.kind(), run.runId(), ids));
+        }
+        return out;
+    }
+
+    /**
+     * The plan's runs as the page paints them: each page run the plan kept, by its kind and id, holding the offers the
+     * plan kept in it, in the plan's order.
+     */
+    @Nonnull
+    private static List<Run> pageRuns(@Nonnull List<Run> runs, @Nonnull List<ShopPlan.Run> planned) {
+        Map<String, Run> byKey = new LinkedHashMap<>();
+        for (Run run : runs) {
+            byKey.putIfAbsent(ShopSections.runKey(run.kind(), run.runId()), run);
+        }
+        List<Run> out = new ArrayList<>(planned.size());
+        for (ShopPlan.Run plan : planned) {
+            Run run = byKey.get(ShopSections.runKey(plan.kind(), plan.id()));
+            if (run == null) {
+                continue;
+            }
+            if (plan.offerIds().size() == run.offers().size()) {
+                out.add(run);
+                continue;
+            }
+            Map<String, ShopOffer> mine = new LinkedHashMap<>();
+            for (ShopOffer offer : run.offers()) {
+                mine.putIfAbsent(CommerceText.normalize(offer.offerId()), offer);
+            }
+            List<ShopOffer> kept = new ArrayList<>(plan.offerIds().size());
+            for (String id : plan.offerIds()) {
+                ShopOffer offer = mine.get(CommerceText.normalize(id));
+                if (offer != null) {
+                    kept.add(offer);
+                }
+            }
+            out.add(new Run(run.heading(), run.meta(), kept, run.kind(), run.runId()));
+        }
+        return out;
+    }
+
+    /** Every offer the runs hold, by normalized id, the first of a repeated one. */
+    @Nonnull
+    private static Map<String, ShopOffer> offersOf(@Nonnull List<Run> runs) {
+        Map<String, ShopOffer> out = new LinkedHashMap<>();
+        for (Run run : runs) {
+            for (ShopOffer offer : run.offers()) {
+                out.putIfAbsent(CommerceText.normalize(offer.offerId()), offer);
+            }
+        }
+        return out;
+    }
+
+    /** This build's purchase check for one listed offer, asked of the engine once. */
+    @Nonnull
+    private ShopEngine.PurchaseCheck checkOf(@Nonnull ShopEngine engine, @Nonnull Subject subject,
+            @Nonnull ShopOffer offer, long now) {
+        return checked.computeIfAbsent(CommerceText.normalize(offer.offerId()),
+                id -> engine.canPurchase(subject, offer, now));
     }
 
     /**
      * One offer as its tile reads: its picture, name and price, the pill counting what its limits
      * leave, dimmed when it is out of reach (the lock when a requirement or a switch stands in the
      * way), its whole name and the refusal it would answer with as the tooltip, and the selected look
-     * on the offer the panel shows.
+     * on the offer the panel shows. A locked row with more unmet requirements than its group's
+     * ({@code alsoNeeds}) says how many on its pill, and the tooltip names each.
      */
     @Nonnull
     private WareTile wareTile(@Nonnull ShopEngine engine, @Nonnull Subject subject,
-            @Nonnull ShopOffer offer, long now) {
-        ShopEngine.PurchaseCheck check = engine.canPurchase(subject, offer, now);
+            @Nonnull ShopOffer offer, long now, int alsoNeeds) {
+        ShopEngine.PurchaseCheck check = checkOf(engine, subject, offer, now);
         Reach reach = reachOf(check);
         Cost price = engine.priceFor(subject, offer);
         CurrencyEngine currencies = CommerceDefaults.currencyEngine();
@@ -531,8 +817,10 @@ public final class ZigShopPage extends ToastablePage<ShopEventData> {
             }
         }
         Message name = offerName(offer);
+        Pill badge = alsoNeeds > 0 ? Pill.of(text("shop.badge.also_needs", alsoNeeds), Tone.WAITING)
+                : limitBadge(offer, subject, now);
         return new WareTile(offer.offerId(), name, Picture.item(pictureOf(offer)), costPicture,
-                cost, reach == Reach.SHORT, limitBadge(offer, subject, now),
+                cost, reach == Reach.SHORT, badge,
                 reach == Reach.LIMITED, reach == Reach.LOCKED,
                 tileTooltip(engine, subject, offer, name, check),
                 CommerceText.sameId(offer.offerId(), selectedOfferId));
@@ -774,6 +1062,14 @@ public final class ZigShopPage extends ToastablePage<ShopEventData> {
             selectOffer(ref, store, player, data.offerId);
             return;
         }
+        if ("fold_locked".equals(action)) {
+            toggleLocked(ref, store, player);
+            return;
+        }
+        if ("more_locked".equals(action)) {
+            showAllLocked(ref, store, player);
+            return;
+        }
         if ("filter_run".equals(action) || "filter_kind".equals(action)) {
             // A filter change reshuffles the whole list, so it rebuilds, and an armed confirm must
             // not survive a reshuffle that can move the selection it was armed behind.
@@ -841,6 +1137,48 @@ public final class ZigShopPage extends ToastablePage<ShopEventData> {
         }
         TilePainter.selectWare(cmd, tile, true);
         renderDetail(cmd, engine, subject, offer, System.currentTimeMillis());
+        this.sendUpdate(cmd, new UIEventBuilder(), false);
+    }
+
+    /**
+     * Open or fold the Locked head in place, so the list keeps its scroll: its runs were appended and bound in the last
+     * full build, so this only flips their visibility and the chevron. His word holds for the rest of the visit. With no
+     * head recorded (a press left from a screen since rebuilt without one) it reopens the page instead.
+     */
+    private void toggleLocked(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store,
+            @Nonnull Player player) {
+        String fold = lockedFold;
+        if (fold == null) {
+            player.getPageManager().openCustomPage(ref, store, this);
+            return;
+        }
+        boolean open = !lockedFoldOpen;
+        this.lockedOpen = open;
+        this.lockedFoldOpen = open;
+        UICommandBuilder cmd = new UICommandBuilder();
+        TilePainter.openFold(cmd, fold, open);
+        this.sendUpdate(cmd, new UIEventBuilder(), false);
+    }
+
+    /**
+     * Show every group the Locked head's Show more row held back, in place, and take the row away; his word holds for
+     * the rest of the visit. With no row recorded it reopens the page, which then draws every group.
+     */
+    private void showAllLocked(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store,
+            @Nonnull Player player) {
+        this.lockedExpanded = true;
+        String more = lockedMore;
+        if (more == null) {
+            player.getPageManager().openCustomPage(ref, store, this);
+            return;
+        }
+        UICommandBuilder cmd = new UICommandBuilder();
+        for (String root : lockedHeld) {
+            TilePainter.setShown(cmd, root, true);
+        }
+        TilePainter.setShown(cmd, more, false);
+        lockedHeld.clear();
+        this.lockedMore = null;
         this.sendUpdate(cmd, new UIEventBuilder(), false);
     }
 
@@ -1014,16 +1352,23 @@ public final class ZigShopPage extends ToastablePage<ShopEventData> {
         return Reach.LOCKED;
     }
 
-    /** Grey a button that will refuse, without unbinding it: the press still answers with a reason. */
+    /**
+     * Grey a button that will refuse, without unbinding it, so the press still answers with a reason: the kit's locked
+     * button ({@code ZigButtonLockedStyle}, the game's patch dimmed to the band's body in every state) and its words
+     * ({@code ZigButtonLockedLabelStyle}, the button label in the muted ink).
+     */
     private static void paintLocked(@Nonnull UICommandBuilder cmd, @Nonnull String selector) {
-        UiRetint.retintButtonStates(cmd, selector, "#2b3240", "#2b3240", "#2b3240");
-        ZigRichButton.color(cmd, selector, "#7d8895");
+        ZigStyles.apply(cmd, selector + ".Style", ZigStyles.Name.BUTTON_LOCKED, null);
+        ZigStyles.apply(cmd, selector + " " + ZigRichButton.LABEL + ".Style", ZigStyles.Name.BUTTON_LOCKED_LABEL,
+                null);
     }
 
     /**
-     * Undo {@link #paintLocked}'s fill on a button that will take the press: its authored style sent whole by
+     * Undo {@link #paintLocked}'s look on a button that will take the press: its authored style sent whole by
      * reference, as the kit swaps a button style ({@code ZigStyles}). A selection is a partial repaint, so without
-     * this a button greyed for the last offer stays grey on one the player can take. The caller sets the words.
+     * this a button greyed for the last offer stays grey on one the player can take. The caller sets the words' colour
+     * ({@link ZigRichButton#color}), which is all the locked words differ by from the authored ones (both the kit's
+     * button label).
      */
     private static void paintUnlocked(@Nonnull UICommandBuilder cmd, @Nonnull String selector,
             @Nonnull String styleName) {

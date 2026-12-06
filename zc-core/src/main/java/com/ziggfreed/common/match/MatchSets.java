@@ -3,13 +3,16 @@ package com.ziggfreed.common.match;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.BiPredicate;
 import java.util.function.Function;
+import java.util.function.IntPredicate;
 import java.util.function.LongSupplier;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
@@ -24,6 +27,7 @@ import com.hypixel.hytale.builtin.tagset.TagSetPlugin;
 import com.hypixel.hytale.builtin.tagset.config.NPCGroup;
 import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType;
 import com.hypixel.hytale.server.core.asset.type.item.config.Item;
+import com.hypixel.hytale.server.core.asset.type.item.config.ItemQuality;
 import com.hypixel.hytale.server.npc.NPCPlugin;
 import com.ziggfreed.common.util.SafeLog;
 
@@ -133,6 +137,9 @@ public final class MatchSets {
 
     private static final AtomicBoolean FAMILIES_FALLBACK_REPORTED = new AtomicBoolean();
 
+    /** Roles that count as members of a native NPC group beyond the group file's own list, by lower-cased group id. */
+    private static final Map<String, IntPredicate> EXTRA_GROUP_MEMBERS = new ConcurrentHashMap<>();
+
     private MatchSets() {
     }
 
@@ -140,6 +147,17 @@ public final class MatchSets {
     public static void families(@Nullable Reader reader) {
         families = reader;
         FILLS.incrementAndGet();
+    }
+
+    /**
+     * Count the roles {@code extra} accepts (by role index) as members of the NPC group {@code groupId} as well as
+     * the roles the group file lists, so a key {@code NpcGroup:<groupId>} reads one shared check where a list would
+     * need a second definition (a boss or elite of any mod's own tagged group). One per group; a later call replaces
+     * it. The caller calls {@link #npcGroupsChanged()} when its answer may move.
+     */
+    public static void extraGroupMembers(@Nonnull String groupId, @Nonnull IntPredicate extra) {
+        EXTRA_GROUP_MEMBERS.put(groupId.toLowerCase(Locale.ROOT), extra);
+        GROUPS.incrementAndGet();
     }
 
     /** The item store loaded or dropped items: every item tag answer may read differently. */
@@ -171,6 +189,7 @@ public final class MatchSets {
                     yield family != null && family.inSet(targetId, setId);
                 }
                 case NPC_GROUP -> inGroup(targetId, setId);
+                case ITEM_QUALITY -> setId.equalsIgnoreCase(qualityOf(targetId));
                 case NAME -> false;
             };
         } catch (Throwable t) {
@@ -195,6 +214,7 @@ public final class MatchSets {
                 }
                 case NPC_GROUP -> groupKnown(key.set());
                 case ITEM_TAG, NAME -> null;
+                case ITEM_QUALITY -> ItemQuality.getAssetMap().getAsset(key.set()) != null;
             };
         } catch (Throwable t) {
             return null;
@@ -219,6 +239,10 @@ public final class MatchSets {
                     yield family == null ? List.of() : sorted(family.setsOf(targetId));
                 }
                 case NPC_GROUP -> groupsOf(targetId);
+                case ITEM_QUALITY -> {
+                    String quality = qualityOf(targetId);
+                    yield quality == null ? List.of() : List.of(quality);
+                }
                 case NAME -> List.of();
             };
         } catch (Throwable t) {
@@ -240,6 +264,7 @@ public final class MatchSets {
                     yield family == null ? List.of() : sorted(family.ids());
                 }
                 case NPC_GROUP -> sorted(NPCGroup.getAssetMap().getAssetMap().keySet());
+                case ITEM_QUALITY -> sorted(ItemQuality.getAssetMap().getAssetMap().keySet());
                 case NAME -> List.of();
             };
         } catch (Throwable t) {
@@ -324,6 +349,21 @@ public final class MatchSets {
         return false;
     }
 
+    /** The id of the native quality the item {@code id} names (a block's item too) is authored with; null for none. */
+    @Nullable
+    private static String qualityOf(@Nonnull String id) {
+        Item item = Item.getAssetMap().getAsset(id);
+        if (item == null) {
+            BlockType block = BlockType.getAssetMap().getAsset(id);
+            item = block == null ? null : block.getItem();
+        }
+        if (item == null) {
+            return null;
+        }
+        ItemQuality quality = ItemQuality.getAssetMap().getAsset(item.getQualityIndex());
+        return quality == null ? null : quality.getId();
+    }
+
     /** The raw tags of the item {@code id} names, else of the item the block {@code id} lives in; null for none. */
     @Nullable
     private static Map<String, String[]> rawTagsOf(@Nonnull String id) {
@@ -352,12 +392,18 @@ public final class MatchSets {
             return false;
         }
         int role = npcs.getIndex(roleName);
-        int group = groupIndex(groupId);
-        if (role == AssetMapWithIndexes.NOT_FOUND || group == AssetMapWithIndexes.NOT_FOUND) {
+        if (role == AssetMapWithIndexes.NOT_FOUND) {
             return false;
         }
-        IntSet members = TagSetPlugin.get(NPCGroup.class).getSet(group);
-        return members != null && members.contains(role);
+        int group = groupIndex(groupId);
+        if (group != AssetMapWithIndexes.NOT_FOUND) {
+            IntSet members = TagSetPlugin.get(NPCGroup.class).getSet(group);
+            if (members != null && members.contains(role)) {
+                return true;
+            }
+        }
+        IntPredicate extra = EXTRA_GROUP_MEMBERS.get(groupId.toLowerCase(Locale.ROOT));
+        return extra != null && extra.test(role);
     }
 
     @Nullable

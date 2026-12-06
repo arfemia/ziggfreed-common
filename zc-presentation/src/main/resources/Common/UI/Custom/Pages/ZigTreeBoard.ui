@@ -1,0 +1,12 @@
+$ZW = "../Common/ZigKit.ui";
+
+// A track's whole tree on one board, appended by com.ziggfreed.common.ui.kit.TreeBoardPainter into a host the page
+// owns and addressed as "#Host[0] #Board": the kit's @ZigTreeBoard (Common/ZigKit.ui), 860 wide: the basics row (58
+// high and 12 above the columns, its name in 90) over the branch columns. With nine rows a branch it stands 638 high:
+// 58 + 12 for the basics, 46 for a column's head, 9 x 58 for its rows. Compare's twin is Pages/ZigTreeBoardSmall.ui.
+
+Group #ZigTreeBoard {
+  LayoutMode: Top;
+
+  $ZW.@ZigTreeBoard #Board {}
+}

@@ -1,0 +1,51 @@
+{
+  "$Comment": "The in-game screen for mods/ziggfreedcommon/party-board.json, on the owner menu (/zigadmin): what a notice on the party board does when its poster ticks Announce (the board's own line to everyone online, your own console command lines), and how long a notice stays up. Each setting shows the value in force, the value the server would use without your file, and saves straight into the file under its Default entry; a change reaches the next notice at once. The command lines run as the console, so only a server operator (the game's own operator status, never a permission node) sees and changes them here; anyone else with the settings permission sees the screen without them. The lines are one text here, written between vertical bars, and saved as the file's list. Every word is a key of ziggfreedcommon.party.admin.lang. Retune this screen (its place on the menu, a bound) in mods/ziggfreedcommon/owner-forms.json under the id Party_Board.",
+  "Title": "ziggfreedcommon.party.admin.form.board.title",
+  "Description": "ziggfreedcommon.party.admin.form.board.desc",
+  "Icon": "Furniture_Crude_Sign",
+  "Section": "ziggfreedcommon",
+  "Order": 29,
+  "File": "ziggfreedcommon/party-board.json",
+  "Entry": "Default",
+  "Sections": [
+    {
+      "Heading": "ziggfreedcommon.party.admin.form.board.heading.announce",
+      "Note": "ziggfreedcommon.party.admin.form.board.announce.note",
+      "Fields": [
+        {
+          "Path": "Announce.Message",
+          "Kind": "Switch",
+          "Label": "ziggfreedcommon.party.admin.form.board.message",
+          "Hint": "ziggfreedcommon.party.admin.form.board.message.hint"
+        },
+        {
+          "Path": "Announce.CommandLines",
+          "Kind": "Text",
+          "Label": "ziggfreedcommon.party.admin.form.board.commands",
+          "Hint": "ziggfreedcommon.party.admin.form.board.commands.hint",
+          "Requires": {
+            "Factors": [
+              {
+                "Factor": "hytale:operator",
+                "Min": 1
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "Heading": "ziggfreedcommon.party.admin.form.board.heading.notices",
+      "Fields": [
+        {
+          "Path": "Notices.Minutes",
+          "Kind": "Whole",
+          "Label": "ziggfreedcommon.party.admin.form.board.minutes",
+          "Hint": "ziggfreedcommon.party.admin.form.board.minutes.hint",
+          "Min": 1,
+          "Max": 1440
+        }
+      ]
+    }
+  ]
+}

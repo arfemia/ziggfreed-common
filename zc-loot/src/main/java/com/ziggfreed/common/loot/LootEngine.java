@@ -222,7 +222,7 @@ public final class LootEngine {
             }
         }
         if (ref.getRolls() != null) {
-            rolls.addAll(Arrays.asList(ref.getRolls()));
+            Arrays.stream(ref.getRolls()).filter(r -> r == null || r.isEnabled()).forEach(rolls::add);
         }
         return new Resolved(rolls, pools);
     }

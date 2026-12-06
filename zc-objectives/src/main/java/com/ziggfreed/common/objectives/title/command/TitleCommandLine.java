@@ -31,6 +31,12 @@ public final class TitleCommandLine {
     /** The {@code --title} argument name. */
     public static final String ARG_TITLE = "title";
 
+    /** The command family every mark verb hangs off ({@link #GRANT}, {@link #REVOKE}, {@link #LIST}). */
+    public static final String MARK_FAMILY = "zigmark";
+
+    /** The {@code --mark} argument name. */
+    public static final String ARG_MARK = "mark";
+
     private TitleCommandLine() {
     }
 
@@ -39,5 +45,12 @@ public final class TitleCommandLine {
     public static String grant(@Nonnull String playerName, @Nonnull String titleId) {
         return FAMILY + " " + GRANT + " --" + ARG_PLAYER + "=" + playerName
                 + " --" + ARG_TITLE + "=" + titleId;
+    }
+
+    /** The console line that gives {@code markId} to {@code playerName}, without the leading slash. */
+    @Nonnull
+    public static String markGrant(@Nonnull String playerName, @Nonnull String markId) {
+        return MARK_FAMILY + " " + GRANT + " --" + ARG_PLAYER + "=" + playerName
+                + " --" + ARG_MARK + "=" + markId;
     }
 }

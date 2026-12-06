@@ -1,5 +1,6 @@
 package com.ziggfreed.common.npc.placement.asset;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -13,6 +14,7 @@ import javax.annotation.Nullable;
 
 import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
 import com.ziggfreed.common.asset.ModGateFold;
+import com.ziggfreed.common.factor.FactorCondition;
 import com.ziggfreed.common.npc.NpcIdentities;
 import com.ziggfreed.common.npc.placement.runtime.NpcPlacementPositionCache;
 import com.ziggfreed.common.npc.placement.runtime.NpcPlacementReconciler;
@@ -90,6 +92,62 @@ public final class NpcPlacementConfig extends AbstractKeyedAssetConfig<NpcPlacem
         return out;
     }
 
+    /**
+     * The {@code Custom} anchor's {@code Params} of every folded placement standing on {@code provider} (matched
+     * without regard to case), keyed by placement id: what the mod owning that provider audits its spots against. A
+     * fresh map on every call.
+     */
+    @Nonnull
+    public Map<String, Map<String, String>> customAnchorParams(@Nonnull String provider) {
+        Map<String, Map<String, String>> out = new LinkedHashMap<>();
+        for (Map.Entry<String, NpcPlacementAsset> entry : all().entrySet()) {
+            NpcPlacementAsset.Anchor anchor = entry.getValue() == null ? null : entry.getValue().getAnchor();
+            NpcPlacementAsset.Anchor.Custom custom = anchor == null ? null : anchor.getCustom();
+            String named = custom == null ? null : custom.getProvider();
+            if (named != null && named.trim().equalsIgnoreCase(provider.trim())) {
+                out.put(entry.getKey(), new LinkedHashMap<>(custom.getParams()));
+            }
+        }
+        return out;
+    }
+
+    /**
+     * Is the folded placement {@code placementId} switched on: its own {@code Enabled}, as the layers resolve it, and
+     * the server owner's switch ({@link NpcPlacementOverrides#isEnabled}), the first two gates every placement passes
+     * before it stands. False for an id this pool does not hold. Its {@code Season} and {@code Requires} are not read:
+     * a placement switched on may still wait for them.
+     */
+    public boolean isSwitchedOn(@Nullable String placementId) {
+        if (placementId == null || placementId.isBlank()) {
+            return false;
+        }
+        NpcPlacementAsset placement = resolve(placementId);
+        return placement != null && placement.isEnabled()
+                && NpcPlacementOverrides.getInstance().isEnabled(placementId);
+    }
+
+    /**
+     * Does the folded placement {@code placementId} wait on a reading: its own {@code Requires} holds a condition on
+     * {@code factor} for {@code param} (any case) that asks for 1 or more, so it stands only while that reading does?
+     * False for an id this pool does not hold, and for a condition that bounds the reading from above. The hub audit
+     * asks it of a placement on a district's spot, whose own gate then says when its district is away.
+     */
+    public boolean waitsOnReading(@Nullable String placementId, @Nonnull String factor, @Nonnull String param) {
+        NpcPlacementAsset placement = placementId == null || placementId.isBlank() ? null : resolve(placementId);
+        NpcPlacementAsset.Requires requires = placement == null ? null : placement.getRequires();
+        if (requires == null) {
+            return false;
+        }
+        for (FactorCondition condition : requires.conditionsOrEmpty()) {
+            if (condition != null && factor.equalsIgnoreCase(condition.getFactor())
+                    && param.trim().equalsIgnoreCase(condition.getParam() == null ? "" : condition.getParam().trim())
+                    && condition.getMin() != null && condition.getMin() > 0) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     @Override
     public synchronized void loadDefaults(@Nonnull Map<String, NpcPlacementAsset> jarDefaults) {
         super.loadDefaults(jarDefaults);
@@ -158,11 +216,20 @@ public final class NpcPlacementConfig extends AbstractKeyedAssetConfig<NpcPlacem
         logFindings();
     }
 
+    /** Moves on every change of the folded pool (defaults, pack layer, owner layer): a derived read keys on it. */
+    private final java.util.concurrent.atomic.AtomicLong generation = new java.util.concurrent.atomic.AtomicLong();
+
+    /** The pool's generation: it moves whenever {@link #onPoolChanged} runs, so a cache built from the pool can tell it is stale. */
+    public long generation() {
+        return generation.get();
+    }
+
     /**
      * Drop every derived cache that was computed from the previous pool. Also safe (and correct)
      * to call from a consumer's own config-reload command.
      */
     public void onPoolChanged() {
+        generation.incrementAndGet();
         NpcPlacementReconciler.clearDebounce();
         NpcPlacementPositionCache.invalidateAll();
         NpcIdentities.invalidate();
@@ -170,12 +237,15 @@ public final class NpcPlacementConfig extends AbstractKeyedAssetConfig<NpcPlacem
 
     /**
      * Audit every folded placement in full, cross-asset checks included (see
-     * {@link NpcPlacementValidator}). Meaningful once the server is up: a consumer's validation
+     * {@link NpcPlacementValidator}), and the server owner's entries over them
+     * ({@link NpcPlacementOverrides#audit}). Meaningful once the server is up: a consumer's validation
      * command is the natural caller.
      */
     @Nonnull
     public List<Finding> audit() {
-        return NpcPlacementValidator.audit(all().values());
+        List<Finding> out = new ArrayList<>(NpcPlacementValidator.audit(all().values()));
+        out.addAll(NpcPlacementOverrides.getInstance().audit());
+        return out;
     }
 
     /**

@@ -31,8 +31,9 @@ import com.ziggfreed.common.stats.StatCarriers;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
- * The three systems behind {@link ConditionalStats}, registered once by {@link ConditionBootstrap} (the system
- * registry is class-keyed): the holder pass, the first-hit record and the forgetting of an entity that left its store.
+ * The five systems behind {@link ConditionalStats} and {@link BoundGrants}, registered once by
+ * {@link ConditionBootstrap} (the system registry is class-keyed): the holder pass, the first-hit record, the
+ * swing-order note, the hit's target note and the forgetting of an entity that left its store.
  */
 public final class ConditionalStatSystems {
 
@@ -81,10 +82,11 @@ public final class ConditionalStatSystems {
             Ref<EntityStore> ref = archetypeChunk.getReferenceTo(index);
             boolean player = StatCarriers.isPlayer(archetypeChunk);
             Instant now = ConditionalStats.now(store);
-            ConditionalStats.evaluate(store, ref, stats, now, System.nanoTime(), player);
+            long nanos = System.nanoTime();
+            ConditionalStats.evaluate(store, ref, stats, now, nanos, player);
             // A player's bound grants (a talent counting while its weapon is held), and its first pass's sweep.
             if (player || BoundGrants.has(ref)) {
-                BoundGrants.evaluate(store, ref, stats, now);
+                BoundGrants.evaluate(store, ref, stats, now, nanos);
             }
         }
     }
@@ -128,6 +130,60 @@ public final class ConditionalStatSystems {
             } catch (Throwable t) {
                 SafeLog.fine("[condition] recording a hit failed: " + t.getMessage());
             }
+        }
+    }
+
+    /**
+     * Notes each hit's place in its swing ({@link HitReads#stampSwingOrder}) in the Filter damage group, which runs
+     * before the engine counts the hit into its swing, so a read of {@code Hit.LaterTarget} in a later group (a proc's
+     * hit, an Inspect step) sees the same answer a Filter step does.
+     */
+    public static final class SwingOrderStamp extends DamageEventSystem {
+
+        @Nonnull
+        @Override
+        public SystemGroup<EntityStore> getGroup() {
+            return DamageModule.get().getFilterDamageGroup();
+        }
+
+        @Nullable
+        @Override
+        public Query<EntityStore> getQuery() {
+            return Query.any();
+        }
+
+        @Override
+        public void handle(int index, @Nonnull ArchetypeChunk<EntityStore> chunk, @Nonnull Store<EntityStore> store,
+                @Nonnull CommandBuffer<EntityStore> commandBuffer, @Nonnull Damage damage) {
+            HitReads.stampSwingOrder(damage);
+        }
+    }
+
+    /**
+     * Notes on each damage the entity it lands on ({@link HitReads#noteTarget}) in the Gather damage group, which runs
+     * before every Filter and Inspect step, so a reader handed only the damage (a bound grant's hit term asking
+     * {@code ZigOnHit}'s target conditions, at the route step, the crit, weak-spot and lifesteal steps or a proc, and a
+     * hit-aware condition about the target, {@code ZigHitTarget} or {@code ZigBlast}, through {@link HitTargets#of})
+     * reads the target the step itself is handed. One meta write a damage.
+     */
+    public static final class HitTargetStamp extends DamageEventSystem {
+
+        @Nonnull
+        @Override
+        public SystemGroup<EntityStore> getGroup() {
+            return DamageModule.get().getGatherDamageGroup();
+        }
+
+        @Nullable
+        @Override
+        public Query<EntityStore> getQuery() {
+            return Query.any();
+        }
+
+        @Override
+        public void handle(int index, @Nonnull ArchetypeChunk<EntityStore> chunk, @Nonnull Store<EntityStore> store,
+                @Nonnull CommandBuffer<EntityStore> commandBuffer, @Nonnull Damage damage) {
+            HitReads.noteTarget(damage, chunk.getReferenceTo(index));
         }
     }
 

@@ -107,7 +107,8 @@ public final class TitleValidator {
         List<TitleAsset> ordered = new ArrayList<>();
         Set<String> defined = new HashSet<>();
         for (TitleAsset title : titles) {
-            if (title != null && title.getId() != null) {
+            // A skeleton is no title: never audited as one, and a reward naming it names no title a player can show.
+            if (title != null && title.getId() != null && !title.isAbstract()) {
                 ordered.add(title);
                 defined.add(title.getId().toLowerCase(Locale.ROOT));
             }
@@ -160,10 +161,16 @@ public final class TitleValidator {
     /** Does any rung of the name ladder above the spelled-out id name it ({@link TitleText#nameOf})? */
     private static boolean named(@Nonnull String id, @Nullable ContentTextAsset text,
             @Nonnull Predicate<String> keyShipped) {
+        return named(text, TitleText.nameKey(id), keyShipped);
+    }
+
+    /** Does a rung of the one name ladder above the spelled-out id name it ({@link TitleText#named}), a mark's too? */
+    static boolean named(@Nullable ContentTextAsset text, @Nonnull String conventionKey,
+            @Nonnull Predicate<String> keyShipped) {
         String titleKey = text == null ? null : text.getTitleKey();
         String typed = text == null ? null : text.getDisplayName();
         return (titleKey != null && !titleKey.isBlank() && TextKeyAudit.shipped(titleKey.trim(), keyShipped))
-                || TextKeyAudit.shipped(TitleText.nameKey(id), keyShipped)
+                || TextKeyAudit.shipped(conventionKey, keyShipped)
                 || (typed != null && !typed.isBlank());
     }
 

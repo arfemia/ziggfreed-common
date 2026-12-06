@@ -120,7 +120,9 @@ public final class HealthUtil {
      * of the healer's stat and one multiply on top of the plain heal; nothing extra for a null healer. A heal with a
      * healer that finds room is announced as it lands ({@link ZigHealGivenEvent}, before the health moves), so a
      * reader of heals given (a heal-given proc, healing XP) hears every one through this one door. It names no source:
-     * a heal that earns its giver's skill passes one ({@link #heal(Store, Ref, Ref, float, String)}).
+     * a heal that earns its giver's skill passes one ({@link #heal(Store, Ref, Ref, float, String)}). A heal with a
+     * healer that carries more than the room it finds announces the part past full too ({@link ZigHealPastFullEvent}),
+     * after its heal given and before the health moves.
      *
      * @return {@code true} if any health was added; {@code false} otherwise
      */
@@ -156,31 +158,57 @@ public final class HealthUtil {
             return false;
         }
         float scaled = scaledHeal(amount, healingPower(store, healer) + termPoints(store, healer, target));
-        if (healer != null && healer.isValid() && HEAL_EVENTS.listening(ZigHealGivenEvent.class)) {
-            float restores = restores(store, target, scaled);
-            if (restores > 0f) {
+        if (healer != null && healer.isValid()) {
+            boolean given = HEAL_EVENTS.listening(ZigHealGivenEvent.class);
+            boolean pastFull = HEAL_EVENTS.listening(ZigHealPastFullEvent.class);
+            // One read of the target for both halves, before either is announced, so a listener of the first never
+            // moves what the second reads.
+            float[] split = given || pastFull ? split(store, target, scaled) : null;
+            if (split != null) {
                 String named = source == null || source.isBlank() ? null : source.trim();
-                HEAL_EVENTS.fire("heal given", ZigHealGivenEvent.class,
-                        () -> new ZigHealGivenEvent(store, healer, target, restores, named, overTime));
+                float restores = split[0];
+                float past = split[1];
+                if (given && restores > 0f) {
+                    HEAL_EVENTS.fire("heal given", ZigHealGivenEvent.class,
+                            () -> new ZigHealGivenEvent(store, healer, target, restores, named, overTime));
+                }
+                if (pastFull && past > 0f) {
+                    HEAL_EVENTS.fire("heal past full", ZigHealPastFullEvent.class,
+                            () -> new ZigHealPastFullEvent(store, healer, target, past, named, overTime));
+                }
             }
         }
         return heal(store, target, scaled);
     }
 
     /**
-     * What a heal of {@code amount} would restore on {@code target} now: the amount held to the room under its
-     * maximum, 0 when it is full, unreadable or the ref is gone.
+     * A heal of {@code amount} on {@code target} now, split in two: what it restores (held to the room under its
+     * maximum) and the part past full; both 0 when the target is unreadable or gone.
      */
-    private static float restores(@Nonnull Store<EntityStore> store, @Nonnull Ref<EntityStore> target, float amount) {
+    @Nonnull
+    private static float[] split(@Nonnull Store<EntityStore> store, @Nonnull Ref<EntityStore> target, float amount) {
         try {
             EntityStatValue health = target.isValid() ? healthStat(store, target) : null;
             if (health == null) {
-                return 0f;
+                return new float[2];
             }
-            return roomFor(health.get(), health.getMax(), amount);
+            float current = health.get();
+            float max = health.getMax();
+            return new float[] {roomFor(current, max, amount), pastFullOf(current, max, amount)};
         } catch (Throwable t) {
+            return new float[2];
+        }
+    }
+
+    /**
+     * A heal of {@code amount} on {@code current} of {@code max}: the part past full, what it carries less the room
+     * it finds ({@link #roomFor}), so the two always add up to the heal. Pure.
+     */
+    static float pastFullOf(float current, float max, float amount) {
+        if (!(amount > 0f) || !Float.isFinite(current) || !Float.isFinite(max) || !Float.isFinite(amount)) {
             return 0f;
         }
+        return Math.max(0f, amount - roomFor(current, max, amount));
     }
 
     /** A heal of {@code amount} on {@code current} of {@code max}: what it restores, never past full. Pure. */

@@ -1,0 +1,29 @@
+{
+  "$Comment": [
+    "What a player sees and hears when a climb reaches the level its next prestige needs: the track can be started",
+    "again at a trainer who teaches it. It fires once, as the level is reached, never at login.",
+    "",
+    "This is the library's own neutral default. A mod that ships a file with this same name in its own pack",
+    "replaces it (a pack that lists this library as a dependency loads after it), and a server owner can do",
+    "the same. Override the whole file rather than editing this one.",
+    "",
+    "The moment carries 'name' (the track's name, in the reader's language), 'rank' (the rank the next prestige",
+    "takes it to, as a numeral such as III) and the track id under 'track'; 'player' is always who reached it.",
+    "Key is a line from a .lang file and Args names which of those values fill its blanks, in order. Sound is any",
+    "SoundEvent id, played at the player's own position."
+  ],
+  "Toast": {
+    "Title": {
+      "Key": "ziggfreedcommon.track.feedback.prestige_ready.title",
+      "Args": ["name"]
+    },
+    "Secondary": {
+      "Key": "ziggfreedcommon.track.feedback.prestige_ready.text",
+      "Args": ["rank"]
+    },
+    "Tone": "Reward"
+  },
+  "Sound": {
+    "Id": "SFX_Discovery_Z2_Short"
+  }
+}

@@ -1,0 +1,21 @@
+$ZW = "../Common/ZigKit.ui";
+
+// One talent on Compare's small tree board at 26, appended by com.ziggfreed.common.ui.kit.TreeBoardPainter (Size.SMALL)
+// and addressed by index as "#Nodes[i] #Node": the kit's @ZigTreeNode (Common/ZigKit.ui) at 26, its button 30 square,
+// 1 down in a 32 row's band and 2 from the next. Its count never shows at this size.
+
+Group #ZigTreeNodeSmall {
+  Anchor: (Width: 30, Height: 30, Top: 1, Right: 2);
+
+  $ZW.@ZigTreeNode #Node {
+    @Edge = 30;
+    @Face = 26;
+    @PicSide = 18;
+    @PicAt = 6;
+    @FaceSide = 11;
+    @FacesLeft = 3;
+    @FacesTop = 9;
+    @LockSide = 10;
+    @LockAt = 10;
+  }
+}

@@ -18,7 +18,9 @@ import com.hypixel.hytale.codec.schema.SchemaContext;
 import com.hypixel.hytale.codec.schema.config.ArraySchema;
 import com.hypixel.hytale.codec.schema.config.Schema;
 import com.hypixel.hytale.codec.util.RawJsonReader;
+import com.hypixel.hytale.server.core.Message;
 import com.ziggfreed.common.factor.FeatureFlags;
+import com.ziggfreed.common.giver.GiverSuccession;
 import com.ziggfreed.common.progress.MatchMode;
 import com.ziggfreed.common.progress.ObjectiveDef;
 import com.ziggfreed.common.quest.Quest;
@@ -202,6 +204,37 @@ class QuestAssetCodecTest {
                     "the explicit length is the window; the shorthand beside it is ignored");
             assertTrue(codes(asset).contains("REPEAT_EVERY_AND_PERIOD"),
                     "the author is told the Period is redundant");
+        }
+
+        /**
+         * The Quest Resets screen writes the owner's window ({@code Every}) over a pack that wrote only {@code Period}:
+         * the owner's choice by design, so no "drop Period" for a leaf the owner cannot drop; a pack that wrote both
+         * is still told.
+         */
+        @Test
+        void anOwnersWindowOverThePacksPeriodIsNoWarningButOneFileWritingBothStillIs() throws Exception {
+            QuestAsset composed = decodeRoot("""
+                    { "Repeat": { "Reset": { "Period": "Daily", "Every": { "Minutes": 720 } } } }
+                    """, "owner");
+            QuestAsset packPeriodOnly = decodeRoot("""
+                    { "Repeat": { "Reset": { "Period": "Daily" } } }
+                    """, "pack");
+            QuestAsset packBoth = decodeRoot("""
+                    { "Repeat": { "Reset": { "Period": "Daily", "Every": { "Hours": 8 } } } }
+                    """, "packboth");
+
+            QuestAsset ownerPeriodToo = decodeRoot("""
+                    { "Repeat": { "Reset": { "Period": "Weekly", "Every": { "Minutes": 720 } } } }
+                    """, "ownerboth");
+
+            assertFalse(QuestPoolValidator.repeatFindings(composed.getRepeat(), packPeriodOnly.getRepeat(), "r")
+                    .stream().anyMatch(f -> "REPEAT_EVERY_AND_PERIOD".equals(f.code())),
+                    "the owner's window over the pack's own Period");
+            assertTrue(QuestPoolValidator.repeatFindings(composed.getRepeat(), packBoth.getRepeat(), "r")
+                    .stream().anyMatch(f -> "REPEAT_EVERY_AND_PERIOD".equals(f.code())), "a pack that wrote both");
+            assertTrue(QuestPoolValidator.repeatFindings(ownerPeriodToo.getRepeat(), packPeriodOnly.getRepeat(), "r")
+                    .stream().anyMatch(f -> "REPEAT_EVERY_AND_PERIOD".equals(f.code())),
+                    "an owner file writing a Period of its own beside its Every");
         }
 
         @Test
@@ -610,6 +643,40 @@ class QuestAssetCodecTest {
                     """, "q").toDefinition(null).quest();
 
             assertEquals("guide", quest.objective("hand_in").turnInLockId());
+        }
+
+        @Test
+        void aSubjectDecodesAndIsDroppedWhereTheGiverIsBoundAtLoad() throws Exception {
+            QuestAsset kept = decodeRoot("""
+                    { "Npc": { "ViewId": "guide", "Subject": "Mining" } }
+                    """, "q");
+            assertEquals("Mining", kept.getNpc().getSubject());
+
+            // A stand-in reader that takes every subject over, so a Subject left in place would move the giver.
+            GiverSuccession.install(new GiverSuccession.Reader() {
+                @Override
+                public String standingIn(String npcId, String subject) {
+                    return "stand_in";
+                }
+
+                @Override
+                public Message nameOf(String npcId) {
+                    return null;
+                }
+            });
+            try {
+                Quest followed = decodeRoot("""
+                        { "Npc": { "ViewId": "guide", "Subject": "Mining" } }
+                        """, "q3").toDefinition(null).quest();
+                assertEquals("stand_in", followed.npcViewId(), "a quest naming its Subject follows who stands in");
+
+                Quest bound = decodeRoot("""
+                        { "Npc": { "ViewId": "guide", "Subject": "Mining", "TurnInId": "giver" } }
+                        """, "q2").toDefinition(null).quest();
+                assertEquals("guide", bound.npcViewId(), "the authored giver stays where the hand-in is bound to it");
+            } finally {
+                GiverSuccession.install(null);
+            }
         }
 
         @Test

@@ -66,16 +66,22 @@ earn.default = Help them out: their quests and requests raise it.
 earn.gear.more = Your gear raises what you earn here by {0, number}%.
 earn.gear.less = Your gear lowers what you earn here by {0, number}%.
 
-# Every rank, with the standing it takes and what it opens.
-block.ranks = Ranks
-block.ranks.meta = Standing needed
+# The road of ranks, top rank first. What a rank row says about itself: where everyone starts, the standing a
+# rank passed took ({0}), and how far a rank ahead is ({0}).
+road.start = Where everyone starts
+road.from = From {0, number} standing
+road.to_go = {0, number} to go
+# What a rank opens, after the line above: {0} what it is. A rank not yet held opens; one held is unlocked.
+road.opens = Opens: {0}
+road.unlocked = Unlocked: {0}
+# What the row past the top rank pays: {0} the rewards, listed.
+road.pays = It pays {0}.
 # Something a rank opens: {0} what it is, {1} where to find it.
 unlock.at = {0} at {1}
-unlock.open = Unlocked
 
 # Past the top rank: {0} the top rank's name; the meta line {0} how much earned each payout takes.
 block.beyond = Past {0}
-block.beyond.meta = Every {0, number} earned
+block.beyond.meta = Every {0, number} earned.
 # {0} the earned standing the next payout lands at.
 beyond.next = The next reward comes at {0, number} earned.
 # How many rewards wait to be collected: {0} the count.
@@ -183,3 +189,40 @@ author.check.loot = {0} isn't a loot table on this server.
 author.check.role = {0} isn't a character on this server.
 # {1} the reputation that already holds it.
 author.check.role.taken = {0} already belongs to {1}. A character follows one reputation, so take it out there first.
+
+# The owner screen for reputations (the Reputations form on /zigadmin).
+form.rep.title = Reputations
+form.rep.desc = How standing is earned and capped for each reputation, and what prestige does. Pick a reputation to change it.
+form.rep.heading.all = All reputations
+form.rep.all = Reputations on
+form.rep.all.hint = Off switches every reputation off at once: no page row, no rewards and no kill standing. Players keep the standing they hold. On lets each reputation follow its own switch.
+form.rep.heading.rep = Reputation
+form.rep.enabled = Reputation on
+form.rep.enabled.hint = Off hides the reputation and refuses rewards that name it. The standing players hold is kept and returns when you switch it on.
+form.rep.order = Sort place
+form.rep.order.hint = Where it sits on the Reputation page and among the bars. Lower comes first, then by name.
+form.rep.cap = Standing cap
+form.rep.cap.hint = The most standing a player can earn here from rewards and kills. A gain past it is cut to it, and a loss is never cut. Reset gives back the reputation's own cap, and none means standing climbs the whole ladder.
+form.rep.heading.kills = Kills
+form.rep.kills.note = One number for each kill row, in the order the reputation lists them. Which creatures count stays in the reputation's own file.
+form.rep.kills = Standing per kill
+form.rep.kills.hint = One entry for each kill row, written groups=number, such as Wolves=5, separated by commas. Keep each row's groups as shown and change only the number. A negative number takes standing away. The count of rows cannot change here.
+form.rep.heading.beyond = Past the top rank
+form.rep.every = Standing per payout
+form.rep.every.hint = How much standing earned past the top rank each payout takes. 0 means nothing is paid past the top.
+form.rep.collect = Payouts wait to be collected
+form.rep.collect.hint = On keeps each payout until the player collects it on the Reputation page. Off pays it the moment it is earned, and an item that does not fit lands at the player's feet.
+form.rep.heading.prestige = Prestige
+form.rep.prestige.note = Writing any setting here turns prestige on for this reputation. Prestige starts the standing again from the bottom and keeps the best rank reached.
+form.rep.pranks = Prestiges allowed
+form.rep.pranks.hint = How many times a player may prestige this reputation. 0 turns prestige off.
+form.rep.punlimited = No limit
+form.rep.punlimited.hint = On lets a player prestige as often as they like, whatever the number above says.
+form.rep.pbase = Level the first prestige needs
+form.rep.pbase.hint = The level each prestige asks before its rank: the first needs this plus one. Reset gives back the reputation's own level, which is the top rank unless it says otherwise.
+form.rep.pgain = Extra standing after a prestige
+form.rep.pgain.hint = A percent added to every gain once the player has prestiged. 0 adds nothing.
+form.rep.pboost = Counts as a boost
+form.rep.pboost.hint = On adds that extra to the player's other boosts under the same ceiling. Off adds it on top of them.
+form.rep.ptitles = Title for each prestige
+form.rep.ptitles.hint = On gives each prestige rank a title of its own. Off gives none.

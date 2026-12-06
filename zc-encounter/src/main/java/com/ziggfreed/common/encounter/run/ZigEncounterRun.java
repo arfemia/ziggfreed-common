@@ -19,6 +19,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.encounter.event.Encounters;
 import com.ziggfreed.common.encounter.ledger.FeatTally;
 import com.ziggfreed.common.encounter.ledger.ParticipationShares;
+import com.ziggfreed.common.encounter.seam.RunScale;
 import com.ziggfreed.common.encounter.wave.WaveRules;
 import com.ziggfreed.common.util.SafeLog;
 
@@ -54,6 +55,10 @@ public final class ZigEncounterRun implements Component<EntityStore> {
     @Nullable private String ownerKey;
     @Nullable private String difficulty;
     private double healthMultiplier = 1.0;
+    /** The step of the run the fight stands in, asked once as its subject is first scaled; null until then. */
+    @Nullable private RunScale runScale;
+    /** The difficulty of the run the fight stands in (a dungeon tier's), asked with {@link #runScale}; null for none. */
+    @Nullable private String runDifficulty;
     private boolean showMarker;
     @Nonnull private List<UUID> seedMembers = List.of();
 
@@ -71,6 +76,7 @@ public final class ZigEncounterRun implements Component<EntityStore> {
     private int wavesCleared;
     private boolean concluded;
     private boolean defeated;
+    private boolean escaped;
     private boolean ended;
     @Nullable private UUID lastHitter;
     @Nonnull private ParticipationShares settledShares = ParticipationShares.EMPTY;
@@ -170,6 +176,32 @@ public final class ZigEncounterRun implements Component<EntityStore> {
 
     public double healthMultiplier() {
         return healthMultiplier;
+    }
+
+    /** The step of the run the fight stands in (a dungeon tier's), or null when it has not been asked yet. */
+    @Nullable
+    public RunScale runScale() {
+        return runScale;
+    }
+
+    /** Keep the step the run-scale seam answered for this run. */
+    public void noteRunScale(@Nonnull RunScale scale) {
+        this.runScale = scale;
+    }
+
+    /**
+     * The difficulty label of the run the fight stands in (a dungeon tier's {@code Difficulty}), as the run-difficulty
+     * seam answered it with the run's step; null before it was asked, and for a fight in no run or a run of normal
+     * difficulty. A label the spawn call named ({@link #difficulty()}) is read first.
+     */
+    @Nullable
+    public String runDifficulty() {
+        return runDifficulty;
+    }
+
+    /** Keep the label the run-difficulty seam answered for this run; null or blank keeps none. */
+    public void noteRunDifficulty(@Nullable String label) {
+        this.runDifficulty = label == null || label.isBlank() ? null : label.trim();
     }
 
     public boolean showMarker() {
@@ -338,6 +370,20 @@ public final class ZigEncounterRun implements Component<EntityStore> {
         return true;
     }
 
+    /** Whether the script said the subject got away ({@code zc:escaped}) before this run reset. */
+    public boolean isEscaped() {
+        return escaped;
+    }
+
+    /** Latch the escape; answers true only for the call that latched it. */
+    public boolean markEscaped() {
+        if (escaped) {
+            return false;
+        }
+        escaped = true;
+        return true;
+    }
+
     public boolean isEnded() {
         return ended;
     }
@@ -498,6 +544,7 @@ public final class ZigEncounterRun implements Component<EntityStore> {
         endlessAskedAtMs = 0L;
         concluded = false;
         defeated = false;
+        escaped = false;
         lastHitter = null;
         settledShares = ParticipationShares.EMPTY;
         feats.clear();
@@ -507,6 +554,8 @@ public final class ZigEncounterRun implements Component<EntityStore> {
         emptySinceMs = 0L;
         scaleApplied = false;
         lastScaleFactor = 1.0;
+        runScale = null;
+        runDifficulty = null;
         reconciledPhaseIndex = 0;
         markerPlaced = false;
         markerMovedAtMs = 0L;

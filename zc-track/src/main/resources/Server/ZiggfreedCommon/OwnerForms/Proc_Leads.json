@@ -1,0 +1,22 @@
+{
+  "$Comment": "The Creature Orders screen on the owner menu (/zigadmin): one row per order a proc gives to creatures (a Lead in a proc's Actions: follow me, come here, go home, stay calm), named by the proc and the action's place (Herd_Call_01 is the first action of Herd_Call). Each opens how far the order reaches, the most creatures it takes, how long they follow and how long they stay calm. A number here is the Base of the action's formula; what a factor adds to it (a talent's rank) stays in the file. The proc's whole Actions list is saved into mods/ziggfreedcommon/procs.json under the proc's id, so after the first change its actions are yours and no longer follow the packs; the Procs screen keeps the proc's switch, chance and wait. Every word is a key of ziggfreedcommon.proc.lang. Retune this screen (its place on the menu, a bound) in mods/ziggfreedcommon/owner-forms.json under the id Proc_Leads.",
+  "Title": "ziggfreedcommon.proc.form.leads.title",
+  "Description": "ziggfreedcommon.proc.form.leads.desc",
+  "Icon": "Tool_Feedbag",
+  "Section": "ziggfreedcommon",
+  "Order": 129,
+  "File": "ziggfreedcommon/procs.json#Actions",
+  "Entries": { "Having": "Lead" },
+  "Sections": [
+    {
+      "Heading": "ziggfreedcommon.proc.form.leads.heading",
+      "Note": "ziggfreedcommon.proc.form.leads.note",
+      "Fields": [
+        { "Path": "Lead.Radius.Base", "Kind": "Number", "Label": "ziggfreedcommon.proc.form.leads.radius", "Hint": "ziggfreedcommon.proc.form.leads.radius.hint", "Min": 0, "Max": 64 },
+        { "Path": "Lead.Max", "Kind": "Whole", "Label": "ziggfreedcommon.proc.form.leads.max", "Hint": "ziggfreedcommon.proc.form.leads.max.hint", "Min": 0, "Max": 32 },
+        { "Path": "Lead.FollowSeconds.Base", "Kind": "Number", "Label": "ziggfreedcommon.proc.form.leads.follow", "Hint": "ziggfreedcommon.proc.form.leads.follow.hint", "Min": 0, "Max": 600 },
+        { "Path": "Lead.CalmSeconds.Base", "Kind": "Number", "Label": "ziggfreedcommon.proc.form.leads.calm", "Hint": "ziggfreedcommon.proc.form.leads.calm.hint", "Min": 0, "Max": 600 }
+      ]
+    }
+  ]
+}

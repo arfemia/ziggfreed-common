@@ -1,0 +1,12 @@
+$ZW = "../Common/ZigKit.ui";
+
+// One talent on a tree board at 46, appended by com.ziggfreed.common.ui.kit.TreeBoardPainter into a row's #Nodes (or
+// any host, TreeBoardPainter.appendNode) and addressed by index as "#Nodes[i] #Node": the kit's @ZigTreeNode
+// (Common/ZigKit.ui), its button 50 square round a 46 frame, 3 down in a 56 row's band and 10 from the next. The small
+// board's twin is Pages/ZigTreeNodeSmall.ui, the same template at 26.
+
+Group #ZigTreeNode {
+  Anchor: (Width: 50, Height: 50, Top: 3, Right: 10);
+
+  $ZW.@ZigTreeNode #Node {}
+}
