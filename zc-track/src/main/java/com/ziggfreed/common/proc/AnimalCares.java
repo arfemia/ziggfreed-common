@@ -67,12 +67,14 @@ final class AnimalCares {
         @Nullable final String itemId;
         final boolean harvestWasSet;
         final boolean petWasSet;
+        /** The creature already stood in the fed state at the use (the template feeds only one that does not). */
+        final boolean fedAlready;
         final long nanos;
         /** The held food left the noted slot (a feeding's take), waiting for the creature's own sign. */
         volatile boolean took;
 
         Used(@Nonnull Ref<EntityStore> animal, @Nullable String role, @Nullable ItemContainer container, int slot,
-                @Nullable String itemId, boolean harvestWasSet, boolean petWasSet, long nanos) {
+                @Nullable String itemId, boolean harvestWasSet, boolean petWasSet, boolean fedAlready, long nanos) {
             this.animal = animal;
             this.role = role;
             this.container = container;
@@ -80,6 +82,7 @@ final class AnimalCares {
             this.itemId = itemId;
             this.harvestWasSet = harvestWasSet;
             this.petWasSet = petWasSet;
+            this.fedAlready = fedAlready;
             this.nanos = nanos;
         }
     }
@@ -123,7 +126,8 @@ final class AnimalCares {
         WAITING.put(holder, new Used(animal, roleOf(store, animal),
                 empty || context == null ? null : context.getHeldItemContainer(),
                 empty || context == null ? -1 : context.getHeldItemSlot(), empty ? null : held.getItemId(),
-                isSet(alarms, HARVEST_ALARM), isSet(alarms, PET_ALARM), nanos));
+                isSet(alarms, HARVEST_ALARM), isSet(alarms, PET_ALARM), states.inState(FED_STATE, FED_SUBSTATE),
+                nanos));
     }
 
     /** The creature {@code chain} is aimed at: its data's network id, else its context's target; null for none. */
@@ -255,12 +259,13 @@ final class AnimalCares {
     }
 
     /**
-     * Does the creature show it ate the food it took: in the template's fed state, or (a wild one tamed by the food)
-     * gone over to another role since the use?
+     * Does the creature show it ate the food it took: in the template's fed state, newly since the use (one already
+     * fed then was never offered the food, so food spent another way is no feeding of it), or (a wild one tamed by the
+     * food) gone over to another role since the use?
      */
     private static boolean fed(@Nonnull ComponentAccessor<EntityStore> accessor, @Nonnull Used used) {
         StateSupport states = accessor.getComponent(used.animal, StateSupport.getComponentType());
-        if (states != null && states.inState(FED_STATE, FED_SUBSTATE)) {
+        if (!used.fedAlready && states != null && states.inState(FED_STATE, FED_SUBSTATE)) {
             return true;
         }
         return tamed(accessor, used);
