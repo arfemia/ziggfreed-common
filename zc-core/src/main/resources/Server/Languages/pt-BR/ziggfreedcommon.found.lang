@@ -1,0 +1,60 @@
+# Where a creature is found: the place words the @found: text argument names, read from the game's spawn assets.
+# The file name is the key PREFIX: an entry here resolves as ziggfreedcommon.found.<key>.
+# A place word is the game's environment id without Env_ and its Zone<n>_ tier, lowercased (Env_Zone3_Glacial is
+# glacial); a narrower id falls back to its parent word (caves_volcanic_t3, caves_volcanic, caves). A pack adds or
+# rewords a place in its own lang file as found.place.<word>. A place with no entry is left out of the sentence.
+# Each value reads after a preposition: "Hunt a few across {0}".
+
+place.plains = as planícies
+place.forests = as florestas
+place.swamps = os pântanos
+place.mountains = as montanhas
+place.azure = os bosques azuis
+place.autumn = os bosques de outono
+place.glacial = as geleiras
+place.tundra = a tundra
+place.deserts = os desertos
+place.oasis = o oásis
+place.savanna = a savana
+place.scrub = o matagal
+place.plateaus = os planaltos
+place.shores = as costas
+place.wastes = os ermos
+place.volcanoes = os vulcões
+place.jungles = as selvas
+place.warm = os mares quentes
+place.temperate = os mares temperados
+place.cold = os mares frios
+place.caves = as cavernas
+place.sewers = os esgotos
+place.mineshafts = as minas
+place.outlander = as terras dos Outlanders
+
+# Two or three places joined. The words are the translator's to order.
+join.two = {0} e {1}
+join.three = {0}, {1} e {2}
+
+# When a creature appears, read from its spawn rules' hours and joined after a place ("in the forests, by day").
+# Said only when every rule agrees; a creature out at any hour, or whose rules disagree, reads nothing here.
+when.day = , de dia
+when.night = , à noite
+
+# When a creature's rules give its places different hours, each place is said with its own, read after "in":
+# "in the autumn woods and the plains at night, and in the forests at any hour". {0} is a place or places.
+hours.day = {0} de dia
+hours.night = {0} à noite
+hours.any = {0} a qualquer hora
+hours.two = {0}, e em {1}
+hours.three = {0}, em {1}, e em {2}
+
+# A place whose zones keep different hours is said with its zone ("the forests of the Emerald Wilds"), so no zone is
+# promised hours only another zone keeps. A zone word is the environment id's Zone<n> tier, lowercased
+# (Env_Zone3_Forests is zone3), named as the game names its zones; a pack adds its own zone in its own lang file.
+zoned = {0} de {1}
+zone.zone1 = os Campos Esmeralda
+zone.zone2 = as Areias Uivantes
+zone.zone3 = as Fronteiras do Sussurro Gélido
+zone.zone4 = as Terras Devastadas
+
+# A creature with no spawn data, or none in a place with a name above.
+none = a natureza selvagem

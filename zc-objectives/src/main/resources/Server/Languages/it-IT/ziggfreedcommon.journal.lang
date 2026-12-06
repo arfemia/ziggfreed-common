@@ -10,7 +10,7 @@ section.waiting = In attesa
 section.completed = Completate
 
 # A row's state word. In back_in, {0} is how long until the quest comes back.
-state.collect = Riscuoti
+state.collect = Ritira
 state.progress = In corso
 state.available = Disponibile
 state.locked = Bloccata
@@ -45,7 +45,7 @@ block.rewards = Ricompense
 block.more_steps = Altre {0, number} {0, plural, one {fase} other {fasi}} dopo questa
 action.accept = Accetta
 action.hand_in = Consegna
-action.collect = Riscuoti
+action.collect = Ritira
 action.abandon = Abbandona
 action.track = Segui
 action.untrack = Non seguire più

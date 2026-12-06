@@ -23,7 +23,6 @@ book.toast.abandon_failed = Это задание нельзя бросить.
 
 book.toast.accepted = Квест принят.
 book.toast.accept_failed = Этот квест сейчас нельзя принять.
-book.toast.claimed = Награды получены.
 book.toast.claim_failed = Сейчас нечего получать.
 book.toast.turned_in = Сдано.
 book.toast.turn_in_failed = Это нельзя сдать здесь.
@@ -69,7 +68,6 @@ book.quests.turn_in_fail = Недостаточно {0} ({1}/{2})
 book.quests.claim_at_site = Этот квест сдаётся в определённом месте - получите награду там.
 book.toast.tracked = Отслеживается: {0}
 book.toast.untracked = Не отслеживается: {0}
-book.toast.quest_complete = Квест завершен: {0}!
 book.toast.turn_in = Сдано {0}/{1} {2}
 
 # The lifted achievements browser (filter strip, rows, the detail column, the overview).
@@ -106,6 +104,7 @@ book.achievements.stat.next = Следующая веха
 book.achievements.hero.waiting = {0, number} {0, plural, one {награда ждёт} few {награды ждут} many {наград ждут} other {награды ждут}}
 book.achievements.hero.show = Показать
 book.achievements.milestone.title = {0, number} {0, plural, one {очко} few {очка} many {очков} other {очка}}: {1}
+book.achievements.milestone.title_plain = {0, number} {0, plural, one {очко} few {очка} many {очков} other {очка}}
 book.achievements.milestone.all_collected = Все вехи получены
 book.achievements.milestone.more_after = После этой ещё {0, number}
 book.achievements.overview.nearly = Почти у цели

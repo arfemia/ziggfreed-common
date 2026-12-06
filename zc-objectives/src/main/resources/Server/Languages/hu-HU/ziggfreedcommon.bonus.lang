@@ -1,0 +1,59 @@
+# The note a bonus find speaks with (objectives/bonus/BonusFindNotes): a block a player breaks, a hand harvest or a
+# kill that drops something extra, from any mod's bonus row. find.stacked counts a burst of finds, {0} items in all.
+# The file name is the key PREFIX: an entry here resolves as ziggfreedcommon.bonus.<key>.
+find = Szerencsés lelet!
+find.stacked = Szerencsés lelet! (+{0, number})
+find.block = Valami extra került elő abból a blokkból
+find.harvest = Valami extra járt az aratásoddal
+find.kill = Valami extra esett az ölésedből
+
+# The Settings tab's card for the note (objectives/bonus/BonusFindSettings).
+settings.heading = Szerencsés leletek
+settings.note = Szerencsés lelet jegyzetek
+settings.note.hint = Értesítést mutat, ha egy blokk, amelyet kitörsz, egy aratás vagy egy ölés extra zsákmányt ad. Csak te látod.
+
+# The Kill Drops screen (objectives/admin/KillDropsAdminPage), opened from the owner menu: every kill bonus row on the
+# server. A row's commands are named here and changed in the owner file only.
+admin.title = Ölési zsákmány
+admin.subtitle = Amit egy megölt mob a saját zsákmányán felül ad vagy futtat, minden mod soraiból és a sajátjaidból. A változtatás azonnal érvénybe lép.
+admin.empty = Ezen a szerveren ölésből nem esik extra.
+admin.back = Vissza
+admin.save = Mentés
+admin.prev = Előző
+admin.next = Következő
+admin.page = {0, number}. oldal / {1, number}
+admin.row.join = {0}\n{1}
+admin.row.mobs = Mobok: {0}
+admin.row.mobs.every = Mobok: minden mob
+admin.row.group = Csoport: {0}
+admin.row.group.shared = Csoport: a közös csoport
+admin.row.pays = Minden ölésnél {0, number} {0, plural, other {alkalommal}} dob
+admin.row.pays.nothing = Nem ad zsákmányt, így távol tart egy tágabb sort ezektől a moboktól
+admin.row.tables = Ezeket a táblákat dobja: {0}
+admin.row.droplists = Zsákmánylisták: {0}
+admin.row.commands = {0, number} {0, plural, other {parancsot}} futtat. Egy operátor a Bónusz Zsákmány képernyőn módosíthatja őket.
+admin.row.readonly = A neve olyan karaktereket tartalmaz, amelyekkel ez a képernyő nem tud menteni, ezért a mods/ziggfreedcommon/bonus-rows.json fájlban módosítsd.
+admin.field.named = {0}: {1}
+admin.field.enabled = Be
+admin.field.enabled.hint = Kikapcsolva kikerül ez a sor, így újra egy tágabb sor fedi le ezeket a mobokat.
+admin.field.match = Mobok
+admin.field.match.hint = Skeleton_Fighter csak arra az egy mobra, Skeleton_* minden ezzel kezdődő névre, *Skeleton* minden ezt tartalmazó névre, * minden mobra, vagy egy csoport, például NpcGroup:Goblin.
+admin.field.chance = Esély (százalék)
+admin.field.chance.hint = Mekkora eséllyel ad a sor egyáltalán zsákmányt, az egyes dobások saját esélye előtt. Üresen mindig ad.
+admin.field.yield = Hozzáadja az ölés hozamát
+admin.field.yield.hint = Bekapcsolva a gyilkos ölési hozama hozzáadódik a fenti esélyhez.
+admin.rolls.title = Bónusz Zsákmány
+admin.rolls.desc = Az egyes bónuszzsákmány-sorok dobásai: mekkora az esélyük, mely zsákmánylistákat adják, milyen parancsokat futtatnak és hol állnak.
+admin.rolls.heading = A bónuszsor egy dobása
+admin.rolls.note = A Bónuszsorok képernyőn állítható, hogy maga a találat be van-e kapcsolva, mekkora az esélye, és hozzáadódik-e a hozam. Dobás hozzáadásához írd be a bónuszsor azonosítóját, és nyomd meg a Hozzáadás gombot. A csomagok által adott dobás visszaállítható, de nem törölhető. Egy dobás módosítása az egész listát elmenti, így utána a sor dobásai a tieid, és már nem követik a csomagokat. Amit egy csomag később ad hozzá vagy mozgat, az már nem jut el hozzád, ha a lista a tiéd.
+admin.rolls.chance = Esély (százalék)
+admin.rolls.chance.hint = Mekkora eséllyel fizet ez a dobás, 0-tól 100-ig. Üresen mindig fizet.
+admin.rolls.weights = Mit ad hozzá az egyes bónusz az esélyhez
+admin.rolls.weights.hint = Egy szó minden olyan tényezőre, ami növeli a dobás esélyét: a neve, egyenlőségjel és hogy minden pontja mennyit ad hozzá, vesszővel elválasztva: GatherFind_Soil=0.04. Egy szám módosításával változik, mennyit ad hozzá. Csak azok szerepelnek, amiket a csomag már megnevez, és itt nem adható hozzá újabb.
+admin.rolls.droplists = Zsákmánylisták
+admin.rolls.droplists.hint = A dobás által dobott zsákmánylisták, vesszővel elválasztva. Mindegyik külön dob.
+admin.rolls.commands = Parancsok
+admin.rolls.commands.hint = A dobás által futtatott konzolparancsok, vesszővel elválasztva, ezért egy parancs itt nem tartalmazhat vesszőt. A szerver saját jogkörével futnak, ezért csak operátorok látják ezt.
+admin.rolls.position = Hely a listában
+admin.rolls.position.hint = Hol áll ez a dobás a sor listájában, az első az 1. A dobások ebben a sorrendben fizetnek.
+admin.match.needed =A(z) {0} saját sor, ezért mindig megnevezi a mobjait: írd be, melyeket fed le.

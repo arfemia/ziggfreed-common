@@ -4,6 +4,7 @@
 quest.completed = Задание выполнено: {0}
 quest.parked = Задание выполнено: {0}. Вернитесь, чтобы забрать награду.
 quest.parked.no_space = Задание выполнено: {0}. Освободите место, чтобы забрать награду.
+quest.parked.accept_site = Квест выполнен: {0}. Заберите награду там, где взяли его.
 quest.claimed = Награды получены: {0}
 quest.objective_progressed = {0} ({1}/{2})
 quest.objective_finished = Цель выполнена: {0}
@@ -19,6 +20,8 @@ encounter.defeated = {0} повержен
 encounter.defeated.share = Ваша доля: {0}%, за {1, number} секунд.
 encounter.wiped = {0} вас пережил
 encounter.wiped.seconds = Спустя {0, number} секунд. Он всё ещё там.
+encounter.escaped = {0} ускользнул
+encounter.escaped.seconds = Прошло {0, number} {0, plural, one {секунда} few {секунды} many {секунд} other {секунды}}. Какое-то время он не вернётся.
 gearset.active = {0} ({1, number}/{2, number})
 gearset.inactive = {0} ({1, number}/{2, number}): бонус потерян
 gearset.tier = {0}

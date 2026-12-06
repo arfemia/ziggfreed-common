@@ -1,0 +1,35 @@
+# The owner screen for the Records board's time windows (the Record Periods form on /zigadmin). The file name is the key PREFIX: an entry here resolves as ziggfreedcommon.statboard.admin.<key>.
+
+form.period.title = Periodos de récords
+form.period.desc = Las ventanas de tiempo sobre las que clasifica el tablón de Récords, como hoy, esta semana o un rango que fijes. Elige un periodo para cambiarlo, o añade uno.
+form.period.kind = Tipo de ventana
+form.period.kind.hint = Qué es la ventana: una que nunca acaba, un día, una semana, un mes, una por cada edición de un evento de calendario, o un rango entre dos fechas. Un periodo nuevo necesita un tipo antes de mostrar una pestaña.
+form.period.kind.alltime = Todo el tiempo
+form.period.kind.daily = Día
+form.period.kind.weekly = Semana
+form.period.kind.monthly = Mes
+form.period.kind.season = Cada ejecución de un evento
+form.period.kind.range = Rango de fechas
+form.period.order = Lugar de la pestaña
+form.period.order.hint = Dónde está su pestaña entre las demás. Lo más bajo va primero.
+form.period.heading.window = Ventana
+form.period.startson = La semana empieza el
+form.period.startson.hint = El día en que empieza una ventana semanal. Los demás tipos lo ignoran.
+form.period.zone = Zona horaria
+form.period.zone.hint = La zona horaria en que se cuenta un día, semana, mes o rango, como UTC o America/New_York. Una zona que no existe se rechaza. Vacío significa UTC. Deja el tablón diario en UTC para que cambie a la vez que una mazmorra diaria.
+form.period.keep = Ventanas conservadas
+form.period.keep.hint = Cuántas ventanas conserva el tablón, la que corre incluida, y cuántas ediciones de cada evento conserva un periodo de temporada. Las más antiguas se descartan. El mínimo es 1.
+form.period.heading.range = Rango y eventos
+form.period.from = El rango empieza
+form.period.from.hint = El primer momento de un rango, escrito como 2026-10-12T00:00 en la zona horaria de arriba. Algo que no sea una fecha y hora reales se rechaza. Vacío significa que siempre ha estado en marcha.
+form.period.to = El rango termina
+form.period.to.hint = El momento en que acaba un rango, excluido de él, escrito como 2026-10-19T00:00. Algo que no sea una fecha y hora reales se rechaza. Vacío significa que nunca acaba.
+form.period.event = Evento del calendario
+form.period.event.hint = Para un periodo de cada edición de un evento: qué evento, por su id. Vacío o un asterisco sigue a todos los eventos en marcha. Los demás tipos lo ignoran.
+form.period.day.monday = Lunes
+form.period.day.tuesday = Martes
+form.period.day.wednesday = Miércoles
+form.period.day.thursday = Jueves
+form.period.day.friday = Viernes
+form.period.day.saturday = Sábado
+form.period.day.sunday = Domingo

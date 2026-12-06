@@ -23,7 +23,6 @@ book.toast.abandon_failed = Diese Quest kann nicht abgebrochen werden.
 
 book.toast.accepted = Quest angenommen.
 book.toast.accept_failed = Diese Quest kann derzeit nicht angenommen werden.
-book.toast.claimed = Belohnungen abgeholt.
 book.toast.claim_failed = Derzeit gibt es nichts abzuholen.
 book.toast.turned_in = Abgegeben.
 book.toast.turn_in_failed = Das kann hier nicht abgegeben werden.
@@ -69,7 +68,6 @@ book.quests.turn_in_fail = Nicht genug {0} ({1}/{2})
 book.quests.claim_at_site = Diese Quest wird an einem bestimmten Ort abgegeben - hol deine Belohnung dort ab.
 book.toast.tracked = Verfolgt: {0}
 book.toast.untracked = Nicht mehr verfolgt: {0}
-book.toast.quest_complete = Quest abgeschlossen: {0}!
 book.toast.turn_in = {0}/{1} {2} abgegeben
 
 # The lifted achievements browser (filter strip, rows, the detail column, the overview).
@@ -105,6 +103,7 @@ book.achievements.stat.next = Nächster Meilenstein
 book.achievements.hero.waiting = {0, number} {0, plural, one {Belohnung} other {Belohnungen}} ausstehend
 book.achievements.hero.show = Anzeigen
 book.achievements.milestone.title = {0, number} Punkte: {1}
+book.achievements.milestone.title_plain = {0, number} Punkte
 book.achievements.milestone.all_collected = Alle Meilensteine abgeholt
 book.achievements.milestone.more_after = Danach noch {0, number} weitere
 book.achievements.overview.nearly = Fast abgeschlossen

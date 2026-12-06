@@ -23,7 +23,6 @@ book.toast.abandon_failed = Esa misión no se puede abandonar.
 
 book.toast.accepted = Misión aceptada.
 book.toast.accept_failed = Esa misión no se puede aceptar ahora mismo.
-book.toast.claimed = Recompensas recogidas.
 book.toast.claim_failed = No hay nada que recoger ahora mismo.
 book.toast.turned_in = Entregado.
 book.toast.turn_in_failed = Eso no se puede entregar aquí.
@@ -69,7 +68,6 @@ book.quests.turn_in_fail = No hay suficiente {0} ({1}/{2})
 book.quests.claim_at_site = Esta misión se entrega en un lugar específico - recoge la recompensa allí.
 book.toast.tracked = Siguiendo: {0}
 book.toast.untracked = Ya no sigues: {0}
-book.toast.quest_complete = ¡Misión completada: {0}!
 book.toast.turn_in = Entregado {0}/{1} {2}
 
 # The lifted achievements browser (filter strip, rows, the detail column, the overview).
@@ -105,6 +103,7 @@ book.achievements.stat.next = Próximo hito
 book.achievements.hero.waiting = {0, number} {0, plural, one {recompensa pendiente} other {recompensas pendientes}}
 book.achievements.hero.show = Mostrar
 book.achievements.milestone.title = {0, number} puntos: {1}
+book.achievements.milestone.title_plain = {0, number} puntos
 book.achievements.milestone.all_collected = Todos los hitos recogidos
 book.achievements.milestone.more_after = {0, number} más después de este
 book.achievements.overview.nearly = Casi conseguidos

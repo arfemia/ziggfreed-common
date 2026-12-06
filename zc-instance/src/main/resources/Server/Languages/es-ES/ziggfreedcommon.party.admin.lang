@@ -1,0 +1,34 @@
+# The owner screens for the party (the Party Settings, Party Board and Party Notes forms on /zigadmin). The file name is
+# the key PREFIX: an entry here resolves as ziggfreedcommon.party.admin.<key>.
+
+form.settings.title = Grupo
+form.settings.desc = Qué tamaño puede tener un grupo, cuánto dura una invitación y quién puede invitar.
+form.settings.heading = El grupo
+form.settings.note = Un cambio llega al siguiente grupo que se forme. Un grupo ya formado conserva los ajustes con que se creó.
+form.settings.max = Máximo de jugadores en un grupo
+form.settings.max.hint = Cuántos jugadores caben como máximo en un grupo, el líder incluido. Un grupo lleno no puede aceptar a otro jugador, y el tablón y la lista de invitaciones lo indican.
+form.settings.invite = La invitación dura (segundos)
+form.settings.invite.hint = Cuánto tiempo sigue abierta una invitación antes de caducar. 0 significa que una invitación nunca caduca.
+form.settings.owneronly = Solo el líder puede invitar
+form.settings.owneronly.hint = Activado, solo el líder del grupo puede enviar invitaciones. Desactivado, puede cualquier miembro.
+
+form.board.title = Tablón de grupos
+form.board.desc = Qué anuncia un aviso del tablón de grupos, y cuánto tiempo se queda puesto.
+form.board.heading.announce = Anunciar un aviso
+form.board.announce.note = Un aviso se anuncia solo cuando el jugador que lo pone marca su casilla Anunciar, y como mucho una vez por jugador mientras el aviso sigue puesto.
+form.board.message = Avisar a todos los conectados
+form.board.message.hint = Activado, todos los jugadores conectados leen una línea sobre el aviso: quién quiere cuántos más, para qué, y dónde responder. Desactivado, un aviso anunciado solo aparece en el tablón.
+form.board.commands = Comandos a ejecutar
+form.board.commands.hint = Líneas de comando de consola que se ejecutan para un aviso anunciado, una tras otra, entre barras verticales (primera línea | segunda línea). Una línea puede usar estas palabras entre llaves: player, uuid, wants, dungeon, tier, dungeon_name, for, place y notice. No uses una barra vertical dentro de una línea. Vacío quita tus líneas y no ejecuta ninguna. Solo un operador del servidor lo ve y lo cambia.
+form.board.heading.notices = Avisos
+form.board.minutes = El aviso permanece (minutos)
+form.board.minutes.hint = Cuántos minutos se queda puesto un aviso antes de retirarse solo, de 1 a 1440. Los avisos no se conservan tras un reinicio.
+
+form.notes.title = Notas de grupo
+form.notes.desc = Las notas fijas que un jugador puede añadir a un aviso del tablón de grupos. Elige una nota para cambiarla.
+form.notes.enabled = Ofrecer esta nota
+form.notes.enabled.hint = Desactivado, conserva la nota pero deja de ofrecerla a los jugadores que ponen un aviso.
+form.notes.order = Lugar en la lista
+form.notes.order.hint = Dónde está la nota entre las demás, la más baja primero. Las notas con el mismo número van por nombre.
+form.notes.words = Palabras (clave de idioma)
+form.notes.words.hint = La clave de idioma que contiene las palabras de la nota. Cámbiala solo para apuntar a otra línea que un archivo de idioma ya tenga. Una nota sin palabras no se ofrece.

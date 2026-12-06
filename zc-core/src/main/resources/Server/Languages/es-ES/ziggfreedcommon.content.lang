@@ -1,0 +1,16 @@
+# The server content pack: what an in-game editor says beside its Save.
+# The file name is the key PREFIX: an entry here resolves as ziggfreedcommon.content.<key>.
+
+applies.now = Guardado. Ya está activo.
+applies.next_join = Guardado. Los jugadores lo ven la próxima vez que entren.
+applies.restart = Guardado. Se ve tras reiniciar el servidor.
+
+problem.pack_unavailable = No se puede guardar nada: el pack de contenido del servidor está desactivado o falta. Revisa /zigpack status.
+problem.unsupported_store = Este tipo de contenido no se puede guardar como archivo.
+problem.bad_id = Ese id no se puede usar. Los ids solo usan letras, números, _ y -.
+problem.bad_json = No se pudo leer este contenido, así que no se guardó.
+problem.rejected = El juego no pudo cargar este contenido, así que no se guardó. El registro del servidor dice por qué.
+problem.not_found = El pack de contenido del servidor no tiene nada con ese id.
+problem.bad_text = El texto está vacío o tiene una barra invertida, o su clave no es una clave de texto.
+problem.text_taken = Otro pack ya usa esta clave de texto, así que no se puede cambiar aquí.
+problem.io = No se pudo guardar el archivo. El registro del servidor dice por qué.

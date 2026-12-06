@@ -1,0 +1,51 @@
+# The owner screens for gather shapes and gather rules (on /zigadmin).
+form.shapes.title = Formas de Coleta
+form.shapes.desc = Derrubar uma árvore inteira, minerar uma veia e as outras quebras que levam mais de um bloco.
+form.shapes.heading.shape = A forma
+form.shapes.heading.reach = Até onde alcança
+form.shapes.heading.cost = Custo e espera
+form.shapes.enabled = Ligada
+form.shapes.enabled.hint = Desligado, desliga a forma, então uma quebra leva só o próprio bloco.
+form.shapes.instant = O primeiro bloco quebra em um golpe
+form.shapes.instant.hint = Ligado, faz o primeiro bloco quebrar em um golpe, para uma ferramenta que consiga quebrá-lo.
+form.shapes.pickup = Blocos vão para a bolsa
+form.shapes.pickup.hint = Ligado, manda os blocos seguintes direto para a bolsa do jogador. O que não couber cai aos pés dele.
+form.shapes.drops = Blocos adicionais caem
+form.shapes.drops.hint = Desligado, faz os blocos seguintes não largarem nada. Ligado, largam o que uma quebra com a mão largaria.
+form.shapes.count = Máximo de blocos extras
+form.shapes.count.hint = O máximo de blocos que a forma leva além do primeiro. O rank de um talento pode somar a isso, e nunca passa de 128.
+form.shapes.countweights = O que cada talento soma aos blocos extras
+form.shapes.countweights.hint = Uma linha para cada talento ou outra coisa que o pacote soma ao máximo de blocos extras, como Track/Talent_Id=2 (cada rank desse talento soma 2). Mude o número depois do sinal de igual. O que conta é decidido pelo arquivo do pacote.
+form.shapes.radius = Alcance para fora
+form.shapes.radius.hint = Quantos blocos para fora uma forma larga alcança em cada direção. 1 é um 3 por 3.
+form.shapes.radiusweights = O que cada talento soma ao alcance
+form.shapes.radiusweights.hint = Uma linha para cada talento ou outra coisa que o pacote soma ao alcance, como Track/Talent_Id=1. Mude o número depois do sinal de igual. O que conta é decidido pelo arquivo do pacote.
+form.shapes.above = Camadas acima
+form.shapes.above.hint = Quantas camadas acima do primeiro bloco a forma alcança.
+form.shapes.below = Camadas abaixo
+form.shapes.below.hint = Quantas camadas abaixo do primeiro bloco a forma alcança.
+form.shapes.keep = Blocos que deixa de pé
+form.shapes.keep.hint = Famílias de blocos que a forma pula e nunca quebra, separadas por vírgulas, como Grass_Soil. Para quais jogadores ela os poupa é decidido pelo arquivo do pacote.
+form.shapes.regrow = Blocos do topo que recoloca
+form.shapes.regrow.hint = Famílias de blocos, separadas por vírgulas, como Grass_Soil. Quando a forma derruba uma coluna cujo bloco mais alto era um deles, o novo topo da coluna volta a ser esse bloco, e um tufo de grama ou flor que estava nele desce sobre ele. Para quais jogadores isso vale é decidido pelo arquivo do pacote.
+form.shapes.wear = Desgaste da ferramenta por bloco
+form.shapes.wear.hint = Quanta durabilidade cada bloco seguinte custa à ferramenta na mão. Blocos macios não custam nada.
+form.shapes.wearweights = O que cada talento soma ao desgaste da ferramenta
+form.shapes.wearweights.hint = Uma linha para cada talento ou outra coisa que o pacote soma ao desgaste de cada bloco, como Track/Talent_Id=-1 (cada rank tira 1). Mude o número depois do sinal de igual. O que conta é decidido pelo arquivo do pacote.
+form.shapes.wait = Segundos entre usos
+form.shapes.wait.hint = Quanto tempo um jogador espera antes de a forma poder rodar de novo. 0 significa sem espera.
+form.shapes.waitweights = O que cada talento soma à espera
+form.shapes.waitweights.hint = Uma linha para cada talento ou outra coisa que o pacote soma aos segundos entre usos, como Track/Talent_Id=-5. Mude o número depois do sinal de igual. O que conta é decidido pelo arquivo do pacote.
+form.rules.title = Regras de Coleta
+form.rules.desc = Os números por trás das árvores altas, do ritmo de quebra e da colocação em forma.
+form.rules.heading.tree = Árvores altas
+form.rules.heading.rhythm = Ritmo de quebra
+form.rules.heading.shaped = Construção moldada
+form.rules.logs = Troncos para uma árvore alta
+form.rules.logs.hint = Quantos troncos uma coluna precisa ter para a árvore contar como alta. Bônus de velocidade para árvores altas usam isso.
+form.rules.window = Janela de ritmo em segundos
+form.rules.window.hint = Uma quebra dentro destes segundos da última soma um passo ao ritmo.
+form.rules.steps = Máximo de passos de ritmo
+form.rules.steps.hint = O máximo de passos que o ritmo pode juntar.
+form.rules.flow = Segundos de fluxo
+form.rules.flow.hint = Quanto tempo depois de uma colocação que continua uma sequência reta de três cada colocação seguinte ainda conta como em forma.

@@ -17,6 +17,13 @@ shop.empty.closed = Dieser Laden ist geschlossen.
 shop.empty.nothing = Hier wird gerade nichts verkauft.
 shop.empty.filtered = Kein Angebot passt zu diesen Filtern.
 shop.offer.untitled = Unbenanntes Angebot
+shop.locked.head = Gesperrt
+shop.count.locked = {0, number} gesperrt
+shop.filter.buyable = Jetzt kaufbar
+shop.filter.locked = Gesperrt
+shop.empty.locked_below = Gerade gibt es nichts zu kaufen. Sieh unten nach, was gesperrt ist.
+shop.badge.also_needs = Und {0, number} mehr
+shop.filter.tag = Nur {0}
 
 # Preiszeile einer Ware: ein Angebot ohne Kosten, und ein Preis mit mehr Teilen, als eine Kachel fasst
 # (Menge des ersten Teils, dann wie viele weitere Teile der volle Preis nennt).

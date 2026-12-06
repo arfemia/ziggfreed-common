@@ -1,0 +1,142 @@
+# The quest editor (zc-objectives objectives/authoring/): the Quest Tool's wizard, also opened from the progression
+# admin page and /zigauthor open Quest.
+# The file name is the key PREFIX: an entry here resolves as ziggfreedcommon.questeditor.<key>.
+
+title = Küldetésszerkesztő
+
+# The pages, in order.
+page.quest = Küldetés
+page.giver = Adó
+page.steps = Lépések
+page.targets = Lépés részletei
+page.rewards = Jutalmak
+page.params = Jutalom részletei
+page.rules = Követelmények és ismétlés
+
+# Quest
+field.edit = Mentett küldetés megnyitása
+hint.edit = Válassz egyet az itt készített küldetések közül a módosításhoz. Hagyd üresen, ha újat készítesz.
+note.quest = Nevezd el a küldetést, és mondd el, miről szól. A játékosok ezeket a szavakat olvassák, és a névből lesz a küldetés azonosítója is, ami az első mentés után sosem változik.
+field.title = Név
+field.flavor = Leírás
+hint.flavor = Amit a megbízó mond róla. Üresen hagyhatod.
+
+# Giver
+note.giver = Válaszd ki a szereplőt, aki ezt a küldetést adja, vagy kattints egyre a világban. Hagyd üresen, és a játékosok a küldetéskönyvükből veszik fel.
+field.giver = Karakter
+hint.giver = Az F megnyomása csak akkor nyitja meg egy szereplő küldetéseit, ha a szerepe küldetésadó.
+field.return = A jutalom átvétele a megbízónál
+header.new_giver = Új küldetésadó
+note.new_giver = Kapcsold be, hogy mentéskor új küldetésadó álljon ehhez a küldetéshez. Nevezd el, és a kiválasztott blokkon áll, vagy ott, ahol te állsz.
+field.new_giver = Új adó felállítása
+field.giver_name = A neve
+hint.giver_name = Amit a játékosok a feje felett látnak.
+field.giver_spot = Hol áll
+hint.giver_spot = Válassz egy blokkot a világban. Hagyd üresen, hogy mentéskor arra a helyre kerüljön, ahol állsz.
+
+# Steps
+note.steps = Válaszd ki, mit kér az egyes lépés, és mennyit. Hagyj üresen egy lépést, hogy kimaradjon. Az egyes lépések célpontját a következő oldalon választod ki.
+# {0} is the step's number.
+steps.slot = {0, number}. lépés
+field.step_kind = Mi számít
+field.step_amount = Hány
+header.flow = Hogyan futnak a lépések
+field.sequential = Egyszerre egy lépés, sorrendben
+field.auto_track = Követés, amikor felvették
+
+# Step details. In targets.slot, {1} is the step's kind.
+note.targets = Válaszd ki, mit számol az egyes lépés. Egy olyan név, mint a Skeleton, a csontvázak minden fajtáját számolja. Az Egyezés dönti el, hogyan hasonlítja össze a nevet, a sor pedig az, amit a játékosok olvasnak a lépésnél.
+targets.slot = {0, number}. lépés: {1}
+field.target = A(z) {0, number}. lépés célpontja
+hint.target = Hagyd üresen, hogy bármit számoljon.
+hint.target_place = Válaszd ki, kit vagy hol nevez meg ez a lépés.
+hint.target_spot = Válassz egy blokkot a világban a hely megjelöléséhez.
+field.match = Egyezés
+field.line = Sor, amit a játékosok olvasnak
+note.targets_none = Előbb adj hozzá egy lépést az előző oldalon.
+
+# Rewards
+note.rewards = Legfeljebb három jutalmat választhatsz. Minden jutalom arra vár, hogy a játékos átvegye. Az egyes jutalmakat a következő oldalon töltöd ki.
+rewards.slot = {0, number}. jutalom
+field.reward_kind = Jutalom
+
+# Reward details. In params.slot, {1} is the reward's kind; in field.param, {0} is the setting's name.
+params.slot = {0, number}. jutalom: {1}
+field.param = {0}
+field.param_required = {0} (kötelező)
+field.params_free = Beállítások
+hint.params_free = Ennek a jutalomnak nincsenek felsorolt beállításai, ezért Név=Érték alakban írd őket, vesszővel elválasztva.
+note.params_none = Ezt a jutalmat nem kell kitölteni.
+note.params_empty = Előbb válassz egy jutalmat az előző oldalon.
+
+# Requirements and repeat
+header.requires = Követelmények
+note.requires_kept = Ez a küldetés többet kér, mint amit ez az oldal mutat, ezért a feltételei változatlanok maradnak. Módosítsd őket az Asset Editorban.
+field.req_quest = Előbb fejezd be ezt a küldetést
+field.req_permission = Szükséges jogosultság
+field.req_factor = Ezt is igényli
+field.req_param = Melyik
+field.req_min = Legalább
+header.repeat = Ismétlés
+field.repeat = Újra elvégezhető
+field.repeat_hours = Várakozási órák
+hint.repeat_hours = Mennyi idő után vállalható el újra. Hagyd üresen, ha nincs várakozás.
+field.repeat_reset = Visszaáll
+field.repeat_max = Legfeljebb ennyiszer teljesítheti egy játékos
+hint.repeat_max = Hagyd üresen, ha nincs korlát.
+
+# Opening a saved quest. {0} is the quest's id.
+load.missing = Itt már nincs {0} nevű mentett küldetés.
+load.unreadable = A(z) {0} nem volt olvasható, ezért nem nyílt meg. A szerver naplója megmondja, miért.
+load.inherits = A(z) {0} egy másik küldetésre épül, ezért nyisd meg inkább az Asset Editorban.
+
+# The preview.
+preview.untitled = Új küldetés
+preview.new = Az azonosítóját a nevéből kapja mentéskor.
+preview.editing = {0} szerkesztése.
+preview.saved_as = Mentve mint {0}.
+preview.giver_new = Adja: {0}, egy új küldetésadó.
+preview.giver_new_unnamed = Adja egy új küldetésadó, amint elnevezed.
+preview.giver = Adja: {0}.
+preview.giver_unplaced = Még nincs lehelyezett szereplő {0} néven.
+preview.book = A küldetéskönyvből vehető fel.
+preview.return = A jutalmat a megbízónál lehet átvenni.
+# {0} is the step's number, {1} its kind, {2} its target, {3} how many.
+preview.step = {0, number}. lépés: {1} {2} ({3, number})
+preview.step_any = {0, number}. lépés: {1}, bármi ({2, number})
+preview.no_steps = Még nincs lépés.
+# {0} is the reward's number, {1} its kind, {2} its settings.
+preview.reward = {0, number}. jutalom: {1} ({2})
+preview.reward_bare = {0, number}. jutalom: {1}
+preview.no_rewards = Még nincs jutalom.
+preview.claim = A jutalmak arra várnak, hogy a játékos átvegye őket.
+preview.requires_kept = A feltételek változatlanok maradnak.
+preview.req_quest = Előbb be kell fejezni: {0}.
+preview.req_permission = Kell hozzá a(z) {0} jogosultság.
+# {0} is the factor, {1} which one, {2} the least it must read.
+preview.req_factor = Kell hozzá: {0} {1}, legalább {2}.
+preview.req_none = Bárki elvállalhatja.
+preview.once = Egyszer teljesíthető.
+preview.repeat = Újra teljesíthető.
+preview.repeat_wait = {0, number} {0, plural, other {óra}} várakozás a körök között.
+preview.repeat_period = Naptári visszaállítás: {0}.
+preview.repeat_max = Játékosonként legfeljebb {0, number} {0, plural, other {alkalommal}}.
+# {0} is a reward's kind and {1} what it pays; in param_doc, {0} is a setting and {1} what it means.
+preview.kind_doc = {0}: {1}
+preview.param_doc = {0}: {1}
+
+# Why Next or Save refused.
+check.title = Adj nevet a küldetésnek.
+check.backslash = A szavak nem tartalmazhatnak fordított törtvonalat.
+check.giver_name = Nevezd el az új küldetésadót.
+check.giver_spot = Válaszd ki a megbízó helyét a világban, vagy hagyd üresen.
+check.amount = A(z) {0, number}. lépéshez legalább 1-es darabszám kell.
+check.steps = Adj hozzá legalább egy lépést.
+check.target_spot = A(z) {0, number}. lépéshez hely kell. Válassz egy blokkot a világban.
+check.target_place = A(z) {0, number}. lépéshez célpont kell.
+check.params_free = A(z) {0, number}. jutalom beállításainak Név=Érték alakúnak kell lenniük, vesszővel elválasztva.
+check.param_required = A(z) {0, number}. jutalomhoz kell: {1}.
+check.param_number = A(z) {0, number}. jutalom {1} értékének számnak kell lennie.
+check.req_min = A Legalább mezőhöz szám kell.
+check.repeat_hours = A várakozási óráknak egész számnak kell lenniük.
+check.repeat_max = A legtöbb alkalomnak egész számnak kell lennie.

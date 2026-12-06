@@ -11,3 +11,4 @@ claim.kind.bonus = Bonus
 claim.kind.quest = Quest
 claim.kind.event = Event
 claim.kind.admin = Geschenk
+cue.rare_find = Ein seltener Fund!

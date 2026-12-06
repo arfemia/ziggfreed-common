@@ -29,4 +29,24 @@ list.none = {0} oyuncusunun kilidi açık unvanı yok.
 list.queued = {0} oyuncusunun girişini bekleyen {1, number} {1, plural, one {unvan değişikliği} other {unvan değişikliği}} var.
 open.needs_player = Unvan seçiciyi yalnızca bir oyuncu açabilir.
 open.failed = Unvan seçici açılamadı.
+desc.mark.family = Bir oyuncunun adının yanında görünen simgeler olan işaretlerini ver, geri al ve listele.
+desc.mark.grant = Bir oyuncuya işaret ver.
+desc.mark.revoke = Bir oyuncudan işareti geri al.
+desc.mark.list = Bir oyuncunun sahip olduğu işaretleri listele.
+desc.mark.arg.player = İşlem yapılacak oyuncu. Varsayılan sensin.
+desc.mark.arg.mark = İşaret kimliği.
+mark.player.needed = --player=<isim> ile bir oyuncu adı yaz.
+mark.player.offline = Bu oyuncu çevrimiçi değil ve işaretleri kendi varlığında durur.
+mark.player.no_record = {0} oyuncusunun yazılacak bir işaret kaydı yok.
+mark.needed = --mark=<id> ile bir işaret adı yaz.
+mark.refused = '{0}' kullanılabilir bir işaret kimliği değil: kayıt biçiminin ayırdığı '|' ya da ':' içeriyor.
+mark.grant.done = {0} oyuncusuna '{1}' işaretini verdin.
+mark.grant.already = {0} zaten '{1}' işaretine sahip.
+mark.grant.unknown = Yüklü hiçbir şey '{0}' işaretini tanımlamıyor; onu getiren paket sonradan yüklenirse diye yine de verildi.
+mark.revoke.done = '{1}' işareti {0} oyuncusundan alındı.
+mark.revoke.absent = {0} oyuncusu '{1}' işaretine sahip değildi.
+mark.list.header = {0} oyuncusunun sahip olduğu işaretler ({1, number}):
+mark.list.row = - {0}
+mark.list.row_shown = - {0} (gösteriliyor)
+mark.list.none = {0} hiçbir işarete sahip değil.
 

@@ -1,0 +1,32 @@
+# The /zigpack admin command family: help text and its answers.
+# The file name is the key PREFIX: an entry here resolves as ziggfreedcommon.content.admin.<key>.
+# The desc.* keys are what the engine's own help resolves a command through.
+
+desc.family = Gestisci il pacchetto di contenuti di questo server, dove si salva tutto ciò che si crea nel gioco.
+desc.status = Mostra dove si trova il pacchetto di contenuti del server, se ci si può salvare e quanto contiene.
+desc.export = Comprimi in zip il pacchetto di contenuti del server e i suoi testi così un altro server può caricarlo dalla sua cartella mods.
+desc.found = Mostra i luoghi in cui gli asset di comparsa dicono che si trovano le creature indicate.
+desc.arg.roles = Gli id di ruolo delle creature, separati da virgole, come Wolf_Black,Wolf_White.
+
+found.places = Luoghi per {0}: {1}
+found.empty = Nessun luogo indicato negli asset di comparsa per {0}.
+found.source = {0}: {1} da {2}, quota {3}
+found.time = Ora del giorno per {0}: {1}
+found.hours = Ore per luogo per {0}: {1}
+
+status.pack = Pacchetto di contenuti del server {0}: {1}
+status.folder = Cartella: {0}
+status.counts = {0} {0, plural, one {file di asset} other {file di asset}}, {1} {1, plural, one {testo} other {testi}}
+status.watcher.on = Controllo dei file: attivo per {0} {0, plural, one {cartella} other {cartelle}} del pacchetto
+status.watcher.new = I file cambiati a mano in una cartella creata dopo l'avvio, se non con un editor nel gioco, si caricano al prossimo avvio.
+status.watcher.off = Controllo dei file: disattivo. I file cambiati a mano si caricano al prossimo riavvio.
+
+state.ready = pronto
+state.read_only = sola lettura
+state.disabled = disattivato nella configurazione del server
+state.starting = in avvio
+state.failed = non è stato possibile prepararlo, vedi il log del server
+state.unavailable = non disponibile su questo server
+
+export.done = Esportati {0} {0, plural, one {file} other {file}} e {1} {1, plural, one {testo} other {testi}} in {2}. Metti lo zip nella cartella mods di un altro server per caricarlo lì.
+export.failed = L'esportazione è fallita. {0}

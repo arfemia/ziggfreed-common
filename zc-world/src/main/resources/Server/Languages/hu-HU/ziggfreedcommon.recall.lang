@@ -1,0 +1,5 @@
+marked = Megjelölted ezt a helyet, hogy visszatérj ide.
+refused.combat = Harc közben nem távozhatsz.
+refused.no_mark = Nem jelöltél meg helyet a visszatéréshez.
+refused.other_world = A megjelölt hely egy másik világban van.
+refused.failed = Nem történik semmi.

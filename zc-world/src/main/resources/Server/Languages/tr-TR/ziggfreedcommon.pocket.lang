@@ -1,0 +1,25 @@
+# Pockets: a small container each player has of their own that opens anywhere (world/pocket).
+name = Cep
+closed = {0} boş ve şu an içine bir şey koyamazsın.
+unknown = Bu sunucuda böyle bir cep yok.
+held = Kendi eşyaların burada kaldığı sürece {0} kapalı kalır. Buradan ayrılınca yine açılır.
+in_fight = Dövüşürken {0} açılmaz.
+factor.opens = burada açılabilen bir cep
+claims.section = Boşaltılacak cepler
+claims.row.meta = İçinde hâlâ {0, number} {0, plural, other {yığın}} var
+claims.line.count = {0, number}
+claims.block.held = İçinde tuttuğu
+claims.page.lead = Bu cebe artık eşya koyamazsın, ama içindeki hiçbir şey kaybolmaz. Çıkarmak için aç.
+claims.page.more = ve {0, number} tane daha
+claims.open = Çıkarmak için aç
+notice.waiting = {0} hâlâ geri koyamayacağın eşyalar tutuyor. Onları Alınacaklar sekmesinden çıkar.
+
+# The Pockets screen on the owner menu (/zigadmin).
+form.title = Cepler
+form.desc = Her oyuncunun her yerde açılan kendi küçük kabı: boyutu ve kullanılıp kullanılamayacağı.
+form.on = Kullanılabilir
+form.on.hint = Kapalı: kimse bu cebe bir şey koymaz. Oyuncuların zaten içinde tuttukları asla kaybolmaz: onları Alınacaklar sekmesinden çıkarırlar.
+form.size = Boyut
+form.size.hint = Cebin kaç gözü olduğu. 9 bir sıra, 18 küçük bir sandık. Daha küçük bir boyut, ötesindeki gözlerin tuttuğunu korur; o gözler yalnızca verir.
+form.fights = Dövüşte açılır
+form.fights.hint = Kapalı: cep, oyuncusu dövüşürken, düello dâhil, nasıl açılırsa açılsın asla açılmaz. Açık: dövüşte de açılır.

@@ -1,0 +1,73 @@
+# The authoring kit (zc-presentation authoring/): the creative Authoring Tools tab, the wizard every in-game
+# editor opens in, the Inspect Tool and /zigauthor.
+# The file name is the key PREFIX: an entry here resolves as ziggfreedcommon.authoring.<key>.
+
+# The creative tab (Server/Item/Category/CreativeLibrary/Zig_Authoring.json) and its two groups.
+category.tools = Strumenti di Creazione
+category.inspect.name = Ispeziona
+category.inspect.description = Punta un blocco, una creatura o un oggetto per vedere i nomi che scrivi nelle missioni e negli altri contenuti.
+category.editors.name = Editor
+category.editors.description = Punta un blocco, una creatura o un NPC per iniziare a creare qualcosa con esso.
+
+# When a tool refuses. {0} is the permission node the tool needs.
+tool.creative = Gli strumenti di creazione funzionano solo in modalità creativa.
+tool.permission = Ti serve il permesso {0} per usare questo strumento.
+tool.nothing = Questo strumento non ha nulla da aprire su questo server.
+
+# The wizard frame. In wizard.step, {2} is the step's name.
+wizard.step = Passo {0, number} di {1, number}: {2}
+wizard.search = Cerca nelle liste qui sotto
+wizard.back = Indietro
+wizard.next = Avanti
+wizard.save = Salva
+wizard.close = Chiudi
+wizard.on = Attivo
+wizard.off = Disattivo
+wizard.preview = Anteprima
+wizard.preview.empty = Ancora niente da mostrare.
+wizard.pick = Scegli nel mondo: {0}
+wizard.save_failed = Non si è potuto salvare. Il log del server dice perché.
+wizard.nothing = Ancora niente da salvare.
+wizard.busy = Sta ancora salvando. Dagli un secondo.
+# {0} is the permission node the save needs.
+wizard.save_permission = Ti serve il permesso {0} per salvarlo.
+
+# Picking from the world. {0} is the field being filled.
+pick.start = Clicca un blocco o una creatura con uno strumento di creazione per compilare {0}. Clicca l'aria per tornare indietro senza scegliere.
+pick.done = Compilato {0}.
+pick.miss = Non va bene per {0}, quindi nulla è cambiato.
+pick.cancelled = Nulla scelto, quindi nulla è cambiato.
+
+# The Inspect Tool's wizard.
+inspect.title = Ispeziona
+inspect.step.block = Blocco
+inspect.step.creature = Creatura
+inspect.step.item = Oggetto
+inspect.note.block = L'id di un blocco, e le famiglie di blocchi e i tag oggetto a cui appartiene. Scrivi un id, o scegli un blocco nel mondo.
+inspect.note.creature = Il ruolo NPC di una creatura, e i gruppi NPC a cui appartiene. Scrivi un ruolo, o scegli una creatura nel mondo.
+inspect.note.item = L'id di un oggetto, e i tag oggetto che porta. Scegline uno dalla lista (cerca sopra per restringere), o scegli un oggetto a terra nel mondo.
+inspect.field.block = ID del blocco
+inspect.field.role = Ruolo NPC
+inspect.field.item = Oggetto
+inspect.preview.block = Blocco {0}
+inspect.preview.no_block = {0} non è un blocco su questo server.
+inspect.preview.families = Famiglie di blocchi: {0}
+inspect.preview.tags = Tag oggetto: {0}
+inspect.preview.role = Ruolo NPC {0}
+inspect.preview.groups = Gruppi NPC: {0}
+inspect.preview.item = Oggetto {0}
+inspect.preview.no_item = {0} non è un oggetto su questo server.
+inspect.preview.none = nessuno
+
+# /zigauthor. The desc.* entries are what the engine's help shows.
+admin.desc.family = Apre gli editor nel gioco ed elenca gli strumenti di creazione.
+admin.desc.list = Elenca gli editor e gli strumenti di creazione su questo server.
+admin.desc.open = Apre un editor.
+admin.desc.arg.wizard = L'editor da aprire (vedi /zigauthor list).
+admin.list.wizards = Editor: {0}
+admin.list.tools = Strumenti:
+admin.list.no_tools = Strumenti: nessuno
+admin.list.tool = {0}, che richiede {1} e la modalità creativa
+admin.list.none = nessuno
+admin.open.unknown = Non c'è nessun editor chiamato {0}. Prova /zigauthor list.
+admin.open.failed = {0} non si è potuto aprire. Il log del server dice perché.

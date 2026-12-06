@@ -1,0 +1,94 @@
+# What the stances say: things a player has learned that count only while held in a slot. The file name is the key
+# PREFIX: an entry here resolves as ziggfreedcommon.stance.<key>.
+
+# How a requirement on a stance reading is named when nothing names the stance.
+factor.track_stance = mantenida en una postura
+factor.track_stance_slots = ranuras abiertas en una postura
+# A lock line's name for a reading on a stance that names itself: {0} the stance; in factor.holding {0} is what is
+# held and {1} the stance.
+factor.held_in = mantenido en {0}
+factor.holding = {0} mantenido en {1}
+factor.slots_in = ranuras abiertas en {0}
+
+# Why a hold or a release was refused, on every page and command that offers one. In refused.kind.named {0} is the
+# kind, as the stance names it.
+refused.not_owned = Todavía no has aprendido esto.
+refused.held = Ya mantienes esto.
+refused.kind = Mantienes tantos de este tipo como puedes. Suelta uno primero.
+refused.kind.named = No se pueden mantener más {0} a la vez. Suelta uno primero.
+refused.slot = Todas las ranuras abiertas están llenas. Suelta algo primero.
+refused.not_held = No estás manteniendo esto.
+refused.here = Esto se hace con un entrenador en otro lugar.
+
+# A slot's name: {0} its id as the stance writes it (I, II).
+slot.name = Ranura {0}
+
+# The stance page. page.lead reads under a stance that writes no line of its own.
+page.lead = Mantén lo que has aprendido en una ranura abierta. Solo cuenta lo que mantienes.
+page.empty = Aún no hay nada que mostrar aquí.
+page.none = Aquí no hay nada que mantener.
+header.slots = Ranuras abiertas
+header.held = Mantenidas
+section.slots = Ranuras
+section.faces = A tu alcance
+# A kind's section: {0} the kind, {1} how many are held, {2} the most that may be.
+section.kind = {0}: {1, number} mantenidos
+section.kind.capped = {0}: {1, number} de {2, number} mantenidos
+slot.meta.empty = Vacía
+slot.meta.closed = Cerrada
+state.held = Mantenida
+state.open = Abierta
+state.closed = Cerrada
+state.not_held = No mantenida
+block.opens = Qué la abre
+# In slot.needs.pick {0} is what must be learned first.
+slot.needs.pick = Aprende {0}
+slot.needs.none = Abierta desde el inicio
+# In slot.lead.held {0} is what the slot holds.
+slot.lead.held = Mantiene {0}.
+slot.lead.empty = Vacía. Mantén algo aquí para que cuente.
+slot.lead.closed = Cerrada por ahora. Se abre cuando cumples lo que pide.
+# In face.meta.held {0} is the slot.
+face.meta.held = Mantenido en {0}
+face.meta.not_held = No mantenida
+block.gives = Mientras se mantiene
+face.gives.none = Nada más que mantenerla
+block.costs = Mantenerla cuesta
+block.hold.price = Para mantenerla
+block.release.price = Para soltarla
+price.free = Gratis
+action.hold = Mantener
+action.release = Soltar
+action.failed = No se pudo hacer. Inténtalo de nuevo.
+hold.confirm = Pulsa otra vez para pagar y mantener
+release.confirm = Pulsa otra vez para pagar y soltar
+# In toast.held {0} is what is held and {1} the slot; in toast.released {0} is what was released.
+toast.held = Ahora mantienes {0} en {1}.
+toast.released = Has soltado {0}.
+
+# The Stances screen on the owner menu (OwnerForms/Track_Stances.json). Its place and picture rows are the track
+# screens' shared ones (ziggfreedcommon.track.form.shared.*), its item rows' line the price's shared one.
+form.title = Posturas
+form.desc = Conjuntos de elecciones aprendidas que cuentan solo mientras se mantienen en una ranura, como los juramentos. Elige uno para cambiar sus ranuras, tipos, tarifas y presupuesto.
+form.enabled = Sí
+form.enabled.hint = Desactivado no mantiene nada: toda elección de él no cuenta en ningún sitio y se quita lo que añadía mantener una. Lo que cada jugador mantiene se conserva hasta que lo actives de nuevo.
+form.heading.slots = Ranuras
+form.slots = Ranuras
+form.slots.hint = Cada ranura es su nombre, con un signo igual y la elección que la abre si la hay, separadas por comas: I, II=Your_Second_Slot_Key. Una ranura sin elección está abierta desde el principio. Añade un nombre para añadir una ranura. La condición propia de una ranura queda en el archivo.
+form.heading.kinds = Tipos
+form.kinds = Máximo mantenidas a la vez
+form.kinds.hint = Cada tipo es su nombre, un signo igual y lo máximo que se mantiene a la vez, separados por comas: Weapon=1, Element=2. 0 no fija límite propio. Un tipo que omitas conserva su límite habitual.
+form.held = Qué hace mantener una
+form.held.hint = Cada una es un tipo, dos puntos, una estadística, un signo igual y lo que suma a la estadística mantener uno de ese tipo, separadas por comas: Weapon:Health=-25. Menos de 0 es un coste; 0 lo detiene. Un tipo que omitas conserva lo que hace.
+form.heading.fees = Tarifas y dónde
+form.hold.essence = Esencia de Vida para mantener
+form.hold.essence.hint = Lo que cuesta llenar una ranura en Esencia de Vida. 0 es gratis.
+form.hold.items = Objetos para mantener
+form.break.essence = Esencia de Vida para soltar
+form.break.essence.hint = Lo que cuesta soltar uno mantenido en Esencia de Vida. Una liberación forzada por perder lo que se mantenía es siempre gratis.
+form.break.items = Objetos para soltar
+form.where = Entrenadores
+form.where.hint = Los ids de colocación de los entrenadores cuya página mantiene y suelta, separados por comas. En blanco repone los entrenadores que nombran los packs. Si no se nombra ninguno en ningún sitio, se puede hacer allí donde se abra su página.
+form.heading.budget = Presupuesto
+form.budget = Máximo que puede sumar una
+form.budget.hint = Cada una es un id de estadística o una familia, un signo igual y lo máximo que puede sumarle una cara mantenida, separadas por comas: Health=40, DamageBonus_Physical=25. La auditoría de contenido avisa de una cara que lo supere; nada se limita durante el juego. Una clave que omitas conserva su presupuesto habitual.

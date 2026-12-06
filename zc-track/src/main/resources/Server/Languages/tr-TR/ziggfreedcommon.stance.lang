@@ -1,0 +1,94 @@
+# What the stances say: things a player has learned that count only while held in a slot. The file name is the key
+# PREFIX: an entry here resolves as ziggfreedcommon.stance.<key>.
+
+# How a requirement on a stance reading is named when nothing names the stance.
+factor.track_stance = bir duruşta tutulan
+factor.track_stance_slots = bir duruşta açık yuvalar
+# A lock line's name for a reading on a stance that names itself: {0} the stance; in factor.holding {0} is what is
+# held and {1} the stance.
+factor.held_in = {0} içinde tutulan
+factor.holding = {1} içinde tutulan {0}
+factor.slots_in = {0} içindeki açık yuvalar
+
+# Why a hold or a release was refused, on every page and command that offers one. In refused.kind.named {0} is the
+# kind, as the stance names it.
+refused.not_owned = Bunu henüz öğrenmedin.
+refused.held = Bunu zaten tutuyorsun.
+refused.kind = Bu türden tutabileceğin kadarını tutuyorsun. Önce birini bırak.
+refused.kind.named = Aynı anda daha fazla {0} tutulamaz. Önce birini bırak.
+refused.slot = Her açık yuva dolu. Önce bir şeyi bırak.
+refused.not_held = Bunu tutmuyorsun.
+refused.here = Bu, başka yerdeki bir eğitmende yapılır.
+
+# A slot's name: {0} its id as the stance writes it (I, II).
+slot.name = Yuva {0}
+
+# The stance page. page.lead reads under a stance that writes no line of its own.
+page.lead = Öğrendiklerini açık bir yuvada tut. Yalnızca tuttukların sayılır.
+page.empty = Burada henüz gösterilecek bir şey yok.
+page.none = Burada tutulacak bir şey yok.
+header.slots = Açık yuvalar
+header.held = Tutulan
+section.slots = Yuvalar
+section.faces = Tutabileceklerin
+# A kind's section: {0} the kind, {1} how many are held, {2} the most that may be.
+section.kind = {0}: {1, number} tutuluyor
+section.kind.capped = {0}: {2, number} içinden {1, number} tutuluyor
+slot.meta.empty = Boş
+slot.meta.closed = Kapalı
+state.held = Tutuluyor
+state.open = Açık
+state.closed = Kapalı
+state.not_held = Tutulmuyor
+block.opens = Neyle açılır
+# In slot.needs.pick {0} is what must be learned first.
+slot.needs.pick = {0} öğren
+slot.needs.none = Baştan açık
+# In slot.lead.held {0} is what the slot holds.
+slot.lead.held = {0} tutuyor.
+slot.lead.empty = Boş. Sayılması için buraya bir şey tut.
+slot.lead.closed = Şimdilik kapalı. İstediğini karşılayınca açılır.
+# In face.meta.held {0} is the slot.
+face.meta.held = {0} içinde tutuluyor
+face.meta.not_held = Tutulmuyor
+block.gives = Tutulurken
+face.gives.none = Tutmaktan başka bir şey yok
+block.costs = Tutmanın bedeli
+block.hold.price = Tutmak için
+block.release.price = Bırakmak için
+price.free = Bedava
+action.hold = Tut
+action.release = Bırak
+action.failed = Bu yapılamadı. Yeniden dene.
+hold.confirm = Ödeyip tutmak için yeniden bas
+release.confirm = Ödeyip bırakmak için yeniden bas
+# In toast.held {0} is what is held and {1} the slot; in toast.released {0} is what was released.
+toast.held = Artık {1} içinde {0} tutuyorsun.
+toast.released = {0} bıraktın.
+
+# The Stances screen on the owner menu (OwnerForms/Track_Stances.json). Its place and picture rows are the track
+# screens' shared ones (ziggfreedcommon.track.form.shared.*), its item rows' line the price's shared one.
+form.title = Duruşlar
+form.desc = Yalnızca bir yuvada tutulurken sayılan, öğrenilmiş seçimler kümeleri; yeminler gibi. Yuvalarını, türlerini, ücretlerini ve bütçesini değiştirmek için birini seç.
+form.enabled = Açık
+form.enabled.hint = Kapalıyken hiçbir şey tutulmaz: içindeki her seçim hiçbir yerde sayılmaz ve tutmanın eklediği şey alınır. Her oyuncunun tuttukları, sen yeniden açana kadar saklanır.
+form.heading.slots = Yuvalar
+form.slots = Yuvalar
+form.slots.hint = Her yuva, adı, bir eşittir işareti ve varsa onu açan seçimdir, virgülle ayrılmış: I, II=Your_Second_Slot_Key. Seçimi olmayan yuva baştan açıktır. Yuva eklemek için bir ad ekle. Bir yuvanın kendi koşulu dosyada kalır.
+form.heading.kinds = Türler
+form.kinds = Aynı anda en çok tutulan
+form.kinds.hint = Her tür, adı, bir eşittir işareti ve aynı anda tutulabilecek en fazla sayıdır, virgülle ayrılmış: Weapon=1, Element=2. 0 kendi sınırını koymaz. Dışarıda bıraktığın tür olağan sınırını korur.
+form.held = Birini tutmanın etkisi
+form.held.hint = Her biri bir tür, iki nokta, bir stat, bir eşittir işareti ve o türden birini tutmanın stata eklediğidir, virgülle ayrılmış: Weapon:Health=-25. 0'ın altı bir maliyettir; 0 onu durdurur. Dışarıda bıraktığın tür yaptığını korur.
+form.heading.fees = Ücretler ve yer
+form.hold.essence = Tutmak için Yaşam Özü
+form.hold.essence.hint = Bir yuvayı doldurmanın Yaşam Özü maliyeti. 0 bedava.
+form.hold.items = Tutmak için eşyalar
+form.break.essence = Bırakmak için Yaşam Özü
+form.break.essence.hint = Tutulan birini bırakmanın Yaşam Özü maliyeti. Tutulan şeyi kaybetmenin zorladığı bırakma her zaman bedavadır.
+form.break.items = Bırakmak için eşyalar
+form.where = Eğitmenler
+form.where.hint = Sayfasında tutulup bırakılan eğitmenlerin yerleşim id'leri, virgülle ayrılmış. Boş bırakmak paketlerin andığı eğitmenleri geri koyar. Hiçbir yerde ad verilmemişse, sayfasının açıldığı her yerde yapılabilir.
+form.heading.budget = Bütçe
+form.budget = Birinin ekleyebileceği en çok
+form.budget.hint = Her biri bir stat id'si ya da bir ailedir, bir eşittir işareti ve tutulan tek bir yüzün ona ekleyebileceği en fazladır, virgülle ayrılmış: Health=40, DamageBonus_Physical=25. İçerik denetimi bunu aşan bir yüzü uyarır; oynarken hiçbir şey sınırlanmaz. Dışarıda bıraktığın anahtar olağan bütçesini korur.

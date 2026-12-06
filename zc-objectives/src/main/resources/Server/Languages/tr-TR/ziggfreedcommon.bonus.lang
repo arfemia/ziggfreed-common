@@ -1,0 +1,59 @@
+# The note a bonus find speaks with (objectives/bonus/BonusFindNotes): a block a player breaks, a hand harvest or a
+# kill that drops something extra, from any mod's bonus row. find.stacked counts a burst of finds, {0} items in all.
+# The file name is the key PREFIX: an entry here resolves as ziggfreedcommon.bonus.<key>.
+find = Şanslı buluntu!
+find.stacked = Şanslı buluntu! (+{0, number})
+find.block = O bloktan fazladan bir şey çıktı
+find.harvest = Hasadınla birlikte fazladan bir şey geldi
+find.kill = Öldürmenden fazladan bir şey düştü
+
+# The Settings tab's card for the note (objectives/bonus/BonusFindSettings).
+settings.heading = Şanslı buluntular
+settings.note = Şanslı buluntu notları
+settings.note.hint = Kırdığın bir blok, bir hasat veya bir öldürme fazladan bir şey düşürdüğünde bir not gösterir. Yalnızca sen görürsün.
+
+# The Kill Drops screen (objectives/admin/KillDropsAdminPage), opened from the owner menu: every kill bonus row on the
+# server. A row's commands are named here and changed in the owner file only.
+admin.title = Öldürme Dropları
+admin.subtitle = Öldürülen bir mobun kendi ganimetinin üstüne düşürdüğü veya çalıştırdığı şeyler, her modun satırlarından ve kendi satırlarından. Bir değişiklik hemen geçerli olur.
+admin.empty = Bu sunucuda bir öldürmeden fazladan hiçbir şey düşmüyor.
+admin.back = Geri
+admin.save = Kaydet
+admin.prev = Önceki
+admin.next = Sonraki
+admin.page = Sayfa {0, number} / {1, number}
+admin.row.join = {0}\n{1}
+admin.row.mobs = Moblar: {0}
+admin.row.mobs.every = Yaratıklar: her yaratık
+admin.row.group = Grup: {0}
+admin.row.group.shared = Grup: ortak grup
+admin.row.pays = Her öldürmede {0, number} {0, plural, other {kez}} çıkar
+admin.row.pays.nothing = Hiçbir şey düşürmez, bu yüzden bu mobların üzerinde daha geniş bir satırı dışarıda tutar
+admin.row.tables = {0} tablolarını çıkarır
+admin.row.droplists = Drop listeleri: {0}
+admin.row.commands = {0, number} {0, plural, other {komut}} çalıştırır. Bir operatör bunları Bonus Dropları ekranında değiştirir.
+admin.row.readonly = Adında bu ekranın kaydedemediği karakterler var, o yüzden mods/ziggfreedcommon/bonus-rows.json içinde değiştir.
+admin.field.named = {0}: {1}
+admin.field.enabled = Açık
+admin.field.enabled.hint = Kapalıyken bu satır devre dışı kalır, böylece daha geniş bir satır bu mobları yine kapsar.
+admin.field.match = Yaratıklar
+admin.field.match.hint = Yalnızca o mob için Skeleton_Fighter, bununla başlayan her ad için Skeleton_*, bunu içeren her ad için *Skeleton*, her mob için *, ya da NpcGroup:Goblin gibi bir grup.
+admin.field.chance = Şans (yüzde)
+admin.field.chance.hint = Satırın, her çekilişin kendi şansından önce hiç düşme olasılığı. Boşsa her zaman düşer.
+admin.field.yield = Öldürme verimini artırır
+admin.field.yield.hint = Açıkken öldürenin öldürme verimi yukarıdaki şansa eklenir.
+admin.rolls.title = Bonus Droplar
+admin.rolls.desc = Her bonus drop satırının içindeki çekilişler: her birinin olasılığı, hangi drop listelerini verdiği, çalıştırdığı komutlar ve yeri.
+admin.rolls.heading = Bir bonus satırının tek çekilişi
+admin.rolls.note = Bulmanın kendisinin açık olup olmadığı, kendi şansı ve verimin ona eklenip eklenmediği Bonus Satırları ekranında. Çekiliş eklemek için bonus satırının kimliğini yaz ve Ekle'ye bas. Paketlerin getirdiği bir çekiliş sıfırlanabilir ama kaldırılamaz. Bir çekilişi değiştirmek listenin tamamını kaydeder; bundan sonra satırın çekilişleri senin olur ve paketleri izlemez. Bir paketin sonradan eklediği ya da taşıdığı satırlar liste senin olunca sana ulaşmaz.
+admin.rolls.chance = Şans (yüzde)
+admin.rolls.chance.hint = Bu çekilişinödeme yapma olasılığı, 0 ile 100 arası. Boşsa her zaman öder.
+admin.rolls.weights = Her bonusun şansa kattığı
+admin.rolls.weights.hint = Bu çekilişinşansını artıran her şey için bir kelime: adı, bir eşittir işareti ve her puanının ne kadar kattığı, virgülle ayrılmış: GatherFind_Soil=0.04. Neyi kattığını değiştirmek için sayıyı değiştir. Yalnızca paketin zaten andıkları listelenir ve buradan yenisi eklenemez.
+admin.rolls.droplists = Drop listeleri
+admin.rolls.droplists.hint = Bu çekilişinçıkardığı drop listeleri, virgülle ayrılmış. Her biri kendi başına çıkar.
+admin.rolls.commands = Komutlar
+admin.rolls.commands.hint = Bu çekilişinçalıştırdığı konsol komutları, virgülle ayrılmış, bu yüzden bir komut burada virgül içeremez. Sunucunun kendi yetkisiyle çalışırlar, bu yüzden yalnızca operatörler görür.
+admin.rolls.position = Listedeki yeri
+admin.rolls.position.hint = Bu çekilişinsatırın listesindeki yeri, ilki 1. Çekilişler bu sırayla öder.
+admin.match.needed ={0} sana ait bir satır, bu yüzden mobları her zaman adıyla belirtir: kapsadığı mobları yaz.

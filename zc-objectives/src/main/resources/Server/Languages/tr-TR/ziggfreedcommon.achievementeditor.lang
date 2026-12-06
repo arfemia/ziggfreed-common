@@ -1,0 +1,158 @@
+# The achievement editor (zc-objectives objectives/authoring/): the Achievement Tool's wizard, also opened from the
+# progression admin page and /zigauthor open Achievement.
+# The file name is the key PREFIX: an entry here resolves as ziggfreedcommon.achievementeditor.<key>.
+# The criterion and reward pages share the quest editor's key names, so steps.slot and its neighbours are criteria here.
+
+title = Başarım Düzenleyici
+
+# The pages, in order.
+page.achievement = Başarım
+page.listing = Kategori ve puan
+page.criteria = Kriterler
+page.targets = Ölçüt ayrıntıları
+page.title = Unvan
+page.rewards = Ödüller
+page.params = Ödül ayrıntıları
+
+# Achievement
+field.edit = Burada yapılmış birini aç
+hint.edit = Değiştirmek için bu sunucuda yapılmış bir başarım seç. Yeni bir tane yapmak için iki listeyi de boş bırak.
+field.edit_shipped = Bir paketin getirdiği birini aç
+hint.edit_shipped = Bunlardan birini kaydetmek, paketinkinin yerini alan sunucunun kendi kopyasını yapar.
+note.achievement = Başarıma ad ver ve ne işe yaradığını söyle. Oyuncular bu sözleri okur; ad aynı zamanda başarımın kimliğini de yapar, o da ilk kayıttan sonra asla değişmez.
+field.title = Ad
+field.flavor = Açıklama
+hint.flavor = Oyuncuların adının altında okuduğu şey. Boş bırakabilirsin.
+
+# Category and points
+note.listing = Kitapta nerede listelendiğini seç ya da onun için yeni bir kategori yap.
+field.category = Kategori
+hint.category = Var olan birini seç ya da aşağıda yeni bir tane yap.
+header.new_category = Yeni bir kategori
+field.new_category = Yeni kategori yap
+field.category_name = Adı
+hint.category_name = Oyuncuların kategorinin sekmesinde gördüğü ad.
+header.worth = Grup ve puan
+field.subcategory = Kategori içindeki grup
+hint.subcategory = Kategorisindeki diğerleriyle gruplamak için bir sözcük. Boş bırakabilirsin.
+field.points = Puan
+hint.points = Oyuncunun başarım puanlarına ne kadar eklediği.
+note.enabled = Oyuncuların bunu kazanmasını durdurmak için kapat. Zaten kazanan oyuncular onu korur.
+field.enabled = Dolaşımda
+
+# Criteria
+note.steps = Her ölçütün ne istediğini ve kaç tane istediğini seç. Oyuncuların hepsini yapması gerekir. Atlamak için birini boş bırak. Her birinin hedefini sonraki sayfada seçersin.
+# {0} is the criterion's number.
+steps.slot = Ölçüt {0, number}
+field.step_kind = Neler sayılır
+field.step_amount = Kaç tane
+
+# Criterion details. In targets.slot, {1} is the criterion's kind.
+note.targets = Her ölçütün neyi saydığını seç. İskelet gibi bir ad, her tür iskeleti sayar. Eşleşme, adın nasıl karşılaştırılacağına karar verir; satır ise oyuncuların onun için okuduğu şeydir.
+targets.slot = Ölçüt {0, number}: {1}
+field.target = {0, number}. ölçüt için hedef
+hint.target = Her şeyi saymak için boş bırak.
+hint.target_place = Bu ölçütün kimi ya da neresini andığını seç.
+hint.target_spot = Noktayı işaretlemek için dünyada bir blok seç.
+field.match = Eşleşme
+field.line = Oyuncuların okuduğu satır
+note.targets_none = Önce son sayfada bir ölçüt ekle.
+
+# Title
+note.title = Unvan, oyuncu başarımı kazandığı an gelir. Var olan birini seç, yeni bir tane yap ya da unvansız olması için ikisini de boş bırak.
+field.title_pick = Var olan bir unvan
+hint.title_pick = Aşağıda yeni bir tane yapmak için ya da unvansız olması için boş bırak.
+header.new_title = Yeni bir unvan
+field.new_title = Yeni unvan yap
+field.title_name = Adı
+hint.title_name = Örneğin Taşçı gibi. Oyuncular bunu adlarının yanında gösterebilir.
+field.title_flavor = Nasıl kazanılır
+hint.title_flavor = Unvan listesinin onun hakkında söylediği şey. Boş bırakabilirsin.
+field.title_place = Nerede durur
+hint.title_place = SONRA "Alex Taşçı", VİRGÜL "Alex, Taşçı", ÖNCE "Taşçı Alex" gibi okunur.
+
+# Rewards
+note.rewards = En fazla üç ödül seç. Oyuncular kitaplarındaki her ödülü teslim alır. Her ödülü sonraki sayfada doldurursun.
+rewards.slot = Ödül {0, number}
+field.reward_kind = Ödül
+
+# Reward details. In params.slot, {1} is the reward's kind; in field.param, {0} is the setting's name.
+params.slot = Ödül {0, number}: {1}
+field.param = {0}
+field.param_required = {0} (gerekli)
+field.params_free = Ayarlar
+hint.params_free = Bu ödül ayar listelemiyor, o yüzden onları Ad=Değer biçiminde, virgülle ayırarak yaz.
+note.params_none = Bu ödülde doldurulacak bir şey yok.
+note.params_empty = Önce son sayfada bir ödül seç.
+
+# Putting a pack's achievement back, shown only on this server's copy of one.
+header.restore = Paketin sürümü
+note.restore = Bu sunucunun kopyası, bir paketin getirdiği başarımın yerini alır. Kopyayı kaldırıp paketin sürümünü yeniden kullanmak için bunu aç ve kaydet. Oyuncular kazandıklarını korur.
+field.restore = Paketin sürümünü geri koy
+
+# Opening a saved achievement. {0} is the achievement's id.
+load.missing = Burada artık {0} adında bir başarım yok.
+load.unreadable = {0} okunamadı, bu yüzden açılmadı. Sebebini sunucu günlüğü söyler.
+load.inherits = {0} başka bir başarımın üzerine kurulu, bu yüzden onu Asset Editor'da aç.
+load.yearly = {0} her yıl geri gelir, bu yüzden onu Asset Editor'da aç.
+load.capstone = {0} başka başarımlar kazanılarak kazanılır, bu yüzden onu Asset Editor'da aç.
+load.stencil = {0} her yetenek için bir kez basılır, bu yüzden onu Asset Editor'da aç.
+load.nested = {0} kimliğinin bir kısmını klasöründen alır, bu yüzden onu Asset Editor'da aç.
+
+# The preview.
+preview.untitled = Yeni bir başarım
+preview.new = Kaydettiğinde kimliğini adından alır.
+preview.editing = {0} düzenleniyor.
+preview.saved_as = {0} olarak kaydedildi.
+preview.shipped = Bu başarımı bir paket getiriyor. Kaydetmek, onun yerini alan ve paketin güncellemelerini izlemeyi bırakan sunucunun kendi kopyasını yapar.
+preview.server_copy = Bu, bir paketin getirdiği başarımın sunucunun kendi kopyası.
+preview.restore = Kaydetmek bu kopyayı kaldırır ve paketin sürümünü geri koyar.
+preview.category = {0} içinde.
+preview.category_new = {0} içinde, yeni bir kategori.
+preview.category_new_unnamed = Adını verince yeni bir kategoride.
+preview.no_category = Henüz kategori yok.
+preview.subcategory = {0} altında gruplandı.
+preview.points = {0, number} {0, plural, other {puan}} değerinde.
+preview.out = Dolaşımdan çıktı: kimse kazanamaz, kazanan oyuncular onu korur.
+preview.all = Oyuncuların bunların hepsini yapması gerekir:
+# {0} is the criterion's number, {1} its kind, {2} its target, {3} how many.
+preview.step = Ölçüt {0, number}: {1} {2} ({3, number})
+preview.step_any = Ölçüt {0, number}: {1}, herhangi biri ({2, number})
+preview.no_steps = Henüz ölçüt yok.
+# {0} is the title's name.
+preview.title_new = Unvan: {0}, yeni bir unvan.
+preview.title_new_unnamed = Adını verince yeni bir unvan.
+preview.place_after = Oyuncunun adından sonra görünür, Alex {0} gibi.
+preview.place_comma = Oyuncunun adından ve bir virgülden sonra görünür, Alex, {0} gibi.
+preview.place_before = Oyuncunun adından önce görünür, {0} Alex gibi.
+preview.title = Unvan: {0}.
+preview.no_title = Unvan yok.
+preview.title_lands = Unvan kazanıldığı an gelir.
+# {0} is the reward's number, {1} its kind, {2} its settings.
+preview.reward = Ödül {0, number}: {1} ({2})
+preview.reward_bare = Ödül {0, number}: {1}
+preview.no_rewards = Henüz ödül yok.
+preview.claim = Ödüller kitaptan teslim alınır.
+preview.earned_rewards = Zaten kazanan oyuncular eklediğin her ödülü teslim alabilir.
+preview.earned_title = Unvanını değiştirirsen, zaten kazanan oyuncular bir sonraki girişlerinde yenisini alır.
+preview.earned_kind = Bir ölçütün neyi saydığını değiştirirsen, hâlâ üzerinde çalışan oyuncular için baştan başlar.
+# {0} is a reward's kind and {1} what it pays; in param_doc, {0} is a setting and {1} what it means.
+preview.kind_doc = {0}: {1}
+preview.param_doc = {0}: {1}
+
+# Why Next or Save refused.
+check.title = Başarıma bir ad ver.
+check.backslash = Sözler ters bölü içeremez.
+check.category = Bir kategori seç ya da yeni bir tane yap.
+check.category_name = Yeni kategoriye ad ver.
+check.points = Puan tam sayı olmalı.
+check.amount = Ölçüt {0, number} için 1 veya daha fazla bir sayı gerekli.
+check.steps = En az bir ölçüt ekle.
+check.target_spot = Ölçüt {0, number} için bir nokta gerekli. Dünyada bir blok seç.
+check.target_place = Ölçüt {0, number} için bir hedef gerekli.
+check.title_both = Var olan bir unvan seç ya da yeni bir tane yap, ikisini birden değil.
+check.title_name = Yeni unvana ad ver.
+check.title_words = Unvanın sözleri ters bölü veya küme parantezi içeremez.
+check.params_free = Ödül {0, number} ayarları, virgülle ayrılmış Ad=Değer biçiminde okunmalı.
+check.param_required = Ödül {0, number} için {1} gerekli.
+check.param_number = Ödül {0, number} ayarı {1} bir sayı olmalı.

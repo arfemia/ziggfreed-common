@@ -17,6 +17,13 @@ shop.empty.closed = Esta tienda está cerrada.
 shop.empty.nothing = Aquí no hay nada a la venta ahora mismo.
 shop.empty.filtered = Ninguna oferta coincide con estos filtros.
 shop.offer.untitled = Oferta sin nombre
+shop.locked.head = Bloqueado
+shop.count.locked = {0, number} bloqueadas
+shop.filter.buyable = Se puede comprar ya
+shop.filter.locked = Bloqueado
+shop.empty.locked_below = Nada que comprar ahora mismo. Mira lo que está bloqueado abajo.
+shop.badge.also_needs = Y {0, number} más
+shop.filter.tag = Solo {0}
 
 # Casilla de un artículo: la línea de precio de una oferta gratuita, y de un precio con más partes de
 # las que caben en la casilla (la cantidad de la primera parte, luego cuántas partes más lista el precio completo).
@@ -87,7 +94,7 @@ board.grade.hard = Difícil
 board.grade.elite = Élite
 
 shop.category.items = Objetos
-shop.category.boosts = Boosts
+shop.category.boosts = Mejoras
 shop.category.conversion = Conversión
 shop.category.featured = Destacados
 

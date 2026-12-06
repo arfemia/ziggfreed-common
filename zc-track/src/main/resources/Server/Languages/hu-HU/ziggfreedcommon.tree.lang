@@ -1,0 +1,265 @@
+# The tree page (com.ziggfreed.common.track.tree): a track's tree of picks, a tab per branch with its rows by the
+# points spent in that branch, and a tab for the saved builds and the respec. The file name is the key PREFIX: an
+# entry here resolves as ziggfreedcommon.tree.<key>.
+
+page.empty = Most nincs itt megjeleníthető fa.
+action.failed = Valami elromlott. Próbáld újra egy pillanat múlva.
+
+# The header: {0} the player's level on the track; the two figures; {0} what every point spent gives. header.list
+# joins two of those, {0} and {1}. header.xp: {0} the XP still to earn, {1} the next level.
+header.level = {0, number}. szint
+header.spent = Elköltött pontok
+header.left = Elkölthető pontok
+header.each = {0} minden elköltött pontért
+header.list = {0}, {1}
+header.xp = {0, number} XP a(z) {1, number}. szintig
+header.top = A legmagasabb szint
+
+# The two views of a track's page, and the banner's way back when a page names none of its own.
+view.road = Út
+view.tree = Tehetségfa
+back = Vissza
+
+# The Road. A level's point: {0} the XP still to earn; {0} the talent it went to; {0} its branch, {1} its rank, {2} its
+# ranks; a point spent somewhere this page cannot name. A level's reward: {0} the level. What a level opens: {0} the
+# talents. A trainer's pick: {0} the pick, {1} the trainer. A folded decade: {0} its points, {1} how they split, each
+# road.split {0} points in the branch {1}; {0} a reward collected.
+road.point.ahead = Egy tehetségpont
+road.to_go = Még {0, number} XP
+road.point.waiting = Tehetségpont: vár
+road.point.spent = Tehetségpont: {0}
+road.point.meta = {0}, rang: {1, number}/{2, number}
+road.point.root = Alapok, rang: {0, number}/{1, number}
+road.point.used = Tehetségpont: elköltve
+road.spend = Elköltés
+road.unlock = {0, number}. szint jutalma
+road.collected = Átvéve
+road.collect = Átvétel
+road.collect.claims = Az Átvételek fülön vár rád.
+road.opens = Megnyílik a fádban: {0}
+road.trainer = Mestertől tanulható: {0}
+# You are here: when the climb reached its level ({0} the level; {1} the days since; on a date, {1} the month and {2}
+# the day of the month as numbers, ordered as the locale writes a date), counted in the server's days. road.here.meta
+# joins what the row already says ({0}) with that line ({1}).
+road.reached.today = Ma elérted a(z) {0, number}. szintet
+road.reached.yesterday = Tegnap elérted a(z) {0, number}. szintet
+road.reached.days = {1, number} napja elérted a(z) {0, number}. szintet
+road.reached.on = {1, number}/{2, number}: elérted a(z) {0, number}. szintet
+road.reached.long = Több mint egy éve elérted a(z) {0, number}. szintet
+road.here.meta = {0}. {1}
+road.trainer.at = Tanuld meg: {0}, tőle: {1}
+road.trainer.later = Mestertől: {0}
+road.trainer.learned = Mestertől tanultad: {0}
+road.decade.points = {0, number} {0, plural, other {pont}}: {1}
+road.split = {0, number} itt: {1}
+road.decade.collected = {0} átvéve
+
+# The build beside the Road. A branch: {0} its points spent of {1} in all. Its big talents: {0} the ones taken; {0} the
+# next, {1} the points it asks in its branch, {2} its level. Its next row: {0} the points it asks, {1} how many more.
+# Further up the road: {0} the level, {1} what it pays; {1} how many talents open; the last level paying a point.
+build.head = A buildd
+build.branch = {0, number}/{1, number} pont
+build.big.taken = Megvan: {0}
+build.big.next = {0}: {1, number} pontnál és {2, number}. szinten
+build.big.next.points = {0}: {1, number} pontnál
+build.row.next = Következő sor {0, number} pontnál: még {1, number}
+build.row.all = Minden sor nyitva
+build.ahead.head = Tovább az úton
+build.ahead.unlock = {0, number}. szint: {1}
+build.ahead.opens = {0, number}. szint: {1, number} új {1, plural, other {tehetség nyílik meg}} a fádban
+build.ahead.last = {0, number}. szint: az utolsó tehetségpontod
+build.spend = Költs el {0, number} {0, plural, other {pontot}}
+
+# The Talent tree: a branch's points; a node's tooltip, {0} its name and {1} where it stands; a node switched off on this
+# server; one learned at a trainer.
+column.points = {0, number} {0, plural, other {pont}}
+node.tip = {0}\n{1}
+state.off = Ezen a szerveren kikapcsolva
+state.trainer = Mestertől tanulva
+
+# The panel: Spend, {0} the points a take costs; a pick bought with a price; the caption under the buttons.
+action.spend = Költs el {0, number} {0, plural, other {pontot}}
+action.buy = Megveszem
+hint.undo.short = Visszavonhatod, amíg be nem zárod ezt az oldalt.
+
+# The tabs: the picks outside every branch, and the saved builds with the respec.
+tab.root = Alapok
+tab.builds = Buildek
+
+# A row's heading: {0} its place in the branch. A locked row: {0} the points still to spend, {1} the branch.
+row.open = {0, number}. sor
+row.locked = Még {0, number} itt: {1}
+
+# A pick's line. Its cost, {0} points a rank or once; a free pick; one side of a choice, {0} its cost line. The state
+# word: {0} the level it opens at.
+node.meta.rank = {0, number} {0, plural, other {pont}} rangonként
+node.meta.once = {0, number} {0, plural, other {pont}}
+node.meta.free = Ingyen
+node.meta.face = {0}, egy oldala egy választásnak
+state.ready = Kész
+state.taken = Felvéve
+state.level = {0, number}. szint
+state.closed = Lezárva
+state.locked = Zárolva
+state.points = Pont kell
+
+# A pick's page. The meta: {0} its branch and {1} its row; a pick outside every branch. {0} ranks taken of {1}.
+detail.meta = {0}, {1, number}. sor
+detail.meta.root = Az ágakon kívül
+detail.ranks = Rang: {0, number}/{1, number}
+block.gives = Mit ad
+block.gives.rank = Mit ad egy-egy rang
+block.needs = Mi kell hozzá
+block.choice = Válassz egyet
+# What a pick needs: {0} points in the branch {1}; {0} the level; {0} the pick to take first; {0} points, from the
+# track {1} when another track's points pay.
+need.branch = {0, number} {0, plural, other {pont}} itt: {1}
+need.level = {0, number}. szint
+need.before = Előbb: {0}
+need.points = {0, number} {0, plural, other {pont}} költhető
+need.points.from = {0, number} {0, plural, other {pont}} innen: {1}
+need.other = Valami más is kell hozzá
+# Under a talent nobody on this server can take (the server lacks what it needs): its points count toward the rows
+# above it, as if taken, but such talents together never count for more than the points the player has earned.
+need.counts_above = Itt senki sem veheti fel, ezért a pontjai a fölötte lévő sorokba számítanak, de sosem többet, mint a megszerzett pontjaid
+need.free = Ingyen felvehető
+tag.taken = Felvéve
+tag.this = Ez
+action.take = Felvétel
+# A take that charges a price, after its first press: a second press pays.
+take.confirm = Nyomd meg újra a fizetéshez
+action.undo = Utolsó visszavonása
+hint.undo = A Visszavonás az utolsó választásodat veszi vissza, itt vagy bárhol másutt. Az oldal bezárása véget vet neki.
+# Why a pick in a row its branch has not opened yet cannot be taken: {0} the branch and {1} the points still to spend
+# there. Every other reason a pick, a respec or a swap is refused is the track module's (ziggfreedcommon.track.lang).
+# refused.row.earned: the same row in a branch whose talents nobody here can take count as the player earns points, so
+# earning that many more opens it with nothing spent ({0} the branch, unused in English).
+refused.row = Költs el még {1, number} {1, plural, other {pontot}} itt: {0}, hogy megnyisd ezt a sort.
+refused.row.earned = Szerezz még {1, number} {1, plural, other {pontot}}, hogy megnyisd ezt a sort.
+
+# What a press did, as a toast: {0} the pick.
+toast.taken = Felvetted: {0}.
+toast.undone = Visszavontad: {0}.
+# A batch made in one go (a starter build, remembered picks spent again) undone whole: {0} how many picks came back,
+# {1} the track.
+toast.undone.batch = Visszavontad az utolsó {0, number} {0, plural, other {választásodat}} itt: {1}, mind egyszerre történt.
+toast.undo.none = Nincs több visszavonható.
+toast.undo.needed = {0} még nem vonható vissza: egy utána tett választásnak még szüksége van rá. Előbb azt vond vissza.
+# A batch made in one go that cannot be undone yet: {0} how many picks it holds, {1} the track.
+toast.undo.needed.batch = Az egyszerre tett {0, number} {0, plural, other {választás}} itt: {1} még nem vonható vissza: egy későbbi választásnak még szüksége van rá. Előbb azt vond vissza.
+
+# The saved builds: {0} the build's number; {0} how many picks it holds. In the toasts {0} is the build's number and
+# {1} how many picks it saved or put back.
+section.builds = Mentett buildek
+build.title = {0, number}. build
+build.meta = {0, number} {0, plural, other {választás}} mentve
+build.meta.empty = Nincs mentve
+build.state.active = Használatban
+build.lead = A mentett build megtartja a választásaidat, így egy lépésben visszaválthatsz rájuk. A csere törli a mostani választásaidat, és a build választásait újra felveszi abban a sorrendben, ahogy tetted őket.
+build.block.price = Mennyibe kerül a csere
+build.price.free = Ingyen
+build.action.swap = Build használata
+build.action.save = Mentés ide
+build.confirm.swap = Nyomd meg újra a cseréhez
+build.confirm.save = Nyomd meg újra a felülíráshoz
+build.confirm.reset = Nyomd meg újra a visszaállításhoz
+build.hint.changed = Újra használni ingyen van, és úgy állítja vissza, ahogy mentetted: az azóta tett választások törlődnek.
+build.hint.as_saved = Ez a build éppen úgy használatban van, ahogy mentetted.
+build.toast.saved = Mentve {0, number}. buildként: {1, number} {1, plural, other {választás}}.
+build.toast.swapped = A(z) {0, number}. build használatban van: {1, number} {1, plural, other {választás}} visszatért.
+build.toast.in_use = Ez a build már használatban van, éppen úgy, ahogy mentetted.
+build.toast.unsaved = A választásaid egy mentett buildben sincsenek, ezért a csere elveszítené őket. Előbb mentsd el őket buildként.
+
+# The respec: {0} how many picks it would clear. What a respec did is the track module's (respec.done, respec.nothing).
+section.respec = Újrakezdés
+respec.title = Visszaállítás
+respec.meta = {0, number} {0, plural, other {választás}} törlendő
+respec.meta.none = Nincs mit törölni
+respec.lead = Törli minden itt tett választásodat, és visszaadja az összes pontot, amibe kerültek. Amit mester tanított neked, megmarad.
+respec.block.price = Mennyibe kerül
+respec.action = Visszaállítás
+respec.confirm = Nyomd meg újra a visszaállításhoz
+# The respec's tooltip on a track's page when it charges: {0} what it costs.
+respec.tip.price = Törli minden itt tett választásodat, és visszaadja az összes pontot, amibe kerültek. Amit mester tanított neked, megmarad. Ára: {0}.
+
+# What a pick gives. A stat raised or lowered reads on the stat's own item-tooltip row
+# (client.itemTooltip.stats.<StatId>, such as "Fire Resistance: {value}%"), its {value} the signed amount below
+# ({0} the amount, or the percent of the stat's base for a .percent one); a stat no tooltip row names reads as
+# grant.stat.row ({0} the stat, {1} the signed amount); a kind of grant that names itself here as
+# grant.kind.<kind>; any other kind.
+grant.amount.more = +{0, number}
+grant.amount.less = -{0, number}
+grant.amount.more.percent = +{0, number}%
+grant.amount.less.percent = -{0, number}%
+grant.stat.row = {0}: {1}
+grant.act = {0} {1}
+grant.other = Saját fajtájú bónusz
+
+# The Claims tab's waiting row for a track with a tree: the button that opens it.
+claims.open = A fa megnyitása
+
+# The tools over the board: the saved builds, Compare, the plan, and the picks a prestige put aside.
+tree.build = {0, number}. build
+tree.build.in_use = {0, number}. build: használatban
+tree.compare = Összehasonlítás
+tree.plan = Terv
+tree.plan.count = A terved: {0, number} {0, plural, other {pont}}
+tree.plan.count.over = {0, number} {0, plural, other {pont}} betervezve, {1, number} költhető
+tree.plan.spend = Tervem elköltése ({0, number})
+tree.plan.empty = Nyomj a tehetségekre, hogy sorrendben a tervedhez add őket.
+tree.remembered = Régi választásaid visszavétele ({0, number})
+plan.add = Hozzáadás a tervemhez
+plan.remove = Kivétel a tervemből
+plan.places = {0, number},{1, number}
+plan.places.more = {0, number}+
+toast.plan.full = A(z) {0} minden rangja már felvett vagy betervezett.
+toast.plan.cannot = A(z) {0} nem kerülhet a tervedbe.
+toast.plan.spent = Felvettél {0, number} {0, plural, other {tehetséget}} a tervedből.
+toast.plan.none = A tervedből most semmi sem vehető fel.
+toast.plan.passed = A terved átugrotta, ami most nem vehető fel: {0}.
+toast.plan.spent.passed = Felvettél {0, number} {0, plural, other {tehetséget}} a tervedből. Átugrotta, ami most nem vehető fel: {1}.
+toast.respent = Visszavettél {0, number} régi {0, plural, other {választást}}.
+toast.respent.none = A régi választásaid közül még egy sem térhet vissza.
+
+# The panel's numbers: what a talent gives now and at its next rank.
+panel.now = Most
+panel.next = Következő rang
+panel.top = A legmagasabb rangján
+panel.nothing = Még semmi
+panel.numbers = Számok mutatása
+panel.words = Számok elrejtése
+action.choose = Választ
+
+# The Choose screen: one choice of the tree, face beside face.
+choose.headline = Válassz egyet
+choose.tagline = {0}: {1}, {2, number}. sor
+choose.tagline.root = {0}: az ágakon kívül
+choose.lead = A választás {0, number} {0, plural, other {pontot}} költ. Visszavonhatod, amíg be nem zárod ezt az oldalt, vagy később egy visszaállítással megváltoztathatod.
+choose.good = Jó ehhez
+choose.go = Választ
+choose.back = Vissza a fához
+choose.tip = Választás: {0}, költs {1, number} {1, plural, other {pontot}} itt: {2}.
+choose.tip.root = Választás: {0}, költs {1, number} {1, plural, other {pontot}}.
+choose.week.numbers = {0}\n{1}
+choose.gone = Ez a választás már megtörtént. Menj vissza a fához, hogy lásd.
+
+# Compare: the build in use beside a saved build.
+compare.headline = Buildek összehasonlítása
+compare.left = Most használatban
+compare.left.changed = {0, number}. build, mentésed óta megváltozott
+compare.left.saved = {0, number}. build, ahogy mentetted
+compare.left.unsaved = Egy buildben sincs elmentve
+compare.right.meta = Ahogy elmentetted
+compare.col.right = {0, number}. build
+compare.changes = Mi változik
+compare.none = Mindkét build ugyanazt adja.
+compare.same = Mindkettő ugyanazt adja a pontjaiból: {0}.
+compare.figure = {0} {1}
+compare.only.left = Csak a használatban lévőben
+compare.only.right = Csak a(z) {0, number}. buildben
+compare.warn.changed = A használatban lévő választásaid megváltoztak a(z) {0, number}. build mentése óta. A(z) {1, number}. build most használva úgy állítja vissza őket, ahogy mentetted, hacsak előbb el nem mented őket.
+compare.warn.unsaved = A használatban lévő választásaid nincsenek elmentve egy buildben sem. A(z) {0, number}. build használata véglegesen törli őket, hacsak előbb el nem mented őket.
+compare.use = A(z) {0, number}. build használata
+compare.save_first = Előbb mentés a(z) {0, number}. buildbe
+compare.save_here = A használatban lévő mentése {0, number}. buildként
+compare.save.confirm = Nyomd meg újra a(z) {0, number}. build felülírásához.

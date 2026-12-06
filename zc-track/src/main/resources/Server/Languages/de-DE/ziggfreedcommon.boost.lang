@@ -1,0 +1,180 @@
+# What a boost says. The file name is the key PREFIX: an entry here resolves as ziggfreedcommon.boost.<key>.
+
+# What a boost is called when its file names no title of its own.
+name.personal = Boost
+name.server = Server-Boost
+
+# What a boost lifts, when it names one track or category: that name. {0} the first one it names.
+target.all = alles
+target.none = nichts
+target.more = {0} und mehr
+
+# A length of time. {0} the hours, minutes or seconds, {1} the minutes or seconds after it.
+time.hours = {0, number}Std {1, number}Min
+time.hours_only = {0, number}Std
+time.minutes = {0, number}Min {1, number}s
+time.minutes_only = {0, number}Min
+time.seconds = {0, number}s
+
+# A boost starting. {0} the boost, {1} its percent, {2} what it lifts, {3} how long it runs.
+started.personal = {0} hat begonnen: +{1, number}% {2} für {3}.
+started.server = {0} hat für alle begonnen: +{1, number}% {2} für {3}.
+
+# A Boost reward in a reward list. {0} its percent, {1} what it lifts, {2} how long it runs.
+reward.line = +{0, number}% {1} für {2}
+
+# Why a boost did not start. {0} the boost; in refused.cooldown {1} how long is left; in the two full lines {0}
+# the most that may run at once.
+refused.unknown = Dieser Boost ist nicht auf diesem Server.
+refused.standing = {0} ist immer an, es gibt also nichts zu starten.
+refused.untimed = {0} hat keine Dauer, daher lässt es sich nicht starten.
+refused.season = {0} läuft gerade nicht.
+refused.locked = Du erfüllst noch nicht, was {0} verlangt.
+refused.not_live = Deine Boosts ließen sich gerade nicht lesen. Versuch es gleich noch einmal.
+refused.cooldown = Du kannst {0} in {1} wieder starten.
+refused.stack = {0} läuft schon so oft, wie es kann.
+refused.personal_full = Bei dir laufen schon {0, number} {0, plural, one {Boost} other {Boosts}}, so viele wie gleichzeitig möglich.
+refused.server_full = Auf dem Server laufen schon {0, number} {0, plural, one {Boost} other {Boosts}}, so viele wie gleichzeitig möglich.
+refused.needs_player = {0} hebt einen Spieler an, daher muss ein Spieler es starten.
+
+# A boost token's tooltip, when the token carries its own numbers. {0} what it starts, as a reward reads.
+token.description = Benutze ihn, um {0} zu starten.
+
+# The library's boost token item (Zig_Boost_Token), before a token's own tooltip line says what it starts.
+item.name = Boost-Token
+item.description = Halte die rechte Maustaste gedrückt, um ihn zu benutzen und den Boost zu starten, den er trägt.
+
+# A boost reward that could not start yet. {0} the boost.
+waits = {0} ließ sich noch nicht starten und wartet daher in deinen Abholungen.
+
+# A Claim's title. {0} the boost.
+claim.waiting = {0}
+claim.reward = {0}
+
+# /zigboost, the admin family. The command.desc.* keys are what the engine's own help resolves a command or an
+# argument's description from.
+command.desc.family = Starte Boosts für Spieler, gib Boost-Token oder starte einen eigenen Boost.
+command.desc.start = Starte einen Boost für einen Spieler, so wie es ein Boost-Gegenstand täte.
+command.desc.arg.player = Der Spieler, der online sein muss. Standard: du.
+command.desc.arg.boost = Der Boost, per ID.
+command.desc.arg.percent = Um wie viel er anhebt, in Prozent, anstelle des eigenen Werts des Boosts.
+command.desc.arg.seconds = Wie lange er läuft, in Sekunden, anstelle der eigenen Dauer des Boosts.
+command.desc.arg.track = Der eine Track, den er anhebt, aus denen, die der Boost anhebt. Lass es weg für alle.
+command.player.needed = Nenne einen Spieler mit --player=<Name>.
+command.player.offline = Dieser Spieler ist gerade nicht in einer Welt. Versuch es gleich noch einmal.
+command.boost.needed = Nenne einen Boost mit --boost=<ID>.
+# In command.start.done {0} is the boost and {1} the player; in command.start.refused {0} is the player.
+command.start.done = {0} für {1} gestartet.
+command.start.refused = Dieser Boost ließ sich für {0} nicht starten.
+command.desc.give = Gib einem Spieler Boost-Token, die beim Benutzen einen Boost starten.
+command.desc.arg.quantity = Wie viele Token, bis zu einem vollen Stapel. Standard: 1.
+# In command.give.done {0} is how many, {1} the boost and {2} the player.
+command.give.done = {2} hat {0, number} {0, plural, one {Token} other {Token}} für {1} bekommen.
+command.give.unknown = Dieser Boost ist nicht auf diesem Server oder läuft von allein, daher kann ihn kein Token starten.
+command.give.refused = {0} ließen sich die Token nicht geben. Die Tasche ist vielleicht voll, und nichts landete vor den Füßen.
+command.desc.own = Starte einen Boost, den du selbst starten darfst, oder liste sie auf.
+command.desc.arg.own = Der Boost, per ID. Lass es weg, um die Boosts aufzulisten, die du starten darfst.
+command.own.needs_player = Nur ein Spieler kann einen eigenen Boost starten.
+command.own.none = Es gibt gerade keinen Boost, den du selbst starten kannst.
+command.own.list = Boosts, die du mit /zigboost own --boost=<ID> starten kannst:
+# In command.own.line {0} is the boost and {1} its id; in command.own.line_wait {2} is how long is left.
+command.own.line = {0} ({1})
+command.own.line_wait = {0} ({1}), wieder bereit in {2}
+command.own.refused = Dieser Boost wurde nicht gestartet.
+# The boost settings screen on the owner menu (OwnerForms/Boost_Settings.json), which edits boost-settings.json.
+form.settings.title = Boost-Einstellungen
+form.settings.desc = Wie Boosts sich addieren, wie viele gleichzeitig laufen können und wann dein Startbefehl läuft.
+form.settings.heading.stacking = Aufaddieren
+form.settings.cap = Grenze in Prozent
+form.settings.cap.hint = Das Meiste, auf das sich alle Boosts auf einem Track addieren. Null schaltet jeden Boost aus. Der eigene Bonus einer Mod zählt nicht dazu.
+form.settings.highest = Nur der stärkste
+form.settings.highest.hint = An zählt nur den stärksten Server-Boost und den stärksten persönlichen auf einem Track, zusammen addiert.
+form.settings.heading.limits = Wie viele laufen dürfen
+form.settings.personal = Persönliche Boosts
+form.settings.personal.hint = Wie viele Boosts ein Spieler gleichzeitig laufen haben kann. Null lässt niemanden einen starten.
+form.settings.server = Server-Boosts
+form.settings.server.hint = Wie viele Server-Boosts gleichzeitig laufen können. Null lässt niemanden einen starten.
+form.settings.heading.start = Wenn ein Boost startet
+form.settings.start.note = Ein eigener Serverbefehl, der als Konsole läuft, wenn irgendein Boost einer Mod startet: eine Ankündigung, ein Webhook, eine Belohnung. Nur ein Server-Operator sieht und ändert den Befehl selbst auf diesem Bildschirm; er steht in boost-settings.json unter Default, OnStart, Command.
+form.settings.start.on = Deinen Befehl ausführen
+form.settings.start.on.hint = An führt den Befehl aus boost-settings.json jedes Mal aus, wenn ein Boost startet.
+form.settings.start.personal = Bei persönlichen Boosts
+form.settings.start.personal.hint = Führe ihn aus, wenn der eigene Boost eines Spielers startet.
+form.settings.start.server = Bei Server-Boosts
+form.settings.start.server.hint = Führe ihn aus, wenn ein Server-Boost startet.
+form.settings.start.replaces = Ersetzt die Ankündigung
+form.settings.start.replaces.hint = An lässt die übliche Zeile an alle aus, wenn ein Server-Boost startet, für einen Befehl, der ihn stattdessen ankündigt.
+# The boost templates screen on the owner menu (OwnerForms/Boost_Templates.json), which edits boosts.json one boost
+# at a time, and the owner menu's Award Boost screen. In give.done {0} is the boost and {1} the player; in
+# give.received and give.server_done {0} is the boost; in give.player_offline and give.failed {0} is the player; in
+# give.own.personal and give.own.server {0} is what the boost gives on its own, as a reward reads; in
+# give.bad_percent and give.bad_minutes {0} is the most it can be.
+form.templates.title = Boost-Vorlagen
+form.templates.desc = Die Boosts, die Spieler selbst einschalten können
+form.templates.enabled = Eingeschaltet
+form.templates.enabled.hint = An, sofern du ihn nicht ausschaltest. Aus nimmt den Boost weg: Niemand kann ihn starten, und ein laufender endet.
+form.templates.heading.gives = Was er gibt
+form.templates.percent = Prozent mehr
+form.templates.percent.hint = Wie viel mehr jeder Zuwachs bei dem, was er anhebt, einbringt, solange er läuft. 50 ist anderthalbmal so viel, 100 verdoppelt.
+form.templates.seconds = Dauer in Sekunden
+form.templates.seconds.hint = Wie lange er nach dem Start läuft. 1800 ist eine halbe Stunde.
+form.templates.heading.stack = Erneut starten
+form.templates.cooldown = Wartezeit in Sekunden
+form.templates.cooldown.hint = Wie lange ein Spieler nach dem Start warten muss, bevor er ihn erneut starten kann. Null heißt keine Wartezeit.
+form.templates.max = Gleichzeitig aktiv
+form.templates.max.hint = Wie viele davon gleichzeitig für einen Spieler laufen können, oder für den Server, wenn es ein Server-Boost ist. Null setzt keine eigene Grenze.
+form.standing.title = Ruf-Boosts
+form.standing.desc = Die Boosts, die jeden Spieler die ganze Zeit anheben
+form.standing.enabled = Eingeschaltet
+form.standing.enabled.hint = An, sofern du ihn nicht ausschaltest. Aus nimmt den Boost weg, bis du ihn wieder einschaltest.
+form.standing.percent = Prozent mehr
+form.standing.percent.hint = Wie viel mehr jeder Zuwachs bei dem, was er anhebt, einbringt, für jeden Spieler, die ganze Zeit. 50 ist anderthalbmal so viel, 100 verdoppelt.
+give.title = Boost vergeben
+give.tile.line = Gib einem Spieler einen Boost oder starte einen für den ganzen Server.
+give.line = Wähle einen Boost, dann gib ihn einem Spieler oder starte ihn für alle.
+give.none = Auf diesem Server gibt es keinen Boost zum Geben.
+give.heading.boost = Der Boost
+give.boost = Boost
+give.track = Was er steigert
+give.track.all = Alles, was er steigert
+give.percent = Prozent mehr
+give.minutes = Dauer in Minuten
+give.own.blank = Der eigene des Boosts
+give.own.personal = Leer gibt es {0}, an einen Spieler.
+give.own.server = Leer gibt es {0}, an alle auf dem Server.
+give.heading.player = Einem Spieler geben
+give.player.note = Er wartet in seinen Abholungen und startet, wenn er ihn abholt.
+give.player = Spielername
+give.give = Geben
+give.heading.server = Für alle starten
+give.server.note = Startet ihn jetzt für jeden Spieler auf dem Server.
+give.server = Für alle starten
+give.back = Zurück
+give.unknown = Dieser Boost ist nicht mehr auf diesem Server.
+give.bad_percent = Der Prozentwert muss eine Zahl über 0 und höchstens {0, number} sein.
+give.bad_minutes = Die Dauer muss eine ganze Zahl von Minuten sein, von 1 bis {0, number}.
+give.bad_track = Dieser Boost hebt nicht an, was du gewählt hast.
+give.player_needed = Tippe den Namen des Spielers ein, dem du ihn gibst.
+give.player_offline = Kein Spieler namens {0} ist online.
+give.failed = {0} ließ sich der Boost nicht geben. Versuch es gleich noch einmal.
+give.received = Du hast {0} bekommen. Hol es dir aus deinen Abholungen, wenn es starten soll.
+give.done = {0} wartet in den Abholungen von {1}.
+give.server_done = {0} hat für alle begonnen.
+give.server_refused = Dieser Boost ließ sich nicht für alle starten.
+# The boost settings screen's start command (OwnerForms/Boost_Settings.json), which only a server operator sees, and
+# the Award Boost screen's permission grant for a boost players start themselves. In give.granted {0} is the
+# permission node, {1} the player and {2} the boost; in give.node.held {0} is the player and {1} the node; in
+# give.node.received {0} is the boost; in give.node.failed {0} is the player.
+form.settings.start.command = Der Befehl (läuft als Konsole)
+form.settings.start.command.hint = Läuft als Server-Konsole, mit allem, was die Konsole kann, jedes Mal wenn ein Boost startet, solange Deinen Befehl ausführen an ist. Nur ein Server-Operator sieht diese Einstellung.
+give.heading.node = Einen Spieler ihn selbst starten lassen
+give.node.note = Ein Boost, den Spieler selbst starten, verlangt eine Berechtigung. Wähle sie hier, und Erteilen gibt dem oben genannten, online befindlichen Spieler genau diese Berechtigung, damit er den Boost starten kann, sobald seine Wartezeit vorbei ist.
+give.node = Berechtigung zum Vergeben
+give.grant = Vergeben
+give.node.none = Auf diesem Server verlangt kein Boost, den Spieler selbst starten, eine Berechtigung.
+give.node.unknown = Dieser Boost verlangt keine Berechtigung mehr.
+give.node.bad = Die Berechtigung dieses Boosts lässt sich von hier nicht erteilen. Erteile sie mit deinen Berechtigungswerkzeugen.
+give.node.held = {0} hat {1} schon.
+give.node.failed = Die Berechtigung ließ sich {0} nicht erteilen. Versuch es gleich noch einmal.
+give.node.received = Du hast die Berechtigung bekommen, die {0} verlangt. /zigboost own listet jeden Boost auf, den du starten kannst.
+give.granted = {0} an {1} erteilt: die Berechtigung, die {2} verlangt.

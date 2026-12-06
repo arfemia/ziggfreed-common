@@ -1,0 +1,10 @@
+# The Stat Pools screen on the owner menu (/zigadmin, OwnerForms/Stat_Pools.json): one row per pool a cost spends
+# whose stat file is tagged ZigOwnerPool, each opening its maximum and its refill.
+form.title = Reservas de Atributos
+form.desc = Quão grande é cada reserva gastável e quão rápido ela se enche de novo.
+form.heading = Reserva
+form.note = As habilidades pagam com elas. Uma mudança chega a todos os jogadores de uma vez, e Redefinir volta a reserva ao que ela traz de fábrica.
+form.max = Máximo
+form.max.hint = O máximo que a reserva guarda. Quem começa cheio começa cheio no novo máximo.
+form.regen = Recarga por segundo
+form.regen.hint = Quanto volta a cada segundo, em luta ou fora dela. 0 impede que ela se encha de novo.

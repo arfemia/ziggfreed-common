@@ -1,0 +1,142 @@
+# The quest editor (zc-objectives objectives/authoring/): the Quest Tool's wizard, also opened from the progression
+# admin page and /zigauthor open Quest.
+# The file name is the key PREFIX: an entry here resolves as ziggfreedcommon.questeditor.<key>.
+
+title = Editor delle Missioni
+
+# The pages, in order.
+page.quest = Missione
+page.giver = Assegnatore
+page.steps = Passi
+page.targets = Dettagli del passo
+page.rewards = Ricompense
+page.params = Dettagli della ricompensa
+page.rules = Requisiti e ripetizione
+
+# Quest
+field.edit = Apri una missione salvata
+hint.edit = Scegli una delle missioni create qui per modificarla. Lascia vuoto per crearne una nuova.
+note.quest = Dai un nome alla missione e di' di cosa parla. I giocatori leggono queste parole, e il nome forma anche l'id della missione, che non cambia mai dopo il primo salvataggio.
+field.title = Nome
+field.flavor = Descrizione
+hint.flavor = Cosa dice chi la assegna. Puoi lasciare vuoto.
+
+# Giver
+note.giver = Scegli il personaggio che offre questa missione, o clicca su uno nel mondo. Lascia vuoto e i giocatori la prendono dal loro libro delle missioni.
+field.giver = Personaggio
+hint.giver = Premere F apre le missioni di un personaggio solo se il suo ruolo è quello di assegnare missioni.
+field.return = Ritira la ricompensa dal personaggio che assegna la missione
+header.new_giver = Un nuovo assegnatore di missioni
+note.new_giver = Attiva per creare un nuovo personaggio che assegna questa missione quando salvi. Dagli un nome, e starà sul blocco che scegli, o dove ti trovi.
+field.new_giver = Piazza un nuovo assegnatore
+field.giver_name = Il suo nome
+hint.giver_name = Cosa vedono i giocatori sopra la sua testa.
+field.giver_spot = Dove sta
+hint.giver_spot = Scegli un blocco nel mondo. Lascia vuoto per usare il punto in cui ti trovi quando salvi.
+
+# Steps
+note.steps = Scegli cosa chiede ogni passo e quanti. Lascia vuoto un passo per saltarlo. Il bersaglio di ogni passo lo scegli nella pagina successiva.
+# {0} is the step's number.
+steps.slot = Passo {0, number}
+field.step_kind = Cosa conta
+field.step_amount = Quanti
+header.flow = Come procedono i passi
+field.sequential = Un passo alla volta, in ordine
+field.auto_track = Segui la missione quando viene accettata
+
+# Step details. In targets.slot, {1} is the step's kind.
+note.targets = Scegli cosa conta ogni passo. Un nome come Skeleton conta ogni tipo di scheletro. Corrispondenza decide come si confronta il nome, e la riga è ciò che i giocatori leggono per il passo.
+targets.slot = Passo {0, number}: {1}
+field.target = Bersaglio per il passo {0, number}
+hint.target = Lascia vuoto per contare qualsiasi cosa.
+hint.target_place = Scegli chi o dove nomina questo passo.
+hint.target_spot = Scegli un blocco nel mondo per segnare il punto.
+field.match = Corrispondenza
+field.line = Riga letta dai giocatori
+note.targets_none = Prima aggiungi un passo nell'ultima pagina.
+
+# Rewards
+note.rewards = Scegli fino a tre ricompense. Ogni ricompensa attende che il giocatore la ritiri. Compili ogni ricompensa nella pagina successiva.
+rewards.slot = Ricompensa {0, number}
+field.reward_kind = Ricompensa
+
+# Reward details. In params.slot, {1} is the reward's kind; in field.param, {0} is the setting's name.
+params.slot = Ricompensa {0, number}: {1}
+field.param = {0}
+field.param_required = {0} (necessario)
+field.params_free = Impostazioni
+hint.params_free = Questa ricompensa non elenca impostazioni, quindi scrivile come Nome=Valore, separate da virgole.
+note.params_none = Questa ricompensa non ha nulla da compilare.
+note.params_empty = Prima scegli una ricompensa nell'ultima pagina.
+
+# Requirements and repeat
+header.requires = Requisiti
+note.requires_kept = Questa missione chiede più di quanto mostra questa pagina, quindi i suoi requisiti restano come sono. Cambiali nell'Asset Editor.
+field.req_quest = Prima completa questa missione
+field.req_permission = Permesso richiesto
+field.req_factor = Richiede anche
+field.req_param = Quale
+field.req_min = Almeno
+header.repeat = Ripetizione
+field.repeat = Si può rifare
+field.repeat_hours = Ore di attesa
+hint.repeat_hours = Quanto passa prima che possa essere ripresa. Lascia vuoto per nessuna attesa.
+field.repeat_reset = Si azzera
+field.repeat_max = Massimo di volte che ogni giocatore può finirla
+hint.repeat_max = Lascia vuoto per nessun limite.
+
+# Opening a saved quest. {0} is the quest's id.
+load.missing = Qui non c'è più nessuna missione salvata chiamata {0}.
+load.unreadable = {0} non si è potuta leggere, quindi non è stata aperta. Il log del server dice perché.
+load.inherits = {0} è basata su un'altra missione, quindi aprila invece nell'Asset Editor.
+
+# The preview.
+preview.untitled = Una nuova missione
+preview.new = Prende il suo id dal suo nome quando salvi.
+preview.editing = Modifica di {0}.
+preview.saved_as = Salvata come {0}.
+preview.giver_new = Assegnata da {0}, un nuovo personaggio che assegna missioni.
+preview.giver_new_unnamed = Assegnata da un nuovo personaggio che assegna missioni, quando gli darai un nome.
+preview.giver = Assegnata da {0}.
+preview.giver_unplaced = Nessun personaggio piazzato si chiama ancora {0}.
+preview.book = Presa dal libro delle missioni.
+preview.return = La ricompensa si ritira da chi assegna la missione.
+# {0} is the step's number, {1} its kind, {2} its target, {3} how many.
+preview.step = Passo {0, number}: {1} {2} ({3, number})
+preview.step_any = Passo {0, number}: {1}, qualsiasi ({2, number})
+preview.no_steps = Ancora nessun passo.
+# {0} is the reward's number, {1} its kind, {2} its settings.
+preview.reward = Ricompensa {0, number}: {1} ({2})
+preview.reward_bare = Ricompensa {0, number}: {1}
+preview.no_rewards = Ancora nessuna ricompensa.
+preview.claim = Le ricompense attendono che il giocatore le ritiri.
+preview.requires_kept = I requisiti restano come sono.
+preview.req_quest = Richiede prima {0} completata.
+preview.req_permission = Richiede il permesso {0}.
+# {0} is the factor, {1} which one, {2} the least it must read.
+preview.req_factor = Richiede {0} {1} di almeno {2}.
+preview.req_none = Chiunque può prenderla.
+preview.once = Si fa una volta.
+preview.repeat = Si può rifare.
+preview.repeat_wait = Attendi {0, number} {0, plural, one {ora} other {ore}} tra un tentativo e l'altro.
+preview.repeat_period = Reimpostazione del calendario: {0}.
+preview.repeat_max = Al massimo {0, number} {0, plural, one {volta} other {volte}} per giocatore.
+# {0} is a reward's kind and {1} what it pays; in param_doc, {0} is a setting and {1} what it means.
+preview.kind_doc = {0}: {1}
+preview.param_doc = {0}: {1}
+
+# Why Next or Save refused.
+check.title = Dai un nome alla missione.
+check.backslash = Le parole non possono contenere una barra rovesciata.
+check.giver_name = Dai un nome al nuovo personaggio che assegna la missione.
+check.giver_spot = Scegli il punto del personaggio nel mondo, o lascia vuoto.
+check.amount = Il passo {0, number} richiede un conteggio di 1 o più.
+check.steps = Aggiungi almeno un passo.
+check.target_spot = Il passo {0, number} richiede un punto. Scegli un blocco nel mondo.
+check.target_place = Il passo {0, number} richiede un bersaglio.
+check.params_free = Le impostazioni della ricompensa {0, number} devono essere scritte come Nome=Valore, separate da virgole.
+check.param_required = La ricompensa {0, number} richiede {1}.
+check.param_number = {1} della ricompensa {0, number} deve essere un numero.
+check.req_min = Almeno richiede un numero.
+check.repeat_hours = Ore di attesa deve essere un numero intero.
+check.repeat_max = Massimo di volte deve essere un numero intero.

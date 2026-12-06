@@ -1,0 +1,35 @@
+# The owner screen for the Records board's time windows (the Record Periods form on /zigadmin). The file name is the key PREFIX: an entry here resolves as ziggfreedcommon.statboard.admin.<key>.
+
+form.period.title = Периоды рекордов
+form.period.desc = Временные окна, по которым доска рекордов строит рейтинг, например сегодня, эта неделя или заданный вами промежуток. Выберите период, чтобы изменить его, или добавьте новый.
+form.period.kind = Вид окна
+form.period.kind.hint = Чем является окно: бессрочное, день, неделя, месяц, окно на каждый запуск календарного события или промежуток между двумя датами. Новому периоду нужен вид, прежде чем появится вкладка.
+form.period.kind.alltime = За всё время
+form.period.kind.daily = День
+form.period.kind.weekly = Неделя
+form.period.kind.monthly = Месяц
+form.period.kind.season = Каждый запуск события
+form.period.kind.range = Диапазон дат
+form.period.order = Место вкладки
+form.period.order.hint = Где стоит его вкладка среди остальных. Меньшие идут первыми.
+form.period.heading.window = Окно
+form.period.startson = Неделя начинается в
+form.period.startson.hint = День, с которого начинается недельное окно. Остальные виды его игнорируют.
+form.period.zone = Часовой пояс
+form.period.zone.hint = Часовой пояс, в котором считаются день, неделя, месяц или промежуток, например UTC или America/New_York. Несуществующий пояс отклоняется. Пусто - UTC. Держите ежедневную доску на UTC, чтобы она обновлялась вместе с ежедневным подземельем.
+form.period.keep = Хранится окон
+form.period.keep.hint = Сколько окон хранит доска, считая идущее, и сколько запусков каждого события хранит сезонный период. Более старые отбрасываются. Наименьшее - 1.
+form.period.heading.range = Диапазон и события
+form.period.from = Диапазон начинается
+form.period.from.hint = Первый момент промежутка, в виде 2026-10-12T00:00 в часовом поясе выше. Всё, что не является настоящей датой и временем, отклоняется. Пусто - действует всегда.
+form.period.to = Диапазон кончается
+form.period.to.hint = Момент, когда промежуток заканчивается, в него не входит, в виде 2026-10-19T00:00. Всё, что не является настоящей датой и временем, отклоняется. Пусто - не заканчивается никогда.
+form.period.event = Событие календаря
+form.period.event.hint = Для периода на каждый запуск события: какое событие, по его id. Пусто или звёздочка - следует за каждым идущим событием. Остальные виды его игнорируют.
+form.period.day.monday = Понедельник
+form.period.day.tuesday = Вторник
+form.period.day.wednesday = Среда
+form.period.day.thursday = Четверг
+form.period.day.friday = Пятница
+form.period.day.saturday = Суббота
+form.period.day.sunday = Воскресенье

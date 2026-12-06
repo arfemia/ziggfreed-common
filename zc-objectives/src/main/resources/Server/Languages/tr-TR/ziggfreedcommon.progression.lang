@@ -23,7 +23,6 @@ book.toast.abandon_failed = Bu görev bırakılamaz.
 
 book.toast.accepted = Görev kabul edildi.
 book.toast.accept_failed = Bu görev şu anda kabul edilemiyor.
-book.toast.claimed = Ödüller alındı.
 book.toast.claim_failed = Şu anda alınacak bir şey yok.
 book.toast.turned_in = Teslim edildi.
 book.toast.turn_in_failed = Bu burada teslim edilemez.
@@ -69,7 +68,6 @@ book.quests.turn_in_fail = Yeterli {0} yok ({1}/{2})
 book.quests.claim_at_site = Bu görev belirli bir yerde teslim edilir - ödülünü orada al.
 book.toast.tracked = Takipte: {0}
 book.toast.untracked = Takipten çıkarıldı: {0}
-book.toast.quest_complete = Görev tamamlandı: {0}!
 book.toast.turn_in = {0}/{1} {2} teslim edildi
 
 # The lifted achievements browser (filter strip, rows, the detail column, the overview).
@@ -105,6 +103,7 @@ book.achievements.stat.next = Sonraki dönüm noktası
 book.achievements.hero.waiting = {0, number} {0, plural, one {ödül} other {ödül}} bekliyor
 book.achievements.hero.show = Göster
 book.achievements.milestone.title = {0, number} puan: {1}
+book.achievements.milestone.title_plain = {0, number} puan
 book.achievements.milestone.all_collected = Tüm dönüm noktaları alındı
 book.achievements.milestone.more_after = Bundan sonra {0, number} tane daha
 book.achievements.overview.nearly = Az kaldı

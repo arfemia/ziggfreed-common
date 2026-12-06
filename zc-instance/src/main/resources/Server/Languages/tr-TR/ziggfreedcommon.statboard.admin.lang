@@ -1,0 +1,35 @@
+# The owner screen for the Records board's time windows (the Record Periods form on /zigadmin). The file name is the key PREFIX: an entry here resolves as ziggfreedcommon.statboard.admin.<key>.
+
+form.period.title = Kayıt Dönemleri
+form.period.desc = Rekorlar panosunun sıralama yaptığı zaman pencereleri; bugün, bu hafta veya belirlediğin bir aralık gibi. Değiştirmek için bir dönem seç ya da yeni ekle.
+form.period.kind = Pencere türü
+form.period.kind.hint = Pencerenin ne olduğu: hiç bitmeyen, bir gün, bir hafta, bir ay, bir takvim etkinliğinin her turu için bir tane ya da iki tarih arası bir aralık. Yeni bir dönemin sekme göstermesi için bir türü olmalı.
+form.period.kind.alltime = Tüm zamanlar
+form.period.kind.daily = Gün
+form.period.kind.weekly = Hafta
+form.period.kind.monthly = Ay
+form.period.kind.season = Bir olayın her işleyişi
+form.period.kind.range = Tarih aralığı
+form.period.order = Sekme yeri
+form.period.order.hint = Sekmesinin diğerleri arasındaki yeri. Düşük olan önce gelir.
+form.period.heading.window = Pencere
+form.period.startson = Hafta şu gün başlar
+form.period.startson.hint = Haftalık bir pencerenin başladığı gün. Diğer türler bunu yok sayar.
+form.period.zone = Saat dilimi
+form.period.zone.hint = Bir gün, hafta, ay veya aralığın sayıldığı saat dilimi, örneğin UTC veya America/New_York. Var olmayan bir dilim reddedilir. Boş bırakılırsa UTC. Günlük pano, günlük zindanla birlikte dönsün diye UTC'de kalsın.
+form.period.keep = Saklanan pencereler
+form.period.keep.hint = Panonun kaç pencere tuttuğu, süren dahil, ve bir sezon döneminin her etkinliğin kaç turunu tuttuğu. Daha eskiler atılır. En az 1.
+form.period.heading.range = Aralık ve olaylar
+form.period.from = Aralık başlangıcı
+form.period.from.hint = Bir aralığın ilk anı, yukarıdaki saat diliminde 2026-10-12T00:00 gibi yazılır. Gerçek bir tarih ve saat olmayan bir şey reddedilir. Boş bırakılırsa hep sürüyor demek.
+form.period.to = Aralık bitişi
+form.period.to.hint = Bir aralığın bittiği an, aralığa dahil değil, 2026-10-19T00:00 gibi yazılır. Gerçek bir tarih ve saat olmayan bir şey reddedilir. Boş bırakılırsa hiç bitmez.
+form.period.event = Takvim olayı
+form.period.event.hint = Bir etkinliğin her turu dönemi için: hangi etkinlik, kimliğiyle. Boş ya da yıldız, süren her etkinliği izler. Diğer türler bunu yok sayar.
+form.period.day.monday = Pazartesi
+form.period.day.tuesday = Salı
+form.period.day.wednesday = Çarşamba
+form.period.day.thursday = Perşembe
+form.period.day.friday = Cuma
+form.period.day.saturday = Cumartesi
+form.period.day.sunday = Pazar

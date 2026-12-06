@@ -1,0 +1,10 @@
+# The Stat Pools screen on the owner menu (/zigadmin, OwnerForms/Stat_Pools.json): one row per pool a cost spends
+# whose stat file is tagged ZigOwnerPool, each opening its maximum and its refill.
+form.title = Пулы характеристик
+form.desc = Насколько велик каждый расходуемый запас и как быстро он пополняется.
+form.heading = Пул
+form.note = Способности тратят их. Изменение сразу действует на всех игроков, а «Сбросить» возвращает запас к исходному значению.
+form.max = Максимум
+form.max.hint = Сколько запас вмещает самое большее. Кто начинает с полным запасом, начинает с полным по новому максимуму.
+form.regen = Восполнение в секунду
+form.regen.hint = Сколько возвращается каждую секунду, в бою и вне боя. 0 останавливает пополнение.

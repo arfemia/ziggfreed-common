@@ -1,0 +1,34 @@
+# The owner screen for the temple hub's districts (the Hub Districts form on /zigadmin). The file name is the key
+# PREFIX: an entry here resolves as ziggfreedcommon.hub.admin.<key>.
+
+form.districts.title = Merkez Bölgeleri
+form.districts.desc = Tapınak merkezinde hangi bölgelerin nerede durduğu. Değiştirmek için bir bölge seç.
+form.districts.enabled = Bölge merkezde durur
+form.districts.enabled.hint = Kapalıyken bölge, bundan sonra açılan her merkez kopyasının dışında kalır ve parseli iskele gösterir. Zaten açık bir kopya kapanana kadar düzenini korur.
+form.districts.season = Sezon
+form.districts.season.hint = Bölgenin içinde durduğu mevsim, kimliğiyle. Boş bırakılırsa yıl boyu.
+form.districts.heading.lot = Parsel
+form.districts.lot = Üzerinde durduğu parsel
+form.districts.lot.hint = Merkezin sabit parsellerinden biri: ortada Meydan, çevresinde Kuzey, Doğu, Güney ve Batı, ya da North_East_1 gibi küçük bir köşe parseli. Bir parselde iki bölge olması bildirilir ve ilki parseli tutar.
+form.districts.size = Boyut
+form.districts.size.hint = Küçük 24 blok kare, Büyük 64. Parselinden büyük bir bölge hiçbir yerde durmaz. Boş bırakılırsa adını verdiği her parsele sığar.
+form.districts.size.small = Küçük
+form.districts.size.large = Büyük
+form.districts.fills = Boş parselleri doldurur
+form.districts.fills.hint = Açıkken ve parsel verilmemişse bölge, başka bölgenin tutmadığı, kendi boyundaki her parselde durur. Kapalıyken yalnızca söylenen yerde durur.
+form.districts.heading.prefab = Yapı
+form.districts.base = Prefab
+form.districts.base.hint = Bölgenin kurulduğu prefab, örneğin MyPack.Hub.Guild_Hall, ya da .* ile biten bir havuz. Boş bırakılırsa yalnızca zemin ve noktalar.
+form.districts.overlays = Kaplama prefabları
+form.districts.overlays.hint = Tabanın üstüne sırayla yazılan prefablar, virgülle ayrılmış: süsleme ya da mevsimlik dekor. Boş bırakılırsa yok.
+form.districts.floor = Zemin bloğu
+form.districts.floor.hint = Parselin zemininin döşendiği blok. Boş bırakılırsa zemini prefaba bırakır.
+form.districts.containers = Sandık ve kapları koru
+form.districts.containers.hint = Açıkken prefabların sandıkları ve diğer kapları korunur. Kapalıyken dışarıda bırakılır, çünkü her kopya onları yeniden dolu kurar.
+form.districts.heading.marker = Harita işareti
+form.districts.icon = İşaret simgesi
+form.districts.icon.hint = İşaretin kullandığı harita resmi, örneğin Warp.png, Portal.png, Home.png, Spawn.png veya Campfire.png.
+form.districts.markername = İşaret adı (dil anahtarı)
+form.districts.markername.hint = İşaretin gösterdiği adın dil anahtarı. Boş bırakılırsa işaretin adı yok.
+form.districts.markeranchor = İşaret noktası
+form.districts.markeranchor.hint = İşaretin konacağı, bölgenin adlandırılmış noktalarından biri. Boş bırakılırsa parselin ortasına konur.

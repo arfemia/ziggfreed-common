@@ -1,0 +1,32 @@
+# The /zigpack admin command family: help text and its answers.
+# The file name is the key PREFIX: an entry here resolves as ziggfreedcommon.content.admin.<key>.
+# The desc.* keys are what the engine's own help resolves a command through.
+
+desc.family = Gerencie o pacote de conteúdo próprio deste servidor, onde tudo feito no jogo é salvo.
+desc.status = Mostre onde está o pacote de conteúdo do servidor, se dá para salvar nele e quanto ele guarda.
+desc.export = Compacte em zip o pacote de conteúdo do servidor e seus textos para que outro servidor possa carregá-lo da pasta de mods.
+desc.found = Mostre os locais em que os assets de spawn dizem que as criaturas indicadas são encontradas.
+desc.arg.roles = Os ids de papel das criaturas, separados por vírgulas, como Wolf_Black,Wolf_White.
+
+found.places = Locais de {0}: {1}
+found.empty = Nenhum local indicado nos assets de spawn para {0}.
+found.source = {0}: {1} de {2}, parcela {3}
+found.time = Hora do dia de {0}: {1}
+found.hours = Horas por local de {0}: {1}
+
+status.pack = Pacote de conteúdo do servidor {0}: {1}
+status.folder = Pasta: {0}
+status.counts = {0} {0, plural, one {arquivo de asset} other {arquivos de asset}}, {1} {1, plural, one {texto} other {textos}}
+status.watcher.on = Vigia de arquivos: ligado para {0} {0, plural, one {pasta} other {pastas}} do pacote
+status.watcher.new = Arquivos alterados à mão numa pasta criada depois do início, fora de um editor do jogo, carregam no próximo início.
+status.watcher.off = Vigia de arquivos: desligado. Arquivos alterados à mão carregam no próximo reinício.
+
+state.ready = pronto
+state.read_only = somente leitura
+state.disabled = desligado na configuração do servidor
+state.starting = iniciando
+state.failed = não pôde ser configurado, veja o log do servidor
+state.unavailable = indisponível neste servidor
+
+export.done = {0} {0, plural, one {arquivo exportado} other {arquivos exportados}} e {1} {1, plural, one {texto exportado} other {textos exportados}} para {2}. Ponha o zip na pasta de mods de outro servidor para carregá-lo lá.
+export.failed = A exportação falhou. {0}

@@ -1,0 +1,60 @@
+# The temple hub (com.ziggfreed.common.instance.hub) and the ways between the overworld and its instances
+# (com.ziggfreed.common.instance.world.TravelDestinations): the title on arrival, the doorkeeper and the porter, the
+# map's names, and what a refused way tells the player. The file name is the key PREFIX: an entry here resolves as
+# ziggfreedcommon.hub.<key>.
+
+# The title a player sees as they arrive in the hub.
+discovery.title = Tapınak Merkezi
+discovery.subtitle = Tapınağın yeni bir kanadı, hâlâ inşa ediliyor
+
+# The doorkeeper in the Forgotten Temple.
+doorkeeper.name = Kapı Bekçisi
+doorkeeper.greet = İnşaatçılar bu kapının ardında meşgul olmuş. Orada baştan yeni bir kanat var, bitirdikçe daha fazlası açılıyor. Bir göz atmak ister misin?
+doorkeeper.opt.enter = Beni içeri al
+doorkeeper.opt.farewell = Şimdi değil.
+
+# The porter on the hub's Concourse.
+porter.name = Hamal
+porter.greet = Çıkıyor musun? Seni tapınağa geri ya da doğrudan dış dünyaya gönderebilirim.
+porter.opt.temple = Tapınağa geri
+porter.opt.overworld = Dış dünyaya
+porter.opt.farewell = Biraz kalacağım.
+
+# The hub's map.
+marker.concourse = Meydan
+
+# The hub district reading (ziggfreedcommon:hub_district) in a requirement line.
+factor.hub_district = tapınak merkezinde duran bir bölge
+
+# The Concourse's two pads: their names, what the game's lore page says of them and the hint a player sees on them.
+door.temple.name = Tapınağa Giden Yol
+door.temple.description = Unutulmuş Tapınak'a dönmek için üstüne bas.
+door.temple.hint = Tapınağa dönmek için [{key}] tuşuna bas
+door.overworld.name = Çıkış Yolu
+door.overworld.description = Bıraktığın yere, dış dünyaya çıkmak için üstüne bas.
+door.overworld.hint = Dış dünyaya çıkmak için [{key}] tuşuna bas
+
+# The boards on the Concourse, read with F on the game's lore page.
+board.map.name = Tapınak Merkezi Haritası
+board.map.description = Meydan'dasın, merkezin tam ortasında. Büyük parseller sokakların ötesinde dört yanda karşında duruyor, küçükler her köşedeki yollar boyunca çiftler halinde.\n\nİskele gördüğün her yerde inşaatçılar hâlâ iş başında. Bitirdikçe oralarda yeni yerler açılıyor.
+board.notice.name = İlan Panosu
+board.notice.description = Henüz asılı bir şey yok. Merkez duyuruları işler yoluna girince buraya asılır.
+
+# The sign at the way into every empty lot.
+sign.building.name = Yapım Aşamasında
+sign.building.description = Goblin inşaatçılar bu noktada çalışıyor. Yakında burada yeni bir şey açılacak.
+
+# The notes on the Concourse, read with F on the game's lore page. The work order is in the goblins' own voice.
+lore.welcome.name = Tapınak Merkezi'ne Hoş Geldin
+lore.welcome.description = Tapınağın laboratuvarını onaran goblinler inşaata alıştı, bu yeni kanat da onun sonucu. Meydan ortada, çevresinde yeni salonlar ve dükkanlar için parseller var.\n\nİleride solda, mermer girintideki pad seni tapınağa geri götürür. Sağda, demir girintidekisi seni doğrudan dış dünyaya götürür. Haritanın yanındaki Hamal da seni iki yöne de gönderebilir.\n\nBoş parseller hâlâ yapım aşamasında, o yüzden tekrar uğra. İnşaatçılar çabuk.
+lore.work_order.name = Goblin İş Emri
+lore.work_order.description = <i>Yeni kanat. Büyük iş.\n\nÖnce orta. Sonra parseller. Sonra daha çok parsel.\n\nEski tapınağı bozma. Kweebec'ler kızar.\n\nBoru yine akıtıyor. Daha sert vur.</i>
+lore.kweebec.name = Kweebec'lerden Bir Not
+lore.kweebec.description = Goblinlerin başındaki kişiye,\n\nÇekiç sesleri güneş doğmadan başlıyor, battıktan sonra da sürüyor. Bu ağaçlar kimse yeni bir kanat istemeden çok önce buradaydı, o yüzden lütfen iskelenizi köklerden uzak tutun.\n\nTeşekkürler,\nTapınağın Kweebec'leri
+
+# The goblin builders at work on the Concourse's unfinished corner and on every empty large lot.
+builder.name = Goblin Yapıcı
+
+# A way that cannot be taken.
+travel.closed = O yol şu an kapalı.
+travel.here = Zaten oradasın.

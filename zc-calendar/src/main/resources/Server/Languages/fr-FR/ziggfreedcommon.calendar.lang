@@ -3,6 +3,7 @@
 # Le nom du fichier est le PRÉFIXE de clé : une entrée ici se résout en ziggfreedcommon.calendar.<clé>.
 
 factor.calendar_live = un événement du calendrier en cours
+factor.calendar_live_of = {0} pour être actif
 factor.calendar_year = l'année d'un événement du calendrier en cours
 factor.feature = une fonctionnalité activée sur ce serveur
 

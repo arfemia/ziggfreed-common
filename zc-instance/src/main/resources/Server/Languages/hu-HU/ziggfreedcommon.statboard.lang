@@ -21,6 +21,7 @@ since.days = {0, number} {0, plural, one {napja} other {napja}}
 
 # The period tabs (Server/ZiggfreedCommon/StatPeriods).
 period.all_time = Mindenkori
+period.daily = Ma
 period.weekly = Ezen a héten
 period.monthly = Ebben a hónapban
 # A season tab, one per run of a calendar event: {0} is the event's name, {1} the year the run
@@ -34,12 +35,14 @@ section.adventure = Kaland
 section.dungeons = Kazamaták
 section.renown = Hírnév
 section.bosses = Főellenségek
+section.endless_runs = Végtelen Futamok
 section.combat.hint = Győzz le mobokat, vagy szállj szembe egy főellenséggel, hogy felkerülj erre a táblára. A halálaid itt is számítanak.
 section.gathering.hint = Törj vagy helyezz le blokkokat, készíts tárgyakat kézzel, vagy vegyél fel dolgokat, hogy felkerülj erre a táblára.
 section.adventure.hint = Teljesíts küldetéseket, beszélj karakterekkel, nyerj meg köröket, vagy egyszerűen játssz, hogy felkerülj erre a táblára.
 section.renown.hint = Teljesítsd a játék céljait, vagy növeld egy hírnév állását, hogy felkerülj erre a táblára. A Hírnév csak a Mindenkori fülbe számít.
 section.bosses.hint = Segíts legyőzni egy főellenséget, hogy felkerülj erre a táblára.
 section.dungeons.hint = Kezdj el, teljesíts vagy bukj el egy kazamatafutást, hogy felkerülj erre a táblára.
+section.endless_runs.hint = Teljesíts egy hullámot egy végtelen kazamata-futamban, hogy felkerülj erre a táblára.
 
 bosses.all = Minden főellenség
 bosses.sizes.all = Minden méret

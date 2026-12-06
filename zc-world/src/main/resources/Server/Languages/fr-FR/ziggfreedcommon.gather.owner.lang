@@ -1,0 +1,51 @@
+# The owner screens for gather shapes and gather rules (on /zigadmin).
+form.shapes.title = Formes de récolte
+form.shapes.desc = Abattre un arbre entier, suivre un filon et les autres bris qui prennent plus d'un bloc.
+form.shapes.heading.shape = La forme
+form.shapes.heading.reach = Jusqu'où elle porte
+form.shapes.heading.cost = Coût et attente
+form.shapes.enabled = Activé
+form.shapes.enabled.hint = Désactivé coupe la forme : un bris ne prend que son propre bloc.
+form.shapes.instant = Le premier bloc se brise en un coup
+form.shapes.instant.hint = Activé fait que le premier bloc se brise en un coup, pour un outil qui peut le briser.
+form.shapes.pickup = Les blocs vont dans le sac
+form.shapes.pickup.hint = Activé envoie les blocs supplémentaires directement dans le sac du joueur. Ce qui ne tient pas tombe à ses pieds.
+form.shapes.drops = Blocs en plus lâchés
+form.shapes.drops.hint = Désactivé fait que les blocs supplémentaires ne lâchent rien. Activé lâche ce qu'un bris à la main lâcherait.
+form.shapes.count = Maximum de blocs en plus
+form.shapes.count.hint = Le maximum de blocs que la forme prend après le premier. Un rang de talent peut s'y ajouter, et il ne dépasse jamais 128.
+form.shapes.countweights = Ce que chaque talent ajoute aux blocs supplémentaires
+form.shapes.countweights.hint = Une ligne pour chaque talent ou autre élément que le pack ajoute au maximum de blocs supplémentaires, comme Track/Talent_Id=2 (chaque rang de ce talent ajoute 2). Changez le nombre après le signe égal. Les éléments pris en compte sont ceux du fichier du pack.
+form.shapes.radius = Portée vers l'extérieur
+form.shapes.radius.hint = Jusqu'où, en blocs, une forme large s'étend dans chaque sens. 1 fait du 3 sur 3.
+form.shapes.radiusweights = Ce que chaque talent ajoute à la portée
+form.shapes.radiusweights.hint = Une ligne pour chaque talent ou autre élément que le pack ajoute à la portée, comme Track/Talent_Id=1. Changez le nombre après le signe égal. Les éléments pris en compte sont ceux du fichier du pack.
+form.shapes.above = Couches au-dessus
+form.shapes.above.hint = Combien de couches au-dessus du premier bloc la forme atteint.
+form.shapes.below = Couches en dessous
+form.shapes.below.hint = Combien de couches au-dessous du premier bloc la forme atteint.
+form.shapes.keep = Blocs laissés en place
+form.shapes.keep.hint = Les familles de blocs que la forme laisse de côté sans jamais les briser, séparées par des virgules, comme Grass_Soil. Les joueurs pour qui elle les épargne dépendent du fichier du pack.
+form.shapes.regrow = Blocs du haut remis en place
+form.shapes.regrow.hint = Les familles de blocs, séparées par des virgules, comme Grass_Soil. Quand la forme abat une colonne dont le bloc le plus haut était l'une d'elles, le nouveau sommet de la colonne redevient ce bloc, et une touffe d'herbe ou une fleur qui s'y tenait redescend dessus. Les joueurs pour qui elle le fait dépendent du fichier du pack.
+form.shapes.wear = Usure de l'outil par bloc
+form.shapes.wear.hint = Combien de durabilité chaque bloc supplémentaire coûte à l'outil tenu. Les blocs tendres ne coûtent rien.
+form.shapes.wearweights = Ce que chaque talent ajoute à l'usure de l'outil
+form.shapes.wearweights.hint = Une ligne pour chaque talent ou autre élément que le pack ajoute à l'usure de chaque bloc, comme Track/Talent_Id=-1 (chaque rang en retire 1). Changez le nombre après le signe égal. Les éléments pris en compte sont ceux du fichier du pack.
+form.shapes.wait = Secondes entre deux usages
+form.shapes.wait.hint = Combien de temps un joueur attend avant que la forme puisse repartir. 0 veut dire aucune attente.
+form.shapes.waitweights = Ce que chaque talent ajoute à l'attente
+form.shapes.waitweights.hint = Une ligne pour chaque talent ou autre élément que le pack ajoute aux secondes entre deux usages, comme Track/Talent_Id=-5. Changez le nombre après le signe égal. Les éléments pris en compte sont ceux du fichier du pack.
+form.rules.title = Règles de récolte
+form.rules.desc = Les valeurs derrière les grands arbres, le rythme de bris et la pose en série.
+form.rules.heading.tree = Grands arbres
+form.rules.heading.rhythm = Rythme de casse
+form.rules.heading.shaped = Construction en forme
+form.rules.logs = Bûches pour un grand arbre
+form.rules.logs.hint = Combien de bûches une colonne doit compter pour que son arbre soit grand. Les bonus de vitesse pour les grands arbres s'en servent.
+form.rules.window = Fenêtre de rythme en secondes
+form.rules.window.hint = Un bris dans ce nombre de secondes après le précédent ajoute un cran au rythme.
+form.rules.steps = Maximum d'étapes de rythme
+form.rules.steps.hint = Le maximum de crans que le rythme peut atteindre.
+form.rules.flow = Secondes de flux
+form.rules.flow.hint = Combien de temps après une pose qui prolonge une série droite de trois chaque pose suivante compte encore comme en série.

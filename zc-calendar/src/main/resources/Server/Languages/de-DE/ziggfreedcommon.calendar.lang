@@ -3,6 +3,7 @@
 # Der Dateiname ist das Schlüssel-PRÄFIX: ein Eintrag hier wird als ziggfreedcommon.calendar.<key> aufgelöst.
 
 factor.calendar_live = ein laufendes Kalenderereignis
+factor.calendar_live_of = {0} muss laufen
 factor.calendar_year = das Jahr eines laufenden Kalenderereignisses
 factor.feature = eine Funktion, die dieser Server eingeschaltet hat
 objective.calendar_attended = Nimm an {1} teil

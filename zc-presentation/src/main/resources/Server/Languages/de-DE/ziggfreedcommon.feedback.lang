@@ -4,6 +4,7 @@
 quest.completed = Quest abgeschlossen: {0}
 quest.parked = Quest abgeschlossen: {0}. Komm zurück, um deine Belohnung abzuholen.
 quest.parked.no_space = Quest abgeschlossen: {0}. Schaffe Platz, um deine Belohnung abzuholen.
+quest.parked.accept_site = Quest abgeschlossen: {0}. Hol deine Belohnung dort ab, wo du sie angenommen hast.
 quest.claimed = Belohnungen abgeholt: {0}
 quest.objective_progressed = {0} ({1}/{2})
 quest.objective_finished = Ziel erreicht: {0}
@@ -24,3 +25,5 @@ encounter.defeated = {0} ist besiegt
 encounter.defeated.share = Dein Anteil: {0}%, nach {1, number} Sekunden.
 encounter.wiped = {0} hat euch überdauert
 encounter.wiped.seconds = Nach {0, number} Sekunden. Es steht noch.
+encounter.escaped = {0} ist entkommen
+encounter.escaped.seconds = Nach {0, number} Sekunden. Es kommt eine Weile nicht wieder.

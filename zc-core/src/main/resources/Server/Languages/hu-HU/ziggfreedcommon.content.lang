@@ -1,0 +1,16 @@
+# The server content pack: what an in-game editor says beside its Save.
+# The file name is the key PREFIX: an entry here resolves as ziggfreedcommon.content.<key>.
+
+applies.now = Mentve. Már él.
+applies.next_join = Mentve. A játékosok a következő csatlakozáskor látják.
+applies.restart = Mentve. A szerver újraindítása után látszik.
+
+problem.pack_unavailable = Semmi sem menthető: a szerver tartalomcsomagja ki van kapcsolva vagy hiányzik. Nézd meg: /zigpack status.
+problem.unsupported_store = Ez a fajta tartalom nem menthető fájlként.
+problem.bad_id = Ez az azonosító nem használható. Az azonosítók csak betűket, számokat, _ és - jelet használnak.
+problem.bad_json = Ez a tartalom nem volt olvasható, ezért nem mentődött.
+problem.rejected = A játék nem tudta betölteni ezt a tartalmat, ezért nem mentődött. A szerver naplója megmondja, miért.
+problem.not_found = A szerver tartalomcsomagjában nincs ilyen azonosítójú elem.
+problem.bad_text = A szöveg üres, vagy backslash van benne, vagy a kulcsa nem szövegkulcs.
+problem.text_taken = Egy másik csomag már használja ezt a szövegkulcsot, ezért itt nem módosítható.
+problem.io = A fájl nem volt menthető. A szerver naplója megmondja, miért.

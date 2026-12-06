@@ -1,0 +1,142 @@
+# The quest editor (zc-objectives objectives/authoring/): the Quest Tool's wizard, also opened from the progression
+# admin page and /zigauthor open Quest.
+# The file name is the key PREFIX: an entry here resolves as ziggfreedcommon.questeditor.<key>.
+
+title = Quest-Editor
+
+# The pages, in order.
+page.quest = Quest
+page.giver = Auftraggeber
+page.steps = Schritte
+page.targets = Schrittdetails
+page.rewards = Belohnungen
+page.params = Belohnungsdetails
+page.rules = Voraussetzungen und Wiederholung
+
+# Quest
+field.edit = Gespeicherte Quest öffnen
+hint.edit = Wähle eine der hier erstellten Quests, um sie zu ändern. Lass das Feld leer, um eine neue zu erstellen.
+note.quest = Gib der Quest einen Namen und sage, worum es geht. Spieler lesen diese Worte, und aus dem Namen entsteht auch die ID der Quest, die sich nach dem ersten Speichern nie mehr ändert.
+field.title = Name
+field.flavor = Beschreibung
+hint.flavor = Was der Geber dazu sagt. Du kannst es leer lassen.
+
+# Giver
+note.giver = Wähle die Figur, die diese Quest anbietet, oder klicke eine in der Welt an. Lass es leer, und Spieler nehmen sie stattdessen aus ihrem Questbuch.
+field.giver = Figur
+hint.giver = Ein Druck auf F öffnet die Quests einer Figur nur, wenn ihre Rolle Questgeber ist.
+field.return = Belohnung beim Geber abholen
+header.new_giver = Ein neuer Questgeber
+note.new_giver = Schalte das ein, um beim Speichern einen neuen Questgeber für diese Quest aufzustellen. Gib ihm einen Namen, dann steht er auf dem Block, den du wählst, oder dort, wo du stehst.
+field.new_giver = Neuen Geber aufstellen
+field.giver_name = Sein Name
+hint.giver_name = Was Spieler über seinem Kopf sehen.
+field.giver_spot = Wo er steht
+hint.giver_spot = Wähle einen Block in der Welt. Lass es leer, um beim Speichern den Ort zu nehmen, an dem du stehst.
+
+# Steps
+note.steps = Wähle, was jeder Schritt verlangt und wie viel. Lass einen Schritt leer, um ihn zu überspringen. Das Ziel jedes Schritts wählst du auf der nächsten Seite.
+# {0} is the step's number.
+steps.slot = Schritt {0, number}
+field.step_kind = Was zählt
+field.step_amount = Wie viele
+header.flow = Wie die Schritte ablaufen
+field.sequential = Ein Schritt nach dem anderen, der Reihe nach
+field.auto_track = Beim Annehmen verfolgen
+
+# Step details. In targets.slot, {1} is the step's kind.
+note.targets = Wähle, was jeder Schritt zählt. Ein Name wie Skeleton zählt jede Art von Skelett. Abgleich bestimmt, wie der Name verglichen wird, und die Zeile ist das, was Spieler für den Schritt lesen.
+targets.slot = Schritt {0, number}: {1}
+field.target = Ziel für Schritt {0, number}
+hint.target = Lass es leer, um alles zu zählen.
+hint.target_place = Wähle, wen oder wo dieser Schritt nennt.
+hint.target_spot = Wähle einen Block in der Welt, um den Ort zu markieren.
+field.match = Treffer
+field.line = Zeile, die Spieler lesen
+note.targets_none = Füge zuerst auf der letzten Seite einen Schritt hinzu.
+
+# Rewards
+note.rewards = Wähle bis zu drei Belohnungen. Jede Belohnung wartet darauf, dass der Spieler sie abholt. Jede Belohnung füllst du auf der nächsten Seite aus.
+rewards.slot = Belohnung {0, number}
+field.reward_kind = Belohnung
+
+# Reward details. In params.slot, {1} is the reward's kind; in field.param, {0} is the setting's name.
+params.slot = Belohnung {0, number}: {1}
+field.param = {0}
+field.param_required = {0} (nötig)
+field.params_free = Einstellungen
+hint.params_free = Diese Belohnung listet keine Einstellungen, schreibe sie daher als Name=Wert, durch Kommas getrennt.
+note.params_none = Bei dieser Belohnung gibt es nichts auszufüllen.
+note.params_empty = Wähle zuerst auf der letzten Seite eine Belohnung.
+
+# Requirements and repeat
+header.requires = Voraussetzungen
+note.requires_kept = Diese Quest verlangt mehr, als diese Seite zeigt, daher bleiben ihre Voraussetzungen, wie sie sind. Ändere sie im Asset-Editor.
+field.req_quest = Erst diese Quest abschließen
+field.req_permission = Nötige Berechtigung
+field.req_factor = Braucht außerdem
+field.req_param = Welches
+field.req_min = Mindestens
+header.repeat = Wiederholung
+field.repeat = Kann erneut gemacht werden
+field.repeat_hours = Stunden Wartezeit
+hint.repeat_hours = Wie lange es dauert, bis sie wieder angenommen werden kann. Lass es leer für keine Wartezeit.
+field.repeat_reset = Setzt zurück
+field.repeat_max = Höchstzahl der Abschlüsse pro Spieler
+hint.repeat_max = Lass es leer für keine Grenze.
+
+# Opening a saved quest. {0} is the quest's id.
+load.missing = Hier gibt es keine gespeicherte Quest namens {0} mehr.
+load.unreadable = {0} ließ sich nicht lesen und wurde daher nicht geöffnet. Das Server-Log nennt den Grund.
+load.inherits = {0} baut auf einer anderen Quest auf, öffne sie stattdessen im Asset-Editor.
+
+# The preview.
+preview.untitled = Eine neue Quest
+preview.new = Beim Speichern bekommt sie ihre ID aus ihrem Namen.
+preview.editing = {0} wird bearbeitet.
+preview.saved_as = Gespeichert als {0}.
+preview.giver_new = Gegeben von {0}, einem neuen Questgeber.
+preview.giver_new_unnamed = Gegeben von einem neuen Questgeber, sobald du ihm einen Namen gibst.
+preview.giver = Gegeben von {0}.
+preview.giver_unplaced = Noch keine platzierte Figur heißt {0}.
+preview.book = Aus dem Questbuch genommen.
+preview.return = Die Belohnung wird beim Geber abgeholt.
+# {0} is the step's number, {1} its kind, {2} its target, {3} how many.
+preview.step = Schritt {0, number}: {1} {2} ({3, number})
+preview.step_any = Schritt {0, number}: {1}, beliebig ({2, number})
+preview.no_steps = Noch keine Schritte.
+# {0} is the reward's number, {1} its kind, {2} its settings.
+preview.reward = Belohnung {0, number}: {1} ({2})
+preview.reward_bare = Belohnung {0, number}: {1}
+preview.no_rewards = Noch keine Belohnungen.
+preview.claim = Belohnungen warten darauf, dass der Spieler sie abholt.
+preview.requires_kept = Voraussetzungen bleiben, wie sie sind.
+preview.req_quest = Braucht zuerst den Abschluss von {0}.
+preview.req_permission = Braucht die Berechtigung {0}.
+# {0} is the factor, {1} which one, {2} the least it must read.
+preview.req_factor = Braucht {0} {1} von mindestens {2}.
+preview.req_none = Jeder kann sie annehmen.
+preview.once = Einmal zu erledigen.
+preview.repeat = Kann erneut erledigt werden.
+preview.repeat_wait = {0, number} {0, plural, one {Stunde} other {Stunden}} Wartezeit zwischen den Versuchen.
+preview.repeat_period = Kalender-Reset: {0}.
+preview.repeat_max = Höchstens {0, number} {0, plural, one {Mal} other {Mal}} pro Spieler.
+# {0} is a reward's kind and {1} what it pays; in param_doc, {0} is a setting and {1} what it means.
+preview.kind_doc = {0}: {1}
+preview.param_doc = {0}: {1}
+
+# Why Next or Save refused.
+check.title = Gib der Quest einen Namen.
+check.backslash = Worte dürfen keinen Backslash enthalten.
+check.giver_name = Gib dem neuen Questgeber einen Namen.
+check.giver_spot = Wähle den Ort des Gebers in der Welt, oder lass es leer.
+check.amount = Schritt {0, number} braucht eine Anzahl von 1 oder mehr.
+check.steps = Füge mindestens einen Schritt hinzu.
+check.target_spot = Schritt {0, number} braucht einen Ort. Wähle einen Block in der Welt.
+check.target_place = Schritt {0, number} braucht ein Ziel.
+check.params_free = Die Einstellungen von Belohnung {0, number} müssen als Name=Wert gelesen werden können, durch Kommas getrennt.
+check.param_required = Belohnung {0, number} braucht {1}.
+check.param_number = {1} von Belohnung {0, number} muss eine Zahl sein.
+check.req_min = Mindestens braucht eine Zahl.
+check.repeat_hours = Stunden Wartezeit muss eine ganze Zahl sein.
+check.repeat_max = Höchstzahl muss eine ganze Zahl sein.

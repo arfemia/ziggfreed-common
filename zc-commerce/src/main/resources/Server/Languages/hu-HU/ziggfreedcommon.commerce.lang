@@ -17,6 +17,13 @@ shop.empty.closed = Ez a bolt zárva van.
 shop.empty.nothing = Most nincs itt semmi eladó.
 shop.empty.filtered = Egyetlen árucikk sem felel meg ezeknek a szűrőknek.
 shop.offer.untitled = Névtelen ajánlat
+shop.locked.head = Zárolva
+shop.count.locked = {0, number} zárolva
+shop.filter.buyable = Most megvehető
+shop.filter.locked = Zárolva
+shop.empty.locked_below = Most nincs mit venni. Nézd meg lent, mi van zárolva.
+shop.badge.also_needs = És még {0, number}
+shop.filter.tag = Csak {0}
 
 # A ware's tile: the price line of an offer that costs nothing, and of a price with more parts than a
 # tile has room for (the first part's amount, then how many more parts the full price lists).

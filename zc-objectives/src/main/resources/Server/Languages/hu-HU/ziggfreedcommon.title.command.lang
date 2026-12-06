@@ -31,4 +31,24 @@ list.none = {0}-nak nincs feloldott címe.
 list.queued = {1, number} sorban álló címváltozás vár {0} belépésére.
 open.needs_player =A címválasztót csak játékos nyithatja meg.
 open.failed = A címválasztót nem sikerült megnyitni.
+desc.mark.family = Egy játékos jeleinek (a neve melletti jelek) megadása, visszavonása és listázása.
+desc.mark.grant = Adj egy jelet egy játékosnak.
+desc.mark.revoke = Vegyél el egy jelet egy játékostól.
+desc.mark.list = Listázd egy játékos jeleit.
+desc.mark.arg.player = A játékos, akin a parancs hat. Alapértelmezés: te.
+desc.mark.arg.mark = A jel azonosítója.
+mark.player.needed = Adj meg egy játékost a --player=<név> móddal.
+mark.player.offline = Az a játékos nincs online, és a jelei a saját entitásán élnek.
+mark.player.no_record = {0} jelnyilvántartása nem írható.
+mark.needed = Adj meg egy jelet a --mark=<azonosító> móddal.
+mark.refused = A(z) '{0}' nem használható jelazonosító: '|' vagy ':' van benne, amit a mentési formátum fenntart.
+mark.grant.done = {0} megkapta a(z) '{1}' jelet.
+mark.grant.already = {0} már birtokolja a(z) '{1}' jelet.
+mark.grant.unknown = Semmi betöltött nem határoz meg '{0}' jelet; mégis megkapja, arra az esetre, ha a csomag, ami adja, később töltődik be.
+mark.revoke.done = Elvetted a(z) '{1}' jelet {0} játékostól.
+mark.revoke.absent = {0} nem birtokolta a(z) '{1}' jelet.
+mark.list.header = {0} jelei ({1, number}):
+mark.list.row = - {0}
+mark.list.row_shown = - {0} (látható)
+mark.list.none = {0} nem visel jegyet.
 

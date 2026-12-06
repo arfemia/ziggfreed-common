@@ -1,0 +1,25 @@
+# Pockets: a small container each player has of their own that opens anywhere (world/pocket).
+name = Tasca
+closed = Il tuo {0} è vuoto, e per ora non puoi metterci nulla.
+unknown = Su questo server non esiste una tasca così.
+held = Il tuo {0} resta chiuso finché le tue cose sono riposte qui. Si riapre appena te ne vai.
+in_fight = Il tuo {0} non si apre mentre combatti.
+factor.opens = una tasca che può aprirsi qui
+claims.section = Tasche da svuotare
+claims.row.meta = {0, number} {0, plural, one {pila è} other {pile sono}} ancora dentro
+claims.line.count = {0, number}
+claims.block.held = Cosa contiene
+claims.page.lead = Non puoi più mettere cose in questa tasca, ma nulla di ciò che contiene va perso. Aprila per tirarle fuori.
+claims.page.more = e altri {0, number}
+claims.open = Aprila per prendere
+notice.waiting = Il tuo {0} contiene ancora cose che non puoi più rimettere. Tirale fuori dalla scheda Ritiri.
+
+# The Pockets screen on the owner menu (/zigadmin).
+form.title = Tasche
+form.desc = Il piccolo contenitore di ogni giocatore che si apre ovunque: la sua dimensione, e se si può usare.
+form.on = Si può usare
+form.on.hint = Disattivo: nessuno mette nulla in questa tasca. Ciò che i giocatori vi tengono già non va mai perso: lo tirano fuori dalla scheda Ritiri.
+form.size = Dimensione
+form.size.hint = Quanti slot ha la tasca. 9 è una fila, 18 un piccolo forziere. Una dimensione minore conserva ciò che contengono gli slot oltre il limite; quegli slot possono solo dare.
+form.fights = Si apre in combattimento
+form.fights.hint = Disattivo: la tasca non si apre mai mentre il suo giocatore combatte, duello compreso, comunque venga aperta. Attivo: si apre anche in combattimento.

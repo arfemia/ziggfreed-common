@@ -17,6 +17,13 @@ shop.empty.closed = Questo negozio è chiuso.
 shop.empty.nothing = Qui non c'è nulla in vendita al momento.
 shop.empty.filtered = Nessuna offerta corrisponde a questi filtri.
 shop.offer.untitled = Offerta senza nome
+shop.locked.head = Bloccato
+shop.count.locked = {0, number} bloccate
+shop.filter.buyable = Acquistabile ora
+shop.filter.locked = Bloccato
+shop.empty.locked_below = Niente da acquistare al momento. Guarda cosa è bloccato qui sotto.
+shop.badge.also_needs = E {0, number} in più
+shop.filter.tag = Solo {0}
 
 # La tessera di un articolo: la riga del prezzo di un'offerta gratuita, e di un prezzo con più parti di
 # quante ne entrino nella tessera (l'importo della prima parte, poi quante altre parti ha il prezzo intero).

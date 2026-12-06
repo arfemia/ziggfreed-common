@@ -1,0 +1,158 @@
+# The achievement editor (zc-objectives objectives/authoring/): the Achievement Tool's wizard, also opened from the
+# progression admin page and /zigauthor open Achievement.
+# The file name is the key PREFIX: an entry here resolves as ziggfreedcommon.achievementeditor.<key>.
+# The criterion and reward pages share the quest editor's key names, so steps.slot and its neighbours are criteria here.
+
+title = Редактор достижений
+
+# The pages, in order.
+page.achievement = Достижение
+page.listing = Категория и очки
+page.criteria = Критерии
+page.targets = Сведения о критерии
+page.title = Титул
+page.rewards = Награды
+page.params = Сведения о награде
+
+# Achievement
+field.edit = Открыть созданное здесь
+hint.edit = Выберите достижение, созданное на этом сервере, чтобы изменить его. Оставьте оба списка пустыми, чтобы создать новое.
+field.edit_shipped = Открыть поставляемое паком
+hint.edit_shipped = Сохранение такого достижения создаёт собственную копию сервера, которая заменяет копию пака.
+note.achievement = Назовите достижение и скажите, для чего оно. Игроки читают эти слова, а из названия получается id достижения, который после первого сохранения больше не меняется.
+field.title = Название
+field.flavor = Описание
+hint.flavor = Что игроки читают под названием. Можно оставить пустым.
+
+# Category and points
+note.listing = Выберите, где оно значится в книге, или создайте для него новую категорию.
+field.category = Категория
+hint.category = Выберите существующую или создайте новую ниже.
+header.new_category = Новая категория
+field.new_category = Создать новую категорию
+field.category_name = Её название
+hint.category_name = Что игроки видят на вкладке категории.
+header.worth = Группа и очки
+field.subcategory = Группа внутри категории
+hint.subcategory = Слово, чтобы сгруппировать его с другими в своей категории. Можно оставить пустым.
+field.points = Очки
+hint.points = Сколько оно добавляет к очкам достижений игрока.
+note.enabled = Выключите, чтобы игроки перестали его зарабатывать. Те, кто уже заработал, сохраняют его.
+field.enabled = В обороте
+
+# Criteria
+note.steps = Выберите, чего требует каждый критерий и сколько. Игроку нужны все. Оставьте один пустым, чтобы пропустить его. Цель каждого вы выберете на следующей странице.
+# {0} is the criterion's number.
+steps.slot = Критерий {0, number}
+field.step_kind = Что считается
+field.step_amount = Сколько
+
+# Criterion details. In targets.slot, {1} is the criterion's kind.
+note.targets = Выберите, что считает каждый критерий. Название вроде Skeleton считает все виды скелетов. «Совпадение» решает, как сравнивается название, а строка - это то, что читают игроки.
+targets.slot = Критерий {0, number}: {1}
+field.target = Цель для критерия {0, number}
+hint.target = Оставьте пустым, чтобы считать что угодно.
+hint.target_place = Выберите, кого или что называет этот критерий.
+hint.target_spot = Выберите блок в мире, чтобы отметить место.
+field.match = Совпадение
+field.line = Строка для игроков
+note.targets_none = Сначала добавьте критерий на последней странице.
+
+# Title
+note.title = Титул выдаётся в тот момент, когда игрок зарабатывает достижение. Выберите существующий, создайте новый или оставьте оба пустыми, если титула нет.
+field.title_pick = Существующий титул
+hint.title_pick = Оставьте пустым, чтобы создать новый ниже или обойтись без титула.
+header.new_title = Новый титул
+field.new_title = Создать новый титул
+field.title_name = Его название
+hint.title_name = Например, Каменщик. Игроки могут показывать его рядом с именем.
+field.title_flavor = Как он зарабатывается
+hint.title_flavor = Что о нём говорит список титулов. Можно оставить пустым.
+field.title_place = Где он стоит
+hint.title_place = AFTER читается как Алекс Каменщик, COMMA - как Алекс, Каменщик, а BEFORE - как Каменщик Алекс.
+
+# Rewards
+note.rewards = Выберите до трёх наград. Игроки забирают каждую награду в своей книге. Каждую награду вы заполните на следующей странице.
+rewards.slot = Награда {0, number}
+field.reward_kind = Награда
+
+# Reward details. In params.slot, {1} is the reward's kind; in field.param, {0} is the setting's name.
+params.slot = Награда {0, number}: {1}
+field.param = {0}
+field.param_required = {0} (нужно)
+field.params_free = Настройки
+hint.params_free = У этой награды нет списка настроек, поэтому запишите их как Name=Value через запятую.
+note.params_none = В этой награде нечего заполнять.
+note.params_empty = Сначала выберите награду на последней странице.
+
+# Putting a pack's achievement back, shown only on this server's copy of one.
+header.restore = Версия пака
+note.restore = Копия этого сервера заменяет достижение, которое поставляет пак. Включите это и сохраните, чтобы убрать копию и снова использовать версию пака. Игроки сохраняют заработанное.
+field.restore = Вернуть версию пака
+
+# Opening a saved achievement. {0} is the achievement's id.
+load.missing = Достижения {0} здесь больше нет.
+load.unreadable = {0} не удалось прочитать, поэтому оно не открыто. Причина в журнале сервера.
+load.inherits = {0} построено на другом достижении, поэтому откройте его в редакторе ресурсов.
+load.yearly = {0} возвращается каждый год, поэтому откройте его в редакторе ресурсов.
+load.capstone = {0} зарабатывается получением других достижений, поэтому откройте его в редакторе ресурсов.
+load.stencil = {0} создаётся по одному на каждый навык, поэтому откройте его в редакторе ресурсов.
+load.nested = {0} берёт часть своего id из своей папки, поэтому откройте его в редакторе ресурсов.
+
+# The preview.
+preview.untitled = Новое достижение
+preview.new = Id берётся из названия при сохранении.
+preview.editing = Правка: {0}.
+preview.saved_as = Сохранено как {0}.
+preview.shipped = Это достижение поставляет пак. Сохранение создаёт собственную копию сервера, которая заменяет его и перестаёт следовать обновлениям пака.
+preview.server_copy = Это собственная копия сервера достижения, которое поставляет пак.
+preview.restore = Сохранение убирает эту копию и возвращает версию пака.
+preview.category = В категории {0}.
+preview.category_new = В категории {0}, новой.
+preview.category_new_unnamed = В новой категории, когда вы её назовёте.
+preview.no_category = Категории пока нет.
+preview.subcategory = Сгруппировано в {0}.
+preview.points = Стоит {0, number} {0, plural, one {очко} few {очка} many {очков} other {очка}}.
+preview.out = Выведено из обращения: заработать его нельзя, а те, кто заработал, сохраняют его.
+preview.all = Игрокам нужно всё это:
+# {0} is the criterion's number, {1} its kind, {2} its target, {3} how many.
+preview.step = Критерий {0, number}: {1} {2} ({3, number})
+preview.step_any = Критерий {0, number}: {1}, что угодно ({2, number})
+preview.no_steps = Критериев пока нет.
+# {0} is the title's name.
+preview.title_new = Титул: {0}, новый титул.
+preview.title_new_unnamed = Новый титул, когда вы его назовёте.
+preview.place_after = Показывается после имени игрока, например Алекс {0}.
+preview.place_comma = Показывается после имени игрока и запятой, например Алекс, {0}.
+preview.place_before = Показывается перед именем игрока, например {0} Алекс.
+preview.title = Титул: {0}.
+preview.no_title = Без титула.
+preview.title_lands = Титул выдаётся в тот момент, когда достижение заработано.
+# {0} is the reward's number, {1} its kind, {2} its settings.
+preview.reward = Награда {0, number}: {1} ({2})
+preview.reward_bare = Награда {0, number}: {1}
+preview.no_rewards = Наград пока нет.
+preview.claim = Награды забирают в книге.
+preview.earned_rewards = Игроки, уже заработавшие его, могут забрать любую добавленную вами награду.
+preview.earned_title = Если вы измените титул, игроки, уже заработавшие достижение, получат новый при следующем входе.
+preview.earned_kind = Если вы измените, что считает критерий, он начнётся заново у игроков, которые ещё над ним работают.
+# {0} is a reward's kind and {1} what it pays; in param_doc, {0} is a setting and {1} what it means.
+preview.kind_doc = {0}: {1}
+preview.param_doc = {0}: {1}
+
+# Why Next or Save refused.
+check.title = Дайте достижению название.
+check.backslash = В словах не может быть обратной косой черты.
+check.category = Выберите категорию или создайте новую.
+check.category_name = Назовите новую категорию.
+check.points = Очки должны быть целым числом.
+check.amount = Критерию {0, number} нужно число 1 или больше.
+check.steps = Добавьте хотя бы один критерий.
+check.target_spot = Критерию {0, number} нужно место. Выберите блок в мире.
+check.target_place = Критерию {0, number} нужна цель.
+check.title_both = Выберите существующий титул или создайте новый, но не оба сразу.
+check.title_name = Назовите новый титул.
+check.title_words = В словах титула не может быть обратной косой черты или фигурных скобок.
+check.params_free = Настройки награды {0, number} нужно записать как Name=Value через запятую.
+check.param_required = Награде {0, number} нужно: {1}.
+check.param_number = Настройка {1} награды {0, number} должна быть числом.

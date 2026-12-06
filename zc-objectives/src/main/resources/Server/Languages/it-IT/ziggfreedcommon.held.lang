@@ -1,0 +1,5 @@
+form.title = Sblocchi Mantenuti
+form.desc = Ricette, tocchi di stile e titoli che i giocatori possiedono finché mantengono un talento, una missione o una lezione di un istruttore.
+form.note = Un giocatore possiede ciò che questo dà finché soddisfa ciò che chiede, e lo perde quando non è più così, a meno che qualcos'altro qui non lo dia ugualmente.
+form.on = In uso
+form.on.hint = Disattivo: nessuno possiede ciò che questo dà, e un giocatore che lo possedeva solo tramite questo lo perde.

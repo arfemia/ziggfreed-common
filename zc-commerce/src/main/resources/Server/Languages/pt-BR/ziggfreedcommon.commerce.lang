@@ -17,6 +17,13 @@ shop.empty.closed = Esta loja está fechada.
 shop.empty.nothing = Não há nada à venda aqui agora.
 shop.empty.filtered = Nenhuma oferta corresponde a esses filtros.
 shop.offer.untitled = Oferta sem nome
+shop.locked.head = Bloqueado
+shop.count.locked = {0, number} bloqueadas
+shop.filter.buyable = Pode comprar agora
+shop.filter.locked = Bloqueado
+shop.empty.locked_below = Nada para comprar agora. Veja o que está bloqueado abaixo.
+shop.badge.also_needs = E mais {0, number}
+shop.filter.tag = Só {0}
 shop.tile.free = Grátis
 shop.tile.cost_more = {0, number} +{1, number} a mais
 

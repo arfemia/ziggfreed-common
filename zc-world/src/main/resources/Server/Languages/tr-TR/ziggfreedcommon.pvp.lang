@@ -1,0 +1,61 @@
+# What everyone in the world reads about a bounty (the world's PvP rules, Bounty.Announce): {0} and {1} are player
+# names, the last number the kills in a row the bounty stands on.
+bounty.raised = {0}, üst üste {1, number} {1, plural, other {öldürmeden}} sonra kellesine ödül konuldu
+bounty.grew = {0} kişisinin kelle ödülü büyüyor: üst üste {1, number} {1, plural, other {öldürme}}
+bounty.ended = {0}, {1} kişisinin {2, number} {2, plural, other {öldürmelik}} kelle ödülünü bitirdi
+bounty.lost = {0} kişisinin {1, number} {1, plural, other {öldürmelik}} kelle ödülü gitti
+bounty.fled = {0} dövüşün ortasında ayrıldı ve {1, number} {1, plural, other {öldürmelik}} kelle ödülü gitti
+
+# A quest step or achievement criterion of the three PvP kinds: {0} is how many, {1} the target (Player).
+objective.player_kill = {0} oyuncuyu yen
+objective.player_kill.any = {0} oyuncuyu yen
+objective.player_assist = {0} oyuncuyu yenmeye yardım et
+objective.player_assist.any = {0} oyuncuyu yenmeye yardım et
+objective.player_bounty = {0} kelle ödülü bitir
+objective.player_bounty.any = {0} kelle ödülü bitir
+
+# The PvP readings for requirement lines (Factors/Pvp_Streak.json, Factors/Pvp_Bounty.json).
+factor.pvp_streak = ölmeden üst üste öldürmeler
+factor.pvp_bounty = başına konan bir ödül
+
+# The PvP statistics on the Records board (Stats/Pvp_*.json).
+stat.kills = Yenilen Oyuncular
+stat.assists = Oyuncu Asistleri
+stat.deaths = Oyunculara Yenilgiler
+stat.best_streak = En İyi Öldürme Serisi
+stat.bounties = Biten Kelle Ödülleri
+
+# The PvP Rules screen on /zigadmin (OwnerForms/Pvp_Rules.json).
+form.rules.title = PvP Kuralları
+form.rules.desc = Oyuncular arası öldürmelerin her dünyada nasıl sayıldığı: yardımlar, hiçbir şey ödemeyenler ve kelle ödülleri.
+form.rules.note = Oyuncuların birbirine zarar verip veremediği dünyanın kendi PvP anahtarıdır, /world config pvp. Bu kurallar aralarındaki bir öldürmenin neye sayıldığını söyler.
+form.rules.on = Kural kullanımda
+form.rules.on.hint = Kapalıyken kural durur ve hiçbir yerde uygulanmaz.
+form.rules.enabled = Öldürmeler burada sayılır
+form.rules.enabled.hint = Kapalı: bu dünyalarda oyuncular arası bir öldürme hiçbir şeye sayılmaz: öldürme yok, yardım yok, seri yok, kelle ödülü yok.
+form.rules.heading.credit = Öldürmeler ve asistler
+form.rules.assist = Asist süresi (saniye)
+form.rules.assist.hint = Bir oyuncu ölmeden bu kadar önce ona zarar veren herkes, verdiği hasarın oranında öldürmeyi bir yardım olarak paylaşır.
+form.rules.environment = Düşme ve lav sayımı (saniye)
+form.rules.environment.hint = Bir oyuncunun vuruşundan bu kadar kısa süre sonra düşme, lav ya da boğulmayla gelen bir ölüm, o oyuncunun öldürmesi sayılır. 0 hiç saymaz.
+form.rules.idle = Boştaki kurban (saniye)
+form.rules.idle.hint = Bu kadar süredir kımıldamamış, etrafına bakmamış ya da bir şey kullanmamış bir oyuncuyu öldürmek hiçbir şeye sayılmaz. 0 kimseye boşta demez.
+form.rules.fresh = Yeni dönen (saniye)
+form.rules.fresh.hint = Bir oyuncuyu ölümden döndükten bu kadar kısa süre sonra öldürmek hiçbir şeye sayılmaz, böylece bir doğuş noktası pusuya yatılamaz.
+form.rules.repeat.steps = Aynı oyuncu yine
+form.rules.repeat.steps.hint = Aşağıdaki pencerede aynı oyuncunun her öldürmesinin neye sayıldığı, sırayla: 1, 0 ilkini tam sayar, sonrasını hiç saymaz; 1, 0.5, 0 ikincisini yarım sayar. Her öldüren ve yardım eden için kendi başına sayılır.
+form.rules.repeat.window = Aynı oyuncu penceresi
+form.rules.repeat.window.hint = Aynı oyuncunun bir öldürmesinin ne kadar hatırlandığı: 60m ya da 2h gibi bir süre, ya da Daily veya Weekly.
+form.rules.heading.bounty = Kelle ödülleri
+form.rules.bounty.on = Kelle ödülleri
+form.rules.bounty.on.hint = Kapalı: bu dünyalarda hiçbir seri kimseye kelle ödülü koymaz.
+form.rules.bounty.at = Şundan sonra kelle ödülü (öldürme)
+form.rules.bounty.at.hint = Ölmeden üst üste kaç sayılan öldürmenin bir oyuncuya kelle ödülü koyduğu.
+form.rules.bounty.per = Öldürme başına kelle ödülü değeri (%)
+form.rules.bounty.per.hint = Bir kelle ödülünü bitirmek, serideki her öldürme için düşen oyuncunun canının bu payı kadar değer taşır.
+form.rules.bounty.max = Sayılan en çok öldürme
+form.rules.bounty.max.hint = Kelle ödülünün değerinin saydığı en fazla seri öldürmesi.
+form.rules.bounty.logout = Dövüşün ortasında çıkış (saniye)
+form.rules.bounty.logout.hint = Başka bir oyuncunun vuruşundan bu kadar kısa süre sonra sunucudan ayrılmak seriyi ve kelle ödülünü bitirir ve kimseye ödeme yapmaz. 0 hiç bitirmez.
+form.rules.bounty.announce = Herkese duyur
+form.rules.bounty.announce.hint = Açık: bir kelle ödülü konduğunda, büyüdüğünde ve bittiğinde dünyadaki herkes bir satır okur.

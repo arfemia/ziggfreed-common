@@ -1,0 +1,142 @@
+# The quest editor (zc-objectives objectives/authoring/): the Quest Tool's wizard, also opened from the progression
+# admin page and /zigauthor open Quest.
+# The file name is the key PREFIX: an entry here resolves as ziggfreedcommon.questeditor.<key>.
+
+title = Éditeur de quêtes
+
+# The pages, in order.
+page.quest = Quête
+page.giver = Donneur
+page.steps = Étapes
+page.targets = Détails de l'étape
+page.rewards = Récompenses
+page.params = Détails de la récompense
+page.rules = Conditions et répétition
+
+# Quest
+field.edit = Ouvrir une quête enregistrée
+hint.edit = Choisissez l'une des quêtes créées ici pour la modifier. Laissez vide pour en créer une nouvelle.
+note.quest = Nommez la quête et dites de quoi elle parle. Les joueurs lisent ces mots, et le nom donne aussi l'id de la quête, qui ne change plus après le premier enregistrement.
+field.title = Nom
+field.flavor = Description
+hint.flavor = Ce que le donneur en dit. Vous pouvez laisser vide.
+
+# Giver
+note.giver = Choisissez le personnage qui propose cette quête, ou cliquez sur l'un d'eux dans le monde. Laissez vide et les joueurs la prennent dans leur livre de quêtes.
+field.giver = Personnage
+hint.giver = Appuyer sur F ouvre les quêtes d'un personnage seulement si son rôle est donneur de quêtes.
+field.return = Récupérer la récompense auprès du donneur
+header.new_giver = Un nouveau donneur de quête
+note.new_giver = Activez ceci pour placer un nouveau donneur de quêtes pour cette quête à l'enregistrement. Nommez-le : il se tient sur le bloc choisi, ou là où vous êtes.
+field.new_giver = Placer un nouveau donneur
+field.giver_name = Son nom
+hint.giver_name = Ce que les joueurs voient au-dessus de sa tête.
+field.giver_spot = Où il se tient
+hint.giver_spot = Choisissez un bloc dans le monde. Laissez vide pour utiliser l'endroit où vous vous tenez à l'enregistrement.
+
+# Steps
+note.steps = Choisissez ce que demande chaque étape et en quelle quantité. Laissez une étape vide pour l'ignorer. Vous choisirez la cible de chaque étape sur la page suivante.
+# {0} is the step's number.
+steps.slot = Étape {0, number}
+field.step_kind = Ce qui compte
+field.step_amount = Combien
+header.flow = Comment les étapes s'enchaînent
+field.sequential = Une étape à la fois, dans l'ordre
+field.auto_track = La suivre dès qu'elle est prise
+
+# Step details. In targets.slot, {1} is the step's kind.
+note.targets = Choisissez ce que compte chaque étape. Un nom comme Skeleton compte tous les genres de squelettes. Correspondance décide comment le nom est comparé, et la ligne est ce que les joueurs lisent pour l'étape.
+targets.slot = Étape {0, number} : {1}
+field.target = Cible de l'étape {0, number}
+hint.target = Laissez vide pour tout compter.
+hint.target_place = Choisissez qui ou quel lieu cette étape nomme.
+hint.target_spot = Choisissez un bloc dans le monde pour marquer l'endroit.
+field.match = Correspondance
+field.line = Ligne lue par les joueurs
+note.targets_none = Ajoutez d'abord une étape sur la dernière page.
+
+# Rewards
+note.rewards = Choisissez jusqu'à trois récompenses. Chaque récompense attend que le joueur la récupère. Vous remplirez chaque récompense sur la page suivante.
+rewards.slot = Récompense {0, number}
+field.reward_kind = Récompense
+
+# Reward details. In params.slot, {1} is the reward's kind; in field.param, {0} is the setting's name.
+params.slot = Récompense {0, number} : {1}
+field.param = {0}
+field.param_required = {0} (requis)
+field.params_free = Réglages
+hint.params_free = Cette récompense ne liste aucun réglage : écrivez-les sous la forme Nom=Valeur, séparés par des virgules.
+note.params_none = Cette récompense n'a rien à remplir.
+note.params_empty = Choisissez d'abord une récompense sur la dernière page.
+
+# Requirements and repeat
+header.requires = Conditions
+note.requires_kept = Cette quête demande plus que ce que cette page montre, ses conditions restent donc telles quelles. Modifiez-les dans l'éditeur d'assets.
+field.req_quest = Finir d'abord cette quête
+field.req_permission = Permission requise
+field.req_factor = Demande aussi
+field.req_param = Lequel
+field.req_min = Au moins
+header.repeat = Répétition
+field.repeat = Peut être refaite
+field.repeat_hours = Heures d'attente
+hint.repeat_hours = Délai avant qu'on puisse la reprendre. Laissez vide pour aucune attente.
+field.repeat_reset = Réinitialisation
+field.repeat_max = Nombre maximal de fois que chaque joueur peut la finir
+hint.repeat_max = Laissez vide pour aucune limite.
+
+# Opening a saved quest. {0} is the quest's id.
+load.missing = Il n'y a plus ici de quête enregistrée nommée {0}.
+load.unreadable = {0} n'a pas pu être lue, elle n'a donc pas été ouverte. Le journal du serveur en donne la raison.
+load.inherits = {0} repose sur une autre quête : ouvrez-la plutôt dans l'éditeur d'assets.
+
+# The preview.
+preview.untitled = Une nouvelle quête
+preview.new = Elle reçoit son id de son nom à l'enregistrement.
+preview.editing = Modification de {0}.
+preview.saved_as = Enregistrée sous {0}.
+preview.giver_new = Donnée par {0}, un nouveau donneur de quêtes.
+preview.giver_new_unnamed = Donnée par un nouveau donneur de quêtes, une fois nommé.
+preview.giver = Donnée par {0}.
+preview.giver_unplaced = Aucun personnage placé ne s'appelle encore {0}.
+preview.book = Prise dans le livre de quêtes.
+preview.return = La récompense est récupérée auprès du donneur.
+# {0} is the step's number, {1} its kind, {2} its target, {3} how many.
+preview.step = Étape {0, number} : {1} {2} ({3, number})
+preview.step_any = Étape {0, number} : {1}, n'importe quoi ({2, number})
+preview.no_steps = Aucune étape pour l'instant.
+# {0} is the reward's number, {1} its kind, {2} its settings.
+preview.reward = Récompense {0, number} : {1} ({2})
+preview.reward_bare = Récompense {0, number} : {1}
+preview.no_rewards = Aucune récompense pour l'instant.
+preview.claim = Les récompenses attendent que le joueur les récupère.
+preview.requires_kept = Les conditions restent telles quelles.
+preview.req_quest = Demande d'avoir fini {0} d'abord.
+preview.req_permission = Demande la permission {0}.
+# {0} is the factor, {1} which one, {2} the least it must read.
+preview.req_factor = Demande {0} {1} d'au moins {2}.
+preview.req_none = N'importe qui peut la prendre.
+preview.once = À faire une fois.
+preview.repeat = Peut être refaite.
+preview.repeat_wait = Attendre {0, number} {0, plural, one {heure} other {heures}} entre deux essais.
+preview.repeat_period = Remise à zéro du calendrier : {0}.
+preview.repeat_max = Au plus {0, number} {0, plural, one {fois} other {fois}} par joueur.
+# {0} is a reward's kind and {1} what it pays; in param_doc, {0} is a setting and {1} what it means.
+preview.kind_doc = {0} : {1}
+preview.param_doc = {0} : {1}
+
+# Why Next or Save refused.
+check.title = Donnez un nom à la quête.
+check.backslash = Les mots ne peuvent pas contenir de barre oblique inverse.
+check.giver_name = Nommez le nouveau donneur de quêtes.
+check.giver_spot = Choisissez l'emplacement du donneur dans le monde, ou laissez vide.
+check.amount = L'étape {0, number} demande un compte de 1 ou plus.
+check.steps = Ajoutez au moins une étape.
+check.target_spot = L'étape {0, number} demande un emplacement. Choisissez un bloc dans le monde.
+check.target_place = L'étape {0, number} demande une cible.
+check.params_free = Les réglages de la récompense {0, number} doivent s'écrire Nom=Valeur, séparés par des virgules.
+check.param_required = La récompense {0, number} demande {1}.
+check.param_number = Le champ {1} de la récompense {0, number} doit être un nombre.
+check.req_min = Au moins demande un nombre.
+check.repeat_hours = Heures d'attente doit être un nombre entier.
+check.repeat_max = Nombre maximal de fois doit être un nombre entier.

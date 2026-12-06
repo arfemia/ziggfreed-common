@@ -1,0 +1,142 @@
+# The quest editor (zc-objectives objectives/authoring/): the Quest Tool's wizard, also opened from the progression
+# admin page and /zigauthor open Quest.
+# The file name is the key PREFIX: an entry here resolves as ziggfreedcommon.questeditor.<key>.
+
+title = Редактор квестов
+
+# The pages, in order.
+page.quest = Квест
+page.giver = Квестодатель
+page.steps = Шаги
+page.targets = Сведения о шаге
+page.rewards = Награды
+page.params = Сведения о награде
+page.rules = Требования и повтор
+
+# Quest
+field.edit = Открыть сохранённый квест
+hint.edit = Выберите один из созданных здесь квестов, чтобы изменить его. Оставьте пустым, чтобы создать новый.
+note.quest = Назовите квест и скажите, о чём он. Игроки читают эти слова, а из названия получается и id квеста, который после первого сохранения не меняется.
+field.title = Название
+field.flavor = Описание
+hint.flavor = Что говорит о нём тот, кто его даёт. Можно оставить пустым.
+
+# Giver
+note.giver = Выберите персонажа, который предлагает этот квест, или щёлкните по одному в мире. Оставьте пустым, и игроки возьмут его из своей книги квестов.
+field.giver = Персонаж
+hint.giver = Нажатие F открывает квесты персонажа, только если его роль - выдавать квесты.
+field.return = Забирать награду у того, кто дал квест
+header.new_giver = Новый квестодатель
+note.new_giver = Включите, чтобы при сохранении поставить для этого квеста нового выдающего квесты. Назовите его, и он встанет на выбранный вами блок или там, где стоите вы.
+field.new_giver = Поставить нового квестодателя
+field.giver_name = Его имя
+hint.giver_name = Что игроки видят над его головой.
+field.giver_spot = Где он стоит
+hint.giver_spot = Выберите блок в мире. Оставьте пустым, чтобы использовать место, где вы стоите при сохранении.
+
+# Steps
+note.steps = Выберите, чего требует каждый шаг и сколько. Оставьте шаг пустым, чтобы пропустить его. Цель каждого шага вы выберете на следующей странице.
+# {0} is the step's number.
+steps.slot = Шаг {0, number}
+field.step_kind = Что считается
+field.step_amount = Сколько
+header.flow = Как идут шаги
+field.sequential = По одному шагу, по порядку
+field.auto_track = Отслеживать, когда квест взят
+
+# Step details. In targets.slot, {1} is the step's kind.
+note.targets = Выберите, что считает каждый шаг. Имя вроде Skeleton считает все виды скелетов. «Совпадение» решает, как сравнивается имя, а строка - это то, что игроки читают для шага.
+targets.slot = Шаг {0, number}: {1}
+field.target = Цель шага {0, number}
+hint.target = Оставьте пустым, чтобы считать что угодно.
+hint.target_place = Выберите, кого или что называет этот шаг.
+hint.target_spot = Выберите блок в мире, чтобы отметить место.
+field.match = Совпадение
+field.line = Строка для игроков
+note.targets_none = Сначала добавьте шаг на прошлой странице.
+
+# Rewards
+note.rewards = Выберите до трёх наград. Каждая награда ждёт, пока игрок её заберёт. Каждую награду вы заполните на следующей странице.
+rewards.slot = Награда {0, number}
+field.reward_kind = Награда
+
+# Reward details. In params.slot, {1} is the reward's kind; in field.param, {0} is the setting's name.
+params.slot = Награда {0, number}: {1}
+field.param = {0}
+field.param_required = {0} (обязательно)
+field.params_free = Настройки
+hint.params_free = У этой награды нет списка настроек, поэтому пишите их как Имя=Значение, через запятую.
+note.params_none = В этой награде нечего заполнять.
+note.params_empty = Сначала выберите награду на прошлой странице.
+
+# Requirements and repeat
+header.requires = Требования
+note.requires_kept = Этот квест требует больше, чем показывает эта страница, поэтому его требования остаются как есть. Измените их в редакторе ресурсов.
+field.req_quest = Сначала завершить этот квест
+field.req_permission = Нужно разрешение
+field.req_factor = Ещё нужно
+field.req_param = Какое именно
+field.req_min = Не меньше
+header.repeat = Повтор
+field.repeat = Можно пройти снова
+field.repeat_hours = Часов ожидания
+hint.repeat_hours = Как долго ждать, прежде чем его можно взять снова. Оставьте пустым, чтобы не ждать.
+field.repeat_reset = Сбрасывается
+field.repeat_max = Сколько раз каждый игрок может его закончить
+hint.repeat_max = Оставьте пустым, чтобы не ограничивать.
+
+# Opening a saved quest. {0} is the quest's id.
+load.missing = Сохранённого квеста «{0}» здесь больше нет.
+load.unreadable = {0} не удалось прочитать, поэтому он не открыт. Причина в журнале сервера.
+load.inherits = {0} построен на другом квесте, поэтому откройте его в редакторе ресурсов.
+
+# The preview.
+preview.untitled = Новый квест
+preview.new = Он получит id из своего названия при сохранении.
+preview.editing = Правка: {0}.
+preview.saved_as = Сохранено как {0}.
+preview.giver_new = Выдаёт {0}, новый выдающий квесты.
+preview.giver_new_unnamed = Выдаёт новый выдающий квесты, когда вы его назовёте.
+preview.giver = Выдаёт {0}.
+preview.giver_unplaced = Размещённого персонажа по имени {0} пока нет.
+preview.book = Берётся из книги квестов.
+preview.return = Награду забирают у того, кто дал квест.
+# {0} is the step's number, {1} its kind, {2} its target, {3} how many.
+preview.step = Шаг {0, number}: {1} {2} ({3, number})
+preview.step_any = Шаг {0, number}: {1}, что угодно ({2, number})
+preview.no_steps = Шагов пока нет.
+# {0} is the reward's number, {1} its kind, {2} its settings.
+preview.reward = Награда {0, number}: {1} ({2})
+preview.reward_bare = Награда {0, number}: {1}
+preview.no_rewards = Наград пока нет.
+preview.claim = Награды ждут, пока игрок их заберёт.
+preview.requires_kept = Требования остаются как есть.
+preview.req_quest = Сначала нужно закончить {0}.
+preview.req_permission = Нужно разрешение {0}.
+# {0} is the factor, {1} which one, {2} the least it must read.
+preview.req_factor = Нужно {0} {1} не меньше {2}.
+preview.req_none = Взять может любой.
+preview.once = Выполняется один раз.
+preview.repeat = Можно выполнить снова.
+preview.repeat_wait = Ждать {0, number} {0, plural, one {час} few {часа} many {часов} other {часа}} между заходами.
+preview.repeat_period = Календарный сброс: {0}.
+preview.repeat_max = Не больше {0, number} {0, plural, one {раза} few {раз} many {раз} other {раза}} на игрока.
+# {0} is a reward's kind and {1} what it pays; in param_doc, {0} is a setting and {1} what it means.
+preview.kind_doc = {0}: {1}
+preview.param_doc = {0}: {1}
+
+# Why Next or Save refused.
+check.title = Дайте квесту название.
+check.backslash = В словах не может быть обратной косой черты.
+check.giver_name = Назовите нового выдающего квесты.
+check.giver_spot = Выберите место выдающего квесты в мире или оставьте пустым.
+check.amount = Шагу {0, number} нужен счёт 1 или больше.
+check.steps = Добавьте хотя бы один шаг.
+check.target_spot = Шагу {0, number} нужно место. Выберите блок в мире.
+check.target_place = Шагу {0, number} нужна цель.
+check.params_free = Настройки награды {0, number} должны читаться как Имя=Значение, через запятую.
+check.param_required = Награде {0, number} нужно {1}.
+check.param_number = {1} в награде {0, number} должно быть числом.
+check.req_min = Для «Не меньше» нужно число.
+check.repeat_hours = Часы ожидания должны быть целым числом.
+check.repeat_max = «Сколько раз» должно быть целым числом.

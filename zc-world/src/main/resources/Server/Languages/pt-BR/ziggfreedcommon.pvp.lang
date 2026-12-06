@@ -1,0 +1,61 @@
+# What everyone in the world reads about a bounty (the world's PvP rules, Bounty.Announce): {0} and {1} are player
+# names, the last number the kills in a row the bounty stands on.
+bounty.raised = {0} tem a cabeça a prêmio após {1, number} {1, plural, one {abate} other {abates}} seguidos
+bounty.grew = O prêmio pela cabeça de {0} cresce: {1, number} {1, plural, one {abate} other {abates}} seguidos
+bounty.ended = {0} encerrou o prêmio de {1} de {2, number} {2, plural, one {abate} other {abates}}
+bounty.lost = O prêmio de {0} de {1, number} {1, plural, one {abate} other {abates}} acabou
+bounty.fled = {0} saiu no meio da luta, e o prêmio de {1, number} {1, plural, one {abate} other {abates}} sobre ele acabou
+
+# A quest step or achievement criterion of the three PvP kinds: {0} is how many, {1} the target (Player).
+objective.player_kill = Derrote {0} jogadores
+objective.player_kill.any = Derrote {0} jogadores
+objective.player_assist = Ajude a derrotar {0} jogadores
+objective.player_assist.any = Ajude a derrotar {0} jogadores
+objective.player_bounty = Encerre {0} prêmios por cabeça
+objective.player_bounty.any = Encerre {0} prêmios por cabeça
+
+# The PvP readings for requirement lines (Factors/Pvp_Streak.json, Factors/Pvp_Bounty.json).
+factor.pvp_streak = abates seguidos sem morrer
+factor.pvp_bounty = um prêmio pela sua cabeça
+
+# The PvP statistics on the Records board (Stats/Pvp_*.json).
+stat.kills = Jogadores Derrotados
+stat.assists = Assistências em Jogadores
+stat.deaths = Derrotas para Jogadores
+stat.best_streak = Melhor Sequência de Abates
+stat.bounties = Recompensas Encerradas
+
+# The PvP Rules screen on /zigadmin (OwnerForms/Pvp_Rules.json).
+form.rules.title = Regras de PvP
+form.rules.desc = Como os abates entre jogadores são creditados em cada mundo: assistências, o que não paga nada e prêmios por cabeça.
+form.rules.note = Se jogadores podem se ferir é decidido pelo interruptor de PvP do próprio mundo, /world config pvp. Estas regras dizem quanto vale um abate entre eles.
+form.rules.on = Regra em uso
+form.rules.on.hint = Desligado, mantém a regra e não a aplica em lugar nenhum.
+form.rules.enabled = Abates creditados aqui
+form.rules.enabled.hint = Desligado: um abate entre jogadores não vale nada nestes mundos: sem abate, sem assistência, sem sequência, sem prêmio.
+form.rules.heading.credit = Abates e assistências
+form.rules.assist = Tempo de assistência (segundos)
+form.rules.assist.hint = Todos que feriram um jogador até este tempo antes de ele morrer dividem o abate como assistência, conforme o quanto de dano causaram.
+form.rules.environment = Crédito de queda e lava (segundos)
+form.rules.environment.hint = Uma morte por queda, lava ou afogamento até este tempo depois do golpe de um jogador conta como abate desse jogador. 0 nunca conta uma.
+form.rules.idle = Vítima inativa (segundos)
+form.rules.idle.hint = Abater um jogador que não se moveu, não olhou em volta nem usou nada por este tempo não vale nada. 0 nunca considera ninguém parado.
+form.rules.fresh = Acabou de voltar (segundos)
+form.rules.fresh.hint = Abater um jogador até este tempo depois de ele voltar da morte não vale nada, para que um ponto de renascimento não possa ser vigiado.
+form.rules.repeat.steps = O mesmo jogador de novo
+form.rules.repeat.steps.hint = O que cada abate do mesmo jogador vale na janela abaixo, em ordem: 1, 0 conta o primeiro por inteiro e nada depois; 1, 0.5, 0 conta o segundo pela metade. Contado para cada abatedor e ajudante em separado.
+form.rules.repeat.window = Janela do mesmo jogador
+form.rules.repeat.window.hint = Por quanto tempo um abate do mesmo jogador é lembrado: um intervalo como 60m ou 2h, ou Daily ou Weekly.
+form.rules.heading.bounty = Prêmios por cabeça
+form.rules.bounty.on = Prêmios por cabeça
+form.rules.bounty.on.hint = Desligado: nenhuma sequência põe a cabeça de ninguém a prêmio nestes mundos.
+form.rules.bounty.at = Prêmio após (abates)
+form.rules.bounty.at.hint = Quantos abates contados seguidos, sem morrer, põem a cabeça de um jogador a prêmio.
+form.rules.bounty.per = Valor do prêmio por abate (%)
+form.rules.bounty.per.hint = Encerrar um prêmio vale esta parte da vida do jogador caído por cada abate da sequência dele.
+form.rules.bounty.max = Máximo de abates contados
+form.rules.bounty.max.hint = O máximo de abates de uma sequência que o valor do prêmio conta.
+form.rules.bounty.logout = Sair no meio da luta (segundos)
+form.rules.bounty.logout.hint = Sair do servidor até este tempo depois do golpe de outro jogador encerra a sequência e o prêmio, e não paga ninguém. 0 nunca encerra um.
+form.rules.bounty.announce = Avisar todos
+form.rules.bounty.announce.hint = Ligado: todos no mundo leem uma linha quando um prêmio surge, cresce e acaba.

@@ -28,7 +28,6 @@ book.toast.abandon_failed = Cette quête ne peut pas être abandonnée.
 
 book.toast.accepted = Quête acceptée.
 book.toast.accept_failed = Cette quête ne peut pas être acceptée pour l'instant.
-book.toast.claimed = Récompenses récupérées.
 book.toast.claim_failed = Rien à récupérer pour l'instant.
 book.toast.turned_in = Remise effectuée.
 book.toast.turn_in_failed = Cela ne peut pas être remis ici.
@@ -74,7 +73,6 @@ book.quests.turn_in_fail = Pas assez de {0} ({1}/{2})
 book.quests.claim_at_site = Cette quête se remet à un endroit précis - récupérez-y la récompense.
 book.toast.tracked = Suivi : {0}
 book.toast.untracked = Suivi retiré : {0}
-book.toast.quest_complete = Quête terminée : {0} !
 book.toast.turn_in = Remis {0}/{1} {2}
 
 # The lifted achievements browser (filter strip, rows, the detail column, the overview).
@@ -111,6 +109,7 @@ book.achievements.stat.next = Prochain palier
 book.achievements.hero.waiting = {0, number} {0, plural, one {récompense} other {récompenses}} en attente
 book.achievements.hero.show = Afficher
 book.achievements.milestone.title = {0, number} points : {1}
+book.achievements.milestone.title_plain = {0, number} points
 book.achievements.milestone.all_collected = Tous les paliers récupérés
 book.achievements.milestone.more_after = {0, number} de plus après celui-ci
 book.achievements.overview.nearly = Presque terminés

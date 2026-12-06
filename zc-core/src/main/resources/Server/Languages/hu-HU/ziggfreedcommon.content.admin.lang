@@ -1,0 +1,32 @@
+# The /zigpack admin command family: help text and its answers.
+# The file name is the key PREFIX: an entry here resolves as ziggfreedcommon.content.admin.<key>.
+# The desc.* keys are what the engine's own help resolves a command through.
+
+desc.family = Kezeld a szerver saját tartalomcsomagját, ahová minden mentődik, ami a játékban készül.
+desc.status = Megmutatja, hol van a szerver tartalomcsomagja, menthető-e bele, és mennyi van benne.
+desc.export = Zipbe csomagolja a szerver tartalomcsomagját és a szövegeit, hogy egy másik szerver betölthesse a mods mappájából.
+desc.found = Megmutatja azokat a helyeket, ahol a megjelenési assetek szerint a megnevezett lények megtalálhatók.
+desc.arg.roles = A lényszerepek azonosítói, vesszővel elválasztva, például Wolf_Black,Wolf_White.
+
+found.places = Helyek ehhez: {0}: {1}
+found.empty = Nincs megnevezett hely a megjelenési assetekben ehhez: {0}.
+found.source = {0}: {1}, innen: {2}, arány {3}
+found.time = Napszak ehhez: {0}: {1}
+found.hours = Órák helyenként ehhez: {0}: {1}
+
+status.pack = Szerver tartalomcsomag {0}: {1}
+status.folder = Mappa: {0}
+status.counts = {0} {0, plural, other {asset fájl}}, {1} {1, plural, other {szöveg}}
+status.watcher.on = Fájlfigyelő: bekapcsolva, a csomag {0} {0, plural, other {mappát}} figyeli
+status.watcher.new = Az induláskor óta készült mappában kézzel módosított fájlok, ha nem játékon belüli szerkesztő módosította őket, a következő induláskor töltődnek be.
+status.watcher.off = Fájlfigyelő: kikapcsolva. A kézzel módosított fájlok a következő újraindításkor töltődnek be.
+
+state.ready = kész
+state.read_only = csak olvasható
+state.disabled = kikapcsolva a szerver konfigurációjában
+state.starting = indul
+state.failed = nem sikerült beállítani, nézd meg a szerver naplóját
+state.unavailable = nem érhető el ezen a szerveren
+
+export.done = Exportálva {0} {0, plural, other {fájl}} és {1} {1, plural, other {szöveg}} ide: {2}. Tedd a zipet egy másik szerver mods mappájába, hogy ott betöltsd.
+export.failed = Az export nem sikerült. {0}

@@ -1,0 +1,51 @@
+# The owner screens for gather shapes and gather rules (on /zigadmin).
+form.shapes.title = Sammelformen
+form.shapes.desc = Einen ganzen Baum fällen, eine Ader abbauen und die anderen Abbauten, die mehr als einen Block nehmen.
+form.shapes.heading.shape = Die Form
+form.shapes.heading.reach = Wie weit sie reicht
+form.shapes.heading.cost = Kosten und Wartezeit
+form.shapes.enabled = An
+form.shapes.enabled.hint = Aus schaltet die Form ab, sodass ein Abbau nur seinen eigenen Block nimmt.
+form.shapes.instant = Erster Block bricht mit einem Schlag
+form.shapes.instant.hint = An lässt den ersten Block mit einem Schlag brechen, bei einem Werkzeug, das ihn überhaupt brechen kann.
+form.shapes.pickup = Blöcke kommen in die Tasche
+form.shapes.pickup.hint = An schickt die weiteren Blöcke direkt in die Tasche des Spielers. Was nicht passt, fällt ihm vor die Füße.
+form.shapes.drops = Weitere Blöcke fallen
+form.shapes.drops.hint = Aus lässt die weiteren Blöcke nichts fallen. An lässt fallen, was ein Abbau von Hand ergäbe.
+form.shapes.count = Meiste Extrablöcke
+form.shapes.count.hint = Die meisten Blöcke, die die Form über den ersten hinaus nimmt. Ein Talentrang kann etwas dazugeben, und es geht nie über 128.
+form.shapes.countweights = Was jedes Talent zu den Extrablöcken beiträgt
+form.shapes.countweights.hint = Eine Zeile für jedes Talent oder andere Ding, das das Paket zu den meisten Extrablöcken beitragen lässt, etwa Track/Talent_Id=2 (jeder Rang dieses Talents gibt 2). Ändere die Zahl nach dem Gleichheitszeichen. Welche Dinge zählen, bestimmt die Datei des Pakets.
+form.shapes.radius = Reichweite nach außen
+form.shapes.radius.hint = Wie viele Blöcke weit eine breite Form in jede Richtung reicht. 1 ist ein 3 mal 3.
+form.shapes.radiusweights = Was jedes Talent zur Reichweite beiträgt
+form.shapes.radiusweights.hint = Eine Zeile für jedes Talent oder andere Ding, das das Paket zur Reichweite beitragen lässt, etwa Track/Talent_Id=1. Ändere die Zahl nach dem Gleichheitszeichen. Welche Dinge zählen, bestimmt die Datei des Pakets.
+form.shapes.above = Schichten darüber
+form.shapes.above.hint = Wie viele Schichten über dem ersten Block die Form reicht.
+form.shapes.below = Schichten darunter
+form.shapes.below.hint = Wie viele Schichten unter dem ersten Block die Form reicht.
+form.shapes.keep = Blöcke, die sie stehen lässt
+form.shapes.keep.hint = Blockfamilien, die die Form übergeht und nie abbaut, durch Kommas getrennt, etwa Grass_Soil. Für welche Spieler sie diese übergeht, bestimmt die Datei des Pakets.
+form.shapes.regrow = Oberste Blöcke, die sie zurücksetzt
+form.shapes.regrow.hint = Blockfamilien, durch Kommas getrennt, etwa Grass_Soil. Wenn die Form eine Säule fällt, deren höchster Block einer von ihnen war, wird die neue Spitze der Säule wieder dieser Block, und ein Grasbüschel oder eine Blume, die darauf stand, fällt auf ihn herab. Für welche Spieler sie das tut, bestimmt die Datei des Pakets.
+form.shapes.wear = Werkzeugverschleiß pro Block
+form.shapes.wear.hint = Wie viel Haltbarkeit jeder weitere Block dem gehaltenen Werkzeug kostet. Weiche Blöcke kosten nichts.
+form.shapes.wearweights = Was jedes Talent zur Werkzeugabnutzung beiträgt
+form.shapes.wearweights.hint = Eine Zeile für jedes Talent oder andere Ding, das das Paket zur Abnutzung pro Block beitragen lässt, etwa Track/Talent_Id=-1 (jeder Rang nimmt 1 weg). Ändere die Zahl nach dem Gleichheitszeichen. Welche Dinge zählen, bestimmt die Datei des Pakets.
+form.shapes.wait = Sekunden zwischen Durchläufen
+form.shapes.wait.hint = Wie lange ein Spieler wartet, bevor die Form wieder laufen kann. 0 heißt keine Wartezeit.
+form.shapes.waitweights = Was jedes Talent zur Wartezeit beiträgt
+form.shapes.waitweights.hint = Eine Zeile für jedes Talent oder andere Ding, das das Paket zu den Sekunden zwischen Läufen beitragen lässt, etwa Track/Talent_Id=-5. Ändere die Zahl nach dem Gleichheitszeichen. Welche Dinge zählen, bestimmt die Datei des Pakets.
+form.rules.title = Sammelregeln
+form.rules.desc = Die Zahlen hinter hohen Bäumen, dem Abbau-Rhythmus und der geformten Platzierung.
+form.rules.heading.tree = Hohe Bäume
+form.rules.heading.rhythm = Abbaurhythmus
+form.rules.heading.shaped = Geformtes Bauen
+form.rules.logs = Stämme für einen hohen Baum
+form.rules.logs.hint = Wie viele Stämme eine Säule haben muss, damit ihr Baum als hoch zählt. Tempo-Boni für hohe Bäume nutzen das.
+form.rules.window = Rhythmusfenster in Sekunden
+form.rules.window.hint = Ein Abbau innerhalb dieser Sekundenzahl nach dem letzten fügt dem Rhythmus einen Schritt hinzu.
+form.rules.steps = Meiste Rhythmusschritte
+form.rules.steps.hint = Die meisten Schritte, die der Rhythmus aufbauen kann.
+form.rules.flow = Flow-Sekunden
+form.rules.flow.hint = Wie lange nach einer Platzierung, die eine gerade Reihe von drei fortsetzt, jede weitere Platzierung noch als geformt zählt.

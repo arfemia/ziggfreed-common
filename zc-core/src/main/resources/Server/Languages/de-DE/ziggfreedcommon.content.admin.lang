@@ -1,0 +1,32 @@
+# The /zigpack admin command family: help text and its answers.
+# The file name is the key PREFIX: an entry here resolves as ziggfreedcommon.content.admin.<key>.
+# The desc.* keys are what the engine's own help resolves a command through.
+
+desc.family = Verwalte das eigene Content-Paket dieses Servers, in dem alles gespeichert wird, was im Spiel entsteht.
+desc.status = Zeige, wo das Server-Content-Paket liegt, ob darin gespeichert werden kann und wie viel es enthält.
+desc.export = Pack das Server-Content-Paket und seinen Text in eine Zip, damit ein anderer Server es aus seinem Mods-Ordner laden kann.
+desc.found = Zeige die Orte, an denen die Spawn-Assets die genannten Kreaturen finden.
+desc.arg.roles = Die Rollen-IDs der Kreaturen, durch Kommas getrennt, etwa Wolf_Black,Wolf_White.
+
+found.places = Orte für {0}: {1}
+found.empty = Kein genannter Ort in den Spawn-Assets für {0}.
+found.source = {0}: {1} aus {2}, Anteil {3}
+found.time = Tageszeit für {0}: {1}
+found.hours = Stunden nach Ort für {0}: {1}
+
+status.pack = Server-Content-Paket {0}: {1}
+status.folder = Ordner: {0}
+status.counts = {0} {0, plural, one {Asset-Datei} other {Asset-Dateien}}, {1} {1, plural, one {Text} other {Texte}}
+status.watcher.on = Dateiwächter: an für {0} {0, plural, one {Ordner} other {Ordner}} des Pakets
+status.watcher.new = Dateien, die von Hand in einem seit dem Start angelegten Ordner geändert werden, außer durch einen Editor im Spiel, laden beim nächsten Start.
+status.watcher.off = Dateiwächter: aus. Von Hand geänderte Dateien laden beim nächsten Neustart.
+
+state.ready = bereit
+state.read_only = schreibgeschützt
+state.disabled = in der Serverkonfiguration ausgeschaltet
+state.starting = startet
+state.failed = konnte nicht eingerichtet werden, siehe Serverlog
+state.unavailable = auf diesem Server nicht verfügbar
+
+export.done = {0} {0, plural, one {Datei} other {Dateien}} und {1} {1, plural, one {Text} other {Texte}} nach {2} exportiert. Leg die Zip in den Mods-Ordner eines anderen Servers, um sie dort zu laden.
+export.failed = Der Export ist fehlgeschlagen. {0}

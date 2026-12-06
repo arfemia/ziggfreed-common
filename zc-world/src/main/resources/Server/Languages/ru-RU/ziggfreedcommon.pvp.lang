@@ -1,0 +1,61 @@
+# What everyone in the world reads about a bounty (the world's PvP rules, Bounty.Announce): {0} and {1} are player
+# names, the last number the kills in a row the bounty stands on.
+bounty.raised = За голову {0} назначена награда после {1, number} {1, plural, one {убийства} few {убийств} many {убийств} other {убийства}} подряд
+bounty.grew = Награда за {0} растёт: {1, number} {1, plural, one {убийство} few {убийства} many {убийств} other {убийства}} подряд
+bounty.ended = {0} закончил награду за {1}: {2, number} {2, plural, one {убийство} few {убийства} many {убийств} other {убийства}}
+bounty.lost = Награда за {0}, {1, number} {1, plural, one {убийство} few {убийства} many {убийств} other {убийства}}, снята
+bounty.fled = {0} ушёл посреди боя, и награда за него, {1, number} {1, plural, one {убийство} few {убийства} many {убийств} other {убийства}}, снята
+
+# A quest step or achievement criterion of the three PvP kinds: {0} is how many, {1} the target (Player).
+objective.player_kill = Победите игроков: {0}
+objective.player_kill.any = Победите игроков: {0}
+objective.player_assist = Помогите победить игроков: {0}
+objective.player_assist.any = Помогите победить игроков: {0}
+objective.player_bounty = Закончите награды за голову: {0}
+objective.player_bounty.any = Закончите награды за голову: {0}
+
+# The PvP readings for requirement lines (Factors/Pvp_Streak.json, Factors/Pvp_Bounty.json).
+factor.pvp_streak = убийств подряд без смерти
+factor.pvp_bounty = награда за вашу голову
+
+# The PvP statistics on the Records board (Stats/Pvp_*.json).
+stat.kills = Побеждено игроков
+stat.assists = Помощь в убийствах игроков
+stat.deaths = Поражений от игроков
+stat.best_streak = Лучшая серия убийств
+stat.bounties = Наград закрыто
+
+# The PvP Rules screen on /zigadmin (OwnerForms/Pvp_Rules.json).
+form.rules.title = Правила PvP
+form.rules.desc = Как засчитываются убийства между игроками в каждом мире: помощь, то, что ничего не платит, и награды за голову.
+form.rules.note = Могут ли игроки вообще ранить друг друга, решает собственный переключатель PvP мира, /world config pvp. Эти правила говорят, что значит убийство между ними.
+form.rules.on = Правило действует
+form.rules.on.hint = Выкл оставляет правило, но нигде его не применяет.
+form.rules.enabled = Убийства здесь засчитываются
+form.rules.enabled.hint = Выкл: убийство между игроками в этих мирах ничего не значит: ни убийства, ни помощи, ни серии, ни награды за голову.
+form.rules.heading.credit = Убийства и помощь
+form.rules.assist = Время помощи (секунды)
+form.rules.assist.hint = Все, кто ранил игрока за столько времени до его смерти, делят убийство как помощь, по доле нанесённого урона.
+form.rules.environment = Зачёт падения и лавы (секунды)
+form.rules.environment.hint = Смерть от падения, лавы или утопления так скоро после удара игрока засчитывается как убийство этого игрока. 0 никогда такого не засчитывает.
+form.rules.idle = Бездействующая жертва (секунды)
+form.rules.idle.hint = Убийство игрока, который столько времени не двигался, не оглядывался и ничем не пользовался, ничего не значит. 0 никого не считает бездействующим.
+form.rules.fresh = Только что вернулся (секунды)
+form.rules.fresh.hint = Убийство игрока так скоро после его возвращения из смерти ничего не значит, так что место возрождения нельзя караулить.
+form.rules.repeat.steps = Тот же игрок снова
+form.rules.repeat.steps.hint = Что значит каждое убийство одного и того же игрока в окне ниже, по порядку: 1, 0 засчитывает первое полностью и ничего после него; 1, 0.5, 0 засчитывает второе наполовину. Считается для каждого убийцы и помощника отдельно.
+form.rules.repeat.window = Окно для того же игрока
+form.rules.repeat.window.hint = Как долго помнится убийство одного и того же игрока: срок вроде 60m или 2h, либо Daily или Weekly.
+form.rules.heading.bounty = Награды за голову
+form.rules.bounty.on = Награды за голову
+form.rules.bounty.on.hint = Выкл: никакая серия не назначает награду за голову ни за кого в этих мирах.
+form.rules.bounty.at = Награда после (убийств)
+form.rules.bounty.at.hint = Сколько засчитанных убийств подряд, без смерти, назначают за игрока награду за голову.
+form.rules.bounty.per = Стоимость награды за убийство (%)
+form.rules.bounty.per.hint = Закончить награду за голову стоит такой доли здоровья павшего игрока за каждое убийство в его серии.
+form.rules.bounty.max = Больше всего учитываемых убийств
+form.rules.bounty.max.hint = Наибольшее число убийств серии, которое учитывает ценность награды.
+form.rules.bounty.logout = Выход посреди боя (секунды)
+form.rules.bounty.logout.hint = Выход с сервера так скоро после удара другого игрока заканчивает серию и награду за голову и никому не платит. 0 никогда не заканчивает.
+form.rules.bounty.announce = Сообщить всем
+form.rules.bounty.announce.hint = Вкл: все в мире читают строку, когда награда за голову назначена, растёт и заканчивается.

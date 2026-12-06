@@ -9,12 +9,15 @@ command.desc.list = Jeden Dungeon auflisten und wie er eingerichtet ist.
 command.desc.status = Die gerade offenen Dungeon-Kopien auflisten.
 command.desc.close = Eine Dungeon-Kopie sofort schließen. Alle darin gehen dorthin zurück, wo sie hineingekommen sind.
 command.desc.enter = Selbst in einen Dungeon gehen, in einen leeren Bereich.
+command.desc.layout = Listet die Räume auf, die ein erzeugter Dungeon aus einem Seed anlegt.
 command.desc.arg.copy = Die zu schließende Kopie, per Weltname, etwa crypt-1.
 command.desc.arg.dungeon = Der Dungeon, in den es geht, per ID, etwa crypt.
+command.desc.arg.seed = Der Seed des Laufs, eine ganze Zahl, etwa 42.
 command.list.none = Es sind keine Dungeons geladen.
 command.list.header = {0, number} {0, plural, one {Dungeon} other {Dungeons}}:
 command.list.dungeon = {0} ({1}): {2}. Schwierigkeit {3}, Saison {4}.
 command.list.place = Vorlage {0}, Prefab {1}.
+command.list.place.layout = Vorlage {0}, Räume bei jedem Lauf nach dem Plan {1} angelegt.
 command.list.share = {0, number} {0, plural, one {Bereich} other {Bereiche}} je Kopie, {1, number} {1, plural, one {Block} other {Blöcke}} Abstand, {2, number} {2, plural, one {Spieler} other {Spieler}} je Bereich, {3}.
 command.list.run = Spieler landen bei {0, number}, {1, number}, {2, number} in ihrem Bereich. {3}. Ein Wipe {4}. Eine Kopie schließt {5, number} {5, plural, one {Sekunde} other {Sekunden}}, nachdem sie sich geleert hat.
 command.status.none = Es sind keine Dungeon-Kopien offen.
@@ -27,12 +30,18 @@ command.enter.unknown = Kein Dungeon namens {0} ist geladen. /zigdungeon list ze
 command.enter.closed = {0} kann gerade nicht betreten werden: er ist {1}.
 command.enter.no_prefab = {0} nennt kein Prefab, also wären seine Bereiche ein leeres Nichts.
 command.enter.missing_prefab = {0} nennt das Prefab {1}, das kein geladenes Paket mitbringt.
+command.enter.missing_layout = {0} legt seine Räume nach dem Plan {1} an, den kein geladenes Paket definiert.
 command.enter.audit_error = {0} kann nicht betreten werden: Seine Dungeon-Datei enthält einen Fehler. Das Server-Log sagt, was zu beheben ist.
 command.enter.on_the_way = Du bist schon auf dem Weg in einen Dungeon.
 command.enter.inside = Du bist schon in einem Dungeon-Bereich. Verlasse ihn zuerst.
 command.enter.full = Dieser Bereich ist voll.
 command.enter.copy_gone = Diese Dungeon-Kopie wurde gerade geschlossen. Versuche es noch einmal.
 command.enter.failed = Die Dungeon-Kopie konnte nicht geöffnet werden, oder die Teleportation wurde abgelehnt. Das Server-Log sagt, warum.
+command.layout.not_generated = {0} fügt ein einzelnes Prefab ein, hat also kein Layout. Nur ein Dungeon mit einem Area.Layout hat eines.
+command.layout.bad_seed = {0} ist kein Seed. Schreibe eine ganze Zahl, etwa 42.
+command.layout.none = Der Plan {0} hat aus dem Seed {1} in {2, number} {2, plural, one {Versuch} other {Versuchen}} kein Layout gemacht: {3}
+command.layout.header = Plan {0}, Seed {1}: {2, number} {2, plural, one {Raum} other {Räume}}, {3, number} auf dem Pfad, {4}, angelegt in {5, number} ms.
+command.layout.room = {0, number}. {1} Variante {2, number} bei {3, number} {4, number} {5, number}, gedreht um {6, number} Grad, {7} ({8})
 
 # Words the lines above nest.
 state.open = offen
@@ -52,6 +61,15 @@ status.tick.unknown = Tick-Zeit noch nicht bekannt
 status.taking = Nimmt Gruppen auf
 status.empty = Leer, schließt in {0, number} {0, plural, one {Sekunde} other {Sekunden}}
 status.closing = Wird geschlossen
+layout.relax.none = wie geschrieben
+layout.relax.optional_branches_dropped = ohne seine optionalen Abzweigungen
+layout.relax.counts_at_minimum = jede Anzahl auf ihrem Minimum
+layout.part.path = auf dem Pfad
+layout.part.link = ein Glied auf dem Pfad
+layout.part.gate = das Tor einer Abzweigung
+layout.part.branch = auf einer Abzweigung
+layout.part.need = erfüllt einen Bedarf
+layout.part.cap = eine Obergrenze
 
 # What a player is told when a way in (a block, a character, a conversation) cannot send them into a dungeon.
 # {0} is the dungeon's name, {1} its season's. In entry.cost, {1} is the item the dungeon takes on the way in and
@@ -66,6 +84,8 @@ entry.copy_gone = {0} wurde geschlossen, gerade als du ankamst. Versuche es noch
 entry.unavailable = {0} kann gerade nicht betreten werden.
 entry.unavailable.unnamed = Dieser Dungeon kann gerade nicht betreten werden.
 entry.cost = Du brauchst {1} x{2, number}, um {0} zu betreten.
+entry.tier_locked = {0} ist für deine Gruppe noch nicht offen. Alle bei dir müssen zuerst {1} abschließen.
+entry.refund.title = Deine Eintrittskosten für {0}
 
 # The results screen each member sees when their party clears a run. The screen paints most of these lines where
 # a value cannot be filled in; only results.time (the run's length, m:ss) and results.team_total carry one.
@@ -76,6 +96,11 @@ results.breakdown = Dein Lauf
 results.party = Deine Gruppe
 results.damage = Schaden an Bossen
 results.bosses = Besiegte Bosse
+results.rooms = Räume geräumt
+results.puzzles = Rätsel gelöst
+results.secrets = Geheimnisse gefunden
+results.deaths = Tode
+results.under_par = Zielzeit unterboten
 results.rewards = Belohnung für den Abschluss
 results.no_rewards = Diesmal keine Belohnung für den Abschluss.
 results.pending = Deine Taschen sind voll. Der Rest wartet unter Abholungen in deinem Menü.
@@ -88,6 +113,8 @@ results.team_total = Gesamt {0, number}
 # The banner in place of that screen when the dungeon's Rewards.InChest puts the reward in the boss's chest: {0} is
 # the dungeon's name; the line under it is the dungeon's Text.ChestKey, else the Claims tab's spoils.banner.
 clear.banner = {0} abgeschlossen
+clear.under_par.title = Zielzeit unterboten
+clear.under_par = Deine Gruppe war in {0} fertig, unter der Zielzeit von {1}.
 
 # What a player reads a moment after they arrive in a dungeon area while its run is going. The dungeon's name
 # heads it; under it, what to do there (the dungeon's own GoalKey line, else the lines below built from what
@@ -97,10 +124,39 @@ goal.all_bosses = Besiege jeden Boss.
 goal.objective = Erledige die Aufgabe des Dungeons.
 goal.survive = Halte {0} durch.
 goal.time_limit = Schließe innerhalb von {0} ab, sonst scheitert der Lauf.
+goal.par = Sei in unter {0} fertig, um die Zielzeit zu schlagen.
 goal.wipe = Fallen alle gleichzeitig, scheitert der Lauf.
 goal.time.seconds = {0, number} {0, plural, one {Sekunde} other {Sekunden}}
 goal.time.minutes = {0, number} {0, plural, one {Minute} other {Minuten}}
 goal.time.minutes_seconds = {0, number} {0, plural, one {Minute} other {Minuten}} und {1, number} {1, plural, one {Sekunde} other {Sekunden}}
+goal.endless = Halte so lange durch, wie du kannst. Jede Welle, die du schaffst, füllt deine Truhe.
+goal.endless_limit = Der Lauf endet nach {0}.
+goal.endless_end = Der Lauf endet, wenn alle gleichzeitig am Boden sind, und du behältst deine Truhe. Du kannst auch zwischen den Wellen gehen und sie mitnehmen.
+goal.daily = Der heutige Tageslauf: Jede Gruppe geht durch dieselben Räume.
+goal.omen = Omen: {0}
+tier.named = {0}: Stufe {1, number}
+tier.named.own = {0}: {1}
+tier.name = Stufe {0, number}
+gate.lead = Wähle, wie tief deine Gruppe geht. Du kannst jede Stufe wählen, die alle bei dir geöffnet haben.
+gate.tiers = Stufen
+gate.daily = Der heutige Tageslauf
+gate.omens = Die Omen dieser Woche, neu jeden Montag um Mitternacht UTC
+gate.tier.omens = Diese Woche: {0}
+gate.tier.no_omens = Keine Omen
+gate.daily.meta = Heute dieselben Räume für jede Gruppe. Ein neues Layout kommt um Mitternacht UTC.
+gate.daily.omens = Heute dieselben Räume für jede Gruppe. Diese Woche: {0}
+gate.next = Schließe {0} ab, um {1} zu öffnen.
+gate.none = Für deine Gruppe ist hier noch keine Stufe offen.
+omen.list = {0}, {1}
+factor.dungeon_omen = ein Omen dieses Laufs
+factor.dungeon_tier = die Stufe dieses Laufs
+endless.breather.title = Welle {0, number} geschafft
+endless.breather = Als Nächstes kommt Welle {0, number}. Du kannst jetzt gehen und deine Truhe behalten.
+endless.over = {0}: {1, number} {1, plural, one {Welle} other {Wellen}} geschafft
+endless.chest = Deine Truhe wartet dort, wo du hereingekommen bist.
+endless.claims = Deine Belohnung wartet unter Abholungen.
+checkpoint.title = Checkpoint erreicht
+checkpoint.subtitle = Deine Gruppe wird geheilt, und wer fällt, kehrt hierher zurück.
 
 # What each member still in the area is told when their run fails. {0} is the dungeon's name.
 run.failed.time_limit = In {0} ist die Zeit abgelaufen. Der Lauf ist gescheitert.
@@ -108,3 +164,39 @@ run.failed.wipe = Deine ganze Gruppe ist in {0} gefallen. Der Lauf ist gescheite
 
 # Records' Boss Fights, for a fight fought inside a dungeon. {0} is the fight's name, {1} the dungeon's.
 records.fight = {0} in {1}
+lock.cracked_wall.name = Rissige Wand
+lock.root_wall.name = Wurzelwand
+lock.sunken_chest.name = Versunkene Truhe
+lock.rubble_heap.name = Schutthaufen
+lock.glowing_bloom.name = Leuchtende Blüte
+tier.daily_named = {0}: Tageslauf
+gate.open.party = Offen für deine Gruppe
+gate.open.you = Offen für dich
+gate.omens.head = Die Omen dieser Woche
+gate.omens.sub = Neu jeden Montag um Mitternacht UTC
+gate.chests = Truhen
+gate.daily.tag = Der heutige Tageslauf
+gate.daily.target = Zielzeit {0}
+gate.go = Hinein
+gate.pays = Zahlt
+gate.pays.line = Zahlt: {0}
+gate.pays.sometimes = manchmal {0}
+gate.pays.note = Manchmal {0}
+gate.pays.one_of = eines von {0}
+gate.list = {0}, {1}
+gate.mark.head = Nächster Abschluss
+gate.mark.full = Voller Lohn
+gate.mark.most = Drei Viertel Lohn
+gate.mark.half = Halber Lohn
+gate.mark.quarter = Viertellohn
+gate.mark.none = Kein Lohn
+gate.party.in = Deine Gruppe ist in {0}
+gate.party.join = Wähle {0}, um zu ihnen zu stoßen.
+gate.party.inside = Jetzt drin: {0}.
+gate.party.unopened = {0} hat {1} noch nicht geöffnet
+gate.party.unopened.how = Deine Gruppe kann {0} wählen, sobald {1} {2} abschließt.
+gate.chest.waiting = Ausstehend
+gate.chest.taken = Genommen
+gate.chest.taken.week = Du hast sie diese Woche genommen. Sie füllt sich am Montag wieder.
+gate.chest.taken.day = Du hast sie heute genommen. Sie füllt sich um Mitternacht UTC wieder.
+gate.chest.name = Belohnungstruhe

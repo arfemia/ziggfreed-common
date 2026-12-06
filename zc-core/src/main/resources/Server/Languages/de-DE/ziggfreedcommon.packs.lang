@@ -1,0 +1,16 @@
+# Companion pack floors: what a server operator reads on joining when a pack is older than a mod works with,
+# and the owner menu's Pack Floors screen.
+# The file name is the key PREFIX: an entry here resolves as ziggfreedcommon.packs.<key>.
+# {0} is the pack's name, {1} the version installed, {2} the oldest version the mods work with (or, in
+# left_out_with, the pack it needs).
+
+floor.left_out = {0} {1} ist älter als {2}, die älteste Version, mit der die Mods dieses Servers arbeiten, daher läuft hier nichts von seinem Inhalt. Installiere {0} {2} oder neuer.
+floor.left_out_with = {0} {1} braucht {2}, das für die Mods dieses Servers zu alt ist, daher läuft hier auch nichts von seinem Inhalt.
+floor.switched_off = {0} {1} ist älter als {2}, die älteste Version, mit der die Mods dieses Servers arbeiten, aber seine Untergrenze ist auf dem Bildschirm Paketuntergrenzen ausgeschaltet, daher läuft sein alter Inhalt hier. Installiere {0} {2} oder neuer.
+floor.cannot = {0} {1} ist älter als {2}, die älteste Version, mit der die Mods dieses Servers arbeiten, und sein Inhalt lässt sich nicht weglassen, daher läuft er hier. Installiere {0} {2} oder neuer.
+
+form.floors.title = Paketuntergrenzen
+form.floors.desc = Begleitpakete, die älter sind als die Mods, die sie nutzen, und ob ihr Inhalt draußen bleibt.
+form.floors.note = Ein Paket, das älter ist als seine Untergrenze, lädt nichts von seinem Inhalt, und nichts, was deine Spieler darin gespeichert haben, wird angetastet: Es kommt alles zurück, sobald das Paket aktualisiert ist. Eine Änderung hier gilt ab dem nächsten Start des Servers.
+form.floors.leave_out = Ältere Kopie auslassen
+form.floors.leave_out.hint = An: Eine Kopie dieses Pakets, die älter ist als seine Untergrenze, lädt nichts. Aus: Ihr alter Inhalt läuft wie zuvor, und seine Quests, Läden und Belohnungen können alte Punkte und Preise in diese Version einzahlen und Spielern Dinge erzählen, die nicht mehr stimmen.

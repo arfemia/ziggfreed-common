@@ -1,0 +1,158 @@
+# The achievement editor (zc-objectives objectives/authoring/): the Achievement Tool's wizard, also opened from the
+# progression admin page and /zigauthor open Achievement.
+# The file name is the key PREFIX: an entry here resolves as ziggfreedcommon.achievementeditor.<key>.
+# The criterion and reward pages share the quest editor's key names, so steps.slot and its neighbours are criteria here.
+
+title = Teljesítményszerkesztő
+
+# The pages, in order.
+page.achievement = Teljesítmény
+page.listing = Kategória és pontok
+page.criteria = Feltételek
+page.targets = Feltétel részletei
+page.title = Cím
+page.rewards = Jutalmak
+page.params = Jutalom részletei
+
+# Achievement
+field.edit = Itt készített megnyitása
+hint.edit = Válassz egy ezen a szerveren készült teljesítményt a módosításához. Hagyd üresen mindkét listát, hogy újat hozz létre.
+field.edit_shipped = Csomag által szállított megnyitása
+hint.edit_shipped = Ezek egyikének mentése ennek a szervernek a saját példányát hozza létre, amely felváltja a csomagét.
+note.achievement = Nevezd el a teljesítményt, és mondd meg, mire való. A játékosok ezeket a szavakat olvassák, és a név adja a teljesítmény azonosítóját is, amely az első mentés után sosem változik.
+field.title = Név
+field.flavor = Leírás
+hint.flavor = Amit a játékosok a neve alatt olvasnak. Üresen is hagyhatod.
+
+# Category and points
+note.listing = Válaszd ki, hol szerepel a könyvben, vagy hozz létre hozzá új kategóriát.
+field.category = Kategória
+hint.category = Válassz egy meglévőt, vagy hozz létre újat lent.
+header.new_category = Új kategória
+field.new_category = Új kategória készítése
+field.category_name = A neve
+hint.category_name = Amit a játékosok a kategória fülén látnak.
+header.worth = Csoport és pontok
+field.subcategory = Csoport a kategórián belül
+hint.subcategory = Egy szó, amellyel a kategóriájában másokkal csoportosítja. Üresen is hagyhatod.
+field.points = Pontok
+hint.points = Amit hozzáad a játékos teljesítménypontjaihoz.
+note.enabled = Kapcsold ki, hogy a játékosok ne szerezhessék meg. Aki már megszerezte, megtartja.
+field.enabled = Forgalomban
+
+# Criteria
+note.steps = Válaszd ki, mit kér az egyes feltétel, és mennyit. A játékosoknak mindegyik kell. Hagyj egyet üresen, hogy kihagyd. Mindegyik célját a következő oldalon választod ki.
+# {0} is the criterion's number.
+steps.slot = {0, number}. feltétel
+field.step_kind = Mi számít
+field.step_amount = Hány
+
+# Criterion details. In targets.slot, {1} is the criterion's kind.
+note.targets = Válaszd ki, mit számol az egyes feltétel. Egy olyan név, mint a Skeleton, a csontvázak minden fajtáját számolja. Az Egyezés dönti el, hogyan hasonlítja össze a nevet, a sor pedig az, amit a játékosok olvasnak hozzá.
+targets.slot = {0, number}. feltétel: {1}
+field.target = Cél a(z) {0, number}. feltételhez
+hint.target = Hagyd üresen, hogy bármit számoljon.
+hint.target_place = Válaszd ki, kit vagy hol nevez meg ez a feltétel.
+hint.target_spot = Válassz egy blokkot a világban a hely megjelöléséhez.
+field.match = Egyezés
+field.line = Sor, amit a játékosok olvasnak
+note.targets_none = Előbb adj hozzá egy feltételt az utolsó oldalon.
+
+# Title
+note.title = A cím abban a pillanatban érkezik, amikor a játékos megszerzi a teljesítményt. Válassz egy meglévőt, hozz létre újat, vagy hagyd üresen mindkettőt, ha nincs.
+field.title_pick = Létező cím
+hint.title_pick = Hagyd üresen, hogy lent újat hozz létre, vagy ha nincs cím.
+header.new_title = Új cím
+field.new_title = Új cím készítése
+field.title_name = A neve
+hint.title_name = Például a Kőműves. A játékosok kitehetik a nevük mellé.
+field.title_flavor = Hogyan szerezhető meg
+hint.title_flavor = Amit a címlista mond róla. Üresen is hagyhatod.
+field.title_place = Hol áll
+hint.title_place = Az AFTER így szól: Alex a Kőműves, a COMMA így: Alex, a Kőműves, a BEFORE pedig így: a Kőműves Alex.
+
+# Rewards
+note.rewards = Legfeljebb három jutalmat válassz. A játékosok minden jutalmat átvesznek a könyvükben. Mindegyik jutalmat a következő oldalon töltöd ki.
+rewards.slot = {0, number}. jutalom
+field.reward_kind = Jutalom
+
+# Reward details. In params.slot, {1} is the reward's kind; in field.param, {0} is the setting's name.
+params.slot = {0, number}. jutalom: {1}
+field.param = {0}
+field.param_required = {0} (kötelező)
+field.params_free = Beállítások
+hint.params_free = Ez a jutalom nem sorol fel beállításokat, ezért írd őket Név=Érték formában, vesszővel elválasztva.
+note.params_none = Ezt a jutalmat nem kell kitölteni.
+note.params_empty = Előbb válassz egy jutalmat az utolsó oldalon.
+
+# Putting a pack's achievement back, shown only on this server's copy of one.
+header.restore = A csomag változata
+note.restore = Ennek a szervernek a példánya felvált egy csomag szállította teljesítményt. Kapcsold be, és mentsd el, hogy a példányt eltávolítsd, és újra a csomag változatát használd. A játékosok megtartják, amit megszereztek.
+field.restore = A csomag változatának visszaállítása
+
+# Opening a saved achievement. {0} is the achievement's id.
+load.missing = Itt már nincs {0} nevű teljesítmény.
+load.unreadable = {0} nem olvasható, ezért nem nyílt meg. A szerver naplója megmondja, miért.
+load.inherits = {0} egy másik teljesítményre épül, ezért inkább az Asset Editorban nyisd meg.
+load.yearly = {0} minden évben visszatér, ezért inkább az Asset Editorban nyisd meg.
+load.capstone = {0} más teljesítmények megszerzésével szerezhető meg, ezért inkább az Asset Editorban nyisd meg.
+load.stencil = {0} minden képességhez egyszer van kinyomtatva, ezért inkább az Asset Editorban nyisd meg.
+load.nested = {0} az azonosítója egy részét a mappájából veszi, ezért inkább az Asset Editorban nyisd meg.
+
+# The preview.
+preview.untitled = Új teljesítmény
+preview.new = Mentéskor a nevéből kapja az azonosítóját.
+preview.editing = Szerkesztés: {0}.
+preview.saved_as = Elmentve mint: {0}.
+preview.shipped = Ezt a teljesítményt egy csomag szállítja. A mentés ennek a szervernek a saját példányát hozza létre, amely felváltja, és már nem követi a csomag frissítéseit.
+preview.server_copy = Ez ennek a szervernek a saját példánya egy csomag szállította teljesítményből.
+preview.restore = A mentés eltávolítja ezt a példányt, és visszaállítja a csomag változatát.
+preview.category = Ebben: {0}.
+preview.category_new = Ebben: {0}, egy új kategóriában.
+preview.category_new_unnamed = Egy új kategóriában, ha elnevezed.
+preview.no_category = Még nincs kategória.
+preview.subcategory = Csoportosítva: {0}.
+preview.points = Érték: {0, number} {0, plural, other {pont}}.
+preview.out = Forgalomból kivonva: senki sem szerezheti meg, és aki megszerezte, megtartja.
+preview.all = A játékosoknak mindez kell:
+# {0} is the criterion's number, {1} its kind, {2} its target, {3} how many.
+preview.step = {0, number}. feltétel: {1} {2} ({3, number})
+preview.step_any = {0, number}. feltétel: {1}, bármi ({2, number})
+preview.no_steps = Még nincs feltétel.
+# {0} is the title's name.
+preview.title_new = Cím: {0}, új cím.
+preview.title_new_unnamed = Új cím, ha elnevezed.
+preview.place_after = A játékos neve után jelenik meg, például Alex {0}.
+preview.place_comma = A játékos neve és egy vessző után jelenik meg, például Alex, {0}.
+preview.place_before = A játékos neve előtt jelenik meg, például {0} Alex.
+preview.title = Cím: {0}.
+preview.no_title = Nincs cím.
+preview.title_lands = A cím abban a pillanatban érkezik, ahogy megszerzik.
+# {0} is the reward's number, {1} its kind, {2} its settings.
+preview.reward = {0, number}. jutalom: {1} ({2})
+preview.reward_bare = {0, number}. jutalom: {1}
+preview.no_rewards = Még nincs jutalom.
+preview.claim = A jutalmakat a könyvben veszik át.
+preview.earned_rewards = Akik már megszerezték, bármelyik hozzáadott jutalmat átvehetik.
+preview.earned_title = Ha megváltoztatod a címét, akik már megszerezték, az újat kapják, amikor legközelebb bejelentkeznek.
+preview.earned_kind = Ha megváltoztatod, mit számol egy feltétel, újraindul azoknak a játékosoknak, akik még dolgoznak rajta.
+# {0} is a reward's kind and {1} what it pays; in param_doc, {0} is a setting and {1} what it means.
+preview.kind_doc = {0}: {1}
+preview.param_doc = {0}: {1}
+
+# Why Next or Save refused.
+check.title = Adj nevet a teljesítménynek.
+check.backslash = A szavak nem tartalmazhatnak fordított törtvonalat.
+check.category = Válassz kategóriát, vagy hozz létre újat.
+check.category_name = Nevezd el az új kategóriát.
+check.points = A pontoknak egész számnak kell lenniük.
+check.amount = A(z) {0, number}. feltételhez legalább 1-es darabszám kell.
+check.steps = Adj hozzá legalább egy feltételt.
+check.target_spot = A(z) {0, number}. feltételhez hely kell. Válassz egy blokkot a világban.
+check.target_place = A(z) {0, number}. feltételhez cél kell.
+check.title_both = Válassz egy meglévő címet, vagy hozz létre újat, ne mindkettőt.
+check.title_name = Nevezd el az új címet.
+check.title_words = A cím szavai nem tartalmazhatnak fordított törtvonalat vagy kapcsos zárójelet.
+check.params_free = A(z) {0, number}. jutalom beállításainak Név=Érték formában kell szerepelniük, vesszővel elválasztva.
+check.param_required = A(z) {0, number}. jutalomhoz kell: {1}.
+check.param_number = A(z) {0, number}. jutalom {1} értékének számnak kell lennie.

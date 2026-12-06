@@ -1,0 +1,34 @@
+# The owner screen for the temple hub's districts (the Hub Districts form on /zigadmin). The file name is the key
+# PREFIX: an entry here resolves as ziggfreedcommon.hub.admin.<key>.
+
+form.districts.title = Központi Negyedek
+form.districts.desc = Mely negyedek állnak a templomközpontban, és hol. Válassz egy negyedet a módosításához.
+form.districts.enabled = A negyed áll a központban
+form.districts.enabled.hint = Kikapcsolva a negyed kimarad minden mostantól megnyíló központpéldányból, és a telke az állványzatot mutatja. Az már megnyílt példány megtartja az elrendezését, amíg be nem zár.
+form.districts.season = Évad
+form.districts.season.hint = Az évszak, amelyben a negyed áll, az azonosítója szerint. Az üres egész évet jelent.
+form.districts.heading.lot = Telek
+form.districts.lot = Telek, amelyen áll
+form.districts.lot.hint = A központ egyik rögzített telke: Concourse középen, körülötte North, East, South és West, vagy egy kis sarki telek, például North_East_1. Ha két negyed ugyanarra a telekre kerül, jelzi, és az első megtartja.
+form.districts.size = Méret
+form.districts.size.hint = A Small 24 blokk oldalú négyzet, a Large 64. A telkénél nagyobb negyed sehol sem áll. Az üres bármelyik megnevezett telekbe belefér.
+form.districts.size.small = Kicsi
+form.districts.size.large = Nagy
+form.districts.fills = Üres telkeket tölt ki
+form.districts.fills.hint = Bekapcsolva, telek megnevezése nélkül, a negyed minden olyan méretű telken áll, amelyet más negyed nem foglal. Kikapcsolva csak ott áll, ahová küldik.
+form.districts.heading.prefab = Építmény
+form.districts.base = Prefab
+form.districts.base.hint = A prefab, amelyből a negyed épül, például MyPack.Hub.Guild_Hall, vagy egy .*-ra végződő készlet. Az üres csak a padlót és a pontokat jelenti.
+form.districts.overlays = Átfedő prefabok
+form.districts.overlays.hint = Az alap fölé sorrendben írt prefabok, vesszővel elválasztva: díszítés vagy évszaki dekor. Az üres azt jelenti, hogy nincs.
+form.districts.floor = Padlóblokk
+form.districts.floor.hint = A blokk, amellyel a telek talaja le van rakva. Az üres a talajt a prefabra hagyja.
+form.districts.containers = Ládák és tárolók megtartása
+form.districts.containers.hint = Bekapcsolva megtartja a prefabok ládáit és más tárolóit. Kikapcsolva kihagyja őket, mivel minden példány újra tele építi őket.
+form.districts.heading.marker = Térképjelölő
+form.districts.icon = Jelölő ikonja
+form.districts.icon.hint = A térképkép, amelyet a jelölő használ, például Warp.png, Portal.png, Home.png, Spawn.png vagy Campfire.png.
+form.districts.markername = Jelölő neve (nyelvi kulcs)
+form.districts.markername.hint = A név nyelvi kulcsa, amelyet a jelölő mutat. Az üres azt jelenti, hogy a jelölőnek nincs neve.
+form.districts.markeranchor = Jelölő helye
+form.districts.markeranchor.hint = A negyed egyik megnevezett pontja, amelyre a jelölőt teszi. Az üres a telek közepére teszi.

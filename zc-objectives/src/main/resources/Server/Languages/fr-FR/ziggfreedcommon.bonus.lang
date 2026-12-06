@@ -1,0 +1,59 @@
+# The note a bonus find speaks with (objectives/bonus/BonusFindNotes): a block a player breaks, a hand harvest or a
+# kill that drops something extra, from any mod's bonus row. find.stacked counts a burst of finds, {0} items in all.
+# The file name is the key PREFIX: an entry here resolves as ziggfreedcommon.bonus.<key>.
+find = Trouvaille chanceuse !
+find.stacked = Trouvaille chanceuse ! (+{0, number})
+find.block = Quelque chose en plus est sorti de ce bloc
+find.harvest = Quelque chose en plus est venu avec votre récolte
+find.kill = Quelque chose en plus est tombé de votre victime
+
+# The Settings tab's card for the note (objectives/bonus/BonusFindSettings).
+settings.heading = Trouvailles chanceuses
+settings.note = Notes de trouvailles chanceuses
+settings.note.hint = Affiche une note quand un bloc que vous cassez, une récolte ou un kill laisse tomber quelque chose en plus. Vous seul la voyez.
+
+# The Kill Drops screen (objectives/admin/KillDropsAdminPage), opened from the owner menu: every kill bonus row on the
+# server. A row's commands are named here and changed in the owner file only.
+admin.title = Butin de mort
+admin.subtitle = Ce qu'un monstre tué laisse tomber ou exécute en plus de son butin, d'après les lignes de chaque mod et les vôtres. Un changement s'applique aussitôt.
+admin.empty = Rien ne tombe en plus d'un kill sur ce serveur.
+admin.back = Retour
+admin.save = Enregistrer
+admin.prev = Précédent
+admin.next = Suivant
+admin.page = Page {0, number} sur {1, number}
+admin.row.join = {0}\n{1}
+admin.row.mobs = Monstres : {0}
+admin.row.mobs.every = Créatures : toutes les créatures
+admin.row.group = Groupe : {0}
+admin.row.group.shared = Groupe : le groupe partagé
+admin.row.pays = Tire {0, number} {0, plural, one {fois} other {fois}} à chaque kill
+admin.row.pays.nothing = Ne donne rien, donc elle garde une ligne plus large à l'écart de ces monstres
+admin.row.tables = Tire dans les tables {0}
+admin.row.droplists = Listes de butin : {0}
+admin.row.commands = Lance {0, number} {0, plural, one {commande} other {commandes}}. Un opérateur les modifie sur l'écran Butins bonus.
+admin.row.readonly = Son nom contient des caractères sous lesquels cet écran ne peut pas enregistrer, modifiez-la donc dans mods/ziggfreedcommon/bonus-rows.json.
+admin.field.named = {0} : {1}
+admin.field.enabled = Activé
+admin.field.enabled.hint = Désactivée, cette ligne est retirée, et une ligne plus large couvre de nouveau ces monstres.
+admin.field.match = Créatures
+admin.field.match.hint = Skeleton_Fighter pour ce monstre seul, Skeleton_* pour tous les noms qui commencent ainsi, *Skeleton* pour tous les noms qui le contiennent, * pour tous les monstres, ou un groupe comme NpcGroup:Goblin.
+admin.field.chance = Chance (pourcentage)
+admin.field.chance.hint = Probabilité que la ligne donne quelque chose, avant les chances propres à chaque tirage. Vide, elle donne toujours.
+admin.field.yield = Ajoute au rendement de mise à mort
+admin.field.yield.hint = Activé, le rendement de kills du tueur s'ajoute à la chance ci-dessus.
+admin.rolls.title = Butins bonus
+admin.rolls.desc = Les tirages de chaque ligne de butin bonus : leur chance, les listes de butin qu'ils donnent, les commandes qu'ils lancent et leur place.
+admin.rolls.heading = Un tirage d'une ligne bonus
+admin.rolls.note = L'activation de la trouvaille elle-même, sa chance propre et l'ajout du rendement se règlent sur l'écran Lignes bonus. Pour ajouter un tirage, saisissez l'id de la ligne bonus et appuyez sur Ajouter. Un tirage fourni par les packs peut être réinitialisé, mais pas retiré. Modifier un tirage enregistre toute la liste : ensuite, les tirages de la ligne sont les vôtres et ne suivent plus les packs. Les lignes qu'un pack ajoute ou déplace plus tard ne vous parviennent plus une fois la liste à vous.
+admin.rolls.chance = Chance (pourcentage)
+admin.rolls.chance.hint = Probabilité que ce tirage donne quelque chose, de 0 à 100. Vide, il donne toujours.
+admin.rolls.weights = Ce que chaque bonus ajoute à la chance
+admin.rolls.weights.hint = Un mot pour chaque élément qui augmente la chance de ce tirage : son nom, un signe égal et ce que chaque point ajoute, séparés par des virgules : GatherFind_Soil=0.04. Changez un nombre pour changer ce qu'il ajoute. Seuls ceux que le pack nomme déjà sont listés, et on ne peut en ajouter aucun ici.
+admin.rolls.droplists = Listes de butin
+admin.rolls.droplists.hint = Listes de butin que ce tirage lance, séparées par des virgules. Chacune tire pour son compte.
+admin.rolls.commands = Commandes
+admin.rolls.commands.hint = Commandes console que ce tirage lance, séparées par des virgules : une commande ne peut donc pas contenir de virgule ici. Elles s'exécutent avec l'autorité du serveur, donc seuls les opérateurs voient ceci.
+admin.rolls.position = Place dans la liste
+admin.rolls.position.hint = Place de ce tirage dans la liste de la ligne, la première est 1. Les tirages donnent dans cet ordre.
+admin.match.needed ={0} est une ligne à vous, elle nomme donc toujours ses monstres : saisissez ceux qu'elle couvre.

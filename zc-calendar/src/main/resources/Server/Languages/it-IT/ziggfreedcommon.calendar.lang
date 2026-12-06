@@ -3,6 +3,7 @@
 # Il nome del file è il PREFISSO della chiave: una voce qui si risolve come ziggfreedcommon.calendar.<key>.
 
 factor.calendar_live = un evento del calendario in corso
+factor.calendar_live_of = {0} deve essere attivo
 factor.calendar_year = l'anno di un evento del calendario in corso
 factor.feature = una funzione attivata su questo server
 objective.calendar_attended = Partecipa a {1}

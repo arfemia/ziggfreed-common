@@ -1,0 +1,60 @@
+# The temple hub (com.ziggfreed.common.instance.hub) and the ways between the overworld and its instances
+# (com.ziggfreed.common.instance.world.TravelDestinations): the title on arrival, the doorkeeper and the porter, the
+# map's names, and what a refused way tells the player. The file name is the key PREFIX: an entry here resolves as
+# ziggfreedcommon.hub.<key>.
+
+# The title a player sees as they arrive in the hub.
+discovery.title = Hub del Templo
+discovery.subtitle = Un ala nueva del templo, aún en obras
+
+# The doorkeeper in the Forgotten Temple.
+doorkeeper.name = Portero
+doorkeeper.greet = Los constructores han estado ocupados tras esta puerta. Hay un ala entera nueva ahí detrás, y se abre más a medida que acaban. ¿Quieres echar un vistazo?
+doorkeeper.opt.enter = Hazme pasar
+doorkeeper.opt.farewell = Ahora no.
+
+# The porter on the hub's Concourse.
+porter.name = Porteador
+porter.greet = ¿Te marchas? Puedo mandarte de vuelta al templo, o directo al mundo exterior.
+porter.opt.temple = De vuelta al templo
+porter.opt.overworld = Fuera, al mundo exterior
+porter.opt.farewell = Me quedo un rato.
+
+# The hub's map.
+marker.concourse = Explanada
+
+# The hub district reading (ziggfreedcommon:hub_district) in a requirement line.
+factor.hub_district = un distrito del hub del templo
+
+# The Concourse's two pads: their names, what the game's lore page says of them and the hint a player sees on them.
+door.temple.name = Camino al Templo
+door.temple.description = Pisa para volver al Templo Olvidado.
+door.temple.hint = Pulsa [{key}] para volver al templo
+door.overworld.name = Salida
+door.overworld.description = Pisa para salir al mundo exterior, donde lo dejaste.
+door.overworld.hint = Pulsa [{key}] para salir al mundo exterior
+
+# The boards on the Concourse, read with F on the game's lore page.
+board.map.name = Mapa del Hub del Templo
+board.map.description = Estás en la Explanada, justo en el centro del hub. Las parcelas grandes te miran al otro lado de las calles por los cuatro lados, y las pequeñas están por parejas a lo largo de los callejones de cada esquina.\n\nDonde veas andamios, los constructores siguen trabajando. Allí se abren sitios nuevos a medida que acaban.
+board.notice.name = Tablón de anuncios
+board.notice.description = Aún no hay nada clavado. Los avisos del hub se ponen aquí cuando todo se ponga en marcha.
+
+# The sign at the way into every empty lot.
+sign.building.name = En construcción
+sign.building.description = Los constructores goblin están trabajando en este lugar. Pronto se abrirá algo nuevo aquí.
+
+# The notes on the Concourse, read with F on the game's lore page. The work order is in the goblins' own voice.
+lore.welcome.name = Bienvenido al Hub del Templo
+lore.welcome.description = Los goblins que arreglaron el laboratorio del templo le cogieron el gusto a construir, y esta ala nueva es el resultado. La Explanada está en el centro, con parcelas a su alrededor para salas y tiendas nuevas.\n\nLa plataforma de la hornacina de mármol, más adelante a la izquierda, te lleva de vuelta al templo. La de la hornacina de hierro, a la derecha, te lleva directo al mundo exterior. El Porteador junto al mapa también puede mandarte a cualquiera de los dos.\n\nLas parcelas vacías siguen en obras, así que vuelve a mirar. Los constructores son rápidos.
+lore.work_order.name = Orden de trabajo goblin
+lore.work_order.description = <i>Ala nueva. Trabajo grande.\n\nPrimero el medio. Luego las parcelas. Luego más parcelas.\n\nNo romper el templo viejo. Kweebecs se enfadan.\n\nLa tubería gotea otra vez. Pegar más fuerte.</i>
+lore.kweebec.name = Una nota de los Kweebecs
+lore.kweebec.description = A quien esté al mando de los goblins:\n\nEl martilleo empieza antes de que salga el sol y sigue después de que se ponga. Estos árboles estaban aquí mucho antes de que nadie quisiera un ala nueva, así que por favor mantened vuestros andamios lejos de las raíces.\n\nGracias,\nLos Kweebecs del templo
+
+# The goblin builders at work on the Concourse's unfinished corner and on every empty large lot.
+builder.name = Constructor goblin
+
+# A way that cannot be taken.
+travel.closed = Ese camino está cerrado ahora mismo.
+travel.here = Ya estás allí.

@@ -1,0 +1,60 @@
+# The temple hub (com.ziggfreed.common.instance.hub) and the ways between the overworld and its instances
+# (com.ziggfreed.common.instance.world.TravelDestinations): the title on arrival, the doorkeeper and the porter, the
+# map's names, and what a refused way tells the player. The file name is the key PREFIX: an entry here resolves as
+# ziggfreedcommon.hub.<key>.
+
+# The title a player sees as they arrive in the hub.
+discovery.title = Tempel-Hub
+discovery.subtitle = Ein neuer Flügel des Tempels, noch im Bau
+
+# The doorkeeper in the Forgotten Temple.
+doorkeeper.name = Türsteher
+doorkeeper.greet = Hinter dieser Tür waren die Bauarbeiter fleißig. Dort hinten liegt ein ganz neuer Flügel, und mehr davon öffnet sich, wenn sie fertig werden. Willst du mal schauen?
+doorkeeper.opt.enter = Lass mich hinein
+doorkeeper.opt.farewell = Jetzt nicht.
+
+# The porter on the hub's Concourse.
+porter.name = Pförtner
+porter.greet = Willst du los? Ich kann dich zurück in den Tempel schicken oder direkt hinaus in die Oberwelt.
+porter.opt.temple = Zurück zum Tempel
+porter.opt.overworld = Hinaus in die Oberwelt
+porter.opt.farewell = Ich bleibe noch.
+
+# The hub's map.
+marker.concourse = Vorhalle
+
+# The hub district reading (ziggfreedcommon:hub_district) in a requirement line.
+factor.hub_district = ein Viertel im Tempel-Hub
+
+# The Concourse's two pads: their names, what the game's lore page says of them and the hint a player sees on them.
+door.temple.name = Weg zum Tempel
+door.temple.description = Tritt darauf, um zum Vergessenen Tempel zurückzukehren.
+door.temple.hint = Drücke [{key}], um zum Tempel zurückzukehren
+door.overworld.name = Ausgang
+door.overworld.description = Tritt darauf, um hinaus in die Oberwelt zu gehen, dorthin, wo du sie verlassen hast.
+door.overworld.hint = Drücke [{key}], um hinaus in die Oberwelt zu gehen
+
+# The boards on the Concourse, read with F on the game's lore page.
+board.map.name = Karte des Tempel-Hubs
+board.map.description = Du stehst in der Vorhalle, mitten im Hub. Die großen Grundstücke liegen dir auf allen vier Seiten jenseits der Straßen gegenüber, und die kleinen sitzen paarweise an den Gassen in jeder Ecke.\n\nWo du Gerüste siehst, sind die Bauarbeiter noch am Werk. Neue Orte öffnen dort, wenn sie fertig werden.
+board.notice.name = Schwarzes Brett
+board.notice.description = Noch nichts angeschlagen. Hub-Aushänge kommen hierher, sobald es losgeht.
+
+# The sign at the way into every empty lot.
+sign.building.name = Im Bau
+sign.building.description = Die Goblin-Bauarbeiter arbeiten an dieser Stelle. Bald öffnet hier etwas Neues.
+
+# The notes on the Concourse, read with F on the game's lore page. The work order is in the goblins' own voice.
+lore.welcome.name = Willkommen im Tempel-Hub
+lore.welcome.description = Die Goblins, die das Labor des Tempels instand gesetzt haben, bekamen Geschmack am Bauen, und dieser neue Flügel ist das Ergebnis. Die Vorhalle liegt in der Mitte, rundherum Grundstücke für neue Hallen und Läden.\n\nDie Platte in der Marmornische vorn links bringt dich zurück zum Tempel. Die in der Eisennische rechts bringt dich direkt hinaus in die Oberwelt. Der Pförtner an der Karte kann dich auch in beide Richtungen schicken.\n\nDie leeren Grundstücke sind noch im Bau, schau also wieder vorbei. Die Bauarbeiter sind schnell.
+lore.work_order.name = Goblin-Arbeitsauftrag
+lore.work_order.description = <i>Neuer Flügel. Große Arbeit.\n\nZuerst die Mitte. Dann die Grundstücke. Dann mehr Grundstücke.\n\nAlten Tempel nicht kaputt machen. Kweebecs werden sauer.\n\nDas Rohr leckt wieder. Fester draufhauen.</i>
+lore.kweebec.name = Eine Notiz der Kweebecs
+lore.kweebec.description = An den, der die Goblins anführt,\n\nDas Hämmern beginnt, bevor die Sonne aufgeht, und geht weiter, wenn sie untergegangen ist. Diese Bäume standen schon lange da, bevor jemand einen neuen Flügel wollte, also haltet bitte eure Gerüste von den Wurzeln fern.\n\nDanke,\nDie Kweebecs des Tempels
+
+# The goblin builders at work on the Concourse's unfinished corner and on every empty large lot.
+builder.name = Goblin-Baumeister
+
+# A way that cannot be taken.
+travel.closed = Dieser Weg ist gerade geschlossen.
+travel.here = Du bist schon dort.

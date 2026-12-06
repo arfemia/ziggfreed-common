@@ -1,0 +1,34 @@
+# The owner screens for the party (the Party Settings, Party Board and Party Notes forms on /zigadmin). The file name is
+# the key PREFIX: an entry here resolves as ziggfreedcommon.party.admin.<key>.
+
+form.settings.title = Csapat
+form.settings.desc = Mekkora lehet egy csapat, meddig érvényes egy meghívó, és ki hívhat meg.
+form.settings.heading = A csapat
+form.settings.note = A változtatás a következő megalakuló csapatot éri el. Az már megalakult csapat megtartja azokat a beállításokat, amelyekkel létrejött.
+form.settings.max = Játékosok legfeljebb egy csapatban
+form.settings.max.hint = Legfeljebb hány játékost fogadhat be egy csapat, a vezetőt is beleértve. A teli csapat nem vehet fel újabb játékost, és a tábla és a meghívólista ezt jelzi.
+form.settings.invite = A meghívó ennyi ideig él (másodperc)
+form.settings.invite.hint = Mennyi ideig marad nyitva egy meghívó, mielőtt lejár. A 0 azt jelenti, hogy a meghívó sosem jár le.
+form.settings.owneronly = Csak a vezető hívhat meg
+form.settings.owneronly.hint = Bekapcsolva csak a csapat vezetője küldhet meghívót. Kikapcsolva bármelyik tag.
+
+form.board.title = Csapattábla
+form.board.desc = Mit hirdet egy hirdetés a csapattáblán, és meddig marad fenn.
+form.board.heading.announce = Hirdetés közzététele
+form.board.announce.note = A hirdetést csak akkor teszik közzé, ha aki kiteszi, bejelöli a Közzététel négyzetét, és játékosonként legfeljebb egyszer abban az időben, amíg a hirdetés fent van.
+form.board.message = Üzenet mindenkinek, aki online
+form.board.message.hint = Bekapcsolva minden online játékos olvas egy sort a hirdetésről: ki hány embert keres még, mire, és hol lehet válaszolni. Kikapcsolva a közzétett hirdetés csak a táblán látszik.
+form.board.commands = Futtatandó parancsok
+form.board.commands.hint = Konzolparancs-sorok, amelyek egy közzétett hirdetésnél futnak, egymás után, függőleges vonalak között (első sor | második sor). Egy sor ezeket a szavakat használhatja kapcsos zárójelben: player, uuid, wants, dungeon, tier, dungeon_name, for, place és notice. Ne használj függőleges vonalat egy soron belül. Az üres eltávolítja a soraidat, és egyet sem futtat. Ezt csak a szerver üzemeltetője látja és módosítja.
+form.board.heading.notices = Hirdetések
+form.board.minutes = A hirdetés ennyi ideig marad fent (perc)
+form.board.minutes.hint = Hány percig marad fenn egy hirdetés, mielőtt magától lekerül, 1-től 1440-ig. A hirdetések nem maradnak meg újraindítás után.
+
+form.notes.title = Csapatjegyzetek
+form.notes.desc = A rögzített megjegyzések, amelyeket a játékos hozzáadhat egy csapattábla-hirdetéshez. Válassz egy megjegyzést a módosításához.
+form.notes.enabled = Jegyzet felajánlása
+form.notes.enabled.hint = Kikapcsolva megtartja a megjegyzést, de nem kínálja fel a hirdetést kitevő játékosoknak.
+form.notes.order = Hely a listában
+form.notes.order.hint = Hol áll a megjegyzés a többi között, a legkisebb elöl. Az azonos számú megjegyzések név szerint követik egymást.
+form.notes.words = Szavak (nyelvi kulcs)
+form.notes.words.hint = A nyelvi kulcs, amely a megjegyzés szavait tartalmazza. Csak akkor változtasd, ha egy másik, a nyelvi fájlban már meglévő sorra akarsz mutatni. A szavak nélküli megjegyzést nem kínálja fel.

@@ -1,0 +1,35 @@
+# The owner screen for the Records board's time windows (the Record Periods form on /zigadmin). The file name is the key PREFIX: an entry here resolves as ziggfreedcommon.statboard.admin.<key>.
+
+form.period.title = Rekordidőszakok
+form.period.desc = Az időablakok, amelyek felett a Rekordok tábla rangsorol, például ma, ezen a héten vagy egy általad megadott tartomány. Válassz egy időszakot a módosításához, vagy adj hozzá egyet.
+form.period.kind = Időablak fajtája
+form.period.kind.hint = Mi az ablak: olyan, amely sosem ér véget, egy nap, egy hét, egy hónap, egy naptári esemény minden futamához egy, vagy két dátum közötti tartomány. Az új időszaknak típus kell, mielőtt fület mutat.
+form.period.kind.alltime = Mindenkori
+form.period.kind.daily = Nap
+form.period.kind.weekly = Hét
+form.period.kind.monthly = Hónap
+form.period.kind.season = Egy esemény minden futása
+form.period.kind.range = Dátumtartomány
+form.period.order = Fül helye
+form.period.order.hint = Hol áll a füle a többi között. A kisebb kerül előre.
+form.period.heading.window = Időablak
+form.period.startson = A hét kezdőnapja
+form.period.startson.hint = A nap, amelyen a heti ablak kezdődik. A többi típus figyelmen kívül hagyja.
+form.period.zone = Időzóna
+form.period.zone.hint = Az időzóna, amelyben a napot, hetet, hónapot vagy tartományt számolják, például UTC vagy America/New_York. A nem létező zónát elutasítja. Az üres UTC-t jelent. Tartsd a napi táblát UTC-n, hogy a napi kazamatával együtt forduljon át.
+form.period.keep = Megőrzött időablakok
+form.period.keep.hint = Hány ablakot tart meg a tábla, a futót is beleértve, és hány futamát tartja meg az egyes eseményeknek egy évszakos időszak. A régebbieket eldobja. A legkisebb az 1.
+form.period.heading.range = Tartomány és események
+form.period.from = A tartomány kezdete
+form.period.from.hint = A tartomány első pillanata, például 2026-10-12T00:00 formában, a fenti időzónában. Ami nem valódi dátum és idő, azt elutasítja. Az üres azt jelenti, hogy mindig is futott.
+form.period.to = A tartomány vége
+form.period.to.hint = A pillanat, amikor a tartomány véget ér, abból kihagyva, például 2026-10-19T00:00 formában. Ami nem valódi dátum és idő, azt elutasítja. Az üres azt jelenti, hogy sosem ér véget.
+form.period.event = Naptári esemény
+form.period.event.hint = Egy esemény minden futamának időszakához: melyik esemény, az azonosítója szerint. Az üres vagy a csillag minden futó eseményt követ. A többi típus figyelmen kívül hagyja.
+form.period.day.monday = Hétfő
+form.period.day.tuesday = Kedd
+form.period.day.wednesday = Szerda
+form.period.day.thursday = Csütörtök
+form.period.day.friday = Péntek
+form.period.day.saturday = Szombat
+form.period.day.sunday = Vasárnap

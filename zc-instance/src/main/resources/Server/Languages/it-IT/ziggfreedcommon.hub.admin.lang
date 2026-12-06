@@ -1,0 +1,34 @@
+# The owner screen for the temple hub's districts (the Hub Districts form on /zigadmin). The file name is the key
+# PREFIX: an entry here resolves as ziggfreedcommon.hub.admin.<key>.
+
+form.districts.title = Distretti dell'Hub
+form.districts.desc = Quali distretti stanno nell'hub del tempio e dove. Scegli un distretto per modificarlo.
+form.districts.enabled = Il distretto sorge nell'hub
+form.districts.enabled.hint = Disattivo esclude il distretto da ogni copia dell'hub che si apre da ora in poi, e il suo lotto mostra le impalcature. Una copia già aperta tiene la sua disposizione finché non si chiude.
+form.districts.season = Stagione
+form.districts.season.hint = La stagione in cui il distretto esiste, tramite il suo id. Vuoto significa tutto l'anno.
+form.districts.heading.lot = Lotto
+form.districts.lot = Lotto su cui sorge
+form.districts.lot.hint = Uno dei lotti fissi dell'hub: Atrio al centro, Nord, Est, Sud e Ovest intorno, o un piccolo lotto d'angolo come North_East_1. Due distretti su un lotto vengono segnalati, e il primo lo tiene.
+form.districts.size = Dimensione
+form.districts.size.hint = Piccolo è 24 blocchi per lato, Grande è 64. Un distretto più grande del suo lotto non sta da nessuna parte. Vuoto si adatta a qualsiasi lotto nomini.
+form.districts.size.small = Piccolo
+form.districts.size.large = Grande
+form.districts.fills = Riempie i lotti vuoti
+form.districts.fills.hint = Attivo, senza un lotto indicato, il distretto sta su ogni lotto della sua taglia che nessun altro distretto ha. Disattivo significa che sta solo dove gli viene detto.
+form.districts.heading.prefab = Costruzione
+form.districts.base = Prefab
+form.districts.base.hint = Il prefab da cui il distretto è costruito, come MyPack.Hub.Guild_Hall, o un gruppo che finisce con .*. Vuoto significa solo il pavimento e i punti.
+form.districts.overlays = Prefab di sovrapposizione
+form.districts.overlays.hint = Prefab scritti sopra la base in ordine, separati da virgole: abbellimenti o decorazioni stagionali. Vuoto significa nessuno.
+form.districts.floor = Blocco del pavimento
+form.districts.floor.hint = Il blocco in cui è posato il suolo del lotto. Vuoto lascia il suolo al prefab.
+form.districts.containers = Mantieni forzieri e contenitori
+form.districts.containers.hint = Attivo conserva i forzieri e gli altri contenitori dei prefab. Disattivo li esclude, perché ogni copia li costruisce di nuovo pieni.
+form.districts.heading.marker = Segnalino sulla mappa
+form.districts.icon = Icona del segnalino
+form.districts.icon.hint = L'immagine della mappa che il segnaposto usa, come Warp.png, Portal.png, Home.png, Spawn.png o Campfire.png.
+form.districts.markername = Nome del segnalino (chiave di lingua)
+form.districts.markername.hint = La chiave di lingua del nome che il segnaposto mostra. Vuoto significa che il segnaposto non ha nome.
+form.districts.markeranchor = Punto del segnalino
+form.districts.markeranchor.hint = Uno dei punti con nome del distretto su cui mettere il segnaposto. Vuoto lo mette al centro del lotto.

@@ -1,0 +1,25 @@
+# Pockets: a small container each player has of their own that opens anywhere (world/pocket).
+name = Bolso
+closed = Seu {0} está vazio, e você não pode guardar nada nele agora.
+unknown = Não existe esse bolso neste servidor.
+held = Seu {0} fica fechado enquanto suas próprias coisas estão guardadas aqui. Ele abre de novo quando você sair.
+in_fight = Seu {0} não abre enquanto você luta.
+factor.opens = um bolso que pode abrir aqui
+claims.section = Bolsos a esvaziar
+claims.row.meta = {0, number} {0, plural, one {pilha ainda está} other {pilhas ainda estão}} nele
+claims.line.count = {0, number}
+claims.block.held = O que contém
+claims.page.lead = Você não pode mais guardar coisas neste bolso, mas nada nele se perde. Abra-o para retirá-las.
+claims.page.more = e mais {0, number}
+claims.open = Abrir para retirar
+notice.waiting = Seu {0} ainda guarda coisas que você não pode mais devolver. Retire-as na aba Resgates.
+
+# The Pockets screen on the owner menu (/zigadmin).
+form.title = Bolsos
+form.desc = O pequeno recipiente de cada jogador que abre em qualquer lugar: seu tamanho, e se pode ser usado.
+form.on = Pode ser usado
+form.on.hint = Desligado: ninguém guarda nada neste bolso. O que os jogadores já guardam nele nunca se perde: eles o retiram na aba Resgates.
+form.size = Tamanho
+form.size.hint = Quantos espaços o bolso tem. 9 é uma fileira, 18 um baú pequeno. Um tamanho menor mantém o que os espaços além dele guardam; esses espaços só devolvem.
+form.fights = Abre em combate
+form.fights.hint = Desligado: o bolso nunca abre enquanto o jogador luta, duelo incluído, seja qual for a forma de abri-lo. Ligado: ele abre em luta também.

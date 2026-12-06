@@ -29,4 +29,24 @@ list.none = {0} hat keine Titel freigeschaltet.
 list.queued = Für den Login von {0} {1, plural, one {wartet} other {warten}} {1, number} {1, plural, one {Titeländerung} other {Titeländerungen}}.
 open.needs_player =Nur ein Spieler kann die Titelauswahl öffnen.
 open.failed = Die Titelauswahl konnte nicht geöffnet werden.
+desc.mark.family = Vergib, entziehe und liste die Zeichen eines Spielers, die neben seinem Namen erscheinen.
+desc.mark.grant = Gib einem Spieler ein Zeichen.
+desc.mark.revoke = Nimm einem Spieler ein Zeichen weg.
+desc.mark.list = Liste die Zeichen auf, die ein Spieler besitzt.
+desc.mark.arg.player = Der Spieler, auf den es wirkt. Standard: du.
+desc.mark.arg.mark = Die Zeichen-ID.
+mark.player.needed = Nenne einen Spieler mit --player=<Name>.
+mark.player.offline = Dieser Spieler ist nicht online, und seine Zeichen liegen auf seiner eigenen Entität.
+mark.player.no_record = {0} hat keinen Zeichen-Eintrag, in den sich schreiben ließe.
+mark.needed = Nenne ein Zeichen mit --mark=<ID>.
+mark.refused = '{0}' ist keine brauchbare Zeichen-ID: Sie enthält '|' oder ':', die das Speicherformat reserviert.
+mark.grant.done = {0} hat das Zeichen '{1}' bekommen.
+mark.grant.already = {0} besitzt das Zeichen '{1}' schon.
+mark.grant.unknown = Nichts Geladenes definiert ein Zeichen '{0}'; es wird trotzdem vergeben, falls das Paket, das es mitbringt, später lädt.
+mark.revoke.done = {0} wurde das Zeichen '{1}' weggenommen.
+mark.revoke.absent = {0} besaß das Zeichen '{1}' nicht.
+mark.list.header = Zeichen von {0} ({1, number}):
+mark.list.row = - {0}
+mark.list.row_shown = - {0} (angezeigt)
+mark.list.none = {0} besitzt keine Zeichen.
 

@@ -31,4 +31,24 @@ list.none = {0} no tiene títulos desbloqueados.
 list.queued = {1, number} {1, plural, one {cambio de título espera} other {cambios de título esperan}} a que {0} entre.
 open.needs_player = Solo un jugador puede abrir el selector de títulos.
 open.failed = No se pudo abrir el selector de títulos.
+desc.mark.family = Concede, revoca y lista las marcas de un jugador, los signos que se muestran junto a su nombre.
+desc.mark.grant = Da una marca a un jugador.
+desc.mark.revoke = Quita una marca a un jugador.
+desc.mark.list = Lista las marcas que tiene un jugador.
+desc.mark.arg.player = El jugador sobre el que actuar. Por defecto, tú.
+desc.mark.arg.mark = El id de la marca.
+mark.player.needed = Indica un jugador con --player=<nombre>.
+mark.player.offline = Ese jugador no está conectado, y sus marcas viven en su propia entidad.
+mark.player.no_record = {0} no tiene registro de marcas donde escribir.
+mark.needed = Indica una marca con --mark=<id>.
+mark.refused = '{0}' no es un id de marca utilizable: lleva '|' o ':', que el formato de guardado reserva.
+mark.grant.done = Se ha dado a {0} la marca '{1}'.
+mark.grant.already = {0} ya tiene la marca '{1}'.
+mark.grant.unknown = Nada de lo cargado define una marca '{0}'; se da igualmente, por si el pack que la trae se carga más tarde.
+mark.revoke.done = Se ha quitado a {0} la marca '{1}'.
+mark.revoke.absent = {0} no tenía la marca '{1}'.
+mark.list.header = Marcas que tiene {0} ({1, number}):
+mark.list.row = - {0}
+mark.list.row_shown = - {0} (mostrada)
+mark.list.none = {0} no tiene marcas.
 

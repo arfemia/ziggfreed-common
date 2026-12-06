@@ -17,6 +17,13 @@ shop.empty.closed = Лавка закрыта.
 shop.empty.nothing = Сейчас здесь ничего не продают.
 shop.empty.filtered = Под эти фильтры ничего не подходит.
 shop.offer.untitled = Безымянное предложение
+shop.locked.head = Закрыто
+shop.count.locked = Закрыто: {0, number}
+shop.filter.buyable = Можно купить сейчас
+shop.filter.locked = Закрыто
+shop.empty.locked_below = Сейчас нечего покупать. Закрытое смотрите ниже.
+shop.badge.also_needs = И ещё {0, number}
+shop.filter.tag = Только {0}
 
 # Плитка товара: строка цены у предложения, которое ничего не стоит, и у цены из большего числа частей,
 # чем помещается на плитке (сумма первой части, затем сколько ещё частей в полной цене).

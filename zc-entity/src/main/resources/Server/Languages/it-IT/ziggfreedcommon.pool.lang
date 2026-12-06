@@ -1,0 +1,10 @@
+# The Stat Pools screen on the owner menu (/zigadmin, OwnerForms/Stat_Pools.json): one row per pool a cost spends
+# whose stat file is tagged ZigOwnerPool, each opening its maximum and its refill.
+form.title = Riserve di Statistiche
+form.desc = Quanto è grande ogni riserva spendibile e con che velocità si riempie.
+form.heading = Riserva
+form.note = Le abilità pagano da qui. Una modifica raggiunge subito ogni giocatore, e Reimposta riporta la riserva com'è fornita.
+form.max = Massimo
+form.max.hint = Il massimo che la riserva contiene. Chi parte pieno parte pieno al nuovo massimo.
+form.regen = Ricarica al secondo
+form.regen.hint = Quanto torna ogni secondo, in combattimento o fuori. 0 ferma il riempimento.

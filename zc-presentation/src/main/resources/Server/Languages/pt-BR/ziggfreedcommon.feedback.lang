@@ -4,6 +4,7 @@
 quest.completed = Missão concluída: {0}
 quest.parked = Missão concluída: {0}. Volte para receber sua recompensa.
 quest.parked.no_space = Missão concluída: {0}. Libere espaço para receber sua recompensa.
+quest.parked.accept_site = Missão concluída: {0}. Receba sua recompensa onde você a aceitou.
 quest.claimed = Recompensas recebidas: {0}
 quest.objective_progressed = {0} ({1}/{2})
 quest.objective_finished = Objetivo concluído: {0}
@@ -19,6 +20,8 @@ encounter.defeated = {0} caiu
 encounter.defeated.share = Sua parte: {0}%, em {1, number} segundos.
 encounter.wiped = {0} sobreviveu a vocês
 encounter.wiped.seconds = Após {0, number} segundos. Ainda está lá.
+encounter.escaped = {0} escapou
+encounter.escaped.seconds = {0, number} segundos de luta. Não voltará por um tempo.
 gearset.active = {0} ({1, number}/{2, number})
 gearset.inactive = {0} ({1, number}/{2, number}): bônus perdido
 gearset.tier = {0}

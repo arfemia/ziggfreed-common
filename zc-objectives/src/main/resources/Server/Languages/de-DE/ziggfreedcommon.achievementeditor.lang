@@ -1,0 +1,158 @@
+# The achievement editor (zc-objectives objectives/authoring/): the Achievement Tool's wizard, also opened from the
+# progression admin page and /zigauthor open Achievement.
+# The file name is the key PREFIX: an entry here resolves as ziggfreedcommon.achievementeditor.<key>.
+# The criterion and reward pages share the quest editor's key names, so steps.slot and its neighbours are criteria here.
+
+title = Erfolgseditor
+
+# The pages, in order.
+page.achievement = Erfolg
+page.listing = Kategorie und Punkte
+page.criteria = Kriterien
+page.targets = Kriteriendetails
+page.title = Titel
+page.rewards = Belohnungen
+page.params = Belohnungsdetails
+
+# Achievement
+field.edit = Einen hier erstellten öffnen
+hint.edit = Wähle einen Erfolg, der auf diesem Server gemacht wurde, um ihn zu ändern. Lass beide Listen leer, um einen neuen zu machen.
+field.edit_shipped = Einen aus einem Paket öffnen
+hint.edit_shipped = Speichern macht eine eigene Kopie dieses Servers, die die des Pakets ersetzt.
+note.achievement = Benenne den Erfolg und sage, wofür er ist. Spieler lesen diese Worte, und der Name bildet auch die ID des Erfolgs, die sich nach dem ersten Speichern nie ändert.
+field.title = Name
+field.flavor = Beschreibung
+hint.flavor = Was Spieler unter seinem Namen lesen. Du kannst es leer lassen.
+
+# Category and points
+note.listing = Wähle, wo er im Buch steht, oder mache eine neue Kategorie dafür.
+field.category = Kategorie
+hint.category = Wähle eine vorhandene oder mache unten eine neue.
+header.new_category = Eine neue Kategorie
+field.new_category = Neue Kategorie erstellen
+field.category_name = Ihr Name
+hint.category_name = Was Spieler auf dem Reiter der Kategorie sehen.
+header.worth = Gruppe und Punkte
+field.subcategory = Gruppe innerhalb der Kategorie
+hint.subcategory = Ein Wort, um ihn mit anderen in seiner Kategorie zu gruppieren. Du kannst es leer lassen.
+field.points = Punkte
+hint.points = Was er zu den Erfolgspunkten eines Spielers beiträgt.
+note.enabled = Schalte das aus, damit Spieler ihn nicht mehr verdienen. Spieler, die ihn schon verdient haben, behalten ihn.
+field.enabled = Im Umlauf
+
+# Criteria
+note.steps = Wähle, was jedes Kriterium verlangt und wie oft. Spieler brauchen alle. Lass eines leer, um es zu überspringen. Das Ziel jedes Kriteriums wählst du auf der nächsten Seite.
+# {0} is the criterion's number.
+steps.slot = Kriterium {0, number}
+field.step_kind = Was zählt
+field.step_amount = Wie viele
+
+# Criterion details. In targets.slot, {1} is the criterion's kind.
+note.targets = Wähle, was jedes Kriterium zählt. Ein Name wie Skeleton zählt jede Art von Skelett. Match bestimmt, wie der Name verglichen wird, und die Zeile ist das, was Spieler dazu lesen.
+targets.slot = Kriterium {0, number}: {1}
+field.target = Ziel für Kriterium {0, number}
+hint.target = Lass es leer, um alles zu zählen.
+hint.target_place = Wähle, wen oder was dieses Kriterium nennt.
+hint.target_spot = Wähle einen Block in der Welt, um die Stelle zu markieren.
+field.match = Treffer
+field.line = Zeile, die Spieler lesen
+note.targets_none = Füge zuerst auf der letzten Seite ein Kriterium hinzu.
+
+# Title
+note.title = Ein Titel kommt in dem Moment, in dem ein Spieler den Erfolg verdient. Wähle einen vorhandenen, mache einen neuen oder lass beide leer für keinen.
+field.title_pick = Ein vorhandener Titel
+hint.title_pick = Lass es leer, um unten einen neuen zu machen, oder für keinen Titel.
+header.new_title = Ein neuer Titel
+field.new_title = Neuen Titel erstellen
+field.title_name = Sein Name
+hint.title_name = Wie der Maurer. Spieler können ihn neben ihrem Namen zeigen.
+field.title_flavor = Wie man ihn verdient
+hint.title_flavor = Was die Titelliste dazu sagt. Du kannst es leer lassen.
+field.title_place = Wo er steht
+hint.title_place = AFTER liest sich Alex der Maurer, COMMA liest sich Alex, der Maurer, und BEFORE liest sich der Maurer Alex.
+
+# Rewards
+note.rewards = Wähle bis zu drei Belohnungen. Spieler holen jede Belohnung in ihrem Buch ab. Jede Belohnung füllst du auf der nächsten Seite aus.
+rewards.slot = Belohnung {0, number}
+field.reward_kind = Belohnung
+
+# Reward details. In params.slot, {1} is the reward's kind; in field.param, {0} is the setting's name.
+params.slot = Belohnung {0, number}: {1}
+field.param = {0}
+field.param_required = {0} (erforderlich)
+field.params_free = Einstellungen
+hint.params_free = Diese Belohnung listet keine Einstellungen, schreibe sie also als Name=Wert, durch Kommas getrennt.
+note.params_none = Bei dieser Belohnung gibt es nichts auszufüllen.
+note.params_empty = Wähle zuerst auf der letzten Seite eine Belohnung.
+
+# Putting a pack's achievement back, shown only on this server's copy of one.
+header.restore = Die Version des Pakets
+note.restore = Die Kopie dieses Servers ersetzt einen Erfolg, den ein Paket mitbringt. Schalte das ein und speichere, um die Kopie zu entfernen und wieder die Version des Pakets zu nutzen. Spieler behalten, was sie verdient haben.
+field.restore = Version des Pakets wiederherstellen
+
+# Opening a saved achievement. {0} is the achievement's id.
+load.missing = Hier gibt es keinen Erfolg namens {0} mehr.
+load.unreadable = {0} konnte nicht gelesen werden und wurde nicht geöffnet. Das Server-Log sagt, warum.
+load.inherits = {0} baut auf einem anderen Erfolg auf, öffne ihn stattdessen im Asset-Editor.
+load.yearly = {0} kommt jedes Jahr wieder, öffne ihn stattdessen im Asset-Editor.
+load.capstone = {0} wird durch das Verdienen anderer Erfolge verdient, öffne ihn stattdessen im Asset-Editor.
+load.stencil = {0} wird für jeden Skill einmal ausgestanzt, öffne ihn stattdessen im Asset-Editor.
+load.nested = {0} nimmt einen Teil seiner ID aus seinem Ordner, öffne ihn stattdessen im Asset-Editor.
+
+# The preview.
+preview.untitled = Ein neuer Erfolg
+preview.new = Er bekommt seine ID aus seinem Namen, wenn du speicherst.
+preview.editing = Bearbeite {0}.
+preview.saved_as = Gespeichert als {0}.
+preview.shipped = Ein Paket bringt diesen Erfolg mit. Speichern macht eine eigene Kopie dieses Servers, die ihn ersetzt und den Updates des Pakets nicht mehr folgt.
+preview.server_copy = Das ist die eigene Kopie dieses Servers eines Erfolgs, den ein Paket mitbringt.
+preview.restore = Speichern entfernt diese Kopie und bringt die Version des Pakets zurück.
+preview.category = In {0}.
+preview.category_new = In {0}, einer neuen Kategorie.
+preview.category_new_unnamed = In einer neuen Kategorie, sobald du sie benennst.
+preview.no_category = Noch keine Kategorie.
+preview.subcategory = Gruppiert unter {0}.
+preview.points = Wert: {0, number} {0, plural, one {Punkt} other {Punkte}}.
+preview.out = Nicht mehr im Umlauf: Niemand kann ihn verdienen, und Spieler, die ihn verdient haben, behalten ihn.
+preview.all = Spieler brauchen alle diese:
+# {0} is the criterion's number, {1} its kind, {2} its target, {3} how many.
+preview.step = Kriterium {0, number}: {1} {2} ({3, number})
+preview.step_any = Kriterium {0, number}: {1}, alles ({2, number})
+preview.no_steps = Noch keine Kriterien.
+# {0} is the title's name.
+preview.title_new = Titel: {0}, ein neuer Titel.
+preview.title_new_unnamed = Ein neuer Titel, sobald du ihn benennst.
+preview.place_after = Er steht hinter dem Namen eines Spielers, wie Alex {0}.
+preview.place_comma = Er steht hinter dem Namen eines Spielers und einem Komma, wie Alex, {0}.
+preview.place_before = Er steht vor dem Namen eines Spielers, wie {0} Alex.
+preview.title = Titel: {0}.
+preview.no_title = Kein Titel.
+preview.title_lands = Der Titel kommt in dem Moment, in dem er verdient wird.
+# {0} is the reward's number, {1} its kind, {2} its settings.
+preview.reward = Belohnung {0, number}: {1} ({2})
+preview.reward_bare = Belohnung {0, number}: {1}
+preview.no_rewards = Noch keine Belohnungen.
+preview.claim = Belohnungen werden im Buch abgeholt.
+preview.earned_rewards = Spieler, die ihn schon verdient haben, können jede Belohnung abholen, die du hinzufügst.
+preview.earned_title = Änderst du seinen Titel, bekommen Spieler, die ihn schon verdient haben, den neuen beim nächsten Einloggen.
+preview.earned_kind = Änderst du, was ein Kriterium zählt, beginnt es für Spieler, die noch daran arbeiten, von vorn.
+# {0} is a reward's kind and {1} what it pays; in param_doc, {0} is a setting and {1} what it means.
+preview.kind_doc = {0}: {1}
+preview.param_doc = {0}: {1}
+
+# Why Next or Save refused.
+check.title = Gib dem Erfolg einen Namen.
+check.backslash = Worte dürfen keinen Backslash enthalten.
+check.category = Wähle eine Kategorie oder mache eine neue.
+check.category_name = Benenne die neue Kategorie.
+check.points = Punkte muss eine ganze Zahl sein.
+check.amount = Kriterium {0, number} braucht eine Anzahl von 1 oder mehr.
+check.steps = Füge mindestens ein Kriterium hinzu.
+check.target_spot = Kriterium {0, number} braucht eine Stelle. Wähle einen Block in der Welt.
+check.target_place = Kriterium {0, number} braucht ein Ziel.
+check.title_both = Wähle einen vorhandenen Titel oder mache einen neuen, nicht beides.
+check.title_name = Benenne den neuen Titel.
+check.title_words = Die Worte des Titels dürfen keinen Backslash und keine geschweiften Klammern enthalten.
+check.params_free = Die Einstellungen von Belohnung {0, number} müssen als Name=Wert gelesen werden, durch Kommas getrennt.
+check.param_required = Belohnung {0, number} braucht {1}.
+check.param_number = {1} von Belohnung {0, number} muss eine Zahl sein.

@@ -1,0 +1,60 @@
+# Where a creature is found: the place words the @found: text argument names, read from the game's spawn assets.
+# The file name is the key PREFIX: an entry here resolves as ziggfreedcommon.found.<key>.
+# A place word is the game's environment id without Env_ and its Zone<n>_ tier, lowercased (Env_Zone3_Glacial is
+# glacial); a narrower id falls back to its parent word (caves_volcanic_t3, caves_volcanic, caves). A pack adds or
+# rewords a place in its own lang file as found.place.<word>. A place with no entry is left out of the sentence.
+# Each value reads after a preposition: "Hunt a few across {0}".
+
+place.plains = a síkságok
+place.forests = az erdők
+place.swamps = a mocsarak
+place.mountains = a hegyek
+place.azure = az azúr erdők
+place.autumn = az őszi erdők
+place.glacial = a gleccserek
+place.tundra = a tundra
+place.deserts = a sivatagok
+place.oasis = az oázis
+place.savanna = a szavanna
+place.scrub = a bozótos
+place.plateaus = a fennsíkok
+place.shores = a partok
+place.wastes = a pusztaságok
+place.volcanoes = a vulkánok
+place.jungles = a dzsungelek
+place.warm = a meleg tengerek
+place.temperate = a mérsékelt tengerek
+place.cold = a hideg tengerek
+place.caves = a barlangok
+place.sewers = a csatornák
+place.mineshafts = az aknák
+place.outlander = az Outlander földek
+
+# Two or three places joined. The words are the translator's to order.
+join.two = {0} és {1}
+join.three = {0}, {1} és {2}
+
+# When a creature appears, read from its spawn rules' hours and joined after a place ("in the forests, by day").
+# Said only when every rule agrees; a creature out at any hour, or whose rules disagree, reads nothing here.
+when.day = , nappal
+when.night = , éjjel
+
+# When a creature's rules give its places different hours, each place is said with its own, read after "in":
+# "in the autumn woods and the plains at night, and in the forests at any hour". {0} is a place or places.
+hours.day = {0} nappal
+hours.night = {0} éjjel
+hours.any = {0} bármely órában
+hours.two = {0}, és itt: {1}
+hours.three = {0}, itt: {1}, és itt: {2}
+
+# A place whose zones keep different hours is said with its zone ("the forests of the Emerald Wilds"), so no zone is
+# promised hours only another zone keeps. A zone word is the environment id's Zone<n> tier, lowercased
+# (Env_Zone3_Forests is zone3), named as the game names its zones; a pack adds its own zone in its own lang file.
+zoned = {0} / {1}
+zone.zone1 = a Smaragd Vadon
+zone.zone2 = az Üvöltő Homok
+zone.zone3 = a Suttogófagy Határvidék
+zone.zone4 = a Feldúlt Földek
+
+# A creature with no spawn data, or none in a place with a name above.
+none = a vadon

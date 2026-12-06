@@ -1,2 +1,12 @@
 Ziggfreed_Objective_Book.name = Livro de objetivos
 Ziggfreed_Objective_Book.description = Abre suas missões e conquistas.
+Zig_Author_Tool.name = Ferramenta de Criação
+Zig_Author_Tool.description = De que toda ferramenta de autoria é feita. Pegue uma ferramenta na aba Ferramentas de Autoria em vez disso.
+Zig_Author_Inspect.name = Ferramenta de Inspeção
+Zig_Author_Inspect.description = Clique em um bloco, criatura ou item para ver o seu id e as famílias, grupos e tags em que ele está.
+Zig_Author_Quest.name = Ferramenta de Missões
+Zig_Author_Quest.description = Clique em um personagem, criatura, bloco ou item para começar uma missão com ele. Clique em um personagem para que ele a dê.
+Zig_Author_Achievement.name = Ferramenta de Conquistas
+Zig_Author_Achievement.description = Clique em um bloco, criatura, item ou personagem para começar uma conquista com ele.
+Zig_Author_Reputation.name = Ferramenta de Reputação
+Zig_Author_Reputation.description = Clique em um personagem para adicioná-lo a uma reputação, ou clique em qualquer lugar para criar uma reputação ou mudar uma.

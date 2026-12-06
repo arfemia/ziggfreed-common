@@ -1,0 +1,127 @@
+# The trainer page's own lines (com.ziggfreed.common.objectives.trainer) and the library's sample trainer.
+# The file name is the key PREFIX: an entry here resolves as ziggfreedcommon.trainer.<key>.
+
+page.title.none = Eğitmen
+page.lead = Ne yaptığını ve neye mal olduğunu görmek için listeden bir şey seç.
+page.empty = Şu an burada öğrenilecek bir şey yok.
+page.unavailable = Bu eğitmen şu an sana öğretemiyor.
+action.failed = Bir şeyler ters gitti. Birazdan yeniden dene.
+none = Burada eğitmen yok.
+refused.far = Bunu yapmak için eğitmenin yanına git.
+
+part.learn = Öğren
+part.quests = Görevler
+part.services = Hizmetler
+
+learn.meta = {0}, seviye {1, number}
+learn.cost = {0, number} {0, plural, other {puan}}
+learn.block = Gerekenler
+learn.need.level = {1} içinde seviye {0, number} ol
+learn.need.free = Öğrenmek ücretsiz
+learn.need.points = {1} kaynaklı {0, number} {0, plural, other {puan}}
+learn.taken = {1, number} kezin {0, number} kadarı öğrenildi
+learn.action = Öğren
+learn.confirm = Ödemek için tekrar bas
+learn.done = {0} öğrendin.
+learn.state.learn = Öğren
+learn.state.learned = Öğrenildi
+learn.state.level = Seviye {0, number}
+learn.state.locked = Kilitli
+# Why a pick cannot be learned is the track module's line (ziggfreedcommon.track.lang, refused.*), as on the tree.
+
+quest.meta = Görev
+quest.action = Görevi gör
+quest.hint = Bu eğitmenin görev listesinden al, teslim et ve ödülünü teslim al.
+quest.refused = Görev listesi açılamadı.
+quest.state.available = Mevcut
+quest.state.active = Aktif
+quest.state.collect = Teslim al
+quest.state.done = Tamamlandı
+quest.state.waiting = Sonra
+quest.state.locked = Kilitli
+
+# Every service's row reads this once it can be done.
+service.state.ready = Hazır
+
+# The respec: {0} the track; in service.respec.meta {0} how many picks it would clear. What a respec did, and why one
+# was refused, is the track module's line (ziggfreedcommon.track.lang, respec.* and refused.*), as on the tree.
+service.respec.title = {0} sıfırla
+service.respec.meta = Yeniden yapılacak {0, number} {0, plural, other {seçim}}
+service.respec.meta.none = Sıfırlanacak bir şey yok
+service.respec.lead = {0} üzerinde yaptığın her seçimi siler ve harcadığın her puanı geri verir. Bir eğitmenin sana öğrettikleri kalır.
+service.respec.price = Fiyat
+service.respec.free = Bedava
+service.respec.action = Sıfırla
+service.respec.confirm = Sıfırlamak için tekrar bas
+
+# A respec of one kind of pick on every track (a respec file whose Where names this trainer): its row's meta, {0} how
+# many picks it would clear; the page's line when the file has no description of its own; what it gives back.
+service.respec_kind.meta = Silinecek {0, number} {0, plural, other {seçim}}
+service.respec_kind.lead = Bu türden öğrendiğin her şeyi siler ve maliyetini, tuttuğu pay hariç, geri verir. Sana verilenler kalır.
+service.respec_kind.back = Geri alırsın
+service.respec_kind.back.none = Geri verilecek bir şey yok
+
+# The next prestige of a track, shown once the climb has reached the level it needs: {0} the track. In
+# service.prestige.meta {0} is the prestige it starts; in service.prestige.done {1} is the prestige now; in
+# service.prestige.line.gain {0} is the percent more every gain on it pays and {1} the track.
+service.prestige.title = Prestij {0}
+service.prestige.meta = Prestij {0, number} hazır
+service.prestige.lead = {0} baştan başla ve yeniden tırman.
+service.prestige.block = Ne olur
+service.prestige.line.best = En iyi seviyen kalır, açtığı her şey de.
+service.prestige.line.keep = Seçimlerin olduğu gibi kalır.
+service.prestige.line.remember = Seçimlerin bir kenara konur ve geri tırmanırken yeniden yapabilirsin.
+service.prestige.line.clear = Seçimlerin silinir, böylece yeniden seçebilirsin.
+service.prestige.line.taught = Bir eğitmenin sana öğrettikleri kalır.
+service.prestige.line.gain = O andan sonra {1} üzerinde {0, number}% daha fazla kazanırsın.
+service.prestige.action = Prestij
+service.prestige.confirm = Prestij için tekrar bas
+service.prestige.done = {0} yeniden başlattın. Bu prestij {1, number}.
+service.prestige.refused.none = {0} için sana kalan prestij yok.
+
+# The picks a prestige put aside on a track, shown while any wait: {0} the track. In service.respend.meta {0} is how
+# many; in service.respend.done {0} is how many came back and {1} the track.
+service.respend.title = {0} üzerindeki seçimlerin
+service.respend.meta = Kenara konan {0, number} {0, plural, other {seçim}}
+service.respend.lead = Son prestijin bu seçimleri kenara koydu. Puanların yettiği kadar, yaptığın sırayla yeniden al.
+service.respend.block = Geri gelenler
+service.respend.action = Yeniden al
+service.respend.confirm = Almak için tekrar bas
+service.respend.done = {0, number} {0, plural, other {seçim}} {1} üzerinde geri geldi.
+service.respend.none = {0} üzerinde kenara konan seçimlerin hiçbiri henüz geri gelemez.
+
+# A track's suggested build, shown while there are points to spend on it and picks of it not taken yet: {0} the
+# track. In service.starter.meta {0} is how many picks are left of it; in service.starter.done {0} is how many were
+# taken and {1} the track.
+service.starter.title = {0} için önerilen yapı
+service.starter.meta = Yapılacak {0, number} {0, plural, other {seçim}}
+service.starter.lead = {0} üzerindeki puanlarını, yettiği kadar, sırayla önerilen şekilde harca. Sıfırlama sonra kendi seçimini yapmanı sağlar.
+service.starter.block = Yapı
+service.starter.action = Puanları harca
+service.starter.confirm = Harcamak için tekrar bas
+service.starter.done = {1} üzerinde önerilen yapının {0, number} {0, plural, other {seçimini}} aldın.
+service.starter.none = Önerilen yapının hiçbiri {0} üzerinde henüz alınamaz.
+
+# The stance screen a trainer opens, for a track whose picks join a stance held here. {0} is the track.
+service.stances.title = {0} için Duruşlar
+service.stances.meta = Hangi duruşları tutacağını seç
+service.stances.lead = {0} üzerindeki bazı seçimlerin yalnızca bir duruşta tuttuğun sürece sayılır. Hangilerini seçeceğini ve birini yeniden bırakmayı duruş ekranını açarak yap.
+service.stances.action = Duruşları aç
+service.stances.refused = Şu an hiçbir duruş tutulamaz.
+
+# The offers a trainer sells for a track, each one a shop offer tagged with the track. The offer's own name and line
+# come from the offer; these are the words around it.
+service.offers.untitled = Teklif
+service.offers.state.bought = Alındı
+service.offers.state.locked = Kilitli
+service.offers.price = Fiyat
+service.offers.action = Satın al
+service.offers.confirm = Satın almak için tekrar bas
+
+# A pick a list names more than once: {0} how many times.
+service.picks.ranks = {0, number} {0, plural, other {derece}}
+
+example.name = Örnek Eğitmen
+example.greet = Örnek parkurun sunduklarını öğretirim. Tırmandıkça gel, ne kadar yükselirsen öğrenecek o kadar çok şey var.
+example.opt.train = Eğit
+example.opt.farewell = Hoşça kal.

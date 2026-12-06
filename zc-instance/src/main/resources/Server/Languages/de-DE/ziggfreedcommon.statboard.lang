@@ -21,6 +21,7 @@ since.days = Vor {0, number} {0, plural, one {Tag} other {Tagen}}
 
 # The period tabs (Server/ZiggfreedCommon/StatPeriods).
 period.all_time = Gesamt
+period.daily = Heute
 period.weekly = Diese Woche
 period.monthly = Dieser Monat
 # A season tab, one per run of a calendar event: {0} is the event's name, {1} the year the run
@@ -34,12 +35,14 @@ section.adventure = Abenteuer
 section.dungeons = Dungeons
 section.renown = Ansehen
 section.bosses = Bosse
+section.endless_runs = Endlose Läufe
 section.combat.hint = Besiege Mobs oder fordere einen Boss heraus, um auf diese Tafel zu kommen. Deine Tode zählen hier auch.
 section.gathering.hint = Baue Blöcke ab oder platziere sie, stelle Gegenstände von Hand her oder sammle Dinge auf, um auf diese Tafel zu kommen.
 section.adventure.hint = Schließe Quests ab, sprich mit Figuren, gewinne Runden oder spiel einfach, um auf diese Tafel zu kommen.
 section.renown.hint = Schließe die Ziele des Spiels ab oder verdiene dir Ruf bei einer Fraktion, um auf diese Tafel zu kommen. Ansehen zählt nur für Gesamt.
 section.bosses.hint = Hilf, einen Boss zu besiegen, um auf diese Tafel zu kommen.
 section.dungeons.hint = Beginne, schließe ab oder scheitere an einem Dungeon-Lauf, um auf diese Tafel zu kommen.
+section.endless_runs.hint = Schaffe eine Welle in einem Lauf eines endlosen Dungeons, um auf dieses Brett zu kommen.
 
 # Die Aufteilung der Boss-Tafel: ihre erste Wahl, die Gruppen, in denen ein Boss steht, und die Gruppengrößen eines Bosses.
 bosses.all = Alle Bosse

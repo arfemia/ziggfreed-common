@@ -1,0 +1,692 @@
+# What the track module says. The file name is the key PREFIX: an entry here resolves as
+# ziggfreedcommon.track.<key>.
+
+# How a requirement on a track reading is named when nothing names the track.
+factor.track_level = bir parkurdaki seviye
+factor.track_climb = bir parkurdaki mevcut seviye
+factor.track_tier = bir parkurdaki kademe
+factor.track_prestige = bir parkurdaki prestij
+# A lock line's name for a reading on a track that names itself: {0} the track.
+factor.level_of = {0} seviyesi
+factor.climb_of = mevcut {0} seviyesi
+factor.prestige_of = {0} prestiji
+# A lock line's name for a tier gate: {0} the tier, {1} the track.
+factor.tier_in = {1} içinde {0}
+# How a requirement on how often a pick was taken is named: generic, then for a pick or option that names
+# itself ({0} the pick or option): pick_of where it asks for the pick held ("Requires Edge"), pick_rank_of
+# beside the rank it asks for ("Requires Edge rank 2").
+factor.track_pick = bir parkurda alınan seçimler
+factor.track_pick_owned = bir parkurda öğrenilen seçimler
+factor.track_picks_taken = öğrenilen seçimler
+factor.track_pick_live = bu sunucudaki bir perk
+factor.track_pick_open = alabileceğin bir perk
+factor.pick_of = {0}
+factor.pick_rank_of = {0} derecesi
+# How a requirement on the points spent in a branch of a track's tree is named: generic, then for a branch ({0}).
+factor.track_branch_spent = bir dalda harcanan puan
+factor.branch_points = {0} puanı
+
+# The Claims tab's list of choices waiting. In claims.row.meta {0} is how many choices wait on the track.
+claims.section = Bekleyen seçimler
+claims.row.meta = {0, number} {0, plural, other {seçim}} bekliyor
+claims.page.lead = Bu seçimleri yapmak sana kalmış. Her seviye kendi seçimini sunar, herkes için aynı.
+# A waiting choice's heading: {0} the level it opened at; a pick taken outright; how many to choose, {0} of them.
+claims.block.level = Seviye {0, number}
+claims.block.pick = Almaya hazır
+claims.block.choose = {0, number} seç
+claims.block.points = Harcanacak puan
+claims.line.points = {0, number} {0, plural, other {puan}} kaldı
+claims.tag.remembered = Son seçimin
+# Under the page when more wait than it lists: {0} how many more.
+claims.page.more = Bunlardan sonra {0, number} {0, plural, other {seçim}} daha bekliyor.
+
+# Why a pick could not be taken, or a respec or a build swap could not be done, on every page that offers one (a
+# track's tree, a trainer). In refused.level {0} is the level it needs and {1} the track.
+refused.level = Önce {1} içinde {0, number}. seviyeye ulaş.
+refused.locked = Bunun istediğini henüz karşılamıyorsun.
+refused.before = Önce ondan önce gelenlere ihtiyacın var.
+refused.node = Bu seçimin öbür tarafını aldın. Yeniden seçmek için geri al ya da sıfırla.
+# The same where a page knows which side: {0} the side taken, {1} the track it was taken on.
+refused.node.face = {1} içinde {0} aldın, bu seçimin öbür tarafı. Yeniden seçmek için geri al ya da {1} sıfırla.
+refused.points = Bunun için daha fazla puana ihtiyacın var.
+refused.cap = Buna harcayabileceğin tüm puanı harcadın.
+refused.maxed = Bunu zaten aldın.
+refused.elsewhere = Bunu başka yerdeki bir eğitmen öğretir.
+refused.pay = Bunun bedelini henüz ödeyemezsin.
+refused.combat = Savaşırken bunu yapamazsın.
+refused.encounter = Patron savaşı sırasında bunu yapamazsın.
+refused.other = Bu şu anda yapılamaz.
+# What a player's own respec did: {0} the track, {1} how many picks it cleared.
+respec.done = {0} sıfırlandı: {1, number} {1, plural, other {seçim}} temizlendi ve puanları yeniden harcayabilirsin.
+respec.nothing = {0} üzerinde temizleyecek bir şeyin yok.
+# What a player's respec of one kind of pick did (a respec file such as a trainer offers): {0} the respec, {1} how many
+# picks it cleared.
+respec.kind.done = {0} tamam: {1, number} {1, plural, other {seçim}} temizlendi ve maliyetleri geri verildi.
+respec.kind.nothing = {0} için temizlenecek bir şeyin yok.
+
+# A Track reward as it reads in a reward list: {0} the amount, {1} the track's name.
+reward.gain = +{0, number} {1}
+reward.loss = {0, number} {1}
+reward.minutes = {0, number} dakika {1}
+# A lamp (minutes of play a player puts into tracks of their choice). lamp.item.* is the item's tooltip line: {0} the
+# minutes each pick pays, {1} how many picks. lamp.reward is how it reads in a reward list. lamp.pays is what one pick
+# pays beside it on the picker, lamp.paid the chat line after: {0} the amount, {1} the track.
+lamp.item.name = Alıştırma Lambası
+lamp.item.description = Oynama dakikalarının nereye gideceğini seçmek için kullan.
+lamp.item.one = {0, number} dakikalık oynamanın nereye gideceğini seçmek için kullan. Orada kendi seviyende ödenir.
+lamp.item.many = Her biri {0, number} dakikalık oynama için {1, number} farklı yer seçmek için kullan. Her biri orada kendi seviyende ödenir.
+lamp.reward = Alıştırma Lambası: {1, number} {1, plural, other {seçim}} için {0, number} dakikalık oynama
+lamp.title = Alıştırma Lambası
+lamp.line.one = {0, number} dakikalık oynamanın nereye gideceğini seç. Orada seviyende ödenir.
+lamp.line.many = Her biri {0, number} dakikalık oynama için {1, number} farklı yer seç. Her biri orada seviyende ödenir.
+lamp.heading = Seçimlerin
+lamp.note = Burada yalnızca hâlâ geliştirebileceklerin görünür. Kullan'a basınca lamba tükenir.
+lamp.pick = Şuna koy
+lamp.pays = +{0, number}
+lamp.use = Lambayı kullan
+lamp.paid = Lamba sana {1} içinde {0, number} verdi.
+lamp.empty = Bu lamba boş.
+lamp.refused.gone = Bu lambayı artık taşımıyorsun.
+lamp.refused.same = Her seçim için farklı bir yer seç.
+lamp.refused.changed = Seçebileceklerin değişti. Yeniden seç.
+lamp.refused.none = Şu anda geliştirebileceğin hiçbir şey bu lambayı alamaz.
+# A boost lamp (a boost a player points at a track of their choice). {0} the boost's percent, {1} how long it runs,
+# {2} how many picks. lamp.boost.reward is how it reads in a reward list, lamp.boost.pays what a pick gets beside it
+# on the picker, lamp.boost.refused the line when the boost could start on none of the picks.
+lamp.boost.item.name = Boost Lambası
+lamp.boost.item.description = Bir boostun nereye gideceğini seçmek için kullan.
+lamp.boost.item.one = {1} için +{0, number}% boostun nereye gideceğini seçmek için kullan.
+lamp.boost.item.many = Her biri {1} için +{0, number}% boost olan {2, number} farklı yer seçmek için kullan.
+lamp.boost.reward = Boost Lambası: {1} için +{0, number}%, {2, number} {2, plural, other {seçim}} için
+lamp.boost.title = Boost Lambası
+lamp.boost.line.one = {1} için +{0, number}% boostun nereye gideceğini seç. Kullan'a basınca başlar.
+lamp.boost.line.many = Her biri {1} için +{0, number}% boost olan {2, number} farklı yer seç. Kullan'a basınca başlarlar.
+lamp.boost.pays = +{0, number}%
+lamp.boost.refused = Boost şu anda başlayamadı, bu yüzden lambayı tutuyorsun.
+# A Pick reward as it reads in a reward list: {0} the pick it teaches.
+reward.pick = {0} öğren
+
+# A Claim's title. An unlock: {0} the track, {1} the level it was reached at. A track reward: {0} the track. A
+# prestige rank's pay: {0} the track, {1} the rank's numeral (III).
+claim.unlock = {0}: seviye {1}
+claim.reward = {0}
+claim.prestige = {0}: Prestij {1}
+
+# A TRACK_LEVEL step: {0} the level, {1} the track. A TRACK_TIER step: {1} the tier. The .any twins read when a
+# step names no track or tier; a TRACK_TIER step naming no tier counts tiers reached, {0} of them.
+objective.track_level = {1} içinde {0}. seviyeye ulaş
+objective.track_level.any = Herhangi bir parkurda {0}. seviyeye ulaş
+# An ANIMAL_CARE step: {0} how many cares, {1} the care (Feed, Tame, Harvest, Pet, Breed).
+objective.animal_care = Hayvanlara {0} kez bak ({1})
+objective.animal_care.any = Hayvanlara {0} kez bak
+objective.track_tier = Ulaş: {1}
+objective.track_tier.any = {0} kademeye ulaş
+# A TRACK_PICKS step: {0} how many takes, {1} what it counts (a pick's name, or objective.track_picks.family for a
+# pattern naming several). The .any twin reads when a step names no pattern.
+objective.track_picks = {1} içinden {0} öğren
+objective.track_picks.any = {0} seçim öğren
+objective.track_picks.family = bu seçimler
+
+# The categories the library ships.
+category.combat = Dövüş
+category.gathering = Toplama
+category.crafting = Üretim
+
+# The library's sample track and its tiers (switched off unless an owner turns it on).
+example.name = Örnek Parkur
+example.tier.novice = Çaylak
+example.tier.adept = Kalfa
+example.tier.expert = Uzman
+example.picks = Örnek Seçimler
+example.option.vigor = Dinçlik
+example.option.vigor.desc = Daha fazla can.
+example.option.stamina = Soluk
+example.option.stamina.desc = Daha fazla dayanıklılık.
+example.option.focus = Odak
+example.option.focus.desc = Daha fazla mana.
+# The sample track's tree (switched off unless an owner turns it on): its two branches and their nodes.
+example.branch.guard = Muhafız
+example.branch.swift = Çevik
+example.tree.toughness = Dayanıklılık
+example.tree.toughness.desc = Daha fazla can.
+example.tree.footing = Duruş
+example.tree.footing.desc = Daha fazla dayanıklılık.
+example.tree.stand = Sıkı Tut
+example.tree.stand.desc = Çok daha fazla can. Almak Atılma'yı kapatır.
+example.tree.rush = Atılma
+example.tree.rush.desc = Çok daha fazla dayanıklılık. Almak Sıkı Tut'u kapatır.
+example.tree.stride = Uzun Adım
+example.tree.stride.desc = Daha fazla dayanıklılık.
+example.tree.clarity = Berraklık
+example.tree.clarity.desc = Daha fazla mana.
+example.tree.rock_lore = Kaya Bilgisi
+example.tree.rock_lore.desc = Taş daha hızlı kırılır, burada daha çok kazanırsın ve vuruşların yanan bir hedefe daha sert iner.
+example.trainer.footwork = Ayak Oyunu
+example.trainer.footwork.desc = Daha fazla can, örnek eğitmen öğretir.
+example.trainer.guard = Sağlam Savunma
+example.trainer.guard.desc = Çok daha fazla can, örnek eğitmen öğretir.
+# The sample stance (switched off unless an owner turns it on), its two kinds, its two faces and its slot key.
+example.stance = Örnek Duruş
+example.stance.desc = Burada öğrendiklerinden bir seferde yalnızca birini tut. Anahtarı ikinci bir yuva açar.
+example.stance.guard = Muhafız
+example.stance.swift = Çevik
+example.stance.rooted = Köklü
+example.stance.rooted.desc = Tuttuğun sürece daha fazla can.
+example.stance.fleet = Çevik
+example.stance.fleet.desc = Tuttuğun sürece daha fazla dayanıklılık.
+example.stance.key = İkinci Yuva
+example.stance.key.desc = Örnek duruşun ikinci yuvasını açar.
+# The sample respec of what a trainer taught (switched off unless an owner turns it on).
+example.respec = Dersleri Unut
+example.respec.desc = Örnek eğitmenin sana öğrettiği ilk dersi unut. Puanlar geri gelir, eşyaların da yarısı.
+
+# /zigtrack, the admin family. The command.desc.* keys are what the engine's own help resolves a command or
+# an argument's description from.
+command.desc.family = Oyuncuların parkurlarını oku ve kaydır.
+command.desc.add = Bir oyuncunun parkurunu, bir ödülün yapacağı gibi kaydır.
+command.desc.show = Bir oyuncunun parkurlarını göster, çevrimiçi olsun ya da olmasın.
+command.desc.prestige = Bir oyuncunun bir parkurdaki tırmanışını yeniden başlat.
+command.desc.pick = Bir oyuncunun parkurunda seçim yap: sunulan bir seçeneği seç ya da doğrudan satın alınan bir seçimi, seviyesine bakmadan, nerede öğretilirse öğretilsin ve bedelini almadan ver.
+command.desc.undo = Bir oyuncunun hâlâ geri alınabilen son seçimini geri al.
+command.desc.respec = Bir oyuncunun bir parkurda yaptığı her seçimi temizle ve puanları geri ver. Bir eğitmenin öğrettiği kalır. --kind ile, bunun yerine her parkurda bir tür seçimin sıfırlama dosyasını bedava çalıştır.
+command.desc.arg.kind = Id'siyle bir sıfırlama dosyası: her parkurda bir tür seçimi temizler ve söylediğini geri verir.
+command.desc.savebuild = Bir oyuncunun bir parkurda kullandığı seçimleri kayıtlı yapılarından biri olarak kaydet.
+command.desc.swapbuild = Bir oyuncunun bir parkurdaki seçimlerini kayıtlı yapılarından biriyle değiştir, değişimin bedelini öde.
+command.desc.builds = Bir oyuncunun bir parkurdaki kayıtlı yapılarını listele.
+command.desc.respend = Bir prestijin bir parkurda kenara koyduğu seçimleri, puanlar elverdiği kadar, sırayla yeniden harca.
+command.desc.starter = Bir oyuncu için bir parkurun önerilen yapısından geriye kalanı, puanları elverdiği kadar, sırayla harca.
+command.desc.lamp = Bir oyuncuya lambalar ver: seçtiği parkurlara, her biri oradaki seviyesinde, koyduğu oynama dakikaları ya da seçtiği bir parkurda başlattığı bir boost.
+command.desc.arg.price = XP fiyat tablosunun bir satırı: her seçimin kaç dakika ödediği.
+command.desc.arg.minutes = Her seçimin ödediği oynama dakikası, fiyat satırınınkinin yerine.
+command.desc.arg.price.level = Her seçimi, parkurdaki seviyesi ne olursa olsun, herkes için bu seviyeden fiyatlandır.
+command.desc.arg.maxlevel = Her seçimi oyuncunun parkurdaki seviyesinden fiyatlandır, bunun üstüne asla çıkma.
+command.desc.arg.picks = Oyuncunun kaç farklı parkur seçtiği, her biri tam ödenir.
+command.desc.arg.tracks = Gidebileceği parkurlar, id'siyle, virgülle ayrılmış. Kategorinin her parkuru için boş bırak.
+command.desc.arg.category = Parkur verilmemişse, bu kategorinin her parkuru; birkaçı virgülle ayrılır. Her parkur için boş bırak.
+command.desc.arg.minlevel = Oyuncunun bir parkuru seçebilmesi için parkurun ulaşmış olması gereken seviye.
+command.desc.arg.except = Asla gidemeyeceği parkurlar, id'siyle, virgülle ayrılmış.
+command.desc.arg.lamp.boost = Id'siyle bir boost: bunun yerine boost lambaları verir; her seçim bu boostu seçilen parkurda başlatır.
+command.desc.arg.lamp.percent = Bir boostla: ne kadar artırdığı, yüzde olarak. Boostun kendisininki için boş bırak.
+command.desc.arg.lamp.seconds = Bir boostla: ne kadar sürdüğü, saniye olarak. Boostun kendisininki için boş bırak.
+command.desc.arg.quantity = Kaç lamba, en fazla bir yığın.
+command.desc.arg.points = Önerilen yapının yalnızca ilk bu kadar puanını harca. Yapının tamamı için boş bırak.
+command.desc.arg.slot = Hangi kayıtlı yapı, numarasıyla.
+command.desc.arg.force = Hiçbir kayıtlı yapı kullanılan seçimleri tutmasa bile değiştir. O seçimler kaybolur.
+command.desc.arg.option = Seçilecek seçenek, id'siyle.
+command.desc.arg.pick = Seçim, id'siyle.
+command.desc.arg.level = Yapılacak seçimin seviyesi. Seçeneği sunan, bekleyen en düşük seçim için boş bırak.
+command.desc.arg.player = Çevrimiçi olması gereken oyuncu. Varsayılan sensin.
+command.desc.arg.player.any = Oyuncu: çevrimiçi biri için bir ad, değilse bir oyuncu id'si. Varsayılan sensin.
+command.desc.arg.track = Parkur, id'siyle.
+command.desc.arg.amount = Ne kadar ekleneceği. Negatif bir miktar bir kısmını alır.
+command.desc.arg.exact = Miktarı olduğu gibi ekle, her bonusun ve boostun ötesinde. Dünyanın kuralları ve parkurun seviye sınırı yine geçerlidir.
+command.player.needed = Bir oyuncuyu --player=<ad> ile belirt.
+command.player.offline = Bu oyuncu şu anda bir dünyada değil. Biraz sonra yeniden dene.
+command.player.unknown = '{0}' adlı bir oyuncu bulunamadı. Oyuncu id'si de işe yarar.
+command.track.needed = Bir parkuru --track=<id> ile belirt.
+command.track.unknown = Burada '{0}' adlı açık bir parkur yok.
+command.amount.needed = Sıfırdan başka bir miktarı --amount=<n> ile belirt.
+command.add.price.nothing = Bu fiyat {0} üzerinde hiçbir şey ödemez: eğrisinde Tempo yok ya da fiyat hiç dakika belirtmiyor.
+command.lamp.needed = Her seçimin ödediğini --price=<id> ya da --minutes=<n> ile, başlattığı boostu --boost=<id> ile belirt.
+command.lamp.refused = {0} oyuncusuna hiçbir lamba verilemedi.
+command.lamp.done = {1} oyuncusuna {0, number} {0, plural, other {lamba}} verildi.
+# In command.add.done {0} is the track, {1} the player, {2} how far it moved, {3} the level now and {4} how many
+# unlock Claims it parked.
+command.add.done = {1}, {0} üzerinde {2, number} ilerledi ve şimdi {3, number}. seviyede. {4, number} {4, plural, other {Hak}} bekletildi.
+command.add.unchanged = {0}, {1} için ilerlemedi: sınırında ya da hiçbir şey işlemedi.
+command.add.locked = {1}, {0} için gerekenleri karşılamıyor, bu yüzden hiçbir şey ilerlemedi.
+# A track that adds up other tracks holds nothing of its own: {0} the track.
+command.add.sums = {0} başka parkurları toplar ve kendine ait bir şey tutmaz, bu yüzden onun yerine onlardan birini kaydır.
+# In the prestige lines {0} is the track and {1} the player; {2} is the prestige now, or the level the next one needs.
+command.prestige.done = {1}, {0} parkuruna yeniden başladı. Prestij {2, number}.
+command.prestige.not_ready = {1} için bir sonraki prestijden önce {0} içinde {2, number}. seviye gerekiyor.
+command.prestige.not_allowed = {0} için {1} parkurunda prestij kalmadı.
+# /zigtrack show. In command.show.line {0} is the track, then its level, best level, prestige and value.
+command.show.head = {0} oyuncusunun parkurları:
+command.show.line = {0}: seviye {1, number}, en iyi {2, number}, prestij {3, number}, değer {4, number}
+command.show.none = {0} için burada gösterilecek parkur yok.
+# The picks waiting under a show: {0} the track and {1} how many wait; an offer, {0} its level, {1} the options, {2}
+# the slot; a pick taken outright, {0} its name, {1} its id; {0} points left.
+command.show.waiting = {0}: {1, number} {1, plural, other {seçim}} bekliyor
+command.show.offer = Seviye {0, number}: {1} (yuva {2})
+command.show.free = Almaya hazır: {0} ({1})
+command.show.points = Harcanacak {0, number} {0, plural, other {puan}}
+# /zigtrack pick. In each line {0} is the track, {1} the player and {2} the option or pick.
+command.pick.needed = Bir seçeneği --option=<id> ile ya da bir seçimi --pick=<id> ile belirt.
+command.pick.done = {1}, {0} üzerinde {2} aldı.
+command.pick.unknown = {0} içinde {1} için bu adda bir seçim yok.
+command.pick.not_live = Bu oyuncu şu anda bir dünyada değil. Biraz sonra yeniden dene.
+command.pick.not_open = {2}, {0} üzerinde {1} için henüz açık değil.
+command.pick.already_made = {1}, {0} üzerinde bu seçimi zaten yaptı.
+command.pick.not_offered = {1} oyuncusunun {0} üzerinde bekleyen hiçbir seçimi {2} sunmuyor.
+command.pick.wrong_count = {0} üzerindeki bu seçim başka sayıda seçenek alır.
+command.pick.locked = {1}, {2} için gerekenleri karşılamıyor.
+command.pick.needs_prerequisite = {1} için {2} öncesinde {0} üzerinde başka bir seçim gerekiyor.
+command.pick.no_points = {1} oyuncusunda {2} için gereken puan yok.
+command.pick.spend_cap = {1}, {2} içinde o havuzdan izin verilen her şeyi harcadı.
+command.pick.maxed = {1}, {2} seçimini alınabileceği kadar sık aldı.
+command.pick.elsewhere = {2} burada değil, bir eğitmende alınır.
+command.pick.node_taken = {1}, {0} üzerinde o seçimin öbür tarafını zaten aldı, bu yüzden {2} kapalı.
+command.pick.cannot_pay = {1}, {2} bedelini henüz ödeyemez.
+command.pick.nothing = {0} üzerinde {1} için hiçbir şey değişmedi.
+# /zigtrack undo: {0} the track, {1} the player, {2} what was undone; in command.undo.none {0} is the player and {1}
+# the most minutes a pick stays undoable. /zigtrack respec: {2} how many picks cleared.
+command.undo.done = {1} oyuncusunun {0} üzerindeki {2} seçimi geri alındı.
+# command.undo.batch: a batch spent in one go (a starter build) undone whole; {2} how many picks came back.
+command.undo.batch = {1} oyuncusunun {0} üzerindeki, hepsi bir seferde yapılmış son {2, number} {2, plural, other {seçim}} geri alındı.
+command.undo.none = {0} için geri alınacak seçim kalmadı. Bir seçim, sayfası kapanana kadar ve en fazla {1, number} {1, plural, other {dakika}} geri alınabilir.
+command.respec.done = {1} oyuncusunun {0} üzerinde yaptığı {2, number} {2, plural, other {seçim}} temizlendi.
+command.respec.none = {1} için {0} üzerinde temizlenecek seçim yok.
+# /zigtrack respec --kind: {0} the respec, {1} the player, {2} how many picks it cleared.
+command.respec.kind.done = {0}, {1} için {2, number} {2, plural, other {seçimi}} temizledi ve maliyetlerini geri verdi.
+command.respec.kind.none = {1} için {0} ile temizlenecek bir şey yok.
+command.respec.kind.unknown = Burada '{0}' adlı açık bir sıfırlama yok.
+command.respec.needed = Bir parkuru --track=<id> ile ya da bir sıfırlamayı --kind=<id> ile belirt.
+# In command.undo.needed {0} is the player and {1} the pick that could not be undone.
+command.undo.needed = {0}, {1} seçimini henüz geri alamaz: sonraki bir seçim hâlâ ona ihtiyaç duyuyor. Önce onu geri al.
+# In command.undo.needed.batch {0} is the player, {1} how many picks the batch made in one go holds, {2} the track.
+command.undo.needed.batch = {0}, {2} üzerinde bir seferde yapılan {1, number} {1, plural, other {seçimi}} henüz geri alamaz: sonraki bir seçim hâlâ onlara ihtiyaç duyuyor. Önce onu geri al.
+# The saved builds. {0} is the track, {1} the player, {2} the build's number, {3} how many picks; in build.no_slot {1}
+# is how many builds the track keeps. In the build list's lines {0} is the build's number and {1} how many picks.
+command.build.slot.needed = Kayıtlı bir yapıyı --slot=<n> ile belirt.
+command.build.saved = {1} oyuncusunun {0} üzerindeki seçimleri {2, number}. yapı olarak kaydedildi: {3, number} {3, plural, other {seçim}}.
+command.build.swapped = {1}, {0} üzerinde {2, number}. yapıya geçti: {3, number} {3, plural, other {seçim}} geri geldi.
+command.build.none = {0} için kayıtlı yapı yok.
+command.build.no_slot = {0} için {1, number} kayıtlı {1, plural, other {yapı}} var. Birini numarasıyla belirt.
+command.build.unknown = {0} burada açık değil.
+command.build.in_combat = {1} savaşta. Savaş bitince yapı değiştirilebilir.
+command.build.in_encounter = {1} bir patron savaşında. Bitince yapı değiştirilebilir.
+command.build.cannot_pay = {1}, {0} üzerinde bir değişimin bedelini ödeyemez.
+command.build.in_use = {1} o yapıyı {0} üzerinde zaten, kaydedildiği gibi kullanıyor. Hiçbir şey alınmadı.
+command.build.unsaved = {1} oyuncusunun {0} üzerinde kullandığı seçimler hiçbir kayıtlı yapıda yok, bu yüzden değişim onları kaybettirir. Önce onları bir yapı olarak kaydet ya da yine de değiştirmek için --force ekle. Hiçbir şey alınmadı.
+command.build.head = {1} oyuncusunun {0} üzerindeki kayıtlı yapıları, en fazla {2, number}:
+command.build.line = Yapı {0, number}: {1, number} {1, plural, other {seçim}}
+command.build.line.active = Yapı {0, number}: {1, number} {1, plural, other {seçim}}, kullanımda
+command.build.line.empty = Yapı {0, number}: hiçbir şey kayıtlı değil
+# /zigtrack respend: {0} the track, {1} the player, {2} how many picks were spent again.
+command.respend.done = {1}, {0} üzerinde hatırlanan {2, number} {2, plural, other {seçimi}} yeniden harcadı.
+command.respend.none = {1} için şu anda {0} üzerinde yeniden harcanabilecek hatırlanan seçim yok.
+# /zigtrack starter: {0} the track, {1} the player, {2} how many picks of the suggested build were spent.
+command.starter.done = {1}, {0} üzerinde önerilen yapıdan {2, number} {2, plural, other {seçim}} harcadı.
+command.starter.none = {1} için şu anda {0} üzerinde harcanacak önerilen yapıdan bir şey kalmadı.
+# /zigtrack stance, a player's own verbs in the admin family: any player acts on themselves, an operator on anyone.
+command.desc.stance = Bir oyuncunun duruşlarında tuttuklarını listele, tut ve bırak.
+command.desc.stance.list = Bir duruşun yuvalarını ve her birinin tuttuğunu listele.
+command.desc.stance.hold = Öğrenilmiş bir şeyi bir duruşun en düşük açık yuvasında tut.
+command.desc.stance.release = Bir duruşta tutulan bir şeyi, duruşun istediğini ödeyerek bırak.
+command.desc.arg.stance = Duruş, id'siyle.
+command.desc.arg.stance.player = Çevrimiçi olması gereken oyuncu. Varsayılan sensin; başkasını belirtmek sunucu operatörü ister ve bedavaya, her yerde işler.
+command.desc.arg.face = Neyin tutulacağı ya da bırakılacağı, seçim id'siyle.
+command.stance.others = Bunu başka bir oyuncu için yalnızca bir sunucu operatörü yapabilir.
+command.stance.needed = Bir duruşu --stance=<id> ile belirt.
+command.stance.unknown = Burada '{0}' adlı açık bir duruş yok.
+command.stance.none = Burada açık bir duruş yok.
+command.stance.face.needed = Neyin tutulacağını ya da bırakılacağını --face=<seçim id> ile belirt.
+# In command.stance.list.head {0} is the stance, {1} the player, {2} the slots open and {3} the slots there are; in
+# the slot lines {0} is the slot and {1} what it holds.
+command.stance.list.head = {1} için {0}: {3, number} {3, plural, other {yuva}} içinden {2, number} açık
+command.stance.list.held = {0}: {1}
+command.stance.list.empty = {0}: boş
+command.stance.list.closed = {0}: kapalı
+# In the hold and release lines {0} is the stance, {1} the player, {2} what was held or released, and {3} the slot it
+# went into, or why it was refused.
+command.stance.hold.done = {1} artık {0} içinde {2} tutuyor, {3}.
+command.stance.hold.refused = {1}, {0} içinde {2} tutamaz. {3}
+command.stance.release.done = {1}, {0} içinden {2} bıraktı.
+command.stance.release.refused = {1}, {0} içinden {2} bırakamaz. {3}
+# The World Rules screen on the owner menu (OwnerForms/Track_World_Rules.json), which edits track-world-rules.json one
+# rule at a time.
+form.rules.title = Dünya Kuralları
+form.rules.desc = Her dünyanın kurallarının, orada parkurların ne kazandığını ve seçimlerinin ne verdiğini nasıl değiştirdiği. Değiştirmek için bir kural seç.
+form.rules.note = Bir kuralın hangi dünyaları kapsadığı ve her yeni kural dosyalara yazılır: bir paketin TrackWorldRules klasörü, mods/ziggfreedcommon/track-world-rules.json ya da bir dünyanın kendi oynanış ayarı. Her kuralı bir anda kapatmak için kural listesinin üstündeki anahtarı kullan.
+form.rules.on = Bu kural geçerli
+form.rules.on.hint = Kapalıyken kural durur ama hiçbir yerde uygulanmaz; bu yüzden dünyaları, onları anan sonraki kuralı izler.
+form.rules.heading.gain = Buradaki kazanç
+form.rules.gain.on = Kazanç burada işler
+form.rules.gain.on.hint = Kapalıyken bu dünyalarda her parkurdaki her kazanç durur.
+form.rules.multiplier = Çarpan
+form.rules.multiplier.hint = Buradaki her kazancın çarpıldığı sayı: 1 değişmez, 2 ikiye katlar, 0 durdurur.
+form.rules.disabled = Kazanç sağlamayan parkurlar
+form.rules.disabled.hint = Parkur ya da kategori id'leri, virgülle ayrılmış. Bunlar, aşağıdaki liste ne derse desin burada hiçbir şey kazanmaz.
+form.rules.allowed = Yalnızca bu parkurlar kazanır
+form.rules.allowed.hint = Parkur ya da kategori id'leri, virgülle ayrılmış. Herhangi birini anarsa, dışarıda bıraktığı her parkur burada hiçbir şey kazanmaz. Boş bırakılırsa kuralın kendi listesi geçerlidir.
+form.rules.hits = Oyunculara vuruşlar öder
+form.rules.hits.hint = Açıkken başka bir oyuncuya vuruş, bir yaratığa vuruşun yaptığı gibi burada ödeme yapar; dövüşlerinin eğitmesi gereken bir PvP arenası için.
+form.rules.heading.grants = Seçimlerin burada verdikleri
+form.rules.grants.on = Verilenler açık kalır
+form.rules.grants.on.hint = Kapalıyken bir oyuncu buradayken seçimlerin verdiği her şey alınır. Dünyadan ayrılmak onu geri verir.
+form.rules.ability = Yetenekler
+form.rules.ability.hint = Kapalıyken buradaki Yetenek ailesindeki verilenler alınır ve bu anahtarı okuyan bir mod için buradaki yetenekler kapatılır.
+form.rules.combat = Savaş Bonusları
+form.rules.combat.hint = Kapalıyken buradaki Savaş ailesindeki verilenler alınır.
+form.rules.stat = İstatistik Bonusları
+form.rules.stat.hint = Kapalıyken seçimlerin burada verdiği statlar alınır. Yukarıda açık bir ailedeki stat kalır.
+# The Level Curves screen on the owner menu (OwnerForms/Track_Curves.json), which edits track-curves.json one curve at
+# a time. In form.curves.preview {0}, {2}, {4} and {6} are levels and {1}, {3}, {5} and {7} the value each one takes.
+form.curves.title = Seviye Eğrileri
+form.curves.desc = Parkurların tırmandığı eğrilerde her seviyenin ne kadar tuttuğu. Değiştirmek için bir eğri seç.
+form.curves.heading = Formül
+form.curves.note = Her seviye, altındaki seviyeler üzerinden floor(l + Scale x 2^(l / 7)) toplamının dörtte biri artı Base x seviye x (seviye - 1) / 2 tutar. Kaydetmek tüm formülü track-curves.json içine yazar; bu eğri için diğer her ayarın üstüne geçer.
+form.curves.base = Taban
+form.curves.base.hint = Sabit kısım. Yükseldikçe her seviye aynı oranda yavaşlar.
+form.curves.scale = Ölçek
+form.curves.scale.hint = Yaklaşık her yedi seviyede bir ikiye katlanan kısım. Yükseldikçe geç seviyeler çok daha yavaşlar.
+form.curves.preview = {0, number}. seviyeye ulaşmak için: {1, number}. Seviye {2, number}: {3, number}. Seviye {4, number}: {5, number}. Seviye {6, number}: {7, number}.
+# The Respec Prices screen on the owner menu (OwnerForms/Track_Respec.json), which edits tracks.json one track at a time.
+form.respec.title = Sıfırlama Bedelleri
+form.respec.desc = Bir oyuncunun bir parkurun seçimlerini sıfırlamak için ödediği; bir eğitmende ya da ağacında. Değiştirmek için bir parkur, altındaki her parkuru değiştirmek için bir şablon parkur seç.
+form.respec.note = Bir sıfırlamanın bedeli, Yaşam Özü ve eşya olarak. Bir şablon parkurun satırı, altındaki kendi bedelini yazmayan her parkur için bunu belirler. Başka bir cüzdandaki bedel tracks.json içinde kalır. Başka parkurları okuyan birleşik bir parkurun sıfırlanacak seçimi yoktur, bu yüzden oradaki bedel bir işe yaramaz.
+form.respec.per_level = Seviye başına ödenen
+form.respec.per_level.hint = Oyuncunun en iyi seviyesinin her seviyesi için bedelin kaç kez ödendiği, yukarı yuvarlanır. Yarım, iki seviyede bir kezdir. Sıfır, seviye ne olursa olsun bir kez öder.
+# The Unlock Levels screen on the owner menu (OwnerForms/Track_Unlocks.json), which edits tracks.json one track at a time.
+form.unlocks.title = Kilit Açma Seviyeleri
+form.unlocks.desc = Her parkurun ödüllerinin ödendiği seviyeler ve çalıştırdıkları komutlar. Bir ödülü başka seviyeye taşımak için bir parkur, altındaki her parkur için değiştirmek için bir toplu satır seç.
+form.unlocks.note = Her ödül satırı, oyuncunun ulaştığı seviyelerinin her biri için bir kez öder ve Alınacaklar sekmesinde bekler. Bir satırı bir oyuncunun geçtiği seviyeye taşımak ona öder. Yalnızca değiştirdiğin satırlar tracks.json içine kaydedilir, bu yüzden dokunmadığın satırlardaki güncelleme yine sunucuna ulaşır. Toplu bir satırdaki değişiklik altındaki her parkura ulaşır, ama o satırı kendisi değiştiren bir parkur kendisininkini korur.
+form.unlocks.rows = Ödül satırları
+form.unlocks.rows.hint = Her satır, adı, bir eşittir işareti ve ödediği seviyelerdir; boşlukla ayrılır, her katında ödeyen satır için every ve bir sayı yazılır, satırlar virgülle ayrılır: level_500=500, points=every 15. Dışarıda bıraktığın satır seviyelerini korur. Eşittir işaretinden sonra hiçbir şey olmayan satır hiçbir seviyede ödemez.
+form.unlocks.parent = Toplu: bunun altındaki her parkur
+form.unlocks.commands = Satırların çalıştırdığı komutlar
+form.unlocks.commands.hint = Bunu yalnızca bir sunucu operatörü görür. Her komut, satırının adı, bir eşittir işareti ve komut satırıdır; oyuncu satırın ödülünü teslim alınca konsol olarak çalışır: level_500=/say {player} reached 500. Bir satır birden fazla çalıştırabilir. Durdurmak için bir komutu çıkar. İçinde virgül olan bir komut tracks.json içinde değiştirilir.
+# The Combined Tracks screen on the owner menu (OwnerForms/Track_Derived.json), which edits tracks.json one track at a time.
+form.derived.title = Birleşik Parkurlar
+form.derived.desc = Seviyesi başka parkurlardan okunan parkurlar, toplam seviye gibi. Hangi parkurların ve hangi seviyeden sayılacağını değiştirmek için birini seç.
+form.derived.note = Birleşik bir parkur parkurlarının seviyelerini toplar ya da en yükseğini okur. Değişiklik hemen görünür ve bir oyuncuya zaten ödenmiş hiçbir şey yeniden ödenmez.
+form.derived.min_level = Şu seviyeden sayılır
+form.derived.min_level.hint = Bir parkurun sayılması için ulaşması gereken seviye. 2, hâlâ ilk seviyesindeki her parkuru dışarıda bırakır; bu yüzden sonradan eklenen bir parkur, tırmanılana kadar kimsenin toplamını kaydırmaz.
+form.derived.tags = Etiketli parkurlar
+form.derived.tags.hint = Dosyası bu etiketlerden birini taşıyan her parkur sayılır, virgülle ayrılmış. Başka bir modun eklediği parkur etiketi taşıyarak katılır.
+form.derived.tracks = Ada göre parkurlar
+form.derived.tracks.hint = Ayrıca sayılan parkur id'leri, virgülle ayrılmış.
+form.derived.categories = Parkur kategorileri
+form.derived.categories.hint = Bu kategorilerin her parkuru da sayılır, virgülle ayrılmış.
+form.derived.except = Hariç tutulan
+form.derived.except.hint = Onları ne getirirse getirsin asla sayılmayan parkur id'leri, virgülle ayrılmış.
+form.curves.heading.pace = Tempo
+form.curves.pace.note = Bir saatlik düzenli oynamanın her seviyeden itibaren ne kazandırdığı. Dakika olarak fiyatlanan bir ödül, oyuncunun bulunduğu bandın o kadar dakikasını öder.
+form.curves.pace = Bantlar
+form.curves.pace.hint = Her bant, başladığı seviye, bir eşittir işareti ve oradan itibaren saat başına miktardır, virgülle ayrılmış: 1=16000, 10=22000. Dışarıda bıraktığın bant olağan miktarını korur. 0 olan bir bant birini çıkarır.
+form.prices.title = XP Fiyatları
+form.prices.desc = Her ödül türünün kaç dakikalık oynama ödediği: görevler, pano işleri, zindan temizlemeleri, başarımlar. Değiştirmek için birini seç.
+form.prices.note = Bir ödül bunlardan birini adlandırır. Gittiği yeteneğin temposunda o kadar dakika öder; oyuncu kazandığında hesaplanır.
+form.prices.minutes = Dakika
+form.prices.minutes.hint = Kaç dakikalık düzenli oynama ödediği. 0 hiçbir şey ödemez.
+form.prices.level = Seviyede
+form.prices.level.hint = Herkese bu seviyenin dakikalarını öde. Bir seviye için yapılmış tek seferlik içerik için. 0 oyuncunun kendi seviyesini kullanır.
+form.prices.maxlevel = Şu seviyeye kadar
+form.prices.maxlevel.hint = Oyuncunun kendi seviyesini kullanırken bunun üstüne asla çıkma; böylece kolay, tekrarlanabilir içerik daha fazla ödemez. 0 sınır koymaz.
+form.keys.title = Azalan Anahtarlar
+form.keys.desc = Bir kaynağın azalan getirilerinin neye göre saydığı: bir nokta, bir şey türü, bir istasyon ya da tek bir yaratık. Değiştirmek için birini seç.
+form.keys.note = Bir kaynağın azalan getirileri bunlardan birini adlandırır. Okuduğu her değer kendi sayımını tutar; bu yüzden tek bir nokta ya da tek bir yaratık tekrar tekrar daha az öder.
+form.keys.cell = Alan boyutu
+form.keys.cell.hint = Dünyanın her alanını, bu kadar blok genişliğindeki küplerde ayrı say. 1 her bloktur. 0 yeri dışarıda bırakır.
+form.keys.target = Türe göre
+form.keys.target.hint = Her blok, yaratık ya da eşya türünü ayrı say.
+form.keys.qualifier = Silaha göre
+form.keys.qualifier.hint = Her silahı ya da anın diğer ayrıntısını ayrı say.
+form.keys.victim = Yaratığa göre
+form.keys.victim.hint = Her tek yaratığı ya da oyuncuyu, yalnızca türünü değil, ayrı say.
+form.keys.station = İstasyona göre
+form.keys.station.hint = Bir anın üzerinde çalışıldığı her istasyonu ayrı say.
+form.settings.title = Parkur Ayarları
+form.settings.desc = Her parkurun bu sunucuda nasıl ödeme yaptığı, her parkurun kendi dediğinin yanında.
+form.settings.heading.idle = Boşta oyuncular
+form.settings.idle = Boşta sayılmadan önceki dakika
+form.settings.idle.hint = Bu kadar dakika boyunca hareket etmeden, etrafa bakmadan ya da bir şey kullanmadan durunca, oyuncu yeniden hareket edene kadar hiçbir şey kazanmaz. 0 onları asla durdurmaz.
+form.settings.heading.sources = XP kaynakları
+form.settings.everymatch = Her eşleşme öder
+form.settings.everymatch.hint = Bir blok, av ya da vuruş, bir grubu paylaşan birkaç yetenekteki XP satırlarıyla eşleşince (iki yeteneğin de listelediği bir kütük): açıkken onu listeleyen her yetenek öder, kapalıyken yalnızca satırı onu en yakın adlandıran öder. Bir kaynak XP Kaynakları ekranında başka türlü diyebilir.
+form.settings.heading.gainstats = Her parkurun kendi XP bonusu
+form.settings.gainstats.note = Her yetenek ve her itibar, bu ayarlardan yapılmış kendi XP bonus statını alır; bu yüzden bir ekipman, bir perk ya da bir yemek yalnızca birini artırabilir. Biri için kendi stat dosyasını getiren bir paket kendisininkini korur.
+form.settings.gainstats.min = En düşük bonus
+form.settings.gainstats.min.hint = Bir parkurun kendi bonusunun itilebileceği en düşük değer, yüzde olarak. -100, ekipmanın bir parkurun kazançlarını en fazla durdurabileceği, XP'yi asla alamayacağı demektir.
+form.settings.gainstats.max = Herkesin sahip olduğu bonus
+form.settings.gainstats.max.hint = Ekipman ve perklerden önce her oyuncunun her parkurda sahip olduğu bonus, yüzde olarak. 0 hiç vermez; 10 herkese her yetenekte ve itibarda 10% fazla verir.
+form.settings.gainstats.hide = Eşya ipuçlarında gizle
+form.settings.gainstats.hide.hint = Açıkken bir parkurun kendi bonusu eşyanın ipucunda gösterilmez. Kapalıyken gösterir; bu yüzden tek bir yeteneği artıran eşya bunu söyler.
+gain_stat = {track} Bonus XP: {value}%
+gain_stat.reputation = {track} Kazanç: {value}%
+form.settings.heading.prestige = Prestij dereceleri
+form.settings.prestige.note = Her parkur için bir anda prestij ve bir derecenin nasıl göründüğü. Tek bir parkurun prestij yapıp yapmadığı ve bir prestijin neyi koruduğu Prestij ekranındadır.
+form.settings.prestige.enabled = Prestij açık
+form.settings.prestige.enabled.hint = Kapalıyken her parkur ne derse desin bu sunucudaki her prestij durur. Kazanılmış dereceler fazladan kazançlarını, rozetlerini ve unvanlarını korur.
+form.settings.prestige.colours = Derece renkleri
+form.settings.prestige.colours.hint = Menülerde her derecenin rengi, #rrggbb olarak, virgülle ayrılmış: ilki 1. derece, sonuncusu listeyi aşan her derecedir.
+form.settings.prestige.nameplate = Derece isim levhasında
+form.settings.prestige.nameplate.hint = Açıkken prestij yapmış bir oyuncunun en yüksek derecesini, başının üstündeki adının yanında [III] gibi bir rakam olarak gösterir. Kapalıyken yalnızca adı gösterir.
+form.settings.prestige.titles = Unvanı olan dereceler
+form.settings.prestige.titles.hint = Bir parkurun kaç derecesinin kendi unvanını kazandığı. Bunu aşan derece kazanmaz. 0 hiç unvan kazandırmaz.
+# The Prestige screen on the owner menu (OwnerForms/Track_Prestige.json), which edits tracks.json one track at a time.
+form.prestige.title = Prestij
+form.prestige.desc = Her parkurun tepesine yakın yeniden başlatılıp başlatılamayacağı, bunun neyi koruduğu ve neyi ödediği. Değiştirmek için bir parkur seç.
+form.prestige.heading.when = Ne zaman
+form.prestige.when.note = Bir oyuncu, parkuru öğreten bir eğitmende prestij yapar. İlk prestij başlangıç seviyesi artı 1 ister, ikincisi artı 2, böyle sürer.
+form.prestige.ranks = İzin verilen sayı
+form.prestige.ranks.hint = Bir oyuncunun bu parkurda kaç kez prestij yapabileceği. 0 bunun için prestiji kapatır.
+form.prestige.unlimited = Sınırsız
+form.prestige.unlimited.hint = Açıkken oyuncu, yukarıdaki sayı ne derse desin istediği kadar prestij yapabilir.
+form.prestige.base = Başlangıç seviyesi
+form.prestige.base.hint = İlk prestij bu seviye artı 1 ister. Parkurun en üst seviyesinin altında tut, yoksa kimse prestij yapamaz. Bir itibar için en üst derecesinin seviyesini yaz.
+form.prestige.heading.picks = Prestijin koruduğu
+form.prestige.picks.note = Koru, aşağıdaki anahtarlar ne derse desin her seçimi olduğu gibi bırakır. Hatırla ve Temizle yalnızca aşağıdaki anahtarların açtığını sıfırlar, geri kalan her şey kalır.
+form.prestige.build = Prestijden sonra seçimler
+form.prestige.build.hint = Boş bırakılırsa parkurun kategorisi karar verir: savaş korur, toplama ve üretim hatırlar.
+form.prestige.build.keep = Hepsini koru
+form.prestige.build.remember = Hatırla, geri tırmanırken yeniden sunulur
+form.prestige.build.clear = Yeni seçim için temizle
+form.prestige.resets.picks = Ağaç seçimlerini sıfırla
+form.prestige.resets.picks.hint = Açıkken parkurun puanlarıyla alınan seçimleri sıfırlar. Boş bırakılırsa açık.
+form.prestige.resets.techniques = Teknikleri sıfırla
+form.prestige.resets.techniques.hint = Açıkken Teknikleri sıfırlar. Bir Teknik yalnızca oyuncu yeniden satın alınca geri gelir. Boş bırakılırsa açık.
+form.prestige.resets.trainer = Eğitmenin öğrettiğini sıfırla
+form.prestige.resets.trainer.hint = Açıkken bir eğitmenin öğrettiği, başka türden olmayanı sıfırlar. Boş bırakılırsa kapalı.
+form.prestige.resets.abilities = Öğrenilen yetenekleri sıfırla
+form.prestige.resets.abilities.hint = Açıkken öğrenilmiş yetenekleri sıfırlar. Boş bırakılırsa kapalı.
+form.prestige.resets.mastery = Ustalık satırını sıfırla
+form.prestige.resets.mastery.hint = Açıkken Ustalık satırını sıfırlar. Boş bırakılırsa kapalı.
+form.prestige.heading.pays = Prestijin ödediği
+form.prestige.gain = Ek kazanç
+form.prestige.gain.hint = Prestij yapmış bir oyuncunun bu parkurda ne kadar fazla kazandığı, yüzde olarak; bir prestijden sonra da on prestijden sonra da aynı. 0 fazladan bir şey ödemez.
+form.prestige.boost_cap = Boost olarak say
+form.prestige.boost_cap.hint = Açıkken fazladan kazancı boostların sınırı altında bir boost daha sayar. Kapalıyken onu sınırı aşarak üstüne öder.
+form.prestige.titles = Derece başına unvan
+form.prestige.titles.hint = Açıkken her derece için, kazanılana kadar gizli kalan kendi unvanını verir; Parkur Ayarları'nın dediği kadar derece için.
+form.prestige.essence = Her derecenin ödediği Yaşam Özü
+form.prestige.essence.hint = Her prestij derecesinin Yaşam Özü olarak ödediği; teslim alınana kadar Alınacaklar sekmesinde bekler. 0 hiç ödemez. Kendi cüzdanında ödeyen bir mod bunu kendi ekranında belirler.
+# A prestige rank as every surface shows it. In prestige.badge and prestige.mark {0} is the rank as a numeral (III); in
+# prestige.name {0} is the player's name and {1} their mark; in prestige.ready {0} is the track; in prestige.next_at {0}
+# is the level the next prestige needs.
+prestige.badge = Prestij {0}
+prestige.mark = [{0}]
+prestige.name = {0} {1}
+prestige.ready = Prestij hazır: {0} öğreten bir eğitmene git
+prestige.next_at = {0, number}. seviyede prestij
+# What a prestige does, line by line, on a trainer's prestige and a skill's tile. In prestige.line.restart {0} is the
+# track; in prestige.line.gain {0} is the percent more every gain on it pays and {1} the track; in prestige.line.badge
+# {0} is the rank's badge.
+prestige.line.restart = {0} üzerindeki seviyen en baştan başlar ve yeniden tırmanırsın.
+prestige.line.best = En iyi seviyen kalır; bu yüzden açtığı hiçbir şey yeniden kilitlenmez ve hiçbir seviye ödülü iki kez ödenmez.
+prestige.line.keep_all = Yaptığın her seçim olduğu gibi kalır.
+prestige.line.picks.remember = Ağaç seçimlerin kenara konur. Geri tırmanırken her biri sana yeniden sunulur.
+prestige.line.picks.clear = Ağaç seçimlerin temizlenir, böylece yeniden seçebilirsin.
+prestige.line.picks.kept = Ağaç seçimlerin olduğu gibi kalır.
+prestige.line.techniques.remember = Tekniklerin kenara konur. Geri istediğinde birini yeniden satın al.
+prestige.line.techniques.clear = Tekniklerin temizlenir. Geri istediğinde birini yeniden satın al.
+prestige.line.techniques.kept = Tekniklerin kalır.
+prestige.line.trainerpicks.remember = Bir eğitmenin sana öğrettikleri, yeniden öğrenene kadar kenara konur.
+prestige.line.trainerpicks.clear = Bir eğitmenin sana öğrettikleri temizlenir.
+prestige.line.trainerpicks.kept = Bir eğitmenin sana öğrettikleri kalır.
+prestige.line.abilities.remember = Öğrendiğin yetenekler, yeniden öğrenene kadar kenara konur.
+prestige.line.abilities.clear = Öğrendiğin yetenekler temizlenir.
+prestige.line.abilities.kept = Öğrendiğin yetenekler kalır.
+prestige.line.mastery.remember = Ustalık satırın, yeniden alana kadar kenara konur.
+prestige.line.mastery.clear = Ustalık satırın temizlenir.
+prestige.line.mastery.kept = Ustalık satırın kalır.
+prestige.line.gain = O andan sonra {1} üzerinde {0, number}% fazla kazanırsın.
+prestige.line.badge = {0} rozetini kazanırsın.
+prestige.line.title = Bu derece için bir unvan da kazanırsın.
+# What the rank pays, {0} each reward as a reward list reads it, joined by the .sep line. It waits as a Claim.
+prestige.line.rewards = Ayrıca {0} öder, Alınacaklar sekmende bekler.
+prestige.line.rewards.sep = ", "
+# The notice when a climb reaches the level its next prestige needs (FeedbackMoments/Track_Prestige_Ready.json): {0} is
+# the track in the title and the rank as a numeral in the text.
+feedback.prestige_ready.title = {0} prestij yapabilir
+feedback.prestige_ready.text = Prestij {0} hazır. Onu öğreten bir eğitmen tırmanışını yeniden başlatır; en iyi seviyen ve açtığı her şey kalır.
+form.sources.title = XP Kaynakları
+form.sources.desc = Her anın bir parkura ne ödediği: kırılan bloklar, öldürülen yaratıklar, vuruşlar, yerleştirmeler. Değiştirmek için birini seç.
+form.sources.on = Açık
+form.sources.on.hint = Kapalıyken bu kaynaktan hiçbir şey ödenmez; bu yüzden daha geniş bir kaynak o anları ödeyebilir.
+form.sources.everymatch = Daha iyi eşleşmenin yanında öder
+form.sources.everymatch.hint = Anlarını başkalarıyla paylaşan bir kaynak için (her yeteneğin XP tablosu paylaşır): açıkken, başka bir yeteneğin satırı bloğu, avı ya da vuruşu daha yakından adlandırsa bile satırını öder; kapalıyken yalnızca en yakın eşleşmeyi öder. Dokunulmazsa Parkur Ayarları ekranındaki Her eşleşme öder ayarını izler.
+form.sources.heading.pays = Ne öder
+form.sources.pays.note = Oyuncunun seviyesinin ulaştığı en özel satır öder. Bir satırın seviyesinin altında, bunun yerine sonraki eşleşen satır öder.
+form.sources.rows = Satırlar
+form.sources.rows.hint = Her satır bir ad deseni, bir eşittir işareti ve ödediğidir; bir seviye bekliyorsa bir et işareti ve seviye eklenir, virgülle ayrılmış: Ore_Iron*=50@10, Ore_*=6. Dışarıda bıraktığın satır olağan ödediğini korur. 0 olan satır hiçbir şey ödemez ve onun yerine daha geniş hiçbir satır ödemez.
+form.sources.xp = Geri kalan her şey için
+form.sources.xp.hint = Hiçbir satırın kapsamadığı bir anın ödediği.
+form.sources.minuterows = Dakikayla ödenen satırlar
+form.sources.minuterows.hint = Oyuncunun seviyesinde odaklı bir saatin dakikalarını ödeyen satırlar; böylece yetenek yükseldikçe tempoyu korurlar. Her biri bir ad deseni, bir eşittir işareti ve dakikadır; bir seviye bekliyorsa bir et işareti ve seviye eklenir, virgülle ayrılmış: Furniture_*=0.19@30. Bir satır bu listeye ya da Rows'a aittir, asla ikisine birden.
+form.sources.minutes = Geri kalan her şey için dakika
+form.sources.minutes.hint = Hiçbir satırın kapsamadığı bir anın, oyuncunun seviyesinde ödediği odaklı saat dakikası. Bunu kullanırken yukarıdaki düz miktarı 0'da bırak.
+form.sources.minutesperamount = Puan başına dakika
+form.sources.minutesperamount.hint = Hiçbir satır kapsamadığında anın her puanının, oyuncunun seviyesinde ödediği odaklı saat dakikası. Bunu kullanırken yukarıdaki puan başına miktarı 0'da bırak.
+form.sources.peramount = Puan başına
+form.sources.peramount.hint = Hiçbir satır kapsamadığında anın her puanının ödediği: bir hasar puanı, yürünen bir blok.
+form.sources.permaxhealth = Can puanı başına
+form.sources.permaxhealth.hint = Hiçbir satır kapsamadığında yaratığın tam canının her puanının ödediği.
+form.sources.max = An başına en çok
+form.sources.max.hint = Kendi sınırı olmayan herhangi bir satırdan bir anın ödediği en fazla. 0 sınır koymaz.
+form.sources.heading.guards = Farm'a karşı
+form.sources.spawners = Spawner yaratıklarını atla
+form.sources.spawners.hint = Bir doğurucunun, bir doğuş işaretçisinin ya da bir yumurtanın ortaya çıkardığı yaratık için hiçbir şey ödeme.
+form.sources.stand = Durma saniyesi
+form.sources.stand.hint = Yerleştirilmiş bir bloğu yalnızca bu kadar süre, hâlâ aynı blok ve hâlâ oyuncunun olarak durduktan sonra öde. 0 hemen öder.
+form.sources.heading.diminish = Azalan getiri
+form.sources.diminish.note = Her an pencerede bir kez sayılır ve o basamakta öder. Her anı tam ödemek için basamakları boş bırak.
+form.sources.steps = Adımlar
+form.sources.steps.hint = Penceredeki her anın ödediği, sırayla, virgülle ayrılmış: 1, 1, 0.5, 0. Sonu aşan her an yine sonuncuyu öder.
+form.sources.window = Pencere
+form.sources.window.hint = Sayımın ne zaman yeniden başladığı: Daily, Weekly ya da 10m, 2h veya 1d gibi kayan bir aralık.
+form.sources.key = Sayım ölçütü
+form.sources.key.hint = Azalan bir anahtar: Cell16, Position, Target, Station, Victim ya da kendi anahtarın. Boş, kaynağın her anını birlikte sayar.
+# The World Rules screen's switch for every rule at once, above its list (the file's own $Enabled).
+form.rules.heading.all = Her kural
+form.rules.all = Dünya kuralları geçerli
+form.rules.all.hint = Kapalıyken her dünya kuralı, her dünyada bir anda kapanır: parkurlar kazanır ve seçimler başka her yerde olduğu gibi orada verir. Bunu yeniden açtığında her kural kendi ayarlarını korur.
+# Rows several track screens share (Stances, Kind Respecs).
+form.shared.order = Sayfadaki sıra
+form.shared.order.hint = Sayfasındaki diğerleri arasında nereye sıralandığı, en düşük önce.
+form.shared.icon = Resim
+form.shared.icon.hint = Resmi onu temsil eden eşyanın id'si, Ingredient_Life_Essence gibi.
+# The Kind Respecs screen (OwnerForms/Track_Pick_Respecs.json).
+form.kindrespec.title = Tür Sıfırlamaları
+form.kindrespec.desc = Her parkurda bir tür seçimin bir anda sıfırlanması: neyi temizlediği, neyin geri geldiği ve neye mal olduğu. Değiştirmek için birini seç ya da kendininkini ekle.
+form.kindrespec.enabled = Açık
+form.kindrespec.enabled.hint = Kapalıyken bu sıfırlama hiçbir yerde sunulmaz.
+form.kindrespec.kind = Sıfırladığı tür
+form.kindrespec.kind.hint = Her parkurda hangi seçimleri temizlediği. Bir seçim kendi türünü söyler; bir eğitmenin öğrettiği, aksini söylemedikçe bir eğitmen dersidir.
+form.kindrespec.kind.picks = Ağaç seçimleri
+form.kindrespec.kind.mastery = Ustalık
+form.kindrespec.kind.trainer = Eğitmen dersleri
+form.kindrespec.kind.abilities = Yetenekler
+form.kindrespec.kind.techniques = Teknikler
+form.kindrespec.only = Yalnızca bu seçimler
+form.kindrespec.only.hint = Yalnızca temizlediği seçim id'leri, virgülle ayrılmış, yıldız her şeyle eşleşir: Your_Focus_*. Boş, türündeki her seçimi temizler. Burada ve Koruduğu seçimler altında anılan bir seçim korunur.
+form.kindrespec.keep = Koruduğu seçimler
+form.kindrespec.keep.hint = Dokunmadığı seçim id'leri, virgülle ayrılmış, yıldız her şeyle eşleşir: Your_*_Rank. Yalnızca öğretilmiş olan her zaman korunur.
+form.kindrespec.heading.refund = Geri gelenler
+form.kindrespec.refund.essence = Geri gelen Yaşam Özü
+form.kindrespec.refund.essence.hint = Temizlenen her seçimin Yaşam Özü fiyatından geri gelen pay, 0 ile 1 arasında, bugünkü fiyattan: 0.8 beşte birini tutar. Boş, paketlerin verdiği payı geri koyar; hiçbiri vermediyse hepsidir.
+form.kindrespec.refund.items = Geri gelen eşyalar
+form.kindrespec.refund.items.hint = Temizlenen her seçimin eşyalarından geri gelen pay, 0 ile 1 arasında, aşağı yuvarlanır. Boş, paketlerin verdiği payı geri koyar; hiçbiri vermediyse hepsidir.
+form.kindrespec.heading.fee = Ücret ve yer
+form.kindrespec.fee.essence = Yaşam Özü ücreti
+form.kindrespec.fee.essence.hint = Sıfırlamanın kendisinin Yaşam Özü maliyeti; bir şey temizlenmeden önce ödenir ve geri alınırsa geri verilir. 0 bedava. Bir yöneticinin sıfırlaması her zaman bedavadır.
+form.kindrespec.fee.items = Eşya ücreti
+form.kindrespec.where = Eğitmenler
+form.kindrespec.where.hint = Sayfası onu sunan eğitmenlerin yerleşim id'leri, virgülle ayrılmış. Boş, paketlerin andığı eğitmenleri geri koyar. Hiçbir yerde ad verilmemişse hiçbir eğitmen sunmaz; ama bir modun kendi sayfası ya da bir yöneticinin komutu yine sunabilir.
+form.kindrespec.heading.page = Sayfada
+# The Pick Prices screen (OwnerForms/Track_Pick_Prices.json).
+form.pickprices.title = Seçim Fiyatları
+form.pickprices.desc = Doğrudan satın alınan her seçimin neye mal olduğu ve fiyatın her alışta nasıl büyüdüğü. Değiştirmek için birini seç.
+form.pickprices.enabled = Açık
+form.pickprices.enabled.hint = Kapalıyken seçim herkesten alınır: hiçbir yerde sunulmaz ve verdiği şey sen yeniden açana kadar durur. Ortak bir iskelette kapalı, altındaki her seçimi kapatır.
+form.pickprices.heading.price = Fiyat
+form.pickprices.essence = Yaşam Özü
+form.pickprices.essence.hint = Her alışın Yaşam Özü maliyeti. 0 bedava. Bir iskelette ayarlanırsa, altında bir üreticinin yazdığı ve kendi fiyatını belirtmeyen her seçimin fiyatıdır.
+form.pickprices.items = Eşyalar
+form.pickprices.heading.growth = Alış başına artış
+form.pickprices.growth.note = Birden fazla kez alınan seçimler için. Bir seçimin harcadığı puanlar asla artmaz.
+form.pickprices.curve = Biçim
+form.pickprices.curve.hint = Birincisi her alışı çarpanla çarpar: 1.1 çarpanla 500 şu olur: 500, 550, 605. İkincisi fiyatı, alışın numarasının çarpan kuvvetiyle çarpar: 1 çarpanla 500 şu olur: 500, 1000, 1500.
+form.pickprices.curve.exponential = Her alış çarpanla çarpılır
+form.pickprices.curve.polynomial = Alışın numarası çarpan kuvvetinde
+form.pickprices.multiplier = Çarpan
+form.pickprices.multiplier.hint = Artışın ne kadar dik olduğu. 1, birinci biçimde her alışı tek fiyatta tutar, ikincisinde düz bir çizgi verir.
+form.pickprices.softcap = Şundan sonra artmaz
+form.pickprices.softcap.hint = Artışın durduğu alış sayısı: bundan sonraki her alış o alışın fiyatına mal olur. 0 hiç durmaz.
+form.respecdiscounts.title = Sıfırlama İndirimi
+form.respecdiscounts.desc = Bir oyuncu sahipken sıfırlamayı ucuzlatan seçimler. Değiştirmek için birini seç.
+form.respecdiscounts.percent = Yüzde indirim
+form.respecdiscounts.percent.hint = Bir oyuncu sahipken seçimin kendi yeteneğinin ya da parkurunun sıfırlamasının ne kadar ucuza geldiği, 0 ile 100 arası. Böyle birkaç seçim toplanır, 100 sıfırlamayı bedava yapar. Bir iskelete ayarlanırsa, altında bir üreticinin yazdığı her seçime ulaşır.
+# The Saved Builds screen (OwnerForms/Track_Builds.json).
+form.builds.title = Kayıtlı Yapılar
+form.builds.desc = Bir oyuncunun bir parkurda kaç yapı tuttuğu, bir anahtarın açtığı ek yapılar ve bir geçişin bedeli. Değiştirmek için bir parkur seç.
+form.builds.heading.builds = Yapılar
+form.builds.max = Herkes için yapı
+form.builds.max.hint = Her oyuncunun parkurda kaç yapı kaydedip arasında geçiş yapabileceği. 0, bir anahtarın açtıkları dışında hiç tutmaz.
+form.builds.slots = Ek yapılar
+form.builds.slots.hint = Her ek yapı; numarası, bir eşittir işareti ve onu açan seçimdir, virgülle ayrılır: III=Your_Build_Key. Bir seçimin içindeki süslü parantezli Track sözcüğü parkurun kendi kimliği yerine geçer. Üstündekine eşit ya da ondan küçük bir numara hiçbir şeyi değiştirmez. Bir yapının kendi koşulu dosyada kalır.
+form.builds.heading.swap = Değiştirme bedeli
+form.builds.swap.essence = Değişim başına Yaşam Özü
+form.builds.swap.essence.hint = Kayıtlı bir yapıya geçişin Yaşam Özü olarak bedeli. 0 bedavadır.
+form.builds.swap.items = Değişim başına eşya
+act.gain = {0} için kazandıklarında
+act.gain.any = kazandığın her şeyde
+form.respec.heading.price = Sıfırlamanın bedeli
+form.respec.essence = Bedeldeki Yaşam Özü
+form.respec.essence.hint = Fiyatın bir payı için alınan Yaşam Özü. 0 hiç almaz. Bu, aşağıdaki eşyalara eklenir.
+form.respec.items = Bedeldeki eşyalar
+form.respec.items.hint = Fiyatın bir payı için alınan eşyalar, her satırda bir tane, Item_Id=adet biçiminde, örneğin Ingredient_Life_Essence=1. Sıfırla, paketin kendi listesini geri verir. Hiç olmaması için boş bırak.
+# The Track Settings screen's kill and hit switches.
+form.settings.killxp = Öldürmeler XP öder
+form.settings.killxp.hint = Kapalıyken bir yaratığı öldürmeye XP veren her kaynak durur, bir içerik paketinin kendi kaynakları da, her parkurda. Vuruşlar, toplama, üretim ve geri kalanı yine XP verir. Oyuncular arası dövüşler ve bir hizbin yanındaki itibar ayrı tutulur.
+form.settings.hitxp = Vuruşlar XP öder
+form.settings.hitxp.hint = Kapalıyken bir yaratığa vurmaya ya da yaratıktan vuruş yemeye XP veren her kaynak durur, bir içerik paketinin kendi kaynakları da, her parkurda. Öldürmeler, toplama, üretim ve geri kalanı yine XP verir. Oyuncular arası dövüşler ayrı tutulur.
+# The Track Levels screen (OwnerForms/Track_Levels.json), which edits tracks.json one track at a time.
+form.levels.title = Seviyeler ve Puanlar
+form.levels.desc = Bir parkurun ulaştığı en yüksek seviye ve seviyelerinin kazandırdığı perk puanları. Değiştirmek için bir parkur seç, ya da altındaki her parkuru değiştirmek için bir şablon parkur seç.
+form.levels.note = Bir şablon parkurun satırı, altındaki ve kendi değerini yazmayan her parkur için bir değer koyar. Bir parkurun kendi satırı üstün gelir. Başka parkurları okuyan birleşik bir parkur kendi başına seviye atlamaz, bu yüzden oradaki değer hiçbir şey yapmaz.
+form.levels.heading.cap = En yüksek seviye
+form.levels.cap = En yüksek seviye
+form.levels.cap.hint = Bir tırmanışın durduğu seviye: bunun ötesindeki kazanç ödenmez. Olağan sınır için okunduğu gibi bırak. Eğrinin parçalarının üstündeki bir seviye son parçanın hızıyla tırmanmaya devam eder.
+form.levels.heading.points = Perk puanları
+form.levels.points = Seviye başına puan
+form.levels.points.hint = İlkinden sonraki her seviyenin kazandırdığı, parkurun seçimlerinde harcanacak perk puanları. 0 hiç kazandırmaz.
+form.levels.points_to = Puan kazandıran son seviye
+form.levels.points_to.hint = Puanlar bu seviyeden sonra durur: 100, 2'den 100'e kadar her seviyede bir puan kazandırır, ötesinde hiç. Sıfırla, paketin kendi son seviyesini geri verir.
+form.levels.heading.pooled = Ortak bonuslar
+form.levels.pooled = Lambalara ve her parkurdaki bonuslara açık
+form.levels.pooled.hint = Kapalıyken bu parkur, her parkura ya da bir kategorinin tamamına ulaşan lambalardan ve ödüllerden, ayrıca her parkuru ya da kategorisini yükselten XP bonuslarından uzak tutulur, yani yalnızca kendi kaynaklarından seviye atlar. Bu parkuru adıyla anan bir lamba ya da bonus yine de ona ulaşır. Açıkken diğer parkurlar gibi onlara ulaşılabilir.
+# The Track Gain screen (OwnerForms/Track_Gain.json), which edits tracks.json one track at a time.
+form.gain.title = Kazanç ve Dinlenmiş XP
+form.gain.desc = Hangi bonusların toplandığı ve bir parkurun dinlenmiş havuzu. Değiştirmek için bir parkur seç, ya da altındaki her parkuru değiştirmek için bir şablon parkur seç.
+form.gain.heading.add = Birlikte toplanan bonuslar
+form.gain.additive = Toplamalı
+form.gain.additive.hint = Ekstraları çarpılmak yerine toplanan etkenler, örneğin Bonus ve Boost: yüzde 20 bir bonus ve yüzde 50 bir boost yüzde 70 fazla öder, 80 değil. Her satırda bir ad. Bir şablon parkurun satırı, altındaki ve kendi değerini yazmayan her parkur için bunu ayarlar. Birleşik bir parkur kendi başına bir şey kazanmaz, bu yüzden orada hiçbir şey değişmez.
+form.gain.heading.rested = Dinlenme havuzu
+form.gain.rested.note = Oyuncu uzaktayken havuz dolar ve kazançları, havuz bitene kadar fazladan öder. Bir parkurun havuzu, burada bir değer ayarlandıktan sonra olur. Bir şablon parkurun satırı, altındaki ve kendi değerini yazmayan her parkur için bunu ayarlar.
+form.gain.rested.enabled = Havuz açık
+form.gain.rested.enabled.hint = Kapalıyken bir paketin yazdığı havuz kapanır. Havuzu olmayan bir parkur havuzsuz kalır.
+form.gain.rested.multiplier = Sürdüğü sürece ödeme
+form.gain.rested.multiplier.hint = Havuz sürdükçe bir kazancın ödediği: 2 onu ikiye katlar, fazlası havuzdan alınır. 1 fazladan bir şey ödemez.
+form.gain.rested.perhour = Uzakta geçen saat başına dolum
+form.gain.rested.perhour.hint = Oyuncunun uzakta geçirdiği her saat için havuzun kazandığı XP.
+form.gain.rested.percent = Uzaktaki her saat için dolum, seviyenin yüzdesi
+form.gain.rested.percent.hint = Oyuncunun sonraki seviyesinin gerektirdiğinin yüzdesi olarak, uzaktaki her saat için havuzun kazandığı; yukarıdaki miktarın üstüne eklenir. 5, yüzde beş demektir.
+form.gain.rested.maxpool = Havuzun tuttuğu en çok
+form.gain.rested.maxpool.hint = Havuzun tuttuğu en fazla XP. 0 sınır koymaz.
+form.gain.rested.minaway = En kısa uzakta kalma (dakika)
+form.gain.rested.minaway.hint = Havuzun dolmaya başlaması için oyuncunun en az bu kadar uzakta olması gerekir.
+form.gain.rested.maxaway = Sayılan en uzun uzakta kalma (saat)
+form.gain.rested.maxaway.hint = Bunun ötesindeki uzak kalma süresi havuzu daha fazla doldurmaz. 168 bir haftadır.
+

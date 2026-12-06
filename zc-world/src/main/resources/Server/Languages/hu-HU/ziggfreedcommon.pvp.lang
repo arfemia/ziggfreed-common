@@ -1,0 +1,61 @@
+# What everyone in the world reads about a bounty (the world's PvP rules, Bounty.Announce): {0} and {1} are player
+# names, the last number the kills in a row the bounty stands on.
+bounty.raised = {0} fejére vérdíj került {1, number} {1, plural, other {ölés}} után egymás után
+bounty.grew = {0} vérdíja nő: {1, number} {1, plural, other {ölés}} egymás után
+bounty.ended = {0} véget vetett {1} vérdíjának, amely {2, number} {2, plural, other {ölés}} volt
+bounty.lost = {0} vérdíja, amely {1, number} {1, plural, other {ölés}} volt, elveszett
+bounty.fled = {0} harc közben kilépett, és vérdíja, amely {1, number} {1, plural, other {ölés}} volt, elveszett
+
+# A quest step or achievement criterion of the three PvP kinds: {0} is how many, {1} the target (Player).
+objective.player_kill = Győzz le {0} játékost
+objective.player_kill.any = Győzz le {0} játékost
+objective.player_assist = Segíts legyőzni {0} játékost
+objective.player_assist.any = Segíts legyőzni {0} játékost
+objective.player_bounty = Vess véget {0} vérdíjnak
+objective.player_bounty.any = Vess véget {0} vérdíjnak
+
+# The PvP readings for requirement lines (Factors/Pvp_Streak.json, Factors/Pvp_Bounty.json).
+factor.pvp_streak = ölés egymás után halál nélkül
+factor.pvp_bounty = vérdíj a fejeden
+
+# The PvP statistics on the Records board (Stats/Pvp_*.json).
+stat.kills = Legyőzött játékosok
+stat.assists = Játékossegítések
+stat.deaths = Játékosoktól elszenvedett vereségek
+stat.best_streak = Legjobb ölési sorozat
+stat.bounties = Lezárt vérdíjak
+
+# The PvP Rules screen on /zigadmin (OwnerForms/Pvp_Rules.json).
+form.rules.title = PvP-szabályok
+form.rules.desc = Hogyan számít egy játékosok közti ölés minden világban: segítségek, ami nem fizet semmit, és vérdíjak.
+form.rules.note = Hogy a játékosok egyáltalán bánthatják-e egymást, a világ saját PvP-kapcsolója dönti el, /world config pvp. Ezek a szabályok azt mondják meg, mit számít közöttük egy ölés.
+form.rules.on = Szabály használatban
+form.rules.on.hint = Kikapcsolva megtartja a szabályt, de sehol sem alkalmazza.
+form.rules.enabled = Itt jóváírt ölések
+form.rules.enabled.hint = Kikapcsolva a játékosok közti ölés semmit sem számít ezekben a világokban: se ölés, se segítség, se sorozat, se vérdíj.
+form.rules.heading.credit = Ölések és segítések
+form.rules.assist = Segítési idő (másodperc)
+form.rules.assist.hint = Mindenki, aki ennyivel a halála előtt bántott egy játékost, segítségként osztozik az ölésen, az okozott sebzés arányában.
+form.rules.environment = Esés- és lávajóváírás (másodperc)
+form.rules.environment.hint = A zuhanástól, lávától vagy fulladástól bekövetkező halál, amely ennyivel a játékos találata után jön, annak a játékosnak az ölésének számít. A 0 sosem számít egyet sem.
+form.rules.idle = Tétlen áldozat (másodperc)
+form.rules.idle.hint = Annak a játékosnak a megölése, aki ennyi ideje nem mozdult, nem nézett körül és nem használt semmit, semmit sem számít. A 0 sosem mond senkit tétlennek.
+form.rules.fresh = Épp visszatért (másodperc)
+form.rules.fresh.hint = Annak a játékosnak a megölése, aki ennyivel ezelőtt tért vissza a halálból, semmit sem számít, így a feléledési pont nem táborozható ki.
+form.rules.repeat.steps = Ugyanaz a játékos újra
+form.rules.repeat.steps.hint = Mit számít ugyanannak a játékosnak minden megölése az alábbi időablakban, sorrendben: az 1, 0 az elsőt teljesen számítja, utána semmit; az 1, 0.5, 0 a másodikat félig. Minden gyilkosra és segítőre külön számítva.
+form.rules.repeat.window = Ugyanaz a játékos ablaka
+form.rules.repeat.window.hint = Mennyi ideig emlékeznek ugyanannak a játékosnak a megölésére: egy időtartam, például 60m vagy 2h, vagy Daily vagy Weekly.
+form.rules.heading.bounty = Vérdíjak
+form.rules.bounty.on = Vérdíjak
+form.rules.bounty.on.hint = Kikapcsolva egyetlen sorozat sem tesz vérdíjat senkire ezekben a világokban.
+form.rules.bounty.at = Vérdíj ennyi után (ölés)
+form.rules.bounty.at.hint = Hány beszámított ölés egymás után, halál nélkül tesz vérdíjat egy játékosra.
+form.rules.bounty.per = Vérdíj értéke ölésenként (%)
+form.rules.bounty.per.hint = A vérdíj megszüntetése a bukott játékos életerejének ennyi hányadát éri a sorozatának minden ölése után.
+form.rules.bounty.max = Legtöbb beszámított ölés
+form.rules.bounty.max.hint = A sorozat legtöbb ölése, amelyet a vérdíj értéke számít.
+form.rules.bounty.logout = Kilépés harc közben (másodperc)
+form.rules.bounty.logout.hint = Ha valaki ennyivel egy másik játékos találata után elhagyja a szervert, az véget vet a sorozatnak és a vérdíjnak, és senkinek sem fizet. A 0 sosem vet véget egynek sem.
+form.rules.bounty.announce = Mindenkinek szól
+form.rules.bounty.announce.hint = Bekapcsolva a világ mindenkije kap egy sort, amikor egy vérdíj felmegy, nő és véget ér.

@@ -1,0 +1,5 @@
+form.title = Desbloqueos sostenidos
+form.desc = Recetas, flairs y títulos que los jugadores conservan mientras mantienen un talento, una misión o una lección de un entrenador.
+form.note = Un jugador conserva lo que esto concede mientras cumple lo que pide, y lo pierde cuando deja de cumplirlo, salvo que otra cosa de aquí también se lo conceda.
+form.on = En uso
+form.on.hint = Desactivado: nadie conserva lo que esto concede por esta vía, y un jugador que lo tenía solo por esto lo pierde.

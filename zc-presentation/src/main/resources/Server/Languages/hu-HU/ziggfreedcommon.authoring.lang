@@ -1,0 +1,73 @@
+# The authoring kit (zc-presentation authoring/): the creative Authoring Tools tab, the wizard every in-game
+# editor opens in, the Inspect Tool and /zigauthor.
+# The file name is the key PREFIX: an entry here resolves as ziggfreedcommon.authoring.<key>.
+
+# The creative tab (Server/Item/Category/CreativeLibrary/Zig_Authoring.json) and its two groups.
+category.tools = Szerkesztőeszközök
+category.inspect.name = Vizsgálat
+category.inspect.description = Mutass egy blokkra, lényre vagy tárgyra, hogy lásd a neveket, amiket a küldetésekben és más tartalomban használsz.
+category.editors.name = Szerkesztők
+category.editors.description = Mutass egy blokkra, lényre vagy NPC-re, hogy elkezdj vele valamit készíteni.
+
+# When a tool refuses. {0} is the permission node the tool needs.
+tool.creative = A szerzői eszközök csak kreatív módban működnek.
+tool.permission = A(z) {0} jogosultság kell az eszköz használatához.
+tool.nothing = Ennek az eszköznek nincs mit megnyitnia ezen a szerveren.
+
+# The wizard frame. In wizard.step, {2} is the step's name.
+wizard.step = {0, number}. lépés / {1, number}: {2}
+wizard.search = Keress az alábbi listákban
+wizard.back = Vissza
+wizard.next = Tovább
+wizard.save = Mentés
+wizard.close = Bezárás
+wizard.on = Be
+wizard.off = Ki
+wizard.preview = Előnézet
+wizard.preview.empty = Még nincs mit mutatni.
+wizard.pick = Válassz a világban: {0}
+wizard.save_failed = Ezt nem sikerült elmenteni. A szerver naplója megmondja, miért.
+wizard.nothing = Még nincs mit menteni.
+wizard.busy = Még mentés folyik. Várj egy másodpercet.
+# {0} is the permission node the save needs.
+wizard.save_permission = A(z) {0} jogosultság kell a mentéshez.
+
+# Picking from the world. {0} is the field being filled.
+pick.start = Kattints egy blokkra vagy lényre egy szerzői eszközzel a(z) {0} kitöltéséhez. Kattints a levegőbe, hogy válasz nélkül visszalépj.
+pick.done = Kitöltve: {0}.
+pick.miss = Ez nem illik ide: {0}, ezért semmi sem változott.
+pick.cancelled = Nem választottál semmit, ezért semmi sem változott.
+
+# The Inspect Tool's wizard.
+inspect.title = Vizsgálat
+inspect.step.block = Blokk
+inspect.step.creature = Lény
+inspect.step.item = Tárgy
+inspect.note.block = Egy blokk azonosítója, valamint a blokkcsaládok és tárgycímkék, amikbe tartozik. Írj be egy azonosítót, vagy válassz egy blokkot a világban.
+inspect.note.creature = Egy lény NPC-szerepe, és az NPC-csoportok, amikbe tartozik. Írj be egy szerepet, vagy válassz egy lényt a világban.
+inspect.note.item = Egy tárgy azonosítója, és a tárgycímkék, amiket visel. Válassz egyet a listából (fent keresve szűkítheted), vagy válassz egy a világban heverő tárgyat.
+inspect.field.block = Blokkazonosító
+inspect.field.role = NPC-szerep
+inspect.field.item = Tárgy
+inspect.preview.block = Blokk: {0}
+inspect.preview.no_block = A(z) {0} nem blokk ezen a szerveren.
+inspect.preview.families = Blokkcsaládok: {0}
+inspect.preview.tags = Tárgycímkék: {0}
+inspect.preview.role = NPC-szerep: {0}
+inspect.preview.groups = NPC-csoportok: {0}
+inspect.preview.item = Tárgy: {0}
+inspect.preview.no_item = A(z) {0} nem tárgy ezen a szerveren.
+inspect.preview.none = nincs
+
+# /zigauthor. The desc.* entries are what the engine's help shows.
+admin.desc.family = Nyisd meg a játékon belüli szerkesztőket, és listázd a szerzői eszközöket.
+admin.desc.list = Listázd a szerkesztőket és szerzői eszközöket ezen a szerveren.
+admin.desc.open = Nyiss meg egy szerkesztőt.
+admin.desc.arg.wizard = A megnyitandó szerkesztő (lásd: /zigauthor list).
+admin.list.wizards = Szerkesztők: {0}
+admin.list.tools = Eszközök:
+admin.list.no_tools = Eszközök: nincs
+admin.list.tool = {0}, ami {1} jogosultságot és kreatív módot kér
+admin.list.none = nincs
+admin.open.unknown = Nincs {0} nevű szerkesztő. Próbáld: /zigauthor list.
+admin.open.failed = A(z) {0} nem nyitható meg. A szerver naplója megmondja, miért.

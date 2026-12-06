@@ -1,0 +1,94 @@
+# What the stances say: things a player has learned that count only while held in a slot. The file name is the key
+# PREFIX: an entry here resolves as ziggfreedcommon.stance.<key>.
+
+# How a requirement on a stance reading is named when nothing names the stance.
+factor.track_stance = mantida numa postura
+factor.track_stance_slots = espaços abertos numa postura
+# A lock line's name for a reading on a stance that names itself: {0} the stance; in factor.holding {0} is what is
+# held and {1} the stance.
+factor.held_in = mantido em {0}
+factor.holding = {0} mantido em {1}
+factor.slots_in = espaços abertos em {0}
+
+# Why a hold or a release was refused, on every page and command that offers one. In refused.kind.named {0} is the
+# kind, as the stance names it.
+refused.not_owned = Você ainda não aprendeu isto.
+refused.held = Você já mantém isto.
+refused.kind = Você já mantém o máximo deste tipo. Solte um antes.
+refused.kind.named = Não dá para manter mais {0} ao mesmo tempo. Solte um antes.
+refused.slot = Todos os espaços abertos estão cheios. Solte algo antes.
+refused.not_held = Você não está mantendo isto.
+refused.here = Isto se faz com um treinador em outro lugar.
+
+# A slot's name: {0} its id as the stance writes it (I, II).
+slot.name = Espaço {0}
+
+# The stance page. page.lead reads under a stance that writes no line of its own.
+page.lead = Mantenha o que você aprendeu num espaço aberto. Só o que você mantém conta.
+page.empty = Nada para mostrar aqui ainda.
+page.none = Não há nada para manter aqui.
+header.slots = Espaços abertos
+header.held = Mantidas
+section.slots = Espaços
+section.faces = Suas para manter
+# A kind's section: {0} the kind, {1} how many are held, {2} the most that may be.
+section.kind = {0}: {1, number} mantido(s)
+section.kind.capped = {0}: {1, number} de {2, number} mantido(s)
+slot.meta.empty = Vazio
+slot.meta.closed = Fechado
+state.held = Mantida
+state.open = Aberto
+state.closed = Fechado
+state.not_held = Não mantida
+block.opens = O que abre
+# In slot.needs.pick {0} is what must be learned first.
+slot.needs.pick = Aprenda {0}
+slot.needs.none = Aberto desde o início
+# In slot.lead.held {0} is what the slot holds.
+slot.lead.held = Mantém {0}.
+slot.lead.empty = Vazio. Mantenha algo aqui para valer.
+slot.lead.closed = Fechado por enquanto. Abre quando você cumprir o que ele pede.
+# In face.meta.held {0} is the slot.
+face.meta.held = Mantido em {0}
+face.meta.not_held = Não mantida
+block.gives = Enquanto mantida
+face.gives.none = Nada além de mantê-la
+block.costs = Mantê-la custa
+block.hold.price = Para mantê-la
+block.release.price = Para soltá-la
+price.free = Grátis
+action.hold = Manter
+action.release = Soltar
+action.failed = Não foi possível fazer isso. Tente de novo.
+hold.confirm = Pressione de novo para pagar e manter
+release.confirm = Pressione de novo para pagar e soltar
+# In toast.held {0} is what is held and {1} the slot; in toast.released {0} is what was released.
+toast.held = Agora você mantém {0} em {1}.
+toast.released = Você soltou {0}.
+
+# The Stances screen on the owner menu (OwnerForms/Track_Stances.json). Its place and picture rows are the track
+# screens' shared ones (ziggfreedcommon.track.form.shared.*), its item rows' line the price's shared one.
+form.title = Posturas
+form.desc = Conjuntos de escolhas aprendidas que só contam enquanto mantidas num espaço, como os juramentos. Escolha um para mudar os espaços, tipos, taxas e orçamento dele.
+form.enabled = Ligado
+form.enabled.hint = Desligado não mantém nada: toda escolha nele não conta em lugar nenhum e o que mantê-la soma é retirado. O que cada jogador mantém fica guardado até você ligar de novo.
+form.heading.slots = Espaços
+form.slots = Espaços
+form.slots.hint = Cada espaço é o nome dele, com um sinal de igual e a escolha que o abre, se houver, separados por vírgulas: I, II=Your_Second_Slot_Key. Um espaço sem escolha já começa aberto. Adicione um nome para adicionar um espaço. A condição própria de um espaço fica no arquivo.
+form.heading.kinds = Tipos
+form.kinds = Máximo mantido ao mesmo tempo
+form.kinds.hint = Cada tipo é o nome dele, um sinal de igual e o máximo dele mantido ao mesmo tempo, separados por vírgulas: Weapon=1, Element=2. 0 não define limite próprio. Um tipo que você omitir mantém o limite usual.
+form.held = O que manter uma faz
+form.held.hint = Cada um é um tipo, dois-pontos, um atributo, um sinal de igual e o que manter um deste tipo soma ao atributo, separados por vírgulas: Weapon:Health=-25. Abaixo de 0 é um custo; 0 o anula. Um tipo que você omitir mantém o que faz.
+form.heading.fees = Taxas e onde
+form.hold.essence = Essência da Vida para manter
+form.hold.essence.hint = Quanto custa preencher um espaço em Essência da Vida. 0 é grátis.
+form.hold.items = Itens para manter
+form.break.essence = Essência da Vida para soltar
+form.break.essence.hint = Quanto custa soltar um mantido em Essência da Vida. Uma soltura forçada pela perda do que era mantido é sempre grátis.
+form.break.items = Itens para soltar
+form.where = Treinadores
+form.where.hint = Os ids de posicionamento dos treinadores cuja página mantém e solta, separados por vírgulas. Vazio restaura os treinadores que os pacotes nomeiam. Sem nenhum nomeado em lugar algum, dá para fazer onde a página dele abrir.
+form.heading.budget = Orçamento
+form.budget = Máximo que uma pode somar
+form.budget.hint = Cada um é um id de atributo ou uma família, um sinal de igual e o máximo que uma face mantida pode somar a ele, separados por vírgulas: Health=40, DamageBonus_Physical=25. A auditoria de conteúdo avisa de uma face acima disso; nada é limitado durante o jogo. Uma chave que você omitir mantém o orçamento usual.

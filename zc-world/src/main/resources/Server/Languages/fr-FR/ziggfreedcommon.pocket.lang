@@ -1,0 +1,25 @@
+# Pockets: a small container each player has of their own that opens anywhere (world/pocket).
+name = Poche
+closed = Votre {0} est vide, et vous ne pouvez rien y mettre pour le moment.
+unknown = Cette poche n'existe pas sur ce serveur.
+held = Votre {0} reste fermé tant que vos propres affaires sont rangées ici. Il se rouvre dès que vous partez.
+in_fight = Votre {0} ne s'ouvrira pas pendant que vous combattez.
+factor.opens = une poche qui peut s'ouvrir ici
+claims.section = Poches à vider
+claims.row.meta = {0, number} {0, plural, one {pile s'y trouve} other {piles s'y trouvent}} encore
+claims.line.count = {0, number}
+claims.block.held = Ce qu'elle contient
+claims.page.lead = Vous ne pouvez plus mettre d'objets dans cette poche, mais rien de ce qu'elle contient n'est perdu. Ouvrez-la pour les en sortir.
+claims.page.more = et {0, number} de plus
+claims.open = Ouvrir pour sortir le contenu
+notice.waiting = Votre {0} contient encore des objets que vous ne pouvez plus y remettre. Sortez-les depuis l'onglet À récupérer.
+
+# The Pockets screen on the owner menu (/zigadmin).
+form.title = Poches
+form.desc = Le petit conteneur propre à chaque joueur qui s'ouvre partout : sa taille, et s'il peut être utilisé.
+form.on = Utilisable
+form.on.hint = Désactivé : personne ne met rien dans cette poche. Ce que les joueurs y gardent déjà n'est jamais perdu : ils le sortent depuis l'onglet À récupérer.
+form.size = Taille
+form.size.hint = Combien d'emplacements la poche a. 9 fait une rangée, 18 un petit coffre. Une taille plus petite garde ce que contiennent les emplacements au-delà ; ceux-là ne font plus que rendre.
+form.fights = S'ouvre en combat
+form.fights.hint = Désactivé : la poche ne s'ouvre jamais pendant que son joueur combat, duel compris, quelle que soit la façon de l'ouvrir. Activé : elle s'ouvre aussi en combat.

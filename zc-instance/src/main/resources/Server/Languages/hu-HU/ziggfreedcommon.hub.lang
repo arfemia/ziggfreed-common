@@ -1,0 +1,60 @@
+# The temple hub (com.ziggfreed.common.instance.hub) and the ways between the overworld and its instances
+# (com.ziggfreed.common.instance.world.TravelDestinations): the title on arrival, the doorkeeper and the porter, the
+# map's names, and what a refused way tells the player. The file name is the key PREFIX: an entry here resolves as
+# ziggfreedcommon.hub.<key>.
+
+# The title a player sees as they arrive in the hub.
+discovery.title = Templomközpont
+discovery.subtitle = A templom új szárnya, még épül
+
+# The doorkeeper in the Forgotten Temple.
+doorkeeper.name = Kapuőr
+doorkeeper.greet = Az építők nagyban dolgoztak e mögött az ajtó mögött. Egy egész új szárny van odabent, és ahogy elkészülnek vele, egyre több nyílik meg belőle. Szeretnél körülnézni?
+doorkeeper.opt.enter = Vigyél be
+doorkeeper.opt.farewell = Most nem.
+
+# The porter on the hub's Concourse.
+porter.name = Hordár
+porter.greet = Indulsz? Visszaküldhetlek a templomba, vagy egyenesen ki a felszínre.
+porter.opt.temple = Vissza a templomba
+porter.opt.overworld = Ki a felszínre
+porter.opt.farewell = Maradok egy kicsit.
+
+# The hub's map.
+marker.concourse = Csarnok
+
+# The hub district reading (ziggfreedcommon:hub_district) in a requirement line.
+factor.hub_district = egy negyed a templomközpontban
+
+# The Concourse's two pads: their names, what the game's lore page says of them and the hint a player sees on them.
+door.temple.name = Út a Templomhoz
+door.temple.description = Lépj rá, hogy visszatérj a Feledett Templomba.
+door.temple.hint = Nyomd meg a [{key}] gombot, hogy visszatérj a templomba
+door.overworld.name = Kijárat
+door.overworld.description = Lépj rá, hogy kimenj a felszínre, oda, ahol hagytad.
+door.overworld.hint = Nyomd meg a [{key}] gombot, hogy kimenj a felszínre
+
+# The boards on the Concourse, read with F on the game's lore page.
+board.map.name = Templomközpont Térkép
+board.map.description = A Csarnokban vagy, a központ közepén. A nagy telkek mind a négy oldalon az utcák túloldalán néznek rád, a kicsik pedig párban ülnek a sarkokban futó sikátorok mentén.\n\nAhol állványzatot látsz, ott az építők még dolgoznak. Új helyek nyílnak ott, ahogy elkészülnek.
+board.notice.name = Hirdetőtábla
+board.notice.description = Még semmi sincs kitűzve. A központ hirdetései itt jelennek meg, ha beindulnak a dolgok.
+
+# The sign at the way into every empty lot.
+sign.building.name = Építés Alatt
+sign.building.description = A goblin építők ezen a helyen dolgoznak. Hamarosan valami új nyílik itt.
+
+# The notes on the Concourse, read with F on the game's lore page. The work order is in the goblins' own voice.
+lore.welcome.name = Üdv a Templomközpontban
+lore.welcome.description = A goblinok, akik rendbe hozták a templom laborját, ráéreztek az építésre, és ez az új szárny az eredmény. A Csarnok van középen, körülötte telkekkel az új csarnokoknak és boltoknak.\n\nA balra elöl lévő márványfülke pallója visszavisz a templomba. A jobbra lévő vasfülkéé egyenesen kivisz a felszínre. A térkép melletti Hordár is elküldhet bármelyik irányba.\n\nAz üres telkek még épülnek, úgyhogy nézz vissza. Az építők gyorsak.
+lore.work_order.name = Goblin Munkarend
+lore.work_order.description = <i>Új szárny. Nagy munka.\n\nElőbb a közepe. Aztán a telkek. Aztán még több telek.\n\nA régi templomot ne törd el. A Kweebecek mérgesek lesznek.\n\nA cső megint szivárog. Üsd keményebben.</i>
+lore.kweebec.name = Egy Üzenet a Kweebecektől
+lore.kweebec.description = Annak, aki a goblinokért felel,\n\nA kalapálás napfelkelte előtt kezdődik, és napnyugta után is tart. Ezek a fák jóval azelőtt itt voltak, hogy bárki új szárnyat akart volna, ezért kérlek, tartsd az állványzatotokat távol a gyökerektől.\n\nKöszönjük,\nA templom Kweebecjei
+
+# The goblin builders at work on the Concourse's unfinished corner and on every empty large lot.
+builder.name = Goblin Építő
+
+# A way that cannot be taken.
+travel.closed = Arra most zárva van az út.
+travel.here = Már ott vagy.

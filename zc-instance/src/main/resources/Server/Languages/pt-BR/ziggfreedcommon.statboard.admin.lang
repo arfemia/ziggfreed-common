@@ -1,0 +1,35 @@
+# The owner screen for the Records board's time windows (the Record Periods form on /zigadmin). The file name is the key PREFIX: an entry here resolves as ziggfreedcommon.statboard.admin.<key>.
+
+form.period.title = Períodos de Recordes
+form.period.desc = As janelas de tempo em que o quadro de Recordes classifica, como hoje, esta semana ou um intervalo que você define. Escolha um período para mudá-lo, ou adicione um.
+form.period.kind = Tipo de janela
+form.period.kind.hint = O que a janela é: uma que nunca termina, um dia, uma semana, um mês, uma para cada edição de um evento de calendário, ou um intervalo entre duas datas. Um período novo precisa de um tipo antes de mostrar uma aba.
+form.period.kind.alltime = Desde sempre
+form.period.kind.daily = Dia
+form.period.kind.weekly = Semana
+form.period.kind.monthly = Mês
+form.period.kind.season = Cada edição de um evento
+form.period.kind.range = Intervalo de datas
+form.period.order = Posição da aba
+form.period.order.hint = Onde a sua aba fica entre as outras. O menor vem primeiro.
+form.period.heading.window = Janela
+form.period.startson = A semana começa em
+form.period.startson.hint = O dia em que uma janela semanal começa. Os outros tipos o ignoram.
+form.period.zone = Fuso horário
+form.period.zone.hint = O fuso horário em que um dia, semana, mês ou intervalo é contado, como UTC ou America/New_York. Um fuso que não existe é recusado. Vazio significa UTC. Mantenha o quadro diário em UTC para que ele vire junto com uma masmorra diária.
+form.period.keep = Janelas mantidas
+form.period.keep.hint = Quantas janelas o quadro mantém, a atual incluída, e quantas edições de cada evento um período de temporada mantém. As mais antigas são descartadas. O mínimo é 1.
+form.period.heading.range = Intervalo e eventos
+form.period.from = Intervalo começa
+form.period.from.hint = O primeiro momento de um intervalo, escrito como 2026-10-12T00:00 no fuso horário acima. Algo que não é uma data e hora reais é recusado. Vazio significa que sempre esteve valendo.
+form.period.to = Intervalo termina
+form.period.to.hint = O momento em que um intervalo termina, deixado de fora dele, escrito como 2026-10-19T00:00. Algo que não é uma data e hora reais é recusado. Vazio significa que nunca termina.
+form.period.event = Evento do calendário
+form.period.event.hint = Para um período de cada edição de um evento: qual evento, pelo seu id. Vazio ou um asterisco segue todo evento em andamento. Os outros tipos o ignoram.
+form.period.day.monday = Segunda-feira
+form.period.day.tuesday = Terça-feira
+form.period.day.wednesday = Quarta-feira
+form.period.day.thursday = Quinta-feira
+form.period.day.friday = Sexta-feira
+form.period.day.saturday = Sábado
+form.period.day.sunday = Domingo

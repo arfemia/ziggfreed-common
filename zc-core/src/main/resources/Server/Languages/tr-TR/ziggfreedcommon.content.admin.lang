@@ -1,0 +1,32 @@
+# The /zigpack admin command family: help text and its answers.
+# The file name is the key PREFIX: an entry here resolves as ziggfreedcommon.content.admin.<key>.
+# The desc.* keys are what the engine's own help resolves a command through.
+
+desc.family = Oyunda yapılan her şeyin kaydedildiği, bu sunucunun kendi içerik paketini yönet.
+desc.status = Sunucu içerik paketinin nerede olduğunu, ona kaydedilip kaydedilemediğini ve ne kadar içerdiğini göster.
+desc.export = Sunucu içerik paketini ve metnini zipler, böylece başka bir sunucu onu mods klasöründen yükleyebilir.
+desc.found = Doğuş varlıklarının adı geçen yaratıkların bulunduğunu söylediği yerleri göster.
+desc.arg.roles = Virgülle ayrılmış yaratık rol kimlikleri, Wolf_Black,Wolf_White gibi.
+
+found.places = {0} için yerler: {1}
+found.empty = Doğuş varlıklarında {0} için adı geçen bir yer yok.
+found.source = {0}: {2} kaynaklı {1}, pay {3}
+found.time = {0} için günün saati: {1}
+found.hours = {0} için yere göre saatler: {1}
+
+status.pack = Sunucu içerik paketi {0}: {1}
+status.folder = Klasör: {0}
+status.counts = {0} {0, plural, other {varlık dosyası}}, {1} {1, plural, other {metin}}
+status.watcher.on = Dosya izleyici: paketin {0} {0, plural, other {klasörü}} için açık
+status.watcher.new = Başlangıçtan sonra yapılmış bir klasörde elle değiştirilen dosyalar, oyun içi bir düzenleyici dışında, bir sonraki başlangıçta yüklenir.
+status.watcher.off = Dosya izleyici: kapalı. Elle değiştirilen dosyalar bir sonraki yeniden başlatmada yüklenir.
+
+state.ready = hazır
+state.read_only = salt okunur
+state.disabled = sunucu yapılandırmasında kapatılmış
+state.starting = başlıyor
+state.failed = kurulamadı, sunucu günlüğüne bak
+state.unavailable = bu sunucuda yok
+
+export.done = {0} {0, plural, other {dosya}} ve {1} {1, plural, other {metin}} {2} içine aktarıldı. Orada yüklemek için zip'i başka bir sunucunun mods klasörüne koy.
+export.failed = Dışa aktarma başarısız oldu. {0}

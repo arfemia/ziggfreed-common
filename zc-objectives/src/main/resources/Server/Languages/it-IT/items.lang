@@ -1,2 +1,12 @@
 Ziggfreed_Objective_Book.name = Libro degli obiettivi
 Ziggfreed_Objective_Book.description = Apre le tue missioni e i tuoi traguardi.
+Zig_Author_Tool.name = Strumento di Creazione
+Zig_Author_Tool.description = Ciò di cui è fatto ogni strumento di creazione. Prendi invece uno strumento dalla scheda Strumenti di Creazione.
+Zig_Author_Inspect.name = Strumento di Ispezione
+Zig_Author_Inspect.description = Clicca un blocco, una creatura o un oggetto per vederne l'id e le famiglie, i gruppi e i tag a cui appartiene.
+Zig_Author_Quest.name = Strumento delle Missioni
+Zig_Author_Quest.description = Clicca un personaggio, una creatura, un blocco o un oggetto per iniziare una missione con esso. Clicca un personaggio perché te la dia.
+Zig_Author_Achievement.name = Strumento dei Traguardi
+Zig_Author_Achievement.description = Clicca un blocco, una creatura, un oggetto o un personaggio per iniziare un traguardo con esso.
+Zig_Author_Reputation.name = Strumento della Reputazione
+Zig_Author_Reputation.description = Clicca un personaggio per aggiungerlo a una reputazione, o clicca ovunque per crearne una o modificarne una.

@@ -1,0 +1,61 @@
+# What everyone in the world reads about a bounty (the world's PvP rules, Bounty.Announce): {0} and {1} are player
+# names, the last number the kills in a row the bounty stands on.
+bounty.raised = {0} tiene una recompensa por su cabeza tras {1, number} {1, plural, one {baja} other {bajas}} seguidas
+bounty.grew = La recompensa de {0} crece: {1, number} {1, plural, one {baja} other {bajas}} seguidas
+bounty.ended = {0} acabó con la recompensa de {1} de {2, number} {2, plural, one {baja} other {bajas}}
+bounty.lost = La recompensa de {0} de {1, number} {1, plural, one {baja} other {bajas}} desapareció
+bounty.fled = {0} se fue en pleno combate, y su recompensa de {1, number} {1, plural, one {baja} other {bajas}} desapareció
+
+# A quest step or achievement criterion of the three PvP kinds: {0} is how many, {1} the target (Player).
+objective.player_kill = Derrota a {0} jugadores
+objective.player_kill.any = Derrota a {0} jugadores
+objective.player_assist = Ayuda a derrotar a {0} jugadores
+objective.player_assist.any = Ayuda a derrotar a {0} jugadores
+objective.player_bounty = Acaba con {0} recompensas
+objective.player_bounty.any = Acaba con {0} recompensas
+
+# The PvP readings for requirement lines (Factors/Pvp_Streak.json, Factors/Pvp_Bounty.json).
+factor.pvp_streak = bajas seguidas sin morir
+factor.pvp_bounty = una recompensa por tu cabeza
+
+# The PvP statistics on the Records board (Stats/Pvp_*.json).
+stat.kills = Jugadores Derrotados
+stat.assists = Asistencias a Jugadores
+stat.deaths = Derrotas ante Jugadores
+stat.best_streak = Mejor Racha de Bajas
+stat.bounties = Recompensas Cerradas
+
+# The PvP Rules screen on /zigadmin (OwnerForms/Pvp_Rules.json).
+form.rules.title = Reglas de JcJ
+form.rules.desc = Cómo se acreditan las bajas entre jugadores en cada mundo: asistencias, lo que no paga nada y recompensas.
+form.rules.note = Que los jugadores puedan herirse entre sí depende del interruptor de PvP propio del mundo, /world config pvp. Estas reglas dicen para qué cuenta una baja entre ellos.
+form.rules.on = Regla en uso
+form.rules.on.hint = Desactivado conserva la regla y no la aplica en ningún sitio.
+form.rules.enabled = Bajas acreditadas aquí
+form.rules.enabled.hint = Desactivado: una baja entre jugadores no cuenta para nada en estos mundos: ni baja, ni asistencia, ni racha, ni recompensa.
+form.rules.heading.credit = Bajas y asistencias
+form.rules.assist = Tiempo de asistencia (segundos)
+form.rules.assist.hint = Todos los que hirieron a un jugador en este tiempo antes de que muriera comparten la baja como asistencia, según cuánto daño causaron.
+form.rules.environment = Crédito por caída y lava (segundos)
+form.rules.environment.hint = Una muerte por caída, lava o ahogamiento tan poco después del golpe de un jugador cuenta como baja de ese jugador. 0 nunca cuenta ninguna.
+form.rules.idle = Víctima inactiva (segundos)
+form.rules.idle.hint = Matar a un jugador que no se ha movido, mirado a su alrededor ni usado nada en este tiempo no cuenta para nada. 0 nunca considera inactivo a nadie.
+form.rules.fresh = Acaba de volver (segundos)
+form.rules.fresh.hint = Matar a un jugador tan poco después de que volviera de la muerte no cuenta para nada, para que no se pueda acampar en una aparición.
+form.rules.repeat.steps = El mismo jugador otra vez
+form.rules.repeat.steps.hint = Lo que cuenta cada baja del mismo jugador en la ventana de abajo, en orden: 1, 0 cuenta la primera completa y nada después; 1, 0.5, 0 cuenta la segunda a la mitad. Se cuenta por separado para cada asesino y cada ayudante.
+form.rules.repeat.window = Ventana del mismo jugador
+form.rules.repeat.window.hint = Cuánto se recuerda una baja del mismo jugador: un lapso como 60m o 2h, o Daily o Weekly.
+form.rules.heading.bounty = Recompensas
+form.rules.bounty.on = Recompensas
+form.rules.bounty.on.hint = Desactivado: ninguna racha pone una recompensa a nadie en estos mundos.
+form.rules.bounty.at = Recompensa tras (bajas)
+form.rules.bounty.at.hint = Cuántas bajas contadas seguidas, sin morir, ponen una recompensa a un jugador.
+form.rules.bounty.per = Valor de recompensa por baja (%)
+form.rules.bounty.per.hint = Acabar con una recompensa vale esta parte de la salud del jugador caído por cada baja de su racha.
+form.rules.bounty.max = Máximo de bajas contadas
+form.rules.bounty.max.hint = Las máximas bajas de una racha que cuenta el valor de la recompensa.
+form.rules.bounty.logout = Salir en pleno combate (segundos)
+form.rules.bounty.logout.hint = Salir del servidor tan poco después del golpe de otro jugador termina la racha y su recompensa, y no paga a nadie. 0 nunca termina ninguna.
+form.rules.bounty.announce = Avisar a todos
+form.rules.bounty.announce.hint = Activado: todos en el mundo leen una línea cuando una recompensa aparece, crece y termina.

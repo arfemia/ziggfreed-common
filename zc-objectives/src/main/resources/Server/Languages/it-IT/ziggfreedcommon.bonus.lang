@@ -1,0 +1,59 @@
+# The note a bonus find speaks with (objectives/bonus/BonusFindNotes): a block a player breaks, a hand harvest or a
+# kill that drops something extra, from any mod's bonus row. find.stacked counts a burst of finds, {0} items in all.
+# The file name is the key PREFIX: an entry here resolves as ziggfreedcommon.bonus.<key>.
+find = Ritrovamento fortunato!
+find.stacked = Ritrovamento fortunato! (+{0, number})
+find.block = Da quel blocco è uscito qualcosa di extra
+find.harvest = Qualcosa di extra è arrivato con il tuo raccolto
+find.kill = Qualcosa di extra è caduto dalla tua uccisione
+
+# The Settings tab's card for the note (objectives/bonus/BonusFindSettings).
+settings.heading = Ritrovamenti fortunati
+settings.note = Note sui ritrovamenti fortunati
+settings.note.hint = Mostra una nota quando un blocco che rompi, un raccolto o un'uccisione lascia cadere qualcosa di extra. La vedi solo tu.
+
+# The Kill Drops screen (objectives/admin/KillDropsAdminPage), opened from the owner menu: every kill bonus row on the
+# server. A row's commands are named here and changed in the owner file only.
+admin.title = Drop delle Uccisioni
+admin.subtitle = Cosa lascia cadere o fa partire un mob ucciso oltre al proprio bottino, dalle righe di ogni mod e dalle tue. Una modifica si applica subito.
+admin.empty = Su questo server nulla di extra cade da un'uccisione.
+admin.back = Indietro
+admin.save = Salva
+admin.prev = Precedente
+admin.next = Successivo
+admin.page = Pagina {0, number} di {1, number}
+admin.row.join = {0}\n{1}
+admin.row.mobs = Mob: {0}
+admin.row.mobs.every = Mob: ogni mob
+admin.row.group = Gruppo: {0}
+admin.row.group.shared = Gruppo: il gruppo condiviso
+admin.row.pays = Estrae {0, number} {0, plural, one {volta} other {volte}} a ogni uccisione
+admin.row.pays.nothing = Non rilascia nulla, quindi tiene una riga più ampia lontana da questi mob
+admin.row.tables = Estrae dalle tabelle {0}
+admin.row.droplists = Liste di drop: {0}
+admin.row.commands = Esegue {0, number} {0, plural, one {comando} other {comandi}}. Un operatore li cambia nella schermata Drop Bonus.
+admin.row.readonly = Il suo nome ha caratteri con cui questa schermata non può salvare, quindi cambialo in mods/ziggfreedcommon/bonus-rows.json.
+admin.field.named = {0}: {1}
+admin.field.enabled = Attivo
+admin.field.enabled.hint = Disattivo toglie questa riga, così una riga più ampia copre di nuovo questi mob.
+admin.field.match = Mob
+admin.field.match.hint = Skeleton_Fighter per quel solo mob, Skeleton_* per ogni nome che inizia così, *Skeleton* per ogni nome che lo contiene, * per ogni mob, oppure un gruppo come NpcGroup:Goblin.
+admin.field.chance = Probabilità (percentuale)
+admin.field.chance.hint = Quanto è probabile che la riga rilasci qualcosa, prima delle probabilità di ogni estrazione. Se vuoto, rilascia sempre.
+admin.field.yield = Aggiunge la resa dell'uccisione
+admin.field.yield.hint = Attivo, la resa delle uccisioni di chi uccide si somma alla probabilità qui sopra.
+admin.rolls.title = Drop Bonus
+admin.rolls.desc = Le estrazioni dentro ogni riga di drop bonus: quanto è probabile ciascuna, quali liste di drop consegna, i comandi che esegue e dove si trova.
+admin.rolls.heading = Un'estrazione di una riga bonus
+admin.rolls.note = Se il ritrovamento è attivo, la sua probabilità e se la resa si somma sono nella schermata Righe Bonus. Per aggiungere un'estrazione, scrivi l'id della riga bonus e premi Aggiungi. Un'estrazione fornita dai pacchetti si può reimpostare ma non rimuovere. Cambiare un'estrazione salva l'intera lista, quindi da lì le estrazioni della riga sono tue e non seguono più i pacchetti. Le righe che un pacchetto aggiunge o sposta dopo non ti arrivano più una volta che la lista è tua.
+admin.rolls.chance = Probabilità (percentuale)
+admin.rolls.chance.hint = Quanto è probabile che questa estrazione paghi, da 0 a 100. Se vuoto, paga sempre.
+admin.rolls.weights = Cosa aggiunge ogni bonus alla probabilità
+admin.rolls.weights.hint = Una voce per ogni cosa che alza la probabilità di questa estrazione: il suo nome, un segno di uguale e quanto aggiunge ogni punto, separate da virgole: GatherFind_Soil=0.04. Cambia un numero per cambiare ciò che aggiunge. Sono elencate solo quelle che il pacchetto nomina già, e qui non se ne possono aggiungere.
+admin.rolls.droplists = Liste di drop
+admin.rolls.droplists.hint = Liste di drop che questa estrazione tira, separate da virgole. Ognuna si estrae per conto suo.
+admin.rolls.commands = Comandi
+admin.rolls.commands.hint = Comandi da console che questa estrazione esegue, separati da virgole, quindi qui un comando non può contenere una virgola. Girano con l'autorità del server, perciò solo gli operatori lo vedono.
+admin.rolls.position = Posto nella lista
+admin.rolls.position.hint = Dove si trova questa estrazione nella lista della riga, la prima è 1. Le estrazioni pagano in quest'ordine.
+admin.match.needed ={0} è una riga tua, quindi nomina sempre i suoi mob: scrivi i mob che copre.

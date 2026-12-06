@@ -1,0 +1,25 @@
+# Pockets: a small container each player has of their own that opens anywhere (world/pocket).
+name = Tasche
+closed = {0} ist leer, und du kannst gerade nichts hineinlegen.
+unknown = Auf diesem Server gibt es keine solche Tasche.
+held = {0} bleibt zu, solange deine eigenen Sachen hier verstaut sind. Es öffnet sich wieder, sobald du gehst.
+in_fight = {0} öffnet sich nicht, während du kämpfst.
+factor.opens = eine Tasche, die sich hier öffnen kann
+claims.section = Zu leerende Taschen
+claims.row.meta = {0, number} {0, plural, one {Stapel ist} other {Stapel sind}} noch darin
+claims.line.count = {0, number}
+claims.block.held = Was sie enthält
+claims.page.lead = Du kannst in diese Tasche nichts mehr hineinlegen, aber nichts darin geht verloren. Öffne sie, um es herauszunehmen.
+claims.page.more = und {0, number} weitere
+claims.open = Öffnen zum Herausnehmen
+notice.waiting = {0} enthält noch Dinge, die du nicht mehr zurücklegen kannst. Nimm sie aus dem Reiter "Abholungen".
+
+# The Pockets screen on the owner menu (/zigadmin).
+form.title = Taschen
+form.desc = Der kleine eigene Behälter jedes Spielers, der überall aufgeht: seine Größe und ob er genutzt werden kann.
+form.on = Nutzbar
+form.on.hint = Aus: niemand legt etwas in diese Tasche. Was Spieler schon darin haben, geht nie verloren: sie nehmen es aus dem Reiter "Abholungen".
+form.size = Größe
+form.size.hint = Wie viele Plätze die Tasche hat. 9 ist eine Reihe, 18 eine kleine Truhe. Eine kleinere Größe behält, was die Plätze darüber hinaus halten; diese Plätze geben nur noch her.
+form.fights = Öffnet sich im Kampf
+form.fights.hint = Aus: die Tasche öffnet sich nie, während ihr Spieler kämpft, ein Duell eingeschlossen, wie auch immer sie geöffnet wird. An: sie öffnet sich auch im Kampf.

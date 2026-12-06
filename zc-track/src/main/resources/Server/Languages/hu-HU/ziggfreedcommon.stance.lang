@@ -1,0 +1,94 @@
+# What the stances say: things a player has learned that count only while held in a slot. The file name is the key
+# PREFIX: an entry here resolves as ziggfreedcommon.stance.<key>.
+
+# How a requirement on a stance reading is named when nothing names the stance.
+factor.track_stance = harcállásban tartva
+factor.track_stance_slots = nyitott helyek egy harcállásban
+# A lock line's name for a reading on a stance that names itself: {0} the stance; in factor.holding {0} is what is
+# held and {1} the stance.
+factor.held_in = tartva: {0}
+factor.holding = {0} tartva: {1}
+factor.slots_in = nyitott helyek: {0}
+
+# Why a hold or a release was refused, on every page and command that offers one. In refused.kind.named {0} is the
+# kind, as the stance names it.
+refused.not_owned = Ezt még nem tanultad meg.
+refused.held = Ezt már tartod.
+refused.kind = Ebből a fajtából annyit tartasz, amennyit csak lehet. Előbb engedj el egyet.
+refused.kind.named = Több {0} nem tartható egyszerre. Előbb engedj el egyet.
+refused.slot = Minden nyitott hely tele van. Előbb engedj el valamit.
+refused.not_held = Ezt nem tartod.
+refused.here = Ezt máshol, egy mesternél lehet elintézni.
+
+# A slot's name: {0} its id as the stance writes it (I, II).
+slot.name = {0}. hely
+
+# The stance page. page.lead reads under a stance that writes no line of its own.
+page.lead = Tartsd egy nyitott helyen, amit megtanultál. Csak az számít, amit tartasz.
+page.empty = Itt még nincs mit mutatni.
+page.none = Itt nincs mit tartani.
+header.slots = Nyitott helyek
+header.held = Tartva
+section.slots = Helyek
+section.faces = Neked tartható
+# A kind's section: {0} the kind, {1} how many are held, {2} the most that may be.
+section.kind = {0}: {1, number} tartva
+section.kind.capped = {0}: {1, number} / {2, number} tartva
+slot.meta.empty = Üres
+slot.meta.closed = Zárt
+state.held = Tartva
+state.open = Nyitott
+state.closed = Zárt
+state.not_held = Nincs tartva
+block.opens = Mi nyitja
+# In slot.needs.pick {0} is what must be learned first.
+slot.needs.pick = Tanuld meg: {0}
+slot.needs.none = Az elejétől nyitott
+# In slot.lead.held {0} is what the slot holds.
+slot.lead.held = Tartja: {0}.
+slot.lead.empty = Üres. Tarts itt valamit, hogy számítson.
+slot.lead.closed = Egyelőre zárva. Megnyílik, ha megfelelsz annak, amit kér.
+# In face.meta.held {0} is the slot.
+face.meta.held = Tartva: {0}
+face.meta.not_held = Nincs tartva
+block.gives = Tartás közben
+face.gives.none = Semmi több, mint a tartás
+block.costs = A tartás ára
+block.hold.price = A tartáshoz
+block.release.price = Az elengedéshez
+price.free = Ingyen
+action.hold = Tartás
+action.release = Elengedés
+action.failed = Ezt nem sikerült megtenni. Próbáld újra.
+hold.confirm = Nyomd meg újra a fizetéshez és a tartáshoz
+release.confirm = Nyomd meg újra a fizetéshez és az elengedéshez
+# In toast.held {0} is what is held and {1} the slot; in toast.released {0} is what was released.
+toast.held = Most tartod: {0}, itt: {1}.
+toast.released = Elengedted: {0}.
+
+# The Stances screen on the owner menu (OwnerForms/Track_Stances.json). Its place and picture rows are the track
+# screens' shared ones (ziggfreedcommon.track.form.shared.*), its item rows' line the price's shared one.
+form.title = Harcállások
+form.desc = Megtanult választások csoportjai, amelyek csak akkor számítanak, ha egy helyen tartod őket, például az eskük. Válassz egyet a helyei, fajtái, díjai és kerete módosításához.
+form.enabled = Be
+form.enabled.hint = Kikapcsolva semmit nem tart: a benne lévő minden választás sehol nem számít, és amit a tartásuk hozzáad, lekerül. Amit minden játékos tart, megmarad, amíg vissza nem kapcsolod.
+form.heading.slots = Helyek
+form.slots = Helyek
+form.slots.hint = Minden hely a neve, egy egyenlőségjel és a választás, amely megnyitja, ha van ilyen, vesszővel elválasztva: I, II=Your_Second_Slot_Key. A választás nélküli hely az elejétől nyitva van. Adj hozzá egy nevet, hogy új helyet adj hozzá. A hely saját feltétele a fájlban marad.
+form.heading.kinds = Fajták
+form.kinds = Egyszerre legtöbb tartott
+form.kinds.hint = Minden fajta a neve, egy egyenlőségjel és a belőle egyszerre tartható legtöbb, vesszővel elválasztva: Weapon=1, Element=2. A 0 nem szab saját korlátot. A kihagyott fajta megtartja a szokásos korlátját.
+form.held = Mit tesz egy tartása
+form.held.hint = Mindegyik egy fajta, egy kettőspont, egy érték, egy egyenlőségjel és amit az adott fajta egy tartása hozzáad az értékhez, vesszővel elválasztva: Weapon:Health=-25. A 0 alatti költség; a 0 megállítja. A kihagyott fajta megtartja, amit tesz.
+form.heading.fees = Díjak és helyszín
+form.hold.essence = Életesszencia a tartáshoz
+form.hold.essence.hint = Mibe kerül egy hely megtöltése Életesszenciában. A 0 ingyenes.
+form.hold.items = Tárgyak a tartáshoz
+form.break.essence = Életesszencia az elengedéshez
+form.break.essence.hint = Mibe kerül egy tartott elengedése Életesszenciában. A tartott elvesztése miatt kényszerű elengedés mindig ingyenes.
+form.break.items = Tárgyak az elengedéshez
+form.where = Mesterek
+form.where.hint = Azoknak a mestereknek az elhelyezési azonosítói, akiknek az oldala tart és enged el, vesszővel elválasztva. Üresen visszateszi a csomagok által megnevezett mestereket. Ha sehol nincs megnevezve, bárhol elintézhető, ahol az oldala megnyílik.
+form.heading.budget = Keret
+form.budget = Legtöbb, amit egy hozzáadhat
+form.budget.hint = Mindegyik egy érték azonosítója vagy családja, egy egyenlőségjel és a legtöbb, amit egy tartott arc hozzáadhat, vesszővel elválasztva: Health=40, DamageBonus_Physical=25. A tartalomellenőrzés figyelmeztet az efölötti arcra; játék közben semmi nincs korlátozva. A kihagyott kulcs megtartja a szokásos keretét.

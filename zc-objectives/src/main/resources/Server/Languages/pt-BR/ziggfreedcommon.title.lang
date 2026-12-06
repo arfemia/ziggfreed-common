@@ -14,6 +14,8 @@ factor.title_earned = um título desbloqueado
 factor.title_shown = um título mostrado ao lado do seu nome
 unlocked = Título desbloqueado: {0}
 unlocked_hint = Escolha o título que você mostra em Configurações, em Título.
+prestige.name = {0} Prestígio {1}
+prestige.flavor = Prestígio de {0} até o posto {1}.
 
 # O seletor de títulos (/zigtitle open). Em preview, {0} é o nome do jogador como os menus o mostram,
 # título incluído; em shown, {0} é o nome do título.
@@ -46,4 +48,25 @@ picker.collect = Receba em "{0}"
 picker.none_yet = Nenhum título ainda. Veja de onde vem cada um:
 picker.none_on_server = Este servidor não tem títulos para desbloquear.
 picker.secret_only = Alguns títulos ficam secretos até você desbloqueá-los.
+form.titles.title = Títulos
+form.titles.desc = Desligue um título, mantenha-o em segredo até ser conquistado e defina onde ele é ordenado no seletor.
+form.titles.heading.chat = Chat
+form.titles.chat = Mostrar títulos no chat
+form.titles.chat.hint = Ligado, põe o título mostrado de um jogador ao lado do nome no chat. Desligado, o chat fica como está. Redefinir devolve o valor do próprio servidor.
+form.titles.heading.autoshow = Novos títulos
+form.titles.autoshow = Mostrar um título novo automaticamente
+form.titles.autoshow.hint = Ligado, mostra na hora um título que o jogador conquista, enquanto ele não mostra nenhum título e nunca escolheu não mostrar nenhum. Desligado, a escolha fica com ele. Redefinir devolve o valor do próprio servidor.
+form.titles.heading.title = Este título
+form.titles.enabled = Título disponível
+form.titles.enabled.hint = Desligado, esconde o título do seletor e de toda lista, sem tirá-lo de quem o conquistou. Redefinir devolve o valor do próprio pacote.
+form.titles.hidden = Manter em segredo até ser conquistado
+form.titles.hidden.hint = Ligado, mantém o título fora da lista Ainda não conquistados e da contagem até que um jogador o conquiste. Redefinir devolve o valor do próprio pacote.
+form.titles.order = Posição no seletor
+form.titles.order.hint = Um número menor vem primeiro. Títulos com o mesmo número são ordenados pelo nome. Deixe intervalos (10, 20, 30) para que um título novo caiba no meio. Redefinir devolve o valor do próprio pacote.
+picker.marks_count = Marcas ({0, number} de {1, number})
+picker.marks_note = Mostradas depois do seu nome, acima da cabeça e nos menus.
+picker.marks_none = Ainda sem marcas. Uma marca aparece depois do seu nome, acima da cabeça.
+picker.mark_shown = Agora mostrando a marca {0}.
+picker.mark_cleared = Nenhuma marca é mostrada agora.
+picker.mark_locked = Você não pode mostrar {0} agora.
 

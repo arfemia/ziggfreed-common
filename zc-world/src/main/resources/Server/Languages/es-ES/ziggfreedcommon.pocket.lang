@@ -1,0 +1,25 @@
+# Pockets: a small container each player has of their own that opens anywhere (world/pocket).
+name = Bolsillo
+closed = Tu {0} está vacío, y ahora no puedes guardar nada en él.
+unknown = No existe tal bolsillo en este servidor.
+held = Tu {0} sigue cerrado mientras tus propias cosas están guardadas aquí. Se abre de nuevo cuando te vayas.
+in_fight = Tu {0} no se abrirá mientras luchas.
+factor.opens = un bolsillo que se puede abrir aquí
+claims.section = Bolsillos por vaciar
+claims.row.meta = {0, number} {0, plural, one {pila sigue} other {pilas siguen}} dentro
+claims.line.count = {0, number}
+claims.block.held = Qué guarda
+claims.page.lead = Ya no puedes guardar cosas en este bolsillo, pero no se pierde nada de lo que hay dentro. Ábrelo para sacarlas.
+claims.page.more = y {0, number} más
+claims.open = Abrir para sacar
+notice.waiting = Tu {0} aún guarda cosas que ya no puedes volver a meter. Sácalas desde la pestaña Reclamos.
+
+# The Pockets screen on the owner menu (/zigadmin).
+form.title = Bolsillos
+form.desc = El pequeño contenedor propio de cada jugador que se abre en cualquier lugar: su tamaño, y si se puede usar.
+form.on = Se puede usar
+form.on.hint = Desactivado: nadie guarda nada en este bolsillo. Lo que los jugadores ya tienen dentro nunca se pierde: lo sacan desde la pestaña Reclamos.
+form.size = Tamaño
+form.size.hint = Cuántas casillas tiene el bolsillo. 9 es una fila, 18 un cofre pequeño. Un tamaño menor conserva lo que guardan las casillas que quedan fuera; esas casillas solo dan.
+form.fights = Se abre en combate
+form.fights.hint = Desactivado: el bolsillo nunca se abre mientras su jugador lucha, un duelo incluido, se abra como se abra. Activado: se abre también en un combate.

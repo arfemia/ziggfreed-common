@@ -1,0 +1,16 @@
+# The server content pack: what an in-game editor says beside its Save.
+# The file name is the key PREFIX: an entry here resolves as ziggfreedcommon.content.<key>.
+
+applies.now = Enregistré. C'est actif maintenant.
+applies.next_join = Enregistré. Les joueurs le voient à leur prochaine connexion.
+applies.restart = Enregistré. Cela apparaît après le redémarrage du serveur.
+
+problem.pack_unavailable = Rien ne peut être enregistré : le pack de contenu du serveur est désactivé ou absent. Vérifiez /zigpack status.
+problem.unsupported_store = Ce type de contenu ne peut pas être enregistré en fichier.
+problem.bad_id = Cet id est inutilisable. Les ids n'emploient que des lettres, des chiffres, _ et -.
+problem.bad_json = Ce contenu n'a pas pu être lu, donc il n'a pas été enregistré.
+problem.rejected = Le jeu n'a pas pu charger ce contenu, donc il n'a pas été enregistré. Le journal du serveur dit pourquoi.
+problem.not_found = Le pack de contenu du serveur ne contient rien sous cet id.
+problem.bad_text = Le texte est vide ou contient une barre oblique inverse, ou sa clé n'est pas une clé de texte.
+problem.text_taken = Un autre pack utilise déjà cette clé de texte, donc elle ne peut pas être modifiée ici.
+problem.io = Le fichier n'a pas pu être enregistré. Le journal du serveur dit pourquoi.
