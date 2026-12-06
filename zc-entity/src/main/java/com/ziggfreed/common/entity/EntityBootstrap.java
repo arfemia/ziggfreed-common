@@ -12,6 +12,7 @@ import com.hypixel.hytale.server.core.modules.entity.damage.DamageCause;
 import com.hypixel.hytale.server.core.modules.entitystats.asset.EntityStatType;
 import com.hypixel.hytale.server.core.modules.entity.tracker.EntityTrackerSystems.EntityViewer;
 import com.hypixel.hytale.server.core.plugin.PluginBase;
+import com.hypixel.hytale.server.npc.NPCPlugin;
 import com.ziggfreed.common.cast.WorldEvictors;
 import com.ziggfreed.common.entity.flair.ZigFlairComponent;
 import com.ziggfreed.common.entity.overhead.OverheadFollowSystem;
@@ -253,6 +254,26 @@ public final class EntityBootstrap {
         } catch (Throwable t) {
             SafeLog.warn("[creatures] the record of tamers could not be registered: no game animal reads as anyone's "
                     + "this boot unless a mod that keeps companions names its owner", t);
+        }
+    }
+
+    /**
+     * Register the creature role action this module adds to the game's NPC vocabulary
+     * ({@link BuilderActionZigApplyEffectForOwner#TYPE}: an effect put on a creature's target in the name of the player
+     * it acts for), before any role file is read. A failed registration rethrows (R700): a role naming the type would
+     * otherwise fail to load.
+     */
+    public static void registerCreatureActions() {
+        try {
+            NPCPlugin npc = NPCPlugin.get();
+            if (npc == null) {
+                throw new IllegalStateException("the NPC plugin is not up");
+            }
+            npc.registerCoreComponentType(BuilderActionZigApplyEffectForOwner.TYPE,
+                    BuilderActionZigApplyEffectForOwner::new);
+        } catch (Throwable t) {
+            throw new IllegalStateException("[creatures] could not register the creature action "
+                    + BuilderActionZigApplyEffectForOwner.TYPE, t);
         }
     }
 

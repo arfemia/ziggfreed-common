@@ -7,7 +7,8 @@ import com.hypixel.hytale.server.core.plugin.PluginBase;
 /**
  * Registers the PvP hit step ({@link PvpHitSystem}: a disarmed attacker's hits cancelled, a player's hits on another
  * player cut by the victim's PvP stats), the friendly creature step ({@link FriendlyCreatureHits}: a creature acting for
- * a player harms only whom its owner may, and a summon takes no hit from its summoner's friends), the hits let past the
+ * a player harms only whom its owner may, and takes a hit only from whom may harm its owner, a summon none from its
+ * summoner's friends, a tamed animal its owner's and his party's), the hits let past the
  * engine's PvP switch ({@link PvpLetThrough}: a player's
  * own hits on a wearer of its tag, a duel's pair) and the disarm's chain refusal ({@link DisarmChainSystem}) at plugin
  * {@code setup()}, after the crit step. Registration only. Nothing to wire for a consumer: a server running the library
