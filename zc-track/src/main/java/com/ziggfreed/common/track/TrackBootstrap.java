@@ -81,6 +81,7 @@ import com.ziggfreed.common.ui.form.OwnerFormAudits;
 import com.ziggfreed.common.ui.form.OwnerFormPreviews;
 import com.ziggfreed.common.ui.kit.LedgerContributions;
 import com.ziggfreed.common.usegate.ItemLevelTags;
+import com.ziggfreed.common.world.growth.FertilizerReachConfig;
 
 /**
  * Registers the track module at library setup, called once from the wiring root's {@code setup()}: the
@@ -276,6 +277,8 @@ public final class TrackBootstrap {
         ObjectiveTargetNames.register(TrackObjectives.TIER, TrackObjectives::tierTargetName);
         ObjectiveTargetNames.register(TrackObjectives.PICKS, TrackObjectives::picksTargetName);
         BoostBootstrap.registerVocabulary();
+        // A pick's line quoting how far a fertilizer reach rule's square goes (zc-world's growth store).
+        TrackText.argSource(FertilizerReachConfig.WORD, FertilizerReachConfig::word);
     }
 
     /**

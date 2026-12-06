@@ -565,9 +565,10 @@ public final class TempBlocks {
      * Empty) that the game breaks with its soft gathering when a player's own block is placed over it (a grass tuft, a
      * flower, a fern), and that is no crop, bench, container or other block carrying state. The temporary block takes
      * the cell with no drop (the game's own replace would drop the plant's soft item), so clearing it could never be
-     * farmed for one.
+     * farmed for one. A gather shape's {@code Regrow} moves such a plant down onto a column's new top by the same
+     * reading.
      */
-    static boolean softPlant(@Nonnull BlockType type) {
+    public static boolean softPlant(@Nonnull BlockType type) {
         if (type.getMaterial() != BlockMaterial.Empty) {
             return false;
         }

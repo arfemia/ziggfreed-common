@@ -1,0 +1,18 @@
+{
+  "$Comment": "The in-game screen for the fertilizer reach rules (one use of the game's fertilizer covering a square of tilled blocks instead of one, a talent's or a pack's), on the owner menu (/zigadmin): one row per rule, each opening its switch and how many blocks across its square is, every setting saved straight into mods/ziggfreedcommon/fertilizer-reach.json under that rule's id, beside the value it has without your file. A number here is the Base of the rule's formula; what a factor adds to it stays in the file. Who a rule is for, and every new rule, stay in the files. A talent's line quoting the width reads it from here. Every word is a key of ziggfreedcommon.guide.lang. Retune this screen (its place on the menu, a bound) in mods/ziggfreedcommon/owner-forms.json under the id Fertilizer_Reach.",
+  "Title": "ziggfreedcommon.guide.form.fertilizer_reach.title",
+  "Description": "ziggfreedcommon.guide.form.fertilizer_reach.desc",
+  "Icon": "Tool_Fertilizer",
+  "Section": "ziggfreedcommon",
+  "Order": 130,
+  "File": "ziggfreedcommon/fertilizer-reach.json",
+  "Entries": { "Remove": false, "Gate": "Requires" },
+  "Sections": [
+    {
+      "Fields": [
+        { "Path": "Enabled", "Kind": "Switch", "Label": "ziggfreedcommon.guide.form.fertilizer_reach.on", "Hint": "ziggfreedcommon.guide.form.fertilizer_reach.on.hint" },
+        { "Path": "Across.Base", "Kind": "Whole", "Label": "ziggfreedcommon.guide.form.fertilizer_reach.across", "Hint": "ziggfreedcommon.guide.form.fertilizer_reach.across.hint", "Min": 1, "Max": 9 }
+      ]
+    }
+  ]
+}
