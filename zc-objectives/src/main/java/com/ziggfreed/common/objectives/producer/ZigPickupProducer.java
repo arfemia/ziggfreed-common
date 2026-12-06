@@ -16,6 +16,7 @@ import com.hypixel.hytale.server.core.inventory.ItemStack;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.ziggfreed.common.world.gather.GatherShapes;
 import com.ziggfreed.common.world.placed.PlacedBlockLedger;
 
 /**
@@ -57,7 +58,7 @@ public final class ZigPickupProducer extends EntityEventSystem<EntityStore, Inte
         // A cancelled pickup never happened: it credits nothing, and it must not spend a remembered
         // copy either, or the placed item the player did not actually pick up would be forgotten and
         // the NEXT pickup of it would count.
-        if (event.isCancelled()) {
+        if (event.isCancelled() || GatherShapes.handingOver()) {
             return;
         }
         ItemStack stack = event.getItemStack();

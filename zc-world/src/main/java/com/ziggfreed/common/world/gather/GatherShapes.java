@@ -1083,11 +1083,26 @@ public final class GatherShapes {
     static void pickUp(@Nonnull Store<EntityStore> store, @Nonnull Ref<EntityStore> ref,
             @Nonnull List<ItemStack> stacks, @Nonnull Vector3i pos) {
         Vector3d center = new Vector3d(pos.x + 0.5, pos.y + 0.5, pos.z + 0.5);
-        for (ItemStack stack : stacks) {
-            if (stack != null && !stack.isEmpty()) {
-                ItemUtils.interactivelyPickupItem(ref, stack, center, store);
+        HANDING_OVER.set(Boolean.TRUE);
+        try {
+            for (ItemStack stack : stacks) {
+                if (stack != null && !stack.isEmpty()) {
+                    ItemUtils.interactivelyPickupItem(ref, stack, center, store);
+                }
             }
+        } finally {
+            HANDING_OVER.remove();
         }
+    }
+
+    private static final ThreadLocal<Boolean> HANDING_OVER = new ThreadLocal<>();
+
+    /**
+     * Is a broken block's drop being handed into a bag by a shape on this thread? That is the break's own drop, which
+     * the break already paid for, so a pickup moment (a pickup's XP, a pickup step) never counts it as a find.
+     */
+    public static boolean handingOver() {
+        return HANDING_OVER.get() != null;
     }
 
     /** Take {@code amount} durability from the tool in the active hotbar slot, when it is still {@code itemId}. */

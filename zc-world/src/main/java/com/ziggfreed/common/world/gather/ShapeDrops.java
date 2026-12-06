@@ -12,6 +12,7 @@ import org.joml.Vector3i;
 
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
+import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockGathering;
 import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType;
 import com.hypixel.hytale.server.core.inventory.ItemStack;
 import com.hypixel.hytale.server.core.modules.interaction.BlockHarvestUtils;
@@ -181,6 +182,11 @@ public final class ShapeDrops {
     @Nullable
     static Plan planFor(@Nonnull Store<EntityStore> store, @Nonnull Ref<EntityStore> ref, @Nonnull String blockId,
             @Nonnull Vector3i pos, @Nullable ItemStack held) {
+        if (toolDropBlock(blockId, held)) {
+            // The engine's own tool branch drops this block's tool drop even when its break is refused, so a rewrite
+            // would drop twice: the engine breaks it as it always does.
+            return null;
+        }
         List<GatherShapeAsset> shapes = GatherShapeConfig.getInstance().dropShapes();
         boolean receivers = DropReceivers.wants(store, ref, blockId, pos);
         if (shapes.isEmpty()) {
@@ -220,6 +226,23 @@ public final class ShapeDrops {
             return null;
         }
         return new Plan(swap, rows, toBag, finds, List.copyOf(started), receivers);
+    }
+
+    /**
+     * Does {@code blockId} name tool drops in its gathering ({@code Tools}) while a tool is in the hand? The engine's
+     * block hit then spawns that tool drop itself even when the break it makes is cancelled.
+     */
+    private static boolean toolDropBlock(@Nonnull String blockId, @Nullable ItemStack held) {
+        if (held == null || held.isEmpty() || held.getItem() == null || held.getItem().getTool() == null) {
+            return false;
+        }
+        try {
+            BlockType type = BlockType.getAssetMap().getAsset(blockId);
+            BlockGathering gathering = type == null ? null : type.getGathering();
+            return gathering != null && gathering.getToolData() != null && !gathering.getToolData().isEmpty();
+        } catch (Throwable t) {
+            return false;
+        }
     }
 
     /** Is the moment's block within the bag's {@code Reach} of the player's feet, and above their head if asked? */
