@@ -1,0 +1,34 @@
+# The player-facing mark lines. A mark is a short sign a player shows after their name: above their head, in
+# menus and leaderboards, and in chat where the server shows names there. The file name is the key PREFIX: an
+# entry here resolves as ziggfreedcommon.mark.<key>. A mark is named by mark.<id>.name in whichever lang file
+# ships it (else its id spelled out) and described by mark.<id>.flavor; the sign itself is never translated.
+
+# How a name and a mark sit together in a menu or a chat line: {0} is the name, {1} the mark's sign.
+name = {0} {1}
+
+# How a Mark reward reads on a reward chip: {0} is the mark's name, {1} its sign.
+chip = Метка: {0} {1}
+
+# The notice when a player gets a mark: {0} is its name, {1} its sign.
+unlocked = Новая метка: {0} {1}
+unlocked_hint = Метка показывается рядом с вашим именем, над головой и в меню. Выберите свою в настройках, в разделе «Титул».
+
+# The Marks screen on the owner menu (/zigadmin).
+form.title = Метки
+form.desc = Где показываются знаки рядом с именем игрока, а также переключатель, место в списке и скрытность каждой метки.
+form.heading.where = Где видны метки
+form.nameplate = Над головой
+form.nameplate.hint = Показывать метку игрока после его имени над головой. Каждый игрок видит там один и тот же знак.
+form.menus = В меню и на досках
+form.menus.hint = Показывать метку игрока после его имени в меню, таблицах лидеров, списках групп и Альманахе.
+form.chat = В чате
+form.chat.hint = Показывать метку игрока после его имени в чате. Выкл, пока вы не включите, как с титулами в чате.
+form.auto_show = Сразу показывать новую метку
+form.auto_show.hint = Игрок, который не показывает метку и никогда не выбирал не показывать, показывает первую полученную метку.
+form.note = Выберите метку ниже, чтобы изменить её. Её вид остаётся в её файле.
+form.enabled = Предлагается
+form.enabled.hint = Выкл скрывает эту метку рядом с каждым именем и в списке, не отнимая её у тех, кто её имеет.
+form.order = Место в списке
+form.order.hint = Меньшее идёт первым в списке титулов. Метки с одинаковым числом сортируются по id.
+form.hidden = Тайна, пока не заслужена
+form.hidden.hint = Вкл не включает эту метку в счёт меток, которые можно заработать, пока игрок её не получит.

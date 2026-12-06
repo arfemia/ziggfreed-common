@@ -1,0 +1,10 @@
+# The Stat Pools screen on the owner menu (/zigadmin, OwnerForms/Stat_Pools.json): one row per pool a cost spends
+# whose stat file is tagged ZigOwnerPool, each opening its maximum and its refill.
+form.title = Wertepools
+form.desc = Wie groß jeder ausgebbare Vorrat ist und wie schnell er sich auffüllt.
+form.heading = Pool
+form.note = Fähigkeiten zahlen aus diesen. Eine Änderung erreicht alle Spieler sofort, und Zurücksetzen stellt den Vorrat so wieder her, wie er ausgeliefert wird.
+form.max = Maximum
+form.max.hint = Das Meiste, was der Vorrat fasst. Wer voll startet, startet voll beim neuen Maximum.
+form.regen = Auffüllen pro Sekunde
+form.regen.hint = Wie viel pro Sekunde zurückkommt, im Kampf oder außerhalb. 0 stoppt das Auffüllen.

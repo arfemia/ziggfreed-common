@@ -3,6 +3,7 @@
 # Dosya adı anahtar ÖNEKİDİR: buradaki bir girdi ziggfreedcommon.calendar.<anahtar> olarak çözülür.
 
 factor.calendar_live = çalışan bir takvim etkinliği
+factor.calendar_live_of = {0} açık olmalı
 factor.calendar_year = çalışan bir takvim etkinliğinin yılı
 factor.feature = bu sunucunun açtığı bir özellik
 objective.calendar_attended = {1} etkinliğine katıl

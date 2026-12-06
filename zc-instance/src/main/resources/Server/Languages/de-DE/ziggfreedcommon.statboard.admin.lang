@@ -1,0 +1,35 @@
+# The owner screen for the Records board's time windows (the Record Periods form on /zigadmin). The file name is the key PREFIX: an entry here resolves as ziggfreedcommon.statboard.admin.<key>.
+
+form.period.title = Rekordzeiträume
+form.period.desc = Die Zeitfenster, über die das Rekorde-Brett rangiert, etwa heute, diese Woche oder eine Spanne, die du setzt. Wähle einen Zeitraum, um ihn zu ändern, oder füge einen hinzu.
+form.period.kind = Art des Fensters
+form.period.kind.hint = Was das Fenster ist: eines, das nie endet, ein Tag, eine Woche, ein Monat, eines für jeden Lauf eines Kalenderereignisses oder eine Spanne zwischen zwei Daten. Ein neuer Zeitraum braucht eine Art, bevor er einen Reiter zeigt.
+form.period.kind.alltime = Gesamt
+form.period.kind.daily = Tag
+form.period.kind.weekly = Woche
+form.period.kind.monthly = Monat
+form.period.kind.season = Jeder Lauf eines Ereignisses
+form.period.kind.range = Datumsbereich
+form.period.order = Reiterplatz
+form.period.order.hint = Wo sein Reiter unter den anderen steht. Niedriger kommt zuerst.
+form.period.heading.window = Fenster
+form.period.startson = Woche beginnt am
+form.period.startson.hint = Der Tag, an dem ein Wochenfenster beginnt. Andere Arten ignorieren ihn.
+form.period.zone = Zeitzone
+form.period.zone.hint = Die Zeitzone, in der ein Tag, eine Woche, ein Monat oder eine Spanne gezählt wird, etwa UTC oder America/New_York. Eine Zone, die es nicht gibt, wird abgelehnt. Leer heißt UTC. Lass das Tagesbrett auf UTC, damit es mit einem Tageslauf-Dungeon umschlägt.
+form.period.keep = Behaltene Fenster
+form.period.keep.hint = Wie viele Fenster das Brett behält, das laufende eingeschlossen, und wie viele Läufe jedes Ereignisses ein Saison-Zeitraum behält. Ältere werden verworfen. Der kleinste Wert ist 1.
+form.period.heading.range = Bereich und Ereignisse
+form.period.from = Bereich beginnt
+form.period.from.hint = Der erste Moment einer Spanne, geschrieben wie 2026-10-12T00:00 in der Zeitzone oben. Etwas, das kein echtes Datum mit Uhrzeit ist, wird abgelehnt. Leer heißt: Sie läuft schon immer.
+form.period.to = Bereich endet
+form.period.to.hint = Der Moment, in dem eine Spanne endet, nicht mehr dazugehörig, geschrieben wie 2026-10-19T00:00. Etwas, das kein echtes Datum mit Uhrzeit ist, wird abgelehnt. Leer heißt: Sie endet nie.
+form.period.event = Kalenderereignis
+form.period.event.hint = Für einen Zeitraum je Lauf eines Ereignisses: welches Ereignis, nach seiner ID. Leer oder ein Stern folgt jedem Ereignis, das läuft. Andere Arten ignorieren es.
+form.period.day.monday = Montag
+form.period.day.tuesday = Dienstag
+form.period.day.wednesday = Mittwoch
+form.period.day.thursday = Donnerstag
+form.period.day.friday = Freitag
+form.period.day.saturday = Samstag
+form.period.day.sunday = Sonntag

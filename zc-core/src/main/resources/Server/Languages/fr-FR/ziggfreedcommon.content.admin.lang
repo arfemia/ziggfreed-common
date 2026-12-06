@@ -1,0 +1,32 @@
+# The /zigpack admin command family: help text and its answers.
+# The file name is the key PREFIX: an entry here resolves as ziggfreedcommon.content.admin.<key>.
+# The desc.* keys are what the engine's own help resolves a command through.
+
+desc.family = Gérer le pack de contenu propre à ce serveur, où tout ce qui est fait en jeu est enregistré.
+desc.status = Afficher où se trouve le pack de contenu du serveur, s'il peut recevoir des enregistrements, et ce qu'il contient.
+desc.export = Compresser le pack de contenu du serveur et ses textes pour qu'un autre serveur le charge depuis son dossier mods.
+desc.found = Afficher les lieux où les assets d'apparition disent que se trouvent les créatures nommées.
+desc.arg.roles = Les ids de rôle de créature, séparés par des virgules, comme Wolf_Black,Wolf_White.
+
+found.places = Lieux pour {0} : {1}
+found.empty = Aucun lieu nommé dans les assets d'apparition pour {0}.
+found.source = {0} : {1} de {2}, part {3}
+found.time = Moment de la journée pour {0} : {1}
+found.hours = Heures par lieu pour {0} : {1}
+
+status.pack = Pack de contenu du serveur {0} : {1}
+status.folder = Dossier : {0}
+status.counts = {0} {0, plural, one {fichier d'asset} other {fichiers d'assets}}, {1} {1, plural, one {texte} other {textes}}
+status.watcher.on = Surveillance des fichiers : active pour {0} {0, plural, one {dossier} other {dossiers}} du pack
+status.watcher.new = Les fichiers modifiés à la main dans un dossier créé depuis le démarrage, autrement que par un éditeur en jeu, se chargent au prochain démarrage.
+status.watcher.off = Surveillance des fichiers : désactivée. Les fichiers modifiés à la main se chargent au prochain redémarrage.
+
+state.ready = prêt
+state.read_only = lecture seule
+state.disabled = désactivé dans la config du serveur
+state.starting = démarrage
+state.failed = n'a pas pu être mis en place, voir le journal du serveur
+state.unavailable = indisponible sur ce serveur
+
+export.done = {0} {0, plural, one {fichier exporté} other {fichiers exportés}} et {1} {1, plural, one {texte exporté} other {textes exportés}} vers {2}. Mettez le zip dans le dossier mods d'un autre serveur pour l'y charger.
+export.failed = L'export a échoué. {0}

@@ -1,0 +1,16 @@
+# The server content pack: what an in-game editor says beside its Save.
+# The file name is the key PREFIX: an entry here resolves as ziggfreedcommon.content.<key>.
+
+applies.now = Kaydedildi. Şimdi yayında.
+applies.next_join = Kaydedildi. Oyuncular bir sonraki katılışlarında görür.
+applies.restart = Kaydedildi. Sunucu yeniden başladıktan sonra görünür.
+
+problem.pack_unavailable = Hiçbir şey kaydedilemez: sunucu içerik paketi kapalı ya da eksik. /zigpack status komutuna bak.
+problem.unsupported_store = Bu tür içerik dosya olarak kaydedilemez.
+problem.bad_id = Bu kimlik kullanılamaz. Kimlikler yalnız harf, sayı, _ ve - kullanır.
+problem.bad_json = Bu içerik okunamadı, bu yüzden kaydedilmedi.
+problem.rejected = Oyun bu içeriği yükleyemedi, bu yüzden kaydedilmedi. Sunucu günlüğü nedenini söyler.
+problem.not_found = Sunucu içerik paketinde bu kimlikle bir şey yok.
+problem.bad_text = Metin boş ya da içinde ters eğik çizgi var, ya da anahtarı bir metin anahtarı değil.
+problem.text_taken = Başka bir paket bu metin anahtarını zaten kullanıyor, bu yüzden burada değiştirilemez.
+problem.io = Dosya kaydedilemedi. Sunucu günlüğü nedenini söyler.

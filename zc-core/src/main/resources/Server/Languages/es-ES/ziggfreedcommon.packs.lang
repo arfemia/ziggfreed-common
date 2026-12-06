@@ -1,0 +1,16 @@
+# Companion pack floors: what a server operator reads on joining when a pack is older than a mod works with,
+# and the owner menu's Pack Floors screen.
+# The file name is the key PREFIX: an entry here resolves as ziggfreedcommon.packs.<key>.
+# {0} is the pack's name, {1} the version installed, {2} the oldest version the mods work with (or, in
+# left_out_with, the pack it needs).
+
+floor.left_out = {0} {1} es anterior a {2}, la versión más antigua con la que funcionan los mods de este servidor, así que nada de su contenido se ejecuta aquí. Instala {0} {2} o posterior.
+floor.left_out_with = {0} {1} necesita {2}, que es demasiado antiguo para los mods de este servidor, así que nada de su contenido se ejecuta aquí tampoco.
+floor.switched_off = {0} {1} es anterior a {2}, la versión más antigua con la que funcionan los mods de este servidor, pero su mínimo está desactivado en la pantalla Mínimos de packs, así que su contenido antiguo se ejecuta aquí. Instala {0} {2} o posterior.
+floor.cannot = {0} {1} es anterior a {2}, la versión más antigua con la que funcionan los mods de este servidor, y su contenido no se puede dejar fuera, así que se ejecuta aquí. Instala {0} {2} o posterior.
+
+form.floors.title = Mínimos de packs
+form.floors.desc = Packs complementarios más antiguos que los mods que los usan, y si su contenido queda fuera.
+form.floors.note = Un pack anterior a su mínimo no carga nada de su contenido, y nada de lo que tus jugadores guardaron en él se toca: todo vuelve cuando el pack se actualiza. Un cambio aquí surte efecto la próxima vez que arranque el servidor.
+form.floors.leave_out = Dejar fuera una copia más antigua
+form.floors.leave_out.hint = Activado, una copia de este pack anterior a su mínimo no carga nada. Desactivado, su contenido antiguo se ejecuta como antes, y sus misiones, tiendas y recompensas pueden pagar puntos y precios antiguos en esta versión y decir a los jugadores cosas que ya no son ciertas.

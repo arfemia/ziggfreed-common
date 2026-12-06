@@ -1,0 +1,34 @@
+# The owner screens for the party (the Party Settings, Party Board and Party Notes forms on /zigadmin). The file name is
+# the key PREFIX: an entry here resolves as ziggfreedcommon.party.admin.<key>.
+
+form.settings.title = Gruppe
+form.settings.desc = Wie groß eine Gruppe sein kann, wie lange eine Einladung gilt und wer einladen darf.
+form.settings.heading = Die Gruppe
+form.settings.note = Eine Änderung gilt für die nächste Gruppe, die gebildet wird. Eine schon gebildete Gruppe behält die Einstellungen, mit denen sie gemacht wurde.
+form.settings.max = Meiste Spieler in einer Gruppe
+form.settings.max.hint = Die meisten Spieler, die eine Gruppe fassen kann, den Anführer eingeschlossen. Eine volle Gruppe kann keinen weiteren Spieler aufnehmen, und das Brett und die Einladungsliste sagen das.
+form.settings.invite = Einladung gilt (Sekunden)
+form.settings.invite.hint = Wie lange eine Einladung offen bleibt, bevor sie abläuft. 0 heißt: Eine Einladung läuft nie ab.
+form.settings.owneronly = Nur der Anführer kann einladen
+form.settings.owneronly.hint = An: Nur der Anführer der Gruppe kann Einladungen senden. Aus: Jedes Mitglied kann es.
+
+form.board.title = Gruppenbrett
+form.board.desc = Was ein Aushang am Gruppenbrett ankündigt, und wie lange er hängt.
+form.board.heading.announce = Einen Aushang ankündigen
+form.board.announce.note = Ein Aushang wird nur angekündigt, wenn der Spieler, der ihn aufhängt, sein Feld Ankündigen anhakt, und höchstens einmal pro Spieler in der Zeit, die ein Aushang hängt.
+form.board.message = Alle Online-Spieler informieren
+form.board.message.hint = An: Jeder Spieler online liest eine Zeile zum Aushang: wer wie viele mehr will, wofür, und wo man antwortet. Aus: Ein angekündigter Aushang zeigt sich nur am Brett.
+form.board.commands = Auszuführende Befehle
+form.board.commands.hint = Konsolenbefehle, die für einen angekündigten Aushang laufen, einer nach dem anderen, zwischen senkrechten Strichen (erste Zeile | zweite Zeile). Eine Zeile kann diese Wörter in geschweiften Klammern nutzen: player, uuid, wants, dungeon, tier, dungeon_name, for, place und notice. Nutze keinen senkrechten Strich innerhalb einer Zeile. Leer entfernt deine Zeilen und führt keine aus. Nur ein Server-Operator sieht und ändert das.
+form.board.heading.notices = Aushänge
+form.board.minutes = Aushang bleibt hängen (Minuten)
+form.board.minutes.hint = Wie viele Minuten ein Aushang hängt, bevor er von selbst abgenommen wird, 1 bis 1440. Aushänge bleiben über einen Neustart nicht erhalten.
+
+form.notes.title = Gruppennotizen
+form.notes.desc = Die festen Notizen, die ein Spieler zu einem Aushang am Gruppenbrett hinzufügen kann. Wähle eine Notiz, um sie zu ändern.
+form.notes.enabled = Diese Notiz anbieten
+form.notes.enabled.hint = Aus behält die Notiz, bietet sie Spielern, die einen Aushang aufhängen, aber nicht mehr an.
+form.notes.order = Platz in der Liste
+form.notes.order.hint = Wo die Notiz unter den anderen steht, die kleinste zuerst. Notizen mit derselben Zahl gehen nach Namen.
+form.notes.words = Worte (Sprachschlüssel)
+form.notes.words.hint = Der Sprachschlüssel, der die Worte der Notiz enthält. Ändere ihn nur, um auf eine andere Zeile zu zeigen, die eine Lang-Datei schon hat. Eine Notiz ohne Worte wird nicht angeboten.

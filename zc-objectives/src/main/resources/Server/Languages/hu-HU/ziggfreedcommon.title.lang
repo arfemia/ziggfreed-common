@@ -15,6 +15,8 @@ factor.title_shown = a neved mellett látható cím
 
 unlocked = Cím feloldva: {0}
 unlocked_hint = Válaszd ki a címet, amelyet a Beállításokban mutatsz, a Cím alatt.
+prestige.name = {0} Presztízs {1}
+prestige.flavor = {0} presztízse a(z) {1}. rangra lépett.
 
 # A címválasztó (/zigtitle open). A preview-ban {0} a játékos neve, ahogy a menük mutatják, a címmel
 # együtt; a shown-ban {0} a cím neve.
@@ -46,4 +48,25 @@ picker.collect = Vedd át innen: "{0}"
 picker.none_yet = Még nincs címed. Itt van, honnan jön mindegyik:
 picker.none_on_server = Ezen a szerveren nincs megszerezhető cím.
 picker.secret_only = Néhány cím titok marad, amíg meg nem szerzed.
+form.titles.title = Címek
+form.titles.desc = Kapcsolj ki egy címet, tartsd titokban a megszerzéséig, és állítsd be, hol áll a választóban.
+form.titles.heading.chat = Chat
+form.titles.chat = Címek mutatása a chatben
+form.titles.chat.hint = Bekapcsolva a játékos mutatott címe a neve mellett jelenik meg a chatben. Kikapcsolva a chat marad, ahogy van. A Visszaállítás visszaadja a szerver saját értékét.
+form.titles.heading.autoshow = Új címek
+form.titles.autoshow = Új cím automatikus megjelenítése
+form.titles.autoshow.hint = Bekapcsolva azonnal mutatja a játékos által megszerzett címet, ha nem mutat címet, és sosem választotta, hogy ne mutasson. Kikapcsolva a választás az övé. A Visszaállítás visszaadja a szerver saját értékét.
+form.titles.heading.title = Ez a cím
+form.titles.enabled = A cím felkínálva
+form.titles.enabled.hint = Kikapcsolva elrejti a címet a választóból és minden listából, anélkül hogy elvenné attól, aki megszerezte. A Visszaállítás visszaadja a csomag saját értékét.
+form.titles.hidden = Titokban tartás, amíg meg nem szerzik
+form.titles.hidden.hint = Bekapcsolva a cím nem szerepel a Még nem megszerzett listán, és nem számít bele a számlálóba, amíg a játékos meg nem szerzi. A Visszaállítás visszaadja a csomag saját értékét.
+form.titles.order = Hely a választóban
+form.titles.order.hint = Az alacsonyabb szám kerül előre. Az azonos számú címek név szerint rendeződnek. Hagyj hézagokat (10, 20, 30), hogy egy új cím közéjük férjen. A Visszaállítás visszaadja a csomag saját értékét.
+picker.marks_count = Jelek ({0, number} / {1, number})
+picker.marks_note = A neved után, a fejed felett és a menükben jelenik meg.
+picker.marks_none = Még nincs jel. A jel a neved után, a fejed felett jelenik meg.
+picker.mark_shown = Most a(z) {0} jelet mutatod.
+picker.mark_cleared = Most nem mutatsz jelet.
+picker.mark_locked = Most nem mutathatod a(z) {0} jelet.
 

@@ -1,0 +1,59 @@
+# The note a bonus find speaks with (objectives/bonus/BonusFindNotes): a block a player breaks, a hand harvest or a
+# kill that drops something extra, from any mod's bonus row. find.stacked counts a burst of finds, {0} items in all.
+# The file name is the key PREFIX: an entry here resolves as ziggfreedcommon.bonus.<key>.
+find = Glücksfund!
+find.stacked = Glücksfund! (+{0, number})
+find.block = Aus diesem Block kam etwas Extra
+find.harvest = Bei deiner Ernte kam etwas Extra mit
+find.kill = Von deinem Kill fiel etwas Extra
+
+# The Settings tab's card for the note (objectives/bonus/BonusFindSettings).
+settings.heading = Glücksfunde
+settings.note = Hinweise zu Glücksfunden
+settings.note.hint = Zeigt eine Notiz, wenn ein Block, den du abbaust, eine Ernte oder ein Kill etwas Extra fallen lässt. Nur du siehst sie.
+
+# The Kill Drops screen (objectives/admin/KillDropsAdminPage), opened from the owner menu: every kill bonus row on the
+# server. A row's commands are named here and changed in the owner file only.
+admin.title = Kill-Drops
+admin.subtitle = Was ein getöteter Mob zusätzlich zu seiner eigenen Beute fallen lässt oder ausführt, aus den Zeilen jeder Mod und deinen eigenen. Eine Änderung gilt sofort.
+admin.empty = Auf diesem Server fällt bei einem Kill nichts Extra.
+admin.back = Zurück
+admin.save = Speichern
+admin.prev = Zurück
+admin.next = Weiter
+admin.page = Seite {0, number} von {1, number}
+admin.row.join = {0}\n{1}
+admin.row.mobs = Mobs: {0}
+admin.row.mobs.every = Mobs: jeder Mob
+admin.row.group = Gruppe: {0}
+admin.row.group.shared = Gruppe: die gemeinsame Gruppe
+admin.row.pays = Würfelt {0, number} {0, plural, one {Mal} other {Mal}} bei jedem Kill
+admin.row.pays.nothing = Droppt nichts, daher hält sie eine breitere Zeile von diesen Mobs fern
+admin.row.tables = Würfelt die Tabellen {0}
+admin.row.droplists = Droplisten: {0}
+admin.row.commands = Führt {0, number} {0, plural, one {Befehl} other {Befehle}} aus. Ein Operator ändert sie auf dem Bildschirm Bonus-Drops.
+admin.row.readonly = Ihr Name enthält Zeichen, unter denen dieser Bildschirm nicht speichern kann. Ändere sie in mods/ziggfreedcommon/bonus-rows.json.
+admin.field.named = {0}: {1}
+admin.field.enabled = An
+admin.field.enabled.hint = Aus nimmt diese Zeile heraus, sodass wieder eine breitere Zeile diese Mobs abdeckt.
+admin.field.match = Mobs
+admin.field.match.hint = Skeleton_Fighter nur für diesen Mob, Skeleton_* für jeden Namen, der so beginnt, *Skeleton* für jeden Namen, der es enthält, * für jeden Mob oder eine Gruppe wie NpcGroup:Goblin.
+admin.field.chance = Chance (Prozent)
+admin.field.chance.hint = Wie wahrscheinlich die Zeile überhaupt droppt, vor den eigenen Chancen jedes Wurfs. Leer droppt sie immer.
+admin.field.yield = Addiert Kill-Ertrag
+admin.field.yield.hint = An: Der Kill-Ertrag des Killers wird zur obigen Chance addiert.
+admin.rolls.title = Bonus-Drops
+admin.rolls.desc = Die Würfe in jeder Bonus-Drop-Zeile: wie wahrscheinlich jeder ist, welche Droplisten er ausgibt, welche Befehle er ausführt und wo er steht.
+admin.rolls.heading = Ein Wurf einer Bonuszeile
+admin.rolls.note = Ob der Fund selbst an ist, seine eigene Chance und ob der Ertrag sie erhöht, stehen auf dem Bildschirm Bonuszeilen. Um einen Wurf hinzuzufügen, gib die ID der Bonuszeile ein und drücke Hinzufügen. Ein Wurf, den die Pakete mitbringen, lässt sich zurücksetzen, aber nicht entfernen. Wer einen Wurf ändert, speichert die ganze Liste: Danach gehören dir die Würfe der Zeile und folgen den Paketen nicht mehr. Zeilen, die ein Paket später hinzufügt oder verschiebt, erreichen dich nicht mehr, sobald die Liste dir gehört.
+admin.rolls.chance = Chance (Prozent)
+admin.rolls.chance.hint = Wie wahrscheinlich dieser Wurf auszahlt, von 0 bis 100. Leer heißt: zahlt immer aus.
+admin.rolls.weights = Was jeder Bonus zur Chance addiert
+admin.rolls.weights.hint = Ein Wort für alles, was die Chance dieses Wurfs erhöht: sein Name, ein Gleichheitszeichen und wie viel jeder Punkt davon addiert, durch Kommas getrennt: GatherFind_Soil=0.04. Ändere eine Zahl, um zu ändern, was sie addiert. Aufgelistet sind nur die, die das Paket schon nennt, und hier lässt sich keine hinzufügen.
+admin.rolls.droplists = Beutelisten
+admin.rolls.droplists.hint = Droplisten, die dieser Wurf würfelt, durch Kommas getrennt. Jede würfelt für sich.
+admin.rolls.commands = Befehle
+admin.rolls.commands.hint = Konsolenbefehle, die dieser Wurf ausführt, durch Kommas getrennt, daher kann ein Befehl hier kein Komma enthalten. Sie laufen mit der Befugnis des Servers, deshalb sehen nur Operatoren das.
+admin.rolls.position = Platz in der Liste
+admin.rolls.position.hint = Wo dieser Wurf in der Liste der Zeile steht, der erste ist 1. Würfe zahlen in dieser Reihenfolge aus.
+admin.match.needed ={0} ist eine eigene Zeile, daher nennt sie immer ihre Mobs: Gib die Mobs ein, die sie abdeckt.

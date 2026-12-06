@@ -1,0 +1,10 @@
+# The Stat Pools screen on the owner menu (/zigadmin, OwnerForms/Stat_Pools.json): one row per pool a cost spends
+# whose stat file is tagged ZigOwnerPool, each opening its maximum and its refill.
+form.title = Statisztikai Készletek
+form.desc = Mekkora az egyes elkölthető készlet, és milyen gyorsan töltődik újra.
+form.heading = Készlet
+form.note = Az aktív képességek ezekből fizetnek. A változtatás azonnal elér minden játékost, a Visszaállítás pedig a szállított állapotába teszi vissza a készletet.
+form.max = Maximum
+form.max.hint = Legfeljebb ennyit tart a készlet. Aki tele kezd, az az új maximummal tele kezd.
+form.regen = Töltődés másodpercenként
+form.regen.hint = Mennyi tér vissza másodpercenként, harcban és azon kívül is. A 0 leállítja a töltődést.

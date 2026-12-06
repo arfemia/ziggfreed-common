@@ -1,0 +1,692 @@
+# What the track module says. The file name is the key PREFIX: an entry here resolves as
+# ziggfreedcommon.track.<key>.
+
+# How a requirement on a track reading is named when nothing names the track.
+factor.track_level = livello in un percorso
+factor.track_climb = livello attuale in un percorso
+factor.track_tier = un livello in un percorso
+factor.track_prestige = prestigio in un percorso
+# A lock line's name for a reading on a track that names itself: {0} the track.
+factor.level_of = livello di {0}
+factor.climb_of = livello attuale di {0}
+factor.prestige_of = prestigio di {0}
+# A lock line's name for a tier gate: {0} the tier, {1} the track.
+factor.tier_in = {0} in {1}
+# How a requirement on how often a pick was taken is named: generic, then for a pick or option that names
+# itself ({0} the pick or option): pick_of where it asks for the pick held ("Requires Edge"), pick_rank_of
+# beside the rank it asks for ("Requires Edge rank 2").
+factor.track_pick = scelte fatte in un percorso
+factor.track_pick_owned = scelte apprese in un percorso
+factor.track_picks_taken = scelte apprese
+factor.track_pick_live = un talento su questo server
+factor.track_pick_open = un talento che potresti prendere
+factor.pick_of = {0}
+factor.pick_rank_of = grado di {0}
+# How a requirement on the points spent in a branch of a track's tree is named: generic, then for a branch ({0}).
+factor.track_branch_spent = punti spesi in un ramo
+factor.branch_points = punti di {0}
+
+# The Claims tab's list of choices waiting. In claims.row.meta {0} is how many choices wait on the track.
+claims.section = Scelte in attesa
+claims.row.meta = {0, number} {0, plural, one {scelta} other {scelte}} in attesa
+claims.page.lead = Queste scelte spettano a te. Ogni livello ne offre di sue, uguali per tutti.
+# A waiting choice's heading: {0} the level it opened at; a pick taken outright; how many to choose, {0} of them.
+claims.block.level = Livello {0, number}
+claims.block.pick = Pronto da prendere
+claims.block.choose = Scegli {0, number}
+claims.block.points = Punti da spendere
+claims.line.points = {0, number} {0, plural, one {punto} other {punti}} rimasti
+claims.tag.remembered = La tua ultima scelta
+# Under the page when more wait than it lists: {0} how many more.
+claims.page.more = Dopo queste {0, number} {0, plural, one {scelta attende} other {scelte attendono}} ancora.
+
+# Why a pick could not be taken, or a respec or a build swap could not be done, on every page that offers one (a
+# track's tree, a trainer). In refused.level {0} is the level it needs and {1} the track.
+refused.level = Raggiungi prima il livello {0, number} in {1}.
+refused.locked = Non soddisfi ancora ciò che serve.
+refused.before = Ti serve prima ciò che viene prima.
+refused.node = Hai preso l'altro lato di questa scelta. Annullalo, o reimposta, per scegliere di nuovo.
+# The same where a page knows which side: {0} the side taken, {1} the track it was taken on.
+refused.node.face = Hai preso {0} in {1}, l'altro lato di questa scelta. Annullalo, o reimposta {1}, per scegliere di nuovo.
+refused.points = Ti servono più punti per questo.
+refused.cap = Hai già speso tutti i punti che puoi per questo.
+refused.maxed = Ce l'hai già.
+refused.elsewhere = Lo insegna un istruttore altrove.
+refused.pay = Non puoi ancora pagarlo.
+refused.combat = Non puoi farlo mentre combatti.
+refused.encounter = Non puoi farlo durante uno scontro con un boss.
+refused.other = Al momento non si può fare.
+# What a player's own respec did: {0} the track, {1} how many picks it cleared.
+respec.done = {0} è reimpostato: {1, number} {1, plural, one {scelta è azzerata} other {scelte sono azzerate}} e i punti tornano da spendere.
+respec.nothing = Non hai nulla da azzerare su {0}.
+# What a player's respec of one kind of pick did (a respec file such as a trainer offers): {0} the respec, {1} how many
+# picks it cleared.
+respec.kind.done = {0} è fatto: {1, number} {1, plural, one {scelta è azzerata} other {scelte sono azzerate}}, e ciò che costavano viene restituito.
+respec.kind.nothing = Non hai nulla che {0} azzererebbe.
+
+# A Track reward as it reads in a reward list: {0} the amount, {1} the track's name.
+reward.gain = +{0, number} {1}
+reward.loss = {0, number} {1}
+reward.minutes = {0, number} minuti di {1}
+# A lamp (minutes of play a player puts into tracks of their choice). lamp.item.* is the item's tooltip line: {0} the
+# minutes each pick pays, {1} how many picks. lamp.reward is how it reads in a reward list. lamp.pays is what one pick
+# pays beside it on the picker, lamp.paid the chat line after: {0} the amount, {1} the track.
+lamp.item.name = Lampada dell'Allenamento
+lamp.item.description = Usala per scegliere dove vanno i minuti di gioco.
+lamp.item.one = Usala per scegliere dove vanno {0, number} minuti di gioco. Rendono al tuo livello di lì.
+lamp.item.many = Usala per scegliere {1, number} posti diversi per {0, number} minuti di gioco ciascuno. Ognuno rende al tuo livello di lì.
+lamp.reward = Una Lampada dell'Allenamento: {0, number} minuti di gioco per {1, number} {1, plural, one {scelta} other {scelte}}
+lamp.title = Lampada dell'Allenamento
+lamp.line.one = Scegli dove vanno {0, number} minuti di gioco. Rendono al tuo livello di lì.
+lamp.line.many = Scegli {1, number} posti diversi per {0, number} minuti di gioco ciascuno. Ognuno rende al tuo livello di lì.
+lamp.heading = Le tue scelte
+lamp.note = Qui compare solo ciò che puoi ancora far crescere. La lampada si consuma quando premi Usa.
+lamp.pick = Mettila in
+lamp.pays = +{0, number}
+lamp.use = Usa la lampada
+lamp.paid = La lampada ti ha dato {0, number} in {1}.
+lamp.empty = Questa lampada è vuota.
+lamp.refused.gone = Non porti più questa lampada.
+lamp.refused.same = Scegli un posto diverso per ogni scelta.
+lamp.refused.changed = Ciò che puoi scegliere è cambiato. Scegli di nuovo.
+lamp.refused.none = Nulla che puoi far crescere ora può accogliere questa lampada.
+# A boost lamp (a boost a player points at a track of their choice). {0} the boost's percent, {1} how long it runs,
+# {2} how many picks. lamp.boost.reward is how it reads in a reward list, lamp.boost.pays what a pick gets beside it
+# on the picker, lamp.boost.refused the line when the boost could start on none of the picks.
+lamp.boost.item.name = Lampada Boost
+lamp.boost.item.description = Usala per scegliere dove va un boost.
+lamp.boost.item.one = Usala per scegliere dove va un boost di +{0, number}% per {1}.
+lamp.boost.item.many = Usala per scegliere {2, number} posti diversi per un boost di +{0, number}% per {1} ciascuno.
+lamp.boost.reward = Una Lampada Boost: +{0, number}% per {1}, per {2, number} {2, plural, one {scelta} other {scelte}}
+lamp.boost.title = Lampada Boost
+lamp.boost.line.one = Scegli dove va un boost di +{0, number}% per {1}. Parte quando premi Usa.
+lamp.boost.line.many = Scegli {2, number} posti diversi per un boost di +{0, number}% per {1} ciascuno. Partono quando premi Usa.
+lamp.boost.pays = +{0, number}%
+lamp.boost.refused = Il boost non è potuto partire ora, quindi tieni la lampada.
+# A Pick reward as it reads in a reward list: {0} the pick it teaches.
+reward.pick = Impara {0}
+
+# A Claim's title. An unlock: {0} the track, {1} the level it was reached at. A track reward: {0} the track. A
+# prestige rank's pay: {0} the track, {1} the rank's numeral (III).
+claim.unlock = {0}: livello {1}
+claim.reward = {0}
+claim.prestige = {0}: Prestigio {1}
+
+# A TRACK_LEVEL step: {0} the level, {1} the track. A TRACK_TIER step: {1} the tier. The .any twins read when a
+# step names no track or tier; a TRACK_TIER step naming no tier counts tiers reached, {0} of them.
+objective.track_level = Raggiungi il livello {0} in {1}
+objective.track_level.any = Raggiungi il livello {0} su un percorso qualsiasi
+# An ANIMAL_CARE step: {0} how many cares, {1} the care (Feed, Tame, Harvest, Pet, Breed).
+objective.animal_care = Cura gli animali {0} volte ({1})
+objective.animal_care.any = Cura gli animali {0} volte
+objective.track_tier = Raggiungi {1}
+objective.track_tier.any = Raggiungi {0} livelli
+# A TRACK_PICKS step: {0} how many takes, {1} what it counts (a pick's name, or objective.track_picks.family for a
+# pattern naming several). The .any twin reads when a step names no pattern.
+objective.track_picks = Impara {0} di {1}
+objective.track_picks.any = Impara {0} scelte
+objective.track_picks.family = queste scelte
+
+# The categories the library ships.
+category.combat = Combattimento
+category.gathering = Raccolta
+category.crafting = Crafting
+
+# The library's sample track and its tiers (switched off unless an owner turns it on).
+example.name = Percorso di Prova
+example.tier.novice = Novizio
+example.tier.adept = Adepto
+example.tier.expert = Esperto
+example.picks = Scelte di Prova
+example.option.vigor = Vigore
+example.option.vigor.desc = Più salute.
+example.option.stamina = Fiato
+example.option.stamina.desc = Più stamina.
+example.option.focus = Concentrazione
+example.option.focus.desc = Più mana.
+# The sample track's tree (switched off unless an owner turns it on): its two branches and their nodes.
+example.branch.guard = Guardia
+example.branch.swift = Rapido
+example.tree.toughness = Robustezza
+example.tree.toughness.desc = Più salute.
+example.tree.footing = Equilibrio
+example.tree.footing.desc = Più stamina.
+example.tree.stand = Tieni Duro
+example.tree.stand.desc = Molta più salute. Prenderlo chiude Impeto.
+example.tree.rush = Impeto
+example.tree.rush.desc = Molta più stamina. Prenderlo chiude Tieni Duro.
+example.tree.stride = Falcata
+example.tree.stride.desc = Più stamina.
+example.tree.clarity = Lucidità
+example.tree.clarity.desc = Più mana.
+example.tree.rock_lore = Sapere della Roccia
+example.tree.rock_lore.desc = La pietra si rompe più in fretta, qui guadagni di più e i tuoi colpi sono più duri su un bersaglio in fiamme.
+example.trainer.footwork = Gioco di Gambe
+example.trainer.footwork.desc = Più salute, insegnata dall'istruttore di esempio.
+example.trainer.guard = Guardia Salda
+example.trainer.guard.desc = Molta più salute, insegnata dall'istruttore di esempio.
+# The sample stance (switched off unless an owner turns it on), its two kinds, its two faces and its slot key.
+example.stance = Postura di Prova
+example.stance.desc = Tieni uno alla volta di ciò che hai imparato qui. La sua chiave apre un secondo slot.
+example.stance.guard = Guardia
+example.stance.swift = Rapido
+example.stance.rooted = Radicato
+example.stance.rooted.desc = Più salute finché lo tieni.
+example.stance.fleet = Agile
+example.stance.fleet.desc = Più stamina finché lo tieni.
+example.stance.key = Secondo Slot
+example.stance.key.desc = Apre il secondo slot della postura di esempio.
+# The sample respec of what a trainer taught (switched off unless an owner turns it on).
+example.respec = Dimentica le Lezioni
+example.respec.desc = Dimentica la prima lezione che l'istruttore di esempio ti ha insegnato. I punti tornano, e metà degli oggetti.
+
+# /zigtrack, the admin family. The command.desc.* keys are what the engine's own help resolves a command or
+# an argument's description from.
+command.desc.family = Leggi e sposta i percorsi dei giocatori.
+command.desc.add = Sposta il percorso di un giocatore, come farebbe una ricompensa.
+command.desc.show = Mostra i percorsi di un giocatore, online o no.
+command.desc.prestige = Fa ricominciare la scalata di un giocatore su un percorso.
+command.desc.pick = Fa una scelta sul percorso di un giocatore: sceglie un'opzione offerta, oppure dà una scelta acquistabile, oltre il suo livello, ovunque venga insegnata e senza farne pagare il prezzo.
+command.desc.undo = Annulla l'ultima scelta di un giocatore che si può ancora annullare.
+command.desc.respec = Azzera ogni scelta fatta da un giocatore su un percorso e restituisce i punti. Ciò che ha insegnato un istruttore resta. Con --kind, esegue invece gratis un file di reimpostazione di un tipo di scelta su ogni percorso.
+command.desc.arg.kind = Un file di reimpostazione, per id: azzera un tipo di scelta su ogni percorso e restituisce ciò che dice.
+command.desc.savebuild = Salva le scelte che un giocatore sta usando su un percorso come una delle sue build salvate.
+command.desc.swapbuild = Sostituisce le scelte di un giocatore su un percorso con una delle sue build salvate, pagando il prezzo del cambio.
+command.desc.builds = Elenca le build salvate di un giocatore su un percorso.
+command.desc.respend = Rispende, in ordine, le scelte che un prestigio ha messo da parte su un percorso, per quanto i punti lo permettono.
+command.desc.starter = Spende per un giocatore ciò che resta della build suggerita di un percorso, in ordine, per quanto i suoi punti lo permettono.
+command.desc.lamp = Consegna a un giocatore delle lampade: minuti di gioco che mette nei percorsi che sceglie, ciascuno al suo livello lì, oppure un boost che fa partire su un percorso a sua scelta.
+command.desc.arg.price = Una riga della tabella dei prezzi XP: quanti minuti rende ogni scelta.
+command.desc.arg.minutes = Minuti di gioco che rende ogni scelta, al posto di quelli della riga di prezzo.
+command.desc.arg.price.level = Prezza ogni scelta a questo livello per tutti, qualunque sia il loro livello sul percorso.
+command.desc.arg.maxlevel = Prezza ogni scelta al livello del giocatore sul percorso, mai sopra questo.
+command.desc.arg.picks = Quanti percorsi diversi sceglie il giocatore, ciascuno pagato per intero.
+command.desc.arg.tracks = I percorsi a cui può andare, per id, separati da virgole. Omettilo per ogni percorso della categoria.
+command.desc.arg.category = Senza percorsi nominati, ogni percorso di questa categoria; per indicarne più di una, separale con virgole. Omettilo per ogni percorso.
+command.desc.arg.minlevel = Il livello a cui un percorso deve trovarsi perché il giocatore lo scelga.
+command.desc.arg.except = I percorsi a cui non può mai andare, per id, separati da virgole.
+command.desc.arg.lamp.boost = Un boost, per id: consegna invece Lampade Boost, ogni scelta fa partire questo boost sul percorso scelto.
+command.desc.arg.lamp.percent = Con un boost: di quanto aumenta, in percentuale. Omettilo per quella del boost.
+command.desc.arg.lamp.seconds = Con un boost: quanto dura, in secondi. Omettilo per quella del boost.
+command.desc.arg.quantity = Quante lampade, fino a una pila.
+command.desc.arg.points = Spende solo i primi tanti punti della build suggerita. Omettilo per l'intera build.
+command.desc.arg.slot = Quale build salvata, per numero.
+command.desc.arg.force = Sostituisce anche quando nessuna build salvata contiene le scelte in uso. Quelle scelte vanno perse.
+command.desc.arg.option = L'opzione da scegliere, per id.
+command.desc.arg.pick = La scelta, per id.
+command.desc.arg.level = Il livello della scelta da fare. Omettilo per il più basso in attesa che offre l'opzione.
+command.desc.arg.player = Il giocatore, che deve essere online. Per impostazione, sei tu.
+command.desc.arg.player.any = Il giocatore: un nome per chi è online, o un id giocatore per chi non lo è. Per impostazione, sei tu.
+command.desc.arg.track = Il percorso, per id.
+command.desc.arg.amount = Quanto aggiungere. Un valore negativo ne toglie.
+command.desc.arg.exact = Aggiunge il valore così com'è, oltre ogni bonus e boost. Le regole del mondo e il limite di livello del percorso valgono ancora.
+command.player.needed = Indica un giocatore con --player=<nome>.
+command.player.offline = Quel giocatore non è in un mondo al momento. Riprova tra poco.
+command.player.unknown = Impossibile trovare un giocatore di nome '{0}'. Funziona anche il suo id giocatore.
+command.track.needed = Indica un percorso con --track=<id>.
+command.track.unknown = Nessun percorso chiamato '{0}' è attivo qui.
+command.amount.needed = Indica un valore con --amount=<n>, diverso da zero.
+command.add.price.nothing = Quel prezzo non rende nulla su {0}: la sua curva non ha Ritmo, o il prezzo non indica minuti.
+command.lamp.needed = Indica cosa rende ogni scelta con --price=<id> o --minutes=<n>, o il boost che fa partire con --boost=<id>.
+command.lamp.refused = Nessuna lampada ha potuto essere consegnata a {0}.
+command.lamp.done = Consegnate {0, number} {0, plural, one {lampada} other {lampade}} a {1}.
+# In command.add.done {0} is the track, {1} the player, {2} how far it moved, {3} the level now and {4} how many
+# unlock Claims it parked.
+command.add.done = {1} ha spostato {2, number} su {0} ed è ora al livello {3, number}. {4, number} {4, plural, one {ritiro} other {ritiri}} in sospeso.
+command.add.unchanged = {0} non si è spostato per {1}: è al limite, o non è arrivato nulla.
+command.add.locked = {1} non soddisfa ciò che {0} richiede, quindi nulla si è mosso.
+# A track that adds up other tracks holds nothing of its own: {0} the track.
+command.add.sums = {0} somma altri percorsi e non ha nulla di proprio, quindi sposta uno di quelli.
+# In the prestige lines {0} is the track and {1} the player; {2} is the prestige now, or the level the next one needs.
+command.prestige.done = {1} ha ricominciato {0}. Prestigio {2, number}.
+command.prestige.not_ready = {1} ha bisogno del livello {2, number} in {0} prima del prossimo prestigio.
+command.prestige.not_allowed = {0} non ha più prestigi per {1}.
+# /zigtrack show. In command.show.line {0} is the track, then its level, best level, prestige and value.
+command.show.head = Percorsi di {0}:
+command.show.line = {0}: livello {1, number}, migliore {2, number}, prestigio {3, number}, valore {4, number}
+command.show.none = {0} non ha percorsi da mostrare qui.
+# The picks waiting under a show: {0} the track and {1} how many wait; an offer, {0} its level, {1} the options, {2}
+# the slot; a pick taken outright, {0} its name, {1} its id; {0} points left.
+command.show.waiting = {0}: {1, number} {1, plural, one {scelta} other {scelte}} in attesa
+command.show.offer = Livello {0, number}: {1} (slot {2})
+command.show.free = Pronto da prendere: {0} ({1})
+command.show.points = {0, number} {0, plural, one {punto} other {punti}} da spendere
+# /zigtrack pick. In each line {0} is the track, {1} the player and {2} the option or pick.
+command.pick.needed = Indica un'opzione con --option=<id>, o una scelta con --pick=<id>.
+command.pick.done = {1} ha preso {2} su {0}.
+command.pick.unknown = {0} non ha una scelta con quel nome per {1}.
+command.pick.not_live = Quel giocatore non è in un mondo al momento. Riprova tra poco.
+command.pick.not_open = {2} non è ancora aperto a {1} su {0}.
+command.pick.already_made = {1} ha già fatto quella scelta su {0}.
+command.pick.not_offered = Nessuna scelta in attesa di {1} su {0} offre {2}.
+command.pick.wrong_count = Quella scelta su {0} prende un altro numero di opzioni.
+command.pick.locked = {1} non soddisfa ciò che {2} richiede.
+command.pick.needs_prerequisite = {1} ha bisogno di un'altra scelta su {0} prima di {2}.
+command.pick.no_points = {1} non ha i punti che {2} costa.
+command.pick.spend_cap = {1} ha speso tutto ciò che {2} concede da quel fondo.
+command.pick.maxed = {1} ha preso {2} tutte le volte che si può prendere.
+command.pick.elsewhere = {2} si prende da un istruttore, non qui.
+command.pick.node_taken = {1} ha già preso l'altro lato di quella scelta su {0}, quindi {2} è chiuso.
+command.pick.cannot_pay = {1} non può ancora pagare {2}.
+command.pick.nothing = Nulla è cambiato per {1} su {0}.
+# /zigtrack undo: {0} the track, {1} the player, {2} what was undone; in command.undo.none {0} is the player and {1}
+# the most minutes a pick stays undoable. /zigtrack respec: {2} how many picks cleared.
+command.undo.done = Annullata la scelta di {2} di {1} su {0}.
+# command.undo.batch: a batch spent in one go (a starter build) undone whole; {2} how many picks came back.
+command.undo.batch = Annullate le ultime {2, number} {2, plural, one {scelta} other {scelte}} di {1} su {0}, tutte fatte in una volta.
+command.undo.none = {0} non ha più scelte da annullare. Una scelta si può annullare finché la sua pagina non si chiude, e per {1, number} {1, plural, one {minuto} other {minuti}} al massimo.
+command.respec.done = Azzerate {2, number} {2, plural, one {scelta} other {scelte}} fatte da {1} su {0}.
+command.respec.none = {1} non ha scelte da azzerare su {0}.
+# /zigtrack respec --kind: {0} the respec, {1} the player, {2} how many picks it cleared.
+command.respec.kind.done = {0} ha azzerato {2, number} {2, plural, one {scelta} other {scelte}} per {1}, e ha restituito ciò che costavano.
+command.respec.kind.none = {1} non ha nulla che {0} azzererebbe.
+command.respec.kind.unknown = Nessuna reimpostazione chiamata '{0}' è attiva qui.
+command.respec.needed = Indica un percorso con --track=<id>, o una reimpostazione con --kind=<id>.
+# In command.undo.needed {0} is the player and {1} the pick that could not be undone.
+command.undo.needed = {0} non può ancora annullare {1}: una scelta successiva ne ha ancora bisogno. Annulla prima quella.
+# In command.undo.needed.batch {0} is the player, {1} how many picks the batch made in one go holds, {2} the track.
+command.undo.needed.batch = {0} non può ancora annullare {1, number} {1, plural, one {scelta fatta} other {scelte fatte}} in una volta su {2}: una scelta successiva ne ha ancora bisogno. Annulla prima quella.
+# The saved builds. {0} is the track, {1} the player, {2} the build's number, {3} how many picks; in build.no_slot {1}
+# is how many builds the track keeps. In the build list's lines {0} is the build's number and {1} how many picks.
+command.build.slot.needed = Indica una build salvata con --slot=<n>.
+command.build.saved = Salvate le scelte di {1} su {0} come build {2, number}: {3, number} {3, plural, one {scelta} other {scelte}}.
+command.build.swapped = {1} è passato alla build {2, number} su {0}: {3, number} {3, plural, one {scelta tornata} other {scelte tornate}}.
+command.build.none = {0} non ha build salvate.
+command.build.no_slot = {0} ha {1, number} {1, plural, one {build salvata} other {build salvate}}. Indicane una con il suo numero.
+command.build.unknown = {0} non è attivo qui.
+command.build.in_combat = {1} è in combattimento. Una build si può sostituire quando lo scontro è finito.
+command.build.in_encounter = {1} è in uno scontro con un boss. Una build si può sostituire quando finisce.
+command.build.cannot_pay = {1} non può pagare un cambio su {0}.
+command.build.in_use = {1} usa già quella build su {0}, esattamente come è stata salvata. Non è stato preso nulla.
+command.build.unsaved = Le scelte che {1} usa su {0} non sono in nessuna build salvata, quindi un cambio le perderebbe. Salvale prima come build, o aggiungi --force per cambiare comunque. Non è stato preso nulla.
+command.build.head = Build salvate di {1} su {0}, {2, number} al massimo:
+command.build.line = Build {0, number}: {1, number} {1, plural, one {scelta} other {scelte}}
+command.build.line.active = Build {0, number}: {1, number} {1, plural, one {scelta} other {scelte}}, in uso
+command.build.line.empty = Build {0, number}: nulla di salvato
+# /zigtrack respend: {0} the track, {1} the player, {2} how many picks were spent again.
+command.respend.done = {1} ha speso di nuovo {2, number} {2, plural, one {scelta ricordata} other {scelte ricordate}} su {0}.
+command.respend.none = {1} non ha scelte ricordate che si possano spendere di nuovo su {0} al momento.
+# /zigtrack starter: {0} the track, {1} the player, {2} how many picks of the suggested build were spent.
+command.starter.done = {1} ha speso {2, number} {2, plural, one {scelta} other {scelte}} della build suggerita su {0}.
+command.starter.none = {1} non ha più nulla della build suggerita da spendere su {0} al momento.
+# /zigtrack stance, a player's own verbs in the admin family: any player acts on themselves, an operator on anyone.
+command.desc.stance = Elenca, tiene e rilascia ciò che un giocatore tiene nelle sue posture.
+command.desc.stance.list = Elenca gli slot di una postura e ciò che tiene ciascuno.
+command.desc.stance.hold = Tiene qualcosa di appreso nel primo slot aperto di una postura.
+command.desc.stance.release = Rilascia qualcosa tenuto in una postura, pagando ciò che la postura chiede.
+command.desc.arg.stance = La postura, per id.
+command.desc.arg.stance.player = Il giocatore, che deve essere online. Per impostazione, sei tu; indicare un altro richiede un operatore del server, e agisce gratis, ovunque.
+command.desc.arg.face = Cosa tenere o rilasciare, per id della scelta.
+command.stance.others = Solo un operatore del server può farlo per un altro giocatore.
+command.stance.needed = Indica una postura con --stance=<id>.
+command.stance.unknown = Nessuna postura chiamata '{0}' è attiva qui.
+command.stance.none = Nessuna postura è attiva qui.
+command.stance.face.needed = Indica cosa tenere o rilasciare con --face=<id scelta>.
+# In command.stance.list.head {0} is the stance, {1} the player, {2} the slots open and {3} the slots there are; in
+# the slot lines {0} is the slot and {1} what it holds.
+command.stance.list.head = {0} per {1}: {2, number} su {3, number} {3, plural, one {slot aperto} other {slot aperti}}
+command.stance.list.held = {0}: {1}
+command.stance.list.empty = {0}: vuoto
+command.stance.list.closed = {0}: chiuso
+# In the hold and release lines {0} is the stance, {1} the player, {2} what was held or released, and {3} the slot it
+# went into, or why it was refused.
+command.stance.hold.done = {1} ora tiene {2} in {0}, {3}.
+command.stance.hold.refused = {1} non può tenere {2} in {0}. {3}
+command.stance.release.done = {1} ha rilasciato {2} da {0}.
+command.stance.release.refused = {1} non può rilasciare {2} da {0}. {3}
+# The World Rules screen on the owner menu (OwnerForms/Track_World_Rules.json), which edits track-world-rules.json one
+# rule at a time.
+form.rules.title = Regole del Mondo
+form.rules.desc = Come le regole di ogni mondo cambiano ciò che i percorsi guadagnano lì e ciò che le loro scelte concedono. Scegli una regola per modificarla.
+form.rules.note = I mondi che una regola copre, e ogni nuova regola, sono scritti nei file: la cartella TrackWorldRules di un pacchetto, mods/ziggfreedcommon/track-world-rules.json, o la configurazione di gioco di un mondo. Per disattivare tutte le regole in una volta, usa l'interruttore sopra l'elenco delle regole.
+form.rules.on = Questa regola vale
+form.rules.on.hint = Disattivo tiene la regola ma non la applica da nessuna parte, quindi i suoi mondi seguono la regola successiva che li nomina.
+form.rules.heading.gain = Guadagni qui
+form.rules.gain.on = I guadagni valgono qui
+form.rules.gain.on.hint = Disattivo ferma ogni guadagno su ogni percorso in questi mondi.
+form.rules.multiplier = Moltiplicatore
+form.rules.multiplier.hint = Per cosa viene moltiplicato ogni guadagno qui: 1 non cambia, 2 lo raddoppia, 0 lo ferma.
+form.rules.disabled = Percorsi che non guadagnano
+form.rules.disabled.hint = Id di percorsi o categorie, separati da virgole. Qui non guadagnano nulla, qualunque cosa dica l'elenco sotto.
+form.rules.allowed = Guadagnano solo questi percorsi
+form.rules.allowed.hint = Id di percorsi o categorie, separati da virgole. Quando ne nomina qualcuno, ogni percorso che omette qui non guadagna nulla. Se lasciato vuoto, vale l'elenco proprio della regola.
+form.rules.hits = I colpi ai giocatori danno XP
+form.rules.hits.hint = Attivo fa rendere qui un colpo a un altro giocatore come uno a una creatura, per un'arena PvP i cui scontri devono allenare.
+form.rules.heading.grants = Cosa concedono qui le scelte
+form.rules.grants.on = Le concessioni restano attive
+form.rules.grants.on.hint = Disattivo toglie tutto ciò che le scelte concedono mentre un giocatore è qui. Lasciare il mondo lo restituisce.
+form.rules.ability = Abilità
+form.rules.ability.hint = Disattivo toglie qui le concessioni della famiglia Abilità, e qui disattiva le abilità per un mod che legge questo interruttore.
+form.rules.combat = Bonus Combattimento
+form.rules.combat.hint = Disattivo toglie qui le concessioni della famiglia Combattimento.
+form.rules.stat = Bonus Statistiche
+form.rules.stat.hint = Disattivo toglie qui le statistiche che le scelte concedono. Una statistica di una famiglia attiva qui sopra resta.
+# The Level Curves screen on the owner menu (OwnerForms/Track_Curves.json), which edits track-curves.json one curve at
+# a time. In form.curves.preview {0}, {2}, {4} and {6} are levels and {1}, {3}, {5} and {7} the value each one takes.
+form.curves.title = Curve di Livello
+form.curves.desc = Quanto richiede ogni livello sulle curve che i percorsi risalgono. Scegli una curva per modificarla.
+form.curves.heading = La formula
+form.curves.note = Ogni livello costa la somma di floor(l + Scale x 2^(l / 7)) sui livelli sotto di esso, divisa per quattro, più Base x livello x (livello - 1) / 2. Salvare scrive l'intera formula in track-curves.json, che poi prevale su ogni altra impostazione per questa curva.
+form.curves.base = Base
+form.curves.base.hint = La parte costante. Più alta rende ogni livello più lento della stessa quota.
+form.curves.scale = Scala
+form.curves.scale.hint = La parte che raddoppia circa ogni sette livelli. Più alta rende i livelli alti molto più lenti.
+form.curves.preview = Per raggiungere il livello {0, number}: {1, number}. Livello {2, number}: {3, number}. Livello {4, number}: {5, number}. Livello {6, number}: {7, number}.
+# The Respec Prices screen on the owner menu (OwnerForms/Track_Respec.json), which edits tracks.json one track at a time.
+form.respec.title = Prezzi della Reimpostazione
+form.respec.desc = Quanto paga un giocatore per reimpostare le scelte di un percorso, da un istruttore o sul suo albero. Scegli un percorso per modificarlo, o un percorso modello per modificare ogni percorso sotto di esso.
+form.respec.note = Il prezzo di una reimpostazione, in Essenza Vitale e in oggetti. La riga di un percorso modello lo imposta per ogni percorso sotto di esso che non ne scrive uno proprio. Un prezzo in un altro portafoglio resta in tracks.json. Un percorso combinato, che legge altri percorsi, non ha scelte da reimpostare, quindi un prezzo lì non fa nulla.
+form.respec.per_level = Pagato per livello
+form.respec.per_level.hint = Quante volte il prezzo si paga per ogni livello del miglior livello del giocatore, arrotondato per eccesso. Mezzo è una volta ogni due livelli. Zero lo paga una volta, qualunque sia il livello.
+# The Unlock Levels screen on the owner menu (OwnerForms/Track_Unlocks.json), which edits tracks.json one track at a time.
+form.unlocks.title = Livelli di Sblocco
+form.unlocks.desc = I livelli a cui pagano le ricompense di ogni percorso, e i comandi che eseguono. Scegli un percorso per spostare una ricompensa a un altro livello, o la riga tutti insieme per cambiarla per ogni percorso sotto di essa.
+form.unlocks.note = Ogni riga di ricompensa paga una volta per ognuno dei suoi livelli che un giocatore raggiunge, in attesa nella sua scheda Ritiri. Spostare una riga a un livello che un giocatore ha già superato gliela paga. Solo le righe che cambi vengono salvate in tracks.json, quindi un aggiornamento alle righe che hai lasciato arriva comunque al tuo server. Una modifica a una riga tutti insieme raggiunge ogni percorso sotto di essa, ma un percorso che ha cambiato quella riga da sé tiene la sua.
+form.unlocks.rows = Righe di ricompensa
+form.unlocks.rows.hint = Ogni riga è il suo nome, un segno uguale e i livelli a cui paga, separati da spazi, con every e un numero per una riga che paga a ogni multiplo di esso, righe separate da virgole: level_500=500, points=every 15. Una riga che ometti mantiene i suoi livelli. Una riga senza nulla dopo il segno uguale non paga a nessun livello.
+form.unlocks.parent = Tutti insieme: ogni percorso sotto questo
+form.unlocks.commands = Comandi eseguiti dalle righe
+form.unlocks.commands.hint = Solo un operatore del server lo vede. Ogni comando è il nome della sua riga, un segno uguale e la riga di comando, eseguita come console quando il giocatore ritira la ricompensa della riga: level_500=/say {player} reached 500. Una riga può eseguirne più di uno. Togli un comando per fermarlo. Un comando con una virgola dentro si cambia in tracks.json.
+# The Combined Tracks screen on the owner menu (OwnerForms/Track_Derived.json), which edits tracks.json one track at a time.
+form.derived.title = Percorsi Combinati
+form.derived.desc = Percorsi il cui livello è letto da altri percorsi, come un livello totale. Scegline uno per cambiare quali percorsi contano e da che livello.
+form.derived.note = Un percorso combinato somma i livelli dei suoi percorsi, o legge il più alto. Una modifica si vede subito, e nulla che un giocatore abbia già ricevuto viene pagato di nuovo.
+form.derived.min_level = Conta dal livello
+form.derived.min_level.hint = Il livello che un percorso deve raggiungere prima di contare. 2 esclude ogni percorso ancora al primo livello, quindi un percorso aggiunto dopo non sposta il totale di nessuno finché non viene salito.
+form.derived.tags = Percorsi con etichetta
+form.derived.tags.hint = Conta ogni percorso il cui file porta una di queste etichette, separate da virgole. Un percorso aggiunto da un altro mod si unisce portando l'etichetta.
+form.derived.tracks = Percorsi per nome
+form.derived.tracks.hint = Id di percorsi che contano anch'essi, separati da virgole.
+form.derived.categories = Categorie di percorsi
+form.derived.categories.hint = Conta anche ogni percorso di queste categorie, separate da virgole.
+form.derived.except = Esclusi
+form.derived.except.hint = Id di percorsi che non contano mai, qualunque cosa li porti dentro, separati da virgole.
+form.curves.heading.pace = Ritmo
+form.curves.pace.note = Quanto guadagna un'ora di gioco costante da ogni livello in poi. Una ricompensa prezzata in minuti paga quei minuti della fascia in cui si trova il giocatore.
+form.curves.pace = Fasce
+form.curves.pace.hint = Ogni fascia è il livello da cui parte, un segno uguale e la quantità all'ora da lì, separate da virgole: 1=16000, 10=22000. Una fascia che ometti mantiene la sua quantità abituale. Una fascia di 0 ne toglie una.
+form.prices.title = Prezzi dell'XP
+form.prices.desc = Quanti minuti di gioco paga ogni tipo di ricompensa: missioni, lavori della bacheca, dungeon completati, traguardi. Scegline uno per modificarlo.
+form.prices.note = Una ricompensa ne nomina uno. Paga quei minuti al ritmo dell'abilità a cui va, calcolati quando il giocatore la ottiene.
+form.prices.minutes = Minuti
+form.prices.minutes.hint = Quanti minuti di gioco costante paga. 0 non paga nulla.
+form.prices.level = Al livello
+form.prices.level.hint = Paga a tutti i minuti di questo livello. Per contenuti una tantum fatti per un livello. 0 usa il livello del giocatore.
+form.prices.maxlevel = Fino al livello
+form.prices.maxlevel.hint = Quando usa il livello del giocatore, non supera mai questo, così i contenuti facili e ripetibili smettono di pagare di più. 0 non pone limite.
+form.keys.title = Chiavi di Rendimento Decrescente
+form.keys.desc = Per cosa contano i rendimenti decrescenti di una fonte: un punto, un tipo di cosa, una stazione o una creatura. Scegline uno per modificarlo.
+form.keys.note = I rendimenti decrescenti di una fonte ne nominano uno. Ogni valore che legge tiene il proprio conteggio, quindi lo stesso punto o la stessa creatura ripetuti pagano meno.
+form.keys.cell = Dimensione dell'area
+form.keys.cell.hint = Conta ogni area del mondo a parte, in cubi larghi tanti blocchi. 1 è ogni blocco. 0 esclude il luogo.
+form.keys.target = Per tipo
+form.keys.target.hint = Conta a parte ogni tipo di blocco, creatura od oggetto.
+form.keys.qualifier = Per arma
+form.keys.qualifier.hint = Conta a parte ogni arma o altro dettaglio del momento.
+form.keys.victim = Per creatura
+form.keys.victim.hint = Conta a parte ogni singola creatura o giocatore, non solo il suo tipo.
+form.keys.station = Per postazione
+form.keys.station.hint = Conta a parte ogni stazione a cui è stato lavorato un momento.
+form.settings.title = Impostazioni dei Percorsi
+form.settings.desc = Come paga ogni percorso su questo server, oltre a ciò che dice ogni percorso.
+form.settings.heading.idle = Giocatori inattivi
+form.settings.idle = Minuti prima dell'inattività
+form.settings.idle.hint = Dopo tanti minuti senza muoversi, guardarsi intorno o usare qualcosa, un giocatore non guadagna nulla finché non si muove di nuovo. 0 non li ferma mai.
+form.settings.heading.sources = Fonti di XP
+form.settings.everymatch = Ogni corrispondenza paga
+form.settings.everymatch.hint = Quando un blocco, una cattura o un colpo corrisponde a righe XP in più abilità che condividono un gruppo (un tronco che due abilità elencano): attivo paga ogni abilità che lo elenca, disattivo paga solo quella la cui riga lo nomina più da vicino. Una fonte può dire altrimenti nella schermata Fonti di XP.
+form.settings.heading.gainstats = Il bonus XP di ogni percorso
+form.settings.gainstats.note = Ogni abilità e ogni reputazione ha una sua statistica di bonus XP, creata da queste impostazioni, così equipaggiamento, un talento o un pasto possono alzarne una sola. Un pacchetto che porta un proprio file di statistica per una tiene il proprio.
+form.settings.gainstats.min = Bonus minimo
+form.settings.gainstats.min.hint = Il minimo a cui si può spingere il bonus di un percorso, in percentuale. -100 significa che l'equipaggiamento può al massimo fermare i guadagni di un percorso, mai togliere XP.
+form.settings.gainstats.max = Bonus che hanno tutti
+form.settings.gainstats.max.hint = Il bonus che ogni giocatore ha su ogni percorso prima di equipaggiamento e talenti, in percentuale. 0 non ne dà; 10 dà a tutti il 10% in più su ogni abilità e reputazione.
+form.settings.gainstats.hide = Nascondi nelle descrizioni degli oggetti
+form.settings.gainstats.hide.hint = Attivo lascia il bonus di un percorso fuori dal tooltip di un oggetto. Disattivo lo mostra, così un oggetto che alza una sola abilità lo dice.
+gain_stat = Bonus XP {track}: {value}%
+gain_stat.reputation = Guadagno {track}: {value}%
+form.settings.heading.prestige = Ranghi di prestigio
+form.settings.prestige.note = Il prestigio per ogni percorso insieme, e come appare un rango. Se un percorso dà prestigio, e cosa conserva un prestigio, è nella schermata Prestigio.
+form.settings.prestige.enabled = Prestigio attivo
+form.settings.prestige.enabled.hint = Disattivo ferma ogni prestigio su questo server, qualunque cosa dica ogni percorso. I ranghi già ottenuti mantengono guadagno extra, distintivo e titolo.
+form.settings.prestige.colours = Colori dei ranghi
+form.settings.prestige.colours.hint = Il colore di ogni grado nei menu, come #rrggbb, separati da virgole: il primo è il grado 1, e l'ultimo vale per ogni grado oltre l'elenco.
+form.settings.prestige.nameplate = Rango sulle targhette
+form.settings.prestige.nameplate.hint = Attivo mostra il rango più alto di un giocatore con prestigio accanto al suo nome sopra la testa, come numerale tipo [III]. Disattivo mostra solo il nome.
+form.settings.prestige.titles = Ranghi con un titolo
+form.settings.prestige.titles.hint = Quanti ranghi di un percorso fruttano un titolo proprio. Un rango oltre questo non ne dà. 0 non dà titoli.
+# The Prestige screen on the owner menu (OwnerForms/Track_Prestige.json), which edits tracks.json one track at a time.
+form.prestige.title = Prestigio
+form.prestige.desc = Se ogni percorso può ricominciare vicino alla vetta, cosa conserva e cosa paga. Scegli un percorso per modificarlo.
+form.prestige.heading.when = Quando
+form.prestige.when.note = Un giocatore fa prestigio da un istruttore che insegna il percorso. Il primo prestigio chiede il livello di partenza più 1, il secondo più 2, e così via.
+form.prestige.ranks = Volte consentite
+form.prestige.ranks.hint = Quante volte un giocatore può fare prestigio su questo percorso. 0 lo disattiva per esso.
+form.prestige.unlimited = Nessun limite
+form.prestige.unlimited.hint = Attivo permette a un giocatore di fare prestigio quanto vuole, qualunque sia il numero sopra.
+form.prestige.base = Livello di partenza
+form.prestige.base.hint = Il primo prestigio chiede questo livello più 1. Tienilo sotto il livello massimo del percorso, o nessuno potrà fare prestigio. Per una reputazione, scrivi il livello del suo rango più alto.
+form.prestige.heading.picks = Cosa conserva un prestigio
+form.prestige.picks.note = Conserva lascia ogni scelta esattamente com'è, qualunque cosa dicano gli interruttori sotto. Ricorda e Azzera reimpostano solo ciò che gli interruttori sotto attivano, e tutto il resto resta.
+form.prestige.build = Scelte dopo un prestigio
+form.prestige.build.hint = Se lasciato vuoto, decide la categoria del percorso: il combattimento conserva, raccolta e creazione ricordano.
+form.prestige.build.keep = Conserva tutto
+form.prestige.build.remember = Ricorda, riofferte mentre si risale
+form.prestige.build.clear = Azzera per una nuova scelta
+form.prestige.resets.picks = Azzera le scelte dell'albero
+form.prestige.resets.picks.hint = Attivo reimposta le scelte acquistate con i punti del percorso. Attivo se lasciato vuoto.
+form.prestige.resets.techniques = Azzera le Tecniche
+form.prestige.resets.techniques.hint = Attivo reimposta le Tecniche. Una Tecnica torna solo quando il giocatore la compra di nuovo. Attivo se lasciato vuoto.
+form.prestige.resets.trainer = Azzera ciò che ha insegnato un istruttore
+form.prestige.resets.trainer.hint = Attivo reimposta ciò che un istruttore ha insegnato e che non è di nessun altro tipo. Disattivo se lasciato vuoto.
+form.prestige.resets.abilities = Azzera le abilità apprese
+form.prestige.resets.abilities.hint = Attivo reimposta le abilità apprese. Disattivo se lasciato vuoto.
+form.prestige.resets.mastery = Azzera la riga Maestria
+form.prestige.resets.mastery.hint = Attivo reimposta la riga Maestria. Disattivo se lasciato vuoto.
+form.prestige.heading.pays = Cosa paga un prestigio
+form.prestige.gain = Guadagno extra
+form.prestige.gain.hint = Quanto guadagna in più su questo percorso un giocatore con prestigio, in percentuale, uguale dopo un prestigio o dieci. 0 non paga nulla di extra.
+form.prestige.boost_cap = Conta come boost
+form.prestige.boost_cap.hint = Attivo conta il guadagno extra come un boost in più, sotto il limite dei boost. Disattivo lo paga sopra, oltre il limite.
+form.prestige.titles = Un titolo per rango
+form.prestige.titles.hint = Attivo dà un titolo proprio per ogni rango, tenuto segreto finché non è ottenuto, per tanti ranghi quanti dice Impostazioni dei percorsi.
+form.prestige.essence = Essenza Vitale pagata da ogni rango
+form.prestige.essence.hint = Quanto paga in Essenza Vitale ogni rango di prestigio, in attesa nella scheda Ritiri finché non viene ritirato. 0 non ne paga. Un mod che paga in un portafoglio proprio lo imposta in una schermata propria.
+# A prestige rank as every surface shows it. In prestige.badge and prestige.mark {0} is the rank as a numeral (III); in
+# prestige.name {0} is the player's name and {1} their mark; in prestige.ready {0} is the track; in prestige.next_at {0}
+# is the level the next prestige needs.
+prestige.badge = Prestigio {0}
+prestige.mark = [{0}]
+prestige.name = {0} {1}
+prestige.ready = Prestigio pronto: vai da un istruttore che insegna {0}
+prestige.next_at = Prestigio al livello {0, number}
+# What a prestige does, line by line, on a trainer's prestige and a skill's tile. In prestige.line.restart {0} is the
+# track; in prestige.line.gain {0} is the percent more every gain on it pays and {1} the track; in prestige.line.badge
+# {0} is the rank's badge.
+prestige.line.restart = Il tuo livello su {0} riparte dal basso, e lo risali di nuovo.
+prestige.line.best = Il tuo livello migliore resta, quindi nulla di ciò che ha aperto si blocca di nuovo e nessuna ricompensa di livello paga due volte.
+prestige.line.keep_all = Ogni scelta che hai fatto resta com'è.
+prestige.line.picks.remember = Le scelte del tuo albero vengono messe da parte. Man mano che risali, te ne viene riofferta una alla volta.
+prestige.line.picks.clear = Le scelte del tuo albero vengono azzerate, così puoi scegliere di nuovo.
+prestige.line.picks.kept = Le scelte del tuo albero restano come sono.
+prestige.line.techniques.remember = Le tue Tecniche vengono messe da parte. Comprane una di nuovo quando la rivuoi.
+prestige.line.techniques.clear = Le tue Tecniche vengono azzerate. Comprane una di nuovo quando la rivuoi.
+prestige.line.techniques.kept = Le tue Tecniche restano.
+prestige.line.trainerpicks.remember = Ciò che ti ha insegnato un istruttore viene messo da parte finché non lo impari di nuovo.
+prestige.line.trainerpicks.clear = Ciò che ti ha insegnato un istruttore viene azzerato.
+prestige.line.trainerpicks.kept = Ciò che ti ha insegnato un istruttore resta.
+prestige.line.abilities.remember = Le tue abilità apprese vengono messe da parte finché non le impari di nuovo.
+prestige.line.abilities.clear = Le tue abilità apprese vengono azzerate.
+prestige.line.abilities.kept = Le tue abilità apprese restano.
+prestige.line.mastery.remember = La tua riga Maestria viene messa da parte finché non la prendi di nuovo.
+prestige.line.mastery.clear = La tua riga Maestria viene azzerata.
+prestige.line.mastery.kept = La tua riga Maestria resta.
+prestige.line.gain = Da allora guadagni il {0, number}% in più su {1}.
+prestige.line.badge = Ottieni il distintivo {0}.
+prestige.line.title = Ottieni anche un titolo per questo rango.
+# What the rank pays, {0} each reward as a reward list reads it, joined by the .sep line. It waits as a Claim.
+prestige.line.rewards = Paga anche {0}, in attesa nella tua scheda Ritiri.
+prestige.line.rewards.sep = ", "
+# The notice when a climb reaches the level its next prestige needs (FeedbackMoments/Track_Prestige_Ready.json): {0} is
+# the track in the title and the rank as a numeral in the text.
+feedback.prestige_ready.title = {0} può fare prestigio
+feedback.prestige_ready.text = Il Prestigio {0} è pronto. Un istruttore che lo insegna fa ricominciare la tua scalata, e il tuo livello migliore e tutto ciò che ha aperto restano.
+form.sources.title = Fonti di XP
+form.sources.desc = Ciò che ogni momento paga su un percorso: blocchi rotti, creature uccise, colpi, piazzamenti. Scegline uno per modificarlo.
+form.sources.on = Attiva
+form.sources.on.hint = Disattivo non paga nulla da questa fonte, così una più ampia può pagare quei momenti al suo posto.
+form.sources.everymatch = Paga accanto a una corrispondenza migliore
+form.sources.everymatch.hint = Per una fonte che condivide i suoi momenti con altre (lo fa la tabella XP di ogni abilità): attivo paga la sua riga anche quando la riga di un'altra abilità nomina più da vicino il blocco, la cattura o il colpo; disattivo paga solo la corrispondenza più vicina. Se lasciato com'è, segue Ogni corrispondenza paga nella schermata Impostazioni dei percorsi.
+form.sources.heading.pays = Cosa paga
+form.sources.pays.note = Paga la riga più specifica che il livello del giocatore ha raggiunto. Sotto il livello di una riga, paga invece la riga successiva che corrisponde.
+form.sources.rows = Righe
+form.sources.rows.hint = Ogni riga è un modello di nome, un segno uguale e ciò che paga, con una chiocciola e un livello se ne attende uno, separate da virgole: Ore_Iron*=50@10, Ore_*=6. Una riga che ometti mantiene ciò che paga di solito. Una riga di 0 non paga nulla, e nessuna riga più ampia paga al suo posto.
+form.sources.xp = Per tutto il resto
+form.sources.xp.hint = Ciò che paga un momento che nessuna riga copre.
+form.sources.minuterows = Righe pagate in minuti
+form.sources.minuterows.hint = Righe che pagano minuti di un'ora concentrata al livello del giocatore, così tengono il passo mentre l'abilità sale. Ognuna è un modello di nome, un segno uguale e i minuti, con una chiocciola e un livello se ne attende uno, separate da virgole: Furniture_*=0.19@30. Una riga sta in questo elenco o in Righe, mai in entrambi.
+form.sources.minutes = Minuti per tutto il resto
+form.sources.minutes.hint = Minuti di un'ora concentrata che paga un momento che nessuna riga copre, al livello del giocatore. Lascia a 0 la quantità semplice qui sopra quando usi questo.
+form.sources.minutesperamount = Minuti per punto
+form.sources.minutesperamount.hint = Minuti di un'ora concentrata che paga ogni punto del momento al livello del giocatore, quando nessuna riga lo copre. Lascia a 0 la quantità per punto qui sopra quando usi questo.
+form.sources.peramount = Per punto
+form.sources.peramount.hint = Ciò che paga ogni punto del momento quando nessuna riga lo copre: un punto di danno, un blocco percorso.
+form.sources.permaxhealth = Per punto di salute
+form.sources.permaxhealth.hint = Ciò che paga ogni punto della salute piena della creatura quando nessuna riga lo copre.
+form.sources.max = Massimo per momento
+form.sources.max.hint = Il massimo che un momento paga da qualunque riga senza un limite proprio. 0 non pone limite.
+form.sources.heading.guards = Contro il farming
+form.sources.spawners = Ignora i mob degli spawner
+form.sources.spawners.hint = Non paga nulla per una creatura generata da uno spawner, un faro di generazione o un uovo di generazione.
+form.sources.stand = Secondi da fermo
+form.sources.stand.hint = Paga un blocco piazzato solo dopo che è rimasto in piedi tanto a lungo, ancora lo stesso blocco e ancora del giocatore. 0 paga subito.
+form.sources.heading.diminish = Rendimento decrescente
+form.sources.diminish.note = Ogni momento conta una volta nella finestra e paga a quel gradino. Lascia vuoti i gradini per pagare ogni momento per intero.
+form.sources.steps = Passi
+form.sources.steps.hint = Ciò che paga ogni momento nella finestra, in ordine, separati da virgole: 1, 1, 0.5, 0. Ogni momento oltre la fine paga di nuovo l'ultimo.
+form.sources.window = Finestra
+form.sources.window.hint = Quando il conteggio riparte: Daily, Weekly, o un intervallo mobile come 10m, 2h o 1d.
+form.sources.key = Conta per
+form.sources.key.hint = Una chiave decrescente: Cell16, Position, Target, Station, Victim, o una tua. Vuoto conta insieme ogni momento della fonte.
+# The World Rules screen's switch for every rule at once, above its list (the file's own $Enabled).
+form.rules.heading.all = Ogni regola
+form.rules.all = Valgono le regole del mondo
+form.rules.all.hint = Disattivo spegne tutte le regole dei mondi in una volta, in ogni mondo: i percorsi guadagnano e le scelte concedono lì come ovunque. Ogni regola mantiene le sue impostazioni per quando lo riattivi.
+# Rows several track screens share (Stances, Kind Respecs).
+form.shared.order = Ordine nella pagina
+form.shared.order.hint = Dove si ordina tra gli altri nella sua pagina, dal più basso.
+form.shared.icon = Immagine
+form.shared.icon.hint = L'id dell'oggetto la cui immagine lo rappresenta, come Ingredient_Life_Essence.
+# The Kind Respecs screen (OwnerForms/Track_Pick_Respecs.json).
+form.kindrespec.title = Reimpostazioni per Tipo
+form.kindrespec.desc = Una reimpostazione di un tipo di scelta su ogni percorso insieme: cosa azzera, cosa torna e quanto costa. Scegline una per modificarla, o aggiungi la tua.
+form.kindrespec.enabled = Attiva
+form.kindrespec.enabled.hint = Disattivo non offre questa reimpostazione da nessuna parte.
+form.kindrespec.kind = Tipo che azzera
+form.kindrespec.kind.hint = Quali scelte azzera, su ogni percorso. Una scelta dice il proprio tipo; una insegnata da un istruttore è una lezione d'istruttore se non dice altrimenti.
+form.kindrespec.kind.picks = Scelte dell'albero
+form.kindrespec.kind.mastery = Maestria
+form.kindrespec.kind.trainer = Lezioni dell'istruttore
+form.kindrespec.kind.abilities = Abilità
+form.kindrespec.kind.techniques = Tecniche
+form.kindrespec.only = Solo queste scelte
+form.kindrespec.only.hint = Id di scelta che azzera e nessun altro, separati da virgole, un asterisco corrisponde a qualunque cosa: Your_Focus_*. Vuoto azzera ogni scelta del suo tipo. Una scelta nominata qui e sotto Scelte che conserva viene conservata.
+form.kindrespec.keep = Scelte che conserva
+form.kindrespec.keep.hint = Id di scelta che lascia stare, separati da virgole, un asterisco corrisponde a qualunque cosa: Your_*_Rank. Ciò che è stato solo insegnato si conserva sempre.
+form.kindrespec.heading.refund = Cosa torna indietro
+form.kindrespec.refund.essence = Essenza Vitale restituita
+form.kindrespec.refund.essence.hint = La quota del prezzo in Essenza Vitale di ogni scelta azzerata che torna indietro, da 0 a 1, al prezzo di oggi: 0.8 ne tiene un quinto. Vuoto rimette la quota data dai pacchetti, che è tutta dove non ne nominano nessuna.
+form.kindrespec.refund.items = Oggetti restituiti
+form.kindrespec.refund.items.hint = La quota degli oggetti di ogni scelta azzerata che torna indietro, da 0 a 1, arrotondata per difetto. Vuoto rimette la quota data dai pacchetti, che è tutta dove non ne nominano nessuna.
+form.kindrespec.heading.fee = Costo e dove
+form.kindrespec.fee.essence = Costo in Essenza Vitale
+form.kindrespec.fee.essence.hint = Quanto costa in Essenza Vitale la reimpostazione stessa, pagata prima che qualcosa venga azzerato e restituita se viene annullata. 0 è gratis. La reimpostazione di un admin è sempre gratis.
+form.kindrespec.fee.items = Costo in oggetti
+form.kindrespec.where = Istruttori
+form.kindrespec.where.hint = Gli id di posizionamento degli istruttori la cui pagina la offre, separati da virgole. Vuoto rimette gli istruttori nominati dai pacchetti. Se non ne è nominato nessuno, nessun istruttore la offre, anche se la pagina di un mod o il comando di un admin possono ancora.
+form.kindrespec.heading.page = Nella pagina
+# The Pick Prices screen (OwnerForms/Track_Pick_Prices.json).
+form.pickprices.title = Prezzi delle Scelte
+form.pickprices.desc = Quanto costa ogni scelta acquistata, e come cresce il prezzo a ogni acquisto. Scegline una per modificarla.
+form.pickprices.enabled = Attivi
+form.pickprices.enabled.hint = Disattivo toglie la scelta a tutti: non è offerta da nessuna parte e ciò che concede si ferma finché non lo riattivi. Disattivo su uno scheletro condiviso spegne ogni scelta sotto di esso.
+form.pickprices.heading.price = Prezzo
+form.pickprices.essence = Essenza Vitale
+form.pickprices.essence.hint = Quanto costa in Essenza Vitale ogni acquisto. 0 è gratis. Impostato su uno scheletro, è il prezzo di ogni scelta che un generatore scrive sotto di esso e che non ne nomina uno proprio.
+form.pickprices.items = Oggetti
+form.pickprices.heading.growth = Crescita per scelta
+form.pickprices.growth.note = Per una scelta presa più di una volta. I punti che una scelta spende non crescono mai.
+form.pickprices.curve = Forma
+form.pickprices.curve.hint = La prima moltiplica ogni acquisto per il moltiplicatore: 500 a 1.1 fa 500, 550, 605. La seconda paga il prezzo per il numero dell'acquisto elevato al moltiplicatore: 500 a 1 fa 500, 1000, 1500.
+form.pickprices.curve.exponential = Ogni scelta per il moltiplicatore
+form.pickprices.curve.polynomial = Il numero dell'acquisto al moltiplicatore
+form.pickprices.multiplier = Moltiplicatore
+form.pickprices.multiplier.hint = Quanto è ripida la crescita. 1 tiene ogni acquisto allo stesso prezzo con la prima forma, e una retta con la seconda.
+form.pickprices.softcap = Smette di crescere dopo
+form.pickprices.softcap.hint = Il numero di acquisti a cui la crescita si ferma: ogni acquisto oltre costa quanto quello. 0 non si ferma mai.
+form.respecdiscounts.title = Sconto sulla Reimpostazione
+form.respecdiscounts.desc = Le scelte che fanno costare meno una reimpostazione finché un giocatore le possiede. Scegline una per modificarla.
+form.respecdiscounts.percent = Percentuale di sconto
+form.respecdiscounts.percent.hint = Di quanto costa meno una reimpostazione dell'abilità o del percorso della scelta finché un giocatore la possiede, da 0 a 100. Più scelte così si sommano, e 100 rende la reimpostazione gratuita. Se impostato su uno scheletro, vale per ogni scelta che un generatore scrive sotto di esso.
+# The Saved Builds screen (OwnerForms/Track_Builds.json).
+form.builds.title = Build Salvati
+form.builds.desc = Quante build un giocatore tiene su un percorso, le build in più che una chiave apre e quanto costa un cambio. Scegli un percorso per modificarlo.
+form.builds.heading.builds = Build
+form.builds.max = Build per tutti
+form.builds.max.hint = Quante build ogni giocatore può salvare sul percorso e alternare. 0 non ne tiene nessuna tranne quelle che apre una chiave.
+form.builds.slots = Altri build
+form.builds.slots.hint = Ogni build in più è il suo numero, un segno di uguale e la scelta che la apre, separati da virgole: III=Your_Build_Key. La parola Track tra parentesi graffe dentro una scelta sta per l'id del percorso stesso. Un numero pari o inferiore a quello sopra non cambia nulla. La condizione propria di una build resta nel file.
+form.builds.heading.swap = Prezzo del cambio
+form.builds.swap.essence = Essenza Vitale per cambio
+form.builds.swap.essence.hint = Quanto costa in Essenza Vitale passare a una build salvata. 0 è gratis.
+form.builds.swap.items = Oggetti per cambio
+act.gain = su ciò che guadagni per {0}
+act.gain.any = su tutto ciò che guadagni
+form.respec.heading.price = Prezzo di un reset
+form.respec.essence = Essenza Vitale nel prezzo
+form.respec.essence.hint = Essenza Vitale presa per una quota del prezzo. 0 non ne prende. Si aggiunge agli oggetti qui sotto.
+form.respec.items = Oggetti nel prezzo
+form.respec.items.hint = Oggetti presi per una quota del prezzo, uno per voce come Item_Id=quantità, ad esempio Ingredient_Life_Essence=1. Reimposta restituisce l'elenco del pacchetto. Lascia vuoto per nessuno.
+# The Track Settings screen's kill and hit switches.
+form.settings.killxp = Le uccisioni danno XP
+form.settings.killxp.hint = Disattivo ferma ogni fonte di XP che paga per l'uccisione di una creatura, comprese quelle di un pacchetto di contenuti, su ogni percorso. Colpi, raccolta, creazione e il resto pagano ancora. Gli scontri tra giocatori e la reputazione con una fazione sono a parte.
+form.settings.hitxp = I colpi danno XP
+form.settings.hitxp.hint = Disattivo ferma ogni fonte di XP che paga per colpire una creatura o essere colpiti da una, comprese quelle di un pacchetto di contenuti, su ogni percorso. Uccisioni, raccolta, creazione e il resto pagano ancora. Gli scontri tra giocatori sono a parte.
+# The Track Levels screen (OwnerForms/Track_Levels.json), which edits tracks.json one track at a time.
+form.levels.title = Livelli e Punti
+form.levels.desc = Il livello massimo che un percorso raggiunge e i punti talento che i suoi livelli fruttano. Scegli un percorso per modificarlo, o un percorso modello per modificare ogni percorso sotto di esso.
+form.levels.note = La riga di un percorso modello imposta un valore per ogni percorso sotto di esso che non ne scrive uno proprio. La riga propria di un percorso vince. Un percorso combinato, che legge altri percorsi, non sale di livello da sé, quindi un valore lì non fa nulla.
+form.levels.heading.cap = Livello massimo
+form.levels.cap = Livello massimo
+form.levels.cap.hint = Il livello a cui si ferma una salita: un guadagno oltre non viene pagato. Lascialo com'è per il limite usuale. Un livello oltre i tratti della curva continua a salire al ritmo dell'ultimo tratto.
+form.levels.heading.points = Punti talento
+form.levels.points = Punti per livello
+form.levels.points.hint = I punti talento che ogni livello dopo il primo fruttano, da spendere nelle scelte del percorso. 0 non ne frutta.
+form.levels.points_to = Ultimo livello che frutta un punto
+form.levels.points_to.hint = I punti finiscono dopo questo livello: 100 ne frutta uno a ogni livello da 2 a 100 e nessuno oltre. Reimposta restituisce l'ultimo livello del pacchetto.
+form.levels.heading.pooled = Bonus condivisi
+form.levels.pooled = Aperto a lampade e bonus per ogni percorso
+form.levels.pooled.hint = Disattivo tiene questo percorso fuori da lampade e premi che raggiungono ogni percorso o un'intera categoria, e fuori dai bonus XP che alzano ogni percorso o la sua categoria, così sale di livello solo con le sue fonti. Una lampada o un bonus che nomina questo percorso lo raggiunge comunque. Attivo li lascia raggiungerlo come ogni altro percorso.
+# The Track Gain screen (OwnerForms/Track_Gain.json), which edits tracks.json one track at a time.
+form.gain.title = Guadagno e XP da Riposo
+form.gain.desc = Quali bonus si sommano e la riserva di riposo di un percorso. Scegli un percorso per modificarlo, o un percorso modello per modificare ogni percorso sotto di esso.
+form.gain.heading.add = Bonus che si sommano
+form.gain.additive = Sommati
+form.gain.additive.hint = I fattori i cui extra si sommano invece di moltiplicarsi, come Bonus e Boost: un bonus del 20 percento e un boost del 50 percento pagano il 70 percento in più, non l'80. Un nome per voce. La riga di un percorso modello lo imposta per ogni percorso sotto di esso che non ne scrive uno proprio. Un percorso combinato non guadagna nulla da sé, quindi lì non cambia nulla.
+form.gain.heading.rested = Riserva di riposo
+form.gain.rested.note = Mentre un giocatore è via la riserva si riempie, e i suoi guadagni pagano di più finché non è spesa. Un percorso ha una riserva solo quando qui è impostato un valore. La riga di un percorso modello la imposta per ogni percorso sotto di esso che non ne scrive una propria.
+form.gain.rested.enabled = Riserva attiva
+form.gain.rested.enabled.hint = Disattivo spegne una riserva che un pacchetto ha scritto. Un percorso che non ne ha resta senza.
+form.gain.rested.multiplier = Paga finché dura
+form.gain.rested.multiplier.hint = Quanto paga un guadagno finché la riserva dura: 2 lo raddoppia, l'extra preso dalla riserva. 1 non paga nulla in più.
+form.gain.rested.perhour = Si riempie per ora di assenza
+form.gain.rested.perhour.hint = Quanti XP guadagna la riserva per ogni ora in cui un giocatore è via.
+form.gain.rested.percent = Si riempie per ora di assenza, percentuale di un livello
+form.gain.rested.percent.hint = Quanto guadagna la riserva per ogni ora di assenza, come percentuale di ciò che richiede il livello successivo del giocatore, oltre alla quantità qui sopra. 5 è cinque percento.
+form.gain.rested.maxpool = Massimo che la riserva contiene
+form.gain.rested.maxpool.hint = Il massimo di XP che la riserva contiene. 0 non pone limite.
+form.gain.rested.minaway = Assenza minima (minuti)
+form.gain.rested.minaway.hint = Un giocatore deve restare via almeno così a lungo perché la riserva si riempia.
+form.gain.rested.maxaway = Assenza massima conteggiata (ore)
+form.gain.rested.maxaway.hint = Il tempo di assenza oltre questo non riempie ulteriormente la riserva. 168 è una settimana.
+

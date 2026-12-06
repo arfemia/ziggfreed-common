@@ -1,0 +1,60 @@
+# Where a creature is found: the place words the @found: text argument names, read from the game's spawn assets.
+# The file name is the key PREFIX: an entry here resolves as ziggfreedcommon.found.<key>.
+# A place word is the game's environment id without Env_ and its Zone<n>_ tier, lowercased (Env_Zone3_Glacial is
+# glacial); a narrower id falls back to its parent word (caves_volcanic_t3, caves_volcanic, caves). A pack adds or
+# rewords a place in its own lang file as found.place.<word>. A place with no entry is left out of the sentence.
+# Each value reads after a preposition: "Hunt a few across {0}".
+
+place.plains = ovalar
+place.forests = ormanlar
+place.swamps = bataklıklar
+place.mountains = dağlar
+place.azure = mavi ormanlar
+place.autumn = sonbahar ormanları
+place.glacial = buzullar
+place.tundra = tundra
+place.deserts = çöller
+place.oasis = vaha
+place.savanna = savan
+place.scrub = çalılık
+place.plateaus = platolar
+place.shores = kıyılar
+place.wastes = çorak topraklar
+place.volcanoes = yanardağlar
+place.jungles = yağmur ormanları
+place.warm = ılık denizler
+place.temperate = ılıman denizler
+place.cold = soğuk denizler
+place.caves = mağaralar
+place.sewers = kanalizasyonlar
+place.mineshafts = maden kuyuları
+place.outlander = Dış Diyarlı toprakları
+
+# Two or three places joined. The words are the translator's to order.
+join.two = {0} ve {1}
+join.three = {0}, {1} ve {2}
+
+# When a creature appears, read from its spawn rules' hours and joined after a place ("in the forests, by day").
+# Said only when every rule agrees; a creature out at any hour, or whose rules disagree, reads nothing here.
+when.day = , gündüz
+when.night = , geceleri
+
+# When a creature's rules give its places different hours, each place is said with its own, read after "in":
+# "in the autumn woods and the plains at night, and in the forests at any hour". {0} is a place or places.
+hours.day = Gündüz {0}
+hours.night = Geceleri {0}
+hours.any = Her saatte {0}
+hours.two = {0} ve {1} içinde
+hours.three = {0}, {1} içinde ve {2} içinde
+
+# A place whose zones keep different hours is said with its zone ("the forests of the Emerald Wilds"), so no zone is
+# promised hours only another zone keeps. A zone word is the environment id's Zone<n> tier, lowercased
+# (Env_Zone3_Forests is zone3), named as the game names its zones; a pack adds its own zone in its own lang file.
+zoned = {1} içinde {0}
+zone.zone1 = Zümrüt Vahşi Topraklar
+zone.zone2 = Uluyan Kumlar
+zone.zone3 = Fısıltılı Don Sınırları
+zone.zone4 = Harap Topraklar
+
+# A creature with no spawn data, or none in a place with a name above.
+none = vahşi doğa

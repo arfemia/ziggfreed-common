@@ -1,0 +1,5 @@
+form.title = Birtokolt Feloldások
+form.desc = Receptek, kitűzők és címek, amiket a játékosok addig birtokolnak, amíg egy tehetséget, egy küldetést vagy egy mester leckéjét megtartják.
+form.note = A játékos addig birtokolja, amit ez ad, amíg megfelel a feltételeinek, és elveszíti, ha ez már nem áll fenn, hacsak itt más is nem adja neki.
+form.on = Használatban
+form.on.hint = Kikapcsolva: senki sem birtokolja, amit ezen keresztül kapna, és aki csak ezen keresztül birtokolta, elveszíti.

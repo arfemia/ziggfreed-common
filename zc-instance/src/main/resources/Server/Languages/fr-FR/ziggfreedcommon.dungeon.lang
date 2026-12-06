@@ -9,12 +9,15 @@ command.desc.list = Liste chaque donjon et sa configuration.
 command.desc.status = Liste les instances de donjon ouvertes en ce moment.
 command.desc.close = Ferme une instance de donjon maintenant. Tous ceux qui sont dedans reviennent là où ils sont entrés.
 command.desc.enter = Entrer soi-même dans un donjon, dans une zone vide.
+command.desc.layout = Liste les salles qu'un donjon généré agence à partir d'une graine.
 command.desc.arg.copy = L'instance à fermer, par le nom de son monde, comme crypt-1.
 command.desc.arg.dungeon = Le donjon où entrer, par son identifiant, comme crypt.
+command.desc.arg.seed = La graine de la partie, un nombre entier, comme 42.
 command.list.none = Aucun donjon n'est chargé.
 command.list.header = {0, number} {0, plural, one {donjon} other {donjons}} :
 command.list.dungeon = {0} ({1}) : {2}. Difficulté {3}, saison {4}.
 command.list.place = Modèle {0}, préfabriqué {1}.
+command.list.place.layout = Modèle {0}, salles agencées d'après le plan {1} à chaque partie.
 command.list.share = {0, number} {0, plural, one {zone} other {zones}} par instance, {1, number} {1, plural, one {bloc} other {blocs}} d'écart, {2, number} {2, plural, one {joueur} other {joueurs}} par zone, {3}.
 command.list.run = Les joueurs arrivent en {0, number}, {1, number}, {2, number} dans leur zone. {3}. Une défaite générale {4}. Une instance se ferme {5, number} {5, plural, one {seconde} other {secondes}} après avoir été vidée.
 command.status.none = Aucune instance de donjon n'est ouverte.
@@ -27,12 +30,18 @@ command.enter.unknown = Aucun donjon nommé {0} n'est chargé. /zigdungeon list 
 command.enter.closed = {0} est inaccessible pour le moment : il est {1}.
 command.enter.no_prefab = {0} ne nomme aucun préfabriqué, donc ses zones seraient du vide.
 command.enter.missing_prefab = {0} nomme le préfabriqué {1}, qu'aucun pack chargé ne fournit.
+command.enter.missing_layout = {0} agence ses salles d'après le plan {1}, qu'aucun pack chargé ne définit.
 command.enter.audit_error = {0} est inaccessible : son fichier de donjon contient une erreur. Le journal du serveur dit quoi corriger.
 command.enter.on_the_way = Vous êtes déjà en route vers un donjon.
 command.enter.inside = Vous êtes déjà dans une zone de donjon. Quittez-la d'abord.
 command.enter.full = Cette zone est pleine.
 command.enter.copy_gone = Cette instance de donjon vient de se fermer. Réessayez.
 command.enter.failed = L'instance de donjon n'a pas pu être ouverte, ou la téléportation a été refusée. Le journal du serveur dit pourquoi.
+command.layout.not_generated = {0} colle un seul prefab, donc il n'a pas d'agencement. Seul un donjon avec un Area.Layout en a un.
+command.layout.bad_seed = {0} n'est pas une graine. Écrivez un nombre entier, comme 42.
+command.layout.none = Le plan {0} n'a produit aucun agencement avec la graine {1} en {2, number} {2, plural, one {essai} other {essais}} : {3}
+command.layout.header = Plan {0}, graine {1} : {2, number} {2, plural, one {salle} other {salles}}, {3, number} sur le chemin, {4}, agencé en {5, number} ms.
+command.layout.room = {0, number}. {1} variante {2, number} en {3, number} {4, number} {5, number}, tournée de {6, number} degrés, {7} ({8})
 
 # Words the lines above nest.
 state.open = ouvert
@@ -52,6 +61,15 @@ status.tick.unknown = Durée de cycle inconnue pour le moment
 status.taking = Accepte des groupes
 status.empty = Vide, ferme dans {0, number} {0, plural, one {seconde} other {secondes}}
 status.closing = Fermeture
+layout.relax.none = tel quel
+layout.relax.optional_branches_dropped = branches facultatives retirées
+layout.relax.counts_at_minimum = chaque nombre au minimum
+layout.part.path = sur le chemin
+layout.part.link = un lien sur le chemin
+layout.part.gate = la porte d'une branche
+layout.part.branch = sur une branche
+layout.part.need = répondant à un besoin
+layout.part.cap = un plafond
 
 # What a player is told when a way in (a block, a character, a conversation) cannot send them into a dungeon.
 # {0} is the dungeon's name, {1} its season's. In entry.cost, {1} is the item the dungeon takes on the way in and
@@ -66,6 +84,8 @@ entry.copy_gone = {0} s'est fermé juste quand vous êtes arrivé. Réessayez.
 entry.unavailable = {0} est inaccessible pour le moment.
 entry.unavailable.unnamed = Ce donjon est inaccessible pour le moment.
 entry.cost = Il vous faut {1} x{2, number} pour entrer dans {0}.
+entry.tier_locked = {0} n'est pas encore ouvert à votre groupe. Tous ceux qui sont avec vous doivent d'abord réussir {1}.
+entry.refund.title = Votre coût d'entrée pour {0}
 
 # The results screen each member sees when their party clears a run. The screen paints most of these lines where
 # a value cannot be filled in; only results.time (the run's length, m:ss) and results.team_total carry one.
@@ -76,6 +96,11 @@ results.breakdown = Votre partie
 results.party = Votre groupe
 results.damage = Dégâts aux boss
 results.bosses = Boss vaincus
+results.rooms = Salles nettoyées
+results.puzzles = Énigmes résolues
+results.secrets = Secrets trouvés
+results.deaths = Morts
+results.under_par = Temps cible battu
 results.rewards = Récompense de fin
 results.no_rewards = Pas de récompense de fin cette fois.
 results.pending = Vos sacs sont pleins. Le reste vous attend sous « À réclamer » dans votre menu.
@@ -87,6 +112,8 @@ results.close = Fermer
 results.team_total = Total {0, number}
 
 clear.banner = Terminé : {0}
+clear.under_par.title = Temps cible battu
+clear.under_par = Votre groupe a fini en {0}, sous le temps cible de {1}.
 
 # What a player reads a moment after they arrive in a dungeon area while its run is going. The dungeon's name
 # heads it; under it, what to do there (the dungeon's own GoalKey line, else the lines below built from what
@@ -96,10 +123,39 @@ goal.all_bosses = Vainquez chaque boss.
 goal.objective = Terminez la tâche du donjon.
 goal.survive = Tenez bon pendant {0}.
 goal.time_limit = Terminez en {0}, sinon la partie échoue.
+goal.par = Finissez en moins de {0} pour battre le temps cible.
 goal.wipe = Si tout le monde tombe en même temps, la partie échoue.
 goal.time.seconds = {0, number} {0, plural, one {seconde} other {secondes}}
 goal.time.minutes = {0, number} {0, plural, one {minute} other {minutes}}
 goal.time.minutes_seconds = {0, number} {0, plural, one {minute} other {minutes}} et {1, number} {1, plural, one {seconde} other {secondes}}
+goal.endless = Tenez le plus longtemps possible. Chaque vague réussie ajoute à votre coffre.
+goal.endless_limit = La partie se termine après {0}.
+goal.endless_end = La partie se termine quand tout le monde est à terre en même temps, et vous gardez votre coffre. Vous pouvez aussi partir entre deux vagues et l'emporter.
+goal.daily = Le quotidien du jour : chaque groupe parcourt ces mêmes salles.
+goal.omen = Présage : {0}
+tier.named = {0} : Palier {1, number}
+tier.named.own = {0} : {1}
+tier.name = Palier {0, number}
+gate.lead = Choisissez la profondeur de votre groupe. Vous pouvez choisir tout palier que tous ceux avec vous ont ouvert.
+gate.tiers = Paliers
+gate.daily = Défi du jour
+gate.omens = Les présages de la semaine, nouveaux chaque lundi à minuit UTC
+gate.tier.omens = Cette semaine : {0}
+gate.tier.no_omens = Aucun présage
+gate.daily.meta = Les mêmes salles pour chaque groupe aujourd'hui. Un nouvel agencement arrive à minuit UTC.
+gate.daily.omens = Les mêmes salles pour chaque groupe aujourd'hui. Cette semaine : {0}
+gate.next = Réussissez {0} pour ouvrir {1}.
+gate.none = Aucun palier n'est encore ouvert à votre groupe ici.
+omen.list = {0}, {1}
+factor.dungeon_omen = un présage de cette partie
+factor.dungeon_tier = le palier de cette partie
+endless.breather.title = Vague {0, number} réussie
+endless.breather = La vague {0, number} est la prochaine. Vous pouvez partir maintenant et garder votre coffre.
+endless.over = {0} : {1, number} {1, plural, one {vague réussie} other {vagues réussies}}
+endless.chest = Votre coffre attend là où vous êtes entrés.
+endless.claims = Votre récompense attend dans l'onglet À récupérer.
+checkpoint.title = Point de contrôle atteint
+checkpoint.subtitle = Votre groupe est soigné, et quiconque tombe revient ici.
 
 # What each member still in the area is told when their run fails. {0} is the dungeon's name.
 run.failed.time_limit = Le temps est écoulé dans {0}. La partie a échoué.
@@ -107,3 +163,39 @@ run.failed.wipe = Tout votre groupe est tombé dans {0}. La partie a échoué.
 
 # Records' Boss Fights, for a fight fought inside a dungeon. {0} is the fight's name, {1} the dungeon's.
 records.fight = {0} dans {1}
+lock.cracked_wall.name = Mur fissuré
+lock.root_wall.name = Mur de racines
+lock.sunken_chest.name = Coffre englouti
+lock.rubble_heap.name = Tas de gravats
+lock.glowing_bloom.name = Fleur luisante
+tier.daily_named = {0} : Partie quotidienne
+gate.open.party = Ouvert à votre groupe
+gate.open.you = Ouvert à vous
+gate.omens.head = Présages de la semaine
+gate.omens.sub = Nouveaux chaque lundi à minuit UTC
+gate.chests = Coffres
+gate.daily.tag = Défi du jour
+gate.daily.target = Temps cible {0}
+gate.go = Entrer
+gate.pays = Paie
+gate.pays.line = Paie : {0}
+gate.pays.sometimes = parfois {0}
+gate.pays.note = Parfois {0}
+gate.pays.one_of = un parmi {0}
+gate.list = {0}, {1}
+gate.mark.head = Prochaine victoire
+gate.mark.full = Paie complète
+gate.mark.most = Trois quarts de paie
+gate.mark.half = Demi-paie
+gate.mark.quarter = Quart de paie
+gate.mark.none = Aucune paie
+gate.party.in = Votre groupe est dans {0}
+gate.party.join = Choisissez {0} pour les rejoindre.
+gate.party.inside = À l'intérieur maintenant : {0}.
+gate.party.unopened = {0} n'a pas encore ouvert {1}
+gate.party.unopened.how = Votre groupe peut choisir {0} dès que {1} aura réussi {2}.
+gate.chest.waiting = En attente
+gate.chest.taken = Pris
+gate.chest.taken.week = Vous l'avez pris cette semaine. Il se remplit de nouveau lundi.
+gate.chest.taken.day = Vous l'avez pris aujourd'hui. Il se remplit de nouveau à minuit UTC.
+gate.chest.name = Coffre de récompense

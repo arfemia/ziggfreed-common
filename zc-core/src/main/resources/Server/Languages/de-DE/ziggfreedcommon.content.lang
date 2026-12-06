@@ -1,0 +1,16 @@
+# The server content pack: what an in-game editor says beside its Save.
+# The file name is the key PREFIX: an entry here resolves as ziggfreedcommon.content.<key>.
+
+applies.now = Gespeichert. Es ist jetzt live.
+applies.next_join = Gespeichert. Spieler sehen es beim nächsten Beitritt.
+applies.restart = Gespeichert. Es zeigt sich nach dem Neustart des Servers.
+
+problem.pack_unavailable = Es lässt sich nichts speichern: Das Server-Content-Paket ist aus oder fehlt. Prüfe /zigpack status.
+problem.unsupported_store = Diese Art Inhalt lässt sich nicht als Datei speichern.
+problem.bad_id = Diese ID lässt sich nicht verwenden. IDs nutzen nur Buchstaben, Zahlen, _ und -.
+problem.bad_json = Dieser Inhalt ließ sich nicht lesen, daher wurde er nicht gespeichert.
+problem.rejected = Das Spiel konnte diesen Inhalt nicht laden, daher wurde er nicht gespeichert. Das Serverlog sagt, warum.
+problem.not_found = Das Server-Content-Paket hat nichts unter dieser ID.
+problem.bad_text = Der Text ist leer oder enthält einen Backslash, oder sein Schlüssel ist kein Textschlüssel.
+problem.text_taken = Ein anderes Paket nutzt diesen Textschlüssel schon, daher lässt er sich hier nicht ändern.
+problem.io = Die Datei ließ sich nicht speichern. Das Serverlog sagt, warum.

@@ -1,0 +1,16 @@
+# Companion pack floors: what a server operator reads on joining when a pack is older than a mod works with,
+# and the owner menu's Pack Floors screen.
+# The file name is the key PREFIX: an entry here resolves as ziggfreedcommon.packs.<key>.
+# {0} is the pack's name, {1} the version installed, {2} the oldest version the mods work with (or, in
+# left_out_with, the pack it needs).
+
+floor.left_out = A(z) {0} {1} régebbi, mint {2}, a legrégebbi verzió, amellyel ennek a szervernek a modjai működnek, ezért a tartalma nem fut itt. Telepítsd a(z) {0} {2} vagy újabb verzióját.
+floor.left_out_with = A(z) {0} {1} ehhez kell: {2}, ami túl régi ennek a szervernek a modjaihoz, ezért a tartalma itt sem fut.
+floor.switched_off = A(z) {0} {1} régebbi, mint {2}, a legrégebbi verzió, amellyel ennek a szervernek a modjai működnek, de a küszöbe ki van kapcsolva a Csomagküszöbök képernyőn, ezért a régi tartalma fut itt. Telepítsd a(z) {0} {2} vagy újabb verzióját.
+floor.cannot = A(z) {0} {1} régebbi, mint {2}, a legrégebbi verzió, amellyel ennek a szervernek a modjai működnek, és a tartalma nem hagyható ki, ezért fut itt. Telepítsd a(z) {0} {2} vagy újabb verzióját.
+
+form.floors.title = Csomagküszöbök
+form.floors.desc = A használó modoknál régebbi kísérőcsomagok, és hogy a tartalmuk kimarad-e.
+form.floors.note = Az a csomag, amely régebbi a küszöbénél, semmit sem tölt be a tartalmából, és semmihez sem nyúl, amit a játékosaid benne mentettek: minden visszatér, ha a csomag frissül. Egy itteni változtatás a szerver következő indításakor lép életbe.
+form.floors.leave_out = Régebbi másolat kihagyása
+form.floors.leave_out.hint = Bekapcsolva a csomag olyan másolata, amely régebbi a küszöbénél, semmit sem tölt be. Kikapcsolva a régi tartalma a korábbiak szerint fut, és a küldetései, boltjai és jutalmai régi pontokat és árakat fizethetnek ebbe a verzióba, és olyat mondhatnak a játékosoknak, ami már nem igaz.

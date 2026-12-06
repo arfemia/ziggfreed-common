@@ -22,6 +22,7 @@ since.days = {0, number} {0, plural, one {giorno} other {giorni}} fa
 
 # The period tabs (Server/ZiggfreedCommon/StatPeriods).
 period.all_time = Di sempre
+period.daily = Oggi
 period.weekly = Questa settimana
 period.monthly = Questo mese
 # A season tab, one per run of a calendar event: {0} is the event's name, {1} the year the run
@@ -35,12 +36,14 @@ section.adventure = Avventura
 section.dungeons = Dungeon
 section.renown = Fama
 section.bosses = Boss
+section.endless_runs = Corse Infinite
 section.combat.hint = Sconfiggi dei mob o affronta un boss per entrare in questa classifica. Anche le tue morti contano qui.
 section.gathering.hint = Rompi o piazza blocchi, fabbrica oggetti a mano o raccogli cose per entrare in questa classifica.
 section.adventure.hint = Completa missioni, parla con i personaggi, vinci round o semplicemente gioca per entrare in questa classifica.
 section.renown.hint = Completa gli obiettivi del gioco o guadagna stima con una reputazione per entrare in questa classifica. La Fama conta solo per Di sempre.
 section.bosses.hint = Aiuta a sconfiggere un boss per entrare in questa classifica.
 section.dungeons.hint = Inizia, completa o fallisci una partita di dungeon per entrare in questa classifica.
+section.endless_runs.hint = Completa un'ondata in una corsa di un dungeon infinito per entrare in questa bacheca.
 
 # The Bosses tab's split: its first choice, the groups a boss sits in (Server/ZiggfreedCommon/RecordGroups),
 # and a boss's party sizes. bosses.all is also the first entry of the list of bosses.

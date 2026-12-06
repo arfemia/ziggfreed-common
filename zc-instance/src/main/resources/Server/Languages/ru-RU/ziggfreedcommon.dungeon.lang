@@ -9,12 +9,15 @@ command.desc.list = Перечислить все подземелья и их �
 command.desc.status = Перечислить копии подземелий, открытые прямо сейчас.
 command.desc.close = Закрыть копию подземелья сейчас. Все, кто внутри, вернутся туда, откуда вошли.
 command.desc.enter = Войти в подземелье самому, в пустую зону.
+command.desc.layout = Показать комнаты, которые созданное подземелье строит из одного зерна.
 command.desc.arg.copy = Копия для закрытия, по имени её мира, например crypt-1.
 command.desc.arg.dungeon = Подземелье, в которое войти, по его id, например crypt.
+command.desc.arg.seed = Зерно забега, целое число, например 42.
 command.list.none = Подземелья не загружены.
 command.list.header = {0, number} {0, plural, one {подземелье} few {подземелья} many {подземелий} other {подземелья}}:
 command.list.dungeon = {0} ({1}): {2}. Сложность {3}, сезон {4}.
 command.list.place = Шаблон {0}, префаб {1}.
+command.list.place.layout = Шаблон {0}, комнаты строятся по плану {1} в каждом забеге.
 command.list.share = {0, number} {0, plural, one {зона} few {зоны} many {зон} other {зоны}} на копию, {1, number} {1, plural, one {блок} few {блока} many {блоков} other {блока}} между ними, {2, number} {2, plural, one {игрок} few {игрока} many {игроков} other {игрока}} на зону, {3}.
 command.list.run = Игроки появляются в точке {0, number}, {1, number}, {2, number} своей зоны. {3}. Гибель всей группы {4}. Копия закрывается через {5, number} {5, plural, one {секунду} few {секунды} many {секунд} other {секунды}} после того, как опустеет.
 command.status.none = Открытых копий подземелий нет.
@@ -27,12 +30,18 @@ command.enter.unknown = Подземелье {0} не загружено. /zigdu
 command.enter.closed = В {0} сейчас нельзя войти: {1}.
 command.enter.no_prefab = {0} не называет префаб, поэтому его зоны были бы пустой пустотой.
 command.enter.missing_prefab = {0} называет префаб {1}, которого не поставляет ни один загруженный пак.
+command.enter.missing_layout = {0} строит комнаты по плану {1}, которого не определяет ни один загруженный пак.
 command.enter.audit_error = В {0} нельзя войти: в файле его подземелья есть ошибка. Что исправить, написано в журнале сервера.
 command.enter.on_the_way = Вы уже идёте в подземелье.
 command.enter.inside = Вы уже в зоне подземелья. Сначала выйдите.
 command.enter.full = Эта зона полна.
 command.enter.copy_gone = Эта копия подземелья только что закрылась. Повторите.
 command.enter.failed = Копию подземелья не удалось открыть, или телепортацию отклонили. Почему, написано в журнале сервера.
+command.layout.not_generated = {0} вставляет один префаб, поэтому раскладки у него нет. Она есть только у подземелья с Area.Layout.
+command.layout.bad_seed = {0} - не зерно. Напишите целое число, например 42.
+command.layout.none = План {0} не построил раскладку из зерна {1} за {2, number} {2, plural, one {попытку} few {попытки} many {попыток} other {попытки}}: {3}
+command.layout.header = План {0}, зерно {1}: {2, number} {2, plural, one {комната} few {комнаты} many {комнат} other {комнаты}}, {3, number} на пути, {4}, построено за {5, number} мс.
+command.layout.room = {0, number}. {1}, вариант {2, number}, в точке {3, number} {4, number} {5, number}, повёрнута на {6, number} градусов, {7} ({8})
 
 # Words the lines above nest.
 state.open = открыто
@@ -52,6 +61,15 @@ status.tick.unknown = Время тика пока неизвестно
 status.taking = Принимает группы
 status.empty = Пусто, закроется через {0, number} {0, plural, one {секунду} few {секунды} many {секунд} other {секунды}}
 status.closing = Закрывается
+layout.relax.none = как написано
+layout.relax.optional_branches_dropped = без необязательных ветвей
+layout.relax.counts_at_minimum = каждое число на минимуме
+layout.part.path = на пути
+layout.part.link = звено на пути
+layout.part.gate = врата ветви
+layout.part.branch = на ветви
+layout.part.need = ответ на нужду
+layout.part.cap = предел
 
 # What a player is told when a way in (a block, a character, a conversation) cannot send them into a dungeon.
 # {0} is the dungeon's name, {1} its season's. In entry.cost, {1} is the item the dungeon takes on the way in and
@@ -66,6 +84,8 @@ entry.copy_gone = {0} закрылось, как только вы пришли.
 entry.unavailable = В {0} сейчас нельзя войти.
 entry.unavailable.unnamed = В это подземелье сейчас нельзя войти.
 entry.cost = Чтобы войти в {0}, нужно: {1} x{2, number}.
+entry.tier_locked = {0} пока закрыто для вашей группы. Всем, кто с вами, сначала нужно пройти {1}.
+entry.refund.title = Ваша плата за вход в {0}
 
 # The results screen each member sees when their party clears a run. The screen paints most of these lines where
 # a value cannot be filled in; only results.time (the run's length, m:ss) and results.team_total carry one.
@@ -76,6 +96,11 @@ results.breakdown = Ваш забег
 results.party = Ваша группа
 results.damage = Урон боссам
 results.bosses = Побеждено боссов
+results.rooms = Комнат зачищено
+results.puzzles = Загадок решено
+results.secrets = Тайн найдено
+results.deaths = Смерти
+results.under_par = Уложился в целевое время
 results.rewards = Награда за прохождение
 results.no_rewards = На этот раз награды за прохождение нет.
 results.pending = Ваши сумки полны. Остальное ждёт в разделе «Награды» вашего меню.
@@ -88,6 +113,8 @@ results.team_total = Итого {0, number}
 
 # The banner in place of that screen when the dungeon's Rewards.InChest puts the reward in the boss's chest.
 clear.banner = Пройдено: {0}
+clear.under_par.title = Уложился в целевое время
+clear.under_par = Ваша группа закончила за {0}, быстрее целевого времени {1}.
 
 # What a player reads a moment after they arrive in a dungeon area while its run is going. The dungeon's name
 # heads it; under it, what to do there (the dungeon's own GoalKey line, else the lines below built from what
@@ -97,10 +124,39 @@ goal.all_bosses = Победите всех боссов.
 goal.objective = Выполните задачу подземелья.
 goal.survive = Продержитесь {0}.
 goal.time_limit = Уложитесь в {0}, иначе забег провален.
+goal.par = Закончите быстрее, чем за {0}, чтобы побить целевое время.
 goal.wipe = Если все падут разом, забег провален.
 goal.time.seconds = {0, number} {0, plural, one {секунда} few {секунды} many {секунд} other {секунды}}
 goal.time.minutes = {0, number} {0, plural, one {минута} few {минуты} many {минут} other {минуты}}
 goal.time.minutes_seconds = {0, number} {0, plural, one {минута} few {минуты} many {минут} other {минуты}} и {1, number} {1, plural, one {секунда} few {секунды} many {секунд} other {секунды}}
+goal.endless = Продержитесь как можно дольше. Каждая пройденная волна пополняет ваш сундук.
+goal.endless_limit = Забег заканчивается через {0}.
+goal.endless_end = Забег заканчивается, когда все падают одновременно, и сундук остаётся у вас. Можно также уйти между волнами и забрать его с собой.
+goal.daily = Ежедневное на сегодня: все группы проходят одни и те же комнаты.
+goal.omen = Знамение: {0}
+tier.named = {0}: Ярус {1, number}
+tier.named.own = {0}: {1}
+tier.name = Ярус {0, number}
+gate.lead = Выберите, как глубоко пойдёт ваша группа. Можно выбрать любой ярус, открытый всеми, кто с вами.
+gate.tiers = Ярусы
+gate.daily = Сегодняшнее ежедневное
+gate.omens = Знамения этой недели, новые каждый понедельник в полночь по UTC
+gate.tier.omens = На этой неделе: {0}
+gate.tier.no_omens = Без знамений
+gate.daily.meta = Сегодня у всех групп одни и те же комнаты. Новая раскладка приходит в полночь по UTC.
+gate.daily.omens = Сегодня у всех групп одни и те же комнаты. На этой неделе: {0}
+gate.next = Пройдите {0}, чтобы открыть {1}.
+gate.none = Для вашей группы здесь пока не открыт ни один ярус.
+omen.list = {0}, {1}
+factor.dungeon_omen = знамение этого забега
+factor.dungeon_tier = ярус этого забега
+endless.breather.title = Волна {0, number} пройдена
+endless.breather = Дальше волна {0, number}. Сейчас можно уйти и оставить сундук себе.
+endless.over = {0}: {1, number} {1, plural, one {волна пройдена} few {волны пройдено} many {волн пройдено} other {волны пройдено}}
+endless.chest = Ваш сундук ждёт там, где вы вошли.
+endless.claims = Ваша награда ждёт в разделе «К получению».
+checkpoint.title = Контрольная точка достигнута
+checkpoint.subtitle = Ваша группа лечится, а упавшие возвращаются сюда.
 
 # What each member still in the area is told when their run fails. {0} is the dungeon's name.
 run.failed.time_limit = Время в {0} вышло. Забег провален.
@@ -108,3 +164,39 @@ run.failed.wipe = Вся ваша группа пала в {0}. Забег пр�
 
 # Records' Boss Fights, for a fight fought inside a dungeon. {0} is the fight's name, {1} the dungeon's.
 records.fight = {0} в {1}
+lock.cracked_wall.name = Треснувшая стена
+lock.root_wall.name = Стена из корней
+lock.sunken_chest.name = Затонувший сундук
+lock.rubble_heap.name = Груда щебня
+lock.glowing_bloom.name = Светящийся цветок
+tier.daily_named = {0}: Ежедневный забег
+gate.open.party = Открыто вашей группе
+gate.open.you = Открыто вам
+gate.omens.head = Знамения этой недели
+gate.omens.sub = Новые каждый понедельник в полночь по UTC
+gate.chests = Сундуки
+gate.daily.tag = Сегодняшнее ежедневное
+gate.daily.target = Целевое время {0}
+gate.go = Войти
+gate.pays = Платит
+gate.pays.line = Платит: {0}
+gate.pays.sometimes = иногда {0}
+gate.pays.note = Иногда {0}
+gate.pays.one_of = одно из: {0}
+gate.list = {0}, {1}
+gate.mark.head = Следующее прохождение
+gate.mark.full = Полная плата
+gate.mark.most = Три четверти платы
+gate.mark.half = Половина платы
+gate.mark.quarter = Четверть платы
+gate.mark.none = Без платы
+gate.party.in = Ваша группа в {0}
+gate.party.join = Выберите {0}, чтобы присоединиться к ним.
+gate.party.inside = Сейчас внутри: {0}.
+gate.party.unopened = У {0} ещё не открыто: {1}
+gate.party.unopened.how = Ваша группа сможет выбрать {0}, когда {1} пройдёт {2}.
+gate.chest.waiting = Ожидает
+gate.chest.taken = Забрано
+gate.chest.taken.week = Вы забрали его на этой неделе. Он наполнится снова в понедельник.
+gate.chest.taken.day = Вы забрали его сегодня. Он наполнится снова в полночь по UTC.
+gate.chest.name = Сундук награды

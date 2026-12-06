@@ -1,0 +1,34 @@
+# The owner screen for the temple hub's districts (the Hub Districts form on /zigadmin). The file name is the key
+# PREFIX: an entry here resolves as ziggfreedcommon.hub.admin.<key>.
+
+form.districts.title = Quartiers du hub
+form.districts.desc = Quels quartiers se dressent dans le hub du temple et où. Choisissez un quartier pour le modifier.
+form.districts.enabled = Le quartier se dresse dans le hub
+form.districts.enabled.hint = Désactivé retire le quartier de chaque copie du hub qui s'ouvre désormais, et son lot montre l'échafaudage. Une copie déjà ouverte garde son agencement jusqu'à sa fermeture.
+form.districts.season = Saison
+form.districts.season.hint = La saison où le quartier se dresse, par son id. Vide veut dire toute l'année.
+form.districts.heading.lot = Parcelle
+form.districts.lot = Parcelle qu'il occupe
+form.districts.lot.hint = Un des lots fixes du hub : Esplanade au milieu, Nord, Est, Sud et Ouest autour, ou un petit lot d'angle comme North_East_1. Deux quartiers sur un même lot sont signalés, et le premier le garde.
+form.districts.size = Taille
+form.districts.size.hint = Small fait 24 blocs de côté, Large 64. Un quartier plus grand que son lot ne se dresse nulle part. Vide convient à tout lot qu'il nomme.
+form.districts.size.small = Petite
+form.districts.size.large = Grande
+form.districts.fills = Remplit les parcelles vides
+form.districts.fills.hint = Activé, sans lot nommé, le quartier se dresse sur chaque lot de sa taille qu'aucun autre quartier n'a. Désactivé veut dire qu'il se dresse seulement où on le lui dit.
+form.districts.heading.prefab = Construction
+form.districts.base = Préfab
+form.districts.base.hint = Le prefab dont le quartier est construit, comme MyPack.Hub.Guild_Hall, ou un ensemble se terminant par .*. Vide veut dire le sol et les emplacements seuls.
+form.districts.overlays = Préfabs superposés
+form.districts.overlays.hint = Prefabs posés sur la base dans l'ordre, séparés par des virgules : habillage ou décor de saison. Vide veut dire aucun.
+form.districts.floor = Bloc de sol
+form.districts.floor.hint = Le bloc dont le sol du lot est fait. Vide laisse le sol au prefab.
+form.districts.containers = Garder les coffres et contenants
+form.districts.containers.hint = Activé garde les coffres et autres conteneurs des prefabs. Désactivé les retire, puisque chaque copie les reconstruit pleins.
+form.districts.heading.marker = Marqueur de carte
+form.districts.icon = Icône du marqueur
+form.districts.icon.hint = L'image de carte que le marqueur utilise, comme Warp.png, Portal.png, Home.png, Spawn.png ou Campfire.png.
+form.districts.markername = Nom du marqueur (clé de langue)
+form.districts.markername.hint = La clé de langue du nom que le marqueur affiche. Vide veut dire que le marqueur n'a pas de nom.
+form.districts.markeranchor = Emplacement du marqueur
+form.districts.markeranchor.hint = Un des emplacements nommés du quartier où mettre le marqueur. Vide le met au centre du lot.

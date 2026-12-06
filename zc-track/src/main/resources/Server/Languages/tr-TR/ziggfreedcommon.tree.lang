@@ -1,0 +1,265 @@
+# The tree page (com.ziggfreed.common.track.tree): a track's tree of picks, a tab per branch with its rows by the
+# points spent in that branch, and a tab for the saved builds and the respec. The file name is the key PREFIX: an
+# entry here resolves as ziggfreedcommon.tree.<key>.
+
+page.empty = Burada şu an gösterilecek bir ağaç yok.
+action.failed = Bir şeyler ters gitti. Birazdan tekrar dene.
+
+# The header: {0} the player's level on the track; the two figures; {0} what every point spent gives. header.list
+# joins two of those, {0} and {1}. header.xp: {0} the XP still to earn, {1} the next level.
+header.level = Seviye {0, number}
+header.spent = Harcanan puan
+header.left = Harcanacak puan
+header.each = Harcadığın her puan için {0}
+header.list = {0}, {1}
+header.xp = Seviye {1, number} için {0, number} XP
+header.top = En üst seviye
+
+# The two views of a track's page, and the banner's way back when a page names none of its own.
+view.road = Yol
+view.tree = Perk ağacı
+back = Geri
+
+# The Road. A level's point: {0} the XP still to earn; {0} the talent it went to; {0} its branch, {1} its rank, {2} its
+# ranks; a point spent somewhere this page cannot name. A level's reward: {0} the level. What a level opens: {0} the
+# talents. A trainer's pick: {0} the pick, {1} the trainer. A folded decade: {0} its points, {1} how they split, each
+# road.split {0} points in the branch {1}; {0} a reward collected.
+road.point.ahead = Bir perk puanı
+road.to_go = {0, number} XP kaldı
+road.point.waiting = Perk puanı: bekliyor
+road.point.spent = Perk puanı: {0}
+road.point.meta = {0}, derece {1, number} / {2, number}
+road.point.root = Temeller, derece {0, number} / {1, number}
+road.point.used = Perk puanı: harcandı
+road.spend = Harca
+road.unlock = Seviye {0, number} ödülü
+road.collected = Alındı
+road.collect = Al
+road.collect.claims = Alınacaklar sekmende seni bekliyor.
+road.opens = Ağacında açılır: {0}
+road.trainer = Bir eğitmenden öğrenmeye hazır: {0}
+# You are here: when the climb reached its level ({0} the level; {1} the days since; on a date, {1} the month and {2}
+# the day of the month as numbers, ordered as the locale writes a date), counted in the server's days. road.here.meta
+# joins what the row already says ({0}) with that line ({1}).
+road.reached.today = Bugün seviye {0, number} oldun
+road.reached.yesterday = Dün seviye {0, number} oldun
+road.reached.days = {1, number} gün önce seviye {0, number} oldun
+road.reached.on = {1, number}/{2, number} tarihinde seviye {0, number} oldun
+road.reached.long = Bir yıldan uzun süre önce seviye {0, number} oldun
+road.here.meta = {0}. {1}
+road.trainer.at = {0} perkini {1} adlı eğitmenden öğren
+road.trainer.later = Bir eğitmenden: {0}
+road.trainer.learned = Bir eğitmenden öğrenildi: {0}
+road.decade.points = {0, number} {0, plural, other {puan}}: {1}
+road.split = {1} içinde {0, number}
+road.decade.collected = {0} teslim alındı
+
+# The build beside the Road. A branch: {0} its points spent of {1} in all. Its big talents: {0} the ones taken; {0} the
+# next, {1} the points it asks in its branch, {2} its level. Its next row: {0} the points it asks, {1} how many more.
+# Further up the road: {0} the level, {1} what it pays; {1} how many talents open; the last level paying a point.
+build.head = Yapın
+build.branch = {1, number} puanın {0, number} kadarı
+build.big.taken = Alındı: {0}
+build.big.next = {0}: {1, number} puanda ve seviye {2, number}
+build.big.next.points = {0}: {1, number} puanda
+build.row.next = Sonraki sıra {0, number} puanda: {1, number} daha
+build.row.all = Her satır açık
+build.ahead.head = Yolun ilerisi
+build.ahead.unlock = Seviye {0, number}: {1}
+build.ahead.opens = Seviye {0, number}: ağacında {1, number} yeni {1, plural, other {perk açılır}}
+build.ahead.last = Seviye {0, number}: son perk puanın
+build.spend = {0, number} {0, plural, other {puan}} harca
+
+# The Talent tree: a branch's points; a node's tooltip, {0} its name and {1} where it stands; a node switched off on this
+# server; one learned at a trainer.
+column.points = {0, number} {0, plural, other {puan}}
+node.tip = {0}\n{1}
+state.off = Bu sunucuda kapalı
+state.trainer = Eğitmenden öğrenilir
+
+# The panel: Spend, {0} the points a take costs; a pick bought with a price; the caption under the buttons.
+action.spend = {0, number} {0, plural, other {puan}} harca
+action.buy = Satın al
+hint.undo.short = Bu sayfayı kapatana kadar geri alabilirsin.
+
+# The tabs: the picks outside every branch, and the saved builds with the respec.
+tab.root = Temeller
+tab.builds = Yapılar
+
+# A row's heading: {0} its place in the branch. A locked row: {0} the points still to spend, {1} the branch.
+row.open = Sıra {0, number}
+row.locked = {1} içinde {0, number} daha
+
+# A pick's line. Its cost, {0} points a rank or once; a free pick; one side of a choice, {0} its cost line. The state
+# word: {0} the level it opens at.
+node.meta.rank = Her derece için {0, number} {0, plural, other {puan}}
+node.meta.once = {0, number} {0, plural, other {puan}}
+node.meta.free = Bedava
+node.meta.face = {0}, bir seçimin bir yüzü
+state.ready = Hazır
+state.taken = Alındı
+state.level = Seviye {0, number}
+state.closed = Kapalı
+state.locked = Kilitli
+state.points = Puan lazım
+
+# A pick's page. The meta: {0} its branch and {1} its row; a pick outside every branch. {0} ranks taken of {1}.
+detail.meta = {0}, sıra {1, number}
+detail.meta.root = Dalların dışında
+detail.ranks = Derece {0, number} / {1, number}
+block.gives = Ne verir
+block.gives.rank = Her derecenin verdiği
+block.needs = Ne ister
+block.choice = Birini seç
+# What a pick needs: {0} points in the branch {1}; {0} the level; {0} the pick to take first; {0} points, from the
+# track {1} when another track's points pay.
+need.branch = {1} içinde {0, number} {0, plural, other {puan}}
+need.level = Seviye {0, number}
+need.before = Önce {0}
+need.points = Harcanacak {0, number} {0, plural, other {puan}}
+need.points.from = {1} kaynağından {0, number} {0, plural, other {puan}}
+need.other = İstediği başka bir şey
+# Under a talent nobody on this server can take (the server lacks what it needs): its points count toward the rows
+# above it, as if taken, but such talents together never count for more than the points the player has earned.
+need.counts_above = Burada kimse alamaz, bu yüzden puanları üstündeki sıralara sayılır, ama kazandığın puanlardan fazlasına asla sayılmaz
+need.free = Bedava alınır
+tag.taken = Alındı
+tag.this = Bu
+action.take = Al
+# A take that charges a price, after its first press: a second press pays.
+take.confirm = Ödemek için tekrar bas
+action.undo = Sonuncuyu geri al
+hint.undo = Sonuncuyu geri al, burada ya da başka yerde yaptığın en yeni seçimi geri alır. Bu sayfayı kapatınca biter.
+# Why a pick in a row its branch has not opened yet cannot be taken: {0} the branch and {1} the points still to spend
+# there. Every other reason a pick, a respec or a swap is refused is the track module's (ziggfreedcommon.track.lang).
+# refused.row.earned: the same row in a branch whose talents nobody here can take count as the player earns points, so
+# earning that many more opens it with nothing spent ({0} the branch, unused in English).
+refused.row = Bu sırayı açmak için {0} içinde {1, number} {1, plural, other {puan}} daha harca.
+refused.row.earned = Bu sırayı açmak için {1, number} {1, plural, other {puan}} daha kazan.
+
+# What a press did, as a toast: {0} the pick.
+toast.taken = {0} aldın.
+toast.undone = {0} seçimini geri aldın.
+# A batch made in one go (a starter build, remembered picks spent again) undone whole: {0} how many picks came back,
+# {1} the track.
+toast.undone.batch = {1} üzerinde tek seferde yaptığın son {0, number} {0, plural, other {seçimi}} geri aldın.
+toast.undo.none = Geri alınacak bir şey kalmadı.
+toast.undo.needed = {0} henüz geri alınamaz: ondan sonra yaptığın bir seçim hâlâ ona ihtiyaç duyuyor. Önce onu geri al.
+# A batch made in one go that cannot be undone yet: {0} how many picks it holds, {1} the track.
+toast.undo.needed.batch = {1} üzerinde tek seferde yaptığın {0, number} {0, plural, other {seçim}} henüz geri alınamaz: sonraki bir seçim hâlâ {0, plural, other {onlara}} ihtiyaç duyuyor. Önce onu geri al.
+
+# The saved builds: {0} the build's number; {0} how many picks it holds. In the toasts {0} is the build's number and
+# {1} how many picks it saved or put back.
+section.builds = Kayıtlı yapılar
+build.title = Yapı {0, number}
+build.meta = {0, number} {0, plural, other {seçim}} kayıtlı
+build.meta.empty = Kayıtlı bir şey yok
+build.state.active = Kullanımda
+build.lead = Kayıtlı bir yapı seçimlerini tutar, böylece tek seferde onlara geri dönebilirsin. Bir geçiş sahip olduğun seçimleri siler ve yapının seçimlerini senin yaptığın sırayla yeniden alır.
+build.block.price = Değişimin bedeli
+build.price.free = Bedava
+build.action.swap = Bu yapıyı kullan
+build.action.save = Buraya kaydet
+build.confirm.swap = Değiştirmek için tekrar bas
+build.confirm.save = Üzerine yazmak için tekrar bas
+build.confirm.reset = Geri koymak için tekrar bas
+build.hint.changed = Tekrar kullanmak bedava ve onu kaydettiğin hâle döndürür: sonradan yaptığın seçimler silinir.
+build.hint.as_saved = Bu yapı tam kaydettiğin gibi kullanımda.
+build.toast.saved = Yapı {0, number} olarak kaydedildi: {1, number} {1, plural, other {seçim}}.
+build.toast.swapped = Yapı {0, number} kullanımda: {1, number} {1, plural, other {seçim}} geri geldi.
+build.toast.in_use = Bu yapı zaten kullanımda, tam kaydettiğin gibi.
+build.toast.unsaved = Seçimlerin hiçbir kayıtlı yapıda yok, bu yüzden bir geçiş onları kaybettirir. Önce onları bir yapı olarak kaydet.
+
+# The respec: {0} how many picks it would clear. What a respec did is the track module's (respec.done, respec.nothing).
+section.respec = Baştan başla
+respec.title = Sıfırla
+respec.meta = Silinecek {0, number} {0, plural, other {seçim}}
+respec.meta.none = Temizlenecek bir şey yok
+respec.lead = Burada yaptığın her seçimi siler ve bedeli olan her puanı geri verir. Bir eğitmenin sana öğrettiği kalır.
+respec.block.price = Bedeli
+respec.action = Sıfırla
+respec.confirm = Sıfırlamak için tekrar bas
+# The respec's tooltip on a track's page when it charges: {0} what it costs.
+respec.tip.price = Burada yaptığın her seçimi siler ve bedeli olan her puanı geri verir. Bir eğitmenin sana öğrettiği kalır. Bedeli {0}.
+
+# What a pick gives. A stat raised or lowered reads on the stat's own item-tooltip row
+# (client.itemTooltip.stats.<StatId>, such as "Fire Resistance: {value}%"), its {value} the signed amount below
+# ({0} the amount, or the percent of the stat's base for a .percent one); a stat no tooltip row names reads as
+# grant.stat.row ({0} the stat, {1} the signed amount); a kind of grant that names itself here as
+# grant.kind.<kind>; any other kind.
+grant.amount.more = +{0, number}
+grant.amount.less = -{0, number}
+grant.amount.more.percent = +{0, number}%
+grant.amount.less.percent = -{0, number}%
+grant.stat.row = {0}: {1}
+grant.act = {0} {1}
+grant.other = Kendi türünden bir bonus
+
+# The Claims tab's waiting row for a track with a tree: the button that opens it.
+claims.open = Ağacı aç
+
+# The tools over the board: the saved builds, Compare, the plan, and the picks a prestige put aside.
+tree.build = Yapı {0, number}
+tree.build.in_use = Yapı {0, number}: kullanımda
+tree.compare = Karşılaştır
+tree.plan = Plan
+tree.plan.count = Planın: {0, number} {0, plural, other {puan}}
+tree.plan.count.over = {0, number} {0, plural, other {puan}} planlandı, harcanacak {1, number}
+tree.plan.spend = Planımı harca ({0, number})
+tree.plan.empty = Perkleri sırayla planına eklemek için üzerlerine bas.
+tree.remembered = Eski seçimlerini geri al ({0, number})
+plan.add = Planıma ekle
+plan.remove = Planımdan çıkar
+plan.places = {0, number},{1, number}
+plan.places.more = {0, number}+
+toast.plan.full = {0} perkinin her derecesi zaten alındı ya da planlandı.
+toast.plan.cannot = {0} planına giremez.
+toast.plan.spent = Planından {0, number} {0, plural, other {perk}} aldın.
+toast.plan.none = Planındaki hiçbir şey şu an alınamaz.
+toast.plan.passed = Planın şu an alınamayanları atladı: {0}.
+toast.plan.spent.passed = Planından {0, number} {0, plural, other {perk}} aldın. Şu an alınamayanları atladı: {1}.
+toast.respent = Eski {0, number} {0, plural, other {seçimini}} geri aldın.
+toast.respent.none = Eski seçimlerinden hiçbiri henüz geri gelemez.
+
+# The panel's numbers: what a talent gives now and at its next rank.
+panel.now = Şimdi
+panel.next = Sonraki derece
+panel.top = En üst derecesinde
+panel.nothing = Henüz yok
+panel.numbers = Sayıları göster
+panel.words = Sayıları gizle
+action.choose = Seç
+
+# The Choose screen: one choice of the tree, face beside face.
+choose.headline = Birini seç
+choose.tagline = {0}: {1}, sıra {2, number}
+choose.tagline.root = {0}: dalların dışında
+choose.lead = Seçmek {0, number} {0, plural, other {puan}} harcar. Bu sayfayı kapatana kadar geri alabilirsin, ya da sonra bir sıfırlamayla değiştirebilirsin.
+choose.good = İyi olduğu yer
+choose.go = Seç
+choose.back = Ağaca dön
+choose.tip = {0} seç: {2} içinde {1, number} {1, plural, other {puan}} harca.
+choose.tip.root = {0} seç: {1, number} {1, plural, other {puan}} harca.
+choose.week.numbers = {0}\n{1}
+choose.gone = Bu seçim zaten yapıldı. Görmek için ağaca dön.
+
+# Compare: the build in use beside a saved build.
+compare.headline = Yapıları karşılaştır
+compare.left = Şu an kullanımda
+compare.left.changed = Yapı {0, number}, kaydettiğinden beri değişti
+compare.left.saved = Yapı {0, number}, kaydettiğin gibi
+compare.left.unsaved = Hiçbir yapıda kayıtlı değil
+compare.right.meta = Kaydettiğin gibi
+compare.col.right = Yapı {0, number}
+compare.changes = Neler değişir
+compare.none = İki yapı da aynısını verir.
+compare.same = İkisi de puanlarından {0} verir.
+compare.figure = {0} {1}
+compare.only.left = Yalnızca kullanımdakinde
+compare.only.right = Yalnızca yapı {0, number} içinde
+compare.warn.changed = Kullanımdaki seçimlerin, yapı {0, number} kaydettiğinden beri değişti. Şimdi yapı {1, number} kullanmak, önce kaydetmezsen onları kaydettiğin gibi geri koyar.
+compare.warn.unsaved = Kullanımdaki seçimlerin hiçbir yapıda kayıtlı değil. Yapı {0, number} kullanmak, önce kaydetmezsen onları kalıcı olarak siler.
+compare.use = Yapı {0, number} kullan
+compare.save_first = Önce yapı {0, number} içine kaydet
+compare.save_here = Kullanımdakini yapı {0, number} olarak kaydet
+compare.save.confirm = Yapı {0, number} değiştirmek için tekrar bas.

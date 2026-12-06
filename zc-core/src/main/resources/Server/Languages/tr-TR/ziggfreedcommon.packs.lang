@@ -1,0 +1,16 @@
+# Companion pack floors: what a server operator reads on joining when a pack is older than a mod works with,
+# and the owner menu's Pack Floors screen.
+# The file name is the key PREFIX: an entry here resolves as ziggfreedcommon.packs.<key>.
+# {0} is the pack's name, {1} the version installed, {2} the oldest version the mods work with (or, in
+# left_out_with, the pack it needs).
+
+floor.left_out = {0} {1}, bu sunucunun modlarının çalıştığı en eski sürüm olan {2} sürümünden eski, bu yüzden içeriğinin hiçbiri burada çalışmaz. {0} {2} ya da daha yenisini kur.
+floor.left_out_with = {0} {1}, bu sunucunun modları için fazla eski olan {2} gerektirir, bu yüzden içeriğinin hiçbiri burada da çalışmaz.
+floor.switched_off = {0} {1}, bu sunucunun modlarının çalıştığı en eski sürüm olan {2} sürümünden eski, ama tabanı Paket Tabanları ekranında kapalı, bu yüzden eski içeriği burada çalışır. {0} {2} ya da daha yenisini kur.
+floor.cannot = {0} {1}, bu sunucunun modlarının çalıştığı en eski sürüm olan {2} sürümünden eski ve içeriği dışarıda bırakılamaz, bu yüzden burada çalışır. {0} {2} ya da daha yenisini kur.
+
+form.floors.title = Paket Tabanları
+form.floors.desc = Kullanan modlardan eski olan eşlik paketleri ve içeriklerinin dışarıda kalıp kalmayacağı.
+form.floors.note = Tabanından eski bir paket içeriğinin hiçbirini yüklemez ve oyuncularının içine kaydettiği hiçbir şeye dokunulmaz: paket güncellenince hepsi geri gelir. Buradaki bir değişiklik sunucu bir sonraki başladığında geçerli olur.
+form.floors.leave_out = Eski bir kopyayı dışarıda bırak
+form.floors.leave_out.hint = Açık olunca bu paketin tabanından eski bir kopyası hiçbir şey yüklemez. Kapalı olunca eski içeriği eskisi gibi çalışır; görevleri, dükkanları ve ödülleri bu sürüme eski puanları ve fiyatları ödeyebilir ve oyunculara artık doğru olmayan şeyler söyleyebilir.

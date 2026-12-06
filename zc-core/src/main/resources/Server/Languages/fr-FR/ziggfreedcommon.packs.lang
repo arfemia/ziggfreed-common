@@ -1,0 +1,16 @@
+# Companion pack floors: what a server operator reads on joining when a pack is older than a mod works with,
+# and the owner menu's Pack Floors screen.
+# The file name is the key PREFIX: an entry here resolves as ziggfreedcommon.packs.<key>.
+# {0} is the pack's name, {1} the version installed, {2} the oldest version the mods work with (or, in
+# left_out_with, the pack it needs).
+
+floor.left_out = {0} {1} est plus ancien que {2}, la plus ancienne version avec laquelle les mods de ce serveur fonctionnent, donc aucun de ses contenus ne tourne ici. Installez {0} {2} ou plus récent.
+floor.left_out_with = {0} {1} a besoin de {2}, trop ancien pour les mods de ce serveur, donc aucun de ses contenus ne tourne ici non plus.
+floor.switched_off = {0} {1} est plus ancien que {2}, la plus ancienne version avec laquelle les mods de ce serveur fonctionnent, mais son seuil est désactivé sur l'écran Seuils des packs, donc son ancien contenu tourne ici. Installez {0} {2} ou plus récent.
+floor.cannot = {0} {1} est plus ancien que {2}, la plus ancienne version avec laquelle les mods de ce serveur fonctionnent, et son contenu ne peut pas être écarté, donc il tourne ici. Installez {0} {2} ou plus récent.
+
+form.floors.title = Seuils des packs
+form.floors.desc = Les packs compagnons plus anciens que les mods qui les utilisent, et si leur contenu reste écarté.
+form.floors.note = Un pack plus ancien que son seuil ne charge aucun de ses contenus, et rien de ce que vos joueurs y ont enregistré n'est touché : tout revient une fois le pack mis à jour. Un changement ici prend effet au prochain démarrage du serveur.
+form.floors.leave_out = Écarter une copie plus ancienne
+form.floors.leave_out.hint = Activé, une copie de ce pack plus ancienne que son seuil ne charge rien. Désactivé, son ancien contenu tourne comme avant, et ses quêtes, boutiques et récompenses peuvent verser d'anciens points et prix dans cette version et dire aux joueurs des choses qui ne sont plus vraies.

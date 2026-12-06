@@ -17,6 +17,13 @@ shop.empty.closed = Bu dükkan kapalı.
 shop.empty.nothing = Şu anda burada satılık bir şey yok.
 shop.empty.filtered = Bu filtrelere uyan ürün yok.
 shop.offer.untitled = İsimsiz teklif
+shop.locked.head = Kilitli
+shop.count.locked = {0, number} kilitli
+shop.filter.buyable = Şimdi alınabilir
+shop.filter.locked = Kilitli
+shop.empty.locked_below = Şu an satın alınacak bir şey yok. Aşağıdaki kilitlilere bak.
+shop.badge.also_needs = Ve {0, number} tane daha
+shop.filter.tag = Yalnız {0}
 
 # Bir malın kutusu: bedeli olmayan teklifin fiyat satırı ve kutuya sığmayacak kadar çok parçalı fiyatın
 # satırı (ilk parçanın miktarı, sonra tam fiyatta kaç parça daha olduğu).

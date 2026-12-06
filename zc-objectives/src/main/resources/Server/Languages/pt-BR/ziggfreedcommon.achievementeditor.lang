@@ -1,0 +1,158 @@
+# The achievement editor (zc-objectives objectives/authoring/): the Achievement Tool's wizard, also opened from the
+# progression admin page and /zigauthor open Achievement.
+# The file name is the key PREFIX: an entry here resolves as ziggfreedcommon.achievementeditor.<key>.
+# The criterion and reward pages share the quest editor's key names, so steps.slot and its neighbours are criteria here.
+
+title = Editor de Conquistas
+
+# The pages, in order.
+page.achievement = Conquista
+page.listing = Categoria e pontos
+page.criteria = Critérios
+page.targets = Detalhes do critério
+page.title = Título
+page.rewards = Recompensas
+page.params = Detalhes da recompensa
+
+# Achievement
+field.edit = Abrir uma feita aqui
+hint.edit = Escolha uma conquista feita neste servidor para mudá-la. Deixe as duas listas vazias para fazer uma nova.
+field.edit_shipped = Abrir uma que um pacote traz
+hint.edit_shipped = Salvar uma destas cria a cópia própria deste servidor, que substitui a do pacote.
+note.achievement = Dê um nome à conquista e diga para que serve. Os jogadores leem estas palavras, e o nome também forma o id da conquista, que nunca muda depois do primeiro salvamento.
+field.title = Nome
+field.flavor = Descrição
+hint.flavor = O que os jogadores leem sob o nome. Você pode deixar vazio.
+
+# Category and points
+note.listing = Escolha onde ela aparece no livro, ou crie uma nova categoria para ela.
+field.category = Categoria
+hint.category = Escolha uma que exista, ou crie uma nova abaixo.
+header.new_category = Uma nova categoria
+field.new_category = Criar uma nova categoria
+field.category_name = Seu nome
+hint.category_name = O que os jogadores veem na aba da categoria.
+header.worth = Grupo e pontos
+field.subcategory = Grupo dentro da categoria
+hint.subcategory = Uma palavra para agrupá-la com outras na sua categoria. Você pode deixar vazio.
+field.points = Pontos
+hint.points = O que ela soma aos pontos de conquista de um jogador.
+note.enabled = Desligue para impedir que os jogadores a ganhem. Quem já a ganhou fica com ela.
+field.enabled = Em circulação
+
+# Criteria
+note.steps = Escolha o que cada critério pede e quantos. Os jogadores precisam de todos. Deixe um vazio para pulá-lo. Você escolhe o alvo de cada um na próxima página.
+# {0} is the criterion's number.
+steps.slot = Critério {0, number}
+field.step_kind = O que conta
+field.step_amount = Quantos
+
+# Criterion details. In targets.slot, {1} is the criterion's kind.
+note.targets = Escolha o que cada critério conta. Um nome como Skeleton conta todo tipo de esqueleto. Combinar decide como o nome é comparado, e a linha é o que os jogadores leem sobre ele.
+targets.slot = Critério {0, number}: {1}
+field.target = Alvo do critério {0, number}
+hint.target = Deixe vazio para contar qualquer coisa.
+hint.target_place = Escolha quem ou onde este critério nomeia.
+hint.target_spot = Escolha um bloco no mundo para marcar o local.
+field.match = Correspondência
+field.line = Linha que os jogadores leem
+note.targets_none = Adicione um critério na última página primeiro.
+
+# Title
+note.title = Um título chega no momento em que um jogador ganha a conquista. Escolha um que exista, crie um novo, ou deixe os dois vazios para nenhum.
+field.title_pick = Um título que já existe
+hint.title_pick = Deixe vazio para criar um novo abaixo, ou para nenhum título.
+header.new_title = Um novo título
+field.new_title = Criar um novo título
+field.title_name = Seu nome
+hint.title_name = Como o Pedreiro. Os jogadores podem mostrá-lo ao lado do nome.
+field.title_flavor = Como é conquistado
+hint.title_flavor = O que a lista de títulos diz sobre ele. Você pode deixar vazio.
+field.title_place = Onde fica
+hint.title_place = AFTER lê Alex o Pedreiro, COMMA lê Alex, o Pedreiro, e BEFORE lê o Pedreiro Alex.
+
+# Rewards
+note.rewards = Escolha até três recompensas. Os jogadores recebem toda recompensa no seu livro. Você preenche cada recompensa na próxima página.
+rewards.slot = Recompensa {0, number}
+field.reward_kind = Recompensa
+
+# Reward details. In params.slot, {1} is the reward's kind; in field.param, {0} is the setting's name.
+params.slot = Recompensa {0, number}: {1}
+field.param = {0}
+field.param_required = {0} (necessário)
+field.params_free = Configurações
+hint.params_free = Esta recompensa não lista configurações, então escreva-as como Nome=Valor, separadas por vírgulas.
+note.params_none = Esta recompensa não tem nada a preencher.
+note.params_empty = Escolha uma recompensa na última página primeiro.
+
+# Putting a pack's achievement back, shown only on this server's copy of one.
+header.restore = A versão do pacote
+note.restore = A cópia deste servidor substitui uma conquista que um pacote traz. Ligue isto e salve para remover a cópia e usar a versão do pacote de novo. Os jogadores ficam com o que ganharam.
+field.restore = Restaurar a versão do pacote
+
+# Opening a saved achievement. {0} is the achievement's id.
+load.missing = Não existe mais aqui uma conquista chamada {0}.
+load.unreadable = Não foi possível ler {0}, então ela não foi aberta. O log do servidor diz o motivo.
+load.inherits = {0} é feita sobre outra conquista, então abra-a no Editor de Assets.
+load.yearly = {0} volta todo ano, então abra-a no Editor de Assets.
+load.capstone = {0} é ganha ganhando outras conquistas, então abra-a no Editor de Assets.
+load.stencil = {0} é gerada uma vez para cada habilidade, então abra-a no Editor de Assets.
+load.nested = {0} toma parte do seu id da sua pasta, então abra-a no Editor de Assets.
+
+# The preview.
+preview.untitled = Uma nova conquista
+preview.new = Ela ganha o seu id a partir do nome quando você salva.
+preview.editing = Editando {0}.
+preview.saved_as = Salva como {0}.
+preview.shipped = Um pacote traz esta conquista. Salvar cria a cópia própria deste servidor, que a substitui e para de seguir as atualizações do pacote.
+preview.server_copy = Esta é a cópia própria deste servidor de uma conquista que um pacote traz.
+preview.restore = Salvar remove esta cópia e devolve a versão do pacote.
+preview.category = Em {0}.
+preview.category_new = Em {0}, uma nova categoria.
+preview.category_new_unnamed = Em uma nova categoria, quando você der um nome.
+preview.no_category = Ainda sem categoria.
+preview.subcategory = Agrupada em {0}.
+preview.points = Vale {0, number} {0, plural, one {ponto} other {pontos}}.
+preview.out = Fora de circulação: ninguém pode ganhá-la, e quem a ganhou fica com ela.
+preview.all = Os jogadores precisam de todos estes:
+# {0} is the criterion's number, {1} its kind, {2} its target, {3} how many.
+preview.step = Critério {0, number}: {1} {2} ({3, number})
+preview.step_any = Critério {0, number}: {1}, qualquer um ({2, number})
+preview.no_steps = Ainda sem critérios.
+# {0} is the title's name.
+preview.title_new = Título: {0}, um novo título.
+preview.title_new_unnamed = Um novo título, quando você der um nome.
+preview.place_after = Aparece depois do nome do jogador, como Alex {0}.
+preview.place_comma = Aparece depois do nome do jogador e de uma vírgula, como Alex, {0}.
+preview.place_before = Aparece antes do nome do jogador, como {0} Alex.
+preview.title = Título: {0}.
+preview.no_title = Sem título.
+preview.title_lands = O título chega no momento em que é ganho.
+# {0} is the reward's number, {1} its kind, {2} its settings.
+preview.reward = Recompensa {0, number}: {1} ({2})
+preview.reward_bare = Recompensa {0, number}: {1}
+preview.no_rewards = Ainda sem recompensas.
+preview.claim = As recompensas são recebidas no livro.
+preview.earned_rewards = Os jogadores que já a ganharam podem receber qualquer recompensa que você adicionar.
+preview.earned_title = Se você mudar o título, os jogadores que já a ganharam recebem o novo quando entrarem de novo.
+preview.earned_kind = Se você mudar o que um critério conta, ele recomeça para os jogadores que ainda estão nele.
+# {0} is a reward's kind and {1} what it pays; in param_doc, {0} is a setting and {1} what it means.
+preview.kind_doc = {0}: {1}
+preview.param_doc = {0}: {1}
+
+# Why Next or Save refused.
+check.title = Dê um nome à conquista.
+check.backslash = As palavras não podem ter uma barra invertida.
+check.category = Escolha uma categoria, ou crie uma nova.
+check.category_name = Dê um nome à nova categoria.
+check.points = Pontos precisa ser um número inteiro.
+check.amount = O critério {0, number} precisa de uma contagem de 1 ou mais.
+check.steps = Adicione pelo menos um critério.
+check.target_spot = O critério {0, number} precisa de um local. Escolha um bloco no mundo.
+check.target_place = O critério {0, number} precisa de um alvo.
+check.title_both = Escolha um título que exista ou crie um novo, não os dois.
+check.title_name = Dê um nome ao novo título.
+check.title_words = As palavras do título não podem ter uma barra invertida nem chaves.
+check.params_free = As configurações da recompensa {0, number} precisam ser lidas como Nome=Valor, separadas por vírgulas.
+check.param_required = A recompensa {0, number} precisa de {1}.
+check.param_number = O {1} da recompensa {0, number} precisa ser um número.

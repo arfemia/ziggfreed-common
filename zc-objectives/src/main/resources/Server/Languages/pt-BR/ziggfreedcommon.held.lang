@@ -1,0 +1,5 @@
+form.title = Desbloqueios por Posse
+form.desc = Receitas, adornos e títulos que os jogadores mantêm enquanto têm um talento, uma missão ou a lição de um treinador.
+form.note = Um jogador mantém o que isto concede enquanto cumpre o que isto pede, e perde quando deixa de cumprir, a menos que outra coisa aqui também o conceda.
+form.on = Em uso
+form.on.hint = Desligado: ninguém mantém o que isto concede por meio dele, e quem o mantinha só por isso o perde.

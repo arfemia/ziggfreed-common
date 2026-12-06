@@ -1,0 +1,5 @@
+form.title = Déblocages en main
+form.desc = Les recettes, les atours et les titres que les joueurs gardent tant qu'ils conservent un talent, une quête ou la leçon d'un entraîneur.
+form.note = Un joueur garde ce que cela donne tant qu'il remplit ce que cela demande, et le perd quand ce n'est plus le cas, sauf si autre chose ici le donne aussi.
+form.on = En service
+form.on.hint = Désactivé : personne ne garde ce que cela donne par ce biais, et un joueur qui ne le gardait que par là le perd.

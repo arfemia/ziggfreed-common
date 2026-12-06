@@ -1,0 +1,5 @@
+form.title = Gehaltene Freischaltungen
+form.desc = Rezepte, Verzierungen und Titel, die Spieler besitzen, solange sie ein Talent, eine Quest oder die Lektion eines Trainers behalten.
+form.note = Ein Spieler besitzt, was das hier gibt, solange er erfüllt, was es verlangt, und verliert es, wenn das nicht mehr gilt, außer etwas anderes hier gibt es ebenfalls.
+form.on = In Benutzung
+form.on.hint = Aus: Niemand besitzt, was das hier gibt, und wer es nur dadurch besaß, verliert es.

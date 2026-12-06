@@ -1,0 +1,180 @@
+# What a boost says. The file name is the key PREFIX: an entry here resolves as ziggfreedcommon.boost.<key>.
+
+# What a boost is called when its file names no title of its own.
+name.personal = Boost
+name.server = Szerverboost
+
+# What a boost lifts, when it names one track or category: that name. {0} the first one it names.
+target.all = minden
+target.none = semmi
+target.more = {0} és még több
+
+# A length of time. {0} the hours, minutes or seconds, {1} the minutes or seconds after it.
+time.hours = {0, number}ó {1, number}p
+time.hours_only = {0, number}ó
+time.minutes = {0, number}p {1, number}s
+time.minutes_only = {0, number}p
+time.seconds = {0, number}s
+
+# A boost starting. {0} the boost, {1} its percent, {2} what it lifts, {3} how long it runs.
+started.personal = {0} elindult: +{1, number}% {2}, {3} ideig.
+started.server = {0} elindult mindenkinek: +{1, number}% {2}, {3} ideig.
+
+# A Boost reward in a reward list. {0} its percent, {1} what it lifts, {2} how long it runs.
+reward.line = +{0, number}% {1}, {2} ideig
+
+# Why a boost did not start. {0} the boost; in refused.cooldown {1} how long is left; in the two full lines {0}
+# the most that may run at once.
+refused.unknown = Az a boost nincs ezen a szerveren.
+refused.standing = A(z) {0} mindig be van kapcsolva, ezért nincs mit elindítani.
+refused.untimed = A(z) {0} nem időtartamú, ezért nem indítható el.
+refused.season = A(z) {0} most nem fut.
+refused.locked = Még nem teljesíted, amit a(z) {0} kér.
+refused.not_live = A boostjaid most nem voltak olvashatók. Próbáld újra egy pillanat múlva.
+refused.cooldown = A(z) {0} {1} múlva indítható újra.
+refused.stack = A(z) {0} már annyiszor fut, ahányszor csak tud.
+refused.personal_full = Már {0, number} {0, plural, other {boost}} fut nálad, ennyi lehet egyszerre.
+refused.server_full = A szerveren már {0, number} {0, plural, other {boost}} fut, ennyi lehet egyszerre.
+refused.needs_player = A(z) {0} egy játékost emel, ezért játékosnak kell elindítania.
+
+# A boost token's tooltip, when the token carries its own numbers. {0} what it starts, as a reward reads.
+token.description = Használd a(z) {0} elindításához.
+
+# The library's boost token item (Zig_Boost_Token), before a token's own tooltip line says what it starts.
+item.name = Boost token
+item.description = Tartsd nyomva a jobb gombot a használatához, és indítsd el a boostot, amit hordoz.
+
+# A boost reward that could not start yet. {0} the boost.
+waits = A(z) {0} még nem tudott elindulni, ezért az Átvételeidben vár.
+
+# A Claim's title. {0} the boost.
+claim.waiting = {0}
+claim.reward = {0}
+
+# /zigboost, the admin family. The command.desc.* keys are what the engine's own help resolves a command or an
+# argument's description from.
+command.desc.family = Indíts boostokat játékosoknak, adj boost tokeneket, vagy indíts saját boostot.
+command.desc.start = Indíts egy boostot egy játékosnak, ahogy egy boost tárgy tenné.
+command.desc.arg.player = A játékos, akinek online kell lennie. Alapértelmezés: te.
+command.desc.arg.boost = A boost, az azonosítójával.
+command.desc.arg.percent = Mennyivel emel, százalékban, a boost saját értéke helyett.
+command.desc.arg.seconds = Meddig fut, másodpercben, a boost saját értéke helyett.
+command.desc.arg.track = Az egyetlen pálya, amit emel, azok közül, amiket a boost emel. Hagyd ki mindegyikhez.
+command.player.needed = Adj meg egy játékost a --player=<név> móddal.
+command.player.offline = Az a játékos most nincs világban. Próbáld újra egy pillanat múlva.
+command.boost.needed = Adj meg egy boostot a --boost=<azonosító> móddal.
+# In command.start.done {0} is the boost and {1} the player; in command.start.refused {0} is the player.
+command.start.done = A(z) {0} elindult neki: {1}.
+command.start.refused = Nem sikerült elindítani azt a boostot neki: {0}.
+command.desc.give = Adj egy játékosnak boost tokeneket, amik használatkor elindítanak egy boostot.
+command.desc.arg.quantity = Hány token, legfeljebb egy teli köteg. Alapértelmezés: 1.
+# In command.give.done {0} is how many, {1} the boost and {2} the player.
+command.give.done = {0, number} {0, plural, other {token}} a(z) {1} boosthoz átadva neki: {2}.
+command.give.unknown = Az a boost nincs ezen a szerveren, vagy magától fut, ezért egy token sem indíthatja el.
+command.give.refused = Nem sikerült átadni a tokeneket neki: {0}. Lehet, hogy tele a táskája, és semmi sem esett a lába elé.
+command.desc.own = Indíts egy boostot, amit magad is elindíthatsz, vagy listázd őket.
+command.desc.arg.own = A boost, az azonosítójával. Hagyd ki, hogy listázd a boostokat, amiket elindíthatsz.
+command.own.needs_player = Csak játékos indíthat saját boostot.
+command.own.none = Most nincs boost, amit magad elindíthatnál.
+command.own.list = Boostok, amiket elindíthatsz a /zigboost own --boost=<azonosító> paranccsal:
+# In command.own.line {0} is the boost and {1} its id; in command.own.line_wait {2} is how long is left.
+command.own.line = {0} ({1})
+command.own.line_wait = {0} ({1}), újra kész: {2} múlva
+command.own.refused = Az a boost nem indult el.
+# The boost settings screen on the owner menu (OwnerForms/Boost_Settings.json), which edits boost-settings.json.
+form.settings.title = Boost beállításai
+form.settings.desc = Hogyan adódnak össze a boostok, hányat lehet egyszerre futtatni, és mikor fut az indítóparancsod.
+form.settings.heading.stacking = Összeadódás
+form.settings.cap = Korlát, százalékban
+form.settings.cap.hint = A legtöbb, amennyire egy pálya minden boostja összeadódhat. A nulla kikapcsol minden boostot. Egy mod saját bónusza nem számít bele.
+form.settings.highest = Csak a legerősebb
+form.settings.highest.hint = Bekapcsolva egy pályán csak a legerősebb szerverboostot és a legerősebb személyes boostot számolja, összeadva.
+form.settings.heading.limits = Hány futhat egyszerre
+form.settings.personal = Személyes boostok
+form.settings.personal.hint = Hány boost futhat egyszerre egy játékosnál. A nulla azt jelenti, hogy senki sem indíthat egyet sem.
+form.settings.server = Szerverboostok
+form.settings.server.hint = Hány szerverboost futhat egyszerre. A nulla azt jelenti, hogy senki sem indíthat egyet sem.
+form.settings.heading.start = Amikor egy boost elindul
+form.settings.start.note = Egy saját szerverparancs, ami konzolként fut, valahányszor bármely mod boostja elindul: egy közlemény, egy webhook, egy jutalom. Magát a parancsot csak a szerver operátora látja és módosítja ezen a képernyőn; a boost-settings.json fájlban él, a Default, OnStart, Command alatt.
+form.settings.start.on = Parancs futtatása
+form.settings.start.on.hint = Bekapcsolva a boost-settings.json parancsát futtatja minden boost indulásakor.
+form.settings.start.personal = Személyes boostoknál
+form.settings.start.personal.hint = Futtasd, amikor egy játékos saját boostja elindul.
+form.settings.start.server = Szerverboostoknál
+form.settings.start.server.hint = Futtasd, amikor egy szerverboost elindul.
+form.settings.start.replaces = Lecseréli a közleményt
+form.settings.start.replaces.hint = Bekapcsolva a szerverboost indulásakor elmarad a szokásos sor mindenkinek, egy parancs javára, ami helyette közli.
+# The boost templates screen on the owner menu (OwnerForms/Boost_Templates.json), which edits boosts.json one boost
+# at a time, and the owner menu's Award Boost screen. In give.done {0} is the boost and {1} the player; in
+# give.received and give.server_done {0} is the boost; in give.player_offline and give.failed {0} is the player; in
+# give.own.personal and give.own.server {0} is what the boost gives on its own, as a reward reads; in
+# give.bad_percent and give.bad_minutes {0} is the most it can be.
+form.templates.title = Boostsablonok
+form.templates.desc = A boostok, amiket a játékosok maguk kapcsolhatnak be
+form.templates.enabled = Bekapcsolva
+form.templates.enabled.hint = Be van kapcsolva, hacsak ki nem kapcsolod. Kikapcsolva elveszi a boostot: senki sem indíthatja el, és a már futó leáll.
+form.templates.heading.gives = Mit ad
+form.templates.percent = Százalékkal több
+form.templates.percent.hint = Mennyivel többet hoz minden nyereség azon, amit emel, amíg fut. Az 50 másfélszeres, a 100 kétszeres.
+form.templates.seconds = Hossz, másodpercben
+form.templates.seconds.hint = Meddig fut az indítás után. Az 1800 fél óra.
+form.templates.heading.stack = Újraindítás
+form.templates.cooldown = Várakozás, másodpercben
+form.templates.cooldown.hint = Mennyit vár a játékos az indítása után, mielőtt újra elindíthatja. A nulla azt jelenti, hogy nincs várakozás.
+form.templates.max = Egyszerre futó
+form.templates.max.hint = Hányat futtathat belőle egyszerre egy játékos, vagy a szerver, ha szerverboost. A nulla nem állít saját korlátot.
+form.standing.title = Hírnévboostok
+form.standing.desc = A boostok, amik minden játékost mindig emelnek
+form.standing.enabled = Bekapcsolva
+form.standing.enabled.hint = Be van kapcsolva, hacsak ki nem kapcsolod. Kikapcsolva elveszi a boostot, amíg újra be nem kapcsolod.
+form.standing.percent = Százalékkal több
+form.standing.percent.hint = Mennyivel többet hoz minden nyereség azon, amit emel, minden játékosnak, mindig. Az 50 másfélszeres, a 100 kétszeres.
+give.title = Boost adása
+give.tile.line = Adj egy boostot egy játékosnak, vagy indíts egyet az egész szervernek.
+give.line = Válassz egy boostot, majd add át egy játékosnak, vagy indítsd el mindenkinek.
+give.none = Ezen a szerveren nincs átadható boost.
+give.heading.boost = A boost
+give.boost = Boost
+give.track = Mit emel
+give.track.all = Mindent, amit emel
+give.percent = Százalékkal több
+give.minutes = Hossz, percben
+give.own.blank = A boost saját értéke
+give.own.personal = Üresen hagyva ezt adja: {0}, egy játékosnak.
+give.own.server = Üresen hagyva ezt adja: {0}, a szerver mindenkijének.
+give.heading.player = Add egy játékosnak
+give.player.note = Az Átvételeikben vár, és akkor indul, amikor átveszik.
+give.player = Játékos neve
+give.give = Adás
+give.heading.server = Indítsd el mindenkinek
+give.server.note = Most elindítja a szerver minden játékosának.
+give.server = Indítás mindenkinek
+give.back = Vissza
+give.unknown = Az a boost már nincs ezen a szerveren.
+give.bad_percent = A százaléknak 0-nál nagyobb és legfeljebb {0, number} számnak kell lennie.
+give.bad_minutes = A hossznak egész számú percnek kell lennie, 1 és {0, number} között.
+give.bad_track = Az a boost nem emeli, amit választottál.
+give.player_needed = Írd be annak a játékosnak a nevét, akinek átadod.
+give.player_offline = Nincs online {0} nevű játékos.
+give.failed = Nem sikerült átadni a boostot neki: {0}. Próbáld újra egy pillanat múlva.
+give.received = Kaptál egy boostot: {0}. Vedd át az Átvételeidből, amikor el akarod indítani.
+give.done = A(z) {0} vár {1} Átvételeiben.
+give.server_done = A(z) {0} elindult mindenkinek.
+give.server_refused = Az a boost nem tudott elindulni mindenkinek.
+# The boost settings screen's start command (OwnerForms/Boost_Settings.json), which only a server operator sees, and
+# the Award Boost screen's permission grant for a boost players start themselves. In give.granted {0} is the
+# permission node, {1} the player and {2} the boost; in give.node.held {0} is the player and {1} the node; in
+# give.node.received {0} is the boost; in give.node.failed {0} is the player.
+form.settings.start.command = A parancs (konzolként fut)
+form.settings.start.command.hint = A szerverkonzolként fut, mindennel, amit a konzol tud, minden boost indulásakor, amíg a Parancs futtatása be van kapcsolva. Ezt a beállítást csak a szerver operátora látja.
+give.heading.node = Hadd indítsa el a játékos maga
+give.node.note = Egy boost, amit a játékosok maguk indítanak, jogosultságot kér. Válaszd ki itt, és a Megadás pontosan ezt a jogosultságot adja a fent megnevezett online játékosnak, így elindíthatja a boostot, amint lejár a várakozása.
+give.node = Megadandó jogosultság
+give.grant = Megadás
+give.node.none = Ezen a szerveren nincs olyan boost, amit a játékosok maguk indítanak, és jogosultságot kér.
+give.node.unknown = Az a boost már nem kér jogosultságot.
+give.node.bad = Annak a boostnak a jogosultsága innen nem adható meg. Add meg a jogosultságkezelő eszközeiddel.
+give.node.held = {0} már birtokolja ezt: {1}.
+give.node.failed = Nem sikerült megadni a jogosultságot neki: {0}. Próbáld újra egy pillanat múlva.
+give.node.received = Megkaptad a jogosultságot, amit a(z) {0} kér. A /zigboost own listázza az összes boostot, amit elindíthatsz.
+give.granted = {1} megkapta ezt: {0}, a jogosultságot, amit a(z) {2} kér.

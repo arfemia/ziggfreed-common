@@ -15,6 +15,8 @@ factor.title_shown = un título mostrado junto a tu nombre
 
 unlocked = Título desbloqueado: {0}
 unlocked_hint = Elige el título que muestras en Ajustes, en Título.
+prestige.name = {0} Prestigio {1}
+prestige.flavor = Has hecho prestigio en {0} hasta el rango {1}.
 
 # El selector de títulos (/zigtitle open). En preview, {0} es el nombre del jugador tal como lo muestran los menús, con el
 # título incluido; en shown, {0} es el nombre del título.
@@ -46,4 +48,25 @@ picker.collect = Recógelo en "{0}"
 picker.none_yet = Aún no tienes títulos. Aquí ves de dónde sale cada uno:
 picker.none_on_server = Este servidor no tiene títulos que conseguir.
 picker.secret_only = Algunos títulos son secretos hasta que los consigues.
+form.titles.title = Títulos
+form.titles.desc = Desactiva un título, mantenlo en secreto hasta que se consiga, y fija dónde se ordena en el selector.
+form.titles.heading.chat = Chat
+form.titles.chat = Mostrar títulos en el chat
+form.titles.chat.hint = Activado, pone el título mostrado de un jugador junto a su nombre en el chat. Desactivado, deja el chat como está. Restablecer devuelve el valor del propio servidor.
+form.titles.heading.autoshow = Títulos nuevos
+form.titles.autoshow = Mostrar un título nuevo por sí solo
+form.titles.autoshow.hint = Activado, muestra al instante un título que un jugador consigue, mientras no muestre ningún título y nunca eligiera no mostrar ninguno. Desactivado, la elección queda en sus manos. Restablecer devuelve el valor del propio servidor.
+form.titles.heading.title = Este título
+form.titles.enabled = El título está en oferta
+form.titles.enabled.hint = Desactivado, oculta el título del selector y de todas las listas sin quitárselo a quien lo consiguió. Restablecer devuelve el valor del propio pack.
+form.titles.hidden = Mantenerlo secreto hasta ganarlo
+form.titles.hidden.hint = Activado, mantiene el título fuera de la lista de Sin conseguir y fuera de la cuenta hasta que un jugador lo consigue. Restablecer devuelve el valor del propio pack.
+form.titles.order = Lugar en el selector
+form.titles.order.hint = Un número menor se ordena primero. Los títulos con el mismo número se ordenan por nombre. Deja huecos (10, 20, 30) para que un título nuevo quepa en medio. Restablecer devuelve el valor del propio pack.
+picker.marks_count = Marcas ({0, number} de {1, number})
+picker.marks_note = Se muestran tras tu nombre, sobre tu cabeza y en los menús.
+picker.marks_none = Aún no tienes marcas. Una marca se muestra tras tu nombre, sobre tu cabeza.
+picker.mark_shown = Ahora se muestra la marca {0}.
+picker.mark_cleared = Ahora no se muestra ninguna marca.
+picker.mark_locked = No puedes mostrar {0} ahora mismo.
 

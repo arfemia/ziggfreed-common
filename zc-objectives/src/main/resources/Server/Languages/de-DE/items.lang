@@ -1,2 +1,12 @@
 Ziggfreed_Objective_Book.name = Aufgabenbuch
 Ziggfreed_Objective_Book.description = Öffnet deine Quests und Errungenschaften.
+Zig_Author_Tool.name = Autorenwerkzeug
+Zig_Author_Tool.description = Woraus jedes Autorenwerkzeug gemacht wird. Nimm stattdessen ein Werkzeug aus dem Reiter Autorenwerkzeuge.
+Zig_Author_Inspect.name = Prüfwerkzeug
+Zig_Author_Inspect.description = Klicke auf einen Block, eine Kreatur oder einen Gegenstand, um seine ID und die Familien, Gruppen und Tags zu sehen, in denen er steckt.
+Zig_Author_Quest.name = Questwerkzeug
+Zig_Author_Quest.description = Klicke auf eine Figur, Kreatur, einen Block oder Gegenstand, um damit eine Quest zu beginnen. Klicke auf eine Figur, damit sie sie vergibt.
+Zig_Author_Achievement.name = Erfolgswerkzeug
+Zig_Author_Achievement.description = Klicke auf einen Block, eine Kreatur, einen Gegenstand oder eine Figur, um damit einen Erfolg zu beginnen.
+Zig_Author_Reputation.name = Ruf-Werkzeug
+Zig_Author_Reputation.description = Klicke auf eine Figur, um sie zu einem Ruf hinzuzufügen, oder klicke irgendwohin, um einen Ruf zu erstellen oder zu ändern.

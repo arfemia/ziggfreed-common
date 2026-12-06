@@ -1,0 +1,265 @@
+# The tree page (com.ziggfreed.common.track.tree): a track's tree of picks, a tab per branch with its rows by the
+# points spent in that branch, and a tab for the saved builds and the respec. The file name is the key PREFIX: an
+# entry here resolves as ziggfreedcommon.tree.<key>.
+
+page.empty = Сейчас здесь нет дерева, которое можно показать.
+action.failed = Что-то пошло не так. Попробуйте ещё раз через минуту.
+
+# The header: {0} the player's level on the track; the two figures; {0} what every point spent gives. header.list
+# joins two of those, {0} and {1}. header.xp: {0} the XP still to earn, {1} the next level.
+header.level = Уровень {0, number}
+header.spent = Потрачено очков
+header.left = Очки для траты
+header.each = {0} за каждое потраченное очко
+header.list = {0}, {1}
+header.xp = {0, number} опыта до уровня {1, number}
+header.top = Высший уровень
+
+# The two views of a track's page, and the banner's way back when a page names none of its own.
+view.road = Путь
+view.tree = Дерево талантов
+back = Назад
+
+# The Road. A level's point: {0} the XP still to earn; {0} the talent it went to; {0} its branch, {1} its rank, {2} its
+# ranks; a point spent somewhere this page cannot name. A level's reward: {0} the level. What a level opens: {0} the
+# talents. A trainer's pick: {0} the pick, {1} the trainer. A folded decade: {0} its points, {1} how they split, each
+# road.split {0} points in the branch {1}; {0} a reward collected.
+road.point.ahead = Очко таланта
+road.to_go = Ещё {0, number} опыта
+road.point.waiting = Очко таланта: ожидание
+road.point.spent = Очко таланта: {0}
+road.point.meta = {0}, ранг {1, number} из {2, number}
+road.point.root = Основы, ранг {0, number} из {1, number}
+road.point.used = Очко таланта: потрачено
+road.spend = Потратить
+road.unlock = Награда за уровень {0, number}
+road.collected = Получено
+road.collect = Забрать
+road.collect.claims = Она ждёт вас на вкладке «К получению».
+road.opens = Откроется в вашем дереве: {0}
+road.trainer = Можно выучить у учителя: {0}
+# You are here: when the climb reached its level ({0} the level; {1} the days since; on a date, {1} the month and {2}
+# the day of the month as numbers, ordered as the locale writes a date), counted in the server's days. road.here.meta
+# joins what the row already says ({0}) with that line ({1}).
+road.reached.today = Вы достигли уровня {0, number} сегодня
+road.reached.yesterday = Вы достигли уровня {0, number} вчера
+road.reached.days = Вы достигли уровня {0, number} {1, number} дн. назад
+road.reached.on = Вы достигли уровня {0, number} {1, number}/{2, number}
+road.reached.long = Вы достигли уровня {0, number} больше года назад
+road.here.meta = {0}. {1}
+road.trainer.at = Выучите {0} у {1}
+road.trainer.later = У учителя: {0}
+road.trainer.learned = Выучено у учителя: {0}
+road.decade.points = {0, number} {0, plural, one {очко} few {очка} many {очков} other {очка}}: {1}
+road.split = {0, number} в {1}
+road.decade.collected = {0}: получено
+
+# The build beside the Road. A branch: {0} its points spent of {1} in all. Its big talents: {0} the ones taken; {0} the
+# next, {1} the points it asks in its branch, {2} its level. Its next row: {0} the points it asks, {1} how many more.
+# Further up the road: {0} the level, {1} what it pays; {1} how many talents open; the last level paying a point.
+build.head = Ваша сборка
+build.branch = {0, number} из {1, number} очков
+build.big.taken = Взято: {0}
+build.big.next = {0}: при {1, number} очках и уровне {2, number}
+build.big.next.points = {0}: при {1, number} очках
+build.row.next = Следующий ряд при {0, number} очках: ещё {1, number}
+build.row.all = Все ряды открыты
+build.ahead.head = Дальше по пути
+build.ahead.unlock = Уровень {0, number}: {1}
+build.ahead.opens = Уровень {0, number}: в вашем дереве {1, plural, one {открывается} few {открываются} many {открывается} other {открывается}} {1, number} {1, plural, one {новый талант} few {новых таланта} many {новых талантов} other {новых таланта}}
+build.ahead.last = Уровень {0, number}: ваше последнее очко таланта
+build.spend = Потратить {0, number} {0, plural, one {очко} few {очка} many {очков} other {очка}}
+
+# The Talent tree: a branch's points; a node's tooltip, {0} its name and {1} where it stands; a node switched off on this
+# server; one learned at a trainer.
+column.points = {0, number} {0, plural, one {очко} few {очка} many {очков} other {очка}}
+node.tip = {0}\n{1}
+state.off = Выключено на этом сервере
+state.trainer = Изучается у учителя
+
+# The panel: Spend, {0} the points a take costs; a pick bought with a price; the caption under the buttons.
+action.spend = Потратить {0, number} {0, plural, one {очко} few {очка} many {очков} other {очка}}
+action.buy = Купить
+hint.undo.short = Отменить можно, пока вы не закрыли эту страницу.
+
+# The tabs: the picks outside every branch, and the saved builds with the respec.
+tab.root = Основы
+tab.builds = Сборки
+
+# A row's heading: {0} its place in the branch. A locked row: {0} the points still to spend, {1} the branch.
+row.open = Ряд {0, number}
+row.locked = Ещё {0, number} в {1}
+
+# A pick's line. Its cost, {0} points a rank or once; a free pick; one side of a choice, {0} its cost line. The state
+# word: {0} the level it opens at.
+node.meta.rank = {0, number} {0, plural, one {очко} few {очка} many {очков} other {очка}} за ранг
+node.meta.once = {0, number} {0, plural, one {очко} few {очка} many {очков} other {очка}}
+node.meta.free = Бесплатно
+node.meta.face = {0}, одна сторона выбора
+state.ready = Готово
+state.taken = Взято
+state.level = Уровень {0, number}
+state.closed = Закрыто
+state.locked = Закрыто
+state.points = Нужны очки
+
+# A pick's page. The meta: {0} its branch and {1} its row; a pick outside every branch. {0} ranks taken of {1}.
+detail.meta = {0}, ряд {1, number}
+detail.meta.root = Вне веток
+detail.ranks = Ранг {0, number} из {1, number}
+block.gives = Что он даёт
+block.gives.rank = Что даёт каждый ранг
+block.needs = Что ему нужно
+block.choice = Выберите одно
+# What a pick needs: {0} points in the branch {1}; {0} the level; {0} the pick to take first; {0} points, from the
+# track {1} when another track's points pay.
+need.branch = {0, number} {0, plural, one {очко} few {очка} many {очков} other {очка}} в {1}
+need.level = Уровень {0, number}
+need.before = Сначала {0}
+need.points = {0, number} {0, plural, one {очко} few {очка} many {очков} other {очка}} для траты
+need.points.from = {0, number} {0, plural, one {очко} few {очка} many {очков} other {очка}} из {1}
+need.other = Что-то ещё, что он требует
+# Under a talent nobody on this server can take (the server lacks what it needs): its points count toward the rows
+# above it, as if taken, but such talents together never count for more than the points the player has earned.
+need.counts_above = Никто здесь не может его взять, поэтому его очки идут в счёт рядов выше, но не больше, чем вы заработали очков
+need.free = Можно взять бесплатно
+tag.taken = Взято
+tag.this = Этот
+action.take = Взять
+# A take that charges a price, after its first press: a second press pays.
+take.confirm = Нажмите ещё раз, чтобы заплатить
+action.undo = Отменить последнее
+hint.undo = «Отменить последнее» берёт назад самый новый ваш выбор, здесь или где угодно. Закрытие этой страницы это прекращает.
+# Why a pick in a row its branch has not opened yet cannot be taken: {0} the branch and {1} the points still to spend
+# there. Every other reason a pick, a respec or a swap is refused is the track module's (ziggfreedcommon.track.lang).
+# refused.row.earned: the same row in a branch whose talents nobody here can take count as the player earns points, so
+# earning that many more opens it with nothing spent ({0} the branch, unused in English).
+refused.row = Потратьте ещё {1, number} {1, plural, one {очко} few {очка} many {очков} other {очка}} в {0}, чтобы открыть этот ряд.
+refused.row.earned = Заработайте ещё {1, number} {1, plural, one {очко} few {очка} many {очков} other {очка}}, чтобы открыть этот ряд.
+
+# What a press did, as a toast: {0} the pick.
+toast.taken = Вы взяли: {0}.
+toast.undone = Вы отменили: {0}.
+# A batch made in one go (a starter build, remembered picks spent again) undone whole: {0} how many picks came back,
+# {1} the track.
+toast.undone.batch = Вы отменили {0, number} {0, plural, one {последний выбор} few {последних выбора} many {последних выборов} other {последних выбора}} на {1}, все сделаны за один раз.
+toast.undo.none = Отменять больше нечего.
+toast.undo.needed = {0} пока нельзя отменить: выбор, сделанный после него, ещё его требует. Сначала отмените тот.
+# A batch made in one go that cannot be undone yet: {0} how many picks it holds, {1} the track.
+toast.undo.needed.batch = {0, number} {0, plural, one {выбор} few {выбора} many {выборов} other {выбора}}, сделанных за один раз на {1}, пока нельзя отменить: более поздний выбор ещё {0, plural, one {его требует} few {их требует} many {их требует} other {их требует}}. Сначала отмените тот.
+
+# The saved builds: {0} the build's number; {0} how many picks it holds. In the toasts {0} is the build's number and
+# {1} how many picks it saved or put back.
+section.builds = Сохранённые сборки
+build.title = Сборка {0, number}
+build.meta = {0, number} {0, plural, one {выбор} few {выбора} many {выборов} other {выбора}} сохранено
+build.meta.empty = Ничего не сохранено
+build.state.active = Используется
+build.lead = Сохранённая сборка хранит ваши выборы, так что вы можете вернуться к ним за один раз. Смена очищает ваши текущие выборы и снова берёт выборы сборки в том порядке, в каком вы их делали.
+build.block.price = Сколько стоит смена
+build.price.free = Бесплатно
+build.action.swap = Использовать эту сборку
+build.action.save = Сохранить сюда
+build.confirm.swap = Нажмите ещё раз, чтобы сменить
+build.confirm.save = Нажмите ещё раз, чтобы заменить
+build.confirm.reset = Нажмите ещё раз, чтобы вернуть
+build.hint.changed = Повторное применение бесплатно и возвращает сборку, как вы её сохранили: выборы, сделанные с тех пор, очищаются.
+build.hint.as_saved = Эта сборка применена так, как вы её сохранили.
+build.toast.saved = Сохранено как сборка {0, number}: {1, number} {1, plural, one {выбор} few {выбора} many {выборов} other {выбора}}.
+build.toast.swapped = Применена сборка {0, number}: {1, number} {1, plural, one {выбор} few {выбора} many {выборов} other {выбора}} возвращено.
+build.toast.in_use = Эта сборка уже применена так, как вы её сохранили.
+build.toast.unsaved = Ваших выборов нет ни в одной сохранённой сборке, поэтому смена их потеряет. Сначала сохраните их как сборку.
+
+# The respec: {0} how many picks it would clear. What a respec did is the track module's (respec.done, respec.nothing).
+section.respec = Начать заново
+respec.title = Сброс
+respec.meta = {0, number} {0, plural, one {выбор} few {выбора} many {выборов} other {выбора}} к очистке
+respec.meta.none = Нечего очищать
+respec.lead = Очищает каждый ваш выбор здесь и возвращает каждое потраченное очко. То, чему вас научил учитель, остаётся.
+respec.block.price = Сколько это стоит
+respec.action = Сбросить
+respec.confirm = Нажмите ещё раз, чтобы сбросить
+# The respec's tooltip on a track's page when it charges: {0} what it costs.
+respec.tip.price = Очищает каждый ваш выбор здесь и возвращает каждое потраченное очко. То, чему вас научил учитель, остаётся. Стоимость: {0}.
+
+# What a pick gives. A stat raised or lowered reads on the stat's own item-tooltip row
+# (client.itemTooltip.stats.<StatId>, such as "Fire Resistance: {value}%"), its {value} the signed amount below
+# ({0} the amount, or the percent of the stat's base for a .percent one); a stat no tooltip row names reads as
+# grant.stat.row ({0} the stat, {1} the signed amount); a kind of grant that names itself here as
+# grant.kind.<kind>; any other kind.
+grant.amount.more = +{0, number}
+grant.amount.less = -{0, number}
+grant.amount.more.percent = +{0, number}%
+grant.amount.less.percent = -{0, number}%
+grant.stat.row = {0}: {1}
+grant.act = {0} {1}
+grant.other = Бонус особого рода
+
+# The Claims tab's waiting row for a track with a tree: the button that opens it.
+claims.open = Открыть дерево
+
+# The tools over the board: the saved builds, Compare, the plan, and the picks a prestige put aside.
+tree.build = Сборка {0, number}
+tree.build.in_use = Сборка {0, number}: применена
+tree.compare = Сравнить
+tree.plan = План
+tree.plan.count = Ваш план: {0, number} {0, plural, one {очко} few {очка} many {очков} other {очка}}
+tree.plan.count.over = Запланировано {0, number} {0, plural, one {очко} few {очка} many {очков} other {очка}}, к трате {1, number}
+tree.plan.spend = Потратить по плану ({0, number})
+tree.plan.empty = Нажимайте на таланты, чтобы добавить их в план по порядку.
+tree.remembered = Вернуть прежние выборы ({0, number})
+plan.add = Добавить в мой план
+plan.remove = Убрать из моего плана
+plan.places = {0, number},{1, number}
+plan.places.more = {0, number}+
+toast.plan.full = Все ранги {0} уже взяты или запланированы.
+toast.plan.cannot = {0} нельзя добавить в план.
+toast.plan.spent = Вы взяли из плана {0, number} {0, plural, one {талант} few {таланта} many {талантов} other {таланта}}.
+toast.plan.none = Сейчас из плана ничего нельзя взять.
+toast.plan.passed = В плане пропущено то, что сейчас нельзя взять: {0}.
+toast.plan.spent.passed = Вы взяли из плана {0, number} {0, plural, one {талант} few {таланта} many {талантов} other {таланта}}. Пропущено то, что сейчас нельзя взять: {1}.
+toast.respent = Вы вернули {0, number} из прежних {0, plural, one {выбора} few {выборов} many {выборов} other {выборов}}.
+toast.respent.none = Ни один из прежних выборов пока нельзя вернуть.
+
+# The panel's numbers: what a talent gives now and at its next rank.
+panel.now = Сейчас
+panel.next = Следующий ранг
+panel.top = На высшем ранге
+panel.nothing = Пока ничего
+panel.numbers = Показать числа
+panel.words = Скрыть числа
+action.choose = Выбрать
+
+# The Choose screen: one choice of the tree, face beside face.
+choose.headline = Выберите одно
+choose.tagline = {0}: {1}, ряд {2, number}
+choose.tagline.root = {0}: вне веток
+choose.lead = Выбор тратит {0, number} {0, plural, one {очко} few {очка} many {очков} other {очка}}. Отменить можно, пока вы не закрыли эту страницу, или позже сбросом.
+choose.good = Подходит для
+choose.go = Выбрать
+choose.back = Назад к дереву
+choose.tip = Выбрать {0}: потратить {1, number} {1, plural, one {очко} few {очка} many {очков} other {очка}} в {2}.
+choose.tip.root = Выбрать {0}: потратить {1, number} {1, plural, one {очко} few {очка} many {очков} other {очка}}.
+choose.week.numbers = {0}\n{1}
+choose.gone = Этот выбор уже сделан. Вернитесь к дереву, чтобы увидеть его.
+
+# Compare: the build in use beside a saved build.
+compare.headline = Сравнить сборки
+compare.left = Используется сейчас
+compare.left.changed = Сборка {0, number}, изменена после сохранения
+compare.left.saved = Сборка {0, number}, как вы её сохранили
+compare.left.unsaved = Не сохранено ни в одной сборке
+compare.right.meta = Как вы сохранили
+compare.col.right = Сборка {0, number}
+compare.changes = Что меняется
+compare.none = Обе сборки дают одно и то же.
+compare.same = Обе дают {0} за свои очки.
+compare.figure = {0} {1}
+compare.only.left = Только в применённой
+compare.only.right = Только в сборке {0, number}
+compare.warn.changed = Ваши применённые выборы изменились с тех пор, как вы сохранили сборку {0, number}. Если применить сборку {1, number} сейчас, они вернутся такими, как вы их сохранили, если сначала не сохранить их.
+compare.warn.unsaved = Ваши применённые выборы не сохранены ни в одной сборке. Применение сборки {0, number} очистит их насовсем, если сначала не сохранить их.
+compare.use = Применить сборку {0, number}
+compare.save_first = Сначала сохранить в сборку {0, number}
+compare.save_here = Сохранить применённую как сборку {0, number}
+compare.save.confirm = Нажмите ещё раз, чтобы заменить сборку {0, number}.

@@ -15,6 +15,8 @@ factor.title_shown = un titre affiché à côté de votre nom
 
 unlocked = Titre débloqué : {0}
 unlocked_hint = Choisissez le titre que vous affichez dans Paramètres, sous Titre.
+prestige.name = {0} Prestige {1}
+prestige.flavor = {0} a atteint le rang {1} de prestige.
 
 # Le sélecteur de titre (/zigtitle open). Dans preview, {0} est le nom du joueur tel que les menus l'affichent, titre
 # compris ; dans shown, {0} est le nom du titre.
@@ -47,4 +49,25 @@ picker.collect = À récupérer via "{0}"
 picker.none_yet = Aucun titre pour le moment. Voici d'où vient chacun :
 picker.none_on_server = Ce serveur n'a aucun titre à obtenir.
 picker.secret_only = Certains titres restent secrets jusqu'à ce que vous les obteniez.
+form.titles.title = Titres
+form.titles.desc = Désactivez un titre, gardez-le secret jusqu'à ce qu'il soit obtenu, et réglez sa place dans le sélecteur.
+form.titles.heading.chat = Chat
+form.titles.chat = Afficher les titres dans le chat
+form.titles.chat.hint = Activé, le titre affiché d'un joueur apparaît à côté de son nom dans le chat. Désactivé, le chat reste tel quel. Réinitialiser rend la valeur du serveur.
+form.titles.heading.autoshow = Nouveaux titres
+form.titles.autoshow = Afficher de lui-même un nouveau titre
+form.titles.autoshow.hint = Activé, un titre obtenu par un joueur s'affiche aussitôt, tant qu'il n'affiche aucun titre et n'a jamais choisi de n'en afficher aucun. Désactivé, le choix lui revient. Réinitialiser rend la valeur du serveur.
+form.titles.heading.title = Ce titre
+form.titles.enabled = Le titre est proposé
+form.titles.enabled.hint = Désactivé, le titre disparaît du sélecteur et de toutes les listes, sans être retiré à ceux qui l'ont obtenu. Réinitialiser rend la valeur du pack.
+form.titles.hidden = Le garder secret jusqu'à l'obtention
+form.titles.hidden.hint = Activé, le titre reste hors de la liste Pas encore obtenus et du compte tant qu'un joueur ne l'a pas obtenu. Réinitialiser rend la valeur du pack.
+form.titles.order = Place dans le sélecteur
+form.titles.order.hint = Un nombre plus bas passe en premier. Les titres de même numéro se trient par nom. Laissez des écarts (10, 20, 30) pour qu'un nouveau titre puisse s'intercaler. Réinitialiser rend la valeur du pack.
+picker.marks_count = Marques ({0, number} sur {1, number})
+picker.marks_note = Affichée après votre nom, au-dessus de votre tête et dans les menus.
+picker.marks_none = Aucune marque pour l'instant. Une marque s'affiche après votre nom, au-dessus de votre tête.
+picker.mark_shown = Vous affichez maintenant la marque {0}.
+picker.mark_cleared = Aucune marque n'est affichée maintenant.
+picker.mark_locked = Vous ne pouvez pas afficher {0} pour l'instant.
 

@@ -1,0 +1,73 @@
+# The authoring kit (zc-presentation authoring/): the creative Authoring Tools tab, the wizard every in-game
+# editor opens in, the Inspect Tool and /zigauthor.
+# The file name is the key PREFIX: an entry here resolves as ziggfreedcommon.authoring.<key>.
+
+# The creative tab (Server/Item/Category/CreativeLibrary/Zig_Authoring.json) and its two groups.
+category.tools = Инструменты автора
+category.inspect.name = Осмотр
+category.inspect.description = Наведитесь на блок, существо или предмет, чтобы увидеть имена, которые вы пишете в квестах и другом содержимом.
+category.editors.name = Редакторы
+category.editors.description = Наведитесь на блок, существо или NPC, чтобы начать что-то из этого делать.
+
+# When a tool refuses. {0} is the permission node the tool needs.
+tool.creative = Инструменты создания работают только в творческом режиме.
+tool.permission = Для этого инструмента нужно разрешение {0}.
+tool.nothing = Этому инструменту нечего открывать на этом сервере.
+
+# The wizard frame. In wizard.step, {2} is the step's name.
+wizard.step = Шаг {0, number} из {1, number}: {2}
+wizard.search = Поиск по спискам ниже
+wizard.back = Назад
+wizard.next = Далее
+wizard.save = Сохранить
+wizard.close = Закрыть
+wizard.on = Вкл
+wizard.off = Выкл
+wizard.preview = Предпросмотр
+wizard.preview.empty = Пока нечего показывать.
+wizard.pick = Выберите в мире: {0}
+wizard.save_failed = Не удалось сохранить. Причина в журнале сервера.
+wizard.nothing = Пока нечего сохранять.
+wizard.busy = Ещё сохраняется. Подождите секунду.
+# {0} is the permission node the save needs.
+wizard.save_permission = Чтобы сохранить это, нужно разрешение {0}.
+
+# Picking from the world. {0} is the field being filled.
+pick.start = Щёлкните по блоку или существу инструментом создания, чтобы заполнить «{0}». Щёлкните по воздуху, чтобы вернуться, ничего не выбрав.
+pick.done = Заполнено: {0}.
+pick.miss = Это не подходит к «{0}», поэтому ничего не изменилось.
+pick.cancelled = Ничего не выбрано, поэтому ничего не изменилось.
+
+# The Inspect Tool's wizard.
+inspect.title = Осмотр
+inspect.step.block = Блок
+inspect.step.creature = Существо
+inspect.step.item = Предмет
+inspect.note.block = Id блока, а также семейства блоков и теги предметов, в которых он состоит. Введите id или выберите блок в мире.
+inspect.note.creature = Роль NPC существа и группы NPC, в которых оно состоит. Введите роль или выберите существо в мире.
+inspect.note.item = Id предмета и теги предметов, которые он несёт. Выберите из списка (поиск выше сужает его) или выберите предмет, лежащий в мире.
+inspect.field.block = ID блока
+inspect.field.role = Роль NPC
+inspect.field.item = Предмет
+inspect.preview.block = Блок {0}
+inspect.preview.no_block = {0} не блок на этом сервере.
+inspect.preview.families = Семейства блоков: {0}
+inspect.preview.tags = Теги предметов: {0}
+inspect.preview.role = Роль NPC {0}
+inspect.preview.groups = Группы NPC: {0}
+inspect.preview.item = Предмет {0}
+inspect.preview.no_item = {0} не предмет на этом сервере.
+inspect.preview.none = нет
+
+# /zigauthor. The desc.* entries are what the engine's help shows.
+admin.desc.family = Открыть внутриигровые редакторы и перечислить инструменты создания.
+admin.desc.list = Перечислить редакторы и инструменты создания на этом сервере.
+admin.desc.open = Открыть редактор.
+admin.desc.arg.wizard = Редактор, который открыть (см. /zigauthor list).
+admin.list.wizards = Редакторы: {0}
+admin.list.tools = Инструменты:
+admin.list.no_tools = Инструменты: нет
+admin.list.tool = {0}, нужно {1} и творческий режим
+admin.list.none = нет
+admin.open.unknown = Редактора «{0}» нет. Попробуйте /zigauthor list.
+admin.open.failed = {0} не удалось открыть. Причина в журнале сервера.

@@ -1,0 +1,5 @@
+form.title = Tutulan Kilitler
+form.desc = Oyuncuların bir perke, göreve ya da eğitmenin dersine sahip oldukları sürece elde tuttukları tarifler, süsler ve unvanlar.
+form.note = Oyuncu bunun verdiğini, istediğini karşıladığı sürece elinde tutar ve bu artık geçerli olmadığında kaybeder; burada başka bir şey de onu vermiyorsa.
+form.on = Kullanımda
+form.on.hint = Kapalı: kimse bunun verdiğini onun üzerinden tutmaz ve onu yalnızca bundan tutan oyuncu kaybeder.

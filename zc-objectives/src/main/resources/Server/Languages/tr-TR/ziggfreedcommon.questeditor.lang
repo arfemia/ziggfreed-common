@@ -1,0 +1,142 @@
+# The quest editor (zc-objectives objectives/authoring/): the Quest Tool's wizard, also opened from the progression
+# admin page and /zigauthor open Quest.
+# The file name is the key PREFIX: an entry here resolves as ziggfreedcommon.questeditor.<key>.
+
+title = Görev Düzenleyici
+
+# The pages, in order.
+page.quest = Görev
+page.giver = Veren
+page.steps = Adımlar
+page.targets = Adım ayrıntıları
+page.rewards = Ödüller
+page.params = Ödül ayrıntıları
+page.rules = Gereksinimler ve tekrar
+
+# Quest
+field.edit = Kayıtlı bir görevi aç
+hint.edit = Değiştirmek için burada yapılmış görevlerden birini seç. Yeni yapmak için boş bırak.
+note.quest = Göreve bir ad ver ve ne hakkında olduğunu söyle. Oyuncular bu sözleri okur, ad da görevin kimliğini oluşturur ve kimlik ilk kayıttan sonra hiç değişmez.
+field.title = Ad
+field.flavor = Açıklama
+hint.flavor = Verenin bu görev hakkında söyledikleri. Boş bırakabilirsin.
+
+# Giver
+note.giver = Bu görevi sunan karakteri seç ya da dünyada birine tıkla. Boş bırakırsan oyuncular görevi görev kitaplarından alır.
+field.giver = Karakter
+hint.giver = F'ye basmak, bir karakterin görevlerini yalnızca rolü görev verici ise açar.
+field.return = Ödülü görevi verene dönüp teslim al
+header.new_giver = Yeni bir görev veren
+note.new_giver = Kaydettiğinde bu görev için yeni bir görev verici dikmek için bunu aç. Ona bir ad ver, seçtiğin blokta ya da durduğun yerde dursun.
+field.new_giver = Yeni veren dik
+field.giver_name = Adı
+hint.giver_name = Oyuncuların kafasının üstünde gördüğü.
+field.giver_spot = Durduğu yer
+hint.giver_spot = Dünyada bir blok seç. Boş bırakırsan kaydettiğinde durduğun yer kullanılır.
+
+# Steps
+note.steps = Her adımın neyi ve kaç tane istediğini seç. Atlamak için bir adımı boş bırak. Her adımın hedefini sonraki sayfada seçersin.
+# {0} is the step's number.
+steps.slot = Adım {0, number}
+field.step_kind = Neler sayılır
+field.step_amount = Kaç tane
+header.flow = Adımlar nasıl işler
+field.sequential = Her seferinde bir adım, sırayla
+field.auto_track = Alınınca takip et
+
+# Step details. In targets.slot, {1} is the step's kind.
+note.targets = Her adımın neyi saydığını seç. Skeleton gibi bir ad her tür iskeleti sayar. Eşleşme, adın nasıl karşılaştırılacağını belirler; satır ise oyuncuların adım için okuduğudur.
+targets.slot = Adım {0, number}: {1}
+field.target = Adım {0, number} için hedef
+hint.target = Her şeyi saymak için boş bırak.
+hint.target_place = Bu adımın adını verdiği kişiyi ya da yeri seç.
+hint.target_spot = Yeri işaretlemek için dünyada bir blok seç.
+field.match = Eşleşme
+field.line = Oyuncuların okuduğu satır
+note.targets_none = Önce son sayfada bir adım ekle.
+
+# Rewards
+note.rewards = En fazla üç ödül seç. Her ödül oyuncunun teslim almasını bekler. Her ödülü sonraki sayfada doldurursun.
+rewards.slot = Ödül {0, number}
+field.reward_kind = Ödül
+
+# Reward details. In params.slot, {1} is the reward's kind; in field.param, {0} is the setting's name.
+params.slot = Ödül {0, number}: {1}
+field.param = {0}
+field.param_required = {0} (gerekli)
+field.params_free = Ayarlar
+hint.params_free = Bu ödül ayar listelemiyor, o yüzden bunları Ad=Değer olarak, virgülle ayırarak yaz.
+note.params_none = Bu ödülde doldurulacak bir şey yok.
+note.params_empty = Önce son sayfada bir ödül seç.
+
+# Requirements and repeat
+header.requires = Gereksinimler
+note.requires_kept = Bu görev bu sayfanın gösterdiğinden fazlasını istiyor, bu yüzden gereksinimleri olduğu gibi kalır. Onları Asset Editor'da değiştir.
+field.req_quest = Önce bu görevi bitir
+field.req_permission = Gereken izin
+field.req_factor = Ayrıca gerekir
+field.req_param = Hangisi
+field.req_min = En az
+header.repeat = Tekrar
+field.repeat = Yeniden yapılabilir
+field.repeat_hours = Beklenecek saat
+hint.repeat_hours = Yeniden alınabilmesi için ne kadar süre geçmeli. Beklemesiz olması için boş bırak.
+field.repeat_reset = Sıfırlanır
+field.repeat_max = Her oyuncunun en fazla bitirme sayısı
+hint.repeat_max = Sınırsız olması için boş bırak.
+
+# Opening a saved quest. {0} is the quest's id.
+load.missing = Burada artık {0} adında kayıtlı bir görev yok.
+load.unreadable = {0} okunamadı, bu yüzden açılmadı. Sunucu günlüğü nedenini söyler.
+load.inherits = {0} başka bir görev üzerine kurulu, o yüzden onu bunun yerine Asset Editor'da aç.
+
+# The preview.
+preview.untitled = Yeni bir görev
+preview.new = Kaydettiğinde kimliğini adından alır.
+preview.editing = {0} düzenleniyor.
+preview.saved_as = {0} olarak kaydedildi.
+preview.giver_new = Veren: {0}, yeni bir görev verici.
+preview.giver_new_unnamed = Veren: yeni bir görev verici, ona ad verince.
+preview.giver = Veren: {0}.
+preview.giver_unplaced = Henüz {0} adında yerleştirilmiş bir karakter yok.
+preview.book = Görev kitabından alınır.
+preview.return = Ödül görevi verene dönülüp teslim alınır.
+# {0} is the step's number, {1} its kind, {2} its target, {3} how many.
+preview.step = Adım {0, number}: {1} {2} ({3, number})
+preview.step_any = Adım {0, number}: {1}, herhangi biri ({2, number})
+preview.no_steps = Henüz adım yok.
+# {0} is the reward's number, {1} its kind, {2} its settings.
+preview.reward = Ödül {0, number}: {1} ({2})
+preview.reward_bare = Ödül {0, number}: {1}
+preview.no_rewards = Henüz ödül yok.
+preview.claim = Ödüller oyuncunun teslim almasını bekler.
+preview.requires_kept = Gereksinimler olduğu gibi kalır.
+preview.req_quest = Önce {0} bitirilmeli.
+preview.req_permission = {0} izni gerekir.
+# {0} is the factor, {1} which one, {2} the least it must read.
+preview.req_factor = {0} {1} en az {2} olmalı.
+preview.req_none = Herkes alabilir.
+preview.once = Bir kez yapılır.
+preview.repeat = Yeniden yapılabilir.
+preview.repeat_wait = Denemeler arasında {0, number} {0, plural, other {saat}} bekle.
+preview.repeat_period = Takvim sıfırlaması: {0}.
+preview.repeat_max = Oyuncu başına en fazla {0, number} {0, plural, other {kez}}.
+# {0} is a reward's kind and {1} what it pays; in param_doc, {0} is a setting and {1} what it means.
+preview.kind_doc = {0}: {1}
+preview.param_doc = {0}: {1}
+
+# Why Next or Save refused.
+check.title = Göreve bir ad ver.
+check.backslash = Sözler ters eğik çizgi içeremez.
+check.giver_name = Yeni görev vericiye bir ad ver.
+check.giver_spot = Dünyada vericinin yerini seç ya da boş bırak.
+check.amount = Adım {0, number} için 1 ya da daha fazla bir sayı gerekir.
+check.steps = En az bir adım ekle.
+check.target_spot = Adım {0, number} için bir yer gerekir. Dünyada bir blok seç.
+check.target_place = Adım {0, number} için bir hedef gerekir.
+check.params_free = Ödül {0, number} ayarları Ad=Değer biçiminde, virgülle ayrılmış okunmalı.
+check.param_required = Ödül {0, number} için {1} gerekir.
+check.param_number = Ödül {0, number} için {1} bir sayı olmalı.
+check.req_min = En az için bir sayı gerekir.
+check.repeat_hours = Beklenecek saat tam sayı olmalı.
+check.repeat_max = En fazla bitirme sayısı tam sayı olmalı.

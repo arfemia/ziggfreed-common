@@ -1,0 +1,73 @@
+# The authoring kit (zc-presentation authoring/): the creative Authoring Tools tab, the wizard every in-game
+# editor opens in, the Inspect Tool and /zigauthor.
+# The file name is the key PREFIX: an entry here resolves as ziggfreedcommon.authoring.<key>.
+
+# The creative tab (Server/Item/Category/CreativeLibrary/Zig_Authoring.json) and its two groups.
+category.tools = Yazım Araçları
+category.inspect.name = İncele
+category.inspect.description = Görevlerde ve diğer içerikte yazdığın adları görmek için bir bloğa, yaratığa ya da eşyaya işaret et.
+category.editors.name = Düzenleyiciler
+category.editors.description = Onunla bir şey yapmaya başlamak için bir bloğa, yaratığa ya da NPC'ye işaret et.
+
+# When a tool refuses. {0} is the permission node the tool needs.
+tool.creative = Yazım araçları yalnızca yaratıcı kipte çalışır.
+tool.permission = Bu aracı kullanmak için {0} iznine ihtiyacın var.
+tool.nothing = Bu aracın bu sunucuda açacak bir şeyi yok.
+
+# The wizard frame. In wizard.step, {2} is the step's name.
+wizard.step = Adım {0, number} / {1, number}: {2}
+wizard.search = Aşağıdaki listelerde ara
+wizard.back = Geri
+wizard.next = İleri
+wizard.save = Kaydet
+wizard.close = Kapat
+wizard.on = Açık
+wizard.off = Kapalı
+wizard.preview = Önizleme
+wizard.preview.empty = Henüz gösterilecek bir şey yok.
+wizard.pick = Dünyada seç: {0}
+wizard.save_failed = Bu kaydedilemedi. Sunucu günlüğü nedenini söyler.
+wizard.nothing = Henüz kaydedilecek bir şey yok.
+wizard.busy = Hâlâ kaydediyor. Bir saniye bekle.
+# {0} is the permission node the save needs.
+wizard.save_permission = Bunu kaydetmek için {0} iznine ihtiyacın var.
+
+# Picking from the world. {0} is the field being filled.
+pick.start = {0} alanını doldurmak için bir yazım aracıyla bir bloğa ya da yaratığa tıkla. Seçmeden geri dönmek için havaya tıkla.
+pick.done = {0} dolduruldu.
+pick.miss = Bu {0} alanına uymuyor, bu yüzden hiçbir şey değişmedi.
+pick.cancelled = Hiçbir şey seçilmedi, bu yüzden hiçbir şey değişmedi.
+
+# The Inspect Tool's wizard.
+inspect.title = İncele
+inspect.step.block = Blok
+inspect.step.creature = Yaratık
+inspect.step.item = Eşya
+inspect.note.block = Bir bloğun kimliği ve içinde olduğu blok aileleri ile eşya etiketleri. Bir kimlik yaz ya da dünyada bir blok seç.
+inspect.note.creature = Bir yaratığın NPC rolü ve içinde olduğu NPC grupları. Bir rol yaz ya da dünyada bir yaratık seç.
+inspect.note.item = Bir eşyanın kimliği ve taşıdığı eşya etiketleri. Listeden birini seç (daraltmak için yukarıdan ara) ya da dünyada yerde duran bir eşya seç.
+inspect.field.block = Blok kimliği
+inspect.field.role = NPC rolü
+inspect.field.item = Eşya
+inspect.preview.block = Blok {0}
+inspect.preview.no_block = {0} bu sunucuda bir blok değil.
+inspect.preview.families = Blok aileleri: {0}
+inspect.preview.tags = Eşya etiketleri: {0}
+inspect.preview.role = NPC rolü {0}
+inspect.preview.groups = NPC grupları: {0}
+inspect.preview.item = Eşya {0}
+inspect.preview.no_item = {0} bu sunucuda bir eşya değil.
+inspect.preview.none = yok
+
+# /zigauthor. The desc.* entries are what the engine's help shows.
+admin.desc.family = Oyun içi düzenleyicileri aç ve yazım araçlarını listele.
+admin.desc.list = Bu sunucudaki düzenleyicileri ve yazım araçlarını listele.
+admin.desc.open = Bir düzenleyici aç.
+admin.desc.arg.wizard = Açılacak düzenleyici (bkz. /zigauthor list).
+admin.list.wizards = Düzenleyiciler: {0}
+admin.list.tools = Araçlar:
+admin.list.no_tools = Araçlar: yok
+admin.list.tool = {0}, {1} ve yaratıcı kip gerekir
+admin.list.none = yok
+admin.open.unknown = {0} adında bir düzenleyici yok. /zigauthor list dene.
+admin.open.failed = {0} açılamadı. Sunucu günlüğü nedenini söyler.

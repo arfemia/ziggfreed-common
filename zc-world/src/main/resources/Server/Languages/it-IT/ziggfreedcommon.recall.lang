@@ -1,0 +1,5 @@
+marked = Segni questo punto per tornarci.
+refused.combat = Non puoi andartene nel mezzo di uno scontro.
+refused.no_mark = Non hai segnato un punto in cui tornare.
+refused.other_world = Il punto che hai segnato è in un altro mondo.
+refused.failed = Non succede nulla.

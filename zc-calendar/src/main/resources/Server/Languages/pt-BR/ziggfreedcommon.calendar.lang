@@ -3,6 +3,7 @@
 # O nome do arquivo é o PREFIXO da chave: uma entrada aqui resolve como ziggfreedcommon.calendar.<chave>.
 
 factor.calendar_live = um evento do calendário em andamento
+factor.calendar_live_of = {0} para estar ligado
 factor.calendar_year = o ano de um evento do calendário em andamento
 factor.feature = um recurso que este servidor ligou
 

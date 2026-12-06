@@ -1,0 +1,32 @@
+# The /zigpack admin command family: help text and its answers.
+# The file name is the key PREFIX: an entry here resolves as ziggfreedcommon.content.admin.<key>.
+# The desc.* keys are what the engine's own help resolves a command through.
+
+desc.family = Управление собственным набором содержимого этого сервера, где сохраняется всё, сделанное в игре.
+desc.status = Показать, где находится набор содержимого сервера, можно ли в него сохранять и сколько в нём.
+desc.export = Упаковать набор содержимого сервера и его тексты в zip, чтобы другой сервер мог загрузить его из своей папки модов.
+desc.found = Показать места, где, по ресурсам появления, встречаются названные существа.
+desc.arg.roles = Идентификаторы ролей существ через запятые, например Wolf_Black,Wolf_White.
+
+found.places = Места для {0}: {1}
+found.empty = В ресурсах появления нет названного места для {0}.
+found.source = {0}: {1} из {2}, доля {3}
+found.time = Время суток для {0}: {1}
+found.hours = Часы по местам для {0}: {1}
+
+status.pack = Набор содержимого сервера {0}: {1}
+status.folder = Папка: {0}
+status.counts = {0} {0, plural, one {файл ресурсов} few {файла ресурсов} many {файлов ресурсов} other {файла ресурсов}}, {1} {1, plural, one {текст} few {текста} many {текстов} other {текста}}
+status.watcher.on = Наблюдатель за файлами: включён для {0} {0, plural, one {папки} few {папок} many {папок} other {папки}} набора
+status.watcher.new = Файлы, изменённые вручную в папке, созданной после запуска, не через игровой редактор, загрузятся при следующем запуске.
+status.watcher.off = Наблюдатель за файлами: выключен. Файлы, изменённые вручную, загрузятся при следующем перезапуске.
+
+state.ready = готово
+state.read_only = только чтение
+state.disabled = выключен в конфиге сервера
+state.starting = запускается
+state.failed = не удалось настроить, смотрите журнал сервера
+state.unavailable = недоступно на этом сервере
+
+export.done = Экспортировано: {0} {0, plural, one {файл} few {файла} many {файлов} other {файла}} и {1} {1, plural, one {текст} few {текста} many {текстов} other {текста}} в {2}. Положите zip в папку модов другого сервера, чтобы загрузить их там.
+export.failed = Экспорт не удался. {0}

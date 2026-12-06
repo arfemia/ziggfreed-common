@@ -1,0 +1,59 @@
+# The note a bonus find speaks with (objectives/bonus/BonusFindNotes): a block a player breaks, a hand harvest or a
+# kill that drops something extra, from any mod's bonus row. find.stacked counts a burst of finds, {0} items in all.
+# The file name is the key PREFIX: an entry here resolves as ziggfreedcommon.bonus.<key>.
+find = Удачная находка!
+find.stacked = Удачная находка! (+{0, number})
+find.block = Из этого блока выпало что-то лишнее
+find.harvest = С вашим урожаем пришло что-то лишнее
+find.kill = С убитого выпало что-то лишнее
+
+# The Settings tab's card for the note (objectives/bonus/BonusFindSettings).
+settings.heading = Удачные находки
+settings.note = Заметки об удачных находках
+settings.note.hint = Показывает заметку, когда разбитый блок, сбор урожая или убийство дают что-то лишнее. Видите её только вы.
+
+# The Kill Drops screen (objectives/admin/KillDropsAdminPage), opened from the owner menu: every kill bonus row on the
+# server. A row's commands are named here and changed in the owner file only.
+admin.title = Добыча с убийств
+admin.subtitle = Что убитый моб роняет или запускает сверх своей добычи, из строк каждого мода и ваших собственных. Изменение действует сразу.
+admin.empty = На этом сервере с убийств ничего лишнего не выпадает.
+admin.back = Назад
+admin.save = Сохранить
+admin.prev = Назад
+admin.next = Далее
+admin.page = Страница {0, number} из {1, number}
+admin.row.join = {0}\n{1}
+admin.row.mobs = Мобы: {0}
+admin.row.mobs.every = Мобы: каждый моб
+admin.row.group = Группа: {0}
+admin.row.group.shared = Группа: общая группа
+admin.row.pays = Выпадает {0, number} {0, plural, one {раз} few {раза} many {раз} other {раза}} при каждом убийстве
+admin.row.pays.nothing = Ничего не выдаёт, поэтому не пускает более широкую строку к этим мобам
+admin.row.tables = Бросает по таблицам {0}
+admin.row.droplists = Списки добычи: {0}
+admin.row.commands = Выполняет {0, number} {0, plural, one {команду} few {команды} many {команд} other {команды}}. Оператор меняет их на экране «Бонусная добыча».
+admin.row.readonly = В имени есть символы, под которыми этот экран не может сохранить, поэтому измените его в mods/ziggfreedcommon/bonus-rows.json.
+admin.field.named = {0}: {1}
+admin.field.enabled = Вкл
+admin.field.enabled.hint = Выкл убирает эту строку, и более широкая снова охватывает этих мобов.
+admin.field.match = Мобы
+admin.field.match.hint = Skeleton_Fighter для одного этого моба, Skeleton_* для каждого имени, которое с этого начинается, *Skeleton* для каждого имени, где это есть, * для каждого моба или группа вроде NpcGroup:Goblin.
+admin.field.chance = Шанс (проценты)
+admin.field.chance.hint = Насколько вероятно, что строка вообще что-то выдаст, до собственных шансов каждого броска. Пусто: выдаёт всегда.
+admin.field.yield = Добавляет к выходу с убийства
+admin.field.yield.hint = Вкл: выход убийцы добавляется к шансу выше.
+admin.rolls.title = Бонусная добыча
+admin.rolls.desc = Броски внутри каждой строки бонусной добычи: насколько вероятен каждый, какие списки добычи он выдаёт, какие команды выполняет и где стоит.
+admin.rolls.heading = Один бросок бонусной строки
+admin.rolls.note = Включена ли сама находка, её шанс и добавляет ли к нему выход, настраивается на экране «Бонусные строки». Чтобы добавить бросок, введите id бонусной строки и нажмите «Добавить». Бросок из наборов можно сбросить, но нельзя удалить. Изменение броска сохраняет весь список, поэтому дальше броски строки ваши и больше не следуют за наборами. Строки, которые набор добавит или передвинет позже, до вас не дойдут, пока список ваш.
+admin.rolls.chance = Шанс (проценты)
+admin.rolls.chance.hint = Насколько вероятно, что этот бросок сработает, от 0 до 100. Пусто: срабатывает всегда.
+admin.rolls.weights = Что добавляет к шансу каждый бонус
+admin.rolls.weights.hint = По слову на каждую вещь, что повышает шанс этого броска: имя, знак равенства и сколько добавляет каждое очко, через запятую: GatherFind_Soil=0.04. Измените число, чтобы изменить добавку. Перечислены только те, что набор уже называет, добавить новые здесь нельзя.
+admin.rolls.droplists = Списки добычи
+admin.rolls.droplists.hint = Списки добычи, по которым бросает этот бросок, через запятую. Каждый бросает отдельно.
+admin.rolls.commands = Команды
+admin.rolls.commands.hint = Консольные команды, которые выполняет этот бросок, через запятую, поэтому команда не может содержать запятую. Они выполняются с правами самого сервера, так что видят это только операторы.
+admin.rolls.position = Место в списке
+admin.rolls.position.hint = Где этот бросок стоит в списке строки, первый - 1. Броски срабатывают в этом порядке.
+admin.match.needed ={0} - ваша собственная строка, поэтому она всегда называет своих мобов: введите, кого она охватывает.

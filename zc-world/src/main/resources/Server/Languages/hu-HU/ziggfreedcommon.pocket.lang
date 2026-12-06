@@ -1,0 +1,25 @@
+# Pockets: a small container each player has of their own that opens anywhere (world/pocket).
+name = Zseb
+closed = A(z) {0} üres, és most nem tehetsz bele semmit.
+unknown = Ilyen zseb nincs ezen a szerveren.
+held = A(z) {0} zárva marad, amíg a saját holmid el van téve itt. Újra kinyílik, ha elhagyod ezt a helyet.
+in_fight = A(z) {0} nem nyílik ki, amíg harcolsz.
+factor.opens = egy zseb, amely itt kinyílhat
+claims.section = Kiürítendő zsebek
+claims.row.meta = Még {0, number} {0, plural, other {köteg}} van benne
+claims.line.count = {0, number}
+claims.block.held = Mit tart
+claims.page.lead = Ebbe a zsebbe már nem tehetsz semmit, de semmi sem vész el belőle. Nyisd ki, hogy kivedd őket.
+claims.page.more = és még {0, number}
+claims.open = Megnyitás kivételhez
+notice.waiting = A(z) {0} még olyan dolgokat tart, amelyeket már nem tehetsz vissza. Told ki őket az Átvételek fülről.
+
+# The Pockets screen on the owner menu (/zigadmin).
+form.title = Zsebek
+form.desc = Minden játékos saját kis tárolója, amely bárhol kinyílik: a mérete, és hogy használható-e.
+form.on = Használható
+form.on.hint = Kikapcsolva senki sem tesz semmit ebbe a zsebbe. Ami már benne van a játékosoknál, sosem vész el: az Átvételek fülről veszik ki.
+form.size = Méret
+form.size.hint = Hány helye van a zsebnek. A 9 egy sor, a 18 egy kis láda. A kisebb méret megtartja, amit a rajta túli helyek tartanak; azok a helyek csak adnak.
+form.fights = Harcban nyílik
+form.fights.hint = Kikapcsolva a zseb sosem nyílik ki, amíg a játékosa harcol, párbajt is beleértve, bárhogy nyitják. Bekapcsolva harcban is kinyílik.

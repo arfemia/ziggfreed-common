@@ -1,7 +1,7 @@
 # The /zignpc admin command family: help text and answers.
 # The file name is the key PREFIX: an entry resolves as ziggfreedcommon.npc.admin.<key>.
 
-desc.family = Inspecciona y administra las colocaciones de PNJ de este servidor.
+desc.family = Inspecciona y administra las ubicaciones de PNJ de este servidor.
 desc.place = Coloca un rol de PNJ donde estás y mantenlo ahí.
 
 desc.arg.role = El rol de PNJ que debe estar aquí, por el id de su archivo de rol.
@@ -21,7 +21,7 @@ place.roleNotSpawnable = "{0}" no es un rol que este servidor pueda colocar. Pue
 place.writeFailed = No se pudo escribir en {0}. El archivo se dejó tal cual estaba.
 
 # The admin PAGE (NpcPlacementAdminPage), opened from a consumer's admin surface.
-page.title = Colocaciones de PNJ
+page.title = Ubicaciones de PNJ
 page.subtitle = Lo que debería estar en {0}, y lo que realmente está.
 page.back = Atrás
 page.placements = En este mundo
@@ -39,3 +39,31 @@ page.place.heading = Colocar uno aquí
 page.place.hint = Escribe un nombre de rol, pulsa Buscar y luego coloca. Solo se ofrecen roles que este servidor puede generar.
 page.place.button = Colocar
 page.place.none = Ningún rol coincide. Borra el filtro para ver lo que tiene este servidor.
+form.details.title = Detalles de colocación de PNJ
+form.details.desc = Cuántos de un personaje pueden estar en pie, qué probabilidad tiene cada uno y si vuelve cuando se pierde.
+form.details.heading.limits = Cuántos y con qué probabilidad
+form.details.max = Máximo que puede haber en un mundo
+form.details.max.hint = Contado entre todos los puntos que usa la colocación. 0 significa sin límite. Restablecer devuelve el valor propio del pack.
+form.details.once = Colocar solo una vez por mundo
+form.details.once.hint = Activado conserva solo el primer punto que encuentra la colocación. Restablecer devuelve el valor propio del pack.
+form.details.chance = Probabilidad de usar cada lugar
+form.details.chance.hint = De 0 a 1, donde 1 es siempre. Una colocación que el pack calcula con una fórmula usa la fórmula e ignora esto. Restablecer devuelve el valor propio del pack.
+form.details.heading.life = Mantenerlo allí
+form.details.respawn = Colocarlo de nuevo si se pierde
+form.details.respawn.hint = Activado devuelve al personaje si lo matan o lo quitan mientras su chunk está cargado. Restablecer devuelve el valor propio del pack.
+form.details.keepalive = Mantener cargado su chunk
+form.details.keepalive.hint = Activado significa que el personaje siempre está ahí, pero su chunk nunca se descarga. Úsalo solo para alguien a quien los jugadores deban encontrar siempre. Restablecer devuelve el valor propio del pack.
+form.details.fortify = Hacerlo casi imposible de matar
+form.details.fortify.hint = Activado da al personaje una salud enorme mientras está en pie. Restablecer devuelve el valor propio del pack.
+form.details.fortifyhealth = Salud añadida por eso
+form.details.fortifyhealth.hint = Solo se usa cuando el interruptor de arriba está activado. Restablecer devuelve el valor propio del pack.
+form.reach.title = Alcance de entrenadores
+form.reach.desc = A qué distancia de un entrenador debe estar un jugador para aprender o comprar.
+form.reach.heading = Entrenadores
+form.reach.reach = Alcance en bloques
+form.reach.reach.hint = A qué distancia del entrenador debe estar un jugador. 0 deja aprender desde cualquier sitio. Restablecer devuelve el valor propio del pack.
+form.takes.title = Relevos de entrenadores
+form.takes.desc = Qué habilidades enseña un entrenador en lugar de otro entrenador.
+form.takes.heading = Entrenadores
+form.takes.list = Releva a
+form.takes.list.hint = Palabras como Trainer_Id=Track_Id, separadas por comas: el entrenador al que releva, luego la habilidad. Mientras este entrenador esté en pie, da las lecciones y tareas de esa habilidad y el otro entrenador no da ninguna. Restablecer devuelve la lista propia del pack.

@@ -1,0 +1,127 @@
+# The trainer page's own lines (com.ziggfreed.common.objectives.trainer) and the library's sample trainer.
+# The file name is the key PREFIX: an entry here resolves as ziggfreedcommon.trainer.<key>.
+
+page.title.none = Mester
+page.lead = Válassz valamit a listából, hogy lásd, mit tesz, és mibe kerül.
+page.empty = Most nincs itt mit tanulni.
+page.unavailable = Ez a mester most nem tud tanítani.
+action.failed = Valami elromlott. Próbáld újra egy pillanat múlva.
+none = Itt nincs mester.
+refused.far = Menj a mesterhez, hogy ezt megtedd.
+
+part.learn = Tanulás
+part.quests = Küldetések
+part.services = Szolgáltatások
+
+learn.meta = {0}, {1, number}. szint
+learn.cost = {0, number} {0, plural, other {pont}}
+learn.block = Mi kell hozzá
+learn.need.level = Érj el {0, number}. szintet itt: {1}
+learn.need.free = Ingyen tanulható
+learn.need.points = {0, number} {0, plural, other {pont}} innen: {1}
+learn.taken = {0, number} / {1, number} alkalommal megtanulva
+learn.action = Tanulás
+learn.confirm = Nyomd meg újra a fizetéshez
+learn.done = Megtanultad: {0}.
+learn.state.learn = Tanulás
+learn.state.learned = Megtanulva
+learn.state.level = {0, number}. szint
+learn.state.locked = Zárolva
+# Why a pick cannot be learned is the track module's line (ziggfreedcommon.track.lang, refused.*), as on the tree.
+
+quest.meta = Küldetés
+quest.action = Küldetés megtekintése
+quest.hint = Vállald el, add le és vedd át a mester küldetéslistájában.
+quest.refused = A küldetéslistát nem sikerült megnyitni.
+quest.state.available = Elérhető
+quest.state.active = Aktív
+quest.state.collect = Átvehető
+quest.state.done = Kész
+quest.state.waiting = Később
+quest.state.locked = Zárolva
+
+# Every service's row reads this once it can be done.
+service.state.ready = Kész
+
+# The respec: {0} the track; in service.respec.meta {0} how many picks it would clear. What a respec did, and why one
+# was refused, is the track module's line (ziggfreedcommon.track.lang, respec.* and refused.*), as on the tree.
+service.respec.title = {0} visszaállítása
+service.respec.meta = {0, number} {0, plural, other {választást}} kell újra megtenni
+service.respec.meta.none = Még nincs mit visszaállítani
+service.respec.lead = Törli minden választásodat itt: {0}, és visszaadja az összes pontot, amibe került. Amit egy mester tanított, megmarad.
+service.respec.price = Ár
+service.respec.free = Ingyen
+service.respec.action = Visszaállítás
+service.respec.confirm = Nyomd meg újra a visszaállításhoz
+
+# A respec of one kind of pick on every track (a respec file whose Where names this trainer): its row's meta, {0} how
+# many picks it would clear; the page's line when the file has no description of its own; what it gives back.
+service.respec_kind.meta = {0, number} {0, plural, other {választást}} kell törölni
+service.respec_kind.lead = Töröl mindent, amit ebből a fajtából megtanultál, és visszaadja, amibe került, levonva a megtartott részt. Ami ajándékba kaptál, megmarad.
+service.respec_kind.back = Visszakapod
+service.respec_kind.back.none = Nincs mit visszaadni
+
+# The next prestige of a track, shown once the climb has reached the level it needs: {0} the track. In
+# service.prestige.meta {0} is the prestige it starts; in service.prestige.done {1} is the prestige now; in
+# service.prestige.line.gain {0} is the percent more every gain on it pays and {1} the track.
+service.prestige.title = {0} presztízse
+service.prestige.meta = A(z) {0, number}. presztízs kész
+service.prestige.lead = Kezdd újra a(z) {0} képességet, és mássz fel megint.
+service.prestige.block = Mi történik
+service.prestige.line.best = A legjobb szinted megmarad, és minden, amit megnyitott, is.
+service.prestige.line.keep = A választásaid megmaradnak.
+service.prestige.line.remember = A választásaid félre kerülnek, és újra megteheted őket, ahogy visszamászol.
+service.prestige.line.clear = A választásaid törlődnek, így újra választhatsz.
+service.prestige.line.taught = Amit egy mester tanított, megmarad.
+service.prestige.line.gain = Ettől kezdve {0, number}%-kal többet kapsz itt: {1}.
+service.prestige.action = Presztízs
+service.prestige.confirm = Nyomd meg újra a presztízshez
+service.prestige.done = Újrakezdted: {0}. Ez a(z) {1, number}. presztízs.
+service.prestige.refused.none = {0} nem ad több presztízst neked.
+
+# The picks a prestige put aside on a track, shown while any wait: {0} the track. In service.respend.meta {0} is how
+# many; in service.respend.done {0} is how many came back and {1} the track.
+service.respend.title = A választásaid itt: {0}
+service.respend.meta = {0, number} {0, plural, other {választás}} félretéve
+service.respend.lead = Az utolsó presztízsed félretette ezeket a választásokat. Vedd vissza őket a megtételük sorrendjében, amíg a pontjaid elegendők.
+service.respend.block = Mi jön vissza
+service.respend.action = Újra felvétel
+service.respend.confirm = Nyomd meg újra a felvételhez
+service.respend.done = {0, number} {0, plural, other {választás}} visszakerült ide: {1}.
+service.respend.none = A(z) {0} félretett választásai közül még egy sem térhet vissza.
+
+# A track's suggested build, shown while there are points to spend on it and picks of it not taken yet: {0} the
+# track. In service.starter.meta {0} is how many picks are left of it; in service.starter.done {0} is how many were
+# taken and {1} the track.
+service.starter.title = Javasolt build: {0}
+service.starter.meta = {0, number} {0, plural, other {választás}} van hátra
+service.starter.lead = Költsd a pontjaidat itt: {0}, a javasolt módon, sorrendben, amíg elegendők. A visszaállítás után később magad választhatsz.
+service.starter.block = A build
+service.starter.action = Pontok elköltése
+service.starter.confirm = Nyomd meg újra az elköltéshez
+service.starter.done = {0, number} {0, plural, other {választást}} tettél a javasolt buildből itt: {1}.
+service.starter.none = A javasolt buildből még semmi sem vehető fel itt: {0}.
+
+# The stance screen a trainer opens, for a track whose picks join a stance held here. {0} is the track.
+service.stances.title = Harcállások: {0}
+service.stances.meta = Válaszd ki, mely harcállásokat tartod
+service.stances.lead = A(z) {0} néhány választása csak addig számít, amíg harcállásban tartod őket. Nyisd meg a harcállás képernyőt, hogy kiválaszd, melyeket, és hogy letegyél egyet.
+service.stances.action = Harcállások megnyitása
+service.stances.refused = Most nem tartható itt harcállás.
+
+# The offers a trainer sells for a track, each one a shop offer tagged with the track. The offer's own name and line
+# come from the offer; these are the words around it.
+service.offers.untitled = Ajánlat
+service.offers.state.bought = Megvéve
+service.offers.state.locked = Zárolva
+service.offers.price = Ár
+service.offers.action = Megveszem
+service.offers.confirm = Nyomd meg újra a vételhez
+
+# A pick a list names more than once: {0} how many times.
+service.picks.ranks = {0, number} {0, plural, other {rang}}
+
+example.name = Minta mester
+example.greet = Azt tanítom, amit a minta pálya kínál. Gyere vissza, ahogy feljebb mászol, minél feljebb jutsz, annál több a tanulnivaló.
+example.opt.train = Gyakorlás
+example.opt.farewell = Viszlát.

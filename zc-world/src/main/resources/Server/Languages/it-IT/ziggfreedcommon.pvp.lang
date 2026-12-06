@@ -1,0 +1,61 @@
+# What everyone in the world reads about a bounty (the world's PvP rules, Bounty.Announce): {0} and {1} are player
+# names, the last number the kills in a row the bounty stands on.
+bounty.raised = {0} ha una taglia sulla testa dopo {1, number} {1, plural, one {uccisione} other {uccisioni}} di fila
+bounty.grew = La taglia di {0} cresce: {1, number} {1, plural, one {uccisione} other {uccisioni}} di fila
+bounty.ended = {0} ha chiuso la taglia di {1} da {2, number} {2, plural, one {uccisione} other {uccisioni}}
+bounty.lost = La taglia di {0} da {1, number} {1, plural, one {uccisione} other {uccisioni}} è sparita
+bounty.fled = {0} se n'è andato a metà scontro, e la sua taglia da {1, number} {1, plural, one {uccisione} other {uccisioni}} è sparita
+
+# A quest step or achievement criterion of the three PvP kinds: {0} is how many, {1} the target (Player).
+objective.player_kill = Sconfiggi {0} giocatori
+objective.player_kill.any = Sconfiggi {0} giocatori
+objective.player_assist = Aiuta a sconfiggere {0} giocatori
+objective.player_assist.any = Aiuta a sconfiggere {0} giocatori
+objective.player_bounty = Chiudi {0} taglie
+objective.player_bounty.any = Chiudi {0} taglie
+
+# The PvP readings for requirement lines (Factors/Pvp_Streak.json, Factors/Pvp_Bounty.json).
+factor.pvp_streak = uccisioni di fila senza morire
+factor.pvp_bounty = una taglia sulla tua testa
+
+# The PvP statistics on the Records board (Stats/Pvp_*.json).
+stat.kills = Giocatori Sconfitti
+stat.assists = Assist ai Giocatori
+stat.deaths = Sconfitte da Giocatori
+stat.best_streak = Miglior Serie di Uccisioni
+stat.bounties = Taglie Concluse
+
+# The PvP Rules screen on /zigadmin (OwnerForms/Pvp_Rules.json).
+form.rules.title = Regole PvP
+form.rules.desc = Come le uccisioni tra giocatori vengono accreditate in ogni mondo: assist, ciò che non paga nulla, e taglie.
+form.rules.note = Se i giocatori possono farsi del male è l'interruttore PvP del mondo stesso, /world config pvp. Queste regole dicono cosa vale un'uccisione tra loro.
+form.rules.on = Regola in uso
+form.rules.on.hint = Disattivo tiene la regola e non la applica da nessuna parte.
+form.rules.enabled = Uccisioni accreditate qui
+form.rules.enabled.hint = Disattivo: un'uccisione tra giocatori non vale nulla in questi mondi: niente uccisione, niente assist, niente serie, niente taglia.
+form.rules.heading.credit = Uccisioni e assist
+form.rules.assist = Tempo di assist (secondi)
+form.rules.assist.hint = Chiunque abbia ferito un giocatore fino a così tanto prima che morisse condivide l'uccisione come assist, in base a quanto danno ha inflitto.
+form.rules.environment = Credito per cadute e lava (secondi)
+form.rules.environment.hint = Una morte per caduta, lava o annegamento entro così poco dal colpo di un giocatore conta come uccisione di quel giocatore. 0 non ne conta mai.
+form.rules.idle = Vittima inattiva (secondi)
+form.rules.idle.hint = Uccidere un giocatore che non si è mosso, non ha guardato intorno né usato nulla per così tanto non vale nulla. 0 non considera mai nessuno inattivo.
+form.rules.fresh = Appena tornato (secondi)
+form.rules.fresh.hint = Uccidere un giocatore entro così poco dal suo ritorno dalla morte non vale nulla, così un punto di rinascita non si può presidiare.
+form.rules.repeat.steps = Stesso giocatore di nuovo
+form.rules.repeat.steps.hint = Cosa vale ogni uccisione dello stesso giocatore nella finestra qui sotto, in ordine: 1, 0 conta la prima per intero e nulla dopo; 1, 0.5, 0 conta la seconda metà. Contato per ogni uccisore e aiutante a parte.
+form.rules.repeat.window = Finestra dello stesso giocatore
+form.rules.repeat.window.hint = Per quanto tempo si ricorda un'uccisione dello stesso giocatore: un intervallo come 60m o 2h, oppure Daily o Weekly.
+form.rules.heading.bounty = Taglie
+form.rules.bounty.on = Taglie
+form.rules.bounty.on.hint = Disattivo: nessuna serie mette una taglia su nessuno in questi mondi.
+form.rules.bounty.at = Taglia dopo (uccisioni)
+form.rules.bounty.at.hint = Quante uccisioni contate di fila, senza morire, mettono una taglia su un giocatore.
+form.rules.bounty.per = Valore della taglia per uccisione (%)
+form.rules.bounty.per.hint = Chiudere una taglia vale questa quota della salute del giocatore caduto per ogni uccisione della sua serie.
+form.rules.bounty.max = Massimo di uccisioni contate
+form.rules.bounty.max.hint = Il massimo di uccisioni di una serie che il valore della taglia conta.
+form.rules.bounty.logout = Uscita a metà scontro (secondi)
+form.rules.bounty.logout.hint = Lasciare il server entro così poco dal colpo di un altro giocatore chiude la serie e la sua taglia, e non paga nessuno. 0 non la chiude mai.
+form.rules.bounty.announce = Avvisa tutti
+form.rules.bounty.announce.hint = Attivo: tutti nel mondo leggono una riga quando una taglia sale, cresce e finisce.

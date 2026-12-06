@@ -9,12 +9,15 @@ command.desc.list = Her zindanı ve nasıl kurulduğunu listele.
 command.desc.status = Şu an açık olan zindan kopyalarını listele.
 command.desc.close = Bir zindan kopyasını hemen kapat. İçerideki herkes girdiği yere geri döner.
 command.desc.enter = Boş bir alanda kendin bir zindana gir.
+command.desc.layout = Üretilen bir zindanın tek bir tohumdan dizdiği odaları listele.
 command.desc.arg.copy = Kapatılacak kopya, dünya adıyla, crypt-1 gibi.
 command.desc.arg.dungeon = Girilecek zindan, kimliğiyle, crypt gibi.
+command.desc.arg.seed = Tur tohumu, 42 gibi bir tam sayı.
 command.list.none = Yüklü zindan yok.
 command.list.header = {0, number} {0, plural, one {zindan} other {zindan}}:
 command.list.dungeon = {0} ({1}): {2}. Zorluk {3}, sezon {4}.
 command.list.place = Şablon {0}, prefab {1}.
+command.list.place.layout = Şablon {0}, odalar her turda {1} planından dizilir.
 command.list.share = Kopya başına {0, number} {0, plural, one {alan} other {alan}}, aralarında {1, number} {1, plural, one {blok} other {blok}}, alan başına {2, number} {2, plural, one {oyuncu} other {oyuncu}}, {3}.
 command.list.run = Oyuncular alanlarında {0, number}, {1, number}, {2, number} noktasına iner. {3}. Toplu yenilgide {4}. Bir kopya boşaldıktan {5, number} {5, plural, one {saniye} other {saniye}} sonra kapanır.
 command.status.none = Açık zindan kopyası yok.
@@ -27,12 +30,18 @@ command.enter.unknown = {0} adında yüklü bir zindan yok. /zigdungeon list ola
 command.enter.closed = {0} şu an girilemez: {1}.
 command.enter.no_prefab = {0} için prefab belirtilmemiş, alanları boş bir boşluk olurdu.
 command.enter.missing_prefab = {0}, {1} prefabını istiyor, ama yüklü hiçbir paket bunu getirmiyor.
+command.enter.missing_layout = {0} odalarını, yüklü hiçbir paketin tanımlamadığı {1} planından dizer.
 command.enter.audit_error = {0} girilemez: zindan dosyasında bir hata var. Sunucu günlüğü neyin düzeltileceğini söyler.
 command.enter.on_the_way = Zaten bir zindana giriyorsun.
 command.enter.inside = Zaten bir zindan alanındasın. Önce oradan çık.
 command.enter.full = Bu alan dolu.
 command.enter.copy_gone = O zindan kopyası az önce kapandı. Tekrar dene.
 command.enter.failed = Zindan kopyası açılamadı ya da ışınlanma reddedildi. Sunucu günlüğü nedenini söyler.
+command.layout.not_generated = {0} tek bir prefab yapıştırır, bu yüzden düzeni yok. Yalnızca Area.Layout'u olan bir zindanın var.
+command.layout.bad_seed = {0} bir tohum değil. 42 gibi bir tam sayı yaz.
+command.layout.none = {0} planı {1} tohumundan {2, number} {2, plural, other {denemede}} bir düzen çıkaramadı: {3}
+command.layout.header = Plan {0}, tohum {1}: {2, number} {2, plural, other {oda}}, yolda {3, number}, {4}, {5, number} ms'de dizildi.
+command.layout.room = {0, number}. {1} varyant {2, number}, konum {3, number} {4, number} {5, number}, {6, number} derece döndürülmüş, {7} ({8})
 
 # Words the lines above nest.
 state.open = açık
@@ -52,6 +61,15 @@ status.tick.unknown = Tik süresi henüz bilinmiyor
 status.taking = Parti alıyor
 status.empty = Boş, {0, number} {0, plural, one {saniye} other {saniye}} sonra kapanır
 status.closing = Kapanıyor
+layout.relax.none = yazıldığı gibi
+layout.relax.optional_branches_dropped = isteğe bağlı dalları çıkarılmış
+layout.relax.counts_at_minimum = her sayı en düşükte
+layout.part.path = yolda
+layout.part.link = yoldaki bir bağlantı
+layout.part.gate = bir dalın kapısı
+layout.part.branch = bir dalda
+layout.part.need = bir ihtiyaca karşılık
+layout.part.cap = bir üst sınır
 
 # What a player is told when a way in (a block, a character, a conversation) cannot send them into a dungeon.
 # {0} is the dungeon's name, {1} its season's. In entry.cost, {1} is the item the dungeon takes on the way in and
@@ -66,6 +84,8 @@ entry.copy_gone = Sen vardığında {0} kapandı. Tekrar dene.
 entry.unavailable = {0} şu an girilemez.
 entry.unavailable.unnamed = O zindana şu an girilemez.
 entry.cost = {0} zindanına girmek için {1} x{2, number} gerekir.
+entry.tier_locked = {0} henüz partine açık değil. Seninle olan herkesin önce {1} bölümünü bitirmesi gerek.
+entry.refund.title = {0} için giriş bedelin
 
 # The results screen each member sees when their party clears a run. The screen paints most of these lines where
 # a value cannot be filled in; only results.time (the run's length, m:ss) and results.team_total carry one.
@@ -76,6 +96,11 @@ results.breakdown = Turun
 results.party = Partin
 results.damage = Patronlara hasar
 results.bosses = Yenilen patronlar
+results.rooms = Temizlenen odalar
+results.puzzles = Çözülen bulmacalar
+results.secrets = Bulunan sırlar
+results.deaths = Ölümler
+results.under_par = Hedef süreyi geçtin
 results.rewards = Bitirme ödülü
 results.no_rewards = Bu sefer bitirme ödülü yok.
 results.pending = Çantaların dolu. Kalanı menündeki Alınacaklar sekmesinde bekliyor.
@@ -87,6 +112,8 @@ results.close = Kapat
 results.team_total = Toplam {0, number}
 
 clear.banner = {0} temizlendi
+clear.under_par.title = Hedef süreyi geçtin
+clear.under_par = Partin {0} sürede bitirdi, hedef süre {1} idi.
 
 # What a player reads a moment after they arrive in a dungeon area while its run is going. The dungeon's name
 # heads it; under it, what to do there (the dungeon's own GoalKey line, else the lines below built from what
@@ -96,10 +123,39 @@ goal.all_bosses = Her patronu yen.
 goal.objective = Zindanın görevini bitir.
 goal.survive = {0} boyunca dayan.
 goal.time_limit = {0} içinde bitir, yoksa tur başarısız olur.
+goal.par = Hedef süreyi geçmek için {0} altında bitir.
 goal.wipe = Herkes aynı anda düşerse tur başarısız olur.
 goal.time.seconds = {0, number} {0, plural, one {saniye} other {saniye}}
 goal.time.minutes = {0, number} {0, plural, one {dakika} other {dakika}}
 goal.time.minutes_seconds = {0, number} {0, plural, one {dakika} other {dakika}} {1, number} {1, plural, one {saniye} other {saniye}}
+goal.endless = Elinden geldiğince dayan. Temizlediğin her dalga sandığına eklenir.
+goal.endless_limit = Tur {0} sonra biter.
+goal.endless_end = Tur, herkes aynı anda düşünce biter ve sandığın sende kalır. Dalgalar arasında ayrılıp sandığı yanında da götürebilirsin.
+goal.daily = Bugünün günlüğü: her parti aynı odalarda yürür.
+goal.omen = Alamet: {0}
+tier.named = {0}: Kademe {1, number}
+tier.named.own = {0}: {1}
+tier.name = Kademe {0, number}
+gate.lead = Partinin ne kadar derine ineceğini seç. Seninle olan herkesin açtığı herhangi bir kademeyi seçebilirsin.
+gate.tiers = Kademeler
+gate.daily = Bugünün günlük seferi
+gate.omens = Bu haftanın alametleri, her Pazartesi gece yarısı UTC'de yenilenir
+gate.tier.omens = Bu hafta: {0}
+gate.tier.no_omens = Alamet yok
+gate.daily.meta = Bugün her parti için aynı odalar. Gece yarısı UTC'de yeni bir düzen gelir.
+gate.daily.omens = Bugün her parti için aynı odalar. Bu hafta: {0}
+gate.next = {1} açmak için {0} bitir.
+gate.none = Burada partine henüz açık bir kademe yok.
+omen.list = {0}, {1}
+factor.dungeon_omen = bu seferin bir alameti
+factor.dungeon_tier = bu seferin kademesi
+endless.breather.title = Dalga {0, number} temizlendi
+endless.breather = Sıradaki dalga {0, number}. Şimdi ayrılıp sandığını koruyabilirsin.
+endless.over = {0}: {1, number} {1, plural, other {dalga}} temizlendi
+endless.chest = Sandığın girdiğin yerde bekliyor.
+endless.claims = Ödülün Alınacaklar sekmesinde bekliyor.
+checkpoint.title = Kontrol noktasına varıldı
+checkpoint.subtitle = Partin iyileşir, düşen herkes buraya döner.
 
 # What each member still in the area is told when their run fails. {0} is the dungeon's name.
 run.failed.time_limit = {0} içinde süre doldu. Tur başarısız oldu.
@@ -107,3 +163,39 @@ run.failed.wipe = Bütün partin {0} içinde düştü. Tur başarısız oldu.
 
 # Records' Boss Fights, for a fight fought inside a dungeon. {0} is the fight's name, {1} the dungeon's.
 records.fight = {0}, {1} içinde
+lock.cracked_wall.name = Çatlak Duvar
+lock.root_wall.name = Kök Duvar
+lock.sunken_chest.name = Batık Sandık
+lock.rubble_heap.name = Moloz Yığını
+lock.glowing_bloom.name = Parlayan Çiçek
+tier.daily_named = {0}: Günlük Tur
+gate.open.party = Partine açık
+gate.open.you = Sana açık
+gate.omens.head = Bu haftanın alametleri
+gate.omens.sub = Her Pazartesi gece yarısı UTC'de yenilenir
+gate.chests = Sandıklar
+gate.daily.tag = Bugünün günlük seferi
+gate.daily.target = Hedef süre {0}
+gate.go = İçeri gir
+gate.pays = Öder
+gate.pays.line = Öder: {0}
+gate.pays.sometimes = bazen {0}
+gate.pays.note = Bazen {0}
+gate.pays.one_of = {0} içinden biri
+gate.list = {0}, {1}
+gate.mark.head = Sonraki geçiş
+gate.mark.full = Tam ödeme
+gate.mark.most = Dörtte üç ödeme
+gate.mark.half = Yarım ödeme
+gate.mark.quarter = Çeyrek ödeme
+gate.mark.none = Ödeme yok
+gate.party.in = Partin {0} içinde
+gate.party.join = Onlara katılmak için {0} seç.
+gate.party.inside = Şu an içeride: {0}.
+gate.party.unopened = {0} henüz {1} açmadı
+gate.party.unopened.how = Partin, {1} {2} bitirdiğinde {0} seçebilir.
+gate.chest.waiting = Beklemede
+gate.chest.taken = Alındı
+gate.chest.taken.week = Bu hafta aldın. Pazartesi yeniden dolar.
+gate.chest.taken.day = Bugün aldın. Gece yarısı UTC'de yeniden dolar.
+gate.chest.name = Ödül Sandığı

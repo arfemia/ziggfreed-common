@@ -1,0 +1,34 @@
+# The owner screen for the temple hub's districts (the Hub Districts form on /zigadmin). The file name is the key
+# PREFIX: an entry here resolves as ziggfreedcommon.hub.admin.<key>.
+
+form.districts.title = Hub-Viertel
+form.districts.desc = Welche Viertel im Tempel-Hub stehen und wo. Wähle ein Viertel, um es zu ändern.
+form.districts.enabled = Viertel steht im Hub
+form.districts.enabled.hint = Aus lässt das Viertel in jeder Hub-Kopie weg, die ab jetzt öffnet, und sein Grundstück zeigt das Gerüst. Eine schon offene Kopie behält ihr Layout, bis sie sich schließt.
+form.districts.season = Saison
+form.districts.season.hint = Die Jahreszeit, in der das Viertel steht, nach ihrer ID. Leer heißt das ganze Jahr.
+form.districts.heading.lot = Parzelle
+form.districts.lot = Parzelle, auf der es steht
+form.districts.lot.hint = Eines der festen Grundstücke des Hubs: Vorhalle in der Mitte, Nord, Ost, Süd und West darum herum, oder ein kleines Eckgrundstück wie North_East_1. Zwei Viertel auf einem Grundstück werden gemeldet, und das erste behält es.
+form.districts.size = Größe
+form.districts.size.hint = Small ist 24 Blöcke im Quadrat, Large ist 64. Ein Viertel, das größer ist als sein Grundstück, steht nirgends. Leer passt auf jedes Grundstück, das es nennt.
+form.districts.size.small = Klein
+form.districts.size.large = Groß
+form.districts.fills = Füllt leere Parzellen
+form.districts.fills.hint = An: Ohne genanntes Grundstück steht das Viertel auf jedem Grundstück seiner Größe, das kein anderes Viertel hat. Aus heißt: Es steht nur, wo man es hinstellt.
+form.districts.heading.prefab = Bau
+form.districts.base = Prefab
+form.districts.base.hint = Das Prefab, aus dem das Viertel gebaut wird, etwa MyPack.Hub.Guild_Hall, oder ein Pool, der auf .* endet. Leer heißt nur der Boden und die Punkte.
+form.districts.overlays = Overlay-Prefabs
+form.districts.overlays.hint = Prefabs, der Reihe nach über die Basis geschrieben, durch Kommas getrennt: Ausschmückung oder Saison-Deko. Leer heißt keine.
+form.districts.floor = Bodenblock
+form.districts.floor.hint = Der Block, in dem der Boden des Grundstücks gelegt wird. Leer überlässt den Boden dem Prefab.
+form.districts.containers = Truhen und Behälter behalten
+form.districts.containers.hint = An behält die Truhen und anderen Behälter der Prefabs. Aus lässt sie weg, da jede Kopie sie wieder voll baut.
+form.districts.heading.marker = Kartenmarkierung
+form.districts.icon = Markierungssymbol
+form.districts.icon.hint = Das Kartenbild, das die Markierung nutzt, etwa Warp.png, Portal.png, Home.png, Spawn.png oder Campfire.png.
+form.districts.markername = Markierungsname (Sprachschlüssel)
+form.districts.markername.hint = Der Sprachschlüssel des Namens, den die Markierung zeigt. Leer heißt: Die Markierung hat keinen Namen.
+form.districts.markeranchor = Markierungsort
+form.districts.markeranchor.hint = Einer der benannten Punkte des Viertels, an den die Markierung kommt. Leer setzt sie in die Mitte des Grundstücks.

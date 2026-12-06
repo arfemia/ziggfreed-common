@@ -3,6 +3,7 @@
 # A fájlnév a kulcs ELŐTAGJA: az itteni bejegyzés ziggfreedcommon.calendar.<key> néven oldódik fel.
 
 factor.calendar_live = egy futó naptári esemény
+factor.calendar_live_of = {0} legyen bekapcsolva
 factor.calendar_year = egy futó naptári esemény éve
 factor.feature = egy funkció, amelyet ez a szerver bekapcsolt
 

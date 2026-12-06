@@ -1,0 +1,34 @@
+# The player-facing mark lines. A mark is a short sign a player shows after their name: above their head, in
+# menus and leaderboards, and in chat where the server shows names there. The file name is the key PREFIX: an
+# entry here resolves as ziggfreedcommon.mark.<key>. A mark is named by mark.<id>.name in whichever lang file
+# ships it (else its id spelled out) and described by mark.<id>.flavor; the sign itself is never translated.
+
+# How a name and a mark sit together in a menu or a chat line: {0} is the name, {1} the mark's sign.
+name = {0} {1}
+
+# How a Mark reward reads on a reward chip: {0} is the mark's name, {1} its sign.
+chip = İşaret: {0} {1}
+
+# The notice when a player gets a mark: {0} is its name, {1} its sign.
+unlocked = Yeni işaret: {0} {1}
+unlocked_hint = Bir işaret adının yanında, kafanın üstünde ve menülerde görünür. Seçimini Ayarlar'da, Unvan altında yap.
+
+# The Marks screen on the owner menu (/zigadmin).
+form.title = İşaretler
+form.desc = Bir oyuncunun adının yanındaki simgelerin nerede görüneceği ve her işaretin anahtarı, listedeki yeri ve gizliliği.
+form.heading.where = İşaretlerin göründüğü yer
+form.nameplate = Başın üstünde
+form.nameplate.hint = Oyuncunun işaretini kafasının üstündeki adının sonrasında göster. Her oyuncu orada aynı simgeyi görür.
+form.menus = Menülerde ve panolarda
+form.menus.hint = Oyuncunun işaretini menülerde, sıralamalarda, parti listelerinde ve Almanak'ta adının sonrasında göster.
+form.chat = Sohbette
+form.chat.hint = Oyuncunun işaretini sohbette adının sonrasında göster. Sen açmadıkça kapalıdır, sohbetteki unvanlar gibi.
+form.auto_show = Yeni işareti hemen göster
+form.auto_show.hint = Hiç işaret göstermeyen ve hiçbirini göstermemeyi seçmemiş bir oyuncu aldığı ilk işareti gösterir.
+form.note = Değiştirmek için aşağıdan bir işaret seç. Görünüşü kendi dosyasında kalır.
+form.enabled = Sunulur
+form.enabled.hint = Kapalıyken bu işaret, sahibi olan hiç kimseden alınmadan her adın yanında ve listede gizlenir.
+form.order = Listedeki yeri
+form.order.hint = Küçük olan unvan listesinde önce gelir. Aynı sayılı işaretler kimliğe göre sıralanır.
+form.hidden = Kazanılana dek gizli
+form.hidden.hint = Açıkken bu işaret, bir oyuncu ona sahip olana dek kazanılacak işaretlerin sayısından hariç tutulur.

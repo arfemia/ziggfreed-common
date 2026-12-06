@@ -1,0 +1,265 @@
+# The tree page (com.ziggfreed.common.track.tree): a track's tree of picks, a tab per branch with its rows by the
+# points spent in that branch, and a tab for the saved builds and the respec. The file name is the key PREFIX: an
+# entry here resolves as ziggfreedcommon.tree.<key>.
+
+page.empty = Qui non c'è nessun albero da mostrare per ora.
+action.failed = Qualcosa è andato storto. Riprova tra un momento.
+
+# The header: {0} the player's level on the track; the two figures; {0} what every point spent gives. header.list
+# joins two of those, {0} and {1}. header.xp: {0} the XP still to earn, {1} the next level.
+header.level = Livello {0, number}
+header.spent = Punti spesi
+header.left = Punti da spendere
+header.each = {0} per ogni punto che spendi
+header.list = {0}, {1}
+header.xp = {0, number} XP al livello {1, number}
+header.top = Il livello massimo
+
+# The two views of a track's page, and the banner's way back when a page names none of its own.
+view.road = Strada
+view.tree = Albero dei talenti
+back = Indietro
+
+# The Road. A level's point: {0} the XP still to earn; {0} the talent it went to; {0} its branch, {1} its rank, {2} its
+# ranks; a point spent somewhere this page cannot name. A level's reward: {0} the level. What a level opens: {0} the
+# talents. A trainer's pick: {0} the pick, {1} the trainer. A folded decade: {0} its points, {1} how they split, each
+# road.split {0} points in the branch {1}; {0} a reward collected.
+road.point.ahead = Un punto talento
+road.to_go = Mancano {0, number} XP
+road.point.waiting = Punto talento: in attesa
+road.point.spent = Punto talento: {0}
+road.point.meta = {0}, grado {1, number} di {2, number}
+road.point.root = Base, grado {0, number} di {1, number}
+road.point.used = Punto talento: speso
+road.spend = Spendi
+road.unlock = Ricompensa del livello {0, number}
+road.collected = Ritirato
+road.collect = Ritira
+road.collect.claims = Ti aspetta nella scheda Ritiri.
+road.opens = Si apre nel tuo albero: {0}
+road.trainer = Pronto da imparare da un istruttore: {0}
+# You are here: when the climb reached its level ({0} the level; {1} the days since; on a date, {1} the month and {2}
+# the day of the month as numbers, ordered as the locale writes a date), counted in the server's days. road.here.meta
+# joins what the row already says ({0}) with that line ({1}).
+road.reached.today = Hai raggiunto il livello {0, number} oggi
+road.reached.yesterday = Hai raggiunto il livello {0, number} ieri
+road.reached.days = Hai raggiunto il livello {0, number} {1, number} giorni fa
+road.reached.on = Hai raggiunto il livello {0, number} il {1, number}/{2, number}
+road.reached.long = Hai raggiunto il livello {0, number} più di un anno fa
+road.here.meta = {0}. {1}
+road.trainer.at = Impara {0} da {1}
+road.trainer.later = Da un istruttore: {0}
+road.trainer.learned = Imparato da un istruttore: {0}
+road.decade.points = {0, number} {0, plural, one {punto} other {punti}}: {1}
+road.split = {0, number} in {1}
+road.decade.collected = {0} ritirato
+
+# The build beside the Road. A branch: {0} its points spent of {1} in all. Its big talents: {0} the ones taken; {0} the
+# next, {1} the points it asks in its branch, {2} its level. Its next row: {0} the points it asks, {1} how many more.
+# Further up the road: {0} the level, {1} what it pays; {1} how many talents open; the last level paying a point.
+build.head = Il tuo build
+build.branch = {0, number} di {1, number} punti
+build.big.taken = Preso: {0}
+build.big.next = {0}: a {1, number} punti e livello {2, number}
+build.big.next.points = {0}: a {1, number} punti
+build.row.next = Prossima riga a {0, number} punti: ne mancano {1, number}
+build.row.all = Ogni riga aperta
+build.ahead.head = Più avanti lungo la strada
+build.ahead.unlock = Livello {0, number}: {1}
+build.ahead.opens = Livello {0, number}: {1, number} {1, plural, one {nuovo talento si apre} other {nuovi talenti si aprono}} nel tuo albero
+build.ahead.last = Livello {0, number}: il tuo ultimo punto talento
+build.spend = Spendi {0, number} {0, plural, one {punto} other {punti}}
+
+# The Talent tree: a branch's points; a node's tooltip, {0} its name and {1} where it stands; a node switched off on this
+# server; one learned at a trainer.
+column.points = {0, number} {0, plural, one {punto} other {punti}}
+node.tip = {0}\n{1}
+state.off = Disattivato su questo server
+state.trainer = Appreso da un istruttore
+
+# The panel: Spend, {0} the points a take costs; a pick bought with a price; the caption under the buttons.
+action.spend = Spendi {0, number} {0, plural, one {punto} other {punti}}
+action.buy = Compra
+hint.undo.short = Puoi annullare finché non chiudi questa pagina.
+
+# The tabs: the picks outside every branch, and the saved builds with the respec.
+tab.root = Basi
+tab.builds = Build
+
+# A row's heading: {0} its place in the branch. A locked row: {0} the points still to spend, {1} the branch.
+row.open = Riga {0, number}
+row.locked = Ancora {0, number} in {1}
+
+# A pick's line. Its cost, {0} points a rank or once; a free pick; one side of a choice, {0} its cost line. The state
+# word: {0} the level it opens at.
+node.meta.rank = {0, number} {0, plural, one {punto} other {punti}} per grado
+node.meta.once = {0, number} {0, plural, one {punto} other {punti}}
+node.meta.free = Gratis
+node.meta.face = {0}, un lato di una scelta
+state.ready = Pronto
+state.taken = Preso
+state.level = Livello {0, number}
+state.closed = Chiuso
+state.locked = Bloccato
+state.points = Servono punti
+
+# A pick's page. The meta: {0} its branch and {1} its row; a pick outside every branch. {0} ranks taken of {1}.
+detail.meta = {0}, riga {1, number}
+detail.meta.root = Fuori dai rami
+detail.ranks = Grado {0, number} di {1, number}
+block.gives = Cosa dà
+block.gives.rank = Cosa dà ogni rango
+block.needs = Cosa richiede
+block.choice = Scegline uno
+# What a pick needs: {0} points in the branch {1}; {0} the level; {0} the pick to take first; {0} points, from the
+# track {1} when another track's points pay.
+need.branch = {0, number} {0, plural, one {punto} other {punti}} in {1}
+need.level = Livello {0, number}
+need.before = Prima {0}
+need.points = {0, number} {0, plural, one {punto} other {punti}} da spendere
+need.points.from = {0, number} {0, plural, one {punto} other {punti}} da {1}
+need.other = Qualcos'altro che richiede
+# Under a talent nobody on this server can take (the server lacks what it needs): its points count toward the rows
+# above it, as if taken, but such talents together never count for more than the points the player has earned.
+need.counts_above = Qui nessuno può prenderlo, quindi i suoi punti contano per le righe sopra di esso, ma mai per più dei punti che hai guadagnato
+need.free = Si prende gratis
+tag.taken = Preso
+tag.this = Questo
+action.take = Prendi
+# A take that charges a price, after its first press: a second press pays.
+take.confirm = Premi di nuovo per pagare
+action.undo = Annulla l'ultimo
+hint.undo = Annulla ultima riprende la scelta più recente che hai fatto, qui o altrove. Chiudere questa pagina la termina.
+# Why a pick in a row its branch has not opened yet cannot be taken: {0} the branch and {1} the points still to spend
+# there. Every other reason a pick, a respec or a swap is refused is the track module's (ziggfreedcommon.track.lang).
+# refused.row.earned: the same row in a branch whose talents nobody here can take count as the player earns points, so
+# earning that many more opens it with nothing spent ({0} the branch, unused in English).
+refused.row = Spendi ancora {1, number} {1, plural, one {punto} other {punti}} in {0} per aprire questa riga.
+refused.row.earned = Guadagna ancora {1, number} {1, plural, one {punto} other {punti}} per aprire questa riga.
+
+# What a press did, as a toast: {0} the pick.
+toast.taken = Hai preso {0}.
+toast.undone = Hai annullato {0}.
+# A batch made in one go (a starter build, remembered picks spent again) undone whole: {0} how many picks came back,
+# {1} the track.
+toast.undone.batch = Hai annullato le tue ultime {0, number} {0, plural, one {scelta} other {scelte}} su {1}, tutte fatte in un colpo.
+toast.undo.none = Non resta più nulla da annullare.
+toast.undo.needed = {0} non può ancora essere annullato: una scelta fatta dopo ne ha ancora bisogno. Annulla prima quella.
+# A batch made in one go that cannot be undone yet: {0} how many picks it holds, {1} the track.
+toast.undo.needed.batch = Le {0, number} {0, plural, one {scelta} other {scelte}} fatte in un colpo su {1} non possono ancora essere annullate: una scelta successiva ha ancora bisogno {0, plural, one {di essa} other {di esse}}. Annulla prima quella.
+
+# The saved builds: {0} the build's number; {0} how many picks it holds. In the toasts {0} is the build's number and
+# {1} how many picks it saved or put back.
+section.builds = Build salvate
+build.title = Build {0, number}
+build.meta = {0, number} {0, plural, one {scelta salvata} other {scelte salvate}}
+build.meta.empty = Nulla di salvato
+build.state.active = In uso
+build.lead = Una build salvata tiene le tue scelte, così puoi tornare a esse in un colpo. Un cambio azzera le scelte che hai e riprende quelle della build nell'ordine in cui le hai fatte.
+build.block.price = Quanto costa un cambio
+build.price.free = Gratis
+build.action.swap = Usa questo build
+build.action.save = Salva qui
+build.confirm.swap = Premi di nuovo per cambiare
+build.confirm.save = Premi di nuovo per sostituirlo
+build.confirm.reset = Premi di nuovo per rimetterla
+build.hint.changed = Usarla di nuovo è gratis e la rimette come l'hai salvata: le scelte fatte da allora vengono azzerate.
+build.hint.as_saved = Questa build è in uso proprio come l'hai salvata.
+build.toast.saved = Salvata come build {0, number}: {1, number} {1, plural, one {scelta} other {scelte}}.
+build.toast.swapped = La build {0, number} è in uso: {1, number} {1, plural, one {scelta tornata} other {scelte tornate}}.
+build.toast.in_use = Quella build è già in uso, proprio come l'hai salvata.
+build.toast.unsaved = Le tue scelte non sono in nessuna build salvata, quindi un cambio le perderebbe. Salvale prima come build.
+
+# The respec: {0} how many picks it would clear. What a respec did is the track module's (respec.done, respec.nothing).
+section.respec = Ricomincia
+respec.title = Reimpostazione
+respec.meta = {0, number} {0, plural, one {scelta} other {scelte}} da azzerare
+respec.meta.none = Nulla da azzerare
+respec.lead = Azzera ogni scelta fatta qui e restituisce ogni punto che è costata. Ciò che ti ha insegnato un istruttore resta.
+respec.block.price = Quanto costa
+respec.action = Reimposta
+respec.confirm = Premi di nuovo per reimpostare
+# The respec's tooltip on a track's page when it charges: {0} what it costs.
+respec.tip.price = Azzera ogni scelta fatta qui e restituisce ogni punto che è costata. Ciò che ti ha insegnato un istruttore resta. Costa {0}.
+
+# What a pick gives. A stat raised or lowered reads on the stat's own item-tooltip row
+# (client.itemTooltip.stats.<StatId>, such as "Fire Resistance: {value}%"), its {value} the signed amount below
+# ({0} the amount, or the percent of the stat's base for a .percent one); a stat no tooltip row names reads as
+# grant.stat.row ({0} the stat, {1} the signed amount); a kind of grant that names itself here as
+# grant.kind.<kind>; any other kind.
+grant.amount.more = +{0, number}
+grant.amount.less = -{0, number}
+grant.amount.more.percent = +{0, number}%
+grant.amount.less.percent = -{0, number}%
+grant.stat.row = {0}: {1}
+grant.act = {0} {1}
+grant.other = Un bonus di un genere a sé
+
+# The Claims tab's waiting row for a track with a tree: the button that opens it.
+claims.open = Apri l'albero
+
+# The tools over the board: the saved builds, Compare, the plan, and the picks a prestige put aside.
+tree.build = Build {0, number}
+tree.build.in_use = Build {0, number}: in uso
+tree.compare = Confronta
+tree.plan = Pianifica
+tree.plan.count = Il tuo piano: {0, number} {0, plural, one {punto} other {punti}}
+tree.plan.count.over = {0, number} {0, plural, one {punto pianificato} other {punti pianificati}}, {1, number} da spendere
+tree.plan.spend = Spendi il mio piano ({0, number})
+tree.plan.empty = Premi i talenti per aggiungerli al tuo piano, in ordine.
+tree.remembered = Riprendi le tue vecchie scelte ({0, number})
+plan.add = Aggiungi al mio piano
+plan.remove = Togli dal mio piano
+plan.places = {0, number},{1, number}
+plan.places.more = {0, number}+
+toast.plan.full = Ogni grado di {0} è già preso o pianificato.
+toast.plan.cannot = {0} non può entrare nel tuo piano.
+toast.plan.spent = Hai preso {0, number} {0, plural, one {talento} other {talenti}} dal tuo piano.
+toast.plan.none = Nulla nel tuo piano può essere preso ora.
+toast.plan.passed = Il tuo piano ha saltato ciò che ora non si può prendere: {0}.
+toast.plan.spent.passed = Hai preso {0, number} {0, plural, one {talento} other {talenti}} dal tuo piano. Ha saltato ciò che ora non si può prendere: {1}.
+toast.respent = Hai ripreso {0, number} delle tue vecchie {0, plural, one {scelta} other {scelte}}.
+toast.respent.none = Nessuna delle tue vecchie scelte può ancora tornare.
+
+# The panel's numbers: what a talent gives now and at its next rank.
+panel.now = Ora
+panel.next = Rango successivo
+panel.top = Al rango massimo
+panel.nothing = Ancora nulla
+panel.numbers = Mostra i numeri
+panel.words = Nascondi i numeri
+action.choose = Scegli
+
+# The Choose screen: one choice of the tree, face beside face.
+choose.headline = Scegline uno
+choose.tagline = {0}: {1}, riga {2, number}
+choose.tagline.root = {0}: fuori dai rami
+choose.lead = Scegliere spende {0, number} {0, plural, one {punto} other {punti}}. Puoi annullare finché non chiudi questa pagina, o cambiare più tardi con una reimpostazione.
+choose.good = Ottimo per
+choose.go = Scegli
+choose.back = Torna all'albero
+choose.tip = Scegli {0}: spendi {1, number} {1, plural, one {punto} other {punti}} in {2}.
+choose.tip.root = Scegli {0}: spendi {1, number} {1, plural, one {punto} other {punti}}.
+choose.week.numbers = {0}\n{1}
+choose.gone = Questa scelta è già fatta. Torna all'albero per vederla.
+
+# Compare: the build in use beside a saved build.
+compare.headline = Confronta i build
+compare.left = In uso ora
+compare.left.changed = Build {0, number}, cambiata da quando l'hai salvata
+compare.left.saved = Build {0, number}, come l'hai salvata
+compare.left.unsaved = Non salvato in nessun build
+compare.right.meta = Come l'hai salvato
+compare.col.right = Build {0, number}
+compare.changes = Cosa cambia
+compare.none = Le due build danno lo stesso.
+compare.same = Entrambe danno {0} con i loro punti.
+compare.figure = {0} {1}
+compare.only.left = Solo in quella in uso
+compare.only.right = Solo nella build {0, number}
+compare.warn.changed = Le tue scelte in uso sono cambiate da quando hai salvato la build {0, number}. Usare ora la build {1, number} le rimette come le avevi salvate, a meno che tu non le salvi prima.
+compare.warn.unsaved = Le tue scelte in uso non sono salvate in nessuna build. Usare la build {0, number} le azzera per sempre a meno che tu non le salvi prima.
+compare.use = Usa la build {0, number}
+compare.save_first = Salva prima nella build {0, number}
+compare.save_here = Salva quella in uso come build {0, number}
+compare.save.confirm = Premi di nuovo per sostituire la build {0, number}.

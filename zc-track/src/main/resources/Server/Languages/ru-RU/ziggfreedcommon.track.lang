@@ -1,0 +1,692 @@
+# What the track module says. The file name is the key PREFIX: an entry here resolves as
+# ziggfreedcommon.track.<key>.
+
+# How a requirement on a track reading is named when nothing names the track.
+factor.track_level = уровень на треке
+factor.track_climb = текущий уровень на треке
+factor.track_tier = ранг на треке
+factor.track_prestige = престиж на треке
+# A lock line's name for a reading on a track that names itself: {0} the track.
+factor.level_of = уровень {0}
+factor.climb_of = текущий уровень {0}
+factor.prestige_of = престиж {0}
+# A lock line's name for a tier gate: {0} the tier, {1} the track.
+factor.tier_in = {0} в: {1}
+# How a requirement on how often a pick was taken is named: generic, then for a pick or option that names
+# itself ({0} the pick or option): pick_of where it asks for the pick held ("Requires Edge"), pick_rank_of
+# beside the rank it asks for ("Requires Edge rank 2").
+factor.track_pick = взято выборов на треке
+factor.track_pick_owned = изучено выборов на треке
+factor.track_picks_taken = изучено выборов
+factor.track_pick_live = талант на этом сервере
+factor.track_pick_open = талант, который вы можете взять
+factor.pick_of = {0}
+factor.pick_rank_of = ранг {0}
+# How a requirement on the points spent in a branch of a track's tree is named: generic, then for a branch ({0}).
+factor.track_branch_spent = очков потрачено в ветке
+factor.branch_points = очки {0}
+
+# The Claims tab's list of choices waiting. In claims.row.meta {0} is how many choices wait on the track.
+claims.section = Выборы ждут
+claims.row.meta = {0, number} {0, plural, one {выбор ждёт} few {выбора ждут} many {выборов ждут} other {выбора ждут}}
+claims.page.lead = Эти выборы за вами. Каждый уровень предлагает свой, одинаковый для всех.
+# A waiting choice's heading: {0} the level it opened at; a pick taken outright; how many to choose, {0} of them.
+claims.block.level = Уровень {0, number}
+claims.block.pick = Готово к получению
+claims.block.choose = Выберите: {0, number}
+claims.block.points = Очки для траты
+claims.line.points = {0, plural, one {Остался} few {Осталось} many {Осталось} other {Осталось}} {0, number} {0, plural, one {очко} few {очка} many {очков} other {очка}}
+claims.tag.remembered = Ваш последний выбор
+# Under the page when more wait than it lists: {0} how many more.
+claims.page.more = После этих {0, plural, one {ждёт} few {ждут} many {ждут} other {ждут}} ещё {0, number} {0, plural, one {выбор} few {выбора} many {выборов} other {выбора}}.
+
+# Why a pick could not be taken, or a respec or a build swap could not be done, on every page that offers one (a
+# track's tree, a trainer). In refused.level {0} is the level it needs and {1} the track.
+refused.level = Сначала достигните уровня {0, number} в: {1}.
+refused.locked = Вы ещё не выполнили условия для этого.
+refused.before = Сначала нужно то, что идёт перед этим.
+refused.node = Вы взяли другую сторону этого выбора. Отмените её или сбросьте, чтобы выбрать снова.
+# The same where a page knows which side: {0} the side taken, {1} the track it was taken on.
+refused.node.face = Вы взяли {0} в: {1}, другую сторону этого выбора. Отмените это или сбросьте {1}, чтобы выбрать снова.
+refused.points = Для этого нужно больше очков.
+refused.cap = Вы потратили на это все очки, какие могли.
+refused.maxed = Это у вас уже есть.
+refused.elsewhere = Этому учит учитель в другом месте.
+refused.pay = Вы пока не можете за это заплатить.
+refused.combat = Нельзя делать это во время боя.
+refused.encounter = Нельзя делать это во время боя с боссом.
+refused.other = Сейчас это сделать нельзя.
+# What a player's own respec did: {0} the track, {1} how many picks it cleared.
+respec.done = {0}: сброс выполнен. {1, plural, one {Очищен} few {Очищено} many {Очищено} other {Очищено}} {1, number} {1, plural, one {выбор} few {выбора} many {выборов} other {выбора}}, очки снова можно тратить.
+respec.nothing = На {0} вам нечего очищать.
+# What a player's respec of one kind of pick did (a respec file such as a trainer offers): {0} the respec, {1} how many
+# picks it cleared.
+respec.kind.done = {0}: готово. {1, plural, one {Очищен} few {Очищено} many {Очищено} other {Очищено}} {1, number} {1, plural, one {выбор} few {выбора} many {выборов} other {выбора}}, их стоимость возвращена.
+respec.kind.nothing = {0} у вас нечего очищать.
+
+# A Track reward as it reads in a reward list: {0} the amount, {1} the track's name.
+reward.gain = +{0, number} {1}
+reward.loss = {0, number} {1}
+reward.minutes = {0, number} {0, plural, one {минута} few {минуты} many {минут} other {минуты}}: {1}
+# A lamp (minutes of play a player puts into tracks of their choice). lamp.item.* is the item's tooltip line: {0} the
+# minutes each pick pays, {1} how many picks. lamp.reward is how it reads in a reward list. lamp.pays is what one pick
+# pays beside it on the picker, lamp.paid the chat line after: {0} the amount, {1} the track.
+lamp.item.name = Лампа практики
+lamp.item.description = Используйте, чтобы выбрать, куда пойдут минуты игры.
+lamp.item.one = Используйте, чтобы выбрать, куда пойдут {0, number} {0, plural, one {минута} few {минуты} many {минут} other {минуты}} игры. Они засчитываются по вашему уровню там.
+lamp.item.many = Используйте, чтобы выбрать {1, number} разных мест для {0, number} {0, plural, one {минуты} few {минут} many {минут} other {минут}} игры в каждом. В каждом засчитывается по вашему уровню там.
+lamp.reward = Лампа практики: {0, number} {0, plural, one {минута} few {минуты} many {минут} other {минуты}} игры за {1, number} {1, plural, one {выбор} few {выбора} many {выборов} other {выбора}}
+lamp.title = Лампа практики
+lamp.line.one = Выберите, куда пойдут {0, number} {0, plural, one {минута} few {минуты} many {минут} other {минуты}} игры. Они засчитываются по вашему уровню там.
+lamp.line.many = Выберите {1, number} разных мест для {0, number} {0, plural, one {минуты} few {минут} many {минут} other {минут}} игры в каждом. В каждом засчитывается по вашему уровню.
+lamp.heading = Ваши выборы
+lamp.note = Здесь показано только то, что ещё можно развивать. Лампа расходуется, когда вы нажимаете «Использовать».
+lamp.pick = Вложить в
+lamp.pays = +{0, number}
+lamp.use = Использовать лампу
+lamp.paid = Лампа дала вам {0, number} в: {1}.
+lamp.empty = Эта лампа пуста.
+lamp.refused.gone = Этой лампы у вас больше нет.
+lamp.refused.same = Выберите для каждого выбора своё место.
+lamp.refused.changed = То, что можно выбрать, изменилось. Выберите снова.
+lamp.refused.none = Сейчас нечего развивать, чтобы потратить эту лампу.
+# A boost lamp (a boost a player points at a track of their choice). {0} the boost's percent, {1} how long it runs,
+# {2} how many picks. lamp.boost.reward is how it reads in a reward list, lamp.boost.pays what a pick gets beside it
+# on the picker, lamp.boost.refused the line when the boost could start on none of the picks.
+lamp.boost.item.name = Лампа буста
+lamp.boost.item.description = Используйте, чтобы выбрать, куда пойдёт буст.
+lamp.boost.item.one = Используйте, чтобы выбрать, куда пойдёт буст +{0, number}% на {1}.
+lamp.boost.item.many = Используйте, чтобы выбрать {2, number} разных мест для буста +{0, number}% на {1} в каждом.
+lamp.boost.reward = Лампа буста: +{0, number}% на {1}, за {2, number} {2, plural, one {выбор} few {выбора} many {выборов} other {выбора}}
+lamp.boost.title = Лампа буста
+lamp.boost.line.one = Выберите, куда пойдёт буст +{0, number}% на {1}. Он начнётся, когда вы нажмёте «Использовать».
+lamp.boost.line.many = Выберите {2, number} разных мест для буста +{0, number}% на {1} в каждом. Они начнутся, когда вы нажмёте «Использовать».
+lamp.boost.pays = +{0, number}%
+lamp.boost.refused = Буст сейчас не удалось запустить, так что лампа остаётся у вас.
+# A Pick reward as it reads in a reward list: {0} the pick it teaches.
+reward.pick = Изучить: {0}
+
+# A Claim's title. An unlock: {0} the track, {1} the level it was reached at. A track reward: {0} the track. A
+# prestige rank's pay: {0} the track, {1} the rank's numeral (III).
+claim.unlock = {0}: уровень {1}
+claim.reward = {0}
+claim.prestige = {0}: Престиж {1}
+
+# A TRACK_LEVEL step: {0} the level, {1} the track. A TRACK_TIER step: {1} the tier. The .any twins read when a
+# step names no track or tier; a TRACK_TIER step naming no tier counts tiers reached, {0} of them.
+objective.track_level = Достигните уровня {0} в: {1}
+objective.track_level.any = Достигните уровня {0} на любом треке
+# An ANIMAL_CARE step: {0} how many cares, {1} the care (Feed, Tame, Harvest, Pet, Breed).
+objective.animal_care = Позаботьтесь о животных {0} раз ({1})
+objective.animal_care.any = Позаботьтесь о животных {0} раз
+objective.track_tier = Достигните: {1}
+objective.track_tier.any = Достигните ступеней: {0}
+# A TRACK_PICKS step: {0} how many takes, {1} what it counts (a pick's name, or objective.track_picks.family for a
+# pattern naming several). The .any twin reads when a step names no pattern.
+objective.track_picks = Изучите {0} из {1}
+objective.track_picks.any = Изучите выборов: {0}
+objective.track_picks.family = эти выборы
+
+# The categories the library ships.
+category.combat = Бой
+category.gathering = Сбор
+category.crafting = Создание
+
+# The library's sample track and its tiers (switched off unless an owner turns it on).
+example.name = Трек-образец
+example.tier.novice = Новичок
+example.tier.adept = Адепт
+example.tier.expert = Эксперт
+example.picks = Образцы выбора
+example.option.vigor = Бодрость
+example.option.vigor.desc = Больше здоровья.
+example.option.stamina = Дыхание
+example.option.stamina.desc = Больше выносливости.
+example.option.focus = Фокус
+example.option.focus.desc = Больше маны.
+# The sample track's tree (switched off unless an owner turns it on): its two branches and their nodes.
+example.branch.guard = Страж
+example.branch.swift = Проворство
+example.tree.toughness = Стойкость
+example.tree.toughness.desc = Больше здоровья.
+example.tree.footing = Опора
+example.tree.footing.desc = Больше выносливости.
+example.tree.stand = Стоять насмерть
+example.tree.stand.desc = Намного больше здоровья. Если взять, «Рывок» закрывается.
+example.tree.rush = Рывок
+example.tree.rush.desc = Намного больше выносливости. Если взять, «Стоять насмерть» закрывается.
+example.tree.stride = Поступь
+example.tree.stride.desc = Больше выносливости.
+example.tree.clarity = Ясность
+example.tree.clarity.desc = Больше маны.
+example.tree.rock_lore = Знание камня
+example.tree.rock_lore.desc = Камень ломается быстрее, вы получаете здесь больше, а ваши удары сильнее по горящей цели.
+example.trainer.footwork = Работа ног
+example.trainer.footwork.desc = Больше здоровья, учит образец учителя.
+example.trainer.guard = Твёрдая защита
+example.trainer.guard.desc = Намного больше здоровья, учит образец учителя.
+# The sample stance (switched off unless an owner turns it on), its two kinds, its two faces and its slot key.
+example.stance = Стойка-образец
+example.stance.desc = Держите одно из изученного здесь за раз. Его ключ открывает второй слот.
+example.stance.guard = Страж
+example.stance.swift = Проворство
+example.stance.rooted = Укоренение
+example.stance.rooted.desc = Больше здоровья, пока вы это держите.
+example.stance.fleet = Быстрота
+example.stance.fleet.desc = Больше выносливости, пока вы это держите.
+example.stance.key = Вторая ячейка
+example.stance.key.desc = Открывает второй слот образца стойки.
+# The sample respec of what a trainer taught (switched off unless an owner turns it on).
+example.respec = Забыть уроки
+example.respec.desc = Забудьте первый урок, которому вас научил образец учителя. Очки возвращаются, и половина предметов.
+
+# /zigtrack, the admin family. The command.desc.* keys are what the engine's own help resolves a command or
+# an argument's description from.
+command.desc.family = Просмотр и изменение треков игроков.
+command.desc.add = Сдвинуть трек игрока так, как это сделала бы награда.
+command.desc.show = Показать треки игрока, в сети он или нет.
+command.desc.prestige = Начать подъём игрока на треке заново.
+command.desc.pick = Сделать выбор на треке игрока: выбрать предложенный вариант или дать выбор, купленный сразу, сверх его уровня, где бы ему ни учили и без оплаты его цены.
+command.desc.undo = Отменить последний выбор игрока, который ещё можно отменить.
+command.desc.respec = Очистить каждый выбор, сделанный игроком на треке, и вернуть очки. То, чему учил учитель, остаётся. С --kind вместо этого бесплатно запускает файл сброса одного вида выбора на каждом треке.
+command.desc.arg.kind = Файл сброса по его идентификатору: он очищает один вид выбора на каждом треке и возвращает то, что в нём сказано.
+command.desc.savebuild = Сохранить выбор, используемый игроком на треке, как одну из его сохранённых сборок.
+command.desc.swapbuild = Заменить выбор игрока на треке одной из его сохранённых сборок, заплатив цену замены.
+command.desc.builds = Перечислить сохранённые сборки игрока на треке.
+command.desc.respend = Снова потратить по порядку выборы, отложенные престижем на треке, насколько хватит очков.
+command.desc.starter = Потратить для игрока остаток предложенной сборки трека по порядку, насколько хватит очков.
+command.desc.lamp = Выдать игроку лампы: минуты игры, которые он вкладывает в выбранные им треки, каждые по его уровню там, или буст, который он запускает на выбранном им треке.
+command.desc.arg.price = Строка таблицы цен опыта: сколько минут платит каждый выбор.
+command.desc.arg.minutes = Минуты игры, которые платит каждый выбор, вместо минут строки цены.
+command.desc.arg.price.level = Оценить каждый выбор по этому уровню для всех, какой бы ни был их уровень на треке.
+command.desc.arg.maxlevel = Оценить каждый выбор по уровню игрока на треке, но не выше этого.
+command.desc.arg.picks = Сколько разных треков выбирает игрок, каждый оплачивается полностью.
+command.desc.arg.tracks = Треки, на которые она может пойти, по идентификатору, через запятую. Пропустите, чтобы взять каждый трек категории.
+command.desc.arg.category = Если треки не названы, каждый трек этой категории, несколько через запятую. Пропустите, чтобы взять каждый трек.
+command.desc.arg.minlevel = Уровень, на котором должен стоять трек, чтобы игрок мог его выбрать.
+command.desc.arg.except = Треки, на которые она не может пойти, по идентификатору, через запятую.
+command.desc.arg.lamp.boost = Буст по идентификатору: вместо этого выдаёт лампы буста, и каждый выбор запускает этот буст на выбранном треке.
+command.desc.arg.lamp.percent = С бустом: на сколько он поднимает, в процентах. Пропустите, чтобы взять значение буста.
+command.desc.arg.lamp.seconds = С бустом: сколько он действует, в секундах. Пропустите, чтобы взять значение буста.
+command.desc.arg.quantity = Сколько ламп, не больше одного стака.
+command.desc.arg.points = Потратить только первые столько очков предложенной сборки. Пропустите, чтобы потратить всю сборку.
+command.desc.arg.slot = Какая сохранённая сборка, по её номеру.
+command.desc.arg.force = Заменить, даже если ни одна сохранённая сборка не содержит используемых выборов. Эти выборы будут потеряны.
+command.desc.arg.option = Вариант, который выбрать, по идентификатору.
+command.desc.arg.pick = Выбор по идентификатору.
+command.desc.arg.level = Уровень выбора, который сделать. Пропустите, чтобы взять самый низкий из ждущих, предлагающий этот вариант.
+command.desc.arg.player = Игрок, который должен быть в сети. По умолчанию вы.
+command.desc.arg.player.any = Игрок: имя для того, кто в сети, или идентификатор игрока для того, кто не в сети. По умолчанию вы.
+command.desc.arg.track = Трек по идентификатору.
+command.desc.arg.amount = Сколько добавить. Отрицательное значение отнимает.
+command.desc.arg.exact = Добавить значение как есть, мимо всех бонусов и бустов. Мировые правила и предел уровня трека всё равно действуют.
+command.player.needed = Укажите игрока через --player=<имя>.
+command.player.offline = Этого игрока сейчас нет в мире. Попробуйте через минуту.
+command.player.unknown = Не удалось найти игрока по имени '{0}'. Его идентификатор игрока тоже подойдёт.
+command.track.needed = Укажите трек через --track=<id>.
+command.track.unknown = Трека '{0}' здесь нет среди включённых.
+command.amount.needed = Укажите значение через --amount=<n>, не равное нулю.
+command.add.price.nothing = Эта цена ничего не платит на {0}: у его кривой нет Темпа или в цене не указаны минуты.
+command.lamp.needed = Укажите, что платит каждый выбор, через --price=<id> или --minutes=<n>, либо буст, который он запускает, через --boost=<id>.
+command.lamp.refused = Не удалось выдать ни одной лампы игроку {0}.
+command.lamp.done = Выдано {0, number} {0, plural, one {лампа} few {лампы} many {ламп} other {лампы}} игроку {1}.
+# In command.add.done {0} is the track, {1} the player, {2} how far it moved, {3} the level now and {4} how many
+# unlock Claims it parked.
+command.add.done = {1} сдвинул {2, number} на {0} и теперь на уровне {3, number}. Отложено наград к получению: {4, number}.
+command.add.unchanged = {0} не сдвинулся для {1}: достигнут предел или ничего не засчиталось.
+command.add.locked = {1} не выполняет то, чего требует {0}, так что ничего не сдвинулось.
+# A track that adds up other tracks holds nothing of its own: {0} the track.
+command.add.sums = {0} складывает другие треки и сам ничего не хранит, так что сдвиньте вместо него один из тех.
+# In the prestige lines {0} is the track and {1} the player; {2} is the prestige now, or the level the next one needs.
+command.prestige.done = {1} начал {0} заново. Престиж {2, number}.
+command.prestige.not_ready = {1} нужен уровень {2, number} в {0} до следующего престижа.
+command.prestige.not_allowed = У {0} не осталось престижа для {1}.
+# /zigtrack show. In command.show.line {0} is the track, then its level, best level, prestige and value.
+command.show.head = Треки {0}:
+command.show.line = {0}: уровень {1, number}, лучший {2, number}, престиж {3, number}, значение {4, number}
+command.show.none = У {0} здесь нет треков для показа.
+# The picks waiting under a show: {0} the track and {1} how many wait; an offer, {0} its level, {1} the options, {2}
+# the slot; a pick taken outright, {0} its name, {1} its id; {0} points left.
+command.show.waiting = {0}: {1, number} {1, plural, one {выбор ждёт} few {выбора ждут} many {выборов ждут} other {выбора ждут}}
+command.show.offer = Уровень {0, number}: {1} (слот {2})
+command.show.free = Готово к получению: {0} ({1})
+command.show.points = {0, number} {0, plural, one {очко} few {очка} many {очков} other {очка}} на трату
+# /zigtrack pick. In each line {0} is the track, {1} the player and {2} the option or pick.
+command.pick.needed = Укажите вариант через --option=<id> или выбор через --pick=<id>.
+command.pick.done = {1} взял {2} на {0}.
+command.pick.unknown = У {0} нет выбора с таким именем для {1}.
+command.pick.not_live = Этого игрока сейчас нет в мире. Попробуйте через минуту.
+command.pick.not_open = {2} пока не открыт для {1} на {0}.
+command.pick.already_made = {1} уже сделал этот выбор на {0}.
+command.pick.not_offered = Ни один из ждущих выборов {1} на {0} не предлагает {2}.
+command.pick.wrong_count = Этот выбор на {0} принимает другое число вариантов.
+command.pick.locked = {1} не выполняет то, чего требует {2}.
+command.pick.needs_prerequisite = {1} нужен ещё один выбор на {0} перед {2}.
+command.pick.no_points = У {1} нет очков, которых стоит {2}.
+command.pick.spend_cap = {1} потратил всё, что позволяет {2} из этого пула.
+command.pick.maxed = {1} взял {2} столько раз, сколько можно.
+command.pick.elsewhere = {2} берётся у учителя, а не здесь.
+command.pick.node_taken = {1} уже взял другую сторону этого выбора на {0}, так что {2} закрыт.
+command.pick.cannot_pay = {1} пока не может заплатить за {2}.
+command.pick.nothing = Для {1} на {0} ничего не изменилось.
+# /zigtrack undo: {0} the track, {1} the player, {2} what was undone; in command.undo.none {0} is the player and {1}
+# the most minutes a pick stays undoable. /zigtrack respec: {2} how many picks cleared.
+command.undo.done = Отменён выбор {2} у {1} на {0}.
+# command.undo.batch: a batch spent in one go (a starter build) undone whole; {2} how many picks came back.
+command.undo.batch = Отменено последних выборов у {1}: {2, number}, на {0}, все сделаны за один раз.
+command.undo.none = У {0} не осталось выбора для отмены. Выбор можно отменить, пока его страница не закрылась, и не дольше {1, number} {1, plural, one {минуты} few {минут} many {минут} other {минуты}}.
+command.respec.done = Очищено выборов, сделанных {1} на {0}: {2, number}.
+command.respec.none = У {1} нет выборов для очистки на {0}.
+# /zigtrack respec --kind: {0} the respec, {1} the player, {2} how many picks it cleared.
+command.respec.kind.done = {0} очистил для {1} выборов: {2, number}, и вернул их стоимость.
+command.respec.kind.none = У {1} нечего очищать через {0}.
+command.respec.kind.unknown = Сброса '{0}' здесь нет среди включённых.
+command.respec.needed = Укажите трек через --track=<id> или сброс через --kind=<id>.
+# In command.undo.needed {0} is the player and {1} the pick that could not be undone.
+command.undo.needed = {0} пока не может отменить {1}: он нужен более позднему выбору. Сначала отмените тот.
+# In command.undo.needed.batch {0} is the player, {1} how many picks the batch made in one go holds, {2} the track.
+command.undo.needed.batch = {0} пока не может отменить выборы ({1, number}), сделанные за один раз на {2}: более позднему выбору {1, plural, one {он нужен} few {они нужны} many {они нужны} other {они нужны}}. Сначала отмените тот.
+# The saved builds. {0} is the track, {1} the player, {2} the build's number, {3} how many picks; in build.no_slot {1}
+# is how many builds the track keeps. In the build list's lines {0} is the build's number and {1} how many picks.
+command.build.slot.needed = Укажите сохранённую сборку через --slot=<n>.
+command.build.saved = Выбор {1} на {0} сохранён как сборка {2, number}: {3, number} {3, plural, one {выбор} few {выбора} many {выборов} other {выбора}}.
+command.build.swapped = {1} перешёл на сборку {2, number} на {0}: вернулось {3, number} {3, plural, one {выбор} few {выбора} many {выборов} other {выбора}}.
+command.build.none = У {0} нет сохранённых сборок.
+command.build.no_slot = У {0} {1, number} {1, plural, one {сохранённая сборка} few {сохранённые сборки} many {сохранённых сборок} other {сохранённой сборки}}. Укажите одну по номеру.
+command.build.unknown = {0} здесь не включён.
+command.build.in_combat = {1} в бою. Сборку можно заменить, когда бой закончится.
+command.build.in_encounter = {1} в бою с боссом. Сборку можно заменить, когда он закончится.
+command.build.cannot_pay = {1} не может заплатить за замену на {0}.
+command.build.in_use = У {1} эта сборка уже используется на {0}, точно как была сохранена. Ничего не взято.
+command.build.unsaved = Выбор, используемый {1} на {0}, не входит ни в одну сохранённую сборку, так что замена его потеряет. Сначала сохраните его как сборку или добавьте --force, чтобы заменить всё равно. Ничего не взято.
+command.build.head = Сохранённые сборки {1} на {0}, не больше {2, number}:
+command.build.line = Сборка {0, number}: {1, number} {1, plural, one {выбор} few {выбора} many {выборов} other {выбора}}
+command.build.line.active = Сборка {0, number}: {1, number} {1, plural, one {выбор} few {выбора} many {выборов} other {выбора}}, используется
+command.build.line.empty = Сборка {0, number}: ничего не сохранено
+# /zigtrack respend: {0} the track, {1} the player, {2} how many picks were spent again.
+command.respend.done = {1} снова потратил запомненные выборы ({2, number}) на {0}.
+command.respend.none = У {1} нет запомненного выбора, который можно сейчас снова потратить на {0}.
+# /zigtrack starter: {0} the track, {1} the player, {2} how many picks of the suggested build were spent.
+command.starter.done = {1} потратил выборов предложенной сборки: {2, number}, на {0}.
+command.starter.none = У {1} не осталось ничего из предложенной сборки, что можно сейчас потратить на {0}.
+# /zigtrack stance, a player's own verbs in the admin family: any player acts on themselves, an operator on anyone.
+command.desc.stance = Перечислить, удержать и отпустить то, что игрок держит в своих стойках.
+command.desc.stance.list = Перечислить слоты стойки и то, что держит каждый.
+command.desc.stance.hold = Удержать изученное в самом низком открытом слоте стойки.
+command.desc.stance.release = Отпустить удерживаемое в стойке, заплатив то, чего требует стойка.
+command.desc.arg.stance = Стойка по идентификатору.
+command.desc.arg.stance.player = Игрок, который должен быть в сети. По умолчанию вы; для другого нужен оператор сервера, и действует бесплатно, где угодно.
+command.desc.arg.face = Что удержать или отпустить, по идентификатору выбора.
+command.stance.others = Для другого игрока это может сделать только оператор сервера.
+command.stance.needed = Укажите стойку через --stance=<id>.
+command.stance.unknown = Стойки '{0}' здесь нет среди включённых.
+command.stance.none = Здесь не включена ни одна стойка.
+command.stance.face.needed = Укажите, что удержать или отпустить, через --face=<id выбора>.
+# In command.stance.list.head {0} is the stance, {1} the player, {2} the slots open and {3} the slots there are; in
+# the slot lines {0} is the slot and {1} what it holds.
+command.stance.list.head = {0} для {1}: открыто {2, number} из {3, number} {3, plural, one {слота} few {слотов} many {слотов} other {слота}}
+command.stance.list.held = {0}: {1}
+command.stance.list.empty = {0}: пусто
+command.stance.list.closed = {0}: закрыто
+# In the hold and release lines {0} is the stance, {1} the player, {2} what was held or released, and {3} the slot it
+# went into, or why it was refused.
+command.stance.hold.done = {1} теперь держит {2} в {0}, {3}.
+command.stance.hold.refused = {1} не может держать {2} в {0}. {3}
+command.stance.release.done = {1} отпустил {2} из {0}.
+command.stance.release.refused = {1} не может отпустить {2} из {0}. {3}
+# The World Rules screen on the owner menu (OwnerForms/Track_World_Rules.json), which edits track-world-rules.json one
+# rule at a time.
+form.rules.title = Мировые правила
+form.rules.desc = Как правила каждого мира меняют то, что треки получают там, и то, что дают их выборы. Выберите правило, чтобы изменить его.
+form.rules.note = Какие миры охватывает правило, и каждое новое правило пишутся в файлах: в папке TrackWorldRules набора, в mods/ziggfreedcommon/track-world-rules.json или в собственной игровой конфигурации мира. Чтобы выключить все правила сразу, используйте переключатель над списком правил.
+form.rules.on = Правило действует
+form.rules.on.hint = Выкл сохраняет правило, но нигде его не применяет, так что его миры следуют следующему правилу, которое их называет.
+form.rules.heading.gain = Прирост здесь
+form.rules.gain.on = Прирост здесь засчитывается
+form.rules.gain.on.hint = Выкл останавливает любой прирост на любом треке в этих мирах.
+form.rules.multiplier = Множитель
+form.rules.multiplier.hint = На что здесь умножается любой прирост: 1 без изменений, 2 удваивает, 0 останавливает.
+form.rules.disabled = Треки без прироста
+form.rules.disabled.hint = Идентификаторы треков или категорий через запятую. Они здесь ничего не получают, что бы ни говорил список ниже.
+form.rules.allowed = Прирост только у этих треков
+form.rules.allowed.hint = Идентификаторы треков или категорий через запятую. Если названы какие-то, каждый пропущенный трек здесь ничего не получает. Если пусто, действует собственный список правила.
+form.rules.hits = Удары по игрокам засчитываются
+form.rules.hits.hint = Вкл позволяет удару по другому игроку приносить здесь опыт так же, как удар по существу, для PvP-арены, где бои должны тренировать.
+form.rules.heading.grants = Что здесь дают выборы
+form.rules.grants.on = Награды остаются
+form.rules.grants.on.hint = Выкл убирает всё, что дают выборы, пока игрок здесь. Выход из мира возвращает это.
+form.rules.ability = Способности
+form.rules.ability.hint = Выкл убирает здесь дары семейства «Способность» и выключает здесь способности для мода, читающего этот переключатель.
+form.rules.combat = Боевые бонусы
+form.rules.combat.hint = Выкл убирает здесь дары семейства «Бой».
+form.rules.stat = Бонусы характеристик
+form.rules.stat.hint = Выкл убирает здесь характеристики, которые дают выборы. Характеристика из семейства, включённого выше, остаётся.
+# The Level Curves screen on the owner menu (OwnerForms/Track_Curves.json), which edits track-curves.json one curve at
+# a time. In form.curves.preview {0}, {2}, {4} and {6} are levels and {1}, {3}, {5} and {7} the value each one takes.
+form.curves.title = Кривые уровней
+form.curves.desc = Сколько стоит каждый уровень на кривых, по которым треки поднимаются. Выберите кривую, чтобы изменить её.
+form.curves.heading = Формула
+form.curves.note = Каждый уровень стоит сумму floor(l + Scale x 2^(l / 7)) по уровням ниже него, делённую на четыре, плюс Base x уровень x (уровень - 1) / 2. Сохранение записывает всю формулу в track-curves.json, который затем главнее любой другой настройки для этой кривой.
+form.curves.base = База
+form.curves.base.hint = Ровная часть. Больше замедляет каждый уровень на одну и ту же долю.
+form.curves.scale = Масштаб
+form.curves.scale.hint = Часть, удваивающаяся примерно каждые семь уровней. Больше сильно замедляет поздние уровни.
+form.curves.preview = Чтобы достичь уровня {0, number}: {1, number}. Уровень {2, number}: {3, number}. Уровень {4, number}: {5, number}. Уровень {6, number}: {7, number}.
+# The Respec Prices screen on the owner menu (OwnerForms/Track_Respec.json), which edits tracks.json one track at a time.
+form.respec.title = Цены сброса
+form.respec.desc = Сколько игрок платит, чтобы сбросить выборы трека, у учителя или на его древе. Выберите трек, чтобы изменить его, или шаблонный трек, чтобы изменить каждый трек под ним.
+form.respec.note = Цена сброса в Эссенции жизни и в предметах. Строка шаблонного трека задаёт её для каждого трека под ним, у которого нет своей. Цена в другом кошельке остаётся в tracks.json. У составного трека, читающего другие треки, нет выборов для сброса, так что цена там ничего не значит.
+form.respec.per_level = Плата за уровень
+form.respec.per_level.hint = Сколько раз цена платится за каждый уровень лучшего уровня игрока, с округлением вверх. Половина - раз в два уровня. Ноль платит один раз, какой бы ни был уровень.
+# The Unlock Levels screen on the owner menu (OwnerForms/Track_Unlocks.json), which edits tracks.json one track at a time.
+form.unlocks.title = Уровни открытия
+form.unlocks.desc = На каких уровнях платят награды каждого трека и какие команды они запускают. Выберите трек, чтобы перенести награду на другой уровень, или строку «Сразу все», чтобы изменить её для каждого трека под ней.
+form.unlocks.note = Каждая строка награды платит по разу за каждый свой уровень, который достигает игрок, и ждёт на вкладке «К получению». Перенос строки на уровень, который игрок уже прошёл, платит её ему. В tracks.json сохраняются только изменённые вами строки, так что обновление остальных строк по-прежнему доходит до вашего сервера. Изменение в строке «Сразу все» доходит до каждого трека под ней, но трек, сам изменивший эту строку, оставляет свою.
+form.unlocks.rows = Ряды наград
+form.unlocks.rows.hint = Каждая строка - это её название, знак равенства и уровни, на которых она платит, через пробел, с every и числом для строки, платящей на каждом кратном ему уровне, строки через запятую: level_500=500, points=every 15. Пропущенная строка сохраняет свои уровни. Строка без ничего после знака равенства не платит ни на одном уровне.
+form.unlocks.parent = Сразу все: каждый трек под этим
+form.unlocks.commands = Команды, которые выполняют ряды
+form.unlocks.commands.hint = Видит только оператор сервера. Каждая команда - это название её строки, знак равенства и командная строка, выполняемая от имени консоли, когда игрок забирает награду строки: level_500=/say {player} reached 500. Строка может выполнять не одну. Уберите команду, чтобы остановить её. Команда с запятой меняется в tracks.json.
+# The Combined Tracks screen on the owner menu (OwnerForms/Track_Derived.json), which edits tracks.json one track at a time.
+form.derived.title = Составные треки
+form.derived.desc = Треки, чей уровень читается с других треков, например общий уровень. Выберите один, чтобы изменить, какие треки считаются и с какого уровня.
+form.derived.note = Составной трек складывает уровни своих треков или читает наивысший. Изменение видно сразу, и то, что игроку уже выплатили, не выплачивается снова.
+form.derived.min_level = Считается с уровня
+form.derived.min_level.hint = Уровень, которого трек должен достичь, прежде чем считаться. 2 исключает каждый трек, всё ещё на первом уровне, так что трек, добавленный позже, ничьей суммы не меняет, пока его не поднимут.
+form.derived.tags = Треки с тегом
+form.derived.tags.hint = Считается каждый трек, чей файл несёт один из этих тегов, через запятую. Трек, добавленный другим модом, присоединяется, неся тег.
+form.derived.tracks = Треки по названию
+form.derived.tracks.hint = Идентификаторы треков, которые тоже считаются, через запятую.
+form.derived.categories = Категории треков
+form.derived.categories.hint = Каждый трек этих категорий тоже считается, через запятую.
+form.derived.except = Исключено
+form.derived.except.hint = Идентификаторы треков, которые не считаются никогда, что бы их ни вводило, через запятую.
+form.curves.heading.pace = Темп
+form.curves.pace.note = Сколько приносит час ровной игры начиная с каждого уровня. Награда, оценённая в минутах, платит столько минут полосы, в которой стоит игрок.
+form.curves.pace = Полосы
+form.curves.pace.hint = Каждая полоса - это уровень, с которого она начинается, знак равенства и сумма за час отсюда, через запятую: 1=16000, 10=22000. Пропущенная полоса сохраняет обычную сумму. Полоса 0 убирает её.
+form.prices.title = Цены опыта
+form.prices.desc = Сколько минут игры платит каждый вид награды: квесты, задания доски, зачистки подземелий, достижения. Выберите один, чтобы изменить его.
+form.prices.note = Награда называет одну из них. Она платит столько минут в темпе навыка, в который идёт, считая в момент, когда игрок её получает.
+form.prices.minutes = Минуты
+form.prices.minutes.hint = Сколько минут ровной игры она платит. 0 ничего не платит.
+form.prices.level = На уровне
+form.prices.level.hint = Платить всем минуты этого уровня. Для разового содержимого, сделанного под уровень. 0 берёт собственный уровень игрока.
+form.prices.maxlevel = До уровня
+form.prices.maxlevel.hint = Когда берётся собственный уровень игрока, не выходить выше этого, чтобы лёгкое повторяемое содержимое не платило больше. 0 не задаёт предела.
+form.keys.title = Ключи убывания
+form.keys.desc = По чему считается убывающая отдача источника: место, вид предмета, станция или одно существо. Выберите один, чтобы изменить его.
+form.keys.note = Убывающая отдача источника называет один из них. Каждое читаемое значение ведёт свой счёт, так что одно место или одно существо снова и снова платит меньше.
+form.keys.cell = Размер области
+form.keys.cell.hint = Считать каждую область мира отдельно, в кубах такой ширины в блоках. 1 - каждый блок. 0 исключает место.
+form.keys.target = По виду
+form.keys.target.hint = Считать каждый вид блока, существа или предмета отдельно.
+form.keys.qualifier = По оружию
+form.keys.qualifier.hint = Считать каждое оружие или другую деталь момента отдельно.
+form.keys.victim = По существу
+form.keys.victim.hint = Считать каждое отдельное существо или игрока отдельно, а не только его вид.
+form.keys.station = По станции
+form.keys.station.hint = Считать каждую станцию, на которой работали в этот момент, отдельно.
+form.settings.title = Настройки треков
+form.settings.desc = Как каждый трек платит на этом сервере, помимо того, что говорит каждый трек.
+form.settings.heading.idle = Бездействующие игроки
+form.settings.idle = Минут до бездействия
+form.settings.idle.hint = После стольких минут без движения, осмотра или использования чего-либо игрок ничего не получает, пока снова не подвигается. 0 никогда не останавливает.
+form.settings.heading.sources = Источники опыта
+form.settings.everymatch = Платит каждое совпадение
+form.settings.everymatch.hint = Когда один блок, улов или удар подходит строкам опыта в нескольких навыках одной группы (бревно, которое перечисляют два навыка): вкл платит каждому навыку, который его перечисляет, выкл платит только тому, чья строка называет его точнее всего. Источник может сказать иначе на экране «Источники опыта».
+form.settings.heading.gainstats = Собственный бонус опыта каждого трека
+form.settings.gainstats.note = Каждый навык и каждая репутация получают свою характеристику бонуса опыта, созданную по этим настройкам, так что снаряжение, талант или еда могут поднять только одну из них. Набор, поставляющий для одной свой файл характеристики, сохраняет свою.
+form.settings.gainstats.min = Наименьший бонус
+form.settings.gainstats.min.hint = Наименьшее значение, до которого можно опустить бонус трека, в процентах. -100 значит, что снаряжение может самое большее остановить прирост трека, но не отнять опыт.
+form.settings.gainstats.max = Бонус у всех
+form.settings.gainstats.max.hint = Бонус, который есть у каждого игрока на каждом треке до снаряжения и талантов, в процентах. 0 не даёт ничего; 10 даёт всем на 10% больше на каждый навык и репутацию.
+form.settings.gainstats.hide = Скрыть в подсказках предметов
+form.settings.gainstats.hide.hint = Вкл убирает бонус трека из подсказки предмета. Выкл показывает его, так что предмет, повышающий один навык, об этом говорит.
+gain_stat = {track}, бонус опыта: {value}%
+gain_stat.reputation = {track}, прирост: {value}%
+form.settings.heading.prestige = Ранги престижа
+form.settings.prestige.note = Престиж для каждого трека сразу и то, как выглядит ранг. Может ли трек получить престиж и что престиж сохраняет, задаётся на экране «Престиж».
+form.settings.prestige.enabled = Престиж включён
+form.settings.prestige.enabled.hint = Выкл останавливает любой престиж на этом сервере, что бы ни говорил каждый трек. Уже полученные ранги сохраняют свой дополнительный прирост, значок и титул.
+form.settings.prestige.colours = Цвета рангов
+form.settings.prestige.colours.hint = Цвет каждого ранга в меню, в виде #rrggbb, через запятую: первый - ранг 1, а последний - каждый ранг за пределами списка.
+form.settings.prestige.nameplate = Ранг на табличке с именем
+form.settings.prestige.nameplate.hint = Вкл показывает наивысший ранг игрока с престижем рядом с его именем над головой, цифрой вроде [III]. Выкл показывает одно имя.
+form.settings.prestige.titles = Ранги с титулом
+form.settings.prestige.titles.hint = Сколько рангов трека приносят собственный титул. Ранг сверх этого не приносит. 0 не приносит титулов.
+# The Prestige screen on the owner menu (OwnerForms/Track_Prestige.json), which edits tracks.json one track at a time.
+form.prestige.title = Престиж
+form.prestige.desc = Можно ли начать каждый трек заново у его вершины, что при этом сохраняется и что он платит. Выберите трек, чтобы изменить его.
+form.prestige.heading.when = Когда
+form.prestige.when.note = Игрок получает престиж у учителя, который учит этому треку. Первый престиж требует начальный уровень плюс 1, второй плюс 2 и так далее.
+form.prestige.ranks = Сколько раз можно
+form.prestige.ranks.hint = Сколько раз игрок может получить престиж на этом треке. 0 выключает для него престиж.
+form.prestige.unlimited = Без ограничений
+form.prestige.unlimited.hint = Вкл позволяет игроку получать престиж сколько угодно раз, что бы ни говорило число выше.
+form.prestige.base = Начальный уровень
+form.prestige.base.hint = Первый престиж требует этот уровень плюс 1. Держите его ниже верхнего уровня трека, иначе никто не сможет получить престиж. Для репутации впишите уровень её верхнего ранга.
+form.prestige.heading.picks = Что сохраняет престиж
+form.prestige.picks.note = «Сохранить» оставляет каждый выбор как есть, что бы ни говорили переключатели ниже. «Запомнить» и «Очистить» сбрасывают только то, что включают переключатели ниже, остальное остаётся.
+form.prestige.build = Выборы после престижа
+form.prestige.build.hint = Если пусто, решает категория трека: бой сохраняет, добыча и ремесло запоминают.
+form.prestige.build.keep = Сохранить всё
+form.prestige.build.remember = Запомнить, предлагается снова при возвращении
+form.prestige.build.clear = Очистить для нового выбора
+form.prestige.resets.picks = Сбросить выборы в дереве
+form.prestige.resets.picks.hint = Вкл сбрасывает выборы, купленные за очки трека. Вкл, если пусто.
+form.prestige.resets.techniques = Сбросить приёмы
+form.prestige.resets.techniques.hint = Вкл сбрасывает Приёмы. Приём возвращается, только когда игрок покупает его снова. Вкл, если пусто.
+form.prestige.resets.trainer = Сбросить то, чему учил учитель
+form.prestige.resets.trainer.hint = Вкл сбрасывает то, чему учил учитель и что не относится ни к какому другому виду. Выкл, если пусто.
+form.prestige.resets.abilities = Сбросить изученные способности
+form.prestige.resets.abilities.hint = Вкл сбрасывает изученные способности. Выкл, если пусто.
+form.prestige.resets.mastery = Сбросить ряд мастерства
+form.prestige.resets.mastery.hint = Вкл сбрасывает ряд Мастерства. Выкл, если пусто.
+form.prestige.heading.pays = Что платит престиж
+form.prestige.gain = Дополнительный прирост
+form.prestige.gain.hint = Насколько больше получает на этом треке игрок с престижем, в процентах, одинаково после одного престижа или десяти. 0 не платит ничего сверх.
+form.prestige.boost_cap = Считать бустом
+form.prestige.boost_cap.hint = Вкл считает дополнительный прирост ещё одним бустом, под пределом бустов. Выкл платит его сверху, сверх предела.
+form.prestige.titles = Титул за ранг
+form.prestige.titles.hint = Вкл даёт собственный титул за каждый ранг, скрытый, пока не получен, для стольких рангов, сколько говорят Настройки треков.
+form.prestige.essence = Эссенция жизни за каждый ранг
+form.prestige.essence.hint = Сколько каждый ранг престижа платит в Эссенции жизни, ожидая на вкладке «К получению», пока её не заберут. 0 не платит. Мод, платящий в собственном кошельке, задаёт это на своём экране.
+# A prestige rank as every surface shows it. In prestige.badge and prestige.mark {0} is the rank as a numeral (III); in
+# prestige.name {0} is the player's name and {1} their mark; in prestige.ready {0} is the track; in prestige.next_at {0}
+# is the level the next prestige needs.
+prestige.badge = Престиж {0}
+prestige.mark = [{0}]
+prestige.name = {0} {1}
+prestige.ready = Престиж готов: найдите учителя, который учит этому: {0}
+prestige.next_at = Престиж на уровне {0, number}
+# What a prestige does, line by line, on a trainer's prestige and a skill's tile. In prestige.line.restart {0} is the
+# track; in prestige.line.gain {0} is the percent more every gain on it pays and {1} the track; in prestige.line.badge
+# {0} is the rank's badge.
+prestige.line.restart = Ваш уровень на {0} начинается снова с самого низа, и вы поднимаетесь снова.
+prestige.line.best = Ваш лучший уровень остаётся, так что ничего из открытого им не закрывается снова, и награда за уровень не платится дважды.
+prestige.line.keep_all = Каждый сделанный вами выбор остаётся как есть.
+prestige.line.picks.remember = Ваши выборы в древе откладываются. По мере подъёма каждый предлагается вам снова.
+prestige.line.picks.clear = Ваши выборы в древе очищаются, так что вы можете выбрать снова.
+prestige.line.picks.kept = Ваши выборы в древе остаются как есть.
+prestige.line.techniques.remember = Ваши Приёмы откладываются. Купите один снова, когда захотите его вернуть.
+prestige.line.techniques.clear = Ваши Приёмы очищаются. Купите один снова, когда захотите его вернуть.
+prestige.line.techniques.kept = Ваши Приёмы остаются.
+prestige.line.trainerpicks.remember = То, чему вас учил учитель, откладывается, пока вы не выучите это снова.
+prestige.line.trainerpicks.clear = То, чему вас учил учитель, очищается.
+prestige.line.trainerpicks.kept = То, чему вас учил учитель, остаётся.
+prestige.line.abilities.remember = Ваши изученные способности откладываются, пока вы не выучите их снова.
+prestige.line.abilities.clear = Ваши изученные способности очищаются.
+prestige.line.abilities.kept = Ваши изученные способности остаются.
+prestige.line.mastery.remember = Ваш ряд Мастерства откладывается, пока вы не возьмёте его снова.
+prestige.line.mastery.clear = Ваш ряд Мастерства очищается.
+prestige.line.mastery.kept = Ваш ряд Мастерства остаётся.
+prestige.line.gain = С этого момента вы получаете на {0, number}% больше: {1}.
+prestige.line.badge = Вы получаете значок: {0}.
+prestige.line.title = Вы получаете титул и за этот ранг.
+# What the rank pays, {0} each reward as a reward list reads it, joined by the .sep line. It waits as a Claim.
+prestige.line.rewards = Он также платит {0}, ожидая на вашей вкладке «К получению».
+prestige.line.rewards.sep = ", "
+# The notice when a climb reaches the level its next prestige needs (FeedbackMoments/Track_Prestige_Ready.json): {0} is
+# the track in the title and the rank as a numeral in the text.
+feedback.prestige_ready.title = {0}: можно получить престиж
+feedback.prestige_ready.text = Престиж {0} готов. Учитель, который учит этому, начинает ваш подъём заново, а ваш лучший уровень и всё, что он открыл, остаётся.
+form.sources.title = Источники опыта
+form.sources.desc = Что каждый момент платит на трек: сломанные блоки, убитые существа, удары, постановки. Выберите один, чтобы изменить его.
+form.sources.on = Вкл
+form.sources.on.hint = Выкл ничего не платит от этого источника, так что более широкий может платить за эти моменты вместо него.
+form.sources.everymatch = Платит рядом с лучшим совпадением
+form.sources.everymatch.hint = Для источника, делящего свои моменты с другими (так делает таблица опыта каждого навыка): вкл платит его строку, даже когда строка другого навыка называет блок, улов или удар точнее; выкл платит только самому точному совпадению. Если не трогать, следует настройке «Платит каждое совпадение» на экране «Настройки треков».
+form.sources.heading.pays = Что он платит
+form.sources.pays.note = Платит самая точная строка, до уровня которой дошёл игрок. Ниже уровня строки платит следующая подходящая строка.
+form.sources.rows = Ряды
+form.sources.rows.hint = Каждая строка - это шаблон имени, знак равенства и то, что она платит, со знаком @ и уровнем, если она ждёт его, через запятую: Ore_Iron*=50@10, Ore_*=6. Пропущенная строка сохраняет обычную выплату. Строка 0 ничего не платит, и никакая более широкая строка не платит вместо неё.
+form.sources.xp = За всё остальное
+form.sources.xp.hint = Что платит момент, который не покрывает ни одна строка.
+form.sources.minuterows = Ряды, оплачиваемые в минутах
+form.sources.minuterows.hint = Строки, платящие минуты сосредоточенного часа по уровню игрока, так что они не отстают, пока навык растёт. Каждая - это шаблон имени, знак равенства и минуты, со знаком @ и уровнем, если она ждёт его, через запятую: Furniture_*=0.19@30. Строка относится к этому списку или к «Строкам», но не к обоим.
+form.sources.minutes = Минут за всё остальное
+form.sources.minutes.hint = Минуты сосредоточенного часа, которые платит момент, не покрытый ни одной строкой, по уровню игрока. Оставьте обычное значение выше на 0, когда пользуетесь этим.
+form.sources.minutesperamount = Минут за очко
+form.sources.minutesperamount.hint = Минуты сосредоточенного часа, которые платит каждая единица момента по уровню игрока, когда её не покрывает ни одна строка. Оставьте значение за единицу выше на 0, когда пользуетесь этим.
+form.sources.peramount = За очко
+form.sources.peramount.hint = Что платит каждая единица момента, когда её не покрывает ни одна строка: единица урона, пройденный блок.
+form.sources.permaxhealth = За очко здоровья
+form.sources.permaxhealth.hint = Что платит каждая единица полного здоровья существа, когда её не покрывает ни одна строка.
+form.sources.max = Больше всего за момент
+form.sources.max.hint = Наибольшее, что один момент платит по любой строке без собственного предела. 0 не задаёт предела.
+form.sources.heading.guards = Против фарма
+form.sources.spawners = Пропускать мобов из спавнеров
+form.sources.spawners.hint = Ничего не платить за существо, которое создал спавнер, маяк появления или яйцо появления.
+form.sources.stand = Секунд стоять
+form.sources.stand.hint = Платить за поставленный блок, только когда он простоял столько, всё тот же блок и всё ещё игрока. 0 платит сразу.
+form.sources.heading.diminish = Убывающая отдача
+form.sources.diminish.note = Каждый момент считается один раз в окне и платит по своему шагу. Оставьте шаги пустыми, чтобы платить за каждый момент полностью.
+form.sources.steps = Шаги
+form.sources.steps.hint = Что платит каждый момент в окне, по порядку, через запятую: 1, 1, 0.5, 0. Каждый момент после конца снова платит последнее значение.
+form.sources.window = Окно
+form.sources.window.hint = Когда счёт начинается заново: Daily, Weekly или скользящий промежуток вроде 10m, 2h или 1d.
+form.sources.key = Считать по
+form.sources.key.hint = Ключ убывания: Cell16, Position, Target, Station, Victim или ваш собственный. Пусто считает все моменты источника вместе.
+# The World Rules screen's switch for every rule at once, above its list (the file's own $Enabled).
+form.rules.heading.all = Каждое правило
+form.rules.all = Мировые правила действуют
+form.rules.all.hint = Выкл выключает все правила миров сразу, во всех мирах: треки получают, а выборы дают там как везде. Каждое правило сохраняет свои настройки на случай, когда вы включите это обратно.
+# Rows several track screens share (Stances, Kind Respecs).
+form.shared.order = Порядок на странице
+form.shared.order.hint = Где оно встаёт среди других на своей странице, сначала меньшие.
+form.shared.icon = Картинка
+form.shared.icon.hint = Идентификатор предмета, чья картинка его обозначает, например Ingredient_Life_Essence.
+# The Kind Respecs screen (OwnerForms/Track_Pick_Respecs.json).
+form.kindrespec.title = Сброс по видам
+form.kindrespec.desc = Сброс одного вида выбора на каждом треке сразу: что он очищает, что возвращается и сколько стоит. Выберите один, чтобы изменить его, или добавьте свой.
+form.kindrespec.enabled = Вкл
+form.kindrespec.enabled.hint = Выкл нигде не предлагает этот сброс.
+form.kindrespec.kind = Какой вид сбрасывает
+form.kindrespec.kind.hint = Какие выборы он очищает, на каждом треке. Выбор сам называет свой вид; выбор, которому учит учитель, - урок учителя, если не сказано иначе.
+form.kindrespec.kind.picks = Выборы в дереве
+form.kindrespec.kind.mastery = Мастерство
+form.kindrespec.kind.trainer = Уроки учителя
+form.kindrespec.kind.abilities = Способности
+form.kindrespec.kind.techniques = Приёмы
+form.kindrespec.only = Только эти выборы
+form.kindrespec.only.hint = Идентификаторы выборов, которые он очищает и только их, через запятую, звёздочка подходит под что угодно: Your_Focus_*. Пусто очищает каждый выбор своего вида. Выбор, названный здесь и в «Выборах, которые он сохраняет», сохраняется.
+form.kindrespec.keep = Выборы, которые он сохраняет
+form.kindrespec.keep.hint = Идентификаторы выборов, которые он не трогает, через запятую, звёздочка подходит под что угодно: Your_*_Rank. То, чему только учили, сохраняется всегда.
+form.kindrespec.heading.refund = Что вернётся
+form.kindrespec.refund.essence = Эссенция жизни назад
+form.kindrespec.refund.essence.hint = Доля цены в Эссенции жизни каждого очищенного выбора, которая возвращается, от 0 до 1, по сегодняшней цене: 0.8 оставляет пятую часть. Пусто возвращает долю, которую дают наборы, а где они не называют, возвращается всё.
+form.kindrespec.refund.items = Предметы назад
+form.kindrespec.refund.items.hint = Доля предметов каждого очищенного выбора, которая возвращается, от 0 до 1, с округлением вниз. Пусто возвращает долю, которую дают наборы, а где они не называют, возвращается всё.
+form.kindrespec.heading.fee = Плата и место
+form.kindrespec.fee.essence = Плата эссенцией жизни
+form.kindrespec.fee.essence.hint = Сколько сам сброс стоит в Эссенции жизни, платится до очистки чего-либо и возвращается, если его отменить. 0 - бесплатно. Сброс администратора всегда бесплатен.
+form.kindrespec.fee.items = Плата предметами
+form.kindrespec.where = Учителя
+form.kindrespec.where.hint = Идентификаторы размещения учителей, чья страница его предлагает, через запятую. Пусто возвращает учителей, названных наборами. Если нигде никто не назван, его не предлагает ни один учитель, хотя собственная страница мода или команда администратора всё же могут.
+form.kindrespec.heading.page = На странице
+# The Pick Prices screen (OwnerForms/Track_Pick_Prices.json).
+form.pickprices.title = Цены выборов
+form.pickprices.desc = Сколько стоит каждый выбор, купленный сразу, и как цена растёт с каждым взятием. Выберите один, чтобы изменить его.
+form.pickprices.enabled = Вкл
+form.pickprices.enabled.hint = Выкл убирает выбор у всех: он нигде не предлагается, и то, что он даёт, прекращается, пока вы не включите обратно. Выкл на общем каркасе выключает каждый выбор под ним.
+form.pickprices.heading.price = Цена
+form.pickprices.essence = Эссенция жизни
+form.pickprices.essence.hint = Сколько стоит каждое взятие в Эссенции жизни. 0 - бесплатно. Если задано на каркасе, это цена каждого выбора под ним, который создаёт генератор и у которого нет своей.
+form.pickprices.items = Предметы
+form.pickprices.heading.growth = Рост за выбор
+form.pickprices.growth.note = Для выбора, взятого больше одного раза. Очки, которые тратит выбор, никогда не растут.
+form.pickprices.curve = Форма
+form.pickprices.curve.hint = Первая форма умножает цену каждого взятия на множитель: 500 при 1.1 даёт 500, 550, 605. Вторая берёт цену, умноженную на номер взятия в степени множителя: 500 при 1 даёт 500, 1000, 1500.
+form.pickprices.curve.exponential = Каждый выбор умножается на множитель
+form.pickprices.curve.polynomial = Номер взятия в степени множителя
+form.pickprices.multiplier = Множитель
+form.pickprices.multiplier.hint = Насколько круто растёт цена. 1 оставляет каждое взятие по одной цене в первой форме и даёт прямую линию во второй.
+form.pickprices.softcap = Перестаёт расти после
+form.pickprices.softcap.hint = Число взятий, на котором рост останавливается: каждое взятие после него стоит как это. 0 значит никогда не останавливается.
+form.respecdiscounts.title = Скидка на сброс
+form.respecdiscounts.desc = Выборы, из-за которых сброс стоит дешевле, пока игрок ими владеет. Выберите один, чтобы изменить его.
+form.respecdiscounts.percent = Скидка в процентах
+form.respecdiscounts.percent.hint = Насколько дешевле стоит сброс навыка или трека этого выбора, пока игрок им владеет, от 0 до 100. Несколько таких выборов складываются, а 100 делает сброс бесплатным. Если задано на заготовке, действует на каждый выбор, который под ней создаёт генератор.
+# The Saved Builds screen (OwnerForms/Track_Builds.json).
+form.builds.title = Сохранённые сборки
+form.builds.desc = Сколько сборок игрок хранит на треке, какие дополнительные сборки открывает ключ и сколько стоит смена. Выберите трек, чтобы изменить.
+form.builds.heading.builds = Сборки
+form.builds.max = Сборок для всех
+form.builds.max.hint = Сколько сборок каждый игрок может сохранить на треке и менять между ними. 0 оставляет только те, что открывает ключ.
+form.builds.slots = Дополнительные сборки
+form.builds.slots.hint = Каждая дополнительная сборка записывается как её номер, знак равенства и выбор, который её открывает, через запятые: III=Your_Build_Key. Слово Track в фигурных скобках внутри выбора обозначает id самого трека. Номер, равный предыдущему или меньше него, ничего не меняет. Условие самой сборки остаётся в файле.
+form.builds.heading.swap = Цена смены
+form.builds.swap.essence = Эссенция жизни за смену
+form.builds.swap.essence.hint = Сколько Эссенции жизни стоит смена на сохранённую сборку. 0 значит бесплатно.
+form.builds.swap.items = Предметы за смену
+act.gain = за то, что вы получаете в {0}
+act.gain.any = на всё, что вы зарабатываете
+form.respec.heading.price = Цена сброса
+form.respec.essence = Эссенция жизни в цене
+form.respec.essence.hint = Эссенция жизни, которую берут за одну долю цены. 0 не берёт ничего. Добавляется к предметам ниже.
+form.respec.items = Предметы в цене
+form.respec.items.hint = Предметы, которые берут за одну долю цены, по одному в строке в виде Item_Id=число, например Ingredient_Life_Essence=1. Сброс возвращает список набора. Оставьте пустым, чтобы не брать ничего.
+# The Track Settings screen's kill and hit switches.
+form.settings.killxp = Убийства дают опыт
+form.settings.killxp.hint = Выкл отключает все источники опыта, которые платят за убийство существа, в том числе из набора контента, на каждом треке. Удары, добыча, создание предметов и остальное платят как раньше. Бои между игроками и репутация у фракции учитываются отдельно.
+form.settings.hitxp = Удары дают опыт
+form.settings.hitxp.hint = Выкл отключает все источники опыта, которые платят за удар по существу или за удар от него, в том числе из набора контента, на каждом треке. Убийства, добыча, создание предметов и остальное платят как раньше. Бои между игроками учитываются отдельно.
+# The Track Levels screen (OwnerForms/Track_Levels.json), which edits tracks.json one track at a time.
+form.levels.title = Уровни и очки
+form.levels.desc = Наивысший уровень трека и очки талантов, которые приносят его уровни. Выберите трек, чтобы изменить его, или шаблонный трек, чтобы изменить все треки под ним.
+form.levels.note = Строка шаблонного трека задаёт значение для каждого трека под ним, у которого нет своего. Строка самого трека главнее. Составной трек, который читает другие треки, сам уровней не набирает, поэтому значение там ничего не делает.
+form.levels.heading.cap = Наивысший уровень
+form.levels.cap = Наивысший уровень
+form.levels.cap.hint = Уровень, на котором подъём останавливается: прирост сверх него не платится. Оставьте как есть для обычного предела. Уровень выше участков кривой растёт дальше в темпе последнего участка.
+form.levels.heading.points = Очки талантов
+form.levels.points = Очков за уровень
+form.levels.points.hint = Очки талантов за каждый уровень после первого, их тратят на выборы трека. 0 значит очков нет.
+form.levels.points_to = Последний уровень, дающий очко
+form.levels.points_to.hint = После этого уровня очки прекращаются: 100 даёт одно на каждом уровне от 2 до 100 и ни одного после. Сброс возвращает последний уровень набора.
+form.levels.heading.pooled = Общие бонусы
+form.levels.pooled = Открыт для ламп и бонусов на все треки
+form.levels.pooled.hint = Выкл не пускает этот трек в лампы и награды, которые действуют на каждый трек или на целую категорию, и в бонусы опыта, которые поднимают каждый трек или его категорию, так что он растёт только от своих источников. Лампа или бонус, которые называют этот трек, всё равно до него дойдут. Вкл пускает их к нему, как к любому другому треку.
+# The Track Gain screen (OwnerForms/Track_Gain.json), which edits tracks.json one track at a time.
+form.gain.title = Прирост и отдых
+form.gain.desc = Какие бонусы складываются и запас отдыха трека. Выберите трек, чтобы изменить его, или шаблонный трек, чтобы изменить все треки под ним.
+form.gain.heading.add = Бонусы, которые складываются
+form.gain.additive = Складываются
+form.gain.additive.hint = Множители, чьи надбавки складываются, а не перемножаются, например Бонус и Буст: бонус в 20 процентов и буст в 50 процентов дают на 70 процентов больше, а не на 80. По одному имени в строке. Строка шаблонного трека задаёт это для каждого трека под ним, у которого нет своего. Составной трек сам ничего не получает, поэтому там ничего не меняется.
+form.gain.heading.rested = Запас отдыха
+form.gain.rested.note = Пока игрок отсутствует, запас наполняется, и его прирост платит больше, пока запас не истрачен. У трека есть запас, только когда здесь задано значение. Строка шаблонного трека задаёт его для каждого трека под ним, у которого нет своего.
+form.gain.rested.enabled = Запас включён
+form.gain.rested.enabled.hint = Выкл отключает запас, который задал набор. Трек, у которого запаса нет, так и остаётся без него.
+form.gain.rested.multiplier = Оплата, пока он есть
+form.gain.rested.multiplier.hint = Сколько платит прирост, пока запас не кончился: 2 удваивает его, добавка берётся из запаса. 1 не платит ничего сверху.
+form.gain.rested.perhour = Пополнение за час отсутствия
+form.gain.rested.perhour.hint = Сколько опыта запас набирает за каждый час отсутствия игрока.
+form.gain.rested.percent = Пополнение за час отсутствия, процент уровня
+form.gain.rested.percent.hint = Сколько запас набирает за каждый час отсутствия, в процентах от того, что требует следующий уровень игрока, сверх суммы выше. 5 значит пять процентов.
+form.gain.rested.maxpool = Сколько вмещает запас
+form.gain.rested.maxpool.hint = Наибольшее количество опыта в запасе. 0 снимает предел.
+form.gain.rested.minaway = Наименьшее время отсутствия (минуты)
+form.gain.rested.minaway.hint = Игрок должен отсутствовать не меньше этого времени, чтобы запас вообще наполнялся.
+form.gain.rested.maxaway = Наибольшее учитываемое время отсутствия (часы)
+form.gain.rested.maxaway.hint = Время отсутствия сверх этого запас больше не наполняет. 168 это неделя.
+

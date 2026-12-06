@@ -1,0 +1,34 @@
+# The player-facing mark lines. A mark is a short sign a player shows after their name: above their head, in
+# menus and leaderboards, and in chat where the server shows names there. The file name is the key PREFIX: an
+# entry here resolves as ziggfreedcommon.mark.<key>. A mark is named by mark.<id>.name in whichever lang file
+# ships it (else its id spelled out) and described by mark.<id>.flavor; the sign itself is never translated.
+
+# How a name and a mark sit together in a menu or a chat line: {0} is the name, {1} the mark's sign.
+name = {0} {1}
+
+# How a Mark reward reads on a reward chip: {0} is the mark's name, {1} its sign.
+chip = Marca: {0} {1}
+
+# The notice when a player gets a mark: {0} is its name, {1} its sign.
+unlocked = Marca nueva: {0} {1}
+unlocked_hint = Una marca se muestra junto a tu nombre, sobre tu cabeza y en los menús. Elige la tuya en Ajustes, en Título.
+
+# The Marks screen on the owner menu (/zigadmin).
+form.title = Marcas
+form.desc = Dónde se muestran los signos junto al nombre de un jugador, y el interruptor, el lugar en la lista y el secreto de cada marca.
+form.heading.where = Dónde se muestran las marcas
+form.nameplate = Sobre la cabeza
+form.nameplate.hint = Muestra la marca de un jugador tras su nombre, sobre su cabeza. Todos los jugadores ven ahí el mismo signo.
+form.menus = En menús y tablones
+form.menus.hint = Muestra la marca de un jugador tras su nombre en los menús, las clasificaciones, las listas de grupo y el Almanaque.
+form.chat = En el chat
+form.chat.hint = Muestra la marca de un jugador tras su nombre en el chat. Desactivado salvo que lo actives, como los títulos en el chat.
+form.auto_show = Mostrar una marca nueva al instante
+form.auto_show.hint = Un jugador que no muestra ninguna marca y nunca eligió no mostrar ninguna muestra la primera marca que consiga.
+form.note = Elige una marca abajo para cambiarla. Su aspecto queda en su archivo.
+form.enabled = En oferta
+form.enabled.hint = Desactivada, oculta esta marca junto a todos los nombres y en la lista, sin quitársela a quien la tiene.
+form.order = Lugar en la lista
+form.order.hint = El número menor va primero en la lista de títulos. Las marcas con el mismo número se ordenan por id.
+form.hidden = Secreta hasta ganarla
+form.hidden.hint = Activado, esta marca no cuenta entre las marcas por conseguir hasta que un jugador la tiene.

@@ -1,2 +1,12 @@
 Ziggfreed_Objective_Book.name = Carnet d'objectifs
 Ziggfreed_Objective_Book.description = Ouvre tes quêtes et tes succès.
+Zig_Author_Tool.name = Outil de création
+Zig_Author_Tool.description = Ce dont chaque outil de création est fait. Prenez plutôt un outil dans l'onglet Outils de création.
+Zig_Author_Inspect.name = Outil d'inspection
+Zig_Author_Inspect.description = Clique sur un bloc, une créature ou un objet pour voir son id et les familles, groupes et étiquettes où il se trouve.
+Zig_Author_Quest.name = Outil de quêtes
+Zig_Author_Quest.description = Clique sur un personnage, une créature, un bloc ou un objet pour lancer une quête avec lui. Clique sur un personnage pour qu'il la donne.
+Zig_Author_Achievement.name = Outil de succès
+Zig_Author_Achievement.description = Clique sur un bloc, une créature, un objet ou un personnage pour lancer un succès avec lui.
+Zig_Author_Reputation.name = Outil de réputation
+Zig_Author_Reputation.description = Clique sur un personnage pour l'ajouter à une réputation, ou clique n'importe où pour créer une réputation ou en modifier une.

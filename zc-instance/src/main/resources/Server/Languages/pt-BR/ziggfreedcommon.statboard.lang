@@ -22,6 +22,7 @@ since.days = há {0, number} {0, plural, one {dia} other {dias}}
 
 # The period tabs (Server/ZiggfreedCommon/StatPeriods).
 period.all_time = Desde Sempre
+period.daily = Hoje
 period.weekly = Esta Semana
 period.monthly = Este Mês
 # A season tab, one per run of a calendar event: {0} is the event's name, {1} the year the run
@@ -35,12 +36,14 @@ section.adventure = Aventura
 section.dungeons = Masmorras
 section.renown = Renome
 section.bosses = Chefes
+section.endless_runs = Corridas Sem Fim
 section.combat.hint = Derrote mobs ou enfrente um chefe para entrar neste quadro. Suas mortes contam aqui também.
 section.gathering.hint = Quebre ou coloque blocos, fabrique itens à mão ou colete coisas para entrar neste quadro.
 section.adventure.hint = Conclua missões, converse com personagens, vença rodadas ou apenas jogue para entrar neste quadro.
 section.renown.hint = Cumpra os objetivos do jogo ou conquiste prestígio com uma reputação para entrar neste quadro. O Renome conta só para Desde Sempre.
 section.bosses.hint = Ajude a derrotar um chefe para entrar neste quadro.
 section.dungeons.hint = Comece, conclua ou fracasse em uma partida de masmorra para entrar neste quadro.
+section.endless_runs.hint = Conclua uma onda em uma corridade masmorra sem fim para entrar neste quadro.
 
 # The Bosses tab's split: its first choice, the groups a boss sits in (Server/ZiggfreedCommon/RecordGroups),
 # and a boss's party sizes. bosses.all is also the first entry of the list of bosses.

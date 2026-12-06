@@ -1,0 +1,60 @@
+# The temple hub (com.ziggfreed.common.instance.hub) and the ways between the overworld and its instances
+# (com.ziggfreed.common.instance.world.TravelDestinations): the title on arrival, the doorkeeper and the porter, the
+# map's names, and what a refused way tells the player. The file name is the key PREFIX: an entry here resolves as
+# ziggfreedcommon.hub.<key>.
+
+# The title a player sees as they arrive in the hub.
+discovery.title = Hub del Tempio
+discovery.subtitle = Un'ala nuova del tempio, ancora in costruzione
+
+# The doorkeeper in the Forgotten Temple.
+doorkeeper.name = Portinaio
+doorkeeper.greet = I costruttori sono stati impegnati dietro questa porta. Là dietro c'è un'ala tutta nuova, e se ne apre di più man mano che finiscono. Vuoi dare un'occhiata?
+doorkeeper.opt.enter = Portami dentro
+doorkeeper.opt.farewell = Non ora.
+
+# The porter on the hub's Concourse.
+porter.name = Facchino
+porter.greet = Esci? Posso rimandarti al tempio, o dritto nel mondo esterno.
+porter.opt.temple = Torna al tempio
+porter.opt.overworld = Fuori, nel mondo esterno
+porter.opt.farewell = Resto un po'.
+
+# The hub's map.
+marker.concourse = Atrio
+
+# The hub district reading (ziggfreedcommon:hub_district) in a requirement line.
+factor.hub_district = un distretto nell'hub del tempio
+
+# The Concourse's two pads: their names, what the game's lore page says of them and the hint a player sees on them.
+door.temple.name = Via per il Tempio
+door.temple.description = Calcala per tornare al Tempio Dimenticato.
+door.temple.hint = Premi [{key}] per tornare al tempio
+door.overworld.name = Via d'Uscita
+door.overworld.description = Calcala per uscire nel mondo esterno, dove l'avevi lasciato.
+door.overworld.hint = Premi [{key}] per uscire nel mondo esterno
+
+# The boards on the Concourse, read with F on the game's lore page.
+board.map.name = Mappa dell'Hub del Tempio
+board.map.description = Sei nell'Atrio, proprio al centro dell'hub. I lotti grandi ti stanno di fronte oltre le strade su tutti e quattro i lati, e quelli piccoli stanno a coppie lungo i vicoli di ogni angolo.\n\nDove vedi impalcature, i costruttori sono ancora al lavoro. Nuovi posti si aprono lì man mano che finiscono.
+board.notice.name = Bacheca degli Avvisi
+board.notice.description = Ancora nulla appeso. Gli avvisi dell'hub compariranno qui quando le cose si metteranno in moto.
+
+# The sign at the way into every empty lot.
+sign.building.name = In Costruzione
+sign.building.description = I costruttori goblin lavorano su questo punto. Presto qui si aprirà qualcosa di nuovo.
+
+# The notes on the Concourse, read with F on the game's lore page. The work order is in the goblins' own voice.
+lore.welcome.name = Benvenuto nell'Hub del Tempio
+lore.welcome.description = I goblin che hanno sistemato il laboratorio del tempio hanno preso gusto a costruire, e quest'ala nuova ne è il risultato. L'Atrio sta al centro, con lotti tutto intorno per nuove sale e negozi.\n\nLa pedana nella nicchia di marmo più avanti a sinistra ti riporta al tempio. Quella nella nicchia di ferro a destra ti porta dritto nel mondo esterno. Anche il Facchino accanto alla mappa può mandarti dall'una o dall'altra parte.\n\nI lotti vuoti sono ancora in costruzione, quindi ripassa. I costruttori sono veloci.
+lore.work_order.name = Ordine di Lavoro dei Goblin
+lore.work_order.description = <i>Ala nuova. Lavoro grosso.\n\nPrima il centro. Poi i lotti. Poi altri lotti.\n\nNon rompere il vecchio tempio. I Kweebec si arrabbiano.\n\nIl tubo perde di nuovo. Colpiscilo più forte.</i>
+lore.kweebec.name = Un Biglietto dei Kweebec
+lore.kweebec.description = A chiunque comandi i goblin,\n\nIl martellare comincia prima che sorga il sole e continua dopo il tramonto. Questi alberi erano qui molto prima che qualcuno volesse un'ala nuova, quindi tenete le impalcature lontano dalle radici.\n\nGrazie,\nI Kweebec del tempio
+
+# The goblin builders at work on the Concourse's unfinished corner and on every empty large lot.
+builder.name = Costruttore Goblin
+
+# A way that cannot be taken.
+travel.closed = Quella strada è chiusa al momento.
+travel.here = Sei già lì.

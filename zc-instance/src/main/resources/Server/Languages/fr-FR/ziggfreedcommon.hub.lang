@@ -1,0 +1,60 @@
+# The temple hub (com.ziggfreed.common.instance.hub) and the ways between the overworld and its instances
+# (com.ziggfreed.common.instance.world.TravelDestinations): the title on arrival, the doorkeeper and the porter, the
+# map's names, and what a refused way tells the player. The file name is the key PREFIX: an entry here resolves as
+# ziggfreedcommon.hub.<key>.
+
+# The title a player sees as they arrive in the hub.
+discovery.title = Hub du temple
+discovery.subtitle = Une nouvelle aile du temple, encore en construction
+
+# The doorkeeper in the Forgotten Temple.
+doorkeeper.name = Portier
+doorkeeper.greet = Les bâtisseurs se sont activés derrière cette porte. Il y a toute une nouvelle aile là-derrière, et une partie de plus s'ouvre à mesure qu'ils finissent. Tu veux jeter un œil ?
+doorkeeper.opt.enter = Fais-moi entrer
+doorkeeper.opt.farewell = Pas maintenant.
+
+# The porter on the hub's Concourse.
+porter.name = Porteur
+porter.greet = Tu t'en vas ? Je peux te renvoyer au temple, ou tout droit dans le monde extérieur.
+porter.opt.temple = Retour au temple
+porter.opt.overworld = Dehors, vers le monde
+porter.opt.farewell = Je reste un moment.
+
+# The hub's map.
+marker.concourse = Esplanade
+
+# The hub district reading (ziggfreedcommon:hub_district) in a requirement line.
+factor.hub_district = un quartier du hub du temple
+
+# The Concourse's two pads: their names, what the game's lore page says of them and the hint a player sees on them.
+door.temple.name = Chemin vers le temple
+door.temple.description = Marchez dessus pour retourner au Temple de l'Oubli.
+door.temple.hint = Appuyez sur [{key}] pour retourner au temple
+door.overworld.name = Sortie
+door.overworld.description = Marchez dessus pour sortir dans le monde extérieur, là où vous l'avez quitté.
+door.overworld.hint = Appuyez sur [{key}] pour sortir dans le monde extérieur
+
+# The boards on the Concourse, read with F on the game's lore page.
+board.map.name = Carte du hub du temple
+board.map.description = Vous êtes sur l'Esplanade, en plein milieu du hub. Les grands lots vous font face de l'autre côté des rues, sur les quatre côtés, et les petits sont par paires le long des allées dans chaque coin.\n\nPartout où vous voyez un échafaudage, les bâtisseurs travaillent encore. De nouveaux lieux s'y ouvrent quand ils finissent.
+board.notice.name = Tableau d'affichage
+board.notice.description = Rien d'affiché pour l'instant. Les avis du hub seront affichés ici une fois que ça aura démarré.
+
+# The sign at the way into every empty lot.
+sign.building.name = En construction
+sign.building.description = Les bâtisseurs gobelins travaillent à cet endroit. Quelque chose de nouveau s'y ouvre bientôt.
+
+# The notes on the Concourse, read with F on the game's lore page. The work order is in the goblins' own voice.
+lore.welcome.name = Bienvenue au hub du temple
+lore.welcome.description = Les gobelins qui ont remis en état le laboratoire du temple ont pris goût à la construction, et cette nouvelle aile en est le résultat. L'Esplanade est au milieu, avec des lots tout autour pour de nouvelles salles et boutiques.\n\nLe socle dans l'alcôve de marbre devant, à gauche, vous ramène au temple. Celui de l'alcôve de fer, à droite, vous mène tout droit dans le monde extérieur. Le Porteur près de la carte peut aussi vous envoyer dans l'un ou l'autre sens.\n\nLes lots vides sont encore en construction, alors repassez. Les bâtisseurs sont rapides.
+lore.work_order.name = Ordre de travail gobelin
+lore.work_order.description = <i>Nouvelle aile. Gros travail.\n\nLe milieu d'abord. Puis les lots. Puis d'autres lots.\n\nNe pas casser le vieux temple. Les Kweebecs se fâchent.\n\nLe tuyau fuit encore. Taper plus fort.</i>
+lore.kweebec.name = Un mot des Kweebecs
+lore.kweebec.description = À qui commande les gobelins,\n\nLes coups de marteau commencent avant que le soleil se lève et continuent après qu'il se couche. Ces arbres étaient là bien avant que quiconque veuille une nouvelle aile, alors gardez votre échafaudage loin des racines.\n\nMerci,\nLes Kweebecs du temple
+
+# The goblin builders at work on the Concourse's unfinished corner and on every empty large lot.
+builder.name = Bâtisseur gobelin
+
+# A way that cannot be taken.
+travel.closed = Ce chemin est fermé pour l'instant.
+travel.here = Vous y êtes déjà.

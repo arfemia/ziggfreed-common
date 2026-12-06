@@ -1,0 +1,34 @@
+# The owner screen for the temple hub's districts (the Hub Districts form on /zigadmin). The file name is the key
+# PREFIX: an entry here resolves as ziggfreedcommon.hub.admin.<key>.
+
+form.districts.title = Distritos do Hub
+form.districts.desc = Quais distritos ficam no hub do templo e onde. Escolha um distrito para mudá-lo.
+form.districts.enabled = Distrito existe no hub
+form.districts.enabled.hint = Desligado deixa o distrito fora de toda cópia do hub que abrir daqui em diante, e o seu lote mostra o andaime. Uma cópia já aberta mantém o layout até fechar.
+form.districts.season = Temporada
+form.districts.season.hint = A estação em que o distrito existe, pelo seu id. Vazio significa o ano todo.
+form.districts.heading.lot = Terreno
+form.districts.lot = Terreno em que fica
+form.districts.lot.hint = Um dos lotes fixos do hub: Concourse no meio, North, East, South e West ao redor, ou um lote pequeno de canto como North_East_1. Dois distritos no mesmo lote é reportado, e o primeiro fica com ele.
+form.districts.size = Tamanho
+form.districts.size.hint = Small tem 24 blocos de lado, Large tem 64. Um distrito maior que o seu lote não fica em lugar nenhum. Vazio serve em qualquer lote que ele nomeie.
+form.districts.size.small = Pequeno
+form.districts.size.large = Grande
+form.districts.fills = Preenche terrenos vazios
+form.districts.fills.hint = Ligado, sem lote nomeado, o distrito fica em todo lote do seu tamanho que nenhum outro distrito tem. Desligado significa que ele fica só onde lhe mandam.
+form.districts.heading.prefab = Construção
+form.districts.base = Prefab
+form.districts.base.hint = O prefab de que o distrito é feito, como MyPack.Hub.Guild_Hall, ou um grupo que termina em .*. Vazio significa só o piso e os pontos.
+form.districts.overlays = Prefabs de sobreposição
+form.districts.overlays.hint = Prefabs escritos sobre a base em ordem, separados por vírgulas: enfeites ou decoração sazonal. Vazio significa nenhum.
+form.districts.floor = Bloco do piso
+form.districts.floor.hint = O bloco com que o chão do lote é feito. Vazio deixa o chão para o prefab.
+form.districts.containers = Manter baús e recipientes
+form.districts.containers.hint = Ligado mantém os baús e outros recipientes dos prefabs. Desligado os deixa de fora, já que toda cópia os constrói cheios de novo.
+form.districts.heading.marker = Marcador no mapa
+form.districts.icon = Ícone do marcador
+form.districts.icon.hint = A imagem de mapa que o marcador usa, como Warp.png, Portal.png, Home.png, Spawn.png ou Campfire.png.
+form.districts.markername = Nome do marcador (chave de idioma)
+form.districts.markername.hint = A chave de idioma do nome que o marcador mostra. Vazio significa que o marcador não tem nome.
+form.districts.markeranchor = Ponto do marcador
+form.districts.markeranchor.hint = Um dos pontos nomeados do distrito onde pôr o marcador. Vazio o põe no centro do lote.

@@ -1,0 +1,61 @@
+# What everyone in the world reads about a bounty (the world's PvP rules, Bounty.Announce): {0} and {1} are player
+# names, the last number the kills in a row the bounty stands on.
+bounty.raised = {0} a une prime sur la tête après {1, number} {1, plural, one {kill} other {kills}} d'affilée
+bounty.grew = La prime de {0} grandit : {1, number} {1, plural, one {kill} other {kills}} d'affilée
+bounty.ended = {0} a mis fin à la prime de {1} de {2, number} {2, plural, one {kill} other {kills}}
+bounty.lost = La prime de {0} de {1, number} {1, plural, one {kill} other {kills}} a disparu
+bounty.fled = {0} est parti en plein combat, et sa prime de {1, number} {1, plural, one {kill} other {kills}} a disparu
+
+# A quest step or achievement criterion of the three PvP kinds: {0} is how many, {1} the target (Player).
+objective.player_kill = Vaincre {0} joueurs
+objective.player_kill.any = Vaincre {0} joueurs
+objective.player_assist = Aider à vaincre {0} joueurs
+objective.player_assist.any = Aider à vaincre {0} joueurs
+objective.player_bounty = Mettre fin à {0} primes
+objective.player_bounty.any = Mettre fin à {0} primes
+
+# The PvP readings for requirement lines (Factors/Pvp_Streak.json, Factors/Pvp_Bounty.json).
+factor.pvp_streak = kills d'affilée sans mourir
+factor.pvp_bounty = une prime sur votre tête
+
+# The PvP statistics on the Records board (Stats/Pvp_*.json).
+stat.kills = Joueurs vaincus
+stat.assists = Assistances sur joueurs
+stat.deaths = Défaites contre des joueurs
+stat.best_streak = Meilleure série de kills
+stat.bounties = Primes terminées
+
+# The PvP Rules screen on /zigadmin (OwnerForms/Pvp_Rules.json).
+form.rules.title = Règles PvP
+form.rules.desc = Comment les kills entre joueurs sont comptés dans chaque monde : assistances, ce qui ne rapporte rien, et primes.
+form.rules.note = Que les joueurs puissent se blesser ou non dépend du réglage PvP propre au monde, /world config pvp. Ces règles disent ce que compte un kill entre eux.
+form.rules.on = Règle active
+form.rules.on.hint = Désactivé garde la règle et ne l'applique nulle part.
+form.rules.enabled = Kills comptés ici
+form.rules.enabled.hint = Désactivé : un kill entre joueurs ne compte pour rien dans ces mondes : ni kill, ni assistance, ni série, ni prime.
+form.rules.heading.credit = Kills et assistances
+form.rules.assist = Durée d'assistance (secondes)
+form.rules.assist.hint = Tous ceux qui ont blessé un joueur dans ce laps de temps avant sa mort partagent le kill comme assistance, selon la part des dégâts qu'ils ont infligés.
+form.rules.environment = Crédit de chute et de lave (secondes)
+form.rules.environment.hint = Une mort par chute, lave ou noyade aussi peu de temps après le coup d'un joueur compte comme le kill de ce joueur. 0 n'en compte jamais.
+form.rules.idle = Victime inactive (secondes)
+form.rules.idle.hint = Tuer un joueur qui n'a pas bougé, regardé autour de lui ni utilisé quoi que ce soit depuis ce temps ne compte pour rien. 0 ne juge jamais personne inactif.
+form.rules.fresh = Vient de revenir (secondes)
+form.rules.fresh.hint = Tuer un joueur aussi peu de temps après son retour de la mort ne compte pour rien, pour qu'on ne puisse pas camper un point d'apparition.
+form.rules.repeat.steps = Même joueur encore
+form.rules.repeat.steps.hint = Ce que compte chaque kill du même joueur dans la fenêtre ci-dessous, dans l'ordre : 1, 0 compte le premier en entier et rien après ; 1, 0.5, 0 compte le second pour moitié. Compté pour chaque tueur et chaque aide séparément.
+form.rules.repeat.window = Fenêtre du même joueur
+form.rules.repeat.window.hint = Combien de temps un kill du même joueur est retenu : une durée comme 60m ou 2h, ou Daily ou Weekly.
+form.rules.heading.bounty = Primes
+form.rules.bounty.on = Primes
+form.rules.bounty.on.hint = Désactivé : aucune série ne met de prime sur personne dans ces mondes.
+form.rules.bounty.at = Prime après (kills)
+form.rules.bounty.at.hint = Combien de kills comptés d'affilée, sans mourir, mettent une prime sur un joueur.
+form.rules.bounty.per = Valeur de la prime par kill (%)
+form.rules.bounty.per.hint = Mettre fin à une prime vaut cette part de la santé du joueur tombé pour chaque kill de sa série.
+form.rules.bounty.max = Maximum de kills comptés
+form.rules.bounty.max.hint = Le maximum de kills d'une série que compte la valeur de la prime.
+form.rules.bounty.logout = Départ en plein combat (secondes)
+form.rules.bounty.logout.hint = Quitter le serveur aussi peu de temps après le coup d'un autre joueur met fin à la série et à sa prime, et ne paie personne. 0 n'y met jamais fin.
+form.rules.bounty.announce = Prévenir tout le monde
+form.rules.bounty.announce.hint = Activé : tout le monde dans le monde lit une ligne quand une prime apparaît, grandit et prend fin.

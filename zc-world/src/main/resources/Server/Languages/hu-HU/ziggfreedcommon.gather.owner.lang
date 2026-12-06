@@ -1,0 +1,51 @@
+# The owner screens for gather shapes and gather rules (on /zigadmin).
+form.shapes.title = Gyűjtési alakzatok
+form.shapes.desc = Egy egész fa kivágása, egy érer kifejtése és a többi kitörés, amely egynél több blokkot visz.
+form.shapes.heading.shape = Az alakzat
+form.shapes.heading.reach = Meddig ér el
+form.shapes.heading.cost = Költség és várakozás
+form.shapes.enabled = Be
+form.shapes.enabled.hint = Kikapcsolva kikapcsolja az alakzatot, így a kitörés csak a saját blokkját viszi.
+form.shapes.instant = Az első blokk egy ütésre törik
+form.shapes.instant.hint = Bekapcsolva az első blokk egy ütésre törik, ha az eszköz egyáltalán ki tudja törni.
+form.shapes.pickup = A blokkok a táskába kerülnek
+form.shapes.pickup.hint = Bekapcsolva a további blokkok egyenesen a játékos táskájába mennek. Ami nem fér el, a lába elé hullik.
+form.shapes.drops = További blokkok eldobása
+form.shapes.drops.hint = Kikapcsolva a további blokkok semmit sem ejtenek. Bekapcsolva azt ejtik, amit a kézi törés ejtene.
+form.shapes.count = Legtöbb extra blokk
+form.shapes.count.hint = A legtöbb blokk, amelyet az alakzat az első után visz. Egy tehetségrang növelheti, és sosem megy 128 fölé.
+form.shapes.countweights = Mit ad hozzá az egyes tehetség az extra blokkokhoz
+form.shapes.countweights.hint = Egy sor minden tehetségnek vagy más dolognak, amely a csomag szerint növeli a legtöbb extra blokkot, például Track/Talent_Id=2 (a tehetség minden rangja 2-t ad hozzá). Változtasd meg az egyenlőségjel utáni számot. Hogy mely dolgok számítanak, a csomag fájlja dönti el.
+form.shapes.radius = Kifelé hatótáv
+form.shapes.radius.hint = Hány blokkra nyúlik ki egy széles alakzat minden irányban. Az 1 egy 3 x 3.
+form.shapes.radiusweights = Mit ad hozzá az egyes tehetség a hatótávhoz
+form.shapes.radiusweights.hint = Egy sor minden tehetségnek vagy más dolognak, amely a csomag szerint növeli a hatótávot, például Track/Talent_Id=1. Változtasd meg az egyenlőségjel utáni számot. Hogy mely dolgok számítanak, a csomag fájlja dönti el.
+form.shapes.above = Rétegek fent
+form.shapes.above.hint = Hány réteggel az első blokk fölé nyúlik az alakzat.
+form.shapes.below = Rétegek lent
+form.shapes.below.hint = Hány réteggel az első blokk alá nyúlik az alakzat.
+form.shapes.keep = Blokkok, amiket állva hagy
+form.shapes.keep.hint = Blokkcsaládok, amelyeket az alakzat átugrik, és sosem tör ki, vesszővel elválasztva, például Grass_Soil. Mely játékosoknak hagyja meg őket, a csomag fájlja dönti el.
+form.shapes.regrow = Felső blokkok, amiket visszatesz
+form.shapes.regrow.hint = Blokkcsaládok, vesszővel elválasztva, például Grass_Soil. Amikor az alakzat kivág egy oszlopot, amelynek legmagasabb blokkja ezek egyike volt, az oszlop új teteje újra az a blokk lesz, és a rajta álló fűcsomó vagy virág ráhullik. Mely játékosoknak tartja meg, a csomag fájlja dönti el.
+form.shapes.wear = Eszközkopás blokkonként
+form.shapes.wear.hint = Mennyi tartósságot visz minden további blokk a kézben tartott eszközből. A puha blokkok semmibe sem kerülnek.
+form.shapes.wearweights = Mit ad hozzá az egyes tehetség az eszköz kopásához
+form.shapes.wearweights.hint = Egy sor minden tehetségnek vagy más dolognak, amely a csomag szerint módosítja a blokkonkénti kopást, például Track/Talent_Id=-1 (minden rang 1-et levon). Változtasd meg az egyenlőségjel utáni számot. Hogy mely dolgok számítanak, a csomag fájlja dönti el.
+form.shapes.wait = Másodperc két futás között
+form.shapes.wait.hint = Mennyit vár a játékos, mielőtt az alakzat újra futhat. A 0 azt jelenti, hogy nincs várakozás.
+form.shapes.waitweights = Mit ad hozzá az egyes tehetség a várakozáshoz
+form.shapes.waitweights.hint = Egy sor minden tehetségnek vagy más dolognak, amely a csomag szerint módosítja a futások közti másodperceket, például Track/Talent_Id=-5. Változtasd meg az egyenlőségjel utáni számot. Hogy mely dolgok számítanak, a csomag fájlja dönti el.
+form.rules.title = Gyűjtési szabályok
+form.rules.desc = A magas fák, a törési ritmus és az alakzatos lerakás mögötti számok.
+form.rules.heading.tree = Magas fák
+form.rules.heading.rhythm = Törési ritmus
+form.rules.heading.shaped = Alakzatos építés
+form.rules.logs = Rönkök egy magas fához
+form.rules.logs.hint = Hány rönknek kell egy oszlopban állnia, hogy a fa magasnak számítson. A magas fák sebességbónuszai ezt használják.
+form.rules.window = Ritmusablak másodpercben
+form.rules.window.hint = Az előző törés utáni ennyi másodpercen belüli törés egy lépést ad a ritmushoz.
+form.rules.steps = Legtöbb ritmuslépés
+form.rules.steps.hint = A legtöbb lépés, amelyet a ritmus felépíthet.
+form.rules.flow = Folyamat másodpercei
+form.rules.flow.hint = Mennyivel egy három egyenes sort folytató lerakás után számít alakzatosnak még minden további lerakás.

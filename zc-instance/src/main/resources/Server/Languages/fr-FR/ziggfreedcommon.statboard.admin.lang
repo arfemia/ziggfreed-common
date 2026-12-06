@@ -1,0 +1,35 @@
+# The owner screen for the Records board's time windows (the Record Periods form on /zigadmin). The file name is the key PREFIX: an entry here resolves as ziggfreedcommon.statboard.admin.<key>.
+
+form.period.title = Périodes de records
+form.period.desc = Les fenêtres de temps sur lesquelles le tableau des Records classe, comme aujourd'hui, cette semaine ou une plage que vous fixez. Choisissez une période pour la modifier, ou ajoutez-en une.
+form.period.kind = Type de fenêtre
+form.period.kind.hint = Ce qu'est la fenêtre : une qui ne finit jamais, un jour, une semaine, un mois, une pour chaque édition d'un événement du calendrier, ou une plage entre deux dates. Une nouvelle période a besoin d'un type avant d'afficher un onglet.
+form.period.kind.alltime = Depuis toujours
+form.period.kind.daily = Jour
+form.period.kind.weekly = Semaine
+form.period.kind.monthly = Mois
+form.period.kind.season = Chaque édition d'un événement
+form.period.kind.range = Plage de dates
+form.period.order = Place de l'onglet
+form.period.order.hint = La place de son onglet parmi les autres. Plus bas vient en premier.
+form.period.heading.window = Fenêtre
+form.period.startson = La semaine commence le
+form.period.startson.hint = Le jour où commence une fenêtre hebdomadaire. Les autres types l'ignorent.
+form.period.zone = Fuseau horaire
+form.period.zone.hint = Le fuseau horaire dans lequel un jour, une semaine, un mois ou une plage est compté, comme UTC ou America/New_York. Un fuseau qui n'existe pas est refusé. Vide veut dire UTC. Gardez le tableau quotidien sur UTC pour qu'il tourne avec un donjon quotidien.
+form.period.keep = Fenêtres gardées
+form.period.keep.hint = Combien de fenêtres le tableau garde, celle en cours comprise, et combien d'éditions de chaque événement garde une période de saison. Les plus anciennes sont supprimées. Le minimum est 1.
+form.period.heading.range = Plage et événements
+form.period.from = La plage commence
+form.period.from.hint = Le premier instant d'une plage, écrit comme 2026-10-12T00:00 dans le fuseau horaire ci-dessus. Ce qui n'est pas une vraie date et heure est refusé. Vide veut dire qu'elle a toujours couru.
+form.period.to = La plage finit
+form.period.to.hint = L'instant où une plage se termine, exclu d'elle, écrit comme 2026-10-19T00:00. Ce qui n'est pas une vraie date et heure est refusé. Vide veut dire qu'elle ne se termine jamais.
+form.period.event = Événement du calendrier
+form.period.event.hint = Pour une période de chaque édition d'un événement : quel événement, par son id. Vide ou un astérisque suit chaque événement en cours. Les autres types l'ignorent.
+form.period.day.monday = Lundi
+form.period.day.tuesday = Mardi
+form.period.day.wednesday = Mercredi
+form.period.day.thursday = Jeudi
+form.period.day.friday = Vendredi
+form.period.day.saturday = Samedi
+form.period.day.sunday = Dimanche

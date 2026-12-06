@@ -1,0 +1,180 @@
+# What a boost says. The file name is the key PREFIX: an entry here resolves as ziggfreedcommon.boost.<key>.
+
+# What a boost is called when its file names no title of its own.
+name.personal = Буст
+name.server = Буст сервера
+
+# What a boost lifts, when it names one track or category: that name. {0} the first one it names.
+target.all = всё
+target.none = ничего
+target.more = {0} и другое
+
+# A length of time. {0} the hours, minutes or seconds, {1} the minutes or seconds after it.
+time.hours = {0, number}ч {1, number}м
+time.hours_only = {0, number}ч
+time.minutes = {0, number}м {1, number}с
+time.minutes_only = {0, number}м
+time.seconds = {0, number}с
+
+# A boost starting. {0} the boost, {1} its percent, {2} what it lifts, {3} how long it runs.
+started.personal = {0} начался: +{1, number}% {2} на {3}.
+started.server = {0} начался для всех: +{1, number}% {2} на {3}.
+
+# A Boost reward in a reward list. {0} its percent, {1} what it lifts, {2} how long it runs.
+reward.line = +{0, number}% {1} на {2}
+
+# Why a boost did not start. {0} the boost; in refused.cooldown {1} how long is left; in the two full lines {0}
+# the most that may run at once.
+refused.unknown = Этого буста нет на этом сервере.
+refused.standing = {0} включён всегда, поэтому запускать нечего.
+refused.untimed = У {0} нет длительности, поэтому его нельзя запустить.
+refused.season = {0} сейчас не идёт.
+refused.locked = Вы ещё не выполнили то, чего требует {0}.
+refused.not_live = Ваши бусты не удалось прочитать только что. Попробуйте через минуту.
+refused.cooldown = Вы сможете снова запустить {0} через {1}.
+refused.stack = {0} уже идёт столько раз, сколько возможно.
+refused.personal_full = У вас уже идёт {0, number} {0, plural, one {буст} few {буста} many {бустов} other {буста}}, больше одновременно нельзя.
+refused.server_full = На сервере уже идёт {0, number} {0, plural, one {буст} few {буста} many {бустов} other {буста}}, больше одновременно нельзя.
+refused.needs_player = {0} поднимает одного игрока, поэтому его должен запустить игрок.
+
+# A boost token's tooltip, when the token carries its own numbers. {0} what it starts, as a reward reads.
+token.description = Используйте, чтобы запустить {0}.
+
+# The library's boost token item (Zig_Boost_Token), before a token's own tooltip line says what it starts.
+item.name = Токен буста
+item.description = Удерживайте правую кнопку, чтобы использовать его и запустить буст, который он несёт.
+
+# A boost reward that could not start yet. {0} the boost.
+waits = {0} пока не удалось запустить, поэтому он ждёт в разделе «К получению».
+
+# A Claim's title. {0} the boost.
+claim.waiting = {0}
+claim.reward = {0}
+
+# /zigboost, the admin family. The command.desc.* keys are what the engine's own help resolves a command or an
+# argument's description from.
+command.desc.family = Запускать бусты для игроков, давать токены бустов или запустить свой буст.
+command.desc.start = Запустить буст для игрока, как это сделал бы предмет буста.
+command.desc.arg.player = Игрок, который должен быть в сети. По умолчанию вы.
+command.desc.arg.boost = Буст, по его id.
+command.desc.arg.percent = На сколько он поднимает, в процентах, вместо собственного значения буста.
+command.desc.arg.seconds = Как долго он идёт, в секундах, вместо собственного значения буста.
+command.desc.arg.track = Один трек, который он поднимает, из тех, что поднимает буст. Пропустите, чтобы поднять все.
+command.player.needed = Назовите игрока через --player=<имя>.
+command.player.offline = Этот игрок сейчас не в мире. Попробуйте через минуту.
+command.boost.needed = Назовите буст через --boost=<id>.
+# In command.start.done {0} is the boost and {1} the player; in command.start.refused {0} is the player.
+command.start.done = {0} запущен для {1}.
+command.start.refused = Не удалось запустить этот буст для {0}.
+command.desc.give = Дать игроку токены бустов, что запускают буст при использовании.
+command.desc.arg.quantity = Сколько токенов, до одного полного стака. По умолчанию 1.
+# In command.give.done {0} is how many, {1} the boost and {2} the player.
+command.give.done = Игроку {2} выдано {0, number} {0, plural, one {токен} few {токена} many {токенов} other {токена}} для {1}.
+command.give.unknown = Этого буста нет на этом сервере, или он идёт сам, поэтому токен не может его запустить.
+command.give.refused = Не удалось выдать токены игроку {0}. Возможно, его сумка полна, а под ноги ничего не упало.
+command.desc.own = Запустить буст, который вы можете запустить сами, или перечислить их.
+command.desc.arg.own = Буст, по его id. Пропустите, чтобы перечислить бусты, которые вы можете запустить.
+command.own.needs_player = Запустить собственный буст может только игрок.
+command.own.none = Сейчас нет буста, который вы можете запустить сами.
+command.own.list = Бусты, которые вы можете запустить через /zigboost own --boost=<id>:
+# In command.own.line {0} is the boost and {1} its id; in command.own.line_wait {2} is how long is left.
+command.own.line = {0} ({1})
+command.own.line_wait = {0} ({1}), снова готов через {2}
+command.own.refused = Этот буст не запустился.
+# The boost settings screen on the owner menu (OwnerForms/Boost_Settings.json), which edits boost-settings.json.
+form.settings.title = Настройки бустов
+form.settings.desc = Как бусты складываются, сколько их может идти одновременно и когда выполняется ваша команда запуска.
+form.settings.heading.stacking = Сложение
+form.settings.cap = Предел, в процентах
+form.settings.cap.hint = Наибольшая сумма всех бустов одного трека. Ноль выключает все бусты. Собственный бонус мода в неё не входит.
+form.settings.highest = Только сильнейший
+form.settings.highest.hint = Вкл считает только сильнейший буст сервера и сильнейший личный в треке, сложенные вместе.
+form.settings.heading.limits = Сколько может идти
+form.settings.personal = Личные бусты
+form.settings.personal.hint = Сколько бустов может идти у одного игрока одновременно. Ноль не позволяет никому запускать.
+form.settings.server = Бусты сервера
+form.settings.server.hint = Сколько бустов сервера может идти одновременно. Ноль не позволяет никому запускать.
+form.settings.heading.start = Когда буст начинается
+form.settings.start.note = Ваша собственная команда сервера, что выполняется от имени консоли всякий раз, когда запускается буст любого мода: объявление, вебхук, награда. Саму команду на этом экране видит и меняет только оператор сервера; она живёт в boost-settings.json, в Default, OnStart, Command.
+form.settings.start.on = Выполнить вашу команду
+form.settings.start.on.hint = Вкл выполняет команду из boost-settings.json при каждом запуске буста.
+form.settings.start.personal = При личных бустах
+form.settings.start.personal.hint = Выполнять её, когда запускается личный буст игрока.
+form.settings.start.server = При бустах сервера
+form.settings.start.server.hint = Выполнять её, когда запускается буст сервера.
+form.settings.start.replaces = Заменяет объявление
+form.settings.start.replaces.hint = Вкл не выводит всем обычную строку, когда запускается буст сервера, для команды, что объявляет это вместо неё.
+# The boost templates screen on the owner menu (OwnerForms/Boost_Templates.json), which edits boosts.json one boost
+# at a time, and the owner menu's Award Boost screen. In give.done {0} is the boost and {1} the player; in
+# give.received and give.server_done {0} is the boost; in give.player_offline and give.failed {0} is the player; in
+# give.own.personal and give.own.server {0} is what the boost gives on its own, as a reward reads; in
+# give.bad_percent and give.bad_minutes {0} is the most it can be.
+form.templates.title = Шаблоны бустов
+form.templates.desc = Бусты, которые игроки могут включить сами
+form.templates.enabled = Включено
+form.templates.enabled.hint = Вкл, пока вы не выключите. Выкл убирает буст: никто не может его запустить, а идущий останавливается.
+form.templates.heading.gives = Что он даёт
+form.templates.percent = Процентов больше
+form.templates.percent.hint = Насколько больше даёт каждая прибавка к тому, что он поднимает, пока он идёт. 50 - это ещё половина сверху, 100 удваивает.
+form.templates.seconds = Длительность, в секундах
+form.templates.seconds.hint = Как долго он идёт после запуска. 1800 - полчаса.
+form.templates.heading.stack = Повторный запуск
+form.templates.cooldown = Ожидание, в секундах
+form.templates.cooldown.hint = Сколько игрок ждёт после его запуска, прежде чем сможет запустить снова. Ноль - без ожидания.
+form.templates.max = Одновременно идёт
+form.templates.max.hint = Сколько таких может идти одновременно у одного игрока или у сервера, если это буст сервера. Ноль не задаёт собственного предела.
+form.standing.title = Постоянные бусты
+form.standing.desc = Бусты, что поднимают каждого игрока всё время
+form.standing.enabled = Включено
+form.standing.enabled.hint = Вкл, пока вы не выключите. Выкл убирает буст, пока вы не включите снова.
+form.standing.percent = Процентов больше
+form.standing.percent.hint = Насколько больше даёт каждая прибавка к тому, что он поднимает, каждому игроку, всё время. 50 - это ещё половина сверху, 100 удваивает.
+give.title = Выдать буст
+give.tile.line = Дать игроку буст или запустить его для всего сервера.
+give.line = Выберите буст, затем дайте его игроку или запустите для всех.
+give.none = На этом сервере нет буста, который можно дать.
+give.heading.boost = Буст
+give.boost = Буст
+give.track = Что он усиливает
+give.track.all = Всё, что он усиливает
+give.percent = Процентов больше
+give.minutes = Длительность, в минутах
+give.own.blank = Свой у буста
+give.own.personal = Если оставить пустым, даёт {0} одному игроку.
+give.own.server = Если оставить пустым, даёт {0} всем на сервере.
+give.heading.player = Выдать игроку
+give.player.note = Он ждёт в разделе «К получению» игрока и запускается, когда тот его заберёт.
+give.player = Имя игрока
+give.give = Выдать
+give.heading.server = Запустить для всех
+give.server.note = Запускает его сейчас для каждого игрока на сервере.
+give.server = Запустить для всех
+give.back = Назад
+give.unknown = Этого буста больше нет на этом сервере.
+give.bad_percent = Процент должен быть числом больше 0 и не больше {0, number}.
+give.bad_minutes = Длительность должна быть целым числом минут, от 1 до {0, number}.
+give.bad_track = Этот буст не поднимает то, что вы выбрали.
+give.player_needed = Введите имя игрока, которому его дать.
+give.player_offline = Игрока по имени {0} нет в сети.
+give.failed = Не удалось выдать буст игроку {0}. Попробуйте через минуту.
+give.received = Вам выдан {0}. Заберите его в разделе «К получению», когда захотите его запустить.
+give.done = {0} ждёт в разделе «К получению» игрока {1}.
+give.server_done = {0} начался для всех.
+give.server_refused = Этот буст не удалось запустить для всех.
+# The boost settings screen's start command (OwnerForms/Boost_Settings.json), which only a server operator sees, and
+# the Award Boost screen's permission grant for a boost players start themselves. In give.granted {0} is the
+# permission node, {1} the player and {2} the boost; in give.node.held {0} is the player and {1} the node; in
+# give.node.received {0} is the boost; in give.node.failed {0} is the player.
+form.settings.start.command = Команда (выполняется от имени консоли)
+form.settings.start.command.hint = Выполняется от имени консоли сервера, со всем, что умеет консоль, при каждом запуске буста, пока включено «Выполнять вашу команду». Эту настройку видит только оператор сервера.
+give.heading.node = Дать игроку запускать его самому
+give.node.note = Буст, который игроки запускают сами, требует разрешения. Выберите его здесь, и «Выдать» даёт названному выше игроку, который в сети, именно это разрешение, чтобы он мог запускать буст, как только его ожидание кончится.
+give.node = Право для выдачи
+give.grant = Выдать право
+give.node.none = На этом сервере нет буста, который игроки запускают сами и который требует разрешения.
+give.node.unknown = Этот буст больше не требует разрешения.
+give.node.bad = Разрешение этого буста нельзя выдать отсюда. Выдайте его своими инструментами разрешений.
+give.node.held = У {0} уже есть {1}.
+give.node.failed = Не удалось выдать разрешение игроку {0}. Попробуйте через минуту.
+give.node.received = Вам выдано разрешение, которого требует {0}. /zigboost own перечисляет каждый буст, который вы можете запустить.
+give.granted = {0} выдано игроку {1}: разрешение, которого требует {2}.

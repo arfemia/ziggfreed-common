@@ -1,0 +1,51 @@
+# The owner screens for gather shapes and gather rules (on /zigadmin).
+form.shapes.title = Toplama Şekilleri
+form.shapes.desc = Bir ağacın tamamını kesmek, bir damarı sökmek ve birden fazla blok alan diğer kırmalar.
+form.shapes.heading.shape = Şekil
+form.shapes.heading.reach = Ne kadar uzağa yetişir
+form.shapes.heading.cost = Bedel ve bekleme
+form.shapes.enabled = Açık
+form.shapes.enabled.hint = Kapalıyken şekil kapanır, yani bir kırma yalnızca kendi bloğunu alır.
+form.shapes.instant = İlk blok tek vuruşta kırılır
+form.shapes.instant.hint = Açıkken ilk blok tek vuruşta kırılır, onu kırabilen bir alet için.
+form.shapes.pickup = Bloklar çantaya girer
+form.shapes.pickup.hint = Açıkken diğer blokları doğrudan oyuncunun çantasına gönderir. Sığmayanlar ayaklarının dibine düşer.
+form.shapes.drops = Ek bloklar düşer
+form.shapes.drops.hint = Kapalıyken diğer bloklar hiçbir şey düşürmez. Açıkken elle kırmanın düşüreceğini düşürür.
+form.shapes.count = En çok ek blok
+form.shapes.count.hint = Şeklin ilkinin ötesinde aldığı en fazla blok. Bir perk derecesi buna ekleyebilir ve asla 128'i geçmez.
+form.shapes.countweights = Her perkin ek bloklara kattığı
+form.shapes.countweights.hint = Paketin en fazla ek bloğa kattığı her perk ya da başka şey için bir satır, örneğin Track/Talent_Id=2 (o perkin her derecesi 2 ekler). Eşittir işaretinden sonraki sayıyı değiştir. Hangi şeylerin sayıldığı paketin dosyasındadır.
+form.shapes.radius = Dışa menzil
+form.shapes.radius.hint = Geniş bir şeklin her yöne kaç blok uzağa ulaştığı. 1, 3'e 3'tür.
+form.shapes.radiusweights = Her perkin menzile kattığı
+form.shapes.radiusweights.hint = Paketin menzile kattığı her perk ya da başka şey için bir satır, örneğin Track/Talent_Id=1. Eşittir işaretinden sonraki sayıyı değiştir. Hangi şeylerin sayıldığı paketin dosyasındadır.
+form.shapes.above = Üstteki katmanlar
+form.shapes.above.hint = Şeklin ilk bloğun kaç katman üstüne ulaştığı.
+form.shapes.below = Alttaki katmanlar
+form.shapes.below.hint = Şeklin ilk bloğun kaç katman altına ulaştığı.
+form.shapes.keep = Ayakta bıraktığı bloklar
+form.shapes.keep.hint = Şeklin atlayıp asla kırmadığı blok aileleri, virgülle ayrılır, örneğin Grass_Soil. Bunları hangi oyuncular için bıraktığı paketin dosyasındadır.
+form.shapes.regrow = Geri koyduğu üst bloklar
+form.shapes.regrow.hint = Blok aileleri, virgülle ayrılır, örneğin Grass_Soil. Şekil, en yüksek bloğu bunlardan biri olan bir sütunu keserse, sütunun yeni tepesi yine o blok olur ve üstünde duran ot tutamı ya da çiçek onun üstüne iner. Bunu hangi oyuncular için koruduğu paketin dosyasındadır.
+form.shapes.wear = Blok başına alet aşınması
+form.shapes.wear.hint = Her ek bloğun eldeki aletin sağlamlığından ne kadar götürdüğü. Yumuşak bloklar hiçbir şeye mal olmaz.
+form.shapes.wearweights = Her perkin alet aşınmasına kattığı
+form.shapes.wearweights.hint = Paketin her blok için aşınmaya kattığı her perk ya da başka şey için bir satır, örneğin Track/Talent_Id=-1 (her derece 1 eksiltir). Eşittir işaretinden sonraki sayıyı değiştir. Hangi şeylerin sayıldığı paketin dosyasındadır.
+form.shapes.wait = Çalışmalar arası saniye
+form.shapes.wait.hint = Şeklin yeniden çalışabilmesi için bir oyuncunun ne kadar beklediği. 0 bekleme yok demektir.
+form.shapes.waitweights = Her perkin beklemeye kattığı
+form.shapes.waitweights.hint = Paketin çalışmalar arasındaki saniyelere kattığı her perk ya da başka şey için bir satır, örneğin Track/Talent_Id=-5. Eşittir işaretinden sonraki sayıyı değiştir. Hangi şeylerin sayıldığı paketin dosyasındadır.
+form.rules.title = Toplama Kuralları
+form.rules.desc = Uzun ağaçların, kırma ritminin ve şekilli koymanın ardındaki sayılar.
+form.rules.heading.tree = Uzun ağaçlar
+form.rules.heading.rhythm = Kırma ritmi
+form.rules.heading.shaped = Şekilli inşa
+form.rules.logs = Uzun bir ağaç için kütükler
+form.rules.logs.hint = Bir ağacın uzun sayılması için bir sütunda kaç kütük durması gerektiği. Uzun ağaçlar için hız bonusları bunu kullanır.
+form.rules.window = Ritim penceresi, saniye
+form.rules.window.hint = Sonuncudan sonra bu kadar saniye içindeki bir kırma ritme bir adım ekler.
+form.rules.steps = En çok ritim adımı
+form.rules.steps.hint = Ritmin kurabileceği en fazla adım.
+form.rules.flow = Akış saniyesi
+form.rules.flow.hint = Üçlü düz bir diziyi sürdüren bir koymadan sonra, her ek koymanın ne kadar süre daha şekilli sayıldığı.

@@ -22,6 +22,7 @@ since.days = {0, number} {0, plural, one {день} few {дня} many {дней}
 
 # The period tabs (Server/ZiggfreedCommon/StatPeriods).
 period.all_time = За всё время
+period.daily = Сегодня
 period.weekly = Эта неделя
 period.monthly = Этот месяц
 # A season tab, one per run of a calendar event: {0} is the event's name, {1} the year the run
@@ -35,12 +36,14 @@ section.adventure = Приключения
 section.dungeons = Подземелья
 section.renown = Слава
 section.bosses = Боссы
+section.endless_runs = Бесконечные забеги
 section.combat.hint = Побеждайте мобов или бросьте вызов боссу, чтобы попасть на эту доску. Ваши смерти здесь тоже учитываются.
 section.gathering.hint = Ломайте или ставьте блоки, создавайте предметы вручную или подбирайте вещи, чтобы попасть на эту доску.
 section.adventure.hint = Выполняйте квесты, разговаривайте с персонажами, выигрывайте раунды или просто играйте, чтобы попасть на эту доску.
 section.renown.hint = Выполняйте цели игры или повышайте репутацию, чтобы попасть на эту доску. Слава учитывается только в разделе «За всё время».
 section.bosses.hint = Помогите победить босса, чтобы попасть на эту доску.
 section.dungeons.hint = Начните, пройдите или провалите забег в подземелье, чтобы попасть на эту доску.
+section.endless_runs.hint = Пройдите волну в бесконечном подземелье, чтобы попасть на эту доску.
 
 # The Bosses tab's split: its first choice, the groups a boss sits in (Server/ZiggfreedCommon/RecordGroups),
 # and a boss's party sizes. bosses.all is also the first entry of the list of bosses.

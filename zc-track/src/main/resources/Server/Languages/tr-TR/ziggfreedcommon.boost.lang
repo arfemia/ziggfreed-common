@@ -1,0 +1,180 @@
+# What a boost says. The file name is the key PREFIX: an entry here resolves as ziggfreedcommon.boost.<key>.
+
+# What a boost is called when its file names no title of its own.
+name.personal = Boost
+name.server = Sunucu Boostu
+
+# What a boost lifts, when it names one track or category: that name. {0} the first one it names.
+target.all = her şey
+target.none = hiçbir şey
+target.more = {0} ve daha fazlası
+
+# A length of time. {0} the hours, minutes or seconds, {1} the minutes or seconds after it.
+time.hours = {0, number}sa {1, number}dk
+time.hours_only = {0, number}sa
+time.minutes = {0, number}dk {1, number}sn
+time.minutes_only = {0, number}dk
+time.seconds = {0, number}sn
+
+# A boost starting. {0} the boost, {1} its percent, {2} what it lifts, {3} how long it runs.
+started.personal = {0} başladı: {3} boyunca +{1, number}% {2}.
+started.server = {0} herkes için başladı: {3} boyunca +{1, number}% {2}.
+
+# A Boost reward in a reward list. {0} its percent, {1} what it lifts, {2} how long it runs.
+reward.line = {2} boyunca +{0, number}% {1}
+
+# Why a boost did not start. {0} the boost; in refused.cooldown {1} how long is left; in the two full lines {0}
+# the most that may run at once.
+refused.unknown = Bu boost bu sunucuda yok.
+refused.standing = {0} her zaman açık, bu yüzden başlatılacak bir şey yok.
+refused.untimed = {0} için süre yok, bu yüzden başlatılamaz.
+refused.season = {0} şu an çalışmıyor.
+refused.locked = {0} için gerekenleri henüz karşılamıyorsun.
+refused.not_live = Boostların şu an okunamadı. Birazdan yeniden dene.
+refused.cooldown = {0} boostunu {1} sonra yeniden başlatabilirsin.
+refused.stack = {0} zaten olabildiği kadar çok kez çalışıyor.
+refused.personal_full = Zaten çalışan {0, number} {0, plural, other {boostun}} var, aynı anda sahip olabileceğin en fazla.
+refused.server_full = Sunucuda zaten çalışan {0, number} {0, plural, other {boost}} var, aynı anda olabilecek en fazla.
+refused.needs_player = {0} tek oyuncuyu yükseltir, bu yüzden bir oyuncu tarafından başlatılmalı.
+
+# A boost token's tooltip, when the token carries its own numbers. {0} what it starts, as a reward reads.
+token.description = {0} başlatmak için kullan.
+
+# The library's boost token item (Zig_Boost_Token), before a token's own tooltip line says what it starts.
+item.name = Boost Tokeni
+item.description = Kullanmak ve taşıdığı boostu başlatmak için sağ tıkı basılı tut.
+
+# A boost reward that could not start yet. {0} the boost.
+waits = {0} henüz başlayamadı, bu yüzden Alınacaklar sekmende bekliyor.
+
+# A Claim's title. {0} the boost.
+claim.waiting = {0}
+claim.reward = {0}
+
+# /zigboost, the admin family. The command.desc.* keys are what the engine's own help resolves a command or an
+# argument's description from.
+command.desc.family = Oyuncular için boost başlat, boost tokenleri ver ya da kendi boostunu başlat.
+command.desc.start = Bir oyuncu için, bir boost eşyasının yaptığı gibi bir boost başlat.
+command.desc.arg.player = Çevrimiçi olması gereken oyuncu. Varsayılan sensin.
+command.desc.arg.boost = Kimliğiyle boost.
+command.desc.arg.percent = Boostun kendisinin yerine, yüzde olarak ne kadar yükselttiği.
+command.desc.arg.seconds = Boostun kendisinin yerine, saniye olarak ne kadar çalıştığı.
+command.desc.arg.track = Boostun yükselttiklerinden yükselttiği tek parkur. Hepsi için boş bırak.
+command.player.needed = --player=<isim> ile bir oyuncu adı yaz.
+command.player.offline = Bu oyuncu şu an bir dünyada değil. Birazdan yeniden dene.
+command.boost.needed = --boost=<id> ile bir boost adı yaz.
+# In command.start.done {0} is the boost and {1} the player; in command.start.refused {0} is the player.
+command.start.done = {1} için {0} başlatıldı.
+command.start.refused = {0} için o boost başlatılamadı.
+command.desc.give = Bir oyuncuya, kullanıldığında boost başlatan boost tokenleri ver.
+command.desc.arg.quantity = Kaç token, bir tam yığına kadar. Varsayılan 1.
+# In command.give.done {0} is how many, {1} the boost and {2} the player.
+command.give.done = {2} oyuncusuna {1} için {0, number} {0, plural, other {token}} verildi.
+command.give.unknown = Bu boost bu sunucuda yok ya da kendi başına çalışıyor, bu yüzden hiçbir token onu başlatamaz.
+command.give.refused = {0} oyuncusuna tokenler verilemedi. Çantası dolu olabilir ve ayaklarına hiçbir şey düşmedi.
+command.desc.own = Kendin başlatabileceğin bir boost başlat ya da onları listele.
+command.desc.arg.own = Kimliğiyle boost. Başlatabileceğin boostları listelemek için boş bırak.
+command.own.needs_player = Yalnızca bir oyuncu kendi boostunu başlatabilir.
+command.own.none = Şu an kendin başlatabileceğin bir boost yok.
+command.own.list = /zigboost own --boost=<id> ile başlatabileceğin boostlar:
+# In command.own.line {0} is the boost and {1} its id; in command.own.line_wait {2} is how long is left.
+command.own.line = {0} ({1})
+command.own.line_wait = {0} ({1}), {2} sonra yeniden hazır
+command.own.refused = O boost başlamadı.
+# The boost settings screen on the owner menu (OwnerForms/Boost_Settings.json), which edits boost-settings.json.
+form.settings.title = Boost Ayarları
+form.settings.desc = Boostların nasıl toplandığı, aynı anda kaç tanesinin çalışabileceği ve başlatma komutunun ne zaman çalıştığı.
+form.settings.heading.stacking = Toplanma
+form.settings.cap = Sınır, yüzde olarak
+form.settings.cap.hint = Bir parkurdaki her boostun toplamının en fazla ulaşabileceği. Sıfır her boostu kapatır. Bir modun kendi bonusu buna sayılmaz.
+form.settings.highest = Yalnızca en güçlüsü
+form.settings.highest.hint = Açıkken bir parkurda yalnızca en güçlü sunucu boostu ile en güçlü kişisel boost sayılır ve toplanır.
+form.settings.heading.limits = Kaç tane çalışabilir
+form.settings.personal = Kişisel boostlar
+form.settings.personal.hint = Bir oyuncunun aynı anda kaç boost çalıştırabileceği. Sıfır kimsenin başlatmasına izin vermez.
+form.settings.server = Sunucu boostları
+form.settings.server.hint = Aynı anda kaç sunucu boostunun çalışabileceği. Sıfır kimsenin başlatmasına izin vermez.
+form.settings.heading.start = Bir boost başlayınca
+form.settings.start.note = Herhangi bir modun boostu başladığında konsol olarak çalışan kendi sunucu komutun: bir duyuru, bir webhook, bir ödül. Komutun kendisini bu ekranda yalnızca bir sunucu operatörü görür ve değiştirir; boost-settings.json içinde, Default, OnStart, Command altında durur.
+form.settings.start.on = Komutunu çalıştır
+form.settings.start.on.hint = Açıkken her boost başladığında boost-settings.json içindeki komutu çalıştırır.
+form.settings.start.personal = Kişisel boostlarda
+form.settings.start.personal.hint = Bir oyuncunun kendi boostu başladığında çalıştır.
+form.settings.start.server = Sunucu boostlarında
+form.settings.start.server.hint = Bir sunucu boostu başladığında çalıştır.
+form.settings.start.replaces = Duyurunun yerine geçer
+form.settings.start.replaces.hint = Açıkken bir sunucu boostu başladığında herkese olağan satırı kapalı tutar, bunun yerine onu duyuran bir komut için.
+# The boost templates screen on the owner menu (OwnerForms/Boost_Templates.json), which edits boosts.json one boost
+# at a time, and the owner menu's Award Boost screen. In give.done {0} is the boost and {1} the player; in
+# give.received and give.server_done {0} is the boost; in give.player_offline and give.failed {0} is the player; in
+# give.own.personal and give.own.server {0} is what the boost gives on its own, as a reward reads; in
+# give.bad_percent and give.bad_minutes {0} is the most it can be.
+form.templates.title = Boost Şablonları
+form.templates.desc = Oyuncuların kendi açabileceği boostlar
+form.templates.enabled = Açık
+form.templates.enabled.hint = Sen kapatmadıkça açık. Kapalıyken boostu kaldırır: kimse başlatamaz ve çalışmakta olan durur.
+form.templates.heading.gives = Ne verir
+form.templates.percent = Yüzde artış
+form.templates.percent.hint = Çalışırken yükselttiği şeyde her kazancın ne kadar daha fazla getirdiği. 50 yarısı kadar daha, 100 ikiye katlar.
+form.templates.seconds = Süre, saniye olarak
+form.templates.seconds.hint = Başlatıldıktan sonra ne kadar çalıştığı. 1800 yarım saat.
+form.templates.heading.stack = Yeniden başlatma
+form.templates.cooldown = Bekleme, saniye olarak
+form.templates.cooldown.hint = Bir oyuncunun başlattıktan sonra yeniden başlatmak için ne kadar beklediği. Sıfır bekleme yok.
+form.templates.max = Aynı anda çalışan
+form.templates.max.hint = Bir oyuncu için ya da sunucu boostuysa sunucu için aynı anda kaç tanesinin çalışabileceği. Sıfır kendi sınırını koymaz.
+form.standing.title = Kalıcı Boostlar
+form.standing.desc = Her oyuncuyu her zaman yükselten boostlar
+form.standing.enabled = Açık
+form.standing.enabled.hint = Sen kapatmadıkça açık. Kapalıyken boostu sen yeniden açana dek kaldırır.
+form.standing.percent = Yüzde artış
+form.standing.percent.hint = Yükselttiği şeyde her kazancın, her oyuncu için, her zaman ne kadar daha fazla getirdiği. 50 yarısı kadar daha, 100 ikiye katlar.
+give.title = Boost Ver
+give.tile.line = Bir oyuncuya boost ver ya da tüm sunucu için bir tane başlat.
+give.line = Bir boost seç, sonra bir oyuncuya ver ya da herkes için başlat.
+give.none = Bu sunucuda verilecek boost yok.
+give.heading.boost = Boost
+give.boost = Boost
+give.track = Neyi artırır
+give.track.all = Artırdığı her şey
+give.percent = Yüzde artış
+give.minutes = Süre, dakika olarak
+give.own.blank = Boostun kendi değeri
+give.own.personal = Boş bırakılırsa {0} verir, tek oyuncuya.
+give.own.server = Boş bırakılırsa {0} verir, sunucudaki herkese.
+give.heading.player = Bir oyuncuya ver
+give.player.note = Alınacaklar sekmesinde bekler ve teslim aldıklarında başlar.
+give.player = Oyuncu adı
+give.give = Ver
+give.heading.server = Herkes için başlat
+give.server.note = Sunucudaki her oyuncu için hemen başlatır.
+give.server = Herkes için başlat
+give.back = Geri
+give.unknown = Bu boost artık bu sunucuda yok.
+give.bad_percent = Yüzde 0'dan büyük ve en fazla {0, number} olan bir sayı olmalı.
+give.bad_minutes = Süre 1 ile {0, number} arası tam sayı dakika olmalı.
+give.bad_track = Bu boost seçtiğini yükseltmiyor.
+give.player_needed = Vereceğin oyuncunun adını yaz.
+give.player_offline = {0} adında çevrimiçi oyuncu yok.
+give.failed = {0} boostu verilemedi. Birazdan yeniden dene.
+give.received = Sana {0} verildi. Başlamasını istediğinde Alınacaklar sekmenden teslim al.
+give.done = {0}, {1} oyuncusunun Alınacaklar sekmesinde bekliyor.
+give.server_done = {0} herkes için başladı.
+give.server_refused = O boost herkes için başlayamadı.
+# The boost settings screen's start command (OwnerForms/Boost_Settings.json), which only a server operator sees, and
+# the Award Boost screen's permission grant for a boost players start themselves. In give.granted {0} is the
+# permission node, {1} the player and {2} the boost; in give.node.held {0} is the player and {1} the node; in
+# give.node.received {0} is the boost; in give.node.failed {0} is the player.
+form.settings.start.command = Komut (konsol olarak çalışır)
+form.settings.start.command.hint = Komutunu çalıştır açıkken her boost başladığında, konsolun yapabildiği her şeyle, sunucu konsolu olarak çalışır. Bu ayarı yalnızca bir sunucu operatörü görür.
+give.heading.node = Bir oyuncunun kendi başlatmasına izin ver
+give.node.note = Oyuncuların kendi başlattığı bir boost bir izin ister. Onu buradan seç ve Ver, yukarıda adı yazılan çevrimiçi oyuncuya tam olarak o izni verir, böylece beklemesi bittiğinde boostu istediği zaman başlatabilir.
+give.node = Verilecek izin
+give.grant = Ver
+give.node.none = Bu sunucuda oyuncuların kendi başlattığı hiçbir boost izin istemiyor.
+give.node.unknown = O boost artık bir izin istemiyor.
+give.node.bad = O boostun izni buradan verilemez. İzin araçlarınla ver.
+give.node.held = {0} zaten {1} iznine sahip.
+give.node.failed = {0} oyuncusuna izin verilemedi. Birazdan yeniden dene.
+give.node.received = Sana {0} boostunun istediği izin verildi. /zigboost own başlatabileceğin her boostu listeler.
+give.granted = {1} oyuncusuna {0} verildi: {2} boostunun istediği izin.

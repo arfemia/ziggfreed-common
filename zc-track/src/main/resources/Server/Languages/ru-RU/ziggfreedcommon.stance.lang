@@ -1,0 +1,94 @@
+# What the stances say: things a player has learned that count only while held in a slot. The file name is the key
+# PREFIX: an entry here resolves as ziggfreedcommon.stance.<key>.
+
+# How a requirement on a stance reading is named when nothing names the stance.
+factor.track_stance = удерживается в стойке
+factor.track_stance_slots = открытых ячеек в стойке
+# A lock line's name for a reading on a stance that names itself: {0} the stance; in factor.holding {0} is what is
+# held and {1} the stance.
+factor.held_in = удерживается в: {0}
+factor.holding = {0} удерживается в: {1}
+factor.slots_in = открытые слоты в: {0}
+
+# Why a hold or a release was refused, on every page and command that offers one. In refused.kind.named {0} is the
+# kind, as the stance names it.
+refused.not_owned = Вы ещё не изучили это.
+refused.held = Вы уже держите это.
+refused.kind = Вы держите столько этого вида, сколько можете. Сначала отпустите одно.
+refused.kind.named = Больше {0} одновременно держать нельзя. Сначала отпустите одно.
+refused.slot = Все открытые слоты заняты. Сначала отпустите что-нибудь.
+refused.not_held = Вы это не держите.
+refused.here = Это делается у учителя в другом месте.
+
+# A slot's name: {0} its id as the stance writes it (I, II).
+slot.name = Слот {0}
+
+# The stance page. page.lead reads under a stance that writes no line of its own.
+page.lead = Держите изученное в открытом слоте. Считается только то, что вы держите.
+page.empty = Пока нечего показать.
+page.none = Здесь нечего держать.
+header.slots = Открытые ячейки
+header.held = Удерживается
+section.slots = Ячейки
+section.faces = Что вы можете держать
+# A kind's section: {0} the kind, {1} how many are held, {2} the most that may be.
+section.kind = {0}: удерживается {1, number}
+section.kind.capped = {0}: удерживается {1, number} из {2, number}
+slot.meta.empty = Пусто
+slot.meta.closed = Закрыто
+state.held = Удерживается
+state.open = Открыто
+state.closed = Закрыто
+state.not_held = Не удерживается
+block.opens = Что её открывает
+# In slot.needs.pick {0} is what must be learned first.
+slot.needs.pick = Изучите: {0}
+slot.needs.none = Открыта с самого начала
+# In slot.lead.held {0} is what the slot holds.
+slot.lead.held = Держит: {0}.
+slot.lead.empty = Пусто. Держите здесь что-нибудь, чтобы это считалось.
+slot.lead.closed = Пока закрыт. Откроется, когда вы выполните его условия.
+# In face.meta.held {0} is the slot.
+face.meta.held = Удерживается в: {0}
+face.meta.not_held = Не удерживается
+block.gives = Пока удерживается
+face.gives.none = Ничего, кроме самого удержания
+block.costs = Удержание стоит
+block.hold.price = Чтобы удерживать
+block.release.price = Чтобы отпустить
+price.free = Бесплатно
+action.hold = Удерживать
+action.release = Отпустить
+action.failed = Не получилось. Попробуйте ещё раз.
+hold.confirm = Нажмите ещё раз, чтобы заплатить и держать
+release.confirm = Нажмите ещё раз, чтобы заплатить и отпустить
+# In toast.held {0} is what is held and {1} the slot; in toast.released {0} is what was released.
+toast.held = Теперь вы держите {0} в: {1}.
+toast.released = Вы отпустили: {0}.
+
+# The Stances screen on the owner menu (OwnerForms/Track_Stances.json). Its place and picture rows are the track
+# screens' shared ones (ziggfreedcommon.track.form.shared.*), its item rows' line the price's shared one.
+form.title = Стойки
+form.desc = Наборы изученного, которое считается только при удержании в слоте, например обеты. Выберите набор, чтобы изменить его слоты, виды, сборы и бюджет.
+form.enabled = Вкл
+form.enabled.hint = Выкл ничего не удерживает: всё в нём нигде не считается, и то, что давало удержание, снимается. Что держит каждый игрок, сохраняется, пока вы не включите обратно.
+form.heading.slots = Ячейки
+form.slots = Ячейки
+form.slots.hint = Каждый слот - это его название, знак равенства и выбор, который его открывает, если он есть, через запятую: I, II=Your_Second_Slot_Key. Слот без выбора открыт с самого начала. Добавьте название, чтобы добавить слот. Собственное условие слота остаётся в файле.
+form.heading.kinds = Виды
+form.kinds = Больше всего удерживается сразу
+form.kinds.hint = Каждый вид - это его название, знак равенства и наибольшее число одновременно удерживаемого, через запятую: Weapon=1, Element=2. 0 не задаёт собственного предела. Пропущенный вид сохраняет обычный предел.
+form.held = Что даёт удержание
+form.held.hint = Каждая запись - это вид, двоеточие, характеристика, знак равенства и то, что удержание одного такого вида добавляет к характеристике, через запятую: Weapon:Health=-25. Меньше 0 - это цена; 0 останавливает. Пропущенный вид сохраняет своё действие.
+form.heading.fees = Плата и место
+form.hold.essence = Эссенция жизни за удержание
+form.hold.essence.hint = Сколько стоит заполнение слота в Эссенции жизни. 0 - бесплатно.
+form.hold.items = Предметы за удержание
+form.break.essence = Эссенция жизни за отпускание
+form.break.essence.hint = Сколько стоит отпускание удерживаемого в Эссенции жизни. Отпускание, вызванное потерей удерживаемого, всегда бесплатно.
+form.break.items = Предметы за отпускание
+form.where = Учителя
+form.where.hint = Идентификаторы размещения учителей, на чьей странице можно держать и отпускать, через запятую. Пусто возвращает учителей, названных наборами. Если нигде никто не назван, это можно сделать везде, где открывается его страница.
+form.heading.budget = Бюджет
+form.budget = Больше всего можно добавить
+form.budget.hint = Каждая запись - это идентификатор характеристики или семейства, знак равенства и наибольшее, что может добавить к ней одно удерживаемое, через запятую: Health=40, DamageBonus_Physical=25. Проверка содержимого предупреждает о превышении; во время игры ничего не ограничивается. Пропущенный ключ сохраняет обычный бюджет.

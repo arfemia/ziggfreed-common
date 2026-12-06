@@ -1,0 +1,180 @@
+# What a boost says. The file name is the key PREFIX: an entry here resolves as ziggfreedcommon.boost.<key>.
+
+# What a boost is called when its file names no title of its own.
+name.personal = Mejora
+name.server = Mejora de Servidor
+
+# What a boost lifts, when it names one track or category: that name. {0} the first one it names.
+target.all = todo
+target.none = nada
+target.more = {0} y más
+
+# A length of time. {0} the hours, minutes or seconds, {1} the minutes or seconds after it.
+time.hours = {0, number}h {1, number}m
+time.hours_only = {0, number}h
+time.minutes = {0, number}m {1, number}s
+time.minutes_only = {0, number}m
+time.seconds = {0, number}s
+
+# A boost starting. {0} the boost, {1} its percent, {2} what it lifts, {3} how long it runs.
+started.personal = {0} ha empezado: +{1, number}% de {2} durante {3}.
+started.server = {0} ha empezado para todos: +{1, number}% de {2} durante {3}.
+
+# A Boost reward in a reward list. {0} its percent, {1} what it lifts, {2} how long it runs.
+reward.line = +{0, number}% de {1} durante {2}
+
+# Why a boost did not start. {0} the boost; in refused.cooldown {1} how long is left; in the two full lines {0}
+# the most that may run at once.
+refused.unknown = Esa mejora no está en este servidor.
+refused.standing = {0} está siempre activa, así que no hay nada que empezar.
+refused.untimed = {0} no tiene duración, así que no se puede empezar.
+refused.season = {0} no está en marcha ahora mismo.
+refused.locked = Aún no cumples lo que pide {0}.
+refused.not_live = No se han podido leer tus mejoras ahora mismo. Inténtalo de nuevo en un momento.
+refused.cooldown = Puedes empezar {0} de nuevo en {1}.
+refused.stack = {0} ya está en marcha todas las veces que puede.
+refused.personal_full = Ya tienes {0, number} {0, plural, one {mejora} other {mejoras}} en marcha, el máximo que puedes tener a la vez.
+refused.server_full = El servidor ya tiene {0, number} {0, plural, one {mejora} other {mejoras}} en marcha, el máximo que puede tener a la vez.
+refused.needs_player = {0} mejora a un jugador, así que tiene que empezarla un jugador.
+
+# A boost token's tooltip, when the token carries its own numbers. {0} what it starts, as a reward reads.
+token.description = Úsala para empezar {0}.
+
+# The library's boost token item (Zig_Boost_Token), before a token's own tooltip line says what it starts.
+item.name = Ficha de Mejora
+item.description = Mantén clic derecho para usarlo y empezar la mejora que lleva.
+
+# A boost reward that could not start yet. {0} the boost.
+waits = {0} no ha podido empezar todavía, así que espera en tus Reclamos.
+
+# A Claim's title. {0} the boost.
+claim.waiting = {0}
+claim.reward = {0}
+
+# /zigboost, the admin family. The command.desc.* keys are what the engine's own help resolves a command or an
+# argument's description from.
+command.desc.family = Empieza mejoras para jugadores, da fichas de mejora, o empieza una mejora propia.
+command.desc.start = Empieza una mejora para un jugador, como lo haría un objeto de mejora.
+command.desc.arg.player = El jugador, que tiene que estar conectado. Por defecto, tú.
+command.desc.arg.boost = La mejora, por su id.
+command.desc.arg.percent = Cuánto sube, como porcentaje, en lugar del propio de la mejora.
+command.desc.arg.seconds = Cuánto dura, en segundos, en lugar de lo propio de la mejora.
+command.desc.arg.track = La única senda que sube, de las que sube la mejora. Omítelo para todas.
+command.player.needed = Indica un jugador con --player=<nombre>.
+command.player.offline = Ese jugador no está en un mundo ahora mismo. Inténtalo de nuevo en un momento.
+command.boost.needed = Indica una mejora con --boost=<id>.
+# In command.start.done {0} is the boost and {1} the player; in command.start.refused {0} is the player.
+command.start.done = Se ha empezado {0} para {1}.
+command.start.refused = No se ha podido empezar esa mejora para {0}.
+command.desc.give = Da a un jugador fichas de mejora que empiezan una mejora al usarse.
+command.desc.arg.quantity = Cuántas fichas, hasta una pila completa. Por defecto, 1.
+# In command.give.done {0} is how many, {1} the boost and {2} the player.
+command.give.done = Dadas {0, number} {0, plural, one {ficha} other {fichas}} de {1} a {2}.
+command.give.unknown = Esa mejora no está en este servidor, o funciona por su cuenta, así que ninguna ficha puede empezarla.
+command.give.refused = No se han podido dar las fichas a {0}. Puede que su bolsa esté llena, y nada ha caído a sus pies.
+command.desc.own = Empieza una mejora que puedes empezar tú mismo, o lístalas.
+command.desc.arg.own = La mejora, por su id. Omítelo para listar las mejoras que puedes empezar.
+command.own.needs_player = Solo un jugador puede empezar una mejora propia.
+command.own.none = Ahora mismo no hay ninguna mejora que puedas empezar tú mismo.
+command.own.list = Mejoras que puedes empezar con /zigboost own --boost=<id>:
+# In command.own.line {0} is the boost and {1} its id; in command.own.line_wait {2} is how long is left.
+command.own.line = {0} ({1})
+command.own.line_wait = {0} ({1}), lista de nuevo en {2}
+command.own.refused = Esa mejora no ha empezado.
+# The boost settings screen on the owner menu (OwnerForms/Boost_Settings.json), which edits boost-settings.json.
+form.settings.title = Ajustes de Mejoras
+form.settings.desc = Cómo se suman las mejoras, cuántas pueden estar en marcha a la vez, y cuándo se ejecuta tu comando de inicio.
+form.settings.heading.stacking = Cómo se suman
+form.settings.cap = Tope, en porcentaje
+form.settings.cap.hint = El máximo al que suman todas las mejoras de una senda. Cero desactiva todas las mejoras. El bonus propio de un mod no cuenta para él.
+form.settings.highest = Solo la más fuerte
+form.settings.highest.hint = Activado, cuenta solo la mejora de servidor más fuerte y la personal más fuerte de una senda, sumadas.
+form.settings.heading.limits = Cuántas pueden actuar
+form.settings.personal = Mejoras personales
+form.settings.personal.hint = Cuántas mejoras puede tener en marcha un jugador a la vez. Cero no deja empezar ninguna a nadie.
+form.settings.server = Mejoras de servidor
+form.settings.server.hint = Cuántas mejoras de servidor pueden estar en marcha a la vez. Cero no deja empezar ninguna a nadie.
+form.settings.heading.start = Cuando empieza una mejora
+form.settings.start.note = Un comando de servidor tuyo que se ejecuta como la consola cada vez que empieza la mejora de cualquier mod: un anuncio, un webhook, una recompensa. Solo un operador del servidor ve y cambia el comando en esta pantalla; vive en boost-settings.json, bajo Default, OnStart, Command.
+form.settings.start.on = Ejecutar tu comando
+form.settings.start.on.hint = Activado, ejecuta el comando de boost-settings.json cada vez que empieza una mejora.
+form.settings.start.personal = En mejoras personales
+form.settings.start.personal.hint = Ejecútalo cuando empieza la mejora propia de un jugador.
+form.settings.start.server = En mejoras de servidor
+form.settings.start.server.hint = Ejecútalo cuando empieza una mejora de servidor.
+form.settings.start.replaces = Sustituye al anuncio
+form.settings.start.replaces.hint = Activado, desactiva la línea habitual para todos cuando empieza una mejora de servidor, para un comando que la anuncie en su lugar.
+# The boost templates screen on the owner menu (OwnerForms/Boost_Templates.json), which edits boosts.json one boost
+# at a time, and the owner menu's Award Boost screen. In give.done {0} is the boost and {1} the player; in
+# give.received and give.server_done {0} is the boost; in give.player_offline and give.failed {0} is the player; in
+# give.own.personal and give.own.server {0} is what the boost gives on its own, as a reward reads; in
+# give.bad_percent and give.bad_minutes {0} is the most it can be.
+form.templates.title = Plantillas de Mejoras
+form.templates.desc = Las mejoras que los jugadores pueden activar por sí mismos
+form.templates.enabled = Activada
+form.templates.enabled.hint = Activada salvo que la desactives. Desactivada, la mejora desaparece: nadie puede empezarla, y una que ya esté en marcha se detiene.
+form.templates.heading.gives = Qué da
+form.templates.percent = Porcentaje extra
+form.templates.percent.hint = Cuánto más gana toda ganancia de lo que sube mientras está en marcha. 50 es la mitad más, 100 lo duplica.
+form.templates.seconds = Duración, en segundos
+form.templates.seconds.hint = Cuánto dura una vez empezada. 1800 es media hora.
+form.templates.heading.stack = Volver a iniciarla
+form.templates.cooldown = Espera, en segundos
+form.templates.cooldown.hint = Cuánto espera un jugador tras empezarla antes de poder empezarla de nuevo. Cero es sin espera.
+form.templates.max = Activas a la vez
+form.templates.max.hint = Cuántas de ella pueden estar en marcha a la vez para un jugador, o para el servidor si es una mejora de servidor. Cero no pone límite propio.
+form.standing.title = Mejoras de Reputación
+form.standing.desc = Las mejoras que suben a todos los jugadores todo el tiempo
+form.standing.enabled = Activada
+form.standing.enabled.hint = Activada salvo que la desactives. Desactivada, la mejora desaparece hasta que la actives de nuevo.
+form.standing.percent = Porcentaje extra
+form.standing.percent.hint = Cuánto más gana toda ganancia de lo que sube, para todos los jugadores, todo el tiempo. 50 es la mitad más, 100 lo duplica.
+give.title = Otorgar Mejora
+give.tile.line = Da una mejora a un jugador, o empieza una para todo el servidor.
+give.line = Elige una mejora, luego dásela a un jugador o empiézala para todos.
+give.none = No hay ninguna mejora que dar en este servidor.
+give.heading.boost = La mejora
+give.boost = Mejora
+give.track = Qué impulsa
+give.track.all = Todo lo que impulsa
+give.percent = Porcentaje extra
+give.minutes = Duración, en minutos
+give.own.blank = La propia de la mejora
+give.own.personal = En blanco, da {0}, a un jugador.
+give.own.server = En blanco, da {0}, a todos los del servidor.
+give.heading.player = Dársela a un jugador
+give.player.note = Espera en sus Reclamos y empieza cuando la recoge.
+give.player = Nombre del jugador
+give.give = Dar
+give.heading.server = Iniciarla para todos
+give.server.note = La empieza ahora para todos los jugadores del servidor.
+give.server = Iniciar para todos
+give.back = Atrás
+give.unknown = Esa mejora ya no está en este servidor.
+give.bad_percent = El porcentaje debe ser un número mayor que 0 y como máximo {0, number}.
+give.bad_minutes = La duración debe ser un número entero de minutos, de 1 a {0, number}.
+give.bad_track = Esa mejora no sube lo que elegiste.
+give.player_needed = Escribe el nombre del jugador al que dársela.
+give.player_offline = Ningún jugador llamado {0} está conectado.
+give.failed = No se ha podido dar la mejora a {0}. Inténtalo de nuevo en un momento.
+give.received = Te han dado {0}. Recógela de tus Reclamos cuando quieras que empiece.
+give.done = {0} espera en los Reclamos de {1}.
+give.server_done = {0} ha empezado para todos.
+give.server_refused = Esa mejora no ha podido empezar para todos.
+# The boost settings screen's start command (OwnerForms/Boost_Settings.json), which only a server operator sees, and
+# the Award Boost screen's permission grant for a boost players start themselves. In give.granted {0} is the
+# permission node, {1} the player and {2} the boost; in give.node.held {0} is the player and {1} the node; in
+# give.node.received {0} is the boost; in give.node.failed {0} is the player.
+form.settings.start.command = El comando (se ejecuta como la consola)
+form.settings.start.command.hint = Se ejecuta como la consola del servidor, con todo lo que puede hacer la consola, cada vez que empieza una mejora mientras Ejecutar tu comando está activado. Solo un operador del servidor ve este ajuste.
+give.heading.node = Dejar que un jugador la empiece por sí mismo
+give.node.note = Una mejora que los jugadores empiezan por sí mismos pide un permiso. Elígela aquí y Conceder da al jugador indicado arriba, conectado, exactamente ese permiso, para que pueda empezar la mejora cuando termine su espera.
+give.node = Permiso que conceder
+give.grant = Conceder
+give.node.none = Ninguna mejora que los jugadores empiecen por sí mismos pide un permiso en este servidor.
+give.node.unknown = Esa mejora ya no pide un permiso.
+give.node.bad = El permiso de esa mejora no se puede conceder desde aquí. Concédelo con tus herramientas de permisos.
+give.node.held = {0} ya tiene {1}.
+give.node.failed = No se ha podido conceder el permiso a {0}. Inténtalo de nuevo en un momento.
+give.node.received = Te han dado el permiso que pide {0}. /zigboost own lista todas las mejoras que puedes empezar.
+give.granted = Se ha concedido {0} a {1}: el permiso que pide {2}.

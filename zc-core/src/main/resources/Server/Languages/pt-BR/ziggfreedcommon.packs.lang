@@ -1,0 +1,16 @@
+# Companion pack floors: what a server operator reads on joining when a pack is older than a mod works with,
+# and the owner menu's Pack Floors screen.
+# The file name is the key PREFIX: an entry here resolves as ziggfreedcommon.packs.<key>.
+# {0} is the pack's name, {1} the version installed, {2} the oldest version the mods work with (or, in
+# left_out_with, the pack it needs).
+
+floor.left_out = {0} {1} é mais antigo que {2}, a versão mais antiga com que os mods deste servidor funcionam, então nada do seu conteúdo roda aqui. Instale {0} {2} ou mais novo.
+floor.left_out_with = {0} {1} precisa de {2}, que é antigo demais para os mods deste servidor, então nada do seu conteúdo roda aqui também.
+floor.switched_off = {0} {1} é mais antigo que {2}, a versão mais antiga com que os mods deste servidor funcionam, mas seu piso está desligado na tela Pisos de Pacotes, então o conteúdo antigo dele roda aqui. Instale {0} {2} ou mais novo.
+floor.cannot = {0} {1} é mais antigo que {2}, a versão mais antiga com que os mods deste servidor funcionam, e seu conteúdo não pode ser deixado de fora, então ele roda aqui. Instale {0} {2} ou mais novo.
+
+form.floors.title = Pisos de Pacotes
+form.floors.desc = Pacotes companheiros mais antigos que os mods que os usam, e se o conteúdo deles fica de fora.
+form.floors.note = Um pacote mais antigo que seu piso não carrega nada do seu conteúdo, e nada que seus jogadores salvaram nele é tocado: tudo volta quando o pacote for atualizado. Uma mudança aqui vale na próxima vez que o servidor iniciar.
+form.floors.leave_out = Deixar uma cópia mais antiga de fora
+form.floors.leave_out.hint = Ligado, uma cópia deste pacote mais antiga que seu piso não carrega nada. Desligado, o conteúdo antigo roda como antes, e suas missões, lojas e recompensas podem pagar pontos e preços antigos nesta versão e dizer aos jogadores coisas que já não são verdade.

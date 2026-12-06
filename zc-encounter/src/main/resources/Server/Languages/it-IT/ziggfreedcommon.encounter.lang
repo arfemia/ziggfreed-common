@@ -70,6 +70,23 @@ admin.state.done = {0} è ora nello stato {1}.
 admin.state.refused = {0} non ha alcuna macchina a stati da impostare.
 
 admin.reload.done = File dei proprietari riletti: {0} collegamenti, {1} regole di partecipazione e {3} regole degli incontri in vigore, {2} script caricati.
+power.form.title = Potere del Giocatore
+power.form.desc = Quanto forte conta ogni giocatore, per i mod che scalano il mondo sui suoi giocatori. Letto dall'equipaggiamento indossato a meno che un mod non lo misuri a modo suo.
+power.form.heading.inputs = Di cosa è fatto il potere
+power.form.inputs.note = La potenza di un giocatore è la potenza iniziale più ogni ingresso per il suo peso. Un mod che misura la potenza a modo suo, dai livelli o da una classe, sostituisce questa intera lettura, quindi queste impostazioni non cambiano nulla.
+power.form.armor = Peso dell'armatura
+power.form.armor.hint = Potenza per ogni livello oggetto dell'armatura indossata, in media su ogni slot di armatura. Uno slot vuoto conta come nulla, quindi un pezzo mancante abbassa la potenza.
+power.form.weapon = Peso dell'arma
+power.form.weapon.hint = Potenza per ogni livello oggetto della miglior arma nella barra rapida, qualunque sia quella in mano.
+power.form.health = Peso della salute
+power.form.health.hint = Potenza per ogni punto di salute massima. Zero esclude la salute.
+power.form.base = Potere iniziale
+power.form.base.hint = Potenza che ogni giocatore ha prima che venga aggiunto qualsiasi contributo.
+power.form.heading.scale = Intervallo
+power.form.min = Potere minimo
+power.form.min.hint = Quanto legge un giocatore senza nulla, e il minimo che chiunque legge. Uno scalatore di mob tratta la potenza di un giocatore come la difficoltà di uno scontro alla pari.
+power.form.max = Potere massimo
+power.form.max.hint = Nessun giocatore legge più di questo. Uno scalatore di mob confronta con esso la sua difficoltà più alta.
 
 admin.validate.clean =Contenuto degli incontri: niente da segnalare.
 admin.validate.counts = Contenuto degli incontri: {0} errori, {1} avvisi, {2} note.

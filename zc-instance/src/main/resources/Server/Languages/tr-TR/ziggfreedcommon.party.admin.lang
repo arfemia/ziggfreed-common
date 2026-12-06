@@ -1,0 +1,34 @@
+# The owner screens for the party (the Party Settings, Party Board and Party Notes forms on /zigadmin). The file name is
+# the key PREFIX: an entry here resolves as ziggfreedcommon.party.admin.<key>.
+
+form.settings.title = Parti
+form.settings.desc = Bir partinin ne kadar büyük olabileceği, davetin ne kadar sürdüğü ve kimin davet edebileceği.
+form.settings.heading = Parti
+form.settings.note = Bir değişiklik kurulacak sonraki partiye ulaşır. Zaten kurulmuş parti, kurulduğu ayarları korur.
+form.settings.max = Bir partideki en çok oyuncu
+form.settings.max.hint = Bir partinin alabileceği en fazla oyuncu, lider dahil. Dolu parti başka oyuncu alamaz; pano ve davet listesi bunu söyler.
+form.settings.invite = Davet süresi (saniye)
+form.settings.invite.hint = Bir davetin bitmeden önce ne kadar açık kaldığı. 0, davetin hiç bitmemesi demek.
+form.settings.owneronly = Yalnız lider davet edebilir
+form.settings.owneronly.hint = Açıkken yalnızca partinin lideri davet gönderebilir. Kapalıyken her üye gönderebilir.
+
+form.board.title = Parti Panosu
+form.board.desc = Parti panosundaki bir duyurunun neyi ilan ettiği ve ne kadar süre asılı kaldığı.
+form.board.heading.announce = İlan duyurma
+form.board.announce.note = Duyuru, yalnızca onu asan oyuncu İlan et kutusunu işaretlerse ilan edilir ve duyuru asılı kaldığı sürede oyuncu başına en fazla bir kez.
+form.board.message = Çevrimiçi herkese söyle
+form.board.message.hint = Açıkken çevrimiçi her oyuncu duyuru hakkında bir satır okur: kim kaç kişi daha istiyor, ne için ve nerede yanıt verilir. Kapalıyken ilan edilen duyuru yalnızca panoda görünür.
+form.board.commands = Çalıştırılacak komutlar
+form.board.commands.hint = İlan edilen bir duyuru için, dikey çubuklar arasında (ilk satır | ikinci satır) art arda çalışan konsol komut satırları. Bir satır küme parantezi içinde şu sözcükleri kullanabilir: player, uuid, wants, dungeon, tier, dungeon_name, for, place ve notice. Bir satırın içinde dikey çubuk kullanma. Boş bırakılırsa satırların silinir ve hiçbiri çalışmaz. Bunu yalnızca sunucu operatörü görür ve değiştirir.
+form.board.heading.notices = İlanlar
+form.board.minutes = İlan açık kalır (dakika)
+form.board.minutes.hint = Bir duyurunun kendiliğinden inmeden önce kaç dakika asılı kaldığı, 1 ile 1440 arası. Duyurular yeniden başlatmada korunmaz.
+
+form.notes.title = Parti Notları
+form.notes.desc = Bir oyuncunun parti panosu duyurusuna ekleyebileceği hazır notlar. Değiştirmek için bir not seç.
+form.notes.enabled = Bu notu sun
+form.notes.enabled.hint = Kapalıyken not durur ama duyuru asan oyunculara sunulmaz.
+form.notes.order = Listedeki yeri
+form.notes.order.hint = Notun diğerleri arasındaki yeri, en düşük önce. Aynı sayıdaki notlar ada göre sıralanır.
+form.notes.words = Yazı (dil anahtarı)
+form.notes.words.hint = Notun sözlerini tutan dil anahtarı. Yalnızca bir dil dosyasında zaten olan başka bir satırı göstermek için değiştir. Sözü olmayan not sunulmaz.

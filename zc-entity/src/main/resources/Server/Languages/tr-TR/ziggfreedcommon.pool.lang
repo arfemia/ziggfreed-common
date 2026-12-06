@@ -1,0 +1,10 @@
+# The Stat Pools screen on the owner menu (/zigadmin, OwnerForms/Stat_Pools.json): one row per pool a cost spends
+# whose stat file is tagged ZigOwnerPool, each opening its maximum and its refill.
+form.title = Stat Havuzları
+form.desc = Harcanabilir her havuzun ne kadar büyük olduğu ve ne hızla dolduğu.
+form.heading = Havuz
+form.note = Yetenekler bedelini bunlardan öder. Bir değişiklik tüm oyunculara hemen ulaşır, Sıfırla havuzu getirildiği haline döndürür.
+form.max = Azami
+form.max.hint = Havuzun tutabileceği en yüksek değer. Dolu başlayan herkes yeni en yüksek değerle dolu başlar.
+form.regen = Saniyede dolum
+form.regen.hint = Dövüşte ya da dışında her saniye ne kadarının geri geldiği. 0, dolmasını durdurur.

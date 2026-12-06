@@ -1,0 +1,60 @@
+# The temple hub (com.ziggfreed.common.instance.hub) and the ways between the overworld and its instances
+# (com.ziggfreed.common.instance.world.TravelDestinations): the title on arrival, the doorkeeper and the porter, the
+# map's names, and what a refused way tells the player. The file name is the key PREFIX: an entry here resolves as
+# ziggfreedcommon.hub.<key>.
+
+# The title a player sees as they arrive in the hub.
+discovery.title = Хаб храма
+discovery.subtitle = Новое крыло храма, ещё строится
+
+# The doorkeeper in the Forgotten Temple.
+doorkeeper.name = Привратник
+doorkeeper.greet = За этой дверью кипит работа. Там целое новое крыло, и оно открывается по мере того, как строители заканчивают. Хочешь взглянуть?
+doorkeeper.opt.enter = Впусти меня
+doorkeeper.opt.farewell = Не сейчас.
+
+# The porter on the hub's Concourse.
+porter.name = Носильщик
+porter.greet = Уходишь? Могу отправить тебя обратно в храм или сразу в обычный мир.
+porter.opt.temple = Назад в храм
+porter.opt.overworld = Наружу, в верхний мир
+porter.opt.farewell = Я ещё побуду.
+
+# The hub's map.
+marker.concourse = Вестибюль
+
+# The hub district reading (ziggfreedcommon:hub_district) in a requirement line.
+factor.hub_district = район, стоящий в хабе храма
+
+# The Concourse's two pads: their names, what the game's lore page says of them and the hint a player sees on them.
+door.temple.name = Путь в храм
+door.temple.description = Встаньте на неё, чтобы вернуться в Забытый храм.
+door.temple.hint = Нажмите [{key}], чтобы вернуться в храм
+door.overworld.name = Выход
+door.overworld.description = Встаньте на неё, чтобы выйти в обычный мир, туда, где вы его покинули.
+door.overworld.hint = Нажмите [{key}], чтобы выйти в обычный мир
+
+# The boards on the Concourse, read with F on the game's lore page.
+board.map.name = Карта хаба храма
+board.map.description = Вы в Вестибюле, в самом центре хаба. Большие участки смотрят на вас через улицы со всех четырёх сторон, а малые стоят парами вдоль переулков в каждом углу.\n\nГде видны леса, строители ещё работают. Новые места открываются там, когда они заканчивают.
+board.notice.name = Доска объявлений
+board.notice.description = Пока ничего не приколото. Записки хаба появятся здесь, когда всё закрутится.
+
+# The sign at the way into every empty lot.
+sign.building.name = Идёт стройка
+sign.building.description = Гоблины-строители работают над этим местом. Скоро здесь откроется что-то новое.
+
+# The notes on the Concourse, read with F on the game's lore page. The work order is in the goblins' own voice.
+lore.welcome.name = Добро пожаловать в хаб храма
+lore.welcome.description = Гоблины, починившие лабораторию храма, вошли во вкус строительства, и это новое крыло - результат. Вестибюль стоит посередине, а вокруг него участки для новых залов и лавок.\n\nПлощадка в мраморной нише впереди слева возвращает вас в храм. Площадка в железной нише справа выводит прямо в обычный мир. Носильщик у карты тоже может отправить вас в любую сторону.\n\nПустые участки ещё строятся, так что заглядывайте позже. Строители быстрые.
+lore.work_order.name = Гоблинский наряд на работу
+lore.work_order.description = <i>Новое крыло. Большая работа.\n\nСначала середина. Потом участки. Потом ещё участки.\n\nСтарый храм не ломать. Квибеки обижаются.\n\nТруба опять течёт. Бить сильнее.</i>
+lore.kweebec.name = Записка от квибеков
+lore.kweebec.description = Тому, кто главный над гоблинами,\n\nСтук начинается до восхода солнца и продолжается после заката. Эти деревья росли здесь задолго до того, как кому-то понадобилось новое крыло, так что уберите, пожалуйста, свои леса с корней.\n\nСпасибо,\nКвибеки храма
+
+# The goblin builders at work on the Concourse's unfinished corner and on every empty large lot.
+builder.name = Гоблин-строитель
+
+# A way that cannot be taken.
+travel.closed = Этот путь сейчас закрыт.
+travel.here = Вы уже там.

@@ -3,6 +3,7 @@
 # Имя файла служит ПРЕФИКСОМ ключа: запись здесь читается как ziggfreedcommon.calendar.<key>.
 
 factor.calendar_live = идущее событие календаря
+factor.calendar_live_of = {0}, чтобы быть включённым
 factor.calendar_year = год идущего события календаря
 factor.feature = функция, включённая на этом сервере
 

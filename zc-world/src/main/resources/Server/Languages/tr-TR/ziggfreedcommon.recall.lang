@@ -1,0 +1,5 @@
+marked = Geri dönmek için bu noktayı işaretledin.
+refused.combat = Dövüşün ortasında ayrılamazsın.
+refused.no_mark = Geri dönmek için bir nokta işaretlemedin.
+refused.other_world = İşaretlediğin nokta başka bir dünyada.
+refused.failed = Hiçbir şey olmaz.

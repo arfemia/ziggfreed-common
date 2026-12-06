@@ -29,4 +29,24 @@ list.queued = {1, number} {1, plural, one {modifica ai titoli è in coda} other 
 list.none ={0} non ha titoli sbloccati.
 open.needs_player = Solo un giocatore può aprire la selezione dei titoli.
 open.failed = Non è stato possibile aprire la selezione dei titoli.
+desc.mark.family = Assegna, revoca ed elenca i marchi di un giocatore, i segni mostrati accanto al suo nome.
+desc.mark.grant = Dà un marchio a un giocatore.
+desc.mark.revoke = Toglie un marchio a un giocatore.
+desc.mark.list = Elenca i marchi che un giocatore possiede.
+desc.mark.arg.player = Il giocatore su cui agire. Di default sei tu.
+desc.mark.arg.mark = L'id del marchio.
+mark.player.needed = Indica un giocatore con --player=<nome>.
+mark.player.offline = Quel giocatore non è online, e i suoi marchi vivono sulla sua entità.
+mark.player.no_record = {0} non ha un registro dei marchi su cui scrivere.
+mark.needed = Indica un marchio con --mark=<id>.
+mark.refused = '{0}' non è un id di marchio utilizzabile: contiene '|' o ':', che il formato di salvataggio riserva.
+mark.grant.done = Dato a {0} il marchio '{1}'.
+mark.grant.already = {0} possiede già il marchio '{1}'.
+mark.grant.unknown = Nulla di caricato definisce un marchio '{0}'; viene dato comunque, nel caso il pacchetto che lo fornisce si carichi più tardi.
+mark.revoke.done = Tolto a {0} il marchio '{1}'.
+mark.revoke.absent = {0} non possedeva il marchio '{1}'.
+mark.list.header = Marchi che {0} possiede ({1, number}):
+mark.list.row = - {0}
+mark.list.row_shown = - {0} (mostrato)
+mark.list.none = {0} non possiede marchi.
 

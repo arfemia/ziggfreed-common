@@ -17,6 +17,13 @@ shop.empty.closed = Cette boutique est fermée.
 shop.empty.nothing = Rien n'est en vente ici pour le moment.
 shop.empty.filtered = Aucune offre ne correspond à ces filtres.
 shop.offer.untitled = Offre sans nom
+shop.locked.head = Verrouillé
+shop.count.locked = {0, number} verrouillées
+shop.filter.buyable = Achetable maintenant
+shop.filter.locked = Verrouillé
+shop.empty.locked_below = Rien à acheter pour le moment. Voyez ce qui est verrouillé ci-dessous.
+shop.badge.also_needs = Et {0, number} de plus
+shop.filter.tag = {0} seulement
 
 # Tuile d'un article : la ligne de prix d'une offre gratuite, et d'un prix qui compte plus de parties
 # qu'une tuile n'a de place (le montant de la première, puis combien d'autres le prix complet liste).

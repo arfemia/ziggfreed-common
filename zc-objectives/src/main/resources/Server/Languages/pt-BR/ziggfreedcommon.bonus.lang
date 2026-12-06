@@ -1,0 +1,59 @@
+# The note a bonus find speaks with (objectives/bonus/BonusFindNotes): a block a player breaks, a hand harvest or a
+# kill that drops something extra, from any mod's bonus row. find.stacked counts a burst of finds, {0} items in all.
+# The file name is the key PREFIX: an entry here resolves as ziggfreedcommon.bonus.<key>.
+find = Achado sortudo!
+find.stacked = Achado sortudo! (+{0, number})
+find.block = Algo extra saiu desse bloco
+find.harvest = Algo extra veio com a sua colheita
+find.kill = Algo extra caiu do seu abate
+
+# The Settings tab's card for the note (objectives/bonus/BonusFindSettings).
+settings.heading = Achados de sorte
+settings.note = Notas de achados de sorte
+settings.note.hint = Mostra uma nota quando um bloco que você quebra, uma colheita ou um abate solta algo extra. Só você vê.
+
+# The Kill Drops screen (objectives/admin/KillDropsAdminPage), opened from the owner menu: every kill bonus row on the
+# server. A row's commands are named here and changed in the owner file only.
+admin.title = Drops de Abates
+admin.subtitle = O que um mob abatido solta ou aciona além do seu próprio loot, a partir das linhas de todo mod e das suas. Uma mudança vale na hora.
+admin.empty = Nada extra cai de um abate neste servidor.
+admin.back = Voltar
+admin.save = Salvar
+admin.prev = Anterior
+admin.next = Próximo
+admin.page = Página {0, number} de {1, number}
+admin.row.join = {0}\n{1}
+admin.row.mobs = Mobs: {0}
+admin.row.mobs.every = Criaturas: todas as criaturas
+admin.row.group = Grupo: {0}
+admin.row.group.shared = Grupo: o grupo compartilhado
+admin.row.pays = Sorteia {0, number} {0, plural, one {vez} other {vezes}} a cada abate
+admin.row.pays.nothing = Não dropa nada, então impede que uma linha mais ampla valha para esses mobs
+admin.row.tables = Sorteia as tabelas {0}
+admin.row.droplists = Listas de drop: {0}
+admin.row.commands = Executa {0, number} {0, plural, one {comando} other {comandos}}. Um operador os altera na tela Drops Bônus.
+admin.row.readonly = O nome tem caracteres que esta tela não consegue salvar, então altere em mods/ziggfreedcommon/bonus-rows.json.
+admin.field.named = {0}: {1}
+admin.field.enabled = Ligado
+admin.field.enabled.hint = Desligada, tira esta linha, e uma linha mais ampla volta a valer para esses mobs.
+admin.field.match = Criaturas
+admin.field.match.hint = Skeleton_Fighter só para esse mob, Skeleton_* para todo nome que começa assim, *Skeleton* para todo nome que contém isso, * para todo mob, ou um grupo como NpcGroup:Goblin.
+admin.field.chance = Chance (porcentagem)
+admin.field.chance.hint = Qual a chance de a linha dropar, antes da chance de cada sorteio. Em branco, sempre dropa.
+admin.field.yield = Soma o rendimento do abate
+admin.field.yield.hint = Ligado, o rendimento de abates de quem matou soma à chance acima.
+admin.rolls.title = Drops Bônus
+admin.rolls.desc = Os sorteios dentro de cada linha de drop bônus: a chance de cada um, quais listas de drop entrega, os comandos que executa e onde fica.
+admin.rolls.heading = Um sorteio de uma linha de bônus
+admin.rolls.note = Se o achado em si está ligado, a chance dele e se o rendimento soma a ela ficam na tela Linhas de Bônus. Para adicionar um sorteio, digite o id da linha de bônus e pressione Adicionar. Um sorteio que os pacotes trazem pode ser redefinido, mas não removido. Alterar um sorteio salva a lista inteira, então, a partir daí, os sorteios da linha são seus e deixam de acompanhar os pacotes. Linhas que um pacote adicionar ou mover depois não chegam até você quando a lista é sua.
+admin.rolls.chance = Chance (porcentagem)
+admin.rolls.chance.hint = Qual a chance de este sorteio pagar, de 0 a 100. Em branco, sempre paga.
+admin.rolls.weights = O que cada bônus soma à chance
+admin.rolls.weights.hint = Uma palavra para cada coisa que aumenta a chance deste sorteio: o nome, um sinal de igual e quanto cada ponto dela soma, separados por vírgulas: GatherFind_Soil=0.04. Altere um número para mudar o que ele soma. Só aparecem os que o pacote já nomeia, e nenhum pode ser adicionado aqui.
+admin.rolls.droplists = Listas de drops
+admin.rolls.droplists.hint = Listas de drop que este sorteio sorteia, separadas por vírgulas. Cada uma é sorteada por conta própria.
+admin.rolls.commands = Comandos
+admin.rolls.commands.hint = Comandos de console que este sorteio executa, separados por vírgulas, então um comando não pode ter vírgula aqui. Eles rodam com a autoridade do próprio servidor, por isso só operadores veem isto.
+admin.rolls.position = Posição na lista
+admin.rolls.position.hint = Onde este sorteio fica na lista da linha; o primeiro é 1. Os sorteios pagam nessa ordem.
+admin.match.needed ={0} é uma linha sua, então ela sempre nomeia seus mobs: digite os mobs que ela cobre.

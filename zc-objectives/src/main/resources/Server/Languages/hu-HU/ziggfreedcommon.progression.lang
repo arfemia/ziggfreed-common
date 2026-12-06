@@ -23,7 +23,6 @@ book.toast.abandon_failed = Ezt a küldetést nem lehet elhagyni.
 
 book.toast.accepted = Küldetés elvállalva.
 book.toast.accept_failed = Ez a küldetés most nem vállalható el.
-book.toast.claimed = Jutalmak átvéve.
 book.toast.claim_failed = Most nincs mit átvenni.
 book.toast.turned_in = Leadva.
 book.toast.turn_in_failed = Ezt itt nem lehet leadni.
@@ -69,7 +68,6 @@ book.quests.turn_in_fail = Nincs elég {0} ({1}/{2})
 book.quests.claim_at_site = Ezt a küldetést egy adott helyen kell leadni - ott vedd át a jutalmat.
 book.toast.tracked = Követés: {0}
 book.toast.untracked = Követés megszüntetve: {0}
-book.toast.quest_complete = Küldetés teljesítve: {0}!
 book.toast.turn_in = Leadva {0}/{1} {2}
 
 # The lifted achievements browser (filter strip, rows, the detail column, the overview).
@@ -105,6 +103,7 @@ book.achievements.stat.next = Következő mérföldkő
 book.achievements.hero.waiting = {0, number} {0, plural, one {jutalom vár} other {jutalom vár}}
 book.achievements.hero.show = Mutat
 book.achievements.milestone.title = {0, number} pont: {1}
+book.achievements.milestone.title_plain = {0, number} pont
 book.achievements.milestone.all_collected = Minden mérföldkő átvéve
 book.achievements.milestone.more_after = Utána még {0, number}
 book.achievements.overview.nearly = Majdnem megvan

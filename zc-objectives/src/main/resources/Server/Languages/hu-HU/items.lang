@@ -1,2 +1,12 @@
 Ziggfreed_Objective_Book.name = Célok könyve
 Ziggfreed_Objective_Book.description = Megnyitja a küldetéseidet és a teljesítményeidet.
+Zig_Author_Tool.name = Szerkesztőeszköz
+Zig_Author_Tool.description = Ebből készül minden szerkesztőeszköz. Inkább a Szerkesztőeszközök fülről vegyél eszközt.
+Zig_Author_Inspect.name = Vizsgálóeszköz
+Zig_Author_Inspect.description = Kattints egy blokkra, lényre vagy tárgyra, hogy lásd az azonosítóját, és a családokat, csoportokat és címkéket, amelyekben szerepel.
+Zig_Author_Quest.name = Küldetéseszköz
+Zig_Author_Quest.description = Kattints egy szereplőre, lényre, blokkra vagy tárgyra, hogy küldetést indíts vele. Kattints egy szereplőre, hogy ő adja.
+Zig_Author_Achievement.name = Teljesítményeszköz
+Zig_Author_Achievement.description = Kattints egy blokkra, lényre, tárgyra vagy szereplőre, hogy teljesítményt indíts vele.
+Zig_Author_Reputation.name = Hírnéveszköz
+Zig_Author_Reputation.description = Kattints egy szereplőre, hogy hírnévhez add, vagy kattints bárhová, hogy hírnevet hozz létre vagy módosíts.

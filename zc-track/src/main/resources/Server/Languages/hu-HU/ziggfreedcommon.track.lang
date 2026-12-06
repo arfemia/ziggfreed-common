@@ -1,0 +1,692 @@
+# What the track module says. The file name is the key PREFIX: an entry here resolves as
+# ziggfreedcommon.track.<key>.
+
+# How a requirement on a track reading is named when nothing names the track.
+factor.track_level = egy pálya szintje
+factor.track_climb = egy pálya jelenlegi szintje
+factor.track_tier = egy pálya szintje
+factor.track_prestige = egy pálya presztízse
+# A lock line's name for a reading on a track that names itself: {0} the track.
+factor.level_of = {0} szint
+factor.climb_of = jelenlegi {0} szint
+factor.prestige_of = {0} presztízs
+# A lock line's name for a tier gate: {0} the tier, {1} the track.
+factor.tier_in = {0} itt: {1}
+# How a requirement on how often a pick was taken is named: generic, then for a pick or option that names
+# itself ({0} the pick or option): pick_of where it asks for the pick held ("Requires Edge"), pick_rank_of
+# beside the rank it asks for ("Requires Edge rank 2").
+factor.track_pick = egy pályán felvett választások
+factor.track_pick_owned = egy pályán megtanult választások
+factor.track_picks_taken = megtanult választások
+factor.track_pick_live = egy tehetség ezen a szerveren
+factor.track_pick_open = egy tehetség, amit felvehetnél
+factor.pick_of = {0}
+factor.pick_rank_of = {0} rang
+# How a requirement on the points spent in a branch of a track's tree is named: generic, then for a branch ({0}).
+factor.track_branch_spent = egy ágban elköltött pontok
+factor.branch_points = {0} pont
+
+# The Claims tab's list of choices waiting. In claims.row.meta {0} is how many choices wait on the track.
+claims.section = Várakozó választások
+claims.row.meta = {0, number} {0, plural, other {választás}} vár
+claims.page.lead = Ezek a választások rád várnak. Minden szint a magáét kínálja, mindenkinek ugyanazt.
+# A waiting choice's heading: {0} the level it opened at; a pick taken outright; how many to choose, {0} of them.
+claims.block.level = {0, number}. szint
+claims.block.pick = Felvehető
+claims.block.choose = Válassz {0, number}
+claims.block.points = Elkölthető pontok
+claims.line.points = {0, number} {0, plural, other {pont}} maradt
+claims.tag.remembered = Az utolsó választásod
+# Under the page when more wait than it lists: {0} how many more.
+claims.page.more = Ezek után még {0, number} {0, plural, other {választás}} vár.
+
+# Why a pick could not be taken, or a respec or a build swap could not be done, on every page that offers one (a
+# track's tree, a trainer). In refused.level {0} is the level it needs and {1} the track.
+refused.level = Előbb érd el a(z) {0, number}. szintet itt: {1}.
+refused.locked = Még nem felelsz meg annak, amit ez kér.
+refused.before = Előbb kell, ami előtte jön.
+refused.node = A választás másik oldalát vetted fel. Vond vissza, vagy állítsd vissza, hogy újra választhass.
+# The same where a page knows which side: {0} the side taken, {1} the track it was taken on.
+refused.node.face = Ezt vetted fel: {0}, itt: {1}, a választás másik oldalát. Vond vissza, vagy állítsd vissza ezt: {1}, hogy újra választhass.
+refused.points = Ehhez több pont kell.
+refused.cap = Már elköltöttél minden pontot, amit erre lehet.
+refused.maxed = Ez már megvan.
+refused.elsewhere = Ezt máshol, egy mester tanítja.
+refused.pay = Ezt még nem tudod kifizetni.
+refused.combat = Ezt harc közben nem teheted.
+refused.encounter = Ezt főellenség elleni harc közben nem teheted.
+refused.other = Ez most nem tehető meg.
+# What a player's own respec did: {0} the track, {1} how many picks it cleared.
+respec.done = {0} visszaállítva: {1, number} {1, plural, other {választás}} törölve, és a pontokat újra elköltheted.
+respec.nothing = Nincs mit törölnöd itt: {0}.
+# What a player's respec of one kind of pick did (a respec file such as a trainer offers): {0} the respec, {1} how many
+# picks it cleared.
+respec.kind.done = {0} kész: {1, number} {1, plural, other {választás}} törölve, és ami került, visszajár.
+respec.kind.nothing = Nincs semmid, amit {0} törölne.
+
+# A Track reward as it reads in a reward list: {0} the amount, {1} the track's name.
+reward.gain = +{0, number} {1}
+reward.loss = {0, number} {1}
+reward.minutes = {0, number} perc: {1}
+# A lamp (minutes of play a player puts into tracks of their choice). lamp.item.* is the item's tooltip line: {0} the
+# minutes each pick pays, {1} how many picks. lamp.reward is how it reads in a reward list. lamp.pays is what one pick
+# pays beside it on the picker, lamp.paid the chat line after: {0} the amount, {1} the track.
+lamp.item.name = Gyakorlólámpa
+lamp.item.description = Használd, hogy kiválaszd, hová menjenek a játékperceid.
+lamp.item.one = Használd, hogy kiválaszd, hová menjen {0, number} perc játék. A saját szinteden fizet ott.
+lamp.item.many = Használd, hogy {1, number} különböző helyet válassz {0, number} perc játékhoz. Mindegyik a saját szinteden fizet ott.
+lamp.reward = Gyakorlólámpa: {0, number} perc játék {1, number} {1, plural, other {választásra}}
+lamp.title = Gyakorlólámpa
+lamp.line.one = Válaszd ki, hová menjen {0, number} perc játék. A te szinteden fizet ott.
+lamp.line.many = Válassz {1, number} különböző helyet {0, number} perc játékhoz. Mindegyik a te szinteden fizet ott.
+lamp.heading = A választásaid
+lamp.note = Csak az látszik itt, amit még fejleszthetsz. A lámpa elfogy, ha megnyomod a Használ gombot.
+lamp.pick = Ebbe tedd
+lamp.pays = +{0, number}
+lamp.use = Lámpa használata
+lamp.paid = A lámpa ennyit adott neked itt ({1}): {0, number}.
+lamp.empty = Ez a lámpa üres.
+lamp.refused.gone = Már nem nálad van ez a lámpa.
+lamp.refused.same = Minden választáshoz más helyet válassz.
+lamp.refused.changed = Ami választható, megváltozott. Válassz újra.
+lamp.refused.none = Semmi, amit most fejleszthetsz, nem fogadhatja ezt a lámpát.
+# A boost lamp (a boost a player points at a track of their choice). {0} the boost's percent, {1} how long it runs,
+# {2} how many picks. lamp.boost.reward is how it reads in a reward list, lamp.boost.pays what a pick gets beside it
+# on the picker, lamp.boost.refused the line when the boost could start on none of the picks.
+lamp.boost.item.name = Boostlámpa
+lamp.boost.item.description = Használd, hogy kiválaszd, hová menjen egy boost.
+lamp.boost.item.one = Használd, hogy kiválaszd, hová menjen egy +{0, number}%-os boost, {1} időtartamra.
+lamp.boost.item.many = Használd, hogy {2, number} különböző helyet válassz egy +{0, number}%-os boosthoz, mindegyik {1} időtartamra.
+lamp.boost.reward = Boostlámpa: +{0, number}%, {1} időtartamra, {2, number} {2, plural, other {választásra}}
+lamp.boost.title = Boostlámpa
+lamp.boost.line.one = Válaszd ki, hová menjen egy +{0, number}%-os boost, {1} időtartamra. Akkor indul, amikor megnyomod a Használ gombot.
+lamp.boost.line.many = Válassz {2, number} különböző helyet egy +{0, number}%-os boosthoz, mindegyik {1} időtartamra. Akkor indulnak, amikor megnyomod a Használ gombot.
+lamp.boost.pays = +{0, number}%
+lamp.boost.refused = A boost most nem indulhatott el, így megtartod a lámpát.
+# A Pick reward as it reads in a reward list: {0} the pick it teaches.
+reward.pick = Tanuld meg: {0}
+
+# A Claim's title. An unlock: {0} the track, {1} the level it was reached at. A track reward: {0} the track. A
+# prestige rank's pay: {0} the track, {1} the rank's numeral (III).
+claim.unlock = {0}: {1}. szint
+claim.reward = {0}
+claim.prestige = {0}: Presztízs {1}
+
+# A TRACK_LEVEL step: {0} the level, {1} the track. A TRACK_TIER step: {1} the tier. The .any twins read when a
+# step names no track or tier; a TRACK_TIER step naming no tier counts tiers reached, {0} of them.
+objective.track_level = Érd el a(z) {0}. szintet itt: {1}
+objective.track_level.any = Érd el a(z) {0}. szintet bármely pályán
+# An ANIMAL_CARE step: {0} how many cares, {1} the care (Feed, Tame, Harvest, Pet, Breed).
+objective.animal_care = Gondozz állatokat {0} alkalommal ({1})
+objective.animal_care.any = Gondozz állatokat {0} alkalommal
+objective.track_tier = Érd el: {1}
+objective.track_tier.any = Érj el {0} szintet
+# A TRACK_PICKS step: {0} how many takes, {1} what it counts (a pick's name, or objective.track_picks.family for a
+# pattern naming several). The .any twin reads when a step names no pattern.
+objective.track_picks = Tanulj meg {0} elemet ennyiből: {1}
+objective.track_picks.any = Tanulj meg {0} választást
+objective.track_picks.family = ezek a választások
+
+# The categories the library ships.
+category.combat = Harc
+category.gathering = Gyűjtögetés
+category.crafting = Craftolás
+
+# The library's sample track and its tiers (switched off unless an owner turns it on).
+example.name = Minta pálya
+example.tier.novice = Újonc
+example.tier.adept = Adeptus
+example.tier.expert = Szakértő
+example.picks = Minta választások
+example.option.vigor = Életerő
+example.option.vigor.desc = Több életerő.
+example.option.stamina = Szusz
+example.option.stamina.desc = Több állóképesség.
+example.option.focus = Összpontosítás
+example.option.focus.desc = Több mana.
+# The sample track's tree (switched off unless an owner turns it on): its two branches and their nodes.
+example.branch.guard = Védelem
+example.branch.swift = Fürge
+example.tree.toughness = Szívósság
+example.tree.toughness.desc = Több életerő.
+example.tree.footing = Biztos lábak
+example.tree.footing.desc = Több állóképesség.
+example.tree.stand = Kitartás
+example.tree.stand.desc = Sokkal több életerő. Ha ezt választod, a Rohanás bezárul.
+example.tree.rush = Roham
+example.tree.rush.desc = Sokkal több állóképesség. Ha ezt választod, a Kitartás bezárul.
+example.tree.stride = Lépték
+example.tree.stride.desc = Több állóképesség.
+example.tree.clarity = Tisztaság
+example.tree.clarity.desc = Több mana.
+example.tree.rock_lore = Kőismeret
+example.tree.rock_lore.desc = A kő gyorsabban tör, itt többet keresel, és az ütéseid keményebben sújtanak egy égő célpontra.
+example.trainer.footwork = Lábmunka
+example.trainer.footwork.desc = Több életerő, a minta mester tanítja.
+example.trainer.guard = Szilárd védelem
+example.trainer.guard.desc = Sokkal több életerő, a minta mester tanítja.
+# The sample stance (switched off unless an owner turns it on), its two kinds, its two faces and its slot key.
+example.stance = Minta harcállás
+example.stance.desc = Egyszerre csak egyet tarthatsz abból, amit itt tanultál. A kulcsa egy második helyet nyit.
+example.stance.guard = Védelem
+example.stance.swift = Fürge
+example.stance.rooted = Gyökerezett
+example.stance.rooted.desc = Több életerő, amíg tartod.
+example.stance.fleet = Fürge
+example.stance.fleet.desc = Több állóképesség, amíg tartod.
+example.stance.key = Második hely
+example.stance.key.desc = Megnyitja a minta harcállás második helyét.
+# The sample respec of what a trainer taught (switched off unless an owner turns it on).
+example.respec = A leckék elfelejtése
+example.respec.desc = Felejtsd el az első leckét, amelyet a minta mester tanított neked. A pontok visszajárnak, és a tárgyak fele.
+
+# /zigtrack, the admin family. The command.desc.* keys are what the engine's own help resolves a command or
+# an argument's description from.
+command.desc.family = Játékosok pályáinak olvasása és mozgatása.
+command.desc.add = Egy játékos pályájának mozgatása, ahogy egy jutalom tenné.
+command.desc.show = Egy játékos pályáinak mutatása, online vagy sem.
+command.desc.prestige = Egy játékos mászásának újraindítása egy pályán.
+command.desc.pick = Választás egy játékos pályáján: egy felkínált lehetőség kiválasztása, vagy egy kapásból vásárolt választás megadása, a szintje előtt, bárhol is tanítják, és az ára felszámolása nélkül.
+command.desc.undo = Egy játékos legutóbbi, még visszavonható választásának visszavonása.
+command.desc.respec = Egy játékos minden választásának törlése egy pályán, és a pontok visszaadása. Amit egy mester tanított, marad. A --kind-dal ehelyett egy fajta választás visszaállító fájlját futtatja minden pályán, ingyen.
+command.desc.arg.kind = Egy visszaállító fájl az azonosítója szerint: egy fajta választást töröl minden pályán, és visszaadja, amit mond.
+command.desc.savebuild = Egy játékos pályán használt választásainak mentése az egyik mentett buildjeként.
+command.desc.swapbuild = Egy játékos pályán lévő választásainak cseréje az egyik mentett buildjére, a csere árának kifizetésével.
+command.desc.builds = Egy játékos mentett buildjeinek listázása egy pályán.
+command.desc.respend = Az egy presztízs által félretett választások újbóli elköltése, sorrendben, egy pályán, ameddig a pontok engedik.
+command.desc.starter = Egy pálya javasolt buildjéből a maradék elköltése egy játékosnak, sorrendben, ameddig a pontjai engedik.
+command.desc.lamp = Lámpák átadása egy játékosnak: játékpercek, amelyeket a választott pályákba tesz, mindegyiket az ottani szintjén, vagy egy boost, amelyet egy választott pályán indít.
+command.desc.arg.price = Az XP-árlista egy sora: hány percet fizet minden választás.
+command.desc.arg.minutes = Játékpercek, amelyeket minden választás fizet, az árlista sora helyett.
+command.desc.arg.price.level = Minden választás ára erre a szintre számolva mindenkinek, bármi is a szintje a pályán.
+command.desc.arg.maxlevel = Minden választás ára a játékos pályabeli szintjére számolva, de ennél soha nem feljebb.
+command.desc.arg.picks = Hány különböző pályát választ a játékos, mindegyik teljes fizetéssel.
+command.desc.arg.tracks = A pályák, ahová mehet, azonosító szerint, vesszővel elválasztva. Hagyd el a kategória minden pályájához.
+command.desc.arg.category = Megnevezett pályák nélkül ennek a kategóriának minden pályája, többet vesszővel elválasztva. Hagyd el minden pályához.
+command.desc.arg.minlevel = A szint, amelyen egy pályának állnia kell, hogy a játékos kiválaszthassa.
+command.desc.arg.except = A pályák, ahová sosem mehet, azonosító szerint, vesszővel elválasztva.
+command.desc.arg.lamp.boost = Egy boost az azonosítója szerint: ehelyett boostlámpákat ad át, minden választás ezt a boostot indítja a kiválasztott pályán.
+command.desc.arg.lamp.percent = Boosttal: mennyivel emel, százalékban. Hagyd el a boost saját értékéhez.
+command.desc.arg.lamp.seconds = Boosttal: meddig fut, másodpercben. Hagyd el a boost saját értékéhez.
+command.desc.arg.quantity = Hány lámpa, legfeljebb egy köteg.
+command.desc.arg.points = Csak a javasolt build első ennyi pontját költi el. Hagyd el a teljes buildhez.
+command.desc.arg.slot = Melyik mentett build, a száma szerint.
+command.desc.arg.force = Akkor is cserél, ha nincs mentett build, amely a használt választásokat tartalmazza. Azok a választások elvesznek.
+command.desc.arg.option = A választandó lehetőség az azonosítója szerint.
+command.desc.arg.pick = A választás az azonosítója szerint.
+command.desc.arg.level = A megteendő választás szintje. Hagyd el a legalacsonyabb várakozóhoz, amely felkínálja a lehetőséget.
+command.desc.arg.player = A játékos, akinek online kell lennie. Alapértelmezés szerint te.
+command.desc.arg.player.any = A játékos: egy név valakinek, aki online van, vagy egy játékosazonosító valakinek, aki nincs. Alapértelmezés szerint te.
+command.desc.arg.track = A pálya az azonosítója szerint.
+command.desc.arg.amount = Mennyit adjon hozzá. A negatív összeg elvesz belőle.
+command.desc.arg.exact = Az összeget úgy adja hozzá, ahogy van, minden bónuszon és boostón túl. A világ szabályai és a pálya szintkorlátja még érvényes.
+command.player.needed = Nevezz meg egy játékost: --player=<név>.
+command.player.offline = Az a játékos most nincs egy világban. Próbáld újra egy pillanat múlva.
+command.player.unknown = Nem található '{0}' nevű játékos. A játékosazonosítója is jó.
+command.track.needed = Nevezz meg egy pályát: --track=<id>.
+command.track.unknown = Nincs '{0}' nevű pálya bekapcsolva itt.
+command.amount.needed = Nevezz meg egy összeget: --amount=<n>, nullától eltérőt.
+command.add.price.nothing = Az az ár semmit nem fizet ezen a pályán ({0}): a görbéjén nincs Tempó, vagy az ár nem nevez meg perceket.
+command.lamp.needed = Nevezd meg, mit fizet minden választás: --price=<id> vagy --minutes=<n>, vagy a boostot, amelyet indít: --boost=<id>.
+command.lamp.refused = Nem lehetett lámpát átadni ennek a játékosnak: {0}.
+command.lamp.done = Átadva {0, number} {0, plural, other {lámpa}} ennek a játékosnak: {1}.
+# In command.add.done {0} is the track, {1} the player, {2} how far it moved, {3} the level now and {4} how many
+# unlock Claims it parked.
+command.add.done = Játékos: {1}. Pálya: {0}. Mozgás: {2, number}. Új szint: {3, number}. Várakozó {4, plural, other {átvétel}}: {4, number}.
+command.add.unchanged = Nem mozdult a pálya ({0}) ennek a játékosnak: {1}. A korlátján van, vagy semmi nem érkezett.
+command.add.locked = A játékos ({1}) nem felel meg annak, amit ez a pálya ({0}) megkövetel, így semmi nem mozdult.
+# A track that adds up other tracks holds nothing of its own: {0} the track.
+command.add.sums = A(z) {0} más pályákat ad össze, és semmi sajátot nem tart, ezért inkább azok egyikét mozgasd.
+# In the prestige lines {0} is the track and {1} the player; {2} is the prestige now, or the level the next one needs.
+command.prestige.done = Játékos: {1}. Újraindított pálya: {0}. Presztízs {2, number}.
+command.prestige.not_ready = A játékosnak ({1}) {2, number}. szint kell a pályán ({0}) a következő presztízs előtt.
+command.prestige.not_allowed = A pályán ({0}) nincs több presztízs ennek a játékosnak: {1}.
+# /zigtrack show. In command.show.line {0} is the track, then its level, best level, prestige and value.
+command.show.head = Pályák, játékos: {0}:
+command.show.line = {0}: {1, number}. szint, legjobb {2, number}, presztízs {3, number}, érték {4, number}
+command.show.none = Ennek a játékosnak ({0}) nincs itt mutatható pályája.
+# The picks waiting under a show: {0} the track and {1} how many wait; an offer, {0} its level, {1} the options, {2}
+# the slot; a pick taken outright, {0} its name, {1} its id; {0} points left.
+command.show.waiting = {0}: {1, number} {1, plural, other {választás}} vár
+command.show.offer = {0, number}. szint: {1} ({2}. hely)
+command.show.free = Átvehető: {0} ({1})
+command.show.points = {0, number} {0, plural, other {pont}} elkölthető
+# /zigtrack pick. In each line {0} is the track, {1} the player and {2} the option or pick.
+command.pick.needed = Nevezz meg egy lehetőséget: --option=<id>, vagy egy választást: --pick=<id>.
+command.pick.done = Játékos: {1}. Pálya: {0}. Választott: {2}.
+command.pick.unknown = A pályán ({0}) nincs ilyen nevű választás ennek a játékosnak: {1}.
+command.pick.not_live = Az a játékos most nincs egy világban. Próbáld újra egy pillanat múlva.
+command.pick.not_open = A választás ({2}) még nem nyitott a játékosnak ({1}) a pályán ({0}).
+command.pick.already_made = A játékos ({1}) már meghozta azt a döntést a pályán ({0}).
+command.pick.not_offered = A játékos ({1}) egyik várakozó döntése sem kínálja ezt a pályán ({0}): {2}.
+command.pick.wrong_count = Az a döntés a pályán ({0}) más számú lehetőséget fogad.
+command.pick.locked = A játékos ({1}) nem felel meg annak, amit ez a választás ({2}) megkövetel.
+command.pick.needs_prerequisite = A játékosnak ({1}) még egy másik választás kell a pályán ({0}), mielőtt ez jöhet: {2}.
+command.pick.no_points = A játékosnak ({1}) nincs meg a pontja, amibe ez a választás ({2}) kerül.
+command.pick.spend_cap = A játékos ({1}) elköltötte mindazt, amit ez a választás ({2}) enged ebből a készletből.
+command.pick.maxed = A játékos ({1}) annyiszor vette fel ezt a választást ({2}), ahányszor csak lehet.
+command.pick.elsewhere = Ez a választás ({2}) egy mesternél vehető fel, nem itt.
+command.pick.node_taken = A játékos ({1}) már a döntés másik oldalát vette fel a pályán ({0}), így ez a választás ({2}) le van zárva.
+command.pick.cannot_pay = A játékos ({1}) még nem tudja kifizetni ezt a választást: {2}.
+command.pick.nothing = Semmi nem változott a játékosnak ({1}) a pályán ({0}).
+# /zigtrack undo: {0} the track, {1} the player, {2} what was undone; in command.undo.none {0} is the player and {1}
+# the most minutes a pick stays undoable. /zigtrack respec: {2} how many picks cleared.
+command.undo.done = Visszavonva a pályán ({0}): a játékos ({1}) választása, {2}.
+# command.undo.batch: a batch spent in one go (a starter build) undone whole; {2} how many picks came back.
+command.undo.batch = Visszavonva a pályán ({0}): a játékos ({1}) utolsó {2, number} {2, plural, other {választása}}, mind egyszerre hozva.
+command.undo.none = A játékosnak ({0}) nincs visszavonható választása. A választás visszavonható, amíg az oldala nyitva van, és legfeljebb {1, number} {1, plural, other {percig}}.
+command.respec.done = Törölt {2, number} {2, plural, other {választás}}, amelyet a játékos ({1}) hozott a pályán ({0}).
+command.respec.none = A játékosnak ({1}) nincs törölhető választása a pályán ({0}).
+# /zigtrack respec --kind: {0} the respec, {1} the player, {2} how many picks it cleared.
+command.respec.kind.done = Visszaállítás: {0}. Törölt {2, number} {2, plural, other {választás}}, játékos: {1}. Visszaadta, amibe kerültek.
+command.respec.kind.none = A játékosnak ({1}) nincs semmije, amit ez a visszaállítás ({0}) törölne.
+command.respec.kind.unknown = Nincs '{0}' nevű visszaállítás bekapcsolva itt.
+command.respec.needed = Nevezz meg egy pályát: --track=<id>, vagy egy visszaállítást: --kind=<id>.
+# In command.undo.needed {0} is the player and {1} the pick that could not be undone.
+command.undo.needed = A játékos ({0}) még nem vonhatja vissza ezt: {1}. Egy későbbi választásnak még szüksége van rá. Előbb azt vond vissza.
+# In command.undo.needed.batch {0} is the player, {1} how many picks the batch made in one go holds, {2} the track.
+command.undo.needed.batch = A játékos ({0}) még nem vonhatja vissza az egyszerre hozott {1, number} {1, plural, other {választást}} a pályán ({2}). Egy későbbi választásnak még szüksége van rá. Előbb azt vond vissza.
+# The saved builds. {0} is the track, {1} the player, {2} the build's number, {3} how many picks; in build.no_slot {1}
+# is how many builds the track keeps. In the build list's lines {0} is the build's number and {1} how many picks.
+command.build.slot.needed = Nevezz meg egy mentett buildet: --slot=<n>.
+command.build.saved = Mentve a pályán ({0}), játékos: {1}. Build: {2, number}. {3, number} {3, plural, other {választás}}.
+command.build.swapped = Játékos: {1}. Pálya: {0}. Új build: {2, number}. Visszajött: {3, number} {3, plural, other {választás}}.
+command.build.none = Ennek a játékosnak ({0}) nincs mentett buildje.
+command.build.no_slot = Ennek a játékosnak ({0}) {1, number} mentett {1, plural, other {buildje}} van. Nevezz meg egyet a száma szerint.
+command.build.unknown = A(z) {0} nincs bekapcsolva itt.
+command.build.in_combat = A játékos ({1}) harcban van. A build a harc végén cserélhető.
+command.build.in_encounter = A játékos ({1}) főellenség elleni harcban van. A build a harc végén cserélhető.
+command.build.cannot_pay = A játékos ({1}) nem tudja kifizetni a cserét a pályán ({0}).
+command.build.in_use = A játékos ({1}) már használja azt a buildet a pályán ({0}), pontosan úgy, ahogy mentve lett. Semmi nem lett elvéve.
+command.build.unsaved = A választások, amelyeket a játékos ({1}) használ a pályán ({0}), nincsenek egy mentett buildben sem, így a csere elveszítené őket. Előbb mentsd el őket buildként, vagy adj hozzá --force-ot, hogy mégis cserélj. Semmi nem lett elvéve.
+command.build.head = Mentett buildek, játékos: {1}, pálya: {0}, legfeljebb {2, number}:
+command.build.line = {0, number}. build: {1, number} {1, plural, other {választás}}
+command.build.line.active = {0, number}. build: {1, number} {1, plural, other {választás}}, használatban
+command.build.line.empty = {0, number}. build: semmi nincs mentve
+# /zigtrack respend: {0} the track, {1} the player, {2} how many picks were spent again.
+command.respend.done = Játékos: {1}. Pálya: {0}. Újra elköltött megjegyzett {2, plural, other {választás}}: {2, number}.
+command.respend.none = A játékosnak ({1}) nincs megjegyzett választása, amely most újra elkölthető a pályán ({0}).
+# /zigtrack starter: {0} the track, {1} the player, {2} how many picks of the suggested build were spent.
+command.starter.done = Játékos: {1}. Pálya: {0}. Elköltött {2, plural, other {választás}} a javasolt buildből: {2, number}.
+command.starter.none = A játékosnak ({1}) nincs a javasolt buildből semmi, amit most elkölthetne a pályán ({0}).
+# /zigtrack stance, a player's own verbs in the admin family: any player acts on themselves, an operator on anyone.
+command.desc.stance = Egy játékos harcállásaiban tartott dolgok listázása, tartása és elengedése.
+command.desc.stance.list = Egy harcállás helyeinek és az egyes helyeken tartottaknak a listázása.
+command.desc.stance.hold = Megtanult dolog tartása egy harcállás legalacsonyabb nyitott helyén.
+command.desc.stance.release = Egy harcállásban tartott dolog elengedése, a harcállás kérte díj kifizetésével.
+command.desc.arg.stance = A harcállás az azonosítója szerint.
+command.desc.arg.stance.player = A játékos, akinek online kell lennie. Alapértelmezés szerint te; más megnevezése szerveroperátort kér, és ingyen, bárhol cselekszik.
+command.desc.arg.face = Mit tartson vagy engedjen el, a választásazonosítója szerint.
+command.stance.others = Ezt csak szerveroperátor teheti meg egy másik játékosnak.
+command.stance.needed = Nevezz meg egy harcállást: --stance=<id>.
+command.stance.unknown = Nincs '{0}' nevű harcállás bekapcsolva itt.
+command.stance.none = Itt nincs harcállás bekapcsolva.
+command.stance.face.needed = Nevezd meg, mit tartson vagy engedjen el: --face=<választás id>.
+# In command.stance.list.head {0} is the stance, {1} the player, {2} the slots open and {3} the slots there are; in
+# the slot lines {0} is the slot and {1} what it holds.
+command.stance.list.head = {0}, játékos: {1}: {2, number} / {3, number} {3, plural, other {hely}} nyitva
+command.stance.list.held = {0}: {1}
+command.stance.list.empty = {0}: üres
+command.stance.list.closed = {0}: zárva
+# In the hold and release lines {0} is the stance, {1} the player, {2} what was held or released, and {3} the slot it
+# went into, or why it was refused.
+command.stance.hold.done = Játékos: {1}. Harcállás: {0}. Most tartja: {2}, {3}.
+command.stance.hold.refused = A játékos ({1}) nem tarthatja ezt: {2}, a harcállásban ({0}). {3}
+command.stance.release.done = A játékos ({1}) elengedte ezt: {2}, innen: {0}.
+command.stance.release.refused = A játékos ({1}) nem engedheti el ezt: {2}, innen: {0}. {3}
+# The World Rules screen on the owner menu (OwnerForms/Track_World_Rules.json), which edits track-world-rules.json one
+# rule at a time.
+form.rules.title = Világszabályok
+form.rules.desc = Hogyan változtatják meg az egyes világok szabályai, mennyit nyernek ott a pályák, és mit adnak a választásaik. Válassz egy szabályt a módosításhoz.
+form.rules.note = Hogy egy szabály mely világokat fedi, és minden új szabály a fájlokban van megírva: egy csomag TrackWorldRules mappájában, a mods/ziggfreedcommon/track-world-rules.json fájlban, vagy egy világ saját játékmenet-beállításában. Hogy egyszerre minden szabályt kikapcsolj, használd a szabálylista feletti kapcsolót.
+form.rules.on = Ez a szabály érvényes
+form.rules.on.hint = Kikapcsolva megtartja a szabályt, de sehol nem alkalmazza, így a világai a következő szabályt követik, amely megnevezi őket.
+form.rules.heading.gain = Itteni szerzés
+form.rules.gain.on = A szerzés itt érvényes
+form.rules.gain.on.hint = Kikapcsolva megállít minden nyereséget minden pályán ezekben a világokban.
+form.rules.multiplier = Szorzó
+form.rules.multiplier.hint = Mivel szorzódik itt minden nyereség: az 1 változatlan, a 2 megduplázza, a 0 megállítja.
+form.rules.disabled = Pályák, amelyek nem szereznek semmit
+form.rules.disabled.hint = Pálya- vagy kategóriaazonosítók, vesszővel elválasztva. Ezek itt semmit nem nyernek, bármit mond az alábbi lista.
+form.rules.allowed = Csak ezek a pályák szereznek
+form.rules.allowed.hint = Pálya- vagy kategóriaazonosítók, vesszővel elválasztva. Ha megnevez bármit, minden kihagyott pálya semmit nem nyer itt. Üresen a szabály saját listája érvényes.
+form.rules.hits = A játékosokon lévő találatok fizetnek
+form.rules.hits.hint = Bekapcsolva egy másik játékoson lévő találat itt úgy fizet, ahogy egy lényen lévő, olyan PvP arénához, amelynek harcai edzenek.
+form.rules.heading.grants = Mit adnak itt a választások
+form.rules.grants.on = A juttatások megmaradnak
+form.rules.grants.on.hint = Kikapcsolva elveszi mindazt, amit a választások adnak, amíg egy játékos itt van. A világ elhagyása visszaadja.
+form.rules.ability = Aktív képességek
+form.rules.ability.hint = Kikapcsolva elveszi az Aktív képességek család juttatásait itt, és kikapcsolja itt az aktív képességeket olyan modnak, amely ezt a kapcsolót olvassa.
+form.rules.combat = Harci bónuszok
+form.rules.combat.hint = Kikapcsolva elveszi a Harc család juttatásait itt.
+form.rules.stat = Statisztikabónuszok
+form.rules.stat.hint = Kikapcsolva elveszi az értékeket, amelyeket a választások itt adnak. A fent bekapcsolt családban lévő érték marad.
+# The Level Curves screen on the owner menu (OwnerForms/Track_Curves.json), which edits track-curves.json one curve at
+# a time. In form.curves.preview {0}, {2}, {4} and {6} are levels and {1}, {3}, {5} and {7} the value each one takes.
+form.curves.title = Szintgörbék
+form.curves.desc = Mibe kerül minden szint a görbéken, amelyeken a pályák felfelé másznak. Válassz egy görbét a módosításhoz.
+form.curves.heading = A képlet
+form.curves.note = Minden szint a nála alacsonyabb szintek floor(l + Scale x 2^(l / 7)) összegébe kerül, negyedelve, plusz Base x szint x (szint - 1) / 2. A mentés az egész képletet beírja a track-curves.json fájlba, amely aztán minden más beállítást felülír ennél a görbénél.
+form.curves.base = Alap
+form.curves.base.hint = Az állandó rész. A magasabb minden szintet ugyanannyival lassít.
+form.curves.scale = Skála
+form.curves.scale.hint = A rész, amely nagyjából hét szintenként megduplázódik. A magasabb a késői szinteket sokkal lassabbá teszi.
+form.curves.preview = A(z) {0, number}. szint eléréséhez: {1, number}. {2, number}. szint: {3, number}. {4, number}. szint: {5, number}. {6, number}. szint: {7, number}.
+# The Respec Prices screen on the owner menu (OwnerForms/Track_Respec.json), which edits tracks.json one track at a time.
+form.respec.title = Visszaállítási árak
+form.respec.desc = Mit fizet egy játékos egy pálya választásainak visszaállításáért, egy mesternél vagy a fáján. Válassz egy pályát a módosításhoz, vagy egy sablonpályát, hogy az alatta lévő minden pályát módosíts.
+form.respec.note = A visszaállítás ára, Életesszenciában és tárgyakban. A sablonpálya sora minden alatta lévő pályára beállítja, amely nem ír sajátot. A másik pénztárcában lévő ár a tracks.json fájlban marad. Az összetett pályának, amely más pályákat olvas, nincs visszaállítható választása, így az ár ott semmit nem tesz.
+form.respec.per_level = Szintenként fizetve
+form.respec.per_level.hint = Hányszor fizetendő az ár a játékos legjobb szintjének minden szintje után, felfelé kerekítve. A fél kétszintenként egyszer. A nulla egyszer fizeti, bármi is a szint.
+# The Unlock Levels screen on the owner menu (OwnerForms/Track_Unlocks.json), which edits tracks.json one track at a time.
+form.unlocks.title = Feloldási szintek
+form.unlocks.desc = A szintek, ahol az egyes pályák jutalmai fizetnek, és a parancsok, amelyeket futtatnak. Válassz egy pályát, hogy egy jutalmat másik szintre tegyél, vagy egy egyszerre mindenkinek sort, hogy az alatta lévő minden pályán módosíts.
+form.unlocks.note = Minden jutalomsor egyszer fizet a szintjei mindegyikéért, amelyet egy játékos elér, és az Átvételek lapon vár. Egy sor átvitele olyan szintre, amelyet a játékos már elhagyott, kifizeti neki. Csak a módosított sorok mentődnek a tracks.json fájlba, így a nem érintett sorok frissítése még eléri a szerveredet. Az egyszerre mindenkinek sor módosítása az alatta lévő minden pályát eléri, de az a pálya, amely maga módosította azt a sort, megtartja a sajátját.
+form.unlocks.rows = Jutalomsorok
+form.unlocks.rows.hint = Minden sor a neve, egy egyenlőségjel és a szintek, ahol fizet, szóközzel elválasztva, az every és egy szám pedig olyan sorhoz, amely a szám minden többszörösénél fizet, a sorok vesszővel elválasztva: level_500=500, points=every 15. A kihagyott sor megtartja a szintjeit. Az egyenlőségjel után semmit nem tartalmazó sor egyetlen szinten sem fizet.
+form.unlocks.parent = Egyszerre mindenkinek: az alatta lévő minden pálya
+form.unlocks.commands = A sorok által futtatott parancsok
+form.unlocks.commands.hint = Csak a szerveroperátor látja ezt. Minden parancs a sora neve, egy egyenlőségjel és a parancssor, amelyet a konzol futtat, amikor a játékos átveszi a sor jutalmát: level_500=/say {player} reached 500. Egy sor több parancsot is futtathat. Vegyél ki egy parancsot, hogy leállítsd. A vesszőt tartalmazó parancs a tracks.json fájlban módosítható.
+# The Combined Tracks screen on the owner menu (OwnerForms/Track_Derived.json), which edits tracks.json one track at a time.
+form.derived.title = Összevont pályák
+form.derived.desc = Pályák, amelyek szintje más pályákból olvasódik, például az összes szint. Válassz egyet, hogy módosítsd, mely pályák és mely szinttől számítanak.
+form.derived.note = Az összetett pálya összeadja a pályái szintjeit, vagy a legmagasabbat olvassa. A változás azonnal látszik, és semmi, amit egy játékos már megkapott, nem fizetődik újra.
+form.derived.min_level = Ettől a szinttől számít
+form.derived.min_level.hint = A szint, amelyet egy pályának el kell érnie, hogy számítson. A 2 kihagyja minden pályát, amely még az első szintjén van, így egy később hozzáadott pálya senki összegét nem mozdítja, amíg meg nem másszák.
+form.derived.tags = Címkézett pályák
+form.derived.tags.hint = Minden pálya számít, amelynek fájlja hordozza e címkék egyikét, vesszővel elválasztva. A másik mod által hozzáadott pálya a címke hordozásával csatlakozik.
+form.derived.tracks = Pályák név szerint
+form.derived.tracks.hint = Pályaazonosítók, amelyek szintén számítanak, vesszővel elválasztva.
+form.derived.categories = Pályakategóriák
+form.derived.categories.hint = E kategóriák minden pályája szintén számít, vesszővel elválasztva.
+form.derived.except = Kihagyva
+form.derived.except.hint = Pályaazonosítók, amelyek sosem számítanak, bármi hozza is be őket, vesszővel elválasztva.
+form.curves.heading.pace = Tempó
+form.curves.pace.note = Mennyit keres egy óra egyenletes játék az egyes szintektől kezdve. A percben árazott jutalom annyi percet fizet abból a sávból, amelyben a játékos áll.
+form.curves.pace = Sávok
+form.curves.pace.hint = Minden sáv a szint, ahol kezdődik, egy egyenlőségjel és az onnantól óránként kapott összeg, vesszővel elválasztva: 1=16000, 10=22000. A kihagyott sáv megtartja a szokásos összegét. A 0 sáv kivesz egyet.
+form.prices.title = XP-árak
+form.prices.desc = Hány perc játékot fizet a jutalom minden fajtája: küldetések, tábla munkák, kazamata teljesítések, teljesítmények. Válassz egyet a módosításhoz.
+form.prices.note = A jutalom ezek egyikét nevezi meg. Annyi percet fizet annak a képességnek a tempójában, ahová megy, amikor a játékos megszerzi.
+form.prices.minutes = Percek
+form.prices.minutes.hint = Hány perc egyenletes játékot fizet. A 0 semmit nem fizet.
+form.prices.level = Ezen a szinten
+form.prices.level.hint = Mindenkinek ennek a szintnek a perceit fizeti. Egy szintre készült egyszeri tartalomhoz. A 0 a játékos saját szintjét használja.
+form.prices.maxlevel = Eddig a szintig
+form.prices.maxlevel.hint = Ha a játékos saját szintjét használja, sosem megy ennél feljebb, így a könnyű ismételhető tartalom nem fizet többet. A 0 nem szab korlátot.
+form.keys.title = Csökkenő kulcsok
+form.keys.desc = Mit számol a forrás csökkenő hozama: egy helyet, egy dologfajtát, egy állomást vagy egy lényt. Válassz egyet a módosításhoz.
+form.keys.note = A forrás csökkenő hozama ezek egyikét nevezi meg. Minden olvasott értéke saját számlálót tart, így egy hely vagy egy lény újra és újra kevesebbet fizet.
+form.keys.cell = Terület mérete
+form.keys.cell.hint = A világ minden területét külön számolja, ennyi blokk széles kockákban. Az 1 minden blokk. A 0 kihagyja a helyet.
+form.keys.target = Fajta szerint
+form.keys.target.hint = Minden blokk-, lény- vagy tárgyfajtát külön számol.
+form.keys.qualifier = Fegyver szerint
+form.keys.qualifier.hint = Minden fegyvert vagy a pillanat más részletét külön számolja.
+form.keys.victim = Lény szerint
+form.keys.victim.hint = Minden egyes lényt vagy játékost külön számol, nem csak a fajtáját.
+form.keys.station = Állomás szerint
+form.keys.station.hint = Minden állomást külön számol, ahol a pillanatot végezték.
+form.settings.title = Pálya beállításai
+form.settings.desc = Hogyan fizet minden pálya ezen a szerveren, amellett, amit az egyes pályák mondanak.
+form.settings.heading.idle = Tétlen játékosok
+form.settings.idle = Percek a tétlenné válásig
+form.settings.idle.hint = Ennyi perc mozgás, körülnézés vagy bármi használata nélkül a játékos semmit nem keres, amíg újra nem mozdul. A 0 sosem állítja meg.
+form.settings.heading.sources = XP-források
+form.settings.everymatch = Minden egyezés fizet
+form.settings.everymatch.hint = Amikor egy blokk, fogás vagy találat több képesség XP-soraira illik, amelyek csoportot osztanak (egy rönk, amelyet két képesség is felsorol): bekapcsolva minden képességet fizet, amely felsorolja, kikapcsolva csak azt, amelynek sora a legpontosabban megnevezi. A forrás mást is mondhat az XP-források képernyőn.
+form.settings.heading.gainstats = Minden pálya saját XP-bónusza
+form.settings.gainstats.note = Minden képesség és minden hírnév saját XP-bónusz értéket kap, ezekből a beállításokból készítve, így a felszerelés, egy tehetség vagy egy étel külön emelheti egyiküket. Az a csomag, amely saját érték fájlt szállít egyhez, megtartja a sajátját.
+form.settings.gainstats.min = Legalacsonyabb bónusz
+form.settings.gainstats.min.hint = A legalacsonyabb, amennyire a pálya saját bónusza lenyomható, százalékban. A -100 azt jelenti, hogy a felszerelés legfeljebb leállíthatja a pálya nyereségét, XP-t sosem vehet el.
+form.settings.gainstats.max = Bónusz, ami mindenkinek van
+form.settings.gainstats.max.hint = A bónusz, amely minden játékosnak megvan minden pályán a felszerelés és a tehetségek előtt, százalékban. A 0 nem ad semmit; a 10 mindenkinek 10%-kal többet ad minden képességen és hírnéven.
+form.settings.gainstats.hide = Elrejtés a tárgyleírásokon
+form.settings.gainstats.hide.hint = Bekapcsolva a pálya saját bónuszát kihagyja a tárgy leírásából. Kikapcsolva mutatja, így az egy képességet emelő tárgy ezt kimondja.
+gain_stat = {track} bónusz XP: {value}%
+gain_stat.reputation = {track} nyereség: {value}%
+form.settings.heading.prestige = Presztízsrangok
+form.settings.prestige.note = Presztízs minden pályához egyszerre, és hogyan néz ki egy rang. Hogy egy pálya presztízsel rendelkezik-e, és mit tart meg egy presztízs, a Presztízs képernyőn van.
+form.settings.prestige.enabled = Presztízs be
+form.settings.prestige.enabled.hint = Kikapcsolva leállít minden presztízst ezen a szerveren, bármit mond az adott pálya. A már megszerzett rangok megtartják az extra nyereségüket, jelvényüket és címüket.
+form.settings.prestige.colours = Rangszínek
+form.settings.prestige.colours.hint = Az egyes rangok színe a menükben, #rrggbb alakban, vesszővel elválasztva: az első az 1. rang, az utolsó pedig a listán túli minden rang.
+form.settings.prestige.nameplate = Rang a névtáblán
+form.settings.prestige.nameplate.hint = Bekapcsolva a presztízst elért játékos legmagasabb rangját a neve mellett mutatja a feje fölött, számként, például [III]. Kikapcsolva csak a nevet mutatja.
+form.settings.prestige.titles = Címmel rendelkező rangok
+form.settings.prestige.titles.hint = A pálya hány rangja szerez saját címet. Az ezen túli rang nem szerez. A 0 nem szerez címet.
+# The Prestige screen on the owner menu (OwnerForms/Track_Prestige.json), which edits tracks.json one track at a time.
+form.prestige.title = Presztízs
+form.prestige.desc = Hogy minden pálya újraindítható-e a csúcsa közelében, mit tart meg és mit fizet. Válassz egy pályát a módosításhoz.
+form.prestige.heading.when = Mikor
+form.prestige.when.note = A játékos egy mesternél lép presztízsre, aki a pályát tanítja. Az első presztízs a kezdőszintet plusz 1-et kéri, a második plusz 2-t, és így tovább.
+form.prestige.ranks = Engedélyezett alkalmak
+form.prestige.ranks.hint = Hányszor léphet a játékos presztízsre ezen a pályán. A 0 kikapcsolja rá a presztízst.
+form.prestige.unlimited = Nincs korlát
+form.prestige.unlimited.hint = Bekapcsolva a játékos annyiszor léphet presztízsre, ahányszor akar, bármit mond a fenti szám.
+form.prestige.base = Kezdőszint
+form.prestige.base.hint = Az első presztízs ezt a szintet plusz 1-et kéri. Tartsd a pálya csúcsszintje alatt, különben senki nem léphet presztízsre. Hírnévnél a csúcsrangja szintjét írd.
+form.prestige.heading.picks = Mit tart meg a presztízs
+form.prestige.picks.note = A Megtartás minden választást pontosan úgy hagy, ahogy van, bármit mondanak az alábbi kapcsolók. A Megjegyzés és a Törlés csak azt állítja vissza, amit az alábbi kapcsolók bekapcsolnak, minden más marad.
+form.prestige.build = Választások presztízs után
+form.prestige.build.hint = Üresen a pálya kategóriája dönt: a harc megtartja, a gyűjtés és a craftolás megjegyzi.
+form.prestige.build.keep = Minden megmarad
+form.prestige.build.remember = Megjegyzés, újra felkínálva visszamászáskor
+form.prestige.build.clear = Törlés egy új választáshoz
+form.prestige.resets.picks = Fa-választások visszaállítása
+form.prestige.resets.picks.hint = Bekapcsolva visszaállítja a pálya pontjaival vásárolt választásokat. Üresen bekapcsolt.
+form.prestige.resets.techniques = Technikák visszaállítása
+form.prestige.resets.techniques.hint = Bekapcsolva visszaállítja a Technikákat. A Technika csak akkor jön vissza, ha a játékos újra megveszi. Üresen bekapcsolt.
+form.prestige.resets.trainer = A mester tanításainak visszaállítása
+form.prestige.resets.trainer.hint = Bekapcsolva visszaállítja azt, amit egy mester tanított, és nincs más fajtája. Üresen kikapcsolt.
+form.prestige.resets.abilities = Megtanult aktív képességek visszaállítása
+form.prestige.resets.abilities.hint = Bekapcsolva visszaállítja a megtanult aktív képességeket. Üresen kikapcsolt.
+form.prestige.resets.mastery = A Mastery-sor visszaállítása
+form.prestige.resets.mastery.hint = Bekapcsolva visszaállítja a Mastery sort. Üresen kikapcsolt.
+form.prestige.heading.pays = Mit fizet a presztízs
+form.prestige.gain = Extra szerzés
+form.prestige.gain.hint = Mennyivel nyer többet a presztízst elért játékos ezen a pályán, százalékban, ugyanannyival egy presztízs után vagy tíz után. A 0 semmi extrát nem fizet.
+form.prestige.boost_cap = Számítson boostnak
+form.prestige.boost_cap.hint = Bekapcsolva az extra nyereséget még egy boostnak számolja, a boostok korlátja alatt. Kikapcsolva ráfizeti, a korláton túl.
+form.prestige.titles = Egy cím rangonként
+form.prestige.titles.hint = Bekapcsolva minden rangért saját címet ad, amely a megszerzéséig titokban marad, annyi rangra, ahányat a Pálya beállításai mond.
+form.prestige.essence = Életesszencia rangonként
+form.prestige.essence.hint = Mit fizet minden presztízsrang Életesszenciában, az Átvételek lapon várva, amíg át nem veszik. A 0 nem fizet. A saját pénztárcában fizető mod ezt a saját képernyőjén állítja be.
+# A prestige rank as every surface shows it. In prestige.badge and prestige.mark {0} is the rank as a numeral (III); in
+# prestige.name {0} is the player's name and {1} their mark; in prestige.ready {0} is the track; in prestige.next_at {0}
+# is the level the next prestige needs.
+prestige.badge = Presztízs {0}
+prestige.mark = [{0}]
+prestige.name = {0} {1}
+prestige.ready = Presztízs kész: keress egy mestert, aki tanítja ezt: {0}
+prestige.next_at = Presztízs a(z) {0, number}. szinten
+# What a prestige does, line by line, on a trainer's prestige and a skill's tile. In prestige.line.restart {0} is the
+# track; in prestige.line.gain {0} is the percent more every gain on it pays and {1} the track; in prestige.line.badge
+# {0} is the rank's badge.
+prestige.line.restart = A szinted itt ({0}) újra az aljáról indul, és újra felmászol rajta.
+prestige.line.best = A legjobb szinted marad, így semmi, amit megnyitott, nem záródik újra, és egy szintjutalom sem fizet kétszer.
+prestige.line.keep_all = Minden választásod úgy marad, ahogy van.
+prestige.line.picks.remember = A fa választásaid félre vannak téve. Ahogy visszamászol, mindegyiket újra felkínáljuk neked.
+prestige.line.picks.clear = A fa választásaid törölve lesznek, így újra választhatsz.
+prestige.line.picks.kept = A fa választásaid úgy maradnak, ahogy vannak.
+prestige.line.techniques.remember = A Technikáid félre vannak téve. Vedd meg újra, ha vissza akarod kapni.
+prestige.line.techniques.clear = A Technikáid törölve lesznek. Vedd meg újra, ha vissza akarod kapni.
+prestige.line.techniques.kept = A Technikáid megmaradnak.
+prestige.line.trainerpicks.remember = Amit egy mester tanított neked, félre van téve, amíg újra meg nem tanulod.
+prestige.line.trainerpicks.clear = Amit egy mester tanított neked, törölve lesz.
+prestige.line.trainerpicks.kept = Amit egy mester tanított neked, megmarad.
+prestige.line.abilities.remember = A megtanult aktív képességeid félre vannak téve, amíg újra meg nem tanulod őket.
+prestige.line.abilities.clear = A megtanult aktív képességeid törölve lesznek.
+prestige.line.abilities.kept = A megtanult aktív képességeid megmaradnak.
+prestige.line.mastery.remember = A Mastery sorod félre van téve, amíg újra fel nem veszed.
+prestige.line.mastery.clear = A Mastery sorod törölve lesz.
+prestige.line.mastery.kept = A Mastery sorod megmarad.
+prestige.line.gain = Attól kezdve {0, number}%-kal többet nyersz itt: {1}.
+prestige.line.badge = Megszerzed a(z) {0} jelvényt.
+prestige.line.title = Ezért a rangért címet is szerzel.
+# What the rank pays, {0} each reward as a reward list reads it, joined by the .sep line. It waits as a Claim.
+prestige.line.rewards = Fizet még ennyit is: {0}, az Átvételek lapon várva.
+prestige.line.rewards.sep = ", "
+# The notice when a climb reaches the level its next prestige needs (FeedbackMoments/Track_Prestige_Ready.json): {0} is
+# the track in the title and the rank as a numeral in the text.
+feedback.prestige_ready.title = {0}: presztízsre léphetsz
+feedback.prestige_ready.text = A(z) {0}. presztízs kész. Egy mester, aki tanítja, újraindítja a mászásodat, és a legjobb szinted és minden, amit megnyitott, marad.
+form.sources.title = XP-források
+form.sources.desc = Mit fizet minden pillanat egy pályára: tört blokkok, megölt lények, találatok, lerakások. Válassz egyet a módosításhoz.
+form.sources.on = Be
+form.sources.on.hint = Kikapcsolva semmit nem fizet ebből a forrásból, így egy tágabb fizethet azokért a pillanatokért.
+form.sources.everymatch = Egy jobb egyezés mellett is fizet
+form.sources.everymatch.hint = Olyan forrásnál, amely a pillanatait másokkal osztja (minden képesség XP-táblája így van): bekapcsolva a sorát akkor is fizeti, ha egy másik képesség sora pontosabban nevezi meg a blokkot, fogást vagy találatot; kikapcsolva csak a legpontosabb egyezést fizeti. Érintetlenül a Pálya beállításai képernyő Minden egyezés fizet beállítását követi.
+form.sources.heading.pays = Mit fizet
+form.sources.pays.note = A legspecifikusabb sor fizet, amelyet a játékos szintje elért. A sor szintje alatt a következő egyező sor fizet helyette.
+form.sources.rows = Sorok
+form.sources.rows.hint = Minden sor egy névminta, egy egyenlőségjel és amit fizet, egy kukacjel és egy szint, ha szintre vár, vesszővel elválasztva: Ore_Iron*=50@10, Ore_*=6. A kihagyott sor megtartja, amit szokott fizetni. A 0 sor semmit nem fizet, és tágabb sor sem fizet helyette.
+form.sources.xp = Minden másért
+form.sources.xp.hint = Amit egy sor által nem fedett pillanat fizet.
+form.sources.minuterows = Percben fizetett sorok
+form.sources.minuterows.hint = Sorok, amelyek egy fókuszált óra perceit fizetik a játékos szintjén, így lépést tartanak, ahogy a képesség emelkedik. Mindegyik egy névminta, egy egyenlőségjel és a percek, egy kukacjel és egy szint, ha szintre vár, vesszővel elválasztva: Furniture_*=0.19@30. A sor ebbe a listába tartozik vagy a Sorokba, sosem mindkettőbe.
+form.sources.minutes = Percek minden másért
+form.sources.minutes.hint = Egy fókuszált óra percei, amelyeket egy sor által nem fedett pillanat fizet, a játékos szintjén. Hagyd a fenti sima összeget 0-n, ha ezt használod.
+form.sources.minutesperamount = Percek pontonként
+form.sources.minutesperamount.hint = Egy fókuszált óra percei, amelyeket a pillanat minden pontja fizet a játékos szintjén, ha nincs fedő sor. Hagyd a fenti pontonkénti összeget 0-n, ha ezt használod.
+form.sources.peramount = Pontonként
+form.sources.peramount.hint = Amit a pillanat minden pontja fizet, ha nincs fedő sor: egy pont sebzés, egy megtett blokk.
+form.sources.permaxhealth = Életerőpontonként
+form.sources.permaxhealth.hint = Amit a lény teljes életerejének minden pontja fizet, ha nincs fedő sor.
+form.sources.max = Legtöbb pillanatonként
+form.sources.max.hint = A legtöbb, amit egy pillanat fizet bármely sorból, amelynek nincs saját korlátja. A 0 nem szab korlátot.
+form.sources.heading.guards = A farmolás ellen
+form.sources.spawners = Spawner-mobok kihagyása
+form.sources.spawners.hint = Semmit ne fizessen olyan lényért, amelyet egy szörnyidéző, egy idézőjelzőfény vagy egy idézőtojás állított fel.
+form.sources.stand = Állás másodpercei
+form.sources.stand.hint = Egy lerakott blokkért csak akkor fizet, ha ennyi ideje áll, még ugyanaz a blokk, és még a játékosé. A 0 azonnal fizet.
+form.sources.heading.diminish = Csökkenő hozam
+form.sources.diminish.note = Minden pillanat egyszer számít az ablakban, és azon a lépcsőn fizet. Hagyd üresen a lépcsőket, hogy minden pillanatot teljesen fizessen.
+form.sources.steps = Lépések
+form.sources.steps.hint = Amit az ablak minden pillanata fizet, sorrendben, vesszővel elválasztva: 1, 1, 0.5, 0. A végén túli minden pillanat az utolsót fizeti újra.
+form.sources.window = Ablak
+form.sources.window.hint = Mikor kezdődik újra a számolás: Daily, Weekly, vagy egy gördülő időszak, például 10m, 2h vagy 1d.
+form.sources.key = Számolás ennyi szerint
+form.sources.key.hint = Egy csökkenő hozam kulcs: Cell16, Position, Target, Station, Victim, vagy egy saját. Üresen a forrás minden pillanatát együtt számolja.
+# The World Rules screen's switch for every rule at once, above its list (the file's own $Enabled).
+form.rules.heading.all = Minden szabály
+form.rules.all = A világszabályok érvényesek
+form.rules.all.hint = Kikapcsolva egyszerre minden világszabályt kikapcsol, minden világban: a pályák nyernek, és a választások adnak ott, mint máshol. Minden szabály megtartja a saját beállításait arra az időre, amikor ezt visszakapcsolod.
+# Rows several track screens share (Stances, Kind Respecs).
+form.shared.order = Sorrend az oldalon
+form.shared.order.hint = Hol rendeződik a többi közé az oldalán, a legalacsonyabb először.
+form.shared.icon = Kép
+form.shared.icon.hint = Annak a tárgynak az azonosítója, amelynek képe jelképezi, például Ingredient_Life_Essence.
+# The Kind Respecs screen (OwnerForms/Track_Pick_Respecs.json).
+form.kindrespec.title = Fajta-visszaállítások
+form.kindrespec.desc = Egy fajta választás visszaállítása minden pályán egyszerre: mit töröl, mi jön vissza, és mibe kerül. Válassz egyet a módosításhoz, vagy adj hozzá saját.
+form.kindrespec.enabled = Be
+form.kindrespec.enabled.hint = Kikapcsolva sehol nem kínálja fel ezt a visszaállítást.
+form.kindrespec.kind = A visszaállított fajta
+form.kindrespec.kind.hint = Mely választásokat törli, minden pályán. A választás maga mondja meg a fajtáját; amit egy mester tanít, mesterlecke, hacsak mást nem mond.
+form.kindrespec.kind.picks = Fa-választások
+form.kindrespec.kind.mastery = Mastery
+form.kindrespec.kind.trainer = Mesterleckék
+form.kindrespec.kind.abilities = Aktív képességek
+form.kindrespec.kind.techniques = Technikák
+form.kindrespec.only = Csak ezek a választások
+form.kindrespec.only.hint = Választásazonosítók, amelyeket töröl, és csak azokat, vesszővel elválasztva, a csillag bármire illik: Your_Focus_*. Üresen a fajtája minden választását törli. Az itt megnevezett és a Megtartott választások alatt szereplő választás megmarad.
+form.kindrespec.keep = Megtartott választások
+form.kindrespec.keep.hint = Választásazonosítók, amelyeket békén hagy, vesszővel elválasztva, a csillag bármire illik: Your_*_Rank. Ami csak tanítva volt, mindig megmarad.
+form.kindrespec.heading.refund = Mi jön vissza
+form.kindrespec.refund.essence = Visszakapott Életesszencia
+form.kindrespec.refund.essence.hint = Az egyes törölt választások Életesszencia árából visszajáró rész, 0-tól 1-ig, a mai áron: a 0.8 egy ötödöt tart meg. Üresen visszateszi a csomagok adta részt, ami az egész, ahol nem neveznek meg semmit.
+form.kindrespec.refund.items = Visszakapott tárgyak
+form.kindrespec.refund.items.hint = Az egyes törölt választások tárgyaiból visszajáró rész, 0-tól 1-ig, lefelé kerekítve. Üresen visszateszi a csomagok adta részt, ami az összes, ahol nem neveznek meg semmit.
+form.kindrespec.heading.fee = Díj és helyszín
+form.kindrespec.fee.essence = Életesszencia-díj
+form.kindrespec.fee.essence.hint = Mibe kerül maga a visszaállítás Életesszenciában, bármi törlése előtt kifizetve, és visszaadva, ha visszavonják. A 0 ingyenes. Az admin visszaállítása mindig ingyenes.
+form.kindrespec.fee.items = Tárgydíj
+form.kindrespec.where = Mesterek
+form.kindrespec.where.hint = Azoknak a mestereknek az elhelyezési azonosítói, akiknek az oldala felkínálja, vesszővel elválasztva. Üresen visszateszi a csomagok által megnevezett mestereket. Ha sehol nincs megnevezve, egy mester sem kínálja, bár egy mod saját oldala vagy egy admin parancsa még igen.
+form.kindrespec.heading.page = Az oldalon
+# The Pick Prices screen (OwnerForms/Track_Pick_Prices.json).
+form.pickprices.title = Választási árak
+form.pickprices.desc = Mibe kerül minden kapásból vásárolt választás, és hogyan nő az ár minden felvétellel. Válassz egyet a módosításhoz.
+form.pickprices.enabled = Be
+form.pickprices.enabled.hint = Kikapcsolva mindenkitől elveszi a választást: sehol nincs felkínálva, és amit ad, leáll, amíg vissza nem kapcsolod. Megosztott vázon kikapcsolva a benne lévő minden választást kikapcsol.
+form.pickprices.heading.price = Ár
+form.pickprices.essence = Életesszencia
+form.pickprices.essence.hint = Mibe kerül minden felvétel Életesszenciában. A 0 ingyenes. Vázra állítva ez az ára minden választásnak, amelyet egy generátor ír alá, és amely nem nevez meg sajátot.
+form.pickprices.items = Tárgyak
+form.pickprices.heading.growth = Növekedés felvételenként
+form.pickprices.growth.note = Többször választott tehetségre. A tehetség által elköltött pontok sosem nőnek.
+form.pickprices.curve = Alak
+form.pickprices.curve.hint = Az első minden választás árát megszorozza a szorzóval: 500 1.1-es szorzónál 500, 550, 605. A második az árat a választás sorszámának a szorzó hatványán vett értékével szorozza: 500 1-es szorzónál 500, 1000, 1500.
+form.pickprices.curve.exponential = Minden felvétel szorozva a szorzóval
+form.pickprices.curve.polynomial = A választás sorszáma a szorzó hatványán
+form.pickprices.multiplier = Szorzó
+form.pickprices.multiplier.hint = Mennyire meredek a növekedés. Az 1 az első alaknál minden választást egy áron tart, a másodiknál egyenes vonalat ad.
+form.pickprices.softcap = Ennyi után nem nő tovább
+form.pickprices.softcap.hint = A választások száma, ahol a növekedés megáll: minden azon túli választás annyiba kerül, mint az utolsó. A 0 sosem áll meg.
+form.respecdiscounts.title = Visszaállítási kedvezmény
+form.respecdiscounts.desc = Azok a tehetségek, amelyek olcsóbbá teszik a visszaállítást, amíg a játékosnak megvannak. Válassz egyet a módosításához.
+form.respecdiscounts.percent = Százalék kedvezmény
+form.respecdiscounts.percent.hint = Mennyivel kerül kevesebbe a tehetség saját képességének vagy pályájának visszaállítása, amíg a játékosnak megvan, 0-tól 100-ig. Több ilyen tehetség összeadódik, a 100 ingyenessé teszi a visszaállítást. Vázra állítva minden tehetségre hat, amelyet egy generátor alatta ír.
+# The Saved Builds screen (OwnerForms/Track_Builds.json).
+form.builds.title = Mentett buildek
+form.builds.desc = Hány buildet tart egy játékos egy pályán, a kulcs által nyitott további buildeket, és mennyibe kerül a csere. Válassz egy pályát a módosításához.
+form.builds.heading.builds = Buildek
+form.builds.max = Buildek mindenkinek
+form.builds.max.hint = Hány buildet menthet el minden játékos a pályán, és válthat köztük. A 0 csak a kulccsal nyitottakat tartja meg.
+form.builds.slots = További buildek
+form.builds.slots.hint = Minden további build a száma, egy egyenlőségjel és a hozzá nyitó tehetség, vesszővel elválasztva: III=Your_Build_Key. A Track szó kapcsos zárójelben egy tehetségen belül a pálya saját azonosítóját jelenti. Az előzővel egyező vagy annál kisebb szám nem változtat semmin. A build saját feltétele a fájlban marad.
+form.builds.heading.swap = Csere ára
+form.builds.swap.essence = Életesszencia cserénként
+form.builds.swap.essence.hint = Mennyibe kerül Életesszenciában a csere egy mentett buildre. A 0 ingyenes.
+form.builds.swap.items = Tárgyak cserénként
+act.gain = abból, amit a(z) {0} felé szerzel
+act.gain.any = minden megszerzett dolgon
+form.respec.heading.price = A visszaállítás ára
+form.respec.essence = Életesszencia az árban
+form.respec.essence.hint = Életesszencia, amelyet az ár egy részéért elvesz. A 0 semmit sem vesz el. Ez hozzáadódik az alábbi tárgyakhoz.
+form.respec.items = Tárgyak az árban
+form.respec.items.hint = Tárgyak, amelyeket az ár egy részéért elvesz, soronként egy Item_Id=darab alakban, például Ingredient_Life_Essence=1. A Visszaállítás a csomag saját listáját adja vissza. Hagyd üresen, ha nincs.
+# The Track Settings screen's kill and hit switches.
+form.settings.killxp = Az ölések XP-t fizetnek
+form.settings.killxp.hint = Kikapcsolva leáll minden XP-forrás, amely lény megöléséért fizet, a tartalomcsomag sajátját is beleértve, minden pályán. A találatok, a gyűjtés, a craftolás és a többi tovább fizet. A játékosok közti harcok és egy frakció melletti hírnév külön számítanak.
+form.settings.hitxp = A találatok XP-t fizetnek
+form.settings.hitxp.hint = Kikapcsolva leáll minden XP-forrás, amely lény eltalálásáért vagy a lénytől kapott találatért fizet, a tartalomcsomag sajátját is beleértve, minden pályán. Az ölések, a gyűjtés, a craftolás és a többi tovább fizet. A játékosok közti harcok külön számítanak.
+# The Track Levels screen (OwnerForms/Track_Levels.json), which edits tracks.json one track at a time.
+form.levels.title = Szintek és pontok
+form.levels.desc = A legmagasabb szint, amelyet egy pálya elér, és a szintjei által szerzett tehetségpontok. Válassz egy pályát a módosításához, vagy egy sablonpályát az alatta lévő összes pálya módosításához.
+form.levels.note = A sablonpálya sora értéket ad minden alatta lévő pályának, amely sajátot nem ír. A pálya saját sora győz. Az összetett pálya, amely más pályákat olvas, nem lép szintet önmagában, ezért ott az érték semmit sem tesz.
+form.levels.heading.cap = Legmagasabb szint
+form.levels.cap = Legmagasabb szint
+form.levels.cap.hint = A szint, ahol a haladás megáll: az azon túli nyereség nem fizet. Hagyd úgy, ahogy áll, a szokásos korlátért. A görbe darabjai feletti szint az utolsó darab ütemében halad tovább.
+form.levels.heading.points = Tehetségpontok
+form.levels.points = Pont szintenként
+form.levels.points.hint = Az első szint utáni minden szint által szerzett tehetségpont, amelyet a pálya tehetségeire költhetsz. A 0 nem szerez.
+form.levels.points_to = Az utolsó szint, amely pontot ad
+form.levels.points_to.hint = A pontok e szint után megszűnnek: a 100 a 2-től a 100-ig minden szinten ad egyet, azon túl semmit. A Visszaállítás a csomag saját utolsó szintjét adja vissza.
+form.levels.heading.pooled = Közös bónuszok
+form.levels.pooled = Nyitva a lámpáknak és a minden pályára ható bónuszoknak
+form.levels.pooled.hint = Kikapcsolva ez a pálya kimarad a lámpákból és a minden pályára vagy egy egész kategóriára ható jutalmakból, valamint a minden pályát vagy annak kategóriáját emelő XP-bónuszokból, így csak a saját forrásaiból szintet lép. A pályát néven nevező lámpa vagy bónusz így is eléri. Bekapcsolva úgy érik el, mint bármely más pályát.
+# The Track Gain screen (OwnerForms/Track_Gain.json), which edits tracks.json one track at a time.
+form.gain.title = Szerzés és pihentetett XP
+form.gain.desc = Mely bónuszok adódnak össze, és a pálya pihentetett készlete. Válassz egy pályát a módosításához, vagy egy sablonpályát az alatta lévő összes pálya módosításához.
+form.gain.heading.add = Összeadódó bónuszok
+form.gain.additive = Összeadva
+form.gain.additive.hint = A tényezők, amelyek többletei összeadódnak, nem szorzódnak, például Bónusz és Boost: a 20 százalékos bónusz és az 50 százalékos boost 70 százalékkal fizet többet, nem 80-nal. Soronként egy név. A sablonpálya sora minden alatta lévő pályának megadja, amely sajátot nem ír. Az összetett pálya önmagában semmit sem szerez, ezért ott nem változik semmi.
+form.gain.heading.rested = Pihenési gyűjtő
+form.gain.rested.note = Amíg a játékos távol van, a készlet telik, és a nyereségei többet fizetnek, amíg el nem fogy. A pályának csak akkor van készlete, ha itt értéket állítasz be. A sablonpálya sora minden alatta lévő pályának megadja, amely sajátot nem ír.
+form.gain.rested.enabled = Gyűjtő be
+form.gain.rested.enabled.hint = Kikapcsolva kikapcsolja a csomag által írt készletet. A pálya, amelynek nincs, készlet nélkül marad.
+form.gain.rested.multiplier = Fizetés, amíg tart
+form.gain.rested.multiplier.hint = Mennyit fizet egy nyereség, amíg a készlet tart: a 2 megduplázza, a többletet a készletből veszi. Az 1 semmi többletet nem fizet.
+form.gain.rested.perhour = Töltődés távolléti óránként
+form.gain.rested.perhour.hint = Mennyi XP-t nyer a készlet a játékos minden távolléti órájáért.
+form.gain.rested.percent = Telés óránként távollétben, a szint százaléka
+form.gain.rested.percent.hint = Mennyit nyer a készlet minden távolléti óráért, a játékos következő szintjének százalékában, a fenti mennyiség tetejére. Az 5 öt százalék.
+form.gain.rested.maxpool = Legtöbb, amit a gyűjtő tart
+form.gain.rested.maxpool.hint = A legtöbb XP, amelyet a készlet tart. A 0 nem szab határt.
+form.gain.rested.minaway = Legrövidebb távollét (perc)
+form.gain.rested.minaway.hint = A játékosnak legalább ennyi ideig távol kell lennie, hogy a készlet egyáltalán teljen.
+form.gain.rested.maxaway = Leghosszabb beszámított távollét (óra)
+form.gain.rested.maxaway.hint = Az ezen túli távollét nem tölti tovább a készletet. A 168 egy hét.
+

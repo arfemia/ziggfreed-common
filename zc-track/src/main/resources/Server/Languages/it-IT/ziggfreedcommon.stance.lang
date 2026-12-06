@@ -1,0 +1,94 @@
+# What the stances say: things a player has learned that count only while held in a slot. The file name is the key
+# PREFIX: an entry here resolves as ziggfreedcommon.stance.<key>.
+
+# How a requirement on a stance reading is named when nothing names the stance.
+factor.track_stance = tenuta in una postura
+factor.track_stance_slots = slot aperti in una postura
+# A lock line's name for a reading on a stance that names itself: {0} the stance; in factor.holding {0} is what is
+# held and {1} the stance.
+factor.held_in = tenuto in {0}
+factor.holding = {0} tenuto in {1}
+factor.slots_in = slot aperti in {0}
+
+# Why a hold or a release was refused, on every page and command that offers one. In refused.kind.named {0} is the
+# kind, as the stance names it.
+refused.not_owned = Non l'hai ancora imparato.
+refused.held = Lo tieni già.
+refused.kind = Tieni già quanti ne puoi tenere di questo tipo. Rilascia prima un altro.
+refused.kind.named = Non si possono tenere altri {0} insieme. Rilascia prima un altro.
+refused.slot = Ogni slot aperto è pieno. Rilascia prima qualcosa.
+refused.not_held = Non lo stai tenendo.
+refused.here = Si fa da un istruttore altrove.
+
+# A slot's name: {0} its id as the stance writes it (I, II).
+slot.name = Slot {0}
+
+# The stance page. page.lead reads under a stance that writes no line of its own.
+page.lead = Tieni ciò che hai imparato in uno slot aperto. Conta solo ciò che tieni.
+page.empty = Per ora non c'è nulla da mostrare.
+page.none = Qui non c'è nulla da tenere.
+header.slots = Slot aperti
+header.held = Tenute
+section.slots = Slot
+section.faces = Da tenere
+# A kind's section: {0} the kind, {1} how many are held, {2} the most that may be.
+section.kind = {0}: {1, number} tenuti
+section.kind.capped = {0}: {1, number} su {2, number} tenuti
+slot.meta.empty = Vuoto
+slot.meta.closed = Chiuso
+state.held = Tenuta
+state.open = Aperto
+state.closed = Chiuso
+state.not_held = Non tenuta
+block.opens = Cosa lo apre
+# In slot.needs.pick {0} is what must be learned first.
+slot.needs.pick = Impara {0}
+slot.needs.none = Aperto fin dall'inizio
+# In slot.lead.held {0} is what the slot holds.
+slot.lead.held = Tiene {0}.
+slot.lead.empty = Vuoto. Tieni qualcosa qui perché conti.
+slot.lead.closed = Chiuso per ora. Si apre quando soddisfi ciò che chiede.
+# In face.meta.held {0} is the slot.
+face.meta.held = Tenuto in {0}
+face.meta.not_held = Non tenuta
+block.gives = Finché è tenuta
+face.gives.none = Nulla più del tenerla
+block.costs = Tenerla costa
+block.hold.price = Per tenerla
+block.release.price = Per rilasciarla
+price.free = Gratis
+action.hold = Tieni
+action.release = Rilascia
+action.failed = Non è stato possibile. Riprova.
+hold.confirm = Premi di nuovo per pagare e tenere
+release.confirm = Premi di nuovo per pagare e rilasciare
+# In toast.held {0} is what is held and {1} the slot; in toast.released {0} is what was released.
+toast.held = Ora tieni {0} in {1}.
+toast.released = Hai rilasciato {0}.
+
+# The Stances screen on the owner menu (OwnerForms/Track_Stances.json). Its place and picture rows are the track
+# screens' shared ones (ziggfreedcommon.track.form.shared.*), its item rows' line the price's shared one.
+form.title = Posture
+form.desc = Insiemi di scelte apprese che contano solo finché sono tenute in uno slot, come i giuramenti. Scegline uno per cambiare i suoi slot, tipi, costi e limite.
+form.enabled = Attive
+form.enabled.hint = Disattivo non tiene nulla: ogni scelta al suo interno non conta da nessuna parte e ciò che tenerne una aggiunge viene tolto. Ciò che ogni giocatore tiene resta finché non lo riattivi.
+form.heading.slots = Slot
+form.slots = Slot
+form.slots.hint = Ogni slot è il suo nome, con un segno uguale e la scelta che lo apre se ce n'è una, separati da virgole: I, II=Your_Second_Slot_Key. Uno slot senza scelta è aperto fin dall'inizio. Aggiungi un nome per aggiungere uno slot. La condizione propria di uno slot resta nel file.
+form.heading.kinds = Tipi
+form.kinds = Massimo tenute insieme
+form.kinds.hint = Ogni tipo è il suo nome, un segno uguale e il massimo che se ne tiene insieme, separati da virgole: Weapon=1, Element=2. 0 non pone un limite proprio. Un tipo che ometti mantiene il suo limite abituale.
+form.held = Cosa fa tenerne una
+form.held.hint = Ognuno è un tipo, due punti, una statistica, un segno uguale e ciò che tenere uno di quel tipo aggiunge alla statistica, separati da virgole: Weapon:Health=-25. Sotto 0 è un costo; 0 lo ferma. Un tipo che ometti mantiene ciò che fa.
+form.heading.fees = Costi e dove
+form.hold.essence = Essenza Vitale per tenerla
+form.hold.essence.hint = Quanto costa in Essenza Vitale riempire uno slot. 0 è gratis.
+form.hold.items = Oggetti per tenerla
+form.break.essence = Essenza Vitale per rilasciarla
+form.break.essence.hint = Quanto costa in Essenza Vitale rilasciare uno tenuto. Un rilascio forzato dalla perdita di ciò che era tenuto è sempre gratis.
+form.break.items = Oggetti per rilasciarla
+form.where = Istruttori
+form.where.hint = Gli id di posizionamento degli istruttori la cui pagina tiene e rilascia, separati da virgole. Vuoto rimette gli istruttori nominati dai pacchetti. Se non ne è nominato nessuno, si può fare ovunque si apra la sua pagina.
+form.heading.budget = Budget
+form.budget = Massimo che se ne può aggiungere
+form.budget.hint = Ognuno è un id di statistica o una famiglia, un segno uguale e il massimo che una faccia tenuta può aggiungervi, separati da virgole: Health=40, DamageBonus_Physical=25. L'audit dei contenuti avvisa di una faccia oltre il limite; durante il gioco nulla viene limitato. Una chiave che ometti mantiene il suo budget abituale.

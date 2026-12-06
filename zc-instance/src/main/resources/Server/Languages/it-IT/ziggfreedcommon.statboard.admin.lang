@@ -1,0 +1,35 @@
+# The owner screen for the Records board's time windows (the Record Periods form on /zigadmin). The file name is the key PREFIX: an entry here resolves as ziggfreedcommon.statboard.admin.<key>.
+
+form.period.title = Periodi dei Record
+form.period.desc = Le finestre di tempo su cui la bacheca dei Record fa la classifica, come oggi, questa settimana o un intervallo che imposti. Scegli un periodo per modificarlo, o aggiungine uno.
+form.period.kind = Tipo di finestra
+form.period.kind.hint = Cos'è la finestra: una che non finisce mai, un giorno, una settimana, un mese, una per ogni edizione di un evento del calendario, o un intervallo tra due date. Un nuovo periodo ha bisogno di un tipo prima di mostrare una scheda.
+form.period.kind.alltime = Di sempre
+form.period.kind.daily = Giorno
+form.period.kind.weekly = Settimana
+form.period.kind.monthly = Mese
+form.period.kind.season = Ogni svolgimento di un evento
+form.period.kind.range = Intervallo di date
+form.period.order = Posto della scheda
+form.period.order.hint = Dove si colloca la sua scheda tra le altre. Più basso viene prima.
+form.period.heading.window = Finestra
+form.period.startson = Inizio della settimana
+form.period.startson.hint = Il giorno in cui inizia una finestra settimanale. Gli altri tipi lo ignorano.
+form.period.zone = Fuso orario
+form.period.zone.hint = Il fuso orario in cui si contano un giorno, una settimana, un mese o un intervallo, come UTC o America/New_York. Un fuso che non esiste è rifiutato. Vuoto significa UTC. Tieni la bacheca giornaliera su UTC così si azzera insieme a un dungeon giornaliero.
+form.period.keep = Finestre conservate
+form.period.keep.hint = Quante finestre la bacheca conserva, quella in corso compresa, e quante edizioni di ogni evento conserva un periodo stagionale. Le più vecchie vengono scartate. Il minimo è 1.
+form.period.heading.range = Intervallo ed eventi
+form.period.from = L'intervallo inizia
+form.period.from.hint = Il primo momento di un intervallo, scritto come 2026-10-12T00:00 nel fuso orario qui sopra. Qualcosa che non è una vera data e ora è rifiutato. Vuoto significa che è sempre in corso.
+form.period.to = L'intervallo finisce
+form.period.to.hint = Il momento in cui finisce un intervallo, escluso da esso, scritto come 2026-10-19T00:00. Qualcosa che non è una vera data e ora è rifiutato. Vuoto significa che non finisce mai.
+form.period.event = Evento del calendario
+form.period.event.hint = Per un periodo di ogni edizione di un evento: quale evento, tramite il suo id. Vuoto o un asterisco segue ogni evento in corso. Gli altri tipi lo ignorano.
+form.period.day.monday = Lunedì
+form.period.day.tuesday = Martedì
+form.period.day.wednesday = Mercoledì
+form.period.day.thursday = Giovedì
+form.period.day.friday = Venerdì
+form.period.day.saturday = Sabato
+form.period.day.sunday = Domenica

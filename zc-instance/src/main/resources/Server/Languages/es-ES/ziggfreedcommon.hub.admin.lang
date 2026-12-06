@@ -1,0 +1,34 @@
+# The owner screen for the temple hub's districts (the Hub Districts form on /zigadmin). The file name is the key
+# PREFIX: an entry here resolves as ziggfreedcommon.hub.admin.<key>.
+
+form.districts.title = Distritos del hub
+form.districts.desc = Qué distritos hay en el hub del templo y dónde. Elige un distrito para cambiarlo.
+form.districts.enabled = El distrito está en el hub
+form.districts.enabled.hint = Desactivado, deja el distrito fuera de toda copia del hub que se abra a partir de ahora, y su parcela muestra los andamios. Una copia ya abierta conserva su disposición hasta que se cierra.
+form.districts.season = Temporada
+form.districts.season.hint = La estación en la que está el distrito, por su id. Vacío significa todo el año.
+form.districts.heading.lot = Parcela
+form.districts.lot = Parcela donde se alza
+form.districts.lot.hint = Una de las parcelas fijas del hub: Explanada en el centro, Norte, Este, Sur y Oeste a su alrededor, o una parcela pequeña de esquina como North_East_1. Si dos distritos caen en una parcela, se avisa y el primero se la queda.
+form.districts.size = Tamaño
+form.districts.size.hint = Small son 24 bloques de lado, Large son 64. Un distrito mayor que su parcela no se construye en ningún sitio. Vacío cabe en la parcela que nombre.
+form.districts.size.small = Pequeño
+form.districts.size.large = Grande
+form.districts.fills = Rellena parcelas vacías
+form.districts.fills.hint = Activado, sin parcela nombrada, el distrito se levanta en todas las parcelas de su tamaño que no tiene otro distrito. Desactivado, se levanta solo donde se le indica.
+form.districts.heading.prefab = Construcción
+form.districts.base = Prefab
+form.districts.base.hint = El prefab con el que se construye el distrito, como MyPack.Hub.Guild_Hall, o una reserva que acabe en .*. Vacío significa solo el suelo y los lugares.
+form.districts.overlays = Prefabs superpuestos
+form.districts.overlays.hint = Prefabs escritos sobre la base en orden, separados por comas: decoración o adornos de estación. Vacío significa ninguno.
+form.districts.floor = Bloque del suelo
+form.districts.floor.hint = El bloque con el que se cubre el suelo de la parcela. Vacío deja el suelo al prefab.
+form.districts.containers = Conservar cofres y contenedores
+form.districts.containers.hint = Activado, conserva los cofres y demás contenedores de los prefabs. Desactivado, los deja fuera, ya que cada copia los vuelve a construir llenos.
+form.districts.heading.marker = Marcador del mapa
+form.districts.icon = Icono del marcador
+form.districts.icon.hint = La imagen de mapa que usa el marcador, como Warp.png, Portal.png, Home.png, Spawn.png o Campfire.png.
+form.districts.markername = Nombre del marcador (clave de idioma)
+form.districts.markername.hint = La clave de idioma del nombre que muestra el marcador. Vacío significa que el marcador no tiene nombre.
+form.districts.markeranchor = Lugar del marcador
+form.districts.markeranchor.hint = Uno de los lugares con nombre del distrito donde poner el marcador. Vacío lo pone en el centro de la parcela.

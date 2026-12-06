@@ -1,0 +1,61 @@
+# What everyone in the world reads about a bounty (the world's PvP rules, Bounty.Announce): {0} and {1} are player
+# names, the last number the kills in a row the bounty stands on.
+bounty.raised = Auf {0} ist ein Kopfgeld ausgesetzt, nach {1, number} {1, plural, one {Kill} other {Kills}} in Folge
+bounty.grew = Das Kopfgeld auf {0} wächst: {1, number} {1, plural, one {Kill} other {Kills}} in Folge
+bounty.ended = {0} hat das Kopfgeld auf {1} von {2, number} {2, plural, one {Kill} other {Kills}} beendet
+bounty.lost = Das Kopfgeld auf {0} von {1, number} {1, plural, one {Kill} other {Kills}} ist weg
+bounty.fled = {0} hat mitten im Kampf den Server verlassen, und das Kopfgeld von {1, number} {1, plural, one {Kill} other {Kills}} ist weg
+
+# A quest step or achievement criterion of the three PvP kinds: {0} is how many, {1} the target (Player).
+objective.player_kill = Besiege {0} Spieler
+objective.player_kill.any = Besiege {0} Spieler
+objective.player_assist = Hilf, {0} Spieler zu besiegen
+objective.player_assist.any = Hilf, {0} Spieler zu besiegen
+objective.player_bounty = Beende {0} Kopfgelder
+objective.player_bounty.any = Beende {0} Kopfgelder
+
+# The PvP readings for requirement lines (Factors/Pvp_Streak.json, Factors/Pvp_Bounty.json).
+factor.pvp_streak = Kills in Folge ohne zu sterben
+factor.pvp_bounty = ein Kopfgeld auf dich
+
+# The PvP statistics on the Records board (Stats/Pvp_*.json).
+stat.kills = Besiegte Spieler
+stat.assists = Spieler-Assists
+stat.deaths = Niederlagen gegen Spieler
+stat.best_streak = Beste Kill-Serie
+stat.bounties = Beendete Kopfgelder
+
+# The PvP Rules screen on /zigadmin (OwnerForms/Pvp_Rules.json).
+form.rules.title = PvP-Regeln
+form.rules.desc = Wie Kills zwischen Spielern in jeder Welt angerechnet werden: Assists, was nichts zahlt, und Kopfgelder.
+form.rules.note = Ob Spieler einander überhaupt verletzen können, ist der eigene PvP-Schalter der Welt, /world config pvp. Diese Regeln sagen, wofür ein Kill zwischen ihnen zählt.
+form.rules.on = Regel in Gebrauch
+form.rules.on.hint = Aus behält die Regel und wendet sie nirgends an.
+form.rules.enabled = Kills werden hier angerechnet
+form.rules.enabled.hint = Aus: ein Kill zwischen Spielern zählt in diesen Welten für nichts: kein Kill, kein Assist, keine Serie, kein Kopfgeld.
+form.rules.heading.credit = Kills und Assists
+form.rules.assist = Assist-Zeit (Sekunden)
+form.rules.assist.hint = Alle, die einen Spieler so lange vor seinem Tod verletzt haben, teilen sich den Kill als Assist, danach, wie viel Schaden sie gemacht haben.
+form.rules.environment = Anrechnung für Sturz und Lava (Sekunden)
+form.rules.environment.hint = Ein Tod durch einen Sturz, Lava oder Ertrinken so kurz nach dem Treffer eines Spielers zählt als Kill dieses Spielers. 0 zählt nie einen.
+form.rules.idle = Untätiges Opfer (Sekunden)
+form.rules.idle.hint = Einen Spieler zu töten, der sich so lange nicht bewegt, umgesehen oder etwas benutzt hat, zählt für nichts. 0 nennt nie jemanden untätig.
+form.rules.fresh = Gerade zurückgekehrt (Sekunden)
+form.rules.fresh.hint = Einen Spieler so kurz nach seiner Rückkehr vom Tod zu töten zählt für nichts, sodass sich ein Spawn nicht belagern lässt.
+form.rules.repeat.steps = Derselbe Spieler erneut
+form.rules.repeat.steps.hint = Wofür jeder Kill desselben Spielers im Fenster unten zählt, der Reihe nach: 1, 0 zählt den ersten voll und danach nichts; 1, 0.5, 0 zählt den zweiten halb. Für jeden Killer und Helfer einzeln gezählt.
+form.rules.repeat.window = Fenster für denselben Spieler
+form.rules.repeat.window.hint = Wie lange ein Kill desselben Spielers gemerkt wird: eine Spanne wie 60m oder 2h, oder Daily oder Weekly.
+form.rules.heading.bounty = Kopfgelder
+form.rules.bounty.on = Kopfgelder
+form.rules.bounty.on.hint = Aus: keine Serie setzt in diesen Welten ein Kopfgeld auf jemanden aus.
+form.rules.bounty.at = Kopfgeld nach (Kills)
+form.rules.bounty.at.hint = Wie viele gezählte Kills in Folge, ohne zu sterben, ein Kopfgeld auf einen Spieler aussetzen.
+form.rules.bounty.per = Kopfgeld pro Kill (%)
+form.rules.bounty.per.hint = Ein Kopfgeld zu beenden ist so viel Anteil an der Gesundheit des gefallenen Spielers wert, für jeden Kill seiner Serie.
+form.rules.bounty.max = Meiste gezählte Kills
+form.rules.bounty.max.hint = Die meisten Kills einer Serie, die der Wert des Kopfgelds zählt.
+form.rules.bounty.logout = Verlassen mitten im Kampf (Sekunden)
+form.rules.bounty.logout.hint = Den Server so kurz nach dem Treffer eines anderen Spielers zu verlassen beendet die Serie und ihr Kopfgeld und zahlt niemandem. 0 beendet nie eine.
+form.rules.bounty.announce = Allen mitteilen
+form.rules.bounty.announce.hint = An: alle in der Welt lesen eine Zeile, wenn ein Kopfgeld ausgesetzt wird, wächst und endet.

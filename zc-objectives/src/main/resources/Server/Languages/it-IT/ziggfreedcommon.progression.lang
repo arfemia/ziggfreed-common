@@ -23,7 +23,6 @@ book.toast.abandon_failed = Questa missione non può essere abbandonata.
 
 book.toast.accepted = Missione accettata.
 book.toast.accept_failed = Quella missione non può essere accettata ora.
-book.toast.claimed = Ricompense riscosse.
 book.toast.claim_failed = Non c'è nulla da riscuotere ora.
 book.toast.turned_in = Consegnata.
 book.toast.turn_in_failed = Non si può consegnare qui.
@@ -69,7 +68,6 @@ book.quests.turn_in_fail = Non abbastanza {0} ({1}/{2})
 book.quests.claim_at_site = Questa missione si consegna in un luogo specifico - ritira lì la ricompensa.
 book.toast.tracked = Stai seguendo: {0}
 book.toast.untracked = Non segui più: {0}
-book.toast.quest_complete = Missione completata: {0}!
 book.toast.turn_in = Consegnati {0}/{1} {2}
 
 # The lifted achievements browser (filter strip, rows, the detail column, the overview).
@@ -89,7 +87,7 @@ book.achievements.overview.pinned = FISSATI
 book.achievements.overview.categories = CATEGORIE
 book.tooltip.track = Segui questa missione sullo schermo
 book.tooltip.pin = Fissa questo obiettivo
-settings.tracker = Tracciamento missioni
+settings.tracker = Tracker delle missioni
 
 # The book's views (the Achievements tab's Overview, Browse and Statistics segments).
 book.view.overview = Panoramica
@@ -105,7 +103,8 @@ book.achievements.stat.next = Prossimo traguardo
 book.achievements.hero.waiting = {0, number} {0, plural, one {ricompensa} other {ricompense}} in attesa
 book.achievements.hero.show = Mostra
 book.achievements.milestone.title = {0, number} punti: {1}
-book.achievements.milestone.all_collected = Tutti i traguardi riscossi
+book.achievements.milestone.title_plain = {0, number} punti
+book.achievements.milestone.all_collected = Tutti i traguardi ritirati
 book.achievements.milestone.more_after = Altri {0, number} dopo questo
 book.achievements.overview.nearly = Ci sei quasi
 book.achievements.overview.pinned_empty = Fissa fino a {0, number} obiettivi per tenerli qui.
@@ -139,7 +138,7 @@ book.achievements.tier = Grado {0, number} di {1, number}
 book.achievements.tier_short = Grado {0, number}
 book.achievements.reward.auto = Automatica
 book.achievements.reward.waiting = In attesa
-book.achievements.reward.collected = Riscossa
+book.achievements.reward.collected = Ritirata
 book.achievements.reward.locked = Bloccata
 book.achievements.hint.earned_on = Ottenuto il {0}
 book.achievements.hint.to_go = Ancora {0, number}
@@ -147,10 +146,10 @@ book.achievements.meta.ends_in = Termina tra {0, number} {0, plural, one {giorno
 book.achievements.meta.steps = {0, number} / {1, number} passi
 book.achievements.action.pin = Fissa
 book.achievements.action.unpin = Non fissare più
-book.achievements.action.collect = Riscuoti
+book.achievements.action.collect = Ritira
 book.achievements.state.done = Completato
 book.achievements.state.progress = In corso
-book.achievements.state.collect = Riscuoti
+book.achievements.state.collect = Ritira
 book.achievements.state.feat = Impresa
 book.tooltip.unpin = Non fissare più questo obiettivo
 

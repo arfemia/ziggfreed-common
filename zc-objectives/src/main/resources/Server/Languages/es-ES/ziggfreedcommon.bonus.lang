@@ -1,0 +1,59 @@
+# The note a bonus find speaks with (objectives/bonus/BonusFindNotes): a block a player breaks, a hand harvest or a
+# kill that drops something extra, from any mod's bonus row. find.stacked counts a burst of finds, {0} items in all.
+# The file name is the key PREFIX: an entry here resolves as ziggfreedcommon.bonus.<key>.
+find = ¡Hallazgo afortunado!
+find.stacked = ¡Hallazgo afortunado! (+{0, number})
+find.block = Algo extra salió de ese bloque
+find.harvest = Algo extra vino con tu cosecha
+find.kill = Algo extra cayó de tu baja
+
+# The Settings tab's card for the note (objectives/bonus/BonusFindSettings).
+settings.heading = Hallazgos afortunados
+settings.note = Notas de hallazgos afortunados
+settings.note.hint = Muestra una nota cuando un bloque que rompes, una cosecha o una baja suelta algo extra. Solo la ves tú.
+
+# The Kill Drops screen (objectives/admin/KillDropsAdminPage), opened from the owner menu: every kill bonus row on the
+# server. A row's commands are named here and changed in the owner file only.
+admin.title = Botín por bajas
+admin.subtitle = Lo que suelta o ejecuta un mob abatido además de su propio botín, de las filas de todos los mods y las tuyas. Un cambio se aplica al instante.
+admin.empty = Ninguna baja suelta nada extra en este servidor.
+admin.back = Volver
+admin.save = Guardar
+admin.prev = Anterior
+admin.next = Siguiente
+admin.page = Página {0, number} de {1, number}
+admin.row.join = {0}\n{1}
+admin.row.mobs = Mobs: {0}
+admin.row.mobs.every = Criaturas: todas las criaturas
+admin.row.group = Grupo: {0}
+admin.row.group.shared = Grupo: el grupo compartido
+admin.row.pays = Tira {0, number} {0, plural, one {vez} other {veces}} en cada baja
+admin.row.pays.nothing = No suelta nada, así que evita que una fila más amplia actúe sobre estos mobs
+admin.row.tables = Tira las tablas {0}
+admin.row.droplists = Listas de botín: {0}
+admin.row.commands = Ejecuta {0, number} {0, plural, one {comando} other {comandos}}. Un operador los cambia en la pantalla de Botín extra.
+admin.row.readonly = Su nombre tiene caracteres con los que esta pantalla no puede guardar, así que cámbialo en mods/ziggfreedcommon/bonus-rows.json.
+admin.field.named = {0}: {1}
+admin.field.enabled = Activado
+admin.field.enabled.hint = Desactivada, quita esta fila y una fila más amplia vuelve a cubrir estos mobs.
+admin.field.match = Criaturas
+admin.field.match.hint = Skeleton_Fighter para ese mob solo, Skeleton_* para todos los nombres que empiezan así, *Skeleton* para todos los que lo contienen, * para todos los mobs, o un grupo como NpcGroup:Goblin.
+admin.field.chance = Probabilidad (porcentaje)
+admin.field.chance.hint = Probabilidad de que la fila suelte algo, antes de las probabilidades de cada tirada. En blanco, siempre suelta.
+admin.field.yield = Suma al rendimiento de la muerte
+admin.field.yield.hint = Activado, el rendimiento de bajas de quien mata se suma a la probabilidad de arriba.
+admin.rolls.title = Botín extra
+admin.rolls.desc = Las tiradas de cada fila de botín extra: su probabilidad, qué listas de botín entregan, los comandos que ejecutan y su posición.
+admin.rolls.heading = Una tirada de una fila de botín extra
+admin.rolls.note = Si el hallazgo está activo, su probabilidad y si el rendimiento se suma a ella están en la pantalla de Filas de botín extra. Para añadir una tirada, escribe el id de la fila de botín extra y pulsa Añadir. Una tirada que traen los packs se puede reiniciar, pero no quitar. Al cambiar una tirada se guarda la lista entera, así que desde entonces las tiradas de la fila son tuyas y ya no siguen a los packs. Las filas que un pack añada o mueva después no te llegan una vez que la lista es tuya.
+admin.rolls.chance = Probabilidad (porcentaje)
+admin.rolls.chance.hint = Probabilidad de que esta tirada dé premio, de 0 a 100. En blanco, siempre da premio.
+admin.rolls.weights = Lo que suma cada bonus a la probabilidad
+admin.rolls.weights.hint = Una palabra por cada cosa que sube la probabilidad de esta tirada: su nombre, un signo igual y cuánto suma cada punto, separados por comas: GatherFind_Soil=0.04. Cambia un número para cambiar lo que suma. Solo aparecen las que el pack ya nombra, y aquí no se puede añadir ninguna.
+admin.rolls.droplists = Listas de botín
+admin.rolls.droplists.hint = Listas de botín que tira esta tirada, separadas por comas. Cada una tira por separado.
+admin.rolls.commands = Comandos
+admin.rolls.commands.hint = Comandos de consola que ejecuta esta tirada, separados por comas, así que aquí un comando no puede llevar coma. Se ejecutan con la autoridad del propio servidor, por eso solo los operadores ven esto.
+admin.rolls.position = Lugar en la lista
+admin.rolls.position.hint = Posición de esta tirada en la lista de la fila; la primera es 1. Las tiradas pagan en este orden.
+admin.match.needed ={0} es una fila tuya, así que siempre nombra sus mobs: escribe los mobs que cubre.

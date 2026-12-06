@@ -1,0 +1,16 @@
+# Companion pack floors: what a server operator reads on joining when a pack is older than a mod works with,
+# and the owner menu's Pack Floors screen.
+# The file name is the key PREFIX: an entry here resolves as ziggfreedcommon.packs.<key>.
+# {0} is the pack's name, {1} the version installed, {2} the oldest version the mods work with (or, in
+# left_out_with, the pack it needs).
+
+floor.left_out = {0} {1} è più vecchio di {2}, la versione più vecchia con cui funzionano i mod di questo server, quindi nessuno dei suoi contenuti gira qui. Installa {0} {2} o più recente.
+floor.left_out_with = {0} {1} richiede {2}, troppo vecchio per i mod di questo server, quindi nessuno dei suoi contenuti gira qui nemmeno così.
+floor.switched_off = {0} {1} è più vecchio di {2}, la versione più vecchia con cui funzionano i mod di questo server, ma la sua soglia è disattivata nella schermata Soglie dei Pacchetti, quindi i suoi vecchi contenuti girano qui. Installa {0} {2} o più recente.
+floor.cannot = {0} {1} è più vecchio di {2}, la versione più vecchia con cui funzionano i mod di questo server, e i suoi contenuti non si possono escludere, quindi girano qui. Installa {0} {2} o più recente.
+
+form.floors.title = Soglie dei Pacchetti
+form.floors.desc = Pacchetti compagni più vecchi dei mod che li usano, e se i loro contenuti restano fuori.
+form.floors.note = Un pacchetto più vecchio della sua soglia non carica nessuno dei suoi contenuti, e nulla di ciò che i tuoi giocatori vi hanno salvato viene toccato: tutto torna quando il pacchetto è aggiornato. Una modifica qui ha effetto al prossimo avvio del server.
+form.floors.leave_out = Escludi una copia più vecchia
+form.floors.leave_out.hint = Attivo, una copia di questo pacchetto più vecchia della sua soglia non carica nulla. Disattivo, i suoi vecchi contenuti girano come prima, e le sue missioni, i suoi negozi e le sue ricompense possono pagare vecchi punti e prezzi in questa versione e dire ai giocatori cose che non sono più vere.

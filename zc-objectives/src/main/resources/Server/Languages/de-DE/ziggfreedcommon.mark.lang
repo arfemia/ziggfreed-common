@@ -1,0 +1,34 @@
+# The player-facing mark lines. A mark is a short sign a player shows after their name: above their head, in
+# menus and leaderboards, and in chat where the server shows names there. The file name is the key PREFIX: an
+# entry here resolves as ziggfreedcommon.mark.<key>. A mark is named by mark.<id>.name in whichever lang file
+# ships it (else its id spelled out) and described by mark.<id>.flavor; the sign itself is never translated.
+
+# How a name and a mark sit together in a menu or a chat line: {0} is the name, {1} the mark's sign.
+name = {0} {1}
+
+# How a Mark reward reads on a reward chip: {0} is the mark's name, {1} its sign.
+chip = Zeichen: {0} {1}
+
+# The notice when a player gets a mark: {0} is its name, {1} its sign.
+unlocked = Neues Zeichen: {0} {1}
+unlocked_hint = Ein Zeichen erscheint neben deinem Namen, über deinem Kopf und in Menüs. Wähle deins in den Einstellungen unter Titel.
+
+# The Marks screen on the owner menu (/zigadmin).
+form.title = Male
+form.desc = Wo die Zeichen neben dem Namen eines Spielers erscheinen, und für jedes Zeichen der Schalter, der Platz in der Liste und die Geheimhaltung.
+form.heading.where = Wo Male erscheinen
+form.nameplate = Über dem Kopf
+form.nameplate.hint = Zeige das Zeichen eines Spielers hinter seinem Namen über seinem Kopf. Jeder Spieler sieht dort dasselbe Zeichen.
+form.menus = In Menüs und Brettern
+form.menus.hint = Zeige das Zeichen eines Spielers hinter seinem Namen in Menüs, Bestenlisten, Gruppenlisten und im Almanach.
+form.chat = Im Chat
+form.chat.hint = Zeige das Zeichen eines Spielers hinter seinem Namen im Chat. Aus, bis du es einschaltest, wie bei Titeln im Chat.
+form.auto_show = Ein neues Zeichen sofort zeigen
+form.auto_show.hint = Ein Spieler, der kein Zeichen zeigt und nie gewählt hat, keines zu zeigen, zeigt das erste Zeichen, das er bekommt.
+form.note = Wähle unten ein Zeichen, um es zu ändern. Sein Aussehen bleibt in seiner Datei.
+form.enabled = Im Angebot
+form.enabled.hint = Aus blendet dieses Zeichen neben jedem Namen und in der Liste aus, ohne es jemandem wegzunehmen, der es hat.
+form.order = Platz in der Liste
+form.order.hint = Niedriger steht in der Titelliste weiter vorn. Zeichen mit derselben Zahl werden nach ID sortiert.
+form.hidden = Geheim, bis verdient
+form.hidden.hint = An hält dieses Zeichen aus der Zahl der erreichbaren Zeichen heraus, bis ein Spieler es hat.

@@ -1,0 +1,127 @@
+# The trainer page's own lines (com.ziggfreed.common.objectives.trainer) and the library's sample trainer.
+# The file name is the key PREFIX: an entry here resolves as ziggfreedcommon.trainer.<key>.
+
+page.title.none = Entrenador
+page.lead = Elige algo de la lista para ver qué hace y qué exige.
+page.empty = Ahora mismo no hay nada que aprender aquí.
+page.unavailable = Este entrenador no puede enseñarte ahora mismo.
+action.failed = Algo ha salido mal. Inténtalo de nuevo en un momento.
+none = Aquí no hay ningún entrenador.
+refused.far = Ve con el entrenador para hacer esto.
+
+part.learn = Aprender
+part.quests = Misiones
+part.services = Servicios
+
+learn.meta = {0}, nivel {1, number}
+learn.cost = {0, number} {0, plural, one {punto} other {puntos}}
+learn.block = Lo que se necesita
+learn.need.level = Alcanza el nivel {0, number} en {1}
+learn.need.free = Gratis de aprender
+learn.need.points = {0, number} {0, plural, one {punto} other {puntos}} de {1}
+learn.taken = Aprendido {0, number} de {1, number} veces
+learn.action = Aprender
+learn.confirm = Pulsa otra vez para pagar
+learn.done = Has aprendido {0}.
+learn.state.learn = Aprender
+learn.state.learned = Aprendido
+learn.state.level = Nivel {0, number}
+learn.state.locked = Bloqueado
+# Why a pick cannot be learned is the track module's line (ziggfreedcommon.track.lang, refused.*), as on the tree.
+
+quest.meta = Misión
+quest.action = Ver misión
+quest.hint = Acéptala, entrégala y recoge su recompensa en la lista de misiones de este entrenador.
+quest.refused = No se ha podido abrir la lista de misiones.
+quest.state.available = Disponible
+quest.state.active = Activa
+quest.state.collect = Recoger
+quest.state.done = Hecha
+quest.state.waiting = Más tarde
+quest.state.locked = Bloqueada
+
+# Every service's row reads this once it can be done.
+service.state.ready = Listo
+
+# The respec: {0} the track; in service.respec.meta {0} how many picks it would clear. What a respec did, and why one
+# was refused, is the track module's line (ziggfreedcommon.track.lang, respec.* and refused.*), as on the tree.
+service.respec.title = Reasignar {0}
+service.respec.meta = {0, number} {0, plural, one {elección} other {elecciones}} por rehacer
+service.respec.meta.none = Aún no hay nada que reiniciar
+service.respec.lead = Borra todas las elecciones que hiciste en {0} y devuelve todos los puntos que costaron. Lo que te enseñó un entrenador se queda.
+service.respec.price = Precio
+service.respec.free = Gratis
+service.respec.action = Reiniciar
+service.respec.confirm = Pulsa otra vez para reiniciar
+
+# A respec of one kind of pick on every track (a respec file whose Where names this trainer): its row's meta, {0} how
+# many picks it would clear; the page's line when the file has no description of its own; what it gives back.
+service.respec_kind.meta = {0, number} {0, plural, one {elección} other {elecciones}} por borrar
+service.respec_kind.lead = Borra todo lo que aprendiste de este tipo y devuelve lo que costó, menos la parte que se queda. Lo que te dieron se queda.
+service.respec_kind.back = Recuperas
+service.respec_kind.back.none = Nada que devolver
+
+# The next prestige of a track, shown once the climb has reached the level it needs: {0} the track. In
+# service.prestige.meta {0} is the prestige it starts; in service.prestige.done {1} is the prestige now; in
+# service.prestige.line.gain {0} is the percent more every gain on it pays and {1} the track.
+service.prestige.title = Prestigio {0}
+service.prestige.meta = El prestigio {0, number} está listo
+service.prestige.lead = Empieza {0} de nuevo y vuelve a subirla.
+service.prestige.block = Qué pasa
+service.prestige.line.best = Tu mejor nivel se queda, y también todo lo que abrió.
+service.prestige.line.keep = Tus elecciones se quedan como están.
+service.prestige.line.remember = Tus elecciones se apartan, y puedes volver a hacerlas según subes de nuevo.
+service.prestige.line.clear = Tus elecciones se borran, así que puedes elegir otra vez.
+service.prestige.line.taught = Lo que te enseñó un entrenador se queda.
+service.prestige.line.gain = A partir de entonces ganas un {0, number}% más en {1}.
+service.prestige.action = Prestigio
+service.prestige.confirm = Pulsa otra vez para hacer prestigio
+service.prestige.done = Has empezado {0} de nuevo. Este es el prestigio {1, number}.
+service.prestige.refused.none = {0} no tiene más prestigio para ti.
+
+# The picks a prestige put aside on a track, shown while any wait: {0} the track. In service.respend.meta {0} is how
+# many; in service.respend.done {0} is how many came back and {1} the track.
+service.respend.title = Tus elecciones en {0}
+service.respend.meta = {0, number} {0, plural, one {elección apartada} other {elecciones apartadas}}
+service.respend.lead = Tu último prestigio apartó estas elecciones. Vuelve a tomarlas en el orden en que las hiciste, hasta donde lleguen tus puntos.
+service.respend.block = Qué se recupera
+service.respend.action = Volver a tomarlos
+service.respend.confirm = Pulsa otra vez para tomarlos
+service.respend.done = {0, number} {0, plural, one {elección ha vuelto} other {elecciones han vuelto}} a {1}.
+service.respend.none = Ninguna de las elecciones apartadas en {0} puede volver todavía.
+
+# A track's suggested build, shown while there are points to spend on it and picks of it not taken yet: {0} the
+# track. In service.starter.meta {0} is how many picks are left of it; in service.starter.done {0} is how many were
+# taken and {1} the track.
+service.starter.title = Build sugerida para {0}
+service.starter.meta = {0, number} {0, plural, one {elección} other {elecciones}} por hacer
+service.starter.lead = Gasta tus puntos en {0} de la forma sugerida, en orden, hasta donde lleguen. Una reasignación te deja elegir las tuyas después.
+service.starter.block = La build
+service.starter.action = Gastar puntos
+service.starter.confirm = Pulsa otra vez para gastarlos
+service.starter.done = Has tomado {0, number} {0, plural, one {elección} other {elecciones}} de la build sugerida en {1}.
+service.starter.none = Todavía no se puede tomar nada de la build sugerida en {0}.
+
+# The stance screen a trainer opens, for a track whose picks join a stance held here. {0} is the track.
+service.stances.title = Posturas de {0}
+service.stances.meta = Elige qué posturas mantienes
+service.stances.lead = Algunas de tus elecciones en {0} cuentan solo mientras las mantienes en una postura. Abre la pantalla de posturas para elegir cuáles, y para soltar una.
+service.stances.action = Abrir posturas
+service.stances.refused = Ahora mismo no se puede mantener ninguna postura aquí.
+
+# The offers a trainer sells for a track, each one a shop offer tagged with the track. The offer's own name and line
+# come from the offer; these are the words around it.
+service.offers.untitled = Oferta
+service.offers.state.bought = Comprado
+service.offers.state.locked = Bloqueado
+service.offers.price = Precio
+service.offers.action = Comprar
+service.offers.confirm = Pulsa otra vez para comprar
+
+# A pick a list names more than once: {0} how many times.
+service.picks.ranks = {0, number} {0, plural, one {rango} other {rangos}}
+
+example.name = Entrenador de Muestra
+example.greet = Enseño lo que la senda de muestra tiene que ofrecer. Vuelve según subas, hay más que aprender cuanto más alto llegues.
+example.opt.train = Entrenar
+example.opt.farewell = Adiós.

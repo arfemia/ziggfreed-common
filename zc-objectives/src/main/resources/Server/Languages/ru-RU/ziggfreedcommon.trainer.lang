@@ -1,0 +1,127 @@
+# The trainer page's own lines (com.ziggfreed.common.objectives.trainer) and the library's sample trainer.
+# The file name is the key PREFIX: an entry here resolves as ziggfreedcommon.trainer.<key>.
+
+page.title.none = Учитель
+page.lead = Выберите что-нибудь в списке, чтобы увидеть, что оно делает и чего стоит.
+page.empty = Сейчас здесь нечему учиться.
+page.unavailable = Этот учитель сейчас не может вас учить.
+action.failed = Что-то пошло не так. Попробуйте через минуту.
+none = Здесь нет учителя.
+refused.far = Подойдите к учителю, чтобы сделать это.
+
+part.learn = Обучение
+part.quests = Квесты
+part.services = Услуги
+
+learn.meta = {0}, уровень {1, number}
+learn.cost = {0, number} {0, plural, one {очко} few {очка} many {очков} other {очка}}
+learn.block = Что для этого нужно
+learn.need.level = Достигните уровня {0, number} в «{1}»
+learn.need.free = Учится бесплатно
+learn.need.points = {0, number} {0, plural, one {очко} few {очка} many {очков} other {очка}} из «{1}»
+learn.taken = Изучено {0, number} из {1, number} раз
+learn.action = Изучить
+learn.confirm = Нажмите ещё раз, чтобы заплатить
+learn.done = Вы изучили {0}.
+learn.state.learn = Изучить
+learn.state.learned = Изучено
+learn.state.level = Уровень {0, number}
+learn.state.locked = Закрыто
+# Why a pick cannot be learned is the track module's line (ziggfreedcommon.track.lang, refused.*), as on the tree.
+
+quest.meta = Квест
+quest.action = Смотреть квест
+quest.hint = Берите квест, сдавайте его и забирайте награду в списке квестов этого учителя.
+quest.refused = Не удалось открыть список квестов.
+quest.state.available = Доступно
+quest.state.active = В процессе
+quest.state.collect = Забрать
+quest.state.done = Выполнено
+quest.state.waiting = Позже
+quest.state.locked = Закрыто
+
+# Every service's row reads this once it can be done.
+service.state.ready = Готово
+
+# The respec: {0} the track; in service.respec.meta {0} how many picks it would clear. What a respec did, and why one
+# was refused, is the track module's line (ziggfreedcommon.track.lang, respec.* and refused.*), as on the tree.
+service.respec.title = Сбросить: {0}
+service.respec.meta = Снова сделать {0, number} {0, plural, one {выбор} few {выбора} many {выборов} other {выбора}}
+service.respec.meta.none = Пока нечего сбрасывать
+service.respec.lead = Стирает все ваши выборы в «{0}» и возвращает все потраченные очки. То, чему вас научил учитель, остаётся.
+service.respec.price = Цена
+service.respec.free = Бесплатно
+service.respec.action = Сбросить
+service.respec.confirm = Нажмите ещё раз, чтобы сбросить
+
+# A respec of one kind of pick on every track (a respec file whose Where names this trainer): its row's meta, {0} how
+# many picks it would clear; the page's line when the file has no description of its own; what it gives back.
+service.respec_kind.meta = Стереть {0, number} {0, plural, one {выбор} few {выбора} many {выборов} other {выбора}}
+service.respec_kind.lead = Стирает всё, что вы изучили этого вида, и возвращает потраченное, за вычетом доли, которую оно оставляет себе. То, что вам дали, остаётся.
+service.respec_kind.back = Вы получите назад
+service.respec_kind.back.none = Нечего возвращать
+
+# The next prestige of a track, shown once the climb has reached the level it needs: {0} the track. In
+# service.prestige.meta {0} is the prestige it starts; in service.prestige.done {1} is the prestige now; in
+# service.prestige.line.gain {0} is the percent more every gain on it pays and {1} the track.
+service.prestige.title = Престиж: {0}
+service.prestige.meta = Престиж {0, number} готов
+service.prestige.lead = Начните «{0}» заново и поднимитесь снова.
+service.prestige.block = Что произойдёт
+service.prestige.line.best = Ваш лучший уровень остаётся, как и всё, что он открыл.
+service.prestige.line.keep = Ваши выборы остаются как есть.
+service.prestige.line.remember = Ваши выборы откладываются, и вы сможете сделать их снова, поднимаясь обратно.
+service.prestige.line.clear = Ваши выборы стираются, и вы можете выбрать заново.
+service.prestige.line.taught = То, чему вас научил учитель, остаётся.
+service.prestige.line.gain = С этого момента вы получаете на {0, number}% больше в «{1}».
+service.prestige.action = Престиж
+service.prestige.confirm = Нажмите ещё раз для престижа
+service.prestige.done = Вы начали «{0}» заново. Это престиж {1, number}.
+service.prestige.refused.none = Для вас у «{0}» не осталось престижа.
+
+# The picks a prestige put aside on a track, shown while any wait: {0} the track. In service.respend.meta {0} is how
+# many; in service.respend.done {0} is how many came back and {1} the track.
+service.respend.title = Ваши выборы в «{0}»
+service.respend.meta = {0, number} {0, plural, one {отложенный выбор} few {отложенных выбора} many {отложенных выборов} other {отложенного выбора}}
+service.respend.lead = Ваш прошлый престиж отложил эти выборы. Возьмите их снова в том порядке, в каком делали, пока хватает очков.
+service.respend.block = Что вернётся
+service.respend.action = Взять снова
+service.respend.confirm = Нажмите ещё раз, чтобы взять
+service.respend.done = Возвращено в «{1}»: {0, number} {0, plural, one {выбор} few {выбора} many {выборов} other {выбора}}.
+service.respend.none = Ни один из отложенных выборов в «{0}» пока не может вернуться.
+
+# A track's suggested build, shown while there are points to spend on it and picks of it not taken yet: {0} the
+# track. In service.starter.meta {0} is how many picks are left of it; in service.starter.done {0} is how many were
+# taken and {1} the track.
+service.starter.title = Предложенная сборка для «{0}»
+service.starter.meta = Осталось {0, number} {0, plural, one {выбор} few {выбора} many {выборов} other {выбора}}
+service.starter.lead = Потратьте очки на «{0}» по предложенной сборке, по порядку, пока хватает. Сброс позволит выбрать самому позже.
+service.starter.block = Сборка
+service.starter.action = Потратить очки
+service.starter.confirm = Нажмите ещё раз, чтобы потратить
+service.starter.done = Вы сделали {0, number} {0, plural, one {выбор} few {выбора} many {выборов} other {выбора}} предложенной сборки в «{1}».
+service.starter.none = Ничего из предложенной сборки в «{0}» пока нельзя взять.
+
+# The stance screen a trainer opens, for a track whose picks join a stance held here. {0} is the track.
+service.stances.title = Стойки для «{0}»
+service.stances.meta = Выберите, какие стойки вы держите
+service.stances.lead = Некоторые ваши выборы в «{0}» действуют, только пока вы держите их в стойке. Откройте экран стоек, чтобы выбрать какие и чтобы снова опустить одну.
+service.stances.action = Открыть стойки
+service.stances.refused = Сейчас здесь нельзя держать никакую стойку.
+
+# The offers a trainer sells for a track, each one a shop offer tagged with the track. The offer's own name and line
+# come from the offer; these are the words around it.
+service.offers.untitled = Предложение
+service.offers.state.bought = Куплено
+service.offers.state.locked = Закрыто
+service.offers.price = Цена
+service.offers.action = Купить
+service.offers.confirm = Нажмите ещё раз, чтобы купить
+
+# A pick a list names more than once: {0} how many times.
+service.picks.ranks = {0, number} {0, plural, one {ранг} few {ранга} many {рангов} other {ранга}}
+
+example.name = Учитель-образец
+example.greet = Я учу тому, что может дать трек-образец. Приходи снова, пока растёшь: чем выше, тем больше можно узнать.
+example.opt.train = Тренировка
+example.opt.farewell = Прощай.
