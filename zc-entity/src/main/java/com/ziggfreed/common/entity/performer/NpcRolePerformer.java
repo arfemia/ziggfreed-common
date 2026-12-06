@@ -26,7 +26,7 @@ import com.hypixel.hytale.server.core.modules.entity.tracker.NetworkId;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.NPCPlugin;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.role.Role;
 import com.hypixel.hytale.server.npc.util.InventoryHelper;
 import com.ziggfreed.common.cast.WorldEvictors;
@@ -34,7 +34,7 @@ import com.ziggfreed.common.entity.performer.PerformerLook.SkinSource;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
- * The Role-driven {@code NPCEntity} performer backend - the spike-proven mechanism promoted to a
+ * The Role-driven {@code NPCComponent} performer backend - the spike-proven mechanism promoted to a
  * real {@link StationPerformer}. It buys native {@code MotionControllerWalk} gait / step-up + the
  * engine's own A* pathing, at the cost of NPC ceremony the role asset suppresses (no nameplate, no
  * F-prompt, {@code Invulnerable}). Grounded on the merged {@code NpcPerformerSpike} recipes:
@@ -58,7 +58,7 @@ import com.ziggfreed.common.util.SafeLog;
  *   <li><b>setProp</b> - {@code InventoryHelper.useItem} into the NPC's own auto-provisioned hotbar
  *       (UNPROVEN render; best-effort).</li>
  *   <li><b>playClip</b> - {@code AnimationUtils.playAnimation} DIRECT (never
- *       {@code NPCEntity.playAnimation}, whose model-registered gate silently swallows custom emote
+ *       {@code NPCComponent.playAnimation}, whose model-registered gate silently swallows custom emote
  *       ids); UNPROVEN coexistence with the walk gait; best-effort.</li>
  * </ul>
  *
@@ -74,7 +74,7 @@ public final class NpcRolePerformer implements StationPerformer {
     @Nullable
     private Store<EntityStore> store;
     @Nullable
-    private NPCEntity npc;
+    private NPCComponent npc;
     @Nullable
     private Ref<EntityStore> npcRef;
     @Nullable
@@ -178,7 +178,7 @@ public final class NpcRolePerformer implements StationPerformer {
                     PerformerKind.NPC_ROLE, System.currentTimeMillis());
             boolean persist = look.persist();
 
-            TriConsumer<NPCEntity, Holder<EntityStore>, Store<EntityStore>> preAdd =
+            TriConsumer<NPCComponent, Holder<EntityStore>, Store<EntityStore>> preAdd =
                     (npcEntity, holder, st) -> {
                         attachIdentity(holder, identity);
                         if (!persist) {
@@ -188,7 +188,7 @@ public final class NpcRolePerformer implements StationPerformer {
 
             PlayerSkin skinForPost = skinClone;
             Vector3d leashSeed = new Vector3d(spawnPos);
-            TriConsumer<NPCEntity, Ref<EntityStore>, Store<EntityStore>> postSpawn =
+            TriConsumer<NPCComponent, Ref<EntityStore>, Store<EntityStore>> postSpawn =
                     (npcEntity, ref, st) -> {
                         if (skinForPost != null) {
                             st.putComponent(ref, PlayerSkinComponent.getComponentType(),
@@ -251,12 +251,12 @@ public final class NpcRolePerformer implements StationPerformer {
      * {@inheritDoc}
      *
      * <p>Reads/writes the NPC's {@code TransformComponent} through the passed {@code accessor}; the
-     * leash re-anchor is an {@code NPCEntity} method (no store touch).
+     * leash re-anchor is an {@code NPCComponent} method (no store touch).
      */
     @Override
     public void presentAt(@Nonnull ComponentAccessor<EntityStore> accessor, @Nonnull Vector3d pos, float yaw) {
         Ref<EntityStore> ref = npcRef;
-        NPCEntity n = npc;
+        NPCComponent n = npc;
         if (ref == null || !ref.isValid()) {
             return;
         }
@@ -287,7 +287,7 @@ public final class NpcRolePerformer implements StationPerformer {
     public void presentAt(@Nonnull ComponentAccessor<EntityStore> accessor, @Nonnull Vector3d pos, float yaw,
             float pitch, float roll) {
         Ref<EntityStore> ref = npcRef;
-        NPCEntity n = npc;
+        NPCComponent n = npc;
         if (ref == null || !ref.isValid()) {
             return;
         }
@@ -355,7 +355,7 @@ public final class NpcRolePerformer implements StationPerformer {
      * {@inheritDoc}
      *
      * <p>Reads/writes {@code ActiveAnimationComponent} and fires {@code AnimationUtils.playAnimation}
-     * (NEVER {@code NPCEntity.playAnimation}, the Emote-gate landmine) through the passed
+     * (NEVER {@code NPCComponent.playAnimation}, the Emote-gate landmine) through the passed
      * {@code accessor} - both surfaces take a {@link ComponentAccessor}.
      */
     @Override
@@ -371,7 +371,7 @@ public final class NpcRolePerformer implements StationPerformer {
                 accessor.putComponent(ref, ActiveAnimationComponent.getComponentType(), anim);
             }
             anim.setPlayingAnimation(clip.slot(), clip.clipId());
-            // Direct AnimationUtils, NEVER NPCEntity.playAnimation (the Emote-gate landmine).
+            // Direct AnimationUtils, NEVER NPCComponent.playAnimation (the Emote-gate landmine).
             AnimationUtils.playAnimation(ref, clip.slot(), clip.itemAnimationsId(), clip.clipId(),
                     clip.sendToSelf(), accessor);
         } catch (Throwable t) {
@@ -469,7 +469,7 @@ public final class NpcRolePerformer implements StationPerformer {
                 return state;
             }
             Ref<EntityStore> ref = npcRef;
-            NPCEntity n = npc;
+            NPCComponent n = npc;
             if (ref == null || !ref.isValid() || n == null) {
                 return finish(accessor, State.FAILED);
             }
@@ -521,7 +521,7 @@ public final class NpcRolePerformer implements StationPerformer {
             return terminal;
         }
 
-        private void tryBind(@Nonnull ComponentAccessor<EntityStore> accessor, @Nonnull Ref<EntityStore> ref, @Nonnull NPCEntity n) {
+        private void tryBind(@Nonnull ComponentAccessor<EntityStore> accessor, @Nonnull Ref<EntityStore> ref, @Nonnull NPCComponent n) {
             Role role = n.getRole();
             if (role == null) {
                 return;

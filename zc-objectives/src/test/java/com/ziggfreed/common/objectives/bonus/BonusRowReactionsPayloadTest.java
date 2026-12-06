@@ -17,6 +17,7 @@ import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType;
 import com.hypixel.hytale.server.core.event.events.ecs.BreakBlockEvent;
 import com.hypixel.hytale.server.core.inventory.ItemStack;
+import com.hypixel.hytale.server.core.universe.world.storage.ChunkGrid;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.loot.LootGrants;
 import com.ziggfreed.common.loot.LootRef;
@@ -45,7 +46,7 @@ class BonusRowReactionsPayloadTest {
     private static Moment breaking(String target) {
         Subject player = Subject.of(UUID.randomUUID(), "tester");
         BlockBreakPayload payload = new BlockBreakPayload(
-                new BreakBlockEvent((ItemStack) null, new Vector3i(0, 64, 0), (BlockType) null));
+                new BreakBlockEvent((ChunkGrid) null, (ItemStack) null, new Vector3i(0, 64, 0), (BlockType) null));
         return new Moment(ZigBlockBreakProducer.KIND, target, null, 1L, null, (Store<EntityStore>) null,
                 new Ref<EntityStore>((Store<EntityStore>) null), null, player, player, payload);
     }

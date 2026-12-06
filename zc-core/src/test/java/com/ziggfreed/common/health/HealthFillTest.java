@@ -11,7 +11,8 @@ import javax.annotation.Nonnull;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-import com.hypixel.hytale.protocol.EntityStatOp;
+import com.hypixel.hytale.protocol.EntityStatMaximizeUpdate;
+import com.hypixel.hytale.protocol.EntityStatPutModifierUpdate;
 import com.hypixel.hytale.protocol.EntityStatResetBehavior;
 import com.hypixel.hytale.protocol.EntityStatUpdate;
 import com.hypixel.hytale.server.core.modules.entitystats.EntityStatMap;
@@ -57,8 +58,10 @@ class HealthFillTest {
         return new StaticModifier(Modifier.ModifierTarget.MAX, StaticModifier.CalculationType.MULTIPLICATIVE, 2f);
     }
 
-    private static boolean carries(@Nonnull List<EntityStatUpdate> updates, @Nonnull EntityStatOp op) {
-        return updates.stream().anyMatch(update -> update.op == op);
+    /** Update 8 made an update's op its class ({@code EntityStatPutModifierUpdate}, ...), so an op is asked by kind. */
+    private static boolean carries(@Nonnull List<EntityStatUpdate> updates,
+            @Nonnull Class<? extends EntityStatUpdate> op) {
+        return updates.stream().anyMatch(op::isInstance);
     }
 
     @Test
@@ -73,9 +76,10 @@ class HealthFillTest {
             assertEquals(health.getMax(), health.get(), 1e-4f, "filled to the raised max");
             assertTrue(health.getMax() > 100f, "the modifier raised the max");
             List<EntityStatUpdate> shared = stats.otherUpdates.get(0);
-            assertTrue(carries(shared, EntityStatOp.PutModifier),
-                    "the viewers' queue still carries the PutModifier: " + shared.stream().map(u -> u.op).toList());
-            assertFalse(carries(shared, EntityStatOp.Maximize), "no Maximize rewrote it");
+            assertTrue(carries(shared, EntityStatPutModifierUpdate.class),
+                    "the viewers' queue still carries the PutModifier: "
+                            + shared.stream().map(u -> u.getClass().getSimpleName()).toList());
+            assertFalse(carries(shared, EntityStatMaximizeUpdate.class), "no Maximize rewrote it");
         }
     }
 }

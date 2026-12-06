@@ -5,7 +5,6 @@ import javax.annotation.Nonnull;
 import com.hypixel.hytale.event.EventPriority;
 import com.hypixel.hytale.server.core.event.events.player.PlayerDisconnectEvent;
 import com.hypixel.hytale.server.core.event.events.player.PlayerReadyEvent;
-import com.hypixel.hytale.server.core.modules.entity.tracker.EntityTrackerSystems.EntityViewer;
 import com.hypixel.hytale.server.core.plugin.PluginBase;
 import com.ziggfreed.common.cast.WorldEvictors;
 import com.ziggfreed.common.entity.flair.ZigFlairComponent;
@@ -223,8 +222,8 @@ public final class EntityBootstrap {
 
     /**
      * Register the two systems behind {@link OverheadIndicators}, the per-viewer picture over an
-     * entity's head: the visibility filter, inside the engine's own find-visible group so a marker
-     * is taken out of every other viewer's set before anything is sent, and the follow pass, one
+     * entity's head: the visibility filter, one of the engine's own {@code EntityVisibilityFilter}s so a
+     * marker is kept out of every other viewer's set before anything is sent, and the follow pass, one
      * query-less tick per world that repositions, expires and takes down markers on its cadence.
      * Plus the per-world eviction, so an unloading instance world drops its whole table.
      *
@@ -234,8 +233,7 @@ public final class EntityBootstrap {
      */
     public static void registerOverheadIndicators(@Nonnull PluginBase plugin) {
         try {
-            plugin.getEntityStoreRegistry().registerSystem(
-                    new OverheadVisibilityFilter(EntityViewer.getComponentType()));
+            plugin.getEntityStoreRegistry().registerSystem(new OverheadVisibilityFilter());
             plugin.getEntityStoreRegistry().registerSystem(new OverheadFollowSystem());
             WorldEvictors.registerEvictor(OverheadIndicators::onWorldRemoved);
         } catch (Throwable t) {

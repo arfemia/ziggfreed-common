@@ -97,6 +97,13 @@ public final class Areas {
     private static final String LOG = "[dungeon] ";
     private static final double NANOS_PER_MILLI = 1_000_000.0;
 
+    /**
+     * The lowest row a copy's world holds: the engine's legacy column floor, where its first section starts.
+     * Update 8 drops the matching section constant, so the wake's lowest section is read from this row.
+     */
+    // DEPRECATION-KEPT: Update 8 deprecates the column band for everything but legacy storage and column generators; a copy's world is one, and nothing else names its floor
+    private static final int FLOOR_Y = ChunkUtil.MIN_Y;
+
     private static final Areas SHARED = new Areas();
 
     /** Lower-cased prefab ids already reported as reaching below the world's floor, so each is said once. */
@@ -254,9 +261,9 @@ public final class Areas {
         long start = System.nanoTime();
         Bounds bounds = Bounds.of(buffer, origin);
         int lowest = bounds.minY();
-        if (lowest < ChunkUtil.MIN_Y && CUT_PREFABS.add(prefabId.toLowerCase(Locale.ROOT))) {
+        if (lowest < FLOOR_Y && CUT_PREFABS.add(prefabId.toLowerCase(Locale.ROOT))) {
             SafeLog.warn(LOG + "the prefab " + prefabId + " reaches down to row " + lowest + " once its anchor sits"
-                    + " at Y " + origin.y + ", so its rows below Y " + ChunkUtil.MIN_Y + " are not pasted:"
+                    + " at Y " + origin.y + ", so its rows below Y " + FLOOR_Y + " are not pasted:"
                     + " re-anchor it nearer its floor");
         }
         if (measure.reused) {
@@ -268,7 +275,7 @@ public final class Areas {
         int minZ = ChunkUtil.chunkCoordinate(bounds.minZ());
         int maxZ = ChunkUtil.chunkCoordinate(bounds.maxZ());
         // A section above the world's top answers no reference, and its wake is counted as one that could not be.
-        int minY = Math.max(ChunkUtil.MIN_SECTION, ChunkUtil.chunkCoordinate(bounds.minY()));
+        int minY = Math.max(ChunkUtil.chunkCoordinate(FLOOR_Y), ChunkUtil.chunkCoordinate(bounds.minY()));
         int maxY = ChunkUtil.chunkCoordinate(bounds.maxY());
         List<CompletableFuture<Void>> wakes = new ArrayList<>();
         AtomicInteger notWoken = new AtomicInteger();

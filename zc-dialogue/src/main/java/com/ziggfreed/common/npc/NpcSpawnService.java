@@ -18,7 +18,7 @@ import com.hypixel.hytale.server.core.modules.entity.component.TransformComponen
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.NPCPlugin;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.ziggfreed.common.util.SafeLog;
 import com.ziggfreed.common.world.Facing;
 import com.ziggfreed.common.world.TickingSections;
@@ -73,7 +73,7 @@ public final class NpcSpawnService {
      */
     public static boolean spawnRole(@Nonnull World world, @Nonnull Store<EntityStore> store, @Nonnull String role,
             @Nonnull Vector3dc position, float yaw,
-            @Nullable TriConsumer<NPCEntity, Ref<EntityStore>, Store<EntityStore>> postSpawn) {
+            @Nullable TriConsumer<NPCComponent, Ref<EntityStore>, Store<EntityStore>> postSpawn) {
         return spawnRole(world, store, role, position, yaw, null, postSpawn);
     }
 
@@ -93,8 +93,8 @@ public final class NpcSpawnService {
      */
     public static boolean spawnRole(@Nonnull World world, @Nonnull Store<EntityStore> store, @Nonnull String role,
             @Nonnull Vector3dc position, float yaw,
-            @Nullable TriConsumer<NPCEntity, Holder<EntityStore>, Store<EntityStore>> preAdd,
-            @Nullable TriConsumer<NPCEntity, Ref<EntityStore>, Store<EntityStore>> postSpawn) {
+            @Nullable TriConsumer<NPCComponent, Holder<EntityStore>, Store<EntityStore>> preAdd,
+            @Nullable TriConsumer<NPCComponent, Ref<EntityStore>, Store<EntityStore>> postSpawn) {
         if (role.isBlank()) {
             return false;
         }
