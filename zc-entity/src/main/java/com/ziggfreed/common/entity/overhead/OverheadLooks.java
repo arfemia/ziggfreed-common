@@ -101,15 +101,15 @@ final class OverheadLooks {
     private static Model cardModel(@Nonnull String texture, float scale) {
         ModelAsset asset = ModelAsset.getAssetMap().getAsset(CARD_ASSET_ID);
         if (asset == null) {
-            return new Model(null, scale, null, null, null, CARD_MODEL_PATH, texture, null, null,
-                    0f, 0f, 0f, 0f, null, null, null, null, null, null, null, Phobia.None, null);
+            return new Model(null, scale, null, null, null, null, CARD_MODEL_PATH, texture, null, null,
+                    0f, 0f, 0f, 0f, null, null, null, null, null, null, null, null, Phobia.None, null);
         }
         Model base = Model.createStaticScaledModel(asset, scale);
         return new Model(base.getModelAssetId(), base.getScale(), base.getRandomAttachmentIds(),
-                base.getAttachments(), base.getBoundingBox(), base.getModel(), texture, base.getGradientSet(),
-                base.getGradientId(), base.getEyeHeight(), base.getCrouchOffset(), base.getSittingOffset(),
-                base.getSleepingOffset(), base.getAnimationSetMap(), base.getCamera(), base.getLight(),
-                base.getParticles(), base.getTrails(), base.getPhysicsValues(), base.getDetailBoxes(),
-                base.getPhobia(), base.getPhobiaModelAssetId());
+                base.getConditionalAttachmentIds(), base.getAttachments(), base.getBoundingBox(), base.getModel(),
+                texture, base.getGradientSet(), base.getGradientId(), base.getEyeHeight(), base.getCrouchOffset(),
+                base.getSittingOffset(), base.getSleepingOffset(), base.getAnimationSetMap(), base.getCamera(),
+                base.getLight(), base.getParticles(), base.getTrails(), base.getBlockCollisionEffects(),
+                base.getPhysicsValues(), base.getDetailBoxes(), base.getPhobia(), base.getPhobiaModelAssetId());
     }
 }

@@ -29,7 +29,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.NPCPlugin;
 import com.hypixel.hytale.server.npc.blackboard.Blackboard;
 import com.hypixel.hytale.server.npc.blackboard.view.attitude.AttitudeView;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.role.support.MarkedEntitySupport;
 import com.ziggfreed.common.entity.Allies;
 import com.ziggfreed.common.entity.CreatureOwners;
@@ -492,7 +492,7 @@ public final class Nearby {
     public static boolean hostileToward(@Nonnull ComponentAccessor<EntityStore> accessor,
             @Nonnull Ref<EntityStore> creature, @Nonnull Ref<EntityStore> who) {
         try {
-            NPCEntity npc = accessor.getComponent(creature, NPCEntity.getComponentType());
+            NPCComponent npc = accessor.getComponent(creature, NPCComponent.getComponentType());
             AttitudeView view = npc == null ? null : attitudes(accessor);
             return view != null && view.getAttitude(creature, npc.getRoleIndex(), who, accessor) == Attitude.HOSTILE;
         } catch (Throwable t) {
@@ -509,7 +509,7 @@ public final class Nearby {
         if (attitudes == null) {
             return false;
         }
-        NPCEntity npc = accessor.getComponent(creature, NPCEntity.getComponentType());
+        NPCComponent npc = accessor.getComponent(creature, NPCComponent.getComponentType());
         if (npc == null) {
             return false;
         }

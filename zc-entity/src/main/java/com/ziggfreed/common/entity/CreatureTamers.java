@@ -22,7 +22,7 @@ import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.core.event.events.ecs.UseEntityEvent;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.ziggfreed.common.stats.condition.ZigFoeFamilyCondition;
 import com.ziggfreed.common.util.SafeLog;
 
@@ -121,7 +121,7 @@ public final class CreatureTamers {
             try {
                 Ref<EntityStore> target = event.getTargetEntity();
                 if (ZigTamerComponent.TYPE == null || target == null || !target.isValid()
-                        || commandBuffer.getComponent(target, NPCEntity.getComponentType()) == null
+                        || commandBuffer.getComponent(target, NPCComponent.getComponentType()) == null
                         || commandBuffer.getComponent(target, ZigTamerComponent.TYPE) != null) {
                     return;
                 }
@@ -145,7 +145,7 @@ public final class CreatureTamers {
         @Nonnull
         @Override
         public Query<EntityStore> getQuery() {
-            return NPCEntity.getComponentType();
+            return NPCComponent.getComponentType();
         }
 
         @Override

@@ -16,7 +16,7 @@ import com.hypixel.hytale.server.core.event.events.player.RemovedPlayerFromWorld
 import com.hypixel.hytale.server.core.modules.entity.damage.Damage;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.ziggfreed.common.entity.Allies;
 import com.ziggfreed.common.entity.CreatureOwners;
 import com.ziggfreed.common.util.SafeLog;
@@ -214,7 +214,7 @@ public final class RecentHostileDamage {
         try {
             Ref<EntityStore> attacker = attackerOf(damage, victim);
             return attacker != null && accessor.getComponent(attacker, PlayerRef.getComponentType()) == null
-                    && accessor.getComponent(attacker, NPCEntity.getComponentType()) != null;
+                    && accessor.getComponent(attacker, NPCComponent.getComponentType()) != null;
         } catch (Throwable t) {
             return false;
         }

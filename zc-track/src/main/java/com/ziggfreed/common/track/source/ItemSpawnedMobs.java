@@ -27,7 +27,7 @@ import com.hypixel.hytale.server.core.modules.interaction.interaction.config.Int
 import com.hypixel.hytale.server.core.modules.interaction.interaction.config.RootInteraction;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.interactions.SpawnNPCInteraction;
 import com.ziggfreed.common.util.SafeLog;
 
@@ -221,7 +221,7 @@ public final class ItemSpawnedMobs {
         @Nonnull
         @Override
         public Query<EntityStore> getQuery() {
-            return NPCEntity.getComponentType();
+            return NPCComponent.getComponentType();
         }
 
         @Override
@@ -246,7 +246,7 @@ public final class ItemSpawnedMobs {
                 }
                 mark(id.getUuid(), now);
                 if (arm.player() != null) {
-                    NPCEntity npc = store.getComponent(ref, NPCEntity.getComponentType());
+                    NPCComponent npc = store.getComponent(ref, NPCComponent.getComponentType());
                     String role = npc == null ? null : npc.getRoleName();
                     ZigCreatureReleasedEvent released = new ZigCreatureReleasedEvent(world, arm.player(),
                             id.getUuid(), role == null ? "" : role, arm.item(), new Vector3d(at.x, at.y, at.z));

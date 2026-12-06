@@ -1,8 +1,5 @@
 package com.ziggfreed.common.instance.dungeon.gen;
 
-import java.util.concurrent.CompletableFuture;
-import java.util.function.LongPredicate;
-
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
@@ -11,16 +8,14 @@ import com.hypixel.hytale.math.vector.Transform;
 import com.hypixel.hytale.server.core.universe.world.worldgen.GeneratedChunk;
 import com.hypixel.hytale.server.core.universe.world.worldgen.IWorldGen;
 import com.hypixel.hytale.server.core.universe.world.worldgen.WorldGenTimingsCollector;
+import com.hypixel.hytale.server.core.work.WorkItem;
 import com.ziggfreed.common.instance.dungeon.AreaLayout;
-
-import it.unimi.dsi.fastutil.longs.Long2FloatFunction;
 
 /**
  * One generated dungeon copy's world generator: an empty world (vanilla's void, the {@code Default} environment) in
- * which every chunk a registered run's rooms reach is painted with them as it generates ({@link RoomPainter}). The
- * engine asks for a chunk on whatever thread wants it (the world thread on a load miss), so every chunk goes through
- * the library's one generator route ({@link PrefabPaint#generate}), which hops to the painter threads before anything
- * is read and comes back to the world through the engine's own chunk load. The runs it reads are its copy's
+ * which every chunk a registered run's rooms reach is painted with them as it generates ({@link RoomPainter}). Every
+ * chunk goes through the library's one generator route ({@link PrefabPaint#generate}), a work item the engine runs on
+ * its own pool, and comes back to the world through the engine's own chunk load. The runs it reads are its copy's
  * ({@link ZigDungeonWorldGenProvider}).
  *
  * <p>A clean generated chunk may unload and generate again: the same run, seed and room list paint it the same way
@@ -53,8 +48,7 @@ final class ZigDungeonWorldGen implements IWorldGen {
 
     @Nonnull
     @Override
-    public CompletableFuture<GeneratedChunk> generate(int seed, long index, int cx, int cz,
-            @Nullable LongPredicate stillNeeded, @Nullable Long2FloatFunction priority) {
+    public WorkItem<GeneratedChunk> generate(int seed, long index, int cx, int cz) {
         return PrefabPaint.generate(index, cx, cz, environmentId, LABEL, this::paint);
     }
 

@@ -21,7 +21,7 @@ import com.hypixel.hytale.server.core.inventory.container.ItemContainer;
 import com.hypixel.hytale.server.core.inventory.transaction.SlotTransaction;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.role.support.StateSupport;
 import com.hypixel.hytale.server.npc.storage.AlarmStore;
 import com.hypixel.hytale.server.npc.util.Alarm;
@@ -275,7 +275,7 @@ final class AnimalCares {
     /** The creature's role id, or null for none. */
     @Nullable
     private static String roleOf(@Nonnull ComponentAccessor<EntityStore> accessor, @Nonnull Ref<EntityStore> ref) {
-        NPCEntity npc = accessor.getComponent(ref, NPCEntity.getComponentType());
+        NPCComponent npc = accessor.getComponent(ref, NPCComponent.getComponentType());
         return npc == null ? null : npc.getRoleName();
     }
 

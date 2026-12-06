@@ -22,7 +22,7 @@ import com.hypixel.hytale.server.core.modules.entity.damage.DeathComponent;
 import com.hypixel.hytale.server.core.modules.entity.damage.DeathSystems;
 import com.hypixel.hytale.server.core.modules.entity.damage.DeferredCorpseRemoval;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.role.Role;
 import com.hypixel.hytale.server.npc.systems.NPCDamageSystems;
 import com.ziggfreed.common.loot.drops.DropContext;
@@ -128,7 +128,7 @@ public final class DropCredit implements MomentListener {
     public static final class Stamp extends EntityTickingSystem<EntityStore> {
 
         @Nonnull private final Query<EntityStore> query =
-                Query.and(NPCEntity.getComponentType(), DeathComponent.getComponentType());
+                Query.and(NPCComponent.getComponentType(), DeathComponent.getComponentType());
 
         @Nonnull private final Set<Dependency<EntityStore>> dependencies = Set.of(
                 new SystemDependency<>(Order.AFTER, DeathSystems.TickCorpseRemoval.class),
@@ -159,7 +159,7 @@ public final class DropCredit implements MomentListener {
             }
             try {
                 DeathComponent death = archetypeChunk.getComponent(index, DeathComponent.getComponentType());
-                NPCEntity npc = archetypeChunk.getComponent(index, NPCEntity.getComponentType());
+                NPCComponent npc = archetypeChunk.getComponent(index, NPCComponent.getComponentType());
                 Role role = npc == null ? null : npc.getRole();
                 if (death == null || role == null || role.hasDroppedDeathItems() || role.getDropListId() == null
                         || death.getItemsLossMode() != DeathConfig.ItemsLossMode.ALL) {

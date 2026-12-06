@@ -20,7 +20,7 @@ import com.hypixel.hytale.server.core.modules.entity.damage.DeathComponent;
 import com.hypixel.hytale.server.core.modules.entity.damage.DeathSystems;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.ziggfreed.common.entity.CreatureOwners;
 import com.ziggfreed.common.util.SafeLog;
 
@@ -108,7 +108,7 @@ public final class HostileDamageSystems {
         @Nullable
         @Override
         public Query<EntityStore> getQuery() {
-            return NPCEntity.getComponentType();
+            return NPCComponent.getComponentType();
         }
 
         @Override

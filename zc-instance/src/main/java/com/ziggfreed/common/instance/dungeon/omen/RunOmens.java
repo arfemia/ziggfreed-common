@@ -29,7 +29,7 @@ import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.Universe;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.role.support.WorldSupport;
 import com.ziggfreed.common.factor.FactorContext;
 import com.ziggfreed.common.factor.FactorContributions;
@@ -319,7 +319,7 @@ public final class RunOmens {
                 return 0;
             }
             List<Ref<EntityStore>> standing = new ArrayList<>();
-            store.forEachChunk(Query.and(NPCEntity.getComponentType(), TransformComponent.getComponentType()),
+            store.forEachChunk(Query.and(NPCComponent.getComponentType(), TransformComponent.getComponentType()),
                     (chunk, commands) -> {
                         for (int i = 0; i < chunk.size(); i++) {
                             TransformComponent at = chunk.getComponent(i, TransformComponent.getComponentType());

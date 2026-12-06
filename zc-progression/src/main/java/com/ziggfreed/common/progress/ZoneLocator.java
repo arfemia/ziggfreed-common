@@ -5,7 +5,7 @@ import javax.annotation.Nullable;
 
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
-import com.hypixel.hytale.server.core.entity.entities.Player;
+import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.WorldMapTracker;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 
@@ -37,7 +37,8 @@ public final class ZoneLocator {
             if (!ref.isValid()) {
                 return null;
             }
-            Player player = store.getComponent(ref, Player.getComponentType());
+            // Update 8 keeps the tracker on the player's PlayerRef, no longer on the Player component.
+            PlayerRef player = store.getComponent(ref, PlayerRef.getComponentType());
             if (player == null) {
                 return null;
             }

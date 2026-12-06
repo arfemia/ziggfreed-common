@@ -35,7 +35,7 @@ import com.hypixel.hytale.server.core.modules.time.WorldTimeResource;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.ziggfreed.common.effect.control.CreatureLeads;
 import com.ziggfreed.common.entity.Allies;
 import com.ziggfreed.common.entity.CreatureOwners;
@@ -470,7 +470,7 @@ public final class Procs {
             }
             ComponentAccessor<EntityStore> accessor = commandBuffer != null ? commandBuffer : store;
             if (announced) {
-                NPCEntity npc = accessor.getComponent(animal, NPCEntity.getComponentType());
+                NPCComponent npc = accessor.getComponent(animal, NPCComponent.getComponentType());
                 String role = npc == null ? null : npc.getRoleName();
                 CARE_EVENTS.fire("animal care", ZigAnimalCareEvent.class,
                         () -> new ZigAnimalCareEvent(store, holder, animal, care, role));

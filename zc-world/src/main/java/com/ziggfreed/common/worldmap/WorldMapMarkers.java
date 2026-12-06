@@ -14,6 +14,8 @@ import com.hypixel.hytale.protocol.packets.worldmap.MapMarker;
 import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
+import com.hypixel.hytale.server.core.universe.PlayerRef;
+import com.hypixel.hytale.server.core.universe.Universe;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.WorldMapTracker;
 import com.hypixel.hytale.server.core.universe.world.worldmap.WorldMapManager;
@@ -101,8 +103,19 @@ public final class WorldMapMarkers {
      */
     @Nullable
     public static WaypointViewer viewerOf(@Nullable Player player) {
+        return player == null ? null : viewerOf(PlayerIdentityCache.uuidOf(player));
+    }
+
+    /**
+     * Where the player {@code viewerId} names stands, as the engine's own map tracker last read it, or
+     * null when it cannot tell. Update 8 keeps the tracker on the player's {@code PlayerRef}, found
+     * through the universe's own player map, so this too is safe on the map tracker thread.
+     */
+    @Nullable
+    public static WaypointViewer viewerOf(@Nullable UUID viewerId) {
         try {
-            WorldMapTracker tracker = player == null ? null : player.getWorldMapTracker();
+            PlayerRef ref = viewerId == null ? null : Universe.get().getPlayer(viewerId);
+            WorldMapTracker tracker = ref == null ? null : ref.getWorldMapTracker();
             TransformComponent transform = tracker == null ? null : tracker.getTransformComponent();
             Vector3d position = transform == null ? null : transform.getPosition();
             return position == null ? null : new WaypointViewer(position.x, position.z);

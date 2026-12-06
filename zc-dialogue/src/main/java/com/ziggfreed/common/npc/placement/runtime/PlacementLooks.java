@@ -18,7 +18,7 @@ import com.hypixel.hytale.component.system.RefSystem;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.NPCPlugin;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.role.Role;
 import com.hypixel.hytale.server.npc.systems.RoleChangeSystem;
 import com.ziggfreed.common.npc.placement.asset.NpcPlacementAsset;
@@ -77,7 +77,7 @@ public final class PlacementLooks {
         if (wanted == null) {
             return false;
         }
-        NPCEntity npc = store.getComponent(ref, NPCEntity.getComponentType());
+        NPCComponent npc = store.getComponent(ref, NPCComponent.getComponentType());
         Role role = npc == null ? null : npc.getRole();
         if (role == null || role.isRoleChangeRequested()) {
             return false;
@@ -126,7 +126,7 @@ public final class PlacementLooks {
         /** @param placedType the registered {@link PlacedNpcComponent} type */
         public OnLoad(@Nonnull ComponentType<EntityStore, PlacedNpcComponent> placedType) {
             this.placedType = placedType;
-            this.query = Query.and(placedType, NPCEntity.getComponentType());
+            this.query = Query.and(placedType, NPCComponent.getComponentType());
         }
 
         @Nonnull

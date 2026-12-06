@@ -5,7 +5,7 @@
   "Modify": {
     "NameTranslationKey": "ziggfreedcommon.hub.builder.name",
     "BurstChance": 0,
-    "BurstAlarmEnabled": false,
+    "BurstStartle": false,
     "IsMemory": false
   }
 }

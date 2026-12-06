@@ -107,7 +107,7 @@ final class SenseShapes {
                 for (Shape shape : shapes) {
                     byte flags = shape.wire() ? DebugFlags.NoSolid : DebugFlags.NoWireframe;
                     player.getPacketHandler().write(new DisplayDebug(DebugShape.Cube,
-                            Matrix4dUtil.asFloatData(shape.matrix()), color, time, flags, null, opacity));
+                            Matrix4dUtil.asFloatData(shape.matrix()), color, time, flags, null, opacity, null));
                 }
             } catch (Throwable t) {
                 SafeLog.fine("[senses] a drawn shape could not be sent: " + t.getMessage());

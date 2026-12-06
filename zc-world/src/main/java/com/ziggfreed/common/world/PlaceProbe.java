@@ -42,7 +42,9 @@ public final class PlaceProbe {
      */
     public static boolean refused(@Nonnull ComponentAccessor<EntityStore> entities, @Nonnull Ref<EntityStore> placer,
             @Nonnull Vector3i cell, @Nonnull RotationTuple rotation) {
-        PlaceBlockEvent probe = new PlaceBlockEvent(null, cell, rotation);
+        // Update 8 names the chunk grid a place lands in; a probe asks about the world's own grid.
+        PlaceBlockEvent probe = new PlaceBlockEvent(entities.getExternalData().getWorld().getChunkStore(), null, cell,
+                rotation);
         int[] depth = DEPTH.get();
         depth[0]++;
         try {

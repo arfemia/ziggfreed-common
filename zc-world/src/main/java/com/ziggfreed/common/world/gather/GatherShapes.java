@@ -735,7 +735,9 @@ public final class GatherShapes {
         try {
             InteractionType asked = use == InteractionType.Equipped ? InteractionType.Use : use;
             InteractionContext context = InteractionContext.forInteraction(manager, ref, asked, store);
-            UseBlockEvent.Pre event = new UseBlockEvent.Pre(asked, context, pos, type);
+            // Update 8 names the chunk grid the block sits in; a shape walks the world's own grid.
+            UseBlockEvent.Pre event = new UseBlockEvent.Pre(store.getExternalData().getWorld().getChunkStore(), asked,
+                    context, pos, type);
             store.invoke(ref, event);
             return !event.isCancelled();
         } catch (Throwable t) {

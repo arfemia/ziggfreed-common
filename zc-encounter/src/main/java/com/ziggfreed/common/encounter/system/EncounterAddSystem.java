@@ -12,7 +12,7 @@ import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.component.query.Query;
 import com.hypixel.hytale.component.system.RefChangeSystem;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.spawning.SpawnLineage;
 import com.ziggfreed.common.encounter.event.Encounters;
 import com.ziggfreed.common.encounter.run.EncounterRuns;
@@ -40,7 +40,7 @@ public final class EncounterAddSystem extends RefChangeSystem<EntityStore, Spawn
     @Nonnull
     @Override
     public Query<EntityStore> getQuery() {
-        return NPCEntity.getComponentType();
+        return NPCComponent.getComponentType();
     }
 
     @Override

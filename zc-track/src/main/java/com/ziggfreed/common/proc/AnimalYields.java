@@ -14,7 +14,7 @@ import com.hypixel.hytale.server.core.entity.ItemUtils;
 import com.hypixel.hytale.server.core.inventory.ItemStack;
 import com.hypixel.hytale.server.core.modules.item.ItemModule;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.util.InventoryHelper;
 import com.ziggfreed.common.cast.WorldTasks;
 import com.ziggfreed.common.entity.CreatureOwners;
@@ -172,7 +172,7 @@ public final class AnimalYields {
 
     @Nullable
     private static String roleOf(@Nonnull ComponentAccessor<EntityStore> accessor, @Nonnull Ref<EntityStore> animal) {
-        NPCEntity npc = accessor.getComponent(animal, NPCEntity.getComponentType());
+        NPCComponent npc = accessor.getComponent(animal, NPCComponent.getComponentType());
         return npc == null ? null : npc.getRoleName();
     }
 }

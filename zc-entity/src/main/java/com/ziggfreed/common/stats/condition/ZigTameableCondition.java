@@ -10,7 +10,7 @@ import com.hypixel.hytale.component.ComponentAccessor;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.server.core.modules.entity.condition.Condition;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.role.support.MarkedEntitySupport;
 import com.ziggfreed.common.entity.CreatureOwners;
 import com.ziggfreed.common.entity.CreatureTamers;
@@ -83,7 +83,7 @@ public final class ZigTameableCondition extends Condition {
             if (!ref.isValid()) {
                 return false;
             }
-            NPCEntity npc = accessor.getComponent(ref, NPCEntity.getComponentType());
+            NPCComponent npc = accessor.getComponent(ref, NPCComponent.getComponentType());
             if (npc == null || !RoleParameters.flag(npc.getRoleName(), TAMEABLE)) {
                 return false;
             }

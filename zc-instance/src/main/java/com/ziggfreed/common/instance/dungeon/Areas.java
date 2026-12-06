@@ -42,6 +42,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.core.universe.world.storage.GetChunkFlags;
 import com.hypixel.hytale.server.core.util.PrefabUtil;
 import com.hypixel.hytale.server.core.util.TargetUtil;
+import com.ziggfreed.common.instance.dungeon.gen.PrefabPaint;
 import com.ziggfreed.common.instance.world.CopyKey;
 import com.ziggfreed.common.util.SafeLog;
 import com.ziggfreed.common.world.TickingSections;
@@ -254,9 +255,9 @@ public final class Areas {
         long start = System.nanoTime();
         Bounds bounds = Bounds.of(buffer, origin);
         int lowest = bounds.minY();
-        if (lowest < ChunkUtil.MIN_Y && CUT_PREFABS.add(prefabId.toLowerCase(Locale.ROOT))) {
+        if (lowest < PrefabPaint.FLOOR_Y && CUT_PREFABS.add(prefabId.toLowerCase(Locale.ROOT))) {
             SafeLog.warn(LOG + "the prefab " + prefabId + " reaches down to row " + lowest + " once its anchor sits"
-                    + " at Y " + origin.y + ", so its rows below Y " + ChunkUtil.MIN_Y + " are not pasted:"
+                    + " at Y " + origin.y + ", so its rows below Y " + PrefabPaint.FLOOR_Y + " are not pasted:"
                     + " re-anchor it nearer its floor");
         }
         if (measure.reused) {
@@ -268,7 +269,8 @@ public final class Areas {
         int minZ = ChunkUtil.chunkCoordinate(bounds.minZ());
         int maxZ = ChunkUtil.chunkCoordinate(bounds.maxZ());
         // A section above the world's top answers no reference, and its wake is counted as one that could not be.
-        int minY = Math.max(ChunkUtil.MIN_SECTION, ChunkUtil.chunkCoordinate(bounds.minY()));
+        // Update 8 drops MIN_SECTION; a copy's world is a generator's, whose lowest section holds its floor row.
+        int minY = Math.max(ChunkUtil.chunkCoordinate(PrefabPaint.FLOOR_Y), ChunkUtil.chunkCoordinate(bounds.minY()));
         int maxY = ChunkUtil.chunkCoordinate(bounds.maxY());
         List<CompletableFuture<Void>> wakes = new ArrayList<>();
         AtomicInteger notWoken = new AtomicInteger();

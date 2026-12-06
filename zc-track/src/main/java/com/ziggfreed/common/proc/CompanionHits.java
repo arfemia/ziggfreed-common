@@ -24,7 +24,7 @@ import com.hypixel.hytale.server.core.modules.entity.damage.DamageSystems;
 import com.hypixel.hytale.server.core.modules.entity.damage.DeathComponent;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.ziggfreed.common.entity.CreatureOwners;
 import com.ziggfreed.common.stats.condition.ConditionalStats;
 import com.ziggfreed.common.stats.condition.Nearby;
@@ -74,7 +74,7 @@ final class CompanionHits {
                 Ref<EntityStore> striker = source.getRef();
                 Ref<EntityStore> victim = chunk.getReferenceTo(index);
                 if (striker == null || !striker.isValid() || Nearby.same(striker, victim)
-                        || commandBuffer.getComponent(striker, NPCEntity.getComponentType()) == null) {
+                        || commandBuffer.getComponent(striker, NPCComponent.getComponentType()) == null) {
                     return;
                 }
                 Ref<EntityStore> owner = CreatureOwners.ownerIn(commandBuffer, striker);
@@ -113,7 +113,7 @@ final class CompanionHits {
         @Nullable
         @Override
         public Query<EntityStore> getQuery() {
-            return NPCEntity.getComponentType();
+            return NPCComponent.getComponentType();
         }
 
         @Override

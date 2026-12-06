@@ -32,7 +32,7 @@ import com.hypixel.hytale.server.core.modules.entity.damage.DeathComponent;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.NPCPlugin;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.role.support.WorldSupport;
 import com.ziggfreed.common.effect.NativeEffectUtil;
 import com.ziggfreed.common.stats.StatCarriers;
@@ -76,7 +76,7 @@ public final class WarCrySystem extends EntityTickingSystem<EntityStore> {
     private static volatile long lastSweepMs;
 
     @Nonnull
-    private final Query<EntityStore> query = Query.and(NPCEntity.getComponentType(),
+    private final Query<EntityStore> query = Query.and(NPCComponent.getComponentType(),
             EffectControllerComponent.getComponentType(), TransformComponent.getComponentType());
 
     @Nonnull

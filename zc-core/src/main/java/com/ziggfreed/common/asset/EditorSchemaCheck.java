@@ -26,7 +26,8 @@ import com.hypixel.hytale.codec.schema.config.Schema;
  * <p>The shapes it names, each found the hard way:
  * <ul>
  *   <li>an array that declares no {@code items}: the editor reads the item schema of every array
- *       without asking whether there is one;</li>
+ *       without asking whether there is one. Update 8's tuple form, a non-empty {@code prefixItems}
+ *       (the engine's own range and vector codecs write it, and the editor reads it), declares them too;</li>
  *   <li>an {@code anyOf}, {@code oneOf} or {@code allOf} with no arms, or an {@code enum} with no
  *       values: a union or a dropdown with nothing to offer;</li>
  *   <li>a {@code $ref} that resolves nowhere in the set: a file the set does not hold, or a definition
@@ -140,7 +141,7 @@ public final class EditorSchemaCheck {
 
     private static void walk(@Nonnull String file, @Nonnull String path, @Nonnull BsonDocument schema,
             @Nonnull Map<String, Set<String>> definitions, @Nonnull List<Problem> problems) {
-        if (isArray(schema) && !schema.containsKey("items")) {
+        if (isArray(schema) && !schema.containsKey("items") && !declaresPrefixItems(schema)) {
             problems.add(new Problem(file, path, "an array declares no items"));
         }
         for (String union : new String[] {"anyOf", "oneOf", "allOf"}) {
@@ -171,7 +172,7 @@ public final class EditorSchemaCheck {
             @Nonnull Map<String, Set<String>> definitions, @Nonnull List<Problem> problems) {
         String keyword = path.substring(path.lastIndexOf('/') + 1);
         switch (keyword) {
-            case "items", "not", "if", "then", "else", "additionalProperties", "propertyNames" -> {
+            case "items", "prefixItems", "not", "if", "then", "else", "additionalProperties", "propertyNames" -> {
                 if (value.isDocument()) {
                     walk(file, path, value.asDocument(), definitions, problems);
                 } else if (value.isArray()) {
@@ -227,6 +228,12 @@ public final class EditorSchemaCheck {
             }
         }
         return false;
+    }
+
+    /** Whether {@code schema} declares its items in Update 8's tuple form: a non-empty {@code prefixItems}. */
+    private static boolean declaresPrefixItems(@Nonnull BsonDocument schema) {
+        BsonValue prefix = schema.get("prefixItems");
+        return prefix != null && prefix.isArray() && !prefix.asArray().isEmpty();
     }
 
     /** What is wrong with {@code ref} read from {@code file}, or null when it resolves inside the set. */

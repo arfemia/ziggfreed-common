@@ -23,7 +23,7 @@ import com.hypixel.hytale.server.core.modules.interaction.interaction.config.Int
 import com.hypixel.hytale.server.core.modules.interaction.interaction.config.RootInteraction;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.interactions.SpawnNPCInteraction;
 import com.ziggfreed.common.cast.WorldTasks;
 import com.ziggfreed.common.loot.reward.LootRewardKinds;
@@ -68,7 +68,7 @@ final class CatchItems {
         if (!on.isValid() || moment.accessor().getComponent(on, PlayerRef.getComponentType()) != null) {
             return;
         }
-        NPCEntity npc = moment.accessor().getComponent(on, NPCEntity.getComponentType());
+        NPCComponent npc = moment.accessor().getComponent(on, NPCComponent.getComponentType());
         String item = npc == null ? null : itemFor(npc.getRoleName());
         if (item == null) {
             return;

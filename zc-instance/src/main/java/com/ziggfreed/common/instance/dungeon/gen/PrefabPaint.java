@@ -1,7 +1,5 @@
 package com.ziggfreed.common.instance.dungeon.gen;
 
-import java.util.concurrent.CompletableFuture;
-
 import javax.annotation.Nonnull;
 
 import com.hypixel.hytale.component.Holder;
@@ -15,13 +13,14 @@ import com.hypixel.hytale.server.core.universe.world.worldgen.GeneratedBlockChun
 import com.hypixel.hytale.server.core.universe.world.worldgen.GeneratedChunk;
 import com.hypixel.hytale.server.core.universe.world.worldgen.GeneratedEntityChunk;
 import com.hypixel.hytale.server.core.util.FillerBlockUtil;
+import com.hypixel.hytale.server.core.work.WorkItem;
 import com.ziggfreed.common.instance.dungeon.layout.Box;
 import com.ziggfreed.common.instance.dungeon.layout.asset.PrefabPoolIndex;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
- * The library's one route for a world generator of its own: every chunk the engine asks for hops to the painter
- * threads ({@link DungeonPainters}), starts as vanilla's void (the {@code Default} environment, untinted), and comes
+ * The library's one route for a world generator of its own: every chunk the engine asks for is a work item the engine
+ * runs on its own work pool (Update 8), starts as vanilla's void (the {@code Default} environment, untinted), and comes
  * back through the engine's own chunk load once its pieces are written ({@link #paint}, vanilla's prefab write, the
  * way {@code ChunkGeneratorExecution.setBlock} writes one). The generated dungeon's {@code ZigDungeon} Type and the
  * hub's {@code ZigHub} Type both go through it, so a change in how the engine asks for a chunk (Update 8's cubic
@@ -29,13 +28,22 @@ import com.ziggfreed.common.util.SafeLog;
  */
 public final class PrefabPaint {
 
-    /** What a generator writes into one chunk of the void, on a painter thread. */
+    /**
+     * The lowest row a generated world holds: a world generator's chunk is the engine's legacy column (its section
+     * array's first section starts here), whatever the world's own grid allows elsewhere since Update 8. The one
+     * read of it for every generator, paste and wake in this module.
+     */
+    // DEPRECATION-KEPT: Update 8 deprecates the column band for everything but legacy storage and column generators; a GeneratedChunk is one (the engine's own users list names it), and nothing else names its floor
+    public static final int FLOOR_Y = ChunkUtil.MIN_Y;
+
+    /** What a generator writes into one chunk of the void, on one of the engine's work pool workers. */
     @FunctionalInterface
     public interface ChunkPaint {
 
         /**
-         * Write into {@code chunk}, whose first block is {@code (baseX, baseZ)}. {@code onCaller} is true when the
-         * painters were down and this runs on the asking thread. Nothing here may touch a store or a world.
+         * Write into {@code chunk}, whose first block is {@code (baseX, baseZ)}. {@code onCaller} is true when this
+         * runs on the asking thread (never since Update 8 runs every chunk on its pool). Nothing here may touch a
+         * store or a world.
          */
         void paint(@Nonnull GeneratedChunk chunk, int baseX, int baseZ, boolean onCaller);
     }
@@ -44,26 +52,27 @@ public final class PrefabPaint {
     }
 
     /**
-     * The chunk at {@code (cx, cz)}: void, then whatever {@code paint} writes, made on a painter thread. A paint that
-     * throws is warned about as {@code label} plus the chunk ({@code "[dungeon] a generated dungeon copy"}), and the
-     * chunk comes back empty, so a world never waits on it.
+     * The chunk at {@code (cx, cz)}: void, then whatever {@code paint} writes, as the engine's own work item (Update 8:
+     * the engine submits it to its work pool and runs it on a pool worker, never the asking thread, so the paint runs
+     * right there and needs no hop of its own). A paint that throws is warned about as {@code label} plus the chunk
+     * ({@code "[dungeon] a generated dungeon copy"}), and the chunk comes back empty, so a world never waits on it.
      */
     @Nonnull
-    public static CompletableFuture<GeneratedChunk> generate(long index, int cx, int cz, int environmentId,
+    public static WorkItem<GeneratedChunk> generate(long index, int cx, int cz, int environmentId,
             @Nonnull String label, @Nonnull ChunkPaint paint) {
-        CompletableFuture<GeneratedChunk> out = new CompletableFuture<>();
-        Thread asking = Thread.currentThread();
-        DungeonPainters.run(() -> {
-            try {
-                GeneratedChunk chunk = empty(index, cx, cz, environmentId);
-                paint.paint(chunk, cx << ChunkUtil.BITS, cz << ChunkUtil.BITS, Thread.currentThread() == asking);
-                out.complete(chunk);
-            } catch (Throwable t) {
-                SafeLog.warn(label + " could not paint the chunk " + cx + " " + cz, t);
-                out.complete(empty(index, cx, cz, environmentId));
+        return new WorkItem<>() {
+            @Override
+            protected GeneratedChunk run() {
+                try {
+                    GeneratedChunk chunk = empty(index, cx, cz, environmentId);
+                    paint.paint(chunk, cx << ChunkUtil.BITS, cz << ChunkUtil.BITS, false);
+                    return chunk;
+                } catch (Throwable t) {
+                    SafeLog.warn(label + " could not paint the chunk " + cx + " " + cz, t);
+                    return empty(index, cx, cz, environmentId);
+                }
             }
-        });
-        return out;
+        };
     }
 
     /** Paint every piece of {@code job} that reaches into the chunk starting at {@code (baseX, baseZ)}. */
@@ -82,7 +91,7 @@ public final class PrefabPaint {
         int minZ = Math.max(box.min().z(), baseZ);
         int maxZ = Math.min(box.max().z(), baseZ + ChunkUtil.SIZE - 1);
         Holder<ChunkStore>[] sections = chunk.getSections();
-        int minY = Math.max(box.min().y(), ChunkUtil.MIN_Y);
+        int minY = Math.max(box.min().y(), FLOOR_Y);
         int maxY = Math.min(box.max().y(), sections.length * ChunkUtil.SIZE - 1);
         if (minX > maxX || minZ > maxZ || minY > maxY) {
             return;

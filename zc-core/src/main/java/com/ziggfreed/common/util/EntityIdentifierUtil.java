@@ -15,7 +15,7 @@ import com.hypixel.hytale.server.core.modules.entity.component.DisplayNameCompon
 import com.hypixel.hytale.server.core.modules.entity.component.ModelComponent;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 
 /**
  * Shared utilities for identifying entities (mobs, players) from ECS
@@ -108,12 +108,12 @@ public final class EntityIdentifierUtil {
         return readDisplayName(store, ref);
     }
 
-    // ==================== Role identity (NPCEntity) ====================
+    // ==================== Role identity (NPCComponent) ====================
     /**
      * The NPC's ROLE NAME (e.g. {@code "Skeleton_Fighter"}), the restart-STABLE
      * identity string to key allow / deny / override / classification config
-     * on. Reads {@code NPCEntity.getRoleName()};
-     * {@code null} for a non-NPC (no {@link NPCEntity} component) or on any
+     * on. Reads {@code NPCComponent.getRoleName()};
+     * {@code null} for a non-NPC (no {@link NPCComponent} component) or on any
      * error. World-thread only.
      *
      * <p>
@@ -126,7 +126,7 @@ public final class EntityIdentifierUtil {
     public static String roleName(@Nonnull ComponentAccessor<EntityStore> accessor,
             @Nonnull Ref<EntityStore> ref) {
         try {
-            NPCEntity npc = accessor.getComponent(ref, NPCEntity.getComponentType());
+            NPCComponent npc = accessor.getComponent(ref, NPCComponent.getComponentType());
             return npc == null ? null : npc.getRoleName();
         } catch (Throwable t) {
             return null;
@@ -142,7 +142,7 @@ public final class EntityIdentifierUtil {
     @Nullable
     public static String roleName(@Nonnull Holder<EntityStore> holder) {
         try {
-            NPCEntity npc = holder.getComponent(NPCEntity.getComponentType());
+            NPCComponent npc = holder.getComponent(NPCComponent.getComponentType());
             return npc == null ? null : npc.getRoleName();
         } catch (Throwable t) {
             return null;
@@ -150,7 +150,7 @@ public final class EntityIdentifierUtil {
     }
 
     /**
-     * The NPC's ROLE INDEX ({@code NPCEntity.getRoleIndex()}), a
+     * The NPC's ROLE INDEX ({@code NPCComponent.getRoleIndex()}), a
      * restart-UNSTABLE integer for hot in-tick lookups ONLY - never persist it
      * or key stable config on it (use {@link #roleName}). {@code -1} for a
      * non-NPC or on any error. Takes an accessor on the same terms as
@@ -159,7 +159,7 @@ public final class EntityIdentifierUtil {
     public static int roleIndex(@Nonnull ComponentAccessor<EntityStore> accessor,
             @Nonnull Ref<EntityStore> ref) {
         try {
-            NPCEntity npc = accessor.getComponent(ref, NPCEntity.getComponentType());
+            NPCComponent npc = accessor.getComponent(ref, NPCComponent.getComponentType());
             return npc == null ? -1 : npc.getRoleIndex();
         } catch (Throwable t) {
             return -1;
@@ -172,7 +172,7 @@ public final class EntityIdentifierUtil {
      */
     public static int roleIndex(@Nonnull Holder<EntityStore> holder) {
         try {
-            NPCEntity npc = holder.getComponent(NPCEntity.getComponentType());
+            NPCComponent npc = holder.getComponent(NPCComponent.getComponentType());
             return npc == null ? -1 : npc.getRoleIndex();
         } catch (Throwable t) {
             return -1;

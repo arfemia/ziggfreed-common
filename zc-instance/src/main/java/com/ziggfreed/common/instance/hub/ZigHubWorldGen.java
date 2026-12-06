@@ -1,8 +1,5 @@
 package com.ziggfreed.common.instance.hub;
 
-import java.util.concurrent.CompletableFuture;
-import java.util.function.LongPredicate;
-
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
@@ -11,10 +8,9 @@ import com.hypixel.hytale.math.vector.Transform;
 import com.hypixel.hytale.server.core.universe.world.worldgen.GeneratedChunk;
 import com.hypixel.hytale.server.core.universe.world.worldgen.IWorldGen;
 import com.hypixel.hytale.server.core.universe.world.worldgen.WorldGenTimingsCollector;
+import com.hypixel.hytale.server.core.work.WorkItem;
 import com.ziggfreed.common.instance.dungeon.gen.PrefabPaint;
 import com.ziggfreed.common.instance.dungeon.layout.Box;
-
-import it.unimi.dsi.fastutil.longs.Long2FloatFunction;
 
 /**
  * One hub copy's world generator: vanilla's void, the {@code Default} environment, with the hub's ground written into
@@ -51,8 +47,7 @@ final class ZigHubWorldGen implements IWorldGen {
 
     @Nonnull
     @Override
-    public CompletableFuture<GeneratedChunk> generate(int seed, long index, int cx, int cz,
-            @Nullable LongPredicate stillNeeded, @Nullable Long2FloatFunction priority) {
+    public WorkItem<GeneratedChunk> generate(int seed, long index, int cx, int cz) {
         return PrefabPaint.generate(index, cx, cz, environmentId, LABEL, this::paint);
     }
 

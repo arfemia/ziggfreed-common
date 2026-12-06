@@ -38,7 +38,7 @@ import com.hypixel.hytale.server.core.modules.entity.item.ItemComponent;
 import com.hypixel.hytale.server.core.universe.world.SoundUtil;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.ziggfreed.common.cast.ModelParticleService;
 import com.ziggfreed.common.effect.ground.GroundZones;
 import com.ziggfreed.common.factor.FactorContext;
@@ -573,7 +573,7 @@ final class Senses {
         if (group.ofItem()) {
             List<Ref<EntityStore>> kind = new ArrayList<>();
             for (Ref<EntityStore> creature : near) {
-                NPCEntity npc = accessor.getComponent(creature, NPCEntity.getComponentType());
+                NPCComponent npc = accessor.getComponent(creature, NPCComponent.getComponentType());
                 if (npc != null && role != null && role.equalsIgnoreCase(npc.getRoleName())) {
                     kind.add(creature);
                 }

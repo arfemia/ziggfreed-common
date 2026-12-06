@@ -22,6 +22,7 @@ import com.hypixel.hytale.server.core.modules.interaction.interaction.config.cli
 import com.hypixel.hytale.server.core.universe.world.SetBlockSettings;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.chunk.section.BlockSection;
+import com.hypixel.hytale.server.core.universe.world.storage.ChunkGrid;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.util.SafeLog;
@@ -63,14 +64,21 @@ public class ZigBreakBlockInteraction extends BreakBlockInteraction {
         return Holder.CODEC;
     }
 
+    /**
+     * Update 8 hands the step the chunk grid holding the block, its position local to that grid. A shape answers only
+     * on the world's own grid, where every library read (the shapes, the placed-block ledger, {@link BlockAsk}) keys
+     * on world positions; a block on a moving grid takes the game's own step.
+     */
     @Override
     protected void interactWithBlock(@Nonnull World world, @Nonnull CommandBuffer<EntityStore> commandBuffer,
             @Nonnull InteractionType type, @Nonnull InteractionContext context, @Nullable ItemStack heldItemStack,
-            @Nonnull Vector3i targetBlock, @Nonnull CooldownHandler cooldownHandler) {
-        if (!harvest && !softOnly && brokeAs(world, commandBuffer, context, heldItemStack, targetBlock)) {
+            @Nonnull ChunkGrid chunkGrid, @Nonnull Vector3i targetBlock, @Nonnull CooldownHandler cooldownHandler) {
+        if (!harvest && !softOnly && chunkGrid.isMainChunkGrid()
+                && brokeAs(world, commandBuffer, context, heldItemStack, targetBlock)) {
             return;
         }
-        super.interactWithBlock(world, commandBuffer, type, context, heldItemStack, targetBlock, cooldownHandler);
+        super.interactWithBlock(world, commandBuffer, type, context, heldItemStack, chunkGrid, targetBlock,
+                cooldownHandler);
     }
 
     /**

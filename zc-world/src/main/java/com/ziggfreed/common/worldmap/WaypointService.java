@@ -148,7 +148,7 @@ public final class WaypointService {
                 world.setCompassUpdating(true);
             }
             return WorldMapMarkers.registerProvider(world, providerKey, ignoreViewDistance,
-                    (w, player, viewerId) -> markersFor(w.getName(), viewerId, WorldMapMarkers.viewerOf(player)));
+                    (w, player, viewerId) -> markersFor(w.getName(), viewerId, WorldMapMarkers.viewerOf(viewerId)));
         } catch (Throwable t) {
             SafeLog.warn("[waypoint] provider '" + providerKey + "' could not be registered for world '"
                     + world.getName() + "': " + t.getMessage());

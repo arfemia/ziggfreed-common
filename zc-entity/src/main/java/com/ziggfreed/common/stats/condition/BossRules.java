@@ -9,7 +9,7 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.server.core.entity.effect.ActiveEntityEffect;
 import com.hypixel.hytale.server.core.entity.effect.EffectControllerComponent;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.ziggfreed.common.damage.onhit.ShrugWords;
 import com.ziggfreed.common.match.MatchSets;
 
@@ -355,7 +355,7 @@ public final class BossRules {
         if (!foe.isValid()) {
             return -1;
         }
-        NPCEntity npc = accessor.getComponent(foe, NPCEntity.getComponentType());
+        NPCComponent npc = accessor.getComponent(foe, NPCComponent.getComponentType());
         return npc == null ? -1 : npc.getNPCTypeIndex();
     }
 }

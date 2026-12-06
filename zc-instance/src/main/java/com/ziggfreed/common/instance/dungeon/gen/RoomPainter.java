@@ -105,7 +105,7 @@ final class RoomPainter {
         int topY = sections.length * ChunkUtil.SIZE - 1;
         for (PaintPiece piece : job.pieces()) {
             Box box = piece.box();
-            Clip clip = new Clip(Math.max(box.min().x(), baseX), Math.max(box.min().y(), ChunkUtil.MIN_Y),
+            Clip clip = new Clip(Math.max(box.min().x(), baseX), Math.max(box.min().y(), PrefabPaint.FLOOR_Y),
                     Math.max(box.min().z(), baseZ), Math.min(box.max().x(), baseX + ChunkUtil.SIZE - 1),
                     Math.min(box.max().y(), topY), Math.min(box.max().z(), baseZ + ChunkUtil.SIZE - 1));
             if (clip.empty()) {

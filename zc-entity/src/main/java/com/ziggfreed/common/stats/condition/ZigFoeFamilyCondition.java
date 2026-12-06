@@ -19,7 +19,7 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.modules.entity.condition.Condition;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.ziggfreed.common.asset.EditorSchema;
 import com.ziggfreed.common.i18n.LangCatalog;
 import com.ziggfreed.common.i18n.Msg;
@@ -81,7 +81,7 @@ public final class ZigFoeFamilyCondition extends Condition implements ActWords.D
             return false;
         }
         try {
-            NPCEntity npc = componentAccessor.getComponent(ref, NPCEntity.getComponentType());
+            NPCComponent npc = componentAccessor.getComponent(ref, NPCComponent.getComponentType());
             if (npc == null) {
                 return false;
             }
@@ -105,7 +105,7 @@ public final class ZigFoeFamilyCondition extends Condition implements ActWords.D
     public static boolean inGroup(@Nonnull ComponentAccessor<EntityStore> accessor, @Nonnull Ref<EntityStore> ref,
             @Nonnull String groupId) {
         try {
-            NPCEntity npc = accessor.getComponent(ref, NPCEntity.getComponentType());
+            NPCComponent npc = accessor.getComponent(ref, NPCComponent.getComponentType());
             return npc != null && inSet(NPCGroup.getAssetMap().getIndex(groupId), npc.getNPCTypeIndex());
         } catch (Throwable t) {
             return false;

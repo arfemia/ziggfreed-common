@@ -22,7 +22,7 @@ import com.hypixel.hytale.server.core.modules.entity.damage.DeathComponent;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.blackboard.Blackboard;
 import com.hypixel.hytale.server.npc.blackboard.view.attitude.AttitudeView;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.role.support.MarkedEntitySupport;
 import com.ziggfreed.common.stats.condition.BossRules;
 import com.ziggfreed.common.stats.condition.ControlKind;
@@ -105,7 +105,7 @@ public final class AggroSweepSystem extends TickingSystem<EntityStore> {
         if (live.isEmpty() && !windows.hasPins() && !windows.hasIgnores()) {
             return;
         }
-        ComponentType<EntityStore, NPCEntity> npcType = NPCEntity.getComponentType();
+        ComponentType<EntityStore, NPCComponent> npcType = NPCComponent.getComponentType();
         if (npcType == null) {
             return;
         }
@@ -129,7 +129,7 @@ public final class AggroSweepSystem extends TickingSystem<EntityStore> {
 
     private static void visit(@Nonnull ArchetypeChunk<EntityStore> chunk, int index, @Nonnull Store<EntityStore> store,
             @Nonnull AggroWindows windows, @Nonnull List<AggroWindow> live, @Nonnull Parts parts,
-            @Nonnull ComponentType<EntityStore, NPCEntity> npcType) {
+            @Nonnull ComponentType<EntityStore, NPCComponent> npcType) {
         Ref<EntityStore> creature = chunk.getReferenceTo(index);
         AggroWindows.Pin pin = windows.pinOn(creature);
         if (pin != null && BossRules.shrugs(store, creature, pin.kind(), pin.taunter())) {
@@ -153,7 +153,7 @@ public final class AggroSweepSystem extends TickingSystem<EntityStore> {
         }
         if (pin != null) {
             try {
-                NPCEntity npc = chunk.getComponent(index, npcType);
+                NPCComponent npc = chunk.getComponent(index, npcType);
                 boolean took = takesTaunt(store, windows, parts, creature, npc, pin.taunter());
                 pin.taken(took);
                 if (took) {
@@ -180,7 +180,7 @@ public final class AggroSweepSystem extends TickingSystem<EntityStore> {
                         BossRules.shrugged(store, creature, ControlKind.TAUNT, window.source());
                         continue;
                     }
-                    NPCEntity npc = chunk.getComponent(index, npcType);
+                    NPCComponent npc = chunk.getComponent(index, npcType);
                     if (takesTaunt(store, windows, parts, creature, npc, window.source())) {
                         pointAt(chunk, index, parts, window.source());
                         window.reached(creature);
@@ -201,7 +201,7 @@ public final class AggroSweepSystem extends TickingSystem<EntityStore> {
      * with no attitude view to ask, every creature takes it.
      */
     private static boolean takesTaunt(@Nonnull Store<EntityStore> store, @Nonnull AggroWindows windows,
-            @Nonnull Parts parts, @Nonnull Ref<EntityStore> creature, @Nullable NPCEntity npc,
+            @Nonnull Parts parts, @Nonnull Ref<EntityStore> creature, @Nullable NPCComponent npc,
             @Nonnull Ref<EntityStore> taunter) {
         if (parts.attitudes == null) {
             return true;

@@ -23,7 +23,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.NPCPlugin;
 import com.hypixel.hytale.server.npc.asset.builder.Builder;
 import com.hypixel.hytale.server.npc.asset.builder.BuilderManager;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.role.Role;
 import com.hypixel.hytale.server.npc.role.builders.BuilderRoleVariant;
 import com.hypixel.hytale.server.npc.role.support.WorldSupport;
@@ -510,7 +510,7 @@ public final class NpcIdentities {
     @Nullable
     private static String roleNameOf(@Nonnull Store<EntityStore> store, @Nonnull Ref<EntityStore> npcRef) {
         try {
-            NPCEntity npc = store.getComponent(npcRef, NPCEntity.getComponentType());
+            NPCComponent npc = store.getComponent(npcRef, NPCComponent.getComponentType());
             return npc == null ? null : trimToNull(npc.getRoleName());
         } catch (Throwable t) {
             SafeLog.fine("[identity] could not read the NPC role: " + t.getMessage());

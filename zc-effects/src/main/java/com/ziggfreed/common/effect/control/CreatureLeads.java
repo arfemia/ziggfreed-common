@@ -27,7 +27,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.entity.CombatState;
 import com.ziggfreed.common.entity.CreatureOwners;
 import com.ziggfreed.common.stats.condition.HitTargets;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.role.support.MarkedEntitySupport;
 import com.ziggfreed.common.stats.condition.Nearby;
 import com.ziggfreed.common.util.SafeLog;
@@ -35,7 +35,7 @@ import com.ziggfreed.common.util.SafeLog;
 /**
  * Orders to creatures: come to the one who calls, follow them a while, go back home, take a new home, stop fleeing,
  * and have the creatures near them forget them. The engine has no move-to for a creature, so every order works through
- * the creature's own leash point ({@code NPCEntity.setLeashPoint}, the spot its role's wander and leash motions steer
+ * the creature's own leash point ({@code NPCComponent.setLeashPoint}, the spot its role's wander and leash motions steer
  * by, saved with it: a creature wanders back toward it), its target slot ({@code MarkedEntitySupport}, cleared so a
  * fleeing or charging one lets go), and {@link AggroControl#drop} for the creatures near it. One shape for every door
  * ({@link Order}): the {@code ZigLead} interaction Type and a proc's {@code Lead} action both hand an order here, and
@@ -201,7 +201,7 @@ public final class CreatureLeads {
             boolean safe = CombatState.keepsCreaturesSafe(accessor);
             int max = Math.max(0, Math.min(MAX_CAP, reach.max()));
             if (reach.target() && target != null && target.isValid() && !Nearby.same(target, holder)
-                    && accessor.getComponent(target, NPCEntity.getComponentType()) != null
+                    && accessor.getComponent(target, NPCComponent.getComponentType()) != null
                     && (!safe || CreatureOwners.ownedBy(accessor, target, holder))) {
                 out.add(target);
             }
@@ -258,8 +258,8 @@ public final class CreatureLeads {
         int took = 0;
         for (Ref<EntityStore> creature : creatures) {
             try {
-                NPCEntity npc = creature == null || !creature.isValid() ? null
-                        : accessor.getComponent(creature, NPCEntity.getComponentType());
+                NPCComponent npc = creature == null || !creature.isValid() ? null
+                        : accessor.getComponent(creature, NPCComponent.getComponentType());
                 if (npc == null) {
                     continue;
                 }
@@ -329,8 +329,8 @@ public final class CreatureLeads {
             }
             for (Ref<EntityStore> creature : oldest.creatures) {
                 try {
-                    NPCEntity npc = creature.isValid() && creature.getStore() == holder.getStore()
-                            ? accessor.getComponent(creature, NPCEntity.getComponentType()) : null;
+                    NPCComponent npc = creature.isValid() && creature.getStore() == holder.getStore()
+                            ? accessor.getComponent(creature, NPCComponent.getComponentType()) : null;
                     if (npc == null) {
                         continue;
                     }
@@ -382,7 +382,7 @@ public final class CreatureLeads {
     }
 
     /** Note where the creature was leashed before an order moved it, once. */
-    private static void remember(@Nullable Lead lead, @Nonnull NPCEntity npc) {
+    private static void remember(@Nullable Lead lead, @Nonnull NPCComponent npc) {
         if (lead != null && lead.before == null) {
             Vector3d point = npc.getLeashPoint();
             lead.before = point == null ? null : new Vector3d(point);
@@ -409,8 +409,8 @@ public final class CreatureLeads {
         while (it.hasNext()) {
             Lead lead = it.next();
             try {
-                NPCEntity npc = lead.creature.isValid() && lead.creature.getStore() == holder.getStore()
-                        ? accessor.getComponent(lead.creature, NPCEntity.getComponentType()) : null;
+                NPCComponent npc = lead.creature.isValid() && lead.creature.getStore() == holder.getStore()
+                        ? accessor.getComponent(lead.creature, NPCComponent.getComponentType()) : null;
                 if (npc == null) {
                     it.remove();
                     continue;
