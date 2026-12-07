@@ -33,7 +33,7 @@ The shared library behind Ziggfreed's Hytale mods. It runs their menus, quests, 
 
 Drop the CommonLib jar into your server's `Mods/` folder, next to the mod that needs it. If a mod asks for a minimum version, use that one or newer. Hytale loads CommonLib first, so there is no load order to manage.
 
-This version needs a Hytale Update 8 (0.8.x) server and won't load on Update 7. The mods you run on it need their versions for CommonLib 3: MMO Skill Tree 2.0 needs CommonLib 3.0.0, and MMO Skill Tree 1.7.4 stays on CommonLib 2.5.
+This version needs a Hytale Update 8 (0.8.x) server and won't load on Update 7. The mods you run on it need their versions for CommonLib 3: MMO Skill Tree 2.0 needs CommonLib 3.0.0, and MMO Skill Tree 1.7.5 stays on CommonLib 2.5.4.
 
 ## For server owners
 
@@ -50,7 +50,7 @@ This version needs a Hytale Update 8 (0.8.x) server and won't load on Update 7. 
 
 CommonLib depends on the Hytale server and nothing else. Add it as a `compileOnly` dependency and list `Ziggfreed:ZiggfreedCommon` in your manifest's dependencies so it loads first. Quests, achievements, conversations, shops, boards, placed characters, calendar events, reputations, gear sets, loot, reward chests, boss fights and dungeons are plain JSON in your asset pack, with no Java needed, and the Asset Editor knows every one of them.
 
-It also gives you tracks, a level on its own curve with picks up to whole talent trees and resets; boosts on those tracks under one cap; trainers who teach a track's picks; crowd control any mod can call, which Kweebec Nightmare's Moonbloom uses; and an owner screen for your own settings from one data file. PvP pieces for a PvP pack to build on, a ledger that credits kills and assists and the PvP Rules screen, are in too. [TO CONFIRM] Start with the [CommonLib docs](https://mmo-skill-tree-docs.ziggfreed.com/docs/ziggfreedcommon/).
+It also gives you tracks, a level on its own curve with picks up to whole talent trees and resets; boosts on those tracks under one cap; trainers who teach a track's picks; crowd control any mod can call, which Kweebec Nightmare's Moonbloom uses; and an owner screen for your own settings from one data file. PvP pieces for a PvP pack to build on, a ledger that credits kills and assists and the PvP Rules screen, are in too. Start with the [CommonLib docs](https://mmo-skill-tree-docs.ziggfreed.com/docs/ziggfreedcommon/).
 
 ---
 
