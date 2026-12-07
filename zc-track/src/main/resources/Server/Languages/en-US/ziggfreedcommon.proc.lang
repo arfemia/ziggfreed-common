@@ -155,3 +155,6 @@ form.sense.draw.as.shape = Shapes
 form.sense.draw.as.particles = Particles
 form.sense.draw.step = Particle gap (blocks)
 form.sense.draw.step.hint = When drawn as particles: how far apart the particles along a line sit. A draw never lays more than 96.
+
+# What a player reads when feeding, shearing or milking a tamed animal nobody owned made it theirs (claim by care).
+care.claimed = This animal is yours now.

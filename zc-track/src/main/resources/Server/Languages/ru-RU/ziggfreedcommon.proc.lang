@@ -155,3 +155,6 @@ form.sense.draw.as.shape = Фигуры
 form.sense.draw.as.particles = Частицы
 form.sense.draw.step = Шаг частиц (блоки)
 form.sense.draw.step.hint = При отрисовке частицами: на каком расстоянии друг от друга стоят частицы вдоль линии. Отрисовка никогда не кладёт больше 96.
+
+# What a player reads when feeding, shearing or milking a tamed animal nobody owned made it theirs (claim by care).
+care.claimed = Теперь это животное ваше.

@@ -34,7 +34,9 @@ import com.ziggfreed.common.util.SafeLog;
  * its new role. So {@link Uses} notes each player's use of a creature (the engine's {@code UseEntityEvent}, kept
  * {@value #USE_WINDOW_MILLIS} ms, in memory), and {@link Tamed} stamps {@link ZigTamerComponent} with that player on a
  * creature put back in a tamed role with no tamer yet whom a player used within that time. A creature loaded from a
- * save keeps the tamer it was saved with; one tamed before the library ran, or with no use seen, has none.
+ * save keeps the tamer it was saved with; one tamed before the library ran, or with no use seen, has none, until a
+ * player's care claims it (zc-track's {@code CareClaims}: the first feed, harvest or breeding of such an animal by a
+ * player who may build where it stands writes that player here through {@link #record}, the one write taming makes).
  */
 public final class CreatureTamers {
 
@@ -73,6 +75,39 @@ public final class CreatureTamers {
     public static boolean inTamedRole(@Nonnull ComponentAccessor<EntityStore> accessor,
             @Nonnull Ref<EntityStore> creature) {
         return ZigFoeFamilyCondition.inGroup(accessor, creature, TAMED_GROUP);
+    }
+
+    /**
+     * Does {@code creature} carry a tamer record at all, readable or not? A record that cannot be read is still one, so
+     * nothing writes over it. True when it cannot be told (no type registered, a read that throws), so a caller about to
+     * write stays its hand. World thread; never throws.
+     */
+    public static boolean hasRecord(@Nonnull ComponentAccessor<EntityStore> accessor,
+            @Nonnull Ref<EntityStore> creature) {
+        ComponentType<EntityStore, ZigTamerComponent> type = ZigTamerComponent.TYPE;
+        if (type == null || !creature.isValid()) {
+            return true;
+        }
+        try {
+            return accessor.getComponent(creature, type) != null;
+        } catch (Throwable t) {
+            return true;
+        }
+    }
+
+    /**
+     * Write {@code tamer} as {@code creature}'s tamer at {@code atMillis}: the one write of the record, the one a taming
+     * makes and the one a claim by care makes, so both read the same everywhere. Through {@code accessor}: a system's
+     * command buffer inside a tick, the live store in a world task. False when no type is registered. World thread.
+     */
+    public static boolean record(@Nonnull ComponentAccessor<EntityStore> accessor, @Nonnull Ref<EntityStore> creature,
+            @Nonnull UUID tamer, long atMillis) {
+        ComponentType<EntityStore, ZigTamerComponent> type = ZigTamerComponent.TYPE;
+        if (type == null) {
+            return false;
+        }
+        accessor.putComponent(creature, type, new ZigTamerComponent(tamer, atMillis));
+        return true;
     }
 
     /** Whom a use of the creature {@code id} at {@code nowMillis} names as its tamer, or null. Pure over the notes. */
@@ -163,7 +198,7 @@ public final class CreatureTamers {
                     return;
                 }
                 USES.remove(id.getUuid());
-                commandBuffer.putComponent(ref, type, new ZigTamerComponent(tamer, now));
+                record(commandBuffer, ref, tamer, now);
             } catch (Throwable t) {
                 SafeLog.fine("[creatures] recording a tamer failed: " + t.getMessage());
             }

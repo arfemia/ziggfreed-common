@@ -155,3 +155,6 @@ form.sense.draw.as.shape = Alakzatok
 form.sense.draw.as.particles = Részecskék
 form.sense.draw.step = Részecskeköz (blokk)
 form.sense.draw.step.hint = Részecskékkel rajzolva: milyen messze vannak egymástól a részecskék egy vonal mentén. A rajzolás sosem rak le 96-nál többet.
+
+# What a player reads when feeding, shearing or milking a tamed animal nobody owned made it theirs (claim by care).
+care.claimed = Ez az állat mostantól a tiéd.

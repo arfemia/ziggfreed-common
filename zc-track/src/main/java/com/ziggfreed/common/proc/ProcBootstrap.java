@@ -27,7 +27,8 @@ import com.ziggfreed.common.world.growth.ZigFarmBlockReadyEvent;
  * on the library's own moments (hit, kill, break, harvest) at library-default rank, on zc-core's heal given and heal
  * past full, on
  * zc-entity's critical hit and on zc-effects' one landing watch (the effect moments, {@link EffectWatch}); the
- * counters' reading; and a departing player's waits forgotten. The three stores (procs, counters, held effects) are registered with the other
+ * counters' reading; a care's claim of an older tamed animal ({@link CareClaims}); and a departing player's waits
+ * forgotten. The three stores (procs, counters, held effects) are registered with the other
  * framework stores. Registration only ({@code RootRegistrationOnlyTest}); a failed system registration throws here,
  * at setup.
  */
@@ -64,6 +65,8 @@ public final class ProcBootstrap {
         plugin.getEventRegistry().register(ZigGatherShapeDoneEvent.class, ProcMoments::onShapeDone);
         plugin.getEventRegistry().register(ZigFarmBlockReadyEvent.class, ProcMoments::onFarmBlockReady);
         plugin.getEventRegistry().register(ZigCreatureReleasedEvent.class, ProcMoments::onCreatureReleased);
+        // Claim by care: a tamed animal nobody owns becomes the first carer's where he may build.
+        plugin.getEventRegistry().register(ZigAnimalCareEvent.class, CareClaims::onCare);
         // Once the roles are in: prove the read a harvest or lay that pays once more makes (nothing while no mod asks).
         plugin.getEventRegistry().register(EventPriority.LATE, BootEvent.class, event -> LivestockRoles.onBoot());
         EffectLandings.register(EffectWatch.WATCHER);
