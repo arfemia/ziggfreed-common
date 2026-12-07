@@ -155,3 +155,6 @@ form.sense.draw.as.shape = Forme
 form.sense.draw.as.particles = Particelle
 form.sense.draw.step = Intervallo tra particelle (blocchi)
 form.sense.draw.step.hint = Se disegnato a particelle: a che distanza stanno le particelle lungo una linea. Un disegno non ne posa mai più di 96.
+
+# What a player reads when feeding, shearing or milking a tamed animal nobody owned made it theirs (claim by care).
+care.claimed = Questo animale ora è tuo.

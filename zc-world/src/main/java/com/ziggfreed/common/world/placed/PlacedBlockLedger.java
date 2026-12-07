@@ -163,6 +163,28 @@ public final class PlacedBlockLedger {
      */
     private final Map<BlockPosition, Spent> recentlySpent = new ConcurrentHashMap<>();
 
+    /**
+     * A stack handed to {@code player} from a guarded placement's break at {@code at}, and whether its hand-over has
+     * spent a copy ({@link #spendPlacedDrop}).
+     */
+    private static final class HandedDrop {
+
+        private final UUID player;
+        private final long at;
+        private boolean spent;
+
+        HandedDrop(@Nonnull UUID player, long at) {
+            this.player = player;
+            this.at = at;
+        }
+    }
+
+    /**
+     * The stacks handed into a bag from the break of a placement the guard holds, by the pickup's moment key (the
+     * stack's identity), each for {@link #READ_GRACE_MS}: see {@link #markPlacedDrop}.
+     */
+    private final Map<Long, HandedDrop> handedDrops = new ConcurrentHashMap<>();
+
     @Nonnull
     private volatile Policy policy = Policy.DEFAULT;
 
@@ -501,13 +523,68 @@ public final class PlacedBlockLedger {
      * when there is genuinely one reader and every call is its own moment.
      *
      * <p>Always keyed to the picker themselves: an item lying on the ground carries no memory of
-     * who dropped it, so there is no honest strict reading of this half.
+     * who dropped it, so there is no honest strict reading of this half. A stack a shape hands over
+     * from a guarded placement's break ({@link #markPlacedDrop}) is the one exception: it is
+     * refused whatever its item, and spends no copy here ({@link #spendPlacedDrop} does, once the
+     * bag took it whole).
      */
     public boolean consumePlacedItem(@Nonnull UUID playerUuid, @Nonnull String itemId, long momentKey) {
         if (!policy.enabled()) {
             return false;
         }
         maybeCleanup();
+        HandedDrop handed = momentKey == 0L ? null : handedDrops.get(momentKey);
+        if (handed != null && handed.player.equals(playerUuid)
+                && System.currentTimeMillis() - handed.at <= READ_GRACE_MS) {
+            // A guarded placement's own drop coming back: no credit, whatever item the block broke into. The engine
+            // asks before it tries the bag, so no copy is spent here: the hand-over spends one once the bag took the
+            // whole stack (spendPlacedDrop), and a remainder a full bag dropped keeps it for its pickup off the ground.
+            return true;
+        }
+        return spendPlacedItem(playerUuid, itemId, momentKey);
+    }
+
+    /**
+     * The hand-over of the stack marked under {@code momentKey} ({@link #markPlacedDrop}) put the whole stack into
+     * {@code playerUuid}'s bag: one remembered copy of {@code itemId} goes with it, once, as any pickup of it spends one,
+     * so no later pickup of that item is refused for this block. A hand-over a full bag left a remainder of never calls
+     * this, so the copy stays for that remainder's pickup off the ground, which is refused like any pickup of a placed
+     * item. Nothing without that mark, or while the policy is off.
+     */
+    public void spendPlacedDrop(@Nonnull UUID playerUuid, @Nonnull String itemId, long momentKey) {
+        if (!policy.enabled() || momentKey == 0L) {
+            return;
+        }
+        HandedDrop handed = handedDrops.get(momentKey);
+        if (handed == null || !handed.player.equals(playerUuid)) {
+            return;
+        }
+        synchronized (handed) {
+            if (handed.spent) {
+                return;
+            }
+            handed.spent = true;
+        }
+        spendPlacedItem(playerUuid, itemId, momentKey);
+    }
+
+    /**
+     * The pickup whose {@code momentKey} this is (the handed stack's identity, what every reader of that pickup passes)
+     * is {@code playerUuid} taking back the drop of a block a placement the guard holds stood in ({@link #isPlaced},
+     * read before that block's break): a shape handing a broken block's drop into the bag marks each stack just before
+     * the hand-over, so {@link #consumePlacedItem}, the guard every pickup asks, refuses it even when the block broke
+     * into another item than the one placed (a placed basalt's cobble), and calls {@link #spendPlacedDrop} once the bag
+     * took the stack whole. Nothing while the policy is off.
+     */
+    public void markPlacedDrop(@Nonnull UUID playerUuid, long momentKey) {
+        if (!policy.enabled() || momentKey == 0L) {
+            return;
+        }
+        handedDrops.put(momentKey, new HandedDrop(playerUuid, System.currentTimeMillis()));
+    }
+
+    /** The placed-item read itself: one remembered copy of {@code itemId} spent per pickup. */
+    private boolean spendPlacedItem(@Nonnull UUID playerUuid, @Nonnull String itemId, long momentKey) {
         Map<String, TrackedItem> items = playerPlacedItems.get(playerUuid);
         if (items == null) {
             return false;
@@ -547,6 +624,7 @@ public final class PlacedBlockLedger {
     public void cleanupExpired() {
         long now = System.currentTimeMillis();
         recentlySpent.entrySet().removeIf(entry -> now - entry.getValue().at() > READ_GRACE_MS);
+        handedDrops.entrySet().removeIf(entry -> now - entry.getValue().at > READ_GRACE_MS);
         long itemExpireMillis = Math.max(1, policy.itemExpireMinutes()) * 60_000L;
         for (Map<String, TrackedItem> items : playerPlacedItems.values()) {
             items.entrySet().removeIf(entry -> {
@@ -632,5 +710,6 @@ public final class PlacedBlockLedger {
     public void clear() {
         playerPlacedItems.clear();
         recentlySpent.clear();
+        handedDrops.clear();
     }
 }

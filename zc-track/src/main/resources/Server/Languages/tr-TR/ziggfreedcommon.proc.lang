@@ -155,3 +155,6 @@ form.sense.draw.as.shape = Şekiller
 form.sense.draw.as.particles = Parçacıklar
 form.sense.draw.step = Parçacık aralığı (blok)
 form.sense.draw.step.hint = Parçacık olarak çizilirken: bir çizgi boyunca parçacıkların birbirinden ne kadar uzak durduğu. Bir çizim 96'dan fazlasını asla koymaz.
+
+# What a player reads when feeding, shearing or milking a tamed animal nobody owned made it theirs (claim by care).
+care.claimed = Bu hayvan artık senin.

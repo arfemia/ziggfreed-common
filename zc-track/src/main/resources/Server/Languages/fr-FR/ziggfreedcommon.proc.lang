@@ -155,3 +155,6 @@ form.sense.draw.as.shape = Formes
 form.sense.draw.as.particles = Particules
 form.sense.draw.step = Écart des particules (blocs)
 form.sense.draw.step.hint = Quand il est dessiné en particules : l'écart entre les particules le long d'une ligne. Un tracé n'en pose jamais plus de 96.
+
+# What a player reads when feeding, shearing or milking a tamed animal nobody owned made it theirs (claim by care).
+care.claimed = Cet animal est désormais à vous.

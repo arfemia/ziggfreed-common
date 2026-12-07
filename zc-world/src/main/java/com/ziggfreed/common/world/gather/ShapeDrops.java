@@ -1,8 +1,12 @@
 package com.ziggfreed.common.world.gather;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -229,20 +233,49 @@ public final class ShapeDrops {
     }
 
     /**
-     * Does {@code blockId} name tool drops in its gathering ({@code Tools}) while a tool is in the hand? The engine's
-     * block hit then spawns that tool drop itself even when the break it makes is cancelled.
+     * Would the engine's own hit with {@code held} break {@code blockId} through one of the block's tool drops
+     * ({@code Gathering.Tools})? Only then does it spawn that drop itself even when the break it makes is cancelled.
+     * The engine picks the entry by the {@code Tool} the hit's {@code BreakBlock} names ({@link BreakTools}: a
+     * pickaxe's {@code Pickaxe}, shears' {@code Shears}), never by what is held, and an entry naming a state the block
+     * has turns the block in place with no break event (an oak trunk scraped to its stripped state), so nothing here
+     * runs for it. So: an entry with no such state whose tool the held item's hits name; a held item whose chains cannot
+     * be read counts for every such entry.
      */
     private static boolean toolDropBlock(@Nonnull String blockId, @Nullable ItemStack held) {
-        if (held == null || held.isEmpty() || held.getItem() == null || held.getItem().getTool() == null) {
+        if (held == null || held.isEmpty() || held.getItem() == null) {
             return false;
         }
+        Set<String> breaking = new HashSet<>();
         try {
             BlockType type = BlockType.getAssetMap().getAsset(blockId);
             BlockGathering gathering = type == null ? null : type.getGathering();
-            return gathering != null && gathering.getToolData() != null && !gathering.getToolData().isEmpty();
+            Map<String, BlockGathering.BlockToolData> tools = gathering == null ? null : gathering.getToolData();
+            if (tools == null || tools.isEmpty()) {
+                return false;
+            }
+            for (Map.Entry<String, BlockGathering.BlockToolData> tool : tools.entrySet()) {
+                String state = tool.getValue() == null ? null : tool.getValue().getStateId();
+                BlockType turned = state == null ? null : type.getBlockForState(state);
+                if (turned == null || type.getId().equals(turned.getId())) {
+                    breaking.add(tool.getKey());
+                }
+            }
         } catch (Throwable t) {
             return false;
         }
+        if (breaking.isEmpty()) {
+            return false;
+        }
+        Set<String> named = BreakTools.named(held.getItem());
+        if (named == null) {
+            return true;
+        }
+        for (String tool : named) {
+            if (breaking.contains(tool)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Is the moment's block within the bag's {@code Reach} of the player's feet, and above their head if asked? */
@@ -300,6 +333,8 @@ public final class ShapeDrops {
             }
             ItemStack held = GatherShapes.held(store, ref);
             ToolTier.Drop drop = GatherShapes.handDrop(held, type, chunks.getStore(), section, pos.x, pos.y, pos.z);
+            // Whose guarded placement the block is, read before the break spends the mark, for a bag hand-over.
+            UUID placedTaker = plan.dropsToBag() ? GatherShapes.placedTaker(store, ref, pos.x, pos.y, pos.z) : null;
             REWRITING.set(new Rewrite(plan.rows(), plan.findsToBag()));
             try {
                 BlockHarvestUtils.performBlockBreak(new Vector3i(pos.x, pos.y, pos.z), type, held, 0, null, null,
@@ -324,7 +359,8 @@ public final class ShapeDrops {
                 stacks = plan.swap().apply(type, stacks, drop.quantity());
             }
             GatherShapes.deliver(store, ref, plan.receivers()
-                    ? DropReceivers.offer(store, ref, blockId, pos, stacks) : stacks, pos, plan.dropsToBag());
+                    ? DropReceivers.offer(store, ref, blockId, pos, stacks) : stacks, pos, plan.dropsToBag(),
+                    placedTaker);
         } catch (Throwable t) {
             SafeLog.warn("[gather] a drop shape's break could not run: " + t.getMessage());
         }

@@ -152,4 +152,36 @@ class PlacedGuardProducerTest {
         handlePickup("Sapling", 79L);
         assertEquals(1, progress("q_gather", "saplings"), "only the third is a genuine find");
     }
+
+    /**
+     * A shape hands a taken-back block's drop into the bag, and the engine asks the guard with the whole stack BEFORE it
+     * tries the bag. A full bag drops the stack at the player's feet as a new stack, which no mark names, so the
+     * remembered copy has to outlast the refused hand-over: that later pickup off the ground is refused by it, once. A
+     * hand-over the bag took whole spends the copy, so the next genuine find of that item counts.
+     */
+    @Test
+    void aFullBagKeepsTheCopyForTheDropsPickupOffTheGround() {
+        quest("q_gather", "dirt", ZigPickupProducer.KIND, "Soil_Dirt");
+        ledger.trackPlacedItem(PLAYER, "Soil_Dirt");
+
+        ledger.markPlacedDrop(PLAYER, 501L);
+        handlePickup("Soil_Dirt", 501L);
+        assertEquals(0, progress("q_gather", "dirt"), "the hand-over pays nothing");
+        // The bag was full: the hand-over never calls spendPlacedDrop, and the stack lands on the ground.
+
+        handlePickup("Soil_Dirt", 502L);
+        assertEquals(0, progress("q_gather", "dirt"), "picking the dropped stack up off the ground pays nothing");
+
+        handlePickup("Soil_Dirt", 503L);
+        assertEquals(1, progress("q_gather", "dirt"), "and the copy went with it, so the next find counts");
+
+        ledger.trackPlacedItem(PLAYER, "Soil_Dirt");
+        ledger.markPlacedDrop(PLAYER, 601L);
+        handlePickup("Soil_Dirt", 601L);
+        ledger.spendPlacedDrop(PLAYER, "Soil_Dirt", 601L);
+        assertEquals(1, progress("q_gather", "dirt"), "a hand-over the bag took whole pays nothing");
+
+        handlePickup("Soil_Dirt", 602L);
+        assertEquals(2, progress("q_gather", "dirt"), "and spends the copy, so a natural dirt after it is never swallowed");
+    }
 }

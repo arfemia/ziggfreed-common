@@ -155,3 +155,6 @@ form.sense.draw.as.shape = Formen
 form.sense.draw.as.particles = Partikel
 form.sense.draw.step = Partikelabstand (Blöcke)
 form.sense.draw.step.hint = Wenn als Partikel gezeichnet: wie weit die Partikel entlang einer Linie auseinander sitzen. Ein Zeichnen legt nie mehr als 96.
+
+# What a player reads when feeding, shearing or milking a tamed animal nobody owned made it theirs (claim by care).
+care.claimed = Dieses Tier gehört jetzt dir.

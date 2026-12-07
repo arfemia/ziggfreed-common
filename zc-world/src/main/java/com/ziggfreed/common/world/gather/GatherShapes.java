@@ -988,6 +988,8 @@ public final class GatherShapes {
                 // A registered receiver that wants this cell's drops (a mod's own taker) gets them offered first: the
                 // block breaks bare and what it breaks into goes through the same hand-over as a pickup's.
                 boolean offered = !spared && natural && drops && DropReceivers.wants(store, ref, type.getId(), pos);
+                // Whose guarded placement the block is, read before its break spends the mark, for a bag hand-over.
+                UUID placedTaker = !spared && pickup && drops ? placedTaker(store, ref, x, y, z) : null;
                 if (swap == null) {
                     int quantity = spared || pickup || offered || !drops ? 0 : drop.quantity();
                     BlockHarvestUtils.performBlockBreak(pos, type, held, quantity, drop.itemId(), drop.dropListId(),
@@ -1015,15 +1017,15 @@ public final class GatherShapes {
                         List<ItemStack> stacks = BlockHarvestUtils.getDrops(type, drop.quantity(), drop.itemId(),
                                 drop.dropListId());
                         deliver(store, ref, DropReceivers.offer(store, ref, type.getId(), pos,
-                                swap.apply(type, stacks, drop.quantity())), pos, pickup);
+                                swap.apply(type, stacks, drop.quantity())), pos, pickup, placedTaker);
                     }
                 } else if (offered) {
                     deliver(store, ref, DropReceivers.offer(store, ref, type.getId(), pos,
                             BlockHarvestUtils.getDrops(type, drop.quantity(), drop.itemId(), drop.dropListId())),
-                            pos, pickup);
+                            pos, pickup, placedTaker);
                 } else if (pickup && drops) {
                     pickUp(store, ref, BlockHarvestUtils.getDrops(type, drop.quantity(), drop.itemId(),
-                            drop.dropListId()), pos);
+                            drop.dropListId()), pos, placedTaker);
                 }
                 wear.paid(wears);
             }
@@ -1061,15 +1063,16 @@ public final class GatherShapes {
 
     /**
      * Hand {@code stacks} from a broken block at {@code pos} over: into the player's bag as the engine's own pickup
-     * ({@link #pickUp}), or dropped where the block stood.
+     * ({@link #pickUp}), or dropped where the block stood. {@code placedTaker} is the player when the block stood in a
+     * placement the ledger's guard holds ({@link #placedTaker}, read before the break), else null.
      */
     static void deliver(@Nonnull Store<EntityStore> store, @Nonnull Ref<EntityStore> ref,
-            @Nonnull List<ItemStack> stacks, @Nonnull Vector3i pos, boolean toBag) {
+            @Nonnull List<ItemStack> stacks, @Nonnull Vector3i pos, boolean toBag, @Nullable UUID placedTaker) {
         if (stacks.isEmpty()) {
             return;
         }
         if (toBag) {
-            pickUp(store, ref, stacks, pos);
+            pickUp(store, ref, stacks, pos, placedTaker);
         } else {
             NativeLootService.spawnInWorld(store, new Vector3d(pos.x + 0.5, pos.y, pos.z + 0.5), new Rotation3f(),
                     new ArrayList<>(stacks));
@@ -1077,32 +1080,51 @@ public final class GatherShapes {
     }
 
     /**
-     * Hand a broken block's {@code stacks} to the player as the engine's own pickup does (its notice and sound); a
-     * full bag drops the rest at their feet. The one bag hand-over a shape's {@code Pickup} and {@code Bag} share.
+     * Hand a broken block's {@code stacks} to the player as the engine's own pickup does (its notice, its sound and its
+     * pickup event, which a pickup's progress and XP read as they read any pickup); a full bag drops the rest at their
+     * feet. The one bag hand-over a shape's {@code Pickup} and {@code Bag} share. A block that stood in a placement the
+     * guard holds ({@code placedTaker} not null) has each stack named to the placed-block ledger first, so the guard
+     * every pickup asks ({@link PlacedBlockLedger#consumePlacedItem}) refuses it whatever item the block broke into: a
+     * player taking back what they placed earns nothing for it. The engine asks that guard before it tries the bag, so
+     * the remembered copy of the item is spent only once the bag took the stack whole ({@link
+     * PlacedBlockLedger#spendPlacedDrop}): a remainder a full bag drops keeps it, and its pickup off the ground is refused.
      */
     static void pickUp(@Nonnull Store<EntityStore> store, @Nonnull Ref<EntityStore> ref,
-            @Nonnull List<ItemStack> stacks, @Nonnull Vector3i pos) {
+            @Nonnull List<ItemStack> stacks, @Nonnull Vector3i pos, @Nullable UUID placedTaker) {
         Vector3d center = new Vector3d(pos.x + 0.5, pos.y + 0.5, pos.z + 0.5);
-        HANDING_OVER.set(Boolean.TRUE);
-        try {
-            for (ItemStack stack : stacks) {
-                if (stack != null && !stack.isEmpty()) {
-                    ItemUtils.interactivelyPickupItem(ref, stack, center, store);
-                }
+        for (ItemStack stack : stacks) {
+            if (stack == null || stack.isEmpty()) {
+                continue;
             }
-        } finally {
-            HANDING_OVER.remove();
+            if (placedTaker == null) {
+                ItemUtils.interactivelyPickupItem(ref, stack, center, store);
+                continue;
+            }
+            PlacedBlockLedger ledger = PlacedBlockLedger.getInstance();
+            long moment = System.identityHashCode(stack);
+            String itemId = stack.getItemId();
+            ledger.markPlacedDrop(placedTaker, moment);
+            int before = InventoryUtil.count(store, ref, itemId);
+            ItemUtils.interactivelyPickupItem(ref, stack, center, store);
+            if (InventoryUtil.count(store, ref, itemId) - before >= stack.getQuantity()) {
+                ledger.spendPlacedDrop(placedTaker, itemId, moment);
+            }
         }
     }
 
-    private static final ThreadLocal<Boolean> HANDING_OVER = new ThreadLocal<>();
-
     /**
-     * Is a broken block's drop being handed into a bag by a shape on this thread? That is the break's own drop, which
-     * the break already paid for, so a pickup moment (a pickup's XP, a pickup step) never counts it as a find.
+     * The player at {@code ref} when the block at the cell stands in a placement the placed-block ledger's guard holds
+     * (its credit read, {@link PlacedBlockLedger#isPlaced}), else null. Asked before the block breaks: the break spends
+     * the mark.
      */
-    public static boolean handingOver() {
-        return HANDING_OVER.get() != null;
+    @Nullable
+    static UUID placedTaker(@Nonnull Store<EntityStore> store, @Nonnull Ref<EntityStore> ref, int x, int y, int z) {
+        PlayerRef player = store.getComponent(ref, PlayerRef.getComponentType());
+        UUID worldId = player == null ? null : player.getWorldUuid();
+        if (worldId == null) {
+            return null;
+        }
+        return PlacedBlockLedger.getInstance().isPlaced(player.getUuid(), worldId, x, y, z) ? player.getUuid() : null;
     }
 
     /** Take {@code amount} durability from the tool in the active hotbar slot, when it is still {@code itemId}. */
