@@ -33,7 +33,7 @@ The shared library behind Ziggfreed's Hytale mods. It runs their menus, quests, 
 
 Drop the CommonLib jar into your server's `Mods/` folder, next to the mod that needs it. If a mod asks for a minimum version, use that one or newer. Hytale loads CommonLib first, so there is no load order to manage.
 
-This version needs a Hytale Update 8 (0.8.x) server and won't load on Update 7. The mods you run on it need their versions for CommonLib 3: MMO Skill Tree 2.0 needs CommonLib 3.0.0, and MMO Skill Tree 1.7.5 stays on CommonLib 2.5.4.
+This version needs a Hytale Update 8 (0.8.x) server and won't load on Update 7. The mods you run on it need their versions for CommonLib 3: MMO Skill Tree 2.0 needs CommonLib 3.0.0, and MMO Skill Tree 1.8.0 stays on CommonLib 2.5.4.
 
 ## For server owners
 
