@@ -30,7 +30,7 @@ The shared library behind Ziggfreed's Hytale mods. It runs their menus, quests, 
 
 Drop the CommonLib jar into your server's `Mods/` folder, next to the mod that needs it. If a mod asks for a minimum version, use that one or newer. Hytale loads CommonLib first, so there is no load order to manage.
 
-This version needs a Hytale Update 7 server. On Update 6, use 2.2.0.
+This version needs a Hytale Update 8 server. On Update 7, use 2.5.2, and on Update 6, use 2.2.0.
 
 ## For server owners
 
