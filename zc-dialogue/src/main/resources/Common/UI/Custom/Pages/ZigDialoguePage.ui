@@ -3,78 +3,128 @@ $F = "../Common/ZigFrames.ui";
 $ZK = "../Common/ZigTokens.ui";
 $ZX = "../Common/ZigText.ui";
 
-// Generic branching NPC dialogue page: the character's name as the band frame's hero, an optional note under it, then
-// one scrolling body holding what the character says over the answers the player can give. Answer rows
-// (Pages/ZigDialogueOptionRow.ui) are appended from Java, the implicit Farewell row last. Shipped once in
-// ziggfreed-common and resolved client-side across the merged asset tree, so any consumer mod that
-// opens com.ziggfreed.common.dialogue.page.DialoguePage renders this without shipping its own copy.
-// Neutral names (Zig*) avoid colliding with a consumer's own Pages/DialoguePage.ui when both jars are
-// installed.
+// Generic branching NPC dialogue page: a conversation in a side third of the screen, so the character the player is
+// talking to stays in view. Shipped once in ziggfreed-common and resolved client-side across the merged asset tree, so
+// any consumer mod that opens com.ziggfreed.common.dialogue.page.DialoguePage renders this without shipping its own
+// copy. Neutral names (Zig*) avoid colliding with a consumer's own Pages/DialoguePage.ui when both jars are installed.
 //
-// The name is the frame's #Hero (the headline under the game's gold text gradient, over the game's rule), painted
-// through com.ziggfreed.common.ui.kit.HeroPainter; a conversation whose character has no name leaves it hidden. The
-// frame is 690 high, so with the band's head and foot (78 each) it fits a 1080 screen, and under the hero the body
-// holds a one-line text and about ten answers.
-//
-// Nothing in the body has a fixed height. #TextPanel is as tall as its wrapped words and #OptionsList
-// as tall as its rows, both stacked in #Body, the one scroller: a one-line text leaves room for about
-// ten answers with no scrollbar, and a long text still reads whole, the body scrolling under it. The
-// note under the name (#ActiveQuestHint) wraps onto a second line the same way, over a 22px strut.
+// The page draws no overlay, no blur and no band: it sits on the kit's boxed panel frame (@ZigPanelFrame, the frame
+// that never dims the world), held against one edge of the screen at a fixed width, full height less a margin, and the
+// rest of the screen is left to the world. Top to bottom inside the panel:
+//   #Speaker         the character's name, the headline face under the game's gold gradient over the game's rule
+//                    (hidden for a character with no name; DialoguePage fills #SpeakerName)
+//   #ActiveQuestHint an optional note under the name: what the player is doing on a quest this character gave
+//   #TextPanel       what the character says, on the inset panel; its words scroll inside #TextScroll, never the page
+//   the game's fancy separator
+//   #OptionsList     the player's replies (Pages/ZigDialogueOptionRow.ui, appended from Java, the implicit Farewell
+//                    row last), scrolling on their own once there are more than fit
+// The said text and the replies split the height left under the name evenly, so on a 1080 screen each holds about
+// fifteen lines or seven one-line replies before its own scrollbar shows.
 
-$C.@PageOverlay {}
-// The band frame, its hero the character's name.
-$F.@ZigDecoratedFrame {
-  @CloseButton = true;
-  Anchor: (Width: 720, Height: 690);
+// The one place the side is set: Left puts the conversation in the left third, Right in the right third. It is the
+// screen row's LayoutMode, which stacks the panel against that edge (vanilla's InGame/GamePageNavigation.ui pushes its
+// bar right the same way).
+@DialogueSide = Left;
 
-  #Content {
-    // Optional note under the name (hidden until a header source the conversation names returns a
-    // Message; #HintText is then set from Java): what the player is doing on a quest this character gave.
-    Group #ActiveQuestHint {
-      LayoutMode: Left;
-      Anchor: (Bottom: 8);
-      Visible: false;
+// The panel's width: with its margin, a third of a 16:9 screen (the client lays a page out on a canvas 1080 high,
+// so 1920 wide at 16:9, as its own 900-high side panels in Interface/InGame/Pages/Inventory assume). It stays this
+// wide on a wider screen, so there it takes less than a third. The said text runs about 75 characters a line.
+@DialogueWidth = 560;
 
-      Group #HintStrut {
-        Anchor: (Width: 0, Height: 22);
-      }
+Group #DialogueScreen {
+  LayoutMode: @DialogueSide;
+  Padding: (Horizontal: 32, Vertical: 72);
 
-      Group #HintIcon {
-        Anchor: (Width: 16, Height: 16, Top: 3);
-        Background: (TexturePath: "../Common/Glyphs/Quest.png", Color: $ZK.@ZigMarkLit);
-      }
+  $F.@ZigPanelFrame #DialoguePanel {
+    @CloseButton = true;
+    Anchor: (Width: @DialogueWidth);
 
-      Label #HintText {
-        FlexWeight: 1;
-        Padding: (Left: 8, Top: 2);
-        Text: "";
-        Style: (...$ZX.@ZigCaptionStyle, TextColor: $ZK.@ZigInkBody, Wrap: true);
-      }
-    }
-
-    Group #Body {
-      FlexWeight: 1;
-      LayoutMode: TopScrolling;
-      ScrollbarStyle: $C.@DefaultScrollbarStyle;
-      Padding: (Right: 6);
-
-      Group #TextPanel {
+    #Content {
+      // The speaker: the band frame's hero look (ZigFrames.ui #Hero) in the panel, the name as wide as the column so
+      // a long one shrinks to fit it, never under the title step.
+      Group #Speaker {
         LayoutMode: Top;
         Anchor: (Bottom: 12);
-        Background: (TexturePath: "../Common/ContainerPanelPatch.png", Border: 4);
-        Padding: (Full: 14);
+        Visible: false;
 
-        Label #NodeText {
-          Text: "";
-          Style: (...$ZX.@ZigBodyStyle, TextColor: $ZK.@ZigInkStrong, Wrap: true);
+        Group #SpeakerTitleRow {
+          LayoutMode: Left;
+          Anchor: (Height: 44);
+
+          Label #SpeakerName {
+            FlexWeight: 1;
+            Text: "";
+            Style: (...$ZX.@ZigDisplayTitleStyle, HorizontalAlignment: Center);
+            MaskTexturePath: $C.@TextHighlightGradientMask;
+          }
+        }
+
+        Group #SpeakerRuleRow {
+          LayoutMode: Center;
+          Anchor: (Height: 11, Top: 8);
+
+          Group #SpeakerRule {
+            Anchor: (Width: 236, Height: 11);
+            Background: "../Common/ContainerDecorationTop.png";
+          }
         }
       }
 
-      // Decorative divider between the dialogue text and the answers.
-      $C.@PanelSeparatorFancy { Anchor: (Bottom: 10); }
+      // Optional note under the name (hidden until a header source the conversation names returns a Message;
+      // #HintText is then set from Java). It wraps onto a second line over its 22px strut rather than clipping.
+      Group #ActiveQuestHint {
+        LayoutMode: Left;
+        Anchor: (Bottom: 10);
+        Visible: false;
 
-      Group #OptionsList {
+        Group #HintStrut {
+          Anchor: (Width: 0, Height: 22);
+        }
+
+        Group #HintIcon {
+          Anchor: (Width: 16, Height: 16, Top: 3);
+          Background: (TexturePath: "../Common/Glyphs/Quest.png", Color: $ZK.@ZigMarkLit);
+        }
+
+        Label #HintText {
+          FlexWeight: 1;
+          Padding: (Left: 8, Top: 2);
+          Text: "";
+          Style: (...$ZX.@ZigCaptionStyle, TextColor: $ZK.@ZigInkBody, Wrap: true);
+        }
+      }
+
+      // What the character says, on the inset panel. The panel keeps its place and size; only #TextScroll scrolls,
+      // so a long speech reads whole without moving the name or the replies.
+      Group #TextPanel {
+        FlexWeight: 1;
         LayoutMode: Top;
+        Background: (TexturePath: "../Common/ContainerPanelPatch.png", Border: 4);
+        Padding: (Left: 14, Right: 6, Top: 12, Bottom: 12);
+
+        Group #TextScroll {
+          FlexWeight: 1;
+          LayoutMode: TopScrolling;
+          ScrollbarStyle: $C.@DefaultScrollbarStyle;
+          Padding: (Right: 8);
+
+          Label #NodeText {
+            Text: "";
+            Style: (...$ZX.@ZigBodyStyle, TextColor: $ZK.@ZigInkStrong, Wrap: true);
+          }
+        }
+      }
+
+      $C.@PanelSeparatorFancy {
+        @Anchor = (Top: 12, Bottom: 12);
+      }
+
+      // The replies, one row each, scrolling on their own past what fits.
+      Group #OptionsList {
+        FlexWeight: 1;
+        LayoutMode: TopScrolling;
+        ScrollbarStyle: $C.@DefaultScrollbarStyle;
+        Padding: (Right: 6);
       }
     }
   }

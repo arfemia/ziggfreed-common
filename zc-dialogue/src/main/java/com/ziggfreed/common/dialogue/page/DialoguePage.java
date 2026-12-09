@@ -43,8 +43,6 @@ import com.ziggfreed.common.npc.NpcNames;
 import com.ziggfreed.common.ui.UiRetint;
 import com.ziggfreed.common.ui.ZigRichButton;
 import com.ziggfreed.common.ui.icon.IconRenderer;
-import com.ziggfreed.common.ui.kit.Hero;
-import com.ziggfreed.common.ui.kit.HeroPainter;
 import com.ziggfreed.common.ui.route.Destination;
 import com.ziggfreed.common.ui.route.DestinationContext;
 import com.ziggfreed.common.ui.route.DestinationKind;
@@ -53,12 +51,11 @@ import com.ziggfreed.common.ui.toast.ToastablePage;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
- * The generic branching NPC dialogue page: the character's name as the band frame's hero
- * ({@link HeroPainter}), an optional one-line
- * annotation, then one scrolling body holding the localized node text (as tall as its
- * words) over one button per option whose conditions pass, so a short line leaves room
- * for a long menu and a long one still reads whole; and an implicit "Farewell" close row
- * when none of the rendered options
+ * The generic branching NPC dialogue page, a panel in a side third of the screen so the character
+ * stays in view (the side is one value in {@code Pages/ZigDialoguePage.ui}): the character's name
+ * as its header, an optional one-line annotation, then the localized node text, scrolling in its
+ * own area, over one button per option whose conditions pass, scrolling in theirs; and an
+ * implicit "Farewell" close row when none of the rendered options
  * already closes the dialogue themselves (see {@link DialogueOption#anyCloses};
  * an option filtered out by its own conditions never reaches the rendered list,
  * so a currently-hidden Close option still yields the implicit row).
@@ -94,6 +91,9 @@ public class DialoguePage extends ToastablePage<DialogueEventData> {
 
     private static final String PAGE_TEMPLATE = "Pages/ZigDialoguePage.ui";
     private static final String OPTION_ROW_TEMPLATE = "Pages/ZigDialogueOptionRow.ui";
+    /** The panel's header, hidden until a name is painted into {@link #SPEAKER_NAME}. */
+    private static final String SPEAKER = "#Speaker";
+    private static final String SPEAKER_NAME = "#SpeakerName";
 
     private final String dialogueId;
     @Nullable private final String contextNpcId;
@@ -214,11 +214,11 @@ public class DialoguePage extends ToastablePage<DialogueEventData> {
         // on a provider that only implements the single-arg form, or when there is no live ref.
         Message name = NpcNames.nameFor(contextNpcId, npcRef, store);
         if (name != null) {
-            // The name is the band frame's hero, its headline under the game's gold gradient, painted
-            // through the kit's one hero painter (on .TextSpans, so a raw or composed Message reads
-            // whole). A character with no name leaves the hero hidden. The option rows below are rich
-            // buttons whose #Label takes TextSpans too (ZigRichButton).
-            HeroPainter.paint(commandBuilder, Hero.of(name));
+            // The name heads the panel, its headline under the game's gold gradient (on .TextSpans, so a
+            // raw or composed Message reads whole). A character with no name leaves the header hidden.
+            // The option rows below are rich buttons whose #Label takes TextSpans too (ZigRichButton).
+            commandBuilder.set(SPEAKER + ".Visible", true);
+            commandBuilder.set(SPEAKER_NAME + ".TextSpans", name);
         }
         NpcDialogue dialogue = DialogueAssetStore.getInstance().dialogue(dialogueId);
         if (dialogue != null) {
