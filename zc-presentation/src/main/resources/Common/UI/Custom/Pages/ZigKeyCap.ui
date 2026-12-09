@@ -1,0 +1,45 @@
+// ── ziggfreed-common's KEY CAP: the key or button a player has bound to an input action ──
+// The client draws the key from the player's own Controls: a HotkeyLabel resolves the binding by the action's id, and
+// the server never learns a player's binding, so nothing about the key is pushed from Java. The shape is vanilla's row
+// hint (Hud/ToolsLegends/ToolsLegendsCommon.ui, @RowHintContainer around a bare HotkeyLabel, which takes no Style: the
+// client styles its own key text and mouse icons), sized to sit above an icon.
+//
+// Imported per document as:  $ZKC = "../Pages/ZigKeyCap.ui";   (from a document under Hud/ or Pages/)
+//
+// @ZigKeyCap, for a document that knows its action:
+//   $ZKC.@ZigKeyCap #MyCap { @Action = "My_Action_Id"; }
+//   @Action  the input action's id: a built-in action's name (OpenInventory) or a Server/InputActions asset's id.
+//   @Anchor  optional extra Anchor fields for the cap (a margin); its Height and MinWidth are the cap's own.
+//
+// @ZigKeyCapBox, for a host that knows its action only at run time (one cap per entry of a list no document fixes):
+//   $ZKC.@ZigKeyCapBox #MyCap {}
+//   then from Java:  KeyCap.fill(cmd, "<the box's selector>", actionId)   (com.ziggfreed.common.ui.KeyCap),
+//   which appends the same HotkeyLabel into the box. @Anchor as above.
+//
+// Both are @ZigKeyCapHeight tall and at least @ZigKeyCapMinWidth wide, growing with the key's name ("CTRL + Z"), so a
+// host centres the cap (LayoutMode: Center or CenterMiddle) rather than giving it a width.
+
+@ZigKeyCapHeight = 24;
+@ZigKeyCapMinWidth = 24;
+@ZigKeyCapPatch = PatchStyle(TexturePath: "../Common/InputBinding.png", Border: 6);
+
+@ZigKeyCap = Group {
+  @Action = "";
+  @Anchor = ();
+  LayoutMode: MiddleCenter;
+  Padding: (Horizontal: 6);
+  Anchor: (...@Anchor, MinWidth: @ZigKeyCapMinWidth, Height: @ZigKeyCapHeight);
+  Background: @ZigKeyCapPatch;
+
+  HotkeyLabel #ZigKeyCapKey {
+    InputBindingKey: @Action;
+  }
+};
+
+@ZigKeyCapBox = Group {
+  @Anchor = ();
+  LayoutMode: MiddleCenter;
+  Padding: (Horizontal: 6);
+  Anchor: (...@Anchor, MinWidth: @ZigKeyCapMinWidth, Height: @ZigKeyCapHeight);
+  Background: @ZigKeyCapPatch;
+};
