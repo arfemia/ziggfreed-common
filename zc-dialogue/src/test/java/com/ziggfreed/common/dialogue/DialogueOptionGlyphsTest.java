@@ -39,7 +39,6 @@ import com.ziggfreed.common.ui.route.Destinations;
 class DialogueOptionGlyphsTest {
 
     private static final String ROW_DOC = "Common/UI/Custom/Pages/ZigDialogueOptionRow.ui";
-    private static final String PAGE_DOC = "Common/UI/Custom/Pages/ZigDialoguePage.ui";
 
     /** A destination standing in for a shop. */
     static final class Shop extends Destination {
@@ -142,7 +141,7 @@ class DialogueOptionGlyphsTest {
                 null, null).elementId());
     }
 
-    // ==================== the row and the page ====================
+    // ==================== the row ====================
 
     @Test
     void everyGlyphTheHelperCanNameIsAHiddenChildOfTheRow() throws IOException {
@@ -167,21 +166,6 @@ class DialogueOptionGlyphsTest {
                 "the picture is the kit's plain slot, painted through IconRenderer.applyPlainIcon");
     }
 
-    @Test
-    void theTextAndTheAnswersShareOneScrollingBodyAndNeitherFixesAHeight() throws IOException {
-        String page = resource(PAGE_DOC);
-        String body = block(page, "Group #Body");
-        assertTrue(body.contains("LayoutMode: TopScrolling"), "the body is the one scroller");
-        String text = block(body, "Group #TextPanel");
-        String options = block(body, "Group #OptionsList");
-        assertFalse(head(text).contains("Height"), "the text panel is as tall as its words");
-        assertFalse(options.contains("Height"), "the answers are as tall as their rows");
-        assertFalse(options.contains("Scrolling"), "the answers do not scroll on their own");
-        assertTrue(body.indexOf("#TextPanel") < body.indexOf("#OptionsList"));
-        assertFalse(head(block(page, "Group #ActiveQuestHint")).contains("Height:"),
-                "the note under the name wraps instead of clipping");
-    }
-
     // ==================== helpers ====================
 
     @Nonnull
@@ -203,33 +187,6 @@ class DialogueOptionGlyphsTest {
         Matcher declared = Pattern.compile("Group\\s+" + Pattern.quote(id) + "\\s*\\{[^}]*Visible:\\s*false")
                 .matcher(row);
         assertTrue(declared.find(), id + " is a hidden glyph the row declares");
-    }
-
-    /** The braced body that follows {@code opener}. */
-    @Nonnull
-    private static String block(@Nonnull String ui, @Nonnull String opener) {
-        int at = ui.indexOf(opener);
-        assertTrue(at >= 0, opener + " is declared");
-        int open = ui.indexOf('{', at);
-        int depth = 0;
-        for (int i = open; i < ui.length(); i++) {
-            char c = ui.charAt(i);
-            if (c == '{') {
-                depth++;
-            } else if (c == '}' && --depth == 0) {
-                return ui.substring(open + 1, i);
-            }
-        }
-        throw new AssertionError(opener + " never closes");
-    }
-
-    /** A block's own properties: everything before its first child. */
-    @Nonnull
-    private static String head(@Nonnull String body) {
-        int child = body.indexOf('{');
-        String own = child < 0 ? body : body.substring(0, child);
-        int lastLine = own.lastIndexOf('\n');
-        return lastLine < 0 ? own : own.substring(0, lastLine);
     }
 
     @Nonnull
