@@ -8,7 +8,9 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -71,6 +73,38 @@ class UiDocumentSyntaxTest {
      * at {@code Common.ui (36:28)}.
      */
     private static final Set<String> VANILLA_DANGLING = Set.of("ButtonDestructiveSounds");
+
+    /** The element types the client delivers a click to: vanilla's controls. */
+    private static final Set<String> CLICKABLE_TYPES = Set.of("Button", "TextButton", "ItemSlotButton", "ActionButton",
+            "CheckBox");
+
+    /**
+     * Vanilla {@code Common.ui}'s templates whose element is one of {@link #CLICKABLE_TYPES} (and its {@code @BackButton},
+     * a group that is one press), as a document here names them: {@code $C.@SmallSecondaryTextButton}.
+     */
+    private static final Set<String> VANILLA_CLICKABLE_TEMPLATES = Set.of("Button", "TextButton", "CancelButton",
+            "CancelTextButton", "SmallSecondaryTextButton", "SmallTertiaryTextButton", "SecondaryButton",
+            "SecondaryTextButton", "TertiaryButton", "TertiaryTextButton", "HeaderTextButton", "CloseButton", "BackButton",
+            "CheckBox");
+
+    /** The frame's close button, held to the rule whatever its element is written as. */
+    private static final String CLOSE_BUTTON = "#CloseButton";
+
+    /** An element's own {@code Anchor: (...)}. */
+    private static final Pattern ANCHOR = Pattern.compile("\\bAnchor\\s*:\\s*\\(([^()]*)\\)");
+
+    /** One field of an Anchor written as a whole number ({@code Top: -40}); a named value is not read. */
+    private static final Pattern ANCHOR_FIELD = Pattern.compile(
+            "\\b(Top|Bottom|Left|Right|Width|Height)\\s*:\\s*(-?\\d+)\\s*(?=,|$)");
+
+    /**
+     * An element's header, the words before its brace: an optional template definition ({@code @Name =}), then its
+     * type, a template it instances ({@code $C.@Name}, {@code @Name}) or nothing (a template child's override), then
+     * its id.
+     */
+    private static final Pattern HEADER = Pattern.compile("(?:@[A-Za-z][A-Za-z0-9]*\\s*=\\s*)?"
+            + "(\\$[A-Za-z][A-Za-z0-9]*\\.@[A-Za-z][A-Za-z0-9]*|@[A-Za-z][A-Za-z0-9]*|[A-Z][A-Za-z0-9]*)?"
+            + "\\s*(#[A-Za-z][A-Za-z0-9]*)?");
 
     @Test
     void everyElementIdIsLettersAndDigitsOnly() throws IOException {
@@ -180,6 +214,152 @@ class UiDocumentSyntaxTest {
                 }
             }
             assertTrue(depth == 0, doc.getFileName() + " leaves " + depth + " brace(s) open");
+        }
+    }
+
+    /**
+     * No clickable element sits wholly outside its parent's box by a negative offset: Update 8's client delivers no
+     * click there, which left the band frames' X (drawn 40 above the box, 32 high) closing nothing. Vanilla's own X
+     * sits at Top -8, Right -8, mostly inside its box. Clickable here is the frame's {@code #CloseButton}, an element
+     * of a control type ({@link #CLICKABLE_TYPES}), an instance of a template whose element is one (a zc document's,
+     * resolved through its import, or vanilla {@code Common.ui}'s, {@link #VANILLA_CLICKABLE_TEMPLATES}), or an element
+     * declaring one among its children. Wholly outside is an own {@code Anchor} with a negative Top or Bottom at least
+     * its own Height, or a negative Left or Right at least its own Width, both written as numbers.
+     */
+    @Test
+    void noClickableSitsWhollyOutsideItsParent() throws IOException {
+        List<String> bad = new ArrayList<>();
+        for (Path doc : documents()) {
+            Path root = rootOf(doc);
+            String code = stripComments(Files.readString(doc, StandardCharsets.UTF_8));
+            Map<String, Path> imports = importsOf(root, doc, code);
+            for (UiElement element : UiElement.parse(code)) {
+                collectOutside(element, imports, code, bad, moduleOf(root) + ": " + root.relativize(doc));
+            }
+        }
+        assertTrue(bad.isEmpty(),
+                "a clickable element anchored wholly outside its parent's box takes no click on Update 8 (vanilla's X "
+                        + "sits at Top -8, Right -8, mostly inside its box); move it so it overlaps the box. Offending: "
+                        + bad);
+    }
+
+    /** Walk {@code element} and its children, adding each clickable one anchored wholly outside its parent. */
+    private static boolean collectOutside(UiElement element, Map<String, Path> imports, String code, List<String> bad,
+            String where) throws IOException {
+        boolean clickable = isClickable(element.header, imports, code);
+        for (UiElement child : element.children) {
+            clickable |= collectOutside(child, imports, code, bad, where);
+        }
+        String outside = whollyOutside(element.own.toString());
+        if (clickable && outside != null) {
+            bad.add(where + ":" + element.line + " [" + element.header + "] " + outside);
+        }
+        return clickable;
+    }
+
+    /** Is the element this header names one the client delivers a click to? */
+    private static boolean isClickable(String header, Map<String, Path> imports, String code) throws IOException {
+        Matcher h = HEADER.matcher(header);
+        if (!h.matches()) {
+            return false;
+        }
+        if (CLOSE_BUTTON.equals(h.group(2))) {
+            return true;
+        }
+        String type = h.group(1);
+        if (type == null) {
+            return false;
+        }
+        if (type.startsWith("$")) {
+            String alias = type.substring(1, type.indexOf('.'));
+            String name = type.substring(type.indexOf('@') + 1);
+            Path target = imports.get(alias);
+            if (Paths.get(VANILLA_COMMON).equals(target)) {
+                return VANILLA_CLICKABLE_TEMPLATES.contains(name);
+            }
+            Path shipped = target == null ? null : shipped(target);
+            return shipped != null
+                    && definesClickable(stripComments(Files.readString(shipped, StandardCharsets.UTF_8)), name);
+        }
+        if (type.startsWith("@")) {
+            return definesClickable(code, type.substring(1));
+        }
+        return CLICKABLE_TYPES.contains(type);
+    }
+
+    /** Does {@code code} define the template {@code @name} as an element of a clickable type? */
+    private static boolean definesClickable(String code, String name) {
+        Matcher m = Pattern.compile("(?m)^\\s*@" + Pattern.quote(name) + "\\s*=\\s*([A-Z][A-Za-z0-9]*)\\s*\\{")
+                .matcher(code);
+        return m.find() && CLICKABLE_TYPES.contains(m.group(1));
+    }
+
+    /** How an element's own Anchor puts it wholly outside its parent's box, or null when it does not. */
+    private static String whollyOutside(String own) {
+        Matcher anchor = ANCHOR.matcher(own);
+        while (anchor.find()) {
+            Map<String, Integer> fields = new HashMap<>();
+            Matcher field = ANCHOR_FIELD.matcher(anchor.group(1).trim());
+            while (field.find()) {
+                fields.put(field.group(1), Integer.parseInt(field.group(2)));
+            }
+            for (String[] pair : new String[][] {{"Top", "Height"}, {"Bottom", "Height"}, {"Left", "Width"},
+                    {"Right", "Width"}}) {
+                Integer offset = fields.get(pair[0]);
+                Integer size = fields.get(pair[1]);
+                if (offset != null && size != null && offset < 0 && -offset >= size) {
+                    return pair[0] + " " + offset + " with " + pair[1] + " " + size;
+                }
+            }
+        }
+        return null;
+    }
+
+    /** One element of a document: its header (the words before its brace), its own text without its children's. */
+    private static final class UiElement {
+        final String header;
+        final int line;
+        final StringBuilder own = new StringBuilder();
+        final List<UiElement> children = new ArrayList<>();
+
+        UiElement(String header, int line) {
+            this.header = header;
+            this.line = line;
+        }
+
+        /** The top-level elements of comment-stripped {@code code}, each holding its children. */
+        static List<UiElement> parse(String code) {
+            List<UiElement> top = new ArrayList<>();
+            Deque<UiElement> open = new ArrayDeque<>();
+            int boundary = 0;
+            int line = 1;
+            for (int i = 0; i < code.length(); i++) {
+                char c = code.charAt(i);
+                if (c == '{') {
+                    UiElement element = new UiElement(String.join(" ", code.substring(boundary, i).trim().split("\\s+")),
+                            line);
+                    (open.isEmpty() ? top : open.peek().children).add(element);
+                    open.push(element);
+                    boundary = i + 1;
+                    continue;
+                }
+                if (c == '}') {
+                    if (!open.isEmpty()) {
+                        open.pop();
+                    }
+                    boundary = i + 1;
+                    continue;
+                }
+                if (c == ';') {
+                    boundary = i + 1;
+                } else if (c == '\n') {
+                    line++;
+                }
+                if (!open.isEmpty()) {
+                    open.peek().own.append(c);
+                }
+            }
+            return top;
         }
     }
 

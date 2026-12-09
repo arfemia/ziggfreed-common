@@ -236,7 +236,7 @@ public final class CommerceChips {
         return rewardAmount(amount, nameOf(currencies, currencyId, names));
     }
 
-    /** What one wallet is called, for a refusal that names the thing somebody is short of. */
+    /** What one wallet is called, by its id; the raw id for a wallet no layer defines. */
     @Nonnull
     public static Message nameOf(@Nonnull CurrencyEngine currencies, @Nullable String currencyId,
             @Nullable CurrencyText.Source names) {

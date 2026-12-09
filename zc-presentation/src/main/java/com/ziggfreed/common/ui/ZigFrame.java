@@ -29,7 +29,10 @@ import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
  * there never lands on an unset one), and it holds {@link #HERO} first, hidden until a painter fills it: an emblem,
  * the gold title under the game's text gradient, a copper tagline, the game's rule and a line under it.
  * {@link #DECOR_TOP} and {@link #DECOR_BOTTOM} are declared but hidden, since the band has its own head and foot.
- * {@link #CLOSE} sits in the band's head over the box's top right.
+ * {@link #CLOSE} sits on the box's top right corner, 8 past its top and right edges as vanilla's own frames place
+ * theirs ({@code Common.ui}'s {@code @Container}), so most of it lies inside the box: Update 8's client delivers no
+ * click to a control lying wholly outside its parent's box, and the X once drawn in the band's head, 40 above the box,
+ * never closed the page there.
  *
  * <p>A panel or a HUD takes {@code @ZigPanelFrame} instead: the boxed frame, with no blur, scrim or band, so it never
  * dims the world during play.
