@@ -20,9 +20,7 @@ import com.ziggfreed.common.commerce.page.CommerceRefusals;
 import com.ziggfreed.common.commerce.page.CommerceText;
 import com.ziggfreed.common.commerce.page.ShopStatuses;
 import com.ziggfreed.common.i18n.Msg;
-import com.ziggfreed.common.progress.gate.GateRefusal;
 import com.ziggfreed.common.progress.runtime.ProgressionRuntime;
-import com.ziggfreed.common.quest.LockReasons;
 import com.ziggfreed.common.shop.ShopEngine;
 import com.ziggfreed.common.shop.asset.ShopEntryAsset;
 import com.ziggfreed.common.subject.Subject;
@@ -220,28 +218,14 @@ public final class TrackOffers {
         return null;
     }
 
-    /** Why {@code offer} is out of reach, as lines: a gate by what it asks for, anything else as its one sentence. */
+    /**
+     * Why {@code offer} is out of reach, as lines, in the storefront's own words ({@link CommerceRefusals#lines}): a
+     * gate by what it asks for, a shortfall by how much is missing, anything else as its one sentence.
+     */
     @Nonnull
     private static List<Message> refusalLines(@Nonnull Subject subject, @Nonnull ShopEntryOffer offer,
             @Nullable String reason) {
-        if (GateRefusal.fromToken(reason) != null) {
-            List<Message> lines = LockReasons.linesOf(CommerceEngines.shops().gateRefusals(subject, offer));
-            if (!lines.isEmpty()) {
-                return lines;
-            }
-        }
-        CommerceRefusals.Refusal refusal = CommerceRefusals.of(reason);
-        if (refusal.line() != null) {
-            return List.of(refusal.line());
-        }
-        String key = "ziggfreedcommon.commerce." + refusal.key();
-        if (refusal.currencyId() != null) {
-            return List.of(Msg.key(key, CommerceChips.nameOf(CommerceEngines.costs().currencies(),
-                    refusal.currencyId(), CommercePages.resolvedDeps().currencyNames())));
-        }
-        if (refusal.itemId() != null) {
-            return List.of(Msg.key(key, CommerceChips.itemName(refusal.itemId())));
-        }
-        return List.of(Msg.key(key));
+        return CommerceRefusals.lines(CommerceEngines.shops(), subject, offer, reason,
+                CommercePages.resolvedDeps().currencyNames());
     }
 }

@@ -41,9 +41,7 @@ import com.ziggfreed.common.i18n.Msg;
 import com.ziggfreed.common.loot.reward.RewardChip;
 import com.ziggfreed.common.loot.reward.RewardChips;
 import com.ziggfreed.common.loot.reward.RewardSpec;
-import com.ziggfreed.common.progress.gate.GateRefusal;
 import com.ziggfreed.common.progress.runtime.ProgressionRuntime;
-import com.ziggfreed.common.quest.LockReasons;
 import com.ziggfreed.common.shop.PurchaseLimits;
 import com.ziggfreed.common.shop.ShopEngine;
 import com.ziggfreed.common.shop.ShopOffer;
@@ -958,9 +956,9 @@ public final class ZigShopPage extends ToastablePage<ShopEventData> {
      * ({@link CommerceChips#setNote}), which wraps where a detail line would cut a long requirement short.
      *
      * <p>A gate refusal names every unmet requirement ({@link #refusalLines}), the way the board's
-     * locked contract does; a shortfall names the wallet or the item it is short of, resolved HERE so
-     * it reads in the player's own language; every other commerce refusal is the engine's token
-     * turned into its own sentence.
+     * locked contract does; a shortfall says how much of the wallet or the item is missing, in the
+     * player's own language; every other commerce refusal is the engine's token turned into its own
+     * sentence.
      */
     private void renderStatus(@Nonnull UICommandBuilder cmd, @Nonnull ShopEngine engine,
             @Nonnull Subject subject, @Nonnull ShopOffer offer, @Nullable String reason) {
@@ -968,23 +966,15 @@ public final class ZigShopPage extends ToastablePage<ShopEventData> {
     }
 
     /**
-     * A refusal as the lines it reads with. When a gate refused, every unmet requirement is rendered
-     * from the evaluator's records ({@link ShopEngine#gateRefusals}) through the shared lock-reason
-     * mapping, the same words every other locked surface shows: a reputation rank by its name and
-     * the reputation's ("Friendly with the Hallowed"), an either-or gate as "Unlocked by: A or B".
-     * The bare token drops what a factor asks for, so it is only the fallback, for a gate whose
-     * records name nothing. Any other refusal is its one line ({@link #refusalLine}).
+     * A refusal as the lines it reads with, through the one wording every page that sells through the
+     * shop engine shares ({@link CommerceRefusals#lines}): a gate by every unmet requirement in the
+     * shared lock words ("Friendly with the Hallowed", "Unlocked by: A or B"), a shortfall by how much is
+     * missing, any other refusal as its one line.
      */
     @Nonnull
     private List<Message> refusalLines(@Nonnull ShopEngine engine, @Nonnull Subject subject,
             @Nonnull ShopOffer offer, @Nullable String reason) {
-        if (GateRefusal.fromToken(reason) != null) {
-            List<Message> lines = LockReasons.linesOf(engine.gateRefusals(subject, offer));
-            if (!lines.isEmpty()) {
-                return lines;
-            }
-        }
-        return List.of(refusalLine(reason));
+        return CommerceRefusals.lines(engine, subject, offer, reason, deps.currencyNames());
     }
 
     /**
@@ -1276,21 +1266,10 @@ public final class ZigShopPage extends ToastablePage<ShopEventData> {
         return category.isEmpty() ? null : category;
     }
 
-    /** One refusal token as a sentence, with whatever it named resolved in the player's language. */
+    /** One refusal token with no offer's price in hand (a reroll, a storefront that closed) as a sentence. */
     @Nonnull
-    private Message refusalLine(@Nullable String reason) {
-        CommerceRefusals.Refusal refusal = CommerceRefusals.of(reason);
-        if (refusal.line() != null) {
-            return refusal.line();
-        }
-        if (refusal.currencyId() != null) {
-            return text(refusal.key(), CommerceChips.nameOf(CommerceDefaults.currencyEngine(),
-                    refusal.currencyId(), deps.currencyNames()));
-        }
-        if (refusal.itemId() != null) {
-            return text(refusal.key(), CommerceChips.itemName(refusal.itemId()));
-        }
-        return text(refusal.key());
+    private static Message refusalLine(@Nullable String reason) {
+        return CommerceRefusals.line(reason);
     }
 
     /** A price as one readable phrase, for the line that asks a player to confirm paying it. */

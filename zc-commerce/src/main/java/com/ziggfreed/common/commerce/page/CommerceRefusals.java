@@ -1,13 +1,22 @@
 package com.ziggfreed.common.commerce.page;
 
+import java.util.List;
+
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.hypixel.hytale.server.core.Message;
 
 import com.ziggfreed.common.board.BoardEngine;
+import com.ziggfreed.common.cost.Cost;
+import com.ziggfreed.common.cost.CostEngine;
+import com.ziggfreed.common.i18n.Msg;
+import com.ziggfreed.common.progress.gate.GateRefusal;
 import com.ziggfreed.common.quest.LockReasons;
 import com.ziggfreed.common.shop.ShopEngine;
+import com.ziggfreed.common.shop.ShopOffer;
+import com.ziggfreed.common.subject.Subject;
+import com.ziggfreed.common.util.SafeLog;
 
 /**
  * A refusal TOKEN, turned into a line a player reads.
@@ -26,13 +35,18 @@ import com.ziggfreed.common.shop.ShopEngine;
  * quest named, a factor's own asset-given name). {@link #KEY_LOCKED} survives only as the true
  * last resort, for a refusal with no token at all.
  *
- * <p>Pure: strings in, keys (or the shared mapping's line) out, no engine and no page, which is
- * what lets the mapping be checked against the engines' own constants with no server standing.
+ * <p>The mapping ({@link #of}, {@link #keyOf}) is pure: strings in, keys (or the shared mapping's line)
+ * out, no engine and no page, which is what lets it be checked against the engines' own constants with
+ * no server standing. {@link #lines} and {@link #line} are the words every page shows on top of it (the
+ * storefront, a trainer's offer list, a board), so they read one wording and a new page gets it for free.
  */
 public final class CommerceRefusals {
 
     /** Shown for a gate refusal, and for any token this library does not recognise. */
     public static final String KEY_LOCKED = "refuse.locked";
+
+    /** The commerce chrome every refusal line is a key of ({@code ziggfreedcommon.commerce.lang}). */
+    private static final String CHROME_PREFIX = "ziggfreedcommon.commerce.";
 
     // Shop tokens.
     private static final String KEY_DISABLED = "refuse.disabled";
@@ -62,11 +76,13 @@ public final class CommerceRefusals {
      * one, and - for a token the shared lock-reason mapping owns - the finished {@code line} to
      * paint verbatim.
      *
-     * <p>The two ids are what lets a shortfall read as "You need 40 more Bounty Tokens" rather than
-     * "You cannot afford that": the page resolves the name itself, in the player's own locale, and
-     * nests it as an argument. The {@code line} is non-null exactly when the token was DELEGATED
-     * (a gate refusal, or something unrecognised): the page renders it as-is instead of resolving
-     * {@code key} in its own domain, so a gate here reads with the same words as everywhere else.
+     * <p>The two ids are what lets a shortfall read as "You are 40 Bounty Tokens short" rather than
+     * "You cannot afford that": {@link #lines} weighs the id against the price the buyer is quoted and
+     * nests how much is missing as the argument, a wallet's through its own amount line, so the count
+     * and its noun read right in the player's own locale. The {@code line} is non-null exactly when
+     * the token was DELEGATED (a gate refusal, or something unrecognised): the page renders it as-is
+     * instead of resolving {@code key} in its own domain, so a gate here reads with the same words as
+     * everywhere else.
      */
     public record Refusal(@Nonnull String key, @Nullable String currencyId, @Nullable String itemId,
                           @Nullable Message line) {
@@ -85,6 +101,11 @@ public final class CommerceRefusals {
         /** True when the shared lock-reason mapping owns this token and {@link #line} is the answer. */
         public boolean isDelegated() {
             return line != null;
+        }
+
+        /** True when the buyer is short of a wallet or an item, so the line wants the price to say by how much. */
+        public boolean isShortfall() {
+            return KEY_SHORT_CURRENCY.equals(key) || KEY_SHORT_ITEM.equals(key);
         }
     }
 
@@ -149,6 +170,81 @@ public final class CommerceRefusals {
             // the shared lock-reason mapping so a gate refusal renders its real ask.
             default -> KEY_LOCKED;
         };
+    }
+
+    /**
+     * Why {@code subject} cannot buy {@code offer}, as the lines every page that sells through the shop
+     * engine shows (the storefront, a trainer's offer list). Never empty.
+     *
+     * <p>A gate refusal names every unmet requirement from the evaluator's records through the shared
+     * lock-reason mapping, as the board's locked contract does; a gate whose records name nothing falls
+     * back to its token. A shortfall says how much is missing ("You are 40 Bounty Tokens short"),
+     * weighed against the price the engine quotes this buyer, a wallet's amount through its own amount
+     * line ({@link CurrencyText#amountOf}) so the count and its noun read right in every language. Any
+     * other refusal is its one sentence.
+     */
+    @Nonnull
+    public static List<Message> lines(@Nonnull ShopEngine engine, @Nonnull Subject subject,
+            @Nonnull ShopOffer offer, @Nullable String reason, @Nullable CurrencyText.Source names) {
+        if (GateRefusal.fromToken(reason) != null) {
+            List<Message> lines = LockReasons.linesOf(engine.gateRefusals(subject, offer));
+            if (!lines.isEmpty()) {
+                return lines;
+            }
+        }
+        Refusal refusal = of(reason);
+        if (refusal.isShortfall()) {
+            return List.of(shortfallLine(refusal, engine.costs(), subject, engine.priceFor(subject, offer),
+                    names));
+        }
+        return List.of(lineOf(refusal));
+    }
+
+    /**
+     * One refusal token as its sentence, for a caller with no price in hand (a reroll, a storefront
+     * that closed, a board). How much a shortfall misses needs the price, so here one reads as the
+     * plain cannot-pay line; a page refusing a purchase reads {@link #lines}.
+     */
+    @Nonnull
+    public static Message line(@Nullable String reason) {
+        Refusal refusal = of(reason);
+        return refusal.isShortfall() ? chrome(KEY_CANNOT_PAY) : lineOf(refusal);
+    }
+
+    @Nonnull
+    private static Message lineOf(@Nonnull Refusal refusal) {
+        return refusal.line() != null ? refusal.line() : chrome(refusal.key());
+    }
+
+    /**
+     * How far {@code subject} is from paying {@code price}, in the one component the refusal named: a
+     * wallet as its amount line ("40 Bounty Tokens"), an item as its name and a count. The plain
+     * cannot-pay line when the price no longer comes up short there (a balance that moved since the
+     * check) or the wallet cannot be read.
+     */
+    @Nonnull
+    private static Message shortfallLine(@Nonnull Refusal refusal, @Nonnull CostEngine costs,
+            @Nonnull Subject subject, @Nonnull Cost price, @Nullable CurrencyText.Source names) {
+        String id = refusal.currencyId() != null ? refusal.currencyId() : refusal.itemId();
+        if (id != null) {
+            try {
+                Long missing = costs.shortfall(subject, price).get(id);
+                if (missing != null && missing > 0L) {
+                    return refusal.currencyId() != null
+                            ? chrome(KEY_SHORT_CURRENCY,
+                                    CommerceChips.amountAndName(costs.currencies(), id, missing, names))
+                            : chrome(KEY_SHORT_ITEM, CommerceChips.itemName(id), missing);
+                }
+            } catch (Throwable t) {
+                SafeLog.fine("[commerce] a shortfall could not be weighed: " + t.getMessage());
+            }
+        }
+        return chrome(KEY_CANNOT_PAY);
+    }
+
+    @Nonnull
+    private static Message chrome(@Nonnull String key, @Nonnull Object... args) {
+        return Msg.key(CHROME_PREFIX + key, args);
     }
 
     @Nullable

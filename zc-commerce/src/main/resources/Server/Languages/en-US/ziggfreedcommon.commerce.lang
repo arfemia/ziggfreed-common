@@ -107,14 +107,18 @@ wallet.toast.new = New: {0}
 wallet.toast.new.row = {0}: {1}
 
 # ==================== why something refused ====================
+#
+# Short of a wallet: {0} is how much is missing, read through the wallet's own amount line ("3 Gold
+# Coins"), so the count and its noun come from one line. Short of an item: {0} the item's name, {1} how
+# many more.
 
 refuse.locked = You cannot do that yet.
 refuse.disabled = That is not available.
 refuse.unknown_offer = That is no longer for sale.
 refuse.limit_daily = You have bought as many of those as you can today.
 refuse.limit_total = You have bought as many of those as you ever can.
-refuse.short_currency = You do not have enough {0}.
-refuse.short_item = You do not have enough {0}.
+refuse.short_currency = You are {0} short.
+refuse.short_item = {0}: you need {1, number} more.
 refuse.no_room = Your inventory is full.
 refuse.cannot_pay = You cannot afford that.
 refuse.refunded = Nothing could be delivered, so you were paid back.
