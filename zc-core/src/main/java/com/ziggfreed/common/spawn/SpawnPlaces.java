@@ -146,20 +146,29 @@ public final class SpawnPlaces {
         for (String role : roles) {
             for (Map.Entry<String, List<Seen>> named : matching(all, role)) {
                 for (Seen seen : named.getValue()) {
-                    for (String word : seen.chain()) {
-                        if (ContentKeys.known(SpawnPlaceNames.PLACE_KEY + word)) {
-                            out.merge(named.getKey() + '|' + word + '|' + seen.source() + '|' + seen.rule(),
-                                    new Origin(named.getKey(), word, seen.source(), seen.rule(), seen.event(),
-                                            seen.share()),
-                                    (a, b) -> new Origin(a.role(), a.place(), a.source(), a.rule(), a.event(),
-                                            a.share() + b.share()));
-                            break;
-                        }
+                    String word = placeWord(seen);
+                    if (word != null) {
+                        out.merge(named.getKey() + '|' + word + '|' + seen.source() + '|' + seen.rule(),
+                                new Origin(named.getKey(), word, seen.source(), seen.rule(), seen.event(),
+                                        seen.share()),
+                                (a, b) -> new Origin(a.role(), a.place(), a.source(), a.rule(), a.event(),
+                                        a.share() + b.share()));
                     }
                 }
             }
         }
         return new ArrayList<>(out.values());
+    }
+
+    /** The place an environment reads as: the first word of its chain a lang key names, or null for none. */
+    @Nullable
+    private static String placeWord(@Nonnull Seen seen) {
+        for (String word : seen.chain()) {
+            if (ContentKeys.known(SpawnPlaceNames.PLACE_KEY + word)) {
+                return word;
+            }
+        }
+        return null;
     }
 
     /**
@@ -245,15 +254,12 @@ public final class SpawnPlaces {
         for (String role : roles) {
             for (Map.Entry<String, List<Seen>> named : matching(all, role)) {
                 for (Seen seen : named.getValue()) {
-                    for (String word : seen.chain()) {
-                        // The place an environment reads as is its first word a lang key names, as origins() reads it.
-                        if (ContentKeys.known(SpawnPlaceNames.PLACE_KEY + word)) {
-                            String zone = seen.zone() == null ? "" : seen.zone();
-                            times.computeIfAbsent(word, k -> new HashMap<>())
-                                    .computeIfAbsent(zone, k -> new ArrayList<>()).add(seen.time());
-                            shares.computeIfAbsent(word, k -> new HashMap<>()).merge(zone, seen.share(), Double::sum);
-                            break;
-                        }
+                    String word = placeWord(seen);
+                    if (word != null) {
+                        String zone = seen.zone() == null ? "" : seen.zone();
+                        times.computeIfAbsent(word, k -> new HashMap<>())
+                                .computeIfAbsent(zone, k -> new ArrayList<>()).add(seen.time());
+                        shares.computeIfAbsent(word, k -> new HashMap<>()).merge(zone, seen.share(), Double::sum);
                     }
                 }
             }

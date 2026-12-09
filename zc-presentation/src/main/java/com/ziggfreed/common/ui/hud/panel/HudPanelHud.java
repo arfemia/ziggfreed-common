@@ -241,11 +241,6 @@ public abstract class HudPanelHud extends KeyedCustomHud {
         boolean drawsFill() {
             return reading != null;
         }
-
-        /** Whether the row is about an item. */
-        boolean carriesItem() {
-            return itemId != null;
-        }
     }
 
     /**

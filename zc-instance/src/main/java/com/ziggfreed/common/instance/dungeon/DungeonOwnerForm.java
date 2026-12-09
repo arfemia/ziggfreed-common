@@ -13,7 +13,6 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.ziggfreed.common.instance.claims.RewardChestForm;
 import com.ziggfreed.common.owner.OwnerFileBinding;
-import com.ziggfreed.common.owner.OwnerLift;
 import com.ziggfreed.common.owner.OwnerLifts;
 
 /**

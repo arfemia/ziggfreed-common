@@ -46,50 +46,12 @@ final class ShapeWalks {
 
     /**
      * Every qualifying cell joined to {@code (ox, oy, oz)} through qualifying cells, corner to corner (the 26 around
-     * each), breadth first so the nearest come first, at most {@code max} of them.
+     * each), breadth first so the nearest come first, at most {@code max} of them: {@link #spread} with nothing to
+     * pass through.
      */
     @Nonnull
     static List<int[]> connected(int ox, int oy, int oz, int max, @Nonnull Cells cells) {
-        List<int[]> out = new ArrayList<>();
-        if (max <= 0) {
-            return out;
-        }
-        Set<Long> seen = new HashSet<>();
-        ArrayDeque<int[]> queue = new ArrayDeque<>();
-        seen.add(pack(ox, oy, oz));
-        queue.add(new int[] {ox, oy, oz});
-        int visited = 0;
-        while (!queue.isEmpty() && out.size() < max && visited < VISIT_LIMIT) {
-            int[] at = queue.poll();
-            for (int dx = -1; dx <= 1; dx++) {
-                for (int dy = -1; dy <= 1; dy++) {
-                    for (int dz = -1; dz <= 1; dz++) {
-                        if (dx == 0 && dy == 0 && dz == 0) {
-                            continue;
-                        }
-                        int x = at[0] + dx;
-                        int y = at[1] + dy;
-                        int z = at[2] + dz;
-                        if (Math.abs(x - ox) > REACH || Math.abs(y - oy) > REACH || Math.abs(z - oz) > REACH
-                                || !seen.add(pack(x, y, z))) {
-                            continue;
-                        }
-                        if (++visited > VISIT_LIMIT) {
-                            return out;
-                        }
-                        if (cells.takes(x, y, z)) {
-                            int[] cell = {x, y, z};
-                            out.add(cell);
-                            queue.add(cell);
-                            if (out.size() >= max) {
-                                return out;
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        return out;
+        return spread(ox, oy, oz, max, cells, (x, y, z) -> false);
     }
 
     /**

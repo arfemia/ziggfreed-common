@@ -21,7 +21,6 @@ import com.ziggfreed.common.progress.gate.GateSpec;
 import com.ziggfreed.common.rotation.PoolSeed;
 import com.ziggfreed.common.rotation.PoolSlot;
 import com.ziggfreed.common.rotation.RerollSpec;
-import com.ziggfreed.common.rotation.RotationSpec;
 import com.ziggfreed.common.rotation.SelectionStrategies;
 import com.ziggfreed.common.rotation.SelectionStrategy;
 import com.ziggfreed.common.rotation.SlotRerollEngine;

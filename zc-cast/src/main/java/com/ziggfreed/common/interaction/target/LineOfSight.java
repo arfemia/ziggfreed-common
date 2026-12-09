@@ -1,6 +1,5 @@
 package com.ziggfreed.common.interaction.target;
 
-import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import org.joml.Vector3d;
