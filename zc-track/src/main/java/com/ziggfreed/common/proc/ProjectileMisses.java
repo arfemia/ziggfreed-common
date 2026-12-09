@@ -279,11 +279,6 @@ final class ProjectileMisses {
         }
     }
 
-    /** Did the projectile {@code ref} strike a creature? */
-    static boolean hasStruck(@Nonnull Ref<EntityStore> ref) {
-        return STRUCK.contains(ref);
-    }
-
     /**
      * The note of what the projectile behind {@code damage} flew from (a hit it dealt, a kill's blow, a blast it
      * burst in), or null when no projectile dealt it or none was noted.

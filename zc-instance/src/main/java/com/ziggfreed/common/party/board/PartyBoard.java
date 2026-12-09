@@ -101,12 +101,6 @@ public final class PartyBoard {
         return built;
     }
 
-    /** The board when one was built, else null: a disconnect or a sweep never builds one. */
-    @Nullable
-    static PartyBoard ifBuilt() {
-        return shared;
-    }
-
     /** Start the sweep on the library's scheduler; at setup. A board that was never built sweeps nothing. */
     public static void startSweep() {
         try {

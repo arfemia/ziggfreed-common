@@ -145,11 +145,6 @@ public final class ItemSpawnedMobs {
         }
     }
 
-    /** Is ({@code x}, {@code y}, {@code z}) in {@code world} inside a spot armed in the last {@link #ARM_MS}? */
-    static boolean armedNear(@Nonnull World world, double x, double y, double z, long nowMs) {
-        return armAt(world, x, y, z, nowMs) != null;
-    }
-
     /**
      * The newest spot armed in the last {@link #ARM_MS} that ({@code x}, {@code y}, {@code z}) in {@code world} is
      * inside, or null for none.

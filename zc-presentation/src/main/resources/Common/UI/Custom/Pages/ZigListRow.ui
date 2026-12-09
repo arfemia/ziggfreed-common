@@ -1,4 +1,3 @@
-$C = "../Common.ui";
 $Z = "../Common/ZigButtons.ui";
 $ZT = "../Common/ZigType.ui";
 $ZK = "../Common/ZigTokens.ui";
