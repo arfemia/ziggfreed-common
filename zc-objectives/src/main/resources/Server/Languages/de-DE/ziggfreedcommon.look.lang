@@ -1,0 +1,42 @@
+# The player-facing look lines. A look is how everyone around a player sees them: a glow, a trail, a shimmer. A
+# player owns any number and wears one at a time. The file name is the key PREFIX: an entry here resolves as
+# ziggfreedcommon.look.<key>. A look is named by look.<id>.name in whichever lang file ships it (else its id spelled
+# out) and described by look.<id>.flavor.
+
+# How a Look reward reads on a reward chip: {0} is the look's name.
+chip = Look: {0}
+
+# What a requirement on a look reads as, where a lock line names it (Factors/Look_Worn.json).
+factor.look_worn = ein Look, den du trägst
+
+# The notice when a player gets a look: {0} is its name. unlocked_hint follows it when they wear another look, so the
+# new one waits; unlocked_worn_hint when they wore none, so they wear the new one at once.
+unlocked = Neuer Look: {0}
+unlocked_hint = Trage ihn in den Einstellungen unter Titel.
+unlocked_worn_hint = Du trägst ihn jetzt. Wechsle den Look oder lege ihn in den Einstellungen unter Titel ab.
+
+# The looks on the title picker. In count, {0} is how many looks the player owns and {1} how many they can see in all
+# (a secret look counts once owned). on and off are a look's button: on while it is worn. In now_wearing and locked,
+# {0} is the look's name.
+picker.count = Looks ({0, number} von {1, number})
+picker.note = So sehen dich alle um dich herum. Du trägst immer nur einen Look.
+picker.none = Noch keine Looks. Ein Shop, eine Quest oder ein Erfolg kann dir einen zum Tragen geben.
+picker.on = Getragen
+picker.off = Tragen
+picker.now_wearing = Du trägst jetzt {0}.
+picker.taken_off = Du trägst jetzt keinen Look mehr.
+picker.locked = Du kannst {0} gerade nicht tragen.
+
+# The Looks screen on the owner menu (/zigadmin).
+form.title = Looks
+form.desc = Ob ein neuer Look sofort getragen wird, dazu der Schalter, die Listenposition und die Geheimhaltung jedes Looks.
+form.heading.wear = Neue Looks
+form.auto_wear = Neuen Look sofort tragen
+form.auto_wear.hint = An zieht einen Look an, den ein Spieler erhält, solange er keinen trägt. Aus überlässt die Wahl ihm. Zurücksetzen gibt den Wert des Servers zurück.
+form.note = Wähle unten einen Look, um ihn zu ändern. Was er zeigt, steht weiter in seiner Datei für den gehaltenen Effekt.
+form.enabled = Im Angebot
+form.enabled.hint = Aus nimmt diesen Look allen ab und aus der Liste, ohne ihn jemandem wegzunehmen, der ihn hat. Zurücksetzen gibt den Wert des Packs zurück.
+form.order = Position in der Liste
+form.order.hint = Kleinere Zahlen stehen weiter vorn in der Liste der Looks. Looks mit gleicher Zahl werden nach ID sortiert. Zurücksetzen gibt den Wert des Packs zurück.
+form.hidden = Geheim, bis erhalten
+form.hidden.hint = An hält diesen Look aus der Zahl der erhältlichen Looks heraus, bis ein Spieler ihn hat. Zurücksetzen gibt den Wert des Packs zurück.

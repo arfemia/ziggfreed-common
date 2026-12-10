@@ -1,0 +1,42 @@
+# The player-facing look lines. A look is how everyone around a player sees them: a glow, a trail, a shimmer. A
+# player owns any number and wears one at a time. The file name is the key PREFIX: an entry here resolves as
+# ziggfreedcommon.look.<key>. A look is named by look.<id>.name in whichever lang file ships it (else its id spelled
+# out) and described by look.<id>.flavor.
+
+# How a Look reward reads on a reward chip: {0} is the look's name.
+chip = Aspecto: {0}
+
+# What a requirement on a look reads as, where a lock line names it (Factors/Look_Worn.json).
+factor.look_worn = un aspecto que llevas puesto
+
+# The notice when a player gets a look: {0} is its name. unlocked_hint follows it when they wear another look, so the
+# new one waits; unlocked_worn_hint when they wore none, so they wear the new one at once.
+unlocked = Aspecto nuevo: {0}
+unlocked_hint = Úsalo en Ajustes, en Título.
+unlocked_worn_hint = Ya lo llevas puesto. Cambia de aspecto o quítatelo en Ajustes, en Título.
+
+# The looks on the title picker. In count, {0} is how many looks the player owns and {1} how many they can see in all
+# (a secret look counts once owned). on and off are a look's button: on while it is worn. In now_wearing and locked,
+# {0} is the look's name.
+picker.count = Aspectos ({0, number} de {1, number})
+picker.note = Cómo te ven todos a tu alrededor. Llevas un aspecto a la vez.
+picker.none = Aún no tienes aspectos. Una tienda, una misión o un logro pueden darte uno para usar.
+picker.on = Usado
+picker.off = Usar
+picker.now_wearing = Ahora llevas {0}.
+picker.taken_off = Ahora no llevas ningún aspecto.
+picker.locked = No puedes usar {0} ahora mismo.
+
+# The Looks screen on the owner menu (/zigadmin).
+form.title = Aspectos
+form.desc = Si un aspecto nuevo se usa al instante, y el interruptor, el lugar en la lista y el secreto de cada aspecto.
+form.heading.wear = Aspectos nuevos
+form.auto_wear = Usar un aspecto nuevo al instante
+form.auto_wear.hint = Activado, pone un aspecto que un jugador consigue mientras no lleve ninguno. Desactivado, la elección queda en sus manos. Restablecer devuelve el valor del propio servidor.
+form.note = Elige un aspecto de abajo para cambiarlo. Lo que muestra sigue en su archivo de efecto.
+form.enabled = En oferta
+form.enabled.hint = Desactivado, quita este aspecto a todos y lo saca de la lista, sin quitárselo a quien ya lo tiene. Restablecer devuelve el valor del propio pack.
+form.order = Lugar en la lista
+form.order.hint = Un número menor va primero en la lista de aspectos. Los aspectos con el mismo número se ordenan por id. Restablecer devuelve el valor del propio pack.
+form.hidden = Secreto hasta tenerlo
+form.hidden.hint = Activado, mantiene este aspecto fuera de la cuenta de aspectos por conseguir hasta que un jugador lo tiene. Restablecer devuelve el valor del propio pack.

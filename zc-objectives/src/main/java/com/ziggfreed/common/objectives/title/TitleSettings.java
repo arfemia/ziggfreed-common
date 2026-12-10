@@ -9,6 +9,7 @@ import javax.annotation.Nullable;
 import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.ziggfreed.common.entity.title.ActiveTitles;
+import com.ziggfreed.common.objectives.look.LookConfig;
 import com.ziggfreed.common.objectives.title.page.TitlePickerPages;
 import com.ziggfreed.common.settings.page.SettingsDestinations;
 import com.ziggfreed.common.settings.page.SettingsRow;
@@ -19,8 +20,8 @@ import com.ziggfreed.common.ui.hud.settings.HudSettingsPages;
 
 /**
  * The Settings tab's Title card: a tile naming the title the player shows and how many they have earned, opening the
- * picker (whose Back returns here), shown while any title is on offer; and, for the HUD page's own audience alone, a
- * tile opening the server's HUD layout.
+ * picker (whose Back returns here), shown while any title or look is on offer; and, for the HUD page's own audience
+ * alone, a tile opening the server's HUD layout.
  */
 public final class TitleSettings {
 
@@ -42,9 +43,12 @@ public final class TitleSettings {
                         TitleSettings::administers, LAYOUT_TILE)));
     }
 
-    /** Whether the title tile shows: while any title is on offer, a Hidden one included. */
+    /**
+     * Whether the title tile shows: while any title or any look is on offer, a Hidden one included (the picker is
+     * where looks are worn too, so a server with looks and no titles still needs the way in).
+     */
     static boolean offers(@Nonnull SettingsViewer viewer) {
-        return TitleConfig.getInstance().anyOnOffer();
+        return TitleConfig.getInstance().anyOnOffer() || LookConfig.getInstance().anyOnOffer();
     }
 
     /** Whether the viewer may open the server's HUD layout: the HUD page's own audience, asked about this player. */

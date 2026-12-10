@@ -30,6 +30,7 @@ import com.ziggfreed.common.instance.hub.HubDistrictConfig;
 import com.ziggfreed.common.loot.LootableConfig;
 import com.ziggfreed.common.loot.trigger.BonusRowConfig;
 import com.ziggfreed.common.npc.placement.asset.NpcPlacementConfig;
+import com.ziggfreed.common.objectives.look.LookConfig;
 import com.ziggfreed.common.objectives.title.MarkConfig;
 import com.ziggfreed.common.playerstats.asset.StatConfig;
 import com.ziggfreed.common.proc.CounterConfig;
@@ -131,6 +132,7 @@ class FrameworkModGateWiringTest {
                 new Gated("Factors", "DerivedFactorConfig", DerivedFactorConfig.MOD_GATE_STORE));
         GATED.put("AlmanacEntryAsset", new Gated("Almanac", "AlmanacEntryConfig", AlmanacEntryConfig.MOD_GATE_STORE));
         GATED.put("MarkAsset", new Gated("Marks", "MarkConfig", MarkConfig.MOD_GATE_STORE));
+        GATED.put("LookAsset", new Gated("Looks", "LookConfig", LookConfig.MOD_GATE_STORE));
         GATED.put("StatAsset", new Gated("Stats", "StatConfig", StatConfig.MOD_GATE_STORE));
     }
 
@@ -208,6 +210,9 @@ class FrameworkModGateWiringTest {
                     "public static void reload()", "GateSpec.missingMod("),
             new OwnerReader("MarkAsset", "MarkOwnerLayers.reload();",
                     module("zc-objectives", "objectives", "title", "MarkOwnerLayers.java"),
+                    "public static void reload()", "GateSpec.missingMod("),
+            new OwnerReader("LookAsset", "LookOwnerLayers.reload();",
+                    module("zc-objectives", "objectives", "look", "LookOwnerLayers.java"),
                     "public static void reload()", "GateSpec.missingMod("),
             new OwnerReader("NpcPlacementAsset", "NpcPlacementOverrides.getInstance().applyOwnerLayer();",
                     module("zc-dialogue", "npc", "placement", "asset", "NpcPlacementOverrides.java"),

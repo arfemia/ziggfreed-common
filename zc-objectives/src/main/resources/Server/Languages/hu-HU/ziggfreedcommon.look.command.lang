@@ -1,0 +1,27 @@
+# The /ziglook command family: help text and answers.
+# The file name is the key PREFIX: an entry here resolves as ziggfreedcommon.look.command.<key>.
+# The desc.* keys are what the engine's own help resolves a command or an argument through. In grant.done and the
+# others, {0} is the player's name and {1} the look id. In list.header, {1} is how many looks they own.
+
+desc.family = Egy játékos kinézeteinek kiadása, visszavonása és felsorolása.
+desc.grant = Kinézet adása egy játékosnak.
+desc.revoke = Kinézet elvétele egy játékostól.
+desc.list = Felsorolja a játékos kinézeteit.
+desc.arg.player = A játékos, akin a parancs hat. Alapértelmezés: te.
+desc.arg.look = A kinézet azonosítója.
+
+player.needed = Add meg a játékost így: --player=<name>
+player.offline = Ez a játékos nincs fenn, és a kinézetei a saját entitásán élnek.
+player.no_record = {0}-nak nincs kinézetnyilvántartása, amelybe írni lehetne.
+look.needed = Add meg a kinézetet így: --look=<id>
+look.refused = A(z) '{0}' nem használható kinézetazonosító: '|' vagy ':' van benne, amelyet a mentési formátum fenntart.
+
+grant.done = A(z) '{1}' kinézet megadva neki: {0}.
+grant.already = {0} már rendelkezik a(z) '{1}' kinézettel.
+grant.unknown = Semmi betöltött nem definiál '{0}' kinézetet; mégis megkapja, arra az esetre, ha a csomag, amely hozza, később töltődik be.
+revoke.done = A(z) '{1}' kinézet elvéve tőle: {0}.
+revoke.absent = {0}-nak nem volt meg a(z) '{1}' kinézet.
+list.header = {0} kinézetei ({1, number}):
+list.row = - {0}
+list.row_worn = - {0} (viselt)
+list.none = {0}-nak nincs kinézete.

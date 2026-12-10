@@ -1,0 +1,42 @@
+# The player-facing look lines. A look is how everyone around a player sees them: a glow, a trail, a shimmer. A
+# player owns any number and wears one at a time. The file name is the key PREFIX: an entry here resolves as
+# ziggfreedcommon.look.<key>. A look is named by look.<id>.name in whichever lang file ships it (else its id spelled
+# out) and described by look.<id>.flavor.
+
+# How a Look reward reads on a reward chip: {0} is the look's name.
+chip = Aspetto: {0}
+
+# What a requirement on a look reads as, where a lock line names it (Factors/Look_Worn.json).
+factor.look_worn = un aspetto che indossi
+
+# The notice when a player gets a look: {0} is its name. unlocked_hint follows it when they wear another look, so the
+# new one waits; unlocked_worn_hint when they wore none, so they wear the new one at once.
+unlocked = Nuovo aspetto: {0}
+unlocked_hint = Indossalo nelle Impostazioni, sotto Titolo.
+unlocked_worn_hint = Ora lo indossi. Cambia aspetto o toglilo nelle Impostazioni, sotto Titolo.
+
+# The looks on the title picker. In count, {0} is how many looks the player owns and {1} how many they can see in all
+# (a secret look counts once owned). on and off are a look's button: on while it is worn. In now_wearing and locked,
+# {0} is the look's name.
+picker.count = Aspetti ({0, number} di {1, number})
+picker.note = Come ti vedono tutti intorno a te. Indossi un aspetto alla volta.
+picker.none = Ancora nessun aspetto. Un negozio, una missione o un'impresa può darti un aspetto da indossare.
+picker.on = Indossato
+picker.off = Indossa
+picker.now_wearing = Ora indossi {0}.
+picker.taken_off = Ora non indossi nessun aspetto.
+picker.locked = Non puoi indossare {0} adesso.
+
+# The Looks screen on the owner menu (/zigadmin).
+form.title = Aspetti
+form.desc = Se un nuovo aspetto viene indossato subito, e l'interruttore, il posto nell'elenco e la segretezza di ogni aspetto.
+form.heading.wear = Nuovi aspetti
+form.auto_wear = Indossa subito un nuovo aspetto
+form.auto_wear.hint = Attivo fa indossare un aspetto ottenuto da un giocatore che non ne indossa nessuno. Disattivo lascia la scelta a lui. Reimposta restituisce il valore del server.
+form.note = Scegli un aspetto qui sotto per modificarlo. Ciò che mostra resta nel suo file di effetto.
+form.enabled = In offerta
+form.enabled.hint = Disattivo toglie questo aspetto a tutti e dall'elenco, senza toglierlo a chi lo possiede. Reimposta restituisce il valore del pacchetto.
+form.order = Posto nell'elenco
+form.order.hint = Un numero più basso viene prima nell'elenco degli aspetti. Gli aspetti con lo stesso numero si ordinano per id. Reimposta restituisce il valore del pacchetto.
+form.hidden = Segreto finché non ottenuto
+form.hidden.hint = Attivo tiene questo aspetto fuori dal conteggio degli aspetti da ottenere finché un giocatore non lo ha. Reimposta restituisce il valore del pacchetto.

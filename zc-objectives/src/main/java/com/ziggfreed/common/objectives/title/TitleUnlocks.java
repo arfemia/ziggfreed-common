@@ -251,11 +251,11 @@ public final class TitleUnlocks {
     }
 
     /**
-     * A title id this write path can hold, trimmed and lower-cased, or null for a blank or reserved one. The mark write
-     * path holds its ids to the same rule ({@link MarkUnlocks}).
+     * A title id this write path can hold, trimmed and lower-cased, or null for a blank or reserved one. The mark and
+     * look write paths hold their ids to the same rule ({@link MarkUnlocks}, {@code look/LookUnlocks}).
      */
     @Nullable
-    static String usable(@Nullable String titleId) {
+    public static String usable(@Nullable String titleId) {
         if (titleId == null || titleId.isBlank() || ZigTitleComponent.usesReservedDelimiter(titleId)) {
             return null;
         }

@@ -1,0 +1,31 @@
+{
+  "$Comment": [
+    "What a player sees and hears the instant a look is given to them while they already wear another one, whether a",
+    "quest, an achievement or a shop paid it as a Look reward or an administrator ran /ziglook grant. It fires only for",
+    "a look the player did not already own; giving one again is silent. The second line tells them where to wear it,",
+    "since nothing else does. Look_Unlocked_Worn is its twin for a look worn at once because they wore none.",
+    "",
+    "This is the library's own neutral default, so a bare server gets a notice out of the box. A mod that ships a",
+    "file with this same name in its own pack replaces it, and a server owner can do the same from the owner layer.",
+    "",
+    "The moment carries 'look' (its id) and 'name' (what the look is called, already in the reader's language: its",
+    "TitleKey, else look.<id>.name from whichever lang file ships it, else the id spelled out). 'player' is always",
+    "the name of who got it.",
+    "",
+    "Key is a line from a .lang file; Args names which of those values fill its blanks, in order. Sound is any",
+    "SoundEvent id, played at the player's own position. Tone colours the whole notification: gold Reward here."
+  ],
+  "Toast": {
+    "Title": {
+      "Key": "ziggfreedcommon.look.unlocked",
+      "Args": ["name"]
+    },
+    "Secondary": {
+      "Key": "ziggfreedcommon.look.unlocked_hint"
+    },
+    "Tone": "Reward"
+  },
+  "Sound": {
+    "Id": "SFX_Discovery_Z2_Short"
+  }
+}

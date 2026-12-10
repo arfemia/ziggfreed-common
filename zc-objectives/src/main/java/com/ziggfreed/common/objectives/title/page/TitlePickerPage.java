@@ -27,6 +27,9 @@ import com.ziggfreed.common.achievement.AchievementEngine;
 import com.ziggfreed.common.i18n.Msg;
 import com.ziggfreed.common.objectives.book.ObjectiveBookPage;
 import com.ziggfreed.common.objectives.book.ObjectiveBookPages;
+import com.ziggfreed.common.objectives.look.LookConfig;
+import com.ziggfreed.common.objectives.look.LookText;
+import com.ziggfreed.common.objectives.look.LookUnlocks;
 import com.ziggfreed.common.objectives.runtime.ProgressionDefaults;
 import com.ziggfreed.common.objectives.title.MarkAsset;
 import com.ziggfreed.common.objectives.title.MarkConfig;
@@ -36,8 +39,8 @@ import com.ziggfreed.common.objectives.title.TitleConfig;
 import com.ziggfreed.common.objectives.title.TitleOwnerLayers;
 import com.ziggfreed.common.objectives.title.TitleText;
 import com.ziggfreed.common.objectives.title.TitleUnlocks;
+import com.ziggfreed.common.objectives.title.page.TitlePickerRows.HeldRows;
 import com.ziggfreed.common.objectives.title.page.TitlePickerRows.Line;
-import com.ziggfreed.common.objectives.title.page.TitlePickerRows.MarkRows;
 import com.ziggfreed.common.objectives.title.page.TitlePickerRows.Plan;
 import com.ziggfreed.common.objectives.title.page.TitlePickerRows.Tile;
 import com.ziggfreed.common.progress.runtime.ProgressionRuntime;
@@ -68,15 +71,18 @@ import com.ziggfreed.common.ui.toast.ToastablePage;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
- * The title picker: the preview bar saying how the player appears, the marks they hold (the signs beside a name) as
- * tiles with a Show button each (at most one shown), the titles they have earned as tiles with a Show
- * button each (at most one shown) under an "n of N" head, and every other title on offer they may see as a line
+ * The title picker: the preview bar saying how the player appears, the looks they own (how everyone around them sees
+ * them, nothing beside a name) as tiles with a Wear button each (at most one worn), the marks they hold (the signs
+ * beside a name) as tiles with a Show button each (at most one shown), the titles they have earned as tiles with a
+ * Show button each (at most one shown) under an "n of N" head, and every other title on offer they may see as a line
  * naming the achievement or quest that gives it and how far along they are (or that it waits on their collecting it);
  * a line opens the objective book on that achievement or quest. What it shows is the pure plan
  * {@link TitlePickerRows}; what gives a title is {@link TitleSources}.
  *
  * <p>Show shows that title, or takes it off when it is the one shown; Show none takes any off. Either writes through
- * {@code TitleUnlocks} and repaints only the tiles it moved and the preview, so the scroll position survives. Back
+ * {@code TitleUnlocks} and repaints only the tiles it moved and the preview, so the scroll position survives. Wear
+ * wears that look, or takes it off when it is the one worn, through {@code LookUnlocks}, and repaints only the look
+ * tiles it moved (a look changes nothing beside the name, so the preview stays). Back
  * opens the destination this open was given, else goes where the consumer's {@link TitlePickerDeps} says (the
  * Settings tab by default). Every exit path sends an update or hands the screen to another page.
  */
@@ -94,6 +100,9 @@ public final class TitlePickerPage extends ToastablePage<TitlePickerEventData> {
 
     /** The column the held marks' tiles append into, flat: {@code #Marks[i]}. */
     private static final String MARKS = "#Marks";
+
+    /** The column the owned looks' tiles append into, flat: {@code #Looks[i]}. */
+    private static final String LOOKS = "#Looks";
 
     /** Between a title's name and where it comes from on a not-earned line: spacing, not words. */
     private static final String GAP = "   ";
@@ -113,6 +122,12 @@ public final class TitlePickerPage extends ToastablePage<TitlePickerEventData> {
     /** Mark id to its tile's root. */
     private final Map<String, String> markTileOf = new LinkedHashMap<>();
 
+    /** The owned looks' tiles as last painted. */
+    private List<Tile> lookTiles = List.of();
+
+    /** Look id to its tile's root. */
+    private final Map<String, String> lookTileOf = new LinkedHashMap<>();
+
     /** Where Back goes for this open, winning over the consumer's deps; null leaves Back to them. */
     @Nullable private final Destination back;
 
@@ -129,8 +144,11 @@ public final class TitlePickerPage extends ToastablePage<TitlePickerEventData> {
         tiles = List.of();
         markTileOf.clear();
         markTiles = List.of();
+        lookTileOf.clear();
+        lookTiles = List.of();
         Plan plan = readPlan(ref);
-        MarkRows marks = readMarks(ref);
+        HeldRows marks = readMarks(ref);
+        HeldRows looks = readLooks(ref);
 
         // The title and subtitle are the band frame's hero: the gold title, the line under the game's rule.
         HeroPainter.paint(cmd, new Hero(null, TitleText.picker("title"), null, TitleOwnerLayers.chat()
@@ -141,8 +159,9 @@ public final class TitlePickerPage extends ToastablePage<TitlePickerEventData> {
         SettingsUiUtil.bindNavigation(events);
         SettingsUiUtil.bindButton(events, "#ShowNone", "none");
 
+        renderLooks(cmd, events, looks);
         renderMarks(cmd, events, marks);
-        render(cmd, events, plan, marks.shows());
+        render(cmd, events, plan, marks.shows() || looks.shows());
         renderToastInto(cmd);
     }
 
@@ -172,7 +191,7 @@ public final class TitlePickerPage extends ToastablePage<TitlePickerEventData> {
 
     /** The player's marks against what is on offer; a read that fails shows no marks rather than failing the page. */
     @Nonnull
-    private MarkRows readMarks(@Nonnull Ref<EntityStore> ref) {
+    private HeldRows readMarks(@Nonnull Ref<EntityStore> ref) {
         try {
             Ref<EntityStore> own = playerEntityRef(ref);
             Store<EntityStore> ownStore = own.getStore();
@@ -180,7 +199,21 @@ public final class TitlePickerPage extends ToastablePage<TitlePickerEventData> {
                     MarkConfig.getInstance());
         } catch (Throwable t) {
             SafeLog.warn("[mark] the picker could not read the player's marks: " + t.getMessage());
-            return new MarkRows(List.of(), TitleConfig.Tally.NONE);
+            return new HeldRows(List.of(), TitleConfig.Tally.NONE);
+        }
+    }
+
+    /** The player's looks against what is on offer; a read that fails shows no looks rather than failing the page. */
+    @Nonnull
+    private HeldRows readLooks(@Nonnull Ref<EntityStore> ref) {
+        try {
+            Ref<EntityStore> own = playerEntityRef(ref);
+            Store<EntityStore> ownStore = own.getStore();
+            return TitlePickerRows.looks(LookUnlocks.owned(ownStore, own), LookUnlocks.worn(ownStore, own),
+                    LookConfig.getInstance());
+        } catch (Throwable t) {
+            SafeLog.warn("[look] the picker could not read the player's looks: " + t.getMessage());
+            return new HeldRows(List.of(), TitleConfig.Tally.NONE);
         }
     }
 
@@ -229,7 +262,7 @@ public final class TitlePickerPage extends ToastablePage<TitlePickerEventData> {
      * as tiles, each its sign and name with a Show button. Nothing shows on a server that offers no mark to a player
      * holding none.
      */
-    private void renderMarks(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events, @Nonnull MarkRows marks) {
+    private void renderMarks(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events, @Nonnull HeldRows marks) {
         if (!marks.shows()) {
             return;
         }
@@ -243,21 +276,63 @@ public final class TitlePickerPage extends ToastablePage<TitlePickerEventData> {
             return;
         }
         cmd.set(MARKS + ".Visible", true);
-        for (int i = 0; i < marks.held().size(); i++) {
-            Tile tile = marks.held().get(i);
-            cmd.append(MARKS, TILE_TEMPLATE);
-            String sel = MARKS + "[" + i + "]";
-            markTileOf.put(tile.titleId(), sel);
-            cmd.set(sel + " #Name.TextSpans", markName(tile.titleId()));
-            Message flavor = MarkText.flavorOf(tile.titleId());
+        appendTiles(cmd, events, MARKS, marks.held(), markTileOf, TitlePickerPage::markName, MarkText::flavorOf,
+                this::paintTile, "mark", "Mark");
+        markTiles = marks.held();
+    }
+
+    /**
+     * The looks part, above the marks: its head ("Looks (n of N)"), the line saying what a look is (or, with none
+     * owned, where looks come from), and the owned looks as tiles, each its name with a Wear button. Nothing shows on
+     * a server that offers no look to a player owning none.
+     */
+    private void renderLooks(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events, @Nonnull HeldRows looks) {
+        if (!looks.shows()) {
+            return;
+        }
+        cmd.set("#LooksHead.Visible", true);
+        cmd.set("#LooksHead.TextSpans", LookText.picker("count", looks.tally().earnedCount(),
+                looks.tally().total()));
+        cmd.set("#LooksNote.Visible", true);
+        cmd.set("#LooksNote.TextSpans", looks.held().isEmpty() ? LookText.picker("none") : LookText.picker("note"));
+        if (looks.held().isEmpty()) {
+            return;
+        }
+        cmd.set(LOOKS + ".Visible", true);
+        appendTiles(cmd, events, LOOKS, looks.held(), lookTileOf, LookText::nameOf, LookText::flavorOf,
+                this::paintLook, "look", "Look");
+        lookTiles = looks.held();
+    }
+
+    /**
+     * Append {@code held} into {@code host} as tiles, flat ({@code host[i]}), each named, its line under the name when
+     * it has one, painted on or not, and its button sending {@code action} with its id under {@code idKey}; each
+     * tile's root is kept in {@code roots} by id.
+     */
+    private static void appendTiles(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
+            @Nonnull String host, @Nonnull List<Tile> held, @Nonnull Map<String, String> roots,
+            @Nonnull Function<String, Message> name, @Nonnull Function<String, Message> flavorOf,
+            @Nonnull TilePaint paint, @Nonnull String action, @Nonnull String idKey) {
+        for (int i = 0; i < held.size(); i++) {
+            Tile tile = held.get(i);
+            cmd.append(host, TILE_TEMPLATE);
+            String sel = host + "[" + i + "]";
+            roots.put(tile.titleId(), sel);
+            cmd.set(sel + " #Name.TextSpans", name.apply(tile.titleId()));
+            Message flavor = flavorOf.apply(tile.titleId());
             if (flavor != null) {
                 cmd.set(sel + " #Flavor.TextSpans", flavor);
                 cmd.set(sel + " #Flavor.Visible", true);
             }
-            paintTile(cmd, sel, tile.shown());
-            SettingsUiUtil.bindButton(events, sel + " #Show", "mark", "Mark", tile.titleId());
+            paint.paint(cmd, sel, tile.shown());
+            SettingsUiUtil.bindButton(events, sel + " #Show", action, idKey, tile.titleId());
         }
-        markTiles = marks.held();
+    }
+
+    /** How a tile of one part paints as on (shown, worn) or not. */
+    @FunctionalInterface
+    private interface TilePaint {
+        void paint(@Nonnull UICommandBuilder cmd, @Nonnull String tile, boolean on);
     }
 
     /** A mark's tile name: its sign, then its name ("¤ Gold Badge"). */
@@ -269,10 +344,11 @@ public final class TitlePickerPage extends ToastablePage<TitlePickerEventData> {
         return sign == null ? name : Msg.join(sign, Msg.raw(SPACE), name);
     }
 
+    /** The titles' part; {@code partsAbove} is whether the looks or the marks above it show, so the body stands. */
     private void render(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events, @Nonnull Plan plan,
-            boolean marksShow) {
-        if (marksShow && (plan.noneOnServer() || plan.secretsOnly())) {
-            // Marks to show but no title in sight: the titles' part stays empty, the marks above it stand.
+            boolean partsAbove) {
+        if (partsAbove && (plan.noneOnServer() || plan.secretsOnly())) {
+            // Looks or marks to show but no title in sight: the titles' part stays empty, the parts above it stand.
             cmd.set("#ShowNone.Visible", false);
             cmd.set("#EarnedHead.Visible", false);
             cmd.set(EARNED + ".Visible", false);
@@ -320,30 +396,28 @@ public final class TitlePickerPage extends ToastablePage<TitlePickerEventData> {
 
     private void renderTiles(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
             @Nonnull List<Tile> earned) {
-        for (int i = 0; i < earned.size(); i++) {
-            Tile tile = earned.get(i);
-            cmd.append(EARNED, TILE_TEMPLATE);
-            String sel = EARNED + "[" + i + "]";
-            tileOf.put(tile.titleId(), sel);
-            cmd.set(sel + " #Name.TextSpans", TitleText.nameOf(tile.titleId()));
-            Message flavor = TitleText.flavorOf(tile.titleId());
-            if (flavor != null) {
-                cmd.set(sel + " #Flavor.TextSpans", flavor);
-                cmd.set(sel + " #Flavor.Visible", true);
-            }
-            paintTile(cmd, sel, tile.shown());
-            SettingsUiUtil.bindButton(events, sel + " #Show", "press", "Title", tile.titleId());
-        }
+        appendTiles(cmd, events, EARNED, earned, tileOf, TitleText::nameOf, TitleText::flavorOf, this::paintTile,
+                "press", "Title");
         tiles = earned;
     }
 
-    /** A tile as shown or not: its Memories face (complete or default) and its button's word and look. */
+    /** A title's or a mark's tile as shown or not, its button reading Shown or Show. */
     private void paintTile(@Nonnull UICommandBuilder cmd, @Nonnull String tile, boolean shown) {
-        cmd.set(tile + " #FaceShown.Visible", shown);
-        cmd.set(tile + " #FaceRest.Visible", !shown);
-        ZigRichButton.text(cmd, tile + " #Show", shown ? TitleText.picker("on") : TitleText.picker("off"));
+        paintFace(cmd, tile, shown, shown ? TitleText.picker("on") : TitleText.picker("off"));
+    }
+
+    /** A look's tile as worn or not, its button reading Worn or Wear. */
+    private void paintLook(@Nonnull UICommandBuilder cmd, @Nonnull String tile, boolean worn) {
+        paintFace(cmd, tile, worn, worn ? LookText.picker("on") : LookText.picker("off"));
+    }
+
+    /** A tile as on or not: its Memories face (complete or default) and its button's {@code word} and look. */
+    private void paintFace(@Nonnull UICommandBuilder cmd, @Nonnull String tile, boolean on, @Nonnull Message word) {
+        cmd.set(tile + " #FaceShown.Visible", on);
+        cmd.set(tile + " #FaceRest.Visible", !on);
+        ZigRichButton.text(cmd, tile + " #Show", word);
         ZigStyles.apply(cmd, tile + " #Show.Style",
-                shown ? ZigStyles.Name.BUTTON_PRIMARY : ZigStyles.Name.BUTTON_SECONDARY, playerRef);
+                on ? ZigStyles.Name.BUTTON_PRIMARY : ZigStyles.Name.BUTTON_SECONDARY, playerRef);
     }
 
     private static void renderLines(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
@@ -430,6 +504,7 @@ public final class TitlePickerPage extends ToastablePage<TitlePickerEventData> {
             switch (action) {
                 case "press" -> handlePress(store, ref, data.title);
                 case "mark" -> handleMark(store, ref, data.mark);
+                case "look" -> handleLook(store, ref, data.look);
                 case "none" -> handleNone(store, ref);
                 case "open" -> {
                     if (data.quest != null && !data.quest.isBlank()) {
@@ -496,15 +571,7 @@ public final class TitlePickerPage extends ToastablePage<TitlePickerEventData> {
                 : MarkUnlocks.show(store, ref, playerRef, id);
         UICommandBuilder cmd = new UICommandBuilder();
         if (outcome.changed()) {
-            List<Tile> next = TitlePickerRows.showing(markTiles, MarkUnlocks.shown(store, ref));
-            for (int i = 0; i < next.size(); i++) {
-                Tile tile = next.get(i);
-                String sel = markTileOf.get(tile.titleId());
-                if (sel != null && tile.shown() != markTiles.get(i).shown()) {
-                    paintTile(cmd, sel, tile.shown());
-                }
-            }
-            markTiles = next;
+            markTiles = repaintMoved(cmd, markTiles, MarkUnlocks.shown(store, ref), markTileOf, this::paintTile);
             cmd.set("#Preview.TextSpans", preview());
             showToast(ToastKind.SUCCESS, takingOff ? TitleText.picker("mark_cleared")
                     : TitleText.picker("mark_shown", MarkText.nameOf(id)));
@@ -514,6 +581,52 @@ public final class TitlePickerPage extends ToastablePage<TitlePickerEventData> {
             showToast(ToastKind.ERROR, TitleText.picker("not_kept"));
         }
         this.sendUpdate(cmd, new UIEventBuilder(), false);
+    }
+
+    /**
+     * Wear the pressed look, or take it off when it is the one worn; either repaints only the look tiles it moved, in
+     * place. A look whose Requires the player does not meet says so and changes nothing.
+     */
+    private void handleLook(@Nonnull Store<EntityStore> store, @Nonnull Ref<EntityStore> ref,
+            @Nullable String lookId) {
+        String id = key(lookId);
+        if (id == null || !lookTileOf.containsKey(id)) {
+            answerNothing();
+            return;
+        }
+        boolean takingOff = id.equals(key(LookUnlocks.worn(store, ref)));
+        LookUnlocks.Outcome outcome = takingOff
+                ? LookUnlocks.takeOff(store, ref, playerRef)
+                : LookUnlocks.wear(store, ref, playerRef, id);
+        UICommandBuilder cmd = new UICommandBuilder();
+        if (outcome.changed()) {
+            lookTiles = repaintMoved(cmd, lookTiles, LookUnlocks.worn(store, ref), lookTileOf, this::paintLook);
+            showToast(ToastKind.SUCCESS, takingOff ? LookText.picker("taken_off")
+                    : LookText.picker("now_wearing", LookText.nameOf(id)));
+        } else if (outcome == LookUnlocks.Outcome.LOCKED) {
+            showToast(ToastKind.ERROR, LookText.picker("locked", LookText.nameOf(id)));
+        } else if (outcome == LookUnlocks.Outcome.NO_RECORD) {
+            showToast(ToastKind.ERROR, TitleText.picker("not_kept"));
+        }
+        this.sendUpdate(cmd, new UIEventBuilder(), false);
+    }
+
+    /**
+     * Repaint, through {@code paint}, the tiles of one part whose state a write moved, by the single-choice rule over
+     * {@code on} (the id shown or worn now, or null for none), and answer the part's tiles as they now stand.
+     */
+    @Nonnull
+    private static List<Tile> repaintMoved(@Nonnull UICommandBuilder cmd, @Nonnull List<Tile> before,
+            @Nullable String on, @Nonnull Map<String, String> roots, @Nonnull TilePaint paint) {
+        List<Tile> next = TitlePickerRows.showing(before, on);
+        for (int i = 0; i < next.size(); i++) {
+            Tile tile = next.get(i);
+            String sel = roots.get(tile.titleId());
+            if (sel != null && tile.shown() != before.get(i).shown()) {
+                paint.paint(cmd, sel, tile.shown());
+            }
+        }
+        return next;
     }
 
     /** Take off whatever title is shown; with none shown there is nothing to do. */
@@ -533,15 +646,7 @@ public final class TitlePickerPage extends ToastablePage<TitlePickerEventData> {
             @Nonnull TitleUnlocks.Outcome outcome, @Nonnull Message done) {
         UICommandBuilder cmd = new UICommandBuilder();
         if (outcome.changed()) {
-            List<Tile> next = TitlePickerRows.showing(tiles, TitleUnlocks.active(store, ref));
-            for (int i = 0; i < next.size(); i++) {
-                Tile tile = next.get(i);
-                String sel = tileOf.get(tile.titleId());
-                if (sel != null && tile.shown() != tiles.get(i).shown()) {
-                    paintTile(cmd, sel, tile.shown());
-                }
-            }
-            tiles = next;
+            tiles = repaintMoved(cmd, tiles, TitleUnlocks.active(store, ref), tileOf, this::paintTile);
             cmd.set("#Preview.TextSpans", preview());
             showToast(ToastKind.SUCCESS, done);
         } else if (outcome == TitleUnlocks.Outcome.NO_RECORD) {

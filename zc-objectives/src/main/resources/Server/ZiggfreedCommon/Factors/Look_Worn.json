@@ -1,0 +1,5 @@
+{
+  "$Comment": "Names the ziggfreedcommon:look_worn reading for requirement lines. Param is a look id; the reading is 1 while the player wears that look and it is on offer, and 0 when they do not, read from the library's record of every player's looks. It is what draws a look: a HeldEffects file whose Requires asks this reading with Min 1 is on while the look is worn. To name a requirement on one of your own looks, ship a Factors file of your own with a ParamNames Keys entry for its id.",
+  "Factor": "ziggfreedcommon:look_worn",
+  "Text": { "TitleKey": "ziggfreedcommon.look.factor.look_worn" }
+}

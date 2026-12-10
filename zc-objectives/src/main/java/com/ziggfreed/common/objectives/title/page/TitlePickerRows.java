@@ -10,6 +10,7 @@ import java.util.function.Function;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import com.ziggfreed.common.objectives.look.LookConfig;
 import com.ziggfreed.common.objectives.title.MarkConfig;
 import com.ziggfreed.common.objectives.title.TitleConfig;
 import com.ziggfreed.common.util.SafeLog;
@@ -68,17 +69,18 @@ final class TitlePickerRows {
     }
 
     /**
-     * The picker's marks: the marks the player holds that are on offer, as tiles in picker order (at most one shown),
-     * and the tally they come from; nothing to show when the server offers no mark and they hold none on offer.
+     * A part of the picker above the titles (the marks, the looks): what the player holds that is on offer, as tiles
+     * in picker order (at most one shown or worn), and the tally they come from; nothing to show when the server
+     * offers none and they hold none on offer.
      */
-    record MarkRows(@Nonnull List<Tile> held, @Nonnull TitleConfig.Tally tally) {
+    record HeldRows(@Nonnull List<Tile> held, @Nonnull TitleConfig.Tally tally) {
 
-        MarkRows {
+        HeldRows {
             held = List.copyOf(held);
             Objects.requireNonNull(tally, "tally");
         }
 
-        /** Does the marks part show at all: a mark held, or one on offer to earn (a secret one included)? */
+        /** Does the part show at all: one held, or one on offer to get (a secret one included)? */
         boolean shows() {
             return tally.total() > 0 || tally.secret() > 0;
         }
@@ -89,14 +91,27 @@ final class TitlePickerRows {
 
     /** The marks part for a player holding {@code held} and showing {@code shown}, against {@code marks}. */
     @Nonnull
-    static MarkRows marks(@Nonnull Collection<String> held, @Nullable String shown, @Nonnull MarkConfig marks) {
+    static HeldRows marks(@Nonnull Collection<String> held, @Nullable String shown, @Nonnull MarkConfig marks) {
         TitleConfig.Tally tally = marks.tally(held);
-        String on = key(shown);
+        return new HeldRows(tiles(tally, shown), tally);
+    }
+
+    /** The looks part for a player owning {@code owned} and wearing {@code worn}, against {@code looks}. */
+    @Nonnull
+    static HeldRows looks(@Nonnull Collection<String> owned, @Nullable String worn, @Nonnull LookConfig looks) {
+        TitleConfig.Tally tally = looks.tally(owned);
+        return new HeldRows(tiles(tally, worn), tally);
+    }
+
+    /** The tally's earned (held, owned) ones as tiles in its order, only {@code on} (the one shown or worn) on. */
+    @Nonnull
+    private static List<Tile> tiles(@Nonnull TitleConfig.Tally tally, @Nullable String on) {
+        String shown = key(on);
         List<Tile> tiles = new ArrayList<>(tally.earned().size());
         for (String id : tally.earned()) {
-            tiles.add(new Tile(id, id.equals(on)));
+            tiles.add(new Tile(id, id.equals(shown)));
         }
-        return new MarkRows(tiles, tally);
+        return tiles;
     }
 
     /**
@@ -108,11 +123,7 @@ final class TitlePickerRows {
     static Plan plan(@Nonnull Collection<String> unlocked, @Nullable String active, @Nonnull TitleConfig titles,
             @Nonnull Function<String, TitleSources.Source> sources) {
         TitleConfig.Tally tally = titles.tally(unlocked);
-        String shown = key(active);
-        List<Tile> earned = new ArrayList<>(tally.earned().size());
-        for (String id : tally.earned()) {
-            earned.add(new Tile(id, id.equals(shown)));
-        }
+        List<Tile> earned = tiles(tally, active);
         List<Line> notEarned = new ArrayList<>(tally.toEarn().size());
         for (String id : tally.toEarn()) {
             notEarned.add(new Line(id, sourceOf(id, sources)));

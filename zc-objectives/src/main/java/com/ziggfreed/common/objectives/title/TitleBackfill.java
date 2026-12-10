@@ -23,6 +23,8 @@ import com.ziggfreed.common.commerce.CommerceStores;
 import com.ziggfreed.common.commerce.fold.CommerceCatalogs;
 import com.ziggfreed.common.commerce.fold.ShopEntryOffer;
 import com.ziggfreed.common.loot.reward.RewardSpec;
+import com.ziggfreed.common.objectives.look.LookRewardKind;
+import com.ziggfreed.common.objectives.look.LookUnlocks;
 import com.ziggfreed.common.progress.runtime.ProgressionRuntime;
 import com.ziggfreed.common.progress.runtime.ProgressionSystem;
 import com.ziggfreed.common.quest.Quest;
@@ -34,10 +36,10 @@ import com.ziggfreed.common.ui.name.PlayerNameplates;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
- * The login pass that hands a player every title and every mark their achievements, quests and bought shop offers
- * already owe them (a
+ * The login pass that hands a player every title, every mark and every look their achievements, quests and bought shop
+ * offers already owe them (a
  * mark's half reads {@code Mark} rows the same way and writes through {@link MarkUnlocks}, then writes the nameplate
- * again). An
+ * again; a look's half reads {@code Look} rows and writes through {@link LookUnlocks}). An
  * achievement earned, or a quest collected, before its {@code Title} reward existed (a save from before the
  * title shipped) never paid it, and nothing else would: the reward pays only at the moment of earning or
  * collecting. So at every player-ready each achievement and quest with a {@code Title} reward is read where
@@ -100,8 +102,35 @@ public final class TitleBackfill {
                 }
             }
             backfillMarks(store, ref, playerRef);
+            backfillLooks(store, ref, playerRef);
         } catch (Throwable t) {
             SafeLog.warn("[title] the login title pass failed", t);
+        }
+    }
+
+    /**
+     * The looks half of the pass, run whether or not the player carries a title record: every look their achievements,
+     * collected quests and bought offers owe them, each on its own guard through {@link LookUnlocks} (an owned look is
+     * a silent no-op), so an offer whose reward became a look pays it to whoever bought it. World thread.
+     */
+    private static void backfillLooks(@Nonnull Store<EntityStore> store, @Nonnull Ref<EntityStore> ref,
+            @Nonnull PlayerRef playerRef) {
+        try {
+            if (LookUnlocks.peek(store, ref) == null) {
+                return;
+            }
+            Set<String> owed = new LinkedHashSet<>(owedByAchievements(store, ref, LookRewardKind::looksIn));
+            owed.addAll(owedByQuests(store, ref, LookRewardKind::looksIn));
+            owed.addAll(owedByOffers(store, ref, LookRewardKind::looksIn));
+            for (String lookId : owed) {
+                try {
+                    LookUnlocks.unlock(store, ref, playerRef, lookId);
+                } catch (Throwable t) {
+                    SafeLog.warn("[look] the login pass could not give '" + lookId + "'", t);
+                }
+            }
+        } catch (Throwable t) {
+            SafeLog.warn("[look] the login look pass failed", t);
         }
     }
 

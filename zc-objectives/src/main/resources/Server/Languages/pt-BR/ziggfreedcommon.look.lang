@@ -1,0 +1,42 @@
+# The player-facing look lines. A look is how everyone around a player sees them: a glow, a trail, a shimmer. A
+# player owns any number and wears one at a time. The file name is the key PREFIX: an entry here resolves as
+# ziggfreedcommon.look.<key>. A look is named by look.<id>.name in whichever lang file ships it (else its id spelled
+# out) and described by look.<id>.flavor.
+
+# How a Look reward reads on a reward chip: {0} is the look's name.
+chip = Visual: {0}
+
+# What a requirement on a look reads as, where a lock line names it (Factors/Look_Worn.json).
+factor.look_worn = um visual que você está usando
+
+# The notice when a player gets a look: {0} is its name. unlocked_hint follows it when they wear another look, so the
+# new one waits; unlocked_worn_hint when they wore none, so they wear the new one at once.
+unlocked = Novo visual: {0}
+unlocked_hint = Use-o em Configurações, em Título.
+unlocked_worn_hint = Você já está usando o visual. Troque de visual ou tire-o em Configurações, em Título.
+
+# The looks on the title picker. In count, {0} is how many looks the player owns and {1} how many they can see in all
+# (a secret look counts once owned). on and off are a look's button: on while it is worn. In now_wearing and locked,
+# {0} is the look's name.
+picker.count = Visuais ({0, number} de {1, number})
+picker.note = Como todos ao seu redor veem você. Você usa um visual por vez.
+picker.none = Ainda sem visuais. Uma loja, uma missão ou uma conquista pode dar um para você usar.
+picker.on = Em uso
+picker.off = Usar
+picker.now_wearing = Agora usando {0}.
+picker.taken_off = Você não está usando nenhum visual agora.
+picker.locked = Você não pode usar {0} agora.
+
+# The Looks screen on the owner menu (/zigadmin).
+form.title = Visuais
+form.desc = Se um visual novo é usado na hora, e o interruptor, a posição na lista e o segredo de cada visual.
+form.heading.wear = Novos visuais
+form.auto_wear = Usar um visual novo na hora
+form.auto_wear.hint = Ligado, coloca um visual que o jogador recebe enquanto ele não usa nenhum. Desligado, a escolha fica com ele. Redefinir devolve o valor do próprio servidor.
+form.note = Escolha um visual abaixo para alterá-lo. O que ele mostra continua no arquivo de efeito dele.
+form.enabled = Disponível
+form.enabled.hint = Desligado, tira este visual de todo mundo e da lista, sem tirá-lo de quem o tem. Redefinir devolve o valor do próprio pacote.
+form.order = Posição na lista
+form.order.hint = Um número menor vem primeiro na lista de visuais. Visuais com o mesmo número são ordenados pelo id. Redefinir devolve o valor do próprio pacote.
+form.hidden = Em segredo até ser obtido
+form.hidden.hint = Ligado, mantém este visual fora da contagem de visuais a obter até que um jogador o tenha. Redefinir devolve o valor do próprio pacote.

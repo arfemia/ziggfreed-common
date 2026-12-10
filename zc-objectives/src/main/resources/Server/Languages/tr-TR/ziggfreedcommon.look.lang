@@ -1,0 +1,42 @@
+# The player-facing look lines. A look is how everyone around a player sees them: a glow, a trail, a shimmer. A
+# player owns any number and wears one at a time. The file name is the key PREFIX: an entry here resolves as
+# ziggfreedcommon.look.<key>. A look is named by look.<id>.name in whichever lang file ships it (else its id spelled
+# out) and described by look.<id>.flavor.
+
+# How a Look reward reads on a reward chip: {0} is the look's name.
+chip = Görünüm: {0}
+
+# What a requirement on a look reads as, where a lock line names it (Factors/Look_Worn.json).
+factor.look_worn = giydiğin bir görünüm
+
+# The notice when a player gets a look: {0} is its name. unlocked_hint follows it when they wear another look, so the
+# new one waits; unlocked_worn_hint when they wore none, so they wear the new one at once.
+unlocked = Yeni görünüm: {0}
+unlocked_hint = Giymek için Ayarlar'da Unvan bölümüne bak.
+unlocked_worn_hint = Şimdi onu giyiyorsun. Görünümü değiştirmek veya çıkarmak için Ayarlar'da Unvan bölümüne bak.
+
+# The looks on the title picker. In count, {0} is how many looks the player owns and {1} how many they can see in all
+# (a secret look counts once owned). on and off are a look's button: on while it is worn. In now_wearing and locked,
+# {0} is the look's name.
+picker.count = Görünümler ({1, number} içinden {0, number})
+picker.note = Çevrendekilerin seni nasıl gördüğünü belirler. Aynı anda tek görünüm giyersin.
+picker.none = Henüz görünüm yok. Bir mağaza, görev ya da başarım sana giyebileceğin bir görünüm verebilir.
+picker.on = Giyili
+picker.off = Giy
+picker.now_wearing = Şu an giydiğin görünüm: {0}.
+picker.taken_off = Şu an hiçbir görünüm giymiyorsun.
+picker.locked = Şu an {0} görünümünü giyemezsin.
+
+# The Looks screen on the owner menu (/zigadmin).
+form.title = Görünümler
+form.desc = Yeni bir görünümün hemen giyilip giyilmeyeceği ve her görünümün düğmesi, listedeki yeri ve gizliliği.
+form.heading.wear = Yeni görünümler
+form.auto_wear = Yeni görünümü hemen giy
+form.auto_wear.hint = Açıkken, hiç görünüm giymeyen oyuncunun kazandığı görünüm hemen giydirilir. Kapalıyken seçim ona kalır. Sıfırla sunucunun kendi değerini geri verir.
+form.note = Değiştirmek için aşağıdan bir görünüm seç. Neyi gösterdiği, kendi etki dosyasında durur.
+form.enabled = Sunulur
+form.enabled.hint = Kapalıyken bu görünüm herkesin üzerinden ve listeden kalkar, ama sahip olandan alınmaz. Sıfırla paketin kendi değerini geri verir.
+form.order = Listedeki yeri
+form.order.hint = Küçük sayı listede önce gelir. Aynı sayılı görünümler ada göre sıralanır. Sıfırla paketin kendi değerini geri verir.
+form.hidden = Sahip olunana dek gizli
+form.hidden.hint = Açıkken bu görünüm, bir oyuncu ona sahip olana dek kazanılacak görünümlerin sayısına girmez. Sıfırla paketin kendi değerini geri verir.

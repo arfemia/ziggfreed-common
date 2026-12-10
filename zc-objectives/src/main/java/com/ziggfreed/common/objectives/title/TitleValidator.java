@@ -164,8 +164,11 @@ public final class TitleValidator {
         return named(text, TitleText.nameKey(id), keyShipped);
     }
 
-    /** Does a rung of the one name ladder above the spelled-out id name it ({@link TitleText#named}), a mark's too? */
-    static boolean named(@Nullable ContentTextAsset text, @Nonnull String conventionKey,
+    /**
+     * Does a rung of the one name ladder above the spelled-out id name it ({@link TitleText#named}), a mark's and a
+     * look's too?
+     */
+    public static boolean named(@Nullable ContentTextAsset text, @Nonnull String conventionKey,
             @Nonnull Predicate<String> keyShipped) {
         String titleKey = text == null ? null : text.getTitleKey();
         String typed = text == null ? null : text.getDisplayName();

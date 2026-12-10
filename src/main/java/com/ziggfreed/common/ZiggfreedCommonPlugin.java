@@ -120,6 +120,8 @@ import com.ziggfreed.common.objectives.dialogue.DialogueBootstrap;
 import com.ziggfreed.common.objectives.flair.FlairBootstrap;
 import com.ziggfreed.common.objectives.hytale.NativeObjectivesBootstrap;
 import com.ziggfreed.common.objectives.interaction.ProgressInteractionsBootstrap;
+import com.ziggfreed.common.objectives.look.LookBootstrap;
+import com.ziggfreed.common.objectives.look.LookValidator;
 import com.ziggfreed.common.objectives.runtime.ProgressionBootstrap;
 import com.ziggfreed.common.objectives.runtime.ProgressionDefaults;
 import com.ziggfreed.common.objectives.settings.ObjectivesSettingsBootstrap;
@@ -330,6 +332,8 @@ public class ZiggfreedCommonPlugin extends JavaPlugin {
         FlairBootstrap.registerFlairRewards(this);
         EntityBootstrap.registerTitles(this);
         TitleBootstrap.registerTitles(this);
+        EntityBootstrap.registerLooks(this);
+        LookBootstrap.registerLooks(this);
         NpcBootstrap.setupTalkCredit(this);
         NpcBootstrap.registerWorldLifecycle(this);
         EntityBootstrap.registerPlayerIdentity(this);
@@ -991,6 +995,7 @@ public class ZiggfreedCommonPlugin extends JavaPlugin {
                     new BootAudit.Pass(CalendarEventValidator.LOG_LABEL, CalendarEventValidator::audit),
                     new BootAudit.Pass(TitleValidator.LOG_LABEL, TitleValidator::auditForcingBuild),
                     new BootAudit.Pass(MarkValidator.LOG_LABEL, MarkValidator::auditForcingBuild),
+                    new BootAudit.Pass(LookValidator.LOG_LABEL, LookValidator::auditForcingBuild),
                     new BootAudit.Pass(AlmanacValidator.LOG_LABEL, AlmanacValidator::audit),
                     new BootAudit.Pass(StatValidator.LOG_LABEL, StatValidator::audit),
                     new BootAudit.Pass(DerivedFactorConfig.LOG_LABEL, () -> DerivedFactorConfig.getInstance().audit()),

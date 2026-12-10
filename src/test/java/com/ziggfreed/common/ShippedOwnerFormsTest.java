@@ -41,6 +41,7 @@ import com.ziggfreed.common.instance.dungeon.DungeonOwnerForm;
 import com.ziggfreed.common.instance.hub.HubDistrictOwnerLayers;
 import com.ziggfreed.common.instance.leaderboard.statboard.StatPeriodForm;
 import com.ziggfreed.common.npc.placement.asset.NpcPlacementOwnerForm;
+import com.ziggfreed.common.objectives.look.LookOwnerLayers;
 import com.ziggfreed.common.objectives.title.TitleOwnerForm;
 import com.ziggfreed.common.owner.OwnerFileBinding;
 import com.ziggfreed.common.party.PartySettingsOwnerLayers;
@@ -106,6 +107,7 @@ class ShippedOwnerFormsTest {
         BOUND.put("Quest_Resets", QuestOwnerEntries.BINDING);
         BOUND.put("Quest_Runs", QuestOwnerEntries.BINDING);
         BOUND.put("Titles", TitleOwnerForm.BINDING);
+        BOUND.put("Looks", LookOwnerLayers.BINDING);
         BOUND.put("Player_Defaults", PlayerSettingsOwnerLayers.BINDING);
         BOUND.put("Npc_Placement_Details", NpcPlacementOwnerForm.BINDING);
         BOUND.put("Npc_Trainer_Reach", NpcPlacementOwnerForm.BINDING);
