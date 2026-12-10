@@ -1,0 +1,27 @@
+# The /ziglook command family: help text and answers.
+# The file name is the key PREFIX: an entry here resolves as ziggfreedcommon.look.command.<key>.
+# The desc.* keys are what the engine's own help resolves a command or an argument through. In grant.done and the
+# others, {0} is the player's name and {1} the look id. In list.header, {1} is how many looks they own.
+
+desc.family = Bir oyuncunun görünümlerini ver, geri al ve listele.
+desc.grant = Bir oyuncuya görünüm ver.
+desc.revoke = Bir oyuncudan görünümü geri al.
+desc.list = Bir oyuncunun sahip olduğu görünümleri listele.
+desc.arg.player = İşlem yapılacak oyuncu. Varsayılan sensin.
+desc.arg.look = Görünüm kimliği.
+
+player.needed = --player=<name> ile bir oyuncu belirt.
+player.offline = Bu oyuncu çevrimiçi değil, görünümleri kendi varlığında duruyor.
+player.no_record = {0} oyuncusunun yazılacak bir görünüm kaydı yok.
+look.needed = --look=<id> ile bir görünüm belirt.
+look.refused = '{0}' kullanılabilir bir görünüm kimliği değil: kayıt biçiminin ayırdığı '|' veya ':' içeriyor.
+
+grant.done = {0} oyuncusuna '{1}' görünümünü verdin.
+grant.already = {0} oyuncusunda '{1}' görünümü zaten var.
+grant.unknown = Yüklü hiçbir şey '{0}' görünümünü tanımlamıyor; onu getiren paket sonra yüklenebilir diye yine de verildi.
+revoke.done = '{1}' görünümü {0} oyuncusundan geri alındı.
+revoke.absent = {0} oyuncusunda '{1}' görünümü yoktu.
+list.header = {0} oyuncusunun görünümleri ({1, number}):
+list.row = - {0}
+list.row_worn = - {0} (giyili)
+list.none = {0} oyuncusunun hiç görünümü yok.

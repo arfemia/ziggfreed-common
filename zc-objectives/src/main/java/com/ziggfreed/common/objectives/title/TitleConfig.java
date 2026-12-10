@@ -203,11 +203,11 @@ public final class TitleConfig extends AbstractKeyedAssetConfig<TitleAsset> {
     }
 
     /**
-     * The one picker order of what shows beside a name (titles, marks): of {@code ids}, those {@code shown} answers,
-     * lower-cased, by {@code order} then id, unknown, switched-off and repeated ids left out.
+     * The one picker order of what a player holds and chooses one of (titles, marks, looks): of {@code ids}, those
+     * {@code shown} answers, lower-cased, by {@code order} then id, unknown, switched-off and repeated ids left out.
      */
     @Nonnull
-    static <T> List<String> listingOf(@Nonnull Collection<String> ids, @Nonnull Function<String, T> shown,
+    public static <T> List<String> listingOf(@Nonnull Collection<String> ids, @Nonnull Function<String, T> shown,
             @Nonnull ToIntFunction<T> order, @Nonnull Function<T, String> idOf) {
         Set<String> seen = new LinkedHashSet<>();
         List<T> offered = new ArrayList<>();
@@ -225,9 +225,9 @@ public final class TitleConfig extends AbstractKeyedAssetConfig<TitleAsset> {
         return out;
     }
 
-    /** The one tally of what shows beside a name (titles, marks), over {@link #listingOf}. */
+    /** The one tally of what a player holds and chooses one of (titles, marks, looks), over {@link #listingOf}. */
     @Nonnull
-    static <T> Tally tallyOf(@Nonnull Collection<String> held, @Nonnull Collection<String> all,
+    public static <T> Tally tallyOf(@Nonnull Collection<String> held, @Nonnull Collection<String> all,
             @Nonnull Function<String, T> shown, @Nonnull ToIntFunction<T> order, @Nonnull Function<T, String> idOf,
             @Nonnull Predicate<T> hidden) {
         List<String> earned = listingOf(held, shown, order, idOf);

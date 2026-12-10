@@ -1,0 +1,27 @@
+# The /ziglook command family: help text and answers.
+# The file name is the key PREFIX: an entry here resolves as ziggfreedcommon.look.command.<key>.
+# The desc.* keys are what the engine's own help resolves a command or an argument through. In grant.done and the
+# others, {0} is the player's name and {1} the look id. In list.header, {1} is how many looks they own.
+
+desc.family = Concede, retira y lista los aspectos de un jugador.
+desc.grant = Da un aspecto a un jugador.
+desc.revoke = Quita un aspecto a un jugador.
+desc.list = Lista los aspectos que tiene un jugador.
+desc.arg.player = El jugador sobre el que actuar. Por defecto, tú.
+desc.arg.look = El id del aspecto.
+
+player.needed = Indica un jugador con --player=<name>.
+player.offline = Ese jugador no está conectado, y sus aspectos viven en su propia entidad.
+player.no_record = {0} no tiene registro de aspectos donde escribir.
+look.needed = Indica un aspecto con --look=<id>.
+look.refused = '{0}' no es un id de aspecto utilizable: lleva '|' o ':', que el formato de guardado reserva.
+
+grant.done = Se ha dado a {0} el aspecto '{1}'.
+grant.already = {0} ya tiene el aspecto '{1}'.
+grant.unknown = Nada de lo cargado define un aspecto '{0}'; se da igualmente, por si el pack que lo trae se carga más tarde.
+revoke.done = Se ha quitado a {0} el aspecto '{1}'.
+revoke.absent = {0} no tenía el aspecto '{1}'.
+list.header = Aspectos que tiene {0} ({1, number}):
+list.row = - {0}
+list.row_worn = - {0} (en uso)
+list.none = {0} no tiene aspectos.

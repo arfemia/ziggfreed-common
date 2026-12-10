@@ -84,6 +84,8 @@ import com.ziggfreed.common.npc.placement.asset.NpcPlacementAsset;
 import com.ziggfreed.common.npc.placement.runtime.PlacedNpcComponent;
 import com.ziggfreed.common.objectives.store.ZigProgressComponent;
 import com.ziggfreed.common.objectives.settings.ProgressionSettingsAsset;
+import com.ziggfreed.common.entity.look.ZigLookComponent;
+import com.ziggfreed.common.objectives.look.LookAsset;
 import com.ziggfreed.common.objectives.title.MarkAsset;
 import com.ziggfreed.common.objectives.title.TitleAsset;
 import com.ziggfreed.common.objectives.title.TitleGeneratorAsset;
@@ -411,6 +413,8 @@ class AssetCodecInitTest {
     void titleAssetCodecInitializes() {
         assertNotNull(TitleAsset.CODEC, "TitleAsset.CODEC must static-init (PascalCase keys)");
         assertNotNull(MarkAsset.CODEC, "MarkAsset.CODEC must static-init (PascalCase keys)");
+        assertNotNull(LookAsset.CODEC, "LookAsset.CODEC must static-init (PascalCase keys)");
+        assertNotNull(ZigLookComponent.CODEC, "ZigLookComponent.CODEC must static-init (PascalCase keys)");
     }
 
     @Test

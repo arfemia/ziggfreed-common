@@ -1,0 +1,42 @@
+# The player-facing look lines. A look is how everyone around a player sees them: a glow, a trail, a shimmer. A
+# player owns any number and wears one at a time. The file name is the key PREFIX: an entry here resolves as
+# ziggfreedcommon.look.<key>. A look is named by look.<id>.name in whichever lang file ships it (else its id spelled
+# out) and described by look.<id>.flavor.
+
+# How a Look reward reads on a reward chip: {0} is the look's name.
+chip = Aspect : {0}
+
+# What a requirement on a look reads as, where a lock line names it (Factors/Look_Worn.json).
+factor.look_worn = un aspect que vous portez
+
+# The notice when a player gets a look: {0} is its name. unlocked_hint follows it when they wear another look, so the
+# new one waits; unlocked_worn_hint when they wore none, so they wear the new one at once.
+unlocked = Nouvel aspect : {0}
+unlocked_hint = Portez-le dans Paramètres, sous Titre.
+unlocked_worn_hint = Vous le portez maintenant. Changez d'aspect ou retirez-le dans Paramètres, sous Titre.
+
+# The looks on the title picker. In count, {0} is how many looks the player owns and {1} how many they can see in all
+# (a secret look counts once owned). on and off are a look's button: on while it is worn. In now_wearing and locked,
+# {0} is the look's name.
+picker.count = Aspects ({0, number} sur {1, number})
+picker.note = Ce que voient les joueurs autour de vous. Vous portez un seul aspect à la fois.
+picker.none = Aucun aspect pour l'instant. Une boutique, une quête ou un succès peut vous en offrir un à porter.
+picker.on = Porté
+picker.off = Porter
+picker.now_wearing = Vous portez maintenant {0}.
+picker.taken_off = Vous ne portez plus aucun aspect.
+picker.locked = Vous ne pouvez pas porter {0} pour l'instant.
+
+# The Looks screen on the owner menu (/zigadmin).
+form.title = Aspects
+form.desc = Si un nouvel aspect est porté aussitôt, et pour chaque aspect, son interrupteur, sa place dans la liste et son secret.
+form.heading.wear = Nouveaux aspects
+form.auto_wear = Porter aussitôt un nouvel aspect
+form.auto_wear.hint = Activé, un aspect obtenu par un joueur qui n'en porte aucun est mis aussitôt. Désactivé, le choix lui revient. Réinitialiser rend la valeur du serveur.
+form.note = Choisissez un aspect ci-dessous pour le modifier. Ce qu'il montre reste dans son fichier d'effet.
+form.enabled = Proposé
+form.enabled.hint = Désactivé, l'aspect est retiré à tout le monde et disparaît de la liste, sans être enlevé à ceux qui le possèdent. Réinitialiser rend la valeur du pack.
+form.order = Place dans la liste
+form.order.hint = Un nombre plus bas passe en premier dans la liste des aspects. Les aspects de même numéro se trient par id. Réinitialiser rend la valeur du pack.
+form.hidden = Secret jusqu'à l'obtention
+form.hidden.hint = Activé, l'aspect reste hors du compte des aspects à obtenir tant qu'un joueur ne l'a pas. Réinitialiser rend la valeur du pack.
