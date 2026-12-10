@@ -49,7 +49,11 @@ class TitlePickerDocumentTest {
     /** A string literal in Java source. */
     private static final Pattern LITERAL = Pattern.compile("\"((?:[^\"\\\\]|\\\\.)*)\"");
 
+    private static final Path LOOK_ENGLISH = ENGLISH.resolveSibling("ziggfreedcommon.look.lang");
+
     private static final Pattern PICKER_KEY = Pattern.compile("TitleText\\.picker\\(\"([a-z_]+)\"");
+
+    private static final Pattern LOOK_PICKER_KEY = Pattern.compile("LookText\\.picker\\(\"([a-z_]+)\"");
 
     /** Ids the page sets that its own documents do not declare: the frame's close button. */
     private static final Set<String> FROM_THE_FRAME = Set.of("CloseButton");
@@ -162,16 +166,29 @@ class TitlePickerDocumentTest {
 
     @Test
     void everyPickerLineThePageSaysShipsInEnglish() throws IOException {
+        assertSpokenLinesShip(PICKER_KEY, ENGLISH, 12);
+    }
+
+    @Test
+    void everyLookLineThePageSaysShipsInEnglish() throws IOException {
+        assertSpokenLinesShip(LOOK_PICKER_KEY, LOOK_ENGLISH, 8);
+    }
+
+    /**
+     * Every {@code picker.<key>} the page passes to {@code said} is a key in {@code english}; fewer than
+     * {@code least} found means the scan is not scanning.
+     */
+    private static void assertSpokenLinesShip(Pattern said, Path english, int least) throws IOException {
         String page = Files.readString(PAGE_SOURCE, StandardCharsets.UTF_8);
         Set<String> spoken = new LinkedHashSet<>();
-        Matcher m = PICKER_KEY.matcher(page);
+        Matcher m = said.matcher(page);
         while (m.find()) {
             spoken.add("picker." + m.group(1));
         }
-        assertTrue(spoken.size() >= 12, "the scan found almost nothing, so it is not scanning: " + spoken);
+        assertTrue(spoken.size() >= least, "the scan found almost nothing, so it is not scanning: " + spoken);
 
         Set<String> shipped = new TreeSet<>();
-        for (String line : Files.readAllLines(ENGLISH, StandardCharsets.UTF_8)) {
+        for (String line : Files.readAllLines(english, StandardCharsets.UTF_8)) {
             String trimmed = line.trim();
             int eq = trimmed.indexOf('=');
             if (!trimmed.isEmpty() && !trimmed.startsWith("#") && eq > 0) {
@@ -184,7 +201,7 @@ class TitlePickerDocumentTest {
                 missing.add(key);
             }
         }
-        assertEquals(List.of(), missing, "picker lines with nothing to resolve them from");
+        assertEquals(List.of(), missing, english.getFileName() + ": picker lines with nothing to resolve them from");
     }
 
     /** A block whose background is vanilla's Memories tile {@code texture}, nine-sliced at 8. */

@@ -9,7 +9,10 @@ $ZW = "../Common/ZigKit.ui";
 // the player's name in menus and on boards. On the band, its title and subtitle are the frame's hero (the gold title
 // and the line under the game's rule, ui/kit/HeroPainter), so this document declares neither. Then the preview bar
 // ("You appear as: ..."), then one
-// scrolling body: MARKS (the head, a one-line note on what a mark is, and the marks held as the same tiles in
+// scrolling body: LOOKS (the head, a one-line note on what a look is, or where looks come from with none owned,
+// and the looks owned as the same tiles in #Looks, Wear / Worn, shown only when the server offers a look or the
+// player owns one), then
+// MARKS (the head, a one-line note on what a mark is, and the marks held as the same tiles in
 // #Marks, shown only when the server offers a mark or the player holds one), then
 // EARNED, the earned titles as two columns of Pages/ZigTitleTile.ui tiles with a Show / Shown
 // button each, and NOT EARNED YET, one Pages/ZigDetailLine.ui line per title still to earn, naming the achievement
@@ -17,9 +20,9 @@ $ZW = "../Common/ZigKit.ui";
 // earned, #NoneYet heads the lines; with no title on the server at all, the empty state replaces the body. Back and
 // Show none sit in the footer.
 //
-// #Marks, #Earned and #NotEarned are the appendable hosts and stay childless here, so every index a painter counts
-// is its own. #Earned is the one place the tiles' wrapping layout is written: 286-wide tiles wrap two to a row in
-// the body's width; #Marks stacks its tiles in one column. Every text lands from Java on .TextSpans, and every labelled button is a Button holding Label #Label.
+// #Looks, #Marks, #Earned and #NotEarned are the appendable hosts and stay childless here, so every index a painter
+// counts is its own. #Earned is the one place the tiles' wrapping layout is written: 286-wide tiles wrap two to a
+// row in the body's width; #Looks and #Marks stack their tiles in one column. Every text lands from Java on .TextSpans, and every labelled button is a Button holding Label #Label.
 
 $C.@PageOverlay {}
 
@@ -52,6 +55,27 @@ $ZF.@ZigDecoratedFrame {
       LayoutMode: TopScrolling;
       ScrollbarStyle: $C.@DefaultScrollbarStyle;
       Padding: (Right: $ZK.@ZigSpace2);
+      KeepScrollPosition: true;
+
+      Label #LooksHead {
+        Anchor: (Height: 24, Bottom: $ZK.@ZigSpace1);
+        Text: "";
+        Visible: false;
+        Style: $ZX.@ZigSectionLabelStyle;
+      }
+
+      Label #LooksNote {
+        Anchor: (Height: 24, Bottom: $ZK.@ZigSpace2);
+        Text: "";
+        Visible: false;
+        Style: (...$ZX.@ZigBodyStyle, Wrap: true, WrapMaxLines: 1);
+      }
+
+      Group #Looks {
+        LayoutMode: Top;
+        Anchor: (Bottom: $ZK.@ZigSpace2);
+        Visible: false;
+      }
 
       Label #MarksHead {
         Anchor: (Height: 24, Bottom: $ZK.@ZigSpace1);

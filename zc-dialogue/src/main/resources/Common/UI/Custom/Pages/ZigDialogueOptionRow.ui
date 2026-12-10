@@ -4,12 +4,12 @@ $ZK = "../Common/ZigTokens.ui";
 $ZX = "../Common/ZigText.ui";
 $ZW = "../Common/ZigKit.ui";
 
-// One answer line, appended into #OptionsList (see DialoguePage). Its words go on #OptionBtn #Label's
-// .TextSpans (ZigRichButton), so a number, a plural or a nested name in an answer reads right. Its button
-// tint is overwritten from Java (the answer's DialogueOptionStyle theme, or its Presentation.Color). The picture at its
-// start says what the answer DOES (DialogueOptionGlyphs): Java reveals exactly ONE of the hidden
-// #Ico* glyphs, because a texture path lives in markup (a "../Common/..." path set from Java does not
-// resolve and renders a red X).
+// One reply, appended into #OptionsList (see DialoguePage). The whole row is one button, #OptionBtn, so a click
+// anywhere on it, its picture included, picks the reply. Its words go on #OptionBtn #Label's .TextSpans
+// (ZigRichButton), so a number, a plural or a nested name in a reply reads right. Its button tint is overwritten from
+// Java (the reply's DialogueOptionStyle theme, or its Presentation.Color). The picture at its start says what the
+// reply DOES (DialogueOptionGlyphs): Java reveals exactly ONE of the hidden #Ico* glyphs, because a texture path
+// lives in markup (a "../Common/..." path set from Java does not resolve and renders a red X).
 //   #IcoTalk      talks on (a Goto)                   #IcoFarewell  says goodbye (a Close)
 //   #IcoAccept    takes a quest                       #IcoTurnIn    hands one in
 //   #IcoQuest     opens a quest list                  #IcoShop      opens a shop
@@ -21,40 +21,55 @@ $ZW = "../Common/ZigKit.ui";
 // tone, talking on the body ink, goodbye the muted ink, and a screen it opens the gold of a lit mark. A
 // Presentation.Icon.Item draws instead in #OptPic, the kit's plain picture painted through IconRenderer.applyPlainIcon:
 // the item's own icon, with no item tooltip and no rarity square.
+//
+// The row fixes no height, as a kit list row (Pages/ZigLedgerRow.ui): the root and #OptionBtn are Left rows with no
+// Height, as tall as their tallest part. #OptStrut, a zero-wide Group, holds a one-line reply at 44; #OptWords, a Top
+// stack padded 12 above and below, wraps a longer reply onto a second line (or more) and grows the row with it, while
+// #OptIcon stays level with the first line. #Label wraps with no line limit, so it never draws an ellipsis.
 
 Group #DialogueOptionRow {
   LayoutMode: Left;
-  Anchor: (Height: 40, Bottom: 4);
-
-  Group #OptIcon {
-    Anchor: (Width: 28, Height: 22, Top: 9, Left: 14);
-    Group #IcoAccept   { Anchor: (Width: 14, Height: 14, Top: 4, Left: 2); Background: (TexturePath: "../Common/Checkmark.png", Color: $ZK.@ZigToneDoneText); Visible: false; }
-    Group #IcoTurnIn   { Anchor: (Width: 14, Height: 14, Top: 4, Left: 2); Background: (TexturePath: "../Common/Checkmark.png", Color: $ZK.@ZigToneActiveText); Visible: false; }
-    Group #IcoContinue { Anchor: (Width: 14, Height: 14, Top: 4, Left: 2); Background: (TexturePath: "../Common/ContainerTitleArrow.png", Color: $ZK.@ZigInkBody); Visible: false; }
-    Group #IcoOpen     { Anchor: (Width: 14, Height: 14, Top: 4, Left: 2); Background: (TexturePath: "../Common/ContainerTitleArrow.png", Color: $ZK.@ZigMarkLit); Visible: false; }
-    Group #IcoFarewell { Anchor: (Width: 14, Height: 14, Top: 4, Left: 2); Background: (TexturePath: "../Common/ClearInputIcon.png", Color: $ZK.@ZigInkMuted); Visible: false; }
-    Group #IcoTalk     { Anchor: (Width: 18, Height: 18, Top: 2, Left: 0); Background: (TexturePath: "../Common/Glyphs/Talk.png", Color: $ZK.@ZigInkBody); Visible: false; }
-    Group #IcoQuest    { Anchor: (Width: 18, Height: 18, Top: 2, Left: 0); Background: (TexturePath: "../Common/Glyphs/Quest.png", Color: $ZK.@ZigMarkLit); Visible: false; }
-    Group #IcoShop     { Anchor: (Width: 18, Height: 18, Top: 2, Left: 0); Background: (TexturePath: "../Common/Glyphs/Bag.png", Color: $ZK.@ZigMarkLit); Visible: false; }
-    Group #IcoBoard    { Anchor: (Width: 18, Height: 18, Top: 2, Left: 0); Background: (TexturePath: "../Common/Glyphs/Board.png", Color: $ZK.@ZigMarkLit); Visible: false; }
-    Group #IcoStanding { Anchor: (Width: 18, Height: 18, Top: 2, Left: 0); Background: (TexturePath: "../Common/Glyphs/Star.png", Color: $ZK.@ZigMarkLit); Visible: false; }
-    Group #IcoBook     { Anchor: (Width: 18, Height: 18, Top: 2, Left: 0); Background: (TexturePath: "../Common/Glyphs/Book.png", Color: $ZK.@ZigMarkLit); Visible: false; }
-    Group #IcoTrophy   { Anchor: (Width: 18, Height: 18, Top: 2, Left: 0); Background: (TexturePath: "../Common/Glyphs/Trophy.png", Color: $ZK.@ZigMarkLit); Visible: false; }
-    $ZW.@ZigPicture #OptPic {
-      @Size = 20;
-      @Anchor = (Top: 1, Left: 0);
-    }
-  }
+  Anchor: (Bottom: $ZK.@ZigSpace1);
 
   Button #OptionBtn {
     FlexWeight: 1;
-    Anchor: (Height: 40);
-    Padding: (Left: 16);
+    LayoutMode: Left;
+    Padding: (Left: $ZK.@ZigSpace3, Right: $ZK.@ZigSpace3);
     Style: $M.@ZigRichOptionBtnStyle;
-    Label #Label {
+
+    Group #OptStrut {
+      Anchor: (Width: 0, Height: $ZK.@ZigCompactRowHeight);
+    }
+
+    Group #OptIcon {
+      Anchor: (Width: 20, Height: 22, Top: 11, Right: $ZK.@ZigSpace3);
+      Group #IcoAccept   { Anchor: (Width: 14, Height: 14, Top: 4, Left: 2); Background: (TexturePath: "../Common/Checkmark.png", Color: $ZK.@ZigToneDoneText); Visible: false; }
+      Group #IcoTurnIn   { Anchor: (Width: 14, Height: 14, Top: 4, Left: 2); Background: (TexturePath: "../Common/Checkmark.png", Color: $ZK.@ZigToneActiveText); Visible: false; }
+      Group #IcoContinue { Anchor: (Width: 14, Height: 14, Top: 4, Left: 2); Background: (TexturePath: "../Common/ContainerTitleArrow.png", Color: $ZK.@ZigInkBody); Visible: false; }
+      Group #IcoOpen     { Anchor: (Width: 14, Height: 14, Top: 4, Left: 2); Background: (TexturePath: "../Common/ContainerTitleArrow.png", Color: $ZK.@ZigMarkLit); Visible: false; }
+      Group #IcoFarewell { Anchor: (Width: 14, Height: 14, Top: 4, Left: 2); Background: (TexturePath: "../Common/ClearInputIcon.png", Color: $ZK.@ZigInkMuted); Visible: false; }
+      Group #IcoTalk     { Anchor: (Width: 18, Height: 18, Top: 2, Left: 0); Background: (TexturePath: "../Common/Glyphs/Talk.png", Color: $ZK.@ZigInkBody); Visible: false; }
+      Group #IcoQuest    { Anchor: (Width: 18, Height: 18, Top: 2, Left: 0); Background: (TexturePath: "../Common/Glyphs/Quest.png", Color: $ZK.@ZigMarkLit); Visible: false; }
+      Group #IcoShop     { Anchor: (Width: 18, Height: 18, Top: 2, Left: 0); Background: (TexturePath: "../Common/Glyphs/Bag.png", Color: $ZK.@ZigMarkLit); Visible: false; }
+      Group #IcoBoard    { Anchor: (Width: 18, Height: 18, Top: 2, Left: 0); Background: (TexturePath: "../Common/Glyphs/Board.png", Color: $ZK.@ZigMarkLit); Visible: false; }
+      Group #IcoStanding { Anchor: (Width: 18, Height: 18, Top: 2, Left: 0); Background: (TexturePath: "../Common/Glyphs/Star.png", Color: $ZK.@ZigMarkLit); Visible: false; }
+      Group #IcoBook     { Anchor: (Width: 18, Height: 18, Top: 2, Left: 0); Background: (TexturePath: "../Common/Glyphs/Book.png", Color: $ZK.@ZigMarkLit); Visible: false; }
+      Group #IcoTrophy   { Anchor: (Width: 18, Height: 18, Top: 2, Left: 0); Background: (TexturePath: "../Common/Glyphs/Trophy.png", Color: $ZK.@ZigMarkLit); Visible: false; }
+      $ZW.@ZigPicture #OptPic {
+        @Size = 20;
+        @Anchor = (Top: 1, Left: 0);
+      }
+    }
+
+    Group #OptWords {
       FlexWeight: 1;
-      Text: "";
-      Style: (...$ZX.@ZigBodyStyle, TextColor: $ZK.@ZigInkStrong, HorizontalAlignment: Start);
+      LayoutMode: Top;
+      Padding: (Top: $ZK.@ZigSpace3, Bottom: $ZK.@ZigSpace3);
+
+      Label #Label {
+        Text: "";
+        Style: (...$ZX.@ZigBodyStyle, TextColor: $ZK.@ZigInkStrong, HorizontalAlignment: Start, Wrap: true);
+      }
     }
   }
 }

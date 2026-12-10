@@ -1,0 +1,27 @@
+# The /ziglook command family: help text and answers.
+# The file name is the key PREFIX: an entry here resolves as ziggfreedcommon.look.command.<key>.
+# The desc.* keys are what the engine's own help resolves a command or an argument through. In grant.done and the
+# others, {0} is the player's name and {1} the look id. In list.header, {1} is how many looks they own.
+
+desc.family = Concede, revoga e lista os visuais de um jogador.
+desc.grant = Dá um visual a um jogador.
+desc.revoke = Tira um visual de um jogador.
+desc.list = Lista os visuais que um jogador tem.
+desc.arg.player = O jogador alvo. O padrão é você.
+desc.arg.look = O id do visual.
+
+player.needed = Diga o nome de um jogador com --player=<nome>.
+player.offline = Esse jogador não está online, e os visuais dele ficam na própria entidade.
+player.no_record = {0} não tem registro de visuais para gravar.
+look.needed = Diga um visual com --look=<id>.
+look.refused = '{0}' não é um id de visual utilizável: ele tem '|' ou ':', que o formato de salvamento reserva.
+
+grant.done = {0} recebeu o visual '{1}'.
+grant.already = {0} já tem o visual '{1}'.
+grant.unknown = Nada carregado define um visual '{0}'; ele é dado mesmo assim, caso o pacote que o traz seja carregado depois.
+revoke.done = O visual '{1}' foi tirado de {0}.
+revoke.absent = {0} não tinha o visual '{1}'.
+list.header = Visuais que {0} tem ({1, number}):
+list.row = - {0}
+list.row_worn = - {0} (em uso)
+list.none = {0} não tem visuais.

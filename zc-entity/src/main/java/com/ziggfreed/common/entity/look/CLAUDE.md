@@ -1,0 +1,4 @@
+# entity/look/ - the per-player look record
+
+- `ZigLookComponent` (`ZiggfreedCommon:Looks`: `OwnedLooks`, `WornLook`) is the one persisted record of a player's looks, its own record beside the title and mark records (a look is no title), registered and attached at connect by `EntityBootstrap.registerLooks`. The title record's id discipline and helpers hold (`ZigTitleComponent.normalize`, the two set helpers): ids lower-cased, `|` and `:` refused, and a worn look always an owned one (`wornLook()` guards a save that says otherwise). Nothing process-wide mirrors it: its one reader off the picker is the `look_worn` factor, which reads it live on the world thread.
+- Write it only through zc-objectives' `look/LookUnlocks`, which fires zc-core's `PlayerRecords.changed` for it on every real change (a consumer's database saves it from that) and `ZigLookChangedEvent`. Append a leaf, never rename one.

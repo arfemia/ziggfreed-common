@@ -84,12 +84,12 @@ public final class TitleText {
     }
 
     /**
-     * The one name ladder of what stands beside a name (a title, a mark): {@code text}'s {@code TitleKey} with its
-     * slots filled, else {@code conventionKey} from any loaded lang file, else its typed {@code DisplayName}, else
-     * {@code id} spelled out.
+     * The one name ladder of what a player holds and chooses (a title, a mark, a look): {@code text}'s {@code TitleKey}
+     * with its slots filled, else {@code conventionKey} from any loaded lang file, else its typed {@code DisplayName},
+     * else {@code id} spelled out.
      */
     @Nonnull
-    static Message named(@Nullable ContentTextAsset text, @Nonnull String conventionKey, @Nonnull String id) {
+    public static Message named(@Nullable ContentTextAsset text, @Nonnull String conventionKey, @Nonnull String id) {
         String key = ContentKeys.pick(text == null ? null : text.getTitleKey(), conventionKey);
         if (key != null) {
             return text == null || text.titleArgs().isEmpty() ? ContentKeys.tr(key)
@@ -116,7 +116,7 @@ public final class TitleText {
 
     /** The one line ladder: {@code text}'s {@code FlavorKey} with its slots filled, else {@code conventionKey}; or null. */
     @Nullable
-    static Message described(@Nullable ContentTextAsset text, @Nonnull String conventionKey) {
+    public static Message described(@Nullable ContentTextAsset text, @Nonnull String conventionKey) {
         String key = ContentKeys.pick(text == null ? null : text.getFlavorKey(), conventionKey);
         if (key == null) {
             return null;

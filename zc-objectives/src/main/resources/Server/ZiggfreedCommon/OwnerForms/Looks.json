@@ -1,0 +1,49 @@
+{
+  "$Comment": "The in-game screen for the looks, on the owner menu (/zigadmin): how everyone around a player sees them, one look worn at a time. Above the rows, one switch says whether a look a player gets is worn at once while they wear none (the file's own $AutoWear, the one $ key this screen may write). Below, one row per look, each opening whether it is on offer, its place in the list and whether it stays a secret until owned, every setting saved straight into mods/ziggfreedcommon/looks.json under that look's id, beside the value it has without your file. What a look shows stays in the held effect file gated on ziggfreedcommon:look_worn. Every word is a key of ziggfreedcommon.look.lang. Retune this screen (its place on the menu, a bound) in mods/ziggfreedcommon/owner-forms.json under the id Looks.",
+  "Title": "ziggfreedcommon.look.form.title",
+  "Description": "ziggfreedcommon.look.form.desc",
+  "Icon": "Ziggfreed_Objective_Book",
+  "Section": "ziggfreedcommon",
+  "Order": 30,
+  "File": "ziggfreedcommon/looks.json",
+  "Audit": "ziggfreedcommon:looks",
+  "Entries": { "Gate": "Requires", "Name": "Text.TitleKey" },
+  "Sections": [
+    {
+      "Heading": "ziggfreedcommon.look.form.heading.wear",
+      "Fields": [
+        {
+          "Path": "$AutoWear",
+          "Kind": "Switch",
+          "Label": "ziggfreedcommon.look.form.auto_wear",
+          "Hint": "ziggfreedcommon.look.form.auto_wear.hint"
+        }
+      ]
+    },
+    {
+      "Note": "ziggfreedcommon.look.form.note",
+      "Fields": [
+        {
+          "Path": "Enabled",
+          "Kind": "Switch",
+          "Label": "ziggfreedcommon.look.form.enabled",
+          "Hint": "ziggfreedcommon.look.form.enabled.hint"
+        },
+        {
+          "Path": "Order",
+          "Kind": "Whole",
+          "Label": "ziggfreedcommon.look.form.order",
+          "Hint": "ziggfreedcommon.look.form.order.hint",
+          "Min": -100000,
+          "Max": 100000
+        },
+        {
+          "Path": "Hidden",
+          "Kind": "Switch",
+          "Label": "ziggfreedcommon.look.form.hidden",
+          "Hint": "ziggfreedcommon.look.form.hidden.hint"
+        }
+      ]
+    }
+  ]
+}

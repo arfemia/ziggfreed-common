@@ -15,7 +15,6 @@ import com.hypixel.hytale.protocol.packets.interface_.CustomUIEventBindingType;
 import com.hypixel.hytale.protocol.packets.interface_.Page;
 import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.entity.entities.Player;
-import com.hypixel.hytale.server.core.entity.entities.player.pages.InteractiveCustomUIPage;
 import com.hypixel.hytale.server.core.ui.DropdownEntryInfo;
 import com.hypixel.hytale.server.core.ui.LocalizableString;
 import com.hypixel.hytale.server.core.ui.builder.EventData;
@@ -29,6 +28,7 @@ import com.ziggfreed.common.loot.trigger.BonusRowAsset;
 import com.ziggfreed.common.owner.OwnerFileBinding;
 import com.ziggfreed.common.ui.SettingsUiUtil;
 import com.ziggfreed.common.ui.ZigFrame;
+import com.ziggfreed.common.ui.ZigPage;
 import com.ziggfreed.common.ui.ZigRichButton;
 import com.ziggfreed.common.ui.form.OwnerFormField;
 import com.ziggfreed.common.ui.form.OwnerFormKind;
@@ -59,7 +59,7 @@ import com.ziggfreed.common.util.SafeLog;
  * saved. Every event but Close asks the deps' audience again ({@link OwnerPageGuard}), and every exit answers the
  * client: Close closes, Back and a page turn open a page, everything else gets an update.
  */
-public final class KillDropsAdminPage extends InteractiveCustomUIPage<KillDropsAdminEventData> {
+public final class KillDropsAdminPage extends ZigPage<KillDropsAdminEventData> {
 
     static final String PAGE_TEMPLATE = "Pages/ZigKillDropsAdminPage.ui";
     static final String HEADING_TEMPLATE = "Pages/ZigFormHeaderRow.ui";

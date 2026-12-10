@@ -101,16 +101,20 @@ public class ZigTitleComponent implements Component<EntityStore> {
         return titleId == null || titleId.indexOf('|') >= 0 || titleId.indexOf(':') >= 0;
     }
 
-    /** A usable stored id (trimmed, lower-cased), or null for nothing or a reserved character. */
+    /**
+     * A usable stored id (trimmed, lower-cased), or null for nothing or a reserved character. The mark record and the
+     * look record ({@code entity/look/ZigLookComponent}) hold their ids to the same rule.
+     */
     @Nullable
-    static String normalize(@Nullable String titleId) {
+    public static String normalize(@Nullable String titleId) {
         if (titleId == null || titleId.isBlank() || usesReservedDelimiter(titleId)) {
             return null;
         }
         return titleId.trim().toLowerCase(Locale.ROOT);
     }
 
-    static String serializeStringSet(Set<String> set) {
+    /** A set of ids as the one {@code '|'}-joined string a record saves; a reserved id is dropped with a warning. */
+    public static String serializeStringSet(Set<String> set) {
         if (set == null || set.isEmpty()) {
             return "";
         }
@@ -131,7 +135,8 @@ public class ZigTitleComponent implements Component<EntityStore> {
         return sb.toString();
     }
 
-    static Set<String> deserializeStringSet(String str) {
+    /** The saved {@code '|'}-joined string back as a concurrent set; null or empty reads as an empty set. */
+    public static Set<String> deserializeStringSet(String str) {
         Set<String> set = ConcurrentHashMap.newKeySet();
         if (str == null || str.isEmpty()) {
             return set;

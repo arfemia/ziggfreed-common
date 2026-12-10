@@ -13,16 +13,16 @@ $ZW = "../Common/ZigKit.ui";
 // first, each on the game's own rarity slot with its own tooltip. Every card names where it came from and wears its
 // rarity's slot art, word and (Epic and up) sheen. A click anywhere on a card takes it; then the hint and the gold
 // Take All on the action bar. #ChestEmpty, the kit's empty state, takes its place once nothing is left, the page
-// staying open so the press's toast is seen. The frame owns the size, the padding and the close button. Every press
-// reopens the page, so every build is a full one, and the page never spells a template's child ids: the kit's
-// painters own them.
+// staying open so the press's toast is seen. The frame owns the size, the padding and the close button. A press
+// repaints the cards in place, so they keep their scroll, and the page never spells a template's child ids: the
+// kit's painters own them.
 //
 // #OpenBurst is a gold flash behind the chest's picture (Common/Kit/RewardBurst.png: 13 frames of 80 x 80, the last
 // one empty; tools/ui/make_reward_sprites.py draws it), drawn first in #ChestBody's absolute layout so the page draws
 // over it, 80 x 80 at the corner that centres it on the 48px picture inside #Page's 16px padding. The client plays it
 // once and keeps the empty last frame (RepeatCount 1, KeepLastFrame true, as the release client's own
 // Client/Data/Game/Interface/InGame/Hud/EventTitle/GoblinBreach.ui plays its banner Sprite once, lines 15 to 22); the
-// page shows it on its first build only, so a press's rebuild never plays it again.
+// page shows it on its first build only, so a press's repaint never plays it again.
 //
 // Shipped once in ziggfreed-common; neutral Zig* ids. Smoke-test in-game.
 

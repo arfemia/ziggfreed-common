@@ -14,6 +14,7 @@ import com.hypixel.hytale.server.core.plugin.PluginBase;
 import com.hypixel.hytale.server.npc.NPCPlugin;
 import com.ziggfreed.common.cast.WorldEvictors;
 import com.ziggfreed.common.entity.flair.ZigFlairComponent;
+import com.ziggfreed.common.entity.look.ZigLookComponent;
 import com.ziggfreed.common.entity.overhead.OverheadFollowSystem;
 import com.ziggfreed.common.entity.overhead.OverheadIndicators;
 import com.ziggfreed.common.entity.overhead.OverheadVisibilityFilter;
@@ -313,6 +314,20 @@ public final class EntityBootstrap {
             ZigMarkComponent.install(plugin);
         } catch (Throwable t) {
             SafeLog.warn("[mark] could not register ZigMarkComponent", t);
+        }
+    }
+
+    /**
+     * Register the per-player look record ({@link ZigLookComponent}: the looks a player owns and the one they wear) and
+     * hang its connect hook, so what a player owns is remembered by the library whoever grants a look and whatever
+     * draws it: the flair reasoning again.
+     */
+    public static void registerLooks(@Nonnull PluginBase plugin) {
+        try {
+            ZigLookComponent.register(plugin.getEntityStoreRegistry());
+            ZigLookComponent.install(plugin);
+        } catch (Throwable t) {
+            SafeLog.warn("[look] could not register ZigLookComponent", t);
         }
     }
 

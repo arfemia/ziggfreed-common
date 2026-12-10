@@ -194,12 +194,11 @@ public final class HostedBoards {
 
     /**
      * A board's refusal token as the line it reads with on the board itself: commerce's own words for a board's
-     * tokens ({@link CommerceRefusals}), the shared lock lines for everything else.
+     * tokens ({@link CommerceRefusals#line}, the storefront's one wording), the shared lock lines for everything else.
      */
     @Nonnull
     public static Message refusalLine(@Nullable String reason) {
-        CommerceRefusals.Refusal refusal = CommerceRefusals.of(reason);
-        return refusal.line() != null ? refusal.line() : boardText(refusal.key());
+        return CommerceRefusals.line(reason);
     }
 
     /** The line a contract taken off a board reads with, the board's own. */

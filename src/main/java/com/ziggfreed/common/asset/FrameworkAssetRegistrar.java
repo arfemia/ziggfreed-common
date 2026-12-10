@@ -163,6 +163,9 @@ import com.ziggfreed.common.objectives.runtime.ProgressionDefaults;
 import com.ziggfreed.common.objectives.settings.ProgressionSettingsAsset;
 import com.ziggfreed.common.objectives.settings.ProgressionSettingsConfig;
 import com.ziggfreed.common.objectives.settings.ProgressionSettingsOwnerLayers;
+import com.ziggfreed.common.objectives.look.LookAsset;
+import com.ziggfreed.common.objectives.look.LookConfig;
+import com.ziggfreed.common.objectives.look.LookOwnerLayers;
 import com.ziggfreed.common.objectives.title.MarkAsset;
 import com.ziggfreed.common.objectives.title.MarkConfig;
 import com.ziggfreed.common.objectives.title.MarkOwnerLayers;
@@ -1396,6 +1399,22 @@ public final class FrameworkAssetRegistrar {
                             ev.getAssetMap(), m -> GateSpec.missingMod(m.requires())));
                     MarkOwnerLayers.reload();
                 });
+        // --- Looks (Pattern A) - one LOOK per file: how everyone around a player sees them, owned for good and
+        //     worn one at a time, nothing to do with a title. The file holds only its name, where it sorts, whether
+        //     it is on offer and its Requires; what it draws is a HeldEffects file gated on the
+        //     ziggfreedcommon:look_worn factor. A player gets one through the Look reward kind or /ziglook grant and
+        //     wears it from the title picker. Folds through the reporting mod gate like every store whose files
+        //     carry a Requires. Owner layer mods/ziggfreedcommon/looks.json ($AutoWear says whether a new look is
+        //     worn at once), re-read on this same event for the usual reason. ---
+        AssetStoreRegistrar.registerStore(LookAsset.class,
+                new DefaultAssetMap<String, LookAsset>(), LookAsset.TYPE_ROOT,
+                LookAsset::getId, LookAsset.CODEC, null);
+        plugin.getEventRegistry().register(LoadedAssetsEvent.class, LookAsset.class,
+                (LoadedAssetsEvent<String, LookAsset, DefaultAssetMap<String, LookAsset>> ev) -> {
+                    LookConfig.getInstance().mergePackLayer(AssetMergeAdapter.gate(LookConfig.MOD_GATE_STORE,
+                            ev.getAssetMap(), l -> GateSpec.missingMod(l.requires())));
+                    LookOwnerLayers.reload();
+                });
 
         // --- Reputations (Pattern A) - zc's companion to a native ReputationGroup of the same id (the
         //     file name, any case): what it is called, its picture, the stat gear moves it by, its cap,
@@ -1962,6 +1981,7 @@ public final class FrameworkAssetRegistrar {
                         + "UseGates (owner file mods/ziggfreedcommon/use-gates.json), "
                         + "Titles (owner file mods/ziggfreedcommon/titles.json), "
                         + "Marks (owner file mods/ziggfreedcommon/marks.json), "
+                        + "Looks (owner file mods/ziggfreedcommon/looks.json), "
                         + "Reputations (owner file mods/ziggfreedcommon/reputation.json), "
                         + "TrackCurves (owner file mods/ziggfreedcommon/track-curves.json), TrackCategories, "
                         + "Tracks (owner file mods/ziggfreedcommon/tracks.json), "

@@ -1,0 +1,42 @@
+# The player-facing look lines. A look is how everyone around a player sees them: a glow, a trail, a shimmer. A
+# player owns any number and wears one at a time. The file name is the key PREFIX: an entry here resolves as
+# ziggfreedcommon.look.<key>. A look is named by look.<id>.name in whichever lang file ships it (else its id spelled
+# out) and described by look.<id>.flavor.
+
+# How a Look reward reads on a reward chip: {0} is the look's name.
+chip = Look: {0}
+
+# What a requirement on a look reads as, where a lock line names it (Factors/Look_Worn.json).
+factor.look_worn = a look you wear
+
+# The notice when a player gets a look: {0} is its name. unlocked_hint follows it when they wear another look, so the
+# new one waits; unlocked_worn_hint when they wore none, so they wear the new one at once.
+unlocked = New look: {0}
+unlocked_hint = Wear it in Settings, under Title.
+unlocked_worn_hint = You wear it now. Switch looks or take it off in Settings, under Title.
+
+# The looks on the title picker. In count, {0} is how many looks the player owns and {1} how many they can see in all
+# (a secret look counts once owned). on and off are a look's button: on while it is worn. In now_wearing and locked,
+# {0} is the look's name.
+picker.count = Looks ({0, number} of {1, number})
+picker.note = How everyone around you sees you. You wear one look at a time.
+picker.none = No looks yet. A shop, a quest or an achievement can give you one to wear.
+picker.on = Worn
+picker.off = Wear
+picker.now_wearing = Now wearing {0}.
+picker.taken_off = You wear no look now.
+picker.locked = You cannot wear {0} right now.
+
+# The Looks screen on the owner menu (/zigadmin).
+form.title = Looks
+form.desc = Whether a new look is worn at once, and each look's switch, place in the list and secrecy.
+form.heading.wear = New looks
+form.auto_wear = Wear a new look at once
+form.auto_wear.hint = On puts on a look a player gets while they wear none. Off leaves the choice to them. Reset gives back the server's own value.
+form.note = Pick a look below to change it. What it shows stays in its held effect file.
+form.enabled = On offer
+form.enabled.hint = Off takes this look off everyone and out of the list, without taking it from anybody who has it. Reset gives back the pack's own value.
+form.order = Place in the list
+form.order.hint = Lower comes first in the list of looks. Looks with the same number sort by id. Reset gives back the pack's own value.
+form.hidden = Secret until owned
+form.hidden.hint = On keeps this look out of the count of looks to get until a player has it. Reset gives back the pack's own value.

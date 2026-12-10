@@ -95,21 +95,17 @@ class EngineSeamHygieneTest {
     /**
      * Gate A's ratchet: each file's count of page answers that make the page anew, unmarked, the day the gate was
      * written (path under {@code src/main/java/}). A file's count must equal its entry: lower it as pages convert and
-     * drop it at zero; never add or raise one.
+     * drop it at zero; never add or raise one. Empty since the scroll work closed (B425): every page answers through
+     * the base or marks its change of view.
      */
-    static final Map<String, Integer> REOPEN_CEILINGS = Map.ofEntries(
-            Map.entry("com/ziggfreed/common/dialogue/page/DialoguePage.java", 2),
-            Map.entry("com/ziggfreed/common/objectives/questlist/ZigNpcQuestPage.java", 1));
+    static final Map<String, Integer> REOPEN_CEILINGS = Map.of();
 
     /**
      * Gate A's other ratchet: the page classes that extend the engine's page types directly rather than
      * {@code ui/ZigPage} (path under {@code src/main/java/}). A page leaves the list when it is rebased; never add one.
+     * Empty since the scroll work closed (B425): every page is on the base.
      */
-    static final Set<String> DIRECT_PAGE_BASES = Set.of(
-            "com/ziggfreed/common/objectives/admin/KillDropsAdminPage.java",
-            "com/ziggfreed/common/track/boost/BoostGivePage.java",
-            "com/ziggfreed/common/track/lamp/TrackLampPage.java",
-            "com/ziggfreed/common/ui/owner/OwnerHelpPage.java");
+    static final Set<String> DIRECT_PAGE_BASES = Set.of();
 
     /** A call gate A reads: the three ways a page can answer by making itself anew. */
     private static final Pattern PAGE_ANSWER_CALL = Pattern.compile("\\b(openCustomPage|sendUpdate|rebuild)\\s*\\(");

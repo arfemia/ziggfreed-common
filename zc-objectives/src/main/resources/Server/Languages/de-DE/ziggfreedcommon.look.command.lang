@@ -1,0 +1,27 @@
+# The /ziglook command family: help text and answers.
+# The file name is the key PREFIX: an entry here resolves as ziggfreedcommon.look.command.<key>.
+# The desc.* keys are what the engine's own help resolves a command or an argument through. In grant.done and the
+# others, {0} is the player's name and {1} the look id. In list.header, {1} is how many looks they own.
+
+desc.family = Vergib, entziehe und liste die Looks eines Spielers auf.
+desc.grant = Gib einem Spieler einen Look.
+desc.revoke = Nimm einem Spieler einen Look weg.
+desc.list = Liste die Looks auf, die ein Spieler besitzt.
+desc.arg.player = Der Spieler, auf den der Befehl wirkt. Standard bist du.
+desc.arg.look = Die Look-ID.
+
+player.needed = Nenne einen Spieler mit --player=<name>.
+player.offline = Dieser Spieler ist nicht online, und seine Looks liegen auf seiner eigenen Entität.
+player.no_record = {0} hat keinen Look-Eintrag, in den geschrieben werden kann.
+look.needed = Nenne einen Look mit --look=<id>.
+look.refused = '{0}' ist keine verwendbare Look-ID: sie enthält '|' oder ':', die das Speicherformat reserviert.
+
+grant.done = {0} den Look '{1}' gegeben.
+grant.already = {0} besitzt den Look '{1}' bereits.
+grant.unknown = Nichts Geladenes definiert einen Look '{0}'; er wird trotzdem vergeben, falls das Pack, das ihn liefert, später lädt.
+revoke.done = {0} wurde der Look '{1}' weggenommen.
+revoke.absent = {0} besaß den Look '{1}' nicht.
+list.header = Looks, die {0} besitzt ({1, number}):
+list.row = - {0}
+list.row_worn = - {0} (getragen)
+list.none = {0} besitzt keine Looks.

@@ -13,13 +13,13 @@ import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.protocol.packets.interface_.CustomPageLifetime;
 import com.hypixel.hytale.protocol.packets.interface_.Page;
 import com.hypixel.hytale.server.core.entity.entities.Player;
-import com.hypixel.hytale.server.core.entity.entities.player.pages.InteractiveCustomUIPage;
 import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
 import com.hypixel.hytale.server.core.ui.builder.UIEventBuilder;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 
 import com.ziggfreed.common.owner.OwnerAudience;
+import com.ziggfreed.common.ui.ZigPage;
 import com.ziggfreed.common.ui.menu.ZigMenu;
 import com.ziggfreed.common.util.SafeLog;
 
@@ -33,7 +33,7 @@ import com.ziggfreed.common.util.SafeLog;
  * a refusal), the tile is found again and its own rule asked again before Open, and every exit answers the client:
  * Close closes, Back opens the menu, Open opens the screen or says it did not, anything else gets an update.
  */
-public final class OwnerHelpPage extends InteractiveCustomUIPage<OwnerHelpPage.Press> {
+public final class OwnerHelpPage extends ZigPage<OwnerHelpPage.Press> {
 
     /** What a press round-trips: which of the page's buttons. */
     public static final class Press {
