@@ -122,6 +122,38 @@ final class TrackComparePage extends PickPage<TreeEventData> {
             toTree = true;
             return;
         }
+        paintScreen(cmd, events, screen);
+    }
+
+    /**
+     * A press that stays on Compare (an arm, a save to the build in use first) answered in place: the two builds, what
+     * changes, the warning and the buttons' words read and painted again, each board cleared and drawn again inside its
+     * own scroll group, so the columns keep where the player scrolled them. The buttons were bound once in the build and
+     * the boards are read only, so nothing is bound here. False when the last build painted nothing to compare, or there
+     * is nothing to compare now: the base then reopens the page.
+     */
+    @Override
+    protected boolean repaintInPlace(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
+            @Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store) {
+        UUID uuid = playerRef.getUuid();
+        if (painted == null || uuid == null) {
+            return false;
+        }
+        TrackPageRead read = TrackPageRead.read(uuid, trackId);
+        ComparePlan.Builds builds = ComparePlan.Builds.read(uuid, trackId, slot);
+        ComparePlan.Screen screen = read == null || builds == null ? null
+                : ComparePlan.of(read, TrackPageRead.LIVE, builds);
+        if (screen == null) {
+            return false;
+        }
+        paintScreen(cmd, events, screen);
+        painted = builds;
+        return true;
+    }
+
+    /** Everything a build reads off the two builds, every leaf set both ways so a partial update repaints it clean. */
+    private void paintScreen(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
+            @Nonnull ComparePlan.Screen screen) {
         cmd.set(LEFT_HEAD + ".TextSpans", screen.leftHead());
         cmd.set(LEFT_STATE + ".TextSpans", screen.leftState());
         TreeBoardPainter.paint(cmd, events, LEFT_BOARD, screen.left(), ComparePlan.SIZE, TreeBoardPainter.READ_ONLY,
@@ -254,6 +286,7 @@ final class TrackComparePage extends PickPage<TreeEventData> {
             hop(player, ref, store, new TreePage(playerRef, trackId, TreePages.View.TREE, back, window()));
         }
 
+        /** The page's own repaint, through its base's ({@link PickPage#repaint}): in place where it can, the window kept. */
         @Override
         public void reopen(@Nonnull Player player) {
             repaint(player, ref, store);

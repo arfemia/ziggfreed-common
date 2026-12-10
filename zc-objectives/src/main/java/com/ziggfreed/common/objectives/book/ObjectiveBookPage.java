@@ -48,8 +48,10 @@ import com.ziggfreed.common.util.SafeLog;
  * section survives the next filter click. {@link ObjectiveBookPages#open} opens the book on a row.
  *
  * <p><b>Events.</b> A rail click is the menu's, answered before the book reads its own action; then
- * {@link BookActions} answers everything else, the active tab first. Every exit answers: a client whose event
- * goes unanswered stays locked.
+ * {@link BookActions} answers everything else, the active tab first. A change of view opens a fresh book on the
+ * next state; a verb's answer on the same state goes through the page base's {@code refresh}, the active tab
+ * repainting in place ({@link #repaintInPlace}, {@link BookTab#repaint}) so every list keeps its scroll. Every exit
+ * answers: a client whose event goes unanswered stays locked.
  *
  * <p>What the library cannot know (a consumer's board-managed quests, its milestone ladder, who claimed a
  * server-first, extra page blocks) rides {@link ObjectiveBookDeps}, and every seam's default leaves the book
@@ -211,6 +213,21 @@ public final class ObjectiveBookPage extends ToastablePage<ObjectiveBookEventDat
                 data);
     }
 
+    /**
+     * The active tab repainted in place after a verb on the same state ({@link BookContext#refresh}, through the
+     * context's host and the page base's {@code refresh}): the tab paints again what its last paint drew, from a
+     * fresh read, into the base's builders, through a context that, like a build's, refuses every answer (the base
+     * answers). False when the tab cannot repaint, and the base opens the book again on the same state.
+     */
+    @Override
+    protected boolean repaintInPlace(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
+                                     @Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store) {
+        Player player = store.getComponent(ref, Player.getComponentType());
+        BookContext ctx = BookContext.forBuild(new Host(store, ref, player), tab, state, deps, cmd, events, store, ref,
+                player, playerRef, System.currentTimeMillis());
+        return ctx.subject() != null && tab.repaint(ctx);
+    }
+
     /** How a context answers through this page. */
     private final class Host implements BookContext.Host {
 
@@ -236,7 +253,19 @@ public final class ObjectiveBookPage extends ToastablePage<ObjectiveBookEventDat
                 answer();
                 return;
             }
+            // REOPEN-OK: a change of view (a tab, view, filter, search, sort or another row): a fresh book on it.
             player.getPageManager().openCustomPage(ref, store, new ObjectiveBookPage(playerRef, next));
+        }
+
+        /**
+         * A verb's answer on the state the book shows: the page base's own answer path, in place through the tab's
+         * {@link BookTab#repaint} (the page's {@code repaintInPlace}) so every list keeps its scroll, else the book
+         * opened again on that state.
+         */
+        @Override
+        public void refresh(@Nonnull BookState current) {
+            state = current;
+            ObjectiveBookPage.this.refresh(ref, store);
         }
 
         @Override

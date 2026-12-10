@@ -94,6 +94,29 @@ public final class PlatePainter {
         UiRetint.fill(cmd, hero + " #HeroAccent", plate.accentHex());
     }
 
+    /**
+     * {@link #paintHero} onto a LIVE hero plate, in a partial update: its pictures host ({@code #HeroItems} in
+     * {@code Common/ZigKit.ui}'s {@code @ZigHeroPlate}, which holds only appended pictures and no scroll group) is
+     * cleared first, so the pictures appended are its only ones and {@code host[i]} counts from 0 again.
+     * {@link #paintHero} appends without a clear, which is right only on a plate just appended (a full build). Every
+     * other layer is set both ways, save the flat fill, set only when the plate has one: ask {@link #repaintable}
+     * first.
+     */
+    public static void repaintHero(@Nonnull UICommandBuilder cmd, @Nonnull String hero, @Nonnull Plate.Hero plate) {
+        cmd.clear(Ids.hero(hero).pictures());
+        paintHero(cmd, hero, plate);
+    }
+
+    /**
+     * Whether a live plate last painted with {@code live} can be painted with {@code next} in place: not when
+     * {@code live} laid a flat fill over the plate and {@code next} has none, since the fill replaces the plate's
+     * authored texture and no Java form is known to set that texture back (the page reopens instead, its plate made
+     * anew).
+     */
+    public static boolean repaintable(@Nonnull Plate.Layers live, @Nonnull Plate.Layers next) {
+        return !UiRetint.isHex(live.fillHex()) || UiRetint.isHex(next.fillHex());
+    }
+
     /** A plate's layers, bottom up: its art, its flat fill, its sky, its glow and its pictures. */
     public static void paintLayers(@Nonnull UICommandBuilder cmd, @Nonnull Ids ids, @Nonnull Plate.Layers plate) {
         String art = plate.artTexture();

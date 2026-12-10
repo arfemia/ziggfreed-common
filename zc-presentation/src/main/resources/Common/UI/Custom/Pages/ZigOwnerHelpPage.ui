@@ -28,6 +28,7 @@ $F.@ZigDecoratedFrame {
       LayoutMode: TopScrolling;
       ScrollbarStyle: $C.@DefaultScrollbarStyle;
       Padding: (Right: 12);
+      KeepScrollPosition: true;
     }
 
     Group #OwnerHelpFooter {

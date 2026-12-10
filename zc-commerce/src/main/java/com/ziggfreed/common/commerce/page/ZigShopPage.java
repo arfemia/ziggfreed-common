@@ -168,7 +168,7 @@ public final class ZigShopPage extends ToastablePage<ShopEventData> {
     /**
      * The two list filters: one run by {@link ShopSections#runKey}, and one of the
      * {@link ShopSections#KIND_ROTATING} / {@link ShopSections#KIND_STANDING} kinds. Page-instance
-     * state exactly like the selection - they survive the rebuild a purchase forces and die with
+     * state exactly like the selection - they survive the repaint a purchase forces and die with
      * the page, so every fresh open starts unfiltered and nothing is persisted anywhere.
      */
     @Nonnull private String runFilter = ShopSections.FILTER_ALL;
@@ -178,13 +178,25 @@ public final class ZigShopPage extends ToastablePage<ShopEventData> {
     private final ConfirmArm rerollArm = new ConfirmArm();
 
     /**
-     * The exact tiles the last full build drew: each offer's normalized id to the button selector
-     * {@link TilePainter#wares} answered for it, so a partial update addresses the tile the client
-     * DOM actually holds. An offer the record lacks reopens the page instead. Every press that
-     * changes what a tile says reopens this page, so this is read only as the record of what is on
-     * screen.
+     * The exact tiles the last paint of the list drew (a build, or an in-place repaint of the whole
+     * list): each offer's normalized id to the button selector {@link TilePainter#wares} answered for
+     * it, so a partial update addresses the tile the client DOM actually holds. An offer the record
+     * lacks repaints the list instead. Every press that changes what a tile says paints the whole
+     * list again, so this is read only as the record of what is on screen.
      */
     private final Map<String, String> wareOf = new LinkedHashMap<>();
+
+    /**
+     * Whether the last build drew the list (not an empty storefront's line): only then is the live document holding
+     * the filters, the list and the panel an in-place repaint writes over, and the Buy and Reroll buttons bound.
+     */
+    private boolean listPainted;
+
+    /**
+     * The filters' entries and choices the last build set on the two dropdowns, as one string: an in-place repaint
+     * leaves the live dropdowns alone, so it answers only while a build would offer exactly these.
+     */
+    @Nullable private String filtersPainted;
 
     /** Which shelf and position each drawn offer came from, for a reroll press. */
     private final Map<String, ShelfPosition> shelfOf = new LinkedHashMap<>();
@@ -197,9 +209,9 @@ public final class ZigShopPage extends ToastablePage<ShopEventData> {
     private boolean lockedExpanded;
 
     /**
-     * What the last full build drew of the Locked head, for its two partial updates: the fold's root (null when none
-     * was drawn), whether it was drawn open, the roots of the groups its Show more row holds back, and that row's root
-     * (null when there is none). A press with nothing recorded reopens the page instead.
+     * What the last paint of the list drew of the Locked head, for its two partial updates: the fold's root (null when
+     * none was drawn), whether it was drawn open, the roots of the groups its Show more row holds back, and that row's
+     * root (null when there is none). A press with nothing recorded repaints the list instead.
      */
     @Nullable private String lockedFold;
     private boolean lockedFoldOpen;
@@ -245,6 +257,44 @@ public final class ZigShopPage extends ToastablePage<ShopEventData> {
         events.addEventBinding(CustomUIEventBindingType.Activating, "#CloseButton",
                 EventData.of("Action", "close"));
 
+        StorefrontAsset asset = shopAsset();
+        cmd.set("#ShopTitle.TextSpans", CommerceText.title(asset == null ? null : asset.getText(),
+                deps.titleArgs(), text("shop.title")));
+        setIcon(cmd, "#ShopIconSlot", "#ShopIcon", asset == null ? null : asset.getIcon());
+
+        listPainted = paintStore(cmd, events, store, ref, asset, false);
+        if (listPainted) {
+            // Bound ONCE per build with no offer id: the handlers act on whatever the detail panel is
+            // showing, so a partial update can swap the panel without needing a binding it cannot add.
+            bindAction(events, "#BuyBtn", "buy");
+            bindAction(events, "#RerollBtn", "reroll");
+        }
+        renderToastInto(cmd);
+    }
+
+    /**
+     * A purchase, a reroll or a press the page answers with what now stands, in place: the wallets, the count, the
+     * whole list painted again into {@link #LIST} (its own scroll group, cleared and refilled, every tile, head and Show
+     * more row bound in this same update) and the panel, so the list keeps where the buyer scrolled it. The filters,
+     * the Buy and Reroll buttons and the close button are live, bound in the build, and stay. False when the last build
+     * drew no list, the list would empty, or the filters' entries moved: the base then reopens the page.
+     */
+    @Override
+    protected boolean repaintInPlace(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
+            @Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store) {
+        return listPainted && paintStore(cmd, events, store, ref, shopAsset(), true);
+    }
+
+    /**
+     * Everything under the title: the wallets, the filters, the count, the runs and the Locked head, and the panel. In
+     * a build ({@code live} false) an empty storefront paints its one line instead, and the answer is whether the list
+     * was drawn. On the live page ({@code live} true) the list is cleared and drawn again, the filters are left as they
+     * are, and the answer is false, with no line painted, wherever a build would show an empty storefront or offer
+     * other filter entries: the base reopens the page then.
+     */
+    private boolean paintStore(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
+            @Nonnull Store<EntityStore> store, @Nonnull Ref<EntityStore> ref, @Nullable StorefrontAsset asset,
+            boolean live) {
         wareOf.clear();
         shelfOf.clear();
         checked.clear();
@@ -252,18 +302,11 @@ public final class ZigShopPage extends ToastablePage<ShopEventData> {
         lockedHeld.clear();
         lockedMore = null;
 
-        StorefrontAsset asset = shopAsset();
-        cmd.set("#ShopTitle.TextSpans", CommerceText.title(asset == null ? null : asset.getText(),
-                deps.titleArgs(), text("shop.title")));
-        setIcon(cmd, "#ShopIconSlot", "#ShopIcon", asset == null ? null : asset.getIcon());
-
         Subject subject = subjectOf(store, ref);
         if (subject == null) {
             // Nothing can be read for this player, so say so once rather than painting an empty
             // catalogue, which is a different sentence.
-            showEmpty(cmd, text("shop.empty.unavailable"));
-            renderToastInto(cmd);
-            return;
+            return empty(cmd, live, text("shop.empty.unavailable"));
         }
 
         CurrencyEngine currencies = CommerceDefaults.currencyEngine();
@@ -275,9 +318,7 @@ public final class ZigShopPage extends ToastablePage<ShopEventData> {
         // Switched off, hidden by a feature that reads off, or not in the world this player stands
         // in: any of them and it is not open here.
         if (asset != null && !asset.isAvailableIn(WhereAxis.viewer(store))) {
-            showEmpty(cmd, text("shop.empty.closed"));
-            renderToastInto(cmd);
-            return;
+            return empty(cmd, live, text("shop.empty.closed"));
         }
 
         long now = System.currentTimeMillis();
@@ -285,9 +326,7 @@ public final class ZigShopPage extends ToastablePage<ShopEventData> {
         List<Run> all = runsOf(engine, subject, now);
         if (all.isEmpty()) {
             // The filters stay hidden with nothing to narrow: an empty storefront is its own line.
-            showEmpty(cmd, text("shop.empty.nothing"));
-            renderToastInto(cmd);
-            return;
+            return empty(cmd, live, text("shop.empty.nothing"));
         }
         // What he can buy reads first in its runs, and what he cannot buy yet waits below under the Locked head,
         // grouped by what opens it (ShopPlan): the page only paints the plan.
@@ -308,11 +347,12 @@ public final class ZigShopPage extends ToastablePage<ShopEventData> {
         ShopPlan.Layout layout = ShopPlan.layout(planRuns(runs), status, settings);
         if (layout.isEmpty()) {
             // Every row is kept off the page until it opens: an empty storefront, as far as he can see.
-            showEmpty(cmd, text("shop.empty.nothing"));
-            renderToastInto(cmd);
-            return;
+            return empty(cmd, live, text("shop.empty.nothing"));
         }
-        renderFilters(cmd, events, pageRuns(runs, layout.drawable()), layout.hasLocked(), hasTagged);
+        if (!renderFilters(cmd, events, pageRuns(runs, layout.drawable()), layout.hasLocked(), hasTagged, live)) {
+            // The live dropdowns offer other entries now: only a build sets them, so the page reopens.
+            return false;
+        }
 
         ShopPlan.Plan plan = ShopPlan.view(layout, status, new ShopPlan.View(
                 taggedView ? ShopSections.FILTER_ALL : runFilter, kindFilter, lockedOpen, lockedExpanded), MAX_TILES);
@@ -321,9 +361,7 @@ public final class ZigShopPage extends ToastablePage<ShopEventData> {
         cmd.set("#OfferCount.TextSpans", plan.lockedOnly() && plan.locked() != null
                 ? text("shop.count.locked", plan.locked().rows()) : text("shop.count", plan.forSale()));
         if (plan.orderedIds().isEmpty()) {
-            showEmpty(cmd, text("shop.empty.filtered"));
-            renderToastInto(cmd);
-            return;
+            return empty(cmd, live, text("shop.empty.filtered"));
         }
         // A selection he made survives while its row is painted; a fresh one opens on the first row he can see, never
         // on one behind a folded head or a Show more row (none: the panel stays closed).
@@ -331,6 +369,10 @@ public final class ZigShopPage extends ToastablePage<ShopEventData> {
         this.selectedOfferId = selectedOfferId != null && CommerceText.sameId(kept, selectedOfferId)
                 ? kept : ShopSections.select(plan.selectable(), null);
 
+        if (live) {
+            // The list is its own scroll group: cleared and refilled, it keeps its scroll, clamped to its new height.
+            cmd.clear(LIST);
+        }
         int sections = appendRuns(cmd, events, engine, subject, pageRuns(runs, plan.runs()), now);
         if (plan.locked() != null) {
             appendLocked(cmd, events, engine, subject, plan, sections, offersOf(runs), now);
@@ -338,12 +380,9 @@ public final class ZigShopPage extends ToastablePage<ShopEventData> {
         if (plan.nothingToBuy()) {
             cmd.set("#ListNote.TextSpans", text("shop.empty.locked_below"));
             cmd.set("#ListNote.Visible", true);
+        } else if (live) {
+            cmd.set("#ListNote.Visible", false);
         }
-
-        // Bound ONCE per build with no offer id: the handlers act on whatever the detail panel is
-        // showing, so a partial update can swap the panel without needing a binding it cannot add.
-        bindAction(events, "#BuyBtn", "buy");
-        bindAction(events, "#RerollBtn", "reroll");
 
         ShopOffer selected = selectedOfferId == null ? null : engine.catalog().offer(selectedOfferId);
         if (selected != null) {
@@ -351,7 +390,18 @@ public final class ZigShopPage extends ToastablePage<ShopEventData> {
         } else {
             cmd.set("#RightPanel.Visible", false);
         }
-        renderToastInto(cmd);
+        return true;
+    }
+
+    /**
+     * An empty storefront's one line: painted in a build; on the live page nothing, since a live list never turns into
+     * the empty line in place. False either way: no list was drawn.
+     */
+    private static boolean empty(@Nonnull UICommandBuilder cmd, boolean live, @Nonnull Message line) {
+        if (!live) {
+            showEmpty(cmd, line);
+        }
+        return false;
     }
 
     /**
@@ -547,37 +597,43 @@ public final class ZigShopPage extends ToastablePage<ShopEventData> {
      * flattens. While some rows are locked, the run filter also offers Can buy now, second, and
      * Locked, last ({@link ShopPlan}); with none it is exactly the list it always was. A visit opened
      * for a tag that something listed carries offers that tag's rows first ({@link #tagEntry}).
+     *
+     * <p>In a build ({@code live} false) the dropdowns are filled and bound, and what they offer is recorded. On the
+     * live page they are left as they are (a live dropdown is never bound again), and the answer is whether a build
+     * would offer exactly what they show; true in a build.
      */
-    private void renderFilters(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
-            @Nonnull List<Run> runs, boolean hasLocked, boolean hasTagged) {
-        cmd.set("#FilterRow.Visible", true);
-
+    private boolean renderFilters(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
+            @Nonnull List<Run> runs, boolean hasLocked, boolean hasTagged, boolean live) {
         List<DropdownEntryInfo> runEntries = new ArrayList<>(runs.size() + 4);
+        List<String> offered = new ArrayList<>(runs.size() + 4);
         boolean filterStillDrawn = false;
         if (hasTagged) {
-            runEntries.add(SettingsUiUtil.entry(UiText.flatten(tagEntry()), ShopSections.FILTER_TAGGED));
+            runEntry(runEntries, offered, UiText.flatten(tagEntry()), ShopSections.FILTER_TAGGED);
             filterStillDrawn = CommerceText.sameId(ShopSections.FILTER_TAGGED, runFilter);
         }
-        runEntries.add(SettingsUiUtil.entry(UiText.flatten(text("shop.filter.all_sections")),
-                ShopSections.FILTER_ALL));
+        runEntry(runEntries, offered, UiText.flatten(text("shop.filter.all_sections")), ShopSections.FILTER_ALL);
         if (hasLocked) {
-            runEntries.add(SettingsUiUtil.entry(UiText.flatten(text("shop.filter.buyable")),
-                    ShopSections.FILTER_BUYABLE));
+            runEntry(runEntries, offered, UiText.flatten(text("shop.filter.buyable")), ShopSections.FILTER_BUYABLE);
             filterStillDrawn = filterStillDrawn || CommerceText.sameId(ShopSections.FILTER_BUYABLE, runFilter);
         }
         for (Run run : runs) {
             String value = ShopSections.runKey(run.kind(), run.runId());
-            runEntries.add(SettingsUiUtil.entry(UiText.flatten(run.heading()), value));
+            runEntry(runEntries, offered, UiText.flatten(run.heading()), value);
             filterStillDrawn = filterStillDrawn || CommerceText.sameId(value, runFilter);
         }
         if (hasLocked) {
-            runEntries.add(SettingsUiUtil.entry(UiText.flatten(text("shop.filter.locked")),
-                    ShopSections.FILTER_LOCKED));
+            runEntry(runEntries, offered, UiText.flatten(text("shop.filter.locked")), ShopSections.FILTER_LOCKED);
             filterStillDrawn = filterStillDrawn || CommerceText.sameId(ShopSections.FILTER_LOCKED, runFilter);
         }
         if (!filterStillDrawn) {
             this.runFilter = ShopSections.FILTER_ALL;
         }
+        String shown = String.join("\n", offered) + "\n" + runFilter + "\n" + kindFilter;
+        if (live) {
+            return shown.equals(filtersPainted);
+        }
+        filtersPainted = shown;
+        cmd.set("#FilterRow.Visible", true);
         SettingsUiUtil.populate(cmd, "#RunFilter", runEntries, runFilter);
         SettingsUiUtil.bindDropdown(events, "#RunFilter", "filter_run");
 
@@ -590,6 +646,14 @@ public final class ZigShopPage extends ToastablePage<ShopEventData> {
                         ShopSections.KIND_STANDING));
         SettingsUiUtil.populate(cmd, "#KindFilter", kindEntries, kindFilter);
         SettingsUiUtil.bindDropdown(events, "#KindFilter", "filter_kind");
+        return true;
+    }
+
+    /** One run filter entry, and its words and value in what the dropdown offers. */
+    private static void runEntry(@Nonnull List<DropdownEntryInfo> entries, @Nonnull List<String> offered,
+            @Nonnull String label, @Nonnull String value) {
+        entries.add(SettingsUiUtil.entry(label, value));
+        offered.add(value + "=" + label);
     }
 
     /**
@@ -1051,6 +1115,8 @@ public final class ZigShopPage extends ToastablePage<ShopEventData> {
             @Nonnull ShopEventData data) {
         Player player = store.getComponent(ref, Player.getComponentType());
         if (player == null) {
+            // Nobody to act for, but the client still hears back, or it waits on its click.
+            this.sendUpdate(new UICommandBuilder(), new UIEventBuilder(), false);
             return;
         }
         String action = data.action;
@@ -1080,6 +1146,7 @@ public final class ZigShopPage extends ToastablePage<ShopEventData> {
             } else {
                 this.kindFilter = value;
             }
+            // REOPEN-OK: a filter is a change of view; the reshuffled list lands at its top
             player.getPageManager().openCustomPage(ref, store, this);
             return;
         }
@@ -1089,30 +1156,32 @@ public final class ZigShopPage extends ToastablePage<ShopEventData> {
             // A page left open across a move into a world this storefront is not in: it sells and
             // rerolls nothing there, refuses as a switched-off one does, and reopens closed.
             showToast(ToastKind.ERROR, refusalLine(ShopEngine.REASON_DISABLED));
+            // REOPEN-OK: the storefront is not in this world, so the whole page turns to its closed line
             player.getPageManager().openCustomPage(ref, store, this);
             return;
         }
         Subject subject = subjectOf(store, ref);
         ShopEngine engine = CommerceEngines.shopsAt(shopId);
         ShopOffer offer = selectedOfferId == null ? null : engine.catalog().offer(selectedOfferId);
-        if (subject == null || offer == null) {
-            player.getPageManager().openCustomPage(ref, store, this);
-            return;
+        if (subject != null && offer != null) {
+            if ("buy".equals(action)) {
+                doBuy(engine, subject, offer);
+            } else if ("reroll".equals(action)) {
+                doReroll(engine, subject, offer);
+            }
         }
-        if ("buy".equals(action)) {
-            doBuy(engine, subject, offer);
-        } else if ("reroll".equals(action)) {
-            doReroll(engine, subject, offer);
-        }
-        // A purchase moves a balance, a limit and possibly the whole shelf, so the page rebuilds
-        // rather than trying to patch a screen whose every row may now read differently.
-        player.getPageManager().openCustomPage(ref, store, this);
+        // A purchase moves a balance, a limit and possibly the whole shelf, so the wallets, the
+        // whole list and the panel are painted again on what now stands, in place where the list
+        // can be (repaintInPlace), so it keeps its scroll; a press with nothing to act on (no
+        // subject, its offer gone) shows the truth the same way.
+        refresh(ref, store);
     }
 
     /**
      * Swap the selected tile and re-render the detail panel in place, so the grid keeps its scroll
-     * position. Falls back to a full reopen when the clicked tile is not one the last build recorded,
-     * because an unresolved selector disconnects the player.
+     * position. Falls back to painting the whole list again ({@link #refresh}: in place where it
+     * can, else a reopen) when the clicked tile is not one the last paint recorded, because an
+     * unresolved selector disconnects the player.
      */
     private void selectOffer(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store,
             @Nonnull Player player, @Nullable String offerId) {
@@ -1125,7 +1194,7 @@ public final class ZigShopPage extends ToastablePage<ShopEventData> {
         Subject subject = subjectOf(store, ref);
         if (offer == null || tile == null || subject == null) {
             this.selectedOfferId = offerId;
-            player.getPageManager().openCustomPage(ref, store, this);
+            refresh(ref, store);
             return;
         }
         String previous = this.selectedOfferId;
@@ -1142,14 +1211,14 @@ public final class ZigShopPage extends ToastablePage<ShopEventData> {
 
     /**
      * Open or fold the Locked head in place, so the list keeps its scroll: its runs were appended and bound in the last
-     * full build, so this only flips their visibility and the chevron. His word holds for the rest of the visit. With no
-     * head recorded (a press left from a screen since rebuilt without one) it reopens the page instead.
+     * paint of the list, so this only flips their visibility and the chevron. His word holds for the rest of the visit.
+     * With no head recorded (a press left from a screen since painted without one) it paints the page again instead.
      */
     private void toggleLocked(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store,
             @Nonnull Player player) {
         String fold = lockedFold;
         if (fold == null) {
-            player.getPageManager().openCustomPage(ref, store, this);
+            refresh(ref, store);
             return;
         }
         boolean open = !lockedFoldOpen;
@@ -1162,14 +1231,14 @@ public final class ZigShopPage extends ToastablePage<ShopEventData> {
 
     /**
      * Show every group the Locked head's Show more row held back, in place, and take the row away; his word holds for
-     * the rest of the visit. With no row recorded it reopens the page, which then draws every group.
+     * the rest of the visit. With no row recorded it paints the page again, which then draws every group.
      */
     private void showAllLocked(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store,
             @Nonnull Player player) {
         this.lockedExpanded = true;
         String more = lockedMore;
         if (more == null) {
-            player.getPageManager().openCustomPage(ref, store, this);
+            refresh(ref, store);
             return;
         }
         UICommandBuilder cmd = new UICommandBuilder();

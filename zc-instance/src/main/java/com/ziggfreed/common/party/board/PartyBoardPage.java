@@ -69,7 +69,9 @@ import com.ziggfreed.common.util.SafeLog;
  *       read; when it comes down; Put it up and Back.</li>
  * </ul>
  * Every word is {@code ziggfreedcommon.party.lang}'s {@code board.*}; a player is named through the display-name
- * seam on a Label's {@code .TextSpans}. Every exit of {@link #handleDataEvent} answers the client.
+ * seam on a Label's {@code .TextSpans}. A click inside a view repaints that view in place ({@link #repaintInPlace}), so
+ * the notices keep their scroll; moving between the two views reopens the page on the other. Every exit of
+ * {@link #handleDataEvent} answers the client.
  */
 public final class PartyBoardPage extends ToastablePage<PartyBoardEventData> {
 
@@ -146,6 +148,12 @@ public final class PartyBoardPage extends ToastablePage<PartyBoardEventData> {
     /** The announce box, unticked to start (R1168). */
     private boolean announce;
 
+    /**
+     * The view the live document shows (the form while true), as the last build painted it; null before any build. A
+     * click repaints in place only while it leaves the page on this view.
+     */
+    @Nullable private Boolean shownPosting;
+
     public PartyBoardPage(@Nonnull PlayerRef playerRef, @Nullable String dungeon, @Nullable String place) {
         super(playerRef, CustomPageLifetime.CanDismissOrCloseThroughInteraction, PartyBoardEventData.CODEC);
         this.dungeon = dungeon == null || dungeon.isBlank() ? null : dungeon.trim();
@@ -156,6 +164,7 @@ public final class PartyBoardPage extends ToastablePage<PartyBoardEventData> {
     public void build(@Nonnull Ref<EntityStore> ref, @Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
             @Nonnull Store<EntityStore> store) {
         cmd.append(PAGE_TEMPLATE);
+        shownPosting = posting;
         events.addEventBinding(CustomUIEventBindingType.Activating, CLOSE_BUTTON, EventData.of("Action", CLOSE));
         try {
             PartyBoardLadder ladder = PartyBoardLadder.read(ref, store, playerRef.getUuid(), dungeon);
@@ -170,6 +179,27 @@ public final class PartyBoardPage extends ToastablePage<PartyBoardEventData> {
         renderToastInto(cmd);
     }
 
+    /**
+     * A click that leaves the page on the view it shows repaints that view in place: the list's notices into their own
+     * scroll group (so they keep their scroll), the empty line and the one button under them; or the form's choice
+     * tiles, how the notice will read and when it comes down. Their buttons stay bound from the build. A click that
+     * moved the page to the other view reopens on it.
+     */
+    @Override
+    protected boolean repaintInPlace(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
+            @Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store) {
+        if (shownPosting == null || shownPosting != posting) {
+            return false;
+        }
+        PartyBoardLadder ladder = PartyBoardLadder.read(ref, store, playerRef.getUuid(), dungeon);
+        if (posting) {
+            paintPostChoices(cmd, events, ladder);
+        } else {
+            paintNotices(cmd, events, ladder);
+        }
+        return true;
+    }
+
     // ==================== the list ====================
 
     private void paintList(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
@@ -177,7 +207,20 @@ public final class PartyBoardPage extends ToastablePage<PartyBoardEventData> {
         HeroPainter.paint(cmd, new Hero(null, PartyBoardText.line("title"), null, PartyBoardText.line("lead")));
         cmd.set(LIST_VIEW + ".Visible", true);
         cmd.set(POST_VIEW + ".Visible", false);
+        // Both buttons are live elements, bound once per build; the one shown follows the viewer's notice.
+        events.addEventBinding(CustomUIEventBindingType.Activating, POST_BUTTON, EventData.of("Action", POST));
+        events.addEventBinding(CustomUIEventBindingType.Activating, TAKE_DOWN_BUTTON,
+                EventData.of("Action", TAKE_DOWN));
+        paintNotices(cmd, events, ladder);
+    }
 
+    /**
+     * The notices on the kit's ledger, cleared and painted again inside their own scroll group, the empty line and
+     * which of the two buttons shows: the build's paint and an in-place repaint's alike. It binds only the rows it
+     * appends.
+     */
+    private void paintNotices(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
+            @Nonnull PartyBoardLadder ladder) {
         UUID viewer = playerRef.getUuid();
         PartyBoard board = PartyBoard.shared();
         PartyNotice mine = board.noticeOf(viewer);
@@ -207,9 +250,6 @@ public final class PartyBoardPage extends ToastablePage<PartyBoardEventData> {
         }
         cmd.set(POST_BUTTON + ".Visible", mine == null);
         cmd.set(TAKE_DOWN_BUTTON + ".Visible", mine != null);
-        events.addEventBinding(CustomUIEventBindingType.Activating, POST_BUTTON, EventData.of("Action", POST));
-        events.addEventBinding(CustomUIEventBindingType.Activating, TAKE_DOWN_BUTTON,
-                EventData.of("Action", TAKE_DOWN));
     }
 
     /** One notice as the viewer reads it. */
@@ -299,7 +339,21 @@ public final class PartyBoardPage extends ToastablePage<PartyBoardEventData> {
                 PartyBoardText.line("post.lead")));
         cmd.set(LIST_VIEW + ".Visible", false);
         cmd.set(POST_VIEW + ".Visible", true);
+        // The box keeps its live state between repaints; only a build sets it.
+        cmd.set(ANNOUNCE_BOX + ".Value", announce);
+        // Both buttons are live elements, bound once per build.
+        events.addEventBinding(CustomUIEventBindingType.Activating, PUT_UP_BUTTON,
+                carry(EventData.of("Action", PUT_UP)));
+        events.addEventBinding(CustomUIEventBindingType.Activating, BACK_BUTTON, carry(EventData.of("Action", BACK)));
+        paintPostChoices(cmd, events, ladder);
+    }
 
+    /**
+     * The form's choice tiles (each row cleared and appended again, its tiles bound), how the notice will read and when
+     * it comes down: the build's paint and an in-place repaint's alike.
+     */
+    private void paintPostChoices(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
+            @Nonnull PartyBoardLadder ladder) {
         // What for: the depths and daily the viewer has opened, then anything.
         List<String> keys = new ArrayList<>();
         List<Message> labels = new ArrayList<>();
@@ -337,18 +391,12 @@ public final class PartyBoardPage extends ToastablePage<PartyBoardEventData> {
                     false, false, carry(EventData.of("Action", NOTE).append("Value", note.getId())));
         }
 
-        cmd.set(ANNOUNCE_BOX + ".Value", announce);
-
         Message title = PartyBoardText.title(PlayerDisplayNames.displayName(playerRef.getUuid(), null),
                 ANY.equals(aim) ? null : aim, wants);
         Message notesLine = PartyBoardText.notes(notes);
         cmd.set(PREVIEW + ".TextSpans", notesLine == null ? PartyBoardText.line("post.preview.bare", title)
                 : PartyBoardText.line("post.preview.line", title, notesLine));
         cmd.set(ENDS + ".TextSpans", PartyBoardText.line("post.ends", PartyBoard.minutes()));
-
-        events.addEventBinding(CustomUIEventBindingType.Activating, PUT_UP_BUTTON,
-                carry(EventData.of("Action", PUT_UP)));
-        events.addEventBinding(CustomUIEventBindingType.Activating, BACK_BUTTON, carry(EventData.of("Action", BACK)));
     }
 
     /** {@code data} with the announce box's live state on it, so a repaint keeps what the viewer ticked. */
@@ -418,7 +466,12 @@ public final class PartyBoardPage extends ToastablePage<PartyBoardEventData> {
             SafeLog.warn(PartyBoard.LOG + "the party board could not answer '" + action + "' for "
                     + playerRef.getUuid(), t);
         }
-        player.getPageManager().openCustomPage(ref, store, this);
+        if (shownPosting != null && shownPosting != posting) {
+            // REOPEN-OK: the list and the form are two views; the click moved to the other, shown from its top.
+            player.getPageManager().openCustomPage(ref, store, this);
+            return;
+        }
+        refresh(ref, store);
     }
 
     /** Put the viewer's notice up from the form, and back to the list when it went up. */

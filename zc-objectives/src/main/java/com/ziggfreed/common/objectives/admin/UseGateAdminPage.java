@@ -53,8 +53,9 @@ import com.ziggfreed.common.util.SafeLog;
  * permissions itself.
  *
  * <p>Each row is the shared settings-form toggle row (zc-presentation's {@code Pages/ZigFormToggleRow.ui}), a page
- * of {@value #PER_PAGE} at a time. Stateless across events: every binding round-trips the action, the row's id and
- * the page shown, and EVERY exit path sends a response or replaces the page.
+ * of {@value #PER_PAGE} at a time. Every binding round-trips the action, the row's id and the page shown; a switch or
+ * a gate flipped repaints the page's rows in place from a live read ({@link #repaintInPlace}), so the list keeps its
+ * scroll, and a page turn opens the page fresh on the next page. EVERY exit path sends a response or replaces the page.
  */
 public final class UseGateAdminPage extends ToastablePage<UseGateAdminEventData> {
 
@@ -91,6 +92,10 @@ public final class UseGateAdminPage extends ToastablePage<UseGateAdminEventData>
     @Nonnull private ProgressionAdminDeps deps = ProgressionAdminDeps.DEFAULTS;
     private final int page;
 
+    /** How many pages of rows the last build counted (0: it drew none), and which of them it showed. */
+    private int paintedPages;
+    private int paintedShown;
+
     public UseGateAdminPage(@Nonnull PlayerRef playerRef, int page) {
         super(playerRef, CustomPageLifetime.CanDismissOrCloseThroughInteraction, UseGateAdminEventData.CODEC);
         this.page = Math.max(0, page);
@@ -125,14 +130,17 @@ public final class UseGateAdminPage extends ToastablePage<UseGateAdminEventData>
             rows = List.of();
         }
         if (rows.isEmpty()) {
+            paintedPages = 0;
             cmd.set("#Empty.TextSpans", msg("usegates.empty"));
             cmd.set("#Empty.Visible", true);
             cmd.set("#Pager.Visible", false);
             renderToastInto(cmd);
             return;
         }
-        int pages = Math.max(1, (rows.size() + PER_PAGE - 1) / PER_PAGE);
+        int pages = pageCount(rows);
         int shown = Math.min(page, pages - 1);
+        paintedPages = pages;
+        paintedShown = shown;
         cmd.set("#PageLabel.TextSpans", msg("usegates.page", shown + 1, pages));
         if (shown > 0) {
             events.addEventBinding(CustomUIEventBindingType.Activating, "#PrevButton",
@@ -145,6 +153,13 @@ public final class UseGateAdminPage extends ToastablePage<UseGateAdminEventData>
         cmd.set("#PrevButton.Visible", shown > 0);
         cmd.set("#NextButton.Visible", shown < pages - 1);
 
+        paintRows(cmd, events, rows, shown);
+        renderToastInto(cmd);
+    }
+
+    /** Page {@code shown}'s rows into {@code #Rows} (the list's own scroll group, empty when this runs), each bound. */
+    private void paintRows(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events, @Nonnull List<Row> rows,
+            int shown) {
         int from = shown * PER_PAGE;
         int to = Math.min(rows.size(), from + PER_PAGE);
         for (int i = from; i < to; i++) {
@@ -157,7 +172,37 @@ public final class UseGateAdminPage extends ToastablePage<UseGateAdminEventData>
                 paintGate(cmd, events, sel, row.gate(), shown);
             }
         }
-        renderToastInto(cmd);
+    }
+
+    private static int pageCount(@Nonnull List<Row> rows) {
+        return Math.max(1, (rows.size() + PER_PAGE - 1) / PER_PAGE);
+    }
+
+    /**
+     * Repaint the page of rows the last build drew, from a live read, in place: {@code #Rows} is the list's scroll
+     * group itself, so clearing and appending it again keeps the scroll, and each fresh row is bound in this same
+     * update. False (the base reopens on the same page) when the last build drew no rows or the number of pages
+     * moved, since the pager's buttons were bound for the old count and a live element is never bound again.
+     */
+    @Override
+    protected boolean repaintInPlace(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
+                                     @Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store) {
+        if (paintedPages <= 0) {
+            return false;
+        }
+        List<Row> rows;
+        try {
+            rows = rows();
+        } catch (Throwable t) {
+            SafeLog.warn("[usegate-admin] the gate list could not be read again: " + t.getMessage());
+            return false;
+        }
+        if (rows.isEmpty() || pageCount(rows) != paintedPages) {
+            return false;
+        }
+        cmd.clear("#Rows");
+        paintRows(cmd, events, rows, paintedShown);
+        return true;
     }
 
     /** Every switch, then every gate in id order. */
@@ -312,14 +357,16 @@ public final class UseGateAdminPage extends ToastablePage<UseGateAdminEventData>
                     player.getPageManager().setPage(ref, store, Page.None);
                 }
             }
-            case "page" -> reopen(player, ref, store, shown);
+            // REOPEN-OK: a page turn shows another page of rows, so it opens fresh on that page, at its top.
+            case "page" -> player.getPageManager().openCustomPage(ref, store, new UseGateAdminPage(playerRef, shown));
             case "gate" -> {
                 switchGate(data.id);
-                reopen(player, ref, store, shown);
+                // The rows repaint from a live read in place (repaintInPlace), so the list keeps its scroll.
+                refresh(ref, store);
             }
             case "switch" -> {
                 switchFeature(data.id);
-                reopen(player, ref, store, shown);
+                refresh(ref, store);
             }
             default -> this.sendUpdate(new UICommandBuilder(), new UIEventBuilder(), false);
         }
@@ -370,11 +417,5 @@ public final class UseGateAdminPage extends ToastablePage<UseGateAdminEventData>
         } catch (NumberFormatException e) {
             return 0;
         }
-    }
-
-    /** Reopen fresh on {@code shown}, so every row repaints from a live read; a toast rides the rebuild. */
-    private void reopen(@Nonnull Player player, @Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store,
-            int shown) {
-        player.getPageManager().openCustomPage(ref, store, new UseGateAdminPage(playerRef, shown));
     }
 }

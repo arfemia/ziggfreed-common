@@ -155,6 +155,16 @@ public final class OwnerFormPaint {
         return new Appended(rows, at);
     }
 
+    /**
+     * Before a partial update repaints the form in the shape it already shows (the list again, or the same settings):
+     * the field list emptied (it is the scroll group itself, so it keeps its scroll; never an ancestor of it) and the
+     * status line hidden, as a fresh document starts them. The paint that follows sets everything else it shows.
+     */
+    public static void clearForRepaint(@Nonnull UICommandBuilder cmd) {
+        cmd.clear(FIELDS);
+        status(cmd, null, false);
+    }
+
     /** The form for a player who may not see it, or a form gone from the server: the hero saying so, Save off. */
     public static void refused(@Nonnull UICommandBuilder cmd, @Nonnull Message why) {
         HeroPainter.paint(cmd, new Hero(null, OwnerText.line("menu.title"), why, null));

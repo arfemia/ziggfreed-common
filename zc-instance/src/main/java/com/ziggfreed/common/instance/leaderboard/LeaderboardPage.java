@@ -17,7 +17,6 @@ import com.hypixel.hytale.protocol.packets.interface_.CustomPageLifetime;
 import com.hypixel.hytale.protocol.packets.interface_.CustomUIEventBindingType;
 import com.hypixel.hytale.protocol.packets.interface_.Page;
 import com.hypixel.hytale.server.core.entity.entities.Player;
-import com.hypixel.hytale.server.core.entity.entities.player.pages.InteractiveCustomUIPage;
 import com.hypixel.hytale.server.core.ui.DropdownEntryInfo;
 import com.hypixel.hytale.server.core.ui.LocalizableString;
 import com.hypixel.hytale.server.core.ui.builder.EventData;
@@ -31,6 +30,7 @@ import com.ziggfreed.common.i18n.Msg;
 import com.ziggfreed.common.instance.result.ColumnFormat;
 import com.ziggfreed.common.ui.UiRetint;
 import com.ziggfreed.common.ui.UiText;
+import com.ziggfreed.common.ui.ZigPage;
 import com.ziggfreed.common.ui.ZigRichButton;
 import com.ziggfreed.common.ui.kit.EmptyState;
 import com.ziggfreed.common.ui.kit.EmptyStatePainter;
@@ -87,7 +87,7 @@ import com.ziggfreed.common.ui.name.PlayerDisplayNames;
  * ({@link LeaderboardSplit.Pick#variants}, a boss's party sizes) adds one more row, {@code #VariantRow}: the pick's
  * own columns first, then each variant's. A new choice clears the pick and its variant, a new pick its variant.
  */
-public class LeaderboardPage extends InteractiveCustomUIPage<LeaderboardEventData> {
+public class LeaderboardPage extends ZigPage<LeaderboardEventData> {
 
     private static final String PAGE_TEMPLATE = "Pages/ZigLeaderboardPage.ui";
     /** The same body inside the shared menu frame, for deps that name a rail tab ({@link LeaderboardPageDeps#menuTab}). */
@@ -1168,6 +1168,8 @@ public class LeaderboardPage extends InteractiveCustomUIPage<LeaderboardEventDat
                                 @Nonnull LeaderboardEventData data) {
         Player player = (Player) store.getComponent(ref, Player.getComponentType());
         if (player == null) {
+            // Nobody to answer for: still answer, so the client never waits on its click.
+            answer();
             return;
         }
         // A rail click carries the row's index and no Action: it is answered here, opened or refused,
@@ -1190,6 +1192,7 @@ public class LeaderboardPage extends InteractiveCustomUIPage<LeaderboardEventDat
             if (opened == null) {
                 answer();
             } else {
+                // REOPEN-OK: a link opens another board's page, from its top.
                 player.getPageManager().openCustomPage(ref, store, new LeaderboardPage(playerRef, opened));
             }
             return;
@@ -1198,11 +1201,14 @@ public class LeaderboardPage extends InteractiveCustomUIPage<LeaderboardEventDat
         String secondary = data.bucket;
         SortMode nextSort = parseSort(data.sort);
         boolean nextStats = "stats".equals(data.view);
+        // Every other control is a change of view (a tab, a period, a sort, Rankings or Stats, a split, a pick, a
+        // variant): the list is ranked anew.
+        // REOPEN-OK: a change of view, its list shown from the top.
         player.getPageManager().openCustomPage(ref, store, new LeaderboardPage(playerRef, deps, primary, secondary,
                 nextSort, data.statSort, nextStats, data.split, data.pick, data.variant));
     }
 
-    /** An empty update, for a rail click nothing opened for: the client always hears back. */
+    /** An empty update, for a rail click nothing opened for, or no player: the client always hears back. */
     private void answer() {
         sendUpdate(new UICommandBuilder(), new UIEventBuilder(), false);
     }

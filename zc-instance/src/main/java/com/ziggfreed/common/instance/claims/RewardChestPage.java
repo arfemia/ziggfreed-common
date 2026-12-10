@@ -42,14 +42,15 @@ import com.ziggfreed.common.util.SafeLog;
  * one card), a divider, then the items best quality first, each on the game's own rarity slot with its own tooltip. A
  * click on a card takes it ({@link ClaimGrants#claimReward}: an item only when all of it fits; a summed card each of
  * its rewards in turn, {@link ClaimsView#takesOf}), and the gold Take All takes everything
- * ({@link ClaimGrants#claimFight}); each press repaints the page under one toast naming what landed and how much
- * ({@link ClaimsView#pressToast}). What does not fit stays listed here and waits under Claims once the page closes.
- * With nothing left the page says the player took everything and stays open, so the toast is seen; the chest goes
- * at its next upkeep ({@link SpoilsChestSystems}). {@link SpoilsView#open} is the one place that opens it.
+ * ({@link ClaimGrants#claimFight}); each press repaints the page in place under one toast naming what landed and how
+ * much ({@link ClaimsView#pressToast}), so the cards keep their scroll ({@link #repaintInPlace}). What does not fit
+ * stays listed here and waits under Claims once the page closes. With nothing left the page says the player took
+ * everything and stays open, so the toast is seen; the chest goes at its next upkeep ({@link SpoilsChestSystems}).
+ * {@link SpoilsView#open} is the one place that opens it.
  *
  * <p>Its first build is the chest opening: a gold flash behind its picture that the client plays once on its own, and
  * one sound ({@link #OPENED_MOMENT}) picked by the rarest reward in it. That is the whole of what an open sends beyond
- * the page itself: the cards' sheen and the flash run on the client, and a press's rebuild repeats neither.
+ * the page itself: the cards' sheen and the flash run on the client, and a press's repaint repeats neither.
  *
  * <p>Every event is answered exactly once through {@link RewardChestActions#event}: a press repaints, the close
  * button closes, anything else gets an empty update.
@@ -137,11 +138,23 @@ public final class RewardChestPage extends ToastablePage<ClaimsEventData> {
         // The action bar's Take All is a live element, bound once per build.
         DetailPainter.bindActionsOnce(events, DETAIL,
                 slot -> slot == ActionSlot.PRIMARY ? EventData.of("Action", RewardChestActions.TAKE_ALL) : null, null);
+        return paintCards(cmd, events);
+    }
+
+    /**
+     * The cards as they stand now, or the empty state once nothing is left, the build's paint and an in-place
+     * repaint's alike: the reading page fills its live elements, its cards cleared and appended again inside its own
+     * scroll group, each {@code Visible} set both ways. It binds only the cards it appends; Take All is the build's.
+     * The Claims whose cards it shows (none when it shows the empty state).
+     */
+    @Nonnull
+    private List<Claim> paintCards(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events) {
         ClaimsText text = deps.text();
         List<Claim> claims = waiting();
-        if (claims.isEmpty()) {
-            cmd.set(DETAIL + ".Visible", false);
-            cmd.set(EMPTY + ".Visible", true);
+        boolean empty = claims.isEmpty();
+        cmd.set(DETAIL + ".Visible", !empty);
+        cmd.set(EMPTY + ".Visible", empty);
+        if (empty) {
             EmptyStatePainter.paint(cmd, events, EMPTY, ClaimsView.chestEmpty(text, took), null);
             return List.of();
         }
@@ -151,9 +164,23 @@ public final class RewardChestPage extends ToastablePage<ClaimsEventData> {
     }
 
     /**
+     * A press repaints in place ({@link #paintCards}), so the cards keep their scroll and the opening's flash is left
+     * as it played. Reopens instead while no build has appended the document.
+     */
+    @Override
+    protected boolean repaintInPlace(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
+            @Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store) {
+        if (!opened) {
+            return false;
+        }
+        paintCards(cmd, events);
+        return true;
+    }
+
+    /**
      * The chest opening, on the page's first build: the gold flash behind its picture, which the client plays once
      * on its own, and the {@link #OPENED_MOMENT} sound, picked by the rarest reward in {@code claims}. Nothing here
-     * runs again while the page stays open: a press's rebuild leaves the flash hidden and plays no sound.
+     * runs again while the page stays open: a press's repaint leaves the flash as it played and plays no sound.
      */
     private void open(@Nonnull UICommandBuilder cmd, @Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store,
             @Nonnull List<Claim> claims) {
@@ -211,7 +238,8 @@ public final class RewardChestPage extends ToastablePage<ClaimsEventData> {
 
             @Override
             public void reopen(@Nonnull Player player) {
-                player.getPageManager().openCustomPage(ref, store, RewardChestPage.this);
+                // In place, the cards keeping their scroll; the base reopens only when it cannot.
+                refresh(ref, store);
             }
 
             @Override

@@ -82,6 +82,12 @@ public class PlayModePage extends ToastablePage<PlayEventData> {
     /** One-shot: the "you're queued" toast fires only on the first roster render, not on a live tick. */
     private boolean queuedToastPrimed = false;
 
+    /** True while the live document is the chooser (the last build painted it), the state that repaints in place. */
+    private boolean choosing = false;
+
+    /** True while the chooser shows its Claim Rewards button, which its build bound. */
+    private boolean claimShown = false;
+
     public PlayModePage(@Nonnull PlayerRef playerRef, @Nonnull PlayModePageDeps deps, @Nullable String presetId) {
         super(playerRef, CustomPageLifetime.CanDismissOrCloseThroughInteraction, PlayEventData.CODEC);
         this.deps = deps;
@@ -98,6 +104,8 @@ public class PlayModePage extends ToastablePage<PlayEventData> {
         // each button is a ZigRichButton. The title and the difficulty line are the band frame's hero.
 
         MatchmakingQueue queue = deps.lobby().currentQueueOf(playerRef.getUuid());
+        choosing = queue == null;
+        claimShown = false;
         if (queue == null) {
             detachListener(); // not queued -> no live updates
             buildChooser(cmd, events, t);
@@ -148,10 +156,30 @@ public class PlayModePage extends ToastablePage<PlayEventData> {
         // inventory). Shown only when the consumer's hook reports pending rewards for this player.
         PlayRewardClaim claim = deps.claim();
         if (claim != null && claim.hasPending(playerRef.getUuid())) {
+            claimShown = true;
             cmd.set("#ClaimBtn.Visible", true);
             ZigRichButton.text(cmd, "#ClaimBtn", t.claimButton());
             events.addEventBinding(CustomUIEventBindingType.Activating, "#ClaimBtn", EventData.of("Action", "claim"));
         }
+    }
+
+    /**
+     * The chooser answers a click in place: its Claim Rewards button hides once nothing is pending, the one thing on it
+     * a click changes, under the toast the base carries. The roster, or a chooser the player has since queued from,
+     * reopens: the page then morphs to the other state, whose build attaches or drops the live countdown. The button
+     * only ever hides here, since only a build binds it.
+     */
+    @Override
+    protected boolean repaintInPlace(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
+                                     @Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store) {
+        if (!choosing || deps.lobby().currentQueueOf(playerRef.getUuid()) != null) {
+            return false;
+        }
+        PlayRewardClaim claim = deps.claim();
+        boolean pending = claimShown && claim != null && claim.hasPending(playerRef.getUuid());
+        cmd.set("#ClaimBtn.Visible", pending);
+        claimShown = pending;
+        return true;
     }
 
     /** The card label: an authored {@code LabelKey} override (resolved via deps) wins over the default. */
@@ -335,6 +363,8 @@ public class PlayModePage extends ToastablePage<PlayEventData> {
                                 @Nonnull PlayEventData data) {
         Player player = (Player) store.getComponent(ref, Player.getComponentType());
         if (player == null) {
+            // Nobody to answer for: still answer, so the client never waits on its click.
+            sendUpdate(new UICommandBuilder(), new UIEventBuilder(), false);
             return;
         }
         String action = data.action == null ? "" : data.action;
@@ -344,8 +374,9 @@ public class PlayModePage extends ToastablePage<PlayEventData> {
                 claim.claim(ref, store);
                 primeToast(ToastSpec.of(ToastKind.REWARD, deps.text().toastClaimed()));
             }
-            // Re-render the chooser: the claim button hides itself once nothing remains pending.
-            player.getPageManager().openCustomPage(ref, store, this);
+            // Repaint the chooser: the claim button hides itself once nothing remains pending, and the repaint
+            // carries the primed toast.
+            refresh(ref, store);
             return;
         }
         if ("pick".equals(action)) {
@@ -364,15 +395,20 @@ public class PlayModePage extends ToastablePage<PlayEventData> {
     private void handlePick(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store,
                             @Nonnull Player player, @Nullable QueueModeId mode) {
         if (mode == null) {
-            player.getPageManager().openCustomPage(ref, store, this); // unknown -> re-render
+            refresh(ref, store); // unknown -> repaint
             return;
         }
         PlayModeHandler handler = deps.handler();
         switch (mode) {
             case PUBLIC -> {
                 handler.queuePublic(ref, store, presetId);
-                // The page reopens itself so it morphs to the live roster (handler owns no page).
-                player.getPageManager().openCustomPage(ref, store, this);
+                if (deps.lobby().currentQueueOf(playerRef.getUuid()) == null) {
+                    // Not queued after all: the chooser stays, repainted in place (handler owns no page).
+                    refresh(ref, store);
+                } else {
+                    // REOPEN-OK: queued, the page morphs from the chooser to the live roster, another view.
+                    player.getPageManager().openCustomPage(ref, store, this);
+                }
             }
             case PARTY -> {
                 handler.openParty(ref, store, presetId);

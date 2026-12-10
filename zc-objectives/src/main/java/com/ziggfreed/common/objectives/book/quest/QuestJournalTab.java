@@ -66,12 +66,11 @@ import com.ziggfreed.common.util.SafeLog;
  *
  * <p><b>What it answers itself</b>, keeping the scroll: a selection (two row styles swap, the page repaints); a
  * section head (its rows appended the first time, then shown or hidden: {@code SECTION_TOGGLE_IN_PLACE}); Show
- * more; Track and Untrack, and a hand-in that leaves the quest where it was (the list and the page repaint whole in
- * one partial, every row appended and bound in that same update). Accept, a completing hand-in and Collect move the
- * quest, so they reopen on the same state and the selection lands on it in its new section
- * ({@code QuestJournalPlan}'s moved-row rule). Everything else (filters, the search, Abandon) is the shell's reopen.
- * The verbs are the book's ({@link BookContext#verbs}); a press is dispatched on the quest's live state
- * ({@link QuestActions#dispatch}).
+ * more; Track and Untrack; and Accept, Hand in and Collect, a quest that moved drawn under its new head with the
+ * selection on it ({@code QuestJournalPlan}'s moved-row rule). Those repaint the header, the list and the page whole
+ * through {@link BookContext#refresh} and {@link #repaint}, every row appended and bound in that same update. The
+ * shell answers Abandon the same way, and reopens for everything else (filters, the search). The verbs are the
+ * book's ({@link BookContext#verbs}); a press is dispatched on the quest's live state ({@link QuestActions#dispatch}).
  */
 public final class QuestJournalTab implements BookTab {
 
@@ -169,7 +168,7 @@ public final class QuestJournalTab implements BookTab {
             case SECONDARY -> ctx.binding(BookActions.TRACK);
             case DANGER -> ctx.binding(BookActions.ABANDON);
         }, ctx.binding(BookActions.TRACK));
-        paintList(ctx, reader);
+        paintList(ctx, reader, true);
     }
 
     /** No quest at all (or nobody to read): the empty state across the body. Paints inside the tab's root only. */
@@ -255,10 +254,13 @@ public final class QuestJournalTab implements BookTab {
 
     /**
      * The list and the page, painted whole from {@code reader}: in a build, or in a partial that repaints both (every
-     * row and button it binds is appended in the same update). The selection the plan settles on is kept, so the
-     * action bar's verbs act on the row the player sees selected.
+     * row and button it binds is appended in the same update; {@code #List} is the list's own scroll group, so the
+     * scroll stays). The selection the plan settles on is kept, so the action bar's verbs act on the row the player
+     * sees selected.
+     *
+     * @param building true in a full build, the only update that may bind the empty state's Clear filters
      */
-    private void paintList(@Nonnull BookContext ctx, @Nonnull QuestReader reader) {
+    private void paintList(@Nonnull BookContext ctx, @Nonnull QuestReader reader, boolean building) {
         UICommandBuilder cmd = ctx.cmd();
         BookState state = ctx.state();
         LedgerModel journal = reader.journal(reader.listed(), state.status(), state.category(), state.tag(),
@@ -270,7 +272,7 @@ public final class QuestJournalTab implements BookTab {
         if (empty) {
             index = null;
             cmd.set(ctx.at(PAGE_CARD) + ".Visible", false);
-            if (ctx.building()) {
+            if (building) {
                 EmptyStatePainter.paint(cmd, ctx.events(), ctx.at(LIST_EMPTY), new EmptyState(Picture.NONE,
                         KitText.nothingMatches(), KitText.nothingMatchesLine(), new DetailAction(ActionSlot.PRIMARY,
                                 KitText.clearFilters(), ActionLook.NORMAL, BookActions.CLEAR_FILTERS, null, true,
@@ -378,22 +380,25 @@ public final class QuestJournalTab implements BookTab {
         return true;
     }
 
-    /** Show one section's next rows: the list repaints whole in a partial with that section's cap raised. */
+    /**
+     * Show one section's next rows: the list repaints whole in place with that section's cap raised. A section the
+     * last paint does not hold repaints the list from a fresh read as it stands.
+     */
     private boolean showMore(@Nonnull BookContext ctx, @Nullable String sectionId) {
         LedgerModel shown = model;
         LedgerSection section = shown == null || sectionId == null ? null
                 : QuestJournalPlan.section(QuestJournalPlan.withCaps(shown, caps), sectionId);
-        if (section == null) {
-            ctx.reopen(ctx.state());
-            return true;
+        if (section != null) {
+            caps.put(section.id(), section.cap() + LedgerSection.DEFAULT_CAP);
         }
-        caps.put(section.id(), section.cap() + LedgerSection.DEFAULT_CAP);
-        return refresh(ctx);
+        ctx.refresh();
+        return true;
     }
 
     /**
-     * Accept, Hand in or Collect, by what the quest is now. A hand-in that leaves the quest in its section repaints in
-     * place; anything that moves it reopens on the same state, so the selection lands on it in its new section.
+     * Accept, Hand in or Collect, by what the quest is now, then the list and the page repainted in place
+     * ({@link #repaint}): a quest that moved is drawn under its new head, selected, its section opened by the
+     * moved-row rule ({@link QuestJournalPlan}), and the list keeps its scroll.
      */
     private boolean primary(@Nonnull BookContext ctx, @Nullable String questId) {
         Subject subject = ctx.questSubject();
@@ -401,10 +406,7 @@ public final class QuestJournalTab implements BookTab {
         if (quest == null) {
             return false;
         }
-        QuestReader before = reader(ctx, subject);
-        QuestSection was = before.sectionOf(quest);
-        String verb = QuestActions.dispatch(ActionSlot.PRIMARY, quest, before);
-        boolean stays = false;
+        String verb = QuestActions.dispatch(ActionSlot.PRIMARY, quest, reader(ctx, subject));
         try {
             if (QuestActions.ACCEPT.equals(verb)) {
                 ctx.verbs().accept(quest);
@@ -412,15 +414,11 @@ public final class QuestJournalTab implements BookTab {
                 ctx.verbs().collect(quest);
             } else if (QuestActions.HAND_IN.equals(verb)) {
                 ctx.verbs().handIn(quest, null);
-                stays = reader(ctx, subject).sectionOf(quest) == was;
             }
         } catch (Throwable t) {
             SafeLog.warn("[progression] the journal's '" + verb + "' failed: " + t.getMessage());
         }
-        if (stays && refresh(ctx)) {
-            return true;
-        }
-        ctx.reopen(ctx.state());
+        ctx.refresh();
         return true;
     }
 
@@ -436,17 +434,18 @@ public final class QuestJournalTab implements BookTab {
         } catch (Throwable t) {
             SafeLog.warn("[progression] the journal's track toggle failed: " + t.getMessage());
         }
-        if (!refresh(ctx)) {
-            ctx.reopen(ctx.state());
-        }
+        ctx.refresh();
         return true;
     }
 
     /**
-     * Repaint the header, the list and the page whole in one partial, from a fresh read. False (nothing sent) when
-     * the last paint drew no list to repaint, so the caller reopens instead.
+     * The header, the list and the page painted whole from a fresh read, for the page base's in-place answer
+     * ({@link BookContext#refresh}): {@code #List} is the list's own scroll group, so the scroll stays. False when the
+     * last paint drew no list, nothing is listed any more, or the filter now hides every row: the empty state's Clear
+     * filters is bound only in a build, so the page opens again on the same state.
      */
-    private boolean refresh(@Nonnull BookContext ctx) {
+    @Override
+    public boolean repaint(@Nonnull BookContext ctx) {
         Subject subject = ctx.questSubject();
         if (subject == null || index == null) {
             return false;
@@ -457,13 +456,8 @@ public final class QuestJournalTab implements BookTab {
         }
         ctx.header().subtitle(reader.subtitle());
         ctx.header().stats(reader.stats());
-        paintList(ctx, reader);
-        if (index == null) {
-            // The repaint left no row (a filter now hides the last one): the empty state needs a build.
-            return false;
-        }
-        ctx.sendPartial();
-        return true;
+        paintList(ctx, reader, false);
+        return index != null;
     }
 
     // ==================== helpers ====================

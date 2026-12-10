@@ -114,6 +114,7 @@ $F.@ZigDecoratedFrame {
         LayoutMode: TopScrolling;
         ScrollbarStyle: $C.@DefaultScrollbarStyle;
         Padding: (Right: $ZK.@ZigSpace2);
+        KeepScrollPosition: true;
       }
     }
 

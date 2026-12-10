@@ -113,6 +113,7 @@ $F.@ZigMenuFrame {
         LayoutMode: TopScrolling;
         ScrollbarStyle: $C.@DefaultScrollbarStyle;
         Padding: (Right: 4);
+        KeepScrollPosition: true;
       }
 
       Group #Glance {
@@ -204,6 +205,7 @@ $F.@ZigMenuFrame {
         LayoutMode: TopScrolling;
         ScrollbarStyle: $C.@DefaultScrollbarStyle;
         Padding: (Left: 24, Right: 32, Top: 16, Bottom: 16);
+        KeepScrollPosition: true;
 
         Label #Flavor {
           Anchor: (Bottom: $ZK.@ZigSpace4);

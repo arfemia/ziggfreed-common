@@ -96,7 +96,7 @@ record AlmanacPagePlan(@Nonnull LedgerModel seasons, @Nullable String selected, 
     /** The empty state's picture: the Almanac's own (the rail tab's). */
     static final String EMPTY_PICTURE = "Deco_Scroll";
 
-    /** A section never cuts its seasons short: the page has no "Show more" (every pick reopens it). */
+    /** A section never cuts its seasons short: the page has no "Show more" (every pick paints the whole list anew). */
     private static final int LIST_CAP = 1000;
 
     /** Which top a season's page draws: shipped art, a hero composed from item pictures, or its own picture. */

@@ -135,6 +135,16 @@ public final class OwnerMenuPaint {
         return drawn;
     }
 
+    /**
+     * Before {@link #paint} repaints the menu in a partial update: the sections list emptied (it is the scroll group
+     * itself, so it keeps its scroll; never an ancestor of it) and the empty line hidden, as a fresh document starts
+     * them; {@link #paint} sets everything else it shows both ways.
+     */
+    public static void clearForRepaint(@Nonnull UICommandBuilder cmd) {
+        cmd.clear(SECTIONS);
+        cmd.set(EMPTY + ".Visible", false);
+    }
+
     /** The menu for a player who may not see it: the hero saying so, and nothing else. */
     public static void refused(@Nonnull UICommandBuilder cmd) {
         HeroPainter.paint(cmd, new Hero(null, OwnerText.line("menu.title"), OwnerText.line("menu.refused"), null));

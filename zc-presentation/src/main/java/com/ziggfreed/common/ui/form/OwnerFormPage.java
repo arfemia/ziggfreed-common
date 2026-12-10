@@ -14,7 +14,6 @@ import com.hypixel.hytale.protocol.packets.interface_.CustomPageLifetime;
 import com.hypixel.hytale.protocol.packets.interface_.Page;
 import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.entity.entities.Player;
-import com.hypixel.hytale.server.core.entity.entities.player.pages.InteractiveCustomUIPage;
 import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
 import com.hypixel.hytale.server.core.ui.builder.UIEventBuilder;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
@@ -23,6 +22,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.owner.OwnerAudience;
 import com.ziggfreed.common.owner.OwnerFileBinding;
 import com.ziggfreed.common.owner.OwnerRows;
+import com.ziggfreed.common.ui.ZigPage;
 import com.ziggfreed.common.ui.kit.FormLeaf;
 import com.ziggfreed.common.ui.kit.FormLeafPainter;
 import com.ziggfreed.common.ui.menu.ZigMenu;
@@ -56,9 +56,12 @@ import com.ziggfreed.common.util.SafeLog;
  *
  * <p>Every event but Close asks again before it acts ({@link OwnerPageGuard}, which closes the page on a refusal):
  * Back from the form the owner audience, every other event the owner audience and the form's {@code Requires}. Every
- * exit answers the client: Close closes, Back opens the menu or the list, everything else gets an update or a rebuild.
+ * exit answers the client: Close closes, Back opens the menu or the list, everything else gets an update. A change that
+ * redraws the page in the shape it already shows (the list after a row's Reset or Remove, the settings after a write
+ * that moved other rows) repaints it in place ({@link ZigPage#refresh}), the field list keeping its scroll; moving
+ * between the list and one entry's settings is a change of view, which reopens the page at its top.
  */
-public final class OwnerFormPage extends InteractiveCustomUIPage<OwnerFormEventData> {
+public final class OwnerFormPage extends ZigPage<OwnerFormEventData> {
 
     @Nonnull private final String formId;
     @Nullable private final String menuFirst;
@@ -87,6 +90,64 @@ public final class OwnerFormPage extends InteractiveCustomUIPage<OwnerFormEventD
         // The menu theme's paint, the way every framed page of the family takes it (a consumer's theme, else the palette).
         ZigMenu.appendThemed(cmd, OwnerFormPaint.PAGE_TEMPLATE);
         OwnerFormPaint.bind(events);
+        paintForm(ref, cmd, events, store);
+    }
+
+    /**
+     * The page again in the shape it already shows, in place: the field list (the scroll group itself) cleared and its
+     * rows appended anew, each bound in this same update, the page's own buttons left bound from the build. Any other
+     * shape (the list and an entry's settings changing places, a form gone or refused) answers false, and the page
+     * reopens: those are changes of view.
+     */
+    @Override
+    protected boolean repaintInPlace(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
+            @Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store) {
+        Shape now = shapeNow(ref, store);
+        if (now == Shape.REFUSED || now != shapeDrawn()) {
+            return false;
+        }
+        OwnerFormPaint.clearForRepaint(cmd);
+        paintForm(ref, cmd, events, store);
+        return true;
+    }
+
+    /** What the page shows: an Entries form's list, one form's (or one entry's) settings, or the refusal. */
+    private enum Shape {
+        LIST,
+        SETTINGS,
+        REFUSED
+    }
+
+    /** The shape the last paint drew. */
+    @Nonnull
+    private Shape shapeDrawn() {
+        return entries != null ? Shape.LIST : plan != null ? Shape.SETTINGS : Shape.REFUSED;
+    }
+
+    /** The shape a paint would draw now, read as {@link #paintForm} reads it, changing nothing. */
+    @Nonnull
+    private Shape shapeNow(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store) {
+        Player player = store.getComponent(ref, Player.getComponentType());
+        OwnerFormAsset form = OwnerFormConfig.getInstance().form(formId);
+        if (player == null || !OwnerAudience.mayAdminister(store, ref, player) || form == null
+                || !OwnerForms.requiresPass(form, this.playerRef, player)) {
+            return Shape.REFUSED;
+        }
+        return showsList(form, entryId) ? Shape.LIST : Shape.SETTINGS;
+    }
+
+    /** Whether {@code form} draws its list: an Entries form with no entry open, or one it no longer lists. */
+    private static boolean showsList(@Nonnull OwnerFormAsset form, @Nullable String entryId) {
+        return form.entries() != null && (entryId == null || !OwnerFormEntries.lists(form, entryId));
+    }
+
+    /**
+     * Everything under the page's own controls, onto a document that holds no row yet (a fresh one, or one
+     * {@link OwnerFormPaint#clearForRepaint} has just emptied): the list or the settings, the audit line, and the line
+     * the last action left (or the file's trouble).
+     */
+    private void paintForm(@Nonnull Ref<EntityStore> ref, @Nonnull UICommandBuilder cmd,
+            @Nonnull UIEventBuilder events, @Nonnull Store<EntityStore> store) {
         plan = null;
         entries = null;
         rows = List.of();
@@ -107,7 +168,7 @@ public final class OwnerFormPage extends InteractiveCustomUIPage<OwnerFormEventD
                 OwnerFormPaint.refused(cmd, OwnerText.line("form.missing"));
                 return;
             }
-            if (form.entries() != null && (entryId == null || !OwnerFormEntries.lists(form, entryId))) {
+            if (showsList(form, entryId)) {
                 entryId = null;
                 OwnerFormEntries read = OwnerFormEntries.read(form);
                 // The file's own reserved setting, when its binding declares one the form names, above the list.
@@ -152,7 +213,7 @@ public final class OwnerFormPage extends InteractiveCustomUIPage<OwnerFormEventD
         }
     }
 
-    /** Closes, opens, rebuilds or updates for one event; false when it sent nothing. */
+    /** Closes, opens, reopens, repaints or updates for one event; false when it sent nothing. */
     private boolean route(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store, @Nonnull Player player,
             @Nonnull OwnerFormEventData data) {
         String action = data.action == null ? "" : data.action;
@@ -169,7 +230,7 @@ public final class OwnerFormPage extends InteractiveCustomUIPage<OwnerFormEventD
                     return true;
                 }
                 entryId = null;
-                return rebuild(ref, store, player);
+                return reopen(ref, store, player);
             }
             // The menu's own audience alone: Back leaves the form, so its Requires is not asked.
             return !OwnerPageGuard.stillAllowed(store, ref, player, this.playerRef, OwnerAudience::mayAdminister)
@@ -200,7 +261,7 @@ public final class OwnerFormPage extends InteractiveCustomUIPage<OwnerFormEventD
         if (current.entryId() != null && !OwnerFormPaint.CHANGE.equals(action)
                 && !OwnerFormEntries.lists(current.form(), current.entryId())) {
             // The entry left the form since it opened (a feature switched off, the entry gone): back to the list.
-            return rebuild(ref, store, player, OwnerText.line("form.entries.gone"), true);
+            return reopen(ref, store, player, OwnerText.line("form.entries.gone"), true);
         }
         return switch (action) {
             case OwnerFormPaint.CHANGE -> keep(current, data.field, data.value) || pushPreview(current);
@@ -210,7 +271,10 @@ public final class OwnerFormPage extends InteractiveCustomUIPage<OwnerFormEventD
         };
     }
 
-    /** Open the settings of the entry on row {@code field} of the list, while the form still lists it. */
+    /**
+     * Open the settings of the entry on row {@code field} of the list, while the form still lists it (another record,
+     * so the page reopens at its top); a row the form no longer lists repaints the list saying so.
+     */
     private boolean open(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store, @Nonnull Player player,
             @Nonnull OwnerFormEntries list, @Nullable String field) {
         OwnerFormEntries.Row row = list.row(index(field));
@@ -218,15 +282,15 @@ public final class OwnerFormPage extends InteractiveCustomUIPage<OwnerFormEventD
             return false;
         }
         if (!OwnerFormEntries.lists(list.form(), row.id())) {
-            return rebuild(ref, store, player, OwnerText.line("form.entries.gone"), true);
+            return redraw(ref, store, OwnerText.line("form.entries.gone"), true);
         }
         entryId = row.id();
-        return rebuild(ref, store, player);
+        return reopen(ref, store, player);
     }
 
     /**
      * Row {@code field}'s Reset (the form's settings for that entry out of the owner's file) or Remove (the whole entry,
-     * one only the owner's file holds, where the form allows it), then the list again.
+     * one only the owner's file holds, where the form allows it), then the list again, in place.
      */
     private boolean drop(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store, @Nonnull Player player,
             @Nonnull OwnerFormEntries list, @Nullable String field) {
@@ -236,17 +300,17 @@ public final class OwnerFormPage extends InteractiveCustomUIPage<OwnerFormEventD
             return false;
         }
         if (!OwnerFormEntries.lists(list.form(), row.id())) {
-            return rebuild(ref, store, player, OwnerText.line("form.entries.gone"), true);
+            return redraw(ref, store, OwnerText.line("form.entries.gone"), true);
         }
         if (list.removable(row)) {
             boolean removed = OwnerFormWrite.removeEntry(binding, row.id());
-            return rebuild(ref, store, player, removed ? OwnerText.line("form.entries.removed")
+            return redraw(ref, store, removed ? OwnerText.line("form.entries.removed")
                     : OwnerText.line("form.failed", binding.id()), !removed);
         }
         if (list.resettable(row)) {
             boolean reset = OwnerFormWrite.writeEntry(binding, row.id(), OwnerFormEntries.resetLeaves(list.form(),
                     setting -> OwnerForms.fieldShownTo(setting, this.playerRef, player)));
-            return rebuild(ref, store, player, reset ? OwnerText.line("form.reset.done")
+            return redraw(ref, store, reset ? OwnerText.line("form.reset.done")
                     : OwnerText.line("form.failed", binding.id()), !reset);
         }
         return false;
@@ -255,7 +319,7 @@ public final class OwnerFormPage extends InteractiveCustomUIPage<OwnerFormEventD
     /**
      * Add an entry under {@code typedId}, where the form allows it: refused, nothing written, for an id the store's id
      * pattern does not accept or one an entry already has; else written (holding the form's {@code Having} path) and
-     * opened, once the form lists it.
+     * opened, once the form lists it (another record, so the page reopens), or else the list repainted in place.
      */
     private boolean add(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store, @Nonnull Player player,
             @Nonnull OwnerFormEntries list, @Nullable String typedId) {
@@ -282,10 +346,12 @@ public final class OwnerFormPage extends InteractiveCustomUIPage<OwnerFormEventD
         if (!OwnerFormWrite.writeEntry(binding, id, OwnerFormEntries.newEntryLeaves(list.form()))) {
             return push(new UICommandBuilder(), OwnerText.line("form.failed", binding.id()), true);
         }
+        Message added = OwnerText.line("form.entries.added", id);
         if (OwnerFormEntries.lists(list.form(), id)) {
             entryId = id;
+            return reopen(ref, store, player, added, false);
         }
-        return rebuild(ref, store, player, OwnerText.line("form.entries.added", id), false);
+        return redraw(ref, store, added, false);
     }
 
     /**
@@ -334,7 +400,7 @@ public final class OwnerFormPage extends InteractiveCustomUIPage<OwnerFormEventD
         }
         typed.remove(i);
         if (binding.reshapes()) {
-            return rebuild(ref, store, player, OwnerText.line("form.reset.done"), false);
+            return redraw(ref, store, OwnerText.line("form.reset.done"), false);
         }
         UICommandBuilder cmd = new UICommandBuilder();
         repaint(cmd, i, OwnerFormPlan.raw(setting.field().kind(), setting.below()), false);
@@ -382,7 +448,7 @@ public final class OwnerFormPage extends InteractiveCustomUIPage<OwnerFormEventD
                     entryId = next;
                 }
             }
-            return rebuild(ref, store, player, OwnerText.line("form.saved"), false);
+            return redraw(ref, store, OwnerText.line("form.saved"), false);
         }
         UICommandBuilder cmd = new UICommandBuilder();
         for (OwnerFormField field : fields) {
@@ -511,19 +577,35 @@ public final class OwnerFormPage extends InteractiveCustomUIPage<OwnerFormEventD
         return OwnerFormPlan.raw(OwnerFormKind.NUMBER, value);
     }
 
-    /** Draw the page again (the list, or an entry's settings); true, the answer sent. */
-    private boolean rebuild(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store,
+    /**
+     * Draw the page in its new view (the list after an entry's settings, or an entry's settings after the list): a
+     * reopen, landing at the top; true, the answer sent.
+     */
+    private boolean reopen(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store,
             @Nonnull Player player) {
+        // REOPEN-OK: a change of view, between the list and one entry's settings (another record)
         player.getPageManager().openCustomPage(ref, store, this);
         return true;
     }
 
-    /** {@link #rebuild(Ref, Store, Player)} with {@code status} on the status line once drawn. */
-    private boolean rebuild(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store,
+    /** {@link #reopen(Ref, Store, Player)} with {@code status} on the status line once drawn. */
+    private boolean reopen(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store,
             @Nonnull Player player, @Nonnull Message status, boolean error) {
         pending = status;
         pendingError = error;
-        return rebuild(ref, store, player);
+        return reopen(ref, store, player);
+    }
+
+    /**
+     * Draw the page again in the view it shows, with {@code status} on the status line: in place, the field list keeping
+     * its scroll ({@link #repaintInPlace}), else reopened ({@link ZigPage#refresh}); true, the answer sent.
+     */
+    private boolean redraw(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store,
+            @Nonnull Message status, boolean error) {
+        pending = status;
+        pendingError = error;
+        refresh(ref, store);
+        return true;
     }
 
     /** Send {@code cmd} with {@code status} on the status line; true, the answer sent. */

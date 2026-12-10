@@ -51,6 +51,7 @@ $F.@ZigMenuFrame {
         LayoutMode: TopScrolling;
         ScrollbarStyle: $C.@DefaultScrollbarStyle;
         Padding: (Right: 8);
+        KeepScrollPosition: true;
       }
     }
 
@@ -121,6 +122,7 @@ $F.@ZigMenuFrame {
             LayoutMode: TopScrolling;
             ScrollbarStyle: $C.@DefaultScrollbarStyle;
             Padding: (Right: 8);
+            KeepScrollPosition: true;
           }
 
           Group #RepSide {
@@ -128,6 +130,7 @@ $F.@ZigMenuFrame {
             LayoutMode: TopScrolling;
             ScrollbarStyle: $C.@DefaultScrollbarStyle;
             Padding: (Right: 8);
+            KeepScrollPosition: true;
 
             Label #RepDesc {
               Text: "";

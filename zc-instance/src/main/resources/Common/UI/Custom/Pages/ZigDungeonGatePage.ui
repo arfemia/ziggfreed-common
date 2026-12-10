@@ -74,6 +74,7 @@ $F.@ZigDecoratedFrame {
       LayoutMode: TopScrolling;
       ScrollbarStyle: $C.@DefaultScrollbarStyle;
       Padding: (Right: $ZK.@ZigSpace2);
+      KeepScrollPosition: true;
 
       Label #GateLead {
         Anchor: (Bottom: $ZK.@ZigSpace4);

@@ -56,7 +56,9 @@ import com.ziggfreed.common.util.SafeLog;
  * <p>It paints {@link StancePagePlan} and decides nothing: every press acts through {@link Stances}, which asks every
  * rule again, so a click is answered from the plan the last build painted. A press that charges arms on its first
  * press and acts on the second ({@link ConfirmArm}); any other click forgets the arm. Every event is answered once,
- * through the tree page's event door ({@link TreeActions#event}).
+ * through the tree page's event door ({@link TreeActions#event}). A row picked and a press answer in place
+ * ({@link #repaintInPlace}: the header, the list painted again into its own scroll group, the reading page), so the list
+ * keeps where the player scrolled it; another stance's tab is a change of view and opens the page again at the top.
  */
 final class StancePage extends ToastablePage<TreeEventData> {
 
@@ -107,6 +109,9 @@ final class StancePage extends ToastablePage<TreeEventData> {
     /** The plan the last build painted: every click is answered from it. */
     @Nullable private StancePagePlan.Plan painted;
 
+    /** The click being answered picked another stance's tab: a change of view, answered by opening the page again. */
+    private boolean viewChanged;
+
     StancePage(@Nonnull PlayerRef playerRef, @Nonnull List<String> stanceIds, @Nullable String placement) {
         super(playerRef, CustomPageLifetime.CanDismissOrCloseThroughInteraction, TreeEventData.CODEC);
         this.stanceIds = List.copyOf(stanceIds);
@@ -126,6 +131,7 @@ final class StancePage extends ToastablePage<TreeEventData> {
     }
 
     private void paint(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events) {
+        viewChanged = false;
         cmd.append(StancePagePlan.DOCUMENT);
         events.addEventBinding(CustomUIEventBindingType.Activating, StancePagePlan.CLOSE,
                 EventData.of("Action", TreeActions.CLOSE));
@@ -156,6 +162,49 @@ final class StancePage extends ToastablePage<TreeEventData> {
         cmd.set(StancePagePlan.PAGE_EMPTY + ".Visible", false);
         cmd.set(StancePagePlan.PAGE + ".Visible", true);
         DetailPainter.paint(cmd, events, StancePagePlan.PAGE, armed(plan.selected()), NO_BINDINGS, playerRef);
+    }
+
+    /**
+     * A row picked or a press answered in place, on the same tab: the header (its figures move with a hold or a
+     * release), the list painted again with the row read selected (its painter clears {@link StancePagePlan#LIST}, the
+     * scroll group itself, and binds only the rows appended here), and the row's reading page (its action buttons were
+     * bound once in the build; the painter never binds them). The tabs are live and unchanged, so they stay. False when
+     * the last build showed no reading page, the read finds none now, or the stances or the tab shown moved: the base
+     * then reopens the page.
+     */
+    @Override
+    protected boolean repaintInPlace(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
+            @Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store) {
+        StancePagePlan.Plan was = painted;
+        UUID player = playerRef.getUuid();
+        if (was == null || was.selected() == null || player == null) {
+            return false;
+        }
+        StancePagePlan.Plan plan = StancePagePlan.of(player, StancePages.shown(stanceIds), placement, tab, row);
+        if (plan == null || plan.selected() == null || !plan.tab().equals(was.tab())
+                || !tabIds(plan).equals(tabIds(was))) {
+            return false;
+        }
+        header(cmd, plan.header());
+        LedgerPainter.paint(cmd, events, StancePagePlan.LIST, plan.list(), Set.of(), plan.selected().id(), ROWS,
+                RowSize.STANDARD, playerRef);
+        cmd.set(StancePagePlan.PAGE_EMPTY + ".Visible", false);
+        cmd.set(StancePagePlan.PAGE + ".Visible", true);
+        DetailPainter.paint(cmd, events, StancePagePlan.PAGE, armed(plan.selected()), NO_BINDINGS, playerRef);
+        painted = plan;
+        tab = plan.tab();
+        row = plan.selected().id();
+        return true;
+    }
+
+    /** The ids of a plan's tabs, in order: what the live tab row shows. */
+    @Nonnull
+    private static List<String> tabIds(@Nonnull StancePagePlan.Plan plan) {
+        List<String> ids = new ArrayList<>(plan.tabs().size());
+        for (StancePagePlan.Tab each : plan.tabs()) {
+            ids.add(each.id());
+        }
+        return ids;
     }
 
     /** The header: the picture, the name, the line, and the two figures. */
@@ -239,6 +288,7 @@ final class StancePage extends ToastablePage<TreeEventData> {
         @Override
         public void tab(@Nonnull Player player, @Nonnull String next) {
             arm.reset();
+            viewChanged = viewChanged || !next.equals(tab);
             tab = next;
             row = null;
         }
@@ -276,9 +326,21 @@ final class StancePage extends ToastablePage<TreeEventData> {
             showToast(toast);
         }
 
+        /** A step answered on what now stands: another tab opens the page again, anything else repaints in place. */
+        @Override
+        public void refresh(@Nonnull Player player) {
+            if (viewChanged) {
+                viewChanged = false;
+                // REOPEN-OK: another stance's tab is a change of view, which lands at the top
+                player.getPageManager().openCustomPage(ref, store, StancePage.this);
+                return;
+            }
+            StancePage.this.refresh(ref, store);
+        }
+
         @Override
         public void reopen(@Nonnull Player player) {
-            player.getPageManager().openCustomPage(ref, store, StancePage.this);
+            StancePage.this.refresh(ref, store);
         }
 
         @Override

@@ -5,6 +5,7 @@ import java.time.ZoneId;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 
 import javax.annotation.Nonnull;
@@ -17,7 +18,6 @@ import com.hypixel.hytale.protocol.packets.interface_.CustomUIEventBindingType;
 import com.hypixel.hytale.protocol.packets.interface_.Page;
 import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.entity.entities.Player;
-import com.hypixel.hytale.server.core.entity.entities.player.pages.InteractiveCustomUIPage;
 import com.hypixel.hytale.server.core.ui.builder.EventData;
 import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
 import com.hypixel.hytale.server.core.ui.builder.UIEventBuilder;
@@ -64,6 +64,7 @@ import com.ziggfreed.common.playerdata.PlayerRecords;
 import com.ziggfreed.common.progress.runtime.ProgressionRuntime;
 import com.ziggfreed.common.subject.Subject;
 import com.ziggfreed.common.ui.UiRetint;
+import com.ziggfreed.common.ui.ZigPage;
 import com.ziggfreed.common.ui.ZigRichButton;
 import com.ziggfreed.common.ui.icon.IconRenderer;
 import com.ziggfreed.common.ui.kit.DetailPainter;
@@ -98,12 +99,20 @@ import com.ziggfreed.common.util.SafeLog;
  * {@link #SECTIONS} and painted by its painter). When it reads a page it first
  * looks at the player's bag for the items that page's grids list. It paints {@link AlmanacPagePlan} through the
  * kit and decides nothing: what a season says is {@link AlmanacView}'s, how the page maps it onto the kit is the
- * plan's. Every pick (a season, a year, a month) reopens the page, so every build is a full one and no row is
- * addressed by a recomputed index. It sits in
+ * plan's. A page picked in the list, or a month of the year at a glance (the same act: it picks the first season
+ * marked there), is answered in place ({@link #repaintInPlace}, through {@code ZigPage.refresh}), so the list keeps
+ * its scroll: the list painted anew into {@code #SeasonList}, its own scroll group; the hero's pictures host and
+ * {@link #SECTIONS} (inside {@code #SeasonBody}, the body's scroll group) cleared and painted again through the kit's
+ * live entry points ({@link PlatePainter#repaintHero}, {@link PagePainter#repaint}); the banner card, the record card
+ * and every other hero layer set both ways; the year at a glance left as the build drew it (its marks appended and its
+ * months bound once). The page reopens instead when the glance or the list's kind would read otherwise, when the last
+ * build painted no page, or when the hero's flat fill would go away ({@link #repaintable}). A year chip filters the
+ * season's page, a change of view that reopens it, landing at the top. No row is ever addressed by a recomputed
+ * index: every answer paints the whole list and body anew. It sits in
  * the shared menu frame with the Almanac tab selected on the rail. Every {@code handleDataEvent} exit opens a
  * page, closes this one, or answers with an update, the missing-player exit included.
  */
-public final class AlmanacPage extends InteractiveCustomUIPage<AlmanacEventData> {
+public final class AlmanacPage extends ZigPage<AlmanacEventData> {
 
     static final String PAGE_TEMPLATE = "Pages/ZigAlmanacPage.ui";
 
@@ -163,7 +172,7 @@ public final class AlmanacPage extends InteractiveCustomUIPage<AlmanacEventData>
     private static final String HEAD_LABEL = " #HeadLabel";
     private static final String HEAD_META = " #Meta";
 
-    /** Where the season's row clicks go: each reopens the page on that season. */
+    /** Where the season's row clicks go: each picks that season, answered in place. */
     private static final LedgerBindings SEASON_ROWS = new LedgerBindings() {
         @Override
         public EventData row(LedgerSection s, LedgerRow r) {
@@ -195,6 +204,12 @@ public final class AlmanacPage extends InteractiveCustomUIPage<AlmanacEventData>
     @Nullable
     private AlmanacPagePlan painted;
 
+    /**
+     * Whether the live document shows {@link #painted} whole, a page being read included (not the empty state, nor a
+     * build cut short by a fault): only then may an in-place repaint write over it.
+     */
+    private boolean bodyPainted;
+
     /** The rail this build painted. */
     @Nonnull private MenuRail rail = MenuRail.EMPTY;
 
@@ -221,8 +236,10 @@ public final class AlmanacPage extends InteractiveCustomUIPage<AlmanacEventData>
         }
         painted = plan;
         selected = plan.selected();
+        bodyPainted = false;
         try {
             paint(cmd, events, plan, playerRef);
+            bodyPainted = plan.body() != null;
         } catch (Throwable t) {
             // A build never throws: the page keeps what was painted before the fault, and the rail still answers.
             SafeLog.warn("[almanac] the page could not paint every part of the season: " + t.getMessage());
@@ -249,7 +266,13 @@ public final class AlmanacPage extends InteractiveCustomUIPage<AlmanacEventData>
                 }
                 selected = data.season;
                 requested = scope(data.year);
-                reopen(ref, store, player);
+                if (data.year != null) {
+                    // A year chip (only a chip's click carries Year): a filter on the season's page.
+                    reopen(ref, store, player);
+                } else {
+                    // A page picked in the list: in place, so the list keeps its scroll.
+                    refresh(ref, store);
+                }
             }
             case "month" -> {
                 String first = monthFirst(data.month);
@@ -257,9 +280,10 @@ public final class AlmanacPage extends InteractiveCustomUIPage<AlmanacEventData>
                     answer();
                     return;
                 }
+                // The same act as picking that season in the list (the same two fields), so the same answer.
                 selected = first;
                 requested = null;
-                reopen(ref, store, player);
+                refresh(ref, store);
             }
             case "link" -> {
                 LinkButton link = link(data.link);
@@ -286,11 +310,69 @@ public final class AlmanacPage extends InteractiveCustomUIPage<AlmanacEventData>
 
     private void reopen(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store, @Nonnull Player player) {
         try {
+            // REOPEN-OK: its one caller is a year chip, a filter on the season's page, which lands at its top
             player.getPageManager().openCustomPage(ref, store, this);
         } catch (Throwable t) {
             SafeLog.warn("[almanac] the page could not reopen: " + t.getMessage());
             answer();
         }
+    }
+
+    /**
+     * A page picked (in the list, or by a month of the year at a glance), answered in place: the plan read again for
+     * the pick and painted over the live document by {@link #repaint}. False, painting nothing that counts, when the
+     * live document does not show a whole page (the empty state, or a build cut short) or cannot show the new plan by a
+     * repaint ({@link #repaintable}): the base then reopens the page, which reads the same fields.
+     */
+    @Override
+    protected boolean repaintInPlace(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
+            @Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store) {
+        AlmanacPagePlan live = painted;
+        if (!bodyPainted || live == null) {
+            return false;
+        }
+        AlmanacPagePlan plan = plan(store, ref);
+        if (!repaintable(live, plan)) {
+            return false;
+        }
+        repaint(cmd, events, plan, playerRef);
+        painted = plan;
+        selected = plan.selected();
+        return true;
+    }
+
+    /**
+     * Whether a document painted whole with {@code live} can show {@code next} by {@link #repaint}: both read a page;
+     * the list's kind is the same (seasons listed, or only standing pages: the glance and the record card show or hide
+     * by it); while seasons are listed, the year at a glance reads the same, since a repaint leaves its marks and its
+     * month bindings as the build drew them (and a month click is answered from {@link #painted}); and the hero keeps
+     * a flat fill if it had one ({@link PlatePainter#repaintable}).
+     */
+    static boolean repaintable(@Nonnull AlmanacPagePlan live, @Nonnull AlmanacPagePlan next) {
+        SeasonBody was = live.body();
+        SeasonBody body = next.body();
+        return was != null && body != null && live.seasonsListed() == next.seasonsListed()
+                && (!next.seasonsListed() || sameGlance(live.months(), next.months()))
+                && PlatePainter.repaintable(was.hero(), body.hero());
+    }
+
+    /**
+     * Whether two years at a glance draw the same: month by month, its marks, whether it is this month and the season a
+     * click opens (a month's label is its short name, read from its number alone).
+     */
+    private static boolean sameGlance(@Nonnull List<GlanceMonth> a, @Nonnull List<GlanceMonth> b) {
+        if (a.size() != b.size()) {
+            return false;
+        }
+        for (int i = 0; i < a.size(); i++) {
+            GlanceMonth x = a.get(i);
+            GlanceMonth y = b.get(i);
+            if (x.month() != y.month() || x.current() != y.current() || !x.markHexes().equals(y.markHexes())
+                    || !Objects.equals(x.firstEventId(), y.firstEventId())) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private boolean openLink(@Nonnull LinkButton link, @Nonnull Ref<EntityStore> ref,
@@ -436,6 +518,25 @@ public final class AlmanacPage extends InteractiveCustomUIPage<AlmanacEventData>
      */
     static void paint(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events, @Nonnull AlmanacPagePlan plan,
             @Nullable PlayerRef viewer) {
+        paint(cmd, events, plan, viewer, false);
+    }
+
+    /**
+     * Paint {@code plan} over the LIVE document, in a partial update: what {@link #paint} writes, but the hero's
+     * pictures host and {@link #SECTIONS} cleared before they are appended into again (the kit's live entry points),
+     * and the year at a glance left as the build drew it. Only for a plan {@link #repaintable} from the one the document
+     * shows. No host it clears is an ancestor of a scroll group: {@code #SeasonList} is one itself, {@code #Sections}
+     * lies inside {@code #SeasonBody} and the hero's {@code #HeroItems} outside every one, neither holding one; every
+     * element it binds is one it appends in this update. Package-private so the document test holds what it sends.
+     */
+    static void repaint(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events, @Nonnull AlmanacPagePlan plan,
+            @Nullable PlayerRef viewer) {
+        paint(cmd, events, plan, viewer, true);
+    }
+
+    /** {@link #paint} into a freshly appended document, or {@link #repaint} over the live one when {@code live}. */
+    private static void paint(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
+            @Nonnull AlmanacPagePlan plan, @Nullable PlayerRef viewer, boolean live) {
         cmd.set("#AlmanacTitle.TextSpans", AlmanacText.line("title"));
         cmd.set("#AlmanacLead.TextSpans", AlmanacText.line("lead"));
         paintBanner(cmd, plan.banner());
@@ -453,7 +554,10 @@ public final class AlmanacPage extends InteractiveCustomUIPage<AlmanacEventData>
         LedgerPainter.paint(cmd, events, "#SeasonList", plan.seasons(), Set.of(), plan.selected(), SEASON_ROWS,
                 RowSize.TALL, viewer);
         if (plan.seasonsListed()) {
-            paintGlance(cmd, events, plan.months());
+            if (!live) {
+                // Its marks are appended and its months bound once, here: a repaint leaves them be (repaintable).
+                paintGlance(cmd, events, plan.months());
+            }
             paintRecord(cmd, plan.record());
         } else {
             // Only standing pages are listed: the year at a glance and the record card count seasons, so they hide.
@@ -461,8 +565,12 @@ public final class AlmanacPage extends InteractiveCustomUIPage<AlmanacEventData>
             cmd.set("#RecordCard.Visible", false);
         }
         // The hero's layers, then its picture, chip, name, dates lines and accent strip: the kit's plate painter.
-        PlatePainter.paintHero(cmd, HERO, body.hero());
-        paintBody(cmd, events, body, viewer);
+        if (live) {
+            PlatePainter.repaintHero(cmd, HERO, body.hero());
+        } else {
+            PlatePainter.paintHero(cmd, HERO, body.hero());
+        }
+        paintBody(cmd, events, body, viewer, live);
     }
 
     private static void paintBanner(@Nonnull UICommandBuilder cmd, @Nullable BannerCard banner) {
@@ -512,12 +620,17 @@ public final class AlmanacPage extends InteractiveCustomUIPage<AlmanacEventData>
 
     /**
      * The flavor, then each of the season's parts in the plan's order, through the page kit: its part's template
-     * appended into {@link #SECTIONS} and painted under {@code #Sections[i]} by the part's painter (below).
+     * appended into {@link #SECTIONS} and painted under {@code #Sections[i]} by the part's painter (below); over the
+     * live document when {@code live}, the host cleared first.
      */
     private static void paintBody(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
-            @Nonnull SeasonBody body, @Nullable PlayerRef viewer) {
+            @Nonnull SeasonBody body, @Nullable PlayerRef viewer, boolean live) {
         optional(cmd, "#Flavor", body.flavor());
-        PagePainter.paint(cmd, events, SECTIONS, body.sections(), viewer);
+        if (live) {
+            PagePainter.repaint(cmd, events, SECTIONS, body.sections(), viewer);
+        } else {
+            PagePainter.paint(cmd, events, SECTIONS, body.sections(), viewer);
+        }
     }
 
     // ==================== the parts' painters (AlmanacParts) ====================

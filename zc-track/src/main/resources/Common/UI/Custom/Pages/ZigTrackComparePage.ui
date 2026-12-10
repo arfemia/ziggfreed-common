@@ -50,6 +50,7 @@ $F.@ZigDecoratedFrame {
           LayoutMode: TopScrolling;
           ScrollbarStyle: $C.@DefaultScrollbarStyle;
           Padding: (Right: 12);
+          KeepScrollPosition: true;
 
           Group #LeftBoard {
             LayoutMode: Top;
@@ -83,6 +84,7 @@ $F.@ZigDecoratedFrame {
           LayoutMode: TopScrolling;
           ScrollbarStyle: $C.@DefaultScrollbarStyle;
           Padding: (Right: 12);
+          KeepScrollPosition: true;
 
           Group #RightBoard {
             LayoutMode: Top;
@@ -110,6 +112,7 @@ $F.@ZigDecoratedFrame {
           LayoutMode: TopScrolling;
           ScrollbarStyle: $C.@DefaultScrollbarStyle;
           Padding: (Right: 8);
+          KeepScrollPosition: true;
 
           Group #Changes {
             LayoutMode: Top;

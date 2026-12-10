@@ -23,8 +23,8 @@ import com.ziggfreed.common.util.SafeLog;
 /**
  * What a {@link BookTab} works with, for one full build or one event: the builders, the player, the book's
  * state and deps, the header band, the verbs, and the ways an event is answered. One context answers at most
- * once per answer it is asked for ({@link #reopen}, {@link #sendPartial}); the shell answers for a tab that
- * answered nothing, so a client never waits on a click.
+ * once per answer it is asked for ({@link #reopen}, {@link #refresh}, {@link #sendPartial}); the shell answers
+ * for a tab that answered nothing, so a client never waits on a click.
  *
  * <p>In a build the builders are the build's own and nothing is answered (the build is the answer). For an
  * event they are fresh, made on first use, and {@link #sendPartial} sends what they hold and starts new ones.
@@ -52,6 +52,16 @@ public final class BookContext {
 
         /** A fresh book on {@code next}, replacing this one. */
         void reopen(@Nonnull BookState next);
+
+        /**
+         * Show {@code current}, the state the book shows now, after a change of what it holds (a verb): the page's
+         * own answer path, zc's {@code ZigPage.refresh} (in place where the page repaints in place, the scroll kept,
+         * else the page opened again), once the page holds {@code current} as its state. This default is
+         * {@link #reopen}, a fresh book, which the page keeps until it repaints in place.
+         */
+        default void refresh(@Nonnull BookState current) {
+            reopen(current);
+        }
 
         /** Close the book. */
         void close();
@@ -284,15 +294,27 @@ public final class BookContext {
     // ==================== answers ====================
 
     /**
-     * Answer by opening a fresh book on {@code next}: the truthful answer to anything a partial cannot show
-     * (a filter, a view, a row moving between sections). A toast shown before it survives into the new book.
+     * Answer by showing the book on {@code next}. A change of view ({@code next} differs from {@link #state()}: a
+     * filter, a search, a view, a tab, a selection) opens a fresh book on it, at the top. The same state (a verb's
+     * answer, {@link #refresh}) goes through the page's own answer path ({@link Host#refresh}), in place where the
+     * page repaints in place, so the list keeps its scroll; until it does, that too is a fresh book. A toast shown
+     * before it survives either way.
      */
     public void reopen(@Nonnull BookState next) {
         if (refusedInBuild("reopen")) {
             return;
         }
         answered = true;
-        host.reopen(next);
+        if (next.equals(state)) {
+            host.refresh(next);
+        } else {
+            host.reopen(next);
+        }
+    }
+
+    /** Answer a change of what the book holds on the state it shows now: {@link #reopen} on {@link #state()}. */
+    public void refresh() {
+        reopen(state);
     }
 
     /**

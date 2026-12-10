@@ -140,6 +140,7 @@ $C.@PageOverlay {
             ScrollbarStyle: $C.@DefaultScrollbarStyle;
             // The scrollbar rides the right edge of this list, so the tiles keep clear of it here.
             Padding: (Right: 10);
+            KeepScrollPosition: true;
           }
 
           Label #EmptyLabel {
@@ -183,6 +184,7 @@ $C.@PageOverlay {
             LayoutMode: TopScrolling;
             ScrollbarStyle: $C.@DefaultScrollbarStyle;
             Padding: (Right: 8);
+            KeepScrollPosition: true;
 
             Label #Flavor {
               Text: "";

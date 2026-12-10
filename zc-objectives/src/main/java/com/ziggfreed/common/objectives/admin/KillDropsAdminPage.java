@@ -300,6 +300,7 @@ public final class KillDropsAdminPage extends InteractiveCustomUIPage<KillDropsA
             return true;
         }
         if (TURN.equals(action)) {
+            // REOPEN-OK: a page turn shows another page of rows, which lands at the top
             player.getPageManager().openCustomPage(ref, store, new KillDropsAdminPage(this.playerRef,
                     pageOf(data.page)));
             return true;

@@ -14,10 +14,11 @@ import com.ziggfreed.common.util.SafeLog;
 
 /**
  * Every action the book's bindings send, and the shell's answer to each one the active tab hands back. The
- * shell's answer is the truthful one: a reopen on the next state, which a tab improves on by taking the action
- * itself and answering with a partial ({@link BookTab#handle}). Whatever happens on the way (a tab that takes an
- * action and answers nothing, a tab or a seam that throws, an action nobody knows), the event is answered
- * exactly once: a client whose event goes unanswered stays locked.
+ * shell's answer is the truthful one: a reopen on the next state for a change of view, and for a verb the book shown
+ * again on the same state ({@link BookContext#refresh}, in place where the tab repaints), which a tab improves on by
+ * taking the action itself and answering with a partial ({@link BookTab#handle}). Whatever happens on the way (a
+ * tab that takes an action and answers nothing, a tab or a seam that throws, an action nobody knows), the event is
+ * answered exactly once: a client whose event goes unanswered stays locked.
  *
  * <p>An action's payload: {@code Id} names its row (a verb with none acts on the selected row, so the page's
  * action bar is bound once); {@code View}, {@code Section} with {@code Open}, {@code DropdownValue},
@@ -70,7 +71,7 @@ public final class BookActions {
     public static final String CLAIM = "claim";
     public static final String CLAIM_MILESTONE = "claim_milestone";
 
-    /** Every verb, each answered by a reopen on the same state. */
+    /** Every verb, each answered on the same state ({@link BookContext#refresh}: in place where the tab repaints). */
     public static final List<String> VERBS = List.of(PRIMARY, ACCEPT, COLLECT, HAND_IN, ABANDON, TRACK, PIN, CLAIM,
             CLAIM_MILESTONE);
 
@@ -162,6 +163,9 @@ public final class BookActions {
     private static void route(@Nonnull BookContext ctx, @Nonnull String action, @Nonnull ObjectiveBookEventData data) {
         BookState state = ctx.state();
         String target = firstNonBlank(data.id, state.selectedId(), null);
+        // REOPEN-OK: each ctx.reopen below asks for another state (a view, another row, a filter, a sort, a search,
+        // or a fold or selection the tab could not draw in place): a change of view, a fresh book at its top. A verb
+        // keeps the state, so it is answered through ctx.refresh, in place where the tab repaints.
         switch (action) {
             case VIEW -> ctx.reopen(state.withView(firstNonBlank(data.view, data.id, null)));
             case SECTION -> {
@@ -187,19 +191,19 @@ public final class BookActions {
             case SEARCH -> ctx.reopen(state.withSearch(data.searchInput));
             case CLEAR_SEARCH -> ctx.reopen(state.withSearch(""));
             case CLEAR_FILTERS -> ctx.reopen(state.clearFilters());
-            case PRIMARY -> verbThenReopen(ctx, () -> ctx.verbs().primary(target));
-            case ACCEPT -> verbThenReopen(ctx, () -> withQuest(ctx, target, quest -> ctx.verbs().accept(quest)));
-            case COLLECT -> verbThenReopen(ctx, () -> withQuest(ctx, target, quest -> ctx.verbs().collect(quest)));
-            case HAND_IN -> verbThenReopen(ctx, () -> withQuest(ctx, target,
+            case PRIMARY -> verbThenRefresh(ctx, () -> ctx.verbs().primary(target));
+            case ACCEPT -> verbThenRefresh(ctx, () -> withQuest(ctx, target, quest -> ctx.verbs().accept(quest)));
+            case COLLECT -> verbThenRefresh(ctx, () -> withQuest(ctx, target, quest -> ctx.verbs().collect(quest)));
+            case HAND_IN -> verbThenRefresh(ctx, () -> withQuest(ctx, target,
                     quest -> ctx.verbs().handIn(quest, data.objectiveId) > 0));
-            case ABANDON -> verbThenReopen(ctx, () -> withQuest(ctx, target, quest -> ctx.verbs().abandon(quest)));
-            case TRACK -> verbThenReopen(ctx, () -> withQuest(ctx, target, quest -> ctx.verbs().toggleTrack(quest)));
-            case PIN -> verbThenReopen(ctx, () -> target != null && ctx.verbs().togglePin(target));
-            case CLAIM -> verbThenReopen(ctx, () -> {
+            case ABANDON -> verbThenRefresh(ctx, () -> withQuest(ctx, target, quest -> ctx.verbs().abandon(quest)));
+            case TRACK -> verbThenRefresh(ctx, () -> withQuest(ctx, target, quest -> ctx.verbs().toggleTrack(quest)));
+            case PIN -> verbThenRefresh(ctx, () -> target != null && ctx.verbs().togglePin(target));
+            case CLAIM -> verbThenRefresh(ctx, () -> {
                 Achievement achievement = ctx.achievementSubject() == null ? null : BookVerbs.achievement(target);
                 return achievement != null && ctx.verbs().claim(achievement);
             });
-            case CLAIM_MILESTONE -> verbThenReopen(ctx, () -> ctx.verbs().claimMilestone(threshold(data.threshold))
+            case CLAIM_MILESTONE -> verbThenRefresh(ctx, () -> ctx.verbs().claimMilestone(threshold(data.threshold))
                     == ObjectiveBookDeps.MilestoneClaimOutcome.SUCCESS);
             default -> {
                 // An unknown action: the empty update below answers it.
@@ -208,14 +212,16 @@ public final class BookActions {
     }
 
     /**
-     * A verb, then a reopen on the same state: the selection rides it, so the row the player acted on stays
-     * selected in whatever section it moved to, and a toast the verb raised survives into the new book.
+     * A verb, then the book shown again on the same state ({@link BookContext#refresh}): in place where the tab
+     * repaints ({@link BookTab#repaint}), so every list keeps its scroll, else a fresh book. The selection rides it
+     * either way, so the row the player acted on stays selected in whatever section it moved to, and a toast the verb
+     * raised shows over it.
      */
-    private static void verbThenReopen(@Nonnull BookContext ctx, @Nonnull Verb verb) {
+    private static void verbThenRefresh(@Nonnull BookContext ctx, @Nonnull Verb verb) {
         try {
             verb.run();
         } finally {
-            ctx.reopen(ctx.state());
+            ctx.refresh();
         }
     }
 
