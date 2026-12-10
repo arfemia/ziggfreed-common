@@ -11,9 +11,9 @@ $ZX = "ZigText.ui";
 // (Common/IntroModal.ui): the world blurred and dimmed, then a wide band across the screen
 // (Common/BackgroundModal.png) with its runic head over the page and its darker foot under it. A page's own Anchor
 // keeps its meaning: its box is the content column, and the band is children that reach PAST that box, since the
-// client clips no child to its parent (vanilla's InGame/GamePageNavigation.ui stretches its bar 74 past both sides
-// the same way, as the panel frame's ornaments and close button sit past its edges). So a page gets the band with no
-// edit. com.ziggfreed.common.ui.ZigFrame names every id here in Java, and ZigFrameDocumentTest
+// client clips no child's DRAWING to its parent (vanilla's InGame/GamePageNavigation.ui stretches its bar 74 past
+// both sides the same way, as the panel frame's ornaments sit past its edges). It does clip INPUT: see the close
+// button below. So a page gets the band with no edit. com.ziggfreed.common.ui.ZigFrame names every id here in Java, and ZigFrameDocumentTest
 // holds the two together. Every colour is a Common/ZigTokens.ui token and every size a Common/ZigType.ui step.
 //
 // A panel or a HUD takes @ZigPanelFrame instead: the boxed frame, with no blur, scrim or band, so it never dims the
@@ -62,9 +62,13 @@ $ZX = "ZigText.ui";
 // (#HeroRule) and #HeroSub (a line under it); a page's own children follow it. #DecorTop and #DecorBottom stay
 // declared but hidden, since the band has its own head and foot; @Ornaments is still accepted. The close button sits
 // on the box's top right corner where vanilla's own frames put theirs (Common.ui's @Container: Top -8, Right -8, so
-// most of it lies inside the box), shown by @CloseButton. It must overlap the box: Update 8's client delivers no click
-// to a control that lies wholly outside its parent's box, and the X once drawn 40 above the box (in the band's head)
-// was dead there. The family's UI document checks fail a clickable anchored wholly outside its parent.
+// most of it lies inside the box), shown by @CloseButton. It must overlap the box: the client's hit test is
+// hierarchical (a point outside an element's own box never reaches its children, on 0.7.7 and 0.8 alike), so only the
+// part of a control inside every ancestor's box takes a hover or a click. Here that is the X's inner 24 by 24, its
+// centre included, as on vanilla's own X; its outer 8 on the top and right is drawn but dead. The X once drawn 40
+// above the box (in the band's head) was wholly dead. To make the whole face live it would sit at Top 0, Right 0 or
+// further in, where it covers more of a page's top right corner. The family's UI document checks fail a clickable
+// anchored wholly outside its parent.
 @ZigDecoratedFrame = Group {
   @CloseButton = false;
   @Ornaments = true;
