@@ -36,7 +36,7 @@ import com.ziggfreed.common.ui.toast.ToastSpec;
 class ObjectiveBookPageExitsTest {
 
     /** Every way the context can answer, counted. */
-    static final class Recorder implements BookContext.Host {
+    static class Recorder implements BookContext.Host {
 
         int sends;
         int closes;
@@ -84,6 +84,22 @@ class ObjectiveBookPageExitsTest {
         @Override
         public Subject subject(boolean achievements) {
             return null;
+        }
+    }
+
+    /** A host that, like the page, answers a refresh apart from a reopen. */
+    static final class RefreshRecorder extends Recorder {
+
+        final List<BookState> refreshes = new ArrayList<>();
+
+        @Override
+        int answers() {
+            return super.answers() + refreshes.size();
+        }
+
+        @Override
+        public void refresh(@Nonnull BookState current) {
+            refreshes.add(current);
         }
     }
 
@@ -252,6 +268,33 @@ class ObjectiveBookPageExitsTest {
         for (String verb : BookActions.VERBS) {
             Recorder host = run(start, DECLINES, event(verb));
             assertEquals(List.of(start), host.reopens, verb + " lands back on the same quest");
+        }
+    }
+
+    /**
+     * A search reopens even when it asks for the state the context holds (the live field applied the typed text
+     * first), since only a fresh book shows the search row's Clear; a verb answers through refresh, never a reopen.
+     */
+    @Test
+    void aSearchIsAFreshBookEvenOnTheStateShownAndAVerbAnswersThroughRefresh() {
+        BookState start = BookState.of(ObjectiveBookPage.TAB_QUESTS).withSelected("q1");
+
+        ObjectiveBookEventData search = event(BookActions.SEARCH);
+        search.searchInput = "ghoul";
+        RefreshRecorder searched = new RefreshRecorder();
+        BookActions.handle(BookContext.forEvent(searched, DECLINES, start, ObjectiveBookDeps.DEFAULTS, null, null,
+                null, null, 0L), search);
+        assertEquals(List.of(start.withSearch("ghoul")), searched.reopens, "a submitted search is a fresh book");
+        assertEquals(List.of(), searched.refreshes, "a search is never answered in place");
+        assertEquals(1, searched.answers());
+
+        for (String verb : BookActions.VERBS) {
+            RefreshRecorder host = new RefreshRecorder();
+            BookActions.handle(BookContext.forEvent(host, DECLINES, start, ObjectiveBookDeps.DEFAULTS, null, null,
+                    null, null, 0L), event(verb));
+            assertEquals(List.of(start), host.refreshes, verb + " answers through refresh on the same state");
+            assertEquals(List.of(), host.reopens, verb + " is never a reopen of its own");
+            assertEquals(1, host.answers(), verb);
         }
     }
 

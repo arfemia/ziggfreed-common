@@ -80,7 +80,8 @@ import com.ziggfreed.common.util.SafeLog;
  * <p><b>In place.</b> A click that leaves the page on its tab (an invite, an answer to an invite
  * or an ask, a kick, leave, disband, privacy) repaints that tab's rows, its count, its footer
  * and its empty line in place ({@link #repaintInPlace}), so the list keeps its scroll and the
- * search field its focus and text; a tab, a search and a clear are changes of view and reopen.
+ * search field its focus and text; a tab, a search and a clear are changes of view and reopen, and
+ * so is a click that carries search text typed since the build (an Invite pressed before Search).
  * The footer's buttons are bound once per Party-tab build, shown or not, so a repaint only
  * shows and labels them.
  *
@@ -158,6 +159,12 @@ public class PartyInvitePage extends ToastablePage<PartyEventData> {
      */
     @Nullable
     private String shownTab = null;
+    /**
+     * The search text the last build filtered the Invite tab by (and showed the search row's Clear for). A click that
+     * carries other text, typed and never searched, is a search: it reopens rather than repaint in place.
+     */
+    @Nonnull
+    private String shownSearch = "";
 
     public PartyInvitePage(@Nonnull PlayerRef playerRef, @Nonnull PartyPageDeps deps) {
         super(playerRef, CustomPageLifetime.CanDismissOrCloseThroughInteraction, PartyEventData.CODEC);
@@ -199,6 +206,7 @@ public class PartyInvitePage extends ToastablePage<PartyEventData> {
         // The two views as the game's header tabs, the chosen one gold-framed (the kit's view tabs).
         boolean onInvite = TAB_INVITE.equals(activeTab);
         shownTab = onInvite ? TAB_INVITE : TAB_PARTY;
+        shownSearch = searchText == null ? "" : searchText;
         ViewTabPainter.append(cmd, events, TAB_BAR, t.tabParty(), Picture.NONE, !onInvite,
                 EventData.of("Action", "tab").append("Target", TAB_PARTY));
         ViewTabPainter.append(cmd, events, TAB_BAR, t.tabInvite(), Picture.NONE, onInvite,
@@ -671,6 +679,13 @@ public class PartyInvitePage extends ToastablePage<PartyEventData> {
                 player.getPageManager().setPage(ref, store, Page.None);
                 return;
             }
+        }
+        if (data.query != null && !data.query.equals(shownSearch)) {
+            // The click carried search text the list was not built with (typed, never searched): only a build filters
+            // the rows by it and shows the search row's Clear.
+            // REOPEN-OK: a search is a change of view; its rows show from the top.
+            player.getPageManager().openCustomPage(ref, store, this);
+            return;
         }
         // The page stays on its tab: repainted in place, the list keeping its scroll.
         refresh(ref, store);

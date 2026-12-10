@@ -163,9 +163,11 @@ public final class BookActions {
     private static void route(@Nonnull BookContext ctx, @Nonnull String action, @Nonnull ObjectiveBookEventData data) {
         BookState state = ctx.state();
         String target = firstNonBlank(data.id, state.selectedId(), null);
-        // REOPEN-OK: each ctx.reopen below asks for another state (a view, another row, a filter, a sort, a search,
-        // or a fold or selection the tab could not draw in place): a change of view, a fresh book at its top. A verb
-        // keeps the state, so it is answered through ctx.refresh, in place where the tab repaints.
+        // REOPEN-OK: each ctx.reopen below is a change of view (a view, another row, a filter, a sort, a search, or a
+        // fold or selection the tab could not draw in place), always a fresh book at its top, even when it asks for
+        // the state shown (a search submits the text the live field already applied, and only a build shows Clear).
+        // A verb keeps the state, so it is answered through ctx.refresh: in place where the tab repaints, unless
+        // search text was typed since the last build, which the page answers with a fresh book too.
         switch (action) {
             case VIEW -> ctx.reopen(state.withView(firstNonBlank(data.view, data.id, null)));
             case SECTION -> {
@@ -213,7 +215,8 @@ public final class BookActions {
 
     /**
      * A verb, then the book shown again on the same state ({@link BookContext#refresh}): in place where the tab
-     * repaints ({@link BookTab#repaint}), so every list keeps its scroll, else a fresh book. The selection rides it
+     * repaints ({@link BookTab#repaint}), so every list keeps its scroll, else a fresh book (also when the player
+     * typed search text the last build did not draw, so the search row shows its Clear). The selection rides it
      * either way, so the row the player acted on stays selected in whatever section it moved to, and a toast the verb
      * raised shows over it.
      */

@@ -82,6 +82,12 @@ public final class ObjectiveBookPage extends ToastablePage<ObjectiveBookEventDat
     /** True while {@link #build} runs: a toast raised then paints with the build instead of a push. */
     private boolean building;
 
+    /**
+     * The search the last build drew (its search row's text and its Clear), so a verb over text typed since is
+     * answered with a fresh book rather than in place.
+     */
+    @Nonnull private String builtSearch = "";
+
     /** The book on {@code state}. */
     public ObjectiveBookPage(@Nonnull PlayerRef playerRef, @Nonnull BookState state) {
         super(playerRef, CustomPageLifetime.CanDismissOrCloseThroughInteraction, ObjectiveBookEventData.CODEC);
@@ -117,6 +123,7 @@ public final class ObjectiveBookPage extends ToastablePage<ObjectiveBookEventDat
     public void build(@Nonnull Ref<EntityStore> ref, @Nonnull UICommandBuilder cmd,
                       @Nonnull UIEventBuilder events, @Nonnull Store<EntityStore> store) {
         building = true;
+        builtSearch = state.search();
         try {
             paint(ref, cmd, events, store);
         } catch (Throwable t) {
@@ -253,17 +260,24 @@ public final class ObjectiveBookPage extends ToastablePage<ObjectiveBookEventDat
                 answer();
                 return;
             }
-            // REOPEN-OK: a change of view (a tab, view, filter, search, sort or another row): a fresh book on it.
+            // A change of view (a tab, view, filter, search, sort, another row, or a verb over search text typed since
+            // the last build) is answered with a fresh book on it.
+            // REOPEN-OK: a change of view, at its top.
             player.getPageManager().openCustomPage(ref, store, new ObjectiveBookPage(playerRef, next));
         }
 
         /**
          * A verb's answer on the state the book shows: the page base's own answer path, in place through the tab's
          * {@link BookTab#repaint} (the page's {@code repaintInPlace}) so every list keeps its scroll, else the book
-         * opened again on that state.
+         * opened again on that state. A verb pressed over search text the last build did not draw (typed, never
+         * submitted) is a search too: a fresh book, whose search row shows its Clear.
          */
         @Override
         public void refresh(@Nonnull BookState current) {
+            if (!current.search().equals(builtSearch)) {
+                reopen(current);
+                return;
+            }
             state = current;
             ObjectiveBookPage.this.refresh(ref, store);
         }

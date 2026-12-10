@@ -56,8 +56,9 @@ public final class BookContext {
         /**
          * Show {@code current}, the state the book shows now, after a change of what it holds (a verb): the page's
          * own answer path, zc's {@code ZigPage.refresh} (in place where the page repaints in place, the scroll kept,
-         * else the page opened again), once the page holds {@code current} as its state. This default is
-         * {@link #reopen}, a fresh book, which the page keeps until it repaints in place.
+         * else the page opened again), once the page holds {@code current} as its state. A page reopens instead when
+         * {@code current} searches for text its last build did not (typed, never submitted): that is a search, a
+         * change of view. This default is {@link #reopen}, a fresh book.
          */
         default void refresh(@Nonnull BookState current) {
             reopen(current);
@@ -294,27 +295,30 @@ public final class BookContext {
     // ==================== answers ====================
 
     /**
-     * Answer by showing the book on {@code next}. A change of view ({@code next} differs from {@link #state()}: a
-     * filter, a search, a view, a tab, a selection) opens a fresh book on it, at the top. The same state (a verb's
-     * answer, {@link #refresh}) goes through the page's own answer path ({@link Host#refresh}), in place where the
-     * page repaints in place, so the list keeps its scroll; until it does, that too is a fresh book. A toast shown
-     * before it survives either way.
+     * Answer by opening a fresh book on {@code next}, at its top: the answer to a change of view (a filter, a search,
+     * a sort, a view, a tab, a selection or fold a partial cannot draw). Always a reopen, even when {@code next} is the
+     * state shown: a search submits the text the live field already put on the state, and its fresh book is what
+     * shows the search row's Clear. A toast shown before it survives into the new book.
      */
     public void reopen(@Nonnull BookState next) {
         if (refusedInBuild("reopen")) {
             return;
         }
         answered = true;
-        if (next.equals(state)) {
-            host.refresh(next);
-        } else {
-            host.reopen(next);
-        }
+        host.reopen(next);
     }
 
-    /** Answer a change of what the book holds on the state it shows now: {@link #reopen} on {@link #state()}. */
+    /**
+     * Answer a change of what the book holds (a verb) on the state it shows now, {@link #state()}: through the page's
+     * own answer path ({@link Host#refresh}), in place where the tab repaints, so every list keeps its scroll, else a
+     * fresh book on that state. A toast shown before it shows either way.
+     */
     public void refresh() {
-        reopen(state);
+        if (refusedInBuild("refresh")) {
+            return;
+        }
+        answered = true;
+        host.refresh(state);
     }
 
     /**

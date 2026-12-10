@@ -58,10 +58,14 @@ import com.ziggfreed.common.util.SafeLog;
  *   <li>set a layout leaf or {@code KeepScrollPosition} from Java ({@code KeepScrollPosition: true} is markup only);</li>
  *   <li>call {@code sendUpdate} (either form), {@code rebuild()}, {@code openCustomPage}, {@code close} or
  *       {@code refresh}: the base answers, exactly once;</li>
- *   <li>answer true for a change of view (a tab, a filter, a search, a sort, a page turn, a dialogue node, another
- *       record): that keeps its reopen, landing at the top, written {@code openCustomPage(...)} with
- *       {@code // REOPEN-OK: <reason>} on its line or the line above;</li>
- *   <li>run off the world thread or from a timer: {@code refresh} answers a page event (R804).</li>
+ *   <li>answer true for a change of view, a different list or document (a tab, a filter, a search, a sort, a page
+ *       turn, a dialogue node, a record opened as its own page): that keeps its reopen, landing at the top, written
+ *       {@code openCustomPage(...)} with {@code // REOPEN-OK: <reason>} on its line or the line above. Picking a row
+ *       in a list beside its reading pane is not one: it is answered in place, so the list keeps its place
+ *       ({@code ReputationPage}, {@code StancePage}, {@code AlmanacPage});</li>
+ *   <li>run off the world thread or from a timer: {@code refresh} answers a page event (R804), or a task queued on
+ *       the viewer's world thread (never a timer) that first checks the page is not dismissed and is still the
+ *       player's open page, as {@code PartyInvitePage.repaintNow} does.</li>
  * </ul>
  * A throw from the hook is logged and the page reopens, but a hook should not lean on that.
  *
@@ -87,7 +91,9 @@ public abstract class ZigPage<T> extends InteractiveCustomUIPage<T> {
      * Answer an event whose click changed what this page shows: in place when this page is the one open and
      * {@link #repaintInPlace} answers true (one partial update, the scroll kept), else by opening the page again, the
      * one reopen this base makes. Every call answers the event exactly once, so it is an exit of its own: call it
-     * last, once, on the world thread (inside {@code handleDataEvent}).
+     * last, once, on the world thread: inside {@code handleDataEvent}, or from a task queued on the viewer's world
+     * thread (never a timer) that first checks the page is not dismissed and is still the player's open page
+     * ({@code PartyInvitePage.repaintNow}).
      */
     protected final void refresh(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store) {
         Player player = playerOf(ref, store);
@@ -102,12 +108,15 @@ public abstract class ZigPage<T> extends InteractiveCustomUIPage<T> {
             boolean inPlace;
             try {
                 inPlace = repaintInPlace(cmd, events, ref, store);
+                if (inPlace) {
+                    carryInPlace(cmd);
+                }
             } catch (Throwable t) {
+                // The hook or the base's carry threw: the reopen below still answers the click.
                 SafeLog.warn("[ui] " + getClass().getSimpleName() + " could not repaint in place; it reopens", t);
                 inPlace = false;
             }
             if (inPlace) {
-                carryInPlace(cmd);
                 sendUpdate(cmd, events, false);
                 return;
             }
