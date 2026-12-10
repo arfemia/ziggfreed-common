@@ -1,9 +1,10 @@
 {
   "$Comment": [
-    "What a player sees and hears the instant a look is given to them while they already wear another one, whether a",
-    "quest, an achievement or a shop paid it as a Look reward or an administrator ran /ziglook grant. It fires only for",
-    "a look the player did not already own; giving one again is silent. The second line tells them where to wear it,",
-    "since nothing else does. Look_Unlocked_Worn is its twin for a look worn at once because they wore none.",
+    "What a player sees and hears the instant a look is given to them and is NOT put on at once, whether a quest, an",
+    "achievement or a shop paid it as a Look reward or an administrator ran /ziglook grant. It plays when they already",
+    "wear another look, the server has auto-wear switched off, the look is not on offer, or it asks something of its wearer.",
+    "It fires only for a look the player did not already own; giving one again is silent. The second line tells them",
+    "where to wear it, since nothing else does. Look_Unlocked_Worn plays instead when the look is put on at once.",
     "",
     "This is the library's own neutral default, so a bare server gets a notice out of the box. A mod that ships a",
     "file with this same name in its own pack replaces it, and a server owner can do the same from the owner layer.",
