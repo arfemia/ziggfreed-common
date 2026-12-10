@@ -769,7 +769,8 @@ public final class ZigNpcQuestPage extends ToastablePage<NpcQuestEventData> {
         boolean open = !painted.isOpen(sectionId);
         this.openSections = LedgerPainter.withSection(openSections, sectionId, open);
         if (!LIST_IN_PLACE) {
-            reopen(ref, store, player);
+            // The base's one fallback: the page reopens with the fold kept.
+            refresh(ref, store);
             return;
         }
         UICommandBuilder cmd = new UICommandBuilder();
@@ -784,13 +785,14 @@ public final class ZigNpcQuestPage extends ToastablePage<NpcQuestEventData> {
 
     /**
      * Repaint the count, the list and the page from the engine's state now, in place, so the scroll survives and a
-     * quest that moved section is drawn under its new head; reopen when the list cannot be repainted in place.
+     * quest that moved section is drawn under its new head; when the list cannot be repainted in place, the base's
+     * {@code refresh(ref, store)} reopens the page, its one fallback.
      */
     private void refresh(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store, @Nonnull Player player) {
         QuestEngine engine = ProgressionRuntime.quests();
         Subject subject = ProgressionRuntime.subjects().questSubject(store, playerEntityRef(ref));
         if (!LIST_IN_PLACE || subject == null) {
-            reopen(ref, store, player);
+            refresh(ref, store);
             return;
         }
         UICommandBuilder cmd = new UICommandBuilder();
@@ -808,7 +810,14 @@ public final class ZigNpcQuestPage extends ToastablePage<NpcQuestEventData> {
         this.sendUpdate(cmd, events, false);
     }
 
+    /**
+     * Open the page again on a changed view, at its top: another tab, a quest whose row the last build never drew (its
+     * section opens), a board press after a move into a world the board is not in (the page reopens closed), or a press
+     * with no quest left to act on (the build picks the row again). A repaint of the same view goes through
+     * {@link #refresh(Ref, Store, Player)}.
+     */
     private void reopen(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store, @Nonnull Player player) {
+        // REOPEN-OK: a change of view (a tab, an undrawn quest's section, a board closed by a move, a lost selection)
         player.getPageManager().openCustomPage(ref, store, this);
     }
 

@@ -44,10 +44,13 @@ public abstract class PickPage<T> extends ToastablePage<T> {
         return window;
     }
 
-    /** Open this page again on what now stands (its own repaint), keeping the window open. */
+    /**
+     * Show what now stands (its own repaint), keeping the window open: the base's {@link #refresh}, in place where the
+     * page overrides {@link #repaintInPlace}, else this page opened again, a dismiss the window keeps.
+     */
     protected final void repaint(@Nonnull Player player, @Nonnull Ref<EntityStore> ref,
             @Nonnull Store<EntityStore> store) {
-        window.reopen(() -> player.getPageManager().openCustomPage(ref, store, this));
+        window.reopen(() -> refresh(ref, store));
     }
 
     /**

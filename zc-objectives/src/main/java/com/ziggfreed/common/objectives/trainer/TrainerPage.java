@@ -45,9 +45,11 @@ import com.ziggfreed.common.util.SafeLog;
  * press and acts on the second ({@link ConfirmArm}), and any other click forgets the arm.
  *
  * <p>It paints {@link TrainerPagePlan} and decides nothing: what each part lists is its source's, and every press
- * acts through the service that owns it, which asks every rule again. Every pick (a row) reopens the page, so every
- * build is a full one and a click is answered from the plan the last build painted. Every {@code handleDataEvent}
- * exit reopens the page, opens another, closes this one, or answers with an empty update.
+ * acts through the service that owns it, which asks every rule again. A pick (a row), an arm and a press that leaves
+ * the page open repaint it in place ({@link #repaintInPlace}: the left list cleared and appended again inside its own
+ * scroll group, the right page painted over its live elements), so the list keeps its scroll, and a click is answered
+ * from the plan the last paint drew. Every {@code handleDataEvent} exit repaints the page, opens another, closes this
+ * one, or answers with an empty update.
  */
 public final class TrainerPage extends ToastablePage<TrainerEventData> {
 
@@ -121,6 +123,17 @@ public final class TrainerPage extends ToastablePage<TrainerEventData> {
             anchorRead = true;
             npcAnchor = ref.equals(player) ? null : ref;
         }
+        paintBody(cmd, events, store, player);
+    }
+
+    /**
+     * What a click can change, painted from a fresh plan: the parts into {@code #Sections} (the left list's scroll
+     * group, empty before this runs) and the entry read on the right, or the empty state in its place. Every row it
+     * binds is appended in the same update, and the reading page's buttons, bound once in the build, are only
+     * painted, so it serves a build and an in-place repaint alike.
+     */
+    private void paintBody(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
+            @Nonnull Store<EntityStore> store, @Nonnull Ref<EntityStore> player) {
         TrainerAt at = at(store, player);
         if (at == null) {
             painted = null;
@@ -152,15 +165,15 @@ public final class TrainerPage extends ToastablePage<TrainerEventData> {
         }
         String action = data.action == null ? "" : data.action;
         switch (action) {
-            case TrainerParts.SELECT -> select(data, ref, store, player);
-            case PRIMARY -> press(ref, store, player);
+            case TrainerParts.SELECT -> select(data, ref, store);
+            case PRIMARY -> press(ref, store);
             default -> player.getPageManager().setPage(ref, store, Page.None);
         }
     }
 
-    /** A row's click: read that entry on the right. */
+    /** A row's click: read that entry on the right, in place (the left list keeps its scroll). */
     private void select(@Nonnull TrainerEventData data, @Nonnull Ref<EntityStore> ref,
-            @Nonnull Store<EntityStore> store, @Nonnull Player player) {
+            @Nonnull Store<EntityStore> store) {
         TrainerPagePlan.Plan plan = painted;
         TrainerSection section = plan == null ? null : plan.section(data.section);
         if (section == null || section.entry(data.row) == null) {
@@ -170,11 +183,11 @@ public final class TrainerPage extends ToastablePage<TrainerEventData> {
         arm.reset();
         selectedPart = section.part().name();
         selectedRow = data.row;
-        reopen(ref, store, player);
+        repaint(ref, store);
     }
 
     /** The main button: the shown entry's action, after a second press when it charges. */
-    private void press(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store, @Nonnull Player player) {
+    private void press(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store) {
         TrainerPagePlan.Plan plan = painted;
         TrainerPagePlan.Selected selected = plan == null ? null : plan.selected();
         TrainerEntry entry = selected == null ? null : selected.entry();
@@ -194,7 +207,7 @@ public final class TrainerPage extends ToastablePage<TrainerEventData> {
             result = TrainerResult.toast(ToastKind.WARNING, TrainerText.line("refused.far"));
         } else if (entry.confirm() != null && !arm.confirm(selected.key(), System.currentTimeMillis())) {
             // Armed by this press: the button now says what a second press does.
-            reopen(ref, store, player);
+            repaint(ref, store);
             return;
         } else {
             try {
@@ -210,7 +223,7 @@ public final class TrainerPage extends ToastablePage<TrainerEventData> {
         if (result.toast() != null) {
             showToast(result.toast());
         }
-        reopen(ref, store, player);
+        repaint(ref, store);
     }
 
     /** The selected entry's page, its main button reading its confirm while armed. */
@@ -261,11 +274,25 @@ public final class TrainerPage extends ToastablePage<TrainerEventData> {
                 new EmptyState(Picture.NONE, line, null, null), null);
     }
 
-    private void reopen(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store, @Nonnull Player player) {
+    /**
+     * Repaint in place: the left list cleared and appended again inside its own scroll group (never an ancestor of it),
+     * so the scroll the player left it at stays, and the right page painted over its live elements. Answers true
+     * always: every selector it names is the document's own or inside an element this same update appends.
+     */
+    @Override
+    protected boolean repaintInPlace(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
+            @Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store) {
+        cmd.clear(TrainerPagePlan.SECTIONS);
+        paintBody(cmd, events, store, playerEntityRef(ref));
+        return true;
+    }
+
+    /** The answer to a click that changed the page: in place through the base, the scroll kept. */
+    private void repaint(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store) {
         try {
-            player.getPageManager().openCustomPage(ref, store, this);
+            refresh(ref, store);
         } catch (Throwable t) {
-            SafeLog.warn("[trainer] the trainer page could not reopen: " + t.getMessage());
+            SafeLog.warn("[trainer] the trainer page could not repaint: " + t.getMessage());
             answer();
         }
     }

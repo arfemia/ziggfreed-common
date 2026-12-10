@@ -14,13 +14,13 @@ import com.hypixel.hytale.protocol.packets.interface_.CustomPageLifetime;
 import com.hypixel.hytale.protocol.packets.interface_.Page;
 import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.entity.entities.Player;
-import com.hypixel.hytale.server.core.entity.entities.player.pages.InteractiveCustomUIPage;
 import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
 import com.hypixel.hytale.server.core.ui.builder.UIEventBuilder;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 
 import com.ziggfreed.common.owner.OwnerAudience;
+import com.ziggfreed.common.ui.ZigPage;
 import com.ziggfreed.common.ui.menu.ZigMenu;
 import com.ziggfreed.common.util.SafeLog;
 
@@ -31,13 +31,18 @@ import com.ziggfreed.common.util.SafeLog;
  *
  * <p>Every event but Close asks the owner audience again before it acts ({@link OwnerPageGuard}, which closes the page
  * on a refusal), and every exit answers the client: Close closes, a tile that opened a screen has answered, a tile that
- * acted rebuilds the menu with its status line, and anything else (no player, a stale index, a screen that would not
- * open) gets an update.
+ * acted repaints the menu in place with its status line (the sections list keeping its scroll, {@link ZigPage#refresh}),
+ * and anything else (no player, a stale index, a screen that would not open) gets an update.
  *
  * <p>Its Help button (shown while a tile the owner sees carries a help topic) draws the menu again with only those tiles,
  * a press opening the tile's topics ({@link OwnerHelpPage}) rather than its screen; the button then leads back out.
+ * Into or out of the Help is a change of view, so it reopens the menu at its top.
+ *
+ * <p><b>A subclass</b> (a consumer's admin page class) only names its section first through the constructor: the build,
+ * the event handling and the in-place repaint are this class's, final, so the subclass answers every press the way the
+ * menu does and adds no answer path of its own.
  */
-public class OwnerMenuPage extends InteractiveCustomUIPage<OwnerMenuPage.Press> {
+public class OwnerMenuPage extends ZigPage<OwnerMenuPage.Press> {
 
     /** What a press round-trips: which of the page's buttons, and which drawn tile. */
     public static final class Press {
@@ -89,14 +94,38 @@ public class OwnerMenuPage extends InteractiveCustomUIPage<OwnerMenuPage.Press> 
                 OwnerMenuPaint.refused(cmd);
                 return;
             }
-            OwnerViewer viewer = new OwnerViewer(store, ref, player, this.playerRef);
-            OwnerMenuPaint.HelpButton button = help ? OwnerMenuPaint.HelpButton.SHOWING
-                    : OwnerMenu.offersHelp(viewer, first) ? OwnerMenuPaint.HelpButton.OFFERED
-                    : OwnerMenuPaint.HelpButton.HIDDEN;
-            drawn = OwnerMenuPaint.paint(cmd, events, OwnerMenu.plan(viewer, first, help), status, statusError, button);
+            drawn = paintMenu(cmd, events, ref, store, player);
         } catch (Throwable t) {
             SafeLog.warn("[owner] the owner menu could not paint everything", t);
         }
+    }
+
+    /**
+     * After a tile acted: the hero, the Help button, the status line and every section again, in place. The sections
+     * list is the scroll group itself, so it is cleared and its tiles appended anew (each bound in this same update),
+     * keeping its scroll; the page's own buttons stay bound from the build. A viewer the menu would refuse reopens it.
+     */
+    @Override
+    protected final boolean repaintInPlace(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
+            @Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store) {
+        Player player = store.getComponent(ref, Player.getComponentType());
+        if (player == null || !OwnerAudience.mayAdminister(store, ref, player)) {
+            return false;
+        }
+        OwnerMenuPaint.clearForRepaint(cmd);
+        drawn = paintMenu(cmd, events, ref, store, player);
+        return true;
+    }
+
+    /** The menu for {@code player}, who may see it, as it stands now; every tile drawn, by index. */
+    @Nonnull
+    private List<OwnerTile> paintMenu(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
+            @Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store, @Nonnull Player player) {
+        OwnerViewer viewer = new OwnerViewer(store, ref, player, this.playerRef);
+        OwnerMenuPaint.HelpButton button = help ? OwnerMenuPaint.HelpButton.SHOWING
+                : OwnerMenu.offersHelp(viewer, first) ? OwnerMenuPaint.HelpButton.OFFERED
+                : OwnerMenuPaint.HelpButton.HIDDEN;
+        return OwnerMenuPaint.paint(cmd, events, OwnerMenu.plan(viewer, first, help), status, statusError, button);
     }
 
     @Override
@@ -108,7 +137,7 @@ public class OwnerMenuPage extends InteractiveCustomUIPage<OwnerMenuPage.Press> 
         }
     }
 
-    /** Closes, opens, rebuilds or updates for one press; false when it sent nothing. */
+    /** Closes, opens, reopens, repaints or updates for one press; false when it sent nothing. */
     private boolean route(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store, @Nonnull Player player,
             @Nonnull Press press) {
         if (OwnerMenuPaint.CLOSE.equals(press.action)) {
@@ -123,6 +152,7 @@ public class OwnerMenuPage extends InteractiveCustomUIPage<OwnerMenuPage.Press> 
             help = !help;
             status = null;
             statusError = false;
+            // REOPEN-OK: into or out of the Help is a change of view (another set of tiles), so it starts at its top
             player.getPageManager().openCustomPage(ref, store, this);
             return true;
         }
@@ -151,7 +181,7 @@ public class OwnerMenuPage extends InteractiveCustomUIPage<OwnerMenuPage.Press> 
         if (result.acted()) {
             status = result.status();
             statusError = result.error();
-            player.getPageManager().openCustomPage(ref, store, this);
+            refresh(ref, store);
             return true;
         }
         UICommandBuilder cmd = new UICommandBuilder();

@@ -45,8 +45,9 @@ import com.ziggfreed.common.util.SafeLog;
  * <p>Three toggle paints, one per honest answer: ON / OFF for a value that read cleanly, a locked
  * tint (no binding) for a read-only switch, and an UNKNOWN "?" for a read that threw - never OFF,
  * because the page must not claim a state nobody could read. A write goes through
- * {@link SystemSwitches#writeGuarded}; refused or applied, the page says so in a toast and reopens
- * so every row repaints from a live read. A read-only row carries a "governed elsewhere" hint line.
+ * {@link SystemSwitches#writeGuarded}; refused or applied, the page says so in a toast and repaints
+ * every row in place from a live read ({@link #repaintInPlace}), so the list keeps its scroll. A
+ * read-only row carries a "governed elsewhere" hint line.
  * A row above the footer opens the library's in-game editors (the quest editor, {@link QuestWizard}, the reputation
  * editor and the achievement editor, {@link AchievementWizard}), each button shown only while its wizard is
  * registered; the editor's own Save asks its author node, whoever opened it.
@@ -110,17 +111,39 @@ public final class ProgressionAdminPage extends ToastablePage<ProgressionAdminEv
         paintEditor(cmd, events, EDITOR_BUTTON, ReputationWizard.ID, "page.editor.reputation");
         paintEditor(cmd, events, ACHIEVEMENT_EDITOR_BUTTON, AchievementWizard.ID, "page.editor.achievement");
 
+        paintRows(cmd, events);
+        renderToastInto(cmd);
+    }
+
+    /**
+     * One row per switch into {@code #Rows} (the list's own scroll group, empty when this runs), each bound in the
+     * same update that appends it, or the empty note when no switch is registered. Serves the build and the in-place
+     * repaint alike.
+     */
+    private void paintRows(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events) {
         List<SystemSwitch> switches = SystemSwitches.all();
-        if (switches.isEmpty()) {
+        boolean empty = switches.isEmpty();
+        cmd.set("#Empty.Visible", empty);
+        if (empty) {
             cmd.set("#Empty.TextSpans", msg("page.empty"));
-            cmd.set("#Empty.Visible", true);
-            renderToastInto(cmd);
             return;
         }
         for (int i = 0; i < switches.size(); i++) {
             appendRow(cmd, events, "#Rows[" + i + "]", switches.get(i));
         }
-        renderToastInto(cmd);
+    }
+
+    /**
+     * Repaint every row from a live read, in place: {@code #Rows} is the list's scroll group itself, so clearing and
+     * appending it again keeps the scroll the owner left it at, and each fresh row is bound in this same update. The
+     * editor buttons and Back are live elements bound once in the build, never touched here.
+     */
+    @Override
+    protected boolean repaintInPlace(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
+                                     @Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store) {
+        cmd.clear("#Rows");
+        paintRows(cmd, events);
+        return true;
     }
 
     /**
@@ -232,11 +255,12 @@ public final class ProgressionAdminPage extends ToastablePage<ProgressionAdminEv
                     player.getPageManager().setPage(ref, store, Page.None);
                 }
             }
-            case "toggle" -> handleToggle(ref, store, player, data.id);
+            case "toggle" -> handleToggle(ref, store, data.id);
             case "editor" -> {
                 if (data.id == null || !AuthoringWizards.open(data.id, ref, store)) {
+                    // Nothing on the page changed: the toast shows itself, and the event is answered empty.
                     showToast(ToastKind.ERROR, msg("page.editor.failed"));
-                    reopen(player, ref, store);
+                    this.sendUpdate(new UICommandBuilder(), new UIEventBuilder(), false);
                 }
             }
             default -> this.sendUpdate(new UICommandBuilder(), new UIEventBuilder(), false);
@@ -245,16 +269,16 @@ public final class ProgressionAdminPage extends ToastablePage<ProgressionAdminEv
 
     /**
      * Flip one switch. UNKNOWN reads as "not on", so the press that follows a broken read asks for
-     * ON - deterministic, and the reopened page shows whatever the write really left behind.
+     * ON - deterministic, and the repainted rows show whatever the write really left behind.
      */
     private void handleToggle(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store,
-                              @Nonnull Player player, @Nullable String id) {
+                              @Nullable String id) {
         SystemSwitch sw = SystemSwitches.get(id);
         if (sw == null || sw.readOnly()) {
             // A stale row (the switch is gone) or a row that never had a binding: refuse, honestly.
             showToast(ToastKind.ERROR, msg("page.refused",
                     sw != null ? sw.label() : Msg.raw(id == null ? "" : id)));
-            reopen(player, ref, store);
+            refresh(ref, store);
             return;
         }
         boolean target = !Boolean.TRUE.equals(SystemSwitches.readGuarded(sw));
@@ -264,12 +288,7 @@ public final class ProgressionAdminPage extends ToastablePage<ProgressionAdminEv
         } else {
             showToast(ToastKind.ERROR, msg("page.refused", sw.label()));
         }
-        reopen(player, ref, store);
-    }
-
-    /** Reopen fresh, so every row repaints from a live read; the toast rides the rebuild. */
-    private void reopen(@Nonnull Player player, @Nonnull Ref<EntityStore> ref,
-                        @Nonnull Store<EntityStore> store) {
-        player.getPageManager().openCustomPage(ref, store, new ProgressionAdminPage(playerRef));
+        // Every row repaints from a live read, in place (repaintInPlace), so the list keeps its scroll.
+        refresh(ref, store);
     }
 }

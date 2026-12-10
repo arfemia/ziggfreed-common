@@ -191,6 +191,94 @@ class AlmanacPageDocumentTest {
                 List.of(AlmanacPage.BANNER_TEMPLATE)), "an index the paint never appended");
     }
 
+    // ---- the in-place answer ----
+
+    /**
+     * A page picked in the list is answered by {@link AlmanacPage#repaint} over the live document, in a partial update,
+     * so the list keeps its scroll. Every selector it sends resolves where it lands, as a build's does; it appends only
+     * into a host it cleared earlier in the same update, or inside an element appended under one, so nothing a former
+     * paint appended stays and every index counts from 0; and it binds only elements appended under a host it cleared,
+     * so no live element (a month of the year at a glance, the close button, the rail) is bound a second time.
+     *
+     * <p>Tagged {@code engine-items}: a {@link UICommandBuilder}'s static init reaches the engine's item codec.
+     */
+    @Test
+    @Tag("engine-items")
+    void theInPlaceRepaintAppendsOnlyIntoWhatItClearsAndBindsOnlyWhatItAppends() throws IOException {
+        UiTree tree = new UiTree();
+        List<String> problems = new ArrayList<>();
+        int appends = 0;
+        int bindings = 0;
+        for (AlmanacPagePlan plan : List.of(fullPlan(composedHero()), fullPlan(artHero()), fullPlan(pictureHero()),
+                fullPlan(pictureHero(), monthly()), composedPlan())) {
+            UICommandBuilder cmd = new UICommandBuilder();
+            UIEventBuilder events = new UIEventBuilder();
+            AlmanacPage.repaint(cmd, events, plan, null);
+            List<String> parts = appendedTo(cmd, AlmanacPage.SECTIONS);
+            Set<String> cleared = new HashSet<>();
+            for (CustomUICommand command : cmd.getCommands()) {
+                if (command.selector == null) {
+                    problems.add("a " + command.type + " on the document's root");
+                    continue;
+                }
+                String wrong = unresolved(tree, command.selector, parts);
+                if (wrong != null) {
+                    problems.add(command.selector + " (" + wrong + ")");
+                }
+                if (command.type == CustomUICommandType.Clear) {
+                    cleared.add(command.selector);
+                } else if (command.type == CustomUICommandType.Append
+                        || command.type == CustomUICommandType.AppendInline) {
+                    appends++;
+                    if (!cleared.contains(hostRoot(command.selector))) {
+                        problems.add("appends into the live " + command.selector + " without clearing it first");
+                    }
+                }
+            }
+            for (CustomUIEventBinding binding : events.getEvents()) {
+                bindings++;
+                if (binding.selector == null || binding.selector.indexOf('[') < 0
+                        || !cleared.contains(hostRoot(binding.selector))) {
+                    problems.add("binds " + binding.selector + ", an element this update did not append");
+                    continue;
+                }
+                String wrong = unresolved(tree, binding.selector, parts);
+                if (wrong != null) {
+                    problems.add(binding.selector + " (" + wrong + ")");
+                }
+            }
+        }
+        assertTrue(appends > 0 && bindings > 0, "the plans repaint the list and the body");
+        assertTrue(problems.isEmpty(), "the in-place repaint: " + problems);
+    }
+
+    /**
+     * A pick the live document cannot show by a repaint reopens the page instead: nothing whole to paint over (the
+     * empty state) or nothing to read after it, or a hero whose flat fill would go away (the fill replaces the plate's
+     * authored texture, which no Java form sets back). A fill that comes, or stays, repaints.
+     *
+     * <p>Tagged {@code engine-items}: reading {@link AlmanacPage} initialises the page class, which reaches the engine's
+     * log manager.
+     */
+    @Test
+    @Tag("engine-items")
+    void aPickTheLiveDocumentCannotShowReopensInstead() {
+        assertTrue(AlmanacPage.repaintable(fullPlan(composedHero()), composedPlan()), "a composed hero to another");
+        assertTrue(AlmanacPage.repaintable(fullPlan(pictureHero()), fullPlan(composedHero())), "a fill that comes");
+        assertTrue(AlmanacPage.repaintable(fullPlan(artHero()), fullPlan(pictureHero())), "no fill either side");
+        assertFalse(AlmanacPage.repaintable(fullPlan(composedHero()), fullPlan(pictureHero())),
+                "a fill that would go away stays on the plate, so the page reopens");
+        assertFalse(AlmanacPage.repaintable(emptyPlan(), fullPlan(pictureHero())), "nothing whole to paint over");
+        assertFalse(AlmanacPage.repaintable(fullPlan(pictureHero()), emptyPlan()), "nothing left to read");
+    }
+
+    /** The host part of an appended-into or bound selector: everything before its first index, or all of it. */
+    @Nonnull
+    private static String hostRoot(@Nonnull String selector) {
+        int index = selector.indexOf('[');
+        return index < 0 ? selector : selector.substring(0, index);
+    }
+
     // ---- the body's parts ----
 
     /**

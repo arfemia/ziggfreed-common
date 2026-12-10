@@ -84,9 +84,10 @@ import com.ziggfreed.common.util.SafeLog;
  * <p><b>What it keeps from the book before it.</b> The shelf rule and the ladder collapse (the reader's); Pin only where
  * {@link AchievementPinOffer} offers it, through the page's toggle, with the cap's toast ({@code BookVerbs}); the page's
  * Collect bound once and acting on the row the page shows; milestones collected through the consumer's claim seam;
- * the header's earned count with feats out. A selection, a section toggle, a pin and a claim that moves no row answer
- * with a partial update (the scroll stays); a claim that moves a row, a filter, a view and a search reopen the book on
- * the same state, so the selection rides every reopen and Overview stays one click away from any selection.
+ * the header's earned count with feats out. A selection, a section toggle, a pin and a claim answer with a partial
+ * update (the scroll stays), a claim that moves a row through {@link BookContext#refresh} and {@link #repaint}, the
+ * row still chosen; a filter, a view and a search reopen the book on the next state, so the selection rides every
+ * reopen and Overview stays one click away from any selection.
  *
  * <p><b>Rows past the cap.</b> A section shows {@link LedgerSection#DEFAULT_CAP} rows and a "Show N more" row; the
  * extra rows a player asked for are this page's own memory (the shell keeps one tab per page), and a section always
@@ -237,6 +238,10 @@ public final class AchievementsTab implements BookTab {
     /** The view painted, or null before a build. */
     @Nullable
     private String view;
+
+    /** The view tabs the last build offered (a repaint in place needs the same ones), or null before a build. */
+    @Nullable
+    private List<String> views;
 
     /** The row whose page is painted (the selection, else the list's first row), or null. */
     @Nullable
@@ -459,6 +464,7 @@ public final class AchievementsTab implements BookTab {
     public void build(@Nonnull BookContext ctx) {
         lists.clear();
         view = null;
+        views = null;
         shown = null;
         Subject subject = ctx.achievementSubject();
         if (subject == null) {
@@ -475,6 +481,7 @@ public final class AchievementsTab implements BookTab {
         }
         Plan plan = plan(ctx.state(), !read.statistics().isEmpty(), overview.next() != null);
         view = plan.view();
+        views = plan.views();
         header(ctx, overview);
         toolbar(ctx, plan, read);
 
@@ -626,17 +633,27 @@ public final class AchievementsTab implements BookTab {
     // ==================== the overview ====================
 
     private void paintOverview(@Nonnull BookContext ctx, @Nonnull AchievementOverview.Overview overview) {
-        UICommandBuilder cmd = ctx.cmd();
         UIEventBuilder events = ctx.events();
-        hero(ctx, overview);
+        // The hero's Show and the milestone's Collect are live controls bound once, here: a repaint only paints them.
         events.addEventBinding(CustomUIEventBindingType.Activating, ctx.at(HERO_SHOW),
                 ctx.binding(BookActions.STATUS, BrowseFilter.STATUS_WAITING));
-        milestone(ctx, overview.next(), overview.points());
         // Bound once, with no threshold: a press collects the rung the card shows at that moment.
         events.addEventBinding(CustomUIEventBindingType.Activating, ctx.at(MS_COLLECT),
                 ctx.binding(BookActions.CLAIM_MILESTONE));
+        ctx.cmd().set(ctx.at(CATEGORIES_LABEL) + ".TextSpans", ctx.text("book.achievements.overview.categories"));
+        overviewBody(ctx, overview);
+    }
 
-        cmd.set(ctx.at(CATEGORIES_LABEL) + ".TextSpans", ctx.text("book.achievements.overview.categories"));
+    /**
+     * What the overview reads off the player's progress: the hero and the milestone card painted both ways, the
+     * category tiles and the three strips cleared and appended again inside the overview's own scroll group (each
+     * tile and row bound in that same update). Serves the build and the in-place repaint alike.
+     */
+    private void overviewBody(@Nonnull BookContext ctx, @Nonnull AchievementOverview.Overview overview) {
+        UICommandBuilder cmd = ctx.cmd();
+        UIEventBuilder events = ctx.events();
+        hero(ctx, overview);
+        milestone(ctx, overview.next(), overview.points());
         TilePainter.collection(cmd, events, ctx.at(TILES), overview.tiles(),
                 tile -> ctx.binding(BookActions.CATEGORY, tile.id()));
 
@@ -841,6 +858,8 @@ public final class AchievementsTab implements BookTab {
     public boolean handle(@Nonnull BookContext ctx, @Nonnull String action, @Nonnull ObjectiveBookEventData data) {
         BookState state = ctx.state();
         String painted = view != null ? view : state.view();
+        // REOPEN-OK: each ctx.reopen below opens Browse on another state (a tile's category, a status, a search, a
+        // strip's row): a change of view, landing at the top. Every other answer here keeps the scroll.
         switch (action) {
             case BookActions.SELECT:
                 return select(ctx, data.id);
@@ -981,7 +1000,8 @@ public final class AchievementsTab implements BookTab {
 
     /**
      * Collect the rewards of the achievement the page shows. When no row moves, the list, the page and the header
-     * repaint in place; when one does (it leaves Waiting), the book reopens on the same state, the row still chosen.
+     * repaint in place; when one does (it leaves Waiting), the tab repaints whole in place on the same state
+     * ({@link #repaint}), the row still chosen, or the book reopens on it where a repaint cannot tell the truth.
      */
     private boolean claim(@Nonnull BookContext ctx) {
         String id = live(ctx);
@@ -1003,7 +1023,9 @@ public final class AchievementsTab implements BookTab {
         Reading after = new Reading(ctx, subject);
         LedgerModel model = after.reader().browse(filter);
         if (!structure(model).equals(was)) {
-            ctx.reopen(ctx.state().withSelected(id));
+            // A row moved: the whole tab repaints in place on the same state, the row still chosen (repaint).
+            ctx.keep(ctx.state().withSelected(id));
+            ctx.refresh();
             return true;
         }
         repaintBrowse(ctx, after, model, id);
@@ -1078,6 +1100,50 @@ public final class AchievementsTab implements BookTab {
         shown = id;
         paintList(ctx, model, false);
         showPage(ctx, read, id, pageFor(read, id));
+    }
+
+    /**
+     * The painted view again from a fresh read, for the page base's in-place answer to a verb on the same state
+     * ({@link BookContext#refresh}): the header, then the overview's cards, tiles and strips, or the list and the
+     * page of Browse or Statistics, each list cleared and appended again inside its own scroll group (never an
+     * ancestor of one), so every scroll stays. Live controls bound once in the build (the view tabs, the filters, the
+     * page's buttons, the hero's Show, the milestone's Collect) are only painted. False when only a build tells the
+     * truth: nothing painted yet, nothing to list, the view tabs or the view moved, or the list emptied.
+     */
+    @Override
+    public boolean repaint(@Nonnull BookContext ctx) {
+        Subject subject = ctx.achievementSubject();
+        String painted = view;
+        if (subject == null || painted == null || views == null) {
+            return false;
+        }
+        Reading read = new Reading(ctx, subject);
+        AchievementOverview.Overview overview = read.overview();
+        if (overview.total() == 0 && overview.tiles().isEmpty()) {
+            return false;
+        }
+        Plan plan = plan(ctx.state(), !read.statistics().isEmpty(), overview.next() != null);
+        if (!plan.view().equals(painted) || !plan.views().equals(views)) {
+            return false;
+        }
+        if (plan.overview()) {
+            header(ctx, overview);
+            overviewBody(ctx, overview);
+            return true;
+        }
+        LedgerModel model = plan.browse() ? read.reader().browse(BrowseFilter.of(ctx.state()))
+                : read.statistics().model();
+        if (model.isEmpty()) {
+            return false;
+        }
+        String live = live(ctx);
+        boolean listed = live != null
+                && (plan.browse() ? read.reader().achievement(live) != null : model.contains(live));
+        header(ctx, overview);
+        shown = listed ? live : model.firstSelectable();
+        paintList(ctx, model, false);
+        showPage(ctx, read, shown, pageFor(read, shown));
+        return true;
     }
 
     /** The row the page shows, which every page button acts on. */

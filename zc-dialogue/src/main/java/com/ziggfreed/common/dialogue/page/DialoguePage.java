@@ -496,6 +496,7 @@ public class DialoguePage extends ToastablePage<DialogueEventData> {
         // Re-check availability on click: state may have moved since the render, and a spent
         // one-time option must never run twice.
         if (!DialogueEngine.shared().optionAvailable(dialogue, data.node, option, ctx)) {
+            // REOPEN-OK: the replies moved since the render, so the dialogue node is drawn again from its conditions, at its top
             player.getPageManager().openCustomPage(ref, store, this);
             return;
         }
@@ -534,6 +535,7 @@ public class DialoguePage extends ToastablePage<DialogueEventData> {
         }
         // Nothing to raise here: whatever just finished announced its own feedback moment, and a
         // moment draws into the page that is open, so its toast is already on its way to this screen.
+        // REOPEN-OK: a dialogue node, the option's next one or its own drawn again after its actions, a new view at its top
         player.getPageManager().openCustomPage(ref, store, this);
     }
 

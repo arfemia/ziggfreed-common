@@ -28,8 +28,8 @@ $ZW = "../Common/ZigKit.ui";
 // season answers for) is listed after the seasons and read here the same way; while only standing pages are listed,
 // #Glance and #RecordCard hide.
 //
-// #AlmanacEmpty takes the right column's place, and the list's, when no page is listed. Every pick (a page,
-// a year, a month) reopens the page, so every build is a full one.
+// #AlmanacEmpty takes the right column's place, and the list's, when no page is listed. A pick of a page or a month
+// repaints in place, so #SeasonList and #SeasonBody keep their scroll; a year chip reopens the page at its top.
 
 // One month row of the year at a glance: the month's short name, then its marks. A click opens the first season
 // marked there.
@@ -113,6 +113,7 @@ $F.@ZigMenuFrame {
         LayoutMode: TopScrolling;
         ScrollbarStyle: $C.@DefaultScrollbarStyle;
         Padding: (Right: 4);
+        KeepScrollPosition: true;
       }
 
       Group #Glance {
@@ -204,6 +205,7 @@ $F.@ZigMenuFrame {
         LayoutMode: TopScrolling;
         ScrollbarStyle: $C.@DefaultScrollbarStyle;
         Padding: (Left: 24, Right: 32, Top: 16, Bottom: 16);
+        KeepScrollPosition: true;
 
         Label #Flavor {
           Anchor: (Bottom: $ZK.@ZigSpace4);

@@ -21,7 +21,8 @@ $ZW = "../Common/ZigKit.ui";
 // words over it) and, under it, #RepBody: #Road, where the kit's RoadPainter lays the ranks top rank first (a
 // road with no number column) and what it pays past the top, and #RepSide, the column beside it: the description,
 // how to earn it and the numbers behind the standing, as the kit's detail lines. #ReputationEmpty takes #Page's
-// place when the player has met nobody. Picking a row reopens the page, so every build is a full one.
+// place when the player has met nobody. Picking a row and the Collect press repaint in place (the list into
+// #ReputationList, the reading page beside it), so the list keeps its scroll.
 //
 // Shipped once in ziggfreed-common; neutral Zig* ids. Smoke-test in-game.
 
@@ -51,6 +52,7 @@ $F.@ZigMenuFrame {
         LayoutMode: TopScrolling;
         ScrollbarStyle: $C.@DefaultScrollbarStyle;
         Padding: (Right: 8);
+        KeepScrollPosition: true;
       }
     }
 
@@ -121,6 +123,7 @@ $F.@ZigMenuFrame {
             LayoutMode: TopScrolling;
             ScrollbarStyle: $C.@DefaultScrollbarStyle;
             Padding: (Right: 8);
+            KeepScrollPosition: true;
           }
 
           Group #RepSide {
@@ -128,6 +131,7 @@ $F.@ZigMenuFrame {
             LayoutMode: TopScrolling;
             ScrollbarStyle: $C.@DefaultScrollbarStyle;
             Padding: (Right: 8);
+            KeepScrollPosition: true;
 
             Label #RepDesc {
               Text: "";

@@ -270,6 +270,7 @@ $ZX = "ZigText.ui";
         LayoutMode: TopScrolling;
         ScrollbarStyle: $C.@DefaultScrollbarStyle;
         Padding: (Right: 4);
+        KeepScrollPosition: true;
       }
     }
 

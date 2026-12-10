@@ -339,6 +339,7 @@ $F.@ZigMenuFrame {
         LayoutMode: TopScrolling;
         ScrollbarStyle: $C.@DefaultScrollbarStyle;
         Padding: (Right: 4);
+        KeepScrollPosition: true;
       }
 
       $ZW.@ZigEmptyState #EmptyState {

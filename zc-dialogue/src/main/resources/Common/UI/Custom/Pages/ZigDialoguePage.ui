@@ -107,6 +107,7 @@ Group #DialogueScreen {
           LayoutMode: TopScrolling;
           ScrollbarStyle: $C.@DefaultScrollbarStyle;
           Padding: (Right: 8);
+          KeepScrollPosition: true;
 
           Label #NodeText {
             Text: "";
@@ -125,6 +126,7 @@ Group #DialogueScreen {
         LayoutMode: TopScrolling;
         ScrollbarStyle: $C.@DefaultScrollbarStyle;
         Padding: (Right: 6);
+        KeepScrollPosition: true;
       }
     }
   }

@@ -90,6 +90,7 @@ Group #Achievements {
     ScrollbarStyle: $C.@DefaultScrollbarStyle;
     Padding: (Right: 8);
     Visible: false;
+    KeepScrollPosition: true;
 
     Group #CardRow {
       LayoutMode: Left;
@@ -353,6 +354,7 @@ Group #Achievements {
         LayoutMode: TopScrolling;
         ScrollbarStyle: $C.@DefaultScrollbarStyle;
         Padding: (Right: 8);
+        KeepScrollPosition: true;
       }
 
       $ZW.@ZigEmptyState #ListEmpty {

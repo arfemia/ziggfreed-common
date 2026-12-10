@@ -68,6 +68,7 @@ $F.@ZigDecoratedFrame {
         LayoutMode: TopScrolling;
         ScrollbarStyle: $C.@DefaultScrollbarStyle;
         Padding: (Right: $ZK.@ZigSpace1);
+        KeepScrollPosition: true;
       }
 
       Group #FooterRow {

@@ -88,6 +88,7 @@ $F.@ZigMenuFrame {
           LayoutMode: TopScrolling;
           ScrollbarStyle: $C.@DefaultScrollbarStyle;
           Padding: (Right: 8);
+          KeepScrollPosition: true;
         }
 
         Group #RoadGap {
@@ -109,6 +110,7 @@ $F.@ZigMenuFrame {
             LayoutMode: TopScrolling;
             ScrollbarStyle: $C.@DefaultScrollbarStyle;
             Padding: (Right: 8);
+            KeepScrollPosition: true;
 
             Group #BuildBranches {
               LayoutMode: Top;
@@ -255,6 +257,7 @@ $F.@ZigMenuFrame {
             LayoutMode: TopScrolling;
             ScrollbarStyle: $C.@DefaultScrollbarStyle;
             Padding: (Right: 12);
+            KeepScrollPosition: true;
 
             Group #Board {
               LayoutMode: Top;
@@ -289,6 +292,7 @@ $F.@ZigMenuFrame {
             LayoutMode: TopScrolling;
             ScrollbarStyle: $C.@DefaultScrollbarStyle;
             Padding: (Right: 6);
+            KeepScrollPosition: true;
 
             Label #PanelLead {
               Anchor: (Bottom: 12);

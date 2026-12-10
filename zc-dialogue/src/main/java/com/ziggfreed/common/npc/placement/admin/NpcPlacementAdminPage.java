@@ -104,8 +104,11 @@ public final class NpcPlacementAdminPage extends ToastablePage<NpcPlacementAdmin
 
     @Nonnull private NpcPlacementAdminDeps deps = NpcPlacementAdminDeps.DEFAULTS;
 
-    /** The live contents of the role filter, carried across every rebuild. */
-    @Nonnull private final String search;
+    /**
+     * The role filter a build draws the search field and the role list from: the one the page opened on, then the
+     * field's live text a toggle or a place last carried, so a reopen draws the field as the admin left it.
+     */
+    @Nonnull private String search;
 
     public NpcPlacementAdminPage(@Nonnull PlayerRef playerRef, @Nullable String search) {
         super(playerRef, CustomPageLifetime.CanDismissOrCloseThroughInteraction,
@@ -143,15 +146,19 @@ public final class NpcPlacementAdminPage extends ToastablePage<NpcPlacementAdmin
 
     // ==================== the placements half ====================
 
-    /** Every placement targeting this world, with the state the sweep would act on. */
+    /**
+     * Every placement targeting this world, with the state the sweep would act on: appended into {@code #Rows}, which
+     * holds no row yet (a fresh document, or one {@link #repaintInPlace} has just cleared). The empty note is set both
+     * ways, so a repaint in place hides it once a row is there.
+     */
     private void buildPlacements(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
             @Nonnull Store<EntityStore> store, @Nullable World world, @Nonnull String worldName) {
 
         cmd.set("#PlacementsHeading.TextSpans", msg("page.placements"));
         List<NpcPlacementAsset> here = placementsInWorld(world);
+        cmd.set("#Empty.Visible", here.isEmpty());
         if (here.isEmpty()) {
             cmd.set("#Empty.TextSpans", msg("page.empty", worldName));
-            cmd.set("#Empty.Visible", true);
             return;
         }
         NpcPlacementLedger ledger = NpcPlacementLedger.getInstance();
@@ -356,8 +363,8 @@ public final class NpcPlacementAdminPage extends ToastablePage<NpcPlacementAdmin
                     player.getPageManager().setPage(ref, store, Page.None);
                 }
             }
-            case "toggle" -> handleToggle(ref, store, player, data.id, filter);
-            case "place" -> handlePlace(ref, store, player, data.role, filter);
+            case "toggle" -> handleToggle(ref, store, data.id, filter);
+            case "place" -> handlePlace(ref, store, data.role, filter);
             case "search" -> reopen(player, ref, store, filter);
             case "clear" -> reopen(player, ref, store, "");
             default -> this.sendUpdate(new UICommandBuilder(), new UIEventBuilder(), false);
@@ -369,11 +376,13 @@ public final class NpcPlacementAdminPage extends ToastablePage<NpcPlacementAdmin
      * merely declining to place it next time. Off is the owner's switch; on is the switch and, for a
      * placement shipped off (a stand-in an owner turns on), its own {@code Enabled} too
      * ({@link NpcPlacementOverrides#switchOn}), so every placement the row shows can be switched on here.
+     * The rows then repaint in place, the list keeping its scroll.
      */
     private void handleToggle(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store,
-            @Nonnull Player player, @Nullable String id, @Nonnull String filter) {
+            @Nullable String id, @Nonnull String filter) {
+        search = filter;
         if (id == null || id.isBlank()) {
-            reopen(player, ref, store, filter);
+            refresh(ref, store);
             return;
         }
         NpcPlacementOverrides overrides = NpcPlacementOverrides.getInstance();
@@ -381,7 +390,7 @@ public final class NpcPlacementAdminPage extends ToastablePage<NpcPlacementAdmin
         boolean target = !(overrides.isEnabled(id) && (placement == null || placement.isEnabled()));
         if (!(target ? overrides.switchOn(id) : overrides.setEnabled(id, false))) {
             showToast(ToastKind.ERROR, msg("page.toggle.failed", id));
-            reopen(player, ref, store, filter);
+            refresh(ref, store);
             return;
         }
         World world = store.getExternalData().getWorld();
@@ -390,18 +399,22 @@ public final class NpcPlacementAdminPage extends ToastablePage<NpcPlacementAdmin
         }
         showToast(ToastKind.SUCCESS,
                 msg("page.toggle.done", id, msg(target ? "page.on" : "page.off")));
-        reopen(player, ref, store, filter);
+        refresh(ref, store);
     }
 
-    /** Stand {@code role} where the admin is, through the same path the command writes with. */
+    /**
+     * Stand {@code role} where the admin is, through the same path the command writes with; the rows then repaint in
+     * place (a new placement in this world is a new row), the role list and both scrolls kept.
+     */
     private void handlePlace(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store,
-            @Nonnull Player player, @Nullable String role, @Nonnull String filter) {
+            @Nullable String role, @Nonnull String filter) {
+        search = filter;
         World world = store.getExternalData().getWorld();
         TransformComponent transform =
                 store.getComponent(ref, TransformComponent.getComponentType());
         if (role == null || role.isBlank() || world == null || transform == null) {
             showToast(ToastKind.ERROR, msg("place.noPosition"));
-            reopen(player, ref, store, filter);
+            refresh(ref, store);
             return;
         }
         var position = transform.getPosition();
@@ -421,13 +434,28 @@ public final class NpcPlacementAdminPage extends ToastablePage<NpcPlacementAdmin
             case WRITE_FAILED -> showToast(ToastKind.ERROR,
                     msg("place.writeFailed", NpcPlacementOverrides.getInstance().getFile().toString()));
         }
-        reopen(player, ref, store, filter);
+        refresh(ref, store);
     }
 
-    /** Reopen fresh, so every row repaints from a live read; the toast rides the rebuild. */
+    /**
+     * The placements half again from a live read, in place: {@code #Rows} is the scroll group itself, so clearing it and
+     * appending the rows anew (each row's switch bound in this same update) keeps where the admin had scrolled to, and
+     * the role picker, its search field and its scroll are left as they are. The toast shows by itself.
+     */
+    @Override
+    protected boolean repaintInPlace(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
+            @Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store) {
+        World world = store.getExternalData().getWorld();
+        String worldName = world == null ? "" : NpcPlacementService.worldName(world);
+        cmd.clear("#Rows");
+        buildPlacements(cmd, events, store, world, worldName);
+        return true;
+    }
+
+    /** Open the page again on {@code filter}: a search changes the role list, so it starts at its top. */
     private void reopen(@Nonnull Player player, @Nonnull Ref<EntityStore> ref,
             @Nonnull Store<EntityStore> store, @Nonnull String filter) {
-        player.getPageManager().openCustomPage(ref, store,
-                new NpcPlacementAdminPage(playerRef, filter));
+        // REOPEN-OK: a search or its clear is a change of view, the role list filtered anew from its top
+        player.getPageManager().openCustomPage(ref, store, new NpcPlacementAdminPage(playerRef, filter));
     }
 }

@@ -29,4 +29,17 @@ public final class PagePainter {
             part.paint(new PartCanvas(cmd, events, host + "[" + i + "]", i, viewer), section);
         }
     }
+
+    /**
+     * {@link #paint} into a LIVE host, in a partial update: {@code host} is cleared first, so nothing an earlier paint
+     * appended stays and section {@code i} is {@code host[i]} again. {@link #paint} appends without a clear, which is
+     * right only on a host just appended (a full build). Only for a host that is a scroll group or lies inside one and
+     * holds none of its own (a clear makes every element under it anew, at its top); every element the parts bind is
+     * one appended in this same update.
+     */
+    public static void repaint(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events, @Nonnull String host,
+            @Nonnull List<? extends PartPlan> sections, @Nullable PlayerRef viewer) {
+        cmd.clear(host);
+        paint(cmd, events, host, sections, viewer);
+    }
 }

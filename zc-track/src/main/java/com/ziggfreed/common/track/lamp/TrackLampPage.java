@@ -18,7 +18,6 @@ import com.hypixel.hytale.protocol.packets.interface_.CustomUIEventBindingType;
 import com.hypixel.hytale.protocol.packets.interface_.Page;
 import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.entity.entities.Player;
-import com.hypixel.hytale.server.core.entity.entities.player.pages.InteractiveCustomUIPage;
 import com.hypixel.hytale.server.core.ui.DropdownEntryInfo;
 import com.hypixel.hytale.server.core.ui.LocalizableString;
 import com.hypixel.hytale.server.core.ui.builder.EventData;
@@ -36,6 +35,7 @@ import com.ziggfreed.common.track.boost.BoostConfig;
 import com.ziggfreed.common.track.boost.BoostText;
 import com.ziggfreed.common.ui.SettingsUiUtil;
 import com.ziggfreed.common.ui.ZigFrame;
+import com.ziggfreed.common.ui.ZigPage;
 import com.ziggfreed.common.ui.kit.Hero;
 import com.ziggfreed.common.ui.kit.HeroPainter;
 import com.ziggfreed.common.util.SafeLog;
@@ -49,7 +49,7 @@ import com.ziggfreed.common.util.SafeLog;
  * boost lamp's page is the same, each row beside the boost's percent, and Use starts its boost on each pick
  * ({@link TrackLamps#light}), whose start says itself, or shows on the status line why it could not.
  */
-public final class TrackLampPage extends InteractiveCustomUIPage<TrackLampPage.Event> {
+public final class TrackLampPage extends ZigPage<TrackLampPage.Event> {
 
     /** The page document. */
     public static final String PAGE_TEMPLATE = "Pages/ZigTrackLampPage.ui";

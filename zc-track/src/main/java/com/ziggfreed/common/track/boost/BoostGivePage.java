@@ -22,7 +22,6 @@ import com.hypixel.hytale.protocol.packets.interface_.Page;
 import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.NameMatching;
 import com.hypixel.hytale.server.core.entity.entities.Player;
-import com.hypixel.hytale.server.core.entity.entities.player.pages.InteractiveCustomUIPage;
 import com.hypixel.hytale.server.core.permissions.PermissionValidation;
 import com.hypixel.hytale.server.core.permissions.PermissionsModule;
 import com.hypixel.hytale.server.core.ui.DropdownEntryInfo;
@@ -43,6 +42,7 @@ import com.ziggfreed.common.track.asset.TrackAsset;
 import com.ziggfreed.common.track.asset.TrackConfig;
 import com.ziggfreed.common.ui.SettingsUiUtil;
 import com.ziggfreed.common.ui.ZigFrame;
+import com.ziggfreed.common.ui.ZigPage;
 import com.ziggfreed.common.ui.kit.Hero;
 import com.ziggfreed.common.ui.kit.HeroPainter;
 import com.ziggfreed.common.ui.owner.OwnerMenu;
@@ -70,7 +70,7 @@ import com.ziggfreed.common.util.SafeLog;
  * engine's own permission module ({@code PermissionsModule.addUserPermission}), never a command; the node is read again
  * from the boosts at the press, and the line says what it granted.
  */
-public final class BoostGivePage extends InteractiveCustomUIPage<BoostGivePage.Event> {
+public final class BoostGivePage extends ZigPage<BoostGivePage.Event> {
 
     /** The page document. */
     public static final String PAGE_TEMPLATE = "Pages/ZigBoostGivePage.ui";

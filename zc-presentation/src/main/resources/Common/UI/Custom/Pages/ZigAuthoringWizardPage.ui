@@ -47,6 +47,7 @@ $F.@ZigDecoratedFrame {
           LayoutMode: TopScrolling;
           ScrollbarStyle: $C.@DefaultScrollbarStyle;
           Padding: (Right: 4);
+          KeepScrollPosition: true;
         }
 
         Group #Picks {
@@ -72,6 +73,7 @@ $F.@ZigDecoratedFrame {
           LayoutMode: TopScrolling;
           ScrollbarStyle: $C.@DefaultScrollbarStyle;
           Padding: (Right: 4);
+          KeepScrollPosition: true;
         }
       }
     }

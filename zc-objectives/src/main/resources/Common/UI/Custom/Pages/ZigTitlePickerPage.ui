@@ -55,6 +55,7 @@ $ZF.@ZigDecoratedFrame {
       LayoutMode: TopScrolling;
       ScrollbarStyle: $C.@DefaultScrollbarStyle;
       Padding: (Right: $ZK.@ZigSpace2);
+      KeepScrollPosition: true;
 
       Label #LooksHead {
         Anchor: (Height: 24, Bottom: $ZK.@ZigSpace1);

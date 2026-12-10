@@ -54,10 +54,12 @@ public class ResultsPage extends ToastablePage<ResultsEventData> {
     private final ResultsPageDeps deps;
     /** When set, the page is a forward-looking PREVIEW: this note replaces the reward strip (nothing granted yet). */
     @Nullable private final Message rewardsPreviewNote;
-    /** Flipped once the viewer presses Claim: hides the claim button + shows the claimed/pending note on re-render. */
+    /** Flipped once the viewer presses Claim: hides the claim button, shows the claimed/pending note on the repaint. */
     private boolean claimed = false;
     /** Whether the last claim delivered everything (false = some reward held for a later claim - full inventory). */
     private boolean claimAllSucceeded = false;
+    /** True once a build appended the page's document, so an in-place repaint names only ids it holds. */
+    private boolean built = false;
 
     public ResultsPage(@Nonnull PlayerRef playerRef, @Nonnull MatchResult result, @Nonnull ResultsPageDeps deps) {
         this(playerRef, result, deps, null);
@@ -81,6 +83,7 @@ public class ResultsPage extends ToastablePage<ResultsEventData> {
                       @Nonnull UIEventBuilder events, @Nonnull Store<EntityStore> store) {
         ResultsMessages t = deps.text();
         cmd.append(PAGE_TEMPLATE);
+        built = true;
         events.addEventBinding(CustomUIEventBindingType.Activating, "#CloseButton", EventData.of("Action", "close"));
 
         // Every label goes on its .TextSpans, the sink that fills a consumer line's parameters (a .Text prints
@@ -157,13 +160,8 @@ public class ResultsPage extends ToastablePage<ResultsEventData> {
                 lines.add(DetailLine.reward(chip, null)); // composite Message (name + amount) -> TextSpans
             }
             TilePainter.rewardCards(cmd, events, "#RewardList", lines, line -> null);
-            // After a claim, the note replaces the (now-hidden) Claim button: the done tone = all delivered,
-            // the collect tone = some held for a later claim (a full inventory at claim time).
             if (claimed) {
-                cmd.set("#PendingNote.Visible", true);
-                cmd.set("#PendingNote.TextSpans", claimAllSucceeded ? t.claimedNote() : t.pendingNote());
-                cmd.set("#PendingNote.Style.TextColor",
-                        claimAllSucceeded ? ZigTokens.TONE_DONE_TEXT : ZigTokens.TONE_COLLECT_TEXT);
+                paintClaimedNote(cmd, t);
             }
         }
 
@@ -186,6 +184,35 @@ public class ResultsPage extends ToastablePage<ResultsEventData> {
         }
 
         renderToastInto(cmd); // LAST: the toast overlay draws on top of the page content.
+    }
+
+    /**
+     * After a claim, the note in the (now-hidden) Claim button's place: the done tone = all delivered, the collect
+     * tone = some held for a later claim (a full inventory at claim time).
+     */
+    private void paintClaimedNote(@Nonnull UICommandBuilder cmd, @Nonnull ResultsMessages t) {
+        cmd.set("#PendingNote.Visible", true);
+        cmd.set("#PendingNote.TextSpans", claimAllSucceeded ? t.claimedNote() : t.pendingNote());
+        cmd.set("#PendingNote.Style.TextColor",
+                claimAllSucceeded ? ZigTokens.TONE_DONE_TEXT : ZigTokens.TONE_COLLECT_TEXT);
+    }
+
+    /**
+     * A claim repaints in place: the Claim button hides and the note takes its place, as a build in the claimed state
+     * paints them, so every list on the page keeps its scroll. Reopens instead while no build has appended the
+     * document.
+     */
+    @Override
+    protected boolean repaintInPlace(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
+                                     @Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store) {
+        if (!built) {
+            return false;
+        }
+        cmd.set("#ClaimBtn.Visible", false);
+        if (claimed && rewardsPreviewNote == null && !result.rewards().isEmpty()) {
+            paintClaimedNote(cmd, deps.text());
+        }
+        return true;
     }
 
     @Nonnull
@@ -218,6 +245,8 @@ public class ResultsPage extends ToastablePage<ResultsEventData> {
                                 @Nonnull ResultsEventData data) {
         Player player = (Player) store.getComponent(ref, Player.getComponentType());
         if (player == null) {
+            // Nobody to answer for: still answer, so the client never waits on its click.
+            sendUpdate(new UICommandBuilder(), new UIEventBuilder(), false);
             return;
         }
         ResultsActions actions = deps.actions();
@@ -226,15 +255,15 @@ public class ResultsPage extends ToastablePage<ResultsEventData> {
             ResultsActions.Claimed press = actions.claim(ref, store);
             claimed = true;
             claimAllSucceeded = press.allClaimed();
-            // Re-render in the claimed state (button gone, note shown). The press's own toast (what landed) shows as
-            // the Claims tab's does; without one, prime the page's line so this build paints it.
+            // Repaint in the claimed state (button gone, note shown), in place. The press's own toast (what landed)
+            // shows as the Claims tab's does; without one, prime the page's line so the repaint carries it.
             if (press.toast() != null) {
                 showToast(press.toast());
             } else {
                 primeToast(ToastSpec.of(ToastKind.REWARD,
                         press.allClaimed() ? deps.text().claimedNote() : deps.text().pendingNote()));
             }
-            player.getPageManager().openCustomPage(ref, store, this);
+            refresh(ref, store);
             return;
         }
         if (actions != null && "leaderboard".equals(action)) {

@@ -889,6 +889,7 @@ $ZS = "ZigStyles.ui";
     LayoutMode: TopScrolling;
     ScrollbarStyle: $C.@DefaultScrollbarStyle;
     Padding: (Right: $ZK.@ZigSpace2);
+    KeepScrollPosition: true;
   }
 
   @ZigActionBar #DActions {

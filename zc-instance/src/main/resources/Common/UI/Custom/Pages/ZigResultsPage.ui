@@ -44,6 +44,7 @@ $F.@ZigDecoratedFrame {
         LayoutMode: TopScrolling;
         ScrollbarStyle: $C.@DefaultScrollbarStyle;
         Padding: (Right: $ZK.@ZigSpace1);
+        KeepScrollPosition: true;
       }
 
       Group #ScoreColumn {
@@ -61,6 +62,7 @@ $F.@ZigDecoratedFrame {
           LayoutMode: TopScrolling;
           ScrollbarStyle: $C.@DefaultScrollbarStyle;
           Padding: (Right: $ZK.@ZigSpace1);
+          KeepScrollPosition: true;
         }
 
         // Run stats - raw per-run activity (a second section below the points).
@@ -74,6 +76,7 @@ $F.@ZigDecoratedFrame {
           LayoutMode: TopScrolling;
           ScrollbarStyle: $C.@DefaultScrollbarStyle;
           Padding: (Right: $ZK.@ZigSpace1);
+          KeepScrollPosition: true;
         }
       }
     }
@@ -91,6 +94,7 @@ $F.@ZigDecoratedFrame {
       LayoutMode: TopScrolling;
       ScrollbarStyle: $C.@DefaultScrollbarStyle;
       Padding: (Right: $ZK.@ZigSpace1);
+      KeepScrollPosition: true;
 
       Group #RewardList {
         LayoutMode: LeftCenterWrap;

@@ -77,16 +77,24 @@ import com.ziggfreed.common.util.SafeLog;
  * client spins forever. The {@code .ui} ships once in ziggfreed-common and resolves
  * client-side across the merged asset tree.
  *
+ * <p><b>In place.</b> A click that leaves the page on its tab (an invite, an answer to an invite
+ * or an ask, a kick, leave, disband, privacy) repaints that tab's rows, its count, its footer
+ * and its empty line in place ({@link #repaintInPlace}), so the list keeps its scroll and the
+ * search field its focus and text; a tab, a search and a clear are changes of view and reopen, and
+ * so is a click that carries search text typed since the build (an Invite pressed before Search).
+ * The footer's buttons are bound once per Party-tab build, shown or not, so a repaint only
+ * shows and labels them.
+ *
  * <p><b>Live repaint.</b> An open page repaints itself when its party changes, so a member
  * who joins, leaves or is kicked shows on everyone's open page, not only the actor's. The
  * first build wires one listener on the page's {@link PartyService} (one per service, by
- * identity, so a consumer wires nothing). A change queues a reopen of this SAME instance on
- * the viewer's own world thread, which keeps its tab, search text and chosen difficulty, for
- * every viewer on the Party tab who is in the party, holds an invite from it, or was last
- * shown it (the kicked, the departed, the disbanded and a stale invite row). The listener
- * runs under the service's lock, so it only reads and queues; the reopen happens after a
- * recheck that this page is still the one the viewer has open. A viewer on the Invite tab is
- * never repainted: a reopen would steal the search field's focus and drop what is typed in it.
+ * identity, so a consumer wires nothing). A change queues a repaint of this SAME instance on
+ * the viewer's own world thread, in place as a click's, which keeps its tab, search text and
+ * chosen difficulty, for every viewer on the Party tab who is in the party, holds an invite from
+ * it, or was last shown it (the kicked, the departed, the disbanded and a stale invite row). The
+ * listener runs under the service's lock, so it only reads and queues; the repaint happens after
+ * a recheck that this page is still the one the viewer has open. A viewer on the Invite tab is
+ * never repainted by a party change.
  */
 public class PartyInvitePage extends ToastablePage<PartyEventData> {
 
@@ -145,6 +153,18 @@ public class PartyInvitePage extends ToastablePage<PartyEventData> {
     /** The difficulty chosen upstream (Play screen -> Party mode); threaded to the Queue handler. */
     @Nullable
     private String presetId = null;
+    /**
+     * The tab the live document shows, as the last build painted it; null before any build. A repaint stays in place
+     * only while the page is still on it.
+     */
+    @Nullable
+    private String shownTab = null;
+    /**
+     * The search text the last build filtered the Invite tab by (and showed the search row's Clear for). A click that
+     * carries other text, typed and never searched, is a search: it reopens rather than repaint in place.
+     */
+    @Nonnull
+    private String shownSearch = "";
 
     public PartyInvitePage(@Nonnull PlayerRef playerRef, @Nonnull PartyPageDeps deps) {
         super(playerRef, CustomPageLifetime.CanDismissOrCloseThroughInteraction, PartyEventData.CODEC);
@@ -185,6 +205,8 @@ public class PartyInvitePage extends ToastablePage<PartyEventData> {
 
         // The two views as the game's header tabs, the chosen one gold-framed (the kit's view tabs).
         boolean onInvite = TAB_INVITE.equals(activeTab);
+        shownTab = onInvite ? TAB_INVITE : TAB_PARTY;
+        shownSearch = searchText == null ? "" : searchText;
         ViewTabPainter.append(cmd, events, TAB_BAR, t.tabParty(), Picture.NONE, !onInvite,
                 EventData.of("Action", "tab").append("Target", TAB_PARTY));
         ViewTabPainter.append(cmd, events, TAB_BAR, t.tabInvite(), Picture.NONE, onInvite,
@@ -199,11 +221,54 @@ public class PartyInvitePage extends ToastablePage<PartyEventData> {
         renderToastInto(cmd); // LAST: the toast overlay draws on top of the page content.
     }
 
+    /**
+     * A click that leaves the page on the tab it shows repaints that tab in place: its rows cleared and appended again
+     * inside the list's own scroll group (so it keeps its scroll), and on the Party tab the count, the footer and the
+     * empty line, each {@code Visible} set both ways. It binds only the rows it appends: the footer's buttons and the
+     * search row are bound by the build. A page whose tab moved since its build reopens on the new one.
+     */
+    @Override
+    protected boolean repaintInPlace(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
+                                     @Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store) {
+        UUID viewer = playerRef.getUuid();
+        if (viewer == null || shownTab == null || !shownTab.equals(activeTab)) {
+            return false;
+        }
+        // This paints the state as it is now, as a build does, so a repaint queued before it has nothing left to do.
+        repaintQueued.set(false);
+        if (TAB_INVITE.equals(shownTab)) {
+            paintInviteRows(cmd, events, deps.text(), viewer);
+        } else {
+            paintPartyRows(cmd, events, deps.text(), viewer);
+        }
+        return true;
+    }
+
     // ==================== Party tab ====================
 
     private void buildPartyTab(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
                                @Nonnull PartyScreenMessages t, @Nonnull UUID viewer) {
         cmd.set("#SearchRow.Visible", false);
+        // The footer's buttons are live elements, bound once per build whether shown or not: a repaint in place only
+        // shows and labels them, and each handler acts on the party as it stands.
+        if (deps.queueHandler() != null) {
+            events.addEventBinding(CustomUIEventBindingType.Activating, "#QueueBtn", EventData.of("Action", "queue"));
+            events.addEventBinding(CustomUIEventBindingType.Activating, "#PrivacyBtn",
+                    EventData.of("Action", "privacy"));
+        }
+        events.addEventBinding(CustomUIEventBindingType.Activating, "#DisbandBtn", EventData.of("Action", "disband"));
+        events.addEventBinding(CustomUIEventBindingType.Activating, "#LeaveBtn", EventData.of("Action", "leave"));
+        paintPartyRows(cmd, events, t, viewer);
+    }
+
+    /**
+     * The Party tab's rows (incoming invites, asks, the roster), the member count, the footer and the empty line: the
+     * build's paint and an in-place repaint's alike. The rows are cleared and appended again inside the list's own
+     * scroll group, and every {@code Visible} is set both ways.
+     */
+    private void paintPartyRows(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
+                                @Nonnull PartyScreenMessages t, @Nonnull UUID viewer) {
+        cmd.clear("#PartyList");
         PartyService svc = deps.service();
         int row = 0;
         Set<String> shown = new HashSet<>();
@@ -240,10 +305,12 @@ public class PartyInvitePage extends ToastablePage<PartyEventData> {
         // The viewer's own party roster.
         Party party = svc.partyOf(viewer);
         PartySnapshot snap = party != null ? party.snapshot() : null;
-        if (snap != null) {
+        boolean inParty = snap != null;
+        boolean viewerOwns = inParty && snap.isOwner(viewer);
+        boolean queues = viewerOwns && deps.queueHandler() != null;
+        cmd.set("#MemberCount.Visible", inParty);
+        if (inParty) {
             shown.add(snap.id());
-            boolean viewerOwns = snap.isOwner(viewer);
-            cmd.set("#MemberCount.Visible", true);
             cmd.set("#MemberCount.TextSpans", t.memberCount(snap.size(), snap.maxSize()));
             for (UUID m : snap.members()) {
                 if (row >= MAX_ROWS) {
@@ -259,36 +326,32 @@ public class PartyInvitePage extends ToastablePage<PartyEventData> {
                 }
                 row++;
             }
-
-            // Footer: Queue + Privacy + Disband (owner) or Leave (member).
-            cmd.set("#FooterRow.Visible", true);
-            if (viewerOwns && deps.queueHandler() != null) {
-                cmd.set("#QueueBtn.Visible", true);
-                ZigRichButton.text(cmd, "#QueueBtn", t.queueButton());
-                events.addEventBinding(CustomUIEventBindingType.Activating, "#QueueBtn", EventData.of("Action", "queue"));
-            }
-            if (viewerOwns) {
-                // Public/private pill: label shows the current state; clicking flips it. Privacy only decides
-                // how the party queues, so with no queue handler there is nothing for it to change.
-                if (deps.queueHandler() != null) {
-                    cmd.set("#PrivacyBtn.Visible", true);
-                    ZigRichButton.text(cmd, "#PrivacyBtn",
-                            snap.privateLobby() ? t.privacyPrivate() : t.privacyPublic());
-                    events.addEventBinding(CustomUIEventBindingType.Activating, "#PrivacyBtn",
-                            EventData.of("Action", "privacy"));
-                }
-                cmd.set("#DisbandBtn.Visible", true);
-                ZigRichButton.text(cmd, "#DisbandBtn", t.disbandButton());
-                events.addEventBinding(CustomUIEventBindingType.Activating, "#DisbandBtn", EventData.of("Action", "disband"));
-            } else {
-                cmd.set("#LeaveBtn.Visible", true);
-                ZigRichButton.text(cmd, "#LeaveBtn", t.leaveButton());
-                events.addEventBinding(CustomUIEventBindingType.Activating, "#LeaveBtn", EventData.of("Action", "leave"));
-            }
         }
 
+        // Footer: Queue + Privacy + Disband (owner) or Leave (member), each shown or hidden; the build bound them.
+        cmd.set("#FooterRow.Visible", inParty);
+        cmd.set("#QueueBtn.Visible", queues);
+        if (queues) {
+            ZigRichButton.text(cmd, "#QueueBtn", t.queueButton());
+        }
+        // Public/private pill: label shows the current state; clicking flips it. Privacy only decides how the party
+        // queues, so with no queue handler there is nothing for it to change.
+        cmd.set("#PrivacyBtn.Visible", queues);
+        if (queues) {
+            ZigRichButton.text(cmd, "#PrivacyBtn", snap.privateLobby() ? t.privacyPrivate() : t.privacyPublic());
+        }
+        cmd.set("#DisbandBtn.Visible", viewerOwns);
+        if (viewerOwns) {
+            ZigRichButton.text(cmd, "#DisbandBtn", t.disbandButton());
+        }
+        boolean member = inParty && !viewerOwns;
+        cmd.set("#LeaveBtn.Visible", member);
+        if (member) {
+            ZigRichButton.text(cmd, "#LeaveBtn", t.leaveButton());
+        }
+
+        cmd.set("#EmptyState.Visible", row == 0);
         if (row == 0) {
-            cmd.set("#EmptyState.Visible", true);
             cmd.set("#EmptyState.TextSpans", t.emptyParty());
         }
         // Read by the party listener off the world thread: one immutable set, swapped whole.
@@ -299,11 +362,21 @@ public class PartyInvitePage extends ToastablePage<PartyEventData> {
 
     private void buildInviteTab(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
                                 @Nonnull PartyScreenMessages t, @Nonnull UUID viewer) {
-        shownPartyIds = Set.of(); // the Invite tab shows no party, and the listener skips it anyway
         cmd.set(SEARCH_ROW + ".Visible", true);
+        // The search row's buttons are live elements, wired once per build; a repaint keeps the field's live text.
         ZigSearchRow.wire(cmd, events, SEARCH_ROW, searchText, SEARCH_KEY,
                 EventData.of("Action", "search"), EventData.of("Action", "clear"));
+        paintInviteRows(cmd, events, t, viewer);
+    }
 
+    /**
+     * The Invite tab's rows (the online players matching the search, each with Invite) and its empty line: the build's
+     * paint and an in-place repaint's alike, the rows cleared and appended again inside the list's own scroll group.
+     */
+    private void paintInviteRows(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
+                                 @Nonnull PartyScreenMessages t, @Nonnull UUID viewer) {
+        shownPartyIds = Set.of(); // the Invite tab shows no party, and the listener skips it anyway
+        cmd.clear("#PartyList");
         PartyService svc = deps.service();
         String q = searchText == null ? "" : searchText.trim().toLowerCase(Locale.ROOT);
         int row = 0;
@@ -335,8 +408,8 @@ public class PartyInvitePage extends ToastablePage<PartyEventData> {
                             SEARCH_KEY, SEARCH_ROW));
             row++;
         }
+        cmd.set("#EmptyState.Visible", row == 0);
         if (row == 0) {
-            cmd.set("#EmptyState.Visible", true);
             cmd.set("#EmptyState.TextSpans", t.emptyInviteList());
         }
     }
@@ -464,9 +537,10 @@ public class PartyInvitePage extends ToastablePage<PartyEventData> {
     }
 
     /**
-     * The queued reopen, on the viewer's world thread: skipped when a build since the queueing already
-     * painted the change, or when this page is no longer the one the player has open. Reopens THIS
-     * instance with the player's own ref, so the tab, the search text and the difficulty carry over.
+     * The queued repaint, on the viewer's world thread: skipped when a build or a repaint since the
+     * queueing already painted the change, or when this page is no longer the one the player has open.
+     * Repaints THIS instance with the player's own ref, in place where it can ({@link #repaintInPlace},
+     * the list keeping its scroll), so the tab, the search text and the difficulty carry over.
      */
     private void repaintNow(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store) {
         if (!repaintQueued.getAndSet(false)) {
@@ -480,7 +554,7 @@ public class PartyInvitePage extends ToastablePage<PartyEventData> {
             if (player == null || player.getPageManager().getCustomPage() != this) {
                 return;
             }
-            player.getPageManager().openCustomPage(ref, store, this);
+            refresh(ref, store);
         } catch (Throwable t) {
             if (REPAINT_FAILURE_LOGGED.compareAndSet(false, true)) {
                 SafeLog.warn("[party] an open party page failed to repaint on a party change (logged once)", t);
@@ -505,6 +579,8 @@ public class PartyInvitePage extends ToastablePage<PartyEventData> {
                                 @Nonnull PartyEventData data) {
         Player player = (Player) store.getComponent(ref, Player.getComponentType());
         if (player == null) {
+            // Nobody to answer for: still answer, so the client never waits on its click.
+            sendUpdate(new UICommandBuilder(), new UIEventBuilder(), false);
             return;
         }
         PartyService svc = deps.service();
@@ -518,11 +594,20 @@ public class PartyInvitePage extends ToastablePage<PartyEventData> {
         }
 
         switch (action) {
-            case "search" -> {
-                // The row's Search button: the carried text above is the whole change.
+            case "search", "clear", "tab" -> {
+                // A search's carried text above is the whole change; a clear empties it; a tab moves the view.
+                if ("clear".equals(action)) {
+                    this.searchText = "";
+                } else if ("tab".equals(action)) {
+                    this.activeTab = TAB_INVITE.equals(data.target) ? TAB_INVITE : TAB_PARTY;
+                }
+                if (!"tab".equals(action) || !activeTab.equals(shownTab)) {
+                    // REOPEN-OK: a search, a clear and another tab change the view; its new rows show from the top.
+                    player.getPageManager().openCustomPage(ref, store, this);
+                    return;
+                }
+                // The tab already shown: nothing moved, so the repaint below keeps the list where it is.
             }
-            case "clear" -> this.searchText = "";
-            case "tab" -> this.activeTab = TAB_INVITE.equals(data.target) ? TAB_INVITE : TAB_PARTY;
             case "invite" -> {
                 UUID target = parseUuid(data.target);
                 if (target != null) {
@@ -595,7 +680,15 @@ public class PartyInvitePage extends ToastablePage<PartyEventData> {
                 return;
             }
         }
-        player.getPageManager().openCustomPage(ref, store, this);
+        if (data.query != null && !data.query.equals(shownSearch)) {
+            // The click carried search text the list was not built with (typed, never searched): only a build filters
+            // the rows by it and shows the search row's Clear.
+            // REOPEN-OK: a search is a change of view; its rows show from the top.
+            player.getPageManager().openCustomPage(ref, store, this);
+            return;
+        }
+        // The page stays on its tab: repainted in place, the list keeping its scroll.
+        refresh(ref, store);
     }
 
     @Nullable

@@ -10,11 +10,11 @@ import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.protocol.packets.interface_.CustomPageLifetime;
 import com.hypixel.hytale.protocol.packets.interface_.Page;
 import com.hypixel.hytale.server.core.entity.entities.Player;
-import com.hypixel.hytale.server.core.entity.entities.player.pages.InteractiveCustomUIPage;
 import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
 import com.hypixel.hytale.server.core.ui.builder.UIEventBuilder;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.ziggfreed.common.ui.ZigPage;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -23,9 +23,10 @@ import com.ziggfreed.common.util.SafeLog;
  * a panel or a HUD sits on ({@code @ZigPanelFrame}), and as its third the new pieces a track's page and a menu of
  * tracks are built from ({@link KitGalleryTrack}). It is where the kit's look is checked in game, and changes
  * nothing. What it shows is {@link KitGallery}'s. Every exit of {@link #handleDataEvent} answers the client: Close
- * closes, the view buttons open the page again on another view, anything else gets an empty update.
+ * closes, the view buttons open the page again on another view (a change of view, landing at the top), anything else
+ * gets an empty update. No click repaints in place: the page changes nothing but its view.
  */
-final class KitGalleryPage extends InteractiveCustomUIPage<KitGalleryPage.Press> {
+final class KitGalleryPage extends ZigPage<KitGalleryPage.Press> {
 
     private static final String LOG = "[kit-gallery] ";
 
@@ -122,6 +123,7 @@ final class KitGalleryPage extends InteractiveCustomUIPage<KitGalleryPage.Press>
 
     /** Open the page again on {@code next}; an open that fails is answered with an empty update. */
     private void reopen(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store, @Nonnull View next) {
+        // REOPEN-OK: another view of the gallery is a change of view, opened as a page of its own at the top
         if (!open(ref, store, this.playerRef, next)) {
             this.sendUpdate(new UICommandBuilder(), new UIEventBuilder(), false);
         }

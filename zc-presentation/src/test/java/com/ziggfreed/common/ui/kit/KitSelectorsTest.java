@@ -654,9 +654,9 @@ class KitSelectorsTest {
 
     /**
      * The owner menu, walked against its own document and the band frame: two sections of tiles (with a line and an
-     * item, and with neither), a status line, an empty menu and a refused one; then the owner form from a form file
-     * with a heading, a note and a setting of every kind, a status line, its audit's count and its preview, and a
-     * refusal.
+     * item, and with neither), the same menu repainted in place after a tile acted, a status line, an empty menu and a
+     * refused one; then the owner form from a form file with a heading, a note and a setting of every kind, the same
+     * form repainted in place, a status line, its audit's count and its preview, and a refusal.
      */
     @Test
     void theOwnerMenuAndTheOwnerFormAddressOnlyIdsTheirDocumentsDeclare() throws IOException {
@@ -673,6 +673,11 @@ class KitSelectorsTest {
                 new OwnerMenu.Section("yourmod", Message.raw("Your Mod"), List.of(full))),
                 Message.raw("Reloaded"), false);
         menu.record();
+        OwnerMenuPaint.clearForRepaint(menu.cmd());
+        OwnerMenuPaint.paint(menu.cmd(), menu.events(), List.of(
+                new OwnerMenu.Section("ziggfreedcommon", Message.raw("CommonLib"), List.of(bare, full))),
+                Message.raw("Reloaded again"), false, OwnerMenuPaint.HelpButton.OFFERED);
+        menu.record();
         OwnerMenuPaint.paint(menu.cmd(), menu.events(), List.of(), null, false);
         OwnerMenuPaint.refused(menu.cmd());
         OwnerMenuPaint.status(menu.cmd(), Message.raw("That screen did not open"), true);
@@ -685,6 +690,10 @@ class KitSelectorsTest {
         List<String> rows = OwnerFormPaint.paint(form.cmd(), form.events(), plan, null);
         form.record();
         assertTrue(rows.size() == 7, "every setting of every kind is a row: " + rows);
+        // A write that moved other rows: the same form again, in place.
+        OwnerFormPaint.clearForRepaint(form.cmd());
+        OwnerFormPaint.paint(form.cmd(), form.events(), plan, null);
+        form.record();
         FormLeafPainter.paint(form.cmd(), rows.get(0), OwnerFormPaint.leaf(plan.settings().get(0), "5", true), null);
         OwnerFormPaint.status(form.cmd(), Message.raw("Saved"), false);
         OwnerFormPaint.audit(form.cmd(), 2);
@@ -799,6 +808,11 @@ class KitSelectorsTest {
             OwnerFormPaint.paintEntries(list.cmd(), list.events(), read, null);
             list.record();
             OwnerFormPaint.status(list.cmd(), Message.raw("Added"), false);
+            list.record();
+            // A row's Reset or Remove: the list again, in place.
+            OwnerFormPaint.clearForRepaint(list.cmd());
+            OwnerFormPaint.paintEntries(list.cmd(), list.events(), read, null);
+            OwnerFormPaint.status(list.cmd(), Message.raw("Removed"), false);
             list.record();
             list.assertDeclared("the owner form's entries list");
 

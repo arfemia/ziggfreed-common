@@ -15,6 +15,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
@@ -73,6 +74,20 @@ class UiDocumentSyntaxTest {
      * at {@code Common.ui (36:28)}.
      */
     private static final Set<String> VANILLA_DANGLING = Set.of("ButtonDestructiveSounds");
+
+    /** A block's own scrolling layout ({@code TopScrolling} and its kin), as its {@code LayoutMode} statement spells it. */
+    private static final Pattern SCROLLING_LAYOUT = Pattern.compile("(?<![\\w.])LayoutMode\\s*:\\s*\\w*Scrolling\\s*;");
+
+    /** The client's flag that keeps a scroll group's offset, spelt as vanilla's own documents spell it. */
+    private static final Pattern KEEPS_SCROLL = Pattern.compile("(?<![\\w.])KeepScrollPosition\\s*:\\s*true\\s*;");
+
+    /**
+     * The documents whose scroll groups are owed the flag, each with its EXACT count of scroll groups still without it.
+     * Empty since the dialogue page and the title picker, rewritten in other trees the night the gate was written,
+     * took the flag (B425). A ratchet: one more fails as new, one fewer fails until the entry is lowered, an entry at
+     * zero is removed, and nothing is ever added.
+     */
+    private static final Map<String, Integer> SCROLL_KEEP_OWED = Map.of();
 
     /** The element types the client delivers a click to: vanilla's controls. */
     private static final Set<String> CLICKABLE_TYPES = Set.of("Button", "TextButton", "ItemSlotButton", "ActionButton",
@@ -215,6 +230,77 @@ class UiDocumentSyntaxTest {
             }
             assertTrue(depth == 0, doc.getFileName() + " leaves " + depth + " brace(s) open");
         }
+    }
+
+    /**
+     * Every element whose own {@code LayoutMode} scrolls declares {@code KeepScrollPosition: true;}, the property
+     * vanilla writes on a scrolling {@code Group} ({@code Interface/DevTools/DevToolsOverlay.ui:103}) and on its item
+     * grids. The client zeroes a scroll offset whenever it unmounts the element, which it does on hide and on a fold,
+     * so a list hidden and shown again, or a section folded and opened, jumps back to its top unless the group carries
+     * the flag. It keeps nothing across a reopen or a {@code clear=true} rebuild (those build new elements); that half
+     * is the pages' in-place repaint. Only the game client parses a {@code .ui}, so a misspelt flag disconnects every
+     * player at load and nothing here would see it: copy the line, never retype it.
+     */
+    @Test
+    void everyScrollingGroupKeepsItsScrollPosition() throws IOException {
+        List<String> bad = new ArrayList<>();
+        Map<String, Integer> owedSeen = new TreeMap<>();
+        for (Path doc : documents()) {
+            String name = doc.getFileName().toString();
+            List<String> lacking = new ArrayList<>();
+            for (Map.Entry<Integer, String> block : ownBodies(stripComments(Files.readString(doc, StandardCharsets.UTF_8)))) {
+                if (SCROLLING_LAYOUT.matcher(block.getValue()).find() && !KEEPS_SCROLL.matcher(block.getValue()).find()) {
+                    lacking.add(moduleOf(rootOf(doc)) + ": " + rootOf(doc).relativize(doc) + ":" + block.getKey());
+                }
+            }
+            Integer owed = SCROLL_KEEP_OWED.get(name);
+            if (owed == null) {
+                bad.addAll(lacking);
+                continue;
+            }
+            owedSeen.put(name, lacking.size());
+            if (lacking.size() != owed) {
+                bad.add(name + ": " + lacking.size() + " scroll group(s) without the flag against the " + owed + " owed - "
+                        + (lacking.size() > owed ? "one is new: add the flag, the entry is never raised"
+                                : "lower the entry to what remains, or drop it at zero"));
+            }
+        }
+        for (String name : SCROLL_KEEP_OWED.keySet()) {
+            if (!owedSeen.containsKey(name)) {
+                bad.add(name + ": owed the flag but no longer shipped - drop the entry");
+            }
+        }
+        assertTrue(bad.isEmpty(),
+                "every element with a scrolling LayoutMode declares \"KeepScrollPosition: true;\" in its own body, after "
+                        + "its other properties (vanilla DevToolsOverlay.ui:103), or its scroll jumps to the top whenever it "
+                        + "is hidden, shown or folded. Offending (document:line of the element's brace): " + bad);
+    }
+
+    /**
+     * Every block's own statements, keyed by the line its brace opens on, with its children's bodies left out: a
+     * property belongs to the element whose braces hold it directly. Text outside every block is dropped.
+     */
+    private static List<Map.Entry<Integer, String>> ownBodies(String code) {
+        List<Map.Entry<Integer, String>> out = new ArrayList<>();
+        Deque<StringBuilder> open = new ArrayDeque<>();
+        Deque<Integer> openedOn = new ArrayDeque<>();
+        int line = 1;
+        for (char c : code.toCharArray()) {
+            if (c == '{') {
+                open.push(new StringBuilder());
+                openedOn.push(line);
+            } else if (c == '}') {
+                if (!open.isEmpty()) {
+                    out.add(Map.entry(openedOn.pop(), open.pop().toString()));
+                }
+            } else if (!open.isEmpty()) {
+                open.peek().append(c);
+            }
+            if (c == '\n') {
+                line++;
+            }
+        }
+        return out;
     }
 
     /**

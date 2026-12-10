@@ -51,11 +51,12 @@ import com.ziggfreed.common.util.SafeLog;
  * row opening its source's own page), and the one being read on the right (the kit's reading page, its rewards as
  * the library's reward chips). It paints {@link ClaimsView} and decides nothing. Claim (gold) and Claim All are the
  * action bar's rich buttons, on a Claim's page only; a press
- * hands the rewards over through {@link ClaimGrants}, a full bag keeping the rest here, and reopens the page with
- * a toast saying how it went and naming what landed. Picking a row reopens the page, so every build is a full one.
+ * hands the rewards over through {@link ClaimGrants}, a full bag keeping the rest here, and repaints the page under
+ * a toast saying how it went and naming what landed. Picking a row and a press both repaint the list and the reading
+ * page in place ({@link #repaintInPlace}), so the list keeps its scroll; the rail stays as the build painted it.
  * It sits in the shared menu frame with the Claims tab selected on the rail. Every {@code handleDataEvent} exit
- * opens a page, closes this one, or sends an empty answer, so the client is never left waiting. A reward chest's own
- * page is {@link RewardChestPage}.
+ * opens a page, closes this one, repaints it, or sends an empty answer, so the client is never left waiting. A
+ * reward chest's own page is {@link RewardChestPage}.
  */
 public final class ClaimsPage extends ToastablePage<ClaimsEventData> {
 
@@ -103,6 +104,9 @@ public final class ClaimsPage extends ToastablePage<ClaimsEventData> {
     /** The rail this build painted. */
     @Nonnull private MenuRail rail = MenuRail.EMPTY;
 
+    /** True once a build appended the page's document, so an in-place repaint names only ids it holds. */
+    private boolean built;
+
     public ClaimsPage(@Nonnull PlayerRef playerRef, @Nonnull ClaimsPageDeps deps, @Nullable String selectedId) {
         super(playerRef, CustomPageLifetime.CanDismissOrCloseThroughInteraction, ClaimsEventData.CODEC);
         this.deps = deps;
@@ -126,15 +130,32 @@ public final class ClaimsPage extends ToastablePage<ClaimsEventData> {
             @Nonnull UIEventBuilder events, @Nonnull Store<EntityStore> store) {
         ClaimsText text = deps.text();
         ZigMenu.appendThemed(cmd, PAGE_TEMPLATE, MenuFrame.RAIL, "#RightPanel");
+        built = true;
         events.addEventBinding(CustomUIEventBindingType.Activating, "#CloseButton", EventData.of("Action", "close"));
         // The action bar's buttons are live elements, bound once per build.
         DetailPainter.bindActionsOnce(events, DETAIL, ClaimsPage::actionFor, null);
         cmd.set("#ClaimsTitle.TextSpans", text.line("page.title"));
         cmd.set("#ClaimsLead.TextSpans", text.line("page.lead"));
-        // The shared menu's rail, the Claims tab selected; painted before the empty-list early return.
+        // The shared menu's rail, the Claims tab selected; painted before the list and the reading page.
         rail = ZigMenu.paint(cmd, events, store, ref, store.getComponent(ref, Player.getComponentType()),
                 MenuSlot.CLAIMS.id(), false);
+        try {
+            paintBody(cmd, events, ref, store);
+        } catch (Throwable t) {
+            // build() must not throw: a reading that fails leaves the page as far as it got.
+            SafeLog.warn("[claims] the page could not paint the row " + selected, t);
+        }
+    }
 
+    /**
+     * The list and the reading page as they stand now, the build's paint of them and an in-place repaint's alike: the
+     * list cleared and painted again into its own scroll group ({@link #LIST}, so it keeps its scroll), the reading
+     * page into its live elements, and the empty state in their place once nothing waits, each {@code Visible} set both
+     * ways. It binds only the rows it appends; the action bar is the build's, bound once.
+     */
+    private void paintBody(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
+            @Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store) {
+        ClaimsText text = deps.text();
         List<Claim> claims = ClaimsView.newestFirst(waiting());
         // What other modules list on the tab (a track's choices not made yet).
         ContributedLedger contributed = contributed(store, ref);
@@ -144,24 +165,37 @@ public final class ClaimsPage extends ToastablePage<ClaimsEventData> {
             selected = contributed.firstRow();
             page = contributed.page(selected, context(store, ref));
         }
-        if (claim == null && page == null) {
-            cmd.set(DETAIL + ".Visible", false);
-            cmd.set(EMPTY + ".Visible", true);
+        boolean empty = claim == null && page == null;
+        cmd.set(DETAIL + ".Visible", !empty);
+        cmd.set(EMPTY + ".Visible", empty);
+        if (empty) {
+            // Nothing left: the list empties inside its own scroll group, never a parent of it.
+            cmd.clear(LIST);
             EmptyStatePainter.paint(cmd, events, EMPTY, ClaimsView.empty(text), null);
             return;
         }
         if (claim != null) {
             selected = claim.id();
         }
-        try {
-            LedgerPainter.paint(cmd, events, LIST, ClaimsView.ledger(claims, text, contributed), Set.of(), selected,
-                    ROWS, RowSize.STANDARD, playerRef);
-            DetailPainter.paint(cmd, events, DETAIL, claim != null ? ClaimsView.detail(claim, text) : page,
-                    DETAIL_BINDINGS, playerRef);
-        } catch (Throwable t) {
-            // build() must not throw: a reading that fails leaves the page as far as it got.
-            SafeLog.warn("[claims] the page could not paint the row " + selected, t);
+        LedgerPainter.paint(cmd, events, LIST, ClaimsView.ledger(claims, text, contributed), Set.of(), selected,
+                ROWS, RowSize.STANDARD, playerRef);
+        DetailPainter.paint(cmd, events, DETAIL, claim != null ? ClaimsView.detail(claim, text) : page,
+                DETAIL_BINDINGS, playerRef);
+    }
+
+    /**
+     * A row picked or a Claim pressed: the list and the reading page repainted in place ({@link #paintBody}), so the
+     * list keeps its scroll. The rail stays as the build painted it. Reopens instead while no build has appended the
+     * document.
+     */
+    @Override
+    protected boolean repaintInPlace(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
+            @Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store) {
+        if (!built) {
+            return false;
         }
+        paintBody(cmd, events, ref, store);
+        return true;
     }
 
     /** What other modules list on the tab for this player; empty when it cannot be read. */
@@ -199,7 +233,7 @@ public final class ClaimsPage extends ToastablePage<ClaimsEventData> {
         }
         if ("select".equals(data.action) && data.claim != null && !data.claim.isBlank()) {
             selected = data.claim;
-            player.getPageManager().openCustomPage(ref, store, this);
+            refresh(ref, store);
             return;
         }
         if (ClaimsView.ACTION_CLAIM.equals(data.action) || ClaimsView.ACTION_CLAIM_ALL.equals(data.action)) {
@@ -208,7 +242,7 @@ public final class ClaimsPage extends ToastablePage<ClaimsEventData> {
                 return;
             }
             press(all, ref, store);
-            player.getPageManager().openCustomPage(ref, store, this);
+            refresh(ref, store);
             return;
         }
         player.getPageManager().setPage(ref, store, Page.None);
@@ -218,7 +252,7 @@ public final class ClaimsPage extends ToastablePage<ClaimsEventData> {
      * A press on a contributed row's page (a track's choices waiting) whose button in {@code slot} names a destination
      * (the track's tree): that screen opened through {@link Destinations}, so the source's own page opens with no
      * module edge. True when it took the screen; false leaves the press to the Claims (a contributed row holds none, so
-     * it hands nothing over) and the reopen.
+     * it hands nothing over) and the repaint.
      */
     private boolean openContributed(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store,
             @Nonnull Player player, @Nonnull ActionSlot slot) {
@@ -244,7 +278,7 @@ public final class ClaimsPage extends ToastablePage<ClaimsEventData> {
      * toast: a reputation moved under a page moves no World bar (R290). Unranked, as the page's own answer to the
      * click, so it always shows and a ranked notice the press raised first (a quest the collect completed, a Claim it
      * arrived with) waits to come back after it, where an equal rank would replace that notice for good. A press with
-     * nothing to take (a stale page) says nothing; the reopen shows the truth.
+     * nothing to take (a stale page) says nothing; the repaint shows the truth.
      */
     private void press(boolean all, @Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store) {
         UUID player = playerRef.getUuid();

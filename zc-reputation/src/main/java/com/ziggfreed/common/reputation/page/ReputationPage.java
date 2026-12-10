@@ -50,13 +50,14 @@ import com.ziggfreed.common.util.SafeLog;
 
 /**
  * Reputation: every reputation the player has met on the left (the kit's list), the one being read on the
- * right (its head, a road of its ranks and what lies beside it). It paints {@link ReputationView} and decides nothing. Picking a row reopens
- * the page, so every build is a full one. It sits in the shared menu frame with the Reputation tab selected on
- * the rail; what its document must declare is {@link ReputationPageLayout}'s. The road's gold Collect
- * button, shown on the row past the top rank while Beyond payouts wait, hands the press to {@link ReputationBeyond#collect} and reopens the
- * page with a toast saying how it went. Every {@code handleDataEvent} exit opens a page, closes this one, or
- * sends an empty answer (a rail click nothing opened for, an event with no player behind it), so the client is
- * never left waiting.
+ * right (its head, a road of its ranks and what lies beside it). It paints {@link ReputationView} and decides nothing. Picking a row
+ * and the Collect press answer in place ({@link #repaintInPlace}): the list is painted again into its own scroll
+ * group and the reading page beside it, in one partial update, so the list keeps where the player scrolled it. It
+ * sits in the shared menu frame with the Reputation tab selected on the rail; what its document must declare is
+ * {@link ReputationPageLayout}'s. The road's gold Collect button, shown on the row past the top rank while Beyond
+ * payouts wait, hands the press to {@link ReputationBeyond#collect} and repaints with a toast saying how it went.
+ * Every {@code handleDataEvent} exit opens a page, closes this one, repaints this one, or sends an empty answer (a
+ * rail click nothing opened for, an event with no player behind it), so the client is never left waiting.
  */
 public final class ReputationPage extends ToastablePage<ReputationEventData> {
 
@@ -103,6 +104,12 @@ public final class ReputationPage extends ToastablePage<ReputationEventData> {
     /** The rail this build painted. */
     @Nonnull private MenuRail rail = MenuRail.EMPTY;
 
+    /**
+     * Whether the last build painted the list and a reading page (not the empty state, nor a build cut short): only
+     * then does the live document show what an in-place repaint writes over.
+     */
+    private boolean readingPainted;
+
     public ReputationPage(@Nonnull PlayerRef playerRef, @Nullable String selectedId) {
         super(playerRef, CustomPageLifetime.CanDismissOrCloseThroughInteraction, ReputationEventData.CODEC);
         this.selected = selectedId;
@@ -123,6 +130,7 @@ public final class ReputationPage extends ToastablePage<ReputationEventData> {
 
     private void paint(@Nonnull Ref<EntityStore> ref, @Nonnull UICommandBuilder cmd,
             @Nonnull UIEventBuilder events, @Nonnull Store<EntityStore> store) {
+        readingPainted = false;
         ZigMenu.appendThemed(cmd, PAGE_TEMPLATE, MenuFrame.RAIL, "#RightPanel");
         events.addEventBinding(CustomUIEventBindingType.Activating, "#CloseButton", EventData.of("Action", "close"));
         cmd.set("#ReputationTitle.TextSpans", ReputationText.line("page.title"));
@@ -142,13 +150,50 @@ public final class ReputationPage extends ToastablePage<ReputationEventData> {
         }
         selected = row.id();
         try {
-            LedgerPainter.paint(cmd, events, LIST, ReputationView.ledger(rows, ladders), Set.of(), selected, ROWS,
-                    RowSize.STANDARD, playerRef);
-            paintReading(cmd, events, row, ladders.apply(row.reputation()), store, ref);
+            paintListAndReading(cmd, events, rows, row, ladders, store, ref);
+            readingPainted = true;
         } catch (Throwable t) {
             // build() must not throw: a reading that fails leaves the page as far as it got.
             SafeLog.warn("[reputation] the page could not paint " + row.id(), t);
         }
+    }
+
+    /**
+     * The list, {@code row} selected, then {@code row}'s reading page: what a build paints after the frame, and what an
+     * in-place repaint paints again. The list's painter clears {@link #LIST}, its own scroll group, and the road's clears
+     * {@link #ROAD}, its own, so each keeps its scroll; the side column's lines clear only their own hosts inside it.
+     */
+    private void paintListAndReading(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
+            @Nonnull List<ReputationView.Row> rows, @Nonnull ReputationView.Row row,
+            @Nonnull Function<ReputationDef, ReputationLadder> ladders, @Nonnull Store<EntityStore> store,
+            @Nonnull Ref<EntityStore> ref) {
+        LedgerPainter.paint(cmd, events, LIST, ReputationView.ledger(rows, ladders), Set.of(), row.id(), ROWS,
+                RowSize.STANDARD, playerRef);
+        paintReading(cmd, events, row, ladders.apply(row.reputation()), store, ref);
+    }
+
+    /**
+     * A row picked or Collect pressed, answered in place: the list painted again with the row read selected (its rows
+     * appended and bound in this same update), and that row's reading page, every leaf of which the build sets too. The
+     * rail, the title and the close button are live and stay as they are. False, painting nothing that counts, when the
+     * last build showed no reading page (the empty state, or a build cut short) or nobody is left to read: the base then
+     * reopens the page.
+     */
+    @Override
+    protected boolean repaintInPlace(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
+            @Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store) {
+        if (!readingPainted) {
+            return false;
+        }
+        Function<ReputationDef, ReputationLadder> ladders = ladders();
+        List<ReputationView.Row> rows = rows(store, ref);
+        ReputationView.Row row = ReputationView.pick(rows, selected);
+        if (row == null) {
+            return false;
+        }
+        paintListAndReading(cmd, events, rows, row, ladders, store, ref);
+        selected = row.id();
+        return true;
     }
 
     /**
@@ -193,12 +238,12 @@ public final class ReputationPage extends ToastablePage<ReputationEventData> {
         }
         if ("select".equals(data.action) && data.reputation != null && !data.reputation.isBlank()) {
             selected = data.reputation;
-            player.getPageManager().openCustomPage(ref, store, this);
+            refresh(ref, store);
             return;
         }
         if (ReputationView.ACTION_COLLECT.equals(data.action)) {
             collect(store, ref);
-            player.getPageManager().openCustomPage(ref, store, this);
+            refresh(ref, store);
             return;
         }
         player.getPageManager().setPage(ref, store, Page.None);
@@ -206,7 +251,7 @@ public final class ReputationPage extends ToastablePage<ReputationEventData> {
 
     /**
      * One Collect press on the reputation being read, told as a toast: what it paid, that the bag needs room, or
-     * that it could not pay. A press with nothing waiting (a stale page) says nothing; the reopen shows the truth.
+     * that it could not pay. A press with nothing waiting (a stale page) says nothing; the repaint shows the truth.
      */
     private void collect(@Nonnull Store<EntityStore> store, @Nonnull Ref<EntityStore> ref) {
         try {

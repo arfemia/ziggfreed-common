@@ -13,12 +13,12 @@ import com.hypixel.hytale.protocol.packets.interface_.CustomPage;
 import com.hypixel.hytale.protocol.packets.interface_.CustomPageLifetime;
 import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.entity.entities.Player;
-import com.hypixel.hytale.server.core.entity.entities.player.pages.InteractiveCustomUIPage;
 import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
 import com.hypixel.hytale.server.core.ui.builder.UIEventBuilder;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.ziggfreed.common.ui.ZigPage;
 
 /**
  * Mod-agnostic page base adding an in-page toast overlay for in-menu action feedback. The
@@ -33,17 +33,20 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
  *       it appends the shared {@code Pages/ZigToast.ui} fragment as the last root sibling and
  *       paints the current toast (or idle) on every render. No per-page markup.</li>
  *   <li>Call {@link #showToast(ToastKind, Message)} (or {@link #showToast(ToastSpec)}) in place
- *       of an off-page {@code Notify} when the feedback should float over the still-open page,
- *       then reopen the page (most handlers already do via
- *       {@code openCustomPage(ref, store, this)}) so the toast renders on the next build.</li>
+ *       of an off-page {@code Notify} when the feedback should float over the still-open page.
+ *       The toast shows by itself, so the handler answers its event as it would without one:
+ *       {@link ZigPage#refresh} when the click changed what the page shows (in place where the
+ *       page repaints in place, the scroll kept), an empty update when it changed nothing.
+ *       Never reopen a page only to show a toast.</li>
  * </ol>
  *
  * <p>Show and hide both ride a {@code sendUpdate} (the toast toggles via its {@code Anchor},
  * not {@code Visible}), so a toast appears and clears without a page reopen, preserving scroll
- * position. The surface push self-marshals to the world thread, so it is safe to invoke from
- * the auto-dismiss scheduler thread.
+ * position, and an in-place {@link ZigPage#refresh} carries the toast's current state too. The
+ * surface push self-marshals to the world thread, so it is safe to invoke from the auto-dismiss
+ * scheduler thread.
  */
-public abstract class ToastablePage<T> extends InteractiveCustomUIPage<T> {
+public abstract class ToastablePage<T> extends ZigPage<T> {
 
     // Per-player toast state lives in ToastStore (keyed by uuid) so a toast set on this instance
     // still renders after the page reopens as a fresh instance.
@@ -205,9 +208,10 @@ public abstract class ToastablePage<T> extends InteractiveCustomUIPage<T> {
     }
 
     /**
-     * Show a toast for an in-menu action result. Sets the current toast and schedules its
-     * auto-dismiss; the toast paints on the page's next {@code build()} (the handler should
-     * reopen the page after this call). Also plays the toast's SFX (its kind default or
+     * Show a toast for an in-menu action result. Sets the current toast, pushes it onto the open
+     * page at once (a {@code sendUpdate}, no reopen) and schedules its auto-dismiss; a later build
+     * paints it again, so it survives a reopen. The handler still answers its event: see the
+     * class javadoc. Also plays the toast's SFX (its kind default or
      * {@link ToastSpec#withSound override}, unless {@link ToastSpec#silent()}).
      */
     protected void showToast(@Nonnull ToastKind kind, @Nonnull Message message) {
@@ -258,6 +262,19 @@ public abstract class ToastablePage<T> extends InteractiveCustomUIPage<T> {
         }
         cmd.append("Pages/ZigToast.ui");
         toast.renderInto(cmd);
+    }
+
+    /**
+     * An in-place {@link ZigPage#refresh} carries the toast's current state (or idle), as a reopen's build would.
+     * Only while this instance is the player's live toastable page: its last build then appended the toast's
+     * markup, so every selector the paint names is in the live document.
+     */
+    @Override
+    protected final void carryInPlace(@Nonnull UICommandBuilder cmd) {
+        UUID id = playerRef.getUuid();
+        if (!dismissed && id != null && ACTIVE.get(id) == this) {
+            toast.renderInto(cmd);
+        }
     }
 
     /**

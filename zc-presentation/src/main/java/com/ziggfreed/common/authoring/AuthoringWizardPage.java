@@ -358,9 +358,19 @@ public final class AuthoringWizardPage extends ToastablePage<AuthoringWizardEven
             return WizardActions.Exit.CLOSE;
         }
 
+        /**
+         * Every exit that asks for the page again is a change of view: Back and Next turn to another step, and the search
+         * narrows every picker anew. So the page reopens, landing at its top; the session keeps every value.
+         */
         @Override
         public void rebuild() {
-            AuthoringWizardPage.this.rebuild();
+            Player player = ref.isValid() ? store.getComponent(ref, Player.getComponentType()) : null;
+            if (player == null) {
+                answer();
+                return;
+            }
+            // REOPEN-OK: Back and Next turn the step and a search narrows every picker, each a change of view
+            player.getPageManager().openCustomPage(ref, store, AuthoringWizardPage.this);
         }
 
         @Override
