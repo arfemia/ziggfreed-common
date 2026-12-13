@@ -409,8 +409,9 @@ public final class AchievementEngine {
      *   <li>the tap fires FIRST, before any criterion is touched, so a counter records the action
      *   even when nothing was listening for it;
      *   <li>the index narrows the work to criteria authored against this kind;
-     *   <li>an achievement already earned, out of circulation, or gated shut is skipped;
-     *   <li>target, qualifier, and zone must all match;
+     *   <li>an achievement out of circulation is skipped;
+     *   <li>target, qualifier, and zone must all match, before the store is asked anything;
+     *   <li>an achievement already earned, or gated shut, is skipped;
      *   <li>an outstanding criterion's own {@code While} must hold ({@link ObjectiveWhile#holds}, asked only
      *   of a criterion that writes one);
      *   <li>the registered kind decides whether the amount is added or treated as a current value.
@@ -450,10 +451,12 @@ public final class AchievementEngine {
             if (achievement == null || !achievement.available()) {
                 continue;
             }
-            if (store.status(subject, achievement.id()).isUnlocked()) {
+            // The match first: both are reads, and most criteria of a kind name another target, so the store is
+            // asked only about the few this event is for.
+            if (!criterion.matches(target, qualifier) || !criterion.matchesZone(zone)) {
                 continue;
             }
-            if (!criterion.matches(target, qualifier) || !criterion.matchesZone(zone)) {
+            if (store.status(subject, achievement.id()).isUnlocked()) {
                 continue;
             }
             if (!safeGate(() -> gates.canProgress(subject, achievement), "canProgress", achievement)) {

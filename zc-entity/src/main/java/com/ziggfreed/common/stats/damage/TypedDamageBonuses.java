@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -26,6 +25,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.damage.HitTags;
 import com.ziggfreed.common.stats.StatAliases;
 import com.ziggfreed.common.stats.StatIndexCache;
+import com.ziggfreed.common.util.LowerKeys;
 
 /**
  * Per-damage-type bonus damage an attacker deals, read from stats any gear can raise: a damage type is any
@@ -578,9 +578,10 @@ public final class TypedDamageBonuses {
         }
     }
 
+    /** The registry key of {@code typeId}: asked per type per carrier on the stat-to-effect pass, so remembered. */
     @Nonnull
     private static String key(@Nonnull String typeId) {
-        return typeId.toLowerCase(Locale.ROOT);
+        return LowerKeys.of(typeId);
     }
 
     @Nullable

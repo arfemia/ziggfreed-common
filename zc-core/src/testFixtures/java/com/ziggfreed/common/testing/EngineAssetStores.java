@@ -15,6 +15,7 @@ import com.hypixel.hytale.assetstore.AssetMap;
 import com.hypixel.hytale.assetstore.AssetStore;
 import com.hypixel.hytale.assetstore.AssetUpdateQuery;
 import com.hypixel.hytale.assetstore.map.AssetMapWithIndexes;
+import com.hypixel.hytale.assetstore.map.CaseInsensitiveHashStrategy;
 import com.hypixel.hytale.assetstore.map.DefaultAssetMap;
 import com.hypixel.hytale.assetstore.map.IndexedLookupTableAssetMap;
 import com.hypixel.hytale.assetstore.map.JsonAssetWithMap;
@@ -23,7 +24,10 @@ import com.hypixel.hytale.event.IEventBus;
 import com.hypixel.hytale.server.core.asset.type.entityeffect.config.EntityEffect;
 import com.hypixel.hytale.server.core.asset.type.item.config.Item;
 import com.hypixel.hytale.server.core.asset.type.item.config.ItemQuality;
+import com.hypixel.hytale.server.core.modules.entity.damage.DamageCause;
 import com.hypixel.hytale.server.core.modules.entitystats.asset.EntityStatType;
+
+import it.unimi.dsi.fastutil.objects.Object2IntOpenCustomHashMap;
 
 /**
  * Swaps an engine asset store in a unit JVM, the way the engine's own tests do it: a store with no
@@ -114,6 +118,32 @@ public final class EngineAssetStores {
                 new SeededMap<>(EntityEffect[]::new, ids, byIndex), "TestSeeded").build());
     }
 
+    /**
+     * Stat type {@code byIndex[i]} at index {@code i}, held as a loaded server holds it: an id resolves (any case)
+     * through the engine's own case-insensitive hash, and the store's id-to-asset view ({@code getAssetMap()},
+     * {@code getAsset(String)}) lists every one, which a roster read off the loaded files needs (zc-entity's
+     * {@code DamageTypes}). For a timing harness, whose lookups must cost what a server's do.
+     */
+    @Nonnull
+    public static Swap statTypeCatalog(@Nonnull EntityStatType... byIndex) {
+        return install(EntityStatType.class, new NoOpStore.Builder<>(EntityStatType.class,
+                new CatalogMap<>(EntityStatType[]::new, byIndex), "TestCatalog").build());
+    }
+
+    /** {@link #statTypeCatalog} for damage causes: cause {@code byIndex[i]} at index {@code i}, listed by id. */
+    @Nonnull
+    public static Swap damageCauseCatalog(@Nonnull DamageCause... byIndex) {
+        return install(DamageCause.class, new NoOpStore.Builder<>(DamageCause.class,
+                new CatalogMap<>(DamageCause[]::new, byIndex), "TestCatalog").build());
+    }
+
+    /** {@link #statTypeCatalog} for effects: effect {@code byIndex[i]} at index {@code i}, listed by id. */
+    @Nonnull
+    public static Swap effectCatalog(@Nonnull EntityEffect... byIndex) {
+        return install(EntityEffect.class, "STORE", new NoOpStore.Builder<>(EntityEffect.class,
+                new CatalogMap<>(EntityEffect[]::new, byIndex), "TestCatalog").build());
+    }
+
     @Nonnull
     private static Swap install(@Nonnull Class<?> assetClass, @Nonnull Object store) {
         return install(assetClass, "ASSET_STORE", store);
@@ -170,6 +200,51 @@ public final class EngineAssetStores {
         }
 
         /** One past the last seeded asset, the bound a stat map's {@code update()} walks to. */
+        @Override
+        public int getNextIndex() {
+            return assets.length;
+        }
+    }
+
+    /**
+     * An asset map over a fixed array, keyed the way the engine keys one: the id-to-index lookup is the engine's own
+     * case-insensitive hash ({@code IndexedLookupTableAssetMap}'s), and every asset sits in the map's id-to-asset view,
+     * so {@code getAsset(String)} and {@code getAssetMap()} answer as on a server.
+     */
+    private static final class CatalogMap<T extends JsonAssetWithMap<String, IndexedLookupTableAssetMap<String, T>>>
+            extends IndexedLookupTableAssetMap<String, T> {
+
+        private final Object2IntOpenCustomHashMap<String> indexes =
+                new Object2IntOpenCustomHashMap<>(CaseInsensitiveHashStrategy.<String>getInstance());
+        private final T[] assets;
+
+        CatalogMap(@Nonnull IntFunction<T[]> arrayProvider, @Nonnull T[] assets) {
+            super(arrayProvider);
+            this.assets = assets.clone();
+            indexes.defaultReturnValue(AssetMapWithIndexes.NOT_FOUND);
+            for (int i = 0; i < this.assets.length; i++) {
+                indexes.put(this.assets[i].getId(), i);
+                assetMap.put(this.assets[i].getId(), this.assets[i]);
+            }
+        }
+
+        @Override
+        public int getIndex(String key) {
+            return key == null ? AssetMapWithIndexes.NOT_FOUND : indexes.getInt(key);
+        }
+
+        @Override
+        public int getIndexOrDefault(String key, int def) {
+            int index = getIndex(key);
+            return index == AssetMapWithIndexes.NOT_FOUND ? def : index;
+        }
+
+        @Nullable
+        @Override
+        public T getAsset(int index) {
+            return index < 0 || index >= assets.length ? null : assets[index];
+        }
+
         @Override
         public int getNextIndex() {
             return assets.length;

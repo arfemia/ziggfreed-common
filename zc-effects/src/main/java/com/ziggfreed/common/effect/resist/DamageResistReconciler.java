@@ -23,6 +23,9 @@ import com.ziggfreed.common.effect.grid.RuntimeEffectGrid;
 import com.ziggfreed.common.effect.sync.StatEffectChannel;
 import com.ziggfreed.common.stats.damage.DamageResistances;
 import com.ziggfreed.common.stats.damage.NativeResistance;
+import com.ziggfreed.common.util.LowerKeys;
+
+import it.unimi.dsi.fastutil.ints.IntIterator;
 
 /**
  * Keeps the ENGINE's damage resistance in step with the {@code DamageResist_<Type>} stats
@@ -189,8 +192,8 @@ public final class DamageResistReconciler {
     @Nonnull
     static Map<String, Double> oursByKey(@Nonnull EffectControllerComponent ctrl) {
         Map<String, Double> out = null;
-        for (int idx : ctrl.getActiveEffects().keySet()) {
-            EntityEffect effect = EntityEffect.getAssetMap().getAsset(idx);
+        for (IntIterator it = ctrl.getActiveEffects().keySet().iterator(); it.hasNext(); ) {
+            EntityEffect effect = EntityEffect.getAssetMap().getAsset(it.nextInt());
             if (effect == null || !GRID.owns(effect.getId())) {
                 continue;
             }
@@ -212,7 +215,7 @@ public final class DamageResistReconciler {
                     if (out == null) {
                         out = new HashMap<>();
                     }
-                    out.merge(e.getKey().getId().toLowerCase(Locale.ROOT), percent, Double::sum);
+                    out.merge(LowerKeys.of(e.getKey().getId()), percent, Double::sum);
                 }
             }
         }
@@ -294,7 +297,7 @@ public final class DamageResistReconciler {
                 engine = NativeResistance.percentsByKey(accessor, ref);
                 ours = oursByKey(ctrl);
             }
-            String key = type.toLowerCase(Locale.ROOT);
+            String key = LowerKeys.of(type);
             double others = engine.getOrDefault(key, 0.0) - ours.getOrDefault(key, 0.0);
             int percent = percentFor(raw, ceiling, others * 100.0);
             if (percent > 0) {

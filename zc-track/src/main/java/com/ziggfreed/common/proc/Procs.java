@@ -227,9 +227,10 @@ public final class Procs {
                 return;
             }
             Counters.clearOn(moment, clears);
+            Asked asked = new Asked(moment);
             for (ProcConfig.Def def : procs) {
                 try {
-                    run(def, moment);
+                    run(def, moment, asked);
                 } catch (Throwable t) {
                     failed("running the proc '" + def.key() + "'", t);
                 }
@@ -559,8 +560,51 @@ public final class Procs {
         return type != null && type == ProcActions.CHAIN_TYPE;
     }
 
+    /**
+     * What every proc answering one moment asks its {@code Requires} with: the moment's context about its own target
+     * ({@link #context}) and the gate question over it, each built once, on the first proc that asks, and shared by
+     * the rest. Both are immutable and a pure function of the moment (a record) and its store's world, and a verdict is
+     * never kept by the question it was asked with ({@code CompiledGate} keeps by player epoch, and never for a question
+     * carrying a local vocabulary, which this one does), so a shared one reads exactly as one built per proc. A Hit
+     * moment is answered by every Hit proc (356 shipped by the MMO, none with a {@code Match}), so this is that many
+     * fewer of each.
+     */
+    private static final class Asked {
+
+        @Nonnull private final ProcMoment moment;
+        @Nullable private FactorContext context;
+        @Nullable private GateQuery query;
+
+        Asked(@Nonnull ProcMoment moment) {
+            this.moment = moment;
+        }
+
+        @Nonnull
+        FactorContext context() {
+            FactorContext built = context;
+            if (built == null) {
+                built = Procs.context(moment, moment.target());
+                context = built;
+            }
+            return built;
+        }
+
+        /** Does {@code live} pass for the moment's player? Null (nothing to ask) passes, as {@link #gatePasses}. */
+        boolean passes(@Nullable GateSpec live) {
+            if (live == null) {
+                return true;
+            }
+            GateQuery built = query;
+            if (built == null) {
+                built = GateQuery.builder().context(context()).local(FACTORS).build();
+                query = built;
+            }
+            return StoreGates.passes(live, built);
+        }
+    }
+
     /** One proc on one moment. */
-    private static void run(@Nonnull ProcConfig.Def def, @Nonnull ProcMoment moment) {
+    private static void run(@Nonnull ProcConfig.Def def, @Nonnull ProcMoment moment, @Nonnull Asked asked) {
         ProcAsset proc = def.asset();
         // What the moment is about, by id: the cheapest ask, before any gate or condition.
         String itemId = moment.subjectId();
@@ -575,8 +619,8 @@ public final class Procs {
         }
         ComponentAccessor<EntityStore> accessor = moment.accessor();
         Ref<EntityStore> holder = moment.holder();
-        FactorContext context = context(moment, moment.target());
-        if (!(proc.guests() && moment.trigger() == ProcTrigger.WOKE) && !gatePasses(proc.liveRequires(), context)) {
+        FactorContext context = asked.context();
+        if (!(proc.guests() && moment.trigger() == ProcTrigger.WOKE) && !asked.passes(proc.liveRequires())) {
             return;
         }
         Double minAmount = proc.minAmount();

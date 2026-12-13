@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 import org.junit.jupiter.api.Test;
@@ -86,6 +87,32 @@ class CounterMapTest {
 
         assertEquals(Map.of("Mob_Kills", 6L, "deaths", 2L), map.all(),
                 "only the key that was written changes spelling; the rest of the bag is untouched");
+    }
+
+    @Test
+    void aCopyFoldsCasingsZerosAndBlanksExactlyAsTheScanDoes() {
+        Map<String, Long> seed = new LinkedHashMap<>();
+        seed.put("Mob_Kills", 5L);
+        seed.put("mob_kills", 2L);
+        seed.put("Runs", 3L);
+        seed.put("RUNS", -3L);
+        seed.put(" ", 4L);
+        seed.put("Deaths", null);
+        seed.put(null, 9L);
+        seed.put("Zero", 0L);
+        seed.put("runs", 1L);
+        CounterMap scanned = new CounterMap();
+        scanned.mergeSums(seed);
+
+        assertEquals(Map.of("mob_kills", 7L, "runs", 1L), CounterMap.of(seed).all(),
+                "a later casing sums in and takes its spelling, a sum of zero drops the key, and blanks, nulls"
+                        + " and zeros are skipped");
+        assertEquals(scanned.all(), CounterMap.of(seed).all(), "the same bag a sum into an empty bag gives");
+
+        Map<String, Long> accented = new LinkedHashMap<>();
+        accented.put("Café", 1L);
+        accented.put("CAFÉ", 2L);
+        assertEquals(Map.of("CAFÉ", 3L), CounterMap.of(accented).all(), "a key past ASCII folds the same way");
     }
 
     @Test
