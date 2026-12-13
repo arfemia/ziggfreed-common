@@ -3,6 +3,7 @@ package com.ziggfreed.common.objectives.book.achievement;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -215,17 +216,23 @@ public final class AchievementBrowse {
         };
     }
 
-    /** The order inside a section. */
+    /**
+     * The order inside a section, for one build: Closest reads each achievement's closeness once, the first time the
+     * sort asks (PAGELAG), never again on every comparison; nothing a build reads changes while it builds.
+     */
     @Nonnull
     static Comparator<Achievement> order(@Nonnull AchievementReader reader, @Nonnull String sort) {
         return switch (sort) {
             case BrowseFilter.SORT_AZ -> Comparator.comparing(reader::flatName, String.CASE_INSENSITIVE_ORDER)
                     .thenComparing(Achievement::id);
-            case BrowseFilter.SORT_CLOSEST -> Comparator.comparingInt((Achievement a) -> reader.unlocked(a) ? 1 : 0)
-                    .thenComparing(Comparator.comparingDouble(
-                            (Achievement a) -> reader.aggregate(a).fraction()).reversed())
-                    .thenComparing(reader::flatName, String.CASE_INSENSITIVE_ORDER)
-                    .thenComparing(Achievement::id);
+            case BrowseFilter.SORT_CLOSEST -> {
+                Map<Achievement, Double> closeness = new IdentityHashMap<>();
+                yield Comparator.comparingInt((Achievement a) -> reader.unlocked(a) ? 1 : 0)
+                        .thenComparing(Comparator.comparingDouble((Achievement a) -> closeness.computeIfAbsent(a,
+                                k -> reader.aggregate(k).fraction())).reversed())
+                        .thenComparing(reader::flatName, String.CASE_INSENSITIVE_ORDER)
+                        .thenComparing(Achievement::id);
+            }
             default -> reader.defaultOrder();
         };
     }

@@ -349,7 +349,7 @@ record TrackPageRead(@Nonnull TrackDef def, @Nullable TrackTree.View tree, int l
         records.put(def.id(), record);
         int earned = tree != null ? tree.earned() : PickService.pointsEarned(def, record);
         int spent = tree != null ? tree.spent()
-                : TrackPicks.spentOn(def.id(), TrackPicks.all().values(), id -> recordOf(player, id, records));
+                : TrackPicks.spentOn(def.id(), TrackPicks.pricedIn(def.id()), id -> recordOf(player, id, records));
         List<String> takes = takesFromPool(player, def, records);
         int best = reading.best();
         List<UnlockStep> unlocks = unlocks(player, def, record, best);
@@ -405,9 +405,10 @@ record TrackPageRead(@Nonnull TrackDef def, @Nullable TrackTree.View tree, int l
             @Nonnull Map<String, TrackRecord> records) {
         List<String> out = new ArrayList<>();
         List<String> otherTracks = new ArrayList<>();
-        for (TrackPicks.PickDef pick : TrackPicks.all().values()) {
-            if (paysFrom(pick.asset(), pick.trackId(), def.id()) && !pick.trackId().equals(def.id())
-                    && !otherTracks.contains(pick.trackId())) {
+        // The pool index holds exactly the folded picks paysFrom keeps (a folded pick always names its track, so its
+        // cost track is never null), so this walks the pool's own picks, not every pick of every track.
+        for (TrackPicks.PickDef pick : TrackPicks.pricedIn(def.id())) {
+            if (!pick.trackId().equals(def.id()) && !otherTracks.contains(pick.trackId())) {
                 otherTracks.add(pick.trackId());
             }
         }

@@ -3,6 +3,7 @@ package com.ziggfreed.common.objectives.book.achievement;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -194,7 +195,13 @@ public final class AchievementOverview {
             recentRows.add(reader.datedRow(a));
         }
 
-        candidates.sort(Comparator.comparingDouble((Achievement a) -> reader.aggregate(a).fraction()).reversed()
+        // Each candidate's closeness read once, not on every comparison the sort makes (PAGELAG): nothing a build
+        // reads changes while it builds, so the order is the one the per-comparison read gave.
+        Map<Achievement, Double> closeness = new IdentityHashMap<>();
+        for (Achievement a : candidates) {
+            closeness.put(a, reader.aggregate(a).fraction());
+        }
+        candidates.sort(Comparator.comparingDouble((Achievement a) -> closeness.get(a)).reversed()
                 .thenComparing(Achievement::id));
         List<LedgerRow> nearlyRows = new ArrayList<>();
         for (Achievement a : candidates.subList(0, Math.min(Math.max(0, nearly), candidates.size()))) {

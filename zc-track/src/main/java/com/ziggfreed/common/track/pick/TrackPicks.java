@@ -156,6 +156,8 @@ public final class TrackPicks {
         @Nonnull private final String trackId;
         @Nullable private final String categoryId;
         @Nonnull private final List<GroupDef> groups;
+        /** Its cost track ({@link TrackPickAsset#costTrack}) lower-cased, read once from the file it was folded from. */
+        @Nonnull private final String costPool;
         /** The other faces of this pick's choice node on any track, set once by the fold before it is published. */
         @Nonnull private List<String> otherFaces = List.of();
         /** The locks pick generators lay on this pick, set once by the fold before it is published. */
@@ -168,6 +170,17 @@ public final class TrackPicks {
             this.trackId = trackId;
             this.categoryId = categoryId;
             this.groups = List.copyOf(groups);
+            this.costPool = TrackKey.normalize(asset.costTrack());
+        }
+
+        /**
+         * The pool its points are paid from: its cost track ({@link TrackPickAsset#costTrack}) lower-cased, the key
+         * {@link #spentOn} and {@link #pricedIn} match on. Read once at the fold (a file folded again is a new
+         * {@code PickDef}), so a pool read on every node a page shows never lower-cases it again.
+         */
+        @Nonnull
+        public String costPool() {
+            return costPool;
         }
 
         /**
@@ -284,6 +297,51 @@ public final class TrackPicks {
     public static Map<String, PickDef> all() {
         return folded().byId();
     }
+
+    /**
+     * Every pick of {@link #all} priced in {@code pool}'s points (any case): its {@code Cost.Points} above 0 and its cost
+     * track ({@link TrackPickAsset#costTrack}) naming {@code pool}, in {@link #all}'s order; empty when none. Exactly the
+     * picks {@link #spentOn} counts and the rest of {@link #all} skips, so {@code spentOn(pool, pricedIn(pool), ...)}
+     * answers what {@code spentOn(pool, all().values(), ...)} answers, reading the same records, without walking every
+     * pick of every track on each ask: a page reads a pool's spend once per node it shows, on every open (PAGELAG).
+     * Indexed once per fold, from the fold itself, so a pick, option or track fold ({@link #invalidate}) re-indexes on
+     * the next ask.
+     */
+    @Nonnull
+    public static List<PickDef> pricedIn(@Nullable String pool) {
+        Map<String, PickDef> byId = folded().byId();
+        PricedIndex local = priced;
+        if (local == null || local.of() != byId) {
+            local = new PricedIndex(byId, pricedIndex(byId.values()));
+            priced = local;
+        }
+        List<PickDef> picks = local.byPool().get(TrackKey.normalize(pool));
+        return picks == null ? List.of() : picks;
+    }
+
+    /**
+     * {@code picks} priced in a pool's points, by the pool's lower-cased track id (pure): each pick whose
+     * {@code Cost.Points} is above 0, filed under its {@link PickDef#costPool}, the very test {@link #spentOn} makes,
+     * in {@code picks}' order.
+     */
+    @Nonnull
+    public static Map<String, List<PickDef>> pricedIndex(@Nonnull Collection<PickDef> picks) {
+        Map<String, List<PickDef>> byPool = new HashMap<>();
+        for (PickDef pick : picks) {
+            if (pick.asset().costPoints() > 0) {
+                byPool.computeIfAbsent(pick.costPool(), k -> new ArrayList<>()).add(pick);
+            }
+        }
+        Map<String, List<PickDef>> frozen = new HashMap<>(byPool.size() * 2);
+        byPool.forEach((pool, list) -> frozen.put(pool, List.copyOf(list)));
+        return Collections.unmodifiableMap(frozen);
+    }
+
+    /** One fold's {@link #pricedIndex}, keyed on the fold's own {@code byId} map, so it never outlives that fold. */
+    private record PricedIndex(@Nonnull Map<String, PickDef> of, @Nonnull Map<String, List<PickDef>> byPool) {
+    }
+
+    @Nullable private static volatile PricedIndex priced;
 
     /** Does any switched-on track carry a pick? One lookup; what a reader asks before reading anything. */
     public static boolean any() {
@@ -535,7 +593,7 @@ public final class TrackPicks {
         long spent = 0L;
         for (PickDef pick : picks) {
             int cost = pick.asset().costPoints();
-            if (cost <= 0 || !pool.equals(TrackKey.normalize(pick.asset().costTrack()))) {
+            if (cost <= 0 || !pool.equals(pick.costPool())) {
                 continue;
             }
             TrackRecord record = records.apply(pick.trackId());

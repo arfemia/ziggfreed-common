@@ -495,9 +495,9 @@ public final class TrackTree {
         return gate;
     }
 
-    /** The points {@code player} has spent of {@code poolId}'s pool, on every pick priced in it. */
+    /** The points {@code player} has spent of {@code poolId}'s pool, on every pick priced in it ({@link TrackPicks#pricedIn}). */
     private static int spentOn(@Nonnull UUID player, @Nonnull String poolId, @Nonnull Map<String, TrackRecord> records) {
-        return TrackPicks.spentOn(poolId, TrackPicks.all().values(), id -> record(player, id, records));
+        return TrackPicks.spentOn(poolId, TrackPicks.pricedIn(poolId), id -> record(player, id, records));
     }
 
     @Nullable
