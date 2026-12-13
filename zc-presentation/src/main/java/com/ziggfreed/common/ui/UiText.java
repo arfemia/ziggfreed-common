@@ -94,7 +94,8 @@ public final class UiText {
      * params or children goes on {@code TooltipTextSpans}, which fills the params and keeps the
      * children; a bare translation or bare raw text goes on {@code TooltipText} exactly as
      * {@link #setText(UICommandBuilder, String, Message)} writes a {@code .Text}. A null value turns
-     * off the tooltip an earlier paint left. Nothing here flattens a translation on the server.
+     * off the tooltip an earlier paint left. Nothing sent is a translation flattened on the server:
+     * the en-US reading is taken only to measure a tooltip's length.
      *
      * <p>What the client does with the two sinks (its {@code Element} setters, read off the installed
      * client): they are ONE tooltip. Either setter replaces whatever the other held, so the last write
@@ -107,6 +108,10 @@ public final class UiText {
      * A message with nothing to show (no key, no params, blank raw text, every child the same) is
      * treated as null, so it turns the tooltip off rather than opening an empty box.
      *
+     * <p>A tooltip long enough to wrap ({@link #mayWrap}) ends with one empty line, a WORKAROUND for
+     * the client's rounding: see {@link #WRAP_GUARD_MIN_CHARS}. A bare translation that needs it goes
+     * on {@code TooltipTextSpans} so it keeps the viewer's locale.
+     *
      * @param element the element's selector with no property (e.g. {@code "#Grid[0] #Slot"})
      */
     public static void setTooltip(@Nonnull UICommandBuilder cmd, @Nonnull String element,
@@ -115,11 +120,73 @@ public final class UiText {
             cmd.setNull(element + ".TooltipText");
             return;
         }
-        if (hasParams(value) || hasChildren(value)) {
-            cmd.set(element + ".TooltipTextSpans", value);
+        String plain = flatten(value);
+        boolean guard = mayWrap(plain);
+        if (hasParams(value) || hasChildren(value) || (guard && isClientResolvable(value))) {
+            cmd.set(element + ".TooltipTextSpans",
+                    guard ? Message.join(value, Message.raw(TRAILING_LINE)) : value);
+            return;
+        }
+        if (guard) {
+            // Raw text: setText would send exactly this reading, so the line rides on the String.
+            setText(cmd, element + ".TooltipText", plain + TRAILING_LINE);
             return;
         }
         setText(cmd, element + ".TooltipText", value);
+    }
+
+    /**
+     * The shortest paragraph, in characters of the en-US reading, that gets the trailing empty line
+     * {@link #setTooltip} adds. WORKAROUND for the 0.8.1 client, which can size a wrapping tooltip's
+     * background one line shorter than the text it draws (read off the installed client with Ghidra;
+     * its NativeAOT image carries no symbol names, so the addresses are what was read and the names
+     * beside them are inferred):
+     * <ul>
+     * <li>The text tooltip layer (ctor {@code 0x140412250}) measures its padded group at the
+     * style's MaxWidth through {@code Element.ComputeScaledMinSize} ({@code 0x1403f82a0}), which
+     * takes the horizontal padding off as ONE rounded sum, {@code round((Left + Right) * s)}, and
+     * sizes the background from the line count the label's measure ({@code 0x140400a40}) finds at
+     * that width.</li>
+     * <li>{@code Element.Layout} ({@code 0x1403f9130}) then places the label between the two padded
+     * edges, each rounded on its own, and {@code Label.LayoutSelf} ({@code 0x140401280}) breaks the
+     * lines at that width with the same rule ({@code 0x140401a40} / {@code 0x140401fc0}).</li>
+     * <li>{@code s} is the in-game UI scale, the viewport's pixel height over 1080
+     * ({@code 0x140383450}). When {@code 24 * s} has a fraction between 0.5 and 0.75 (a window
+     * about 1017 px tall, a maximized 1920 by 1080 window under a 40 px taskbar, gives 22.6),
+     * {@code @DefaultTextTooltipStyle}'s padding of 24 rounds to 45 as a sum but 23 per edge, so
+     * the label is measured 1 px wider than it is drawn. A paragraph within that pixel of a break
+     * is counted one line short, and its last line is drawn under the background.</li>
+     * </ul>
+     * No padding both sides keep for every scale exists short of a zero side, which moves the text
+     * onto the frame, so the writer adds one empty line instead: it is counted when the box is
+     * sized, so a line the measure missed still falls inside. Its cost in the good case is one empty
+     * line at the bottom, and a one-line tooltip it reaches grows to the style's full width (the
+     * client widens any label of two lines or more). The number is a margin, not a proof: of the
+     * en-US tip, tooltip and hint paragraphs measured in this library and MMO Skill Tree, the
+     * shortest that wraps in a 352 px text box at FontSize 16 is 48 characters, and 44 leaves a
+     * little room under it. A shorter tooltip is written untouched and keeps its own width; one
+     * that still wraps (wide letters, a pack's own text, a translation longer than en-US) keeps the
+     * client's flaw. Two paragraphs on their knife edges at once would still drop one line.
+     */
+    static final int WRAP_GUARD_MIN_CHARS = 44;
+
+    /** The workaround's trailing empty line: the client counts a span ending in a newline as one more line. */
+    private static final String TRAILING_LINE = "\n";
+
+    /** Whether any paragraph of {@code plain} is long enough to wrap ({@link #WRAP_GUARD_MIN_CHARS}). */
+    static boolean mayWrap(@Nonnull String plain) {
+        int start = 0;
+        while (start <= plain.length()) {
+            int end = plain.indexOf('\n', start);
+            if (end < 0) {
+                end = plain.length();
+            }
+            if (end - start >= WRAP_GUARD_MIN_CHARS) {
+                return true;
+            }
+            start = end + 1;
+        }
+        return false;
     }
 
     /**

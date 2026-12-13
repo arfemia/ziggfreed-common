@@ -46,8 +46,8 @@ final class KitPaint {
 
     /**
      * An element's tooltip, through {@link UiText#setTooltip}: a message with params or parts goes on the spans
-     * sink, which fills them in the viewer's locale; a bare one on {@code TooltipText}; none clears a tooltip an
-     * earlier paint left.
+     * sink, which fills them in the viewer's locale; a bare one on {@code TooltipText}, or on the spans sink when
+     * it is long enough to take the writer's trailing line; none clears a tooltip an earlier paint left.
      */
     static void tooltip(@Nonnull UICommandBuilder cmd, @Nonnull String element, @Nullable Message tooltip) {
         UiText.setTooltip(cmd, element, tooltip);
