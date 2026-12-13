@@ -5,7 +5,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -28,6 +27,7 @@ import com.ziggfreed.common.effect.control.AggroControl;
 import com.ziggfreed.common.factor.FactorContext;
 import com.ziggfreed.common.factor.FactorFormula;
 import com.ziggfreed.common.stats.condition.Nearby;
+import com.ziggfreed.common.util.LowerKeys;
 
 /**
  * The runtime of held effects ({@link HeldEffectAsset}): on the holder pass, every effect a file names is put on,
@@ -91,10 +91,11 @@ final class HeldEffects {
             // share or a fetch.
             String effect = file.effect();
             HeldEffectAsset.Reach reach = file.reach();
-            List<Ref<EntityStore>> reached = new ArrayList<>();
-            boolean on = on(accessor, holder, file, context, now, nanos, times, reached);
+            // Only a file with a Reach fills or reads it (on() adds to it only then), so the rest share the empty one.
+            List<Ref<EntityStore>> reached = reach == null ? List.of() : new ArrayList<>();
+            boolean on = on(accessor, holder, file, reach, context, now, nanos, times, reached);
             if (effect != null) {
-                String key = effect.toLowerCase(Locale.ROOT);
+                String key = LowerKeys.of(effect);
                 spelled.putIfAbsent(key, effect);
                 wanted.merge(key, on && (reach == null || reach.self()), Boolean::logicalOr);
             }
@@ -150,19 +151,20 @@ final class HeldEffects {
     }
 
     /**
-     * Is {@code file} on for {@code holder} this pass, its Hold and Linger read? With {@code Reach}, the others it
-     * reaches this pass go into {@code reached} (its {@code Min} of them a part of the hold standing).
+     * Is {@code file} on for {@code holder} this pass, its Hold and Linger read? With {@code Reach} (the file's own,
+     * read once by the pass), the others it reaches this pass go into {@code reached} (its {@code Min} of them a part
+     * of the hold standing).
      */
     private static boolean on(@Nonnull ComponentAccessor<EntityStore> accessor, @Nonnull Ref<EntityStore> holder,
-            @Nonnull HeldEffectAsset file, @Nonnull FactorContext context, @Nonnull Instant now, long nanos,
-            @Nonnull Map<String, Times> times, @Nonnull List<Ref<EntityStore>> reached) {
-        String key = file.getId() == null ? "" : file.getId().toLowerCase(Locale.ROOT);
+            @Nonnull HeldEffectAsset file, @Nullable HeldEffectAsset.Reach reach, @Nonnull FactorContext context,
+            @Nonnull Instant now, long nanos, @Nonnull Map<String, Times> times,
+            @Nonnull List<Ref<EntityStore>> reached) {
+        String key = file.getId() == null ? "" : LowerKeys.of(file.getId());
         if (!file.isEnabled() || !Procs.gatePasses(file.liveRequires(), context)) {
             times.remove(key);
             return false;
         }
         boolean standing = holds(accessor, holder, file, now);
-        HeldEffectAsset.Reach reach = file.reach();
         // A hold that does not stand, with no linger to keep the file on, reaches no one: skip the look around.
         if (reach != null && (standing || file.linger() != null)) {
             reached.addAll(reach(accessor, context, holder, reach, now));

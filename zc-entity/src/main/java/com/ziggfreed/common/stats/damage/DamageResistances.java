@@ -16,6 +16,7 @@ import com.hypixel.hytale.server.core.modules.entitystats.EntityStatMap;
 import com.hypixel.hytale.server.core.modules.entitystats.asset.EntityStatType;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.stats.StatIndexCache;
+import com.ziggfreed.common.util.LowerKeys;
 
 /**
  * Per-damage-type resistance, read from stats any gear can raise: a resistance type is any loaded cause with
@@ -119,6 +120,13 @@ public final class DamageResistances {
     /** Sources by lower-cased type id. */
     @Nonnull
     private static final Map<String, List<Source>> SOURCES = new ConcurrentHashMap<>();
+
+    /** The most types {@link #typeStatId} remembers. */
+    private static final int STAT_ID_CAP = 1024;
+
+    /** Each type's own resistance stat id, by the type as the roster spells it ({@link #typeStatId}). */
+    @Nonnull
+    private static final ConcurrentHashMap<String, String> TYPE_STAT_IDS = new ConcurrentHashMap<>();
 
     /** Whether resistance counts for this entity right now (a world rule, say). */
     @FunctionalInterface
@@ -231,11 +239,30 @@ public final class DamageResistances {
         if (type == null) {
             return 0.0;
         }
-        double points = pointsOf(stats, PREFIX + type) + sourcePoints(stats, SOURCES.get(type.toLowerCase(Locale.ROOT)));
+        double points = pointsOf(stats, typeStatId(type)) + sourcePoints(stats, SOURCES.get(LowerKeys.of(type)));
         if (DamageTypes.bonusType(type) != null) {
             points += pointsOf(stats, EVERY_TYPE_STAT_ID) + sourcePoints(stats, SOURCES.get(EVERY_TYPE));
         }
         return points;
+    }
+
+    /**
+     * {@code PREFIX + type}, the type's own resistance stat id, remembered per type: a pure function of the type, so
+     * nothing can make a kept one wrong, and asked per type per carrier on the stat-to-effect pass. Bounded at
+     * {@link #STAT_ID_CAP} types (each a loaded cause's spelling); past it the id is built each time.
+     */
+    @Nonnull
+    private static String typeStatId(@Nonnull String type) {
+        String held = TYPE_STAT_IDS.get(type);
+        if (held != null) {
+            return held;
+        }
+        String id = PREFIX + type;
+        if (TYPE_STAT_IDS.size() < STAT_ID_CAP) {
+            String raced = TYPE_STAT_IDS.putIfAbsent(type, id);
+            return raced != null ? raced : id;
+        }
+        return id;
     }
 
     /** {@code sources}' readings off {@code stats}, each through its hold; 0 for none. */

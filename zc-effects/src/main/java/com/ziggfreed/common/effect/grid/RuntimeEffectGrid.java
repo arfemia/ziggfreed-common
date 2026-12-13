@@ -30,6 +30,8 @@ import com.ziggfreed.common.asset.AssetStoreWriter;
 import com.ziggfreed.common.effect.EffectAdds;
 import com.ziggfreed.common.util.SafeLog;
 
+import it.unimi.dsi.fastutil.ints.IntIterator;
+
 /**
  * A family of runtime-generated {@code EntityEffect} assets, one per BUCKET (a channel at a whole-number
  * value), shared by every entity sitting on that bucket: the way to carry a per-entity number through a
@@ -94,6 +96,13 @@ public final class RuntimeEffectGrid {
     @Nonnull
     private final Set<Bucket> refused = ConcurrentHashMap.newKeySet();
 
+    /** The most buckets {@link #effectId} remembers the id of; past it an id is built each time. */
+    private static final int ID_CAP = 4096;
+
+    /** Each bucket's generated effect id ({@link #effectId}). */
+    @Nonnull
+    private final Map<Bucket, String> ids = new ConcurrentHashMap<>();
+
     /**
      * @param prefix  the effect-id prefix every bucket of this family carries; distinct per family,
      *                since {@link #reconcile} sweeps every active effect under it
@@ -116,10 +125,22 @@ public final class RuntimeEffectGrid {
 
     // ==================== Ids and bucket math (pure) ====================
 
-    /** The generated effect id for {@code bucket}. */
+    /**
+     * The generated effect id for {@code bucket}: a pure function of the prefix and the bucket, remembered per bucket
+     * (each wanted bucket is asked for on every carrier's pass), up to {@link #ID_CAP} buckets a family.
+     */
     @Nonnull
     public String effectId(@Nonnull Bucket bucket) {
-        return prefix + bucket.channel() + "_" + valueToken(bucket.value());
+        String held = ids.get(bucket);
+        if (held != null) {
+            return held;
+        }
+        String id = prefix + bucket.channel() + "_" + valueToken(bucket.value());
+        if (ids.size() < ID_CAP) {
+            String raced = ids.putIfAbsent(bucket, id);
+            return raced != null ? raced : id;
+        }
+        return id;
     }
 
     /** Whether {@code effectId} is one of this family's (case ignored, as the asset map keys ids). */
@@ -197,7 +218,9 @@ public final class RuntimeEffectGrid {
             }
         }
         int owned = 0;
-        for (int idx : active.keySet()) {
+        // The primitive walk: an index past the small-integer cache boxes on every pass otherwise.
+        for (IntIterator it = active.keySet().iterator(); it.hasNext(); ) {
+            int idx = it.nextInt();
             EntityEffect effect = EntityEffect.getAssetMap().getAsset(idx);
             if (effect != null && owns(effect.getId())) {
                 owned++;

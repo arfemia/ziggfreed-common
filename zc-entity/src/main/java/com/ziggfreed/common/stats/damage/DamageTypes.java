@@ -14,6 +14,7 @@ import javax.annotation.Nullable;
 
 import com.hypixel.hytale.server.core.modules.entity.damage.DamageCause;
 import com.hypixel.hytale.server.core.modules.entitystats.asset.EntityStatType;
+import com.ziggfreed.common.util.LowerKeys;
 
 /**
  * The damage types the library's stat families cover, read off the loaded assets rather than a list in code (R858):
@@ -57,16 +58,19 @@ public final class DamageTypes {
         return resistRoster().types();
     }
 
-    /** {@code typeId} in its damage-type spelling (matched ignoring case), or null when it is no damage type. */
+    /**
+     * {@code typeId} in its damage-type spelling (matched ignoring case), or null when it is no damage type. Asked per
+     * type per carrier on the stat-to-effect pass, so the fold is the remembered one ({@link LowerKeys}).
+     */
     @Nullable
     public static String bonusType(@Nullable String typeId) {
-        return typeId == null ? null : bonusRoster().byKey().get(typeId.toLowerCase(Locale.ROOT));
+        return typeId == null ? null : bonusRoster().byKey().get(LowerKeys.of(typeId));
     }
 
     /** {@code typeId} in its resistance-type spelling (matched ignoring case), or null when it is no resistance type. */
     @Nullable
     public static String resistType(@Nullable String typeId) {
-        return typeId == null ? null : resistRoster().byKey().get(typeId.toLowerCase(Locale.ROOT));
+        return typeId == null ? null : resistRoster().byKey().get(LowerKeys.of(typeId));
     }
 
     /** Forget both rosters: a stat or cause load moved what they read. */

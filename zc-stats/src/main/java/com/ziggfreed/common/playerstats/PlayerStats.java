@@ -117,10 +117,53 @@ public final class PlayerStats {
         if (!StatsSwitch.isOn() || !usable(statId)) {
             return;
         }
-        String key = StatKeys.usableThing(thing) ? StatKeys.line(statId, thing) : StatKeys.total(statId);
         Map<String, Long> values = new LinkedHashMap<>();
-        values.put(key, value);
+        values.put(gaugeKey(statId, thing), value);
         rank(StatKind.GAUGE, uuid, name, values);
+    }
+
+    /**
+     * One gauge line of a {@link #gauges} batch: what one {@link #gauge} call would rank.
+     *
+     * @param statId the gauge stat's id
+     * @param thing  the breakdown line, or null for the grand total
+     * @param value  the number to set
+     */
+    public record Gauge(@Nonnull String statId, @Nullable String thing, long value) {
+    }
+
+    /**
+     * {@link #gauge} for several lines at once: each entry is ranked exactly as its own {@link #gauge} call would
+     * rank it, in order (a later entry for the same line wins, as a later call would), and the board is handed
+     * them in one write instead of one per line. For a consumer publishing a whole set at once (every skill's
+     * level), where a call per line copies the player's board entry once per line. An entry whose stat id the key
+     * format cannot hold is skipped and reported once, as {@link #gauge} does. Callable from any thread.
+     */
+    public static void gauges(@Nonnull UUID uuid, @Nullable String name, @Nonnull Collection<Gauge> lines) {
+        if (lines.isEmpty() || !StatsSwitch.isOn()) {
+            return;
+        }
+        Map<String, Long> values = new LinkedHashMap<>();
+        for (Gauge line : lines) {
+            if (line == null || !usable(line.statId())) {
+                continue;
+            }
+            String key = gaugeKey(line.statId(), line.thing());
+            if (!values.containsKey(key)) {
+                // The board holds one spelling of a line, so a later spelling replaces an earlier one, as a call would.
+                values.keySet().removeIf(held -> held.equalsIgnoreCase(key));
+            }
+            values.put(key, line.value());
+        }
+        if (!values.isEmpty()) {
+            rank(StatKind.GAUGE, uuid, name, values);
+        }
+    }
+
+    /** The board key a gauge sets: the named thing's line, or the grand total when no usable thing is named. */
+    @Nonnull
+    private static String gaugeKey(@Nonnull String statId, @Nullable String thing) {
+        return StatKeys.usableThing(thing) ? StatKeys.line(statId, thing) : StatKeys.total(statId);
     }
 
     /**

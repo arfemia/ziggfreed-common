@@ -175,14 +175,23 @@ public final class DamageBonusReconciler {
         }
         int ceiling = ceilingBucket(TypedDamageBonuses.ceilingPercent(stats));
         double every = TypedDamageBonuses.sumsOfType(accessor, ref, TypedDamageBonuses.EVERY_TYPE, stats).percentPoints();
-        Map<String, Double> byType = new LinkedHashMap<>();
+        // A type reading exactly 0 is left out: desired() gives it no bucket either way (its total is the every-type
+        // share alone), and a carrier reading 0 on every type, nearly every creature, builds no map at all.
+        Map<String, Double> byType = null;
         for (String type : TypedDamageBonuses.registeredTypes()) {
             if (DamageCause.getAssetMap().getAsset(type) == null) {
                 continue; // a type no loaded cause names: no body could key it
             }
-            byType.put(type, TypedDamageBonuses.sumsOfType(accessor, ref, type, stats).percentPoints());
+            double points = TypedDamageBonuses.sumsOfType(accessor, ref, type, stats).percentPoints();
+            if (points == 0.0) {
+                continue;
+            }
+            if (byType == null) {
+                byType = new LinkedHashMap<>();
+            }
+            byType.put(type, points);
         }
-        return desired(every, byType, ceiling);
+        return desired(every, byType == null ? Map.of() : byType, ceiling);
     }
 
     /** One bucket's body: its type's loaded cause (every damage type for the every-type channel). */

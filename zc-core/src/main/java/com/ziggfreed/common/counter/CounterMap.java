@@ -1,6 +1,8 @@
 package com.ziggfreed.common.counter;
 
+import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
@@ -48,8 +50,63 @@ public final class CounterMap {
     @Nonnull
     public static CounterMap of(@Nullable Map<String, Long> seed) {
         CounterMap out = new CounterMap();
-        out.mergeSums(seed);
+        if (seed != null && !seed.isEmpty() && asciiKeys(seed)) {
+            out.sumIntoEmpty(seed);
+        } else {
+            out.mergeSums(seed);
+        }
         return out;
+    }
+
+    /**
+     * {@link #mergeSums(Map)} into this bag while it is still empty, every key of {@code seed} ASCII: the same
+     * writes in the same order, each finding the spelling it replaces through a lower-cased index instead of
+     * {@link #storedKey}'s scan, which made a copy cost the square of its size (a stat board copies a player's
+     * whole bag on every write). It answers what the scan answers: a bag filled only through {@link #set} holds
+     * at most one spelling of a key, and between two ASCII keys {@code equalsIgnoreCase} is exactly equality
+     * of their {@code Locale.ROOT} lower case.
+     */
+    private void sumIntoEmpty(@Nonnull Map<String, Long> seed) {
+        Map<String, String> spelled = new HashMap<>();
+        for (Map.Entry<String, Long> entry : seed.entrySet()) {
+            String key = entry.getKey();
+            Long delta = entry.getValue();
+            if (key == null || delta == null || key.isBlank() || delta == 0L) {
+                continue;
+            }
+            String folded = key.toLowerCase(Locale.ROOT);
+            String stored = spelled.get(folded);
+            long value = (stored == null ? 0L : values.get(stored)) + delta;
+            if (value == 0L) {
+                if (stored != null) {
+                    values.remove(stored);
+                    spelled.remove(folded);
+                }
+                continue;
+            }
+            if (values == null) {
+                values = new LinkedHashMap<>();
+            } else if (stored != null && !stored.equals(key)) {
+                values.remove(stored);
+            }
+            values.put(key, value);
+            spelled.put(folded, key);
+        }
+    }
+
+    /** True when every key of {@code seed} that is not null is plain ASCII. */
+    private static boolean asciiKeys(@Nonnull Map<String, Long> seed) {
+        for (String key : seed.keySet()) {
+            if (key == null) {
+                continue;
+            }
+            for (int i = 0; i < key.length(); i++) {
+                if (key.charAt(i) >= 0x80) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
     /** This tally, or {@code 0} when the key was never touched. */
