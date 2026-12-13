@@ -2232,20 +2232,18 @@ public final class PickService {
         return cap > 0 && spent + cost > cap ? Status.SPEND_CAP : Status.DONE;
     }
 
-    /** The points {@code player} has spent of {@code costTrackId}'s pool, on every pick priced in it. */
+    /**
+     * The points {@code player} has spent of {@code costTrackId}'s pool, on every pick priced in it: the picks the
+     * fold's pool index holds for it ({@link TrackPicks#pricedIn}), never every pick of every track.
+     */
     private static int spentOn(@Nonnull UUID player, @Nonnull String costTrackId,
             @Nonnull Map<String, TrackRecord> records) {
-        return TrackPicks.spentOn(costTrackId, TrackPicks.all().values(), id -> record(player, id, records));
+        return TrackPicks.spentOn(costTrackId, TrackPicks.pricedIn(costTrackId), id -> record(player, id, records));
     }
 
-    /** Does any pick price itself in {@code trackId}'s points? */
+    /** Does any pick price itself in {@code trackId}'s points (a lower-cased track id)? One lookup in the pool index. */
     private static boolean pricedHere(@Nonnull String trackId) {
-        for (TrackPicks.PickDef pick : TrackPicks.all().values()) {
-            if (pick.asset().costPoints() > 0 && trackId.equals(TrackKey.normalize(pick.asset().costTrack()))) {
-                return true;
-            }
-        }
-        return false;
+        return !TrackPicks.pricedIn(trackId).isEmpty();
     }
 
     @Nullable

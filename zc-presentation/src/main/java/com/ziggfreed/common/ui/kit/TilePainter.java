@@ -171,10 +171,13 @@ public final class TilePainter {
             KitPaint.text(cmd, t + " #Name", tile.name());
             KitPaint.optional(cmd, t + " #Sub", tile.sub());
             KitPaint.text(cmd, t + " #Level", tile.level());
+            // The tile was appended just now, so each part still reads as ZigTrackTile.ui draws it (the bar shown;
+            // the pill, the veil and the lock hidden): only a part that differs from that is written (PAGELAG).
             Progress progress = tile.progress();
-            cmd.set(t + " #BarTrack.Visible", progress != null);
             if (progress != null) {
                 cmd.set(t + " #Bar.Value", progress.fraction());
+            } else {
+                cmd.set(t + " #BarTrack.Visible", false);
             }
             StripPainter.paintInButton(cmd, t + " #Strip", tile.strip());
             KitPaint.optional(cmd, t + " #Span", tile.span());
@@ -183,12 +186,14 @@ public final class TilePainter {
                 cmd.set(t + " #State.Style.TextColor", tile.stateTone().textHex());
             }
             Pill badge = tile.badge();
-            cmd.set(t + " #Badge.Visible", badge != null);
             if (badge != null) {
+                cmd.set(t + " #Badge.Visible", true);
                 PillPainter.paint(cmd, t + " #Badge", badge);
             }
-            cmd.set(t + " #Veil.Visible", tile.locked());
-            cmd.set(t + " #Lock.Visible", tile.locked());
+            if (tile.locked()) {
+                cmd.set(t + " #Veil.Visible", true);
+                cmd.set(t + " #Lock.Visible", true);
+            }
             Message tip = tooltip.apply(tile);
             if (tip != null) {
                 KitPaint.tooltip(cmd, t, tip);
@@ -389,22 +394,29 @@ public final class TilePainter {
             }
             KitPaint.picture(cmd, w + " #Pic", tile.picture());
             KitPaint.text(cmd, w + " #Name", tile.name());
+            // The ware was appended just now, so each part still reads as ZigWareTile.ui draws it (the price line
+            // shown; the pill, the scrim and the lock hidden): only a part that differs from that is written (PAGELAG).
             Message cost = tile.cost();
-            cmd.set(w + " #Foot.Visible", cost != null);
             if (cost != null) {
                 KitPaint.text(cmd, w + " #Cost", cost);
                 if (tile.costShort()) {
                     cmd.set(w + " #Cost.Style.TextColor", ZigTokens.TONE_DANGER_TEXT);
                 }
                 cmd.set(w + " #CostPic.Visible", KitPaint.picture(cmd, w + " #CostPic", tile.costPicture()));
+            } else {
+                cmd.set(w + " #Foot.Visible", false);
             }
             Pill badge = tile.badge();
-            cmd.set(w + " #Badge.Visible", badge != null);
             if (badge != null) {
+                cmd.set(w + " #Badge.Visible", true);
                 PillPainter.paint(cmd, w + " #Badge", badge);
             }
-            cmd.set(w + " #Scrim.Visible", tile.dimmed());
-            cmd.set(w + " #Lock.Visible", tile.locked());
+            if (tile.dimmed()) {
+                cmd.set(w + " #Scrim.Visible", true);
+            }
+            if (tile.locked()) {
+                cmd.set(w + " #Lock.Visible", true);
+            }
             if (tile.tooltip() != null) {
                 KitPaint.tooltip(cmd, w, tile.tooltip());
             }

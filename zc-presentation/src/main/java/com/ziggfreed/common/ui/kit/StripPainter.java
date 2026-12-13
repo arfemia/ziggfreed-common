@@ -69,8 +69,9 @@ public final class StripPainter {
     public static void paint(@Nonnull UICommandBuilder cmd, @Nonnull String host, @Nonnull List<StripCell> cells,
             boolean large) {
         cmd.clear(host);
-        for (StripCell cell : cells) {
-            append(cmd, host, cell, large);
+        // Cleared just now, so each cell's place is its index here: no walk of the builder per cell (PAGELAG).
+        for (int i = 0; i < cells.size(); i++) {
+            appendAt(cmd, host, i, cells.get(i), large);
         }
     }
 
@@ -80,8 +81,9 @@ public final class StripPainter {
      */
     static void paintInButton(@Nonnull UICommandBuilder cmd, @Nonnull String host, @Nonnull List<StripCell> cells) {
         cmd.clear(host);
-        for (StripCell cell : cells) {
-            append(cmd, host, cell.tooltip() == null ? cell : cell.withTooltip(null), false);
+        for (int i = 0; i < cells.size(); i++) {
+            StripCell cell = cells.get(i);
+            appendAt(cmd, host, i, cell.tooltip() == null ? cell : cell.withTooltip(null), false);
         }
     }
 
@@ -94,7 +96,13 @@ public final class StripPainter {
     @Nonnull
     public static String append(@Nonnull UICommandBuilder cmd, @Nonnull String host, @Nonnull StripCell cell,
             boolean large) {
-        int index = SegmentPainter.appendedSoFar(cmd, host);
+        return appendAt(cmd, host, SegmentPainter.appendedSoFar(cmd, host), cell, large);
+    }
+
+    /** {@link #append} at a place the caller knows ({@code host[index]}, the templates appended since its clear). */
+    @Nonnull
+    private static String appendAt(@Nonnull UICommandBuilder cmd, @Nonnull String host, int index,
+            @Nonnull StripCell cell, boolean large) {
         cmd.append(host, large ? CELL_LARGE : CELL);
         String c = KitPaint.child(host, index) + " #Cell";
         paintFresh(cmd, c, cell);
