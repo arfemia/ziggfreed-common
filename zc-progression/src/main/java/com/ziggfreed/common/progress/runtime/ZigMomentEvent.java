@@ -64,7 +64,7 @@ public final class ZigMomentEvent implements IEvent<Void> {
         return moment.qualifier();
     }
 
-    /** The magnitude: 1 for a discrete action, the batch size for a craft. */
+    /** The magnitude: 1 for a discrete action, the units made for a craft (an instant batch at once, a timed bench craft one per unit). */
     public long amount() {
         return moment.amount();
     }
