@@ -42,12 +42,7 @@ public final class CommandExecutor {
         UNKNOWN_COMMAND,
 
         /** Not handed over at all: no command manager, or the hand-over threw; one WARN named it. */
-        NOT_HANDED_OVER;
-
-        /** True when the line reached the engine, whether or not a command answers to it. */
-        public boolean handedOver() {
-            return this != NOT_HANDED_OVER;
-        }
+        NOT_HANDED_OVER
     }
 
     private CommandExecutor() {
@@ -133,6 +128,25 @@ public final class CommandExecutor {
             return manager != null && manager.resolveCommand(name) != null;
         } catch (Throwable t) {
             return false;
+        }
+    }
+
+    /**
+     * The name of the command {@code line} runs ({@link #commandName}), when a command manager is up and no command
+     * answers to it by name or alias; null when one does, or when nothing can say (no command manager yet, a unit
+     * JVM), so a line is called missing only when that is known.
+     */
+    @Nullable
+    public static String missingCommand(@Nonnull String line) {
+        String name = commandName(line);
+        if (name.isEmpty()) {
+            return null;
+        }
+        try {
+            CommandManager manager = CommandManager.get();
+            return manager != null && manager.resolveCommand(name) == null ? name : null;
+        } catch (Throwable t) {
+            return null;
         }
     }
 

@@ -8,10 +8,17 @@ import java.util.function.Consumer;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import com.ziggfreed.common.command.MissingCommandException;
+import com.ziggfreed.common.instance.reward.DeferredRewards;
+import com.ziggfreed.common.instance.reward.InstanceReward;
+import com.ziggfreed.common.loot.claim.Claim;
+import com.ziggfreed.common.loot.claim.ClaimStore;
 import com.ziggfreed.common.progress.gate.GateQuery;
 import com.ziggfreed.common.progress.gate.GateRuntime;
 import com.ziggfreed.common.progress.gate.StoreGates;
 import com.ziggfreed.common.subject.Subject;
+import com.ziggfreed.common.util.CommandExecutor;
+import com.ziggfreed.common.util.SafeLog;
 
 /**
  * Pays out a list of rewards without ever throwing, and without letting one bad reward cost the
@@ -19,15 +26,40 @@ import com.ziggfreed.common.subject.Subject;
  *
  * <p>The rule is per-reward isolation with a fallback. Each reward is attempted on its own; if its
  * handler throws, the engine asks that handler for a replayable console command and hands it to the
- * consumer's retry queue for next connect. Only a reward that can be neither granted NOR queued
- * counts as lost, and the caller sees exactly which of the three happened in the returned
- * {@link GrantOutcome}.
+ * consumer's retry queue for next connect. A reward that could not be queued (no queue, or the queue
+ * failed) counts as lost, with one exception: a reward whose failure is that this server does not have
+ * its line's command ({@link MissingCommandException}) is kept for its player as a Claim they collect
+ * ({@link #KEPT_PREFIX}, M428), tried again at each press until it lands. That Claim is bounded (one row
+ * per distinct line, at most {@link #KEPT_MAX_ROWS}), and a reward it has no room for is lost as any
+ * other. The caller sees exactly which happened in the returned {@link GrantOutcome}.
  *
  * <p>That distinction matters more than it looks. Without it, a payout loop aborts at the first
  * failure and every reward after it silently disappears - the player finishes whatever earned the
  * payout and gets part of it, with nothing anywhere saying so.
+ *
+ * <p>A queued reward is reported on {@code warn}, as is a lost one. A reward that waits because its
+ * command is missing is noted at INFO, since the console executor's own WARN already names the missing
+ * command for that attempt.
  */
 public final class RewardGrants {
+
+    /**
+     * What starts the id of the Claim a reward is kept in when its command is missing on this server and
+     * it could not be queued ({@code kept:<source>}): one Claim per payout source and player, a second
+     * reward kept from the same source joining it ({@link ClaimStore#awardOrTopUp}). Saved data: never
+     * respelled.
+     */
+    public static final String KEPT_PREFIX = "kept:";
+
+    /**
+     * The most rows one {@code kept:<source>} Claim holds. A per-kill or per-gather row naming a missing
+     * command would otherwise grow it, and rewrite the Claims file, at every roll; a row already held, or
+     * one past this many, is kept nowhere and reported lost.
+     */
+    public static final int KEPT_MAX_ROWS = 32;
+
+    /** The name a kept reward's line is resolved for, filled with the claimer's own at the press. */
+    private static final String CLAIMANT = "{player}";
 
     /**
      * The parameter naming what paid a reward out. Every kind reads the same one - it is what a
@@ -45,8 +77,9 @@ public final class RewardGrants {
     public static final String P_QUEUE_IF_OFFLINE = "queueifoffline";
 
     /**
-     * What became of a payout pass. {@code granted} reached the player now, {@code queued} will on
-     * their next connect, {@code failed} did not and will not.
+     * What became of a payout pass. {@code granted} reached the player now, {@code queued} will later
+     * (on their next connect through the retry queue, or, its command missing on this server, as a Claim
+     * they collect, {@link #KEPT_PREFIX}), {@code failed} did not and will not.
      *
      * <p>{@code receipt} is what the {@code granted} rewards ACTUALLY handed over, one spec per
      * thing, as each handler reported it through
@@ -55,14 +88,25 @@ public final class RewardGrants {
      * A toast raised after the payout lists this rather than the authored list, so a rolled table
      * reads as the items it produced and an empty roll adds no row. A queued or failed reward is not
      * in it, because it was not handed over now.
+     *
+     * <p>{@code unpaid} is each reward counted in {@code failed}, the very spec the pass was handed, in
+     * order: what a caller able to ask for it again (a track level's {@code Auto} rewards, re-read from
+     * their file at the next pass) remembers as still owed, so the rewards beside it are not paid twice.
      */
-    public record GrantOutcome(int granted, int queued, int failed, @Nonnull List<RewardSpec> receipt) {
+    public record GrantOutcome(int granted, int queued, int failed, @Nonnull List<RewardSpec> receipt,
+                               @Nonnull List<RewardSpec> unpaid) {
 
         /** Nothing to pay out. */
         public static final GrantOutcome EMPTY = new GrantOutcome(0, 0, 0);
 
         public GrantOutcome {
             receipt = List.copyOf(receipt);
+            unpaid = List.copyOf(unpaid);
+        }
+
+        /** The counts and the receipt, naming no unpaid reward. */
+        public GrantOutcome(int granted, int queued, int failed, @Nonnull List<RewardSpec> receipt) {
+            this(granted, queued, failed, receipt, List.of());
         }
 
         /** The three counts with nothing reported handed over, for an outcome that carries no receipt. */
@@ -107,7 +151,8 @@ public final class RewardGrants {
      *                   {@code "<what paid out>:<its id>"}
      * @param kinds      the vocabulary each spec's kind is looked up in
      * @param retryQueue persists a replayable console command for a failed reward; null means there
-     *                   is nowhere to queue, so a failure is simply reported
+     *                   is nowhere to queue, so a failure is reported and lost, unless its command is
+     *                   missing on this server, when it waits as a bounded Claim ({@link #KEPT_PREFIX})
      * @param warn       where failure reports go
      */
     @Nonnull
@@ -140,6 +185,7 @@ public final class RewardGrants {
         int queued = 0;
         int failed = 0;
         List<RewardSpec> receipt = new ArrayList<>(rewards.size());
+        List<RewardSpec> unpaid = new ArrayList<>(0);
         GateQuery query = GateQuery.of(subject);
         for (RewardSpec spec : rewards) {
             // A row's own Requires: a player it refuses is paid nothing for it, which is neither a grant
@@ -150,6 +196,7 @@ public final class RewardGrants {
             RewardHandler handler = kinds.handler(spec.kind());
             if (handler == null) {
                 failed++;
+                unpaid.add(spec);
                 warn.accept("[grant] " + sourceId + ": no handler registered for reward kind '"
                         + spec.kind() + "' - nothing was paid out for it");
                 continue;
@@ -164,15 +211,20 @@ public final class RewardGrants {
                 receipt.addAll(handedOver);
             } catch (Throwable t) {
                 kinds.recordFailure(spec.kind(), t.getMessage());
-                if (queueRetry(spec, subject, sourceId, handler, retryQueue, warn)) {
+                // Only a command this server does not have is worth keeping as a Claim: it may yet be
+                // installed. Any other failure is queued or lost exactly as before.
+                String missing = MissingCommandException.of(t);
+                if (queueRetry(spec, subject, sourceId, handler, retryQueue, missing != null, warn)
+                        || (missing != null && keepAsClaim(spec, subject, sourceId, kinds, missing))) {
                     queued++;
                     continue;
                 }
                 failed++;
+                unpaid.add(spec);
                 warn.accept("[grant] " + sourceId + ": reward lost (" + spec.kind() + "): " + t.getMessage());
             }
         }
-        return new GrantOutcome(granted, queued, failed, receipt);
+        return new GrantOutcome(granted, queued, failed, receipt, unpaid);
     }
 
     /**
@@ -316,12 +368,14 @@ public final class RewardGrants {
     /**
      * Try to turn a failed reward into a queued retry. False when the handler offers no replayable
      * form, there is nowhere to queue it, or the queue itself failed - all three mean the reward is
-     * lost, and all three are reported.
+     * lost, and all three are reported, unless its command is missing ({@code commandMissing}), when it
+     * then tries {@link #keepAsClaim}. A queued reward is reported on {@code warn}, or at INFO when its
+     * command is missing, since the console executor's WARN already named that command for this attempt.
      */
     private static boolean queueRetry(@Nonnull RewardSpec spec, @Nonnull Subject subject,
                                       @Nonnull String sourceId, @Nonnull RewardHandler handler,
                                       @Nullable BiConsumer<Subject, String> retryQueue,
-                                      @Nonnull Consumer<String> warn) {
+                                      boolean commandMissing, @Nonnull Consumer<String> warn) {
         if (retryQueue == null) {
             return false;
         }
@@ -338,11 +392,61 @@ public final class RewardGrants {
         }
         try {
             retryQueue.accept(subject, command);
-            warn.accept("[grant] " + sourceId + ": reward '" + spec.kind()
-                    + "' failed and was queued for next connect: " + command);
+            String queued = "[grant] " + sourceId + ": reward '" + spec.kind()
+                    + "' failed and was queued for next connect: " + command;
+            if (commandMissing) {
+                SafeLog.info(queued);
+            } else {
+                warn.accept(queued);
+            }
             return true;
         } catch (Throwable t) {
             warn.accept("[grant] " + sourceId + ": retry queue also failed: " + t.getMessage());
+            return false;
+        }
+    }
+
+    /**
+     * Keep a reward whose command this server does not have ({@code missing}), and which could not be
+     * queued, for its player as a Claim they collect ({@code kept:<source>}, {@link #KEPT_PREFIX}): the
+     * reward deferred as every Claim defers one ({@link DeferredRewards#fromSpecs}, its kind's replayable
+     * line with the spec kept for the press to pay through), so the Claims press tries it again and puts it
+     * back while it still does not land. What a server with no retry queue (one running the library alone)
+     * does instead of losing it.
+     *
+     * <p>False, with nothing written, when the kind has no replayable form, its line names another command
+     * than the missing one, the player's {@code kept:<source>} Claim already holds that very row or
+     * {@link #KEPT_MAX_ROWS} rows, or the Claim could not be written; the reward is then lost, and the caller
+     * reports it. So a per-kill row naming a missing command keeps one row and rewrites the Claims file once,
+     * not at every kill. Never throws.
+     */
+    private static boolean keepAsClaim(@Nonnull RewardSpec spec, @Nonnull Subject subject,
+                                       @Nonnull String sourceId, @Nonnull RewardKindRegistry kinds,
+                                       @Nonnull String missing) {
+        try {
+            List<InstanceReward> rows = DeferredRewards.fromSpecs(List.of(spec), kinds,
+                    Subject.of(subject.id(), CLAIMANT), sourceId, null);
+            if (rows.isEmpty() || !missing.equalsIgnoreCase(CommandExecutor.commandName(rows.get(0).id()))) {
+                return false;
+            }
+            String id = KEPT_PREFIX + sourceId;
+            for (Claim held : ClaimStore.shared().list(subject.id())) {
+                if (held.is(id) && (held.rewards().size() >= KEPT_MAX_ROWS
+                        || held.rewards().containsAll(rows))) {
+                    return false;
+                }
+            }
+            long now = System.currentTimeMillis();
+            Claim claim = new Claim(id, sourceId, null, List.of(), null, rows, now);
+            if (!ClaimStore.shared().awardOrTopUp(subject.id(), claim, null, claim.id(), now)) {
+                return false;
+            }
+            SafeLog.info("[grant] " + sourceId + ": reward '" + spec.kind() + "' did not land (no command '"
+                    + missing + "' on this server), so it waits as a Claim for the player to collect");
+            return true;
+        } catch (Throwable t) {
+            SafeLog.fine("[grant] " + sourceId + ": reward '" + spec.kind() + "' could not wait as a Claim: "
+                    + t.getMessage());
             return false;
         }
     }

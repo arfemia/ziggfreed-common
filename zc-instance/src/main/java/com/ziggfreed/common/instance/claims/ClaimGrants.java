@@ -28,8 +28,11 @@ import com.ziggfreed.common.util.SafeLog;
 /**
  * A Claim press, lifted from Kweebec Nightmare's {@code claimPending}: take the Claim out of the store, hand its
  * rewards over through {@link InstanceRewardGranter#grantAllLanded} with the bag guard (an item goes only when all of
- * it fits), and put back what did not fit, so a full bag keeps the rest waiting. A reward the sink could not pay
- * (a currency on a server with none) is not put back, as Kweebec's never was; it is logged. What a press handed
+ * it fits), and put back what did not fit, so a full bag keeps the rest waiting. A reward a reward kind deferred
+ * that did not land because this server has no command its line names ({@code GrantOutcome#unpaid}) is put back
+ * the same way, still owed, tried again at the next press. Any other reward that could not be paid (a currency on a
+ * server with none, a line that failed for another reason) is not put back, as Kweebec's never was; it is logged.
+ * What a press handed
  * over is announced, Claim by Claim, as a {@link ClaimCollectedEvent} once the rest is back in the store, and
  * listed on the press's {@link Result} with what each reward landed as ({@link Collected}), which the page's
  * toast names. A press may offer only part of a Claim (a reward chest's one line, {@link #claimReward}): the rest of
@@ -268,12 +271,22 @@ public final class ClaimGrants {
             SafeLog.warn("[claims] the Claim '" + claim.id() + "' could not be handed over, so it waits", t);
             return new Result(1, 0, 0, claim.rewards().size(), 0);
         }
-        List<InstanceReward> kept = back.apply(outcome.pending());
+        // What did not fit and what did not land, in the order the Claim held them.
+        List<InstanceReward> left = new ArrayList<>(outcome.pending());
+        left.addAll(outcome.unpaid());
+        BitSet every = new BitSet();
+        every.set(0, claim.rewards().size());
+        List<InstanceReward> kept = back.apply(inPlace(claim.rewards(), every, left));
         if (!kept.isEmpty()) {
             claims.putBack(player, claim.withRewards(kept));
         }
-        if (outcome.failed() > 0) {
-            SafeLog.warn("[claims] " + outcome.failed() + " reward(s) of the Claim '" + claim.id()
+        if (!outcome.unpaid().isEmpty()) {
+            SafeLog.info("[claims] " + outcome.unpaid().size() + " reward(s) of the Claim '" + claim.id()
+                    + "' did not land on this server, so they wait in it for the next press");
+        }
+        int dropped = outcome.failed() - outcome.unpaid().size();
+        if (dropped > 0) {
+            SafeLog.warn("[claims] " + dropped + " reward(s) of the Claim '" + claim.id()
                     + "' could not be paid on this server and were dropped");
         }
         List<InstanceReward> delivered = new ArrayList<>(landed.size());

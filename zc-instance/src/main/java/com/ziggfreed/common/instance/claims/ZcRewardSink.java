@@ -23,7 +23,8 @@ import com.ziggfreed.common.util.SafeLog;
  * replayable line), so it goes through zc-core's {@code CommandRunner}, which also fixes a {@code give} line's
  * count; the granter has already filled {@code {amount}}. A reward kind's row reaches here when its kind could not
  * pay it at the press, when it is an item kind, or when a site rewrote its line after deferral
- * ({@code InstanceRewardGranter}).
+ * ({@code InstanceRewardGranter}). A line naming a command this server lacks answers false, so a row a reward
+ * kind deferred waits in its Claim.
  */
 public final class ZcRewardSink implements InstanceRewardGranter.Sink {
 
@@ -46,7 +47,10 @@ public final class ZcRewardSink implements InstanceRewardGranter.Sink {
             // No claimer to fill in, and a line carrying a raw {player} would run as garbage.
             return false;
         }
-        return CommandRunner.run(command, Map.of("player", player.getUsername()),
-                failure -> SafeLog.warn("[claims] " + failure));
+        // A line whose command this server does not have already has the console executor's WARN naming it,
+        // so its reason is a FINE line here; every other line that did not run warns as it always did.
+        return CommandRunner.runOnConsole(command, Map.of("player", player.getUsername()),
+                failure -> SafeLog.warn("[claims] " + failure),
+                failure -> SafeLog.fine("[claims] " + failure)) == CommandRunner.Sent.RAN;
     }
 }

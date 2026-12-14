@@ -1,12 +1,15 @@
 package com.ziggfreed.common.track;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
@@ -52,11 +55,13 @@ import com.ziggfreed.common.util.SafeLog;
  * levels a pass: a bigger jump pays the rest on the next change or login.
  *
  * <p><b>A pass is two steps</b>, so a failure never loses or doubles a Claim: {@link #plan} works out the marks
- * and the levels they stand for, the caller saves the marks, and only then {@link #pay} grants and writes. A level
- * whose Auto grant does not land (no live player, a kind that failed) or whose Claim cannot be written puts its row's
- * mark back to the last level that row did pay (or where it stood before the pass) and leaves the rest of that row for
- * the next pass; the caller saves that record again. An Auto grant asked again lands nothing twice for a kind that
- * keeps what it gave (a title already held is a successful no-op).
+ * and the levels they stand for, the caller saves the marks, and only then {@link #pay} grants and writes. An Auto
+ * reward that does not land because this server has no command its line names waits as a Claim of its own where its
+ * kind can replay it ({@code RewardGrants}), and its level settles. A level whose Auto grant still does not land (no
+ * live player, a kind that failed any other way) or whose Claim cannot be written remembers which of its Auto rewards
+ * landed ({@link #LANDED_PREFIX}), puts its row's mark back to the last level that row did pay (or where it stood
+ * before the pass) and leaves the rest of that row for the next pass, which grants that level only what is still
+ * owed; the caller saves that record again.
  */
 final class TrackUnlocks {
 
@@ -86,9 +91,18 @@ final class TrackUnlocks {
 
     /**
      * One level a pass owes: the row, by its key, the level, what its Claim pays (empty for none) and what lands on
-     * the spot ({@code Auto}, empty for none).
+     * the spot ({@code Auto}, empty for none; only those an earlier pass did not land, {@link #stillOwed}).
      */
-    record Owed(@Nonnull String row, int level, @Nonnull List<InstanceReward> rewards, @Nonnull List<RewardSpec> auto) {
+    record Owed(@Nonnull String row, int level, @Nonnull List<InstanceReward> rewards, @Nonnull List<AutoReward> auto) {
+    }
+
+    /**
+     * One {@code Auto} reward a level grants: {@code spec} as it is granted (filled, {@link #filled}), and {@code hash},
+     * what it is remembered by once it landed ({@link #fingerprint}): the reward as the file writes it, before any
+     * token is filled, with the paying track's id, so a name read differently while the level waits (the track's
+     * {@code {TrackName}}) never reads as another reward and pays a landed one again.
+     */
+    record AutoReward(@Nonnull RewardSpec spec, @Nonnull String hash) {
     }
 
     /**
@@ -107,12 +121,14 @@ final class TrackUnlocks {
     /**
      * Work out every Claim {@code record}'s rows owe {@code player} up to {@code best}, writing nothing: each row's
      * reward entries asked of the player through {@code query} (null asks nothing), deferred once per row. The
-     * plan's record carries every mark the pass moves; the caller saves it, then hands the plan to {@link #pay}.
+     * plan's record carries every mark the pass moves; the caller saves it, then hands the plan to {@link #pay}. It
+     * also forgets what a waiting level remembered once that level stands settled by some other way
+     * ({@link #forgetSettled}).
      */
     @Nonnull
     static Plan plan(@Nonnull UUID player, @Nullable GateQuery query, @Nonnull TrackDef def,
             @Nonnull TrackRecord record, int best) {
-        TrackRecord out = record;
+        TrackRecord out = forgetSettled(record);
         List<Owed> owed = new ArrayList<>();
         Map<String, Integer> before = new HashMap<>();
         String source = SOURCE_PREFIX + def.id();
@@ -127,7 +143,7 @@ final class TrackUnlocks {
                 continue;
             }
             List<InstanceReward> rewards;
-            List<RewardSpec> auto;
+            List<AutoReward> auto;
             try {
                 String trackId = def.asset().getId();
                 rewards = rewardsFor(unlock, trackId, player, query, source);
@@ -149,9 +165,13 @@ final class TrackUnlocks {
                     if (owed.size() >= MAX_CLAIMS_PER_PASS) {
                         break;
                     }
-                    owed.add(new Owed(row, level, rewards, auto));
+                    // Only the Auto rewards an earlier pass did not land: one that did is never granted again.
+                    owed.add(new Owed(row, level, rewards, stillOwed(out, row, level, auto)));
+                } else {
+                    // A level whose row paid nothing here (its rewards gated out) is settled all the same, and
+                    // keeps nothing of an earlier pass.
+                    out = forgetLanded(out, row, level);
                 }
-                // A level whose row paid nothing here (its rewards gated out) is settled all the same.
                 paidTo = level;
                 level = unlock.nextLevelAfter(level);
             }
@@ -215,10 +235,14 @@ final class TrackUnlocks {
     /**
      * Grant and write what {@code plan} owes, once its record is saved: each level's {@code Auto} rewards granted to
      * {@code subject} on the spot, then its Claim written. A Claim the player still holds by its id is not written
-     * again and counts as paid. A level whose Auto rewards do not all land (no {@code subject}, a kind that failed) or
-     * whose Claim cannot be written puts its row's mark back to the last level that row paid in this pass (or where it
-     * stood before), and the row's later levels wait for the next pass, so the caller saves the answered record again
-     * whenever it differs from the plan's.
+     * again and counts as paid. An Auto reward that does not land because this server has no command its line names
+     * waits as a Claim of its own where its kind can replay it ({@code RewardGrants}), so its level settles and the row
+     * goes on. A level whose Auto rewards still do not all land (no {@code subject}, a kind that failed any other way,
+     * a kept Claim with no room for it) or whose Claim cannot be written
+     * remembers which of its Auto rewards did land ({@link #LANDED_PREFIX}), puts its row's mark back to the last level
+     * that row paid in this pass (or where it stood before), and the row's later levels wait for the next pass, which
+     * grants that level only the Auto rewards still owed; the caller saves the answered record again whenever it
+     * differs from the plan's.
      *
      * @param subject the live player the Auto rewards land on, or null when there is none (a level carrying any waits)
      */
@@ -234,40 +258,191 @@ final class TrackUnlocks {
             if (failed.contains(claim.row())) {
                 continue;
             }
+            List<AutoReward> landed = List.of();
             try {
-                grantAuto(subject, claim, source + ":" + claim.row() + ":" + claim.level());
+                RewardGrants.GrantOutcome auto = grantAuto(subject, claim,
+                        source + ":" + claim.row() + ":" + claim.level());
+                landed = landedOf(claim.auto(), auto);
+                if (!auto.complete()) {
+                    throw new IllegalStateException(auto.failed() + " of the rewards that land at once did not land");
+                }
                 if (!claim.rewards().isEmpty() && award(player, def, claim, source, nowMs)) {
                     written++;
                 }
                 lastPaid.put(claim.row(), claim.level());
+                out = forgetLanded(out, claim.row(), claim.level());
             } catch (Throwable t) {
                 failed.add(claim.row());
+                out = rememberLanded(out, claim.row(), claim.level(), landed);
                 Integer back = lastPaid.get(claim.row());
                 out = out.withPaidAt(claim.row(), back != null ? back : plan.before().getOrDefault(claim.row(), 0));
-                SafeLog.warn("[track] the level " + claim.level() + " Claim of '" + def.id() + "' for " + player
-                        + " could not be written, so it waits for the next pass: " + t.getMessage());
+                SafeLog.warn("[track] the level " + claim.level() + " rewards of '" + def.id() + "' for " + player
+                        + " could not all be paid, so the level waits for the next pass: " + t.getMessage());
             }
         }
         return new Parked(out, written);
     }
 
     /**
-     * Grant one level's {@code Auto} rewards to {@code subject} now; nothing for a level carrying none. Throws when one
-     * did not land (no live subject, a kind that failed and was not parked), which {@link #pay} answers by putting the
-     * row's mark back.
+     * Grant one level's {@code Auto} rewards still owed to {@code subject} now, answering what became of them; nothing
+     * for a level owing none. Throws, granting nothing, when there is no live subject, which {@link #pay} answers by
+     * putting the row's mark back. The payout's own reports are WARNs, as they always were.
      */
-    private static void grantAuto(@Nullable Subject subject, @Nonnull Owed owed, @Nonnull String source) {
+    @Nonnull
+    private static RewardGrants.GrantOutcome grantAuto(@Nullable Subject subject, @Nonnull Owed owed,
+            @Nonnull String source) {
         if (owed.auto().isEmpty()) {
-            return;
+            return RewardGrants.GrantOutcome.EMPTY;
         }
         if (subject == null) {
             throw new IllegalStateException("no live player for the rewards that land at once");
         }
-        RewardGrants.GrantOutcome outcome = RewardGrants.grantAll(owed.auto(), subject, source, RewardKinds.shared(),
-                null, message -> SafeLog.warn("[track] " + message));
-        if (!outcome.complete()) {
-            throw new IllegalStateException(outcome.failed() + " of the rewards that land at once did not land");
+        List<RewardSpec> specs = new ArrayList<>(owed.auto().size());
+        for (AutoReward auto : owed.auto()) {
+            specs.add(auto.spec());
         }
+        return RewardGrants.grantAll(specs, subject, source, RewardKinds.shared(), null,
+                message -> SafeLog.warn("[track] " + message));
+    }
+
+    // ==================== which Auto rewards of a waiting level landed ====================
+
+    /**
+     * What a level's Auto rewards that landed are remembered under while the level waits, in the same paid map as the
+     * marks (as {@link #PRESTIGE_ROW} is): {@code @landed:<row key>:<level>:<reward>}, the count of that reward landed
+     * as its value, so a pass grants a waiting level only the Auto rewards still owed and nothing twice. No row's key
+     * can take it (a row's key holds no {@code @} or {@code :}), and every part is lower-case, as the record's keys are
+     * kept ({@code TrackKey.normalize}). A level that settles forgets its own, and a plan forgets one whose row's mark
+     * already stands at or past its level ({@link #forgetSettled}). Saved data: never respelled.
+     */
+    static final String LANDED_PREFIX = "@landed:";
+
+    /** The key one Auto reward of {@code row}'s {@code level}, known by {@code hash}, is remembered under once it landed. */
+    @Nonnull
+    static String landedKey(@Nonnull String row, int level, @Nonnull String hash) {
+        return LANDED_PREFIX + row + ':' + level + ':' + hash;
+    }
+
+    /**
+     * {@code spec} (an {@code Auto} reward as the file writes it, no token filled) of the track {@code trackId} as one
+     * lower-case hex word: a 64-bit FNV-1a hash of its kind, its leaves (names case-folded, sorted) and the track's id
+     * (case-folded), the same in every run for the same reward as the file writes it, whatever the track is called.
+     */
+    @Nonnull
+    static String fingerprint(@Nonnull RewardSpec spec, @Nonnull String trackId) {
+        StringBuilder text = new StringBuilder(spec.kind().trim().toLowerCase(Locale.ROOT));
+        Map<String, String> leaves = new TreeMap<>();
+        for (Map.Entry<String, String> leaf : spec.params().entrySet()) {
+            if (leaf.getKey() != null && leaf.getValue() != null) {
+                leaves.put(leaf.getKey().trim().toLowerCase(Locale.ROOT), leaf.getValue());
+            }
+        }
+        for (Map.Entry<String, String> leaf : leaves.entrySet()) {
+            text.append('\n').append(leaf.getKey()).append('=').append(leaf.getValue());
+        }
+        text.append("\n@track=").append(trackId.trim().toLowerCase(Locale.ROOT));
+        long hash = 0xcbf29ce484222325L;
+        for (int i = 0; i < text.length(); i++) {
+            hash ^= text.charAt(i);
+            hash *= 0x100000001b3L;
+        }
+        return Long.toHexString(hash);
+    }
+
+    /**
+     * The rewards of {@code auto} (one level of {@code row}'s Auto rewards) that {@code record} does not remember as
+     * landed, in order: a reward written twice is owed as many times as it is written less the times it landed.
+     * {@code auto} itself when none landed.
+     */
+    @Nonnull
+    static List<AutoReward> stillOwed(@Nonnull TrackRecord record, @Nonnull String row, int level,
+            @Nonnull List<AutoReward> auto) {
+        if (auto.isEmpty()) {
+            return auto;
+        }
+        Map<String, Integer> seen = new HashMap<>();
+        List<AutoReward> out = new ArrayList<>(auto.size());
+        for (AutoReward reward : auto) {
+            String key = landedKey(row, level, reward.hash());
+            if (seen.merge(key, 1, Integer::sum) > record.paidThrough(key)) {
+                out.add(reward);
+            }
+        }
+        return out.size() == auto.size() ? auto : List.copyOf(out);
+    }
+
+    /** The rewards of {@code owed} that landed or wait to ({@code outcome} names the rest as unpaid), in order. */
+    @Nonnull
+    private static List<AutoReward> landedOf(@Nonnull List<AutoReward> owed,
+            @Nonnull RewardGrants.GrantOutcome outcome) {
+        if (outcome.unpaid().isEmpty()) {
+            return owed;
+        }
+        Set<RewardSpec> unpaid = Collections.newSetFromMap(new IdentityHashMap<>());
+        unpaid.addAll(outcome.unpaid());
+        List<AutoReward> out = new ArrayList<>(owed.size());
+        for (AutoReward reward : owed) {
+            if (!unpaid.contains(reward.spec())) {
+                out.add(reward);
+            }
+        }
+        return out;
+    }
+
+    /** {@code record} remembering each of {@code landed} as landed for {@code row}'s {@code level}, beside earlier ones. */
+    @Nonnull
+    static TrackRecord rememberLanded(@Nonnull TrackRecord record, @Nonnull String row, int level,
+            @Nonnull List<AutoReward> landed) {
+        TrackRecord out = record;
+        for (AutoReward reward : landed) {
+            String key = landedKey(row, level, reward.hash());
+            out = out.withPaidAt(key, out.paidThrough(key) + 1);
+        }
+        return out;
+    }
+
+    /**
+     * {@code record} forgetting every Auto reward it remembers for a level its row's mark already stands at or past
+     * (a mark another way raised, {@code TrackService.markPaidThrough}, or a level a row's {@code At} no longer
+     * writes, passed by the next level it pays), so what a waiting level remembered does not outlive it in the save.
+     * {@code record} itself when nothing is forgotten. A row switched off keeps its mark, and so its memory, as it was.
+     */
+    @Nonnull
+    static TrackRecord forgetSettled(@Nonnull TrackRecord record) {
+        TrackRecord out = record;
+        for (String key : record.paid().keySet()) {
+            if (!key.startsWith(LANDED_PREFIX)) {
+                continue;
+            }
+            int rowEnd = key.indexOf(':', LANDED_PREFIX.length());
+            int levelEnd = rowEnd < 0 ? -1 : key.indexOf(':', rowEnd + 1);
+            if (levelEnd < 0) {
+                continue;
+            }
+            int level;
+            try {
+                level = Integer.parseInt(key.substring(rowEnd + 1, levelEnd));
+            } catch (NumberFormatException e) {
+                continue;
+            }
+            if (record.paidThrough(key.substring(LANDED_PREFIX.length(), rowEnd)) >= level) {
+                out = out.withPaidAt(key, 0);
+            }
+        }
+        return out;
+    }
+
+    /** {@code record} remembering nothing landed for {@code row}'s {@code level}: what a level that settles keeps. */
+    @Nonnull
+    static TrackRecord forgetLanded(@Nonnull TrackRecord record, @Nonnull String row, int level) {
+        String prefix = LANDED_PREFIX + row + ':' + level + ':';
+        TrackRecord out = record;
+        for (String key : record.paid().keySet()) {
+            if (key.startsWith(prefix)) {
+                out = out.withPaidAt(key, 0);
+            }
+        }
+        return out;
     }
 
     /**
@@ -306,16 +481,18 @@ final class TrackUnlocks {
      * level back (the track audit names it). Null when the row waits on an item no pack loads ({@link #metBy}).
      */
     @Nullable
-    private static List<RewardSpec> autoMetBy(@Nonnull TrackAsset.Unlock unlock, @Nonnull String trackId,
+    private static List<AutoReward> autoMetBy(@Nonnull TrackAsset.Unlock unlock, @Nonnull String trackId,
             @Nullable GateQuery query) {
-        List<RewardSpec> met = metBy(unlock.autoRewards(), unlock.key(), trackId, query);
-        if (met == null) {
-            return null;
-        }
-        List<RewardSpec> out = new ArrayList<>();
-        for (RewardSpec spec : met) {
-            if (RewardKinds.shared().handler(spec.kind()) != null) {
-                out.add(spec);
+        List<AutoReward> out = new ArrayList<>();
+        for (RewardSpec authored : unlock.autoRewards()) {
+            List<RewardSpec> met = metBy(List.of(authored), unlock.key(), trackId, query);
+            if (met == null) {
+                return null;
+            }
+            for (RewardSpec spec : met) {
+                if (RewardKinds.shared().handler(spec.kind()) != null) {
+                    out.add(new AutoReward(spec, fingerprint(authored, trackId)));
+                }
             }
         }
         return out;

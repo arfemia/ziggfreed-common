@@ -24,6 +24,7 @@ import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.asset.EditorPick;
 import com.ziggfreed.common.command.CommandRunner;
+import com.ziggfreed.common.command.MissingCommandException;
 import com.ziggfreed.common.factor.FactorContext;
 import com.ziggfreed.common.factor.FactorRegistry;
 import com.ziggfreed.common.instance.reward.InstanceReward;
@@ -955,11 +956,22 @@ public final class LootRewardKinds {
             if (delayTicks <= 0L) {
                 List<String> failures = new ArrayList<>();
                 if (!dispatch(line, asPlayer, playerRef, failures::add)) {
-                    throw new IllegalStateException("a reward of kind '" + KIND_COMMAND
-                            + "' could not run '" + line + "'"
-                            + (failures.isEmpty() ? "" : ": " + failures.get(0)));
+                    String message = "a reward of kind '" + KIND_COMMAND + "' could not run '" + line + "'"
+                            + (failures.isEmpty() ? "" : ": " + failures.get(0));
+                    String missing = CommandExecutor.missingCommand(line);
+                    throw missing == null ? new IllegalStateException(message)
+                            : new MissingCommandException(missing, message);
                 }
                 return;
+            }
+            // A line whose command this server does not have would fail after the wait with nobody left to
+            // tell, so it fails now, while the payout can still keep the reward owed.
+            String missing = CommandExecutor.missingCommand(line);
+            if (missing != null) {
+                SafeLog.warn("[reward] no command answers to '" + missing + "' on this server, so '" + line
+                        + "' did not run");
+                throw new MissingCommandException(missing, "a reward of kind '" + KIND_COMMAND + "' names '"
+                        + missing + "', which no command on this server answers to");
             }
             // Deferred through the JDK's own delayer, whose thread is a daemon: a reward waiting on
             // an animation must not be the reason a server cannot shut down. A line that fails after
@@ -1051,18 +1063,17 @@ public final class LootRewardKinds {
 
     /**
      * Run one already-resolved line, as the player when asked and as the console otherwise. False
-     * when it never reached the engine, with the reason handed to {@code failures}. A line whose
-     * command this server does not have still counts as run, after the executor's one WARN naming it
-     * ({@link CommandRunner#REWARD_CONSOLE} says why a grant does not fail on it).
+     * when it did not run, with the reason handed to {@code failures}: a line that never reached the
+     * engine, and one whose command this server does not have (the executor's one WARN names it), so
+     * the grant fails and the payout keeps the reward owed.
      */
     private static boolean dispatch(@Nonnull String line, boolean asPlayer,
             @Nullable PlayerRef playerRef, @Nonnull Consumer<String> failures) {
         if (asPlayer && playerRef != null) {
-            return CommandRunner.runWith(
-                    resolved -> CommandExecutor.dispatchAsPlayer(playerRef, resolved).handedOver(), line, null,
-                    failures);
+            return CommandRunner.runWith(resolved -> CommandExecutor.executeAsPlayer(playerRef, resolved), line,
+                    null, failures);
         }
-        return CommandRunner.runWith(CommandRunner.REWARD_CONSOLE, line, null, failures);
+        return CommandRunner.runWith(CommandRunner.CONSOLE, line, null, failures);
     }
 
     // ==================== shared plumbing ====================
@@ -1234,7 +1245,10 @@ public final class LootRewardKinds {
      * (no live player, or no overflow policy and no room). A parked {@code Command} reward whose line
      * is such a plain give pays the same way, since the queue keeps only the line. Any other line (a
      * kind file's, a {@code Command} reward's, a give carrying more than a count) runs as the console,
-     * as a replay always did, and is warned about when it does not run.
+     * as a replay always did. One that does not run because its command is missing on this server (the
+     * executor's one WARN names it) parks again through {@code retryQueue}, so the reward stays owed and is
+     * tried at a later connect, and the drain itself adds no WARN of its own; with no queue, or one that
+     * throws, it is warned about as lost. Every other line that does not run is warned and dropped, as before.
      *
      * <p>World thread, since an item replay touches the player's inventory.
      *
@@ -1244,10 +1258,34 @@ public final class LootRewardKinds {
             @Nullable BiConsumer<Subject, String> retryQueue, @Nonnull Consumer<String> warn) {
         RewardSpec item = parkedItem(line, subject);
         if (item == null) {
-            return CommandRunner.run(line, null, warn);
+            // A line whose command this server does not have parks again (the executor's WARN names it); every
+            // other line that does not run is warned and dropped, as a replay always was.
+            CommandRunner.Sent sent = CommandRunner.runOnConsole(line, null, warn,
+                    failure -> SafeLog.fine("[replay] " + sourceId + ": " + failure));
+            if (sent == CommandRunner.Sent.MISSING) {
+                parkAgain(line, subject, sourceId, retryQueue, warn);
+            }
+            return sent == CommandRunner.Sent.RAN;
         }
         return RewardGrants.grantAll(List.of(item), subject, sourceId, RewardKinds.shared(), retryQueue, warn)
                 .granted() > 0;
+    }
+
+    /** Park a replayed {@code line} that did not run again through {@code retryQueue}; warned as lost without one. */
+    private static void parkAgain(@Nonnull String line, @Nonnull Subject subject, @Nonnull String sourceId,
+            @Nullable BiConsumer<Subject, String> retryQueue, @Nonnull Consumer<String> warn) {
+        if (retryQueue == null) {
+            warn.accept("[replay] " + sourceId + ": '" + line + "' did not run and there is nowhere to park it, so"
+                    + " it is lost");
+            return;
+        }
+        try {
+            retryQueue.accept(subject, line);
+            SafeLog.fine("[replay] " + sourceId + ": '" + line + "' did not run, so it waits for the next connect");
+        } catch (Throwable t) {
+            warn.accept("[replay] " + sourceId + ": '" + line + "' did not run and could not be parked again, so it"
+                    + " is lost: " + t.getMessage());
+        }
     }
 
     /**

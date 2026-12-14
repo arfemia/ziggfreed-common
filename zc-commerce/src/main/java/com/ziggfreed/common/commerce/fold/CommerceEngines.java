@@ -110,7 +110,9 @@ public final class CommerceEngines {
      * one lost at a hand-in wait in the same place. Passing null goes back to no queue at all, which
      * is the library default: this module keeps no per-player store of its own, so an uninstalled
      * seam means a failed reward is reported and lost rather than silently held somewhere nobody
-     * drains.
+     * drains. The one exception is a reward whose command this server does not have, which
+     * {@code RewardGrants} keeps as a Claim the buyer collects ({@code RewardGrants.KEPT_PREFIX}, at
+     * most one row per line and {@code KEPT_MAX_ROWS} rows), counted as delivered.
      *
      * <p>A supplier rather than a value for the same reason the gate seam is one: the queue behind
      * it may not exist yet when this is called, and it is asked for per purchase.
@@ -122,7 +124,8 @@ public final class CommerceEngines {
     /**
      * The spool in force, or null when nothing installed one. Null is the honest answer rather than
      * a do-nothing consumer, because {@code RewardGrants} treats a null queue as "there is nowhere
-     * to put this" and says so, while a silent no-op would read as queued.
+     * to put this" and reports the reward lost (keeping only one whose command is missing on this
+     * server, as a Claim), while a silent no-op would read as queued.
      */
     @Nullable
     public static BiConsumer<Subject, String> retryQueue() {

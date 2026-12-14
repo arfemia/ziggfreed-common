@@ -128,7 +128,7 @@ class RewardKindValidatorTest {
     class TheCommandHead {
 
         @Test
-        void aHeadNoServerAnswersToIsAWarningThatAdmitsItsBlindSpot() {
+        void aHeadNoServerAnswersToIsAWarningThatMentionsAliases() {
             RewardKindAsset asset = RewardKindAsset.of("Mmo_Xp", params(), "mmoawardxp {player}");
 
             Finding finding = one(RewardKindValidator.audit(asset, Set.of("give", "summon")),

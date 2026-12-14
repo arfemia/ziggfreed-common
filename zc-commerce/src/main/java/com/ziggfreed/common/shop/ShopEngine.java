@@ -300,7 +300,8 @@ public final class ShopEngine {
 
     /**
      * Run the whole purchase. Charges nothing when it refuses, and gives back what it charged when
-     * nothing at all could be delivered.
+     * nothing at all could be delivered. A reward that waits (queued for the buyer's next connect,
+     * or, its command missing on this server, kept as a Claim they collect) counts as delivered.
      *
      * @param nowMs the clock, injected: ONE day number is read from it and threaded through the
      *              limit check and the record, so a purchase spanning midnight cannot check
