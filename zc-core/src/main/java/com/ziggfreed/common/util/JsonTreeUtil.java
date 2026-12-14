@@ -9,7 +9,6 @@ import javax.annotation.Nonnull;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import com.google.gson.JsonPrimitive;
 
 /**
@@ -19,7 +18,7 @@ import com.google.gson.JsonPrimitive;
  * are implemented ONCE rather than copied per consumer:
  *
  * <ul>
- *   <li>{@link #deepClone(JsonObject)} - JSON round-trip clone (Gson exposes no public deep-copy),
+ *   <li>{@link #deepClone(JsonObject)} - an independent copy of the tree (Gson's own {@code deepCopy()}),
  *       used at the top of each resolution so cached template payloads are never mutated.</li>
  *   <li>{@link #substituteString(String, JsonObject)} - replace {@code {{key}}} tokens in one string.</li>
  *   <li>{@link #substituteParamsInPlace(JsonElement, JsonObject)} - recursive walk applying
@@ -37,10 +36,14 @@ public final class JsonTreeUtil {
     private JsonTreeUtil() {
     }
 
-    /** Deep-clone {@code source} via a JSON round-trip (Gson exposes no public deep-copy). */
+    /**
+     * Deep-clone {@code source} through Gson's own {@code deepCopy()}: every object and array is new, so writing
+     * to the copy never touches {@code source}; the leaves are shared, which is safe since Gson's primitives are
+     * immutable.
+     */
     @Nonnull
     public static JsonObject deepClone(@Nonnull JsonObject source) {
-        return JsonParser.parseString(source.toString()).getAsJsonObject();
+        return source.deepCopy();
     }
 
     /**

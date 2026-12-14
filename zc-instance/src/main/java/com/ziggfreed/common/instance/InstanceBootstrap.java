@@ -66,7 +66,6 @@ import com.ziggfreed.common.instance.leaderboard.statboard.StatPeriodForm;
 import com.ziggfreed.common.instance.leaderboard.statboard.StatPeriodOwnerLayers;
 import com.ziggfreed.common.instance.leaderboard.statboard.StatSectionConfig;
 import com.ziggfreed.common.instance.portal.PortalDungeonRuns;
-import com.ziggfreed.common.instance.world.InstanceWorlds;
 import com.ziggfreed.common.instance.world.TravelDestinations;
 import com.ziggfreed.common.interaction.type.InteractionTypeSpec;
 import com.ziggfreed.common.interaction.type.InteractionTypes;
@@ -460,17 +459,12 @@ public final class InstanceBootstrap {
 
     /**
      * Write the boards' rows still waiting on their debounce, so a stat counted in the last seconds
-     * before a stop is kept, and stop the instance copies' remover thread, the dungeon areas' member ticker
-     * and the default party's invite timers. Called from the library's {@code shutdown()}, which the server
+     * before a stop is kept, and stop the dungeon areas' member ticker and the default party's invite
+     * timers. Called from the library's {@code shutdown()}, which the server
      * runs after it has disconnected every player and shut every world down, so nothing is counted after it.
      * A stop with nothing new writes nothing, and it never throws.
      */
     public static void shutdown() {
-        try {
-            InstanceWorlds.shutdown();
-        } catch (Throwable t) {
-            SafeLog.warn("[instance] the copies' remover thread could not be stopped", t);
-        }
         try {
             AreaMembers.shutdown();
         } catch (Throwable t) {

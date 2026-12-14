@@ -17,6 +17,7 @@ import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.math.vector.Rotation3f;
 import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.inventory.InventoryComponent;
+import com.hypixel.hytale.server.core.inventory.InventoryUtils;
 import com.hypixel.hytale.server.core.inventory.ItemStack;
 import com.hypixel.hytale.server.core.inventory.container.CombinedItemContainer;
 import com.hypixel.hytale.server.core.inventory.container.ItemContainer;
@@ -181,9 +182,11 @@ public final class GroundSpillSinks {
     /**
      * The inventory step that lands a stack the way the engine lands an item a player picks up
      * ({@code ItemUtils.interactivelyPickupItem}): {@link #pickupRouted}'s give, then the game's own
-     * pickup notice and sound ({@link #noticeLikePickup}) for the part that went in. The part that did
-     * not is answered with no notice, for the preset's ground, as the engine drops a pickup's
-     * remainder; picking it up later notices it the normal way.
+     * pickup notice and sound ({@link #noticeLikePickup}) for the part that went in, saying so when
+     * some of it went into the backpack, counted as the engine counts it (the backpack's matching
+     * items before the give and after). The part that did not go in is answered with no notice, for
+     * the preset's ground, as the engine drops a pickup's remainder; picking it up later notices it
+     * the normal way.
      *
      * <p>{@code accessor} reads the player's settings and inventory: the entity's store outside a
      * tick, or the tick's buffer inside one.
@@ -201,10 +204,12 @@ public final class GroundSpillSinks {
             @Nullable
             public ItemStack offer(@Nonnull ItemStack stack) {
                 int quantity = stack.getQuantity();
+                int backpackBefore = backpackHolds(player, stack, accessor);
                 ItemStack rest = routed.offer(stack);
                 int took = isNothing(rest) ? quantity : quantity - Math.min(quantity, rest.getQuantity());
                 if (took > 0) {
-                    noticeLikePickup(player, stack.withQuantity(took), null, accessor);
+                    int intoBackpack = intoBackpack(backpackBefore, backpackHolds(player, stack, accessor));
+                    noticeLikePickup(player, stack.withQuantity(took), intoBackpack, null, accessor);
                 }
                 return rest;
             }
@@ -259,19 +264,53 @@ public final class GroundSpillSinks {
      * The game's own pickup notice for {@code stack}, exactly as a picked-up item gets it
      * ({@code Player.notifyPickupItem}): the "picked up" line with the item's icon when the world shows
      * pickup notices, and the pickup sound, from {@code position} when given, else beside the player.
-     * Never throws: a notice that fails costs the notice, never the hand-over.
+     * Never throws: a notice that fails costs the notice, never the hand-over. It names no backpack,
+     * as the engine's own form without a count does.
      */
     public static void noticeLikePickup(@Nonnull Ref<EntityStore> player, @Nullable ItemStack stack,
             @Nullable Vector3d position, @Nonnull ComponentAccessor<EntityStore> accessor) {
+        noticeLikePickup(player, stack, 0, position, accessor);
+    }
+
+    /**
+     * {@link #noticeLikePickup(Ref, ItemStack, Vector3d, ComponentAccessor)}, saying also that
+     * {@code backpackQuantity} of {@code stack} went into the backpack when that is more than zero (the
+     * game's own "added to your backpack" line and its server log line, as a picked-up item gets them).
+     */
+    public static void noticeLikePickup(@Nonnull Ref<EntityStore> player, @Nullable ItemStack stack,
+            int backpackQuantity, @Nullable Vector3d position, @Nonnull ComponentAccessor<EntityStore> accessor) {
         if (stack == null || !player.isValid()) {
             return;
         }
         try {
-            Player.notifyPickupItem(player, stack, position, accessor);
+            Player.notifyPickupItem(player, stack, Math.max(0, backpackQuantity), position, accessor);
         } catch (Throwable t) {
             SafeLog.fine("[loot] the pickup notice for '" + stack.getItemId() + "' could not be shown: "
                     + t.getMessage());
         }
+    }
+
+    /**
+     * How many items stacking with {@code stack} the player's backpack holds, read as the engine's own
+     * pickup reads it ({@code InventoryUtils.getItemQuantityInInventory} on the backpack), or -1 when it
+     * cannot tell. Never throws, so a count that fails costs the backpack line, never the hand-over.
+     */
+    private static int backpackHolds(@Nonnull Ref<EntityStore> player, @Nonnull ItemStack stack,
+            @Nonnull ComponentAccessor<EntityStore> accessor) {
+        if (!player.isValid()) {
+            return -1;
+        }
+        try {
+            return InventoryUtils.getItemQuantityInInventory(player, InventoryComponent.Backpack.getComponentType(),
+                    stack, accessor);
+        } catch (Throwable t) {
+            return -1;
+        }
+    }
+
+    /** What a give put in the backpack: the count after less the count before, none when either is unknown. */
+    private static int intoBackpack(int before, int after) {
+        return before < 0 || after < 0 ? 0 : Math.max(0, after - before);
     }
 
     /**
