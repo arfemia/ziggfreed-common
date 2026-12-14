@@ -13,6 +13,7 @@ import javax.annotation.Nullable;
 
 import com.hypixel.hytale.server.core.command.system.CommandManager;
 import com.ziggfreed.common.inventory.ItemIds;
+import com.ziggfreed.common.util.CommandExecutor;
 import com.ziggfreed.common.validation.Finding;
 
 /**
@@ -96,7 +97,8 @@ public final class RewardKindValidator {
     /**
      * Audit ONE kind asset. {@code registeredCommandHeads} is the set of command names this server
      * answers to, or null when nobody asked (or nothing could answer) - in which case the command
-     * head is simply not checked.
+     * head is simply not checked. A head outside the set is also asked of the live command manager,
+     * which answers an alias too.
      */
     @Nonnull
     public static List<Finding> audit(@Nullable RewardKindAsset asset,
@@ -289,9 +291,11 @@ public final class RewardKindValidator {
     // ==================== the command head ====================
 
     /**
-     * Does this server answer to the command the kind starts with? A miss is a WARNING and says so
-     * carefully, because the check has one blind spot: the engine lists commands under their
-     * canonical NAME, and an alias is not in that list.
+     * Does this server answer to the command the kind starts with? A head the listed names hold
+     * answers; any other is asked of the live command manager the way the engine resolves a typed
+     * command, by its name and then by an alias ({@link CommandExecutor#answersTo}), so an alias
+     * answers too. A miss is a WARNING: the mod that owns the command may simply not be installed
+     * where the check runs.
      */
     @Nonnull
     private static List<Finding> auditCommandHead(@Nonnull RewardKindAsset asset,
@@ -300,15 +304,14 @@ public final class RewardKindValidator {
             return List.of();
         }
         String head = asset.commandHead();
-        if (head.isEmpty() || registeredCommandHeads.contains(head.toLowerCase(Locale.ROOT))) {
+        String name = head.toLowerCase(Locale.ROOT);
+        if (head.isEmpty() || registeredCommandHeads.contains(name) || CommandExecutor.answersTo(name)) {
             return List.of();
         }
         return List.of(Finding.warning(DOMAIN, UNKNOWN_COMMAND,
-                "Nothing on this server registers a command called '" + head + "' under that name, so "
-                        + "this reward would run a line the server rejects. If '" + head + "' is an alias "
-                        + "of another command this is a false alarm, since aliases are not listed; "
-                        + "otherwise check the spelling, or whether the mod that owns the command is "
-                        + "installed.", asset.authoredId()));
+                "Nothing on this server answers to a command called '" + head + "', by its name or an "
+                        + "alias, so a reward of this kind runs nothing. Check the spelling, or whether the "
+                        + "mod that owns the command is installed.", asset.authoredId()));
     }
 
     /**
