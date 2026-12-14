@@ -13,6 +13,7 @@ import com.hypixel.hytale.server.core.inventory.ItemStack;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 
+import com.ziggfreed.common.command.MissingCommandException;
 import com.ziggfreed.common.inventory.PlayerAccess;
 import com.ziggfreed.common.loot.GroundSpillSinks;
 import com.ziggfreed.common.loot.reward.RewardHandler;
@@ -21,6 +22,7 @@ import com.ziggfreed.common.loot.reward.RewardKinds;
 import com.ziggfreed.common.loot.reward.RewardSpec;
 import com.ziggfreed.common.subject.PlayerRefSubjectHandle;
 import com.ziggfreed.common.subject.Subject;
+import com.ziggfreed.common.util.CommandExecutor;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -39,9 +41,12 @@ import com.ziggfreed.common.util.SafeLog;
  * shows ({@code DeferredRewards.payableSpec}), so it does everything the kind does beside its line (a
  * reputation's worn gain, Cap, bar and rank notice). Its line runs through the sink only when the kind
  * cannot pay it: no live claimer, a handler that throws, or a row the kind does not pay
- * ({@code payableSpec} answers null). Nothing registers for it. What the kind reports handing over (its
- * receipt: a reputation's gain after the worn gear and the Cap) reaches the caller of
- * {@link #grantAllLanded} beside the row, so a toast raised after the press says what really landed.
+ * ({@code payableSpec} answers null); never after the kind threw because no command on this server answers to
+ * the line ({@link MissingCommandException}), which would only fail the same way twice. Nothing registers for
+ * it. What the kind reports handing over (its receipt: a reputation's gain after the worn gear and the Cap)
+ * reaches the caller of {@link #grantAllLanded} beside the row, so a toast raised after the press says what
+ * really landed. Such a row that did not land because this server has no command its line names is in
+ * {@link GrantOutcome#unpaid()}, still owed; one that failed for any other reason is lost, as it always was.
  *
  * <p><b>World thread only</b> (item grants touch the {@link Store}). Each reward is
  * guarded; one failing reward never aborts the rest.
@@ -144,6 +149,7 @@ public final class InstanceRewardGranter {
         int blocked = 0;
         int failed = 0;
         List<InstanceReward> pending = new ArrayList<>();
+        List<InstanceReward> unpaid = new ArrayList<>(0);
 
         for (InstanceReward r : rewards) {
             try {
@@ -170,12 +176,19 @@ public final class InstanceRewardGranter {
                         // runs; the consumer's sink substitutes {player}. Common stays currency/XP-agnostic.
                         String command = r.id().replace(InstanceReward.AMOUNT_PLACEHOLDER,
                                 Integer.toString(r.quantity()));
-                        List<RewardSpec> receipt = paidThroughKind(r, command, ref, store, sourceId);
-                        if (receipt != null || (sink != null && sink.runCommand(command, ref, store))) {
+                        List<RewardSpec> receipt = new ArrayList<>();
+                        KindPaid byKind = paidThroughKind(r, command, ref, store, sourceId, receipt::add);
+                        if (byKind == KindPaid.PAID) {
                             granted++;
                             onLanded.accept(new Landed(r, receipt));
+                        } else if (byKind != KindPaid.MISSING && sink != null && sink.runCommand(command, ref, store)) {
+                            granted++;
+                            onLanded.accept(new Landed(r, null));
                         } else {
                             failed++;
+                            if (owed(r, byKind, sink != null, command)) {
+                                unpaid.add(r);
+                            }
                         }
                     }
                     default -> failed++;
@@ -184,7 +197,34 @@ public final class InstanceRewardGranter {
                 failed++;
             }
         }
-        return new GrantOutcome(granted, blocked, failed, pending);
+        return new GrantOutcome(granted, blocked, failed, pending, unpaid);
+    }
+
+    /** What paying a deferred row through its kind came to. */
+    private enum KindPaid {
+        /** The kind paid it. */
+        PAID,
+        /** The kind has nothing to say about it (no spec, no live claimer, no handler, a row it does not pay). */
+        NOT_ITS_OWN,
+        /** The kind's handler threw: it could not hand the reward over, and the row's line runs instead. */
+        THREW,
+        /**
+         * The kind's handler threw because this server has no command its line names ({@link MissingCommandException}):
+         * the line is not run, since it would only fail the same way and be warned of twice.
+         */
+        MISSING
+    }
+
+    /**
+     * Whether the deferred command row {@code r} that did not land is still owed: only when what failed it is that this
+     * server has no command its {@code line} names, by name or alias (the kind said so, or the line ran through the
+     * sink, {@code lineRan}, and found none, each attempt warned of by the console executor), so a Claim press puts it
+     * back for when the command exists. Any other row that did not land is lost, as it always was.
+     */
+    private static boolean owed(@Nonnull InstanceReward r, @Nonnull KindPaid byKind, boolean lineRan,
+            @Nonnull String line) {
+        return r.spec() != null
+                && (byKind == KindPaid.MISSING || (lineRan && CommandExecutor.missingCommand(line) != null));
     }
 
     /**
@@ -216,21 +256,21 @@ public final class InstanceRewardGranter {
     }
 
     /**
-     * What the deferred row {@code r} landed as when it was paid through its kind for the live player at
-     * {@code ref} (the kind's receipt, empty when it moved nothing), or null when the kind did not pay it.
+     * Pay the deferred row {@code r} through its kind for the live player at {@code ref}, telling {@code receipt}
+     * what it landed as (the kind's receipt, nothing when it moved nothing) once it paid.
      */
-    @Nullable
-    private static List<RewardSpec> paidThroughKind(@Nonnull InstanceReward r, @Nonnull String line,
-            @Nullable Ref<EntityStore> ref, @Nullable Store<EntityStore> store, @Nonnull String sourceId) {
+    @Nonnull
+    private static KindPaid paidThroughKind(@Nonnull InstanceReward r, @Nonnull String line,
+            @Nullable Ref<EntityStore> ref, @Nullable Store<EntityStore> store, @Nonnull String sourceId,
+            @Nonnull Consumer<RewardSpec> receipt) {
         if (r.spec() == null || ref == null || store == null) {
-            return null;
+            return KindPaid.NOT_ITS_OWN;
         }
         Subject claimant = claimant(ref, store);
         if (claimant == null) {
-            return null;
+            return KindPaid.NOT_ITS_OWN;
         }
-        List<RewardSpec> receipt = new ArrayList<>();
-        return payThroughKind(r, line, RewardKinds.shared(), claimant, sourceId, receipt::add) ? receipt : null;
+        return payThroughKindAnswer(r, line, RewardKinds.shared(), claimant, sourceId, receipt);
     }
 
     /** {@link #payThroughKind(InstanceReward, String, RewardKindRegistry, Subject, String, Consumer)}, keeping no receipt. */
@@ -245,16 +285,30 @@ public final class InstanceRewardGranter {
      * reported handing over, once it returned (a handler that throws has its receipt discarded, as
      * {@link RewardHandler} says). False, and the row's {@code line} then runs, when no handler is registered, the
      * kind does not pay the row, or the handler threw (a reward it could not hand over, so the line still has it to
-     * pay).
+     * pay, unless the throw was that no command answers to the line).
      */
     static boolean payThroughKind(@Nonnull InstanceReward r, @Nonnull String line, @Nonnull RewardKindRegistry kinds,
             @Nonnull Subject claimant, @Nonnull String sourceId, @Nonnull Consumer<RewardSpec> receipt) {
+        return payThroughKindAnswer(r, line, kinds, claimant, sourceId, receipt) == KindPaid.PAID;
+    }
+
+    /**
+     * {@link #payThroughKind(InstanceReward, String, RewardKindRegistry, Subject, String, Consumer)}, telling a
+     * handler that threw apart from a kind with nothing to say about the row, and a throw over a command its line
+     * names that this server does not have ({@link KindPaid#MISSING}) apart from any other. A throw is a WARN, except
+     * one over a missing command, which is noted at INFO: the console executor's own WARN already named that command
+     * for this attempt.
+     */
+    @Nonnull
+    private static KindPaid payThroughKindAnswer(@Nonnull InstanceReward r, @Nonnull String line,
+            @Nonnull RewardKindRegistry kinds, @Nonnull Subject claimant, @Nonnull String sourceId,
+            @Nonnull Consumer<RewardSpec> receipt) {
         RewardSpec spec = r.spec();
         RewardHandler handler = spec == null ? null : kinds.handler(spec.kind());
         RewardSpec payable = handler == null ? null
                 : DeferredRewards.payableSpec(r, handler, claimant.id(), sourceId, line);
         if (payable == null) {
-            return false;
+            return KindPaid.NOT_ITS_OWN;
         }
         List<RewardSpec> landed = new ArrayList<>();
         try {
@@ -264,12 +318,18 @@ public final class InstanceRewardGranter {
                 }
             });
         } catch (Throwable t) {
-            SafeLog.warn("[claims] a '" + payable.kind() + "' reward from " + sourceId
-                    + " could not be paid through its kind, so its line runs instead: " + t.getMessage());
-            return false;
+            String missing = MissingCommandException.of(t);
+            if (missing == null) {
+                SafeLog.warn("[claims] a '" + payable.kind() + "' reward from " + sourceId
+                        + " could not be paid through its kind, so its line runs instead: " + t.getMessage());
+                return KindPaid.THREW;
+            }
+            SafeLog.info("[claims] a '" + payable.kind() + "' reward from " + sourceId
+                    + " could not be paid through its kind: " + t.getMessage());
+            return missing.equalsIgnoreCase(CommandExecutor.commandName(line)) ? KindPaid.MISSING : KindPaid.THREW;
         }
         landed.forEach(receipt);
-        return true;
+        return KindPaid.PAID;
     }
 
     /**

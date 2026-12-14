@@ -72,19 +72,10 @@ public final class CommandRunner {
      * The server console, via the shared {@code util.CommandExecutor}, whose own boolean answer is
      * passed straight through - so a line the command system refused counts as not run, and so does a
      * line whose command this server does not have (by name or by alias; the executor logs one WARN).
+     * Every reward kind's grant dispatches through it too, so a reward naming a command the server lacks
+     * did not land, and the payout keeps it owed (zc-loot's {@code RewardGrants}).
      */
     public static final Dispatcher CONSOLE = command -> CommandExecutor.executeAsConsole(command);
-
-    /**
-     * The server console for a reward kind's grant (the {@code Command} kind, and every kind a file pays
-     * out): as {@link #CONSOLE}, except that a line whose command this server does not have still answers
-     * true, after the executor's one WARN naming it. A grant that fails is not always lost cleanly: a
-     * track level's on-the-spot rewards wait on every one of them landing, and the level is asked again on
-     * the next pass with the rows that did land paid again, so a missing command must not fail a grant
-     * until that is designed. A line that never reached the engine still answers false.
-     */
-    public static final Dispatcher REWARD_CONSOLE =
-            command -> CommandExecutor.dispatchAsConsole(command, null).handedOver();
 
     private CommandRunner() {
     }
@@ -263,6 +254,40 @@ public final class CommandRunner {
     public static boolean run(@Nullable String raw, @Nullable Map<String, String> placeholders,
             @Nullable Consumer<String> failureSink) {
         return runWith(CONSOLE, raw, placeholders, failureSink);
+    }
+
+    /** What became of a line {@link #runOnConsole} ran. */
+    public enum Sent {
+        /** The console ran it. */
+        RAN,
+        /**
+         * The console did not run it because no command on this server answers to its name
+         * ({@code CommandExecutor.missingCommand}): the executor's one WARN already names it, and the line may run
+         * once the command exists.
+         */
+        MISSING,
+        /** It did not run for any other reason (blank, unresolvable, refused, or no console to hand it to). */
+        FAILED
+    }
+
+    /**
+     * As {@link #run}, telling a line whose command this server does not have (its reason to {@code missing}, since
+     * the executor's own WARN already names it) from every other line that did not run (its reason to
+     * {@code failures}, as {@link #run} reports it), so a caller logs each attempt once and keeps owed only a line
+     * that may run once its command exists.
+     */
+    @Nonnull
+    public static Sent runOnConsole(@Nullable String raw, @Nullable Map<String, String> placeholders,
+            @Nullable Consumer<String> failures, @Nullable Consumer<String> missing) {
+        boolean[] lacking = {false};
+        boolean ran = runWith(command -> {
+            if (CONSOLE.dispatch(command)) {
+                return true;
+            }
+            lacking[0] = CommandExecutor.missingCommand(command) != null;
+            return false;
+        }, raw, placeholders, failure -> report(lacking[0] ? missing : failures, failure));
+        return ran ? Sent.RAN : lacking[0] ? Sent.MISSING : Sent.FAILED;
     }
 
     /** As {@link #run}, through a caller-supplied {@link Dispatcher}. */

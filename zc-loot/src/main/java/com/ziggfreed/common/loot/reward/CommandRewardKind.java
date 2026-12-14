@@ -9,9 +9,11 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.ziggfreed.common.command.CommandRunner;
+import com.ziggfreed.common.command.MissingCommandException;
 import com.ziggfreed.common.instance.reward.DeferredRewards;
 import com.ziggfreed.common.instance.reward.InstanceReward;
 import com.ziggfreed.common.subject.Subject;
+import com.ziggfreed.common.util.CommandExecutor;
 
 /**
  * The handler behind a {@link RewardKindAsset}: resolve the authored command template against the
@@ -57,11 +59,11 @@ public final class CommandRewardKind implements RewardHandler {
     private static final List<String> RANGE_ENDS = List.of("Max", "Min");
 
     /**
-     * A handler running its command as the server console, a command this server does not have counting
-     * as run ({@link CommandRunner#REWARD_CONSOLE}).
+     * A handler running its command as the server console ({@link CommandRunner#CONSOLE}): a command this
+     * server does not have is a grant that did not land, so the payout keeps the reward owed.
      */
     public CommandRewardKind(@Nonnull RewardKindAsset kind) {
-        this(kind, CommandRunner.REWARD_CONSOLE);
+        this(kind, CommandRunner.CONSOLE);
     }
 
     /** A handler running its command through {@code dispatcher} (a test, or a consumer's own policy). */
@@ -80,10 +82,17 @@ public final class CommandRewardKind implements RewardHandler {
     public void grant(@Nonnull RewardSpec spec, @Nonnull Subject subject) throws Exception {
         Map<String, String> placeholders = payablePlaceholders(spec, subject);
         List<String> failures = new ArrayList<>();
-        boolean ran = CommandRunner.runWith(dispatcher, kind.getCommand(), placeholders, failures::add);
+        List<String> handed = new ArrayList<>(1);
+        boolean ran = CommandRunner.runWith(line -> {
+            handed.add(line);
+            return dispatcher.dispatch(line);
+        }, kind.getCommand(), placeholders, failures::add);
         if (!ran) {
-            throw new IllegalStateException("reward kind '" + kind.authoredId() + "' could not run '"
-                    + kind.getCommand() + "'" + (failures.isEmpty() ? "" : ": " + failures.get(0)));
+            String message = "reward kind '" + kind.authoredId() + "' could not run '" + kind.getCommand() + "'"
+                    + (failures.isEmpty() ? "" : ": " + failures.get(0));
+            // A command this server does not have is the one failure that keeps the reward owed until it exists.
+            String missing = handed.isEmpty() ? null : CommandExecutor.missingCommand(handed.get(0));
+            throw missing == null ? new IllegalStateException(message) : new MissingCommandException(missing, message);
         }
     }
 

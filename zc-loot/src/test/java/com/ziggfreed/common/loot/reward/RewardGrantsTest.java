@@ -16,11 +16,15 @@ import javax.annotation.Nullable;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import com.ziggfreed.common.command.MissingCommandException;
+import com.ziggfreed.common.loot.claim.Claim;
+import com.ziggfreed.common.loot.claim.ClaimStore;
 import com.ziggfreed.common.subject.Subject;
 
 /**
  * Per-reward isolation: one bad reward must never cost the player the others, and a failure that can
- * be replayed must become a queued retry rather than a loss.
+ * be replayed must become a queued retry rather than a loss, or a bounded Claim where it cannot be queued
+ * and its command is missing on this server.
  */
 class RewardGrantsTest {
 
@@ -126,6 +130,113 @@ class RewardGrantsTest {
 
         assertEquals(1, outcome.failed());
         assertTrue(warnings.stream().anyMatch(line -> line.contains("retry queue also failed")));
+    }
+
+    /** A kind whose grant fails because this server has no {@code nosuch} command, its line replaying it. */
+    private void registerMissingCommandKind() {
+        kinds.register("REPLAYABLE", new RewardHandler() {
+            @Override
+            public void grant(@Nonnull RewardSpec spec, @Nonnull Subject subject) {
+                throw new MissingCommandException("nosuch", "no command answers to 'nosuch'");
+            }
+
+            @Override
+            public String retryCommand(@Nonnull RewardSpec spec, @Nonnull Subject subject,
+                                       @Nonnull String sourceId) {
+                return "nosuch " + subject.name() + " " + spec.paramOr("id", "?");
+            }
+        });
+    }
+
+    /**
+     * With no retry queue (a server running the library alone) a reward that did not land because this server has
+     * no command its line names waits for its player as a Claim rather than being lost: counted as waiting, never as
+     * unpaid, with the reward's own spec on the row so the Claims press pays it through its kind again.
+     */
+    @Test
+    void aReplayableFailureWithNoQueueWaitsAsAClaimRatherThanLost() {
+        RewardSpec spec = RewardSpec.of("REPLAYABLE", "id", "kept");
+        registerMissingCommandKind();
+
+        RewardGrants.GrantOutcome outcome = RewardGrants.grantAll(List.of(spec,
+                RewardSpec.of("GOOD", "id", "beside")), player, "quest:demo", kinds, null, warnings::add);
+
+        assertEquals(1, outcome.granted());
+        assertEquals(1, outcome.queued());
+        assertEquals(0, outcome.failed());
+        assertTrue(outcome.unpaid().isEmpty());
+        assertEquals(List.of("beside"), granted, "the reward beside it still pays");
+        String claimId = RewardGrants.KEPT_PREFIX + "quest:demo";
+        assertTrue(ClaimStore.shared().holds(player.id(), claimId));
+        Claim kept = ClaimStore.shared().take(player.id(), claimId);
+        assertEquals(1, kept.rewards().size());
+        assertEquals("REPLAYABLE", kept.rewards().get(0).spec().kind());
+        assertEquals("nosuch {player} kept", kept.rewards().get(0).id(),
+                "the line waits for whoever presses, filled at the press");
+    }
+
+    /** A queue that itself fails, for a reward whose command this server does not have, still keeps it as a Claim. */
+    @Test
+    void aMissingCommandWhoseQueueAlsoFailsWaitsAsAClaim() {
+        registerMissingCommandKind();
+
+        RewardGrants.GrantOutcome outcome = RewardGrants.grantAll(
+                List.of(RewardSpec.of("REPLAYABLE", "id", "kept")), player, "quest:demo", kinds,
+                (subject, command) -> {
+                    throw new IllegalStateException("queue is full");
+                },
+                warnings::add);
+
+        assertEquals(1, outcome.queued());
+        assertEquals(0, outcome.failed());
+        assertTrue(warnings.stream().anyMatch(line -> line.contains("retry queue also failed")));
+        assertTrue(ClaimStore.shared().holds(player.id(), RewardGrants.KEPT_PREFIX + "quest:demo"));
+    }
+
+    /**
+     * A per-kill row naming a missing command must not grow its kept Claim at every roll: a line the Claim already
+     * holds is kept nowhere and reported lost, and so is any line past {@link RewardGrants#KEPT_MAX_ROWS}.
+     */
+    @Test
+    void aKeptClaimHoldsEachLineOnceAndNoMoreThanItsBound() {
+        registerMissingCommandKind();
+        RewardSpec same = RewardSpec.of("REPLAYABLE", "id", "same");
+
+        RewardGrants.GrantOutcome twice = RewardGrants.grantAll(List.of(same, same), player, "quest:demo", kinds,
+                null, warnings::add);
+
+        assertEquals(1, twice.queued());
+        assertEquals(1, twice.failed(), "the second roll of a line already held is lost");
+        assertTrue(warnings.stream().anyMatch(line -> line.contains("reward lost")));
+        List<RewardSpec> distinct = new ArrayList<>();
+        for (int i = 0; i < RewardGrants.KEPT_MAX_ROWS; i++) {
+            distinct.add(RewardSpec.of("REPLAYABLE", "id", "line" + i));
+        }
+
+        RewardGrants.GrantOutcome many = RewardGrants.grantAll(distinct, player, "quest:demo", kinds, null,
+                warnings::add);
+
+        assertEquals(RewardGrants.KEPT_MAX_ROWS - 1, many.queued());
+        assertEquals(1, many.failed(), "a line past the bound is lost");
+        Claim kept = ClaimStore.shared().take(player.id(), RewardGrants.KEPT_PREFIX + "quest:demo");
+        assertEquals(RewardGrants.KEPT_MAX_ROWS, kept.rewards().size());
+    }
+
+    /** A reward lost outright is named in the outcome, so a caller that can ask for it again knows which. */
+    @Test
+    void aLostRewardIsNamedAsUnpaidAndTheLandedOnesAreNot() {
+        kinds.register("BROKEN", (spec, subject) -> {
+            throw new IllegalStateException("no");
+        });
+        RewardSpec broken = RewardSpec.of("BROKEN", "id", "x");
+
+        RewardGrants.GrantOutcome outcome = grant(List.of(RewardSpec.of("GOOD", "id", "first"), broken,
+                RewardSpec.of("NOBODY_REGISTERED_THIS")));
+
+        assertEquals(2, outcome.failed());
+        assertEquals(2, outcome.unpaid().size());
+        assertTrue(outcome.unpaid().get(0) == broken, "the very spec the pass was handed");
+        assertEquals("NOBODY_REGISTERED_THIS", outcome.unpaid().get(1).kind());
     }
 
     @Test
