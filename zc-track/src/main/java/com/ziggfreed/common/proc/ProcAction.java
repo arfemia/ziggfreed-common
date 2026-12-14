@@ -21,6 +21,7 @@ import com.hypixel.hytale.server.core.modules.entitystats.asset.EntityStatType;
 import com.hypixel.hytale.server.core.modules.interaction.interaction.config.RootInteraction;
 import com.ziggfreed.common.asset.EditorDataSets;
 import com.ziggfreed.common.asset.EditorSchema;
+import com.ziggfreed.common.damage.DamageCauseIds;
 import com.ziggfreed.common.factor.FactorFormula;
 import com.ziggfreed.common.loot.LootRef;
 
@@ -971,7 +972,7 @@ public final class ProcAction {
     public static final class Strike {
 
         /** The damage type a strike deals when it writes none and its moment carries no hit. */
-        public static final String DEFAULT_CAUSE = "Physical";
+        public static final String DEFAULT_CAUSE = DamageCauseIds.PHYSICAL;
 
         @Nullable protected FactorFormula amount;
         @Nullable protected Boolean byAmount;

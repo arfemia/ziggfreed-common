@@ -15,6 +15,7 @@ import com.hypixel.hytale.server.core.asset.type.entityeffect.config.EntityEffec
 import com.hypixel.hytale.server.core.modules.entity.condition.Condition;
 import com.ziggfreed.common.asset.EditorDataSets;
 import com.ziggfreed.common.asset.EditorSchema;
+import com.ziggfreed.common.damage.DamageCauseIds;
 import com.ziggfreed.common.factor.FactorFormula;
 import com.ziggfreed.common.progress.gate.GateSpec;
 import com.ziggfreed.common.progress.gate.StoreGates;
@@ -212,7 +213,7 @@ public final class GroundZoneAsset implements JsonAssetWithMap<String, DefaultAs
                         + "placed, dealt as the owner's own hit. None when unauthored.").add()
                 .appendInherited(new KeyedCodec<>("Cause", Codec.STRING, false),
                         (o, v) -> o.cause = v, o -> o.cause, (o, p) -> o.cause = p.cause)
-                .metadata(EditorSchema.defaultValue("Physical"))
+                .metadata(EditorSchema.defaultValue(DamageCauseIds.PHYSICAL))
                 .documentation("The damage cause it deals (a native DamageCause id). Physical when unauthored.")
                 .add()
                 .appendInherited(new KeyedCodec<>("Radius", FactorFormula.codec(EditorDataSets.FACTORS), false),
@@ -245,7 +246,7 @@ public final class GroundZoneAsset implements JsonAssetWithMap<String, DefaultAs
 
         @Nonnull
         public String cause() {
-            return cause == null || cause.isBlank() ? "Physical" : cause;
+            return cause == null || cause.isBlank() ? DamageCauseIds.PHYSICAL : cause;
         }
 
         @Nullable

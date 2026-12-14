@@ -10,6 +10,7 @@ import com.hypixel.hytale.server.core.meta.MetaKey;
 import com.hypixel.hytale.server.core.modules.entity.damage.Damage;
 import com.hypixel.hytale.server.core.modules.entity.damage.DamageCause;
 import com.hypixel.hytale.server.core.modules.projectile.component.ImpactModifiers;
+import com.ziggfreed.common.damage.DamageCauseIds;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -34,7 +35,7 @@ import com.ziggfreed.common.util.SafeLog;
 public final class RuneHits {
 
     /** The engine's elemental damage root: a conversion turns every cause that is or inherits from it. */
-    public static final String ELEMENTAL_ROOT = "Elemental";
+    public static final String ELEMENTAL_ROOT = DamageCauseIds.ELEMENTAL;
 
     private RuneHits() {
     }

@@ -12,6 +12,7 @@ import com.hypixel.hytale.server.core.modules.entity.damage.DamageCalculatorSyst
 import com.hypixel.hytale.server.core.modules.entity.damage.DamageCause;
 import com.hypixel.hytale.server.core.modules.projectile.config.StandardPhysicsProvider;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.ziggfreed.common.damage.DamageCauseIds;
 
 /**
  * The reads a hit-aware condition asks of a hit a projectile dealt ({@code ZigBounced}, {@code ZigBlast}): the
@@ -56,7 +57,7 @@ public final class ProjectileHits {
     }
 
     /** The engine's own projectile-strike cause's id. */
-    private static final String PROJECTILE_CAUSE = "Projectile";
+    private static final String PROJECTILE_CAUSE = DamageCauseIds.PROJECTILE;
 
     /** Is {@code cause} the engine's own projectile-strike cause? */
     static boolean isProjectileCause(@Nullable DamageCause cause) {
