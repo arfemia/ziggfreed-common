@@ -21,7 +21,8 @@ import com.ziggfreed.common.subject.Subject;
  * @param kindId             the objective kind, e.g. {@code BREAK_BLOCK}
  * @param target             what it happened to, in that kind's own vocabulary
  * @param qualifier          the optional secondary filter, or null
- * @param amount             the magnitude: 1 for a discrete action, the batch size for a craft
+ * @param amount             the magnitude: 1 for a discrete action, the units made for a craft
+ *                           (an instant batch at once, a timed bench craft one per unit)
  * @param zone               where the player was, or null when the engine has nothing resolved
  * @param store              the store the player lives in
  * @param ref                the PLAYER this moment is credited to (already redirected through

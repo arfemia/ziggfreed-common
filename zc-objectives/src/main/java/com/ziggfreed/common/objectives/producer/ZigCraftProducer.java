@@ -26,10 +26,13 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
  * engine's own crafting objective matches. The recipe id is the fallback for a recipe that resolves
  * no output.
  *
- * <p><b>The engine fires ONE event per batch</b>, so the batch size IS the objective amount: a
- * ten-at-once craft has to finish a "craft ten" objective. The moment carries a
- * {@link CraftPayload} naming the RECIPE beside the output-item target, for a consumer keying
- * something per recipe (an XP table, a blacklist) rather than per thing made.
+ * <p><b>The amount is the units the event made, through {@link CraftUnits}.</b> An instant craft
+ * fires ONE event for the whole batch, so a ten-at-once craft is one moment of ten and finishes a
+ * "craft ten" objective. A recipe with a craft time queued at a bench fires one event per unit as
+ * each finishes, every one carrying the WHOLE queued quantity, so each is a moment of one: five
+ * queued count five, never twenty-five. The moment carries a {@link CraftPayload} naming the
+ * RECIPE beside the output-item target, for a consumer keying something per recipe (an XP table, a
+ * blacklist) rather than per thing made.
  *
  * <p><b>Which crafts count.</b> The engine fires this event only from a player's own crafting
  * manager, for a craft from the inventory and at a crafting bench alike, with that player as the
@@ -83,17 +86,7 @@ public final class ZigCraftProducer extends EntityEventSystem<EntityStore, Craft
         // A craft draws its ingredients from the same slots a meal leaves, so the eating producer is told first.
         ZigConsumeItemProducer.markCraft(playerRef.getUuid());
         ProgressDispatch.fire(store, ref, commandBuffer, KIND, target, null,
-                craftBatchAmount(event.getQuantity()), new CraftPayload(event, recipeId));
-    }
-
-    /**
-     * The moment's amount for one craft event: every unit of the batch, and never less than one.
-     * The engine fires ONE event per batch action, so a ten-at-once craft has to finish a "craft
-     * ten" objective; and a quantity the engine reports as zero or negative is still one thing
-     * crafted, not nothing. Package-visible so the clamp is pinned with no store anywhere near it.
-     */
-    static long craftBatchAmount(int rawQuantity) {
-        return Math.max(1, rawQuantity);
+                CraftUnits.of(event, store, subjectRef), new CraftPayload(event, recipeId));
     }
 
     /** The output item id an objective is authored against, falling back to the recipe's own id. */

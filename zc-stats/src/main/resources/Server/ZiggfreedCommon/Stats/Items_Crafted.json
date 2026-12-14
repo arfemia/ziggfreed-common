@@ -1,5 +1,5 @@
 {
-  "$Comment": "Every item a player crafts, from the inventory or at a crafting bench, with one line per item beside the total. What a processing bench makes (a furnace, a campfire) does not count: the game fires no craft event for it.",
+  "$Comment": "Every item a player crafts, from the inventory or at a crafting bench, with one line per item beside the total. A craft of five counts five, whether the five are made at once or one by one at a bench. What a processing bench makes (a furnace, a campfire) does not count: the game fires no craft event for it.",
   "NameKey": "ziggfreedcommon.stats.items_crafted",
   "Kind": "Sum",
   "Format": "Count",
