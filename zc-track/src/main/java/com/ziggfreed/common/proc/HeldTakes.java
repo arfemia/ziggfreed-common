@@ -22,6 +22,7 @@ import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.NPCPlugin;
 import com.ziggfreed.common.interaction.NativeChainFire;
+import com.ziggfreed.common.inventory.HeldRefill;
 import com.ziggfreed.common.loot.reward.LootRewardKinds;
 import com.ziggfreed.common.stats.condition.Nearby;
 import com.ziggfreed.common.subject.Subject;
@@ -38,7 +39,8 @@ import com.ziggfreed.common.util.SafeLog;
  * list). A {@code Then} the server lacks refuses the take too. Only once the take landed does {@code Then} start on the
  * holder (through the engine's own chain start, as a {@code RunInteraction} does), so its pay never comes without the
  * take; a chain that cannot start hands what was taken back through the library's one hand-over and sets nothing free.
- * Then the creature is set free with no body ({@link ZigCreatureReleasedEvent}, no creature id, at the holder's feet),
+ * A take that empties the hand refills it the game's own way ({@code HeldRefill}) before its {@code Then} starts. Then
+ * the creature is set free with no body ({@link ZigCreatureReleasedEvent}, no creature id, at the holder's feet),
  * which a {@code Release} proc answers. When the moment names a place (a crouch in water names the water cell at the
  * holder's feet) the creature is also stood there as a body, unsaved, so the setting free shows; no block is touched.
  * World thread; never throws.
@@ -104,6 +106,9 @@ final class HeldTakes {
         if (!hotbar.getInventory().removeItemStackFromSlot(slot, count, true, true).succeeded()) {
             return;
         }
+        // An emptied hand is refilled the game's own way, as its own use of the item is, and before the Then starts:
+        // a chain holds what the hand held at its start and is cancelled when the hand changes under it.
+        HeldRefill.afterSpend(store, holder, hotbar.getInventory(), InventoryComponent.HOTBAR_SECTION_ID, slot, now);
         if (then != null && !NativeChainFire.fire(store, holder, then, ProcActions.CHAIN_TYPE, context -> { })) {
             giveBack(store, holder, player, taken);
             return;
