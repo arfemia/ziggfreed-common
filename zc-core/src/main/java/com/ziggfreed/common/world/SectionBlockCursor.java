@@ -17,11 +17,11 @@ import com.ziggfreed.common.util.SafeLog;
 /**
  * Reads block ids straight off a world's loaded chunk sections, keeping the last section it resolved,
  * for a walk over many cells (a look ray, a column scan) and for a module with no zc-world edge. It is
- * the read zc-world's {@code BlockOps} makes, and the one the engine's own reader makes on Update 7:
+ * the read zc-world's {@code BlockOps} makes, and the one the engine's own reader makes since Update 7:
  * {@code ChunkStore.getChunkSectionReferenceAtBlock}, then the section's {@link BlockSection}, then
  * {@code BlockSection.get} at the world coordinates (the section masks them itself). Every engine call
- * here links unchanged on the live server and on Update 7, which deletes the {@code World} block
- * accessors ({@code getBlock(x, y, z)}, {@code getBlockType(x, y, z)}).
+ * here links unchanged since Update 7, which deleted the {@code World} block accessors
+ * ({@code getBlock(x, y, z)}, {@code getBlockType(x, y, z)}).
  *
  * <p><b>It never loads a chunk.</b> The lookup answers only what is in memory, so a cell whose section
  * is not loaded, a Y outside the world, and a failed read all read {@link BlockType#EMPTY_ID}, exactly

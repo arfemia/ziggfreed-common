@@ -21,7 +21,7 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
  * Real engine item values built without a running server. A unit JVM has no item asset store, so an
  * {@link Item} is filled through its protected fields (the same fields the engine's codec fills)
  * with a level, a quality index and stat blocks. A stack goes through the engine's own public
- * {@code ItemStack} constructors, exactly as on a live server: on Update 7 they give a stack no quality
+ * {@code ItemStack} constructors, exactly as on a live server: since Update 7 they give a stack no quality
  * of its own unless one is passed (the 6-argument constructor, the one {@code ItemStack#withQuality}
  * uses), so an unstamped stack reads its item's quality; only {@code getItem()} is answered locally
  * instead of by an item-map lookup.
@@ -84,7 +84,7 @@ public final class TestItems {
     /**
      * A stack made while its item was {@code made}, whose item now answers as {@code current}: the
      * shape a live stack takes when its item's {@code Quality} is reloaded, or the quality index
-     * order moves between boots, after the stack was made. Nothing was stamped on it, so on Update 7
+     * order moves between boots, after the stack was made. Nothing was stamped on it, so since Update 7
      * it reads {@code current}'s quality; {@code getItem()} reports {@code current}.
      */
     @Nonnull

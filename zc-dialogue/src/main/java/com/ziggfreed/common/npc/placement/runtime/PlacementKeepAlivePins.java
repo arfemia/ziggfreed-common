@@ -27,9 +27,9 @@ import com.ziggfreed.common.util.SafeLog;
  * chunk, unpin on the LAST to release it. Two placements in one chunk therefore cost one pin, and
  * removing one of them does not unpin the chunk out from under the other.
  *
- * <p><b>Residency, not ticking.</b> A pin keeps a column resident; it never kept the column, or on
- * Update 7 any of its sections, ticking: the engine stops a held column ticking once its active timer
- * runs out, and a section sleeps on its own timer. So the pin and the unpin read the column's residency
+ * <p><b>Residency, not ticking.</b> A pin keeps a column resident; it never kept the column, or since
+ * Update 7 any of its sections, ticking: a section sleeps on its own timer, and the engine stops a held
+ * column ticking once none of its sections tick. So the pin and the unpin read the column's residency
  * ({@code NpcPlacementService.residentChunk}), never its ticking flag, or a pin taken after a section
  * wake is refused and an unpin after the column stopped ticking leaks the count.
  *

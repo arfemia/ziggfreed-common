@@ -9,7 +9,7 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 
 /**
- * The chunk section holding a block, resolved the way the engine's own reader does on Update 7:
+ * The chunk section holding a block, resolved the way the engine's own reader does since Update 7:
  * {@code ChunkStore.getChunkSectionReferenceAtBlock}, a null or invalid ref read as absent, then a
  * component off that section ({@code BlockSection}, {@code EnvironmentSection}, a library section).
  * The one spelling of that lookup for zc-world's {@code BlockOps}, {@code BuildPermission} and

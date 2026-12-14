@@ -47,7 +47,7 @@ import com.ziggfreed.common.subject.Subject;
  * shows: a line the payout fills from the quantity is scaled, and one it cannot fill is kept whole or dropped.
  *
  * <p>Tagged {@code engine-items}: the write goes through the engine's own atomic writer
- * ({@code FileUtil.writeStringAtomic}), which on Update 7 logs at class init and so loads only under the
+ * ({@code FileUtil.writeStringAtomic}), which since Update 7 logs at class init and so loads only under the
  * engine's log manager ({@code engineItemTest}); so does the announcement a written Claim raises
  * ({@code HytaleServer}).
  */

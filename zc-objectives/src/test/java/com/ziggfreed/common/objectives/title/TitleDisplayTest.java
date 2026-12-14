@@ -33,7 +33,7 @@ import com.ziggfreed.common.ui.name.PlayerDisplayNames;
  * record and the fold only, which is what lets a page on any world thread name any player.
  *
  * <p>The tests that restart ({@code leaveAndRestart}) read back a file the record wrote through the
- * engine's own atomic writer, which on Update 7 loads only under the engine's log manager, so they
+ * engine's own atomic writer, which since Update 7 loads only under the engine's log manager, so they
  * alone are tagged {@code engine-items}; {@code ActiveTitlesTest} pins that a write the engine cannot
  * make never reaches the caller.
  */

@@ -48,13 +48,13 @@ import com.ziggfreed.common.world.TickingSections;
  * Every path is try-guarded so a missing asset / bad ref / IO error degrades to a no-op
  * (logged), never a throw into the caller.
  *
- * <p><b>The spawn point may still be on its way.</b> On Update 7 the world's spawn provider
+ * <p><b>The spawn point may still be on its way.</b> Since Update 7 the world's spawn provider
  * answers a future, and a provider that fits its point to the ground loads the spawn column
  * first ({@link SpawnPoints}). A point at hand places the NPC during the call, as before; a
  * point still loading places it in a later world-thread task once it lands, never by waiting
  * for it here.
  *
- * <p><b>The section must tick.</b> On Update 7 an NPC added into a chunk section that is not ticking
+ * <p><b>The section must tick.</b> Since Update 7 an NPC added into a chunk section that is not ticking
  * is parked, not placed ({@code TickingSections}). The placement goes in through
  * {@code TickingSections.whenTicking}: at once when the section ticks or wakes here on the world thread,
  * else once a section request lands, checking the marker again first.

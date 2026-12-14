@@ -188,7 +188,7 @@ public final class EncounterTickSystem extends EntityTickingSystem<EntityStore> 
         // spawned at its arena while the party is still elsewhere) holds it from the spawn, so the encounter
         // waits at its anchor for them instead of being unloaded, and its run (owner, difficulty, party,
         // multiplier, none of it saved with the chunk) lost, seconds after it rose. The subject can stand in
-        // another section than the encounter entity, and on Update 7 each section sleeps on its own timer,
+        // another section than the encounter entity, and since Update 7 each section sleeps on its own timer,
         // so its section is held too. Neither call wakes anything, so this system may make them.
         if (!run.isConcluded() && (run.isEngaged() || run.ownerKey() != null)) {
             EncounterChunkHold.holdTicking(store, ref);

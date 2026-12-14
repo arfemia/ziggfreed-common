@@ -113,7 +113,7 @@ class ItemReadingsTest {
     }
 
     /**
-     * The split between the two quality readings, on the one shape where they differ on Update 7: a
+     * The split between the two quality readings, on the one shape where they differ since Update 7: a
      * stack stamped with quality index 2 ({@code ItemStack#withQuality}, which {@code requalified}
      * builds through the same constructor) whose item authors index 4. The stamp is the stack's own,
      * so {@code hytale:item_quality}, which reads the STACK, answers 20. {@code hytale:tool_quality}
@@ -199,7 +199,7 @@ class ItemReadingsTest {
      * The held-tool readings are exactly their 2.1.x values. This recomputes the 2.1.x formulas
      * inline (quality and item level off the held ITEM, durability off the held stack) and holds the
      * paths the 2.2.0 resolvers take to them across a spread of qualities and levels, on stacks made
-     * the way the engine makes them (on Update 7 each reads its item's quality index, carrying none
+     * the way the engine makes them (since Update 7 each reads its item's quality index, carrying none
      * of its own). The tool quality path is the item read; the item level and durability paths take
      * the held stack.
      */

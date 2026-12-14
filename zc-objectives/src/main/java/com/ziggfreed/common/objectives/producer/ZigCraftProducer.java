@@ -31,12 +31,12 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
  * {@link CraftPayload} naming the RECIPE beside the output-item target, for a consumer keying
  * something per recipe (an XP table, a blacklist) rather than per thing made.
  *
- * <p><b>Known limitation.</b> The ECS subject of this event may be a workstation rather than the
- * player, and {@code CraftRecipeEvent.Post} carries no accessor naming the crafter (verified against
- * the official server source: it holds a recipe and a quantity, nothing else). So the crafting
- * player is resolved from the subject entity itself, which covers an inventory craft and misses a
- * workstation-emitted one. A workstation craft therefore does not count towards a standalone
- * server's objectives.
+ * <p><b>Which crafts count.</b> The engine fires this event only from a player's own crafting
+ * manager, for a craft from the inventory and at a crafting bench alike, with that player as the
+ * ECS subject; {@code CraftRecipeEvent.Post} carries no accessor naming the crafter (it holds a
+ * recipe and a quantity, nothing else), so the crafting player is resolved from the subject entity
+ * itself. A processing bench (a furnace, a campfire) fires no craft event as it works, so what it
+ * makes does not count towards a standalone server's objectives.
  */
 public final class ZigCraftProducer extends EntityEventSystem<EntityStore, CraftRecipeEvent.Post> {
 
@@ -50,8 +50,8 @@ public final class ZigCraftProducer extends EntityEventSystem<EntityStore, Craft
     @Nullable
     @Override
     public Query<EntityStore> getQuery() {
-        // Deliberately unfiltered: narrowing to PlayerRef would drop workstation-emitted craft
-        // events entirely rather than merely failing to attribute them.
+        // Unfiltered: the engine fires this event only on a player, and handle() still skips a
+        // subject that carries no PlayerRef.
         return Archetype.empty();
     }
 

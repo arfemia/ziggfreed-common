@@ -24,7 +24,7 @@ import org.junit.jupiter.api.io.TempDir;
  * shows nothing, and written to its file so a restart keeps every choice, online or not.
  *
  * <p>The tests that read back a file the record wrote go through the engine's own atomic writer,
- * which on Update 7 loads only under the engine's log manager, so they alone are tagged
+ * which since Update 7 loads only under the engine's log manager, so they alone are tagged
  * {@code engine-items}. The read tests, and the guard that keeps a write the engine cannot make from
  * reaching a caller, run in the plain {@code test} JVM, where a consumer mod's own tests run.
  */
@@ -69,7 +69,7 @@ class ActiveTitlesTest {
 
     /**
      * Tagged {@code engine-items}: the write goes through the engine's own atomic writer
-     * ({@code FileUtil.writeStringAtomic}), and on Update 7 that class logs at class init, which only
+     * ({@code FileUtil.writeStringAtomic}), and since Update 7 that class logs at class init, which only
      * the engine's log manager allows ({@code engineItemTest}). In the plain {@code test} JVM the write
      * cannot happen at all; the guard is pinned untagged below.
      */
@@ -261,7 +261,7 @@ class ActiveTitlesTest {
 
     /**
      * The record in a JVM whose engine writer cannot run (a consumer mod's unit tests, or this module's
-     * plain {@code test} task on Update 7): a change, a flush on the caller's thread and one handed to
+     * plain {@code test} task since Update 7): a change, a flush on the caller's thread and one handed to
      * the flusher never throw, and the record answers from memory, whatever the write does. Untagged
      * on purpose: it is the guard, and only the plain JVM proves it.
      */

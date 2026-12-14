@@ -9,7 +9,7 @@ import com.ziggfreed.common.world.TickingSections.SectionPos;
 import com.ziggfreed.common.world.TickingSections.State;
 
 /**
- * One sweep round's rule for the chunk section under an anchor, on Update 7, where an NPC stays in the
+ * One sweep round's rule for the chunk section under an anchor, since Update 7, where an NPC stays in the
  * world only in a TICKING section and a section ticks on its own, whatever its column does (zc-world's
  * {@code TickingSections}).
  *

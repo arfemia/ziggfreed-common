@@ -175,8 +175,8 @@ final class DungeonRun implements PaintJob {
                         + " %s; %d spawner children expanded, %d prefab entities left to the room logic; %s",
                 run, world, area, planId, seed, layout.rooms().size(), layout.pathLength(), generationMs, prepareMs,
                 chunks, paintMs, chunks == 0 ? 0.0 : paintMs / chunks,
-                onCaller == 0 ? "all on the painter threads"
-                        : onCaller + " of them on the asking thread while the painters were down",
+                onCaller == 0 ? "all on the engine's work pool"
+                        : onCaller + " of them on the asking thread",
                 childrenExpanded.get(), entitiesLeft.get(), logic.summary());
     }
 

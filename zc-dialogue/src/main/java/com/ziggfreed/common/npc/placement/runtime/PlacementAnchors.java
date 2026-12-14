@@ -51,7 +51,7 @@ import com.ziggfreed.common.util.SplitMix64;
  * <p>The pure helpers here take plain values and are unit-testable; only {@link #resolve} needs a
  * live world.
  *
- * <p>A {@code WorldSpawn} anchor's point is a future on Update 7: it reads through
+ * <p>A {@code WorldSpawn} anchor's point is a future since Update 7: it reads through
  * {@code WorldSpawnPoints}, which keeps one query per world on its way across passes and forces a
  * sweep when it lands, so the anchor places even after the reconciler's retry budget is spent.
  */

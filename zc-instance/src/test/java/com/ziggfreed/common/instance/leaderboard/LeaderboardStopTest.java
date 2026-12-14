@@ -25,7 +25,7 @@ import org.junit.jupiter.api.io.TempDir;
  * ever throws. The encounter board is written through its listener, which the library's stop calls.
  *
  * <p>The tests that read back a file the board wrote go through the engine's own atomic writer
- * ({@code FileUtil.writeStringAtomic}), which on Update 7 loads only under the engine's log manager, so
+ * ({@code FileUtil.writeStringAtomic}), which since Update 7 loads only under the engine's log manager, so
  * they alone are tagged {@code engine-items}. The guard that keeps a write the engine cannot make from
  * reaching a caller runs untagged, in the plain {@code test} JVM, where a consumer mod's own tests run.
  */
@@ -140,7 +140,7 @@ class LeaderboardStopTest {
 
     /**
      * The board in a JVM whose engine writer cannot run (a consumer mod's unit tests, or this module's plain
-     * {@code test} task on Update 7), or over a folder the server cannot write: a record, its debounced write
+     * {@code test} task since Update 7), or over a folder the server cannot write: a record, its debounced write
      * and the stops never throw, and the board answers from memory whatever the write does. Untagged on
      * purpose: it is the guard, and only the plain JVM proves it.
      */

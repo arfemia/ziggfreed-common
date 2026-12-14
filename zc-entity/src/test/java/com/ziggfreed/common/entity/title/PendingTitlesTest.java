@@ -22,7 +22,7 @@ import com.ziggfreed.common.entity.title.PendingTitles.Kind;
  * The queue of title changes owed to offline players: kept in order per player, written to its file
  * so a restart keeps it, and emptied for a player once paid.
  *
- * <p>The round trip reads back a file the engine's own atomic writer wrote, which on Update 7 loads
+ * <p>The round trip reads back a file the engine's own atomic writer wrote, which since Update 7 loads
  * only under the engine's log manager, so it alone is tagged {@code engine-items}
  * ({@code entity/title/CLAUDE.md}).
  */

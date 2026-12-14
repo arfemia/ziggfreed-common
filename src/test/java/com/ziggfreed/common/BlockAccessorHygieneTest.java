@@ -37,7 +37,7 @@ import org.junit.jupiter.api.Test;
  * {@code src/main/java}, found by walking, so a new module is covered the day it appears. Comments and
  * string literals are blanked first, so prose naming the old accessors never trips it. A
  * {@code getBlockType()} or {@code getEnvironment()} with no arguments (a block event's or an entity's
- * own accessor) is not a cell read and passes. There is no escape marker: the accessors are gone on
+ * own accessor) is not a cell read and passes. There is no escape marker: the accessors are gone since
  * Update 7, so no call can be kept. A {@code javap} linkage check against the server jar is the complete
  * check; this scan keeps the commonest forms from coming back between those runs.
  */

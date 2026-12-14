@@ -33,10 +33,8 @@ import org.junit.jupiter.api.Test;
  *
  * <p><b>Why it is worth a build failure.</b> Each seam is where the next engine rename lands: the
  * banner's boolean overloads and the page update moved under Update 7, and a second caller is a second
- * place that move breaks, silently, since every caller sits in a catch. The renamed names fail the
- * compile on Update 7 anyway; the scan says what to use instead. The Update 8 schedulers still compile on
- * Update 7, so on the live line this scan is the only thing that stops a new call the port would have to
- * find again.
+ * place that move breaks, silently, since every caller sits in a catch. The renamed names and the
+ * schedulers Update 8 removes fail the compile anyway; the scan says what to use instead.
  *
  * <p><b>What is scanned</b>: every {@code .java} file under the wiring root's and every module's
  * {@code src/main/java}, found by walking, so a new module is covered the day it appears. Comments,

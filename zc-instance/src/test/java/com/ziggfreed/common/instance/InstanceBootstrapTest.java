@@ -35,7 +35,7 @@ class InstanceBootstrapTest {
 
     /**
      * Tagged {@code engine-items}: it reads back what the stop wrote through the engine's own atomic
-     * writer, which on Update 7 loads only under the engine's log manager.
+     * writer, which since Update 7 loads only under the engine's log manager.
      */
     @Tag("engine-items")
     @Test

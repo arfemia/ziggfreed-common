@@ -228,7 +228,7 @@ class ZigTitleComponentTest {
     }
 
     /**
-     * Tagged {@code engine-items}: leaving writes through the engine's own atomic writer, which on
+     * Tagged {@code engine-items}: leaving writes through the engine's own atomic writer, which since
      * Update 7 loads only under the engine's log manager ({@code engineItemTest}); in the plain
      * {@code test} JVM the write cannot happen, and {@code ActiveTitlesTest} pins that it never
      * reaches the caller.

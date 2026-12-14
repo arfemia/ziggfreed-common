@@ -22,7 +22,7 @@ import com.ziggfreed.common.util.SafeLog;
  * Whether an entity added at a block stays in the world, and how to make it stay: the chunk SECTION
  * under it must be ticking.
  *
- * <p><b>Why the section.</b> On Update 7 a chunk section loads asleep (carrying {@code NonTicking})
+ * <p><b>Why the section.</b> Since Update 7 a chunk section loads asleep (carrying {@code NonTicking})
  * whatever its column's state, and the column's ticking flag no longer reaches its sections. An entity
  * added into a section that is not ticking is parked on the spot: the engine moves it into the section's
  * saved entity list, {@code Store.addEntity} answers null ({@code NPCPlugin.spawnEntity} logs "Unable to

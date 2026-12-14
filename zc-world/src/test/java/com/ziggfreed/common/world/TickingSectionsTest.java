@@ -138,7 +138,7 @@ class TickingSectionsTest {
 
     @Test
     void parkedSpawnRegression_aSleepingSectionInMemoryIsWokenBeforeTheStepRuns() {
-        // X29: on Update 7 a section loads asleep whatever its column does, and an NPC added into it is
+        // X29: since Update 7 a section loads asleep whatever its column does, and an NPC added into it is
         // parked on the spot with its post-spawn never run. The step must never see a sleeping section.
         FakeSections sections = new FakeSections().with(HUB, State.PARKING);
         HeldTasks world = new HeldTasks();

@@ -19,16 +19,16 @@ import com.ziggfreed.common.util.SafeLog;
  * <h2>Two engine doors; why the meta store is primary</h2>
  * <p><b>Primary: the context meta store.</b> {@link InteractionContext} owns a
  * {@code DynamicMetaStore<InteractionContext>} over the OPEN
- * {@code Interaction.CONTEXT_META_REGISTRY} ({@code InteractionContext.java:108,134};
- * {@code Interaction.java:208}). {@code MetaRegistry.registerMetaObject()} is public and its
+ * {@code Interaction.CONTEXT_META_REGISTRY} ({@code InteractionContext.java:114,145};
+ * {@code Interaction.java:226}). {@code MetaRegistry.registerMetaObject()} is public and its
  * no-arg overload registers a transient, null-defaulted {@code MetaKey<T>}
- * ({@code IMetaRegistry.java:56}). {@code DynamicMetaStore.putMetaObject}/
+ * ({@code IMetaRegistry.java:66}). {@code DynamicMetaStore.putMetaObject}/
  * {@code getIfPresentMetaObject}/{@code removeMetaObject} are all public
- * ({@code DynamicMetaStore.java:38,43}). <b>Critically, {@code InteractionContext.duplicate()}
- * does {@code ctx.metaStore.copyFrom(metaStore)} ({@code InteractionContext.java:294-297}), and a
- * Selector hit fork IS exactly a {@code duplicate()} that only overwrites its
- * {@code TARGET_ENTITY}/{@code HIT_LOCATION} meta afterwards
- * ({@code SelectInteraction.java:331-336}) - therefore a scope stashed once on the root context
+ * ({@code DynamicMetaStore.java:38,43,50}). <b>Critically, {@code InteractionContext.duplicate()}
+ * does {@code ctx.metaStore.copyFrom(metaStore)} ({@code InteractionContext.java:307-310}), and a
+ * Selector hit fork IS exactly a {@code duplicate()} that afterwards touches only the engine's own
+ * target meta ({@code TARGET_ENTITY}, {@code HIT_LOCATION} and its select store set, the block
+ * targets removed; {@code SelectInteraction.java:320-327}) - therefore a scope stashed once on the root context
  * SURVIVES into every per-target fork automatically,</b> with zero forwarding code on the
  * consumer's part. That survival property is the whole reason this door was picked over the
  * alternative below: it is typed, transient (never persisted), needs no string coercion, and
@@ -36,7 +36,7 @@ import com.ziggfreed.common.util.SafeLog;
  *
  * <p><b>Secondary: {@link #applyVars}, the {@code InteractionVars} getter.</b>
  * {@code setInteractionVarsGetter(Function<InteractionContext, Map<String,String>>)}
- * ({@code InteractionContext.java:434}) is ALSO copied by {@code duplicate()} (line 296) and
+ * ({@code InteractionContext.java:449}) is ALSO copied by {@code duplicate()} (line 309) and
  * feeds {@code Replace}/{@code InteractionVars} resolution in native chain content. It is
  * String -&gt; String only, so it exists for ASSET SELECTION (picking an impact fragment by
  * school, a variant id, ...) - never for numbers; {@link ParamSlot}/{@link ParamFold} are the

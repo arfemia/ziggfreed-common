@@ -44,7 +44,7 @@ import com.ziggfreed.common.world.TickingSections;
  * neither bind, scale nor pay what it stood up.
  *
  * <p>The engine keeps an entity only in a chunk SECTION that is ticking: one added into a section that
- * is not is unloaded into that section's own entity list on the spot, and on Update 7 a section sleeps
+ * is not is unloaded into that section's own entity list on the spot, and since Update 7 a section sleeps
  * whatever its column does (zc-world's {@code TickingSections}). {@link #spawn} wakes a section that is
  * in memory and refuses one that is not, so it never leaves an encounter parked; the console, or a call
  * placing a boss somewhere nobody is, goes through {@link #spawnWhenLoaded}, which asks the chunk store

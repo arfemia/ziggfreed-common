@@ -332,9 +332,9 @@ public final class NpcPlacementService {
     /**
      * The {@code WorldChunk} at {@code index} when it is resident, ticking or not; null when it is not.
      * Package-visible so {@link PlacementKeepAlivePins} pins and unpins through the same read. A pin keeps
-     * a column resident, and the engine stops a held column ticking once its active timer runs out, so a
-     * read that also asked for ticking would refuse a pin taken after a section wake (which ticks the
-     * section, not its column) and skip an unpin, leaking the keep-loaded count.
+     * a column resident, not ticking: the engine stops a held column ticking once none of its sections
+     * tick, so a read that also asked for ticking would refuse a pin or an unpin whenever the column
+     * sleeps, and a skipped unpin leaks the keep-loaded count.
      */
     @Nullable
     static WorldChunk residentChunk(@Nonnull World world, long index) {

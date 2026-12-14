@@ -12,21 +12,22 @@ import javax.annotation.Nullable;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
- * The worker threads a generated dungeon's chunks are painted on, and its runs laid out and prepared on, so neither
- * ever costs a world thread. Started at the library's setup ({@link #start}) and stopped at its shutdown
- * ({@link #shutdown}): the stop takes no new work, lets a chunk already being painted finish (up to
+ * The worker threads a generated dungeon's runs are laid out and prepared on ({@link GeneratedRuns#open}), so that
+ * never costs a world thread. A run's chunks are not painted here: the engine runs each chunk as a work item on its
+ * own pool ({@link PrefabPaint#generate}). Started at the library's setup ({@link #start}) and stopped at its shutdown
+ * ({@link #shutdown}): the stop takes no new work, lets a run already being built finish (up to
  * {@link #STOP_WAIT_SECONDS}), and never interrupts one, so no thread outlives a stopped server by more than that
  * wait.
  *
  * <p>Work handed here while the pool is down (before setup, after shutdown, in a unit-test JVM) runs on the caller's
- * own thread instead ({@link #run}), so nothing is ever lost; the run's measurement line counts those chunks apart.
+ * own thread instead ({@link #run}), so nothing is ever lost.
  */
 public final class DungeonPainters {
 
     /** How many painter threads run (lead's call from the spike: two kept up at 4.2 ms a chunk). */
     static final int THREADS = 2;
 
-    /** How long the stop waits for a chunk already being painted. */
+    /** How long the stop waits for a run already being built. */
     static final long STOP_WAIT_SECONDS = 2L;
 
     private static final String THREAD_PREFIX = "zc-dungeon-paint-";
@@ -55,7 +56,7 @@ public final class DungeonPainters {
 
     /**
      * Stop the painter threads: no new work is taken, work already queued or running finishes, and the stop waits up
-     * to {@link #STOP_WAIT_SECONDS} for it, never interrupting a chunk half painted. Harmless twice, and never throws.
+     * to {@link #STOP_WAIT_SECONDS} for it, never interrupting a run half built. Harmless twice, and never throws.
      */
     public static void shutdown() {
         ExecutorService stopping;
@@ -69,8 +70,8 @@ public final class DungeonPainters {
         stopping.shutdown();
         try {
             if (!stopping.awaitTermination(STOP_WAIT_SECONDS, TimeUnit.SECONDS)) {
-                SafeLog.warn("[dungeon] a painter was still painting " + STOP_WAIT_SECONDS
-                        + " seconds into the stop; its thread ends once that chunk is done");
+                SafeLog.warn("[dungeon] a painter was still building a run " + STOP_WAIT_SECONDS
+                        + " seconds into the stop; its thread ends once that run is done");
             }
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();

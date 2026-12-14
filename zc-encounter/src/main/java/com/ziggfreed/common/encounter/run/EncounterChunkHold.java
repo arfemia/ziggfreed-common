@@ -12,13 +12,13 @@ import com.ziggfreed.common.world.TickingSections;
 /**
  * Keeps an OPEN fight's chunk sections ticking: while a run is engaged and not yet settled, the tick
  * resets the active timer of the encounter entity's chunk section and of its subject's (the boss the
- * fight is about, which can stand in another section), and of their columns, the lever the engine pulls
- * for a section a player's hot sphere covers, so the fight keeps running long enough for the binding's
- * own guards to decide it. Without it a section nobody is near stops ticking within seconds, the
- * encounter entity is unloaded with it, and the run ends as a world unload before
- * {@code WipeGraceSeconds} could let a player run back or {@code MaxRunSeconds} could time it out. On
- * Update 7 the section is what counts: it sleeps on its own timer whatever its column does (zc-world's
- * {@code TickingSections}), so holding the column alone no longer holds the fight.
+ * fight is about, which can stand in another section), the lever the engine pulls for a section a
+ * player's hot sphere covers, so the fight keeps running long enough for the binding's own guards to
+ * decide it. Without it a section nobody is near stops ticking within seconds, the encounter entity is
+ * unloaded with it, and the run ends as a world unload before {@code WipeGraceSeconds} could let a
+ * player run back or {@code MaxRunSeconds} could time it out. Since Update 7 the section is what
+ * counts: it sleeps on its own timer whatever its column does (zc-world's {@code TickingSections}). The
+ * column keeps no timer to hold: the engine stops it ticking once none of its sections tick.
  *
  * <p>The hold is the open window, and for an OWNED run (one a consumer spawned with an owner key,
  * a round standing its boss up at an arena the party has not reached yet) the wait before it as
@@ -33,7 +33,7 @@ import com.ziggfreed.common.world.TickingSections;
  *
  * <p>World thread only, and called from inside the encounter tick system, so it never wakes a section
  * (a wake re-adds entities, which a store refuses while it processes): it reads the section and resets
- * two timers. Never throws.
+ * its timer. Never throws.
  */
 public final class EncounterChunkHold {
 
@@ -41,8 +41,8 @@ public final class EncounterChunkHold {
     }
 
     /**
-     * Reset the active timer of the chunk section under {@code encounterRef}, and its column's; answers
-     * whether the section was ticking. The encounter tick calls it for the encounter entity and again for
+     * Reset the active timer of the chunk section under {@code encounterRef}; answers whether the section
+     * was ticking. The encounter tick calls it for the encounter entity and again for
      * its subject, so a fight whose boss stands in another section holds both.
      */
     public static boolean holdTicking(@Nonnull Store<EntityStore> store, @Nonnull Ref<EntityStore> encounterRef) {

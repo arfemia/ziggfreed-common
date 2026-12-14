@@ -26,7 +26,7 @@ import org.junit.jupiter.api.io.TempDir;
  * moves there from the library's data folder on the first load that finds it only in the old one.
  *
  * <p>The tests that read back a file the totals wrote go through the engine's own atomic writer
- * ({@code FileUtil.writeStringAtomic}), which on Update 7 loads only under the engine's log manager, so
+ * ({@code FileUtil.writeStringAtomic}), which since Update 7 loads only under the engine's log manager, so
  * they alone are tagged {@code engine-items} (as zc-loot's {@code PendingRewardStoreTest} and zc-entity's
  * {@code ActiveTitlesTest} are there). The read tests, whose files are written here with plain
  * {@code Files.writeString}, and the guard that keeps a write the engine cannot make from reaching a
@@ -224,7 +224,7 @@ class ServerTalliesTest {
 
     /**
      * The totals in a JVM whose engine writer cannot run (a consumer mod's unit tests, or this module's plain
-     * {@code test} task on Update 7), or over a folder the server cannot write: a count, its debounced write
+     * {@code test} task since Update 7), or over a folder the server cannot write: a count, its debounced write
      * and the stop's write never throw, and the totals answer from memory whatever the write does. Untagged
      * on purpose: it is the guard, and only the plain JVM proves it.
      */

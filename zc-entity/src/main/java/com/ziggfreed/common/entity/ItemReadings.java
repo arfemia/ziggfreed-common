@@ -35,7 +35,7 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
  * stack, an empty stack, or an engine read that threw. Every engine read is try-guarded, because
  * every caller is a gate or a formula where a failed lookup must degrade to "cannot tell".
  *
- * <p><b>A stack's quality and its item's quality are two readings.</b> On Update 7 a stack carries a
+ * <p><b>A stack's quality and its item's quality are two readings.</b> Since Update 7 a stack carries a
  * quality of its own only when one is stamped on it ({@code ItemStack#withQuality}, saved with the stack
  * under its {@code QualityOverride} key); a stack with none reads its item's quality as the item authors
  * it NOW. So {@link #quality(ItemStack)} reads the quality a stack was stamped with, else its item's

@@ -26,7 +26,7 @@ import org.junit.jupiter.api.io.TempDir;
  * rows with it, so it leaves no orphan behind, and a world gone while nothing listened (deleted while
  * the server was down) is pruned at the next start.
  *
- * <p>The ledger writes through the engine's atomic writer, which on Update 7 loads only under the engine's
+ * <p>The ledger writes through the engine's atomic writer, which since Update 7 loads only under the engine's
  * log manager, so the tests that read a written ledger back are tagged {@code engine-items}.
  */
 class NpcPlacementWorldRemovalTest {

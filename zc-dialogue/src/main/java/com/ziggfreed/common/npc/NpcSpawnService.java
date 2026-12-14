@@ -36,7 +36,7 @@ import com.ziggfreed.common.world.TickingSections;
  * minigame NPC is fire-and-forget). The NPC's appearance, stationary behavior, and
  * its press-F interaction all live in the role asset; this service only places it.
  *
- * <p><b>Only into a ticking section.</b> On Update 7 an NPC added into a chunk section that is not
+ * <p><b>Only into a ticking section.</b> Since Update 7 an NPC added into a chunk section that is not
  * ticking is parked on the spot: the engine answers null, the post-spawn never runs, and the NPC comes
  * back on its own once a player walks near, beside any retry (zc-world's {@code TickingSections}). So
  * {@link #spawnRole} wakes a section in memory first and refuses one that is not, never parking an NPC;
@@ -148,7 +148,7 @@ public final class NpcSpawnService {
      * The world spawn point (the caller applies any offset) when the world's spawn provider has it at
      * hand, else {@code playerRef}'s current position. Fully generic. World-thread only.
      *
-     * <p>It never waits: on Update 7 a spawn point can be a column load away (a provider fitting its
+     * <p>It never waits: since Update 7 a spawn point can be a column load away (a provider fitting its
      * point to the ground loads the spawn column first), and this answers now, on the world thread, so
      * a point still loading reads as none and the player's position answers. A caller that must have
      * the spawn point itself asks {@link SpawnPoints#ask} and continues with

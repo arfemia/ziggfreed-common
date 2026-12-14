@@ -25,10 +25,11 @@ import com.ziggfreed.common.util.SafeLog;
  * client-trusting {@code SelectInteraction} sweep.
  *
  * <p><b>Why this exists.</b> {@code SelectInteraction.getWaitForDataFrom()} returns
- * {@code WaitForDataFrom.Client} (verified, {@code SelectInteraction.java:220-221}) - the
+ * {@code WaitForDataFrom.Client} (verified, {@code SelectInteraction.java:222-223}) - the
  * native selector trusts client-reported hit sets. It is disqualified as an ability's
  * targeting authority. This class resolves the target LIST; the CONSUMER's own Type does
- * the per-target fork using the exact engine idiom ({@code SelectInteraction.java:329-364}):
+ * the per-target fork using the engine's idiom ({@code SelectInteraction.java:317-353}, which also
+ * sets the hit location and clears the block targets on the duplicate):
  * <pre>{@code
  * subCtx = context.duplicate();
  * subCtx.getMetaStore().putMetaObject(Interaction.TARGET_ENTITY, ref);

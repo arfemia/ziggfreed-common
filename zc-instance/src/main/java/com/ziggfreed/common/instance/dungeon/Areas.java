@@ -54,7 +54,7 @@ import it.unimi.dsi.fastutil.shorts.Short2ObjectMap;
  * screen, and pasted afresh for the next party once every player has left it.
  *
  * <p><b>A paste.</b> The prefab buffer loads off the world thread ({@code PrefabBufferUtil.getCached}). On the
- * copy's thread every chunk section the prefab covers is woken through zc-world's {@code TickingSections}: on
+ * copy's thread every chunk section the prefab covers is woken through zc-world's {@code TickingSections}: since
  * Update 7 a section loads asleep, and an entity added into a sleeping section is parked out of the world
  * until a player comes near, so a wake keeps the pasted entities live and brings back any the last party left
  * parked there. The region then loads ({@code PrefabUtil.loadPasteRegionAsync}, since a cell in a section
