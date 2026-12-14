@@ -19,7 +19,7 @@ import com.hypixel.hytale.server.core.universe.world.spawn.ISpawnProvider;
 /**
  * A world's spawn point, asked of its spawn provider without ever waiting for it on the world thread.
  *
- * <p><b>Why it is a future.</b> Update 7 answers a spawn point as a {@link CompletableFuture}
+ * <p><b>Why it is a future.</b> Since Update 7 the engine answers a spawn point as a {@link CompletableFuture}
  * ({@code ISpawnProvider.getSpawnPointAsync}). A provider that fits its point to the ground
  * ({@code FitToHeightMapSpawnProvider}) loads the spawn column first, and the world thread is what
  * finishes that load, so joining the future there could stall the very tick it waits on. A point is

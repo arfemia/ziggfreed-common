@@ -33,6 +33,7 @@ import com.hypixel.hytale.server.core.entity.entities.ProjectileComponent;
 import com.hypixel.hytale.server.core.modules.entity.component.ModelComponent;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.match.NamePattern;
+import com.ziggfreed.common.damage.DamageCauseIds;
 import com.ziggfreed.common.damage.HitTags;
 import com.ziggfreed.common.damage.onhit.Crits;
 import com.ziggfreed.common.damage.weakspot.WeakSpots;
@@ -357,7 +358,7 @@ public final class HitReads {
     static Double fallOf(@Nonnull ComponentAccessor<EntityStore> accessor, @Nullable Ref<EntityStore> struck,
             @Nonnull Damage damage) {
         try {
-            int fall = DamageCause.getAssetMap().getIndex("Fall");
+            int fall = DamageCause.getAssetMap().getIndex(DamageCauseIds.FALL);
             if (struck == null || !struck.isValid() || fall == AssetMapWithIndexes.NOT_FOUND
                     || damage.getDamageCauseIndex() != fall) {
                 return null;

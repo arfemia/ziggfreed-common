@@ -1,5 +1,5 @@
 {
-  "$Comment": "Every item a player crafts by hand (a craft of five counts five), with one line per item beside the total. Crafts at a workstation do not count yet: the game does not say who made them.",
+  "$Comment": "Every item a player crafts, from the inventory or at a crafting bench, with one line per item beside the total. What a processing bench makes (a furnace, a campfire) does not count: the game fires no craft event for it.",
   "NameKey": "ziggfreedcommon.stats.items_crafted",
   "Kind": "Sum",
   "Format": "Count",

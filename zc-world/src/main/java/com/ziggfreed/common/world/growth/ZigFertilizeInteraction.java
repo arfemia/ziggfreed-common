@@ -3,7 +3,10 @@ package com.ziggfreed.common.world.growth;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import com.hypixel.hytale.builtin.adventure.farming.states.FarmingBlock;
 import com.hypixel.hytale.builtin.adventure.farming.states.TilledSoilBlock;
+import com.hypixel.hytale.codec.Codec;
+import com.hypixel.hytale.codec.KeyedCodec;
 import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.hypixel.hytale.component.CommandBuffer;
 import com.hypixel.hytale.component.Ref;
@@ -17,12 +20,14 @@ import com.hypixel.hytale.server.core.entity.InteractionContext;
 import com.hypixel.hytale.server.core.modules.block.BlockEntity;
 import com.hypixel.hytale.server.core.modules.interaction.interaction.CooldownHandler;
 import com.hypixel.hytale.server.core.modules.interaction.interaction.config.SimpleInstantInteraction;
+import com.hypixel.hytale.server.core.modules.interaction.interaction.util.InteractionValidation;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.chunk.section.BlockComponentSection;
 import com.hypixel.hytale.server.core.universe.world.chunk.section.BlockSection;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.core.util.FillerBlockUtil;
+import com.ziggfreed.common.asset.EditorSchema;
 import com.ziggfreed.common.interaction.type.InteractionCtx;
 import com.ziggfreed.common.interaction.type.InteractionOutcome;
 import com.ziggfreed.common.util.SafeLog;
@@ -38,22 +43,41 @@ import com.ziggfreed.common.world.BlockAsk;
  * Temple, never on a claim the user may not build in). A block already fertilized is left as it is.
  *
  * <pre>{@code
- * { "Type": "FertilizeSoil", "Next": { "Type": "ZigFertilize", "Next": { "Type": "ModifyInventory", ... } } }
+ * { "Type": "FertilizeSoil",
+ *   "Next": { "Type": "ZigFertilize", "Next": { "Type": "ModifyInventory", ... } },
+ *   "Failed": { "Type": "ZigFertilize", "AlreadyFertilized": true, "Next": { "Type": "ModifyInventory", ... } } }
  * }</pre>
  *
- * <p>It always resolves Finished, so the chain's next step spends the one use the game spends, however many blocks it
- * covered: a user who meets no rule fertilizes the one block, as the game does. The library's copy of the game's
- * {@code Fertilizer_Use} runs it.
+ * <p>After the game's step it always resolves Finished, so the chain's next step spends the one use the game spends,
+ * however many blocks it covered: a user who meets no rule fertilizes the one block, as the game does. The game's step
+ * refuses a block that is fertilized already (and so spends nothing); in its {@code Failed} branch this step, written
+ * with {@code AlreadyFertilized}, spreads anyway around a block in the user's reach that is fertilized tilled soil as
+ * the game reads its target (a crop's soil beneath it counts), and resolves Finished, spending one use, only when it
+ * fertilized at least one other block. Every other refusal (no block, out of reach, no soil) spreads nothing and spends
+ * nothing. The library's copy of the game's {@code Fertilizer_Use} runs it.
  */
 public final class ZigFertilizeInteraction extends SimpleInstantInteraction {
 
     /** The authored {@code "Type"} name. */
     public static final String TYPE_NAME = "ZigFertilize";
 
+    @Nullable protected Boolean alreadyFertilized;
+
     /** Lazy holder: an eager codec would class-init {@code Interaction}, which throws outside a live server. */
     private static final class Holder {
         static final BuilderCodec<ZigFertilizeInteraction> CODEC = BuilderCodec.builder(
-                ZigFertilizeInteraction.class, ZigFertilizeInteraction::new, SimpleInstantInteraction.CODEC).build();
+                        ZigFertilizeInteraction.class, ZigFertilizeInteraction::new, SimpleInstantInteraction.CODEC)
+                .appendInherited(new KeyedCodec<>("AlreadyFertilized", Codec.BOOLEAN, false),
+                        (i, v) -> i.alreadyFertilized = v, i -> i.alreadyFertilized,
+                        (i, p) -> i.alreadyFertilized = p.alreadyFertilized)
+                .metadata(EditorSchema.defaultValue(false))
+                .documentation("For this step in the Failed branch of the game's FertilizeSoil, which refuses soil "
+                        + "that is fertilized already: the square spreads only around a block in the user's reach that "
+                        + "is fertilized tilled soil (a crop's soil beneath it counts, as the game reads its target), and "
+                        + "the step fails, so the chain's next step spends nothing, unless it fertilized at least one "
+                        + "other block. Off when unauthored: the step follows the game's own fertilize and always "
+                        + "succeeds.").add()
+                .build();
     }
 
     /** The codec, built on first call. Only registration invokes this. */
@@ -77,25 +101,37 @@ public final class ZigFertilizeInteraction extends SimpleInstantInteraction {
     @Override
     protected void firstRun(@Nonnull InteractionType interactionType, @Nonnull InteractionContext ctx,
             @Nonnull CooldownHandler cooldownHandler) {
+        boolean afterRefusal = Boolean.TRUE.equals(alreadyFertilized);
+        int[] fertilized = new int[1];
         try {
             Ref<EntityStore> user = InteractionCtx.owner(ctx);
             World world = InteractionCtx.world(ctx);
             CommandBuffer<EntityStore> buffer = InteractionCtx.buffer(ctx);
             BlockPosition target = ctx.getTargetBlock();
-            if (user != null && world != null && buffer != null && target != null) {
-                spread(world, user, buffer, target.x, target.y, target.z);
+            if (user != null && world != null && buffer != null && target != null
+                    && (!afterRefusal || aimsAtFertilizedSoil(ctx, world, buffer, target))) {
+                spread(world, user, buffer, target.x, target.y, target.z, fertilized);
             }
         } catch (Throwable t) {
             SafeLog.warn("[growth] " + TYPE_NAME + " could not spread the fertilizer", t);
         } finally {
-            // The use happened (the game's own step fertilized its block): the chain goes on to spend it.
-            InteractionOutcome.finished(ctx);
+            if (!afterRefusal || fertilized[0] > 0) {
+                // The use happened (the game's own step fertilized its block, or this one fertilized another): the
+                // chain goes on to spend it.
+                InteractionOutcome.finished(ctx);
+            } else {
+                // The game refused the block and nothing else was fertilized: the chain spends nothing.
+                InteractionOutcome.failed(ctx);
+            }
         }
     }
 
-    /** Fertilize every tilled block of the user's square around the target but the ones already fertilized. */
+    /**
+     * Fertilize every tilled block of the user's square around the target but the target and the ones already
+     * fertilized, counting each one fertilized into {@code fertilized[0]}.
+     */
     private static void spread(@Nonnull World world, @Nonnull Ref<EntityStore> user,
-            @Nonnull CommandBuffer<EntityStore> buffer, int x, int y, int z) {
+            @Nonnull CommandBuffer<EntityStore> buffer, int x, int y, int z, @Nonnull int[] fertilized) {
         int across = FertilizerReachConfig.acrossFor(user, world);
         if (across <= 1) {
             return;
@@ -106,10 +142,10 @@ public final class ZigFertilizeInteraction extends SimpleInstantInteraction {
         for (int dx = -before; dx <= after; dx++) {
             for (int dz = -before; dz <= after; dz++) {
                 if (dx == 0 && dz == 0) {
-                    // The game's own step has done the target.
+                    // The game's own step has done the target (or found it fertilized already).
                     continue;
                 }
-                BlockAsk.Refusal refusal = fertilize(world, user, buffer, x + dx, y, z + dz);
+                BlockAsk.Refusal refusal = fertilize(world, user, buffer, x + dx, y, z + dz, fertilized);
                 if (refusal.refuses() && !told) {
                     BlockAsk.tell(buffer, user, refusal);
                     told = true;
@@ -119,12 +155,13 @@ public final class ZigFertilizeInteraction extends SimpleInstantInteraction {
     }
 
     /**
-     * Fertilize the tilled soil at the column: at {@code y}, else under it. Answers the one check's refusal when it
-     * refused the cell, else {@link BlockAsk.Refusal#NONE} (fertilized, or nothing to fertilize there).
+     * Fertilize the tilled soil at the column: at {@code y}, else under it, counting it into {@code fertilized[0]} when
+     * it was. Answers the one check's refusal when it refused the cell, else {@link BlockAsk.Refusal#NONE} (fertilized,
+     * or nothing to fertilize there).
      */
     @Nonnull
     private static BlockAsk.Refusal fertilize(@Nonnull World world, @Nonnull Ref<EntityStore> user,
-            @Nonnull CommandBuffer<EntityStore> buffer, int x, int y, int z) {
+            @Nonnull CommandBuffer<EntityStore> buffer, int x, int y, int z, @Nonnull int[] fertilized) {
         ChunkStore chunks = world.getChunkStore();
         Store<ChunkStore> store = chunks.getStore();
         int soilY = y;
@@ -178,7 +215,82 @@ public final class ZigFertilizeInteraction extends SimpleInstantInteraction {
                 above.setTicking(x, soilY + 1, z, true);
             }
         }
+        fertilized[0]++;
         return BlockAsk.Refusal.NONE;
+    }
+
+    /**
+     * In the game's {@code Failed} branch: was the target refused only for being fertilized already? True when it is
+     * within the user's reach by the game's own block check ({@code InteractionValidation}, as the game's step asks it)
+     * and is fertilized tilled soil as the game's {@code FertilizeSoil} reads its target ({@link #fertilizedSoilAt}).
+     * Read only.
+     */
+    private static boolean aimsAtFertilizedSoil(@Nonnull InteractionContext ctx, @Nonnull World world,
+            @Nonnull CommandBuffer<EntityStore> buffer, @Nonnull BlockPosition target) {
+        Ref<EntityStore> entity = InteractionCtx.firingEntity(ctx);
+        if (entity == null) {
+            return false;
+        }
+        // The game's own step asks with the chain's held item and the raw contact block, else the target.
+        BlockPosition contact = ctx.getTargetBlockRaw();
+        if (!InteractionValidation.canEntityInteractWithBlock(entity, buffer, ctx.getHeldItem(), target,
+                contact != null ? contact : target)) {
+            return false;
+        }
+        return fertilizedSoilAt(world, target.x, target.y, target.z);
+    }
+
+    /**
+     * Is the block at the cell fertilized tilled soil, read as the game's {@code FertilizeSoil} reads its target: the
+     * cell's own tilled soil, else, when the cell holds a farming block (a crop), the tilled soil beneath it? Read only:
+     * nothing is created or changed.
+     */
+    private static boolean fertilizedSoilAt(@Nonnull World world, int x, int y, int z) {
+        ChunkStore chunks = world.getChunkStore();
+        Store<ChunkStore> store = chunks.getStore();
+        Ref<ChunkStore> section = chunks.getChunkSectionReferenceAtBlock(x, y, z);
+        BlockSection blocks = sectionBlocks(store, section);
+        BlockComponentSection components = blocks == null ? null
+                : store.getComponent(section, BlockComponentSection.getComponentType());
+        if (components == null) {
+            return false;
+        }
+        int index = ChunkUtil.indexBlock(x, y, z);
+        BlockType type = BlockType.getAssetMap().getAsset(blocks.get(index));
+        if (type == null) {
+            return false;
+        }
+        TilledSoilBlock soil = tilledSoilOf(store, components, index);
+        if (soil == null) {
+            if (!BlockEntity.declaresComponent(type, FarmingBlock.getComponentType())) {
+                return false;
+            }
+            int belowY = y - 1;
+            if (ChunkUtil.chunkCoordinate(belowY) != ChunkUtil.chunkCoordinate(y)) {
+                section = chunks.getChunkSectionReferenceAtBlock(x, belowY, z);
+                blocks = sectionBlocks(store, section);
+                components = blocks == null ? null
+                        : store.getComponent(section, BlockComponentSection.getComponentType());
+                if (components == null) {
+                    return false;
+                }
+            }
+            index = ChunkUtil.indexBlock(x, belowY, z);
+            if (BlockType.getAssetMap().getAsset(blocks.get(index)) == null) {
+                return false;
+            }
+            soil = tilledSoilOf(store, components, index);
+        }
+        return soil != null && soil.isFertilized();
+    }
+
+    /** The game's tilled soil on the cell's block entity, or null when the cell has none. */
+    @Nullable
+    private static TilledSoilBlock tilledSoilOf(@Nonnull Store<ChunkStore> store,
+            @Nonnull BlockComponentSection components, int index) {
+        Ref<ChunkStore> entity = components.getBlockReference(index);
+        return entity == null || !entity.isValid() ? null
+                : store.getComponent(entity, TilledSoilBlock.getComponentType());
     }
 
     @Nullable

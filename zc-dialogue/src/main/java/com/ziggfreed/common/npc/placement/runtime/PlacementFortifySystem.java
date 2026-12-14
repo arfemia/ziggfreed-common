@@ -27,7 +27,7 @@ import com.ziggfreed.common.util.SafeLog;
  * Applies a placement's {@code Fortify} bonus as a placed NPC enters the store, on a fresh spawn and on a
  * load alike, the way the engine's own {@code BalancingInitialisationSystem} applies a role's health.
  *
- * <p><b>Why at the add.</b> On Update 7 the engine parks an NPC added into a chunk section that is not
+ * <p><b>Why at the add.</b> Since Update 7 the engine parks an NPC added into a chunk section that is not
  * ticking, and a parked add never runs its post-spawn, where {@code NpcPlacementService.place} used to
  * apply the bonus; a copy that comes back from a park comes back as a load with no bonus. The spawn's
  * {@code preAddToWorld} hook cannot carry it either: the holder has no stat map yet. A holder system

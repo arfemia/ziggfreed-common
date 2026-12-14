@@ -16,7 +16,7 @@ import org.junit.jupiter.api.Test;
  * reading the column's ticking flag ({@code ChunkFlag.TICKING}) nor by asking a request to tick
  * ({@code GetChunkFlags.SET_TICKING}) anywhere but the one section helper.
  *
- * <p><b>Why it is worth a build failure.</b> On Update 7 a chunk section loads asleep whatever its column
+ * <p><b>Why it is worth a build failure.</b> Since Update 7 a chunk section loads asleep whatever its column
  * does, and an entity added into a sleeping section is parked on the spot: the add answers null, the
  * caller's post-spawn never runs, and the entity comes back on its own once a player walks near, so a
  * caller that tries again stands a second one beside it (break list X29: the hub NPC on a headless boot).
@@ -38,7 +38,7 @@ class SectionTickingHygieneTest {
         List<String> outside = BlockAccessorHygieneTest.mainSourceHits(COLUMN_TICKING).stream()
                 .filter(hit -> !slashed(hit).contains(SECTIONS))
                 .toList();
-        assertTrue(outside.isEmpty(), () -> outside.size() + " column ticking read(s) or request(s). On Update 7"
+        assertTrue(outside.isEmpty(), () -> outside.size() + " column ticking read(s) or request(s). Since Update 7"
                 + " an entity stays only in a TICKING chunk section, which a column's flag does not say and a"
                 + " column request does not wake: read and wake the section through zc-world's"
                 + " world/TickingSections (stateAt, ensureTicking, whenTicking, holdTicking).\n"

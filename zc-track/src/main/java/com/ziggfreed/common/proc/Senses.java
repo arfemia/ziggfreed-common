@@ -661,7 +661,7 @@ final class Senses {
         }
         for (String key : keys) {
             try {
-                // DEPRECATION-KEPT: no other read of a stack's raw BSON metadata exists in the shared source yet.
+                // DEPRECATION-KEPT: the engine names no successor for Codec.BSON_DOCUMENT; the one other read of a stack's raw metadata encodes the whole stack through ItemStack.CODEC (zc-entity's ItemReadings).
                 if (key != null && !key.isBlank() && stack.getFromMetadataOrNull(key.trim(), Codec.BSON_DOCUMENT) != null) {
                     return true;
                 }

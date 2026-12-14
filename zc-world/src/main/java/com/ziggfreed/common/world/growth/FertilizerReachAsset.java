@@ -17,7 +17,8 @@ import com.ziggfreed.common.progress.gate.StoreGates;
 /**
  * One fertilizer reach rule: a player who meets its {@code Requires} fertilizes a square {@code Across} blocks wide
  * with one use of the game's fertilizer, centred on the block they used it on, every tilled block in it fertilized the
- * game's own way ({@link ZigFertilizeInteraction}), for the one use the game already spends. A player meeting several
+ * game's own way ({@link ZigFertilizeInteraction}), for one use of it (aimed at soil fertilized already, the use is
+ * spent only when another block of the square was fertilized). A player meeting several
  * rules takes the widest. One rule per file, the file name its id; the library ships none, and a pack ships its own:
  *
  * <pre>{@code

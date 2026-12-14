@@ -16,8 +16,9 @@ import com.ziggfreed.common.instance.world.InstanceWorlds;
 
 /**
  * {@code close <copy>}: close a dungeon copy now, by its world name. The router takes no one into it again,
- * and the world is removed on zc's remover thread; the engine sends everyone inside back to their own return
- * point as it drains the world. A copy the router no longer tracks is still closed when its live world's name
+ * and the world is removed through the engine's own removal, queued on the copy's thread
+ * ({@link InstanceWorlds#removeOffThread}), so a copy already closing still gets its done line; the engine
+ * sends everyone inside back to their own return point as it drains the world. A copy the router no longer tracks is still closed when its live world's name
  * is a loaded dungeon's {@code <id>-<n>}; any other world is refused, so this never closes a world zc did not
  * open as a dungeon copy.
  */

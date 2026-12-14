@@ -15,6 +15,7 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.server.core.modules.entitystats.EntityStatMap;
 import com.hypixel.hytale.server.core.modules.entitystats.asset.EntityStatType;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.ziggfreed.common.damage.DamageCauseIds;
 import com.ziggfreed.common.stats.StatIndexCache;
 import com.ziggfreed.common.util.LowerKeys;
 
@@ -72,7 +73,7 @@ public final class DamageResistances {
      * damage), so it is a resistance type ({@link #types}) and never a damage type, and the every-type
      * resistance never reaches it.
      */
-    public static final String FALL = "Fall";
+    public static final String FALL = DamageCauseIds.FALL;
 
     /**
      * The rolled-landing stat, whole percent points: a {@value #FALL} hit taken while the player rolls the

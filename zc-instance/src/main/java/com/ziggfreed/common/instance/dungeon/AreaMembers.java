@@ -27,7 +27,9 @@ import com.ziggfreed.common.util.SafeLog;
 
 /**
  * Who is in each dungeon area: every player on the way into one, and every player who arrived and has not left.
- * The engine has no per-world leave event, so one ticker, once a second, on one daemon thread
+ * Most of what settles a member has no engine event (an arrival in the copy's store, the time limits, a shared
+ * copy's cells; leaving a world does have one, {@code RemovedPlayerFromWorldEvent}, which this module's portal runs
+ * hear), so one ticker, once a second, on one daemon thread
  * ({@code zc-dungeon-members}) and never the world thread, reads each member's cached {@code PlayerRef} (their
  * world, and their transform as of their last tick) and settles them:
  * <ul>

@@ -17,7 +17,7 @@ import com.ziggfreed.common.npc.SpawnPoints;
 
 /**
  * The world spawn point a {@code WorldSpawn} anchor stands on, read across sweep passes without any
- * pass waiting for it ({@link SpawnPoints} says why a spawn point is a future on Update 7).
+ * pass waiting for it ({@link SpawnPoints} says why a spawn point is a future since Update 7).
  *
  * <p>One query per key is kept on its way at a time. What a pass reads:
  * <ul>

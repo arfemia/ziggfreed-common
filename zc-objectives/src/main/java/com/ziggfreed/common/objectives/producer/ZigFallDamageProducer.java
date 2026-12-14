@@ -16,6 +16,7 @@ import com.hypixel.hytale.server.core.modules.entity.damage.DamageEventSystem;
 import com.hypixel.hytale.server.core.modules.entity.damage.DamageModule;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.ziggfreed.common.damage.DamageCauseIds;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -32,7 +33,7 @@ public final class ZigFallDamageProducer extends DamageEventSystem {
     public static final String KIND = "TAKE_FALL_DAMAGE";
 
     /** The engine's fall damage cause. */
-    static final String FALL_CAUSE = "Fall";
+    static final String FALL_CAUSE = DamageCauseIds.FALL;
 
     @Override
     public SystemGroup<EntityStore> getGroup() {

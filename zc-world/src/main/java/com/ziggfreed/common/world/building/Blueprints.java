@@ -121,7 +121,7 @@ public final class Blueprints {
     public static Build read(@Nullable ItemStack square) {
         try {
             // Codec.BSON_DOCUMENT and ItemStack.getMetadata both wait on the engine's component-style metadata.
-            // DEPRECATION-KEPT: no other read of a stack's raw BSON metadata exists in the shared source yet.
+            // DEPRECATION-KEPT: the engine names no successor for Codec.BSON_DOCUMENT; the one other read of a stack's raw metadata encodes the whole stack through ItemStack.CODEC (zc-entity's ItemReadings).
             BsonDocument doc = square == null ? null : square.getFromMetadataOrNull(KEY, Codec.BSON_DOCUMENT);
             if (doc == null) {
                 return null;

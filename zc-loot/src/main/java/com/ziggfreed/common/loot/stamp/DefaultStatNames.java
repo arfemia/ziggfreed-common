@@ -14,12 +14,13 @@ import com.ziggfreed.common.i18n.Msg;
  * How a stamped stat reads when nobody has claimed its vocabulary - which is meant to be the usual
  * case, not the fallback of last resort.
  *
- * <p><b>A mod that adds a stat should not have to register a name for it.</b> The client already
- * names every stat it can show, under {@code client.itemTooltip.stats.<StatId>}, and that is where
- * this looks first. A stat the base game defines is therefore named correctly with no registration
- * at all, and so is a mod's own stat the moment that mod ships the same key it needs anyway for the
- * ordinary item tooltip. Registering a {@link StatNamer} is for wanting something MORE - a colour,
- * a different wording than the tooltip's - never for wanting a name at all.
+ * <p><b>A mod that adds a stat should not have to register a name for it.</b> The client names a
+ * stat under {@code client.itemTooltip.stats.<StatId>}, and that is where this looks first: a mod's
+ * own stat is named the moment that mod ships the same key (a {@code client.lang} among its server
+ * languages) it needs anyway for the ordinary item tooltip. The look probes the server's catalogue,
+ * which holds no label only the client ships, so a base-game stat (Health, Mana, Stamina) is not
+ * found there and prints as its id. Registering a {@link StatNamer} is for wanting something MORE -
+ * a colour, a different wording than the tooltip's - never for wanting a name at all.
  *
  * <p>An authored {@link StatDisplayAsset} beats all of it. A server owner or a pack can name or
  * colour any stat by dropping a file in, without waiting on the mod that invented it - which is the
@@ -51,10 +52,10 @@ public final class DefaultStatNames {
     private static final String PREFIX = "ziggfreedcommon.stamp";
 
     /**
-     * The one id this library has to name itself: durability is not an EntityStat, so the client
-     * ships no tooltip label for it. Every other stat the game defines already has one, and shipping
-     * a second translation of a string the client already carries would only be a way for the two to
-     * disagree.
+     * The one id this library names itself: durability is not an EntityStat, so the client ships no
+     * tooltip label for it. A base-game stat gets no backup here either: a second translation of a
+     * label the client carries would only be a way for the two to disagree. Those labels live only in
+     * the client, so the server-catalogue probe never finds them and such a stat prints as its id.
      */
     private static final Map<String, String> BACKUP_KEYS = Map.of("durability", "stat.durability");
 

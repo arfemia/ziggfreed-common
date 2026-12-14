@@ -27,8 +27,8 @@ import com.ziggfreed.common.util.SafeLog;
  *
  * <p><b>Owner vs firing entity (engine-verified).</b> A Selector's {@code HitEntity} fork does
  * {@code context.duplicate()} - which carries the ORIGINAL owning/running entity forward
- * unchanged - and only overwrites the meta-store's {@code TARGET_ENTITY} ({@code
- * SelectInteraction.java:331-336}). So inside a hit leaf, {@link #owner} is the CASTER and
+ * unchanged ({@code InteractionContext.java:307-308}) - and then sets the meta-store's target
+ * meta, {@code TARGET_ENTITY} among it ({@code SelectInteraction.java:320-327}). So inside a hit leaf, {@link #owner} is the CASTER and
  * {@link #target} is the swept entity. This is the same pair the engine's own {@code
  * DamageEntityInteraction} resolves.
  *

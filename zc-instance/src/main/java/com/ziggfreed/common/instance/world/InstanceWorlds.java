@@ -5,9 +5,6 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.RejectedExecutionException;
 import java.util.function.Consumer;
 
 import javax.annotation.Nonnull;
@@ -55,9 +52,9 @@ import com.ziggfreed.common.util.SafeLog;
  *
  * <p><b>Threading.</b> {@code spawnInstance} runs off-thread: consume its future with
  * {@code whenComplete}, never {@code .join()} it on a world thread. {@link #teleportIn} and {@link #exit}
- * run on the player's current world thread. {@code Universe.removeWorld} stops the world it removes and
- * waits for it, so it never runs on that world's own thread: {@link #removeOffThread} queues it on one
- * daemon thread, {@code zc-instance-remover}.
+ * run on the player's current world thread. {@link #removeOffThread} closes a copy through the engine's own
+ * {@code Universe.removeWorldAsync}, queued on the copy's own thread so it runs between ticks, the way the
+ * engine closes an instance whose removal conditions hold; nothing waits for the copy to stop.
  */
 public final class InstanceWorlds {
 
@@ -65,13 +62,6 @@ public final class InstanceWorlds {
 
     /** The removal condition's own key, decoded through its codec: it has no setter or sized constructor. */
     private static final String TIMEOUT_SECONDS_KEY = "TimeoutSeconds";
-
-    /** The one thread {@code Universe.removeWorld} runs on; it starts on the first removal. */
-    private static final ExecutorService REMOVER = Executors.newSingleThreadExecutor(task -> {
-        Thread thread = new Thread(task, "zc-instance-remover");
-        thread.setDaemon(true);
-        return thread;
-    });
 
     /** Lower-cased names of the copies being spawned here now, so a second spawn of one name fails. */
     private static final Set<String> SPAWNING = ConcurrentHashMap.newKeySet();
@@ -170,8 +160,10 @@ public final class InstanceWorlds {
     }
 
     /**
-     * Remove a copy now, on the remover thread, never on the copy's own thread. A no-op when the copy is
-     * already gone, or when its name now belongs to a newer world (copy names repeat).
+     * Remove a copy now, through the engine's own {@code Universe.removeWorldAsync}, queued on the copy's own
+     * thread so it runs between ticks. Callable from any thread; it returns at once and never throws. A no-op
+     * when the copy is already gone, when its name now belongs to a newer world (copy names repeat), or when
+     * the copy takes no more tasks because it is already stopping.
      */
     public static void removeOffThread(@Nullable World world) {
         if (world == null) {
@@ -179,24 +171,25 @@ public final class InstanceWorlds {
         }
         String name = world.getName();
         try {
-            REMOVER.execute(() -> removeNow(world, name));
-        } catch (RejectedExecutionException e) {
-            SafeLog.fine(LOG + "the copy '" + name + "' was not removed: the library is shutting down");
+            world.execute(() -> removeNow(world, name));
+        } catch (RuntimeException stopping) {
+            // World.execute refuses a task once the copy stops taking them: its removal is already under way.
+            SafeLog.fine(LOG + "the copy '" + name + "' was not queued for removal: it is already stopping");
         }
     }
 
-    /** Stop the remover thread. Called once from the library's shutdown. */
-    public static void shutdown() {
-        REMOVER.shutdownNow();
-    }
-
+    /** On the copy's own thread: the engine's removal, unless the name now holds another world. */
     private static void removeNow(@Nonnull World world, @Nonnull String name) {
         try {
             Universe universe = Universe.get();
             if (universe == null || universe.getWorld(name) != world) {
                 return;
             }
-            universe.removeWorld(name);
+            universe.removeWorldAsync(name).whenComplete((removed, error) -> {
+                if (error != null) {
+                    SafeLog.warn(LOG + "the copy '" + name + "' could not be removed", error);
+                }
+            });
         } catch (Throwable t) {
             SafeLog.warn(LOG + "the copy '" + name + "' could not be removed", t);
         }

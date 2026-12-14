@@ -39,6 +39,7 @@ import com.hypixel.hytale.server.core.modules.time.TimeResource;
 import com.hypixel.hytale.server.core.universe.world.SoundUtil;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.cast.ModelParticleService;
+import com.ziggfreed.common.damage.DamageCauseIds;
 import com.ziggfreed.common.effect.control.AggroControl;
 import com.ziggfreed.common.effect.control.ControlLanding;
 import com.ziggfreed.common.effect.duration.EffectDurations;
@@ -464,7 +465,7 @@ public final class GroundZones {
             @Nonnull Store<EntityStore> store, @Nonnull CommandBuffer<EntityStore> buffer) {
         if (owner.isValid()) {
             DamageCause named = DamageCause.getAssetMap().getAsset(blast.cause());
-            DamageCause cause = named != null ? named : DamageCause.getAssetMap().getAsset("Physical");
+            DamageCause cause = named != null ? named : DamageCause.getAssetMap().getAsset(DamageCauseIds.PHYSICAL);
             List<Ref<EntityStore>> caught = Nearby.foesAround(store, owner, at, blast.radius(), null, Instant.now(), 0);
             if (blast.arc() < 360.0) {
                 caught = inCone(store, at, caught, blast.arc());

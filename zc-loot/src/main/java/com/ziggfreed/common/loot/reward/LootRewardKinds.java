@@ -1051,15 +1051,18 @@ public final class LootRewardKinds {
 
     /**
      * Run one already-resolved line, as the player when asked and as the console otherwise. False
-     * when it did not run, with the reason handed to {@code failures}.
+     * when it never reached the engine, with the reason handed to {@code failures}. A line whose
+     * command this server does not have still counts as run, after the executor's one WARN naming it
+     * ({@link CommandRunner#REWARD_CONSOLE} says why a grant does not fail on it).
      */
     private static boolean dispatch(@Nonnull String line, boolean asPlayer,
             @Nullable PlayerRef playerRef, @Nonnull Consumer<String> failures) {
         if (asPlayer && playerRef != null) {
             return CommandRunner.runWith(
-                    resolved -> CommandExecutor.executeAsPlayer(playerRef, resolved), line, null, failures);
+                    resolved -> CommandExecutor.dispatchAsPlayer(playerRef, resolved).handedOver(), line, null,
+                    failures);
         }
-        return CommandRunner.run(line, null, failures);
+        return CommandRunner.runWith(CommandRunner.REWARD_CONSOLE, line, null, failures);
     }
 
     // ==================== shared plumbing ====================

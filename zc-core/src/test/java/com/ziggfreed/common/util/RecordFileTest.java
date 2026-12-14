@@ -23,7 +23,7 @@ import com.google.gson.JsonParser;
 /**
  * The one record writer every store's file goes through: a torn file reads the copy written before it, and
  * that copy outlives the next write; a file from a newer build is refused whole, read as nothing and never
- * written over. Both tests read back what the engine's atomic writer wrote, which on Update 7 loads only
+ * written over. Both tests read back what the engine's atomic writer wrote, which since Update 7 loads only
  * under the engine's log manager, so they are tagged {@code engine-items}.
  */
 class RecordFileTest {

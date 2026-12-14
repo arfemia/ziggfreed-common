@@ -26,7 +26,7 @@ import org.junit.jupiter.api.io.TempDir;
  * than misread or overwritten.
  *
  * <p>Two tests need the engine's own atomic writer to run (one reads back a file the store wrote, one
- * proves a refused file outlives a write), and on Update 7 it loads only under the engine's log
+ * proves a refused file outlives a write), and since Update 7 it loads only under the engine's log
  * manager, so those two alone are tagged {@code engine-items}. The read tests, and the guard that
  * keeps a write the engine cannot make from reaching a caller, run in the plain {@code test} JVM,
  * where a consumer mod's own tests run.
@@ -54,7 +54,7 @@ class PendingRewardStoreTest {
 
     /**
      * Tagged {@code engine-items}: the write goes through the engine's own atomic writer
-     * ({@code FileUtil.writeStringAtomic}), and on Update 7 that class logs at class init, which only
+     * ({@code FileUtil.writeStringAtomic}), and since Update 7 that class logs at class init, which only
      * the engine's log manager allows ({@code engineItemTest}). In the plain {@code test} JVM the write
      * cannot happen at all, so this test needs the engine to see the file it proves; the guard is
      * pinned untagged below.
@@ -132,7 +132,7 @@ class PendingRewardStoreTest {
 
     /**
      * The store in a JVM whose engine writer cannot run (a consumer mod's unit tests, or this module's
-     * plain {@code test} task on Update 7): queueing and draining never throw, and the queue answers
+     * plain {@code test} task since Update 7): queueing and draining never throw, and the queue answers
      * from memory, whatever the write does. Untagged on purpose: it is the guard, and only the plain
      * JVM proves it.
      */

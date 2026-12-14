@@ -19,6 +19,7 @@ import com.ziggfreed.common.asset.AssetStoreWriter;
 import com.ziggfreed.common.i18n.ContentKeys;
 import com.ziggfreed.common.i18n.GeneratedLangPack;
 import com.ziggfreed.common.i18n.LangCatalog;
+import com.ziggfreed.common.i18n.ShippedLocales;
 import com.ziggfreed.common.text.ContentTextAsset;
 import com.ziggfreed.common.track.asset.TrackAsset;
 import com.ziggfreed.common.track.asset.TrackConfig;
@@ -53,9 +54,8 @@ public final class TrackGainStatLabels {
     /** The pattern when no catalogue holds one (a unit JVM). */
     static final String FALLBACK_PATTERN = "{track} Bonus XP: {value}%";
 
-    /** The locales a row is written in: the ones the family ships its words in. */
-    static final List<String> LOCALES = List.of(
-            "en-US", "es-ES", "fr-FR", "de-DE", "it-IT", "pt-BR", "ru-RU", "hu-HU", "tr-TR");
+    /** The locales a row is written in: the ones the family ships its words in, English first. */
+    static final List<String> LOCALES = ShippedLocales.CODES;
 
     /** The file the rows are written into, which is their namespace: the game's own item-tooltip rows live there. */
     static final String LANG_FILE = "client.lang";

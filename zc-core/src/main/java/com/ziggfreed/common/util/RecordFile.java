@@ -39,7 +39,7 @@ import com.hypixel.hytale.server.core.util.io.FileUtil;
  * <p><b>When a change is written.</b> {@link #changed} marks memory dirty and asks the flusher
  * {@link #persistTo} was given for one write (once per burst); with no flusher, the store writes when it
  * calls {@link #flush} or {@link #writeNow}. A write the engine cannot make (a plain unit JVM, where
- * {@code FileUtil} cannot load on Update 7) is swallowed with one warning and stays dirty, so memory keeps
+ * {@code FileUtil} cannot load since Update 7) is swallowed with one warning and stays dirty, so memory keeps
  * answering and the next write tries again. Writes are serialized.
  */
 public final class RecordFile {

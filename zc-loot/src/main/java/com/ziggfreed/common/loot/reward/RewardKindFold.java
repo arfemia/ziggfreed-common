@@ -78,11 +78,11 @@ public final class RewardKindFold {
 
     /**
      * Fold every loaded kind asset into {@code kinds}, running each one's command as the server
-     * console and warning through the shared guarded log.
+     * console ({@link CommandRunner#REWARD_CONSOLE}) and warning through the shared guarded log.
      */
     @Nonnull
     public static Result foldInto(@Nonnull RewardKindRegistry kinds) {
-        return foldInto(kinds, RewardKindConfig.getInstance().all().values(), CommandRunner.CONSOLE,
+        return foldInto(kinds, RewardKindConfig.getInstance().all().values(), CommandRunner.REWARD_CONSOLE,
                 SafeLog::warn);
     }
 

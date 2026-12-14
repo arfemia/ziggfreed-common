@@ -25,9 +25,10 @@ import com.ziggfreed.common.util.CommandExecutor;
  *       a level-up reward passes {@code level}/{@code skill}, and {@code player} is simply the key
  *       every consumer happens to share.</li>
  *   <li><b>The {@code /give} quantity fix</b> ({@link #normalizeGive}). The engine's give command
- *       reads a quantity ONLY from {@code --quantity=N}; a positional count is parsed as nothing and
- *       silently delivers a single item. An author writing {@code give Bob Wood_Planks 32} and
- *       getting one plank has no way to tell why, so the fix belongs here rather than in each
+ *       reads a quantity ONLY from {@code --quantity=N}; a positional count leaves the line with more
+ *       words than any form of the command takes, so the engine refuses the whole line (a wrong
+ *       number of parameters) and gives nothing. An author writing {@code give Bob Wood_Planks 32}
+ *       and getting no planks has no way to tell why, so the fix belongs here rather than in each
  *       consumer's docs.</li>
  *   <li><b>A per-call guard</b>. One bad authored line reports itself and the next line still runs;
  *       nothing escapes into the caller's grant loop. A line that did not run is answered as such -
@@ -69,9 +70,21 @@ public final class CommandRunner {
 
     /**
      * The server console, via the shared {@code util.CommandExecutor}, whose own boolean answer is
-     * passed straight through - so a line the command system refused counts as not run.
+     * passed straight through - so a line the command system refused counts as not run, and so does a
+     * line whose command this server does not have (by name or by alias; the executor logs one WARN).
      */
     public static final Dispatcher CONSOLE = command -> CommandExecutor.executeAsConsole(command);
+
+    /**
+     * The server console for a reward kind's grant (the {@code Command} kind, and every kind a file pays
+     * out): as {@link #CONSOLE}, except that a line whose command this server does not have still answers
+     * true, after the executor's one WARN naming it. A grant that fails is not always lost cleanly: a
+     * track level's on-the-spot rewards wait on every one of them landing, and the level is asked again on
+     * the next pass with the rows that did land paid again, so a missing command must not fail a grant
+     * until that is designed. A line that never reached the engine still answers false.
+     */
+    public static final Dispatcher REWARD_CONSOLE =
+            command -> CommandExecutor.dispatchAsConsole(command, null).handedOver();
 
     private CommandRunner() {
     }

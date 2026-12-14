@@ -16,7 +16,7 @@ dependencies {
     implementation project(':zc-encounter')
     // TickingSections and WorldMapMarkers only: a dungeon area's paste wakes every chunk section its prefab covers
     // (wake), so the pasted entities stay in the world and a used area's parked ones come back to be cleared, and a
-    // spoils chest goes up only once its section ticks (whenTicking) (on Update 7 an entity added into a sleeping
+    // spoils chest goes up only once its section ticks (whenTicking) (since Update 7 an entity added into a sleeping
     // section is parked out of the store); a hub copy puts its districts' markers on its map (place). One-way:
     // zc-world never imports this module.
     implementation project(':zc-world')

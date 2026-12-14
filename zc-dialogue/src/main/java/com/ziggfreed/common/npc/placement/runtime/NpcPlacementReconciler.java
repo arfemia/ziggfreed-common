@@ -930,11 +930,21 @@ public final class NpcPlacementReconciler {
                             TickingSections.stateAt(world, position.x(), position.y(), position.z()));
                     boolean sectionReady = step == AnchorSections.Step.READY;
 
+                    boolean entityResident = ledgerHit
+                            && isResident(store, ledger.uuidOf(worldName, placementId, anchorKey));
                     PlaceDecision decision = decidePlace(new PlaceInputs(
-                            true, true, ledgerHit, sectionReady,
-                            ledgerHit && isResident(store, ledger.uuidOf(worldName, placementId, anchorKey)),
+                            true, true, ledgerHit, sectionReady, entityResident,
                             respawn, atCapacity, IN_FLIGHT.contains(flightKey)));
                     if (decision == PlaceDecision.SKIP) {
+                        if (ledgerHit && !sectionReady && !entityResident) {
+                            // A placed copy the store does not hold: the engine parked it when its section
+                            // stopped ticking, or it went out of memory with its section (KeepAlive pins the
+                            // column, which keeps neither). The despawn pass never meets it, so its upkeep never
+                            // records where it stands, and a pool fold clears every cached position while a
+                            // restart starts with none: a quest waypoint to it would have nothing to point at.
+                            // Its resolved anchor is the spot place cached for it: cache that when none is.
+                            rememberAnchor(worldName, placementId, position);
+                        }
                         // atCapacity is deliberately excluded: this placement would skip even with the
                         // section ticking, so neither a retry nor a wake could change the answer. Counting
                         // it would keep the world retrying over a decision that is already final.
@@ -1043,6 +1053,26 @@ public final class NpcPlacementReconciler {
     @Nonnull
     static String seasonTagKey(@Nullable String tag) {
         return tag == null ? "" : tag;
+    }
+
+    /**
+     * Cache {@code position} as where one placed instance stands when nothing is cached for it: the place
+     * pass's record for a copy with a ledger row that the store does not hold (parked, or saved in a chunk
+     * not in memory), so a waypoint keeps its target across a pool fold and a restart. It is the spot
+     * {@link NpcPlacementService#place} caches for a fresh copy. A cached position (place's, or the upkeep's
+     * from a live copy) is never replaced, and nothing is loaded, woken or pinned. It goes the way every
+     * cached position goes: {@link NpcPlacementService#releaseInstance} on a despawn or a REPLACE, a pool
+     * fold, a deleted world ({@link #forgetWorld}). One limit: after an edit that moves an anchor without
+     * changing its key (new coordinates or offset), a copy still standing at the old spot reads at the new
+     * one until it is placed there again.
+     */
+    private static void rememberAnchor(@Nonnull String worldName, @Nonnull String placementId,
+            @Nonnull AnchorPosition position) {
+        String anchorKey = position.anchorKey();
+        if (NpcPlacementPositionCache.get(worldName, placementId, anchorKey) == null) {
+            NpcPlacementPositionCache.record(worldName, placementId, anchorKey,
+                    position.x(), position.y(), position.z());
+        }
     }
 
     private static boolean isResident(@Nonnull Store<EntityStore> store, @Nullable UUID uuid) {

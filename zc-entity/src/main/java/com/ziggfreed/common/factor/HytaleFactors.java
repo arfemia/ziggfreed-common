@@ -106,7 +106,7 @@ import com.ziggfreed.common.stats.StatIndexCache;
  * same held or placed. <b>Quality differs on purpose</b>: {@code tool_quality} reads the held
  * ITEM's current quality, as it always has, while {@code item_quality} reads the STACK's: a quality
  * stamped on it ({@code ItemStack#withQuality}, saved with the stack), else its item's current one.
- * On Update 7 an unstamped stack follows its item, so the two differ only for a stamped stack.
+ * Since Update 7 an unstamped stack follows its item, so the two differ only for a stamped stack.
  *
  * <p><b>{@code hytale:permission} belongs to this portable set for the same reason the rest do:
  * permissions are the ENGINE's own paradigm</b> (a node on the player's connection, declared in a

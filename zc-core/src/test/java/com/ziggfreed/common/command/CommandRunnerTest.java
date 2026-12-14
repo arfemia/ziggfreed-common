@@ -144,9 +144,9 @@ class CommandRunnerTest {
 
         @Test
         void aPositionalCountIsReadLenientlyAsTheAuthorsIntent() {
-            // The ENGINE ignores this form, which is what normalizeGive exists to fix. A reader
-            // asking what the author meant still answers 32, so a preview and a fit probe are not
-            // the two places a misauthored line looks like a single item.
+            // The ENGINE refuses a line in this form, which is what normalizeGive exists to fix. A
+            // reader asking what the author meant still answers 32, so a preview and a fit probe
+            // read the count the rewritten line pays.
             assertEquals(32, CommandRunner.readGive("give Bob Wood_Planks 32").quantity());
         }
 

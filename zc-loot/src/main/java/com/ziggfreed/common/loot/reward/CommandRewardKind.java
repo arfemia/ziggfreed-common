@@ -56,9 +56,12 @@ public final class CommandRewardKind implements RewardHandler {
     /** The suffixes naming an amount's range ends beside it ({@code AmountMax}, {@code AmountMin}). */
     private static final List<String> RANGE_ENDS = List.of("Max", "Min");
 
-    /** A handler running its command as the server console. */
+    /**
+     * A handler running its command as the server console, a command this server does not have counting
+     * as run ({@link CommandRunner#REWARD_CONSOLE}).
+     */
     public CommandRewardKind(@Nonnull RewardKindAsset kind) {
-        this(kind, CommandRunner.CONSOLE);
+        this(kind, CommandRunner.REWARD_CONSOLE);
     }
 
     /** A handler running its command through {@code dispatcher} (a test, or a consumer's own policy). */

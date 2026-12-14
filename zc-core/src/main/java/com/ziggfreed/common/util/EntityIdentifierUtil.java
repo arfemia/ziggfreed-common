@@ -1,9 +1,5 @@
 package com.ziggfreed.common.util;
 
-import java.lang.reflect.Method;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
@@ -11,6 +7,8 @@ import com.hypixel.hytale.component.ComponentAccessor;
 import com.hypixel.hytale.component.Holder;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
+import com.hypixel.hytale.server.core.Message;
+import com.hypixel.hytale.server.core.asset.type.model.config.Model;
 import com.hypixel.hytale.server.core.modules.entity.component.DisplayNameComponent;
 import com.hypixel.hytale.server.core.modules.entity.component.ModelComponent;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
@@ -36,10 +34,6 @@ import com.hypixel.hytale.server.npc.components.NPCComponent;
  */
 public final class EntityIdentifierUtil {
 
-    // Matches: modelAssetId='Skeleton_Fighter'
-    private static final Pattern MODEL_ASSET_ID_PATTERN
-            = Pattern.compile("modelAssetId='([^']+)'");
-
     private EntityIdentifierUtil() {
     }
 
@@ -55,7 +49,7 @@ public final class EntityIdentifierUtil {
 
         PlayerRef pr = store.getComponent(ref, PlayerRef.getComponentType());
         if (pr != null) {
-            String username = safeInvokeToString(pr, "getUsername");
+            String username = pr.getUsername();
             return "Player(" + (username != null ? username : "?") + ")";
         }
 
@@ -69,7 +63,8 @@ public final class EntityIdentifierUtil {
      *
      * <p>
      * An entity no role drives has no role name, and only then is its costume
-     * read instead (the model asset id, falling back to its display name), so a
+     * read instead (the model asset id, falling back to its display name's raw
+     * text), so a
      * bare spawned entity is still nameable rather than matching nothing. Never
      * reach past this method for a model id to match on: two roles can wear one
      * model, so a model-keyed rule would quietly govern mobs it never meant.
@@ -95,15 +90,10 @@ public final class EntityIdentifierUtil {
     @Nullable
     private static String costumeId(@Nonnull Store<EntityStore> store, @Nonnull Ref<EntityStore> ref) {
         ModelComponent mc = store.getComponent(ref, ModelComponent.getComponentType());
-        if (mc != null) {
-            String id = getModelAssetId(mc);
-            if (id != null) {
-                return id;
-            }
-            id = probeModelComponent(mc);
-            if (id != null) {
-                return id;
-            }
+        Model model = mc == null ? null : mc.getModel();
+        String id = model == null ? null : model.getModelAssetId();
+        if (id != null && !id.isBlank()) {
+            return id;
         }
         return readDisplayName(store, ref);
     }
@@ -180,94 +170,18 @@ public final class EntityIdentifierUtil {
     }
 
     /**
-     * Extract modelAssetId via ModelComponent -> getModel() -> getModelAssetId.
-     * Falls back to regex parsing of model.toString().
+     * The entity's display name as its raw text, for an entity whose model names no asset; null when it has
+     * no display name, the name is a translation (no raw text), or the text is blank.
      */
-    @Nullable
-    private static String getModelAssetId(@Nonnull ModelComponent mc) {
-        Object model = safeInvoke(mc, "getModel");
-        if (model == null) {
-            return null;
-        }
-
-        String id = firstNonBlank(
-                safeInvokeToString(model, "getModelAssetId"),
-                safeInvokeToString(model, "modelAssetId")
-        );
-
-        if (id == null) {
-            Matcher m = MODEL_ASSET_ID_PATTERN.matcher(model.toString());
-            if (m.find()) {
-                id = m.group(1);
-            }
-        }
-
-        return id;
-    }
-
-    /**
-     * Try multiple getter names directly on ModelComponent.
-     */
-    @Nullable
-    private static String probeModelComponent(@Nonnull ModelComponent mc) {
-        String[] candidates = {"getModelId", "getModelAssetId", "getId", "getAssetId"};
-        for (String methodName : candidates) {
-            String value = safeInvokeToString(mc, methodName);
-            if (value != null && !value.isEmpty()) {
-                return value;
-            }
-        }
-
-        String str = mc.toString();
-        if (str != null && !str.startsWith("com.")) {
-            return str;
-        }
-
-        return null;
-    }
-
     @Nullable
     private static String readDisplayName(@Nonnull Store<EntityStore> store, @Nonnull Ref<EntityStore> ref) {
         try {
             DisplayNameComponent name = store.getComponent(ref, DisplayNameComponent.getComponentType());
-            if (name == null) {
-                return null;
-            }
-            return String.valueOf(name);
+            Message text = name == null ? null : name.getDisplayName();
+            String raw = text == null ? null : text.getRawText();
+            return raw == null || raw.isBlank() ? null : raw;
         } catch (Exception e) {
             return null;
         }
-    }
-
-    // ==================== Reflection helpers ====================
-    @Nullable
-    @SuppressWarnings("UseSpecificCatch")
-    private static Object safeInvoke(@Nonnull Object obj, @Nonnull String method) {
-        try {
-            Method m = obj.getClass().getMethod(method);
-            return m.invoke(obj);
-        } catch (Throwable ignored) {
-            return null;
-        }
-    }
-
-    @Nullable
-    private static String safeInvokeToString(@Nonnull Object obj, @Nonnull String method) {
-        Object out = safeInvoke(obj, method);
-        return out != null ? out.toString() : null;
-    }
-
-    @Nullable
-    @SafeVarargs
-    private static <T> T firstNonBlank(@Nonnull T... values) {
-        for (T v : values) {
-            if (v instanceof String s && !s.isBlank()) {
-                return v;
-            }
-            if (v != null && !(v instanceof String)) {
-                return v;
-            }
-        }
-        return null;
     }
 }
