@@ -3,6 +3,7 @@ package com.ziggfreed.common.ui.kit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.BiFunction;
 import java.util.function.Function;
 
 import javax.annotation.Nonnull;
@@ -27,9 +28,10 @@ import com.ziggfreed.common.ui.menu.MenuPalette;
  * panel patch), item slots, pay slots and chest slots (one template, {@code Pages/ZigItemSlotTile.ui}, each showing
  * one background layer), wares ({@code Pages/ZigWareTile.ui}) and reward cards
  * ({@code Pages/ZigRewardCard.ui}, with {@code Pages/ZigRewardDivider.ui} between a run that is not items and the
- * items), the last two under titled runs ({@code Pages/ZigTileSection.ui}), and track tiles
- * ({@code Pages/ZigTrackTile.ui}, a track on a menu of tracks, its strip of ten levels painted by
- * {@link StripPainter}). Each tile call clears its grid and appends
+ * items), the last two under titled runs ({@code Pages/ZigTileSection.ui}, or {@code Pages/ZigTileSectionSide.ui} with
+ * the heading at the side), and track tiles ({@code Pages/ZigTrackTile.ui}, a track on a menu of tracks, its strip of
+ * ten levels painted by {@link StripPainter}; or {@code Pages/ZigTrackTileCompact.ui}, the same record at a glance).
+ * Each tile call clears its grid and appends
  * one template per tile, so a grid is repainted whole (in a build, or a partial update that binds only the tiles it
  * appended).
  *
@@ -38,7 +40,8 @@ import com.ziggfreed.common.ui.menu.MenuPalette;
  * {@code grid[i] #StatTile}, an item slot {@code grid[i] #Slot} (its three background layers {@code #SlotOwned},
  * {@code #SlotSeen}, {@code #SlotHidden}, exactly one shown), a ware's button {@code grid[i] #Ware}, a reward card's
  * two faces {@code grid[i] #ItemCard} and {@code grid[i] #PlainCard} (exactly one shown; a gold card's own size set on
- * {@code grid[i]}'s whole Anchor), a section's grid {@code list[i] #SecGrid}, a track tile's button {@code grid[i] #Tile}.
+ * {@code grid[i]}'s whole Anchor), a section's grid {@code list[i] #SecGrid}, a track tile's button {@code grid[i] #Tile}
+ * (either size).
  */
 public final class TilePainter {
 
@@ -51,6 +54,23 @@ public final class TilePainter {
     public static final String REWARD_CARD_TEMPLATE = "Pages/ZigRewardCard.ui";
     public static final String REWARD_DIVIDER_TEMPLATE = "Pages/ZigRewardDivider.ui";
     public static final String TRACK_TEMPLATE = "Pages/ZigTrackTile.ui";
+    public static final String TRACK_COMPACT_TEMPLATE = "Pages/ZigTrackTileCompact.ui";
+    public static final String SECTION_SIDE_TEMPLATE = "Pages/ZigTileSectionSide.ui";
+
+    /**
+     * A compact track tile's size and the gap to its right and under it ({@code Pages/ZigTrackTileCompact.ui}'s root
+     * Anchor), so a row of them takes {@code TRACK_COMPACT_HEIGHT + TRACK_COMPACT_GAP}.
+     */
+    public static final int TRACK_COMPACT_WIDTH = 210;
+    public static final int TRACK_COMPACT_HEIGHT = 62;
+    public static final int TRACK_COMPACT_GAP = ZigTokens.SPACE_2;
+
+    /**
+     * The least height of a run headed at the side ({@code Pages/ZigTileSectionSide.ui}): its heading column, the
+     * padding over the heading, the heading and its two meta lines. The gap under a run is {@link #SIDE_RUN_GAP}.
+     */
+    public static final int SIDE_HEADING_HEIGHT = 64;
+    public static final int SIDE_RUN_GAP = ZigTokens.SPACE_1;
 
     /**
      * A gold card's size (a reward card showing its gold face): five a row in a reward chest's 596px grid with the
@@ -162,30 +182,78 @@ public final class TilePainter {
     public static void trackTiles(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events, @Nonnull String grid,
             @Nonnull List<TrackTile> tiles, @Nonnull Function<TrackTile, EventData> binding,
             @Nonnull Function<TrackTile, Message> tooltip) {
-        cmd.clear(grid);
-        for (int i = 0; i < tiles.size(); i++) {
-            TrackTile tile = tiles.get(i);
-            cmd.append(grid, TRACK_TEMPLATE);
-            String t = KitPaint.child(grid, i) + " #Tile";
-            KitPaint.picture(cmd, t + " #Pic", tile.picture());
-            KitPaint.text(cmd, t + " #Name", tile.name());
+        paintTracks(cmd, events, grid, tiles, binding, TRACK_TEMPLATE, TrackTile::badge, (t, tile) -> {
             KitPaint.optional(cmd, t + " #Sub", tile.sub());
-            KitPaint.text(cmd, t + " #Level", tile.level());
-            // The tile was appended just now, so each part still reads as ZigTrackTile.ui draws it (the bar shown;
-            // the pill, the veil and the lock hidden): only a part that differs from that is written (PAGELAG).
-            Progress progress = tile.progress();
-            if (progress != null) {
-                cmd.set(t + " #Bar.Value", progress.fraction());
-            } else {
-                cmd.set(t + " #BarTrack.Visible", false);
-            }
             StripPainter.paintInButton(cmd, t + " #Strip", tile.strip());
             KitPaint.optional(cmd, t + " #Span", tile.span());
             KitPaint.optional(cmd, t + " #State", tile.state());
             if (tile.state() != null) {
                 cmd.set(t + " #State.Style.TextColor", tile.stateTone().textHex());
             }
-            Pill badge = tile.badge();
+            return tooltip.apply(tile);
+        });
+    }
+
+    /**
+     * Compact track tiles into {@code grid} ({@code Pages/ZigTrackTileCompact.ui}, 210 x 62, five a row taking 1090 of a
+     * 1118-wide grid, such as a {@link #sideSection}'s, room left for a shown scrollbar), from the same records the full
+     * tile takes, for a menu that shows every track's level at once: the whole tile one button, its picture, name, its
+     * level in gold, its bar (hidden without
+     * progress), a pill under its name (its short pill, {@link TrackTile#compactPill}), the kit's gold edge when its
+     * state line is in the Collect tone (something waits, {@link #waits}), and for a track switched off for the player
+     * its veil and lock. What it leaves out goes in the button's tooltip, one line each: the line under the name, the
+     * state line, then {@code tooltip}'s answer (null for none). Each tile bound to {@code binding}'s answer (null
+     * leaves it unbound).
+     */
+    public static void trackTilesCompact(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
+            @Nonnull String grid, @Nonnull List<TrackTile> tiles, @Nonnull Function<TrackTile, EventData> binding,
+            @Nonnull Function<TrackTile, Message> tooltip) {
+        paintTracks(cmd, events, grid, tiles, binding, TRACK_COMPACT_TEMPLATE, TrackTile::compactPill, (t, tile) -> {
+            if (waits(tile)) {
+                cmd.set(t + " #Mark.Visible", true);
+            }
+            List<Message> lines = new ArrayList<>(3);
+            for (Message line : new Message[] {tile.sub(), tile.state(), tooltip.apply(tile)}) {
+                if (line != null) {
+                    lines.add(line);
+                }
+            }
+            return lines.isEmpty() ? null : Msg.lines(lines);
+        });
+    }
+
+    /** Does {@code tile}'s state line say something waits (it is in the Collect tone, drawn gold)? */
+    static boolean waits(@Nonnull TrackTile tile) {
+        return tile.state() != null && tile.stateTone() == Tone.COLLECT;
+    }
+
+    /**
+     * What both track tiles share, appended from {@code template} into {@code grid} one per record: the picture, the
+     * name, the level, the bar, the pill ({@code pill}'s answer for the record, null for none), the veil and the lock,
+     * then the template's own parts ({@code own}, given the tile's button and its record, answering the button's tooltip
+     * or null), the tooltip, and the binding. Each tile was appended just now, so each part still reads as its template
+     * draws it (the bar shown; the pill, the veil, the lock and any mark hidden): only a part that differs from that is
+     * written (PAGELAG).
+     */
+    private static void paintTracks(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
+            @Nonnull String grid, @Nonnull List<TrackTile> tiles, @Nonnull Function<TrackTile, EventData> binding,
+            @Nonnull String template, @Nonnull Function<TrackTile, Pill> pill,
+            @Nonnull BiFunction<String, TrackTile, Message> own) {
+        cmd.clear(grid);
+        for (int i = 0; i < tiles.size(); i++) {
+            TrackTile tile = tiles.get(i);
+            cmd.append(grid, template);
+            String t = KitPaint.child(grid, i) + " #Tile";
+            KitPaint.picture(cmd, t + " #Pic", tile.picture());
+            KitPaint.text(cmd, t + " #Name", tile.name());
+            KitPaint.text(cmd, t + " #Level", tile.level());
+            Progress progress = tile.progress();
+            if (progress != null) {
+                cmd.set(t + " #Bar.Value", progress.fraction());
+            } else {
+                cmd.set(t + " #BarTrack.Visible", false);
+            }
+            Pill badge = pill.apply(tile);
             if (badge != null) {
                 cmd.set(t + " #Badge.Visible", true);
                 PillPainter.paint(cmd, t + " #Badge", badge);
@@ -194,7 +262,7 @@ public final class TilePainter {
                 cmd.set(t + " #Veil.Visible", true);
                 cmd.set(t + " #Lock.Visible", true);
             }
-            Message tip = tooltip.apply(tile);
+            Message tip = own.apply(t, tile);
             if (tip != null) {
                 KitPaint.tooltip(cmd, t, tip);
             }
@@ -370,6 +438,38 @@ public final class TilePainter {
         KitPaint.text(cmd, s + " #SecHead #HeadLabel", heading);
         KitPaint.optional(cmd, s + " #SecHead #Meta", meta);
         return s + " #SecGrid";
+    }
+
+    /**
+     * {@link #section} with its heading at the side ({@code Pages/ZigTileSectionSide.ui}): the heading over its meta in
+     * a narrow column ({@code null} hides the meta), the grid beside it, so the run costs no height of its own. For a
+     * list that shows every run at once, such as a menu of tracks in compact tiles ({@link #trackTilesCompact}). The run
+     * is {@code height} tall (its tiles' rows, {@link #compactRunHeight}), set as its one whole Anchor with the gap under
+     * it, so its height never rests on the client sizing a row to a wrapping grid.
+     *
+     * @return the selector of the grid the run's tiles go into
+     */
+    @Nonnull
+    public static String sideSection(@Nonnull UICommandBuilder cmd, @Nonnull String list, int index,
+            @Nonnull Message heading, @Nullable Message meta, int height) {
+        cmd.append(list, SECTION_SIDE_TEMPLATE);
+        String s = KitPaint.child(list, index);
+        Anchor anchor = new Anchor();
+        anchor.setHeight(Value.of(Math.max(SIDE_HEADING_HEIGHT, height)));
+        anchor.setBottom(Value.of(SIDE_RUN_GAP));
+        cmd.setObject(s + ".Anchor", anchor);
+        KitPaint.text(cmd, s + " #SecSide #HeadLabel", heading);
+        KitPaint.optional(cmd, s + " #SecSide #Meta", meta);
+        return s + " #SecGrid";
+    }
+
+    /**
+     * How tall a run of {@code tiles} compact track tiles is, {@code perRow} to a row: its rows, each a tile and the gap
+     * under it (the last row's included), and never less than the side heading ({@link #SIDE_HEADING_HEIGHT}).
+     */
+    public static int compactRunHeight(int tiles, int perRow) {
+        int rows = (Math.max(0, tiles) + Math.max(1, perRow) - 1) / Math.max(1, perRow);
+        return Math.max(SIDE_HEADING_HEIGHT, rows * (TRACK_COMPACT_HEIGHT + TRACK_COMPACT_GAP));
     }
 
     /**

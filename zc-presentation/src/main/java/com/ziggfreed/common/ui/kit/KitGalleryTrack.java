@@ -24,7 +24,8 @@ import com.ziggfreed.common.ui.page.ComposedPlate;
  * ({@code Pages/ZigKitGalleryTrack.ui}): the tree node in its five frames by its eight states at 46, and at 26; the
  * medallion able to take, partway, at its top rank (its sheen played once), locked, planned, switched off and at 96;
  * the strip's
- * eleven cells at 22, a tile's strip at 16 and a ladder; track tiles at rest, with points waiting and switched off; road
+ * eleven cells at 22, a tile's strip at 16 and a ladder; track tiles at rest, with points waiting and switched off,
+ * full and compact (the compact ones in a run headed at the side); road
  * rows of every marker, a folded decade and a rank road's row; a whole board and Compare's small board; the banner plate
  * plain and composed; the accent bar in each branch colour; and the tree shapes no mock drew (four branches with a wide
  * row and a branch switched off, no basics, a long basics row, a long tree in a shorter host). Painted by the
@@ -311,20 +312,36 @@ final class KitGalleryTrack {
         return cells;
     }
 
-    /** Track tiles: one at rest, one with points waiting (point at either to see it light up), one switched off. */
+    /**
+     * Track tiles: one at rest, one with points waiting (point at either to see it light up), one switched off; then
+     * the same three as compact tiles in a run headed at the side, as a menu's Overview shows every track at once.
+     */
     private static void tiles(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events) {
-        TilePainter.trackTiles(cmd, events, "#GalTrackTiles", List.of(
+        List<TrackTile> tiles = sampleTiles();
+        TilePainter.trackTiles(cmd, events, "#GalTrackTiles", tiles, tile -> null);
+        cmd.clear("#GalTrackRuns");
+        // The three fit one row of the gallery's width, so the run is one row tall.
+        String run = TilePainter.sideSection(cmd, "#GalTrackRuns", 0, text("branch.first"),
+                Msg.key(PREFIX + "branch.points", 48), TilePainter.compactRunHeight(tiles.size(), tiles.size()));
+        TilePainter.trackTilesCompact(cmd, events, run, tiles, tile -> null, tile -> null);
+    }
+
+    /** The three sample track tiles. */
+    @Nonnull
+    private static List<TrackTile> sampleTiles() {
+        return List.of(
                 new TrackTile("first", Picture.item("Weapon_Daggers_Bronze"), text("tile.first"),
                         Msg.key(PREFIX + "tile.sub", 50, 19), Msg.num(18), new Progress(50, 100),
                         decade("dddddddhaa"), KitText.span(11, 20), text("tile.cache"), Tone.NEUTRAL, null, false),
                 new TrackTile("second", Picture.item("Weapon_Sword_Iron"), text("tile.second"),
                         Msg.key(PREFIX + "tile.sub", 38, 53), Msg.num(52), new Progress(38, 100),
                         decade("ddgdgwwHaa"), KitText.span(51, 60), Msg.key(PREFIX + "tile.points", 3), Tone.COLLECT,
-                        null, false),
+                        new Pill(text("banner.badge"), Tone.DONE, null), false,
+                        // TEXT-OK: a numeral, the short pill a compact tile shows for the same rank
+                        new Pill(Msg.raw("II"), Tone.DONE, null)),
                 new TrackTile("locked", Picture.item("Weapon_Axe_Copper"), text("tile.locked"), text("tile.lockedsub"),
                         Msg.num(1), null, decade("xaaaaaaaaa"), KitText.span(1, 10), text("tile.lockedstate"),
-                        Tone.BLOCKED, null, true)),
-                tile -> null);
+                        Tone.BLOCKED, null, true));
     }
 
     /**

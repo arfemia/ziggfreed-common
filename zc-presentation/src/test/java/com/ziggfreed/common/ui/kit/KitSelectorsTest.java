@@ -602,8 +602,18 @@ class KitSelectorsTest {
                         Message.raw("3 points"), Tone.COLLECT, Pill.of(Message.raw("P1"), Tone.DONE), false),
                 new TrackTile("b", Picture.NONE, Message.raw("Axes"), null, Message.raw("1"), null, List.of(), null,
                         null, Tone.NEUTRAL, null, true)), tile -> EventData.of("Track", tile.id()));
+        String run = TilePainter.sideSection(r.cmd(), "#Runs", 0, Message.raw("Combat"), Message.raw("2 skills"),
+                TilePainter.compactRunHeight(2, 5));
+        TilePainter.trackTilesCompact(r.cmd(), r.events(), run, List.of(
+                new TrackTile("a", Picture.texture(TEXTURE), Message.raw("Swords"), Message.raw("38%"),
+                        Message.raw("52"), new Progress(38, 100), cells, Message.raw("51 to 60"),
+                        Message.raw("3 points"), Tone.COLLECT, Pill.of(Message.raw("P1"), Tone.DONE), false,
+                        Pill.of(Message.raw("I"), Tone.DONE)),
+                new TrackTile("b", Picture.NONE, Message.raw("Axes"), null, Message.raw("1"), null, List.of(), null,
+                        null, Tone.NEUTRAL, null, true)), tile -> EventData.of("Track", tile.id()),
+                tile -> Message.raw("Next"));
         r.record();
-        r.assertDeclared("StripPainter, RoadPainter and TilePainter.trackTiles");
+        r.assertDeclared("StripPainter, RoadPainter, TilePainter.trackTiles, sideSection and trackTilesCompact");
     }
 
     /**
