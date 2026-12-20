@@ -26,6 +26,7 @@ import com.ziggfreed.common.ui.hud.KeyedCustomHud;
 import com.ziggfreed.common.ui.hud.RepaintCoalescer;
 import com.ziggfreed.common.ui.hud.card.HudCardConfig;
 import com.ziggfreed.common.ui.hud.card.HudCardLook;
+import com.ziggfreed.common.ui.hud.statbar.StatBarLayout;
 import com.ziggfreed.common.ui.icon.IconRenderer;
 import com.ziggfreed.common.util.NumberFormatter;
 import com.ziggfreed.common.util.SafeLog;
@@ -980,7 +981,7 @@ public abstract class HudPanelHud extends KeyedCustomHud {
         String track = slot + " #Bar #Track";
         UiRetint.retintColor(cmd, track + " #Fill", look.color());
         int fillWidth = (int) Math.round(row.reading().fraction() * layout.trackInnerWidthPx());
-        cmd.setObject(track + " #Fill.Anchor", fillAnchor(fillWidth));
+        cmd.setObject(track + " #Fill.Anchor", StatBarLayout.fillAnchor(fillWidth));
         // The dressing follows the card: a dimmed card gets a well, a gloss and a shade at the same
         // fraction of their shipped strength, each keeping its own hue, so the bar reads as a bar
         // at any opacity. A card at full opacity pushes nothing and the document's constants stand.
@@ -1064,17 +1065,6 @@ public abstract class HudPanelHud extends KeyedCustomHud {
         Anchor a = new Anchor();
         a.setTop(Value.of(Math.max(0, topPx)));
         a.setWidth(Value.of(layout.columnWidthPx()));
-        return a;
-    }
-
-    /** The fill's anchor: pinned to the track's left and both vertical edges, {@code width} wide. */
-    @Nonnull
-    private static Anchor fillAnchor(int width) {
-        Anchor a = new Anchor();
-        a.setLeft(Value.of(0));
-        a.setTop(Value.of(0));
-        a.setBottom(Value.of(0));
-        a.setWidth(Value.of(Math.max(0, width)));
         return a;
     }
 

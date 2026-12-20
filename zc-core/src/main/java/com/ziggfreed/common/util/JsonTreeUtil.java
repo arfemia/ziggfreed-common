@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Map;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
@@ -117,6 +118,24 @@ public final class JsonTreeUtil {
             i = close + 2;
         }
         return out.toString();
+    }
+
+    /**
+     * The element {@code object} holds under {@code key}, read case-insensitively: the exact key first, else the
+     * first key equal to it ignoring case, else null. For a field read by name, never for a map keyed by content ids.
+     */
+    @Nullable
+    public static JsonElement getIgnoringCase(@Nonnull JsonObject object, @Nonnull String key) {
+        JsonElement exact = object.get(key);
+        if (exact != null) {
+            return exact;
+        }
+        for (Map.Entry<String, JsonElement> leaf : object.entrySet()) {
+            if (leaf.getKey().equalsIgnoreCase(key)) {
+                return leaf.getValue();
+            }
+        }
+        return null;
     }
 
     /**

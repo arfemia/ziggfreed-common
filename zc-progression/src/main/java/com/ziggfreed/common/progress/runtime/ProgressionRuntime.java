@@ -893,7 +893,7 @@ public final class ProgressionRuntime {
                     .i18n(ProgressionParts.QUEST_I18N)
                     .rewardRetryQueue(retryQueue)
                     .warn(ProgressionParts.WARN)
-                    .maxTracked(intSlot(Slots.MAX_TRACKED, 5))
+                    .maxTracked(intSlot(Slots.MAX_TRACKED, QuestEngine.DEFAULT_MAX_TRACKED))
                     .maxActive(ProgressionRuntime::maxActiveQuests)
                     .build();
 
@@ -909,7 +909,7 @@ public final class ProgressionRuntime {
                     .factorContext(ProgressionParts.ACHIEVEMENT_FACTOR_CONTEXT)
                     .rewardRetryQueue(retryQueue)
                     .warn(ProgressionParts.WARN)
-                    .maxPinned(intSlot(Slots.MAX_PINNED, 5))
+                    .maxPinned(intSlot(Slots.MAX_PINNED, AchievementEngine.DEFAULT_MAX_PINNED))
                     .build();
 
             questEngine = quests;

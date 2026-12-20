@@ -26,7 +26,7 @@ import com.ziggfreed.common.world.SectionBlockCursor;
  * names the state it just set. Mod-agnostic: any block whose state definition carries the sound works.
  *
  * <p><b>World-thread only</b> (block + asset reads). The block is read off its loaded chunk section
- * through zc-core's {@link SectionBlockCursor} (the read both the live server and Update 7 keep), which
+ * through zc-core's {@link SectionBlockCursor} (since Update 7 there are no {@code World} block reads), which
  * never loads a chunk, so a block whose section is not in memory plays nothing. Every entry point is
  * try-guarded and logs through {@code SafeLog}, so a missing block / state / sound degrades to a no-op
  * rather than throwing into the caller.

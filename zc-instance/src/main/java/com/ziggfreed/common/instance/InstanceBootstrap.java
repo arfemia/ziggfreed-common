@@ -287,13 +287,14 @@ public final class InstanceBootstrap {
         } catch (Throwable t) {
             SafeLog.warn("[dungeon] /zigdungeon could not be registered", t);
         }
+        // A Type that fails to register throws, at setup, after its own line: a template naming it would fail to load.
         try {
             plugin.getCodecRegistry(ISpawnProvider.CODEC)
                     .register(AreaSpawnProvider.TYPE, AreaSpawnProvider.class, AreaSpawnProvider.CODEC);
-        } catch (Throwable t) {
-            SafeLog.warn("[dungeon] the dungeon areas' spawn provider could not be registered", t);
+        } catch (RuntimeException | Error e) {
+            SafeLog.warn("[dungeon] the dungeon areas' spawn provider could not be registered", e);
+            throw e;
         }
-        // A Type that fails to register throws, at setup, after its own line: a template naming it would fail to load.
         try {
             plugin.getCodecRegistry(IWorldGenProvider.CODEC).register(ZigDungeonWorldGenProvider.TYPE,
                     ZigDungeonWorldGenProvider.class, ZigDungeonWorldGenProvider.CODEC);

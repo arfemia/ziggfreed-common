@@ -25,12 +25,12 @@ import com.hypixel.hytale.server.core.modules.entitystats.EntityStatMap;
 import com.hypixel.hytale.server.core.modules.entitystats.EntityStatValue;
 import com.hypixel.hytale.server.core.modules.entitystats.asset.DefaultEntityStatTypes;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
-import com.hypixel.hytale.server.core.universe.Universe;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.factor.FactorContext;
 import com.ziggfreed.common.i18n.Msg;
 import com.ziggfreed.common.instance.hub.ZigHubWorldGenProvider;
+import com.ziggfreed.common.inventory.PlayerAccess;
 import com.ziggfreed.common.progress.gate.GateQuery;
 import com.ziggfreed.common.progress.gate.StoreGates;
 import com.ziggfreed.common.stats.condition.Nearby;
@@ -434,11 +434,7 @@ public final class Duels {
 
     @Nullable
     private static PlayerRef online(@Nonnull UUID id) {
-        try {
-            return Universe.get().getPlayer(id);
-        } catch (Throwable t) {
-            return null;
-        }
+        return PlayerAccess.online(id);
     }
 
     /** The kind's name, a nested key: its own {@code Name}, else the library's word. */

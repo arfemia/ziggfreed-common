@@ -94,6 +94,10 @@ public final class AchievementEngine {
     private final LongSupplier clock;
     private final int maxPinned;
     private final boolean nativeEvents;
+
+    /** How many achievements a subject may pin at once when no owner or consumer registers another number. */
+    public static final int DEFAULT_MAX_PINNED = 5;
+
     /** Swapped whole by {@link #setMilestones}, exactly as the catalogue is by {@link #setAchievements}. */
     private volatile List<AchievementMilestone> milestones;
 
@@ -1317,7 +1321,7 @@ public final class AchievementEngine {
         private ProgressionFeedbackHook feedbackHook = ProgressionFeedbackHook.NONE;
         private Consumer<String> warn = DEFAULT_WARN;
         private LongSupplier clock = System::currentTimeMillis;
-        private int maxPinned = 5;
+        private int maxPinned = DEFAULT_MAX_PINNED;
         private boolean nativeEvents = true;
         private final List<AchievementMilestone> milestones = new ArrayList<>();
 

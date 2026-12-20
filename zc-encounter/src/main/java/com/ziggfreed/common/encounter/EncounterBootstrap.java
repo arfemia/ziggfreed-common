@@ -80,14 +80,16 @@ public final class EncounterBootstrap {
      * The boss Claim as a native reward type, {@code "Type": "ZigClaim"} under {@code Server/Rewards/},
      * registered into the engine's own reward codec before any reward file decodes, so a script's
      * {@code GrantReward} names one exactly as it names the game's own. The library manifest depends on
-     * {@code Hytale:Rewards}, which registers that store in its own setup, ahead of this one.
+     * {@code Hytale:Rewards}, which registers that store in its own setup, ahead of this one. A Type that fails to
+     * register throws, at setup, after its own line: a reward file naming it would fail to load.
      */
     private static void registerRewardType(@Nonnull JavaPlugin plugin) {
         try {
             plugin.getCodecRegistry(RewardAsset.CODEC).register(ZigClaimReward.TYPE, ZigClaimReward.class,
                     ZigClaimReward.CODEC);
-        } catch (Throwable t) {
-            SafeLog.warn(Encounters.LOG_PREFIX + " could not register the " + ZigClaimReward.TYPE + " reward type", t);
+        } catch (RuntimeException | Error e) {
+            SafeLog.warn(Encounters.LOG_PREFIX + " could not register the " + ZigClaimReward.TYPE + " reward type", e);
+            throw e;
         }
     }
 

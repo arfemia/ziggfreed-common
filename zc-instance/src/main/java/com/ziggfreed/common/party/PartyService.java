@@ -20,6 +20,7 @@ import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.Universe;
 import com.ziggfreed.common.feedback.EventTitles;
 import com.ziggfreed.common.feedback.Notify;
+import com.ziggfreed.common.inventory.PlayerAccess;
 import com.ziggfreed.common.lobby.DelayScheduler;
 import com.ziggfreed.common.lobby.LobbyService;
 
@@ -473,11 +474,7 @@ public final class PartyService {
 
     @Nullable
     private static PlayerRef player(@Nonnull UUID uuid) {
-        try {
-            return Universe.get().getPlayer(uuid);
-        } catch (Throwable t) {
-            return null;
-        }
+        return PlayerAccess.online(uuid);
     }
 
     @Nonnull
