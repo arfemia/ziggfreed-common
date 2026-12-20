@@ -245,6 +245,8 @@ class KitSelectorsTest {
                 EventData.of("Year", "2026"));
         SegmentPainter.append(r.cmd(), r.events(), "#Years", Message.raw("All"), false, false, false,
                 EventData.of("Year", "all"));
+        SegmentPainter.appendNarrow(r.cmd(), r.events(), "#Years", Message.raw("2025"), false, true, false,
+                EventData.of("Year", "2025"));
         r.cmd().clear("#Views");
         ViewTabPainter.append(r.cmd(), r.events(), "#Views", Message.raw("Overview"), Picture.texture(TEXTURE), true,
                 EventData.of("View", "overview"));

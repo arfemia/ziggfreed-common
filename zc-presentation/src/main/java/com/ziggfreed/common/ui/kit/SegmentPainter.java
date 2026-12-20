@@ -15,8 +15,9 @@ import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.ziggfreed.common.ui.ZigRichButton;
 
 /**
- * A segmented choice ({@code @ZigSegment}, {@code Pages/ZigSegment.ui}, or the two-line {@code @ZigSegmentTwoLine},
- * {@code Pages/ZigSegmentTwoLine.ui}): its label on {@code #Label.TextSpans}, on and off as the
+ * A segmented choice ({@code @ZigSegment}, {@code Pages/ZigSegment.ui} or the narrow {@code Pages/ZigSegmentNarrow.ui},
+ * or the two-line {@code @ZigSegmentTwoLine}, {@code Pages/ZigSegmentTwoLine.ui}): its label on
+ * {@code #Label.TextSpans}, on and off as the
  * {@code ZigSegmentOnStyle} / {@code ZigSegmentStyle} swap, an optional check and dot.
  */
 public final class SegmentPainter {
@@ -27,7 +28,26 @@ public final class SegmentPainter {
     /** One appended segment whose label may wrap onto a second line ({@code @ZigSegmentTwoLine}, the same ids). */
     public static final String TEMPLATE_TWO_LINE = "Pages/ZigSegmentTwoLine.ui";
 
+    /** One appended segment at {@link #NARROW_WIDTH} ({@code @ZigSegment} with its {@code @Width}, the same ids). */
+    public static final String TEMPLATE_NARROW = "Pages/ZigSegmentNarrow.ui";
+
+    /**
+     * A segment's width ({@link #TEMPLATE}), the narrow one's ({@link #TEMPLATE_NARROW}) and the gap after either, as
+     * their templates spell them: a row of n segments takes n times the width and the gap.
+     */
+    public static final int WIDTH = 132;
+    public static final int NARROW_WIDTH = 116;
+    public static final int GAP = 6;
+
     private SegmentPainter() {
+    }
+
+    /**
+     * Does a row {@code room} wide hold {@code count} segments at the usual width? A row that does not takes the narrow
+     * ones ({@link #appendNarrow}).
+     */
+    public static boolean fits(int count, int room) {
+        return count * (WIDTH + GAP) <= room;
     }
 
     /**
@@ -66,6 +86,20 @@ public final class SegmentPainter {
             @Nonnull String host, @Nonnull Message label, boolean on, boolean check, boolean dot,
             @Nullable EventData binding) {
         return append(cmd, events, host, TEMPLATE_TWO_LINE, label, on, check, dot, binding);
+    }
+
+    /**
+     * {@link #append} with the narrow segment ({@link #TEMPLATE_NARROW}, {@link #NARROW_WIDTH} wide), for a row that
+     * must hold more choices than {@link #fits} at the usual width; its label shrinks to the caption step as any
+     * segment's does.
+     *
+     * @return the appended segment's button selector
+     */
+    @Nonnull
+    public static String appendNarrow(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
+            @Nonnull String host, @Nonnull Message label, boolean on, boolean check, boolean dot,
+            @Nullable EventData binding) {
+        return append(cmd, events, host, TEMPLATE_NARROW, label, on, check, dot, binding);
     }
 
     @Nonnull

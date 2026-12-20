@@ -4,16 +4,17 @@ $ZX = "../Common/ZigText.ui";
 
 // One titled run of tiles with its heading at the side, for a list that must show many runs at once (a menu of
 // tracks' Overview), appended by com.ziggfreed.common.ui.kit.TilePainter.sideSection into a list and addressed by index
-// as "#List[i] #Id": the heading (#HeadLabel, the section label face, one line) over its meta (#Meta, two caption
-// lines at most) in a 112 column, then #SecGrid, the wrapping grid the run's tiles are appended into, taking the rest
-// of the row. The same ids as Pages/ZigTileSection.ui's heading, whose heading takes a line of its own: this one
-// costs no height, so a run is as tall as its tiles. The painter sets the run's height (its rows of tiles, never less
-// than the heading's 8 + 22 + 34 = 64) as one whole Anchor with the gap under it; the 70 here, one row of compact
-// track tiles, only stands until it does.
+// as "#List[i] #Id": the heading (#HeadLabel, the section label face, one line: a long name shrinks to the caption
+// step, then ends in "...", as a tree column's does) over its meta (#Meta, two caption lines at most) in a 112 column,
+// then #SecGrid, the wrapping grid the run's tiles are appended into, taking the rest of the row. The same ids as
+// Pages/ZigTileSection.ui's heading, whose heading takes a line of its own: this one costs no height, so a run is as
+// tall as its tiles. The painter sets the run's height (its rows of tiles, never less than the heading's
+// 8 + 22 + 34 = 64) as one whole Anchor with the gap under it; the 64 here, one row of compact track tiles, only
+// stands until it does.
 
 Group #ZigTileSectionSide {
   LayoutMode: Left;
-  Anchor: (Height: 70, Bottom: $ZK.@ZigSpace1);
+  Anchor: (Height: 64, Bottom: $ZK.@ZigSpace1);
 
   Group #SecSide {
     LayoutMode: Top;
@@ -23,7 +24,7 @@ Group #ZigTileSectionSide {
     Label #HeadLabel {
       Anchor: (Height: 22);
       Text: "";
-      Style: (...$ZX.@ZigSectionLabelStyle, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: $ZT.@ZigFontCaption);
+      Style: (...$ZX.@ZigSectionLabelStyle, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: $ZT.@ZigFontCaption, Wrap: true, WrapMaxLines: 1);
     }
 
     Label #Meta {

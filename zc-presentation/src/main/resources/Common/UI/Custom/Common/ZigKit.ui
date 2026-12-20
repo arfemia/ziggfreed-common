@@ -93,12 +93,14 @@ $ZS = "ZigStyles.ui";
   }
 };
 
-// ── @ZigSegment: one choice of a segmented control, 132 x 32: a choice tile, the Memories tile at rest and the gold
-// selected tile once chosen (ZigSegmentStyle, swapped to ZigSegmentOnStyle; Common/ZigStyles.ui). ──
+// ── @ZigSegment: one choice of a segmented control, @Width x 32 (132 unless the instance says: Pages/ZigSegment.ui,
+// and 116 in Pages/ZigSegmentNarrow.ui for a row that must hold seven): a choice tile, the Memories tile at rest and
+// the gold selected tile once chosen (ZigSegmentStyle, swapped to ZigSegmentOnStyle; Common/ZigStyles.ui). ──
 // #Check marks a choice taken part in (a year); #Dot marks one that is live.
 @ZigSegment = Button {
   @Anchor = ();
-  Anchor: (...@Anchor, Width: 132, Height: $ZK.@ZigControlHeight);
+  @Width = 132;
+  Anchor: (...@Anchor, Width: @Width, Height: $ZK.@ZigControlHeight);
   LayoutMode: Left;
   Padding: (Horizontal: 10);
   Style: $ZS.@ZigSegmentStyle;

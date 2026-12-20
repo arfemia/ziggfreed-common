@@ -467,12 +467,34 @@ class ZigKitDocumentsTest {
         assertTrue(segment.startsWith("{") && document("Common/ZigKit.ui").contains("@ZigSegment = Button {"),
                 "a segment is a Button with an inner #Label, never a TextButton");
         String anchor = property(segment, "Anchor");
-        assertEquals(132, size(leaf(anchor, "Width")));
+        assertEquals("@Width", leaf(anchor, "Width"), "an instance may set the segment's width");
+        assertEquals(132, size(parameter(segment, "Width")), "132 wide unless the instance says");
         assertEquals(32, size(leaf(anchor, "Height")));
         assertEquals("$ZS.@ZigSegmentStyle", property(segment, "Style"));
         assertEquals("$ZX.@ZigButtonLabelStyle", property(block(segment, "#Label"), "Style"));
         assertGlyph(segment, "#Check", 16, "Checkmark");
         assertGlyph(segment, "#Dot", 8, "Dot");
+        String root = property(block(ui, "#ZigSegment"), "Anchor");
+        assertEquals(SegmentPainter.WIDTH, size(leaf(root, "Width")));
+        assertNull(parameter(block(ui, "#Seg"), "Width"), "the usual segment keeps the template's width");
+        assertEquals(SegmentPainter.WIDTH, size(parameter(segment, "Width")), "the painter counts the template's width");
+        assertEquals(SegmentPainter.GAP, size(leaf(root, "Right")));
+    }
+
+    /**
+     * The narrow segment is the kit's segment at {@link SegmentPainter#NARROW_WIDTH}, its root as wide with the same gap,
+     * so a row that counts in {@link SegmentPainter#fits} and the narrow width holds what it counted.
+     */
+    @Test
+    void theNarrowSegmentIsTheKitsSegmentAtItsOwnWidth() throws IOException {
+        String ui = document(SegmentPainter.TEMPLATE_NARROW);
+        assertEquals("$ZW.@ZigSegment", type(ui, "#Seg"));
+        assertEquals(SegmentPainter.NARROW_WIDTH, size(parameter(block(ui, "#Seg"), "Width")));
+        String root = property(block(ui, "#ZigSegmentNarrow"), "Anchor");
+        assertEquals(SegmentPainter.NARROW_WIDTH, size(leaf(root, "Width")));
+        assertEquals(32, size(leaf(root, "Height")));
+        assertEquals(SegmentPainter.GAP, size(leaf(root, "Right")));
+        assertTrue(SegmentPainter.NARROW_WIDTH < SegmentPainter.WIDTH, "narrower than the usual segment");
     }
 
     /**
@@ -487,6 +509,7 @@ class ZigKitDocumentsTest {
         assertEquals(TilePainter.TRACK_COMPACT_WIDTH, size(leaf(anchor, "Width")));
         assertEquals(TilePainter.TRACK_COMPACT_HEIGHT, size(leaf(anchor, "Height")));
         assertEquals(TilePainter.TRACK_COMPACT_GAP, size(leaf(anchor, "Bottom")), "the gap under a row of tiles");
+        assertEquals(TilePainter.TRACK_COMPACT_RIGHT_GAP, size(leaf(anchor, "Right")), "the gap to a tile's right");
         String run = document(TilePainter.SECTION_SIDE_TEMPLATE);
         int heading = size(leaf(property(block(run, "#SecSide"), "Padding"), "Top"))
                 + size(leaf(property(block(run, "#HeadLabel"), "Anchor"), "Height"))
