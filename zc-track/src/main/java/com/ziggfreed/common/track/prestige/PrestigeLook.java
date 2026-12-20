@@ -51,6 +51,16 @@ public final class PrestigeLook {
         return new Pill(label(rank), Tone.NEUTRAL, colour(rank));
     }
 
+    /**
+     * The badge as a short kit pill, for a surface too narrow for {@link #pill}'s words (a compact track tile): the
+     * rank's numeral alone ("III"), which reads the same in every language, on the rank's colour.
+     */
+    @Nonnull
+    public static Pill shortPill(int rank) {
+        // TEXT-OK: a numeral, the same in every language
+        return new Pill(Msg.raw(numeral(rank)), Tone.NEUTRAL, colour(rank));
+    }
+
     /** The mark beside a name in a menu: "[III]" in the rank's colour. */
     @Nonnull
     public static Message nameMark(int rank) {
