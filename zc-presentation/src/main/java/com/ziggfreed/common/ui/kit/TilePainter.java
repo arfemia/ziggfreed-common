@@ -58,12 +58,14 @@ public final class TilePainter {
     public static final String SECTION_SIDE_TEMPLATE = "Pages/ZigTileSectionSide.ui";
 
     /**
-     * A compact track tile's size and the gap to its right and under it ({@code Pages/ZigTrackTileCompact.ui}'s root
-     * Anchor), so a row of them takes {@code TRACK_COMPACT_HEIGHT + TRACK_COMPACT_GAP}.
+     * A compact track tile's size, the gap under it and the gap to its right ({@code Pages/ZigTrackTileCompact.ui}'s
+     * root Anchor), so a row of them is {@code TRACK_COMPACT_HEIGHT + TRACK_COMPACT_GAP} high (60 + 4 = 64) and five
+     * take 5 x (210 + 8) = 1090 across. The gap between rows is the smaller, so a menu's every track fits one screen.
      */
     public static final int TRACK_COMPACT_WIDTH = 210;
-    public static final int TRACK_COMPACT_HEIGHT = 62;
-    public static final int TRACK_COMPACT_GAP = ZigTokens.SPACE_2;
+    public static final int TRACK_COMPACT_HEIGHT = 60;
+    public static final int TRACK_COMPACT_GAP = ZigTokens.SPACE_1;
+    public static final int TRACK_COMPACT_RIGHT_GAP = ZigTokens.SPACE_2;
 
     /**
      * The least height of a run headed at the side ({@code Pages/ZigTileSectionSide.ui}): its heading column, the
@@ -195,15 +197,14 @@ public final class TilePainter {
     }
 
     /**
-     * Compact track tiles into {@code grid} ({@code Pages/ZigTrackTileCompact.ui}, 210 x 62, five a row taking 1090 of a
+     * Compact track tiles into {@code grid} ({@code Pages/ZigTrackTileCompact.ui}, 210 x 60, five a row taking 1090 of a
      * 1118-wide grid, such as a {@link #sideSection}'s, room left for a shown scrollbar), from the same records the full
      * tile takes, for a menu that shows every track's level at once: the whole tile one button, its picture, name, its
-     * level in gold, its bar (hidden without
-     * progress), a pill under its name (its short pill, {@link TrackTile#compactPill}), the kit's gold edge when its
-     * state line is in the Collect tone (something waits, {@link #waits}), and for a track switched off for the player
-     * its veil and lock. What it leaves out goes in the button's tooltip, one line each: the line under the name, the
-     * state line, then {@code tooltip}'s answer (null for none). Each tile bound to {@code binding}'s answer (null
-     * leaves it unbound).
+     * level in gold, its bar (hidden without progress), a pill under its name (its short pill,
+     * {@link TrackTile#compactPill}), the kit's gold edge when its state line is in the Collect tone (something waits,
+     * {@link #waits}), and for a track switched off for the player its veil and lock. What it leaves out goes in the
+     * button's tooltip, one line each: the line under the name, the state line, then {@code tooltip}'s answer (null for
+     * none). Each tile bound to {@code binding}'s answer (null leaves it unbound).
      */
     public static void trackTilesCompact(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
             @Nonnull String grid, @Nonnull List<TrackTile> tiles, @Nonnull Function<TrackTile, EventData> binding,
@@ -465,7 +466,9 @@ public final class TilePainter {
 
     /**
      * How tall a run of {@code tiles} compact track tiles is, {@code perRow} to a row: its rows, each a tile and the gap
-     * under it (the last row's included), and never less than the side heading ({@link #SIDE_HEADING_HEIGHT}).
+     * under it (the last row's included), and never less than the side heading ({@link #SIDE_HEADING_HEIGHT}), which
+     * one row (64) just meets. A list of runs is the sum of its runs and a {@link #SIDE_RUN_GAP} under each: nine rows
+     * in six runs take 9 x 64 + 6 x 4 = 600.
      */
     public static int compactRunHeight(int tiles, int perRow) {
         int rows = (Math.max(0, tiles) + Math.max(1, perRow) - 1) / Math.max(1, perRow);

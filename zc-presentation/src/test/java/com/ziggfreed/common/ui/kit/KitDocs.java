@@ -28,7 +28,7 @@ final class KitDocs {
             "Pages/ZigLedgerSection.ui",
             "Pages/ZigShowMoreRow.ui", "Pages/ZigDetailBlock.ui", "Pages/ZigDetailLine.ui", "Pages/ZigCollectionTile.ui",
             "Pages/ZigKeepsakeTile.ui", "Pages/ZigStatTile.ui", "Pages/ZigSegment.ui", "Pages/ZigSegmentTwoLine.ui",
-            "Pages/ZigViewTab.ui",
+            "Pages/ZigSegmentNarrow.ui", "Pages/ZigViewTab.ui",
             "Pages/ZigPill.ui", "Pages/ZigItemSlotTile.ui", "Pages/ZigWareTile.ui", "Pages/ZigTileSection.ui",
             "Pages/ZigRewardCard.ui", "Pages/ZigRewardDivider.ui", "Pages/ZigTierCard.ui", "Pages/ZigPayMark.ui",
             "Pages/ZigFormLeafRow.ui", "Pages/ZigTreeNode.ui", "Pages/ZigTreeNodeSmall.ui", "Pages/ZigTreeRow.ui",

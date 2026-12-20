@@ -258,8 +258,8 @@ final class KitGallery {
     }
 
     /**
-     * Four view tabs (the first chosen, the last locked), four segments (chosen, live, taken part in, switched off),
-     * two two-line.
+     * Four view tabs (the first chosen, the last locked), four segments (chosen, live, taken part in, switched off)
+     * and a narrow one, two two-line.
      */
     private static void tabs(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events) {
         cmd.clear("#GalViews");
@@ -276,6 +276,7 @@ final class KitGallery {
         String off = SegmentPainter.append(cmd, events, "#GalSegments", text("segment.off"), false, false, false,
                 null);
         cmd.set(off + ".Disabled", true);
+        SegmentPainter.appendNarrow(cmd, events, "#GalSegments", text("segment.all"), false, false, false, null);
 
         cmd.clear("#GalSegmentsTwo");
         SegmentPainter.appendTwoLine(cmd, events, "#GalSegmentsTwo", text("segment.long"), true, false, false, null);
