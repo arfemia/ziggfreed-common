@@ -179,6 +179,9 @@ public final class QuestEngine implements QuestStateReader {
     private final int maxTracked;
     private final IntSupplier maxActive;
 
+    /** How many quests a player may pin at once when no owner or consumer registers another number. */
+    public static final int DEFAULT_MAX_TRACKED = 5;
+
     /** No limit at all, which is what makes the log-full refusal unreachable rather than switched off. */
     private static final IntSupplier NO_CAP = () -> 0;
     private final boolean nativeEvents;
@@ -2894,7 +2897,7 @@ public final class QuestEngine implements QuestStateReader {
         private ProgressionFeedbackHook feedbackHook = ProgressionFeedbackHook.NONE;
         private Consumer<String> warn = DEFAULT_WARN;
         private LongSupplier clock = System::currentTimeMillis;
-        private int maxTracked = 5;
+        private int maxTracked = DEFAULT_MAX_TRACKED;
         private IntSupplier maxActive = NO_CAP;
         private boolean nativeEvents = true;
 

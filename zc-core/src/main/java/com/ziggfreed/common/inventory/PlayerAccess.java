@@ -173,6 +173,19 @@ public final class PlayerAccess {
     }
 
     /**
+     * The connected player {@code playerId} names, or null when they are not online or there is no universe (a
+     * unit JVM): the universe's own lookup with any throw read as null. Any thread; it reads no store.
+     */
+    @Nullable
+    public static PlayerRef online(@Nonnull UUID playerId) {
+        try {
+            return Universe.get().getPlayer(playerId);
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    /**
      * Whether a {@link Ref} can be read through: present, AND still pointing at a live entity.
      * The ONE guard every {@link Player} overload above resolves its own ref with. Package-private
      * on purpose: no consumer asks this question today, and a shared library gains no public

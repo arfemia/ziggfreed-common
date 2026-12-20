@@ -13,6 +13,8 @@ import java.util.TreeSet;
 
 import org.junit.jupiter.api.Test;
 
+import com.ziggfreed.common.i18n.ShippedLocales;
+
 /**
  * Every line the {@code /zigloot} family says has somewhere to resolve from, in every language the
  * library ships: a missing key is the failure a command surface cannot have (nothing throws, a
@@ -24,8 +26,7 @@ class LootAdminKeysTest {
 
     private static final String FILE = "ziggfreedcommon.loot.admin.lang";
 
-    private static final List<String> LOCALES = List.of("en-US", "de-DE", "es-ES", "fr-FR", "hu-HU", "it-IT",
-            "pt-BR", "ru-RU", "tr-TR");
+    private static final List<String> LOCALES = ShippedLocales.CODES;
 
     /** What the family's commands and the shared findings reply resolve under this family's prefix. */
     private static final List<String> SPOKEN = List.of("desc.family", "desc." + LootCommandLine.VALIDATE,

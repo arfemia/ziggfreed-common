@@ -19,6 +19,7 @@ import com.ziggfreed.common.currency.asset.CurrencyAsset;
 import com.ziggfreed.common.currency.asset.CurrencyConfig;
 import com.ziggfreed.common.owner.OwnerLift;
 import com.ziggfreed.common.owner.OwnerLifts;
+import com.ziggfreed.common.util.JsonTreeUtil;
 
 /**
  * How an owner form reads and writes what a list of reward entries pays into wallets: the {@link CurrencyRewardKind}
@@ -143,26 +144,26 @@ public final class CurrencyRewardLifts {
             return null;
         }
         JsonObject object = row.getAsJsonObject();
-        String kind = OwnerLifts.text(getIgnoringCase(object, KIND));
+        String kind = OwnerLifts.text(JsonTreeUtil.getIgnoringCase(object, KIND));
         if (kind == null || !kind.trim().equalsIgnoreCase(CurrencyRewardKind.KIND)) {
             return null;
         }
-        JsonElement params = getIgnoringCase(object, PARAMS);
+        JsonElement params = JsonTreeUtil.getIgnoringCase(object, PARAMS);
         if (params == null || !params.isJsonObject()) {
             return null;
         }
-        String wallet = OwnerLifts.text(getIgnoringCase(params.getAsJsonObject(), CURRENCY));
+        String wallet = OwnerLifts.text(JsonTreeUtil.getIgnoringCase(params.getAsJsonObject(), CURRENCY));
         if (wallet == null || wallet.isBlank()) {
-            wallet = OwnerLifts.text(getIgnoringCase(params.getAsJsonObject(), CURRENCY_LEGACY));
+            wallet = OwnerLifts.text(JsonTreeUtil.getIgnoringCase(params.getAsJsonObject(), CURRENCY_LEGACY));
         }
         return wallet == null || wallet.isBlank() ? null : wallet.trim();
     }
 
     /** The whole amount a wallet row pays, 0 when it writes none that reads. */
     static long amountOf(@Nonnull JsonElement row) {
-        JsonElement params = row.isJsonObject() ? getIgnoringCase(row.getAsJsonObject(), PARAMS) : null;
+        JsonElement params = row.isJsonObject() ? JsonTreeUtil.getIgnoringCase(row.getAsJsonObject(), PARAMS) : null;
         String text = params == null || !params.isJsonObject() ? null
-                : OwnerLifts.text(getIgnoringCase(params.getAsJsonObject(), AMOUNT));
+                : OwnerLifts.text(JsonTreeUtil.getIgnoringCase(params.getAsJsonObject(), AMOUNT));
         if (text == null) {
             return 0L;
         }
@@ -258,20 +259,6 @@ public final class CurrencyRewardLifts {
     private static JsonArray rowsAt(@Nullable JsonObject entry, @Nonnull String path) {
         JsonElement rows = entry == null ? null : OwnerLifts.elementAt(entry, path);
         return rows != null && rows.isJsonArray() ? rows.getAsJsonArray() : null;
-    }
-
-    @Nullable
-    private static JsonElement getIgnoringCase(@Nonnull JsonObject object, @Nonnull String key) {
-        JsonElement exact = object.get(key);
-        if (exact != null) {
-            return exact;
-        }
-        for (Map.Entry<String, JsonElement> leaf : object.entrySet()) {
-            if (leaf.getKey().equalsIgnoreCase(key)) {
-                return leaf.getValue();
-            }
-        }
-        return null;
     }
 
     private static void removeIgnoringCase(@Nonnull JsonObject object, @Nonnull String key) {

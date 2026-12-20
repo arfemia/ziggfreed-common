@@ -133,10 +133,10 @@ public final class ProgressionDefaults {
     public static final String OWNER = "ziggfreedcommon";
 
     /** How many quests a player may pin, unless a consumer says otherwise. */
-    private static final int MAX_TRACKED = 5;
+    private static final int MAX_TRACKED = QuestEngine.DEFAULT_MAX_TRACKED;
 
     /** How many achievements a player may pin, unless a consumer says otherwise. */
-    private static final int MAX_PINNED = 5;
+    private static final int MAX_PINNED = AchievementEngine.DEFAULT_MAX_PINNED;
 
     /** Registration is once per boot: a second pass would mint parts nothing is holding. */
     private static boolean registered;

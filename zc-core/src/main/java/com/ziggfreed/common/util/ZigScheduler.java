@@ -13,8 +13,8 @@ import javax.annotation.Nullable;
 /**
  * The family's delayed and repeating work: one daemon thread the library owns, started by the library
  * plugin's {@code setup()} and stopped by its {@code shutdown()}. It stands in for the engine's shared
- * {@code HytaleServer.SCHEDULED_EXECUTOR} and {@code World.scheduleAfter}, which Update 8 removes (its
- * per-plugin {@code TaskRegistry.schedule} does not exist on Update 7), so one call works on both lines.
+ * {@code HytaleServer.SCHEDULED_EXECUTOR} and {@code World.scheduleAfter}, which Update 8 removed. It was
+ * written while Update 7, which had no per-plugin {@code TaskRegistry.schedule}, was still served beside it.
  * The signatures follow Update 8's {@code TaskRegistry}, so a later move onto it is mechanical.
  * <ul>
  *     <li>A run happens on the scheduler thread; a task that touches a world or a store hops with

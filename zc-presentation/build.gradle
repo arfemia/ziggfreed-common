@@ -4,10 +4,9 @@ apply from: "$rootDir/gradle/zc-module.gradle"
 // 3D sound, camera effects, the notification wrappers, and the authoring kit (authoring/: the
 // creative authoring tools and the wizard frame every in-game editor opens in).
 //
-// The zc-loot edge exists for two things and nothing else: the reward-chip reading (RewardToastLines,
-// the bridge from chips to toast body rows, and the kit's DetailLine.reward, a chip as a detail line),
-// and the game's own pickup notice (PickupMimic.notifyLikeNativePickup goes through
-// GroundSpillSinks.noticeLikePickup, its one caller, which a loot hand-over lands through). It points
+// The zc-loot edge exists for the reward reading and nothing else: RewardToastLines, the bridge from
+// chips to toast body rows, the kit's DetailLine.reward, a chip as a detail line, and a feedback
+// moment's reward rows (FeedbackEngine reads RewardSpec). It points
 // DOWN the graph (zc-loot depends on zc-core only and must never grow an edge back up to a module
 // that presents things), so it can never cycle.
 

@@ -162,8 +162,9 @@ public final class Notify {
      * each send its own entry.
      *
      * <p>Default style (matches a native pickup notification); no SFX and no
-     * {@code ShowItemPickupNotifications} gate here (that policy belongs to a caller like {@code
-     * PickupMimic} that specifically mimics a real pickup - this helper is the bare mechanism).
+     * {@code ShowItemPickupNotifications} gate here (that policy belongs to a caller that specifically
+     * mimics a real pickup, such as zc-loot's {@code GroundSpillSinks.noticeLikePickup} - this helper is
+     * the bare mechanism).
      * Try-guarded so it never throws into the caller.
      */
     public static void itemKeyed(@Nonnull PlayerRef playerRef, @Nonnull Message title,

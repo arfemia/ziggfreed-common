@@ -17,6 +17,7 @@ import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.Universe;
 import com.ziggfreed.common.feedback.EventTitles;
 import com.ziggfreed.common.feedback.Notify;
+import com.ziggfreed.common.inventory.PlayerAccess;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -542,11 +543,7 @@ public final class MatchmakingQueue {
 
     @Nullable
     private static PlayerRef player(@Nonnull UUID uuid) {
-        try {
-            return Universe.get().getPlayer(uuid);
-        } catch (Throwable t) {
-            return null; // no Universe (unit JVM) or unknown player -> skip delivery
-        }
+        return PlayerAccess.online(uuid); // no Universe (unit JVM) or unknown player -> null, skip delivery
     }
 
     private static void info(@Nonnull String msg) {

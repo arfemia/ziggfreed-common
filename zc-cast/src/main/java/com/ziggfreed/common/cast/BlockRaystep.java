@@ -16,8 +16,8 @@ import com.ziggfreed.common.world.SectionBlockCursor;
  * and any archetype that needs a look-ray block query).
  *
  * <p>Both methods step the look ray in fixed increments, reading each step's block off the
- * world's loaded chunk sections through zc-core's {@link SectionBlockCursor} (the read both the
- * live server and Update 7 keep, where Update 7 deletes the {@code World} block reads). Empty,
+ * world's loaded chunk sections through zc-core's {@link SectionBlockCursor} (since Update 7 there
+ * are no {@code World} block reads). Empty,
  * non-Solid and unloaded blocks are treated as clear, and a chunk that is not loaded is never
  * loaded; the first {@link BlockMaterial#Solid} hit is the stop point.
  *
