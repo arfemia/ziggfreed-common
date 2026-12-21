@@ -113,7 +113,7 @@ final class ClimbServices {
     private static List<DetailLine> prestigeLines(@Nonnull TrackDef track, int rank) {
         List<DetailLine> lines = new ArrayList<>();
         for (Message line : PrestigeText.lines(track, rank)) {
-            lines.add(DetailLine.of(Picture.NONE, line));
+            lines.add(DetailLine.of(Picture.NONE, line).wrapped());
         }
         return lines;
     }

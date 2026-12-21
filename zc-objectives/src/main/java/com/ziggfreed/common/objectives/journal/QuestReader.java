@@ -540,7 +540,7 @@ public final class QuestReader {
     private static DetailBlock requirementsBlock(@Nonnull List<Message> lines, @Nonnull Tick tick) {
         List<DetailLine> out = new ArrayList<>();
         for (Message line : lines) {
-            out.add(new DetailLine(Picture.NONE, line, null, null, tick, null, false));
+            out.add(new DetailLine(Picture.NONE, line, null, null, tick, null, false).wrapped());
         }
         return new DetailBlock(BLOCK_REQUIREMENTS, text("block.requirements"), null, out);
     }

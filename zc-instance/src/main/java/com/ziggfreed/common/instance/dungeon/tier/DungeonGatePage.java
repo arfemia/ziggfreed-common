@@ -331,7 +331,7 @@ public final class DungeonGatePage extends ToastablePage<DungeonGateEventData> {
         }
         List<DetailLine> lines = new ArrayList<>(met.size());
         for (String omen : met) {
-            lines.add(DetailLine.bullet(RunOmens.name(omen), RunOmens.description(omen)));
+            lines.add(DetailLine.bullet(RunOmens.name(omen), RunOmens.description(omen)).wrapped());
         }
         boolean any = !lines.isEmpty();
         cmd.set("#GateOmensHead.Visible", any);

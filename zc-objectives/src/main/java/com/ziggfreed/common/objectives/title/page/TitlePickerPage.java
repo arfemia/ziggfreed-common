@@ -452,7 +452,7 @@ public final class TitlePickerPage extends ToastablePage<TitlePickerEventData> {
         if (source == null) {
             Message flavor = TitleText.flavorOf(line.titleId());
             return DetailLine.of(Picture.NONE, flavor == null ? name
-                    : Msg.join(name, Msg.raw(GAP), Msg.color(flavor, ZigTokens.INK_MUTED)));
+                    : Msg.join(name, Msg.raw(GAP), Msg.color(flavor, ZigTokens.INK_MUTED))).wrapped();
         }
         Message giver = ProgressionTexts.titleOrUntitled(source.id());
         Progress progress = source.progress();
