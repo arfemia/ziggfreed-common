@@ -34,8 +34,8 @@ import com.ziggfreed.common.ui.route.Destinations;
  * character ({@link ZigPage#standsForWorld}), so a page its answer opens shows no Back. A tab of the shared menu opens
  * a menu page with no Back (the rail is the way around); an off-menu page a tab opens gets Back to the tab it left.
  *
- * <p><b>Handing one over.</b> An opener outside a page's click (a task that finishes later, a command that knows
- * better) hands a way back through {@link #handing}; a page that completes and should be replaced by its successor
+ * <p><b>Handing one over.</b> An open queued on a later task is wrapped where it is asked for ({@link #later}); an opener
+ * that keeps a way back itself (a command that knows better) hands it over through {@link #handing}; a page that completes and should be replaced by its successor
  * in its own place uses {@link ZigPage#handOver}; a page that completes and returns uses {@link ZigPage#goBack}.
  */
 public final class PageBack {
@@ -148,6 +148,20 @@ public final class PageBack {
         }
     }
 
+    /**
+     * {@code open}, to run on a later task for {@code player}: the first page it builds takes the way back a page
+     * opened right now would take ({@link #here}, else one already handed over, so an open that hops twice keeps it).
+     * Call it where the open is asked for and queue what it answers: {@code world.execute(PageBack.later(id, open))}.
+     * Asked for from the world or a conversation, the page shows no Back, as ever.
+     */
+    @Nonnull
+    public static Runnable later(@Nullable UUID player, @Nonnull Runnable open) {
+        PageBack here = here();
+        Handoff handed = HANDOFF.get();
+        PageBack back = here == null && handed != null && handed.waitsFor(player) ? handed.back : here;
+        return () -> handing(back, player, open);
+    }
+
     /** {@link ZigPage#handOver}'s scope: the way back given wins over the click's own. */
     static void handingOver(@Nullable PageBack back, @Nullable UUID player, @Nonnull Runnable open) {
         Handoff outer = HANDOFF.get();
@@ -182,7 +196,7 @@ public final class PageBack {
     @Nullable
     static Handoff take(@Nullable UUID player) {
         Handoff handed = HANDOFF.get();
-        if (handed == null || handed.taken || (handed.player != null && !handed.player.equals(player))) {
+        if (handed == null || !handed.waitsFor(player)) {
             return null;
         }
         handed.taken = true;
@@ -192,8 +206,7 @@ public final class PageBack {
     /** The handed-over way back, if a strong one waits for {@code player}, without taking it. */
     static boolean strongWaiting(@Nullable UUID player) {
         Handoff handed = HANDOFF.get();
-        return handed != null && handed.strong && !handed.taken
-                && (handed.player == null || handed.player.equals(player));
+        return handed != null && handed.strong && handed.waitsFor(player);
     }
 
     private static <V> void restore(@Nonnull ThreadLocal<V> local, @Nullable V outer) {
@@ -215,6 +228,11 @@ public final class PageBack {
             this.back = back;
             this.strong = strong;
             this.player = player;
+        }
+
+        /** Not taken yet, and handed to {@code player} or to whoever builds first. */
+        boolean waitsFor(@Nullable UUID player) {
+            return !taken && (this.player == null || this.player.equals(player));
         }
     }
 }

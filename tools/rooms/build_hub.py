@@ -18,7 +18,7 @@ paving whatever stands on them; a district's prefab paves its own lot.
 The spot check: each district file's Anchors (Server/ZiggfreedCommon/HubDistricts/) must stand on a cell with ground
 under it and two cells of headroom, inside the lot, or the build fails naming the spot (hubkit.spot_problems).
 
-A consumer's district script imports hubkit and these shapes (column, pillar, tree, scatter, patches, foundation,
+A consumer's district script imports hubkit and these shapes (column, pillar, tree, balustrade, scatter, patches, foundation,
 planter, niche) and the palette names here, draws its own Canvas with its own stamp, and checks its own district files
 with hubkit.spot_problems; mmo-skills' tools/hub/build_hall.py is one.
 """
@@ -155,6 +155,23 @@ def tree(cv, x, z, trunk_height, radius, trunk=TRUNK, leaves=LEAVES, salt="tree"
                 c = (x + dx, cy + dy, z + dz)
                 if cv.inside(*c) and c not in cv.cells:
                     cv.put(c[0], c[1], c[2], leaves)
+
+
+def balustrade(cv, is_open, posts=()):
+    """A low marble balustrade round the lot's edge, a lantern pillar every eight, at the corners and at each (x, z) of
+    `posts`, nothing where `is_open(x, z)` or where something stands already. A wall runs along X unturned and keeps the
+    turn it is drawn with, so the west and east edges' are turned a quarter to run along theirs."""
+    lo, hi = cv.lo, cv.hi
+    for i in range(lo, hi + 1):
+        for x, z in ((i, lo), (i, hi), (lo, i), (hi, i)):
+            if is_open(x, z) or (x, 1, z) in cv.cells:
+                continue
+            along_x = z in (lo, hi)
+            along = x if along_x else z
+            if along % 8 == 0 or along in (lo, hi) or (x, z) in posts:
+                pillar(cv, x, z, 3, MARBLE_PILLAR_BASE, MARBLE_PILLAR, MARBLE_ORNATE, LANTERN)
+            else:
+                cv.put(x, 1, z, MARBLE_WALL, 0 if along_x else 1)
 
 
 def scatter(cv, x0, z0, x1, z1, options, salt, density, y=1, only_on=None):
@@ -381,17 +398,9 @@ def landing(cv):
 
 
 def perimeter(cv):
-    """A low marble balustrade round the lot's edge, open at the four gateways, a lantern pillar every eight."""
+    """The balustrade round the Concourse, open at the four gateways."""
     lo, hi = cv.lo, cv.hi
-    for i in range(lo, hi + 1):
-        for x, z in ((i, lo), (i, hi), (lo, i), (hi, i)):
-            along = x if z in (lo, hi) else z
-            if abs(along + 0.5) <= 6 or (x, 1, z) in cv.cells:
-                continue
-            if along % 8 == 0 or along in (lo, hi):
-                pillar(cv, x, z, 3, MARBLE_PILLAR_BASE, MARBLE_PILLAR, MARBLE_ORNATE, LANTERN)
-            else:
-                cv.put(x, 1, z, MARBLE_WALL)
+    balustrade(cv, lambda x, z: abs((x if z in (lo, hi) else z) + 0.5) <= 6)
 
 
 def gateway(cv, x, z):
