@@ -22,8 +22,10 @@ import com.hypixel.hytale.server.core.event.events.player.PlayerReadyEvent;
 import com.hypixel.hytale.server.core.event.events.player.RemovedPlayerFromWorldEvent;
 import com.hypixel.hytale.server.core.modules.entity.condition.Condition;
 import com.hypixel.hytale.server.core.modules.entitystats.asset.EntityStatType;
+import com.hypixel.hytale.server.core.modules.i18n.event.MessagesUpdated;
 import com.hypixel.hytale.server.core.modules.interaction.interaction.config.Interaction;
 import com.hypixel.hytale.server.core.plugin.JavaPlugin;
+import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
 import com.ziggfreed.common.asset.EditorDataSets;
 import com.ziggfreed.common.cast.WorldEvictors;
 import com.ziggfreed.common.loot.diminish.DiminishSpec;
@@ -73,6 +75,7 @@ import com.ziggfreed.common.track.stance.TrackStanceConfig;
 import com.ziggfreed.common.track.source.SourceBatch;
 import com.ziggfreed.common.track.source.TrackSourceForm;
 import com.ziggfreed.common.track.source.TrackSourceReactions;
+import com.ziggfreed.common.track.tree.PickNumbers;
 import com.ziggfreed.common.track.tree.TreeDestinations;
 import com.ziggfreed.common.track.world.TrackRules;
 import com.ziggfreed.common.track.world.TrackWorldRuleForm;
@@ -314,6 +317,10 @@ public final class TrackBootstrap {
         plugin.getEventRegistry().register(BootEvent.class, event -> TrackValidator.logErrorsOnce());
         // Late, after every module's own boot fold (a reputation's track): the tracks' own gain stats and their line.
         plugin.getEventRegistry().register(EventPriority.LATE, BootEvent.class, event -> TrackGainStatTypes.onBoot());
+        // The picks' numbers: read once everything has loaded, and again off the paint whenever a store or a text moves.
+        AbstractKeyedAssetConfig.onAnyStoreReplaced(PickNumbers::refresh);
+        plugin.getEventRegistry().register(EventPriority.LAST, BootEvent.class, event -> PickNumbers.onBoot());
+        plugin.getEventRegistry().register(MessagesUpdated.class, event -> PickNumbers.refresh());
         plugin.getCommandRegistry().registerCommand(new ZigTrackCommand());
     }
 }

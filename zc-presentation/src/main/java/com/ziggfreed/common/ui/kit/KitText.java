@@ -84,6 +84,17 @@ public final class KitText {
         return Msg.key(PREFIX + "medallion.rank.open", taken);
     }
 
+    /**
+     * {@code amount} (a signed amount bound as a message of its own: "+8%") as a figure in a line of words: the strong
+     * ink, bold, so it reads apart from its name. The one rule for a number inside a line, asked by every line that
+     * says what a talent gives. A plain typed number ({@code {0, number}}) stays typed, never wrapped to be painted: it
+     * has no ink of its own, and its line's plural counts by it.
+     */
+    @Nonnull
+    public static Message figure(@Nonnull Message amount) {
+        return Msg.bold(Msg.color(amount, ZigTokens.INK_STRONG));
+    }
+
     /** "Top rank": a medallion's rank line once it is taken as often as it may be. */
     @Nonnull
     public static Message topRank() {

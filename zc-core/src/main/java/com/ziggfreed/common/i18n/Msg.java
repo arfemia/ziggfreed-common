@@ -8,6 +8,7 @@ import java.util.Map;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import com.hypixel.hytale.protocol.FormattedMessage;
 import com.hypixel.hytale.server.core.Message;
 
 /**
@@ -280,6 +281,15 @@ public final class Msg {
             return;
         }
         m.param(key, decimal(shown));
+    }
+
+    /**
+     * Is this bound message a number, not words: a bare {@link #num}, or the shape a fraction binds in
+     * ({@link #bindNumber})? For a reader comparing what two lines say apart from their numbers.
+     */
+    public static boolean isNumber(@Nonnull FormattedMessage message) {
+        String key = message.messageId;
+        return NUM_KEY.equals(key) || DECIMAL_KEY.equals(key) || DECIMAL_NEGATIVE_KEY.equals(key);
     }
 
     /**

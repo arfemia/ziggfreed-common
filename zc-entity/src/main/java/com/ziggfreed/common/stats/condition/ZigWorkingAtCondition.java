@@ -1,7 +1,9 @@
 package com.ziggfreed.common.stats.condition;
 
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
@@ -13,6 +15,8 @@ import com.hypixel.hytale.codec.KeyedCodec;
 import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.hypixel.hytale.component.ComponentAccessor;
 import com.hypixel.hytale.component.Ref;
+import com.hypixel.hytale.server.core.Message;
+import com.hypixel.hytale.server.core.asset.type.item.config.Item;
 import com.hypixel.hytale.server.core.inventory.ItemStack;
 import com.hypixel.hytale.server.core.modules.entity.condition.Condition;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
@@ -40,7 +44,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
  * { "Id": "ZigWorkingAt", "Stations": [ "Disenchanting_Table", "Disenchanting_Table_Greater" ], "ItemLevelMin": 40 }
  * }</pre>
  */
-public final class ZigWorkingAtCondition extends Condition {
+public final class ZigWorkingAtCondition extends Condition implements ActWords.Holding {
 
     /** The authored {@code "Id"} name. */
     public static final String TYPE_NAME = "ZigWorkingAt";
@@ -129,6 +133,35 @@ public final class ZigWorkingAtCondition extends Condition {
         if (Condition.CODEC.getCodecFor(TYPE_NAME) == null) {
             Condition.CODEC.register(TYPE_NAME, ZigWorkingAtCondition.class, codec());
         }
+    }
+
+    /**
+     * As a grant's holder state: "while you work at a Disenchanting Table or a Greater Disenchanting Table" (each
+     * station by its item's own name, any station when it names none or none of its ids is an item), "on some work
+     * only" after it when another knob narrows the work, turned around by Inverse.
+     */
+    @Nonnull
+    @Override
+    public Message holdingWords() {
+        List<Message> names = new ArrayList<>();
+        if (stations != null) {
+            for (String station : stations) {
+                try {
+                    if (station != null && !station.isBlank() && Item.getAssetMap().getAsset(station.trim()) != null) {
+                        names.add(new ItemStack(station.trim(), 1).getDisplayName());
+                    }
+                } catch (Throwable t) {
+                    // No item store to read (a unit-test JVM): the station goes unnamed.
+                }
+            }
+        }
+        Message words = names.isEmpty() ? ActWords.line("while.work.any")
+                : ActWords.line("while.work.at", ActWords.either(names));
+        if (cyclesMin != null || itemLevelMin != null || qualityMin != null || durabilityBelow != null
+                || stamped != null || (pieces != null && pieces.length > 0)) {
+            words = ActWords.line("while.work.such", words);
+        }
+        return inverse ? ActWords.not(words) : words;
     }
 
     /** A condition holding while the entity works at one of {@code stations}, or at any with none (a consumer, a test). */

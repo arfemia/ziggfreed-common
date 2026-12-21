@@ -92,8 +92,9 @@ final class ChoosePlan {
         Message name = lookup.pickName(face.pickId());
         Message price = face.cost() > 0 ? TreeText.line("column.points", face.cost()) : TreeText.line("need.free");
         Message week = lookup.description(face.pickId());
-        // What the face gives at its first rank, one stat a line under its words, as the tree's panel reads it.
-        Message given = TreeGrants.stacked(lookup.grants(face.pickId()), 1);
+        // What the face gives at the rank held (its first while untaken), one number a line under its words, as the
+        // tree's panel reads it.
+        Message given = TreeGrants.stacked(lookup.gives(face.pickId(), Math.max(1, face.taken())));
         if (given != null) {
             week = week == null ? given : TreeText.line("choose.week.numbers", week, given);
         }

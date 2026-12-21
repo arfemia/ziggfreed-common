@@ -259,6 +259,15 @@ record TrackPageRead(@Nonnull TrackDef def, @Nullable TrackTree.View tree, int l
             return asset == null ? List.of() : asset.grants();
         }
 
+        /**
+         * What the pick gives taken {@code rank} times, as lines of name and value ({@link PickNumbers}); here its
+         * grants alone, the server's reading adding every data file that answers to it. Empty for nothing.
+         */
+        @Nonnull
+        default List<Message> gives(@Nonnull String pickId, int rank) {
+            return TreeGrants.lines(grants(pickId), rank);
+        }
+
         /** What the pick is good for (its {@code Text.GoodForKey}), or null for none. */
         @Nullable
         default Message goodFor(@Nonnull String pickId) {
@@ -349,6 +358,12 @@ record TrackPageRead(@Nonnull TrackDef def, @Nullable TrackTree.View tree, int l
         @Override
         public Pill badge(int prestige) {
             return TreePages.prestigeBadge(prestige);
+        }
+
+        @Nonnull
+        @Override
+        public List<Message> gives(@Nonnull String pickId, int rank) {
+            return PickNumbers.lines(pickId, rank);
         }
     };
 

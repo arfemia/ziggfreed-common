@@ -11,6 +11,9 @@ import java.util.function.Function;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import org.bson.BsonValue;
+
+import com.hypixel.hytale.codec.ExtraInfo;
 import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.modules.entity.condition.Condition;
 import com.ziggfreed.common.i18n.LangCatalog;
@@ -37,8 +40,20 @@ public final class ActWords {
         Message words();
     }
 
+    /**
+     * A condition asked of its holder that names the state it asks for, as the words after a grant's amount ("while
+     * you hold a hatchet", "with 3 or more foes within 6 blocks"), its {@code Inverse} included.
+     */
+    public interface Holding {
+        @Nonnull
+        Message holdingWords();
+    }
+
     /** Each mod's words for a condition kind of its own, by the condition's class. */
     private static final Map<Class<?>, Function<Condition, Message>> CONTRIBUTED = new ConcurrentHashMap<>();
+
+    /** Each mod's words for a condition kind of its own asked of the holder, by the condition's class. */
+    private static final Map<Class<?>, Function<Condition, Message>> HOLDING = new ConcurrentHashMap<>();
 
     private ActWords() {
     }
@@ -48,6 +63,96 @@ public final class ActWords {
      */
     public static void contribute(@Nonnull Class<? extends Condition> kind, @Nonnull Function<Condition, Message> words) {
         CONTRIBUTED.put(kind, words);
+    }
+
+    /**
+     * Name a condition kind of a mod's own where a grant asks it of its holder ("while you hold a hatchet"),
+     * registering again replaces. Setup. A kind named nowhere reads its id's key, else the plain line
+     * ({@link #holdingWord}).
+     */
+    public static void contributeHolding(@Nonnull Class<? extends Condition> kind,
+            @Nonnull Function<Condition, Message> words) {
+        HOLDING.put(kind, words);
+    }
+
+    /**
+     * One condition asked of a grant's holder, in words, first found: a mod's own words for its kind
+     * ({@link #contributeHolding}), the condition's own ({@link Holding}), else the line keyed by its registered id,
+     * {@code ziggfreedcommon.act.while.<id>} lower-cased ({@code while.zigmoving}: "while you move"), its
+     * {@code Inverse} reading {@code while.<id>.not}; with none, the plain line that says only that it counts under a
+     * condition, so a grant bound to a state never reads as one that always counts.
+     */
+    @Nonnull
+    public static Message holdingWord(@Nonnull Condition condition) {
+        Function<Condition, Message> contributed = HOLDING.get(condition.getClass());
+        if (contributed != null) {
+            try {
+                Message words = contributed.apply(condition);
+                if (words != null) {
+                    return words;
+                }
+            } catch (Throwable t) {
+                // A mod's words that throw: the lines below.
+            }
+        }
+        if (condition instanceof Holding holding) {
+            return holding.holdingWords();
+        }
+        String id = idOf(condition);
+        if (id != null) {
+            Boolean inverted = inverted(condition);
+            String key = PREFIX + "while." + id.toLowerCase(Locale.ROOT)
+                    + (Boolean.TRUE.equals(inverted) ? ".not" : "");
+            if (inverted != null && LangCatalog.has(key)) {
+                return Msg.key(key);
+            }
+        }
+        return line("while.other");
+    }
+
+    /**
+     * How many of {@code who} ({@code foes}, {@code allies}) a holder condition asks to be near, as its words: "with 3 or
+     * more foes within 6 blocks", "with 1 to 2 allies within 8 blocks", "with exactly 2 foes within 4 blocks", "with no
+     * foe within 4 blocks", "with any number of foes within 6 blocks" (a {@code Min} of 0 and no {@code Max}, which
+     * always holds), followed by what each must be when {@code such} asks anything of them, and turned around by
+     * {@code inverse}. Each line is {@code while.near.<who>.<min|max|range|exactly|none|any>}, its plurals written in
+     * the lang value.
+     */
+    @Nonnull
+    public static Message near(@Nonnull String who, int min, @Nullable Integer max, double radius,
+            @Nullable Condition[] such, boolean inverse) {
+        String base = "while.near." + who + ".";
+        Message words;
+        if (max != null && max <= 0) {
+            words = line(base + "none", radius);
+        } else if (max == null) {
+            words = min <= 0 ? line(base + "any", radius) : line(base + "min", min, radius);
+        } else if (min <= 0) {
+            words = line(base + "max", max, radius);
+        } else if (min == max) {
+            words = line(base + "exactly", min, radius);
+        } else {
+            words = line(base + "range", min, max, radius);
+        }
+        if (such != null && such.length > 0) {
+            words = line("while.near.such", words, targetWords(such));
+        }
+        return inverse ? not(words) : words;
+    }
+
+    /** Whether {@code condition} is written with {@code Inverse} true, read off its own codec; null when unreadable. */
+    @Nullable
+    static Boolean inverted(@Nonnull Condition condition) {
+        try {
+            BsonValue encoded = Condition.CODEC.encode(condition, new ExtraInfo());
+            if (encoded == null || !encoded.isDocument()) {
+                return null;
+            }
+            BsonValue inverse = encoded.asDocument().get("Inverse");
+            return inverse != null && inverse.isBoolean() && inverse.asBoolean().getValue();
+        } catch (Throwable t) {
+            return null;
+        }
     }
 
     /** One of this family's lines, its arguments bound as given (a number a typed param). */

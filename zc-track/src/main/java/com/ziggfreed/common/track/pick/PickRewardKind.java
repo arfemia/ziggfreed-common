@@ -1,7 +1,9 @@
 package com.ziggfreed.common.track.pick;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.function.Consumer;
@@ -11,6 +13,7 @@ import javax.annotation.Nullable;
 
 import com.hypixel.hytale.server.core.Message;
 import com.ziggfreed.common.asset.EditorPick;
+import com.ziggfreed.common.i18n.Msg;
 import com.ziggfreed.common.loot.reward.RewardChip;
 import com.ziggfreed.common.loot.reward.RewardChips;
 import com.ziggfreed.common.loot.reward.RewardHandler;
@@ -27,6 +30,7 @@ import com.ziggfreed.common.track.TrackKey;
 import com.ziggfreed.common.track.TrackService;
 import com.ziggfreed.common.track.TrackText;
 import com.ziggfreed.common.track.command.ZigTrackCommand;
+import com.ziggfreed.common.track.tree.PickNumbers;
 
 /**
  * The reward kind that teaches a pick: {@code {"Kind": "Pick", "Params": {"Track": "<Id>", "Pick": "<Id>"}}}. UNPREFIXED
@@ -73,8 +77,8 @@ public final class PickRewardKind implements RewardHandler {
     }
 
     /**
-     * "Learn <pick>" beside the item standing for the pick ({@link PickPicture#item}); null for another kind or a pick
-     * this server does not have.
+     * "Learn <pick>" beside the item standing for the pick ({@link PickPicture#item}), hovering to its name over what its
+     * first rank gives ({@link PickNumbers}); null for another kind or a pick this server does not have.
      */
     @Nullable
     public static RewardChip chipFor(@Nonnull RewardSpec spec) {
@@ -86,7 +90,11 @@ public final class PickRewardKind implements RewardHandler {
             return null;
         }
         Message name = TrackText.pickName(pick.id());
-        return RewardChip.picture(PickPicture.item(pick.id()), TrackText.line("reward.pick", name), name);
+        List<Message> tooltip = new ArrayList<>();
+        tooltip.add(name);
+        tooltip.addAll(PickNumbers.lines(pick.id(), 1));
+        return RewardChip.picture(PickPicture.item(pick.id()), TrackText.line("reward.pick", name),
+                Msg.lines(tooltip));
     }
 
     /**

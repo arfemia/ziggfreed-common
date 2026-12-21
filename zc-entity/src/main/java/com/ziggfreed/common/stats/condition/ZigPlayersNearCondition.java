@@ -11,6 +11,7 @@ import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.hypixel.hytale.codec.codecs.array.ArrayCodec;
 import com.hypixel.hytale.component.ComponentAccessor;
 import com.hypixel.hytale.component.Ref;
+import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.modules.entity.condition.Condition;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.asset.EditorSchema;
@@ -28,7 +29,7 @@ import com.ziggfreed.common.asset.EditorSchema;
  *   "Conditions": [ { "Id": "ZigStatPercent", "Stat": "Health", "Below": 50 } ] }
  * }</pre>
  */
-public final class ZigPlayersNearCondition extends Condition {
+public final class ZigPlayersNearCondition extends Condition implements ActWords.Holding {
 
     /** The authored {@code "Id"} name. */
     public static final String TYPE_NAME = "ZigPlayersNear";
@@ -87,6 +88,14 @@ public final class ZigPlayersNearCondition extends Condition {
     /** The radius, 0 or more. */
     public double radius() {
         return radius == null || !Double.isFinite(radius) ? DEFAULT_RADIUS : Math.max(0.0, radius);
+    }
+
+    /** As a grant's holder state: "with 1 or more allies within 8 blocks", turned around by Inverse. */
+    @Nonnull
+    @Override
+    public Message holdingWords() {
+        return ActWords.near("allies", min == null ? 1 : Math.max(0, min), max == null ? null : Math.max(0, max),
+                radius(), conditions, inverse);
     }
 
     @Override
