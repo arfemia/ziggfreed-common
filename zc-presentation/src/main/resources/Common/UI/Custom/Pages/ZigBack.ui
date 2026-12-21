@@ -1,0 +1,28 @@
+$ZK = "../Common/ZigTokens.ui";
+$ZX = "../Common/ZigText.ui";
+$ZS = "../Common/ZigStyles.ui";
+
+// The family's one Back control (com.ziggfreed.common.ui.PageBackDock): appended by ZigPage's build as the LAST root
+// sibling of a page that has a way back, as the toast is, so no page document declares it. #ZigBackLane is a box
+// centred on the screen as the page's frame is (Width and Height alone centre an element), as wide as the frame and
+// reaching past it above and below; #ZigBackButton sits in its top left corner, so over the frame's top left corner
+// in the band's head, mirroring the X on the top right. PageBackDock pushes both anchors as whole objects when it can
+// read the frame's size from the page's document; until then (a document it cannot read) the authored anchors below
+// put the button at the screen's top left corner, 50 in, vanilla's own corner inset (Common.ui @BackButton). The lane
+// takes no hover or click of its own (EntitySpawnPage.ui's HitTestVisible), so the page under it keeps every click;
+// the button lies wholly inside the lane. The button is the kit's secondary action button, its word pushed onto
+// #Label from Java.
+Group #ZigBackLane {
+  Anchor: (Left: 50, Top: 50, Width: 140, Height: $ZK.@ZigActionHeight);
+  HitTestVisible: false;
+
+  Button #ZigBackButton {
+    Style: $ZS.@ZigButtonSecondaryStyle;
+    Anchor: (Left: 0, Top: 0, Width: 140, Height: $ZK.@ZigActionHeight);
+    Label #Label {
+      FlexWeight: 1;
+      Text: "";
+      Style: $ZX.@ZigButtonLabelStyle;
+    }
+  }
+}

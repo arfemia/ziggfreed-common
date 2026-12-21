@@ -219,7 +219,7 @@ public final class AlmanacPage extends ZigPage<AlmanacEventData> {
     }
 
     @Override
-    public void build(@Nonnull Ref<EntityStore> ref, @Nonnull UICommandBuilder cmd,
+    protected void buildPage(@Nonnull Ref<EntityStore> ref, @Nonnull UICommandBuilder cmd,
             @Nonnull UIEventBuilder events, @Nonnull Store<EntityStore> store) {
         ZigMenu.appendThemed(cmd, PAGE_TEMPLATE, MenuFrame.RAIL);
         events.addEventBinding(CustomUIEventBindingType.Activating, "#CloseButton", EventData.of("Action", "close"));

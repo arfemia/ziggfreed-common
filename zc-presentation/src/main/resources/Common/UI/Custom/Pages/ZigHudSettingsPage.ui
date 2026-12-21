@@ -17,7 +17,8 @@ $ZS = "../Common/ZigStyles.ui";
 // #Rows is the appendable list container and MUST stay childless here: rows are the shared
 // Pages/ZigForm*Row.ui templates, addressed by indexed parent ("#Rows[3] #Dropdown"), so a
 // pre-authored child would shift every index. All text is set from Java on .TextSpans, and every
-// labeled button is a Button + inner #Label.
+// labeled button is a Button + inner #Label. The page draws no Back of its own: the page base (ui/ZigPage) adds the
+// family's one Back above the frame when the page was opened from another page.
 //
 // Shipped once in ziggfreed-common; neutral Zig* ids. Smoke-test in-game.
 
@@ -44,16 +45,6 @@ $F.@ZigDecoratedFrame {
     Group #Footer {
       Anchor: (Height: $ZK.@ZigActionHeight, Top: $ZK.@ZigSpace3);
       LayoutMode: Left;
-
-      Button #BackButton {
-        Style: $ZS.@ZigButtonSecondaryStyle;
-        Anchor: (Width: 140, Height: $ZK.@ZigActionHeight);
-        Label #Label {
-          FlexWeight: 1;
-          Text: "";
-          Style: $ZX.@ZigButtonLabelStyle;
-        }
-      }
 
       Group { FlexWeight: 1; }
 

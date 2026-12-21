@@ -174,8 +174,17 @@ public class DialoguePage extends ToastablePage<DialogueEventData> {
         this.preResolved = preResolved;
     }
 
+    /**
+     * A conversation stands for the character: it shows no Back, and a page an answer opens (a shop, a quest board)
+     * is opened from the character, so it shows none either.
+     */
     @Override
-    public void build(Ref<EntityStore> ref, UICommandBuilder commandBuilder, UIEventBuilder eventBuilder,
+    protected boolean standsForWorld() {
+        return true;
+    }
+
+    @Override
+    protected void buildPage(Ref<EntityStore> ref, UICommandBuilder commandBuilder, UIEventBuilder eventBuilder,
                       Store<EntityStore> store) {
         commandBuilder.append(PAGE_TEMPLATE);
         eventBuilder.addEventBinding(CustomUIEventBindingType.Activating, "#CloseButton",

@@ -63,9 +63,6 @@ import com.ziggfreed.common.ui.kit.Tick;
 import com.ziggfreed.common.ui.kit.ZigStyles;
 import com.ziggfreed.common.ui.kit.ZigTokens;
 import com.ziggfreed.common.ui.name.PlayerDisplayNames;
-import com.ziggfreed.common.ui.route.Destination;
-import com.ziggfreed.common.ui.route.DestinationContext;
-import com.ziggfreed.common.ui.route.Destinations;
 import com.ziggfreed.common.ui.toast.ToastKind;
 import com.ziggfreed.common.ui.toast.ToastablePage;
 import com.ziggfreed.common.util.SafeLog;
@@ -82,9 +79,10 @@ import com.ziggfreed.common.util.SafeLog;
  * <p>Show shows that title, or takes it off when it is the one shown; Show none takes any off. Either writes through
  * {@code TitleUnlocks} and repaints only the tiles it moved and the preview, so the scroll position survives. Wear
  * wears that look, or takes it off when it is the one worn, through {@code LookUnlocks}, and repaints only the look
- * tiles it moved (a look changes nothing beside the name, so the preview stays). Back
- * opens the destination this open was given, else goes where the consumer's {@link TitlePickerDeps} says (the
- * Settings tab by default). Every exit path sends an update or hands the screen to another page.
+ * tiles it moved (a look changes nothing beside the name, so the preview stays). Its Back is zc's own
+ * ({@code ZigPage}): back to the page that opened it (the Settings tab, a consumer's hub), or where a {@code Titles}
+ * destination handed it, and none when it was opened from the world. Every exit path sends an update or hands the
+ * screen to another page.
  */
 public final class TitlePickerPage extends ToastablePage<TitlePickerEventData> {
 
@@ -128,16 +126,12 @@ public final class TitlePickerPage extends ToastablePage<TitlePickerEventData> {
     /** Look id to its tile's root. */
     private final Map<String, String> lookTileOf = new LinkedHashMap<>();
 
-    /** Where Back goes for this open, winning over the consumer's deps; null leaves Back to them. */
-    @Nullable private final Destination back;
-
-    TitlePickerPage(@Nonnull PlayerRef playerRef, @Nullable Destination back) {
+    TitlePickerPage(@Nonnull PlayerRef playerRef) {
         super(playerRef, CustomPageLifetime.CanDismissOrCloseThroughInteraction, TitlePickerEventData.CODEC);
-        this.back = back;
     }
 
     @Override
-    public void build(@Nonnull Ref<EntityStore> ref, @Nonnull UICommandBuilder cmd,
+    protected void buildPage(@Nonnull Ref<EntityStore> ref, @Nonnull UICommandBuilder cmd,
             @Nonnull UIEventBuilder events, @Nonnull Store<EntityStore> store) {
         appendTemplate(cmd);
         tileOf.clear();
@@ -154,9 +148,8 @@ public final class TitlePickerPage extends ToastablePage<TitlePickerEventData> {
         HeroPainter.paint(cmd, new Hero(null, TitleText.picker("title"), null, TitleOwnerLayers.chat()
                 ? TitleText.picker("subtitle_chat") : TitleText.picker("subtitle")));
         cmd.set("#Preview.TextSpans", preview());
-        ZigRichButton.text(cmd, "#BackButton", TitleText.picker("back"));
         ZigRichButton.text(cmd, "#ShowNone", TitleText.picker("show_none"));
-        SettingsUiUtil.bindNavigation(events);
+        SettingsUiUtil.bindButton(events, "#CloseButton", "close");
         SettingsUiUtil.bindButton(events, "#ShowNone", "none");
 
         renderLooks(cmd, events, looks);
@@ -513,11 +506,6 @@ public final class TitlePickerPage extends ToastablePage<TitlePickerEventData> {
                         openBook(store, ref, player, ObjectiveBookPage.TAB_ACHIEVEMENTS, data.achievement);
                     }
                 }
-                case "back" -> {
-                    if (!goBack(store, ref, player)) {
-                        player.getPageManager().setPage(ref, store, Page.None);
-                    }
-                }
                 case "close", "" -> player.getPageManager().setPage(ref, store, Page.None);
                 default -> answerNothing();
             }
@@ -525,17 +513,6 @@ public final class TitlePickerPage extends ToastablePage<TitlePickerEventData> {
             SafeLog.warn("[title] the picker could not answer '" + data.action + "': " + t.getMessage());
             answerNothing();
         }
-    }
-
-    /**
-     * Follow Back: this open's own destination when it was given one, else the consumer's deps. True only when
-     * something else took the screen.
-     */
-    private boolean goBack(@Nonnull Store<EntityStore> store, @Nonnull Ref<EntityStore> ref, @Nonnull Player player) {
-        if (back != null) {
-            return Destinations.open(back, DestinationContext.of(store, ref, player));
-        }
-        return TitlePickerPages.resolvedDeps().backGuarded(store, ref, player);
     }
 
     /** Show the pressed title, or take it off when it is the one shown. */

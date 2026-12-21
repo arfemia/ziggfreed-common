@@ -36,9 +36,9 @@ public final class NpcPlacementAdminPages {
     }
 
     /**
-     * Say who may open the page, how Back routes, and how the frame is painted
-     * ({@link NpcPlacementAdminDeps}). Call once from a consumer's setup; pass null to go back to
-     * the library defaults (the owner audience, Back to the owner menu). Resolved lazily on each open.
+     * Say who may open the page and how the frame is painted ({@link NpcPlacementAdminDeps}). Call
+     * once from a consumer's setup; pass null to go back to the library defaults (the owner audience,
+     * the plain frame). Resolved lazily on each open.
      */
     public static void deps(@Nullable Supplier<NpcPlacementAdminDeps> supplier) {
         DEPS.set(supplier);

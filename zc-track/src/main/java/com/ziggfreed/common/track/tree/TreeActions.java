@@ -13,13 +13,15 @@ import com.ziggfreed.common.util.SafeLog;
  * gets exactly one answer, since a client whose event goes unanswered stays locked. A view, a talent, a road row, a
  * decade, the respec and each of the panel's buttons do their part and then refresh the page on what now stands (a
  * partial update where the page can send one, else a repaint), so a press that throws, or a stale row, still answers
- * and shows the truth; the way back and a consumer's button leave for another screen, or repaint when nothing took it;
- * a close closes; anything else (an empty action, one this page never binds) gets an empty update. A player who cannot
- * be read is answered with an empty update too, and an answer that throws falls back to one.
+ * and shows the truth; a consumer's button and another page of the window leave for another screen, or repaint when
+ * nothing took it; a close closes; anything else (an empty action, one this page never binds) gets an empty update. A
+ * player who cannot be read is answered with an empty update too, and an answer that throws falls back to one. The way
+ * back is no event of these: the page base ({@code ui/ZigPage}) answers its one Back before a page reads the event.
  *
  * <p>The page's undo window ({@link PickWindow}, kept by its base, {@link PickPage}) closes with the page: on its
- * close, on the client's dismiss, when the way back or a consumer's button opens another screen, and when another page
- * takes its place, but never on its own repaint or refresh, nor a hop to another page of the same window.
+ * close, on the client's dismiss, when its way back or a consumer's button opens another screen, and when another page
+ * takes its place, but never on its own repaint or refresh, nor a hop to another page of the same window (a way back to
+ * one included).
  *
  * <p>A page of the same shape (tabs, a list, a reading page with three buttons) answers through it too: the stance
  * page ({@code stance.StancePage}) does, with {@link TreeEventData} as its event, its host leaving the track page's
@@ -54,9 +56,6 @@ public final class TreeActions {
     /** A track page's respec, armed on its first press. */
     public static final String RESPEC = "respec";
 
-    /** The banner's way back: another screen. */
-    public static final String BACK = "back";
-
     /** A consumer's button beside the views ({@code Tab} on the event: the button's id): another screen. */
     public static final String BUTTON = "button";
 
@@ -76,11 +75,11 @@ public final class TreeActions {
     static final List<String> STEPS = List.of(TAB, SELECT, PRIMARY, SECONDARY, DANGER, ROAD, DECADE, RESPEC, TOOL);
 
     /** Every action that leaves for another screen. */
-    static final List<String> LEAVES = List.of(BACK, BUTTON, OPEN);
+    static final List<String> LEAVES = List.of(BUTTON, OPEN);
 
     /** Every action the page binds. */
     static final List<String> ALL = List.of(CLOSE, TAB, SELECT, PRIMARY, SECONDARY, DANGER, ROAD, DECADE, RESPEC,
-            TOOL, BACK, BUTTON, OPEN);
+            TOOL, BUTTON, OPEN);
 
     /** What the page does for an event: its steps, and its ways to answer. */
     public interface Host<P> {
@@ -115,9 +114,9 @@ public final class TreeActions {
         }
 
         /**
-         * Leave for another screen ({@link #BACK}, a consumer's {@link #BUTTON} named by {@code tab}, or another page of
-         * the window, {@link #OPEN}): true when one took the screen, which is the answer; false repaints. A page with
-         * nowhere to go answers false.
+         * Leave for another screen (a consumer's {@link #BUTTON} named by {@code tab}, or another page of the window,
+         * {@link #OPEN}): true when one took the screen, which is the answer; false repaints. A page with nowhere to go
+         * answers false.
          */
         default boolean leave(@Nonnull P player, @Nonnull String action, @Nullable String tab) {
             return false;

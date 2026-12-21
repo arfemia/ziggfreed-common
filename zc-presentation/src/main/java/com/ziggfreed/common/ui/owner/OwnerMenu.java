@@ -119,16 +119,16 @@ public final class OwnerMenu {
     }
 
     /**
-     * The tile {@code tileId} names as the menu would draw it for a menu opened with {@code first} at the front (a
-     * form's tile included), or null when there is none. Its own rule is not asked here.
+     * The tile {@code tileId} names as the menu would draw it (a form's tile included), or null when there is none. Its
+     * own rule is not asked here.
      */
     @Nullable
-    public static OwnerTile find(@Nullable String tileId, @Nullable String first) {
+    public static OwnerTile find(@Nullable String tileId) {
         if (tileId == null || tileId.isBlank()) {
             return null;
         }
         String wanted = key(tileId);
-        for (OwnerTile tile : tiles(first)) {
+        for (OwnerTile tile : tiles()) {
             if (key(tile.id()).equals(wanted)) {
                 return tile;
             }
@@ -181,7 +181,7 @@ public final class OwnerMenu {
     @Nonnull
     public static List<Section> plan(@Nonnull OwnerViewer viewer, @Nullable String first, boolean helpOnly) {
         Map<String, List<OwnerTile>> byOwner = new LinkedHashMap<>();
-        for (OwnerTile tile : tiles(first)) {
+        for (OwnerTile tile : tiles()) {
             if ((!helpOnly || !topics(tile).isEmpty()) && tile.shownTo(viewer)) {
                 String owner = SECTIONS.containsKey(key(tile.owner())) ? key(tile.owner()) : MORE;
                 byOwner.computeIfAbsent(owner, k -> new ArrayList<>()).add(tile);
@@ -211,16 +211,16 @@ public final class OwnerMenu {
         return out;
     }
 
-    /** Every tile: the ones added in code, then one per owner form, each form opening with {@code first} kept for Back. */
+    /** Every tile: the ones added in code, then one per owner form. */
     @Nonnull
-    private static List<OwnerTile> tiles(@Nullable String first) {
+    private static List<OwnerTile> tiles() {
         List<OwnerTile> out = new ArrayList<>(TILES.values());
         for (OwnerFormAsset form : OwnerFormConfig.getInstance().forms()) {
             String formId = form.getId();
             String title = form.title();
             OwnerTile tile = OwnerTile.screen(form.section(), "form:" + formId,
                             title == null ? OwnerText.line("form.untitled", formId) : ContentKeys.tr(title),
-                            viewer -> OwnerForms.open(viewer, formId, first))
+                            viewer -> OwnerForms.open(viewer, formId))
                     .order(form.order())
                     .icon(form.icon())
                     .shownWhen(viewer -> OwnerForms.shownTo(form, viewer));
@@ -239,8 +239,8 @@ public final class OwnerMenu {
     }
 
     /** Does any tile {@code viewer} sees carry a help topic, so the menu offers its Help? */
-    public static boolean offersHelp(@Nonnull OwnerViewer viewer, @Nullable String first) {
-        for (OwnerTile tile : tiles(first)) {
+    public static boolean offersHelp(@Nonnull OwnerViewer viewer) {
+        for (OwnerTile tile : tiles()) {
             if (!topics(tile).isEmpty() && tile.shownTo(viewer)) {
                 return true;
             }

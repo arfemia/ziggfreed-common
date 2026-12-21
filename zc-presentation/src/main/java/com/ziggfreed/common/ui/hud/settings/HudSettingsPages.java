@@ -38,9 +38,9 @@ public final class HudSettingsPages {
     }
 
     /**
-     * Say who may see the page, how Back routes, and how the frame is painted
-     * ({@link HudSettingsDeps}). Call once from a consumer's setup; pass null to go back to the
-     * library defaults (the owner audience, Back to the Settings tab). Resolved lazily on each open.
+     * Say who may see the page and how the frame is painted ({@link HudSettingsDeps}). Call once
+     * from a consumer's setup; pass null to go back to the library defaults (the owner audience, a
+     * plain frame). Resolved lazily on each open.
      */
     public static void deps(@Nullable Supplier<HudSettingsDeps> supplier) {
         DEPS.set(supplier);

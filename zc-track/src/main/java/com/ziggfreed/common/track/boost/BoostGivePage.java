@@ -45,7 +45,6 @@ import com.ziggfreed.common.ui.ZigFrame;
 import com.ziggfreed.common.ui.ZigPage;
 import com.ziggfreed.common.ui.kit.Hero;
 import com.ziggfreed.common.ui.kit.HeroPainter;
-import com.ziggfreed.common.ui.owner.OwnerMenu;
 import com.ziggfreed.common.ui.owner.OwnerPageGuard;
 import com.ziggfreed.common.ui.owner.OwnerText;
 import com.ziggfreed.common.ui.owner.OwnerViewer;
@@ -91,17 +90,15 @@ public final class BoostGivePage extends ZigPage<BoostGivePage.Event> {
     static final String PLAYER = "#BoostGivePlayer";
     static final String GIVE = "#BoostGiveGive";
     static final String SERVER = "#BoostGiveServer";
-    static final String BACK = "#BoostGiveBack";
     static final String NODE = "#BoostGiveNode";
     static final String GRANT = "#BoostGiveGrant";
 
     /** Every selector this page sets or binds, which its document test walks. */
     static final List<String> SELECTORS = List.of(STATUS, BOOST, TRACK, PERCENT, MINUTES, OWN, PLAYER, GIVE, SERVER,
-            BACK, NODE, GRANT);
+            NODE, GRANT);
 
     static final String ACTION = "Action";
     static final String A_CLOSE = "close";
-    static final String A_BACK = "back";
     static final String A_BOOST = "boost";
     static final String A_GIVE = "give";
     static final String A_SERVER = "server";
@@ -142,31 +139,29 @@ public final class BoostGivePage extends ZigPage<BoostGivePage.Event> {
                 .build();
     }
 
-    @Nullable private final String menuFirst;
     @Nullable private String selected;
 
-    private BoostGivePage(@Nonnull PlayerRef playerRef, @Nullable String menuFirst) {
+    private BoostGivePage(@Nonnull PlayerRef playerRef) {
         super(playerRef, CustomPageLifetime.CanDismissOrCloseThroughInteraction, Event.CODEC);
-        this.menuFirst = menuFirst;
     }
 
-    /** Open it for the owner looking at the owner menu; its Back opens the menu again. */
+    /** Open it for the owner looking at the owner menu; its Back (the page base's) returns to the menu. */
     public static boolean open(@Nonnull OwnerViewer viewer) {
-        return open(viewer.store(), viewer.ref(), viewer.player(), null);
+        return open(viewer.store(), viewer.ref(), viewer.player());
     }
 
     /**
-     * Open it for {@code player}, its Back returning to the owner menu with {@code menuFirst}'s section at the front.
-     * False when the owner audience refuses or the open threw; the caller answers then.
+     * Open it for {@code player}; its Back is the page base's, returning to the page whose press opened it. False when
+     * the owner audience refuses or the open threw; the caller answers then.
      */
     public static boolean open(@Nonnull Store<EntityStore> store, @Nonnull Ref<EntityStore> ref,
-            @Nonnull Player player, @Nullable String menuFirst) {
+            @Nonnull Player player) {
         PlayerRef playerRef = PlayerAccess.playerRef(player);
         if (playerRef == null || !OwnerAudience.mayAdminister(store, ref, player)) {
             return false;
         }
         try {
-            player.getPageManager().openCustomPage(ref, store, new BoostGivePage(playerRef, menuFirst));
+            player.getPageManager().openCustomPage(ref, store, new BoostGivePage(playerRef));
             return true;
         } catch (Throwable t) {
             SafeLog.warn("[boost] the Award Boost screen failed to open", t);
@@ -175,7 +170,7 @@ public final class BoostGivePage extends ZigPage<BoostGivePage.Event> {
     }
 
     @Override
-    public void build(@Nonnull Ref<EntityStore> ref, @Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
+    protected void buildPage(@Nonnull Ref<EntityStore> ref, @Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
             @Nonnull Store<EntityStore> store) {
         cmd.append(PAGE_TEMPLATE);
         bind(events);
@@ -231,9 +226,6 @@ public final class BoostGivePage extends ZigPage<BoostGivePage.Event> {
         }
         if (!OwnerPageGuard.stillAllowed(store, ref, player, this.playerRef, OwnerAudience::mayAdminister)) {
             return true;
-        }
-        if (A_BACK.equals(action)) {
-            return OwnerMenu.open(store, ref, player, menuFirst);
         }
         List<BoostAsset> offered = offered();
         BoostAsset boost = offeredById(offered, data.boost);
@@ -410,10 +402,12 @@ public final class BoostGivePage extends ZigPage<BoostGivePage.Event> {
                 : "give.own.personal", BoostText.rewardLine(boost, boost.percent(), boost.seconds())));
     }
 
-    /** The page's own bindings: close, Back, a boost picked, and the two buttons with every control's live value. */
+    /**
+     * The page's own bindings: close, a boost picked, and the buttons with every control's live value. Its Back is the
+     * page base's, not bound here.
+     */
     private static void bind(@Nonnull UIEventBuilder events) {
         events.addEventBinding(CustomUIEventBindingType.Activating, ZigFrame.CLOSE, EventData.of(ACTION, A_CLOSE));
-        events.addEventBinding(CustomUIEventBindingType.Activating, BACK, EventData.of(ACTION, A_BACK));
         events.addEventBinding(CustomUIEventBindingType.ValueChanged, BOOST,
                 EventData.of(ACTION, A_BOOST).append(K_BOOST, BOOST + ".Value"), false);
         events.addEventBinding(CustomUIEventBindingType.Activating, GIVE, values(A_GIVE).append(K_PLAYER,

@@ -3,6 +3,7 @@ package com.ziggfreed.common.track.tree;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Consumer;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -21,7 +22,6 @@ import com.hypixel.hytale.server.core.ui.builder.UIEventBuilder;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.commerce.page.ConfirmArm;
-import com.ziggfreed.common.ui.ZigRichButton;
 import com.ziggfreed.common.ui.kit.ActionSlot;
 import com.ziggfreed.common.ui.kit.MedallionPainter;
 import com.ziggfreed.common.ui.kit.SegmentPainter;
@@ -34,10 +34,11 @@ import com.ziggfreed.common.util.SafeLog;
 /**
  * A track's Choose screen (mock 5): one choice of the tree, its faces as the kit's tier cards, opened from the track's
  * page by a choice node or its Spend, and a page of the same undo window ({@link PickPage}): it joins the track page's
- * window, and Back, a choose, or a choice gone since all hop back to the tree with the choice read, so a pick made here
- * is undone there. A press on a card takes that face at once (one undo); a face that charges a price arms on its first
- * press and takes on the second ({@link ConfirmArm}). Show numbers adds what each face gives to its card. Every event is
- * answered once through {@link TreeActions}.
+ * window, so a pick made here is undone there. Its way back is the page base's one Back, to the very tree it was opened
+ * from (a hop back into the window); a choose, or a choice gone since, goes back the same way, the tree told the face to
+ * read. A press on a card takes that face at once (one undo); a face that charges a price arms on its first press and
+ * takes on the second ({@link ConfirmArm}). Show numbers adds what each face gives to its card. Every event is answered
+ * once through {@link TreeActions}.
  */
 final class TrackChoosePage extends PickPage<TreeEventData> {
 
@@ -47,12 +48,13 @@ final class TrackChoosePage extends PickPage<TreeEventData> {
     static final String LEAD = "#ChooseLead";
     static final String CARDS = "#ChooseCards";
     static final String NUMBERS = "#NumbersToggle";
-    static final String BACK = "#BackButton";
 
     @Nonnull private final String trackId;
     @Nonnull private final String pickId;
-    @Nullable private final TreePages.Back back;
     private final boolean planMode;
+
+    /** Told the face to read (the one chosen, else the choice's) as this goes back to the tree that opened it. */
+    @Nonnull private final Consumer<String> showOnTree;
 
     /** Shows what each face gives on its card. Page-instance state, never persisted. */
     private boolean numbers;
@@ -67,18 +69,18 @@ final class TrackChoosePage extends PickPage<TreeEventData> {
     /** What the last build painted: every click is answered from it. */
     @Nullable private ChoosePlan.Screen painted;
 
-    TrackChoosePage(@Nonnull PlayerRef playerRef, @Nonnull String trackId, @Nonnull String pickId,
-            @Nullable TreePages.Back back, boolean planMode, @Nullable PickWindow joining) {
+    TrackChoosePage(@Nonnull PlayerRef playerRef, @Nonnull String trackId, @Nonnull String pickId, boolean planMode,
+            @Nonnull Consumer<String> showOnTree, @Nullable PickWindow joining) {
         super(playerRef, CustomPageLifetime.CanDismissOrCloseThroughInteraction, TreeEventData.CODEC, joining);
         this.trackId = trackId;
         this.pickId = pickId;
-        this.back = back;
         this.planMode = planMode;
+        this.showOnTree = showOnTree;
         this.shown = pickId;
     }
 
     @Override
-    public void build(@Nonnull Ref<EntityStore> ref, @Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
+    protected void buildPage(@Nonnull Ref<EntityStore> ref, @Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
             @Nonnull Store<EntityStore> store) {
         try {
             paint(cmd, events);
@@ -92,10 +94,8 @@ final class TrackChoosePage extends PickPage<TreeEventData> {
     private void paint(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events) {
         cmd.append(DOCUMENT);
         events.addEventBinding(CustomUIEventBindingType.Activating, CLOSE, EventData.of("Action", TreeActions.CLOSE));
-        events.addEventBinding(CustomUIEventBindingType.Activating, BACK, EventData.of("Action", TreeActions.BACK));
         events.addEventBinding(CustomUIEventBindingType.Activating, NUMBERS,
                 EventData.of("Action", TreeActions.TOOL).append("Tab", TreePagePlan.TOOL_NUMBERS));
-        ZigRichButton.text(cmd, BACK, TreeText.line("choose.back"));
         SegmentPainter.set(cmd, NUMBERS, TreeText.line("panel.numbers"), numbers, playerRef);
 
         UUID uuid = playerRef.getUuid();
@@ -204,15 +204,6 @@ final class TrackChoosePage extends PickPage<TreeEventData> {
         }
 
         @Override
-        public boolean leave(@Nonnull Player player, @Nonnull String action, @Nullable String tab) {
-            if (!TreeActions.BACK.equals(action)) {
-                return false;
-            }
-            toTree(player);
-            return true;
-        }
-
-        @Override
         public void refresh(@Nonnull Player player) {
             if (toTree) {
                 toTree(player);
@@ -221,10 +212,18 @@ final class TrackChoosePage extends PickPage<TreeEventData> {
             reopen(player);
         }
 
-        /** Back to the track's tree, the choice read: a hop, so the window (and Undo last) stays open. */
+        /**
+         * Back to the track's tree, the face shown read there: where this page's Back goes, the very tree it was opened
+         * from as the player left it, a hop back into the window (and Undo last) it joined. With no way back (a chain cut
+         * short), a tree of the window in this page's place, taking this page's own way back rather than one to it.
+         */
         private void toTree(@Nonnull Player player) {
-            hop(player, ref, store, new TreePage(playerRef, trackId, TreePages.View.TREE, back, window())
-                    .reading(shown, planMode));
+            showOnTree.accept(shown);
+            if (goBack(ref, store)) {
+                return;
+            }
+            handOver(() -> hop(player, ref, store, new TreePage(playerRef, trackId, TreePages.View.TREE, window())
+                    .reading(shown, planMode)));
         }
 
         @Override

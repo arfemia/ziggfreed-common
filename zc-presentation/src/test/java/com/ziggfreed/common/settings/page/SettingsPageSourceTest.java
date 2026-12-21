@@ -59,7 +59,7 @@ class SettingsPageSourceTest {
     @Test
     void theTitleIsWrittenBeforeTheRailSoARightModeServerNameWins() throws IOException {
         String page = source("SettingsPage.java");
-        int build = page.indexOf("public void build(");
+        int build = page.indexOf("protected void buildPage(");
         assertTrue(build > 0, "the page has a build");
         int title = page.indexOf("cmd.set(\"#PanelTitle.TextSpans\"", build);
         int paint = page.indexOf("ZigMenu.paint(", build);

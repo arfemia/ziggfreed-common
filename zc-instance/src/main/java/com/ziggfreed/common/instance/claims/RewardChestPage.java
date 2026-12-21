@@ -112,7 +112,7 @@ public final class RewardChestPage extends ToastablePage<ClaimsEventData> {
     }
 
     @Override
-    public void build(@Nonnull Ref<EntityStore> ref, @Nonnull UICommandBuilder cmd,
+    protected void buildPage(@Nonnull Ref<EntityStore> ref, @Nonnull UICommandBuilder cmd,
             @Nonnull UIEventBuilder events, @Nonnull Store<EntityStore> store) {
         cmd.append(PAGE_TEMPLATE);
         boolean first = !opened;

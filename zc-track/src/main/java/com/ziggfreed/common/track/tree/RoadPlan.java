@@ -84,10 +84,10 @@ final class RoadPlan {
     /**
      * The banner: the track's picture on the game's plain item slot, its name, the climb's prestige badge, its level and
      * what the next costs (or that it is the top), its bar toward the next, and the figures (the points to spend in
-     * gold while any wait, the points spent, what they give).
+     * gold while any wait, the points spent, what they give). It shows no way back: the page base's one Back does.
      */
     @Nonnull
-    static Banner banner(@Nonnull TrackPageRead read, @Nonnull TrackPageRead.Lookup lookup, @Nullable Message back) {
+    static Banner banner(@Nonnull TrackPageRead read, @Nonnull TrackPageRead.Lookup lookup) {
         TrackDef def = read.def();
         TrackAsset track = def.asset();
         CurveTable table = def.table();
@@ -117,7 +117,7 @@ final class RoadPlan {
                 figures.add(gives);
             }
         }
-        return new Banner(back, Picture.item(track.icon()), BoardNode.DEFAULT_FRAME, TrackText.name(track),
+        return new Banner(null, Picture.item(track.icon()), BoardNode.DEFAULT_FRAME, TrackText.name(track),
                 lookup.badge(read.prestige()), line, progress, figures, lookup.plate(track));
     }
 

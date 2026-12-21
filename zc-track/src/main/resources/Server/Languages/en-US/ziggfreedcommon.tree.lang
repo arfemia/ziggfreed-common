@@ -15,7 +15,8 @@ header.list = {0}, {1}
 header.xp = {0, number} XP to level {1, number}
 header.top = The top level
 
-# The two views of a track's page, and the banner's way back when a page names none of its own.
+# The two views of a track's page. back (and choose.back below) is no longer read: the page's Back is CommonLib's one
+# Back (ziggfreedcommon.ui.page.back), and both keys leave every locale at the next lang wave.
 view.road = Road
 view.tree = Talent tree
 back = Back

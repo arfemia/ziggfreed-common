@@ -56,7 +56,7 @@ class DialoguePageRenderSubjectTest {
     /** The body of {@code build}, brace-matched from its signature. */
     private static String buildBody() throws IOException {
         String source = Files.readString(PAGE, StandardCharsets.UTF_8);
-        int signature = source.indexOf("public void build(");
+        int signature = source.indexOf("protected void buildPage(");
         assertTrue(signature >= 0, "DialoguePage.build not found at " + PAGE.toAbsolutePath());
         int open = source.indexOf('{', signature);
         assertTrue(open >= 0, "DialoguePage.build has no body");

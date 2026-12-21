@@ -4,7 +4,6 @@ import java.util.List;
 import java.util.Objects;
 
 import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
 
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
@@ -68,24 +67,24 @@ public record OwnerHelp(@Nonnull String prefix) {
     }
 
     /**
-     * Open the help of the tile {@code tileId} for {@code player}, its Back returning to the owner menu's Help with
-     * {@code menuFirst}'s section at the front (a consumer's own screen's help button). False when the entity is no
-     * player, the owner audience refuses, no tile of that id shows them or it carries no topic, or the open threw; the
-     * caller still owes the client an answer then.
+     * Open the help of the tile {@code tileId} for {@code player} (a consumer's own screen's help button); its Back is
+     * the page base's, returning to the screen whose press opened it. False when the entity is no player, the owner
+     * audience refuses, no tile of that id shows them or it carries no topic, or the open threw; the caller still owes
+     * the client an answer then.
      */
     public static boolean open(@Nonnull Store<EntityStore> store, @Nonnull Ref<EntityStore> ref,
-            @Nonnull Player player, @Nonnull String tileId, @Nullable String menuFirst) {
+            @Nonnull Player player, @Nonnull String tileId) {
         PlayerRef playerRef = PlayerAccess.playerRef(player);
         if (playerRef == null || !OwnerAudience.mayAdminister(store, ref, player)) {
             return false;
         }
-        OwnerTile tile = OwnerMenu.find(tileId, menuFirst);
+        OwnerTile tile = OwnerMenu.find(tileId);
         if (tile == null || !tile.shownTo(new OwnerViewer(store, ref, player, playerRef))
                 || OwnerMenu.topics(tile).isEmpty()) {
             return false;
         }
         try {
-            player.getPageManager().openCustomPage(ref, store, new OwnerHelpPage(playerRef, tile.id(), menuFirst));
+            player.getPageManager().openCustomPage(ref, store, new OwnerHelpPage(playerRef, tile.id()));
             return true;
         } catch (Throwable t) {
             SafeLog.warn("[owner] the help of '" + tileId + "' failed to open", t);

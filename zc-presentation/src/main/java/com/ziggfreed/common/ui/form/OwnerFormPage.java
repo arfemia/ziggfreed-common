@@ -26,7 +26,6 @@ import com.ziggfreed.common.ui.ZigPage;
 import com.ziggfreed.common.ui.kit.FormLeaf;
 import com.ziggfreed.common.ui.kit.FormLeafPainter;
 import com.ziggfreed.common.ui.menu.ZigMenu;
-import com.ziggfreed.common.ui.owner.OwnerMenu;
 import com.ziggfreed.common.ui.owner.OwnerPageGuard;
 import com.ziggfreed.common.ui.owner.OwnerText;
 import com.ziggfreed.common.util.SafeLog;
@@ -42,8 +41,8 @@ import com.ziggfreed.common.util.SafeLog;
  * takes that one setting's value out of the owner's file at once. Both repaint the rows in place.
  *
  * <p><b>A form of the Entries shape</b> opens on its list ({@link OwnerFormEntries}): Edit opens that entry's settings
- * on this page ({@link OwnerFormPlan#read(OwnerFormAsset, String)}), written through the store's own entry writer, its
- * Back returning to the list; a row's Reset takes the form's settings for that entry out of the owner's file, Remove
+ * on this page ({@link OwnerFormPlan#read(OwnerFormAsset, String)}), written through the store's own entry writer, the
+ * footer's Back (shown there alone) the in-page step to the list; a row's Reset takes the form's settings for that entry out of the owner's file, Remove
  * takes out an entry only the owner's file holds, and Add (where the form allows it) writes a new entry under an id the
  * store's id pattern accepts and no entry has yet, then opens it. An entry is acted on only while the form still lists
  * it, asked again before every write. A setting of the form naming the file's reserved setting (its binding's one
@@ -54,9 +53,10 @@ import com.ziggfreed.common.util.SafeLog;
  * shows its line under the settings ({@link OwnerFormPreviews}), sent again after every change to a control, so it
  * follows what is typed before anything is saved.
  *
- * <p>Every event but Close asks again before it acts ({@link OwnerPageGuard}, which closes the page on a refusal):
- * Back from the form the owner audience, every other event the owner audience and the form's {@code Requires}. Every
- * exit answers the client: Close closes, Back opens the menu or the list, everything else gets an update. A change that
+ * <p>The way back to whatever opened the form (the owner menu, a tile's help) is the page base's one Back
+ * ({@link ZigPage}), never this page's. Every event but Close asks the owner audience and the form's {@code Requires}
+ * again before it acts ({@link OwnerPageGuard}, which closes the page on a refusal). Every exit answers the client:
+ * Close closes, Back from one entry's settings opens the list, everything else gets an update. A change that
  * redraws the page in the shape it already shows (the list after a row's Reset or Remove, the settings after a write
  * that moved other rows) repaints it in place ({@link ZigPage#refresh}), the field list keeping its scroll; moving
  * between the list and one entry's settings is a change of view, which reopens the page at its top.
@@ -64,7 +64,6 @@ import com.ziggfreed.common.util.SafeLog;
 public final class OwnerFormPage extends ZigPage<OwnerFormEventData> {
 
     @Nonnull private final String formId;
-    @Nullable private final String menuFirst;
     @Nullable private OwnerFormPlan plan;
     @Nonnull private List<String> rows = List.of();
     @Nonnull private final List<FormLeaf> leaves = new ArrayList<>();
@@ -78,14 +77,13 @@ public final class OwnerFormPage extends ZigPage<OwnerFormEventData> {
     @Nullable private Message pending;
     private boolean pendingError;
 
-    OwnerFormPage(@Nonnull PlayerRef playerRef, @Nonnull String formId, @Nullable String menuFirst) {
+    OwnerFormPage(@Nonnull PlayerRef playerRef, @Nonnull String formId) {
         super(playerRef, CustomPageLifetime.CanDismissOrCloseThroughInteraction, OwnerFormEventData.CODEC);
         this.formId = formId;
-        this.menuFirst = menuFirst;
     }
 
     @Override
-    public void build(@Nonnull Ref<EntityStore> ref, @Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
+    protected void buildPage(@Nonnull Ref<EntityStore> ref, @Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
             @Nonnull Store<EntityStore> store) {
         // The menu theme's paint, the way every framed page of the family takes it (a consumer's theme, else the palette).
         ZigMenu.appendThemed(cmd, OwnerFormPaint.PAGE_TEMPLATE);
@@ -223,18 +221,18 @@ public final class OwnerFormPage extends ZigPage<OwnerFormEventData> {
         }
         OwnerFormAsset form = OwnerFormConfig.getInstance().form(formId);
         if (OwnerFormPaint.BACK.equals(action)) {
-            if (entryId != null && form != null && form.entries() != null) {
-                // Back from one entry's settings: the list, asked as every event on the form is.
-                if (!OwnerPageGuard.stillAllowed(store, ref, player, this.playerRef, (s, r, p) -> OwnerAudience
-                        .mayAdminister(s, r, p) && OwnerForms.requiresPass(form, this.playerRef, p))) {
-                    return true;
-                }
-                entryId = null;
-                return reopen(ref, store, player);
+            // The footer's Back is only the in-page step from one entry's settings to the list (the way back to whatever
+            // opened the form is the page base's); anywhere else it is shown nowhere, so it is answered with nothing.
+            if (entryId == null || form == null || form.entries() == null) {
+                return false;
             }
-            // The menu's own audience alone: Back leaves the form, so its Requires is not asked.
-            return !OwnerPageGuard.stillAllowed(store, ref, player, this.playerRef, OwnerAudience::mayAdminister)
-                    || OwnerMenu.open(store, ref, player, menuFirst);
+            // The list, asked as every event on the form is.
+            if (!OwnerPageGuard.stillAllowed(store, ref, player, this.playerRef, (s, r, p) -> OwnerAudience
+                    .mayAdminister(s, r, p) && OwnerForms.requiresPass(form, this.playerRef, p))) {
+                return true;
+            }
+            entryId = null;
+            return reopen(ref, store, player);
         }
         if (!OwnerPageGuard.stillAllowed(store, ref, player, this.playerRef, (s, r, p) -> OwnerAudience.mayAdminister(
                 s, r, p) && form != null && OwnerForms.requiresPass(form, this.playerRef, p))) {

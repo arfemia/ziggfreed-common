@@ -544,7 +544,7 @@ public class LeaderboardPage extends ZigPage<LeaderboardEventData> {
     }
 
     @Override
-    public void build(@Nonnull Ref<EntityStore> ref, @Nonnull UICommandBuilder cmd,
+    protected void buildPage(@Nonnull Ref<EntityStore> ref, @Nonnull UICommandBuilder cmd,
                       @Nonnull UIEventBuilder events, @Nonnull Store<EntityStore> store) {
         LeaderboardScreenMessages t = deps.text();
         String menuTab = deps.menuTab();

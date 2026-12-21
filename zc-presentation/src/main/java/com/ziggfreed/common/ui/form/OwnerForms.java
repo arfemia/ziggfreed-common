@@ -100,17 +100,17 @@ public final class OwnerForms {
     }
 
     /**
-     * Open the form {@code formId} names for {@code viewer}, its Back returning to the owner menu with {@code menuFirst}
-     * at the front. False when the form is gone, the audience or the form's {@code Requires} refuses, it offers nothing,
-     * or the open threw.
+     * Open the form {@code formId} names for {@code viewer}; its Back is the page base's, returning to the page whose
+     * press opened it (the owner menu, a tile's help). False when the form is gone, the audience or the form's
+     * {@code Requires} refuses, it offers nothing, or the open threw.
      */
-    public static boolean open(@Nonnull OwnerViewer viewer, @Nonnull String formId, @Nullable String menuFirst) {
-        return open(viewer.store(), viewer.ref(), viewer.player(), formId, menuFirst);
+    public static boolean open(@Nonnull OwnerViewer viewer, @Nonnull String formId) {
+        return open(viewer.store(), viewer.ref(), viewer.player(), formId);
     }
 
-    /** {@link #open(OwnerViewer, String, String)} for a consumer opening a form from its own owner screen. */
+    /** {@link #open(OwnerViewer, String)} for a consumer opening a form from its own owner screen. */
     public static boolean open(@Nonnull Store<EntityStore> store, @Nonnull Ref<EntityStore> ref,
-            @Nonnull Player player, @Nonnull String formId, @Nullable String menuFirst) {
+            @Nonnull Player player, @Nonnull String formId) {
         PlayerRef playerRef = PlayerAccess.playerRef(player);
         OwnerFormAsset form = OwnerFormConfig.getInstance().form(formId);
         if (playerRef == null || form == null || !OwnerAudience.mayAdminister(store, ref, player)
@@ -118,7 +118,7 @@ public final class OwnerForms {
             return false;
         }
         try {
-            player.getPageManager().openCustomPage(ref, store, new OwnerFormPage(playerRef, form.getId(), menuFirst));
+            player.getPageManager().openCustomPage(ref, store, new OwnerFormPage(playerRef, form.getId()));
             return true;
         } catch (Throwable t) {
             SafeLog.warn("[owner] the owner form '" + formId + "' failed to open", t);

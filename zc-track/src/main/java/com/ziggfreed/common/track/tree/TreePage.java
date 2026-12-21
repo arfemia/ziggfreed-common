@@ -50,7 +50,6 @@ import com.ziggfreed.common.ui.menu.MenuFrame;
 import com.ziggfreed.common.ui.menu.MenuRail;
 import com.ziggfreed.common.ui.menu.ZigMenu;
 import com.ziggfreed.common.ui.route.DestinationContext;
-import com.ziggfreed.common.ui.route.Destinations;
 import com.ziggfreed.common.ui.toast.ToastKind;
 import com.ziggfreed.common.ui.toast.ToastSpec;
 import com.ziggfreed.common.util.SafeLog;
@@ -59,26 +58,24 @@ import com.ziggfreed.common.util.SafeLog;
  * A track's page (R566's one page for any track, the shared menu's frame around it): its banner (the track, its level
  * and bar, the points to spend, spent, and what they give), its two views, the Road (every level and what it paid,
  * newest first, folded by decade, beside the build so far) and the Talent tree (the whole tree on one board, beside the
- * panel reading the talent picked: Spend and Undo last), the respec, the way back and a consumer's own buttons
+ * panel reading the talent picked: Spend and Undo last), the respec and a consumer's own buttons
  * ({@link TreePages.Host}). It paints {@link RoadPlan} and {@link TreePagePlan} over one {@link TrackPageRead} and decides
  * nothing: every press acts through {@code PickService}, which asks every rule again, and a Collect through the Claims
- * tab's own press ({@link ClaimPresses}).
+ * tab's own press ({@link ClaimPresses}). Its way back is the family's one Back, the page base's: the page whose click
+ * opened it, or none when it was opened from the world; its banner shows none of its own.
  *
  * <p>Every event is answered once ({@link TreeActions#event}). On the Talent tree a press is answered in place: the read
  * again, the boards repainted node by node where a node changed ({@link TreeBoardPainter#repaint}), the banner's words
  * and the panel, one partial update; a change of view, a decade folded, a road row's press, or a tree whose shape moved
  * repaints the page. A press that charges a price, and the respec, arm on their first press and act on the second
- * ({@link ConfirmArm}); any other click forgets the arm. The page closing (its close, the client's dismiss, the way back,
- * a consumer's button, a rail tab, another page opened over it), never its own repaint or update, ends the undo window
- * of every pick made on it ({@link PickPage}).
+ * ({@link ConfirmArm}); any other click, a leave among them, forgets the arm. The page closing (its close, the client's
+ * dismiss, the way back, a consumer's button, a rail tab, another page opened over it), never its own repaint or update
+ * nor a hop to the Choose screen or Compare and back, ends the undo window of every pick made on it ({@link PickPage}).
  */
 final class TreePage extends PickPage<TreeEventData> {
 
     /** The track, lower-cased. */
     @Nonnull private final String trackId;
-
-    /** The opener's way back, or null for the host's. */
-    @Nullable private final TreePages.Back openerBack;
 
     /** The view shown. */
     @Nonnull private TreePages.View view;
@@ -114,21 +111,17 @@ final class TreePage extends PickPage<TreeEventData> {
     @Nullable private TrackPageRead painted;
     @Nullable private TreePagePlan.Plan paintedTree;
     @Nonnull private List<TreePages.Button> paintedButtons = List.of();
-    @Nullable private TreePages.Back paintedBack;
     @Nonnull private TreePages.View paintedView = TreePages.View.ROAD;
 
+    /**
+     * The page joining {@code joining}'s undo window (null opens its own): a menu's hop to a track's page, or the Choose
+     * screen's or Compare's own when it has no way back to the page that opened it.
+     */
     TreePage(@Nonnull PlayerRef playerRef, @Nonnull String trackId, @Nonnull TreePages.View view,
-            @Nullable TreePages.Back back) {
-        this(playerRef, trackId, view, back, null);
-    }
-
-    /** The page joining {@code joining}'s undo window: a hop back from the Choose screen or Compare. */
-    TreePage(@Nonnull PlayerRef playerRef, @Nonnull String trackId, @Nonnull TreePages.View view,
-            @Nullable TreePages.Back back, @Nullable PickWindow joining) {
+            @Nullable PickWindow joining) {
         super(playerRef, CustomPageLifetime.CanDismissOrCloseThroughInteraction, TreeEventData.CODEC, joining);
         this.trackId = trackId;
         this.view = view;
-        this.openerBack = back;
     }
 
     /** The page reading {@code pickId} on the tree, its plan switch as it was left. */
@@ -140,7 +133,7 @@ final class TreePage extends PickPage<TreeEventData> {
     }
 
     @Override
-    public void build(@Nonnull Ref<EntityStore> ref, @Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
+    protected void buildPage(@Nonnull Ref<EntityStore> ref, @Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
             @Nonnull Store<EntityStore> store) {
         try {
             paint(ref, store, cmd, events);
@@ -189,10 +182,8 @@ final class TreePage extends PickPage<TreeEventData> {
             view = TreePages.View.ROAD;
         }
         paintedView = view;
-        paintedBack = openerBack != null ? openerBack : back(host);
-        BannerPainter.paint(cmd, events, TreePagePlan.BANNER,
-                RoadPlan.banner(read, TrackPageRead.LIVE, paintedBack == null ? null : paintedBack.label()),
-                paintedBack == null ? null : EventData.of("Action", TreeActions.BACK));
+        // No way back on the banner: the page base's one Back stands over the frame.
+        BannerPainter.paint(cmd, events, TreePagePlan.BANNER, RoadPlan.banner(read, TrackPageRead.LIVE), null);
         ViewTabPainter.append(cmd, events, TreePagePlan.VIEW_TABS, TreeText.line("view.road"), Picture.NONE,
                 view == TreePages.View.ROAD, EventData.of("Action", TreeActions.TAB).append("Tab", "road"));
         if (read.tree() != null) {
@@ -493,7 +484,7 @@ final class TreePage extends PickPage<TreeEventData> {
                 return false;
             }
         }
-        Banner banner = RoadPlan.banner(read, TrackPageRead.LIVE, paintedBack == null ? null : paintedBack.label());
+        Banner banner = RoadPlan.banner(read, TrackPageRead.LIVE);
         BannerPainter.repaint(cmd, TreePagePlan.BANNER, banner);
         if (read.offersRespec()) {
             paintRespec(cmd, read);
@@ -562,15 +553,6 @@ final class TreePage extends PickPage<TreeEventData> {
     private String railTab(@Nonnull TreePages.Host host) {
         try {
             return host.railTab(trackId);
-        } catch (Throwable t) {
-            return null;
-        }
-    }
-
-    @Nullable
-    private TreePages.Back back(@Nonnull TreePages.Host host) {
-        try {
-            return host.back(trackId);
         } catch (Throwable t) {
             return null;
         }
@@ -767,19 +749,16 @@ final class TreePage extends PickPage<TreeEventData> {
 
         @Override
         public boolean leave(@Nonnull Player player, @Nonnull String action, @Nullable String tab) {
+            // This very page may come back (the Back of the page it opens returns to it): it comes back unarmed.
+            arm.reset();
             if (TreeActions.OPEN.equals(action)) {
                 return open(player, tab);
-            }
-            DestinationContext viewer = DestinationContext.of(store, ref, player);
-            if (TreeActions.BACK.equals(action)) {
-                TreePages.Back back = paintedBack;
-                return back != null && Destinations.open(back.to(), viewer);
             }
             // The host is asked again, so a button gone since it was painted (its talent undone, its offer off sale)
             // opens nothing: the press repaints the page on what now stands.
             TreePages.Button button = TreePagePlan.pressed(
                     readButtons(TreePages.hostOf(trackId), store, ref, player), tab);
-            return button != null && button.open().open(viewer, trackId);
+            return button != null && button.open().open(DestinationContext.of(store, ref, player), trackId);
         }
 
         @Override
@@ -797,6 +776,7 @@ final class TreePage extends PickPage<TreeEventData> {
         /**
          * Open another page of this window in this one's place ({@code which}: {@link TreePagePlan#OPEN_CHOOSE} or
          * {@link TreePagePlan#OPEN_COMPARE} and its id), a hop that keeps the undo window; false when it names none.
+         * Each goes back to this very page (its Back, and its finish), which reads the face a choice took.
          */
         private boolean open(@Nonnull Player player, @Nullable String which) {
             if (which == null) {
@@ -806,10 +786,10 @@ final class TreePage extends PickPage<TreeEventData> {
             if (which.startsWith(TreePagePlan.OPEN_CHOOSE)) {
                 String pick = which.substring(TreePagePlan.OPEN_CHOOSE.length());
                 next = pick.isBlank() ? null
-                        : new TrackChoosePage(playerRef, trackId, pick, openerBack, planMode, window());
+                        : new TrackChoosePage(playerRef, trackId, pick, planMode, face -> selected = face, window());
             } else if (which.startsWith(TreePagePlan.OPEN_COMPARE)) {
                 int slot = slotOf(which.substring(TreePagePlan.OPEN_COMPARE.length()));
-                next = slot <= 0 ? null : new TrackComparePage(playerRef, trackId, slot, openerBack, window());
+                next = slot <= 0 ? null : new TrackComparePage(playerRef, trackId, slot, window());
             }
             if (next == null) {
                 return false;

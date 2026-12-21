@@ -9,8 +9,9 @@ import com.hypixel.hytale.codec.builder.BuilderCodec;
  * settings row speaks: {@code Action} names what happened, {@code Field} which row, and
  * {@code @Value} the row's live value.
  *
- * <p>{@code action} is one of {@code close}, {@code back}, {@code field} (a dropdown or text field
- * changed), {@code press} (a toggle was clicked) or {@code save}.
+ * <p>{@code action} is one of {@code close}, {@code field} (a dropdown or text field changed),
+ * {@code press} (a toggle was clicked) or {@code save}. Back is the page base's own event, answered
+ * before this codec reads anything.
  *
  * <p>{@code value} arrives under the key {@code @Value}. The {@code @} is load-bearing: it is the
  * client's directive to resolve the binding's value as an element path and ship what the control

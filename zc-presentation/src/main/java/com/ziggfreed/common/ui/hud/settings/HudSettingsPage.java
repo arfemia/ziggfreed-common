@@ -92,7 +92,7 @@ public final class HudSettingsPage extends ToastablePage<HudSettingsEventData> {
     // ==================== build ====================
 
     @Override
-    public void build(@Nonnull Ref<EntityStore> ref, @Nonnull UICommandBuilder cmd,
+    protected void buildPage(@Nonnull Ref<EntityStore> ref, @Nonnull UICommandBuilder cmd,
             @Nonnull UIEventBuilder events, @Nonnull Store<EntityStore> store) {
         appendTemplate(cmd);
         rowOf.clear();
@@ -105,10 +105,8 @@ public final class HudSettingsPage extends ToastablePage<HudSettingsEventData> {
         render(cmd, events, HudSettingsRows.tracker(PlayerSettingsConfig.getInstance().tracker()));
         render(cmd, events, HudSettingsRows.server(panelIds(), HudPanelConfig.getInstance()));
 
-        ZigRichButton.text(cmd, "#BackButton", msg("back"));
         ZigRichButton.text(cmd, "#SaveButton", msg("save"));
         SettingsUiUtil.bindButton(events, "#SaveButton", "save");
-        events.addEventBinding(CustomUIEventBindingType.Activating, "#BackButton", EventData.of("Action", "back"));
         events.addEventBinding(CustomUIEventBindingType.Activating, "#CloseButton", EventData.of("Action", "close"));
         renderToastInto(cmd);
     }
@@ -250,8 +248,8 @@ public final class HudSettingsPage extends ToastablePage<HudSettingsEventData> {
             return;
         }
         String action = data.action == null ? "" : data.action;
-        // Every event but Back and Close asks the page's audience again (a client can send any event); a refusal is
-        // said and closes the page, which answers it.
+        // Every event but Close asks the page's audience again (a client can send any event); a refusal is said and
+        // closes the page, which answers it. The family's one Back is the page base's, answered before this.
         boolean acts = "field".equals(action) || "press".equals(action) || "save".equals(action);
         if (acts && !OwnerPageGuard.stillAllowed(store, ref, player, playerRef,
                 (s, r, p) -> HudSettingsPages.mayAdminister(s, r, p))) {
@@ -261,11 +259,6 @@ public final class HudSettingsPage extends ToastablePage<HudSettingsEventData> {
             case "field" -> handleField(data.field, data.value);
             case "press" -> handlePress(store, ref, player, data.field);
             case "save" -> handleSave(store, ref, player);
-            case "back" -> {
-                if (!HudSettingsPages.resolvedDeps().backGuarded(store, ref, player)) {
-                    player.getPageManager().setPage(ref, store, Page.None);
-                }
-            }
             case "close", "" -> player.getPageManager().setPage(ref, store, Page.None);
             default -> this.sendUpdate(new UICommandBuilder(), new UIEventBuilder(), false);
         }

@@ -9,6 +9,7 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.ziggfreed.common.ui.PageBack;
 import com.ziggfreed.common.ui.route.DestinationContext;
 import com.ziggfreed.common.ui.route.Destinations;
 
@@ -58,7 +59,9 @@ public final class MenuRail {
             return false;
         }
         DestinationContext viewer = new DestinationContext(store, ref, player, null, null, null);
-        return ZigMenu.visibleGuarded(entry, viewer) && Destinations.open(entry.opens(), viewer);
+        // A tab opens a menu page with no Back (the rail is the way around) and an off-menu page with Back to the tab.
+        return ZigMenu.visibleGuarded(entry, viewer)
+                && PageBack.fromMenu(() -> Destinations.open(entry.opens(), viewer));
     }
 
     @Nullable

@@ -66,15 +66,8 @@ $F.@ZigDecoratedFrame {
       Anchor: (Height: $ZK.@ZigActionHeight, Top: $ZK.@ZigSpace3);
       LayoutMode: Left;
 
-      Button #BackButton {
-        Style: $ZS.@ZigButtonSecondaryStyle;
-        Anchor: (Width: 140, Height: $ZK.@ZigActionHeight);
-        Label #Label {
-          FlexWeight: 1;
-          Text: "";
-          Style: $ZX.@ZigButtonLabelStyle;
-        }
-      }
+      // As wide as #SaveButton, so the pager sits in the middle of the row.
+      Group { Anchor: (Width: 180); }
 
       Group { FlexWeight: 1; }
 

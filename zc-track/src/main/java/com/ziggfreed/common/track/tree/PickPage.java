@@ -19,11 +19,16 @@ import com.ziggfreed.common.util.SafeLog;
  * undoable in, so the undo window ends when the player leaves (the close button, the client's dismiss, another page
  * opened over it) on every such page, and no page can forget it: {@link #onDismiss} is this base's alone. A page's own
  * repaint goes through {@link #repaint}, a move to another page of the same window through {@link #hop} (the next page
- * built with {@link #window()}), and neither ends it.
+ * built with {@link #window()}), and neither ends it. A page that joined its window by a hop goes back by the family's
+ * one Back (or {@code goBack}) to the page it hopped from, a page of the same window: that keeps it too
+ * ({@link #handleDataEvent}).
  */
 public abstract class PickPage<T> extends ToastablePage<T> {
 
     @Nonnull private final PickWindow window;
+
+    /** Joined the window of the page it was opened from by a hop, so its way back is a page of that window. */
+    private final boolean joined;
 
     /** A page opening a new window for its player. */
     protected PickPage(@Nonnull PlayerRef playerRef, @Nonnull CustomPageLifetime lifetime,
@@ -36,12 +41,41 @@ public abstract class PickPage<T> extends ToastablePage<T> {
             @Nonnull BuilderCodec<T> eventDataCodec, @Nullable PickWindow joining) {
         super(playerRef, lifetime, eventDataCodec);
         this.window = joining != null ? joining : PickWindow.of(playerRef.getUuid());
+        this.joined = joining != null;
     }
 
     /** The window this page's picks are undoable in: what a page it hops to is built with. */
     @Nonnull
     public final PickWindow window() {
         return window;
+    }
+
+    /**
+     * Answer an event: on a page that joined its window, inside that window ({@link PickWindow#answer}), since its way
+     * back (the page base's Back, a finish's {@code goBack}) opens the page it hopped from, a page of the same window,
+     * which is a hop back that keeps the picks undoable; the window still ends once the event leaves the player on none
+     * of its pages (a close, another screen). A page that opened its own window answers as any page does, so leaving it
+     * ends the window at its dismiss.
+     */
+    @Override
+    public final void handleDataEvent(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store,
+            String rawData) {
+        if (!joined) {
+            super.handleDataEvent(ref, store, rawData);
+            return;
+        }
+        window.answer(() -> super.handleDataEvent(ref, store, rawData), () -> onPageOfWindow(ref, store));
+    }
+
+    /** Is the player at {@code ref} on a page of this window now? No, when that cannot be read. */
+    private boolean onPageOfWindow(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store) {
+        try {
+            Player player = ref.isValid() ? store.getComponent(ref, Player.getComponentType()) : null;
+            return player != null && player.getPageManager().getCustomPage() instanceof PickPage<?> open
+                    && open.window == window;
+        } catch (Throwable t) {
+            return false;
+        }
     }
 
     /**

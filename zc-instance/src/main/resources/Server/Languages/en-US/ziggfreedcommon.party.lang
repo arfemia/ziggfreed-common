@@ -101,7 +101,7 @@ board.post.preview.line = <b>{0}.</b> {1}
 board.post.preview.bare = <b>{0}.</b>
 board.post.ends = It comes down when your party is full, when you take it down, leave your party or log off, or after {0, number} {0, plural, one {minute} other {minutes}}.
 board.btn.putup = Put it up
-board.btn.back = Back
+board.btn.back = Back to the notices
 # The library's set notes (Server/ZiggfreedCommon/PartyNotes/), without a full stop: a notice adds one.
 board.note.newplayers = New players welcome
 board.note.learning = Learning the puzzles

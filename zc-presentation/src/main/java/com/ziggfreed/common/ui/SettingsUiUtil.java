@@ -168,12 +168,6 @@ public final class SettingsUiUtil {
                 EventData.of("Action", action).append(key1, value1).append(key2, value2), false);
     }
 
-    /** Bind the standard {@code #BackButton -> "back"} + {@code #CloseButton -> "close"} navigation. */
-    public static void bindNavigation(@Nonnull UIEventBuilder events) {
-        bindButton(events, "#BackButton", "back");
-        bindButton(events, "#CloseButton", "close");
-    }
-
     // ---------------------------------------------------------------------
     // Status line + toggle + tab (TextSpans, never .Text)
     // ---------------------------------------------------------------------

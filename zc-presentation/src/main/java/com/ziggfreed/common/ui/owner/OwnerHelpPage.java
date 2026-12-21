@@ -26,12 +26,12 @@ import com.ziggfreed.common.util.SafeLog;
 /**
  * A tile's help: every help topic the tile carries ({@link OwnerMenu#topics}), as {@link OwnerHelpPaint} draws them, for
  * the owner audience only. It opens from the menu's Help ({@link OwnerMenuPage}) or from a consumer's own screen
- * ({@link OwnerHelp#open}); Back returns to the menu's Help, Open opens the tile's screen through the tile's own opener,
- * as a press on the menu would.
+ * ({@link OwnerHelp#open}); its Back is the page base's ({@link ZigPage}), returning to whichever opened it, and Open
+ * opens the tile's screen through the tile's own opener, as a press on the menu would.
  *
  * <p>Every event but Close asks the owner audience again before it acts ({@link OwnerPageGuard}, which closes the page on
  * a refusal), the tile is found again and its own rule asked again before Open, and every exit answers the client:
- * Close closes, Back opens the menu, Open opens the screen or says it did not, anything else gets an update.
+ * Close closes, Open opens the screen or says it did not, anything else gets an update.
  */
 public final class OwnerHelpPage extends ZigPage<OwnerHelpPage.Press> {
 
@@ -48,17 +48,15 @@ public final class OwnerHelpPage extends ZigPage<OwnerHelpPage.Press> {
     }
 
     @Nonnull private final String tileId;
-    @Nullable private final String first;
 
-    /** The help of the tile {@code tileId}, its Back returning to the menu's Help with {@code first}'s section first. */
-    OwnerHelpPage(@Nonnull PlayerRef playerRef, @Nonnull String tileId, @Nullable String first) {
+    /** The help of the tile {@code tileId}. */
+    OwnerHelpPage(@Nonnull PlayerRef playerRef, @Nonnull String tileId) {
         super(playerRef, CustomPageLifetime.CanDismissOrCloseThroughInteraction, Press.CODEC);
         this.tileId = tileId;
-        this.first = first;
     }
 
     @Override
-    public void build(@Nonnull Ref<EntityStore> ref, @Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
+    protected void buildPage(@Nonnull Ref<EntityStore> ref, @Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
             @Nonnull Store<EntityStore> store) {
         // The menu theme's paint, the way every framed page of the family takes it (a consumer's theme, else the palette).
         ZigMenu.appendThemed(cmd, OwnerHelpPaint.PAGE_TEMPLATE);
@@ -101,9 +99,6 @@ public final class OwnerHelpPage extends ZigPage<OwnerHelpPage.Press> {
         if (!OwnerPageGuard.stillAllowed(store, ref, player, this.playerRef, OwnerAudience::mayAdminister)) {
             return true;
         }
-        if (OwnerHelpPaint.BACK.equals(action)) {
-            return OwnerMenu.open(store, ref, player, first, true);
-        }
         if (!OwnerHelpPaint.OPEN.equals(action)) {
             return false;
         }
@@ -125,7 +120,7 @@ public final class OwnerHelpPage extends ZigPage<OwnerHelpPage.Press> {
     @Nullable
     private OwnerTile shownTile(@Nonnull Store<EntityStore> store, @Nonnull Ref<EntityStore> ref,
             @Nonnull Player player) {
-        OwnerTile tile = OwnerMenu.find(tileId, first);
+        OwnerTile tile = OwnerMenu.find(tileId);
         return tile != null && tile.shownTo(new OwnerViewer(store, ref, player, this.playerRef)) ? tile : null;
     }
 

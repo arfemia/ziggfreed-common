@@ -9,7 +9,7 @@ import com.ziggfreed.common.ui.kit.FormLeafPainter;
 /**
  * What the Kill Drops admin page round-trips: {@code Action} is {@code field} (a setting's control changed, its live
  * value under {@code @Value}), {@code reset}, {@code save}, {@code page} (show the page {@code Page} names),
- * {@code back} or {@code close}; {@code Field} is the setting's index on the page shown.
+ * or {@code close}; {@code Field} is the setting's index on the page shown.
  */
 public final class KillDropsAdminEventData {
 

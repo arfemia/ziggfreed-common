@@ -67,6 +67,7 @@ public final class OwnerFormPaint {
     static final String PREVIEW = "#OwnerFormPreview";
     static final String BACK_BUTTON = "#OwnerFormBack";
     static final String SAVE_BUTTON = "#OwnerFormSave";
+    static final String FOOTER = "#OwnerFormFooter";
     static final String ADD_ROW = "#OwnerFormAdd";
     static final String ADD_ID = "#OwnerFormAddId";
     static final String ADD_BUTTON = "#OwnerFormAddButton";
@@ -79,8 +80,9 @@ public final class OwnerFormPaint {
     }
 
     /**
-     * The page's own bindings: the frame's close button, Back, Save, and the add line's button (bound even where the
-     * line stays hidden), which carries the typed id.
+     * The page's own bindings: the frame's close button, the footer's Back (the step from one entry's settings to the
+     * list; bound even where it stays hidden), Save, and the add line's button (bound even where the line stays hidden),
+     * which carries the typed id. The page's way back to whatever opened it is the page base's one Back, not bound here.
      */
     public static void bind(@Nonnull UIEventBuilder events) {
         events.addEventBinding(CustomUIEventBindingType.Activating, ZigFrame.CLOSE, EventData.of(ACTION, CLOSE));
@@ -117,7 +119,17 @@ public final class OwnerFormPaint {
             status(cmd, OwnerText.line("form.malformed", plan.binding().id()), true);
         }
         cmd.set(SAVE_BUTTON + ".Disabled", !plan.writable());
+        footer(cmd, plan.entryId() != null, true);
         return appendLines(cmd, events, plan, viewer).rows();
+    }
+
+    /**
+     * The footer: its Back shown only as the in-page step from one entry's settings to the form's list ({@code toList}),
+     * and the whole row hidden when it would hold nothing (no step and no Save, {@code saves} false).
+     */
+    private static void footer(@Nonnull UICommandBuilder cmd, boolean toList, boolean saves) {
+        cmd.set(BACK_BUTTON + ".Visible", toList);
+        cmd.set(FOOTER + ".Visible", toList || saves);
     }
 
     /** What {@link #appendLines} put in the field list: each setting's row selector, and how many children in all. */
@@ -169,6 +181,7 @@ public final class OwnerFormPaint {
     public static void refused(@Nonnull UICommandBuilder cmd, @Nonnull Message why) {
         HeroPainter.paint(cmd, new Hero(null, OwnerText.line("menu.title"), why, null));
         cmd.set(SAVE_BUTTON + ".Disabled", true);
+        footer(cmd, false, true);
     }
 
     /**
@@ -207,6 +220,7 @@ public final class OwnerFormPaint {
         if (own) {
             cmd.set(SAVE_BUTTON + ".Disabled", !file.writable());
         }
+        footer(cmd, false, own);
         cmd.set(ADD_ROW + ".Visible", entries.addable());
         Appended above = own ? appendLines(cmd, events, file, viewer) : new Appended(List.of(), 0);
         int first = above.children();

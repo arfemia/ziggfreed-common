@@ -59,6 +59,8 @@ $F.@ZigDecoratedFrame {
       Anchor: (Height: $ZK.@ZigActionHeight, Top: $ZK.@ZigSpace3);
       LayoutMode: Left;
 
+      Group { FlexWeight: 1; }
+
       Group #Pager {
         LayoutMode: Left;
         Anchor: (Width: 460);
@@ -91,16 +93,6 @@ $F.@ZigDecoratedFrame {
       }
 
       Group { FlexWeight: 1; }
-
-      Button #BackButton {
-        Style: $ZS.@ZigButtonSecondaryStyle;
-        Anchor: (Width: 140, Height: $ZK.@ZigActionHeight);
-        Label #Label {
-          FlexWeight: 1;
-          Text: "";
-          Style: $ZX.@ZigButtonLabelStyle;
-        }
-      }
     }
   }
 }
