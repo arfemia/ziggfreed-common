@@ -123,21 +123,18 @@ public final class NpcPlacementAdminPage extends ToastablePage<NpcPlacementAdmin
     }
 
     @Override
-    public void build(@Nonnull Ref<EntityStore> ref, @Nonnull UICommandBuilder cmd,
+    protected void buildPage(@Nonnull Ref<EntityStore> ref, @Nonnull UICommandBuilder cmd,
             @Nonnull UIEventBuilder events, @Nonnull Store<EntityStore> store) {
         deps = NpcPlacementAdminPages.resolvedDeps();
         appendTemplate(cmd);
         events.addEventBinding(CustomUIEventBindingType.Activating, "#CloseButton",
                 EventData.of("Action", "close"));
-        events.addEventBinding(CustomUIEventBindingType.Activating, "#BackButton",
-                EventData.of("Action", "back"));
 
         World world = store.getExternalData().getWorld();
         String worldName = world == null ? "" : NpcPlacementService.worldName(world);
 
         // The title and subtitle are the band frame's hero: the gold title, the line under the game's rule.
         HeroPainter.paint(cmd, new Hero(null, msg("page.title"), null, msg("page.subtitle", worldName)));
-        ZigRichButton.text(cmd, "#BackButton", msg("page.back"));
 
         buildPlacements(cmd, events, store, world, worldName);
         buildRolePicker(cmd, events);
@@ -358,11 +355,6 @@ public final class NpcPlacementAdminPage extends ToastablePage<NpcPlacementAdmin
         }
         String filter = data.search == null ? search : data.search;
         switch (action) {
-            case "back" -> {
-                if (!deps.backGuarded(store, ref, player)) {
-                    player.getPageManager().setPage(ref, store, Page.None);
-                }
-            }
             case "toggle" -> handleToggle(ref, store, data.id, filter);
             case "place" -> handlePlace(ref, store, data.role, filter);
             case "search" -> reopen(player, ref, store, filter);

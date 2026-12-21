@@ -21,7 +21,6 @@ import com.ziggfreed.common.track.TrackService;
 import com.ziggfreed.common.track.pick.PickService;
 import com.ziggfreed.common.track.pick.TrackTree;
 import com.ziggfreed.common.ui.kit.Pill;
-import com.ziggfreed.common.ui.route.Destination;
 import com.ziggfreed.common.ui.route.DestinationContext;
 import com.ziggfreed.common.util.SafeLog;
 
@@ -29,13 +28,16 @@ import com.ziggfreed.common.util.SafeLog;
  * The one way a track's page opens (its Road and its Talent tree, R566's one page for any track), and the seams a
  * consumer fills it through. The {@code Track_Tree} destination ({@link TreeDestinations}: the Claims tab's choices
  * waiting, a link, a conversation) and a consumer's own door (a tile on its menu) both land here, naming the view to open on
- * ({@link View}; none reads the Road, or the Talent tree while points wait to be spent) and a way back for the banner
- * ({@link Back}; none reads the host's). A consumer asks {@link #shows} before it offers the way in. World thread.
+ * ({@link View}; none reads the Road, or the Talent tree while points wait to be spent). A consumer asks {@link #shows}
+ * before it offers the way in. World thread.
+ *
+ * <p>The page's way back is the family's one Back (the page base, {@code ui/ZigPage}): opened from another page's click
+ * it goes back to that page as it was left, opened from the world it shows none, so no opener names one here.
  *
  * <p>The page is the library's and works for any track on a server running the library alone. A consumer adds only what
- * is its own, through a {@link Host} it registers for the tracks it hosts: the tab its menu selects for the page, the way
- * back to its own menu, and buttons of its own beside the view tabs (a breakdown of where a track's numbers come from).
- * A prestige rank's badge on the banner is read through {@link #prestigeLook}, which the library's prestige fills.
+ * is its own, through a {@link Host} it registers for the tracks it hosts: the tab its menu selects for the page, and
+ * buttons of its own beside the view tabs (a breakdown of where a track's numbers come from). A prestige rank's badge on
+ * the banner is read through {@link #prestigeLook}, which the library's prestige fills.
  */
 public final class TreePages {
 
@@ -43,10 +45,6 @@ public final class TreePages {
     public enum View {
         ROAD,
         TREE
-    }
-
-    /** The banner's way back: its words, and where it goes. */
-    public record Back(@Nonnull Message label, @Nonnull Destination to) {
     }
 
     /** Opens what a consumer's button on a track's page leads to; false when nothing took the screen. */
@@ -76,12 +74,6 @@ public final class TreePages {
             return null;
         }
 
-        /** The banner's way back when the opener names none; null shows none. */
-        @Nullable
-        default Back back(@Nonnull String trackId) {
-            return null;
-        }
-
         /** The buttons beside the view tabs, for this viewer, in order; empty for none. */
         @Nonnull
         default List<Button> buttons(@Nonnull String trackId, @Nonnull DestinationContext viewer) {
@@ -89,7 +81,7 @@ public final class TreePages {
         }
     }
 
-    /** No host: no tab selected, no way back, no button. */
+    /** No host: no tab selected, no button. */
     static final Host NONE = trackId -> false;
 
     private static final Map<String, Host> HOSTS = new ConcurrentHashMap<>();
@@ -163,35 +155,35 @@ public final class TreePages {
         return has(trackId) || def.asset().pointsPerLevel() > 0 || !def.asset().unlocks().isEmpty();
     }
 
-    /** {@link #open(String, View, Back, Store, Ref, Player)} on its own view and the host's way back. */
+    /** {@link #open(String, View, Store, Ref, Player)} on its own view. */
     public static boolean open(@Nullable String trackId, @Nonnull Store<EntityStore> store,
             @Nonnull Ref<EntityStore> ref, @Nonnull Player player) {
-        return open(trackId, null, null, store, ref, player);
+        return open(trackId, null, store, ref, player);
     }
 
     /**
      * Open {@code trackId}'s page for {@code player}, on their own entity {@code ref}, on {@code view} (null: the Road,
-     * or the Talent tree while points wait to be spent there) with {@code back} as the banner's way back (null: the
-     * host's). A track with nothing to show opens nothing and tells the player so.
+     * or the Talent tree while points wait to be spent there). A track with nothing to show opens nothing and tells the
+     * player so. Its Back is the base's: the page whose click opened it, or none from the world.
      *
      * @return whether the screen was taken
      */
-    public static boolean open(@Nullable String trackId, @Nullable View view, @Nullable Back back,
-            @Nonnull Store<EntityStore> store, @Nonnull Ref<EntityStore> ref, @Nonnull Player player) {
-        return open(trackId, view, back, store, ref, player, null);
+    public static boolean open(@Nullable String trackId, @Nullable View view, @Nonnull Store<EntityStore> store,
+            @Nonnull Ref<EntityStore> ref, @Nonnull Player player) {
+        return open(trackId, view, store, ref, player, null);
     }
 
     /**
-     * {@link #open(String, View, Back, Store, Ref, Player)} as a page of {@code joining}, the undo window of the page it
-     * is opened from (a menu that spends a suggested build, itself a {@link PickPage}): the opener runs this inside its
+     * {@link #open(String, View, Store, Ref, Player)} as a page of {@code joining}, the undo window of the page it is
+     * opened from (a menu that spends a suggested build, itself a {@link PickPage}): the opener runs this inside its
      * window's {@link PickWindow#hop}, so its own dismiss keeps the window open and the picks made there stay undoable
-     * on the track's page (Undo last) until the player leaves it. Null opens a window of its own.
+     * on the track's page (Undo last) until the player leaves it; its Back to that page is a hop back into the window.
+     * Null opens a window of its own.
      *
      * @return whether the screen was taken
      */
-    public static boolean open(@Nullable String trackId, @Nullable View view, @Nullable Back back,
-            @Nonnull Store<EntityStore> store, @Nonnull Ref<EntityStore> ref, @Nonnull Player player,
-            @Nullable PickWindow joining) {
+    public static boolean open(@Nullable String trackId, @Nullable View view, @Nonnull Store<EntityStore> store,
+            @Nonnull Ref<EntityStore> ref, @Nonnull Player player, @Nullable PickWindow joining) {
         PlayerRef playerRef = PlayerAccess.playerRef(player);
         if (playerRef == null) {
             SafeLog.fine("[tree] a track page was asked for by an entity that is not a player");
@@ -204,8 +196,7 @@ public final class TreePages {
         try {
             String id = TrackService.def(trackId).id();
             player.getPageManager().openCustomPage(ref, store,
-                    new TreePage(playerRef, id, view != null ? view : openingView(playerRef.getUuid(), id), back,
-                            joining));
+                    new TreePage(playerRef, id, view != null ? view : openingView(playerRef.getUuid(), id), joining));
             return true;
         } catch (Throwable t) {
             SafeLog.warn("[tree] the track page failed to open", t);

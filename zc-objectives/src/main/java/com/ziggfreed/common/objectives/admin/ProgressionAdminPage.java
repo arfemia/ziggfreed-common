@@ -48,7 +48,7 @@ import com.ziggfreed.common.util.SafeLog;
  * {@link SystemSwitches#writeGuarded}; refused or applied, the page says so in a toast and repaints
  * every row in place from a live read ({@link #repaintInPlace}), so the list keeps its scroll. A
  * read-only row carries a "governed elsewhere" hint line.
- * A row above the footer opens the library's in-game editors (the quest editor, {@link QuestWizard}, the reputation
+ * A row under the switches opens the library's in-game editors (the quest editor, {@link QuestWizard}, the reputation
  * editor and the achievement editor, {@link AchievementWizard}), each button shown only while its wizard is
  * registered; the editor's own Save asks its author node, whoever opened it.
  *
@@ -95,18 +95,15 @@ public final class ProgressionAdminPage extends ToastablePage<ProgressionAdminEv
     }
 
     @Override
-    public void build(@Nonnull Ref<EntityStore> ref, @Nonnull UICommandBuilder cmd,
+    protected void buildPage(@Nonnull Ref<EntityStore> ref, @Nonnull UICommandBuilder cmd,
                       @Nonnull UIEventBuilder events, @Nonnull Store<EntityStore> store) {
         deps = ProgressionAdminPages.resolvedDeps();
         appendTemplate(cmd);
         events.addEventBinding(CustomUIEventBindingType.Activating, "#CloseButton",
                 EventData.of("Action", "close"));
-        events.addEventBinding(CustomUIEventBindingType.Activating, "#BackButton",
-                EventData.of("Action", "back"));
 
         // The title and subtitle are the band frame's hero: the gold title, the line under the game's rule.
         HeroPainter.paint(cmd, new Hero(null, msg("page.title"), null, msg("page.subtitle")));
-        ZigRichButton.text(cmd, "#BackButton", msg("page.back"));
         paintEditor(cmd, events, QUEST_EDITOR_BUTTON, QuestWizard.ID, "page.quest_editor");
         paintEditor(cmd, events, EDITOR_BUTTON, ReputationWizard.ID, "page.editor.reputation");
         paintEditor(cmd, events, ACHIEVEMENT_EDITOR_BUTTON, AchievementWizard.ID, "page.editor.achievement");
@@ -136,7 +133,7 @@ public final class ProgressionAdminPage extends ToastablePage<ProgressionAdminEv
     /**
      * Repaint every row from a live read, in place: {@code #Rows} is the list's scroll group itself, so clearing and
      * appending it again keeps the scroll the owner left it at, and each fresh row is bound in this same update. The
-     * editor buttons and Back are live elements bound once in the build, never touched here.
+     * editor buttons are live elements bound once in the build, never touched here.
      */
     @Override
     protected boolean repaintInPlace(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
@@ -250,11 +247,6 @@ public final class ProgressionAdminPage extends ToastablePage<ProgressionAdminEv
             return;
         }
         switch (action) {
-            case "back" -> {
-                if (!deps.backGuarded(store, ref, player)) {
-                    player.getPageManager().setPage(ref, store, Page.None);
-                }
-            }
             case "toggle" -> handleToggle(ref, store, data.id);
             case "editor" -> {
                 if (data.id == null || !AuthoringWizards.open(data.id, ref, store)) {

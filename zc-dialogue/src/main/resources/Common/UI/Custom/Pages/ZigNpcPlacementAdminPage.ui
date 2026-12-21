@@ -3,7 +3,6 @@ $F = "../Common/ZigFrames.ui";
 $S = "../Common/ZigSearchRow.ui";
 $ZK = "../Common/ZigTokens.ui";
 $ZX = "../Common/ZigText.ui";
-$ZS = "../Common/ZigStyles.ui";
 
 // The NPC placement admin page (com.ziggfreed.common.npc.placement.admin.NpcPlacementAdminPage).
 // On the band, the page's title and subtitle are the frame's hero (the gold title and the line under the game's
@@ -104,23 +103,6 @@ $F.@ZigDecoratedFrame {
         Visible: false;
         Anchor: (Height: 34, Top: 6);
         Style: (...$ZX.@ZigCaptionStyle, HorizontalAlignment: Center, Wrap: true);
-      }
-    }
-
-    Group #Footer {
-      Anchor: (Height: $ZK.@ZigActionHeight, Top: $ZK.@ZigSpace3);
-      LayoutMode: Left;
-
-      Group { FlexWeight: 1; }
-
-      Button #BackButton {
-        Style: $ZS.@ZigButtonSecondaryStyle;
-        Anchor: (Width: 140, Height: $ZK.@ZigActionHeight);
-        Label #Label {
-          FlexWeight: 1;
-          Text: "";
-          Style: $ZX.@ZigButtonLabelStyle;
-        }
       }
     }
   }

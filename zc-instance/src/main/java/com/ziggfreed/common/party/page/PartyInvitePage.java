@@ -186,7 +186,7 @@ public class PartyInvitePage extends ToastablePage<PartyEventData> {
     }
 
     @Override
-    public void build(@Nonnull Ref<EntityStore> ref, @Nonnull UICommandBuilder cmd,
+    protected void buildPage(@Nonnull Ref<EntityStore> ref, @Nonnull UICommandBuilder cmd,
                       @Nonnull UIEventBuilder events, @Nonnull Store<EntityStore> store) {
         // Any build paints the state as it is now, so a repaint queued before it has nothing left to do.
         repaintQueued.set(false);

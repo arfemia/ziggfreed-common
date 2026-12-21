@@ -13,9 +13,9 @@ $ZS = "../Common/ZigStyles.ui";
 // #ChangesCol: What changes (#Changes, the kit's detail lines: each stat the two give differently, the one in use's
 // figure and the other's in its pill), the line when they give alike (#CompareSame), and the talents only each holds.
 // #CompareWarn: the warning when using the other build would lose picks in use; hidden otherwise.
-// #CompareActions: Use build N (#UseButton) and its price (#UsePrice), Back to the tree (#BackButton), Save to the build
-// in use first (#SaveFirstButton, only when it changed since saved) and Save the one in use as build N (#SaveHereButton,
-// armed on its first press).
+// #CompareActions: Use build N (#UseButton) and its price (#UsePrice), Save to the build in use first (#SaveFirstButton,
+// only when it changed since saved) and Save the one in use as build N (#SaveHereButton, armed on its first press). The
+// page draws no Back of its own: the page base (ui/ZigPage) adds the family's one Back above the frame, back to the tree.
 // Height inside the frame's padding: hero 128 + body 430 + 12 + 40 + 12 + 40 = 662 of 714.
 
 $C.@PageOverlay {}
@@ -199,17 +199,6 @@ $F.@ZigDecoratedFrame {
 
       Group #ActionSpace {
         FlexWeight: 1;
-      }
-
-      Button #BackButton {
-        Anchor: (Width: 210, Height: 40, Right: 12);
-        Style: $ZS.@ZigButtonSecondaryStyle;
-
-        Label #Label {
-          FlexWeight: 1;
-          Text: "";
-          Style: $ZX.@ZigButtonLabelStyle;
-        }
       }
 
       Button #SaveFirstButton {

@@ -25,8 +25,7 @@ class KillDropsPageIdsTest {
             .resolve(KillDropsAdminPage.PAGE_TEMPLATE);
 
     private static final List<String> IDS = List.of(KillDropsAdminPage.FIELDS, KillDropsAdminPage.STATUS,
-            KillDropsAdminPage.EMPTY, KillDropsAdminPage.PANEL, KillDropsAdminPage.BACK_BUTTON,
-            KillDropsAdminPage.SAVE_BUTTON, KillDropsAdminPage.PREV_BUTTON, KillDropsAdminPage.NEXT_BUTTON,
+            KillDropsAdminPage.EMPTY, KillDropsAdminPage.PANEL, KillDropsAdminPage.SAVE_BUTTON, KillDropsAdminPage.PREV_BUTTON, KillDropsAdminPage.NEXT_BUTTON,
             KillDropsAdminPage.PAGE_LABEL, KillDropsAdminPage.PAGER);
 
     @Test

@@ -5,9 +5,10 @@ $ZS = "../Common/ZigStyles.ui";
 
 // A tile's help on the owner menu (com.ziggfreed.common.ui.owner.OwnerHelpPage): the frame's hero filled by the tile's
 // title and line, then each help topic the tile carries (Pages/ZigOwnerHelpTopic.ui, appended into #OwnerHelpTopics,
-// which MUST stay childless here), in the words of the mod that gave the topic. Back returns to the menu's Help; Open
-// opens the tile's screen and shows only for a tile that opens one. #OwnerHelpStatus is the line a screen that would not
-// open answers on. Every pushed word is on .TextSpans; OwnerHelpPaint paints it all, which KitSelectorsTest walks.
+// which MUST stay childless here), in the words of the mod that gave the topic. Open opens the tile's screen and shows,
+// with #OwnerHelpFooter, only for a tile that opens one. The page draws no Back of its own: the page base (ui/ZigPage)
+// adds the family's one Back above the frame. #OwnerHelpStatus is the line a screen that would not open answers on.
+// Every pushed word is on .TextSpans; OwnerHelpPaint paints it all, which KitSelectorsTest walks.
 
 $C.@PageOverlay {}
 
@@ -34,17 +35,6 @@ $F.@ZigDecoratedFrame {
     Group #OwnerHelpFooter {
       LayoutMode: Left;
       Anchor: (Height: 40, Top: 12);
-
-      Button #OwnerHelpBack {
-        Anchor: (Width: 180, Height: 40);
-        Style: $ZS.@ZigButtonSecondaryStyle;
-
-        Label #Label {
-          FlexWeight: 1;
-          Text: %ziggfreedcommon.ui.owner.help.back;
-          Style: $ZX.@ZigButtonLabelStyle;
-        }
-      }
 
       Group {
         FlexWeight: 1;

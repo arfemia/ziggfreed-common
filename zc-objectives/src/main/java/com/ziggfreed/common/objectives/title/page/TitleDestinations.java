@@ -1,7 +1,6 @@
 package com.ziggfreed.common.objectives.title.page;
 
 import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
 
 import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.ziggfreed.common.ui.route.Destination;
@@ -18,10 +17,8 @@ import com.ziggfreed.common.ui.route.Destinations;
  * }</pre>
  *
  * <p>A consumer's menu tile, a conversation line and a placement's press-F all open the picker through this one
- * value, on the player's own ref. Authored, it carries no fields, so its Back goes where the consumer's
- * {@link TitlePickerDeps} says (the Settings tab by default). From Java, {@link #titles(Destination)} builds one whose
- * Back opens a destination of the caller's choosing instead, for that open alone (a hub tile's Back to the hub).
- * Registered at setup by {@code TitleBootstrap}, before any asset decodes.
+ * value, on the player's own ref. It carries no fields: its Back is zc's own ({@code ZigPage}), back to the page whose
+ * click opened it and none from the world. Registered at setup by {@code TitleBootstrap}, before any asset decodes.
  */
 public final class TitleDestinations {
 
@@ -31,7 +28,7 @@ public final class TitleDestinations {
     /** The {@code Type} id content writes. */
     public static final String TYPE = "Titles";
 
-    /** The bare destination: the picker, its Back the consumer's. */
+    /** The destination: the picker, its Back the page's that opened it. */
     public static final Titles TITLES = new Titles();
 
     private TitleDestinations() {
@@ -43,36 +40,17 @@ public final class TitleDestinations {
                 .withKind(DestinationKind.TROPHY));
     }
 
-    /** The picker whose Back opens {@code back}; null is the bare {@link #TITLES}. */
-    @Nonnull
-    public static Titles titles(@Nullable Destination back) {
-        if (back == null) {
-            return TITLES;
-        }
-        Titles d = new Titles();
-        d.back = back;
-        return d;
-    }
-
     private static boolean open(@Nonnull Titles destination, @Nonnull DestinationContext ctx) {
-        return TitlePickerPages.open(ctx.store(), ctx.playerReference(), ctx.player(), destination.back());
+        return TitlePickerPages.open(ctx.store(), ctx.playerReference(), ctx.player());
     }
 
     /** Open the title picker. */
     public static final class Titles extends Destination {
 
-        /** No authored fields: Back is Java's alone, so a file can never send it somewhere unregistered. */
+        /** No authored fields. */
         public static final BuilderCodec<Titles> CODEC = BuilderCodec.builder(Titles.class, Titles::new).build();
 
-        @Nullable private Destination back;
-
         public Titles() {
-        }
-
-        /** Where Back goes for this open, or null for the consumer's {@link TitlePickerDeps}. */
-        @Nullable
-        public Destination back() {
-            return back;
         }
     }
 }

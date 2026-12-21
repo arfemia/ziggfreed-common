@@ -197,12 +197,12 @@ class TreePageExitsTest {
     }
 
     /**
-     * The way back and a consumer's button leave for another screen: that screen is the answer; when nothing took the
-     * screen, or the leave threw, the page repaints, once.
+     * A consumer's button and another page of the window leave for another screen: that screen is the answer; when
+     * nothing took the screen, or the leave threw, the page repaints, once.
      */
     @Test
-    void theWayBackAndAConsumersButtonLeaveOrRepaintOnce() {
-        for (String action : List.of(TreeActions.BACK, TreeActions.BUTTON, TreeActions.OPEN)) {
+    void aConsumersButtonAndAnotherPageOfTheWindowLeaveOrRepaintOnce() {
+        for (String action : List.of(TreeActions.BUTTON, TreeActions.OPEN)) {
             Recorder opens = new Recorder();
             opens.leaveOpens = true;
             run(opens, action, " stat_sources ", null);

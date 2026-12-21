@@ -77,7 +77,7 @@ final class KitGalleryPage extends ZigPage<KitGalleryPage.Press> {
     }
 
     @Override
-    public void build(@Nonnull Ref<EntityStore> ref, @Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
+    protected void buildPage(@Nonnull Ref<EntityStore> ref, @Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
             @Nonnull Store<EntityStore> store) {
         if (view == View.PANEL) {
             cmd.append(KitGallery.PANEL_TEMPLATE);

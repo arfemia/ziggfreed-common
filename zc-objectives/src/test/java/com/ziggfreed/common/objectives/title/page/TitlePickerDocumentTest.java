@@ -120,7 +120,7 @@ class TitlePickerDocumentTest {
     @Test
     void everyLabelledButtonIsAButtonHoldingItsLabel() throws IOException {
         String page = code(DOC);
-        for (String id : List.of("BackButton", "ShowNone")) {
+        for (String id : List.of("ShowNone")) {
             assertTrue(block(page, "Button #" + id).contains("Label #Label"), "#" + id + " holds Label #Label");
         }
         assertTrue(block(code(TILE), "Button #Show").contains("Label #Label"), "#Show holds Label #Label");

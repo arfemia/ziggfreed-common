@@ -8,13 +8,14 @@ $ZM = "../Common/ZigForm.ui";
 // file (Server/ZiggfreedCommon/OwnerForms/), on the band with the frame's hero filled by the form's title. Each setting
 // is the kit's owner leaf row (Pages/ZigFormLeafRow.ui, FormLeafPainter); a section's heading and note are the settings
 // form's own rows (Pages/ZigFormHeaderRow.ui, Pages/ZigFormNoteRow.ui). #OwnerFormFields is the appendable list and
-// MUST stay childless here. #OwnerFormStatus is the line a save or a reset answers on. Back returns to the owner menu,
-// Save writes what changed. Every pushed word is on .TextSpans; OwnerFormPaint paints it all, which KitSelectorsTest
-// walks.
+// MUST stay childless here. #OwnerFormStatus is the line a save or a reset answers on. Save writes what changed. The page
+// draws no Back to where it was opened from: the page base (ui/ZigPage) adds the family's one Back above the frame.
+// Every pushed word is on .TextSpans; OwnerFormPaint paints it all, which KitSelectorsTest walks.
 //
 // A form of the Entries shape first lists its entries in #OwnerFormFields, one Pages/ZigFormEntryRow.ui each (Edit
-// opens that entry's settings on this same page, whose Back returns to the list), with Save hidden; #OwnerFormAdd, the
-// line for adding an entry by a new id, shows only where the form allows it.
+// opens that entry's settings on this same page), with Save hidden; #OwnerFormAdd, the line for adding an entry by a
+// new id, shows only where the form allows it. #OwnerFormBack, hidden until then, shows only on one entry's settings:
+// the in-page step back to the list. #OwnerFormFooter hides when it would hold nothing.
 //
 // #OwnerFormAudit shows how many problems the content audit a form names finds in what it edits, and #OwnerFormPreview,
 // under the settings, what the values on the screen would do (a preview the form names), kept up as the owner types.
@@ -92,6 +93,7 @@ $F.@ZigDecoratedFrame {
       Anchor: (Height: 40, Top: 12);
 
       Button #OwnerFormBack {
+        Visible: false;
         Anchor: (Width: 180, Height: 40);
         Style: $ZS.@ZigButtonSecondaryStyle;
 

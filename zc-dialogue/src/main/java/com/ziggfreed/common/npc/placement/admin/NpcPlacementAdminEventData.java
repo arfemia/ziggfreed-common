@@ -7,7 +7,7 @@ import com.hypixel.hytale.codec.builder.BuilderCodec;
 /**
  * The state the NPC placement admin page round-trips on every binding.
  *
- * <p>{@code action} is one of {@code close}, {@code back}, {@code toggle} (flip the placement named
+ * <p>{@code action} is one of {@code close}, {@code toggle} (flip the placement named
  * in {@code id}), {@code search} (the role filter's Search button), {@code clear} (its Clear
  * button) or {@code place} (stand {@code role} where the player is).
  *

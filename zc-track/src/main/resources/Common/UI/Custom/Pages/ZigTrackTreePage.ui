@@ -9,8 +9,9 @@ $ZW = "../Common/ZigKit.ui";
 // (1570 x 920, so 920 + 156 = 1076 of a 1080 screen), the rail first, then #TrackColumn, padded 12, so its words take
 // 1250 x 872. Every kit template's child ids are its painters' to spell; this document names only its own hosts.
 //
-// TOP: #Banner, the kit's banner plate (1250 x 112, BannerPainter: the way back, the track's picture on the game's item
-// slot, its name, level, bar and three figures, over its composed plate). Under it the row of views: #ViewTabs (the kit's
+// TOP: #Banner, the kit's banner plate (1250 x 112, BannerPainter: the track's picture on the game's item slot, its
+// name, level, bar and three figures, over its composed plate; its own way back stays hidden, since the page base,
+// ui/ZigPage, adds the family's one Back above the frame). Under it the row of views: #ViewTabs (the kit's
 // view tabs, ViewTabPainter: Road, Talent tree; two tabs wide), #HeaderButtons (a consumer's own buttons,
 // Pages/ZigTrackPageButton.ui appended by index, the page pushing its width to the buttons it holds) and #RespecButton
 // (armed on its first press), over a rule.

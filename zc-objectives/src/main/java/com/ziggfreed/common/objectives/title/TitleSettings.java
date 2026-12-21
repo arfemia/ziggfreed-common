@@ -11,7 +11,6 @@ import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.ziggfreed.common.entity.title.ActiveTitles;
 import com.ziggfreed.common.objectives.look.LookConfig;
 import com.ziggfreed.common.objectives.title.page.TitlePickerPages;
-import com.ziggfreed.common.settings.page.SettingsDestinations;
 import com.ziggfreed.common.settings.page.SettingsRow;
 import com.ziggfreed.common.settings.page.SettingsSection;
 import com.ziggfreed.common.settings.page.SettingsViewer;
@@ -99,9 +98,9 @@ public final class TitleSettings {
 
         @Override
         public boolean open(@Nonnull SettingsViewer viewer) {
+            // Opened from the Settings tab's click, so the picker's Back returns to that very tab (zc's ZigPage).
             return viewer.store() != null && viewer.ref() != null && viewer.player() != null
-                    && TitlePickerPages.open(viewer.store(), viewer.ref(), viewer.player(),
-                            SettingsDestinations.SETTINGS);
+                    && TitlePickerPages.open(viewer.store(), viewer.ref(), viewer.player());
         }
     };
 

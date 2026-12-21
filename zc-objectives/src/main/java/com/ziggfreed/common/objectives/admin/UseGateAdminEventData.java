@@ -7,7 +7,7 @@ import com.hypixel.hytale.codec.builder.BuilderCodec;
 /**
  * The state the Use Gates admin page round-trips on every binding.
  *
- * <p>{@code action} is one of {@code close}, {@code back}, {@code page} (show the page {@code page} names),
+ * <p>{@code action} is one of {@code close}, {@code page} (show the page {@code page} names),
  * {@code gate} (switch the gate {@code id} names) or {@code switch} (switch the feature {@code id} names, as
  * {@code <factor>|<feature>}). {@code page} rides every binding, so a switch keeps the admin on the page they
  * were reading.

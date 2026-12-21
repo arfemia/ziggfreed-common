@@ -23,6 +23,7 @@ import com.hypixel.hytale.server.core.ui.builder.UIEventBuilder;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.icon.IconSpec;
 import com.ziggfreed.common.ui.UiRetint;
+import com.ziggfreed.common.ui.ZigPage;
 import com.ziggfreed.common.ui.ZigRichButton;
 import com.ziggfreed.common.ui.icon.IconRenderer;
 import com.ziggfreed.common.ui.route.Destination;
@@ -160,6 +161,8 @@ public final class ZigMenu {
             @Nonnull DestinationContext viewer, @Nullable String selectedId, boolean titleRow) {
         MenuDeps deps = resolved();
         MenuPalette.Resolved colours = MenuPalette.resolve(deps.palette());
+        // A menu page: a Back its own tab handed it is dropped, since the rail is its way around.
+        ZigPage.notePaintedMenu();
         // The rail's pane, after any frame paint so a theme's panel art never stays under the rail, and its
         // branding labels in the palette's text colours whether or not a painter shows them.
         UiRetint.fill(cmd, MenuFrame.RAIL, colours.background());

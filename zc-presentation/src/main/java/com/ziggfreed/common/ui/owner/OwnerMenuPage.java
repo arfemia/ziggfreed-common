@@ -27,7 +27,8 @@ import com.ziggfreed.common.util.SafeLog;
 /**
  * The owner menu's page ({@link OwnerMenu}): its sections and tiles as {@link OwnerMenuPaint} draws them, for the
  * owner audience only. Open it through {@link OwnerMenu#open}; a consumer keeping an admin page class of its own (one
- * its screens' Back buttons already open) extends this one, naming its section first, and so opens the same menu.
+ * its command already opens) extends this one, naming its section first, and so opens the same menu. A screen a tile
+ * opens returns here through the one Back every page has ({@link ZigPage}), to the menu at the view it was left at.
  *
  * <p>Every event but Close asks the owner audience again before it acts ({@link OwnerPageGuard}, which closes the page
  * on a refusal), and every exit answers the client: Close closes, a tile that opened a screen has answered, a tile that
@@ -82,7 +83,7 @@ public class OwnerMenuPage extends ZigPage<OwnerMenuPage.Press> {
     }
 
     @Override
-    public final void build(@Nonnull Ref<EntityStore> ref, @Nonnull UICommandBuilder cmd,
+    protected final void buildPage(@Nonnull Ref<EntityStore> ref, @Nonnull UICommandBuilder cmd,
             @Nonnull UIEventBuilder events, @Nonnull Store<EntityStore> store) {
         // The menu theme's paint, the way every framed page of the family takes it (a consumer's theme, else the palette).
         ZigMenu.appendThemed(cmd, OwnerMenuPaint.PAGE_TEMPLATE);
@@ -123,7 +124,7 @@ public class OwnerMenuPage extends ZigPage<OwnerMenuPage.Press> {
             @Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store, @Nonnull Player player) {
         OwnerViewer viewer = new OwnerViewer(store, ref, player, this.playerRef);
         OwnerMenuPaint.HelpButton button = help ? OwnerMenuPaint.HelpButton.SHOWING
-                : OwnerMenu.offersHelp(viewer, first) ? OwnerMenuPaint.HelpButton.OFFERED
+                : OwnerMenu.offersHelp(viewer) ? OwnerMenuPaint.HelpButton.OFFERED
                 : OwnerMenuPaint.HelpButton.HIDDEN;
         return OwnerMenuPaint.paint(cmd, events, OwnerMenu.plan(viewer, first, help), status, statusError, button);
     }
@@ -169,7 +170,7 @@ public class OwnerMenuPage extends ZigPage<OwnerMenuPage.Press> {
             if (OwnerMenu.topics(tile).isEmpty()) {
                 return false;
             }
-            player.getPageManager().openCustomPage(ref, store, new OwnerHelpPage(this.playerRef, tile.id(), first));
+            player.getPageManager().openCustomPage(ref, store, new OwnerHelpPage(this.playerRef, tile.id()));
             return true;
         }
         status = null;

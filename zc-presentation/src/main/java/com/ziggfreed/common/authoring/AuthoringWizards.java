@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.TreeSet;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 
@@ -16,6 +17,7 @@ import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.i18n.Msg;
+import com.ziggfreed.common.ui.PageBack;
 import com.ziggfreed.common.ui.toast.ToastKind;
 import com.ziggfreed.common.ui.toast.ToastSpec;
 import com.ziggfreed.common.util.SafeLog;
@@ -133,17 +135,19 @@ public final class AuthoringWizards {
     }
 
     /**
-     * When {@code use}'s player parked a wizard for a pick, fill it from {@code use.pick()} and open it again: true
-     * when a parked wizard took this click (the tool opens nothing else).
+     * When {@code use}'s player parked a wizard for a pick, fill it from {@code use.pick()} and open it again, with the
+     * way back the parked page had (a tool click is no page's click, so the new page takes none of its own): true when
+     * a parked wizard took this click (the tool opens nothing else).
      */
     static boolean resolvePending(@Nonnull AuthoringUse use) {
-        PendingPicks.Pending pending = PendingPicks.take(use.playerRef().getUuid());
+        UUID player = use.playerRef().getUuid();
+        PendingPicks.Pending pending = PendingPicks.take(player);
         if (pending == null) {
             return false;
         }
         WizardSession session = pending.session();
         session.notice(fill(session, pending.fieldId(), use.pick()));
-        show(session, use);
+        PageBack.handing(pending.back(), player, () -> show(session, use));
         return true;
     }
 

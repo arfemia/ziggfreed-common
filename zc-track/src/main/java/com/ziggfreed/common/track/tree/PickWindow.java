@@ -1,6 +1,7 @@
 package com.ziggfreed.common.track.tree;
 
 import java.util.UUID;
+import java.util.function.BooleanSupplier;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -11,10 +12,10 @@ import com.ziggfreed.common.track.pick.PickService;
  * One stretch of pages a player makes picks on, which ends when they leave it: the picks made on any of its pages stay
  * undoable ({@link PickService#undo}) until the player leaves the window, never past five minutes ({@code PickUndo}).
  * A page's own repaint ({@link #reopen}) and a hop between the window's pages ({@link #hop}: the Road and the Talent
- * tree, the Choose screen, Compare) keep it open, though the engine runs each as a dismiss of the page they replace;
- * any other dismiss (the close button, the client's own, another page opened over it) ends it through
- * {@link PickService#closeUndo}. Every page that makes picks holds one through {@link PickPage}, so none forgets the
- * close. World thread, like every page event and dismiss.
+ * tree, the Choose screen, Compare, and the way back from one of them to the page it hopped from, {@link #answer}) keep
+ * it open, though the engine runs each as a dismiss of the page they replace; any other dismiss (the close button, the
+ * client's own, another page opened over it) ends it through {@link PickService#closeUndo}. Every page that makes picks
+ * holds one through {@link PickPage}, so none forgets the close. World thread, like every page event and dismiss.
  */
 public final class PickWindow {
 
@@ -43,6 +44,22 @@ public final class PickWindow {
      */
     public void hop(@Nonnull Runnable open) {
         keep(open);
+    }
+
+    /**
+     * Answer an event on a page that joined this window, whose way out the page cannot know ahead (its way back opens
+     * whatever page it was given, which is the window's page it hopped from): a dismiss on the way keeps the window
+     * open, and once the event is answered the window ends unless {@code stays} says the player is still on one of its
+     * pages (a hop back, a repaint), not on another screen or none.
+     */
+    void answer(@Nonnull Runnable event, @Nonnull BooleanSupplier stays) {
+        try {
+            keep(event);
+        } finally {
+            if (keeping == 0 && !stays.getAsBoolean()) {
+                close.run();
+            }
+        }
     }
 
     /** A page of the window was dismissed: unless by a repaint or a hop, the player left it, and it ends. */

@@ -57,7 +57,8 @@ import com.ziggfreed.common.util.SafeLog;
  *
  * <p>A page of rows at a time ({@link KillDropsPlan#ROWS_PER_PAGE}); turning the page drops what was typed and not
  * saved. Every event but Close asks the deps' audience again ({@link OwnerPageGuard}), and every exit answers the
- * client: Close closes, Back and a page turn open a page, everything else gets an update.
+ * client: Close closes, a page turn opens a page, everything else gets an update. Its Back is zc's own
+ * ({@link ZigPage}): a page turn opens this class again, so the turned page keeps the way back the first one had.
  */
 public final class KillDropsAdminPage extends ZigPage<KillDropsAdminEventData> {
 
@@ -70,7 +71,6 @@ public final class KillDropsAdminPage extends ZigPage<KillDropsAdminEventData> {
     static final String FIELD = "Field";
     static final String PAGE = "Page";
     static final String CLOSE = "close";
-    static final String BACK = "back";
     static final String SAVE = "save";
     static final String CHANGE = "field";
     static final String RESET = "reset";
@@ -80,7 +80,6 @@ public final class KillDropsAdminPage extends ZigPage<KillDropsAdminEventData> {
     static final String STATUS = "#Status";
     static final String EMPTY = "#Empty";
     static final String PANEL = "#KillDropsPanel";
-    static final String BACK_BUTTON = "#BackButton";
     static final String SAVE_BUTTON = "#SaveButton";
     static final String PREV_BUTTON = "#PrevButton";
     static final String NEXT_BUTTON = "#NextButton";
@@ -108,7 +107,7 @@ public final class KillDropsAdminPage extends ZigPage<KillDropsAdminEventData> {
     }
 
     @Override
-    public void build(@Nonnull Ref<EntityStore> ref, @Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
+    protected void buildPage(@Nonnull Ref<EntityStore> ref, @Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
             @Nonnull Store<EntityStore> store) {
         deps = ProgressionAdminPages.resolvedDeps();
         appendTemplate(cmd);
@@ -117,10 +116,8 @@ public final class KillDropsAdminPage extends ZigPage<KillDropsAdminEventData> {
         leaves.clear();
         typed.clear();
         events.addEventBinding(CustomUIEventBindingType.Activating, ZigFrame.CLOSE, EventData.of(ACTION, CLOSE));
-        events.addEventBinding(CustomUIEventBindingType.Activating, BACK_BUTTON, EventData.of(ACTION, BACK));
         events.addEventBinding(CustomUIEventBindingType.Activating, SAVE_BUTTON, EventData.of(ACTION, SAVE));
         HeroPainter.paint(cmd, new Hero(null, msg("title"), null, msg("subtitle")));
-        ZigRichButton.text(cmd, BACK_BUTTON, msg("back"));
         ZigRichButton.text(cmd, SAVE_BUTTON, msg("save"));
         ZigRichButton.text(cmd, PREV_BUTTON, msg("prev"));
         ZigRichButton.text(cmd, NEXT_BUTTON, msg("next"));
@@ -291,12 +288,6 @@ public final class KillDropsAdminPage extends ZigPage<KillDropsAdminEventData> {
         }
         // Who may act is asked again on every event (a refusal is said and closes the page, answering the client).
         if (!OwnerPageGuard.stillAllowed(store, ref, player, this.playerRef, deps::mayOpenGuarded)) {
-            return true;
-        }
-        if (BACK.equals(action)) {
-            if (!deps.backGuarded(store, ref, player)) {
-                player.getPageManager().setPage(ref, store, Page.None);
-            }
             return true;
         }
         if (TURN.equals(action)) {

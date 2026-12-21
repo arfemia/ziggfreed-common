@@ -107,18 +107,15 @@ public final class UseGateAdminPage extends ToastablePage<UseGateAdminEventData>
     }
 
     @Override
-    public void build(@Nonnull Ref<EntityStore> ref, @Nonnull UICommandBuilder cmd,
+    protected void buildPage(@Nonnull Ref<EntityStore> ref, @Nonnull UICommandBuilder cmd,
                       @Nonnull UIEventBuilder events, @Nonnull Store<EntityStore> store) {
         deps = ProgressionAdminPages.resolvedDeps();
         appendTemplate(cmd);
         events.addEventBinding(CustomUIEventBindingType.Activating, "#CloseButton",
                 EventData.of("Action", "close"));
-        events.addEventBinding(CustomUIEventBindingType.Activating, "#BackButton",
-                EventData.of("Action", "back"));
 
         // The title and subtitle are the band frame's hero: the gold title, the line under the game's rule.
         HeroPainter.paint(cmd, new Hero(null, msg("usegates.title"), null, msg("usegates.subtitle")));
-        ZigRichButton.text(cmd, "#BackButton", msg("page.back"));
         ZigRichButton.text(cmd, "#PrevButton", msg("usegates.prev"));
         ZigRichButton.text(cmd, "#NextButton", msg("usegates.next"));
 
@@ -352,11 +349,6 @@ public final class UseGateAdminPage extends ToastablePage<UseGateAdminEventData>
         }
         int shown = pageOf(data.page);
         switch (action) {
-            case "back" -> {
-                if (!deps.backGuarded(store, ref, player)) {
-                    player.getPageManager().setPage(ref, store, Page.None);
-                }
-            }
             // REOPEN-OK: a page turn shows another page of rows, so it opens fresh on that page, at its top.
             case "page" -> player.getPageManager().openCustomPage(ref, store, new UseGateAdminPage(playerRef, shown));
             case "gate" -> {

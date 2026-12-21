@@ -120,7 +120,7 @@ public final class ObjectiveBookPage extends ToastablePage<ObjectiveBookEventDat
     // ==================== build ====================
 
     @Override
-    public void build(@Nonnull Ref<EntityStore> ref, @Nonnull UICommandBuilder cmd,
+    protected void buildPage(@Nonnull Ref<EntityStore> ref, @Nonnull UICommandBuilder cmd,
                       @Nonnull UIEventBuilder events, @Nonnull Store<EntityStore> store) {
         building = true;
         builtSearch = state.search();

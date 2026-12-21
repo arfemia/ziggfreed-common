@@ -1,5 +1,7 @@
 package com.ziggfreed.common.ui;
 
+import java.util.UUID;
+
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
@@ -79,12 +81,214 @@ import com.ziggfreed.common.util.SafeLog;
  * are keyed by the path under {@code src/main/java/}. The gate fails a count over its entry AND an entry left above
  * its count, so converting a page lowers its entry in the same change (removed at zero), and rebasing a page onto
  * this base removes it from {@code DIRECT_PAGE_BASES}. Never add or raise an entry.
+ *
+ * <p><b>Back.</b> This base also owns the family's one Back ({@link PageBack}): a page writes its screen in
+ * {@link #buildPage}, and {@link #build} (final) then adds the one Back control ({@link PageBackDock}) whenever the page
+ * has a way back, and answers its click. A page reached from another page's click gets one with no code of its own;
+ * a page opened from the world gets none. A page never draws or binds a Back of its own: it asks
+ * {@link #goBack} when finishing should return, {@link #handOver} when its successor should stand in its place, and
+ * overrides {@link #standsForWorld} only if it stands for a character the way a conversation does.
  */
 public abstract class ZigPage<T> extends InteractiveCustomUIPage<T> {
+
+    /** The page whose event is being answered on this thread: a page first built inside it takes Back to it. */
+    private static final ThreadLocal<ZigPage<?>> ANSWERING = new ThreadLocal<>();
+
+    /** What the build in progress on this thread noted about itself ({@link #notePaintedMenu}). */
+    private static final ThreadLocal<BuildNotes> BUILDING = new ThreadLocal<>();
+
+    /** Where this page's Back goes; null shows no Back. */
+    @Nullable private PageBack back;
+
+    /** Set by the first build: a way back is adopted once, when the page is first shown. */
+    private boolean built;
 
     protected ZigPage(@Nonnull PlayerRef playerRef, @Nonnull CustomPageLifetime lifetime,
                       @Nonnull BuilderCodec<T> eventDataCodec) {
         super(playerRef, lifetime, eventDataCodec);
+    }
+
+    /**
+     * Write the page's screen: what a page's {@code build} once was. The base runs it on every build (an open, a
+     * reopen, a {@code rebuild}) and then adds the Back control when this page has a way back. It must not throw.
+     */
+    protected abstract void buildPage(@Nonnull Ref<EntityStore> ref, @Nonnull UICommandBuilder cmd,
+                                      @Nonnull UIEventBuilder events, @Nonnull Store<EntityStore> store);
+
+    /**
+     * The engine's build: the page's own {@link #buildPage}, then the one Back control when the page has a way back.
+     * The first build adopts the way back (see {@link PageBack}).
+     */
+    @Override
+    public final void build(@Nonnull Ref<EntityStore> ref, @Nonnull UICommandBuilder cmd,
+                            @Nonnull UIEventBuilder events, @Nonnull Store<EntityStore> store) {
+        if (!built) {
+            built = true;
+            try {
+                adoptBack();
+            } catch (Throwable t) {
+                // A build must not throw: a way back that cannot be read is none, and the X still closes the page.
+                back = null;
+                SafeLog.warn("[ui] " + getClass().getSimpleName() + " could not take its Back", t);
+            }
+        }
+        BuildNotes outer = BUILDING.get();
+        BuildNotes notes = new BuildNotes();
+        BUILDING.set(notes);
+        try {
+            buildPage(ref, cmd, events, store);
+        } finally {
+            if (outer == null) {
+                BUILDING.remove();
+            } else {
+                BUILDING.set(outer);
+            }
+        }
+        if (back != null && back.fromMenu() && notes.paintedMenu) {
+            // A tab of the shared menu opened a menu page: the rail is its way around, so it shows no Back.
+            back = null;
+        }
+        if (back != null) {
+            try {
+                PageBackDock.paint(cmd, events, getClass());
+            } catch (Throwable t) {
+                SafeLog.warn("[ui] " + getClass().getSimpleName() + " could not paint its Back", t);
+            }
+        }
+    }
+
+    /**
+     * Answer the Back control's click here, before the page's codec reads the event; run every other event with this
+     * page marked as the one answering, so a page its click first builds takes Back to it.
+     */
+    @Override
+    public void handleDataEvent(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store, String rawData) {
+        if (PageBack.isBackEvent(rawData)) {
+            answerBack(ref, store);
+            return;
+        }
+        ZigPage<?> outer = ANSWERING.get();
+        ANSWERING.set(this);
+        try {
+            super.handleDataEvent(ref, store, rawData);
+        } finally {
+            if (outer == null) {
+                ANSWERING.remove();
+            } else {
+                ANSWERING.set(outer);
+            }
+        }
+    }
+
+    /** Where this page's Back goes, or null when it shows none. */
+    @Nullable
+    protected final PageBack back() {
+        return back;
+    }
+
+    /**
+     * Return where this page came from, as its Back would: for a page whose work is done (a pick made, a confirm
+     * answered) and whose opener should come back at the view it was left at. False when it has no way back, so the
+     * caller still answers its event (close, or repaint).
+     */
+    protected final boolean goBack(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store) {
+        PageBack to = back;
+        if (to == null) {
+            return false;
+        }
+        try {
+            return to.go(ref, store);
+        } catch (Throwable t) {
+            SafeLog.warn("[ui] " + getClass().getSimpleName() + " could not go back", t);
+            return false;
+        }
+    }
+
+    /**
+     * Run {@code open}, whose page stands in this page's place: it takes this page's own way back (none when this
+     * page has none) rather than a Back to this page. For a page replaced by its successor, a step that should not be
+     * stepped back into (a pick that opens the page it was picked for).
+     */
+    protected final void handOver(@Nonnull Runnable open) {
+        PageBack.handingOver(back, playerRef == null ? null : playerRef.getUuid(), open);
+    }
+
+    /**
+     * True for a page that stands for a character in the world the way a conversation does: it takes no Back, and a
+     * page its click opens takes none either (an answer that opens a shop opens it from the character). False here.
+     */
+    protected boolean standsForWorld() {
+        return false;
+    }
+
+    /**
+     * The shared menu's note, from inside a build: this page paints the menu's rail, so a Back the menu's own tab
+     * handed it is dropped. A no-op outside a build.
+     */
+    public static void notePaintedMenu() {
+        BuildNotes notes = BUILDING.get();
+        if (notes != null) {
+            notes.paintedMenu = true;
+        }
+    }
+
+    /** {@link PageBack#here}: Back to the page answering a click on this thread, or null. */
+    @Nullable
+    static PageBack answeringBack() {
+        ZigPage<?> from = ANSWERING.get();
+        return from == null || from.standsForWorld() ? null : PageBack.toPage(from);
+    }
+
+    /** Take the way back this page is first built with: a handed-over one, else Back to the page whose click opened it. */
+    private void adoptBack() {
+        if (standsForWorld()) {
+            return;
+        }
+        UUID me = playerRef == null ? null : playerRef.getUuid();
+        PageBack.Handoff handed = PageBack.strongWaiting(me) ? PageBack.take(me) : null;
+        if (handed != null) {
+            back = handed.back;
+        } else {
+            ZigPage<?> from = ANSWERING.get();
+            if (from != null && from != this && !from.standsForWorld() && me != null
+                    && me.equals(from.playerRef.getUuid())) {
+                // Reopened as its own class from its own click (a tab, a filter): it keeps the way back it had.
+                back = from.getClass() == getClass() ? from.back : PageBack.toPage(from);
+                if (back != null && PageBack.openingFromMenu()) {
+                    back = back.markedFromMenu();
+                }
+            } else {
+                PageBack.Handoff weak = PageBack.take(me);
+                back = weak != null ? weak.back : null;
+            }
+        }
+        trimChain();
+    }
+
+    /** Keep at most {@link PageBack#MAX_DEPTH} ways back behind this page, and never one that leads back to it. */
+    private void trimChain() {
+        ZigPage<?> at = this;
+        for (int depth = 1; at != null && at.back != null; depth++) {
+            ZigPage<?> next = at.back.page();
+            if (depth >= PageBack.MAX_DEPTH || next == this) {
+                at.back = null;
+                return;
+            }
+            at = next;
+        }
+    }
+
+    /** Back's click: go back, or close when the way back no longer opens anything, so the click is always answered. */
+    private void answerBack(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store) {
+        if (goBack(ref, store)) {
+            return;
+        }
+        close();
+    }
+
+    /** What one build noted about itself. */
+    private static final class BuildNotes {
+        boolean paintedMenu;
     }
 
     /**

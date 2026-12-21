@@ -56,7 +56,7 @@ $F.@ZigDecoratedFrame {
       }
     }
 
-    // The in-game editors this page opens, a row of their own above the footer, each button shown from Java only
+    // The in-game editors this page opens, a row of their own under the switches, each button shown from Java only
     // while its wizard is registered.
     Group #Editors {
       Anchor: (Height: $ZK.@ZigActionHeight, Top: $ZK.@ZigSpace3);
@@ -88,23 +88,6 @@ $F.@ZigDecoratedFrame {
         Visible: false;
         Style: $ZS.@ZigButtonSecondaryStyle;
         Anchor: (Width: 200, Height: $ZK.@ZigActionHeight);
-        Label #Label {
-          FlexWeight: 1;
-          Text: "";
-          Style: $ZX.@ZigButtonLabelStyle;
-        }
-      }
-    }
-
-    Group #Footer {
-      Anchor: (Height: $ZK.@ZigActionHeight, Top: $ZK.@ZigSpace2);
-      LayoutMode: Left;
-
-      Group { FlexWeight: 1; }
-
-      Button #BackButton {
-        Style: $ZS.@ZigButtonSecondaryStyle;
-        Anchor: (Width: 140, Height: $ZK.@ZigActionHeight);
         Label #Label {
           FlexWeight: 1;
           Text: "";

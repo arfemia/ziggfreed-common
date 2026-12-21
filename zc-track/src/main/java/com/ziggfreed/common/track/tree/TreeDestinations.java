@@ -56,7 +56,7 @@ public final class TreeDestinations {
     }
 
     private static boolean open(@Nonnull Tree destination, @Nonnull DestinationContext ctx) {
-        return TreePages.open(destination.track(), destination.view(), null, ctx.store(), ctx.playerReference(),
+        return TreePages.open(destination.track(), destination.view(), ctx.store(), ctx.playerReference(),
                 ctx.player());
     }
 

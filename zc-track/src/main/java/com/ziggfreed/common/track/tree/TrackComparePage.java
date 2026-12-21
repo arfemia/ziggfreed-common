@@ -30,12 +30,13 @@ import com.ziggfreed.common.util.SafeLog;
 
 /**
  * A track's Compare (mock 6): the build in use beside a saved build, opened from the track page's build tiles or its
- * Compare, and a page of the same undo window ({@link PickPage}): it joins the track page's window and goes back to the
- * tree by a hop. One screen does three jobs: it compares; Use build N swaps to it ({@code PickService.swapLoadout},
- * refused in combat or in a run as ever), asking twice when the warning on the screen says picks in use would be lost
- * (and then swapping anyway, which is what the warning asked); Save to the build in use first writes the picks in use
- * over it; Save the one in use as build N replaces build N, asking twice. A swap or a save as build N goes back to the
- * tree; a save first stays to compare again. Every event is answered once through {@link TreeActions}.
+ * Compare, and a page of the same undo window ({@link PickPage}): it joins the track page's window, and its way back is
+ * the page base's one Back, to the very tree it was opened from (a hop back into the window). One screen does three
+ * jobs: it compares; Use build N swaps to it ({@code PickService.swapLoadout}, refused in combat or in a run as ever),
+ * asking twice when the warning on the screen says picks in use would be lost (and then swapping anyway, which is what
+ * the warning asked); Save to the build in use first writes the picks in use over it; Save the one in use as build N
+ * replaces build N, asking twice. A swap or a save as build N goes back to the tree the same way; a save first stays to
+ * compare again. Every event is answered once through {@link TreeActions}.
  */
 final class TrackComparePage extends PickPage<TreeEventData> {
 
@@ -58,7 +59,6 @@ final class TrackComparePage extends PickPage<TreeEventData> {
     static final String WARN_LINE = "#CompareWarnLine";
     static final String USE = "#UseButton";
     static final String USE_PRICE = "#UsePrice";
-    static final String BACK = "#BackButton";
     static final String SAVE_FIRST = "#SaveFirstButton";
     static final String SAVE_HERE = "#SaveHereButton";
 
@@ -67,7 +67,6 @@ final class TrackComparePage extends PickPage<TreeEventData> {
 
     @Nonnull private final String trackId;
     private final int slot;
-    @Nullable private final TreePages.Back back;
 
     /** The use (when it would lose picks) and the save over build N arm first. Page-instance state. */
     private final ConfirmArm arm = new ConfirmArm();
@@ -78,16 +77,14 @@ final class TrackComparePage extends PickPage<TreeEventData> {
     /** What the last build painted: every click is answered from it. */
     @Nullable private ComparePlan.Builds painted;
 
-    TrackComparePage(@Nonnull PlayerRef playerRef, @Nonnull String trackId, int slot, @Nullable TreePages.Back back,
-            @Nullable PickWindow joining) {
+    TrackComparePage(@Nonnull PlayerRef playerRef, @Nonnull String trackId, int slot, @Nullable PickWindow joining) {
         super(playerRef, CustomPageLifetime.CanDismissOrCloseThroughInteraction, TreeEventData.CODEC, joining);
         this.trackId = trackId;
         this.slot = slot;
-        this.back = back;
     }
 
     @Override
-    public void build(@Nonnull Ref<EntityStore> ref, @Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
+    protected void buildPage(@Nonnull Ref<EntityStore> ref, @Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
             @Nonnull Store<EntityStore> store) {
         try {
             paint(cmd, events);
@@ -106,8 +103,6 @@ final class TrackComparePage extends PickPage<TreeEventData> {
                 EventData.of("Action", TreeActions.SECONDARY));
         events.addEventBinding(CustomUIEventBindingType.Activating, SAVE_HERE,
                 EventData.of("Action", TreeActions.DANGER));
-        events.addEventBinding(CustomUIEventBindingType.Activating, BACK, EventData.of("Action", TreeActions.BACK));
-        ZigRichButton.text(cmd, BACK, TreeText.line("choose.back"));
         HeroPainter.paint(cmd, new Hero(null, TreeText.line("compare.headline"), TreePagePlan.trackName(trackId),
                 null));
 
@@ -264,15 +259,6 @@ final class TrackComparePage extends PickPage<TreeEventData> {
         }
 
         @Override
-        public boolean leave(@Nonnull Player player, @Nonnull String action, @Nullable String tab) {
-            if (!TreeActions.BACK.equals(action)) {
-                return false;
-            }
-            toTree(player);
-            return true;
-        }
-
-        @Override
         public void refresh(@Nonnull Player player) {
             if (toTree) {
                 toTree(player);
@@ -281,9 +267,16 @@ final class TrackComparePage extends PickPage<TreeEventData> {
             reopen(player);
         }
 
-        /** Back to the track's tree: a hop, so the window stays open. */
+        /**
+         * Back to the track's tree: where this page's Back goes, the very tree it was opened from as the player left it,
+         * read again, a hop back into the window it joined. With no way back (a chain cut short), a tree of the window
+         * in this page's place, taking this page's own way back rather than one to it.
+         */
         private void toTree(@Nonnull Player player) {
-            hop(player, ref, store, new TreePage(playerRef, trackId, TreePages.View.TREE, back, window()));
+            if (goBack(ref, store)) {
+                return;
+            }
+            handOver(() -> hop(player, ref, store, new TreePage(playerRef, trackId, TreePages.View.TREE, window())));
         }
 
         /** The page's own repaint, through its base's ({@link PickPage#repaint}): in place where it can, the window kept. */

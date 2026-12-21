@@ -33,12 +33,11 @@ public final class OwnerHelpPaint {
     /** What an event round-trips. */
     public static final String ACTION = "Action";
     public static final String CLOSE = "close";
-    public static final String BACK = "back";
     public static final String OPEN = "open";
 
     static final String TOPICS = "#OwnerHelpTopics";
     static final String STATUS = "#OwnerHelpStatus";
-    static final String BACK_BUTTON = "#OwnerHelpBack";
+    static final String FOOTER = "#OwnerHelpFooter";
     static final String OPEN_BUTTON = "#OwnerHelpOpen";
 
     /** Each part's paragraph id in a topic, by {@link OwnerHelp#PARTS} order, and its heading's beside it. */
@@ -47,21 +46,23 @@ public final class OwnerHelpPaint {
     private OwnerHelpPaint() {
     }
 
-    /** The page's own bindings: the frame's close button, Back and Open (bound even where Open stays hidden). */
+    /**
+     * The page's own bindings: the frame's close button and Open (bound even where Open stays hidden). The way back to
+     * whatever opened the help is the page base's one Back, not bound here.
+     */
     public static void bind(@Nonnull UIEventBuilder events) {
         events.addEventBinding(CustomUIEventBindingType.Activating, ZigFrame.CLOSE, EventData.of(ACTION, CLOSE));
-        events.addEventBinding(CustomUIEventBindingType.Activating, BACK_BUTTON, EventData.of(ACTION, BACK), false);
         events.addEventBinding(CustomUIEventBindingType.Activating, OPEN_BUTTON, EventData.of(ACTION, OPEN), false);
     }
 
     /**
      * Paint the help of a tile titled {@code title} (its line under it, null for none), appended already: one topic
-     * each, in order, and Open shown only when {@code opens} (the tile opens a screen).
+     * each, in order, and Open (the footer's one button) shown only when {@code opens} (the tile opens a screen).
      */
     public static void paint(@Nonnull UICommandBuilder cmd, @Nonnull Message title, @Nullable Message line,
             @Nonnull List<OwnerHelp> topics, boolean opens) {
         HeroPainter.paint(cmd, new Hero(null, title, line, null));
-        cmd.set(OPEN_BUTTON + ".Visible", opens);
+        showOpen(cmd, opens);
         for (int t = 0; t < topics.size(); t++) {
             OwnerHelp topic = topics.get(t);
             cmd.append(TOPICS, TOPIC_TEMPLATE);
@@ -79,7 +80,13 @@ public final class OwnerHelpPaint {
     /** The help for a player who may not see it, or a tile gone from the menu: the hero saying so, Open hidden. */
     public static void refused(@Nonnull UICommandBuilder cmd, @Nonnull Message why) {
         HeroPainter.paint(cmd, new Hero(null, OwnerText.line("menu.title"), why, null));
-        cmd.set(OPEN_BUTTON + ".Visible", false);
+        showOpen(cmd, false);
+    }
+
+    /** Open shown or hidden, and the footer with it, since Open is all it holds. */
+    private static void showOpen(@Nonnull UICommandBuilder cmd, boolean shown) {
+        cmd.set(OPEN_BUTTON + ".Visible", shown);
+        cmd.set(FOOTER + ".Visible", shown);
     }
 
     /** Show {@code status} on the status line (red for an error), or hide it for null. */

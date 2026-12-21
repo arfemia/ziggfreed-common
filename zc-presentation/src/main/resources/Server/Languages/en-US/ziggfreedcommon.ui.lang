@@ -4,6 +4,10 @@
 search.button = Search
 search.clear = Clear
 
+# The one Back button (Pages/ZigBack.ui) every page shows above its top left corner when it was opened from another
+# page: it returns to that page.
+page.back = Back
+
 # The shared progress-bar panel (Common/UI/Custom/Hud/ZigHudBars.ui): the gain beside a bar. A
 # bare signed number, grouped by the player's own client, so the value reads the same everywhere.
 hud.bar.gain = +{0, number}
@@ -277,7 +281,7 @@ owner.tile.placements.line = Who stands where in this world, and stand someone n
 owner.tile.hud.title = HUD Layout
 owner.tile.hud.line = Where each bar and panel sits for every player.
 owner.form.save = Save
-owner.form.back = Back
+owner.form.back = Back to the list
 owner.form.reset = Reset
 owner.form.state.set = Set here
 owner.form.state.default = Default

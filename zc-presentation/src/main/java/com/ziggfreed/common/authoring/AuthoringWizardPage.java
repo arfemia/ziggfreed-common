@@ -49,7 +49,8 @@ import com.ziggfreed.common.util.SafeLog;
  * {@code ziggfreedcommon.authoring.lang}'s {@code wizard.*}, the wizard's own are its keys.
  *
  * <p>Every value lives in the {@link WizardSession}, so Back and Next keep what was typed, and a pick from the world
- * (which closes this page) opens a new page on the same session. Save first asks the saving player for the wizard's
+ * (which closes this page) opens a new page on the same session, handed this page's way back (the page base's one Back,
+ * {@code ui/ZigPage}; the step Back here is the wizard's own). Save first asks the saving player for the wizard's
  * author node ({@code ziggfreedcommon.author.<wizard id>}, no creative mode needed), whatever surface opened the page,
  * then runs the wizard's {@link AuthoringWizard#save} through {@link ServerContent} and, once every result has
  * landed, shows the slowest one's
@@ -97,7 +98,7 @@ public final class AuthoringWizardPage extends ToastablePage<AuthoringWizardEven
     // ---------------------------------------------------------------- build
 
     @Override
-    public void build(@Nonnull Ref<EntityStore> ref, @Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
+    protected void buildPage(@Nonnull Ref<EntityStore> ref, @Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
             @Nonnull Store<EntityStore> store) {
         cmd.append(TEMPLATE);
         events.addEventBinding(CustomUIEventBindingType.Activating, "#CloseButton",
@@ -340,7 +341,10 @@ public final class AuthoringWizardPage extends ToastablePage<AuthoringWizardEven
             return WizardActions.Exit.PARTIAL;
         }
 
-        /** Park the session for a pick from the world, tell the player what to do, and close the page. */
+        /**
+         * Park the session for a pick from the world, with this page's way back for the page the pick reopens, tell the
+         * player what to do, and close the page.
+         */
         @Nonnull
         @Override
         public WizardActions.Exit pick(@Nullable String field) {
@@ -353,7 +357,8 @@ public final class AuthoringWizardPage extends ToastablePage<AuthoringWizardEven
             if (picking == null) {
                 return WizardActions.Exit.ANSWER;
             }
-            PendingPicks.await(playerRef.getUuid(), session, picking.id());
+            // The page's own way back (the base's), not this host's step Back.
+            PendingPicks.await(playerRef.getUuid(), session, picking.id(), AuthoringWizardPage.this.back());
             Notify.def(playerRef, AuthoringText.line("pick.start", picking.label()));
             return WizardActions.Exit.CLOSE;
         }

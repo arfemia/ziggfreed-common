@@ -29,9 +29,10 @@ import com.ziggfreed.common.ui.ZigPage;
  *
  * <p>Contract for subclasses:
  * <ol>
- *   <li>Call {@link #renderToastInto(UICommandBuilder)} as the LAST line of {@code build(...)};
- *       it appends the shared {@code Pages/ZigToast.ui} fragment as the last root sibling and
- *       paints the current toast (or idle) on every render. No per-page markup.</li>
+ *   <li>Call {@link #renderToastInto(UICommandBuilder)} as the LAST line of {@code buildPage(...)};
+ *       it appends the shared {@code Pages/ZigToast.ui} fragment as the last root sibling the page
+ *       writes (only the base's Back control follows it) and paints the current toast (or idle) on
+ *       every render. No per-page markup.</li>
  *   <li>Call {@link #showToast(ToastKind, Message)} (or {@link #showToast(ToastSpec)}) in place
  *       of an off-page {@code Notify} when the feedback should float over the still-open page.
  *       The toast shows by itself, so the handler answers its event as it would without one:
