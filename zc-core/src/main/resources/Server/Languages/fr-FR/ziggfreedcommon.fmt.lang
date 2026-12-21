@@ -1,2 +1,5 @@
 cat = {0}{1}
 num = {0, number}
+amount = {0, number} {1}
+list.and = {0} et {1}
+list.or = {0} ou {1}

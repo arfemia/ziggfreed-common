@@ -212,16 +212,32 @@ public final class PickService {
         }
     }
 
-    /** What a write did, what it was about, and how many picks a respec cleared or a swap or re-spend put back. */
+    /**
+     * What a write did, what it was about, and how many picks a respec cleared or a swap or re-spend put back; for
+     * {@link Status#CANNOT_PAY}, what the player still lacks of the price ({@code unpaid}, null when it could not be
+     * weighed), which is what the refusal says ({@code TrackText.refusal(Result)}).
+     */
     public record Result(@Nonnull Status status, @Nullable String trackId, @Nullable String pickId,
-                         @Nullable String slot, @Nonnull List<String> options, int count) {
+                         @Nullable String slot, @Nonnull List<String> options, int count, @Nullable Cost unpaid) {
 
         public Result {
             options = List.copyOf(options);
         }
 
+        /** A write that answers no price. */
+        public Result(@Nonnull Status status, @Nullable String trackId, @Nullable String pickId,
+                @Nullable String slot, @Nonnull List<String> options, int count) {
+            this(status, trackId, pickId, slot, options, count, null);
+        }
+
         static Result of(@Nonnull Status status) {
             return new Result(status, null, null, null, List.of(), 0);
+        }
+
+        /** {@link Status#CANNOT_PAY}: {@code price} could not be charged to the player at {@code ref}. */
+        @Nonnull
+        static Result cannotPay(@Nonnull Ref<EntityStore> ref, @Nonnull Cost price) {
+            return new Result(Status.CANNOT_PAY, null, null, null, List.of(), 0, PickPayments.unpaid(ref, price));
         }
 
         public boolean done() {
@@ -927,10 +943,10 @@ public final class PickService {
             return Result.of(status);
         }
         PickState state = climb.record().picks();
-        PickPayments.Paid paid = PickPayments.charge(climb.ref(), priceOf(pick, state.takesOf(pick.id())),
-                "the pick " + pick.id());
+        Cost price = priceOf(pick, state.takesOf(pick.id()));
+        PickPayments.Paid paid = PickPayments.charge(climb.ref(), price, "the pick " + pick.id());
         if (paid == null) {
-            return Result.of(Status.CANNOT_PAY);
+            return Result.cannotPay(climb.ref(), price);
         }
         PickState next = state.withTakes(pick.id(), 1).withoutRememberedTake(pick.id());
         // A rank a prestige put aside, bought again, leaves what is remembered; its undo puts it back at the head.
@@ -1127,10 +1143,10 @@ public final class PickService {
         if (respecced(def, state).size() == state.size()) {
             return Result.of(Status.NOTHING);
         }
-        PickPayments.Paid paid = PickPayments.charge(ref,
-                PickPayments.respecPrice(def, climb.record()), "the respec of " + def.id());
+        Cost price = PickPayments.respecPrice(def, climb.record());
+        PickPayments.Paid paid = PickPayments.charge(ref, price, "the respec of " + def.id());
         if (paid == null) {
-            return Result.of(Status.CANNOT_PAY);
+            return Result.cannotPay(ref, price);
         }
         Result result;
         try {
@@ -1256,7 +1272,7 @@ public final class PickService {
         String source = "the respec " + respec.getId();
         PickPayments.Paid fee = admin ? PickPayments.Paid.FREE : PickPayments.charge(ref, feeOf(respec), source);
         if (fee == null) {
-            return Result.of(Status.CANNOT_PAY);
+            return Result.cannotPay(ref, feeOf(respec));
         }
         List<Climb> written = new ArrayList<>();
         for (Map.Entry<String, PickState> next : plan.after().entrySet()) {
@@ -1312,7 +1328,7 @@ public final class PickService {
                 "taking back what the respec " + respec.respecId() + " gave");
         if (back == null) {
             PickUndo.putBack(player, entry);
-            return Result.of(Status.CANNOT_PAY);
+            return Result.cannotPay(ref, respec.given());
         }
         List<Climb> written = new ArrayList<>();
         for (Map.Entry<String, Climb> one : climbs.entrySet()) {
@@ -1509,10 +1525,11 @@ public final class PickService {
             return Result.of(Status.UNSAVED);
         }
         // A swap to the build in use only puts it back as it was saved: nothing is gained by paying, so it is free.
-        PickPayments.Paid paid = active == slot ? PickPayments.Paid.FREE
-                : PickPayments.charge(ref, def.swapCost(), "a build swap on " + def.id());
+        String swapSource = "a build swap on " + def.id();
+        Cost swap = active == slot ? Cost.FREE : CommerceFold.cost(def.swapCost(), swapSource);
+        PickPayments.Paid paid = PickPayments.charge(ref, swap, swapSource);
         if (paid == null) {
-            return Result.of(Status.CANNOT_PAY);
+            return Result.cannotPay(ref, swap);
         }
         PickState base = state;
         if (linked && active != slot) {
@@ -2128,6 +2145,17 @@ public final class PickService {
         }
         Ref<EntityStore> ref = PlayerAccess.liveRef(player);
         return ref == null || PickPayments.canPay(ref, price) ? Status.DONE : Status.CANNOT_PAY;
+    }
+
+    /**
+     * What {@code player} still lacks of the price of the take of {@code pickId} after {@code taken} owned
+     * ({@link #price(String, int)}), read without charging: what a page says beside {@link Status#CANNOT_PAY} before a
+     * press, as the press's own {@link Result#unpaid} says it after. Free when they can pay it, it is free, or they are
+     * not live here.
+     */
+    @Nonnull
+    public static Cost unpaid(@Nonnull UUID player, @Nullable String pickId, int taken) {
+        return PickPayments.unpaid(player, price(pickId, taken));
     }
 
     /**

@@ -12,11 +12,10 @@
 
 action.confirm = Confirm
 
-# How an amount reads beside a wallet's name: composition only, no words. The amount binds as a
-# typed number, so each player's own client decides the digit grouping. The price form carries no
-# sign; the reward form carries the plus a gain line reads with. Reorder the blanks here if your
-# language reads name-first.
-price.amount_and_name = {0, number} {1}
+# How a gain reads beside a wallet's name on a reward row: composition only, no words, the amount a
+# typed number so each player's own client decides the digit grouping, with the plus a gain line reads
+# with. A price's amount carries no sign and is the library's one count-beside-a-name key
+# (ziggfreedcommon.fmt.amount). Reorder the blanks here if your language reads name-first.
 reward.amount_and_name = +{0, number} {1}
 
 # ==================== the storefront ====================
@@ -108,17 +107,14 @@ wallet.toast.new.row = {0}: {1}
 
 # ==================== why something refused ====================
 #
-# Short of a wallet: {0} is how much is missing, read through the wallet's own amount line ("3 Gold
-# Coins"), so the count and its noun come from one line. Short of an item: {0} the item's name, {1} how
-# many more.
+# A price the player cannot cover says what is still missing in ziggfreedcommon.need.lang's one line
+# ("You still need 40 Bounty Tokens."); cannot_pay is only for a price that can no longer be weighed.
 
 refuse.locked = You cannot do that yet.
 refuse.disabled = That is not available.
 refuse.unknown_offer = That is no longer for sale.
 refuse.limit_daily = You have bought as many of those as you can today.
 refuse.limit_total = You have bought as many of those as you ever can.
-refuse.short_currency = You are {0} short.
-refuse.short_item = {0}: you need {1, number} more.
 refuse.no_room = Your inventory is full.
 refuse.cannot_pay = You cannot afford that.
 refuse.refunded = Nothing could be delivered, so you were paid back.
@@ -129,7 +125,6 @@ refuse.quest_refused = That cannot be taken right now.
 refuse.no_reroll = This one cannot be rerolled.
 refuse.reroll_cap = You have used every reroll for this rotation.
 refuse.reroll_no_alternative = There is nothing different to swap in.
-refuse.reroll_cannot_pay = You cannot afford a reroll.
 
 # A board slot behind a requirement, where a page lists what the requirement opens (a reputation's
 # ranks): {0} the band the slot posts.

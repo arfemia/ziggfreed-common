@@ -3,7 +3,9 @@ package com.ziggfreed.common.track.command;
 import java.awt.Color;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 
+import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.command.system.CommandContext;
 import com.ziggfreed.common.i18n.Msg;
 import com.ziggfreed.common.track.TrackText;
@@ -44,5 +46,15 @@ final class TrackCommandMessages {
     /** Something was refused, and why. */
     static void refused(@Nonnull CommandContext ctx, @Nonnull String key, @Nonnull Object... args) {
         ctx.sendMessage(Msg.key(PREFIX + key, args).color(BAD));
+    }
+
+    /**
+     * Something was refused: the key's own sentence, then {@code because} as a sentence of its own after it (the
+     * engine's reason, "Mira still needs 40 Life Essence."). With no reason to add the key's sentence stands alone.
+     */
+    static void refusedBecause(@Nonnull CommandContext ctx, @Nonnull String key, @Nullable Message because,
+            @Nonnull Object... args) {
+        Message line = Msg.key(PREFIX + key, args);
+        ctx.sendMessage((because == null ? line : Msg.cat(line, Msg.raw(" "), because)).color(BAD));
     }
 }

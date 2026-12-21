@@ -18,8 +18,9 @@ $ZS = "../Common/ZigStyles.ui";
 //   #Body      #Tag ("You are here", gold small capitals), #Title (two lines at most), #Meta, and #Pays, up to four
 //              small pay slots (Pages/ZigPaySlotSmall.ui) appended in a row
 //   #Action    the row's one action, the kit's Collect button holding #Label, hidden unless the row has one
-// No tooltip on anything but #Action, so nothing in the row takes another's click. #Meta wraps onto two lines, so a
-// road's host is at least 400 wide (a two-line label crashes the client once its width falls under one ellipsis,
+// No tooltip on anything but #Action, so nothing in the row takes another's click. #Meta wraps onto as many lines as
+// it needs and the row grows with it, so a rank's whole line shows (what it opens, where). #Title wraps onto two lines,
+// so a road's host is at least 400 wide (a two-line label crashes the client once its width falls under one ellipsis,
 // M560): with the marker column, the number and the action that leaves its words over 170.
 
 Group #ZigRoadRow {
@@ -137,7 +138,7 @@ Group #ZigRoadRow {
       Label #Meta {
         FlexWeight: 1;
         Text: "";
-        Style: (...$ZX.@ZigCaptionStyle, VerticalAlignment: Start, Wrap: true, WrapMaxLines: 2);
+        Style: (...$ZX.@ZigCaptionStyle, VerticalAlignment: Start, Wrap: true);
       }
     }
 

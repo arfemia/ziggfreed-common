@@ -106,14 +106,15 @@ public final class DungeonEntry {
         /** The copy could not be opened, or the engine refused the teleport. */
         FAILED,
         /**
-         * The player would open an area for their party and holds too few of an item the dungeon's
-         * {@code EntryCost} asks for ({@link Outcome#unpaid()} names it); nothing was reserved or spent.
+         * The player would open an area for their party and holds too few of what the dungeon's
+         * {@code EntryCost} asks for ({@link Outcome#unpaid()} names each item and how many more); nothing was
+         * reserved or spent.
          */
         CANNOT_PAY,
         /**
          * The player would open an area for their party and the dungeon's {@code EntryCost.Confirm} is on: its
          * confirm screen is open ({@link DungeonEntryPrompt}), nothing is reserved or spent, and the screen's button
-         * enters ({@link Outcome#unpaid()} names the item they hold too few of, if any). Not a refusal: nothing to
+         * enters ({@link Outcome#unpaid()} names what they hold too few of, if anything). Not a refusal: nothing to
          * tell the player.
          */
         PROMPTED,
@@ -129,15 +130,20 @@ public final class DungeonEntry {
      * An attempt's answer: what came of it, the dungeon and its prefab id when known (for
      * {@link Result#MISSING_LAYOUT}, the layout plan's id; for {@link Result#TIER_LOCKED}, the dungeon the party must
      * clear next), the area reserved when sent,
-     * and for {@link Result#CANNOT_PAY} the item the player holds too few of, with the count the dungeon asks for.
+     * and for {@link Result#CANNOT_PAY} what the player still lacks: each item they hold too few of, with how many
+     * more ({@link DungeonEntryCost#unpaid}); empty for every other answer.
      */
     public record Outcome(@Nonnull Result result, @Nullable DungeonAsset dungeon, @Nullable String prefab,
-            @Nullable CopyKey area, @Nullable DungeonEntryCost.Item unpaid) {
+            @Nullable CopyKey area, @Nonnull List<DungeonEntryCost.Item> unpaid) {
+
+        public Outcome {
+            unpaid = unpaid == null ? List.of() : List.copyOf(unpaid);
+        }
 
         /** An answer that names no unpaid item. */
         public Outcome(@Nonnull Result result, @Nullable DungeonAsset dungeon, @Nullable String prefab,
                 @Nullable CopyKey area) {
-            this(result, dungeon, prefab, area, null);
+            this(result, dungeon, prefab, area, List.of());
         }
     }
 
@@ -270,12 +276,12 @@ public final class DungeonEntry {
         List<String> keys = cost.isEmpty() ? List.of() : dungeon.entryCostKeys();
         if (!cost.isEmpty() && !CopyRouter.shared().holdsOpenArea(partyKey, id, PROBE)) {
             String key = DungeonEntryCost.heldKey(store, ref, keys);
-            DungeonEntryCost.Item unpaid = key != null ? null : DungeonEntryCost.lacking(store, ref, cost);
+            List<DungeonEntryCost.Item> unpaid = key != null ? List.of() : DungeonEntryCost.unpaid(store, ref, cost);
             if (confirmScreen && dungeon.entryCostConfirm()) {
                 DungeonEntryPrompt.open(ref, store, player, from, dungeon, id, cost, key);
                 return new Outcome(Result.PROMPTED, dungeon, prefabId, null, unpaid);
             }
-            if (unpaid != null) {
+            if (!unpaid.isEmpty()) {
                 return new Outcome(Result.CANNOT_PAY, dungeon, prefabId, null, unpaid);
             }
         }
@@ -303,8 +309,8 @@ public final class DungeonEntry {
         String key = opens ? DungeonEntryCost.heldKey(store, ref, keys) : null;
         boolean pays = opens && key == null;
         if (pays) {
-            DungeonEntryCost.Item unpaid = DungeonEntryCost.lacking(store, ref, cost);
-            if (unpaid != null) {
+            List<DungeonEntryCost.Item> unpaid = DungeonEntryCost.unpaid(store, ref, cost);
+            if (!unpaid.isEmpty()) {
                 ready.completeExceptionally(new IllegalStateException(uuid + " cannot pay the entry cost of "
                         + dungeon.getId()));
                 return new Outcome(Result.CANNOT_PAY, dungeon, prefabId, null, unpaid);
@@ -359,8 +365,8 @@ public final class DungeonEntry {
         if (pays && !DungeonEntryCost.spend(store, ref, cost)) {
             ready.completeExceptionally(new IllegalStateException(uuid + " cannot pay the entry cost of "
                     + dungeon.getId()));
-            DungeonEntryCost.Item unpaid = DungeonEntryCost.lacking(store, ref, cost);
-            return new Outcome(Result.CANNOT_PAY, dungeon, prefabId, null, unpaid != null ? unpaid : cost.get(0));
+            List<DungeonEntryCost.Item> unpaid = DungeonEntryCost.unpaid(store, ref, cost);
+            return new Outcome(Result.CANNOT_PAY, dungeon, prefabId, null, unpaid.isEmpty() ? cost : unpaid);
         }
         try {
             // A generated run's arrival is known only once it is laid out: the engine asks the copy's spawn provider

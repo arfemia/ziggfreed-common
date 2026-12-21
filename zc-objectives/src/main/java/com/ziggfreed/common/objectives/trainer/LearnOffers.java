@@ -2,6 +2,7 @@ package com.ziggfreed.common.objectives.trainer;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -56,14 +57,18 @@ final class LearnOffers {
         }
         List<TrainerEntry> entries = new ArrayList<>(picks.size());
         for (TrainerPick pick : picks) {
-            entries.add(entry(pick));
+            entries.add(entry(at.playerId(), pick));
         }
         return new TrainerOffers(TrainerText.line("part.learn"), entries);
     }
 
-    /** One pick's row and card, filed on its track's tile as one of its steps. */
+    /**
+     * One pick's row and card, filed on its track's tile as one of its steps. A price {@code player} cannot pay yet
+     * ticks each part met or short and its hint says what is still missing ({@code PickService.unpaid}), as the
+     * track's tree page says it.
+     */
     @Nonnull
-    private static TrainerEntry entry(@Nonnull TrainerPick pick) {
+    private static TrainerEntry entry(@Nonnull UUID player, @Nonnull TrainerPick pick) {
         TrackPicks.PickDef def = TrackPicks.pick(pick.pickId());
         TrackPickAsset asset = def == null ? null : def.asset();
         Message name = TrackText.pickName(pick.pickId());
@@ -73,7 +78,10 @@ final class LearnOffers {
         Tone tone = tone(step);
         Message word = word(pick, step);
         Cost price = PickService.price(pick.pickId(), pick.taken());
-        List<DetailLine> priceLines = CommerceChips.priceLines(price);
+        // What is still missing only while the price is what holds it back, so a plain price is listed unticked.
+        Cost unpaid = pick.status() == Status.CANNOT_PAY
+                ? PickService.unpaid(player, pick.pickId(), pick.taken()) : null;
+        List<DetailLine> priceLines = CommerceChips.priceLines(price, unpaid, null);
         // A lesson open from the first level says only its track: "level 1" tells the player nothing. The row carries
         // no value: the card's own blocks say what it takes.
         Message meta = pick.opensAt() > 1 ? TrainerText.line("learn.meta", track, pick.opensAt()) : track;
@@ -97,7 +105,7 @@ final class LearnOffers {
             actions.add(new DetailAction(ActionSlot.PRIMARY, repeats(pick)
                     ? TrainerText.line("learn.action.rank", pick.taken() + 1) : TrainerText.line("learn.action"),
                     ActionLook.NORMAL, "learn", null, learnable, null));
-            hint = learnable ? null : TrackText.refusal(pick.status(), pick.opensAt(), track);
+            hint = learnable ? null : TrackText.refusal(pick.status(), pick.opensAt(), track, unpaid);
         }
         DetailView page = new DetailView(picture, name, meta, null, List.of(Pill.of(word, tone)), null, null, null,
                 flavor(asset), blocks, actions, hint);
@@ -171,7 +179,7 @@ final class LearnOffers {
         TrackPicks.PickDef def = TrackPicks.pick(pickId);
         int opensAt = def == null ? 1 : def.asset().opensAt();
         return TrainerResult.toast(ToastKind.WARNING,
-                TrackText.refusal(result.status(), opensAt, trackName(trackId)));
+                TrackText.refusal(result, opensAt, trackName(trackId)));
     }
 
     /**

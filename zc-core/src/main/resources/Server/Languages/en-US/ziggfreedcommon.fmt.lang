@@ -1,6 +1,19 @@
+# The library's own composition keys: how the parts of one line are put together. The file name is the key PREFIX:
+# an entry here resolves as ziggfreedcommon.fmt.<key>. cat and num are glue with no words, the same in every language.
 cat = {0}{1}
 num = {0, number}
 # A number with a fraction: {0} its whole part, grouped by the client, then this language's decimal mark, then {1}
 # its fraction digits. A language that writes 2,5 puts a comma where the dot is.
 decimal = {0, number}.{1}
 decimal.negative = -{0, number}.{1}
+
+# A count beside what it counts ("40 Bounty Tokens", "3 Iron Ore", "12 Stamina"): {0} the count, {1} the name. A
+# price's part, a part of a price still missing and a cost a cast lacks all read through it. Reorder the blanks if
+# your language reads name-first.
+amount = {0, number} {1}
+
+# A list read as one phrase, two parts at a time: the last two joined by "and" when every part counts ("A, B and C")
+# or by "or" when any one would do ("A, B or C"), and comma joining the parts before them.
+list.and = {0} and {1}
+list.or = {0} or {1}
+list.comma = {0}, {1}

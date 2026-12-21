@@ -14,6 +14,7 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.commerce.page.CommerceChips;
+import com.ziggfreed.common.cost.Cost;
 import com.ziggfreed.common.factor.FactorContext;
 import com.ziggfreed.common.grant.Grant;
 import com.ziggfreed.common.i18n.Msg;
@@ -209,6 +210,15 @@ record TrackPageRead(@Nonnull TrackDef def, @Nullable TrackTree.View tree, int l
         @Nonnull
         List<DetailLine> priceLines(@Nonnull String pickId, int taken);
 
+        /**
+         * {@link #priceLines(String, int)} with each part ticked met or short against {@code unpaid}, what the player
+         * still lacks of it (a node's {@code unpaid}); unticked for null.
+         */
+        @Nonnull
+        default List<DetailLine> priceLines(@Nonnull String pickId, int taken, @Nullable Cost unpaid) {
+            return priceLines(pickId, taken);
+        }
+
         /** Is its next take free of any price beside its points? */
         boolean free(@Nonnull String pickId, int taken);
 
@@ -300,6 +310,12 @@ record TrackPageRead(@Nonnull TrackDef def, @Nullable TrackTree.View tree, int l
         @Override
         public List<DetailLine> priceLines(@Nonnull String pickId, int taken) {
             return CommerceChips.priceLines(PickService.price(pickId, taken));
+        }
+
+        @Nonnull
+        @Override
+        public List<DetailLine> priceLines(@Nonnull String pickId, int taken, @Nullable Cost unpaid) {
+            return CommerceChips.priceLines(PickService.price(pickId, taken), unpaid, null);
         }
 
         @Override

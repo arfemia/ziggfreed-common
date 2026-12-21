@@ -83,7 +83,6 @@ entry.inside = Már egy kazamatában vagy. Előbb lépj ki.
 entry.copy_gone = {0} éppen bezárt, mire odaértél. Próbáld újra.
 entry.unavailable = {0} most nem léphető be.
 entry.unavailable.unnamed = Ez a kazamata most nem léphető be.
-entry.cost = {1} x{2, number} kell ahhoz, hogy belépj ide: {0}.
 entry.tier_locked = {0} még nem nyílt meg a csapatod előtt. Mindenkinek, aki veled van, előbb teljesítenie kell: {1}.
 entry.refund.title = A belépési költséged: {0}
 

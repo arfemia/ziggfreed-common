@@ -43,7 +43,7 @@ import com.ziggfreed.common.i18n.Msg;
  * {@code currency.<id>.amount}, whose value writes the number and the plural around one typed
  * {@code {0}} ("{0, number} {0, plural, one {Hallow Sweet} other {Hallow Sweets}}"), since only a line written
  * per wallet can put a name in its plural in every language. Without one, the amount sits beside the
- * wallet's name ({@code ziggfreedcommon.commerce.price.amount_and_name}).
+ * wallet's name ({@code ziggfreedcommon.fmt.amount}, the library's one count-beside-a-name key).
  *
  * <p>What a wallet is FOR is its file's own {@code Text.FlavorKey} ({@link #descriptionOf}), and only
  * that: no convention key is probed. Hovering a wallet anywhere reads {@link #tooltipOf}, its name and,

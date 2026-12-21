@@ -81,7 +81,7 @@ public final class ZigFusionInteraction extends SimpleInstantInteraction {
             }
             Fusions.Result result = Fusions.castSlot(user.getStore(), user, slot == null ? 1 : slot);
             if (!result.done()) {
-                player.sendMessage(FusionText.refusal(result.status()));
+                player.sendMessage(FusionText.refusal(result));
             }
             return result.done();
         });

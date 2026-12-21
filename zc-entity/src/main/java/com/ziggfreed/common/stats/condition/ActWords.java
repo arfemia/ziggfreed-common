@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.BinaryOperator;
 import java.util.function.Function;
 
 import javax.annotation.Nonnull;
@@ -13,6 +14,7 @@ import javax.annotation.Nullable;
 import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.modules.entity.condition.Condition;
 import com.ziggfreed.common.i18n.LangCatalog;
+import com.ziggfreed.common.i18n.ListText;
 import com.ziggfreed.common.i18n.Msg;
 
 /**
@@ -69,13 +71,13 @@ public final class ActWords {
     /** {@code parts} as one "a or b or c"; an empty line for none. */
     @Nonnull
     public static Message either(@Nonnull List<Message> parts) {
-        return chained(parts, "or");
+        return chained(parts, ListText::or);
     }
 
     /** {@code parts} as one "a and b and c"; an empty line for none. */
     @Nonnull
     public static Message both(@Nonnull List<Message> parts) {
-        return chained(parts, "and");
+        return chained(parts, ListText::and);
     }
 
     /** What the targets {@code conditions} ask for read as: each condition's words, all of them ("a and b"). */
@@ -135,14 +137,15 @@ public final class ActWords {
         return LangCatalog.has(fullKey) ? Msg.key(fullKey) : Msg.raw(fallback);
     }
 
+    /** {@code parts} each joined to the next by {@code glue}, the library's own "and" or "or" ({@link ListText}). */
     @Nonnull
-    private static Message chained(@Nonnull List<Message> parts, @Nonnull String glue) {
+    private static Message chained(@Nonnull List<Message> parts, @Nonnull BinaryOperator<Message> glue) {
         if (parts.isEmpty()) {
             return Msg.raw("");
         }
         Message out = parts.get(0);
         for (int i = 1; i < parts.size(); i++) {
-            out = line(glue, out, parts.get(i));
+            out = glue.apply(out, parts.get(i));
         }
         return out;
     }

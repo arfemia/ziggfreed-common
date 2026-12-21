@@ -73,6 +73,13 @@ public final class Msg {
     /** Past this a double holds no fraction worth showing and no long holds it: it binds as the engine's double. */
     private static final double WHOLE_LIMIT = 1e15;
 
+    /**
+     * The count-beside-a-name key ({@code "{0, number} {1}"}) backing {@link #amount}, translated in every locale
+     * this jar carries (a language that reads name-first reorders its blanks). Same full-registered-id rule as
+     * {@link #CAT_KEY}.
+     */
+    private static final String AMOUNT_KEY = "ziggfreedcommon.fmt.amount";
+
     private Msg() {
     }
 
@@ -116,6 +123,17 @@ public final class Msg {
     @Nonnull
     public static Message num(long value) {
         return key(NUM_KEY, value);
+    }
+
+    /**
+     * A count beside what it counts ("40 Bounty Tokens", "3 Iron Ore", "12 Stamina"): {@code count} a typed numeric
+     * param, so the player's own client groups its digits, and {@code name} a nested {@link Message}. The library's
+     * one reading of an amount and its name: a price's part, a part of a price still missing ({@link NeedText}) and a
+     * cost a cast lacks all read through it, so a translator writes the order once.
+     */
+    @Nonnull
+    public static Message amount(long count, @Nonnull Message name) {
+        return key(AMOUNT_KEY, count, name);
     }
 
     /**

@@ -20,9 +20,17 @@ $ZW = "../Common/ZigKit.ui";
 // head (#RepHead: its picture, its name under the gold mask, its rank in the standing's colour, its bar and the
 // words over it) and, under it, #RepBody: #Road, where the kit's RoadPainter lays the ranks top rank first (a
 // road with no number column) and what it pays past the top, and #RepSide, the column beside it: the description,
-// how to earn it and the numbers behind the standing, as the kit's detail lines. #ReputationEmpty takes #Page's
-// place when the player has met nobody. Picking a row and the Collect press repaint in place (the list into
-// #ReputationList, the reading page beside it), so the list keeps its scroll.
+// how to earn it (the kit's sentence bullets, Pages/ZigDetailBullet.ui, each wrapping onto as many lines as it needs)
+// and the numbers behind the standing (the kit's detail lines). #ReputationEmpty takes #Page's place when the player has
+// met nobody. Picking a row and the Collect press repaint in place (the list into #ReputationList, the reading page
+// beside it), so the list keeps its scroll.
+//
+// The widths, in the menu body's 1274 (MenuFrame.BODY_WIDTH, the one width the menu gives every tab): #LeftPanel 424,
+// #ListGutter 12, #RightPanel the other 838. Inside it #Page's 16 each side leaves 806: #RepSide 330 after its 12, and
+// #Road the other 464. So a road row is 456 inside the road's 8 of scrollbar room (the road's floor is 400, M560), its
+// words 380 past its edge, marker column and padding (262 beside the Collect button), and a rank's line wraps onto as
+// many lines as it needs. The side's words are 322 inside its own 8: a bullet's sentence 286 past its diamond, a
+// count line's 218 beside its 104 of count.
 //
 // Shipped once in ziggfreed-common; neutral Zig* ids. Smoke-test in-game.
 
@@ -127,7 +135,7 @@ $F.@ZigMenuFrame {
           }
 
           Group #RepSide {
-            Anchor: (Width: 280, Left: $ZK.@ZigSpace3);
+            Anchor: (Width: 330, Left: $ZK.@ZigSpace3);
             LayoutMode: TopScrolling;
             ScrollbarStyle: $C.@DefaultScrollbarStyle;
             Padding: (Right: 8);

@@ -1,6 +1,5 @@
 action.confirm = Подтвердить
 
-price.amount_and_name = {0, number} {1}
 reward.amount_and_name = +{0, number} {1}
 
 shop.title = Лавка
@@ -72,8 +71,6 @@ refuse.disabled = Это недоступно.
 refuse.unknown_offer = Это больше не продаётся.
 refuse.limit_daily = Сегодня вы купили столько, сколько можно.
 refuse.limit_total = Вы купили столько, сколько вообще можно.
-refuse.short_currency = Вам не хватает: {0}.
-refuse.short_item = {0}: нужно ещё {1, number}.
 refuse.no_room = В инвентаре нет места.
 refuse.cannot_pay = Вам это не по карману.
 refuse.refunded = Ничего не удалось выдать, поэтому деньги вернули.
@@ -84,7 +81,6 @@ refuse.quest_refused = Сейчас его взять нельзя.
 refuse.no_reroll = Его нельзя заменить.
 refuse.reroll_cap = Все замены на этот раз израсходованы.
 refuse.reroll_no_alternative = Заменить не на что.
-refuse.reroll_cannot_pay = Замена вам не по карману.
 board.slot.extra = Дополнительный контракт: {0}
 
 board.pill = Заказ

@@ -178,7 +178,7 @@ final class StancePagePlan {
 
         /** The faces the player owns, in pick order, and what a hold of each would answer now. */
         @Nonnull private final List<TrackPicks.PickDef> owned = new ArrayList<>();
-        @Nonnull private final Map<String, Stances.Status> holds = new HashMap<>();
+        @Nonnull private final Map<String, Stances.Result> holds = new HashMap<>();
 
         /** The owned faces no rule of the stance keeps from being held now (only the place or the price may). */
         @Nonnull private final List<TrackPicks.PickDef> ready = new ArrayList<>();
@@ -205,9 +205,10 @@ final class StancePagePlan {
                     continue;
                 }
                 owned.add(pick);
-                Stances.Status status = slotOf(pick.id()) != null ? Stances.Status.ALREADY_HELD
-                        : Stances.holdStatus(player, stanceId, pick.id(), placement);
-                holds.put(pick.id(), status);
+                Stances.Result hold = slotOf(pick.id()) != null ? Stances.Result.of(Stances.Status.ALREADY_HELD)
+                        : Stances.holdCheck(player, stanceId, pick.id(), placement);
+                holds.put(pick.id(), hold);
+                Stances.Status status = hold.status();
                 if (status == Stances.Status.DONE || status == Stances.Status.NOT_HERE
                         || status == Stances.Status.CANNOT_PAY) {
                     ready.add(pick);
@@ -219,7 +220,7 @@ final class StancePagePlan {
                     openEmpty++;
                 }
             }
-            int kindFull = (int) holds.values().stream().filter(s -> s == Stances.Status.KIND_FULL).count();
+            int kindFull = (int) holds.values().stream().filter(r -> r.status() == Stances.Status.KIND_FULL).count();
             this.guide = StanceGuide.of(ready.size(), kindFull, live.size(), openEmpty);
             this.teachers = guide.shown() ? teachersOfFaces() : List.of();
         }
@@ -345,14 +346,14 @@ final class StancePagePlan {
                 if (!costs.isEmpty()) {
                     blocks.add(new DetailBlock("costs", say(StanceText.line("block.costs")), null, costs));
                 }
+                Stances.Result release = Stances.releaseCheck(player, stanceId, face.faceId(), placement);
                 blocks.add(new DetailBlock("release", say(StanceText.line("block.release.price")), null,
-                        priceOrFree(Stances.breakPrice(stance))));
-                Stances.Status release = Stances.releaseStatus(player, stanceId, face.faceId(), placement);
-                actions.add(releaseAction(release));
+                        priceOrFree(Stances.breakPrice(stance), release.unpaid())));
+                actions.add(releaseAction(release.status()));
                 String faceId = face.faceId();
                 presses.put(ActionSlot.DANGER, () -> release(faceId));
                 confirmRelease(confirms);
-                hint = release == Stances.Status.DONE ? null : refusal(release);
+                hint = release.done() ? null : refusal(release);
             } else if (isOpen) {
                 lead = say(StanceText.line("slot.lead.empty"));
                 if (guide.shown()) {
@@ -372,9 +373,9 @@ final class StancePagePlan {
                     blocks.add(kinds);
                 }
                 blocks.add(new DetailBlock("hold", say(StanceText.line("block.hold.price")), null,
-                        priceOrFree(Stances.holdPrice(stance))));
+                        priceOrFree(Stances.holdPrice(stance), null)));
                 blocks.add(new DetailBlock("release", say(StanceText.line("block.release.price")), null,
-                        priceOrFree(Stances.breakPrice(stance))));
+                        priceOrFree(Stances.breakPrice(stance), null)));
             } else {
                 Message description = slot.pick() == null ? null : TrackText.pickDescription(slot.pick());
                 lead = description != null ? description : say(StanceText.line("slot.lead.closed"));
@@ -542,9 +543,9 @@ final class StancePagePlan {
             List<LedgerRow> rows = new ArrayList<>(faces.size());
             for (TrackPicks.PickDef face : faces) {
                 String slot = slotOf(face.id());
-                Stances.Status hold = slot != null ? Stances.Status.ALREADY_HELD
-                        : holds.getOrDefault(face.id(), Stances.Status.UNKNOWN);
-                Tone tone = slot != null ? Tone.ACTIVE : hold == Stances.Status.DONE ? Tone.AVAILABLE : Tone.NEUTRAL;
+                Stances.Result hold = slot != null ? Stances.Result.of(Stances.Status.ALREADY_HELD)
+                        : holds.getOrDefault(face.id(), Stances.Result.of(Stances.Status.UNKNOWN));
+                Tone tone = slot != null ? Tone.ACTIVE : hold.done() ? Tone.AVAILABLE : Tone.NEUTRAL;
                 Message state = slot != null ? say(StanceText.line("state.held"))
                         : say(StanceText.line("state.not_held"));
                 Message meta = slot != null
@@ -560,7 +561,7 @@ final class StancePagePlan {
 
         @Nonnull
         private Entry faceEntry(@Nonnull String id, @Nonnull TrackPicks.PickDef face, @Nullable String slot,
-                @Nonnull Stances.Status hold, @Nonnull Tone tone, @Nonnull Message state) {
+                @Nonnull Stances.Result hold, @Nonnull Tone tone, @Nonnull Message state) {
             String kind = face.asset().stanceKind();
             TrackStanceAsset.Kind declared = kind == null ? null : stance.kind(kind);
             List<DetailBlock> blocks = new ArrayList<>();
@@ -576,29 +577,30 @@ final class StancePagePlan {
             if (!costs.isEmpty()) {
                 blocks.add(new DetailBlock("costs", say(StanceText.line("block.costs")), null, costs));
             }
-            blocks.add(new DetailBlock("hold", say(StanceText.line("block.hold.price")), null,
-                    priceOrFree(Stances.holdPrice(stance))));
-            blocks.add(new DetailBlock("release", say(StanceText.line("block.release.price")), null,
-                    priceOrFree(Stances.breakPrice(stance))));
             String faceId = face.id();
+            Stances.Result release = slot != null ? Stances.releaseCheck(player, stanceId, faceId, placement) : null;
+            // Each price ticked part by part while the player is short of the press it pays for.
+            blocks.add(new DetailBlock("hold", say(StanceText.line("block.hold.price")), null,
+                    priceOrFree(Stances.holdPrice(stance), slot == null ? hold.unpaid() : null)));
+            blocks.add(new DetailBlock("release", say(StanceText.line("block.release.price")), null,
+                    priceOrFree(Stances.breakPrice(stance), release == null ? null : release.unpaid())));
             List<DetailAction> actions = new ArrayList<>();
             Map<ActionSlot, Press> presses = new EnumMap<>(ActionSlot.class);
             Map<ActionSlot, Message> confirms = new EnumMap<>(ActionSlot.class);
             Message hint;
-            if (slot != null) {
-                Stances.Status release = Stances.releaseStatus(player, stanceId, faceId, placement);
-                actions.add(releaseAction(release));
+            if (release != null) {
+                actions.add(releaseAction(release.status()));
                 presses.put(ActionSlot.DANGER, () -> release(faceId));
                 confirmRelease(confirms);
-                hint = release == Stances.Status.DONE ? null : refusal(release);
+                hint = release.done() ? null : refusal(release);
             } else {
                 actions.add(new DetailAction(ActionSlot.PRIMARY, say(StanceText.line("action.hold")),
-                        ActionLook.NORMAL, "hold", null, hold == Stances.Status.DONE, null));
+                        ActionLook.NORMAL, "hold", null, hold.done(), null));
                 presses.put(ActionSlot.PRIMARY, () -> hold(faceId));
                 if (!Stances.holdPrice(stance).isFree()) {
                     confirms.put(ActionSlot.PRIMARY, say(StanceText.line("hold.confirm")));
                 }
-                hint = hold == Stances.Status.DONE ? null : reason(hold, kind);
+                hint = hold.done() ? null : reason(hold, kind);
             }
             Message meta = kind == null ? StanceText.name(stance) : StanceText.kindName(stance, kind);
             DetailView page = new DetailView(facePicture(faceId), TrackText.pickName(faceId), meta, null,
@@ -626,26 +628,27 @@ final class StancePagePlan {
 
         /** Why a hold is refused: a kind full names the kind, every other answer {@link #refusal}. */
         @Nonnull
-        private Message reason(@Nonnull Stances.Status status, @Nullable String kind) {
-            if (status == Stances.Status.KIND_FULL && kind != null) {
+        private Message reason(@Nonnull Stances.Result result, @Nullable String kind) {
+            if (result.status() == Stances.Status.KIND_FULL && kind != null) {
                 return say(StanceText.line("refused.kind.named", StanceText.kindName(stance, kind)));
             }
-            return refusal(status);
+            return refusal(result);
         }
 
         /**
          * Why a hold or a release is refused, in the stance's words: away from where it is done names the trainer it
-         * is done at, every other answer the one refusal wording.
+         * is done at, a price the player cannot pay what they still lack of it ({@link Stances.Result#unpaid}), every
+         * other answer the one refusal wording.
          */
         @Nonnull
-        private Message refusal(@Nonnull Stances.Status status) {
-            if (status == Stances.Status.NOT_HERE) {
+        private Message refusal(@Nonnull Stances.Result result) {
+            if (result.status() == Stances.Status.NOT_HERE) {
                 Message keeper = keeper();
                 if (keeper != null) {
                     return say(StanceText.line("refused.here.at", keeper));
                 }
             }
-            return say(TrackText.refusal(status));
+            return say(TrackText.refusal(result));
         }
 
         @Nonnull
@@ -668,7 +671,7 @@ final class StancePagePlan {
             return result.done()
                     ? ToastSpec.of(ToastKind.SUCCESS, say(StanceText.line("toast.held", TrackText.pickName(faceId),
                             StanceText.slotName(stance, result.slotId()))))
-                    : ToastSpec.of(ToastKind.WARNING, reason(result.status(),
+                    : ToastSpec.of(ToastKind.WARNING, reason(result,
                             face == null ? null : face.asset().stanceKind()));
         }
 
@@ -678,7 +681,7 @@ final class StancePagePlan {
             return result.done()
                     ? ToastSpec.of(ToastKind.SUCCESS, say(StanceText.line("toast.released",
                             TrackText.pickName(faceId))))
-                    : ToastSpec.of(ToastKind.WARNING, refusal(result.status()));
+                    : ToastSpec.of(ToastKind.WARNING, refusal(result));
         }
     }
 
@@ -720,10 +723,13 @@ final class StancePagePlan {
         return out;
     }
 
-    /** A price's lines, or the one line saying it is free. */
+    /**
+     * A price's lines, or the one line saying it is free; each part ticked met or short against {@code unpaid}, what the
+     * player still lacks of it, when there is one.
+     */
     @Nonnull
-    private static List<DetailLine> priceOrFree(@Nonnull Cost price) {
-        List<DetailLine> lines = CommerceChips.priceLines(price);
+    private static List<DetailLine> priceOrFree(@Nonnull Cost price, @Nullable Cost unpaid) {
+        List<DetailLine> lines = CommerceChips.priceLines(price, unpaid, null);
         return lines.isEmpty() ? List.of(DetailLine.of(Picture.NONE, StanceText.line("price.free"))) : lines;
     }
 

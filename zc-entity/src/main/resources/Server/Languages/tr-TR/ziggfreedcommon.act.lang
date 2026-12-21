@@ -1,7 +1,5 @@
 join = {0}, {1}
 not = {0} olmayan
-or = {0} veya {1}
-and = {0} ve {1}
 hit = vuruşlarda
 hit.against = {0} karşı vuruşlarda
 hit.types = {0} hasarından

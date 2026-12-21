@@ -183,7 +183,7 @@ final class ClimbServices {
             case DONE -> TrainerResult.toast(ToastKind.SUCCESS,
                     TrainerText.line("service.respend.done", result.count(), name));
             case NOTHING -> TrainerResult.toast(ToastKind.WARNING, TrainerText.line("service.respend.none", name));
-            default -> TrainerResult.toast(ToastKind.WARNING, TrackText.refusal(result.status()));
+            default -> TrainerResult.toast(ToastKind.WARNING, TrackText.refusal(result));
         };
     }
 
@@ -224,7 +224,7 @@ final class ClimbServices {
         }
         return result.done()
                 ? TrainerResult.toast(ToastKind.SUCCESS, TrainerText.line("service.starter.done", result.count(), name))
-                : TrainerResult.toast(ToastKind.WARNING, TrackText.refusal(result.status()));
+                : TrainerResult.toast(ToastKind.WARNING, TrackText.refusal(result));
     }
 
     /**

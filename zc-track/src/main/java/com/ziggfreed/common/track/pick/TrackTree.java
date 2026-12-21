@@ -16,6 +16,7 @@ import javax.annotation.Nullable;
 
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.ziggfreed.common.cost.Cost;
 import com.ziggfreed.common.factor.FactorCondition;
 import com.ziggfreed.common.factor.FactorContext;
 import com.ziggfreed.common.inventory.PlayerAccess;
@@ -59,13 +60,14 @@ public final class TrackTree {
      * ({@link Status#LOCKED}), what of it is unmet ({@code lockedBy}, {@link PickService#lockedBy}; empty otherwise),
      * and whether its branch counts it as taken for the rows above it ({@code shutForEveryone}: no player on this
      * server can take it, {@link PickService#shutForEveryone}, nor any other face of its choice,
-     * {@link TrackPicks#countsAsTaken}).
+     * {@link TrackPicks#countsAsTaken}), and for one whose price the player cannot pay ({@link Status#CANNOT_PAY}) what
+     * they still lack of it ({@code unpaid}, {@link PickService#unpaid}; null otherwise).
      */
     public record Node(@Nonnull String pickId, @Nullable String branch, int gate, int opensAt, int taken, int ranks,
                        int cost, @Nullable String costTrack, @Nonnull List<String> faces,
                        @Nonnull List<String> prerequisites, @Nonnull List<String> missing, @Nonnull Status status,
                        @Nonnull List<String> heldFaces, @Nonnull List<String> trainers, boolean off,
-                       @Nonnull List<GateRefusal> lockedBy, boolean shutForEveryone) {
+                       @Nonnull List<GateRefusal> lockedBy, boolean shutForEveryone, @Nullable Cost unpaid) {
 
         public Node {
             faces = List.copyOf(faces);
@@ -74,6 +76,16 @@ public final class TrackTree {
             heldFaces = List.copyOf(heldFaces);
             trainers = trainers == null ? List.of() : List.copyOf(trainers);
             lockedBy = lockedBy == null ? List.of() : List.copyOf(lockedBy);
+        }
+
+        /** A pick whose price, if any, the player can pay. */
+        public Node(@Nonnull String pickId, @Nullable String branch, int gate, int opensAt, int taken, int ranks,
+                int cost, @Nullable String costTrack, @Nonnull List<String> faces,
+                @Nonnull List<String> prerequisites, @Nonnull List<String> missing, @Nonnull Status status,
+                @Nonnull List<String> heldFaces, @Nonnull List<String> trainers, boolean off,
+                @Nonnull List<GateRefusal> lockedBy, boolean shutForEveryone) {
+            this(pickId, branch, gate, opensAt, taken, ranks, cost, costTrack, faces, prerequisites, missing, status,
+                    heldFaces, trainers, off, lockedBy, shutForEveryone, null);
         }
 
         /** A pick no player on this server is shut out of by the server itself. */
@@ -294,7 +306,9 @@ public final class TrackTree {
                     pick.otherFaces(), pick.asset().prerequisites(), missing, status,
                     heldFaces(player, pick, state, records), shown.trainers(), shown.off(),
                     status == Status.LOCKED ? PickService.lockedBy(pick, query) : List.of(),
-                    status == Status.LOCKED && TrackPicks.countsAsTaken(pick, onTrack, shut));
+                    status == Status.LOCKED && TrackPicks.countsAsTaken(pick, onTrack, shut),
+                    status == Status.CANNOT_PAY ? PickService.unpaid(player, pick.id(), state.takesOf(pick.id()))
+                            : null);
             byBranch.computeIfAbsent(branch == null ? "" : branch, k -> new ArrayList<>()).add(node);
         }
         List<Branch> branches = new ArrayList<>();

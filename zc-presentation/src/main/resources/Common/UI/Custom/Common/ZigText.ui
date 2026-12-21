@@ -68,3 +68,6 @@ $ZK = "ZigTokens.ui";
 // so it never runs past its card.
 @ZigBulletNameStyle = LabelStyle(FontSize: $ZT.@ZigFontHeading, TextColor: $ZK.@ZigInkStrong, RenderBold: true, VerticalAlignment: Center, Wrap: true, WrapMaxLines: 1);
 @ZigBulletLineStyle = LabelStyle(FontSize: $ZT.@ZigFontEmphasis, TextColor: $ZK.@ZigInkBody, Wrap: true);
+// A bullet whose words are a whole sentence (Pages/ZigDetailBullet.ui): the bullet name's look, wrapping onto as many
+// lines as it needs and never ending in "...".
+@ZigBulletTextStyle = LabelStyle(FontSize: $ZT.@ZigFontHeading, TextColor: $ZK.@ZigInkStrong, RenderBold: true, VerticalAlignment: Center, Wrap: true);
