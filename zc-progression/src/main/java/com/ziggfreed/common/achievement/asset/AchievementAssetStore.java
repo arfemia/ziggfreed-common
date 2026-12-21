@@ -6,6 +6,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
@@ -293,6 +294,7 @@ public final class AchievementAssetStore {
     @Nonnull
     private Map<String, AchievementAsset> generated(@Nonnull List<Finding> issues) {
         if (generators.isEmpty()) {
+            lastGenerated = List.of();
             return Map.of();
         }
         GeneratorCore.AxisValueSource values = null;
@@ -361,6 +363,15 @@ public final class AchievementAssetStore {
     /** The ids the generators wrote at the last fold, so a fold that writes the same family says nothing again. */
     @Nonnull
     private volatile List<String> lastGenerated = List.of();
+
+    /**
+     * The ids, lower-cased, the generators wrote at the last fold: a family that is written again whenever its rows
+     * move, with no asset load, so a consumer that copies the pool into a model of its own leaves these to this store.
+     */
+    @Nonnull
+    public Set<String> generatedIds() {
+        return Set.copyOf(lastGenerated);
+    }
 
     /** What the generators' expansion found at the last fold, which that fold reports with its own findings. */
     @Nonnull
