@@ -8,7 +8,8 @@ $ZW = "../Common/ZigKit.ui";
 // is.
 //
 // TOP, #StanceHeader: the stance's picture (#StancePic), its name (#StanceName), a line on what it is for
-// (#StanceLead), and two kit figures, the slots open (#SlotsOpen) and the faces held (#FacesHeld).
+// (#StanceLead, up to two lines: about 750 wide between the picture and the figures, never near an ellipsis), and
+// two kit figures, the slots open (#SlotsOpen) and the faces held (#FacesHeld).
 //
 // #StanceTabs: the kit's view tabs (Pages/ZigViewTab.ui, appended by ViewTabPainter), one per stance shown. A thin rule
 // (#TabRule) under them.
@@ -52,9 +53,9 @@ $F.@ZigDecoratedFrame {
         }
 
         Label #StanceLead {
-          Anchor: (Height: 18);
+          Anchor: (Height: 36);
           Text: "";
-          Style: (...$ZX.@ZigCaptionStyle, Wrap: true, WrapMaxLines: 1);
+          Style: (...$ZX.@ZigCaptionStyle, VerticalAlignment: Start, Wrap: true, WrapMaxLines: 2);
         }
       }
 
