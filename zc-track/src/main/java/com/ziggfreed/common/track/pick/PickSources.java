@@ -44,7 +44,9 @@ import com.ziggfreed.common.util.SafeLog;
  *
  * <p>A pick no fold lists, or shut for everyone on this server ({@link PickService#shutForEveryone}), is got nowhere.
  * What stands between this one player and a source (a level, a quest first, a price) is never weighed: the source is
- * still where it is got. A board contract, an achievement or a lootable teaching a pick is no source here.
+ * still where it is got. The one exception is a shop offer kept off every list until it opens, which is a source only
+ * for a player it is open to ({@link PickSellers}). A board contract, an achievement or a lootable teaching a pick is
+ * no source here.
  */
 public record PickSources(boolean onPage, @Nonnull List<String> trainers, @Nonnull List<String> shops,
                           @Nonnull List<String> quests) {

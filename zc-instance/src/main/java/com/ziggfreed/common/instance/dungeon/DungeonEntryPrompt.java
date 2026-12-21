@@ -15,6 +15,7 @@ import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.i18n.ContentKeys;
 import com.ziggfreed.common.inventory.InventoryUtil;
+import com.ziggfreed.common.ui.PageBack;
 import com.ziggfreed.common.ui.confirm.ItemCostConfirm;
 import com.ziggfreed.common.ui.confirm.ItemCostConfirmPage;
 import com.ziggfreed.common.util.SafeLog;
@@ -48,7 +49,8 @@ public final class DungeonEntryPrompt {
      * Show {@code player} the confirm screen for {@code dungeon}, priced {@code cost}, or opened by {@code key} (the
      * cost's key they hold, null for none). Called on their world thread ({@code accessor} is their store, or their
      * interaction chain's command buffer, read here for what they hold); the page opens on a world task of its own,
-     * since a page opens through the store, which refuses that while one of its systems runs.
+     * since a page opens through the store, which refuses that while one of its systems runs. Asked for from a page
+     * (a gate's card), it shows Back to that page ({@link PageBack#later}).
      */
     static void open(@Nonnull Ref<EntityStore> ref, @Nonnull ComponentAccessor<EntityStore> accessor,
             @Nonnull PlayerRef player, @Nonnull World world, @Nonnull DungeonAsset dungeon, @Nonnull String dungeonId,
@@ -62,7 +64,7 @@ public final class DungeonEntryPrompt {
         ItemCostConfirm spec = new ItemCostConfirm(DungeonRefusals.dungeonName(dungeon),
                 text(dungeon.descriptionKey()), rows, text(dungeon.entryCostHintKey()),
                 dungeon.entryCostConfirmKey(), OPEN_SOUND, OPEN_PARTICLE, key);
-        world.execute(() -> {
+        world.execute(PageBack.later(player.getUuid(), () -> {
             try {
                 if (ref.isValid()) {
                     ItemCostConfirmPage.open(ref, ref.getStore(), player, spec,
@@ -72,7 +74,7 @@ public final class DungeonEntryPrompt {
                 SafeLog.warn(LOG + "the confirm screen of '" + dungeonId + "' could not open for "
                         + player.getUuid(), t);
             }
-        });
+        }));
     }
 
     /**
