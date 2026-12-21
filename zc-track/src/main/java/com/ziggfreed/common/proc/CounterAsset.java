@@ -59,6 +59,7 @@ public final class CounterAsset implements JsonAssetWithMap<String, DefaultAsset
     public static final class Decay {
 
         @Nullable protected FactorFormula after;
+        @Nullable protected String afterKey;
         @Nullable protected FactorFormula every;
         @Nullable protected Double lose;
 
@@ -67,6 +68,12 @@ public final class CounterAsset implements JsonAssetWithMap<String, DefaultAsset
                         (o, v) -> o.after = v, o -> o.after, (o, p) -> o.after = p.after)
                 .documentation("Seconds after the counter last changed that its stacks begin to fall, a "
                         + "formula.").add()
+                .appendInherited(new KeyedCodec<>("AfterKey", Codec.STRING, false),
+                        (o, v) -> o.afterKey = v, o -> o.afterKey, (o, p) -> o.afterKey = p.afterKey)
+                .documentation("The lang key a talent's page reads After under, its {0} the seconds: write it on a "
+                        + "counter whose stacks give nothing but whose time is the player's to act in or to wait out "
+                        + "(\"You have 3 seconds to use it\"). When unauthored, a counter whose stacks give something "
+                        + "reads as when they start to fall, and any other has no line.").add()
                 .appendInherited(new KeyedCodec<>("Every", FactorFormula.codec(EditorDataSets.FACTORS), false),
                         (o, v) -> o.every = v, o -> o.every, (o, p) -> o.every = p.every)
                 .documentation("Seconds between each fall after that, a formula. 0 or less: every stack goes at "
@@ -83,6 +90,12 @@ public final class CounterAsset implements JsonAssetWithMap<String, DefaultAsset
         @Nullable
         public FactorFormula after() {
             return after;
+        }
+
+        /** The lang key a page reads {@code After} under, or null for the usual line. */
+        @Nullable
+        public String afterKey() {
+            return afterKey == null || afterKey.isBlank() ? null : afterKey.trim();
         }
 
         @Nullable
@@ -477,6 +490,24 @@ public final class CounterAsset implements JsonAssetWithMap<String, DefaultAsset
     @Nullable
     public OnFoe onFoe() {
         return onFoe == null || onFoe.isEmpty() ? null : onFoe;
+    }
+
+    /**
+     * Does each stack itself give something: a stat raised by a {@code PerStack} row, or for a per-foe count (whose
+     * rows are never given) a weakness that grows with the stacks? A counter that gives nothing a stack is a tally
+     * another file reads (a pool of damage points, a beat between two hits), whose size is no number of a player's.
+     */
+    public boolean givesPerStack() {
+        if (perTarget()) {
+            Weakness weakness = onFoe == null ? null : onFoe.weakness();
+            return weakness != null && !weakness.causes().isEmpty() && weakness.perStack() != null;
+        }
+        for (PerStack row : perStack()) {
+            if (row.amount() != 0.0) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** The OnFoe group exactly as written, for the audit. */

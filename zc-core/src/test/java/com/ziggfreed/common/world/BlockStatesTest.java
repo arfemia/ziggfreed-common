@@ -8,7 +8,9 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Function;
+import java.util.function.UnaryOperator;
 
 import org.junit.jupiter.api.Test;
 
@@ -113,10 +115,34 @@ class BlockStatesTest {
         stored.put(YOUNG_WHEAT, 1L);
         stored.put(" ", 9L);
 
-        Map<String, Long> folded = BlockStates.fold(stored, id -> BlockStates.shownAs(id, LINKS::get));
+        Map<String, Long> folded = BlockStates.fold(stored, id -> BlockStates.shownAs(id, LINKS::get), id -> id);
 
         assertEquals(Map.of("Rock_Stone", 4L, WHEAT, 6L), folded,
                 "wheat broken at any stage is one entry with the counts added; a blank key is left out");
         assertEquals(List.of("Rock_Stone", WHEAT), List.copyOf(folded.keySet()), "in the order each block first appears");
+    }
+
+    @Test
+    void aRowTakesTheGamesPlainNameWhereItsBlockIsNamedAfterOneState() {
+        Map<String, String> names = Map.of(WHEAT, "server.items.Plant_Crop_Wheat_StageFinal.name",
+                "Bench_Furnace", "server.items.Bench_Furnace.name", "Plant_Crop_Apple_Block",
+                "server.items.Plant_Crop_Apple_StageFinal.name");
+        Function<String, Set<String>> states = id -> Set.of("Stage1", "StageFinal", "Processing");
+        UnaryOperator<String> plain = id -> BlockStates.plainOf(id, names::get, states,
+                key -> "server.items.Plant_Crop_Wheat.name".equals(key) ? "Plant_Crop_Wheat_Item" : null);
+
+        assertEquals("Plant_Crop_Wheat_Item", plain.apply(WHEAT));
+        assertEquals("Bench_Furnace", plain.apply("Bench_Furnace"), "a block named for itself keeps its name");
+        assertEquals("Plant_Crop_Apple_Block", plain.apply("Plant_Crop_Apple_Block"), "no item has a plain name");
+        assertEquals("Rock_Stone", plain.apply("Rock_Stone"), "nor has a block with no item");
+
+        UnaryOperator<String> shown = id -> BlockStates.shownAs(id, LINKS::get);
+        Map<String, Long> stored = new LinkedHashMap<>();
+        stored.put(WHEAT, 3L);
+        stored.put(YOUNG_WHEAT, 1L);
+        assertEquals(Map.of("Plant_Crop_Wheat_Item", 4L), BlockStates.fold(stored, shown, plain),
+                "young and planted wheat are one row, Wheat");
+        assertEquals(Map.of("Plant_Crop_Wheat_Item", 3L), BlockStates.fold(Map.of(WHEAT, 3L), shown, plain),
+                "just-planted wheat alone, the plain block id, is Wheat too");
     }
 }

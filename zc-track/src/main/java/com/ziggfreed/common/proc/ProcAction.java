@@ -1672,6 +1672,7 @@ public final class ProcAction {
         @Nullable protected String effect;
         @Nullable protected Boolean onSelf;
         @Nullable protected FactorFormula duration;
+        @Nullable protected String durationKey;
         @Nullable protected String overlap;
         @Nullable protected FactorFormula damageMultiplier;
         @Nullable protected Control control;
@@ -1688,6 +1689,12 @@ public final class ProcAction {
                 .appendInherited(new KeyedCodec<>("Duration", FactorFormula.codec(EditorDataSets.FACTORS), false),
                         (o, v) -> o.duration = v, o -> o.duration, (o, p) -> o.duration = p.duration)
                 .documentation("Seconds it lasts, a formula. The effect's own Duration when unauthored.").add()
+                .appendInherited(new KeyedCodec<>("DurationKey", Codec.STRING, false),
+                        (o, v) -> o.durationKey = v, o -> o.durationKey, (o, p) -> o.durationKey = p.durationKey)
+                .documentation("The lang key a talent's page reads Duration under, its {0} the seconds: write it on a "
+                        + "hidden mark whose time is the player's to act in (\"You have 3 seconds to use it\"), or "
+                        + "where the plain line would say too little. When unauthored, an effect a player perceives "
+                        + "reads as how long it lasts, and a hidden mark has no line.").add()
                 .appendInherited(new KeyedCodec<>("Overlap", Codec.STRING, false),
                         (o, v) -> o.overlap = v, o -> o.overlap, (o, p) -> o.overlap = p.overlap)
                 .metadata(EditorSchema.oneOfDocumented(
@@ -1737,6 +1744,12 @@ public final class ProcAction {
         @Nullable
         public FactorFormula duration() {
             return duration;
+        }
+
+        /** The lang key a page reads the duration under, or null for the usual line. */
+        @Nullable
+        public String durationKey() {
+            return durationKey == null || durationKey.isBlank() ? null : durationKey.trim();
         }
 
         /** The overlap as written, or null when unauthored or unknown. */

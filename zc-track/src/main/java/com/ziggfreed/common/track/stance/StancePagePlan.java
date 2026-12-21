@@ -30,6 +30,7 @@ import com.ziggfreed.common.track.pick.PickPicture;
 import com.ziggfreed.common.track.pick.PickSources;
 import com.ziggfreed.common.track.pick.PickTrainers;
 import com.ziggfreed.common.track.pick.TrackPicks;
+import com.ziggfreed.common.track.tree.PickNumbers;
 import com.ziggfreed.common.track.tree.TreeGrants;
 import com.ziggfreed.common.ui.kit.ActionLook;
 import com.ziggfreed.common.ui.kit.ActionSlot;
@@ -569,7 +570,7 @@ final class StancePagePlan {
             List<DetailBlock> blocks = new ArrayList<>();
             List<DetailLine> gives = new ArrayList<>();
             for (TrackPicks.PickDef step : stepsOf(face.id())) {
-                gives.addAll(lines(TreeGrants.lines(step.asset().grants())));
+                gives.addAll(lines(PickNumbers.lines(step.id(), 1)));
             }
             if (gives.isEmpty()) {
                 gives.add(DetailLine.of(Picture.NONE, say(StanceText.line("face.gives.none"))));
@@ -699,12 +700,12 @@ final class StancePagePlan {
         return PickPicture.of(faceId);
     }
 
-    /** Plain lines, one per message. */
+    /** Plain lines, one per message, each wrapping: a number with what it is bound to runs past one line. */
     @Nonnull
     private static List<DetailLine> lines(@Nonnull List<Message> messages) {
         List<DetailLine> out = new ArrayList<>(messages.size());
         for (Message line : messages) {
-            out.add(DetailLine.of(Picture.NONE, line));
+            out.add(DetailLine.of(Picture.NONE, line).wrapped());
         }
         return out;
     }

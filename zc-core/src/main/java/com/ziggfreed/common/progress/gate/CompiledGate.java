@@ -104,7 +104,7 @@ final class CompiledGate {
 
     @Nonnull
     private GateVerdict evaluate(@Nonnull GateSpec spec, @Nonnull GateEvaluator.Ask ask) {
-        return GateVerdict.of(owner.firstFailure(spec, ask));
+        return GateVerdict.of(GateEvaluator.firstFailure(spec, ask));
     }
 
     /** The current plan, compiled again when the vocabulary or its generation moved. */

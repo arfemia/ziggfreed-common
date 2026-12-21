@@ -1,5 +1,7 @@
 package com.ziggfreed.common.instance.dungeon;
 
+import java.util.UUID;
+
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
@@ -17,6 +19,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.asset.EditorSchema;
 import com.ziggfreed.common.instance.dungeon.tier.DungeonGate;
 import com.ziggfreed.common.instance.dungeon.tier.DungeonGatePage;
+import com.ziggfreed.common.ui.PageBack;
 import com.ziggfreed.common.ui.route.Destination;
 import com.ziggfreed.common.ui.route.DestinationContext;
 import com.ziggfreed.common.ui.route.DestinationType;
@@ -62,7 +65,10 @@ public final class DungeonDestinations {
         Ref<EntityStore> ref = ctx.playerReference();
         Store<EntityStore> store = ctx.store();
         World world = store.getExternalData().getWorld();
-        world.execute(() -> enter(ref, store, world, id == null ? "" : id, enters, lineKey));
+        // The gate or the confirm screen this ends in goes Back to the page that asked, if one did.
+        UUID player = ctx.playerRef() == null ? null : ctx.playerRef().getUuid();
+        world.execute(PageBack.later(player,
+                () -> enter(ref, store, world, id == null ? "" : id, enters, lineKey)));
         return false;
     }
 

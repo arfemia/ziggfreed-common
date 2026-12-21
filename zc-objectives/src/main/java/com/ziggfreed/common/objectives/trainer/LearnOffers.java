@@ -16,9 +16,8 @@ import com.ziggfreed.common.track.pick.PickPicture;
 import com.ziggfreed.common.track.pick.PickService;
 import com.ziggfreed.common.track.pick.PickService.Status;
 import com.ziggfreed.common.track.pick.PickService.TrainerPick;
-import com.ziggfreed.common.track.pick.TrackPickAsset;
 import com.ziggfreed.common.track.pick.TrackPicks;
-import com.ziggfreed.common.track.tree.TreeGrants;
+import com.ziggfreed.common.track.tree.PickNumbers;
 import com.ziggfreed.common.ui.kit.ActionLook;
 import com.ziggfreed.common.ui.kit.ActionSlot;
 import com.ziggfreed.common.ui.kit.DetailAction;
@@ -69,8 +68,6 @@ final class LearnOffers {
      */
     @Nonnull
     private static TrainerEntry entry(@Nonnull UUID player, @Nonnull TrainerPick pick) {
-        TrackPicks.PickDef def = TrackPicks.pick(pick.pickId());
-        TrackPickAsset asset = def == null ? null : def.asset();
         Message name = TrackText.pickName(pick.pickId());
         Message track = trackName(pick.trackId());
         Picture picture = PickPicture.of(pick.pickId());
@@ -89,7 +86,7 @@ final class LearnOffers {
                 pick.learned());
 
         List<DetailBlock> blocks = new ArrayList<>(2);
-        DetailBlock gives = gives(asset, pick);
+        DetailBlock gives = gives(pick);
         if (gives != null) {
             blocks.add(gives);
         }
@@ -144,26 +141,23 @@ final class LearnOffers {
     }
 
     /**
-     * What the pick gives, read from its grants where the tree page reads them ({@code TreeGrants.lines}, a stat's
-     * amount on the stat's own name): for a lesson learned once, what it gives; for one learned again and again, all it
+     * What the pick gives, read where the tree page reads it ({@link PickNumbers#lines}: its grants, and every number the
+     * files that answer to it hold): for a lesson learned once, what it gives; for one learned again and again, all it
      * gives at its next rank (at the rank held, once it is learned as often as it may be), the rank named beside the
-     * label. Null when its grants say nothing, so the block hides. The one place a lesson's figures are read: a richer
-     * reading of a pick's data (an ability's own numbers) is handed in here and shows on every lesson's card.
+     * label. Null when there is nothing to say, so the block hides.
      */
     @Nullable
-    private static DetailBlock gives(@Nullable TrackPickAsset asset, @Nonnull TrainerPick pick) {
-        if (asset == null) {
-            return null;
-        }
+    private static DetailBlock gives(@Nonnull TrainerPick pick) {
         boolean repeats = repeats(pick);
         int rank = !repeats ? 1 : pick.learned() ? pick.taken() : pick.taken() + 1;
-        List<Message> said = TreeGrants.lines(asset.grants(), rank);
+        List<Message> said = PickNumbers.lines(pick.pickId(), rank);
         if (said.isEmpty()) {
             return null;
         }
         List<DetailLine> lines = new ArrayList<>(said.size());
         for (Message line : said) {
-            lines.add(DetailLine.of(Picture.NONE, line));
+            // Wrapping: a number with what it is bound to ("while you hold a Woodcutting tool") runs past one line.
+            lines.add(DetailLine.of(Picture.NONE, line).wrapped());
         }
         return new DetailBlock("gives", TrainerText.line("learn.gives"),
                 repeats ? TrainerText.line("learn.gives.rank", rank) : null, lines);
