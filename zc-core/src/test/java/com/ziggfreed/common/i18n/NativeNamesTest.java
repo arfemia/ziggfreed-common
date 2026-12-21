@@ -74,6 +74,43 @@ class NativeNamesTest {
         assertEquals("", m.getRawText());
     }
 
+    /**
+     * A unit JVM stands up no block store, so the engine's link reads as unknown here and this case runs the spelled-id
+     * fallback (the block read off the state's own {@code _State_Definitions_} path). The engine link itself is driven
+     * by {@code BlockStatesTest} with the link handed in, and proved in game.
+     */
+    @Test
+    void itemNameMsg_namesABlockStateByItsBlock() {
+        Message m = NativeNames.itemNameMsg("*Plant_Crop_Wheat_Block_State_Definitions_StageFinal",
+                catalogOf("server.items.Plant_Crop_Wheat_Block.name"));
+        assertEquals("server.items.Plant_Crop_Wheat_Block.name", m.getMessageId(),
+                "a grown crop reads by its block's name, never as a generated id spelled out");
+    }
+
+    @Test
+    void aBlockStateWithNoNameNeverSpellsTheEnginesId() {
+        String state = "*Gone_Mod_Lamp_State_Definitions_On";
+        for (Message m : new Message[] {NativeNames.itemNameMsg(state, catalogOf()),
+                NativeNames.targetNameMsg(state, catalogOf())}) {
+            assertNull(m.getMessageId());
+            assertEquals("Gone Mod Lamp", m.getRawText(),
+                    "the fallback spells out the block, without the engine's prefix or its State Definitions path");
+        }
+    }
+
+    @Test
+    void aGeneratedIdThatIsNoBlockStateIsSpelledOutAsBefore() {
+        for (String id : new String[] {"*Foo_*", "*Container_Bucket_State_Filled_Water"}) {
+            String before = NativeNames.prettify(id);
+            for (Message m : new Message[] {NativeNames.itemNameMsg(id, catalogOf()),
+                    NativeNames.targetNameMsg(id, catalogOf())}) {
+                assertNull(m.getMessageId());
+                assertEquals(before, m.getRawText(), "only a block's state loses the engine's prefix");
+            }
+        }
+        assertEquals("*Foo *", NativeNames.itemNameMsg("*Foo_*", catalogOf()).getRawText());
+    }
+
     @Test
     void targetNameMsg_triesItemFamiliesBeforeCharacterOnes() {
         Message m = NativeNames.targetNameMsg("Trork_Chieftain",

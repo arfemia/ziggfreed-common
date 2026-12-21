@@ -7,6 +7,7 @@ import javax.annotation.Nullable;
 
 import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.asset.type.item.config.Item;
+import com.ziggfreed.common.world.BlockStates;
 
 /**
  * Native-namespace item display-name resolution, shared by any consumer mod that must show a
@@ -27,6 +28,13 @@ import com.hypixel.hytale.server.core.asset.type.item.config.Item;
  * leaves its {@code Name} unset and relies on exactly that convention, but it is wrong for any item
  * that names a key of its own - such an item read as a prettified id here while showing its real
  * name everywhere else in the game.
+ *
+ * <p><b>A block in one of its states is named as its block.</b> The engine registers each state a block authors (a
+ * crop's growth stages, a lit furnace, a fence's corner) as a block type of its own under a generated id that no item
+ * and no lang key carries ({@code *Plant_Crop_Wheat_Block_State_Definitions_StageFinal}). {@link #itemNameMsg} and
+ * {@link #targetNameMsg} read such an id as its block first ({@link BlockStates#shownAs}, the engine's own link), so
+ * a grown crop reads as the crop, and the last-resort fallback spells out a state's block without the engine's
+ * prefix. Any other id, a generated one that is no block state included, is spelled out exactly as given.
  *
  * <p>Existence is probed against the English catalog only, through the shared {@link LangCatalog}
  * (this library carries no per-player locale seam - the server never reads/caches/persists one, per
@@ -60,19 +68,31 @@ public final class NativeNames {
         if (itemId.isBlank()) {
             return Msg.raw("");
         }
-        Message authored = assetNameMsg(itemId, keyExists);
+        // A block in one of its states (a grown crop, a lit furnace) is named as its block: the state has no item.
+        String shown = BlockStates.shownAs(itemId);
+        Message authored = assetNameMsg(shown, keyExists);
         if (authored != null) {
             return authored;
         }
-        String nativeKey = "server.items." + itemId + ".name";
+        String nativeKey = "server.items." + shown + ".name";
         if (keyExists.test(nativeKey)) {
             return Msg.key(nativeKey);
         }
-        String modKey = "items." + itemId + ".name";
+        String modKey = "items." + shown + ".name";
         if (keyExists.test(modKey)) {
             return Msg.key(modKey);
         }
-        return Msg.raw(prettify(itemId));
+        return Msg.raw(prettify(spelledOut(itemId, shown)));
+    }
+
+    /**
+     * The id a name's last resort spells out: for a block in one of its states ({@link BlockStates#isState}) its block
+     * without the engine's prefix, so a player never reads the mark or its State Definitions path; any other id exactly
+     * as given, a generated one that is no block state included.
+     */
+    @Nonnull
+    private static String spelledOut(@Nonnull String id, @Nonnull String shown) {
+        return BlockStates.isState(id) ? BlockStates.withoutPrefix(shown) : id;
     }
 
     /**
@@ -121,18 +141,20 @@ public final class NativeNames {
         if (id.isBlank()) {
             return Msg.raw("");
         }
-        Message authored = assetNameMsg(id, keyExists);
+        // A block broken in one of its states is named as its block, as itemNameMsg names it.
+        String shown = BlockStates.shownAs(id);
+        Message authored = assetNameMsg(shown, keyExists);
         if (authored != null) {
             return authored;
         }
         for (String key : new String[] {
-                "server.items." + id + ".name", "items." + id + ".name",
-                "server.npcRoles." + id + ".name", "npcs." + id + ".name"}) {
+                "server.items." + shown + ".name", "items." + shown + ".name",
+                "server.npcRoles." + shown + ".name", "npcs." + shown + ".name"}) {
             if (keyExists.test(key)) {
                 return Msg.key(key);
             }
         }
-        return Msg.raw(prettify(id.replace(':', ' ')));
+        return Msg.raw(prettify(spelledOut(id, shown).replace(':', ' ')));
     }
 
     /**

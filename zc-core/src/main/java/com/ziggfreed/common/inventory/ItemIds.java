@@ -1,8 +1,10 @@
 package com.ziggfreed.common.inventory;
 
+import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.hypixel.hytale.server.core.asset.type.item.config.Item;
+import com.ziggfreed.common.world.BlockStates;
 
 /**
  * Does this server actually ship an item under this id?
@@ -62,14 +64,28 @@ public final class ItemIds {
     /**
      * The item's own picture as a Common-rooted texture path (its {@code Icon}, e.g.
      * {@code Icons/ItemsGenerated/Deco_Lever.png}), for a surface that draws the picture alone in an
-     * {@code AssetImage}: no item tooltip and no rarity square, at any size. Null for a blank or
-     * unknown id, an item with no icon, or a JVM with no asset store.
+     * {@code AssetImage}: no item tooltip and no rarity square, at any size. A block in one of its
+     * states (a grown crop, a lit furnace), which no item carries, draws its block's picture
+     * ({@link BlockStates#shownAs}). Null for a blank or unknown id, an item with no icon, or a JVM
+     * with no asset store.
      */
     @Nullable
     public static String iconPath(@Nullable String itemId) {
         if (itemId == null || itemId.isBlank()) {
             return null;
         }
+        String icon = ownIcon(itemId);
+        if (icon == null) {
+            String block = BlockStates.shownAs(itemId);
+            if (!block.equals(itemId)) {
+                icon = ownIcon(block);
+            }
+        }
+        return icon;
+    }
+
+    @Nullable
+    private static String ownIcon(@Nonnull String itemId) {
         try {
             Item item = Item.getAssetMap().getAsset(itemId);
             String icon = item == null ? null : item.getIcon();
