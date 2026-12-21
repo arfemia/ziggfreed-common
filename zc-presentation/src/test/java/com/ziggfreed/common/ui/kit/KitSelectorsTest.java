@@ -619,6 +619,39 @@ class KitSelectorsTest {
     }
 
     /**
+     * Step tiles (selected, waiting, with and without every optional part) and detail cards (every part of a view, a
+     * disabled and a danger button, a bare view with no button and no hint), each in a list the page owns, and a repaint
+     * of both.
+     */
+    @Test
+    void theStepTileAndDetailCardPaintersAddressOnlyDeclaredIds() throws IOException {
+        Recorder r = new Recorder(Map.of());
+        List<StripCell> cells = new ArrayList<>();
+        for (StripCell.Kind kind : StripCell.Kind.values()) {
+            cells.add(StripCell.of(kind));
+        }
+        List<StepTile> tiles = List.of(
+                new StepTile("a", Picture.texture(TEXTURE), Message.raw("Mining"), Message.raw("2 of 4"),
+                        Message.raw("54"), cells, Message.raw("+3"), Message.raw("1 ready"), Tone.AVAILABLE, true,
+                        true, Message.raw("Tip")),
+                new StepTile("b", Picture.NONE, Message.raw("Quests"), null, null, List.of(), null, null,
+                        Tone.NEUTRAL, false, false, null));
+        StepTilePainter.paint(r.cmd(), r.events(), "#Grid", tiles, tile -> EventData.of("Tile", tile.id()));
+        DetailView danger = new DetailView(Picture.NONE, Message.raw("Reset"), null, null, List.of(), null, null,
+                null, null, List.of(), List.of(new DetailAction(ActionSlot.PRIMARY, Message.raw("Reset"),
+                        ActionLook.DANGER, "r", null, false, Message.raw("Tip"))), null);
+        DetailView bare = new DetailView(Picture.NONE, Message.raw("Bare"), null, null, List.of(), null, null, null,
+                null, List.of(), List.of(), null);
+        DetailCardPainter.paint(r.cmd(), r.events(), "#Cards", List.of(fullView(), danger, bare),
+                i -> EventData.of("Card", String.valueOf(i)), detailBindings(), null);
+        r.record();
+        StepTilePainter.paint(r.cmd(), r.events(), "#Grid", tiles.subList(1, 2), tile -> null);
+        DetailCardPainter.paint(r.cmd(), r.events(), "#Cards", List.of(bare), i -> null, detailBindings(), null);
+        r.record();
+        r.assertDeclared("StepTilePainter and DetailCardPainter");
+    }
+
+    /**
      * The kit gallery's third view: its bindings, the frame's hero, and every new painter it runs, walked against its own
      * document and the band frame it sits on.
      */

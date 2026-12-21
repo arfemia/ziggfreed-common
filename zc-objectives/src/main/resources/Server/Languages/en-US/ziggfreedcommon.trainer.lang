@@ -2,8 +2,26 @@
 # The file name is the key PREFIX: an entry here resolves as ziggfreedcommon.trainer.<key>.
 
 page.title.none = Trainer
-page.lead = Pick something on the list to see what it does and what it takes.
+page.lead = A trainer teaches lessons for your skills. Pick a skill to see what each lesson gives and what it takes. On a tile, a lit dot is learned, a dot on gold is ready now, a dim dot opens later, a lock needs something else first, and a ring marks a lesson you keep learning, rank by rank.
 page.empty = There is nothing to learn here right now.
+
+# The filter across the top of the page; the categories after these are the skills' own category names.
+filter.all = All
+filter.ready = Ready now
+filter.none = No skill here matches this filter. Pick All to see every one.
+
+# A skill's tile. tile.learned: {0} lessons learned of {1}. tile.count: {0} things on a tile with no lessons (quests, a
+# reset). tile.more: {0} lessons the row of steps leaves out. tile.step: one line of the tile's tooltip, {0} a lesson
+# and {1} where it stands. skill.meta: under the picked skill's name, {0} the player's level and {1} the tile's line.
+tile.learned = {0, number} of {1, number} learned
+tile.count = {0, number} {0, plural, one {offer} other {offers}}
+tile.ready = {0, number} ready to learn
+tile.done = All learned
+tile.next = Next at level {0, number}
+tile.later = More to learn later
+tile.more = +{0, number}
+tile.step = {0}: {1}
+skill.meta = Your level {0, number}, {1}
 page.unavailable = This trainer cannot teach you right now.
 action.failed = Something went wrong. Try again in a moment.
 none = There is no trainer here.
@@ -16,6 +34,12 @@ part.services = Services
 learn.meta = {0}, level {1, number}
 learn.cost = {0, number} {0, plural, one {point} other {points}}
 learn.block = What it takes
+# A lesson learned again and again, each rank its own price: {0} the rank.
+learn.block.rank = For rank {0, number}
+learn.gives = What it gives
+learn.gives.rank = At rank {0, number}
+learn.action.rank = Learn rank {0, number}
+learn.state.rank = Rank {0, number}
 learn.need.level = Reach level {0, number} in {1}
 learn.need.free = Free to learn
 learn.need.points = {0, number} {0, plural, one {point} other {points}} from {1}
@@ -27,6 +51,7 @@ learn.state.learn = Learn
 learn.state.learned = Learned
 learn.state.level = Level {0, number}
 learn.state.locked = Locked
+learn.state.later = Not yet
 # Why a pick cannot be learned is the track module's line (ziggfreedcommon.track.lang, refused.*), as on the tree.
 
 quest.meta = Quest

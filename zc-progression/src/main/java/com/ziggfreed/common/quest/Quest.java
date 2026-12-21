@@ -571,6 +571,15 @@ public final class Quest {
         return npcViewId;
     }
 
+    /**
+     * What the quest's giver block names as its subject ({@code Npc.Subject}: the track a trainer's task is about), or
+     * null when it names none: where a trainer's page files the quest, beside that track's lessons.
+     */
+    @Nullable
+    public String npcSubject() {
+        return npcSubject;
+    }
+
 
     /**
      * Where this quest reads among the others a listing shows, lower first; {@code 0} for content

@@ -4,25 +4,30 @@ $ZK = "../Common/ZigTokens.ui";
 $ZX = "../Common/ZigText.ui";
 $ZW = "../Common/ZigKit.ui";
 
-// The trainer page (com.ziggfreed.common.objectives.trainer.TrainerPage): what a trainer offers, as lists on the
-// left and the entry being read on the right, built from the kit's pieces the way the NPC quest page is.
+// The trainer page (com.ziggfreed.common.objectives.trainer.TrainerPage): a grid of picture tiles, one per skill the
+// trainer teaches about, on the left; the picked skill's lessons, quests and services as cards on the right. Its box
+// is the family's largest, 1570 by 920 (with the band's head and foot it fits a 1080 screen).
 //
-// LEFT, #LeftPanel (450 wide): the trainer's name (#TrainerName), the page's lead (#TrainerLead), a rule, and
-// #Sections, where the page kit's PagePainter appends one Pages/ZigTrainerSection.ui per part of the page (Learn,
-// Quests, Services, or a part another mod registers), in the order the trainer's placement lays them out, each
-// holding one kit list section the kit's LedgerPainter paints.
+// LEFT, #LeftPanel (1030 wide, padded to a 1000 column): #NameRow, whose #BackSlot (no width until something fills
+// it) is where a Back button sits, at the frame's top left, before the trainer's name (#TrainerName); the page's lead
+// (#TrainerLead, two lines at most); #Filters, the kit's filter segments (Pages/ZigSegment.ui, appended from Java:
+// everything, ready now, each category of skills); and #Tiles, the grid's scroll group, whose #Grid takes the kit's
+// step tiles (Pages/ZigStepTile.ui, 236 by 100 with an 8 gap right and below, so four a row in 976 and seven rows in
+// the 768 left under the filters: 28 skills before any scroll), painted by com.ziggfreed.common.ui.kit.StepTilePainter.
 //
-// RIGHT, #RightPanel (710 wide, padded to a 640 page): #Page, the kit's reading page (@ZigDetailPage: the header,
-// the lead, the blocks and the action bar), painted by com.ziggfreed.common.ui.kit.DetailPainter; and #PageEmpty,
-// the kit's empty state, shown in its place when the trainer has nothing to offer. The page never spells a template's
-// child ids: the kit's painters own them.
+// RIGHT, #RightPanel (the 540 left, padded 16): #Skill, the picked skill's picture, name and the line under it (its
+// text kept 24 clear of the frame's X); #Cards, the cards' scroll group, where the page kit's PagePainter appends one
+// Pages/ZigTrainerSection.ui per part the skill holds (Learn, Quests, Services, or a part another mod registers),
+// each the kit's cards (Pages/ZigDetailCard.ui, about 490 wide, over the 360 they need); and #PageEmpty, the kit's
+// empty state, shown in their place when nothing is offered or the filter shows nothing. The page never spells a
+// template's child ids: the kit's painters own them.
 
 $C.@PageOverlay {}
 
 $F.@ZigDecoratedFrame {
   @CloseButton = true;
   @Ornaments = true;
-  Anchor: (Width: 1160, Height: 850);
+  Anchor: (Width: 1570, Height: 920);
 
   #Content {
     Anchor: (Top: 0);
@@ -30,44 +35,89 @@ $F.@ZigDecoratedFrame {
     Padding: (Full: 0);
 
     Group #LeftPanel {
-      Anchor: (Width: 450);
-      Background: (TexturePath: "../Common/ContainerPanelPatch.png", Border: 4);
+      Anchor: (Width: 1030);
       LayoutMode: Top;
-      Padding: (Full: $ZK.@ZigSpace4);
+      Padding: (Left: 20, Right: 10, Top: $ZK.@ZigSpace4, Bottom: $ZK.@ZigSpace4);
 
-      Label #TrainerName {
-        Anchor: (Bottom: $ZK.@ZigSpace1);
-        Text: "";
-        Style: $ZX.@ZigTitleStyle;
+      Group #NameRow {
+        LayoutMode: Left;
+        Anchor: (Height: 28);
+
+        Group #BackSlot {
+          Anchor: (Width: 0);
+        }
+
+        Label #TrainerName {
+          FlexWeight: 1;
+          Text: "";
+          Style: (...$ZX.@ZigTitleStyle, WrapMaxLines: 1, HorizontalAlignment: Start, VerticalAlignment: Center);
+        }
       }
 
       Label #TrainerLead {
-        Anchor: (Bottom: $ZK.@ZigSpace3);
+        Anchor: (Height: 36, Top: $ZK.@ZigSpace1, Bottom: $ZK.@ZigSpace2);
         Text: "";
-        Style: (...$ZX.@ZigCaptionStyle, Wrap: true);
+        Style: (...$ZX.@ZigCaptionStyle, Wrap: true, WrapMaxLines: 2);
       }
 
-      Group #ListRule {
-        Anchor: (Height: 1, Bottom: $ZK.@ZigSpace2);
-        Background: (Color: $ZK.@ZigDivider);
+      Group #Filters {
+        LayoutMode: Left;
+        Anchor: (Height: $ZK.@ZigControlHeight, Bottom: $ZK.@ZigSpace3);
       }
 
-      Group #Sections {
+      Group #Tiles {
         FlexWeight: 1;
         LayoutMode: TopScrolling;
         ScrollbarStyle: $C.@DefaultScrollbarStyle;
         Padding: (Right: $ZK.@ZigSpace2);
         KeepScrollPosition: true;
+
+        Group #Grid {
+          LayoutMode: LeftWrap;
+        }
       }
     }
 
     Group #RightPanel {
       FlexWeight: 1;
       LayoutMode: Top;
-      Padding: (Horizontal: 35, Vertical: $ZK.@ZigSpace3);
+      Background: (TexturePath: "../Common/ContainerPanelPatch.png", Border: 4);
+      Padding: (Full: $ZK.@ZigSpace4);
 
-      $ZW.@ZigDetailPage #Page {
+      Group #Skill {
+        LayoutMode: Left;
+        Anchor: (Height: $ZK.@ZigPicHeader, Bottom: $ZK.@ZigSpace3);
+
+        $ZW.@ZigPicture #SkillPic {
+          @Size = $ZK.@ZigPicHeader;
+          @Anchor = (Right: $ZK.@ZigSpace3);
+        }
+
+        Group #SkillText {
+          FlexWeight: 1;
+          LayoutMode: Top;
+          Padding: (Right: $ZK.@ZigSpace5);
+
+          Label #SkillName {
+            Anchor: (Height: 28);
+            Text: "";
+            Style: (...$ZX.@ZigTitleStyle, WrapMaxLines: 1, HorizontalAlignment: Start, VerticalAlignment: Center);
+          }
+
+          Label #SkillMeta {
+            Anchor: (Height: 18);
+            Text: "";
+            Style: (...$ZX.@ZigCaptionStyle, Wrap: true, WrapMaxLines: 1);
+          }
+        }
+      }
+
+      Group #Cards {
         FlexWeight: 1;
+        LayoutMode: TopScrolling;
+        ScrollbarStyle: $C.@DefaultScrollbarStyle;
+        Padding: (Right: $ZK.@ZigSpace2);
+        KeepScrollPosition: true;
       }
 
       $ZW.@ZigEmptyState #PageEmpty {

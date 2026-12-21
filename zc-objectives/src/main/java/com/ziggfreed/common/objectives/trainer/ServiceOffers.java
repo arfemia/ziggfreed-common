@@ -37,7 +37,8 @@ import com.ziggfreed.common.ui.toast.ToastKind;
  * the receipt back if the clearing cannot be kept), only within the trainer's {@code Reach} ({@link TrainerReach});
  * then what every {@link TrainerServices} entry offers for that track (the library's prestige, re-spend of what a
  * prestige put aside and suggested build, {@link ClimbServices}, or a mod's own in their place or beside them), each
- * shown only where it can do something for this player. Every refusal and every respec result reads as the track's
+ * shown only where it can do something for this player, each filed on its track's tile; a respec of a kind of pick
+ * spans every track, so it files on the part's own tile. Every refusal and every respec result reads as the track's
  * tree page says it ({@code TrackText.refusal}, {@code TrackText.respecLine}).
  */
 final class ServiceOffers {
@@ -53,8 +54,12 @@ final class ServiceOffers {
     static TrainerOffers offers(@Nonnull TrainerAt at, @Nullable PageSection entry) {
         List<TrainerEntry> entries = new ArrayList<>();
         for (TrackDef track : at.tracks()) {
-            entries.add(respec(at, track));
-            entries.addAll(TrainerServices.entries(at, track));
+            // Filed here, once, on the track they serve, so every service (a mod's own included) sits on its track's
+            // tile beside its lessons with no word from the service.
+            entries.add(respec(at, track).withTrack(track.id()));
+            for (TrainerEntry service : TrainerServices.entries(at, track)) {
+                entries.add(service.withTrack(track.id()));
+            }
         }
         for (TrackPickRespecAsset respec : TrackPickRespecConfig.getInstance().liveRespecs()) {
             if (respec.placements().contains(TrackKey.normalize(at.placementId()))) {

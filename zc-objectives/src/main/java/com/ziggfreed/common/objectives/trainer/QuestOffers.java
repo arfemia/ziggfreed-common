@@ -14,8 +14,11 @@ import com.ziggfreed.common.progress.runtime.ProgressionRuntime;
 import com.ziggfreed.common.progress.runtime.ProgressionTexts;
 import com.ziggfreed.common.quest.NpcOffer;
 import com.ziggfreed.common.quest.NpcOfferProviders;
+import com.ziggfreed.common.quest.Quest;
 import com.ziggfreed.common.quest.QuestStatus;
 import com.ziggfreed.common.subject.Subject;
+import com.ziggfreed.common.track.TrackDef;
+import com.ziggfreed.common.track.TrackService;
 import com.ziggfreed.common.ui.kit.ActionLook;
 import com.ziggfreed.common.ui.kit.ActionSlot;
 import com.ziggfreed.common.ui.kit.DetailAction;
@@ -34,8 +37,9 @@ import com.ziggfreed.common.util.SafeLog;
 /**
  * The Quests part: the quests this character gives, read where every surface reads a giver's offers
  * ({@code NpcOfferProviders} over the character's whole answer set, the quest engine's own giver index), each in
- * whatever state the player has it. Its button opens the character's own quest list on that quest, where it is taken,
- * handed in and collected: the trainer page keeps no second copy of those verbs.
+ * whatever state the player has it, filed on the tile of the track its giver block names as its subject (else on the
+ * Quests tile). Its button opens the character's own quest list on that quest, where it is taken, handed in and
+ * collected: the trainer page keeps no second copy of those verbs.
  */
 final class QuestOffers {
 
@@ -68,9 +72,25 @@ final class QuestOffers {
         }
         List<TrainerEntry> entries = new ArrayList<>(offers.size());
         for (NpcOffer offer : offers) {
-            entries.add(entry(offer, status(subject, offer.id())));
+            entries.add(entry(offer, status(subject, offer.id())).withTrack(track(offer.id())));
         }
         return new TrainerOffers(TrainerText.line("part.quests"), entries);
+    }
+
+    /**
+     * The track a quest is about, when its giver block's {@code Subject} names a usable one (a trainer's task for a
+     * skill): its card then files on that skill's tile, beside its lessons. Null files it on the Quests tile.
+     */
+    @Nullable
+    private static String track(@Nonnull String questId) {
+        try {
+            Quest quest = ProgressionRuntime.quests().quest(questId);
+            TrackDef def = quest == null ? null : TrackService.def(quest.npcSubject());
+            return def == null ? null : def.id();
+        } catch (Throwable t) {
+            SafeLog.fine("[trainer] could not read what a quest is about: " + t.getMessage());
+            return null;
+        }
     }
 
     /** One quest's row and page; its button opens the character's quest list on it. */
