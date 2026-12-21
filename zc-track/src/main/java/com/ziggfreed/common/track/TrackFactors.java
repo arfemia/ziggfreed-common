@@ -433,6 +433,16 @@ public final class TrackFactors {
         }
     }
 
+    /**
+     * The pick's own id a {@value #PICK} Param ({@code <Track>/<Pick>}) names, lower-cased, or null for a Param of
+     * another shape: how anything reading such a Param outside a check (a page drawing the talent) finds the pick.
+     */
+    @Nullable
+    public static String pickId(@Nullable String param) {
+        String[] parts = split(param);
+        return parts == null || parts[1].isEmpty() ? null : TrackKey.normalize(parts[1]);
+    }
+
     /** {@code <Track>/<Tier>} as its two halves, or null when it is not that shape. */
     @Nullable
     private static String[] split(@Nullable String param) {

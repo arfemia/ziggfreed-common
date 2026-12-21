@@ -8,6 +8,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.hypixel.hytale.server.core.Message;
+import com.ziggfreed.common.inventory.ItemIds;
 import com.ziggfreed.common.track.TrackDef;
 import com.ziggfreed.common.track.TrackService;
 import com.ziggfreed.common.track.TrackText;
@@ -140,13 +141,13 @@ public final class PickClaims implements LedgerSource {
                 PickOptionAsset asset = PickOptionConfig.getInstance().resolve(option);
                 Pill tag = owed.preselected().contains(option)
                         ? Pill.of(TrackText.line("claims.tag.remembered"), Tone.AVAILABLE) : null;
-                lines.add(new DetailLine(Picture.item(asset == null ? null : asset.icon()), TrackText.pickName(option),
-                        null, tag, Tick.NONE, null, false));
+                // An option naming no picture the server has shows the picture of the pick offering it.
+                String icon = asset == null ? null : asset.icon();
+                Picture picture = ItemIds.iconPath(icon) != null ? Picture.item(icon) : PickPicture.of(owed.pickId());
+                lines.add(new DetailLine(picture, TrackText.pickName(option), null, tag, Tick.NONE, null, false));
             }
         } else {
-            TrackPickAsset asset = TrackPickConfig.getInstance().resolve(owed.pickId());
-            lines.add(DetailLine.of(Picture.item(asset == null ? null : asset.icon()),
-                    TrackText.pickName(owed.pickId())));
+            lines.add(DetailLine.of(PickPicture.of(owed.pickId()), TrackText.pickName(owed.pickId())));
         }
         Message meta = owed.choose() > 1 ? TrackText.line("claims.block.choose", owed.choose()) : null;
         String id = owed.slot() != null ? owed.slot() : owed.pickId();

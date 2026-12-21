@@ -96,6 +96,7 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
     @Nullable protected ContentTextAsset text;
     @Nullable protected String icon;
     @Nullable protected PlateComposition plate;
+    @Nullable protected String[] plateItems;
     @Nullable protected Integer order;
     @Nullable protected String category;
     @Nullable private GateSpec gate;
@@ -153,9 +154,20 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
                     (a, v) -> a.plate = v, a -> a.plate, (a, p) -> a.plate = p.plate)
             .documentation("The banner across the top of the track's page, made from pictures the game already "
                     + "has: a colour or a gradient, an optional glow and texture, and item or NPC pictures placed on "
-                    + "the banner, the track's own picture drawn first. Leave it out for its category's Plate, else "
-                    + "the track's picture on a plain plate in its category's colour. One piece: a layer that writes "
-                    + "it replaces the inherited one whole.").add()
+                    + "the banner, the track's own picture drawn first. Leave it out for its category's Plate with "
+                    + "the track's own pictures in its places (PlateItems), else those pictures on a plain plate in "
+                    + "its category's colour. One piece: a layer that writes it replaces the inherited one whole.")
+            .add()
+            .appendInherited(new KeyedCodec<>("PlateItems", Codec.STRING_ARRAY, false),
+                    (a, v) -> a.plateItems = v, a -> a.plateItems, (a, p) -> a.plateItems = p.plateItems)
+            .metadata(EditorSchema.assetRef(Item.class))
+            .documentation("The items pictured on the track's banner, in order: they take the places its Plate "
+                    + "(else its category's) puts pictures, so tracks sharing a category's Plate each show their own. "
+                    + "Fewer items than places draws fewer pictures; an item the server does not have is skipped. "
+                    + "Leave it out to keep the pictures of a Plate the track writes itself; under its category's "
+                    + "Plate the pictures are then read from the track: its branches' pictures, the items its "
+                    + "sources name, then its own picture, and with none of those the category's.")
+            .add()
             .appendInherited(new KeyedCodec<>("Order", Codec.INTEGER, false),
                     (a, v) -> a.order = v, a -> a.order, (a, p) -> a.order = p.order)
             .metadata(EditorSchema.defaultValue(0L))
@@ -350,6 +362,22 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
     @Nullable
     public PlateComposition plate() {
         return plate;
+    }
+
+    /** The items its banner pictures ({@code PlateItems}), trimmed, blanks left out, in order; empty when it names none. */
+    @Nonnull
+    public List<String> plateItems() {
+        if (plateItems == null) {
+            return List.of();
+        }
+        List<String> out = new ArrayList<>(plateItems.length);
+        for (String item : plateItems) {
+            String kept = blankToNull(item);
+            if (kept != null) {
+                out.add(kept);
+            }
+        }
+        return List.copyOf(out);
     }
 
     /** Its place among the tracks; 0 unless authored. */
@@ -876,7 +904,8 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
                 .appendInherited(new KeyedCodec<>("Icon", Codec.STRING, false),
                         (o, v) -> o.icon = v, o -> o.icon, (o, p) -> o.icon = p.icon)
                 .metadata(EditorSchema.assetRef(Item.class))
-                .documentation("The item whose picture stands for the branch.").add()
+                .documentation("The item whose picture stands for the branch: on its track's banner, and on each "
+                        + "of its picks that names no picture of its own and raises no pictured stat.").add()
                 .appendInherited(new KeyedCodec<>("Order", Codec.INTEGER, false),
                         (o, v) -> o.order = v, o -> o.order, (o, p) -> o.order = p.order)
                 .metadata(EditorSchema.defaultValue(0L))

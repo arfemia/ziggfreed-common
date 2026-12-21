@@ -1,16 +1,24 @@
 package com.ziggfreed.common.proc;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.TreeMap;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 
 import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
+import com.ziggfreed.common.factor.FactorCondition;
+import com.ziggfreed.common.progress.gate.GateClause;
+import com.ziggfreed.common.progress.gate.GateSpec;
+import com.ziggfreed.common.track.TrackFactors;
+import com.ziggfreed.common.track.TrackKey;
 
 /**
  * The {@code defaults < pack < owner} fold of every {@link ProcAsset}, and the live procs each trigger asks, in run
@@ -41,7 +49,7 @@ public final class ProcConfig extends AbstractKeyedAssetConfig<ProcAsset> {
      */
     record Folded(@Nonnull Map<ProcTrigger, List<Def>> byTrigger, boolean asksRoots,
             @Nonnull List<ProcAsset.Effect> ownWatch, @Nonnull List<ProcAsset.Effect> foeWatch, double allyReach,
-            boolean givesBack, double creatureReach) {
+            boolean givesBack, double creatureReach, @Nonnull Map<String, List<String>> abilitiesByPick) {
     }
 
     private volatile Folded folded;
@@ -121,6 +129,48 @@ public final class ProcConfig extends AbstractKeyedAssetConfig<ProcAsset> {
         return folded().creatureReach();
     }
 
+    /**
+     * The abilities ({@code Ability.Names}, as written) the live procs asking for the pick {@code pickId} (its own id,
+     * any case) name: a proc whose {@code Requires} (its top level, or an AllOf or AnyOf group) asks
+     * {@code ziggfreedcommon:track_pick} of it. What a talent changes about a consumer's abilities, for a page drawing
+     * the talent. Empty for none.
+     */
+    @Nonnull
+    public List<String> abilitiesOfPick(@Nonnull String pickId) {
+        List<String> names = folded().abilitiesByPick().get(TrackKey.normalize(pickId));
+        return names == null ? List.of() : names;
+    }
+
+    /** Add to {@code into} under each pick {@code requires} asks track_pick of the ability names {@code names}. */
+    private static void notePicks(@Nullable GateSpec requires, @Nonnull List<String> names,
+            @Nonnull Map<String, List<String>> into) {
+        if (requires == null || names.isEmpty()) {
+            return;
+        }
+        List<GateClause> clauses = new ArrayList<>();
+        clauses.add(requires);
+        clauses.addAll(Arrays.asList(requires.allOfOrEmpty()));
+        clauses.addAll(Arrays.asList(requires.anyOfOrEmpty()));
+        for (GateClause clause : clauses) {
+            if (clause == null) {
+                continue;
+            }
+            for (FactorCondition condition : clause.factorsOrEmpty()) {
+                String pick = condition == null || !TrackFactors.PICK.equalsIgnoreCase(condition.getFactor()) ? null
+                        : TrackFactors.pickId(condition.getParam());
+                if (pick == null) {
+                    continue;
+                }
+                List<String> held = into.computeIfAbsent(pick, k -> new ArrayList<>());
+                for (String name : names) {
+                    if (!held.contains(name)) {
+                        held.add(name);
+                    }
+                }
+            }
+        }
+    }
+
     @Nonnull
     private Folded folded() {
         Folded local = folded;
@@ -156,6 +206,7 @@ public final class ProcConfig extends AbstractKeyedAssetConfig<ProcAsset> {
         double creatureReach = 0.0;
         List<ProcAsset.Effect> own = new ArrayList<>();
         List<ProcAsset.Effect> foe = new ArrayList<>();
+        Map<String, List<String>> byPick = new HashMap<>();
         for (Map.Entry<String, ProcAsset> entry : sorted) {
             ProcAsset proc = entry.getValue();
             ProcTrigger trigger = proc == null ? null : proc.trigger();
@@ -173,6 +224,9 @@ public final class ProcConfig extends AbstractKeyedAssetConfig<ProcAsset> {
             }
             ProcAsset.Ability ability = proc.ability();
             asksRoots |= ability != null && !ability.roots().isEmpty();
+            if (ability != null) {
+                notePicks(proc.requires(), ability.names(), byPick);
+            }
             givesBack |= proc.actions().stream().anyMatch(action -> action.giveBack() != null);
             ProcAsset.Effect effect = proc.effect();
             if (trigger.aboutEffect() && effect != null) {
@@ -183,7 +237,9 @@ public final class ProcConfig extends AbstractKeyedAssetConfig<ProcAsset> {
         for (Map.Entry<ProcTrigger, List<Def>> entry : out.entrySet()) {
             frozen.put(entry.getKey(), List.copyOf(entry.getValue()));
         }
+        Map<String, List<String>> picks = new HashMap<>();
+        byPick.forEach((pick, names) -> picks.put(pick, List.copyOf(names)));
         return new Folded(frozen, asksRoots, List.copyOf(own), List.copyOf(foe), allyReach, givesBack,
-                creatureReach);
+                creatureReach, Map.copyOf(picks));
     }
 }

@@ -68,7 +68,10 @@ public final class PickRewardKind implements RewardHandler {
         return PickRewardKind::chipFor;
     }
 
-    /** "Learn <pick>" beside the pick's own {@code Icon}; null for another kind or a pick this server does not have. */
+    /**
+     * "Learn <pick>" beside the item standing for the pick ({@link PickPicture#item}); null for another kind or a pick
+     * this server does not have.
+     */
     @Nullable
     public static RewardChip chipFor(@Nonnull RewardSpec spec) {
         if (!KIND.equalsIgnoreCase(spec.kind())) {
@@ -79,7 +82,7 @@ public final class PickRewardKind implements RewardHandler {
             return null;
         }
         Message name = TrackText.pickName(pick.id());
-        return RewardChip.picture(pick.asset().icon(), TrackText.line("reward.pick", name), name);
+        return RewardChip.picture(PickPicture.item(pick.id()), TrackText.line("reward.pick", name), name);
     }
 
     /**

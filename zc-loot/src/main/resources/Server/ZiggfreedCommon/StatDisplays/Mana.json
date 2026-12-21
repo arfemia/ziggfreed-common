@@ -1,0 +1,4 @@
+{
+  "$Comment": "The game's Mana stat, pictured by the game's mana potion wherever a page draws it beside what raises it, such as a talent (the game ships no mana picture of its own for pages). Point Icon at another item or texture to change it.",
+  "Icon": { "ItemId": "Potion_Mana" }
+}

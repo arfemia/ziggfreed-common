@@ -8,6 +8,9 @@
   "Tags": {
     "ZigGrantFamily": [
       "Combat"
+    ],
+    "ZigIcon": [
+      "UI/StatusEffects/Burn.png"
     ]
   }
 }

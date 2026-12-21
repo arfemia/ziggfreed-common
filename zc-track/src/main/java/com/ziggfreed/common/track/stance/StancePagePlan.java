@@ -20,6 +20,7 @@ import com.ziggfreed.common.progress.gate.RefusalLines;
 import com.ziggfreed.common.track.TrackKey;
 import com.ziggfreed.common.track.TrackText;
 import com.ziggfreed.common.track.asset.SlotRow;
+import com.ziggfreed.common.track.pick.PickPicture;
 import com.ziggfreed.common.track.pick.TrackPicks;
 import com.ziggfreed.common.track.tree.TreeGrants;
 import com.ziggfreed.common.ui.kit.ActionLook;
@@ -437,11 +438,10 @@ final class StancePagePlan {
         }
     }
 
-    /** The picture of the face {@code faceId}: its pick's icon. */
+    /** The picture of the face {@code faceId}: its pick's picture ({@link PickPicture}). */
     @Nonnull
     private static Picture facePicture(@Nonnull String faceId) {
-        TrackPicks.PickDef pick = TrackPicks.pick(faceId);
-        return Picture.item(pick == null ? null : pick.asset().icon());
+        return PickPicture.of(faceId);
     }
 
     /** A price's lines, or the one line saying it is free. */
