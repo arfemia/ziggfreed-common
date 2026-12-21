@@ -700,12 +700,12 @@ final class StancePagePlan {
         return PickPicture.of(faceId);
     }
 
-    /** Plain lines, one per message. */
+    /** Plain lines, one per message, each wrapping: a number with what it is bound to runs past one line. */
     @Nonnull
     private static List<DetailLine> lines(@Nonnull List<Message> messages) {
         List<DetailLine> out = new ArrayList<>(messages.size());
         for (Message line : messages) {
-            out.add(DetailLine.of(Picture.NONE, line));
+            out.add(DetailLine.of(Picture.NONE, line).wrapped());
         }
         return out;
     }

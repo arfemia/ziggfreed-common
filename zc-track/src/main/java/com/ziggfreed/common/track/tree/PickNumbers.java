@@ -999,7 +999,7 @@ public final class PickNumbers {
 
     /**
      * The line {@code key} is over a number, or null when it is not shipped or names a stat nobody named. The number
-     * binds typed, so the label's plural counts by it: a typed param has no ink of its own ({@code KitText.figure}).
+     * binds typed, so the label's plural counts by it.
      */
     @Nullable
     private static Message worded(@Nonnull String key, @Nonnull Number shown, @Nonnull Leaf leaf) {

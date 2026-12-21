@@ -156,7 +156,8 @@ final class LearnOffers {
         }
         List<DetailLine> lines = new ArrayList<>(said.size());
         for (Message line : said) {
-            lines.add(DetailLine.of(Picture.NONE, line));
+            // Wrapping: a number with what it is bound to ("while you hold a Woodcutting tool") runs past one line.
+            lines.add(DetailLine.of(Picture.NONE, line).wrapped());
         }
         return new DetailBlock("gives", TrainerText.line("learn.gives"),
                 repeats ? TrainerText.line("learn.gives.rank", rank) : null, lines);

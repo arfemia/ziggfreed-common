@@ -17,7 +17,6 @@ import com.ziggfreed.common.grant.StatGrant;
 import com.ziggfreed.common.i18n.LangCatalog;
 import com.ziggfreed.common.i18n.Msg;
 import com.ziggfreed.common.stats.condition.ActConditions;
-import com.ziggfreed.common.ui.kit.KitText;
 import com.ziggfreed.common.ui.kit.Stat;
 import com.ziggfreed.common.ui.kit.Tone;
 
@@ -55,8 +54,8 @@ public final class TreeGrants {
 
     /**
      * What {@code grants} give taken {@code times} times (a pick at that rank: each take grants them once more), as lines
-     * in order: a stat's amount summed over the takes, in the kit's figure ink ({@link KitText#figure}), a grant of
-     * another kind its one line; empty for none or for no take.
+     * in order: a stat's amount summed over the takes, a grant of another kind its one line; empty for none or for no
+     * take.
      */
     @Nonnull
     public static List<Message> lines(@Nonnull List<Grant> grants, int times) {
@@ -208,12 +207,11 @@ public final class TreeGrants {
     }
 
     /**
-     * A signed amount on a stat, flat or percent, in the kit's figure ink: the stat's tooltip row when one is shipped,
-     * the amount as its value, else the same shape over the stat's name.
+     * A signed amount on a stat, flat or percent: the stat's tooltip row when one is shipped, the amount as its value,
+     * else the same shape over the stat's name.
      */
     @Nonnull
-    private static Message statLine(@Nullable String statId, @Nonnull Message signed) {
-        Message amount = KitText.figure(signed);
+    private static Message statLine(@Nullable String statId, @Nonnull Message amount) {
         String row = tooltipRow(statId);
         if (row != null && LangCatalog.has(row)) {
             return Msg.keyNamed(row, Map.of(ROW_VALUE, amount));
