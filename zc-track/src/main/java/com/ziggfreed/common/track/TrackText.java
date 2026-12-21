@@ -58,9 +58,6 @@ public final class TrackText {
     /** Each consumer's names for its own tracks ({@link #nameSource}), by owner. */
     private static final Map<String, Function<String, Message>> NAME_SOURCES = new ConcurrentHashMap<>();
 
-    /** Each consumer's own pick-text words ({@link #argSource}), by the prefix a sentinel starts with. */
-    private static final Map<String, Function<String, Object>> ARG_SOURCES = new ConcurrentHashMap<>();
-
     private TrackText() {
     }
 
@@ -68,13 +65,15 @@ public final class TrackText {
      * A consumer answers its own pick-text sentinels here: an argument an author writes as {@code "<prefix><rest>"}
      * (for instance {@code "@yourmod:LogKeep:10"}, the prefix {@code "@yourmod:"}) reaches {@code source} with
      * {@code rest}, and a typed number or a {@code Message} it answers is bound in place of the sentinel, so a line
-     * quoting an owner's setting follows the setting. A null answer leaves the authored text as written. Registering
-     * again under one prefix replaces its source. The prefix starts with {@code @} and is not one this module reads.
-     * Where nothing answers (the consumer's mod is not running), a sentinel ending in {@code :<whole number>} binds
-     * that number, so its line quotes the authored figure.
+     * quoting an owner's setting follows the setting. Registering again under one prefix replaces its source. The
+     * prefix starts with {@code @} and is not one this module reads. Where nothing answers (the consumer's mod is not
+     * running, or its source answers null), a sentinel ending in {@code :<whole number>} binds that number, so its line
+     * quotes the authored figure; else a registered word reads as nothing ({@link ContentArgs#unanswered}). The one
+     * registry is zc-core's {@link ContentArgs#source}, so the word reads the same in a shop offer's or a Claim's text
+     * as in a pick's.
      */
     public static void argSource(@Nonnull String prefix, @Nonnull Function<String, Object> source) {
-        ARG_SOURCES.put(prefix, source);
+        ContentArgs.source(prefix, source);
     }
 
     /** One of this module's lines, its arguments bound as given. */
@@ -164,18 +163,10 @@ public final class TrackText {
      * that is none or names no whole wait, so the authored text stays as written. A line saying how often a talent
      * works reads it from the proc, so a retune on the owner screen changes the line with it; any other number the proc
      * holds reads the same way, {@code @proc:<Proc id>.<Leaf>} ({@link #procLeaf}). It also answers
-     * {@link #COUNTER_SIZE} and, first, each consumer's {@link #argSource} prefix.
+     * {@link #COUNTER_SIZE}. A consumer's word ({@link #argSource}, like {@code @build:}) is asked first, by
+     * {@link ContentArgs}, and one nothing answers reads as {@link ContentArgs#unanswered} says (the number it ends in).
      */
     private static final ContentTextAsset.ArgLookup PROC_ARGS = sentinel -> {
-        for (Map.Entry<String, Function<String, Object>> source : ARG_SOURCES.entrySet()) {
-            if (sentinel.startsWith(source.getKey())) {
-                try {
-                    return source.getValue().apply(sentinel.substring(source.getKey().length()));
-                } catch (Throwable t) {
-                    return null;
-                }
-            }
-        }
         if (sentinel.startsWith(COUNTER_SIZE) && sentinel.endsWith(".Size")) {
             String counter = sentinel.substring(COUNTER_SIZE.length(), sentinel.length() - ".Size".length()).trim();
             CounterConfig.Def def = counter.isEmpty() ? null
@@ -191,15 +182,7 @@ public final class TrackText {
             return procLeaf(sentinel.substring(PROC_SECONDS.length()));
         }
         if (!sentinel.startsWith(PROC_SECONDS)) {
-            // A word no consumer answered (its mod is not running): the number it ends in, so the line still reads.
-            int colon = sentinel.lastIndexOf(':');
-            if (colon > 0 && colon < sentinel.length() - 1) {
-                try {
-                    return Long.valueOf(Long.parseLong(sentinel.substring(colon + 1).trim()));
-                } catch (NumberFormatException e) {
-                    return null;
-                }
-            }
+            // A word no source answered: ContentArgs.unanswered's one fallback reads it (the number it ends in).
             return null;
         }
         String id = sentinel.substring(PROC_SECONDS.length(), sentinel.length() - ".Seconds".length()).trim();
@@ -285,7 +268,26 @@ public final class TrackText {
         String trimmed = id.trim();
         ContentTextAsset text = pickText(trimmed, true);
         String key = text == null ? null : blankToNull(text.getTitleKey());
-        return key != null ? ContentKeys.tr(key, ContentArgs.expand(text.titleArgs(), PROC_ARGS)) : Msg.raw(trimmed);
+        return key != null ? ContentKeys.tr(key, ContentArgs.expand(text.titleArgs(), argsOf(trimmed)))
+                : Msg.raw(trimmed);
+    }
+
+    /**
+     * {@link #PROC_ARGS} for the pick {@code id}'s own text, where a {@code PickService.BUILD_WORD} naming no pick
+     * ({@code "@build:"}, {@code "@build:.Last"}) reads the pick itself: so one skeleton's line ("Opens saved build
+     * {0}") serves every key written under it, each saying the build its own row numbers.
+     */
+    @Nonnull
+    private static ContentTextAsset.ArgLookup argsOf(@Nonnull String id) {
+        return sentinel -> {
+            if (sentinel.startsWith(PickService.BUILD_WORD)) {
+                String rest = sentinel.substring(PickService.BUILD_WORD.length()).trim();
+                if (rest.isEmpty() || rest.startsWith(".")) {
+                    return PickService.buildWord(id + rest);
+                }
+            }
+            return PROC_ARGS.resolve(sentinel);
+        };
     }
 
     /**
@@ -300,7 +302,7 @@ public final class TrackText {
         }
         ContentTextAsset text = pickText(id.trim(), false);
         String key = text == null ? null : blankToNull(text.getFlavorKey());
-        return key == null ? null : ContentKeys.tr(key, ContentArgs.expand(text.flavorArgs(), PROC_ARGS));
+        return key == null ? null : ContentKeys.tr(key, ContentArgs.expand(text.flavorArgs(), argsOf(id.trim())));
     }
 
     /** The {@code Text} of the option file {@code id} names if it writes the key asked for, else the pick file's. */

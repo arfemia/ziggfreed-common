@@ -17,6 +17,7 @@ import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
 import com.ziggfreed.common.asset.EditorSchema;
 import com.ziggfreed.common.asset.OwnerLayerReader;
+import com.ziggfreed.common.progress.asset.GeneratorRows;
 import com.ziggfreed.common.track.source.TrackSources;
 import com.ziggfreed.common.util.OwnerFiles;
 
@@ -437,6 +438,9 @@ public final class TrackSettingsAsset implements JsonAssetWithMap<String, Defaul
         @Nonnull
         private static volatile Path directory = OwnerFiles.DIRECTORY;
 
+        /** The prestige switch the generated families were last written under: on, as an unwritten server reads. */
+        private static volatile boolean prestigeWritten = true;
+
         private Config() {
         }
 
@@ -479,9 +483,19 @@ public final class TrackSettingsAsset implements JsonAssetWithMap<String, Defaul
             return directory.resolve(FILE);
         }
 
-        /** (Re)read {@code track-settings.json} into the fold's owner layer. */
+        /**
+         * (Re)read {@code track-settings.json} into the fold's owner layer; run after every pack fold too. When the
+         * server's prestige switch ({@link TrackSettingsAsset#prestigeEnabled}) has moved since the generated
+         * families were last written, they are written again, so a family over the tracks a player can prestige (a
+         * shop's prestige offers, {@code TrackAsset.prestigeReachable}) follows it with no restart.
+         */
         public static void reloadOwnerLayer() {
             OwnerLayerReader.apply("track", file(), TrackSettingsAsset.class, CODEC, INSTANCE, "track settings");
+            boolean prestige = INSTANCE.settings().prestigeEnabled();
+            if (prestige != prestigeWritten) {
+                prestigeWritten = prestige;
+                GeneratorRows.refoldAll();
+            }
         }
     }
 }

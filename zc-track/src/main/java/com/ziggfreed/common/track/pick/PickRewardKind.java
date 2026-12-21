@@ -141,6 +141,12 @@ public final class PickRewardKind implements RewardHandler {
         }
     }
 
+    /** Held while the player owns the pick as often as it may be taken ({@link PickService#held}): a teach gives nothing. */
+    @Override
+    public boolean held(@Nonnull RewardSpec spec, @Nonnull Subject subject) {
+        return PickService.held(subject.id(), trackOf(spec), pickOf(spec));
+    }
+
     @Override
     @Nullable
     public String retryCommand(@Nonnull RewardSpec spec, @Nonnull Subject subject, @Nonnull String sourceId) {

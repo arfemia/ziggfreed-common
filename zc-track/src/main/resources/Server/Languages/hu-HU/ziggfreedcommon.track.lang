@@ -635,7 +635,6 @@ form.builds.heading.builds = Buildek
 form.builds.max = Buildek mindenkinek
 form.builds.max.hint = Hány buildet menthet el minden játékos a pályán, és válthat köztük. A 0 csak a kulccsal nyitottakat tartja meg.
 form.builds.slots = További buildek
-form.builds.slots.hint = Minden további build a száma, egy egyenlőségjel és a hozzá nyitó tehetség, vesszővel elválasztva: III=Your_Build_Key. A Track szó kapcsos zárójelben egy tehetségen belül a pálya saját azonosítóját jelenti. Az előzővel egyező vagy annál kisebb szám nem változtat semmin. A build saját feltétele a fájlban marad.
 form.builds.heading.swap = Csere ára
 form.builds.swap.essence = Életesszencia cserénként
 form.builds.swap.essence.hint = Mennyibe kerül Életesszenciában a csere egy mentett buildre. A 0 ingyenes.

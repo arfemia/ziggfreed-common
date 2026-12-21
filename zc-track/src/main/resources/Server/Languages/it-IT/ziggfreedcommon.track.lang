@@ -635,7 +635,6 @@ form.builds.heading.builds = Build
 form.builds.max = Build per tutti
 form.builds.max.hint = Quante build ogni giocatore può salvare sul percorso e alternare. 0 non ne tiene nessuna tranne quelle che apre una chiave.
 form.builds.slots = Altri build
-form.builds.slots.hint = Ogni build in più è il suo numero, un segno di uguale e la scelta che la apre, separati da virgole: III=Your_Build_Key. La parola Track tra parentesi graffe dentro una scelta sta per l'id del percorso stesso. Un numero pari o inferiore a quello sopra non cambia nulla. La condizione propria di una build resta nel file.
 form.builds.heading.swap = Prezzo del cambio
 form.builds.swap.essence = Essenza Vitale per cambio
 form.builds.swap.essence.hint = Quanto costa in Essenza Vitale passare a una build salvata. 0 è gratis.

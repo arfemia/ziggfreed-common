@@ -126,7 +126,7 @@ import com.ziggfreed.common.validation.Severity;
  *   <li>WARNING, for the trees' looks ({@link #auditLooks}): {@link #UNKNOWN_PICK_FRAME},
  *       {@link #UNREADABLE_BRANCH_COLOR};</li>
  *   <li>WARNING, for trees ({@link #auditTrees}): {@link #UNDECLARED_BRANCH}, {@link #UNKNOWN_GATE_BRANCH}, {@link #UNKNOWN_STARTER_PICK}, {@link #RESERVED_PICK_ID},
- *       {@link #UNNUMBERED_LOADOUT_SLOT}, {@link #UNKNOWN_LOADOUT_SLOT_PICK} (a track's own {@code Loadouts.Slots}
+ *       {@link #UNKNOWN_LOADOUT_SLOT_PICK} (a track's own {@code Loadouts.Slots}
  *       row, its {@code Requires} the gate audit's); then the shape audit
  *       ({@link TrackTreeAudit}: branches, row gates and their slack, branch totals, node faces, the starter build
  *       walked to the whole pool, stat ceilings, grant kinds) and the pick generators' findings
@@ -184,7 +184,6 @@ public final class TrackValidator {
     public static final String PRICE_ON_CHOICE = "PRICE_ON_CHOICE";
     public static final String UNKNOWN_SCALING_CURVE = "UNKNOWN_SCALING_CURVE";
     public static final String SCALING_WITHOUT_PRICE = "SCALING_WITHOUT_PRICE";
-    public static final String UNNUMBERED_LOADOUT_SLOT = "UNNUMBERED_LOADOUT_SLOT";
     public static final String UNKNOWN_LOADOUT_SLOT_PICK = "UNKNOWN_LOADOUT_SLOT_PICK";
     public static final String UNKNOWN_GRANT_STAT = "UNKNOWN_GRANT_STAT";
     public static final String UNDECLARED_BRANCH = "UNDECLARED_BRANCH";
@@ -1055,10 +1054,10 @@ public final class TrackValidator {
     }
 
     /**
-     * The {@code Loadouts.Slots} rows {@code track} reads (its own, or its category's): a row whose id reads as no
-     * build number opens nothing ({@link #UNNUMBERED_LOADOUT_SLOT}), and a row whose key pick, {@code {Track}} filled
-     * with the track's id, is no loaded pick never opens ({@link #UNKNOWN_LOADOUT_SLOT_PICK}; one switched off is
-     * passed over quietly). A row's {@code Requires} is the gate audit's.
+     * The {@code Loadouts.Slots} rows {@code track} reads (its own, or its category's): a row whose key pick,
+     * {@code {Track}} filled with the track's id, is no loaded pick never opens ({@link #UNKNOWN_LOADOUT_SLOT_PICK}; one
+     * switched off is passed over quietly). A row's {@code Requires} is the gate audit's. Each row numbers the next
+     * build past {@code Max} by its place in the list, so no id is read as a number.
      */
     static void auditLoadoutRows(@Nonnull TrackAsset track, @Nonnull List<SlotRow> rows,
             @Nonnull Collection<TrackPicks.PickDef> picks, @Nonnull Predicate<String> switchedOff,
@@ -1071,11 +1070,6 @@ public final class TrackValidator {
             known.add(pick.id());
         }
         for (SlotRow row : rows) {
-            if (row.number() <= 0) {
-                out.add(Finding.warning(DOMAIN, UNNUMBERED_LOADOUT_SLOT, "track '" + track.getId() + "' Loadouts "
-                        + "slot '" + row.id() + "' has an id that is no build number (write III or 3), so it opens "
-                        + "nothing", track.getId()));
-            }
             String key = row.pick(track.getId());
             if (key != null && !known.contains(key) && !switchedOff.test(key)) {
                 out.add(Finding.warning(DOMAIN, UNKNOWN_LOADOUT_SLOT_PICK, "track '" + track.getId() + "' Loadouts "

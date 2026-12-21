@@ -95,7 +95,7 @@ public final class TrackSchemaDocs {
                     + "`Pick`) teaches it when its Claim is collected.\n\n"
                     + "A pick's `Cost.Scaling` grows its `Cost.Price` with each take already owned (`Curve`, "
                     + "`Multiplier`, `SoftCap`). A track's `Loadouts.Slots` opens further saved builds past "
-                    + "`Loadouts.Max`, each a `SlotRow` whose `Id` is the build's number and whose `Pick` may write "
+                    + "`Loadouts.Max`, one a `SlotRow` in order (the first is build `Max` + 1), whose `Pick` may write "
                     + "`{Track}` for the track's id. One respec of a kind of pick (it clears every pick of one "
                     + "`ResetsAs` kind on every track, or only those its `Only` names, gives back each take's price "
                     + "today at its `Refund` shares and keeps what was only ever taught and what its `Keep` names) is "

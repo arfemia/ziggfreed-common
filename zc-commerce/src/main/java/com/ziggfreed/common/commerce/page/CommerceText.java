@@ -8,6 +8,7 @@ import javax.annotation.Nullable;
 
 import com.hypixel.hytale.server.core.Message;
 
+import com.ziggfreed.common.i18n.ContentArgs;
 import com.ziggfreed.common.i18n.ContentKeys;
 import com.ziggfreed.common.i18n.Msg;
 import com.ziggfreed.common.text.ContentTextAsset;
@@ -37,9 +38,12 @@ import com.ziggfreed.common.util.PeriodMath;
  *
  * <p>The resolver is asked about EVERY authored argument rather than only the {@code @}-prefixed
  * sentinels, because a generated id is written bare - it is the value the generator substituted, not
- * a sentinel an author typed. It answers null for anything it does not recognise, and an unanswered
- * argument is passed through exactly as authored: that is how an author finds out they wrote
- * something nothing provides, where a blank would read as a broken translation.
+ * a sentinel an author typed. It answers null for anything it does not recognise; then the library's
+ * own words and every word a module registered are read ({@link ContentArgs}, with no consumer at all),
+ * and a word none of them answered reads as {@link ContentArgs#unanswered} says (a registered word never
+ * as written). Any other unanswered argument is passed through exactly as authored: that is how an
+ * author finds out they wrote something nothing provides, where a blank would read as a broken
+ * translation.
  */
 public final class CommerceText {
 
@@ -127,8 +131,9 @@ public final class CommerceText {
 
     /**
      * Authored arguments as a localization template binds them: each one offered to the resolver
-     * first, {@code @amount} answered with a grouped number when nothing else did, and anything
-     * still unanswered passed through as the literal it was written as.
+     * first, then read as one of {@link ContentArgs}'s words, {@code @amount} answered with a grouped
+     * number when nothing else did, a word still unanswered read as {@link ContentArgs#unanswered}
+     * says, and anything else passed through as the literal it was written as.
      */
     @Nonnull
     public static Object[] args(@Nullable List<String> authored, @Nullable ArgResolver resolver) {
@@ -162,10 +167,17 @@ public final class CommerceText {
                 // A consumer's naming failing costs this argument's word, never the whole line.
             }
         }
+        // The library's own words and every word a module registered (ContentArgs), so a server running no consumer
+        // reads an offer's @num:, @key: or @build: as a pick's text reads them.
+        Object word = ContentArgs.nested(token);
+        if (word != null) {
+            return word;
+        }
         if (ContentTextAsset.ARG_AMOUNT.equals(token)) {
             return NumberFormatter.grouped(amount);
         }
-        return token;
+        Object unanswered = ContentArgs.unanswered(token);
+        return unanswered != null ? unanswered : token;
     }
 
     // ==================== the clock ====================

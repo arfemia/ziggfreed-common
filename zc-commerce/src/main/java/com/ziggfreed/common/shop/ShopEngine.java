@@ -46,7 +46,9 @@ import com.ziggfreed.common.util.SafeLog;
  *       {@code Requires} ({@link RewardGrants#firstRowFailure}): the grant pays a row it refuses nothing, so
  *       a buyer one refuses is refused here, with that gate's token, before any price is taken.</li>
  *   <li><b>limits</b> - the commerce store's counts against the offer's own
- *       {@link PurchaseLimits}, using ONE day number threaded through the whole purchase.</li>
+ *       {@link PurchaseLimits}, using ONE day number threaded through the whole purchase; and an offer whose every
+ *       reward the buyer holds already ({@link RewardGrants#heldAll}: a pick they own) reads as bought as often as
+ *       it may be, so nothing is ever sold twice.</li>
  *   <li><b>afford</b> - {@link CostEngine#check}, naming the first shortfall.</li>
  *   <li><b>room</b> - ONE batch fit probe over the whole reward list
  *       ({@link LootRewardKinds#canAddAll}). Asking per reward asks each about the same last free
@@ -221,6 +223,11 @@ public final class ShopEngine {
         PurchaseCheck limits = checkLimits(subject, offer, epochDay(nowMs));
         if (!limits.ok()) {
             return limits;
+        }
+        // Every reward something the buyer holds already (a pick they own): the price would buy nothing, so it reads
+        // as an offer bought as often as it may be, on every surface that sells it.
+        if (RewardGrants.heldAll(offer.rewards(), subject, kinds.get())) {
+            return PurchaseCheck.refused(REASON_LIMIT_TOTAL);
         }
         Cost price = priceFor(subject, offer);
         CostEngine.Affordability afford = costs.check(subject, price);

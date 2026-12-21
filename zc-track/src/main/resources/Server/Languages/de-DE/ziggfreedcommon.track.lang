@@ -635,7 +635,6 @@ form.builds.heading.builds = Builds
 form.builds.max = Builds für alle
 form.builds.max.hint = Wie viele Builds jeder Spieler auf dem Track speichern und zwischen ihnen wechseln darf. 0 behält keinen außer denen, die ein Schlüssel öffnet.
 form.builds.slots = Weitere Builds
-form.builds.slots.hint = Jeder weitere Build ist seine Nummer, ein Gleichheitszeichen und die Wahl, die ihn öffnet, durch Kommas getrennt: III=Your_Build_Key. Das Wort Track in geschweiften Klammern in einer Wahl steht für die eigene ID des Tracks. Eine Nummer, die gleich oder kleiner als die darüber ist, ändert nichts. Die eigene Bedingung eines Builds bleibt in der Datei.
 form.builds.heading.swap = Wechselpreis
 form.builds.swap.essence = Lebensessenz pro Wechsel
 form.builds.swap.essence.hint = Was ein Wechsel zu einem gespeicherten Build an Lebensessenz kostet. 0 ist gratis.

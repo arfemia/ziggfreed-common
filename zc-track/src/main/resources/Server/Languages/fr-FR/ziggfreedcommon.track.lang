@@ -635,7 +635,6 @@ form.builds.heading.builds = Builds
 form.builds.max = Builds pour tout le monde
 form.builds.max.hint = Combien de builds chaque joueur peut enregistrer sur la piste et échanger entre eux. 0 n'en garde aucun, hors ceux qu'une clé ouvre.
 form.builds.slots = Builds en plus
-form.builds.slots.hint = Chaque build supplémentaire s'écrit son numéro, un signe égal et le choix qui l'ouvre, séparés par des virgules : III=Your_Build_Key. Le mot Track entre accolades dans un choix représente l'id de la piste elle-même. Un numéro égal ou inférieur au précédent ne change rien. La condition propre à un build reste dans le fichier.
 form.builds.heading.swap = Prix du changement
 form.builds.swap.essence = Essence de vie par changement
 form.builds.swap.essence.hint = Ce que coûte en Essence de vie un échange vers un build enregistré. 0 est gratuit.

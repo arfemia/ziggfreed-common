@@ -501,6 +501,16 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
     }
 
     /**
+     * Can any player ever take this track's first prestige on this server: a track that climbs a value of its own
+     * (not {@code Derived}), prestige open for it ({@link #prestigeOpen}: its Ranks and the server switch), and its
+     * first prestige's level ({@link #prestigeLevel}) no higher than {@code capLevel}, the highest level its climb
+     * reaches ({@code TrackDef.capLevel}). What decides whether something only a prestige can use is offered at all.
+     */
+    public boolean prestigeReachable(int capLevel) {
+        return !isDerived() && prestigeOpen() && prestigeLevel(1) <= capLevel;
+    }
+
+    /**
      * How many times a player may prestige: {@link Integer#MAX_VALUE} with {@code Unlimited}, else the group's
      * {@code Ranks} ({@link #DEFAULT_PRESTIGE_RANKS} unauthored); 0 with no Prestige group.
      */
@@ -983,8 +993,8 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
 
     /**
      * The Loadouts group: how many saved builds a player keeps on a track, the further builds that open on their own
-     * condition ({@code Slots}, rows of the shared {@link SlotRow} shape, the build's number read off each row's id),
-     * and what a swap costs. A category writes the same group as its tracks' default, leaf by leaf.
+     * condition ({@code Slots}, rows of the shared {@link SlotRow} shape, each the next build past {@code Max} in
+     * order), and what a swap costs. A category writes the same group as its tracks' default, leaf by leaf.
      */
     public static final class Loadouts {
 
@@ -1000,12 +1010,14 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
                         + "unauthored (here and on the category): no saved builds but those Slots opens.").add()
                 .appendInherited(new KeyedCodec<>("Slots", SlotRow.ARRAY_CODEC, false),
                         (o, v) -> o.slots = v, o -> o.slots, (o, p) -> o.slots = p.slots)
-                .documentation("Further saved builds, past Max, each open on its own row: the row's Id is the "
-                        + "build's number (III or 3 is the third), and it opens while its Requires holds and its Pick "
-                        + "is owned ({Track} in the Pick stands for this track's id, so one row on a parent track "
-                        + "serves every track under it). A row numbered at or under Max changes nothing. A build "
-                        + "saved in a slot that later closes stays saved, out of use until it opens again. Under "
-                        + "Parent this list replaces the parent's whole; left out here, the category's.").add()
+                .documentation("Further saved builds past Max, one for each row, in order: the first row is build "
+                        + "Max + 1, the next Max + 2, each open while its Requires holds and its Pick is owned ({Track} "
+                        + "in the Pick stands for this track's id, so one row on a parent track serves every track "
+                        + "under it). So Max is the one number to change for another start: the rows, and every word "
+                        + "naming a build by its number, follow it. A build saved in a slot that later closes stays "
+                        + "saved, out of use until it opens again, so a change of Max or of the rows' order on a live "
+                        + "server moves a saved build, never loses it. Under Parent this list replaces the parent's "
+                        + "whole; left out here, the category's.").add()
                 .appendInherited(new KeyedCodec<>("SwapCost", CostAsset.CODEC, false),
                         (o, v) -> o.swapCost = v, o -> o.swapCost, (o, p) -> o.swapCost = p.swapCost)
                 .documentation("What a swap to a saved build costs, in any wallet or item (the one price shape "

@@ -6,6 +6,8 @@ import javax.annotation.Nonnull;
 
 import com.ziggfreed.common.commerce.CommerceStores;
 import com.ziggfreed.common.commerce.fold.ShopEntryOffer;
+import com.ziggfreed.common.loot.reward.RewardGrants;
+import com.ziggfreed.common.loot.reward.RewardKinds;
 import com.ziggfreed.common.progress.gate.GateRefusal;
 import com.ziggfreed.common.shop.PurchaseLimits;
 import com.ziggfreed.common.shop.ShopEngine;
@@ -47,12 +49,16 @@ public final class ShopStatuses {
     }
 
     /**
-     * Has {@code subject} bought {@code offer} as often as he ever may (its lifetime limit spent), so it is his? Read
-     * from the store as the storefront tile's pill reads it, never through the engine's limit check, which warns on a
-     * store that keeps no counts and would repeat that line for every locked row at every build; such a store owns
-     * nothing. False with no such limit.
+     * Has {@code subject} bought {@code offer} as often as he ever may (its lifetime limit spent), or does he hold
+     * already everything it pays ({@link RewardGrants#heldAll}: a pick he owns), so it is his? Read from the store as
+     * the storefront tile's pill reads it, never through the engine's limit check, which warns on a store that keeps no
+     * counts and would repeat that line for every locked row at every build; such a store owns nothing it was not given.
+     * False with no such limit and nothing held.
      */
     public static boolean ownsAll(@Nonnull ShopOffer offer, @Nonnull Subject subject) {
+        if (RewardGrants.heldAll(offer.rewards(), subject, RewardKinds.shared())) {
+            return true;
+        }
         PurchaseLimits limits = offer.limits();
         if (limits == null || limits.total() == null || !CommerceStores.get().recordsPurchases()) {
             return false;
