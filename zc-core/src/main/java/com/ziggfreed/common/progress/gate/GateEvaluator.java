@@ -305,9 +305,43 @@ public final class GateEvaluator {
 
     // ==================== the walks ====================
 
+    /**
+     * What answers a block's leaves during the walk: a subject's live readings on a server ({@link Ask}), or any
+     * other set of answers a caller works a block out at ({@link #passes(GateSpec, Leaves)}). A leaf nothing answers
+     * must be answered false.
+     */
+    public interface Leaves {
+
+        /** Is there anything that answers factors at all? A block asking one is shut when not. */
+        default boolean answersFactors() {
+            return true;
+        }
+
+        /** Does {@code condition}'s reading sit inside its bounds? Never asked a blank one. */
+        boolean factor(@Nonnull FactorCondition condition);
+
+        /** Is the {@code Permission} leaf {@code node} held? Asked a blank one as it is written. */
+        boolean permission(@Nonnull String node);
+
+        /** Is the {@code Quests} entry {@code questId} finished? Never asked a blank one. */
+        boolean quest(@Nonnull String questId);
+
+        /** Does the {@code Custom} entry {@code kindId} with these {@code params} pass? */
+        boolean custom(@Nonnull String kindId, @Nullable Map<String, String> params);
+    }
+
+    /**
+     * Would {@code spec} pass were its leaves answered by {@code leaves}: the very walk every gate takes, for a
+     * caller that works a block out at readings no live player gave (what a talent's file opens at a rank), so no
+     * second copy of the walk exists.
+     */
+    public static boolean passes(@Nonnull GateSpec spec, @Nonnull Leaves leaves) {
+        return firstFailure(spec, leaves) == null;
+    }
+
     /** The short-circuit walk over a whole block. */
     @Nullable
-    String firstFailure(@Nonnull GateSpec spec, @Nonnull Ask ask) {
+    static String firstFailure(@Nonnull GateSpec spec, @Nonnull Leaves ask) {
         String failure = clauseFailure(spec, ask);
         if (failure != null) {
             return failure;
@@ -339,18 +373,18 @@ public final class GateEvaluator {
 
     /** Every requirement in ONE group, in leaf order. */
     @Nullable
-    private String clauseFailure(@Nullable GateClause clause, @Nonnull Ask ask) {
+    private static String clauseFailure(@Nullable GateClause clause, @Nonnull Leaves ask) {
         if (clause == null || clause.isEmpty()) {
             return null;
         }
 
         FactorCondition[] conditions = clause.factorsOrEmpty();
         if (conditions.length > 0) {
-            if (ask.vocabulary == null) {
+            if (!ask.answersFactors()) {
                 return REASON_FACTOR + firstFactorId(conditions);
             }
             for (FactorCondition condition : conditions) {
-                if (condition != null && !condition.isBlank() && !condition.accepts(ask.read(condition))) {
+                if (condition != null && !condition.isBlank() && !ask.factor(condition)) {
                     return REASON_FACTOR + condition.getFactor();
                 }
             }
@@ -359,19 +393,18 @@ public final class GateEvaluator {
         // The leaf IS the factor: same registry, same context, same fail-closed rules. The refusal
         // still names the leaf, because that is what the author wrote and what they can go and fix.
         String permission = clause.getPermission();
-        if (permission != null && !ask.allPass(List.of(permissionCondition(permission)))) {
+        if (permission != null && !ask.permission(permission)) {
             return REASON_PERMISSION;
         }
 
         for (String questId : clause.questsOrEmpty()) {
-            if (questId != null && !questId.isBlank() && !ask.completed(questId.trim())) {
+            if (questId != null && !questId.isBlank() && !ask.quest(questId.trim())) {
                 return REASON_QUEST + questId.trim();
             }
         }
 
-        GateKindRegistry kinds = gateKinds();
         for (Map.Entry<String, Map<String, String>> entry : clause.customOrEmpty().entrySet()) {
-            if (!ask.kindPasses(kinds, entry.getKey(), entry.getValue())) {
+            if (!ask.custom(entry.getKey(), entry.getValue())) {
                 return REASON_CUSTOM + entry.getKey();
             }
         }
@@ -587,7 +620,7 @@ public final class GateEvaluator {
      * need), the vocabulary read when it began, and the compiled providers a {@link CompiledGate} hands in.
      * It is also the factor seam a {@code Custom} kind is handed, so a desugaring kind reads the same moment.
      */
-    final class Ask implements GateKind.GateSupport {
+    final class Ask implements GateKind.GateSupport, Leaves {
 
         @Nonnull private final GateQuery query;
         @Nullable private Subject subject;
@@ -692,6 +725,31 @@ public final class GateEvaluator {
         @Override
         public boolean factorsPass(@Nonnull Subject who, @Nonnull List<FactorCondition> conditions) {
             return allPass(conditions);
+        }
+
+        @Override
+        public boolean answersFactors() {
+            return vocabulary != null;
+        }
+
+        @Override
+        public boolean factor(@Nonnull FactorCondition condition) {
+            return condition.accepts(read(condition));
+        }
+
+        @Override
+        public boolean permission(@Nonnull String node) {
+            return allPass(List.of(permissionCondition(node)));
+        }
+
+        @Override
+        public boolean quest(@Nonnull String questId) {
+            return completed(questId);
+        }
+
+        @Override
+        public boolean custom(@Nonnull String kindId, @Nullable Map<String, String> params) {
+            return kindPasses(gateKinds(), kindId, params);
         }
 
         /** Has the subject finished {@code questId}? Nobody to ask refuses. */

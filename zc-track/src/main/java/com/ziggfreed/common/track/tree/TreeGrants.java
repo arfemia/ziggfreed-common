@@ -160,13 +160,14 @@ public final class TreeGrants {
 
     /**
      * A stat grant's flat part and its percent part, each summed over {@code times} takes, a line when it moves the
-     * stat; a grant scoped to an act (zc-entity's {@code ActCondition}: on hits against Undead, on what you earn toward
-     * one track) reads its act's words after the amount, so its line never claims a bonus that counts everywhere.
+     * stat; a grant bound by its {@code While} reads what it is bound to after the amount (zc-entity's
+     * {@code ActConditions.grantWords}: on hits against Undead, while you hold a hatchet, with 3 or more foes near,
+     * once that has held for 2 seconds), so its line never claims a bonus that counts everywhere.
      */
     @Nonnull
     private static List<Message> statLines(@Nonnull StatGrant grant, int times) {
         List<Message> out = new ArrayList<>(2);
-        Message act = ActConditions.words(grant.whileConditions());
+        Message act = ActConditions.grantWords(grant.whileConditions(), grant.holdSeconds());
         double add = grant.add() * times;
         double percent = grant.percent() * times;
         if (add != 0.0) {
@@ -213,6 +214,22 @@ public final class TreeGrants {
         }
         Message named = FactorNames.name(STAT_FACTOR, statId);
         return named != null ? named : Msg.raw(statId);
+    }
+
+    /** Has somebody named {@code statId}, so {@link #statName} is never its id? */
+    static boolean names(@Nonnull String statId) {
+        return FactorNames.name(STAT_FACTOR, statId) != null;
+    }
+
+    /** Has {@code statId} a line of its own ({@link #statRow}): a tooltip row shipped, or a name? */
+    static boolean rows(@Nonnull String statId) {
+        return LangCatalog.has(TOOLTIP_ROW + statId.trim()) || names(statId);
+    }
+
+    /** A flat amount on a stat as its grant line reads it ("Damage: +6%"). */
+    @Nonnull
+    static Message statRow(@Nonnull String statId, double amount) {
+        return statLine(statId, sumFigure(sumKey(statId, false), amount));
     }
 
     /** A grant of another kind: its own line when the tree's lang file ships one, else the plain one. */

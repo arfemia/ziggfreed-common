@@ -694,6 +694,14 @@ public final class SenseAsset implements JsonAssetWithMap<String, DefaultAssetMa
         return seconds;
     }
 
+    /**
+     * Does a cast of it show for its {@code Seconds}? Not one that stands as long as a ground zone does
+     * ({@code Show.Zones.Lasts}), whose {@code Seconds} is only its wait for the zone.
+     */
+    public boolean runsItsSeconds() {
+        return show == null || show.zones() == null || !show.zones().lasts();
+    }
+
     /** The redraw period in seconds, never under {@value #MIN_INTERVAL}. */
     public double interval() {
         return interval == null || !Double.isFinite(interval) ? DEFAULT_INTERVAL : Math.max(MIN_INTERVAL, interval);

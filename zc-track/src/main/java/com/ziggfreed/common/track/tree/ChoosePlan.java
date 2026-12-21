@@ -95,7 +95,7 @@ final class ChoosePlan {
         Message price = face.cost() > 0 ? TreeText.line("column.points", face.cost()) : TreeText.line("need.free");
         Message week = lookup.description(face.pickId());
         if (numbers) {
-            Message given = TreeGrants.joined(TreeGrants.lines(lookup.grants(face.pickId())));
+            Message given = TreeGrants.joined(lookup.gives(face.pickId(), Math.max(1, face.taken())));
             if (given != null) {
                 week = week == null ? given : TreeText.line("choose.week.numbers", week, given);
             }

@@ -11,6 +11,7 @@ import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.hypixel.hytale.codec.codecs.array.ArrayCodec;
 import com.hypixel.hytale.component.ComponentAccessor;
 import com.hypixel.hytale.component.Ref;
+import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.modules.entity.condition.Condition;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.asset.EditorSchema;
@@ -27,7 +28,7 @@ import com.ziggfreed.common.asset.EditorSchema;
  * { "Id": "ZigFoesNear", "Radius": 4, "Min": 0, "Max": 0 }   // no foe within 4
  * }</pre>
  */
-public final class ZigFoesNearCondition extends Condition {
+public final class ZigFoesNearCondition extends Condition implements ActWords.Holding {
 
     /** The authored {@code "Id"} name. */
     public static final String TYPE_NAME = "ZigFoesNear";
@@ -91,6 +92,14 @@ public final class ZigFoesNearCondition extends Condition {
         }
         int count = Nearby.foes(componentAccessor, ref, radius(), conditions, currentTime, stopAt);
         return inRange(count, lowest, highest);
+    }
+
+    /** As a grant's holder state: "with 3 or more foes within 6 blocks", turned around by Inverse. */
+    @Nonnull
+    @Override
+    public Message holdingWords() {
+        return ActWords.near("foes", min == null ? 1 : Math.max(0, min), max == null ? null : Math.max(0, max),
+                radius(), conditions, inverse);
     }
 
     /** Is {@code count} at least {@code lowest} and, when {@code highest} is not null, at most it? Pure. */

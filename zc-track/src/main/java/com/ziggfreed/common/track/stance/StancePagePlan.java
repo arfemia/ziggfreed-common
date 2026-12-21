@@ -21,6 +21,7 @@ import com.ziggfreed.common.track.TrackKey;
 import com.ziggfreed.common.track.TrackText;
 import com.ziggfreed.common.track.asset.SlotRow;
 import com.ziggfreed.common.track.pick.TrackPicks;
+import com.ziggfreed.common.track.tree.PickNumbers;
 import com.ziggfreed.common.track.tree.TreeGrants;
 import com.ziggfreed.common.ui.kit.ActionLook;
 import com.ziggfreed.common.ui.kit.ActionSlot;
@@ -332,7 +333,7 @@ final class StancePagePlan {
             List<DetailBlock> blocks = new ArrayList<>();
             List<DetailLine> gives = new ArrayList<>();
             for (TrackPicks.PickDef step : stepsOf(face.id())) {
-                for (Message line : TreeGrants.lines(step.asset().grants())) {
+                for (Message line : PickNumbers.lines(step.id(), 1)) {
                     gives.add(DetailLine.of(Picture.NONE, line));
                 }
             }

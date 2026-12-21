@@ -421,7 +421,7 @@ final class TreePage extends PickPage<TreeEventData> {
         }
         MedallionPainter.paint(cmd, TreePagePlan.MEDALLION, panel.medallion());
         optional(cmd, TreePagePlan.PANEL_LEAD, panel.lead());
-        boolean grants = !TrackPageRead.LIVE.grants(panel.pickId()).isEmpty();
+        boolean grants = !TrackPageRead.LIVE.gives(panel.pickId(), 1).isEmpty();
         cmd.set(TreePagePlan.NUMBERS + ".Visible", grants);
         if (grants) {
             ZigRichButton.text(cmd, TreePagePlan.NUMBERS, TreeText.line(numbers ? "panel.words" : "panel.numbers"));

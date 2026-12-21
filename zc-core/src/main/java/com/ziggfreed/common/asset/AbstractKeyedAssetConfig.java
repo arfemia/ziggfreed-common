@@ -9,6 +9,9 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.regex.Pattern;
 
 import javax.annotation.Nonnull;
@@ -19,6 +22,7 @@ import com.google.gson.JsonParser;
 
 import com.ziggfreed.common.util.JsonOverrideWriter;
 import com.ziggfreed.common.util.OwnerFiles;
+import com.ziggfreed.common.util.SafeLog;
 
 /**
  * The generic, mod-agnostic {@code defaults < pack < owner} fold for a keyed framework
@@ -73,6 +77,15 @@ public abstract class AbstractKeyedAssetConfig<T> implements OwnerEntryStore<T> 
     private static final Pattern OWNER_FILE_LEAF_PATH =
             Pattern.compile("[A-Za-z][A-Za-z0-9_-]*(\\.[A-Za-z][A-Za-z0-9_-]*)*");
 
+    /** Moves on every layer replaced in any keyed store ({@link #anyStoreGeneration()}). */
+    private static final AtomicLong GENERATION = new AtomicLong();
+
+    /** How many layers are being replaced right now, across every keyed store. */
+    private static final AtomicInteger REPLACING = new AtomicInteger();
+
+    /** Told after every replaced layer ({@link #onAnyStoreReplaced}). */
+    private static final List<Runnable> WATCHERS = new CopyOnWriteArrayList<>();
+
     private final Map<String, T> defaults = new ConcurrentHashMap<>();
     private final Map<String, T> pack = new ConcurrentHashMap<>();
     private final Map<String, T> owner = new ConcurrentHashMap<>();
@@ -124,8 +137,35 @@ public abstract class AbstractKeyedAssetConfig<T> implements OwnerEntryStore<T> 
 
     /** Seed the jar baseline layer (Java-authored entries). Replaces any prior defaults. */
     public synchronized void loadDefaults(@Nonnull Map<String, T> jarDefaults) {
-        defaults.clear();
-        defaults.putAll(lower(jarDefaults));
+        REPLACING.incrementAndGet();
+        try {
+            defaults.clear();
+            defaults.putAll(lower(jarDefaults));
+        } finally {
+            replaced();
+        }
+    }
+
+    /** A layer's replacement has ended: the clock moves before the count falls, so no reader sees neither. */
+    private static void replaced() {
+        GENERATION.incrementAndGet();
+        REPLACING.decrementAndGet();
+        for (Runnable watcher : WATCHERS) {
+            try {
+                watcher.run();
+            } catch (RuntimeException e) {
+                SafeLog.warn("[config] a watcher of the keyed stores failed", e);
+            }
+        }
+    }
+
+    /**
+     * Run {@code watcher} after every layer any keyed store replaces, on the thread that replaced it and under that
+     * store's lock: it must only ask for work elsewhere (a reader of many stores building its index again on the
+     * library's scheduler), never read a store here.
+     */
+    public static void onAnyStoreReplaced(@Nonnull Runnable watcher) {
+        WATCHERS.add(watcher);
     }
 
     /**
@@ -157,9 +197,14 @@ public abstract class AbstractKeyedAssetConfig<T> implements OwnerEntryStore<T> 
 
     /** The pack layer and its refusals, replaced together. */
     private void replacePack(@Nonnull Map<String, T> layer, @Nonnull Map<String, String> refused) {
-        packRefused = refused;
-        pack.clear();
-        pack.putAll(lower(layer));
+        REPLACING.incrementAndGet();
+        try {
+            packRefused = refused;
+            pack.clear();
+            pack.putAll(lower(layer));
+        } finally {
+            replaced();
+        }
     }
 
     /**
@@ -255,9 +300,24 @@ public abstract class AbstractKeyedAssetConfig<T> implements OwnerEntryStore<T> 
 
     /** The owner layer and its take-outs, replaced together. */
     private void replaceOwner(@Nonnull Map<String, T> layer, @Nonnull Map<String, String> gatedOut) {
-        ownerGatedOut = gatedOut;
-        owner.clear();
-        owner.putAll(lower(layer));
+        REPLACING.incrementAndGet();
+        try {
+            ownerGatedOut = gatedOut;
+            owner.clear();
+            owner.putAll(lower(layer));
+        } finally {
+            replaced();
+        }
+    }
+
+    /**
+     * A count that moves whenever any keyed store's layer is replaced (its defaults, its pack layer or its owner
+     * layer), or -1 while one is being replaced: a reader that indexes many stores at once reads this before and
+     * after, and keeps what it read only when both are the same count (never -1), so a half-replaced layer never
+     * lands in its index.
+     */
+    public static long anyStoreGeneration() {
+        return REPLACING.get() > 0 ? -1L : GENERATION.get();
     }
 
     /**

@@ -10,7 +10,6 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.hypixel.hytale.server.core.Message;
-import com.ziggfreed.common.grant.Grant;
 import com.ziggfreed.common.i18n.Msg;
 import com.ziggfreed.common.icon.Portraits;
 import com.ziggfreed.common.progress.gate.GateRefusal;
@@ -625,14 +624,17 @@ final class TreePagePlan {
                 : !free ? TreeText.line("action.buy") : TreeText.line("action.take");
         Message tip = can ? null : node.maxed() ? reason(read, lookup, node, row, Status.MAXED)
                 : reason(read, lookup, node, row, node.status());
-        List<Grant> grants = lookup.grants(node.pickId());
+        // What it gives at its rank and at the next, read from its own data (its grants, the files that answer to
+        // it), so a talent whose effect lives in a proc or a mod shows what its next point adds too.
+        List<Message> givesNow = lookup.gives(node.pickId(), node.taken());
+        List<Message> givesNext = node.maxed() ? List.of() : lookup.gives(node.pickId(), node.taken() + 1);
         Message now = null;
         Message next = null;
-        if (numbers && !grants.isEmpty()) {
-            now = node.taken() > 0 ? TreeGrants.joined(TreeGrants.lines(grants, node.taken()))
-                    : TreeText.line("panel.nothing");
-            next = node.maxed() ? TreeText.line("panel.top")
-                    : TreeGrants.joined(TreeGrants.lines(grants, node.taken() + 1));
+        if (numbers && !(givesNow.isEmpty() && givesNext.isEmpty())) {
+            Message held = TreeGrants.joined(givesNow);
+            now = held != null ? held : TreeText.line("panel.nothing");
+            Message added = TreeGrants.joined(givesNext);
+            next = node.maxed() ? TreeText.line("panel.top") : added != null ? added : TreeText.line("panel.nothing");
         }
         boolean plannable = !node.off() && !node.atTrainer() && !node.maxed();
         boolean planned = !read.planPlaces(node.pickId()).isEmpty();

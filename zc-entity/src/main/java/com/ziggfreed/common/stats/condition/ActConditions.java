@@ -138,6 +138,31 @@ public final class ActConditions {
         return out;
     }
 
+    /**
+     * The words a page puts after a grant bound to {@code conditions} held {@code holdSeconds}: every condition of the
+     * list in order, an act condition by its own words ({@link ActCondition#words}), any other by what it asks of the
+     * holder ({@link ActWords#holdingWord}: "while you hold a hatchet"), then the hold ("once that has held for 2
+     * seconds"); joined, null for a grant that always counts. The one reading of a grant's {@code While} into words,
+     * so no page shows a bound grant as one that counts everywhere.
+     */
+    @Nullable
+    public static Message grantWords(@Nullable Condition[] conditions, double holdSeconds) {
+        Message out = null;
+        if (conditions != null) {
+            for (Condition condition : conditions) {
+                if (condition == null) {
+                    continue;
+                }
+                Message words = condition instanceof ActCondition act ? act.words() : ActWords.holdingWord(condition);
+                out = out == null ? words : ActWords.joined(out, words);
+            }
+        }
+        if (out != null && Double.isFinite(holdSeconds) && holdSeconds > 0.0) {
+            out = ActWords.joined(out, ActWords.line("while.hold", holdSeconds));
+        }
+        return out;
+    }
+
     /** {@link #audit(String, Condition[], double)} for a grant with no hold. */
     @Nonnull
     public static List<Problem> audit(@Nullable String statId, @Nullable Condition[] conditions) {

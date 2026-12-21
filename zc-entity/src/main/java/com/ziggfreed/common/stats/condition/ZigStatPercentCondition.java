@@ -28,7 +28,8 @@ import com.ziggfreed.common.i18n.Msg;
  * { "Id": "ZigStatPercent", "Stat": "Mana", "Above": 80 }
  * }</pre>
  */
-public final class ZigStatPercentCondition extends EntityStatBoundCondition implements ActWords.Described {
+public final class ZigStatPercentCondition extends EntityStatBoundCondition
+        implements ActWords.Described, ActWords.Holding {
 
     /** The authored {@code "Id"} name. */
     public static final String TYPE_NAME = "ZigStatPercent";
@@ -83,19 +84,32 @@ public final class ZigStatPercentCondition extends EntityStatBoundCondition impl
     @Nonnull
     @Override
     public Message words() {
+        return bandWords("target");
+    }
+
+    /** As a grant's holder state: "while your Health is under 50%", turned around by Inverse. */
+    @Nonnull
+    @Override
+    public Message holdingWords() {
+        return bandWords("while");
+    }
+
+    /** The band in the words of {@code family} ({@code target.stat.*} or {@code while.stat.*}), Inverse applied. */
+    @Nonnull
+    private Message bandWords(@Nonnull String family) {
         Message stat = unknownStat == null ? Msg.raw("") : FactorNames.name("hytale:stat", unknownStat);
         if (stat == null) {
             stat = Msg.raw(unknownStat);
         }
         Message words;
         if (below != null && Double.isFinite(below) && above != null && Double.isFinite(above)) {
-            words = ActWords.line("target.stat.between", above, below, stat);
+            words = ActWords.line(family + ".stat.between", above, below, stat);
         } else if (below != null && Double.isFinite(below)) {
-            words = ActWords.line("target.stat.below", below, stat);
+            words = ActWords.line(family + ".stat.below", below, stat);
         } else if (above != null && Double.isFinite(above)) {
-            words = ActWords.line("target.stat.above", above, stat);
+            words = ActWords.line(family + ".stat.above", above, stat);
         } else {
-            words = ActWords.line("target.other");
+            words = ActWords.line(family + ".other");
         }
         return inverse ? ActWords.not(words) : words;
     }
