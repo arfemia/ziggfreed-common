@@ -374,6 +374,18 @@ class KitSelectorsTest {
                 line -> null);
         d.record();
         d.assertDeclared("DetailPainter's bullet lines");
+
+        Recorder w = new Recorder(Map.of());
+        List<DetailLine> sentences = new ArrayList<>(List.of(
+                DetailLine.bullet(Message.raw("A sentence"), Message.raw("Under it")).wrapped(),
+                DetailLine.of(Picture.NONE, Message.raw("Words alone")).wrapped()));
+        for (Tick tick : Tick.values()) {
+            sentences.add(new DetailLine(Picture.NONE, Message.raw("A step"), null, null, tick, null, true)
+                    .withSub(Message.raw("Under it")).wrapped());
+        }
+        DetailPainter.lines(w.cmd(), w.events(), "#Steps", sentences, line -> null);
+        w.record();
+        w.assertDeclared("DetailPainter's wrapped lines");
     }
 
     /**

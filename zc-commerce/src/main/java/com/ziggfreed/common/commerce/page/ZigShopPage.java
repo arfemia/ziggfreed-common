@@ -881,25 +881,11 @@ public final class ZigShopPage extends ToastablePage<ShopEventData> {
         Message name = offerName(offer);
         Pill badge = alsoNeeds > 0 ? Pill.of(text("shop.badge.also_needs", alsoNeeds), Tone.WAITING)
                 : limitBadge(offer, subject, now);
-        return new WareTile(offer.offerId(), name, Picture.item(pictureOf(offer)), costPicture,
-                cost, reach == Reach.SHORT, badge,
+        return new WareTile(offer.offerId(), name,
+                Picture.item(CommerceChips.offerIcon(offer, deps.rewardChips())), costPicture, cost, reach == Reach.SHORT, badge,
                 reach == Reach.LIMITED, reach == Reach.LOCKED,
                 tileTooltip(engine, subject, offer, name, check),
                 CommerceText.sameId(offer.offerId(), selectedOfferId));
-    }
-
-    /**
-     * The item whose picture stands for an offer: its own {@code Icon}, else whatever its first reward
-     * can supply (the fallback the offer's {@code Icon} documents), else none.
-     */
-    @Nullable
-    private String pictureOf(@Nonnull ShopOffer offer) {
-        String icon = offer instanceof ShopEntryOffer entry ? entry.asset().getIcon() : null;
-        if (icon != null && !icon.isBlank()) {
-            return icon;
-        }
-        List<RewardChip> chips = RewardChips.chipsFor(offer.rewards(), deps.rewardChips());
-        return chips.isEmpty() ? null : chips.get(0).iconItemId();
     }
 
     private static void showEmpty(@Nonnull UICommandBuilder cmd, @Nonnull Message line) {
@@ -932,7 +918,8 @@ public final class ZigShopPage extends ToastablePage<ShopEventData> {
         ContentTextAsset text = textOf(offer);
         cmd.set("#DetailTitle.TextSpans", offerName(offer));
         // The tile's own picture, larger; the row closes up when the offer has none.
-        cmd.set("#DetailPicRow.Visible", IconRenderer.applyPlainIcon(cmd, "#DetailPic", pictureOf(offer), null));
+        cmd.set("#DetailPicRow.Visible", IconRenderer.applyPlainIcon(cmd, "#DetailPic",
+                CommerceChips.offerIcon(offer, deps.rewardChips()), null));
         Message flavor = CommerceText.flavor(text, deps.titleArgs());
         if (flavor != null) {
             cmd.set("#Flavor.TextSpans", flavor);

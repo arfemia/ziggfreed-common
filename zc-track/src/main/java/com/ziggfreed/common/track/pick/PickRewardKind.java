@@ -1,5 +1,6 @@
 package com.ziggfreed.common.track.pick;
 
+import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
@@ -17,9 +18,12 @@ import com.ziggfreed.common.loot.reward.RewardKindRegistry;
 import com.ziggfreed.common.loot.reward.RewardParam;
 import com.ziggfreed.common.loot.reward.RewardParams;
 import com.ziggfreed.common.loot.reward.RewardSpec;
+import com.ziggfreed.common.progress.gate.GateQuery;
+import com.ziggfreed.common.progress.gate.ServerWideGates;
 import com.ziggfreed.common.subject.Subject;
 import com.ziggfreed.common.track.TrackBootstrap;
 import com.ziggfreed.common.track.TrackDef;
+import com.ziggfreed.common.track.TrackKey;
 import com.ziggfreed.common.track.TrackService;
 import com.ziggfreed.common.track.TrackText;
 import com.ziggfreed.common.track.command.ZigTrackCommand;
@@ -107,6 +111,23 @@ public final class PickRewardKind implements RewardHandler {
     @Nonnull
     public static String pickOf(@Nonnull RewardSpec spec) {
         return spec.paramOr(PARAM_PICK, "").trim();
+    }
+
+    /**
+     * Does one of {@code rewards} teach the pick {@code pickId} (any case), a reward shut for everyone on this server by
+     * its own {@code Requires} aside ({@code query} null for no live player: no lock is asked)? What a shop's offer and
+     * a quest are read by when a page says where a pick is got ({@link PickSources}).
+     */
+    static boolean anyTeaches(@Nonnull Collection<RewardSpec> rewards, @Nonnull String pickId,
+            @Nullable GateQuery query) {
+        String id = TrackKey.normalize(pickId);
+        for (RewardSpec reward : rewards) {
+            if (reward != null && KIND.equalsIgnoreCase(reward.kind()) && id.equals(TrackKey.normalize(pickOf(reward)))
+                    && (query == null || !ServerWideGates.shuts(reward.requires(), query))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override

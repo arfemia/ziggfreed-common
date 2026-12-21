@@ -39,7 +39,8 @@ section.kind = {0}: {1, number} held
 section.kind.capped = {0}: {1, number} of {2, number} held
 slot.meta.empty = Empty: hold something here
 slot.meta.closed = Closed
-# A closed slot's row, saying what opens it: {0} what must be learned first, {1} the trainer who teaches it.
+# A closed slot's row, saying what opens it: {0} what must be learned first, {1} who or what it is got from (a
+# trainer, a shop, a quest's giver or the quest itself, or a list of them).
 slot.meta.needs.pick = Opens with {0}
 slot.meta.needs.pick.at = Opens with {0} from {1}
 state.held = Held
@@ -47,9 +48,10 @@ state.open = Open
 state.closed = Closed
 state.not_held = Not held
 block.opens = What opens it
-# In slot.needs.pick {0} is what must be learned first; in slot.needs.pick.at {1} is the trainer who teaches it.
+# In slot.needs.pick {0} is what must be learned first; in slot.needs.pick.at {1} is who or what it
+# is got from, as in slot.meta.needs.pick.at.
 slot.needs.pick = Learn {0}
-slot.needs.pick.at = Learn {0} from {1}
+slot.needs.pick.at = Get {0} from {1}
 slot.needs.none = Open from the start
 # In slot.lead.held {0} is what the slot holds.
 slot.lead.held = Holds {0}.
@@ -70,10 +72,6 @@ guide.hold.at = Talk to {0}, pick it, then press Hold
 guide.open = See what to learn
 block.ready = Ready to hold
 block.kinds = What holding each kind costs
-# Who teaches or keeps something when more than one trainer does, nested where a line names the trainer: {0} and {1}
-# are the first two; who.more says there are others too.
-who.either = {0} or {1}
-who.more = {0}, {1} or another trainer
 # In face.meta.held {0} is the slot.
 face.meta.held = Held in {0}
 face.meta.not_held = Not held

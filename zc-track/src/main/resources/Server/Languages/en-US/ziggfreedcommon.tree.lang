@@ -206,6 +206,8 @@ tree.build.in_use = Build {0, number}: in use
 tree.build.locked = Build {0, number}: locked
 toast.build.locked = Build {0, number} is not open to you yet.
 toast.build.locked.key = Build {0, number} opens once you learn {1}.
+# {1} what opens it and {2} who or what it is got from (a trainer, a shop, a quest's giver, or a list of them).
+toast.build.locked.key.at = Build {0, number} opens once you get {1} from {2}.
 toast.build.locked.kept = {0} It still holds the {1, number} {1, plural, one {pick} other {picks}} you saved there.
 tree.compare = Compare
 tree.plan = Plan

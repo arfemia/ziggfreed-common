@@ -10,9 +10,9 @@ import javax.annotation.Nullable;
 import com.hypixel.hytale.server.core.Message;
 import com.ziggfreed.common.commerce.page.CommerceChips;
 import com.ziggfreed.common.cost.Cost;
-import com.ziggfreed.common.i18n.ContentKeys;
 import com.ziggfreed.common.i18n.Msg;
 import com.ziggfreed.common.track.TrackText;
+import com.ziggfreed.common.track.pick.PickPicture;
 import com.ziggfreed.common.track.pick.PickService;
 import com.ziggfreed.common.track.pick.PickService.Status;
 import com.ziggfreed.common.track.pick.PickService.TrainerPick;
@@ -73,7 +73,7 @@ final class LearnOffers {
         TrackPickAsset asset = def == null ? null : def.asset();
         Message name = TrackText.pickName(pick.pickId());
         Message track = trackName(pick.trackId());
-        Picture picture = asset == null ? Picture.NONE : Picture.item(asset.icon());
+        Picture picture = PickPicture.of(pick.pickId());
         TrainerStep step = step(pick);
         Tone tone = tone(step);
         Message word = word(pick, step);
@@ -108,7 +108,7 @@ final class LearnOffers {
             hint = learnable ? null : TrackText.refusal(pick.status(), pick.opensAt(), track, unpaid);
         }
         DetailView page = new DetailView(picture, name, meta, null, List.of(Pill.of(word, tone)), null, null, null,
-                flavor(asset), blocks, actions, hint);
+                TrackText.pickDescription(pick.pickId()), blocks, actions, hint);
         String trackId = pick.trackId();
         String pickId = pick.pickId();
         // A Learn that charges a price arms on its first press and pays on the second: a respec keeps what a trainer
@@ -239,12 +239,5 @@ final class LearnOffers {
     @Nonnull
     private static Message costName(@Nonnull TrainerPick pick) {
         return trackName(pick.costTrack() != null ? pick.costTrack() : pick.trackId());
-    }
-
-    /** The pick's description, when its file names one. */
-    @Nullable
-    private static Message flavor(@Nullable TrackPickAsset asset) {
-        String key = asset == null || asset.getText() == null ? null : asset.getText().getFlavorKey();
-        return key == null || key.isBlank() ? null : ContentKeys.tr(key.trim());
     }
 }

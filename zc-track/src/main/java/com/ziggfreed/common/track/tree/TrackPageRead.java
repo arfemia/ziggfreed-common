@@ -37,6 +37,7 @@ import com.ziggfreed.common.track.asset.TrackCategoryConfig;
 import com.ziggfreed.common.track.pick.PickLock;
 import com.ziggfreed.common.track.pick.PickPicture;
 import com.ziggfreed.common.track.pick.PickService;
+import com.ziggfreed.common.track.pick.PickSources;
 import com.ziggfreed.common.track.pick.PickTrainers;
 import com.ziggfreed.common.track.pick.TrackPickAsset;
 import com.ziggfreed.common.track.pick.TrackPicks;
@@ -523,10 +524,7 @@ record TrackPageRead(@Nonnull TrackDef def, @Nullable TrackTree.View tree, int l
     private static List<TrainerStep> trainers(@Nonnull TrackDef def, @Nonnull PickState state) {
         List<TrainerStep> out = new ArrayList<>();
         for (TrackPicks.PickDef pick : TrackPicks.onTrack(def.id())) {
-            if (pick.isChoice() || pick.asset().taughtOnly()) {
-                continue;
-            }
-            List<String> placements = PickTrainers.of(pick.asset());
+            List<String> placements = PickSources.trainersOf(pick);
             if (!placements.isEmpty()) {
                 out.add(new TrainerStep(pick.id(), pick.asset().opensAt(), state.count(pick.id()) > 0, placements));
             }

@@ -180,7 +180,7 @@ public final class TrackOffers {
         Standing standing = standing(subject, offer);
         Message name = nameOf(offer);
         Message trackName = TrackText.name(track.asset());
-        Picture picture = Picture.item(offer.asset().getIcon());
+        Picture picture = Picture.item(CommerceChips.offerIcon(offer, CommercePages.resolvedDeps().rewardChips()));
         Tone tone = standing.bought() ? Tone.DONE : standing.ok() ? Tone.AVAILABLE : Tone.BLOCKED;
         Message word = TrainerText.line(standing.bought() ? "service.offers.state.bought"
                 : standing.ok() ? "service.state.ready" : "service.offers.state.locked");

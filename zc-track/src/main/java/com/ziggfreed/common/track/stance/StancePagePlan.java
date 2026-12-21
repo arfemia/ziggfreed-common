@@ -17,6 +17,7 @@ import javax.annotation.Nullable;
 import com.hypixel.hytale.server.core.Message;
 import com.ziggfreed.common.commerce.page.CommerceChips;
 import com.ziggfreed.common.cost.Cost;
+import com.ziggfreed.common.i18n.ListText;
 import com.ziggfreed.common.i18n.Msg;
 import com.ziggfreed.common.progress.gate.GateEvaluator;
 import com.ziggfreed.common.progress.gate.GateRefusal;
@@ -26,6 +27,7 @@ import com.ziggfreed.common.track.TrackKey;
 import com.ziggfreed.common.track.TrackText;
 import com.ziggfreed.common.track.asset.SlotRow;
 import com.ziggfreed.common.track.pick.PickPicture;
+import com.ziggfreed.common.track.pick.PickSources;
 import com.ziggfreed.common.track.pick.PickTrainers;
 import com.ziggfreed.common.track.pick.TrackPicks;
 import com.ziggfreed.common.track.tree.TreeGrants;
@@ -56,7 +58,7 @@ import com.ziggfreed.common.ui.toast.ToastSpec;
  * Also the one place the page document's ids are spelled.
  *
  * <p>The page teaches itself from the stance's own data: a slot's row says what it holds, that it waits for something,
- * or what opens it (its key pick and who teaches it, else its {@code Requires} in the family's one requirement
+ * or what opens it (its key pick and where it is got, else its {@code Requires} in the family's one requirement
  * wording); an open slot holding nothing reads the how-to-start steps ({@link StanceGuide}: get a face from whoever
  * teaches the stance's faces, then hold it where the stance is held, with a button opening that trainer's page while
  * there is nothing to hold yet), what is ready to hold, what each kind takes while held and what holding and releasing
@@ -271,7 +273,7 @@ final class StancePagePlan {
                 if (!StanceRules.isFaceOf(pick, stanceId)) {
                     continue;
                 }
-                for (String at : PickTrainers.of(pick.asset())) {
+                for (String at : PickSources.trainersOf(pick)) {
                     if (!out.contains(at)) {
                         out.add(at);
                     }
@@ -308,16 +310,16 @@ final class StancePagePlan {
         }
 
         /**
-         * A closed slot's row line: what opens it. Its key pick not owned names that pick and who teaches it; else its
+         * A closed slot's row line: what opens it. Its key pick not owned names that pick and where it is got; else its
          * {@code Requires}, the one requirement still unmet in the family's wording; else that it is closed.
          */
         @Nonnull
         private Message closedMeta(@Nonnull SlotRow slot) {
             String pick = slot.pick();
             if (pick != null && !owns.test(pick)) {
-                Message trainer = teacherOf(pick);
-                return trainer != null
-                        ? say(StanceText.line("slot.meta.needs.pick.at", TrackText.pickName(pick), trainer))
+                Message where = PickSources.of(player, pick).where();
+                return where != null
+                        ? say(StanceText.line("slot.meta.needs.pick.at", TrackText.pickName(pick), where))
                         : say(StanceText.line("slot.meta.needs.pick", TrackText.pickName(pick)));
             }
             if (slot.requires() != null) {
@@ -433,7 +435,7 @@ final class StancePagePlan {
         }
 
         /**
-         * What opens a closed slot: its key pick (and who teaches it), ticked by whether the player owns it, with what
+         * What opens a closed slot: its key pick (and where it is got), ticked by whether the player owns it, with what
          * that pick itself asks while it is not owned; then the slot's own {@code Requires}. Each need met is ticked
          * done and each unmet one locked.
          */
@@ -442,9 +444,9 @@ final class StancePagePlan {
             List<DetailLine> lines = new ArrayList<>();
             String pick = slot.pick();
             if (pick != null) {
-                Message trainer = teacherOf(pick);
-                Message line = trainer != null
-                        ? say(StanceText.line("slot.needs.pick.at", TrackText.pickName(pick), trainer))
+                Message where = PickSources.of(player, pick).where();
+                Message line = where != null
+                        ? say(StanceText.line("slot.needs.pick.at", TrackText.pickName(pick), where))
                         : say(StanceText.line("slot.needs.pick", TrackText.pickName(pick)));
                 boolean has = owns.test(pick);
                 lines.add(ticked(line, has));
@@ -685,26 +687,10 @@ final class StancePagePlan {
         }
     }
 
-    /** Who teaches the pick {@code pickId} now ({@link #who}); null for none named. */
-    @Nullable
-    private static Message teacherOf(@Nonnull String pickId) {
-        TrackPicks.PickDef pick = TrackPicks.pick(pickId);
-        return pick == null ? null : who(PickTrainers.of(pick.asset()));
-    }
-
-    /**
-     * Who the trainers at {@code placements} are, as one name a line nests: the one named, two named as either, more
-     * as the first two or another; null when none is named. Every line naming a trainer reads it here.
-     */
+    /** Who the trainers at {@code placements} are, as one name a line nests ("A, B or C"); null when none is named. */
     @Nullable
     private static Message who(@Nonnull List<String> placements) {
-        List<Message> names = PickTrainers.namesOf(placements);
-        return switch (names.size()) {
-            case 0 -> null;
-            case 1 -> names.get(0);
-            case 2 -> StanceText.line("who.either", names.get(0), names.get(1));
-            default -> StanceText.line("who.more", names.get(0), names.get(1));
-        };
+        return ListText.any(PickTrainers.namesOf(placements));
     }
 
     /** The picture of the face {@code faceId}: its pick's picture ({@link PickPicture}). */
@@ -736,12 +722,13 @@ final class StancePagePlan {
     /** A need ticked met or locked. */
     @Nonnull
     private static DetailLine ticked(@Nonnull Message text, boolean met) {
-        return new DetailLine(Picture.NONE, text, null, null, met ? Tick.DONE : Tick.LOCKED, null, false);
+        return new DetailLine(Picture.NONE, text, null, null, met ? Tick.DONE : Tick.LOCKED, null, false).wrapped();
     }
 
     /** A how-to-start step: its words, its tick, and the line under it (null for none). */
     @Nonnull
     private static DetailLine step(@Nonnull Message text, @Nonnull Tick tick, @Nullable Message sub) {
-        return new DetailLine(Picture.NONE, text, null, null, tick, null, false).withSub(sub);
+        return new DetailLine(Picture.NONE, text, null, null, tick, null, false).withSub(sub)
+                .wrapped();
     }
 }

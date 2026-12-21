@@ -35,6 +35,11 @@ public final class GiverSuccession {
         /** The name of the character {@code npcId} (a primary id), or null when none can be read. */
         @Nullable
         Message nameOf(@Nonnull String npcId);
+
+        /** Whether the character {@code npcId} stands on this server; unanswered, every named one does. */
+        default boolean stands(@Nonnull String npcId) {
+            return true;
+        }
     }
 
     private static volatile Reader reader;
@@ -72,6 +77,23 @@ public final class GiverSuccession {
         } catch (Throwable t) {
             SafeLog.fine("[giver] could not read who stands in for '" + npcId + "': " + t.getMessage());
             return npcId;
+        }
+    }
+
+    /**
+     * Whether the character {@code npcId} stands on this server, for a line sending a player to them: false for a blank
+     * id, true with no reader installed or when the reading throws.
+     */
+    public static boolean stands(@Nullable String npcId) {
+        if (npcId == null || npcId.isBlank()) {
+            return false;
+        }
+        Reader answer = reader;
+        try {
+            return answer == null || answer.stands(npcId.trim());
+        } catch (Throwable t) {
+            SafeLog.fine("[giver] could not read whether '" + npcId + "' stands: " + t.getMessage());
+            return true;
         }
     }
 

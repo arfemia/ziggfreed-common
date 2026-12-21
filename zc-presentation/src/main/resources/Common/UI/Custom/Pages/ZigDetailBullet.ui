@@ -1,12 +1,16 @@
+$ZK = "../Common/ZigTokens.ui";
 $ZX = "../Common/ZigText.ui";
 
-// One bullet of a reading page whose words are a whole sentence (how to earn a reputation), appended by
-// com.ziggfreed.common.ui.kit.DetailPainter#bullets into a Top list and addressed by index as "#List[i] #Id", so a page
+// One line whose words are a whole sentence (how to earn a reputation, a step of how to start), after a bullet or a
+// tick, appended by com.ziggfreed.common.ui.kit.DetailPainter for a DetailLine that wraps, into a Top list and addressed by index as "#List[i] #Id", so a page
 // never spells these ids. Pages/ZigDetailLine.ui stays the detail line for everything else: its words keep to one line
 // at a fixed 32 high, which cuts a sentence short. Here the sentence wraps onto as many lines as it needs and the line
 // grows with it, never ending in "...". Left to right:
+//   #Tick        the detail line's own 20px tick (#Done, #Current, #Ahead or #Locked, one shown), hidden until a line has
+//                one, level with the first line
 //   #BulletSlot  the detail line's own picture spot (28 square, 2 from the top, 8 before the words) holding #Bullet,
-//                the game's Common/BulletIcon.png at 10px, so its centre sits 16 down, level with the first line
+//                the game's Common/BulletIcon.png at 10px, so its centre sits 16 down, level with the first line; hidden for a
+//                line that is no bullet, whose words read plain
 //   #Words       #TextLine, a Left row over the 22px #TextStrut holding #LineText (@ZigBulletTextStyle), a FlexWeight
 //                Label with no Height that wraps, the way the kit's list row grows with its title (Pages/ZigLedgerRow.ui);
 //                then #LineSub (@ZigBulletLineStyle), a line under it, hidden until a bullet has one, wrapping the same
@@ -16,6 +20,36 @@ $ZX = "../Common/ZigText.ui";
 Group #ZigDetailBullet {
   LayoutMode: Left;
   Anchor: (Bottom: 2);
+
+  Group #Tick {
+    Anchor: (Width: 20, Height: 20, Top: 6, Right: $ZK.@ZigSpace2);
+    LayoutMode: Full;
+    Visible: false;
+
+    Group #Done {
+      Anchor: (Full: 0);
+      Background: (TexturePath: "../Common/Checkmark.png", Color: $ZK.@ZigToneDoneText);
+      Visible: false;
+    }
+
+    Group #Current {
+      Anchor: (Full: 0);
+      Background: (TexturePath: "../Common/Glyphs/Dot.png", Color: $ZK.@ZigToneActiveText);
+      Visible: false;
+    }
+
+    Group #Ahead {
+      Anchor: (Full: 0);
+      Background: (TexturePath: "../Common/Glyphs/Dot.png", Color: $ZK.@ZigInkFaint);
+      Visible: false;
+    }
+
+    Group #Locked {
+      Anchor: (Full: 0);
+      Background: (TexturePath: "../Common/Glyphs/Lock.png", Color: $ZK.@ZigInkFaint);
+      Visible: false;
+    }
+  }
 
   Group #BulletSlot {
     Anchor: (Width: 28, Height: 28, Top: 2, Right: 8);

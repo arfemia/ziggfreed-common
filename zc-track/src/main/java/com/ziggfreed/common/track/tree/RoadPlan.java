@@ -688,8 +688,7 @@ final class RoadPlan {
         for (List<Message> lines : byLevel.values()) {
             for (Message line : lines) {
                 if (out.size() < FURTHER_LINES) {
-                    // A long one ends in an ellipsis on the column's one line; its words read whole on hover.
-                    out.add(DetailLine.bullet(line, null).withTooltip(line));
+                    out.add(DetailLine.bullet(line, null).wrapped());
                 }
             }
         }

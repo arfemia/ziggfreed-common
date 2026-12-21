@@ -266,10 +266,16 @@ public final class PickService {
     /**
      * One saved build a row of the track numbers that is not open to the player yet ({@code LoadoutSlots.closed}): its
      * number, how many picks they saved there while it was open (kept, and back the moment it opens again), the key
-     * pick that opens it (lower-cased, null for a row opening on its {@code Requires} alone) and the row's
-     * {@code HintKey} (null for none).
+     * pick that opens it (lower-cased, null for a row opening on its {@code Requires} alone), the row's
+     * {@code HintKey} (null for none) and where that key is got now ({@link PickSources}, none for no key).
      */
-    public record LockedLoadout(int slot, int picks, @Nullable String keyPick, @Nullable String hintKey) {
+    public record LockedLoadout(int slot, int picks, @Nullable String keyPick, @Nullable String hintKey,
+                                @Nonnull PickSources sources) {
+
+        /** A build whose key's sources are not read. */
+        public LockedLoadout(int slot, int picks, @Nullable String keyPick, @Nullable String hintKey) {
+            this(slot, picks, keyPick, hintKey, PickSources.NONE);
+        }
     }
 
     /**
@@ -592,8 +598,9 @@ public final class PickService {
         }
         List<LockedLoadout> locked = new ArrayList<>();
         for (LoadoutSlots.Closed closed : closedLoadouts(player, reading.def())) {
-            locked.add(new LockedLoadout(closed.slot(), state.loadout(closed.slot()).size(),
-                    closed.row().pick(reading.def().id()), closed.row().hintKey()));
+            String key = closed.row().pick(reading.def().id());
+            locked.add(new LockedLoadout(closed.slot(), state.loadout(closed.slot()).size(), key,
+                    closed.row().hintKey(), key == null ? PickSources.NONE : PickSources.of(player, key)));
         }
         return new Loadouts(reading.def().id(), open.size(),
                 open.contains(state.activeLoadout()) ? state.activeLoadout() : 0, slots, locked);
@@ -635,20 +642,15 @@ public final class PickService {
     /**
      * Can anything on this server still open {@code row} on {@code trackId} for {@code query}'s player (null for none
      * live: no lock is asked)? Not while its own {@code Requires} is shut for everyone ({@code ServerWideGates}), nor,
-     * for a row with a key, while that key is no live pick, its own {@code Requires} is shut for everyone
-     * ({@link #shutForEveryone}), or no shop on sale here teaches it ({@link PickSellers}): the one rule every locked
-     * saved build is shown by.
+     * for a row with a key, while that key is got nowhere here ({@link PickSources}: a trainer, a shop on sale, a quest
+     * on offer or the pick's own page): the one rule every locked saved build is shown by.
      */
     static boolean reachable(@Nonnull SlotRow row, @Nonnull String trackId, @Nullable GateQuery query) {
         if (query != null && ServerWideGates.shuts(row.requires(), query)) {
             return false;
         }
         String key = row.pick(trackId);
-        if (key == null) {
-            return true;
-        }
-        TrackPicks.PickDef pick = TrackPicks.pick(key);
-        return pick != null && !shutForEveryone(pick, query) && PickSellers.sells(key, query);
+        return key == null || PickSources.of(key, query).any();
     }
 
     /**

@@ -40,7 +40,8 @@ import com.ziggfreed.common.track.TrackKey;
  * next place past those every player has, and a carrier on a track lets a row's {@code Pick} write
  * {@value #TRACK_TOKEN} for that track's own id ({@link #pick(String)}), so one row on a parent track file serves every
  * track under it. A row's {@code HintKey} is the line a player reads on its place while it is closed (where its key is
- * sold, what opens it): a track page shows it on a saved build not open yet.
+ * sold, what opens it): a track page shows it on a saved build not open yet, for a row with a key only while a shop
+ * sells it.
  */
 public final class SlotRow {
 
@@ -80,9 +81,11 @@ public final class SlotRow {
                     (o, v) -> o.hintKey = v, o -> o.hintKey, (o, p) -> o.hintKey = p.hintKey)
             .documentation("The localization key of a line saying how this slot opens, such as where its key is "
                     + "sold: a player reads it on the slot while it is closed (a track page's saved build not open "
-                    + "yet, {0} its number and {1} the track's name). Unauthored, the line names the key the row "
-                    + "asks for, else says only that the slot is not open yet. A saved build nothing on the server "
-                    + "can open (its key on sale nowhere, or shut for everyone) is not shown at all.").add()
+                    + "yet, {0} its number and {1} the track's name). For a row with a Pick it is read only while a "
+                    + "shop sells that pick. Unauthored, or with the pick got elsewhere, the line names the key the "
+                    + "row asks for and who it is got from (a trainer, a shop, a quest), else says only that the slot "
+                    + "is not open yet. A saved build nothing on the server can open (its key got nowhere, or shut "
+                    + "for everyone) is not shown at all.").add()
             .build();
 
     /** A list of rows, as a carrier writes it. */

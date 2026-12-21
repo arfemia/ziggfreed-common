@@ -26,10 +26,14 @@ import com.ziggfreed.common.loot.reward.RewardChip;
  *
  * <p>{@code sub} is a line under the text (a bullet's line under its name, {@link #bullet}), drawn a step smaller in
  * the body ink, one line; null for none, and the line stays one line high.
+ *
+ * <p>{@code wraps} is a line whose words are a sentence ({@link #wrapped}): it takes as many lines as it needs and
+ * grows with them, never ending in "...", its {@code sub} the same way. It is honoured on a tick, a bullet or words
+ * alone; a line with a picture, a count, a pill or something to open keeps to one line, its columns being fixed.
  */
 public record DetailLine(@Nonnull Picture picture, @Nonnull Message text, @Nullable Message count, @Nullable Pill tag,
         @Nonnull Tick tick, @Nullable String selectId, boolean current, @Nullable Message tooltip,
-        @Nullable String quality, @Nullable Message sub) {
+        @Nullable String quality, @Nullable Message sub, boolean wraps) {
 
     public DetailLine {
         Objects.requireNonNull(text, "text");
@@ -37,6 +41,13 @@ public record DetailLine(@Nonnull Picture picture, @Nonnull Message text, @Nulla
         tick = tick == null ? Tick.NONE : tick;
         selectId = selectId == null || selectId.isBlank() ? null : selectId;
         quality = quality == null || quality.isBlank() ? null : quality;
+    }
+
+    /** A line keeping to one line, the common case. */
+    public DetailLine(@Nonnull Picture picture, @Nonnull Message text, @Nullable Message count, @Nullable Pill tag,
+            @Nonnull Tick tick, @Nullable String selectId, boolean current, @Nullable Message tooltip,
+            @Nullable String quality, @Nullable Message sub) {
+        this(picture, text, count, tag, tick, selectId, current, tooltip, quality, sub, false);
     }
 
     /** A line with no line under its text, the common case. */
@@ -90,13 +101,13 @@ public record DetailLine(@Nonnull Picture picture, @Nonnull Message text, @Nulla
     /** This line with {@code tooltip} on its picture. */
     @Nonnull
     public DetailLine withTooltip(@Nullable Message tooltip) {
-        return new DetailLine(picture, text, count, tag, tick, selectId, current, tooltip, quality, sub);
+        return new DetailLine(picture, text, count, tag, tick, selectId, current, tooltip, quality, sub, wraps);
     }
 
     /** This line shown as the item quality {@code quality} names on a reward card (null or blank for none). */
     @Nonnull
     public DetailLine withQuality(@Nullable String quality) {
-        return new DetailLine(picture, text, count, tag, tick, selectId, current, tooltip, quality, sub);
+        return new DetailLine(picture, text, count, tag, tick, selectId, current, tooltip, quality, sub, wraps);
     }
 
     /**
@@ -106,12 +117,24 @@ public record DetailLine(@Nonnull Picture picture, @Nonnull Message text, @Nulla
      */
     @Nonnull
     public DetailLine withSelect(@Nullable String selectId) {
-        return new DetailLine(picture, text, count, tag, tick, selectId, current, tooltip, quality, sub);
+        return new DetailLine(picture, text, count, tag, tick, selectId, current, tooltip, quality, sub, wraps);
+    }
+
+    /** This line wrapping onto as many lines as its words need ({@code wraps}), for a sentence. */
+    @Nonnull
+    public DetailLine wrapped() {
+        return new DetailLine(picture, text, count, tag, tick, selectId, current, tooltip, quality, sub, true);
+    }
+
+    /** Whether it is painted wrapping: asked to, with nothing on it that needs the one-line row's fixed columns. */
+    boolean paintsWrapped() {
+        return wraps && selectId == null && count == null && tag == null
+                && (picture.isBullet() || Picture.NONE.equals(picture));
     }
 
     /** This line with {@code sub} under its text (null for none). */
     @Nonnull
     public DetailLine withSub(@Nullable Message sub) {
-        return new DetailLine(picture, text, count, tag, tick, selectId, current, tooltip, quality, sub);
+        return new DetailLine(picture, text, count, tag, tick, selectId, current, tooltip, quality, sub, wraps);
     }
 }

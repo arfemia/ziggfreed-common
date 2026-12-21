@@ -365,16 +365,16 @@ public final class ReputationView {
     static List<DetailLine> earnLines(@Nonnull ReputationDef def) {
         List<DetailLine> out = new ArrayList<>();
         for (String key : def.earnKeys()) {
-            out.add(DetailLine.bullet(ContentKeys.tr(key), null));
+            out.add(DetailLine.bullet(ContentKeys.tr(key), null).wrapped());
         }
         if (!out.isEmpty()) {
             return out;
         }
         if (def.kills().stream().anyMatch(ReputationAsset.Kill::live)) {
-            out.add(DetailLine.bullet(ReputationText.line("earn.kills"), null));
+            out.add(DetailLine.bullet(ReputationText.line("earn.kills"), null).wrapped());
         }
         if (out.isEmpty()) {
-            out.add(DetailLine.bullet(ReputationText.line("earn.default"), null));
+            out.add(DetailLine.bullet(ReputationText.line("earn.default"), null).wrapped());
         }
         return out;
     }
@@ -390,7 +390,7 @@ public final class ReputationView {
             return null;
         }
         String key = gainPercent > 0L ? "earn.gear.more" : "earn.gear.less";
-        return DetailLine.bullet(ReputationText.line(key, Math.abs(gainPercent)), null);
+        return DetailLine.bullet(ReputationText.line(key, Math.abs(gainPercent)), null).wrapped();
     }
 
     /**

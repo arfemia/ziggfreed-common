@@ -30,7 +30,8 @@ import com.ziggfreed.common.ui.icon.IconRenderer;
  *
  * <p>A line whose picture is the kit's bullet ({@link DetailLine#bullet}) shows its slot's diamond and its words in
  * the bullet name style; a line with a line under its words ({@link DetailLine#sub}) shows it and grows to
- * {@link #SUB_LINE_HEIGHT}.
+ * {@link #SUB_LINE_HEIGHT}. A {@link DetailLine#wrapped} line is a {@code Pages/ZigDetailBullet.ui} instead, which fixes
+ * no height.
  *
  * <p>The page is live: a selection repaints it in a partial update, so every leaf is painted both ways (shown and
  * hidden) and the pills and blocks are cleared and appended again. The header toggle and the three action buttons
@@ -45,8 +46,8 @@ public final class DetailPainter {
     /** One line of a block. */
     public static final String LINE_TEMPLATE = "Pages/ZigDetailLine.ui";
 
-    /** One bullet whose words are a sentence, growing with its lines ({@link #bullets}). */
-    public static final String BULLET_TEMPLATE = "Pages/ZigDetailBullet.ui";
+    /** One line whose words are a sentence, a bullet or a ticked one, growing with them ({@link DetailLine#wrapped}). */
+    public static final String WRAPPED_TEMPLATE = "Pages/ZigDetailBullet.ui";
 
     /** One pill in the header's {@code #DBadges}. */
     public static final String PILL_TEMPLATE = "Pages/ZigPill.ui";
@@ -175,8 +176,9 @@ public final class DetailPainter {
     }
 
     /**
-     * Paint {@code lines} into a plain list the page owns (a {@code Group} holding nothing else), each a
-     * {@code Pages/ZigDetailLine.ui}: the list is cleared first, so a repaint never doubles it, and a line whose
+     * Paint {@code lines} into a plain list the page owns (a {@code Group} laid out {@code Top}, holding nothing else),
+     * each a {@code Pages/ZigDetailLine.ui}, or a {@code Pages/ZigDetailBullet.ui} growing with its words for a
+     * {@link DetailLine#wrapped} one: the list is cleared first, so a repaint never doubles it, and a line whose
      * {@code selectId} is set and whose binding answers shows and binds its {@code #LineSelect}. For lines outside a
      * detail page, such as the title picker's titles still to earn.
      */
@@ -186,31 +188,17 @@ public final class DetailPainter {
         appendLines(cmd, events, list, lines, binding);
     }
 
-    /**
-     * Paint {@code lines} into a plain list the page owns (a {@code Group} laid out {@code Top}, holding nothing else) as
-     * bullets whose words are whole sentences, each a {@code Pages/ZigDetailBullet.ui}: the kit's diamond, then the line's
-     * text wrapping onto as many lines as it needs (never ending in "..."), and its {@link DetailLine#sub} under it when it
-     * has one; the list is cleared first, so a repaint never doubles it. A bullet opens nothing and shows no picture,
-     * count or tag: a line that needs those is a {@link #lines} line. For a list of things to do (how to earn a
-     * reputation), where a {@code Pages/ZigDetailLine.ui}'s one fixed line would cut a sentence short.
-     */
-    public static void bullets(@Nonnull UICommandBuilder cmd, @Nonnull String list, @Nonnull List<DetailLine> lines) {
-        cmd.clear(list);
-        for (int l = 0; l < lines.size(); l++) {
-            DetailLine line = lines.get(l);
-            cmd.append(list, BULLET_TEMPLATE);
-            String sel = KitPaint.child(list, l);
-            KitPaint.text(cmd, sel + " #LineText", line.text());
-            KitPaint.optional(cmd, sel + " #LineSub", line.sub());
-        }
-    }
-
     private static void appendLines(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
             @Nonnull String host, @Nonnull List<DetailLine> lines, @Nonnull Function<DetailLine, EventData> binding) {
         for (int l = 0; l < lines.size(); l++) {
             DetailLine line = lines.get(l);
-            cmd.append(host, LINE_TEMPLATE);
             String sel = KitPaint.child(host, l);
+            if (line.paintsWrapped()) {
+                cmd.append(host, WRAPPED_TEMPLATE);
+                wrapped(cmd, sel, line);
+                continue;
+            }
+            cmd.append(host, LINE_TEMPLATE);
             line(cmd, sel, line);
             EventData data = line.selectId() == null ? null : binding.apply(line);
             cmd.set(sel + " #LineSelect.Visible", data != null);
@@ -218,6 +206,24 @@ public final class DetailPainter {
                 events.addEventBinding(CustomUIEventBindingType.Activating, sel + " #LineSelect", data);
             }
         }
+    }
+
+    /**
+     * One appended {@code ZigDetailBullet.ui} (its root at {@code line}): the bullet's diamond or the line's tick, then
+     * its words, bold after a diamond and plain otherwise, as the one-line row weighs them.
+     */
+    private static void wrapped(@Nonnull UICommandBuilder cmd, @Nonnull String line, @Nonnull DetailLine data) {
+        boolean bullet = data.picture().isBullet();
+        cmd.set(line + " #BulletSlot.Visible", bullet);
+        KitPaint.text(cmd, line + " #LineText", data.text());
+        if (!bullet) {
+            cmd.set(line + " #LineText.Style.RenderBold", false);
+        }
+        if (data.current()) {
+            cmd.set(line + " #LineText.Style.TextColor", ZigTokens.INK_BRIGHT);
+        }
+        KitPaint.optional(cmd, line + " #LineSub", data.sub());
+        tick(cmd, line, data.tick());
     }
 
     /** One appended {@code ZigDetailLine.ui} (its root at {@code line}). */
@@ -266,7 +272,11 @@ public final class DetailPainter {
             PillPainter.paint(cmd, line + " #Tag", tag);
         }
 
-        Tick tick = data.tick();
+        tick(cmd, line, data.tick());
+    }
+
+    /** The tick glyph before a line's words, on either template. */
+    private static void tick(@Nonnull UICommandBuilder cmd, @Nonnull String line, @Nonnull Tick tick) {
         cmd.set(line + " #Tick.Visible", tick != Tick.NONE);
         if (tick != Tick.NONE) {
             // Each tick is its own authored glyph, tinted in the template; the line shows the one it is.

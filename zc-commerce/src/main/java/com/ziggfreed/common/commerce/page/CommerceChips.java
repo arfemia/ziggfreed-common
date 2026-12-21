@@ -14,6 +14,7 @@ import com.hypixel.hytale.server.core.ui.ItemGridSlot;
 import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
 
 import com.ziggfreed.common.commerce.fold.CommerceEngines;
+import com.ziggfreed.common.commerce.fold.ShopEntryOffer;
 import com.ziggfreed.common.cost.Cost;
 import com.ziggfreed.common.cost.ItemCost;
 import com.ziggfreed.common.currency.CurrencyCatalog;
@@ -22,6 +23,8 @@ import com.ziggfreed.common.currency.CurrencyEngine;
 import com.ziggfreed.common.i18n.Msg;
 import com.ziggfreed.common.icon.IconSpec;
 import com.ziggfreed.common.loot.reward.RewardChip;
+import com.ziggfreed.common.loot.reward.RewardChips;
+import com.ziggfreed.common.shop.ShopOffer;
 import com.ziggfreed.common.ui.UiText;
 import com.ziggfreed.common.ui.icon.IconRenderer;
 import com.ziggfreed.common.ui.kit.DetailLine;
@@ -91,6 +94,22 @@ public final class CommerceChips {
     }
 
     private CommerceChips() {
+    }
+
+    /**
+     * The item whose picture stands for {@code offer} wherever it is listed (a storefront, a trainer's page): its own
+     * {@code Icon}, else whatever its first reward can supply (the fallback the offer's {@code Icon} documents; a
+     * talent's own picture for one that teaches a talent), else null. {@code own} is how a consumer reads its own rewards
+     * ({@code CommercePageDeps.rewardChips}).
+     */
+    @Nullable
+    public static String offerIcon(@Nonnull ShopOffer offer, @Nullable RewardChips.Source own) {
+        String icon = offer instanceof ShopEntryOffer entry ? entry.asset().getIcon() : null;
+        if (icon != null && !icon.isBlank()) {
+            return icon;
+        }
+        List<RewardChip> chips = RewardChips.chipsFor(offer.rewards(), own);
+        return chips.isEmpty() ? null : chips.get(0).iconItemId();
     }
 
     // ==================== chips ====================

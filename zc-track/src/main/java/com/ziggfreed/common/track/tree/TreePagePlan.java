@@ -314,15 +314,23 @@ final class TreePagePlan {
 
     /**
      * What a press on the locked build's tile says (pure but for the words): its row's own line ({@code HintKey}, its
-     * number and the track's name in it), else that it opens with its key, else that it is not open yet; and, when the
-     * player saved picks there while it was open, that they wait for it.
+     * number and the track's name in it), which names where the key is sold, so only while a shop does sell it; else
+     * that it opens with its key and who that is got from ({@code PickSources.where}); else that it is not open yet;
+     * and, when the player saved picks there while it was open, that they wait for it.
      */
     @Nonnull
     static ToastSpec lockedToast(@Nonnull String trackId, @Nonnull PickService.LockedLoadout locked) {
-        Message how = locked.hintKey() != null ? ContentKeys.tr(locked.hintKey(), locked.slot(), trackName(trackId))
-                : locked.keyPick() != null
-                        ? TreeText.line("toast.build.locked.key", locked.slot(), TrackText.pickName(locked.keyPick()))
-                        : TreeText.line("toast.build.locked", locked.slot());
+        Message how;
+        if (locked.hintKey() != null && (locked.keyPick() == null || locked.sources().sold())) {
+            how = ContentKeys.tr(locked.hintKey(), locked.slot(), trackName(trackId));
+        } else if (locked.keyPick() == null) {
+            how = TreeText.line("toast.build.locked", locked.slot());
+        } else {
+            Message key = TrackText.pickName(locked.keyPick());
+            Message where = locked.sources().where();
+            how = where == null ? TreeText.line("toast.build.locked.key", locked.slot(), key)
+                    : TreeText.line("toast.build.locked.key.at", locked.slot(), key, where);
+        }
         return ToastSpec.of(ToastKind.INFO, locked.picks() > 0
                 ? TreeText.line("toast.build.locked.kept", how, locked.picks()) : how);
     }
