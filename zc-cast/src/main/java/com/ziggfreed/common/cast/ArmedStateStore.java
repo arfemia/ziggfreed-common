@@ -14,6 +14,7 @@ import javax.annotation.Nullable;
 
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
+import com.hypixel.hytale.server.core.modules.entity.damage.Damage;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 
 /**
@@ -254,9 +255,7 @@ public final class ArmedStateStore {
             bossSummed += state.bossFlatDamage;
             if (firstAbilityId == null) firstAbilityId = state.abilityId;
             if (state.onHitConsumer != null) {
-                chainedConsumer = (chainedConsumer == null)
-                        ? state.onHitConsumer
-                        : chainedConsumer.andThen(state.onHitConsumer);
+                chainedConsumer = ArmedOnHit.chain(chainedConsumer, state.onHitConsumer);
             }
             if (!state.attributions.isEmpty()) {
                 if (mergedAttributions == null) mergedAttributions = new ArrayList<>();
@@ -472,6 +471,16 @@ public final class ArmedStateStore {
             this.expiresAtMs = expiresAtMs;
             this.onHitConsumer = onHitConsumer;
             this.attributions = attributions;
+        }
+
+        /**
+         * Runs the on-hit payload on {@code target}, each slot's in turn, handing {@code hit} (the hit that spent the
+         * arm) to every one that takes it ({@link ArmedOnHit}); nothing when no slot armed one.
+         */
+        public void land(@Nonnull Store<EntityStore> store, @Nonnull Ref<EntityStore> target, @Nullable Damage hit) {
+            if (onHitConsumer != null) {
+                ArmedOnHit.land(onHitConsumer, store, target, hit);
+            }
         }
 
         /** The multiplier the struck foe takes: {@link #bossMultiplier} for a boss or an elite, else {@link #multiplier}. */
