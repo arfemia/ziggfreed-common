@@ -166,8 +166,7 @@ public final class DetailPainter {
             }
             cmd.append(list, BLOCK_TEMPLATE);
             String root = KitPaint.child(list, b) + " #Block";
-            KitPaint.text(cmd, root + " #Head #HeadLabel", block.label());
-            KitPaint.optional(cmd, root + " #Head #Meta", block.meta());
+            KitPaint.heading(cmd, root + " #Head", block.label(), block.meta());
             appendLines(cmd, events, root + " #Lines", block.lines(), line -> bindings.line(block, line));
         }
     }
@@ -222,6 +221,11 @@ public final class DetailPainter {
         }
 
         KitPaint.text(cmd, line + " #LineText", data.text());
+        // A bullet is too small to hover, so its line's words say its tooltip too (a long line, cut to its one line,
+        // reads whole there).
+        if (picture.isBullet() && data.tooltip() != null && data.selectId() == null) {
+            KitPaint.tooltip(cmd, line + " #LineText", data.tooltip());
+        }
         if (data.current()) {
             cmd.set(line + " #LineText.Style.TextColor", ZigTokens.INK_BRIGHT);
         }

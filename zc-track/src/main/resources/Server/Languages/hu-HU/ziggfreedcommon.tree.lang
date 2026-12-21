@@ -226,8 +226,6 @@ panel.now = Most
 panel.next = Következő rang
 panel.top = A legmagasabb rangján
 panel.nothing = Még semmi
-panel.numbers = Számok mutatása
-panel.words = Számok elrejtése
 action.choose = Választ
 
 # The Choose screen: one choice of the tree, face beside face.

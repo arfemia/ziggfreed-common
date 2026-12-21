@@ -185,7 +185,7 @@ public final class TrackText {
             if (base == null || base <= 0 || !Double.isFinite(base)) {
                 return null;
             }
-            return base == Math.rint(base) ? (Object) Long.valueOf(Math.round(base)) : (Object) base;
+            return base;
         }
         if (sentinel.startsWith(PROC_SECONDS) && !sentinel.endsWith(".Seconds")) {
             return procLeaf(sentinel.substring(PROC_SECONDS.length()));
@@ -210,9 +210,6 @@ public final class TrackText {
         if (base == null || base <= 0 || !Double.isFinite(base)) {
             return null;
         }
-        if (base == Math.rint(base)) {
-            return Long.valueOf((long) base.doubleValue());
-        }
         return base;
     };
 
@@ -229,10 +226,7 @@ public final class TrackText {
         ProcAsset proc = ProcConfig.getInstance().resolve(word.substring(0, dot).trim());
         Double value = proc == null ? null : leafNumber(OwnerLifts.encoded(proc, ProcAsset.CODEC),
                 word.substring(dot + 1).trim());
-        if (value == null || !Double.isFinite(value)) {
-            return null;
-        }
-        return value == Math.rint(value) ? (Object) Long.valueOf(Math.round(value)) : (Object) value;
+        return value == null || !Double.isFinite(value) ? null : value;
     }
 
     /**

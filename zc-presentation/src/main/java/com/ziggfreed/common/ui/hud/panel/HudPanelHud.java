@@ -1003,7 +1003,7 @@ public abstract class HudPanelHud extends KeyedCustomHud {
 
     /**
      * The row's number as a typed numeric param, so each client groups the digits itself, on the row's
-     * own key when it named one and the panel's plain "+N" otherwise. A whole number binds as a long,
+     * own key when it named one and the panel's plain "+N" otherwise. Msg binds a whole number whole,
      * so a value that is only ever integral never grows a decimal point.
      *
      * <p>The panel's own gain is written compact from {@link #COMPACT_GAIN_FROM} up ("+12.3k",
@@ -1018,25 +1018,16 @@ public abstract class HudPanelHud extends KeyedCustomHud {
     @Nonnull
     static Message gain(double gain, @Nullable String countKey) {
         if (countKey != null && !countKey.isBlank()) {
-            return figure(countKey, gain);
+            return Msg.key(countKey, gain);
         }
         if (gain < 0) {
-            return figure(LOSS_KEY, -gain);
+            return Msg.key(LOSS_KEY, -gain);
         }
         if (gain >= COMPACT_GAIN_FROM) {
             // NUMBER-OK: a compact magnitude ("12.3k") that no client-side number format produces, in a gain column too narrow for the grouped form
             return Msg.key(GAIN_COMPACT_KEY, Msg.raw(NumberFormatter.compact(Math.round(gain), COMPACT_GAIN_FROM)));
         }
-        return figure(GAIN_KEY, gain);
-    }
-
-    /** {@code value} bound whole on {@code key} as a typed numeric param, a long where it is integral. */
-    @Nonnull
-    private static Message figure(@Nonnull String key, double value) {
-        if (value == Math.rint(value) && Math.abs(value) < Long.MAX_VALUE) {
-            return Msg.key(key, (long) value);
-        }
-        return Msg.key(key, value);
+        return Msg.key(GAIN_KEY, gain);
     }
 
     /**

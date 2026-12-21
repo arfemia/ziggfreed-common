@@ -7,7 +7,6 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.hypixel.hytale.server.core.Message;
-import com.ziggfreed.common.i18n.Msg;
 import com.ziggfreed.common.track.asset.TrackAsset;
 import com.ziggfreed.common.track.pick.PickService.Status;
 import com.ziggfreed.common.track.pick.TrackPickAsset;
@@ -23,8 +22,8 @@ import com.ziggfreed.common.ui.kit.TierCard;
  * What the Choose screen shows for one choice of a track's tree (pure, over a {@link TrackPageRead}): the choice's
  * medallion at the smaller face, its headline ("Choose one") under the gold mask and the copper line naming the track,
  * the branch and the row, the lead saying what choosing spends and how it is undone, and one card per face (the kit's
- * tier card, ONE button each, R1180): the branch and row over the face's name, its price, its sentence (with its numbers
- * when the player asked for them), its picture on its frame's slot art under "Good for" and what it is good for, and
+ * tier card, ONE button each, R1180): the branch and row over the face's name, its price, its sentence (with what it
+ * gives, one stat a line, under it), its picture on its frame's slot art under "Good for" and what it is good for, and
  * Choose; a face that cannot be taken now is the card's lock, saying why.
  */
 final class ChoosePlan {
@@ -50,8 +49,7 @@ final class ChoosePlan {
      * untaken choice (a face taken since, the choice gone): the page then goes back to the tree.
      */
     @Nullable
-    static Screen of(@Nonnull TrackPageRead read, @Nonnull TrackPageRead.Lookup lookup, @Nonnull String pickId,
-            boolean numbers) {
+    static Screen of(@Nonnull TrackPageRead read, @Nonnull TrackPageRead.Lookup lookup, @Nonnull String pickId) {
         TrackTree.View tree = read.tree();
         TrackTree.Node node = tree == null ? null : tree.node(pickId);
         if (node == null) {
@@ -71,13 +69,13 @@ final class ChoosePlan {
                         row == null ? 1 : row.index());
         TrackPickAsset first = lookup.asset(group.get(0).pickId());
         MedallionView medallion = new MedallionView(picture(lookup, group.get(0).pickId()),
-                first == null ? null : first.frame(), TreeText.line("choose.headline"), tagline, Msg.raw(""), 0, 1,
+                first == null ? null : first.frame(), TreeText.line("choose.headline"), tagline, null, 0, 1,
                 NodeState.CAN_TAKE, null, false, MedallionPainter.FACE_SMALL);
         int cost = Math.max(0, node.cost());
         List<TierCard> cards = new ArrayList<>();
         List<String> charging = new ArrayList<>();
         for (TrackTree.Node face : group.subList(0, Math.min(MAX_CARDS, group.size()))) {
-            cards.add(card(read, lookup, face, row, where, branch, numbers));
+            cards.add(card(read, lookup, face, row, where, branch));
             if (!lookup.free(face.pickId(), face.taken())) {
                 charging.add(face.pickId());
             }
@@ -89,16 +87,15 @@ final class ChoosePlan {
     @Nonnull
     private static TierCard card(@Nonnull TrackPageRead read, @Nonnull TrackPageRead.Lookup lookup,
             @Nonnull TrackTree.Node face, @Nullable TrackTree.Row row, @Nonnull Message where,
-            @Nullable Message branch, boolean numbers) {
+            @Nullable Message branch) {
         TrackPickAsset asset = lookup.asset(face.pickId());
         Message name = lookup.pickName(face.pickId());
         Message price = face.cost() > 0 ? TreeText.line("column.points", face.cost()) : TreeText.line("need.free");
         Message week = lookup.description(face.pickId());
-        if (numbers) {
-            Message given = TreeGrants.joined(TreeGrants.lines(lookup.grants(face.pickId())));
-            if (given != null) {
-                week = week == null ? given : TreeText.line("choose.week.numbers", week, given);
-            }
+        // What the face gives at its first rank, one stat a line under its words, as the tree's panel reads it.
+        Message given = TreeGrants.stacked(lookup.grants(face.pickId()), 1);
+        if (given != null) {
+            week = week == null ? given : TreeText.line("choose.week.numbers", week, given);
         }
         PaySlot slot = PaySlot.of(picture(lookup, face.pickId())).withQuality(asset == null ? null : asset.frame());
         Message goodFor = lookup.goodFor(face.pickId());

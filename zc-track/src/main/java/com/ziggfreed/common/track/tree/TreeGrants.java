@@ -19,6 +19,7 @@ import com.ziggfreed.common.i18n.Msg;
 import com.ziggfreed.common.stats.condition.ActConditions;
 import com.ziggfreed.common.ui.kit.Stat;
 import com.ziggfreed.common.ui.kit.Tone;
+import com.ziggfreed.common.ui.kit.ZigTokens;
 
 /**
  * What a pick's grants give, as the lines a tree page lists. A {@code Stat} grant's amount reads on the stat's own
@@ -59,13 +60,36 @@ public final class TreeGrants {
      */
     @Nonnull
     public static List<Message> lines(@Nonnull List<Grant> grants, int times) {
+        return lines(grants, times, false);
+    }
+
+    /**
+     * What {@code grants} give taken {@code times} times, one line under the other ("Damage: +8%", then "Charged Attack
+     * Damage: +8%"), each amount in the kit's figure ink and bold so the number reads apart from its name; a {@link
+     * Msg#cat} fold, so it reads the same placed whole or nested as a param. Null for none.
+     */
+    @Nullable
+    public static Message stacked(@Nonnull List<Grant> grants, int times) {
+        List<Message> lines = lines(grants, times, true);
+        if (lines.isEmpty()) {
+            return null;
+        }
+        Message out = lines.get(0);
+        for (int i = 1; i < lines.size(); i++) {
+            out = Msg.cat(out, Msg.raw("\n"), lines.get(i));
+        }
+        return out;
+    }
+
+    @Nonnull
+    private static List<Message> lines(@Nonnull List<Grant> grants, int times, boolean figures) {
         List<Message> out = new ArrayList<>();
         if (times <= 0) {
             return out;
         }
         for (Grant grant : grants) {
             if (grant instanceof StatGrant stat) {
-                out.addAll(statLines(stat, times));
+                out.addAll(statLines(stat, times, figures));
             } else if (grant != null) {
                 out.add(kindLine(grant.kind()));
             }
@@ -161,23 +185,31 @@ public final class TreeGrants {
     /**
      * A stat grant's flat part and its percent part, each summed over {@code times} takes, a line when it moves the
      * stat; a grant scoped to an act (zc-entity's {@code ActCondition}: on hits against Undead, on what you earn toward
-     * one track) reads its act's words after the amount, so its line never claims a bonus that counts everywhere.
+     * one track) reads its act's words after the amount, so its line never claims a bonus that counts everywhere. With
+     * {@code figures}, each amount takes the kit's figure ink, bold.
      */
     @Nonnull
-    private static List<Message> statLines(@Nonnull StatGrant grant, int times) {
+    private static List<Message> statLines(@Nonnull StatGrant grant, int times, boolean figures) {
         List<Message> out = new ArrayList<>(2);
         Message act = ActConditions.words(grant.whileConditions());
         double add = grant.add() * times;
         double percent = grant.percent() * times;
         if (add != 0.0) {
-            out.add(scoped(statLine(grant.stat(), TreeText.line(add > 0 ? "grant.amount.more" : "grant.amount.less",
-                    Math.abs(add))), act));
+            out.add(scoped(statLine(grant.stat(), figure(TreeText.line(
+                    add > 0 ? "grant.amount.more" : "grant.amount.less", Math.abs(add)), figures)), act));
         }
         if (percent != 0.0) {
-            out.add(scoped(statLine(grant.stat(), TreeText.line(percent > 0
-                    ? "grant.amount.more.percent" : "grant.amount.less.percent", Math.abs(percent))), act));
+            out.add(scoped(statLine(grant.stat(), figure(TreeText.line(
+                    percent > 0 ? "grant.amount.more.percent" : "grant.amount.less.percent", Math.abs(percent)),
+                    figures)), act));
         }
         return out;
+    }
+
+    /** {@code amount} in the kit's figure ink and bold when {@code figures}, else as it is. */
+    @Nonnull
+    private static Message figure(@Nonnull Message amount, boolean figures) {
+        return figures ? Msg.bold(Msg.color(amount, ZigTokens.INK_STRONG)) : amount;
     }
 
     /** {@code line} followed by the act it counts on, when it has one. */

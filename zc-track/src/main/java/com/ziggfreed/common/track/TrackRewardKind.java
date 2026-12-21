@@ -85,8 +85,9 @@ public final class TrackRewardKind implements RewardHandler {
 
     /**
      * "+500 Mining", the amount a typed number and the name the track's own, beside the track's own
-     * {@code Icon} (a picture standing for the track, never an item handed over); "15 minutes of Mining" for a
-     * reward priced in minutes and not yet earned; null for another kind or one nothing names.
+     * {@code Icon} (a picture standing for the track, never an item handed over); "Mining XP worth 15 minutes of play
+     * at your level" for a reward priced in minutes and not yet earned ("at level 20" for one priced at a fixed level,
+     * as an achievement's is); null for another kind or one nothing names.
      */
     @Nullable
     public static RewardChip chipFor(@Nonnull RewardSpec spec) {
@@ -100,8 +101,9 @@ public final class TrackRewardKind implements RewardHandler {
         Message name = TrackText.name(def.asset());
         TrackPricing.Priced priced = TrackPricing.of(spec);
         if (priced != null) {
-            return priced.pays() ? RewardChip.picture(def.asset().icon(),
-                    TrackText.line("reward.minutes", priced.minutes(), name), name) : null;
+            return priced.pays() ? RewardChip.picture(def.asset().icon(), priced.level() > 0
+                    ? TrackText.line("reward.minutes.level", priced.minutes(), name, priced.level())
+                    : TrackText.line("reward.minutes", priced.minutes(), name), name) : null;
         }
         long amount = amountOf(spec);
         if (amount == 0) {

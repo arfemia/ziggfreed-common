@@ -268,7 +268,7 @@ public final class TrackLamp {
             if (live == null) {
                 return TrackText.line("lamp.boost.item.description");
             }
-            Number percent = BoostText.percentArg(lamp.percentOf(live));
+            double percent = lamp.percentOf(live);
             Message length = BoostText.duration(lamp.secondsOf(live) * 1000L);
             return lamp.picks() > 1 ? TrackText.line("lamp.boost.item.many", percent, length, lamp.picks())
                     : TrackText.line("lamp.boost.item.one", percent, length);

@@ -87,7 +87,6 @@ final class TreePagePlan {
     static final String SPEND = "#SpendButton";
     static final String UNDO = "#UndoButton";
     static final String HINT = "#PanelHint";
-    static final String NUMBERS = "#NumbersToggle";
     static final String NOW = "#PanelNow";
     static final String NOW_HEAD = "#PanelNowHead";
     static final String NOW_LINE = "#PanelNowLine";
@@ -112,7 +111,6 @@ final class TreePagePlan {
     static final String TOOL_PLAN = "plan";
     static final String TOOL_SPEND_PLAN = "spendplan";
     static final String TOOL_RESPEND = "respend";
-    static final String TOOL_NUMBERS = "numbers";
 
     /** The pages of the window a track page opens ({@link TreeActions#OPEN}'s {@code Tab}, before its id). */
     static final String OPEN_CHOOSE = "choose:";
@@ -159,11 +157,6 @@ final class TreePagePlan {
         Panel {
             needs = List.copyOf(needs);
             faces = List.copyOf(faces);
-        }
-
-        /** Are there numbers to show (what the talent gives now, and at its next rank)? */
-        boolean numbers() {
-            return now != null || next != null;
         }
     }
 
@@ -214,17 +207,16 @@ final class TreePagePlan {
     @Nonnull
     static Plan of(@Nonnull TrackPageRead read, @Nonnull TrackPageRead.Lookup lookup, @Nullable String selected,
             @Nullable String justTaken) {
-        return of(read, lookup, selected, justTaken, false, false);
+        return of(read, lookup, selected, justTaken, false);
     }
 
     /**
      * {@link #of(TrackPageRead, TrackPageRead.Lookup, String, String)} with the plan's switch ({@code planMode}: a press
-     * on a talent plans it) and the panel's numbers ({@code numbers}: what it gives now and at its next rank) as the
-     * player left them.
+     * on a talent plans it) as the player left it.
      */
     @Nonnull
     static Plan of(@Nonnull TrackPageRead read, @Nonnull TrackPageRead.Lookup lookup, @Nullable String selected,
-            @Nullable String justTaken, boolean planMode, boolean numbers) {
+            @Nullable String justTaken, boolean planMode) {
         Toolbar toolbar = toolbar(read, lookup, planMode);
         TrackTree.View tree = read.tree();
         if (tree == null) {
@@ -234,7 +226,7 @@ final class TreePagePlan {
         List<TreeBoard> boards = boards(read, lookup, shown);
         TrackTree.Node node = shown == null ? null : tree.node(shown);
         Panel panel = node == null ? null : panel(read, lookup, node,
-                node.pickId().equals(justTaken == null ? null : TrackKey.normalize(justTaken)), numbers);
+                node.pickId().equals(justTaken == null ? null : TrackKey.normalize(justTaken)));
         return new Plan(boards, panel, shown, toolbar);
     }
 
@@ -584,21 +576,14 @@ final class TreePagePlan {
 
     // ==================== the panel ====================
 
-    /** The panel for {@code node}, its numbers hidden. */
-    @Nonnull
-    static Panel panel(@Nonnull TrackPageRead read, @Nonnull TrackPageRead.Lookup lookup,
-            @Nonnull TrackTree.Node node, boolean shine) {
-        return panel(read, lookup, node, shine, false);
-    }
-
     /**
      * The panel for {@code node}: its medallion (its sheen played when {@code shine}, its place in the plan in its copper
-     * box), sentence, what it gives now and at its next rank (shown when {@code numbers}), needs, Spend (Choose for an
-     * untaken choice, which opens the Choose screen), Undo last, and Add to or Take out of my plan.
+     * box), sentence, what it gives now and at its next rank (one stat a line), needs, Spend (Choose for an untaken
+     * choice, which opens the Choose screen), Undo last, and Add to or Take out of my plan.
      */
     @Nonnull
     static Panel panel(@Nonnull TrackPageRead read, @Nonnull TrackPageRead.Lookup lookup,
-            @Nonnull TrackTree.Node node, boolean shine, boolean numbers) {
+            @Nonnull TrackTree.Node node, boolean shine) {
         TrackTree.View tree = read.tree();
         TrackTree.Branch branch = tree == null ? null : tree.branch(node.branch());
         TrackTree.Row row = rowOf(branch, node);
@@ -624,11 +609,9 @@ final class TreePagePlan {
         List<Grant> grants = lookup.grants(node.pickId());
         Message now = null;
         Message next = null;
-        if (numbers && !grants.isEmpty()) {
-            now = node.taken() > 0 ? TreeGrants.joined(TreeGrants.lines(grants, node.taken()))
-                    : TreeText.line("panel.nothing");
-            next = node.maxed() ? TreeText.line("panel.top")
-                    : TreeGrants.joined(TreeGrants.lines(grants, node.taken() + 1));
+        if (!grants.isEmpty()) {
+            now = node.taken() > 0 ? TreeGrants.stacked(grants, node.taken()) : TreeText.line("panel.nothing");
+            next = node.maxed() ? TreeText.line("panel.top") : TreeGrants.stacked(grants, node.taken() + 1);
         }
         boolean plannable = !node.off() && !node.atTrainer() && !node.maxed();
         boolean planned = !read.planPlaces(node.pickId()).isEmpty();

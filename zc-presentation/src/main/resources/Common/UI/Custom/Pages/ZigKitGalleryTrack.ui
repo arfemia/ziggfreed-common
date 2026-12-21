@@ -499,7 +499,6 @@ $F.@ZigDecoratedFrame {
         LayoutMode: TopScrolling;
         ScrollbarStyle: $C.@DefaultScrollbarStyle;
         Anchor: (Width: 880, Height: 320, Bottom: 18);
-        Padding: (Right: 12);
         KeepScrollPosition: true;
 
         Group #GalShapeLong {

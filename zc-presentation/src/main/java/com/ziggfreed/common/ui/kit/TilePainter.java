@@ -436,8 +436,7 @@ public final class TilePainter {
             @Nonnull Message heading, @Nullable Message meta) {
         cmd.append(list, SECTION_TEMPLATE);
         String s = KitPaint.child(list, index);
-        KitPaint.text(cmd, s + " #SecHead #HeadLabel", heading);
-        KitPaint.optional(cmd, s + " #SecHead #Meta", meta);
+        KitPaint.heading(cmd, s + " #SecHead", heading, meta);
         return s + " #SecGrid";
     }
 
@@ -459,8 +458,7 @@ public final class TilePainter {
         anchor.setHeight(Value.of(Math.max(SIDE_HEADING_HEIGHT, height)));
         anchor.setBottom(Value.of(SIDE_RUN_GAP));
         cmd.setObject(s + ".Anchor", anchor);
-        KitPaint.text(cmd, s + " #SecSide #HeadLabel", heading);
-        KitPaint.optional(cmd, s + " #SecSide #Meta", meta);
+        KitPaint.heading(cmd, s + " #SecSide", heading, meta);
         return s + " #SecGrid";
     }
 

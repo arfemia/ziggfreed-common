@@ -101,9 +101,6 @@ final class TreePage extends PickPage<TreeEventData> {
     /** The plan's switch: a press on a talent plans it. Page-instance state, never persisted. */
     private boolean planMode;
 
-    /** The panel shows what a talent gives now and at its next rank. Page-instance state, never persisted. */
-    private boolean numbers;
-
     /** Another page of the window a step asked for ({@link TreePagePlan#OPEN_CHOOSE}...), opened as its answer. */
     @Nullable private String pendingOpen;
 
@@ -158,9 +155,8 @@ final class TreePage extends PickPage<TreeEventData> {
                 EventData.of("Action", TreeActions.PRIMARY));
         events.addEventBinding(CustomUIEventBindingType.Activating, TreePagePlan.UNDO,
                 EventData.of("Action", TreeActions.SECONDARY));
-        // The tools are live elements too, each naming itself: the panel's numbers and plan, the plan's switch and
-        // spend, the take back of remembered picks.
-        bindTool(events, TreePagePlan.NUMBERS, TreePagePlan.TOOL_NUMBERS);
+        // The tools are live elements too, each naming itself: the panel's plan, the plan's switch and spend, the take
+        // back of remembered picks.
         bindTool(events, TreePagePlan.PLAN_BUTTON, TreePagePlan.TOOL_PLAN);
         bindTool(events, TreePagePlan.PLAN_TOGGLE, TreePagePlan.TOOL_PLAN_MODE);
         bindTool(events, TreePagePlan.SPEND_PLAN, TreePagePlan.TOOL_SPEND_PLAN);
@@ -324,7 +320,7 @@ final class TreePage extends PickPage<TreeEventData> {
 
     private void paintTree(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
             @Nonnull TrackPageRead read) {
-        TreePagePlan.Plan plan = TreePagePlan.of(read, TrackPageRead.LIVE, selected, justTaken, planMode, numbers);
+        TreePagePlan.Plan plan = TreePagePlan.of(read, TrackPageRead.LIVE, selected, justTaken, planMode);
         paintedTree = plan;
         selected = plan.selected();
         paintToolbar(cmd, events, plan.toolbar(), true);
@@ -412,11 +408,6 @@ final class TreePage extends PickPage<TreeEventData> {
         }
         MedallionPainter.paint(cmd, TreePagePlan.MEDALLION, panel.medallion());
         optional(cmd, TreePagePlan.PANEL_LEAD, panel.lead());
-        boolean grants = !TrackPageRead.LIVE.grants(panel.pickId()).isEmpty();
-        cmd.set(TreePagePlan.NUMBERS + ".Visible", grants);
-        if (grants) {
-            ZigRichButton.text(cmd, TreePagePlan.NUMBERS, TreeText.line(numbers ? "panel.words" : "panel.numbers"));
-        }
         cmd.set(TreePagePlan.NOW + ".Visible", panel.now() != null);
         if (panel.now() != null) {
             cmd.set(TreePagePlan.NOW_HEAD + ".TextSpans", TreeText.line("panel.now"));
@@ -469,7 +460,7 @@ final class TreePage extends PickPage<TreeEventData> {
         if (read == null || read.tree() == null || read.offersRespec() != before.offersRespec()) {
             return false;
         }
-        TreePagePlan.Plan plan = TreePagePlan.of(read, TrackPageRead.LIVE, selected, justTaken, planMode, numbers);
+        TreePagePlan.Plan plan = TreePagePlan.of(read, TrackPageRead.LIVE, selected, justTaken, planMode);
         if (plan.boards().size() != was.boards().size() || plan.boards().size() > 2
                 || !plan.toolbar().builds().equals(was.toolbar().builds())
                 || plan.toolbar().compare() != was.toolbar().compare()) {
@@ -628,10 +619,6 @@ final class TreePage extends PickPage<TreeEventData> {
             ToastSpec toast = switch (tool) {
                 case TreePagePlan.TOOL_PLAN_MODE -> {
                     planMode = !planMode;
-                    yield null;
-                }
-                case TreePagePlan.TOOL_NUMBERS -> {
-                    numbers = !numbers;
                     yield null;
                 }
                 case TreePagePlan.TOOL_PLAN -> panel == null || !panel.planEnabled() ? null

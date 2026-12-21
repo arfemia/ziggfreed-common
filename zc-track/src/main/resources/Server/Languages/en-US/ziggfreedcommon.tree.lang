@@ -227,8 +227,6 @@ panel.now = Now
 panel.next = Next rank
 panel.top = At its top rank
 panel.nothing = Nothing yet
-panel.numbers = Show numbers
-panel.words = Hide numbers
 action.choose = Choose
 
 # The Choose screen: one choice of the tree, face beside face.

@@ -8,8 +8,7 @@ $ZW = "../Common/ZigKit.ui";
 // trainer teaches about, on the left; the picked skill's lessons, quests and services as cards on the right. Its box
 // is the family's largest, 1570 by 920 (with the band's head and foot it fits a 1080 screen).
 //
-// LEFT, #LeftPanel (1030 wide, padded to a 1000 column): #NameRow, whose #BackSlot (no width until something fills
-// it) is where a Back button sits, at the frame's top left, before the trainer's name (#TrainerName); the page's lead
+// LEFT, #LeftPanel (1030 wide, padded to a 1000 column): #NameRow, the trainer's name (#TrainerName); the page's lead
 // (#TrainerLead, two lines at most); #Filters, the kit's filter segments (Pages/ZigSegment.ui, appended from Java:
 // everything, ready now, each category of skills); and #Tiles, the grid's scroll group, whose #Grid takes the kit's
 // step tiles (Pages/ZigStepTile.ui, 236 by 100 with an 8 gap right and below, so four a row in 976 and seven rows in
@@ -42,10 +41,6 @@ $F.@ZigDecoratedFrame {
       Group #NameRow {
         LayoutMode: Left;
         Anchor: (Height: 28);
-
-        Group #BackSlot {
-          Anchor: (Width: 0);
-        }
 
         Label #TrainerName {
           FlexWeight: 1;

@@ -112,17 +112,11 @@ public final class BoostText {
         return line("time.seconds", seconds);
     }
 
-    /** A percent as a typed number: whole when it is whole, else as written. */
-    @Nonnull
-    public static Number percentArg(double percent) {
-        return percent == Math.rint(percent) && Math.abs(percent) < 1e15 ? (Number) (long) percent : (Number) percent;
-    }
-
     /** The line a player reads when {@code run} of {@code boost} starts: theirs, or every player's for a server one. */
     @Nonnull
     public static Message started(@Nonnull BoostAsset boost, @Nonnull BoostRun run) {
         String key = boost.scope() == BoostScope.SERVER ? "started.server" : "started.personal";
-        return line(key, name(boost), percentArg(run.percent()), target(boost, run.track()),
+        return line(key, name(boost), run.percent(), target(boost, run.track()),
                 duration(run.endsAt() - run.startedAt()));
     }
 
@@ -135,7 +129,7 @@ public final class BoostText {
     /** How a {@code Boost} reward or a boost token reads, its start naming {@code track} (null for none). */
     @Nonnull
     public static Message rewardLine(@Nonnull BoostAsset boost, double percent, long seconds, @Nullable String track) {
-        return line("reward.line", percentArg(percent), target(boost, track), duration(seconds * 1000L));
+        return line("reward.line", percent, target(boost, track), duration(seconds * 1000L));
     }
 
     /** Why {@code start} did not start, as the player who asked reads it; null for one that started. */

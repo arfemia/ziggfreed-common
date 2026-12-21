@@ -8,6 +8,7 @@ import javax.annotation.Nullable;
 import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
 
+import com.ziggfreed.common.i18n.Msg;
 import com.ziggfreed.common.ui.UiRetint;
 import com.ziggfreed.common.ui.icon.ItemQualityLook;
 
@@ -19,7 +20,7 @@ import com.ziggfreed.common.ui.icon.ItemQualityLook;
  * repaints a live medallion whole: the lit gold edge while a rank can be taken; the frame (its quality's slot art, the
  * plain slot's while switched off); the reward sheen, played once, on a take; the picture; the veil and lock while
  * locked (the veil alone while switched off); the game's gold check at its top rank; its place in the plan; up to {@link #PIPS} diamonds lit for the ranks taken (none past that many ranks); its
- * name under the gold mask; the copper line; and the rank line.
+ * name under the gold mask; and one line under it, where the talent sits in copper and its rank beside it.
  */
 public final class MedallionPainter {
 
@@ -139,12 +140,34 @@ public final class MedallionPainter {
             }
         }
         KitPaint.text(cmd, m + " #Name", view.name());
-        KitPaint.optional(cmd, m + " #Tag", view.tag());
-        KitPaint.text(cmd, m + " #Rank", rankLine(view));
+        // Where the talent sits and its rank read as one line under the name (#Tag); #Rank stays placed, hidden.
+        KitPaint.optional(cmd, m + " #Tag", metaLine(view));
+        KitPaint.optional(cmd, m + " #Rank", null);
     }
 
-    /** The rank line: the view's own, else "Top rank" once taken as often as it may be, else "Rank n of m". */
-    @Nonnull
+    /**
+     * The one line under the name: where the talent sits ({@link MedallionView#tag}, in the line's copper) then its rank
+     * in the small capitals' own ink ("Marksman, row 1, Rank 0 of 3"); either alone when the other is missing, null for
+     * neither. The two are joined as children, never nested as params: the client prints a nested param as plain text in
+     * its parent's style, so only a child keeps its own ink.
+     */
+    @Nullable
+    static Message metaLine(@Nonnull MedallionView view) {
+        Message rank = rankLine(view);
+        Message where = view.tag();
+        if (rank == null) {
+            return where;
+        }
+        Message tinted = Msg.color(rank, ZigTokens.INK_MUTED);
+        return where == null ? tinted : Msg.join(where, Msg.raw(", "), tinted);
+    }
+
+    /**
+     * The rank: the view's own, else "Rank n" for a talent taken as often as a player likes, else none for a talent of
+     * one rank (its one diamond and the check at its top say it), else "Top rank" once taken as often as it may be, else
+     * "Rank n of m".
+     */
+    @Nullable
     static Message rankLine(@Nonnull MedallionView view) {
         Message own = view.rank();
         if (own != null) {
@@ -152,6 +175,9 @@ public final class MedallionPainter {
         }
         if (view.ranks() == BoardNode.UNLIMITED) {
             return KitText.rankOpen(view.taken());
+        }
+        if (view.ranks() <= 1) {
+            return null;
         }
         return view.top() ? KitText.topRank() : KitText.rank(view.taken(), view.ranks());
     }

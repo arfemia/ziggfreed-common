@@ -21,11 +21,18 @@ import com.hypixel.hytale.server.core.Message;
  */
 class PlainTextTest {
 
-    private static final Function<String, String> CATALOGUE = Map.of(
-            "fixture.go_to", "Go to {0}",
-            "fixture.defeat", "Defeat {0} {1}",
-            "fixture.npc.wren", "Ranger Wren",
-            "ziggfreedcommon.fmt.cat", "{0}{1}")::get;
+    private static final Function<String, String> CATALOGUE = Map.ofEntries(
+            Map.entry("fixture.go_to", "Go to {0}"),
+            Map.entry("fixture.defeat", "Defeat {0} {1}"),
+            Map.entry("fixture.npc.wren", "Ranger Wren"),
+            Map.entry("ziggfreedcommon.fmt.cat", "{0}{1}"),
+            Map.entry("fixture.bonus", "+{0, number}% damage"),
+            Map.entry("fixture.bare", "{0}"),
+            Map.entry("fixture.typed", "{0, number}"),
+            Map.entry("fixture.minutes", "{0, number} {0, plural, one {minute} other {minutes}} of play"),
+            Map.entry("fixture.places", "{0, plural, one {one place} other {{0, number} places}}"),
+            Map.entry("ziggfreedcommon.fmt.decimal", "{0, number}.{1}"),
+            Map.entry("ziggfreedcommon.fmt.decimal.negative", "-{0, number}.{1}"))::get;
 
     @Test
     void rawTextAndChildrenPassThrough() {
@@ -65,6 +72,62 @@ class PlainTextTest {
 
         assertEquals("Go to Ranger Wren of the Wilds",
                 PlainText.render(value.getFormattedMessage(), CATALOGUE));
+    }
+
+    /**
+     * The shipped bug (Dec 21): a double bound as the engine's double printed {@code +8.000%} and
+     * {@code 5.000 minutes}, three decimals whatever the value. A number now reads with only the
+     * digits it has, whole or not, under a typed slot as under a bare one.
+     */
+    @Test
+    void aNumberReadsWithOnlyTheDigitsItHas() {
+        assertEquals("+8% damage", read(Msg.key("fixture.bonus", 8.0)));
+        assertEquals("+2.5% damage", read(Msg.key("fixture.bonus", 2.5)));
+        assertEquals("+2.05% damage", read(Msg.key("fixture.bonus", 2.05)));
+        assertEquals("+1.235% damage", read(Msg.key("fixture.bonus", 1.23456)), "three places at most");
+        assertEquals("+-0.5% damage", read(Msg.key("fixture.bonus", -0.5)), "a negative keeps its sign");
+        assertEquals("+0% damage", read(Msg.key("fixture.bonus", -0.0001)), "no minus on a rounded zero");
+        assertEquals("Defeat 2.5 Zombies", read(Msg.key("fixture.defeat", 2.5f, Msg.raw("Zombies"))));
+    }
+
+    /**
+     * The binder's own promises (the stat renderer's tests held them until Dec 21): a negative keeps its minus, whole
+     * or not; a value that rounds to nothing reads 0, never -0; and a String sink reads the digits the client prints,
+     * the same in a bare slot as in a typed one, a whole double exactly as the same long.
+     */
+    @Test
+    void aNegativeKeepsItsSignAndAStringSinkReadsWhatTheClientPrints() {
+        assertEquals("-2.5", read(Msg.key("fixture.typed", -2.5)));
+        assertEquals("-3", read(Msg.key("fixture.typed", -3.0)));
+        assertEquals("0", read(Msg.key("fixture.typed", -0.0004)), "never -0");
+        assertEquals("+0% damage", read(Msg.key("fixture.bonus", 0.0)));
+        for (double v : new double[] {8.0, 2.5, -2.5, 0.25, 1234.5, -0.0001, 15000.0}) {
+            assertEquals(read(Msg.key("fixture.bare", v)), read(Msg.key("fixture.typed", v)),
+                    "a bare slot and a typed one print the same for " + v);
+        }
+        for (long n : new long[] {0, 1, -3, 15, 15000}) {
+            assertEquals(read(Msg.key("fixture.typed", n)), read(Msg.key("fixture.typed", (double) n)),
+                    "a whole double reads as its long: " + n);
+        }
+    }
+
+    /**
+     * A plural picks its option as the client does (the param's text read as a whole number, a fraction as 0, so
+     * {@code other} in English) and prints only that option: never the number where the word belongs ("2.5 2.5").
+     */
+    @Test
+    void aPluralPicksItsOptionAndNeverPrintsTheNumberTwice() {
+        assertEquals("2.5 minutes of play", read(Msg.key("fixture.minutes", 2.5)));
+        assertEquals("1 minute of play", read(Msg.key("fixture.minutes", 1.0)));
+        assertEquals("15 minutes of play", read(Msg.key("fixture.minutes", 15.0)));
+        assertEquals("1 minute of play", read(Msg.key("fixture.minutes", 1)));
+        assertEquals("0 minutes of play", read(Msg.key("fixture.minutes", 0L)));
+        assertEquals("one place", read(Msg.key("fixture.places", 1)));
+        assertEquals("3 places", read(Msg.key("fixture.places", 3)), "an option's own slot is filled too");
+    }
+
+    private static String read(Message value) {
+        return PlainText.render(value.getFormattedMessage(), CATALOGUE);
     }
 
     /**

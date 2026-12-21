@@ -239,18 +239,12 @@ public final class ContentArgs {
         return unanswered && known.test(key + UNSET) ? key + UNSET : key;
     }
 
-    /** {@code text} as a typed number (a whole one as a Long), or null when it reads as none. */
+    /** {@code text} as a typed number (Msg binds it whole or with only the fraction it needs), or null for none. */
     @Nullable
     private static Object number(@Nonnull String text) {
         try {
             double value = Double.parseDouble(text);
-            if (!Double.isFinite(value)) {
-                return null;
-            }
-            if (value == Math.rint(value) && Math.abs(value) < 9.0e15) {
-                return (long) value;
-            }
-            return value;
+            return Double.isFinite(value) ? value : null;
         } catch (NumberFormatException e) {
             return null;
         }
