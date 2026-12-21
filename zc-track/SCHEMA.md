@@ -69,7 +69,8 @@ Every field is optional and defaults to `null` unless its Default column reads *
 | `Enabled` | `boolean` | `null` | Whether this track exists on this server; unauthored means true. False makes it absent: its readings answer nothing, rewards naming it are refused and it pays nothing. What players already hold on it is kept. |
 | `Text` | [ContentText](#type-contenttext) | `null` | What the track is called (TitleKey) and its description (FlavorKey), as localization keys in your own lang file. Without a TitleKey it is named by its id. |
 | `Icon` | `string` | `null` | The item whose picture stands for the track wherever it is shown, its rewards included. |
-| `Plate` | `wholeLeaf` | `null` | The banner across the top of the track's page, made from pictures the game already has: a colour or a gradient, an optional glow and texture, and item or NPC pictures placed on the banner, the track's own picture drawn first. Leave it out for its category's Plate, else the track's picture on a plain plate in its category's colour. One piece: a layer that writes it replaces the inherited one whole. |
+| `Plate` | `wholeLeaf` | `null` | The banner across the top of the track's page, made from pictures the game already has: a colour or a gradient, an optional glow and texture, and item or NPC pictures placed on the banner, the track's own picture drawn first. Leave it out for its category's Plate with the track's own pictures in its places (PlateItems), else those pictures on a plain plate in its category's colour. One piece: a layer that writes it replaces the inherited one whole. |
+| `PlateItems` | array of `string` | `null` | The items pictured on the track's banner, in order: they take the places its Plate (else its category's) puts pictures, so tracks sharing a category's Plate each show their own. Fewer items than places draws fewer pictures; an item the server does not have is skipped. Leave it out to keep the pictures of a Plate the track writes itself; under its category's Plate the pictures are then read from the track: its branches' pictures, the items its sources name, then its own picture, and with none of those the category's. |
 | `Order` | `integer` | `null` | Where the track sorts among the others: lower first, then by id. |
 | `Category` | `string` | `null` | The category the track sits in, by id (a file under Server/ZiggfreedCommon/TrackCategories): Combat, Gathering and Crafting ship with the library. Its Prestige.Build is this track's default. |
 | `Requires` | [Requires](#type-requires) | `null` | What a player must meet for this track to be theirs, in the Requires shape quests use, every condition read. A plain { "Factor": "hytale:mod_installed", "Param": "Group:Name", "Min": 1 } keeps the track out entirely where that mod is not installed; the rest is asked of the player each time the track would grow, and a player who does not meet it gains nothing on it. Write Min 1 on a presence check. |
@@ -103,7 +104,7 @@ Every field is optional and defaults to `null` unless its Default column reads *
 | Key | Type | Default | Documentation |
 |---|---|---|---|
 | `Text` | [ContentText](#type-contenttext) | `null` | What the branch is called (TitleKey) and its description (FlavorKey), as localization keys in your own lang file. Without a TitleKey it is named by its id. |
-| `Icon` | `string` | `null` | The item whose picture stands for the branch. |
+| `Icon` | `string` | `null` | The item whose picture stands for the branch: on its track's banner, and on each of its picks that names no picture of its own and raises no pictured stat. |
 | `Order` | `integer` | `null` | Where the branch sorts among the track's others: lower first, then by id. |
 | `Color` | `string` | `null` | The branch's colour on its track's page, as #rrggbb: its name over its column, its bar, and the marks of the points spent in it. One too dark to read on a row is drawn in the page's gold instead. Leave it out for the page's own branch colours, given by the branch's place (copper, blue, rust, violet). |
 
@@ -284,7 +285,7 @@ Every field is optional and defaults to `null` unless its Default column reads *
 | `Prestige` | [Prestige](#field-trackcategoryasset-prestige) | `null` | What a prestige does by default to the tracks in this category; a track's own Prestige.Build overrides it. |
 | `Loadouts` | [Loadouts](#field-trackcategoryasset-loadouts) | `null` | The saved builds this category's tracks default to: how many a player keeps and what a swap costs. A track's own Loadouts leaves override these one by one. |
 | `Respec` | [Respec](#field-trackcategoryasset-respec) | `null` | What a respec of this category's tracks costs by default; a track's own Respec.Cost overrides it. |
-| `Plate` | `wholeLeaf` | `null` | The banner across the top of a page of each of this category's tracks, made from pictures the game already has, each track's own picture drawn first; a track's own Plate overrides it. One piece: a layer that writes it replaces the inherited one whole. |
+| `Plate` | `wholeLeaf` | `null` | The banner across the top of a page of each of this category's tracks, made from pictures the game already has, each track's own picture drawn first. Each track puts pictures of its own in its places (the track's PlateItems), so its Items stand only for a track with none; a track's own Plate overrides it. One piece: a layer that writes it replaces the inherited one whole. |
 
 <a id="field-trackcategoryasset-prestige"></a>
 ### TrackCategoryAsset.Prestige
@@ -524,7 +525,7 @@ What this world does to tracks: whether gains land and at what multiplier, and w
 | `Abstract` | `boolean` | `null` | True makes this file a skeleton other picks inherit from (their Parent), never a pick itself: it is on no track's page and nobody takes it. Not inherited, so a pick under a skeleton is a real pick. False when unauthored. |
 | `Track` | `string` | `null` | The track this pick sits on, by id: its levels open the pick, its points pay for it unless Cost names another track, and its prestige setting decides what a prestige does to it. A pick naming no switched-on track is nowhere. |
 | `Text` | [PickTextAsset](#field-trackpickasset-text) | `null` | What the pick is called (TitleKey), its description (FlavorKey) and the short line saying what it is good for (GoodForKey), as localization keys in your own lang file. Without a TitleKey it is named by its id. |
-| `Icon` | `string` | `null` | The item whose picture stands for the pick. |
+| `Icon` | `string` | `null` | The item whose picture stands for the pick. Leave it out to show one read from the pick: the picture of a stat it raises, of an ability it is tied to, else its branch's, its track's or its category's. |
 | `Frame` | `string` | `null` | The item quality whose slot frames the pick's picture on its track's tree, by id, so the frame says how much the pick weighs: Common for a plain number, Uncommon a knack, Rare a choice, Epic a Specialty, Legendary the Mastery. Common when unauthored; one the server does not have draws the Common frame. Write it once on a skeleton for a whole row. |
 | `Order` | `integer` | `null` | Where the pick sorts among the track's others: lower first, then by id. |
 | `At` | `integer` | `null` | The level this pick opens at: nothing below it is owed or may be taken. 1 when unauthored. |

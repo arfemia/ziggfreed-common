@@ -5,5 +5,5 @@
   "Max": 0.0,
   "Shared": false,
   "HideFromTooltip": false,
-  "Tags": { "ZigGrantFamily": [ "Combat" ] }
+  "Tags": { "ZigGrantFamily": [ "Combat" ], "ZigIcon": [ "Weapon_Shield_Iron" ] }
 }

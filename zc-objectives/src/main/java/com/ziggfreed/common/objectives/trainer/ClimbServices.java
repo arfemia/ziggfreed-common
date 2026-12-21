@@ -17,7 +17,7 @@ import com.ziggfreed.common.track.TrackText;
 import com.ziggfreed.common.track.asset.TrackAsset;
 import com.ziggfreed.common.track.pick.PickService;
 import com.ziggfreed.common.track.prestige.PrestigeText;
-import com.ziggfreed.common.track.pick.TrackPicks;
+import com.ziggfreed.common.track.pick.PickPicture;
 import com.ziggfreed.common.ui.kit.ActionLook;
 import com.ziggfreed.common.ui.kit.ActionSlot;
 import com.ziggfreed.common.ui.kit.DetailAction;
@@ -248,8 +248,7 @@ final class ClimbServices {
         }
         List<DetailLine> lines = new ArrayList<>(counts.size());
         for (Map.Entry<String, Integer> take : counts.entrySet()) {
-            TrackPicks.PickDef def = TrackPicks.pick(take.getKey());
-            Picture picture = Picture.item(def == null ? null : def.asset().icon());
+            Picture picture = PickPicture.of(take.getKey());
             Message ranks = take.getValue() > 1 ? TrainerText.line("service.picks.ranks", take.getValue()) : null;
             lines.add(new DetailLine(picture, TrackText.pickName(take.getKey()), ranks, null, Tick.NONE, null,
                     false));

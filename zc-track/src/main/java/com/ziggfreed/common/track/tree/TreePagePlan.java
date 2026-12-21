@@ -12,7 +12,6 @@ import javax.annotation.Nullable;
 import com.hypixel.hytale.server.core.Message;
 import com.ziggfreed.common.grant.Grant;
 import com.ziggfreed.common.i18n.Msg;
-import com.ziggfreed.common.icon.Portraits;
 import com.ziggfreed.common.progress.gate.GateRefusal;
 import com.ziggfreed.common.progress.gate.RefusalLines;
 import com.ziggfreed.common.track.TrackDef;
@@ -21,6 +20,7 @@ import com.ziggfreed.common.track.TrackText;
 import com.ziggfreed.common.track.asset.TrackAsset;
 import com.ziggfreed.common.track.asset.TrackCategoryAsset;
 import com.ziggfreed.common.track.asset.TrackCategoryConfig;
+import com.ziggfreed.common.track.pick.PickPicture;
 import com.ziggfreed.common.track.pick.PickService;
 import com.ziggfreed.common.track.pick.PickService.Status;
 import com.ziggfreed.common.track.pick.TrackPickAsset;
@@ -504,17 +504,13 @@ final class TreePagePlan {
     }
 
     /**
-     * A talent's picture: its icon, else (no icon written, or an item the server does not ship) the family's missing
-     * picture, so a talent always draws on its node and a choice of faces with no icon still shows its faces.
+     * A talent's picture, which every tree surface draws (its node, its detail, a choice's cards, the compare view):
+     * the one reading every page that shows a pick asks ({@link PickPicture}), so a talent naming no icon still draws.
      */
     @Nonnull
     static Picture picture(@Nonnull TrackPageRead.Lookup lookup, @Nonnull String pickId) {
-        TrackPickAsset asset = lookup.asset(pickId);
-        return Picture.item(asset == null ? null : asset.icon()).or(NO_PICTURE);
+        return PickPicture.of(lookup, pickId);
     }
-
-    /** What a talent with no picture of its own draws. */
-    static final Picture NO_PICTURE = Picture.texture(Portraits.MISSING_TEXTURE);
 
     /**
      * Where a group of faces stands: its face taken reads as that face does; an untaken choice another track holds a

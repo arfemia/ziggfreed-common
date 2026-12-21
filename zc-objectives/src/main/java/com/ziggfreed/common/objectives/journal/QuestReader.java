@@ -19,7 +19,6 @@ import com.hypixel.hytale.server.core.Message;
 
 import com.ziggfreed.common.board.BoardEngine;
 import com.ziggfreed.common.i18n.Msg;
-import com.ziggfreed.common.icon.IconSpec;
 import com.ziggfreed.common.loot.reward.RewardChip;
 import com.ziggfreed.common.loot.reward.RewardChips;
 import com.ziggfreed.common.loot.reward.RewardSpec;
@@ -964,16 +963,11 @@ public final class QuestReader {
     @Nonnull
     private static Picture objectivePicture(@Nonnull Quest q, @Nonnull ObjectiveDef objective) {
         try {
-            return picture(ProgressionIcons.forObjective(q.id(), objective));
+            return Picture.of(ProgressionIcons.forObjective(q.id(), objective));
         } catch (Throwable t) {
             // A picture reading failing costs the picture, never the line.
             return Picture.NONE;
         }
-    }
-
-    @Nonnull
-    private static Picture picture(@Nullable IconSpec icon) {
-        return icon == null || icon.isEmpty() ? Picture.NONE : new Picture(icon.itemId(), icon.texturePath());
     }
 
     private static boolean carried(@Nonnull QuestStatus status) {

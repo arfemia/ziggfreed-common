@@ -26,7 +26,6 @@ import com.ziggfreed.common.achievement.asset.AchievementCategoryConfig;
 import com.ziggfreed.common.calendar.CalendarRuntime;
 import com.ziggfreed.common.calendar.asset.CalendarEventAsset;
 import com.ziggfreed.common.i18n.Msg;
-import com.ziggfreed.common.icon.IconSpec;
 import com.ziggfreed.common.loot.reward.RewardChip;
 import com.ziggfreed.common.loot.reward.RewardChips;
 import com.ziggfreed.common.loot.reward.RewardGrants;
@@ -721,8 +720,7 @@ public final class AchievementReader {
     @Nonnull
     private Picture objectivePicture(@Nonnull Achievement a, int index) {
         try {
-            IconSpec icon = ProgressionIcons.forObjective(a.id(), a.criteria().get(index));
-            return icon == null || icon.isEmpty() ? Picture.NONE : new Picture(icon.itemId(), icon.texturePath());
+            return Picture.of(ProgressionIcons.forObjective(a.id(), a.criteria().get(index)));
         } catch (Throwable t) {
             SafeLog.fine("[progression] a criterion picture could not be read for " + a.id(), t);
             return Picture.NONE;

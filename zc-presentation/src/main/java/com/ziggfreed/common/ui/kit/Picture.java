@@ -3,6 +3,8 @@ package com.ziggfreed.common.ui.kit;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import com.ziggfreed.common.icon.IconSpec;
+
 /**
  * What a picture slot draws: an item, whose own icon texture is drawn ({@code ItemIds.iconPath}), or a texture path
  * rooted at {@code Common/} ({@code "UI/Custom/..."}, {@code "Icons/..."}). An item the server does not ship falls
@@ -45,6 +47,12 @@ public record Picture(@Nullable String itemId, @Nullable String texturePath, boo
     @Nonnull
     public static Picture texture(@Nullable String path) {
         return new Picture(null, path);
+    }
+
+    /** The picture a file's {@code Icon} group names (an item, else a texture); {@link #NONE} for none. */
+    @Nonnull
+    public static Picture of(@Nullable IconSpec icon) {
+        return icon == null || icon.isEmpty() ? NONE : new Picture(icon.itemId(), icon.texturePath());
     }
 
     /** An item shown with its own tooltip and rarity square, on a detail line (a reward). */

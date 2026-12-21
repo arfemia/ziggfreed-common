@@ -12,4 +12,5 @@
 - Never conflate `StampPlan.NOTHING` (a legitimate miss) with `DENIED` (the item is full: abort before charging).
 - `StampTooltip` is the one item-description writer. It drops the base prose when the item's own description carries markup, because this surface has no markup parser.
 - A stat's name resolves an authored `StatDisplays` file, then a registered `StatNamer`, then the client key `client.itemTooltip.stats.<StatId>`, then the id, so a new stat needs no registration to get a name.
+- A stat's picture is `StatPictures.of`, the one reading every page asks: a `StatDisplays` file's `Icon` (the game's Health, Stamina and Mana are pictured that way), else the stat's own `ZigIcon` tag (an item id, or a texture path ending `.png`). A family stat takes its picture as that tag in its own file, never a `StatDisplays` file or a Java map.
 - Engine item metadata (`ItemStack.withMetadata` in `reference/shared-source/release/HytaleServer/CoreServer/src/main/java/com/hypixel/hytale/server/core/inventory/ItemStack.java`): writing an empty document deletes its key, an undecodable value throws on read, and every read decodes again.

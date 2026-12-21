@@ -34,6 +34,7 @@ import com.ziggfreed.common.track.asset.TrackAsset;
 import com.ziggfreed.common.track.asset.TrackCategoryAsset;
 import com.ziggfreed.common.track.asset.TrackCategoryConfig;
 import com.ziggfreed.common.track.pick.PickLock;
+import com.ziggfreed.common.track.pick.PickPicture;
 import com.ziggfreed.common.track.pick.PickService;
 import com.ziggfreed.common.track.pick.PickTrainers;
 import com.ziggfreed.common.track.pick.TrackPickAsset;
@@ -174,8 +175,11 @@ record TrackPageRead(@Nonnull TrackDef def, @Nullable TrackTree.View tree, int l
         }
     }
 
-    /** What the plans read besides the snapshot: names, words and prices from the folded files. */
-    interface Lookup {
+    /**
+     * What the plans read besides the snapshot: names, words and prices from the folded files, and what a pick's
+     * picture is read from ({@link PickPicture.Reads}).
+     */
+    interface Lookup extends PickPicture.Reads {
 
         /** The pick file {@code pickId} names, or null for one the fold lacks. */
         @Nullable
@@ -208,7 +212,10 @@ record TrackPageRead(@Nonnull TrackDef def, @Nullable TrackTree.View tree, int l
         /** Is its next take free of any price beside its points? */
         boolean free(@Nonnull String pickId, int taken);
 
-        /** The banner's plate: the track's composition, else its category's, read onto the banner. */
+        /**
+         * The banner's plate: the track's own composition as written, else its category's (or the track's own when it
+         * writes PlateItems) read onto the banner with the track's own pictures in its places ({@link BannerItems}).
+         */
         @Nullable
         Plate.Layers plate(@Nonnull TrackAsset track);
 
@@ -255,11 +262,7 @@ record TrackPageRead(@Nonnull TrackDef def, @Nullable TrackTree.View tree, int l
         @Nullable
         @Override
         public TrackPickAsset asset(@Nonnull String pickId) {
-            TrackPicks.PickDef def = TrackPicks.pick(pickId);
-            if (def == null) {
-                def = TrackPicks.authored().get(TrackKey.normalize(pickId));
-            }
-            return def == null ? null : def.asset();
+            return PickPicture.asset(pickId);
         }
 
         @Nonnull
@@ -308,9 +311,15 @@ record TrackPageRead(@Nonnull TrackDef def, @Nullable TrackTree.View tree, int l
         @Override
         public Plate.Layers plate(@Nonnull TrackAsset track) {
             TrackCategoryAsset category = TrackCategoryConfig.getInstance().category(track.category());
-            PlateComposition own = track.plate() != null ? track.plate() : category == null ? null : category.plate();
             String accent = category == null ? null : category.getAccent();
-            return ComposedPlate.of(own, accent, BannerPainter.WIDTH, BannerPainter.HEIGHT);
+            PlateComposition own = track.plate();
+            if (own != null && track.plateItems().isEmpty()) {
+                // A Plate of the track's own already pictures the track.
+                return ComposedPlate.of(own, accent, BannerPainter.WIDTH, BannerPainter.HEIGHT);
+            }
+            PlateComposition shown = own != null ? own : category == null ? null : category.plate();
+            return ComposedPlate.of(shown, BannerItems.live(track), accent, BannerPainter.WIDTH,
+                    BannerPainter.HEIGHT);
         }
 
         @Nullable
