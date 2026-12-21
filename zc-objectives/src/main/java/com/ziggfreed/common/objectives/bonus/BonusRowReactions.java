@@ -21,7 +21,6 @@ import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.event.events.ecs.BreakBlockEvent;
-import com.hypixel.hytale.server.core.event.events.ecs.InteractivelyPickupItemEvent;
 import com.hypixel.hytale.server.core.inventory.ItemStack;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.modules.entity.condition.Condition;
@@ -57,6 +56,7 @@ import com.ziggfreed.common.progress.gate.GateQuery;
 import com.ziggfreed.common.progress.gate.GateSpec;
 import com.ziggfreed.common.progress.gate.StoreGates;
 import com.ziggfreed.common.progress.runtime.Moment;
+import com.ziggfreed.common.progress.runtime.MomentContext;
 import com.ziggfreed.common.progress.runtime.MomentListener;
 import com.ziggfreed.common.progress.runtime.MomentPayload;
 import com.ziggfreed.common.stats.condition.ConditionalStats;
@@ -233,8 +233,7 @@ public final class BonusRowReactions implements MomentListener {
         BreakBlockEvent event = payload.event();
         Vector3i block = event.getTargetBlock();
         // The block's place rides the question, so a reading about its surroundings (its tree) can look there.
-        FactorContext about = context(store, moment.ref(), null, null, moment.target()).toBuilder().blockPos(block)
-                .world(worldOf(store)).build();
+        FactorContext about = context(store, moment.ref(), payload);
         double yield = GatherYields.percentFor(store, moment.ref(), GatherStatSources.On.BREAK, moment.target());
         // What the block breaks into, the stack a Moment_Item hands another of; null for a drop list alone.
         ItemStack broken = BreakItems.of(event.getItemInHand(), event.getBlockType());
@@ -289,7 +288,7 @@ public final class BonusRowReactions implements MomentListener {
         }
         Store<EntityStore> store = moment.store();
         Ref<EntityStore> victim = payload.victimRef();
-        FactorContext about = context(store, moment.ref(), victim, null, null);
+        FactorContext about = context(store, moment.ref(), payload);
         double yield = KillYields.percentFor(store, moment.ref());
         Subject subject = null;
         Vector3d corpse = null;
@@ -355,16 +354,6 @@ public final class BonusRowReactions implements MomentListener {
         }
     }
 
-    /** The world {@code store} belongs to, or null when it cannot be read (a test's store). */
-    @Nullable
-    private static World worldOf(@Nonnull Store<EntityStore> store) {
-        try {
-            return store.getExternalData().getWorld();
-        } catch (Throwable t) {
-            return null;
-        }
-    }
-
     /** Where {@code entity} stands, copied; null when it cannot be read. */
     @Nullable
     private static Vector3d positionOf(@Nonnull Store<EntityStore> store, @Nonnull Ref<EntityStore> entity) {
@@ -385,17 +374,16 @@ public final class BonusRowReactions implements MomentListener {
         Ref<EntityStore> ref = moment.ref();
         Subject subject = subjectOf(moment);
         String target = moment.target();
-        InteractivelyPickupItemEvent event = payload.event();
-        HarvestedBlock harvested = payload.harvested();
-        BonusPasses.afterHarvest(store, () -> runPickup(store, ref, rows, event, subject, target, harvested));
+        BonusPasses.afterHarvest(store, () -> runPickup(store, ref, rows, payload, subject, target));
     }
 
     /** The deferred harvest passes, on the world thread after the engine's own give. */
     private static void runPickup(@Nonnull Store<EntityStore> store, @Nonnull Ref<EntityStore> ref,
-            @Nonnull List<BonusRow> rows, @Nonnull InteractivelyPickupItemEvent event, @Nonnull Subject subject,
-            @Nonnull String target, @Nullable HarvestedBlock harvested) {
+            @Nonnull List<BonusRow> rows, @Nonnull PickupPayload payload, @Nonnull Subject subject,
+            @Nonnull String target) {
         try {
-            ItemStack harvest = BonusPasses.harvestOf(event);
+            HarvestedBlock harvested = payload.harvested();
+            ItemStack harvest = BonusPasses.harvestOf(payload.event());
             if (harvest == null || !ref.isValid()) {
                 return;
             }
@@ -405,8 +393,7 @@ public final class BonusRowReactions implements MomentListener {
             }
             Vector3i spot = harvested == null ? null : harvested.spot();
             // The harvested block's place rides the question too, so a reading about it (its field) can look there.
-            FactorContext about = context(store, ref, null, harvest, null).toBuilder().blockPos(spot)
-                    .world(worldOf(store)).build();
+            FactorContext about = context(store, ref, payload);
             double yield = GatherYields.percentFor(store, ref, GatherStatSources.On.HARVEST, target);
             for (BonusRow row : rows) {
                 try {
@@ -522,18 +509,18 @@ public final class BonusRowReactions implements MomentListener {
         return installed != null ? installed : CONTRIBUTIONS_ONLY;
     }
 
-    /** The question a row's odds and rolls are asked: the player, a kill's victim, a harvest's stack, a break's block. */
+    /**
+     * The question a row's odds and rolls are asked: the player, with what the moment knows (a kill's victim, a
+     * harvest's stack, a break's block) laid over by {@link MomentContext}, exactly as a step's {@code While} is asked.
+     */
     @Nonnull
     static FactorContext context(@Nullable Store<EntityStore> store, @Nullable Ref<EntityStore> player,
-            @Nullable Ref<EntityStore> victim, @Nullable ItemStack item, @Nullable String blockId) {
-        FactorContext.Builder ctx = FactorContext.builder().store(store).item(item).blockId(blockId);
+            @Nonnull MomentPayload payload) {
+        FactorContext.Builder asker = FactorContext.builder().store(store);
         if (player != null && player.isValid()) {
-            ctx.subject(player);
+            asker.subject(player);
         }
-        if (victim != null && victim.isValid()) {
-            ctx.target(victim);
-        }
-        return ctx.build();
+        return MomentContext.over(asker.build(), payload);
     }
 
     /** The moment's own quest subject, or a subject over the player reference when it has none. */

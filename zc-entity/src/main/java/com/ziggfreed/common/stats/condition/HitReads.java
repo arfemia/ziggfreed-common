@@ -27,6 +27,7 @@ import com.hypixel.hytale.server.core.modules.entity.damage.Damage;
 import com.hypixel.hytale.server.core.modules.entity.damage.DamageCause;
 import com.hypixel.hytale.server.core.modules.entity.damage.DamageCalculatorSystems;
 import com.hypixel.hytale.server.core.modules.entity.damage.DamageSourceType;
+import com.hypixel.hytale.server.core.modules.entity.damage.DeathComponent;
 import com.hypixel.hytale.server.core.modules.interaction.interaction.config.server.combat.DamageCalculator;
 import com.hypixel.hytale.server.core.modules.interaction.interaction.config.server.combat.DamageClass;
 import com.hypixel.hytale.server.core.entity.entities.ProjectileComponent;
@@ -313,6 +314,24 @@ public final class HitReads {
     /** Is {@code fallen} blocks at least {@code min} and at most {@code max} (null: no bound)? Pure. */
     static boolean withinFall(double fallen, @Nullable Double min, @Nullable Double max) {
         return (min == null || fallen >= min) && (max == null || fallen <= max);
+    }
+
+    /**
+     * The hit that killed {@code slain}, as the engine keeps it on the dead ({@code DeathComponent.getDeathInfo}), or
+     * null for one that is not dead, is gone or whose killing hit is not known. Never throws. World thread.
+     */
+    @Nullable
+    public static Damage killingHit(@Nonnull ComponentAccessor<EntityStore> accessor,
+            @Nullable Ref<EntityStore> slain) {
+        if (slain == null || !slain.isValid()) {
+            return null;
+        }
+        try {
+            DeathComponent death = accessor.getComponent(slain, DeathComponent.getComponentType());
+            return death == null ? null : death.getDeathInfo();
+        } catch (Throwable t) {
+            return null;
+        }
     }
 
     /**

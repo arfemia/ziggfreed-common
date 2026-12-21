@@ -11,6 +11,7 @@ import java.util.function.UnaryOperator;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import com.ziggfreed.common.factor.MomentParts;
 import com.ziggfreed.common.registry.RegistryLedger;
 import com.ziggfreed.common.util.SafeLog;
 
@@ -211,6 +212,18 @@ public final class ObjectiveKindRegistry {
     private static final Set<String> BUILT_IN_ENCOUNTER_TARGETED = Set.of(
             "ENCOUNTER_DEFEATED", "ENCOUNTER_PHASE", "ENCOUNTER_ATTEMPT", "ENCOUNTER_FEAT");
 
+    /**
+     * What the pre-seeded kinds' moments hand a step's {@code While}: the leaves their producers' payloads lay on the
+     * factor context. A kind not named here hands over nothing a condition can count on (an encounter's win carries
+     * the slain only when an encounter rule counted it, so it promises nothing).
+     */
+    private static final Map<String, MomentParts> BUILT_IN_CARRIES = Map.of(
+            "KILL_ENTITY", MomentParts.of(true, true, false, false),
+            "DEAL_DAMAGE", MomentParts.of(true, false, false, false),
+            "PICKUP_ITEM", MomentParts.of(false, false, true, false),
+            "BREAK_BLOCK", MomentParts.of(false, false, false, true),
+            "PLACE_BLOCK", MomentParts.of(false, false, false, true));
+
     /** The owner name the pre-seeded kinds are attributed to in the ledger. */
     public static final String BUILT_IN_OWNER = "built-in";
 
@@ -251,7 +264,8 @@ public final class ObjectiveKindRegistry {
                     false,
                     BUILT_IN_ENCOUNTER_TARGETED.contains(id),
                     false,
-                    ObjectiveKind.Presentation.NONE));
+                    ObjectiveKind.Presentation.NONE,
+                    BUILT_IN_CARRIES.getOrDefault(id, MomentParts.NONE)));
         }
         for (String id : BUILT_IN_VALUE_BASED) {
             ledger.put(id, BUILT_IN_OWNER, ObjectiveKind.valueBased(id));

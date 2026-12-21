@@ -108,6 +108,7 @@ public final class DerivedFactorAsset
     @Nullable private String paramDataSet;
     @Nullable private Double absentReads;
     @Nullable private String volatility;
+    @Nullable private MomentParts readsMoment;
     @Nullable private GateSpec requires;
 
     /** The sentence the Asset Editor shows beside this store's {@code Requires} leaf. */
@@ -186,6 +187,14 @@ public final class DerivedFactorAsset
                     + "Moment (the default) never kept. Declare Server or Player only when it is true, or a "
                     + "gate keeps a stale answer.")
             .add()
+            .appendInherited(new KeyedCodec<>("ReadsMoment", MomentParts.CODEC, false),
+                    (a, v) -> a.readsMoment = v, a -> a.readsMoment, (a, p) -> a.readsMoment = p.readsMoment)
+            .documentation("Which parts of a moment this factor answers from, any one of them enough, for a "
+                    + "factor that means nothing without one: { \"Kill\": true } for a reading about the blow "
+                    + "that killed. A quest step or an achievement criterion whose While names the factor on a "
+                    + "Kind whose moments carry none of them is then reported at load. Omit it for a factor "
+                    + "that reads the player, the server or the clock.")
+            .add()
             .appendInherited(new KeyedCodec<>("Requires", GateSpec.CODEC, false),
                     (a, v) -> a.requires = v, a -> a.requires, (a, p) -> a.requires = p.requires)
             .documentation(REQUIRES_DOCUMENTATION)
@@ -196,7 +205,7 @@ public final class DerivedFactorAsset
     }
 
     /**
-     * The full Java-side factory: the naming and value leaves, plus the three traits a gate reads
+     * The full Java-side factory: the naming and value leaves, plus three of the traits a gate reads
      * ({@code ParamDataSet}, {@code AbsentReads}, {@code Volatility}).
      */
     @Nonnull
@@ -288,9 +297,16 @@ public final class DerivedFactorAsset
         return volatility;
     }
 
-    /** True when the file declares any of the three traits a gate reads. */
+    /** The authored {@code ReadsMoment} parts, or null when the file names none. */
+    @Nullable
+    public MomentParts getReadsMoment() {
+        return readsMoment == null || readsMoment.isEmpty() ? null : readsMoment;
+    }
+
+    /** True when the file declares any of the traits a gate and its load check read. */
     public boolean carriesTraits() {
-        return getParamDataSet() != null || absentReads != null || (volatility != null && !volatility.isBlank());
+        return getParamDataSet() != null || absentReads != null || (volatility != null && !volatility.isBlank())
+                || getReadsMoment() != null;
     }
 
     /** True when this file carries a usable value definition of its own id. */
