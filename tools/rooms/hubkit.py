@@ -18,6 +18,12 @@ a consumer's district script imports it the same way.
   game's editor or edited by hand is never overwritten.
 - `spot_problems` checks a district file's Anchors over the canvas its Prefab names: every spot inside the lot, on
   ground, with two cells of headroom, and the district's Floor the hub's street block.
+- `spawn` places a whole prefab (the game's own, or any pack's) by name: a `Prefab_Spawner_Block` cell, vanilla's own
+  child-prefab marker, which the hub's painter expands where it stands (the child's anchor on the cell, turned with it,
+  the marker cell itself left air), so a vanilla tree or lamp post costs one cell here. `expanded` draws the children
+  for the pictures from the prefab folders it is given, and `child_problems` names a child no folder ships.
+- A canvas built with `bounds` covers any rectangle instead of a lot (the hub's surroundings), and one built with
+  `compact` writes its prefab a block a line, for the big generated ones.
 """
 import hashlib
 import os
@@ -33,6 +39,7 @@ STAMP_VALUE = "tools/rooms/build_hub.py"
 HASH_KEY = "zcHash"
 HAND_BUILT_KEY = "zcHandBuilt"
 FRONT = {"S": 0, "E": 1, "N": 2, "W": 3}
+SPAWNER = "Prefab_Spawner_Block"
 
 
 class DrawError(Exception):
@@ -45,24 +52,28 @@ def facing(front):
 
 
 class Canvas:
-    def __init__(self, info, span, name, below=4, above=48, stamp=STAMP_VALUE):
+    def __init__(self, info, span, name, below=4, above=48, stamp=STAMP_VALUE, bounds=None, compact=False):
         self.info = info
         self.span = span
         self.name = name
         self.stamp = stamp
         self.lo = -(span // 2)
         self.hi = span - span // 2 - 1
+        # The rectangle the canvas holds, (x0, z0, x1, z1): the lot, unless `bounds` names another.
+        self.x0, self.z0, self.x1, self.z1 = bounds if bounds else (self.lo, self.lo, self.hi, self.hi)
         self.below = below
         self.above = above
+        self.compact = compact
         self.cells = {}
         self.fillers = set()
+        self.children = {}
         self.problems = []
 
     # ---------------------------------------------------------------------------------------------------------
     # Drawing
 
     def inside(self, x, y, z):
-        return self.lo <= x <= self.hi and self.lo <= z <= self.hi and -self.below <= y <= self.above
+        return self.x0 <= x <= self.x1 and self.z0 <= z <= self.z1 and -self.below <= y <= self.above
 
     def put(self, x, y, z, block, rotation=0, over=True):
         """Write `block` at (x, y, z), with its fillers. `over` False leaves a cell already drawn alone."""
@@ -72,6 +83,7 @@ class Canvas:
             raise DrawError("%s: %s at %s lands on another block's filler" % (self.name, block, (x, y, z)))
         if not over and (x, y, z) in self.cells:
             return False
+        self.children.pop((x, y, z), None)
         if block != "Empty" and not self.info.exists(block):
             self.problems.append("%s at %s is no block any loaded root ships" % (block, (x, y, z)))
         if block != "Empty" and rotation & 3:
@@ -96,7 +108,24 @@ class Canvas:
 
     def clear(self, x, y, z):
         """Air at (x, y, z): written as Empty, so the cell is carved even over the lot's floor."""
+        self.children.pop((x, y, z), None)
         self.cells[(x, y, z)] = ("Empty", 0, 0)
+
+    def spawn(self, x, y, z, key, turns=0, over=True):
+        """The prefab `key` (dot form, as Server/Prefabs/ names it: `Orbis.Trees.Oak.Stage_5.Oak_Stage5_001`, or a
+        pool `Folder.*`) painted with its anchor on (x, y, z), turned `turns` steps the engine's way: one marker cell
+        here. A vanilla prefab's anchor sits on its ground layer, so a child spawned on the floor's layer (Y 0) stands
+        on the floor. Its blocks land wherever it reaches, over what this canvas drew there, clipped only by the piece
+        the hub paints this canvas as (a lot's box, the surroundings' reach)."""
+        if not self.inside(x, y, z):
+            raise DrawError("%s: the prefab %s at %s lies outside the lot" % (self.name, key, (x, y, z)))
+        if (x, y, z) in self.fillers:
+            raise DrawError("%s: the prefab %s at %s lands on another block's filler" % (self.name, key, (x, y, z)))
+        if not over and (x, y, z) in self.cells:
+            return False
+        self.cells[(x, y, z)] = (SPAWNER, turns & 3, 0)
+        self.children[(x, y, z)] = (key, turns & 3)
+        return True
 
     def fill(self, x0, y0, z0, x1, y1, z1, block, rotation=0, over=True):
         """Every cell of the box, `block` a block id or a function (x, y, z) -> block id or None (skip)."""
@@ -115,8 +144,26 @@ class Canvas:
     # Output
 
     def blocks(self):
-        """The cells as preview scenes read them: {(x, y, z): (name, rotation)} with fillers left out."""
+        """The cells as preview scenes read them: {(x, y, z): (name, rotation)} with fillers left out, and each
+        spawned prefab as its marker cell (`expanded` draws the prefab instead)."""
         return {c: (n, r) for c, (n, r, f) in self.cells.items() if not f and n != "Empty"}
+
+    def expanded(self, prefab_roots, clip=True):
+        """`blocks` with every spawned prefab drawn as the painter writes it (its own children too, to the painter's
+        depth), read from the first of `prefab_roots` (Server/Prefabs folders) that ships it; a pool draws its first
+        file. With `clip`, a child's cells outside the canvas's rectangle are left out, as a lot's box cuts them."""
+        out = self.blocks()
+        for cell in self.children:
+            out.pop(cell, None)
+        for cell, (key, turns) in sorted(self.children.items()):
+            for c, b in child_cells(prefab_roots, key, cell, turns).items():
+                if clip and not (self.x0 <= c[0] <= self.x1 and self.z0 <= c[2] <= self.z1):
+                    continue
+                if b is None:
+                    out.pop(c, None)
+                else:
+                    out[c] = b
+        return out
 
     def doc(self):
         entries = []
@@ -126,12 +173,143 @@ class Canvas:
                 e["rotation"] = rot
             if filler:
                 e["filler"] = filler
+            if cell in self.children:
+                e["components"] = {"Components": {"PrefabSpawner": {
+                    "PrefabPath": self.children[cell][0], "FitHeightmap": False, "InheritSeed": True,
+                    "InheritHeightCondition": True}}}
             entries.append((cell, e))
         doc = pio.prefab_doc((0, 0, 0), entries)
         doc[STAMP_KEY] = self.stamp
         doc["zcDistrict"] = self.name
         doc[HASH_KEY] = content_hash(doc)
         return doc
+
+
+MAX_CHILD_DEPTH = 10
+_CHILD_CACHE = {}
+
+
+def child_prefab(prefab_roots, key):
+    """The prefab `key` names, from the first root that ships it (a pool: its first file), or None."""
+    for root in prefab_roots:
+        files = pio.pool_files(root, key)
+        if files:
+            if files[0] not in _CHILD_CACHE:
+                _CHILD_CACHE[files[0]] = pio.load_prefab(files[0])
+            return _CHILD_CACHE[files[0]]
+    return None
+
+
+_CELLS_CACHE = {}
+
+
+def child_cells(prefab_roots, key, at, turns, depth=1):
+    """{(x, y, z): (name, rotation) or None for a carved cell} of the prefab `key` spawned at `at` turned `turns`, its
+    own spawned children drawn in turn (RoomPainter's expansion, for the pictures)."""
+    ax, ay, az = at
+    return {(c[0] + ax, c[1] + ay, c[2] + az): b for c, b in _child_cells(prefab_roots, key, turns & 3, depth).items()}
+
+
+def _child_cells(prefab_roots, key, turns, depth):
+    """`child_cells` from the anchor, kept per prefab and turn."""
+    memo = (tuple(prefab_roots), key, turns, depth)
+    if memo in _CELLS_CACHE:
+        return _CELLS_CACHE[memo]
+    out = {}
+    p = child_prefab(prefab_roots, key)
+    if p is None or depth > MAX_CHILD_DEPTH:
+        return out
+    nested = []
+    for c, b in p.blocks.items():
+        if b.get("filler"):
+            continue
+        x, z = pio.rotate_xz(c[0], c[2], turns)
+        cell = (x, c[1], z)
+        name = b.get("name")
+        rot = int(b.get("rotation", 0))
+        spawner = ((b.get("components") or {}).get("Components") or {}).get("PrefabSpawner")
+        if spawner and spawner.get("PrefabPath"):
+            nested.append((cell, spawner["PrefabPath"], (turns + (rot & 3)) % 4))
+            out[cell] = None
+            continue
+        out[cell] = None if name == pio.EMPTY_BLOCK else (name, (rot & ~3) | (((rot & 3) + turns) % 4))
+    for cell, child, t in nested:
+        out.update(child_cells(prefab_roots, child, cell, t, depth + 1))
+    _CELLS_CACHE[memo] = out
+    return out
+
+
+def child_problems(canvas, prefab_roots, index=None):
+    """Each prefab `canvas` spawns that no root ships; with `index` (the installed game's asset-ids.tsv read by
+    `installed_prefabs`), each that only the first root (the game's shared source, so `prefab_roots` lists it first)
+    ships and the installed game lacks, so a key the shared source has and the game does not fails the build too; and
+    each that lands on a block the canvas drew above the ground it stands in (its marker's row), so a vanilla tree or
+    lamp post never eats a sign, a seat or a wall."""
+    out = []
+    for cell, (key, turns) in sorted(canvas.children.items()):
+        if child_prefab(prefab_roots, key) is None:
+            out.append("%s: the prefab %s at %s is shipped by no prefab folder" % (canvas.name, key, cell))
+            continue
+        if index is not None and not installed(index, key) and not any(pio.pool_files(r, key)
+                                                                     for r in prefab_roots[1:]):
+            out.append("%s: the prefab %s at %s is not in the installed game" % (canvas.name, key, cell))
+        hit = sorted(c for c, b in child_cells(prefab_roots, key, cell, turns).items()
+                     if b is not None and c[1] > cell[1] and c in canvas.cells and canvas.cells[c][0] != "Empty"
+                     and c not in canvas.children and not natural_ground(canvas.cells[c][0]))
+        if hit:
+            out.append("%s: the prefab %s at %s lands on %d drawn block(s), first %s at %s" % (
+                canvas.name, key, cell, len(hit), canvas.cells[hit[0]][0], hit[0]))
+    return out
+
+
+def natural_ground(name):
+    """Is `name` bare ground (soil, turf, moss or raw rock, no brick, cobble or crystal), which a spawned prefab may
+    grow into: a boulder into a hillside, the game's hanging rock into a cliff?"""
+    if name.startswith("Soil_") or name.startswith("Plant_Moss_Block"):
+        return True
+    return name.startswith("Rock_") and not any(w in name for w in ("Brick", "Cobble", "Crystal", "Ledge", "_Half"))
+
+
+def child_bounds(prefab_roots, key, turns=0):
+    """((x0, y0, z0), (x1, y1, z1)) of the cells the prefab `key` paints turned `turns`, from its anchor, or None."""
+    memo = (tuple(prefab_roots), key, turns & 3)
+    if memo not in _BOUNDS_CACHE:
+        cells = [c for c, b in _child_cells(prefab_roots, key, turns & 3, 1).items() if b is not None]
+        _BOUNDS_CACHE[memo] = None if not cells else (
+            tuple(min(c[i] for c in cells) for i in range(3)), tuple(max(c[i] for c in cells) for i in range(3)))
+    return _BOUNDS_CACHE[memo]
+
+
+_BOUNDS_CACHE = {}
+
+
+def installed_prefabs(start=None):
+    """The installed game's prefab paths (`Prefabs/...prefab.json`) from the workspace index's asset-ids.tsv
+    (reference/index/release/), found above `start`; None when there is no index."""
+    d = os.path.abspath(start or os.path.dirname(os.path.abspath(__file__)))
+    while True:
+        cand = os.path.join(d, "reference", "index", "release", "asset-ids.tsv")
+        if os.path.isfile(cand):
+            break
+        parent = os.path.dirname(d)
+        if parent == d:
+            return None
+        d = parent
+    out = set()
+    with open(cand, "r", encoding="utf-8") as f:
+        for line in f:
+            parts = line.split("\t")
+            if len(parts) > 1 and parts[1].startswith("Prefabs/") and parts[1].endswith(pio.PREFAB_SUFFIX):
+                out.add(parts[1])
+    return out
+
+
+def installed(index, key):
+    """Does the installed game ship `key` (one prefab, or a pool with at least one file)?"""
+    if key.endswith(".*"):
+        folder = "Prefabs/" + key[:-2].replace(".", "/") + "/"
+        return any(p.startswith(folder) for p in index)
+    return "Prefabs/" + key.replace(".", "/") + pio.PREFAB_SUFFIX in index
 
 
 FLOOR_Y = 128
@@ -208,6 +386,8 @@ def write(canvas, path):
     why = may_overwrite(path, canvas.stamp)
     if why:
         raise DrawError("refusing to overwrite %s: %s" % (path, why))
+    if canvas.compact:
+        return pio.write_text(path, pio.dumps_compact(canvas.doc()))
     return pio.write_json(path, canvas.doc())
 
 

@@ -49,7 +49,7 @@ final class ZigDungeonWorldGen implements IWorldGen {
     @Nonnull
     @Override
     public WorkItem<GeneratedChunk> generate(int seed, long index, int cx, int cz) {
-        return PrefabPaint.generate(index, cx, cz, environmentId, LABEL, this::paint);
+        return PrefabPaint.generate(index, cx, cz, environmentId, 0, LABEL, this::paint);
     }
 
     /** Every registered run's rooms that reach into the chunk starting at {@code (baseX, baseZ)}. */

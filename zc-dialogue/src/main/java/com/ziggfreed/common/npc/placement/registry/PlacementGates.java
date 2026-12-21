@@ -1,7 +1,14 @@
 package com.ziggfreed.common.npc.placement.registry;
 
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Predicate;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -10,9 +17,11 @@ import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.npc.placement.asset.NpcPlacementAsset;
+import com.ziggfreed.common.npc.placement.asset.NpcPlacementConfig;
 import com.ziggfreed.common.npc.placement.asset.NpcPlacementOverrides;
 import com.ziggfreed.common.npc.placement.registry.PlacementGate.GateContext;
 import com.ziggfreed.common.npc.placement.registry.PlacementGate.GateVerdict;
+import com.ziggfreed.common.npc.placement.runtime.NpcPlacementReconciler;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -21,9 +30,16 @@ import com.ziggfreed.common.util.SafeLog;
  *
  * <p><b>Any deny wins</b>, and the FIRST deny is the one reported, so a diagnostic listing names
  * the most fundamental reason rather than the last one checked. Order therefore matters, and the
- * built-ins run first: the asset's own {@code Enabled} leaf, the server owner's override file, then
- * the asset's {@code Season}. A consumer's veto (and the authored {@code Requires} evaluation) runs
- * after them.
+ * built-ins run first: the asset's own {@code Enabled} leaf, the server owner's override file, the
+ * asset's {@code Season}, its authored {@code Requires}, then whether another placement's
+ * {@code Replaces} holds it down. A consumer's veto runs after them.
+ *
+ * <p><b>Replaces.</b> A placement listing another's id stands that one down in every world where it
+ * stands itself: it passes this whole chain there and its {@code Where} names that world. It is decided
+ * afresh at each sweep, so the held one comes back as soon as its holder does not stand (switched off by
+ * its author or the server owner, out of season, its {@code Requires} failing). Nothing is cached but the
+ * index of who lists whom, rebuilt whenever the pool moves. A cycle (two placements listing each other)
+ * holds neither down.
  *
  * <p><b>A deny DESPAWNS what is already standing.</b> The gate is not consulted only at placement
  * time: the reconciler asks it about every resident placed NPC too, so disabling one takes effect
@@ -43,8 +59,20 @@ public final class PlacementGates {
     public static final String REASON_SEASON = "placement.denied.season";
     /** Reason key: an authored {@code Requires} condition did not pass. */
     public static final String REASON_REQUIRES = "placement.denied.requires";
+    /** Reason key: a placement listing this one in its {@code Replaces} stands in this world. */
+    public static final String REASON_REPLACED = "placement.denied.replaced";
 
     private static final CopyOnWriteArrayList<PlacementGate> GATES = new CopyOnWriteArrayList<>();
+
+    /** Who lists whom in {@code Replaces}, for the pool generation it was read from. */
+    private record ReplaceIndex(long generation, @Nonnull Map<String, List<NpcPlacementAsset>> holders) {
+    }
+
+    /** The index of the pool as last read; rebuilt when the pool's generation moves. */
+    private static volatile ReplaceIndex replaceIndex = new ReplaceIndex(Long.MIN_VALUE, Map.of());
+
+    /** The placements being asked about on this thread, so a cycle of {@code Replaces} ends instead of recursing. */
+    private static final ThreadLocal<Set<String>> DECIDING = ThreadLocal.withInitial(HashSet::new);
 
     static {
         // 1. The asset's own switch: the content author's permanent off.
@@ -70,13 +98,78 @@ public final class PlacementGates {
                     ctx.placement().getRequires(), ctx.placementId(), ctx.world(), ctx.store());
             return failed == null ? GateVerdict.allow() : GateVerdict.deny(REASON_REQUIRES);
         });
+        // 5. Replaces: another placement listing this one stands in the same world, so this one stands
+        //    down there, and comes back on the first sweep that the other does not stand.
+        GATES.add(ctx -> replacedBy(ctx.placementId(), holder -> standsBeside(holder, ctx)) == null
+                ? GateVerdict.allow()
+                : GateVerdict.deny(REASON_REPLACED));
     }
 
     private PlacementGates() {
     }
 
     /**
-     * Append a consumer veto to the chain. Runs AFTER the four built-ins, so an owner's off
+     * The id of the first placement, in pool order, that lists {@code placementId} in its {@code Replaces} and
+     * stands by {@code stands}; null when none does, or when {@code placementId} is already being asked about further
+     * up this thread (a cycle, which holds nothing down). The live gate asks {@link #standsBeside}; a test hands in
+     * its own reading, so it needs no world.
+     */
+    @Nullable
+    static String replacedBy(@Nullable String placementId, @Nonnull Predicate<NpcPlacementAsset> stands) {
+        if (placementId == null || placementId.isBlank()) {
+            return null;
+        }
+        String held = placementId.trim().toLowerCase(Locale.ROOT);
+        List<NpcPlacementAsset> holders = replaceIndex().get(held);
+        if (holders == null || holders.isEmpty()) {
+            return null;
+        }
+        Set<String> deciding = DECIDING.get();
+        if (!deciding.add(held)) {
+            return null;
+        }
+        try {
+            for (NpcPlacementAsset holder : holders) {
+                if (stands.test(holder)) {
+                    return holder.getId();
+                }
+            }
+            return null;
+        } finally {
+            deciding.remove(held);
+        }
+    }
+
+    /** Does {@code holder} stand in the world {@code ctx} asks about: its {@code Where} names it and this chain allows it. */
+    private static boolean standsBeside(@Nonnull NpcPlacementAsset holder, @Nonnull GateContext ctx) {
+        return NpcPlacementReconciler.matchesWorld(holder, ctx.world())
+                && !decide(new GateContext(holder, ctx.world(), ctx.store())).isDenied();
+    }
+
+    /** Each held id and the placements listing it, read from the folded pool once per pool generation. */
+    @Nonnull
+    private static Map<String, List<NpcPlacementAsset>> replaceIndex() {
+        NpcPlacementConfig config = NpcPlacementConfig.getInstance();
+        long generation = config.generation();
+        ReplaceIndex index = replaceIndex;
+        if (index.generation() != generation) {
+            Map<String, List<NpcPlacementAsset>> holders = new HashMap<>();
+            for (NpcPlacementAsset placement : config.all().values()) {
+                if (placement == null || placement.getId() == null) {
+                    continue;
+                }
+                for (String held : placement.getReplaces()) {
+                    holders.computeIfAbsent(held, key -> new ArrayList<>()).add(placement);
+                }
+            }
+            index = new ReplaceIndex(generation, holders);
+            replaceIndex = index;
+        }
+        return index.holders();
+    }
+
+    /**
+     * Append a consumer veto to the chain. Runs AFTER the five built-ins, so an owner's off
      * switch is always reported in preference to a domain reason.
      */
     public static void register(@Nullable PlacementGate gate) {

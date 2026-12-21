@@ -5,6 +5,7 @@ import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
 
@@ -165,6 +166,44 @@ public final class NpcPlacementValidator {
         checkPropsOnlyNpcFields(placement, id, out);
         checkTrainerSections(placement, id, out);
         checkSeasonsShape(placement, id, out);
+        checkReplacesSelf(placement, id, out);
+    }
+
+    /** {@code Replaces} listing the placement's own id, which is ignored: a WARNING. */
+    public static final String REPLACES_SELF = "REPLACES_SELF";
+
+    /** A {@code Replaces} entry naming a placement this server does not hold, so it holds nothing down: a WARNING. */
+    public static final String REPLACES_UNKNOWN = "REPLACES_UNKNOWN";
+
+    private static void checkReplacesSelf(@Nonnull NpcPlacementAsset placement, @Nonnull String id,
+            @Nonnull List<Finding> out) {
+        if (placement.replacesItself()) {
+            out.add(Finding.warning(DOMAIN, REPLACES_SELF,
+                    "Replaces lists this placement's own id, which is ignored: a placement never stands itself "
+                            + "down", id));
+        }
+    }
+
+    /**
+     * Each {@code Replaces} id against the folded pool (the cross-asset audit): one no layer holds, and no mod gate
+     * kept out, names nothing, so the placement it was meant to stand in for stands beside this one. Nothing where the
+     * pool has not folded yet (cannot tell).
+     */
+    private static void checkReplacesKnown(@Nonnull NpcPlacementAsset placement, @Nonnull String id,
+            @Nonnull List<Finding> out) {
+        List<String> others = placement.getReplaces();
+        NpcPlacementConfig config = NpcPlacementConfig.getInstance();
+        if (others.isEmpty() || !config.hasFolded()) {
+            return;
+        }
+        Map<String, NpcPlacementAsset> refused = config.modGateRefusedFiles();
+        for (String other : others) {
+            if (config.resolve(other) == null && !refused.containsKey(other)) {
+                out.add(Finding.warning(DOMAIN, REPLACES_UNKNOWN,
+                        "Replaces names '" + other + "', which no placement on this server carries, so it holds "
+                                + "nothing down", id));
+            }
+        }
     }
 
     /** A {@code Seasons} entry naming the same event twice is never in effect: the first one always wins. */
@@ -253,6 +292,7 @@ public final class NpcPlacementValidator {
         checkDialogueExists(placement, id, out);
         checkDisplayName(placement, id, out);
         checkPropItems(placement, id, out);
+        checkReplacesKnown(placement, id, out);
     }
 
     // ==================== identity ====================

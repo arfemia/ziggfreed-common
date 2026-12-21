@@ -285,6 +285,26 @@ def dumps(obj):
     return json.dumps(obj, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
 
 
+def dumps_compact(obj):
+    """`dumps` with each entry of a prefab's `blocks`, `fluids` and `entities` on one line of its own, keys sorted: the
+    same document at under half the size, for a big generated prefab, and still one changed line per changed cell."""
+    keys = sorted(obj)
+    lines = ["{"]
+    for i, k in enumerate(keys):
+        comma = "," if i < len(keys) - 1 else ""
+        v = obj[k]
+        if k in ("blocks", "fluids", "entities") and isinstance(v, list) and v:
+            lines.append("  %s: [" % json.dumps(k))
+            for j, e in enumerate(v):
+                lines.append("    " + json.dumps(e, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+                             + ("," if j < len(v) - 1 else ""))
+            lines.append("  ]" + comma)
+        else:
+            lines.append("  %s: %s%s" % (json.dumps(k), json.dumps(v, sort_keys=True, ensure_ascii=False), comma))
+    lines.append("}")
+    return "\n".join(lines) + "\n"
+
+
 def write_text(path, text):
     """Write `text` with LF line endings, only when the bytes differ (so an unchanged file keeps its timestamp)."""
     data = text.encode("utf-8")
