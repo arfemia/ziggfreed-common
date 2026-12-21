@@ -1550,13 +1550,13 @@ public final class NpcPlacementAsset
      *
      * <pre>{@code
      * "Trainer": { "Tracks": [ "Mining" ], "Categories": [ "Gathering" ],
-     *              "Sections": [ { "Learn": {} }, { "Quests": {} }, { "Services": {} } ] }
+     *              "Sections": [ { "Feats": {} }, { "Learn": {} }, { "Quests": {} }, { "Services": {} } ] }
      * }</pre>
      *
      * <p><b>What it teaches rides the picks.</b> Every pick whose {@code Where} names this placement is on its page's
      * Learn list, so another mod's pick opts in from its own file (R751), whichever track it sits on. {@code Tracks}
-     * and {@code Categories} name the climbs the trainer serves beyond that: a respec of each, and any service a mod
-     * adds. A placement authoring no block is no trainer, however its picks name it.
+     * and {@code Categories} name the climbs the trainer serves beyond that: a respec of each, the achievements about
+     * it, and any service a mod adds. A placement authoring no block is no trainer, however its picks name it.
      *
      * <p><b>The page's parts.</b> {@code Sections} lays out the page in the order written, one registered part per
      * entry (the page kit's {@link PageSection}, read against the parts registered on {@link #PAGE} when the file
@@ -1606,8 +1606,8 @@ public final class NpcPlacementAsset
                                 new ArrayCodec<>(SECTION_CODEC, PageSection[]::new), false),
                         (o, v) -> o.sections = v, o -> o.sections, (o, p) -> o.sections = p.sections)
                 .documentation("The parts of this trainer's page, in the order written, one per entry: "
-                        + "{ \"Learn\": {} }, { \"Quests\": {} }, { \"Services\": {} }, or a part another mod "
-                        + "registers. A part with nothing to show here is left out. Leave it out to show every part, "
+                        + "{ \"Feats\": {} }, { \"Learn\": {} }, { \"Quests\": {} }, { \"Services\": {} }, or a part "
+                        + "another mod registers. A part with nothing to show here is left out. Leave it out to show every part, "
                         + "in the order they were registered. A child's list replaces its parent's whole.").add()
                 .appendInherited(new KeyedCodec<>("Reach", Codec.DOUBLE, false),
                         (o, v) -> o.reach = v, o -> o.reach, (o, p) -> o.reach = p.reach)

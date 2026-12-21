@@ -6,6 +6,9 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.hypixel.hytale.server.core.Message;
+import com.ziggfreed.common.ui.kit.ActionLook;
+import com.ziggfreed.common.ui.kit.ActionSlot;
+import com.ziggfreed.common.ui.kit.DetailAction;
 import com.ziggfreed.common.ui.kit.DetailView;
 import com.ziggfreed.common.ui.kit.LedgerRow;
 
@@ -21,8 +24,8 @@ import com.ziggfreed.common.ui.kit.LedgerRow;
  * sets both from its own data, so a new trainer, track or kind of offer lands on the right tile with no edit here.
  *
  * <p>Every action is pressed only within the trainer's {@code Reach}, checked once by the page before it arms or
- * acts, unless {@code fromAnywhere}: an action that changes nothing (the Quests part's button, which opens the
- * character's quest list).
+ * acts, unless {@code fromAnywhere}: an action the player may do wherever he is (the Quests part's button, which opens
+ * the character's quest list; a feat's Collect, which the objective book offers anywhere too).
  */
 public record TrainerEntry(@Nonnull LedgerRow row, @Nonnull DetailView page, @Nullable TrainerAction action,
         @Nullable Message confirm, boolean fromAnywhere, @Nullable String track, @Nullable TrainerStep step) {
@@ -52,7 +55,7 @@ public record TrainerEntry(@Nonnull LedgerRow row, @Nonnull DetailView page, @Nu
         return new TrainerEntry(row, page, action, confirm, false);
     }
 
-    /** An entry whose button changes nothing and so works from anywhere (it opens another screen). */
+    /** An entry whose button works from anywhere (it opens another screen, or collects what is already earned). */
     @Nonnull
     public static TrainerEntry fromAnywhere(@Nonnull LedgerRow row, @Nonnull DetailView page,
             @Nullable TrainerAction action) {
@@ -69,6 +72,12 @@ public record TrainerEntry(@Nonnull LedgerRow row, @Nonnull DetailView page, @Nu
     @Nonnull
     public TrainerEntry withStep(@Nullable TrainerStep where) {
         return new TrainerEntry(row, page, action, confirm, fromAnywhere, track, where);
+    }
+
+    /** Whether something on it waits to be collected now: its button is a gold Collect that can be pressed. */
+    public boolean collects() {
+        DetailAction primary = page.action(ActionSlot.PRIMARY);
+        return action != null && primary != null && primary.enabled() && primary.look() == ActionLook.COLLECT;
     }
 
     /** The entry's id: its row's. */

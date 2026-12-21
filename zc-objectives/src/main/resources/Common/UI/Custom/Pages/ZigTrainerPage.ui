@@ -16,7 +16,7 @@ $ZW = "../Common/ZigKit.ui";
 //
 // RIGHT, #RightPanel (the 540 left, padded 16): #Skill, the picked skill's picture, name and the line under it (its
 // text kept 24 clear of the frame's X); #Cards, the cards' scroll group, where the page kit's PagePainter appends one
-// Pages/ZigTrainerSection.ui per part the skill holds (Learn, Quests, Services, or a part another mod registers),
+// Pages/ZigTrainerSection.ui per part the skill holds (Feats, Learn, Quests, Services, or a part another mod registers),
 // each the kit's cards (Pages/ZigDetailCard.ui, about 490 wide, over the 360 they need); and #PageEmpty, the kit's
 // empty state, shown in their place when nothing is offered or the filter shows nothing. The page never spells a
 // template's child ids: the kit's painters own them.

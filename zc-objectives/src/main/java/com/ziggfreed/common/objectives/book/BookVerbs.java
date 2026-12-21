@@ -278,22 +278,38 @@ public final class BookVerbs {
 
     /** Collect an earned achievement's waiting rewards. */
     public boolean claim(@Nonnull Achievement achievement) {
-        AchievementEngine engine = ProgressionRuntime.achievements();
         Subject subject = ctx.achievementSubject();
         if (subject == null) {
             return false;
         }
+        Collected collected = collectAchievement(subject, achievement, ctx.deps());
+        ctx.toast(collected.toast());
+        return collected.paid();
+    }
+
+    /** What pressing an achievement's Collect did: whether it paid, and the toast that says so. */
+    public record Collected(boolean paid, @Nonnull ToastSpec toast) {
+    }
+
+    /**
+     * The ONE Collect of an achievement a page presses, for the book and any page outside it (a skill's trainer): the
+     * engine's own claim inside the registered achievement scope, and its toast, what it handed over named through
+     * {@code deps}' reward reading, or why it paid nothing. The caller only shows the toast.
+     */
+    @Nonnull
+    public static Collected collectAchievement(@Nonnull Subject subject, @Nonnull Achievement achievement,
+            @Nonnull ObjectiveBookDeps deps) {
+        AchievementEngine engine = ProgressionRuntime.achievements();
         ClaimAttempt claimed = ProgressionRuntime.achievementScope()
                 .around(subject, s -> engine.attemptClaim(s, achievement));
         RewardGrants.GrantOutcome paid = ClaimAttempt.paidOf(claimed);
         if (paid == null) {
             // Rewards that will not fit say make room; anything else says there is nothing to collect.
-            ctx.toast(ClaimToasts.refusedToast(claimed));
-            return false;
+            return new Collected(false, ClaimToasts.refusedToast(claimed));
         }
         // The rows are what the claim just handed over; a rolled table lists what it rolled.
-        ctx.toast(rewardToast(ctx.text("book.achievements.claim_success"), paid.receipt()));
-        return true;
+        return new Collected(true, rewardToast(BookContext.libraryText("book.achievements.claim_success"),
+                paid.receipt(), deps));
     }
 
     /**
@@ -324,8 +340,8 @@ public final class BookVerbs {
             result = ObjectiveBookDeps.MilestoneClaimResult.of(ObjectiveBookDeps.MilestoneClaimOutcome.NOT_READY);
         }
         switch (result.outcome()) {
-            case SUCCESS -> ctx.toast(rewardToast(ctx.text("book.achievements.claim_success"), result.rowsOr(authored))
-                    .withSound(ToastSounds.COLLECT));
+            case SUCCESS -> ctx.toast(rewardToast(ctx.text("book.achievements.claim_success"), result.rowsOr(authored),
+                    ctx.deps()).withSound(ToastSounds.COLLECT));
             case INVENTORY_FULL -> ctx.toast(ClaimToasts.noRoomToast());
             case NOT_READY -> ctx.toast(ClaimToasts.nothingToCollectToast());
         }
@@ -435,8 +451,9 @@ public final class BookVerbs {
 
     /** {@link ClaimToasts#rewardToast} through the consumer's chip source and the book's overflow line. */
     @Nonnull
-    private ToastSpec rewardToast(@Nonnull Message headline, @Nonnull List<RewardSpec> rewards) {
-        return ClaimToasts.rewardToast(headline, rewards, ctx.deps().rewardChips(),
-                dropped -> ctx.text("book.more", dropped));
+    private static ToastSpec rewardToast(@Nonnull Message headline, @Nonnull List<RewardSpec> rewards,
+            @Nonnull ObjectiveBookDeps deps) {
+        return ClaimToasts.rewardToast(headline, rewards, deps.rewardChips(),
+                dropped -> BookContext.libraryText("book.more", dropped));
     }
 }

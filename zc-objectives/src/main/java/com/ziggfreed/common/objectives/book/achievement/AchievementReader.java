@@ -6,12 +6,15 @@ import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
+import java.util.function.Predicate;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -274,10 +277,8 @@ public final class AchievementReader {
         addBlock(blocks, moreInBlock(a));
         blocks.addAll(deps.detailBlocksGuarded(a, subject));
 
-        List<DetailAction> actions = waiting(a)
-                ? List.of(new DetailAction(ActionSlot.PRIMARY, text("book.achievements.action.collect"),
-                        ActionLook.COLLECT, BookActions.CLAIM, null, true, null))
-                : List.of();
+        DetailAction collect = collect(a);
+        List<DetailAction> actions = collect == null ? List.of() : List.of(collect);
 
         Message hint;
         if (unlocked) {
@@ -630,6 +631,53 @@ public final class AchievementReader {
     public boolean waiting(@Nonnull Achievement a) {
         return engine.status(subject, a.id()) == AchievementStatus.UNLOCKED
                 && !engine.claimRewardsOwed(subject, a).isEmpty();
+    }
+
+    /** The gold Collect {@code a} carries while its rewards wait ({@link #waiting}), else null. */
+    @Nullable
+    public DetailAction collect(@Nonnull Achievement a) {
+        return waiting(a) ? new DetailAction(ActionSlot.PRIMARY, text("book.achievements.action.collect"),
+                ActionLook.COLLECT, BookActions.CLAIM, null, true, null) : null;
+    }
+
+    // ==================== a short list outside the book ====================
+
+    /**
+     * The achievements {@code about} keeps that a surface outside the book lists beside what they are about (a skill's
+     * at its trainer): in circulation (one switched off or over is left to the book, which keeps what was earned),
+     * listed for this subject by the book's own shelves, each ladder as the rung being climbed plus any rung waiting
+     * to be collected; what waits first, then the book's own order.
+     */
+    @Nonnull
+    public List<Achievement> current(@Nonnull Predicate<Achievement> about) {
+        List<Achievement> out = new ArrayList<>();
+        for (Achievement a : engine.achievements()) {
+            if (about.test(a) && a.available() && shelf(a) != AchievementShelves.Shelf.NONE) {
+                out.add(a);
+            }
+        }
+        Set<Achievement> climbed = new HashSet<>(collapse(out));
+        out.removeIf(a -> !climbed.contains(a) && !waiting(a));
+        out.sort(Comparator.comparingInt((Achievement a) -> waiting(a) ? 0 : 1).thenComparing(defaultOrder()));
+        return out;
+    }
+
+    /** What {@code a} asks, in one line: its own description, else its only criterion's line; null when neither reads. */
+    @Nullable
+    public Message line(@Nonnull Achievement a) {
+        Message flavor = ProgressionTexts.flavor(a.id());
+        return flavor != null || a.criteria().size() != 1 ? flavor : criterionText(a, 0);
+    }
+
+    /** What {@code a} pays: while it waits, what Collect hands over now; else everything it pays, on earning and after. */
+    @Nonnull
+    public List<RewardChip> pays(@Nonnull Achievement a) {
+        if (waiting(a)) {
+            return chips(engine.claimRewardsOwed(subject, a));
+        }
+        List<RewardSpec> all = new ArrayList<>(a.autoRewards());
+        all.addAll(a.claimRewards());
+        return chips(all);
     }
 
     // ==================== shared readings (package: the browse and overview rules read them) ====================
