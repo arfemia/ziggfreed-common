@@ -35,12 +35,12 @@ import com.ziggfreed.common.util.SafeLog;
  * character's quest list.
  *
  * <p><b>An NPC nothing placed still works.</b> The stamp is attached only by the placement sweep, so
- * an NPC spawned by a command, an egg, a prefab or another mod carries none - and a press-F that
- * found no stamp used to render its prompt and then silently do nothing, which reads in game as a
- * broken character rather than as an unconfigured one. The ROLE therefore gets to author its own
- * {@code Dialogue} or {@code Open} (see {@link BuilderActionPlacementInteract}), used when there is
- * no placement to read. It is a FALLBACK, never an override: a placement standing this NPC still
- * decides, so one shared role can be re-pointed per standing.
+ * an NPC spawned by a command ({@code /npc spawn <role>}), an egg, a prefab or another mod carries
+ * none. The ROLE therefore authors its own {@code Dialogue} or {@code Open} (see
+ * {@link BuilderActionPlacementInteract}), used when there is no placement to read, and a role
+ * authoring neither opens that character's quest list, so a press-F never renders a prompt and then
+ * opens nothing. The role's answer is a FALLBACK, never an override: a placement standing this NPC
+ * still decides, so one shared role can be re-pointed per standing.
  *
  * <p><b>Why one action instead of one per behaviour.</b> A role cannot carry PER-PLACEMENT data, so
  * an action that could only be told a destination in the role file would need one role per
@@ -55,9 +55,8 @@ import com.ziggfreed.common.util.SafeLog;
  * character with no name and is answered no. The placement knows exactly who stands here, so it says
  * so, and pressing F behaves identically to opening the same destination from anywhere else.
  *
- * <p>Every step is guarded: an NPC with neither a stamp nor a role default, an unreadable authored
- * destination, or a handler that throws each degrade to doing less, never to an exception inside the
- * interaction.
+ * <p>Every step is guarded: an unreadable authored destination or a handler that throws each degrade
+ * to doing less, never to an exception inside the interaction.
  */
 public class ActionPlacementInteract extends ActionBase {
 
@@ -106,8 +105,7 @@ public class ActionPlacementInteract extends ActionBase {
 
         Destination destination = destinationFor(placement);
         if (destination == null) {
-            SafeLog.fine("[placement] press-F on an NPC whose placement switches press-F off, or with no"
-                    + " placement stamp and a role authoring neither Dialogue nor Open - nothing to open");
+            SafeLog.fine("[placement] press-F on an NPC whose placement switches press-F off - nothing to open");
             return false;
         }
 
@@ -120,33 +118,46 @@ public class ActionPlacementInteract extends ActionBase {
 
     /**
      * WHAT to open, in the one order that keeps a placement authoritative: the placement standing
-     * this NPC, then what the ROLE says for an NPC nothing placed, then the character's quest list.
+     * this NPC (its {@code Interact}, an owner's override included), else the ROLE's
+     * {@code Dialogue}, else the role's {@code Open}, else the character's quest list.
      *
      * <p>The role's answer is a FALLBACK rather than an override so a placement can always re-point
-     * one standing of a shared role; the quest-list rung is reached only when a placement stood this
-     * NPC and authored no {@code Interact}, since a role that authors nothing for an unplaced NPC has
-     * not asked for a screen at all.
+     * one standing of a shared role, and a placed NPC resolves exactly as its placement says, whatever
+     * its role authors. Only a placement can switch press-F off ({@code Interact.Enabled} false);
+     * every other path ends at the quest list, {@link #orQuestList}.
      */
     @Nullable
     private Destination destinationFor(@Nullable NpcPlacementAsset placement) {
         if (placement != null) {
             return destinationOf(placement);
         }
-        return roleDestination();
+        return orQuestList(roleDestination());
     }
 
     /**
-     * The role's own authored destination: the explicit {@code Open} when there is one, else the
-     * terse {@code Dialogue} spelling. Authoring both runs {@code Open}, matching a placement's
-     * {@code Interact}, so the two spellings mean the same thing in both places.
+     * The role's own authored destination: its {@code Dialogue} when that names a conversation, else
+     * its {@code Open}, else null.
+     *
+     * <p>{@code Dialogue} comes first because it is the one a template can bind per character: it is
+     * computable, so a template's {@code Dialogue} parameter left blank by a variant falls through to
+     * whatever {@code Open} the template authors literally, while a variant naming a conversation
+     * opens it. {@code Open} cannot be bound, so it can only ever be the shared answer.
      */
     @Nullable
     private Destination roleDestination() {
-        Destination open = decodedRoleOpen();
-        if (open != null) {
-            return open;
+        if (roleDialogue != null) {
+            return NpcDestinations.Dialogue.of(roleDialogue);
         }
-        return roleDialogue == null ? null : NpcDestinations.Dialogue.of(roleDialogue);
+        return decodedRoleOpen();
+    }
+
+    /**
+     * {@code authored}, or the character's quest list when nothing was authored: the last rung of
+     * both the placement's ladder and the role's, kept in one place.
+     */
+    @Nonnull
+    private static Destination orQuestList(@Nullable Destination authored) {
+        return authored != null ? authored : NpcDestinations.Quests.of(null);
     }
 
     /**
@@ -197,8 +208,7 @@ public class ActionPlacementInteract extends ActionBase {
         if (interact != null && !interact.isEnabled()) {
             return null;
         }
-        Destination authored = interact == null ? null : interact.destination();
-        return authored != null ? authored : NpcDestinations.Quests.of(null);
+        return orQuestList(interact == null ? null : interact.destination());
     }
 
     /**
