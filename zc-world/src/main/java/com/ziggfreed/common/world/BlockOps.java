@@ -113,21 +113,12 @@ public final class BlockOps {
      * variant reads back under that generated id; this resolves it to the block that authored the
      * family in one hop, so two readings of one block (lit and unlit, open and closed) compare
      * equal. A base block, an unknown id and any failed lookup all answer the INPUT itself - never
-     * null for a non-null input - so the result is always usable as an id.
+     * null for a non-null input - so the result is always usable as an id. The engine's link alone,
+     * read in zc-core's {@link BlockStates#baseOf}, which the name and picture seams read too.
      */
     @Nonnull
     public static String baseItemIdOf(@Nonnull String blockItemId) {
-        try {
-            BlockType type = BlockType.getAssetMap().getAsset(blockItemId);
-            if (type == null) {
-                return blockItemId;
-            }
-            String base = type.getDefaultStateKey();
-            return base != null ? base : blockItemId;
-        } catch (Throwable t) {
-            SafeLog.fine("[block] baseItemIdOf('" + blockItemId + "') failed: " + t.getMessage());
-            return blockItemId;
-        }
+        return BlockStates.baseOf(blockItemId);
     }
 
     /**
