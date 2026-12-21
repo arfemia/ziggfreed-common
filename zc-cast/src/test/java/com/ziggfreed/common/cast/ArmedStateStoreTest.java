@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.BiConsumer;
@@ -15,6 +16,7 @@ import org.junit.jupiter.api.Test;
 
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
+import com.hypixel.hytale.server.core.modules.entity.damage.Damage;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 
 /**
@@ -78,6 +80,26 @@ class ArmedStateStoreTest {
         // Slot iteration order is unspecified, so assert both fired (order-independent).
         assertEquals(2, sink.length());
         assertTrue(sink.indexOf("A") >= 0 && sink.indexOf("B") >= 0, "both slot consumers chained");
+    }
+
+    @Test
+    void theHitReachesEveryChainedPayloadThatTakesIt() {
+        ArmedStateStore store = new ArmedStateStore();
+        UUID id = UUID.randomUUID();
+        List<Damage> seen = new ArrayList<>();
+        StringBuilder plain = new StringBuilder();
+        ArmedOnHit a = (s, r, hit) -> seen.add(hit);
+        ArmedOnHit b = (s, r, hit) -> seen.add(hit);
+        store.armNextHit(id, "a", ArmedStateStore.SLOT_PRIMARY, 1.0, 0.0, 60_000, a, null);
+        store.armNextHit(id, "b", ArmedStateStore.SLOT_AURA, 1.0, 0.0, 60_000, b, null);
+        store.armNextHit(id, "c", ArmedStateStore.SLOT_DODGE, 1.0, 0.0, 60_000, (s, r) -> plain.append("C"), null);
+
+        ArmedStateStore.ArmedState composite = store.consumeArmed(id);
+        assertNotNull(composite);
+        Damage hit = new Damage(Damage.NULL_SOURCE, 0, 7f);
+        composite.land(null, null, hit);
+        assertEquals(List.of(hit, hit), seen, "a chained payload still gets the hit, whatever slot it sat in");
+        assertEquals("C", plain.toString(), "a payload that takes no hit runs as before");
     }
 
     @Test
