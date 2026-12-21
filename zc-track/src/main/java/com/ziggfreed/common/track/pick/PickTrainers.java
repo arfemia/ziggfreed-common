@@ -1,14 +1,18 @@
 package com.ziggfreed.common.track.pick;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import com.hypixel.hytale.protocol.FormattedMessage;
 import com.hypixel.hytale.server.core.Message;
+import com.ziggfreed.common.ui.route.Destination;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -45,6 +49,15 @@ public final class PickTrainers {
         Message name(@Nonnull String placementId);
     }
 
+    /** What opens the page of the trainer standing at a placement, for a page that sends a player to learn a pick. */
+    @FunctionalInterface
+    public interface Opening {
+
+        /** The destination opening the page of the trainer at {@code placementId} (lower-cased), or null for none. */
+        @Nullable
+        Destination page(@Nonnull String placementId);
+    }
+
     /**
      * Which trainer stands in for another on one track: the seam that lets a trainer take a track over from the
      * trainer a pick's {@code Where} names, while it stands and teaches.
@@ -70,6 +83,9 @@ public final class PickTrainers {
 
     /** Unfilled, no trainer has a name here, and a page says only that a trainer teaches it. */
     private static volatile Naming naming = id -> null;
+
+    /** Unfilled, no trainer's page opens from here, and a page only names where a pick is learned. */
+    private static volatile Opening opening = id -> null;
 
     /** Whether the unfilled default has said so, once. */
     private static final AtomicBoolean FALLBACK_REPORTED = new AtomicBoolean();
@@ -108,6 +124,48 @@ public final class PickTrainers {
             return naming.name(placementId.trim().toLowerCase(Locale.ROOT));
         } catch (Throwable t) {
             SafeLog.fine("[track] could not read a trainer's name: " + t.getMessage());
+            return null;
+        }
+    }
+
+    /**
+     * What the trainers at {@code placements} are called ({@link #nameOf}), each name once (one trainer standing at two
+     * placements reads once), in order: empty when none is named. What a page reads to say who teaches or keeps a thing.
+     */
+    @Nonnull
+    public static List<Message> namesOf(@Nonnull List<String> placements) {
+        List<Message> out = new ArrayList<>(placements.size());
+        Set<FormattedMessage> seen = new HashSet<>();
+        for (String placement : placements) {
+            Message name = nameOf(placement);
+            if (name != null && seen.add(name.getFormattedMessage())) {
+                out.add(name);
+            }
+        }
+        return out;
+    }
+
+    /**
+     * Open trainers' pages with {@code answer} (the library's trainer bootstrap: its {@code Trainer} destination naming
+     * the placement); null puts back the default, none.
+     */
+    public static void installOpening(@Nullable Opening answer) {
+        opening = answer == null ? id -> null : answer;
+    }
+
+    /**
+     * What opens the page of the trainer at {@code placementId} from anywhere, through the shared destinations, or null
+     * for a blank id, none installed, or a reading that throws (logged), so a page only names the trainer.
+     */
+    @Nullable
+    public static Destination pageOf(@Nullable String placementId) {
+        if (placementId == null || placementId.isBlank()) {
+            return null;
+        }
+        try {
+            return opening.page(placementId.trim().toLowerCase(Locale.ROOT));
+        } catch (Throwable t) {
+            SafeLog.fine("[track] could not read what opens a trainer's page: " + t.getMessage());
             return null;
         }
     }

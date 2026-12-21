@@ -42,6 +42,9 @@ import com.ziggfreed.common.ui.kit.Picture;
 import com.ziggfreed.common.ui.kit.RowSize;
 import com.ziggfreed.common.ui.kit.StatPainter;
 import com.ziggfreed.common.ui.kit.ViewTabPainter;
+import com.ziggfreed.common.ui.route.Destination;
+import com.ziggfreed.common.ui.route.DestinationContext;
+import com.ziggfreed.common.ui.route.Destinations;
 import com.ziggfreed.common.ui.toast.ToastKind;
 import com.ziggfreed.common.ui.toast.ToastSpec;
 import com.ziggfreed.common.ui.toast.ToastablePage;
@@ -51,7 +54,8 @@ import com.ziggfreed.common.util.SafeLog;
  * A player's stances, the library's own surface for them (M513): the shown stance's header (its name, a line on what it
  * is for, the slots open and the faces held), a tab per stance shown, its list on the left (its slots, then the faces
  * the player owns by kind) and the row picked read on the right (what a face adds while held, what holding it costs
- * and what releasing it costs, Hold and Release; what a slot holds and what opens it).
+ * and what releasing it costs, Hold and Release; what a slot holds and what opens it; in an empty slot, the steps to
+ * fill it, a line per face ready to hold that reads it, and the trainer teaching its faces on the second button).
  *
  * <p>It paints {@link StancePagePlan} and decides nothing: every press acts through {@link Stances}, which asks every
  * rule again, so a click is answered from the plan the last build painted. A press that charges arms on its first
@@ -62,11 +66,12 @@ import com.ziggfreed.common.util.SafeLog;
  */
 final class StancePage extends ToastablePage<TreeEventData> {
 
-    /** No line of the reading page opens anything, and it has no toggle. */
-    private static final DetailBindings NO_BINDINGS = new DetailBindings() {
+    /** A line naming a row (a face ready to hold, in an empty slot's page) reads that row; there is no toggle. */
+    private static final DetailBindings LINES = new DetailBindings() {
         @Override
         public EventData line(DetailBlock b, DetailLine l) {
-            return null;
+            return l.selectId() == null ? null
+                    : EventData.of("Action", TreeActions.SELECT).append("Row", l.selectId());
         }
 
         @Override
@@ -161,7 +166,7 @@ final class StancePage extends ToastablePage<TreeEventData> {
         }
         cmd.set(StancePagePlan.PAGE_EMPTY + ".Visible", false);
         cmd.set(StancePagePlan.PAGE + ".Visible", true);
-        DetailPainter.paint(cmd, events, StancePagePlan.PAGE, armed(plan.selected()), NO_BINDINGS, playerRef);
+        DetailPainter.paint(cmd, events, StancePagePlan.PAGE, armed(plan.selected()), LINES, playerRef);
     }
 
     /**
@@ -190,7 +195,7 @@ final class StancePage extends ToastablePage<TreeEventData> {
                 RowSize.STANDARD, playerRef);
         cmd.set(StancePagePlan.PAGE_EMPTY + ".Visible", false);
         cmd.set(StancePagePlan.PAGE + ".Visible", true);
-        DetailPainter.paint(cmd, events, StancePagePlan.PAGE, armed(plan.selected()), NO_BINDINGS, playerRef);
+        DetailPainter.paint(cmd, events, StancePagePlan.PAGE, armed(plan.selected()), LINES, playerRef);
         painted = plan;
         tab = plan.tab();
         row = plan.selected().id();
@@ -252,12 +257,15 @@ final class StancePage extends ToastablePage<TreeEventData> {
                 new EmptyState(Picture.NONE, StanceText.line("page.empty"), null, null), null);
     }
 
-    /** The press each action-bar button carries. */
+    /**
+     * The press each action-bar button carries: the second button is the how-to-start steps' way on (its action's
+     * destination), so it leaves the page rather than stepping on it.
+     */
     @Nullable
     private static EventData actionFor(@Nonnull ActionSlot slot) {
         return switch (slot) {
             case PRIMARY -> EventData.of("Action", TreeActions.PRIMARY);
-            case SECONDARY -> EventData.of("Action", TreeActions.SECONDARY);
+            case SECONDARY -> EventData.of("Action", TreeActions.OPEN);
             case DANGER -> EventData.of("Action", TreeActions.DANGER);
         };
     }
@@ -336,6 +344,27 @@ final class StancePage extends ToastablePage<TreeEventData> {
                 return;
             }
             StancePage.this.refresh(ref, store);
+        }
+
+        /**
+         * The second button pressed ({@link TreeActions#OPEN}): open what the row shown offers there (an empty slot's
+         * way to the trainer who teaches the stance's faces), from where the page was opened. False, so the page
+         * repaints, when nothing took the screen.
+         */
+        @Override
+        public boolean leave(@Nonnull Player player, @Nonnull String action, @Nullable String target) {
+            if (!TreeActions.OPEN.equals(action)) {
+                return false;
+            }
+            StancePagePlan.Plan plan = painted;
+            StancePagePlan.Entry entry = plan == null ? null : plan.selected();
+            DetailAction offer = entry == null ? null : entry.page().action(ActionSlot.SECONDARY);
+            Destination next = offer == null || !offer.enabled() ? null : offer.destination();
+            if (next == null) {
+                return false;
+            }
+            arm.reset();
+            return Destinations.open(next, DestinationContext.of(store, ref, player).withNpc(null, null, placement));
         }
 
         @Override

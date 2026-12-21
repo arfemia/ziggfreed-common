@@ -23,6 +23,7 @@ import com.ziggfreed.common.factor.FactorContext;
 import com.ziggfreed.common.inventory.PlayerAccess;
 import com.ziggfreed.common.progress.gate.GateEpochs;
 import com.ziggfreed.common.progress.gate.GateQuery;
+import com.ziggfreed.common.progress.gate.GateRefusal;
 import com.ziggfreed.common.progress.gate.GateSpec;
 import com.ziggfreed.common.progress.gate.StoreGates;
 import com.ziggfreed.common.track.TrackDerived;
@@ -296,8 +297,31 @@ public final class Stances {
      * for a stance naming none that stands.
      */
     public static boolean here(@Nonnull TrackStanceAsset stance, @Nullable String placement) {
-        List<String> trainers = PickTrainers.teachingAmong(named(stance));
+        List<String> trainers = trainers(stance);
         return trainers.isEmpty() || (placement != null && trainers.contains(TrackKey.normalize(placement)));
+    }
+
+    /**
+     * The trainers whose page holds and releases {@code stance}'s faces now ({@link #here}'s list), lower-cased, in
+     * order: empty for a stance held anywhere. What a page names to say where a face is held.
+     */
+    @Nonnull
+    public static List<String> trainers(@Nonnull TrackStanceAsset stance) {
+        return PickTrainers.teachingAmong(named(stance));
+    }
+
+    /**
+     * What of {@code requires} (a slot row's or a pick's {@code Requires}) is unmet for {@code player} now, every leaf,
+     * through the server's one evaluator: empty when all of it is met or it asks nothing; null when the player is not
+     * live, so nothing can be told. What a page reads to tell met needs from unmet ones. Their world thread.
+     */
+    @Nullable
+    public static List<GateRefusal> unmet(@Nonnull UUID player, @Nullable GateSpec requires) {
+        Ref<EntityStore> ref = PlayerAccess.liveRef(player);
+        if (ref == null) {
+            return null;
+        }
+        return StoreGates.refusals(requires, GateQuery.of(FactorContext.about(ref.getStore(), ref)));
     }
 
     /** The stance's {@code Where}, read through the takeovers for each track its faces sit on. */
