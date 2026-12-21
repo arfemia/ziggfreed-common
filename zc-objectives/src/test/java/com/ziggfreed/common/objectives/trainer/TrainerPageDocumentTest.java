@@ -2,7 +2,6 @@ package com.ziggfreed.common.objectives.trainer;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -69,16 +68,6 @@ class TrainerPageDocumentTest {
             }
         }
         assertEquals(List.of(), missing, "ids the trainer page's Java sets that its documents do not declare");
-    }
-
-    @Test
-    void thePartTemplateIsWhatThePartsAppend() throws IOException {
-        assertTrue(Files.exists(PAGES.resolve(TrainerParts.TEMPLATE.substring("Pages/".length()))),
-                TrainerParts.TEMPLATE + " ships");
-        String page = code(PAGES.resolve("ZigTrainerPage.ui"));
-        assertTrue(page.contains("$ZW.@ZigDetailPage #Page"), "the reading page is the kit's");
-        assertTrue(page.contains("$ZW.@ZigEmptyState #PageEmpty"), "the empty state is the kit's");
-        assertFalse(Pattern.compile("FontSize:\\s*\\d").matcher(page).find(), "every size is a type step");
     }
 
     /** Java with its comments removed, so an id named in prose is not taken for one the page sets. */

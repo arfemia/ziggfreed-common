@@ -13,12 +13,13 @@ import javax.annotation.Nullable;
 import com.hypixel.hytale.codec.Codec;
 import com.hypixel.hytale.server.core.ui.builder.EventData;
 import com.ziggfreed.common.npc.placement.asset.NpcPlacementAsset;
-import com.ziggfreed.common.ui.kit.LedgerBindings;
-import com.ziggfreed.common.ui.kit.LedgerModel;
-import com.ziggfreed.common.ui.kit.LedgerPainter;
-import com.ziggfreed.common.ui.kit.LedgerRow;
-import com.ziggfreed.common.ui.kit.LedgerSection;
-import com.ziggfreed.common.ui.kit.RowSize;
+import com.ziggfreed.common.ui.kit.DetailBindings;
+import com.ziggfreed.common.ui.kit.DetailBlock;
+import com.ziggfreed.common.ui.kit.DetailCardPainter;
+import com.ziggfreed.common.ui.kit.DetailLine;
+import com.ziggfreed.common.ui.kit.DetailPainter;
+import com.ziggfreed.common.ui.kit.DetailToggle;
+import com.ziggfreed.common.ui.kit.DetailView;
 import com.ziggfreed.common.ui.page.PagePart;
 import com.ziggfreed.common.ui.page.PageParts;
 import com.ziggfreed.common.ui.page.PageSection;
@@ -31,15 +32,17 @@ import com.ziggfreed.common.ui.page.PartCanvas;
  * kind of its own with {@link #register}, a part made by {@link #part} and its source, from its setup before any
  * placement decodes. There is never a list of kinds to edit.
  *
- * <p>A part made by {@link #part} draws the library's way: its heading and one kit list row per entry, in
- * {@code Pages/ZigTrainerSection.ui}, the entry selected reading on the page's right.
+ * <p>The page groups every part's entries by the track each names into one tile per skill, and paints the picked
+ * skill's entries part by part into its cards list: a part made by {@link #part} draws the library's way, its heading
+ * (when the skill holds more than one part) and one kit card per entry ({@code DetailCardPainter}), in
+ * {@code Pages/ZigTrainerSection.ui}, each card's button pressing its own entry.
  */
 public final class TrainerParts {
 
     /** The trainer page's name on the part registry (the trainer block's {@code Sections} read against it). */
     public static final String PAGE = NpcPlacementAsset.Trainer.PAGE;
 
-    /** The template a part made by {@link #part} appends into the page's {@code #Sections}. */
+    /** The template a part made by {@link #part} appends into the page's cards list. */
     public static final String TEMPLATE = "Pages/ZigTrainerSection.ui";
 
     /** The picks this trainer teaches. */
@@ -51,8 +54,21 @@ public final class TrainerParts {
     /** A respec of each track it teaches, then its trainer services ({@link TrainerServices}). */
     public static final String SERVICES = "Services";
 
-    /** The event a row's click carries, with the part's index on the page and the row's id. */
-    static final String SELECT = "select";
+    /** The event a card's button carries, with its part's name and its entry's id. */
+    static final String PRESS = "press";
+
+    /** A card's blocks show no selectable line and no toggle. */
+    static final DetailBindings NO_BINDINGS = new DetailBindings() {
+        @Override
+        public EventData line(DetailBlock b, DetailLine l) {
+            return null;
+        }
+
+        @Override
+        public EventData toggle(DetailToggle t) {
+            return null;
+        }
+    };
 
     private static final Map<String, TrainerSource> SOURCES = new ConcurrentHashMap<>();
 
@@ -103,6 +119,12 @@ public final class TrainerParts {
         return SOURCES.get(name);
     }
 
+    /** The part registered as {@code name}, or null. */
+    @Nullable
+    static PagePart<?, ?> named(@Nonnull String name) {
+        return PageParts.of(PAGE).part(name);
+    }
+
     /** One part a trainer's page draws, and the {@code Sections} entry that placed it (null when none did). */
     record Placed(@Nonnull PagePart<?, ?> part, @Nullable PageSection entry) {
     }
@@ -134,37 +156,22 @@ public final class TrainerParts {
         return out;
     }
 
-    /** A section of entries as the kit's list section: open, every row shown, no fold. */
-    @Nonnull
-    static LedgerSection list(@Nonnull String id, @Nonnull TrainerOffers offers) {
-        List<LedgerRow> rows = new ArrayList<>(offers.entries().size());
-        for (TrainerEntry entry : offers.entries()) {
-            rows.add(entry.row());
-        }
-        return new LedgerSection(id, offers.label(), rows, true, Math.max(1, rows.size()));
-    }
-
-    /** Paint {@code section}'s list into its template: one kit list section, each row selecting its entry. */
+    /**
+     * Paint {@code section} into its template: its heading when the skill holds more than one part (a kit block with no
+     * lines: the kit's section header), then one kit card per entry, each card's button pressing that entry.
+     */
     static void paint(@Nonnull PartCanvas canvas, @Nonnull TrainerSection section) {
-        String index = String.valueOf(canvas.index());
-        LedgerBindings bindings = new LedgerBindings() {
-            @Override
-            public EventData row(LedgerSection s, LedgerRow r) {
-                return EventData.of("Action", SELECT).append("Section", index).append("Row", r.id());
-            }
-
-            @Override
-            public EventData section(LedgerSection s) {
-                return null;
-            }
-
-            @Override
-            public EventData showMore(LedgerSection s) {
-                return null;
-            }
-        };
-        LedgerPainter.paint(canvas.cmd(), canvas.events(), canvas.at("#List"),
-                new LedgerModel(List.of(section.list()), null), Set.of(), section.selected(), bindings,
-                RowSize.STANDARD, canvas.viewer());
+        if (section.headed()) {
+            DetailPainter.blocks(canvas.cmd(), canvas.events(), canvas.at("#Head"),
+                    List.of(new DetailBlock(section.part().name(), section.label(), null, List.of())), NO_BINDINGS);
+        }
+        List<DetailView> cards = new ArrayList<>(section.entries().size());
+        for (TrainerEntry entry : section.entries()) {
+            cards.add(section.view(entry));
+        }
+        String part = section.part().name();
+        DetailCardPainter.paint(canvas.cmd(), canvas.events(), canvas.at("#List"), cards,
+                i -> EventData.of("Action", PRESS).append("Part", part).append("Row", section.entries().get(i).id()),
+                NO_BINDINGS, canvas.viewer());
     }
 }
