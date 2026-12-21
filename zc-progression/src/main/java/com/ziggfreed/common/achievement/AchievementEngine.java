@@ -37,6 +37,7 @@ import com.ziggfreed.common.progress.ObjectiveWhile;
 import com.ziggfreed.common.progress.ProgressDispatchTap;
 import com.ziggfreed.common.progress.StatThresholdProbe;
 import com.ziggfreed.common.progress.ZoneRef;
+import com.ziggfreed.common.progress.runtime.MomentPayload;
 import com.ziggfreed.common.progress.runtime.ProgressionFeedbackHook;
 import com.ziggfreed.common.progress.runtime.ProgressionSystem;
 import com.ziggfreed.common.progress.runtime.ProgressionSystemGate;
@@ -404,6 +405,13 @@ public final class AchievementEngine {
         dispatch(subject, kindId, target, qualifier, amount, null, DispatchOptions.FULL);
     }
 
+    /** The full {@code dispatch} for an event whose producer has no record of its own to hand over. */
+    public void dispatch(@Nonnull Subject subject, @Nonnull String kindId, @Nonnull String target,
+                         @Nullable String qualifier, long amount, @Nullable ZoneRef zone,
+                         @Nonnull DispatchOptions options) {
+        dispatch(subject, kindId, target, qualifier, amount, zone, options, null);
+    }
+
     /**
      * Feed one progress event to this subject's achievements: advance every matching criterion of
      * every achievement they have not earned yet, and earn any whose criteria that completes.
@@ -417,13 +425,16 @@ public final class AchievementEngine {
      *   <li>target, qualifier, and zone must all match, before the store is asked anything;
      *   <li>an achievement already earned, or gated shut, is skipped;
      *   <li>an outstanding criterion's own {@code While} must hold ({@link ObjectiveWhile#holds}, asked only
-     *   of a criterion that writes one);
+     *   of a criterion that writes one, and with what {@code payload} knows of the moment);
      *   <li>the registered kind decides whether the amount is added or treated as a current value.
      * </ol>
+     *
+     * @param payload the producer's own record of the moment, read by a criterion's {@code While} and nothing
+     *                else here; null when it has none
      */
     public void dispatch(@Nonnull Subject subject, @Nonnull String kindId, @Nonnull String target,
                          @Nullable String qualifier, long amount, @Nullable ZoneRef zone,
-                         @Nonnull DispatchOptions options) {
+                         @Nonnull DispatchOptions options, @Nullable MomentPayload payload) {
         if (options.tapObservers()) {
             try {
                 tap.observe(subject, kindId, target, qualifier, amount, zone);
@@ -472,7 +483,7 @@ public final class AchievementEngine {
                 continue;
             }
             // The criterion's own condition, last so a criterion that cannot move asks nothing.
-            if (!ObjectiveWhile.holds(subject, criterion)) {
+            if (!ObjectiveWhile.holds(subject, criterion, payload)) {
                 continue;
             }
             int before = state.current();

@@ -152,6 +152,10 @@ factor.station_stat = Station bonus
 factor.station_share = Station talents
 factor.in_combat = In a fight
 factor.target_owned = One of your own animals
+# The killing hit's damage type (Factors/Moment_Damage_Type.json): the bare name, and the line around a type's own word
+# (ziggfreedcommon.act.type.*). A step reads it as "while the killing blow deals fire damage".
+factor.moment_damage_type = the killing blow deals the right kind of damage
+factor.moment_damage_type.of = the killing blow deals {0} damage
 factor.stat_percent = Stat percent
 factor.stat_percent.of = {0} percent
 factor.currency_spendable = Currency

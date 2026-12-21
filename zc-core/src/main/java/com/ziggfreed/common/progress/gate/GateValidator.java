@@ -231,6 +231,23 @@ public final class GateValidator {
         return clauses;
     }
 
+    /** Every factor condition {@code requires} writes, in any of its groups, blank ones left out. */
+    @Nonnull
+    public static List<FactorCondition> factorsOf(@Nonnull GateSpec requires) {
+        List<FactorCondition> out = new ArrayList<>();
+        for (GateClause clause : clausesOf(requires)) {
+            if (clause == null) {
+                continue;
+            }
+            for (FactorCondition condition : clause.factorsOrEmpty()) {
+                if (condition != null && !condition.isBlank()) {
+                    out.add(condition);
+                }
+            }
+        }
+        return out;
+    }
+
     /** A registered kind's parameters against the names it declares reading ({@link GateKind#params()}). */
     private static void checkParams(@Nonnull String kindId, @Nullable GateKind kind,
             @Nullable Map<String, String> authored, @Nonnull String domain, @Nonnull String sourceId,

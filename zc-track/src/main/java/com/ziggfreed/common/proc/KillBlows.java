@@ -25,6 +25,7 @@ import com.hypixel.hytale.server.core.modules.entitystats.EntityStatMap;
 import com.hypixel.hytale.server.core.modules.entitystats.EntityStatValue;
 import com.hypixel.hytale.server.core.modules.entitystats.asset.DefaultEntityStatTypes;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.ziggfreed.common.stats.condition.HitReads;
 
 /**
  * A Kill moment's overkill: how much more the killing blow dealt than the health it took. The engine keeps the
@@ -60,18 +61,10 @@ final class KillBlows {
         }
     }
 
-    /** The blow that slew {@code slain} (the engine's {@code DeathComponent.getDeathInfo}), or null when not known. */
+    /** The blow that slew {@code slain} ({@link HitReads#killingHit}, the one read of it), or null when not known. */
     @Nullable
     static Damage blow(@Nonnull ComponentAccessor<EntityStore> accessor, @Nullable Ref<EntityStore> slain) {
-        if (slain == null || !slain.isValid()) {
-            return null;
-        }
-        try {
-            DeathComponent death = accessor.getComponent(slain, DeathComponent.getComponentType());
-            return death == null ? null : death.getDeathInfo();
-        } catch (Throwable t) {
-            return null;
-        }
+        return HitReads.killingHit(accessor, slain);
     }
 
     /** A blow of {@code amount} on one at {@code healthBefore}: what it dealt past their health, never below 0. Pure. */

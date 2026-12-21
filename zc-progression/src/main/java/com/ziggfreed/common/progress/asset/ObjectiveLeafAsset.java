@@ -156,11 +156,16 @@ public class ObjectiveLeafAsset {
                         + "content. A content file's own Requires is asked only when the content is taken: this one "
                         + "is asked at every moment. Quest steps, board contract steps, achievement criteria and a "
                         + "native objective's ZigMoment task read it, at each moment, at a hand-in and when a "
-                        + "standing value is read; a statistic's From entry and an Almanac line count every match and "
-                        + "never read it. Nothing is added to the line "
-                        + "a player reads, so say the condition in the step's own TextKey line (kill thirty foes "
-                        + "with your guild banner raised). Write Min on every factor condition. Unauthored, or "
-                        + "empty, the step counts whenever it matches.").add();
+                        + "standing value is read. At a moment the condition may ask about the moment itself, the "
+                        + "way a bonus row's Requires does: on a kill, a ziggfreedcommon:moment_damage_type factor "
+                        + "with Param Fire and Min 1 counts only what a hit of fire killed. A statistic's From "
+                        + "entry and an Almanac line count every match and never read it. The line a player reads "
+                        + "gains the condition by itself, after the step's own words: each factor a Factors file "
+                        + "names is added as while and that name (Defeat 30 foes while the killing blow deals fire "
+                        + "damage), so never repeat it in the step's TextKey line. A permission, a quest, a Custom "
+                        + "condition, a Not and a factor no file names add nothing: say those in the TextKey line. "
+                        + "Write Min on every factor condition. Unauthored, or empty, the step counts whenever it "
+                        + "matches.").add();
     }
 
     public ObjectiveLeafAsset() {

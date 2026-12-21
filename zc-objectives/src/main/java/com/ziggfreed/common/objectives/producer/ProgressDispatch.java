@@ -114,7 +114,8 @@ public final class ProgressDispatch {
     /**
      * The producer's form of {@link #fire(Store, Ref, String, String, String, long)}: the same
      * moment, plus the command buffer the producing system was handed and the producer's own
-     * {@link MomentPayload}, both carried to every listener on the {@link Moment}.
+     * {@link MomentPayload}, both carried to every listener on the {@link Moment}. The engines are
+     * handed the payload too, for a step whose own {@code While} asks about the moment.
      *
      * <p>{@code ref} is the PLAYER credited. A producer that redirected the moment - a kill by a
      * turret credited to its owner through the attribution seam - passes the owner here, so every
@@ -165,7 +166,8 @@ public final class ProgressDispatch {
      * find nothing there. So this route deliberately never enters the fan-out, whatever the options
      * say. Pass {@link DispatchOptions#OBJECTIVES_ONLY} for the ordinary alias, or
      * {@link DispatchOptions#TARGETED_ONLY} when a match-all objective already counted the primary
-     * fire and only content that NAMES this id may advance.
+     * fire and only content that NAMES this id may advance. It carries no payload, so a step's
+     * {@code While} reads the player alone here.
      */
     public static void fire(@Nonnull Store<EntityStore> store, @Nonnull Ref<EntityStore> ref,
             @Nonnull String kindId, @Nonnull String target, @Nullable String qualifier, long amount,
@@ -179,7 +181,7 @@ public final class ProgressDispatch {
             }
             dispatch(ProgressionRuntime.quests(), ProgressionRuntime.achievements(),
                     questSubject, achievementSubject, kindId, target, qualifier, amount,
-                    ZoneLocator.currentZone(store, ref), options);
+                    ZoneLocator.currentZone(store, ref), options, null);
         } catch (Throwable t) {
             SafeLog.warn("[progression] dispatching '" + kindId + "' failed", t);
         }
@@ -209,7 +211,7 @@ public final class ProgressDispatch {
             FirstClaims.withSharedCredit(shared == null ? null : shared.creditKey(), () ->
                     dispatch(quests, achievements, moment.questSubject(), moment.achievementSubject(),
                             moment.kindId(), moment.target(), moment.qualifier(), moment.amount(),
-                            moment.zone(), DispatchOptions.FULL));
+                            moment.zone(), DispatchOptions.FULL, moment.payload()));
         } finally {
             streamed[0]--;
         }
@@ -225,11 +227,12 @@ public final class ProgressDispatch {
             @Nonnull String kindId, @Nonnull String target, @Nullable String qualifier, long amount,
             @Nullable ZoneRef zone) {
         dispatch(quests, achievements, questSubject, achievementSubject, kindId, target, qualifier,
-                amount, zone, DispatchOptions.FULL);
+                amount, zone, DispatchOptions.FULL, null);
     }
 
     /**
-     * The engine-facing half with the options spelled out.
+     * The engine-facing half with the options and the moment's payload spelled out. Both halves are
+     * handed the same payload, which only a step's own {@code While} reads.
      *
      * <p>Each half is wrapped in the runtime's registered call scope, which is what makes a moment
      * produced here reach a consumer's listeners with everything they read - the same context its
@@ -248,12 +251,12 @@ public final class ProgressDispatch {
     static void dispatch(@Nullable QuestEngine quests, @Nullable AchievementEngine achievements,
             @Nullable Subject questSubject, @Nullable Subject achievementSubject,
             @Nonnull String kindId, @Nonnull String target, @Nullable String qualifier, long amount,
-            @Nullable ZoneRef zone, @Nonnull DispatchOptions options) {
+            @Nullable ZoneRef zone, @Nonnull DispatchOptions options, @Nullable MomentPayload payload) {
         boolean tapSpent = false;
         if (quests != null && questSubject != null
                 && ProgressionRuntime.systemEnabled(ProgressionSystem.QUEST, questSubject)) {
             ProgressionRuntime.questScope().run(questSubject, subject ->
-                    quests.dispatch(subject, kindId, target, qualifier, amount, zone, options));
+                    quests.dispatch(subject, kindId, target, qualifier, amount, zone, options, payload));
             tapSpent = options.tapObservers();
         }
         if (achievements != null && achievementSubject != null
@@ -262,7 +265,7 @@ public final class ProgressDispatch {
             DispatchOptions second = tapSpent
                     ? new DispatchOptions(false, options.targetedOnly()) : options;
             ProgressionRuntime.achievementScope().run(achievementSubject, subject ->
-                    achievements.dispatch(subject, kindId, target, qualifier, amount, zone, second));
+                    achievements.dispatch(subject, kindId, target, qualifier, amount, zone, second, payload));
         }
     }
 

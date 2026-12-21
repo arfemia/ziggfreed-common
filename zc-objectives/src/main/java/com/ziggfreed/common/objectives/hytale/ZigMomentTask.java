@@ -145,7 +145,8 @@ public final class ZigMomentTask extends CountObjectiveTask {
      * Count {@code moment}, credited to {@code player}, toward this step of {@code objective} when it is this step's
      * moment: the objective's own world (a vanilla task counts there alone), a player taking part, the step's kind,
      * target, qualifier and zone, and its own {@code While} holding for the moment's player
-     * ({@link ObjectiveWhile#holds}, asked only of a step that writes one). World thread.
+     * ({@link ObjectiveWhile#holds}, asked only of a step that writes one, with the moment's own payload). World
+     * thread.
      */
     void credit(@Nonnull Moment moment, @Nonnull Objective objective, @Nonnull UUID player, @Nonnull UUID world) {
         if (isComplete() || !world.equals(objective.getWorldUUID())
@@ -155,7 +156,7 @@ public final class ZigMomentTask extends CountObjectiveTask {
         ObjectiveDef step = getAsset().def();
         if (step == null || !step.kind().equalsIgnoreCase(moment.kindId())
                 || !step.matches(moment.target(), moment.qualifier()) || !step.matchesZone(moment.zone())
-                || !ObjectiveWhile.holds(moment.questSubject(), step)) {
+                || !ObjectiveWhile.holds(moment.questSubject(), step, moment.payload())) {
             return;
         }
         int next = counted(ProgressionRuntime.objectiveKinds().kind(step.kind()), step, count, moment.amount());
