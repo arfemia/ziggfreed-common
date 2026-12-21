@@ -106,7 +106,7 @@ class ShopPlanTest {
             String skill = SKILLS.get(g);
             ShopPlan.Group group = locked.groups().get(g);
             assertEquals(List.of("build_slot_iv_" + lower(skill), "cheaper_respec_" + lower(skill)), ids(group),
-                    "the skill's fourth build, then its cheaper respec, in the shop's own order");
+                    "the skill's prestige build, then its cheaper respec, in the shop's own order");
             assertHead(group, "ziggfreedcommon.progress.lock.factor", skill + " prestige");
             assertNull(group.meta(), "a presence check counts nothing");
         }
@@ -383,7 +383,7 @@ class ShopPlanTest {
 
     // ==================== fixtures ====================
 
-    /** The Prestige Rewards shop's shape: two looks, then each skill's fourth build, then each skill's cheaper respec. */
+    /** The Prestige Rewards shop's shape: two looks, then each skill's prestige build, then each cheaper respec. */
     @Nonnull
     private static List<ShopPlan.Run> prestigeRuns() {
         List<String> builds = new ArrayList<>();

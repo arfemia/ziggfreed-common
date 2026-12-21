@@ -32,7 +32,6 @@ import com.hypixel.hytale.codec.util.RawJsonReader;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.Message;
-import com.hypixel.hytale.server.core.asset.common.CommonAssetRegistry;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.NPCPlugin;
 import com.ziggfreed.common.achievement.Achievement;
@@ -59,6 +58,7 @@ import com.ziggfreed.common.almanac.asset.AlmanacStatAsset;
 import com.ziggfreed.common.counter.CounterMap;
 import com.ziggfreed.common.icon.IconSpec;
 import com.ziggfreed.common.icon.Portraits;
+import com.ziggfreed.common.icon.Textures;
 import com.ziggfreed.common.inventory.ItemIds;
 import com.ziggfreed.common.occurrence.Occurrence;
 import com.ziggfreed.common.occurrence.Recurrence;
@@ -1791,13 +1791,7 @@ public final class AlmanacView {
      * False in a JVM with no asset registry.
      */
     static boolean textureShips(@Nonnull String path) {
-        try {
-            String unix = path.replace('\\', '/');
-            return CommonAssetRegistry.hasCommonAsset(unix) || (unix.endsWith(".png")
-                    && CommonAssetRegistry.hasCommonAsset(unix.substring(0, unix.length() - 4) + "@2x.png"));
-        } catch (Throwable t) {
-            return false;
-        }
+        return Textures.ships(path);
     }
 
     private static boolean ships(@Nonnull String texture, @Nonnull Predicate<String> textureShips) {

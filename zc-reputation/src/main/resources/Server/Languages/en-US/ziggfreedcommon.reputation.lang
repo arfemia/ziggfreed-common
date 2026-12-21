@@ -71,7 +71,10 @@ earn.gear.less = Your gear lowers what you earn here by {0, number}%.
 road.start = Where everyone starts
 road.from = From {0, number} standing
 road.to_go = {0, number} to go
-# What a rank opens, after the line above: {0} what it is. A rank not yet held opens; one held is unlocked.
+# A rank's line when it opens something: {0} where it stands (one of the three above, or the bar's line on the rank
+# held), {1} what it opens (below). Neither part ends in a stop of its own.
+road.meta = {0}. {1}
+# What a rank opens, after the line above: {0} what it is, listed. A rank not yet held opens; one held is unlocked.
 road.opens = Opens: {0}
 road.unlocked = Unlocked: {0}
 # What the row past the top rank pays: {0} the rewards, listed.

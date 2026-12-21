@@ -64,18 +64,23 @@ respec.nothing = You have nothing to clear on {0}.
 respec.kind.done = {0} is done: {1, number} {1, plural, one {pick is} other {picks are}} cleared, and what they cost is given back.
 respec.kind.nothing = You have nothing {0} would clear.
 
-# A Track reward as it reads in a reward list: {0} the amount, {1} the track's name.
+# A Track reward as it reads in a reward list: {0} the amount, {1} the track's name. A reward priced in minutes of
+# play reads what it pays: {0} the minutes, {1} the track's name, and in reward.minutes.level {2} the level it is
+# priced at, for a reward that names one.
 reward.gain = +{0, number} {1}
 reward.loss = {0, number} {1}
-reward.minutes = {0, number} minutes of {1}
+reward.minutes = {1} XP worth {0, number} {0, plural, one {minute} other {minutes}} of play at your level
+reward.minutes.level = {1} XP worth {0, number} {0, plural, one {minute} other {minutes}} of play at level {2, number}
 # A lamp (minutes of play a player puts into tracks of their choice). lamp.item.* is the item's tooltip line: {0} the
-# minutes each pick pays, {1} how many picks. lamp.reward is how it reads in a reward list. lamp.pays is what one pick
-# pays beside it on the picker, lamp.paid the chat line after: {0} the amount, {1} the track.
+# minutes each pick pays, {1} how many picks. lamp.reward is how it reads in a reward list, as reward.minutes reads
+# (lamp.reward.one for a lamp of a single pick). lamp.pays is what one pick pays beside it on the picker,
+# lamp.paid the chat line after: {0} the amount, {1} the track.
 lamp.item.name = Practice Lamp
 lamp.item.description = Use it to choose where minutes of play go.
 lamp.item.one = Use it to choose where {0, number} minutes of play go. They pay at your own level there.
 lamp.item.many = Use it to choose {1, number} different places for {0, number} minutes of play each. Each pays at your own level there.
-lamp.reward = A Practice Lamp: {0, number} minutes of play for {1, number} {1, plural, one {pick} other {picks}}
+lamp.reward = A Practice Lamp: XP worth {0, number} {0, plural, one {minute} other {minutes}} of play at your level, in each of {1, number} places you choose
+lamp.reward.one = A Practice Lamp: XP worth {0, number} {0, plural, one {minute} other {minutes}} of play at your level, wherever you choose
 lamp.title = Practice Lamp
 lamp.line.one = Choose where {0, number} minutes of play go. They pay at your level there.
 lamp.line.many = Choose {1, number} different places for {0, number} minutes of play each. Each pays at your level there.
@@ -286,8 +291,12 @@ command.respec.needed = Name a track with --track=<id>, or a respec with --kind=
 command.undo.needed = {0} cannot undo {1} yet: a later pick still needs it. Undo that one first.
 # In command.undo.needed.batch {0} is the player, {1} how many picks the batch made in one go holds, {2} the track.
 command.undo.needed.batch = {0} cannot undo the {1, number} {1, plural, one {pick} other {picks}} made in one go on {2} yet: a later pick still needs {1, plural, one {it} other {them}}. Undo that one first.
+# In command.undo.cannot_pay {0} is the player: undoing a respec takes back what it gave. What they still lack follows
+# as its own sentence (need.line.named), so the line ends at its stop.
+command.undo.cannot_pay = {0} cannot undo that respec yet: it takes back what the respec gave.
 # The saved builds. {0} is the track, {1} the player, {2} the build's number, {3} how many picks; in build.no_slot {1}
 # is how many builds the track keeps. In the build list's lines {0} is the build's number and {1} how many picks.
+# After build.cannot_pay, what the player still lacks for the swap follows as its own sentence (need.line.named).
 command.build.slot.needed = Name a saved build with --slot=<n>.
 command.build.saved = Saved {1}'s picks on {0} as build {2, number}: {3, number} {3, plural, one {pick} other {picks}}.
 command.build.swapped = {1} swapped to build {2, number} on {0}: {3, number} {3, plural, one {pick} other {picks}} back.
@@ -329,11 +338,11 @@ command.stance.list.held = {0}: {1}
 command.stance.list.empty = {0}: empty
 command.stance.list.closed = {0}: closed
 # In the hold and release lines {0} is the stance, {1} the player, {2} what was held or released, and {3} the slot it
-# went into, or why it was refused.
+# went into. Why a hold or a release was refused follows the refused line as its own sentence.
 command.stance.hold.done = {1} now holds {2} in {0}, {3}.
-command.stance.hold.refused = {1} cannot hold {2} in {0}. {3}
+command.stance.hold.refused = {1} cannot hold {2} in {0}.
 command.stance.release.done = {1} released {2} from {0}.
-command.stance.release.refused = {1} cannot release {2} from {0}. {3}
+command.stance.release.refused = {1} cannot release {2} from {0}.
 # The World Rules screen on the owner menu (OwnerForms/Track_World_Rules.json), which edits track-world-rules.json one
 # rule at a time.
 form.rules.title = World Rules
@@ -635,7 +644,7 @@ form.builds.heading.builds = Builds
 form.builds.max = Builds for everyone
 form.builds.max.hint = How many builds every player may save on the track and swap between. 0 keeps none but those a key opens.
 form.builds.slots = Further builds
-form.builds.slots.hint = Each further build is its number, an equals sign and the pick that opens it, split by commas: III=Your_Build_Key. The word Track in curly brackets inside a pick stands for the track's own id. A number at or under the one above changes nothing. A build's own condition stays in the file.
+form.builds.slots.hint = Each further build is a name, an equals sign and the pick that opens it, split by commas: Shelf=Your_Build_Key. They count on from Builds for everyone in this order, so with 1 there the first is build 2 and the next build 3. The word Track in curly brackets inside a pick stands for the track's own id. A player's saved build stays under its number, so on a live server a new order moves which pick opens it, and nothing saved is lost. A build's own condition, and the line a player reads on it while it is locked, stay in the file.
 form.builds.heading.swap = Swap price
 form.builds.swap.essence = Life Essence per swap
 form.builds.swap.essence.hint = What a swap to a saved build costs in Life Essence. 0 is free.

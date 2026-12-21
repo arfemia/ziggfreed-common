@@ -32,6 +32,9 @@ public final class MarkText {
     /** How a Mark reward reads on a chip: {0} the mark's name, {1} its sign. */
     static final String CHIP_KEY = PREFIX + "chip";
 
+    /** How a Mark reward with no sign of its own reads on a chip: {0} the mark's name. */
+    static final String CHIP_PLAIN_KEY = PREFIX + "chip.plain";
+
     /** The feedback moment fired for a NEW mark; the shipped default toasts its name and says where to choose it. */
     public static final String UNLOCKED_MOMENT = "Mark_Unlocked";
 
@@ -107,12 +110,16 @@ public final class MarkText {
         return Msg.key(NAME_KEY, name, sign);
     }
 
-    /** How a Mark reward reads on a reward chip: its name and its sign. */
+    /**
+     * How a Mark reward reads on a reward chip, every surface that lists one: its name and the sign it shows after the
+     * player's name, or its name alone for a mark with no sign.
+     */
     @Nonnull
     public static Message chip(@Nonnull String markId) {
         MarkAsset mark = MarkConfig.getInstance().resolve(markId);
         Message sign = sign(mark);
-        return Msg.key(CHIP_KEY, nameOf(markId, mark), sign == null ? Msg.raw("") : sign);
+        Message name = nameOf(markId, mark);
+        return sign == null ? Msg.key(CHIP_PLAIN_KEY, name) : Msg.key(CHIP_KEY, name, sign);
     }
 
     /** Tell {@code who} the mark is theirs now. Guarded whole: a notice must never undo the unlock. */

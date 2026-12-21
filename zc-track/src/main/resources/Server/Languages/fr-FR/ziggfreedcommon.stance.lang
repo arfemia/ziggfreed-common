@@ -34,7 +34,6 @@ section.faces = À tenir
 # A kind's section: {0} the kind, {1} how many are held, {2} the most that may be.
 section.kind = {0} : {1, number} tenu(s)
 section.kind.capped = {0} : {1, number} sur {2, number} tenu(s)
-slot.meta.empty = Vide
 slot.meta.closed = Fermé
 state.held = Tenue
 state.open = Ouvert

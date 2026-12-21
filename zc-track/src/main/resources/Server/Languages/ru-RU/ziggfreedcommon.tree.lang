@@ -226,8 +226,6 @@ panel.now = Сейчас
 panel.next = Следующий ранг
 panel.top = На высшем ранге
 panel.nothing = Пока ничего
-panel.numbers = Показать числа
-panel.words = Скрыть числа
 action.choose = Выбрать
 
 # The Choose screen: one choice of the tree, face beside face.

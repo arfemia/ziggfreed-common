@@ -202,6 +202,13 @@ claims.open = Open the tree
 # The tools over the board: the saved builds, Compare, the plan, and the picks a prestige put aside.
 tree.build = Build {0, number}
 tree.build.in_use = Build {0, number}: in use
+# The next saved build not open yet, a tile after the open ones; a press says how it opens.
+tree.build.locked = Build {0, number}: locked
+toast.build.locked = Build {0, number} is not open to you yet.
+toast.build.locked.key = Build {0, number} opens once you learn {1}.
+# {1} what opens it and {2} who or what it is got from (a trainer, a shop, a quest's giver, or a list of them).
+toast.build.locked.key.at = Build {0, number} opens once you get {1} from {2}.
+toast.build.locked.kept = {0} It still holds the {1, number} {1, plural, one {pick} other {picks}} you saved there.
 tree.compare = Compare
 tree.plan = Plan
 tree.plan.count = Your plan: {0, number} {0, plural, one {point} other {points}}
@@ -227,8 +234,6 @@ panel.now = Now
 panel.next = Next rank
 panel.top = At its top rank
 panel.nothing = Nothing yet
-panel.numbers = Show numbers
-panel.words = Hide numbers
 action.choose = Choose
 
 # The Choose screen: one choice of the tree, face beside face.

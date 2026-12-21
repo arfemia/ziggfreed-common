@@ -14,6 +14,7 @@ import javax.annotation.Nullable;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.protocol.InteractionType;
+import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.event.events.player.PlayerDisconnectEvent;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
@@ -107,8 +108,17 @@ public final class Fusions {
         CANNOT_PAY
     }
 
-    /** What a write or a cast did: its status, the slot and the fusion it was about. */
-    public record Result(@Nonnull Status status, @Nullable String slot, @Nullable Fusion fusion) {
+    /**
+     * What a write or a cast did: its status, the slot and the fusion it was about, and for a cast it could not pay
+     * for, the line saying what the player still lacks ({@code ResourceCosts.needLine}), else null.
+     */
+    public record Result(@Nonnull Status status, @Nullable String slot, @Nullable Fusion fusion,
+            @Nullable Message need) {
+
+        /** A result with no shortfall line. */
+        public Result(@Nonnull Status status, @Nullable String slot, @Nullable Fusion fusion) {
+            this(status, slot, fusion, null);
+        }
 
         @Nonnull
         static Result of(@Nonnull Status status) {
@@ -686,8 +696,9 @@ public final class Fusions {
         FusionMath.Composed composed = fusion.composed();
         if (composed.costs()) {
             ResourceCost cost = ResourceCost.of(composed.costStat(), composed.costAmount(), null);
-            if (!ResourceCosts.check(store, ref, cost).ok()) {
-                return new Result(Status.CANNOT_PAY, null, fusion);
+            ResourceCosts.Check check = ResourceCosts.check(store, ref, cost);
+            if (!check.ok()) {
+                return new Result(Status.CANNOT_PAY, null, fusion, ResourceCosts.needLine(cost, check));
             }
             ResourceCosts.drain(store, ref, cost);
         }

@@ -56,6 +56,15 @@ public final class HubPlan implements PaintJob {
     /** How far ahead of the arrival (north, the way an arriving player looks) the spot by it stands. */
     static final int BY_ARRIVAL_AHEAD = 3;
 
+    /**
+     * How far past a surroundings prefab's own blocks the vanilla prefabs its spawners place may reach (a far marble
+     * mesa, a hanging calcite rock), so each is painted whole.
+     */
+    static final int SURROUNDINGS_SPREAD = 64;
+
+    /** How far out, each way and in height, the open ground around the hub runs: past any prefab's reach. */
+    private static final int OPEN_GROUND_LIMIT = 4096;
+
     /** What has been warned about once already. */
     private static final Set<String> WARNED = ConcurrentHashMap.newKeySet();
 
@@ -96,15 +105,26 @@ public final class HubPlan implements PaintJob {
     @Nonnull private final List<Floor> floors;
     @Nonnull private final Map<String, List<Spot>> spots;
     @Nonnull private final List<MapSpot> markers;
+    private final int surroundings;
+    @Nonnull private final Box reach;
     @Nonnull private final Map<Path, IPrefabBuffer> children = new ConcurrentHashMap<>();
 
     private HubPlan(@Nonnull HubLayout.Result layout, @Nonnull List<DistrictPiece> pieces, @Nonnull List<Floor> floors,
-            @Nonnull Map<String, List<Spot>> spots, @Nonnull List<MapSpot> markers) {
+            @Nonnull Map<String, List<Spot>> spots, @Nonnull List<MapSpot> markers, int surroundings) {
         this.layout = layout;
         this.pieces = List.copyOf(pieces);
         this.floors = List.copyOf(floors);
         this.spots = Map.copyOf(spots);
         this.markers = List.copyOf(markers);
+        this.surroundings = surroundings;
+        Box all = HubLots.reach();
+        for (Floor floor : floors) {
+            all = all.union(floor.box());
+        }
+        for (DistrictPiece piece : pieces) {
+            all = all.union(piece.box());
+        }
+        this.reach = all;
     }
 
     /** A plan with nothing on it but the landing, for a copy whose districts could not be read. */
@@ -112,17 +132,20 @@ public final class HubPlan implements PaintJob {
     static HubPlan bare() {
         List<Floor> floors = new ArrayList<>();
         landing(floors);
-        return new HubPlan(new HubLayout.Result(List.of(), List.of()), List.of(), floors, Map.of(), List.of());
+        return new HubPlan(new HubLayout.Result(List.of(), List.of()), List.of(), floors, Map.of(), List.of(), 0);
     }
 
     /**
      * Lay a copy out from the districts in force now: the live ones ({@code Enabled}, their season running) on the
-     * lots {@link HubLayout} gives them, each prefab loaded. Off the world thread: it reads prefab files.
+     * lots {@link HubLayout} gives them, each prefab loaded, with the prefabs its template stands around the hub
+     * ({@code surroundings}, {@link #surround}). Off the world thread: it reads prefab files.
      */
     @Nonnull
-    static HubPlan build(@Nonnull HubDistrictConfig config, @Nonnull PrefabPoolIndex pools) {
+    static HubPlan build(@Nonnull HubDistrictConfig config, @Nonnull PrefabPoolIndex pools,
+            @Nonnull List<String> surroundings) {
         HubLayout.Result layout = HubLayout.assign(HubLots.all(), config.claims(true));
         List<DistrictPiece> pieces = new ArrayList<>();
+        int around = surround(surroundings, pools, pieces);
         List<Floor> floors = new ArrayList<>();
         Map<String, List<Spot>> spots = new LinkedHashMap<>();
         List<MapSpot> markers = new ArrayList<>();
@@ -153,7 +176,7 @@ public final class HubPlan implements PaintJob {
         if (!centreFloored) {
             landing(floors);
         }
-        return new HubPlan(layout, pieces, floors, spots, markers);
+        return new HubPlan(layout, pieces, floors, spots, markers, around);
     }
 
     // ==================== the reads ====================
@@ -195,6 +218,12 @@ public final class HubPlan implements PaintJob {
         return markers;
     }
 
+    /** Every cell the copy paints: its lots and streets, and the surroundings around them. */
+    @Nonnull
+    Box reach() {
+        return reach;
+    }
+
     /**
      * The spot by the arrival, the same in every copy: {@link #BY_ARRIVAL_AHEAD} blocks ahead of where players land (the
      * Concourse lot's centre), facing them, on ground every copy lays (a district's floor there, else the landing). A
@@ -226,9 +255,9 @@ public final class HubPlan implements PaintJob {
                 placeholders++;
             }
         }
-        return String.format(Locale.ROOT, "%d of %d lots built on (%d by a placeholder), %d prefab pieces, %d "
-                        + "district(s) left off the map%s", layout.placed().size(), HubLots.all().size(), placeholders,
-                pieces.size(), layout.problems().size(),
+        return String.format(Locale.ROOT, "%d of %d lots built on (%d by a placeholder), %d prefab pieces (%d of "
+                        + "them the surroundings), %d district(s) left off the map%s", layout.placed().size(),
+                HubLots.all().size(), placeholders, pieces.size(), surroundings, layout.problems().size(),
                 layout.problems().isEmpty() ? "" : " (the hub audit names each and why)");
     }
 
@@ -258,6 +287,70 @@ public final class HubPlan implements PaintJob {
     }
 
     // ==================== building ====================
+
+    /**
+     * The prefabs {@code keys} name, each standing with its anchor on the hub's centre at the floor row, cut into one
+     * piece per stretch of {@link #openGround} it reaches (its own blocks, grown by {@link #SURROUNDINGS_SPREAD} for the
+     * vanilla prefabs its spawners place), so the land around the hub never writes on a lot, a street or a cellar, and
+     * a district lands on its lot with no edit for it. Added to {@code pieces}; returns how many.
+     */
+    private static int surround(@Nonnull List<String> keys, @Nonnull PrefabPoolIndex pools,
+            @Nonnull List<DistrictPiece> pieces) {
+        Cell centre = new Cell(0, HubLots.FLOOR_Y, 0);
+        List<Box> open = openGround();
+        int made = 0;
+        for (String key : keys) {
+            List<Path> paths = pools.paths(key);
+            List<String> names = pools.keys(key);
+            if (paths.isEmpty()) {
+                warnOnce("surroundings:" + key, LOG + "the hub's template stands the prefab " + key + " around the "
+                        + "hub, which no loaded pack ships under Server/Prefabs/; the hub opens without it");
+                continue;
+            }
+            for (int i = 0; i < paths.size(); i++) {
+                IPrefabBuffer prefab = PrefabBufferUtil.getCached(paths.get(i));
+                PrefabRotation none = PrefabRotation.ROTATION_0;
+                Box own = new Box(new Cell(prefab.getMinX(none), prefab.getMinY(), prefab.getMinZ(none)),
+                        new Cell(prefab.getMaxX(none), prefab.getMaxY(), prefab.getMaxZ(none)))
+                        .shifted(centre).grown(SURROUNDINGS_SPREAD);
+                String name = i < names.size() ? names.get(i) : key;
+                for (Box region : open) {
+                    Box part = own.intersection(region);
+                    if (part != null) {
+                        pieces.add(new DistrictPiece("surroundings " + name, centre, none, part, prefab, List.of(),
+                                -1, false));
+                        made++;
+                    }
+                }
+            }
+        }
+        return made;
+    }
+
+    /**
+     * Everywhere outside the hub's own ground ({@link HubLots#reach}: every lot and street, a district's cellar to its
+     * sky), in six boxes: west, east, north and south of it at every height, and under and over it. Where the
+     * surroundings may paint.
+     */
+    @Nonnull
+    static List<Box> openGround() {
+        Box hub = HubLots.reach();
+        int lo = -OPEN_GROUND_LIMIT;
+        int hi = OPEN_GROUND_LIMIT;
+        int x0 = hub.min().x();
+        int x1 = hub.max().x();
+        int y0 = hub.min().y();
+        int y1 = hub.max().y();
+        int z0 = hub.min().z();
+        int z1 = hub.max().z();
+        return List.of(
+                new Box(new Cell(lo, lo, lo), new Cell(x0 - 1, hi, hi)),
+                new Box(new Cell(x1 + 1, lo, lo), new Cell(hi, hi, hi)),
+                new Box(new Cell(x0, lo, lo), new Cell(x1, hi, z0 - 1)),
+                new Box(new Cell(x0, lo, z1 + 1), new Cell(x1, hi, hi)),
+                new Box(new Cell(x0, lo, z0), new Cell(x1, y0 - 1, z1)),
+                new Box(new Cell(x0, y1 + 1, z0), new Cell(x1, hi, z1)));
+    }
 
     /** The district's prefabs on {@code lot}, loaded; null when it names none, or none a loaded pack ships. */
     @Nullable

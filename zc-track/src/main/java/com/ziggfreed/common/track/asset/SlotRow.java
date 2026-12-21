@@ -34,11 +34,14 @@ import com.ziggfreed.common.track.TrackKey;
  * ]
  * }</pre>
  *
- * <p>A row is known by its {@code Id} in a player's record, so give each row an id that names a lasting fact (a
- * numeral, never a price or a level) and never rename it on a live server. A row with no id is no row. A carrier
- * whose places are numbered (saved builds) reads the place a row opens off its id ({@link #number}: {@code III} or
- * {@code 3} is the third), and a carrier on a track lets a row's {@code Pick} write {@value #TRACK_TOKEN} for that
- * track's own id ({@link #pick(String)}), so one row on a parent track file serves every track under it.
+ * <p>A row is known by its {@code Id} in a player's record and in an owner's file, so give each row an id that names a
+ * lasting fact (a numeral, or what opens it; never a price or a level) and never rename it on a live server. A row with
+ * no id is no row. A carrier whose places are numbered (saved builds) numbers them by the rows' order, each row the
+ * next place past those every player has, and a carrier on a track lets a row's {@code Pick} write
+ * {@value #TRACK_TOKEN} for that track's own id ({@link #pick(String)}), so one row on a parent track file serves every
+ * track under it. A row's {@code HintKey} is the line a player reads on its place while it is closed (where its key is
+ * sold, what opens it): a track page shows it on a saved build not open yet, for a row with a key only while a shop
+ * sells it.
  */
 public final class SlotRow {
 
@@ -48,14 +51,17 @@ public final class SlotRow {
     @Nullable protected String id;
     @Nullable protected GateSpec requires;
     @Nullable protected String pick;
+    @Nullable protected String hintKey;
 
     public static final BuilderCodec<SlotRow> CODEC = BuilderCodec.builder(SlotRow.class, SlotRow::new)
             .appendInherited(new KeyedCodec<>("Id", Codec.STRING, false),
                     (o, v) -> o.id = v, o -> o.id, (o, p) -> o.id = p.id)
-            .documentation("What this slot is known by in a player's record (letters, digits and underscores), "
-                    + "such as I, II or III. It names a lasting fact, never a price or a level: renaming it on a "
-                    + "live server empties every player's slot of that name. A row with no Id is no slot. On a track's "
-                    + "Loadouts.Slots it is also the saved build's number, as a numeral (III) or in digits (3).").add()
+            .documentation("What this slot is known by in a player's record and in an owner's file (letters, "
+                    + "digits and underscores), such as I, II or III. It names a lasting fact, never a price or a "
+                    + "level: renaming it on a live server empties every player's slot of that name. A row with no "
+                    + "Id is no slot. On a track's Loadouts.Slots it names what opens the build (Shelf, Prestige) "
+                    + "in an owner's file alone: a player's record keeps a saved build by its number, which comes "
+                    + "from the rows' order, not from the Id.").add()
             .appendInherited(new KeyedCodec<>("Requires", GateSpec.CODEC, false),
                     (o, v) -> o.requires = v, o -> o.requires, (o, p) -> o.requires = p.requires)
             .documentation("What a player must meet for this slot to be open, in the Requires shape quests use, "
@@ -71,6 +77,15 @@ public final class SlotRow {
                     + "Requires nor Pick is open from the start. On a track's Loadouts.Slots, {Track} stands for the "
                     + "track's own id (Your_Build_Key_{Track}), so one row on a parent track serves every track "
                     + "under it.").add()
+            .appendInherited(new KeyedCodec<>("HintKey", Codec.STRING, false),
+                    (o, v) -> o.hintKey = v, o -> o.hintKey, (o, p) -> o.hintKey = p.hintKey)
+            .documentation("The localization key of a line saying how this slot opens, such as where its key is "
+                    + "sold: a player reads it on the slot while it is closed (a track page's saved build not open "
+                    + "yet, {0} its number and {1} the track's name). For a row with a Pick it is read only while a "
+                    + "shop sells that pick. Unauthored, or with the pick got elsewhere, the line names the key the "
+                    + "row asks for and who it is got from (a trainer, a shop, a quest), else says only that the slot "
+                    + "is not open yet. A saved build nothing on the server can open (its key got nowhere, or shut "
+                    + "for everyone) is not shown at all.").add()
             .build();
 
     /** A list of rows, as a carrier writes it. */
@@ -82,10 +97,18 @@ public final class SlotRow {
     /** Java-side factory (a test); sets the same fields the codec fills. */
     @Nonnull
     public static SlotRow of(@Nullable String id, @Nullable GateSpec requires, @Nullable String pick) {
+        return of(id, requires, pick, null);
+    }
+
+    /** {@link #of(String, GateSpec, String)} with the line a closed slot shows ({@code HintKey}). */
+    @Nonnull
+    public static SlotRow of(@Nullable String id, @Nullable GateSpec requires, @Nullable String pick,
+            @Nullable String hintKey) {
         SlotRow row = new SlotRow();
         row.id = id;
         row.requires = requires;
         row.pick = pick;
+        row.hintKey = hintKey;
         return row;
     }
 
@@ -128,6 +151,12 @@ public final class SlotRow {
         return track.isEmpty() || !key.contains(token) ? key : key.replace(token, track);
     }
 
+    /** The localization key of the line a closed slot shows ({@code HintKey}), trimmed, or null for none. */
+    @Nullable
+    public String hintKey() {
+        return hintKey == null || hintKey.isBlank() ? null : hintKey.trim();
+    }
+
     /** Is this row open from the start: no {@code Requires} and no {@code Pick}? */
     public boolean openFromStart() {
         return requires == null && pick() == null;
@@ -149,31 +178,6 @@ public final class SlotRow {
             return false;
         }
         return requires == null || passes.test(requires);
-    }
-
-    /**
-     * The numbered place this row opens, read off its id: digits ({@code 3}) or a Roman numeral ({@code III}, any
-     * case, written the usual way: {@code IV}, never {@code IIII}); 0 for an id that reads as neither. Pure.
-     */
-    public int number() {
-        return numberOf(id());
-    }
-
-    /** {@link #number()} of an id as written; 0 for none or one that reads as no number. Pure. */
-    public static int numberOf(@Nullable String id) {
-        if (id == null || id.isBlank()) {
-            return 0;
-        }
-        String text = id.trim().toUpperCase(Locale.ROOT);
-        if (text.chars().allMatch(Character::isDigit)) {
-            try {
-                int value = Integer.parseInt(text);
-                return Math.max(0, value);
-            } catch (NumberFormatException e) {
-                return 0;
-            }
-        }
-        return RomanNumerals.parse(text);
     }
 
     /**

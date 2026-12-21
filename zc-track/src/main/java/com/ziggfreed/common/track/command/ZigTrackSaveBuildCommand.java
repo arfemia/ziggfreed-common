@@ -39,6 +39,6 @@ final class ZigTrackSaveBuildCommand extends TrackTargetCommand {
                     result.count());
             return;
         }
-        BuildCommands.refused(ctx, result.status(), def, target);
+        BuildCommands.refused(ctx, result, def, target);
     }
 }

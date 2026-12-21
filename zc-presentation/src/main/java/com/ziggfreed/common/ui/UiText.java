@@ -38,10 +38,10 @@ import com.ziggfreed.common.i18n.PlainText;
  * language, not the viewer's. A {@code Label} takes {@code .TextSpans} (a plain {@code cmd.set}),
  * which takes the full message tree and keeps the viewer's locale, its number formats and plurals:
  * always the better sink when the element offers one. This class is for the sinks with no
- * {@code TextSpans}, {@code TextButton} chief among them. Known limit: {@link PlainText} fills only a
- * bare {@code {N}} slot, so a {@code {0, number}} or a plural on such a sink still prints as written;
- * a clickable line that needs one wants a {@code Button} with a child {@code Label}
- * ({@code ZigRichButton}).
+ * {@code TextSpans}, {@code TextButton} chief among them. {@link PlainText} fills {@code {N}},
+ * {@code {N, number}} and a plural's chosen option as the client's formatter does, but by the default
+ * language's plural rule and with no digit grouping; a clickable line that must read in the viewer's
+ * own language wants a {@code Button} with a child {@code Label} ({@code ZigRichButton}).
  *
  * <p><b>Tooltips have both sinks.</b> Every element carries {@code TooltipText} (the same
  * {@code String} sink, placeholders and all) and {@code TooltipTextSpans} (a full message tree,

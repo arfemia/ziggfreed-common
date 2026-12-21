@@ -34,7 +34,6 @@ section.faces = Что вы можете держать
 # A kind's section: {0} the kind, {1} how many are held, {2} the most that may be.
 section.kind = {0}: удерживается {1, number}
 section.kind.capped = {0}: удерживается {1, number} из {2, number}
-slot.meta.empty = Пусто
 slot.meta.closed = Закрыто
 state.held = Удерживается
 state.open = Открыто

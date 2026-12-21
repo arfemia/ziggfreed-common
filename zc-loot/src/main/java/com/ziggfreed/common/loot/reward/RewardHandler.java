@@ -97,6 +97,16 @@ public interface RewardHandler {
     }
 
     /**
+     * Does {@code subject} hold everything this reward would give, as often as it may be held, so paying it now would
+     * give them nothing (a pick they own already)? A payout that charges first asks it of every reward it would pay
+     * ({@link RewardGrants#heldAll}): a shop never sells what the buyer has. False, the default, for a kind whose
+     * every payout gives something (an item, a currency). Never throws: a kind that cannot tell answers false.
+     */
+    default boolean held(@Nonnull RewardSpec spec, @Nonnull Subject subject) {
+        return false;
+    }
+
+    /**
      * The reward as it is kept when {@code subject} earns it, for a payout paid later (a Claim): a kind whose worth
      * is decided at the moment it is earned (a track's XP priced in minutes of play at the earner's level) answers
      * the reward with that worth written in, so what the Claim shows and pays is what was earned, however the player

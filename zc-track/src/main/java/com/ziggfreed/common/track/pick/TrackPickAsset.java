@@ -153,7 +153,9 @@ public final class TrackPickAsset implements JsonAssetWithMap<String, DefaultAss
             .appendInherited(new KeyedCodec<>("Icon", Codec.STRING, false),
                     (a, v) -> a.icon = v, a -> a.icon, (a, p) -> a.icon = p.icon)
             .metadata(EditorSchema.assetRef(Item.class))
-            .documentation("The item whose picture stands for the pick.").add()
+            .documentation("The item whose picture stands for the pick. Leave it out to show one read from the "
+                    + "pick: the picture of a stat it raises, of an ability it is tied to, else its branch's, its "
+                    + "track's or its category's.").add()
             .appendInherited(new KeyedCodec<>("Frame", Codec.STRING, false),
                     (a, v) -> a.frame = v, a -> a.frame, (a, p) -> a.frame = p.frame)
             .metadata(EditorSchema.assetRef(FRAME_ASSET_TYPE))

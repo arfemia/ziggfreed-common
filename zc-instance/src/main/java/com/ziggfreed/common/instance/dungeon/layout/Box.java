@@ -1,6 +1,7 @@
 package com.ziggfreed.common.instance.dungeon.layout;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 
 /** The block cells a room covers, both corners in: {@code min} holds the least of each axis, {@code max} the most. */
 public record Box(@Nonnull Cell min, @Nonnull Cell max) {
@@ -57,6 +58,32 @@ public record Box(@Nonnull Cell min, @Nonnull Cell max) {
     /** Whether every cell of this box lies in {@code outer}. */
     public boolean within(@Nonnull Box outer) {
         return outer.contains(min) && outer.contains(max);
+    }
+
+    /** The cells the two share, or null when they share none. */
+    @Nullable
+    public Box intersection(@Nonnull Box other) {
+        if (!overlaps(other)) {
+            return null;
+        }
+        return new Box(new Cell(Math.max(min.x(), other.min.x()), Math.max(min.y(), other.min.y()),
+                Math.max(min.z(), other.min.z())), new Cell(Math.min(max.x(), other.max.x()),
+                Math.min(max.y(), other.max.y()), Math.min(max.z(), other.max.z())));
+    }
+
+    /** The least box holding every cell of both. */
+    @Nonnull
+    public Box union(@Nonnull Box other) {
+        return new Box(new Cell(Math.min(min.x(), other.min.x()), Math.min(min.y(), other.min.y()),
+                Math.min(min.z(), other.min.z())), new Cell(Math.max(max.x(), other.max.x()),
+                Math.max(max.y(), other.max.y()), Math.max(max.z(), other.max.z())));
+    }
+
+    /** This box grown by {@code by} cells on every side of each axis. */
+    @Nonnull
+    public Box grown(int by) {
+        return new Box(new Cell(min.x() - by, min.y() - by, min.z() - by),
+                new Cell(max.x() + by, max.y() + by, max.z() + by));
     }
 
     public long volume() {

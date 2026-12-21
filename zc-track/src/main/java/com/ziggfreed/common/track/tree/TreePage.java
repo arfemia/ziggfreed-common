@@ -2,6 +2,7 @@ package com.ziggfreed.common.track.tree;
 
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 
@@ -101,9 +102,6 @@ final class TreePage extends PickPage<TreeEventData> {
     /** The plan's switch: a press on a talent plans it. Page-instance state, never persisted. */
     private boolean planMode;
 
-    /** The panel shows what a talent gives now and at its next rank. Page-instance state, never persisted. */
-    private boolean numbers;
-
     /** Another page of the window a step asked for ({@link TreePagePlan#OPEN_CHOOSE}...), opened as its answer. */
     @Nullable private String pendingOpen;
 
@@ -158,9 +156,8 @@ final class TreePage extends PickPage<TreeEventData> {
                 EventData.of("Action", TreeActions.PRIMARY));
         events.addEventBinding(CustomUIEventBindingType.Activating, TreePagePlan.UNDO,
                 EventData.of("Action", TreeActions.SECONDARY));
-        // The tools are live elements too, each naming itself: the panel's numbers and plan, the plan's switch and
-        // spend, the take back of remembered picks.
-        bindTool(events, TreePagePlan.NUMBERS, TreePagePlan.TOOL_NUMBERS);
+        // The tools are live elements too, each naming itself: the panel's plan, the plan's switch and spend, the take
+        // back of remembered picks.
         bindTool(events, TreePagePlan.PLAN_BUTTON, TreePagePlan.TOOL_PLAN);
         bindTool(events, TreePagePlan.PLAN_TOGGLE, TreePagePlan.TOOL_PLAN_MODE);
         bindTool(events, TreePagePlan.SPEND_PLAN, TreePagePlan.TOOL_SPEND_PLAN);
@@ -324,7 +321,7 @@ final class TreePage extends PickPage<TreeEventData> {
 
     private void paintTree(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
             @Nonnull TrackPageRead read) {
-        TreePagePlan.Plan plan = TreePagePlan.of(read, TrackPageRead.LIVE, selected, justTaken, planMode, numbers);
+        TreePagePlan.Plan plan = TreePagePlan.of(read, TrackPageRead.LIVE, selected, justTaken, planMode);
         paintedTree = plan;
         selected = plan.selected();
         paintToolbar(cmd, events, plan.toolbar(), true);
@@ -345,23 +342,27 @@ final class TreePage extends PickPage<TreeEventData> {
 
     /**
      * The tools over the board: the saved builds as tiles ({@code full} only: a tile is appended and bound in a build,
-     * so an update leaves them as they are), Compare, the plan's switch, and one of Take back your old picks, Spend my
-     * plan, or the plan's count.
+     * so an update leaves them as they are), the next build not open yet as a locked tile among them, Compare, the
+     * plan's switch, and one of Take back your old picks, Spend my plan, or the plan's count.
      */
     private void paintToolbar(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
             @Nonnull TreePagePlan.Toolbar toolbar, boolean full) {
         cmd.set(TreePagePlan.TOOLBAR + ".Visible", true);
         if (full) {
+            boolean lockedHere = toolbar.lockedOnToolbar();
             cmd.clear(TreePagePlan.BUILD_TILES);
             Anchor tiles = new Anchor();
-            tiles.setWidth(Value.of(toolbar.builds().size() * TreePagePlan.TILE_STEP));
+            tiles.setWidth(Value.of((toolbar.builds().size() + (lockedHere ? 1 : 0)) * TreePagePlan.TILE_STEP));
             tiles.setHeight(Value.of(38));
             cmd.setObject(TreePagePlan.BUILD_TILES + ".Anchor", tiles);
-            appendBuildTiles(cmd, events, TreePagePlan.BUILD_TILES, toolbar.builds());
+            appendTiles(cmd, events, TreePagePlan.BUILD_TILES, toolbar.builds(), lockedHere ? toolbar.locked() : null,
+                    toolbar.lockedAt());
             // The builds past the toolbar's room, on the row under it, so every open build has a tile.
+            boolean lockedUnder = toolbar.locked() != null && !lockedHere;
             cmd.clear(TreePagePlan.BUILD_TILES_MORE);
-            cmd.set(TreePagePlan.BUILD_TILES_MORE + ".Visible", !toolbar.moreBuilds().isEmpty());
-            appendBuildTiles(cmd, events, TreePagePlan.BUILD_TILES_MORE, toolbar.moreBuilds());
+            cmd.set(TreePagePlan.BUILD_TILES_MORE + ".Visible", !toolbar.moreBuilds().isEmpty() || lockedUnder);
+            appendTiles(cmd, events, TreePagePlan.BUILD_TILES_MORE, toolbar.moreBuilds(),
+                    lockedUnder ? toolbar.locked() : null, toolbar.lockedAt());
             cmd.set(TreePagePlan.COMPARE + ".Visible", toolbar.compare() > 0);
             if (toolbar.compare() > 0) {
                 ZigRichButton.text(cmd, TreePagePlan.COMPARE, TreeText.line("tree.compare"));
@@ -403,6 +404,32 @@ final class TreePage extends PickPage<TreeEventData> {
         }
     }
 
+    /**
+     * {@code builds}' tiles into {@code row} with the locked build's ({@code locked}, null for none on this row)
+     * standing {@code at} among them, so the row reads in build order ({@link TreePagePlan.Toolbar#lockedAt}).
+     */
+    private static void appendTiles(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
+            @Nonnull String row, @Nonnull List<PickService.LoadoutView> builds,
+            @Nullable PickService.LockedLoadout locked, int at) {
+        int split = locked == null ? builds.size() : Math.min(at, builds.size());
+        appendBuildTiles(cmd, events, row, builds.subList(0, split));
+        if (locked != null) {
+            appendLockedTile(cmd, events, row, locked);
+        }
+        appendBuildTiles(cmd, events, row, builds.subList(split, builds.size()));
+    }
+
+    /**
+     * The next build not open yet, a tile of its own among the open ones in build order ("Build 2: locked"), so a
+     * player learns it exists where they use their builds; a press says how it opens
+     * ({@link TreePagePlan#lockedToast}).
+     */
+    private static void appendLockedTile(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
+            @Nonnull String row, @Nonnull PickService.LockedLoadout locked) {
+        SegmentPainter.append(cmd, events, row, TreeText.line("tree.build.locked", locked.slot()), false, false, false,
+                EventData.of("Action", TreeActions.TOOL).append("Tab", TreePagePlan.TOOL_LOCKED_BUILD));
+    }
+
     /** The panel reading the talent picked; painted whole both ways, so an update repaints it cleanly. */
     private void paintPanel(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
             @Nullable TreePagePlan.Panel panel) {
@@ -412,11 +439,6 @@ final class TreePage extends PickPage<TreeEventData> {
         }
         MedallionPainter.paint(cmd, TreePagePlan.MEDALLION, panel.medallion());
         optional(cmd, TreePagePlan.PANEL_LEAD, panel.lead());
-        boolean grants = !TrackPageRead.LIVE.grants(panel.pickId()).isEmpty();
-        cmd.set(TreePagePlan.NUMBERS + ".Visible", grants);
-        if (grants) {
-            ZigRichButton.text(cmd, TreePagePlan.NUMBERS, TreeText.line(numbers ? "panel.words" : "panel.numbers"));
-        }
         cmd.set(TreePagePlan.NOW + ".Visible", panel.now() != null);
         if (panel.now() != null) {
             cmd.set(TreePagePlan.NOW_HEAD + ".TextSpans", TreeText.line("panel.now"));
@@ -469,9 +491,10 @@ final class TreePage extends PickPage<TreeEventData> {
         if (read == null || read.tree() == null || read.offersRespec() != before.offersRespec()) {
             return false;
         }
-        TreePagePlan.Plan plan = TreePagePlan.of(read, TrackPageRead.LIVE, selected, justTaken, planMode, numbers);
+        TreePagePlan.Plan plan = TreePagePlan.of(read, TrackPageRead.LIVE, selected, justTaken, planMode);
         if (plan.boards().size() != was.boards().size() || plan.boards().size() > 2
                 || !plan.toolbar().builds().equals(was.toolbar().builds())
+                || !Objects.equals(plan.toolbar().locked(), was.toolbar().locked())
                 || plan.toolbar().compare() != was.toolbar().compare()) {
             return false;
         }
@@ -630,15 +653,15 @@ final class TreePage extends PickPage<TreeEventData> {
                     planMode = !planMode;
                     yield null;
                 }
-                case TreePagePlan.TOOL_NUMBERS -> {
-                    numbers = !numbers;
-                    yield null;
-                }
                 case TreePagePlan.TOOL_PLAN -> panel == null || !panel.planEnabled() ? null
                         : TreePagePlan.plan(uuid, trackId, panel.pickId(),
                                 painted != null && !painted.planPlaces(panel.pickId()).isEmpty());
                 case TreePagePlan.TOOL_SPEND_PLAN -> TreePagePlan.spendPlan(uuid, trackId);
                 case TreePagePlan.TOOL_RESPEND -> TreePagePlan.respend(uuid, trackId);
+                case TreePagePlan.TOOL_LOCKED_BUILD -> {
+                    PickService.LockedLoadout locked = paintedTree == null ? null : paintedTree.toolbar().locked();
+                    yield locked == null ? null : TreePagePlan.lockedToast(trackId, locked);
+                }
                 default -> null;
             };
             if (toast != null) {

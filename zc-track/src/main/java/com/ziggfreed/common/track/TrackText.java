@@ -12,6 +12,8 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.util.MessageUtil;
+import com.ziggfreed.common.commerce.page.CommerceRefusals;
+import com.ziggfreed.common.cost.Cost;
 import com.ziggfreed.common.factor.FactorFormula;
 import com.ziggfreed.common.i18n.ContentArgs;
 import com.ziggfreed.common.i18n.ContentKeys;
@@ -58,9 +60,6 @@ public final class TrackText {
     /** Each consumer's names for its own tracks ({@link #nameSource}), by owner. */
     private static final Map<String, Function<String, Message>> NAME_SOURCES = new ConcurrentHashMap<>();
 
-    /** Each consumer's own pick-text words ({@link #argSource}), by the prefix a sentinel starts with. */
-    private static final Map<String, Function<String, Object>> ARG_SOURCES = new ConcurrentHashMap<>();
-
     private TrackText() {
     }
 
@@ -68,13 +67,15 @@ public final class TrackText {
      * A consumer answers its own pick-text sentinels here: an argument an author writes as {@code "<prefix><rest>"}
      * (for instance {@code "@yourmod:LogKeep:10"}, the prefix {@code "@yourmod:"}) reaches {@code source} with
      * {@code rest}, and a typed number or a {@code Message} it answers is bound in place of the sentinel, so a line
-     * quoting an owner's setting follows the setting. A null answer leaves the authored text as written. Registering
-     * again under one prefix replaces its source. The prefix starts with {@code @} and is not one this module reads.
-     * Where nothing answers (the consumer's mod is not running), a sentinel ending in {@code :<whole number>} binds
-     * that number, so its line quotes the authored figure.
+     * quoting an owner's setting follows the setting. Registering again under one prefix replaces its source. The
+     * prefix starts with {@code @} and is not one this module reads. Where nothing answers (the consumer's mod is not
+     * running, or its source answers null), a sentinel ending in {@code :<whole number>} binds that number, so its line
+     * quotes the authored figure; else a registered word reads as nothing ({@link ContentArgs#unanswered}). The one
+     * registry is zc-core's {@link ContentArgs#source}, so the word reads the same in a shop offer's or a Claim's text
+     * as in a pick's.
      */
     public static void argSource(@Nonnull String prefix, @Nonnull Function<String, Object> source) {
-        ARG_SOURCES.put(prefix, source);
+        ContentArgs.source(prefix, source);
     }
 
     /** One of this module's lines, its arguments bound as given. */
@@ -164,18 +165,10 @@ public final class TrackText {
      * that is none or names no whole wait, so the authored text stays as written. A line saying how often a talent
      * works reads it from the proc, so a retune on the owner screen changes the line with it; any other number the proc
      * holds reads the same way, {@code @proc:<Proc id>.<Leaf>} ({@link #procLeaf}). It also answers
-     * {@link #COUNTER_SIZE} and, first, each consumer's {@link #argSource} prefix.
+     * {@link #COUNTER_SIZE}. A consumer's word ({@link #argSource}, like {@code @build:}) is asked first, by
+     * {@link ContentArgs}, and one nothing answers reads as {@link ContentArgs#unanswered} says (the number it ends in).
      */
     private static final ContentTextAsset.ArgLookup PROC_ARGS = sentinel -> {
-        for (Map.Entry<String, Function<String, Object>> source : ARG_SOURCES.entrySet()) {
-            if (sentinel.startsWith(source.getKey())) {
-                try {
-                    return source.getValue().apply(sentinel.substring(source.getKey().length()));
-                } catch (Throwable t) {
-                    return null;
-                }
-            }
-        }
         if (sentinel.startsWith(COUNTER_SIZE) && sentinel.endsWith(".Size")) {
             String counter = sentinel.substring(COUNTER_SIZE.length(), sentinel.length() - ".Size".length()).trim();
             CounterConfig.Def def = counter.isEmpty() ? null
@@ -185,21 +178,13 @@ public final class TrackText {
             if (base == null || base <= 0 || !Double.isFinite(base)) {
                 return null;
             }
-            return base == Math.rint(base) ? (Object) Long.valueOf(Math.round(base)) : (Object) base;
+            return base;
         }
         if (sentinel.startsWith(PROC_SECONDS) && !sentinel.endsWith(".Seconds")) {
             return procLeaf(sentinel.substring(PROC_SECONDS.length()));
         }
         if (!sentinel.startsWith(PROC_SECONDS)) {
-            // A word no consumer answered (its mod is not running): the number it ends in, so the line still reads.
-            int colon = sentinel.lastIndexOf(':');
-            if (colon > 0 && colon < sentinel.length() - 1) {
-                try {
-                    return Long.valueOf(Long.parseLong(sentinel.substring(colon + 1).trim()));
-                } catch (NumberFormatException e) {
-                    return null;
-                }
-            }
+            // A word no source answered: ContentArgs.unanswered's one fallback reads it (the number it ends in).
             return null;
         }
         String id = sentinel.substring(PROC_SECONDS.length(), sentinel.length() - ".Seconds".length()).trim();
@@ -209,9 +194,6 @@ public final class TrackText {
         Double base = seconds == null ? null : seconds.getBase();
         if (base == null || base <= 0 || !Double.isFinite(base)) {
             return null;
-        }
-        if (base == Math.rint(base)) {
-            return Long.valueOf((long) base.doubleValue());
         }
         return base;
     };
@@ -229,10 +211,7 @@ public final class TrackText {
         ProcAsset proc = ProcConfig.getInstance().resolve(word.substring(0, dot).trim());
         Double value = proc == null ? null : leafNumber(OwnerLifts.encoded(proc, ProcAsset.CODEC),
                 word.substring(dot + 1).trim());
-        if (value == null || !Double.isFinite(value)) {
-            return null;
-        }
-        return value == Math.rint(value) ? (Object) Long.valueOf(Math.round(value)) : (Object) value;
+        return value == null || !Double.isFinite(value) ? null : value;
     }
 
     /**
@@ -285,7 +264,26 @@ public final class TrackText {
         String trimmed = id.trim();
         ContentTextAsset text = pickText(trimmed, true);
         String key = text == null ? null : blankToNull(text.getTitleKey());
-        return key != null ? ContentKeys.tr(key, ContentArgs.expand(text.titleArgs(), PROC_ARGS)) : Msg.raw(trimmed);
+        return key != null ? ContentKeys.tr(key, ContentArgs.expand(text.titleArgs(), argsOf(trimmed)))
+                : Msg.raw(trimmed);
+    }
+
+    /**
+     * {@link #PROC_ARGS} for the pick {@code id}'s own text, where a {@code PickService.BUILD_WORD} naming no pick
+     * ({@code "@build:"}, {@code "@build:.Last"}) reads the pick itself: so one skeleton's line ("Opens saved build
+     * {0}") serves every key written under it, each saying the build its own row numbers.
+     */
+    @Nonnull
+    private static ContentTextAsset.ArgLookup argsOf(@Nonnull String id) {
+        return sentinel -> {
+            if (sentinel.startsWith(PickService.BUILD_WORD)) {
+                String rest = sentinel.substring(PickService.BUILD_WORD.length()).trim();
+                if (rest.isEmpty() || rest.startsWith(".")) {
+                    return PickService.buildWord(id + rest);
+                }
+            }
+            return PROC_ARGS.resolve(sentinel);
+        };
     }
 
     /**
@@ -300,7 +298,7 @@ public final class TrackText {
         }
         ContentTextAsset text = pickText(id.trim(), false);
         String key = text == null ? null : blankToNull(text.getFlavorKey());
-        return key == null ? null : ContentKeys.tr(key, ContentArgs.expand(text.flavorArgs(), PROC_ARGS));
+        return key == null ? null : ContentKeys.tr(key, ContentArgs.expand(text.flavorArgs(), argsOf(id.trim())));
     }
 
     /** The {@code Text} of the option file {@code id} names if it writes the key asked for, else the pick file's. */
@@ -335,7 +333,24 @@ public final class TrackText {
      */
     @Nonnull
     public static Message refusal(@Nonnull Status status, int opensAt, @Nonnull Message track) {
-        return status == Status.NOT_OPEN ? levelNeeded(opensAt, track) : refusal(status);
+        return refusal(status, opensAt, track, null);
+    }
+
+    /**
+     * {@link #refusal(Status, int, Message)} for a page that knows what the player still lacks of the pick's price
+     * ({@code unpaid}: a take's {@code Result.unpaid}, or {@code PickService.unpaid} read before a press), so a price
+     * they cannot pay says what is missing ({@link #cannotPay}).
+     */
+    @Nonnull
+    public static Message refusal(@Nonnull Status status, int opensAt, @Nonnull Message track, @Nullable Cost unpaid) {
+        return status == Status.NOT_OPEN ? levelNeeded(opensAt, track)
+                : status == Status.CANNOT_PAY ? cannotPay(unpaid) : refusal(status);
+    }
+
+    /** {@link #refusal(Status, int, Message, Cost)} straight off a take's result. */
+    @Nonnull
+    public static Message refusal(@Nonnull PickService.Result result, int opensAt, @Nonnull Message track) {
+        return refusal(result.status(), opensAt, track, result.unpaid());
     }
 
     /**
@@ -359,6 +374,67 @@ public final class TrackText {
             case IN_ENCOUNTER -> line("refused.encounter");
             default -> line("refused.other");
         };
+    }
+
+    /**
+     * Why a write on a player's picks was refused, straight off its result: {@link #refusal(Status)}, except that a
+     * price the player could not pay says what they still lack ({@link #cannotPay}).
+     */
+    @Nonnull
+    public static Message refusal(@Nonnull PickService.Result result) {
+        return refusal(result, null);
+    }
+
+    /**
+     * {@link #refusal(PickService.Result)} for an operator's line about another player: a price not paid says what
+     * {@code who} still lacks ("Mira still needs ..."); of the reader when null. Null when {@code who} is named and
+     * there is nothing to weigh ({@link #cannotPay(Cost, Message)}): the command's own sentence then stands alone.
+     */
+    @Nullable
+    public static Message refusal(@Nonnull PickService.Result result, @Nullable Message who) {
+        return result.status() == Status.CANNOT_PAY ? cannotPay(result.unpaid(), who) : refusal(result.status());
+    }
+
+    /**
+     * Why a hold or a release was refused, straight off its result ({@code Stances.hold}, {@code release} or the check a
+     * page reads before them): {@link #refusal(Stances.Status)}, except that a price the player could not pay says what
+     * they still lack ({@link #cannotPay}).
+     */
+    @Nonnull
+    public static Message refusal(@Nonnull Stances.Result result) {
+        return refusal(result, null);
+    }
+
+    /**
+     * {@link #refusal(Stances.Result)} for an operator's line about {@code who}; of the reader when null. Null as
+     * {@link #refusal(PickService.Result, Message)} is.
+     */
+    @Nullable
+    public static Message refusal(@Nonnull Stances.Result result, @Nullable Message who) {
+        return result.status() == Stances.Status.CANNOT_PAY ? cannotPay(result.unpaid(), who)
+                : refusal(result.status());
+    }
+
+    /**
+     * A price the player could not pay, said as every refusal for a price in the library says it: what they still lack
+     * of it ({@code unpaid}, {@link CommerceRefusals#need}), else, with nothing to weigh, that it cannot be paid.
+     */
+    @Nonnull
+    public static Message cannotPay(@Nullable Cost unpaid) {
+        return cannotPay(unpaid, null);
+    }
+
+    /**
+     * {@link #cannotPay(Cost)} said of {@code who} ("Mira still needs ..."); of the reader when null. With nothing to
+     * weigh (the price unread, or met between the charge and the weigh) a line about {@code who} adds nothing and this
+     * is null; only the reader's own line falls back to "You cannot pay for this yet" ({@code refused.pay}).
+     */
+    @Nullable
+    public static Message cannotPay(@Nullable Cost unpaid, @Nullable Message who) {
+        if (unpaid == null || unpaid.isFree()) {
+            return who == null ? line("refused.pay") : null;
+        }
+        return CommerceRefusals.need(unpaid, null, who);
     }
 
     /**
@@ -411,10 +487,14 @@ public final class TrackText {
         };
     }
 
-    /** {@link #respecLine(Status, int, Message)} straight off a respec's result. */
+    /**
+     * {@link #respecLine(Status, int, Message)} straight off a respec's result, a price the player could not pay saying
+     * what they still lack ({@link #refusal(PickService.Result)}).
+     */
     @Nonnull
     public static Message respecLine(@Nonnull PickService.Result result, @Nonnull Message track) {
-        return respecLine(result.status(), result.count(), track);
+        return result.status() == Status.CANNOT_PAY ? refusal(result)
+                : respecLine(result.status(), result.count(), track);
     }
 
     /**
@@ -431,10 +511,14 @@ public final class TrackText {
         };
     }
 
-    /** {@link #respecKindLine(Status, int, Message)} straight off a kind respec's result. */
+    /**
+     * {@link #respecKindLine(Status, int, Message)} straight off a kind respec's result, a price the player could not pay
+     * saying what they still lack ({@link #refusal(PickService.Result)}).
+     */
     @Nonnull
     public static Message respecKindLine(@Nonnull PickService.Result result, @Nonnull Message respec) {
-        return respecKindLine(result.status(), result.count(), respec);
+        return result.status() == Status.CANNOT_PAY ? refusal(result)
+                : respecKindLine(result.status(), result.count(), respec);
     }
 
     /** What the respec {@code respec} is called: its TitleKey, else its id. */

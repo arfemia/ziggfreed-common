@@ -12,6 +12,7 @@ import javax.annotation.Nullable;
 import com.hypixel.hytale.server.core.Message;
 import com.ziggfreed.common.factor.FactorCondition;
 import com.ziggfreed.common.i18n.ContentKeys;
+import com.ziggfreed.common.i18n.ListText;
 import com.ziggfreed.common.i18n.Msg;
 import com.ziggfreed.common.loot.reward.RewardChip;
 import com.ziggfreed.common.loot.reward.RewardChips;
@@ -246,21 +247,21 @@ public final class ReputationView {
         return new RoadModel(out);
     }
 
-    /** A rank's meta: where it stands, then what it opens ("Opens: ..." ahead, "Unlocked: ..." once held). */
+    /**
+     * A rank's meta: where it stands, then what it opens ("49,750 to go. Opens: A and B" ahead, "Unlocked: ..." once
+     * held), the two sentences joined by {@code road.meta} and the names by the library's one list ({@link ListText}).
+     */
     @Nonnull
     static Message withOpens(@Nonnull Message base, @Nonnull List<Unlock> opens, boolean held) {
-        if (opens.isEmpty()) {
-            return base;
-        }
         List<Message> names = new ArrayList<>();
         for (Unlock unlock : opens) {
-            if (!names.isEmpty()) {
-                names.add(Message.raw(", "));
-            }
             names.add(unlockName(unlock));
         }
-        Message list = Msg.cat(names.toArray(new Message[0]));
-        return Msg.cat(base, Message.raw(" "), ReputationText.line(held ? "road.unlocked" : "road.opens", list));
+        Message list = ListText.all(names);
+        if (list == null) {
+            return base;
+        }
+        return ReputationText.line("road.meta", base, ReputationText.line(held ? "road.unlocked" : "road.opens", list));
     }
 
     /** What a rank opens, as it reads in the row's words: its name and, when it has one, where it is found. */
@@ -303,17 +304,15 @@ public final class ReputationView {
             if (chip.hasIcon() && pays.size() < RoadPainter.MAX_PAYS) {
                 pays.add(PaySlot.of(Picture.item(chip.iconItemId())));
             }
-            if (!names.isEmpty()) {
-                names.add(Message.raw(", "));
-            }
             names.add(chip.label());
         }
         long next = row.nextReward() != null ? row.nextReward()
                 : ReputationLadder.nextRewardAt(row.standing().earned(), top.min(), def.beyondEvery());
         Message meta = Msg.cat(ReputationText.line("block.beyond.meta", def.beyondEvery()), Message.raw(" "),
                 ReputationText.line("beyond.next", next));
-        if (!names.isEmpty()) {
-            meta = Msg.cat(meta, Message.raw(" "), ReputationText.line("road.pays", Msg.cat(names.toArray(new Message[0]))));
+        Message paid = ListText.all(names);
+        if (paid != null) {
+            meta = Msg.cat(meta, Message.raw(" "), ReputationText.line("road.pays", paid));
         }
         if (owed > 0) {
             meta = Msg.cat(meta, Message.raw(" "), ReputationText.line("beyond.waiting", owed));
@@ -366,16 +365,16 @@ public final class ReputationView {
     static List<DetailLine> earnLines(@Nonnull ReputationDef def) {
         List<DetailLine> out = new ArrayList<>();
         for (String key : def.earnKeys()) {
-            out.add(DetailLine.bullet(ContentKeys.tr(key), null));
+            out.add(DetailLine.bullet(ContentKeys.tr(key), null).wrapped());
         }
         if (!out.isEmpty()) {
             return out;
         }
         if (def.kills().stream().anyMatch(ReputationAsset.Kill::live)) {
-            out.add(DetailLine.bullet(ReputationText.line("earn.kills"), null));
+            out.add(DetailLine.bullet(ReputationText.line("earn.kills"), null).wrapped());
         }
         if (out.isEmpty()) {
-            out.add(DetailLine.bullet(ReputationText.line("earn.default"), null));
+            out.add(DetailLine.bullet(ReputationText.line("earn.default"), null).wrapped());
         }
         return out;
     }
@@ -391,7 +390,7 @@ public final class ReputationView {
             return null;
         }
         String key = gainPercent > 0L ? "earn.gear.more" : "earn.gear.less";
-        return DetailLine.bullet(ReputationText.line(key, Math.abs(gainPercent)), null);
+        return DetailLine.bullet(ReputationText.line(key, Math.abs(gainPercent)), null).wrapped();
     }
 
     /**

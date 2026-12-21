@@ -27,9 +27,10 @@ final class BuildCommands {
         return slot;
     }
 
-    /** Say why a save or a swap was refused. */
-    static void refused(@Nonnull CommandContext ctx, @Nonnull PickService.Status status, @Nonnull TrackDef def,
+    /** Say why a save or a swap was refused: a swap's price by what the target player still lacks of it. */
+    static void refused(@Nonnull CommandContext ctx, @Nonnull PickService.Result result, @Nonnull TrackDef def,
             @Nonnull TrackTarget target) {
+        PickService.Status status = result.status();
         switch (status) {
             case NOT_LIVE -> TrackCommandMessages.refused(ctx, "player.offline");
             case NOTHING -> TrackCommandMessages.detail(ctx, "build.in_use", TrackText.name(def.asset()), target.name());
@@ -38,6 +39,8 @@ final class BuildCommands {
                 TrackCommandMessages.refused(ctx, open > 0 ? "build.no_slot" : "build.none",
                         TrackText.name(def.asset()), open);
             }
+            case CANNOT_PAY -> TrackCommandMessages.refusedBecause(ctx, "build.cannot_pay",
+                    TrackText.refusal(result, target.who()), TrackText.name(def.asset()), target.name());
             default -> TrackCommandMessages.refused(ctx, "build." + status.name().toLowerCase(Locale.ROOT),
                     TrackText.name(def.asset()), target.name());
         }

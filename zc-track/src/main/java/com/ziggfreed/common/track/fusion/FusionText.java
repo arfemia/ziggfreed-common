@@ -107,6 +107,16 @@ public final class FusionText {
         return line("status." + status.name().toLowerCase(Locale.ROOT));
     }
 
+    /**
+     * Why {@code result} was refused: a cast it could not pay for says what the player still lacks ("You still need
+     * 12 Stamina."), anything else reads as {@link #refusal(Fusions.Status)}.
+     */
+    @Nonnull
+    public static Message refusal(@Nonnull Fusions.Result result) {
+        return result.status() == Fusions.Status.CANNOT_PAY && result.need() != null ? result.need()
+                : refusal(result.status());
+    }
+
     /** What a done fuse did: "{fusion} is in your {slot} slot." */
     @Nonnull
     public static Message fused(@Nonnull Fusion fusion, @Nonnull Fusions.Slot slot) {

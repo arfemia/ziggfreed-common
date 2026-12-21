@@ -200,7 +200,7 @@ class ReputationViewTest {
                 Msg.raw("Helm"), Msg.raw("Test Stall"))), 0L);
         RoadEntry.Level revered = levels(withOpening).get(1);
         assertEquals(1, revered.pays().size(), "what a rank opens shows as an item slot");
-        assertEquals("ziggfreedcommon.fmt.cat", revered.meta().getMessageId(), "and in its words, after where it stands");
+        assertEquals(PREFIX + "road.meta", revered.meta().getMessageId(), "and in its words, after where it stands");
     }
 
     @Test

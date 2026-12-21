@@ -1,6 +1,5 @@
 action.confirm = Megerősítés
 
-price.amount_and_name = {0, number} {1}
 reward.amount_and_name = +{0, number} {1}
 
 shop.title = Bolt
@@ -72,8 +71,6 @@ refuse.disabled = Ez nem elérhető.
 refuse.unknown_offer = Ezt már nem árulják.
 refuse.limit_daily = Ma már annyit vettél belőle, amennyit lehet.
 refuse.limit_total = Már annyit vettél belőle, amennyit valaha lehet.
-refuse.short_currency = Még {0} hiányzik.
-refuse.short_item = {0}: még {1, number} hiányzik.
 refuse.no_room = Tele van a tárhelyed.
 refuse.cannot_pay = Ezt nem engedheted meg magadnak.
 refuse.refunded = Semmit sem sikerült átadni, ezért visszakaptad az árát.
@@ -84,7 +81,6 @@ refuse.quest_refused = Ezt most nem lehet elvállalni.
 refuse.no_reroll = Ezt nem lehet cserélni.
 refuse.reroll_cap = Elhasználtad a kör összes cseréjét.
 refuse.reroll_no_alternative = Nincs más, amit a helyére lehetne tenni.
-refuse.reroll_cannot_pay = Egy cserét nem engedhetsz meg magadnak.
 board.slot.extra = Egy további megbízás ({0})
 
 board.pill = Bounty

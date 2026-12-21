@@ -83,7 +83,6 @@ entry.inside = Vous êtes déjà dans un donjon. Quittez-le d'abord.
 entry.copy_gone = {0} s'est fermé juste quand vous êtes arrivé. Réessayez.
 entry.unavailable = {0} est inaccessible pour le moment.
 entry.unavailable.unnamed = Ce donjon est inaccessible pour le moment.
-entry.cost = Il vous faut {1} x{2, number} pour entrer dans {0}.
 entry.tier_locked = {0} n'est pas encore ouvert à votre groupe. Tous ceux qui sont avec vous doivent d'abord réussir {1}.
 entry.refund.title = Votre coût d'entrée pour {0}
 

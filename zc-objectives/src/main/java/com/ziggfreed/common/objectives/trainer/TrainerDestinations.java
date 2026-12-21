@@ -41,6 +41,14 @@ public final class TrainerDestinations {
                 TrainerDestinations::open));
     }
 
+    /** The destination opening the page of the trainer at {@code placement} (its placement id), from anywhere. */
+    @Nonnull
+    public static Trainer at(@Nonnull String placement) {
+        Trainer trainer = new Trainer();
+        trainer.placement = placement;
+        return trainer;
+    }
+
     private static boolean open(@Nonnull Trainer destination, @Nonnull DestinationContext ctx) {
         String placement = Trainers.resolve(destination.placement(), ctx.placementId(), ctx.npcId());
         // The pressed NPC anchors the page only when it stands for the resolved trainer; else the player does.

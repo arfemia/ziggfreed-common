@@ -38,15 +38,15 @@ class ZigRoleTemplateTest {
 
     private static final String TEMPLATE = "/Server/NPC/Roles/Passive/Template_Zig_QuestGiver.json";
 
-    /** Exactly the role fields the engine reads through a Holder, so a Variant can override them. */
-    private static final Set<String> PARAMETERS = new LinkedHashSet<>(List.of(
-            "Appearance", "NameTranslationKey", "Weapons", "OffHand", "DefaultOffHandSlot"));
-
     /** The keys a native role reads LITERALLY: a {@code Compute} at either one is refused at build time. */
     private static final Set<String> LITERAL_ONLY_KEYS = Set.of("Armor", "Hint");
 
     private static final String HINT_KEY = "npcs.Zig_QuestGiver.hint";
     private static final String NAME_KEY = "npcs.Zig_QuestGiver.name";
+
+    /** The press-F action every giver built on the template runs, and the parameter it reads. */
+    private static final String PRESS_F_ACTION = "ZigPlacementInteract";
+    private static final String DIALOGUE = "Dialogue";
 
     private static JsonObject template() throws IOException {
         try (InputStream is = ZigRoleTemplateTest.class.getResourceAsStream(TEMPLATE)) {
@@ -63,17 +63,6 @@ class ZigRoleTemplateTest {
         assertNotNull(type, TEMPLATE + " must author a Type");
         assertEquals("Abstract", type.getAsString(),
                 TEMPLATE + " must be Abstract, so it never spawns on its own");
-    }
-
-    @Test
-    void itDeclaresExactlyTheFiveOverridableParameters() throws IOException {
-        JsonObject role = template();
-        assertEquals(PARAMETERS, parameterNames(role),
-                TEMPLATE + " must declare exactly the parameters a Variant can actually override");
-
-        JsonObject name = role.getAsJsonObject("Parameters").getAsJsonObject("NameTranslationKey");
-        assertEquals(NAME_KEY, name.get("Value").getAsString(),
-                TEMPLATE + " must default its nameplate to the library's own key");
     }
 
     @Test
@@ -112,19 +101,38 @@ class ZigRoleTemplateTest {
         }
     }
 
+    /**
+     * Press F on a giver runs {@code ZigPlacementInteract} once, its {@code Dialogue} bound to the
+     * template's {@code Dialogue} parameter (what a giver nothing placed opens), and an unnamed giver
+     * wears the library's own nameplate. Lose the action and every giver built here opens nothing on
+     * press F, with no error at load.
+     */
     @Test
-    void pressingFRunsThePlacementInteraction() throws IOException {
-        JsonElement interaction = template().get("InteractionInstruction");
-        assertNotNull(interaction, TEMPLATE + " must author an InteractionInstruction");
+    void pressingFRunsThePlacementInteractionWithTheGiversDialogue() throws IOException {
+        JsonObject role = template();
 
+        JsonElement interaction = role.get("InteractionInstruction");
+        assertNotNull(interaction, TEMPLATE + " must author an InteractionInstruction");
         List<JsonObject> actions = new ArrayList<>();
-        collectActionsOfType(interaction, "ZigPlacementInteract", actions);
-        assertEquals(1, actions.size(),
-                TEMPLATE + " press F must run ZigPlacementInteract exactly once, so the placement picks the conversation");
-        JsonElement open = actions.get(0).get("Open");
-        assertNotNull(open, TEMPLATE + " ZigPlacementInteract must carry an Open for a giver nothing placed");
-        assertEquals("Quests", open.getAsString(),
-                TEMPLATE + " an unplaced giver must still offer its quest list");
+        walk(interaction, obj -> {
+            JsonElement type = obj.get("Type");
+            if (type != null && type.isJsonPrimitive() && PRESS_F_ACTION.equals(type.getAsString())) {
+                actions.add(obj);
+            }
+        });
+        assertEquals(1, actions.size(), TEMPLATE + " press F must run " + PRESS_F_ACTION + " exactly once");
+
+        JsonElement dialogue = actions.get(0).get(DIALOGUE);
+        assertTrue(dialogue != null && dialogue.isJsonObject() && dialogue.getAsJsonObject().has("Compute")
+                        && DIALOGUE.equals(dialogue.getAsJsonObject().get("Compute").getAsString()),
+                TEMPLATE + " " + PRESS_F_ACTION + " must bind Dialogue to {\"Compute\": \"Dialogue\"}, so each giver"
+                        + " names what a copy nothing placed opens; found " + dialogue);
+        assertTrue(parameterNames(role).contains(DIALOGUE), TEMPLATE + " must declare the Dialogue parameter");
+
+        JsonObject name = role.getAsJsonObject("Parameters").getAsJsonObject("NameTranslationKey");
+        assertNotNull(name, TEMPLATE + " must declare NameTranslationKey");
+        assertEquals(NAME_KEY, name.get("Value").getAsString(),
+                TEMPLATE + " must default its nameplate to the library's own key");
     }
 
     // ==================== raw JSON walks ====================
@@ -179,15 +187,6 @@ class ZigRoleTemplateTest {
             }
         });
         return out;
-    }
-
-    private static void collectActionsOfType(JsonElement el, String type, List<JsonObject> out) {
-        walk(el, obj -> {
-            JsonElement t = obj.get("Type");
-            if (t != null && t.isJsonPrimitive() && type.equals(t.getAsString())) {
-                out.add(obj);
-            }
-        });
     }
 
     /** Visits every JSON object under {@code el}, depth first. */

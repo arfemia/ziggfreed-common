@@ -12,9 +12,9 @@ $ZW = "../Common/ZigKit.ui";
 // #ChooseLead: what choosing spends, and that it can be undone until the page closes or changed with a respec.
 // #ChooseCards: one kit tier card per face (Pages/ZigTierCard.ui, appended by TierCardPainter, ONE button each, R1180),
 // up to four to the row (1064 of the column's 1144), the page pushing the row's width to the cards it holds.
-// #ChooseFoot: Show numbers (the kit's segment, #NumbersToggle, 132 wide). The page draws no Back of its own: the page
-// base (ui/ZigPage) adds the family's one Back above the frame, back to the tree.
-// Height: 18 + 236 + 22 + 4 + 576 + 8 + 36 + 18 = 918 of 920.
+// The page draws no Back of its own: the page base (ui/ZigPage) adds the family's one Back above the frame, back to the
+// tree.
+// Height: 18 + 236 + 22 + 4 + 576 + 18 = 874 of 920.
 
 $C.@PageOverlay {}
 
@@ -43,20 +43,6 @@ $F.@ZigDecoratedFrame {
       Group #ChooseCards {
         LayoutMode: Left;
         Anchor: (Width: 792, Height: 576);
-      }
-    }
-
-    Group #ChooseFoot {
-      LayoutMode: Center;
-      Anchor: (Height: 36, Top: 8);
-
-      Group #ChooseButtons {
-        LayoutMode: Left;
-        Anchor: (Width: 132, Height: 36);
-
-        $ZW.@ZigSegment #NumbersToggle {
-          @Anchor = (Top: 2);
-        }
       }
     }
   }

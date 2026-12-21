@@ -23,6 +23,7 @@ import com.ziggfreed.common.factor.FactorContext;
 import com.ziggfreed.common.inventory.PlayerAccess;
 import com.ziggfreed.common.progress.gate.GateEpochs;
 import com.ziggfreed.common.progress.gate.GateQuery;
+import com.ziggfreed.common.progress.gate.GateRefusal;
 import com.ziggfreed.common.progress.gate.GateSpec;
 import com.ziggfreed.common.progress.gate.StoreGates;
 import com.ziggfreed.common.track.TrackDerived;
@@ -93,13 +94,30 @@ public final class Stances {
         CANNOT_PAY
     }
 
-    /** What a hold or a release did: its status, and the stance, the face and the slot it was about. */
+    /**
+     * What a hold or a release did: its status, and the stance, the face and the slot it was about; for
+     * {@link Status#CANNOT_PAY}, what the player still lacks of the price ({@code unpaid}, null when it could not be
+     * weighed), which is what the refusal says ({@code TrackText.refusal(Stances.Result)}).
+     */
     public record Result(@Nonnull Status status, @Nullable String stanceId, @Nullable String faceId,
-                         @Nullable String slotId) {
+                         @Nullable String slotId, @Nullable Cost unpaid) {
+
+        /** A hold or a release that answers no price. */
+        public Result(@Nonnull Status status, @Nullable String stanceId, @Nullable String faceId,
+                @Nullable String slotId) {
+            this(status, stanceId, faceId, slotId, null);
+        }
 
         @Nonnull
         static Result of(@Nonnull Status status) {
             return new Result(status, null, null, null);
+        }
+
+        /** {@link Status#CANNOT_PAY}: {@code price} could not be charged to the player at {@code ref}. */
+        @Nonnull
+        static Result cannotPay(@Nullable String stanceId, @Nullable String faceId, @Nullable String slotId,
+                @Nonnull Ref<EntityStore> ref, @Nonnull Cost price) {
+            return new Result(Status.CANNOT_PAY, stanceId, faceId, slotId, PickPayments.unpaid(ref, price));
         }
 
         public boolean done() {
@@ -228,23 +246,35 @@ public final class Stances {
     @Nonnull
     public static Status holdStatus(@Nonnull UUID player, @Nullable String stanceId, @Nullable String faceId,
             @Nullable String placement) {
+        return holdCheck(player, stanceId, faceId, placement).status();
+    }
+
+    /**
+     * {@link #holdStatus} as a result, so a page's hint for a price the player cannot pay says what they still lack
+     * ({@link Result#unpaid}), as the hold's own refusal does. Their world thread.
+     */
+    @Nonnull
+    public static Result holdCheck(@Nonnull UUID player, @Nullable String stanceId, @Nullable String faceId,
+            @Nullable String placement) {
         TrackStanceAsset stance = TrackStanceConfig.getInstance().live(stanceId);
         if (stance == null) {
-            return Status.UNKNOWN;
+            return Result.of(Status.UNKNOWN);
         }
         Live live = live(player);
         if (live == null) {
-            return Status.NOT_LIVE;
+            return Result.of(Status.NOT_LIVE);
         }
         StanceRules.Decision decision = StanceRules.hold(stance, live.record(), faceId, TrackPicks::pick,
                 live.owns(), live.passes());
         if (!decision.done()) {
-            return decision.status();
+            return Result.of(decision.status());
         }
         if (!here(stance, placement)) {
-            return Status.NOT_HERE;
+            return Result.of(Status.NOT_HERE);
         }
-        return PickPayments.canPay(live.ref(), holdPrice(stance)) ? Status.DONE : Status.CANNOT_PAY;
+        Cost price = holdPrice(stance);
+        return PickPayments.canPay(live.ref(), price) ? Result.of(Status.DONE)
+                : Result.cannotPay(stance.getId(), faceId, null, live.ref(), price);
     }
 
     /**
@@ -255,26 +285,37 @@ public final class Stances {
     @Nonnull
     public static Status releaseStatus(@Nonnull UUID player, @Nullable String stanceId, @Nullable String faceId,
             @Nullable String placement) {
+        return releaseCheck(player, stanceId, faceId, placement).status();
+    }
+
+    /**
+     * {@link #releaseStatus} as a result, so a page's hint for a price the player cannot pay says what they still lack
+     * ({@link Result#unpaid}), as the release's own refusal does. Their world thread.
+     */
+    @Nonnull
+    public static Result releaseCheck(@Nonnull UUID player, @Nullable String stanceId, @Nullable String faceId,
+            @Nullable String placement) {
         TrackStanceAsset stance = TrackStanceConfig.getInstance().live(stanceId);
         if (stance == null) {
-            return Status.UNKNOWN;
+            return Result.of(Status.UNKNOWN);
         }
         Live live = live(player);
         if (live == null) {
-            return Status.NOT_LIVE;
+            return Result.of(Status.NOT_LIVE);
         }
         if (live.record().slotOf(stance.getId(), faceId) == null) {
-            return Status.NOT_HELD;
+            return Result.of(Status.NOT_HELD);
         }
         Status refused = refusal(player);
         if (refused != null) {
-            return refused;
+            return Result.of(refused);
         }
         if (!here(stance, placement)) {
-            return Status.NOT_HERE;
+            return Result.of(Status.NOT_HERE);
         }
-        return !counts(stance, live, faceId) || PickPayments.canPay(live.ref(), breakPrice(stance)) ? Status.DONE
-                : Status.CANNOT_PAY;
+        Cost price = breakPrice(stance);
+        return !counts(stance, live, faceId) || PickPayments.canPay(live.ref(), price) ? Result.of(Status.DONE)
+                : Result.cannotPay(stance.getId(), faceId, null, live.ref(), price);
     }
 
     /** What filling a slot of {@code stance} costs ({@code Hold.Cost}, folded); {@link Cost#FREE} for none. */
@@ -296,8 +337,31 @@ public final class Stances {
      * for a stance naming none that stands.
      */
     public static boolean here(@Nonnull TrackStanceAsset stance, @Nullable String placement) {
-        List<String> trainers = PickTrainers.teachingAmong(named(stance));
+        List<String> trainers = trainers(stance);
         return trainers.isEmpty() || (placement != null && trainers.contains(TrackKey.normalize(placement)));
+    }
+
+    /**
+     * The trainers whose page holds and releases {@code stance}'s faces now ({@link #here}'s list), lower-cased, in
+     * order: empty for a stance held anywhere. What a page names to say where a face is held.
+     */
+    @Nonnull
+    public static List<String> trainers(@Nonnull TrackStanceAsset stance) {
+        return PickTrainers.teachingAmong(named(stance));
+    }
+
+    /**
+     * What of {@code requires} (a slot row's or a pick's {@code Requires}) is unmet for {@code player} now, every leaf,
+     * through the server's one evaluator: empty when all of it is met or it asks nothing; null when the player is not
+     * live, so nothing can be told. What a page reads to tell met needs from unmet ones. Their world thread.
+     */
+    @Nullable
+    public static List<GateRefusal> unmet(@Nonnull UUID player, @Nullable GateSpec requires) {
+        Ref<EntityStore> ref = PlayerAccess.liveRef(player);
+        if (ref == null) {
+            return null;
+        }
+        return StoreGates.refusals(requires, GateQuery.of(FactorContext.about(ref.getStore(), ref)));
     }
 
     /** The stance's {@code Where}, read through the takeovers for each track its faces sit on. */
@@ -466,7 +530,7 @@ public final class Stances {
         PickPayments.Paid paid = admin ? PickPayments.Paid.FREE
                 : PickPayments.charge(live.ref(), holdPrice(stance), "holding a face of the stance " + id);
         if (paid == null) {
-            return new Result(Status.CANNOT_PAY, id, face, null);
+            return Result.cannotPay(id, face, null, live.ref(), holdPrice(stance));
         }
         String slot = decision.slotId();
         if (!live.store().putStances(live.subject(), live.record().with(id, slot, face))) {
@@ -508,7 +572,7 @@ public final class Stances {
                 ? PickPayments.charge(live.ref(), breakPrice(stance), "releasing a face of the stance " + id)
                 : PickPayments.Paid.FREE;
         if (paid == null) {
-            return new Result(Status.CANNOT_PAY, id, face, slot);
+            return Result.cannotPay(id, face, slot, live.ref(), breakPrice(stance));
         }
         if (!live.store().putStances(live.subject(), live.record().without(id, slot))) {
             paid.refund();

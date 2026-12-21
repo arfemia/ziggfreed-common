@@ -68,8 +68,10 @@ public final class TrackCategoryAsset extends CategoryPresentationAsset
             .appendInherited(new KeyedCodec<>("Plate", PlateComposition.whole("category's Plate"), false),
                     (a, v) -> a.plate = v, a -> a.plate, (a, p) -> a.plate = p.plate)
             .documentation("The banner across the top of a page of each of this category's tracks, made from "
-                    + "pictures the game already has, each track's own picture drawn first; a track's own Plate "
-                    + "overrides it. One piece: a layer that writes it replaces the inherited one whole.").add()
+                    + "pictures the game already has, each track's own picture drawn first. Each track puts pictures "
+                    + "of its own in its places (the track's PlateItems), so its Items stand only for a track with "
+                    + "none; a track's own Plate overrides it. One piece: a layer that writes it replaces the "
+                    + "inherited one whole.").add()
             .build();
 
     public TrackCategoryAsset() {

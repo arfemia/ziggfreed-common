@@ -212,16 +212,32 @@ public final class PickService {
         }
     }
 
-    /** What a write did, what it was about, and how many picks a respec cleared or a swap or re-spend put back. */
+    /**
+     * What a write did, what it was about, and how many picks a respec cleared or a swap or re-spend put back; for
+     * {@link Status#CANNOT_PAY}, what the player still lacks of the price ({@code unpaid}, null when it could not be
+     * weighed), which is what the refusal says ({@code TrackText.refusal(Result)}).
+     */
     public record Result(@Nonnull Status status, @Nullable String trackId, @Nullable String pickId,
-                         @Nullable String slot, @Nonnull List<String> options, int count) {
+                         @Nullable String slot, @Nonnull List<String> options, int count, @Nullable Cost unpaid) {
 
         public Result {
             options = List.copyOf(options);
         }
 
+        /** A write that answers no price. */
+        public Result(@Nonnull Status status, @Nullable String trackId, @Nullable String pickId,
+                @Nullable String slot, @Nonnull List<String> options, int count) {
+            this(status, trackId, pickId, slot, options, count, null);
+        }
+
         static Result of(@Nonnull Status status) {
             return new Result(status, null, null, null, List.of(), 0);
+        }
+
+        /** {@link Status#CANNOT_PAY}: {@code price} could not be charged to the player at {@code ref}. */
+        @Nonnull
+        static Result cannotPay(@Nonnull Ref<EntityStore> ref, @Nonnull Cost price) {
+            return new Result(Status.CANNOT_PAY, null, null, null, List.of(), 0, PickPayments.unpaid(ref, price));
         }
 
         public boolean done() {
@@ -247,17 +263,37 @@ public final class PickService {
         }
     }
 
-    /** A track's saved builds for one player: how many it keeps, the one in use (0 for none), and each slot. */
-    public record Loadouts(@Nonnull String trackId, int max, int active, @Nonnull List<LoadoutView> slots) {
+    /**
+     * One saved build a row of the track numbers that is not open to the player yet ({@code LoadoutSlots.closed}): its
+     * number, how many picks they saved there while it was open (kept, and back the moment it opens again), the key
+     * pick that opens it (lower-cased, null for a row opening on its {@code Requires} alone), the row's
+     * {@code HintKey} (null for none) and where that key is got now ({@link PickSources}, none for no key).
+     */
+    public record LockedLoadout(int slot, int picks, @Nullable String keyPick, @Nullable String hintKey,
+                                @Nonnull PickSources sources) {
+
+        /** A build whose key's sources are not read. */
+        public LockedLoadout(int slot, int picks, @Nullable String keyPick, @Nullable String hintKey) {
+            this(slot, picks, keyPick, hintKey, PickSources.NONE);
+        }
+    }
+
+    /**
+     * A track's saved builds for one player: how many it keeps, the one in use (0 for none), each open slot, and the
+     * builds its rows number that are not open to them yet ({@code locked}, ascending).
+     */
+    public record Loadouts(@Nonnull String trackId, int max, int active, @Nonnull List<LoadoutView> slots,
+                           @Nonnull List<LockedLoadout> locked) {
 
         public Loadouts {
             slots = List.copyOf(slots);
+            locked = List.copyOf(locked);
         }
 
         /** No saved builds on {@code trackId}. */
         @Nonnull
         public static Loadouts none(@Nonnull String trackId) {
-            return new Loadouts(trackId, 0, 0, List.of());
+            return new Loadouts(trackId, 0, 0, List.of(), List.of());
         }
     }
 
@@ -398,6 +434,20 @@ public final class PickService {
     }
 
     /**
+     * Does {@code player} hold the pick {@code pickId}, bought outright on {@code trackId}, as often as it may be taken,
+     * so a teach of it gives nothing ({@link #teach} answers {@link Status#MAXED}): what a shop asks before it sells a
+     * Pick reward. False for a pick that is none, a choice, or a player not live.
+     */
+    public static boolean held(@Nonnull UUID player, @Nullable String trackId, @Nullable String pickId) {
+        TrackPicks.PickDef pick = TrackPicks.pick(pickId);
+        TrackReading reading = trackId == null ? null : TrackService.read(TrackKey.player(player, trackId));
+        if (pick == null || pick.isChoice() || reading == null || !pick.trackId().equals(reading.def().id())) {
+            return false;
+        }
+        return reading.record().picks().takesOf(pick.id()) >= pick.asset().repeatMax();
+    }
+
+    /**
      * How many times {@code player} took the pick or option {@code id} on {@code trackId} counting only what lives
      * ({@code TrackPicks.liveCount}): exactly {@link #count} for a pick in no stance, and for one in a stance its
      * count while its face is held, else 0. What {@code ziggfreedcommon:track_pick} reads, and what a talent's proc,
@@ -530,7 +580,9 @@ public final class PickService {
     /**
      * {@code player}'s saved builds on {@code trackId}: every build open to them ({@code Loadouts.Max}, and each further
      * one whose {@code Loadouts.Slots} row is open), ascending, {@code max} how many that is; none when the track keeps
-     * none or they are not live. A build saved in a slot that has closed is kept, out of the list until it opens again.
+     * none or they are not live. A build saved in a slot that has closed is kept, out of the list until it opens again;
+     * each further build not open yet is listed apart ({@code locked}), with what was saved there and its row's key and
+     * line, so a page can say it exists and how it opens.
      */
     @Nonnull
     public static Loadouts loadouts(@Nonnull UUID player, @Nullable String trackId) {
@@ -544,8 +596,14 @@ public final class PickService {
         for (int slot : open) {
             slots.add(new LoadoutView(slot, state.loadout(slot).size(), state.activeLoadout() == slot));
         }
+        List<LockedLoadout> locked = new ArrayList<>();
+        for (LoadoutSlots.Closed closed : closedLoadouts(player, reading.def())) {
+            String key = closed.row().pick(reading.def().id());
+            locked.add(new LockedLoadout(closed.slot(), state.loadout(closed.slot()).size(), key,
+                    closed.row().hintKey(), key == null ? PickSources.NONE : PickSources.of(player, key)));
+        }
         return new Loadouts(reading.def().id(), open.size(),
-                open.contains(state.activeLoadout()) ? state.activeLoadout() : 0, slots);
+                open.contains(state.activeLoadout()) ? state.activeLoadout() : 0, slots, locked);
     }
 
     /**
@@ -562,6 +620,72 @@ public final class PickService {
         Ref<EntityStore> ref = PlayerAccess.liveRef(player);
         return LoadoutSlots.open(def.loadoutsMax(), rows, def.id(), ownership(player),
                 ref == null ? spec -> false : passer(ref));
+    }
+
+    /**
+     * The further builds {@code def}'s rows number that are not open to {@code player} ({@link LoadoutSlots#closed}),
+     * ascending, a build nothing on this server can open left out ({@link #reachable}). None for a track writing no
+     * rows.
+     */
+    @Nonnull
+    private static List<LoadoutSlots.Closed> closedLoadouts(@Nonnull UUID player, @Nonnull TrackDef def) {
+        List<SlotRow> rows = def.loadoutRows();
+        if (rows.isEmpty()) {
+            return List.of();
+        }
+        Ref<EntityStore> ref = PlayerAccess.liveRef(player);
+        GateQuery query = ref == null ? null : queryOf(ref);
+        return LoadoutSlots.closed(def.loadoutsMax(), rows, def.id(), ownership(player),
+                ref == null ? spec -> false : passer(ref), row -> reachable(row, def.id(), query));
+    }
+
+    /**
+     * Can anything on this server still open {@code row} on {@code trackId} for {@code query}'s player (null for none
+     * live: no lock is asked)? Not while its own {@code Requires} is shut for everyone ({@code ServerWideGates}), nor,
+     * for a row with a key, while that key is got nowhere here ({@link PickSources}: a trainer, a shop on sale, a quest
+     * on offer or the pick's own page): the one rule every locked saved build is shown by.
+     */
+    static boolean reachable(@Nonnull SlotRow row, @Nonnull String trackId, @Nullable GateQuery query) {
+        if (query != null && ServerWideGates.shuts(row.requires(), query)) {
+            return false;
+        }
+        String key = row.pick(trackId);
+        return key == null || PickSources.of(key, query).any();
+    }
+
+    /**
+     * What starts a content text word naming a saved build by its number ({@link #buildWord}):
+     * {@code "@build:<Pick id>"} reads the lowest saved build that key opens, {@code "@build:<Pick id>.Last"} the
+     * highest. A shop offer, a key's own name and a Claim selling a build say which one this way, read off the track's
+     * {@code Loadouts} ({@code Max} and the order of its {@code Slots}), so a change of either renames them all and no
+     * text spells a position.
+     */
+    public static final String BUILD_WORD = "@build:";
+
+    /** What ends a {@link #BUILD_WORD} reading the highest build its key opens. */
+    private static final String LAST_BUILD = ".Last";
+
+    /**
+     * The saved build the key pick a {@link #BUILD_WORD} names ({@code word}, past the prefix) opens on the key's own
+     * track, a typed number ({@link LoadoutSlots#openedBy}); null for a pick that is none, a track that is not usable or
+     * a key no row names, which the word's registry reads as nothing ({@code ContentArgs.unanswered}).
+     */
+    @Nullable
+    public static Object buildWord(@Nonnull String word) {
+        String text = word.trim();
+        boolean last = text.length() > LAST_BUILD.length()
+                && text.regionMatches(true, text.length() - LAST_BUILD.length(), LAST_BUILD, 0, LAST_BUILD.length());
+        String id = last ? text.substring(0, text.length() - LAST_BUILD.length()) : text;
+        TrackPicks.PickDef key = TrackPicks.pick(id);
+        TrackDef def = key == null ? null : TrackService.def(key.trackId());
+        if (def == null) {
+            return null;
+        }
+        List<Integer> builds = LoadoutSlots.openedBy(def.loadoutsMax(), def.loadoutRows(), def.id(), id);
+        if (builds.isEmpty()) {
+            return null;
+        }
+        return Long.valueOf(last ? builds.get(builds.size() - 1) : builds.get(0));
     }
 
     /** Is the saved build {@code slot} open to {@code player} on {@code def} ({@link #openLoadouts})? */
@@ -821,10 +945,10 @@ public final class PickService {
             return Result.of(status);
         }
         PickState state = climb.record().picks();
-        PickPayments.Paid paid = PickPayments.charge(climb.ref(), priceOf(pick, state.takesOf(pick.id())),
-                "the pick " + pick.id());
+        Cost price = priceOf(pick, state.takesOf(pick.id()));
+        PickPayments.Paid paid = PickPayments.charge(climb.ref(), price, "the pick " + pick.id());
         if (paid == null) {
-            return Result.of(Status.CANNOT_PAY);
+            return Result.cannotPay(climb.ref(), price);
         }
         PickState next = state.withTakes(pick.id(), 1).withoutRememberedTake(pick.id());
         // A rank a prestige put aside, bought again, leaves what is remembered; its undo puts it back at the head.
@@ -1021,10 +1145,10 @@ public final class PickService {
         if (respecced(def, state).size() == state.size()) {
             return Result.of(Status.NOTHING);
         }
-        PickPayments.Paid paid = PickPayments.charge(ref,
-                PickPayments.respecPrice(def, climb.record()), "the respec of " + def.id());
+        Cost price = PickPayments.respecPrice(def, climb.record());
+        PickPayments.Paid paid = PickPayments.charge(ref, price, "the respec of " + def.id());
         if (paid == null) {
-            return Result.of(Status.CANNOT_PAY);
+            return Result.cannotPay(ref, price);
         }
         Result result;
         try {
@@ -1150,7 +1274,7 @@ public final class PickService {
         String source = "the respec " + respec.getId();
         PickPayments.Paid fee = admin ? PickPayments.Paid.FREE : PickPayments.charge(ref, feeOf(respec), source);
         if (fee == null) {
-            return Result.of(Status.CANNOT_PAY);
+            return Result.cannotPay(ref, feeOf(respec));
         }
         List<Climb> written = new ArrayList<>();
         for (Map.Entry<String, PickState> next : plan.after().entrySet()) {
@@ -1206,7 +1330,7 @@ public final class PickService {
                 "taking back what the respec " + respec.respecId() + " gave");
         if (back == null) {
             PickUndo.putBack(player, entry);
-            return Result.of(Status.CANNOT_PAY);
+            return Result.cannotPay(ref, respec.given());
         }
         List<Climb> written = new ArrayList<>();
         for (Map.Entry<String, Climb> one : climbs.entrySet()) {
@@ -1403,10 +1527,11 @@ public final class PickService {
             return Result.of(Status.UNSAVED);
         }
         // A swap to the build in use only puts it back as it was saved: nothing is gained by paying, so it is free.
-        PickPayments.Paid paid = active == slot ? PickPayments.Paid.FREE
-                : PickPayments.charge(ref, def.swapCost(), "a build swap on " + def.id());
+        String swapSource = "a build swap on " + def.id();
+        Cost swap = active == slot ? Cost.FREE : CommerceFold.cost(def.swapCost(), swapSource);
+        PickPayments.Paid paid = PickPayments.charge(ref, swap, swapSource);
         if (paid == null) {
-            return Result.of(Status.CANNOT_PAY);
+            return Result.cannotPay(ref, swap);
         }
         PickState base = state;
         if (linked && active != slot) {
@@ -2022,6 +2147,17 @@ public final class PickService {
         }
         Ref<EntityStore> ref = PlayerAccess.liveRef(player);
         return ref == null || PickPayments.canPay(ref, price) ? Status.DONE : Status.CANNOT_PAY;
+    }
+
+    /**
+     * What {@code player} still lacks of the price of the take of {@code pickId} after {@code taken} owned
+     * ({@link #price(String, int)}), read without charging: what a page says beside {@link Status#CANNOT_PAY} before a
+     * press, as the press's own {@link Result#unpaid} says it after. Free when they can pay it, it is free, or they are
+     * not live here.
+     */
+    @Nonnull
+    public static Cost unpaid(@Nonnull UUID player, @Nullable String pickId, int taken) {
+        return PickPayments.unpaid(player, price(pickId, taken));
     }
 
     /**

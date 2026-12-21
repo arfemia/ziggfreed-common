@@ -9,9 +9,9 @@ import java.util.function.Predicate;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
-import com.hypixel.hytale.server.core.asset.common.CommonAssetRegistry;
 import com.ziggfreed.common.icon.IconSpec;
 import com.ziggfreed.common.icon.Portraits;
+import com.ziggfreed.common.icon.Textures;
 import com.ziggfreed.common.inventory.ItemIds;
 import com.ziggfreed.common.ui.UiRetint;
 import com.ziggfreed.common.ui.kit.Plate;
@@ -71,9 +71,8 @@ public record ComposedPlate(@Nullable String artTexture, @Nullable String fillHe
     public static ComposedPlate of(@Nullable PlateComposition composition, @Nullable String accent, int width,
             int height, @Nonnull Function<String, String> itemIcons, @Nonnull Function<String, String> portraits,
             @Nonnull Predicate<String> textureShips) {
-        String derived = darken(accent);
         if (composition == null) {
-            return new ComposedPlate(null, derived, null, null, List.of());
+            return new ComposedPlate(null, darken(accent), null, null, List.of());
         }
         List<Placed> placed = new ArrayList<>();
         for (PlateComposition.Placement placement : composition.items()) {
@@ -89,6 +88,82 @@ public record ComposedPlate(@Nullable String artTexture, @Nullable String fillHe
             placed.add(PlatePainter.placePicture(placement.x(), placement.y(), placement.size(), width, height,
                     (x, y, w, h) -> new Placed(icon, new Box(x, y, w, h), portrait)));
         }
+        return ground(composition, accent, width, height, textureShips, placed);
+    }
+
+    /**
+     * Where a plate puts pictures when its composition places none (or there is none): the shipped track categories'
+     * three, a little right of a banner's middle.
+     */
+    static final List<Place> DEFAULT_PLACES = List.of(new Place(580, 14, 72), new Place(665, 18, 72),
+            new Place(752, 16, 72));
+
+    /** One place a picture goes, by its top-left corner and side, as written (null for the kit's own). */
+    record Place(@Nullable Integer x, @Nullable Integer y, @Nullable Integer size) {
+    }
+
+    /**
+     * {@code composition} read onto a {@code width} x {@code height} plate as {@link #of(PlateComposition, String, int,
+     * int)} reads it, its pictures {@code items} in place of its own: the first item the server pictures takes the
+     * composition's first place, the next its second, and so on, so one composition serves many plates that each show
+     * their own (a track's banner under its category's). An item the server lacks is skipped, a place left over stays
+     * empty, and a composition that places no pictures (or none at all) lends the kit's {@link #DEFAULT_PLACES}. With
+     * no item the server pictures, the composition's own pictures stand.
+     */
+    @Nonnull
+    public static ComposedPlate of(@Nullable PlateComposition composition, @Nonnull List<String> items,
+            @Nullable String accent, int width, int height) {
+        return of(composition, items, accent, width, height, ItemIds::iconPath, ComposedPlate::portraitPath,
+                ComposedPlate::textureShips);
+    }
+
+    /** {@link #of(PlateComposition, List, String, int, int)} over injected readings (a test's). */
+    @Nonnull
+    public static ComposedPlate of(@Nullable PlateComposition composition, @Nonnull List<String> items,
+            @Nullable String accent, int width, int height, @Nonnull Function<String, String> itemIcons,
+            @Nonnull Function<String, String> portraits, @Nonnull Predicate<String> textureShips) {
+        List<Place> places = new ArrayList<>();
+        if (composition != null) {
+            for (PlateComposition.Placement placement : composition.items()) {
+                places.add(new Place(placement.x(), placement.y(), placement.size()));
+            }
+        }
+        if (places.isEmpty()) {
+            places.addAll(DEFAULT_PLACES);
+        }
+        List<Placed> placed = new ArrayList<>();
+        List<String> seen = new ArrayList<>();
+        for (String item : items) {
+            if (placed.size() >= Math.min(places.size(), PlateComposition.MAX_PICTURES)) {
+                break;
+            }
+            String key = item == null || item.isBlank() ? null : item.trim().toLowerCase(Locale.ROOT);
+            if (key == null || seen.contains(key)) {
+                continue;
+            }
+            seen.add(key);
+            String icon = safely(itemIcons, item.trim());
+            if (icon == null) {
+                continue;
+            }
+            Place place = places.get(placed.size());
+            placed.add(PlatePainter.placePicture(place.x(), place.y(), place.size(), width, height,
+                    (x, y, w, h) -> new Placed(icon, new Box(x, y, w, h), false)));
+        }
+        if (placed.isEmpty()) {
+            return of(composition, accent, width, height, itemIcons, portraits, textureShips);
+        }
+        if (composition == null) {
+            return new ComposedPlate(null, darken(accent), null, null, placed);
+        }
+        return ground(composition, accent, width, height, textureShips, placed);
+    }
+
+    /** {@code composition}'s ground (its texture, fill, sky and glow) under {@code placed}. */
+    @Nonnull
+    private static ComposedPlate ground(@Nonnull PlateComposition composition, @Nullable String accent, int width,
+            int height, @Nonnull Predicate<String> textureShips, @Nonnull List<Placed> placed) {
+        String derived = darken(accent);
         PlateComposition.Gradient sky = composition.gradient();
         String fill = sky != null ? sky.bottom()
                 : composition.background() != null ? composition.background() : derived;
@@ -134,13 +209,7 @@ public record ComposedPlate(@Nullable String artTexture, @Nullable String fillHe
 
     /** Does the game ship this Common-rooted texture, or its {@code @2x} twin? False in a JVM with no asset registry. */
     static boolean textureShips(@Nonnull String path) {
-        try {
-            String unix = path.replace('\\', '/');
-            return CommonAssetRegistry.hasCommonAsset(unix) || (unix.endsWith(".png")
-                    && CommonAssetRegistry.hasCommonAsset(unix.substring(0, unix.length() - 4) + "@2x.png"));
-        } catch (Throwable t) {
-            return false;
-        }
+        return Textures.ships(path);
     }
 
     @Nullable

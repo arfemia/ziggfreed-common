@@ -270,6 +270,32 @@ public final class RewardGrants {
     }
 
     /**
+     * Does {@code subject} hold already everything {@code rewards} would give ({@link RewardHandler#held}, each asked of
+     * its kind's handler in {@code kinds})? What a payout that charges first asks, so a price is never taken for
+     * nothing: false for an empty list, a kind nothing handles, or any one reward that would give something.
+     */
+    public static boolean heldAll(@Nonnull List<RewardSpec> rewards, @Nonnull Subject subject,
+            @Nonnull RewardKindRegistry kinds) {
+        if (rewards.isEmpty()) {
+            return false;
+        }
+        for (RewardSpec spec : rewards) {
+            RewardHandler handler = spec == null ? null : kinds.handler(spec.kind());
+            if (handler == null) {
+                return false;
+            }
+            try {
+                if (!handler.held(spec, subject)) {
+                    return false;
+                }
+            } catch (RuntimeException | LinkageError e) {
+                return false; // a kind that cannot tell sells as before
+            }
+        }
+        return true;
+    }
+
+    /**
      * The gate's reason token for the first of {@code rewards} whose own {@code Requires}
      * ({@link RewardSpec#requires()}) refuses {@code subject}, or null when every reward would pay them: what a
      * payout that charges first asks before it charges, since {@link #grantAll} pays a refused reward nothing.

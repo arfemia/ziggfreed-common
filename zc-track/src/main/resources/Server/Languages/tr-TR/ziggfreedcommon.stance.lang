@@ -34,7 +34,6 @@ section.faces = Tutabileceklerin
 # A kind's section: {0} the kind, {1} how many are held, {2} the most that may be.
 section.kind = {0}: {1, number} tutuluyor
 section.kind.capped = {0}: {2, number} içinden {1, number} tutuluyor
-slot.meta.empty = Boş
 slot.meta.closed = Kapalı
 state.held = Tutuluyor
 state.open = Açık

@@ -1,5 +1,7 @@
 package com.ziggfreed.common.i18n;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.List;
 import java.util.Map;
 
@@ -55,6 +57,29 @@ public final class Msg {
      */
     private static final String NUM_KEY = "ziggfreedcommon.fmt.num";
 
+    /**
+     * A fraction's shape ({@code "{0, number}.{1}"}: the whole part grouped by the client, the locale's decimal mark,
+     * the fraction's digits), and its negative twin. Every double and float an arg carries binds through them
+     * ({@link #bindNumber}), never as the engine's double param, which the client prints with three decimals whatever
+     * the value ({@code 8.0} as {@code 8.000}, {@code 2.5} as {@code 2.500}): its double formatting is a fixed
+     * {@code "N"} of the culture's three fraction digits, and the lang formatter has no pattern to trim them.
+     */
+    private static final String DECIMAL_KEY = "ziggfreedcommon.fmt.decimal";
+    private static final String DECIMAL_NEGATIVE_KEY = "ziggfreedcommon.fmt.decimal.negative";
+
+    /** The most fraction digits a number shows: the client's own most, so nothing it ever showed is lost. */
+    private static final int FRACTION_DIGITS = 3;
+
+    /** Past this a double holds no fraction worth showing and no long holds it: it binds as the engine's double. */
+    private static final double WHOLE_LIMIT = 1e15;
+
+    /**
+     * The count-beside-a-name key ({@code "{0, number} {1}"}) backing {@link #amount}, translated in every locale
+     * this jar carries (a language that reads name-first reorders its blanks). Same full-registered-id rule as
+     * {@link #CAT_KEY}.
+     */
+    private static final String AMOUNT_KEY = "ziggfreedcommon.fmt.amount";
+
     private Msg() {
     }
 
@@ -98,6 +123,17 @@ public final class Msg {
     @Nonnull
     public static Message num(long value) {
         return key(NUM_KEY, value);
+    }
+
+    /**
+     * A count beside what it counts ("40 Bounty Tokens", "3 Iron Ore", "12 Stamina"): {@code count} a typed numeric
+     * param, so the player's own client groups its digits, and {@code name} a nested {@link Message}. The library's
+     * one reading of an amount and its name: a price's part, a part of a price still missing ({@link NeedText}) and a
+     * cost a cast lacks all read through it, so a translator writes the order once.
+     */
+    @Nonnull
+    public static Message amount(long count, @Nonnull Message name) {
+        return key(AMOUNT_KEY, count, name);
     }
 
     /**
@@ -208,8 +244,8 @@ public final class Msg {
             case Message msg -> m.param(key, msg);
             case Integer i -> m.param(key, (int) i);
             case Long l -> m.param(key, (long) l);
-            case Double d -> m.param(key, (double) d);
-            case Float f -> m.param(key, (float) f);
+            case Double d -> bindNumber(m, key, d);
+            case Float f -> bindNumber(m, key, f);
             case Boolean b -> m.param(key, (boolean) b);
             // A String (or any other) arg is wrapped as a NESTED raw Message via the
             // param(key, Message) overload, NOT the bare param(key, String) overload -
@@ -218,5 +254,45 @@ public final class Msg {
             // Message routes through messageParams and always resolves.
             default -> m.param(key, Message.raw(arg.toString()));
         }
+    }
+
+    /**
+     * A double or float arg, the one place every such number binds: rounded to {@link #FRACTION_DIGITS} places, a
+     * whole value as a long (the client groups it, {@code 8} and {@code 15,000}), a fraction as {@link #decimal} (only
+     * the digits it needs, {@code 2.5}, {@code 0.25}). Every slot shape reads it right on the client (release 0.8.3):
+     * the client's formatter holds each param as one value, a nested message as its plain text, so {@code {0}} and
+     * {@code {0, number}} print that text, and {@code {0, plural, ...}} parses it as a whole number, a fraction failing
+     * to 0, and prints only the chosen option: {@code other} where 0 takes it (English and most), as the engine's
+     * double did, since its text fails the same parse. Under French, Portuguese and Russian rules 0 takes {@code one}
+     * or {@code many}, for this shape and the double alike; no single param can do better. A message param printing
+     * over a plural's option is the SERVER's formatter ({@code MessageUtil.formatText}: logs, kick reasons), never a
+     * player's screen. Not finite or past {@link #WHOLE_LIMIT}: the engine's double, as before.
+     */
+    private static void bindNumber(@Nonnull Message m, @Nonnull String key, double value) {
+        if (!Double.isFinite(value) || Math.abs(value) >= WHOLE_LIMIT) {
+            m.param(key, value);
+            return;
+        }
+        BigDecimal shown = BigDecimal.valueOf(value).setScale(FRACTION_DIGITS, RoundingMode.HALF_UP)
+                .stripTrailingZeros();
+        if (shown.scale() <= 0) {
+            m.param(key, shown.longValueExact());
+            return;
+        }
+        m.param(key, decimal(shown));
+    }
+
+    /**
+     * A number with a fraction, as the client's own grouping of its whole part, the locale's decimal mark (the lang
+     * value's) and its fraction digits ({@code 1234.05} reads {@code 1,234.05}); a negative one through the negative
+     * shape, so {@code -0.5} keeps its sign.
+     */
+    @Nonnull
+    private static Message decimal(@Nonnull BigDecimal shown) {
+        BigDecimal size = shown.abs();
+        String plain = size.toPlainString();
+        String digits = plain.substring(plain.indexOf('.') + 1);
+        long whole = size.longValue();
+        return key(shown.signum() < 0 ? DECIMAL_NEGATIVE_KEY : DECIMAL_KEY, whole, raw(digits));
     }
 }

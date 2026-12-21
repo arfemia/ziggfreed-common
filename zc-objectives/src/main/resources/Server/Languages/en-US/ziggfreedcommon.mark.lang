@@ -6,8 +6,10 @@
 # How a name and a mark sit together in a menu or a chat line: {0} is the name, {1} the mark's sign.
 name = {0} {1}
 
-# How a Mark reward reads on a reward chip: {0} is the mark's name, {1} its sign.
-chip = Mark: {0} {1}
+# How a Mark reward reads on a reward chip: {0} is the mark's name (which often says Mark itself, so the line never
+# does), {1} its sign. chip.plain is a mark with no sign of its own.
+chip = {0}: shows {1} after your name
+chip.plain = {0}: shows after your name
 
 # The notice when a player gets a mark: {0} is its name, {1} its sign.
 unlocked = New mark: {0} {1}

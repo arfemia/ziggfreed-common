@@ -45,6 +45,9 @@ final class ZigTrackUndoCommand extends TrackTargetCommand {
                             TrackText.pickName(result.options().isEmpty() ? result.pickId() : result.options().get(0)));
                 }
             }
+            // A kind respec's undo takes back what it gave: one that cannot be paid says what is still lacking.
+            case CANNOT_PAY -> TrackCommandMessages.refusedBecause(ctx, "undo.cannot_pay",
+                    TrackText.refusal(result, target.who()), target.name());
             default -> TrackCommandMessages.detail(ctx, "undo.none", target.name(), PickService.undoWindowMinutes());
         }
     }

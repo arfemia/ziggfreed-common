@@ -75,8 +75,8 @@ layout.part.need = answering a need
 layout.part.cap = a cap
 
 # What a player is told when a way in (a block, a character, a conversation) cannot send them into a dungeon.
-# {0} is the dungeon's name, {1} its season's. In entry.cost, {1} is the item the dungeon takes on the way in and
-# {2} how many; the dungeon's own hint line, when it names one, shows under it.
+# {0} is the dungeon's name, {1} its season's. In entry.cost, {1} is what the player still lacks to go in (need.line:
+# each item and how many more); the dungeon's own hint line, when it names one, shows under it.
 entry.off = {0} is closed for now.
 entry.out_of_season = {0} only opens during {1}.
 entry.out_of_season.unnamed = {0} only opens in its season.
@@ -86,7 +86,7 @@ entry.inside = You are already in a dungeon. Leave it first.
 entry.copy_gone = {0} closed just as you got there. Try again.
 entry.unavailable = {0} cannot be entered right now.
 entry.unavailable.unnamed = That dungeon cannot be entered right now.
-entry.cost = You need {1} x{2, number} to go into {0}.
+entry.cost = You cannot go into {0} yet. {1}
 # A tier the party has not opened: {0} is the tier, {1} the dungeon every member standing with them must clear first.
 entry.tier_locked = {0} is not open to your party yet. Everyone with you needs to clear {1} first.
 # The title of the Claim that gives a dungeon's entry cost back when its area fails to open after the loading

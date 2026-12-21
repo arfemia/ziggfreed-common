@@ -61,7 +61,7 @@ public final class TreeActions {
 
     /**
      * One of a page's own tools ({@code Tab} on the event: which): a track page's plan switch, its plan's spend, the
-     * take back of remembered picks, a talent added to or taken out of the plan, the numbers shown or hidden.
+     * take back of remembered picks, a talent added to or taken out of the plan.
      */
     public static final String TOOL = "tool";
 

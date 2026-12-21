@@ -1,0 +1,4 @@
+{
+  "$Comment": "The game's Stamina stat, pictured by the icon of the game's own maximum stamina buff wherever a page draws it beside what raises it, such as a talent. Point Icon at another item or texture to change it.",
+  "Icon": { "TexturePath": "UI/StatusEffects/Stamina/Large.png" }
+}

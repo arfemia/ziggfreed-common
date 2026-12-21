@@ -67,7 +67,6 @@ respec.kind.nothing = Você não tem nada que {0} limparia.
 # A Track reward as it reads in a reward list: {0} the amount, {1} the track's name.
 reward.gain = +{0, number} {1}
 reward.loss = {0, number} {1}
-reward.minutes = {0, number} minutos de {1}
 # A lamp (minutes of play a player puts into tracks of their choice). lamp.item.* is the item's tooltip line: {0} the
 # minutes each pick pays, {1} how many picks. lamp.reward is how it reads in a reward list. lamp.pays is what one pick
 # pays beside it on the picker, lamp.paid the chat line after: {0} the amount, {1} the track.
@@ -75,7 +74,6 @@ lamp.item.name = Lamparina de Prática
 lamp.item.description = Use para escolher para onde vão os minutos de jogo.
 lamp.item.one = Use para escolher para onde vão {0, number} minutos de jogo. Eles pagam no seu próprio nível ali.
 lamp.item.many = Use para escolher {1, number} lugares diferentes para {0, number} minutos de jogo cada. Cada um paga no seu próprio nível ali.
-lamp.reward = Uma Lamparina de Prática: {0, number} minutos de jogo por {1, number} {1, plural, one {escolha} other {escolhas}}
 lamp.title = Lamparina de Prática
 lamp.line.one = Escolha para onde vão {0, number} minutos de jogo. Eles pagam no seu nível ali.
 lamp.line.many = Escolha {1, number} lugares diferentes para {0, number} minutos de jogo cada. Cada um paga no seu nível ali.
@@ -329,11 +327,11 @@ command.stance.list.held = {0}: {1}
 command.stance.list.empty = {0}: vazio
 command.stance.list.closed = {0}: fechado
 # In the hold and release lines {0} is the stance, {1} the player, {2} what was held or released, and {3} the slot it
-# went into, or why it was refused.
+# went into. Why a hold or a release was refused follows the refused line as its own sentence.
 command.stance.hold.done = {1} agora mantém {2} em {0}, {3}.
-command.stance.hold.refused = {1} não pode manter {2} em {0}. {3}
+command.stance.hold.refused = {1} não pode manter {2} em {0}.
 command.stance.release.done = {1} soltou {2} de {0}.
-command.stance.release.refused = {1} não pode soltar {2} de {0}. {3}
+command.stance.release.refused = {1} não pode soltar {2} de {0}.
 # The World Rules screen on the owner menu (OwnerForms/Track_World_Rules.json), which edits track-world-rules.json one
 # rule at a time.
 form.rules.title = Regras do Mundo
@@ -635,7 +633,6 @@ form.builds.heading.builds = Builds
 form.builds.max = Builds para todos
 form.builds.max.hint = Quantas builds cada jogador pode salvar na trilha e alternar entre elas. 0 não deixa nenhuma além das que uma chave abre.
 form.builds.slots = Builds adicionais
-form.builds.slots.hint = Cada build extra é o seu número, um sinal de igual e a escolha que a abre, separados por vírgulas: III=Your_Build_Key. A palavra Track entre chaves dentro de uma escolha vale pelo id da própria trilha. Um número igual ou menor que o de cima não muda nada. A condição própria de uma build fica no arquivo.
 form.builds.heading.swap = Preço da troca
 form.builds.swap.essence = Essência da Vida por troca
 form.builds.swap.essence.hint = Quanto custa, em Essência da Vida, uma troca para uma build salva. 0 é de graça.

@@ -11,8 +11,8 @@ import javax.annotation.Nullable;
 
 import com.hypixel.hytale.server.core.Message;
 import com.ziggfreed.common.grant.Grant;
+import com.ziggfreed.common.i18n.ContentKeys;
 import com.ziggfreed.common.i18n.Msg;
-import com.ziggfreed.common.icon.Portraits;
 import com.ziggfreed.common.progress.gate.GateRefusal;
 import com.ziggfreed.common.progress.gate.RefusalLines;
 import com.ziggfreed.common.track.TrackDef;
@@ -21,6 +21,7 @@ import com.ziggfreed.common.track.TrackText;
 import com.ziggfreed.common.track.asset.TrackAsset;
 import com.ziggfreed.common.track.asset.TrackCategoryAsset;
 import com.ziggfreed.common.track.asset.TrackCategoryConfig;
+import com.ziggfreed.common.track.pick.PickPicture;
 import com.ziggfreed.common.track.pick.PickService;
 import com.ziggfreed.common.track.pick.PickService.Status;
 import com.ziggfreed.common.track.pick.TrackPickAsset;
@@ -87,7 +88,6 @@ final class TreePagePlan {
     static final String SPEND = "#SpendButton";
     static final String UNDO = "#UndoButton";
     static final String HINT = "#PanelHint";
-    static final String NUMBERS = "#NumbersToggle";
     static final String NOW = "#PanelNow";
     static final String NOW_HEAD = "#PanelNowHead";
     static final String NOW_LINE = "#PanelNowLine";
@@ -112,7 +112,7 @@ final class TreePagePlan {
     static final String TOOL_PLAN = "plan";
     static final String TOOL_SPEND_PLAN = "spendplan";
     static final String TOOL_RESPEND = "respend";
-    static final String TOOL_NUMBERS = "numbers";
+    static final String TOOL_LOCKED_BUILD = "lockedbuild";
 
     /** The pages of the window a track page opens ({@link TreeActions#OPEN}'s {@code Tab}, before its id). */
     static final String OPEN_CHOOSE = "choose:";
@@ -160,28 +160,47 @@ final class TreePagePlan {
             needs = List.copyOf(needs);
             faces = List.copyOf(faces);
         }
-
-        /** Are there numbers to show (what the talent gives now, and at its next rank)? */
-        boolean numbers() {
-            return now != null || next != null;
-        }
     }
 
     /**
      * The tools over the board: the saved builds (each a tile, the one in use lit), the open builds the toolbar has no
-     * room for (each a tile on the row under it, {@link #BUILD_TILES_MORE}; empty for none), the build Compare opens
-     * beside the one in use (0 for none: no other build is open), the plan's switch, its places still to take, whether
-     * the points now allow Spend my plan, the remembered takes waiting to be taken back, what the places still to take
-     * cost in this track's points ({@code planPoints}: a rank's cost each, so a perk at 3 points counts 3) and the
-     * points there are to spend ({@code points}).
+     * room for (each a tile on the row under it, {@link #BUILD_TILES_MORE}; empty for none), the next build not open yet
+     * ({@code locked}, a tile of its own among the open ones in build order, whose press says how it opens; null for
+     * none), the build
+     * Compare opens beside the one in use (0 for none: fewer than two builds are open, so there is nothing to compare),
+     * the plan's switch, its places still to take, whether the points now allow Spend my plan, the remembered takes
+     * waiting to be taken back, what the places still to take cost in this track's points ({@code planPoints}: a rank's
+     * cost each, so a perk at 3 points counts 3) and the points there are to spend ({@code points}).
      */
     record Toolbar(@Nonnull List<PickService.LoadoutView> builds, @Nonnull List<PickService.LoadoutView> moreBuilds,
-            int compare, boolean planMode, int planLeft, boolean planSpends, int remembered, int planPoints,
-            int points) {
+            @Nullable PickService.LockedLoadout locked, int compare, boolean planMode, int planLeft,
+            boolean planSpends, int remembered, int planPoints, int points) {
 
         Toolbar {
             builds = List.copyOf(builds);
             moreBuilds = List.copyOf(moreBuilds);
+        }
+
+        /**
+         * Does the locked build's tile sit on the toolbar's own row: there while its open tiles leave a place, else on
+         * the row under it after the builds past the toolbar's room.
+         */
+        boolean lockedOnToolbar() {
+            return locked != null && builds.size() < MAX_TILES;
+        }
+
+        /**
+         * Where the locked build's tile stands among its row's open tiles (the toolbar's while {@link #lockedOnToolbar},
+         * else the row under it): before the first one numbered past it, so a row reads in build order ("Build 1 |
+         * Build 2: locked | Build 3" for a player who opened the third first); 0 with no locked build.
+         */
+        int lockedAt() {
+            List<PickService.LoadoutView> row = lockedOnToolbar() ? builds : moreBuilds;
+            int at = 0;
+            while (locked != null && at < row.size() && row.get(at).slot() < locked.slot()) {
+                at++;
+            }
+            return at;
         }
 
         /**
@@ -214,17 +233,16 @@ final class TreePagePlan {
     @Nonnull
     static Plan of(@Nonnull TrackPageRead read, @Nonnull TrackPageRead.Lookup lookup, @Nullable String selected,
             @Nullable String justTaken) {
-        return of(read, lookup, selected, justTaken, false, false);
+        return of(read, lookup, selected, justTaken, false);
     }
 
     /**
      * {@link #of(TrackPageRead, TrackPageRead.Lookup, String, String)} with the plan's switch ({@code planMode}: a press
-     * on a talent plans it) and the panel's numbers ({@code numbers}: what it gives now and at its next rank) as the
-     * player left them.
+     * on a talent plans it) as the player left it.
      */
     @Nonnull
     static Plan of(@Nonnull TrackPageRead read, @Nonnull TrackPageRead.Lookup lookup, @Nullable String selected,
-            @Nullable String justTaken, boolean planMode, boolean numbers) {
+            @Nullable String justTaken, boolean planMode) {
         Toolbar toolbar = toolbar(read, lookup, planMode);
         TrackTree.View tree = read.tree();
         if (tree == null) {
@@ -234,7 +252,7 @@ final class TreePagePlan {
         List<TreeBoard> boards = boards(read, lookup, shown);
         TrackTree.Node node = shown == null ? null : tree.node(shown);
         Panel panel = node == null ? null : panel(read, lookup, node,
-                node.pickId().equals(justTaken == null ? null : TrackKey.normalize(justTaken)), numbers);
+                node.pickId().equals(justTaken == null ? null : TrackKey.normalize(justTaken)));
         return new Plan(boards, panel, shown, toolbar);
     }
 
@@ -272,20 +290,49 @@ final class TreePagePlan {
         return null;
     }
 
-    /** The tools for {@code read}: its open builds, the one Compare opens, and the plan. */
+    /**
+     * The tools for {@code read}: its open builds, the next one not open yet, the one Compare opens (only with two
+     * builds or more open: with one, its own tile opens the same screen), and the plan.
+     */
     @Nonnull
     static Toolbar toolbar(@Nonnull TrackPageRead read, @Nonnull TrackPageRead.Lookup lookup, boolean planMode) {
         PickService.Loadouts loadouts = read.loadouts();
         int compare = 0;
-        for (PickService.LoadoutView build : loadouts.slots()) {
-            if (!build.active() && compare == 0) {
-                compare = build.slot();
+        if (loadouts.slots().size() > 1) {
+            for (PickService.LoadoutView build : loadouts.slots()) {
+                if (!build.active() && compare == 0) {
+                    compare = build.slot();
+                }
             }
         }
+        PickService.LockedLoadout locked = loadouts.locked().isEmpty() ? null : loadouts.locked().get(0);
         boolean spends = !read.plan().isEmpty() && read.left() > 0 && read.tree() != null;
         List<PickService.LoadoutView> tiles = tiles(loadouts.slots());
-        return new Toolbar(tiles, rest(loadouts.slots(), tiles), compare, planMode, read.plan().size(), spends,
-                read.remembered(), planPoints(read, lookup), read.left());
+        return new Toolbar(tiles, rest(loadouts.slots(), tiles), locked, compare, planMode, read.plan().size(),
+                spends, read.remembered(), planPoints(read, lookup), read.left());
+    }
+
+    /**
+     * What a press on the locked build's tile says (pure but for the words): its row's own line ({@code HintKey}, its
+     * number and the track's name in it), which names where the key is sold, so only while a shop does sell it; else
+     * that it opens with its key and who that is got from ({@code PickSources.where}); else that it is not open yet;
+     * and, when the player saved picks there while it was open, that they wait for it.
+     */
+    @Nonnull
+    static ToastSpec lockedToast(@Nonnull String trackId, @Nonnull PickService.LockedLoadout locked) {
+        Message how;
+        if (locked.hintKey() != null && (locked.keyPick() == null || locked.sources().sold())) {
+            how = ContentKeys.tr(locked.hintKey(), locked.slot(), trackName(trackId));
+        } else if (locked.keyPick() == null) {
+            how = TreeText.line("toast.build.locked", locked.slot());
+        } else {
+            Message key = TrackText.pickName(locked.keyPick());
+            Message where = locked.sources().where();
+            how = where == null ? TreeText.line("toast.build.locked.key", locked.slot(), key)
+                    : TreeText.line("toast.build.locked.key.at", locked.slot(), key, where);
+        }
+        return ToastSpec.of(ToastKind.INFO, locked.picks() > 0
+                ? TreeText.line("toast.build.locked.kept", how, locked.picks()) : how);
     }
 
     /**
@@ -504,17 +551,13 @@ final class TreePagePlan {
     }
 
     /**
-     * A talent's picture: its icon, else (no icon written, or an item the server does not ship) the family's missing
-     * picture, so a talent always draws on its node and a choice of faces with no icon still shows its faces.
+     * A talent's picture, which every tree surface draws (its node, its detail, a choice's cards, the compare view):
+     * the one reading every page that shows a pick asks ({@link PickPicture}), so a talent naming no icon still draws.
      */
     @Nonnull
     static Picture picture(@Nonnull TrackPageRead.Lookup lookup, @Nonnull String pickId) {
-        TrackPickAsset asset = lookup.asset(pickId);
-        return Picture.item(asset == null ? null : asset.icon()).or(NO_PICTURE);
+        return PickPicture.of(lookup, pickId);
     }
-
-    /** What a talent with no picture of its own draws. */
-    static final Picture NO_PICTURE = Picture.texture(Portraits.MISSING_TEXTURE);
 
     /**
      * Where a group of faces stands: its face taken reads as that face does; an untaken choice another track holds a
@@ -588,21 +631,14 @@ final class TreePagePlan {
 
     // ==================== the panel ====================
 
-    /** The panel for {@code node}, its numbers hidden. */
-    @Nonnull
-    static Panel panel(@Nonnull TrackPageRead read, @Nonnull TrackPageRead.Lookup lookup,
-            @Nonnull TrackTree.Node node, boolean shine) {
-        return panel(read, lookup, node, shine, false);
-    }
-
     /**
      * The panel for {@code node}: its medallion (its sheen played when {@code shine}, its place in the plan in its copper
-     * box), sentence, what it gives now and at its next rank (shown when {@code numbers}), needs, Spend (Choose for an
-     * untaken choice, which opens the Choose screen), Undo last, and Add to or Take out of my plan.
+     * box), sentence, what it gives now and at its next rank (one stat a line), needs, Spend (Choose for an untaken
+     * choice, which opens the Choose screen), Undo last, and Add to or Take out of my plan.
      */
     @Nonnull
     static Panel panel(@Nonnull TrackPageRead read, @Nonnull TrackPageRead.Lookup lookup,
-            @Nonnull TrackTree.Node node, boolean shine, boolean numbers) {
+            @Nonnull TrackTree.Node node, boolean shine) {
         TrackTree.View tree = read.tree();
         TrackTree.Branch branch = tree == null ? null : tree.branch(node.branch());
         TrackTree.Row row = rowOf(branch, node);
@@ -628,11 +664,9 @@ final class TreePagePlan {
         List<Grant> grants = lookup.grants(node.pickId());
         Message now = null;
         Message next = null;
-        if (numbers && !grants.isEmpty()) {
-            now = node.taken() > 0 ? TreeGrants.joined(TreeGrants.lines(grants, node.taken()))
-                    : TreeText.line("panel.nothing");
-            next = node.maxed() ? TreeText.line("panel.top")
-                    : TreeGrants.joined(TreeGrants.lines(grants, node.taken() + 1));
+        if (!grants.isEmpty()) {
+            now = node.taken() > 0 ? TreeGrants.stacked(grants, node.taken()) : TreeText.line("panel.nothing");
+            next = node.maxed() ? TreeText.line("panel.top") : TreeGrants.stacked(grants, node.taken() + 1);
         }
         boolean plannable = !node.off() && !node.atTrainer() && !node.maxed();
         boolean planned = !read.planPlaces(node.pickId()).isEmpty();
@@ -698,7 +732,8 @@ final class TreePagePlan {
         if (node.status() == Status.LOCKED && own == null && !lockHolds && (row == null || row.open())) {
             lines.add(ticked(TreeText.line("need.other"), false));
         }
-        List<DetailLine> price = lookup.priceLines(node.pickId(), node.taken());
+        // Ticked like every need above it once the player is short of it: which part is still missing.
+        List<DetailLine> price = lookup.priceLines(node.pickId(), node.taken(), node.unpaid());
         if (node.cost() <= 0) {
             if (price.isEmpty()) {
                 lines.add(DetailLine.of(Picture.NONE, TreeText.line("need.free")));
@@ -779,8 +814,9 @@ final class TreePagePlan {
 
     /**
      * Why a take was or would be refused, in the player's words: a row still locked by its branch's points says how many
-     * more, a choice closed off names the face held and its track, a trainer's pick where it is learned, and every other
-     * answer reads as every page that takes a pick says it ({@link TrackText#refusal(Status, int, Message)}).
+     * more, a choice closed off names the face held and its track, a trainer's pick where it is learned, a price the
+     * player cannot pay what they still lack of it, and every other answer reads as every page that takes a pick says it
+     * ({@link TrackText#refusal(Status, int, Message)}).
      */
     @Nonnull
     static Message reason(@Nonnull TrackPageRead read, @Nonnull TrackPageRead.Lookup lookup,
@@ -816,7 +852,7 @@ final class TreePagePlan {
                 return TrackText.nodeTaken(lookup.pickName(face), lookup.trackName(held.trackId()));
             }
         }
-        return TrackText.refusal(status, node.opensAt(), TrackText.name(read.def().asset()));
+        return TrackText.refusal(status, node.opensAt(), TrackText.name(read.def().asset()), node.unpaid());
     }
 
     /**
@@ -856,7 +892,7 @@ final class TreePagePlan {
         if (result.done()) {
             return ToastSpec.of(ToastKind.SUCCESS, TreeText.line("toast.taken", TrackText.pickName(pickId)));
         }
-        return ToastSpec.of(ToastKind.WARNING, TrackText.refusal(result.status()));
+        return ToastSpec.of(ToastKind.WARNING, TrackText.refusal(result));
     }
 
     /**
@@ -875,6 +911,8 @@ final class TreePagePlan {
             case NEEDED -> ToastSpec.of(ToastKind.WARNING, result.isBatch()
                     ? TreeText.line("toast.undo.needed.batch", result.count(), trackName(result.trackId()))
                     : TreeText.line("toast.undo.needed", undone(result)));
+            // A kind respec's undo takes back what it gave: a player who spent it hears what they still lack.
+            case CANNOT_PAY -> ToastSpec.of(ToastKind.WARNING, TrackText.refusal(result));
             default -> ToastSpec.of(ToastKind.WARNING, TreeText.line("action.failed"));
         };
     }
@@ -959,7 +997,7 @@ final class TreePagePlan {
         PickService.Result result = PickService.saveLoadout(player, trackId, slot);
         return result.done()
                 ? ToastSpec.of(ToastKind.SUCCESS, TreeText.line("build.toast.saved", slot, result.count()))
-                : ToastSpec.of(ToastKind.WARNING, TrackText.refusal(result.status()));
+                : ToastSpec.of(ToastKind.WARNING, TrackText.refusal(result));
     }
 
     /**
@@ -973,7 +1011,7 @@ final class TreePagePlan {
             case DONE -> ToastSpec.of(ToastKind.SUCCESS, TreeText.line("build.toast.swapped", slot, result.count()));
             case NOTHING -> ToastSpec.of(ToastKind.WARNING, TreeText.line("build.toast.in_use"));
             case UNSAVED -> null;
-            default -> ToastSpec.of(ToastKind.WARNING, TrackText.refusal(result.status()));
+            default -> ToastSpec.of(ToastKind.WARNING, TrackText.refusal(result));
         };
     }
 

@@ -279,6 +279,8 @@ public final class TrackBootstrap {
         BoostBootstrap.registerVocabulary();
         // A pick's line quoting how far a fertilizer reach rule's square goes (zc-world's growth store).
         TrackText.argSource(FertilizerReachConfig.WORD, FertilizerReachConfig::word);
+        // Any content line naming the saved build a key opens, by its number, read off the track's Loadouts.Slots.
+        TrackText.argSource(PickService.BUILD_WORD, PickService::buildWord);
     }
 
     /**

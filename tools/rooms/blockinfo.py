@@ -3,8 +3,8 @@ cells a multi-cell block writes. Read from item files (vanilla's and any pack's)
 
 Standard library only; run every tool here with `python -I`.
 
-- A block id is an item id under `Server/Item/Items/` (any depth). Its `BlockType` is merged over its `Parent`'s, key
-  by key and group by group, the way a child item inherits.
+- A block id is an item id under `Server/Item/Items/` (any depth) whose own file carries a `BlockType` key (`exists`).
+  Its `BlockType` is merged over its `Parent`'s, key by key and group by group, the way a child item inherits.
 - The colour is the block's `TextureComputedColor`, the one colour the game computes from its textures (or
   `ParticleColor`, else a hashed grey for an id no root ships), times its first `Tint` for a block the game tints
   (grass, moss), whose textures are grey.
@@ -146,6 +146,7 @@ class BlockInfo:
         self._docs = {}
         self._blocks = {}
         self._boxes = {}
+        self._own_block = {}
 
     def _doc(self, bid, seen=()):
         if bid in self._docs:
@@ -180,7 +181,19 @@ class BlockInfo:
         return self._boxes[name]
 
     def exists(self, name):
-        return base_id(name) in self.items
+        """Is `name` a block the game registers: an item whose own file carries a `BlockType` key? A child item that
+        leaves the key out takes its parent's block id and registers no block of its own (Item.java's BlockType field,
+        ContainedAssetCodec INHERIT_ID_AND_PARENT), so a prefab naming it fails to find the block; the child writes
+        `"BlockType": {}` to get one, inheriting the parent's, as vanilla's goblin lore notes do."""
+        bid = base_id(name)
+        if bid not in self._own_block:
+            path = self.items.get(bid)
+            own = False
+            if path:
+                with open(path, "r", encoding="utf-8-sig") as f:
+                    own = "BlockType" in json.load(f)
+            self._own_block[bid] = own
+        return self._own_block[bid]
 
     def get(self, name):
         bid = base_id(name)

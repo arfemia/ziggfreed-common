@@ -402,12 +402,52 @@ class TrackPagePlanTest {
                 "the same buttons: the row is left as it is, never bound twice");
     }
 
+    /**
+     * With one build open there is no Compare (nothing to compare it with) and the next build shows locked, its press
+     * saying how it opens and that the picks saved there are kept; with two open, Compare opens the other one. The
+     * locked tile stands among the open ones in build order, so a third opened before the second reads after it.
+     */
+    @Test
+    void oneOpenBuildHasNoCompareAndShowsTheNextLocked() throws IOException {
+        PickService.LockedLoadout second = new PickService.LockedLoadout(2, 4, null, null);
+        TreePagePlan.Toolbar one = TreePagePlan.toolbar(buildsRead(List.of(new PickService.LoadoutView(1, 6, true)),
+                List.of(second)), lookup, false);
+        assertEquals(0, one.compare(), "one build open: nothing to compare");
+        assertEquals(second, one.locked());
+        assertTrue(one.lockedOnToolbar(), "beside the one open build");
+        assertTrue(TreePagePlan.lockedToast("first", second).message().getMessageId().endsWith("toast.build.locked.kept"),
+                "picks saved there: the line says they are kept");
+        PickService.LockedLoadout empty = new PickService.LockedLoadout(2, 0, null, null);
+        assertTrue(TreePagePlan.lockedToast("first", empty).message().getMessageId().endsWith("toast.build.locked"));
+
+        TreePagePlan.Toolbar two = TreePagePlan.toolbar(buildsRead(List.of(new PickService.LoadoutView(1, 6, true),
+                new PickService.LoadoutView(2, 3, false)), List.of()), lookup, false);
+        assertEquals(2, two.compare(), "two open: Compare opens the other");
+        assertNull(two.locked(), "nothing closed, no locked tile");
+        assertFalse(two.lockedOnToolbar());
+
+        assertEquals(1, one.lockedAt(), "the locked second stands after the open first");
+        TreePagePlan.Toolbar thirdFirst = TreePagePlan.toolbar(buildsRead(List.of(new PickService.LoadoutView(1, 6, true),
+                new PickService.LoadoutView(3, 2, false)), List.of(second)), lookup, false);
+        assertEquals(1, thirdFirst.lockedAt(),
+                "the third opened first: the locked second stands between them, in build order");
+    }
+
     @Nonnull
     private TrackPageRead planRead(@Nonnull List<String> plan, int left) throws IOException {
         TrackDef def = def(100);
         return new TrackPageRead(def, tree(List.of(branch("first", 0, row(1, 0, 0, nodes("f", 1))))), 20, 20, 20, 0L,
                 0, left, 0, left, List.of(), List.of(), List.of(), false, false, 0, null, plan, 0,
                 PickService.Loadouts.none(def.id()));
+    }
+
+    @Nonnull
+    private TrackPageRead buildsRead(@Nonnull List<PickService.LoadoutView> open,
+            @Nonnull List<PickService.LockedLoadout> locked) throws IOException {
+        TrackDef def = def(100);
+        return new TrackPageRead(def, tree(List.of(branch("first", 0, row(1, 0, 0, nodes("f", 1))))), 20, 20, 20, 0L,
+                0, 5, 0, 5, List.of(), List.of(), List.of(), false, false, 0, null, List.of(), 0,
+                new PickService.Loadouts(def.id(), 1, 1, open, locked));
     }
 
     @Nonnull

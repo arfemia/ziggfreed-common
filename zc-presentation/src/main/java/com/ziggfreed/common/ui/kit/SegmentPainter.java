@@ -1,5 +1,7 @@
 package com.ziggfreed.common.ui.kit;
 
+import java.util.List;
+
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
@@ -100,6 +102,25 @@ public final class SegmentPainter {
             @Nonnull String host, @Nonnull Message label, boolean on, boolean check, boolean dot,
             @Nullable EventData binding) {
         return append(cmd, events, host, TEMPLATE_NARROW, label, on, check, dot, binding);
+    }
+
+    /** One segment of a {@link #row}: its label, whether it is on, its dot, and its press (null leaves it unbound). */
+    public record Segment(@Nonnull Message label, boolean on, boolean dot, @Nullable EventData press) {
+    }
+
+    /**
+     * A row of choices whose length rides the page's data (a filter by category): {@code host} cleared, then each of
+     * {@code segments} appended in order, painted and bound, all at the usual width when a row {@code room} wide holds
+     * them ({@link #fits}), else all narrow ({@link #appendNarrow}), so the row never runs past its room unevenly. In a
+     * build or a partial update alike, since it clears first.
+     */
+    public static void row(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events, @Nonnull String host,
+            @Nonnull List<Segment> segments, int room) {
+        cmd.clear(host);
+        String template = fits(segments.size(), room) ? TEMPLATE : TEMPLATE_NARROW;
+        for (Segment segment : segments) {
+            append(cmd, events, host, template, segment.label(), segment.on(), false, segment.dot(), segment.press());
+        }
     }
 
     @Nonnull

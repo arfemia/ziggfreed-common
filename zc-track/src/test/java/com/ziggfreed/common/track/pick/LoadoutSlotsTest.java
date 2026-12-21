@@ -18,8 +18,8 @@ import com.ziggfreed.common.track.asset.SlotRow;
 import com.ziggfreed.common.track.asset.TrackAsset;
 
 /**
- * Saved builds past {@code Loadouts.Max} open on their own row (the shared slot row a stance's slots use), the build's
- * number read off the row's id and {@code {Track}} in its key pick standing for the track's id; a track writing no rows
+ * Saved builds past {@code Loadouts.Max} open on their own row (the shared slot row a stance's slots use), each row the
+ * next build in order and {@code {Track}} in its key pick standing for the track's id; a track writing no rows
  * keeps exactly 1 to {@code Max} and asks nobody anything. And {@code ziggfreedcommon:track_picks_taken}'s count: the
  * owned takes of every pick or option a pattern names, {@code *} anywhere in it.
  */
@@ -46,40 +46,50 @@ class LoadoutSlotsTest {
     }
 
     @Test
-    void aRowPastMaxOpensOnItsKeyPickOnTheTrack() throws IOException {
-        TrackAsset track = track("{ \"Loadouts\": { \"Max\": 2, \"Slots\": ["
-                + " { \"Id\": \"II\", \"Pick\": \"Never_Asked\" },"
-                + " { \"Id\": \"III\", \"Pick\": \"Your_Build_Key_{Track}\" },"
-                + " { \"Id\": \"Fourth\" },"
-                + " { \"Id\": \"5\", \"Requires\": { \"Factors\": [ { \"Factor\": \"ziggfreedcommon:track_level\","
+    void eachRowIsTheNextBuildPastMaxAndShowsLockedOnlyWhileSomethingCanOpenIt() throws IOException {
+        TrackAsset track = track("{ \"Loadouts\": { \"Max\": 1, \"Slots\": ["
+                + " { \"Id\": \"Shelf\", \"Pick\": \"Shelf_Key_{Track}\", \"HintKey\": \"your.build.shelf.hint\" },"
+                + " { \"Id\": \"Prestige\", \"Pick\": \"Prestige_Key_{Track}\" },"
+                + " { \"Id\": \"Late\", \"Requires\": { \"Factors\": [ { \"Factor\": \"ziggfreedcommon:track_level\","
                 + " \"Param\": \"Your_Track\", \"Min\": 50 } ] } } ] } }");
         List<SlotRow> rows = track.loadouts().slots();
-        assertEquals("your_build_key_mining", rows.get(1).pick("Mining"), "{Track} is the track's id");
-        assertEquals("your_build_key_{track}", rows.get(1).pick(), "with no track, the key as written");
+        assertEquals("shelf_key_mining", rows.get(0).pick("Mining"), "{Track} is the track's id");
+        assertEquals("shelf_key_{track}", rows.get(0).pick(), "with no track, the key as written");
+        assertEquals("your.build.shelf.hint", rows.get(0).hintKey(), "a row's HintKey as written");
+        assertEquals(null, rows.get(1).hintKey(), "none written");
 
-        Predicate<String> keyed = "your_build_key_mining"::equals;
-        assertEquals(List.of(1, 2), LoadoutSlots.open(2, rows, "Mining", id -> false, spec -> false),
-                "a row numbered at or under Max changes nothing, an unnumbered row opens nothing");
-        assertEquals(List.of(1, 2, 3), LoadoutSlots.open(2, rows, "Mining", keyed, spec -> false),
-                "the third build opens on its key");
-        assertEquals(List.of(1, 2, 5), LoadoutSlots.open(2, rows, "Woodcutting", keyed, spec -> true),
-                "another track's key is another pick; a row's Requires opens it");
-        assertTrue(LoadoutSlots.isOpen(3, 2, rows, "Mining", keyed, spec -> false));
-        assertFalse(LoadoutSlots.isOpen(3, 2, rows, "Mining", id -> false, spec -> false), "closed without its key");
-    }
+        Predicate<String> prestige = "prestige_key_mining"::equals;
+        assertEquals(List.of(1), LoadoutSlots.open(1, rows, "Mining", id -> false, spec -> false));
+        assertEquals(List.of(1, 3), LoadoutSlots.open(1, rows, "Mining", prestige, spec -> false),
+                "the rows number the builds past Max in their order, whichever opens first");
+        assertEquals(List.of(1, 2, 3, 4), LoadoutSlots.open(1, rows, "Mining", id -> true, spec -> true));
+        assertEquals(List.of(1, 4), LoadoutSlots.open(1, rows, "Woodcutting", "shelf_key_mining"::equals,
+                spec -> true), "another track's key is another pick; a row's Requires opens it");
+        assertEquals(List.of(1, 2, 4), LoadoutSlots.open(2, rows, "Mining", prestige, spec -> false),
+                "Max is the one number: with 2 every row moves up one");
+        assertTrue(LoadoutSlots.isOpen(3, 1, rows, "Mining", prestige, spec -> false));
+        assertFalse(LoadoutSlots.isOpen(2, 1, rows, "Mining", prestige, spec -> false), "closed without its key");
+        assertFalse(LoadoutSlots.isOpen(5, 1, rows, "Mining", id -> true, spec -> true), "no row numbers it");
 
-    @Test
-    void aRowsIdReadsAsItsBuildNumber() {
-        assertEquals(1, SlotRow.numberOf("I"));
-        assertEquals(3, SlotRow.numberOf("iii"), "any case");
-        assertEquals(4, SlotRow.numberOf("IV"));
-        assertEquals(9, SlotRow.numberOf("IX"));
-        assertEquals(12, SlotRow.numberOf("XII"));
-        assertEquals(3, SlotRow.numberOf("3"));
-        assertEquals(0, SlotRow.numberOf("IIII"), "written the usual way only");
-        assertEquals(0, SlotRow.numberOf("Third"));
-        assertEquals(0, SlotRow.numberOf(""));
-        assertEquals(0, SlotRow.numberOf(null));
+        List<LoadoutSlots.Closed> all = LoadoutSlots.closed(1, rows, "Mining", id -> false, spec -> false,
+                row -> true);
+        assertEquals(List.of(2, 3, 4), all.stream().map(LoadoutSlots.Closed::slot).toList());
+        assertEquals("your.build.shelf.hint", all.get(0).row().hintKey(), "each closed build carries its row");
+        Predicate<SlotRow> noPrestigeSold = row -> !"prestige_key_mining".equals(row.pick("Mining"));
+        assertEquals(List.of(2, 4), LoadoutSlots.closed(1, rows, "Mining", id -> false, spec -> false, noPrestigeSold)
+                .stream().map(LoadoutSlots.Closed::slot).toList(),
+                "a build nothing on the server can open is never shown locked");
+        assertEquals(List.of(3, 4), LoadoutSlots.closed(1, rows, "Mining", "shelf_key_mining"::equals,
+                spec -> false, row -> true).stream().map(LoadoutSlots.Closed::slot).toList(),
+                "an open build is not closed");
+
+        // What a line naming the build a key opens reads: the number of the row naming that key, on that track.
+        assertEquals(List.of(2), LoadoutSlots.openedBy(1, rows, "Mining", "SHELF_KEY_MINING"), "any case");
+        assertEquals(List.of(3), LoadoutSlots.openedBy(2, rows, "Mining", "Shelf_Key_Mining"), "it follows Max");
+        assertEquals(List.of(), LoadoutSlots.openedBy(1, rows, "Mining", "Shelf_Key_Woodcutting"), "another track's");
+        assertEquals(List.of(), LoadoutSlots.closed(2, List.of(), "Mining", NOBODY, NO_GATE, row -> {
+            throw new AssertionError("a track with no rows asks nothing");
+        }), "a track with no rows has nothing closed and asks nobody");
     }
 
     @Test

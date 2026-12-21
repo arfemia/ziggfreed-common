@@ -19,6 +19,7 @@ import com.ziggfreed.common.commerce.page.CommercePages;
 import com.ziggfreed.common.commerce.page.CommerceRefusals;
 import com.ziggfreed.common.commerce.page.CommerceText;
 import com.ziggfreed.common.commerce.page.ShopStatuses;
+import com.ziggfreed.common.cost.Cost;
 import com.ziggfreed.common.i18n.Msg;
 import com.ziggfreed.common.progress.runtime.ProgressionRuntime;
 import com.ziggfreed.common.shop.ShopEngine;
@@ -179,11 +180,11 @@ public final class TrackOffers {
         Standing standing = standing(subject, offer);
         Message name = nameOf(offer);
         Message trackName = TrackText.name(track.asset());
-        Picture picture = Picture.item(offer.asset().getIcon());
+        Picture picture = Picture.item(CommerceChips.offerIcon(offer, CommercePages.resolvedDeps().rewardChips()));
         Tone tone = standing.bought() ? Tone.DONE : standing.ok() ? Tone.AVAILABLE : Tone.BLOCKED;
         Message word = TrainerText.line(standing.bought() ? "service.offers.state.bought"
                 : standing.ok() ? "service.state.ready" : "service.offers.state.locked");
-        List<DetailLine> price = CommerceChips.priceLines(CommerceEngines.shops().priceFor(subject, offer));
+        List<DetailLine> price = priceLines(subject, offer, standing);
         LedgerRow row = new LedgerRow(ROW + offer.offerId(), name, trackName, picture, tone, word,
                 price.size() == 1 ? price.get(0).text() : null, null, Mark.NONE, standing.bought());
         boolean buyable = standing.ok();
@@ -206,6 +207,29 @@ public final class TrackOffers {
             }
             return buy(now, current);
         }, TrainerText.line("service.offers.confirm"));
+    }
+
+    /**
+     * {@code offer}'s price as lines, each wallet named in the storefront's own words
+     * ({@code CommercePages.resolvedDeps().currencyNames()}, as {@link #refusalLines} names them); while the engine
+     * refuses it for want of payment, each part ticked met or short against what {@code subject} still lacks
+     * ({@code CostEngine.unpaid}), weighed and named by the shop's own cost engine.
+     */
+    @Nonnull
+    private static List<DetailLine> priceLines(@Nonnull Subject subject, @Nonnull ShopEntryOffer offer,
+            @Nonnull Standing standing) {
+        ShopEngine engine = CommerceEngines.shops();
+        Cost price = engine.priceFor(subject, offer);
+        Cost unpaid = null;
+        if (!standing.ok() && !standing.bought() && CommerceRefusals.of(standing.reason()).isUnpaid()) {
+            try {
+                unpaid = engine.costs().unpaid(subject, price);
+            } catch (Throwable t) {
+                SafeLog.fine("[trainer] what an offer's price still lacks could not be weighed: " + t.getMessage());
+            }
+        }
+        return CommerceChips.priceLines(engine.costs().currencies(), price, unpaid,
+                CommercePages.resolvedDeps().currencyNames());
     }
 
     @Nullable

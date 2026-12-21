@@ -1,6 +1,5 @@
 action.confirm = Bestätigen
 
-price.amount_and_name = {0, number} {1}
 reward.amount_and_name = +{0, number} {1}
 
 shop.title = Laden
@@ -72,8 +71,6 @@ refuse.disabled = Das ist nicht verfügbar.
 refuse.unknown_offer = Das wird nicht mehr verkauft.
 refuse.limit_daily = Davon hast du heute schon so viele gekauft, wie du darfst.
 refuse.limit_total = Davon hast du schon so viele gekauft, wie du je darfst.
-refuse.short_currency = Du brauchst noch {0}.
-refuse.short_item = {0}: Du brauchst noch {1, number}.
 refuse.no_room = Dein Inventar ist voll.
 refuse.cannot_pay = Das kannst du dir nicht leisten.
 refuse.refunded = Es konnte nichts geliefert werden, also hast du alles zurückbekommen.
@@ -84,7 +81,6 @@ refuse.quest_refused = Der kann gerade nicht angenommen werden.
 refuse.no_reroll = Der lässt sich nicht neu würfeln.
 refuse.reroll_cap = Du hast alle Neuwürfe dieser Runde verbraucht.
 refuse.reroll_no_alternative = Es gibt nichts anderes zum Tauschen.
-refuse.reroll_cannot_pay = Einen Neuwurf kannst du dir nicht leisten.
 board.slot.extra = Ein zusätzlicher Auftrag: {0}
 
 board.pill = Kopfgeld

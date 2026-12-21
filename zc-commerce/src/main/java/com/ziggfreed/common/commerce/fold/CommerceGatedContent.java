@@ -10,6 +10,7 @@ import com.hypixel.hytale.server.core.Message;
 import com.ziggfreed.common.board.asset.BoardAsset;
 import com.ziggfreed.common.board.asset.BoardConfig;
 import com.ziggfreed.common.board.asset.BoardSlotAsset;
+import com.ziggfreed.common.commerce.page.CommerceChips;
 import com.ziggfreed.common.commerce.page.CommerceLabels;
 import com.ziggfreed.common.commerce.page.CommerceText;
 import com.ziggfreed.common.i18n.Msg;
@@ -76,7 +77,7 @@ public final class CommerceGatedContent {
         RewardChip first = chips.isEmpty() ? null : chips.get(0);
         Message name = CommerceText.title(asset.getText(), CommerceText.RAW_ARGS,
                 first == null ? Msg.raw(offer.offerId()) : first.label());
-        String icon = asset.getIcon() != null ? asset.getIcon() : first == null ? null : first.iconItemId();
+        String icon = CommerceChips.offerIcon(offer, null);
         // The picture is the item itself only when it is the first reward's own item handed over.
         boolean item = icon != null && first != null && first.showsItem() && icon.equals(first.iconItemId());
         Message place = storefront == null ? null

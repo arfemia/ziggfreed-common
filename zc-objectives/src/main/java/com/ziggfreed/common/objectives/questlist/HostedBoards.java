@@ -26,6 +26,7 @@ import com.ziggfreed.common.commerce.fold.CommerceCatalogs;
 import com.ziggfreed.common.commerce.fold.CommerceEngines;
 import com.ziggfreed.common.commerce.fold.CommerceFold;
 import com.ziggfreed.common.commerce.page.CommerceRefusals;
+import com.ziggfreed.common.cost.Cost;
 import com.ziggfreed.common.i18n.Msg;
 import com.ziggfreed.common.npc.NpcIdentities;
 import com.ziggfreed.common.subject.Subject;
@@ -199,6 +200,15 @@ public final class HostedBoards {
     @Nonnull
     public static Message refusalLine(@Nullable String reason) {
         return CommerceRefusals.line(reason);
+    }
+
+    /**
+     * {@link #refusalLine(String)} for a press that refused a price ({@code price}, a reroll's): a price {@code subject}
+     * could not cover says what is still missing, in commerce's one wording for it.
+     */
+    @Nonnull
+    public static Message refusalLine(@Nullable String reason, @Nonnull Subject subject, @Nonnull Cost price) {
+        return CommerceRefusals.line(reason, CommerceEngines.costs(), subject, price, null);
     }
 
     /** The line a contract taken off a board reads with, the board's own. */

@@ -8,10 +8,12 @@ import javax.annotation.Nullable;
 
 import com.hypixel.hytale.server.core.Message;
 import com.ziggfreed.common.commerce.page.CommerceChips;
+import com.ziggfreed.common.cost.Cost;
 import com.ziggfreed.common.i18n.ContentKeys;
 import com.ziggfreed.common.track.TrackDef;
 import com.ziggfreed.common.track.TrackKey;
 import com.ziggfreed.common.track.TrackText;
+import com.ziggfreed.common.track.pick.PickPayments;
 import com.ziggfreed.common.track.pick.PickService;
 import com.ziggfreed.common.track.pick.PickService.Status;
 import com.ziggfreed.common.track.pick.TrackPickRespecAsset;
@@ -37,7 +39,8 @@ import com.ziggfreed.common.ui.toast.ToastKind;
  * the receipt back if the clearing cannot be kept), only within the trainer's {@code Reach} ({@link TrainerReach});
  * then what every {@link TrainerServices} entry offers for that track (the library's prestige, re-spend of what a
  * prestige put aside and suggested build, {@link ClimbServices}, or a mod's own in their place or beside them), each
- * shown only where it can do something for this player. Every refusal and every respec result reads as the track's
+ * shown only where it can do something for this player, each filed on its track's tile; a respec of a kind of pick
+ * spans every track, so it files on the part's own tile. Every refusal and every respec result reads as the track's
  * tree page says it ({@code TrackText.refusal}, {@code TrackText.respecLine}).
  */
 final class ServiceOffers {
@@ -53,8 +56,12 @@ final class ServiceOffers {
     static TrainerOffers offers(@Nonnull TrainerAt at, @Nullable PageSection entry) {
         List<TrainerEntry> entries = new ArrayList<>();
         for (TrackDef track : at.tracks()) {
-            entries.add(respec(at, track));
-            entries.addAll(TrainerServices.entries(at, track));
+            // Filed here, once, on the track they serve, so every service (a mod's own included) sits on its track's
+            // tile beside its lessons with no word from the service.
+            entries.add(respec(at, track).withTrack(track.id()));
+            for (TrainerEntry service : TrainerServices.entries(at, track)) {
+                entries.add(service.withTrack(track.id()));
+            }
         }
         for (TrackPickRespecAsset respec : TrackPickRespecConfig.getInstance().liveRespecs()) {
             if (respec.placements().contains(TrackKey.normalize(at.placementId()))) {
@@ -74,7 +81,9 @@ final class ServiceOffers {
         Message name = TrackText.respecName(respec);
         int clears = PickService.respecKindClears(at.playerId(), respecId);
         boolean ready = clears > 0;
-        List<DetailLine> price = CommerceChips.priceLines(PickService.respecKindFee(respecId));
+        Cost fee = PickService.respecKindFee(respecId);
+        Cost unpaid = PickPayments.unpaid(at.playerId(), fee);
+        List<DetailLine> price = CommerceChips.priceLines(fee, unpaid, null);
         List<DetailLine> back = CommerceChips.priceLines(PickService.respecKindRefund(at.playerId(), respecId));
         Message value = price.isEmpty() ? TrainerText.line("service.respec.free")
                 : price.size() == 1 ? price.get(0).text() : null;
@@ -95,7 +104,8 @@ final class ServiceOffers {
         DetailView page = new DetailView(picture, name, null, null, List.of(), null, null, null, lead,
                 List.of(new DetailBlock("price", TrainerText.line("service.respec.price"), null, priceBlock),
                         new DetailBlock("back", TrainerText.line("service.respec_kind.back"), null, backBlock)),
-                List.of(reset), ready ? null : TrackText.respecKindLine(Status.NOTHING, 0, name));
+                List.of(reset), !ready ? TrackText.respecKindLine(Status.NOTHING, 0, name)
+                        : unpaid.isFree() ? null : TrackText.cannotPay(unpaid));
         return TrainerEntry.confirmed(row, page, pressed -> buyKind(pressed, respecId, name),
                 TrainerText.line("service.respec.confirm"));
     }
@@ -114,7 +124,9 @@ final class ServiceOffers {
         Message name = TrackText.name(track.asset());
         int clears = PickService.respecClears(at.playerId(), track.id());
         boolean ready = clears > 0;
-        List<DetailLine> price = CommerceChips.priceLines(PickService.respecPrice(at.playerId(), track.id()));
+        Cost fee = PickService.respecPrice(at.playerId(), track.id());
+        Cost unpaid = PickPayments.unpaid(at.playerId(), fee);
+        List<DetailLine> price = CommerceChips.priceLines(fee, unpaid, null);
         Message value = price.isEmpty() ? TrainerText.line("service.respec.free")
                 : price.size() == 1 ? price.get(0).text() : null;
         Picture picture = Picture.item(track.asset().icon());
@@ -130,7 +142,8 @@ final class ServiceOffers {
         DetailView page = new DetailView(picture, title, name, null, List.of(), null, null, null,
                 TrainerText.line("service.respec.lead", name),
                 List.of(new DetailBlock("price", TrainerText.line("service.respec.price"), null, priceBlock)),
-                List.of(reset), ready ? null : TrackText.respecLine(Status.NOTHING, 0, name));
+                List.of(reset), !ready ? TrackText.respecLine(Status.NOTHING, 0, name)
+                        : unpaid.isFree() ? null : TrackText.cannotPay(unpaid));
         String trackId = track.id();
         return TrainerEntry.confirmed(row, page, pressed -> buy(pressed, trackId),
                 TrainerText.line("service.respec.confirm"));

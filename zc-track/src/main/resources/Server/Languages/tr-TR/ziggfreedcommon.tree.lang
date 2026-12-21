@@ -226,8 +226,6 @@ panel.now = Şimdi
 panel.next = Sonraki derece
 panel.top = En üst derecesinde
 panel.nothing = Henüz yok
-panel.numbers = Sayıları göster
-panel.words = Sayıları gizle
 action.choose = Seç
 
 # The Choose screen: one choice of the tree, face beside face.

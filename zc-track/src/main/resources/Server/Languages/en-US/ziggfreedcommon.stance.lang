@@ -1,5 +1,6 @@
 # What the stances say: things a player has learned that count only while held in a slot. The file name is the key
-# PREFIX: an entry here resolves as ziggfreedcommon.stance.<key>.
+# PREFIX: an entry here resolves as ziggfreedcommon.stance.<key>. A stance that writes Words (a key prefix) says any
+# page line in its own words: <Words>.<key> in its own lang file wins, with the same arguments.
 
 # How a requirement on a stance reading is named when nothing names the stance.
 factor.track_stance = held in a stance
@@ -19,6 +20,8 @@ refused.kind.named = No more {0} can be held at once. Release one first.
 refused.slot = Every open slot is full. Release something first.
 refused.not_held = You are not holding this.
 refused.here = This is done at a trainer elsewhere.
+# refused.here.at names the trainer it is done at: {0}.
+refused.here.at = Talk to {0} to do this.
 
 # A slot's name: {0} its id as the stance writes it (I, II).
 slot.name = Slot {0}
@@ -34,20 +37,41 @@ section.faces = Yours to hold
 # A kind's section: {0} the kind, {1} how many are held, {2} the most that may be.
 section.kind = {0}: {1, number} held
 section.kind.capped = {0}: {1, number} of {2, number} held
-slot.meta.empty = Empty
+slot.meta.empty = Empty: hold something here
 slot.meta.closed = Closed
+# A closed slot's row, saying what opens it: {0} what must be learned first, {1} who or what it is got from (a
+# trainer, a shop, a quest's giver or the quest itself, or a list of them).
+slot.meta.needs.pick = Opens with {0}
+slot.meta.needs.pick.at = Opens with {0} from {1}
 state.held = Held
 state.open = Open
 state.closed = Closed
 state.not_held = Not held
 block.opens = What opens it
-# In slot.needs.pick {0} is what must be learned first.
+# In slot.needs.pick {0} is what must be learned first; in slot.needs.pick.at {1} is who or what it
+# is got from, as in slot.meta.needs.pick.at.
 slot.needs.pick = Learn {0}
+slot.needs.pick.at = Get {0} from {1}
 slot.needs.none = Open from the start
 # In slot.lead.held {0} is what the slot holds.
 slot.lead.held = Holds {0}.
 slot.lead.empty = Empty. Hold something here to make it count.
 slot.lead.closed = Closed for now. It opens once you meet what it asks.
+# The steps an empty slot shows until there is something to hold in it. In guide.learn.at {0} is the trainer who
+# teaches what is held; in guide.hold.at {0} is the trainer it is held at. block.guide.fill heads them once something
+# is held already. guide.learn.other reads instead while everything learned but not held is of a kind already held as
+# often as it may be. guide.open is the button that opens the page of the trainer who teaches it.
+block.guide.start = How to start
+block.guide.fill = How to fill it
+guide.learn = Learn something you can hold
+guide.learn.at = Learn something you can hold from {0}
+guide.learn.other = Learn something of a kind that is not full yet
+guide.learn.other.at = Learn something of a kind that is not full yet from {0}
+guide.hold = Pick it in the list, then press Hold
+guide.hold.at = Talk to {0}, pick it, then press Hold
+guide.open = See what to learn
+block.ready = Ready to hold
+block.kinds = What holding each kind costs
 # In face.meta.held {0} is the slot.
 face.meta.held = Held in {0}
 face.meta.not_held = Not held

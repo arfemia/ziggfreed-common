@@ -1,5 +1,6 @@
 package com.ziggfreed.common.instance.dungeon;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
@@ -13,6 +14,7 @@ import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.ziggfreed.common.i18n.ContentKeys;
 import com.ziggfreed.common.i18n.Msg;
 import com.ziggfreed.common.i18n.NativeNames;
+import com.ziggfreed.common.i18n.NeedText;
 import com.ziggfreed.common.instance.dungeon.tier.TierNames;
 import com.ziggfreed.common.occurrence.Occurrences;
 import com.ziggfreed.common.ui.toast.ToastDelivery;
@@ -125,13 +127,21 @@ public final class DungeonRefusals {
         return own != null ? key("tier.named.own", name, own) : key("tier.named", name, dungeon.tierRank());
     }
 
-    /** The item the player holds too few of, by its own name, and how many the dungeon asks for. */
+    /**
+     * The dungeon, then what the player still lacks to go in: each item they hold too few of, by its own name, and
+     * how many more, through the library's one shortfall line ({@link NeedText}).
+     */
     @Nonnull
-    private static Message cannotPay(@Nullable DungeonAsset dungeon, @Nullable DungeonEntryCost.Item unpaid) {
-        if (dungeon == null || unpaid == null) {
+    private static Message cannotPay(@Nullable DungeonAsset dungeon, @Nonnull List<DungeonEntryCost.Item> unpaid) {
+        List<Message> parts = new ArrayList<>(unpaid.size());
+        for (DungeonEntryCost.Item item : unpaid) {
+            parts.add(Msg.amount(item.count(), NativeNames.itemNameMsg(item.itemId())));
+        }
+        Message need = NeedText.all(parts);
+        if (dungeon == null || need == null) {
             return key("entry.unavailable.unnamed");
         }
-        return key("entry.cost", dungeonName(dungeon), NativeNames.itemNameMsg(unpaid.itemId()), unpaid.count());
+        return key("entry.cost", dungeonName(dungeon), need);
     }
 
     /** A dungeon's name as its players read it: its {@code Text.NameKey}, or its id when it names none. */

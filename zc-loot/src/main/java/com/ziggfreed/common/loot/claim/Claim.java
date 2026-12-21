@@ -91,8 +91,9 @@ public record Claim(@Nonnull String id, @Nonnull String source, @Nullable String
 
     /**
      * What this Claim's title key binds: each argument word zc-core's {@code ContentArgs} reads (a {@link #keyArg}
-     * argument nested as that key's line, an {@link #itemArg} one as the item's name, a number as a typed number),
-     * every other argument as written.
+     * argument nested as that key's line, an {@link #itemArg} one as the item's name, a number as a typed number, a
+     * word a module registered as it answers), a word nothing answers as {@code ContentArgs.unanswered} reads it, every
+     * other argument as written.
      */
     @Nonnull
     public Object[] titleParams() {
@@ -100,7 +101,8 @@ public record Claim(@Nonnull String id, @Nonnull String source, @Nullable String
         for (int i = 0; i < out.length; i++) {
             String arg = titleArgs.get(i);
             Object nested = ContentArgs.nested(arg);
-            out[i] = nested != null ? nested : arg;
+            Object unanswered = nested != null ? null : ContentArgs.unanswered(arg);
+            out[i] = nested != null ? nested : unanswered != null ? unanswered : arg;
         }
         return out;
     }

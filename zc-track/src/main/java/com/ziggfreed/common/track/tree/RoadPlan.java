@@ -688,7 +688,7 @@ final class RoadPlan {
         for (List<Message> lines : byLevel.values()) {
             for (Message line : lines) {
                 if (out.size() < FURTHER_LINES) {
-                    out.add(DetailLine.bullet(line, null));
+                    out.add(DetailLine.bullet(line, null).wrapped());
                 }
             }
         }

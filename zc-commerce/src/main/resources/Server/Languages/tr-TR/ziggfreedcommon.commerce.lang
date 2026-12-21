@@ -1,6 +1,5 @@
 action.confirm = Onayla
 
-price.amount_and_name = {0, number} {1}
 reward.amount_and_name = +{0, number} {1}
 
 shop.title = Dükkan
@@ -72,8 +71,6 @@ refuse.disabled = Bu kullanılamıyor.
 refuse.unknown_offer = Bu artık satılmıyor.
 refuse.limit_daily = Bugün alabileceğin kadarını aldın.
 refuse.limit_total = Alabileceğin kadarını çoktan aldın.
-refuse.short_currency = {0} daha gerekiyor.
-refuse.short_item = {0}: {1, number} tane daha gerekiyor.
 refuse.no_room = Envanterin dolu.
 refuse.cannot_pay = Buna gücün yetmiyor.
 refuse.refunded = Hiçbir şey teslim edilemedi, bu yüzden ödemen geri verildi.
@@ -84,7 +81,6 @@ refuse.quest_refused = Bu şu anda alınamıyor.
 refuse.no_reroll = Bu değiştirilemez.
 refuse.reroll_cap = Bu turdaki bütün değişim hakkını kullandın.
 refuse.reroll_no_alternative = Yerine koyacak farklı bir şey yok.
-refuse.reroll_cannot_pay = Bir değişime gücün yetmiyor.
 board.slot.extra = Fazladan bir {0} sözleşmesi
 
 board.pill = Ödül Avı

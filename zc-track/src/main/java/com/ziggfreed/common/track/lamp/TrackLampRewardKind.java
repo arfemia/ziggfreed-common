@@ -104,8 +104,9 @@ public final class TrackLampRewardKind implements RewardHandler {
     }
 
     /**
-     * "A lamp: 15 minutes of play", beside the lamp item's own icon, the minutes a typed number; null for another kind
-     * or a lamp paying nothing.
+     * "A Practice Lamp: XP worth 15 minutes of play at your level, wherever you choose" (in each of its places, for a
+     * lamp of several picks), as a Track reward priced in minutes reads, beside the lamp item's own icon, the minutes a
+     * typed number; null for another kind or a lamp paying nothing.
      */
     @Nullable
     public static RewardChip chipFor(@Nonnull RewardSpec spec) {
@@ -116,12 +117,11 @@ public final class TrackLampRewardKind implements RewardHandler {
         if (lamp.startsBoost()) {
             BoostAsset boost = BoostConfig.getInstance().live(lamp.boost());
             return boost == null ? null : RewardChip.of(TrackLamp.BOOST_ITEM_ID, TrackText.line("lamp.boost.reward",
-                    BoostText.percentArg(lamp.percentOf(boost)), BoostText.duration(lamp.secondsOf(boost) * 1000L),
-                    lamp.picks()));
+                    lamp.percentOf(boost), BoostText.duration(lamp.secondsOf(boost) * 1000L), lamp.picks()));
         }
         double minutes = lamp.priced().minutes();
-        return lamp.pays() && minutes > 0.0
-                ? RewardChip.of(TrackLamp.ITEM_ID, TrackText.line("lamp.reward", minutes, lamp.picks())) : null;
+        return lamp.pays() && minutes > 0.0 ? RewardChip.of(TrackLamp.ITEM_ID,
+                TrackText.line(lamp.picks() > 1 ? "lamp.reward" : "lamp.reward.one", minutes, lamp.picks())) : null;
     }
 
     /** The lamp {@code spec} hands. */

@@ -1,14 +1,21 @@
 package com.ziggfreed.common.resource;
 
+import java.util.List;
+
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.hypixel.hytale.component.ComponentAccessor;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.protocol.ValueType;
+import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.modules.entitystats.EntityStatMap;
 import com.hypixel.hytale.server.core.modules.entitystats.EntityStatValue;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.ziggfreed.common.factor.FactorNames;
+import com.ziggfreed.common.factor.HytaleFactors;
+import com.ziggfreed.common.i18n.Msg;
+import com.ziggfreed.common.i18n.NeedText;
 import com.ziggfreed.common.stats.StatIndexCache;
 import com.ziggfreed.common.util.SafeLog;
 
@@ -148,6 +155,55 @@ public final class ResourceCosts {
             return new Check(Verdict.NO_POOL, 0.0, cost.amount());
         }
         return judge(cost.amount(), cost.valueType(), value.get(), value.getMin(), value.getMax());
+    }
+
+    /**
+     * What a {@link #check} of {@code cost} still lacks, as the library's one shortfall line ("You still need 12
+     * Stamina."); null when nothing is short. {@link #needLine(String, double, double)} on the check's points.
+     */
+    @Nullable
+    public static Message needLine(@Nonnull ResourceCost cost, @Nonnull Check check) {
+        return check.ok() ? null : needLine(cost.stat(), check.have(), check.need());
+    }
+
+    /**
+     * What a cost of {@code need} points of {@code stat} still lacks against {@code have}: {@link
+     * #needLine(Message, double, double)} with the stat named by {@link #statName}. Null for no stat or when nothing
+     * is short.
+     */
+    @Nullable
+    public static Message needLine(@Nullable String stat, double have, double need) {
+        return stat == null || stat.isBlank() ? null : needLine(statName(stat), have, need);
+    }
+
+    /**
+     * What a cost of {@code need} points of the stat called {@code statName} still lacks against {@code have}, as the
+     * library's one shortfall line ({@code NeedText}: "You still need 12 Stamina."), the points short rounded up. Null
+     * when nothing is short, so a caller keeps its own line. Every refusal of a cast for a stat it cannot pay (a
+     * fusion's press, a consumer's own ability, which names the stat its own way) says it through here, so a new pool
+     * or a new cast surface words it the same with no line of its own.
+     */
+    @Nullable
+    public static Message needLine(@Nonnull Message statName, double have, double need) {
+        // Stamina sits below 0 after a sprint (its Min is under 0): the gap is to the cost from there.
+        double missing = need - have;
+        if (!(missing > 0.0) || !Double.isFinite(missing)) {
+            return null;
+        }
+        // A hair of float noise never asks for a whole extra point.
+        long points = Math.max(1L, (long) Math.ceil(missing - 1e-4));
+        return NeedText.all(List.of(Msg.amount(points, statName)));
+    }
+
+    /**
+     * What a cost's stat is called: the name a requirement on it reads ({@code hytale:stat}'s factor names, so a pack
+     * names its own pool by shipping one key), else its id as written.
+     */
+    @Nonnull
+    public static Message statName(@Nonnull String stat) {
+        String id = stat.trim();
+        Message named = FactorNames.name(HytaleFactors.STAT, id);
+        return named != null ? named : Msg.raw(id);
     }
 
     /**

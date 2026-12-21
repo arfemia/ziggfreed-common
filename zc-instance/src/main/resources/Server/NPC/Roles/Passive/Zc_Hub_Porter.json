@@ -1,9 +1,10 @@
 {
-  "$Comment": "The temple hub's porter, a goblin scrapper, as a thin Variant of the library's Template_Zig_QuestGiver, which holds the whole body (standing, watching, the press-F action that opens what the placement's Interact names). Modify names only Appearance and NameTranslationKey. The NPC placement Zc_Hub_Porter stands it on the Concourse's Porter spot.",
+  "$Comment": "The temple hub's porter, a goblin scrapper, as a thin Variant of the library's Template_Zig_QuestGiver, which holds the whole body (standing, watching, the press-F action that opens what the placement's Interact names). Modify names only Appearance, NameTranslationKey and Dialogue. The NPC placement Zc_Hub_Porter stands it on the Concourse's Porter spot; Dialogue names the conversation that placement opens, so a copy spawned with /npc spawn talks the same way.",
   "Type": "Variant",
   "Reference": "Template_Zig_QuestGiver",
   "Modify": {
     "Appearance": "Goblin_Scrapper",
-    "NameTranslationKey": "ziggfreedcommon.hub.porter.name"
+    "NameTranslationKey": "ziggfreedcommon.hub.porter.name",
+    "Dialogue": "Zc_Hub_Porter"
   }
 }

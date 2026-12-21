@@ -226,8 +226,6 @@ panel.now = Maintenant
 panel.next = Rang suivant
 panel.top = À son rang maximal
 panel.nothing = Rien pour l'instant
-panel.numbers = Afficher les nombres
-panel.words = Masquer les nombres
 action.choose = Choisir
 
 # The Choose screen: one choice of the tree, face beside face.

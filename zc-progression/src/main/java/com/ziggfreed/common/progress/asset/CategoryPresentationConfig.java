@@ -1,6 +1,7 @@
 package com.ziggfreed.common.progress.asset;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
@@ -52,6 +53,31 @@ public abstract class CategoryPresentationConfig<T extends CategoryPresentationA
                 out.add(id);
             }
         }
+        return out;
+    }
+
+    /**
+     * The category ids {@code present} names (as content filed itself, matched exactly), each once, in READING order:
+     * every one a file describes in {@link #ordered} order, then the rest by id. What a listing that groups or filters
+     * by category shows its categories in, so every listing reads them the same way.
+     */
+    @Nonnull
+    public List<String> inReadingOrder(@Nonnull Collection<String> present) {
+        List<String> out = new ArrayList<>();
+        for (T category : ordered()) {
+            String id = category.getId();
+            if (id != null && present.contains(id) && !out.contains(id)) {
+                out.add(id);
+            }
+        }
+        List<String> rest = new ArrayList<>();
+        for (String id : present) {
+            if (id != null && !out.contains(id) && !rest.contains(id)) {
+                rest.add(id);
+            }
+        }
+        rest.sort(null);
+        out.addAll(rest);
         return out;
     }
 

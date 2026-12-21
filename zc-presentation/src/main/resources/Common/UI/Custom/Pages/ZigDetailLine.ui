@@ -42,7 +42,7 @@ $ZW = "../Common/ZigKit.ui";
 //   #Count       a bold count at the line's end, 96 wide ("12 / 50")
 //   #Tag         a pill at the line's end (a reward's state, "Collected")
 //   #LineSelect  a row-styled Button behind the whole line, shown when the line opens something; the line's
-//                words draw over it and carry no tooltip, so a click anywhere on the line reaches it
+//                words draw over it and take no tooltip, so a click anywhere on the line reaches it
 //
 // And two more for a bullet (the Chapter look's diamond bullet with its name and a line under it, an omen on a gate):
 //   #Bullet      the picture slot's diamond, the game's own Common/BulletIcon.png at 10px, shown in place of a picture

@@ -1,7 +1,5 @@
 join = {0}, {1}
 not = não {0}
-or = {0} ou {1}
-and = {0} e {1}
 hit = nos acertos
 hit.against = em golpes contra {0}
 hit.types = de dano {0}

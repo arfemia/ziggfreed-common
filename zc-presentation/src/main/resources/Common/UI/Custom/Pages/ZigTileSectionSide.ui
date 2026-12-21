@@ -1,3 +1,4 @@
+$C = "../Common.ui";
 $ZT = "../Common/ZigType.ui";
 $ZK = "../Common/ZigTokens.ui";
 $ZX = "../Common/ZigText.ui";
@@ -25,6 +26,7 @@ Group #ZigTileSectionSide {
       Anchor: (Height: 22);
       Text: "";
       Style: (...$ZX.@ZigSectionLabelStyle, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: $ZT.@ZigFontCaption, Wrap: true, WrapMaxLines: 1);
+      TextTooltipStyle: $C.@DefaultTextTooltipStyle;
     }
 
     Label #Meta {

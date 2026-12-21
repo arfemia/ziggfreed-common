@@ -1,10 +1,13 @@
 {
-  "$Comment": "A goblin builder on the temple hub, one of the temple's own goblin lab repairers as a thin Variant of the game's Template_Temple_Goblin_Lab_Repair_Static: he stands on his spot and hammers at the goblin pipe right in front of him, with the lab's clangs and sparks. Modify keeps his pipe from ever bursting (BurstChance 0, and no alarm), since a hub full of builders would otherwise go off like the lab, and gives him the hub's own name. The NPC placements Zc_Hub_Builder (the Concourse's unfinished corner) and Zc_Hub_Builder_Large (every empty large lot) stand him on a district's Builder spot, which each district authors two blocks in front of a pipe.",
+  "$Comment": "A goblin builder on the temple hub, one of the temple's own goblin lab repairers as a thin Variant of the game's Template_Temple_Goblin_Lab_Repair_Static: he stands on his spot and hammers at the goblin pipe right in front of him, with the lab's clangs and sparks. The template picks between a quiet repair and a burst pipe by random weight, and a random weight must be above 0, so BurstChance stays at its lowest legal value (1, out of 100) rather than 0, which fails the whole role. Modify then tones the rare burst down: the hammer's own clang and sparks instead of the lab's explosion, no alarm to the Kweebec (BurstStartle false), and a long cooldown between two of them, so a hub full of builders never goes off like the lab. The builder himself still reacts to a burst, which the template gives no setting for: he plays its Startled animation with the Question_Subtle particles over his head for a few seconds, then carries on. Modify also gives him the hub's own name. The NPC placements Zc_Hub_Builder (the Concourse's unfinished corner) and Zc_Hub_Builder_Large (every empty large lot) stand him on a district's Builder spot, which each district authors two blocks in front of a pipe.",
   "Type": "Variant",
   "Reference": "Template_Temple_Goblin_Lab_Repair_Static",
   "Modify": {
     "NameTranslationKey": "ziggfreedcommon.hub.builder.name",
-    "BurstChance": 0,
+    "BurstChance": 1,
+    "BurstCooldown": [ 600, 900 ],
+    "BurstParticles": "Block_Hit_Metal",
+    "BurstSoundEventId": "SFX_Goblin_Lab_Hammering",
     "BurstStartle": false,
     "IsMemory": false
   }

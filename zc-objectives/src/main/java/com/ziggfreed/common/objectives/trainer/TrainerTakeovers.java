@@ -12,6 +12,7 @@ import com.ziggfreed.common.npc.NpcIdentities;
 import com.ziggfreed.common.npc.NpcNames;
 import com.ziggfreed.common.npc.placement.asset.NpcPlacementAsset;
 import com.ziggfreed.common.npc.placement.asset.NpcPlacementConfig;
+import com.ziggfreed.common.objectives.book.BookVerbs;
 import com.ziggfreed.common.track.pick.PickTrainers;
 
 /**
@@ -181,6 +182,11 @@ public final class TrainerTakeovers implements PickTrainers.Succession {
             @Override
             public Message nameOf(@Nonnull String npcId) {
                 return TrainerTakeovers.nameOf(npcId);
+            }
+
+            @Override
+            public boolean stands(@Nonnull String npcId) {
+                return BookVerbs.giverStands(npcId);
             }
         };
     }

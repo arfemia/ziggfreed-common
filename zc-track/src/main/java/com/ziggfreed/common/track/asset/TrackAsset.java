@@ -96,6 +96,7 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
     @Nullable protected ContentTextAsset text;
     @Nullable protected String icon;
     @Nullable protected PlateComposition plate;
+    @Nullable protected String[] plateItems;
     @Nullable protected Integer order;
     @Nullable protected String category;
     @Nullable private GateSpec gate;
@@ -153,9 +154,20 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
                     (a, v) -> a.plate = v, a -> a.plate, (a, p) -> a.plate = p.plate)
             .documentation("The banner across the top of the track's page, made from pictures the game already "
                     + "has: a colour or a gradient, an optional glow and texture, and item or NPC pictures placed on "
-                    + "the banner, the track's own picture drawn first. Leave it out for its category's Plate, else "
-                    + "the track's picture on a plain plate in its category's colour. One piece: a layer that writes "
-                    + "it replaces the inherited one whole.").add()
+                    + "the banner, the track's own picture drawn first. Leave it out for its category's Plate with "
+                    + "the track's own pictures in its places (PlateItems), else those pictures on a plain plate in "
+                    + "its category's colour. One piece: a layer that writes it replaces the inherited one whole.")
+            .add()
+            .appendInherited(new KeyedCodec<>("PlateItems", Codec.STRING_ARRAY, false),
+                    (a, v) -> a.plateItems = v, a -> a.plateItems, (a, p) -> a.plateItems = p.plateItems)
+            .metadata(EditorSchema.assetRef(Item.class))
+            .documentation("The items pictured on the track's banner, in order: they take the places its Plate "
+                    + "(else its category's) puts pictures, so tracks sharing a category's Plate each show their own. "
+                    + "Fewer items than places draws fewer pictures; an item the server does not have is skipped. "
+                    + "Leave it out to keep the pictures of a Plate the track writes itself; under its category's "
+                    + "Plate the pictures are then read from the track: its branches' pictures, the items its "
+                    + "sources name, then its own picture, and with none of those the category's.")
+            .add()
             .appendInherited(new KeyedCodec<>("Order", Codec.INTEGER, false),
                     (a, v) -> a.order = v, a -> a.order, (a, p) -> a.order = p.order)
             .metadata(EditorSchema.defaultValue(0L))
@@ -352,6 +364,22 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
         return plate;
     }
 
+    /** The items its banner pictures ({@code PlateItems}), trimmed, blanks left out, in order; empty when it names none. */
+    @Nonnull
+    public List<String> plateItems() {
+        if (plateItems == null) {
+            return List.of();
+        }
+        List<String> out = new ArrayList<>(plateItems.length);
+        for (String item : plateItems) {
+            String kept = blankToNull(item);
+            if (kept != null) {
+                out.add(kept);
+            }
+        }
+        return List.copyOf(out);
+    }
+
     /** Its place among the tracks; 0 unless authored. */
     public int order() {
         return order == null ? 0 : order;
@@ -498,6 +526,16 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
      */
     public boolean prestigeOpen() {
         return prestiges() && TrackSettingsAsset.Config.getInstance().settings().prestigeEnabled();
+    }
+
+    /**
+     * Can any player ever take this track's first prestige on this server: a track that climbs a value of its own
+     * (not {@code Derived}), prestige open for it ({@link #prestigeOpen}: its Ranks and the server switch), and its
+     * first prestige's level ({@link #prestigeLevel}) no higher than {@code capLevel}, the highest level its climb
+     * reaches ({@code TrackDef.capLevel}). What decides whether something only a prestige can use is offered at all.
+     */
+    public boolean prestigeReachable(int capLevel) {
+        return !isDerived() && prestigeOpen() && prestigeLevel(1) <= capLevel;
     }
 
     /**
@@ -876,7 +914,8 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
                 .appendInherited(new KeyedCodec<>("Icon", Codec.STRING, false),
                         (o, v) -> o.icon = v, o -> o.icon, (o, p) -> o.icon = p.icon)
                 .metadata(EditorSchema.assetRef(Item.class))
-                .documentation("The item whose picture stands for the branch.").add()
+                .documentation("The item whose picture stands for the branch: on its track's banner, and on each "
+                        + "of its picks that names no picture of its own and raises no pictured stat.").add()
                 .appendInherited(new KeyedCodec<>("Order", Codec.INTEGER, false),
                         (o, v) -> o.order = v, o -> o.order, (o, p) -> o.order = p.order)
                 .metadata(EditorSchema.defaultValue(0L))
@@ -983,8 +1022,8 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
 
     /**
      * The Loadouts group: how many saved builds a player keeps on a track, the further builds that open on their own
-     * condition ({@code Slots}, rows of the shared {@link SlotRow} shape, the build's number read off each row's id),
-     * and what a swap costs. A category writes the same group as its tracks' default, leaf by leaf.
+     * condition ({@code Slots}, rows of the shared {@link SlotRow} shape, each the next build past {@code Max} in
+     * order), and what a swap costs. A category writes the same group as its tracks' default, leaf by leaf.
      */
     public static final class Loadouts {
 
@@ -1000,12 +1039,14 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
                         + "unauthored (here and on the category): no saved builds but those Slots opens.").add()
                 .appendInherited(new KeyedCodec<>("Slots", SlotRow.ARRAY_CODEC, false),
                         (o, v) -> o.slots = v, o -> o.slots, (o, p) -> o.slots = p.slots)
-                .documentation("Further saved builds, past Max, each open on its own row: the row's Id is the "
-                        + "build's number (III or 3 is the third), and it opens while its Requires holds and its Pick "
-                        + "is owned ({Track} in the Pick stands for this track's id, so one row on a parent track "
-                        + "serves every track under it). A row numbered at or under Max changes nothing. A build "
-                        + "saved in a slot that later closes stays saved, out of use until it opens again. Under "
-                        + "Parent this list replaces the parent's whole; left out here, the category's.").add()
+                .documentation("Further saved builds past Max, one for each row, in order: the first row is build "
+                        + "Max + 1, the next Max + 2, each open while its Requires holds and its Pick is owned ({Track} "
+                        + "in the Pick stands for this track's id, so one row on a parent track serves every track "
+                        + "under it). So Max is the one number to change for another start: the rows, and every word "
+                        + "naming a build by its number, follow it. A build saved in a slot that later closes stays "
+                        + "saved, out of use until it opens again, so a change of Max or of the rows' order on a live "
+                        + "server moves a saved build, never loses it. Under Parent this list replaces the parent's "
+                        + "whole; left out here, the category's.").add()
                 .appendInherited(new KeyedCodec<>("SwapCost", CostAsset.CODEC, false),
                         (o, v) -> o.swapCost = v, o -> o.swapCost, (o, p) -> o.swapCost = p.swapCost)
                 .documentation("What a swap to a saved build costs, in any wallet or item (the one price shape "

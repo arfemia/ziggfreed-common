@@ -1,0 +1,94 @@
+$C = "../Common.ui";
+$ZK = "../Common/ZigTokens.ui";
+$ZX = "../Common/ZigText.ui";
+$ZS = "../Common/ZigStyles.ui";
+$ZW = "../Common/ZigKit.ui";
+
+// One thing read as a card among others in a scrolling list (a lesson at its trainer), appended by
+// com.ziggfreed.common.ui.kit.DetailCardPainter and addressed by index as "#List[i] #Card": the kit's reading page (a
+// DetailView) made small enough to stack, each card with its own main button, so a list of them reads and acts in
+// place with no page beside it. It fixes no height: it is as tall as what it holds. It goes only into a list at least
+// 360 wide, so its two-line hint never narrows under one ellipsis beside its 160 button.
+//   #CardHead    #CardPic (40), #CardTitle (one line) over #CardMeta (one caption line), and #CardBadges at the end,
+//                where Pages/ZigPill.ui pills are appended
+//   #CardLead    the reading paragraph, wrapping, hidden without one
+//   #CardBlocks  the blocks, each a Pages/ZigDetailBlock.ui (a section header over its lines), as a reading page's
+//   #CardFoot    #CardHint (why the button cannot act, two caption lines) and #CardAction (the main button, hidden
+//                until a card has one); the foot hides when a card has neither
+
+Group #ZigDetailCard {
+  LayoutMode: Top;
+  Anchor: (Bottom: $ZK.@ZigSpace2);
+
+  Group #Card {
+    LayoutMode: Top;
+    Padding: (Full: $ZK.@ZigSpace3);
+    Background: (Color: $ZK.@ZigSurfaceRow);
+
+    Group #CardHead {
+      LayoutMode: Left;
+      Anchor: (Height: $ZK.@ZigPicTile, Bottom: $ZK.@ZigSpace2);
+
+      $ZW.@ZigPicture #CardPic {
+        @Size = $ZK.@ZigPicTile;
+        @Anchor = (Right: $ZK.@ZigSpace3);
+      }
+
+      Group #CardHeadText {
+        FlexWeight: 1;
+        LayoutMode: Top;
+
+        Label #CardTitle {
+          Anchor: (Height: 22);
+          Text: "";
+          Style: $ZX.@ZigRowTitleStyle;
+        }
+
+        Label #CardMeta {
+          Anchor: (Height: 18);
+          Text: "";
+          Style: (...$ZX.@ZigCaptionStyle, Wrap: true, WrapMaxLines: 1);
+        }
+      }
+
+      Group #CardBadges {
+        LayoutMode: Left;
+        Anchor: (Height: $ZK.@ZigPillHeight, Top: $ZK.@ZigSpace1, Left: $ZK.@ZigSpace2);
+      }
+    }
+
+    Label #CardLead {
+      Anchor: (Bottom: $ZK.@ZigSpace2);
+      Text: "";
+      Style: (...$ZX.@ZigBodyStyle, Wrap: true);
+    }
+
+    Group #CardBlocks {
+      LayoutMode: Top;
+    }
+
+    Group #CardFoot {
+      LayoutMode: Left;
+      Anchor: (Height: $ZK.@ZigActionHeight, Top: $ZK.@ZigSpace1);
+
+      Label #CardHint {
+        FlexWeight: 1;
+        Text: "";
+        Style: (...$ZX.@ZigCaptionStyle, Wrap: true, WrapMaxLines: 2);
+      }
+
+      Button #CardAction {
+        Anchor: (Width: 160, Height: $ZK.@ZigActionHeight, Left: $ZK.@ZigSpace2);
+        Style: $ZS.@ZigButtonPrimaryStyle;
+        TextTooltipStyle: $C.@DefaultTextTooltipStyle;
+        Visible: false;
+
+        Label #Label {
+          FlexWeight: 1;
+          Text: "";
+          Style: $ZX.@ZigButtonLabelStyle;
+        }
+      }
+    }
+  }
+}

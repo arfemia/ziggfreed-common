@@ -85,7 +85,7 @@ public final class DungeonEntryPrompt {
             @Nullable String key) {
         if (key != null && DungeonEntryCost.heldKey(store, ref, dungeon.entryCostKeys()) == null) {
             DungeonRefusals.tell(player, dungeonId, new DungeonEntry.Outcome(DungeonEntry.Result.CANNOT_PAY, dungeon,
-                    null, null, new DungeonEntryCost.Item(key, 1)));
+                    null, null, List.of(new DungeonEntryCost.Item(key, 1))));
             return false;
         }
         World world = store.getExternalData().getWorld();

@@ -44,6 +44,8 @@ import com.ziggfreed.common.track.pick.TrackPickAsset;
  *   <li>{@code Where}: the placements whose page holds and releases; none means anywhere.</li>
  *   <li>{@code Budget}: the most one face's live grants may add, per stat id or grant family, which the validator
  *       holds every face to ({@code STANCE_FACE_OVER_BUDGET}, a WARNING) and a consumer's audit may read.</li>
+ *   <li>{@code Words}: a key prefix the page reads its lines under first, so a stance says them in its own words
+ *       (a face equipped in a loadout where the library says one held in a slot).</li>
  * </ul>
  *
  * <pre>{@code
@@ -52,7 +54,8 @@ import com.ziggfreed.common.track.pick.TrackPickAsset;
  *   "Kinds": { "Weapon": { "Max": 1, "WhileHeld": [ { "Kind": "Stat", "Stat": "Health", "Add": -25 } ] } },
  *   "Break": { "Cost": { "Currencies": { "Your_Coin": 500 } } },
  *   "Where": { "Placements": [ "Your_Trainer" ] },
- *   "Budget": { "DamageBonus_Physical": 25, "Health": 40 } }
+ *   "Budget": { "DamageBonus_Physical": 25, "Health": 40 },
+ *   "Words": "yourmod.stance.page" }
  * }</pre>
  */
 public final class TrackStanceAsset implements JsonAssetWithMap<String, DefaultAssetMap<String, TrackStanceAsset>> {
@@ -73,6 +76,7 @@ public final class TrackStanceAsset implements JsonAssetWithMap<String, DefaultA
     @Nullable protected Fee release;
     @Nullable protected TrackPickAsset.Where where;
     @Nullable protected Map<String, Double> budget;
+    @Nullable protected String words;
 
     static {
         // WhileHeld decodes the library's own grant kinds in any JVM.
@@ -142,6 +146,13 @@ public final class TrackStanceAsset implements JsonAssetWithMap<String, DefaultA
                     + "family (a stat's ZigGrantFamily tag, such as Combat). The validator warns of a face past it "
                     + "(STANCE_FACE_OVER_BUDGET); nothing is capped while playing. What holding a face costs "
                     + "(Kinds WhileHeld) is not counted.").add()
+            .appendInherited(new KeyedCodec<>("Words", Codec.STRING, false),
+                    (a, v) -> a.words = v, a -> a.words, (a, p) -> a.words = p.words)
+            .documentation("A localization key prefix for the page's own words, such as yourmod.stance.page: "
+                    + "every line the stance page says (from the library's ziggfreedcommon.stance.lang, such as "
+                    + "header.slots, slot.name, action.hold or guide.learn.at) reads <Words>.<line> instead when "
+                    + "your lang file has that key, with the same arguments. Write only the lines you want said "
+                    + "differently (Equip for Hold, Loadout {0} for Slot {0}); the rest stay the library's own.").add()
             .build();
 
     public TrackStanceAsset() {
@@ -245,6 +256,16 @@ public final class TrackStanceAsset implements JsonAssetWithMap<String, DefaultA
             }
         });
         return Collections.unmodifiableMap(out);
+    }
+
+    /** The key prefix the page reads its own words under first ({@code Words}, no trailing dot), or null. */
+    @Nullable
+    public String wordsKey() {
+        if (words == null || words.isBlank()) {
+            return null;
+        }
+        String key = words.trim();
+        return key.endsWith(".") ? key.substring(0, key.length() - 1) : key;
     }
 
     /** One kind of face: what it is called, how many may be held at once, and what holding one adds. */
