@@ -99,6 +99,9 @@ import com.ziggfreed.common.world.WorldSelector;
  *       nothing to press F on.</li>
  *   <li><b>{@link Trainer}</b> - makes the character a trainer: what it teaches and the parts of its
  *       trainer page. A placement without it is no trainer.</li>
+ *   <li><b>{@code Replaces}</b> - other placements, any mod's, that stand down in a world while this one
+ *       stands there, and come back when it does not ({@code registry/PlacementGates}): how a mod puts its own
+ *       character in another's place without a copy of the other's file.</li>
  * </ul>
  *
  * <p>To re-tune a placement someone else shipped, override the file by id (a same-named file in a
@@ -124,6 +127,7 @@ public final class NpcPlacementAsset
     @Nullable private Trainer trainer;
     @Nullable private String season;
     @Nullable private SeasonEntry[] seasons;
+    @Nullable private String[] replaces;
 
     /**
      * Set only on a view {@link #inEffect()} builds from an entry with an {@code Anchor} of its own: the tag its
@@ -221,6 +225,16 @@ public final class NpcPlacementAsset
                     + "place; a new Anchor stands it at the new spot instead of the old one. Both happen when an "
                     + "event starts or ends and when the NPC is loaded, with no restart. Authoring this "
                     + "replaces the parent's whole list.")
+            .add()
+            .appendInherited(new KeyedCodec<>("Replaces", Codec.STRING_ARRAY, false),
+                    (a, v) -> a.replaces = v, a -> a.replaces, (a, p) -> a.replaces = p.replaces)
+            .documentation("The characters this placement stands in for: other placements' ids, from any mod, that "
+                    + "stand down in a world while this placement stands there: switched on, by its own Enabled and the server owner's switch, in season, its "
+                    + "Requires passing and its Where naming that world. They come back on the next sweep once it "
+                    + "does not, so switching this placement off, or anything it waits on going away, brings them "
+                    + "back. This is how a mod puts its own character in another's place without a copy of the "
+                    + "other's file. Ids match without regard to case; this placement's own id is ignored. Authoring "
+                    + "this replaces the parent's whole list.")
             .add(),
                     (a, v) -> a.season = v, a -> a.season)
             .build();
@@ -347,6 +361,38 @@ public final class NpcPlacementAsset
     /** True when this placement authors a trainer block (whether it stands right now is the gates' to say). */
     public boolean isTrainer() {
         return trainer != null;
+    }
+
+    /**
+     * The placements this one stands in for, held down while it stands ({@code Replaces}): lower-cased and trimmed,
+     * blanks and this placement's own id dropped, each once, in authored order. Empty when it lists none.
+     */
+    @Nonnull
+    public List<String> getReplaces() {
+        if (replaces == null || replaces.length == 0) {
+            return List.of();
+        }
+        List<String> out = new ArrayList<>(replaces.length);
+        for (String raw : replaces) {
+            String other = raw == null ? "" : raw.trim().toLowerCase(Locale.ROOT);
+            if (!other.isEmpty() && !other.equals(id) && !out.contains(other)) {
+                out.add(other);
+            }
+        }
+        return Collections.unmodifiableList(out);
+    }
+
+    /** True when {@code Replaces} lists this placement's own id, which holds nothing down (an audit's read). */
+    public boolean replacesItself() {
+        if (replaces == null || id == null) {
+            return false;
+        }
+        for (String raw : replaces) {
+            if (raw != null && raw.trim().equalsIgnoreCase(id)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     // ==================== Seasons ====================
@@ -521,6 +567,7 @@ public final class NpcPlacementAsset
         copy.trainer = trainer;
         copy.season = season;
         copy.seasons = seasons;
+        copy.replaces = replaces;
         copy.anchorTag = anchorTag;
         return copy;
     }

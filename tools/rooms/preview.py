@@ -572,9 +572,12 @@ def hub_layout(districts):
     return out
 
 
-def district_cells(lib_roots, district):
-    """The district's prefab cells {(x, y, z): (name, rotation)} from its Prefab.Base and Overlays, its floor block."""
+def district_cells(lib_roots, district, child_roots=None):
+    """The district's prefab cells {(x, y, z): (name, rotation)} from its Prefab.Base and Overlays, its floor block.
+    With `child_roots` (Server/Prefabs folders, the game's own first), each prefab a marker spawns is drawn in its
+    place as the hub's painter writes it, cut at the lot's edge."""
     cells = {}
+    spawns = {}
     prefab = district.get("Prefab") or {}
     for key in [prefab.get("Base")] + list(prefab.get("Overlays") or []):
         if not key:
@@ -586,11 +589,28 @@ def district_cells(lib_roots, district):
                 for c, b in p.blocks.items():
                     if b.get("filler"):
                         continue
+                    spawns.pop(c, None)
                     if b.get("name") == pio.EMPTY_BLOCK:
                         cells.pop(c, None)
-                    else:
-                        cells[c] = (b["name"], int(b.get("rotation", 0)))
+                        continue
+                    cells[c] = (b["name"], int(b.get("rotation", 0)))
+                    spawner = ((b.get("components") or {}).get("Components") or {}).get("PrefabSpawner")
+                    if spawner and spawner.get("PrefabPath"):
+                        spawns[c] = (spawner["PrefabPath"], int(b.get("rotation", 0)) & 3)
                 break
+    if child_roots is not None and spawns:
+        span = hubkit.SPANS.get((district.get("Lot") or {}).get("Size") or "Large", 64)
+        lo, hi = -(span // 2), span - span // 2 - 1
+        for c in spawns:
+            cells.pop(c, None)
+        for c, (key, turns) in sorted(spawns.items()):
+            for cc, b in hubkit.child_cells(child_roots, key, c, turns).items():
+                if not (lo <= cc[0] <= hi and lo <= cc[2] <= hi):
+                    continue
+                if b is None:
+                    cells.pop(cc, None)
+                else:
+                    cells[cc] = b
     return cells, prefab.get("Floor")
 
 

@@ -17,6 +17,7 @@ import javax.annotation.Nullable;
 import org.junit.jupiter.api.Test;
 
 import com.ziggfreed.common.instance.dungeon.layout.Box;
+import com.ziggfreed.common.instance.dungeon.layout.Cell;
 import com.ziggfreed.common.instance.hub.HubLayout.Claim;
 import com.ziggfreed.common.instance.hub.HubLots.Lot;
 import com.ziggfreed.common.instance.hub.HubLots.Size;
@@ -63,6 +64,29 @@ class HubLayoutTest {
         }
         long area = (long) (reach.max().x() - reach.min().x() + 1) * (reach.max().z() - reach.min().z() + 1);
         assertEquals(area, floored, "the lots' floors cover the hub's ground once, streets included");
+    }
+
+    @Test
+    void theSurroundingsPaintOnlyOutsideTheHubAndLeaveNoGapAroundIt() {
+        Box reach = HubLots.reach();
+        List<Box> open = HubPlan.openGround();
+        for (int i = 0; i < open.size(); i++) {
+            assertFalse(open.get(i).overlaps(reach), "the land around the hub never writes on a lot, street or cellar");
+            for (Lot lot : HubLots.all()) {
+                assertFalse(open.get(i).overlaps(lot.box()), "nor on " + lot.id() + "'s district");
+            }
+            for (int j = i + 1; j < open.size(); j++) {
+                assertFalse(open.get(i).overlaps(open.get(j)), "a cell around the hub is painted by one stretch");
+            }
+        }
+        int[][] around = {{reach.min().x() - 1, reach.min().y(), 0}, {reach.max().x() + 1, reach.max().y(), 0},
+                {0, HubLots.FLOOR_Y, reach.min().z() - 1}, {0, HubLots.FLOOR_Y, reach.max().z() + 1},
+                {0, reach.min().y() - 1, 0}, {0, reach.max().y() + 1, 0}};
+        for (int[] at : around) {
+            Cell cell = new Cell(at[0], at[1], at[2]);
+            assertTrue(open.stream().anyMatch(box -> box.contains(cell)), "the ground just past each edge is open: "
+                    + at[0] + " " + at[1] + " " + at[2]);
+        }
     }
 
     @Test

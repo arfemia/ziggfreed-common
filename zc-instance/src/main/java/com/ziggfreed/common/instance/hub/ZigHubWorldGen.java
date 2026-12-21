@@ -13,10 +13,11 @@ import com.ziggfreed.common.instance.dungeon.gen.PrefabPaint;
 import com.ziggfreed.common.instance.dungeon.layout.Box;
 
 /**
- * One hub copy's world generator: vanilla's void, the {@code Default} environment, with the hub's ground written into
- * every chunk it reaches ({@link HubPlan#paint}), through the library's one generator route ({@link PrefabPaint}), so
- * no chunk is painted on a world thread. A chunk outside the hub's ground stays void. A clean chunk may unload and
- * generate again: the same plan paints it the same way every time.
+ * One hub copy's world generator: vanilla's void in the copy's environment and tint (its template's
+ * {@code Environment} and {@code Tint}, as vanilla's {@code Void} world reads them), with the hub's ground and its
+ * surroundings written into every chunk they reach ({@link HubPlan#paint}), through the library's one generator route
+ * ({@link PrefabPaint}), so no chunk is painted on a world thread. A chunk beyond them stays void. A clean chunk may
+ * unload and generate again: the same plan paints it the same way every time.
  */
 final class ZigHubWorldGen implements IWorldGen {
 
@@ -24,12 +25,14 @@ final class ZigHubWorldGen implements IWorldGen {
 
     private final ZigHubWorldGenProvider copy;
     private final int environmentId;
+    private final int tint;
     private final Box reach;
 
     ZigHubWorldGen(@Nonnull ZigHubWorldGenProvider copy) {
         this.copy = copy;
-        this.environmentId = PrefabPaint.defaultEnvironment();
-        this.reach = HubLots.reach();
+        this.environmentId = copy.environmentId();
+        this.tint = copy.tint();
+        this.reach = copy.plan().reach();
     }
 
     @Nullable
@@ -48,10 +51,10 @@ final class ZigHubWorldGen implements IWorldGen {
     @Nonnull
     @Override
     public WorkItem<GeneratedChunk> generate(int seed, long index, int cx, int cz) {
-        return PrefabPaint.generate(index, cx, cz, environmentId, LABEL, this::paint);
+        return PrefabPaint.generate(index, cx, cz, environmentId, tint, LABEL, this::paint);
     }
 
-    /** The hub's ground in the chunk starting at {@code (baseX, baseZ)}, when it reaches that far. */
+    /** The hub's ground and surroundings in the chunk starting at {@code (baseX, baseZ)}, when they reach that far. */
     private void paint(@Nonnull GeneratedChunk chunk, int baseX, int baseZ, boolean onCaller) {
         if (reach.max().x() < baseX || reach.min().x() >= baseX + ChunkUtil.SIZE
                 || reach.max().z() < baseZ || reach.min().z() >= baseZ + ChunkUtil.SIZE) {
