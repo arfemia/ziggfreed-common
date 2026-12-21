@@ -429,7 +429,7 @@ final class StancePagePlan {
             List<DetailLine> lines = new ArrayList<>();
             stance.kinds().forEach((kind, declared) -> {
                 for (Message line : TreeGrants.lines(declared.whileHeld())) {
-                    lines.add(DetailLine.bullet(StanceText.kindName(stance, kind), line));
+                    lines.add(DetailLine.bullet(StanceText.kindName(stance, kind), line).wrapped());
                 }
             });
             return lines.isEmpty() ? null : new DetailBlock("kinds", say(StanceText.line("block.kinds")), null, lines);

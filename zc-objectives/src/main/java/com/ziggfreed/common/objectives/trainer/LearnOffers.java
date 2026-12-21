@@ -125,11 +125,11 @@ final class LearnOffers {
         List<DetailLine> needs = new ArrayList<>();
         if (pick.opensAt() > 1) {
             needs.add(new DetailLine(Picture.NONE, TrainerText.line("learn.need.level", pick.opensAt(), track), null,
-                    null, pick.level() >= pick.opensAt() ? Tick.DONE : Tick.LOCKED, null, false));
+                    null, pick.level() >= pick.opensAt() ? Tick.DONE : Tick.LOCKED, null, false).wrapped());
         }
         if (pick.costPoints() > 0) {
             needs.add(DetailLine.of(Picture.NONE,
-                    TrainerText.line("learn.need.points", pick.costPoints(), costName(pick))));
+                    TrainerText.line("learn.need.points", pick.costPoints(), costName(pick))).wrapped());
         } else if (price.isEmpty()) {
             needs.add(DetailLine.of(Picture.NONE, TrainerText.line("learn.need.free")));
         }
