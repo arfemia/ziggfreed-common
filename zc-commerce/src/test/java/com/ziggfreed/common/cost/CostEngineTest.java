@@ -208,12 +208,28 @@ class CostEngineTest {
     }
 
     @Test
-    @DisplayName("a shortfall listing names every missing component, not only the first")
-    void shortfallListsEverythingMissing() {
+    @DisplayName("what is still unpaid names every short component of an All price, and nothing of an Any price one way meets")
+    void unpaidFollowsTheCombine() {
         currencies.credit(SUBJECT, "Bounty_Token", 10);
-        Map<String, Long> missing = costs.shortfall(SUBJECT, twoCurrencies(50, 30));
-        assertEquals(40L, missing.get("Bounty_Token"));
-        assertEquals(30L, missing.get("Life_Essence"));
+        wallet.held.put("Ore_Iron", 1L);
+        Map<String, Long> owed = new LinkedHashMap<>();
+        owed.put("Bounty_Token", 50L);
+        owed.put("Life_Essence", 30L);
+
+        Cost all = costs.unpaid(SUBJECT, Cost.of(Cost.Combine.ALL, owed, List.of(ItemCost.of("Ore_Iron", 4)), null));
+        assertEquals(Cost.Combine.ALL, all.combine());
+        assertEquals(40L, all.amountOf("Bounty_Token"));
+        assertEquals(30L, all.amountOf("Life_Essence"));
+        assertEquals(3, all.items().get(0).count());
+
+        Cost any = costs.unpaid(SUBJECT, Cost.of(Cost.Combine.ANY, owed, null, null));
+        assertEquals(Cost.Combine.ANY, any.combine());
+        assertEquals(2, any.componentCount(), "either way, each at what it still lacks");
+        assertEquals(40L, any.amountOf("Bounty_Token"));
+
+        currencies.credit(SUBJECT, "Life_Essence", 30);
+        assertTrue(costs.unpaid(SUBJECT, Cost.of(Cost.Combine.ANY, owed, null, null)).isFree(), "one way is met");
+        assertFalse(costs.unpaid(SUBJECT, twoCurrencies(50, 30)).isFree());
     }
 
     @Test

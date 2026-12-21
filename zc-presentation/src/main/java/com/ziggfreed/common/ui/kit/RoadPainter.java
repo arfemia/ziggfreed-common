@@ -18,7 +18,8 @@ import com.ziggfreed.common.ui.icon.ItemQualityLook;
 
 /**
  * Paints a {@link RoadModel} into a host the page owns (a Top stack, scrolling where it is tall, and at least 400 wide:
- * a row's meta wraps onto two lines, which crashes the client once its column falls under one ellipsis, M560): a head
+ * a row's title wraps onto two lines, which crashes the client once its column falls under one ellipsis, M560; its meta
+ * wraps onto as many lines as it needs, so a long one is never cut short): a head
  * ({@code Pages/ZigRoadHead.ui}), a level's row ({@code Pages/ZigRoadRow.ui}) or a folded decade
  * ({@code Pages/ZigRoadDecade.ui}) per entry, in order, the road's line running through every row's marker column. A
  * track's road and a reputation's ranks are the same rows (a rank road hides the number column), so one change

@@ -62,7 +62,7 @@ class CurrencyTextAmountTest {
 
         FormattedMessage fm = CurrencyText.amountOf(SWEETS, 1234L, null).getFormattedMessage();
 
-        assertEquals("ziggfreedcommon.commerce.price.amount_and_name", fm.messageId);
+        assertEquals("ziggfreedcommon.fmt.amount", fm.messageId);
         assertEquals(1234L, ((LongParamValue) fm.params.get("0")).value);
         assertEquals("hallowseve.progression.currency.hallows_eve_sweets.name", fm.messageParams.get("1").messageId,
                 "the name nests as the wallet's own translated name");
@@ -74,7 +74,7 @@ class CurrencyTextAmountTest {
 
         FormattedMessage fm = CurrencyText.amountOf(SWEETS, 3L, mine).getFormattedMessage();
 
-        assertEquals("ziggfreedcommon.commerce.price.amount_and_name", fm.messageId);
+        assertEquals("ziggfreedcommon.fmt.amount", fm.messageId);
         assertEquals("Sweets of the Hollow", fm.messageParams.get("1").rawText);
     }
 
@@ -90,7 +90,7 @@ class CurrencyTextAmountTest {
 
         assertEquals("hallowseve.progression.currency.hallows_eve_sweets.amount",
                 CommerceChips.amountAndName(currencies, "hallows_eve_sweets", 6L, null).getFormattedMessage().messageId);
-        assertEquals("ziggfreedcommon.commerce.price.amount_and_name",
+        assertEquals("ziggfreedcommon.fmt.amount",
                 CommerceChips.amountAndName(currencies, "No_Such_Wallet", 6L, null).getFormattedMessage().messageId,
                 "a wallet nothing defines still reads as its amount beside its id");
     }

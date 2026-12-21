@@ -45,6 +45,9 @@ public final class DetailPainter {
     /** One line of a block. */
     public static final String LINE_TEMPLATE = "Pages/ZigDetailLine.ui";
 
+    /** One bullet whose words are a sentence, growing with its lines ({@link #bullets}). */
+    public static final String BULLET_TEMPLATE = "Pages/ZigDetailBullet.ui";
+
     /** One pill in the header's {@code #DBadges}. */
     public static final String PILL_TEMPLATE = "Pages/ZigPill.ui";
 
@@ -182,6 +185,25 @@ public final class DetailPainter {
             @Nonnull List<DetailLine> lines, @Nonnull Function<DetailLine, EventData> binding) {
         cmd.clear(list);
         appendLines(cmd, events, list, lines, binding);
+    }
+
+    /**
+     * Paint {@code lines} into a plain list the page owns (a {@code Group} laid out {@code Top}, holding nothing else) as
+     * bullets whose words are whole sentences, each a {@code Pages/ZigDetailBullet.ui}: the kit's diamond, then the line's
+     * text wrapping onto as many lines as it needs (never ending in "..."), and its {@link DetailLine#sub} under it when it
+     * has one; the list is cleared first, so a repaint never doubles it. A bullet opens nothing and shows no picture,
+     * count or tag: a line that needs those is a {@link #lines} line. For a list of things to do (how to earn a
+     * reputation), where a {@code Pages/ZigDetailLine.ui}'s one fixed line would cut a sentence short.
+     */
+    public static void bullets(@Nonnull UICommandBuilder cmd, @Nonnull String list, @Nonnull List<DetailLine> lines) {
+        cmd.clear(list);
+        for (int l = 0; l < lines.size(); l++) {
+            DetailLine line = lines.get(l);
+            cmd.append(list, BULLET_TEMPLATE);
+            String sel = KitPaint.child(list, l);
+            KitPaint.text(cmd, sel + " #LineText", line.text());
+            KitPaint.optional(cmd, sel + " #LineSub", line.sub());
+        }
     }
 
     private static void appendLines(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,

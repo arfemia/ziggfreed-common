@@ -256,8 +256,8 @@ final class BoardHost {
         BoardEngine.RerollResult result = ProgressionRuntime.questScope().around(subject,
                 s -> engine.reroll(s, board, CommerceCatalogs.boards().pool(), posting.position(), nowMs));
         if (result == null || !result.ok()) {
-            return new Rerolled(ToastKind.ERROR, HostedBoards.refusalLine(result == null ? null : result.reason()),
-                    null);
+            return new Rerolled(ToastKind.ERROR,
+                    HostedBoards.refusalLine(result == null ? null : result.reason(), subject, price), null);
         }
         BoardEvents.fireRerolled(board.boardId(), playerId, result.position(), result.replacedId(),
                 result.newId() == null ? "" : result.newId());

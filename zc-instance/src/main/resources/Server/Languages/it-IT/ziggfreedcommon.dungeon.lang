@@ -83,7 +83,6 @@ entry.inside = Sei già in un dungeon. Prima esci.
 entry.copy_gone = {0} si è chiuso proprio mentre arrivavi. Riprova.
 entry.unavailable = Non si può entrare in {0} in questo momento.
 entry.unavailable.unnamed = In quel dungeon non si può entrare in questo momento.
-entry.cost = Ti serve {1} x{2, number} per entrare in {0}.
 entry.tier_locked = {0} non è ancora aperto al tuo gruppo. Tutti quelli con te devono prima completare {1}.
 entry.refund.title = Il costo d'ingresso per {0}
 

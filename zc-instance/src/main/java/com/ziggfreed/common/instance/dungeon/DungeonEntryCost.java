@@ -95,6 +95,24 @@ public final class DungeonEntryCost {
     }
 
     /**
+     * What the player still lacks of {@code cost}: each item they hold fewer of than it asks for, with the count still
+     * missing (what it asks less what they hold), in the cost's order; empty when they can pay all of it. What a
+     * refusal names, so a player short of two items hears both and how many of each.
+     */
+    @Nonnull
+    public static List<Item> unpaid(@Nonnull ComponentAccessor<EntityStore> accessor, @Nonnull Ref<EntityStore> ref,
+            @Nonnull List<Item> cost) {
+        List<Item> out = new ArrayList<>();
+        for (Item item : cost) {
+            int held = InventoryUtil.count(accessor, ref, item.itemId(), InventoryUtil.spendableSections());
+            if (held < item.count()) {
+                out.add(new Item(item.itemId(), item.count() - Math.max(0, held)));
+            }
+        }
+        return out;
+    }
+
+    /**
      * Take all of {@code cost} from the player, or none of it: each item is taken in turn, and a shortfall gives
      * back what was already taken. Answers whether all of it was taken.
      */

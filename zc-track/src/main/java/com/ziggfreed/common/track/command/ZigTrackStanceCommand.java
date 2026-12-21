@@ -110,8 +110,8 @@ final class ZigTrackStanceCommand extends AbstractCommandCollection {
                         TrackText.pickName(face), StanceText.slotName(stance, result.slotId()));
                 return;
             }
-            TrackCommandMessages.refused(ctx, "stance.hold.refused", StanceText.name(stance), target.name(),
-                    TrackText.pickName(face), TrackText.refusal(result.status()));
+            TrackCommandMessages.refusedBecause(ctx, "stance.hold.refused", TrackText.refusal(result, target.who()),
+                    StanceText.name(stance), target.name(), TrackText.pickName(face));
         }
     }
 
@@ -132,8 +132,8 @@ final class ZigTrackStanceCommand extends AbstractCommandCollection {
                         TrackText.pickName(face));
                 return;
             }
-            TrackCommandMessages.refused(ctx, "stance.release.refused", StanceText.name(stance), target.name(),
-                    TrackText.pickName(face), TrackText.refusal(result.status()));
+            TrackCommandMessages.refusedBecause(ctx, "stance.release.refused", TrackText.refusal(result, target.who()),
+                    StanceText.name(stance), target.name(), TrackText.pickName(face));
         }
     }
 

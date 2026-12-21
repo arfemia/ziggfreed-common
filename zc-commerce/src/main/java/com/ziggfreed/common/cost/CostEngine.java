@@ -97,43 +97,20 @@ public final class CostEngine {
     // ==================== Check ====================
 
     /**
-     * Can {@code subject} pay {@code cost} right now? An {@code All} price needs every component
-     * and reports the first it falls short on; an {@code Any} price needs ONE component in full and
-     * reports the first component when none of them can be met. A free price always passes.
+     * Can {@code subject} pay {@code cost} right now? Read off {@link #unpaid}, the one rule for what a price still
+     * lacks, so the yes and the shortfall can never disagree: an {@code All} price needs every component and reports
+     * the first it falls short on; an {@code Any} price needs ONE component in full and reports its first component
+     * when none of them can be met. A free price always passes.
      */
     @Nonnull
     public Affordability check(@Nonnull Subject subject, @Nonnull Cost cost) {
-        if (cost.isFree()) {
+        Cost lacking = unpaid(subject, cost);
+        if (lacking.isFree()) {
             return Affordability.OK;
         }
-        if (cost.combine() == Cost.Combine.ANY) {
-            for (Map.Entry<String, Long> owed : cost.currencies().entrySet()) {
-                if (currencies.balance(subject, owed.getKey()) >= owed.getValue()) {
-                    return Affordability.OK;
-                }
-            }
-            for (ItemCost item : cost.items()) {
-                if (items.count(subject, item.item()) >= item.count()) {
-                    return Affordability.OK;
-                }
-            }
-            String firstCurrency = cost.primaryCurrencyId();
-            if (firstCurrency != null) {
-                return Affordability.shortCurrency(firstCurrency);
-            }
-            return Affordability.shortItem(cost.items().get(0).item());
-        }
-        for (Map.Entry<String, Long> owed : cost.currencies().entrySet()) {
-            if (currencies.balance(subject, owed.getKey()) < owed.getValue()) {
-                return Affordability.shortCurrency(owed.getKey());
-            }
-        }
-        for (ItemCost item : cost.items()) {
-            if (items.count(subject, item.item()) < item.count()) {
-                return Affordability.shortItem(item.item());
-            }
-        }
-        return Affordability.OK;
+        String firstCurrency = lacking.primaryCurrencyId();
+        return firstCurrency != null ? Affordability.shortCurrency(firstCurrency)
+                : Affordability.shortItem(lacking.items().get(0).item());
     }
 
     /** {@link #check} as a boolean, for a caller with nothing to say about the shortfall. */
@@ -271,23 +248,37 @@ public final class CostEngine {
         }
     }
 
-    /** A price description of what is owed, for a preview that shows several components at once. */
+    /**
+     * What {@code subject} still lacks to pay {@code cost}, as a price of its own: each component it cannot cover, at
+     * the amount it is short, combined as the price is. An All price answers every component it falls short on; an
+     * Any price answers every component at what it lacks, or {@link Cost#FREE} once any one of them is met. Free
+     * whenever the price can be paid. The engine's one affordability rule: {@link #check} (and so every drain) reads
+     * it, and what a refusal says a player still needs is read from it, so a two-part price names both halves and an
+     * either-or price says what either way still needs.
+     */
     @Nonnull
-    public Map<String, Long> shortfall(@Nonnull Subject subject, @Nonnull Cost cost) {
+    public Cost unpaid(@Nonnull Subject subject, @Nonnull Cost cost) {
+        if (cost.isFree()) {
+            return Cost.FREE;
+        }
         Map<String, Long> missing = new LinkedHashMap<>();
         cost.currencies().forEach((id, amount) -> {
-            long held = currencies.balance(subject, id);
+            long held = Math.max(0L, currencies.balance(subject, id));
             if (held < amount) {
                 missing.put(id, amount - held);
             }
         });
+        List<ItemCost> missingItems = new ArrayList<>();
         for (ItemCost item : cost.items()) {
-            long held = items.count(subject, item.item());
+            long held = Math.max(0L, items.count(subject, item.item()));
             if (held < item.count()) {
-                missing.put(item.item(), item.count() - held);
+                missingItems.add(item.withCount((int) (item.count() - held)));
             }
         }
-        return missing;
+        if (cost.combine() == Cost.Combine.ANY && missing.size() + missingItems.size() < cost.componentCount()) {
+            return Cost.FREE;
+        }
+        return Cost.of(cost.combine(), missing, missingItems, null);
     }
 
     @Nonnull

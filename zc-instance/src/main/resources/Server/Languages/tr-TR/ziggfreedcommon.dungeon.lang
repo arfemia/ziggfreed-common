@@ -83,7 +83,6 @@ entry.inside = Zaten bir zindandasın. Önce oradan çık.
 entry.copy_gone = Sen vardığında {0} kapandı. Tekrar dene.
 entry.unavailable = {0} şu an girilemez.
 entry.unavailable.unnamed = O zindana şu an girilemez.
-entry.cost = {0} zindanına girmek için {1} x{2, number} gerekir.
 entry.tier_locked = {0} henüz partine açık değil. Seninle olan herkesin önce {1} bölümünü bitirmesi gerek.
 entry.refund.title = {0} için giriş bedelin
 

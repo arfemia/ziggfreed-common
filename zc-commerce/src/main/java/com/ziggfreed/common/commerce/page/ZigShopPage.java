@@ -1306,7 +1306,8 @@ public final class ZigShopPage extends ToastablePage<ShopEventData> {
         }
         ShopEngine.RerollResult result = engine.rerollShelf(subject, shelf, at.position(), now);
         if (!result.ok()) {
-            showToast(ToastKind.ERROR, refusalLine(result.reason()));
+            showToast(ToastKind.ERROR,
+                    CommerceRefusals.line(result.reason(), engine.costs(), subject, price, deps.currencyNames()));
             return;
         }
         // Keep the player looking at the slot they just paid to change, not at whatever sorts first.

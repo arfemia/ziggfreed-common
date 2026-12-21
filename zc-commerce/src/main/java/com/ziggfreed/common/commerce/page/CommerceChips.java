@@ -26,6 +26,7 @@ import com.ziggfreed.common.ui.UiText;
 import com.ziggfreed.common.ui.icon.IconRenderer;
 import com.ziggfreed.common.ui.kit.DetailLine;
 import com.ziggfreed.common.ui.kit.Picture;
+import com.ziggfreed.common.ui.kit.Tick;
 import com.ziggfreed.common.ui.kit.ZigTokens;
 import com.ziggfreed.common.subject.Subject;
 import com.ziggfreed.common.util.SafeLog;
@@ -182,29 +183,22 @@ public final class CommerceChips {
     }
 
     /**
-     * The full-registered id of the PRICE composition key ({@code "{0, number} {1}"}): an amount
-     * beside a wallet's name with NO sign, the amount a typed numeric param so the player's own
-     * client decides the digit grouping, the name a nested translated {@link Message}.
-     */
-    private static final String PRICE_AMOUNT_KEY = "ziggfreedcommon.commerce.price.amount_and_name";
-
-    /**
      * The full-registered id of the REWARD-row composition key ({@code "+{0, number} {1}"}): the
-     * same amount-beside-name reading with the leading plus a gain line carries and a price never
-     * does. The two are deliberately separate keys, because a price and a reward must never share
-     * wording.
+     * amount-beside-name reading with the leading plus a gain line carries and a price never does.
+     * Deliberately its own key, apart from the price's ({@link Msg#amount}), because a price and a
+     * reward must never share wording.
      */
     private static final String REWARD_AMOUNT_KEY = "ziggfreedcommon.commerce.reward.amount_and_name";
 
     /**
      * "{@code <amount> <name>}", the PRICE reading: no sign, digits grouped by each player's own
-     * client. NEVER compose this as {@code raw(NumberFormatter.grouped(amount)) + name}: that
-     * bakes one server-side grouping into every locale, which is exactly the defect the shared
-     * key exists to prevent.
+     * client, through the library's one count-beside-a-name key ({@link Msg#amount}). NEVER compose
+     * this as {@code raw(NumberFormatter.grouped(amount)) + name}: that bakes one server-side
+     * grouping into every locale, which is exactly the defect the shared key exists to prevent.
      */
     @Nonnull
     public static Message priceAmount(long amount, @Nonnull Message name) {
-        return Msg.key(PRICE_AMOUNT_KEY, amount, name);
+        return Msg.amount(amount, name);
     }
 
     /** "{@code +<amount> <name>}", the REWARD-row reading: the plus a gain line carries. */
@@ -264,32 +258,82 @@ public final class CommerceChips {
      * A price as the lines a kit reading page lists ({@link DetailLine}), one per wallet or item, each in the price
      * reading a chip uses ({@link #amountAndName}, {@link #priceAmount}); empty for a free price. A wallet the engine
      * cannot read costs its own lines, never the item lines after them. What a respec on a trainer's page and a
-     * saved build's swap on a tree page both list under their price.
+     * saved build's swap on a tree page both list under their price, and the parts a refusal names as still
+     * missing ({@link CommerceRefusals#need}).
      */
     @Nonnull
     public static List<DetailLine> priceLines(@Nonnull Cost cost) {
+        return priceLines(cost, null, null);
+    }
+
+    /** {@link #priceLines(Cost)}, each wallet named through {@code names} (a page's own wallet words) first. */
+    @Nonnull
+    public static List<DetailLine> priceLines(@Nonnull Cost cost, @Nullable CurrencyText.Source names) {
+        return priceLines(cost, null, names);
+    }
+
+    /**
+     * {@link #priceLines(Cost, CurrencyText.Source)} for a list of what something takes, each part ticked: met, or
+     * still short when {@code unpaid} (what the player lacks, {@code CostEngine.unpaid}) asks for it, so a two-part
+     * price shows which half is missing. A null {@code unpaid} ticks nothing, as a plain price list.
+     */
+    @Nonnull
+    public static List<DetailLine> priceLines(@Nonnull Cost cost, @Nullable Cost unpaid,
+            @Nullable CurrencyText.Source names) {
+        return priceLines(installedCurrencies(), cost, unpaid, names);
+    }
+
+    /**
+     * {@link #priceLines(Cost, Cost, CurrencyText.Source)} with each wallet named by {@code currencies}, the engine
+     * the caller weighed the price with, so a line never weighs with one engine and names with another. A null
+     * engine (none could be read) lists the price's items alone.
+     */
+    @Nonnull
+    public static List<DetailLine> priceLines(@Nullable CurrencyEngine currencies, @Nonnull Cost cost,
+            @Nullable Cost unpaid, @Nullable CurrencyText.Source names) {
         List<DetailLine> out = new ArrayList<>();
         if (cost.isFree()) {
             return out;
         }
-        try {
-            CurrencyEngine currencies = CommerceEngines.costs().currencies();
-            for (Map.Entry<String, Long> component : cost.currencies().entrySet()) {
-                long amount = component.getValue() == null ? 0L : component.getValue();
-                CurrencyDef def = currencies.catalog().get(component.getKey());
-                out.add(DetailLine.of(def == null ? Picture.NONE : Picture.item(CurrencyText.iconOf(def)),
-                        amountAndName(currencies, component.getKey(), amount, null)));
+        if (currencies != null) {
+            try {
+                for (Map.Entry<String, Long> component : cost.currencies().entrySet()) {
+                    long amount = component.getValue() == null ? 0L : component.getValue();
+                    CurrencyDef def = currencies.catalog().get(component.getKey());
+                    out.add(new DetailLine(def == null ? Picture.NONE : Picture.item(CurrencyText.iconOf(def)),
+                            amountAndName(currencies, component.getKey(), amount, names), null, null,
+                            tick(unpaid, unpaid != null && unpaid.amountOf(component.getKey()) > 0L), null, false));
+                }
+            } catch (Throwable t) {
+                SafeLog.fine("[commerce] a price's wallets could not be read: " + t.getMessage());
             }
-        } catch (Throwable t) {
-            SafeLog.fine("[commerce] a price's wallets could not be read: " + t.getMessage());
         }
         for (ItemCost item : cost.items()) {
             if (item != null && !item.isBlank()) {
-                out.add(DetailLine.of(Picture.tooltipItem(item.item()),
-                        priceAmount(item.count(), itemName(item.item()))));
+                out.add(new DetailLine(Picture.tooltipItem(item.item()),
+                        priceAmount(item.count(), itemName(item.item())), null, null,
+                        tick(unpaid, unpaid != null && unpaid.items().stream()
+                                .anyMatch(lacking -> lacking.item().equals(item.item()))), null, false));
             }
         }
         return out;
+    }
+
+    /** The installed engine's wallets, which a caller with no engine of its own names a price by; null when unread. */
+    @Nullable
+    static CurrencyEngine installedCurrencies() {
+        try {
+            return CommerceEngines.costs().currencies();
+        } catch (Throwable t) {
+            SafeLog.fine("[commerce] the installed wallets could not be read: " + t.getMessage());
+            return null;
+        }
+    }
+
+    /** A price part's tick: none for a plain list ({@code unpaid} null), else short or met. */
+    @Nonnull
+    private static Tick tick(@Nullable Cost unpaid, boolean isShort) {
+        return unpaid == null ? Tick.NONE : isShort ? Tick.LOCKED : Tick.DONE;
     }
 
     // ==================== lines ====================

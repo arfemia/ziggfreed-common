@@ -698,7 +698,8 @@ final class TreePagePlan {
         if (node.status() == Status.LOCKED && own == null && !lockHolds && (row == null || row.open())) {
             lines.add(ticked(TreeText.line("need.other"), false));
         }
-        List<DetailLine> price = lookup.priceLines(node.pickId(), node.taken());
+        // Ticked like every need above it once the player is short of it: which part is still missing.
+        List<DetailLine> price = lookup.priceLines(node.pickId(), node.taken(), node.unpaid());
         if (node.cost() <= 0) {
             if (price.isEmpty()) {
                 lines.add(DetailLine.of(Picture.NONE, TreeText.line("need.free")));
@@ -779,8 +780,9 @@ final class TreePagePlan {
 
     /**
      * Why a take was or would be refused, in the player's words: a row still locked by its branch's points says how many
-     * more, a choice closed off names the face held and its track, a trainer's pick where it is learned, and every other
-     * answer reads as every page that takes a pick says it ({@link TrackText#refusal(Status, int, Message)}).
+     * more, a choice closed off names the face held and its track, a trainer's pick where it is learned, a price the
+     * player cannot pay what they still lack of it, and every other answer reads as every page that takes a pick says it
+     * ({@link TrackText#refusal(Status, int, Message)}).
      */
     @Nonnull
     static Message reason(@Nonnull TrackPageRead read, @Nonnull TrackPageRead.Lookup lookup,
@@ -816,7 +818,7 @@ final class TreePagePlan {
                 return TrackText.nodeTaken(lookup.pickName(face), lookup.trackName(held.trackId()));
             }
         }
-        return TrackText.refusal(status, node.opensAt(), TrackText.name(read.def().asset()));
+        return TrackText.refusal(status, node.opensAt(), TrackText.name(read.def().asset()), node.unpaid());
     }
 
     /**
@@ -856,7 +858,7 @@ final class TreePagePlan {
         if (result.done()) {
             return ToastSpec.of(ToastKind.SUCCESS, TreeText.line("toast.taken", TrackText.pickName(pickId)));
         }
-        return ToastSpec.of(ToastKind.WARNING, TrackText.refusal(result.status()));
+        return ToastSpec.of(ToastKind.WARNING, TrackText.refusal(result));
     }
 
     /**
@@ -875,6 +877,8 @@ final class TreePagePlan {
             case NEEDED -> ToastSpec.of(ToastKind.WARNING, result.isBatch()
                     ? TreeText.line("toast.undo.needed.batch", result.count(), trackName(result.trackId()))
                     : TreeText.line("toast.undo.needed", undone(result)));
+            // A kind respec's undo takes back what it gave: a player who spent it hears what they still lack.
+            case CANNOT_PAY -> ToastSpec.of(ToastKind.WARNING, TrackText.refusal(result));
             default -> ToastSpec.of(ToastKind.WARNING, TreeText.line("action.failed"));
         };
     }
@@ -959,7 +963,7 @@ final class TreePagePlan {
         PickService.Result result = PickService.saveLoadout(player, trackId, slot);
         return result.done()
                 ? ToastSpec.of(ToastKind.SUCCESS, TreeText.line("build.toast.saved", slot, result.count()))
-                : ToastSpec.of(ToastKind.WARNING, TrackText.refusal(result.status()));
+                : ToastSpec.of(ToastKind.WARNING, TrackText.refusal(result));
     }
 
     /**
@@ -973,7 +977,7 @@ final class TreePagePlan {
             case DONE -> ToastSpec.of(ToastKind.SUCCESS, TreeText.line("build.toast.swapped", slot, result.count()));
             case NOTHING -> ToastSpec.of(ToastKind.WARNING, TreeText.line("build.toast.in_use"));
             case UNSAVED -> null;
-            default -> ToastSpec.of(ToastKind.WARNING, TrackText.refusal(result.status()));
+            default -> ToastSpec.of(ToastKind.WARNING, TrackText.refusal(result));
         };
     }
 

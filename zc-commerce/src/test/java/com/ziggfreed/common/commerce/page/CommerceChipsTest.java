@@ -28,7 +28,7 @@ class CommerceChipsTest {
         Message line = CommerceChips.priceAmount(1234L, Msg.raw("Bounty Tokens"));
 
         FormattedMessage fm = line.getFormattedMessage();
-        assertEquals("ziggfreedcommon.commerce.price.amount_and_name", fm.messageId,
+        assertEquals("ziggfreedcommon.fmt.amount", fm.messageId,
                 "the PRICE composition key, whose value carries no sign");
         assertNotNull(fm.params, "the amount must bind as a typed numeric param");
         assertEquals(1234L, ((LongParamValue) fm.params.get("0")).value,

@@ -1,7 +1,5 @@
 join = {0}, {1}
 not = nicht {0}
-or = {0} oder {1}
-and = {0} und {1}
 hit = bei Treffern
 hit.against = bei Treffern gegen {0}
 hit.types = von {0}-Schaden

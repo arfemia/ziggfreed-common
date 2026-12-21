@@ -1,7 +1,5 @@
 join = {0}, {1}
 not = nem {0}
-or = {0} vagy {1}
-and = {0} és {1}
 hit = találatkor
 hit.against = {0} elleni találatokra
 hit.types = {0} sebzésre

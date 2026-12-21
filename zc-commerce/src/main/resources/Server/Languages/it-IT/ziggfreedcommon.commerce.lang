@@ -1,6 +1,5 @@
 action.confirm = Conferma
 
-price.amount_and_name = {0, number} {1}
 reward.amount_and_name = +{0, number} {1}
 
 shop.title = Negozio
@@ -72,8 +71,6 @@ refuse.disabled = Non è disponibile.
 refuse.unknown_offer = Non è più in vendita.
 refuse.limit_daily = Ne hai già comprati quanti ne puoi comprare oggi.
 refuse.limit_total = Ne hai già comprati quanti ne potrai mai comprare.
-refuse.short_currency = Devi ancora ottenere {0}.
-refuse.short_item = {0}: devi ottenerne ancora {1, number}.
 refuse.no_room = Il tuo inventario è pieno.
 refuse.cannot_pay = Non puoi permettertelo.
 refuse.refunded = Non è stato possibile consegnare nulla, quindi ti è stato restituito tutto.
@@ -84,7 +81,6 @@ refuse.quest_refused = Al momento non si può accettare.
 refuse.no_reroll = Quello non si può rigenerare.
 refuse.reroll_cap = Hai usato tutte le rigenerazioni di questo turno.
 refuse.reroll_no_alternative = Non c'è nulla di diverso da mettere al suo posto.
-refuse.reroll_cannot_pay = Non puoi permetterti una rigenerazione.
 board.slot.extra = Un contratto in più: {0}
 
 board.pill = Taglia

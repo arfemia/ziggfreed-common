@@ -219,8 +219,7 @@ public final class ReputationPage extends ToastablePage<ReputationEventData> {
             cmd.set("#RepDesc.TextSpans", description);
         }
         cmd.set("#EarnHead.TextSpans", ReputationText.line("block.earn"));
-        DetailPainter.lines(cmd, events, "#EarnLines", ReputationView.earnWithGear(def, wornGain(store, ref, def)),
-                line -> null);
+        DetailPainter.bullets(cmd, "#EarnLines", ReputationView.earnWithGear(def, wornGain(store, ref, def)));
         cmd.set("#StandingHead.TextSpans", ReputationText.line("block.standing"));
         DetailPainter.lines(cmd, events, "#StandingLines", ReputationView.standingLines(row.standing()), line -> null);
     }

@@ -1,0 +1,54 @@
+$ZX = "../Common/ZigText.ui";
+
+// One bullet of a reading page whose words are a whole sentence (how to earn a reputation), appended by
+// com.ziggfreed.common.ui.kit.DetailPainter#bullets into a Top list and addressed by index as "#List[i] #Id", so a page
+// never spells these ids. Pages/ZigDetailLine.ui stays the detail line for everything else: its words keep to one line
+// at a fixed 32 high, which cuts a sentence short. Here the sentence wraps onto as many lines as it needs and the line
+// grows with it, never ending in "...". Left to right:
+//   #BulletSlot  the detail line's own picture spot (28 square, 2 from the top, 8 before the words) holding #Bullet,
+//                the game's Common/BulletIcon.png at 10px, so its centre sits 16 down, level with the first line
+//   #Words       #TextLine, a Left row over the 22px #TextStrut holding #LineText (@ZigBulletTextStyle), a FlexWeight
+//                Label with no Height that wraps, the way the kit's list row grows with its title (Pages/ZigLedgerRow.ui);
+//                then #LineSub (@ZigBulletLineStyle), a line under it, hidden until a bullet has one, wrapping the same
+//                way. Its 5 above and below make a one-line bullet 32 high, as tall as a detail line.
+// No height is fixed and no line count is capped, so no width this sits in can squeeze a label under one ellipsis (M560).
+
+Group #ZigDetailBullet {
+  LayoutMode: Left;
+  Anchor: (Bottom: 2);
+
+  Group #BulletSlot {
+    Anchor: (Width: 28, Height: 28, Top: 2, Right: 8);
+
+    Group #Bullet {
+      Anchor: (Left: 9, Top: 9, Width: 10, Height: 10);
+      Background: "../Common/BulletIcon.png";
+    }
+  }
+
+  Group #Words {
+    FlexWeight: 1;
+    LayoutMode: Top;
+    Padding: (Top: 5, Bottom: 5);
+
+    Group #TextLine {
+      LayoutMode: Left;
+
+      Group #TextStrut {
+        Anchor: (Width: 0, Height: 22);
+      }
+
+      Label #LineText {
+        FlexWeight: 1;
+        Text: "";
+        Style: $ZX.@ZigBulletTextStyle;
+      }
+    }
+
+    Label #LineSub {
+      Text: "";
+      Visible: false;
+      Style: (...$ZX.@ZigBulletLineStyle, VerticalAlignment: Start);
+    }
+  }
+}

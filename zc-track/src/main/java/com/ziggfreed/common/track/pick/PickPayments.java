@@ -5,6 +5,7 @@ import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -20,6 +21,7 @@ import com.ziggfreed.common.commerce.fold.CommerceFold;
 import com.ziggfreed.common.cost.Cost;
 import com.ziggfreed.common.cost.CostEngine;
 import com.ziggfreed.common.cost.ItemCost;
+import com.ziggfreed.common.inventory.PlayerAccess;
 import com.ziggfreed.common.subject.Subject;
 import com.ziggfreed.common.track.PickState;
 import com.ziggfreed.common.track.TrackDef;
@@ -169,6 +171,36 @@ public final class PickPayments {
             SafeLog.fine("[track] whether a player can pay a price could not be read: " + t.getMessage());
             return false;
         }
+    }
+
+    /**
+     * What the player at {@code ref} still lacks to pay {@code cost} ({@link CostEngine#unpaid}), read without
+     * charging: what a refusal for it says is missing. Free when they can pay it, it is free, or they cannot be read
+     * (the refusal then says only that it cannot be paid).
+     */
+    @Nonnull
+    public static Cost unpaid(@Nonnull Ref<EntityStore> ref, @Nonnull Cost cost) {
+        if (cost.isFree()) {
+            return Cost.FREE;
+        }
+        try {
+            Subject subject = subjectOf(ref);
+            return subject == null ? Cost.FREE : CommerceEngines.costs().unpaid(subject, cost);
+        } catch (Throwable t) {
+            SafeLog.fine("[track] what a player still lacks of a price could not be read: " + t.getMessage());
+            return Cost.FREE;
+        }
+    }
+
+    /**
+     * {@link #unpaid(Ref, Cost)} for the player {@code player} where they are live here: what a page ticks a price's
+     * parts against ({@code CommerceChips.priceLines(price, unpaid, names)}) and what its refusal says is missing.
+     * Free when the price is, or they are not live here.
+     */
+    @Nonnull
+    public static Cost unpaid(@Nonnull UUID player, @Nonnull Cost cost) {
+        Ref<EntityStore> ref = cost.isFree() ? null : PlayerAccess.liveRef(player);
+        return ref == null ? Cost.FREE : unpaid(ref, cost);
     }
 
     /** {@link #charge(Ref, CostAsset, String)} for a price already folded. */
