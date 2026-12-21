@@ -64,18 +64,23 @@ respec.nothing = You have nothing to clear on {0}.
 respec.kind.done = {0} is done: {1, number} {1, plural, one {pick is} other {picks are}} cleared, and what they cost is given back.
 respec.kind.nothing = You have nothing {0} would clear.
 
-# A Track reward as it reads in a reward list: {0} the amount, {1} the track's name.
+# A Track reward as it reads in a reward list: {0} the amount, {1} the track's name. A reward priced in minutes of
+# play reads what it pays: {0} the minutes, {1} the track's name, and in reward.minutes.level {2} the level it is
+# priced at, for a reward that names one.
 reward.gain = +{0, number} {1}
 reward.loss = {0, number} {1}
-reward.minutes = {0, number} minutes of {1}
+reward.minutes = {1} XP worth {0, number} {0, plural, one {minute} other {minutes}} of play at your level
+reward.minutes.level = {1} XP worth {0, number} {0, plural, one {minute} other {minutes}} of play at level {2, number}
 # A lamp (minutes of play a player puts into tracks of their choice). lamp.item.* is the item's tooltip line: {0} the
-# minutes each pick pays, {1} how many picks. lamp.reward is how it reads in a reward list. lamp.pays is what one pick
-# pays beside it on the picker, lamp.paid the chat line after: {0} the amount, {1} the track.
+# minutes each pick pays, {1} how many picks. lamp.reward is how it reads in a reward list, as reward.minutes reads
+# (lamp.reward.one for a lamp of a single pick). lamp.pays is what one pick pays beside it on the picker,
+# lamp.paid the chat line after: {0} the amount, {1} the track.
 lamp.item.name = Practice Lamp
 lamp.item.description = Use it to choose where minutes of play go.
 lamp.item.one = Use it to choose where {0, number} minutes of play go. They pay at your own level there.
 lamp.item.many = Use it to choose {1, number} different places for {0, number} minutes of play each. Each pays at your own level there.
-lamp.reward = A Practice Lamp: {0, number} minutes of play for {1, number} {1, plural, one {pick} other {picks}}
+lamp.reward = A Practice Lamp: XP worth {0, number} {0, plural, one {minute} other {minutes}} of play at your level, in each of {1, number} places you choose
+lamp.reward.one = A Practice Lamp: XP worth {0, number} {0, plural, one {minute} other {minutes}} of play at your level, wherever you choose
 lamp.title = Practice Lamp
 lamp.line.one = Choose where {0, number} minutes of play go. They pay at your level there.
 lamp.line.many = Choose {1, number} different places for {0, number} minutes of play each. Each pays at your level there.

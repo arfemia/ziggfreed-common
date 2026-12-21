@@ -200,19 +200,12 @@ public final class LootablePreview {
 
     /**
      * A chance as the hover binds it, a typed number for the key's {@code {0, number}}: rounded to one decimal
-     * (92.3077 reads 92.3), a whole number bound whole so it shows no decimal (5.0 reads 5), and a chance above
-     * 0 that rounds to 0 shown as 0.1, so a rare chance never reads as none.
+     * (92.3077 reads 92.3; Msg binds a whole one whole, 5.0 reading 5), and a chance above 0 that rounds to 0 shown
+     * as 0.1, so a rare chance never reads as none.
      */
-    @Nonnull
-    static Number shownPercent(double percent) {
+    static double shownPercent(double percent) {
         double rounded = Math.round(percent * 10.0) / 10.0;
-        if (rounded <= 0.0 && percent > 0.0) {
-            rounded = 0.1;
-        }
-        if (rounded == Math.rint(rounded)) {
-            return (long) rounded;
-        }
-        return rounded;
+        return rounded <= 0.0 && percent > 0.0 ? 0.1 : rounded;
     }
 
     /**

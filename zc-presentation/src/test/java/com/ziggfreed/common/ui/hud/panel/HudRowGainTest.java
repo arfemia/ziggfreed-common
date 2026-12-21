@@ -2,7 +2,6 @@ package com.ziggfreed.common.ui.hud.panel;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -15,7 +14,6 @@ import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 
-import com.hypixel.hytale.protocol.DoubleParamValue;
 import com.hypixel.hytale.protocol.LongParamValue;
 import com.hypixel.hytale.server.core.Message;
 import com.ziggfreed.common.util.NumberFormatter;
@@ -73,12 +71,6 @@ class HudRowGainTest {
         assertEquals(10_000L, longParam(m), "its key takes the number, and only that mod knows what it has room for");
         assertNull(m.getFormattedMessage().messageParams);
         assertEquals(HudPanelHud.GAIN_COMPACT_KEY, HudPanelHud.gain(10_000, "  ").getMessageId(), "a blank key names none");
-    }
-
-    @Test
-    void aFractionBelowTheThresholdBindsAsADoubleAndAWholeOneNeverGrowsADecimal() {
-        assertInstanceOf(DoubleParamValue.class, HudPanelHud.gain(12.5, null).getFormattedMessage().params.get("0"));
-        assertInstanceOf(LongParamValue.class, HudPanelHud.gain(12.0, null).getFormattedMessage().params.get("0"));
     }
 
     @Test

@@ -45,11 +45,12 @@ $F.@ZigDecoratedFrame {
           Style: (...$ZX.@ZigHeadStyle, Wrap: true, WrapMaxLines: 1);
         }
 
+        // No padding: a shown scrollbar takes its own 12 out of the 446, leaving the small board its 434 (a padding as
+        // well centred it in 422, cutting 6 off each side).
         Group #LeftScroll {
           FlexWeight: 1;
           LayoutMode: TopScrolling;
           ScrollbarStyle: $C.@DefaultScrollbarStyle;
-          Padding: (Right: 12);
           KeepScrollPosition: true;
 
           Group #LeftBoard {
@@ -83,7 +84,6 @@ $F.@ZigDecoratedFrame {
           FlexWeight: 1;
           LayoutMode: TopScrolling;
           ScrollbarStyle: $C.@DefaultScrollbarStyle;
-          Padding: (Right: 12);
           KeepScrollPosition: true;
 
           Group #RightBoard {

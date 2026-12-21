@@ -24,7 +24,6 @@ import com.ziggfreed.common.commerce.page.ConfirmArm;
 import com.ziggfreed.common.ui.ZigRichButton;
 import com.ziggfreed.common.ui.kit.ActionSlot;
 import com.ziggfreed.common.ui.kit.MedallionPainter;
-import com.ziggfreed.common.ui.kit.SegmentPainter;
 import com.ziggfreed.common.ui.kit.TierCard;
 import com.ziggfreed.common.ui.kit.TierCardPainter;
 import com.ziggfreed.common.ui.toast.ToastKind;
@@ -36,8 +35,8 @@ import com.ziggfreed.common.util.SafeLog;
  * page by a choice node or its Spend, and a page of the same undo window ({@link PickPage}): it joins the track page's
  * window, and Back, a choose, or a choice gone since all hop back to the tree with the choice read, so a pick made here
  * is undone there. A press on a card takes that face at once (one undo); a face that charges a price arms on its first
- * press and takes on the second ({@link ConfirmArm}). Show numbers adds what each face gives to its card. Every event is
- * answered once through {@link TreeActions}.
+ * press and takes on the second ({@link ConfirmArm}). Each card says what its face gives. Every event is answered once
+ * through {@link TreeActions}.
  */
 final class TrackChoosePage extends PickPage<TreeEventData> {
 
@@ -46,16 +45,12 @@ final class TrackChoosePage extends PickPage<TreeEventData> {
     static final String MEDALLION = "#Medallion";
     static final String LEAD = "#ChooseLead";
     static final String CARDS = "#ChooseCards";
-    static final String NUMBERS = "#NumbersToggle";
     static final String BACK = "#BackButton";
 
     @Nonnull private final String trackId;
     @Nonnull private final String pickId;
     @Nullable private final TreePages.Back back;
     private final boolean planMode;
-
-    /** Shows what each face gives on its card. Page-instance state, never persisted. */
-    private boolean numbers;
 
     /** A press that charges arms first. Page-instance state, never persisted. */
     private final ConfirmArm arm = new ConfirmArm();
@@ -93,14 +88,11 @@ final class TrackChoosePage extends PickPage<TreeEventData> {
         cmd.append(DOCUMENT);
         events.addEventBinding(CustomUIEventBindingType.Activating, CLOSE, EventData.of("Action", TreeActions.CLOSE));
         events.addEventBinding(CustomUIEventBindingType.Activating, BACK, EventData.of("Action", TreeActions.BACK));
-        events.addEventBinding(CustomUIEventBindingType.Activating, NUMBERS,
-                EventData.of("Action", TreeActions.TOOL).append("Tab", TreePagePlan.TOOL_NUMBERS));
         ZigRichButton.text(cmd, BACK, TreeText.line("choose.back"));
-        SegmentPainter.set(cmd, NUMBERS, TreeText.line("panel.numbers"), numbers, playerRef);
 
         UUID uuid = playerRef.getUuid();
         TrackPageRead read = uuid == null ? null : TrackPageRead.read(uuid, trackId);
-        ChoosePlan.Screen screen = read == null ? null : ChoosePlan.of(read, TrackPageRead.LIVE, pickId, numbers);
+        ChoosePlan.Screen screen = read == null ? null : ChoosePlan.of(read, TrackPageRead.LIVE, pickId);
         painted = screen;
         if (screen == null) {
             // The choice is gone (a face taken since, the tree changed): the next click goes back to the tree.
@@ -193,14 +185,6 @@ final class TrackChoosePage extends PickPage<TreeEventData> {
 
         @Override
         public void press(@Nonnull Player player, @Nonnull ActionSlot slot) {
-        }
-
-        @Override
-        public void tool(@Nonnull Player player, @Nonnull String tool) {
-            arm.reset();
-            if (TreePagePlan.TOOL_NUMBERS.equals(tool)) {
-                numbers = !numbers;
-            }
         }
 
         @Override

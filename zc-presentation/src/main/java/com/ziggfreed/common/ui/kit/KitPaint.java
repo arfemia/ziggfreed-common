@@ -53,6 +53,18 @@ final class KitPaint {
         UiText.setTooltip(cmd, element, tooltip);
     }
 
+    /**
+     * A section heading's words ({@code head}, a {@code @ZigSectionHeader} or a side heading, each holding
+     * {@code #HeadLabel} and {@code #Meta}): the label, whole on hover too, since a long one meeting a wide meta ends
+     * in an ellipsis; the meta at the end, hidden when there is none. Every titled run and detail block heads here.
+     */
+    static void heading(@Nonnull UICommandBuilder cmd, @Nonnull String head, @Nonnull Message label,
+            @Nullable Message meta) {
+        text(cmd, head + " #HeadLabel", label);
+        tooltip(cmd, head + " #HeadLabel", label);
+        optional(cmd, head + " #Meta", meta);
+    }
+
     /** {@code list[index]}. */
     @Nonnull
     static String child(@Nonnull String list, int index) {

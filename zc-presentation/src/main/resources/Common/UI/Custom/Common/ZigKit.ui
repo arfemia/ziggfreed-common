@@ -443,7 +443,9 @@ $ZS = "ZigStyles.ui";
 // the nodes in #BasicsNodes, a caption #BasicsLine) over #Columns, where the branch columns are appended. @Width is the
 // board's (860 on the board, 434 on Compare's small board), @Basics the basics row's least height. #BasicsNodes wraps:
 // the painter sets its width (a whole Anchor) to as many nodes as fit beside the name and a readable caption, so a
-// track with more picks outside its branches than one line holds grows the row by a line, never past the board. ──
+// track with more picks outside its branches than one line holds grows the row by a line, never past the board. A
+// scrolling host is @Width + 12 wide with no padding of its own: a shown scrollbar takes its 12 (Size 6, Spacing 6) out
+// of the host, and a board squeezed under its width is centred, losing the overflow off both edges. ──
 @ZigTreeBoard = Group {
   @Anchor = ();
   @Width = 860;
@@ -484,7 +486,8 @@ $ZS = "ZigStyles.ui";
 // lit gold edge while a rank can be taken; #Frame, the slot art; #Shine, the reward sheen played once on a take; #Pic;
 // #Veil and #Lock while locked; #Check, the game's gold check at its top rank; #Plan holding #PlanNo, its place in the
 // plan), then #Pips (up to five diamonds, its ranks, each tinted lit or unlit), #Name (the display title under the gold
-// mask, one line, shrinking), #Tag (copper small capitals: the branch and row) and #Rank. The face is 112 as drawn; the
+// mask, one line, shrinking), #Tag (copper small capitals: the branch and row, then the rank in the caps' own ink, one
+// line) and #Rank (placed, kept hidden: the rank reads on #Tag's line). The face is 112 as drawn; the
 // painter sets it to 96 by whole Anchors (MedallionPainter.FACE_SMALL), every part keeping its place on it. ──
 @ZigMedallion = Group {
   @Anchor = ();
@@ -713,7 +716,9 @@ $ZS = "ZigStyles.ui";
 };
 
 // ── @ZigSectionHeader: a section's label, an optional meta and link at the end, a 1px rule under. ──
-// The label is #HeadLabel, so "#Head #Label" can only mean the link's own label.
+// The label is #HeadLabel, so "#Head #Label" can only mean the link's own label. The meta is as wide as its words, up
+// to 280 (vanilla's MaxWidth label, WorldEventPanelPage.ui #PageTitle), so the label takes every pixel the meta does not
+// need ("1 / 30" leaves it the row less about 40), never a fixed 280 a short count leaves empty.
 @ZigSectionHeader = Group {
   @Anchor = ();
   LayoutMode: Top;
@@ -727,10 +732,11 @@ $ZS = "ZigStyles.ui";
       FlexWeight: 1;
       Text: "";
       Style: $ZX.@ZigSectionLabelStyle;
+      TextTooltipStyle: $C.@DefaultTextTooltipStyle;
     }
 
     Label #Meta {
-      Anchor: (Width: 280);
+      Anchor: (MaxWidth: 280);
       Text: "";
       Style: (...$ZX.@ZigCaptionStyle, HorizontalAlignment: End, Wrap: true, WrapMaxLines: 1);
     }

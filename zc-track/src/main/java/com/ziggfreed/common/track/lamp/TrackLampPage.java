@@ -215,7 +215,7 @@ public final class TrackLampPage extends ZigPage<TrackLampPage.Event> {
             if (boost == null) {
                 return TrackText.line("lamp.refused.none");
             }
-            Number percent = BoostText.percentArg(lamp.percentOf(boost));
+            double percent = lamp.percentOf(boost);
             Message length = BoostText.duration(lamp.secondsOf(boost) * 1000L);
             return picks > 1 ? TrackText.line("lamp.boost.line.many", percent, length, picks)
                     : TrackText.line("lamp.boost.line.one", percent, length);
@@ -269,7 +269,7 @@ public final class TrackLampPage extends ZigPage<TrackLampPage.Event> {
             if (choice == null) {
                 pays = Msg.raw("");
             } else if (boost != null) {
-                pays = TrackText.line("lamp.boost.pays", BoostText.percentArg(lamp.percentOf(boost)));
+                pays = TrackText.line("lamp.boost.pays", lamp.percentOf(boost));
             } else {
                 pays = TrackText.line("lamp.pays", choice.pays());
             }

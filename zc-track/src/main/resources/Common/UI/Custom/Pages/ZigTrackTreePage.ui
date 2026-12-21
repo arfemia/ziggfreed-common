@@ -252,11 +252,13 @@ $F.@ZigMenuFrame {
             Visible: false;
           }
 
+          // No padding: a shown scrollbar takes its own 12 (Size 6, Spacing 6) out of the 872, leaving the board its
+          // 860. A right padding as well squeezed the 860 board into 848, and a fixed-width child is centred, so 6
+          // came off each side (BASICS read 3ASICS).
           Group #BoardScroll {
             FlexWeight: 1;
             LayoutMode: TopScrolling;
             ScrollbarStyle: $C.@DefaultScrollbarStyle;
-            Padding: (Right: 12);
             KeepScrollPosition: true;
 
             Group #Board {
@@ -299,18 +301,6 @@ $F.@ZigMenuFrame {
               Text: "";
               Visible: false;
               Style: $ZX.@ZigLeadStyle;
-            }
-
-            Button #NumbersToggle {
-              Anchor: (Width: 160, Height: 28, Bottom: 10);
-              Style: $ZS.@ZigButtonSecondaryStyle;
-              Visible: false;
-
-              Label #Label {
-                FlexWeight: 1;
-                Text: "";
-                Style: $ZX.@ZigButtonLabelStyle;
-              }
             }
 
             Group #PanelNow {
