@@ -82,7 +82,7 @@ final class ServiceOffers {
         int clears = PickService.respecKindClears(at.playerId(), respecId);
         boolean ready = clears > 0;
         Cost fee = PickService.respecKindFee(respecId);
-        Cost unpaid = shortOf(at, fee);
+        Cost unpaid = PickPayments.unpaid(at.playerId(), fee);
         List<DetailLine> price = CommerceChips.priceLines(fee, unpaid, null);
         List<DetailLine> back = CommerceChips.priceLines(PickService.respecKindRefund(at.playerId(), respecId));
         Message value = price.isEmpty() ? TrainerText.line("service.respec.free")
@@ -105,7 +105,7 @@ final class ServiceOffers {
                 List.of(new DetailBlock("price", TrainerText.line("service.respec.price"), null, priceBlock),
                         new DetailBlock("back", TrainerText.line("service.respec_kind.back"), null, backBlock)),
                 List.of(reset), !ready ? TrackText.respecKindLine(Status.NOTHING, 0, name)
-                        : unpaid != null ? TrackText.cannotPay(unpaid) : null);
+                        : unpaid.isFree() ? null : TrackText.cannotPay(unpaid));
         return TrainerEntry.confirmed(row, page, pressed -> buyKind(pressed, respecId, name),
                 TrainerText.line("service.respec.confirm"));
     }
@@ -125,7 +125,7 @@ final class ServiceOffers {
         int clears = PickService.respecClears(at.playerId(), track.id());
         boolean ready = clears > 0;
         Cost fee = PickService.respecPrice(at.playerId(), track.id());
-        Cost unpaid = shortOf(at, fee);
+        Cost unpaid = PickPayments.unpaid(at.playerId(), fee);
         List<DetailLine> price = CommerceChips.priceLines(fee, unpaid, null);
         Message value = price.isEmpty() ? TrainerText.line("service.respec.free")
                 : price.size() == 1 ? price.get(0).text() : null;
@@ -143,21 +143,10 @@ final class ServiceOffers {
                 TrainerText.line("service.respec.lead", name),
                 List.of(new DetailBlock("price", TrainerText.line("service.respec.price"), null, priceBlock)),
                 List.of(reset), !ready ? TrackText.respecLine(Status.NOTHING, 0, name)
-                        : unpaid != null ? TrackText.cannotPay(unpaid) : null);
+                        : unpaid.isFree() ? null : TrackText.cannotPay(unpaid));
         String trackId = track.id();
         return TrainerEntry.confirmed(row, page, pressed -> buy(pressed, trackId),
                 TrainerText.line("service.respec.confirm"));
-    }
-
-    /**
-     * What the player at {@code at} still lacks of a respec's {@code fee} ({@code PickPayments.unpaid}), for its price
-     * lines to tick each part met or short and its hint to say what is missing; null while they can pay it (or cannot
-     * be read), so a price within reach lists unticked, as a lesson's does.
-     */
-    @Nullable
-    private static Cost shortOf(@Nonnull TrainerAt at, @Nonnull Cost fee) {
-        Cost unpaid = PickPayments.unpaid(at.playerId(), fee);
-        return unpaid.isFree() ? null : unpaid;
     }
 
     /** Charge the respec and clear the track's picks; say what happened as every page that offers one says it. */

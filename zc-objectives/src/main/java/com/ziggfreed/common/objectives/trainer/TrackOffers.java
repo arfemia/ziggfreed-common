@@ -223,8 +223,7 @@ public final class TrackOffers {
         Cost unpaid = null;
         if (!standing.ok() && !standing.bought() && CommerceRefusals.of(standing.reason()).isUnpaid()) {
             try {
-                Cost lacking = engine.costs().unpaid(subject, price);
-                unpaid = lacking.isFree() ? null : lacking;
+                unpaid = engine.costs().unpaid(subject, price);
             } catch (Throwable t) {
                 SafeLog.fine("[trainer] what an offer's price still lacks could not be weighed: " + t.getMessage());
             }

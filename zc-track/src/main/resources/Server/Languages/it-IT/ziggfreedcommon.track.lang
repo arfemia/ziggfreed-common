@@ -67,7 +67,6 @@ respec.kind.nothing = Non hai nulla che {0} azzererebbe.
 # A Track reward as it reads in a reward list: {0} the amount, {1} the track's name.
 reward.gain = +{0, number} {1}
 reward.loss = {0, number} {1}
-reward.minutes = {0, number} minuti di {1}
 # A lamp (minutes of play a player puts into tracks of their choice). lamp.item.* is the item's tooltip line: {0} the
 # minutes each pick pays, {1} how many picks. lamp.reward is how it reads in a reward list. lamp.pays is what one pick
 # pays beside it on the picker, lamp.paid the chat line after: {0} the amount, {1} the track.
@@ -75,7 +74,6 @@ lamp.item.name = Lampada dell'Allenamento
 lamp.item.description = Usala per scegliere dove vanno i minuti di gioco.
 lamp.item.one = Usala per scegliere dove vanno {0, number} minuti di gioco. Rendono al tuo livello di lì.
 lamp.item.many = Usala per scegliere {1, number} posti diversi per {0, number} minuti di gioco ciascuno. Ognuno rende al tuo livello di lì.
-lamp.reward = Una Lampada dell'Allenamento: {0, number} minuti di gioco per {1, number} {1, plural, one {scelta} other {scelte}}
 lamp.title = Lampada dell'Allenamento
 lamp.line.one = Scegli dove vanno {0, number} minuti di gioco. Rendono al tuo livello di lì.
 lamp.line.many = Scegli {1, number} posti diversi per {0, number} minuti di gioco ciascuno. Ognuno rende al tuo livello di lì.

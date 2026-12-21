@@ -14,9 +14,9 @@ import com.ziggfreed.common.loot.reward.RewardChip;
  * ("Waiting"), the tick glyph at the start, {@code selectId} when the line opens something (the page's binding
  * carries it), {@code current} for the line that is the reader's own place (a ladder's current tier), and
  * {@code tooltip}, words shown on hovering the line's picture when the picture says nothing of its own (a currency
- * or boost reward), and on a bullet's words as well, since the bullet is too small to hover (a long line's whole
- * words). The tooltip is left off a line that opens something, since it would take the line's click,
- * and off an item picture that keeps its item tooltip ({@link Picture#tooltipItem}).
+ * or boost reward). The tooltip is left off a line that opens something, since it would take the line's click,
+ * and off an item picture that keeps its item tooltip ({@link Picture#tooltipItem}). A sentence too long for its
+ * line is never put on hover: it wraps ({@link #wrapped}).
  *
  * <p>{@code quality} is the game's item quality id a reward card shows the line as ({@code Rare}): its slot art, word
  * and colour, on an item's card in place of the item's own quality and on any other card alike ({@link TilePainter});

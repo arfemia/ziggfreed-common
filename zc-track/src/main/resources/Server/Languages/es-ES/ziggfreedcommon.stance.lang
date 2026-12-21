@@ -34,7 +34,6 @@ section.faces = A tu alcance
 # A kind's section: {0} the kind, {1} how many are held, {2} the most that may be.
 section.kind = {0}: {1, number} mantenidos
 section.kind.capped = {0}: {1, number} de {2, number} mantenidos
-slot.meta.empty = Vacía
 slot.meta.closed = Cerrada
 state.held = Mantenida
 state.open = Abierta

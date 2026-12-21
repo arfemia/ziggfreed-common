@@ -7,7 +7,6 @@
 name = {0} {1}
 
 # How a Mark reward reads on a reward chip: {0} is the mark's name, {1} its sign.
-chip = Метка: {0} {1}
 
 # The notice when a player gets a mark: {0} is its name, {1} its sign.
 unlocked = Новая метка: {0} {1}

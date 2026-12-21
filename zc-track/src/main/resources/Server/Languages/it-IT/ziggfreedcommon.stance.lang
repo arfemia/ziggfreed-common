@@ -34,7 +34,6 @@ section.faces = Da tenere
 # A kind's section: {0} the kind, {1} how many are held, {2} the most that may be.
 section.kind = {0}: {1, number} tenuti
 section.kind.capped = {0}: {1, number} su {2, number} tenuti
-slot.meta.empty = Vuoto
 slot.meta.closed = Chiuso
 state.held = Tenuta
 state.open = Aperto

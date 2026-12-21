@@ -34,7 +34,6 @@ section.faces = Suas para manter
 # A kind's section: {0} the kind, {1} how many are held, {2} the most that may be.
 section.kind = {0}: {1, number} mantido(s)
 section.kind.capped = {0}: {1, number} de {2, number} mantido(s)
-slot.meta.empty = Vazio
 slot.meta.closed = Fechado
 state.held = Mantida
 state.open = Aberto

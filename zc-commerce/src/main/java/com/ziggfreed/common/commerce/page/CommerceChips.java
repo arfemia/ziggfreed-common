@@ -294,7 +294,8 @@ public final class CommerceChips {
     /**
      * {@link #priceLines(Cost, CurrencyText.Source)} for a list of what something takes, each part ticked: met, or
      * still short when {@code unpaid} (what the player lacks, {@code CostEngine.unpaid}) asks for it, so a two-part
-     * price shows which half is missing. A null {@code unpaid} ticks nothing, as a plain price list.
+     * price shows which half is missing. With nothing to weigh ({@code unpaid} null or free: the price is within reach,
+     * or could not be weighed) no part is ticked, as in a plain price list.
      */
     @Nonnull
     public static List<DetailLine> priceLines(@Nonnull Cost cost, @Nullable Cost unpaid,
@@ -310,6 +311,7 @@ public final class CommerceChips {
     @Nonnull
     public static List<DetailLine> priceLines(@Nullable CurrencyEngine currencies, @Nonnull Cost cost,
             @Nullable Cost unpaid, @Nullable CurrencyText.Source names) {
+        Cost lacking = unpaid == null || unpaid.isFree() ? null : unpaid;
         List<DetailLine> out = new ArrayList<>();
         if (cost.isFree()) {
             return out;
@@ -321,7 +323,7 @@ public final class CommerceChips {
                     CurrencyDef def = currencies.catalog().get(component.getKey());
                     out.add(new DetailLine(def == null ? Picture.NONE : Picture.item(CurrencyText.iconOf(def)),
                             amountAndName(currencies, component.getKey(), amount, names), null, null,
-                            tick(unpaid, unpaid != null && unpaid.amountOf(component.getKey()) > 0L), null, false));
+                            tick(lacking, lacking != null && lacking.amountOf(component.getKey()) > 0L), null, false));
                 }
             } catch (Throwable t) {
                 SafeLog.fine("[commerce] a price's wallets could not be read: " + t.getMessage());
@@ -331,8 +333,8 @@ public final class CommerceChips {
             if (item != null && !item.isBlank()) {
                 out.add(new DetailLine(Picture.tooltipItem(item.item()),
                         priceAmount(item.count(), itemName(item.item())), null, null,
-                        tick(unpaid, unpaid != null && unpaid.items().stream()
-                                .anyMatch(lacking -> lacking.item().equals(item.item()))), null, false));
+                        tick(lacking, lacking != null && lacking.items().stream()
+                                .anyMatch(part -> part.item().equals(item.item()))), null, false));
             }
         }
         return out;
@@ -349,10 +351,10 @@ public final class CommerceChips {
         }
     }
 
-    /** A price part's tick: none for a plain list ({@code unpaid} null), else short or met. */
+    /** A price part's tick: none for a plain list ({@code lacking} null), else short or met. */
     @Nonnull
-    private static Tick tick(@Nullable Cost unpaid, boolean isShort) {
-        return unpaid == null ? Tick.NONE : isShort ? Tick.LOCKED : Tick.DONE;
+    private static Tick tick(@Nullable Cost lacking, boolean isShort) {
+        return lacking == null ? Tick.NONE : isShort ? Tick.LOCKED : Tick.DONE;
     }
 
     // ==================== lines ====================

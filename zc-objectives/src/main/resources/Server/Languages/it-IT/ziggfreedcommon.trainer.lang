@@ -2,7 +2,6 @@
 # The file name is the key PREFIX: an entry here resolves as ziggfreedcommon.trainer.<key>.
 
 page.title.none = Istruttore
-page.lead = Scegli qualcosa dalla lista per vedere cosa fa e cosa richiede.
 page.empty = Qui non c'è nulla da imparare per ora.
 page.unavailable = Questo istruttore non può insegnarti nulla per ora.
 action.failed = Qualcosa è andato storto. Riprova tra un momento.

@@ -67,7 +67,6 @@ respec.kind.nothing = {0} у вас нечего очищать.
 # A Track reward as it reads in a reward list: {0} the amount, {1} the track's name.
 reward.gain = +{0, number} {1}
 reward.loss = {0, number} {1}
-reward.minutes = {0, number} {0, plural, one {минута} few {минуты} many {минут} other {минуты}}: {1}
 # A lamp (minutes of play a player puts into tracks of their choice). lamp.item.* is the item's tooltip line: {0} the
 # minutes each pick pays, {1} how many picks. lamp.reward is how it reads in a reward list. lamp.pays is what one pick
 # pays beside it on the picker, lamp.paid the chat line after: {0} the amount, {1} the track.
@@ -75,7 +74,6 @@ lamp.item.name = Лампа практики
 lamp.item.description = Используйте, чтобы выбрать, куда пойдут минуты игры.
 lamp.item.one = Используйте, чтобы выбрать, куда пойдут {0, number} {0, plural, one {минута} few {минуты} many {минут} other {минуты}} игры. Они засчитываются по вашему уровню там.
 lamp.item.many = Используйте, чтобы выбрать {1, number} разных мест для {0, number} {0, plural, one {минуты} few {минут} many {минут} other {минут}} игры в каждом. В каждом засчитывается по вашему уровню там.
-lamp.reward = Лампа практики: {0, number} {0, plural, one {минута} few {минуты} many {минут} other {минуты}} игры за {1, number} {1, plural, one {выбор} few {выбора} many {выборов} other {выбора}}
 lamp.title = Лампа практики
 lamp.line.one = Выберите, куда пойдут {0, number} {0, plural, one {минута} few {минуты} many {минут} other {минуты}} игры. Они засчитываются по вашему уровню там.
 lamp.line.many = Выберите {1, number} разных мест для {0, number} {0, plural, one {минуты} few {минут} many {минут} other {минут}} игры в каждом. В каждом засчитывается по вашему уровню.

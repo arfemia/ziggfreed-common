@@ -2,7 +2,6 @@
 # The file name is the key PREFIX: an entry here resolves as ziggfreedcommon.trainer.<key>.
 
 page.title.none = Eğitmen
-page.lead = Ne yaptığını ve neye mal olduğunu görmek için listeden bir şey seç.
 page.empty = Şu an burada öğrenilecek bir şey yok.
 page.unavailable = Bu eğitmen şu an sana öğretemiyor.
 action.failed = Bir şeyler ters gitti. Birazdan yeniden dene.

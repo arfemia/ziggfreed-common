@@ -2,7 +2,6 @@
 # The file name is the key PREFIX: an entry here resolves as ziggfreedcommon.trainer.<key>.
 
 page.title.none = Mester
-page.lead = Válassz valamit a listából, hogy lásd, mit tesz, és mibe kerül.
 page.empty = Most nincs itt mit tanulni.
 page.unavailable = Ez a mester most nem tud tanítani.
 action.failed = Valami elromlott. Próbáld újra egy pillanat múlva.

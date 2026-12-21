@@ -18,20 +18,15 @@ import com.ziggfreed.common.track.TrackKey;
  * reward teaching it. The shop part of where a pick is got ({@link PickSources}). Read off the shop catalogue each
  * time it is asked, so an owner's switch counts at once.
  */
-public final class PickSellers {
+final class PickSellers {
 
     private PickSellers() {
     }
 
     /**
-     * Does an offer on sale here teach {@code pickId} (any case) to {@code query}'s player (null for no live player:
-     * then no lock is asked)? False for a blank id.
+     * The offers on sale here teaching {@code pickId} (any case) to {@code query}'s player (null for no live player:
+     * then no lock is asked); empty for a blank id.
      */
-    public static boolean sells(@Nullable String pickId, @Nullable GateQuery query) {
-        return !offers(pickId, query).isEmpty();
-    }
-
-    /** The offers on sale here teaching {@code pickId}, as {@link #sells} asks; empty for a blank id. */
     @Nonnull
     static List<ShopEntryOffer> offers(@Nullable String pickId, @Nullable GateQuery query) {
         String id = TrackKey.normalize(pickId);

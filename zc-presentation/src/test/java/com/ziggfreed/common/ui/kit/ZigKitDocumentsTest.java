@@ -857,9 +857,6 @@ class ZigKitDocumentsTest {
                 property(block(document("Pages/ZigDetailLine.ui"), "#LineIconSlot"), "TextTooltipStyle"),
                 "a detail line's picture carries a reward's own words on hover");
         assertEquals("$C.@DefaultTextTooltipStyle",
-                property(block(document("Pages/ZigDetailLine.ui"), "#LineText"), "TextTooltipStyle"),
-                "a bullet line's words carry the whole line on hover");
-        assertEquals("$C.@DefaultTextTooltipStyle",
                 property(block(template(kit, "@ZigSectionHeader"), "#HeadLabel"), "TextTooltipStyle"),
                 "a section heading cut short reads whole on hover");
         assertEquals("$C.@DefaultTextTooltipStyle",

@@ -34,7 +34,6 @@ section.faces = Zum Halten für dich
 # A kind's section: {0} the kind, {1} how many are held, {2} the most that may be.
 section.kind = {0}: {1, number} gehalten
 section.kind.capped = {0}: {1, number} von {2, number} gehalten
-slot.meta.empty = Leer
 slot.meta.closed = Geschlossen
 state.held = Gehalten
 state.open = Offen
