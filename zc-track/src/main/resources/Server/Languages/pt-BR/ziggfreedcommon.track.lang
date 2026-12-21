@@ -635,7 +635,6 @@ form.builds.heading.builds = Builds
 form.builds.max = Builds para todos
 form.builds.max.hint = Quantas builds cada jogador pode salvar na trilha e alternar entre elas. 0 não deixa nenhuma além das que uma chave abre.
 form.builds.slots = Builds adicionais
-form.builds.slots.hint = Cada build extra é o seu número, um sinal de igual e a escolha que a abre, separados por vírgulas: III=Your_Build_Key. A palavra Track entre chaves dentro de uma escolha vale pelo id da própria trilha. Um número igual ou menor que o de cima não muda nada. A condição própria de uma build fica no arquivo.
 form.builds.heading.swap = Preço da troca
 form.builds.swap.essence = Essência da Vida por troca
 form.builds.swap.essence.hint = Quanto custa, em Essência da Vida, uma troca para uma build salva. 0 é de graça.

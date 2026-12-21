@@ -247,17 +247,31 @@ public final class PickService {
         }
     }
 
-    /** A track's saved builds for one player: how many it keeps, the one in use (0 for none), and each slot. */
-    public record Loadouts(@Nonnull String trackId, int max, int active, @Nonnull List<LoadoutView> slots) {
+    /**
+     * One saved build a row of the track numbers that is not open to the player yet ({@code LoadoutSlots.closed}): its
+     * number, how many picks they saved there while it was open (kept, and back the moment it opens again), the key
+     * pick that opens it (lower-cased, null for a row opening on its {@code Requires} alone) and the row's
+     * {@code HintKey} (null for none).
+     */
+    public record LockedLoadout(int slot, int picks, @Nullable String keyPick, @Nullable String hintKey) {
+    }
+
+    /**
+     * A track's saved builds for one player: how many it keeps, the one in use (0 for none), each open slot, and the
+     * builds its rows number that are not open to them yet ({@code locked}, ascending).
+     */
+    public record Loadouts(@Nonnull String trackId, int max, int active, @Nonnull List<LoadoutView> slots,
+                           @Nonnull List<LockedLoadout> locked) {
 
         public Loadouts {
             slots = List.copyOf(slots);
+            locked = List.copyOf(locked);
         }
 
         /** No saved builds on {@code trackId}. */
         @Nonnull
         public static Loadouts none(@Nonnull String trackId) {
-            return new Loadouts(trackId, 0, 0, List.of());
+            return new Loadouts(trackId, 0, 0, List.of(), List.of());
         }
     }
 
@@ -398,6 +412,20 @@ public final class PickService {
     }
 
     /**
+     * Does {@code player} hold the pick {@code pickId}, bought outright on {@code trackId}, as often as it may be taken,
+     * so a teach of it gives nothing ({@link #teach} answers {@link Status#MAXED}): what a shop asks before it sells a
+     * Pick reward. False for a pick that is none, a choice, or a player not live.
+     */
+    public static boolean held(@Nonnull UUID player, @Nullable String trackId, @Nullable String pickId) {
+        TrackPicks.PickDef pick = TrackPicks.pick(pickId);
+        TrackReading reading = trackId == null ? null : TrackService.read(TrackKey.player(player, trackId));
+        if (pick == null || pick.isChoice() || reading == null || !pick.trackId().equals(reading.def().id())) {
+            return false;
+        }
+        return reading.record().picks().takesOf(pick.id()) >= pick.asset().repeatMax();
+    }
+
+    /**
      * How many times {@code player} took the pick or option {@code id} on {@code trackId} counting only what lives
      * ({@code TrackPicks.liveCount}): exactly {@link #count} for a pick in no stance, and for one in a stance its
      * count while its face is held, else 0. What {@code ziggfreedcommon:track_pick} reads, and what a talent's proc,
@@ -530,7 +558,9 @@ public final class PickService {
     /**
      * {@code player}'s saved builds on {@code trackId}: every build open to them ({@code Loadouts.Max}, and each further
      * one whose {@code Loadouts.Slots} row is open), ascending, {@code max} how many that is; none when the track keeps
-     * none or they are not live. A build saved in a slot that has closed is kept, out of the list until it opens again.
+     * none or they are not live. A build saved in a slot that has closed is kept, out of the list until it opens again;
+     * each further build not open yet is listed apart ({@code locked}), with what was saved there and its row's key and
+     * line, so a page can say it exists and how it opens.
      */
     @Nonnull
     public static Loadouts loadouts(@Nonnull UUID player, @Nullable String trackId) {
@@ -544,8 +574,13 @@ public final class PickService {
         for (int slot : open) {
             slots.add(new LoadoutView(slot, state.loadout(slot).size(), state.activeLoadout() == slot));
         }
+        List<LockedLoadout> locked = new ArrayList<>();
+        for (LoadoutSlots.Closed closed : closedLoadouts(player, reading.def())) {
+            locked.add(new LockedLoadout(closed.slot(), state.loadout(closed.slot()).size(),
+                    closed.row().pick(reading.def().id()), closed.row().hintKey()));
+        }
         return new Loadouts(reading.def().id(), open.size(),
-                open.contains(state.activeLoadout()) ? state.activeLoadout() : 0, slots);
+                open.contains(state.activeLoadout()) ? state.activeLoadout() : 0, slots, locked);
     }
 
     /**
@@ -562,6 +597,77 @@ public final class PickService {
         Ref<EntityStore> ref = PlayerAccess.liveRef(player);
         return LoadoutSlots.open(def.loadoutsMax(), rows, def.id(), ownership(player),
                 ref == null ? spec -> false : passer(ref));
+    }
+
+    /**
+     * The further builds {@code def}'s rows number that are not open to {@code player} ({@link LoadoutSlots#closed}),
+     * ascending, a build nothing on this server can open left out ({@link #reachable}). None for a track writing no
+     * rows.
+     */
+    @Nonnull
+    private static List<LoadoutSlots.Closed> closedLoadouts(@Nonnull UUID player, @Nonnull TrackDef def) {
+        List<SlotRow> rows = def.loadoutRows();
+        if (rows.isEmpty()) {
+            return List.of();
+        }
+        Ref<EntityStore> ref = PlayerAccess.liveRef(player);
+        GateQuery query = ref == null ? null : queryOf(ref);
+        return LoadoutSlots.closed(def.loadoutsMax(), rows, def.id(), ownership(player),
+                ref == null ? spec -> false : passer(ref), row -> reachable(row, def.id(), query));
+    }
+
+    /**
+     * Can anything on this server still open {@code row} on {@code trackId} for {@code query}'s player (null for none
+     * live: no lock is asked)? Not while its own {@code Requires} is shut for everyone ({@code ServerWideGates}), nor,
+     * for a row with a key, while that key is no live pick, its own {@code Requires} is shut for everyone
+     * ({@link #shutForEveryone}), or no shop on sale here teaches it ({@link PickSellers}): the one rule every locked
+     * saved build is shown by.
+     */
+    static boolean reachable(@Nonnull SlotRow row, @Nonnull String trackId, @Nullable GateQuery query) {
+        if (query != null && ServerWideGates.shuts(row.requires(), query)) {
+            return false;
+        }
+        String key = row.pick(trackId);
+        if (key == null) {
+            return true;
+        }
+        TrackPicks.PickDef pick = TrackPicks.pick(key);
+        return pick != null && !shutForEveryone(pick, query) && PickSellers.sells(key, query);
+    }
+
+    /**
+     * What starts a content text word naming a saved build by its number ({@link #buildWord}):
+     * {@code "@build:<Pick id>"} reads the lowest saved build that key opens, {@code "@build:<Pick id>.Last"} the
+     * highest. A shop offer, a key's own name and a Claim selling a build say which one this way, read off the track's
+     * {@code Loadouts} ({@code Max} and the order of its {@code Slots}), so a change of either renames them all and no
+     * text spells a position.
+     */
+    public static final String BUILD_WORD = "@build:";
+
+    /** What ends a {@link #BUILD_WORD} reading the highest build its key opens. */
+    private static final String LAST_BUILD = ".Last";
+
+    /**
+     * The saved build the key pick a {@link #BUILD_WORD} names ({@code word}, past the prefix) opens on the key's own
+     * track, a typed number ({@link LoadoutSlots#openedBy}); null for a pick that is none, a track that is not usable or
+     * a key no row names, which the word's registry reads as nothing ({@code ContentArgs.unanswered}).
+     */
+    @Nullable
+    public static Object buildWord(@Nonnull String word) {
+        String text = word.trim();
+        boolean last = text.length() > LAST_BUILD.length()
+                && text.regionMatches(true, text.length() - LAST_BUILD.length(), LAST_BUILD, 0, LAST_BUILD.length());
+        String id = last ? text.substring(0, text.length() - LAST_BUILD.length()) : text;
+        TrackPicks.PickDef key = TrackPicks.pick(id);
+        TrackDef def = key == null ? null : TrackService.def(key.trackId());
+        if (def == null) {
+            return null;
+        }
+        List<Integer> builds = LoadoutSlots.openedBy(def.loadoutsMax(), def.loadoutRows(), def.id(), id);
+        if (builds.isEmpty()) {
+            return null;
+        }
+        return Long.valueOf(last ? builds.get(builds.size() - 1) : builds.get(0));
     }
 
     /** Is the saved build {@code slot} open to {@code player} on {@code def} ({@link #openLoadouts})? */

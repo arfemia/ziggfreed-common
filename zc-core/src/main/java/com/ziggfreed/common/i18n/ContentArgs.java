@@ -3,7 +3,10 @@ package com.ziggfreed.common.i18n;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Function;
 import java.util.function.Predicate;
 
 import javax.annotation.Nonnull;
@@ -14,6 +17,7 @@ import com.ziggfreed.common.giver.GiverSuccession;
 import com.ziggfreed.common.spawn.SpawnPlaceNames;
 import com.ziggfreed.common.spawn.SpawnPlaces;
 import com.ziggfreed.common.text.ContentTextAsset;
+import com.ziggfreed.common.util.SafeLog;
 
 /**
  * The argument words an authored text slot may carry beside plain text, read the same way by every surface that
@@ -29,7 +33,7 @@ import com.ziggfreed.common.text.ContentTextAsset;
  *       reader's own lookup answers), nested the same way: {@code "@key:yourmod.wait|@num:6"}. When a word nothing
  *       answers, a key that ships a {@value #UNSET} variant ({@code yourmod.wait.unset}, the same line without the
  *       number) reads that one instead, so a clause that cannot be told is left out cleanly; a key without one shows
- *       the word as written in its slot;</li>
+ *       the word in its slot as {@link #unanswered} reads it, else as written;</li>
  *   <li>{@value #ITEM}{@code <item id>}: the item's own name ({@link NativeNames#itemNameMsg}), nested the same
  *       way;</li>
  *   <li>{@value #FOUND}{@code <role>[,<role>...]}: where those creatures are found, read from their spawn assets and
@@ -54,10 +58,17 @@ import com.ziggfreed.common.text.ContentTextAsset;
  *       literal it was written as.</li>
  * </ul>
  *
- * <p>Anything else is passed through as written: a consumer's own sentinel (ContentTextAsset's {@code @amount},
- * answered by its {@link ContentTextAsset.ArgLookup}), or plain text.
+ * <p>A module or a consumer adds words of its own ({@link #source}: zc-track's {@code @build:}, the saved build a key
+ * opens; a mod's own {@code @yourmod:} numbers), read on every surface that reads these. A word nothing answered (its
+ * source, then the surface's own lookup) reads as {@link #unanswered} says, once for every surface: the whole number
+ * it ends in after a {@code :}, else, for a registered word, nothing, so a word never reaches a player as written;
+ * the server log names each such registered word once, so its author still finds a misspelling. Anything else is passed through as written: a surface's own sentinel (ContentTextAsset's {@code @amount}, answered
+ * by its {@link ContentTextAsset.ArgLookup}), or plain text.
  */
 public final class ContentArgs {
+
+    /** Each module's or consumer's own words ({@link #source}), by the prefix a word starts with. */
+    private static final Map<String, Function<String, Object>> SOURCES = new ConcurrentHashMap<>();
 
     /** What starts an argument that reads as a lang key's own line. */
     public static final String KEY = "@key:";
@@ -100,12 +111,37 @@ public final class ContentArgs {
     }
 
     /**
+     * A module or a consumer answers its own words here, on every surface that reads content text (a pick's name, a
+     * shop offer's, a Claim's): a word written {@code "<prefix><rest>"} (for instance {@code "@yourmod:LogKeep:10"},
+     * the prefix {@code "@yourmod:"}, which starts with {@code @} and is none of this class's) reaches {@code source}
+     * with {@code rest}, and the typed number or {@link Message} it answers binds in its place, so a line quoting a
+     * setting or a file follows it. A null answer leaves the word to the surface's own lookup, else to
+     * {@link #unanswered}, so it never reads as written. Registering again under one prefix replaces its source. Such a
+     * word reads data that moves, so it is {@link #isLive}.
+     */
+    public static void source(@Nonnull String prefix, @Nonnull Function<String, Object> source) {
+        SOURCES.put(prefix, source);
+    }
+
+    /**
      * Whether {@code arg} reads the live world, so a surface that keeps its arguments should ask again on every use
-     * rather than freeze the answer at the moment its content loaded (spawn assets load and reload on their own, and
-     * a character standing in for another comes and goes).
+     * rather than freeze the answer at the moment its content loaded (spawn assets load and reload on their own, a
+     * character standing in for another comes and goes, and a {@link #source} word reads files an owner retunes).
      */
     public static boolean isLive(@Nullable String arg) {
-        return arg != null && (arg.startsWith(FOUND) || arg.startsWith(WHEN) || arg.startsWith(GIVER));
+        return arg != null && (arg.startsWith(FOUND) || arg.startsWith(WHEN) || arg.startsWith(GIVER)
+                || sourceOf(arg) != null);
+    }
+
+    /** The {@link #source} whose prefix {@code arg} starts with, or null for none. */
+    @Nullable
+    private static Map.Entry<String, Function<String, Object>> sourceOf(@Nonnull String arg) {
+        for (Map.Entry<String, Function<String, Object>> source : SOURCES.entrySet()) {
+            if (arg.startsWith(source.getKey())) {
+                return source;
+            }
+        }
+        return null;
     }
 
     /**
@@ -132,7 +168,8 @@ public final class ContentArgs {
                 Object own = nested(slot, more);
                 Object value = own != null || more == null || !slot.startsWith("@") ? own : more.resolve(slot);
                 unanswered |= value == null && slot.startsWith("@");
-                slots[i - 1] = value != null ? value : slot;
+                Object fallback = value != null ? null : unanswered(slot);
+                slots[i - 1] = value != null ? value : fallback != null ? fallback : slot;
             }
             String key = keyFor(parts[0].trim(), unanswered, ContentKeys::known);
             return key.equals(parts[0].trim()) ? ContentKeys.tr(key, slots) : ContentKeys.tr(key);
@@ -155,7 +192,62 @@ public final class ContentArgs {
         if (arg.startsWith(GIVER) && arg.length() > GIVER.length()) {
             return giver(arg.substring(GIVER.length()).trim());
         }
+        Map.Entry<String, Function<String, Object>> source = sourceOf(arg);
+        if (source != null) {
+            try {
+                return source.getValue().apply(arg.substring(source.getKey().length()));
+            } catch (RuntimeException | LinkageError e) {
+                return null; // a source failing costs this word, never the whole line
+            }
+        }
         return null;
+    }
+
+    /**
+     * What a word nothing answered binds as ({@link #nested}, then the surface's own lookup, gave nothing): the one
+     * fallback every surface reads. A word ending in {@code :<whole number>} binds that number, so a line quoting a
+     * setting of a mod that is not running quotes the authored figure ({@code "@yourmod:LogKeep:10"} reads 10); else a
+     * registered word ({@link #source}) binds as empty text, so it never reaches a player as written; else null, and
+     * the surface passes the text through as written (plain text, or a word of a mod not running here). A registered
+     * word its source did not answer is named once in the server log ({@link #nameUnanswered}), so an author finds a
+     * misspelt one though the player's line stays clean.
+     */
+    @Nullable
+    public static Object unanswered(@Nullable String arg) {
+        if (arg == null || arg.length() < 2 || arg.charAt(0) != '@') {
+            return null;
+        }
+        boolean registered = sourceOf(arg) != null;
+        if (registered) {
+            nameUnanswered(arg);
+        }
+        int colon = arg.lastIndexOf(':');
+        if (colon > 0 && colon < arg.length() - 1) {
+            try {
+                return Long.valueOf(Long.parseLong(arg.substring(colon + 1).trim()));
+            } catch (NumberFormatException e) {
+                // not a number: the word's own fallback below
+            }
+        }
+        return registered ? "" : null;
+    }
+
+    /** The registered words nothing answered that the log has named ({@link #nameUnanswered}), each once. */
+    private static final Set<String> NAMED_UNANSWERED = ConcurrentHashMap.newKeySet();
+
+    /** How many such words the log names at most, so a source that answers nothing never grows the set unbounded. */
+    private static final int MAX_NAMED_UNANSWERED = 256;
+
+    /**
+     * One log line for {@code arg}, a registered word its source answered with nothing, the first time it is read: a
+     * misspelt name ({@code "@build:Mmo_Bild_Slot_III_Mining"}), or one naming something switched off or not loaded.
+     */
+    private static void nameUnanswered(@Nonnull String arg) {
+        if (NAMED_UNANSWERED.size() < MAX_NAMED_UNANSWERED && NAMED_UNANSWERED.add(arg)) {
+            SafeLog.warn("[content text] nothing answers the word '" + arg + "', so it reads as nothing where it is"
+                    + " written: check its spelling in the file that writes it, and that what it names is loaded and"
+                    + " switched on");
+        }
     }
 
     /** {@code <npc id>[/<subject>]} as the name of whoever gives it now. */
@@ -171,14 +263,16 @@ public final class ContentArgs {
 
     /**
      * {@code authored} as a key's arguments: each of this class's words nested ({@link #nested}), each other
-     * {@code @} word asked of {@code more} (null for none), everything else passed through as written.
+     * {@code @} word asked of {@code more} (null for none), a word neither answered read as {@link #unanswered} says,
+     * everything else passed through as written.
      */
     @Nonnull
     public static Object[] expand(@Nullable List<String> authored, @Nullable ContentTextAsset.ArgLookup more) {
         Set<String> paired = pairedRoles(authored);
         return ContentTextAsset.expand(authored, sentinel -> {
             Object own = paired.isEmpty() ? nested(sentinel, more) : pairedOrNested(sentinel, paired, more);
-            return own != null || more == null ? own : more.resolve(sentinel);
+            Object found = own != null || more == null ? own : more.resolve(sentinel);
+            return found != null ? found : unanswered(sentinel);
         });
     }
 

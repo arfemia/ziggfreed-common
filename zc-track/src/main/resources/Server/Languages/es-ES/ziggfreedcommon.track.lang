@@ -635,7 +635,6 @@ form.builds.heading.builds = Builds
 form.builds.max = Builds para todos
 form.builds.max.hint = Cuántas builds puede guardar cada jugador en la senda y alternar entre ellas. 0 no deja ninguna salvo las que abre una clave.
 form.builds.slots = Más builds
-form.builds.slots.hint = Cada build adicional es su número, un signo igual y la elección que la abre, separadas por comas: III=Your_Build_Key. La palabra Track entre llaves dentro de una elección representa el id propio de la senda. Un número igual o menor que el anterior no cambia nada. La condición propia de una build queda en el archivo.
 form.builds.heading.swap = Precio del cambio
 form.builds.swap.essence = Esencia de Vida por cambio
 form.builds.swap.essence.hint = Lo que cuesta en Esencia de Vida cambiar a una build guardada. 0 es gratis.

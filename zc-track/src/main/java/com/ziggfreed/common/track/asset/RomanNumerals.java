@@ -6,9 +6,8 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 /**
- * The one reading and writing of a Roman numeral in the track module: a saved build's numbered slot ({@code III}, read
- * by {@link SlotRow#numberOf}) and a prestige rank as a mark that reads the same in every language (a nameplate's
- * {@code [III]}). Pure.
+ * The one reading and writing of a Roman numeral in the track module: a prestige rank as a mark that reads the same
+ * in every language (a nameplate's {@code [III]}), and an id written as a numeral read back ({@link #parse}). Pure.
  */
 public final class RomanNumerals {
 

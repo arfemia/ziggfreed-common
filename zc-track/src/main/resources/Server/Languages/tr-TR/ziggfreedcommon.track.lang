@@ -635,7 +635,6 @@ form.builds.heading.builds = Yapılar
 form.builds.max = Herkes için yapı
 form.builds.max.hint = Her oyuncunun parkurda kaç yapı kaydedip arasında geçiş yapabileceği. 0, bir anahtarın açtıkları dışında hiç tutmaz.
 form.builds.slots = Ek yapılar
-form.builds.slots.hint = Her ek yapı; numarası, bir eşittir işareti ve onu açan seçimdir, virgülle ayrılır: III=Your_Build_Key. Bir seçimin içindeki süslü parantezli Track sözcüğü parkurun kendi kimliği yerine geçer. Üstündekine eşit ya da ondan küçük bir numara hiçbir şeyi değiştirmez. Bir yapının kendi koşulu dosyada kalır.
 form.builds.heading.swap = Değiştirme bedeli
 form.builds.swap.essence = Değişim başına Yaşam Özü
 form.builds.swap.essence.hint = Kayıtlı bir yapıya geçişin Yaşam Özü olarak bedeli. 0 bedavadır.

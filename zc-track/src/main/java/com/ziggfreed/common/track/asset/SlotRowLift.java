@@ -20,8 +20,9 @@ import com.ziggfreed.common.owner.OwnerLifts;
  * {@code Loadouts.Slots}), the ONE spelling every form over slot rows shares: one list of words, a row each, its
  * {@code Id} alone for a row open from the start or {@code Id=Pick} for a row its key pick opens ({@code I},
  * {@code II=Your_Second_Slot_Key}). A write sets the whole list (the field replaces its parent's whole under
- * {@code Parent}), each row keeping the {@code Requires} the row of its id has now, or takes the owner's list out where
- * the words read as the list under it; a third slot is one more word. A row's {@code Requires} stays in the file.
+ * {@code Parent}), each row keeping the {@code Requires} and the {@code HintKey} the row of its id has now, or takes the
+ * owner's list out where the words read as the list under it; a third slot is one more word. A row's {@code Requires}
+ * and {@code HintKey} stay in the file.
  */
 public final class SlotRowLift {
 
@@ -67,6 +68,10 @@ public final class SlotRowLift {
                         }
                         if (!pick.isEmpty()) {
                             row.put("Pick", pick);
+                        }
+                        String hint = kept == null ? null : OwnerLifts.text(kept.get("HintKey"));
+                        if (hint != null && !hint.isBlank()) {
+                            row.put("HintKey", hint.trim());
                         }
                         rows.add(row);
                         normal.add(word(id, pick.isEmpty() ? null : pick));

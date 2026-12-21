@@ -11,6 +11,7 @@ import javax.annotation.Nullable;
 
 import com.hypixel.hytale.server.core.Message;
 import com.ziggfreed.common.grant.Grant;
+import com.ziggfreed.common.i18n.ContentKeys;
 import com.ziggfreed.common.i18n.Msg;
 import com.ziggfreed.common.progress.gate.GateRefusal;
 import com.ziggfreed.common.progress.gate.RefusalLines;
@@ -111,6 +112,7 @@ final class TreePagePlan {
     static final String TOOL_PLAN = "plan";
     static final String TOOL_SPEND_PLAN = "spendplan";
     static final String TOOL_RESPEND = "respend";
+    static final String TOOL_LOCKED_BUILD = "lockedbuild";
 
     /** The pages of the window a track page opens ({@link TreeActions#OPEN}'s {@code Tab}, before its id). */
     static final String OPEN_CHOOSE = "choose:";
@@ -162,19 +164,43 @@ final class TreePagePlan {
 
     /**
      * The tools over the board: the saved builds (each a tile, the one in use lit), the open builds the toolbar has no
-     * room for (each a tile on the row under it, {@link #BUILD_TILES_MORE}; empty for none), the build Compare opens
-     * beside the one in use (0 for none: no other build is open), the plan's switch, its places still to take, whether
-     * the points now allow Spend my plan, the remembered takes waiting to be taken back, what the places still to take
-     * cost in this track's points ({@code planPoints}: a rank's cost each, so a perk at 3 points counts 3) and the
-     * points there are to spend ({@code points}).
+     * room for (each a tile on the row under it, {@link #BUILD_TILES_MORE}; empty for none), the next build not open yet
+     * ({@code locked}, a tile of its own among the open ones in build order, whose press says how it opens; null for
+     * none), the build
+     * Compare opens beside the one in use (0 for none: fewer than two builds are open, so there is nothing to compare),
+     * the plan's switch, its places still to take, whether the points now allow Spend my plan, the remembered takes
+     * waiting to be taken back, what the places still to take cost in this track's points ({@code planPoints}: a rank's
+     * cost each, so a perk at 3 points counts 3) and the points there are to spend ({@code points}).
      */
     record Toolbar(@Nonnull List<PickService.LoadoutView> builds, @Nonnull List<PickService.LoadoutView> moreBuilds,
-            int compare, boolean planMode, int planLeft, boolean planSpends, int remembered, int planPoints,
-            int points) {
+            @Nullable PickService.LockedLoadout locked, int compare, boolean planMode, int planLeft,
+            boolean planSpends, int remembered, int planPoints, int points) {
 
         Toolbar {
             builds = List.copyOf(builds);
             moreBuilds = List.copyOf(moreBuilds);
+        }
+
+        /**
+         * Does the locked build's tile sit on the toolbar's own row: there while its open tiles leave a place, else on
+         * the row under it after the builds past the toolbar's room.
+         */
+        boolean lockedOnToolbar() {
+            return locked != null && builds.size() < MAX_TILES;
+        }
+
+        /**
+         * Where the locked build's tile stands among its row's open tiles (the toolbar's while {@link #lockedOnToolbar},
+         * else the row under it): before the first one numbered past it, so a row reads in build order ("Build 1 |
+         * Build 2: locked | Build 3" for a player who opened the third first); 0 with no locked build.
+         */
+        int lockedAt() {
+            List<PickService.LoadoutView> row = lockedOnToolbar() ? builds : moreBuilds;
+            int at = 0;
+            while (locked != null && at < row.size() && row.get(at).slot() < locked.slot()) {
+                at++;
+            }
+            return at;
         }
 
         /**
@@ -264,20 +290,41 @@ final class TreePagePlan {
         return null;
     }
 
-    /** The tools for {@code read}: its open builds, the one Compare opens, and the plan. */
+    /**
+     * The tools for {@code read}: its open builds, the next one not open yet, the one Compare opens (only with two
+     * builds or more open: with one, its own tile opens the same screen), and the plan.
+     */
     @Nonnull
     static Toolbar toolbar(@Nonnull TrackPageRead read, @Nonnull TrackPageRead.Lookup lookup, boolean planMode) {
         PickService.Loadouts loadouts = read.loadouts();
         int compare = 0;
-        for (PickService.LoadoutView build : loadouts.slots()) {
-            if (!build.active() && compare == 0) {
-                compare = build.slot();
+        if (loadouts.slots().size() > 1) {
+            for (PickService.LoadoutView build : loadouts.slots()) {
+                if (!build.active() && compare == 0) {
+                    compare = build.slot();
+                }
             }
         }
+        PickService.LockedLoadout locked = loadouts.locked().isEmpty() ? null : loadouts.locked().get(0);
         boolean spends = !read.plan().isEmpty() && read.left() > 0 && read.tree() != null;
         List<PickService.LoadoutView> tiles = tiles(loadouts.slots());
-        return new Toolbar(tiles, rest(loadouts.slots(), tiles), compare, planMode, read.plan().size(), spends,
-                read.remembered(), planPoints(read, lookup), read.left());
+        return new Toolbar(tiles, rest(loadouts.slots(), tiles), locked, compare, planMode, read.plan().size(),
+                spends, read.remembered(), planPoints(read, lookup), read.left());
+    }
+
+    /**
+     * What a press on the locked build's tile says (pure but for the words): its row's own line ({@code HintKey}, its
+     * number and the track's name in it), else that it opens with its key, else that it is not open yet; and, when the
+     * player saved picks there while it was open, that they wait for it.
+     */
+    @Nonnull
+    static ToastSpec lockedToast(@Nonnull String trackId, @Nonnull PickService.LockedLoadout locked) {
+        Message how = locked.hintKey() != null ? ContentKeys.tr(locked.hintKey(), locked.slot(), trackName(trackId))
+                : locked.keyPick() != null
+                        ? TreeText.line("toast.build.locked.key", locked.slot(), TrackText.pickName(locked.keyPick()))
+                        : TreeText.line("toast.build.locked", locked.slot());
+        return ToastSpec.of(ToastKind.INFO, locked.picks() > 0
+                ? TreeText.line("toast.build.locked.kept", how, locked.picks()) : how);
     }
 
     /**

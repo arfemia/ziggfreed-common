@@ -640,7 +640,7 @@ form.builds.heading.builds = Builds
 form.builds.max = Builds for everyone
 form.builds.max.hint = How many builds every player may save on the track and swap between. 0 keeps none but those a key opens.
 form.builds.slots = Further builds
-form.builds.slots.hint = Each further build is its number, an equals sign and the pick that opens it, split by commas: III=Your_Build_Key. The word Track in curly brackets inside a pick stands for the track's own id. A number at or under the one above changes nothing. A build's own condition stays in the file.
+form.builds.slots.hint = Each further build is a name, an equals sign and the pick that opens it, split by commas: Shelf=Your_Build_Key. They count on from Builds for everyone in this order, so with 1 there the first is build 2 and the next build 3. The word Track in curly brackets inside a pick stands for the track's own id. A player's saved build stays under its number, so on a live server a new order moves which pick opens it, and nothing saved is lost. A build's own condition, and the line a player reads on it while it is locked, stay in the file.
 form.builds.heading.swap = Swap price
 form.builds.swap.essence = Life Essence per swap
 form.builds.swap.essence.hint = What a swap to a saved build costs in Life Essence. 0 is free.
