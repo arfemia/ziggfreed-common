@@ -56,7 +56,7 @@ Every field is optional and defaults to `null` unless its Default column reads *
 |---|---|---|---|
 | `Category` | `string` | `null` | Free grouping label, interpreted by whatever renders the list. |
 | `SortOrder` | `integer` | `null` | Lower sorts first within a category; unauthored means 0. Leave gaps (10, 20, 30) so a later one can be slotted between two without renumbering. |
-| `Tags` | array of `string` | `null` | Free classification carried through to anything listening for this content's events, so a mod can count or filter by its own vocabulary. Nothing here interprets them. |
+| `Tags` | array of `string` | `null` | Free classification carried through to anything listening for this content's events, so a mod can count or filter by its own vocabulary. An achievement tagged track:<track id> also shows on that track's tile at a trainer teaching it; no other tag is interpreted here. |
 | `Chains` | array of [ChainMembership](#field-questasset-listing-chains-item) | `null` | The tiered ladders this is a rung of, so a surface can show a whole climb as one entry instead of a row of near-identical ones. A piece of content may be a rung of SEVERAL ladders at once, each with its own tier - a mining achievement can be rung 3 of the copper ladder and rung 1 of the whole-game one. This is ONE leaf: author it and an inherited list is replaced whole. |
 | `Icon` | `string` | `null` | An item id to illustrate it with. Unauthored leaves the choice to whatever renders it. |
 | `Hidden` | `boolean` | `null` | Keep it off open listings, for content reached some other way (a chain step, an event, a surprise). It still progresses; only the listing is affected, and anything a player already holds or has earned always shows. |
@@ -488,7 +488,7 @@ Every field is optional and defaults to `null` unless its Default column reads *
 |---|---|---|---|
 | `Category` | `string` | `null` | Free grouping label, interpreted by whatever renders the list. |
 | `SortOrder` | `integer` | `null` | Lower sorts first within a category; unauthored means 0. Leave gaps (10, 20, 30) so a later one can be slotted between two without renumbering. |
-| `Tags` | array of `string` | `null` | Free classification carried through to anything listening for this content's events, so a mod can count or filter by its own vocabulary. Nothing here interprets them. |
+| `Tags` | array of `string` | `null` | Free classification carried through to anything listening for this content's events, so a mod can count or filter by its own vocabulary. An achievement tagged track:<track id> also shows on that track's tile at a trainer teaching it; no other tag is interpreted here. |
 | `Chains` | array of [ChainMembership](#field-achievementasset-listing-chains-item) | `null` | The tiered ladders this is a rung of, so a surface can show a whole climb as one entry instead of a row of near-identical ones. A piece of content may be a rung of SEVERAL ladders at once, each with its own tier - a mining achievement can be rung 3 of the copper ladder and rung 1 of the whole-game one. This is ONE leaf: author it and an inherited list is replaced whole. |
 | `Icon` | `string` | `null` | An item id to illustrate it with. Unauthored leaves the choice to whatever renders it. |
 | `Hidden` | `boolean` | `null` | Keep it off open listings, for content reached some other way (a chain step, an event, a surprise). It still progresses; only the listing is affected, and anything a player already holds or has earned always shows. |

@@ -40,8 +40,8 @@ import com.ziggfreed.common.util.SafeLog;
  * One trainer's page (R617, R623, R1432): a grid of picture tiles on the left, one per skill it teaches about (and one
  * for each part whose entries name no skill), each tile its skill's lessons as a row of steps, learned, ready now or
  * not yet; across the top the kit's filter segments (everything, what is ready now, each category of skills where they
- * span more than one); on the right the picked skill's entries as kit cards, part by part ({@link TrainerParts}: Learn,
- * Quests, Services, or a part a mod registers, painted through the kit's {@link PagePainter} into {@code #Cards}), each
+ * span more than one); on the right the picked skill's entries as kit cards, part by part ({@link TrainerParts}: Feats,
+ * Learn, Quests, Services, or a part a mod registers, painted through the kit's {@link PagePainter} into {@code #Cards}), each
  * card its own button ({@link TrainerAction}). An entry that charges arms on its first press and acts on the second
  * ({@link ConfirmArm}), and any other click forgets the arm.
  *

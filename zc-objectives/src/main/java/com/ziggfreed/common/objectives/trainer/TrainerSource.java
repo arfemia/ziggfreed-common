@@ -7,7 +7,7 @@ import com.ziggfreed.common.ui.page.PageSection;
 
 /**
  * One kind of offer on the trainer page: what the part registered with it ({@link TrainerParts#register}) lists at
- * a trainer. The library's are Learn, Quests and Services; a mod adds its own kind (a station's recipes, its
+ * a trainer. The library's are Feats, Learn, Quests and Services; a mod adds its own kind (a station's recipes, its
  * techniques) by registering a part and its source, never by a change here. World thread, asked on every build;
  * one that throws costs only its own part.
  */

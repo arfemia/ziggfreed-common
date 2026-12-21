@@ -74,8 +74,9 @@ public class ContentListingAsset {
                 .appendInherited(new KeyedCodec<>("Tags", Codec.STRING_ARRAY, false),
                         (o, v) -> o.tags = v, o -> o.tags, (o, p) -> o.tags = p.tags)
                 .documentation("Free classification carried through to anything listening for this content's "
-                        + "events, so a mod can count or filter by its own vocabulary. Nothing here interprets "
-                        + "them.").add()
+                        + "events, so a mod can count or filter by its own vocabulary. An achievement tagged "
+                        + "track:<track id> also shows on that track's tile at a trainer teaching it; no "
+                        + "other tag is interpreted here.").add()
                 .appendInherited(new KeyedCodec<>("Chains",
                                 new ArrayCodec<>(ChainMembership.CODEC, ChainMembership[]::new), false),
                         (o, v) -> o.chains = v, o -> o.chains, (o, p) -> o.chains = p.chains)

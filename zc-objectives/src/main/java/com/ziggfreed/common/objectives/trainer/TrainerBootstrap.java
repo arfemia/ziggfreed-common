@@ -12,7 +12,7 @@ import com.ziggfreed.common.util.SafeLog;
 
 /**
  * Registers the trainer at library setup, called once from the wiring root's {@code setup()} before any asset
- * decodes: the page's three parts on the page kit (a trainer block's {@code Sections} read against them), the
+ * decodes: the page's four parts on the page kit (a trainer block's {@code Sections} read against them), the
  * library's own three services (the prestige, choosing again what a prestige put aside, the suggested build), the
  * {@code Trainer} destination, the native {@code ZigOpenTrainer} interaction Type (a failed registration throws
  * here, R700), zc-track's {@code PickTrainers} seam filled with the placement store's answer, so a pick whose

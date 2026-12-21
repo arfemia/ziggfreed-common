@@ -122,7 +122,7 @@ final class TrainerPagePlan {
         boolean admits(@Nonnull Tile tile) {
             return switch (kind) {
                 case ALL -> true;
-                case READY -> tile.ready() > 0;
+                case READY -> tile.waits();
                 case CATEGORY -> category != null && category.equals(tile.category());
             };
         }
@@ -182,6 +182,20 @@ final class TrainerPagePlan {
         /** How many of its lessons are ready to learn now. */
         int ready() {
             return (int) steps().stream().filter(TrainerStep::ready).count();
+        }
+
+        /** How many of its entries wait to be collected now ({@link TrainerEntry#collects}). */
+        int collects() {
+            int collects = 0;
+            for (Run run : runs) {
+                collects += (int) run.entries().stream().filter(TrainerEntry::collects).count();
+            }
+            return collects;
+        }
+
+        /** Whether something on it waits for the player: a lesson ready to learn, or something to collect. */
+        boolean waits() {
+            return ready() > 0 || collects() > 0;
         }
 
         /**
@@ -251,10 +265,10 @@ final class TrainerPagePlan {
             return null;
         }
 
-        /** Whether any tile has something ready to learn. */
+        /** Whether any tile has something ready to learn or to collect. */
         boolean anyReady() {
             for (Tile tile : tiles) {
-                if (tile.ready() > 0) {
+                if (tile.waits()) {
                     return true;
                 }
             }
@@ -359,7 +373,7 @@ final class TrainerPagePlan {
         }
         Tile read = picked;
         for (int i = 0; read == null && i < shown.size(); i++) {
-            if (shown.get(i).ready() > 0) {
+            if (shown.get(i).waits()) {
                 read = shown.get(i);
             }
         }
@@ -382,8 +396,8 @@ final class TrainerPagePlan {
     /**
      * One tile as the kit draws it (pure): its picture and name, the line under the name ({@link #sub}), the player's
      * level, its steps (a window of one fewer than the strip holds from the step before the first one not learned when
-     * there are more, and how many it left out), its state line, the gold edge while a lesson is ready, and a tooltip
-     * naming each lesson and where it stands.
+     * there are more, and how many it left out), its state line, the gold edge while a lesson is ready or something
+     * waits to be collected, and a tooltip naming each lesson and where it stands.
      */
     @Nonnull
     static StepTile drawn(@Nonnull Tile tile, boolean selected) {
@@ -399,7 +413,7 @@ final class TrainerPagePlan {
         int level = tile.level();
         Said said = said(tile);
         return new StepTile(tile.key(), tile.picture(), tile.name(), sub(tile), level > 0 ? Msg.num(level) : null,
-                cells, span, said.line(), said.tone(), tile.ready() > 0, selected, tooltip(lessons));
+                cells, span, said.line(), said.tone(), tile.waits(), selected, tooltip(lessons));
     }
 
     /** The line under a tile's name: how many of its lessons are learned, or how many things it holds. */
@@ -453,12 +467,16 @@ final class TrainerPagePlan {
     }
 
     /**
-     * What a tile's state line says: how many lessons are ready, else that all are learned as often as they may be
-     * (a lesson held at a rank with more ranks to come is not), else the next level a lesson opens at, else that more
+     * What a tile's state line says: how many things wait to be collected, else how many lessons are ready, else that
+     * all are learned as often as they may be (a lesson held at a rank with more ranks to come is not), else the next level a lesson opens at, else that more
      * comes later; nothing on a tile with no lessons.
      */
     @Nonnull
     private static Said said(@Nonnull Tile tile) {
+        int collects = tile.collects();
+        if (collects > 0) {
+            return new Said(TrainerText.line("tile.collect", collects), Tone.COLLECT);
+        }
         List<TrainerStep> steps = tile.steps();
         if (steps.isEmpty()) {
             return new Said(null, Tone.NEUTRAL);
