@@ -12,6 +12,7 @@ import com.hypixel.hytale.server.core.command.system.CommandContext;
 import com.hypixel.hytale.server.core.command.system.arguments.system.RequiredArg;
 import com.hypixel.hytale.server.core.command.system.arguments.types.ArgTypes;
 import com.hypixel.hytale.server.core.command.system.basecommands.AbstractAsyncCommand;
+import com.ziggfreed.common.command.ListArgs;
 import com.ziggfreed.common.i18n.Msg;
 import com.ziggfreed.common.spawn.SpawnPlaceNames;
 import com.ziggfreed.common.spawn.SpawnPlaces;
@@ -20,17 +21,22 @@ import com.ziggfreed.common.util.SafeLog;
 /** The places the world spawn assets give the named creatures: the reading an {@code @found:} text argument shows. */
 final class PackFoundCommand extends AbstractAsyncCommand {
 
-    private final RequiredArg<String> rolesArg;
+    private final RequiredArg<List<String>> rolesArg;
 
     PackFoundCommand() {
         super(PackCommandLine.FOUND, PackAdminMessages.desc(PackCommandLine.FOUND));
-        this.rolesArg = withRequiredArg("roles", PackAdminMessages.desc("arg.roles"), ArgTypes.STRING);
+        this.rolesArg = withListRequiredArg("roles", PackAdminMessages.desc("arg.roles"), ArgTypes.STRING);
     }
 
     @Override
     @Nonnull
     protected CompletableFuture<Void> executeAsync(@Nonnull CommandContext ctx) {
-        String named = rolesArg.get(ctx);
+        List<String> typed = ListArgs.read(ctx, rolesArg);
+        if (typed == null) {
+            ctx.sendMessage(PackAdminMessages.line("desc.arg.roles"));
+            return CompletableFuture.completedFuture(null);
+        }
+        String named = String.join(",", typed);
         List<String> roles = SpawnPlaceNames.roles(named);
         List<String> places = SpawnPlaces.places(roles);
         // The reading's own words go to the log too, so a boot check sees what was read.

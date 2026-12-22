@@ -27,6 +27,7 @@ class TargetQueryTest {
         assertEquals(0.0, q.inflateRadius(), 1e-9);
         assertFalse(q.requireLineOfSight());
         assertEquals(0.3, q.lineOfSightStep(), 1e-9);
+        assertFalse(q.stopAtBlocks(), "a sweep sees through blocks unless it is asked not to");
         assertEquals(0, q.maxTargets());
         assertEquals(0, q.excludedIndices().length);
         assertNull(q.filter());

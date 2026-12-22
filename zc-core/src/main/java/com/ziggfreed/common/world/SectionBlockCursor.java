@@ -9,13 +9,16 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.math.util.ChunkUtil;
 import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType;
+import com.hypixel.hytale.server.core.asset.type.blocktype.config.RotationTuple;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.chunk.section.BlockSection;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
+import com.hypixel.hytale.server.core.util.FillerBlockUtil;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
- * Reads block ids straight off a world's loaded chunk sections, keeping the last section it resolved,
+ * Reads block ids (and how a block is turned, and which part of a large one a cell is) straight off a
+ * world's loaded chunk sections, keeping the last section it resolved,
  * for a walk over many cells (a look ray, a column scan) and for a module with no zc-world edge. It is
  * the read zc-world's {@code BlockOps} makes, and the one the engine's own reader makes since Update 7:
  * {@code ChunkStore.getChunkSectionReferenceAtBlock}, then the section's {@link BlockSection}, then
@@ -47,10 +50,26 @@ public final class SectionBlockCursor {
         Section at(int x, int y, int z);
     }
 
-    /** One resolved section's block id at a world cell inside it. Package-private for the test. */
+    /** What one resolved section holds at a world cell inside it. Package-private for the test. */
     @FunctionalInterface
     interface Section {
         int blockId(int x, int y, int z);
+
+        /** How the block at the cell is turned: an index into the engine's rotation tuples. */
+        default int rotationIndex(int x, int y, int z) {
+            return RotationTuple.NONE_INDEX;
+        }
+
+        /** Which part of a block larger than its cell this cell is, packed as the engine packs it. */
+        default int filler(int x, int y, int z) {
+            return FillerBlockUtil.NO_FILLER;
+        }
+    }
+
+    /** One value read off a section at a cell. */
+    @FunctionalInterface
+    private interface SectionRead {
+        int of(@Nonnull Section section, int x, int y, int z);
     }
 
     /** What a world whose chunk store cannot be read answers: no section anywhere. */
@@ -95,7 +114,26 @@ public final class SectionBlockCursor {
      * read. Looks a section up only when the cell is in a different section from the last read.
      */
     public int blockId(int x, int y, int z) {
-        return read(x, y, z, BlockType.EMPTY_ID);
+        return read(x, y, z, Section::blockId, BlockType.EMPTY_ID);
+    }
+
+    /**
+     * How the block at this world cell is turned: an index into the engine's {@code RotationTuple}s, the
+     * one {@code BlockBoundingBoxes.get} takes. {@code RotationTuple.NONE_INDEX} for a cell whose section
+     * is not in memory and for a failed read.
+     */
+    public int rotationIndex(int x, int y, int z) {
+        return read(x, y, z, Section::rotationIndex, RotationTuple.NONE_INDEX);
+    }
+
+    /**
+     * Which part of a block larger than its cell this cell is (the top of a door): the offset from the
+     * block's own cell, unpacked with {@code FillerBlockUtil.unpackX/Y/Z}.
+     * {@code FillerBlockUtil.NO_FILLER} for the block's own cell, for a cell whose section is not in
+     * memory and for a failed read.
+     */
+    public int filler(int x, int y, int z) {
+        return read(x, y, z, Section::filler, FillerBlockUtil.NO_FILLER);
     }
 
     /**
@@ -110,11 +148,11 @@ public final class SectionBlockCursor {
      * room) can tell real air from ground it cannot see.
      */
     public int blockIdOrUnseen(int x, int y, int z) {
-        return read(x, y, z, UNSEEN);
+        return read(x, y, z, Section::blockId, UNSEEN);
     }
 
-    /** The one read: the block id at the cell, or {@code unseen} for a section not in memory and a failed read. */
-    private int read(int x, int y, int z, int unseen) {
+    /** The one read: {@code what} at the cell, or {@code unseen} for a section not in memory and a failed read. */
+    private int read(int x, int y, int z, @Nonnull SectionRead what, int unseen) {
         try {
             int sx = ChunkUtil.chunkCoordinate(x);
             int sy = ChunkUtil.chunkCoordinate(y);
@@ -127,7 +165,7 @@ public final class SectionBlockCursor {
                 sectionZ = sz;
                 cached = true;
             }
-            return section == null ? unseen : section.blockId(x, y, z);
+            return section == null ? unseen : what.of(section, x, y, z);
         } catch (Throwable t) {
             cached = false;
             section = null;
@@ -154,8 +192,26 @@ public final class SectionBlockCursor {
             if (blocks == null) {
                 return null;
             }
-            return (bx, by, bz) -> blocks.get(bx, by, bz);
+            return new LoadedSection(blocks);
         };
+    }
+
+    /** A section in memory, each read a direct engine call for the same reason as {@link #sectionsOf}. */
+    private record LoadedSection(@Nonnull BlockSection blocks) implements Section {
+        @Override
+        public int blockId(int x, int y, int z) {
+            return blocks.get(x, y, z);
+        }
+
+        @Override
+        public int rotationIndex(int x, int y, int z) {
+            return blocks.getRotationIndex(x, y, z);
+        }
+
+        @Override
+        public int filler(int x, int y, int z) {
+            return blocks.getFiller(x, y, z);
+        }
     }
 
     private static void report(@Nonnull String what, @Nonnull Throwable t) {

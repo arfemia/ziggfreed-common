@@ -45,10 +45,11 @@ import com.ziggfreed.common.util.SafeLog;
  *
  * <p>Two narrow phases over one {@link TargetQuery}: {@link #volume} (broad phase
  * {@code Selector.selectNearbyEntities} + distance / cone / cylinder gates) and
- * {@link #ray} (delegates the ray-AABB narrow phase to
- * {@code cast.RaycastTargeting.pickPiercing}). Both then run the SAME post-filter
- * pipeline in this FIXED order: owner + excluded indices, consumer filter, line of sight
- * (via {@code cast.BlockRaystep}), ordering ({@link TargetQuery#nearestFirst()}),
+ * {@link #raySweep} (delegates the ray-AABB narrow phase to
+ * {@code cast.RaycastTargeting.pick}, which ends the ray at the first wall when the query's
+ * {@link TargetQuery#stopAtBlocks()} is on); {@link #ray} is its hits alone. Both then run the
+ * SAME post-filter pipeline in this FIXED order: owner + excluded indices, consumer filter,
+ * line of sight (via {@code cast.BlockRaystep}), ordering ({@link TargetQuery#nearestFirst()}),
  * {@link TargetQuery#maxTargets()} cap.
  *
  * <p>Returns an immutable, possibly empty list; NEVER {@code null}, never throws. A null
@@ -80,45 +81,62 @@ public final class TargetSweep {
         return applyPostFilter(store, query, raw);
     }
 
+    /** {@link #raySweep} reduced to what it hit. */
+    @Nonnull
+    public static List<TargetHit> ray(@Nullable Store<EntityStore> store, @Nullable TargetQuery query) {
+        return raySweep(store, query).hits();
+    }
+
     /**
      * Ray sweep: delegates the narrow phase to
-     * {@code RaycastTargeting.pickPiercing(store, query.owner(), query.origin(),
-     * query.direction(), query.maxDistance(), query.inflateRadius(), maxHits)} (maxHits =
+     * {@code RaycastTargeting.pick(store, query.owner(), query.origin(), query.direction(),
+     * query.maxDistance(), query.inflateRadius(), maxHits, query.stopAtBlocks())} (maxHits =
      * {@code query.maxTargets() > 0 ? query.maxTargets() : Integer.MAX_VALUE}), then the
      * shared post-filter pipeline. Requires {@link TargetQuery#owner()} (the engine ray
      * pick excludes by caster index) and {@link TargetQuery#direction()}; either missing
-     * returns empty plus a guarded FINE log.
+     * hits nothing plus a guarded FINE log.
      */
     @Nonnull
-    public static List<TargetHit> ray(@Nullable Store<EntityStore> store, @Nullable TargetQuery query) {
-        if (store == null || query == null || query.maxDistance() <= 0.0) return List.of();
+    public static RaySweep raySweep(@Nullable Store<EntityStore> store, @Nullable TargetQuery query) {
+        if (query == null) return new RaySweep(List.of(), 0.0);
+        RaySweep nothing = new RaySweep(List.of(), query.maxDistance());
+        if (store == null || query.maxDistance() <= 0.0) return nothing;
         Ref<EntityStore> owner = query.owner();
         if (owner == null) {
             SafeLog.fine("[interaction.target] ray sweep skipped: TargetQuery.owner() is null");
-            return List.of();
+            return nothing;
         }
         Vector3d direction = query.direction();
         if (direction == null) {
             SafeLog.fine("[interaction.target] ray sweep skipped: TargetQuery.direction() is null");
-            return List.of();
+            return nothing;
         }
         List<TargetHit> raw;
+        double reach;
         try {
             int maxHits = query.maxTargets() > 0 ? query.maxTargets() : Integer.MAX_VALUE;
             Vector3d origin = query.origin();
-            List<RaycastTargeting.Hit> engineHits = RaycastTargeting.pickPiercing(
-                    store, owner, origin, direction, query.maxDistance(), query.inflateRadius(), maxHits);
-            raw = new ArrayList<>(engineHits.size());
-            for (RaycastTargeting.Hit hit : engineHits) {
+            RaycastTargeting.Pick pick = RaycastTargeting.pick(store, owner, origin, direction,
+                    query.maxDistance(), query.inflateRadius(), maxHits, query.stopAtBlocks());
+            reach = pick.reach();
+            raw = new ArrayList<>(pick.hits().size());
+            for (RaycastTargeting.Hit hit : pick.hits()) {
                 Vector3d pos = new Vector3d(hit.entityX, hit.entityY, hit.entityZ);
                 raw.add(TargetHit.of(hit.ref, pos, hit.rayT, angleBetween(origin, direction, pos)));
             }
         } catch (Throwable t) {
             SafeLog.warn("[interaction.target] ray sweep failed", t);
-            return List.of();
+            return nothing;
         }
-        return applyPostFilter(store, query, raw);
+        return new RaySweep(applyPostFilter(store, query, raw), reach);
     }
+
+    /**
+     * What a ray sweep met: the targets kept (immutable, possibly empty), and {@code reach}, how far the ray
+     * went: the distance to the wall that stopped it when the query's {@link TargetQuery#stopAtBlocks()} is
+     * on, else {@link TargetQuery#maxDistance()}. A caller that draws the ray ends its line there.
+     */
+    public record RaySweep(@Nonnull List<TargetHit> hits, double reach) {}
 
     /** {@link #volume} reduced to its first element, or {@code null}. */
     @Nullable

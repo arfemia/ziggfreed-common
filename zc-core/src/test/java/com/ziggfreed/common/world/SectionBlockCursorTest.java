@@ -9,6 +9,8 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType;
+import com.hypixel.hytale.server.core.asset.type.blocktype.config.RotationTuple;
+import com.hypixel.hytale.server.core.util.FillerBlockUtil;
 
 /**
  * The section cursor's own logic, driven through its package-private section source, since a unit JVM
@@ -49,6 +51,37 @@ class SectionBlockCursorTest {
             throw new IllegalStateException("section map busy");
         });
         assertEquals(SectionBlockCursor.UNSEEN, failing.blockIdOrUnseen(5, 64, 5), "a failed read");
+    }
+
+    @Test
+    void aBlocksTurnAndPartReadOffTheSameSection_andReadPlainWhereItIsNotInMemory() {
+        List<int[]> lookups = new ArrayList<>();
+        SectionBlockCursor cursor = new SectionBlockCursor((x, y, z) -> {
+            lookups.add(new int[] {x, y, z});
+            return x < 0 ? null : new SectionBlockCursor.Section() {
+                @Override
+                public int blockId(int bx, int by, int bz) {
+                    return 7;
+                }
+
+                @Override
+                public int rotationIndex(int bx, int by, int bz) {
+                    return 3;
+                }
+
+                @Override
+                public int filler(int bx, int by, int bz) {
+                    return FillerBlockUtil.pack(0, 1, 0);
+                }
+            };
+        });
+
+        assertEquals(7, cursor.blockId(5, 64, 5));
+        assertEquals(3, cursor.rotationIndex(5, 64, 5));
+        assertEquals(FillerBlockUtil.pack(0, 1, 0), cursor.filler(5, 64, 5));
+        assertEquals(1, lookups.size(), "the three reads of one cell take one lookup");
+        assertEquals(RotationTuple.NONE_INDEX, cursor.rotationIndex(-5, 64, 5));
+        assertEquals(FillerBlockUtil.NO_FILLER, cursor.filler(-5, 64, 5));
     }
 
     @Test
