@@ -13,14 +13,16 @@ import javax.annotation.Nullable;
  *                  a reader names and reads the climb by this key, never by the one it asked
  * @param asked     what was asked
  * @param landed    what the chain makes of it; 0 unless {@link Status#PAYS}. It ignores a cap that cuts the gain
- *                  partway, so a page shows the smaller of this and the room left below the cap
- * @param status    whether it pays, or what keeps it from paying
+ *                  partway, so a page shows {@link #paid} as what the player gets
+ * @param room      what the climb can still take before it stands at the most the track, or a step's lower level cap
+ *                  for this player, allows; 0 unless {@link Status#PAYS} or {@link Status#STOPPED}
+ * @param status   whether it pays, or what keeps it from paying
  * @param stoppedBy for {@link Status#STOPPED}, the id of the gain factor that stopped it, as the track names it, where
  *                  one can be named; else null
  * @param terms     what made it so, in the chain's order, folding {@code asked} to {@code landed}
  *                  ({@link GainTerm#fold}); empty unless the status is {@link Status#PAYS} or {@link Status#STOPPED}
  */
-public record GainPreview(@Nonnull TrackKey key, double asked, double landed, @Nonnull Status status,
+public record GainPreview(@Nonnull TrackKey key, double asked, double landed, long room, @Nonnull Status status,
         @Nullable String stoppedBy, @Nonnull List<GainTerm> terms) {
 
     /** The {@link GainCall#source()} of the call a preview runs, by which a step may know that nobody asked for real. */
@@ -50,11 +52,34 @@ public record GainPreview(@Nonnull TrackKey key, double asked, double landed, @N
     /** One that pays nothing for {@code status}, with nothing more to say. */
     @Nonnull
     static GainPreview none(@Nonnull TrackKey key, double asked, @Nonnull Status status) {
-        return new GainPreview(key, asked, 0.0, status, null, List.of());
+        return new GainPreview(key, asked, 0.0, 0L, status, null, List.of());
     }
 
     /** Would it pay? */
     public boolean pays() {
         return status == Status.PAYS;
+    }
+
+    /** What the climb would really take of {@link #landed}: no more than the {@link #room} left under its cap. */
+    public double paid() {
+        return Math.min(landed, (double) room);
+    }
+
+    /**
+     * The full lang key of what a player reads for a stopped gain, as the step that stopped it ({@link #stoppedBy}) said
+     * it ({@link GainTerm#because}), {@code {0}} the track's name. Null for one that pays, and where that step gave no
+     * reason or cannot be named: another step's reason is never given for it.
+     */
+    @Nullable
+    public String whyStopped() {
+        if (status != Status.STOPPED) {
+            return null;
+        }
+        for (GainTerm term : terms) {
+            if (term.counts() && term.stops() != null && term.step().equalsIgnoreCase(stoppedBy)) {
+                return term.stops();
+            }
+        }
+        return null;
     }
 }

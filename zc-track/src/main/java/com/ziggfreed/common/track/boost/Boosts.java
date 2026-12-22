@@ -68,7 +68,26 @@ public final class Boosts {
     public record Running(@Nonnull BoostAsset boost, @Nonnull BoostRun run, @Nonnull BoostScope scope) {
     }
 
+    /** The destination {@link #listedAt} named, or null. */
+    @Nullable
+    private static volatile String listedAt;
+
     private Boosts() {
+    }
+
+    /**
+     * Say which screen lists a player's boosts: the {@code Type} id of a registered {@code Destination} that needs no
+     * target. A boost named on another page (Your Stats) opens it; the library lists them on none, so until a mod
+     * says so a boost opens nothing. Once, at setup; null takes it back.
+     */
+    public static void listedAt(@Nullable String destinationType) {
+        listedAt = destinationType == null || destinationType.isBlank() ? null : destinationType.trim();
+    }
+
+    /** The screen {@link #listedAt(String)} named, or null for none. */
+    @Nullable
+    static String listedAt() {
+        return listedAt;
     }
 
     /**

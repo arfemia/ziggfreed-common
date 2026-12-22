@@ -212,7 +212,7 @@ public final class TrackGainStats {
             }
             World world = holder.getStore().getExternalData().getWorld();
             for (TrackDef def : TrackService.defs()) {
-                if (def.asset().gainFactors().stream().noneMatch(GainFactors.BONUS::equalsIgnoreCase)) {
+                if (!def.asset().runs(GainFactors.BONUS)) {
                     continue;
                 }
                 List<String> summed = statIdsFor(new GainScope(TrackKey.player(player.getUuid(), def.id()), def, holder,

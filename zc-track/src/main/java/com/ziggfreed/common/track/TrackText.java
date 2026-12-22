@@ -41,6 +41,7 @@ import com.ziggfreed.common.track.pick.TrackPickConfig;
 import com.ziggfreed.common.track.pick.TrackPickRespecAsset;
 import com.ziggfreed.common.track.stance.StanceText;
 import com.ziggfreed.common.track.stance.Stances;
+import com.ziggfreed.common.util.WarnOnce;
 
 /**
  * Every word the track module says: its lines are keys in {@code ziggfreedcommon.track.lang}, and a track or a
@@ -62,6 +63,9 @@ public final class TrackText {
 
     /** Each consumer's names for its own tracks ({@link #nameSource}), by owner. */
     private static final Map<String, Function<String, Message>> NAME_SOURCES = new ConcurrentHashMap<>();
+
+    /** The name sources that threw, each said once until it is registered again. */
+    private static final WarnOnce FAILURES = new WarnOnce();
 
     private TrackText() {
     }
@@ -87,11 +91,35 @@ public final class TrackText {
         return Msg.key(PREFIX + key, args);
     }
 
-    /** What {@code track} is called: its {@code Text.TitleKey}, else its id. */
+    /**
+     * What {@code track} is called: its {@code Text.TitleKey}, else a consumer's name for it ({@link #nameSource}), else
+     * its id.
+     */
     @Nonnull
     public static Message name(@Nonnull TrackAsset track) {
         String key = track.titleKey();
-        return key != null ? Msg.key(key) : Msg.raw(track.getId());
+        if (key != null) {
+            return Msg.key(key);
+        }
+        Message sourced = sourcedName(track.getId());
+        return sourced != null ? sourced : Msg.raw(track.getId());
+    }
+
+    /** What the first consumer with a name for {@code trackId} calls it, or null; a source that throws has none. */
+    @Nullable
+    private static Message sourcedName(@Nonnull String trackId) {
+        for (Map.Entry<String, Function<String, Message>> source : NAME_SOURCES.entrySet()) {
+            try {
+                Message name = source.getValue().apply(trackId);
+                if (name != null) {
+                    return name;
+                }
+            } catch (Throwable t) {
+                FAILURES.warn(source.getKey(), "[track] '" + source.getKey() + "' could not name the track '" + trackId
+                        + "', so it is named as if that source were not there", t);
+            }
+        }
+        return null;
     }
 
     /** What the track {@code trackId} is called, or null when no folded track has that id. */
@@ -106,11 +134,13 @@ public final class TrackText {
 
     /**
      * A consumer that keeps some tracks' names in its own words (an older file's name, which the track's own file does
-     * not write) answers them here, per owner: {@link #plainName} asks every source first, a null answer passing on to
-     * the track's own {@code Text.TitleKey}. Registering again under one owner replaces its source.
+     * not write) answers them here, per owner, null for a track it has no name for. {@link #name} asks for a track whose
+     * file writes no {@code Text.TitleKey}; {@link #plainName} asks before it reads that key, so a reward keeps the
+     * consumer's word. Registering again under one owner replaces its source.
      */
     public static void nameSource(@Nonnull String owner, @Nonnull Function<String, Message> source) {
         NAME_SOURCES.put(owner, source);
+        FAILURES.forget(owner);
     }
 
     /**
@@ -121,13 +151,7 @@ public final class TrackText {
     @Nonnull
     public static String plainName(@Nonnull String trackId) {
         try {
-            Message name = null;
-            for (Function<String, Message> source : NAME_SOURCES.values()) {
-                name = source.apply(trackId);
-                if (name != null) {
-                    break;
-                }
-            }
+            Message name = sourcedName(trackId);
             if (name == null) {
                 name = nameOf(trackId);
             }

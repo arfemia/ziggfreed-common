@@ -213,7 +213,8 @@ public final class StatsPage extends ZigPage<StatsEventData> {
             read = !vitals.isEmpty() ? vitals.get(0) : rest.isEmpty() ? null : rest.get(0);
         }
         picked = read == null ? null : read.id();
-        return new Shown(vitals, groups, grid, !rest.isEmpty(), read);
+        // Another source's entry (a track) is no stat, so it does not stand for one.
+        return new Shown(vitals, groups, grid, rest.stream().anyMatch(entry -> StatWords.isShown(entry.id())), read);
     }
 
     /** Where a link asked for {@code entry}, or past them all. */
@@ -262,7 +263,7 @@ public final class StatsPage extends ZigPage<StatsEventData> {
         }
         return new DetailView(read.picture().or(STAND_IN), read.line(),
                 detail.notes().isEmpty() ? null : Msg.lines(detail.notes()), null, List.of(), null, null, null,
-                blocks.isEmpty() ? StatPageText.line(empty) : null, blocks, List.of(), null);
+                blocks.isEmpty() && detail.notes().isEmpty() ? StatPageText.line(empty) : null, blocks, List.of(), null);
     }
 
     @Nonnull
