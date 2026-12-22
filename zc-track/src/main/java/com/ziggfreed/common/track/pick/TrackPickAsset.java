@@ -98,6 +98,7 @@ public final class TrackPickAsset implements JsonAssetWithMap<String, DefaultAss
     @Nullable protected JsonElement vars;
     @Nullable protected Cost cost;
     @Nullable protected String[] prerequisites;
+    @Nullable protected String[] improves;
     @Nullable private GateSpec gate;
     @Nullable protected Repeat repeat;
     @Nullable protected Integer spendCap;
@@ -197,6 +198,12 @@ public final class TrackPickAsset implements JsonAssetWithMap<String, DefaultAss
                     (a, v) -> a.prerequisites = v, a -> a.prerequisites, (a, p) -> a.prerequisites = p.prerequisites)
             .documentation("Picks (by id) or options (by id) on the same track that must each have been taken at "
                     + "least once before this one opens.").add()
+            .appendInherited(new KeyedCodec<>("Improves", Codec.STRING_ARRAY, false),
+                    (a, v) -> a.improves = v, a -> a.improves, (a, p) -> a.improves = p.improves)
+            .documentation("Picks (by id) this one makes stronger and does nothing without, where it may be taken "
+                    + "before them: its page reads what it gives as if each were owned, so an upgrade shows its "
+                    + "numbers from the start. It opens or locks nothing. A pick in Prerequisites or in Requires "
+                    + "already counts, so name only the others.").add()
             .appendInherited(new KeyedCodec<>("Requires", GateSpec.CODEC, false),
                     (a, v) -> a.gate = v, a -> a.gate, (a, p) -> a.gate = p.gate)
             .documentation(REQUIRES_DOCUMENTATION).add()
@@ -348,6 +355,12 @@ public final class TrackPickAsset implements JsonAssetWithMap<String, DefaultAss
         return text == null ? null : text.goodForKey();
     }
 
+    /** The {@code Text.Ranks} sentences true at {@code rank} ({@link PickTextAsset#ranksAt}); empty for none. */
+    @Nonnull
+    public List<PickTextAsset.RankLine> ranksAt(int rank) {
+        return text == null ? List.of() : text.ranksAt(rank);
+    }
+
     public int order() {
         return order == null ? 0 : order;
     }
@@ -430,6 +443,12 @@ public final class TrackPickAsset implements JsonAssetWithMap<String, DefaultAss
     @Nonnull
     public List<String> prerequisites() {
         return lowered(prerequisites);
+    }
+
+    /** The picks this one makes stronger and does nothing without ({@code Improves}), lower-cased, blanks left out. */
+    @Nonnull
+    public List<String> improves() {
+        return lowered(improves);
     }
 
     /** The {@code Requires} block as written, or null. */

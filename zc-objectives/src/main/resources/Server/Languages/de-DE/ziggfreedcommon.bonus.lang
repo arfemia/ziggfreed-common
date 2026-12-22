@@ -10,7 +10,6 @@ find.kill = Von deinem Kill fiel etwas Extra
 # The Settings tab's card for the note (objectives/bonus/BonusFindSettings).
 settings.heading = Glücksfunde
 settings.note = Hinweise zu Glücksfunden
-settings.note.hint = Zeigt eine Notiz, wenn ein Block, den du abbaust, eine Ernte oder ein Kill etwas Extra fallen lässt. Nur du siehst sie.
 
 # The Kill Drops screen (objectives/admin/KillDropsAdminPage), opened from the owner menu: every kill bonus row on the
 # server. A row's commands are named here and changed in the owner file only.

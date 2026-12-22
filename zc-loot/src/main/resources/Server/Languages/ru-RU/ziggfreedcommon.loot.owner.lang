@@ -35,7 +35,6 @@ form.poolentries.weight.hint = Как часто эта характеристи
 form.poolentries.position = Место в списке
 form.poolentries.position.hint = Где эта характеристика стоит в списке своего пула, первая - 1.
 form.bonusrows.title = Бонусные строки
-form.bonusrows.desc = Каждая дополнительная находка при разрушении блока, подборе предмета или убийстве: включена ли она, как часто выпадает и добавляет ли к ней выход.
 form.bonusrows.heading.row = Находка
 form.bonusrows.note = Это сама находка. Броски внутри неё, то, что они выдают, и команды, которые они запускают, на экране «Бонусная добыча».
 form.bonusrows.enabled = Вкл

@@ -12,8 +12,9 @@ import com.ziggfreed.common.subject.Subject;
  * to know about the game around it is a question asked here, so the engine never grows a switch on a
  * feature being installed, a class being chosen, or a race being won.
  *
- * <p>All of them default to yes, so a consumer overrides only what it actually gates. Each is called on
- * the dispatch path, so keep them cheap; a gate that throws is reported and treated as a refusal.
+ * <p>All of them default to yes, so a consumer overrides only what it actually gates, except
+ * {@link #grantsRetired}, which GIVES something out and so defaults to no. Each is called on the
+ * dispatch path, so keep them cheap; a gate that throws is reported and treated as a refusal.
  */
 public interface AchievementGates {
 
@@ -69,5 +70,16 @@ public interface AchievementGates {
      */
     default boolean visible(@Nonnull Subject subject, @Nonnull Achievement achievement) {
         return true;
+    }
+
+    /**
+     * Do this subject's saved records hold what a RETIRED achievement names as proof of it
+     * ({@link Achievement#grantedBy()})? The engine asks it at every self-heal of an achievement that
+     * is out of circulation and not yet the subject's, and hands it over on a yes. No by default, and
+     * where several gates are registered any one yes is enough: a gate that does not read the proof
+     * has nothing to say about it, which must neither grant nor block.
+     */
+    default boolean grantsRetired(@Nonnull Subject subject, @Nonnull Achievement achievement) {
+        return false;
     }
 }

@@ -89,8 +89,8 @@ public final class DerivedFactorValidator {
                 if (!asset.carriesNaming() && !asset.carriesTraits()) {
                     out.add(Finding.warning(DOMAIN, "NAMES_NOTHING",
                             "this file targets '" + asset.getFactor() + "' but carries no Text, no "
-                                    + "ParamNames and no trait (ParamDataSet, AbsentReads, Volatility), so it "
-                                    + "changes nothing", id));
+                                    + "ParamNames and no trait (ParamDataSet, AbsentReads, Volatility, "
+                                    + "ReadsMoment), so it changes nothing", id));
                 }
                 continue;
             }

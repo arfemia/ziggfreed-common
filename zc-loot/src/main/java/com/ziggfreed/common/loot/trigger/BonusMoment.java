@@ -11,8 +11,8 @@ import com.ziggfreed.common.loot.reward.MomentItems;
 import com.ziggfreed.common.match.When;
 
 /**
- * The three moments a bonus row can hang off: a block a player broke, a mob a player killed, an
- * item a player harvested by hand.
+ * The four moments a bonus row can hang off: a block a player broke, a mob a player killed, an
+ * item a player harvested by hand, a piece of work a player finished at a station.
  *
  * <p>Each constant says how it is spelled in a row and which pass-scoped collectors its pass layers
  * on the subject it grants through. The audit reads that declaration; the pass itself layers a
@@ -40,7 +40,14 @@ public enum BonusMoment {
      * runs after the harvest itself lands. Its pass carries a {@link MomentItems}, so a
      * {@code Moment_Item} reward hands over another of the harvested stack.
      */
-    PICKUP_ITEM("PickupItem", "PICKUP_ITEM", Set.of(MomentItems.class), Set.of());
+    PICKUP_ITEM("PickupItem", "PICKUP_ITEM", Set.of(MomentItems.class), Set.of()),
+
+    /**
+     * A player finished one piece of work at a station; a row's {@code Match} reads the station's id. Fired by
+     * whichever mod's stations report it (zc-objectives' {@code WorkStationPayload}), so on a server with none no such
+     * row pays. What it finds goes to the worker, as a harvest's does; it names no stack and stands no chest.
+     */
+    WORK_STATION("WorkStation", "WORK_STATION", Set.of(), Set.of());
 
     private final String token;
     private final String kindId;
@@ -64,8 +71,9 @@ public enum BonusMoment {
     }
 
     /**
-     * The objective kind id this moment is ({@code BREAK_BLOCK}, {@code KILL_ENTITY}, {@code PICKUP_ITEM}): what
-     * its producer fires, and what a row may write instead of {@link #token()} (zc-core's {@code match.When}).
+     * The objective kind id this moment is ({@code BREAK_BLOCK}, {@code KILL_ENTITY}, {@code PICKUP_ITEM},
+     * {@code WORK_STATION}): what its producer fires, and what a row may write instead of {@link #token()} (zc-core's
+     * {@code match.When}).
      */
     @Nonnull
     public String kindId() {

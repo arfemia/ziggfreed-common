@@ -14,8 +14,8 @@ $ZW = "../Common/ZigKit.ui";
 // fills. A consumer's right-mode branding writes
 // #BrandingLogo (its AssetPath, then shows it), #PanelTitle (the server name) and #BrandingDescriptionRight (the
 // description, shown); the page writes its own title first, so the branding wins. #BrandingDescriptionRight keeps
-// its fixed 17px line here, since the band's height is fixed: a description longer than one line is cut off in the
-// book, where the Settings tab lets it wrap. #TabBody is empty here: the active tab appends its own document into it
+// to one 17px line here, since the band's height is fixed and the title and the subtitle take the rest of it: a longer
+// description reads whole on hover, where the Settings tab lets it wrap. #TabBody is empty here: the active tab appends its own document into it
 // (Pages/ZigBookJournal.ui or Pages/ZigBookAchievements.ui). #BookEmpty shows across the body instead when there
 // is no progress to show.
 //
@@ -59,15 +59,15 @@ $F.@ZigMenuFrame {
           Label #PageSubtitle {
             Text: "";
             Visible: false;
-            Anchor: (Height: 17);
-            Style: $ZX.@ZigCaptionStyle;
+            Style: (...$ZX.@ZigCaptionStyle, Wrap: true);
           }
 
           Label #BrandingDescriptionRight {
+            Anchor: (Height: 17);
             Text: "";
             Visible: false;
-            Anchor: (Height: 17);
-            Style: $ZX.@ZigCaptionStyle;
+            TextTooltipStyle: $C.@DefaultTextTooltipStyle;
+            Style: (...$ZX.@ZigCaptionStyle, Wrap: true, WrapMaxLines: 1);
           }
         }
 

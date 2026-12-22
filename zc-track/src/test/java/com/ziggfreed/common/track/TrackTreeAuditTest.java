@@ -161,6 +161,17 @@ class TrackTreeAuditTest {
                 "a pick an owner's word switched off stays out of the tree as authored");
     }
 
+    /** An {@code Improves} may name a pick of any track; one that names none is told, or its lines go missing unseen. */
+    @Test
+    void anImprovesNamingNoPickIsTold() throws IOException {
+        Map<String, String> picks = new LinkedHashMap<>();
+        picks.put("Your_Leap", "{ \"Cost\": { \"Points\": 1 } }");
+        picks.put("Your_Leap_II", "{ \"Cost\": { \"Points\": 1 }, \"Improves\": [ \"your_leap\", \"Your_Laep\" ] }");
+        List<Finding> findings = TrackValidator.auditPicks(fold(picks), id -> 1, stat -> true);
+        assertEquals(Map.of(TrackValidator.UNKNOWN_PICK_PREREQUISITE, 1), codes(findings), findings::toString);
+        assertTrue(findings.get(0).message().contains("your_laep"), findings.get(0).message());
+    }
+
     private static String gated(String branch, int min, String rest) {
         return "{ \"Branch\": \"" + branch + "\", " + rest + ", \"Requires\": { \"Factors\": [ { \"Factor\": \""
                 + TrackFactors.BRANCH_SPENT + "\", \"Param\": \"Your_Sample:" + branch + "\", \"Min\": " + min

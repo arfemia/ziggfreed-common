@@ -22,7 +22,6 @@ form.districts.base.hint = Префаб, из которого построен 
 form.districts.overlays = Префабы-наложения
 form.districts.overlays.hint = Префабы, записанные поверх основы по порядку, через запятую: отделка или сезонный декор. Пусто - ничего.
 form.districts.floor = Блок пола
-form.districts.floor.hint = Блок, которым выложена земля участка. Пусто - земля остаётся за префабом.
 form.districts.containers = Сохранять сундуки и контейнеры
 form.districts.containers.hint = Вкл: сундуки и другие контейнеры префабов остаются. Выкл: их не будет, потому что каждая копия строит их заново полными.
 form.districts.heading.marker = Метка на карте

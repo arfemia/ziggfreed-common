@@ -14,7 +14,7 @@ $ZW = "../Common/ZigKit.ui";
 // up to four to the row (1064 of the column's 1144), the page pushing the row's width to the cards it holds.
 // The page draws no Back of its own: the page base (ui/ZigPage) adds the family's one Back above the frame, back to the
 // tree.
-// Height: 18 + 236 + 22 + 4 + 576 + 18 = 874 of 920.
+// Height: 18 + 236 + 22 + 4 + 576 + 18 = 874 of 920, room for a lead of two or three lines.
 
 $C.@PageOverlay {}
 
@@ -31,9 +31,9 @@ $F.@ZigDecoratedFrame {
     }
 
     Label #ChooseLead {
-      Anchor: (Height: 22, Bottom: 4);
+      Anchor: (Bottom: 4);
       Text: "";
-      Style: (...$ZX.@ZigLeadStyle, HorizontalAlignment: Center, Wrap: true, WrapMaxLines: 1);
+      Style: (...$ZX.@ZigLeadStyle, HorizontalAlignment: Center, Wrap: true);
     }
 
     Group #ChooseCardsRow {

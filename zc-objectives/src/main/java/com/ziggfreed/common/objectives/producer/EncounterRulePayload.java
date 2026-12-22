@@ -5,6 +5,7 @@ import javax.annotation.Nullable;
 
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.ziggfreed.common.factor.FactorContext;
 import com.ziggfreed.common.progress.runtime.MomentPayload;
 
 /**
@@ -21,4 +22,15 @@ import com.ziggfreed.common.progress.runtime.MomentPayload;
  */
 public record EncounterRulePayload(@Nonnull Ref<EntityStore> victimRef, @Nonnull String roleId,
                                    @Nonnull String ruleId, @Nullable String nameKey) implements MomentPayload {
+
+    /**
+     * The creature that died, as the question's target. Only a rule's fight has one, so the encounter kinds promise
+     * none in their {@code Carries}.
+     */
+    @Override
+    public void describe(@Nonnull FactorContext.Builder question) {
+        if (victimRef.isValid()) {
+            question.target(victimRef);
+        }
+    }
 }

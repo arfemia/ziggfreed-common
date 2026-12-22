@@ -7,6 +7,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.hypixel.hytale.server.core.Message;
+import com.ziggfreed.common.i18n.Msg;
 import com.ziggfreed.common.track.asset.TrackAsset;
 import com.ziggfreed.common.track.pick.PickService.Status;
 import com.ziggfreed.common.track.pick.TrackPickAsset;
@@ -106,10 +107,18 @@ final class ChoosePlan {
             Status status = face.maxed() ? Status.MAXED : face.status();
             lock = new TierCard.Lock(TreePagePlan.reason(read, lookup, face, row, status), null);
         }
-        Message tip = branch == null ? TreeText.line("choose.tip.root", name, Math.max(0, face.cost()))
-                : TreeText.line("choose.tip", name, Math.max(0, face.cost()), branch);
+        // The card holds what the face is good for to one line, so its tooltip says it whole; then what a press does.
+        List<Message> tips = new ArrayList<>();
+        if (goodFor != null) {
+            tips.add(TreeText.line("choose.good"));
+            tips.add(goodFor);
+        }
+        if (can) {
+            tips.add(branch == null ? TreeText.line("choose.tip.root", name, Math.max(0, face.cost()))
+                    : TreeText.line("choose.tip", name, Math.max(0, face.cost()), branch));
+        }
         return new TierCard(face.pickId(), where, name, price, week, TreeText.line("choose.good"), List.of(slot),
-                goodFor, null, can ? TreeText.line("choose.go") : null, can ? tip : null, lock);
+                goodFor, null, can ? TreeText.line("choose.go") : null, tips.isEmpty() ? null : Msg.lines(tips), lock);
     }
 
     @Nonnull

@@ -17,6 +17,7 @@ import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.ziggfreed.common.asset.EditorPick;
 import com.ziggfreed.common.asset.EditorSchema;
 import com.ziggfreed.common.codec.InheritMapCodec;
+import com.ziggfreed.common.factor.MomentParts;
 import com.ziggfreed.common.icon.IconSpec;
 
 /**
@@ -203,6 +204,7 @@ public final class ObjectiveKindAsset
     @Nullable private Boolean atMost;
     @Nullable private Boolean producible;
     @Nullable private TargetNames targetNames;
+    @Nullable private MomentParts carries;
     @Nullable private Presentation presentation;
     @Nullable private EditorPick pick;
 
@@ -237,6 +239,13 @@ public final class ObjectiveKindAsset
             .appendInherited(new KeyedCodec<>("TargetNames", TargetNames.CODEC, false),
                     (a, v) -> a.targetNames = v, a -> a.targetNames, (a, p) -> a.targetNames = p.targetNames)
             .documentation("What this kind's Target names.").add()
+            .appendInherited(new KeyedCodec<>("Carries", MomentParts.CODEC, false),
+                    (a, v) -> a.carries = v, a -> a.carries, (a, p) -> a.carries = p.carries)
+            .documentation("Which parts of a moment this kind hands to a step's While: the one it happened to, a "
+                    + "killing blow, an item, a block. A While naming a factor that needs a part this kind does "
+                    + "not carry is reported at load, since the factor would have nothing to read. It describes "
+                    + "what the mod firing this kind sends; writing it does not make the kind send more. Omit to "
+                    + "keep whatever the mod that registered this kind said.").add()
             .appendInherited(new KeyedCodec<>("Presentation", Presentation.CODEC, false),
                     (a, v) -> a.presentation = v, a -> a.presentation,
                     (a, p) -> a.presentation = p.presentation)
@@ -283,6 +292,12 @@ public final class ObjectiveKindAsset
     @Nullable
     public TargetNames getTargetNames() {
         return targetNames;
+    }
+
+    /** What this kind's moments hand a step's {@code While}, as written, or null. */
+    @Nullable
+    public MomentParts getCarries() {
+        return carries;
     }
 
     @Nullable

@@ -80,6 +80,7 @@ public final class ProcAsset implements JsonAssetWithMap<String, DefaultAssetMap
     public static final class Cooldown {
 
         @Nullable protected FactorFormula seconds;
+        @Nullable protected String secondsKey;
         @Nullable protected FactorFormula gameHours;
         @Nullable protected Boolean perTarget;
 
@@ -89,6 +90,11 @@ public final class ProcAsset implements JsonAssetWithMap<String, DefaultAssetMap
                 .documentation("Seconds before it can run again, a formula (a talent's rank shortens it), cut by "
                         + "the holder's ProcCooldownCut stat held at the cap that stat's file names in its ZigCeiling "
                         + "tag. 0 or less: no wait.").add()
+                .appendInherited(new KeyedCodec<>("SecondsKey", Codec.STRING, false),
+                        (o, v) -> o.secondsKey = v, o -> o.secondsKey, (o, p) -> o.secondsKey = p.secondsKey)
+                .documentation("The lang key a talent's page reads Seconds under, its {0} the seconds: write it where "
+                        + "one talent waits on two things (\"Wait before the next reset\"), so each says what it is "
+                        + "for. The plain line when unauthored.").add()
                 .appendInherited(new KeyedCodec<>("GameHours", FactorFormula.codec(EditorDataSets.FACTORS), false),
                         (o, v) -> o.gameHours = v, o -> o.gameHours, (o, p) -> o.gameHours = p.gameHours)
                 .documentation("Hours of the world's own game clock before it can run again, a formula (24 is once "

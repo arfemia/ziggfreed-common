@@ -107,12 +107,12 @@ class ZigKitDocumentsTest {
     /**
      * The tall row (M369): the standard row with its meta line let onto a second line, for a list whose meta runs
      * long ("On now - 27 days left"). Every id the standard row declares is declared here as often, so a painter
-     * treats the two alike; the title is the standard row's; {@code #Meta} is the same caption, wrapping to two
-     * lines, its height doubled; and the row's least height (its strut) grows by exactly that second line, a named
+     * treats the two alike; the title is the standard row's; {@code #Meta} is the same caption, its least
+     * height doubled; and the row's least height (its strut) grows by exactly that second line, a named
      * token.
      */
     @Test
-    void theTallRowIsTheStandardRowWithAMetaLineThatWrapsToTwo() throws IOException {
+    void theTallRowIsTheStandardRowWithRoomForATwoLineMeta() throws IOException {
         assertEquals("Pages/ZigLedgerRowTall.ui", RowSize.TALL.template());
         assertTrue(RowSize.TALL.hasMeta(), "the tall row is for its meta line");
         String standard = document(RowSize.STANDARD.template());
@@ -132,7 +132,10 @@ class ZigKitDocumentsTest {
 
         String meta = property(block(ui, "#Meta"), "Style");
         assertTrue(meta != null && meta.contains("$ZX.@ZigCaptionStyle") && meta.contains("Wrap: true")
-                && meta.contains("WrapMaxLines: 2"), "the meta is the caption, wrapping to two lines: " + meta);
+                && !meta.contains("WrapMaxLines"), "the meta is the caption, wrapping onto as many lines as it needs: "
+                + meta);
+        assertEquals(2 * strut(standard, "#MetaStrut", "the standard row"), strut(ui, "#MetaStrut", "the tall row"),
+                "the tall row's meta always keeps room for two lines");
         assertTrue(meta.contains("VerticalAlignment: Start"),
                 "a one-line meta sits under the title, not centred in its two-line box: " + meta);
         String rowAnchor = property(block(ui, "#ZigLedgerRowTall"), "Anchor");
@@ -273,7 +276,17 @@ class ZigKitDocumentsTest {
     void theDetailLineKeepsItsIdsAndGainsTheKitsSlots() throws IOException {
         String ui = document("Pages/ZigDetailLine.ui");
         String root = block(ui, "#ZigDetailLine");
-        assertEquals(32, size(leaf(property(root, "Anchor"), "Height")), "a line is 32 high");
+        assertNull(leaf(property(root, "Anchor"), "Height"), "a line grows with its words");
+        assertEquals("Full", property(root, "LayoutMode"), "the select button covers the grown line");
+        String padding = property(block(ui, "#LineWords"), "Padding");
+        assertEquals(ZigTokens.LINE_HEIGHT, size(leaf(padding, "Top")) + size(leaf(padding, "Bottom"))
+                + size(leaf(property(block(ui, "#TextStrut"), "Anchor"), "Height")), "one line of words is a line high");
+        for (String words : List.of("#LineText", "#LineSub")) {
+            assertNull(property(block(ui, words), "Anchor"), words + " fixes no height");
+            assertFalse(property(block(ui, words), "Style").contains("WrapMaxLines"), words + " is never cut short");
+        }
+        assertEquals(ZigTokens.LINE_HEIGHT, size(leaf(property(block(ui, "#Count"), "Anchor"), "Height")),
+                "the count is level with the first line");
         // Today's callers address these, so they stay exactly as they are.
         assertEquals("Group", type(ui, "#LineIconSlot"));
         assertEquals("ItemGrid", type(ui, "#IcoItem"));
@@ -662,7 +675,7 @@ class ZigKitDocumentsTest {
         assertEquals(48, size(parameter(block(header, "#DPic"), "Size")));
         assertTrue(property(block(header, "#DTitle"), "Style").contains("$ZX.@ZigTitleStyle"));
         assertEquals("Label", type(header, "#DMeta"));
-        assertTrue(property(block(header, "#DSubMeta"), "Style").contains("$ZX.@ZigFaintStyle"));
+        assertTrue(property(block(header, "#DSubMeta"), "Style").contains("$ZK.@ZigInkFaint"));
         assertEquals("Left", property(block(header, "#DBadges"), "LayoutMode"));
         assertEquals("Button", type(header, "#DToggle"));
         assertHidden(header, "#DToggle");
@@ -676,9 +689,13 @@ class ZigKitDocumentsTest {
                 && page.indexOf("#DBlocks") < page.indexOf("#DActions"), "header, progress, lead, blocks, actions");
 
         String bar = template(kit, "@ZigActionBar");
-        assertEquals(44, size(leaf(property(bar, "Anchor"), "Height")), "the action bar is 44 high");
+        assertNull(leaf(property(bar, "Anchor"), "Height"), "the action bar grows with its hint");
+        String rule = property(block(bar, "#ActionRule"), "Anchor");
+        assertEquals(44, size(leaf(rule, "Height")) + size(leaf(rule, "Bottom")) + strut(bar, "#ActionStrut",
+                "the action bar"), "the action bar is 44 high with a hint of up to two lines");
         assertTrue(bar.indexOf("#ActionRule") < bar.indexOf("#Hint"), "a rule above");
-        assertTrue(property(block(bar, "#Hint"), "Style").contains("WrapMaxLines: 2"), "a hint takes two lines");
+        String hint = property(block(bar, "#Hint"), "Style");
+        assertTrue(hint.contains("Wrap: true") && !hint.contains("WrapMaxLines"), "a hint is never cut short");
         Map<String, Integer> widths = new LinkedHashMap<>();
         widths.put("#Danger", 120);
         widths.put("#Secondary", 140);
@@ -689,6 +706,8 @@ class ZigKitDocumentsTest {
             assertEquals("Button", type(bar, button.getKey()));
             assertEquals(button.getValue(), size(leaf(property(b, "Anchor"), "Width")), button.getKey());
             assertEquals(40, size(leaf(property(b, "Anchor"), "Height")), button.getKey() + " is 40 high");
+            assertEquals(0, size(leaf(property(b, "Anchor"), "Top")), button.getKey() + " stays level with the hint's "
+                    + "first line");
             assertEquals("Label", type(b, "#Label"));
             assertEquals("$ZX.@ZigButtonLabelStyle", property(block(b, "#Label"), "Style"));
             assertHidden(bar, button.getKey());

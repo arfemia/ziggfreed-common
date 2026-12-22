@@ -10,7 +10,6 @@ find.kill = С убитого выпало что-то лишнее
 # The Settings tab's card for the note (objectives/bonus/BonusFindSettings).
 settings.heading = Удачные находки
 settings.note = Заметки об удачных находках
-settings.note.hint = Показывает заметку, когда разбитый блок, сбор урожая или убийство дают что-то лишнее. Видите её только вы.
 
 # The Kill Drops screen (objectives/admin/KillDropsAdminPage), opened from the owner menu: every kill bonus row on the
 # server. A row's commands are named here and changed in the owner file only.

@@ -84,6 +84,17 @@ class FactorFormulaTest {
     }
 
     @Test
+    void mostHoldsTheReadingBeforeItsWeight() throws IOException {
+        FactorRegistry registry = new FactorRegistry();
+        registry.register("yourmod:ranks", c -> 35.0);
+
+        FactorFormula held = decode("{ \"Factors\": [ {\"Factor\": \"yourmod:ranks\", \"Weight\": 0.5, \"Most\": 20} ] }");
+        assertEquals(10.0, held.evaluate(registry, ctx()), 1e-9, "20 of the 35 count, each worth 0.5");
+        assertEquals(17.5, FactorFormula.of(null, new Term[]{Term.of("yourmod:ranks", null, 0.5)}, null)
+                .evaluate(registry, ctx()), 1e-9, "no Most, no limit");
+    }
+
+    @Test
     void aNegativeWeightIsAPenalty() {
         FactorRegistry registry = new FactorRegistry();
         registry.register("yourmod:load", c -> 3.0);

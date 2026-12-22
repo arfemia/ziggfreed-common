@@ -474,6 +474,40 @@ public final class GateEvaluator {
     }
 
     /**
+     * Does {@code spec} ask nothing of anybody: no block, no leaf in it that names something, or an {@code AnyOf}
+     * holding a route that names nothing (which everybody meets) with nothing asked beside it? Stricter than
+     * {@link GateSpec#isEmpty}, which counts a blank leaf as one: {@code {"Quests": [""]}},
+     * {@code {"Factors": [{}]}} and {@code {"AnyOf": [{}]}} are not empty and ask nothing. As a {@code Requires}
+     * such a block lets everybody in, which is harmless; what HANDS something to whoever meets a block
+     * (an achievement's {@code GrantedBy}) refuses one through here.
+     */
+    public static boolean asksNothing(@Nullable GateSpec spec) {
+        if (spec == null) {
+            return true;
+        }
+        if (!asksOf(spec).isEmpty()) {
+            return false;
+        }
+        for (GateClause clause : spec.allOfOrEmpty()) {
+            if (clause != null && !asksOf(clause).isEmpty()) {
+                return false;
+            }
+        }
+        for (GateClause clause : spec.notOrEmpty()) {
+            if (clause != null && !asksOf(clause).isEmpty()) {
+                return false;
+            }
+        }
+        GateClause[] anyOf = spec.anyOfOrEmpty();
+        for (GateClause clause : anyOf) {
+            if (clause == null || asksOf(clause).isEmpty()) {
+                return true;
+            }
+        }
+        return anyOf.length == 0;
+    }
+
+    /**
      * Each {@code AnyOf} route as ONE child: a route's single ask directly, several asks folded
      * into one all-of group so "either of these two bundles" never flattens into interchangeable
      * alternatives. A route describing nothing contributes nothing.

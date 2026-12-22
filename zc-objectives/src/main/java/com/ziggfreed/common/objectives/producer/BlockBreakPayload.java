@@ -5,7 +5,9 @@ import javax.annotation.Nullable;
 
 import org.joml.Vector3i;
 
+import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType;
 import com.hypixel.hytale.server.core.event.events.ecs.BreakBlockEvent;
+import com.ziggfreed.common.factor.FactorContext;
 import com.ziggfreed.common.track.source.SpotPayload;
 
 /**
@@ -21,5 +23,15 @@ public record BlockBreakPayload(@Nonnull BreakBlockEvent event) implements SpotP
     @Nullable
     public Vector3i spot() {
         return event.getTargetBlock();
+    }
+
+    /** The block broken, by id, and its place. */
+    @Override
+    public void describe(@Nonnull FactorContext.Builder question) {
+        SpotPayload.super.describe(question);
+        BlockType broken = event.getBlockType();
+        if (broken != null) {
+            question.blockId(broken.getId());
+        }
     }
 }

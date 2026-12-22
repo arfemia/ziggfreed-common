@@ -70,6 +70,12 @@ class FrameworkStoreOrderTest {
             new String[]{"TitleGeneratorAsset", "GeneratorRowAsset",
                     "an axis may walk a set of generator rows, so a generator that folds first writes that "
                             + "family empty and has to be expanded again when the rows land"},
+            new String[]{"BonusRowGeneratorAsset", "BonusRowAsset",
+                    "a generated bonus row is decoded against its Base (a switched-off skeleton) out of the row "
+                            + "files, so a generator that folds first writes no row of its family"},
+            new String[]{"BonusRowGeneratorAsset", "GeneratorRowAsset",
+                    "an axis may walk a set of generator rows, so a generator that folds first writes that "
+                            + "family empty and has to be expanded again when the rows land"},
             new String[]{"AchievementAsset", "CalendarEventAsset",
                     "a yearly achievement's Occurrence names a calendar event, so an achievement fold "
                             + "that runs first finds no event and makes no yearly copy until the next fold"},

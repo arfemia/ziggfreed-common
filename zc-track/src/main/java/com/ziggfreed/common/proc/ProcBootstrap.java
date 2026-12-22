@@ -71,6 +71,7 @@ public final class ProcBootstrap {
         // Once the roles are in: prove the read a harvest or lay that pays once more makes (nothing while no mod asks).
         plugin.getEventRegistry().register(EventPriority.LATE, BootEvent.class, event -> LivestockRoles.onBoot());
         EffectLandings.register(EffectWatch.WATCHER);
+        EffectLandings.register(HitCredit.WATCHER);
         StatHolds.register("proc cooldown cut", Procs.cooldownCutHold());
         // The Held Effects screen (OwnerForms/Held_Effects.json) writes held-effects.json one effect at a time: each
         // Default read off the store under the owner's layer, each write through the store's own entry writer.

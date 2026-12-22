@@ -125,11 +125,11 @@ final class LearnOffers {
         List<DetailLine> needs = new ArrayList<>();
         if (pick.opensAt() > 1) {
             needs.add(new DetailLine(Picture.NONE, TrainerText.line("learn.need.level", pick.opensAt(), track), null,
-                    null, pick.level() >= pick.opensAt() ? Tick.DONE : Tick.LOCKED, null, false).wrapped());
+                    null, pick.level() >= pick.opensAt() ? Tick.DONE : Tick.LOCKED, null, false));
         }
         if (pick.costPoints() > 0) {
             needs.add(DetailLine.of(Picture.NONE,
-                    TrainerText.line("learn.need.points", pick.costPoints(), costName(pick))).wrapped());
+                    TrainerText.line("learn.need.points", pick.costPoints(), costName(pick))));
         } else if (price.isEmpty()) {
             needs.add(DetailLine.of(Picture.NONE, TrainerText.line("learn.need.free")));
         }
@@ -156,8 +156,7 @@ final class LearnOffers {
         }
         List<DetailLine> lines = new ArrayList<>(said.size());
         for (Message line : said) {
-            // Wrapping: a number with what it is bound to ("while you hold a Woodcutting tool") runs past one line.
-            lines.add(DetailLine.of(Picture.NONE, line).wrapped());
+            lines.add(DetailLine.of(Picture.NONE, line));
         }
         return new DetailBlock("gives", TrainerText.line("learn.gives"),
                 repeats ? TrainerText.line("learn.gives.rank", rank) : null, lines);

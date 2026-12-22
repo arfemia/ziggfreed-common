@@ -7,14 +7,15 @@ $ZW = "../Common/ZigKit.ui";
 // One thing read as a card among others in a scrolling list (a lesson at its trainer), appended by
 // com.ziggfreed.common.ui.kit.DetailCardPainter and addressed by index as "#List[i] #Card": the kit's reading page (a
 // DetailView) made small enough to stack, each card with its own main button, so a list of them reads and acts in
-// place with no page beside it. It fixes no height: it is as tall as what it holds. It goes only into a list at least
-// 360 wide, so its two-line hint never narrows under one ellipsis beside its 160 button.
-//   #CardHead    #CardPic (40), #CardTitle (one line) over #CardMeta (one caption line), and #CardBadges at the end,
-//                where Pages/ZigPill.ui pills are appended
+// place with no page beside it. It fixes no height: it is as tall as what it holds, and no words in it are cut short.
+//   #CardHead    #CardPic (40), #CardTitle over #CardMeta (the caption), and #CardBadges at the end, where
+//                Pages/ZigPill.ui pills are appended. 40 high with a line of each (#HeadStrut, with #TitleStrut's 22 for
+//                the title's own line); a longer title or caption wraps and grows the card, the picture and the pills
+//                keeping to the top
 //   #CardLead    the reading paragraph, wrapping, hidden without one
 //   #CardBlocks  the blocks, each a Pages/ZigDetailBlock.ui (a section header over its lines), as a reading page's
-//   #CardFoot    #CardHint (why the button cannot act, two caption lines) and #CardAction (the main button, hidden
-//                until a card has one); the foot hides when a card has neither
+//   #CardFoot    #CardHint (why the button cannot act) and #CardAction (the main button, hidden until a card has one),
+//                40 high at least (#FootStrut); the foot hides when a card has neither
 
 Group #ZigDetailCard {
   LayoutMode: Top;
@@ -27,27 +28,38 @@ Group #ZigDetailCard {
 
     Group #CardHead {
       LayoutMode: Left;
-      Anchor: (Height: $ZK.@ZigPicTile, Bottom: $ZK.@ZigSpace2);
+      Anchor: (Bottom: $ZK.@ZigSpace2);
+
+      Group #HeadStrut {
+        Anchor: (Width: 0, Height: $ZK.@ZigPicTile);
+      }
 
       $ZW.@ZigPicture #CardPic {
         @Size = $ZK.@ZigPicTile;
-        @Anchor = (Right: $ZK.@ZigSpace3);
+        @Anchor = (Top: 0, Right: $ZK.@ZigSpace3);
       }
 
       Group #CardHeadText {
         FlexWeight: 1;
         LayoutMode: Top;
 
-        Label #CardTitle {
-          Anchor: (Height: 22);
-          Text: "";
-          Style: $ZX.@ZigRowTitleStyle;
+        Group #TitleLine {
+          LayoutMode: Left;
+
+          Group #TitleStrut {
+            Anchor: (Width: 0, Height: 22);
+          }
+
+          Label #CardTitle {
+            FlexWeight: 1;
+            Text: "";
+            Style: $ZX.@ZigCardNameStyle;
+          }
         }
 
         Label #CardMeta {
-          Anchor: (Height: 18);
           Text: "";
-          Style: (...$ZX.@ZigCaptionStyle, Wrap: true, WrapMaxLines: 1);
+          Style: (...$ZX.@ZigCaptionStyle, Wrap: true);
         }
       }
 
@@ -69,16 +81,20 @@ Group #ZigDetailCard {
 
     Group #CardFoot {
       LayoutMode: Left;
-      Anchor: (Height: $ZK.@ZigActionHeight, Top: $ZK.@ZigSpace1);
+      Anchor: (Top: $ZK.@ZigSpace1);
+
+      Group #FootStrut {
+        Anchor: (Width: 0, Height: $ZK.@ZigActionHeight);
+      }
 
       Label #CardHint {
         FlexWeight: 1;
         Text: "";
-        Style: (...$ZX.@ZigCaptionStyle, Wrap: true, WrapMaxLines: 2);
+        Style: (...$ZX.@ZigCaptionStyle, Wrap: true);
       }
 
       Button #CardAction {
-        Anchor: (Width: 160, Height: $ZK.@ZigActionHeight, Left: $ZK.@ZigSpace2);
+        Anchor: (Width: 160, Height: $ZK.@ZigActionHeight, Top: 0, Left: $ZK.@ZigSpace2);
         Style: $ZS.@ZigButtonPrimaryStyle;
         TextTooltipStyle: $C.@DefaultTextTooltipStyle;
         Visible: false;

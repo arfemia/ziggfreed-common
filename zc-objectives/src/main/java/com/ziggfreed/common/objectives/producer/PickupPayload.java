@@ -6,6 +6,8 @@ import javax.annotation.Nullable;
 import org.joml.Vector3i;
 
 import com.hypixel.hytale.server.core.event.events.ecs.InteractivelyPickupItemEvent;
+import com.ziggfreed.common.factor.FactorContext;
+import com.ziggfreed.common.loot.trigger.BonusPasses;
 import com.ziggfreed.common.track.source.HarvestPayload;
 
 /**
@@ -49,5 +51,12 @@ public record PickupPayload(@Nonnull InteractivelyPickupItemEvent event, @Nullab
     @Override
     public double fullSeconds() {
         return harvested == null ? 0.0 : harvested.fullSeconds();
+    }
+
+    /** The stack picked up, and the place of the block it was harvested from where there was one. */
+    @Override
+    public void describe(@Nonnull FactorContext.Builder question) {
+        HarvestPayload.super.describe(question);
+        question.item(BonusPasses.harvestOf(event));
     }
 }

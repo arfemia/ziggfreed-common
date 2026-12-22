@@ -1,5 +1,7 @@
 package com.ziggfreed.common.progress.gate;
 
+import java.util.function.UnaryOperator;
+
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
@@ -20,6 +22,8 @@ import com.ziggfreed.common.subject.Subject;
  *       {@code Quests} leaf or a {@code Custom} kind needs one; with neither, those leaves refuse.</li>
  *   <li>{@code context}: a factor context the caller already built for the moment (a loot pass's). Unset,
  *       the evaluator builds one from the subject through its own context seam.</li>
+ *   <li>{@code moment}: what lays a produced moment's own leaves over that context in one go (a step's
+ *       condition asked of the kill that fired it), before the four below.</li>
  *   <li>{@code held}, {@code item}, {@code target}, {@code blockId}: laid over that context leaf by leaf,
  *       each only when set (see {@link FactorContext}).</li>
  *   <li>{@code local}: a vocabulary that answers first for the ids it registers itself (a work session's
@@ -36,6 +40,7 @@ public final class GateQuery {
 
     @Nullable private final Subject subject;
     @Nullable private final FactorContext context;
+    @Nullable private final UnaryOperator<FactorContext> moment;
     @Nullable private final ItemStack held;
     @Nullable private final ItemStack item;
     @Nullable private final Ref<EntityStore> target;
@@ -45,6 +50,7 @@ public final class GateQuery {
     private GateQuery(@Nonnull Builder b) {
         this.subject = b.subject;
         this.context = b.context;
+        this.moment = b.moment;
         this.held = b.held;
         this.item = b.item;
         this.target = b.target;
@@ -106,7 +112,7 @@ public final class GateQuery {
 
     /** True when the query lays any moment leaf over its context. */
     boolean laysLeaves() {
-        return held != null || item != null || target != null || blockId != null;
+        return moment != null || held != null || item != null || target != null || blockId != null;
     }
 
     /** {@code base} with this query's moment leaves laid over it, each only where set. */
@@ -115,7 +121,8 @@ public final class GateQuery {
         if (!laysLeaves()) {
             return base;
         }
-        FactorContext.Builder b = base.toBuilder();
+        FactorContext under = moment == null ? base : moment.apply(base);
+        FactorContext.Builder b = (under == null ? base : under).toBuilder();
         if (held != null) {
             b.held(held);
         }
@@ -136,6 +143,7 @@ public final class GateQuery {
 
         @Nullable private Subject subject;
         @Nullable private FactorContext context;
+        @Nullable private UnaryOperator<FactorContext> moment;
         @Nullable private ItemStack held;
         @Nullable private ItemStack item;
         @Nullable private Ref<EntityStore> target;
@@ -154,6 +162,16 @@ public final class GateQuery {
         @Nonnull
         public Builder context(@Nullable FactorContext context) {
             this.context = context;
+            return this;
+        }
+
+        /**
+         * What lays a produced moment's own leaves over the context the evaluator reads (zc-progression's
+         * {@code MomentContext}). It must not throw; a null answer keeps the context as it was.
+         */
+        @Nonnull
+        public Builder moment(@Nullable UnaryOperator<FactorContext> moment) {
+            this.moment = moment;
             return this;
         }
 

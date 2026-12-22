@@ -8,14 +8,14 @@ import javax.annotation.Nonnull;
  *
  * <p>In every size a long title wraps onto a second line instead of ending in "...", a title longer still ends
  * its second line with "...", and the row grows to fit it: a template fixes no height, only its least one (a strut,
- * {@code #RowStrut}). The standard row's meta line grows the same way, onto a second line. So {@link #height()} is
+ * {@code #RowStrut}). A row's meta line grows the same way, onto as many lines as it needs. So {@link #height()} is
  * what a row takes with a one-line title and meta, the least a list can count on per row, never its exact height;
  * size a list host to scroll, not to a count of rows.
  */
 public enum RowSize {
     /**
      * {@code Pages/ZigLedgerRow.ui}: title and meta, 56 high with a one-line title and meta; a meta running past one
-     * line wraps onto a second and grows the row.
+     * line wraps and grows the row.
      */
     STANDARD("Pages/ZigLedgerRow.ui", ZigTokens.ROW_HEIGHT, true, true),
     /**
@@ -24,7 +24,7 @@ public enum RowSize {
      */
     COMPACT("Pages/ZigLedgerRowCompact.ui", ZigTokens.COMPACT_ROW_HEIGHT, false, false),
     /**
-     * {@code Pages/ZigLedgerRowTall.ui}: title and a meta line that wraps to two, 74 high with a one-line title; for a
+     * {@code Pages/ZigLedgerRowTall.ui}: title and a meta line with room for two, 74 high with a one-line title; for a
      * list whose meta runs long ("On now - 27 days left").
      */
     TALL("Pages/ZigLedgerRowTall.ui", ZigTokens.TALL_ROW_HEIGHT, true, true);
@@ -61,7 +61,7 @@ public enum RowSize {
     }
 
     /**
-     * Whether the template's {@code #Meta} wraps to a second line (the standard and tall rows). The kit's named meta
+     * Whether the template's {@code #Meta} wraps onto more lines (the standard and tall rows). The kit's named meta
      * styles are one line, so a painter recolours such a meta by its colour leaf alone and never swaps its whole
      * style.
      */

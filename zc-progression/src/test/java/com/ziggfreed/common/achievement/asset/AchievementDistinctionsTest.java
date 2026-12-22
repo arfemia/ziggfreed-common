@@ -95,6 +95,24 @@ class AchievementDistinctionsTest {
         assertEquals(15, achievement.points(), "what it was worth still reads");
     }
 
+    /** {@code GrantedBy} reaches the engine only from a retired file the owner has not switched off. */
+    @Test
+    void onlyARetiredFileThatIsSwitchedOnCarriesItsGrantedBy() throws Exception {
+        String grantedBy = "\"GrantedBy\": { \"Quests\": [ \"fixture_old_quest\" ] }";
+
+        AchievementAsset retired = AchievementAssetCodecTest.decodeRoot(
+                "{ \"Listing\": { \"LegacySince\": \"2.0.0\" }, " + grantedBy + " }", "fixture_given");
+        AchievementAsset off = AchievementAssetCodecTest.decodeRoot("{ \"Enabled\": false, "
+                + "\"Listing\": { \"LegacySince\": \"2.0.0\" }, " + grantedBy + " }", "fixture_off");
+        AchievementAsset live = AchievementAssetCodecTest.decodeRoot(
+                "{ " + grantedBy + ", " + ONE_STEP + " }", "fixture_live");
+
+        Achievement given = retired.toDefinition().achievement();
+        assertFalse(given.grantedBy() == null || given.grantedBy().isEmpty(), "with no Criteria needed");
+        assertNull(off.toDefinition().achievement().grantedBy(), "Enabled false gives it to nobody new");
+        assertNull(live.toDefinition().achievement().grantedBy(), "one still in circulation is earned");
+    }
+
     @Test
     void theListingSchemaOffersBothLeavesWithTheirEffectiveDefault() {
         ObjectSchema schema = AchievementAsset.Listing.CODEC.toSchema(new SchemaContext());

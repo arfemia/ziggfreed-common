@@ -142,6 +142,15 @@ public final class ZigFoeFamilyCondition extends Condition implements ActWords.D
         return inverse ? ActWords.not(words) : words;
     }
 
+    /** The groups' own lines ({@link #words}), or null when one of them has none and would read by its id. */
+    @Nullable
+    @Override
+    public Message beingWords() {
+        List<String> ids = groupIds();
+        return !ids.isEmpty() && ids.stream().allMatch(
+                id -> LangCatalog.has(ActWords.PREFIX + "foe." + id.toLowerCase(Locale.ROOT))) ? words() : null;
+    }
+
     /** Is the role {@code role} in the group at {@code groupIndex} (not found: no)? */
     static boolean inSet(int groupIndex, int role) {
         return groupIndex != AssetMapWithIndexes.NOT_FOUND && TagSetPlugin.get(NPCGroup.class).tagInSet(groupIndex, role);

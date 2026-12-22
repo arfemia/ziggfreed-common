@@ -2,29 +2,33 @@ package com.ziggfreed.common.ui.kit;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Function;
+import java.util.stream.Stream;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.hypixel.hytale.protocol.packets.interface_.CustomUIEventBindingType;
+import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.ui.builder.EventData;
 import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
 import com.hypixel.hytale.server.core.ui.builder.UIEventBuilder;
+import com.ziggfreed.common.i18n.Msg;
 
 /**
  * Paints tier cards ({@code Pages/ZigTierCard.ui}, the game's Chapter card): a host laid out Left is cleared and one
  * card appended per {@link TierCard}, each ONE button (R1180), addressed {@code host[i] #Card}. An open card shows its
  * tag, its title under the game's gold text gradient, its copper line, its week, what it pays (the head, the pay slots
  * through {@link TilePainter#paySlots} into its {@code #PayGrid}, the note), its pay mark ({@link PayMarkPainter}) and
- * its go-in plate, carries its pay line as its own tooltip, and is bound to {@code binding}'s answer; it lights gold
- * under the cursor by its style alone ({@code ZigTierCardStyle}). A card shown only to be read
+ * its go-in plate, and is bound to {@code binding}'s answer; it lights gold under the cursor by its style alone ({@code ZigTierCardStyle}). A card shown only to be read
  * ({@link TierCard#toRead()}, no go-in word: a week board's) is the same template with nothing to click: unbound, and
  * swapped to {@code ZigTierCardReadStyle}, the plain tile in every state, so it never lights gold. A locked card draws
  * its title in the dim ink, its week in the muted ink and its pay pictures dimmed, shows the padlock and the lock's
  * lines in place of the mark and the plate, and is switched off ({@code .Disabled}): the style's empty Memories tile,
- * no click, no tooltip, no binding. Nothing inside a card carries a tooltip, so a click anywhere on an open card
- * reaches it.
+ * no click, no binding. Every card, a locked one too, carries its copper line, its week and its pay line whole as its
+ * own tooltip ({@link #tooltip}), since its fixed size may cut them short. Nothing inside a card carries a tooltip, so
+ * a click anywhere on an open card reaches it.
  */
 public final class TierCardPainter {
 
@@ -78,11 +82,12 @@ public final class TierCardPainter {
         cmd.set(c + " #TitleDim.Visible", locked);
         KitPaint.text(cmd, c + (locked ? " #TitleDim" : " #Title"), card.title());
         KitPaint.optional(cmd, c + " #Sub", card.sub());
-        if (card.week() != null) {
-            KitPaint.text(cmd, c + " #Week", card.week());
-        }
+        // The mark, or a lock's lines, takes the room under the pays: such a card's week keeps to three lines.
+        boolean tight = locked || card.mark() != null;
+        String week = c + (tight ? " #Week" : " #WeekLong");
+        KitPaint.optional(cmd, week, card.week());
         if (locked) {
-            cmd.set(c + " #Week.Style.TextColor", ZigTokens.INK_MUTED);
+            cmd.set(week + ".Style.TextColor", ZigTokens.INK_MUTED);
         }
 
         List<PaySlot> pays = shown(card.pays());
@@ -105,6 +110,10 @@ public final class TierCardPainter {
             KitPaint.text(cmd, c + " #GoLabel", card.go());
         }
 
+        Message tooltip = tooltip(card);
+        if (tooltip != null) {
+            KitPaint.tooltip(cmd, c, tooltip);
+        }
         cmd.set(c + " #LockBlock.Visible", locked);
         if (locked) {
             KitPaint.optional(cmd, c + " #LockLine", card.lock().line());
@@ -116,9 +125,16 @@ public final class TierCardPainter {
             // Nothing to click: the same card on the plain tile in every state, no gold under the cursor.
             ZigStyles.apply(cmd, c + ".Style", ZigStyles.Name.TIER_CARD_READ, null);
         }
-        if (card.tooltip() != null) {
-            KitPaint.tooltip(cmd, c, card.tooltip());
-        }
+    }
+
+    /**
+     * A card's tooltip, open or locked, one line under the other: its copper line and its week whole (the card has a
+     * fixed size, so it may cut either short), then the tooltip it was given; null with none of them.
+     */
+    @Nullable
+    static Message tooltip(@Nonnull TierCard card) {
+        List<Message> lines = Stream.of(card.sub(), card.week(), card.tooltip()).filter(Objects::nonNull).toList();
+        return lines.isEmpty() ? null : Msg.lines(lines);
     }
 
     /** The pay slots a card draws: the first {@link #PAYS_SHOWN}. */

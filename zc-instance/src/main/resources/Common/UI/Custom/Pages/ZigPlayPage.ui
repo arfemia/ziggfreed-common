@@ -54,13 +54,13 @@ $F.@ZigDecoratedFrame {
       }
       Label #Status {
         Text: "";
-        Anchor: (Height: 24, Bottom: $ZK.@ZigSpace1);
-        Style: (...$ZX.@ZigHeadingStyle, TextColor: $ZK.@ZigToneActiveText, HorizontalAlignment: Center);
+        Anchor: (Top: 1, Bottom: 5);
+        Style: (...$ZX.@ZigHeadingStyle, TextColor: $ZK.@ZigToneActiveText, HorizontalAlignment: Center, Wrap: true);
       }
       Label #WaitEstimate {
         Text: "";
-        Anchor: (Height: 18, Bottom: $ZK.@ZigSpace3);
-        Style: (...$ZX.@ZigCaptionStyle, HorizontalAlignment: Center);
+        Anchor: (Bottom: $ZK.@ZigSpace3);
+        Style: (...$ZX.@ZigCaptionStyle, HorizontalAlignment: Center, Wrap: true);
       }
 
       Group #RosterList {

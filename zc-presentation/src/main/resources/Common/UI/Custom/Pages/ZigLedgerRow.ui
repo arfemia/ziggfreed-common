@@ -7,7 +7,7 @@ $ZW = "../Common/ZigKit.ui";
 // One row of a kit list (a quest, an achievement, a season, a skill's tier), appended by
 // com.ziggfreed.common.ui.kit.LedgerPainter into a section's #Rows and addressed by index as
 // "#Rows[i] #Select", so a page never spells these ids. It fills its parent's width and grows to fit its title
-// and its meta: 56 high with one line of each, taller when either runs onto a second line.
+// and its meta: 56 high with one line of each, taller when either runs onto another line.
 //
 // Vanilla's World Event list row (Pages/WorldEvent/WorldEventListRow.ui): one Button, #Select, holds the whole
 // row, so a click anywhere on it selects it, and it swaps between ZigRowStyle and ZigRowSelectedStyle by
@@ -19,7 +19,7 @@ $ZW = "../Common/ZigKit.ui";
 //   #Pic      the 32px picture slot, painted through IconRenderer.applyPlainIcon (no tooltip, no rarity square)
 //   #Title    the name, up to two lines, a longer one ending its second line with "..."; #Mark after it shows #Pinned or #Tracked
 //   #MetaLine under the title: #Kind, a 14px glyph saying what kind of row it is (#Star, #Scroll or #Clock, each
-//             in its own ink; MetaGlyph), then #Meta ("3 / 10 ghouls", "Bounty - Day"), up to two lines
+//             in its own ink; MetaGlyph), then #Meta ("3 / 10 ghouls", "Bounty - Day"), as many lines as it needs
 //   #BarTrack a 4px progress bar under the meta, hidden without progress
 //   #Trail    120 wide at the end: #Value (points, a count, how long until a quest comes back) over #StatePill, the
 //             tone's state word (#State, one or two words, never a sentence) centred on a rounded pill tinted to
@@ -144,7 +144,7 @@ Group #ZigLedgerRow {
         Label #Meta {
           FlexWeight: 1;
           Text: "";
-          Style: (...$ZX.@ZigCaptionStyle, VerticalAlignment: Start, Wrap: true, WrapMaxLines: 2);
+          Style: (...$ZX.@ZigCaptionStyle, VerticalAlignment: Start, Wrap: true);
         }
       }
 

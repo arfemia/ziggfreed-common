@@ -3,9 +3,11 @@ package com.ziggfreed.common.objectives.title;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
 
@@ -38,7 +40,9 @@ import com.ziggfreed.common.validation.TextKeyAudit;
  * <ul>
  *   <li>ERROR {@link #ID_UNSAVABLE} (the save format refuses the id, so nobody can ever hold it),
  *       {@link #UNUSABLE_TITLE_REWARD} (a grant refuses it: no title named, or a reserved character);</li>
- *   <li>WARNING {@link #UNKNOWN_TITLE_REWARD} (granted, but no file shows it, so it never shows), and
+ *   <li>WARNING {@link #UNKNOWN_TITLE_REWARD} (granted, but no file shows it, so it never shows),
+ *       {@link #UNEARNABLE_TITLE_LISTED} (only retired achievements give it, and with no {@code Hidden} the
+ *       picker lists it as still to earn for every player who can no longer earn it), and
  *       {@link TextKeyAudit#UNKNOWN_TEXT_KEY} for a {@code Text} key no loaded lang file ships;</li>
  *   <li>INFO {@link #UNNAMED_TITLE} (nothing names it, so it reads as its id spelled out).</li>
  * </ul>
@@ -54,6 +58,7 @@ public final class TitleValidator {
     public static final String UNNAMED_TITLE = "UNNAMED_TITLE";
     public static final String UNKNOWN_TITLE_REWARD = "UNKNOWN_TITLE_REWARD";
     public static final String UNUSABLE_TITLE_REWARD = "UNUSABLE_TITLE_REWARD";
+    public static final String UNEARNABLE_TITLE_LISTED = "UNEARNABLE_TITLE_LISTED";
 
     private TitleValidator() {
     }
@@ -119,6 +124,7 @@ public final class TitleValidator {
                 auditTitle(title, keyShipped, out);
             }
         }
+        auditUnearnable(ordered, achievements, quests, out);
         List<Achievement> byAchievement = new ArrayList<>(achievements);
         byAchievement.removeIf(achievement -> achievement == null);
         byAchievement.sort(Comparator.comparing(Achievement::id));
@@ -135,6 +141,48 @@ public final class TitleValidator {
             auditRewards("the quest '" + quest.id() + "'", quest.id(), quest.rewards(), defined, out);
         }
         return out;
+    }
+
+    /**
+     * A title on offer that only retired achievements give: nobody can earn it again (what a {@code GrantedBy}
+     * gives goes to players who did the deed before), yet it counts among the titles still to earn until its file
+     * says {@code Hidden}. An audit and not a rule of the picker's own count, since a shop, a track's unlock, a
+     * command or another mod's code can give a title too and only its author knows which do.
+     */
+    private static void auditUnearnable(@Nonnull List<TitleAsset> titles,
+            @Nonnull Collection<Achievement> achievements, @Nonnull Collection<Quest> quests,
+            @Nonnull List<Finding> out) {
+        Map<String, String> retired = new HashMap<>();
+        Set<String> earnable = new HashSet<>();
+        for (Achievement achievement : achievements) {
+            if (achievement == null) {
+                continue;
+            }
+            List<String> given = new ArrayList<>(TitleRewardKind.titlesIn(achievement.autoRewards()));
+            given.addAll(TitleRewardKind.titlesIn(achievement.claimRewards()));
+            for (String title : given) {
+                if (achievement.legacySince() == null) {
+                    earnable.add(title);
+                } else {
+                    retired.putIfAbsent(title, achievement.id());
+                }
+            }
+        }
+        for (Quest quest : quests) {
+            if (quest != null) {
+                earnable.addAll(TitleRewardKind.titlesIn(quest.rewards()));
+            }
+        }
+        for (TitleAsset title : titles) {
+            String id = title.getId().toLowerCase(Locale.ROOT);
+            String giver = retired.get(id);
+            if (title.enabled() && !title.hidden() && giver != null && !earnable.contains(id)) {
+                out.add(Finding.warning(DOMAIN, UNEARNABLE_TITLE_LISTED, "the title '" + title.getId()
+                        + "' is given by the retired achievement '" + giver + "' and by no achievement or quest a "
+                        + "player can still finish, so everybody without it reads it as still to earn; write Hidden "
+                        + "true in its file, unless a shop, a track or a command still gives it", title.getId()));
+            }
+        }
     }
 
     private static void auditTitle(@Nonnull TitleAsset title, @Nonnull Predicate<String> keyShipped,

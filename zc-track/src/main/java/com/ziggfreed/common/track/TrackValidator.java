@@ -843,8 +843,9 @@ public final class TrackValidator {
 
     /**
      * The pure core of the picks' audit, over the folded picks (the fold reports its own findings): a prerequisite
-     * naming no pick or option on the same track, a cost priced in a track not switched on or one that earns no
-     * points, and a {@code Stat} grant naming a stat this server does not have. Every finding is a WARNING.
+     * naming no pick or option on the same track, an {@code Improves} naming none on any track, a cost priced in a
+     * track not switched on or one that earns no points, and a {@code Stat} grant naming a stat this server does not
+     * have. Every finding is a WARNING.
      *
      * @param pointsPerLevel a switched-on track's {@code Points.PerLevel}, or -1 when the id names none
      * @param statKnown      whether a native stat id is registered
@@ -872,6 +873,13 @@ public final class TrackValidator {
                 if (!known.getOrDefault(pick.trackId(), Set.of()).contains(TrackKey.normalize(needed))) {
                     out.add(Finding.warning(DOMAIN, UNKNOWN_PICK_PREREQUISITE, where + " needs '" + needed
                             + "' first, which is no pick or option on its track, so it never opens", id));
+                }
+            }
+            for (String base : asset.improves()) {
+                if (known.values().stream().noneMatch(ids -> ids.contains(TrackKey.normalize(base)))) {
+                    out.add(Finding.warning(DOMAIN, UNKNOWN_PICK_PREREQUISITE, where + " says it Improves '" + base
+                            + "', which is no pick or option here, so what it gives with that one is never shown",
+                            id));
                 }
             }
             if (pick.isChoice() && !asset.placements().isEmpty()) {

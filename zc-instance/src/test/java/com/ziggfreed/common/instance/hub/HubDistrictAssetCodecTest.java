@@ -19,6 +19,7 @@ import java.util.regex.Pattern;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import org.bson.BsonDocument;
 import org.junit.jupiter.api.Test;
 
 import com.hypixel.hytale.assetstore.AssetExtraInfo;
@@ -145,7 +146,10 @@ class HubDistrictAssetCodecTest {
         HubDistrictAsset concourse = shipped("Zc_Hub_Concourse");
         assertEquals(HubLots.CONCOURSE, concourse.lotId());
         assertNotNull(concourse.anchor("Porter"), "the porter's placement stands on this spot");
-        assertNotNull(concourse.floor(), "players arrive on its floor");
+        String floor = BsonDocument.parse(resource("/Server/Instances/ZiggfreedCommon_Hub/instance.bson"))
+                .getDocument("WorldGen").getString("Floor").getValue();
+        assertEquals(HubPlan.DEFAULT_FLOOR, floor,
+                "players arrive on the template's floor, the block a template that names none falls back to");
         HubDistrictAsset large = shipped("Zc_Hub_Scaffold_Large");
         HubDistrictAsset small = shipped("Zc_Hub_Scaffold_Small");
         HubLayout.Result layout = HubLayout.assign(HubLots.all(), List.of(claimOf(concourse), claimOf(large),

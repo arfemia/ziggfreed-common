@@ -1,5 +1,6 @@
 package com.ziggfreed.common.i18n;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -55,5 +56,15 @@ class ContentArgsTest {
                 "a word of a mod not running quotes the number it ends in");
         assertEquals(10L, ContentArgs.unanswered("@argstest:LogKeep:10"));
         assertNull(ContentArgs.unanswered("plain text"), "plain text is no word");
+    }
+
+    @Test
+    void aLineToldOnlyWhenEveryWordIsAnsweredIsNoLineWithAGapInIt() {
+        ContentArgs.source("@argsgap:", rest -> rest.equals("three") ? 3L : null);
+        assertArrayEquals(new Object[] {3L, "plain"},
+                ContentArgs.expandAnswered(List.of("@argsgap:three", "plain"), null));
+        assertNull(ContentArgs.expandAnswered(List.of("@argsgap:three", "@argsgap:none"), null));
+        assertNull(ContentArgs.expandAnswered(List.of(ContentArgs.FILE + "Test/None.Radius"), null),
+                "a file nobody loaded");
     }
 }

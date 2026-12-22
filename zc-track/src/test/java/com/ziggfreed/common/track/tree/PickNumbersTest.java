@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.stream.Stream;
 
@@ -21,9 +22,13 @@ import org.junit.jupiter.api.Test;
 import com.hypixel.hytale.assetstore.AssetExtraInfo;
 import com.hypixel.hytale.codec.util.RawJsonReader;
 import com.hypixel.hytale.server.core.Message;
+import com.hypixel.hytale.server.core.modules.entity.condition.Condition;
+import com.ziggfreed.common.effect.EffectChanges;
 import com.ziggfreed.common.i18n.LangCatalog;
 import com.ziggfreed.common.i18n.Msg;
 import com.ziggfreed.common.proc.CounterAsset;
+import com.ziggfreed.common.stats.condition.ZigFoeFamilyCondition;
+import com.ziggfreed.common.stats.condition.ZigHoldingCondition;
 
 /**
  * The reading of a data file into a pick's numbers ({@link PickNumbers#leaves}) and a number into its line
@@ -175,6 +180,23 @@ class PickNumbersTest {
     }
 
     @Test
+    void aRollsConditionsGateItsNumbersAsARequiresDoes() {
+        String chance = "\"Chance\": {\"Factors\": [" + PICK + ", \"Weight\": 0.5}]}";
+        String late = "{" + GATED + ", \"Rolls\": [{" + chance + "}, {\"Conditions\": [" + PICK + ", \"Min\": 3}], "
+                + "\"Late\": {" + chance + "}}]}";
+        assertEquals(Map.of("rolls.chance", 1.0), read(late, 2), "shut below its rank, its bound never a number");
+        assertEquals(Map.of("rolls.chance", 1.5, "rolls.late.chance", 1.5), read(late, 3));
+        assertTrue(read("{" + GATED + ", \"Rolls\": [{\"Conditions\": [" + OTHER + ", \"Max\": 0}], " + chance + "}]}", 1)
+                .isEmpty(), "a roll only some of the pick's holders have is not known to be theirs");
+    }
+
+    @Test
+    void theEnginesOwnConditionsAreNoGateOnTheRank() {
+        String held = "{" + GATED + ", \"Radius\": 4, \"Conditions\": [{\"Id\": \"Test_Near\", \"Factor\": \"x\"}]}";
+        assertEquals(Map.of("radius", 4.0), read(held, 1));
+    }
+
+    @Test
     void aFormulaWithAnyOtherTermNothingCountableOrASwitchedOffFileGivesNoNumber() {
         assertTrue(read("{" + GATED + ", \"Trigger\": \"Kill\", \"Holder\": []}", 1).isEmpty());
         assertTrue(read("{" + GATED + ", \"Chance\": {\"Base\": 5, \"Factors\": [{\"Factor\": \"hytale:stat\", "
@@ -244,6 +266,31 @@ class PickNumbersTest {
                 "the floor itself is a beat");
         assertEquals(label + "wait", id(PickNumbers.label("test_store", new PickNumbers.Leaf("wait", 0.1, "Mana"))),
                 "a stat's amount has no floor");
+    }
+
+    @Test
+    void aOneInLabelReadsAPercentAsAWholeNumberHoweverSmall() {
+        LangCatalog.overrideForTests(Map.of("test.find.one_in", "Find: 1 in {0, number}", "test.find.zero", "None"));
+        assertEquals(Msg.key("test.find.one_in", 800L).getFormattedMessage(), PickNumbers.label("test_store",
+                new PickNumbers.Leaf("chance", 0.125, null, "test.find", true)).getFormattedMessage());
+        assertEquals(Msg.key("test.find.one_in", 1L).getFormattedMessage(), PickNumbers.label("test_store",
+                new PickNumbers.Leaf("chance", 250, null, "test.find", true)).getFormattedMessage(),
+                "never less than 1 in 1");
+        assertEquals("test.find.zero", id(PickNumbers.label("test_store",
+                new PickNumbers.Leaf("chance", 0, null, "test.find", true))), "no chance is no 1 in N");
+    }
+
+    @Test
+    void aPartOfAChanceOtherPicksRaiseTooReadsAsAPercentAndNeverAsOneInN() {
+        String chance = PickNumbers.LABEL + "test_store.chance";
+        LangCatalog.overrideForTests(Map.of(chance + ".one_in", "1 in {0, number}",
+                chance + ".by", "Chance: +{0, number}%"));
+        String shared = "{\"Chance\": {\"Factors\": [" + OTHER + ", \"Weight\": 15}, " + PICK + ", \"Weight\": 15}]}}";
+        assertEquals(Msg.key(chance + ".by", 15L).getFormattedMessage(),
+                PickNumbers.label("test_store", leaves(shared, 1).get(0)).getFormattedMessage());
+        String own = "{\"Chance\": {\"Factors\": [" + PICK + ", \"Weight\": 0.125}]}}";
+        assertEquals(Msg.key(chance + ".one_in", 800L).getFormattedMessage(),
+                PickNumbers.label("test_store", leaves(own, 1).get(0)).getFormattedMessage());
     }
 
     @Test
@@ -376,5 +423,151 @@ class PickNumbersTest {
         assertEquals(2.5, PickNumbers.bound(2.5));
         assertEquals(List.of(true, false), List.of(PickNumbers.namesPick("Swords/Test_Pick", "test_pick"),
                 PickNumbers.namesPick("Swords/Test_Pick_II", "Test_Pick")));
+    }
+
+    // ==================== an upgrade, its part, and what an effect does ====================
+
+    private static List<PickNumbers.Leaf> upgrade(String json, PickNumbers.Felt felt) {
+        return PickNumbers.leaves(BsonDocument.parse(json), "Test_Pick", 1, VOCABULARY, felt, false,
+                Set.of("other_pick"));
+    }
+
+    @Test
+    void aPickItStandsOnReadsAsHeldAtAnyRankButNeverAsUntaken() {
+        String both = gated("\"Factors\": [" + PICK + ", \"Min\": 1}, " + OTHER + ", \"Min\": %d}]", "\"Radius\": 4");
+        assertEquals(1, upgrade(both.formatted(1), FELT).size());
+        assertTrue(upgrade(both.formatted(2), FELT).isEmpty(), "the base's second rank may not be owned");
+        assertTrue(upgrade(gated("\"Factors\": [" + PICK + ", \"Min\": 1}, " + OTHER + ", \"Max\": 0}]",
+                "\"Radius\": 4"), FELT).isEmpty());
+    }
+
+    @Test
+    void aSumOtherPicksRaiseTooReadsThisPicksPartUnlessAClampMayCutIt() {
+        String sum = "{\"Hold\": {\"Base\": 2, \"Factors\": [" + OTHER + ", \"Weight\": 1}, " + PICK
+                + ", \"Weight\": 0.5}]%s}}";
+        assertEquals(Map.of("hold.by", 1.0), read(sum.formatted(""), 2));
+        assertEquals(Map.of("hold.by", 3.0), read("{" + GATED + ", " + sum.formatted("").substring(1), 2),
+                "a base nobody has without the pick is its own");
+        assertTrue(read(sum.formatted(", \"Clamp\": {\"Max\": 3}"), 2).isEmpty());
+    }
+
+    /** {@link #FELT}, every effect but {@code Plain} raising Mana by 5. */
+    private static final PickNumbers.Felt GIVING = new PickNumbers.Felt() {
+
+        @Override
+        public boolean effect(@Nonnull String effectId) {
+            return FELT.effect(effectId);
+        }
+
+        @Override
+        public boolean stack(@Nonnull String counterId) {
+            return FELT.stack(counterId);
+        }
+
+        @Override
+        public boolean own(@Nonnull String effectId) {
+            return FELT.own(effectId);
+        }
+
+        @Nonnull
+        @Override
+        public List<EffectChanges.Change> changes(@Nonnull String effectId) {
+            return List.of(new EffectChanges.Change(EffectChanges.Kind.STAT, "Mana", 5.0));
+        }
+    };
+
+    @Test
+    void whatAnEffectChangesReadsByWhoWearsItAndAHiddenOnesOnlyByItsOwnWords() {
+        String apply = "{" + GATED + ", \"Actions\": [{%s\"ApplyEffect\": {\"Effect\": \"%s\"%s}}]}";
+        assertEquals(List.of("effect.target.stat"), paths(apply.formatted("", "Slow", "")));
+        assertEquals(List.of("effect.you.stat"), paths(apply.formatted("", "Slow", ", \"OnSelf\": true")));
+        assertEquals(List.of("actions.area.radius", "effect.reached.foes.stat"),
+                paths(apply.formatted("\"Area\": {\"Radius\": 6}, ", "Slow", "")));
+        assertTrue(paths(apply.formatted("", "Bare_Mark", "")).isEmpty());
+        assertEquals("test.slam",
+                upgrade(apply.formatted("", "Bare_Mark", ", \"EffectKey\": \"test.slam\""), GIVING).get(0).words());
+        assertEquals(List.of("effect.around.allies.stat"),
+                paths("{" + GATED + ", \"Effect\": \"Bonus\", \"Reach\": {\"Allies\": true}}"));
+    }
+
+    private static List<String> paths(String json) {
+        return upgrade(json, GIVING).stream().map(PickNumbers.Leaf::path).toList();
+    }
+
+    @Test
+    void effectsHeldOnTheSameTermsAreWornTogetherAndOthersApart() {
+        String held = "{\"Requires\": {\"Factors\": [" + PICK + ", \"Min\": %d}%s]}, \"Effect\": \"%s\"}";
+        String more = ", {\"Factor\": \"test:held\", \"Min\": 1}";
+        LangCatalog.overrideForTests(Map.of("ziggfreedcommon.act.while.factor.test_held", "with a test in hand"));
+        assertEquals(List.of(10.0), worn(held.formatted(1, "", "One"), held.formatted(1, "", "Two")));
+        assertEquals(List.of(5.0, 5.0), worn(held.formatted(1, "", "One"), held.formatted(1, more, "Two")));
+    }
+
+    @Test
+    void whomAReachTakesInIsPartOfTheLabelsPath() {
+        String held = "{" + GATED + ", \"Effect\": \"Bonus\", \"Reach\": %s}";
+        assertEquals(List.of("effect.reached.taunted.stat"),
+                paths(held.formatted("{\"Taunted\": true, \"Self\": false}")), "foes are never called allies");
+        assertEquals(List.of("effect.around.allies.owned.stat"),
+                paths(held.formatted("{\"Owned\": true, \"Allies\": true, \"Radius\": 8}")).stream()
+                        .filter(path -> path.startsWith("effect.")).toList(), "every switch it writes, in name order");
+        assertEquals(List.of("effect.reached.behind.stat"), paths("{" + GATED + ", \"Actions\": [{\"Area\": "
+                + "{\"Behind\": true}, \"ApplyEffect\": {\"Effect\": \"Slow\"}}]}"), "a switch of any name");
+        assertEquals(List.of("reach.share.owned.amount"), read("{" + GATED + ", \"Reach\": {\"Owned\": true, "
+                + "\"Share\": {\"Amount\": 0.5}}}", 1).keySet().stream().toList(), "and of what it shares out");
+    }
+
+    @Test
+    void whatHoldingAnEffectAsksIsSaidOrNothingIs() {
+        if (Condition.CODEC.getCodecFor(ZigHoldingCondition.TYPE_NAME) == null) {
+            Condition.CODEC.register(ZigHoldingCondition.TYPE_NAME, ZigHoldingCondition.class,
+                    ZigHoldingCondition.codec());
+        }
+        String act = "ziggfreedcommon.act.";
+        if (Condition.CODEC.getCodecFor(ZigFoeFamilyCondition.TYPE_NAME) == null) {
+            Condition.CODEC.register(ZigFoeFamilyCondition.TYPE_NAME, ZigFoeFamilyCondition.class,
+                    ZigFoeFamilyCondition.codec());
+        }
+        LangCatalog.overrideForTests(Map.of(act + "while.factor.test_held.family_spear", "with a spear in hand",
+                act + "foe.test_pack", "wolves of the pack"));
+        String held = "{\"Effect\": \"Bonus\", %s, " + GATED + "}";
+        assertEquals(act + "while.holding.block",
+                asked(held.formatted("\"Holder\": [{\"Id\": \"ZigHolding\", \"Block\": true}]")));
+        assertTrue(paths(held.formatted("\"Holder\": [{\"Id\": \"ZigHolding\", \"Items\": [\"Test\"]}]")).isEmpty(),
+                "a condition nobody words: no number");
+        assertEquals(act + "while.near.allies.min",
+                asked(held.formatted("\"Reach\": {\"Allies\": true, \"Min\": 2}")));
+        assertTrue(paths(held.formatted("\"Reach\": {\"Allies\": true, \"EnemyPlayers\": 2}")).stream()
+                .noneMatch(path -> path.startsWith("effect.")), "enemies to be near have no words: not what it gives");
+        String such = held.formatted("\"Reach\": {\"Allies\": true, \"Conditions\": "
+                + "[{\"Id\": \"ZigFoeFamily\", \"Groups\": [\"%s\"]}]%s}");
+        assertEquals(act + "while.reached", asked(such.formatted("Test_Pack", "")), "with no Min to say it for them");
+        assertEquals(act + "while.near.such", asked(such.formatted("Test_Pack", ", \"Min\": 2")));
+        assertTrue(paths(such.formatted("Test_Others", "")).stream().noneMatch(path -> path.startsWith("effect.")),
+                "those it reaches must be something nobody words: no number");
+        String moment = "{\"Effect\": \"Bonus\", \"Requires\": {\"Factors\": [" + PICK
+                + ", \"Min\": 1}, {\"Factor\": \"test:held\", \"Param\": \"%s\", \"Min\": 1}]}}";
+        assertEquals(act + "while.factor.test_held.family_spear", asked(moment.formatted("Family:Spear")));
+        assertTrue(paths(moment.formatted("Family:Other")).isEmpty(), "a reading of the moment nobody words");
+    }
+
+    /** The words of what the one effect {@code json} holds asks. */
+    private static String asked(String json) {
+        return id(upgrade(json, GIVING).stream().filter(leaf -> leaf.path().startsWith("effect.")).findFirst()
+                .orElseThrow().scope());
+    }
+
+    @Test
+    void aShareOfHealthItMustBeUnderSaysNothingWhereEveryoneIs() {
+        String label = PickNumbers.LABEL + "effect.you.stat.test_low.below";
+        LangCatalog.overrideForTests(Map.of(label, "Under {0, number}%"));
+        assertEquals(label, id(PickNumbers.label("test_store", new PickNumbers.Leaf("effect.you.stat", 60, "Test_Low"))));
+        assertNull(PickNumbers.label("test_store", new PickNumbers.Leaf("effect.you.stat", 100, "Test_Low")));
+    }
+
+    private static List<Double> worn(String... files) {
+        return PickNumbers.worn(Stream.of(files).flatMap(file -> upgrade(file, GIVING).stream())
+                .map(leaf -> new PickNumbers.Stored("test_store", leaf)).toList()).stream()
+                .map(number -> number.leaf().value()).toList();
     }
 }

@@ -63863,13 +63863,13 @@
       "z": -32
     },
     {
-      "name": "Rock_Quartzite_Brick",
+      "name": "Rock_Crystal_Green_Block",
       "x": -1,
       "y": 0,
       "z": -32
     },
     {
-      "name": "Rock_Quartzite_Brick",
+      "name": "Rock_Crystal_Green_Block",
       "x": 0,
       "y": 0,
       "z": -32
@@ -64247,13 +64247,13 @@
       "z": -31
     },
     {
-      "name": "Rock_Quartzite_Brick",
+      "name": "Rock_Crystal_Green_Block",
       "x": -1,
       "y": 0,
       "z": -31
     },
     {
-      "name": "Rock_Quartzite_Brick",
+      "name": "Rock_Crystal_Green_Block",
       "x": 0,
       "y": 0,
       "z": -31
@@ -64631,13 +64631,13 @@
       "z": -30
     },
     {
-      "name": "Rock_Quartzite_Brick",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": -1,
       "y": 0,
       "z": -30
     },
     {
-      "name": "Rock_Quartzite_Brick",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": 0,
       "y": 0,
       "z": -30
@@ -65015,13 +65015,13 @@
       "z": -29
     },
     {
-      "name": "Rock_Quartzite_Brick",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": -1,
       "y": 0,
       "z": -29
     },
     {
-      "name": "Rock_Quartzite_Brick",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": 0,
       "y": 0,
       "z": -29
@@ -65399,13 +65399,13 @@
       "z": -28
     },
     {
-      "name": "Rock_Quartzite_Brick",
+      "name": "Rock_Crystal_Green_Block",
       "x": -1,
       "y": 0,
       "z": -28
     },
     {
-      "name": "Rock_Quartzite_Brick",
+      "name": "Rock_Crystal_Green_Block",
       "x": 0,
       "y": 0,
       "z": -28
@@ -65783,13 +65783,13 @@
       "z": -27
     },
     {
-      "name": "Rock_Quartzite_Brick",
+      "name": "Rock_Crystal_Green_Block",
       "x": -1,
       "y": 0,
       "z": -27
     },
     {
-      "name": "Rock_Quartzite_Brick",
+      "name": "Rock_Crystal_Green_Block",
       "x": 0,
       "y": 0,
       "z": -27
@@ -66117,43 +66117,43 @@
       "z": -26
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Soil_Grass_Full",
       "x": -11,
       "y": 0,
       "z": -26
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Soil_Grass_Full",
       "x": -10,
       "y": 0,
       "z": -26
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Soil_Grass_Full",
       "x": -9,
       "y": 0,
       "z": -26
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick_Smooth",
       "x": -8,
       "y": 0,
       "z": -26
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick_Smooth",
       "x": -7,
       "y": 0,
       "z": -26
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick_Smooth",
       "x": -6,
       "y": 0,
       "z": -26
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": -5,
       "y": 0,
       "z": -26
@@ -66177,13 +66177,13 @@
       "z": -26
     },
     {
-      "name": "Rock_Quartzite_Brick",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": -1,
       "y": 0,
       "z": -26
     },
     {
-      "name": "Rock_Quartzite_Brick",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": 0,
       "y": 0,
       "z": -26
@@ -66207,43 +66207,43 @@
       "z": -26
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": 4,
       "y": 0,
       "z": -26
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick_Smooth",
       "x": 5,
       "y": 0,
       "z": -26
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick_Smooth",
       "x": 6,
       "y": 0,
       "z": -26
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick_Smooth",
       "x": 7,
       "y": 0,
       "z": -26
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Soil_Grass_Full",
       "x": 8,
       "y": 0,
       "z": -26
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Soil_Grass_Full",
       "x": 9,
       "y": 0,
       "z": -26
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Soil_Grass_Full",
       "x": 10,
       "y": 0,
       "z": -26
@@ -66512,37 +66512,37 @@
       "z": -25
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Soil_Grass_Full",
       "x": -11,
       "y": 0,
       "z": -25
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Soil_Grass_Full",
       "x": -10,
       "y": 0,
       "z": -25
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Soil_Grass_Full",
       "x": -9,
       "y": 0,
       "z": -25
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": -8,
       "y": 0,
       "z": -25
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": -7,
       "y": 0,
       "z": -25
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": -6,
       "y": 0,
       "z": -25
@@ -66572,13 +66572,13 @@
       "z": -25
     },
     {
-      "name": "Rock_Quartzite_Brick",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": -1,
       "y": 0,
       "z": -25
     },
     {
-      "name": "Rock_Quartzite_Brick",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": 0,
       "y": 0,
       "z": -25
@@ -66608,37 +66608,37 @@
       "z": -25
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": 5,
       "y": 0,
       "z": -25
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": 6,
       "y": 0,
       "z": -25
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": 7,
       "y": 0,
       "z": -25
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Soil_Grass_Full",
       "x": 8,
       "y": 0,
       "z": -25
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Soil_Grass_Full",
       "x": 9,
       "y": 0,
       "z": -25
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Soil_Grass_Full",
       "x": 10,
       "y": 0,
       "z": -25
@@ -66896,37 +66896,37 @@
       "z": -24
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Soil_Grass_Full",
       "x": -11,
       "y": 0,
       "z": -24
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Soil_Grass_Full",
       "x": -10,
       "y": 0,
       "z": -24
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Soil_Grass_Full",
       "x": -9,
       "y": 0,
       "z": -24
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick_Smooth",
       "x": -8,
       "y": 0,
       "z": -24
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick_Smooth",
       "x": -7,
       "y": 0,
       "z": -24
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick_Smooth",
       "x": -6,
       "y": 0,
       "z": -24
@@ -66956,13 +66956,13 @@
       "z": -24
     },
     {
-      "name": "Rock_Quartzite_Brick",
+      "name": "Rock_Crystal_Green_Block",
       "x": -1,
       "y": 0,
       "z": -24
     },
     {
-      "name": "Rock_Quartzite_Brick",
+      "name": "Rock_Crystal_Green_Block",
       "x": 0,
       "y": 0,
       "z": -24
@@ -66992,37 +66992,37 @@
       "z": -24
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick_Smooth",
       "x": 5,
       "y": 0,
       "z": -24
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick_Smooth",
       "x": 6,
       "y": 0,
       "z": -24
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick_Smooth",
       "x": 7,
       "y": 0,
       "z": -24
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Soil_Grass_Full",
       "x": 8,
       "y": 0,
       "z": -24
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Soil_Grass_Full",
       "x": 9,
       "y": 0,
       "z": -24
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Soil_Grass_Full",
       "x": 10,
       "y": 0,
       "z": -24
@@ -67268,13 +67268,13 @@
       "z": -23
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": -13,
       "y": 0,
       "z": -23
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": -12,
       "y": 0,
       "z": -23
@@ -67340,13 +67340,13 @@
       "z": -23
     },
     {
-      "name": "Rock_Quartzite_Brick",
+      "name": "Rock_Crystal_Green_Block",
       "x": -1,
       "y": 0,
       "z": -23
     },
     {
-      "name": "Rock_Quartzite_Brick",
+      "name": "Rock_Crystal_Green_Block",
       "x": 0,
       "y": 0,
       "z": -23
@@ -67412,13 +67412,13 @@
       "z": -23
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": 11,
       "y": 0,
       "z": -23
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": 12,
       "y": 0,
       "z": -23
@@ -67640,13 +67640,13 @@
       "z": -22
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": -15,
       "y": 0,
       "z": -22
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": -14,
       "y": 0,
       "z": -22
@@ -67678,18 +67678,6 @@
     {
       "name": "Rock_Marble_Brick_Smooth",
       "x": -9,
-      "y": 0,
-      "z": -22
-    },
-    {
-      "name": "Rock_Marble_Brick_Smooth",
-      "x": -8,
-      "y": 0,
-      "z": -22
-    },
-    {
-      "name": "Rock_Marble_Brick_Smooth",
-      "x": -7,
       "y": 0,
       "z": -22
     },
@@ -67705,7 +67693,18 @@
         }
       },
       "name": "Prefab_Spawner_Block",
-      "rotation": 1,
+      "x": -8,
+      "y": 0,
+      "z": -22
+    },
+    {
+      "name": "Rock_Marble_Brick_Smooth",
+      "x": -7,
+      "y": 0,
+      "z": -22
+    },
+    {
+      "name": "Rock_Marble_Brick_Smooth",
       "x": -6,
       "y": 0,
       "z": -22
@@ -67735,13 +67734,13 @@
       "z": -22
     },
     {
-      "name": "Rock_Quartzite_Brick",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": -1,
       "y": 0,
       "z": -22
     },
     {
-      "name": "Rock_Quartzite_Brick",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": 0,
       "y": 0,
       "z": -22
@@ -67765,18 +67764,7 @@
       "z": -22
     },
     {
-      "components": {
-        "Components": {
-          "PrefabSpawner": {
-            "FitHeightmap": false,
-            "InheritHeightCondition": true,
-            "InheritSeed": true,
-            "PrefabPath": "Npc.Kweebec.Oak.Lampposts.Kweebec_Oak_Lampposts_009"
-          }
-        }
-      },
-      "name": "Prefab_Spawner_Block",
-      "rotation": 2,
+      "name": "Rock_Marble_Brick_Smooth",
       "x": 4,
       "y": 0,
       "z": -22
@@ -67788,7 +67776,18 @@
       "z": -22
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "components": {
+        "Components": {
+          "PrefabSpawner": {
+            "FitHeightmap": false,
+            "InheritHeightCondition": true,
+            "InheritSeed": true,
+            "PrefabPath": "Npc.Kweebec.Oak.Lampposts.Kweebec_Oak_Lampposts_001"
+          }
+        }
+      },
+      "name": "Prefab_Spawner_Block",
+      "rotation": 3,
       "x": 6,
       "y": 0,
       "z": -22
@@ -67830,13 +67829,13 @@
       "z": -22
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": 13,
       "y": 0,
       "z": -22
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": 14,
       "y": 0,
       "z": -22
@@ -68050,13 +68049,13 @@
       "z": -21
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": -16,
       "y": 0,
       "z": -21
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": -15,
       "y": 0,
       "z": -21
@@ -68116,7 +68115,7 @@
       "z": -21
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": -5,
       "y": 0,
       "z": -21
@@ -68140,13 +68139,13 @@
       "z": -21
     },
     {
-      "name": "Rock_Quartzite_Brick",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": -1,
       "y": 0,
       "z": -21
     },
     {
-      "name": "Rock_Quartzite_Brick",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": 0,
       "y": 0,
       "z": -21
@@ -68170,7 +68169,7 @@
       "z": -21
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": 4,
       "y": 0,
       "z": -21
@@ -68230,13 +68229,13 @@
       "z": -21
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": 14,
       "y": 0,
       "z": -21
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": 15,
       "y": 0,
       "z": -21
@@ -68428,7 +68427,7 @@
       "z": -20
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": -17,
       "y": 0,
       "z": -20
@@ -68482,25 +68481,25 @@
       "z": -20
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": -8,
       "y": 0,
       "z": -20
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": -7,
       "y": 0,
       "z": -20
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Decorative",
       "x": -6,
       "y": 0,
       "z": -20
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Decorative",
       "x": -5,
       "y": 0,
       "z": -20
@@ -68524,13 +68523,13 @@
       "z": -20
     },
     {
-      "name": "Rock_Quartzite_Brick",
+      "name": "Rock_Crystal_Green_Block",
       "x": -1,
       "y": 0,
       "z": -20
     },
     {
-      "name": "Rock_Quartzite_Brick",
+      "name": "Rock_Crystal_Green_Block",
       "x": 0,
       "y": 0,
       "z": -20
@@ -68554,25 +68553,25 @@
       "z": -20
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Decorative",
       "x": 4,
       "y": 0,
       "z": -20
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Decorative",
       "x": 5,
       "y": 0,
       "z": -20
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": 6,
       "y": 0,
       "z": -20
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": 7,
       "y": 0,
       "z": -20
@@ -68626,7 +68625,7 @@
       "z": -20
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": 16,
       "y": 0,
       "z": -20
@@ -68806,7 +68805,7 @@
       "z": -19
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": -18,
       "y": 0,
       "z": -19
@@ -68854,37 +68853,37 @@
       "z": -19
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": -10,
       "y": 0,
       "z": -19
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Decorative",
       "x": -9,
       "y": 0,
       "z": -19
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Decorative",
       "x": -8,
       "y": 0,
       "z": -19
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Decorative",
       "x": -7,
       "y": 0,
       "z": -19
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": -6,
       "y": 0,
       "z": -19
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": -5,
       "y": 0,
       "z": -19
@@ -68908,13 +68907,13 @@
       "z": -19
     },
     {
-      "name": "Rock_Quartzite_Brick",
+      "name": "Rock_Crystal_Green_Block",
       "x": -1,
       "y": 0,
       "z": -19
     },
     {
-      "name": "Rock_Quartzite_Brick",
+      "name": "Rock_Crystal_Green_Block",
       "x": 0,
       "y": 0,
       "z": -19
@@ -68938,37 +68937,37 @@
       "z": -19
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": 4,
       "y": 0,
       "z": -19
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": 5,
       "y": 0,
       "z": -19
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Decorative",
       "x": 6,
       "y": 0,
       "z": -19
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Decorative",
       "x": 7,
       "y": 0,
       "z": -19
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Decorative",
       "x": 8,
       "y": 0,
       "z": -19
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": 9,
       "y": 0,
       "z": -19
@@ -69016,7 +69015,7 @@
       "z": -19
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": 17,
       "y": 0,
       "z": -19
@@ -69184,7 +69183,7 @@
       "z": -18
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": -19,
       "y": 0,
       "z": -18
@@ -69226,43 +69225,43 @@
       "z": -18
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": -12,
       "y": 0,
       "z": -18
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Soil_Grass_Full",
       "x": -11,
       "y": 0,
       "z": -18
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Soil_Grass_Full",
       "x": -10,
       "y": 0,
       "z": -18
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Soil_Grass_Full",
       "x": -9,
       "y": 0,
       "z": -18
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": -8,
       "y": 0,
       "z": -18
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick_Smooth",
       "x": -7,
       "y": 0,
       "z": -18
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick_Smooth",
       "x": -6,
       "y": 0,
       "z": -18
@@ -69292,13 +69291,13 @@
       "z": -18
     },
     {
-      "name": "Rock_Quartzite_Brick",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": -1,
       "y": 0,
       "z": -18
     },
     {
-      "name": "Rock_Quartzite_Brick",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": 0,
       "y": 0,
       "z": -18
@@ -69328,43 +69327,43 @@
       "z": -18
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick_Smooth",
       "x": 5,
       "y": 0,
       "z": -18
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick_Smooth",
       "x": 6,
       "y": 0,
       "z": -18
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": 7,
       "y": 0,
       "z": -18
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Soil_Grass_Full",
       "x": 8,
       "y": 0,
       "z": -18
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Soil_Grass_Full",
       "x": 9,
       "y": 0,
       "z": -18
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Soil_Grass_Full",
       "x": 10,
       "y": 0,
       "z": -18
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": 11,
       "y": 0,
       "z": -18
@@ -69406,7 +69405,7 @@
       "z": -18
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": 18,
       "y": 0,
       "z": -18
@@ -69562,7 +69561,7 @@
       "z": -17
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": -20,
       "y": 0,
       "z": -17
@@ -69604,49 +69603,49 @@
       "z": -17
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": -13,
       "y": 0,
       "z": -17
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Decorative",
       "x": -12,
       "y": 0,
       "z": -17
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Soil_Grass_Full",
       "x": -11,
       "y": 0,
       "z": -17
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Soil_Grass_Full",
       "x": -10,
       "y": 0,
       "z": -17
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Soil_Grass_Full",
       "x": -9,
       "y": 0,
       "z": -17
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick_Smooth",
       "x": -8,
       "y": 0,
       "z": -17
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick_Smooth",
       "x": -7,
       "y": 0,
       "z": -17
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick_Smooth",
       "x": -6,
       "y": 0,
       "z": -17
@@ -69676,13 +69675,13 @@
       "z": -17
     },
     {
-      "name": "Rock_Quartzite_Brick",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": -1,
       "y": 0,
       "z": -17
     },
     {
-      "name": "Rock_Quartzite_Brick",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": 0,
       "y": 0,
       "z": -17
@@ -69712,43 +69711,43 @@
       "z": -17
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick_Smooth",
       "x": 5,
       "y": 0,
       "z": -17
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick_Smooth",
       "x": 6,
       "y": 0,
       "z": -17
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick_Smooth",
       "x": 7,
       "y": 0,
       "z": -17
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Soil_Grass_Full",
       "x": 8,
       "y": 0,
       "z": -17
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Soil_Grass_Full",
       "x": 9,
       "y": 0,
       "z": -17
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Soil_Grass_Full",
       "x": 10,
       "y": 0,
       "z": -17
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Decorative",
       "x": 11,
       "y": 0,
       "z": -17
@@ -69796,7 +69795,7 @@
       "z": -17
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": 19,
       "y": 0,
       "z": -17
@@ -69940,7 +69939,7 @@
       "z": -16
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": -21,
       "y": 0,
       "z": -16
@@ -69988,49 +69987,49 @@
       "z": -16
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Decorative",
       "x": -13,
       "y": 0,
       "z": -16
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": -12,
       "y": 0,
       "z": -16
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Soil_Grass_Full",
       "x": -11,
       "y": 0,
       "z": -16
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Soil_Grass_Full",
       "x": -10,
       "y": 0,
       "z": -16
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Soil_Grass_Full",
       "x": -9,
       "y": 0,
       "z": -16
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick_Smooth",
       "x": -8,
       "y": 0,
       "z": -16
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick_Smooth",
       "x": -7,
       "y": 0,
       "z": -16
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick_Smooth",
       "x": -6,
       "y": 0,
       "z": -16
@@ -70060,13 +70059,13 @@
       "z": -16
     },
     {
-      "name": "Rock_Quartzite_Brick",
+      "name": "Rock_Crystal_Green_Block",
       "x": -1,
       "y": 0,
       "z": -16
     },
     {
-      "name": "Rock_Quartzite_Brick",
+      "name": "Rock_Crystal_Green_Block",
       "x": 0,
       "y": 0,
       "z": -16
@@ -70096,43 +70095,43 @@
       "z": -16
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick_Smooth",
       "x": 5,
       "y": 0,
       "z": -16
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick_Smooth",
       "x": 6,
       "y": 0,
       "z": -16
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick_Smooth",
       "x": 7,
       "y": 0,
       "z": -16
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Soil_Grass_Full",
       "x": 8,
       "y": 0,
       "z": -16
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Soil_Grass_Full",
       "x": 9,
       "y": 0,
       "z": -16
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Soil_Grass_Full",
       "x": 10,
       "y": 0,
       "z": -16
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": 11,
       "y": 0,
       "z": -16
@@ -70186,7 +70185,7 @@
       "z": -16
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": 20,
       "y": 0,
       "z": -16
@@ -70318,13 +70317,13 @@
       "z": -15
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": -22,
       "y": 0,
       "z": -15
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": -21,
       "y": 0,
       "z": -15
@@ -70372,7 +70371,7 @@
       "z": -15
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": -13,
       "y": 0,
       "z": -15
@@ -70444,13 +70443,13 @@
       "z": -15
     },
     {
-      "name": "Rock_Quartzite_Brick",
+      "name": "Rock_Crystal_Green_Block",
       "x": -1,
       "y": 0,
       "z": -15
     },
     {
-      "name": "Rock_Quartzite_Brick",
+      "name": "Rock_Crystal_Green_Block",
       "x": 0,
       "y": 0,
       "z": -15
@@ -70570,13 +70569,13 @@
       "z": -15
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": 20,
       "y": 0,
       "z": -15
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": 21,
       "y": 0,
       "z": -15
@@ -70702,7 +70701,7 @@
       "z": -14
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": -22,
       "y": 0,
       "z": -14
@@ -70828,13 +70827,13 @@
       "z": -14
     },
     {
-      "name": "Rock_Quartzite_Brick",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": -1,
       "y": 0,
       "z": -14
     },
     {
-      "name": "Rock_Quartzite_Brick",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": 0,
       "y": 0,
       "z": -14
@@ -70960,7 +70959,7 @@
       "z": -14
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": 21,
       "y": 0,
       "z": -14
@@ -71080,7 +71079,7 @@
       "z": -13
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": -23,
       "y": 0,
       "z": -13
@@ -71116,19 +71115,19 @@
       "z": -13
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": -17,
       "y": 0,
       "z": -13
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Decorative",
       "x": -16,
       "y": 0,
       "z": -13
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": -15,
       "y": 0,
       "z": -13
@@ -71212,13 +71211,13 @@
       "z": -13
     },
     {
-      "name": "Rock_Quartzite_Brick",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": -1,
       "y": 0,
       "z": -13
     },
     {
-      "name": "Rock_Quartzite_Brick",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": 0,
       "y": 0,
       "z": -13
@@ -71302,19 +71301,19 @@
       "z": -13
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": 14,
       "y": 0,
       "z": -13
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Decorative",
       "x": 15,
       "y": 0,
       "z": -13
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": 16,
       "y": 0,
       "z": -13
@@ -71350,7 +71349,7 @@
       "z": -13
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": 22,
       "y": 0,
       "z": -13
@@ -71464,7 +71463,7 @@
       "z": -12
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": -23,
       "y": 0,
       "z": -12
@@ -71494,19 +71493,19 @@
       "z": -12
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": -18,
       "y": 0,
       "z": -12
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Decorative",
       "x": -17,
       "y": 0,
       "z": -12
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": -16,
       "y": 0,
       "z": -12
@@ -71596,13 +71595,13 @@
       "z": -12
     },
     {
-      "name": "Rock_Quartzite_Brick",
+      "name": "Rock_Crystal_Green_Block",
       "x": -1,
       "y": 0,
       "z": -12
     },
     {
-      "name": "Rock_Quartzite_Brick",
+      "name": "Rock_Crystal_Green_Block",
       "x": 0,
       "y": 0,
       "z": -12
@@ -71692,19 +71691,19 @@
       "z": -12
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": 15,
       "y": 0,
       "z": -12
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Decorative",
       "x": 16,
       "y": 0,
       "z": -12
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": 17,
       "y": 0,
       "z": -12
@@ -71734,7 +71733,7 @@
       "z": -12
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": 22,
       "y": 0,
       "z": -12
@@ -71842,7 +71841,7 @@
       "z": -11
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": -24,
       "y": 0,
       "z": -11
@@ -71878,13 +71877,13 @@
       "z": -11
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Decorative",
       "x": -18,
       "y": 0,
       "z": -11
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Decorative",
       "x": -17,
       "y": 0,
       "z": -11
@@ -71980,13 +71979,13 @@
       "z": -11
     },
     {
-      "name": "Rock_Quartzite_Brick",
+      "name": "Rock_Crystal_Green_Block",
       "x": -1,
       "y": 0,
       "z": -11
     },
     {
-      "name": "Rock_Quartzite_Brick",
+      "name": "Rock_Crystal_Green_Block",
       "x": 0,
       "y": 0,
       "z": -11
@@ -72082,13 +72081,13 @@
       "z": -11
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Decorative",
       "x": 16,
       "y": 0,
       "z": -11
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Decorative",
       "x": 17,
       "y": 0,
       "z": -11
@@ -72124,7 +72123,7 @@
       "z": -11
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": 23,
       "y": 0,
       "z": -11
@@ -72226,7 +72225,7 @@
       "z": -10
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": -24,
       "y": 0,
       "z": -10
@@ -72256,19 +72255,19 @@
       "z": -10
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": -19,
       "y": 0,
       "z": -10
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Decorative",
       "x": -18,
       "y": 0,
       "z": -10
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": -17,
       "y": 0,
       "z": -10
@@ -72364,13 +72363,13 @@
       "z": -10
     },
     {
-      "name": "Rock_Quartzite_Brick",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": -1,
       "y": 0,
       "z": -10
     },
     {
-      "name": "Rock_Quartzite_Brick",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": 0,
       "y": 0,
       "z": -10
@@ -72466,19 +72465,19 @@
       "z": -10
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": 16,
       "y": 0,
       "z": -10
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Decorative",
       "x": 17,
       "y": 0,
       "z": -10
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": 18,
       "y": 0,
       "z": -10
@@ -72508,7 +72507,7 @@
       "z": -10
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": 23,
       "y": 0,
       "z": -10
@@ -72604,7 +72603,7 @@
       "z": -9
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": -25,
       "y": 0,
       "z": -9
@@ -72640,13 +72639,13 @@
       "z": -9
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Decorative",
       "x": -19,
       "y": 0,
       "z": -9
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": -18,
       "y": 0,
       "z": -9
@@ -72748,13 +72747,13 @@
       "z": -9
     },
     {
-      "name": "Rock_Quartzite_Brick",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": -1,
       "y": 0,
       "z": -9
     },
     {
-      "name": "Rock_Quartzite_Brick",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": 0,
       "y": 0,
       "z": -9
@@ -72856,13 +72855,13 @@
       "z": -9
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": 17,
       "y": 0,
       "z": -9
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Decorative",
       "x": 18,
       "y": 0,
       "z": -9
@@ -72898,7 +72897,7 @@
       "z": -9
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": 24,
       "y": 0,
       "z": -9
@@ -73018,13 +73017,13 @@
       "z": -8
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": -20,
       "y": 0,
       "z": -8
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Decorative",
       "x": -19,
       "y": 0,
       "z": -8
@@ -73132,13 +73131,13 @@
       "z": -8
     },
     {
-      "name": "Rock_Quartzite_Brick",
+      "name": "Rock_Crystal_Green_Block",
       "x": -1,
       "y": 0,
       "z": -8
     },
     {
-      "name": "Rock_Quartzite_Brick",
+      "name": "Rock_Crystal_Green_Block",
       "x": 0,
       "y": 0,
       "z": -8
@@ -73246,13 +73245,13 @@
       "z": -8
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Decorative",
       "x": 18,
       "y": 0,
       "z": -8
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": 19,
       "y": 0,
       "z": -8
@@ -73402,13 +73401,13 @@
       "z": -7
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": -20,
       "y": 0,
       "z": -7
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Decorative",
       "x": -19,
       "y": 0,
       "z": -7
@@ -73630,13 +73629,13 @@
       "z": -7
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Decorative",
       "x": 18,
       "y": 0,
       "z": -7
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": 19,
       "y": 0,
       "z": -7
@@ -73797,13 +73796,13 @@
       "z": -6
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Decorative",
       "x": -20,
       "y": 0,
       "z": -6
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": -19,
       "y": 0,
       "z": -6
@@ -74025,13 +74024,13 @@
       "z": -6
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": 18,
       "y": 0,
       "z": -6
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Decorative",
       "x": 19,
       "y": 0,
       "z": -6
@@ -74155,7 +74154,7 @@
       "z": -5
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": -26,
       "y": 0,
       "z": -5
@@ -74185,19 +74184,19 @@
       "z": -5
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": -21,
       "y": 0,
       "z": -5
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Decorative",
       "x": -20,
       "y": 0,
       "z": -5
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": -19,
       "y": 0,
       "z": -5
@@ -74419,19 +74418,19 @@
       "z": -5
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": 18,
       "y": 0,
       "z": -5
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Decorative",
       "x": 19,
       "y": 0,
       "z": -5
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": 20,
       "y": 0,
       "z": -5
@@ -74461,7 +74460,7 @@
       "z": -5
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": 25,
       "y": 0,
       "z": -5
@@ -77611,7 +77610,7 @@
       "z": 4
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": -26,
       "y": 0,
       "z": 4
@@ -77652,19 +77651,19 @@
       "z": 4
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": -21,
       "y": 0,
       "z": 4
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Decorative",
       "x": -20,
       "y": 0,
       "z": 4
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": -19,
       "y": 0,
       "z": 4
@@ -77886,13 +77885,13 @@
       "z": 4
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": 18,
       "y": 0,
       "z": 4
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Decorative",
       "x": 19,
       "y": 0,
       "z": 4
@@ -77939,7 +77938,7 @@
       "z": 4
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": 25,
       "y": 0,
       "z": 4
@@ -78053,13 +78052,13 @@
       "z": 5
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Decorative",
       "x": -20,
       "y": 0,
       "z": 5
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": -19,
       "y": 0,
       "z": 5
@@ -78281,13 +78280,13 @@
       "z": 5
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": 18,
       "y": 0,
       "z": 5
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Decorative",
       "x": 19,
       "y": 0,
       "z": 5
@@ -78437,13 +78436,13 @@
       "z": 6
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": -20,
       "y": 0,
       "z": 6
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Decorative",
       "x": -19,
       "y": 0,
       "z": 6
@@ -78665,13 +78664,13 @@
       "z": 6
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Decorative",
       "x": 18,
       "y": 0,
       "z": 6
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": 19,
       "y": 0,
       "z": 6
@@ -78821,13 +78820,13 @@
       "z": 7
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": -20,
       "y": 0,
       "z": 7
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Decorative",
       "x": -19,
       "y": 0,
       "z": 7
@@ -79049,13 +79048,13 @@
       "z": 7
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Decorative",
       "x": 18,
       "y": 0,
       "z": 7
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": 19,
       "y": 0,
       "z": 7
@@ -79175,7 +79174,7 @@
       "z": 8
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": -25,
       "y": 0,
       "z": 8
@@ -79211,13 +79210,13 @@
       "z": 8
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Decorative",
       "x": -19,
       "y": 0,
       "z": 8
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": -18,
       "y": 0,
       "z": 8
@@ -79427,13 +79426,13 @@
       "z": 8
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": 17,
       "y": 0,
       "z": 8
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Decorative",
       "x": 18,
       "y": 0,
       "z": 8
@@ -79469,7 +79468,7 @@
       "z": 8
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": 24,
       "y": 0,
       "z": 8
@@ -79565,7 +79564,7 @@
       "z": 9
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": -24,
       "y": 0,
       "z": 9
@@ -79595,19 +79594,19 @@
       "z": 9
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": -19,
       "y": 0,
       "z": 9
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Decorative",
       "x": -18,
       "y": 0,
       "z": 9
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": -17,
       "y": 0,
       "z": 9
@@ -79805,19 +79804,19 @@
       "z": 9
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": 16,
       "y": 0,
       "z": 9
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Decorative",
       "x": 17,
       "y": 0,
       "z": 9
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": 18,
       "y": 0,
       "z": 9
@@ -79847,7 +79846,7 @@
       "z": 9
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": 23,
       "y": 0,
       "z": 9
@@ -79949,7 +79948,7 @@
       "z": 10
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": -24,
       "y": 0,
       "z": 10
@@ -79985,13 +79984,13 @@
       "z": 10
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Decorative",
       "x": -18,
       "y": 0,
       "z": 10
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Decorative",
       "x": -17,
       "y": 0,
       "z": 10
@@ -80189,13 +80188,13 @@
       "z": 10
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Decorative",
       "x": 16,
       "y": 0,
       "z": 10
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Decorative",
       "x": 17,
       "y": 0,
       "z": 10
@@ -80231,7 +80230,7 @@
       "z": 10
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": 23,
       "y": 0,
       "z": 10
@@ -80339,7 +80338,7 @@
       "z": 11
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": -23,
       "y": 0,
       "z": 11
@@ -80369,19 +80368,19 @@
       "z": 11
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": -18,
       "y": 0,
       "z": 11
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Decorative",
       "x": -17,
       "y": 0,
       "z": 11
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": -16,
       "y": 0,
       "z": 11
@@ -80567,19 +80566,19 @@
       "z": 11
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": 15,
       "y": 0,
       "z": 11
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Decorative",
       "x": 16,
       "y": 0,
       "z": 11
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": 17,
       "y": 0,
       "z": 11
@@ -80609,7 +80608,7 @@
       "z": 11
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": 22,
       "y": 0,
       "z": 11
@@ -80723,7 +80722,7 @@
       "z": 12
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": -23,
       "y": 0,
       "z": 12
@@ -80759,19 +80758,19 @@
       "z": 12
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": -17,
       "y": 0,
       "z": 12
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Decorative",
       "x": -16,
       "y": 0,
       "z": 12
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": -15,
       "y": 0,
       "z": 12
@@ -80945,19 +80944,19 @@
       "z": 12
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": 14,
       "y": 0,
       "z": 12
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Decorative",
       "x": 15,
       "y": 0,
       "z": 12
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": 16,
       "y": 0,
       "z": 12
@@ -80993,7 +80992,7 @@
       "z": 12
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": 22,
       "y": 0,
       "z": 12
@@ -81113,7 +81112,7 @@
       "z": 13
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": -22,
       "y": 0,
       "z": 13
@@ -81149,19 +81148,19 @@
       "z": 13
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": -16,
       "y": 0,
       "z": 13
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Decorative",
       "x": -15,
       "y": 0,
       "z": 13
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": -14,
       "y": 0,
       "z": 13
@@ -81323,19 +81322,19 @@
       "z": 13
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": 13,
       "y": 0,
       "z": 13
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Decorative",
       "x": 14,
       "y": 0,
       "z": 13
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": 15,
       "y": 0,
       "z": 13
@@ -81371,7 +81370,7 @@
       "z": 13
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": 21,
       "y": 0,
       "z": 13
@@ -81497,13 +81496,13 @@
       "z": 14
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": -22,
       "y": 0,
       "z": 14
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": -21,
       "y": 0,
       "z": 14
@@ -81539,19 +81538,19 @@
       "z": 14
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": -15,
       "y": 0,
       "z": 14
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Decorative",
       "x": -14,
       "y": 0,
       "z": 14
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": -13,
       "y": 0,
       "z": 14
@@ -81701,19 +81700,19 @@
       "z": 14
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": 12,
       "y": 0,
       "z": 14
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Decorative",
       "x": 13,
       "y": 0,
       "z": 14
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": 14,
       "y": 0,
       "z": 14
@@ -81749,13 +81748,13 @@
       "z": 14
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": 20,
       "y": 0,
       "z": 14
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": 21,
       "y": 0,
       "z": 14
@@ -81887,7 +81886,7 @@
       "z": 15
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": -21,
       "y": 0,
       "z": 15
@@ -81929,19 +81928,19 @@
       "z": 15
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": -14,
       "y": 0,
       "z": 15
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Decorative",
       "x": -13,
       "y": 0,
       "z": 15
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": -12,
       "y": 0,
       "z": 15
@@ -82079,19 +82078,19 @@
       "z": 15
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": 11,
       "y": 0,
       "z": 15
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Decorative",
       "x": 12,
       "y": 0,
       "z": 15
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": 13,
       "y": 0,
       "z": 15
@@ -82133,7 +82132,7 @@
       "z": 15
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": 20,
       "y": 0,
       "z": 15
@@ -82277,7 +82276,7 @@
       "z": 16
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": -20,
       "y": 0,
       "z": 16
@@ -82319,25 +82318,25 @@
       "z": 16
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": -13,
       "y": 0,
       "z": 16
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Decorative",
       "x": -12,
       "y": 0,
       "z": 16
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Decorative",
       "x": -11,
       "y": 0,
       "z": 16
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": -10,
       "y": 0,
       "z": 16
@@ -82451,25 +82450,25 @@
       "z": 16
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": 9,
       "y": 0,
       "z": 16
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Decorative",
       "x": 10,
       "y": 0,
       "z": 16
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Decorative",
       "x": 11,
       "y": 0,
       "z": 16
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": 12,
       "y": 0,
       "z": 16
@@ -82511,7 +82510,7 @@
       "z": 16
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": 19,
       "y": 0,
       "z": 16
@@ -82667,7 +82666,7 @@
       "z": 17
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": -19,
       "y": 0,
       "z": 17
@@ -82709,25 +82708,25 @@
       "z": 17
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": -12,
       "y": 0,
       "z": 17
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Decorative",
       "x": -11,
       "y": 0,
       "z": 17
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Decorative",
       "x": -10,
       "y": 0,
       "z": 17
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": -9,
       "y": 0,
       "z": 17
@@ -82829,7 +82828,7 @@
       "z": 17
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": 8,
       "y": 0,
       "z": 17
@@ -82889,7 +82888,7 @@
       "z": 17
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": 18,
       "y": 0,
       "z": 17
@@ -83057,7 +83056,7 @@
       "z": 18
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": -18,
       "y": 0,
       "z": 18
@@ -83105,37 +83104,37 @@
       "z": 18
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": -10,
       "y": 0,
       "z": 18
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Decorative",
       "x": -9,
       "y": 0,
       "z": 18
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Decorative",
       "x": -8,
       "y": 0,
       "z": 18
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Decorative",
       "x": -7,
       "y": 0,
       "z": 18
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": -6,
       "y": 0,
       "z": 18
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": -5,
       "y": 0,
       "z": 18
@@ -83189,31 +83188,31 @@
       "z": 18
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": 4,
       "y": 0,
       "z": 18
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": 5,
       "y": 0,
       "z": 18
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Decorative",
       "x": 6,
       "y": 0,
       "z": 18
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Decorative",
       "x": 7,
       "y": 0,
       "z": 18
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Decorative",
       "x": 8,
       "y": 0,
       "z": 18
@@ -83447,7 +83446,7 @@
       "z": 19
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": -17,
       "y": 0,
       "z": 19
@@ -83501,25 +83500,25 @@
       "z": 19
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": -8,
       "y": 0,
       "z": 19
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": -7,
       "y": 0,
       "z": 19
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Decorative",
       "x": -6,
       "y": 0,
       "z": 19
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Decorative",
       "x": -5,
       "y": 0,
       "z": 19
@@ -83573,25 +83572,25 @@
       "z": 19
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Decorative",
       "x": 4,
       "y": 0,
       "z": 19
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Decorative",
       "x": 5,
       "y": 0,
       "z": 19
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": 6,
       "y": 0,
       "z": 19
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": 7,
       "y": 0,
       "z": 19
@@ -83848,13 +83847,13 @@
       "z": 20
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": -16,
       "y": 0,
       "z": 20
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": -15,
       "y": 0,
       "z": 20
@@ -83925,7 +83924,7 @@
       "z": 20
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "x": -5,
       "y": 0,
       "z": 20
@@ -84271,13 +84270,13 @@
       "z": 21
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": -15,
       "y": 0,
       "z": 21
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": -14,
       "y": 0,
       "z": 21
@@ -84667,13 +84666,13 @@
       "z": 22
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": -13,
       "y": 0,
       "z": 22
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": -12,
       "y": 0,
       "z": 22
@@ -85063,13 +85062,13 @@
       "z": 23
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": -11,
       "y": 0,
       "z": 23
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": -10,
       "y": 0,
       "z": 23
@@ -85469,7 +85468,7 @@
       "z": 24
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": -9,
       "y": 0,
       "z": 24
@@ -85571,7 +85570,7 @@
       "z": 24
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": 8,
       "y": 0,
       "z": 24
@@ -85888,7 +85887,7 @@
       "z": 25
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": -5,
       "y": 0,
       "z": 25
@@ -85942,7 +85941,7 @@
       "z": 25
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Chalk_Brick_Smooth",
       "x": 4,
       "y": 0,
       "z": 25
@@ -88552,49 +88551,37 @@
       "z": -32
     },
     {
-      "name": "Rock_Marble_Brick_Wall",
+      "name": "Rock_Marble_Brick",
       "x": -9,
       "y": 1,
       "z": -32
     },
     {
-      "name": "Rock_Marble_Brick_Pillar_Base",
+      "name": "Rock_Marble_Brick",
       "x": -8,
       "y": 1,
       "z": -32
     },
     {
-      "name": "Rock_Quartzite_Brick",
+      "name": "Rock_Marble_Brick",
       "x": -7,
       "y": 1,
       "z": -32
     },
     {
-      "name": "Rock_Quartzite_Brick",
-      "x": -6,
-      "y": 1,
-      "z": -32
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "x": 5,
-      "y": 1,
-      "z": -32
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
+      "name": "Rock_Marble_Brick",
       "x": 6,
       "y": 1,
       "z": -32
     },
     {
-      "name": "Rock_Marble_Brick_Wall",
+      "name": "Rock_Marble_Brick",
       "x": 7,
       "y": 1,
       "z": -32
     },
     {
-      "name": "Rock_Marble_Brick_Pillar_Base",
+      "name": "Rock_Marble_Brick",
       "x": 8,
       "y": 1,
       "z": -32
@@ -88745,6 +88732,42 @@
       "z": -31
     },
     {
+      "name": "Rock_Marble_Brick",
+      "x": -9,
+      "y": 1,
+      "z": -31
+    },
+    {
+      "name": "Rock_Marble_Brick",
+      "x": -8,
+      "y": 1,
+      "z": -31
+    },
+    {
+      "name": "Rock_Marble_Brick",
+      "x": -7,
+      "y": 1,
+      "z": -31
+    },
+    {
+      "name": "Rock_Marble_Brick",
+      "x": 6,
+      "y": 1,
+      "z": -31
+    },
+    {
+      "name": "Rock_Marble_Brick",
+      "x": 7,
+      "y": 1,
+      "z": -31
+    },
+    {
+      "name": "Rock_Marble_Brick",
+      "x": 8,
+      "y": 1,
+      "z": -31
+    },
+    {
       "name": "Rock_Marble_Brick_Wall",
       "rotation": 1,
       "x": 31,
@@ -88755,6 +88778,42 @@
       "name": "Rock_Marble_Brick_Wall",
       "rotation": 1,
       "x": -32,
+      "y": 1,
+      "z": -30
+    },
+    {
+      "name": "Rock_Marble_Brick",
+      "x": -9,
+      "y": 1,
+      "z": -30
+    },
+    {
+      "name": "Rock_Marble_Brick",
+      "x": -8,
+      "y": 1,
+      "z": -30
+    },
+    {
+      "name": "Rock_Marble_Brick",
+      "x": -7,
+      "y": 1,
+      "z": -30
+    },
+    {
+      "name": "Rock_Marble_Brick",
+      "x": 6,
+      "y": 1,
+      "z": -30
+    },
+    {
+      "name": "Rock_Marble_Brick",
+      "x": 7,
+      "y": 1,
+      "z": -30
+    },
+    {
+      "name": "Rock_Marble_Brick",
+      "x": 8,
       "y": 1,
       "z": -30
     },
@@ -88876,37 +88935,37 @@
     },
     {
       "name": "Rock_Quartzite_Brick_Half",
-      "x": -8,
+      "x": -11,
       "y": 1,
       "z": -26
     },
     {
       "name": "Rock_Quartzite_Brick_Half",
-      "x": -7,
+      "x": -10,
       "y": 1,
       "z": -26
     },
     {
       "name": "Rock_Quartzite_Brick_Half",
-      "x": -6,
+      "x": -9,
       "y": 1,
       "z": -26
     },
     {
       "name": "Rock_Quartzite_Brick_Half",
-      "x": 5,
+      "x": 8,
       "y": 1,
       "z": -26
     },
     {
       "name": "Rock_Quartzite_Brick_Half",
-      "x": 6,
+      "x": 9,
       "y": 1,
       "z": -26
     },
     {
       "name": "Rock_Quartzite_Brick_Half",
-      "x": 7,
+      "x": 10,
       "y": 1,
       "z": -26
     },
@@ -88938,37 +88997,37 @@
     },
     {
       "name": "Rock_Quartzite_Brick_Half",
-      "x": -8,
+      "x": -11,
       "y": 1,
       "z": -25
     },
     {
       "name": "Wood_Oak_Trunk",
-      "x": -7,
+      "x": -10,
       "y": 1,
       "z": -25
     },
     {
       "name": "Rock_Quartzite_Brick_Half",
-      "x": -6,
+      "x": -9,
       "y": 1,
       "z": -25
     },
     {
       "name": "Rock_Quartzite_Brick_Half",
-      "x": 5,
+      "x": 8,
       "y": 1,
       "z": -25
     },
     {
       "name": "Wood_Oak_Trunk",
-      "x": 6,
+      "x": 9,
       "y": 1,
       "z": -25
     },
     {
       "name": "Rock_Quartzite_Brick_Half",
-      "x": 7,
+      "x": 10,
       "y": 1,
       "z": -25
     },
@@ -89005,19 +89064,19 @@
     },
     {
       "name": "Rock_Quartzite_Brick_Half",
-      "x": -8,
+      "x": -11,
       "y": 1,
       "z": -24
     },
     {
       "name": "Rock_Quartzite_Brick_Half",
-      "x": -7,
+      "x": -10,
       "y": 1,
       "z": -24
     },
     {
       "name": "Rock_Quartzite_Brick_Half",
-      "x": -6,
+      "x": -9,
       "y": 1,
       "z": -24
     },
@@ -89029,30 +89088,18 @@
     },
     {
       "name": "Rock_Quartzite_Brick_Half",
-      "x": 5,
-      "y": 1,
-      "z": -24
-    },
-    {
-      "name": "Rock_Quartzite_Brick_Half",
-      "x": 6,
-      "y": 1,
-      "z": -24
-    },
-    {
-      "name": "Rock_Quartzite_Brick_Half",
-      "x": 7,
-      "y": 1,
-      "z": -24
-    },
-    {
-      "name": "Plant_Moss_Rug_Green",
       "x": 8,
       "y": 1,
       "z": -24
     },
     {
-      "name": "Plant_Moss_Rug_Green",
+      "name": "Rock_Quartzite_Brick_Half",
+      "x": 9,
+      "y": 1,
+      "z": -24
+    },
+    {
+      "name": "Rock_Quartzite_Brick_Half",
       "x": 10,
       "y": 1,
       "z": -24
@@ -89121,12 +89168,6 @@
       "z": -22
     },
     {
-      "name": "Plant_Moss_Rug_Green",
-      "x": 13,
-      "y": 1,
-      "z": -22
-    },
-    {
       "name": "Rock_Marble_Brick_Wall",
       "rotation": 1,
       "x": 31,
@@ -89143,12 +89184,6 @@
     {
       "name": "Furniture_Kweebec_Lantern",
       "x": -21,
-      "y": 1,
-      "z": -21
-    },
-    {
-      "name": "Plant_Moss_Rug_Green",
-      "x": -16,
       "y": 1,
       "z": -21
     },
@@ -89175,18 +89210,6 @@
     {
       "name": "Plant_Moss_Rug_Green",
       "x": -11,
-      "y": 1,
-      "z": -20
-    },
-    {
-      "name": "Plant_Moss_Rug_Green",
-      "x": -10,
-      "y": 1,
-      "z": -20
-    },
-    {
-      "name": "Plant_Moss_Rug_Green",
-      "x": 7,
       "y": 1,
       "z": -20
     },
@@ -89384,44 +89407,38 @@
       "z": -18
     },
     {
-      "name": "Plant_Moss_Rug_Green",
-      "x": -12,
+      "name": "Rock_Quartzite_Brick_Half",
+      "x": -11,
       "y": 1,
       "z": -18
     },
     {
       "name": "Rock_Quartzite_Brick_Half",
-      "x": -8,
+      "x": -10,
       "y": 1,
       "z": -18
     },
     {
       "name": "Rock_Quartzite_Brick_Half",
-      "x": -7,
+      "x": -9,
       "y": 1,
       "z": -18
     },
     {
       "name": "Rock_Quartzite_Brick_Half",
-      "x": -6,
+      "x": 8,
       "y": 1,
       "z": -18
     },
     {
       "name": "Rock_Quartzite_Brick_Half",
-      "x": 5,
+      "x": 9,
       "y": 1,
       "z": -18
     },
     {
       "name": "Rock_Quartzite_Brick_Half",
-      "x": 6,
-      "y": 1,
-      "z": -18
-    },
-    {
-      "name": "Rock_Quartzite_Brick_Half",
-      "x": 7,
+      "x": 10,
       "y": 1,
       "z": -18
     },
@@ -89518,37 +89535,43 @@
     },
     {
       "name": "Rock_Quartzite_Brick_Half",
-      "x": -8,
+      "x": -11,
       "y": 1,
       "z": -17
     },
     {
       "name": "Wood_Oak_Trunk",
-      "x": -7,
+      "x": -10,
       "y": 1,
       "z": -17
     },
     {
       "name": "Rock_Quartzite_Brick_Half",
-      "x": -6,
+      "x": -9,
       "y": 1,
       "z": -17
     },
     {
-      "name": "Rock_Quartzite_Brick_Half",
-      "x": 5,
-      "y": 1,
-      "z": -17
-    },
-    {
-      "name": "Wood_Oak_Trunk",
-      "x": 6,
-      "y": 1,
-      "z": -17
-    },
-    {
-      "name": "Rock_Quartzite_Brick_Half",
+      "name": "Plant_Moss_Rug_Green",
       "x": 7,
+      "y": 1,
+      "z": -17
+    },
+    {
+      "name": "Rock_Quartzite_Brick_Half",
+      "x": 8,
+      "y": 1,
+      "z": -17
+    },
+    {
+      "name": "Wood_Oak_Trunk",
+      "x": 9,
+      "y": 1,
+      "z": -17
+    },
+    {
+      "name": "Rock_Quartzite_Brick_Half",
+      "x": 10,
       "y": 1,
       "z": -17
     },
@@ -89638,37 +89661,37 @@
     },
     {
       "name": "Rock_Quartzite_Brick_Half",
-      "x": -8,
+      "x": -11,
       "y": 1,
       "z": -16
     },
     {
       "name": "Rock_Quartzite_Brick_Half",
-      "x": -7,
+      "x": -10,
       "y": 1,
       "z": -16
     },
     {
       "name": "Rock_Quartzite_Brick_Half",
-      "x": -6,
+      "x": -9,
       "y": 1,
       "z": -16
     },
     {
       "name": "Rock_Quartzite_Brick_Half",
-      "x": 5,
+      "x": 8,
       "y": 1,
       "z": -16
     },
     {
       "name": "Rock_Quartzite_Brick_Half",
-      "x": 6,
+      "x": 9,
       "y": 1,
       "z": -16
     },
     {
       "name": "Rock_Quartzite_Brick_Half",
-      "x": 7,
+      "x": 10,
       "y": 1,
       "z": -16
     },
@@ -89714,12 +89737,6 @@
     {
       "name": "Plant_Moss_Rug_Green",
       "x": 19,
-      "y": 1,
-      "z": -16
-    },
-    {
-      "name": "Plant_Moss_Rug_Green",
-      "x": 20,
       "y": 1,
       "z": -16
     },
@@ -90188,12 +90205,6 @@
       "z": -6
     },
     {
-      "name": "Plant_Moss_Rug_Green",
-      "x": -19,
-      "y": 1,
-      "z": -6
-    },
-    {
       "name": "Rock_Quartzite_Brick_Half",
       "x": -18,
       "y": 1,
@@ -90304,12 +90315,6 @@
     {
       "name": "Rock_Marble_Brick_Decorative",
       "x": 4,
-      "y": 1,
-      "z": 4
-    },
-    {
-      "name": "Plant_Moss_Rug_Green",
-      "x": 25,
       "y": 1,
       "z": 4
     },
@@ -90521,12 +90526,6 @@
     {
       "name": "Rock_Quartzite_Brick_Half",
       "x": -24,
-      "y": 1,
-      "z": 7
-    },
-    {
-      "name": "Plant_Moss_Rug_Green",
-      "x": -19,
       "y": 1,
       "z": 7
     },
@@ -90630,12 +90629,6 @@
     },
     {
       "name": "Plant_Moss_Rug_Green",
-      "x": -24,
-      "y": 1,
-      "z": 9
-    },
-    {
-      "name": "Plant_Moss_Rug_Green",
       "x": -22,
       "y": 1,
       "z": 9
@@ -90693,12 +90686,6 @@
       "z": 10
     },
     {
-      "name": "Plant_Moss_Rug_Green",
-      "x": 23,
-      "y": 1,
-      "z": 10
-    },
-    {
       "name": "Rock_Marble_Brick_Wall",
       "rotation": 1,
       "x": 31,
@@ -90709,12 +90696,6 @@
       "name": "Rock_Marble_Brick_Wall",
       "rotation": 1,
       "x": -32,
-      "y": 1,
-      "z": 11
-    },
-    {
-      "name": "Plant_Moss_Rug_Green",
-      "x": 16,
       "y": 1,
       "z": 11
     },
@@ -90773,12 +90754,6 @@
     {
       "name": "Plant_Moss_Rug_Green",
       "x": -25,
-      "y": 1,
-      "z": 13
-    },
-    {
-      "name": "Plant_Moss_Rug_Green",
-      "x": -22,
       "y": 1,
       "z": 13
     },
@@ -90900,12 +90875,6 @@
     },
     {
       "name": "Plant_Moss_Rug_Green",
-      "x": 13,
-      "y": 1,
-      "z": 14
-    },
-    {
-      "name": "Plant_Moss_Rug_Green",
       "x": 22,
       "y": 1,
       "z": 14
@@ -91011,12 +90980,6 @@
     },
     {
       "name": "Plant_Moss_Rug_Green",
-      "x": -20,
-      "y": 1,
-      "z": 16
-    },
-    {
-      "name": "Plant_Moss_Rug_Green",
       "x": -18,
       "y": 1,
       "z": 16
@@ -91095,12 +91058,6 @@
       "z": 17
     },
     {
-      "name": "Plant_Moss_Rug_Green",
-      "x": -12,
-      "y": 1,
-      "z": 17
-    },
-    {
       "name": "Rock_Quartzite_Brick_Half",
       "x": -8,
       "y": 1,
@@ -91169,12 +91126,6 @@
       "z": 18
     },
     {
-      "name": "Plant_Moss_Rug_Green",
-      "x": 4,
-      "y": 1,
-      "z": 18
-    },
-    {
       "name": "Deco_Scrap_Pile_Shiny",
       "x": 8,
       "y": 1,
@@ -91191,12 +91142,6 @@
       "name": "Rock_Marble_Brick_Wall",
       "rotation": 1,
       "x": -32,
-      "y": 1,
-      "z": 19
-    },
-    {
-      "name": "Plant_Moss_Rug_Green",
-      "x": -17,
       "y": 1,
       "z": 19
     },
@@ -91259,12 +91204,6 @@
       "name": "Rock_Marble_Brick_Wall",
       "rotation": 1,
       "x": -32,
-      "y": 1,
-      "z": 20
-    },
-    {
-      "name": "Plant_Moss_Rug_Green",
-      "x": -15,
       "y": 1,
       "z": 20
     },
@@ -92108,7 +92047,13 @@
       "z": -32
     },
     {
-      "name": "Rock_Marble_Brick_Pillar_Middle",
+      "name": "Rock_Quartzite_Brick",
+      "x": -9,
+      "y": 2,
+      "z": -32
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
       "x": -8,
       "y": 2,
       "z": -32
@@ -92121,24 +92066,18 @@
     },
     {
       "name": "Rock_Quartzite_Brick",
-      "x": -6,
-      "y": 2,
-      "z": -32
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "x": 5,
-      "y": 2,
-      "z": -32
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
       "x": 6,
       "y": 2,
       "z": -32
     },
     {
-      "name": "Rock_Marble_Brick_Pillar_Middle",
+      "name": "Rock_Quartzite_Brick",
+      "x": 7,
+      "y": 2,
+      "z": -32
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
       "x": 8,
       "y": 2,
       "z": -32
@@ -92162,14 +92101,86 @@
       "z": -32
     },
     {
-      "name": "Wood_Oak_Trunk",
+      "name": "Rock_Quartzite_Brick",
+      "x": -9,
+      "y": 2,
+      "z": -31
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": -8,
+      "y": 2,
+      "z": -31
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
       "x": -7,
+      "y": 2,
+      "z": -31
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": 6,
+      "y": 2,
+      "z": -31
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": 7,
+      "y": 2,
+      "z": -31
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": 8,
+      "y": 2,
+      "z": -31
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": -9,
+      "y": 2,
+      "z": -30
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": -8,
+      "y": 2,
+      "z": -30
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": -7,
+      "y": 2,
+      "z": -30
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": 6,
+      "y": 2,
+      "z": -30
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": 7,
+      "y": 2,
+      "z": -30
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": 8,
+      "y": 2,
+      "z": -30
+    },
+    {
+      "name": "Wood_Oak_Trunk",
+      "x": -10,
       "y": 2,
       "z": -25
     },
     {
       "name": "Wood_Oak_Trunk",
-      "x": 6,
+      "x": 9,
       "y": 2,
       "z": -25
     },
@@ -92338,13 +92349,13 @@
     },
     {
       "name": "Wood_Oak_Trunk",
-      "x": -7,
+      "x": -10,
       "y": 2,
       "z": -17
     },
     {
       "name": "Wood_Oak_Trunk",
-      "x": 6,
+      "x": 9,
       "y": 2,
       "z": -17
     },
@@ -92964,7 +92975,13 @@
       "z": -32
     },
     {
-      "name": "Rock_Marble_Brick_Pillar_Middle",
+      "name": "Rock_Quartzite_Brick",
+      "x": -9,
+      "y": 3,
+      "z": -32
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
       "x": -8,
       "y": 3,
       "z": -32
@@ -92977,24 +92994,18 @@
     },
     {
       "name": "Rock_Quartzite_Brick",
-      "x": -6,
-      "y": 3,
-      "z": -32
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "x": 5,
-      "y": 3,
-      "z": -32
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
       "x": 6,
       "y": 3,
       "z": -32
     },
     {
-      "name": "Rock_Marble_Brick_Pillar_Middle",
+      "name": "Rock_Quartzite_Brick",
+      "x": 7,
+      "y": 3,
+      "z": -32
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
       "x": 8,
       "y": 3,
       "z": -32
@@ -93018,14 +93029,86 @@
       "z": -32
     },
     {
-      "name": "Wood_Oak_Trunk",
+      "name": "Rock_Quartzite_Brick",
+      "x": -9,
+      "y": 3,
+      "z": -31
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": -8,
+      "y": 3,
+      "z": -31
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
       "x": -7,
+      "y": 3,
+      "z": -31
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": 6,
+      "y": 3,
+      "z": -31
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": 7,
+      "y": 3,
+      "z": -31
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": 8,
+      "y": 3,
+      "z": -31
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": -9,
+      "y": 3,
+      "z": -30
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": -8,
+      "y": 3,
+      "z": -30
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": -7,
+      "y": 3,
+      "z": -30
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": 6,
+      "y": 3,
+      "z": -30
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": 7,
+      "y": 3,
+      "z": -30
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": 8,
+      "y": 3,
+      "z": -30
+    },
+    {
+      "name": "Wood_Oak_Trunk",
+      "x": -10,
       "y": 3,
       "z": -25
     },
     {
       "name": "Wood_Oak_Trunk",
-      "x": 6,
+      "x": 9,
       "y": 3,
       "z": -25
     },
@@ -93223,13 +93306,13 @@
     },
     {
       "name": "Wood_Oak_Trunk",
-      "x": -7,
+      "x": -10,
       "y": 3,
       "z": -17
     },
     {
       "name": "Wood_Oak_Trunk",
-      "x": 6,
+      "x": 9,
       "y": 3,
       "z": -17
     },
@@ -93803,7 +93886,13 @@
       "z": -32
     },
     {
-      "name": "Rock_Marble_Brick_Ornate",
+      "name": "Rock_Quartzite_Brick",
+      "x": -9,
+      "y": 4,
+      "z": -32
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
       "x": -8,
       "y": 4,
       "z": -32
@@ -93816,24 +93905,18 @@
     },
     {
       "name": "Rock_Quartzite_Brick",
-      "x": -6,
-      "y": 4,
-      "z": -32
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "x": 5,
-      "y": 4,
-      "z": -32
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
       "x": 6,
       "y": 4,
       "z": -32
     },
     {
-      "name": "Rock_Marble_Brick_Ornate",
+      "name": "Rock_Quartzite_Brick",
+      "x": 7,
+      "y": 4,
+      "z": -32
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
       "x": 8,
       "y": 4,
       "z": -32
@@ -93857,14 +93940,98 @@
       "z": -32
     },
     {
-      "name": "Wood_Oak_Trunk",
+      "name": "Rock_Quartzite_Brick",
+      "x": -9,
+      "y": 4,
+      "z": -31
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": -8,
+      "y": 4,
+      "z": -31
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
       "x": -7,
+      "y": 4,
+      "z": -31
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": 6,
+      "y": 4,
+      "z": -31
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": 7,
+      "y": 4,
+      "z": -31
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": 8,
+      "y": 4,
+      "z": -31
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": -9,
+      "y": 4,
+      "z": -30
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": -8,
+      "y": 4,
+      "z": -30
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": -7,
+      "y": 4,
+      "z": -30
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": 6,
+      "y": 4,
+      "z": -30
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": 7,
+      "y": 4,
+      "z": -30
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": 8,
+      "y": 4,
+      "z": -30
+    },
+    {
+      "name": "Cloth_Block_Wool_Yellow",
+      "x": -8,
+      "y": 4,
+      "z": -29
+    },
+    {
+      "name": "Cloth_Block_Wool_Yellow",
+      "x": 7,
+      "y": 4,
+      "z": -29
+    },
+    {
+      "name": "Wood_Oak_Trunk",
+      "x": -10,
       "y": 4,
       "z": -25
     },
     {
       "name": "Wood_Oak_Trunk",
-      "x": 6,
+      "x": 9,
       "y": 4,
       "z": -25
     },
@@ -93924,13 +94091,13 @@
     },
     {
       "name": "Plant_Leaves_Oak",
-      "x": -7,
+      "x": -10,
       "y": 4,
       "z": -19
     },
     {
       "name": "Plant_Leaves_Oak",
-      "x": 6,
+      "x": 9,
       "y": 4,
       "z": -19
     },
@@ -94024,31 +94191,37 @@
     },
     {
       "name": "Plant_Leaves_Oak",
-      "x": -8,
+      "x": -11,
       "y": 4,
       "z": -18
     },
     {
       "name": "Plant_Leaves_Oak",
-      "x": -7,
+      "x": -10,
       "y": 4,
       "z": -18
     },
     {
       "name": "Plant_Leaves_Oak",
-      "x": 5,
+      "x": -9,
       "y": 4,
       "z": -18
     },
     {
       "name": "Plant_Leaves_Oak",
-      "x": 6,
+      "x": 8,
       "y": 4,
       "z": -18
     },
     {
       "name": "Plant_Leaves_Oak",
-      "x": 7,
+      "x": 9,
+      "y": 4,
+      "z": -18
+    },
+    {
+      "name": "Plant_Leaves_Oak",
+      "x": 10,
       "y": 4,
       "z": -18
     },
@@ -94106,37 +94279,31 @@
     },
     {
       "name": "Plant_Leaves_Oak",
+      "x": -12,
+      "y": 4,
+      "z": -17
+    },
+    {
+      "name": "Plant_Leaves_Oak",
+      "x": -11,
+      "y": 4,
+      "z": -17
+    },
+    {
+      "name": "Plant_Leaves_Oak",
+      "x": -10,
+      "y": 4,
+      "z": -17
+    },
+    {
+      "name": "Plant_Leaves_Oak",
       "x": -9,
       "y": 4,
       "z": -17
     },
     {
       "name": "Plant_Leaves_Oak",
-      "x": -7,
-      "y": 4,
-      "z": -17
-    },
-    {
-      "name": "Plant_Leaves_Oak",
-      "x": -6,
-      "y": 4,
-      "z": -17
-    },
-    {
-      "name": "Plant_Leaves_Oak",
-      "x": -5,
-      "y": 4,
-      "z": -17
-    },
-    {
-      "name": "Plant_Leaves_Oak",
-      "x": 4,
-      "y": 4,
-      "z": -17
-    },
-    {
-      "name": "Plant_Leaves_Oak",
-      "x": 5,
+      "x": -8,
       "y": 4,
       "z": -17
     },
@@ -94148,7 +94315,7 @@
     },
     {
       "name": "Plant_Leaves_Oak",
-      "x": 8,
+      "x": 10,
       "y": 4,
       "z": -17
     },
@@ -94184,25 +94351,25 @@
     },
     {
       "name": "Plant_Leaves_Oak",
-      "x": -7,
+      "x": -11,
       "y": 4,
       "z": -16
     },
     {
       "name": "Plant_Leaves_Oak",
-      "x": -6,
+      "x": -9,
       "y": 4,
       "z": -16
     },
     {
       "name": "Plant_Leaves_Oak",
-      "x": 5,
+      "x": 8,
       "y": 4,
       "z": -16
     },
     {
       "name": "Plant_Leaves_Oak",
-      "x": 7,
+      "x": 9,
       "y": 4,
       "z": -16
     },
@@ -94238,7 +94405,7 @@
     },
     {
       "name": "Plant_Leaves_Oak",
-      "x": -7,
+      "x": 9,
       "y": 4,
       "z": -15
     },
@@ -95076,7 +95243,13 @@
       "z": -32
     },
     {
-      "name": "Furniture_Temple_Light_Lantern",
+      "name": "Rock_Quartzite_Brick",
+      "x": -9,
+      "y": 5,
+      "z": -32
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
       "x": -8,
       "y": 5,
       "z": -32
@@ -95089,24 +95262,18 @@
     },
     {
       "name": "Rock_Quartzite_Brick",
-      "x": -6,
-      "y": 5,
-      "z": -32
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "x": 5,
-      "y": 5,
-      "z": -32
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
       "x": 6,
       "y": 5,
       "z": -32
     },
     {
-      "name": "Furniture_Temple_Light_Lantern",
+      "name": "Rock_Quartzite_Brick",
+      "x": 7,
+      "y": 5,
+      "z": -32
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
       "x": 8,
       "y": 5,
       "z": -32
@@ -95130,92 +95297,152 @@
       "z": -32
     },
     {
-      "name": "Plant_Leaves_Oak",
-      "x": -7,
-      "y": 5,
-      "z": -27
-    },
-    {
-      "name": "Plant_Leaves_Oak",
-      "x": 6,
-      "y": 5,
-      "z": -27
-    },
-    {
-      "name": "Plant_Leaves_Oak",
-      "x": -8,
-      "y": 5,
-      "z": -26
-    },
-    {
-      "name": "Plant_Leaves_Oak",
-      "x": -7,
-      "y": 5,
-      "z": -26
-    },
-    {
-      "name": "Plant_Leaves_Oak",
-      "x": -6,
-      "y": 5,
-      "z": -26
-    },
-    {
-      "name": "Plant_Leaves_Oak",
-      "x": 5,
-      "y": 5,
-      "z": -26
-    },
-    {
-      "name": "Plant_Leaves_Oak",
-      "x": 7,
-      "y": 5,
-      "z": -26
-    },
-    {
-      "name": "Plant_Leaves_Oak",
+      "name": "Rock_Quartzite_Brick",
       "x": -9,
       "y": 5,
-      "z": -25
+      "z": -31
     },
     {
-      "name": "Plant_Leaves_Oak",
+      "name": "Rock_Quartzite_Brick",
       "x": -8,
       "y": 5,
-      "z": -25
+      "z": -31
     },
     {
-      "name": "Plant_Leaves_Oak",
+      "name": "Rock_Quartzite_Brick",
       "x": -7,
       "y": 5,
-      "z": -25
+      "z": -31
     },
     {
-      "name": "Plant_Leaves_Oak",
-      "x": -6,
-      "y": 5,
-      "z": -25
-    },
-    {
-      "name": "Plant_Leaves_Oak",
-      "x": -5,
-      "y": 5,
-      "z": -25
-    },
-    {
-      "name": "Plant_Leaves_Oak",
-      "x": 4,
-      "y": 5,
-      "z": -25
-    },
-    {
-      "name": "Plant_Leaves_Oak",
-      "x": 5,
-      "y": 5,
-      "z": -25
-    },
-    {
-      "name": "Plant_Leaves_Oak",
+      "name": "Rock_Quartzite_Brick",
       "x": 6,
+      "y": 5,
+      "z": -31
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": 7,
+      "y": 5,
+      "z": -31
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": 8,
+      "y": 5,
+      "z": -31
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": -9,
+      "y": 5,
+      "z": -30
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": -8,
+      "y": 5,
+      "z": -30
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": -7,
+      "y": 5,
+      "z": -30
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": 6,
+      "y": 5,
+      "z": -30
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": 7,
+      "y": 5,
+      "z": -30
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": 8,
+      "y": 5,
+      "z": -30
+    },
+    {
+      "name": "Cloth_Block_Wool_Yellow",
+      "x": -9,
+      "y": 5,
+      "z": -29
+    },
+    {
+      "name": "Cloth_Block_Wool_Yellow",
+      "x": -8,
+      "y": 5,
+      "z": -29
+    },
+    {
+      "name": "Cloth_Block_Wool_Yellow",
+      "x": -7,
+      "y": 5,
+      "z": -29
+    },
+    {
+      "name": "Cloth_Block_Wool_Yellow",
+      "x": 6,
+      "y": 5,
+      "z": -29
+    },
+    {
+      "name": "Cloth_Block_Wool_Yellow",
+      "x": 7,
+      "y": 5,
+      "z": -29
+    },
+    {
+      "name": "Cloth_Block_Wool_Yellow",
+      "x": 8,
+      "y": 5,
+      "z": -29
+    },
+    {
+      "name": "Plant_Leaves_Oak",
+      "x": -10,
+      "y": 5,
+      "z": -27
+    },
+    {
+      "name": "Plant_Leaves_Oak",
+      "x": -11,
+      "y": 5,
+      "z": -26
+    },
+    {
+      "name": "Plant_Leaves_Oak",
+      "x": -10,
+      "y": 5,
+      "z": -26
+    },
+    {
+      "name": "Plant_Leaves_Oak",
+      "x": 8,
+      "y": 5,
+      "z": -26
+    },
+    {
+      "name": "Plant_Leaves_Oak",
+      "x": 10,
+      "y": 5,
+      "z": -26
+    },
+    {
+      "name": "Plant_Leaves_Oak",
+      "x": -12,
+      "y": 5,
+      "z": -25
+    },
+    {
+      "name": "Plant_Leaves_Oak",
+      "x": -11,
       "y": 5,
       "z": -25
     },
@@ -95232,6 +95459,18 @@
       "z": -25
     },
     {
+      "name": "Plant_Leaves_Oak",
+      "x": 10,
+      "y": 5,
+      "z": -25
+    },
+    {
+      "name": "Plant_Leaves_Oak",
+      "x": 11,
+      "y": 5,
+      "z": -25
+    },
+    {
       "name": "Furniture_Temple_Light_Lantern",
       "x": -32,
       "y": 5,
@@ -95239,25 +95478,13 @@
     },
     {
       "name": "Plant_Leaves_Oak",
-      "x": -8,
+      "x": 8,
       "y": 5,
       "z": -24
     },
     {
       "name": "Plant_Leaves_Oak",
-      "x": 5,
-      "y": 5,
-      "z": -24
-    },
-    {
-      "name": "Plant_Leaves_Oak",
-      "x": 6,
-      "y": 5,
-      "z": -24
-    },
-    {
-      "name": "Plant_Leaves_Oak",
-      "x": 7,
+      "x": 10,
       "y": 5,
       "z": -24
     },
@@ -95269,13 +95496,13 @@
     },
     {
       "name": "Plant_Leaves_Oak",
-      "x": -7,
+      "x": -10,
       "y": 5,
       "z": -23
     },
     {
       "name": "Plant_Leaves_Oak",
-      "x": 6,
+      "x": 9,
       "y": 5,
       "z": -23
     },
@@ -95407,7 +95634,7 @@
     },
     {
       "name": "Plant_Leaves_Oak",
-      "x": -7,
+      "x": 9,
       "y": 5,
       "z": -17
     },
@@ -96149,19 +96376,19 @@
     },
     {
       "name": "Rock_Quartzite_Brick",
+      "x": -9,
+      "y": 6,
+      "z": -32
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": -8,
+      "y": 6,
+      "z": -32
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
       "x": -7,
-      "y": 6,
-      "z": -32
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "x": -6,
-      "y": 6,
-      "z": -32
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "x": 5,
       "y": 6,
       "z": -32
     },
@@ -96172,8 +96399,128 @@
       "z": -32
     },
     {
-      "name": "Plant_Leaves_Oak",
+      "name": "Rock_Quartzite_Brick",
+      "x": 7,
+      "y": 6,
+      "z": -32
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": 8,
+      "y": 6,
+      "z": -32
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": -9,
+      "y": 6,
+      "z": -31
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": -8,
+      "y": 6,
+      "z": -31
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
       "x": -7,
+      "y": 6,
+      "z": -31
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": 6,
+      "y": 6,
+      "z": -31
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": 7,
+      "y": 6,
+      "z": -31
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": 8,
+      "y": 6,
+      "z": -31
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": -9,
+      "y": 6,
+      "z": -30
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": -8,
+      "y": 6,
+      "z": -30
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": -7,
+      "y": 6,
+      "z": -30
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": 6,
+      "y": 6,
+      "z": -30
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": 7,
+      "y": 6,
+      "z": -30
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": 8,
+      "y": 6,
+      "z": -30
+    },
+    {
+      "name": "Cloth_Block_Wool_Green",
+      "x": -9,
+      "y": 6,
+      "z": -29
+    },
+    {
+      "name": "Cloth_Block_Wool_Green",
+      "x": -8,
+      "y": 6,
+      "z": -29
+    },
+    {
+      "name": "Cloth_Block_Wool_Green",
+      "x": -7,
+      "y": 6,
+      "z": -29
+    },
+    {
+      "name": "Cloth_Block_Wool_Green",
+      "x": 6,
+      "y": 6,
+      "z": -29
+    },
+    {
+      "name": "Cloth_Block_Wool_Green",
+      "x": 7,
+      "y": 6,
+      "z": -29
+    },
+    {
+      "name": "Cloth_Block_Wool_Green",
+      "x": 8,
+      "y": 6,
+      "z": -29
+    },
+    {
+      "name": "Plant_Leaves_Oak",
+      "x": 9,
       "y": 6,
       "z": -25
     },
@@ -96790,94 +97137,148 @@
       "z": 31
     },
     {
-      "name": "Rock_Marble_Brick_Ornate",
+      "name": "Rock_Quartzite_Brick",
+      "x": -9,
+      "y": 7,
+      "z": -32
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
       "x": -8,
       "y": 7,
       "z": -32
     },
     {
-      "name": "Rock_Marble_Brick",
+      "name": "Rock_Quartzite_Brick",
       "x": -7,
       "y": 7,
       "z": -32
     },
     {
-      "name": "Rock_Marble_Brick",
-      "x": -6,
-      "y": 7,
-      "z": -32
-    },
-    {
-      "name": "Rock_Marble_Brick",
-      "x": -5,
-      "y": 7,
-      "z": -32
-    },
-    {
-      "name": "Rock_Marble_Brick",
-      "x": -4,
-      "y": 7,
-      "z": -32
-    },
-    {
-      "name": "Rock_Marble_Brick",
-      "x": -3,
-      "y": 7,
-      "z": -32
-    },
-    {
-      "name": "Rock_Marble_Brick",
-      "x": -2,
-      "y": 7,
-      "z": -32
-    },
-    {
-      "name": "Rock_Marble_Brick",
-      "x": -1,
-      "y": 7,
-      "z": -32
-    },
-    {
-      "name": "Rock_Marble_Brick",
-      "x": 0,
-      "y": 7,
-      "z": -32
-    },
-    {
-      "name": "Rock_Marble_Brick",
-      "x": 1,
-      "y": 7,
-      "z": -32
-    },
-    {
-      "name": "Rock_Marble_Brick",
-      "x": 2,
-      "y": 7,
-      "z": -32
-    },
-    {
-      "name": "Rock_Marble_Brick",
-      "x": 3,
-      "y": 7,
-      "z": -32
-    },
-    {
-      "name": "Rock_Marble_Brick",
-      "x": 4,
-      "y": 7,
-      "z": -32
-    },
-    {
-      "name": "Rock_Marble_Brick",
-      "x": 5,
-      "y": 7,
-      "z": -32
-    },
-    {
-      "name": "Rock_Marble_Brick_Ornate",
+      "name": "Rock_Quartzite_Brick",
       "x": 6,
       "y": 7,
       "z": -32
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": 7,
+      "y": 7,
+      "z": -32
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": 8,
+      "y": 7,
+      "z": -32
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": -9,
+      "y": 7,
+      "z": -31
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": -8,
+      "y": 7,
+      "z": -31
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": -7,
+      "y": 7,
+      "z": -31
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": 6,
+      "y": 7,
+      "z": -31
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": 7,
+      "y": 7,
+      "z": -31
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": 8,
+      "y": 7,
+      "z": -31
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": -9,
+      "y": 7,
+      "z": -30
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": -8,
+      "y": 7,
+      "z": -30
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": -7,
+      "y": 7,
+      "z": -30
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": 6,
+      "y": 7,
+      "z": -30
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": 7,
+      "y": 7,
+      "z": -30
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": 8,
+      "y": 7,
+      "z": -30
+    },
+    {
+      "name": "Cloth_Block_Wool_Green",
+      "x": -9,
+      "y": 7,
+      "z": -29
+    },
+    {
+      "name": "Cloth_Block_Wool_Green",
+      "x": -8,
+      "y": 7,
+      "z": -29
+    },
+    {
+      "name": "Cloth_Block_Wool_Green",
+      "x": -7,
+      "y": 7,
+      "z": -29
+    },
+    {
+      "name": "Cloth_Block_Wool_Green",
+      "x": 6,
+      "y": 7,
+      "z": -29
+    },
+    {
+      "name": "Cloth_Block_Wool_Green",
+      "x": 7,
+      "y": 7,
+      "z": -29
+    },
+    {
+      "name": "Cloth_Block_Wool_Green",
+      "x": 8,
+      "y": 7,
+      "z": -29
     },
     {
       "name": "Metal_Goblin_Iron_Pipe_Large_Glowy",
@@ -97246,58 +97647,148 @@
       "z": 31
     },
     {
-      "name": "Furniture_Temple_Light_Lantern",
+      "name": "Rock_Quartzite_Brick",
+      "x": -9,
+      "y": 8,
+      "z": -32
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
       "x": -8,
       "y": 8,
       "z": -32
     },
     {
-      "name": "Rock_Marble_Brick_Decorative",
-      "x": -4,
+      "name": "Rock_Quartzite_Brick",
+      "x": -7,
       "y": 8,
       "z": -32
     },
     {
-      "name": "Rock_Marble_Brick_Decorative",
-      "x": -3,
-      "y": 8,
-      "z": -32
-    },
-    {
-      "name": "Rock_Marble_Brick_Decorative",
-      "x": -2,
-      "y": 8,
-      "z": -32
-    },
-    {
-      "name": "Rock_Marble_Brick_Decorative",
-      "x": -1,
-      "y": 8,
-      "z": -32
-    },
-    {
-      "name": "Rock_Marble_Brick_Decorative",
-      "x": 0,
-      "y": 8,
-      "z": -32
-    },
-    {
-      "name": "Rock_Marble_Brick_Decorative",
-      "x": 1,
-      "y": 8,
-      "z": -32
-    },
-    {
-      "name": "Rock_Marble_Brick_Decorative",
-      "x": 2,
-      "y": 8,
-      "z": -32
-    },
-    {
-      "name": "Furniture_Temple_Light_Lantern",
+      "name": "Rock_Quartzite_Brick",
       "x": 6,
       "y": 8,
       "z": -32
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": 7,
+      "y": 8,
+      "z": -32
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": 8,
+      "y": 8,
+      "z": -32
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": -9,
+      "y": 8,
+      "z": -31
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": -8,
+      "y": 8,
+      "z": -31
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": -7,
+      "y": 8,
+      "z": -31
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": 6,
+      "y": 8,
+      "z": -31
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": 7,
+      "y": 8,
+      "z": -31
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": 8,
+      "y": 8,
+      "z": -31
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": -9,
+      "y": 8,
+      "z": -30
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": -8,
+      "y": 8,
+      "z": -30
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": -7,
+      "y": 8,
+      "z": -30
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": 6,
+      "y": 8,
+      "z": -30
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": 7,
+      "y": 8,
+      "z": -30
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": 8,
+      "y": 8,
+      "z": -30
+    },
+    {
+      "name": "Cloth_Block_Wool_Green",
+      "x": -9,
+      "y": 8,
+      "z": -29
+    },
+    {
+      "name": "Cloth_Block_Wool_Green",
+      "x": -8,
+      "y": 8,
+      "z": -29
+    },
+    {
+      "name": "Cloth_Block_Wool_Green",
+      "x": -7,
+      "y": 8,
+      "z": -29
+    },
+    {
+      "name": "Cloth_Block_Wool_Green",
+      "x": 6,
+      "y": 8,
+      "z": -29
+    },
+    {
+      "name": "Cloth_Block_Wool_Green",
+      "x": 7,
+      "y": 8,
+      "z": -29
+    },
+    {
+      "name": "Cloth_Block_Wool_Green",
+      "x": 8,
+      "y": 8,
+      "z": -29
     },
     {
       "name": "Metal_Goblin_Iron_Pipe_Large_Glowy",
@@ -97474,16 +97965,148 @@
       "z": 31
     },
     {
-      "name": "Rock_Crystal_Void_Block",
-      "x": -1,
+      "name": "Rock_Quartzite_Brick",
+      "x": -9,
       "y": 9,
       "z": -32
     },
     {
-      "name": "Rock_Crystal_Void_Block",
-      "x": 0,
+      "name": "Rock_Quartzite_Brick",
+      "x": -8,
       "y": 9,
       "z": -32
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": -7,
+      "y": 9,
+      "z": -32
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": 6,
+      "y": 9,
+      "z": -32
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": 7,
+      "y": 9,
+      "z": -32
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": 8,
+      "y": 9,
+      "z": -32
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": -9,
+      "y": 9,
+      "z": -31
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": -8,
+      "y": 9,
+      "z": -31
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": -7,
+      "y": 9,
+      "z": -31
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": 6,
+      "y": 9,
+      "z": -31
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": 7,
+      "y": 9,
+      "z": -31
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": 8,
+      "y": 9,
+      "z": -31
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": -9,
+      "y": 9,
+      "z": -30
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": -8,
+      "y": 9,
+      "z": -30
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": -7,
+      "y": 9,
+      "z": -30
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": 6,
+      "y": 9,
+      "z": -30
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": 7,
+      "y": 9,
+      "z": -30
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": 8,
+      "y": 9,
+      "z": -30
+    },
+    {
+      "name": "Cloth_Block_Wool_Green",
+      "x": -9,
+      "y": 9,
+      "z": -29
+    },
+    {
+      "name": "Cloth_Block_Wool_Green",
+      "x": -8,
+      "y": 9,
+      "z": -29
+    },
+    {
+      "name": "Cloth_Block_Wool_Green",
+      "x": -7,
+      "y": 9,
+      "z": -29
+    },
+    {
+      "name": "Cloth_Block_Wool_Green",
+      "x": 6,
+      "y": 9,
+      "z": -29
+    },
+    {
+      "name": "Cloth_Block_Wool_Green",
+      "x": 7,
+      "y": 9,
+      "z": -29
+    },
+    {
+      "name": "Cloth_Block_Wool_Green",
+      "x": 8,
+      "y": 9,
+      "z": -29
     },
     {
       "name": "Rock_Crystal_Void_Block",
@@ -97520,10 +98143,322 @@
       "x": 0,
       "y": 9,
       "z": 31
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": -9,
+      "y": 10,
+      "z": -32
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": -8,
+      "y": 10,
+      "z": -32
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": -7,
+      "y": 10,
+      "z": -32
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": 6,
+      "y": 10,
+      "z": -32
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": 7,
+      "y": 10,
+      "z": -32
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": 8,
+      "y": 10,
+      "z": -32
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": -9,
+      "y": 10,
+      "z": -31
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": -8,
+      "y": 10,
+      "z": -31
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": -7,
+      "y": 10,
+      "z": -31
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": 6,
+      "y": 10,
+      "z": -31
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": 7,
+      "y": 10,
+      "z": -31
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": 8,
+      "y": 10,
+      "z": -31
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": -9,
+      "y": 10,
+      "z": -30
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": -8,
+      "y": 10,
+      "z": -30
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": -7,
+      "y": 10,
+      "z": -30
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": 6,
+      "y": 10,
+      "z": -30
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": 7,
+      "y": 10,
+      "z": -30
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "x": 8,
+      "y": 10,
+      "z": -30
+    },
+    {
+      "name": "Cloth_Block_Wool_Yellow",
+      "x": -9,
+      "y": 10,
+      "z": -29
+    },
+    {
+      "name": "Cloth_Block_Wool_Yellow",
+      "x": -8,
+      "y": 10,
+      "z": -29
+    },
+    {
+      "name": "Cloth_Block_Wool_Yellow",
+      "x": -7,
+      "y": 10,
+      "z": -29
+    },
+    {
+      "name": "Cloth_Block_Wool_Yellow",
+      "x": 6,
+      "y": 10,
+      "z": -29
+    },
+    {
+      "name": "Cloth_Block_Wool_Yellow",
+      "x": 7,
+      "y": 10,
+      "z": -29
+    },
+    {
+      "name": "Cloth_Block_Wool_Yellow",
+      "x": 8,
+      "y": 10,
+      "z": -29
+    },
+    {
+      "name": "Rock_Marble_Brick_Ornate",
+      "x": -9,
+      "y": 11,
+      "z": -32
+    },
+    {
+      "name": "Rock_Marble_Brick_Ornate",
+      "x": -8,
+      "y": 11,
+      "z": -32
+    },
+    {
+      "name": "Rock_Marble_Brick_Ornate",
+      "x": -7,
+      "y": 11,
+      "z": -32
+    },
+    {
+      "name": "Rock_Marble_Brick_Ornate",
+      "x": 6,
+      "y": 11,
+      "z": -32
+    },
+    {
+      "name": "Rock_Marble_Brick_Ornate",
+      "x": 7,
+      "y": 11,
+      "z": -32
+    },
+    {
+      "name": "Rock_Marble_Brick_Ornate",
+      "x": 8,
+      "y": 11,
+      "z": -32
+    },
+    {
+      "name": "Rock_Marble_Brick_Ornate",
+      "x": -9,
+      "y": 11,
+      "z": -31
+    },
+    {
+      "name": "Rock_Marble_Brick_Ornate",
+      "x": -8,
+      "y": 11,
+      "z": -31
+    },
+    {
+      "name": "Rock_Marble_Brick_Ornate",
+      "x": -7,
+      "y": 11,
+      "z": -31
+    },
+    {
+      "name": "Rock_Marble_Brick_Ornate",
+      "x": 6,
+      "y": 11,
+      "z": -31
+    },
+    {
+      "name": "Rock_Marble_Brick_Ornate",
+      "x": 7,
+      "y": 11,
+      "z": -31
+    },
+    {
+      "name": "Rock_Marble_Brick_Ornate",
+      "x": 8,
+      "y": 11,
+      "z": -31
+    },
+    {
+      "name": "Rock_Marble_Brick_Ornate",
+      "x": -9,
+      "y": 11,
+      "z": -30
+    },
+    {
+      "name": "Rock_Marble_Brick_Ornate",
+      "x": -8,
+      "y": 11,
+      "z": -30
+    },
+    {
+      "name": "Rock_Marble_Brick_Ornate",
+      "x": -7,
+      "y": 11,
+      "z": -30
+    },
+    {
+      "name": "Rock_Marble_Brick_Ornate",
+      "x": 6,
+      "y": 11,
+      "z": -30
+    },
+    {
+      "name": "Rock_Marble_Brick_Ornate",
+      "x": 7,
+      "y": 11,
+      "z": -30
+    },
+    {
+      "name": "Rock_Marble_Brick_Ornate",
+      "x": 8,
+      "y": 11,
+      "z": -30
+    },
+    {
+      "name": "Rock_Crystal_Green_Block",
+      "x": -8,
+      "y": 12,
+      "z": -32
+    },
+    {
+      "name": "Rock_Crystal_Green_Block",
+      "x": 7,
+      "y": 12,
+      "z": -32
+    },
+    {
+      "name": "Rock_Crystal_Green_Block",
+      "x": -9,
+      "y": 12,
+      "z": -31
+    },
+    {
+      "name": "Furniture_Temple_Light_Brazier",
+      "x": -8,
+      "y": 12,
+      "z": -31
+    },
+    {
+      "name": "Rock_Crystal_Green_Block",
+      "x": -7,
+      "y": 12,
+      "z": -31
+    },
+    {
+      "name": "Rock_Crystal_Green_Block",
+      "x": 6,
+      "y": 12,
+      "z": -31
+    },
+    {
+      "name": "Furniture_Temple_Light_Brazier",
+      "x": 7,
+      "y": 12,
+      "z": -31
+    },
+    {
+      "name": "Rock_Crystal_Green_Block",
+      "x": 8,
+      "y": 12,
+      "z": -31
+    },
+    {
+      "name": "Rock_Crystal_Green_Block",
+      "x": -8,
+      "y": 12,
+      "z": -30
+    },
+    {
+      "name": "Rock_Crystal_Green_Block",
+      "x": 7,
+      "y": 12,
+      "z": -30
     }
   ],
   "version": 8,
   "zcDistrict": "Concourse",
   "zcGeneratedBy": "tools/rooms/build_hub.py",
-  "zcHash": "edf99085041896fb4603caf1960ab62ac7ad8892"
+  "zcHash": "d263bcff623f18acd0f6414dd2a7046427cd4aaa"
 }

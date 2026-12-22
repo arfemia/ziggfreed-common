@@ -552,8 +552,8 @@ class AlmanacPageDocumentTest {
         assertEquals(AlmanacLayout.RIGHT_WIDTH, anchor(ui, "#RightColumn", "Width"));
         assertEquals(AlmanacLayout.GAP, anchor(ui, "#RightColumn", "Left"));
         assertEquals(AlmanacLayout.TITLE_HEIGHT, anchor(ui, "#AlmanacTitle", "Height"));
-        assertEquals(AlmanacLayout.LEAD_HEIGHT, anchor(ui, "#AlmanacLead", "Height"));
-        assertEquals(AlmanacLayout.BANNER_HEIGHT, anchor(ui, "#BannerCard", "Height"));
+        assertEquals(AlmanacLayout.LEAD_HEIGHT, anchor(ui, "#LeadStrut", "Height"));
+        assertEquals(AlmanacLayout.BANNER_HEIGHT, anchor(ui, "#BannerStrut", "Height") + 2 * ZigTokens.SPACE_3);
         assertEquals(AlmanacLayout.GLANCE_HEIGHT, anchor(ui, "#Glance", "Height"));
         assertEquals(AlmanacLayout.GLANCE_TITLE_HEIGHT, anchor(ui, "#GlanceTitle", "Height"));
         assertEquals(AlmanacLayout.RECORD_HEIGHT, anchor(ui, "#RecordCard", "Height"));
@@ -581,8 +581,9 @@ class AlmanacPageDocumentTest {
 
         // Nothing clips a child to a plate: on the least plate a banner draws, its words and its button stay inside.
         int words = anchor(banner, "#PlateText", "Top") + anchor(banner, "#PlateTitle", "Height")
-                + anchor(banner, "#PlateLine", "Height") + anchor(banner, "#PlateText", "Bottom");
-        assertTrue(words <= AlmanacView.BANNER_MIN, "a banner's title and line fit its least height: " + words);
+                + anchor(banner, "#PlateLine", "Top") + BODY_LINE + anchor(banner, "#PlateLine", "Bottom")
+                + anchor(banner, "#PlateText", "Bottom");
+        assertTrue(words <= AlmanacView.BANNER_MIN, "a banner's title and a one-line line fit its least height: " + words);
         Matcher control = Pattern.compile("@ZigControlHeight\\s*=\\s*(\\d+)\\s*;").matcher(document("Common/ZigTokens.ui"));
         assertTrue(control.find(), "the kit spells a control's height");
         assertTrue(anchor(banner, "#PlateAction", "Top") + anchor(banner, "#PlateAction", "Bottom")
@@ -1170,6 +1171,9 @@ class AlmanacPageDocumentTest {
         assertTrue(m.find(), object + " says " + key);
         return Integer.parseInt(m.group(1));
     }
+
+    /** One line of the kit's body text at 14, as the client draws it. */
+    private static final int BODY_LINE = 19;
 
     private static int anchor(@Nonnull String ui, @Nonnull String id, @Nonnull String key) {
         return leaf(property(block(ui, id), "Anchor"), key);

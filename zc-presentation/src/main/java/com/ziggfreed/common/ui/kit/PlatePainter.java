@@ -90,6 +90,7 @@ public final class PlatePainter {
         PillPainter.paint(cmd, hero + " #HeroChip", plate.chip());
         KitPaint.text(cmd, hero + " #HeroTitle", plate.title());
         KitPaint.optional(cmd, hero + " #HeroDates", plate.dates());
+        KitPaint.tooltip(cmd, hero + " #HeroDates", plate.dates());
         KitPaint.optional(cmd, hero + " #HeroNext", plate.next());
         UiRetint.fill(cmd, hero + " #HeroAccent", plate.accentHex());
     }

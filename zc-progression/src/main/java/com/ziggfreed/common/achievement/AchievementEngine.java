@@ -37,6 +37,7 @@ import com.ziggfreed.common.progress.ObjectiveWhile;
 import com.ziggfreed.common.progress.ProgressDispatchTap;
 import com.ziggfreed.common.progress.StatThresholdProbe;
 import com.ziggfreed.common.progress.ZoneRef;
+import com.ziggfreed.common.progress.runtime.MomentPayload;
 import com.ziggfreed.common.progress.runtime.ProgressionFeedbackHook;
 import com.ziggfreed.common.progress.runtime.ProgressionSystem;
 import com.ziggfreed.common.progress.runtime.ProgressionSystemGate;
@@ -404,6 +405,13 @@ public final class AchievementEngine {
         dispatch(subject, kindId, target, qualifier, amount, null, DispatchOptions.FULL);
     }
 
+    /** The full {@code dispatch} for an event whose producer has no record of its own to hand over. */
+    public void dispatch(@Nonnull Subject subject, @Nonnull String kindId, @Nonnull String target,
+                         @Nullable String qualifier, long amount, @Nullable ZoneRef zone,
+                         @Nonnull DispatchOptions options) {
+        dispatch(subject, kindId, target, qualifier, amount, zone, options, null);
+    }
+
     /**
      * Feed one progress event to this subject's achievements: advance every matching criterion of
      * every achievement they have not earned yet, and earn any whose criteria that completes.
@@ -417,13 +425,16 @@ public final class AchievementEngine {
      *   <li>target, qualifier, and zone must all match, before the store is asked anything;
      *   <li>an achievement already earned, or gated shut, is skipped;
      *   <li>an outstanding criterion's own {@code While} must hold ({@link ObjectiveWhile#holds}, asked only
-     *   of a criterion that writes one);
+     *   of a criterion that writes one, and with what {@code payload} knows of the moment);
      *   <li>the registered kind decides whether the amount is added or treated as a current value.
      * </ol>
+     *
+     * @param payload the producer's own record of the moment, read by a criterion's {@code While} and nothing
+     *                else here; null when it has none
      */
     public void dispatch(@Nonnull Subject subject, @Nonnull String kindId, @Nonnull String target,
                          @Nullable String qualifier, long amount, @Nullable ZoneRef zone,
-                         @Nonnull DispatchOptions options) {
+                         @Nonnull DispatchOptions options, @Nullable MomentPayload payload) {
         if (options.tapObservers()) {
             try {
                 tap.observe(subject, kindId, target, qualifier, amount, zone);
@@ -472,7 +483,7 @@ public final class AchievementEngine {
                 continue;
             }
             // The criterion's own condition, last so a criterion that cannot move asks nothing.
-            if (!ObjectiveWhile.holds(subject, criterion)) {
+            if (!ObjectiveWhile.holds(subject, criterion, payload)) {
                 continue;
             }
             int before = state.current();
@@ -1059,6 +1070,11 @@ public final class AchievementEngine {
      * {@link #refreshStatThresholds}), which runs FIRST so anything it completes is earned by the
      * sweep below in the same pass.
      *
+     * <p><b>And it is where a RETIRED achievement is given to whoever did the deed before it was
+     * retired</b> ({@link Achievement#grantedBy()}, {@link #grantRetired}): one place for every such
+     * achievement, asked of the saved records every time, so it does not matter whether the player
+     * first logs in on the day of the update or a year after it.
+     *
      * <p>Deliberately non-destructive: an achievement whose definition has gone is LEFT alone (it may
      * come back), and nothing already earned is ever taken back. The one thing it revisits on an earned
      * achievement is what is left to collect: {@link #offerAddedClaimRewards} puts one whose Claim list
@@ -1079,10 +1095,13 @@ public final class AchievementEngine {
         int changed = prunePins(subject);
         changed += refreshStatThresholds(subject);
         for (Achievement achievement : List.copyOf(achievements.values())) {
-            if (store.status(subject, achievement.id()).isUnlocked() || !achievement.available()) {
+            if (store.status(subject, achievement.id()).isUnlocked()) {
                 continue;
             }
-            if (allCriteriaComplete(subject, achievement) && unlock(subject, achievement)) {
+            boolean earned = achievement.available()
+                    ? allCriteriaComplete(subject, achievement) && unlock(subject, achievement)
+                    : grantRetired(subject, achievement);
+            if (earned) {
                 changed++;
             }
         }
@@ -1092,6 +1111,30 @@ public final class AchievementEngine {
             store.markDirty(subject);
         }
         return changed;
+    }
+
+    /**
+     * Give this subject a retired achievement their saved records prove
+     * ({@link AchievementGates#grantsRetired}), or do nothing. It goes through {@link #unlock} like
+     * any other earn, so it is recorded once, told to the player once, and pays and waits by the same
+     * rules. Once it is theirs its criteria are written as met: the moments they counted are gone, and
+     * a feat a player holds must not read "0 of 3" where its steps are listed.
+     *
+     * <p>{@link AchievementGates#canProgress} is asked too, so a {@code Requires} beside the proof (a
+     * feature an owner switched off) holds a retired achievement back as it holds a live one, until
+     * the self-heal after it opens again.
+     */
+    private boolean grantRetired(@Nonnull Subject subject, @Nonnull Achievement achievement) {
+        if (achievement.grantedBy() == null
+                || !safeGate(() -> gates.canProgress(subject, achievement), "canProgress", achievement)
+                || !safeGate(() -> gates.grantsRetired(subject, achievement), "grantsRetired", achievement)
+                || !unlock(subject, achievement)) {
+            return false;
+        }
+        for (ObjectiveDef criterion : achievement.criteria()) {
+            store.setCriterionProgress(subject, achievement.id(), criterion.id(), criterion.amount());
+        }
+        return true;
     }
 
     // ==================== Standing-value criteria ====================

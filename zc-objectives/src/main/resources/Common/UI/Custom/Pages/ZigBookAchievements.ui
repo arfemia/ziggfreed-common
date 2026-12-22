@@ -14,7 +14,8 @@ $ZW = "../Common/ZigKit.ui";
 // then a thin rule, filling a toolbar row and its gap. #Filters is Browse's second row: the status segments
 // (Pages/ZigSegment.ui, the kit's SegmentPainter), the category dropdown and the sort dropdown.
 //
-// #Overview scrolls: the hero card and the next-milestone card, the category tiles (Pages/ZigCollectionTile.ui in
+// #Overview scrolls: the hero card and the next-milestone card (both 132 high, #CardStrut, and as tall as the taller
+// one's words need), the category tiles (Pages/ZigCollectionTile.ui in
 // a wrapping grid), and three strips of compact rows (Pinned, Recently earned, Nearly there).
 //
 // #Split is Browse's and Statistics' list and page: the list of collapsible sections at the left (the kit's
@@ -94,11 +95,15 @@ Group #Achievements {
 
     Group #CardRow {
       LayoutMode: Left;
-      Anchor: (Height: 132, Bottom: $ZK.@ZigSpace4);
+      Anchor: (Bottom: $ZK.@ZigSpace4);
+
+      Group #CardStrut {
+        Anchor: (Width: 0, Height: 132);
+      }
 
       // Earned of total and the points, one completion bar, and the rewards still to collect.
       Group #Hero {
-        Anchor: (Width: 620, Height: 132);
+        Anchor: (Width: 620);
         LayoutMode: Top;
         Padding: (Full: $ZK.@ZigSpace3);
         Background: (TexturePath: "../Common/ContainerPanelPatch.png", Border: 4);
@@ -144,17 +149,21 @@ Group #Achievements {
 
         Group #HeroWaiting {
           LayoutMode: Left;
-          Anchor: (Height: 28, Top: $ZK.@ZigSpace2);
+          Anchor: (Top: $ZK.@ZigSpace2);
           Visible: false;
+
+          Group #WaitingStrut {
+            Anchor: (Width: 0, Height: 28);
+          }
 
           Label #HeroWaitingLine {
             FlexWeight: 1;
             Text: "";
-            Style: (...$ZX.@ZigBodyStyle, TextColor: $ZK.@ZigAccent, RenderBold: true, Wrap: true, WrapMaxLines: 1);
+            Style: (...$ZX.@ZigBodyStyle, TextColor: $ZK.@ZigAccent, RenderBold: true, Wrap: true);
           }
 
           Button #HeroShow {
-            Anchor: (Width: 100, Height: 28);
+            Anchor: (Width: 100, Height: 28, Top: 0);
             Style: $ZS.@ZigButtonSecondaryStyle;
 
             Label #Label {
@@ -173,7 +182,7 @@ Group #Achievements {
       // The next points milestone: its name, Collect when it pays, its bar, its rewards and how many follow.
       // #Track is where rung markers sit along the bar.
       Group #Milestone {
-        Anchor: (Width: 630, Height: 132);
+        Anchor: (Width: 630);
         LayoutMode: Top;
         Padding: (Full: $ZK.@ZigSpace3);
         Background: (TexturePath: "../Common/ContainerPanelPatch.png", Border: 4);
@@ -181,16 +190,19 @@ Group #Achievements {
 
         Group #MsHead {
           LayoutMode: Left;
-          Anchor: (Height: 32);
+
+          Group #MsHeadStrut {
+            Anchor: (Width: 0, Height: 32);
+          }
 
           Label #MsTitle {
             FlexWeight: 1;
             Text: "";
-            Style: (...$ZX.@ZigHeadingStyle, Wrap: true, WrapMaxLines: 1);
+            Style: (...$ZX.@ZigHeadingStyle, Wrap: true);
           }
 
           Button #MsCollect {
-            Anchor: (Width: 120, Height: 32, Left: $ZK.@ZigSpace2);
+            Anchor: (Width: 120, Height: 32, Top: 0, Left: $ZK.@ZigSpace2);
             Style: $ZS.@ZigButtonCollectStyle;
             Visible: false;
 
@@ -243,18 +255,22 @@ Group #Achievements {
 
         Group #MsFoot {
           LayoutMode: Left;
-          Anchor: (Height: 20, Top: $ZK.@ZigSpace2);
+          Anchor: (Top: $ZK.@ZigSpace2);
+
+          Group #MsFootStrut {
+            Anchor: (Width: 0, Height: 20);
+          }
 
           Label #MsRewards {
             FlexWeight: 1;
             Text: "";
-            Style: (...$ZX.@ZigCaptionStyle, Wrap: true, WrapMaxLines: 1);
+            Style: (...$ZX.@ZigCaptionStyle, Wrap: true);
           }
 
           Label #MsAfter {
             Anchor: (Width: 220);
             Text: "";
-            Style: (...$ZX.@ZigCaptionStyle, HorizontalAlignment: End, Wrap: true, WrapMaxLines: 1);
+            Style: (...$ZX.@ZigCaptionStyle, HorizontalAlignment: End, Wrap: true);
           }
         }
       }
