@@ -9,6 +9,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -300,6 +301,9 @@ class KitSelectorsTest {
                 null, null, null);
         TierCardPainter.paint(r.cmd(), r.events(), "#Cards", List.of(open, locked, bare),
                 card -> EventData.of("Dungeon", card.id()));
+        assertTrue(Arrays.stream(r.cmd().getCommands()).anyMatch(command -> command.selector != null
+                && command.selector.startsWith("#Cards[1] #Card.TooltipText")),
+                "a locked card, whose week the card may cut short, still reads it whole on hover");
         PayMarkPainter.paint(r.cmd(), "#Mark", new PayMark(null, Message.raw("No pay"), 0));
         r.cmd().clear("#Marks");
         PayMarkPainter.append(r.cmd(), "#Marks", full);
@@ -377,15 +381,15 @@ class KitSelectorsTest {
 
         Recorder w = new Recorder(Map.of());
         List<DetailLine> sentences = new ArrayList<>(List.of(
-                DetailLine.bullet(Message.raw("A sentence"), Message.raw("Under it")).wrapped(),
-                DetailLine.of(Picture.NONE, Message.raw("Words alone")).wrapped()));
+                DetailLine.bullet(Message.raw("A sentence"), Message.raw("Under it")),
+                DetailLine.of(Picture.NONE, Message.raw("Words alone"))));
         for (Tick tick : Tick.values()) {
             sentences.add(new DetailLine(Picture.NONE, Message.raw("A step"), null, null, tick, null, true)
-                    .withSub(Message.raw("Under it")).wrapped());
+                    .withSub(Message.raw("Under it")));
         }
         DetailPainter.lines(w.cmd(), w.events(), "#Steps", sentences, line -> null);
         w.record();
-        w.assertDeclared("DetailPainter's wrapped lines");
+        w.assertDeclared("DetailPainter's ticked lines");
     }
 
     /**

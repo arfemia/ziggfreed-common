@@ -16,7 +16,8 @@ $ZS = "../Common/ZigStyles.ui";
 // #CompareActions: Use build N (#UseButton) and its price (#UsePrice), Save to the build in use first (#SaveFirstButton,
 // only when it changed since saved) and Save the one in use as build N (#SaveHereButton, armed on its first press). The
 // page draws no Back of its own: the page base (ui/ZigPage) adds the family's one Back above the frame, back to the tree.
-// Height inside the frame's padding: hero 128 + body 430 + 12 + 40 + 12 + 40 = 662 of 714.
+// Height inside the frame's padding: hero 128 + body 430 + 12 + 40 + 12 + 40 = 662 of 714, room for a second line in the
+// warning and in the price.
 
 $C.@PageOverlay {}
 
@@ -158,10 +159,14 @@ $F.@ZigDecoratedFrame {
 
     Group #CompareWarn {
       LayoutMode: Left;
-      Anchor: (Height: 40, Top: 12);
+      Anchor: (Top: 12);
       Padding: (Right: 14);
       Background: (Color: $ZK.@ZigSurfaceWaiting);
       Visible: false;
+
+      Group #WarnStrut {
+        Anchor: (Width: 0, Height: 40);
+      }
 
       Group #CompareWarnEdge {
         Anchor: (Width: 3, Right: 11);
@@ -171,16 +176,20 @@ $F.@ZigDecoratedFrame {
       Label #CompareWarnLine {
         FlexWeight: 1;
         Text: "";
-        Style: (...$ZX.@ZigBodyStyle, VerticalAlignment: Center, Wrap: true, WrapMaxLines: 1);
+        Style: (...$ZX.@ZigBodyStyle, VerticalAlignment: Center, Wrap: true);
       }
     }
 
     Group #CompareActions {
       LayoutMode: Left;
-      Anchor: (Height: 40, Top: 12);
+      Anchor: (Top: 12);
+
+      Group #ActionStrut {
+        Anchor: (Width: 0, Height: 40);
+      }
 
       Button #UseButton {
-        Anchor: (Width: 220, Height: 40);
+        Anchor: (Width: 220, Height: 40, Top: 0);
         Style: $ZS.@ZigButtonPrimaryStyle;
 
         Label #Label {
@@ -191,10 +200,10 @@ $F.@ZigDecoratedFrame {
       }
 
       Label #UsePrice {
-        Anchor: (Width: 300, Height: 40, Left: 16);
+        Anchor: (Width: 300, Left: 16);
         Text: "";
         Visible: false;
-        Style: (...$ZX.@ZigBodyStyle, VerticalAlignment: Center, Wrap: true, WrapMaxLines: 1);
+        Style: (...$ZX.@ZigBodyStyle, VerticalAlignment: Center, Wrap: true);
       }
 
       Group #ActionSpace {
@@ -202,7 +211,7 @@ $F.@ZigDecoratedFrame {
       }
 
       Button #SaveFirstButton {
-        Anchor: (Width: 260, Height: 40, Right: 12);
+        Anchor: (Width: 260, Height: 40, Top: 0, Right: 12);
         Style: $ZS.@ZigButtonSecondaryStyle;
         Visible: false;
 
@@ -214,7 +223,7 @@ $F.@ZigDecoratedFrame {
       }
 
       Button #SaveHereButton {
-        Anchor: (Width: 340, Height: 40);
+        Anchor: (Width: 340, Height: 40, Top: 0);
         Style: $ZS.@ZigButtonSecondaryStyle;
 
         Label #Label {

@@ -611,8 +611,7 @@ record AlmanacPagePlan(@Nonnull LedgerModel seasons, @Nullable String selected, 
         List<DetailLine> bullets = new ArrayList<>();
         for (AlmanacNoteAsset.Bullet bullet : note.bullets()) {
             bullets.add(DetailLine.bullet(AlmanacText.authored(bullet.titleKey(), bullet.titleKey()),
-                    bullet.flavorKey() == null ? null : AlmanacText.authored(bullet.flavorKey(), bullet.flavorKey()))
-                    .wrapped());
+                    bullet.flavorKey() == null ? null : AlmanacText.authored(bullet.flavorKey(), bullet.flavorKey())));
         }
         return new NotePlan(note.titleKey() == null ? null : AlmanacText.authored(note.titleKey(), note.titleKey()),
                 note.flavorKey() == null ? null : AlmanacText.authored(note.flavorKey(), note.flavorKey()),

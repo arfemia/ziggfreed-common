@@ -280,7 +280,7 @@ public final class DungeonGatePage extends ToastablePage<DungeonGateEventData> {
         List<TierPays.Pay> pays = TierPays.of(tier);
         return new TierCard(next.id(), null, word, in == null ? null : key("gate.party.inside", GateParty.names(in)),
                 week(next, tier), pays.isEmpty() ? null : key("gate.pays"), TierPays.slots(pays),
-                TierPays.note(pays, TierCardPainter.PAYS_SHOWN), null, null, null, lock);
+                TierPays.note(pays, TierCardPainter.PAYS_SHOWN), null, null, TierPays.line(pays), lock);
     }
 
     /** What a rung meets this week, by name; a daily's line says its rooms are the same for every party today. */
@@ -331,7 +331,7 @@ public final class DungeonGatePage extends ToastablePage<DungeonGateEventData> {
         }
         List<DetailLine> lines = new ArrayList<>(met.size());
         for (String omen : met) {
-            lines.add(DetailLine.bullet(RunOmens.name(omen), RunOmens.description(omen)).wrapped());
+            lines.add(DetailLine.bullet(RunOmens.name(omen), RunOmens.description(omen)));
         }
         boolean any = !lines.isEmpty();
         cmd.set("#GateOmensHead.Visible", any);

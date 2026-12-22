@@ -8,7 +8,7 @@ $ZW = "../Common/ZigKit.ui";
 // is.
 //
 // TOP, #StanceHeader: the stance's picture (#StancePic), its name (#StanceName), a line on what it is for
-// (#StanceLead, up to two lines: about 750 wide between the picture and the figures, never near an ellipsis), and
+// (#StanceLead, room for two lines, the header growing for more: #HeaderStrut), and
 // two kit figures, the slots open (#SlotsOpen) and the faces held (#FacesHeld).
 //
 // #StanceTabs: the kit's view tabs (Pages/ZigViewTab.ui, appended by ViewTabPainter), one per stance shown. A thin rule
@@ -35,7 +35,11 @@ $F.@ZigDecoratedFrame {
 
     Group #StanceHeader {
       LayoutMode: Left;
-      Anchor: (Height: 64, Bottom: $ZK.@ZigSpace2);
+      Anchor: (Bottom: $ZK.@ZigSpace2);
+
+      Group #HeaderStrut {
+        Anchor: (Width: 0, Height: 64);
+      }
 
       $ZW.@ZigPicture #StancePic {
         @Size = $ZK.@ZigPicHeader;
@@ -53,9 +57,8 @@ $F.@ZigDecoratedFrame {
         }
 
         Label #StanceLead {
-          Anchor: (Height: 36);
           Text: "";
-          Style: (...$ZX.@ZigCaptionStyle, VerticalAlignment: Start, Wrap: true, WrapMaxLines: 2);
+          Style: (...$ZX.@ZigCaptionStyle, VerticalAlignment: Start, Wrap: true);
         }
       }
 

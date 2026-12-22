@@ -353,7 +353,7 @@ final class KitGallery {
         TierCard read = new TierCard("read", null, tierTitle(2), text("tier.inside"), text("tier.week"), pay,
                 pays.subList(0, 3), text("tier.paynote"), mark("half", 2), null, text("tier.tip"), null);
         TierCard locked = new TierCard("locked", null, tierTitle(3), null, text("tier.week"), pay, pays,
-                text("tier.paynote"), null, null, null,
+                text("tier.paynote"), null, null, text("tier.tip"),
                 new TierCard.Lock(text("tier.lockline"), text("tier.lockhow")));
         TierCardPainter.paint(cmd, events, "#GalTierCards", List.of(open, daily, read, locked), card -> null);
     }

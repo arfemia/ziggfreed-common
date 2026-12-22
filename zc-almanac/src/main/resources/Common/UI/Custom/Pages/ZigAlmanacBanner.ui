@@ -5,8 +5,8 @@ $ZS = "../Common/ZigStyles.ui";
 // An inline banner of a season on the Almanac page (Pages/ZigAlmanacPage.ui), appended by
 // com.ziggfreed.common.almanac.page.AlmanacPage into #Sections and addressed by index as "#Sections[i] #Id".
 //
-// #Plate is the body's width (906) and the banner's own height, its whole Anchor set by the page (64 to 240; 120 as
-// written here). Its layers stack like the hero plate's, bottom up: the plate itself; #PlateArt, the banner's art
+// #Plate is the body's width (906) and at least the banner's own height: that height is #PlateStrut's, whose whole Anchor
+// the page sets (64 to 240; 120 as written here), and a #PlateLine too long for it grows the plate. Its layers stack like the hero plate's, bottom up: the plate itself; #PlateArt, the banner's art
 // (an AssetImage, shown only when there is art); #PlateSky and #PlateGlow, two white layers the page tints to
 // compose a banner with no art; #PlateItems, its item pictures, each placed by its own anchor; #PlateFade, the dark
 // ramp its words sit on; #PlateText, its title and line; #PlateAction, its button (a rich button: its words on
@@ -18,8 +18,12 @@ Group #ZigAlmanacBanner {
 
   Group #Plate {
     LayoutMode: Full;
-    Anchor: (Width: 906, Height: 120);
+    Anchor: (Width: 906);
     Background: "../Common/ZigHeroPlate.png";
+
+    Group #PlateStrut {
+      Anchor: (Left: 0, Top: 0, Width: 0, Height: 120);
+    }
 
     AssetImage #PlateArt {
       Anchor: (Full: 0);
@@ -62,10 +66,10 @@ Group #ZigAlmanacBanner {
       }
 
       Label #PlateLine {
-        Anchor: (Height: 22);
+        Anchor: (Top: 1, Bottom: 2);
         Text: "";
         Visible: false;
-        Style: (...$ZX.@ZigBodyStyle, TextColor: $ZK.@ZigInkStrong, Wrap: true, WrapMaxLines: 1);
+        Style: (...$ZX.@ZigBodyStyle, TextColor: $ZK.@ZigInkStrong, Wrap: true);
       }
     }
 

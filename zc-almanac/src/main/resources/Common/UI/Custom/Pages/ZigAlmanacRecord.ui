@@ -19,7 +19,7 @@ Group #ZigAlmanacRecord {
     Anchor: (Bottom: $ZK.@ZigSpace3);
     Text: "";
     Visible: false;
-    Style: (...$ZX.@ZigBodyStyle, Wrap: true, WrapMaxLines: 4);
+    Style: (...$ZX.@ZigBodyStyle, Wrap: true);
   }
 
   Group #RecBlocks {
@@ -30,6 +30,6 @@ Group #ZigAlmanacRecord {
     Anchor: (Top: $ZK.@ZigSpace2);
     Text: "";
     Visible: false;
-    Style: (...$ZX.@ZigCaptionStyle, Wrap: true, WrapMaxLines: 2);
+    Style: (...$ZX.@ZigCaptionStyle, Wrap: true);
   }
 }

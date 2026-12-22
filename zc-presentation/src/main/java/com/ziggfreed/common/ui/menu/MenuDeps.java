@@ -36,8 +36,9 @@ public final class MenuDeps {
      * also declares the header row's four hosts: {@code #TitleContainer}, {@code #BrandingLogo} (an
      * {@code AssetImage} in the logo's 260:97 shape, hidden with a blank fallback, for the painter to give an
      * {@code .AssetPath} and show), {@code #PanelTitle} (the page writes its own title there first, so a
-     * server name written over it wins) and {@code #BrandingDescriptionRight} (hidden). A painter writes those
-     * only then, since a selector the page lacks disconnects the player.
+     * server name written over it wins) and {@code #BrandingDescriptionRight} (hidden; the painter also puts
+     * the description on its tooltip, which a page that holds it to one line shows). A painter writes those only then,
+     * since a selector the page lacks disconnects the player.
      */
     @FunctionalInterface
     public interface BrandingPainter {
