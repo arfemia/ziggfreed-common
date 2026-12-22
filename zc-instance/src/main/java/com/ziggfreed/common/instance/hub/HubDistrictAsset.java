@@ -33,7 +33,7 @@ import com.ziggfreed.common.season.SeasonGate;
  *   "Season":   "Harvest_Feast",
  *   "Lot":      { "Id": "North", "Size": "Large" },
  *   "Prefab":   { "Base": "MyPack.Hub.Guild_Hall", "Overlays": ["MyPack.Hub.Guild_Hall_Banners"],
- *                 "Floor": "Rock_Chalk_Brick_Smooth" },
+ *                 "KeepContainers": false },
  *   "Anchors":  [ { "Name": "Trainer", "At": { "X": 4, "Y": 1, "Z": -6 }, "Yaw": 180 } ],
  *   "Marker":   { "Icon": "Warp.png", "NameKey": "mypack.hub.guild_hall", "Anchor": "Trainer" }
  * }
@@ -186,7 +186,7 @@ public final class HubDistrictAsset implements JsonAssetWithMap<String, DefaultA
         return out;
     }
 
-    /** {@code Prefab.Floor}, trimmed, or null to leave the lot's ground unfloored. */
+    /** {@code Prefab.Floor}, trimmed, or null to take the hub template's own floor. */
     @Nullable
     public String floor() {
         return trimmed(prefab == null ? null : prefab.floor);
@@ -311,9 +311,10 @@ public final class HubDistrictAsset implements JsonAssetWithMap<String, DefaultA
                 .appendInherited(new KeyedCodec<>("Floor", Codec.STRING, false),
                         (o, v) -> o.floor = v, o -> o.floor, (o, p) -> o.floor = p.floor)
                 .metadata(EditorSchema.assetRef(BlockType.class))
-                .documentation("The block the lot's ground is laid in, out to the middle of the streets around it, "
-                        + "under the prefab. Unauthored, the lot has no ground of its own but what its prefab "
-                        + "brings.").add()
+                .documentation("The block the lot's ground is laid in, under the prefab. It reaches to the middle of "
+                        + "the streets around the lot too, but the hub's street prefabs (Streets in the hub's "
+                        + "template) are painted over it, so in the shipped hub it shows only inside the lot. "
+                        + "Unauthored, it is the hub's own ground (Floor in the hub's template).").add()
                 .appendInherited(new KeyedCodec<>("KeepContainers", Codec.BOOLEAN, false),
                         (o, v) -> o.keepContainers = v, o -> o.keepContainers,
                         (o, p) -> o.keepContainers = p.keepContainers)

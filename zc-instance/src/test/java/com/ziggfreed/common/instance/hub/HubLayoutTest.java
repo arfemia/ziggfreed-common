@@ -90,6 +90,46 @@ class HubLayoutTest {
     }
 
     @Test
+    void theStreetsAreEveryColumnNoDistrictMayWrite() {
+        List<Box> streets = HubPlan.streetGround();
+        Box reach = HubLots.reach();
+        long paved = 0;
+        for (int i = 0; i < streets.size(); i++) {
+            Box street = streets.get(i);
+            paved += (long) (street.max().x() - street.min().x() + 1) * (street.max().z() - street.min().z() + 1);
+            for (Lot lot : HubLots.all()) {
+                assertFalse(street.overlaps(lot.box()), "a street never writes on " + lot.id() + "'s district");
+            }
+            for (int j = i + 1; j < streets.size(); j++) {
+                assertFalse(street.overlaps(streets.get(j)), "a street's cell is painted by one stretch");
+            }
+        }
+        long built = 0;
+        for (Lot lot : HubLots.all()) {
+            built += (long) lot.size().span() * lot.size().span();
+        }
+        long area = (long) (reach.max().x() - reach.min().x() + 1) * (reach.max().z() - reach.min().z() + 1);
+        assertEquals(area, paved + built, "the lots and the streets together are the hub's whole ground");
+    }
+
+    @Test
+    void aTemplateNamingNeitherFloorNorStreetsLeavesNoStreetOpenToTheVoid() {
+        assertEquals(HubPlan.DEFAULT_FLOOR, HubPlan.groundBlock(null), "a template that names no Floor still has one");
+        assertEquals(HubPlan.DEFAULT_FLOOR, HubPlan.groundBlock(" "), "nor does a blank one empty the streets");
+        List<Box> floor = HubPlan.streetFloor();
+        Box reach = HubLots.reach();
+        for (int x = reach.min().x(); x <= reach.max().x(); x++) {
+            for (int z = reach.min().z(); z <= reach.max().z(); z++) {
+                Cell cell = new Cell(x, HubLots.FLOOR_Y, z);
+                boolean onLot = HubLots.all().stream().anyMatch(lot -> lot.box().contains(cell));
+                boolean floored = floor.stream().anyMatch(box -> box.contains(cell));
+                assertEquals(!onLot, floored, "the hub's own floor is laid on every street column and on no lot: "
+                        + x + " " + z);
+            }
+        }
+    }
+
+    @Test
     void everySideLotFacesTheConcourse() {
         assertEquals(2, lot("North").turns(), "a North-facing prefab turns twice to face South, toward the middle");
         assertEquals(0, lot("South").turns());

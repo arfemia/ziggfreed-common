@@ -2,7 +2,8 @@
   "$Comment": [
     "The per-kit mapping import_kit.py reads: which vanilla cave-node graph a kit's pieces come from, which prefab pools it",
     "imports, how its pools are named, tagged and given roles, and how its door classes are named.",
-    "Graph: folders under CaveRoot whose .node.json files are the kit's graph. Pools: prefab-name prefixes to import (a pool",
+    "Graph: the starts of the SeedNames (folder form) of the cave nodes that make the kit's graph, wherever the game keeps",
+    "their files. Pools: prefab-name prefixes to import (a pool",
     "outside them is skipped, and so is every join to it). PieceRoot: the prefix cut from a pool to make the piece name in",
     "Zc_Kit_<Kit>_<Piece>. Tags: the engine's own Tags map (key to values) on every room, Kit naming the kit; TagRules add",
     "values by pool prefix (Section: a level or part of the kit), and a Cap takes, key by key, every value of the rooms",
@@ -16,8 +17,9 @@
     "cells a piece leaves unlisted inside its Box with it. Rock_Stone for the Stone and Cursed Crypt kits: the most common",
     "solid block across the Cursed Crypt's pieces (about twice the next), the most common block facing the Stone kit's",
     "carved air (just ahead of Rock_Quartzite), and the natural rock of the zone vanilla digs both into. FillRules give a",
-    "pool prefix its own Fill, the first rule naming the pool winning. CaveRoot: the folder a kit's Graph folders and",
-    "node names are under; a kit may name its own (a graph in another zone), else this one. Plugs: true gives every",
+    "pool prefix its own Fill, the first rule naming the pool winning. CaveRoot: the game's folder of cave nodes, one",
+    "folder a zone. Zones: the zone folders a kit's nodes are read from; a kit may name its own (a graph in another zone),",
+    "else these. Plugs: true gives every",
     "door Kind no imported Cap closes a plug cap, Zc_Kit_<Kit>_Plug[_<Kind>]: PlugPrefab (vanilla's empty prefab) over a",
     "slab Box one block deep across the widest doorway of the Kind, filled with Fill at paint time. Vanilla digs these",
     "kits into rock, so a doorway its graph leaves open runs into rock, and the plug is that rock, shaped like the Stone",
@@ -25,7 +27,8 @@
   ],
   "ClipDepth": 1,
   "PlugPrefab": "Dungeon.Dungeon_Empty",
-  "CaveRoot": "Server/World/Default/Zones/Zone1_Tier1/Cave",
+  "CaveRoot": "Server/WorldGen/CaveNodes",
+  "Zones": ["Shared", "Zone1_Tier1"],
   "Kits": {
     "Stone": {
       "Graph": ["Dungeons/Dungeon"],
@@ -172,8 +175,8 @@
     },
     "Shale": {
       "$Comment": [
-        "Vanilla's Shale dungeon graph is Zone 3's (Zone3_Tier1/Cave/Dungeons; the Tier2 and Tier3 copies differ only",
-        "in their Mask file), so this kit names its own CaveRoot. Its Room_Small and Room_Medium pools serve all three",
+        "Vanilla's Shale dungeon graph is Zone 3's (Dungeons in Zone3_Tier1; the Tier2 and Tier3 copies differ only",
+        "in their Mask file), so this kit names its own Zones. Its Room_Small and Room_Medium pools serve all three",
         "levels and Room_Large the third, so they carry those levels' Section values. Its OffGrid corridors are named",
         "in the graph under Dungeon.Shale.System_2, a folder that holds none, so vanilla pastes nothing there and they",
         "are left out. Fill is Rock_Shale, the most common solid block across its pieces and the zone's own rock. The",
@@ -181,7 +184,7 @@
         "have one door each (side rooms off the tunnels), and Corridors_Drop is a dead end whose floor falls away."
       ],
       "Plugs": true,
-      "CaveRoot": "Server/World/Default/Zones/Zone3_Tier1/Cave",
+      "Zones": ["Shared", "Zone3_Tier1"],
       "Graph": ["Dungeons"],
       "Pools": ["Dungeon.Shale.Level_1.", "Dungeon.Shale.Level_2.", "Dungeon.Shale.Level_3.",
                 "Dungeon.Shale.Room_Small.", "Dungeon.Shale.Room_Medium.", "Dungeon.Shale.Room_Large."],
