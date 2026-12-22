@@ -666,6 +666,11 @@ public final class TrackAsset implements JsonAssetWithMap<String, DefaultAssetMa
         return List.copyOf(out);
     }
 
+    /** Does this track run the gain factor {@code factor} (any case)? */
+    public boolean runs(@Nonnull String factor) {
+        return gainFactors().stream().anyMatch(factor::equalsIgnoreCase);
+    }
+
     /** Does this track write its own {@code Gain.Factors} list (rather than the usual order)? */
     public boolean writesGainFactors() {
         return gain != null && gain.factors != null;

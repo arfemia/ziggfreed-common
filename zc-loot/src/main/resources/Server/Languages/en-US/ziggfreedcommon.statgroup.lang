@@ -6,4 +6,5 @@ attack = Attack
 defense = Defense
 body = Body
 gathering = Gathering
+xp = XP
 other = Other

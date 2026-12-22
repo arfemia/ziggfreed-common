@@ -440,7 +440,8 @@ public final class TrackService {
             // Only a consumer's own seam in place of the pipeline: what it did is one multiplier with no name.
             terms = List.of(GainTerm.ofStep("", landed / asked));
         }
-        return new GainPreview(key, asked, landed,
+        long room = Math.max(0L, ceiling(def, trial.capLevel()) - before.value());
+        return new GainPreview(key, asked, landed, room,
                 landed > 0.0 ? GainPreview.Status.PAYS : GainPreview.Status.STOPPED,
                 landed > 0.0 ? null : trial.stoppedAt(), terms);
     }
@@ -897,6 +898,11 @@ public final class TrackService {
         return Math.max(def.table().minimum(), Math.min(def.ceiling(), value));
     }
 
+    /** The most a gain carries a climb to: {@code def}'s ceiling, or the start of a lower {@code capLevel} (0 for none). */
+    private static long ceiling(@Nonnull TrackDef def, int capLevel) {
+        return capLevel >= 1 ? Math.min(def.ceiling(), def.table().ceiling(capLevel)) : def.ceiling();
+    }
+
     /**
      * {@code before} moved by {@code amount}, pure: the fraction carried, a gain stopped at the track's ceiling
      * (the fraction dropped there), a loss stopped at the curve's level 1, and the best level raised to wherever
@@ -913,7 +919,7 @@ public final class TrackService {
      */
     @Nonnull
     static TrackRecord moved(@Nonnull TrackDef def, @Nonnull TrackRecord before, double amount, int capLevel) {
-        long ceiling = capLevel >= 1 ? Math.min(def.ceiling(), def.table().ceiling(capLevel)) : def.ceiling();
+        long ceiling = ceiling(def, capLevel);
         long floor = def.table().minimum();
         double accumulated = before.fraction() + amount;
         long whole = (long) accumulated;

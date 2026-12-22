@@ -6,6 +6,7 @@ import javax.annotation.Nonnull;
 
 import com.ziggfreed.common.entity.PlayerActivity;
 import com.ziggfreed.common.track.GainTerm;
+import com.ziggfreed.common.track.TrackText;
 
 /**
  * The {@value GainFactors#IDLE} factor: a gain pays nothing while its player has gone longer than the track settings'
@@ -17,6 +18,9 @@ import com.ziggfreed.common.track.GainTerm;
 final class IdleGainFactor implements GainFactor {
 
     public static final IdleGainFactor INSTANCE = new IdleGainFactor();
+
+    /** What a player who has gone idle reads. */
+    private static final String STOPS = TrackText.PREFIX + "gain.stopped.idle";
 
     private IdleGainFactor() {
     }
@@ -34,7 +38,7 @@ final class IdleGainFactor implements GainFactor {
                 return amount;
             }
             if (call.explaining()) {
-                call.say(GainTerm.multiplies(GainTerm.IDLE, 0.0));
+                call.say(GainTerm.stops(GainTerm.IDLE, STOPS));
             }
             return 0.0;
         };
