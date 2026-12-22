@@ -98,8 +98,6 @@ class ZigBookAchievementsDocumentTest {
         String ui = code(DOCUMENT);
         assertTrue(own(block(ui, "Group " + AchievementsTab.ROOT)).contains(
                 "Anchor: (Height: " + LedgerLayout.BODY_HEIGHT + ");"), "the tab fills the shell's tab body");
-        String toolbarRow = "Anchor: (Height: " + LedgerLayout.TOOLBAR_HEIGHT + ", Bottom: " + LedgerLayout.TOOLBAR_GAP
-                + ");";
         String toolbar = own(block(ui, "Group " + AchievementsTab.TOOLBAR));
         assertTrue(toolbar.contains("LayoutMode: Top;") && toolbar.contains("Anchor: (Height: "
                 + (LedgerLayout.TOOLBAR_HEIGHT + LedgerLayout.TOOLBAR_GAP) + ");"),
@@ -110,7 +108,8 @@ class ZigBookAchievementsDocumentTest {
         assertTrue(rule.contains("Anchor: (Height: " + AchievementsTab.RULE_HEIGHT + ");")
                 && rule.contains("Background: (Color: $ZK.@ZigDivider);"), "a thin line under the strip");
         String filters = own(block(ui, "Group " + AchievementsTab.FILTERS));
-        assertTrue(filters.contains(toolbarRow), "the filter row is a toolbar row too");
+        assertTrue(filters.contains("Anchor: (Bottom: " + LedgerLayout.TOOLBAR_GAP + ");"),
+                "the filter row grows with its segments' words, a toolbar row's gap under it");
         assertTrue(filters.contains("Visible: false;"), "Browse shows the filter row");
 
         assertTrue(own(block(ui, "Group " + AchievementsTab.LIST_COLUMN)).contains(

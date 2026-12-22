@@ -41,8 +41,8 @@ public final class StepTilePainter {
             StepTile tile = tiles.get(i);
             cmd.append(grid, TEMPLATE);
             String t = KitPaint.child(grid, i) + " #Tile";
-            // Appended just now, so each part still reads as the template draws it (the gold number, the words after
-            // the steps and the edge hidden): only a part that differs from that is written (PAGELAG).
+            // Appended just now, so each part still reads as the template draws it (the words after the steps and
+            // the edge hidden, the gold number empty): only a part that differs from that is written (PAGELAG).
             if (tile.selected()) {
                 ZigStyles.apply(cmd, t + ".Style", ZigStyles.Name.TILE_SELECTED, null);
             }
@@ -52,7 +52,6 @@ public final class StepTilePainter {
                 KitPaint.text(cmd, t + " #Sub", tile.sub());
             }
             if (tile.level() != null) {
-                cmd.set(t + " #Level.Visible", true);
                 KitPaint.text(cmd, t + " #Level", tile.level());
             }
             StripPainter.paintInButton(cmd, t + " #Strip", tile.steps());

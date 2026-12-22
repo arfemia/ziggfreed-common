@@ -1,6 +1,5 @@
 $C = "../Common.ui";
 $F = "../Common/ZigFrames.ui";
-$ZK = "../Common/ZigTokens.ui";
 $ZX = "../Common/ZigText.ui";
 $ZW = "../Common/ZigKit.ui";
 
@@ -47,8 +46,8 @@ $F.@ZigMenuFrame {
       }
 
       Group #StatsGroups {
-        LayoutMode: Left;
-        Anchor: (Height: $ZK.@ZigControlHeight, Bottom: 12);
+        LayoutMode: LeftWrap;
+        Anchor: (Bottom: 12);
       }
 
       Group #StatsColumns {

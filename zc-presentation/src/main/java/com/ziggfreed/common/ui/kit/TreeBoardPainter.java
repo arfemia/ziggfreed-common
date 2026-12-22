@@ -184,7 +184,7 @@ public final class TreeBoardPainter {
             String slot = KitPaint.child(host2, c);
             cmd.setObject(slot + ".Anchor", columnAnchor(width, c < count - 1 ? COLUMN_GAP : 0));
             String col = slot + " #Column";
-            KitPaint.text(cmd, col + " #ColName", column.name());
+            name(cmd, col, column.name());
             cmd.set(col + " #ColName.Style.TextColor", column.accent());
             KitPaint.optional(cmd, col + " #ColPoints", column.points());
             KitPaint.optional(cmd, col + " #ColNext", size.small() ? null : column.next());
@@ -402,7 +402,7 @@ public final class TreeBoardPainter {
             BoardColumn now = next.columns().get(c);
             String col = KitPaint.child(b + " #Columns", c) + " #Column";
             if (!KitPaint.same(was.name(), now.name())) {
-                KitPaint.text(cmd, col + " #ColName", now.name());
+                name(cmd, col, now.name());
             }
             if (!was.accent().equals(now.accent())) {
                 cmd.set(col + " #ColName.Style.TextColor", now.accent());
@@ -496,6 +496,12 @@ public final class TreeBoardPainter {
             }
         }
         return -1;
+    }
+
+    /** A column's branch name, whole on its tooltip too, since a long one meeting the points beside it is cut. */
+    private static void name(@Nonnull UICommandBuilder cmd, @Nonnull String col, @Nonnull Message name) {
+        KitPaint.text(cmd, col + " #ColName", name);
+        KitPaint.tooltip(cmd, col + " #ColName", name);
     }
 
     /** A column's place as the one whole Anchor the client takes: its width and the gap after it. */

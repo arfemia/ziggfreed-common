@@ -320,9 +320,8 @@ final class KitGalleryTrack {
         List<TrackTile> tiles = sampleTiles();
         TilePainter.trackTiles(cmd, events, "#GalTrackTiles", tiles, tile -> null);
         cmd.clear("#GalTrackRuns");
-        // The three fit one row of the gallery's width, so the run is one row tall.
         String run = TilePainter.sideSection(cmd, "#GalTrackRuns", 0, text("branch.first"),
-                Msg.key(PREFIX + "branch.points", 48), TilePainter.compactRunHeight(tiles.size(), tiles.size()));
+                Msg.key(PREFIX + "branch.points", 48));
         TilePainter.trackTilesCompact(cmd, events, run, tiles, tile -> null, tile -> null);
     }
 

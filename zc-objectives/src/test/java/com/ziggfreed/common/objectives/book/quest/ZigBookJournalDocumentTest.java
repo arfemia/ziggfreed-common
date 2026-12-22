@@ -97,10 +97,12 @@ class ZigBookJournalDocumentTest {
         String ui = code(DOCUMENT);
         assertTrue(own(block(ui, "Group #Journal")).contains("Anchor: (Height: " + LedgerLayout.BODY_HEIGHT + ");"),
                 "the tab fills the shell's body");
-        assertTrue(own(block(ui, "Group #Toolbar")).contains("Anchor: (Height: " + LedgerLayout.TOOLBAR_HEIGHT
-                + ", Bottom: " + LedgerLayout.TOOLBAR_GAP + ");"), "the toolbar row and its gap");
-        assertTrue(own(block(ui, "Group #Split")).contains("Anchor: (Height: " + LedgerLayout.SPLIT_HEIGHT + ");"),
-                "the list-and-page split");
+        assertTrue(own(block(ui, "Group #Toolbar")).contains("Anchor: (Bottom: " + LedgerLayout.TOOLBAR_GAP + ");"),
+                "the toolbar grows with its segments' words, its gap under it");
+        assertTrue(own(block(ui, "$C.@DropdownBox #CategoryDropdown")).contains("Height: "
+                + LedgerLayout.TOOLBAR_HEIGHT), "a toolbar of one-line words is a control high");
+        assertTrue(own(block(ui, "Group #Split")).contains("FlexWeight: 1;"),
+                "the list-and-page split takes what the toolbar leaves");
         assertTrue(own(block(ui, "Group #ListColumn")).contains("Anchor: (Width: " + LedgerLayout.LIST_WIDTH + ");"),
                 "the list column");
         String list = own(block(ui, "Group #List"));

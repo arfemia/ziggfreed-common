@@ -108,12 +108,16 @@ $F.@ZigDecoratedFrame {
 
       Group #SplitRow {
         LayoutMode: Left;
-        Anchor: (Height: 44, Top: 12);
+        Anchor: (Top: 12);
         Visible: false;
+
+        Group #SplitStrut {
+          Anchor: (Width: 0, Height: 44);
+        }
 
         Group #SplitBar {
           FlexWeight: 1;
-          LayoutMode: Left;
+          LayoutMode: LeftWrap;
         }
 
         $C.@DropdownBox #Pick {
@@ -133,8 +137,12 @@ $F.@ZigDecoratedFrame {
 
       Group #ControlBar {
         LayoutMode: Left;
-        Anchor: (Height: 54, Top: 12);
+        Anchor: (Top: 12);
         Visible: false;
+
+        Group #ControlStrut {
+          Anchor: (Width: 0, Height: 54);
+        }
 
         Group #SortGroup {
           FlexWeight: 1;
@@ -149,7 +157,6 @@ $F.@ZigDecoratedFrame {
 
           Group #SortBar {
             LayoutMode: Left;
-            Anchor: (Height: $ZK.@ZigControlHeight);
 
             $ZW.@ZigSegment #SortBest {
               @Anchor = (Right: 6);
@@ -176,7 +183,6 @@ $F.@ZigDecoratedFrame {
 
           Group #ViewBar {
             LayoutMode: Left;
-            Anchor: (Height: $ZK.@ZigControlHeight);
 
             $ZW.@ZigSegment #ViewRankings {
               @Anchor = (Right: 6);

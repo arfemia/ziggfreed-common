@@ -95,7 +95,7 @@ $F.@ZigDecoratedFrame {
 
       Group #TabBar {
         LayoutMode: Left;
-        Anchor: (Height: $ZK.@ZigControlHeight, Bottom: $ZK.@ZigSpace3);
+        Anchor: (Bottom: $ZK.@ZigSpace3);
 
         $ZW.@ZigSegment #TabHere {
           @Anchor = (Right: $ZK.@ZigSpace2);

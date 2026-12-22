@@ -18,7 +18,7 @@ Group #Journal {
 
   Group #Toolbar {
     LayoutMode: Left;
-    Anchor: (Height: 32, Bottom: 12);
+    Anchor: (Bottom: 12);
 
     $ZW.@ZigSegment #SegAll {}
     $ZW.@ZigSegment #SegProgress {}
@@ -46,8 +46,8 @@ Group #Journal {
   }
 
   Group #Split {
+    FlexWeight: 1;
     LayoutMode: Left;
-    Anchor: (Height: 772);
 
     Group #ListColumn {
       Anchor: (Width: 500);
