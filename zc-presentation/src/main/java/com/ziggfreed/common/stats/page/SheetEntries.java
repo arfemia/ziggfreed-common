@@ -5,12 +5,7 @@ import java.util.Comparator;
 import java.util.List;
 
 import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
 
-import org.bson.BsonDocument;
-import org.bson.BsonString;
-
-import com.hypixel.hytale.codec.ExtraInfo;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
@@ -19,7 +14,6 @@ import com.ziggfreed.common.loot.stamp.StatGroups;
 import com.ziggfreed.common.loot.stamp.StatPictures;
 import com.ziggfreed.common.loot.stamp.StatWords;
 import com.ziggfreed.common.stats.StatHolds;
-import com.ziggfreed.common.stats.sources.Giver;
 import com.ziggfreed.common.stats.sources.StatContribution;
 import com.ziggfreed.common.stats.sources.StatContribution.How;
 import com.ziggfreed.common.stats.sources.StatContribution.State;
@@ -27,8 +21,6 @@ import com.ziggfreed.common.stats.sources.StatGivers;
 import com.ziggfreed.common.stats.sources.StatLine;
 import com.ziggfreed.common.stats.sources.StatSheet;
 import com.ziggfreed.common.ui.kit.Picture;
-import com.ziggfreed.common.ui.route.Destination;
-import com.ziggfreed.common.ui.route.Destinations;
 import com.ziggfreed.common.util.WarnOnce;
 
 /**
@@ -128,7 +120,7 @@ final class SheetEntries implements StatPageSource {
 
         List<StatPageRow> waiting = new ArrayList<>();
         for (StatContribution one : points.waiting()) {
-            Message figure = one.how() == How.MULTIPLIES ? StatPageText.line("times", one.amount())
+            Message figure = one.how() == How.MULTIPLIES ? GiverRows.times(one.amount())
                     : StatWords.figure(id, one.amount());
             waiting.add(row(line, one, figure, player));
         }
@@ -138,7 +130,7 @@ final class SheetEntries implements StatPageSource {
             sections.add(new StatPageDetail.Section("counting", StatPageText.line("section.counting"), counting, false));
         }
         if (!waiting.isEmpty()) {
-            sections.add(new StatPageDetail.Section("waiting", StatPageText.line("section.waiting"), waiting, true));
+            sections.add(StatPageDetail.Section.notCounting(waiting));
         }
         return new StatPageDetail(notes, sections);
     }
@@ -147,47 +139,24 @@ final class SheetEntries implements StatPageSource {
     private record Sized(double points, @Nonnull StatPageRow row) {
     }
 
-    /** One giver's row; one that cannot be read keeps its number and loses its words, so the column still adds up. */
+    /** One giver's row ({@link GiverRows#row}): how it multiplies, when it counts and the limit it shares, under it. */
     @Nonnull
     private static StatPageRow row(@Nonnull StatLine line, @Nonnull StatContribution one, @Nonnull Message figure,
             @Nonnull Ref<EntityStore> player) {
-        try {
-            Giver giver = StatGivers.of(one, player);
+        return GiverRows.row(line.statId(), one, figure, player, () -> {
             List<Message> under = new ArrayList<>();
-            if (giver.what() != null) {
-                under.add(giver.what());
-            }
             if (one.how() == How.MULTIPLIES && one.state() == State.COUNTING) {
                 under.add(StatPageText.line("multiplies", one.amount()));
             }
-            Message when = when(one);
+            Message when = GiverRows.when(one);
             if (when != null) {
                 under.add(when);
             }
             if (sharesALimit(line, one)) {
                 under.add(StatPageText.line("shared", StatWords.figure(line.statId(), one.shared().max())));
             }
-            return StatPageRow.of(giver.name(), figure).pictured(Picture.of(giver.picture()))
-                    .saying(under.isEmpty() ? null : Msg.lines(under)).opening(screen(giver.opens()));
-        } catch (Throwable t) {
-            FAILURES.warn("row:" + one.giver(), "[stats] the giver '" + one.giver() + "' of " + line.statId()
-                    + " could not be drawn, so its row says only what it gives", t);
-            return StatPageRow.of(StatPageText.line("row.unknown"), figure)
-                    .saying(one.state() == State.COUNTING ? null : StatPageText.line("when.unknown"));
-        }
-    }
-
-    /** When it counts; null for one that always does. A row that does not count now always says something. */
-    @Nullable
-    private static Message when(@Nonnull StatContribution one) {
-        if (one.state() == State.OFF_HERE) {
-            return StatPageText.line("when.off_here");
-        }
-        Message words = one.words();
-        if (words != null) {
-            return StatPageText.line("when", words);
-        }
-        return one.state() == State.COUNTING ? null : StatPageText.line("when.unknown");
+            return under;
+        });
     }
 
     /** Does the limit {@code one} shares with others hold it, alone or beside another on this stat? */
@@ -209,24 +178,5 @@ final class SheetEntries implements StatPageSource {
         return StatPageRow.of(StatWords.line(share.statId(), StatWords.signed(share.points(), false)), null)
                 .pictured(Picture.of(StatPictures.of(share.statId()))).saying(StatPageText.line("beside"))
                 .showing(share.statId());
-    }
-
-    /** The screen {@code opens} names, or null when nothing on this server opens it. */
-    @Nullable
-    private static Destination screen(@Nullable Giver.Opens opens) {
-        if (opens == null || !Destinations.isRegistered(opens.type())) {
-            return null;
-        }
-        try {
-            BsonDocument link = new BsonDocument("Type", new BsonString(opens.type()));
-            if (opens.field() != null && opens.target() != null) {
-                link.append(opens.field(), new BsonString(opens.target()));
-            }
-            return Destination.CODEC.decode(link, new ExtraInfo());
-        } catch (Throwable t) {
-            FAILURES.warn("screen:" + opens.type(), "[stats] a giver names the screen '" + opens.type()
-                    + "', which does not read as a link, so its row opens nothing", t);
-            return null;
-        }
     }
 }

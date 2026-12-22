@@ -19,5 +19,5 @@
     }
   ],
   "HideFromTooltip": false,
-  "Tags": { "ZigStatGroup": [ "Body" ], "ZigOwnerPool": [ "true" ] }
+  "Tags": { "ZigIcon": [ "Potion_Signature_Lesser" ], "ZigStatGroup": [ "Body" ], "ZigOwnerPool": [ "true" ] }
 }

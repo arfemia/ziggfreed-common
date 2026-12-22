@@ -5,5 +5,5 @@
   "Max": 0.0,
   "Shared": false,
   "HideFromTooltip": false,
-  "Tags": { "ZigGrantFamily": [ "Combat" ] }
+  "Tags": { "ZigStatGroup": [ "Attack" ], "ZigIcon": [ "Weapon_Mace_Copper" ], "ZigGrantFamily": [ "Combat" ] }
 }

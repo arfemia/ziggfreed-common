@@ -366,9 +366,7 @@ public final class StatSheet {
 
         @Nonnull
         private StatContribution boundBy(@Nonnull BoundGrants.Held held, @Nonnull State state, boolean inTotal) {
-            return StatContribution.of(giverOf(held.key()), held.modifier().getAmount(), howOf(held.modifier()))
-                    .boundTo(held.conditions(), held.holdSeconds()).standing(state, inTotal)
-                    .sharing(sharedBy(held.conditions()));
+            return given(held).standing(state, inTotal).sharing(sharedBy(held.conditions()));
         }
 
         /** The share {@code conditions} name, as the smallest limit the player's grants naming it write; null for none. */
@@ -390,6 +388,16 @@ public final class StatSheet {
             }
             return bridge == null ? null : bridge.itemOfKey(key, on);
         }
+    }
+
+    /**
+     * The bound grant {@code held} as one that counts: its giver, spelled as the sheet's own rows spell it, its amount
+     * and what it is bound to. For a reader of {@link BoundGrants.Held} beside a sheet (the grants that paid on an act).
+     */
+    @Nonnull
+    public static StatContribution given(@Nonnull BoundGrants.Held held) {
+        return StatContribution.of(giverOf(held.key()), held.modifier().getAmount(), howOf(held.modifier()))
+                .boundTo(held.conditions(), held.holdSeconds());
     }
 
     /** {@code key} as its giver reads it: a bound grant's without the runtime prefix. */

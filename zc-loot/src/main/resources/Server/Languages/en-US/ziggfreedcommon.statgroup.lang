@@ -6,4 +6,7 @@ attack = Attack
 defense = Defense
 body = Body
 gathering = Gathering
+abilities = Abilities
+crafting = Crafting
+xp = XP
 other = Other

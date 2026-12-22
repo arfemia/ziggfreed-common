@@ -3,6 +3,7 @@ package com.ziggfreed.common.track.gain;
 import javax.annotation.Nonnull;
 
 import com.ziggfreed.common.track.GainTerm;
+import com.ziggfreed.common.track.TrackText;
 import com.ziggfreed.common.track.world.TrackRules;
 import com.ziggfreed.common.track.world.TrackWorldRules;
 
@@ -16,6 +17,9 @@ final class WorldGainFactor implements GainFactor {
 
     public static final WorldGainFactor INSTANCE = new WorldGainFactor();
 
+    /** What a player reads where the world turns the track off. */
+    private static final String STOPS = TrackText.PREFIX + "gain.stopped.world";
+
     private WorldGainFactor() {
     }
 
@@ -24,6 +28,6 @@ final class WorldGainFactor implements GainFactor {
     public GainStep compile(@Nonnull GainScope scope) {
         TrackRules rules = TrackWorldRules.forWorld(scope.world());
         return rules == null ? GainStep.NONE : GainStep.times(GainTerm.WORLD, rules.gainMultiplier(scope.trackId(),
-                scope.categoryId(), scope.def().asset().pooled()));
+                scope.categoryId(), scope.def().asset().pooled()), STOPS);
     }
 }

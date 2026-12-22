@@ -9,7 +9,8 @@ import com.hypixel.hytale.server.core.Message;
 
 /**
  * What the Your Stats page reads beside its grid for one {@link StatPageEntry}: a few plain lines under its title (a cap
- * in both numbers), then its lists of givers.
+ * in both numbers), then its lists of givers. One with notes and no list reads as its notes alone; one with neither says
+ * that nothing gives it.
  */
 public record StatPageDetail(@Nonnull List<Message> notes, @Nonnull List<Section> sections) {
 
@@ -27,6 +28,12 @@ public record StatPageDetail(@Nonnull List<Message> notes, @Nonnull List<Section
             Objects.requireNonNull(id, "id");
             Objects.requireNonNull(title, "title");
             rows = List.copyOf(rows);
+        }
+
+        /** The dimmed list of what would count and does not now, titled the same on every entry. */
+        @Nonnull
+        public static Section notCounting(@Nonnull List<StatPageRow> rows) {
+            return new Section("waiting", StatPageText.line("section.waiting"), rows, true);
         }
     }
 

@@ -5,5 +5,5 @@
   "Max": 0.0,
   "Shared": false,
   "HideFromTooltip": false,
-  "Tags": { "ZigGrantFamily": [ "Combat" ], "ZigCeiling": [ "0" ] }
+  "Tags": { "ZigStatGroup": [ "Attack" ], "ZigIcon": [ "Weapon_Longsword_Copper" ], "ZigGrantFamily": [ "Combat" ], "ZigCeiling": [ "0" ] }
 }

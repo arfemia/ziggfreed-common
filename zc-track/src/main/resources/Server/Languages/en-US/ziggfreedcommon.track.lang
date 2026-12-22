@@ -38,6 +38,56 @@ giver.on_track = {0}, {1}
 giver.points = Points in {0}
 giver.talent = A talent
 
+# What raises or cuts a track's XP, on its page in Your Stats, beside the talents, gear and boosts that name themselves:
+# what the climb's prestige adds, the world's rule for the track, the rested pool, being idle, a bonus with no better
+# name, and what a limit took back (giver.held.*): the cap on bonus XP, the cap on boosts, bonuses that share one limit,
+# any other limit, and the floor that keeps a gain from falling below nothing.
+giver.prestige = Prestige
+giver.world = This world
+giver.rested = Rested XP
+giver.idle = Standing idle
+giver.bonus = Bonus XP
+giver.held.bonus = The most that bonus XP can add
+giver.held.boost = The most that boosts can add
+giver.held.shared = Some of these share one limit
+giver.held.other = A limit
+giver.held.least = A gain never falls below nothing
+
+# A track on the Your Stats page. On its tile {0} is the track and {1} what it earns more or less, with its sign and
+# percent ("Mining XP: +104%").
+gain.tile = {0} XP: {1}
+gain.tile.none = {0} XP: none
+gain.tile.top = {0} XP: top level
+
+# Its page. In gain.pays {0} is what an act is worth before any bonus and {1} what the player gets for it; in gain.cut {0}
+# is what the bonuses make of it and {1} the XP left before the top level.
+gain.pays = A gain worth {0, number} XP pays you {1, number} now.
+gain.cut = All of this comes to {0, number}, but only {1, number} is left before the top level.
+gain.base = What you do sets the base amount. Repeating one thing in one spot can pay less.
+gain.nothing = Nothing raises it right now.
+
+# Its lists, each title over rows of talents, boosts, items and food: what adds together, what adds on the result of that,
+# what then multiplies, and what is added at the very end from a pool that runs out.
+gain.section.adding = What adds to it
+gain.section.adding.more = Then added on the result
+gain.section.multiplying = Then multiplied by
+gain.section.on_top = Then added on top
+
+# Under or beside a row: XP added from a pool, how long a boost or a meal still lasts ({0} a time such as 12m), the XP the
+# pool still holds, and a boost that waits behind a stronger one.
+gain.on_top = +{0, number} XP
+gain.left = {0} left
+gain.pool = {0, number} XP left to use up
+gain.outdone = A stronger boost counts instead
+
+# In place of the lists where a gain pays nothing. {0} is the track; in gain.stopped.by {1} is what stops it, by its name.
+gain.top = {0} is at its top level.
+gain.locked = You do not meet what {0} needs yet.
+gain.stopped = {0} gives no XP right now.
+gain.stopped.by = {0} gives no XP right now, because of this: {1}.
+gain.stopped.idle = XP is paused until you move.
+gain.stopped.world = This world gives no {0} XP.
+
 # The Claims tab's list of choices waiting. In claims.row.meta {0} is how many choices wait on the track.
 claims.section = Choices waiting
 claims.row.meta = {0, number} {0, plural, one {choice} other {choices}} waiting

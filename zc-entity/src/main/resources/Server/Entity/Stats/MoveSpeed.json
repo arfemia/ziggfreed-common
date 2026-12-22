@@ -5,5 +5,5 @@
   "Max": 0.0,
   "Shared": false,
   "HideFromTooltip": false,
-  "Tags": { "ZigStatGroup": [ "Body" ], "ZigCeiling": [ "100" ] }
+  "Tags": { "ZigIcon": [ "Ingredient_Feathers_Dark" ], "ZigStatGroup": [ "Body" ], "ZigCeiling": [ "100" ] }
 }

@@ -190,10 +190,12 @@ public final class StatsPage extends ZigPage<StatsEventData> {
         }
         List<StatPageEntry> rest = new ArrayList<>(all);
         rest.removeAll(vitals);
-        // Those a link asked for, then group by group, what counts before what waits, and ids that start alike together.
+        // Those a link asked for, then group by group, what counts before what waits, what is no stat (a track, whose
+        // page opens the stats behind it) before the stats, and ids that start alike together.
         rest.sort(Comparator.comparingInt((StatPageEntry entry) -> asked(entry))
                 .thenComparing(StatPageEntry::group, StatGroups.ORDER)
                 .thenComparing(entry -> entry.state() == StatPageEntry.State.IDLE)
+                .thenComparing(entry -> StatWords.isShown(entry.id()))
                 .thenComparing(StatPageEntry::id, String.CASE_INSENSITIVE_ORDER));
         List<String> groups = new ArrayList<>();
         groups.add(ALL);
@@ -213,7 +215,8 @@ public final class StatsPage extends ZigPage<StatsEventData> {
             read = !vitals.isEmpty() ? vitals.get(0) : rest.isEmpty() ? null : rest.get(0);
         }
         picked = read == null ? null : read.id();
-        return new Shown(vitals, groups, grid, !rest.isEmpty(), read);
+        // Another source's entry (a track) is no stat, so it does not stand for one.
+        return new Shown(vitals, groups, grid, rest.stream().anyMatch(entry -> StatWords.isShown(entry.id())), read);
     }
 
     /** Where a link asked for {@code entry}, or past them all. */
@@ -262,7 +265,7 @@ public final class StatsPage extends ZigPage<StatsEventData> {
         }
         return new DetailView(read.picture().or(STAND_IN), read.line(),
                 detail.notes().isEmpty() ? null : Msg.lines(detail.notes()), null, List.of(), null, null, null,
-                blocks.isEmpty() ? StatPageText.line(empty) : null, blocks, List.of(), null);
+                blocks.isEmpty() && detail.notes().isEmpty() ? StatPageText.line(empty) : null, blocks, List.of(), null);
     }
 
     @Nonnull

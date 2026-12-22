@@ -4,5 +4,6 @@
   "Min": -1000.0,
   "Max": 80.0,
   "Shared": false,
-  "HideFromTooltip": false
+  "HideFromTooltip": false,
+  "Tags": { "ZigStatGroup": [ "Defense" ], "ZigIcon": [ "Weapon_Shield_Copper" ] }
 }

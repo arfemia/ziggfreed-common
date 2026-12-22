@@ -1,0 +1,5 @@
+{
+  "$Comment": "The game's StaminaRegenDelay stat (how long stamina waits before it refills), pictured by the game's stamina potion wherever a page draws it beside what raises it, and listed under Body on the Your Stats page. Point Icon at another item or texture, or Group at another group, to change it.",
+  "Icon": { "ItemId": "Potion_Stamina" },
+  "Group": "Body"
+}

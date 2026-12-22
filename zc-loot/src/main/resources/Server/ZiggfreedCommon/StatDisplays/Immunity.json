@@ -1,0 +1,5 @@
+{
+  "$Comment": "The game's Immunity stat (at its full it makes the player briefly immune to control), pictured by the game's purifying potion wherever a page draws it beside what raises it, and listed under Defense on the Your Stats page. Point Icon at another item or texture, or Group at another group, to change it.",
+  "Icon": { "ItemId": "Potion_Purify" },
+  "Group": "Defense"
+}
