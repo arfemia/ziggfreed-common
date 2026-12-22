@@ -76,6 +76,14 @@ public final class ActWords {
     }
 
     /**
+     * Does {@code condition} say itself what it asks of a grant's holder, its own words ({@link Holding}) or a mod's
+     * for its kind ({@link #contributeHolding})? So it can hold as the holder stands, whatever a hit may also answer.
+     */
+    static boolean namesHolding(@Nonnull Condition condition) {
+        return condition instanceof Holding || HOLDING.containsKey(condition.getClass());
+    }
+
+    /**
      * One condition asked of a grant's holder, in words, first found: a mod's own words for its kind
      * ({@link #contributeHolding}), the condition's own ({@link Holding}), else the line keyed by its registered id,
      * {@code ziggfreedcommon.act.while.<id>} lower-cased ({@code while.zigmoving}: "while you move"), its

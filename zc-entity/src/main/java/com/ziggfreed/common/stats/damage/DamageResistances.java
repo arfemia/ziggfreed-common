@@ -1,5 +1,6 @@
 package com.ziggfreed.common.stats.damage;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -16,6 +17,7 @@ import com.hypixel.hytale.server.core.modules.entitystats.EntityStatMap;
 import com.hypixel.hytale.server.core.modules.entitystats.asset.EntityStatType;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.damage.DamageCauseIds;
+import com.ziggfreed.common.stats.StatHolds;
 import com.ziggfreed.common.stats.StatIndexCache;
 import com.ziggfreed.common.util.LowerKeys;
 
@@ -283,6 +285,59 @@ public final class DamageResistances {
             }
         }
         return points;
+    }
+
+    /**
+     * How {@code statId} is held on {@code holder}, for a page ({@link StatHolds}): a type's own stat, the every-type
+     * one, a source of either or {@value #ROLL_STAT_ID}, with what is summed beside it before the one ceiling and the
+     * type whose native resistance takes its room first. Null for any other stat. It says nothing to a hit.
+     */
+    @Nullable
+    public static StatHolds.Hold holdOf(@Nonnull ComponentAccessor<EntityStore> accessor,
+            @Nonnull Ref<EntityStore> holder, @Nonnull EntityStatMap stats, @Nonnull String statId) {
+        String type = ROLL_STAT_ID.equalsIgnoreCase(statId) ? FALL : typeOfStat(statId);
+        Source source = null;
+        boolean everyType = EVERY_TYPE_STAT_ID.equalsIgnoreCase(statId);
+        for (Map.Entry<String, List<Source>> entry : SOURCES.entrySet()) {
+            for (Source one : type != null || everyType ? List.<Source>of() : entry.getValue()) {
+                if (one.statId().equalsIgnoreCase(statId)) {
+                    source = one;
+                    everyType = EVERY_TYPE.equals(entry.getKey());
+                    type = everyType ? null : canonicalType(entry.getKey());
+                    break;
+                }
+            }
+        }
+        if (type == null && !everyType) {
+            // A source of a type this server does not have is never read: it counts for nothing here.
+            return source == null ? null : StatHolds.Hold.of(0.0, false);
+        }
+        List<StatHolds.Share> with = new ArrayList<>();
+        if (type != null) {
+            with.addAll(StatHolds.sharesOf(stats, List.of(typeStatId(type)), statId));
+            with.addAll(sourceShares(stats, SOURCES.get(LowerKeys.of(type)), statId));
+        }
+        if (type == null || DamageTypes.bonusType(type) != null) {
+            with.addAll(StatHolds.sharesOf(stats, List.of(EVERY_TYPE_STAT_ID), statId));
+            with.addAll(sourceShares(stats, SOURCES.get(EVERY_TYPE), statId));
+        }
+        double points = source == null ? pointsOf(stats, statId) : sourcePoints(stats, List.of(source));
+        return StatHolds.Hold.of(points, allows(accessor, holder)).within(0.0, ceilingPercent(accessor, holder, stats))
+                .beside(with).resisting(type);
+    }
+
+    /** {@code sources}' readings as shares, each through its hold, {@code except} (any case) left out. */
+    @Nonnull
+    private static List<StatHolds.Share> sourceShares(@Nonnull EntityStatMap stats, @Nullable List<Source> sources,
+            @Nonnull String except) {
+        List<StatHolds.Share> out = new ArrayList<>();
+        for (Source source : sources == null ? List.<Source>of() : sources) {
+            double points = source.statId().equalsIgnoreCase(except) ? 0.0 : sourcePoints(stats, List.of(source));
+            if (points != 0.0) {
+                out.add(new StatHolds.Share(source.statId(), points));
+            }
+        }
+        return out;
     }
 
     /** Whether {@code statId} is a registered source of any type's resistance (ignoring case). */

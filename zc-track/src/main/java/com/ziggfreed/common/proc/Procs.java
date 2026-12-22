@@ -49,6 +49,7 @@ import com.ziggfreed.common.progress.gate.GateSpec;
 import com.ziggfreed.common.progress.gate.StoreGates;
 import com.ziggfreed.common.stats.CeilingTags;
 import com.ziggfreed.common.stats.MirroredStats;
+import com.ziggfreed.common.stats.StatHolds;
 import com.ziggfreed.common.stats.StatIndexCache;
 import com.ziggfreed.common.stats.condition.BoundGrants;
 import com.ziggfreed.common.stats.condition.ConditionalStatAsset;
@@ -113,6 +114,13 @@ public final class Procs {
 
     /** The cooldown-cut cap when {@value #COOLDOWN_CUT_STAT}'s file names none: the library's shipped number. */
     static final double FALLBACK_COOLDOWN_CUT_MAX = 50.0;
+
+    /** How {@value #COOLDOWN_CUT_STAT} is held, for a page ({@link StatHolds}): as {@link ProcCooldowns} holds it. */
+    @Nonnull
+    static StatHolds.Reader cooldownCutHold() {
+        return StatHolds.alone(COOLDOWN_CUT_STAT, StatHolds.EVERYWHERE, 0.0, stats -> Math.max(0.0, Math.min(100.0,
+                CeilingTags.ceilingOf(COOLDOWN_CUT_STAT, FALLBACK_COOLDOWN_CUT_MAX))));
+    }
 
     /** How often a holder's pass reads its counters, held effects and crouch again: four times a second. */
     public static final long PASS_EVERY_NANOS = 250_000_000L;

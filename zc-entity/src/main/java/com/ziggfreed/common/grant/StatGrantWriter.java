@@ -1,15 +1,18 @@
 package com.ziggfreed.common.grant;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
+import com.hypixel.hytale.server.core.modules.entity.condition.Condition;
 import com.hypixel.hytale.server.core.modules.entitystats.EntityStatMap;
 import com.hypixel.hytale.server.core.modules.entitystats.EntityStatValue;
 import com.hypixel.hytale.server.core.modules.entitystats.EntityStatsModule;
@@ -106,6 +109,31 @@ public final class StatGrantWriter implements GrantWriter {
                 }
                 out.merge(new StatGrantPlan.Target(landing.index(), one.key()), (float) amount, Float::sum);
             }
+        }
+        return out;
+    }
+
+    /**
+     * One amount a placement puts on a stat, added to its maximum: the key it is written under (a bound one's without
+     * the runtime prefix), the stat it lands on and what binds it.
+     */
+    public record Amount(@Nonnull String key, int stat, double amount, @Nonnull List<Condition> conditions,
+            double holdSeconds) {
+    }
+
+    /**
+     * Every amount writing {@code placed} under {@code owner} would put on a stat, bound or not, by the rules
+     * {@link #write} writes by; nothing is written. What a page listing grants a world switched off reads.
+     */
+    @Nonnull
+    public static List<Amount> amountsOf(@Nonnull String owner, @Nonnull List<Placed> placed) {
+        List<Amount> out = new ArrayList<>();
+        wanted(placed).forEach((target, amount) ->
+                out.add(new Amount(target.key(), target.stat(), amount, List.of(), 0.0)));
+        String prefix = owner + ":";
+        for (BoundGrants.Bound one : bound(placed, prefix)) {
+            out.add(new Amount(prefix + one.id(), StatIndexCache.resolve(one.statId()), one.modifier().getAmount(),
+                    Arrays.stream(one.conditions()).filter(Objects::nonNull).toList(), one.holdSeconds()));
         }
         return out;
     }

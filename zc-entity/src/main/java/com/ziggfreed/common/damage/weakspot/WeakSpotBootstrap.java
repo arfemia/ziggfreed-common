@@ -10,6 +10,7 @@ import com.hypixel.hytale.server.core.modules.entity.condition.Condition;
 import com.hypixel.hytale.server.core.modules.interaction.interaction.config.Interaction;
 import com.hypixel.hytale.server.core.plugin.PluginBase;
 import com.ziggfreed.common.entity.ZigGroundedCondition;
+import com.ziggfreed.common.stats.StatHolds;
 
 /**
  * Registers weak spots ({@link WeakSpots}) at plugin {@code setup()}: the hit step ({@link WeakSpotSystem}), the
@@ -31,6 +32,7 @@ public final class WeakSpotBootstrap {
             plugin.getCodecRegistry(Condition.CODEC).register(ZigGroundedCondition.TYPE_NAME,
                     ZigGroundedCondition.class, ZigGroundedCondition.codec());
             plugin.getEntityStoreRegistry().registerSystem(new WeakSpotSystem());
+            StatHolds.register("weak spots", WeakSpots.hold());
             plugin.getEventRegistry().register(LoadedAssetsEvent.class, Interaction.class,
                     (LoadedAssetsEvent<String, Interaction, IndexedLookupTableAssetMap<String, Interaction>> ev) ->
                             VanillaWeakSpots.markDirty());

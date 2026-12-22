@@ -15,6 +15,7 @@ import com.ziggfreed.common.health.HealthUtil;
 import com.ziggfreed.common.owner.OwnerFileBinding;
 import com.ziggfreed.common.owner.OwnerFileBindings;
 import com.ziggfreed.common.stats.RenamedStats;
+import com.ziggfreed.common.stats.StatHolds;
 import com.ziggfreed.common.stats.damage.TypedDamageBonuses;
 
 /**
@@ -43,6 +44,7 @@ public final class ConditionBootstrap {
         try {
             ConditionalStats.registerRetiredAliases();
             RenamedStats.register();
+            StatHolds.registerDeciding("conditional stats", ConditionalStats::holdOf);
             // NpcGroup:Zig_Boss_Or_Elite in a source or bonus row reads the same check as ZigBossOrElite (our rank
             // tag included), never a second list of bosses.
             BossRules.installMatchKey();
@@ -115,6 +117,9 @@ public final class ConditionBootstrap {
             TypedDamageBonuses.registerRouteTerm(ConditionalStats.ROUTE_TERM_OWNER, ConditionalStats::damagePoints);
             TypedDamageBonuses.registerRouteTerm(BoundGrants.ROUTE_TERM_OWNER, BoundGrants::damagePoints);
             HealthUtil.installHealingTerm(ConditionalStats::healingTerm);
+            // Declared here, since zc-core, which reads the stat, sits below StatHolds.
+            StatHolds.register("healing power", StatHolds.alone(HealthUtil.HEALING_POWER_STAT, StatHolds.EVERYWHERE,
+                    HealthUtil.MIN_HEALING_POWER, stats -> Double.POSITIVE_INFINITY));
             plugin.getEventRegistry().register(LoadedAssetsEvent.class, EntityEffect.class,
                     (LoadedAssetsEvent<String, EntityEffect, IndexedLookupTableAssetMap<String, EntityEffect>> ev) -> {
                         EffectFamilies.effectsLoaded(ev.getLoadedAssets());

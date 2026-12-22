@@ -26,6 +26,7 @@ import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.stats.CeilingTags;
+import com.ziggfreed.common.stats.StatHolds;
 import com.ziggfreed.common.stats.condition.BoundGrants;
 import com.ziggfreed.common.util.SafeLog;
 import com.ziggfreed.common.world.BlockRuleSystems;
@@ -165,6 +166,19 @@ public final class GatherSpeedSystem extends EntityEventSystem<EntityStore, Dama
     /** {@code sum} held between {@value #MIN_PERCENT} and {@code ceiling}. Pure. */
     static double held(double sum, double ceiling) {
         return Math.max(MIN_PERCENT, Math.min(ceiling, sum));
+    }
+
+    /**
+     * How the speed stats are held, for a page ({@link StatHolds}): every {@value #FAMILY_PREFIX} stat (a family's, a
+     * placed block's, a tall tree's, a mod's own line) and one step of the {@value #RHYTHM_STAT} chain beside
+     * {@value #SPEED_STAT}, under its one cap. This step asks no game mode itself: the engine does, before it. In
+     * creative its break interaction takes the block at once and hits none, so nothing here is ever sped up.
+     */
+    @Nonnull
+    static StatHolds.Reader hold() {
+        return StatHolds.family(SPEED_STAT, statId -> RHYTHM_STAT.equalsIgnoreCase(statId)
+                || statId.regionMatches(true, 0, FAMILY_PREFIX, 0, FAMILY_PREFIX.length()), GatherReads::usesUp,
+                MIN_PERCENT, stats -> CeilingTags.ceilingOf(SPEED_STAT, FALLBACK_CEILING));
     }
 
     /**

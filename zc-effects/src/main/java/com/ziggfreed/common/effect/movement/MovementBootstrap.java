@@ -4,6 +4,7 @@ import javax.annotation.Nonnull;
 
 import com.hypixel.hytale.server.core.plugin.PluginBase;
 import com.ziggfreed.common.effect.sync.StatEffectSync;
+import com.ziggfreed.common.stats.StatHolds;
 
 /**
  * Registers the movement pass ({@link MovementReconciler}): its channel on the one stat-to-effect pass, which keeps
@@ -24,5 +25,10 @@ public final class MovementBootstrap {
         plugin.getEntityStoreRegistry().registerSystem(new ThrowSpeeds.Launched());
         plugin.getEntityStoreRegistry().registerSystem(new ThrowSpeeds.Speeding());
         plugin.getEntityStoreRegistry().registerSystem(new ClimbSpeeds.Climbing());
+        // How the pass holds each stat, for a page that says how much of one counts.
+        StatHolds.register("move speed", MovementStats.speedHold());
+        StatHolds.register("knockback resistance", MovementStats.knockbackHold());
+        StatHolds.register("climb speed", MovementStats.climbHold());
+        StatHolds.register("throw speed", ThrowSpeeds.hold());
     }
 }

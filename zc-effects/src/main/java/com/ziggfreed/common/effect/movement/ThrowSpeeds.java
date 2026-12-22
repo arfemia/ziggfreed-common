@@ -23,6 +23,7 @@ import com.hypixel.hytale.server.core.modules.entitystats.EntityStatMap;
 import com.hypixel.hytale.server.core.modules.entitystats.EntityStatValue;
 import com.hypixel.hytale.server.core.modules.physics.component.Velocity;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.ziggfreed.common.stats.StatHolds;
 import com.ziggfreed.common.stats.StatIndexCache;
 import com.ziggfreed.common.util.SafeLog;
 
@@ -57,6 +58,12 @@ public final class ThrowSpeeds {
             Collections.synchronizedMap(new WeakHashMap<>());
 
     private ThrowSpeeds() {
+    }
+
+    /** How the stat is held, for a page ({@link StatHolds}): between the floor and the ceiling. */
+    @Nonnull
+    static StatHolds.Reader hold() {
+        return StatHolds.alone(THROW_SPEED, StatHolds.EVERYWHERE, FLOOR, stats -> CEILING);
     }
 
     /** The launch speed multiplier a {@value #THROW_SPEED} total gives, held to the floor and ceiling. Pure. */
