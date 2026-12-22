@@ -12,6 +12,7 @@ import com.hypixel.hytale.codec.KeyedCodec;
 import com.ziggfreed.common.asset.EditorSchema;
 import com.ziggfreed.common.i18n.ContentKeys;
 import com.ziggfreed.common.icon.IconSpec;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * An OPTIONAL override for one row on the shared progress-bar panel: what to call it, what to
@@ -40,6 +41,7 @@ import com.ziggfreed.common.icon.IconSpec;
  * {@code "Parent": "<override id>"} key, and a server owner's {@code mods/ziggfreedcommon/hud-rows.json}
  * entry restates only the leaves it wants different over whatever a pack authored under that id.
  */
+@Internal
 public final class HudRowAsset implements JsonAssetWithMap<String, DefaultAssetMap<String, HudRowAsset>> {
 
     /** Where these are authored. One folder, one file per override, the file name being the id. */

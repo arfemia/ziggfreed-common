@@ -7,6 +7,7 @@ import javax.annotation.Nonnull;
 
 import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
 import com.ziggfreed.common.asset.OwnerLayerReader;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.OwnerFiles;
 
 /**
@@ -14,6 +15,7 @@ import com.ziggfreed.common.util.OwnerFiles;
  * families in its own jar's asset pack, so they ride the pack layer; the owner layer, from
  * {@code mods/ziggfreedcommon/}{@value #OWNER_FILE}, wins over both. Every merge marks the family table.
  */
+@Internal
 public final class EffectFamilyConfig extends AbstractKeyedAssetConfig<EffectFamilyAsset> {
 
     /** The owner file over the families. */

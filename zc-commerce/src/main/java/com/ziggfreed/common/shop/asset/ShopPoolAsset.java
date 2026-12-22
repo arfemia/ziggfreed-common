@@ -22,6 +22,7 @@ import com.ziggfreed.common.commerce.asset.RotationAsset;
 import com.ziggfreed.common.commerce.asset.SelectionAsset;
 import com.ziggfreed.common.progress.asset.ContentMeta;
 import com.ziggfreed.common.text.ContentTextAsset;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * One ROTATING SHELF inside a storefront, at
@@ -50,6 +51,7 @@ import com.ziggfreed.common.text.ContentTextAsset;
  * <p>To retune a shelf somebody else shipped, override the file by id (a same-named file in a later
  * pack or in the owner layer), or ship your own with {@code Parent} set to theirs.
  */
+@Internal
 public final class ShopPoolAsset
         implements JsonAssetWithMap<String, DefaultAssetMap<String, ShopPoolAsset>> {
 

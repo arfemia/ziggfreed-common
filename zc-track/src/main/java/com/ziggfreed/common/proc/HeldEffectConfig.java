@@ -8,6 +8,7 @@ import java.util.TreeMap;
 import javax.annotation.Nonnull;
 
 import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The {@code defaults < pack < owner} fold of every {@link HeldEffectAsset}, and the live ones in id order (skeletons,
@@ -15,6 +16,7 @@ import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
  * gate on a mod through their top-level {@code Requires}. Every effect a file names, live or switched off, is listed
  * too: the one taken off when its hold is not met.
  */
+@Internal
 public final class HeldEffectConfig extends AbstractKeyedAssetConfig<HeldEffectAsset> {
 
     /** The store's mod-gate label, which its drop lines carry. */

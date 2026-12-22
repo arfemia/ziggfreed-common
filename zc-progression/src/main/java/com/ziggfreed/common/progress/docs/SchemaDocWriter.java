@@ -45,6 +45,7 @@ import com.ziggfreed.common.achievement.asset.AchievementGeneratorAsset;
 import com.ziggfreed.common.quest.asset.QuestObjectiveAsset;
 import com.ziggfreed.common.text.ContentTextAsset;
 import com.ziggfreed.common.time.DurationGroup;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Walks every authorable progression type's declared static {@code CODEC} field via
@@ -91,6 +92,7 @@ import com.ziggfreed.common.time.DurationGroup;
  *       {@code double} / {@code boolean} / ...</li>
  * </ul>
  */
+@Internal
 public final class SchemaDocWriter {
 
     /**

@@ -3,11 +3,13 @@ package com.ziggfreed.common.icon;
 import javax.annotation.Nullable;
 
 import com.hypixel.hytale.server.core.asset.common.CommonAssetRegistry;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Does the game ship a Common-rooted texture? Asked once here, by every surface that draws a texture path it read
  * from data, so a picture named in a file that the server lacks falls back the same way everywhere.
  */
+@Internal
 public final class Textures {
 
     private Textures() {

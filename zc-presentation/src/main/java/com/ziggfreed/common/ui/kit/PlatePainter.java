@@ -11,6 +11,7 @@ import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
 import com.ziggfreed.common.icon.Portraits;
 import com.ziggfreed.common.ui.UiRetint;
 import com.ziggfreed.common.ui.icon.IconRenderer;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Paints a plate: a page's hero ({@code Common/ZigKit.ui}'s {@code @ZigHeroPlate}, {@value #HERO_WIDTH} x
@@ -21,6 +22,7 @@ import com.ziggfreed.common.ui.icon.IconRenderer;
  * portraits) for a composition. Nothing clips a child to a plate in the client, so every box a page hands here is
  * already on its plate ({@link Plate}); a glow is fitted onto it with {@link #fitGlow}.
  */
+@Internal
 public final class PlatePainter {
 
     /** The hero plate's size. */

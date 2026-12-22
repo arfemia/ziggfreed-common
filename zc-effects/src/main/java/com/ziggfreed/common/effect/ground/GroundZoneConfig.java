@@ -10,6 +10,7 @@ import javax.annotation.Nullable;
 import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
 import com.ziggfreed.common.asset.OwnerLayerReader;
 import com.ziggfreed.common.progress.gate.GateSpec;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.OwnerFiles;
 
 /**
@@ -23,6 +24,7 @@ import com.ziggfreed.common.util.OwnerFiles;
  * { "My_Pack_Mine": { "Cap": { "Base": 5 } }, "My_Pack_Smoke": { "Enabled": false } }
  * }</pre>
  */
+@Internal
 public final class GroundZoneConfig extends AbstractKeyedAssetConfig<GroundZoneAsset> {
 
     /** The store's mod-gate label, which its drop lines carry. */

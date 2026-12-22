@@ -15,6 +15,7 @@ import com.hypixel.hytale.common.plugin.PluginManifest;
 import com.hypixel.hytale.common.semver.Semver;
 import com.hypixel.hytale.common.semver.SemverRange;
 import com.hypixel.hytale.server.core.asset.AssetModule;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -28,6 +29,7 @@ import com.ziggfreed.common.util.SafeLog;
  * otherwise load beside an older one with nothing said; this says it, naming the pack, the range and
  * the running version. It changes nothing about what loads.
  */
+@Internal
 public final class PackRangeAudit {
 
     /** One loaded pack's declared range for this plugin. */

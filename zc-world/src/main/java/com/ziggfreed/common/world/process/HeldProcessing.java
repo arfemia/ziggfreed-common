@@ -21,6 +21,7 @@ import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.loot.reward.LootRewardKinds;
 import com.ziggfreed.common.subject.Subject;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -32,6 +33,7 @@ import com.ziggfreed.common.util.SafeLog;
  * and the output handed over through the library's one hand-over ({@code LootRewardKinds.handToPlayer}: where their
  * pickup settings send it, the rest at their feet). No time is waited. World thread, outside any system's tick.
  */
+@Internal
 public final class HeldProcessing {
 
     /** The most batches one press runs, whatever a caller asks. */

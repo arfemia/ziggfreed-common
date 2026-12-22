@@ -8,6 +8,7 @@ import javax.annotation.Nullable;
 
 import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.ui.DropdownEntryInfo;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * One setting of an owner file as an owner editor shows it ({@link FormLeafPainter}, {@code Pages/ZigFormLeafRow.ui}):
@@ -19,6 +20,7 @@ import com.hypixel.hytale.server.core.ui.DropdownEntryInfo;
  * @param value    the control's value: the text typed, or the chosen entry's value (blank for none)
  * @param choices  the dropdown's entries, for {@link Control#CHOICE}; empty otherwise
  */
+@Internal
 public record FormLeaf(@Nonnull Message label, @Nullable Message hint, @Nonnull Control control,
         @Nonnull String value, @Nonnull List<DropdownEntryInfo> choices, @Nonnull Message defaultLine,
         boolean overridden, @Nonnull Message state, @Nonnull Message reset) {

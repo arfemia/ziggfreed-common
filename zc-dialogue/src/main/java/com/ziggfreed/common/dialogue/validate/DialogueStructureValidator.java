@@ -41,6 +41,7 @@ import com.ziggfreed.common.factor.DerivedFactorConfig;
 import com.ziggfreed.common.factor.FactorRegistry;
 import com.ziggfreed.common.season.SeasonGate;
 import com.ziggfreed.common.ui.route.Destinations;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.validation.Finding;
 import com.ziggfreed.common.world.WhereValidator;
 import com.ziggfreed.common.world.WorldSelector;
@@ -64,6 +65,7 @@ import com.ziggfreed.common.world.WorldSelector;
  * <p>Findings that need more than one conversation (a shared memory declared differently in two of
  * them) only run in {@link #validateAll}, which sees the whole set.
  */
+@Internal
 public final class DialogueStructureValidator {
 
     /** The domain every finding here is stamped with. */

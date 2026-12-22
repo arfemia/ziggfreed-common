@@ -6,6 +6,7 @@ import javax.annotation.Nonnull;
 
 import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
 import com.ziggfreed.common.playerstats.StatIndex;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The runtime table of authored {@link StatAsset}s, folded {@code defaults < pack < owner} like every
@@ -16,6 +17,7 @@ import com.ziggfreed.common.playerstats.StatIndex;
  * they count ({@link StatIndex#countsFor}). The store keeps no owner layer of its own: the owner file's top-level
  * entries belong to the stat board's periods.
  */
+@Internal
 public final class StatConfig extends AbstractKeyedAssetConfig<StatAsset> {
 
     /** The store's mod-gate label, which its drop lines carry. */

@@ -8,6 +8,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.hypixel.hytale.server.core.universe.world.World;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The hub's named spots as an NPC placement reads them: its {@code Custom} anchor
@@ -23,6 +24,7 @@ import com.hypixel.hytale.server.core.universe.world.World;
  *
  * <p>The library registers the provider with the placement engine at setup (the wiring root, which sees both modules).
  */
+@Internal
 public final class HubAnchors {
 
     /** The provider id a placement's {@code Custom} anchor names. */

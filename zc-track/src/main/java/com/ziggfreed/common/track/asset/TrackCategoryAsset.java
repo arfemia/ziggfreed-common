@@ -14,6 +14,7 @@ import com.hypixel.hytale.codec.KeyedCodec;
 import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.ziggfreed.common.progress.asset.CategoryPresentationAsset;
 import com.ziggfreed.common.ui.page.PlateComposition;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * One category tracks file themselves under, at {@code Server/ZiggfreedCommon/TrackCategories/<Id>.json}: the
@@ -30,6 +31,7 @@ import com.ziggfreed.common.ui.page.PlateComposition;
  * replaces one by pack order. A category no file describes still works and its tracks default to
  * {@code Keep}.
  */
+@Internal
 public final class TrackCategoryAsset extends CategoryPresentationAsset
         implements JsonAssetWithMap<String, DefaultAssetMap<String, TrackCategoryAsset>> {
 

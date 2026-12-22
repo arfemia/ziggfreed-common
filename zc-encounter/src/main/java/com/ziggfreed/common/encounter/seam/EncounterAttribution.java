@@ -6,6 +6,7 @@ import javax.annotation.Nullable;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * "This attacker, which is not a player, acts for THAT player": the question the damage ledger asks
@@ -19,6 +20,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
  * really is one before it credits anything.
  */
 @FunctionalInterface
+@Internal
 public interface EncounterAttribution {
 
     /** Attributes nothing: the posture with no fill. */

@@ -15,6 +15,7 @@ import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.entity.effect.ActiveEntityEffect;
 import com.hypixel.hytale.server.core.entity.effect.EffectControllerComponent;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -32,6 +33,7 @@ import com.ziggfreed.common.util.SafeLog;
  * <p>World thread; a carrier's record is its own world's thread's alone, and the maps are concurrent, since an entity
  * leaving one world is forgotten while another world looks at its own. Never throws.
  */
+@Internal
 public final class EffectLandings {
 
     /** How long a hit target stays read every tick, in seconds: long enough for a hit's own effects to land. */

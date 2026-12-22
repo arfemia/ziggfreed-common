@@ -23,6 +23,7 @@ import com.ziggfreed.common.factor.FactorFormula;
 import com.ziggfreed.common.match.MatchKey;
 import com.ziggfreed.common.progress.gate.GateSpec;
 import com.ziggfreed.common.progress.gate.StoreGates;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * A gather shape: what more a player's break or harvest takes beyond the block in hand, for a player who meets its
@@ -59,6 +60,7 @@ import com.ziggfreed.common.progress.gate.StoreGates;
  * A server owner retunes or switches off a shape by id in {@code mods/ziggfreedcommon/gather-shapes.json}, on the
  * owner menu's Gather Shapes screen.
  */
+@Internal
 public final class GatherShapeAsset implements JsonAssetWithMap<String, DefaultAssetMap<String, GatherShapeAsset>> {
 
     /** Where the shapes live under a pack's {@code Server/} folder. */

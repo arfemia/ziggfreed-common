@@ -15,6 +15,7 @@ import com.hypixel.hytale.codec.KeyedCodec;
 import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.hypixel.hytale.server.core.asset.type.item.config.Item;
 import com.ziggfreed.common.asset.EditorSchema;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * One of the game's own portal dungeons the library keeps run records for, as a file:
@@ -34,6 +35,7 @@ import com.ziggfreed.common.asset.EditorSchema;
  *
  * <p>Every leaf is nullable and inherited under {@code Parent}.
  */
+@Internal
 public final class PortalDungeonAsset implements JsonAssetWithMap<String, DefaultAssetMap<String, PortalDungeonAsset>> {
 
     /** Where these files live. */

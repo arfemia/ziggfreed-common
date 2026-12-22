@@ -14,6 +14,7 @@ import com.hypixel.hytale.codec.Codec;
 import com.hypixel.hytale.codec.KeyedCodec;
 import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.ziggfreed.common.asset.EditorSchema;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The server's one word on its party boards ({@link PartyBoard}): what a notice's announcement does when its poster
@@ -33,6 +34,7 @@ import com.ziggfreed.common.asset.EditorSchema;
  * notice ({@link PartyBoardAnnounce#PLACEHOLDERS}), each made safe first, so a player's name never adds a word to a
  * line. The two are separate switches: an owner who wants only their own lines turns {@code Message} off.
  */
+@Internal
 public final class PartyBoardAsset implements JsonAssetWithMap<String, DefaultAssetMap<String, PartyBoardAsset>> {
 
     /** Where these are authored. */

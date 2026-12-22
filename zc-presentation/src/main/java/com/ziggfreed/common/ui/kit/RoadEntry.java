@@ -7,12 +7,14 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.hypixel.hytale.server.core.Message;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * One entry of a road ({@link RoadPainter}): a head over a run of rows ({@link Head}), a level's row ({@link Level}), or
  * a decade folded into one strip row ({@link Decade}). A reader builds these (a track's levels, a reputation's ranks);
  * the kit names no track.
  */
+@Internal
 public sealed interface RoadEntry permits RoadEntry.Head, RoadEntry.Level, RoadEntry.Decade {
 
     /** A head over the rows under it ("Coming up"). */

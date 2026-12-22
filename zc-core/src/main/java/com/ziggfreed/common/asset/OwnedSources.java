@@ -15,6 +15,7 @@ import java.util.function.Function;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -42,6 +43,7 @@ import com.ziggfreed.common.util.SafeLog;
  *
  * @param <S> the source type the owning store asks
  */
+@Internal
 public final class OwnedSources<S> {
 
     /** Sources by lower-cased owner id, iterated in owner id order. */

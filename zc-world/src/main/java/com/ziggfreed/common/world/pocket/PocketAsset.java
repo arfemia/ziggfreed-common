@@ -12,6 +12,7 @@ import com.hypixel.hytale.codec.KeyedCodec;
 import com.ziggfreed.common.asset.EditorSchema;
 import com.ziggfreed.common.progress.gate.GateSpec;
 import com.ziggfreed.common.progress.gate.StoreGates;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * One pocket: a small container each player has of their own that opens anywhere, as a window beside their bag
@@ -42,6 +43,7 @@ import com.ziggfreed.common.progress.gate.StoreGates;
  * <p>Authored at {@code Server/ZiggfreedCommon/Pockets/}; the owner layer is {@code mods/ziggfreedcommon/pockets.json},
  * which the Pockets screen on {@code /zigadmin} writes.
  */
+@Internal
 public final class PocketAsset implements JsonAssetWithMap<String, DefaultAssetMap<String, PocketAsset>> {
 
     /** Where these are authored. */

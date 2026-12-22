@@ -20,6 +20,7 @@ import com.ziggfreed.common.codec.InheritMapCodec;
 import com.ziggfreed.common.codec.ScalarStringCodec;
 import com.ziggfreed.common.ui.toast.ToastKind;
 import com.ziggfreed.common.ui.toast.ToastRenderer;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * What a server does when one lifecycle moment happens: float a toast, banner the whole server,
@@ -63,6 +64,7 @@ import com.ziggfreed.common.ui.toast.ToastRenderer;
  * that lists this library as a dependency loads after it, so its file wins); reuse one with a
  * top-level {@code "Parent": "<moment id>"}, which inherits group by group.
  */
+@Internal
 public final class FeedbackMomentAsset
         implements JsonAssetWithMap<String, DefaultAssetMap<String, FeedbackMomentAsset>> {
 

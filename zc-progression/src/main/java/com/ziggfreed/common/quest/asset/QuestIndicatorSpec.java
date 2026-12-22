@@ -7,6 +7,7 @@ import com.hypixel.hytale.codec.Codec;
 import com.hypixel.hytale.codec.KeyedCodec;
 import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.ziggfreed.common.asset.EditorSchema;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Whether a quest situation at a character SHOWS, and how: the {@code Indicator} block. One codec
@@ -38,6 +39,7 @@ import com.ziggfreed.common.asset.EditorSchema;
  * marks it and with what icon, which state a repeating quest shows instead, and one switch over the
  * whole block.
  */
+@Internal
 public class QuestIndicatorSpec {
 
     /** The overhead half of one situation: whether a marker floats over the character. */

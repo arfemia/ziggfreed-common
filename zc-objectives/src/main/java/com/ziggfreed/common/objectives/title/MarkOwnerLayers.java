@@ -11,6 +11,7 @@ import com.ziggfreed.common.asset.OwnerLayerReader;
 import com.ziggfreed.common.owner.OwnerFileBinding;
 import com.ziggfreed.common.progress.gate.GateSpec;
 import com.ziggfreed.common.ui.name.PlayerNameplates;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.OwnerFiles;
 import com.ziggfreed.common.util.SafeLog;
 
@@ -32,6 +33,7 @@ import com.ziggfreed.common.util.SafeLog;
  * {@code $} key the Marks screen writes ({@link #binding}). Read from the store's own load event and after every save on
  * that screen; each switch is then a volatile read, and every online player's nameplate is written again.
  */
+@Internal
 public final class MarkOwnerLayers {
 
     /** Where a server owner's files live. */

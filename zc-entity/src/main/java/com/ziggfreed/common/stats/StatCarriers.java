@@ -11,6 +11,7 @@ import com.hypixel.hytale.server.core.modules.entitystats.EntityStatMap;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Who carries the library's stats, and how often each carrier is read (R860): every living entity with an
@@ -23,6 +24,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
  * <p>Every per-entity pass of the library's stat families (the stat-to-effect sync, the conditional holder pass, the
  * effect-length pass) asks this one rule, so a creature is read on the same tick by each of them, in their order.
  */
+@Internal
 public final class StatCarriers {
 
     /** How many world ticks apart a creature is read: about four times a second at the engine's 30 ticks. */

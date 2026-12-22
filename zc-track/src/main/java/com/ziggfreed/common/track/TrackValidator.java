@@ -65,6 +65,7 @@ import com.ziggfreed.common.track.world.TrackWorldRuleAsset;
 import com.ziggfreed.common.track.world.TrackWorldRuleConfig;
 import com.ziggfreed.common.ui.icon.ItemQualityLook;
 import com.ziggfreed.common.progress.runtime.ProgressionRuntime;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 import com.ziggfreed.common.validation.BootAudit;
 import com.ziggfreed.common.world.WhereValidator;
@@ -135,6 +136,7 @@ import com.ziggfreed.common.validation.Severity;
  *       boot audit and the once-at-boot error log carry it.</li>
  * </ul>
  */
+@Internal
 public final class TrackValidator {
 
     public static final String DOMAIN = "track";

@@ -6,6 +6,7 @@ import javax.annotation.Nonnull;
 
 import com.ziggfreed.common.asset.OwnerLayerReader;
 import com.ziggfreed.common.progress.gate.GateSpec;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.OwnerFiles;
 
 /**
@@ -23,6 +24,7 @@ import com.ziggfreed.common.util.OwnerFiles;
  * table. Read from the store's own load event, since an owner entry has nothing to inherit from until the packs have
  * landed. An entry follows the mod gate as a table file does.
  */
+@Internal
 public final class LootableOwnerLayers {
 
     /** The owner file over the tables. */

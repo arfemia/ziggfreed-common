@@ -21,6 +21,7 @@ import com.hypixel.hytale.server.core.modules.entity.condition.Condition;
 import com.hypixel.hytale.server.core.modules.entity.damage.DamageCause;
 import com.hypixel.hytale.server.core.modules.entitystats.asset.EntityStatType;
 import com.ziggfreed.common.asset.EditorSchema;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * What makes a native entity stat a CONDITIONAL one (R757): the stat ({@code Stat}, else the file's own id) is an
@@ -59,6 +60,7 @@ import com.ziggfreed.common.asset.EditorSchema;
  * condition. A file with no payout is read only by a consumer that asks for it ({@code ConditionalStats.pointsOnHit}).
  * Any living entity holds them, a creature as much as a player (R860).
  */
+@Internal
 public final class ConditionalStatAsset implements JsonAssetWithMap<String, DefaultAssetMap<String, ConditionalStatAsset>> {
 
     /** Where these are authored. */

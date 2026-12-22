@@ -17,6 +17,7 @@ import com.ziggfreed.common.factor.HytaleFactors;
 import com.ziggfreed.common.progress.gate.GateQuery;
 import com.ziggfreed.common.progress.gate.GateSpec;
 import com.ziggfreed.common.progress.gate.StoreGates;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.OwnerFiles;
 
 /**
@@ -25,6 +26,7 @@ import com.ziggfreed.common.util.OwnerFiles;
  * #OWNER_FILE}, wins over the packs, and the Fertilizer Reach screen on {@code /zigadmin} writes it ({@link #BINDING}).
  * A top-level {@code Requires} naming a missing mod keeps a pack's rule out ({@link #MOD_GATE_STORE}).
  */
+@Internal
 public final class FertilizerReachConfig extends AbstractKeyedAssetConfig<FertilizerReachAsset> {
 
     /** The owner file over the rules. */

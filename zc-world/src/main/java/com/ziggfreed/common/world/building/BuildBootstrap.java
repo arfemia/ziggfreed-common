@@ -10,6 +10,7 @@ import com.ziggfreed.common.interaction.type.InteractionTypeSpec;
 import com.ziggfreed.common.interaction.type.InteractionTypes;
 import com.ziggfreed.common.owner.OwnerFileBinding;
 import com.ziggfreed.common.owner.OwnerFileBindings;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -18,6 +19,7 @@ import com.ziggfreed.common.util.SafeLog;
  * Building Rules screen's owner file. The rule store itself is registered with the other framework stores. One phase,
  * called once from the wiring root; each part registers on its own and says what a server goes without if it fails.
  */
+@Internal
 public final class BuildBootstrap {
 
     private BuildBootstrap() {

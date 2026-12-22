@@ -33,6 +33,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.core.util.FillerBlockUtil;
 import com.hypixel.hytale.server.npc.NPCPlugin;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 import com.ziggfreed.common.world.BlockAsk;
 import com.ziggfreed.common.world.BlockOps;
@@ -72,6 +73,7 @@ import com.ziggfreed.common.world.record.BlockRecordSection;
  * <p><b>World-thread only, outside any system's tick</b> (the place event and the writes): a caller inside an
  * interaction or a system defers onto {@code world.execute}.
  */
+@Internal
 public final class BlockSwaps {
 
     /** How far from a cell's middle, on the level, a body's feet may stand and still be in or on the cell. */

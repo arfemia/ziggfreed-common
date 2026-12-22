@@ -10,6 +10,7 @@ import com.ziggfreed.common.objectives.gate.ZigRequiresTaskCondition;
 import com.ziggfreed.common.objectives.runtime.ProgressionDefaults;
 import com.ziggfreed.common.progress.runtime.ProgressionRegistrar;
 import com.ziggfreed.common.progress.runtime.ProgressionRuntime;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -37,6 +38,7 @@ import com.ziggfreed.common.util.SafeLog;
  * loaded objectives ask of the Types ({@link NativeObjectiveAudit#run}). Registration only
  * ({@code RootRegistrationOnlyTest}).
  */
+@Internal
 public final class NativeObjectivesBootstrap {
 
     private NativeObjectivesBootstrap() {

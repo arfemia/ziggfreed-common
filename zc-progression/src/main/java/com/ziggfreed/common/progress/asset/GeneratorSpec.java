@@ -4,6 +4,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.google.gson.JsonObject;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The four things {@link GeneratorCore} needs to write a family from one file, whatever kind of
@@ -15,6 +16,7 @@ import com.google.gson.JsonObject;
  * common. A store's generator asset implements this and gets the whole substitution contract, the
  * axis walk and the findings vocabulary for free.
  */
+@Internal
 public interface GeneratorSpec {
 
     /** The generator's own id, for a finding that has to name the file. */

@@ -17,6 +17,7 @@ import com.hypixel.hytale.server.core.asset.type.item.config.Item;
 import com.ziggfreed.common.asset.EditorSchema;
 import com.ziggfreed.common.progress.gate.GateSpec;
 import com.ziggfreed.common.progress.gate.StoreGates;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * A HELD UNLOCK, written as content: {@code Server/ZiggfreedCommon/HeldUnlocks/<Owner>/<Id>.json}. While a player meets
@@ -39,6 +40,7 @@ import com.ziggfreed.common.progress.gate.StoreGates;
  * {@code mods/ziggfreedcommon/held-unlocks.json} merges over it leaf by leaf ({@code Enabled} on the Held Unlocks
  * screen). A file gated on a missing mod through a plain top-level {@code hytale:mod_installed} is dropped at load.
  */
+@Internal
 public final class HeldUnlockAsset implements JsonAssetWithMap<String, DefaultAssetMap<String, HeldUnlockAsset>> {
 
     /** Where these files live. */

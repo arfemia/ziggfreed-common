@@ -13,6 +13,7 @@ import com.hypixel.hytale.codec.Codec;
 import com.hypixel.hytale.codec.KeyedCodec;
 import com.hypixel.hytale.server.core.asset.type.item.config.Item;
 import com.ziggfreed.common.asset.EditorSchema;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * One group of things on a Records tab's split, as a file: {@code Server/ZiggfreedCommon/RecordGroups/<Id>.json}.
@@ -25,6 +26,7 @@ import com.ziggfreed.common.asset.EditorSchema;
  * {"NameKey":"ziggfreedcommon.statboard.group.seasonal","Order":10,"Icon":"Plant_Crop_Pumpkin_Block"}
  * }</pre>
  */
+@Internal
 public final class RecordGroupAsset implements JsonAssetWithMap<String, DefaultAssetMap<String, RecordGroupAsset>> {
 
     /** Where these files live. */

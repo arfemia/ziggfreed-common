@@ -8,6 +8,7 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.protocol.ToClientPacket;
 import com.hypixel.hytale.server.core.modules.entity.tracker.EntityTrackerSystems;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -26,6 +27,7 @@ import com.ziggfreed.common.util.SafeLog;
  * <p><b>World-thread only</b> (reads the tracker component); every engine touch is try-guarded, so a
  * bad ref or a missing component answers zero rather than throwing into the caller.
  */
+@Internal
 public final class EntityViewers {
 
     private EntityViewers() {

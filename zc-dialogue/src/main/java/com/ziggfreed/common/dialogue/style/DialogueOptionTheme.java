@@ -3,6 +3,7 @@ package com.ziggfreed.common.dialogue.style;
 import javax.annotation.Nullable;
 
 import com.ziggfreed.common.dialogue.page.DialoguePage;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The resolved, data-driven look for one {@link DialogueOptionStyle} kind: the three button
@@ -24,6 +25,7 @@ import com.ziggfreed.common.dialogue.page.DialoguePage;
  *                    or a destination kind: quest / shop / board / standing / book / trophy), or
  *                    null to use the enum's glyph
  */
+@Internal
 public record DialogueOptionTheme(@Nullable String color, @Nullable String hover,
                                   @Nullable String press, @Nullable String glyphToken) {
 }

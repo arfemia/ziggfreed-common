@@ -11,6 +11,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -24,6 +25,7 @@ import com.ziggfreed.common.util.SafeLog;
  * fold names, once at INFO, every file whose block carries more ({@link #reportWidened}), so an owner can see
  * which gates now apply.
  */
+@Internal
 public final class StoreGates {
 
     /** The sentence the Asset Editor shows beside such a store's file-level {@code Requires}. */

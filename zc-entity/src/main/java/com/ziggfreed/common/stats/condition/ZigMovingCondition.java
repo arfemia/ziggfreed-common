@@ -17,6 +17,7 @@ import com.hypixel.hytale.server.core.modules.physics.component.Velocity;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.asset.EditorSchema;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * An entity condition: is the entity moving across the ground (its horizontal speed, in blocks a second, at least
@@ -28,6 +29,7 @@ import com.ziggfreed.common.asset.EditorSchema;
  * { "Id": "ZigMoving", "Inverse": true }     // standing still
  * }</pre>
  */
+@Internal
 public final class ZigMovingCondition extends Condition {
 
     /** The authored {@code "Id"} name. */

@@ -9,11 +9,13 @@ import javax.annotation.Nullable;
 import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
 import com.ziggfreed.common.instance.dungeon.layout.LayoutPlan;
 import com.ziggfreed.common.instance.dungeon.room.RoomFoes;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The dungeon layout plans in force ({@link DungeonLayoutAsset}), folded {@code defaults < pack < owner} like every
  * keyed asset type, ids lower-cased. Read it lazily, after {@code LoadedAssetsEvent}.
  */
+@Internal
 public final class DungeonLayoutConfig extends AbstractKeyedAssetConfig<DungeonLayoutAsset> {
 
     private static final DungeonLayoutConfig INSTANCE = new DungeonLayoutConfig();

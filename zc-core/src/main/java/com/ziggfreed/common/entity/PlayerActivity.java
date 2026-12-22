@@ -7,6 +7,8 @@ import java.util.concurrent.ConcurrentHashMap;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import com.ziggfreed.common.util.Internal;
+
 /**
  * When each online player last moved, turned their view or used something: the one answer to "is this player idle?"
  * every module asks (a track's idle factor, a fight that pays nothing for an idle victim). The engine keeps no such
@@ -18,6 +20,7 @@ import javax.annotation.Nullable;
  * the watch runs, or on a server whose watch is not wired, pays as if every player were active. Kept in memory only:
  * a disconnect forgets the player ({@link #forget}), and a restart starts everyone active.
  */
+@Internal
 public final class PlayerActivity {
 
     /** How far a player must move, in blocks on any axis, to count as moving. */

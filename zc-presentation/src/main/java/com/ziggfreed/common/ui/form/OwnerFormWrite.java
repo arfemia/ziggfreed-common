@@ -12,6 +12,7 @@ import javax.annotation.Nullable;
 import com.hypixel.hytale.server.core.Message;
 
 import com.ziggfreed.common.owner.OwnerFileBinding;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Turns what an owner typed on an owner form into the leaves its file is written with, and writes them through the
@@ -25,6 +26,7 @@ import com.ziggfreed.common.owner.OwnerFileBinding;
  * which takes the owner's value out, so the layer under it reads again. Only the settings handed in are written, at
  * their own paths; nothing else in the file moves.
  */
+@Internal
 public final class OwnerFormWrite {
 
     /** Why a typed value was refused. */

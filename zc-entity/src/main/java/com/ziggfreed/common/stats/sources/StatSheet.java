@@ -44,6 +44,7 @@ import com.ziggfreed.common.stats.damage.TypedDamageBonuses;
 import com.ziggfreed.common.stats.sources.SheetMath.Counted;
 import com.ziggfreed.common.stats.sources.StatContribution.How;
 import com.ziggfreed.common.stats.sources.StatContribution.State;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 import com.ziggfreed.common.util.WarnOnce;
 
@@ -88,6 +89,7 @@ import com.ziggfreed.common.util.WarnOnce;
  * without them would state wrong numbers, and it is empty instead. It walks every stat and allocates a value a row:
  * build one per paint, never one a tick or a hit.
  */
+@Internal
 public final class StatSheet {
 
     /** Nothing: no player, or nothing that could be read. */

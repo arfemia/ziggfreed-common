@@ -19,6 +19,7 @@ import com.ziggfreed.common.damage.DamageCauseIds;
 import com.ziggfreed.common.factor.FactorFormula;
 import com.ziggfreed.common.progress.gate.GateSpec;
 import com.ziggfreed.common.progress.gate.StoreGates;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * A ground zone, mine or trap: what a placed deployable whose config is {@code ZigGround} does while it stands, one
@@ -44,6 +45,7 @@ import com.ziggfreed.common.progress.gate.StoreGates;
  * {@code OnDeath} bursts at a foe that dies inside it. A server owner retunes or switches off a zone by id in
  * {@code mods/ziggfreedcommon/ground-zones.json}, the Ground Zones screen on {@code /zigadmin}.
  */
+@Internal
 public final class GroundZoneAsset implements JsonAssetWithMap<String, DefaultAssetMap<String, GroundZoneAsset>> {
 
     /** Where the zones live under a pack's {@code Server/} folder. */

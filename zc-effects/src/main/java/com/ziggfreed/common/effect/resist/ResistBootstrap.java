@@ -7,6 +7,7 @@ import com.hypixel.hytale.assetstore.map.IndexedLookupTableAssetMap;
 import com.hypixel.hytale.server.core.modules.entity.damage.DamageCause;
 import com.hypixel.hytale.server.core.plugin.PluginBase;
 import com.ziggfreed.common.effect.sync.StatEffectSync;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Registers the per-type damage resistance ({@link DamageResistReconciler}): its channel on the one stat-to-effect
@@ -17,6 +18,7 @@ import com.ziggfreed.common.effect.sync.StatEffectSync;
  * consumer adds only its rules and sources ({@code DamageResistances.installGate}, {@code installCeiling},
  * {@code registerSource}).
  */
+@Internal
 public final class ResistBootstrap {
 
     private ResistBootstrap() {

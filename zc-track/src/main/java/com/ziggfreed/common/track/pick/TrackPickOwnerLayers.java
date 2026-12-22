@@ -6,6 +6,7 @@ import javax.annotation.Nonnull;
 
 import com.ziggfreed.common.asset.OwnerLayerReader;
 import com.ziggfreed.common.progress.gate.GateSpec;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.OwnerFiles;
 
 /**
@@ -24,6 +25,7 @@ import com.ziggfreed.common.util.OwnerFiles;
  * <p>Read from each store's own load event, after the packs have landed. A pick entry follows the mod gate as a pick
  * file does: one gated on a missing mod, or retuning a pick the gate kept out, is dropped.
  */
+@Internal
 public final class TrackPickOwnerLayers {
 
     /** Where a server owner's files live. */

@@ -22,6 +22,7 @@ import com.ziggfreed.common.owner.OwnerFileBinding;
 import com.ziggfreed.common.owner.OwnerLift;
 import com.ziggfreed.common.owner.OwnerLifts;
 import com.ziggfreed.common.progress.asset.RewardAmountLift;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.JsonOverrideWriter;
 import com.ziggfreed.common.util.OwnerFiles;
 import com.ziggfreed.common.util.SafeLog;
@@ -43,6 +44,7 @@ import com.ziggfreed.common.util.SafeLog;
  * rolling wait and a calendar allowance's window as a number of minutes each (the codec adds a duration's units, so
  * one unit written alone would add to the pack's), and the reward amounts of each list ({@link RewardAmountLift}).
  */
+@Internal
 public final class QuestOwnerEntries implements OwnerEntryStore<QuestAsset> {
 
     /** The owner folder's id as an owner form names it: its path under {@code mods/}. */

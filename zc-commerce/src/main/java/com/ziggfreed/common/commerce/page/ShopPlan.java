@@ -21,6 +21,7 @@ import com.ziggfreed.common.progress.gate.RefusalLines;
 import com.ziggfreed.common.quest.LockReasons;
 import com.ziggfreed.common.shop.asset.StorefrontAsset;
 import com.ziggfreed.common.ui.kit.KitText;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * What a storefront's page shows one buyer, and where: the pure plan {@link ZigShopPage} paints from, so which row goes
@@ -53,6 +54,7 @@ import com.ziggfreed.common.ui.kit.KitText;
  * for the rest. Choosing the Locked run in the filter shows every group, open. Two filter entries join the run filter
  * only while there are locked rows: Can buy now (the rows he can buy this moment) and Locked.
  */
+@Internal
 public final class ShopPlan {
 
     /** How far along a group's reading must be to read before the storefront's own order: half way. */

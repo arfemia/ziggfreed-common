@@ -6,6 +6,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.hypixel.hytale.server.core.Message;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * A pay mark, as a reader builds it ({@link PayMarkPainter}): an optional head over it ("Next clear"), its word
@@ -13,6 +14,7 @@ import com.hypixel.hytale.server.core.Message;
  * for a full share, two for half, one for a quarter, none for nothing. The words are the caller's; the mark's ink
  * follows {@code lit} ({@link PayMarkPainter#ink}).
  */
+@Internal
 public record PayMark(@Nullable Message head, @Nonnull Message word, int lit) {
 
     /** How many diamonds a mark has. */

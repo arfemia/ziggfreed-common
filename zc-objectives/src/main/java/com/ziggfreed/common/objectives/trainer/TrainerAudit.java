@@ -25,6 +25,7 @@ import com.ziggfreed.common.track.asset.TrackCategoryConfig;
 import com.ziggfreed.common.track.asset.TrackConfig;
 import com.ziggfreed.common.track.pick.TrackPickAsset;
 import com.ziggfreed.common.track.pick.TrackPicks;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 import com.ziggfreed.common.validation.Finding;
 import com.ziggfreed.common.validation.ValidationReport;
@@ -45,6 +46,7 @@ import com.ziggfreed.common.validation.ValidationReport;
  * runs once per boot: at the first player ready ({@link #runLateAudit}) or in zc's boot audit
  * ({@link #claimLateFindings}), never both.
  */
+@Internal
 public final class TrainerAudit {
 
     public static final String DOMAIN = "trainer";

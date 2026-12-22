@@ -6,6 +6,8 @@ import java.util.List;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import com.ziggfreed.common.util.Internal;
+
 /**
  * One thing a tier pays, as its card draws it ({@code Pages/ZigItemSlotTile.ui} as a pay slot,
  * {@link TilePainter#paySlots}): one picture on its quality's slot art, or, for a drop list that hands over one of a
@@ -14,6 +16,7 @@ import javax.annotation.Nullable;
  * item, a slot of choices) sits on the Memories tile. A reader builds these (zc-instance's tier pays read a clear
  * table's rolls); the kit only draws them, and names no item itself.
  */
+@Internal
 public record PaySlot(@Nonnull Picture picture, @Nonnull List<Picture> choices, @Nullable String quality) {
 
     /** The most pictures a slot of choices shows. */

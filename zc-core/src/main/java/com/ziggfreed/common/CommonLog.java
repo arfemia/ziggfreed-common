@@ -1,6 +1,7 @@
 package com.ziggfreed.common;
 
 import com.hypixel.hytale.logger.HytaleLogger;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -25,6 +26,7 @@ import com.ziggfreed.common.util.SafeLog;
  * {@link SafeLog} (which catches {@code Throwable} for you and is the
  * better default) or wrap it in a {@code try/catch (Throwable)} of your own.
  */
+@Internal
 public final class CommonLog {
 
     /** The shared logger for every ziggfreed-common package. */

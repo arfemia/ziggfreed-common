@@ -8,6 +8,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.google.gson.JsonObject;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * A typed word an owner form writes as the file's own leaf, held to what the store's codec reads before anything is
@@ -15,6 +16,7 @@ import com.google.gson.JsonObject;
  * drop the whole entry, with every other leaf of it, so the lift refuses it first and writes nothing. A blank word is a
  * Reset. Shared by every owner form that types a word the store's codec must read.
  */
+@Internal
 public final class OwnerLeafChecks {
 
     private OwnerLeafChecks() {

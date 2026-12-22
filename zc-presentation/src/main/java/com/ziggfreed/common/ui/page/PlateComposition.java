@@ -14,6 +14,7 @@ import com.hypixel.hytale.codec.codecs.array.ArrayCodec;
 import com.hypixel.hytale.server.core.asset.type.item.config.Item;
 import com.ziggfreed.common.asset.EditorSchema;
 import com.ziggfreed.common.ui.UiRetint;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * A plate composed from pictures the game already has: a flat colour or a vertical sky, an optional
@@ -31,6 +32,7 @@ import com.ziggfreed.common.ui.UiRetint;
  * <p>Under {@code Parent} and in an owner's file a composition is ONE piece ({@link #whole}): a layer that
  * writes it replaces the inherited one whole, and one written badly keeps the inherited one with a warning.
  */
+@Internal
 public final class PlateComposition {
 
     /** How many pictures a composed plate draws. */

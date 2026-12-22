@@ -8,6 +8,7 @@ import com.hypixel.hytale.server.core.plugin.PluginBase;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 import com.ziggfreed.common.interaction.type.InteractionTypeSpec;
 import com.ziggfreed.common.interaction.type.InteractionTypes;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 import com.ziggfreed.common.world.record.BlockRecordSection;
 
@@ -19,6 +20,7 @@ import com.ziggfreed.common.world.record.BlockRecordSection;
  * blocks with ({@link ZigSwapBlocksInteraction}). One phase, called once from {@code ZiggfreedCommonPlugin.setup()},
  * which stays the one authority on call order.
  */
+@Internal
 public final class TempBlocksBootstrap {
 
     private TempBlocksBootstrap() {

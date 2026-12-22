@@ -6,6 +6,7 @@ import javax.annotation.Nonnull;
 
 import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
 import com.ziggfreed.common.asset.OwnerLayerReader;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.OwnerFiles;
 
 /**
@@ -15,6 +16,7 @@ import com.ziggfreed.common.util.OwnerFiles;
  * {@code PackFloors} folds it once from the packs' own files as the server starts, before any pack loads, and the
  * store folds it again on its load event, so the screen shows what the files say now.
  */
+@Internal
 public final class PackFloorConfig extends AbstractKeyedAssetConfig<PackFloorAsset> {
 
     /** The owner file. */

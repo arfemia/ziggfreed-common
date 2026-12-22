@@ -3,6 +3,7 @@ package com.ziggfreed.common.ui.hud.panel;
 import javax.annotation.Nonnull;
 
 import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The {@code defaults < pack < owner} fold of {@link HudPanelAsset}, keyed by panel id.
@@ -14,6 +15,7 @@ import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
  * anything has loaded, or if a shipped file were removed, the caller gets the all-defaults panel
  * rather than nothing.
  */
+@Internal
 public final class HudPanelConfig extends AbstractKeyedAssetConfig<HudPanelAsset> {
 
     private static final HudPanelConfig INSTANCE = new HudPanelConfig();

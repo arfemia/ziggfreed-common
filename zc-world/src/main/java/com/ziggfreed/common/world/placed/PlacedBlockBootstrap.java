@@ -3,12 +3,14 @@ package com.ziggfreed.common.world.placed;
 import javax.annotation.Nonnull;
 
 import com.hypixel.hytale.server.core.plugin.PluginBase;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
  * Wires the placed-block ledger at plugin {@code setup()}. One phase, called once from
  * {@code ZiggfreedCommonPlugin.setup()}, which stays the one authority on call ORDER.
  */
+@Internal
 public final class PlacedBlockBootstrap {
 
     private PlacedBlockBootstrap() {

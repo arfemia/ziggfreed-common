@@ -15,6 +15,7 @@ import javax.annotation.Nullable;
 import com.ziggfreed.common.calendar.CalendarService;
 import com.ziggfreed.common.calendar.event.CalendarEvents;
 import com.ziggfreed.common.occurrence.Occurrence;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.PeriodMath;
 import com.ziggfreed.common.util.SafeLog;
 
@@ -32,6 +33,7 @@ import com.ziggfreed.common.util.SafeLog;
  * run is over (the only place one is cleared but a command); events and listeners then run outside that lock,
  * on the tick's own thread.
  */
+@Internal
 public final class CalendarTicker {
 
     /** How often the calendar looks at the clock. */

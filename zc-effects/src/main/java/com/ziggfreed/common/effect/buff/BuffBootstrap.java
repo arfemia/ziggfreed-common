@@ -5,6 +5,7 @@ import javax.annotation.Nonnull;
 import com.hypixel.hytale.event.EventPriority;
 import com.hypixel.hytale.server.core.event.events.player.PlayerReadyEvent;
 import com.hypixel.hytale.server.core.plugin.PluginBase;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -15,6 +16,7 @@ import com.ziggfreed.common.util.SafeLog;
  * has loaded cannot be read off entities saved carrying it, so it cannot wait to learn whether a
  * consumer registers a source. Every refresh does nothing until one does.
  */
+@Internal
 public final class BuffBootstrap {
 
     private BuffBootstrap() {

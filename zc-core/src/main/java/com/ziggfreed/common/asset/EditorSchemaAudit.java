@@ -11,6 +11,7 @@ import javax.annotation.Nonnull;
 
 import com.hypixel.hytale.codec.schema.config.Schema;
 import com.hypixel.hytale.server.core.schema.SchemaGenerator;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.validation.Finding;
 
 /**
@@ -26,6 +27,7 @@ import com.ziggfreed.common.validation.Finding;
  * boot, under zc-core's boot-audit switch ({@code BootAudit}); never on an owner's server otherwise, since
  * making the whole set costs what opening the editor costs.
  */
+@Internal
 public final class EditorSchemaAudit {
 
     /** The label its lines carry. */

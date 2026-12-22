@@ -89,6 +89,7 @@ import com.ziggfreed.common.ui.form.OwnerFormAudits;
 import com.ziggfreed.common.ui.form.OwnerFormPreviews;
 import com.ziggfreed.common.ui.kit.LedgerContributions;
 import com.ziggfreed.common.usegate.ItemLevelTags;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.world.growth.FertilizerReachConfig;
 
 /**
@@ -103,6 +104,7 @@ import com.ziggfreed.common.world.growth.FertilizerReachConfig;
  * generators, pick options, stances, pick respecs, boosts, boost settings) are registered with the other framework stores. Registration only
  * ({@code RootRegistrationOnlyTest}).
  */
+@Internal
 public final class TrackBootstrap {
 
     /** The editor dataset of track ids: a track reading's Param, a reward's Track. */

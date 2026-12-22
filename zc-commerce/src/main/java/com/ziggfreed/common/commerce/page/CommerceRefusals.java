@@ -20,6 +20,7 @@ import com.ziggfreed.common.shop.ShopEngine;
 import com.ziggfreed.common.shop.ShopOffer;
 import com.ziggfreed.common.subject.Subject;
 import com.ziggfreed.common.ui.kit.DetailLine;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -44,6 +45,7 @@ import com.ziggfreed.common.util.SafeLog;
  * no server standing. {@link #lines} and {@link #line} are the words every page shows on top of it (the
  * storefront, a trainer's offer list, a board), so they read one wording and a new page gets it for free.
  */
+@Internal
 public final class CommerceRefusals {
 
     /** Shown for a gate refusal, and for any token this library does not recognise. */

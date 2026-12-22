@@ -20,6 +20,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.entity.CombatState;
 import com.ziggfreed.common.i18n.Msg;
 import com.ziggfreed.common.inventory.PlayerAccess;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -29,6 +30,7 @@ import com.ziggfreed.common.util.SafeLog;
  * player in {@code ziggfreedcommon.recall.lang}, while they fight (zc-entity's {@code CombatState}) unless the step
  * allows it, and to a mark in another world or none at all. World thread; never throws.
  */
+@Internal
 public final class Recalls {
 
     /** How a recall went. */

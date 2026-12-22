@@ -20,6 +20,7 @@ import com.ziggfreed.common.factor.ModGates;
 import com.ziggfreed.common.owner.OwnerFileBinding;
 import com.ziggfreed.common.owner.OwnerLift;
 import com.ziggfreed.common.progress.gate.GateSpec;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.OwnerFiles;
 import com.ziggfreed.common.util.SafeLog;
 
@@ -41,6 +42,7 @@ import com.ziggfreed.common.util.SafeLog;
  * with a line. An entry follows the mod gate as a contract file does. A contract the owner's file alone names stands on
  * its own, which is only worth writing when it is whole.
  */
+@Internal
 public final class BountyOwnerLayer implements OwnerEntryStore<BountyAsset> {
 
     /** The owner file. */

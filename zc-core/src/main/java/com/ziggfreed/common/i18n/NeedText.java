@@ -6,6 +6,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.hypixel.hytale.server.core.Message;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * What a player still lacks to pay for something, as the one line every refusal for a price says ("You still need
@@ -20,6 +21,7 @@ import com.hypixel.hytale.server.core.Message;
  * join through {@link ListText}. Said to someone about another player (an operator's command), the forms taking
  * {@code who} name that player ("Mira still needs ...").
  */
+@Internal
 public final class NeedText {
 
     /** The key family every line here resolves under ({@code ziggfreedcommon.need.lang}). */

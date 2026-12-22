@@ -28,6 +28,7 @@ import com.hypixel.hytale.server.core.modules.entitystats.EntityStatsSystems;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.stats.StatCarriers;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -35,6 +36,7 @@ import com.ziggfreed.common.util.SafeLog;
  * {@link ConditionBootstrap} (the system registry is class-keyed): the holder pass, the first-hit record, the
  * swing-order note, the hit's target note and the forgetting of an entity that left its store.
  */
+@Internal
 public final class ConditionalStatSystems {
 
     private ConditionalStatSystems() {

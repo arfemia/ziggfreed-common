@@ -11,6 +11,7 @@ import com.hypixel.hytale.server.core.modules.interaction.interaction.config.Int
 import com.hypixel.hytale.server.core.plugin.PluginBase;
 import com.ziggfreed.common.entity.ZigGroundedCondition;
 import com.ziggfreed.common.stats.StatHolds;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Registers weak spots ({@link WeakSpots}) at plugin {@code setup()}: the hit step ({@link WeakSpotSystem}), the
@@ -21,6 +22,7 @@ import com.ziggfreed.common.stats.StatHolds;
  * ({@link WeakSpots#registerSource}) and tags its own effects. The settings store is the root's, with every framework
  * store. A failed registration rethrows (R700): weak spots would be gone.
  */
+@Internal
 public final class WeakSpotBootstrap {
 
     private WeakSpotBootstrap() {

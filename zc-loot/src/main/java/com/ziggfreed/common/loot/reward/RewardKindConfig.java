@@ -3,6 +3,7 @@ package com.ziggfreed.common.loot.reward;
 import javax.annotation.Nonnull;
 
 import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The runtime table of authored {@link RewardKindAsset}s, folded {@code defaults < pack < owner} like
@@ -14,6 +15,7 @@ import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
  * registrations so an authored kind can deliberately shadow one - see that class for the rule and
  * what a shadowed kind gives up.
  */
+@Internal
 public final class RewardKindConfig extends AbstractKeyedAssetConfig<RewardKindAsset> {
 
     private static final RewardKindConfig INSTANCE = new RewardKindConfig();

@@ -7,6 +7,7 @@ import com.hypixel.hytale.assetstore.event.RemovedAssetsEvent;
 import com.hypixel.hytale.assetstore.map.IndexedLookupTableAssetMap;
 import com.hypixel.hytale.server.core.asset.type.entityeffect.config.EntityEffect;
 import com.hypixel.hytale.server.core.plugin.PluginBase;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -14,6 +15,7 @@ import com.ziggfreed.common.util.SafeLog;
  * with effect loads. Registration only. A creature wears a war cry through any effect tagged {@code ZigWarCry}, so a
  * pack's omen, a mob-scaling affix or a role's own effects need no Java.
  */
+@Internal
 public final class WarCryBootstrap {
 
     private WarCryBootstrap() {

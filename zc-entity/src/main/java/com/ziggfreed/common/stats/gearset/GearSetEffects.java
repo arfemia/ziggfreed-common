@@ -9,6 +9,7 @@ import javax.annotation.Nullable;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -22,6 +23,7 @@ import com.ziggfreed.common.util.SafeLog;
  * That gap is invisible from every other side, so the seam REPORTS ON ITSELF, once per process, the
  * first time it is consulted unfilled, naming the fill that is missing and what it costs the player.
  */
+@Internal
 public final class GearSetEffects {
 
     /** Put a native {@code EntityEffect} on an entity by id; true when it went on. */

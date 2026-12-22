@@ -10,6 +10,7 @@ import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 
 import com.ziggfreed.common.owner.OwnerAudience;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -21,6 +22,7 @@ import com.ziggfreed.common.util.SafeLog;
  * <p>A refusal never leaves the client waiting: the player is told in chat and the page closes, which answers the
  * event. World thread.
  */
+@Internal
 public final class OwnerPageGuard {
 
     private OwnerPageGuard() {

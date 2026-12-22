@@ -8,6 +8,7 @@ import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockGathering
 import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType;
 import com.hypixel.hytale.server.core.asset.type.item.config.Item;
 import com.hypixel.hytale.server.core.inventory.ItemStack;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * What a broken block breaks into, as one stack: the item a hand break with {@code held} drops, by the engine's own
@@ -16,6 +17,7 @@ import com.hypixel.hytale.server.core.inventory.ItemStack;
  * no one item, so it answers null. "Another of the broken block" in a bonus find (zc-objectives' bonus rows hand it to
  * a {@code Moment_Item} reward) is a copy of this stack.
  */
+@Internal
 public final class BreakItems {
 
     private BreakItems() {

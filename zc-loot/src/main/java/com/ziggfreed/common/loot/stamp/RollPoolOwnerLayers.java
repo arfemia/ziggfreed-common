@@ -5,6 +5,7 @@ import java.nio.file.Path;
 import javax.annotation.Nonnull;
 
 import com.ziggfreed.common.asset.OwnerLayerReader;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.OwnerFiles;
 
 /**
@@ -16,6 +17,7 @@ import com.ziggfreed.common.util.OwnerFiles;
  * writes the whole list back with only the changed entry different (zc-core's rows kind, {@code OwnerRows}). Read from
  * the store's own load event.
  */
+@Internal
 public final class RollPoolOwnerLayers {
 
     /** The owner file over the pools. */

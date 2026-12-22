@@ -3,12 +3,14 @@ package com.ziggfreed.common.world.stash;
 import javax.annotation.Nonnull;
 
 import com.hypixel.hytale.server.core.plugin.PluginBase;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
  * Wires the per-block stash store at plugin {@code setup()}. One phase, called once from
  * {@code ZiggfreedCommonPlugin.setup()}, which stays the one authority on call ORDER.
  */
+@Internal
 public final class BlockStashBootstrap {
 
     private BlockStashBootstrap() {

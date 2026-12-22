@@ -3,6 +3,8 @@ package com.ziggfreed.common.quest.asset;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import com.ziggfreed.common.util.Internal;
+
 /**
  * The four things a character can be to a player's quests right now, in the order that decides
  * which one shows when several are true at once: a reward waiting here beats an errand that can be
@@ -12,6 +14,7 @@ import javax.annotation.Nullable;
  * file may leave unwritten. The state id is an OPEN word: an author may point a situation at any
  * state a look file describes, and these four are only what the library assumes when nobody said.
  */
+@Internal
 public enum QuestSituation {
 
     /** A finished quest whose reward is collected at this character. */

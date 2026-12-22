@@ -7,6 +7,7 @@ import javax.annotation.Nonnull;
 
 import com.hypixel.hytale.server.core.universe.Universe;
 import com.hypixel.hytale.server.core.universe.world.World;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -22,6 +23,7 @@ import com.ziggfreed.common.util.SafeLog;
  * instance world's roster changes as instances come and go, so a cache would only be a way to
  * answer with a world that has already been torn down.
  */
+@Internal
 public final class WorldIdentity {
 
     private WorldIdentity() {

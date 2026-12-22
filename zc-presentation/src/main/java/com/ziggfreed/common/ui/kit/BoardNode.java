@@ -8,6 +8,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.hypixel.hytale.server.core.Message;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * One talent on a tree board, as {@link TreeBoardPainter} draws it ({@code @ZigTreeNode}): its id (what a press
@@ -19,6 +20,7 @@ import com.hypixel.hytale.server.core.Message;
  * the copper box) and its tooltip (its name and one line; null for none). A reader builds these from its own tree; the
  * kit names no talent.
  */
+@Internal
 public record BoardNode(@Nonnull String id, @Nonnull Picture picture, @Nonnull List<Picture> faces,
         @Nullable String frame, int taken, int ranks, @Nonnull NodeState state, boolean selected,
         @Nullable Message plan, @Nullable Message tooltip) {

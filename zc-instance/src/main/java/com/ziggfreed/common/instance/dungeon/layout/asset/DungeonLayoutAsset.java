@@ -22,6 +22,7 @@ import com.ziggfreed.common.codec.Vec3i;
 import com.ziggfreed.common.instance.dungeon.layout.Cell;
 import com.ziggfreed.common.instance.dungeon.layout.LayoutPlan;
 import com.ziggfreed.common.instance.dungeon.room.RoomFoes;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * One layout plan, as a file: {@code Server/ZiggfreedCommon/DungeonLayouts/<Id>.json}, native {@code Parent} for every
@@ -45,6 +46,7 @@ import com.ziggfreed.common.instance.dungeon.room.RoomFoes;
  *
  * <p>The generator reads the folded {@link LayoutPlan} ({@link #toPlan()}).
  */
+@Internal
 public final class DungeonLayoutAsset implements JsonAssetWithMap<String, DefaultAssetMap<String, DungeonLayoutAsset>> {
 
     /** Where these files live. */

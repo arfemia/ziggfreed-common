@@ -21,6 +21,7 @@ import com.ziggfreed.common.asset.KindSelectorCodec;
 import com.ziggfreed.common.progress.ObjectiveKind;
 import com.ziggfreed.common.progress.ObjectiveKindRegistry;
 import com.ziggfreed.common.progress.runtime.ProgressionRuntime;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * How the in-game Asset Editor offers what an objective kind targets, for any group whose {@code Kind} names
@@ -33,6 +34,7 @@ import com.ziggfreed.common.progress.runtime.ProgressionRuntime;
  * naming a strict {@code Pick.Asset} gets the editor's own picker. Schema only: nothing here changes what a
  * group decodes or matches.
  */
+@Internal
 public final class ObjectiveKindPicks {
 
     private ObjectiveKindPicks() {

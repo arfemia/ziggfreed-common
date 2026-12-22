@@ -8,6 +8,7 @@ import com.hypixel.hytale.server.core.modules.interaction.interaction.config.Int
 import com.hypixel.hytale.server.core.plugin.PluginBase;
 import com.ziggfreed.common.match.MatchSets;
 import com.ziggfreed.common.stats.StatHolds;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -18,6 +19,7 @@ import com.ziggfreed.common.util.SafeLog;
  * stores. Each part registers on its own, so one that fails costs only itself, and each warning names what a server
  * then goes without.
  */
+@Internal
 public final class GatherBootstrap {
 
     private GatherBootstrap() {

@@ -9,11 +9,13 @@ import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
 import com.ziggfreed.common.instance.dungeon.layout.PoolIndex;
 import com.ziggfreed.common.instance.dungeon.layout.RoomCatalogue;
 import com.ziggfreed.common.instance.dungeon.layout.RoomSpec;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The dungeon rooms in force ({@link DungeonRoomAsset}), folded {@code defaults < pack < owner} like every keyed asset
  * type, ids lower-cased. Read it lazily, after {@code LoadedAssetsEvent}.
  */
+@Internal
 public final class DungeonRoomConfig extends AbstractKeyedAssetConfig<DungeonRoomAsset> {
 
     private static final DungeonRoomConfig INSTANCE = new DungeonRoomConfig();

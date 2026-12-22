@@ -5,6 +5,8 @@ import java.util.Locale;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import com.ziggfreed.common.util.Internal;
+
 /**
  * How often a factor's reading can change, as its {@code Factors} file declares it ({@code Volatility}), which
  * is what decides whether a gate's verdict over it may be kept between two asks.
@@ -22,6 +24,7 @@ import javax.annotation.Nullable;
  * <p>A closed vocabulary: the words are matched without regard to case, and an unknown word reads as
  * {@link #MOMENT}, the one answer that can never keep a stale verdict.
  */
+@Internal
 public enum Volatility {
 
     SERVER("Server"),

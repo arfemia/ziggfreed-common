@@ -18,6 +18,7 @@ import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.factor.FactorContext;
 import com.ziggfreed.common.subject.Subject;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Who a native drop list's roll is for, on the thread rolling it.
@@ -56,6 +57,7 @@ import com.ziggfreed.common.subject.Subject;
  * <p>Until a ZigLootable container has decoded ({@link #live}), what the moments say here returns at once and its
  * feeders do no work, so a server that authors none pays nothing on its breaks, kills and ticks.
  */
+@Internal
 public final class DropContext {
 
     private static final ThreadLocal<State> STATE = ThreadLocal.withInitial(State::new);

@@ -13,6 +13,7 @@ import com.ziggfreed.common.i18n.ContentKeys;
 import com.ziggfreed.common.i18n.Msg;
 import com.ziggfreed.common.shop.asset.StorefrontAsset;
 import com.ziggfreed.common.text.ContentTextAsset;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * What a difficulty BAND and a shelf CATEGORY are called, on one ladder both screens read.
@@ -39,6 +40,7 @@ import com.ziggfreed.common.text.ContentTextAsset;
  *       that a band nobody named is being printed.</li>
  * </ol>
  */
+@Internal
 public final class CommerceLabels {
 
     /** The convention key a contract's grade is looked up under, plus the band's own word. */

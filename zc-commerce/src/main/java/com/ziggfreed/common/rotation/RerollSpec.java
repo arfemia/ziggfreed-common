@@ -4,6 +4,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.ziggfreed.common.cost.Cost;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * What it takes to re-roll one position of a rotating pool, and how often a player may.
@@ -18,6 +19,7 @@ import com.ziggfreed.common.cost.Cost;
  * <p>A spec with no price is a FREE reroll rather than no reroll at all, which is a real thing to
  * author. A pool offering no reroll carries no spec.
  */
+@Internal
 public final class RerollSpec {
 
     private final Cost cost;

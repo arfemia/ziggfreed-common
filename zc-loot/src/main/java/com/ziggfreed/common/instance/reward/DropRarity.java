@@ -5,6 +5,8 @@ import java.util.List;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import com.ziggfreed.common.util.Internal;
+
 /**
  * The rarity a reward reads as from its drop's chance ({@link InstanceReward#dropChance}), named by the game's own
  * item quality ids, so a reward chest's card takes that quality's slot, word and colour. The bands are data, one file
@@ -13,6 +15,7 @@ import javax.annotation.Nullable;
  * owner retunes or adds to. The one reader of them: the chest page's cards and {@link InstanceReward#merge}, which
  * keeps lines of one item apart when they read as different rarities, both ask here.
  */
+@Internal
 public final class DropRarity {
 
     private DropRarity() {

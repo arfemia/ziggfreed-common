@@ -14,12 +14,14 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.inventory.PlayerAccess;
 import com.ziggfreed.common.track.TrackKey;
 import com.ziggfreed.common.track.pick.PickTrainers;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
  * The one way the stance page opens: the {@code Track_Stance} destination ({@link StanceDestinations}: a trainer's
  * conversation, a placement's press F, a link) and a consumer's own button both land here. World thread.
  */
+@Internal
 public final class StancePages {
 
     private StancePages() {

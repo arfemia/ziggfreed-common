@@ -19,6 +19,7 @@ import com.hypixel.hytale.server.core.asset.type.item.config.Item;
 import com.ziggfreed.common.asset.EditorPick;
 import com.ziggfreed.common.codec.InheritMapCodec;
 import com.ziggfreed.common.instance.reward.DeferredRewards;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * What one reward kind reads, described for the in-game Asset Editor: a sentence saying what a reward
@@ -29,6 +30,7 @@ import com.ziggfreed.common.instance.reward.DeferredRewards;
  * ({@link #of(RewardKindAsset)}). Every form also offers the parameters any reward may write whatever its
  * kind ({@link #rewardWide()}).
  */
+@Internal
 public record RewardParams(@Nullable String documentation, @Nonnull List<RewardParam> params,
                            boolean othersAllowed) {
 

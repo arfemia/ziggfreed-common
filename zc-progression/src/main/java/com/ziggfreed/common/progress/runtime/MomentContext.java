@@ -7,6 +7,7 @@ import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.factor.FactorContext;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -18,6 +19,7 @@ import com.ziggfreed.common.util.SafeLog;
  *
  * <p>World thread, inside the moment; the context built holds live handles and is never kept.
  */
+@Internal
 public final class MomentContext {
 
     private MomentContext() {

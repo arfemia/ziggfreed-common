@@ -12,6 +12,7 @@ import javax.annotation.Nonnull;
  * are there). A setting this library retires gets its line here; a consumer lists its own files in its
  * own list and never one of these, so a server running CommonLib alone is cleaned the same way.
  */
+@Internal
 public final class RetiredLibrarySettings {
 
     /** The release these settings retired in, which names the copy each file leaves behind. */

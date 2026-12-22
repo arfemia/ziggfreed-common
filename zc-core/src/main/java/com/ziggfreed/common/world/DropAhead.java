@@ -10,6 +10,7 @@ import org.joml.Vector3d;
 import com.hypixel.hytale.protocol.BlockMaterial;
 import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType;
 import com.hypixel.hytale.server.core.universe.world.World;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The one read of "does the ground fall away ahead of me?": a walk from the feet along a level facing, a column at a
@@ -29,6 +30,7 @@ import com.hypixel.hytale.server.core.universe.world.World;
  * <p>The walk sits behind a {@link Cells} source and a solid test, so it is tested without a world. World thread for
  * the {@link World} form.
  */
+@Internal
 public final class DropAhead {
 
     /** How far apart the walk's samples lie along the facing, in blocks. */

@@ -7,6 +7,7 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.subject.Subject;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Who a live player IS to the engines that pay and notify them: the {@link Subject} a loot grant is
@@ -17,6 +18,7 @@ import com.ziggfreed.common.subject.Subject;
  * <p>Asked on the player's world thread. Answer null when there is not enough to build one.
  */
 @FunctionalInterface
+@Internal
 public interface EncounterSubjectSource {
 
     /** The subject for the player at {@code playerRef}, or null. */

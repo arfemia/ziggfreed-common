@@ -6,6 +6,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.hypixel.hytale.server.core.Message;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * A statistic tile: picture ({@link Picture#NONE} gives its slot back to the figure), the figure (a typed number), its
@@ -13,6 +14,7 @@ import com.hypixel.hytale.server.core.Message;
  * in the faint ink, and an optional {@code tone} for the figure, read as a header {@link Stat}'s is (gold for
  * {@link Tone#COLLECT}, a first place; null keeps the figure's own ink). A zero figure stays faint whatever its tone.
  */
+@Internal
 public record StatTile(@Nonnull String id, @Nonnull Picture picture, @Nonnull Message figure, @Nonnull Message name,
         @Nullable Message caption, @Nullable Message serverLine, boolean zero, @Nullable Tone tone) {
 

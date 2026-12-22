@@ -18,6 +18,7 @@ import com.hypixel.hytale.codec.codecs.array.ArrayCodec;
 import com.hypixel.hytale.server.core.Message;
 
 import com.ziggfreed.common.instance.result.ColumnFormat;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * A pack-authorable, mod-agnostic leaderboard LAYOUT, loaded from a consumer's
@@ -67,6 +68,7 @@ import com.ziggfreed.common.instance.result.ColumnFormat;
  *     { "StatKey": "shrines",   "LabelKey": "kweebecnightmare.leaderboard.stat.shrines",   "Grouped": true } ] }
  * }</pre>
  */
+@Internal
 public final class LeaderboardLayoutAsset
         implements JsonAssetWithMap<String, DefaultAssetMap<String, LeaderboardLayoutAsset>> {
 

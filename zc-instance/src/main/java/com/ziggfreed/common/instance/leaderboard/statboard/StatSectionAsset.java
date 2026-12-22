@@ -16,6 +16,7 @@ import com.hypixel.hytale.codec.KeyedCodec;
 import com.hypixel.hytale.server.core.asset.type.item.config.Item;
 import com.ziggfreed.common.asset.EditorSchema;
 import com.ziggfreed.common.instance.leaderboard.StatColumnDef;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * One section of the stat board, as a file: {@code Server/ZiggfreedCommon/StatSections/<Id>.json}. A
@@ -35,6 +36,7 @@ import com.ziggfreed.common.instance.leaderboard.StatColumnDef;
  * with none shows no tab, so a section can name a stat a mod adds and still read right on a server without that
  * mod. Only a line some section names is ranked at all.
  */
+@Internal
 public final class StatSectionAsset implements JsonAssetWithMap<String, DefaultAssetMap<String, StatSectionAsset>> {
 
     /** Where these files live. */

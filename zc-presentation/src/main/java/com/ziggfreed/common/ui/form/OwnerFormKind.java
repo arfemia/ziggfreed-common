@@ -5,6 +5,8 @@ import java.util.Locale;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import com.ziggfreed.common.util.Internal;
+
 /**
  * What one field of an owner form edits (its {@code Kind}, a closed list): which control it shows, how the
  * typed value is read ({@link SettingsForm}'s own parse, through {@link #fieldKind}), and the JSON type it is
@@ -22,6 +24,7 @@ import javax.annotation.Nullable;
  *       Typed as text and read by {@link OwnerFormWrite}, since the settings form's own number takes 0 or more.</li>
  * </ul>
  */
+@Internal
 public enum OwnerFormKind {
 
     TEXT("Text", FieldKind.TEXT),

@@ -15,6 +15,7 @@ import com.ziggfreed.common.owner.OwnerLifts;
 import com.ziggfreed.common.owner.OwnerFileBindings;
 import com.ziggfreed.common.proc.BonusRerolls;
 import com.ziggfreed.common.progress.runtime.ProgressionRuntime;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -22,6 +23,7 @@ import com.ziggfreed.common.util.SafeLog;
  * Called once from the wiring root's {@code setup()}; registered at library-default rank under the library's own
  * owner name, so it stacks beside any consumer's listener and displaces nothing.
  */
+@Internal
 public final class BonusRowBootstrap {
 
     private BonusRowBootstrap() {

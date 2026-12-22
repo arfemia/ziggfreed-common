@@ -9,6 +9,7 @@ import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.ziggfreed.common.asset.EditorSchema;
 import com.ziggfreed.common.ui.hud.HudPosition;
 import com.ziggfreed.common.ui.hud.panel.HudSpotPosition;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The player-settings record's {@code QuestTracker} group: the {@link SurfaceRules} every surface has (whether it
@@ -24,6 +25,7 @@ import com.ziggfreed.common.ui.hud.panel.HudSpotPosition;
  * <p>Every leaf is optional and folds leaf by leaf over the layer below it. Unauthored, the tracker is on and sits
  * in the native objective panel's corner ({@code TopRight}, 24 in from the right, 120 down).
  */
+@Internal
 public final class TrackerRules extends SurfaceRules {
 
     /** A tracker nothing was said about: on, in the native corner, shown, nothing fixed. */

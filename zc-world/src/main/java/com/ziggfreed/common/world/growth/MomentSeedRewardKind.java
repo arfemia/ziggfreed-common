@@ -27,6 +27,7 @@ import com.ziggfreed.common.loot.reward.RewardParam;
 import com.ziggfreed.common.loot.reward.RewardParams;
 import com.ziggfreed.common.loot.reward.RewardSpec;
 import com.ziggfreed.common.subject.Subject;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -52,6 +53,7 @@ import com.ziggfreed.common.util.SafeLog;
  * <p>What it hands over lands as a pickup ({@code LootRewardKinds.handToPlayer}); a planting runs in a world task once
  * the break has landed, so a log's own cell is free for its stump's sapling.
  */
+@Internal
 public final class MomentSeedRewardKind implements RewardHandler {
 
     /** The kind id content writes. Unprefixed: a framework kind. */

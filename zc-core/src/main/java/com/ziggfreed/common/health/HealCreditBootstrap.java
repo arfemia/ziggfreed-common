@@ -5,6 +5,7 @@ import javax.annotation.Nonnull;
 import com.hypixel.hytale.server.core.event.events.player.PlayerDisconnectEvent;
 import com.hypixel.hytale.server.core.event.events.player.RemovedPlayerFromWorldEvent;
 import com.hypixel.hytale.server.core.plugin.PluginBase;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Registers the record of recent hostile damage a heal is credited against ({@link RecentHostileDamage}): the systems
@@ -12,6 +13,7 @@ import com.hypixel.hytale.server.core.plugin.PluginBase;
  * player's death, and its forgetting when a
  * player leaves a world or the server. Registration only; a failed system registration throws here, at setup.
  */
+@Internal
 public final class HealCreditBootstrap {
 
     private HealCreditBootstrap() {

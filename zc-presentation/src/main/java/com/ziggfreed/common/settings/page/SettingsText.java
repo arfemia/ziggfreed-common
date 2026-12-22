@@ -4,11 +4,13 @@ import javax.annotation.Nonnull;
 
 import com.hypixel.hytale.server.core.Message;
 import com.ziggfreed.common.i18n.Msg;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Every line the Settings tab says itself, from the library's {@code ziggfreedcommon.ui.lang} under
  * {@code settings.}: a sentence is a key resolved on the reader's own client.
  */
+@Internal
 public final class SettingsText {
 
     public static final String PREFIX = "ziggfreedcommon.ui.settings.";

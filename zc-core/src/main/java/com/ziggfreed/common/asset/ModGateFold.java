@@ -7,6 +7,8 @@ import java.util.Set;
 
 import javax.annotation.Nonnull;
 
+import com.ziggfreed.common.util.Internal;
+
 /**
  * What a gated store's pack fold produced ({@link AssetMergeAdapter#gate}): the layer that loads here,
  * and every id the mod gate refused, mapped to the missing mod that refused it.
@@ -21,6 +23,7 @@ import javax.annotation.Nonnull;
  *                keys them
  * @param refused each refused file's id (its own id where it has one, lower-cased) to its missing mod
  */
+@Internal
 public record ModGateFold<T>(@Nonnull String store, @Nonnull Map<String, T> layer,
         @Nonnull Map<String, String> refused) {
 

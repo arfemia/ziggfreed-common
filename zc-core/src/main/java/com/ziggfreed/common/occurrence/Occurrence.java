@@ -6,6 +6,8 @@ import java.util.Locale;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import com.ziggfreed.common.util.Internal;
+
 /**
  * One run of a recurring event: which event, the year the run belongs to, its number within that year, and
  * when it starts and stops, in epoch milliseconds.
@@ -23,6 +25,7 @@ import javax.annotation.Nullable;
  * @param eventId the event's id, lower-cased (the form every id in the library compares in)
  * @param number  the run's number within its year, 1 or more
  */
+@Internal
 public record Occurrence(@Nonnull String eventId, int year, int number, long startMs, long endMs) {
 
     /**

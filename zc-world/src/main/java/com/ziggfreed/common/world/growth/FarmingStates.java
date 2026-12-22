@@ -10,6 +10,7 @@ import com.hypixel.hytale.server.core.modules.block.BlockModule;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.chunk.section.BlockSection;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Where a farming block stands in its growth, read the way the engine's farming plugin and {@link FarmStages} read it:
@@ -17,6 +18,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
  * last stage the engine removes that entity (a crop ripe to pick, a trap full, a tree grown). A block that never had
  * a farming entity (a wild plant) is no farming block and so reads as finished. World thread; never throws.
  */
+@Internal
 public final class FarmingStates {
 
     private FarmingStates() {

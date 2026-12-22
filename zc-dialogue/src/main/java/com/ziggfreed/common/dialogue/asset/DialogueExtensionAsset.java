@@ -20,6 +20,7 @@ import com.ziggfreed.common.dialogue.schema.DialogueSelector;
 import com.ziggfreed.common.dialogue.schema.DialogueTypeTable;
 import com.ziggfreed.common.dialogue.schema.NodeSelector;
 import com.ziggfreed.common.season.SeasonGate;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Lines a pack adds to conversations it did not write, at
@@ -53,6 +54,7 @@ import com.ziggfreed.common.season.SeasonGate;
  *
  * <p>To take a shipped extension out, override the file by id with {@code "Enabled": false}.
  */
+@Internal
 public final class DialogueExtensionAsset
         implements JsonAssetWithMap<String, DefaultAssetMap<String, DialogueExtensionAsset>> {
 

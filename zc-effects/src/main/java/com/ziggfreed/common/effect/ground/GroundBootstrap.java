@@ -10,12 +10,14 @@ import com.ziggfreed.common.interaction.type.InteractionTypeSpec;
 import com.ziggfreed.common.interaction.type.InteractionTypes;
 import com.ziggfreed.common.owner.OwnerFileBinding;
 import com.ziggfreed.common.owner.OwnerFileBindings;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Registers ground zones: the {@code ZigGround} config into the game's own deployable config registry, the
  * {@code ZigPlaceGround} interaction Type, the {@code ZigInGround} entity condition and the Ground Zones screen's
  * binding. The zone store and its load are the wiring root's ({@code FrameworkAssetRegistrar}). Registration only.
  */
+@Internal
 public final class GroundBootstrap {
 
     private GroundBootstrap() {

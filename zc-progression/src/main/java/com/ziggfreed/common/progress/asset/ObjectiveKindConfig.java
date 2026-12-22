@@ -3,6 +3,7 @@ package com.ziggfreed.common.progress.asset;
 import javax.annotation.Nonnull;
 
 import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The runtime table of authored {@link ObjectiveKindAsset}s, folded {@code defaults < pack < owner}
@@ -13,6 +14,7 @@ import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
  * registered under the same id and puts the result back in the vocabulary the engines already ask.
  * So a kind stays one lookup at runtime whether it was written in Java or in a file.
  */
+@Internal
 public final class ObjectiveKindConfig extends AbstractKeyedAssetConfig<ObjectiveKindAsset> {
 
     private static final ObjectiveKindConfig INSTANCE = new ObjectiveKindConfig();

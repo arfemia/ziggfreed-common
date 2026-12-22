@@ -8,6 +8,7 @@ import com.ziggfreed.common.loot.reward.RewardKinds;
 import com.ziggfreed.common.objectives.look.command.ZigLookCommand;
 import com.ziggfreed.common.owner.OwnerFileBindings;
 import com.ziggfreed.common.ui.form.OwnerFormAudits;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -17,6 +18,7 @@ import com.ziggfreed.common.util.SafeLog;
  * The login pass that hands over the looks earned content owes rides the title's ({@code TitleBackfill}). Registration
  * only: {@code RootRegistrationOnlyTest} scans every {@code *Bootstrap}.
  */
+@Internal
 public final class LookBootstrap {
 
     private LookBootstrap() {

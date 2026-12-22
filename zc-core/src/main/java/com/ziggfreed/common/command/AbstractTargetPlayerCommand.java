@@ -17,6 +17,7 @@ import com.hypixel.hytale.server.core.universe.Universe;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.subject.Subject;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The half every per-player admin verb in this library shares: name a player, find them, and be on
@@ -48,6 +49,7 @@ import com.ziggfreed.common.subject.Subject;
  * @param <T> whatever a concrete family builds from a resolved, online player (a {@code Subject}
  *         directly, or a family-specific handle bundle a family's own accessors turn into one later)
  */
+@Internal
 public abstract class AbstractTargetPlayerCommand<T> extends AbstractAsyncCommand {
 
     /**

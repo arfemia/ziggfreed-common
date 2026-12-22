@@ -19,6 +19,7 @@ import com.ziggfreed.common.asset.EditorSchema;
 import com.ziggfreed.common.factor.FactorFormula;
 import com.ziggfreed.common.progress.gate.GateSpec;
 import com.ziggfreed.common.progress.gate.StoreGates;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * A held effect: a native effect a player wears, with no end, while a pick or a stat says so (an aura, a stance, a
@@ -43,6 +44,7 @@ import com.ziggfreed.common.progress.gate.StoreGates;
  * wear it too, applied a moment at a time with the holder as its owner and kept up while they stay, so nothing is
  * left on anyone once they step away, the hold ends or the holder leaves.
  */
+@Internal
 public final class HeldEffectAsset implements JsonAssetWithMap<String, DefaultAssetMap<String, HeldEffectAsset>> {
 
     /** Where the held effects live under a pack's {@code Server/} folder. */

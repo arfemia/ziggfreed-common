@@ -4,6 +4,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The {@code defaults < pack < owner} fold of {@link PlayerSettingsAsset}, keyed by record id. The library
@@ -12,6 +13,7 @@ import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
  * answers the unauthored rules: the tracker is on, sits in the native corner and shows, the level is every
  * update, nothing is fixed.
  */
+@Internal
 public final class PlayerSettingsConfig extends AbstractKeyedAssetConfig<PlayerSettingsAsset> {
 
     private static final PlayerSettingsConfig INSTANCE = new PlayerSettingsConfig();

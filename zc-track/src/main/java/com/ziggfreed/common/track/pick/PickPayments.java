@@ -26,6 +26,7 @@ import com.ziggfreed.common.subject.Subject;
 import com.ziggfreed.common.track.PickState;
 import com.ziggfreed.common.track.TrackDef;
 import com.ziggfreed.common.track.TrackRecord;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -36,6 +37,7 @@ import com.ziggfreed.common.util.SafeLog;
  * the receipt a charge hands back, never the price. A stance's hold and release fees charge through it too
  * ({@code stance.Stances}), and a kind respec's fee and what it gives back ({@link #give}). World thread.
  */
+@Internal
 public final class PickPayments {
 
     /** A charge that went through: who paid and what was really taken, to give back if the write fails. */

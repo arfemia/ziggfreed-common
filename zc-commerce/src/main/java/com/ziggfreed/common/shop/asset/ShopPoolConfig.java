@@ -8,6 +8,7 @@ import java.util.Locale;
 import javax.annotation.Nonnull;
 
 import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The {@code defaults < pack < owner} fold of every {@link ShopPoolAsset}: which rotating shelves
@@ -17,6 +18,7 @@ import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
  * owner can slow a rotation down or raise a reroll price through the owner layer without editing
  * anybody's pack.
  */
+@Internal
 public final class ShopPoolConfig extends AbstractKeyedAssetConfig<ShopPoolAsset> {
 
     private static final ShopPoolConfig INSTANCE = new ShopPoolConfig();

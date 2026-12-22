@@ -7,6 +7,7 @@ import javax.annotation.Nonnull;
 import com.hypixel.hytale.server.core.command.system.CommandContext;
 import com.hypixel.hytale.server.core.command.system.basecommands.AbstractAsyncCommand;
 import com.hypixel.hytale.server.core.permissions.provider.HytalePermissionsProvider;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * {@code /zighud} - the shared HUD bar panels, from the command line.
@@ -42,6 +43,7 @@ import com.hypixel.hytale.server.core.permissions.provider.HytalePermissionsProv
  * server running this library and nothing else still gets a way to move its bars, and a consumer
  * mod wanting {@code /myhud} registers an alias that calls straight through.
  */
+@Internal
 public final class ZigHudCommand extends AbstractAsyncCommand {
 
     public ZigHudCommand() {

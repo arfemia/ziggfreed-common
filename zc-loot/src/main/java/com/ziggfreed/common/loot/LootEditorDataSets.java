@@ -7,6 +7,7 @@ import javax.annotation.Nonnull;
 import com.ziggfreed.common.loot.reward.RewardKinds;
 import com.ziggfreed.common.loot.stamp.RollPoolAsset;
 import com.ziggfreed.common.loot.stamp.RollPoolConfig;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * What the Asset Editor offers as a pick list when someone is writing loot: the loot tables that
@@ -17,6 +18,7 @@ import com.ziggfreed.common.loot.stamp.RollPoolConfig;
  * on a field - an unserved one renders as an empty list, which reads to an author as "there are
  * none" rather than "nobody answered".
  */
+@Internal
 public final class LootEditorDataSets {
 
     /** Every loaded loot table id. */

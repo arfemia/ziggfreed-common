@@ -3,6 +3,7 @@ package com.ziggfreed.common.entity.overhead;
 import javax.annotation.Nonnull;
 
 import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The runtime table of authored {@link OverheadIndicatorAsset}s, folded {@code defaults < pack}
@@ -11,6 +12,7 @@ import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
  * <p>Read once per marker spawn, never per tick: a state's look is resolved when its marker entity
  * is first needed over a host, and the entity carries the answer from then on.
  */
+@Internal
 public final class OverheadIndicatorConfig extends AbstractKeyedAssetConfig<OverheadIndicatorAsset> {
 
     private static final OverheadIndicatorConfig INSTANCE = new OverheadIndicatorConfig();

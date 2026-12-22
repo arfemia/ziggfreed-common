@@ -8,6 +8,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.hypixel.hytale.server.core.Message;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * A list read as one phrase in the reader's own words ({@code ziggfreedcommon.fmt.lang}'s {@code list.*}): "A, B and
@@ -15,6 +16,7 @@ import com.hypixel.hytale.server.core.Message;
  * still missing ({@link NeedText}), the targets an act's words name (zc-entity's {@code ActWords}) and what a rank
  * opens all join through it, so a translator writes "and", "or" and the comma once.
  */
+@Internal
 public final class ListText {
 
     /** The key family the joiners resolve under ({@code ziggfreedcommon.fmt.lang}). */

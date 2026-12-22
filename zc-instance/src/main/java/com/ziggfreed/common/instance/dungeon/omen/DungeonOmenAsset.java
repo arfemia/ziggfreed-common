@@ -16,6 +16,7 @@ import com.hypixel.hytale.codec.KeyedCodec;
 import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.hypixel.hytale.server.core.asset.type.entityeffect.config.EntityEffect;
 import com.ziggfreed.common.asset.EditorSchema;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * One omen, as a file: {@code Server/ZiggfreedCommon/DungeonOmens/<Id>.json}, native {@code Parent} for every leaf. An
@@ -34,6 +35,7 @@ import com.ziggfreed.common.asset.EditorSchema;
  * <p>An omen with no effects is a switch alone: a volume's {@code ZigRequires} reads it, so a room opens a side door, or
  * raises an extra wave, only in a run that drew it.
  */
+@Internal
 public final class DungeonOmenAsset implements JsonAssetWithMap<String, DefaultAssetMap<String, DungeonOmenAsset>> {
 
     /** Where these files live. */

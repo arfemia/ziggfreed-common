@@ -3,6 +3,7 @@ package com.ziggfreed.common.health;
 import javax.annotation.Nonnull;
 
 import com.hypixel.hytale.server.core.plugin.PluginBase;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -10,6 +11,7 @@ import com.ziggfreed.common.util.SafeLog;
  * {@code Regen_Mana} stats. Registration only. Nothing to wire for a consumer: a server running the library alone
  * regenerates whatever raises those stats, and a consumer only raises them.
  */
+@Internal
 public final class RegenBootstrap {
 
     private RegenBootstrap() {

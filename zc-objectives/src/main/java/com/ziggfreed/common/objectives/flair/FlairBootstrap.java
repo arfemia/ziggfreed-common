@@ -5,6 +5,7 @@ import javax.annotation.Nonnull;
 import com.hypixel.hytale.server.core.plugin.PluginBase;
 import com.ziggfreed.common.loot.reward.RewardChips;
 import com.ziggfreed.common.loot.reward.RewardKinds;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -21,6 +22,7 @@ import com.ziggfreed.common.util.SafeLog;
  * the same reason the progression family is: a kind that announces and draws is more than a
  * vocabulary entry, and the module that owns its write path owns its registration.
  */
+@Internal
 public final class FlairBootstrap {
 
     private FlairBootstrap() {

@@ -13,6 +13,7 @@ import com.hypixel.hytale.server.core.ui.builder.UIEventBuilder;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 
 import com.ziggfreed.common.ui.ZigRichButton;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Paints {@link DetailView}s as cards ({@code Pages/ZigDetailCard.ui}) stacked in a list a page owns: what the kit's
@@ -28,6 +29,7 @@ import com.ziggfreed.common.ui.ZigRichButton;
  *
  * <p>Selectors: a card {@code list[i] #Card}, its button {@code list[i] #Card #CardAction}.
  */
+@Internal
 public final class DetailCardPainter {
 
     /** One card. */

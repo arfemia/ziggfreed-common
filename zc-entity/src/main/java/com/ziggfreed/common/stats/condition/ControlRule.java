@@ -8,6 +8,8 @@ import java.util.function.Consumer;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import com.ziggfreed.common.util.Internal;
+
 /**
  * One source's crowd-control rule: the kinds it says land from anyone, a talent's included, and the kinds it says
  * land from nothing, as masks of {@link ControlKind} bits. Authored as native {@code Tags} on an NPC group or an
@@ -18,6 +20,7 @@ import javax.annotation.Nullable;
  * "Tags": { "ZigControlLands": [ "Stun", "Interrupt" ], "ZigControlShrugs": [ "Taunt" ] }
  * }</pre>
  */
+@Internal
 public record ControlRule(int lands, int shrugs) {
 
     /** A rule naming nothing. */

@@ -19,6 +19,7 @@ import com.hypixel.hytale.server.core.event.events.player.PlayerReadyEvent;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -54,6 +55,7 @@ import com.ziggfreed.common.util.SafeLog;
  * <p><b>Wiring.</b> {@code EntityBootstrap} registers both handlers itself at library setup, so a
  * consumer needs no setup: call {@link #uuidOf} and go.
  */
+@Internal
 public final class PlayerIdentityCache {
 
     private PlayerIdentityCache() {

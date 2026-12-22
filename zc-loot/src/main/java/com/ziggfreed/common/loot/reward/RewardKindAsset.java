@@ -24,6 +24,7 @@ import com.hypixel.hytale.server.core.asset.type.item.config.Item;
 import com.ziggfreed.common.asset.EditorPick;
 import com.ziggfreed.common.asset.EditorSchema;
 import com.ziggfreed.common.codec.InheritMapCodec;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * A reward KIND written as content instead of code: {@code Server/ZiggfreedCommon/RewardKinds/<Id>.json},
@@ -161,6 +162,7 @@ import com.ziggfreed.common.codec.InheritMapCodec;
  * means in game, and anything an author would get wrong - it ships with the file and is read by
  * whoever opens it next.
  */
+@Internal
 public final class RewardKindAsset implements JsonAssetWithMap<String, DefaultAssetMap<String, RewardKindAsset>> {
 
     /** Where these files live. */

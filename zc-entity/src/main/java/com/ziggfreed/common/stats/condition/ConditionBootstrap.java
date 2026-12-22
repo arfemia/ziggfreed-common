@@ -18,6 +18,7 @@ import com.ziggfreed.common.stats.RenamedStats;
 import com.ziggfreed.common.stats.StatHolds;
 import com.ziggfreed.common.stats.damage.TypedDamageBonuses;
 import com.ziggfreed.common.stats.sources.StatGivers;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Registers conditional stats ({@link ConditionalStats}, R757) at plugin {@code setup()}, before any asset decodes:
@@ -36,6 +37,7 @@ import com.ziggfreed.common.stats.sources.StatGivers;
  * {@link ControlSettingsConfig}). Registration only. The stores are the root's, with every framework store. A failed
  * registration rethrows (R700): every conditional stat would be gone.
  */
+@Internal
 public final class ConditionBootstrap {
 
     private ConditionBootstrap() {

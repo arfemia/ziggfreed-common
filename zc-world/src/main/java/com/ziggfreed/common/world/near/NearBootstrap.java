@@ -5,6 +5,7 @@ import javax.annotation.Nonnull;
 import com.hypixel.hytale.server.core.event.events.player.PlayerDisconnectEvent;
 import com.hypixel.hytale.server.core.modules.entity.condition.Condition;
 import com.hypixel.hytale.server.core.plugin.PluginBase;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Registers the block conditions at plugin {@code setup()}, before any asset decodes: {@link ZigBlocksNearCondition}
@@ -14,6 +15,7 @@ import com.hypixel.hytale.server.core.plugin.PluginBase;
  * moment by zc-objectives. Registration only. A failed registration rethrows (R700): every file naming them would fail
  * to decode.
  */
+@Internal
 public final class NearBootstrap {
 
     private NearBootstrap() {

@@ -2,6 +2,8 @@ package com.ziggfreed.common.encounter.wave;
 
 import javax.annotation.Nonnull;
 
+import com.ziggfreed.common.util.Internal;
+
 /**
  * How much tougher each creature an endless run raises is: a multiplier on its maximum health and one on the damage
  * it deals, read off the wave it rose in. Pure.
@@ -21,6 +23,7 @@ import javax.annotation.Nonnull;
  * @param damagePerReturn extra damage per boss return after the first
  * @param cap             the most either multiplier reaches, 1 or more
  */
+@Internal
 public record WaveRamp(double healthPerWave, double damagePerWave, double healthPerReturn, double damagePerReturn,
         double cap) {
 

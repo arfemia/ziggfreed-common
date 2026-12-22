@@ -15,6 +15,7 @@ import com.ziggfreed.common.playerdata.ZigPlayerRecordsRestoredEvent;
 import com.ziggfreed.common.track.event.ZigTrackChangedEvent;
 import com.ziggfreed.common.ui.form.OwnerFormAudits;
 import com.ziggfreed.common.ui.name.PlayerDisplayNames;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -30,6 +31,7 @@ import com.ziggfreed.common.util.SafeLog;
  * joined (the record, the reward vocabulary, the notice engine). Registration only:
  * {@code RootRegistrationOnlyTest} scans every {@code *Bootstrap}.
  */
+@Internal
 public final class TitleBootstrap {
 
     private TitleBootstrap() {

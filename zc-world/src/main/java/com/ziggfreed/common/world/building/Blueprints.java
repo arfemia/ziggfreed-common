@@ -28,6 +28,7 @@ import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.i18n.Msg;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 import com.ziggfreed.common.util.ZigScheduler;
 import com.ziggfreed.common.world.BlockOps;
@@ -40,6 +41,7 @@ import com.ziggfreed.common.world.placed.PlacedBlockLedger;
  * as they raise it. Each block is laid through {@link BagPlacements}, so the world's building rule, a claim mod and
  * the native place event are asked for every one, and a block the bag runs out of is skipped.
  */
+@Internal
 public final class Blueprints {
 
     /** The metadata key the saved build rides on the square. */

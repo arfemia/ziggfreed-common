@@ -32,6 +32,7 @@ import com.ziggfreed.common.ui.kit.Hero;
 import com.ziggfreed.common.ui.kit.HeroPainter;
 import com.ziggfreed.common.ui.kit.KitText;
 import com.ziggfreed.common.ui.toast.ToastablePage;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -56,6 +57,7 @@ import com.ziggfreed.common.util.SafeLog;
  * words are {@code ziggfreedcommon.ui.lang}'s {@code confirm.*} and the kit's count. Every exit of
  * {@link #handleDataEvent} answers the client.
  */
+@Internal
 public final class ItemCostConfirmPage extends ToastablePage<ItemCostConfirmEventData> {
 
     /** The key family the page's own words resolve under. */

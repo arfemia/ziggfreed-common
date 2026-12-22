@@ -7,6 +7,7 @@ import java.util.function.Predicate;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.WarnOnce;
 
 /**
@@ -15,6 +16,7 @@ import com.ziggfreed.common.util.WarnOnce;
  * own ({@link #register}: zc-effects does for every family of its one stat-to-effect pass, as it registers it); none
  * registered, every effect is a giver. Registered at setup, read on any thread.
  */
+@Internal
 public final class HiddenCarriers {
 
     /** By owner. */

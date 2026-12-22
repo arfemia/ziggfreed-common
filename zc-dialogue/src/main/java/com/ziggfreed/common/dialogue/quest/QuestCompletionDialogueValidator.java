@@ -10,6 +10,7 @@ import javax.annotation.Nullable;
 import com.ziggfreed.common.quest.asset.QuestDefinition;
 import com.ziggfreed.common.quest.asset.QuestPool;
 import com.ziggfreed.common.quest.asset.QuestPoolValidator;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.validation.Finding;
 
 /**
@@ -27,6 +28,7 @@ import com.ziggfreed.common.validation.Finding;
  * <p>Findings are reported under the QUEST family, because the file an author will go and open is the
  * quest.
  */
+@Internal
 public final class QuestCompletionDialogueValidator {
 
     /** Reported under the quest family: that is the file an author has to edit. */

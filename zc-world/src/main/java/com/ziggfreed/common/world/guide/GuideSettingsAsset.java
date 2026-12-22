@@ -10,6 +10,7 @@ import com.hypixel.hytale.codec.Codec;
 import com.hypixel.hytale.codec.KeyedCodec;
 import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.ziggfreed.common.asset.EditorSchema;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The server's one word on the ground guides ({@link ZigGroundGuideInteraction}) and the buried caches
@@ -23,6 +24,7 @@ import com.ziggfreed.common.asset.EditorSchema;
  * { "Default": { "Guides": { "Enabled": false }, "Caches": { "ForgetAfterHours": 72 } } }
  * }</pre>
  */
+@Internal
 public final class GuideSettingsAsset implements JsonAssetWithMap<String, DefaultAssetMap<String, GuideSettingsAsset>> {
 
     /** Where these are authored. */

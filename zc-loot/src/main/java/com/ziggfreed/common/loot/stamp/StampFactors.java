@@ -9,6 +9,7 @@ import com.hypixel.hytale.server.core.inventory.ItemStack;
 import com.ziggfreed.common.factor.FactorContext;
 import com.ziggfreed.common.factor.FactorContributions;
 import com.ziggfreed.common.factor.FactorRegistry;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * How much a stamp has put onto an item, as an ordinary factor reading:
@@ -31,6 +32,7 @@ import com.ziggfreed.common.factor.FactorRegistry;
  * namespace is the library's own, because a stamp is this library's format rather than the
  * engine's. Null when the context carries no item, so a gate on a moment with no item stays shut.
  */
+@Internal
 public final class StampFactors {
 
     /** Who this contribution is attributed to in the ledger. */

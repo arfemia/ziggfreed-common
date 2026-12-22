@@ -19,6 +19,7 @@ import com.ziggfreed.common.currency.asset.CurrencyAsset;
 import com.ziggfreed.common.currency.asset.CurrencyConfig;
 import com.ziggfreed.common.owner.OwnerLift;
 import com.ziggfreed.common.owner.OwnerLifts;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.JsonTreeUtil;
 
 /**
@@ -30,6 +31,7 @@ import com.ziggfreed.common.util.JsonTreeUtil;
  * a list that then reads exactly as without the owner's word, or a Reset that puts the packs' amount back, takes the
  * owner's list out, so the entry follows the packs again. Every other kind of row stays in the file.
  */
+@Internal
 public final class CurrencyRewardLifts {
 
     private static final String KIND = "Kind";

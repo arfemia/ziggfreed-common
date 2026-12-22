@@ -3,6 +3,8 @@ package com.ziggfreed.common.progress;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import com.ziggfreed.common.util.Internal;
+
 /**
  * The ONE compare every lifecycle engine runs when a moment reaches an objective: which arithmetic
  * the objective's registered {@link ObjectiveKind} asks for, applied to its
@@ -26,6 +28,7 @@ import javax.annotation.Nullable;
  * exactly one place; a kind the engine does not know reads as accumulating, which is what a bare
  * registration would have said.
  */
+@Internal
 public final class ObjectiveArithmetic {
 
     /** What a ceiling objective's progress counts to: met, or not yet. */

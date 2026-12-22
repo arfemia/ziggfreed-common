@@ -7,6 +7,7 @@ import javax.annotation.Nullable;
 
 import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
 import com.ziggfreed.common.asset.OwnerLayerReader;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.OwnerFiles;
 
 /**
@@ -15,6 +16,7 @@ import com.ziggfreed.common.util.OwnerFiles;
  * decoded against the packs' answer through the same codec; the owner menu's Diminishing Keys screen writes it). A
  * source's {@code Diminish.Key} is read through {@link #key} at each moment, so a fold takes effect on the next one.
  */
+@Internal
 public final class DiminishKeyConfig extends AbstractKeyedAssetConfig<DiminishKeyAsset> {
 
     /** The owner file. */

@@ -8,6 +8,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.ziggfreed.common.asset.EditorPick;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The {@code Reward_Chest} reward kind and the collector it pays into: "a reward chest stands here for whoever this
@@ -35,6 +36,7 @@ import com.ziggfreed.common.asset.EditorPick;
  *
  * <p>World-thread only, like the pass it collects for.
  */
+@Internal
 public final class ChestSite {
 
     /** The kind id content writes. Unprefixed: a framework kind. */

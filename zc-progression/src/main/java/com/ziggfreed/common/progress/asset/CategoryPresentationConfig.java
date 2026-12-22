@@ -10,6 +10,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The folded layer of one category type, resolved {@code defaults < pack < owner} by id like every
@@ -25,6 +26,7 @@ import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
  *
  * @param <T> the category type this config folds
  */
+@Internal
 public abstract class CategoryPresentationConfig<T extends CategoryPresentationAsset>
         extends AbstractKeyedAssetConfig<T> {
 

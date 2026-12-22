@@ -11,6 +11,7 @@ import com.hypixel.hytale.codec.Codec;
 import com.hypixel.hytale.codec.KeyedCodec;
 import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.ziggfreed.common.asset.EditorSchema;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The server's one word on the gather steps' own rules, the numbers no stat carries: when a tree counts as tall (for
@@ -25,6 +26,7 @@ import com.ziggfreed.common.asset.EditorSchema;
  * { "Default": { "Rhythm": { "MaxSteps": 8 } } }
  * }</pre>
  */
+@Internal
 public final class GatherRulesAsset implements JsonAssetWithMap<String, DefaultAssetMap<String, GatherRulesAsset>> {
 
     /** Where these are authored. */

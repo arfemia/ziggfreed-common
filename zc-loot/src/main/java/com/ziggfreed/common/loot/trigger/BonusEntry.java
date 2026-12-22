@@ -5,11 +5,13 @@ import javax.annotation.Nullable;
 
 import com.ziggfreed.common.factor.FactorFormula;
 import com.ziggfreed.common.loot.LootRef;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * One resolved bonus row as the table, the odds, the rolls and the audit read it. A table's own row
  * type implements this beside whatever else its layer carries (a note, a moment of its own).
  */
+@Internal
 public interface BonusEntry {
 
     /** The moment this row answers for. */

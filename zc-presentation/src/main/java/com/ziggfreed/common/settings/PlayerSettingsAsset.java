@@ -9,6 +9,7 @@ import com.hypixel.hytale.assetstore.map.DefaultAssetMap;
 import com.hypixel.hytale.assetstore.map.JsonAssetWithMap;
 import com.hypixel.hytale.codec.Codec;
 import com.hypixel.hytale.codec.KeyedCodec;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The server owner's defaults and locks over every player's own choices that are not a HUD panel's (a
@@ -24,6 +25,7 @@ import com.hypixel.hytale.codec.KeyedCodec;
  * { "Default": { "Notifications": { "Level": { "Default": "Milestones", "Locked": true } } } }
  * }</pre>
  */
+@Internal
 public final class PlayerSettingsAsset
         implements JsonAssetWithMap<String, DefaultAssetMap<String, PlayerSettingsAsset>> {
 

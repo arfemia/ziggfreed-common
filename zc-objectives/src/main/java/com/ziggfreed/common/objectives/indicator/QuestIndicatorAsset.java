@@ -13,6 +13,7 @@ import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.ziggfreed.common.asset.EditorSchema;
 import com.ziggfreed.common.quest.asset.QuestIndicatorSpec;
 import com.ziggfreed.common.quest.asset.QuestSituation;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.worldmap.WaypointService;
 
 /**
@@ -28,6 +29,7 @@ import com.ziggfreed.common.worldmap.WaypointService;
  * (every situation shows overhead, none marks the map). Besides the block's leaves it carries
  * {@code Pointer}, the tracked pointer's look, which only this server-wide scope has.
  */
+@Internal
 public final class QuestIndicatorAsset extends QuestIndicatorSpec
         implements JsonAssetWithMap<String, DefaultAssetMap<String, QuestIndicatorAsset>> {
 

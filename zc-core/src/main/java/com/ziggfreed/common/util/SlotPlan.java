@@ -31,6 +31,7 @@ import javax.annotation.Nullable;
  * slot both claim it, the earlier keeps it, and the later takes the free one. Pure: no engine, no
  * state. A slot id is matched without regard to case, the way the engine's asset maps match an id.
  */
+@Internal
 public final class SlotPlan {
 
     private SlotPlan() {

@@ -32,6 +32,7 @@ import javax.annotation.Nullable;
  * for an ordinary stream, or {@link #from(SplitMix64)} for a seeded one that survives a restart.
  * {@link #one} consumes EXACTLY ONE sample per call, so a caller counting draws can predict the stream.
  */
+@Internal
 public final class WeightedPick {
 
     private WeightedPick() {

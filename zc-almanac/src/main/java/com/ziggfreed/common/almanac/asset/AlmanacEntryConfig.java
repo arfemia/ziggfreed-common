@@ -7,6 +7,7 @@ import javax.annotation.Nonnull;
 import com.ziggfreed.common.almanac.AlmanacIndex;
 import com.ziggfreed.common.almanac.AlmanacStatLines;
 import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 import com.ziggfreed.common.validation.Finding;
 
@@ -18,6 +19,7 @@ import com.ziggfreed.common.validation.Finding;
  * Each layer's pages say what is wrong with them as they arrive ({@link AlmanacEntryAsset#findings}), once per load,
  * in the log.
  */
+@Internal
 public final class AlmanacEntryConfig extends AbstractKeyedAssetConfig<AlmanacEntryAsset> {
 
     /** The store's mod-gate label, which its drop lines carry. */

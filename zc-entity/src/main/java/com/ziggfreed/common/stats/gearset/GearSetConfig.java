@@ -8,6 +8,7 @@ import javax.annotation.Nonnull;
 
 import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
 import com.ziggfreed.common.progress.gate.StoreGates;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The runtime table of authored {@link GearSetAsset}s, folded {@code defaults < pack < owner} like
@@ -19,6 +20,7 @@ import com.ziggfreed.common.progress.gate.StoreGates;
  * reading the sets that are really there. Each merge also names, once at INFO, every set whose
  * {@code Requires} reads more than mod presence ({@link StoreGates#reportWidened}).
  */
+@Internal
 public final class GearSetConfig extends AbstractKeyedAssetConfig<GearSetAsset> {
 
     /** The store's mod-gate label, which its drop lines carry (a contract the season boot pair parses). */

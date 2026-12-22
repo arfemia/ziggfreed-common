@@ -10,6 +10,7 @@ import com.hypixel.hytale.server.core.event.events.player.RemovedPlayerFromWorld
 import com.hypixel.hytale.server.core.modules.entity.condition.Condition;
 import com.hypixel.hytale.server.core.plugin.PluginBase;
 import com.ziggfreed.common.owner.OwnerFileBindings;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Wires the PvP ledger at plugin {@code setup()} ({@link PvpLedger}), called once from {@code ZiggfreedCommonPlugin.setup()},
@@ -21,6 +22,7 @@ import com.ziggfreed.common.owner.OwnerFileBindings;
  * root's, with every framework store. Registration only. A failed registration rethrows (R700): the ledger would be
  * half there.
  */
+@Internal
 public final class PvpBootstrap {
 
     private PvpBootstrap() {

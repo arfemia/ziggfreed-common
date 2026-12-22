@@ -3,6 +3,7 @@ package com.ziggfreed.common.effect.landing;
 import javax.annotation.Nonnull;
 
 import com.hypixel.hytale.server.core.plugin.PluginBase;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Registers the one landing watch ({@link EffectLandings}): the carrier pass, the watch a hit puts on its target and
@@ -10,6 +11,7 @@ import com.hypixel.hytale.server.core.plugin.PluginBase;
  * pass, zc-track's effect moments). Registration only. A failed registration rethrows (R700): every effect's length
  * rule and every effect moment would go quiet.
  */
+@Internal
 public final class LandingBootstrap {
 
     private LandingBootstrap() {

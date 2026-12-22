@@ -15,6 +15,7 @@ import com.ziggfreed.common.asset.EditorSchema;
 import com.ziggfreed.common.i18n.ContentKeys;
 import com.ziggfreed.common.i18n.Msg;
 import com.ziggfreed.common.progress.gate.GateSpec;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * One bar on the player's screen showing how full one stat is: the game draws only its own bars (health, stamina,
@@ -35,6 +36,7 @@ import com.ziggfreed.common.progress.gate.GateSpec;
  * place does). A server owner switches a bar off, moves it or recolours it on the Stat Bars screen of the owner menu,
  * saved in {@code mods/ziggfreedcommon/stat-bars.json} by id.
  */
+@Internal
 public final class StatBarAsset implements JsonAssetWithMap<String, DefaultAssetMap<String, StatBarAsset>> {
 
     /** Where these are authored. */
