@@ -20,14 +20,19 @@ import com.hypixel.hytale.server.core.util.FillerBlockUtil;
  */
 class BlockShapeRayTest {
 
-    private static final int STONE = 1;
-    private static final int DOOR = 2;
+    static final int STONE = 1;
+    static final int DOOR = 2;
     private static final int DOOR_OPEN = 3;
     private static final int LADDER = 4;
-    private static final int FENCE = 5;
-    private static final int HALF = 6;
-    private static final int PANE = 7;
+    static final int FENCE = 5;
+    static final int HALF = 6;
+    static final int PANE = 7;
     private static final int LEAVES = 8;
+    static final int POST = 9;
+    static final int FENCE_CORNER = 10;
+    static final int GARDEN_WALL = 11;
+    static final int GARDEN_WALL_CORNER = 12;
+    static final int STAIR = 13;
 
     /** How a door turned a quarter is told to the lookup; any index but 0 does. */
     private static final int QUARTER_TURN = 1;
@@ -166,12 +171,12 @@ class BlockShapeRayTest {
         assertEquals(FAR, BlockShapeRay.clearDistance(null, origin, SOUTH, FAR), 0.0, "and none without a world");
     }
 
-    private static Vector3d at(double x, double y, double z) {
+    static Vector3d at(double x, double y, double z) {
         return new Vector3d(x, y, z);
     }
 
     /** The boxes of each fake block, as the block's own cell measures them; null for one that is not solid. */
-    private static Box[] shape(int blockId, int rotation) {
+    static Box[] shape(int blockId, int rotation) {
         return switch (blockId) {
             case STONE -> boxes(new Box(0, 0, 0, 1, 1, 1));
             case DOOR -> rotation == QUARTER_TURN
@@ -181,6 +186,11 @@ class BlockShapeRayTest {
             case LADDER -> boxes(new Box(0, 0, 0, 1, 1, 0.15));
             case FENCE -> boxes(new Box(0, 0, 0.3, 1, 1, 0.7));
             case HALF -> boxes(new Box(0, 0, 0, 1, 0.5, 1));
+            case POST -> boxes(new Box(0.35, 0, 0.35, 0.65, 1, 0.65));
+            case FENCE_CORNER -> boxes(new Box(0, 0, 0.3, 0.7, 1, 0.7), new Box(0.3, 0, 0.7, 0.7, 1, 1));
+            case GARDEN_WALL -> boxes(new Box(0, 0, 0.2, 1, 1, 0.8));
+            case GARDEN_WALL_CORNER -> boxes(new Box(0, 0, 0.2, 0.8, 1, 0.8), new Box(0.2, 0, 0.8, 0.8, 1, 1));
+            case STAIR -> boxes(new Box(0, 0, 0, 1, 0.5, 1), new Box(0, 0.5, 0.5, 1, 1, 1));
             case PANE -> boxes(new Box(0, 0, 0.49, 1, 1, 0.51));
             default -> null;
         };
@@ -191,7 +201,7 @@ class BlockShapeRayTest {
     }
 
     /** A handful of placed cells; every other cell reads empty, as air and ground not in memory both do. */
-    private static final class World implements BlockShapeRay.Cells {
+    static final class World implements BlockShapeRay.Cells {
 
         private record Cell(int x, int y, int z) {}
 

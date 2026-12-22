@@ -27,7 +27,8 @@ import com.ziggfreed.common.world.SectionBlockCursor;
  * in memory are clear, and no chunk is ever loaded. A box the ray starts inside never stops it, so a
  * caster whose eye is within a ladder's or a fence's panel shoots out of it; a box the ray starts against does.
  *
- * <p>Reached through {@link RaycastTargeting#clearDistance}. The walk sits behind a package-private cell
+ * <p>Reached through {@link RaycastTargeting#clearDistance}, and through {@link GroundWalk} for what travels
+ * along the ground. The walk sits behind a package-private cell
  * source and box lookup, so it is tested without a world.
  */
 final class BlockShapeRay {
@@ -130,7 +131,7 @@ final class BlockShapeRay {
 
     /** The boxes of a loaded block whose material is Solid; null for any other, and for an id no block answers. */
     @Nullable
-    private static Box[] solidBoxes(int blockId, int rotationIndex) {
+    static Box[] solidBoxes(int blockId, int rotationIndex) {
         BlockType type = BlockType.getAssetMap().getAsset(blockId);
         if (type == null || type.isUnknown() || type.getMaterial() != BlockMaterial.Solid) {
             return null;
@@ -141,7 +142,7 @@ final class BlockShapeRay {
     }
 
     @Nonnull
-    private static Cells cellsOf(@Nonnull World world) {
+    static Cells cellsOf(@Nonnull World world) {
         SectionBlockCursor cursor = SectionBlockCursor.of(world);
         return new Cells() {
             @Override
