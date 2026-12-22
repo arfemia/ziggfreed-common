@@ -26,8 +26,8 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
  *
  * <p>Defaults: minDistance 0, maxDistance 0 (no hits - always set it), coneAngleDegrees
  * {@code null} (no angular gate), verticalExtent {@code null} (spherical), inflateRadius
- * 0, requireLineOfSight {@code false}, lineOfSightStep 0.3, maxTargets 0 (unlimited),
- * nearestFirst {@code true}, owner {@code null}, filter {@code null}.
+ * 0, requireLineOfSight {@code false}, lineOfSightStep 0.3, stopAtBlocks {@code false},
+ * maxTargets 0 (unlimited), nearestFirst {@code true}, owner {@code null}, filter {@code null}.
  *
  * <p>Every value is normalized at BUILD time (never at read time): negative
  * minDistance/maxDistance/inflateRadius clamp to 0; a {@code lineOfSightStep <= 0} falls
@@ -51,6 +51,7 @@ public final class TargetQuery {
     private final double inflateRadius;
     private final boolean requireLineOfSight;
     private final double lineOfSightStep;
+    private final boolean stopAtBlocks;
     private final int maxTargets;
     @Nonnull private final long[] excludedIndices;
     @Nullable private final Predicate<Ref<EntityStore>> filter;
@@ -67,6 +68,7 @@ public final class TargetQuery {
         this.inflateRadius = Math.max(0.0, b.inflateRadius);
         this.requireLineOfSight = b.requireLineOfSight;
         this.lineOfSightStep = b.lineOfSightStep <= 0.0 ? DEFAULT_LOS_STEP : b.lineOfSightStep;
+        this.stopAtBlocks = b.stopAtBlocks;
         this.maxTargets = b.maxTargets;
         this.excludedIndices = dedupe(b.excludedIndices);
         this.filter = b.filter;
@@ -130,6 +132,15 @@ public final class TargetQuery {
 
     public double lineOfSightStep() {
         return lineOfSightStep;
+    }
+
+    /**
+     * {@code true} = a ray sweep ends where it first enters a solid block's real shape, so it takes nothing
+     * past a wall; {@code false} (default) = it sees through blocks. Read by the ray sweeps alone; a volume
+     * sweep has {@link #requireLineOfSight()}.
+     */
+    public boolean stopAtBlocks() {
+        return stopAtBlocks;
     }
 
     /** {@code <= 0} = unlimited. */
@@ -199,6 +210,7 @@ public final class TargetQuery {
         private double inflateRadius;
         private boolean requireLineOfSight;
         private double lineOfSightStep = DEFAULT_LOS_STEP;
+        private boolean stopAtBlocks;
         private int maxTargets;
         @Nonnull private final List<Long> excludedIndices = new ArrayList<>();
         @Nullable private Predicate<Ref<EntityStore>> filter;
@@ -259,6 +271,13 @@ public final class TargetQuery {
         @Nonnull
         public Builder lineOfSightStep(double lineOfSightStep) {
             this.lineOfSightStep = lineOfSightStep;
+            return this;
+        }
+
+        /** Ends a ray sweep at the first wall; see {@link TargetQuery#stopAtBlocks()}. */
+        @Nonnull
+        public Builder stopAtBlocks(boolean stopAtBlocks) {
+            this.stopAtBlocks = stopAtBlocks;
             return this;
         }
 
