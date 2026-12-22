@@ -78,6 +78,8 @@ type.poison = poison
 type.arcane = arcane
 type.void = void
 type.life = life
+# A damage type with no line of its own, read inside hit.types: "of another kind of damage".
+type.other = another kind of
 while.other = while its condition holds
 while.hold = once that has held for {0, number} {0, plural, one {second} other {seconds}}
 while.near.such = {0}, each {1}

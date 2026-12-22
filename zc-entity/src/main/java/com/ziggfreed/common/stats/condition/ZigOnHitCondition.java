@@ -19,6 +19,7 @@ import com.hypixel.hytale.server.core.modules.entity.condition.Condition;
 import com.hypixel.hytale.server.core.modules.entity.damage.Damage;
 import com.hypixel.hytale.server.core.modules.entity.damage.DamageCause;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.ziggfreed.common.i18n.LangCatalog;
 import com.ziggfreed.common.stats.damage.TypedDamageBonuses;
 import com.ziggfreed.common.util.Internal;
 
@@ -200,8 +201,18 @@ public final class ZigOnHitCondition extends Condition implements HitAwareCondit
         List<String> asked = types();
         if (!asked.isEmpty() && !asked.contains(ConditionalStatAsset.EVERY_TYPE)) {
             List<Message> names = new ArrayList<>();
+            boolean unnamed = false;
             for (String type : asked) {
-                names.add(ActWords.keyedOr(ActWords.PREFIX + "type." + type.toLowerCase(Locale.ROOT), type));
+                String key = "type." + type.toLowerCase(Locale.ROOT);
+                if (LangCatalog.has(ActWords.PREFIX + key)) {
+                    names.add(ActWords.line(key));
+                } else {
+                    unnamed = true;
+                }
+            }
+            if (unnamed) {
+                // Types nobody named, said once and last, never by their ids.
+                names.add(ActWords.line("type.other"));
             }
             words = ActWords.joined(words, ActWords.line("hit.types", ActWords.either(names)));
         }

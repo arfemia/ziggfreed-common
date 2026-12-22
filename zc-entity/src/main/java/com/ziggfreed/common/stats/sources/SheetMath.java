@@ -12,6 +12,7 @@ import com.ziggfreed.common.stats.StatHolds.Hold;
 import com.ziggfreed.common.stats.StatHolds.Share;
 import com.ziggfreed.common.stats.condition.ConditionalStats.Standing;
 import com.ziggfreed.common.stats.sources.StatContribution.How;
+import com.ziggfreed.common.stats.sources.StatLine.Held;
 
 /**
  * The arithmetic of a {@link StatLine}, pure over plain values: the game's own fold of a stat's modifiers
@@ -128,16 +129,42 @@ final class SheetMath {
         if (!hold.allowed()) {
             return new Counted(given, false);
         }
-        double alone = hold.ownCeiling() == null ? Double.POSITIVE_INFINITY : hold.ownCeiling();
         double room = hold.ceiling() == null ? Double.POSITIVE_INFINITY
                 : taken > 0.0 ? Math.max(0.0, hold.ceiling() - taken) : hold.ceiling();
-        double sum = Math.min(alone, hold.points());
+        double sum = sum(hold);
+        boolean full = hold.points() >= alone(hold) || sum >= room;
+        return new Counted(Math.max(hold.floor(), Math.min(room, sum)) + given,
+                full && (hasGiver || !hold.with().isEmpty()));
+    }
+
+    /**
+     * What else than a cap parts what counts from what the player has. A sum under the floor with the game's own share
+     * ({@code given}) beside it is no named case: what counts is then not the floor itself.
+     *
+     * @param standing null for no conditional stat
+     */
+    @Nonnull
+    static Held held(@Nonnull Hold hold, double given, @Nullable Standing standing) {
+        if (!hold.allowed()) {
+            return Held.OFF_HERE;
+        }
+        if (sum(hold) < hold.floor()) {
+            return given == 0.0 ? Held.FLOORED : Held.PLAIN;
+        }
+        return standing != null && standing.factor() > 1.0 ? Held.EACH_FOE : Held.PLAIN;
+    }
+
+    /** The stat, never past a ceiling of its own, and what is added to it. */
+    private static double sum(@Nonnull Hold hold) {
+        double sum = Math.min(alone(hold), hold.points());
         for (Share share : hold.with()) {
             sum += share.points();
         }
-        boolean full = hold.points() >= alone || sum >= room;
-        return new Counted(Math.max(hold.floor(), Math.min(room, sum)) + given,
-                full && (hasGiver || !hold.with().isEmpty()));
+        return sum;
+    }
+
+    private static double alone(@Nonnull Hold hold) {
+        return hold.ownCeiling() == null ? Double.POSITIVE_INFINITY : hold.ownCeiling();
     }
 
     /**

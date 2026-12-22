@@ -272,7 +272,8 @@ public final class StatSheet {
                 all.add(rest);
             }
             all.addAll(away.getOrDefault(stat, List.of()));
-            all = new ArrayList<>(SheetMath.standing(all, ConditionalStats.standingOf(ref, id)));
+            ConditionalStats.Standing standing = ConditionalStats.standingOf(ref, id);
+            all = new ArrayList<>(SheetMath.standing(all, standing));
             if (!hold.allowed()) {
                 all.replaceAll(StatContribution::offHere);
             }
@@ -283,8 +284,9 @@ public final class StatSheet {
 
             boolean hasGiver = all.stream().anyMatch(one -> one.inTotal() && one.state() == State.COUNTING);
             Counted counted = SheetMath.counted(hold, taken, given, hasGiver);
-            return new StatLine(id, type.getMax(), total, counted.counts(), counted.capped(), hold.ceiling(),
-                    hold.ownCeiling(), hold.allowed() ? hold.with() : List.of(), all);
+            return new StatLine(id, type.getMax(), total, counted.counts(), counted.capped(),
+                    SheetMath.held(hold, given, standing), hold.ceiling(), hold.ownCeiling(),
+                    hold.allowed() ? hold.with() : List.of(), all);
         }
 
         /**

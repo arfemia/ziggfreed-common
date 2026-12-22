@@ -438,7 +438,7 @@ Every field is optional and defaults to `null` unless its Default column reads *
 |---|---|---|---|
 | `Min` | `double` | `null` | The lowest a track's gain stat can be taken to, in percent points. -100 when unauthored: a subtractive modifier can at most stop a gain, never turn it into a loss. |
 | `Max` | `double` | `null` | What a track's gain stat stands at with nothing raising it, in percent points, for every player on every track (gear and talents add to it); a new entity's value starts there too. 0 when unauthored. |
-| `HideFromTooltip` | `boolean` | `null` | Whether the game leaves a track's gain stat off an item's tooltip. False when unauthored: an item raising one track's gains says so. |
+| `HideFromTooltip` | `boolean` | `null` | Whether the game leaves a track's gain stat off an item's tooltip, which also takes it off the Your Stats page. False when unauthored: an item raising one track's gains says so. |
 
 <a id="type-tracklamp"></a>
 ## TrackLamp

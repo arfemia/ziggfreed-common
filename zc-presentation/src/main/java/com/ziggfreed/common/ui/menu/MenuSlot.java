@@ -23,6 +23,8 @@ public enum MenuSlot {
     ALMANAC("almanac"),
     QUESTS("quests"),
     ACHIEVEMENTS("achievements"),
+    /** What the player's stats are and what gives them ({@code stats/page}), after what they work on (lead's call). */
+    STATS("stats"),
     RECORDS("records"),
     REPUTATION("reputation"),
     /** What a player has earned and not taken yet (zc-instance's Claims), after Reputation (lead's call). */

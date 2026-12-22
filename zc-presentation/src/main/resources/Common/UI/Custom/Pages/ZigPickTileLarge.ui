@@ -1,0 +1,15 @@
+$ZW = "../Common/ZigKit.ui";
+
+// The large one, 416 x 76 with 8 after it (three a row take 1272, the menu's body), for the few things a page always
+// shows first: the kit's @ZigPickTile (Common/ZigKit.ui) with a 48 picture, its name a step larger (PickTilePainter).
+
+Group #ZigPickTileLarge {
+  Anchor: (Width: 416, Height: 76, Right: 8);
+
+  $ZW.@ZigPickTile #Tile {
+    @Width = 416;
+    @Height = 76;
+    @Pic = 48;
+    @TextWidth = 336;
+  }
+}

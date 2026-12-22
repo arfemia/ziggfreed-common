@@ -30,7 +30,8 @@ import com.ziggfreed.common.util.Internal;
  *
  * <p>Every field is optional and independent. {@code Key} alone renames without touching the
  * colour; {@code Color} alone tints the name the client already gives it; {@code Icon} alone pictures
- * the stat ({@link StatPictures}) and names nothing. The key is passed a
+ * the stat ({@link StatPictures}) and names nothing; {@code Group} alone says where a page lists it
+ * ({@link StatGroups}). The key is passed a
  * {@code {value}} argument holding the signed points, so a label reads
  * {@code "Attack Speed {value}"}.
  *
@@ -50,6 +51,7 @@ public final class StatDisplayAsset implements JsonAssetWithMap<String, DefaultA
     @Nullable private String key;
     @Nullable private String color;
     @Nullable private IconSpec icon;
+    @Nullable private String group;
 
     public static final AssetBuilderCodec<String, StatDisplayAsset> CODEC = AssetBuilderCodec.builder(
                     StatDisplayAsset.class,
@@ -74,6 +76,12 @@ public final class StatDisplayAsset implements JsonAssetWithMap<String, DefaultA
                     + "raises it: an item's icon, or a Common-rooted texture. It wins over the ZigIcon tag in the "
                     + "stat's own file, so it can picture a stat of the game's or another mod's. Omit to keep the "
                     + "stat's own picture.").add()
+            .appendInherited(new KeyedCodec<>("Group", Codec.STRING, false),
+                    (a, v) -> a.group = v, a -> a.group, (a, parent) -> a.group = parent.group)
+            .documentation("The group the Your Stats page lists this stat under, by its word: Attack, Defense, Body, "
+                    + "Gathering, or a word a mod or a pack titled with a ziggfreedcommon.statgroup.<word> line. It wins over "
+                    + "the ZigStatGroup tag in the stat's own file, so it can group a stat of the game's or another mod's. "
+                    + "Omit to keep the stat's own group; a word with no title reads as Other.").add()
             .build();
 
     public StatDisplayAsset() {
@@ -99,5 +107,11 @@ public final class StatDisplayAsset implements JsonAssetWithMap<String, DefaultA
     @Nullable
     public IconSpec getIcon() {
         return icon == null || icon.isEmpty() ? null : icon;
+    }
+
+    /** The group this file lists the stat under, as written, or null when it names none ({@link StatGroups#of}). */
+    @Nullable
+    public String getGroup() {
+        return group;
     }
 }

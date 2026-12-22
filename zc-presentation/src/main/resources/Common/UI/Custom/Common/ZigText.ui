@@ -47,8 +47,9 @@ $ZK = "ZigTokens.ui";
 @ZigLeadStyle = LabelStyle(FontSize: $ZT.@ZigFontHeading, TextColor: $ZK.@ZigInkBody, Wrap: true);
 // An empty state's title.
 @ZigSubtitleStyle = LabelStyle(FontSize: $ZT.@ZigFontSubtitle, TextColor: $ZK.@ZigInkStrong, RenderBold: true, VerticalAlignment: Center);
-// A page's title, the detail page's title: the headline face in capitals, flat gold; two lines at most.
-@ZigTitleStyle = LabelStyle(FontSize: $ZT.@ZigFontTitle, TextColor: $ZK.@ZigMarkLit, RenderBold: true, FontName: "Secondary", RenderUppercase: true, Wrap: true, WrapMaxLines: 2);
+// A page's title, the detail page's title: the headline face in capitals, flat gold, on as many lines as its words
+// need (a title with a fixed height adds WrapMaxLines: 1).
+@ZigTitleStyle = LabelStyle(FontSize: $ZT.@ZigFontTitle, TextColor: $ZK.@ZigMarkLit, RenderBold: true, FontName: "Secondary", RenderUppercase: true, Wrap: true);
 // A big number: a header stat, a stat tile's figure, the hero's numbers. Numbers sit at the end of their space.
 @ZigFigureStyle = LabelStyle(FontSize: $ZT.@ZigFontDisplay, TextColor: $ZK.@ZigInkStrong, RenderBold: true, HorizontalAlignment: End, VerticalAlignment: Center, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: $ZT.@ZigFontSubtitle);
 
