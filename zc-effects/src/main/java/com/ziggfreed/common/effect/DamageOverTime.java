@@ -26,10 +26,11 @@ import com.ziggfreed.common.util.SafeLog;
  * lasts, through the effect families' {@code Duration} rules ({@link EffectDurations#lengthAsLanded}).
  *
  * <p><b>Stacks.</b> The engine keeps one instance per entity and effect. A repeat while it is on adds one stack,
- * up to the cap, and starts its time again from the full length; each tick then deals {@code perStack} damage a
- * stack, the newest {@code perStack} holding. Whoever repeats it takes over the credit, so two appliers build one
- * shared set of stacks. The count and the cap are kept per active instance in a weak table, so an instance that
- * ends drops out on its own, and an instance this did not put on reads as one stack of a cap of one.
+ * up to the cap, and starts its time again from the full length, or keeps what it has left when that is longer
+ * ({@link EffectDurations#notShorter}); each tick then deals {@code perStack} damage a stack, the newest
+ * {@code perStack} holding. Whoever repeats it takes over the credit, so two appliers build one shared set of stacks.
+ * The count and the cap are kept per active instance in a weak table, so an instance that ends drops out on its own,
+ * and an instance this did not put on reads as one stack of a cap of one.
  *
  * <p><b>Reading and changing it.</b> {@link #stacksOf}, {@link #capOf} and {@link #tickDamage} read an instance;
  * {@link #setStacks} leaves it at a number of stacks (its strength a stack kept, 0 taking it off), {@link #renew}
@@ -272,13 +273,14 @@ public final class DamageOverTime {
     }
 
     /**
-     * Land (or restart) the instance at {@code lasting} seconds for {@code credit}, at {@code stacks} of
-     * {@code perStack} each, and keep its count. 0 when the engine refused it.
+     * Land (or restart) the instance at {@code lasting} seconds, or what it has left when that is longer, for
+     * {@code credit}, at {@code stacks} of {@code perStack} each, and keep its count. 0 when the engine refused it.
      */
     private static int put(@Nonnull ComponentAccessor<EntityStore> accessor, @Nonnull Ref<EntityStore> target,
             @Nonnull EffectControllerComponent ctrl, int index, @Nonnull EntityEffect effect, float lasting,
             @Nullable Ref<EntityStore> credit, float perStack, int stacks, int cap) {
-        if (!ctrl.addEffect(target, index, effect, lasting, OverlapBehavior.OVERWRITE, accessor, credit)) {
+        float runs = EffectDurations.notShorter(accessor, target, index, lasting);
+        if (!ctrl.addEffect(target, index, effect, runs, OverlapBehavior.OVERWRITE, accessor, credit)) {
             return 0;
         }
         ActiveEntityEffect active = ctrl.getActiveEffects().get(index);
@@ -291,7 +293,7 @@ public final class DamageOverTime {
         }
         active.setDamageMultiplier(perStack * stacks / base);
         STACKS.put(active, new Held(stacks, cap));
-        EffectDurations.markLanded(active, lasting);
+        EffectDurations.markLanded(active, runs);
         return stacks;
     }
 
