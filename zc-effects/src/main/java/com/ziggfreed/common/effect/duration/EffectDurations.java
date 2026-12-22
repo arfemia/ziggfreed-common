@@ -5,6 +5,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
+import java.util.function.DoubleUnaryOperator;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -40,11 +41,16 @@ import com.ziggfreed.common.util.SafeLog;
  * settings say: the carrier's percent off, the owner's added seconds.
  *
  * <p><b>When.</b> The engine has no moment for an effect landing, so this reads every active effect through the one
- * landing watch ({@link EffectLandings}: a player each tick, a creature a few times a second, and each tick a
- * creature a hit landed on lately), the first time it is seen and again whenever its remaining time has grown since
- * (a re-application that refreshed it), and changes its remaining time once through the engine's own
- * {@code addEffect} with the owner kept. An applier that puts an effect on itself reads the rules as it lands
- * ({@link #landOwned}, {@link #lengthAsLanded} then {@link #markLanded}) so the watch never changes it twice.
+ * landing watch ({@link EffectLandings}: a player each tick, a creature a few times a second, each tick a creature a
+ * hit landed on lately, and any carrier the tick an effect is put on it), the first time it is seen and again each time
+ * it is put on anew while it runs, and changes its remaining time once through the engine's own {@code addEffect} with
+ * the owner kept. An applier that puts an effect on itself reads the rules as it lands ({@link #landOwned},
+ * {@link #lengthAsLanded} then {@link #markLanded}) so the watch never changes it twice.
+ *
+ * <p><b>Put on again while it runs</b> ({@link #runsOn}). The engine sets the time left to the new put's plain length,
+ * however much was left. An effect an owner's stat may lengthen ({@link #lengthens}) then runs on for the longer of
+ * what it had left and the new put's length through the rules, so a second burn never ends the first one's added
+ * seconds and nobody's short one cuts another's long one. Any other effect is the engine's to restart.
  *
  * <p>What was seen is kept per active effect object in a weak table, so a removed effect drops out on its own.
  * Transient and single-process; world thread only; never throws.
@@ -54,8 +60,34 @@ public final class EffectDurations {
     /** A change in remaining time smaller than this is not a refresh. */
     private static final float EPSILON = 0.05f;
 
-    /** Each active effect seen, and its remaining time as last left (seconds). */
-    private static final Map<ActiveEntityEffect, Float> SEEN = Collections.synchronizedMap(new WeakHashMap<>());
+    /**
+     * An active effect as last left: its remaining time, and when, on which world's clock. No clock: an applier landed
+     * it through the rules itself since the last look ({@link #markLanded}).
+     */
+    record Seen(float seconds, @Nullable EffectLandings.Clock clock, double at) {
+
+        Seen(float seconds, @Nonnull EffectLandings.Clock clock) {
+            this(seconds, clock, clock.now());
+        }
+
+        /** Landed through the rules by its own applier. */
+        static Seen marked(float seconds) {
+            return new Seen(seconds, null, 0.0);
+        }
+
+        /** Is it this tick's: landed by its own applier, or read at this very time on the clock? */
+        boolean isNow(@Nonnull EffectLandings.Clock now) {
+            return clock == null || (clock == now && at == now.now());
+        }
+
+        /** What it would have left now, had nothing been put on since. */
+        float left(@Nonnull EffectLandings.Clock now) {
+            return clock == now ? (float) Math.max(0.0, seconds - (now.now() - at)) : seconds;
+        }
+    }
+
+    /** Each active effect seen, as last left. */
+    private static final Map<ActiveEntityEffect, Seen> SEEN = Collections.synchronizedMap(new WeakHashMap<>());
 
     /** The length pass as a reader of the landing watch, registered by {@link DurationBootstrap}. */
     static final EffectLandings.Watcher WATCHER = new EffectLandings.Watcher() {
@@ -66,8 +98,8 @@ public final class EffectDurations {
 
         @Override
         public void seen(@Nonnull Store<EntityStore> store, @Nonnull Ref<EntityStore> carrier,
-                @Nonnull ActiveEntityEffect active) {
-            adjust(store, carrier, active);
+                @Nonnull ActiveEntityEffect active, @Nonnull EffectLandings.Sight sight) {
+            adjust(store, carrier, active, sight);
         }
     };
 
@@ -77,26 +109,23 @@ public final class EffectDurations {
     }
 
     /**
-     * Read one active effect of {@code ref}: if it landed or was refreshed since it was last read, change its
-     * remaining time by its families' rules and its kinds' cap. Never throws.
+     * Read one active effect of {@code ref}: if it landed or was put on again since it was last read, change its
+     * remaining time by its families' rules and its kinds' cap ({@link #runsOn}). Never throws.
      */
     private static void adjust(@Nonnull ComponentAccessor<EntityStore> accessor, @Nonnull Ref<EntityStore> ref,
-            @Nonnull ActiveEntityEffect active) {
+            @Nonnull ActiveEntityEffect active, @Nonnull EffectLandings.Sight sight) {
         try {
             if (active.isInfinite()) {
                 return;
             }
             float remaining = active.getRemainingDuration();
-            Float last = SEEN.get(active);
-            SEEN.put(active, remaining);
-            if (last != null && remaining <= last + EPSILON) {
-                return; // seen, and only ticking down since
-            }
+            Seen last = SEEN.put(active, new Seen(remaining, sight.clock()));
             int index = active.getEntityEffectIndex();
             if (!hasRule(index)) {
                 return;
             }
-            float changed = changedLength(accessor, ref, index, active.getOwner(), remaining);
+            float changed = runsOn(last, sight, remaining, lengthens(index),
+                    seconds -> changedLength(accessor, ref, index, active.getOwner(), (float) seconds));
             if (Math.abs(changed - remaining) < EPSILON) {
                 return;
             }
@@ -105,10 +134,96 @@ public final class EffectDurations {
             if (effect == null || ctrl == null) {
                 return;
             }
-            ctrl.addEffect(ref, index, effect, changed, OverlapBehavior.OVERWRITE, accessor, active.getOwner());
-            SEEN.put(active, changed);
+            if (ctrl.addEffect(ref, index, effect, changed, OverlapBehavior.OVERWRITE, accessor, active.getOwner())) {
+                SEEN.put(active, new Seen(changed, sight.clock()));
+            }
         } catch (Throwable t) {
             warnOnce("changing an effect's length", t);
+        }
+    }
+
+    /**
+     * How long an active effect with {@code remaining} seconds left runs on from this look: {@code remaining} itself
+     * when nothing put it on since it was {@code last} seen (null: never), else its length {@code asLanded}. One a stat
+     * may lengthen ({@code lengthens}) lands as the longest plain put of the tick, since an earlier one may be longer
+     * than the last and no put has been through the rules yet, and never runs on for less than it still had, which has.
+     * Pure.
+     */
+    static float runsOn(@Nullable Seen last, @Nonnull EffectLandings.Sight sight, float remaining, boolean lengthens,
+            @Nonnull DoubleUnaryOperator asLanded) {
+        if (!(remaining > 0f) || (last != null && !putOnAgain(last, sight, remaining, lengthens))) {
+            return remaining;
+        }
+        if (!lengthens) {
+            return (float) asLanded.applyAsDouble(remaining);
+        }
+        EffectLandings.Put put = sight.put();
+        // The earlier put that is this tick's own ruled landing is no plain one: it counts as what is left.
+        boolean plainEarlier = put != null
+                && !(last != null && last.isNow(sight.clock()) && put.earlier() == last.seconds());
+        float lasting = (float) asLanded.applyAsDouble(plainEarlier ? Math.max(remaining, put.earlier()) : remaining);
+        float left = last == null || (put != null && put.afresh()) ? 0f : last.left(sight.clock());
+        return Math.max(lasting, left);
+    }
+
+    /**
+     * Was an effect put on since it was {@code last} seen? One that runs longer than it did was. One a stat may lengthen
+     * also was when the engine says so (this tick's put, one already through the rules aside), or when it has less left
+     * than the clock took off it (a put the queue dropped before a look). What was seen in another world says nothing.
+     * Pure.
+     */
+    private static boolean putOnAgain(@Nonnull Seen last, @Nonnull EffectLandings.Sight sight, float remaining,
+            boolean lengthens) {
+        if (remaining > last.seconds() + EPSILON) {
+            return true;
+        }
+        if (!lengthens) {
+            return false;
+        }
+        if (last.isNow(sight.clock())) {
+            return sight.put() != null && sight.put().seconds() != last.seconds();
+        }
+        return last.clock() == sight.clock()
+                && (sight.put() != null || remaining < last.left(sight.clock()) - EPSILON);
+    }
+
+    /** May an owner's stat lengthen the effect at {@code index}: a family's {@code AddedBy}, a fixed control aside? */
+    private static boolean lengthens(int index) {
+        if (EffectFamilies.isFixed(index) && ControlKinds.fixedSkipsAddedSeconds()) {
+            return false;
+        }
+        for (EffectFamilies.DurationRule rule : EffectFamilies.durationRules(index)) {
+            if (rule.addedBy() != null) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * The length to overwrite the effect at {@code effectIndex} on {@code carrier} with, for an applier that lands
+     * {@code lasting} seconds (already through the rules, {@link #lengthAsLanded}) where it may be on already: never
+     * less than it runs on for when an owner's stat may lengthen it, so a short one never cuts a long one. What it runs
+     * on for is read as the watch would read it now ({@link #runsOn}), so a plain put of this tick the watch has not
+     * seen yet counts through the rules too. {@code lasting} when it is not on, is timeless, or no stat lengthens it.
+     * World thread; changes nothing; never throws.
+     */
+    public static float notShorter(@Nonnull ComponentAccessor<EntityStore> accessor,
+            @Nonnull Ref<EntityStore> carrier, int effectIndex, float lasting) {
+        try {
+            EffectControllerComponent ctrl = lengthens(effectIndex)
+                    ? accessor.getComponent(carrier, EffectControllerComponent.getComponentType()) : null;
+            ActiveEntityEffect running = ctrl == null ? null : ctrl.getActiveEffects().get(effectIndex);
+            if (running == null || running.isInfinite()) {
+                return lasting;
+            }
+            float left = runsOn(SEEN.get(running), EffectLandings.sightOf(ctrl, carrier, effectIndex),
+                    running.getRemainingDuration(), true,
+                    seconds -> changedLength(accessor, carrier, effectIndex, running.getOwner(), (float) seconds));
+            return Math.max(lasting, left);
+        } catch (Throwable t) {
+            warnOnce("reading an effect's time left", t);
+            return lasting;
         }
     }
 
@@ -131,7 +246,7 @@ public final class EffectDurations {
 
     /** Record that {@code active} landed with {@code remaining} seconds already through the rules ({@link #lengthAsLanded}). */
     public static void markLanded(@Nonnull ActiveEntityEffect active, float remaining) {
-        SEEN.put(active, remaining);
+        SEEN.put(active, Seen.marked(remaining));
     }
 
     /**
@@ -139,8 +254,9 @@ public final class EffectDurations {
      * {@code overlap}, owned by {@code owner}, so the families' rules read the owner's stats as it lands (your roots
      * hold longer) and the carrier's cut: {@link #lengthAsLanded}, times {@code scale} (0 to 1, what a control that
      * shrinks on repeat keeps of it, so the owner's added seconds shrink with the rest), then {@link #markLanded}, as
-     * {@code DamageOverTime} lands one. A null owner, or the target itself, leaves it unowned: none of anyone's stats
-     * lengthens it (a step that spares a boss or an elite passes none). World thread; never throws.
+     * {@code DamageOverTime} lands one. Overwriting one a stat may lengthen never leaves it shorter
+     * ({@link #notShorter}). A null owner, or the target itself, leaves it unowned: none of anyone's stats lengthens
+     * it (a step that spares a boss or an elite passes none). World thread; never throws.
      *
      * @return true when it landed; false for an unknown or infinite effect, a target with no effect controller, a
      *         refusal by the effect's own {@code ApplyConditions} (an immunity), a non-positive length, or a throw
@@ -164,11 +280,19 @@ public final class EffectDurations {
             Ref<EntityStore> credit = owner != null && owner.isValid() && !owner.equals(target) ? owner : null;
             float kept = Math.max(0f, Math.min(1f, scale));
             float lasting = lengthAsLanded(accessor, target, index, credit, seconds) * kept;
-            if (!(lasting > 0f) || !ctrl.addEffect(target, index, effect, lasting, overlap, accessor, credit)) {
+            if (!(lasting > 0f)) {
+                return false;
+            }
+            ActiveEntityEffect running = ctrl.getActiveEffects().get(index);
+            if (overlap == OverlapBehavior.OVERWRITE) {
+                lasting = notShorter(accessor, target, index, lasting);
+            }
+            if (!ctrl.addEffect(target, index, effect, lasting, overlap, accessor, credit)) {
                 return false;
             }
             ActiveEntityEffect active = ctrl.getActiveEffects().get(index);
-            if (active != null) {
+            // An Ignore over one that runs changed nothing, so whatever put that one on is still to be read.
+            if (active != null && (running == null || overlap != OverlapBehavior.IGNORE)) {
                 markLanded(active, active.getRemainingDuration());
             }
             EffectLandings.watch(target, System.nanoTime());
