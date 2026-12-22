@@ -15,6 +15,7 @@ import com.hypixel.hytale.codec.KeyedCodec;
 import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.hypixel.hytale.codec.codecs.array.ArrayCodec;
 import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType;
+import com.hypixel.hytale.server.core.asset.type.environment.config.Environment;
 import com.ziggfreed.common.asset.EditorSchema;
 import com.ziggfreed.common.asset.SeasonLeaf;
 import com.ziggfreed.common.codec.Vec3;
@@ -50,6 +51,20 @@ import com.ziggfreed.common.season.SeasonGate;
  * {@link HubLayout} is the rule, and a server owner moves a district or switches it off in
  * {@code mods/ziggfreedcommon/hub-districts.json} ({@link HubDistrictOwnerLayers}).
  *
+ * <p><b>A dressing.</b> A file with {@code Dresses} is no district of its own but a layer over one another file ships,
+ * or over the streets, so a season dresses the hub without touching that file:
+ *
+ * <pre>{@code
+ * { "Season":  "Harvest_Feast",
+ *   "Dresses": { "District": "Zc_Hub_Concourse" },
+ *   "Prefab":  { "Base": "MyPack.Hub.Concourse_Banners" },
+ *   "Anchors": [ { "Name": "Table", "At": { "X": 4, "Y": 1, "Z": -6 } } ] }
+ * }</pre>
+ *
+ * It claims no lot ({@code Lot} and {@code Marker} are not read), is painted after what it dresses, inside the same
+ * ground and turned with it, and its spots exist under its own id only in a copy that wears it. {@link HubDressings}
+ * is the rule for which are worn, and {@link HubRefresh} remakes an open copy whose dressings a season's edge changed.
+ *
  * <p>Every group is an orthogonal knob and every leaf is nullable: unauthored means the default each getter names, and
  * under native {@code Parent} a child keeps every leaf it does not restate.
  */
@@ -71,6 +86,7 @@ public final class HubDistrictAsset implements JsonAssetWithMap<String, DefaultA
     @Nullable private Prefab prefab;
     @Nullable private Anchor[] anchors;
     @Nullable private Marker marker;
+    @Nullable private Dresses dresses;
 
     public static final AssetBuilderCodec<String, HubDistrictAsset> CODEC = SeasonLeaf.append(AssetBuilderCodec.builder(
                     HubDistrictAsset.class,
@@ -106,7 +122,14 @@ public final class HubDistrictAsset implements JsonAssetWithMap<String, DefaultA
                     + "A child that writes Anchors replaces its parent's list whole.").add()
             .appendInherited(new KeyedCodec<>("Marker", Marker.CODEC, false),
                     (a, v) -> a.marker = v, a -> a.marker, (a, p) -> a.marker = p.marker)
-            .documentation("The district's marker on the hub's map. Unauthored, it has none.").add(),
+            .documentation("The district's marker on the hub's map. Unauthored, it has none.").add()
+            .appendInherited(new KeyedCodec<>("Dresses", Dresses.CODEC, false),
+                    (a, v) -> a.dresses = v, a -> a.dresses, (a, p) -> a.dresses = p.dresses)
+            .documentation("Makes this file a dressing: its Prefab is painted over another district, or over the "
+                    + "streets, instead of standing on a lot, so with a Season it dresses the hub for that season and "
+                    + "comes off after it. Its Lot, Marker and Prefab.Floor are not read. Its Anchors are measured as "
+                    + "the dressed district's are (from the hub's centre for the streets) and stand only while it is "
+                    + "worn. Each district, and the streets, wear one dressing: the first by id of those live.").add(),
             (a, v) -> a.season = v, a -> a.season)
             .build();
 
@@ -249,6 +272,28 @@ public final class HubDistrictAsset implements JsonAssetWithMap<String, DefaultA
         return trimmed(marker == null ? null : marker.anchor);
     }
 
+    /** Is this a dressing: a {@code Dresses} group written, so it claims no lot? */
+    public boolean isDressing() {
+        return dresses != null;
+    }
+
+    /** {@code Dresses.District}, trimmed, or null when it dresses no district. */
+    @Nullable
+    public String dressedDistrict() {
+        return trimmed(dresses == null ? null : dresses.district);
+    }
+
+    /** {@code Dresses.Streets}, false unless written true. */
+    public boolean dressesStreets() {
+        return dresses != null && dresses.streets != null && dresses.streets;
+    }
+
+    /** {@code Dresses.Environment}, trimmed, or null to leave the hub in its own. */
+    @Nullable
+    public String dressedEnvironment() {
+        return trimmed(dresses == null ? null : dresses.environment);
+    }
+
     @Nullable
     private static String trimmed(@Nullable String raw) {
         return raw == null || raw.isBlank() ? null : raw.trim();
@@ -383,6 +428,36 @@ public final class HubDistrictAsset implements JsonAssetWithMap<String, DefaultA
         /** The facing in degrees, as authored. */
         public double yaw() {
             return yaw == null ? 0.0 : yaw;
+        }
+    }
+
+    /** What a dressing is painted over. */
+    public static final class Dresses {
+
+        @Nullable protected String district;
+        @Nullable protected Boolean streets;
+        @Nullable protected String environment;
+
+        public static final BuilderCodec<Dresses> CODEC = BuilderCodec.builder(Dresses.class, Dresses::new)
+                .appendInherited(new KeyedCodec<>("District", Codec.STRING, false),
+                        (o, v) -> o.district = v, o -> o.district, (o, p) -> o.district = p.district)
+                .documentation("The id of the district it is painted over, wherever that stands, turned with it. While "
+                        + "that district stands on no lot the dressing is left out too.").add()
+                .appendInherited(new KeyedCodec<>("Streets", Codec.BOOLEAN, false),
+                        (o, v) -> o.streets = v, o -> o.streets, (o, p) -> o.streets = p.streets)
+                .metadata(EditorSchema.defaultValue(false))
+                .documentation("True paints it on the ground between the lots, over the hub's own streets, its prefab's "
+                        + "anchor on the hub's centre at the floor. Write this or District, not both: with both, "
+                        + "District is taken.").add()
+                .appendInherited(new KeyedCodec<>("Environment", Codec.STRING, false),
+                        (o, v) -> o.environment = v, o -> o.environment, (o, p) -> o.environment = p.environment)
+                .metadata(EditorSchema.assetRef(Environment.class))
+                .documentation("The environment a hub copy opens in while it wears this dressing (sky, weather, "
+                        + "ambient sound), in place of the hub template's. When two worn dressings name one, the first "
+                        + "by id is taken. Unauthored, the hub keeps its own.").add()
+                .build();
+
+        public Dresses() {
         }
     }
 

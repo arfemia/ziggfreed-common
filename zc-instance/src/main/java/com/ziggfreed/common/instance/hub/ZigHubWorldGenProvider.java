@@ -98,7 +98,10 @@ public final class ZigHubWorldGenProvider implements IWorldGenProvider {
         return new ZigHubWorldGen(this);
     }
 
-    /** The hub provider {@code world} runs on, or null when it runs on another generator. */
+    /**
+     * The hub provider {@code world} runs on, or null when it runs on another generator. A world of an owner's own may
+     * run on it too; whether one is a copy that may be closed is {@link HubRefresh#isCopy(World)}'s to say.
+     */
     @Nullable
     public static ZigHubWorldGenProvider of(@Nullable World world) {
         return world != null && world.getWorldConfig().getWorldGenProvider() instanceof ZigHubWorldGenProvider hub
@@ -124,11 +127,27 @@ public final class ZigHubWorldGenProvider implements IWorldGenProvider {
         return known;
     }
 
+    /** The copy's layout when it is made already, else null: asking makes none. */
+    @Nullable
+    HubPlan laidOut() {
+        return plan;
+    }
+
     /**
-     * The environment id the hub's columns stand in: the one {@code Environment} names, else {@code Default} (an id no
-     * loaded pack ships is said once).
+     * The environment id the hub's columns stand in: the one a dressing the copy wears names
+     * ({@code Dresses.Environment}), else the one {@code Environment} names, else {@code Default} (an id no loaded pack
+     * ships is said once).
      */
     int environmentId() {
+        String dressed = HubDressings.environment(plan().dressings());
+        if (dressed != null) {
+            int id = PrefabPaint.environment(dressed);
+            if (id >= 0) {
+                return id;
+            }
+            SafeLog.warn("[hub] a hub dressing names the environment " + dressed + ", which no loaded pack ships; the "
+                    + "hub keeps its own");
+        }
         String key = environment == null || environment.isBlank() ? DEFAULT_ENVIRONMENT : environment.trim();
         int id = PrefabPaint.environment(key);
         if (id < 0) {

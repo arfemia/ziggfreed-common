@@ -52,6 +52,7 @@ import com.ziggfreed.common.instance.dungeon.omen.RunOmens;
 import com.ziggfreed.common.instance.dungeon.tier.RunTiers;
 import com.ziggfreed.common.instance.hub.HubDistrictOwnerLayers;
 import com.ziggfreed.common.instance.hub.HubMarkers;
+import com.ziggfreed.common.instance.hub.HubRefresh;
 import com.ziggfreed.common.instance.hub.HubStanding;
 import com.ziggfreed.common.instance.hub.ZigHubWorldGenProvider;
 import com.ziggfreed.common.instance.leaderboard.EncounterLeaderboardListener;
@@ -364,9 +365,10 @@ public final class InstanceBootstrap {
      * {@code IWorldGenProvider.CODEC} before any world loads, and the {@code Instance} and {@code Overworld}
      * destinations, the doorkeeper's and the hub's doors, before any asset decodes (a failed registration of either
      * throws here, at setup: the template or the conversations naming them would fail to load); a copy's start,
-     * which puts its districts' markers on its map; and the districts' factor ({@code ziggfreedcommon:hub_district},
-     * whether a district stands), which a placement gates on to stand in or out of the temple. The
-     * district store registers with the other framework stores. Registration only.
+     * which puts its districts' markers on its map and checks its dressings against the season, and a player entering
+     * a copy about to close, who is told ({@link HubRefresh}); and the districts' factor
+     * ({@code ziggfreedcommon:hub_district}, whether a district stands), which a placement gates on to stand in
+     * or out of the temple. The district store registers with the other framework stores. Registration only.
      */
     public static void registerHub(@Nonnull JavaPlugin plugin) {
         try {
@@ -388,6 +390,14 @@ public final class InstanceBootstrap {
             plugin.getEventRegistry().registerGlobal(StartWorldEvent.class, HubMarkers::onWorldStart);
         } catch (Throwable t) {
             SafeLog.warn("[hub] a hub copy's map markers could not be wired", t);
+        }
+        // The calendar's tick asks the same question of every open copy (zc-objectives' CalendarSweepBootstrap).
+        try {
+            plugin.getEventRegistry().registerGlobal(StartWorldEvent.class, HubRefresh::onWorldStart);
+            plugin.getEventRegistry().registerGlobal(PlayerReadyEvent.class, HubRefresh::onPlayerReady);
+        } catch (Throwable t) {
+            SafeLog.warn("[hub] a hub copy's change of dressings could not be wired, so someone entering a copy "
+                    + "about to close is not told", t);
         }
         // The districts' owner file, edited one district at a time (the Hub Districts form).
         OwnerFileBindings.register(HubDistrictOwnerLayers.binding());

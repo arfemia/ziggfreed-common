@@ -39,11 +39,15 @@ import com.ziggfreed.common.validation.Finding;
  *       landing when none fills it);</li>
  *   <li>{@link #PREFAB_UNKNOWN} and {@link #OVERLAY_POOL} for its prefabs, {@link #FLOOR_UNKNOWN} for its floor;</li>
  *   <li>{@link #ANCHOR_DUPLICATE}, {@link #ANCHOR_OUTSIDE} and {@link #MARKER_ANCHOR_UNKNOWN} for its spots;</li>
+ *   <li>{@link #DRESSES_UNKNOWN} for a dressing whose {@code Dresses} names no district a loaded file ships (or
+ *       nothing at all), {@link #DRESSES_BOTH} for one naming a district and the streets; its prefabs and spots are
+ *       checked as a district's are, and its target switched off is no finding, since it is then left out too;</li>
  *   <li>{@link #PLACEMENT_ANCHOR_UNRESOLVED}: an NPC placement's hub anchor naming a district or a spot no district
  *       declares (a typo), or one no enabled district on the map stands, unless the placement waits by the arrival
  *       then ({@code OrArrival}) or is itself switched off, since a placement switched off stands nowhere anyway (a
  *       typo in one is still named), or whose own {@code Requires} waits on that very district
- *       ({@link #placementWaitsOnDistrict}), which then takes it away itself;</li>
+ *       ({@link #placementWaitsOnDistrict}), which then takes it away itself; a dressing's spots come and go with
+ *       it by design, so for one only a typo is named;</li>
  *   <li>{@link #REQUIRES_PLAYER}: a {@code Requires} asking more than mod presence, which a district never reads;</li>
  *   <li>{@code UNKNOWN_SEASON}, through {@code SeasonGate}.</li>
  * </ul>
@@ -65,6 +69,8 @@ public final class HubValidator {
     public static final String ANCHOR_DUPLICATE = "ANCHOR_DUPLICATE";
     public static final String ANCHOR_OUTSIDE = "ANCHOR_OUTSIDE";
     public static final String MARKER_ANCHOR_UNKNOWN = "MARKER_ANCHOR_UNKNOWN";
+    public static final String DRESSES_UNKNOWN = "DRESSES_UNKNOWN";
+    public static final String DRESSES_BOTH = "DRESSES_BOTH";
     public static final String PLACEMENT_ANCHOR_UNRESOLVED = "PLACEMENT_ANCHOR_UNRESOLVED";
     public static final String REQUIRES_PLAYER = "REQUIRES_PLAYER";
 
@@ -178,7 +184,7 @@ public final class HubValidator {
             if (district == null || district.getId() == null) {
                 continue;
             }
-            auditOne(out, district, layout, prefabExists, blockExists);
+            auditOne(out, district, districts, layout, prefabExists, blockExists);
         }
         for (AnchorRef ref : refs) {
             String why = unresolved(ref, districts, layout);
@@ -193,8 +199,8 @@ public final class HubValidator {
     }
 
     private static void auditOne(@Nonnull List<Finding> out, @Nonnull HubDistrictAsset district,
-            @Nonnull HubLayout.Result layout, @Nonnull Predicate<String> prefabExists,
-            @Nonnull Predicate<String> blockExists) {
+            @Nonnull Collection<HubDistrictAsset> districts, @Nonnull HubLayout.Result layout,
+            @Nonnull Predicate<String> prefabExists, @Nonnull Predicate<String> blockExists) {
         String id = district.getId();
         if (district.sizeWord() != null && district.size() == null) {
             out.add(Finding.warning(DOMAIN, SIZE_UNKNOWN, "district '" + id + "' is of size '" + district.sizeWord()
@@ -217,7 +223,10 @@ public final class HubValidator {
             out.add(Finding.warning(DOMAIN, FLOOR_UNKNOWN, "district '" + id + "' lays its floor in " + district.floor()
                     + ", which is no loaded block, so its lot has no ground", id));
         }
-        auditAnchors(out, district, layout);
+        if (district.isDressing()) {
+            auditDressing(out, district, districts);
+        }
+        auditAnchors(out, district, districts, layout);
         if (StoreGates.live(district.requires()) != null) {
             out.add(Finding.warning(DOMAIN, REQUIRES_PLAYER, "district '" + id + "' asks more of its Requires than "
                     + "mod presence; a district stands for everyone in a copy or for no one, so only the mods are read",
@@ -226,12 +235,39 @@ public final class HubValidator {
         SeasonGate.checkKnown(out, DOMAIN, district.getSeason(), id);
     }
 
+    private static void auditDressing(@Nonnull List<Finding> out, @Nonnull HubDistrictAsset dressing,
+            @Nonnull Collection<HubDistrictAsset> districts) {
+        String id = dressing.getId();
+        String target = dressing.dressedDistrict();
+        if (target != null && dressing.dressesStreets()) {
+            out.add(Finding.warning(DOMAIN, DRESSES_BOTH, "dressing '" + id + "' names both Dresses.District and "
+                    + "Dresses.Streets; one file dresses one of them, so only the district '" + target
+                    + "' is dressed", id));
+        }
+        if (target == null) {
+            if (!dressing.dressesStreets()) {
+                out.add(Finding.warning(DOMAIN, DRESSES_UNKNOWN, "dressing '" + id + "' names neither "
+                        + "Dresses.District nor Dresses.Streets, so it is never worn", id));
+            }
+            return;
+        }
+        HubDistrictAsset dressed = find(districts, target);
+        if (dressed == null || dressed.isDressing()) {
+            out.add(Finding.warning(DOMAIN, DRESSES_UNKNOWN, "dressing '" + id + "' dresses '" + target + "', which is "
+                    + (dressed == null ? "no loaded district" : "itself a dressing") + ", so it is never worn", id));
+        }
+    }
+
     private static void auditAnchors(@Nonnull List<Finding> out, @Nonnull HubDistrictAsset district,
-            @Nonnull HubLayout.Result layout) {
+            @Nonnull Collection<HubDistrictAsset> districts, @Nonnull HubLayout.Result layout) {
         String id = district.getId();
-        Size size = district.size();
-        Lot lot = layout.lotOf(id);
-        int span = size != null ? size.span() : lot != null ? lot.size().span() : Size.LARGE.span();
+        // A dressing's spots stand on the ground of what it dresses: that district's lot, or the whole hub.
+        boolean streets = district.isDressing() && district.dressedDistrict() == null;
+        HubDistrictAsset holder = district.isDressing() ? find(districts, district.dressedDistrict()) : district;
+        Size size = holder == null ? null : holder.size();
+        Lot lot = holder == null ? null : layout.lotOf(holder.getId());
+        int span = streets ? HubLots.reach().max().x() - HubLots.reach().min().x() + 1
+                : size != null ? size.span() : lot != null ? lot.size().span() : Size.LARGE.span();
         Set<String> seen = new HashSet<>();
         for (HubDistrictAsset.Anchor anchor : district.anchors()) {
             if (!seen.add(anchor.name().toLowerCase(Locale.ROOT))) {
@@ -243,8 +279,8 @@ public final class HubValidator {
                     && anchor.z() < span - half && anchor.y() >= -HubLots.DEPTH && anchor.y() < HubLots.HEIGHT;
             if (!inside) {
                 out.add(Finding.warning(DOMAIN, ANCHOR_OUTSIDE, "district '" + id + "' puts its spot '" + anchor.name()
-                        + "' outside its own ground (" + span + " blocks square around its anchor), on a street or a "
-                        + "neighbour's lot", id));
+                        + "' outside its own ground (" + span + " blocks square around its anchor)"
+                        + (streets ? "" : ", on a street or a neighbour's lot"), id));
             }
         }
         String marked = district.markerAnchor();
@@ -265,19 +301,14 @@ public final class HubValidator {
         if (ref.district() == null || ref.anchor() == null) {
             return "its Params name no " + (ref.district() == null ? HubAnchors.DISTRICT : HubAnchors.ANCHOR);
         }
-        HubDistrictAsset district = null;
-        for (HubDistrictAsset d : districts) {
-            if (d != null && d.getId() != null && d.getId().equalsIgnoreCase(ref.district())) {
-                district = d;
-            }
-        }
+        HubDistrictAsset district = find(districts, ref.district());
         if (district == null) {
             return "no district of that id is loaded";
         }
         if (district.anchor(ref.anchor()) == null) {
             return "that district names no such spot";
         }
-        if (ref.orArrival() || !ref.switchedOn()) {
+        if (ref.orArrival() || !ref.switchedOn() || district.isDressing()) {
             return null;
         }
         if (!district.isEnabled()) {
@@ -289,6 +320,18 @@ public final class HubValidator {
             }
         }
         return "that district stands on no lot";
+    }
+
+    /** The folded file of that id, without regard to case; null for none. */
+    @Nullable
+    private static HubDistrictAsset find(@Nonnull Collection<HubDistrictAsset> districts, @Nullable String id) {
+        HubDistrictAsset found = null;
+        for (HubDistrictAsset d : districts) {
+            if (d != null && d.getId() != null && d.getId().equalsIgnoreCase(id)) {
+                found = d;
+            }
+        }
+        return found;
     }
 
     @Nonnull
