@@ -36,6 +36,9 @@ $ZK = "ZigTokens.ui";
 // A kit list row's name (Pages/ZigLedgerRow*.ui): the row title's look, wrapping onto a second line rather than
 // ending in "..."; a longer name ends its second line with "...". The row grows to fit it; a fixed-height label never takes this style.
 @ZigLedgerTitleStyle = LabelStyle(FontSize: $ZT.@ZigFontEmphasis, TextColor: $ZK.@ZigInkStrong, RenderBold: true, VerticalAlignment: Center, Wrap: true, WrapMaxLines: 2);
+// The same name where its label has no fixed height, so it wraps onto as many lines as it needs and what holds it grows
+// (a detail card's title, a title's tile).
+@ZigCardNameStyle = LabelStyle(FontSize: $ZT.@ZigFontEmphasis, TextColor: $ZK.@ZigInkStrong, RenderBold: true, VerticalAlignment: Center, Wrap: true);
 // A category tile's name: the headline face, uppercase, two lines.
 @ZigTileNameStyle = LabelStyle(FontSize: $ZT.@ZigFontEmphasis, TextColor: $ZK.@ZigInkStrong, RenderBold: true, FontName: "Secondary", RenderUppercase: true, VerticalAlignment: Center, Wrap: true, WrapMaxLines: 2);
 // A card's or a block's title.
@@ -64,10 +67,7 @@ $ZK = "ZigTokens.ui";
 @ZigSmallCapsStyle = LabelStyle(FontSize: $ZT.@ZigFontCaption, TextColor: $ZK.@ZigInkMuted, RenderBold: true, FontName: "Secondary", RenderUppercase: true, LetterSpacing: 0.5, VerticalAlignment: Center);
 // A mark's word (FULL PAY over its diamonds): the headline face at 20 in capitals, lit gold.
 @ZigMarkStyle = LabelStyle(FontSize: $ZT.@ZigFontTitle, TextColor: $ZK.@ZigMarkLit, RenderBold: true, FontName: "Secondary", RenderUppercase: true, VerticalAlignment: Center);
-// A bullet's name beside its diamond, and the line under it. The name keeps to one line and a long one ends in "...",
-// so it never runs past its card.
-@ZigBulletNameStyle = LabelStyle(FontSize: $ZT.@ZigFontHeading, TextColor: $ZK.@ZigInkStrong, RenderBold: true, VerticalAlignment: Center, Wrap: true, WrapMaxLines: 1);
+// A bullet's name beside its diamond, and the line under it: both wrap onto as many lines as their words need, in a
+// line that grows with them (Pages/ZigDetailLine.ui). A label of a fixed height that takes the name adds its own cap.
+@ZigBulletNameStyle = LabelStyle(FontSize: $ZT.@ZigFontHeading, TextColor: $ZK.@ZigInkStrong, RenderBold: true, VerticalAlignment: Center, Wrap: true);
 @ZigBulletLineStyle = LabelStyle(FontSize: $ZT.@ZigFontEmphasis, TextColor: $ZK.@ZigInkBody, Wrap: true);
-// A bullet whose words are a whole sentence (Pages/ZigDetailBullet.ui): the bullet name's look, wrapping onto as many
-// lines as it needs and never ending in "...".
-@ZigBulletTextStyle = LabelStyle(FontSize: $ZT.@ZigFontHeading, TextColor: $ZK.@ZigInkStrong, RenderBold: true, VerticalAlignment: Center, Wrap: true);

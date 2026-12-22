@@ -162,7 +162,7 @@ public final class ZigTokens {
      */
     public static final int TALL_ROW_HEIGHT = integer("ZigTallRowHeight", 74);
     public static final int SECTION_HEAD_HEIGHT = integer("ZigSectionHeadHeight", 32);
-    /** {@code Pages/ZigDetailLine.ui}. */
+    /** {@code Pages/ZigDetailLine.ui} with one line of words; more grow it. */
     public static final int LINE_HEIGHT = integer("ZigLineHeight", 32);
     /** Segments, dropdowns, the search row (vanilla {@code @SmallButtonHeight}). */
     public static final int CONTROL_HEIGHT = integer("ZigControlHeight", 32);

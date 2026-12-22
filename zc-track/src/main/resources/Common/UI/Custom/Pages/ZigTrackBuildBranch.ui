@@ -35,16 +35,15 @@ Group #ZigTrackBuildBranch {
   }
 
   Label #BranchBig {
-    Anchor: (Height: 20);
+    Anchor: (Bottom: 1);
     Text: "";
     Visible: false;
-    Style: (...$ZX.@ZigBodyStyle, TextColor: $ZK.@ZigInkStrong, Wrap: true, WrapMaxLines: 1);
+    Style: (...$ZX.@ZigBodyStyle, TextColor: $ZK.@ZigInkStrong, Wrap: true);
   }
 
   Label #BranchNext {
-    Anchor: (Height: 18);
     Text: "";
     Visible: false;
-    Style: (...$ZX.@ZigCaptionStyle, Wrap: true, WrapMaxLines: 1);
+    Style: (...$ZX.@ZigCaptionStyle, Wrap: true);
   }
 }

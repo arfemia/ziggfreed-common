@@ -13,16 +13,22 @@ $ZX = "../Common/ZigText.ui";
 //   #ChestWaiting the state word while it waits, in lit gold
 //   #ChestTaken   the state word once taken, in the strong ink
 //
+// 104 high (#ChestStrut) with a line or two of words, and taller when the name or the line needs more.
+//
 // Every word is set from Java on .TextSpans, so nothing here is a literal. Shipped once in ziggfreed-common; neutral
 // Zig* ids. Smoke-test in game.
 
 Group #ZigDungeonGateChest {
   LayoutMode: Left;
-  Anchor: (Height: 104, Bottom: $ZK.@ZigSpace2);
+  Anchor: (Bottom: $ZK.@ZigSpace2);
+
+  Group #ChestStrut {
+    Anchor: (Width: 0, Height: 104);
+  }
 
   Group #ChestSlot {
     LayoutMode: Left;
-    Anchor: (Width: 96, Height: 96);
+    Anchor: (Width: 96, Height: 96, Top: 4);
     Background: (Color: $ZK.@ZigSurfaceClear);
   }
 
@@ -32,9 +38,8 @@ Group #ZigDungeonGateChest {
     Padding: (Left: $ZK.@ZigSpace3, Top: $ZK.@ZigSpace1);
 
     Label #ChestName {
-      Anchor: (Height: 22);
       Text: "";
-      Style: (...$ZX.@ZigBulletNameStyle, Wrap: true, WrapMaxLines: 1);
+      Style: $ZX.@ZigBulletNameStyle;
     }
 
     Label #ChestLine {

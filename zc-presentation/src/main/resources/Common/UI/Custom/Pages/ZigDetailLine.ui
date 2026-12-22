@@ -16,8 +16,15 @@ $ZW = "../Common/ZigKit.ui";
 // too), the objective book's quest and achievement tabs, the storefront page, and a mod built on
 // this library all do - and a second copy beside one of those callers would ship at the same asset
 // path as this one, so only one of the two would ever reach a client. That is also why the size is
-// set here and nowhere else: the row height, the icon rung and the font below are the one place to
+// set here and nowhere else: the paddings, the icon rung and the font below are the one place to
 // change how large every step and reward line in the family reads.
+//
+// It fixes no height: the words wrap onto as many lines as they need, never ending in "...", and the line grows with
+// them. A line of one line of words is 32 high (@ZigLineHeight): 5 above and below #LineWords' 22px #TextStrut, which
+// holds the first line's height the way the kit's list row does (Pages/ZigLedgerRow.ui). The root is laid out Full
+// with no Height, which the client measures as its tallest child (#LineRow), so #LineSelect behind the row fills the
+// whole height. The tick, the picture, the count and the pill each take a fixed height at the top, so they stay level
+// with the first line. No line count is capped, so no width this sits in can squeeze a label under one ellipsis (M560).
 //
 // The icon slot is hidden until a line has a picture to show. A line with nothing behind it (a
 // payout of experience, a step that asks for a whole family of blocks) renders as its text alone
@@ -47,12 +54,11 @@ $ZW = "../Common/ZigKit.ui";
 // And two more for a bullet (the Chapter look's diamond bullet with its name and a line under it, an omen on a gate):
 //   #Bullet      the picture slot's diamond, the game's own Common/BulletIcon.png at 10px, shown in place of a picture
 //                for a line whose picture is the kit's bullet (Picture.BULLET); its words take the bullet name style
-//   #LineSub     a line under #LineText, hidden until a line has one; DetailPainter grows the line's root to
-//                DetailPainter.SUB_LINE_HEIGHT (its whole Anchor) to hold it, so a line without one stays 32 high
+//   #LineSub     a line under #LineText, hidden until a line has one, wrapping the same way
 
 Group #ZigDetailLine {
   LayoutMode: Full;
-  Anchor: (Height: $ZK.@ZigLineHeight, Bottom: 2);
+  Anchor: (Bottom: 2);
 
   Button #LineSelect {
     Anchor: (Full: 0);
@@ -124,24 +130,31 @@ Group #ZigDetailLine {
     Group #LineWords {
       FlexWeight: 1;
       LayoutMode: Top;
+      Padding: (Top: 5, Bottom: 5);
 
-      // One line: a long one ends in "..." inside the line's width, never past its card.
-      Label #LineText {
-        Anchor: (Height: $ZK.@ZigLineHeight);
-        Text: "";
-        Style: (FontSize: $ZT.@ZigFontHeading, TextColor: $ZK.@ZigInkStrong, VerticalAlignment: Center, Wrap: true, WrapMaxLines: 1);
+      Group #TextLine {
+        LayoutMode: Left;
+
+        Group #TextStrut {
+          Anchor: (Width: 0, Height: 22);
+        }
+
+        Label #LineText {
+          FlexWeight: 1;
+          Text: "";
+          Style: (FontSize: $ZT.@ZigFontHeading, TextColor: $ZK.@ZigInkStrong, VerticalAlignment: Center, Wrap: true);
+        }
       }
 
       Label #LineSub {
-        Anchor: (Height: 18);
         Text: "";
         Visible: false;
-        Style: (...$ZX.@ZigBulletLineStyle, VerticalAlignment: Start, Wrap: true, WrapMaxLines: 1);
+        Style: (...$ZX.@ZigBulletLineStyle, VerticalAlignment: Start);
       }
     }
 
     Label #Count {
-      Anchor: (Width: 96, Left: $ZK.@ZigSpace2);
+      Anchor: (Width: 96, Height: $ZK.@ZigLineHeight, Top: 0, Left: $ZK.@ZigSpace2);
       Text: "";
       Visible: false;
       Style: (...$ZX.@ZigBodyStyle, RenderBold: true, HorizontalAlignment: End);

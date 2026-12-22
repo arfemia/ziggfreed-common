@@ -20,7 +20,7 @@ $ZW = "../Common/ZigKit.ui";
 // head (#RepHead: its picture, its name under the gold mask, its rank in the standing's colour, its bar and the
 // words over it) and, under it, #RepBody: #Road, where the kit's RoadPainter lays the ranks top rank first (a
 // road with no number column) and what it pays past the top, and #RepSide, the column beside it: the description,
-// how to earn it (the kit's sentence bullets, Pages/ZigDetailBullet.ui, each wrapping onto as many lines as it needs)
+// how to earn it (the kit's bullets, Pages/ZigDetailLine.ui, each wrapping onto as many lines as it needs)
 // and the numbers behind the standing (the kit's detail lines). #ReputationEmpty takes #Page's place when the player has
 // met nobody. Picking a row and the Collect press repaint in place (the list into #ReputationList, the reading page
 // beside it), so the list keeps its scroll.
@@ -117,9 +117,9 @@ $F.@ZigMenuFrame {
         }
 
         Label #RepProgress {
-          Anchor: (Height: 20, Bottom: $ZK.@ZigSpace3);
+          Anchor: (Top: 1, Bottom: 13);
           Text: "";
-          Style: (...$ZX.@ZigCaptionStyle, Wrap: true, WrapMaxLines: 1);
+          Style: (...$ZX.@ZigCaptionStyle, Wrap: true);
         }
 
         Group #RepBody {

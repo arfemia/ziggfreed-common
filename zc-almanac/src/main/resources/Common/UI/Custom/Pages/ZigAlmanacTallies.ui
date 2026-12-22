@@ -29,9 +29,9 @@ Group #ZigAlmanacTallies {
   }
 
   Label #Hint {
-    Anchor: (Height: 20, Top: $ZK.@ZigSpace1);
+    Anchor: (Top: 5, Bottom: 1);
     Text: "";
     Visible: false;
-    Style: (...$ZX.@ZigCaptionStyle, Wrap: true, WrapMaxLines: 1);
+    Style: (...$ZX.@ZigCaptionStyle, Wrap: true);
   }
 }

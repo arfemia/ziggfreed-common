@@ -62,10 +62,10 @@ $F.@ZigDecoratedFrame {
       }
 
       Label #Lead {
-        Anchor: (Height: 20);
+        Anchor: (Top: 1, Bottom: 1);
         Text: "";
         Visible: false;
-        Style: (...$ZX.@ZigCaptionStyle, HorizontalAlignment: Center, Wrap: true, WrapMaxLines: 1);
+        Style: (...$ZX.@ZigCaptionStyle, HorizontalAlignment: Center, Wrap: true);
       }
 
       Group #GroupRow {
@@ -215,10 +215,10 @@ $F.@ZigDecoratedFrame {
         }
 
         Label #YouHint {
-          Anchor: (Height: 24, Top: 4);
+          Anchor: (Top: 6, Bottom: 3);
           Text: "";
           Visible: false;
-          Style: (...$ZX.@ZigBodyStyle, Wrap: true, WrapMaxLines: 1);
+          Style: (...$ZX.@ZigBodyStyle, Wrap: true);
         }
       }
 

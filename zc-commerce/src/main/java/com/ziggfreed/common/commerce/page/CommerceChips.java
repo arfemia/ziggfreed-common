@@ -375,8 +375,7 @@ public final class CommerceChips {
 
     /**
      * Fill a page's status note ({@code sel}, a label that wraps) with why something is out of reach, one
-     * line under the other in the refusal colour, and show it. A detail line holds one line of text and
-     * ends the rest in an ellipsis, and a requirement with routes ("Unlocked by: A or B") runs past it.
+     * line under the other in the refusal colour, and show it.
      */
     public static void setNote(@Nonnull UICommandBuilder cmd, @Nonnull String sel, @Nonnull List<Message> lines) {
         cmd.set(sel + ".TextSpans", stacked(lines));

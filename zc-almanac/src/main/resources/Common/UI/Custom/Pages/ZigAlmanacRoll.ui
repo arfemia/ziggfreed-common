@@ -19,7 +19,7 @@ Group #ZigAlmanacRoll {
     Anchor: (Bottom: $ZK.@ZigSpace3);
     Text: "";
     Visible: false;
-    Style: (...$ZX.@ZigBodyStyle, Wrap: true, WrapMaxLines: 2);
+    Style: (...$ZX.@ZigBodyStyle, Wrap: true);
   }
 
   Group #RollList {

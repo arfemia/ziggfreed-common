@@ -471,9 +471,9 @@ $ZS = "ZigStyles.ui";
 
     Label #BasicsLine {
       FlexWeight: 1;
-      Anchor: (Height: @Basics, Left: 4);
+      Padding: (Left: 4);
       Text: "";
-      Style: (...$ZX.@ZigCaptionStyle, Wrap: true, WrapMaxLines: 1);
+      Style: (...$ZX.@ZigCaptionStyle, Wrap: true);
     }
   }
 
@@ -760,11 +760,13 @@ $ZS = "ZigStyles.ui";
   }
 };
 
-// ── @ZigActionBar: a rule, a two-line hint, then Danger, Secondary and Primary (each hidden until painted). ──
+// ── @ZigActionBar: a rule, a hint, then Danger, Secondary and Primary (each hidden until painted). It is
+// 44 high with a hint of up to two lines, and a longer hint grows it (#ActionStrut holds the least height); the buttons
+// keep to the top. ──
 @ZigActionBar = Group {
   @Anchor = ();
   LayoutMode: Top;
-  Anchor: (...@Anchor, Height: 44);
+  Anchor: (...@Anchor);
 
   Group #ActionRule {
     Anchor: (Height: 1, Bottom: 3);
@@ -773,16 +775,19 @@ $ZS = "ZigStyles.ui";
 
   Group #ActionRow {
     LayoutMode: Left;
-    Anchor: (Height: $ZK.@ZigActionHeight);
+
+    Group #ActionStrut {
+      Anchor: (Width: 0, Height: $ZK.@ZigActionHeight);
+    }
 
     Label #Hint {
       FlexWeight: 1;
       Text: "";
-      Style: (...$ZX.@ZigCaptionStyle, Wrap: true, WrapMaxLines: 2);
+      Style: (...$ZX.@ZigCaptionStyle, Wrap: true);
     }
 
     Button #Danger {
-      Anchor: (Width: 120, Height: $ZK.@ZigActionHeight, Left: $ZK.@ZigSpace2);
+      Anchor: (Width: 120, Height: $ZK.@ZigActionHeight, Top: 0, Left: $ZK.@ZigSpace2);
       Style: $ZS.@ZigButtonDangerStyle;
       TextTooltipStyle: $C.@DefaultTextTooltipStyle;
       Visible: false;
@@ -795,7 +800,7 @@ $ZS = "ZigStyles.ui";
     }
 
     Button #Secondary {
-      Anchor: (Width: 140, Height: $ZK.@ZigActionHeight, Left: $ZK.@ZigSpace2);
+      Anchor: (Width: 140, Height: $ZK.@ZigActionHeight, Top: 0, Left: $ZK.@ZigSpace2);
       Style: $ZS.@ZigButtonSecondaryStyle;
       TextTooltipStyle: $C.@DefaultTextTooltipStyle;
       Visible: false;
@@ -808,7 +813,7 @@ $ZS = "ZigStyles.ui";
     }
 
     Button #Primary {
-      Anchor: (Width: 160, Height: $ZK.@ZigActionHeight, Left: $ZK.@ZigSpace2);
+      Anchor: (Width: 160, Height: $ZK.@ZigActionHeight, Top: 0, Left: $ZK.@ZigSpace2);
       Style: $ZS.@ZigButtonPrimaryStyle;
       TextTooltipStyle: $C.@DefaultTextTooltipStyle;
       Visible: false;
@@ -823,7 +828,7 @@ $ZS = "ZigStyles.ui";
 };
 
 // ── @ZigDetailPage: the reading page. It fills its parent (a 750 x 772 card in the book, 640 wide elsewhere). ──
-// #DHeader: picture, title (two lines), meta, a faint sub-meta, badge pills, and one labelled toggle (Pin, Track);
+// #DHeader: picture, title (two lines), meta and a faint sub-meta (as many lines as their words need), badge pills, and one labelled toggle (Pin, Track);
 // #DProgress; #DLead, the reading paragraph; #DBlocks, the scrolling host of Pages/ZigDetailBlock.ui blocks;
 // #DActions, the action bar the page binds once.
 @ZigDetailPage = Group {
@@ -849,16 +854,14 @@ $ZS = "ZigStyles.ui";
       }
 
       Label #DMeta {
-        Anchor: (Height: 18);
         Text: "";
-        Style: (...$ZX.@ZigCaptionStyle, Wrap: true, WrapMaxLines: 1);
+        Style: (...$ZX.@ZigCaptionStyle, Wrap: true);
       }
 
       Label #DSubMeta {
-        Anchor: (Height: 18);
         Text: "";
         Visible: false;
-        Style: $ZX.@ZigFaintStyle;
+        Style: (...$ZX.@ZigCaptionStyle, TextColor: $ZK.@ZigInkFaint, Wrap: true);
       }
 
       Group #DBadges {
@@ -1010,9 +1013,11 @@ $ZS = "ZigStyles.ui";
       Style: $ZX.@ZigHeroTitleStyle;
     }
 
+    // One line, the words' box being as high as the fade under them; a longer one reads whole on hover.
     Label #HeroDates {
       Anchor: (Height: 24);
       Text: "";
+      TextTooltipStyle: $C.@DefaultTextTooltipStyle;
       Style: (...$ZX.@ZigBodyStyle, TextColor: $ZK.@ZigInkStrong, Wrap: true, WrapMaxLines: 1);
     }
 
@@ -1147,9 +1152,9 @@ $ZS = "ZigStyles.ui";
       }
 
       Label #BannerLine {
-        Anchor: (Height: 22);
+        Anchor: (Top: 1, Bottom: 2);
         Text: "";
-        Style: (...$ZX.@ZigBodyStyle, TextColor: $ZK.@ZigInkStrong, Wrap: true, WrapMaxLines: 1);
+        Style: (...$ZX.@ZigBodyStyle, TextColor: $ZK.@ZigInkStrong, Wrap: true);
       }
 
       @ZigProgressBar #BannerBar {

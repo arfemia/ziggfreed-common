@@ -158,12 +158,13 @@ class ZigBookAchievementsDocumentTest {
         assertTrue(overview.contains("Padding: (Right: " + LedgerLayout.SCROLL_GUTTER + ");"));
 
         assertTrue(own(block(ui, "Group " + AchievementsTab.HERO)).contains("Anchor: (Width: "
-                + AchievementsTab.HERO_WIDTH + ", Height: " + AchievementsTab.CARD_HEIGHT + ");"));
+                + AchievementsTab.HERO_WIDTH + ");"));
+        assertTrue(own(block(ui, "Group #CardStrut")).contains("Height: " + AchievementsTab.CARD_HEIGHT + ");"),
+                "both cards keep their height until a line in one needs more");
         assertTrue(own(block(ui, "Group " + AchievementsTab.CARD_GAP_ID)).contains(
                 "Anchor: (Width: " + AchievementsTab.CARD_GAP + ");"));
         String milestone = block(ui, "Group " + AchievementsTab.MILESTONE);
-        assertTrue(own(milestone).contains("Anchor: (Width: " + AchievementsTab.MILESTONE_WIDTH + ", Height: "
-                + AchievementsTab.CARD_HEIGHT + ");"));
+        assertTrue(own(milestone).contains("Anchor: (Width: " + AchievementsTab.MILESTONE_WIDTH + ");"));
         assertTrue(own(block(milestone, "Group " + AchievementsTab.TRACK)).contains("Visible: false;"),
                 "the milestone card holds a hidden track host for its rung markers");
 

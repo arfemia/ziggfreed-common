@@ -103,14 +103,14 @@ $F.@ZigDecoratedFrame {
     Label #NoRewards {
       Text: "";
       Visible: false;
-      Anchor: (Height: 18, Bottom: $ZK.@ZigSpace1);
-      Style: $ZX.@ZigCaptionStyle;
+      Anchor: (Bottom: $ZK.@ZigSpace1);
+      Style: (...$ZX.@ZigCaptionStyle, Wrap: true);
     }
     Label #PendingNote {
       Text: "";
       Visible: false;
-      Anchor: (Height: 18, Bottom: 6);
-      Style: (...$ZX.@ZigCaptionStyle, TextColor: $ZK.@ZigToneCollectText);
+      Anchor: (Bottom: 6);
+      Style: (...$ZX.@ZigCaptionStyle, TextColor: $ZK.@ZigToneCollectText, Wrap: true);
     }
 
     // Claim button (full-width, the primary action, the kit's Collect) + footer CTAs. Each is a Button holding a

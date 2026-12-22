@@ -726,7 +726,7 @@ final class TreePagePlan {
         }
         if (node.shutForEveryone()) {
             // Shut for everyone here: its branch counts it as taken, so the rows above it still open.
-            lines.add(DetailLine.of(Picture.NONE, TreeText.line("need.counts_above")).wrapped());
+            lines.add(DetailLine.of(Picture.NONE, TreeText.line("need.counts_above")));
         }
         boolean lockHolds = false;
         for (TrackPageRead.LockLine lock : read.locksOf(node.pickId())) {
@@ -755,7 +755,7 @@ final class TreePagePlan {
                 Message trainer = lookup.trainerName(placement);
                 if (trainer != null) {
                     lines.add(DetailLine.of(Picture.NONE,
-                            TreeText.line("road.trainer.at", lookup.pickName(node.pickId()), trainer)).wrapped());
+                            TreeText.line("road.trainer.at", lookup.pickName(node.pickId()), trainer)));
                     named = true;
                 }
             }
@@ -814,7 +814,7 @@ final class TreePagePlan {
     /** A need ticked met or locked, wrapping: a requirement's own words can be a whole sentence. */
     @Nonnull
     private static DetailLine ticked(@Nonnull Message text, boolean met) {
-        return new DetailLine(Picture.NONE, text, null, null, met ? Tick.DONE : Tick.LOCKED, null, false).wrapped();
+        return new DetailLine(Picture.NONE, text, null, null, met ? Tick.DONE : Tick.LOCKED, null, false);
     }
 
     /**

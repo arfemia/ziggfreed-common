@@ -15,15 +15,15 @@ $ZW = "../Common/ZigKit.ui";
 //   #Accent   a 4px bar: the row's tone, the gold accent of a featured row, or hidden (RowAccent)
 //   #Pic      the 32px picture slot, painted through IconRenderer.applyPlainIcon
 //   #Title    the name, up to two lines, a longer one ending its second line with "..."; #Mark after it shows #Pinned or #Tracked
-//   #MetaLine #Kind (the 14px glyph: #Star, #Scroll or #Clock), then #Meta, two lines high under the title, a
-//             longer one ending its second line with "..."
+//   #MetaLine #Kind (the 14px glyph: #Star, #Scroll or #Clock), then #Meta, two lines high under the title
+//             (#MetaStrut) and taller when its words need more
 //   #BarTrack a 4px progress bar under the meta, hidden without progress
 //   #Trail    92 wide at the end: #Value over #StatePill, the state word #State on its tone's pill (narrower
 //             than the standard row's 120, since the Almanac, its one host, paints no state pill)
 //   #Action   the row's one action, hidden unless the row has one (Pages/ZigLedgerRow.ui says how)
 // No other button in a row than #Action, and no tooltip on anything else in it: a label with a tooltip would swallow
 // the row's click.
-// Like the standard row it fixes no height and grows to fit a title on two lines, over #RowStrut and the
+// Like the standard row it fixes no height and grows to fit a title on two lines or a longer meta, over #RowStrut and the
 // title line's #TitleStrut; Pages/ZigLedgerRow.ui says how, and which client and vanilla documents each shape
 // comes from.
 
@@ -97,7 +97,7 @@ Group #ZigLedgerRowTall {
         LayoutMode: Left;
 
         Group #MetaStrut {
-          Anchor: (Width: 0, Height: 18);
+          Anchor: (Width: 0, Height: 36);
         }
 
         Group #Kind {
@@ -126,9 +126,8 @@ Group #ZigLedgerRowTall {
 
         Label #Meta {
           FlexWeight: 1;
-          Anchor: (Height: 36);
           Text: "";
-          Style: (...$ZX.@ZigCaptionStyle, VerticalAlignment: Start, Wrap: true, WrapMaxLines: 2);
+          Style: (...$ZX.@ZigCaptionStyle, VerticalAlignment: Start, Wrap: true);
         }
       }
 
