@@ -327,7 +327,7 @@ public final class AlmanacLines {
         return AlmanacText.line("record.keepsakes", keepsakes);
     }
 
-    /** "Hallow's Eve is on now", for a consumer's tile: one season by name. */
+    /** "Hallow's Eve is on now", for the tile line: one season by name. */
     @Nonnull
     public static Message headline(@Nonnull Season season) {
         return AlmanacText.line("headline.live", name(season));

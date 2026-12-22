@@ -13,8 +13,8 @@ import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
- * The way in to {@link UseGateAdminPage}: a direct static call from a consumer's own gated admin surface, never a
- * registered destination. It shares the progression admin page's deps ({@link ProgressionAdminPages#deps}): the
+ * The way in to {@link UseGateAdminPage}: the owner menu's Use Gates tile, never a registered destination.
+ * It shares the progression admin page's deps ({@link ProgressionAdminPages#deps}): the
  * same audience (the library's owner audience until a consumer fills it) and the same theme, so a consumer that
  * wired one admin page has wired both. World thread.
  */

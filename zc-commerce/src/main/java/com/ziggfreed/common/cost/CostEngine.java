@@ -183,8 +183,7 @@ public final class CostEngine {
 
     /**
      * Take every currency amount, putting back each one already taken the moment one fails, so a
-     * multi-currency price can never half-charge. Public because a consumer paying an All price its
-     * own way needs the same guarantee rather than its own version of it.
+     * multi-currency price can never half-charge.
      */
     public boolean takeAllOrRollback(@Nonnull Subject subject, @Nonnull Map<String, Long> owed) {
         List<Map.Entry<String, Long>> taken = new ArrayList<>();

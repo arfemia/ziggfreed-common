@@ -134,8 +134,8 @@ public final class TrackService {
 
     /**
      * Put {@code pipeline} in front of every {@link #add} in place of the library's gain pipeline; null restores
-     * the pipeline. One seam per server: a second install replaces the first. A consumer adding one factor
-     * registers it ({@code gain.GainFactors}) instead.
+     * the pipeline. The library's own seam: a mod adds a bonus of its own through
+     * {@code gain.GainFactors.register} and never replaces the calculation.
      */
     public static void gain(@Nullable TrackGain pipeline) {
         gain = pipeline == null ? GainPipeline.INSTANCE : pipeline;

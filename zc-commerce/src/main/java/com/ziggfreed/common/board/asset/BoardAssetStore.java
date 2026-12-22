@@ -28,8 +28,8 @@ import com.ziggfreed.common.validation.ValidationReport;
  * on demand.
  *
  * <p>The layer is rebuilt WHOLESALE from each load event, so a hot re-import is idempotent. Folding
- * is a separate call because it is the moment the contract POLICY is stamped on, and a consumer wants
- * the folded set exactly once, when it hands its progression the whole catalogue.
+ * is a separate call because it is the moment the contract POLICY is stamped on, and the
+ * library wants the folded set exactly once, when it hands progression the whole catalogue.
  *
  * <pre>{@code
  * Map<String, QuestDefinition> contracts = BoardAssetStore.getInstance().resolveAll();

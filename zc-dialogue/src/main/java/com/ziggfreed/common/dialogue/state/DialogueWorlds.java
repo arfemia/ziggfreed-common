@@ -25,9 +25,6 @@ import com.ziggfreed.common.world.WorldIdentity;
  * not pass" / "this scoped flag does not exist here". That matches
  * {@link DialogueEngine#conditionsPass}'s own rule that a failing evaluator HIDES gated content
  * rather than revealing it.
- *
- * <p>Public because a consumer registering its OWN world-aware condition needs the same guarded
- * reads.
  */
 @Internal
 public final class DialogueWorlds {

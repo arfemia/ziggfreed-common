@@ -37,7 +37,7 @@ import com.ziggfreed.common.inventory.PlayerAccess;
  *
  * <p><b>State storage is not a parameter.</b> Where a memory is kept is decided by what its author
  * declared and resolved by {@link DialogueMemories}, so this context asks that surface rather than
- * taking a store from the consumer. There is deliberately no constructor that accepts one: a mod
+ * taking a store from its caller. There is deliberately no constructor that accepts one: a mod
  * supplying its own would be answering a question its authors already answered, per memory, in
  * their own files.
  */

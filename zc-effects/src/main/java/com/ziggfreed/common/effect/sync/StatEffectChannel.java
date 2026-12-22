@@ -20,7 +20,7 @@ import com.ziggfreed.common.util.SafeLog;
  * One stat family carried to the engine through native effects (a per-type damage bonus, a resistance, speed and
  * knockback): what a carrier should wear of its {@link RuntimeEffectGrid} is worked out from its stats
  * ({@link #wanted}), compared with what it wears, and reconciled only on a difference. The comparison, the
- * reconcile, the one-time failure line, the consumer's {@link #sync} and the teardown are this class's; a family
+ * reconcile, the one-time failure line, the immediate {@link #sync} and the teardown are this class's; a family
  * writes only {@link #wanted}. {@link StatEffectSync} runs every registered channel over every carrier.
  *
  * <p>State lives on the entity: what it wears is read off its own {@code EffectControllerComponent}, never kept here,
@@ -81,7 +81,7 @@ public abstract class StatEffectChannel {
     }
 
     /**
-     * Bring {@code ref}'s effects of this family into line with its stats now: for a consumer that has just written
+     * Bring {@code ref}'s effects of this family into line with its stats now: for a caller that has just written
      * one of them and wants it counted before the next pass. Nothing for a dead or effect-less entity. World thread
      * only; idempotent; never throws.
      */

@@ -42,7 +42,7 @@ import com.ziggfreed.common.util.SafeLog;
  * already exist beside it.
  *
  * <p><b>It knows nothing about what produced the moment.</b> A moment is a free string and a bag of
- * named values, so a quest engine, a shop, a minigame round or a mod that does not exist yet all
+ * named values, so a quest engine, a shop, a minigame round and any other producer all
  * reach the same authoring surface; this class never learns one of their vocabularies. Wiring it to
  * a producer is somebody else's job - in this library the plugin root does it, which is the only
  * place that can see both ends.

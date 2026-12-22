@@ -39,7 +39,7 @@ import com.ziggfreed.common.util.SafeLog;
  * ({@code InteractionContext.java:449}) is ALSO copied by {@code duplicate()} (line 309) and
  * feeds {@code Replace}/{@code InteractionVars} resolution in native chain content. It is
  * String -&gt; String only, so it exists for ASSET SELECTION (picking an impact fragment by
- * school, a variant id, ...) - never for numbers; {@link ParamSlot}/{@link ParamFold} are the
+ * school, a variant id, ...) - never for numbers; {@link ParamFold} is the
  * number path, riding the primary door.
  *
  * <h2>install() at setup(), never an eager static</h2>

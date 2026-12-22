@@ -16,7 +16,9 @@ import com.ziggfreed.common.util.Internal;
 /**
  * One family's consumer stats, each counted on the hits its {@link TypedDamageBonuses.Route} names (every hit when it
  * names none): what a consumer adds to a per-hit step of the library's (a weak spot, a crit, a lifesteal) over the
- * library's own stat, never a second copy of it (a weapon skill's own share, counted where its damage line counts).
+ * library's own stat, never a second copy of it (a weapon skill's own share, counted where its damage line counts). A
+ * mod adds one through {@code Crits.registerChanceSource}, {@code Crits.registerDamageSource},
+ * {@code Lifesteal.registerSource} or {@code WeakSpots.registerSource}, never here.
  * One instance per family; registration at setup, reads on the world thread.
  */
 @Internal
