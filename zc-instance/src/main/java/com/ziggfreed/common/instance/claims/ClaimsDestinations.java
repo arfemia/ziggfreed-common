@@ -22,7 +22,6 @@ import com.ziggfreed.common.ui.route.Destination;
 import com.ziggfreed.common.ui.route.DestinationContext;
 import com.ziggfreed.common.ui.route.DestinationType;
 import com.ziggfreed.common.ui.route.Destinations;
-import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -32,7 +31,6 @@ import com.ziggfreed.common.util.SafeLog;
  * so it appears with the toast that names it (lead's call); the page opens whenever it is asked for, saying so
  * when nothing waits.
  */
-@Internal
 public final class ClaimsDestinations {
 
     public static final String OWNER = "ziggfreedcommon";

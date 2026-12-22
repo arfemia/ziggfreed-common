@@ -15,7 +15,6 @@ import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.cast.WorldEvictors;
 import com.ziggfreed.common.npc.placement.runtime.NpcPlacementReconciler;
-import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -35,7 +34,6 @@ import com.ziggfreed.common.util.SafeLog;
  * {@link WorldEvictors}. Zone names match case-insensitively, and a region name is recorded as a
  * second name for the same position so an anchor may target either.
  */
-@Internal
 public final class ZoneAnchorIndex {
 
     /** One discovered zone: the name it was recorded under and where the discovery happened. */

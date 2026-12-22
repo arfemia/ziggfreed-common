@@ -1,7 +1,5 @@
 package com.ziggfreed.common.instance.preset;
 
-import com.ziggfreed.common.util.Internal;
-
 import java.util.Locale;
 
 import javax.annotation.Nullable;
@@ -12,7 +10,6 @@ import javax.annotation.Nullable;
  * the preset/difficulty; {@link #GLOBAL} is one shared board. The consumer's
  * {@code Leaderboard} maps this to its bucket key.
  */
-@Internal
 public enum LeaderboardBucket {
 
     PARTY_SIZE,

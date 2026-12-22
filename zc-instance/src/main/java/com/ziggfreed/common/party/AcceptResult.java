@@ -1,9 +1,6 @@
 package com.ziggfreed.common.party;
 
-import com.ziggfreed.common.util.Internal;
-
 /** The outcome of a {@link PartyService#accept} attempt, for consumer feedback. */
-@Internal
 public enum AcceptResult {
 
     /** The invitee joined the party. */
