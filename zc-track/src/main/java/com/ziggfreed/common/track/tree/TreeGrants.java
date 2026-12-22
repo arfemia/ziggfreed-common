@@ -11,37 +11,24 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.hypixel.hytale.server.core.Message;
-import com.ziggfreed.common.factor.FactorNames;
 import com.ziggfreed.common.grant.Grant;
 import com.ziggfreed.common.grant.StatGrant;
 import com.ziggfreed.common.i18n.LangCatalog;
 import com.ziggfreed.common.i18n.Msg;
+import com.ziggfreed.common.loot.stamp.StatWords;
 import com.ziggfreed.common.stats.condition.ActConditions;
 import com.ziggfreed.common.ui.kit.Stat;
 import com.ziggfreed.common.ui.kit.Tone;
 
 /**
- * What a pick's grants give, as the lines a tree page lists. A {@code Stat} grant's amount reads on the stat's own
- * item-tooltip row, the native {@code client.itemTooltip.stats.<StatId>} label the client puts on an item's stat
- * modifier ("Fire Resistance: {value}%"), with the signed amount as its {@code {value}} ("Fire Resistance: +5%"), so
- * the tree page and an item's tooltip name a stat the same way, unit included, and a mod names its own stat for both
- * by shipping that one key in its {@code client.lang}. A stat no shipped row names (the engine's own Health, Stamina,
- * Mana, whose rows only the client carries) reads in the same shape from the name a requirement gives it
- * ({@code hytale:stat}'s own names), else its id. A percent grant (a share of the stat's base) reads on the same row
- * or name, its value the signed percent ("Health: +10%"). A kind that names itself in the tree's lang file ({@code grant.kind.<kind>}) reads that line;
- * any other kind one plain line. Grant kinds carry no wording of their own yet, so this is where they read. The stance
- * page lists a face's grants and what holding it adds through it too.
+ * What a pick's grants give, as the lines a tree page lists. A {@code Stat} grant's amount reads as every stat does
+ * ({@link StatWords}: the stat's own item-tooltip row, "Fire Resistance: +5%", else its name), so the tree page and an
+ * item's tooltip name a stat the same way, unit included. A percent grant (a share of the stat's base) reads on the
+ * same row or name, its value the signed percent ("Health: +10%"). A kind that names itself in the tree's lang file
+ * ({@code grant.kind.<kind>}) reads that line; any other kind one plain line. Grant kinds carry no wording of their own
+ * yet, so this is where they read. The stance page lists a face's grants and what holding it adds through it too.
  */
 public final class TreeGrants {
-
-    /** The factor whose names name a stat. */
-    private static final String STAT_FACTOR = "hytale:stat";
-
-    /** The native item-tooltip row of a stat, its id appended: the client's own label convention. */
-    private static final String TOOLTIP_ROW = "client.itemTooltip.stats.";
-
-    /** The row's one placeholder, which the client fills with the modifier's amount on an item. */
-    private static final String ROW_VALUE = "value";
 
     private TreeGrants() {
     }
@@ -111,7 +98,7 @@ public final class TreeGrants {
         boolean percent = only.percent() != 0.0;
         double each = percent ? only.percent() : only.add();
         double total = each * points;
-        return new Stat(signed(total, percent), statName(only.stat()), Tone.NEUTRAL);
+        return new Stat(StatWords.signed(total, percent), StatWords.name(only.stat()), Tone.NEUTRAL);
     }
 
     /**
@@ -150,20 +137,13 @@ public final class TreeGrants {
     /** What a stat sum's key names: the stat. */
     @Nonnull
     static Message sumName(@Nonnull String key) {
-        return statName(key.endsWith("%") ? key.substring(0, key.length() - 1) : key);
+        return StatWords.name(key.endsWith("%") ? key.substring(0, key.length() - 1) : key);
     }
 
     /** A stat sum as a signed figure ("+12", "+12%"), its unit read off its key. */
     @Nonnull
     static Message sumFigure(@Nonnull String key, double total) {
-        return signed(total, key.endsWith("%"));
-    }
-
-    /** An amount with its sign, a share of the stat's base as a percent ("+12", "-12%"). */
-    @Nonnull
-    private static Message signed(double amount, boolean percent) {
-        String key = (amount >= 0 ? "grant.amount.more" : "grant.amount.less") + (percent ? ".percent" : "");
-        return TreeText.line(key, Math.abs(amount));
+        return StatWords.signed(total, key.endsWith("%"));
     }
 
     /** {@code lines} joined into one, each pair through {@code header.list}; null for none. */
@@ -192,10 +172,10 @@ public final class TreeGrants {
         double add = grant.add() * times;
         double percent = grant.percent() * times;
         if (add != 0.0) {
-            out.add(scoped(statLine(grant.stat(), signed(add, false)), act));
+            out.add(scoped(StatWords.line(grant.stat(), StatWords.signed(add, false)), act));
         }
         if (percent != 0.0) {
-            out.add(scoped(statLine(grant.stat(), signed(percent, true)), act));
+            out.add(scoped(StatWords.line(grant.stat(), StatWords.signed(percent, true)), act));
         }
         return out;
     }
@@ -204,51 +184,6 @@ public final class TreeGrants {
     @Nonnull
     static Message scoped(@Nonnull Message line, @Nullable Message act) {
         return act == null ? line : TreeText.line("grant.act", line, act);
-    }
-
-    /**
-     * A signed amount on a stat, flat or percent: the stat's tooltip row when one is shipped, the amount as its value,
-     * else the same shape over the stat's name.
-     */
-    @Nonnull
-    private static Message statLine(@Nullable String statId, @Nonnull Message amount) {
-        String row = tooltipRow(statId);
-        if (row != null && LangCatalog.has(row)) {
-            return Msg.keyNamed(row, Map.of(ROW_VALUE, amount));
-        }
-        return TreeText.line("grant.stat.row", statName(statId), amount);
-    }
-
-    /** The full key of {@code statId}'s native tooltip row, or null for no stat. */
-    @Nullable
-    private static String tooltipRow(@Nullable String statId) {
-        return statId == null || statId.isBlank() ? null : TOOLTIP_ROW + statId.trim();
-    }
-
-    /** What a stat is called where a requirement names it, else its id. */
-    @Nonnull
-    static Message statName(@Nullable String statId) {
-        if (statId == null) {
-            return Msg.raw("");
-        }
-        Message named = FactorNames.name(STAT_FACTOR, statId);
-        return named != null ? named : Msg.raw(statId);
-    }
-
-    /** Has somebody named {@code statId}, so {@link #statName} is never its id? */
-    static boolean names(@Nonnull String statId) {
-        return FactorNames.name(STAT_FACTOR, statId) != null;
-    }
-
-    /** Has {@code statId} a line of its own ({@link #statRow}): a tooltip row shipped, or a name? */
-    static boolean rows(@Nonnull String statId) {
-        return LangCatalog.has(TOOLTIP_ROW + statId.trim()) || names(statId);
-    }
-
-    /** A flat amount on a stat as its grant line reads it ("Damage: +6%"). */
-    @Nonnull
-    static Message statRow(@Nonnull String statId, double amount) {
-        return statLine(statId, signed(amount, false));
     }
 
     /** A grant of another kind: its own line when the tree's lang file ships one, else the plain one. */

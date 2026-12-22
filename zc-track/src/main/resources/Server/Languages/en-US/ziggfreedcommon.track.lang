@@ -26,6 +26,18 @@ factor.pick_rank_of = {0} rank
 factor.track_branch_spent = points spent in a branch
 factor.branch_points = {0} points
 
+# What gives a player a stat, on a page listing it: what the giver is (giver.on_track adds the track, {0} what it is and
+# {1} the track), the points spent on the track {0}, and a talent this server no longer has.
+giver.kind.talent = Talent
+giver.kind.mastery = Mastery
+giver.kind.technique = Technique
+giver.kind.stance = Held in a slot
+giver.kind.points = Points you spent
+giver.kind.stacks = Stacks you built up
+giver.on_track = {0}, {1}
+giver.points = Points in {0}
+giver.talent = A talent
+
 # The Claims tab's list of choices waiting. In claims.row.meta {0} is how many choices wait on the track.
 claims.section = Choices waiting
 claims.row.meta = {0, number} {0, plural, one {choice} other {choices}} waiting

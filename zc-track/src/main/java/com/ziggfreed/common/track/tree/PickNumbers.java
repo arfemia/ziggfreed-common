@@ -48,6 +48,7 @@ import com.ziggfreed.common.factor.FactorTraits;
 import com.ziggfreed.common.factor.Volatility;
 import com.ziggfreed.common.i18n.LangCatalog;
 import com.ziggfreed.common.i18n.Msg;
+import com.ziggfreed.common.loot.stamp.StatWords;
 import com.ziggfreed.common.owner.OwnerFileBinding;
 import com.ziggfreed.common.owner.OwnerFileBindings;
 import com.ziggfreed.common.proc.CounterAsset;
@@ -358,14 +359,14 @@ public final class PickNumbers {
     /**
      * The files that name each pick, by the pick's lower-cased id, and the clocks it was read at: the stores'
      * generation, the count of bindings, and the language catalogue itself (the engine hands out the same map until a
-     * load changes it, so its identity tells a reload).
+     * load changes it, so its identity tells a reload); and the same files read the other way, whose each effect is.
      */
     private record Index(long generation, int bindings, @Nullable Map<String, String> labels,
-            @Nonnull Map<String, List<Entry>> byPick) {
+            @Nonnull Map<String, List<Entry>> byPick, @Nonnull PutOnBy.Found puts) {
     }
 
     /** What a paint reads while no index stands for the stores as they are now. */
-    private static final Index NOT_READY = new Index(-2L, -1, null, Map.of());
+    private static final Index NOT_READY = new Index(-2L, -1, null, Map.of(), PutOnBy.Found.NONE);
 
     @Nullable
     private static volatile Index index;
@@ -460,8 +461,25 @@ public final class PickNumbers {
         return out;
     }
 
+    /**
+     * The gates {@code object} itself writes over what it holds, as the engine reads them: its {@code Requires}, and its
+     * {@code Conditions} where they are factors'. Empty for none; null when one cannot be read, so nothing is known.
+     */
+    @Nullable
+    static List<GateSpec> gatesOn(@Nonnull BsonDocument object) {
+        List<GateSpec> out = new ArrayList<>(2);
+        BsonValue requires = object.get("Requires");
+        if (requires != null && requires.isDocument()) {
+            out.add(decode(GateSpec.CODEC, requires.asDocument()));
+        }
+        if (Reading.asksFactors(object.get("Conditions"))) {
+            out.add(Reading.conditions(object.getArray("Conditions")));
+        }
+        return out.contains(null) ? null : out;
+    }
+
     /** Each pick {@code clause} asks to have been taken. */
-    private static void asked(@Nullable GateClause clause, @Nonnull List<String> out) {
+    static void asked(@Nullable GateClause clause, @Nonnull List<String> out) {
         if (clause == null) {
             return;
         }
@@ -698,20 +716,14 @@ public final class PickNumbers {
             if (enabled != null && enabled.isBoolean() && !enabled.asBoolean().getValue()) {
                 return;
             }
-            BsonValue requires = object.get("Requires");
-            boolean required = requires != null && requires.isDocument();
             boolean conditioned = asksFactors(object.get("Conditions"));
-            if (required || conditioned) {
+            List<GateSpec> own = gatesOn(object);
+            if (own == null) {
+                return;
+            }
+            if (!own.isEmpty()) {
                 List<GateSpec> above = new ArrayList<>(gates);
-                if (required) {
-                    above.add(decode(GateSpec.CODEC, requires.asDocument()));
-                }
-                if (conditioned) {
-                    above.add(conditions(object.getArray("Conditions")));
-                }
-                if (above.contains(null)) {
-                    return;
-                }
+                above.addAll(own);
                 gates = above;
                 standing = stand(gates);
                 if (!standing.runs()) {
@@ -1555,11 +1567,12 @@ public final class PickNumbers {
         if (stat == null) {
             return TreeGrants.scoped(Msg.key(key, shown), leaf.scope());
         }
-        if (words.contains("{1}") && !TreeGrants.names(stat) || words.contains("{2}") && !TreeGrants.rows(stat)) {
+        if (words.contains("{1}") && !StatWords.isNamed(stat)
+                || words.contains("{2}") && !StatWords.isWorded(stat)) {
             return null;
         }
-        return TreeGrants.scoped(Msg.key(key, shown, TreeGrants.statName(stat),
-                TreeGrants.statRow(stat, leaf.value())), leaf.scope());
+        return TreeGrants.scoped(Msg.key(key, shown, StatWords.name(stat),
+                StatWords.line(stat, StatWords.signed(leaf.value(), false))), leaf.scope());
     }
 
     /** A value as the number a label binds: whole as a whole number, else to the two places it needs at most. */
@@ -1595,8 +1608,21 @@ public final class PickNumbers {
         return folded.equals(pick) || folded.endsWith("/" + pick);
     }
 
+    /** The pick {@code effectId}'s effect is on a player for, as the files say ({@link PutOnBy}), or null. */
+    @Nullable
+    static String putsOn(@Nonnull String effectId) {
+        return index().puts().effects().get(effectId.trim().toLowerCase(Locale.ROOT));
+    }
+
+    /** The pick whose counter {@code counterId} is, as the files say ({@link PutOnBy}), or null. */
+    @Nullable
+    static String raises(@Nonnull String counterId) {
+        return index().puts().counters().get(counterId.trim().toLowerCase(Locale.ROOT));
+    }
+
+    /** A pick's id as the index and the gates compare it: lower-cased, with no track. */
     @Nonnull
-    private static String pickKey(@Nonnull String pickId) {
+    static String pickKey(@Nonnull String pickId) {
         String folded = pickId.trim().toLowerCase(Locale.ROOT);
         int slash = folded.lastIndexOf('/');
         return slash >= 0 ? folded.substring(slash + 1) : folded;
@@ -1646,12 +1672,14 @@ public final class PickNumbers {
             long generation = AbstractKeyedAssetConfig.anyStoreGeneration();
             int bindings = OwnerFileBindings.ids().size();
             Map<String, String> labels = LangCatalog.catalogue();
-            Map<String, List<Entry>> byPick = generation < 0 ? Map.of() : read(labels);
+            PutOnBy puts = new PutOnBy();
+            Map<String, List<Entry>> byPick = generation < 0 ? Map.of() : read(labels, puts);
             if (generation < 0 || AbstractKeyedAssetConfig.anyStoreGeneration() != generation) {
                 refresh();
                 return;
             }
-            index = new Index(generation, bindings, labels, byPick);
+            index = new Index(generation, bindings, labels, byPick,
+                    puts.settle(pick -> held(pick, TrackPageRead.LIVE)));
             readRankLines();
         } catch (RuntimeException e) {
             SafeLog.warn("[numbers] the pick index could not be built: " + e.getMessage());
@@ -1667,9 +1695,12 @@ public final class PickNumbers {
         }
     }
 
-    /** Every file in a labelled, id-keyed store, by each pick a {@code track_pick} factor or term in it names. */
+    /**
+     * Every file in a labelled, id-keyed store, by each pick a {@code track_pick} factor or term in it names; every
+     * file, one that names no pick included, is read into {@code puts} too.
+     */
     @Nonnull
-    private static Map<String, List<Entry>> read(@Nonnull Map<String, String> labels) {
+    private static Map<String, List<Entry>> read(@Nonnull Map<String, String> labels, @Nonnull PutOnBy puts) {
         Set<String> labelled = new LinkedHashSet<>();
         for (String key : labels.keySet()) {
             if (key.startsWith(LABEL)) {
@@ -1694,14 +1725,25 @@ public final class PickNumbers {
                 if (doc == null) {
                     continue;
                 }
-                Set<String> named = new LinkedHashSet<>();
-                picksNamed(doc, named);
-                for (String pick : named) {
+                for (String pick : readFile(store, entryId, doc, puts)) {
                     byPick.computeIfAbsent(pick, k -> new ArrayList<>()).add(new Entry(store, entryId, doc));
                 }
             }
         }
         return byPick;
+    }
+
+    /**
+     * Read one file of {@code store} into {@code puts}, whether or not it names a pick (one that names none may put on
+     * what another file puts on for a pick, which is then nobody's), and answer the picks it names.
+     */
+    @Nonnull
+    static Set<String> readFile(@Nonnull String store, @Nonnull String entryId, @Nonnull BsonDocument doc,
+            @Nonnull PutOnBy puts) {
+        puts.read(doc, COUNTERS.equals(store) ? entryId : null);
+        Set<String> named = new LinkedHashSet<>();
+        picksNamed(doc, named);
+        return named;
     }
 
     /** Every pick a {@code track_pick} factor or term anywhere in {@code node} names, lower-cased, no track. */

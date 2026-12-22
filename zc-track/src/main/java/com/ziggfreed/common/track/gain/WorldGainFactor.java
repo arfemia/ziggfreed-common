@@ -2,6 +2,7 @@ package com.ziggfreed.common.track.gain;
 
 import javax.annotation.Nonnull;
 
+import com.ziggfreed.common.track.GainTerm;
 import com.ziggfreed.common.track.world.TrackRules;
 import com.ziggfreed.common.track.world.TrackWorldRules;
 
@@ -22,7 +23,7 @@ final class WorldGainFactor implements GainFactor {
     @Override
     public GainStep compile(@Nonnull GainScope scope) {
         TrackRules rules = TrackWorldRules.forWorld(scope.world());
-        return rules == null ? GainStep.NONE : GainStep.times(rules.gainMultiplier(scope.trackId(), scope.categoryId(),
-                scope.def().asset().pooled()));
+        return rules == null ? GainStep.NONE : GainStep.times(GainTerm.WORLD, rules.gainMultiplier(scope.trackId(),
+                scope.categoryId(), scope.def().asset().pooled()));
     }
 }

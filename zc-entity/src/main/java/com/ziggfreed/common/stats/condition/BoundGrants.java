@@ -423,6 +423,17 @@ public final class BoundGrants {
      */
     public static double actPoints(@Nullable ComponentAccessor<EntityStore> accessor, @Nullable Ref<EntityStore> ref,
             int stat, @Nonnull Act act) {
+        return actPoints(accessor, ref, stat, act, null);
+    }
+
+    /**
+     * {@link #actPoints(ComponentAccessor, Ref, int, Act)} that also adds each modifier it summed to {@code summed}, for
+     * a page saying who gave them: one walk, so the list is the sum's own. Their amounts are as written: those naming one
+     * {@link ActShare} may add up to more than the share let them pay. Nothing is added when it answers 0 for a failure;
+     * null for a reader that wants the sum alone.
+     */
+    public static double actPoints(@Nullable ComponentAccessor<EntityStore> accessor, @Nullable Ref<EntityStore> ref,
+            int stat, @Nonnull Act act, @Nullable List<Held> summed) {
         List<Entry> entries = ref == null ? null : ACT_AWARE.get(ref);
         if (entries == null || stat == StatIndexCache.UNRESOLVED || !anyOn(entries, stat)) {
             return 0.0;
@@ -430,8 +441,15 @@ public final class BoundGrants {
         try {
             long nanos = System.nanoTime();
             Instant now = accessor == null ? Instant.now() : ConditionalStats.now(accessor);
-            return actSum(entries, stat, conditions -> ActConditions.holdsOnAct(accessor, ref, conditions, act, now,
-                    condition -> accessor != null && holdsNow(accessor, ref, condition, now, nanos)), nanos);
+            List<Entry> paid = summed == null ? null : new ArrayList<>();
+            double points = actSum(entries, stat, conditions -> ActConditions.holdsOnAct(accessor, ref, conditions, act,
+                    now, condition -> accessor != null && holdsNow(accessor, ref, condition, now, nanos)), nanos, paid);
+            if (paid != null) {
+                for (Entry entry : paid) {
+                    summed.add(heldOf(entry));
+                }
+            }
+            return points;
         } catch (Throwable t) {
             return 0.0;
         }
@@ -465,6 +483,12 @@ public final class BoundGrants {
      * the entries and the read.
      */
     static double actSum(@Nonnull List<Entry> entries, int stat, @Nonnull ActHolds holds, long nanos) {
+        return actSum(entries, stat, holds, nanos, null);
+    }
+
+    /** {@link #actSum(List, int, ActHolds, long)}, each modifier it sums added to {@code summed} unless that is null. */
+    static double actSum(@Nonnull List<Entry> entries, int stat, @Nonnull ActHolds holds, long nanos,
+            @Nullable List<Entry> summed) {
         Tally tally = new Tally();
         for (Entry entry : entries) {
             if (entry.stat != stat || !entry.paysOnAct(nanos) || !holds.holds(entry.conditions)) {
@@ -473,6 +497,9 @@ public final class BoundGrants {
             float amount = entry.modifier.getAmount();
             if (Float.isFinite(amount)) {
                 tally.add(entry, amount);
+                if (summed != null) {
+                    summed.add(entry);
+                }
             }
         }
         return tally.total();
@@ -943,11 +970,17 @@ public final class BoundGrants {
         List<Held> out = new ArrayList<>();
         for (Map<String, Entry> entries : owners.values()) {
             for (Entry entry : entries.values()) {
-                out.add(new Held(entry.key, entry.stat, entry.statId, entry.modifier, named(entry.conditions),
-                        entry.holdSeconds, entry.on ? Standing.ON : standingOff(entry.conditions)));
+                out.add(heldOf(entry));
             }
         }
         return out;
+    }
+
+    /** {@code entry} as it stands, a plain value. */
+    @Nonnull
+    private static Held heldOf(@Nonnull Entry entry) {
+        return new Held(entry.key, entry.stat, entry.statId, entry.modifier, named(entry.conditions),
+                entry.holdSeconds, entry.on ? Standing.ON : standingOff(entry.conditions));
     }
 
     /**

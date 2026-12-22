@@ -23,6 +23,15 @@ public final class WarnOnce {
         }
     }
 
+    /** Say {@code message}, whose cause is the message itself (a key nobody claims), a warning the first time. */
+    public void warn(@Nonnull String key, @Nonnull String message) {
+        if (said.add(key)) {
+            SafeLog.warn(message + " (named once)");
+        } else {
+            SafeLog.fine(message);
+        }
+    }
+
     /** Whoever {@code key} names is new (registered again): its next failure is a warning. */
     public void forget(@Nonnull String key) {
         said.remove(key);

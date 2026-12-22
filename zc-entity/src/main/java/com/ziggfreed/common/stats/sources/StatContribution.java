@@ -18,7 +18,7 @@ import com.ziggfreed.common.stats.condition.ActConditions;
  *
  * <p>Made with {@link #of} and the methods that answer a copy with one thing more: its components may grow, so nothing
  * outside this class calls the constructor. What a giver is called, its picture, its kind and the page it opens are no
- * part of it: they are answered by {@code giver}.
+ * part of it: {@link StatGivers#of} answers them by {@code giver}.
  *
  * @param giver       who gives it: the key its own writer writes the native modifier under ({@code zigtrack:<track>:<pick>},
  *                    {@code zigset:<set>:<tier>:...}, the item bridge's {@code <namespace>:armor:<slot>}, a mod's own key),
@@ -157,7 +157,8 @@ public record StatContribution(@Nonnull String giver, double amount, @Nonnull Ho
 
     /**
      * The words that say when it counts ("while you hold a hatchet"), the one wording every page of a grant reads
-     * ({@link ActConditions#grantWords}); null for one bound to nothing.
+     * ({@link ActConditions#grantWords}); null for one bound to nothing. Never throws: a condition that cannot say its
+     * own reads as one that asks something.
      */
     @Nullable
     public Message words() {
