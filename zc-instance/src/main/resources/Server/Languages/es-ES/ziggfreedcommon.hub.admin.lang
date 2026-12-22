@@ -22,7 +22,6 @@ form.districts.base.hint = El prefab con el que se construye el distrito, como M
 form.districts.overlays = Prefabs superpuestos
 form.districts.overlays.hint = Prefabs escritos sobre la base en orden, separados por comas: decoración o adornos de estación. Vacío significa ninguno.
 form.districts.floor = Bloque del suelo
-form.districts.floor.hint = El bloque con el que se cubre el suelo de la parcela. Vacío deja el suelo al prefab.
 form.districts.containers = Conservar cofres y contenedores
 form.districts.containers.hint = Activado, conserva los cofres y demás contenedores de los prefabs. Desactivado, los deja fuera, ya que cada copia los vuelve a construir llenos.
 form.districts.heading.marker = Marcador del mapa

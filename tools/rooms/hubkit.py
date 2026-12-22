@@ -17,7 +17,7 @@ a consumer's district script imports it the same way.
   `stamp`, build_hub.py's unless a consumer's script names its own) and still hashes to it, so a prefab saved from the
   game's editor or edited by hand is never overwritten.
 - `spot_problems` checks a district file's Anchors over the canvas its Prefab names: every spot inside the lot, on
-  ground, with two cells of headroom, and the district's Floor the hub's street block.
+  ground, with two cells of headroom, and no Floor of the district's own but the hub's street block.
 - `spawn` places a whole prefab (the game's own, or any pack's) by name: a `Prefab_Spawner_Block` cell, vanilla's own
   child-prefab marker, which the hub's painter expands where it stands (the child's anchor on the cell, turned with it,
   the marker cell itself left air), so a vanilla tree or lamp post costs one cell here. `expanded` draws the children
@@ -32,6 +32,7 @@ import zlib
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+import hublots  # noqa: E402
 import prefabio as pio  # noqa: E402
 
 STAMP_KEY = "zcGeneratedBy"
@@ -114,8 +115,8 @@ class Canvas:
     def spawn(self, x, y, z, key, turns=0, over=True):
         """The prefab `key` (dot form, as Server/Prefabs/ names it: `Orbis.Trees.Oak.Stage_5.Oak_Stage5_001`, or a
         pool `Folder.*`) painted with its anchor on (x, y, z), turned `turns` steps the engine's way: one marker cell
-        here. A vanilla prefab's anchor sits on its ground layer, so a child spawned on the floor's layer (Y 0) stands
-        on the floor. Its blocks land wherever it reaches, over what this canvas drew there, clipped only by the piece
+        here. Which of the prefab's rows is its ground differs from piece to piece, so a piece that stands on a floor
+        goes through build_hub.stand, which asks `ground_row`. Its blocks land wherever it reaches, over what this canvas drew there, clipped only by the piece
         the hub paints this canvas as (a lot's box, the surroundings' reach)."""
         if not self.inside(x, y, z):
             raise DrawError("%s: the prefab %s at %s lies outside the lot" % (self.name, key, (x, y, z)))
@@ -239,20 +240,15 @@ def _child_cells(prefab_roots, key, turns, depth):
     return out
 
 
-def child_problems(canvas, prefab_roots, index=None):
-    """Each prefab `canvas` spawns that no root ships; with `index` (the installed game's asset-ids.tsv read by
-    `installed_prefabs`), each that only the first root (the game's shared source, so `prefab_roots` lists it first)
-    ships and the installed game lacks, so a key the shared source has and the game does not fails the build too; and
-    each that lands on a block the canvas drew above the ground it stands in (its marker's row), so a vanilla tree or
-    lamp post never eats a sign, a seat or a wall."""
+def child_problems(canvas, prefab_roots):
+    """Each prefab `canvas` spawns that no root ships (gameids asks the installed game itself), and each that lands on a
+    block the canvas drew above the ground it stands in (its marker's row), so a vanilla tree or lamp post never eats a
+    sign, a seat or a wall."""
     out = []
     for cell, (key, turns) in sorted(canvas.children.items()):
         if child_prefab(prefab_roots, key) is None:
             out.append("%s: the prefab %s at %s is shipped by no prefab folder" % (canvas.name, key, cell))
             continue
-        if index is not None and not installed(index, key) and not any(pio.pool_files(r, key)
-                                                                     for r in prefab_roots[1:]):
-            out.append("%s: the prefab %s at %s is not in the installed game" % (canvas.name, key, cell))
         hit = sorted(c for c, b in child_cells(prefab_roots, key, cell, turns).items()
                      if b is not None and c[1] > cell[1] and c in canvas.cells and canvas.cells[c][0] != "Empty"
                      and c not in canvas.children and not natural_ground(canvas.cells[c][0]))
@@ -283,64 +279,81 @@ def child_bounds(prefab_roots, key, turns=0):
 _BOUNDS_CACHE = {}
 
 
-def installed_prefabs(start=None):
-    """The installed game's prefab paths (`Prefabs/...prefab.json`) from the workspace index's asset-ids.tsv
-    (reference/index/release/), found above `start`; None when there is no index."""
-    d = os.path.abspath(start or os.path.dirname(os.path.abspath(__file__)))
-    while True:
-        cand = os.path.join(d, "reference", "index", "release", "asset-ids.tsv")
-        if os.path.isfile(cand):
-            break
-        parent = os.path.dirname(d)
-        if parent == d:
-            return None
-        d = parent
-    out = set()
-    with open(cand, "r", encoding="utf-8") as f:
-        for line in f:
-            parts = line.split("\t")
-            if len(parts) > 1 and parts[1].startswith("Prefabs/") and parts[1].endswith(pio.PREFAB_SUFFIX):
-                out.add(parts[1])
+def covered(cells, row):
+    """How many columns the blocks of `row` cover or close in all round: a paved disc and a closed ring of walls count
+    whole, a ring with a doorway only its blocks."""
+    held = {(x, z) for x, y, z in cells if y == row}
+    if not held:
+        return 0
+    x0, x1 = min(x for x, _ in held) - 1, max(x for x, _ in held) + 1
+    z0, z1 = min(z for _, z in held) - 1, max(z for _, z in held) + 1
+    outside, todo = {(x0, z0)}, [(x0, z0)]
+    while todo:
+        x, z = todo.pop()
+        for c in ((x + 1, z), (x - 1, z), (x, z + 1), (x, z - 1)):
+            if x0 <= c[0] <= x1 and z0 <= c[1] <= z1 and c not in held and c not in outside:
+                outside.add(c)
+                todo.append(c)
+    return (x1 - x0 + 1) * (z1 - z0 + 1) - len(outside)
+
+
+def ground_row(prefab_roots, key):
+    """The row of the prefab `key`, from its anchor, that lies level with the ground it is made to stand in, read from
+    its blocks: the row its anchor's trunk is rooted in; else the highest row up to the anchor's that still covers its
+    footing (two thirds of its widest row there: a stall's own path, a fountain's paving, a house's wall below its
+    doorway); and the row under its lowest for a piece that brings neither soil nor stone there (a cart)."""
+    cells = {c: b[0] for c, b in _child_cells(prefab_roots, key, 0, 1).items()
+             if b is not None and not b[0].startswith("Plant_")}
+    if not cells:
+        return 0
+    if "_Trunk" in cells.get((0, 0, 0), ""):
+        return 0
+    low = min(c[1] for c in cells)
+    if not any(name.startswith(("Soil_", "Rock_")) for c, name in cells.items() if c[1] == low):
+        return low - 1
+    spread = {row: covered(cells, row) for row in range(low, 1)}
+    return max((row for row, n in spread.items() if n * 3 >= max(spread.values()) * 2), default=0)
+
+
+def free_row_over(prefab_roots, key):
+    """The first row over the anchor of the prefab `key` in which its anchor's own column holds nothing of it."""
+    p = child_prefab(prefab_roots, key)
+    held = {c[1] for c in p.blocks if (c[0], c[2]) == (0, 0)}
+    held |= {c[1] for c in _child_cells(prefab_roots, key, 0, 1) if (c[0], c[2]) == (0, 0)}
+    return next(row for row in range(1, max(held | {0}) + 2) if row not in held)
+
+
+def forget_prefabs():
+    """Drop what was read of the prefab files, for a script that has just written one of them."""
+    for cache in (_CHILD_CACHE, _CELLS_CACHE, _BOUNDS_CACHE):
+        cache.clear()
+
+
+def ground_problems(canvas, prefab_roots, floor=0):
+    """Each prefab `canvas` spawns whose own ground does not lie in the row `floor`, so it stands sunk or floating, and
+    each whose marker takes a block out of that row and puts none back, which leaves a pit. A prefab of air alone (what
+    build_hub.stand clears a piece's loose path with) has no ground. For a canvas with one floor: a lot, the streets."""
+    out = []
+    for cell, (key, turns) in sorted(canvas.children.items()):
+        if child_bounds(prefab_roots, key, turns) is None:
+            continue
+        row = cell[1] + ground_row(prefab_roots, key)
+        if row != floor:
+            out.append("%s: the prefab %s at %s has its ground in row %d, not in the floor's row %d: place it with "
+                       "build_hub.stand" % (canvas.name, key, cell, row, floor))
+        elif cell[1] == floor and child_cells(prefab_roots, key, cell, turns).get(cell) is None:
+            out.append("%s: the prefab %s at %s leaves a pit in the floor under its marker" % (canvas.name, key, cell))
     return out
 
 
-def installed(index, key):
-    """Does the installed game ship `key` (one prefab, or a pool with at least one file)?"""
-    if key.endswith(".*"):
-        folder = "Prefabs/" + key[:-2].replace(".", "/") + "/"
-        return any(p.startswith(folder) for p in index)
-    return "Prefabs/" + key.replace(".", "/") + pio.PREFAB_SUFFIX in index
-
-
-FLOOR_Y = 128
-PITCH = 80
-STREET = 16
-SPANS = {"Small": 24, "Large": 64}
+# The hub's map, read from HubLots.java (hublots.py): nothing below is a copy to keep in step.
+HUB = hublots.load()
+FLOOR_Y, PITCH, STREET, SPANS = HUB.FLOOR_Y, HUB.PITCH, HUB.STREET, HUB.spans
 
 
 def lots():
-    """The hub's fixed lots as HubLots builds them (zc-instance instance/hub/HubLots.java is the authority; this copy
-    draws previews): [(id, size, centre x, centre z, facing, floor (x0, z0, x1, z1))], the Concourse first."""
-    out = []
-    half = PITCH // 2
-
-    def whole(lid, cx, cz, face):
-        out.append((lid, "Large", cx, cz, face, (cx - half, cz - half, cx + half - 1, cz + half - 1)))
-
-    whole("Concourse", 0, 0, "North")
-    whole("North", 0, -PITCH, "South")
-    whole("East", PITCH, 0, "West")
-    whole("South", 0, PITCH, "North")
-    whole("West", -PITCH, 0, "East")
-    quarter = PITCH // 4
-    for cell, cx, cz in (("North_East", PITCH, -PITCH), ("South_East", PITCH, PITCH),
-                         ("South_West", -PITCH, PITCH), ("North_West", -PITCH, -PITCH)):
-        for i, (sx, sz) in enumerate(((-1, -1), (1, -1), (1, 1), (-1, 1))):
-            x0 = cx - half if sx < 0 else cx
-            z0 = cz - half if sz < 0 else cz
-            out.append(("%s_%d" % (cell, i + 1), "Small", cx + sx * quarter, cz + sz * quarter,
-                        "South" if sz < 0 else "North", (x0, z0, x0 + half - 1, z0 + half - 1)))
-    return out
+    """The hub's fixed lots, the Concourse first (hublots.Lot)."""
+    return list(HUB.lots)
 
 
 TURNS = {"North": 0, "West": 1, "South": 2, "East": 3}
@@ -391,6 +404,13 @@ def write(canvas, path):
     return pio.write_json(path, canvas.doc())
 
 
+def check_written(canvas, path):
+    """Stops when the prefab at `path` is not what `canvas` draws: a script changed and never run, or a hand edit."""
+    if not os.path.isfile(path) or may_overwrite(path, canvas.stamp) \
+            or pio.load_json(path).get(HASH_KEY) != canvas.doc()[HASH_KEY]:
+        raise DrawError("%s is not what this script draws: run it without --check to write it" % path)
+
+
 # ---------------------------------------------------------------------------------------------------------------
 # The spot check
 
@@ -406,36 +426,72 @@ def district_files(folder):
     return out
 
 
+def spots(district):
+    """[(name, x, y, z, yaw)]: the district file's Anchors, which are the spots' one home; a builder reads its own
+    file here and draws round them."""
+    return [(a["Name"],) + tuple(int(a["At"].get(k, 0)) for k in "XYZ") + (int(a.get("Yaw", 0)),)
+            for a in district.get("Anchors") or []]
+
+
+def placement_problems(servers, districts):
+    """Each character placement in the server folders that stands at the hub on a district or a spot no district file
+    of `districts` has: a renamed spot would leave its character out of the hub without a word."""
+    problems = []
+    for server in servers:
+        for pid, row in district_files(os.path.join(server, "ZiggfreedCommon", "NpcPlacements")).items():
+            custom = ((row.get("Anchor") or {}).get("Custom") or {}) if isinstance(row, dict) else {}
+            if custom.get("Provider") != "ziggfreedcommon:hub":
+                continue
+            params = custom.get("Params") or {}
+            did, name = params.get("District"), params.get("Anchor")
+            if did not in districts:
+                problems.append("the placement %s stands on %s, which is no district file" % (pid, did))
+            elif name not in [s[0] for s in spots(districts[did])]:
+                problems.append("the placement %s stands on the spot %s, which %s has not" % (pid, name, did))
+    return problems
+
+
 def solid(canvas, name):
     """Does the block `name` fill its cell's full height somewhere (ground a character can stand on)?"""
     return any(b[1][1] >= 0.99 for b in canvas.info.get(name).boxes)
 
 
-def spot_problems(districts, canvases, street):
+def spot_problems(districts, canvases, street, roots=()):
     """Problems with each district's Anchors over the canvas its Prefab.Base names (`canvases` keyed by that dot-form
-    key; a district whose base is not among them is skipped), and a Floor other than the hub's `street` block."""
+    key, a pool `Folder.*` as the list of its canvases; a district whose base is not among them is skipped), and a Floor
+    other than the hub's `street` block (one left out takes the hub's own)."""
     problems = []
     for did, district in sorted(districts.items()):
         prefab = district.get("Prefab") or {}
-        cv = canvases.get((prefab.get("Base") or "").strip())
-        if cv is None:
+        found = canvases.get((prefab.get("Base") or "").strip())
+        if found is None:
             continue
-        if prefab.get("Floor") != street:
+        if prefab.get("Floor") not in (None, street):
             problems.append("%s lays its streets in %s, not the hub's street block %s" % (did, prefab.get("Floor"),
                                                                                         street))
-        for anchor in district.get("Anchors") or []:
-            at = anchor.get("At") or {}
-            x, y, z = int(at.get("X", 0)), int(at.get("Y", 0)), int(at.get("Z", 0))
-            name = anchor.get("Name")
-            if not cv.inside(x, y, z):
-                problems.append("%s: spot %s at %s lies outside the lot" % (did, name, (x, y, z)))
-                continue
-            below = cv.get(x, y - 1, z)
-            if not below or below == "Empty" or not solid(cv, below):
-                problems.append("%s: spot %s at %s has no ground under it (%s)" % (did, name, (x, y, z), below))
-            for dy in (0, 1):
-                here = cv.get(x, y + dy, z)
-                if here and here != "Empty" or (x, y + dy, z) in cv.fillers:
-                    problems.append("%s: spot %s at %s is blocked by %s at Y %d" % (did, name, (x, y, z), here,
-                                                                                    y + dy))
+        for cv in found if isinstance(found, list) else [found]:
+            problems.extend(anchor_problems(did, district, cv, roots))
+    return problems
+
+
+def anchor_problems(did, district, cv, roots=()):
+    """Each of the district's Anchors that `cv`, with the prefabs it spawns from `roots` (Server/Prefabs folders)
+    drawn in, leaves outside the lot, off the ground or blocked."""
+    problems = []
+    drawn = cv.expanded(roots) if roots and cv.children else {}
+    for anchor in district.get("Anchors") or []:
+        at = anchor.get("At") or {}
+        x, y, z = int(at.get("X", 0)), int(at.get("Y", 0)), int(at.get("Z", 0))
+        name = anchor.get("Name")
+        if not cv.inside(x, y, z):
+            problems.append("%s: spot %s at %s lies outside the lot" % (did, name, (x, y, z)))
+            continue
+        below = cv.get(x, y - 1, z)
+        if not below or below == "Empty" or not solid(cv, below):
+            problems.append("%s: spot %s at %s has no ground under it (%s)" % (did, name, (x, y, z), below))
+        for dy in (0, 1):
+            here = cv.get(x, y + dy, z) or drawn.get((x, y + dy, z), (None,))[0]
+            if here and here != "Empty" or (x, y + dy, z) in cv.fillers:
+                problems.append("%s: spot %s at %s is blocked by %s at Y %d" % (did, name, (x, y, z), here,
+                                                                                y + dy))
     return problems

@@ -22,7 +22,6 @@ form.districts.base.hint = Il prefab da cui il distretto è costruito, come MyPa
 form.districts.overlays = Prefab di sovrapposizione
 form.districts.overlays.hint = Prefab scritti sopra la base in ordine, separati da virgole: abbellimenti o decorazioni stagionali. Vuoto significa nessuno.
 form.districts.floor = Blocco del pavimento
-form.districts.floor.hint = Il blocco in cui è posato il suolo del lotto. Vuoto lascia il suolo al prefab.
 form.districts.containers = Mantieni forzieri e contenitori
 form.districts.containers.hint = Attivo conserva i forzieri e gli altri contenitori dei prefab. Disattivo li esclude, perché ogni copia li costruisce di nuovo pieni.
 form.districts.heading.marker = Segnalino sulla mappa

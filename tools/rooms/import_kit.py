@@ -2,8 +2,9 @@
 
     python -I tools/rooms/import_kit.py --assets <HytaleAssets> --kit Stone --out <DungeonRooms/Kits> [--report <file>]
 
-Reads the kit's cave-node graph (`<CaveRoot>/<Graph>/**/*.node.json`, kits.json) and writes one room file per prefab
-pool the graph names, `<out>/<Kit>/Zc_Kit_<Kit>_<Piece>.json`, deleting any other `Zc_Kit_<Kit>_*.json` there, so a
+Reads the kit's cave-node graph (`<CaveRoot>/<Zone>/**/*.json`, the nodes whose SeedName starts with the kit's Graph,
+kits.json) and writes one room file per prefab pool the graph names, `<out>/<Kit>/Zc_Kit_<Kit>_<Piece>.json`,
+deleting any other `Zc_Kit_<Kit>_*.json` there, so a
 re-import after a Hytale patch leaves exactly what the graph holds now. The output is deterministic: an unchanged input
 writes byte-identical files.
 
@@ -42,24 +43,31 @@ MERGE_DISTANCE = 1
 
 
 class Graph:
-    """Every node file under the kit's graph folders, named as the engine names them (dot path under CaveRoot)."""
+    """Every cave node of the kit's graph folders in the zones the kit reads, by its id: the file's name, as the engine
+    names a node (a CaveNodeAsset) and as a node's Children name it. A node's own SeedName keeps the graph it belongs
+    to (`Dungeons.Dungeon_Cursed_Crypt.Nodes_Tomb.Main_Branch.001_Long_001`), wherever its file lies."""
 
-    def __init__(self, cave_root, folders):
+    def __init__(self, cave_root, zones, folders):
         self.nodes = {}
         self.problems = []
-        for folder in folders:
-            base = os.path.join(cave_root, *folder.split("/"))
-            for dirpath, dirnames, filenames in os.walk(base):
+        prefixes = [folder.replace("/", ".") + "." for folder in folders]
+        for zone in zones:
+            for dirpath, dirnames, filenames in os.walk(os.path.join(cave_root, zone)):
                 dirnames.sort()
                 for fn in sorted(filenames):
-                    if not fn.endswith(".node.json"):
+                    if not fn.endswith(".json"):
                         continue
-                    path = os.path.join(dirpath, fn)
-                    name = os.path.relpath(path, cave_root)[:-len(".node.json")].replace(os.sep, ".")
+                    name = fn[:-len(".json")]
                     try:
-                        self.nodes[name] = pio.load_lenient_json(path)
+                        doc = pio.load_lenient_json(os.path.join(dirpath, fn))
                     except ValueError as e:
                         self.problems.append("node %s does not parse: %s" % (name, e))
+                        continue
+                    if starts_with_any(doc.get("SeedName") or "", prefixes):
+                        self.nodes[name] = doc
+        if not self.nodes:
+            self.problems.append("no cave node of %s in %s under %s: the game has moved or renamed its graph" % (
+                ", ".join(folders), ", ".join(zones), cave_root))
         self._inline = {}
 
     def node(self, name):
@@ -214,9 +222,9 @@ class KitImport:
         self.kit = kit
         self.config = config
         self.cfg = config["Kits"][kit]
-        self.cave_root = os.path.join(assets, *self.cfg.get("CaveRoot", config["CaveRoot"]).split("/"))
+        self.cave_root = os.path.join(assets, *config["CaveRoot"].split("/"))
         self.prefabs_root = os.path.join(assets, "Server", "Prefabs")
-        self.graph = Graph(self.cave_root, self.cfg["Graph"])
+        self.graph = Graph(self.cave_root, self.cfg.get("Zones", config["Zones"]), self.cfg["Graph"])
         self.pools = {}
         self.problems = list(self.graph.problems)
         self.notes = []
@@ -552,10 +560,10 @@ class KitImport:
         return self.cfg.get("Fill")
 
     def graph_label(self):
-        """The graph folders as the room comment names them; a kit with its own CaveRoot names that root too."""
+        """The graph folders as the room comment names them; a kit with its own Zones names them too."""
         folders = ", ".join(self.cfg["Graph"])
-        if "CaveRoot" in self.cfg:
-            return "%s under %s" % (folders, self.cfg["CaveRoot"])
+        if "Zones" in self.cfg:
+            return "%s in %s" % (folders, " and ".join(self.cfg["Zones"]))
         return folders
 
     def door_list(self, p):
@@ -714,7 +722,7 @@ def load_config(path):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--assets", required=True, help="the HytaleAssets folder (holds Server/Prefabs and Server/World)")
+    ap.add_argument("--assets", required=True, help="the HytaleAssets folder (holds Server/Prefabs and Server/WorldGen)")
     ap.add_argument("--kit", required=True, action="append", help="a kit id from kits.json; repeat for several")
     ap.add_argument("--out", required=True, help="the DungeonRooms/Kits folder the room files go under")
     ap.add_argument("--config", default=os.path.join(HERE, "kits.json"))

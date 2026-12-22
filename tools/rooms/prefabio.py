@@ -306,11 +306,12 @@ def dumps_compact(obj):
 
 
 def write_text(path, text):
-    """Write `text` with LF line endings, only when the bytes differ (so an unchanged file keeps its timestamp)."""
+    """Write `text` with LF line endings, only when the text differs: an unchanged file keeps its timestamp, one a
+    checkout turned to CRLF (core.autocrlf) included, so a rerun never leaves a file git reports for its line endings."""
     data = text.encode("utf-8")
     if os.path.isfile(path):
         with open(path, "rb") as f:
-            if f.read() == data:
+            if f.read().replace(b"\r\n", b"\n") == data:
                 return False
     parent = os.path.dirname(path)
     if parent:

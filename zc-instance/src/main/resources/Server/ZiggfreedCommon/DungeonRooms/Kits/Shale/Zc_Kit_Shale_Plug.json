@@ -1,7 +1,7 @@
 {
   "$Comment": [
     "The Shale mines kit, plug for its Shale doors: vanilla's empty prefab Dungeon.Dungeon_Empty, which the painter fills with Rock_Shale over the whole Box.",
-    "Vanilla's graph Dungeons under Server/World/Default/Zones/Zone3_Tier1/Cave ships no wall cap for this Kind: vanilla digs the kit into rock, so a doorway its graph leaves open runs into rock. The plug is that rock, a slab one block deep over the widest doorway of the Kind (124 doorways measured across every variant), the shape of the Stone kit's own Walls caps. Written by tools/rooms/import_kit.py; re-run the importer instead of editing this file.",
+    "Vanilla's graph Dungeons in Shared and Zone3_Tier1 ships no wall cap for this Kind: vanilla digs the kit into rock, so a doorway its graph leaves open runs into rock. The plug is that rock, a slab one block deep over the widest doorway of the Kind (124 doorways measured across every variant), the shape of the Stone kit's own Walls caps. Written by tools/rooms/import_kit.py; re-run the importer instead of editing this file.",
     "As a Cap it carries, key by key, every tag value of the rooms whose doors it can close."
   ],
   "Box": {
