@@ -5,5 +5,5 @@
   "Max": 0.0,
   "Shared": false,
   "HideFromTooltip": false,
-  "Tags": { "ZigGrantFamily": [ "Combat" ], "ZigIcon": [ "Ingredient_Life_Essence" ] }
+  "Tags": { "ZigStatGroup": [ "Attack" ], "ZigGrantFamily": [ "Combat" ], "ZigIcon": [ "Ingredient_Life_Essence" ] }
 }

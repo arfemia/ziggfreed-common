@@ -5,5 +5,5 @@
   "Max": 0.0,
   "Shared": false,
   "HideFromTooltip": false,
-  "Tags": { "ZigGrantFamily": [ "Combat" ], "ZigIcon": [ "Potion_Purify" ] }
+  "Tags": { "ZigStatGroup": [ "Defense" ], "ZigGrantFamily": [ "Combat" ], "ZigIcon": [ "Potion_Purify" ] }
 }

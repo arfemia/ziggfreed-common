@@ -5,5 +5,5 @@
   "Max": 0.0,
   "Shared": false,
   "HideFromTooltip": false,
-  "Tags": { "ZigGrantFamily": [ "Combat" ], "ZigIcon": [ "Weapon_Arrow_Crude" ] }
+  "Tags": { "ZigStatGroup": [ "Attack" ], "ZigGrantFamily": [ "Combat" ], "ZigIcon": [ "Weapon_Arrow_Crude" ] }
 }
