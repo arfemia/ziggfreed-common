@@ -343,13 +343,10 @@ public final class NpcPlacementValidator {
      */
     private static void checkPropsOnlyNpcFields(@Nonnull NpcPlacementAsset placement, @Nonnull String id,
             @Nonnull List<Finding> out) {
-        if (!placement.hasProps()) {
-            return; // No props and no role is NO_IDENTITY or NO_ROLE, from checkIdentityShape.
+        if (!placement.isPropsOnly()) {
+            return; // With a role these fields are its NPC's own; no props and no role is checkIdentityShape's.
         }
         NpcPlacementAsset.Identity identity = placement.getIdentity();
-        if (identity != null && identity.namesRole()) {
-            return; // With a role these fields are its NPC's own.
-        }
         List<String> idle = new ArrayList<>();
         if (placement.getLifecycle() != null) {
             idle.add("Lifecycle");

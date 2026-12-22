@@ -197,8 +197,7 @@ public final class NpcPlacementAdminPage extends ToastablePage<NpcPlacementAdmin
 
         PlacementGate.GateVerdict verdict = verdictFor(placement, world, store);
         // A placement drawing only props writes no ledger row, so its standing props are its count.
-        boolean propOnly = placement.hasProps() && NpcPlacementService.roleFor(placement) == null;
-        long standing = propOnly
+        long standing = placement.isPropsOnly()
                 ? NpcPlacementService.standingProps(worldName, id)
                 : ledger.rowsInWorld(worldName).stream()
                         .filter(row -> row.placementId().equalsIgnoreCase(id))

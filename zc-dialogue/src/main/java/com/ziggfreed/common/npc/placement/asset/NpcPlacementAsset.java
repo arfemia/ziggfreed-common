@@ -344,6 +344,15 @@ public final class NpcPlacementAsset
     }
 
     /**
+     * True when this placement draws props and names no {@code Identity.Role}, so it stands no NPC: nothing to press F
+     * on, no quest list, no identity. The one answer to that question for the sweep, the admin page, the audit and a
+     * consumer's own checks.
+     */
+    public boolean isPropsOnly() {
+        return hasProps() && (identity == null || !identity.namesRole());
+    }
+
+    /**
      * True when this placement names something to place: an {@code Identity} or props. One naming neither describes
      * no placement by itself (the validator's {@code NO_IDENTITY}); in the owner's file that is a change to a placement
      * some layer below ships, which waits for that placement to load ({@link NpcPlacementOverrides#applyOwnerLayer}).
