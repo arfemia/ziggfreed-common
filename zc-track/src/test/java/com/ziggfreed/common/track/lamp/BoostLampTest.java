@@ -74,4 +74,14 @@ class BoostLampTest {
         assertEquals(spec, kinds.handler(TrackLampRewardKind.KIND).stamp(spec, CLAIMER),
                 "and it is kept as written: nothing to price");
     }
+
+    @Test
+    void aNameWithASpaceIsQuotedInAClaimsLine() {
+        RewardKindRegistry kinds = new RewardKindRegistry();
+        TrackLampRewardKind.registerInto(kinds);
+        String line = kinds.handler(TrackLampRewardKind.KIND).retryCommand(RewardSpec.of(TrackLampRewardKind.KIND,
+                Map.of("Minutes", "15", "Category", "Dark Arts,Combat", "Except", "Mining,Fishing")), CLAIMER, "test");
+        assertTrue(line != null && line.contains(" --category=\"Dark Arts,Combat\"")
+                && line.contains(" --except=Mining,Fishing"), "unquoted, the engine loses a word: " + line);
+    }
 }

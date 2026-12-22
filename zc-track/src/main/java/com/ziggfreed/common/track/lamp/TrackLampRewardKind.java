@@ -8,6 +8,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.ziggfreed.common.asset.EditorPick;
+import com.ziggfreed.common.command.ListArgs;
 import com.ziggfreed.common.instance.reward.InstanceReward;
 import com.ziggfreed.common.loot.reward.RewardChip;
 import com.ziggfreed.common.loot.reward.RewardChips;
@@ -248,7 +249,7 @@ public final class TrackLampRewardKind implements RewardHandler {
 
     private static void append(@Nonnull StringBuilder line, @Nonnull String arg, @Nullable String value) {
         if (value != null && !value.isBlank()) {
-            line.append(" --").append(arg).append('=').append(value.trim());
+            line.append(" --").append(arg).append('=').append(ListArgs.quoted(value.trim()));
         }
     }
 
