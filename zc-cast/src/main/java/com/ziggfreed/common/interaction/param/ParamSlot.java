@@ -23,7 +23,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
  * unfolded. A missing {@code Base} decodes to {@code 0}.
  *
  * <p><b>{@link #codec()} is a LAZY, memoized accessor, never a {@code public static final CODEC}
- * field</b>, so a consumer composing this into an owning Type's codec does so lazily end to end
+ * field</b>, so a class composing this into an owning Type's codec does so lazily end to end
  * and nothing here forces a codec class-init in a unit JVM merely by loading this class. Both
  * keys are wired {@code appendInherited} (not plain {@code append}) so a native {@code Parent} on
  * the OWNING Type actually inherits this nested slot instead of silently dropping it when the
@@ -33,7 +33,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
  * construct a {@code RangeValidator}, the exact class whose {@code <clinit>} touches
  * {@code HytaleLogger} and throws outside a live server (the same trap documented on
  * {@code RunCommandInteraction.java:127-137}). Range / sanity policy for an authored {@code Base}
- * belongs in the consumer's own content validator, not in this shared leaf's codec.
+ * belongs in a content validator, not in this shared leaf's codec.
  */
 final class ParamSlot {
 

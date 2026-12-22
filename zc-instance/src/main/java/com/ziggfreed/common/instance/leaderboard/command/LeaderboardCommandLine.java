@@ -2,7 +2,7 @@ package com.ziggfreed.common.instance.leaderboard.command;
 
 /**
  * What this family is CALLED, and the argument names it binds. A leaf on purpose: it imports nothing,
- * so a consumer can name the command in a help line or a button without dragging a command along. The
+ * so a help line or a test in this package names the command without dragging one along. The
  * engine's parser binds an optional argument by NAME ({@code --encounter=...}), so a positional line
  * silently binds nothing.
  */

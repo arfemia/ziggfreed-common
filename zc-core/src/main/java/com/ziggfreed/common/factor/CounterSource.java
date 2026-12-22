@@ -7,7 +7,7 @@ import com.ziggfreed.common.util.Internal;
 
 /**
  * Where a player's lifetime TALLIES live, for the {@code ziggfreedcommon:counter} reading: the
- * seam the mod that keeps them fills, so a requirement anywhere can ask "how often has this player
+ * seam the library's player stats fill, so a requirement anywhere can ask "how often has this player
  * done this" without the library knowing what a statistics record is.
  *
  * <p>Asked with the factor's own context, whose live subject is the player, and the flat counter

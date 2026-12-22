@@ -14,10 +14,10 @@ import com.ziggfreed.common.util.Internal;
  * pace-band pattern (a {@code double[] speedBands} parallel to a {@code String[]
  * bandEffectIds}, picking the index nearest the live multiplier and swapping that
  * band's EntityEffect): here the ladder OWNS both the band cutoffs and the effect ids,
- * so a consumer asks {@link #nearestBandIndex(double)} for the rung and
+ * so a caller asks {@link #nearestBandIndex(double)} for the rung and
  * {@link #effectIdFor(int)} for the id to apply.
  *
- * <p>Mod-agnostic and config-free: the consumer builds the ladder from its own
+ * <p>Mod-agnostic and config-free: the caller builds the ladder from its own
  * authored bands/ids (no hardcoded ids here). Immutable after construction; safe to
  * hold as a static / shared instance.
  *

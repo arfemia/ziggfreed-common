@@ -54,8 +54,8 @@ final class WaypointSnapshots {
 
     /**
      * @param providerKey the marker-id prefix, which should be the same mod-prefixed key the
-     *                    provider is registered under, so one consumer's markers can never collide
-     *                    with another's
+     *                    provider is registered under, so its markers can never collide
+     *                    with another provider's
      * @param defaultIcon the client texture id a target that names no icon of its own takes
      * @param warn        where a misbehaving source or resolver is reported
      */
@@ -67,7 +67,7 @@ final class WaypointSnapshots {
     }
 
     /**
-     * Add a source. Registering the same instance twice is a no-op, so a consumer may register on
+     * Add a source. Registering the same instance twice is a no-op, so a caller may register on
      * every load without accumulating duplicates.
      */
     public void addSource(@Nonnull WaypointTargetSource source) {
@@ -88,7 +88,7 @@ final class WaypointSnapshots {
 
     /**
      * Rebuild one viewer's snapshot by asking every source, keeping the FIRST target for any
-     * repeated id (registration order is the precedence, so a consumer decides it by registering in
+     * repeated id (registration order is the precedence, so a caller decides it by registering in
      * the order it wants). A viewer nobody is pointing anywhere is forgotten outright rather than
      * left holding an empty list.
      *
@@ -120,7 +120,7 @@ final class WaypointSnapshots {
     }
 
     /**
-     * Replace one viewer's snapshot outright, for a consumer that already knows the answer and does
+     * Replace one viewer's snapshot outright, for a caller that already knows the answer and does
      * not want the sources asked.
      *
      * @return how many targets the viewer now has

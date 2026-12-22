@@ -688,8 +688,7 @@ public final class AlmanacView {
     /**
      * Is any season on right now? True when at least one season {@link #seasons} lists reads live, false
      * when none does. An event the calendar does not answer for is absent, so it is never live. A pure
-     * read, for a consumer's menu that shows a seasonal tab only while a season runs; whether the Almanac
-     * itself is switched on is {@code AlmanacPages.available()}'s question, not this one.
+     * read; whether the Almanac itself is switched on is {@code AlmanacPages.available()}'s question.
      */
     public static boolean anySeasonLive(@Nonnull Map<String, AlmanacEntryAsset> pages,
             @Nonnull AlmanacCalendar calendar) {

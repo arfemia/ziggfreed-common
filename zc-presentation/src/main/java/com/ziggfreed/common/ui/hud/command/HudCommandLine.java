@@ -3,8 +3,8 @@ package com.ziggfreed.common.ui.hud.command;
 /**
  * What this family is CALLED, and the verbs it answers to.
  *
- * <p>A leaf on purpose: it imports nothing, so a consumer that wants to name the command in a help
- * line or a button can do so without dragging a command implementation along.
+ * <p>A leaf on purpose: it imports nothing, so a help line or a test in this package can name
+ * the command without dragging a command implementation along.
  *
  * <p><b>The named-arg form is not a style choice.</b> The engine's parser binds arguments by NAME,
  * so a positional line silently binds nothing.

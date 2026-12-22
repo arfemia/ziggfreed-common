@@ -13,6 +13,7 @@ The family's shared library of mod-agnostic Hytale primitives and engines. It de
 - Nineteen `zc-*` Gradle modules share the package root `com.ziggfreed.common` and merge into the one jar a server loads; a module compiles only against what its `build.gradle` declares.
 - Every inter-module edge is `implementation`. Use `api` only when a public signature re-exports another module's type, and name that type in a comment on the edge.
 - Put a new package in the module whose domain owns it, over a one-way edge. When a lower module needs something from a higher one, it declares a seam the wiring root or a consumer fills; a reverse edge is a cycle.
+- A new top-level type is package-private, or `@Internal` (`com.ziggfreed.common.util.Internal`) when several packages need it, unless another mod is meant to call it: then it is public and gets a line in the workspace's `tools\apigate\keep.txt` with its reason. A javadoc, a note or a `CLAUDE.md` never sends another mod to an internal type.
 - A package enters `zc-core` only when two or more modules need it and it carries no domain vocabulary.
 - Seven packages are split across modules on purpose, so do not consolidate them: `com.ziggfreed.common` and `asset` (the root plus zc-core), `factor` (zc-core plus zc-entity), and `cast`, `stats`, `entity` and `world` (a zc-core class any module reaches without an edge to the owning module).
 - A module shipping `.ui` files needs zc-presentation at runtime even with no compile edge: its pages import `ZigButtons.ui` and `ZigFrames.ui` by path, which Gradle never sees.

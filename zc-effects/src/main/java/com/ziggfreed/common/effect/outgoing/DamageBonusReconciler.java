@@ -145,7 +145,7 @@ public final class DamageBonusReconciler {
     // ==================== Live passes (world thread) ====================
 
     /**
-     * Bring {@code ref}'s outgoing bonus effects into line with its sources now: for a consumer that has
+     * Bring {@code ref}'s outgoing bonus effects into line with its sources now: for library code that has
      * just written a bonus stat (an endless wave's step on a creature it raised) and wants it counted before
      * the next pass. Nothing for a dead or effect-less entity. World thread only; idempotent; never throws.
      */

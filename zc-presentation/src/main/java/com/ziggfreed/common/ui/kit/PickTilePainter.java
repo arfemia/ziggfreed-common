@@ -9,6 +9,7 @@ import com.hypixel.hytale.protocol.packets.interface_.CustomUIEventBindingType;
 import com.hypixel.hytale.server.core.ui.builder.EventData;
 import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
 import com.hypixel.hytale.server.core.ui.builder.UIEventBuilder;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Paints {@link PickTile}s ({@code @ZigPickTile}): the whole tile one button, its picture, its line and one short state
@@ -17,6 +18,7 @@ import com.hypixel.hytale.server.core.ui.builder.UIEventBuilder;
  *
  * <p>Selectors: a tile's button is {@code host[i] #Tile}.
  */
+@Internal
 public final class PickTilePainter {
 
     /** One tile of a wrapping grid. */

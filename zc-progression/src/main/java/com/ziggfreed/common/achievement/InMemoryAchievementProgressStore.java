@@ -18,13 +18,12 @@ import com.ziggfreed.common.util.Internal;
  * A complete {@link AchievementProgressStore} that keeps everything in memory, keyed by
  * {@link Subject#id()}.
  *
- * <p>Two real uses: unit tests, and any consumer whose achievement state is genuinely meant to die
- * with the session. A consumer that needs it to survive a disconnect writes its own store against
- * the same interface instead - and inherits the composite-key and legacy-fallback rules from the
+ * <p>It is what the library runs on until a lasting store is registered, and what tests use. A mod
+ * that needs its own store implements the interface and inherits the composite-key and legacy-fallback rules from the
  * interface's defaults, so only the flat get and put are its own business.
  *
  * <p>Backed by {@link ConcurrentHashMap} so a dispatch and a read from another thread cannot corrupt
- * each other, though the engine's own operations still expect to be serialized by the consumer.
+ * each other, though the engine's own operations still expect to be serialized by the caller.
  */
 @Internal
 public final class InMemoryAchievementProgressStore implements AchievementProgressStore {

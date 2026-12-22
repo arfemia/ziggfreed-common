@@ -119,7 +119,7 @@ public final class MovementReconciler {
     // ==================== Live passes (world thread) ====================
 
     /**
-     * Bring {@code ref}'s movement effects into line with its stats now: for a consumer that has just written one of
+     * Bring {@code ref}'s movement effects into line with its stats now: for library code that has just written one of
      * the stats and wants it to count before the next tick. Nothing for a dead or effect-less entity. World thread
      * only; idempotent; never throws.
      */

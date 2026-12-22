@@ -13,7 +13,7 @@ import com.ziggfreed.common.util.Internal;
  * 3 Mastery Points and 250 Essence of Life."), from {@code ziggfreedcommon.need.lang}.
  *
  * <p>The library's one wording for "you cannot pay for this": a shop's purchase and reroll, a talent, a stance, a
- * saved build's swap, a fusion, a dungeon's entry and a consumer's own price all end here, so a new priced thing says
+ * saved build's swap, a fusion, and a dungeon's entry all end here, so a new priced thing says
  * what is missing by building its parts and calling {@link #all} or {@link #either}. A price in {@code Cost} form
  * reaches it through the commerce refusal words, which build each part the way the price itself reads; a part
  * outside commerce (a stat a cast spends, an item a dungeon asks for) is {@link Msg#amount}. A part is a localized

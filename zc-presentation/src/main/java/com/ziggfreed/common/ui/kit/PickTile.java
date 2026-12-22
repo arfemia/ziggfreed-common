@@ -6,6 +6,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.hypixel.hytale.server.core.Message;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * One thing to pick whose whole line is its name (a stat with its number), beside a page that reads the picked one
@@ -19,6 +20,7 @@ import com.hypixel.hytale.server.core.Message;
  * @param dimmed    whether it does not apply now, drawn a step back
  * @param selected  whether it is the one being read
  */
+@Internal
 public record PickTile(@Nonnull String id, @Nonnull Message name, @Nonnull Picture picture, @Nullable Message state,
         @Nonnull Tone stateTone, boolean dimmed, boolean selected) {
 

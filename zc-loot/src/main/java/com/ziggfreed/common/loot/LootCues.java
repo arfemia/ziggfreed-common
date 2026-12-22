@@ -22,16 +22,14 @@ import com.ziggfreed.common.util.SafeLog;
  *
  * <p>Exactly ONE presenter, deliberately, the same rule the stamp registry follows: two presenters
  * would celebrate the same cue twice at the same player, so the last registration WINS outright
- * rather than the two coexisting. A mod with a richer presentation replaces the plain one instead
- * of running beside it.
+ * rather than the two coexisting.
  *
  * <p>This library installs one at its own setup, and it is the obvious one: the cue id IS the
  * {@code FeedbackMoment} id, so a table writes {@code "Cue": "Rare_Find"}, a
  * {@code Server/ZiggfreedCommon/FeedbackMoments/Rare_Find.json} says what that means, and no
  * consumer writes any Java at all. This module ships that one moment as a neutral default (a toast and a
  * chime), so a rare roll presents on a server running the library alone; a consumer's same-named file
- * replaces it. Replace the presenter during your own setup only to present a cue some
- * other way. Nothing here refuses loudly: an unregistered presenter, or a cue nobody authored a
+ * replaces it. Nothing here refuses loudly: an unregistered presenter, or a cue nobody authored a
  * moment for, simply goes unpresented - the grants beside the cue are untouched either way,
  * because presentation must never be the reason a payout did not happen.
  */

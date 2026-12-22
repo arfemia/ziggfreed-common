@@ -53,7 +53,7 @@ import com.ziggfreed.common.util.SafeLog;
  * to fail CLOSED on that rather than reach for a deprecated fallback.
  *
  * <p><b>Wiring.</b> {@code EntityBootstrap} registers both handlers itself at library setup, so a
- * consumer needs no setup: call {@link #uuidOf} and go.
+ * caller needs no setup of its own.
  */
 @Internal
 public final class PlayerIdentityCache {

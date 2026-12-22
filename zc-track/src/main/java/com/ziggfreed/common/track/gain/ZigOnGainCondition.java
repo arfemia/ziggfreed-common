@@ -103,7 +103,7 @@ public final class ZigOnGainCondition extends Condition implements ActCondition 
         }
     }
 
-    /** A gain condition naming these tracks and categories (a test, a consumer's own default). */
+    /** A gain condition naming these tracks and categories (a test). */
     @Nonnull
     public static ZigOnGainCondition of(@Nullable String[] tracks, @Nullable String[] categories,
             @Nullable ActShare shared) {

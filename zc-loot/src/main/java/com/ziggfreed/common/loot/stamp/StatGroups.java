@@ -11,6 +11,7 @@ import javax.annotation.Nullable;
 import com.hypixel.hytale.server.core.Message;
 import com.ziggfreed.common.i18n.LangCatalog;
 import com.ziggfreed.common.i18n.Msg;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Which group a page lists a stat under ("Attack", "Defense"), asked here once as {@link StatPictures} is asked for its
@@ -28,6 +29,7 @@ import com.ziggfreed.common.i18n.Msg;
  * word, or one nobody titled, is in {@link #OTHER}, never hidden. It is not the family a grant is priced by
  * ({@code ZigGrantFamily}).
  */
+@Internal
 public final class StatGroups {
 
     /** The stat tag naming its group. */

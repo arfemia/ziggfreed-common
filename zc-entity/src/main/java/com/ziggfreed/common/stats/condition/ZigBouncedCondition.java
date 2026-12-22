@@ -58,7 +58,7 @@ public final class ZigBouncedCondition extends Condition implements HitAwareCond
     }
 
     /**
-     * Make the engine's entity conditions know this kind when nothing has registered it yet: a consumer's file read
+     * Make the engine's entity conditions know this kind when nothing has registered it yet: a file read
      * before setup (a unit-test JVM, which never runs setup) still decodes. Idempotent.
      */
     public static void ensureKnown() {

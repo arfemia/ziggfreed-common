@@ -8,7 +8,6 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.hypixel.hytale.server.core.Message;
-import com.ziggfreed.common.loot.stamp.StatGroups;
 import com.ziggfreed.common.ui.kit.Picture;
 
 /**
@@ -16,7 +15,8 @@ import com.ziggfreed.common.ui.kit.Picture;
  * Made with {@link #of} and the methods that answer a copy with one thing more: its components may grow.
  *
  * @param id      what the page picks it by; a stat's is its id, another source's starts with a word of its own
- * @param group   the group it is under, a word {@link StatGroups#title} titles, kept in lower case
+ * @param group   the group it is under, a word titled by the lang key
+ *                {@code ziggfreedcommon.statgroup.<word>}, kept in lower case
  * @param line    its name and its number in one text ("Critical Chance: 12%")
  * @param picture its picture; the page draws a stand-in for none
  * @param state   where it stands

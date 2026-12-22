@@ -10,7 +10,7 @@ import com.ziggfreed.common.ui.menu.ZigMenu;
  * {@code group} (list the group {@code target}), {@code giver} (the painted row numbered {@code target}) or
  * {@code close}; or a rail click, which carries {@code menu}.
  */
-public class StatsEventData {
+class StatsEventData {
 
     public String action;
     public String target;
