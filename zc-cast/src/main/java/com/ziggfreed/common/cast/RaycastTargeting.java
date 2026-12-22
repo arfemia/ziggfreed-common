@@ -37,7 +37,9 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
  * block or a fence are clear. A closed door, a window and a thin pane stop it, and so do a fence and a
  * ladder: each is one panel the full width of its cell, with no gap between its bars. A shape the ray
  * starts inside never stops it. {@link #clearDistance} is that test on its own, and {@link #reaches}
- * asks it from one point to one entity, for a jump from foe to foe.
+ * asks it from one point to one entity, for a jump from foe to foe. What travels along the ground instead of
+ * along an aim (a row of spikes, a wave) takes {@link #groundRow} and {@link #groundReaches}, which step over
+ * a block and end at a wall by the same shapes.
  *
  * <p>Stateless static utility; world-thread (reads {@code BoundingBox} +
  * {@code TransformComponent} off the store via the {@link Selector}, and blocks off the world's loaded
@@ -184,6 +186,48 @@ public final class RaycastTargeting {
         double bodyAt = CollisionMath.intersectRayAABB(from, direction, at.x, at.y, at.z, body, minMax)
                 ? minMax.x : distance;
         return clearDistance(store, from, direction, bodyAt) >= bodyAt - TOUCHING;
+    }
+
+    /**
+     * The points of a row that travels along the ground from under {@code feet} (spikes rising in turn, a wave):
+     * up to {@code count} of them, {@code spacing} blocks apart along {@code heading} (laid flat; it need not be a
+     * unit vector), each on the ground, ending at the first wall. It climbs and descends about a block at a time,
+     * so a slope, a stair and a half block carry it, and it runs level over a deeper drop. A wall is any solid
+     * shape too tall to step over, or too thin to stand on, such as a fence; a thin one that stands clear of its
+     * cell's sides, such as a post or a torch, is run past. When a wall cuts it short, a last point may stand at
+     * the wall's foot. A {@code count} of 0 is the one point under {@code feet}, and a heading
+     * with no flat part runs toward positive Z. World-thread only.
+     */
+    @Nonnull
+    public static List<Vector3d> groundRow(@Nonnull Store<EntityStore> store,
+                                           @Nonnull Vector3d feet,
+                                           @Nonnull Vector3d heading,
+                                           double spacing,
+                                           int count) {
+        Vector3d flat = new Vector3d(heading.x, 0.0, heading.z);
+        if (flat.lengthSquared() < TOUCHING) flat.set(0.0, 0.0, 1.0);
+        return GroundWalk.in(store.getExternalData().getWorld()).row(feet, flat.normalize(), spacing, count);
+    }
+
+    /**
+     * True when something travelling along the ground from {@code from}, a point on it, gets to where
+     * {@code target} stands before a wall stops it, by the rule {@link #groundRow} runs by. It asks about the
+     * ground between the two alone, whatever height the target is at. False for a target no longer in the world.
+     */
+    public static boolean groundReaches(@Nonnull Store<EntityStore> store,
+                                        @Nonnull Vector3d from,
+                                        @Nonnull Ref<EntityStore> target) {
+        if (!target.isValid()) return false;
+        TransformComponent t = store.getComponent(target, TransformComponent.getComponentType());
+        if (t == null) return false;
+        BoundingBox bb = store.getComponent(target, BoundingBox.getComponentType());
+        double half = bb == null ? 0.0 : Math.min(bb.getBoundingBox().width(), bb.getBoundingBox().depth()) / 2.0;
+        Vector3d at = t.getPosition();
+        Vector3d heading = new Vector3d(at.x - from.x, 0.0, at.z - from.z);
+        double distance = heading.length();
+        if (!(distance - half > TOUCHING)) return true;
+        return GroundWalk.in(store.getExternalData().getWorld())
+                .reaches(from, heading.div(distance), distance - half);
     }
 
     /**
