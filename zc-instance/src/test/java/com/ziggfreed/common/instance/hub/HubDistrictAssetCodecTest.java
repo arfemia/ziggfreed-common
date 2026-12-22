@@ -148,6 +148,22 @@ class HubDistrictAssetCodecTest {
     }
 
     @Test
+    void onlyASpotOfADressingTheCopyDoesNotWearIsMissingOnPurpose() throws IOException {
+        HubDistrictAsset snow = decode("MyPack_Snow", "{ \"Enabled\": false, \"Dresses\": { \"District\": "
+                + "\"MyPack_Hall\" }, \"Anchors\": [ { \"Name\": \"Tree\" } ] }", null);
+        HubDistrictAsset hall = decode("MyPack_Hall", "{ \"Anchors\": [ { \"Name\": \"Tree\" } ] }", null);
+        List<HubDressings.Dressing> worn = List.of(
+                new HubDressings.Dressing("mypack_snow", "MyPack_Hall", false, null));
+
+        assertNotNull(HubAnchors.unworn(snow, "tree", List.of()),
+                "switched off or out of season, the dressing takes what stands on it along");
+        assertNull(HubAnchors.unworn(snow, "Tre", List.of()), "a misspelt spot is still a mistake");
+        assertNull(HubAnchors.unworn(null, "Tree", List.of()), "so is a district no file declares");
+        assertNull(HubAnchors.unworn(hall, "Tree", List.of()), "and a district that is no dressing");
+        assertNull(HubAnchors.unworn(snow, "Tree", worn), "and a spot missing from a copy that wears its dressing");
+    }
+
+    @Test
     void aSpotTurnsWithItsLot() {
         HubDistrictAsset.Anchor front = HubDistrictAsset.Anchor.of("Front", null, 0.0);
         Lot north = HubLots.find("North");

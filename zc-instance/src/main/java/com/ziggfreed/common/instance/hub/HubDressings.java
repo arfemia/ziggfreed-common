@@ -82,6 +82,11 @@ final class HubDressings {
         return null;
     }
 
+    /** Is the dressing {@code dressingId} one of {@code worn}, without regard to case? */
+    static boolean wears(@Nonnull List<Dressing> worn, @Nonnull String dressingId) {
+        return ids(worn).contains(key(dressingId));
+    }
+
     /** The environment {@code worn} opens a copy in, the first by id that names one; null for the template's own. */
     @Nullable
     static String environment(@Nonnull List<Dressing> worn) {

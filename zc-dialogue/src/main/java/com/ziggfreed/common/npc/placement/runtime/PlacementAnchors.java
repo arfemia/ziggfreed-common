@@ -117,6 +117,26 @@ public final class PlacementAnchors {
     }
 
     /**
+     * Why {@code placement}, whose anchor resolved nothing, is absent from {@code world} on purpose, in its
+     * {@code Custom} provider's own words ({@link AnchorResolverRegistry.AnchorResolver#whyAbsent}); null when nobody
+     * explains it, which is a race to retry or a mistake to warn of. Null too when another anchor group is authored
+     * beside {@code Custom}: that one is still waiting for its own position.
+     */
+    @Nullable
+    static String explainedAbsence(@Nonnull World world, @Nonnull Store<EntityStore> store,
+            @Nonnull NpcPlacementAsset placement) {
+        NpcPlacementAsset.Anchor anchor = placement.getAnchor();
+        if (anchor == null || anchor.getCustom() == null || anchor.getWorldSpawn() != null
+                || anchor.getCoords() != null || anchor.getStructure() != null || anchor.getZone() != null) {
+            return null;
+        }
+        NpcPlacementAsset.Anchor.Custom custom = anchor.getCustom();
+        String placementId = placement.getId() == null ? "" : placement.getId();
+        return AnchorResolverRegistry.whyAbsent(custom.getProvider(),
+                new AnchorResolverRegistry.AnchorRequest(placementId, world, store, custom.getParams()));
+    }
+
+    /**
      * {@code position} under a {@code Seasons} entry's tag: the same spot, its instance id prefixed
      * {@code @<tag>~}, so its anchor key ({@code worldspawn:@christmas~0}) is the entry's own and never the
      * file's ({@link NpcPlacementAsset#anchorTagOf}). PURE.
