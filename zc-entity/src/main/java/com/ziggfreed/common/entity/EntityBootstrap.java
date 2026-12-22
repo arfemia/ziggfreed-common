@@ -39,6 +39,7 @@ import com.ziggfreed.common.stats.damage.TypedDamageBonuses;
 import com.ziggfreed.common.stats.gearset.GearSetLifecycleSystems;
 import com.ziggfreed.common.stats.gearset.GearSetLooksComponent;
 import com.ziggfreed.common.stats.gearset.GearSets;
+import com.ziggfreed.common.stats.sources.ItemGivers;
 import com.ziggfreed.common.usegate.UseGateBreakSystem;
 import com.ziggfreed.common.usegate.UseGateDamageSystem;
 import com.ziggfreed.common.usegate.UseGateKeeps;
@@ -60,6 +61,9 @@ import com.ziggfreed.common.util.SafeLog;
  * none of these can wait to find out whether a consumer brings its own store.
  */
 public final class EntityBootstrap {
+
+    /** What the one bridge writes an item's added stats under, and who this module registers as. */
+    private static final String BRIDGE_NAMESPACE = "ziggfreedcommon";
 
     /** The one bridge, installed here so a stamped stat is real on any server running the library. */
     private static volatile EquipStatBridge equipStatBridge;
@@ -84,7 +88,7 @@ public final class EntityBootstrap {
      */
     public static void installEquipStatBridge(@Nonnull PluginBase plugin) {
         try {
-            EquipStatBridge bridge = EquipStatBridge.install("ziggfreedcommon");
+            EquipStatBridge bridge = EquipStatBridge.install(BRIDGE_NAMESPACE);
             equipStatBridge = bridge;
             // The ECS system registry is class-keyed, so the three abstract trigger bases are
             // registered as concrete subclasses here, once, by the library that owns the bridge.
@@ -100,6 +104,14 @@ public final class EntityBootstrap {
         } catch (Throwable t) {
             SafeLog.warn("[stats] could not install EquipStatBridge", t);
         }
+    }
+
+    /**
+     * Who this module's stat givers are to a player (what is worn and held, what was added to an item, gear sets,
+     * effects), for every page that lists what raises a stat: {@link ItemGivers}.
+     */
+    public static void registerStatGivers() {
+        ItemGivers.register(BRIDGE_NAMESPACE, BRIDGE_NAMESPACE);
     }
 
     /** The installed bridge, or null when installation failed. Never install another. */

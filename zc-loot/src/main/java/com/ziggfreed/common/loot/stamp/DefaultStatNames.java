@@ -7,7 +7,6 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.hypixel.hytale.server.core.Message;
-import com.ziggfreed.common.i18n.LangCatalog;
 import com.ziggfreed.common.i18n.Msg;
 
 /**
@@ -15,7 +14,8 @@ import com.ziggfreed.common.i18n.Msg;
  * case, not the fallback of last resort.
  *
  * <p><b>A mod that adds a stat should not have to register a name for it.</b> The client names a
- * stat under {@code client.itemTooltip.stats.<StatId>}, and that is where this looks first: a mod's
+ * stat under {@code client.itemTooltip.stats.<StatId>}, and that is where this looks first
+ * ({@link StatWords#row}, the one reading of that row): a mod's
  * own stat is named the moment that mod ships the same key (a {@code client.lang} among its server
  * languages) it needs anyway for the ordinary item tooltip. The look probes the server's catalogue,
  * which holds no label only the client ships, so a base-game stat (Health, Mana, Stamina) is not
@@ -44,9 +44,6 @@ public final class DefaultStatNames {
      * budget as everything else, without the cap engine ever learning what a durability is.
      */
     public static final String DURABILITY = "Durability";
-
-    /** The client's own stat-label convention - the first place a name is looked for. */
-    private static final String CLIENT_PREFIX = "client.itemTooltip.stats.";
 
     /** The lang namespace of this library's own backup labels: the shipped file's basename. */
     private static final String PREFIX = "ziggfreedcommon.stamp";
@@ -86,16 +83,17 @@ public final class DefaultStatNames {
     @Nonnull
     public static Message name(@Nonnull String statId, double points) {
         String id = statId.trim();
-        Map<String, Object> value = Map.of("value", Msg.raw(formatPoints(points)));
+        Message shown = Msg.raw(formatPoints(points));
+        Map<String, Object> value = Map.of("value", shown);
         StatDisplayAsset authored = authored(id);
 
         String authoredKey = authored != null ? authored.getKey() : null;
         if (authoredKey != null && !authoredKey.isBlank()) {
             return tint(Msg.keyNamed(authoredKey, value), id, authored);
         }
-        String clientKey = CLIENT_PREFIX + id;
-        if (LangCatalog.has(clientKey)) {
-            return tint(Msg.keyNamed(clientKey, value), id, authored);
+        Message row = StatWords.row(id, shown);
+        if (row != null) {
+            return tint(row, id, authored);
         }
         String backup = BACKUP_KEYS.get(id.toLowerCase(Locale.ROOT));
         if (backup != null) {

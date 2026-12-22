@@ -15,6 +15,7 @@ import javax.annotation.Nullable;
 
 import com.hypixel.hytale.component.ComponentAccessor;
 import com.hypixel.hytale.component.Ref;
+import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.modules.entity.condition.Condition;
 import com.hypixel.hytale.server.core.modules.entity.damage.Damage;
 import com.hypixel.hytale.server.core.modules.entity.damage.DamageCause;
@@ -25,10 +26,16 @@ import com.hypixel.hytale.server.core.modules.entitystats.modifier.StaticModifie
 import com.hypixel.hytale.server.core.modules.time.TimeResource;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.damage.onhit.Crits;
+import com.ziggfreed.common.factor.FactorNames;
+import com.ziggfreed.common.factor.HytaleFactors;
+import com.ziggfreed.common.i18n.Msg;
 import com.ziggfreed.common.stats.StatAliases;
 import com.ziggfreed.common.stats.StatHolds;
 import com.ziggfreed.common.stats.StatIndexCache;
 import com.ziggfreed.common.stats.damage.TypedDamageBonuses;
+import com.ziggfreed.common.stats.sources.Giver;
+import com.ziggfreed.common.stats.sources.GiverKind;
+import com.ziggfreed.common.stats.sources.StatGivers;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -149,6 +156,14 @@ public final class ConditionalStats {
     private static final AtomicBoolean PASS_FAILURE_WARNED = new AtomicBoolean();
 
     private ConditionalStats() {
+    }
+
+    /** What pays under {@value #MODIFIER_PREFIX}{@code <stat>}: the conditional stat, by the name a requirement reads. */
+    @Nonnull
+    static Giver giverOf(@Nonnull StatGivers.Ask ask) {
+        Def def = defs.byStat().get(ask.rest().toLowerCase(Locale.ROOT));
+        Message name = def == null ? null : FactorNames.name(HytaleFactors.STAT, def.statId());
+        return Giver.of(GiverKind.TURNED, name != null ? name : Msg.key("ziggfreedcommon.giver.turned"));
     }
 
     // ==================== The folded files ====================
