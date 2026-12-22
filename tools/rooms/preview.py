@@ -35,6 +35,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
 import blockinfo  # noqa: E402
+import hublots
 import hubkit  # noqa: E402
 import iso  # noqa: E402
 import prefabio as pio  # noqa: E402
@@ -572,8 +573,9 @@ def hub_layout(districts):
     return out
 
 
-def district_cells(lib_roots, district, child_roots=None):
-    """The district's prefab cells {(x, y, z): (name, rotation)} from its Prefab.Base and Overlays, its floor block.
+def district_cells(lib_roots, district, child_roots=None, lot=None):
+    """The district's prefab cells {(x, y, z): (name, rotation)} from its Prefab.Base and Overlays, its floor block. A
+    pool draws the file the hub picks for the lot id `lot` (hublots.pool_pick), its first when no lot is given.
     With `child_roots` (Server/Prefabs folders, the game's own first), each prefab a marker spawns is drawn in its
     place as the hub's painter writes it, cut at the lot's edge."""
     cells = {}
@@ -585,7 +587,7 @@ def district_cells(lib_roots, district, child_roots=None):
         for root in lib_roots:
             files = pio.pool_files(root, key)
             if files:
-                p = pio.load_prefab(files[0])
+                p = pio.load_prefab(files[hublots.pool_pick(lot, len(files)) if lot else 0])
                 for c, b in p.blocks.items():
                     if b.get("filler"):
                         continue
@@ -611,7 +613,36 @@ def district_cells(lib_roots, district, child_roots=None):
                     cells.pop(cc, None)
                 else:
                     cells[cc] = b
-    return cells, prefab.get("Floor")
+    return cells, prefab.get("Floor") or hub_template().get("Floor")
+
+
+def hub_template():
+    """The hub template's WorldGen: its Floor, Streets and Surroundings."""
+    return pio.load_json(hublots.TEMPLATE)["WorldGen"]
+
+
+def street_cells(lib_roots, child_roots, keys=None):
+    """What the hub paints on its streets, in world blocks round its centre: the template's Streets prefabs (or
+    `keys`), spawned prefabs drawn in, nothing on a lot (HubPlan.streetGround)."""
+    boxes = [hubkit.HUB.box(lot) for lot in hubkit.HUB.lots]
+    lots = {(x, z) for x0, z0, x1, z1 in boxes for x in range(x0, x1 + 1) for z in range(z0, z1 + 1)}
+    out = {}
+    for key in hub_template().get("Streets") or [] if keys is None else keys:
+        for root in lib_roots:
+            files = pio.pool_files(root, key)
+            for path in files:
+                stem = key[:-1] + os.path.basename(path)[:-len(pio.PREFAB_SUFFIX)] if key.endswith(".*") else key
+                for c, b in hubkit.child_cells(list(child_roots) + [root], stem, (0, 0, 0), 0).items():
+                    inside = hubkit.HUB.lo <= c[0] <= hubkit.HUB.hi and hubkit.HUB.lo <= c[2] <= hubkit.HUB.hi
+                    if not inside or (c[0], c[2]) in lots:
+                        continue
+                    if b is None:
+                        out.pop(c, None)
+                    else:
+                        out[c] = b
+            if files:
+                break
+    return out
 
 
 def lot_scene(scene, lot, district, cells, floor):
@@ -622,6 +653,11 @@ def lot_scene(scene, lot, district, cells, floor):
             for z in range(fz0, fz1 + 1):
                 scene.add((x, 0, z), floor)
     scene.add_cells(cells, (cx, 0, cz), hubkit.TURNS[face])
+
+
+def server_prefabs(server_roots):
+    """The Prefabs folder of each Server folder."""
+    return [os.path.join(root, "Prefabs") for root in server_roots]
 
 
 def write_hub(out_dir, districts_dirs, prefab_roots, server_roots, png=False, views=("SE", "NW")):
@@ -671,13 +707,16 @@ def write_hub(out_dir, districts_dirs, prefab_roots, server_roots, png=False, vi
     whole = iso.Scene(info)
     outlines = []
     for lot, did, placeholder in placed:
-        cells, floor = district_cells(prefab_roots, districts[did])
+        cells, floor = district_cells(prefab_roots, districts[did], lot=lot.id)
         lot_scene(whole_top, lot, districts[did], cells, floor)
         lot_scene(whole, lot, districts[did], cells, floor)
         lid, size, cx, cz, face = lot[:5]
         half = hubkit.SPANS[size] // 2
         outlines.append((cx - half, cz - half, cx - half + hubkit.SPANS[size] - 1, cz - half + hubkit.SPANS[size] - 1,
                          "#7a1f1f" if not placeholder else "#444", True, "%s, faces %s" % (lid, face[0])))
+    streets = street_cells(prefab_roots, server_prefabs(server_roots))
+    whole_top.cells.update(streets)
+    whole.cells.update(streets)
     emit("Hub.top", whole_top.svg(scale=3.0, title="The temple hub from above",
                                   subtitle="Every lot with what stands on it today; dashed: each lot's own ground",
                                   outlines=outlines))

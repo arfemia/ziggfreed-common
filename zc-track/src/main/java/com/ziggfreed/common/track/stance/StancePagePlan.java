@@ -429,7 +429,7 @@ final class StancePagePlan {
             List<DetailLine> lines = new ArrayList<>();
             stance.kinds().forEach((kind, declared) -> {
                 for (Message line : TreeGrants.lines(declared.whileHeld())) {
-                    lines.add(DetailLine.bullet(StanceText.kindName(stance, kind), line).wrapped());
+                    lines.add(DetailLine.bullet(StanceText.kindName(stance, kind), line));
                 }
             });
             return lines.isEmpty() ? null : new DetailBlock("kinds", say(StanceText.line("block.kinds")), null, lines);
@@ -705,7 +705,7 @@ final class StancePagePlan {
     private static List<DetailLine> lines(@Nonnull List<Message> messages) {
         List<DetailLine> out = new ArrayList<>(messages.size());
         for (Message line : messages) {
-            out.add(DetailLine.of(Picture.NONE, line).wrapped());
+            out.add(DetailLine.of(Picture.NONE, line));
         }
         return out;
     }
@@ -723,13 +723,12 @@ final class StancePagePlan {
     /** A need ticked met or locked. */
     @Nonnull
     private static DetailLine ticked(@Nonnull Message text, boolean met) {
-        return new DetailLine(Picture.NONE, text, null, null, met ? Tick.DONE : Tick.LOCKED, null, false).wrapped();
+        return new DetailLine(Picture.NONE, text, null, null, met ? Tick.DONE : Tick.LOCKED, null, false);
     }
 
     /** A how-to-start step: its words, its tick, and the line under it (null for none). */
     @Nonnull
     private static DetailLine step(@Nonnull Message text, @Nonnull Tick tick, @Nullable Message sub) {
-        return new DetailLine(Picture.NONE, text, null, null, tick, null, false).withSub(sub)
-                .wrapped();
+        return new DetailLine(Picture.NONE, text, null, null, tick, null, false).withSub(sub);
     }
 }

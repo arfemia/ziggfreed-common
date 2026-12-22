@@ -1,9 +1,11 @@
 package com.ziggfreed.common.stats.condition;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BinaryOperator;
 import java.util.function.Function;
@@ -11,11 +13,16 @@ import java.util.function.Function;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import org.bson.BsonDocument;
 import org.bson.BsonValue;
 
 import com.hypixel.hytale.codec.ExtraInfo;
 import com.hypixel.hytale.server.core.Message;
+import com.hypixel.hytale.server.core.asset.type.entityeffect.config.EntityEffect;
 import com.hypixel.hytale.server.core.modules.entity.condition.Condition;
+import com.hypixel.hytale.server.core.modules.entity.condition.HasEffectCondition;
+import com.hypixel.hytale.server.core.modules.entity.condition.InFluidCondition;
+import com.ziggfreed.common.i18n.ContentKeys;
 import com.ziggfreed.common.i18n.LangCatalog;
 import com.ziggfreed.common.i18n.ListText;
 import com.ziggfreed.common.i18n.Msg;
@@ -38,6 +45,15 @@ public final class ActWords {
     public interface Described {
         @Nonnull
         Message words();
+
+        /**
+         * What someone it holds on is, after "if they are" or "each" ("Undead"), its {@code Inverse} included; null
+         * when it has only words that call them a target.
+         */
+        @Nullable
+        default Message beingWords() {
+            return null;
+        }
     }
 
     /**
@@ -45,7 +61,8 @@ public final class ActWords {
      * you hold a hatchet", "with 3 or more foes within 6 blocks"), its {@code Inverse} included.
      */
     public interface Holding {
-        @Nonnull
+        /** The words, or null when this one asks for something it has none for. */
+        @Nullable
         Message holdingWords();
     }
 
@@ -76,14 +93,25 @@ public final class ActWords {
     }
 
     /**
-     * One condition asked of a grant's holder, in words, first found: a mod's own words for its kind
-     * ({@link #contributeHolding}), the condition's own ({@link Holding}), else the line keyed by its registered id,
-     * {@code ziggfreedcommon.act.while.<id>} lower-cased ({@code while.zigmoving}: "while you move"), its
-     * {@code Inverse} reading {@code while.<id>.not}; with none, the plain line that says only that it counts under a
-     * condition, so a grant bound to a state never reads as one that always counts.
+     * One condition asked of a grant's holder, in words ({@link #holdingNamed}); with none, the plain line that says
+     * only that it counts under a condition, so a grant bound to a state never reads as one that always counts.
      */
     @Nonnull
     public static Message holdingWord(@Nonnull Condition condition) {
+        Message words = holdingNamed(condition);
+        return words != null ? words : line("while.other");
+    }
+
+    /**
+     * One condition asked of a holder, in words of its own, first found: a mod's for its kind
+     * ({@link #contributeHolding}), the condition's own ({@link Holding}), else the line keyed by its registered id,
+     * {@code ziggfreedcommon.act.while.<id>} lower-cased ({@code while.zigmoving}: "while you move"), its
+     * {@code Inverse} reading {@code while.<id>.not}. A native kind that names what it asks for says it: the liquid of
+     * an {@code InFluid} ({@code while.influid.<liquid>}), the effect of a {@code HasEffect} by the effect's own name
+     * ({@code while.haseffect}). Null when nothing words it, so a caller that must say the condition or nothing can.
+     */
+    @Nullable
+    public static Message holdingNamed(@Nonnull Condition condition) {
         Function<Condition, Message> contributed = HOLDING.get(condition.getClass());
         if (contributed != null) {
             try {
@@ -99,23 +127,69 @@ public final class ActWords {
             return holding.holdingWords();
         }
         String id = idOf(condition);
-        if (id != null) {
-            Boolean inverted = inverted(condition);
-            String key = PREFIX + "while." + id.toLowerCase(Locale.ROOT)
-                    + (Boolean.TRUE.equals(inverted) ? ".not" : "");
-            if (inverted != null && LangCatalog.has(key)) {
-                return Msg.key(key);
+        BsonDocument written = id == null ? null : written(condition);
+        if (written == null) {
+            return null;
+        }
+        String key = PREFIX + "while." + id.toLowerCase(Locale.ROOT);
+        String not = isTrue(written.get("Inverse")) ? ".not" : "";
+        if (condition instanceof HasEffectCondition) {
+            BsonValue effectId = written.get("EffectId");
+            EntityEffect effect = effectId == null || !effectId.isString() ? null
+                    : EntityEffect.getAssetMap().getAsset(effectId.asString().getValue());
+            return effect == null || effect.getName() == null || effect.getName().isBlank() ? null
+                    : Msg.key(key + not, ContentKeys.tr(effect.getName()));
+        }
+        if (condition instanceof InFluidCondition) {
+            String liquid = liquid(written);
+            key = liquid == null ? key : key + "." + liquid;
+        }
+        return LangCatalog.has(key + not) ? Msg.key(key + not) : null;
+    }
+
+    /**
+     * A reading of the moment a bonus needs above nothing ({@code hytale:held_tag} of {@code Family:Spear}), as the
+     * words after it ("with a spear in hand"): the line {@code ziggfreedcommon.act.while.factor.<factor>.<param>},
+     * each lower-cased with every mark an underscore ({@code while.factor.hytale_held_tag.family_spear}), so a mod
+     * words its own by shipping that key. Null where no file ships it.
+     */
+    @Nullable
+    public static Message factorNamed(@Nonnull String factorId, @Nullable String param) {
+        String key = PREFIX + "while.factor." + segment(factorId)
+                + (param == null || param.isBlank() ? "" : "." + segment(param));
+        return LangCatalog.has(key) ? Msg.key(key) : null;
+    }
+
+    @Nonnull
+    private static String segment(@Nonnull String id) {
+        return id.trim().toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "_");
+    }
+
+    /**
+     * The one liquid every {@code FluidIds} entry of an {@code InFluid} is a form of, by the word its id starts with
+     * ({@code Water}, {@code Water_Source} and {@code Water_Finite} are {@code water}); null for more than one, or for
+     * tags.
+     */
+    @Nullable
+    private static String liquid(@Nonnull BsonDocument inFluid) {
+        BsonValue ids = inFluid.get("FluidIds");
+        BsonValue tags = inFluid.get("Tags");
+        Set<String> liquids = new HashSet<>();
+        if (ids != null && ids.isArray() && (tags == null || !tags.isArray() || tags.asArray().isEmpty())) {
+            for (BsonValue id : ids.asArray()) {
+                liquids.add(id.isString()
+                        ? id.asString().getValue().trim().split("_", 2)[0].toLowerCase(Locale.ROOT) : "");
             }
         }
-        return line("while.other");
+        return liquids.size() == 1 ? liquids.iterator().next() : null;
     }
 
     /**
      * How many of {@code who} ({@code foes}, {@code allies}) a holder condition asks to be near, as its words: "with 3 or
      * more foes within 6 blocks", "with 1 to 2 allies within 8 blocks", "with exactly 2 foes within 4 blocks", "with no
      * foe within 4 blocks", "with any number of foes within 6 blocks" (a {@code Min} of 0 and no {@code Max}, which
-     * always holds), followed by what each must be when {@code such} asks anything of them, and turned around by
-     * {@code inverse}. Each line is {@code while.near.<who>.<min|max|range|exactly|none|any>}, its plurals written in
+     * always holds), followed by what each must be when {@code such} asks anything of them ("each sprinting",
+     * {@link #being}, else as a target reads), and turned around by {@code inverse}. Each line is {@code while.near.<who>.<min|max|range|exactly|none|any>}, its plurals written in
      * the lang value.
      */
     @Nonnull
@@ -135,24 +209,63 @@ public final class ActWords {
             words = line(base + "range", min, max, radius);
         }
         if (such != null && such.length > 0) {
-            words = line("while.near.such", words, targetWords(such));
+            Message being = being(such);
+            words = line("while.near.such", words, being != null ? being : targetWords(such));
         }
         return inverse ? not(words) : words;
     }
 
-    /** Whether {@code condition} is written with {@code Inverse} true, read off its own codec; null when unreadable. */
+    /**
+     * What a bonus asks of those it reaches besides its holder, as the words after its amount ("if they are not
+     * sprinting and not guarding"); null where one of {@code conditions} has no words for them ({@link #being}).
+     */
     @Nullable
-    static Boolean inverted(@Nonnull Condition condition) {
-        try {
-            BsonValue encoded = Condition.CODEC.encode(condition, new ExtraInfo());
-            if (encoded == null || !encoded.isDocument()) {
+    public static Message reached(@Nonnull Condition[] conditions) {
+        Message being = being(conditions);
+        return being == null ? null : line("while.reached", being);
+    }
+
+    /**
+     * What each of {@code conditions} makes of someone it holds on, all of them ("sprinting", "not guarding and
+     * Undead"): the condition's own words ({@link Described#beingWords}), else the line keyed by its registered id,
+     * {@code ziggfreedcommon.act.being.<id>} lower-cased, its {@code Inverse} reading {@code being.<id>.not}. Null when
+     * one has neither, or for none.
+     */
+    @Nullable
+    private static Message being(@Nonnull Condition[] conditions) {
+        List<Message> parts = new ArrayList<>();
+        for (Condition condition : conditions) {
+            Message words;
+            if (condition instanceof Described described) {
+                words = described.beingWords();
+            } else {
+                String id = idOf(condition);
+                BsonDocument written = id == null ? null : written(condition);
+                String key = written == null ? null : PREFIX + "being." + id.toLowerCase(Locale.ROOT)
+                        + (isTrue(written.get("Inverse")) ? ".not" : "");
+                words = key != null && LangCatalog.has(key) ? Msg.key(key) : null;
+            }
+            if (words == null) {
                 return null;
             }
-            BsonValue inverse = encoded.asDocument().get("Inverse");
-            return inverse != null && inverse.isBoolean() && inverse.asBoolean().getValue();
+            parts.add(words);
+        }
+        return parts.isEmpty() ? null : both(parts);
+    }
+
+    /** {@code condition} as its own codec writes it (a native kind keeps its fields to itself); null when unreadable. */
+    @Nullable
+    private static BsonDocument written(@Nonnull Condition condition) {
+        try {
+            BsonValue encoded = Condition.CODEC.encode(condition, new ExtraInfo());
+            return encoded != null && encoded.isDocument() ? encoded.asDocument() : null;
         } catch (Throwable t) {
             return null;
         }
+    }
+
+    private static boolean isTrue(@Nullable BsonValue value) {
+        return value != null && value.isBoolean() && value.asBoolean().getValue();
     }
 
     /** One of this family's lines, its arguments bound as given (a number a typed param). */
@@ -199,7 +312,7 @@ public final class ActWords {
         return parts.isEmpty() ? line("target.any") : both(parts);
     }
 
-    /** One target condition's words: a mod's, its own, its id's key, else the plain line. */
+    /** One target condition's words: a mod's, its own, its id's key (turned around by Inverse), else the plain line. */
     @Nonnull
     static Message targetWord(@Nonnull Condition condition) {
         Function<Condition, Message> contributed = CONTRIBUTED.get(condition.getClass());
@@ -219,8 +332,9 @@ public final class ActWords {
         String id = idOf(condition);
         if (id != null) {
             String key = PREFIX + "target." + id.toLowerCase(Locale.ROOT);
-            if (LangCatalog.has(key)) {
-                return Msg.key(key);
+            BsonDocument written = LangCatalog.has(key) ? written(condition) : null;
+            if (written != null) {
+                return isTrue(written.get("Inverse")) ? not(Msg.key(key)) : Msg.key(key);
             }
         }
         return line("target.other");

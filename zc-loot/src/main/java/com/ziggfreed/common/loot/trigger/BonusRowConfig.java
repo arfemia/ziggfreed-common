@@ -10,12 +10,14 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.function.Function;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.hypixel.hytale.server.core.modules.entity.condition.Condition;
 import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
+import com.ziggfreed.common.asset.ModGateFold;
 import com.ziggfreed.common.loot.LootRef;
 import com.ziggfreed.common.progress.gate.GateSpec;
 import com.ziggfreed.common.progress.gate.StoreGates;
@@ -30,6 +32,11 @@ import com.ziggfreed.common.util.SafeLog;
  * that sorts last, whatever order the packs loaded in. A switched-off row is left out; a row out of
  * its {@code Season} is left out the same way, and the table folds again when a season it names turns
  * over; a row naming no moment is left out and recorded for the audit.
+ *
+ * <p><b>Written rows.</b> The pack layer is the files' last fold over the rows a writer makes from them
+ * ({@link #writeUnder}, zc-objectives' bonus row generators): a file of a written row's id replaces it, a file the mod
+ * gate refused keeps its id empty, and the owner layer reads over both like any row, so the owner file is re-read after
+ * every fold ({@link BonusRowOwnerLayers#reload}).
  */
 public final class BonusRowConfig extends AbstractKeyedAssetConfig<BonusRowAsset> {
 
@@ -52,6 +59,12 @@ public final class BonusRowConfig extends AbstractKeyedAssetConfig<BonusRowAsset
 
     private final BonusRolls rolls = new BonusRolls(SafeLog::warn);
 
+    /** The row files' last gated fold, which every rewrite folds over what {@link #writer} makes of it. */
+    @Nullable private ModGateFold<BonusRowAsset> files;
+
+    /** What writes rows from the files' fold; null while nothing does. */
+    @Nullable private Function<ModGateFold<BonusRowAsset>, ModGateFold<BonusRowAsset>> writer;
+
     private BonusRowConfig() {
         super(MOD_GATE_STORE);
     }
@@ -65,6 +78,49 @@ public final class BonusRowConfig extends AbstractKeyedAssetConfig<BonusRowAsset
     public synchronized void loadDefaults(@Nonnull Map<String, BonusRowAsset> jarDefaults) {
         super.loadDefaults(jarDefaults);
         invalidate();
+    }
+
+    /** The row files' gated fold, with the written rows folded under them. */
+    @Override
+    public synchronized void mergePackLayer(@Nonnull ModGateFold<BonusRowAsset> fold) {
+        files = fold;
+        super.mergePackLayer(withWritten(fold));
+    }
+
+    /**
+     * Fold the rows {@code rowWriter} makes under the row files, now and at every later load of them. It is handed the
+     * files' own gated fold and answers the rows it writes and the ids its rows' mod gate refused, both by lower-cased
+     * id. Called again whenever what it writes from moved (its files loaded, a roster's row changed); re-read the owner
+     * file after it ({@link BonusRowOwnerLayers#reload}). One writer at a time, the last one handed in.
+     */
+    public synchronized void writeUnder(
+            @Nonnull Function<ModGateFold<BonusRowAsset>, ModGateFold<BonusRowAsset>> rowWriter) {
+        writer = rowWriter;
+        super.mergePackLayer(withWritten(files == null
+                ? new ModGateFold<>(MOD_GATE_STORE, Map.of(), Map.of()) : files));
+    }
+
+    /** {@code fold}'s files over what the writer makes of them, and every refusal of either; the files alone when it fails. */
+    @Nonnull
+    private ModGateFold<BonusRowAsset> withWritten(@Nonnull ModGateFold<BonusRowAsset> fold) {
+        if (writer == null) {
+            return fold;
+        }
+        ModGateFold<BonusRowAsset> written;
+        try {
+            written = writer.apply(fold);
+        } catch (RuntimeException e) {
+            SafeLog.warn("[loot] the bonus row generators failed, so only the row files stand", e);
+            return fold;
+        }
+        Map<String, BonusRowAsset> layer = new LinkedHashMap<>(written.layer());
+        layer.keySet().removeAll(fold.refusedIds());
+        layer.putAll(fold.layer());
+        // A written row the mod gate refused is refused only where no file stands in its place.
+        Map<String, String> refused = new LinkedHashMap<>(written.refused());
+        refused.keySet().removeAll(fold.layer().keySet());
+        refused.putAll(fold.refused());
+        return new ModGateFold<>(fold.store(), layer, refused);
     }
 
     @Override
@@ -142,6 +198,13 @@ public final class BonusRowConfig extends AbstractKeyedAssetConfig<BonusRowAsset
     public BonusRowAsset.Harvested harvestedOf(@Nonnull String rowId) {
         BonusRowAsset asset = resolve(rowId);
         return asset == null ? null : asset.harvested();
+    }
+
+    /** The lang key row {@code rowId}'s find is headed with, or null for the library's own words. */
+    @Nullable
+    public String findKeyOf(@Nonnull String rowId) {
+        BonusRowAsset asset = resolve(rowId);
+        return asset == null ? null : asset.findKey();
     }
 
     /** Ids of rows switched on but naming no moment, paired with what they wrote there. */

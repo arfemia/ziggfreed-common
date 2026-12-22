@@ -135,6 +135,23 @@ class ProgressionRuntimeTest {
                         + " problems and fixes it to no effect");
     }
 
+    /** The one achievement question that is ORed: its default is no, so a gate about anything else must not veto it. */
+    @Test
+    void oneGateThatReadsTheProofIsEnoughToGiveARetiredAchievement() {
+        ProgressionRuntime.registrar(CONSUMER).achievementGates(new AchievementGates() {
+            @Override
+            public boolean grantsRetired(@Nonnull Subject subject, @Nonnull Achievement achievement) {
+                return achievement.id().equals("proven");
+            }
+        });
+        ProgressionRuntime.registrar(OTHER).achievementGates(new AchievementGates() {
+        });
+
+        AchievementGates gates = ProgressionRuntime.parts().achievementGates();
+        assertTrue(gates.grantsRetired(player, Achievement.builder("proven").build()));
+        assertFalse(gates.grantsRetired(player, Achievement.builder("unproven").build()));
+    }
+
     @Test
     void preSatisfiedProgressFoldsAsTheLargestAnswer() {
         ProgressionRuntime.registrar(CONSUMER).questGates(preSatisfied(3L));

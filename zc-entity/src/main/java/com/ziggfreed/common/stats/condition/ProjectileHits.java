@@ -7,6 +7,8 @@ import org.joml.Vector3d;
 
 import com.hypixel.hytale.component.ComponentAccessor;
 import com.hypixel.hytale.component.Ref;
+import com.hypixel.hytale.server.core.entity.entities.ProjectileComponent;
+import com.hypixel.hytale.server.core.modules.entity.component.ModelComponent;
 import com.hypixel.hytale.server.core.modules.entity.damage.Damage;
 import com.hypixel.hytale.server.core.modules.entity.damage.DamageCalculatorSystems;
 import com.hypixel.hytale.server.core.modules.entity.damage.DamageCause;
@@ -24,7 +26,8 @@ import com.ziggfreed.common.damage.DamageCauseIds;
  * engine's {@code Projectile} cause (which a projectile striking a creature deals). The projectile still stands while
  * its blast resolves (its chain removes it after the {@code Explode}), so its place is where the blast went off.
  *
- * <p>Public for the procs' {@code Ground} action, which places a zone where a blast went off.
+ * <p>Public for the procs' {@code Ground} action, which places a zone where a blast went off, and for a consumer that
+ * asks which projectile landed a hit ({@link #projectileId}).
  */
 public final class ProjectileHits {
 
@@ -39,6 +42,31 @@ public final class ProjectileHits {
         }
         Ref<EntityStore> projectile = source.getProjectile();
         return projectile != null && projectile.isValid() ? projectile : null;
+    }
+
+    /**
+     * The id of the projectile that dealt {@code damage}: its projectile asset's, else, for one launched from a
+     * {@code ProjectileConfig} (which keeps no id of its own), the model the config gave it, as a thrown
+     * {@code Weapon_Bomb} wears {@code Bomb}. Null for a hit no projectile dealt, or one whose projectile is gone or
+     * names nothing. Never throws.
+     */
+    @Nullable
+    public static String projectileId(@Nonnull ComponentAccessor<EntityStore> accessor, @Nonnull Damage damage) {
+        Ref<EntityStore> projectile = projectileOf(damage);
+        if (projectile == null) {
+            return null;
+        }
+        try {
+            ProjectileComponent component = accessor.getComponent(projectile, ProjectileComponent.getComponentType());
+            String id = component != null ? component.getProjectileAssetName() : null;
+            if (id == null || id.isBlank()) {
+                ModelComponent worn = accessor.getComponent(projectile, ModelComponent.getComponentType());
+                id = worn != null && worn.getModel() != null ? worn.getModel().getModelAssetId() : null;
+            }
+            return id == null || id.isBlank() ? null : id.trim();
+        } catch (Throwable t) {
+            return null;
+        }
     }
 
     /** Is {@code damage} a projectile's blast (see the class doc)? Never throws. */

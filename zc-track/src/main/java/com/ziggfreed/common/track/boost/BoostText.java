@@ -22,6 +22,12 @@ public final class BoostText {
     /** The key family every line here resolves under. */
     public static final String PREFIX = "ziggfreedcommon.boost.";
 
+    /**
+     * What starts a content argument that reads as a length of time: {@code "@time:3600"} is an hour, written as
+     * {@link #duration} writes one, so a line naming a wait an owner sets in seconds follows the setting.
+     */
+    public static final String TIME_WORD = "@time:";
+
     private BoostText() {
     }
 
@@ -110,6 +116,17 @@ public final class BoostText {
             return rest == 0L ? line("time.minutes_only", minutes) : line("time.minutes", minutes, rest);
         }
         return line("time.seconds", seconds);
+    }
+
+    /** What {@value #TIME_WORD}{@code <seconds>} reads as ({@link #duration}), or null for text that is no length. */
+    @Nullable
+    public static Message timeWord(@Nonnull String seconds) {
+        try {
+            double value = Double.parseDouble(seconds.trim());
+            return Double.isFinite(value) && value >= 0.0 ? duration(Math.round(value * 1000.0)) : null;
+        } catch (NumberFormatException e) {
+            return null;
+        }
     }
 
     /** The line a player reads when {@code run} of {@code boost} starts: theirs, or every player's for a server one. */

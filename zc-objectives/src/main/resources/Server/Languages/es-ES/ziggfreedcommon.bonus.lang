@@ -10,7 +10,6 @@ find.kill = Algo extra cayó de tu baja
 # The Settings tab's card for the note (objectives/bonus/BonusFindSettings).
 settings.heading = Hallazgos afortunados
 settings.note = Notas de hallazgos afortunados
-settings.note.hint = Muestra una nota cuando un bloque que rompes, una cosecha o una baja suelta algo extra. Solo la ves tú.
 
 # The Kill Drops screen (objectives/admin/KillDropsAdminPage), opened from the owner menu: every kill bonus row on the
 # server. A row's commands are named here and changed in the owner file only.

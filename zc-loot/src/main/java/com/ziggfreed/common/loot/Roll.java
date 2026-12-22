@@ -83,6 +83,7 @@ public final class Roll {
     @Nullable protected String trigger;
     @Nullable protected FactorCondition[] conditions;
     @Nullable protected FactorFormula chance;
+    @Nullable protected String chanceKey;
     @Nullable protected Ladder ladder;
     @Nullable protected LootGrants grants;
     @Nullable protected String cue;
@@ -126,6 +127,14 @@ public final class Roll {
                 .documentation("The percentage chance the whole roll fires, rolled once. Base is the flat chance "
                         + "with no bonuses; each factor term adds its weighted reading; Clamp.Max is the ceiling "
                         + "a stacking bonus may never pass. Omit the whole group for a roll that always fires.").add()
+                .appendInherited(new KeyedCodec<>("ChanceKey", Codec.STRING, false),
+                        (o, v) -> o.chanceKey = v, o -> o.chanceKey, (o, p) -> o.chanceKey = p.chanceKey)
+                .documentation("The localization key this roll's Chance reads under where a talent's or a rank's "
+                        + "numbers are listed, such as \"Rare find: {0}\", with {0} the chance. Write the key without a "
+                        + "suffix. Words shipped under the key plus .one_in read the chance as the whole number N of "
+                        + "\"1 in N\" instead, and words under the key plus .percent read a fraction as a percent. It "
+                        + "changes nothing about when the roll fires. Unauthored, the chance reads under the plain "
+                        + "label.").add()
                 .appendInherited(new KeyedCodec<>("Ladder", Ladder.codec(editorDropdownDataSetId), false),
                         (o, v) -> o.ladder = v, o -> o.ladder, (o, p) -> o.ladder = p.ladder)
                 .documentation("Tiers over a summed factor value; the highest reached floor pays out ON TOP of "
@@ -211,6 +220,15 @@ public final class Roll {
     @Nullable
     public FactorFormula getChance() {
         return chance;
+    }
+
+    /**
+     * {@code ChanceKey}, trimmed: the localization key this roll's chance reads under where a pick's numbers are
+     * listed; null when it names none (the plain label). Presentation only.
+     */
+    @Nullable
+    public String getChanceKey() {
+        return chanceKey == null || chanceKey.isBlank() ? null : chanceKey.trim();
     }
 
     @Nullable
@@ -306,6 +324,7 @@ public final class Roll {
             return this;
         }
         Roll copy = of(trigger, conditions, chance, ladder, grants, cue);
+        copy.chanceKey = chanceKey;
         copy.expected = expected;
         copy.hideInPreview = hideInPreview;
         copy.pity = pity;

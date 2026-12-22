@@ -9,15 +9,17 @@ $ZW = "../Common/ZigKit.ui";
 // com.ziggfreed.common.ui.kit.TierCardPainter into a host laid out Left and addressed by index as "#Host[i] #Card",
 // 248 x 576 with a 24 gap. The whole card is ONE Button (R1180): a click anywhere on it goes in, and it lights in the
 // game's gold Selected Memories tile under the cursor (ZigTierCardStyle). Nothing inside it carries a tooltip or a
-// button of its own, so nothing takes its click: its pictures are plain AssetImages, and what it pays in words rides
-// the card's own tooltip (#Card's TextTooltipStyle, the game's).
+// button of its own, so nothing takes its click: its pictures are plain AssetImages, and the lines it may
+// cut short (its copper line, its week) with what it pays in words ride the card's own tooltip (#Card's TextTooltipStyle, the game's).
 //
 // Top to bottom, inside 20 / 18 of padding:
 //   #TagRow   18 high, holding #Tag, small capitals in copper over the title ("Today's daily"), hidden with none
 //   #TitleRow the title in the headline face at 28 in capitals: #Title under the game's gold text gradient (inside
 //             #TitleMask, a Left group, so the ramp spans the words), or #TitleDim in the dim ink on a locked card
 //   #SubRow   20 high, holding #Sub, a copper line under the title ("Inside now: Ana."), hidden with none
-//   #Week     what the tier meets this week, up to three lines
+//   #WeekRow  what the tier meets this week, three lines high at least: #Week, up to three lines, on a card with a pay
+//             mark or a lock, whose lines take the room; else #WeekLong, up to six. The card's tooltip reads the whole
+//             of it, on a locked card too
 //   #Rule     the game's rule (Common/ContainerDecorationTop.png)
 //   #PaysHead small capitals over #PayGrid, the host the pay slots go into (Pages/ZigItemSlotTile.ui, two a row,
 //             two rows), and #PayNote under it ("Sometimes a gem"); all three hidden on a card that pays nothing
@@ -85,10 +87,27 @@ Group #ZigTierCard {
       }
     }
 
-    Label #Week {
-      Anchor: (Height: 57, Top: 6);
-      Text: "";
-      Style: (...$ZX.@ZigBodyStyle, HorizontalAlignment: Center, VerticalAlignment: Start, Wrap: true, WrapMaxLines: 3);
+    Group #WeekRow {
+      LayoutMode: Left;
+      Anchor: (Top: 6);
+
+      Group #WeekStrut {
+        Anchor: (Width: 0, Height: 57);
+      }
+
+      Label #Week {
+        FlexWeight: 1;
+        Text: "";
+        Visible: false;
+        Style: (...$ZX.@ZigBodyStyle, HorizontalAlignment: Center, VerticalAlignment: Start, Wrap: true, WrapMaxLines: 3);
+      }
+
+      Label #WeekLong {
+        FlexWeight: 1;
+        Text: "";
+        Visible: false;
+        Style: (...$ZX.@ZigBodyStyle, HorizontalAlignment: Center, VerticalAlignment: Start, Wrap: true, WrapMaxLines: 6);
+      }
     }
 
     Group #RuleRow {
@@ -164,14 +183,14 @@ Group #ZigTierCard {
       Label #LockLine {
         Text: "";
         Visible: false;
-        Style: (...$ZX.@ZigBodyStyle, TextColor: $ZK.@ZigInkStrong, HorizontalAlignment: Center, Wrap: true, WrapMaxLines: 2);
+        Style: (...$ZX.@ZigBodyStyle, TextColor: $ZK.@ZigInkStrong, HorizontalAlignment: Center, Wrap: true);
       }
 
       Label #LockHow {
         Anchor: (Bottom: 10);
         Text: "";
         Visible: false;
-        Style: (...$ZX.@ZigBodyStyle, HorizontalAlignment: Center, Wrap: true, WrapMaxLines: 3);
+        Style: (...$ZX.@ZigBodyStyle, HorizontalAlignment: Center, Wrap: true);
       }
     }
   }

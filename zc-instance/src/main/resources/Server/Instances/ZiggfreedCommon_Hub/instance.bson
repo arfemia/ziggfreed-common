@@ -1,11 +1,15 @@
 {
-  "$Comment": "The temple hub: one shared copy every way in lands in (its InstanceKey pins the world name, as the game's own goblin temple does), built afresh each time it opens by the ZigHub world generator from the hub districts in force (Server/ZiggfreedCommon/HubDistricts/), so it ships no chunk files. Players arrive at the Concourse's centre, the spawn point below, one block above the hub's floor at Y 128. It closes 20 seconds after its last player leaves, as the temple does, and its folder goes with it. RespawnWhenTargeted lets a way back into it (from a district with its own instance) open a fresh copy when this one has closed. Its gameplay config, ZiggfreedCommon_Hub, takes every protection from the Forgotten Temple's. The temple's way in (ziggfreed-common's doorkeeper, or the character a mod puts in its place) and any block or item with the game's TeleportInstance (InstanceName ZiggfreedCommon_Hub, InstanceKey instance-ziggfreedcommon-hub, PersonalReturnPoint true) lead here. Its setting is the temple's own, a wing of the same floating island: Environment and Tint are the keys vanilla's Void world reads, set to the temple exterior's sky, clouds, fog, sparks and birdsong and its grass tint, and Surroundings stands ziggfreed-common's ring of meadow, rock rim, hanging rock and far islands (Server/Prefabs/ZiggfreedCommon/Hub/Surroundings/, drawn by tools/rooms/build_hub.py) around the lots, painted only outside them. A server owner's own land goes in the list, or in place of it.",
+  "$Comment": "The temple hub: one shared copy every way in lands in (its InstanceKey pins the world name, as the game's own goblin temple does), built afresh each time it opens by the ZigHub world generator from the hub districts in force (Server/ZiggfreedCommon/HubDistricts/), so it ships no chunk files. Players arrive at the Concourse's centre, the spawn point below, one block above the hub's floor at Y 128. It closes 20 seconds after its last player leaves, as the temple does, and its folder goes with it. RespawnWhenTargeted lets a way back into it (from a district with its own instance) open a fresh copy when this one has closed. Its gameplay config, ZiggfreedCommon_Hub, takes every protection from the Forgotten Temple's. The temple's way in (ziggfreed-common's doorkeeper, or the character a mod puts in its place) and any block or item with the game's TeleportInstance (InstanceName ZiggfreedCommon_Hub, InstanceKey instance-ziggfreedcommon-hub, PersonalReturnPoint true) lead here. Its setting is the temple's own, a wing of the same floating island: Environment and Tint are the keys vanilla's Void world reads, set to the temple exterior's sky, clouds, fog, sparks and birdsong and its grass tint, Floor is the block the hub's ground is laid in, under every lot and the streets between them, Streets the prefabs that dress those streets (Server/Prefabs/ZiggfreedCommon/Hub/Streets/, painted only between the lots, so a district needs nothing to match them), and Surroundings stands ziggfreed-common's ring of meadow, rock rim, hanging rock and far islands (Server/Prefabs/ZiggfreedCommon/Hub/Surroundings/, both drawn by tools/rooms/build_hub.py) around the lots, painted only outside them. A server owner's own land goes in the list, or in place of it.",
   "Version": 4,
   "GameMode": "Adventure",
   "WorldGen": {
     "Type": "ZigHub",
     "Environment": "Env_Forgotten_Temple_Exterior",
     "Tint": "#5b9e28",
+    "Floor": "Rock_Ledge_Brick",
+    "Streets": [
+      "ZiggfreedCommon.Hub.Streets.*"
+    ],
     "Surroundings": [
       "ZiggfreedCommon.Hub.Surroundings.*"
     ]
@@ -48,7 +52,7 @@
         "SubtitleKey": "ziggfreedcommon.hub.discovery.subtitle",
         "Display": true,
         "AlwaysDisplay": true,
-        "Major": true
+        "Style": "Major"
       },
       "RemovalConditions": [
         {

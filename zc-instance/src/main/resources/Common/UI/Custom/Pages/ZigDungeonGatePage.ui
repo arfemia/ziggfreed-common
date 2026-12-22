@@ -90,10 +90,10 @@ $F.@ZigDecoratedFrame {
       }
 
       Label #GateOmensSub {
-        Anchor: (Height: 18, Bottom: $ZK.@ZigSpace2);
+        Anchor: (Bottom: $ZK.@ZigSpace2);
         Text: "";
         Visible: false;
-        Style: $ZX.@ZigCaptionStyle;
+        Style: (...$ZX.@ZigCaptionStyle, Wrap: true);
       }
 
       Group #GateOmens {

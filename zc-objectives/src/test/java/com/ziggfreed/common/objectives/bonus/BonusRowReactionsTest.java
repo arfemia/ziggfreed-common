@@ -37,6 +37,7 @@ import com.ziggfreed.common.loot.trigger.BonusRowConfig;
 import com.ziggfreed.common.objectives.producer.BlockBreakPayload;
 import com.ziggfreed.common.objectives.producer.MobKillPayload;
 import com.ziggfreed.common.objectives.producer.PickupPayload;
+import com.ziggfreed.common.objectives.producer.WorkStationPayload;
 import com.ziggfreed.common.objectives.producer.ZigBlockBreakProducer;
 import com.ziggfreed.common.objectives.producer.ZigMobKillProducer;
 import com.ziggfreed.common.objectives.producer.ZigPickupProducer;
@@ -73,11 +74,23 @@ class BonusRowReactionsTest {
     }
 
     @Test
-    void theThreeProducedKindsAreTheThreeBonusMoments() {
+    void eachProducedKindIsItsBonusMoment() {
         assertEquals(BonusMoment.BREAK_BLOCK, BonusRowReactions.momentFor(ZigBlockBreakProducer.KIND));
         assertEquals(BonusMoment.PICKUP_ITEM, BonusRowReactions.momentFor(ZigPickupProducer.KIND));
         assertEquals(BonusMoment.KILL_MOB, BonusRowReactions.momentFor(ZigMobKillProducer.KIND));
+        assertEquals(BonusMoment.WORK_STATION, BonusRowReactions.momentFor(WorkStationPayload.KIND));
         assertNull(BonusRowReactions.momentFor("CRAFT_ITEM"));
+    }
+
+    /** Any mod's record of finished station work pays a row; a WORK_STATION moment with no such record pays none. */
+    @Test
+    void aStationsFinishedWorkPaysOnlyThroughAWorkStationRecord() {
+        BonusRowConfig.getInstance().mergePackLayer(Map.of(
+                "fixture_ritual", BonusRowAsset.of(BonusMoment.WORK_STATION, "Fixture_Table*", null, saying(), null)));
+
+        assertEquals("fixture_ritual", BonusRowReactions.rowFor(moment(WorkStationPayload.KIND, "Fixture_Table_Dark",
+                new WorkStationPayload() { })).sourceId());
+        assertNull(BonusRowReactions.rowFor(moment(WorkStationPayload.KIND, "Fixture_Table_Dark", null)));
     }
 
     @Test
@@ -85,6 +98,7 @@ class BonusRowReactionsTest {
         assertEquals(BlockBreakPayload.class, BonusRowReactions.payloadOf(BonusMoment.BREAK_BLOCK));
         assertEquals(MobKillPayload.class, BonusRowReactions.payloadOf(BonusMoment.KILL_MOB));
         assertEquals(PickupPayload.class, BonusRowReactions.payloadOf(BonusMoment.PICKUP_ITEM));
+        assertEquals(WorkStationPayload.class, BonusRowReactions.payloadOf(BonusMoment.WORK_STATION));
     }
 
     @Test

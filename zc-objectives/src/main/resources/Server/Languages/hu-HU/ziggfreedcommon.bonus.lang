@@ -10,7 +10,6 @@ find.kill = Valami extra esett az ölésedből
 # The Settings tab's card for the note (objectives/bonus/BonusFindSettings).
 settings.heading = Szerencsés leletek
 settings.note = Szerencsés lelet jegyzetek
-settings.note.hint = Értesítést mutat, ha egy blokk, amelyet kitörsz, egy aratás vagy egy ölés extra zsákmányt ad. Csak te látod.
 
 # The Kill Drops screen (objectives/admin/KillDropsAdminPage), opened from the owner menu: every kill bonus row on the
 # server. A row's commands are named here and changed in the owner file only.

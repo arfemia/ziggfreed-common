@@ -209,8 +209,8 @@ $C.@PageOverlay {
             Label #LimitLabel {
               Text: "";
               Visible: false;
-              Anchor: (Height: 20, Bottom: 12);
-              Style: $ZX.@ZigCaptionStyle;
+              Anchor: (Top: 1, Bottom: 13);
+              Style: (...$ZX.@ZigCaptionStyle, Wrap: true);
             }
 
             Label #RewardsHeader {

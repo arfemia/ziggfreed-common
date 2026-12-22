@@ -357,18 +357,14 @@ public final class LootOutlook {
     }
 
     /**
-     * One ladder's answer: for each floor above its present value, {@code own} plus the gap over the
-     * factor's summed weight in the ladder, the lowest; null when the ladder does not read the factor
-     * (or only at a weight that is 0 or below, where a higher reading never climbs) or has no floor above.
+     * One ladder's answer: for each floor above its present value, the reading that closes the gap
+     * ({@link #readingFor}), the lowest; null when the ladder does not read the factor, a higher reading never
+     * climbs it that far, or it has no floor above.
      */
     @Nullable
     static Double ladderNext(@Nullable Roll.Ladder ladder, @Nonnull String factorId, @Nullable String param,
             double own, @Nonnull FactorLookup lookup, @Nonnull Predicate<Roll.Ladder.Floor> floorCounts) {
         if (ladder == null || ladder.getFloors() == null) {
-            return null;
-        }
-        double weight = weightOf(ladder.getFactors(), factorId, param);
-        if (weight <= 0.0) {
             return null;
         }
         double value = RollEvaluator.ladderValue(ladder, lookup);
@@ -379,26 +375,44 @@ public final class LootOutlook {
             }
             double min = floor.effectiveMin();
             if (min > value && floorCounts.test(floor)) {
-                best = lower(best, own + (min - value) / weight);
+                best = lower(best, readingFor(ladder.getFactors(), factorId, param, own, min - value));
             }
         }
         return best;
     }
 
-    /** The summed weight of every term of {@code terms} that reads {@code factorId} under {@code param}. */
-    private static double weightOf(@Nullable FactorFormula.Term[] terms, @Nonnull String factorId,
-            @Nullable String param) {
+    /**
+     * The reading of {@code factorId} (under {@code param}) that adds {@code gap} to what {@code terms} are worth at
+     * the reading {@code own}: each term that reads it adds its weight a point until its {@code Most}, and nothing
+     * past it. Null when no reading adds that much.
+     */
+    @Nullable
+    private static Double readingFor(@Nullable FactorFormula.Term[] terms, @Nonnull String factorId,
+            @Nullable String param, double own, double gap) {
         if (terms == null) {
-            return 0.0;
+            return null;
         }
-        double weight = 0.0;
-        for (FactorFormula.Term term : terms) {
-            if (term != null && !term.isBlank() && factorId.equalsIgnoreCase(term.getFactor())
-                    && sameParam(param, term.getParam())) {
-                weight += term.weightOrDefault();
+        double at = own;
+        double left = gap;
+        while (true) {
+            double weight = 0.0;
+            double until = Double.POSITIVE_INFINITY;
+            for (FactorFormula.Term term : terms) {
+                if (term != null && !term.isBlank() && factorId.equalsIgnoreCase(term.getFactor())
+                        && sameParam(param, term.getParam()) && at < term.mostOrUnlimited()) {
+                    weight += term.weightOrDefault();
+                    until = Math.min(until, term.mostOrUnlimited());
+                }
             }
+            if (weight > 0.0 && at + left / weight <= until) {
+                return at + left / weight;
+            }
+            if (Double.isInfinite(until)) {
+                return null;
+            }
+            left -= weight * (until - at);
+            at = until;
         }
-        return weight;
     }
 
     private static boolean sameParam(@Nullable String a, @Nullable String b) {

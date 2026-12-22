@@ -128,9 +128,11 @@ class TitlePickerDocumentTest {
     }
 
     @Test
-    void theTileIsItsOwnRootAtTwoHundredEightySixByEightyEight() throws IOException {
+    void theTileIsItsOwnRootTwoHundredEightySixWideAndAtLeastEightyEightHigh() throws IOException {
         String root = block(code(TILE), "Group #ZigTitleTile");
-        assertTrue(root.contains("Width: 286") && root.contains("Height: 88"), "the tile is 286 x 88: " + root);
+        assertTrue(root.contains("Anchor: (Width: 286, Right:"), "286 wide, with no height of its own: " + root);
+        assertTrue(block(root, "Group #TileBody").contains("Vertical: 10")
+                && block(root, "Group #TileStrut").contains("Height: 68"), "68 and its padding hold it at 88: " + root);
     }
 
     @Test

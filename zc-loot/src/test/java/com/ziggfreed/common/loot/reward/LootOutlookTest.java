@@ -1,6 +1,7 @@
 package com.ziggfreed.common.loot.reward;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
@@ -100,5 +101,21 @@ class LootOutlookTest {
         assertEquals(20.0, LootOutlook.nextFloor(resolved, "Cycle", "mymod:luck", null, luck, null), 1e-9);
         assertEquals(40.0, LootOutlook.nextFloor(resolved, "Cycle", "mymod:luck", null, luck,
                 id -> "Wanted".equalsIgnoreCase(id)), 1e-9);
+    }
+
+    @Test
+    void theNextFloorIsOnlyPromisedWhereTheTermsMostLetsAReadingReachIt() {
+        Roll.Ladder ladder = Roll.Ladder.of(
+                new FactorFormula.Term[] {FactorFormula.Term.of("mymod:luck", null, 1.0, 25.0)},
+                new Roll.Ladder.Floor[] {
+                        Roll.Ladder.Floor.of(20.0, LootGrants.ofItem("Near", 1), null),
+                        Roll.Ladder.Floor.of(40.0, LootGrants.ofItem("Far", 1), null)});
+        LootEngine.Resolved resolved = new LootEngine.Resolved(
+                List.of(Roll.of("Cycle", null, null, ladder, null, null)), List.of());
+        FactorLookup luck = (factorId, param) -> 10.0;
+
+        assertEquals(20.0, LootOutlook.nextFloor(resolved, "Cycle", "mymod:luck", null, luck, null), 1e-9);
+        assertNull(LootOutlook.nextFloor(resolved, "Cycle", "mymod:luck", null, luck,
+                id -> "Far".equalsIgnoreCase(id)), "a reading past 25 counts as 25, so 40 is never reached");
     }
 }

@@ -1,5 +1,7 @@
 package com.ziggfreed.common.track;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -33,6 +35,7 @@ import com.ziggfreed.common.track.pick.PickOptionAsset;
 import com.ziggfreed.common.track.pick.PickOptionConfig;
 import com.ziggfreed.common.track.pick.PickService;
 import com.ziggfreed.common.track.pick.PickService.Status;
+import com.ziggfreed.common.track.pick.PickTextAsset;
 import com.ziggfreed.common.track.pick.TrackPickAsset;
 import com.ziggfreed.common.track.pick.TrackPickConfig;
 import com.ziggfreed.common.track.pick.TrackPickRespecAsset;
@@ -299,6 +302,28 @@ public final class TrackText {
         ContentTextAsset text = pickText(id.trim(), false);
         String key = text == null ? null : blankToNull(text.getFlavorKey());
         return key == null ? null : ContentKeys.tr(key, ContentArgs.expand(text.flavorArgs(), argsOf(id.trim())));
+    }
+
+    /**
+     * What the pick {@code id} does at {@code rank} that no number of it says: its file's {@code Text.Ranks} sentences
+     * the rank has reached, their slots filled as {@link #pickDescription} fills a description's. A sentence with a slot
+     * nothing answers (a file it points at not loaded) is left out: it is true only with its number. Empty for a pick
+     * that writes none.
+     */
+    @Nonnull
+    public static List<Message> rankLines(@Nullable String id, int rank) {
+        TrackPickAsset pick = id == null || id.isBlank() || rank <= 0 ? null
+                : TrackPickConfig.getInstance().resolve(id.trim());
+        List<Message> out = new ArrayList<>();
+        if (pick != null) {
+            for (PickTextAsset.RankLine line : pick.ranksAt(rank)) {
+                Object[] slots = ContentArgs.expandAnswered(line.args(rank), argsOf(id.trim()));
+                if (slots != null) {
+                    out.add(ContentKeys.tr(line.key(), slots));
+                }
+            }
+        }
+        return out;
     }
 
     /** The {@code Text} of the option file {@code id} names if it writes the key asked for, else the pick file's. */

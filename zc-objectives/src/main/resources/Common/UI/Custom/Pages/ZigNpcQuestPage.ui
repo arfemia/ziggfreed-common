@@ -72,10 +72,10 @@ $F.@ZigDecoratedFrame {
       }
 
       Label #HostClock {
-        Anchor: (Height: 18, Bottom: $ZK.@ZigSpace1);
+        Anchor: (Bottom: $ZK.@ZigSpace1);
         Text: "";
         Visible: false;
-        Style: $ZX.@ZigCaptionStyle;
+        Style: (...$ZX.@ZigCaptionStyle, Wrap: true);
       }
 
       Label #QuestCount {

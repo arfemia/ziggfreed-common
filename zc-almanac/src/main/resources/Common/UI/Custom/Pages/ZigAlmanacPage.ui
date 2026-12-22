@@ -10,7 +10,8 @@ $ZW = "../Common/ZigKit.ui";
 // owns the size, the padding and the close button). page/AlmanacLayout holds this document's numbers and
 // AlmanacPageDocumentTest holds the two together, and every id the page addresses.
 //
-// LEFT (#LeftColumn, 300): the title and its lead; #BannerCard, the cross-season achievement (hidden until one is
+// LEFT (#LeftColumn, 300): the title and its lead (two lines of room, #LeadStrut, and more when it needs it, the list
+// under it giving way); #BannerCard, the cross-season achievement (hidden until one is
 // in circulation or earned); #SeasonList, where the kit's LedgerPainter appends a section per group (On now, then
 // All seasons) of Pages/ZigLedgerRowTall.ui rows (the kit's tall row, so a season's meta line runs onto a second
 // line); #Glance, the year at a glance, twelve month rows each holding one
@@ -67,18 +68,31 @@ $F.@ZigMenuFrame {
         Style: (...$ZX.@ZigTitleStyle, VerticalAlignment: Center, WrapMaxLines: 1);
       }
 
-      Label #AlmanacLead {
-        Anchor: (Height: 34, Bottom: 12);
-        Text: "";
-        Style: (...$ZX.@ZigCaptionStyle, VerticalAlignment: Start, Wrap: true, WrapMaxLines: 2);
+      Group #LeadRow {
+        LayoutMode: Left;
+        Anchor: (Bottom: 12);
+
+        Group #LeadStrut {
+          Anchor: (Width: 0, Height: 34);
+        }
+
+        Label #AlmanacLead {
+          FlexWeight: 1;
+          Text: "";
+          Style: (...$ZX.@ZigCaptionStyle, VerticalAlignment: Start, Wrap: true);
+        }
       }
 
       Group #BannerCard {
-        Anchor: (Height: 84, Bottom: 12);
+        Anchor: (Bottom: 12);
         LayoutMode: Left;
         Padding: (Full: $ZK.@ZigSpace3);
         Background: (Color: $ZK.@ZigSurfaceRow);
         Visible: false;
+
+        Group #BannerStrut {
+          Anchor: (Width: 0, Height: 60);
+        }
 
         $ZW.@ZigPicture #BannerPic {
           @Size = $ZK.@ZigPicTile;
@@ -90,15 +104,14 @@ $F.@ZigMenuFrame {
           LayoutMode: Top;
 
           Label #BannerName {
-            Anchor: (Height: 22);
+            Anchor: (Top: 1, Bottom: 1);
             Text: "";
-            Style: (...$ZX.@ZigRowTitleStyle, TextColor: $ZK.@ZigAccent);
+            Style: (...$ZX.@ZigCardNameStyle, TextColor: $ZK.@ZigAccent);
           }
 
           Label #BannerMeta {
-            Anchor: (Height: 18);
             Text: "";
-            Style: (...$ZX.@ZigCaptionStyle, Wrap: true, WrapMaxLines: 1);
+            Style: (...$ZX.@ZigCaptionStyle, Wrap: true);
           }
 
           $ZW.@ZigProgressBar #BannerBar {
@@ -211,7 +224,7 @@ $F.@ZigMenuFrame {
           Anchor: (Bottom: $ZK.@ZigSpace4);
           Text: "";
           Visible: false;
-          Style: (...$ZX.@ZigLeadStyle, WrapMaxLines: 3);
+          Style: $ZX.@ZigLeadStyle;
         }
 
         Group #Sections {

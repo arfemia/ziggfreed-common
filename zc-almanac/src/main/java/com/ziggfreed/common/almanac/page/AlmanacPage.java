@@ -711,15 +711,14 @@ public final class AlmanacPage extends ZigPage<AlmanacEventData> {
     }
 
     /**
-     * An inline banner (not {@code paintBanner}, the left column's card): its plate's whole Anchor for its height,
-     * then its layers through the kit's {@link PlatePainter} (set both ways, as the hero's are); the fade under its
+     * An inline banner (not {@code paintBanner}, the left column's card): its plate's strut for its least
+     * height (a long line grows the plate past it), then its layers through the kit's {@link PlatePainter} (set both ways, as the hero's are); the fade under its
      * words; its title and line; its button.
      */
     static void paintPlate(@Nonnull PartCanvas canvas, @Nonnull BannerPlan banner) {
         UICommandBuilder cmd = canvas.cmd();
         String plate = canvas.at("#Plate");
-        cmd.setObject(plate + ".Anchor",
-                PlatePainter.anchor(new HeroBox(0, 0, AlmanacLayout.PLATE_WIDTH, banner.height())));
+        cmd.setObject(canvas.at("#PlateStrut.Anchor"), PlatePainter.anchor(new HeroBox(0, 0, 0, banner.height())));
         PlatePainter.paintLayers(cmd, new PlatePainter.Ids(plate, canvas.at("#PlateArt"), canvas.at("#PlateSky"),
                 canvas.at("#PlateGlow"), plate + " #PlateItems"), banner);
         cmd.set(canvas.at("#PlateFade.Visible"), banner.title() != null || banner.line() != null);

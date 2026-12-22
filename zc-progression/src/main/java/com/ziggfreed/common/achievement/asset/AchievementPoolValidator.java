@@ -23,8 +23,11 @@ import com.ziggfreed.common.progress.ObjectiveKindRegistry;
 import com.ziggfreed.common.progress.ObjectiveWhile;
 import com.ziggfreed.common.progress.asset.ContentListingAsset;
 import com.ziggfreed.common.progress.gate.GateClause;
+import com.ziggfreed.common.progress.gate.GateEvaluator;
 import com.ziggfreed.common.progress.gate.GateKindRegistry;
+import com.ziggfreed.common.progress.gate.GateRuntime;
 import com.ziggfreed.common.progress.gate.GateSpec;
+import com.ziggfreed.common.progress.gate.GateValidator;
 import com.ziggfreed.common.validation.Finding;
 
 /**
@@ -46,6 +49,9 @@ public final class AchievementPoolValidator {
 
     /** The content family these findings belong to. */
     public static final String DOMAIN = "achievement";
+
+    /** The built-in kind whose target is a quest a player collected. */
+    private static final String COMPLETE_QUEST = "COMPLETE_QUEST";
 
     private AchievementPoolValidator() {
     }
@@ -79,6 +85,7 @@ public final class AchievementPoolValidator {
         List<Finding> out = new ArrayList<>();
         Set<String> unnamedBases = new HashSet<>();
         Set<String> badDayFiles = new HashSet<>();
+        Set<String> strayGrantFiles = new HashSet<>();
         for (Map.Entry<String, AchievementDefinition> entry : pool.definitions().entrySet()) {
             AchievementDefinition definition = entry.getValue();
             String id = entry.getKey();
@@ -102,8 +109,62 @@ public final class AchievementPoolValidator {
             }
             validateRewards(definition, rewardKinds, out);
             validateRequires(definition, authoredRequires(definition, files), gateKinds, out);
+            validateGrantedBy(definition, files, strayGrantFiles, gateKinds, out);
         }
         return out;
+    }
+
+    /**
+     * The {@code GrantedBy} block, through the SHARED gate audit, each finding's code prefixed
+     * {@code GRANTED_BY_} and its message saying which block. A quest it names is never checked against
+     * the loaded quests: a retired achievement names retired quests, which only a player's save still
+     * holds. A block on an achievement that never reads one is said once per file, and so is one that
+     * asks nothing ({@link GateEvaluator#asksNothing}), which the reader refuses.
+     *
+     * <p>A retired achievement with no block is given to nobody new, which is usually what its author
+     * wants, so nothing is said of it. The one worth a note counted finished quests alone: a save still
+     * holds those, so the players who finished them can be given it by naming them.
+     */
+    private static void validateGrantedBy(@Nonnull AchievementDefinition definition,
+            @Nonnull Map<String, AchievementAsset> files, @Nonnull Set<String> reported,
+            @Nullable GateKindRegistry gateKinds, @Nonnull List<Finding> out) {
+        Achievement achievement = definition.achievement();
+        String fileId = achievement.occurrence() != null ? achievement.occurrence().baseId() : definition.id();
+        AchievementAsset file = files.get(fileId);
+        if (file != null && file.getGrantedBy() != null
+                && (!file.isRetired() || achievement.occurrence() != null) && reported.add(fileId)) {
+            out.add(Finding.warning(DOMAIN, "GRANTED_BY_UNREAD",
+                    "GrantedBy is read only on an achievement retired with Listing.LegacySince that carries no "
+                            + "Occurrence, so here it gives the achievement to nobody", fileId));
+        }
+        if (achievement.grantedBy() != null && GateEvaluator.asksNothing(achievement.grantedBy())) {
+            out.add(Finding.warning(DOMAIN, "GRANTED_BY_ASKS_NOTHING",
+                    "GrantedBy names nothing a save could hold (it is empty, or an entry or an AnyOf route in it "
+                            + "is blank), so it gives the achievement to nobody; name a quest in Quests or a "
+                            + "reading in Factors, in every AnyOf route", definition.id()));
+        }
+        if (file != null && file.isRetired() && file.isEnabled() && file.getGrantedBy() == null
+                && achievement.occurrence() == null && !achievement.isMeta() && countsQuestsAlone(achievement)) {
+            out.add(Finding.info(DOMAIN, "RETIRED_QUESTS_WITHOUT_GRANTED_BY",
+                    "it is retired and counted only finished quests, and a retired achievement's Criteria give it "
+                            + "to nobody new; to give it to players whose save holds those quests, name them in "
+                            + "GrantedBy.Quests", definition.id()));
+        }
+        for (Finding finding : GateValidator.validate(achievement.grantedBy(), DOMAIN, definition.id(),
+                "achievement", gateKinds, GateRuntime.vocabulary()::isRegistered, null)) {
+            out.add(new Finding(finding.severity(), "GRANTED_BY_" + finding.code(),
+                    "in GrantedBy: " + finding.message(), finding.sourceId(), finding.domain()));
+        }
+    }
+
+    /** Is finishing named quests all {@code achievement} ever counted? */
+    private static boolean countsQuestsAlone(@Nonnull Achievement achievement) {
+        for (ObjectiveDef criterion : achievement.criteria()) {
+            if (!COMPLETE_QUEST.equalsIgnoreCase(criterion.kind().trim()) || !criterion.hasTarget()) {
+                return false;
+            }
+        }
+        return !achievement.criteria().isEmpty();
     }
 
     /**
@@ -144,7 +205,8 @@ public final class AchievementPoolValidator {
         String id = definition.id();
         Achievement achievement = definition.achievement();
 
-        if (achievement.criteria().isEmpty() && !achievement.isMeta()) {
+        // Nothing earns a retired achievement by design: it is kept, or given by its GrantedBy.
+        if (achievement.criteria().isEmpty() && !achievement.isMeta() && achievement.legacySince() == null) {
             out.add(Finding.warning(DOMAIN, "NO_CRITERIA",
                     "it has neither Criteria nor MetaChildren, so nothing can ever earn it", id));
         }

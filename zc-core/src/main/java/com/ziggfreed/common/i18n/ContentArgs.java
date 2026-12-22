@@ -6,6 +6,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
@@ -13,6 +14,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.hypixel.hytale.server.core.Message;
+import com.ziggfreed.common.asset.AssetNumbers;
 import com.ziggfreed.common.giver.GiverSuccession;
 import com.ziggfreed.common.spawn.SpawnPlaceNames;
 import com.ziggfreed.common.spawn.SpawnPlaces;
@@ -55,7 +57,11 @@ import com.ziggfreed.common.util.SafeLog;
  *       for that subject now ({@link GiverSuccession}), nested the same way and live like {@value #FOUND};</li>
  *   <li>{@value #NUM}{@code <number>}: a number bound as a typed param, so the reader's client formats it (a
  *       {@code {0, number}} slot): {@code "@num:5"}, {@code "@num:0.6"}; text that reads as no number stays the
- *       literal it was written as.</li>
+ *       literal it was written as;</li>
+ *   <li>{@value #FILE}{@code <sum>}: a number read out of the asset files the server loaded, or worked out of several
+ *       ({@link AssetNumbers}: {@code "@file:Entity/Effects/Yourmod_Chill.Duration"}), bound as {@value #NUM} binds
+ *       one: a line that quotes a file's number points at it and never types a copy of it, so a retune of the file is
+ *       a retune of the line.</li>
  * </ul>
  *
  * <p>A module or a consumer adds words of its own ({@link #source}: zc-track's {@code @build:}, the saved build a key
@@ -106,6 +112,17 @@ public final class ContentArgs {
      * character's own name. Nested as a {@link Message}; it follows who stands, so it is {@link #isLive}.
      */
     public static final String GIVER = "@giver:";
+
+    /**
+     * What starts an argument that reads as a number an asset file holds ({@link AssetNumbers}):
+     * {@code "@file:Item/RootInteractions/Yourmod_Spin.Interactions.0.DurationMs / 1000"}. It follows the file, so it
+     * is {@link #isLive}.
+     */
+    public static final String FILE = "@file:";
+
+    static {
+        SOURCES.put(FILE, AssetNumbers::read);
+    }
 
     private ContentArgs() {
     }
@@ -268,11 +285,34 @@ public final class ContentArgs {
      */
     @Nonnull
     public static Object[] expand(@Nullable List<String> authored, @Nullable ContentTextAsset.ArgLookup more) {
+        return expand(authored, more, new AtomicBoolean());
+    }
+
+    /**
+     * {@link #expand}, or null when nothing answers one of its {@code @} words: for a line that is true only with every
+     * number in it, so it is left out whole, never read with a gap or a figure nothing holds. The log still names the
+     * word ({@link #unanswered}).
+     */
+    @Nullable
+    public static Object[] expandAnswered(@Nullable List<String> authored, @Nullable ContentTextAsset.ArgLookup more) {
+        AtomicBoolean gap = new AtomicBoolean();
+        Object[] out = expand(authored, more, gap);
+        return gap.get() ? null : out;
+    }
+
+    /** {@link #expand}, {@code gap} set when some word was answered by nothing. */
+    @Nonnull
+    private static Object[] expand(@Nullable List<String> authored, @Nullable ContentTextAsset.ArgLookup more,
+            @Nonnull AtomicBoolean gap) {
         Set<String> paired = pairedRoles(authored);
         return ContentTextAsset.expand(authored, sentinel -> {
             Object own = paired.isEmpty() ? nested(sentinel, more) : pairedOrNested(sentinel, paired, more);
             Object found = own != null || more == null ? own : more.resolve(sentinel);
-            return found != null ? found : unanswered(sentinel);
+            if (found == null) {
+                gap.set(true);
+                return unanswered(sentinel);
+            }
+            return found;
         });
     }
 
