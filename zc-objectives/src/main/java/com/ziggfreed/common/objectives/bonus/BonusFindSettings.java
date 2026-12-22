@@ -10,12 +10,14 @@ import com.ziggfreed.common.settings.PlayerSettings;
 import com.ziggfreed.common.settings.page.SettingsRow;
 import com.ziggfreed.common.settings.page.SettingsSection;
 import com.ziggfreed.common.settings.page.SettingsViewer;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The Settings tab's lucky finds card (R915, {@code SettingsSlot.BONUS_FINDS}): one switch, whether the player sees the
  * note a bonus find speaks with ({@link BonusFindNotes}), any mod's find included. Always offered: the note is each
  * player's own call.
  */
+@Internal
 public final class BonusFindSettings {
 
     public static final String ID = "bonusfinds";

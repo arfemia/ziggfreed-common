@@ -102,7 +102,7 @@ import com.ziggfreed.common.world.gather.ShapedBreaks;
  * not) is announced by the one lucky find note ({@link BonusFindNotes}, R915), under the row's own {@code FindKey}
  * headline where it writes one, unless a roll's {@code Cue} already announced it or its find is a reward chest, which stands for itself.
  */
-public final class BonusRowReactions implements MomentListener {
+final class BonusRowReactions implements MomentListener {
 
     /** The one instance; it holds no state. */
     public static final BonusRowReactions INSTANCE = new BonusRowReactions();

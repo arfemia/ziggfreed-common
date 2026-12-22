@@ -10,6 +10,7 @@ import com.ziggfreed.common.ui.route.Destination;
 import com.ziggfreed.common.ui.route.DestinationContext;
 import com.ziggfreed.common.ui.route.DestinationType;
 import com.ziggfreed.common.ui.route.Destinations;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The {@code Trainer} destination, unprefixed because the library owns the trainer page behind it:
@@ -24,6 +25,7 @@ import com.ziggfreed.common.ui.route.Destinations;
  * from, else the first trainer placement standing the character the conversation is with ({@link Trainers#resolve}).
  * Registered at setup by {@code TrainerBootstrap}, before any asset decodes.
  */
+@Internal
 public final class TrainerDestinations {
 
     /** The owner every registration here is attributed to. */

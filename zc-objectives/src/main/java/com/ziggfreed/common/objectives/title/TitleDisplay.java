@@ -18,7 +18,7 @@ import com.ziggfreed.common.ui.name.PlayerDisplayNames;
  * player who left, across a restart too), so a title never tells a viewer who is online; a player
  * showing nothing and one whose title is switched off or unknown read plain either way.
  */
-public final class TitleDisplay {
+final class TitleDisplay {
 
     /** The owner titles contribute under. */
     public static final String OWNER = "ziggfreedcommon:titles";

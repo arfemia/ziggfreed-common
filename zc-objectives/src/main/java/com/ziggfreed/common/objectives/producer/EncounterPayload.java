@@ -10,6 +10,7 @@ import com.ziggfreed.common.encounter.event.EncounterDefeatedEvent;
 import com.ziggfreed.common.encounter.event.EncounterPhaseChangedEvent;
 import com.ziggfreed.common.encounter.event.EncounterWipedEvent;
 import com.ziggfreed.common.progress.runtime.SharedCredit;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * What rides with an {@code ENCOUNTER_DEFEATED}, {@code ENCOUNTER_ATTEMPT} or
@@ -30,6 +31,7 @@ import com.ziggfreed.common.progress.runtime.SharedCredit;
  * @param share       this participant's credited share, 0 to 1 of the top contributor's, or null
  *                    for a phase beat, which is not a settlement
  */
+@Internal
 public record EncounterPayload(@Nonnull UUID runId, @Nonnull String encounterId,
                                @Nonnull IEvent<Void> event, @Nullable Double share) implements SharedCredit {
 

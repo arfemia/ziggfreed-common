@@ -11,6 +11,7 @@ import com.hypixel.hytale.component.ComponentAccessor;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.progress.gate.GateSpec;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * An objective location marker's trigger condition over a {@code Requires} block: the marker sets up its objective
@@ -35,6 +36,7 @@ import com.ziggfreed.common.progress.gate.GateSpec;
  * Registered into the engine's trigger condition map once the Objectives plugin has set up
  * ({@link ZigRequiresBootstrap#registerObjectiveConditions}).
  */
+@Internal
 public final class ZigRequiresMarkerCondition extends ObjectiveLocationTriggerCondition {
 
     /** The authored {@code "Type"} name, the same word every {@code ZigRequires} uses. */

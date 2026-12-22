@@ -7,6 +7,7 @@ import javax.annotation.Nullable;
 
 import com.hypixel.hytale.server.core.plugin.PluginBase;
 import com.ziggfreed.common.reputation.event.ZigReputationRanksHeldEvent;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -18,6 +19,7 @@ import com.ziggfreed.common.util.SafeLog;
  * ({@link PlayerMomentDispatch#fireDeferred}) and is counted once the payout has settled. The same ranks
  * are re-stated at every login and after every change, and a step already met ignores a repeat.
  */
+@Internal
 public final class ZigReputationProducer {
 
     /** Fired once per rank held, per check. */

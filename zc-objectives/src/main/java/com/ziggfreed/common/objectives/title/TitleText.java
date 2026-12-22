@@ -14,6 +14,7 @@ import com.ziggfreed.common.i18n.Msg;
 import com.ziggfreed.common.i18n.NativeNames;
 import com.ziggfreed.common.subject.Subject;
 import com.ziggfreed.common.text.ContentTextAsset;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -30,6 +31,7 @@ import com.ziggfreed.common.util.SafeLog;
  * its {@code {0}} being the name, so a translator chooses the word order per title. A title that
  * ships none follows the name through this library's shared {@code display} line.
  */
+@Internal
 public final class TitleText {
 
     /** The key family the shipped {@code ziggfreedcommon.title.lang} resolves under. */

@@ -56,7 +56,7 @@ import com.ziggfreed.common.util.SafeLog;
  * the full state (an action and, for a toggle, the switch id). EVERY exit path sends a response;
  * one that does not leaves the client spinning forever.
  */
-public final class ProgressionAdminPage extends ToastablePage<ProgressionAdminEventData> {
+final class ProgressionAdminPage extends ToastablePage<ProgressionAdminEventData> {
 
     static final String PAGE_TEMPLATE = "Pages/ZigProgressionAdminPage.ui";
 

@@ -28,6 +28,7 @@ import com.ziggfreed.common.inventory.PlayerAccess;
 import com.ziggfreed.common.progress.LocationTarget;
 import com.ziggfreed.common.progress.ObjectiveIndex;
 import com.ziggfreed.common.progress.runtime.ProgressionRuntime;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -42,6 +43,7 @@ import com.ziggfreed.common.util.SafeLog;
  * it costs one index lookup per player a second. A blank or malformed target never fires (the validators report
  * it). Who is inside what is transient and per process, dropped when the player leaves the server.
  */
+@Internal
 public final class ZigReachLocationProducer extends DelayedEntitySystem<EntityStore> {
 
     /** The objective kind this producer feeds. */

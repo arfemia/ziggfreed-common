@@ -53,7 +53,7 @@ import com.ziggfreed.common.util.SafeLog;
  * opens again on it, the grid at its top. Every {@code handleDataEvent} exit repaints the page, opens another or
  * itself, closes this one, or answers with an empty update.
  */
-public final class TrainerPage extends ToastablePage<TrainerEventData> {
+final class TrainerPage extends ToastablePage<TrainerEventData> {
 
     private static final String CLOSE = "close";
     private static final String TILE = "tile";

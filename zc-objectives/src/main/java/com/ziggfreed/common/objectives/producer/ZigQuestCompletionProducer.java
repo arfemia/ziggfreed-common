@@ -13,6 +13,7 @@ import com.ziggfreed.common.progress.runtime.QuestCompletionQualifier;
 import com.ziggfreed.common.quest.Quest;
 import com.ziggfreed.common.quest.QuestCadence;
 import com.ziggfreed.common.quest.event.QuestClaimedEvent;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -40,6 +41,7 @@ import com.ziggfreed.common.util.SafeLog;
  * the claim itself runs before the knock-on progress this moment causes, which can settle and claim
  * another quest inside it.
  */
+@Internal
 public final class ZigQuestCompletionProducer {
 
     /** Fired once per quest collected. The built-in kind content already authors. */

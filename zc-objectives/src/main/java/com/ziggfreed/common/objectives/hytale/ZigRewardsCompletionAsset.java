@@ -8,6 +8,7 @@ import com.hypixel.hytale.codec.Codec;
 import com.hypixel.hytale.codec.KeyedCodec;
 import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.ziggfreed.common.progress.asset.RewardEntryAsset;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * A completion of one of Hytale's own Objectives that pays through CommonLib's reward kinds, as a Claim each
@@ -22,6 +23,7 @@ import com.ziggfreed.common.progress.asset.RewardEntryAsset;
  * kind another mod registers pays here the day it is installed. Registered at setup by
  * {@link NativeObjectivesBootstrap}; it pays through {@link ZigRewardsCompletion}.
  */
+@Internal
 public final class ZigRewardsCompletionAsset extends ObjectiveCompletionAsset {
 
     /** The authored {@code "Type"} name. */

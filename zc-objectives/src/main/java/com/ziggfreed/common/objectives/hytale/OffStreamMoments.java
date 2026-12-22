@@ -31,7 +31,7 @@ import com.ziggfreed.common.util.SafeLog;
  * {@code STAT_THRESHOLD}, which a task reads for itself as it starts and loads, and {@code DEAL_DAMAGE}, which the
  * stream carries only while a track source names it, a fact the boot audit checks. Never throws.
  */
-public final class OffStreamMoments implements ProgressDispatchTap {
+final class OffStreamMoments implements ProgressDispatchTap {
 
     public static final OffStreamMoments INSTANCE = new OffStreamMoments();
 

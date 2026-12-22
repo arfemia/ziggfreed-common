@@ -33,7 +33,7 @@ import com.ziggfreed.common.util.SafeLog;
  * engine's own line on any throw. The switch is a volatile read per message
  * ({@link TitleOwnerLayers#chat()}), never a file read.
  */
-public final class TitleChat {
+final class TitleChat {
 
     /** The engine's chat line: {@code {username}} and {@code {message}}. */
     static final String PLAYER_MESSAGE_KEY = "server.chat.playerMessage";

@@ -20,6 +20,7 @@ import com.ziggfreed.common.track.TrackReading;
 import com.ziggfreed.common.track.TrackService;
 import com.ziggfreed.common.track.curve.CurveTable;
 import com.ziggfreed.common.track.event.ZigTrackChangedEvent;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -37,6 +38,7 @@ import com.ziggfreed.common.util.SafeLog;
  * paying a Track reward), so every moment goes out DEFERRED onto the player's world thread
  * ({@link PlayerMomentDispatch#fireDeferred}) and is counted once the payout has settled.
  */
+@Internal
 public final class ZigTrackProducer {
 
     private static final String LABEL = "track";

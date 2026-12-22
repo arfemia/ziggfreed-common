@@ -29,7 +29,7 @@ import com.ziggfreed.common.validation.Finding;
  * already written ({@link #GENERATED_TITLE_TAKEN}) and a body that does not decode ({@link #GENERATED_TITLE_UNREADABLE})
  * are WARNINGs beside the core's own findings, logged at each fold.
  */
-public final class TitleGenerators {
+final class TitleGenerators {
 
     /** The audit domain the findings are filed under (the title audit's). */
     static final String DOMAIN = "title";

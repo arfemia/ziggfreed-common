@@ -11,6 +11,7 @@ import com.ziggfreed.common.encounter.event.EncounterPhaseChangedEvent;
 import com.ziggfreed.common.encounter.event.EncounterWipedEvent;
 import com.ziggfreed.common.encounter.ledger.ParticipantShare;
 import com.ziggfreed.common.encounter.run.EncounterRun;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -48,6 +49,7 @@ import com.ziggfreed.common.util.SafeLog;
  * One INFO line per beat says how many were dispatched, so a headless run with nobody in it reads as
  * "dispatched for 0" rather than as silence.
  */
+@Internal
 public final class ZigEncounterProducer {
 
     /**

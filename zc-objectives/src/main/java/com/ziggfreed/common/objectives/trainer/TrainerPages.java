@@ -16,7 +16,7 @@ import com.ziggfreed.common.util.SafeLog;
  * Train answer, a placement's {@code Interact}, a link) and the {@code ZigOpenTrainer} interaction
  * ({@link ZigOpenTrainerInteraction}: an NPC's, a block's or an item's chain) both land here. World thread.
  */
-public final class TrainerPages {
+final class TrainerPages {
 
     private TrainerPages() {
     }

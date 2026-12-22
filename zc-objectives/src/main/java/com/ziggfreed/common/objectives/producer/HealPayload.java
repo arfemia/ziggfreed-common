@@ -14,7 +14,7 @@ import com.ziggfreed.common.track.source.ExactAmountPayload;
  * @param healedRef the player healed (the healer, on a self-heal)
  * @param credited  the health credited, above 0
  */
-public record HealPayload(@Nonnull Ref<EntityStore> healedRef, double credited) implements ExactAmountPayload {
+record HealPayload(@Nonnull Ref<EntityStore> healedRef, double credited) implements ExactAmountPayload {
 
     @Override
     public double exactAmount() {

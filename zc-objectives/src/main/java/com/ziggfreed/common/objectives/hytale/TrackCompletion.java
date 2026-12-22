@@ -18,7 +18,7 @@ import com.ziggfreed.common.util.SafeLog;
  * A track this server does not run, or a completion paying nothing (no price and no amount), pays nothing and says so
  * in the log.
  */
-public final class TrackCompletion extends ObjectiveCompletion {
+final class TrackCompletion extends ObjectiveCompletion {
 
     public TrackCompletion(@Nonnull TrackCompletionAsset asset) {
         super(asset);

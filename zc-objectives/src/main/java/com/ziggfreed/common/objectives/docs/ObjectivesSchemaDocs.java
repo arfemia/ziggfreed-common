@@ -12,6 +12,7 @@ import com.ziggfreed.common.progress.asset.RewardEntryAsset;
 import com.ziggfreed.common.progress.docs.SchemaDocWriter;
 import com.ziggfreed.common.progress.gate.GateClause;
 import com.ziggfreed.common.progress.gate.GateSpec;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * This module's authoring reference, {@code zc-objectives/SCHEMA.md}: the Types CommonLib registers into Hytale's
@@ -25,6 +26,7 @@ import com.ziggfreed.common.progress.gate.GateSpec;
  * live server (the engine's trigger condition map builds its {@code Weather} and {@code HourRange} conditions as it
  * loads, which ask plugins only a server runs), so the task condition's note says where else it goes.
  */
+@Internal
 public final class ObjectivesSchemaDocs {
 
     /** The reference, in reading order: the task, the two completions, the gate's condition, then the shared groups. */

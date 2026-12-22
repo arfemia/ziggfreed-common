@@ -35,7 +35,7 @@ import com.ziggfreed.common.util.SafeLog;
  * sets up at once, never hands that same moment to the next set's tasks. A server with no running
  * {@code ZigMoment} task pays one map read a moment. World thread; never throws.
  */
-public final class MomentTaskFeed implements MomentListener {
+final class MomentTaskFeed implements MomentListener {
 
     public static final MomentTaskFeed INSTANCE = new MomentTaskFeed();
 

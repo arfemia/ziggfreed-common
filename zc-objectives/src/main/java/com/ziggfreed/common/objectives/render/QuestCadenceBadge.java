@@ -8,6 +8,7 @@ import com.hypixel.hytale.server.core.Message;
 import com.ziggfreed.common.i18n.Msg;
 import com.ziggfreed.common.quest.Quest;
 import com.ziggfreed.common.quest.QuestCadence;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * How often a quest comes round, said the same way on every screen that lists quests, so a daily
@@ -20,6 +21,7 @@ import com.ziggfreed.common.quest.QuestCadence;
  * a quest to make this appear and nothing to keep in step: author the {@code Repeat} block and the
  * word follows it. A one-shot has none at all.
  */
+@Internal
 public final class QuestCadenceBadge {
 
     private static final String PREFIX = "ziggfreedcommon.";

@@ -6,6 +6,7 @@ import com.hypixel.hytale.server.core.plugin.PluginBase;
 
 import com.ziggfreed.common.interaction.type.InteractionTypeSpec;
 import com.ziggfreed.common.interaction.type.InteractionTypes;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Registers the Objective Book's interaction Type.
@@ -16,6 +17,7 @@ import com.ziggfreed.common.interaction.type.InteractionTypes;
  * progression runtime ends up running is only settled at the first player-ready, long after the
  * item has decoded, and the page has a localized answer for the case where it does not.
  */
+@Internal
 public final class ObjectiveBookInteractions {
 
     private ObjectiveBookInteractions() {

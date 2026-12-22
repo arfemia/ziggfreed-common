@@ -10,6 +10,7 @@ import javax.annotation.Nonnull;
 import com.ziggfreed.common.feedback.moment.FeedbackEngine;
 import com.ziggfreed.common.progress.runtime.ProgressionFeedbackHook;
 import com.ziggfreed.common.subject.Subject;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Tells the moment engine which quest moments are about a quest the player can already see on their
@@ -33,6 +34,7 @@ import com.ziggfreed.common.subject.Subject;
  * toast marked {@code PlayerLevel}, so the sound, the banner and the command are never touched and an
  * owner who unmarks a toast gets it back.
  */
+@Internal
 public final class TrackedQuestFeedback {
 
     /** The quest engine's moments that name the quest they are about under {@link #QUEST_ARG}. */

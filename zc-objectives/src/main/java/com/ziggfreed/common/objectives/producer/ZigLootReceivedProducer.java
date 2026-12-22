@@ -7,6 +7,7 @@ import javax.annotation.Nullable;
 
 import com.hypixel.hytale.server.core.plugin.PluginBase;
 import com.ziggfreed.common.loot.reward.LootReceivedEvent;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -19,6 +20,7 @@ import com.ziggfreed.common.util.SafeLog;
  * player's world thread ({@link PlayerMomentDispatch#fireDeferred}) and is counted once the payout
  * has settled, never by re-entering the engine mid-payout.
  */
+@Internal
 public final class ZigLootReceivedProducer {
 
     /** Fired once per item a reward payout handed over. */

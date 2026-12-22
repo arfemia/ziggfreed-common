@@ -24,6 +24,7 @@ import com.ziggfreed.common.ui.kit.LedgerModel;
 import com.ziggfreed.common.ui.kit.LedgerPainter;
 import com.ziggfreed.common.ui.kit.LedgerRow;
 import com.ziggfreed.common.ui.kit.LedgerSection;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The Browse list's rules: which achievements a filter keeps, how ladders collapse, which section a row lands
@@ -37,6 +38,7 @@ import com.ziggfreed.common.ui.kit.LedgerSection;
  *
  * <p>Public only for {@link #focus}, the open marks a focused open from outside the book hands the list.
  */
+@Internal
 public final class AchievementBrowse {
 
     /** The section ids (a section's open or closed state rides the book's state under these). */

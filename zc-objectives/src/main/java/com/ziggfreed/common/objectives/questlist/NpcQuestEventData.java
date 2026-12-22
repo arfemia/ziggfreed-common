@@ -17,7 +17,7 @@ import com.hypixel.hytale.codec.builder.BuilderCodec;
  * quest's live state, so the same binding survives a partial update that swaps which quest is on the right; a binding
  * on a live element is never added twice.
  */
-public class NpcQuestEventData {
+class NpcQuestEventData {
 
     public String action;
     public String questId;

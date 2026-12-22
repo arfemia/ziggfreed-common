@@ -52,6 +52,7 @@ import com.ziggfreed.common.quest.QuestEngine.ItemDropDue;
 import com.ziggfreed.common.quest.QuestItemDrop;
 import com.ziggfreed.common.quest.QuestItemDrop.Delivery;
 import com.ziggfreed.common.subject.Subject;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -110,6 +111,7 @@ import com.ziggfreed.common.util.SafeLog;
  * very kill or win unlocked (beat the boss, then bring what it dropped) is already open. Data only: a
  * consumer registers nothing, and it works on a server running this library alone. Never throws.
  */
+@Internal
 public final class QuestItemDrops implements MomentListener {
 
     /** When the hand-out runs. */

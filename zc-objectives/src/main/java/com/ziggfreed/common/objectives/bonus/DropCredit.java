@@ -61,7 +61,7 @@ import com.ziggfreed.common.world.gather.ShapedBreaks;
  * All of it waits on {@link DropContext#live}: until a ZigLootable container has decoded, no break, kill or tick here
  * builds, stores or sweeps anything.
  */
-public final class DropCredit implements MomentListener {
+final class DropCredit implements MomentListener {
 
     /** The one listener. */
     public static final DropCredit INSTANCE = new DropCredit();

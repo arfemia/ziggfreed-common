@@ -1,6 +1,7 @@
 package com.ziggfreed.common.objectives.title.command;
 
 import com.hypixel.hytale.server.core.command.system.basecommands.AbstractCommandCollection;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * {@code /zigtitle} - the admin surface for a player's titles, and every player's way in to the
@@ -25,6 +26,7 @@ import com.hypixel.hytale.server.core.command.system.basecommands.AbstractComman
  * the picker's included, goes through {@code TitleUnlocks}, the path the {@code Title} reward kind
  * pays through.
  */
+@Internal
 public final class ZigTitleCommand extends AbstractCommandCollection {
 
     public ZigTitleCommand() {

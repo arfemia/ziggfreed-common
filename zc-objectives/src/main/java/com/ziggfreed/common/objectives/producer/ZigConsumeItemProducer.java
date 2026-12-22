@@ -30,6 +30,7 @@ import com.hypixel.hytale.server.core.plugin.PluginBase;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.inventory.PlayerAccess;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -47,6 +48,7 @@ import com.ziggfreed.common.util.SafeLog;
  * next removal from it within {@value #DROP_VETO_MS} ms is the drop, never counted; the mark is spent there, so a
  * meal right after still counts. Without it, dropping one consumable and picking it up again would farm a step.
  */
+@Internal
 public final class ZigConsumeItemProducer extends EntityEventSystem<EntityStore, InventoryChangeEvent> {
 
     /** The objective kind this producer feeds. */

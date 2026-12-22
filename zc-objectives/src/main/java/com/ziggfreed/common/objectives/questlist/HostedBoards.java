@@ -30,6 +30,7 @@ import com.ziggfreed.common.cost.Cost;
 import com.ziggfreed.common.i18n.Msg;
 import com.ziggfreed.common.npc.NpcIdentities;
 import com.ziggfreed.common.subject.Subject;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 import com.ziggfreed.common.world.WhereValidator.LoadedWorld;
 
@@ -43,6 +44,7 @@ import com.ziggfreed.common.world.WhereValidator.LoadedWorld;
  * <p>The rules that decide are pure and asserted ({@link #answerSet(Set, Map)}, {@link #firstPoster}); the live
  * reads around them are guarded, so a board catalogue that is not up yet costs the boards, never the page.
  */
+@Internal
 public final class HostedBoards {
 
     /** This library's lang namespace, and the commerce file's domain its refusal lines live under. */

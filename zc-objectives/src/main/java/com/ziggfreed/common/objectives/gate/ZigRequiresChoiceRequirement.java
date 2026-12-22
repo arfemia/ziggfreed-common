@@ -34,7 +34,7 @@ import com.ziggfreed.common.ui.toast.ToastSpec;
  *
  * <p>Registered into the engine's choice requirement map at setup ({@link ZigRequiresBootstrap}).
  */
-public final class ZigRequiresChoiceRequirement extends ChoiceRequirement {
+final class ZigRequiresChoiceRequirement extends ChoiceRequirement {
 
     /** The authored {@code "Type"} name, the same word every {@code ZigRequires} uses. */
     public static final String TYPE_NAME = "ZigRequires";

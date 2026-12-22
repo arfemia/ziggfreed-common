@@ -43,7 +43,7 @@ import com.ziggfreed.common.progress.gate.GateSpec;
  * <p>Registered into the engine's NPC decision condition map at setup ({@link ZigRequiresBootstrap}); a file
  * under {@code Server/NPC/DecisionMaking/Conditions/} or an inline condition can name it.
  */
-public final class ZigRequiresNpcCondition extends SimpleCondition {
+final class ZigRequiresNpcCondition extends SimpleCondition {
 
     /** The authored {@code "Type"} name, the same word every {@code ZigRequires} uses. */
     public static final String TYPE_NAME = "ZigRequires";

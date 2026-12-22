@@ -16,6 +16,7 @@ import com.hypixel.hytale.server.core.ui.builder.EventData;
 
 import com.ziggfreed.common.ui.kit.LedgerPainter;
 import com.ziggfreed.common.ui.kit.LedgerSection;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Everything the Objective Book shows, as one value: which tab, which view of it, the filters, the selected
@@ -33,6 +34,7 @@ import com.ziggfreed.common.ui.kit.LedgerSection;
  * Available and leaves the rest closed without the state knowing which sections exist; a tab hands the set to
  * {@link LedgerPainter#paint} unchanged.
  */
+@Internal
 public record BookState(@Nonnull String tab, @Nonnull String view, @Nonnull String category, @Nonnull String status,
         @Nonnull String sort, @Nonnull String search, @Nonnull String tag, @Nullable String selectedId,
         @Nonnull Set<String> openSections) {

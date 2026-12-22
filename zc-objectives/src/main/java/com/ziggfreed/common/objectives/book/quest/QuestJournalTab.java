@@ -55,6 +55,7 @@ import com.ziggfreed.common.ui.kit.LedgerSection;
 import com.ziggfreed.common.ui.kit.Picture;
 import com.ziggfreed.common.ui.kit.RowSize;
 import com.ziggfreed.common.ui.kit.SegmentPainter;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -72,6 +73,7 @@ import com.ziggfreed.common.util.SafeLog;
  * shell answers Abandon the same way, and reopens for everything else (filters, the search). The verbs are the
  * book's ({@link BookContext#verbs}); a press is dispatched on the quest's live state ({@link QuestActions#dispatch}).
  */
+@Internal
 public final class QuestJournalTab implements BookTab {
 
     /** The tab's document, appended into the shell's {@code #TabBody}. */

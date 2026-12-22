@@ -22,6 +22,7 @@ import com.ziggfreed.common.quest.QuestTurnInSite;
 import com.ziggfreed.common.quest.asset.QuestIndicatorSpec;
 import com.ziggfreed.common.quest.asset.QuestSituation;
 import com.ziggfreed.common.subject.Subject;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.world.WhereValidator.LoadedWorld;
 
 /**
@@ -45,6 +46,7 @@ import com.ziggfreed.common.world.WhereValidator.LoadedWorld;
  *
  * <p>Reads only; world thread, since every engine read is.
  */
+@Internal
 public final class QuestIndicators {
 
     /** One situation a character is in for a player, with the knob that says how it shows. */

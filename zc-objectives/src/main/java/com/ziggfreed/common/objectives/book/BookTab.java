@@ -3,6 +3,8 @@ package com.ziggfreed.common.objectives.book;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import com.ziggfreed.common.util.Internal;
+
 /**
  * One of the book's tabs, painted inside the shell. The shell owns the frame, the rail, the header band, the
  * toasts and the answer to every event; a tab owns its document (appended into the shell's {@code #TabBody}
@@ -16,6 +18,7 @@ import javax.annotation.Nullable;
  * every other {@link BookActions} action by reopening on the next state, so a tab need take only what it can show
  * better than that (a selection, a section toggle, a pin, a claim).
  */
+@Internal
 public interface BookTab {
 
     /** {@link ObjectiveBookPage#TAB_QUESTS} or {@link ObjectiveBookPage#TAB_ACHIEVEMENTS}. */

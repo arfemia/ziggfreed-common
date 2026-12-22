@@ -64,7 +64,7 @@ import com.ziggfreed.common.util.SafeLog;
  * consumer's theme paints at build, so an authored card colour is the owner's last word and an
  * absent one keeps the theme.
  */
-public final class TrackedQuestHud extends KeyedCustomHud implements TrackedQuestHuds.Tracker {
+final class TrackedQuestHud extends KeyedCustomHud implements TrackedQuestHuds.Tracker {
 
     /** The HUD's key on the native per-player {@code HudManager}, under this library's own id. */
     public static final String HUD_KEY = "ziggfreedcommon:quest_tracker";

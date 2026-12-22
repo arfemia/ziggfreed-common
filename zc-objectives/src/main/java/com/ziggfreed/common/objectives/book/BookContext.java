@@ -18,6 +18,7 @@ import com.ziggfreed.common.subject.Subject;
 import com.ziggfreed.common.ui.ZigSearchRow;
 import com.ziggfreed.common.ui.route.Destination;
 import com.ziggfreed.common.ui.toast.ToastSpec;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -29,6 +30,7 @@ import com.ziggfreed.common.util.SafeLog;
  * <p>In a build the builders are the build's own and nothing is answered (the build is the answer). For an
  * event they are fresh, made on first use, and {@link #sendPartial} sends what they hold and starts new ones.
  */
+@Internal
 public final class BookContext {
 
     /** The shell's host for the active tab's document. */

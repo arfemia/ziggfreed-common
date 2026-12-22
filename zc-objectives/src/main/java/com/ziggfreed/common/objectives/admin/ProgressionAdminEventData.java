@@ -11,7 +11,7 @@ import com.hypixel.hytale.codec.builder.BuilderCodec;
  * in {@code id}) or {@code editor} (open the in-game editor whose wizard id is {@code id}). The page
  * holds no filter state, so the full state a binding carries is exactly these two fields.
  */
-public class ProgressionAdminEventData {
+class ProgressionAdminEventData {
 
     public String action;
 

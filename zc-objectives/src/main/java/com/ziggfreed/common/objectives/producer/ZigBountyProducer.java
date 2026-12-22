@@ -21,6 +21,7 @@ import com.ziggfreed.common.commerce.fold.CommerceCatalogs;
 import com.ziggfreed.common.progress.DispatchOptions;
 import com.ziggfreed.common.quest.event.QuestClaimedEvent;
 import com.ziggfreed.common.subject.Subject;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -41,6 +42,7 @@ import com.ziggfreed.common.util.SafeLog;
  * own world thread ({@link PlayerMomentDispatch#onPlayerThread}) with nothing left in flight. A quest no board posts
  * is not a contract and fires nothing here.
  */
+@Internal
 public final class ZigBountyProducer {
 
     /** A board contract collected. */

@@ -38,7 +38,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
  * each step counts the whole quantity. A bench tier that takes a recipe's whole craft time away (none the game
  * ships) finishes a timed recipe's batch in one step, which counts one.
  */
-public final class CraftUnits {
+final class CraftUnits {
 
     private CraftUnits() {
     }

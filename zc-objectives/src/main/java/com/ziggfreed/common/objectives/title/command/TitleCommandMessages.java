@@ -13,7 +13,7 @@ import com.ziggfreed.common.i18n.Msg;
  * types back. Keys live in {@code ziggfreedcommon.title.command.lang}; a command and argument
  * DESCRIPTION is a key too, which the engine's help resolves.
  */
-public final class TitleCommandMessages {
+final class TitleCommandMessages {
 
     /** The key family every line here resolves under (the shipped file name, minus {@code .lang}). */
     public static final String PREFIX = "ziggfreedcommon.title.command.";

@@ -13,5 +13,5 @@ import com.ziggfreed.common.progress.runtime.MomentPayload;
  *
  * @param event the round-start event exactly as {@link ZigInstanceRoundProducer} received it
  */
-public record InstanceRoundStartedPayload(@Nonnull InstanceRoundStartedEvent event) implements MomentPayload {
+record InstanceRoundStartedPayload(@Nonnull InstanceRoundStartedEvent event) implements MomentPayload {
 }

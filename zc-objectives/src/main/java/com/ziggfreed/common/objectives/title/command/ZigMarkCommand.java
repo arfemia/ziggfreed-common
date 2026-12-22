@@ -18,6 +18,7 @@ import com.ziggfreed.common.command.AbstractTargetPlayerCommand;
 import com.ziggfreed.common.entity.title.ZigTitleComponent;
 import com.ziggfreed.common.objectives.title.MarkConfig;
 import com.ziggfreed.common.objectives.title.MarkUnlocks;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * {@code /zigmark} - the admin surface for a player's marks (the signs beside a name), through the one write path the
@@ -36,6 +37,7 @@ import com.ziggfreed.common.objectives.title.MarkUnlocks;
  * it, and the console holds everything. Every line is a key of {@code ziggfreedcommon.title.command.lang}
  * ({@link TitleCommandMessages}, under {@code mark.}). A player chooses which mark shows in the title picker.
  */
+@Internal
 public final class ZigMarkCommand extends AbstractCommandCollection {
 
     public ZigMarkCommand() {

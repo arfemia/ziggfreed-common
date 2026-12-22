@@ -27,7 +27,7 @@ import com.ziggfreed.common.util.SafeLog;
  * @param qualifier how the item was used, or null for an unqualified use
  * @param amount    how much the use counts for, 1 or more
  */
-public record ProgressCredit(@Nonnull String kind, @Nonnull String target, @Nullable String qualifier,
+record ProgressCredit(@Nonnull String kind, @Nonnull String target, @Nullable String qualifier,
                              long amount) {
 
     /** The kind a node that names none credits. */

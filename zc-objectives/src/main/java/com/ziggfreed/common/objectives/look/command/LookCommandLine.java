@@ -2,11 +2,14 @@ package com.ziggfreed.common.objectives.look.command;
 
 import javax.annotation.Nonnull;
 
+import com.ziggfreed.common.util.Internal;
+
 /**
  * What the look family is CALLED: the family, its verbs and arguments, and the one console line the reward kind hands a
  * retry queue. A leaf that imports nothing, so anything that spells one of these names can do so without dragging a
  * command into the layer below. The engine binds arguments by NAME, so {@link #grant} spells its flags out.
  */
+@Internal
 public final class LookCommandLine {
 
     /** The command family every look verb hangs off. */

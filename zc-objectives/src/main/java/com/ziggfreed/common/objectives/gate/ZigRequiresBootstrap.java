@@ -10,6 +10,7 @@ import com.hypixel.hytale.server.core.entity.entities.player.pages.choices.Choic
 import com.hypixel.hytale.server.core.modules.entity.condition.Condition;
 import com.hypixel.hytale.server.core.plugin.PluginBase;
 import com.hypixel.hytale.server.core.plugin.PluginManager;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -32,6 +33,7 @@ import com.ziggfreed.common.util.SafeLog;
  * down. None is guarded: a failed registration throws here, at setup, rather than surfacing later as an
  * unknown Type inside an owner's pack (R700). Registration only ({@code RootRegistrationOnlyTest}).
  */
+@Internal
 public final class ZigRequiresBootstrap {
 
     private ZigRequiresBootstrap() {

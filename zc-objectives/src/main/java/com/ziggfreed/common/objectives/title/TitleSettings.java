@@ -16,12 +16,14 @@ import com.ziggfreed.common.settings.page.SettingsSection;
 import com.ziggfreed.common.settings.page.SettingsViewer;
 import com.ziggfreed.common.ui.hud.command.HudMessages;
 import com.ziggfreed.common.ui.hud.settings.HudSettingsPages;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The Settings tab's Title card: a tile naming the title the player shows and how many they have earned, opening the
  * picker (whose Back returns here), shown while any title or look is on offer; and, for the HUD page's own audience
  * alone, a tile opening the server's HUD layout.
  */
+@Internal
 public final class TitleSettings {
 
     public static final String ID = "title";

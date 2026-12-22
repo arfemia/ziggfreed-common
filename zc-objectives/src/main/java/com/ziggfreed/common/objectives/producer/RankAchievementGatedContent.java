@@ -23,6 +23,7 @@ import com.ziggfreed.common.progress.gate.GatedContent;
 import com.ziggfreed.common.progress.runtime.ProgressionRuntime;
 import com.ziggfreed.common.progress.runtime.ProgressionTexts;
 import com.ziggfreed.common.reputation.ReputationFactors;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -39,6 +40,7 @@ import com.ziggfreed.common.util.SafeLog;
  * and a consumer's own achievements list beside the library's. Registered by
  * {@code ProgressionDefaults.install}, so a server running the library alone has it.
  */
+@Internal
 public final class RankAchievementGatedContent {
 
     /** The id this source registers under. */

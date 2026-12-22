@@ -21,7 +21,7 @@ import com.ziggfreed.common.subject.Subject;
  * ({@code ProgressionDefaults.fireProgressDirty}) and never flushed, like any write that goes around the engines. A
  * subject with no component reads as seen just now ({@link Long#MAX_VALUE}) and remembers nothing.
  */
-public final class ComponentSeenMarks implements SeenMarks {
+final class ComponentSeenMarks implements SeenMarks {
 
     /** The marks on the wall clock. */
     public static final ComponentSeenMarks INSTANCE = new ComponentSeenMarks(System::currentTimeMillis);

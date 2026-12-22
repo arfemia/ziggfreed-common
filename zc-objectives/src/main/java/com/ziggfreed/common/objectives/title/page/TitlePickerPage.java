@@ -84,7 +84,7 @@ import com.ziggfreed.common.util.SafeLog;
  * destination handed it, and none when it was opened from the world. Every exit path sends an update or hands the
  * screen to another page.
  */
-public final class TitlePickerPage extends ToastablePage<TitlePickerEventData> {
+final class TitlePickerPage extends ToastablePage<TitlePickerEventData> {
 
     static final String PAGE_TEMPLATE = "Pages/ZigTitlePickerPage.ui";
 

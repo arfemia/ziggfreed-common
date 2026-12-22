@@ -12,7 +12,7 @@ import com.ziggfreed.common.subject.Subject;
  * built only when somebody listens, dispatched on the calling (world) thread, never able to take
  * the write that caused it down. Fired by {@link TitleUnlocks} alone, and only for a REAL change.
  */
-public final class TitleEvents {
+final class TitleEvents {
 
     private static final NativeEventSeam SEAM = new NativeEventSeam("[title]");
 

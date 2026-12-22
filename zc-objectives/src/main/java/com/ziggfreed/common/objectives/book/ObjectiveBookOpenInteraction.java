@@ -26,7 +26,7 @@ import com.ziggfreed.common.interaction.type.InteractionOutcome;
  * straight to a chosen tab, say) would add its own codec leaf and be authored in object form,
  * the way any per-item-parameterised Type is.
  */
-public final class ObjectiveBookOpenInteraction extends SimpleInstantInteraction {
+final class ObjectiveBookOpenInteraction extends SimpleInstantInteraction {
 
     /** The authored {@code "Type"} name. */
     public static final String TYPE_NAME = "ZigOpenObjectiveBook";

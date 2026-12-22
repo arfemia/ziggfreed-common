@@ -31,7 +31,7 @@ import com.ziggfreed.common.util.SafeLog;
  * Browse filtered to the category, that subcategory's section open and the category's others closed.
  * Opened on the player's own ref; the menu's Quests and Achievements tabs open the bare two.
  */
-public final class ObjectiveBookDestinations {
+final class ObjectiveBookDestinations {
 
     public static final String OWNER = "ziggfreedcommon";
     public static final String QUEST_LOG_TYPE = "Quest_Log";

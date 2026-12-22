@@ -65,6 +65,7 @@ import com.ziggfreed.common.ui.kit.Stat;
 import com.ziggfreed.common.ui.kit.TilePainter;
 import com.ziggfreed.common.ui.kit.Tone;
 import com.ziggfreed.common.ui.kit.ViewTabPainter;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -96,6 +97,7 @@ import com.ziggfreed.common.util.SafeLog;
  * <p>The tab never spells a template's child ids: the kit's painters address the segments, rows, tiles, the page and
  * the empty states inside the ids this class names.
  */
+@Internal
 public final class AchievementsTab implements BookTab {
 
     /** The tab's document, appended into the shell's {@code #TabBody}. */

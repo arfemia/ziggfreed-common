@@ -5,6 +5,7 @@ import javax.annotation.Nonnull;
 import com.hypixel.hytale.server.core.plugin.PluginBase;
 import com.ziggfreed.common.currency.ZigCurrencyEarnedEvent;
 import com.ziggfreed.common.currency.ZigCurrencySpentEvent;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -18,6 +19,7 @@ import com.ziggfreed.common.util.SafeLog;
  * every moment goes out DEFERRED onto the player's world thread ({@link PlayerMomentDispatch#fireDeferred}), as
  * {@link ZigLootReceivedProducer}'s do. A wallet held by anything but an online player is skipped there.
  */
+@Internal
 public final class ZigCurrencyProducer {
 
     /** A wallet paid into. */
