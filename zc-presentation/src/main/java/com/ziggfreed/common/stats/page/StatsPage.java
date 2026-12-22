@@ -190,10 +190,12 @@ public final class StatsPage extends ZigPage<StatsEventData> {
         }
         List<StatPageEntry> rest = new ArrayList<>(all);
         rest.removeAll(vitals);
-        // Those a link asked for, then group by group, what counts before what waits, and ids that start alike together.
+        // Those a link asked for, then group by group, what counts before what waits, what is no stat (a track, whose
+        // page opens the stats behind it) before the stats, and ids that start alike together.
         rest.sort(Comparator.comparingInt((StatPageEntry entry) -> asked(entry))
                 .thenComparing(StatPageEntry::group, StatGroups.ORDER)
                 .thenComparing(entry -> entry.state() == StatPageEntry.State.IDLE)
+                .thenComparing(entry -> StatWords.isShown(entry.id()))
                 .thenComparing(StatPageEntry::id, String.CASE_INSENSITIVE_ORDER));
         List<String> groups = new ArrayList<>();
         groups.add(ALL);

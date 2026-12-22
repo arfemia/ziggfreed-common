@@ -9,6 +9,9 @@ target.all = everything
 target.none = nothing
 target.more = {0} and more
 
+# What a running boost that lifts nothing yet waits for, when its own condition has no words.
+waiting = Something this boost needs isn't met right now.
+
 # A length of time. {0} the hours, minutes or seconds, {1} the minutes or seconds after it.
 time.hours = {0, number}h {1, number}m
 time.hours_only = {0, number}h

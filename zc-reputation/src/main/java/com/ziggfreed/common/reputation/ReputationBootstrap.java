@@ -117,8 +117,10 @@ public final class ReputationBootstrap {
      */
     private static void registerTracks(@Nonnull PluginBase plugin) {
         // Each native group's own gain stat (TrackGain_<Id>), made as the groups load, whether its ladder gives it a
-        // track or not: the store that names them loads before every pack's items and effects (the wiring root).
-        TrackGainStatTypes.registerRoster(ReputationTracks.OWNER, ReputationGain::statRoster);
+        // track or not: the store that names them loads before every pack's items and effects (the wiring root). Shown
+        // as the reputation line is, never among what raises XP.
+        TrackGainStatTypes.registerRoster(ReputationTracks.OWNER, ReputationGain::statRoster,
+                ReputationGain.GLOBAL_STAT);
         try {
             plugin.getEventRegistry().register(LoadedAssetsEvent.class, ReputationGroup.class,
                     (LoadedAssetsEvent<String, ReputationGroup, DefaultAssetMap<String, ReputationGroup>> event) ->

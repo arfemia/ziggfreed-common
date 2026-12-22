@@ -376,8 +376,8 @@ public final class Boosts {
     /**
      * Every timed boost running for the live player {@code playerId} now: each server one, then their own, in the
      * order they began, leaving out a start whose boost is gone, switched off or out of season. What the tiles
-     * show (those whose {@code Requires} the player meets now), and what a consumer's page lists. On the player's
-     * world thread.
+     * show (those whose {@code Requires} the player meets now), and what a consumer's page lists, asking
+     * {@link #waitsFor} of each: one that waits runs its time out and lifts nothing. On the player's world thread.
      */
     @Nonnull
     public static List<Running> running(@Nonnull UUID playerId) {
@@ -396,6 +396,28 @@ public final class Boosts {
             }
         }
         return out;
+    }
+
+    /**
+     * What {@code running} still waits for before it lifts the live player {@code playerId}'s gains, as the player
+     * reads it: the condition of its {@code Requires} they do not meet now, in the words Your Stats gives it. Null for
+     * one that lifts now. A page lists a waiting boost as waiting, never among those working. On their world thread.
+     */
+    @Nullable
+    public static Message waitsFor(@Nonnull UUID playerId, @Nonnull Running running) {
+        GateSpec live = running.boost().liveRequires();
+        Ref<EntityStore> ref = PlayerAccess.liveRef(playerId);
+        if (passes(live, ref)) {
+            return null;
+        }
+        Message needs = null;
+        try {
+            needs = ref == null || !ref.isValid() ? null
+                    : StoreGates.needs(live, GateQuery.of(FactorContext.about(ref.getStore(), ref)));
+        } catch (Throwable t) {
+            SafeLog.fine("[boost] what a boost waits for could not be read: " + t.getMessage());
+        }
+        return needs != null ? needs : BoostText.line("waiting");
     }
 
     /**

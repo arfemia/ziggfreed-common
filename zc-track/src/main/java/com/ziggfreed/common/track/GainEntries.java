@@ -18,11 +18,8 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.factor.FactorContext;
 import com.ziggfreed.common.i18n.Msg;
 import com.ziggfreed.common.loot.stamp.StatWords;
-import com.ziggfreed.common.progress.gate.GateEvaluator;
 import com.ziggfreed.common.progress.gate.GateQuery;
-import com.ziggfreed.common.progress.gate.GateRefusal;
 import com.ziggfreed.common.progress.gate.GateSpec;
-import com.ziggfreed.common.progress.gate.RefusalLines;
 import com.ziggfreed.common.progress.gate.StoreGates;
 import com.ziggfreed.common.stats.condition.ActConditions;
 import com.ziggfreed.common.stats.condition.BoundGrants;
@@ -290,15 +287,8 @@ public final class GainEntries implements StatPageSource {
     /** What the player at {@code player} still lacks of {@code gate}, else what it asks; null for one asking nothing. */
     @Nullable
     private static Message needs(@Nullable GateSpec gate, @Nonnull Ref<EntityStore> player) {
-        if (gate == null) {
-            return null;
-        }
-        List<GateRefusal> asks = StoreGates.refusals(gate,
-                GateQuery.of(FactorContext.about(player.getStore(), player)));
-        if (asks.isEmpty()) {
-            asks = GateEvaluator.asks(gate);
-        }
-        return asks.isEmpty() ? null : RefusalLines.bestLineOf(asks);
+        return gate == null ? null
+                : StoreGates.needs(gate, GateQuery.of(FactorContext.about(player.getStore(), player)));
     }
 
     /** {@code value} to one decimal, as every total here reads. */

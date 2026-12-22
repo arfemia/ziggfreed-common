@@ -1,6 +1,7 @@
 package com.ziggfreed.common.track;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 
 import javax.annotation.Nonnull;
@@ -233,7 +234,7 @@ public final class TrackBootstrap {
         // read at the rebuild, so every online player's grants are rebuilt too.
         events.register(LoadedAssetsEvent.class, EntityStatType.class,
                 (LoadedAssetsEvent<String, EntityStatType, IndexedLookupTableAssetMap<String, EntityStatType>> event) ->
-                        statsLoaded());
+                        statsLoaded(event.getLoadedAssets().keySet()));
         plugin.getEventRegistry().registerGlobal(RemovedPlayerFromWorldEvent.class, SourceBatch::onLeftWorld);
         plugin.getEventRegistry().register(PlayerDisconnectEvent.class, SourceBatch::onDisconnect);
         // The anti-abuse watches (SK10): each player's moves, looks and interactions for the Idle factor (zc-core's
@@ -246,8 +247,12 @@ public final class TrackBootstrap {
         WorldEvictors.registerEvictor(ItemSpawnedMobs::forgetWorld);
     }
 
-    /** A stat load: every compiled gain plan built again and every online player's grants rebuilt. */
-    private static void statsLoaded() {
+    /**
+     * A stat load: every compiled gain plan built again, every online player's grants rebuilt, and the made gain stats
+     * made again where {@code statIds} name one they are shown as.
+     */
+    private static void statsLoaded(@Nonnull Collection<String> statIds) {
+        TrackGainStatTypes.statsLoaded(statIds);
         GainPlans.invalidateAll();
         TrackDerived.rebuildAllOnline();
     }
