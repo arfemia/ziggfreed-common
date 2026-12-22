@@ -133,8 +133,9 @@ public final class TrackSettingsAsset implements JsonAssetWithMap<String, Defaul
                         (o, v) -> o.hideFromTooltip = v, o -> o.hideFromTooltip,
                         (o, p) -> o.hideFromTooltip = p.hideFromTooltip)
                 .metadata(EditorSchema.defaultValue(false))
-                .documentation("Whether the game leaves a track's gain stat off an item's tooltip. False when "
-                        + "unauthored: an item raising one track's gains says so.").add()
+                .documentation("Whether the game leaves a track's gain stat off an item's tooltip, which "
+                        + "also takes it off the Your Stats page. False when unauthored: an item "
+                        + "raising one track's gains says so.").add()
                 .build();
 
         public GainStats() {

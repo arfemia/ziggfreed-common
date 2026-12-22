@@ -5,5 +5,5 @@
   "Max": 0.0,
   "Shared": false,
   "HideFromTooltip": false,
-  "Tags": { "ZigGrantFamily": [ "Combat" ], "ZigIcon": [ "UI/StatusEffects/Burn.png" ] }
+  "Tags": { "ZigStatGroup": [ "Defense" ], "ZigGrantFamily": [ "Combat" ], "ZigIcon": [ "UI/StatusEffects/Burn.png" ] }
 }

@@ -1,0 +1,11 @@
+$ZW = "../Common/ZigKit.ui";
+
+// One thing to pick whose whole line is its name, 290 x 100 (four lines of name and its state) with 8 after it and 4 under it (two a row take 596), appended
+// by com.ziggfreed.common.ui.kit.PickTilePainter into a wrapping grid and addressed by index as "#Grid[i] #Tile": the
+// kit's @ZigPickTile (Common/ZigKit.ui).
+
+Group #ZigPickTile {
+  Anchor: (Width: 290, Height: 100, Right: 8, Bottom: 4);
+
+  $ZW.@ZigPickTile #Tile {}
+}

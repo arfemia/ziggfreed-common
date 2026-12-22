@@ -5,5 +5,5 @@
   "Max": 0.0,
   "Shared": false,
   "HideFromTooltip": false,
-  "Tags": { "ZigCeiling": [ "100" ] }
+  "Tags": { "ZigStatGroup": [ "Body" ], "ZigCeiling": [ "100" ] }
 }

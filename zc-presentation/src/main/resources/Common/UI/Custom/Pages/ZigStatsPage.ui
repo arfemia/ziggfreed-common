@@ -1,0 +1,98 @@
+$C = "../Common.ui";
+$F = "../Common/ZigFrames.ui";
+$ZK = "../Common/ZigTokens.ui";
+$ZX = "../Common/ZigText.ui";
+$ZW = "../Common/ZigKit.ui";
+
+// Your Stats (com.ziggfreed.common.stats.page.StatsPage): what a player's stats are and what gives them, inside the
+// shared menu frame (its rail first, the Your Stats tab selected; the frame owns the size, the padding and the close
+// button). #StatsBody fills the menu's body, 1274 wide (MenuFrame.BODY_WIDTH):
+//
+//   #StatsTitle, #StatsLead   the title and what the page is for
+//   #StatsVitals              health, stamina and mana, three of the kit's large pick tiles (Pages/ZigPickTileLarge.ui,
+//                             424 each with its gap)
+//   #StatsGroups              the groups that hold something, one kit segment each, hidden while there is no other
+//   #StatsColumns             left #GridCol (620): #StatsNote, the one line for a player nothing gives a stat yet, over
+//                             #StatsScroll holding #StatsGrid, every other stat as a pick tile (Pages/ZigPickTile.ui, two a row take 596,
+//                             inside the 8 of padding and the 12 a shown scrollbar takes); right #RightPanel, the
+//                             bordered card holding the kit's reading page
+//
+// Picking a tile repaints #StatsGrid and #Page in place, so the grid keeps its scroll.
+//
+// Shipped once in ziggfreed-common; neutral Zig* ids. Smoke-test in-game.
+
+$C.@PageOverlay {}
+
+$F.@ZigMenuFrame {
+  #Content {
+    Group #StatsBody {
+      FlexWeight: 1;
+      LayoutMode: Top;
+
+      Label #StatsTitle {
+        Anchor: (Height: 28, Bottom: 2);
+        Text: "";
+        Style: (...$ZX.@ZigTitleStyle, VerticalAlignment: Center, WrapMaxLines: 1);
+      }
+
+      Label #StatsLead {
+        Anchor: (Bottom: 10);
+        Text: "";
+        Style: (...$ZX.@ZigCaptionStyle, VerticalAlignment: Start, Wrap: true);
+      }
+
+      Group #StatsVitals {
+        LayoutMode: Left;
+        Anchor: (Height: 76, Bottom: 12);
+      }
+
+      Group #StatsGroups {
+        LayoutMode: Left;
+        Anchor: (Height: $ZK.@ZigControlHeight, Bottom: 12);
+      }
+
+      Group #StatsColumns {
+        FlexWeight: 1;
+        LayoutMode: Left;
+
+        Group #GridCol {
+          Anchor: (Width: 620);
+          LayoutMode: Top;
+
+          Label #StatsNote {
+            Padding: (Full: 12);
+            Text: "";
+            Visible: false;
+            Style: (...$ZX.@ZigLeadStyle, VerticalAlignment: Start);
+          }
+
+          Group #StatsScroll {
+            FlexWeight: 1;
+            LayoutMode: TopScrolling;
+            ScrollbarStyle: $C.@DefaultScrollbarStyle;
+            Padding: (Right: 8);
+            KeepScrollPosition: true;
+
+            Group #StatsGrid {
+              LayoutMode: LeftWrap;
+            }
+          }
+        }
+
+        Group #GridGutter {
+          Anchor: (Width: 12);
+        }
+
+        Group #RightPanel {
+          FlexWeight: 1;
+          LayoutMode: Top;
+          Background: (TexturePath: "../Common/ContainerPanelPatch.png", Border: 4);
+
+          $ZW.@ZigDetailPage #Page {
+            FlexWeight: 1;
+          }
+        }
+      }
+    }
+  }
+}

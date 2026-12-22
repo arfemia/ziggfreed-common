@@ -32,7 +32,7 @@ Group #ZigPlayModeCard {
     Label #Label {
       Anchor: (Height: 52, Bottom: $ZK.@ZigSpace2);
       Text: "";
-      Style: (...$ZX.@ZigTitleStyle, HorizontalAlignment: Center, VerticalAlignment: Center);
+      Style: (...$ZX.@ZigTitleStyle, HorizontalAlignment: Center, VerticalAlignment: Center, WrapMaxLines: 2);
     }
 
     Label #CardSub {
