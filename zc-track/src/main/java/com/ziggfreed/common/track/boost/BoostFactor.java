@@ -8,7 +8,9 @@ import javax.annotation.Nullable;
 
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.ziggfreed.common.stats.sources.StatContribution.State;
 import com.ziggfreed.common.track.GainCall;
+import com.ziggfreed.common.track.GainTerm;
 import com.ziggfreed.common.track.TrackStore;
 import com.ziggfreed.common.track.TrackStores;
 import com.ziggfreed.common.track.asset.TrackAsset;
@@ -33,6 +35,10 @@ import com.ziggfreed.common.track.gain.GainStep;
  * <p>The sum is the boosts' own: the {@code Bonus} beside it adds to it rather than multiplying it, because the
  * track's {@code Gain.Additive} names both (the gain pipeline runs them as one step); the cap bounds the boosts alone, and with them a prestiged climb's extra on a track whose
  * {@code Prestige.InBoostCap} counts it as one of the player's own boosts (R852).
+ *
+ * <p>An explained gain is told every boost summed, with the time it has left; the ones a stronger boost of their scope
+ * shuts out ({@code HighestOnly}) and the ones whose {@code Requires} the player does not meet as not counting (one out
+ * of season is not told at all); and what the cap took back.
  */
 public final class BoostFactor implements GainFactor {
 
@@ -48,6 +54,14 @@ public final class BoostFactor implements GainFactor {
         boolean conditional() {
             return boost.season() != null || boost.liveRequires() != null;
         }
+
+        /** What it adds, as an explained gain is told it at {@code nowMs}. */
+        @Nonnull
+        GainTerm term(long nowMs) {
+            Double left = endsAt == Long.MAX_VALUE ? null : Math.max(0L, endsAt - nowMs) / 1000.0;
+            return GainTerm.adds(GainTerm.BOOST + boost.getId(), percent).lasting(left)
+                    .requiring(boost.liveRequires());
+        }
     }
 
     /** What lifts the track now: the candidates, the earliest end among them, and whether any is conditional. */
@@ -56,21 +70,49 @@ public final class BoostFactor implements GainFactor {
         /**
          * The multiplier the candidates apply for the player at {@code ref}, the conditional ones asked now, with
          * {@code prestige} (a prestiged climb's extra counted inside the cap, 0 for none) as one more of the player's
-         * own lifts.
+         * own lifts. {@code told} is the gain that asked to be explained, null for none.
          */
-        double multiplier(@Nullable Ref<EntityStore> ref, double prestige) {
+        double multiplier(@Nullable Ref<EntityStore> ref, double prestige, @Nullable GainCall told) {
             List<BoostStack.Lift> lifts = new ArrayList<>(candidates.size() + 1);
+            List<GainTerm> terms = told == null ? null : new ArrayList<>(candidates.size() + 1);
+            long now = told == null ? 0L : System.currentTimeMillis();
             for (Candidate candidate : candidates) {
                 if (!candidate.conditional() || (candidate.boost().isPresent()
                         && Boosts.passes(candidate.boost().liveRequires(), ref))) {
                     lifts.add(new BoostStack.Lift(candidate.percent(), candidate.scope()));
+                    if (terms != null) {
+                        terms.add(candidate.term(now));
+                    }
+                } else if (told != null && candidate.boost().isPresent()) {
+                    told.say(candidate.term(now).notCounting(State.WAITING));
                 }
             }
             if (prestige != 0.0) {
                 lifts.add(new BoostStack.Lift(prestige, BoostScope.PERSONAL));
+                if (terms != null) {
+                    terms.add(GainTerm.adds(GainTerm.PRESTIGE, prestige));
+                }
             }
             BoostSettingsAsset settings = BoostSettingsConfig.getInstance().settings();
-            return BoostStack.multiplier(BoostStack.percent(lifts, settings.cap(), settings.highestOnly()));
+            double multiplier = BoostStack.multiplier(
+                    BoostStack.percent(lifts, settings.cap(), settings.highestOnly()));
+            if (terms != null) {
+                say(told, terms, lifts, settings.highestOnly(), multiplier);
+            }
+            return multiplier;
+        }
+
+        /** Tell {@code told} each of {@code lifts} as its {@code terms} read, and what the limits took back. */
+        private static void say(@Nonnull GainCall told, @Nonnull List<GainTerm> terms,
+                @Nonnull List<BoostStack.Lift> lifts, boolean highestOnly, double multiplier) {
+            boolean[] counted = new boolean[lifts.size()];
+            double total = BoostStack.total(lifts, highestOnly, counted);
+            for (int i = 0; i < counted.length; i++) {
+                told.say(counted[i] ? terms.get(i) : terms.get(i).notCounting(State.OUTDONE));
+            }
+            if (multiplier != BoostStack.multiplier(total) || total < -100.0) {
+                told.say(GainTerm.held(GainFactors.BOOST, (multiplier - 1.0) * 100.0 - total));
+            }
         }
     }
 
@@ -85,12 +127,13 @@ public final class BoostFactor implements GainFactor {
         if (lifts.conditional()) {
             return (call, amount) -> amount * live(scope, lifts, call, prestige);
         }
-        double fixed = lifts.multiplier(null, 0.0);
-        double prestiged = prestige == 0.0 ? fixed : lifts.multiplier(null, prestige);
+        double fixed = lifts.multiplier(null, 0.0, null);
+        double prestiged = prestige == 0.0 ? fixed : lifts.multiplier(null, prestige, null);
         if (fixed == 1.0 && prestiged == 1.0 && lifts.until() == Long.MAX_VALUE) {
             return GainStep.NONE;
         }
-        return (call, amount) -> System.currentTimeMillis() < lifts.until()
+        // An explained gain sums the same lifts again, to the same number, so it can say each of them.
+        return (call, amount) -> !call.explaining() && System.currentTimeMillis() < lifts.until()
                 ? amount * (call.before().prestige() > 0 ? prestiged : fixed)
                 : amount * live(scope, lifts, call, prestige);
     }
@@ -113,12 +156,13 @@ public final class BoostFactor implements GainFactor {
     private static double live(@Nonnull GainScope scope, @Nonnull Lifts compiled, @Nonnull GainCall call,
             double prestige) {
         double own = call.before().prestige() > 0 ? prestige : 0.0;
+        GainCall told = call.explaining() ? call : null;
         long now = System.currentTimeMillis();
         if (now < compiled.until()) {
-            return compiled.multiplier(call.ref(), own);
+            return compiled.multiplier(call.ref(), own, told);
         }
         GainPlans.invalidate(call.playerId());
-        return collect(scope, now).multiplier(call.ref(), own);
+        return collect(scope, now).multiplier(call.ref(), own, told);
     }
 
     /** Every boost lifting {@code scope}'s track at {@code nowMs}. */
@@ -137,7 +181,7 @@ public final class BoostFactor implements GainFactor {
      */
     static double multiplier(@Nonnull String trackId, @Nullable String categoryId, @Nullable HeldBoosts held,
             @Nullable Ref<EntityStore> ref) {
-        return collect(trackId, categoryId, held, System.currentTimeMillis()).multiplier(ref, 0.0);
+        return collect(trackId, categoryId, held, System.currentTimeMillis()).multiplier(ref, 0.0, null);
     }
 
     /** Every boost lifting {@code trackId} at {@code nowMs}, the player's own starts read off {@code held}. */

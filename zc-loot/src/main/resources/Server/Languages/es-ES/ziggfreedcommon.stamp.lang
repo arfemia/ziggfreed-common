@@ -1,2 +1,11 @@
 header = Mejoras
 stat.durability = Durabilidad {value}
+
+# A stat's amount, wherever one is shown. It reads on the stat's own item-tooltip row (client.itemTooltip.stats.<StatId>,
+# such as "Fire Resistance: {value}%"), its {value} the signed amount below ({0} the amount; a .percent one adds the
+# sign); a stat no tooltip row names reads as stat.row ({0} the stat, {1} the signed amount).
+stat.row = {0}: {1}
+amount.more = +{0, number}
+amount.less = -{0, number}
+amount.more.percent = +{0, number}%
+amount.less.percent = -{0, number}%

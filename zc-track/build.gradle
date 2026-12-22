@@ -22,8 +22,9 @@ dependencies {
     // The reward entry shape an unlock pays, the shared category leaves, the objective-target namer and
     // the schema reference writer.
     implementation project(':zc-progression')
-    // StatMirror, the one writer of a level onto a native stat channel.
-    implementation project(':zc-entity')
+    // StatMirror, the one writer of a level onto a native stat channel. `api`, since GainTerm's public signature
+    // returns a StatContribution (the row a stat's giver and a gain's share) and BoundGrants.Held.
+    api project(':zc-entity')
     // WorldSelector and MatchRank, the one "which worlds?" a world's track rules file names (Where). One-way:
     // zc-world sits on zc-core and zc-entity alone and never reaches up here.
     implementation project(':zc-world')
