@@ -5,23 +5,23 @@ $ZX = "../Common/ZigText.ui";
 $ZS = "../Common/ZigStyles.ui";
 $ZW = "../Common/ZigKit.ui";
 
-// One thing to pick on a grid of things that each have steps (a skill at its trainer, its lessons the steps), 236 x 100
-// with 8 to its right and 8 under it (four a row take 4 x 244 = 976, a row of them 108 high), appended by
-// com.ziggfreed.common.ui.kit.StepTilePainter into a wrapping grid and addressed by index as "#Grid[i] #Tile". The whole
-// tile is ONE button on vanilla's Memories tile, ZigTileStyle at rest and ZigTileSelectedStyle while it is the one being
-// read, swapped by reference as a ware's is (Common/ZigStyles.ui). Inside it, 8 + 40 + 8 + 16 + 4 + 18 + 6 = 100:
-//   #Pic    the 40px picture
-//   #Name   the headline face, one line, shrinking to the caption step before it gives up
-//   #Sub    one caption line under the name ("3 of 4 learned")
-//   #Level  a number in gold at the end (a skill's level), hidden until a tile has one
-//   #Strip  the steps, one kit strip cell at 16 each (StripPainter, no tooltips inside a button), and #Span after them
-//           (hidden until a tile has words there: how many steps the strip leaves out)
-//   #State  one line in its tone's colour: what is ready, else what comes next
-//   #Mark   the kit's gold edge, shown while something on the tile waits for the player
+// One thing to pick on a grid of things that each have steps (a skill at its trainer, its lessons the steps), 236 wide
+// and 100 high (#TileStrut) with 8 to its right and 8 under it (four a row take 4 x 244 = 976, a row of them 108 high),
+// taller when its words need it, appended by com.ziggfreed.common.ui.kit.StepTilePainter into a wrapping grid and
+// addressed by index as "#Grid[i] #Tile". The whole tile is ONE button on vanilla's Memories tile, ZigTileStyle at rest
+// and ZigTileSelectedStyle while it is the one being read, swapped by reference as a ware's is (Common/ZigStyles.ui).
+// Inside it, 8 + 40 + 8 + 16 + 4 + 18 + 6 = 100:
+//   #TileHead  the kit's tile head (@ZigTileHead): #Pic at 40, #Name on its own line, #Sub under it ("3 of 4 learned")
+//              and #Level at the end, a number in gold (a skill's level), empty until a tile has one
+//   #Strip     the steps, one kit strip cell at 16 each (StripPainter, no tooltips inside a button), and #Span after
+//              them (hidden until a tile has words there: how many steps the strip leaves out)
+//   #State     in its tone's colour: what is ready, else what comes next
+//   #Mark      the kit's gold edge, shown while something on the tile waits for the player
 // Nothing inside carries a tooltip, so a click anywhere reaches the tile; the tile's own tooltip is the button's.
 
 Group #ZigStepTile {
-  Anchor: (Width: 236, Height: 100, Right: $ZK.@ZigSpace2, Bottom: $ZK.@ZigSpace2);
+  LayoutMode: Full;
+  Anchor: (Width: 236, Right: $ZK.@ZigSpace2, Bottom: $ZK.@ZigSpace2);
 
   Button #Tile {
     Anchor: (Full: 0);
@@ -31,64 +31,43 @@ Group #ZigStepTile {
 
     Group #TileBody {
       Anchor: (Full: 0);
-      LayoutMode: Top;
-      Padding: (Left: 12, Right: 10, Top: 8, Bottom: 6);
+      LayoutMode: Left;
 
-      Group #TileHead {
-        LayoutMode: Left;
-        Anchor: (Height: $ZK.@ZigPicTile);
-
-        $ZW.@ZigPicture #Pic {
-          @Size = $ZK.@ZigPicTile;
-          @Anchor = (Right: 10);
-        }
-
-        Group #NameCol {
-          FlexWeight: 1;
-          LayoutMode: Top;
-
-          Label #Name {
-            Anchor: (Height: 21);
-            Text: "";
-            Style: (...$ZX.@ZigHeadStyle, TextColor: $ZK.@ZigInkStrong, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: $ZT.@ZigFontCaption);
-          }
-
-          Label #Sub {
-            Anchor: (Height: 19);
-            Text: "";
-            Style: (...$ZX.@ZigCaptionStyle, Wrap: true, WrapMaxLines: 1);
-          }
-        }
-
-        Label #Level {
-          Anchor: (Width: 48, Height: $ZK.@ZigPicTile);
-          Text: "";
-          Visible: false;
-          Style: (FontSize: $ZT.@ZigFontDisplayLarge, TextColor: $ZK.@ZigMarkLit, RenderBold: true, FontName: "Secondary", HorizontalAlignment: End, VerticalAlignment: Center, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: $ZT.@ZigFontSubtitle);
-        }
+      Group #TileStrut {
+        Anchor: (Width: 0, Height: 100);
       }
 
-      Group #StripLine {
-        LayoutMode: Left;
-        Anchor: (Height: 16, Top: 8);
+      Group #TileLines {
+        FlexWeight: 1;
+        LayoutMode: Top;
+        Padding: (Left: 12, Right: 10, Top: 8, Bottom: 6);
 
-        $ZW.@ZigStrip #Strip {
-          @Anchor = (Height: 16);
+        $ZW.@ZigTileHead #TileHead {
+          @Foot = 22;
         }
 
-        Label #Span {
-          FlexWeight: 1;
-          Anchor: (Height: 16);
+        Group #StripLine {
+          LayoutMode: Left;
+          Anchor: (Height: 16, Top: 8);
+
+          $ZW.@ZigStrip #Strip {
+            @Anchor = (Height: 16);
+          }
+
+          Label #Span {
+            FlexWeight: 1;
+            Anchor: (Height: 16);
+            Text: "";
+            Visible: false;
+            Style: (...$ZX.@ZigSmallCapsStyle, HorizontalAlignment: End, Wrap: true, WrapMaxLines: 1);
+          }
+        }
+
+        Label #State {
+          Anchor: (Top: 4);
           Text: "";
-          Visible: false;
-          Style: (...$ZX.@ZigSmallCapsStyle, HorizontalAlignment: End, Wrap: true, WrapMaxLines: 1);
+          Style: (FontSize: $ZT.@ZigFontCaption, TextColor: $ZK.@ZigInkBody, RenderBold: true, VerticalAlignment: Center, Wrap: true);
         }
-      }
-
-      Label #State {
-        Anchor: (Height: 18, Top: 4);
-        Text: "";
-        Style: (FontSize: $ZT.@ZigFontCaption, TextColor: $ZK.@ZigInkBody, RenderBold: true, VerticalAlignment: Center, Wrap: true, WrapMaxLines: 1);
       }
     }
 

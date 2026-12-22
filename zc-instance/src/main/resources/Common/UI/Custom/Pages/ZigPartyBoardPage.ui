@@ -104,7 +104,7 @@ $F.@ZigDecoratedFrame {
 
       Group #WantTiles {
         LayoutMode: Left;
-        Anchor: (Height: 32, Bottom: 16);
+        Anchor: (Bottom: 16);
       }
 
       Label #NoteHead {

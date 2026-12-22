@@ -353,7 +353,8 @@ final class TreePage extends PickPage<TreeEventData> {
             cmd.clear(TreePagePlan.BUILD_TILES);
             Anchor tiles = new Anchor();
             tiles.setWidth(Value.of((toolbar.builds().size() + (lockedHere ? 1 : 0)) * TreePagePlan.TILE_STEP));
-            tiles.setHeight(Value.of(38));
+            tiles.setTop(Value.of(3));
+            tiles.setBottom(Value.of(3));
             cmd.setObject(TreePagePlan.BUILD_TILES + ".Anchor", tiles);
             appendTiles(cmd, events, TreePagePlan.BUILD_TILES, toolbar.builds(), lockedHere ? toolbar.locked() : null,
                     toolbar.lockedAt());
@@ -392,15 +393,19 @@ final class TreePage extends PickPage<TreeEventData> {
 
     /**
      * One tile per build into {@code row}, each named by its own number (build IV reads 4 whatever else is open), the one
-     * in use lit and unpressable, every other opening Compare beside the one in use.
+     * in use lit, ticked and unpressable, every other opening Compare beside the one in use. A tile holds the number
+     * alone, which fits in every language, and its mark's words ("Build 2: in use") are on its tooltip.
      */
     private static void appendBuildTiles(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
             @Nonnull String row, @Nonnull List<PickService.LoadoutView> builds) {
         for (PickService.LoadoutView build : builds) {
-            Message label = TreeText.line(build.active() ? "tree.build.in_use" : "tree.build", build.slot());
-            SegmentPainter.append(cmd, events, row, label, build.active(), false, false,
-                    build.active() ? null : EventData.of("Action", TreeActions.OPEN)
+            boolean active = build.active();
+            String tile = SegmentPainter.append(cmd, events, row, TreeText.line("tree.build", build.slot()), active,
+                    active, false, active ? null : EventData.of("Action", TreeActions.OPEN)
                             .append("Tab", TreePagePlan.OPEN_COMPARE + build.slot()));
+            if (active) {
+                SegmentPainter.tooltip(cmd, tile, TreeText.line("tree.build.in_use", build.slot()));
+            }
         }
     }
 
@@ -420,14 +425,17 @@ final class TreePage extends PickPage<TreeEventData> {
     }
 
     /**
-     * The next build not open yet, a tile of its own among the open ones in build order ("Build 2: locked"), so a
+     * The next build not open yet, a tile of its own among the open ones in build order (its number, a lock,
+     * and "Build 2: locked" on its tooltip), so a
      * player learns it exists where they use their builds; a press says how it opens
      * ({@link TreePagePlan#lockedToast}).
      */
     private static void appendLockedTile(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
             @Nonnull String row, @Nonnull PickService.LockedLoadout locked) {
-        SegmentPainter.append(cmd, events, row, TreeText.line("tree.build.locked", locked.slot()), false, false, false,
-                EventData.of("Action", TreeActions.TOOL).append("Tab", TreePagePlan.TOOL_LOCKED_BUILD));
+        String tile = SegmentPainter.append(cmd, events, row, TreeText.line("tree.build", locked.slot()), false, false,
+                false, EventData.of("Action", TreeActions.TOOL).append("Tab", TreePagePlan.TOOL_LOCKED_BUILD));
+        SegmentPainter.lock(cmd, tile);
+        SegmentPainter.tooltip(cmd, tile, TreeText.line("tree.build.locked", locked.slot()));
     }
 
     /** The panel reading the talent picked; painted whole both ways, so an update repaints it cleanly. */

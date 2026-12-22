@@ -5,27 +5,31 @@ $ZX = "../Common/ZigText.ui";
 
 // One titled run of tiles with its heading at the side, for a list that must show many runs at once (a menu of
 // tracks' Overview), appended by com.ziggfreed.common.ui.kit.TilePainter.sideSection into a list and addressed by index
-// as "#List[i] #Id": the heading (#HeadLabel, the section label face, one line: a long name shrinks to the caption
-// step, then ends in "...", as a tree column's does) over its meta (#Meta, two caption lines at most) in a 112 column,
-// then #SecGrid, the wrapping grid the run's tiles are appended into, taking the rest of the row. The same ids as
-// Pages/ZigTileSection.ui's heading, whose heading takes a line of its own: this one costs no height, so a run is as
-// tall as its tiles. The painter sets the run's height (its rows of tiles, never less than the heading's
-// 8 + 22 + 34 = 64) as one whole Anchor with the gap under it; the 64 here, one row of compact track tiles, only
-// stands until it does.
+// as "#List[i] #Id": the heading (#HeadLabel, the section label face at the caption step, wrapping onto as many lines as
+// it needs) over its meta (#Meta, two caption lines at most) in a 124 column, then #SecGrid, the wrapping grid the run's
+// tiles are appended into, taking the rest of the row. The same ids as Pages/ZigTileSection.ui's heading, whose heading
+// takes a line of its own: this one costs no height. The run fixes none: it is as tall as the taller of its heading and
+// its tiles' rows, a row as tall as its tallest tile (the client measures a wrapping grid row by row at the width it is
+// given), and never less than one row of compact track tiles (#RunStrut, 64), so a tile whose name wraps, which only the
+// player's own client knows, pushes the next run down.
 
 Group #ZigTileSectionSide {
   LayoutMode: Left;
-  Anchor: (Height: 64, Bottom: $ZK.@ZigSpace1);
+  Anchor: (Bottom: $ZK.@ZigSpace1);
+
+  Group #RunStrut {
+    Anchor: (Width: 0, Height: 64);
+  }
 
   Group #SecSide {
     LayoutMode: Top;
-    Anchor: (Width: 112, Right: $ZK.@ZigSpace3);
+    Anchor: (Width: 124, Right: $ZK.@ZigSpace2);
     Padding: (Top: $ZK.@ZigSpace2);
 
     Label #HeadLabel {
-      Anchor: (Height: 22);
+      Anchor: (Top: 3, Bottom: 3);
       Text: "";
-      Style: (...$ZX.@ZigSectionLabelStyle, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: $ZT.@ZigFontCaption, Wrap: true, WrapMaxLines: 1);
+      Style: (...$ZX.@ZigSectionLabelStyle, FontSize: $ZT.@ZigFontCaption, LetterSpacing: 0, Wrap: true);
       TextTooltipStyle: $C.@DefaultTextTooltipStyle;
     }
 

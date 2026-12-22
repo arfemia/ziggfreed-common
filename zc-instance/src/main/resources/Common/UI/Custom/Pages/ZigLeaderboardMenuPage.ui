@@ -24,7 +24,7 @@ $ZW = "../Common/ZigKit.ui";
 // #TabRow, the periods, always is, so a long name wraps inside its tile rather than ending in an ellipsis.
 // Both rows wrap onto a second line rather than run off the edge, and each has an optional
 // section label above it. #SplitRow shows only on a tab with a split (LeaderboardSplit): its
-// choices as two-line choice tiles in #SplitBar, one row of them, then #Pick, the vanilla dropdown the
+// choices as two-line choice tiles in #SplitBar, wrapping past its room, then #Pick, the vanilla dropdown the
 // achievements page uses, 320 wide for one thing alone ("The Crypt: Daily Run"); the menu body holds about
 // six choices beside it. #VariantRow shows only while the picked thing has variants (a boss's party
 // sizes, LeaderboardSplit.Variant): the thing's own columns first, then each variant, as two-line choice tiles in
@@ -140,12 +140,16 @@ $F.@ZigMenuFrame {
 
       Group #SplitRow {
         LayoutMode: Left;
-        Anchor: (Height: 44, Top: 12);
+        Anchor: (Top: 12);
         Visible: false;
+
+        Group #SplitStrut {
+          Anchor: (Width: 0, Height: 44);
+        }
 
         Group #SplitBar {
           FlexWeight: 1;
-          LayoutMode: Left;
+          LayoutMode: LeftWrap;
         }
 
         $C.@DropdownBox #Pick {
@@ -165,8 +169,12 @@ $F.@ZigMenuFrame {
 
       Group #ControlBar {
         LayoutMode: Left;
-        Anchor: (Height: 54, Top: 12);
+        Anchor: (Top: 12);
         Visible: false;
+
+        Group #ControlStrut {
+          Anchor: (Width: 0, Height: 54);
+        }
 
         Group #SortGroup {
           FlexWeight: 1;
@@ -181,7 +189,6 @@ $F.@ZigMenuFrame {
 
           Group #SortBar {
             LayoutMode: Left;
-            Anchor: (Height: $ZK.@ZigControlHeight);
 
             $ZW.@ZigSegment #SortBest {
               @Anchor = (Right: 6);
@@ -208,7 +215,6 @@ $F.@ZigMenuFrame {
 
           Group #ViewBar {
             LayoutMode: Left;
-            Anchor: (Height: $ZK.@ZigControlHeight);
 
             $ZW.@ZigSegment #ViewRankings {
               @Anchor = (Right: 6);

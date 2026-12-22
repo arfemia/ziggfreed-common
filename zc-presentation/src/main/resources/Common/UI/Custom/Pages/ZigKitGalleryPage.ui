@@ -758,12 +758,12 @@ $F.@ZigDecoratedFrame {
 
       Group #GalSegments {
         LayoutMode: Left;
-        Anchor: (Height: 32, Bottom: 12);
+        Anchor: (Bottom: 12);
       }
 
       Group #GalSegmentsTwo {
         LayoutMode: Left;
-        Anchor: (Height: 44, Bottom: 12);
+        Anchor: (Bottom: 12);
       }
 
       // ── Tiles ──

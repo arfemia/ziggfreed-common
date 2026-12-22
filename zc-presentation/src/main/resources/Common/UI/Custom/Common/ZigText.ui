@@ -10,7 +10,8 @@ $ZK = "ZigTokens.ui";
 // title on the selected row) lives in Common/ZigStyles.ui, the theme document, instead.
 //
 // A one-line label says Wrap with WrapMaxLines 1, and the client ends it with "..."; a label that must fit a fixed
-// width shrinks, never under the floor. The look is the game's Chapter screen: what is read takes the Default face
+// width shrinks, never under the floor. The client shrinks only a label that does not wrap: ShrinkTextToFit beside
+// Wrap does nothing. The look is the game's Chapter screen: what is read takes the Default face
 // (Nunito Sans); titles, heads, marks and buttons take the headline face (FontName "Secondary", Lexend Bold) in
 // capitals. The gold gradient over a title is its Label's own MaskTexturePath ("../Common/TextGradient.png" from
 // Pages/), which no style carries, so a style here writes the title white for the mask to colour.
@@ -31,6 +32,9 @@ $ZK = "ZigTokens.ui";
 // The label inside every kit Button (#Label): the headline face in capitals, shrinking to fit a fixed width, never
 // under 13.
 @ZigButtonLabelStyle = LabelStyle(FontSize: $ZT.@ZigFontBody, TextColor: $ZK.@ZigInkBright, RenderBold: true, FontName: "Secondary", RenderUppercase: true, HorizontalAlignment: Center, VerticalAlignment: Center, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: $ZT.@ZigFontCaption);
+// The label of a choice tile (@ZigSegment): the button label at the caption step, wrapping instead
+// of shrinking, so a long word pair takes a second line (two are 32 high, a tile's height) and never ends in "...".
+@ZigChoiceLabelStyle = LabelStyle(...@ZigButtonLabelStyle, FontSize: $ZT.@ZigFontCaption, ShrinkTextToFit: false, Wrap: true);
 // A tile's or a card's name: one line.
 @ZigRowTitleStyle = LabelStyle(FontSize: $ZT.@ZigFontEmphasis, TextColor: $ZK.@ZigInkStrong, RenderBold: true, VerticalAlignment: Center, Wrap: true, WrapMaxLines: 1);
 // A kit list row's name (Pages/ZigLedgerRow*.ui): the row title's look, wrapping onto a second line rather than
