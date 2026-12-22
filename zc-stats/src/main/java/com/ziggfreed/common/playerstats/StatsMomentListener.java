@@ -15,7 +15,7 @@ import com.ziggfreed.common.progress.runtime.MomentListener;
  * the store's says. Registered once at the library-default rank; it never refuses a moment and never
  * writes progression. World thread, inside the producing dispatch.
  */
-public final class StatsMomentListener implements MomentListener {
+final class StatsMomentListener implements MomentListener {
 
     @Override
     public void react(@Nonnull Moment moment) {

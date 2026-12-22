@@ -6,6 +6,8 @@ import java.util.UUID;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import com.ziggfreed.common.util.Internal;
+
 /**
  * Where a stat write is ranked, beside the player's own record: the one place the store hands the stat
  * board what moved. {@link PlayerStats} feeds it after every write it keeps, and the ready pass feeds it
@@ -15,6 +17,7 @@ import javax.annotation.Nullable;
  * <p>The library fills it at setup with the stat board; {@link #NONE} is the answer before that, and a
  * feed that throws costs only its own ranking, never the count.
  */
+@Internal
 public interface StatRankFeed {
 
     /** Ranks nothing. */

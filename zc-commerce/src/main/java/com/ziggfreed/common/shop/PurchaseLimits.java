@@ -3,6 +3,8 @@ package com.ziggfreed.common.shop;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import com.ziggfreed.common.util.Internal;
+
 /**
  * How often one buyer may take the same offer.
  *
@@ -13,6 +15,7 @@ import javax.annotation.Nullable;
  * the day boundary the engine threads through a purchase, the lifetime one never resets. Set both
  * and both hold, which is how "twice a day, ten times ever" is expressed.
  */
+@Internal
 public final class PurchaseLimits {
 
     /** No limit of any kind. */

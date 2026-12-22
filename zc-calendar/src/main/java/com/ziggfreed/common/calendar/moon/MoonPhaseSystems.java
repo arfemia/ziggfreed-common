@@ -11,6 +11,7 @@ import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.events.ecs.MoonPhaseChangeEvent;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.calendar.CalendarRuntime;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -23,6 +24,7 @@ import com.ziggfreed.common.util.SafeLog;
  * event, never the resource. A change asks the calendar to look again at once, so a moon event rises without
  * waiting for the minute tick.
  */
+@Internal
 public final class MoonPhaseSystems {
 
     private MoonPhaseSystems() {

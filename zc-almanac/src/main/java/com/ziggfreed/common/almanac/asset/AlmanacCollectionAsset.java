@@ -16,6 +16,7 @@ import com.ziggfreed.common.progress.gate.GateSpec;
 import com.ziggfreed.common.progress.gate.StoreGates;
 import com.ziggfreed.common.text.ContentTextAsset;
 import com.ziggfreed.common.ui.page.LinkAsset;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The items a player can find this season, as a grid in a season page's {@code Sections}. Each item
@@ -39,6 +40,7 @@ import com.ziggfreed.common.ui.page.LinkAsset;
  *                 "Destination": { "Type": "Shop", "Shop": "Spring_Fair_Stall" } } } }
  * }</pre>
  */
+@Internal
 public final class AlmanacCollectionAsset {
 
     @Nullable private ContentTextAsset text;

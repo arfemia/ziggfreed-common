@@ -22,6 +22,7 @@ import com.ziggfreed.common.playerstats.PlayerStats;
 import com.ziggfreed.common.playerstats.PlayerStatsComponent;
 import com.ziggfreed.common.playerstats.StatKeys;
 import com.ziggfreed.common.playerstats.ZcStats;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -37,6 +38,7 @@ import com.ziggfreed.common.util.SafeLog;
  * absolute values a second run would leave as they were, the claim id is {@value #CLAIM} in each, and the
  * old file stays where it is, for an older build rolled back to.
  */
+@Internal
 public final class EncounterBoardImport {
 
     /** The claim both imports take: in the stat board's {@code imports}, and in a player's record. */

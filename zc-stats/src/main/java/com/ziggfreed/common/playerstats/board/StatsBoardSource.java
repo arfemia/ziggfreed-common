@@ -30,6 +30,7 @@ import com.ziggfreed.common.playerstats.StatKind;
 import com.ziggfreed.common.playerstats.StatsSwitch;
 import com.ziggfreed.common.playerstats.asset.StatAsset;
 import com.ziggfreed.common.playerstats.asset.StatConfig;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * What the stat board asks of the store, answered from the stat files: the board runs while the store
@@ -45,6 +46,7 @@ import com.ziggfreed.common.playerstats.asset.StatConfig;
  * page's lines, each named by its own key, while the page's owner is switched on; with the owner off they
  * show no column, so the page's section shows no tab.
  */
+@Internal
 public final class StatsBoardSource implements StatBoardSource {
 
     @Override

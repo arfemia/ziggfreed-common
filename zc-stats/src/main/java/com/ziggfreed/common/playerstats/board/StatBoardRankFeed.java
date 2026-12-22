@@ -8,11 +8,13 @@ import javax.annotation.Nullable;
 
 import com.ziggfreed.common.instance.leaderboard.statboard.StatBoard;
 import com.ziggfreed.common.playerstats.StatRankFeed;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The stat store's writes, ranked on zc-instance's stat board: each move is the board's own of the same
  * name, and the board keeps only the lines some section names and decides which periods a write reaches.
  */
+@Internal
 public final class StatBoardRankFeed implements StatRankFeed {
 
     @Override

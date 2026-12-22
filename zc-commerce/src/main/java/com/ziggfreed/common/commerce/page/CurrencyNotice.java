@@ -22,6 +22,7 @@ import com.ziggfreed.common.ui.toast.ToastDelivery;
 import com.ziggfreed.common.ui.toast.ToastKind;
 import com.ziggfreed.common.ui.toast.ToastLine;
 import com.ziggfreed.common.ui.toast.ToastSpec;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -46,6 +47,7 @@ import com.ziggfreed.common.util.SafeLog;
  * engine's own observer, the library's default engine and a consumer's replacement alike: it works on a
  * server running only this library, and a consumer's own earn announcement is untouched.
  */
+@Internal
 public final class CurrencyNotice {
 
     /** The headline, the wallet's name in {0}. */

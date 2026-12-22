@@ -40,7 +40,7 @@ import it.unimi.dsi.fastutil.ints.IntSet;
  * empty or null, so zc fails closed. A membership lookup that throws (the TagSet plugin off, say) answers
  * false and says so once.
  */
-public final class EngineReputationNative implements ReputationNative {
+final class EngineReputationNative implements ReputationNative {
 
     private static final AtomicBoolean WARNED_MEMBERSHIP = new AtomicBoolean();
 

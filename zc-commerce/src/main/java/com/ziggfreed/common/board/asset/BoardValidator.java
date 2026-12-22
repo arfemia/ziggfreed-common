@@ -29,6 +29,7 @@ import com.ziggfreed.common.quest.asset.QuestObjectiveAsset;
 import com.ziggfreed.common.shop.asset.ShopValidator;
 import com.ziggfreed.common.ui.UiRetint;
 import com.ziggfreed.common.ui.kit.ZigTokens;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.validation.Finding;
 import com.ziggfreed.common.validation.TextKeyAudit;
 import com.ziggfreed.common.world.WhereValidator;
@@ -50,6 +51,7 @@ import com.ziggfreed.common.world.WhereValidator;
  * <p>An id the mod gate refused is named by no line, as {@link ShopValidator} says: a board's refusals are
  * read off {@link BoardConfig}, a wallet's through {@link ShopValidator.CurrencyProbe#refused}.
  */
+@Internal
 public final class BoardValidator {
 
     /** The content family these findings belong to. */

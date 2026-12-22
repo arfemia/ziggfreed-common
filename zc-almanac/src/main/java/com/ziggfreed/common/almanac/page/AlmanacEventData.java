@@ -13,7 +13,7 @@ import com.ziggfreed.common.ui.menu.ZigMenu;
  * painted them), {@code section} (open the button the last build painted on the {@code section}-th part; on a
  * row of buttons, the {@code link}-th of the row), or {@code close}; a rail click carries {@code menu} instead.
  */
-public class AlmanacEventData {
+class AlmanacEventData {
 
     /** The year chip that reads every season together. */
     public static final String EVERY = "every";

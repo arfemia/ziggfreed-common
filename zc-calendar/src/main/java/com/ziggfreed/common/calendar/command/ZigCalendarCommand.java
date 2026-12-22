@@ -1,6 +1,7 @@
 package com.ziggfreed.common.calendar.command;
 
 import com.hypixel.hytale.server.core.command.system.basecommands.AbstractCommandCollection;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * {@code /zigcalendar} - the admin surface over this server's calendar events.
@@ -15,6 +16,7 @@ import com.hypixel.hytale.server.core.command.system.basecommands.AbstractComman
  * <p>No permission check is written here: the engine derives one node per command from the plugin and the
  * command names and refuses the call before a body runs. A force lives in memory only.
  */
+@Internal
 public final class ZigCalendarCommand extends AbstractCommandCollection {
 
     public ZigCalendarCommand() {

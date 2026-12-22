@@ -11,6 +11,7 @@ import javax.annotation.Nullable;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Rank, self-healing. A check reads one reputation's rank (where earned standing falls) for one
@@ -28,6 +29,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
  * <p>The memory is TRANSIENT and single-process: nothing is saved, {@link #forget} drops a player at
  * disconnect, and a restart starts everyone with a hydrate.
  */
+@Internal
 public final class ReputationRankWatch {
 
     /** Where a check came from. */

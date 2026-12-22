@@ -1,10 +1,13 @@
 package com.ziggfreed.common.playerstats;
 
+import com.ziggfreed.common.util.Internal;
+
 /**
  * The ids of the stats the library counts in code rather than off a {@code From} list, each shipped as
  * its own {@code Server/ZiggfreedCommon/Stats/<Id>.json}. The spellings are the ones every save already
  * holds, so a stat that moves here from a consumer keeps its tallies.
  */
+@Internal
 public final class ZcStats {
 
     /** How many times the player has died. */

@@ -9,8 +9,10 @@ import java.util.function.Predicate;
 import javax.annotation.Nonnull;
 
 import com.ziggfreed.common.occurrence.Occurrence;
+import com.ziggfreed.common.util.Internal;
 
 /** What changed between two looks at the calendar. Pure. */
+@Internal
 public final class CalendarTransitions {
 
     private CalendarTransitions() {

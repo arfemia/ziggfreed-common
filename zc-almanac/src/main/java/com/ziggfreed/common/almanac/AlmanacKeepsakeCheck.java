@@ -14,6 +14,7 @@ import com.ziggfreed.common.achievement.asset.AchievementAsset;
 import com.ziggfreed.common.achievement.asset.AchievementAssetStore;
 import com.ziggfreed.common.almanac.asset.AlmanacEntryAsset;
 import com.ziggfreed.common.almanac.asset.AlmanacEntryConfig;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 import com.ziggfreed.common.validation.BootAudit;
 import com.ziggfreed.common.validation.Finding;
@@ -41,6 +42,7 @@ import com.ziggfreed.common.validation.ValidationReport;
  * ({@code AlmanacValidator.audit()}) carries them instead and counts them with the rest. While the owner
  * has the Almanac switched off, off means absent and neither says anything.
  */
+@Internal
 public final class AlmanacKeepsakeCheck {
 
     /** The content family these findings belong to. */

@@ -78,6 +78,7 @@ import com.ziggfreed.common.ui.name.PlayerDisplayNames;
 import com.ziggfreed.common.ui.page.PlateComposition;
 import com.ziggfreed.common.ui.route.Destination;
 import com.ziggfreed.common.ui.route.Destinations;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -99,6 +100,7 @@ import com.ziggfreed.common.util.SafeLog;
  * <p><b>Dates are counted in the event's own clock</b>, the last day included: on a run's last day the
  * page says "Last day", and a run from October 1 to November 3 has 28 days left on October 7.
  */
+@Internal
 public final class AlmanacView {
 
     /** The category every season's achievements file under. */

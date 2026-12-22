@@ -9,6 +9,7 @@ import com.hypixel.hytale.codec.KeyedCodec;
 import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.ziggfreed.common.asset.EditorSchema;
 import com.ziggfreed.common.progress.asset.ObjectiveLeafAsset;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * One entry of a stat's {@code From} list: which produced moments count toward it, written in the same
@@ -24,6 +25,7 @@ import com.ziggfreed.common.progress.asset.ObjectiveLeafAsset;
  * <p>The leaf's {@code Amount} ("how many are needed") means nothing here; {@code Count} says what a
  * moment is worth instead.
  */
+@Internal
 public final class StatSourceAsset extends ObjectiveLeafAsset {
 
     /** {@code Count}: add the moment's own amount (a craft of five adds five). */

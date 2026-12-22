@@ -13,6 +13,7 @@ import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import com.ziggfreed.common.counter.Counters;
 import com.ziggfreed.common.util.DataFileMove;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.RecordFile;
 import com.ziggfreed.common.util.ZigScheduler;
 
@@ -36,6 +37,7 @@ import com.ziggfreed.common.util.ZigScheduler;
  * before its release kept it in the library's data folder; {@link #init(Path, Path)} moves it across
  * once, through {@link DataFileMove}.
  */
+@Internal
 public final class ServerTallies {
 
     /** The totals' file, beside the library's owner files. */

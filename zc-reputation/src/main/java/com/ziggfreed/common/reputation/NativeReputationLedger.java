@@ -13,7 +13,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
  * uses, and what {@link TrackReputationLedger} falls back on for a player whose track cannot be read (the track
  * record never registered, or the reputation's track not provided yet), so the standing is never lost.
  */
-public final class NativeReputationLedger implements ReputationLedger {
+final class NativeReputationLedger implements ReputationLedger {
 
     private final ReputationNative engine;
 

@@ -14,6 +14,8 @@ import java.util.function.Predicate;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import com.ziggfreed.common.util.Internal;
+
 /**
  * The pure half of the spawn-place reading ({@link SpawnPlaces}): what an environment id says about WHERE it is,
  * and how many places a sentence names. No engine class, so it is unit-tested directly.
@@ -25,6 +27,7 @@ import javax.annotation.Nullable;
  * {@code caves_volcanic}, {@code caves}). Each place word is one lang key, {@code found.place.<word>}, shipped for the
  * game's own places and extended by any pack's lang file.
  */
+@Internal
 public final class SpawnPlaceNames {
 
     /** The most places one sentence names: the commonest ones. */

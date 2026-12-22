@@ -16,7 +16,7 @@ import com.hypixel.hytale.codec.builder.BuilderCodec;
  * server-side before charging anything - a client-sent index decides which button was pressed, never
  * which contract is swapped.
  */
-public class ShopEventData {
+class ShopEventData {
 
     public String action;
     public String offerId;

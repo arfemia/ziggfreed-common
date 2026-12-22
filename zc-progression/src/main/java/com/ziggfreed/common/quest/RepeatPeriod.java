@@ -24,7 +24,7 @@ import com.ziggfreed.common.util.PeriodMath;
  * something other than midnight UTC; a real timezone would have to be persisted per quest for an
  * already-stamped completion to keep meaning the same thing after an owner changed it.
  */
-public final class RepeatPeriod {
+final class RepeatPeriod {
 
     /** Milliseconds in one day. */
     public static final long DAY_MS = PeriodMath.DAY_MS;

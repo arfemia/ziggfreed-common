@@ -12,6 +12,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.ziggfreed.common.subject.Subject;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * A complete {@link AchievementProgressStore} that keeps everything in memory, keyed by
@@ -25,6 +26,7 @@ import com.ziggfreed.common.subject.Subject;
  * <p>Backed by {@link ConcurrentHashMap} so a dispatch and a read from another thread cannot corrupt
  * each other, though the engine's own operations still expect to be serialized by the consumer.
  */
+@Internal
 public final class InMemoryAchievementProgressStore implements AchievementProgressStore {
 
     private static final class SubjectState {

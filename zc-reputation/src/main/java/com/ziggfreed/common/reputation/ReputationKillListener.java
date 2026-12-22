@@ -17,7 +17,7 @@ import com.ziggfreed.common.progress.runtime.MomentListener;
  * inside the engine's death system, so the change itself runs on a LATER world task ({@link #WORLD_THREAD}):
  * a Beyond payout or a ground drop must never run while the store is processing.
  */
-public final class ReputationKillListener implements MomentListener {
+final class ReputationKillListener implements MomentListener {
 
     /** When the change runs. */
     @FunctionalInterface

@@ -28,7 +28,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
  * stat is left alone. A stat an effect pauses ({@link RegenPauses}) is paid nothing and its native refill is taken
  * back each tick. Registered once, by {@link RegenBootstrap} (the system registry is class-keyed).
  */
-public final class StatRegenSystem extends EntityTickingSystem<EntityStore> {
+final class StatRegenSystem extends EntityTickingSystem<EntityStore> {
 
     /** The engine stat ids a pause names for the library's two regenerated stats, lower-cased. */
     private static final String HEALTH_ID = "health";

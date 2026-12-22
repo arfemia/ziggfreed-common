@@ -16,6 +16,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
 import com.ziggfreed.common.owner.OwnerLift;
 import com.ziggfreed.common.owner.OwnerLifts;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The amounts a reward list pays, read by an owner form as one list of words and written back as the whole list.
@@ -26,6 +27,7 @@ import com.ziggfreed.common.owner.OwnerLifts;
  * order and the names they were shown with; a word that renames a row, or a list of another length, refuses the write.
  * A write that matches the layer under the owner's word takes the owner's list out instead.
  */
+@Internal
 public final class RewardAmountLift {
 
     /** Param keys, in order, whose value names what a row pays, for the word's label. */

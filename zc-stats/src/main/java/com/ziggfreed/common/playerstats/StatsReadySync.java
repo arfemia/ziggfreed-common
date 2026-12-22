@@ -19,7 +19,7 @@ import com.ziggfreed.common.util.SafeLog;
  * ready task (a one-time import into this record) has already run when it reads. The player's own rows of
  * the frozen encounter board are folded into the record first, once, before they can win a fight.
  */
-public final class StatsReadySync {
+final class StatsReadySync {
 
     private StatsReadySync() {
     }

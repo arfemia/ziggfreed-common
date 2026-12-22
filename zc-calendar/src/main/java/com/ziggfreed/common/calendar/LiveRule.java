@@ -11,6 +11,8 @@ import java.util.function.Predicate;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import com.ziggfreed.common.util.Internal;
+
 /**
  * A calendar event that is live by other events: {@code "Live": {"AnyOf": [...], "AllOf": [...], "NoneOf":
  * [...]}}, each list naming event ids. It holds while ANY of {@code AnyOf} is live (an empty AnyOf asks nothing),
@@ -25,6 +27,7 @@ import javax.annotation.Nullable;
  * @param allOf  lower-cased ids, all of which are live
  * @param noneOf lower-cased ids, none of which is live
  */
+@Internal
 public record LiveRule(@Nonnull List<String> anyOf, @Nonnull List<String> allOf, @Nonnull List<String> noneOf) {
 
     public LiveRule {

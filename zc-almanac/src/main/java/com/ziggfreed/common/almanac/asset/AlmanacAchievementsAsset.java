@@ -8,6 +8,7 @@ import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.ziggfreed.common.asset.EditorSchema;
 import com.ziggfreed.common.ui.page.LinkAsset;
 import com.ziggfreed.common.ui.route.Destination;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The season's achievements placed in its page's {@code Sections}: their count, their bar and the feats,
@@ -21,6 +22,7 @@ import com.ziggfreed.common.ui.route.Destination;
  * relabel the button into the book, and a {@code Destination} alone sends it elsewhere with the library's
  * own words. So a half-written one is never reported.
  */
+@Internal
 public final class AlmanacAchievementsAsset {
 
     @Nullable private Boolean showButton;

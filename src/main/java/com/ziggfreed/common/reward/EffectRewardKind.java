@@ -15,6 +15,7 @@ import com.ziggfreed.common.loot.reward.RewardParam;
 import com.ziggfreed.common.loot.reward.RewardParams;
 import com.ziggfreed.common.loot.reward.RewardSpec;
 import com.ziggfreed.common.subject.Subject;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The reward kind that applies a native effect: {@code {"Kind": "Effect", "Params": {"Effect": "..."}}}.
@@ -31,6 +32,7 @@ import com.ziggfreed.common.subject.Subject;
  * <p>{@code DurationSeconds} overrides the effect asset's own duration when written; omit it to use
  * whatever the asset says.
  */
+@Internal
 public final class EffectRewardKind implements RewardHandler {
 
     /** The kind id content writes. */

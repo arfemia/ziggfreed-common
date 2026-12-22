@@ -26,7 +26,7 @@ import com.ziggfreed.common.occurrence.Occurrence;
  * id, a year, a {@code yyyy-MM-dd} day, a problem code, a world name, a moon phase: data that reads the same in
  * every language). Pure over the service it is handed.
  */
-public final class CalendarStatusLines {
+final class CalendarStatusLines {
 
     /** One line: its key under the admin prefix, and its raw arguments. */
     public record Line(@Nonnull String key, @Nonnull List<String> args) {

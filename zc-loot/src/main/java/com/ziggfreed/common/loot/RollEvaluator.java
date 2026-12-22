@@ -6,6 +6,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.ziggfreed.common.factor.FactorFormula;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * DECIDES what a {@link Roll} pays out. Nothing here touches an inventory, a world, or a store:
@@ -21,6 +22,7 @@ import com.ziggfreed.common.factor.FactorFormula;
  * silently consume a sample), and a failing chance means the ladder is never evaluated (so a rare
  * tier cannot leak out of a roll that did not fire).
  */
+@Internal
 public final class RollEvaluator {
 
     private RollEvaluator() {

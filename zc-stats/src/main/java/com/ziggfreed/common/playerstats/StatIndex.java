@@ -15,6 +15,7 @@ import com.ziggfreed.common.playerstats.asset.StatAsset;
 import com.ziggfreed.common.playerstats.asset.StatSourceAsset;
 import com.ziggfreed.common.progress.ObjectiveDef;
 import com.ziggfreed.common.progress.gate.GateSpec;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -24,6 +25,7 @@ import com.ziggfreed.common.util.SafeLog;
  * {@code Breakdown} nobody knows, is left out with one warning and never costs its neighbours (the
  * validator names it too).
  */
+@Internal
 public final class StatIndex {
 
     /** One {@code From} entry the counter checks a moment against. */

@@ -7,6 +7,7 @@ import java.util.Map;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.validation.Finding;
 
 /**
@@ -18,6 +19,7 @@ import com.ziggfreed.common.validation.Finding;
  * <p>Findings are shared {@link Finding} values under domain {@code commerce}, so a consumer folds
  * them into its own report beside every other validator's.
  */
+@Internal
 public final class CurrencyValidator {
 
     /** The content family these findings belong to. */

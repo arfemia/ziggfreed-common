@@ -8,6 +8,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.ziggfreed.common.loot.reward.RewardSpec;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The run sentinels, {@code @run} and {@code @year}: content that belongs to one run of a recurring calendar event
@@ -21,6 +22,7 @@ import com.ziggfreed.common.loot.reward.RewardSpec;
  * that reads exactly {@code @run} or {@code @year}. A value that merely contains one, and content no run owns,
  * keep it as written, like every unanswered sentinel.
  */
+@Internal
 public final class RunSentinels {
 
     /** The sentinel for the run's label, as authored. */

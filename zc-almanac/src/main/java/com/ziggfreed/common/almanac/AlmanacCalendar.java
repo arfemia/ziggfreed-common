@@ -11,6 +11,7 @@ import javax.annotation.Nullable;
 import com.ziggfreed.common.occurrence.Occurrence;
 import com.ziggfreed.common.occurrence.OccurrenceSource;
 import com.ziggfreed.common.occurrence.Recurrence;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Where one season stands, as the Almanac needs to know it: on or not, and the year the season on
@@ -19,6 +20,7 @@ import com.ziggfreed.common.occurrence.Recurrence;
  * lambda, which knows no dates ({@link #dates} answers {@link Dates#UNKNOWN}).
  */
 @FunctionalInterface
+@Internal
 public interface AlmanacCalendar {
 
     /** Where a season stands. {@code year} is the live season's opening year, and 0 between seasons. */

@@ -17,12 +17,14 @@ import com.ziggfreed.common.calendar.CalendarRuntime;
 import com.ziggfreed.common.calendar.asset.CalendarSpawnAsset;
 import com.ziggfreed.common.calendar.asset.CalendarSpawnConfig;
 import com.ziggfreed.common.spawn.SpawnPlaces;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The calendar's spawn files as a source of {@link SpawnPlaces}: each file's body is the engine's own world-spawn rule,
  * so it is read the way the engine's files are (environments, and a weight per role), and a role only an event
  * spawns still says where it is found. Each rule carries the event it rides, so the admin reading names it.
  */
+@Internal
 public final class CalendarSpawnReading implements SpawnPlaces.Source {
 
     /** The name the admin reading shows for this source. */

@@ -6,11 +6,13 @@ import javax.annotation.Nonnull;
 
 import com.ziggfreed.common.event.NativeEventSeam;
 import com.ziggfreed.common.occurrence.Occurrence;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Where the calendar's native events go: the shared engine bus, through one {@link NativeEventSeam}
  * (built only when something listens, never throwing). A test observes them with {@code publishTo}.
  */
+@Internal
 public final class CalendarEvents {
 
     /** The calendar's event family; a test routes it with {@code publishTo}. */

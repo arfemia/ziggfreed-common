@@ -18,7 +18,7 @@ import com.ziggfreed.common.progress.runtime.MomentListener;
  * store ({@link AlmanacStatLines}), never here. Registered once at the library-default rank; it never
  * refuses a moment and never writes progression. World thread, inside the producing dispatch.
  */
-public final class AlmanacMomentListener implements MomentListener {
+final class AlmanacMomentListener implements MomentListener {
 
     private final AlmanacCalendar calendar;
     private final ServerTallies server;

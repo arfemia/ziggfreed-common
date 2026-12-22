@@ -21,6 +21,7 @@ import com.ziggfreed.common.progress.asset.RewardEntryAsset;
 import com.ziggfreed.common.progress.gate.FeatureLift;
 import com.ziggfreed.common.progress.gate.GateKindRegistry;
 import com.ziggfreed.common.progress.gate.GateValidator;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.validation.Finding;
 import com.ziggfreed.common.world.WhereValidator;
 
@@ -46,6 +47,7 @@ import com.ziggfreed.common.world.WhereValidator;
  * refusals are read off {@link ShopConfig}, a wallet's through {@link CurrencyProbe#refused}; an id nothing
  * defines and nothing refused still warns.
  */
+@Internal
 public final class ShopValidator {
 
     /** The content family these findings belong to. */

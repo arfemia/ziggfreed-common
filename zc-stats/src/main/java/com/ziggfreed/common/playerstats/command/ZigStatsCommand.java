@@ -1,6 +1,7 @@
 package com.ziggfreed.common.playerstats.command;
 
 import com.hypixel.hytale.server.core.command.system.basecommands.AbstractCommandCollection;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * {@code /zigstats} - the admin surface for the player stat store.
@@ -13,6 +14,7 @@ import com.hypixel.hytale.server.core.command.system.basecommands.AbstractComman
  * ({@code ziggfreed.ziggfreedcommon.command.zigstats.<verb>}) that nobody holds until a server grants
  * it, and the console holds everything.
  */
+@Internal
 public final class ZigStatsCommand extends AbstractCommandCollection {
 
     /** The command family. */

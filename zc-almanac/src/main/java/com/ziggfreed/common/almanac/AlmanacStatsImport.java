@@ -21,6 +21,7 @@ import com.ziggfreed.common.counter.CounterMap;
 import com.ziggfreed.common.counter.Counters;
 import com.ziggfreed.common.playerstats.PlayerStats;
 import com.ziggfreed.common.playerstats.StatsView;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -37,6 +38,7 @@ import com.ziggfreed.common.util.SafeLog;
  * counting anything. A throw claims nothing, so the next login tries again; it never adds to the server's totals,
  * which counted these when they happened.
  */
+@Internal
 public final class AlmanacStatsImport {
 
     /** The import's claim in the player's stat record. */

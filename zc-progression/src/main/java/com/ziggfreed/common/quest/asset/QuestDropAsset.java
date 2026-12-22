@@ -10,6 +10,7 @@ import com.hypixel.hytale.codec.KeyedCodec;
 import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.ziggfreed.common.asset.EditorSchema;
 import com.ziggfreed.common.quest.QuestItemDrop;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * A quest step's {@code Drop} block: where the item the step asks for (its {@code Target}) drops
@@ -28,6 +29,7 @@ import com.ziggfreed.common.quest.QuestItemDrop;
  * <p>Every leaf is {@code appendInherited}, so a child quest retunes one number and keeps the rest; a
  * list is ONE leaf and replaces the parent's whole.
  */
+@Internal
 public final class QuestDropAsset {
 
     @Nullable protected String[] roles;

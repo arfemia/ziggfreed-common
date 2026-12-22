@@ -12,7 +12,7 @@ import com.ziggfreed.common.reputation.ReputationRuntime;
 import com.ziggfreed.common.util.SafeLog;
 
 /** Opens the Reputation page on the player's own ref; declines while the module is off or nobody is there. */
-public final class ReputationPages {
+final class ReputationPages {
 
     private ReputationPages() {
     }

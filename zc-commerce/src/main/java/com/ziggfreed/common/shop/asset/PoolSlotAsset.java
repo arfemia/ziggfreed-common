@@ -9,6 +9,7 @@ import com.hypixel.hytale.codec.Codec;
 import com.hypixel.hytale.codec.KeyedCodec;
 import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.ziggfreed.common.commerce.asset.SlotAsset;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * One slot of a rotating shelf: the shared slot leaves ({@code Count} / {@code Optional}) plus the
@@ -22,6 +23,7 @@ import com.ziggfreed.common.commerce.asset.SlotAsset;
  * one of each every rotation, where three unfiltered draws could show three of the same. Author no
  * slots at all and the shelf simply draws from everything the pool holds.
  */
+@Internal
 public final class PoolSlotAsset extends SlotAsset {
 
     @Nullable protected String tier;

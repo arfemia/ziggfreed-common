@@ -13,6 +13,7 @@ import com.ziggfreed.common.occurrence.Occurrence;
 import com.ziggfreed.common.ui.menu.MenuEntry;
 import com.ziggfreed.common.ui.menu.MenuSlot;
 import com.ziggfreed.common.ui.menu.MenuSubline;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * When the shared menu (and a consumer's hub tile) offers the Almanac: two owner knobs, read from
@@ -21,6 +22,7 @@ import com.ziggfreed.common.ui.menu.MenuSubline;
  * tab shows at all, and whether it waits for a season to be running. While an event runs, the tab's
  * second line names the one that started last with its picture, else the season on now.
  */
+@Internal
 public final class AlmanacMenuTab {
 
     /** {@code Show} and {@code OnlyWhileLive}. */

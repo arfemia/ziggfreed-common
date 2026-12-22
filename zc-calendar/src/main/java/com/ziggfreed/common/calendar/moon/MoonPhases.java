@@ -9,6 +9,7 @@ import javax.annotation.Nullable;
 
 import com.hypixel.hytale.server.core.universe.Universe;
 import com.hypixel.hytale.server.core.universe.world.World;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Each world's moon as the world last said it ({@link MoonPhaseSystems}): written on that world's thread when its
@@ -19,6 +20,7 @@ import com.hypixel.hytale.server.core.universe.world.World;
  * <p>A blank world is the server's default world ({@code Universe.getDefaultWorld}), looked up at the moment of
  * asking, so an owner who changes it is followed.
  */
+@Internal
 public final class MoonPhases implements MoonSource {
 
     private static final MoonPhases INSTANCE = new MoonPhases();

@@ -2,6 +2,8 @@ package com.ziggfreed.common.rotation;
 
 import javax.annotation.Nonnull;
 
+import com.ziggfreed.common.util.Internal;
+
 /**
  * The ONE seed a rotating pool's draw is keyed on: {@code (poolId, period)} folded into a single
  * number, so the active set is reproducible across servers and restarts.
@@ -15,6 +17,7 @@ import javax.annotation.Nonnull;
  * never collide with the draw it is replacing and a position re-rolled twice yields a different
  * candidate than it did the first time.
  */
+@Internal
 public final class PoolSeed {
 
     /** An odd 64-bit constant, mixed in per fold step in the FNV style. */

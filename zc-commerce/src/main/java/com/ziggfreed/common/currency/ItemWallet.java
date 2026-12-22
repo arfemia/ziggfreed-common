@@ -3,6 +3,7 @@ package com.ziggfreed.common.currency;
 import javax.annotation.Nonnull;
 
 import com.ziggfreed.common.subject.Subject;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * How an ITEM-backed currency's balance is read and moved: the player's own inventory, behind four
@@ -16,6 +17,7 @@ import com.ziggfreed.common.subject.Subject;
  * <p>Counts are {@code long} because a currency balance is, even though a single stack cannot hold
  * that much; an implementation clamps as its own storage requires.
  */
+@Internal
 public interface ItemWallet {
 
     /** A wallet with no inventory behind it: every balance reads 0 and nothing can be moved. */

@@ -265,6 +265,7 @@ import com.ziggfreed.common.ui.hud.card.HudCardOwnerLayers;
 import com.ziggfreed.common.ui.form.OwnerFormAsset;
 import com.ziggfreed.common.ui.form.OwnerFormConfig;
 import com.ziggfreed.common.ui.form.OwnerFormOwnerLayers;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 import com.ziggfreed.common.world.WeightedPrefabPlacementAsset;
 import com.ziggfreed.common.world.WeightedPrefabPlacementConfig;
@@ -319,6 +320,7 @@ import com.ziggfreed.common.worldmap.PortalGateways;
  * null-or-early-return {@code if}, and a null-defaulting ternary all pass. The escape hatch is
  * {@code // ROOT-LOGIC-OK: <reason>} with a real reason.
  */
+@Internal
 public final class FrameworkAssetRegistrar {
 
     private FrameworkAssetRegistrar() {

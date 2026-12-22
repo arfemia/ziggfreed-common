@@ -6,6 +6,7 @@ import javax.annotation.Nullable;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Where a player's standing with a reputation is kept: what {@link ReputationService} reads every standing
@@ -15,6 +16,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
  * service built with no ledger uses. World thread for every call; {@code ladder} is the reputation's own
  * ({@link ReputationService#ladderFor}).
  */
+@Internal
 public interface ReputationLedger {
 
     /**

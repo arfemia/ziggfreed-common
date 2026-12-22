@@ -22,6 +22,8 @@ import java.util.stream.Collectors;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import com.ziggfreed.common.util.Internal;
+
 /**
  * How each year's runs are dated:
  * <ul>
@@ -53,6 +55,7 @@ import javax.annotation.Nullable;
  * from an anchor, in some months) and a {@link RunLength} (whole days, hours from a time of day, or until the
  * next run). Times are on the event's own clock.
  */
+@Internal
 public sealed interface YearRule permits YearRule.Fixed, YearRule.FixedRuns, YearRule.Easter, YearRule.Weekday,
         YearRule.Monthly, YearRule.Weekly {
 

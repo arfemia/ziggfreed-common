@@ -9,12 +9,14 @@ import javax.annotation.Nullable;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Where the service's outcomes go. Production is {@code EngineReputationFanOut} (the native events, the
  * World bar, the rank notice, the Beyond payouts parked to collect); a test records them. Called on the world
  * thread; a failure here never undoes a write.
  */
+@Internal
 public interface ReputationFanOut {
 
     /** Hears nothing. */

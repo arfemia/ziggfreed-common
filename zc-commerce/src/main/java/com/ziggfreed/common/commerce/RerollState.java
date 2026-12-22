@@ -9,6 +9,8 @@ import java.util.Set;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import com.ziggfreed.common.util.Internal;
+
 /**
  * One rotating pool's reroll state for ONE period, as a whole.
  *
@@ -25,6 +27,7 @@ import javax.annotation.Nullable;
  * <p>Immutable, and every map is copied on the way in and handed out unmodifiable, so a caller
  * cannot reach back into a store's own bookkeeping through a record it was given.
  */
+@Internal
 public record RerollState(long period, int spent, @Nonnull Map<Integer, String> overrides,
                           @Nonnull Map<Integer, Integer> counts,
                           @Nonnull Map<Integer, Set<String>> seen) {

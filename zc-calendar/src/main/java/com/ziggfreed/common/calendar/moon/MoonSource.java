@@ -3,12 +3,15 @@ package com.ziggfreed.common.calendar.moon;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import com.ziggfreed.common.util.Internal;
+
 /**
  * What the calendar knows of each world's moon: its phase and how many phases its cycle has. Every answer is a
  * read of what the world last said, safe and cheap from any thread, so a gate may ask on every read. A seam so the
  * calendar's answers are tested without an engine.
  */
 @FunctionalInterface
+@Internal
 public interface MoonSource {
 
     /** Knows no world: every moon event waits. What a unit test without moons answers. */

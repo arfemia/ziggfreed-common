@@ -30,7 +30,7 @@ import com.ziggfreed.common.util.SafeLog;
  * <p>It never calls {@link ServerTallies}, never refuses or edits the change, and never adds a component: a
  * player with no Almanac record yet is simply not marked.
  */
-public final class AlmanacInventorySystem extends EntityEventSystem<EntityStore, InventoryChangeEvent> {
+final class AlmanacInventorySystem extends EntityEventSystem<EntityStore, InventoryChangeEvent> {
 
     private static final AtomicBoolean WARNED = new AtomicBoolean();
 

@@ -2,6 +2,8 @@ package com.ziggfreed.common.commerce.command;
 
 import javax.annotation.Nonnull;
 
+import com.ziggfreed.common.util.Internal;
+
 /**
  * What this family is CALLED, and the one line anything else writes to drive it.
  *
@@ -13,6 +15,7 @@ import javax.annotation.Nonnull;
  * <p><b>The named-arg form is not a style choice.</b> The engine's parser binds arguments by NAME,
  * so a positional line silently binds nothing.
  */
+@Internal
 public final class CommerceCommandLine {
 
     /** The command family every commerce admin verb hangs off. */

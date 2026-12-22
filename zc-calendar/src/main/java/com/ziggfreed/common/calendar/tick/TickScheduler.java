@@ -2,10 +2,13 @@ package com.ziggfreed.common.calendar.tick;
 
 import javax.annotation.Nonnull;
 
+import com.ziggfreed.common.util.Internal;
+
 /**
  * The clock the calendar's minute check runs on. A seam so a test drives every period by hand
  * ({@code ManualTickScheduler}); production is {@link ExecutorTickScheduler}.
  */
+@Internal
 public interface TickScheduler {
 
     /** Run {@code task} every {@code periodMs}, first after {@code initialDelayMs}; the handle stops it. */
