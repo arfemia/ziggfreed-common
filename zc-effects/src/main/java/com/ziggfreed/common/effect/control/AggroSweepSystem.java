@@ -43,7 +43,7 @@ import com.ziggfreed.common.util.SafeLog;
  * {@code MarkedEntitySupport}, {@code TargetMemory}, {@code CombatActionEvaluator}), never a component added or
  * removed, so the walk is safe inside the store's own iteration.
  */
-public final class AggroSweepSystem extends TickingSystem<EntityStore> {
+final class AggroSweepSystem extends TickingSystem<EntityStore> {
 
     /** Whether a sweep failure was already named at WARN this process. */
     private static final AtomicBoolean SWEEP_FAILURE_WARNED = new AtomicBoolean();

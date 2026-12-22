@@ -14,7 +14,7 @@ import javax.annotation.Nonnull;
  * not wanted, and anything there that is not wanted goes. Planning against what a plan left behind plans nothing,
  * which is what makes a rebuild idempotent.
  */
-public final class StatGrantPlan {
+final class StatGrantPlan {
 
     /** One modifier's place: the stat's index on the entity's stat map, and its key. */
     public record Target(int stat, @Nonnull String key) {

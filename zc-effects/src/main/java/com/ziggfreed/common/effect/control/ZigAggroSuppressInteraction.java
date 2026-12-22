@@ -27,7 +27,7 @@ import com.ziggfreed.common.interaction.type.InteractionOutcome;
  * <p>Every creature in reach stops targeting the entity, forgets it and ignores it until the window ends, wherever
  * the entity goes. Always resolves Finished.
  */
-public final class ZigAggroSuppressInteraction extends SimpleInstantInteraction {
+final class ZigAggroSuppressInteraction extends SimpleInstantInteraction {
 
     /** The authored {@code "Type"} name. */
     public static final String TYPE_NAME = "ZigAggroSuppress";

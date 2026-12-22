@@ -43,7 +43,7 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
  * {@code ziggfreedcommon:} keys and a consumer's own are never probed and never removed; a test
  * pins it by recording every key the plan asks about.
  */
-public final class GearSetPlan {
+final class GearSetPlan {
 
     /** The owner every bound tier's stats are handed to {@link BoundGrants} under. */
     public static final String BOUND_OWNER = "zigset";

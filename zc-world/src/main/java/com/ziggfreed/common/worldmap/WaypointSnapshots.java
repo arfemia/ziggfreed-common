@@ -28,7 +28,7 @@ import com.hypixel.hytale.server.core.Message;
  *
  * <p>{@link WaypointService} is the same thing bound to a world and the native marker API.
  */
-public final class WaypointSnapshots {
+final class WaypointSnapshots {
 
     /**
      * One marker to draw: everything needed to build it, with no engine object constructed yet.

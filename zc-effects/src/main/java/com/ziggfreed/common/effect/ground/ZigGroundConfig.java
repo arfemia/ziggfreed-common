@@ -33,7 +33,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
  * {@link GroundZones}', read off the {@link GroundZoneAsset} its {@code Zone} names (else the config's own {@code Id}).
  * With no such zone it plays as the game's {@code Aoe} would.
  */
-public class ZigGroundConfig extends DeployableAoeConfig {
+class ZigGroundConfig extends DeployableAoeConfig {
 
     /** The {@code Config.Type} a spawner names. */
     public static final String TYPE_ID = "ZigGround";

@@ -43,7 +43,7 @@ import com.ziggfreed.common.world.SectionBlockCursor;
  *       placement ({@link GatherShapes#filling}).</li>
  * </ul>
  */
-public final class ShapeUseSystems {
+final class ShapeUseSystems {
 
     /** How long after a press its block change is read, in milliseconds. */
     static final long USE_SETTLE_MS = 350L;

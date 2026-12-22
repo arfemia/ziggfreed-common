@@ -56,7 +56,7 @@ import com.ziggfreed.common.world.BlockAsk;
  * fertilized at least one other block. Every other refusal (no block, out of reach, no soil) spreads nothing and spends
  * nothing. The library's copy of the game's {@code Fertilizer_Use} runs it.
  */
-public final class ZigFertilizeInteraction extends SimpleInstantInteraction {
+final class ZigFertilizeInteraction extends SimpleInstantInteraction {
 
     /** The authored {@code "Type"} name. */
     public static final String TYPE_NAME = "ZigFertilize";

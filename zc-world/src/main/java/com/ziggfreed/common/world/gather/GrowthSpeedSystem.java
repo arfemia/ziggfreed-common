@@ -33,6 +33,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.inventory.PlayerAccess;
 import com.ziggfreed.common.stats.CeilingTags;
 import com.ziggfreed.common.stats.StatHolds;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 import com.ziggfreed.common.world.placed.PlacedBlockLedger;
 
@@ -48,6 +49,7 @@ import com.ziggfreed.common.world.placed.PlacedBlockLedger;
  * <p>Runs on the chunk store over farming blocks, on the world thread. A server without the engine's farming module
  * registers nothing ({@link #create}).
  */
+@Internal
 public final class GrowthSpeedSystem extends EntityTickingSystem<ChunkStore> {
 
     /** The growth stat, read off the block's placer; its file names the cap. */

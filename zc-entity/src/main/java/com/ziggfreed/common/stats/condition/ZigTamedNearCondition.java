@@ -28,7 +28,7 @@ import com.ziggfreed.common.asset.EditorSchema;
  * { "Id": "ZigTamedNear", "Radius": 8, "Min": 1, "Owned": true }  // one of your own creatures within 8
  * }</pre>
  */
-public final class ZigTamedNearCondition extends Condition {
+final class ZigTamedNearCondition extends Condition {
 
     /** The authored {@code "Id"} name. */
     public static final String TYPE_NAME = "ZigTamedNear";

@@ -49,7 +49,7 @@ import com.ziggfreed.common.util.SafeLog;
  * the player and nothing is lost: what they do not take stays in the pocket, under its id, until they take it or can
  * use the pocket again. A player who has such a pocket is told once a session, when they enter a world.
  */
-public final class PocketClaims implements LedgerSource {
+final class PocketClaims implements LedgerSource {
 
     /** The one instance the library contributes. */
     public static final PocketClaims INSTANCE = new PocketClaims();

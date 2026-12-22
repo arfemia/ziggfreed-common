@@ -6,6 +6,7 @@ import java.util.List;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * An ordered ladder of {@link EffectBand}s parallel to a numeric scale, plus the
@@ -23,6 +24,7 @@ import javax.annotation.Nullable;
  * <p>Pure logic, no engine calls: there is no world-thread requirement on this class.
  * The actual effect apply (which IS world-thread) lives in {@link EntityEffectService}.
  */
+@Internal
 public final class EffectBandLadder {
 
     @Nonnull

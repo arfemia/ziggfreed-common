@@ -15,6 +15,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.damage.weakspot.WeakSpotSettingsAsset;
 import com.ziggfreed.common.damage.weakspot.WeakSpotSettingsConfig;
 import com.ziggfreed.common.stats.condition.ControlKind;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -26,6 +27,7 @@ import com.ziggfreed.common.util.SafeLog;
  * ({@link Crits#installWordRule}). A caster that is no player (a fight's own stun, a creature's taunt) is told nothing.
  * World thread; never throws.
  */
+@Internal
 public final class ShrugWords {
 
     /** The least time between two words to one player over one foe for one kind of control. */

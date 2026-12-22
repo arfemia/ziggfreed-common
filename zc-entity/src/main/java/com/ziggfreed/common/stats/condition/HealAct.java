@@ -5,6 +5,7 @@ import javax.annotation.Nullable;
 
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * A heal its healer gives ({@link ActCondition#HEAL}), as zc-core's one healing applier sees it: who is healed, and
@@ -14,6 +15,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
  * @param target the entity healed, or null for a heal whose target is not known (a test)
  * @param onSelf whether the healer heals itself
  */
+@Internal
 public record HealAct(@Nullable Ref<EntityStore> target, boolean onSelf) implements Act {
 
     @Nonnull

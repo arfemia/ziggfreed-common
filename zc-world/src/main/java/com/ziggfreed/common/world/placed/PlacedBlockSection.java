@@ -62,7 +62,7 @@ import it.unimi.dsi.fastutil.shorts.Short2ObjectOpenHashMap;
  *
  * <p>Must only be touched on the owning world's thread, like every other chunk-store component.
  */
-public final class PlacedBlockSection implements Component<ChunkStore> {
+final class PlacedBlockSection implements Component<ChunkStore> {
 
     /** The codec version, so a later change to the payload can tell an older section apart. */
     public static final int VERSION = 0;

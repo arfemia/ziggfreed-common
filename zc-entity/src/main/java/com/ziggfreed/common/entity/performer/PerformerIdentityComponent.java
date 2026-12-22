@@ -12,6 +12,7 @@ import com.hypixel.hytale.component.Component;
 import com.hypixel.hytale.component.ComponentRegistryProxy;
 import com.hypixel.hytale.component.ComponentType;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -42,6 +43,7 @@ import com.ziggfreed.common.util.SafeLog;
  * belt-and-suspenders; a persistent performer's identity + boot sweep is the load-bearing orphan
  * control.
  */
+@Internal
 public final class PerformerIdentityComponent implements Component<EntityStore> {
 
     /**

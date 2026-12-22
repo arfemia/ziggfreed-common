@@ -16,6 +16,7 @@ import com.hypixel.hytale.server.core.modules.entity.condition.Condition;
 import com.hypixel.hytale.server.core.modules.entity.damage.Damage;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.asset.EditorSchema;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * An entity condition that holds only on a hit that is a projectile's blast (a thrown bomb going off: the engine's own
@@ -33,6 +34,7 @@ import com.ziggfreed.common.asset.EditorSchema;
  * { "Id": "ZigBlast", "MinFoes": 3, "Radius": 4 }      // a blast that caught three foes or more
  * }</pre>
  */
+@Internal
 public final class ZigBlastCondition extends Condition implements HitAwareCondition {
 
     /** The authored {@code "Id"} name. */

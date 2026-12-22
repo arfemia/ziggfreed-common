@@ -19,6 +19,7 @@ import com.hypixel.hytale.component.ComponentType;
 import com.hypixel.hytale.server.core.event.events.player.PlayerConnectEvent;
 import com.hypixel.hytale.server.core.plugin.PluginBase;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -52,6 +53,7 @@ import com.ziggfreed.common.util.SafeLog;
  * be an archetype change, so it only ever reads and updates an attached record and skips a player
  * who has none. The flair component's shape ({@code ZigFlairComponent}).
  */
+@Internal
 public final class GearSetLooksComponent implements Component<EntityStore> {
 
     /** The engine registry id; the persisted save key for this component. */

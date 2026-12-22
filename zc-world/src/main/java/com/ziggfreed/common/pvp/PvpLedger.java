@@ -56,7 +56,7 @@ import com.ziggfreed.common.util.SafeLog;
  * <p>World thread for every engine read and record write: the death and the hit run on the victim's world thread, and
  * a departure hops there first. The maps are concurrent so a departure on another thread can forget a player.
  */
-public final class PvpLedger {
+final class PvpLedger {
 
     /** The effect tag that makes an aura's owner share in a kill its wearer lands: its value, whole percent. */
     public static final String AURA_ASSIST_TAG = "ZigPvpAssist";

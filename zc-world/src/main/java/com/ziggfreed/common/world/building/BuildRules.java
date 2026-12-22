@@ -29,7 +29,7 @@ import com.ziggfreed.common.util.SafeLog;
  * {@code Requires}), and what a group's leaf reads, the highest-priority holding rule that writes it deciding (see the
  * asset's javadoc). The numbers are {@code FactorFormula}s read for the player and the block. World thread.
  */
-public final class BuildRules {
+final class BuildRules {
 
     /** The vocabulary a rule's numbers and gates read first: the engine readings (held item, stats). */
     private static final FactorRegistry FACTORS = factors();

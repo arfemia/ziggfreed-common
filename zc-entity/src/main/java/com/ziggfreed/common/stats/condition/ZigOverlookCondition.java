@@ -32,7 +32,7 @@ import com.ziggfreed.common.asset.EditorSchema;
  * { "Id": "ZigOverlook", "Drop": 6, "Reach": 3 }   // a lower perch, read closer in
  * }</pre>
  */
-public final class ZigOverlookCondition extends Condition {
+final class ZigOverlookCondition extends Condition {
 
     /** The authored {@code "Id"} name. */
     public static final String TYPE_NAME = "ZigOverlook";

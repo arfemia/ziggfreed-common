@@ -7,7 +7,7 @@ package com.ziggfreed.common.pvp;
  * {@code PvpBountyBonus}. A player's own {@code PvpBountyEarly} brings their bounty up that many kills sooner. Only credited kills grow a streak, so trading kills with a friend (which the repeat guard
  * counts at nothing) never raises one, and every death ends it.
  */
-public final class PvpBounty {
+final class PvpBounty {
 
     private PvpBounty() {
     }

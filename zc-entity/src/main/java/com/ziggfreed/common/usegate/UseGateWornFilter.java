@@ -17,6 +17,7 @@ import com.hypixel.hytale.server.core.inventory.container.filter.FilterActionTyp
 import com.hypixel.hytale.server.core.inventory.container.filter.SlotFilter;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -29,6 +30,7 @@ import com.ziggfreed.common.util.SafeLog;
  * every player-ready, on the player's world thread ({@link #onPlayerReady}). Until then, and for an entity with no
  * armor container, nothing is gated. A filter whose player has gone answers as the engine's rule alone.
  */
+@Internal
 public final class UseGateWornFilter implements SlotFilter {
 
     /** The typed armor slots the engine gives a slot-type filter of its own. */

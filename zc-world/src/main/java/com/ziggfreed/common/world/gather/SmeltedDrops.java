@@ -19,7 +19,7 @@ import com.ziggfreed.common.util.SafeLog;
  * first ask and dropped whenever recipes load again ({@link #invalidate}); the first recipe in id order answers an
  * item two recipes take. Thread-safe.
  */
-public final class SmeltedDrops {
+final class SmeltedDrops {
 
     /** What one recipe makes: {@code in} of the item make {@code out} of {@code itemId}. */
     record Product(@Nonnull String itemId, int in, int out) {

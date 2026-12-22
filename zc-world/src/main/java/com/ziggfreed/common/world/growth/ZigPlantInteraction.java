@@ -37,7 +37,7 @@ import com.ziggfreed.common.world.SectionBlockCursor;
  * <p>Runs in a world task once the moment has landed; the chain resolves at once, Failed only with no world, place or
  * user.
  */
-public final class ZigPlantInteraction extends SimpleInstantInteraction {
+final class ZigPlantInteraction extends SimpleInstantInteraction {
 
     /** The authored {@code "Type"} name. */
     public static final String TYPE_NAME = "ZigPlant";

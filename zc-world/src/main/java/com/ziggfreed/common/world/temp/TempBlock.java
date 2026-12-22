@@ -30,7 +30,7 @@ import com.hypixel.hytale.codec.builder.BuilderCodec;
  *
  * <p>Saved with the chunk, so its leaves are append-only: a new fact is a new leaf.
  */
-public final class TempBlock {
+final class TempBlock {
 
     @Nullable protected String block;
     @Nullable protected Long expiresAt;

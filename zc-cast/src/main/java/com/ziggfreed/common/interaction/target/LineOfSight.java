@@ -23,7 +23,7 @@ import com.ziggfreed.common.cast.BlockRaystep;
  *
  * <p>World-thread. Never throws.
  */
-public final class LineOfSight {
+final class LineOfSight {
 
     private static final double DEFAULT_STEP = 0.3;
 

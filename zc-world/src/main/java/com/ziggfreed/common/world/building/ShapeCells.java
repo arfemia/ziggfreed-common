@@ -13,7 +13,7 @@ import org.joml.Vector3i;
  * walk, the block placed, the player's level facing and the shape's size and width. Every walk is capped at
  * {@link #MAX_CELLS} cells, so no rule can ask for a wall of a thousand blocks.
  */
-public final class ShapeCells {
+final class ShapeCells {
 
     /** The most cells one shaped placement lays. */
     public static final int MAX_CELLS = 64;

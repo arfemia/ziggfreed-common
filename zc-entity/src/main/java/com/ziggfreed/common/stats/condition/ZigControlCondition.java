@@ -30,7 +30,7 @@ import com.ziggfreed.common.util.SafeLog;
  *
  * <p>A {@code Kind} that names no kind never holds, warned once per value.
  */
-public final class ZigControlCondition extends Condition {
+final class ZigControlCondition extends Condition {
 
     /** The authored {@code "Id"} name. */
     public static final String TYPE_NAME = "ZigControl";

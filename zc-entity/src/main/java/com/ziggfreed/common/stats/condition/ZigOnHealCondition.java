@@ -31,7 +31,7 @@ import com.ziggfreed.common.health.HealthUtil;
  *   "While": [ { "Id": "ZigOnHeal", "Target": [ { "Id": "ZigStatPercent", "Stat": "Health", "Below": 50 } ] } ] }
  * }</pre>
  */
-public final class ZigOnHealCondition extends Condition implements ActCondition {
+final class ZigOnHealCondition extends Condition implements ActCondition {
 
     /** The authored {@code "Id"} name. */
     public static final String TYPE_NAME = "ZigOnHeal";

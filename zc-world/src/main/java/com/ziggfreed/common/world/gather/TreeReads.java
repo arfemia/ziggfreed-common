@@ -14,6 +14,7 @@ import javax.annotation.Nullable;
 
 import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType;
 import com.hypixel.hytale.server.core.universe.world.World;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.world.SectionBlockCursor;
 
 /**
@@ -26,6 +27,7 @@ import com.ziggfreed.common.world.SectionBlockCursor;
  * <p>A read made for one break is kept {@value #KEEP_MS} ms per cell, so every row and gate asking about the same
  * break walks the tree once. Never loads a chunk: a cell it cannot see is no log.
  */
+@Internal
 public final class TreeReads {
 
     /** The most logs a tree read counts. */

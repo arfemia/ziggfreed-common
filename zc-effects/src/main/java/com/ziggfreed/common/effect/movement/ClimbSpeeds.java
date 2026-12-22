@@ -36,7 +36,7 @@ import com.ziggfreed.common.util.SafeLog;
  * player ref in a weak map (transient, single process): a player who leaves takes their entry with them. A creature
  * climbs by its own role, so the stat moves players only.
  */
-public final class ClimbSpeeds {
+final class ClimbSpeeds {
 
     /** The slowest the stat climbs: a tenth of the speed, never a stop. */
     public static final int FLOOR = -90;

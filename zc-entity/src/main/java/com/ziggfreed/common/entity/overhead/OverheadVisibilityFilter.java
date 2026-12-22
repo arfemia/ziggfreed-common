@@ -13,6 +13,7 @@ import com.hypixel.hytale.server.core.modules.entity.tracker.EntityVisibilityFil
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The per-viewer half of an overhead indicator: the engine's own visibility filter (Update 8's
@@ -28,6 +29,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
  * <p>Nothing else is needed for the despawn: the engine's send phase compares what a viewer was
  * sent against what they can see, and a marker hidden from them is sent as removed.
  */
+@Internal
 public final class OverheadVisibilityFilter extends EntityVisibilityFilter {
 
     @Nonnull

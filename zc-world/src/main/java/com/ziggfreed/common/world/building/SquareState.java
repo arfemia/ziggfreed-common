@@ -22,7 +22,7 @@ import com.ziggfreed.common.util.SafeLog;
  * its block along X or along Z; a placement mirrored across it flips the other axis about the block's centre, so a
  * line along Z through x = 4 sends x = 6 to x = 2. Each player's state is touched by their own world thread.
  */
-public final class SquareState {
+final class SquareState {
 
     /** A mark: the world it sits in and its block. */
     public record Mark(@Nonnull UUID world, @Nonnull Vector3i at) {

@@ -10,6 +10,7 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.server.core.modules.entity.condition.Condition;
 import com.hypixel.hytale.server.core.modules.entity.damage.Damage;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * An entity condition that holds only on a hit: a direct hit its holder deals (a swing, a shot, a spell's hit; any hit
@@ -25,6 +26,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
  *   "While": [ { "Id": "Sprinting" }, { "Id": "ZigDirectHit" } ] }
  * }</pre>
  */
+@Internal
 public final class ZigDirectHitCondition extends Condition implements HitAwareCondition {
 
     /** The authored {@code "Id"} name. */

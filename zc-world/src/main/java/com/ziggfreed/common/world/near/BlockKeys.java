@@ -17,7 +17,7 @@ import com.ziggfreed.common.world.BlockOps;
  * base block behind a state variant ({@link BlockOps#baseItemIdOf}), so a crop at any stage and a trap baited or full
  * read as their block does. A key list naming nothing matches nothing.
  */
-public final class BlockKeys {
+final class BlockKeys {
 
     private BlockKeys() {
     }

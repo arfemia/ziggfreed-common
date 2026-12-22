@@ -27,7 +27,7 @@ import com.ziggfreed.common.util.SafeLog;
  * class-keyed): the carrier pass, the watch a hit puts on its target, and the forgetting of an entity that left its
  * store.
  */
-public final class EffectLandingSystems {
+final class EffectLandingSystems {
 
     private EffectLandingSystems() {
     }

@@ -27,7 +27,7 @@ import com.ziggfreed.common.asset.EditorSchema;
  * { "Id": "ZigOutnumbered", "Radius": 12, "By": 2, "Creatures": true }
  * }</pre>
  */
-public final class ZigOutnumberedCondition extends Condition {
+final class ZigOutnumberedCondition extends Condition {
 
     /** The authored {@code "Id"} name. */
     public static final String TYPE_NAME = "ZigOutnumbered";

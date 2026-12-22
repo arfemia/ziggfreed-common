@@ -14,7 +14,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
  * engine's own {@code ItemUtils.updateItemStackDurability} (the write a tool's wear takes, so the client and the
  * game's broken-item rules follow), never past its full durability. World thread.
  */
-public final class MendHeld {
+final class MendHeld {
 
     private MendHeld() {
     }

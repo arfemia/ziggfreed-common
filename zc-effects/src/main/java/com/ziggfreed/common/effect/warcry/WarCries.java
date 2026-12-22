@@ -30,7 +30,7 @@ import com.ziggfreed.common.util.SafeLog;
  * one, once at a time. The numbers left out are the game's own goblin war cry's: 10 blocks, every 18 to 25 seconds,
  * a one-second shout. Read from the effect files as they load ({@link WarCrySystem} asks); nothing else is kept.
  */
-public final class WarCries {
+final class WarCries {
 
     /** The tag that makes an effect a war cry, naming the effect it rallies with. */
     public static final String TAG = "ZigWarCry";

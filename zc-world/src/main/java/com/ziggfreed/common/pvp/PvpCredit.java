@@ -27,7 +27,7 @@ import javax.annotation.Nullable;
  *       at 0 is left out whole.</li>
  * </ul>
  */
-public final class PvpCredit {
+final class PvpCredit {
 
     private PvpCredit() {
     }

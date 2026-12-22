@@ -17,6 +17,7 @@ import com.ziggfreed.common.effect.grid.RuntimeEffectGrid;
 import com.ziggfreed.common.effect.sync.StatEffectChannel;
 import com.ziggfreed.common.stats.CeilingTags;
 import com.ziggfreed.common.stats.StatIndexCache;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Keeps the engine's speed and knockback multipliers in step with the {@link MovementStats} stats: one authority (the
@@ -37,6 +38,7 @@ import com.ziggfreed.common.stats.StatIndexCache;
  * modifiers: two stat reads, their two caps ({@link CeilingTags}, kept until the stat file loads again) and one look at
  * the active effects, and a reconcile only on a difference.
  */
+@Internal
 public final class MovementReconciler {
 
     /** Generated bucket-effect id prefix. */

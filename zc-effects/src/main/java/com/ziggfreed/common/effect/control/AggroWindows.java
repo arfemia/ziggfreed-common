@@ -27,7 +27,7 @@ import com.ziggfreed.common.util.SafeLog;
  * last, so where two taunts reach one creature the later one wins the sweep. Beside them, the creatures pinned onto
  * one taunter each ({@link Pin}), which outrank every window on the creature they hold. World thread only.
  */
-public final class AggroWindows implements Resource<EntityStore> {
+final class AggroWindows implements Resource<EntityStore> {
 
     private static volatile ResourceType<EntityStore, AggroWindows> type;
 

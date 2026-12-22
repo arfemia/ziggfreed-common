@@ -19,7 +19,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
  * after the clear, finds the tiles missing and puts them back. Registered once, by
  * {@link BuffBootstrap} (the system registry is class-keyed).
  */
-public final class TimedBuffRespawnSystem extends RespawnSystems.OnRespawnSystem {
+final class TimedBuffRespawnSystem extends RespawnSystems.OnRespawnSystem {
 
     @Nonnull
     @Override

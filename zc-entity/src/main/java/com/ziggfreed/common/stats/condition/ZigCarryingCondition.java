@@ -28,7 +28,7 @@ import com.ziggfreed.common.inventory.InventoryUtil;
  * { "Id": "ZigCarrying", "Items": [ "Ingredient_Life_Essence" ], "Min": 5 }
  * }</pre>
  */
-public final class ZigCarryingCondition extends Condition {
+final class ZigCarryingCondition extends Condition {
 
     /** The authored {@code "Id"} name. */
     public static final String TYPE_NAME = "ZigCarrying";

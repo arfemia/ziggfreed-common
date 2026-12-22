@@ -20,7 +20,7 @@ import com.ziggfreed.common.factor.FactorContributions;
  * Both answer null with no live subject and 0 for a creature. A reading of the subject's own record, so their
  * volatility is the default {@code Moment}.
  */
-public final class PvpFactors {
+final class PvpFactors {
 
     /** The subject's streak of credited kills. */
     public static final String STREAK = "ziggfreedcommon:pvp_streak";

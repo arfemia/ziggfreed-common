@@ -27,7 +27,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
  * the tag does not name runs as ever. The effect's own {@code AbilityEffects.Disabled} stays the client's half (the
  * engine sends it to the client and reads it nowhere on the server).
  */
-public final class Disarm {
+final class Disarm {
 
     /** The effect tag that disarms its wearer; its values name the interaction types refused. */
     public static final String TAG = "ZigDisarm";

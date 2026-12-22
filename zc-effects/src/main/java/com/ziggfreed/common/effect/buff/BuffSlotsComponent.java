@@ -18,6 +18,7 @@ import com.hypixel.hytale.component.ComponentType;
 import com.hypixel.hytale.server.core.event.events.player.PlayerConnectEvent;
 import com.hypixel.hytale.server.core.plugin.PluginBase;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -37,6 +38,7 @@ import com.ziggfreed.common.util.SafeLog;
  * to every player's holder before the entity joins a store, where adding a component inside a refresh
  * would change the archetype. The gear-set look record's shape ({@code GearSetLooksComponent}).
  */
+@Internal
 public final class BuffSlotsComponent implements Component<EntityStore> {
 
     /** The engine registry id; the persisted save key for this component. */

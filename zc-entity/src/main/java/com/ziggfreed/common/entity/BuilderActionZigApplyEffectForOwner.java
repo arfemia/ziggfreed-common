@@ -19,7 +19,7 @@ import com.hypixel.hytale.server.npc.instructions.Action;
  * game's own {@code ApplyEntityEffect} puts an effect on with no owner; this one puts it on in the name of the player
  * the creature acts for, so that player's own effect procs and owner-only windows answer it.
  */
-public class BuilderActionZigApplyEffectForOwner extends BuilderActionBase {
+class BuilderActionZigApplyEffectForOwner extends BuilderActionBase {
 
     /** The {@code Type} a role writes. */
     public static final String TYPE = "ZigApplyEffectForOwner";

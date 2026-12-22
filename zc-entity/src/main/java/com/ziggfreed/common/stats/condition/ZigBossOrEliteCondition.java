@@ -20,7 +20,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
  * { "Id": "ZigBossOrElite", "Inverse": true }
  * }</pre>
  */
-public final class ZigBossOrEliteCondition extends Condition {
+final class ZigBossOrEliteCondition extends Condition {
 
     /** The authored {@code "Id"} name. */
     public static final String TYPE_NAME = "ZigBossOrElite";

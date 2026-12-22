@@ -16,6 +16,7 @@ import com.hypixel.hytale.server.core.modules.entity.condition.Condition;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.i18n.LangCatalog;
 import com.ziggfreed.common.i18n.Msg;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * An entity condition: does the entity carry an effect of a family ({@link EffectFamilyAsset}: Burning, Poisoned,
@@ -27,6 +28,7 @@ import com.ziggfreed.common.i18n.Msg;
  * { "Id": "ZigEffectFamily", "Family": "Burning" }
  * }</pre>
  */
+@Internal
 public final class ZigEffectFamilyCondition extends Condition implements ActWords.Described {
 
     /** The authored {@code "Id"} name. */

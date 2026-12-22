@@ -16,7 +16,7 @@ import javax.annotation.Nullable;
  * held to {@link #MAX_ENTRIES}, the oldest falling out first. Pure and in memory: no engine type, so the credit rules
  * test on it directly; its owner synchronizes on it.
  */
-public final class PvpTally {
+final class PvpTally {
 
     /** The most hits one player's tally keeps. */
     public static final int MAX_ENTRIES = 128;

@@ -37,7 +37,7 @@ import com.ziggfreed.common.match.MatchKey;
  *
  * <p>Resolves Failed when nothing grew, so a chain's {@code Next} (a sound, a cost) runs only for a jump that took.
  */
-public final class ZigGrowInteraction extends SimpleInstantInteraction {
+final class ZigGrowInteraction extends SimpleInstantInteraction {
 
     /** The authored {@code "Type"} name. */
     public static final String TYPE_NAME = "ZigGrow";

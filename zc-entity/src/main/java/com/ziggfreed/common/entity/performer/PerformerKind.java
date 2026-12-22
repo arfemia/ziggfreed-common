@@ -2,6 +2,7 @@ package com.ziggfreed.common.entity.performer;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Which backend owns a {@link StationPerformer}: the bare-{@code Holder} puppet double
@@ -9,6 +10,7 @@ import javax.annotation.Nullable;
  * Carried on {@link PerformerIdentityComponent} (as its stable {@link #code()} string) so a
  * reconcile sweep and telemetry can tell the two apart without touching the concrete backend.
  */
+@Internal
 public enum PerformerKind {
 
     /** The bare-{@code Holder} skinned puppet double (the shipped, proven route). */

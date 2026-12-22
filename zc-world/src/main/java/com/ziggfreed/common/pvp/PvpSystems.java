@@ -25,7 +25,7 @@ import com.ziggfreed.common.util.SafeLog;
  * The PvP ledger's two engine hooks ({@link PvpLedger}): every hit one player lands on another, as applied, and every
  * player's death and return.
  */
-public final class PvpSystems {
+final class PvpSystems {
 
     private PvpSystems() {
     }

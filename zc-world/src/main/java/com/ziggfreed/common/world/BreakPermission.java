@@ -6,6 +6,7 @@ import com.hypixel.hytale.protocol.GameMode;
 import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType;
 import com.hypixel.hytale.server.core.asset.type.gameplay.GameplayConfig;
 import com.hypixel.hytale.server.core.universe.world.World;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -20,6 +21,7 @@ import com.ziggfreed.common.util.SafeLog;
  *
  * <p><b>Cannot tell reads as allowed</b>, as {@link BuildPermission} reads it. World-thread only.
  */
+@Internal
 public final class BreakPermission {
 
     private BreakPermission() {

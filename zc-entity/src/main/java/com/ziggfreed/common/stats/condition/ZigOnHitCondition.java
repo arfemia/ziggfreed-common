@@ -20,6 +20,7 @@ import com.hypixel.hytale.server.core.modules.entity.damage.Damage;
 import com.hypixel.hytale.server.core.modules.entity.damage.DamageCause;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.stats.damage.TypedDamageBonuses;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * An act condition that holds only on a hit its holder deals that is of the kind it names, and never outside a hit,
@@ -49,6 +50,7 @@ import com.ziggfreed.common.stats.damage.TypedDamageBonuses;
  * the cause's line (one asset read and an inheritance walk per type written), the hit group's reads (as a conditional
  * stat's), and each target condition (a foe family is two hash reads).
  */
+@Internal
 public final class ZigOnHitCondition extends Condition implements HitAwareCondition, ActCondition {
 
     /** The authored {@code "Id"} name. */

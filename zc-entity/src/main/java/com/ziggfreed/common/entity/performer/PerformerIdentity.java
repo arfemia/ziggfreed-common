@@ -4,6 +4,7 @@ import java.util.UUID;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * An immutable snapshot of a performer's binding back to its owning session - the pure value the
@@ -19,6 +20,7 @@ import javax.annotation.Nullable;
  * @param kind        which backend owns it.
  * @param spawnedAtMs epoch-millis the performer was spawned (for stale-orphan age heuristics).
  */
+@Internal
 public record PerformerIdentity(@Nullable UUID ownerUuid, @Nonnull String stationKey,
         @Nonnull PerformerKind kind, long spawnedAtMs) {
 }

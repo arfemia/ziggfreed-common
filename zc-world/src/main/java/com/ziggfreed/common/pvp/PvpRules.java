@@ -9,6 +9,7 @@ import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.hypixel.hytale.server.core.asset.type.gameplay.GameplayConfig;
 import com.ziggfreed.common.asset.EditorSchema;
 import com.ziggfreed.common.loot.diminish.DiminishSpec;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * What a world does with fights between players (the PvP ledger, {@link PvpLedger}): whether a kill there is credited
@@ -32,6 +33,7 @@ import com.ziggfreed.common.loot.diminish.DiminishSpec;
  * <p>Whether players may hurt each other at all is the engine's own switch ({@code WorldConfig.IsPvpEnabled}), never a
  * rule here: a hit the engine refuses (PvP off, spawn protection, a safe zone) never reaches the ledger.
  */
+@Internal
 public final class PvpRules {
 
     /** The key the rules are written under in a gameplay config's {@code Plugin} group. */

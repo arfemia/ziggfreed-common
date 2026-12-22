@@ -15,6 +15,7 @@ import com.hypixel.hytale.server.npc.role.support.MarkedEntitySupport;
 import com.ziggfreed.common.entity.CreatureOwners;
 import com.ziggfreed.common.entity.CreatureTamers;
 import com.ziggfreed.common.entity.RoleParameters;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * An entity condition: is the entity a wild creature the game itself lets a player tame, and calm toward the one
@@ -33,6 +34,7 @@ import com.ziggfreed.common.entity.RoleParameters;
  * "Lead": { "Creatures": true, "Radius": { "Base": 12 }, "Conditions": [ { "Id": "ZigTameable" } ] }
  * }</pre>
  */
+@Internal
 public final class ZigTameableCondition extends Condition {
 
     /** The authored {@code "Id"} name. */

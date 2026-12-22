@@ -24,6 +24,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.asset.EditorSchema;
 import com.ziggfreed.common.match.MatchKey;
 import com.ziggfreed.common.match.MatchSets;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.world.BlockOps;
 import com.ziggfreed.common.world.MomentPoint;
 import com.ziggfreed.common.world.SectionBlockCursor;
@@ -57,6 +58,7 @@ import com.ziggfreed.common.world.SectionBlockCursor;
  * { "Id": "ZigBlocksNear", "Blocks": [ "Tool_Fishing_Trap" ], "Radius": 8, "Min": 5, "AtMoment": true }
  * }</pre>
  */
+@Internal
 public final class ZigBlocksNearCondition extends Condition {
 
     /** The authored {@code "Id"} name. */

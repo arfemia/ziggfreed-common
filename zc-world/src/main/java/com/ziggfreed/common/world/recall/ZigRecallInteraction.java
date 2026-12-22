@@ -28,7 +28,7 @@ import com.ziggfreed.common.interaction.type.InteractionOutcome;
  * { "Type": "ZigRecall", "Mark": "Cave" }                    // back to it
  * }</pre>
  */
-public final class ZigRecallInteraction extends SimpleInstantInteraction {
+final class ZigRecallInteraction extends SimpleInstantInteraction {
 
     /** The authored {@code "Type"} name. */
     public static final String TYPE_NAME = "ZigRecall";

@@ -35,7 +35,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
  * {@code RunCommandInteraction.java:127-137}). Range / sanity policy for an authored {@code Base}
  * belongs in the consumer's own content validator, not in this shared leaf's codec.
  */
-public final class ParamSlot {
+final class ParamSlot {
 
     @Nullable private String key;
     private double base;

@@ -28,7 +28,7 @@ import com.ziggfreed.common.util.SafeLog;
  * { "Type": "ZigMendHeld", "Share": 0.05 }   // a twentieth of its durability back
  * }</pre>
  */
-public final class ZigMendHeldInteraction extends SimpleInstantInteraction {
+final class ZigMendHeldInteraction extends SimpleInstantInteraction {
 
     /** The authored {@code "Type"} name. */
     public static final String TYPE_NAME = "ZigMendHeld";

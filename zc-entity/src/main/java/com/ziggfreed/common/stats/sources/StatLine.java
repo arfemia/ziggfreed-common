@@ -7,6 +7,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.ziggfreed.common.stats.StatHolds;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * One stat of one player, as {@link StatSheet} read it. A plain value: nothing here is live. Only the sheet makes one,
@@ -37,6 +38,7 @@ import com.ziggfreed.common.stats.StatHolds;
  * @param contributions everything that gives it or would, those counting first, the largest first; those
  *                      {@link StatContribution#inTotal} fold with {@code base} to {@code total}
  */
+@Internal
 public record StatLine(@Nonnull String statId, double base, double total, double counts, boolean capped,
         @Nullable Double ceiling, @Nullable Double ownCeiling, @Nonnull List<StatHolds.Share> sharedWith,
         @Nonnull List<StatContribution> contributions) {

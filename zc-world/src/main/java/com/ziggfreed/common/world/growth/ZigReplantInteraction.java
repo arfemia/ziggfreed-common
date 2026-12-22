@@ -52,7 +52,7 @@ import com.ziggfreed.common.world.SectionBlockCursor;
  * after its drops, which is when a harvest moment's chain starts), so the chain itself resolves at once; it resolves
  * Failed only with no world, place or user.
  */
-public final class ZigReplantInteraction extends SimpleInstantInteraction {
+final class ZigReplantInteraction extends SimpleInstantInteraction {
 
     /** The authored {@code "Type"} name. */
     public static final String TYPE_NAME = "ZigReplant";

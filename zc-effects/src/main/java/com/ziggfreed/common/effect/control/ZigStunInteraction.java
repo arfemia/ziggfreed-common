@@ -37,7 +37,7 @@ import com.ziggfreed.common.interaction.type.InteractionOutcome;
  *
  * <p>Always resolves Finished, a target that was not stunned included, so the chain carries on either way.
  */
-public final class ZigStunInteraction extends SimpleInstantInteraction {
+final class ZigStunInteraction extends SimpleInstantInteraction {
 
     /** The authored {@code "Type"} name. */
     public static final String TYPE_NAME = "ZigStun";

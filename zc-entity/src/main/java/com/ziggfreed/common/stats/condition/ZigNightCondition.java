@@ -14,6 +14,7 @@ import com.hypixel.hytale.server.core.modules.entity.condition.Condition;
 import com.hypixel.hytale.server.core.modules.time.WorldTimeResource;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.asset.EditorSchema;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * An entity condition: is it night where the entity is? Read off its world's own sunlight
@@ -24,6 +25,7 @@ import com.ziggfreed.common.asset.EditorSchema;
  * { "Id": "ZigNight" }
  * }</pre>
  */
+@Internal
 public final class ZigNightCondition extends Condition {
 
     /** The authored {@code "Id"} name. */

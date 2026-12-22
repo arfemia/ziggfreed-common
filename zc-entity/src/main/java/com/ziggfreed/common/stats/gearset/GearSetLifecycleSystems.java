@@ -13,6 +13,7 @@ import com.hypixel.hytale.server.core.modules.entity.damage.DeathComponent;
 import com.hypixel.hytale.server.core.modules.entity.damage.RespawnSystems;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -20,6 +21,7 @@ import com.ziggfreed.common.util.SafeLog;
  * triggers, each a thin system handing off to {@link GearSets}. Registered once each by
  * {@code EntityBootstrap.installGearSets} (the registry is class-keyed).
  */
+@Internal
 public final class GearSetLifecycleSystems {
 
     private GearSetLifecycleSystems() {

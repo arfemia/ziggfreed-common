@@ -43,7 +43,7 @@ import com.ziggfreed.common.world.SectionBlockCursor;
  * spot lets it reach that far instead. Heard on the engine's own chain start (a Secondary chain with no target block
  * and a block in hand), never a second input listener.
  */
-public final class AirPlaceSystem extends EntityEventSystem<EntityStore, InteractionChainStartEvent> {
+final class AirPlaceSystem extends EntityEventSystem<EntityStore, InteractionChainStartEvent> {
 
     /** How high a player's eyes sit above their feet, in blocks. */
     static final double EYE_HEIGHT = 1.6;

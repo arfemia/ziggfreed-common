@@ -21,7 +21,7 @@ import com.ziggfreed.common.util.SafeLog;
  * The event is dispatched before the engine places, so the cell still shows what stood there; a record whose block
  * still stands (a placement the engine is about to refuse) is kept.
  */
-public final class TempBlockPlaceSystem extends EntityEventSystem<EntityStore, PlaceBlockEvent> {
+final class TempBlockPlaceSystem extends EntityEventSystem<EntityStore, PlaceBlockEvent> {
 
     public TempBlockPlaceSystem() {
         super(PlaceBlockEvent.class);

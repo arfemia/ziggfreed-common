@@ -27,7 +27,7 @@ import com.ziggfreed.common.interaction.type.InteractionOutcome;
  * <p>A creature still close enough to see the entity may find it again; {@code ZigAggroSuppress} holds them off for
  * a while instead. Always resolves Finished.
  */
-public final class ZigAggroDropInteraction extends SimpleInstantInteraction {
+final class ZigAggroDropInteraction extends SimpleInstantInteraction {
 
     /** The authored {@code "Type"} name. */
     public static final String TYPE_NAME = "ZigAggroDrop";
