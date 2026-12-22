@@ -6,9 +6,9 @@ import javax.annotation.Nonnull;
  * What the flair family is CALLED: the family and its three verbs, plus the one console line the
  * reward kind hands a retry queue.
  *
- * <p>A leaf on purpose: it imports nothing, so anything that needs to spell one of these names - a
- * consumer's alias, a help line, a queued retry, a test - can name it without dragging a command
- * implementation into the layer below. Each name has exactly one owner, which is the command
+ * <p>A leaf on purpose: it imports nothing, so anything in this package that spells one of these
+ * names, a help line, a queued retry or a test, can do so without dragging a command implementation
+ * along. Each name has exactly one owner, which is the command
  * registered under it.
  *
  * <p><b>The named-arg form is not a style choice.</b> The engine's parser binds arguments by NAME,

@@ -2,6 +2,7 @@ package com.ziggfreed.common.stats.page;
 
 import com.ziggfreed.common.ui.menu.MenuSlot;
 import com.ziggfreed.common.ui.menu.ZigMenu;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -9,6 +10,7 @@ import com.ziggfreed.common.util.SafeLog;
  * (before any asset decodes), its tab on the shared rail, and the player's stats as its first source. Registration only
  * ({@code RootRegistrationOnlyTest}).
  */
+@Internal
 public final class StatsPageBootstrap {
 
     private StatsPageBootstrap() {

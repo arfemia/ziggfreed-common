@@ -46,7 +46,7 @@ import com.ziggfreed.common.util.SafeLog;
  * keeps the plain line), several read as one line with a row each. On a page the rows are the titles under that
  * line; in the corner, which shows a toast's rows without its headline, each row says where its Claim waits. The
  * toast ranks as a payout ({@link ToastSpec#PRIORITY_CLAIM}), so it queues behind or ahead of a receipt as
- * {@code ToastStore} decides rather than replacing it.
+ * the toasts' own order decides rather than replacing it.
  *
  * <p><b>What a page offers itself.</b> A Claim the page the player has just opened offers with its own button (a
  * dungeon's results screen and its completion Claim, {@link #offeredOnPage}) is left out of the burst's toast, and a

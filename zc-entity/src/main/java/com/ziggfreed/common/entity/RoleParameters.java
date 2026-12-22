@@ -25,7 +25,8 @@ import com.ziggfreed.common.util.Internal;
  * A creature role's own parameter values as its files write them, the one read of them: the role file the engine
  * loaded ({@code BuilderInfo.getPath}), its {@code Modify} block, then the role its {@code Reference} names, up its
  * chain, the nearest file writing a parameter winning. A parameter is engine data the built role keeps to itself (it
- * becomes an action's or an instruction's field), so a mod that asks what a role says (a livestock role's harvest drop
+ * becomes an action's or an instruction's field), so library code that asks what a role says
+ * (a livestock role's harvest drop
  * list, whether the game lets a wild animal be tamed) reads it here, never through a reader of its own. Only plain
  * values are kept (text, a number, true or false); a computed value or a group is no answer. Each role is read once for
  * the life of the process: a role file changed while the server runs is read again only after a restart. World thread

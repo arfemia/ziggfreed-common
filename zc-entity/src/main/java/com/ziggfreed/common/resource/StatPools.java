@@ -89,7 +89,7 @@ public final class StatPools {
     private StatPools() {
     }
 
-    /** Point the owner file at a different directory (a test, or a consumer with its own data dir). */
+    /** Point the owner file at a different directory (a test). */
     public static void setDirectory(@Nonnull Path dir) {
         directory = dir;
     }

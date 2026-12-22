@@ -64,7 +64,7 @@ public final class ZigHitTargetCondition extends Condition implements HitAwareCo
     }
 
     /**
-     * Make the engine's entity conditions know this kind when nothing has registered it yet: a consumer's file read
+     * Make the engine's entity conditions know this kind when nothing has registered it yet: a file read
      * before setup (a unit-test JVM, which never runs setup) still decodes. On a server the library's setup has
      * registered it first, so this does nothing. Idempotent.
      */

@@ -34,8 +34,8 @@ import com.ziggfreed.common.validation.ValidationReport;
  * {@link ShopEntryGeneratorAsset}s - and folds them into ONE catalogue on demand.
  *
  * <p>Both layers are rebuilt WHOLESALE from each load event, so a hot re-import is idempotent, and
- * folding is deferred to {@link #resolveAll}: a consumer registers its value sources first, then
- * asks once.
+ * folding is deferred to {@link #resolveAll}: the value sources register first, then the
+ * library asks once.
  *
  * <pre>{@code
  * Map<String, ShopEntryAsset> catalogue = ShopAssetStore.getInstance().resolveAll(mySources);

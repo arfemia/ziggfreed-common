@@ -19,7 +19,7 @@ import com.ziggfreed.common.util.SafeLog;
 
 /**
  * The one way the stance page opens: the {@code Track_Stance} destination ({@link StanceDestinations}: a trainer's
- * conversation, a placement's press F, a link) and a consumer's own button both land here. World thread.
+ * conversation, a placement's press F, a link) lands here. World thread.
  */
 @Internal
 public final class StancePages {

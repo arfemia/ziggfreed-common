@@ -14,7 +14,7 @@ import com.hypixel.hytale.server.core.Message;
  *
  * <p><b>Sibling to {@code ui/toast/ToastLine}, not the same model (deliberate).</b> A
  * {@code ToastLine} is a TRANSIENT overlay line welded to the toast transport (its
- * {@code ToastController}/{@code ToastRenderer}/{@code ToastStore} lifecycle, a {@code quantity}
+ * lifecycle, a {@code quantity}
  * badge field, a {@code ToastKind} that also drives a per-kind SFX). A {@code SummaryRow} is a
  * PERSISTENT fixed-slot ledger row painted by a generic parameterized-selector renderer with
  * overflow - a different rendering contract. Keeping them as siblings avoids forcing the toast's

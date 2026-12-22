@@ -29,13 +29,13 @@ import com.ziggfreed.common.util.SafeLog;
  *       a <b>persisted</b> marker a fresh boot would place ANOTHER NPC beside the saved
  *       one, stacking up one per restart. An in-memory {@code Set} resets every boot and
  *       cannot prevent this.</li>
- *   <li><b>Per-(world, roleKey) NPC UUID</b> - recorded via the spawn callback so a
- *       consumer's debug reposition hatch can despawn the existing NPC (even one from a
+ *   <li><b>Per-(world, roleKey) NPC UUID</b> - recorded via the spawn callback so
+ *       the placement's reposition command can despawn the existing NPC (even one from a
  *       prior session) before placing a fresh one.</li>
  * </ul>
  *
  * <p>Persisted to {@code <placementStoreDir>/npc-placements.json}. One store instance per
- * directory (cached by absolute path), so distinct consumers passing distinct dirs each
+ * directory (cached by absolute path), so two directories each
  * get their own file and never clobber one another. The composite map key is
  * {@code "<world>\0<roleKey>"} (a NUL joiner that cannot appear in a world name or a
  * role key).

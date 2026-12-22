@@ -56,7 +56,7 @@ import com.ziggfreed.common.util.WarnOnce;
  * with a page of its own opens it, and Back returns here to the same stat, which this page's fields keep. Every
  * {@code handleDataEvent} exit opens a page, closes this one, repaints it or sends an empty answer.
  */
-public final class StatsPage extends ZigPage<StatsEventData> {
+final class StatsPage extends ZigPage<StatsEventData> {
 
     private static final String TEMPLATE = "Pages/ZigStatsPage.ui";
     private static final String VITALS = "#StatsVitals";

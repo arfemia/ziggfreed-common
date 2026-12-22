@@ -3,9 +3,9 @@ package com.ziggfreed.common.objectives.command;
 /**
  * What this family is CALLED: the family, its three groups, and every verb under each.
  *
- * <p>A leaf on purpose: it imports nothing, so anything that needs to spell one of these names - a
- * consumer's alias, a help line, a test - can name it without dragging a command implementation
- * into the layer below. Each name has exactly one owner, which is the command registered under it,
+ * <p>A leaf on purpose: it imports nothing, so anything in this package that spells one of these names, a
+ * help line or a test, can do so without dragging a command implementation along.
+ * Each name has exactly one owner, which is the command registered under it,
  * and every producer of that name asks here rather than spelling a second copy that drifts.
  *
  * <p><b>The groups are nested collections, and the nesting is what makes the family readable.</b>

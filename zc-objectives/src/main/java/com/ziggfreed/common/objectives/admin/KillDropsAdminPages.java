@@ -13,8 +13,8 @@ import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
- * The way in to {@link KillDropsAdminPage}: the owner menu's Kill Drops tile, or a consumer's own gated admin surface,
- * never a registered destination. It shares the progression admin page's deps ({@link ProgressionAdminPages#deps}),
+ * The way in to {@link KillDropsAdminPage}: the owner menu's Kill Drops tile, never a registered destination.
+ * It shares the progression admin page's deps ({@link ProgressionAdminPages#deps}),
  * as the Use Gates page does: the same audience (the library's owner audience until a consumer fills it) and the same
  * theme, so a consumer that wired one admin page has wired all three. World thread.
  */

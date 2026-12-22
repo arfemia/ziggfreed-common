@@ -60,8 +60,8 @@ public final class CounterFactors {
     }
 
     /**
-     * Put the consumer that keeps the tallies in charge of answering them. One source per server:
-     * the tallies are one record per player, whoever else reads them. Null clears it.
+     * Put the library's player stats, which keep the tallies, in charge of answering them. One source per
+     * server: the tallies are one record per player, whoever else reads them. Null clears it.
      */
     public static void source(@Nullable CounterSource source) {
         SOURCE.set(source);

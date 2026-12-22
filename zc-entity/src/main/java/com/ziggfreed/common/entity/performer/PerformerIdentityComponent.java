@@ -47,8 +47,8 @@ import com.ziggfreed.common.util.SafeLog;
 public final class PerformerIdentityComponent implements Component<EntityStore> {
 
     /**
-     * The registered type, or {@code null} until {@link #register} runs. Public so a consumer's own
-     * systems can query it after registration.
+     * The registered type, or {@code null} until {@link #register} runs. Public so the
+     * library's other packages can query it after registration.
      */
     @Nullable
     public static ComponentType<EntityStore, PerformerIdentityComponent> TYPE;
