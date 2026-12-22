@@ -22,10 +22,14 @@ a consumer's district script imports it the same way.
   child-prefab marker, which the hub's painter expands where it stands (the child's anchor on the cell, turned with it,
   the marker cell itself left air), so a vanilla tree or lamp post costs one cell here. `expanded` draws the children
   for the pictures from the prefab folders it is given, and `child_problems` names a child no folder ships.
+- `mark` names what a builder drew, so a dressing (dress_hub.py) finds it again: a planter, a gate, a lamp. Marks draw
+  nothing and are written beside the builder (`put_marks`, spots/<prefab>.json), its `--check` comparing them as it
+  compares its prefabs. A mark's name is a contract with every season's spec: move the thing freely, rename it never.
 - A canvas built with `bounds` covers any rectangle instead of a lot (the hub's surroundings), and one built with
   `compact` writes its prefab a block a line, for the big generated ones.
 """
 import hashlib
+import json
 import os
 import sys
 import zlib
@@ -40,6 +44,7 @@ STAMP_VALUE = "tools/rooms/build_hub.py"
 HASH_KEY = "zcHash"
 HAND_BUILT_KEY = "zcHandBuilt"
 FRONT = {"S": 0, "E": 1, "N": 2, "W": 3}
+WAY = "Way_"    # a mark whose name starts so is ground players walk: a dressing leaves it open
 SPAWNER = "Prefab_Spawner_Block"
 
 
@@ -68,6 +73,7 @@ class Canvas:
         self.cells = {}
         self.fillers = set()
         self.children = {}
+        self.marks = {}
         self.problems = []
 
     # ---------------------------------------------------------------------------------------------------------
@@ -128,6 +134,13 @@ class Canvas:
         self.children[(x, y, z)] = (key, turns & 3)
         return True
 
+    def mark(self, name, cell, front, box):
+        """Name what was drawn at `cell` for a dressing to use: `front` the compass side (N, E, S, W) it is seen from,
+        `box` its two corners, cut here to the canvas's own rectangle."""
+        if name in self.marks:
+            raise DrawError("%s: two marks are named %s" % (self.name, name))
+        self.marks[name] = mark_row(name, cell, front, box, (self.x0, self.z0, self.x1, self.z1))
+
     def fill(self, x0, y0, z0, x1, y1, z1, block, rotation=0, over=True):
         """Every cell of the box, `block` a block id or a function (x, y, z) -> block id or None (skip)."""
         for y in range(min(y0, y1), max(y0, y1) + 1):
@@ -153,17 +166,19 @@ class Canvas:
         """`blocks` with every spawned prefab drawn as the painter writes it (its own children too, to the painter's
         depth), read from the first of `prefab_roots` (Server/Prefabs folders) that ships it; a pool draws its first
         file. With `clip`, a child's cells outside the canvas's rectangle are left out, as a lot's box cuts them."""
-        out = self.blocks()
+        return {c: b for c, b in self.layer(prefab_roots, clip).items() if b is not None}
+
+    def layer(self, prefab_roots, clip=True):
+        """`expanded` with each cell the canvas carves kept, as None: what it does to the blocks already standing where
+        it is painted, a dressing's to the district it dresses."""
+        out = {c: None if n == "Empty" else (n, r) for c, (n, r, f) in self.cells.items() if not f}
         for cell in self.children:
-            out.pop(cell, None)
+            out[cell] = None
         for cell, (key, turns) in sorted(self.children.items()):
             for c, b in child_cells(prefab_roots, key, cell, turns).items():
                 if clip and not (self.x0 <= c[0] <= self.x1 and self.z0 <= c[2] <= self.z1):
                     continue
-                if b is None:
-                    out.pop(c, None)
-                else:
-                    out[c] = b
+                out[c] = b
         return out
 
     def doc(self):
@@ -184,6 +199,33 @@ class Canvas:
         doc["zcDistrict"] = self.name
         doc[HASH_KEY] = content_hash(doc)
         return doc
+
+
+def mark_row(name, cell, front, box, rect):
+    """One mark as its file holds it, its box's corners in order and cut to the rectangle `rect` (x0, z0, x1, z1)."""
+    if front not in FRONT:
+        raise DrawError("the mark %s faces %s, not N, E, S or W" % (name, front))
+    lo = [min(a, b) for a, b in zip(*box)]
+    hi = [max(a, b) for a, b in zip(*box)]
+    lo[0], lo[2] = max(lo[0], rect[0]), max(lo[2], rect[1])
+    hi[0], hi[2] = min(hi[0], rect[2]), min(hi[2], rect[3])
+    if lo[0] > hi[0] or lo[2] > hi[2]:
+        raise DrawError("the mark %s lies outside its canvas" % name)
+    return {"Cell": pio.xyz_dict(cell), "Front": front, "Min": pio.xyz_dict(lo), "Max": pio.xyz_dict(hi)}
+
+
+def put_marks(folder, name, prefab_key, marks, write=True):
+    """Write the marks of the prefab `prefab_key` to `folder`/<name>.json, one mark a line, or without `write` stop when
+    the file there says anything else. Returns whether the file changed."""
+    path = os.path.join(folder, name + ".json")
+    doc = {"Prefab": prefab_key, "Marks": marks}
+    if not write:
+        if not os.path.isfile(path) or pio.load_json(path) != doc:
+            raise DrawError("%s is not what this script marks: run it without --check to write it" % path)
+        return False
+    rows = ["    %s: %s" % (json.dumps(k), json.dumps(marks[k])) for k in sorted(marks)]
+    return pio.write_text(path, '{\n  "Prefab": %s,\n  "Marks": {\n%s\n  }\n}\n' % (
+        json.dumps(prefab_key), ",\n".join(rows)))
 
 
 MAX_CHILD_DEPTH = 10
