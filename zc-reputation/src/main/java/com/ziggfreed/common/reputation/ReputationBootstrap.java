@@ -20,6 +20,7 @@ import com.ziggfreed.common.reputation.asset.ReputationOwnerLayers;
 import com.ziggfreed.common.reputation.authoring.ReputationWizard;
 import com.ziggfreed.common.reputation.page.ReputationDestinations;
 import com.ziggfreed.common.reputation.page.ReputationMenuTab;
+import com.ziggfreed.common.stats.StatHolds;
 import com.ziggfreed.common.track.event.ZigTrackChangedEvent;
 import com.ziggfreed.common.track.gain.TrackGainStatTypes;
 import com.ziggfreed.common.ui.menu.MenuSlot;
@@ -80,6 +81,7 @@ public final class ReputationBootstrap {
             ProgressionRuntime.defaults(OWNER).momentListener(
                     new ReputationKillListener(service, ReputationKillListener.WORLD_THREAD));
             NativeReaders.register(OWNER, ReputationStandingReader.STAT_ID, new ReputationStandingReader(service));
+            StatHolds.register("reputation gain", ReputationGain.hold());
         } catch (Throwable t) {
             SafeLog.warn("[reputation] could not declare the reputation readings, reward kind, kill table and"
                     + " standing reader", t);

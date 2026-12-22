@@ -911,6 +911,75 @@ public final class BoundGrants {
         }
     }
 
+    /** How a bound modifier stands on its holder ({@link #heldBy}). */
+    public enum Standing {
+        /** Its conditions hold: it is on the stat. */
+        ON,
+        /** Off until its conditions hold on the holder. */
+        WAITING,
+        /** Never on: it pays at an act or on a hit its conditions name. */
+        ON_ACT
+    }
+
+    /**
+     * One bound modifier as it stood when read, for a page: the key it is written under while it is on, the stat it
+     * lands on, what it adds, what it waits for and how it stands. A plain value.
+     */
+    public record Held(@Nonnull String key, int stat, @Nonnull String statId, @Nonnull StaticModifier modifier,
+            @Nonnull List<Condition> conditions, double holdSeconds, @Nonnull Standing standing) {
+    }
+
+    /**
+     * Every bound modifier the entity at {@code ref} holds, on or off, in no order: what a page listing who gives a
+     * stat reads. It asks no condition and changes nothing, and it allocates a value each, so nothing a tick or a hit
+     * runs reads it. Empty for an entity with none. World thread.
+     */
+    @Nonnull
+    public static List<Held> heldBy(@Nullable Ref<EntityStore> ref) {
+        Map<String, Map<String, Entry>> owners = ref == null ? null : BY_REF.get(ref);
+        if (owners == null) {
+            return List.of();
+        }
+        List<Held> out = new ArrayList<>();
+        for (Map<String, Entry> entries : owners.values()) {
+            for (Entry entry : entries.values()) {
+                out.add(new Held(entry.key, entry.stat, entry.statId, entry.modifier, named(entry.conditions),
+                        entry.holdSeconds, entry.on ? Standing.ON : standingOff(entry.conditions)));
+            }
+        }
+        return out;
+    }
+
+    /**
+     * How an off modifier bound to {@code conditions} stands: it waits for its holder when every condition can hold on
+     * them (a weapon in hand is one, though a hit may answer it too: {@link ActWords#namesHolding}), else it pays at the
+     * act or the hit one of them names.
+     */
+    @Nonnull
+    private static Standing standingOff(@Nullable Condition[] conditions) {
+        for (Condition condition : named(conditions)) {
+            if (condition instanceof ActCondition
+                    || (condition instanceof HitAwareCondition && !ActWords.namesHolding(condition))) {
+                return Standing.ON_ACT;
+            }
+        }
+        return Standing.WAITING;
+    }
+
+    /** {@code conditions} as a list, an absent one left out. */
+    @Nonnull
+    private static List<Condition> named(@Nullable Condition[] conditions) {
+        List<Condition> out = new ArrayList<>();
+        if (conditions != null) {
+            for (Condition condition : conditions) {
+                if (condition != null) {
+                    out.add(condition);
+                }
+            }
+        }
+        return List.copyOf(out);
+    }
+
     /** Forget the entity at {@code ref} (it left its store). */
     public static void forget(@Nonnull Ref<EntityStore> ref) {
         BY_REF.remove(ref);

@@ -463,6 +463,7 @@ public class ZiggfreedCommonPlugin extends JavaPlugin {
         CalendarBootstrap.install(this);
         CalendarSweepBootstrap.registerPlacementSweeps(this);
         CalendarSweepBootstrap.registerBoostTiles();
+        CalendarSweepBootstrap.registerHubRefresh();
         ProgressionBootstrap.setupProgressionRuntime(this);
         ProgressInteractionsBootstrap.registerProgressInteractions(this);
         // Hytale's own Objectives count the library's moments and pay through its reward kinds: the ZigMoment task

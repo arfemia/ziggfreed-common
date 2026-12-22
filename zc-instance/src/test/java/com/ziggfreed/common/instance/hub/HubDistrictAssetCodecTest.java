@@ -12,6 +12,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -49,7 +50,8 @@ class HubDistrictAssetCodecTest {
                            "Floor": "Rock_Chalk_Brick_Smooth", "KeepContainers": true },
               "Anchors": [ { "Name": " Trainer ", "At": { "X": 4, "Y": 1, "Z": -6 }, "Yaw": 90 },
                            { "At": { "X": 1 } } ],
-              "Marker":  { "Icon": "Portal.png", "NameKey": "mypack.hub.hall", "Anchor": "Trainer" }
+              "Marker":  { "Icon": "Portal.png", "NameKey": "mypack.hub.hall", "Anchor": "Trainer" },
+              "Dresses": { "District": " Zc_Hub_Concourse ", "Streets": true, "Environment": " MyPack_Snow " }
             }
             """;
 
@@ -84,7 +86,8 @@ class HubDistrictAssetCodecTest {
         HubDistrictAsset again = decode("MyPack_Hall", HubDistrictAsset.CODEC.encode(read, new ExtraInfo()).toJson(),
                 null);
         assertFull(again);
-        for (String group : List.of("Enabled", "Requires", "Season", "Lot", "Prefab", "Anchors", "Marker")) {
+        for (String group : List.of("Enabled", "Requires", "Season", "Lot", "Prefab", "Anchors", "Marker",
+                "Dresses")) {
             assertNotNull(HubDistrictAsset.CODEC.toSchema(new SchemaContext()).getProperties().get(group),
                     "the schema the Asset Editor loads declares " + group);
         }
@@ -106,6 +109,7 @@ class HubDistrictAssetCodecTest {
         assertTrue(bare.anchors().isEmpty());
         assertFalse(bare.hasMarker());
         assertEquals(HubDistrictAsset.DEFAULT_MARKER_ICON, bare.markerIcon());
+        assertFalse(bare.isDressing(), "a file with no Dresses is a district");
     }
 
     @Test
@@ -122,6 +126,25 @@ class HubDistrictAssetCodecTest {
         assertEquals("Harvest_Feast", child.getSeason(), "the season is kept");
         assertEquals("Trainer", child.anchors().get(0).name(), "an unmentioned list is the parent's");
         assertEquals("mypack.hub.hall", child.markerNameKey());
+    }
+
+    @Test
+    void aDressingClaimsNoLotAndNeverClashes() throws IOException {
+        HubDistrictConfig config = HubDistrictConfig.getInstance();
+        try {
+            config.mergePackLayer(Map.of(
+                    "mypack_hall", decode("MyPack_Hall", "{ \"Lot\": { \"Id\": \"North\" } }", null),
+                    "mypack_banners", decode("MyPack_Banners", "{ \"Lot\": { \"Id\": \"North\" }, "
+                            + "\"Dresses\": { \"District\": \"MyPack_Hall\" } }", null)));
+            assertEquals(List.of("MyPack_Hall"), config.claims(false).stream().map(HubLayout.Claim::districtId).toList(),
+                    "a dressing claims no lot, even one its file names");
+            assertEquals(List.of("MyPack_Banners"),
+                    config.dressings(false).stream().map(HubDressings.Dressing::dressingId).toList());
+            assertTrue(HubLayout.assign(HubLots.all(), config.claims(false)).problems().isEmpty(),
+                    "so it never clashes");
+        } finally {
+            config.mergePackLayer(Map.of());
+        }
     }
 
     @Test
@@ -163,7 +186,8 @@ class HubDistrictAssetCodecTest {
     void everyHubKeyAShippedFileNamesIsShippedInEnglish() throws IOException {
         Set<String> defined = hubKeys();
         List<String> missing = new ArrayList<>();
-        List<String> named = new ArrayList<>(List.of(TravelDestinations.CLOSED_KEY, TravelDestinations.HERE_KEY));
+        List<String> named = new ArrayList<>(List.of(TravelDestinations.CLOSED_KEY, TravelDestinations.HERE_KEY,
+                HubRefresh.WARNING_KEY));
         for (String path : SHIPPED_FILES) {
             Matcher m = HUB_KEY.matcher(resource(path));
             while (m.find()) {
@@ -202,6 +226,10 @@ class HubDistrictAssetCodecTest {
         assertEquals("Portal.png", read.markerIcon());
         assertEquals("mypack.hub.hall", read.markerNameKey());
         assertEquals("Trainer", read.markerAnchor());
+        assertTrue(read.isDressing());
+        assertEquals("Zc_Hub_Concourse", read.dressedDistrict(), "the target is read trimmed");
+        assertTrue(read.dressesStreets());
+        assertEquals("MyPack_Snow", read.dressedEnvironment());
     }
 
     @Nonnull

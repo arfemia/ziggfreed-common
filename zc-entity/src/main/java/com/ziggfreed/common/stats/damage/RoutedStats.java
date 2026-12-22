@@ -36,6 +36,16 @@ public final class RoutedStats {
         sources.add(new Source(statId, route));
     }
 
+    /** Is {@code statId} (any case) registered? */
+    public boolean names(@Nullable String statId) {
+        for (Source source : sources) {
+            if (source.statId().equalsIgnoreCase(statId)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** Does the holder of {@code stats} carry any registered stat off 0 (before any route is asked)? */
     public boolean anyOn(@Nonnull EntityStatMap stats) {
         for (Source source : sources) {

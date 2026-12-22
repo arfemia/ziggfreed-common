@@ -24,6 +24,7 @@ import com.hypixel.hytale.server.core.modules.entitystats.asset.EntityStatType;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.damage.HitTags;
 import com.ziggfreed.common.stats.StatAliases;
+import com.ziggfreed.common.stats.StatHolds;
 import com.ziggfreed.common.stats.StatIndexCache;
 import com.ziggfreed.common.util.LowerKeys;
 
@@ -441,6 +442,71 @@ public final class TypedDamageBonuses {
                 if (statId.equalsIgnoreCase(source.percentStatId())) {
                     return true;
                 }
+            }
+        }
+        return false;
+    }
+
+    /**
+     * How {@code statId} is held on {@code attacker}, for a page ({@link StatHolds}): a source or route source, with
+     * every {@link #EVERY_TYPE} source and, for a source of one type alone, that type's others, summed before the one
+     * ceiling. Null for a stat no source names. It says nothing to a hit.
+     */
+    @Nullable
+    public static StatHolds.Hold holdOf(@Nonnull ComponentAccessor<EntityStore> accessor,
+            @Nonnull Ref<EntityStore> attacker, @Nonnull EntityStatMap stats, @Nonnull String statId) {
+        if (!hasLine(statId)) {
+            return null;
+        }
+        List<Source> beside = new ArrayList<>(SOURCES.getOrDefault(EVERY_TYPE, List.of()));
+        boolean open = sourceCounts(accessor, attacker, beside, statId);
+        List<Source> ofOneType = List.of();
+        int types = 0;
+        for (Map.Entry<String, List<Source>> entry : SOURCES.entrySet()) {
+            if (!EVERY_TYPE.equals(entry.getKey()) && namesStat(entry.getValue(), statId)) {
+                open |= sourceCounts(accessor, attacker, entry.getValue(), statId);
+                ofOneType = entry.getValue();
+                types++;
+            }
+        }
+        if (types == 1) {
+            beside.addAll(ofOneType);
+        }
+        for (List<RouteSource> sources : ROUTES.values()) {
+            for (RouteSource source : sources) {
+                // Which hits a route names is the stat's own scope: it is open to them.
+                open |= statId.equalsIgnoreCase(source.percentStatId());
+            }
+        }
+        return StatHolds.Hold.of(readMax(stats, statId), open && attackerAllowed(accessor, attacker))
+                .within(FLOOR_PERCENT, ceilingPercent(stats)).beside(shares(accessor, attacker, stats, beside, statId));
+    }
+
+    /** What the {@link #EVERY_TYPE} sources add under the ceiling to every bonus of {@code attacker}, for a page. */
+    @Nonnull
+    public static List<StatHolds.Share> everyTypeShares(@Nonnull ComponentAccessor<EntityStore> accessor,
+            @Nonnull Ref<EntityStore> attacker, @Nonnull EntityStatMap stats) {
+        return shares(accessor, attacker, stats, SOURCES.getOrDefault(EVERY_TYPE, List.of()), null);
+    }
+
+    /** {@code sources} whose gate allows as shares, {@code except} left out. */
+    @Nonnull
+    private static List<StatHolds.Share> shares(@Nonnull ComponentAccessor<EntityStore> accessor,
+            @Nonnull Ref<EntityStore> attacker, @Nonnull EntityStatMap stats, @Nonnull List<Source> sources,
+            @Nullable String except) {
+        List<String> ids = new ArrayList<>();
+        for (Source source : sources) {
+            if (source.gate() == null || source.gate().allows(accessor, attacker)) {
+                ids.add(source.percentStatId());
+            }
+        }
+        return StatHolds.sharesOf(stats, ids, except);
+    }
+
+    private static boolean namesStat(@Nonnull List<Source> sources, @Nonnull String statId) {
+        for (Source source : sources) {
+            if (statId.equalsIgnoreCase(source.percentStatId())) {
+                return true;
             }
         }
         return false;

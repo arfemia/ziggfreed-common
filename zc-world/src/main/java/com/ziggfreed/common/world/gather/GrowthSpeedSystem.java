@@ -32,6 +32,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.inventory.PlayerAccess;
 import com.ziggfreed.common.stats.CeilingTags;
+import com.ziggfreed.common.stats.StatHolds;
 import com.ziggfreed.common.util.SafeLog;
 import com.ziggfreed.common.world.placed.PlacedBlockLedger;
 
@@ -81,6 +82,17 @@ public final class GrowthSpeedSystem extends EntityTickingSystem<ChunkStore> {
         this.farmingType = farmingType;
         this.stateType = stateType;
         this.query = Query.and(farmingType, stateType);
+    }
+
+    /** How {@value #GROWTH_STAT} is held, for a page ({@link StatHolds}). */
+    @Nonnull
+    static StatHolds.Reader hold() {
+        return StatHolds.alone(GROWTH_STAT, StatHolds.EVERYWHERE, 0.0, stats -> capped(Double.POSITIVE_INFINITY));
+    }
+
+    /** {@code percent} faster growth held at the cap {@link #GROWTH_STAT}'s file names: this step's, and regrowth's. */
+    public static double capped(double percent) {
+        return Math.min(CeilingTags.ceilingOf(GROWTH_STAT, FALLBACK_CEILING), percent);
     }
 
     /** The system, or null when the engine's farming or block components are not registered on this server. */
@@ -205,7 +217,7 @@ public final class GrowthSpeedSystem extends EntityTickingSystem<ChunkStore> {
                 return 0.0;
             }
             EntityStatMap stats = GatherReads.stats(entities, ref);
-            return Math.min(CeilingTags.ceilingOf(GROWTH_STAT, FALLBACK_CEILING), GatherReads.max(stats, GROWTH_STAT));
+            return capped(GatherReads.max(stats, GROWTH_STAT));
         } catch (Throwable t) {
             return 0.0;
         }

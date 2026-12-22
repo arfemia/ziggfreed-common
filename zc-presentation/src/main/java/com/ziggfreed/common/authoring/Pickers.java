@@ -13,6 +13,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.hypixel.hytale.server.core.asset.type.item.config.Item;
+import com.hypixel.hytale.server.core.asset.type.item.config.ItemQuality;
 import com.hypixel.hytale.server.npc.NPCPlugin;
 import com.ziggfreed.common.match.MatchKey;
 import com.ziggfreed.common.match.MatchSets;
@@ -39,19 +40,28 @@ public final class Pickers {
     private Pickers() {
     }
 
-    /** Every item on this server but the engine's placeholder for an unknown one. */
+    /**
+     * Every item on this server a player could be shown: not the engine's placeholder for an unknown one, nor one whose
+     * quality keeps it out of the item library ({@code HideFromSearch}: a {@code Template} other items are made from, a
+     * debug item).
+     */
     @Nonnull
     public static Source items() {
         return () -> {
             List<String> ids = new ArrayList<>();
             for (Map.Entry<String, Item> e : Item.getAssetMap().getAssetMap().entrySet()) {
                 String id = e.getKey();
-                if (id != null && !id.isBlank() && e.getValue() != Item.UNKNOWN) {
+                if (id != null && !id.isBlank() && e.getValue() != Item.UNKNOWN && !hidden(e.getValue())) {
                     ids.add(id);
                 }
             }
             return ids;
         };
+    }
+
+    private static boolean hidden(@Nonnull Item item) {
+        ItemQuality quality = ItemQuality.getAssetMap().getAsset(item.getQualityIndex());
+        return quality != null && quality.isHiddenFromSearch();
     }
 
     /** Every block family on this server (zc-world's, through the shared matcher's seam). */

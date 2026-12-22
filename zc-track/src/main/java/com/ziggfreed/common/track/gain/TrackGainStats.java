@@ -2,6 +2,7 @@ package com.ziggfreed.common.track.gain;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
@@ -13,7 +14,19 @@ import java.util.function.Function;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
-import com.ziggfreed.common.util.SafeLog;
+import com.hypixel.hytale.component.ComponentAccessor;
+import com.hypixel.hytale.component.Ref;
+import com.hypixel.hytale.server.core.modules.entitystats.EntityStatMap;
+import com.hypixel.hytale.server.core.universe.PlayerRef;
+import com.hypixel.hytale.server.core.universe.world.World;
+import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.ziggfreed.common.stats.CeilingTags;
+import com.ziggfreed.common.stats.StatHolds;
+import com.ziggfreed.common.stats.damage.TypedDamageBonuses;
+import com.ziggfreed.common.track.TrackDef;
+import com.ziggfreed.common.track.TrackKey;
+import com.ziggfreed.common.track.TrackService;
+import com.ziggfreed.common.util.WarnOnce;
 
 /**
  * The gain stats (R734): how much more a player earns on a track from what they wear, eat or picked, read as native
@@ -59,6 +72,8 @@ public final class TrackGainStats {
     private static final Map<String, Function<GainScope, ? extends Collection<String>>> SOURCES =
             new ConcurrentHashMap<>();
 
+    private static final WarnOnce FAILURES = new WarnOnce();
+
     private TrackGainStats() {
     }
 
@@ -85,14 +100,16 @@ public final class TrackGainStats {
         if (owner == null || owner.isBlank() || stats == null) {
             return;
         }
-        SOURCES.put(owner.trim().toLowerCase(Locale.ROOT), stats);
+        String key = owner.trim().toLowerCase(Locale.ROOT);
+        SOURCES.put(key, stats);
+        FAILURES.forget(key);
         GainPlans.invalidateAll();
     }
 
     /**
      * Every stat id that adds to {@code scope}'s gain, each once in the order the reading is explained: the global
      * stat, the category's, the track's own (made for every track, pooled or not: {@link TrackGainStatTypes}), then
-     * each consumer's sources. A source that throws adds nothing, warned.
+     * each consumer's sources. A source that throws adds nothing, named once until it registers again.
      */
     @Nonnull
     public static List<String> statIdsFor(@Nonnull GainScope scope) {
@@ -122,11 +139,99 @@ public final class TrackGainStats {
                     }
                 }
             } catch (Throwable t) {
-                SafeLog.warn("[track] the gain stat source '" + source.getKey() + "' failed, so it adds nothing: "
-                        + t.getMessage());
+                FAILURES.warn(source.getKey(), "[track] the gain stat source '" + source.getKey()
+                        + "' failed, so it adds nothing", t);
             }
         }
         return new ArrayList<>(ids);
+    }
+
+    /**
+     * How the gain stats are held, for a page ({@link StatHolds}): a stat is one when a track that runs the
+     * {@value GainFactors#BONUS} factor sums it ({@link #statIdsFor}, a consumer's sources in it), beside what every
+     * such track sums with it, under the one cap. Null for any other stat, a reputation's own among them (its writer
+     * holds those). The tracks are walked once for all the stats of one read, and only when a stat may be one.
+     */
+    @Nonnull
+    public static StatHolds.Reader hold() {
+        return new StatHolds.Reader() {
+
+            @Nullable
+            @Override
+            public StatHolds.Hold holdOf(@Nonnull ComponentAccessor<EntityStore> accessor,
+                    @Nonnull Ref<EntityStore> holder, @Nonnull EntityStatMap stats, @Nonnull String statId) {
+                return on(accessor, holder, stats).apply(statId);
+            }
+
+            @Nonnull
+            @Override
+            public Function<String, StatHolds.Hold> on(@Nonnull ComponentAccessor<EntityStore> accessor,
+                    @Nonnull Ref<EntityStore> holder, @Nonnull EntityStatMap stats) {
+                return new Held(accessor, holder, stats);
+            }
+        };
+    }
+
+    /** One read of one player's gain stats. */
+    private static final class Held implements Function<String, StatHolds.Hold> {
+
+        private final ComponentAccessor<EntityStore> accessor;
+        private final Ref<EntityStore> holder;
+        private final EntityStatMap stats;
+        /** By lower-cased stat id, what every track summing it sums; null until a stat that may be one asks. */
+        @Nullable
+        private Map<String, List<String>> summedWith;
+
+        Held(@Nonnull ComponentAccessor<EntityStore> accessor, @Nonnull Ref<EntityStore> holder,
+                @Nonnull EntityStatMap stats) {
+            this.accessor = accessor;
+            this.holder = holder;
+            this.stats = stats;
+        }
+
+        @Nullable
+        @Override
+        public StatHolds.Hold apply(@Nonnull String statId) {
+            if (summedWith == null) {
+                if (SOURCES.isEmpty() && !namesGain(statId)) {
+                    return null;
+                }
+                summedWith = new HashMap<>(); // Kept when the walk throws, so it is not walked again for every stat.
+                walkTracks(summedWith);
+            }
+            List<String> beside = summedWith.get(statId.toLowerCase(Locale.ROOT));
+            return beside == null ? null : StatHolds.Hold.of(TypedDamageBonuses.readMax(stats, statId), true)
+                    .within(MIN_PERCENT, held(Double.MAX_VALUE, CeilingTags.ceilingOf(GLOBAL_STAT, DEFAULT_CEILING)))
+                    .beside(StatHolds.sharesOf(stats, beside, statId));
+        }
+
+        private void walkTracks(@Nonnull Map<String, List<String>> into) {
+            PlayerRef player = accessor.getComponent(holder, PlayerRef.getComponentType());
+            if (player == null) {
+                return;
+            }
+            World world = holder.getStore().getExternalData().getWorld();
+            for (TrackDef def : TrackService.defs()) {
+                if (def.asset().gainFactors().stream().noneMatch(GainFactors.BONUS::equalsIgnoreCase)) {
+                    continue;
+                }
+                List<String> summed = statIdsFor(new GainScope(TrackKey.player(player.getUuid(), def.id()), def, holder,
+                        world));
+                for (String id : summed) {
+                    List<String> before = into.putIfAbsent(id.toLowerCase(Locale.ROOT), new ArrayList<>(summed));
+                    if (before != null) {
+                        before.retainAll(summed);
+                    }
+                }
+            }
+        }
+    }
+
+    /** Is {@code statId} spelled as one of the library's own gain stats? */
+    private static boolean namesGain(@Nonnull String statId) {
+        return GLOBAL_STAT.equalsIgnoreCase(statId)
+                || statId.regionMatches(true, 0, STAT_PREFIX, 0, STAT_PREFIX.length())
+                || statId.regionMatches(true, 0, CATEGORY_PREFIX, 0, CATEGORY_PREFIX.length());
     }
 
     /**

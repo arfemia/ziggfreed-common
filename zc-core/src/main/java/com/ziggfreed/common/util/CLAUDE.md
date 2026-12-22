@@ -1,6 +1,7 @@
 # util/
 
 - A mod's logging facade wraps one `GuardedLogger`; command-interactions keeps its own hand-rolled `Log` on purpose (it takes no library dependency), so never converge it.
+- A guard around something another module or mod registered names its failure through a `WarnOnce` (a warning with the cause the first time a key fails, FINE after, `forget` on a new registration), never a latch of its own.
 - An authored command line (a reward, a drop, a grant) goes through `command/CommandRunner` (placeholders, the `/give --quantity=N` fix, a guarded failure sink); call `CommandExecutor` only for a fixed command the mod composed itself.
 - `NumberFormatter` output is only for text no client format can express (a compact `446k`, a console line); a number a player reads binds as a typed param (`Msg.num`). The root `NumberDisplayHygieneTest` catches `raw(NumberFormatter...)` on one line only, so a formatted string built on another line slips past it.
 - A mob is identified by its NPC role (`EntityIdentifierUtil.getMobId`), never by the model it wears: unrelated roles can share one model.

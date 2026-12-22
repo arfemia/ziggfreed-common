@@ -21,9 +21,13 @@ import com.hypixel.hytale.server.core.modules.entitystats.EntityStatValue;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.effect.landing.EffectLandings;
 import com.ziggfreed.common.stats.CeilingTags;
+import com.ziggfreed.common.stats.StatHolds;
 import com.ziggfreed.common.stats.StatIndexCache;
 import com.ziggfreed.common.stats.condition.ControlKinds;
 import com.ziggfreed.common.stats.condition.EffectFamilies;
+import com.ziggfreed.common.stats.condition.EffectFamilyAsset;
+import com.ziggfreed.common.stats.condition.EffectFamilyConfig;
+import com.ziggfreed.common.stats.damage.TypedDamageBonuses;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -353,6 +357,29 @@ public final class EffectDurations {
         }
         Double cap = CeilingTags.writtenCeiling(StatIndexCache.currentId(statId));
         return cap == null ? max : Math.min(max, cap);
+    }
+
+    /**
+     * How a stat an effect family's {@code CutBy} names is held, for a page ({@link StatHolds}): never below nothing,
+     * and at the most the highest {@code CutCap} of the families naming it (a lower one holds it lower on its own
+     * effects), under the stat file's own ceiling. Null for any other stat.
+     */
+    @Nullable
+    static StatHolds.Hold cutHoldOf(@Nonnull ComponentAccessor<EntityStore> accessor,
+            @Nonnull Ref<EntityStore> holder, @Nonnull EntityStatMap stats, @Nonnull String statId) {
+        double cap = Double.NEGATIVE_INFINITY;
+        for (EffectFamilyAsset family : EffectFamilyConfig.getInstance().all().values()) {
+            EffectFamilyAsset.Duration rule = family.duration();
+            if (rule != null && rule.cutBy() != null && StatIndexCache.currentId(rule.cutBy()).equalsIgnoreCase(statId)) {
+                cap = Math.max(cap, rule.cutCap());
+            }
+        }
+        if (cap == Double.NEGATIVE_INFINITY) {
+            return null;
+        }
+        Double written = CeilingTags.writtenCeiling(statId);
+        return StatHolds.Hold.of(TypedDamageBonuses.readMax(stats, statId), true)
+                .within(0.0, written == null ? cap : Math.min(cap, written));
     }
 
     private static void warnOnce(@Nonnull String what, @Nonnull Throwable t) {

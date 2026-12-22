@@ -17,7 +17,6 @@ import com.hypixel.hytale.component.dependency.Order;
 import com.hypixel.hytale.component.dependency.SystemDependency;
 import com.hypixel.hytale.component.query.Query;
 import com.hypixel.hytale.component.system.EntityEventSystem;
-import com.hypixel.hytale.protocol.GameMode;
 import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType;
 import com.hypixel.hytale.server.core.asset.type.blocktype.config.SupportDropType;
 import com.hypixel.hytale.server.core.entity.entities.Player;
@@ -29,6 +28,7 @@ import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.world.PlaceProbe;
 import com.ziggfreed.common.stats.CeilingTags;
+import com.ziggfreed.common.stats.StatHolds;
 import com.ziggfreed.common.stats.condition.BoundGrants;
 import com.ziggfreed.common.util.SafeLog;
 import com.ziggfreed.common.world.BlockRuleSystems;
@@ -86,6 +86,17 @@ public final class ThriftSystem extends EntityEventSystem<EntityStore, PlaceBloc
         super(PlaceBlockEvent.class);
     }
 
+    /**
+     * How the thrift stats are held, for a page ({@link StatHolds}): every {@value #FAMILY_PREFIX} stat beside
+     * {@value #THRIFT_STAT}, under its one cap, for a player whose blocks are used up.
+     */
+    @Nonnull
+    static StatHolds.Reader hold() {
+        return StatHolds.family(THRIFT_STAT,
+                statId -> statId.regionMatches(true, 0, FAMILY_PREFIX, 0, FAMILY_PREFIX.length()),
+                GatherReads::usesUp, 0.0, stats -> CeilingTags.ceilingOf(THRIFT_STAT, FALLBACK_CEILING));
+    }
+
     @Nonnull
     @Override
     public Query<EntityStore> getQuery() {
@@ -133,7 +144,7 @@ public final class ThriftSystem extends EntityEventSystem<EntityStore, PlaceBloc
      */
     private static boolean spares(@Nonnull Store<EntityStore> store, @Nonnull Ref<EntityStore> ref,
             @Nonnull PlaceBlockEvent event, @Nonnull RecentPlacements.Shape shape) {
-        if (!event.isConsumeItem() || GatherReads.gameMode(store, ref) == GameMode.Creative) {
+        if (!event.isConsumeItem() || !GatherReads.usesUp(store, ref)) {
             return false;
         }
         ItemStack item = event.getItemInHand();

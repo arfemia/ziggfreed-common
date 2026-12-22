@@ -8,6 +8,7 @@ import com.hypixel.hytale.server.core.modules.entity.damage.Damage;
 import com.hypixel.hytale.server.core.modules.entitystats.EntityStatMap;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.stats.CeilingTags;
+import com.ziggfreed.common.stats.StatHolds;
 import com.ziggfreed.common.stats.condition.BoundGrants;
 import com.ziggfreed.common.stats.damage.TypedDamageBonuses;
 
@@ -28,6 +29,9 @@ public final class DamageDealt {
     /** The ceiling while the stat's file names none: the multiplier never raises a hit. */
     static final double DEFAULT_CEILING = 0.0;
 
+    /** The least that counts: at this many points a hit deals nothing. */
+    static final double FLOOR = -100.0;
+
     private DamageDealt() {
     }
 
@@ -46,6 +50,15 @@ public final class DamageDealt {
     }
 
     /**
+     * How the stat is held, for a page ({@link StatHolds}), as {@link #factor} does: under {@link #ceiling}, a hit never
+     * below nothing, where bonuses count for the attacker.
+     */
+    @Nonnull
+    static StatHolds.Reader hold() {
+        return StatHolds.alone(STAT, TypedDamageBonuses::attackerAllowed, FLOOR, stats -> ceiling());
+    }
+
+    /**
      * What a hit is multiplied by at {@code points} under {@code ceiling}: {@code 1 + min(points, ceiling) / 100}, never
      * below 0; 1 for no points or a number that is not one. Pure.
      */
@@ -54,6 +67,6 @@ public final class DamageDealt {
             return 1.0;
         }
         double held = Double.isFinite(ceiling) ? Math.min(points, ceiling) : points;
-        return Math.max(0.0, 1.0 + held / 100.0);
+        return 1.0 + Math.max(FLOOR, held) / 100.0;
     }
 }

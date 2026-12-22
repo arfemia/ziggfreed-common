@@ -624,17 +624,37 @@ def hub_template():
 def street_cells(lib_roots, child_roots, keys=None):
     """What the hub paints on its streets, in world blocks round its centre: the template's Streets prefabs (or
     `keys`), spawned prefabs drawn in, nothing on a lot (HubPlan.streetGround)."""
+    lots = lot_columns()
+    lo, hi = hubkit.HUB.lo, hubkit.HUB.hi
+    return painted_cells(hub_template().get("Streets") or [] if keys is None else keys, lib_roots, child_roots,
+                         lambda x, y, z: lo <= x <= hi and lo <= z <= hi and (x, z) not in lots)
+
+
+def land_cells(lib_roots, child_roots, reach):
+    """What the hub paints round itself, in the same blocks, out to `reach`: the template's Surroundings prefabs,
+    nothing on the hub's own ground (HubPlan.openGround)."""
+    hub = hubkit.HUB
+    return painted_cells(hub_template().get("Surroundings") or [], lib_roots, child_roots,
+                         lambda x, y, z: max(abs(x), abs(z)) <= reach and not (
+                             hub.lo <= x <= hub.hi and hub.lo <= z <= hub.hi and -hub.DEPTH <= y < hub.HEIGHT))
+
+
+def lot_columns():
+    """Every (x, z) of the hub that lies on a lot."""
     boxes = [hubkit.HUB.box(lot) for lot in hubkit.HUB.lots]
-    lots = {(x, z) for x0, z0, x1, z1 in boxes for x in range(x0, x1 + 1) for z in range(z0, z1 + 1)}
+    return {(x, z) for x0, z0, x1, z1 in boxes for x in range(x0, x1 + 1) for z in range(z0, z1 + 1)}
+
+
+def painted_cells(keys, lib_roots, child_roots, keep):
+    """The cells the prefabs `keys` paint round the hub's centre, spawned prefabs drawn in, where `keep(x, y, z)`."""
     out = {}
-    for key in hub_template().get("Streets") or [] if keys is None else keys:
+    for key in keys:
         for root in lib_roots:
             files = pio.pool_files(root, key)
             for path in files:
                 stem = key[:-1] + os.path.basename(path)[:-len(pio.PREFAB_SUFFIX)] if key.endswith(".*") else key
                 for c, b in hubkit.child_cells(list(child_roots) + [root], stem, (0, 0, 0), 0).items():
-                    inside = hubkit.HUB.lo <= c[0] <= hubkit.HUB.hi and hubkit.HUB.lo <= c[2] <= hubkit.HUB.hi
-                    if not inside or (c[0], c[2]) in lots:
+                    if not keep(*c):
                         continue
                     if b is None:
                         out.pop(c, None)
@@ -653,6 +673,18 @@ def lot_scene(scene, lot, district, cells, floor):
             for z in range(fz0, fz1 + 1):
                 scene.add((x, 0, z), floor)
     scene.add_cells(cells, (cx, 0, cz), hubkit.TURNS[face])
+
+
+# The hub-wide cameras every tool's perspective pictures share: {name: (title, eye (blocks over the hub's floor), yaw,
+# pitch, horizontal field of view)}. A player's eye stands 1.6 over the block he stands on.
+HUB_VIEWS = {
+    "arrival-north": ("From the arrival, looking north up the avenue", (0.5, 2.6, 0.5), 0, 6, 70),
+    "arrival-east": ("From the arrival, looking east past the Concourse's gate to the hub's edge", (0.5, 2.6, 0.5), 270, 4,
+                     70),
+    "north-lot": ("The north lot's front from the Concourse's north avenue, through its gate", (0.5, 2.6, -14.5), 0, 9, 70),
+    "street-north": ("The street north of the Concourse, from the west", (-30.5, 2.6, -36.5), 270, 2, 74),
+    "aerial": ("The hub in its setting from the air, from the south-east", (176.0, 120.0, 206.0), 40.5, -24, 70),
+}
 
 
 def server_prefabs(server_roots):

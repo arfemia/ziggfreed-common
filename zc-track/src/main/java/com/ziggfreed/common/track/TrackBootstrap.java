@@ -38,6 +38,8 @@ import com.ziggfreed.common.owner.OwnerFileBindings;
 import com.ziggfreed.common.owner.OwnerLift;
 import com.ziggfreed.common.progress.ObjectiveTargetNames;
 import com.ziggfreed.common.progress.runtime.ProgressionRuntime;
+import com.ziggfreed.common.stats.StatHolds;
+import com.ziggfreed.common.stats.sources.StatSheet;
 import com.ziggfreed.common.track.asset.SlotRowLift;
 import com.ziggfreed.common.track.asset.TrackConfig;
 import com.ziggfreed.common.track.asset.TrackCurveForm;
@@ -50,6 +52,7 @@ import com.ziggfreed.common.track.gain.ActivityWatch;
 import com.ziggfreed.common.track.gain.GainPlans;
 import com.ziggfreed.common.track.gain.TrackGainStatLabels;
 import com.ziggfreed.common.track.gain.TrackGainStatTypes;
+import com.ziggfreed.common.track.gain.TrackGainStats;
 import com.ziggfreed.common.track.gain.TrackSettingsAsset;
 import com.ziggfreed.common.track.gain.ZigOnGainCondition;
 import com.ziggfreed.common.track.lamp.TrackLampRewardKind;
@@ -262,7 +265,8 @@ public final class TrackBootstrap {
 
     /**
      * The plugin-free half: the readings, the mirror stats' claim (a track's mirror reads its climb, never the stat's
-     * fold, {@link TrackMirrors}), the reward kind and its chip, the objective target names, and the track
+     * fold, {@link TrackMirrors}), the grants a world's rules withhold (zc-entity's {@code StatSheet} lists them as off
+     * here), how the gain stats are held ({@code StatHolds}), the reward kind and its chip, the objective target names, and the track
      * lookup the {@code ZigLevel} item tag asks (zc-entity's {@code ItemLevelTags}), so a tag naming a track this
      * server does not run asks nothing. Not guarded: a failed registration throws here, at setup, rather than as a
      * reading or a reward kind an owner's file names and nothing answers later.
@@ -270,6 +274,8 @@ public final class TrackBootstrap {
     public static void registerVocabulary() {
         TrackFactors.contribute();
         TrackMirrors.claim();
+        StatSheet.registerWithheld(TrackDerived.OWNER, TrackDerived::withheldFrom);
+        StatHolds.register("track gain", TrackGainStats.hold());
         ItemLevelTags.trackLookup(TrackAliases::readable);
         TrackRewardKind.registerInto(RewardKinds.shared());
         RewardChips.contribute(TrackRewardKind.chips());

@@ -7,6 +7,7 @@ import com.hypixel.hytale.server.core.modules.entity.condition.Condition;
 import com.hypixel.hytale.server.core.modules.interaction.interaction.config.Interaction;
 import com.hypixel.hytale.server.core.plugin.PluginBase;
 import com.ziggfreed.common.match.MatchSets;
+import com.ziggfreed.common.stats.StatHolds;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -35,6 +36,11 @@ public final class GatherBootstrap {
         // registration throws here, at setup).
         plugin.getCodecRegistry(Condition.CODEC).register(ZigOnBlockCondition.TYPE_NAME, ZigOnBlockCondition.class,
                 ZigOnBlockCondition.codec());
+        // How each step holds its stats, for a page that says how much of one counts.
+        StatHolds.register("gather speed", GatherSpeedSystem.hold());
+        StatHolds.register("gather care", GatherCareSystem.hold());
+        StatHolds.register("build thrift", ThriftSystem.hold());
+        StatHolds.register("growth speed", GrowthSpeedSystem.hold());
         try {
             plugin.getEntityStoreRegistry().registerSystem(new GatherSpeedSystem());
             plugin.getEntityStoreRegistry().registerSystem(new GatherChainSystem());

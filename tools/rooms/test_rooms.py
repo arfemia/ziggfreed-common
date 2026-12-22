@@ -18,12 +18,17 @@
   Where, asking that Where and its own Requires, and saying only its own line.
 - Two close crash pillars never watch the same cell, and a pillar's shatter notices read the others before it marks
   itself shattered.
+- A season's dressing that stands in a player's way, hangs on nothing, is a container or names a mark no builder draws is
+  refused by name, and one that does none of that draws with no change to the tool.
 - A shifting floor's fallen section always rises again, and a settle's last write outlasts every write a crack still
   has pending, so no section is left down.
 """
+import contextlib
 import filecmp
+import io
 import os
 import re
+import shutil
 import sys
 import tempfile
 import unittest
@@ -32,6 +37,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
 import build_room  # noqa: E402
+import dress_hub  # noqa: E402
+import hubkit  # noqa: E402
 import import_kit  # noqa: E402
 import logic_templates as lt  # noqa: E402
 import prefabio as pio  # noqa: E402
@@ -491,6 +498,99 @@ class PuzzleLogic(unittest.TestCase):
                                     self.ctx())
         self.assertEqual(sum(1 for _, v in lt.volumes(plates.entities) if v["Name"] == "T_Hint"), 1,
                          "a puzzle's HintKey stamps the room hint")
+
+
+LAMP_POST = "Monuments.Encounter.City_Ruins.Lampposts.City.Encounter_City_Ruins_City_001"    # stone and a lamp, no tree
+
+
+class Dressing(unittest.TestCase):
+    """dress_hub's refusals, on the hub as its files on disk draw it."""
+
+    @classmethod
+    def setUpClass(cls):
+        if find_assets() is None:
+            raise unittest.SkipTest("vanilla assets not found (set HYTALE_ASSETS)")
+        cls.server = os.path.join(tempfile.gettempdir(), "zc-dressing-test", "Server")
+        cls.hub = dress_hub.Hub(cls.server)
+
+    def found(self, *pieces, **extra):
+        spec = dict(extra, Season="Test", Pieces=[dict({"On": "Zc_Hub_Concourse"}, **p) for p in pieces])
+        targets = dress_hub.draw(self.hub, spec, {})
+        with contextlib.redirect_stdout(io.StringIO()):
+            return "\n".join(dress_hub.problems(self.hub, spec, targets, {}, self.server))
+
+    def test_a_season_is_only_a_spec(self):
+        self.assertEqual("", self.found(
+            {"At": "Planter_*", "Block": "Deco_Halloween_Pumpkin_Scary"},
+            {"At": "Gate_*", "Run": "Deco_Halloween_Lights"},
+            {"On": "Streets", "At": "Street_Lamp_*", "Block": "Deco_Halloween_Pumpkin_Lamp_Orange"}))
+
+    def test_what_stands_in_the_way_is_refused(self):
+        pumpkin = "Deco_Halloween_Pumpkin_Scary"
+        said = self.found(
+            {"At": "Gate_South", "Block": pumpkin, "Shift": {"Out": 2}},
+            {"At": "Map_Board", "Block": pumpkin, "Shift": {"Out": 1}},
+            {"At": "Garden_Tree_North_West", "Block": pumpkin, "Shift": {"Right": 2, "Out": 3}},
+            {"At": "Garden_Tree_North_West", "Block": "Furniture_Christmas_Chest_Small_Red", "Shift": {"Right": -3}},
+            {"At": "Garden_Tree_South_West", "Clear": True, "Block": "WinterHoliday_Stocking", "Up": 3,
+             "Shift": {"Right": 3}},
+            SwitchesFrom=4)
+        for part in ("on the way Way_Avenue_South", "Zc_Hub_Concourse's spot Map", "before the Zc_Hub_Lore_Kweebec",
+                     "is a container", "WinterHoliday_Stocking at (-28, 4, 24) hangs on nothing",
+                     "can be switched off by hand below row 4"):
+            self.assertIn(part, said)
+
+    def test_what_nothing_holds_is_refused(self):
+        said = self.found({"At": "Garden_Tree_North_West", "Block": "Deco_Halloween_Pumpkin_Scary",
+                           "Shift": {"Up": 8, "Out": 9}},
+                          {"At": "Gate_East", "Run": "WinterHoliday_Garland", "Shift": {"Up": 9}},
+                          {"At": "Garden_Tree_North_West", "Block": "Wood_Fir_Trunk_Full",
+                           "Shift": {"Right": 5, "Up": 8, "Out": 13}})
+        self.assertIn("Deco_Halloween_Pumpkin_Scary at (-25, 9, -16) has no ground under it", said)
+        self.assertIn("is fixed to nothing", said)
+        self.assertIn("Wood_Fir_Trunk_Full at (-20, 9, -12) has no ground under it", said)
+        # The bank of full moss behind the garden's tree holds more moss up: it is ground, never open.
+        with self.assertRaisesRegex(hubkit.DrawError, "lands on Plant_Moss_Block_Yellow"):
+            self.found({"At": "Garden_Tree_North_West", "Block": "Soil_Snow_Half", "Shift": {"Right": 0, "Out": 3}})
+
+    def test_any_prefab_may_stand_where_a_tree_was_cleared(self):
+        self.assertEqual("", self.found({"At": "Planter_North_West_1", "Clear": True, "Prefab": LAMP_POST}))
+
+    def test_a_dressing_file_no_piece_draws_and_a_misspelt_id_are_refused(self):
+        folder = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, folder)
+        server = os.path.join(folder, "Server")
+        store = os.path.join(server, "ZiggfreedCommon")
+        pio.write_json(os.path.join(store, "HubDistricts", "Test_Concourse.json"), {
+            "Season": "Test", "Dresses": {"District": "Zc_Hub_Concourse", "Environment": "Test_No_Environment"},
+            "Prefab": {"Base": "Test.Concourse"}, "Anchors": [{"Name": "Here", "At": {"X": -19, "Y": 1, "Z": -25}}]})
+        pio.write_json(os.path.join(store, "HubDistricts", "Test_Streets.json"), {
+            "Season": "Test", "Dresses": {"Streets": True}, "Prefab": {"Base": "Test.Streets"}})
+        pio.write_json(os.path.join(store, "NpcPlacements", "Test_Props.json"), {
+            "Anchor": {"Custom": {"Provider": "ziggfreedcommon:hub",
+                                  "Params": {"District": "Test_Concourse", "Anchor": "Here"}}},
+            "Props": [{"Item": "Test_No_Item"}]})
+        spec = {"Season": "Test", "Pieces": [{"On": "Zc_Hub_Concourse", "At": "Gate_*", "Run": "Deco_Halloween_Lights"}]}
+        files = dress_hub.dressings(server, "Test")
+        with self.assertRaisesRegex(hubkit.DrawError, "Test_Streets"):
+            dress_hub.draw(self.hub, spec, files)
+        del files["Streets"]
+        targets = dress_hub.draw(self.hub, spec, files)
+        with contextlib.redirect_stdout(io.StringIO()) as notes:
+            said = "\n".join(dress_hub.problems(self.hub, spec, targets, files, server))
+        if "looked up in the installed game" in notes.getvalue():    # needs the workspace's index
+            self.assertIn("Test_No_Item is not in the installed game", said)
+            self.assertIn("Test_No_Environment is not in the installed game", said)
+
+    def test_a_missing_mark_and_a_misspelt_key_stop_the_tool(self):
+        with self.assertRaisesRegex(hubkit.DrawError, "has no mark Gate_Nort"):
+            self.found({"At": "Gate_Nort", "Run": "Deco_Halloween_Lights"})
+        path = os.path.join(tempfile.mkdtemp(), "spec.json")
+        self.addCleanup(shutil.rmtree, os.path.dirname(path))
+        pio.write_json(path, {"Season": "Test", "Pieces": [
+            {"On": "Streets", "At": "Street_Lamp_*", "Block": "Deco_Halloween_Pumpkin_Scary", "Clera": True}]})
+        with self.assertRaisesRegex(hubkit.DrawError, "Clera"):
+            dress_hub.read_spec(path)
 
 
 class ArenaLogic(unittest.TestCase):

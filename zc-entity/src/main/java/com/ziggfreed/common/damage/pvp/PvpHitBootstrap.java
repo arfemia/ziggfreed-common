@@ -3,6 +3,7 @@ package com.ziggfreed.common.damage.pvp;
 import javax.annotation.Nonnull;
 
 import com.hypixel.hytale.server.core.plugin.PluginBase;
+import com.ziggfreed.common.stats.StatHolds;
 
 /**
  * Registers the PvP hit step ({@link PvpHitSystem}: a disarmed attacker's hits cancelled, a player's hits on another
@@ -29,6 +30,8 @@ public final class PvpHitBootstrap {
             plugin.getEntityStoreRegistry().registerSystem(new DisarmChainSystem());
             plugin.getEntityStoreRegistry().registerSystem(new PvpLetThrough.Mark());
             plugin.getEntityStoreRegistry().registerSystem(new PvpLetThrough.Restore());
+            StatHolds.register("pvp damage", PvpHits.hold(PvpHits.RESIST, PvpHits.RESIST_CAP));
+            StatHolds.register("pvp knockback", PvpHits.hold(PvpHits.KNOCKBACK_RESIST, PvpHits.KNOCKBACK_CAP));
         } catch (Throwable t) {
             throw new IllegalStateException("[pvp] could not register the PvP hit step and the disarm", t);
         }

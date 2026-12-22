@@ -55,6 +55,10 @@ lore.kweebec.description = To whoever is in charge of the goblins,\n\nThe hammer
 # The goblin builders at work on the Concourse's unfinished corner and on every empty large lot.
 builder.name = Goblin Builder
 
+# Told to everyone in the hub when a season starts or ends there, a minute before it closes and they are sent back to
+# where they came in from, and to anyone who enters during that minute.
+redecorating = The hub is being redecorated. Within a minute you'll be back where you came in, and you can head straight back inside.
+
 # A way that cannot be taken.
 travel.closed = That way is closed right now.
 travel.here = You're already there.
