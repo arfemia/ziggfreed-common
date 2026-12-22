@@ -44,6 +44,9 @@ public final class HubPlan implements PaintJob {
     /** The one seed every copy's spawner and child picks are made from. */
     static final long SEED = 0x7E3B1E_4B5DL;
 
+    /** The block the hub's ground is laid in when its template names none; the shipped template writes the same one. */
+    static final String DEFAULT_FLOOR = "Rock_Ledge_Brick";
+
     /** The block laid under the arrival when no district floors the Concourse, so nobody lands on the void. */
     static final String LANDING_BLOCK = "Rock_Stone";
 
@@ -57,10 +60,10 @@ public final class HubPlan implements PaintJob {
     static final int BY_ARRIVAL_AHEAD = 3;
 
     /**
-     * How far past a surroundings prefab's own blocks the vanilla prefabs its spawners place may reach (a far marble
-     * mesa, a hanging calcite rock), so each is painted whole.
+     * How far past a streets or surroundings prefab's own blocks the vanilla prefabs its spawners place may reach (a
+     * far marble mesa, a hanging calcite rock), so each is painted whole.
      */
-    static final int SURROUNDINGS_SPREAD = 64;
+    static final int SETTING_SPREAD = 64;
 
     /** How far out, each way and in height, the open ground around the hub runs: past any prefab's reach. */
     private static final int OPEN_GROUND_LIMIT = 4096;
@@ -105,18 +108,18 @@ public final class HubPlan implements PaintJob {
     @Nonnull private final List<Floor> floors;
     @Nonnull private final Map<String, List<Spot>> spots;
     @Nonnull private final List<MapSpot> markers;
-    private final int surroundings;
+    private final int setting;
     @Nonnull private final Box reach;
     @Nonnull private final Map<Path, IPrefabBuffer> children = new ConcurrentHashMap<>();
 
     private HubPlan(@Nonnull HubLayout.Result layout, @Nonnull List<DistrictPiece> pieces, @Nonnull List<Floor> floors,
-            @Nonnull Map<String, List<Spot>> spots, @Nonnull List<MapSpot> markers, int surroundings) {
+            @Nonnull Map<String, List<Spot>> spots, @Nonnull List<MapSpot> markers, int setting) {
         this.layout = layout;
         this.pieces = List.copyOf(pieces);
         this.floors = List.copyOf(floors);
         this.spots = Map.copyOf(spots);
         this.markers = List.copyOf(markers);
-        this.surroundings = surroundings;
+        this.setting = setting;
         Box all = HubLots.reach();
         for (Floor floor : floors) {
             all = all.union(floor.box());
@@ -137,16 +140,26 @@ public final class HubPlan implements PaintJob {
 
     /**
      * Lay a copy out from the districts in force now: the live ones ({@code Enabled}, their season running) on the
-     * lots {@link HubLayout} gives them, each prefab loaded, with the prefabs its template stands around the hub
-     * ({@code surroundings}, {@link #surround}). Off the world thread: it reads prefab files.
+     * lots {@link HubLayout} gives them, each prefab loaded, on the template's ground: every street and each lot whose
+     * district names no floor take the block {@code floor} ({@link #groundBlock}), so no street is ever left open to
+     * the void, whatever the template names and whichever lots stand empty. The prefabs {@code streets} names stand on
+     * the streets and those {@code surroundings} names on the open ground around the hub ({@link #stand}). Off the
+     * world thread: it reads prefab files.
      */
     @Nonnull
     static HubPlan build(@Nonnull HubDistrictConfig config, @Nonnull PrefabPoolIndex pools,
-            @Nonnull List<String> surroundings) {
+            @Nullable String floor, @Nonnull List<String> streets, @Nonnull List<String> surroundings) {
         HubLayout.Result layout = HubLayout.assign(HubLots.all(), config.claims(true));
         List<DistrictPiece> pieces = new ArrayList<>();
-        int around = surround(surroundings, pools, pieces);
+        int setting = stand("surroundings", surroundings, openGround(), pools, pieces)
+                + stand("streets", streets, streetGround(), pools, pieces);
         List<Floor> floors = new ArrayList<>();
+        int groundId = groundOf(groundBlock(floor));
+        if (groundId >= 0) {
+            for (Box street : streetFloor()) {
+                floors.add(new Floor(street, groundId));
+            }
+        }
         Map<String, List<Spot>> spots = new LinkedHashMap<>();
         List<MapSpot> markers = new ArrayList<>();
         boolean centreFloored = false;
@@ -156,7 +169,7 @@ public final class HubPlan implements PaintJob {
                 continue;
             }
             Lot lot = placed.lot();
-            int floorId = blockOf(district.floor(), district.getId());
+            int floorId = district.floor() == null ? groundId : blockOf(district.floor(), district.getId());
             if (floorId >= 0) {
                 floors.add(new Floor(lot.floor(), floorId));
                 centreFloored |= lot.id().equals(HubLots.CONCOURSE);
@@ -176,7 +189,7 @@ public final class HubPlan implements PaintJob {
         if (!centreFloored) {
             landing(floors);
         }
-        return new HubPlan(layout, pieces, floors, spots, markers, around);
+        return new HubPlan(layout, pieces, floors, spots, markers, setting);
     }
 
     // ==================== the reads ====================
@@ -256,8 +269,8 @@ public final class HubPlan implements PaintJob {
             }
         }
         return String.format(Locale.ROOT, "%d of %d lots built on (%d by a placeholder), %d prefab pieces (%d of "
-                        + "them the surroundings), %d district(s) left off the map%s", layout.placed().size(),
-                HubLots.all().size(), placeholders, pieces.size(), surroundings, layout.problems().size(),
+                        + "them the streets and surroundings), %d district(s) left off the map%s",
+                layout.placed().size(), HubLots.all().size(), placeholders, pieces.size(), setting, layout.problems().size(),
                 layout.problems().isEmpty() ? "" : " (the hub audit names each and why)");
     }
 
@@ -290,21 +303,20 @@ public final class HubPlan implements PaintJob {
 
     /**
      * The prefabs {@code keys} name, each standing with its anchor on the hub's centre at the floor row, cut into one
-     * piece per stretch of {@link #openGround} it reaches (its own blocks, grown by {@link #SURROUNDINGS_SPREAD} for the
-     * vanilla prefabs its spawners place), so the land around the hub never writes on a lot, a street or a cellar, and
-     * a district lands on its lot with no edit for it. Added to {@code pieces}; returns how many.
+     * piece per stretch of {@code ground} it reaches (its own blocks, grown by {@link #SETTING_SPREAD} for the vanilla
+     * prefabs its spawners place), so the hub's setting never writes on a lot and a district lands there with no edit
+     * for it. {@code what} is the template's key for them. Added to {@code pieces}; returns how many.
      */
-    private static int surround(@Nonnull List<String> keys, @Nonnull PrefabPoolIndex pools,
-            @Nonnull List<DistrictPiece> pieces) {
+    private static int stand(@Nonnull String what, @Nonnull List<String> keys, @Nonnull List<Box> ground,
+            @Nonnull PrefabPoolIndex pools, @Nonnull List<DistrictPiece> pieces) {
         Cell centre = new Cell(0, HubLots.FLOOR_Y, 0);
-        List<Box> open = openGround();
         int made = 0;
         for (String key : keys) {
             List<Path> paths = pools.paths(key);
             List<String> names = pools.keys(key);
             if (paths.isEmpty()) {
-                warnOnce("surroundings:" + key, LOG + "the hub's template stands the prefab " + key + " around the "
-                        + "hub, which no loaded pack ships under Server/Prefabs/; the hub opens without it");
+                warnOnce(what + ":" + key, LOG + "the hub's template names the prefab " + key + " among its " + what
+                        + ", which no loaded pack ships under Server/Prefabs/; the hub opens without it");
                 continue;
             }
             for (int i = 0; i < paths.size(); i++) {
@@ -312,12 +324,12 @@ public final class HubPlan implements PaintJob {
                 PrefabRotation none = PrefabRotation.ROTATION_0;
                 Box own = new Box(new Cell(prefab.getMinX(none), prefab.getMinY(), prefab.getMinZ(none)),
                         new Cell(prefab.getMaxX(none), prefab.getMaxY(), prefab.getMaxZ(none)))
-                        .shifted(centre).grown(SURROUNDINGS_SPREAD);
+                        .shifted(centre).grown(SETTING_SPREAD);
                 String name = i < names.size() ? names.get(i) : key;
-                for (Box region : open) {
+                for (Box region : ground) {
                     Box part = own.intersection(region);
                     if (part != null) {
-                        pieces.add(new DistrictPiece("surroundings " + name, centre, none, part, prefab, List.of(),
+                        pieces.add(new DistrictPiece(what + " " + name, centre, none, part, prefab, List.of(),
                                 -1, false));
                         made++;
                     }
@@ -350,6 +362,52 @@ public final class HubPlan implements PaintJob {
                 new Box(new Cell(x0, lo, z1 + 1), new Cell(x1, hi, hi)),
                 new Box(new Cell(x0, lo, z0), new Cell(x1, y0 - 1, z1)),
                 new Box(new Cell(x0, y1 + 1, z0), new Cell(x1, hi, z1)));
+    }
+
+    /**
+     * The streets: every column of the hub's ground no district may write, its cellar to its sky, in the four stretches
+     * of each lot's floor around the lot (west, east, north and south of it). Where the template's streets may paint.
+     */
+    @Nonnull
+    static List<Box> streetGround() {
+        List<Box> out = new ArrayList<>();
+        for (Lot lot : HubLots.all()) {
+            Box floor = lot.floor();
+            Box box = lot.box();
+            int y0 = box.min().y();
+            int y1 = box.max().y();
+            int fx0 = floor.min().x();
+            int fx1 = floor.max().x();
+            int fz0 = floor.min().z();
+            int fz1 = floor.max().z();
+            int x0 = box.min().x();
+            int x1 = box.max().x();
+            int z0 = box.min().z();
+            int z1 = box.max().z();
+            addStretch(out, fx0, fz0, x0 - 1, fz1, y0, y1);
+            addStretch(out, x1 + 1, fz0, fx1, fz1, y0, y1);
+            addStretch(out, x0, fz0, x1, z0 - 1, y0, y1);
+            addStretch(out, x0, z1 + 1, x1, fz1, y0, y1);
+        }
+        return List.copyOf(out);
+    }
+
+    /** The streets' own floor: the floor row of every stretch of {@link #streetGround}, one block deep. */
+    @Nonnull
+    static List<Box> streetFloor() {
+        List<Box> out = new ArrayList<>();
+        for (Box street : streetGround()) {
+            out.add(new Box(new Cell(street.min().x(), HubLots.FLOOR_Y, street.min().z()),
+                    new Cell(street.max().x(), HubLots.FLOOR_Y, street.max().z())));
+        }
+        return out;
+    }
+
+    /** One stretch of street, left out when a lot fills its floor to that edge. */
+    private static void addStretch(@Nonnull List<Box> out, int x0, int z0, int x1, int z1, int y0, int y1) {
+        if (x0 <= x1 && z0 <= z1) {
+            out.add(new Box(new Cell(x0, y0, z0), new Cell(x1, y1, z1)));
+        }
     }
 
     /** The district's prefabs on {@code lot}, loaded; null when it names none, or none a loaded pack ships. */
@@ -423,6 +481,25 @@ public final class HubPlan implements PaintJob {
         Cell centre = concourse.anchor();
         floors.add(new Floor(new Box(new Cell(centre.x() - LANDING_REACH, centre.y(), centre.z() - LANDING_REACH),
                 new Cell(centre.x() + LANDING_REACH, centre.y(), centre.z() + LANDING_REACH)), id));
+    }
+
+    /** The block the hub's ground is laid in: the one its template names, else {@link #DEFAULT_FLOOR}. */
+    @Nonnull
+    static String groundBlock(@Nullable String floor) {
+        return floor == null || floor.isBlank() ? DEFAULT_FLOOR : floor.trim();
+    }
+
+    /**
+     * The block id of the hub's own ground: {@code floor}, or the default when no loaded block answers to it (said
+     * once), so a template's misspelt block never opens the streets to the void.
+     */
+    private static int groundOf(@Nonnull String floor) {
+        if (BlockType.getAssetMap().getIndex(floor) != AssetMapWithIndexes.NOT_FOUND) {
+            return blockOf(floor, "the hub's template");
+        }
+        warnOnce("ground:" + floor, LOG + "the hub's template lays its floor in " + floor + ", which no loaded block "
+                + "answers to; it is laid in " + DEFAULT_FLOOR);
+        return blockOf(DEFAULT_FLOOR, "the hub");
     }
 
     /** The block id {@code name} names, or -1 for none (or a name no loaded block answers to, said once). */
