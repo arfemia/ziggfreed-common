@@ -4,6 +4,7 @@ import com.hypixel.hytale.codec.Codec;
 import com.hypixel.hytale.codec.KeyedCodec;
 import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.ziggfreed.common.ui.menu.ZigMenu;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The state a track's page ({@link TreePage}) round-trips on every binding: {@code action} ({@link TreeActions}: close,
@@ -12,6 +13,7 @@ import com.ziggfreed.common.ui.menu.ZigMenu;
  * names, and {@code menu}, the shared menu rail's row a rail click carries ({@link ZigMenu#EVENT_KEY}, with no action).
  * The stance page round-trips it too.
  */
+@Internal
 public class TreeEventData {
 
     public String action;

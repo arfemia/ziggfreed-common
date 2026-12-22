@@ -27,7 +27,7 @@ import com.ziggfreed.common.worldmap.WaypointTarget;
  * <p>Threads: {@link #put}, {@link #sweep} and {@link #clear} run on the viewer's world thread; the provider reads the
  * concurrent map on the map tracker and never touches a store.
  */
-public final class SenseMarks {
+final class SenseMarks {
 
     /** The provider key every personal mark is drawn under, and the prefix of every marker id. */
     public static final String PROVIDER_KEY = "ziggfreedcommon:marks";

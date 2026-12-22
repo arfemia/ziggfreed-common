@@ -30,7 +30,7 @@ import com.ziggfreed.common.util.SafeLog;
  * prestige lands, and at every ready, the player's highest mark is read again ({@link PrestigeMarks}) and written on
  * their nameplate ({@link PrestigeNameplates}); when they leave, the marks are written down.
  */
-public final class PrestigeWatch {
+final class PrestigeWatch {
 
     /** The notice a climb reaching the level of its next prestige raises; the library ships a neutral file. */
     public static final String READY_MOMENT = "Track_Prestige_Ready";

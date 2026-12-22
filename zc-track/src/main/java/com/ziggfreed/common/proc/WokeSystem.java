@@ -44,7 +44,7 @@ import com.ziggfreed.common.stats.condition.Nearby;
  * own, at the place they stand as they wake. Where the beds plugin is not running, the component type is not there
  * and the system does nothing.
  */
-public final class WokeSystem extends EntityTickingSystem<EntityStore> {
+final class WokeSystem extends EntityTickingSystem<EntityStore> {
 
     /** The least real seconds in a bed that count as a night's rest when no proc asks for more. */
     public static final double DEFAULT_LAIN_SECONDS = 60.0;

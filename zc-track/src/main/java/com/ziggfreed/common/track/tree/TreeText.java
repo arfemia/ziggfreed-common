@@ -4,11 +4,13 @@ import javax.annotation.Nonnull;
 
 import com.hypixel.hytale.server.core.Message;
 import com.ziggfreed.common.i18n.Msg;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Every word the tree page says: its lines are keys in {@code ziggfreedcommon.tree.lang}, the arguments bound as given
  * (a number as a typed param, a name as a nested message).
  */
+@Internal
 public final class TreeText {
 
     /** The key family every line here resolves under. */

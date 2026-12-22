@@ -14,6 +14,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.interaction.type.InteractionCtx;
 import com.ziggfreed.common.interaction.type.InteractionOutcome;
 import com.ziggfreed.common.track.TrackText;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * A lamp: opens its picker ({@link TrackLampPage}) for the player using it, as a native interaction Type an item's
@@ -27,6 +28,7 @@ import com.ziggfreed.common.track.TrackText;
  * <p>Resolves Failed for a stack carrying no lamp (one taken from the creative menu), telling the player it is empty.
  * Deciding that needs the server's answer, hence {@link WaitForDataFrom#Server}.
  */
+@Internal
 public final class ZigTrackLampInteraction extends SimpleInstantInteraction {
 
     /** The authored {@code "Type"} name. */

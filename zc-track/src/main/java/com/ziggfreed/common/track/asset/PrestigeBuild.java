@@ -7,6 +7,7 @@ import javax.annotation.Nullable;
 
 import com.hypixel.hytale.codec.schema.metadata.Metadata;
 import com.ziggfreed.common.asset.EditorSchema;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * What a prestige does to the build a player made on a track (the ruled setting, R641): one of three words,
@@ -21,6 +22,7 @@ import com.ziggfreed.common.asset.EditorSchema;
  * </ul>
  * An unknown word reads as unwritten, so the next layer down answers (the category's, then {@link #KEEP}).
  */
+@Internal
 public enum PrestigeBuild {
 
     KEEP("Keep"),

@@ -25,6 +25,7 @@ import com.ziggfreed.common.factor.FactorContext;
 import com.ziggfreed.common.factor.FactorFormula;
 import com.ziggfreed.common.feedback.Notify;
 import com.ziggfreed.common.stats.condition.Nearby;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.world.BlockAsk;
 import com.ziggfreed.common.world.temp.TempBlockSets;
 import com.ziggfreed.common.world.temp.TempBlocks;
@@ -46,6 +47,7 @@ import com.ziggfreed.common.world.temp.TempBlocks;
  * "StandBlock": { "Block": "Furniture_Human_Ruins_Banner_Double", "Seconds": { "Base": 60 }, "Key": "Rally_Banner" }
  * }</pre>
  */
+@Internal
 public final class StandBlockStep {
 
     /** How long the block stands unless written, in seconds. */

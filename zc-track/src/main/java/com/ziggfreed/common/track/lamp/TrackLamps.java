@@ -28,6 +28,7 @@ import com.ziggfreed.common.track.boost.BoostAsset;
 import com.ziggfreed.common.track.boost.BoostConfig;
 import com.ziggfreed.common.track.boost.Boosts;
 import com.ziggfreed.common.track.price.TrackPricing;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -37,6 +38,7 @@ import com.ziggfreed.common.util.SafeLog;
  * ({@link TrackService#addExact}); a boost lamp's use ({@link #light}) starts its boost on each pick and takes the
  * lamp only once one started. World thread: it reads and writes the player's store.
  */
+@Internal
 public final class TrackLamps {
 
     /** What a lamp's pay is labelled with. */

@@ -69,7 +69,7 @@ import com.ziggfreed.common.util.SafeLog;
  * engine's own permission module ({@code PermissionsModule.addUserPermission}), never a command; the node is read again
  * from the boosts at the press, and the line says what it granted.
  */
-public final class BoostGivePage extends ZigPage<BoostGivePage.Event> {
+final class BoostGivePage extends ZigPage<BoostGivePage.Event> {
 
     /** The page document. */
     public static final String PAGE_TEMPLATE = "Pages/ZigBoostGivePage.ui";

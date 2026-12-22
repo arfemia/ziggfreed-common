@@ -30,7 +30,7 @@ import com.ziggfreed.common.subject.Subject;
  * moved later would count a different moment), so a Claim never keeps one. With no live player or no live counter of
  * that id it throws, which the payout counts as lost. World thread, where the paying roll runs.
  */
-public final class CounterRewardKind implements RewardHandler {
+final class CounterRewardKind implements RewardHandler {
 
     /** The kind id content writes. */
     public static final String KIND = "Counter";

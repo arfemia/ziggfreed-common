@@ -10,6 +10,7 @@ import com.hypixel.hytale.protocol.ColorLight;
 import com.ziggfreed.common.asset.EditorDataSets;
 import com.ziggfreed.common.asset.EditorSchema;
 import com.ziggfreed.common.factor.FactorFormula;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * A light a talent gives, the engine's own {@code DynamicLight} (the light a dropped torch carries): its colour and
@@ -22,6 +23,7 @@ import com.ziggfreed.common.factor.FactorFormula;
  * "Light": { "Color": "#fd9", "Radius": { "Base": 12 }, "Seconds": { "Base": 20 } }
  * }</pre>
  */
+@Internal
 public final class LightSpec {
 
     /** The colour unless written: a torch's warm light. */

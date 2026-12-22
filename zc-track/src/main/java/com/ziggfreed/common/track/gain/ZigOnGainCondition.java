@@ -25,6 +25,7 @@ import com.ziggfreed.common.stats.condition.ActWords;
 import com.ziggfreed.common.track.TrackText;
 import com.ziggfreed.common.track.asset.TrackCategoryConfig;
 import com.ziggfreed.common.track.asset.TrackConfig;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * An act condition ({@link ActCondition}) that holds only on a gain its holder earns on one of its {@code Tracks}, or
@@ -43,6 +44,7 @@ import com.ziggfreed.common.track.asset.TrackConfig;
  * { "Kind": "Stat", "Stat": "TrackGain", "Add": 5, "While": [ { "Id": "ZigOnGain", "Categories": [ "Gathering" ] } ] }
  * }</pre>
  */
+@Internal
 public final class ZigOnGainCondition extends Condition implements ActCondition {
 
     /** The authored {@code "Id"} name. */

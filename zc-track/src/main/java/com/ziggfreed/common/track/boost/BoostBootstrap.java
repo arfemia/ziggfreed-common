@@ -15,6 +15,7 @@ import com.ziggfreed.common.track.command.ZigBoostCommand;
 import com.ziggfreed.common.track.gain.GainFactors;
 import com.ziggfreed.common.ui.owner.OwnerMenu;
 import com.ziggfreed.common.ui.owner.OwnerTile;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Registers the boosts at library setup, from the track module's bootstrap: the {@code Boost} gain factor over the
@@ -25,6 +26,7 @@ import com.ziggfreed.common.ui.owner.OwnerTile;
  * {@code Boost} reward kind and its chip. The two stores (boosts, settings) are registered with the other
  * framework stores. Registration only ({@code RootRegistrationOnlyTest}).
  */
+@Internal
 public final class BoostBootstrap {
 
     /** The Award Boost tile's place in the library's section of the owner menu, after the two boost forms. */

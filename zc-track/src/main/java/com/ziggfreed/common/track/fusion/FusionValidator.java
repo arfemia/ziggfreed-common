@@ -12,6 +12,7 @@ import javax.annotation.Nonnull;
 import com.ziggfreed.common.progress.gate.GateRuntime;
 import com.ziggfreed.common.progress.gate.GateValidator;
 import com.ziggfreed.common.track.TrackValidator;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 import com.ziggfreed.common.validation.Finding;
 
@@ -34,6 +35,7 @@ import com.ziggfreed.common.validation.Finding;
  * A fusion's {@code Requires} is checked by the one gate audit ({@code GateValidator}). Whether a fused ability keeps
  * to its parts' damage and cost is the owning mod's audit: the library knows no budget.
  */
+@Internal
 public final class FusionValidator {
 
     public static final String FUSION_NOT_A_PAIR = "FUSION_NOT_A_PAIR";

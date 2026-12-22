@@ -28,6 +28,7 @@ import com.ziggfreed.common.stats.condition.BoundGrants;
 import com.ziggfreed.common.stats.condition.HitReads;
 import com.ziggfreed.common.stats.condition.Nearby;
 import com.ziggfreed.common.track.TrackComponent;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The runtime of counters ({@link CounterAsset}): each holder's stacks, the native modifiers they give, the effect
@@ -52,6 +53,7 @@ import com.ziggfreed.common.track.TrackComponent;
  * which puts it on only while its conditions hold (keyed {@code zigtrack:@bound:}, so the same sweep clears it) and pays
  * it on a hit that earns a hit-aware one. World thread.
  */
+@Internal
 public final class Counters {
 
     /** The prefix of every modifier a counter writes, {@code zigtrack:@counter:<id>}. */

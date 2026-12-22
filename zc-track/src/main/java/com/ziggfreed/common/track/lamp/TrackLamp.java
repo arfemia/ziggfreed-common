@@ -20,6 +20,7 @@ import com.ziggfreed.common.track.boost.BoostAsset;
 import com.ziggfreed.common.track.boost.BoostConfig;
 import com.ziggfreed.common.track.boost.BoostText;
 import com.ziggfreed.common.track.price.TrackPricing;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * What one lamp holds, under the {@value #KEY} metadata key of its stack (R618's lamp: one-off content paying minutes
@@ -41,6 +42,7 @@ import com.ziggfreed.common.track.price.TrackPricing;
  * ({@link TrackLampPage}); the lamp is spent only when the picks are paid ({@link TrackLamps#rub}) or its boost
  * starts ({@link TrackLamps#light}). A stack with no document, or one that pays nothing, is no lamp.
  */
+@Internal
 public final class TrackLamp {
 
     /** The metadata document's key on the stack. */

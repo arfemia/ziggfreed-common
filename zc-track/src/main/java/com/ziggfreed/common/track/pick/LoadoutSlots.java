@@ -10,6 +10,7 @@ import javax.annotation.Nullable;
 import com.ziggfreed.common.progress.gate.GateSpec;
 import com.ziggfreed.common.track.TrackKey;
 import com.ziggfreed.common.track.asset.SlotRow;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Which saved builds a player may keep on a track, pure: every build from 1 to the track's {@code Loadouts.Max}, and
@@ -21,6 +22,7 @@ import com.ziggfreed.common.track.asset.SlotRow;
  * a page shows as locked while something on the server can still open it. {@code PickService} asks it of a live
  * player.
  */
+@Internal
 public final class LoadoutSlots {
 
     /** One saved build a row numbers past {@code Max} that is not open to the player yet: its number and its row. */

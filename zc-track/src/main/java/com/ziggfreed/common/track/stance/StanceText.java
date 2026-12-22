@@ -8,6 +8,7 @@ import com.hypixel.hytale.server.core.Message;
 import com.ziggfreed.common.i18n.LangCatalog;
 import com.ziggfreed.common.i18n.Msg;
 import com.ziggfreed.common.track.asset.SlotRow;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Every word the stances say: keys in {@code ziggfreedcommon.stance.lang}, and a stance or a kind called by its own
@@ -15,6 +16,7 @@ import com.ziggfreed.common.track.asset.SlotRow;
  * refusal wording every page shares. A stance that writes {@code Words} says any of these lines in its own words
  * ({@link #in}): the line under its prefix when its lang file has one, with the same arguments.
  */
+@Internal
 public final class StanceText {
 
     /** The key family every line here resolves under. */
