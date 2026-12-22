@@ -15,6 +15,7 @@ import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.modules.entity.condition.Condition;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.asset.EditorSchema;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * An entity condition: how many of its allies are near it? An ally is another living player zc-core's one ally rule
@@ -29,6 +30,7 @@ import com.ziggfreed.common.asset.EditorSchema;
  *   "Conditions": [ { "Id": "ZigStatPercent", "Stat": "Health", "Below": 50 } ] }
  * }</pre>
  */
+@Internal
 public final class ZigPlayersNearCondition extends Condition implements ActWords.Holding {
 
     /** The authored {@code "Id"} name. */

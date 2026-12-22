@@ -22,6 +22,7 @@ import com.ziggfreed.common.asset.OwnerEntryStore;
 import com.ziggfreed.common.asset.OwnerLayerReader;
 import com.ziggfreed.common.owner.OwnerFileBinding;
 import com.ziggfreed.common.owner.OwnerLifts;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.OwnerFiles;
 import com.ziggfreed.common.util.SafeLog;
 
@@ -39,6 +40,7 @@ import com.ziggfreed.common.util.SafeLog;
  * <p>The stats the screen lists are every loaded stat that writes a {@code ZigCeiling} tag, each beside the number its
  * file names. Read at setup and again after each save; an id no loaded stat names is kept as written.
  */
+@Internal
 public final class StatCeilings implements OwnerEntryStore<StatCeilings.Cap> {
 
     /** The owner file. */

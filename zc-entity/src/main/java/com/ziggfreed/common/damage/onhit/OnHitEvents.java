@@ -16,7 +16,7 @@ import com.ziggfreed.common.event.NativeEventSeam;
  * inside the damage step that decided it, and never able to take that step down. A third party listens on the bus; a
  * host without a bus (a harness, a unit JVM) redirects the family through {@link #publishTo}.
  */
-public final class OnHitEvents {
+final class OnHitEvents {
 
     private static final NativeEventSeam SEAM = new NativeEventSeam("[onhit]");
 

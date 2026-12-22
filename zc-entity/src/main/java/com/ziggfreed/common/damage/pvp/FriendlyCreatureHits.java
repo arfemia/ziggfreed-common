@@ -21,6 +21,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.entity.Allies;
 import com.ziggfreed.common.entity.CreatureOwners;
 import com.ziggfreed.common.stats.condition.Nearby;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -48,6 +49,7 @@ import com.ziggfreed.common.util.SafeLog;
  * too. A hit the engine already refused is left alone; one no entity dealt (a fall, a burn) is no business of this
  * step. Whatever a creature's role picks as its target, its hits follow this rule.
  */
+@Internal
 public final class FriendlyCreatureHits extends DamageEventSystem {
 
     @Nonnull

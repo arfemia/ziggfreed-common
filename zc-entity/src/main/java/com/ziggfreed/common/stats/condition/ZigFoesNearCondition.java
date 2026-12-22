@@ -15,6 +15,7 @@ import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.modules.entity.condition.Condition;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.asset.EditorSchema;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * An entity condition: how many foes are near it? A foe is a living creature hostile to the entity or locked on to it
@@ -28,6 +29,7 @@ import com.ziggfreed.common.asset.EditorSchema;
  * { "Id": "ZigFoesNear", "Radius": 4, "Min": 0, "Max": 0 }   // no foe within 4
  * }</pre>
  */
+@Internal
 public final class ZigFoesNearCondition extends Condition implements ActWords.Holding {
 
     /** The authored {@code "Id"} name. */

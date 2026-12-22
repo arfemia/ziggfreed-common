@@ -27,7 +27,7 @@ import com.ziggfreed.common.asset.EditorSchema;
  * { "Id": "ZigInGround", "Zones": [ "My_Pack_Smoke" ], "Own": true, "Allies": true }
  * }</pre>
  */
-public final class ZigInGroundCondition extends Condition {
+final class ZigInGroundCondition extends Condition {
 
     /** The authored {@code "Id"} name. */
     public static final String TYPE_NAME = "ZigInGround";

@@ -11,6 +11,7 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.server.core.modules.entity.damage.Damage;
 import com.hypixel.hytale.server.core.modules.entitystats.EntityStatMap;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * One family's consumer stats, each counted on the hits its {@link TypedDamageBonuses.Route} names (every hit when it
@@ -18,6 +19,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
  * library's own stat, never a second copy of it (a weapon skill's own share, counted where its damage line counts).
  * One instance per family; registration at setup, reads on the world thread.
  */
+@Internal
 public final class RoutedStats {
 
     /** One registered stat and the hits it counts on. */

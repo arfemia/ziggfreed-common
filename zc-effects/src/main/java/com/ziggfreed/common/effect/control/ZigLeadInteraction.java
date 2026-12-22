@@ -30,7 +30,7 @@ import com.ziggfreed.common.stats.condition.ConditionalStats;
  * { "Type": "ZigLead", "Owned": true, "Radius": 24, "Come": true }
  * }</pre>
  */
-public final class ZigLeadInteraction extends SimpleInstantInteraction {
+final class ZigLeadInteraction extends SimpleInstantInteraction {
 
     /** The authored {@code "Type"} name. */
     public static final String TYPE_NAME = "ZigLead";

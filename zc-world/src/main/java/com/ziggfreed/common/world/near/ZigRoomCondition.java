@@ -25,6 +25,7 @@ import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.asset.EditorSchema;
 import com.ziggfreed.common.match.MatchKey;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.world.SectionBlockCursor;
 
 /**
@@ -49,6 +50,7 @@ import com.ziggfreed.common.world.SectionBlockCursor;
  *              { "Blocks": [ "ItemTag:Type=Bench" ] } ] }
  * }</pre>
  */
+@Internal
 public final class ZigRoomCondition extends Condition {
 
     /** The authored {@code "Id"} name. */

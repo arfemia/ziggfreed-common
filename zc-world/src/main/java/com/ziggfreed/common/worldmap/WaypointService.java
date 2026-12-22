@@ -85,9 +85,9 @@ public final class WaypointService {
         return new Builder(providerKey);
     }
 
-    /** The snapshot core, for a consumer that wants the pure rule without the world binding. */
+    /** The snapshot core: the pure rule without the world binding. */
     @Nonnull
-    public WaypointSnapshots snapshots() {
+    WaypointSnapshots snapshots() {
         return snapshots;
     }
 

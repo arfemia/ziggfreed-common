@@ -17,7 +17,7 @@ import com.ziggfreed.common.event.NativeEventSeam;
  * compile-time dependency beyond the event class; a host running without a bus (a harness, a unit JVM)
  * redirects the family through {@link #publishTo}.
  */
-public final class CastEvents {
+final class CastEvents {
 
     private static final NativeEventSeam SEAM = new NativeEventSeam("[hit]");
 

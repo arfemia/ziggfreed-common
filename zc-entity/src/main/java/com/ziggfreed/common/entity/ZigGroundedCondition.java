@@ -19,6 +19,7 @@ import com.hypixel.hytale.server.core.modules.entity.condition.Condition;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.asset.EditorSchema;
 import com.ziggfreed.common.stats.condition.ActWords;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * An entity condition: is the entity standing on the ground? Read off the engine's own movement states, which a
@@ -37,6 +38,7 @@ import com.ziggfreed.common.stats.condition.ActWords;
  * not count as grounded either. An infinite effect has no age to read, so its grace counts as passed. Asked of
  * anything else (a stat's regeneration conditions), a grace is the same rule: it never counts as grounded there.
  */
+@Internal
 public final class ZigGroundedCondition extends Condition implements ActWords.Described {
 
     /** The authored {@code "Id"} name. */

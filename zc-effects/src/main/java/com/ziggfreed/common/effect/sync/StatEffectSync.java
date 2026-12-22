@@ -21,6 +21,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.stats.StatCarriers;
 import com.ziggfreed.common.stats.condition.ConditionalStatSystems;
 import com.ziggfreed.common.stats.sources.HiddenCarriers;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The one pass that keeps every stat-to-effect family in step on every carrier (R860): each registered
@@ -32,6 +33,7 @@ import com.ziggfreed.common.stats.sources.HiddenCarriers;
  * effects; the first pass alive puts them back). Registered once, by {@link StatSyncBootstrap} (the system registry is
  * class-keyed); a family registers its channel ({@link #register}).
  */
+@Internal
 public final class StatEffectSync extends EntityTickingSystem<EntityStore> {
 
     /** The registered channels, in registration order. */

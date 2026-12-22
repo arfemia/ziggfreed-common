@@ -25,7 +25,7 @@ import com.ziggfreed.common.asset.EditorSchema;
  * never damages a block (it removes it outright), which is why the refusal sits on the damage and never
  * on the break. Placement and gathering keep their own {@code World} switches.
  */
-public final class BlockRules {
+final class BlockRules {
 
     /** The key the rules are written under in a gameplay config's {@code Plugin} group. */
     public static final String ID = "ZigBlockRules";

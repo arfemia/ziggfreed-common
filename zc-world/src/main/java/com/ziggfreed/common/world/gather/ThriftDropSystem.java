@@ -49,7 +49,7 @@ import com.ziggfreed.common.world.placed.PlacedBlockLedger;
  * A block physics breaks (a spared torch whose wall is gone) fires no event at all, so it still drops as the engine has
  * it; its mark is forgotten when the next block in the cell is placed or read.
  */
-public final class ThriftDropSystem extends EntityEventSystem<EntityStore, BreakBlockEvent> {
+final class ThriftDropSystem extends EntityEventSystem<EntityStore, BreakBlockEvent> {
 
     private static final Set<Dependency<EntityStore>> DEPENDENCIES = RootDependency.firstSet();
 

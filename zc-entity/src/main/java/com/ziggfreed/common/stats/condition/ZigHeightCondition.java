@@ -14,6 +14,7 @@ import com.hypixel.hytale.component.ComponentAccessor;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.server.core.modules.entity.condition.Condition;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * An entity condition: is the entity's feet inside a band of world height ({@code Above} and {@code Below}, block
@@ -24,6 +25,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
  * { "Id": "ZigHeight", "Below": 40 }    // deep down
  * }</pre>
  */
+@Internal
 public final class ZigHeightCondition extends Condition {
 
     /** The authored {@code "Id"} name. */

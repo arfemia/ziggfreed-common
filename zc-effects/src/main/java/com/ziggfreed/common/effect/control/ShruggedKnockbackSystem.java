@@ -32,7 +32,7 @@ import com.ziggfreed.common.util.SafeLog;
  * zero push that adds nothing, so its own motion runs on untouched, and the engine takes it off as it always does. A
  * player is never asked. Free while no loaded rule shrugs a Push.
  */
-public final class ShruggedKnockbackSystem extends EntityTickingSystem<EntityStore> {
+final class ShruggedKnockbackSystem extends EntityTickingSystem<EntityStore> {
 
     @Nonnull
     private final Set<Dependency<EntityStore>> dependencies =

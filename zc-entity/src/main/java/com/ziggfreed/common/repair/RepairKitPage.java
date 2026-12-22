@@ -44,7 +44,7 @@ import com.ziggfreed.common.util.SafeLog;
  * kit that did go is handed back to its own slot (the slot it left is empty, or the same stack one short, so there is
  * always room), else to the bag, else to the player's feet.
  */
-public final class RepairKitPage extends ItemRepairPage {
+final class RepairKitPage extends ItemRepairPage {
 
     /** The game's page id a kit's {@code OpenCustomUI} names, which this page takes over. */
     public static final String PAGE_ID = "ItemRepair";

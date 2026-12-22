@@ -1,7 +1,7 @@
 package com.ziggfreed.common.repair;
 
 /** The two sums the repair kit page ({@link RepairKitPage}) makes, pure so a test needs no engine. */
-public final class RepairMath {
+final class RepairMath {
 
     private RepairMath() {
     }

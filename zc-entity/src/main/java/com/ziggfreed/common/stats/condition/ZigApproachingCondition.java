@@ -17,6 +17,7 @@ import com.hypixel.hytale.server.core.modules.physics.component.Velocity;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.asset.EditorSchema;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * An entity condition about an entity and the one asking about it ({@link HitTargets#asker}): is the entity moving
@@ -31,6 +32,7 @@ import com.ziggfreed.common.asset.EditorSchema;
  * { "Id": "ZigHitTarget", "Conditions": [ { "Id": "ZigApproaching" } ] }   // a hit on a foe coming at you
  * }</pre>
  */
+@Internal
 public final class ZigApproachingCondition extends Condition {
 
     /** The authored {@code "Id"} name. */

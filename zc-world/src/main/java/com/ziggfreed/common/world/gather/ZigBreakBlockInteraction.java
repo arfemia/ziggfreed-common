@@ -44,7 +44,7 @@ import com.ziggfreed.common.world.BlockAsk;
  * stay the game's. Nothing is held for that hit (the engine refuses a weapon any tool power), so no durability is
  * charged; a shape's {@code Instant} still breaks it in one hit through the gather step.
  */
-public class ZigBreakBlockInteraction extends BreakBlockInteraction {
+class ZigBreakBlockInteraction extends BreakBlockInteraction {
 
     /** The authored {@code "Type"} name. */
     public static final String TYPE_NAME = "ZigBreakBlock";

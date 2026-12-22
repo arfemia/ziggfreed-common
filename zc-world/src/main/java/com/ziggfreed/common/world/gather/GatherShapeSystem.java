@@ -36,7 +36,7 @@ import com.ziggfreed.common.util.SafeLog;
  * nothing, so a shape never sets off another. Ordered after the use-gate refusal, so a refused break arrives
  * cancelled and starts nothing.
  */
-public final class GatherShapeSystem extends EntityEventSystem<EntityStore, BreakBlockEvent> {
+final class GatherShapeSystem extends EntityEventSystem<EntityStore, BreakBlockEvent> {
 
     private static final Set<Dependency<EntityStore>> DEPENDENCIES =
             Set.of(new SystemDependency<>(Order.AFTER, UseGateBreakSystem.class));

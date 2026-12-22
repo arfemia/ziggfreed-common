@@ -14,7 +14,7 @@ import com.hypixel.hytale.server.core.permissions.provider.HytalePermissionsProv
  * group and every player holds it. It is what makes a costume the wearer's to end: any effect that
  * changes the model and is not a debuff comes off ({@link CostumeRules}).
  */
-public final class CostumeCommand extends AbstractCommandCollection {
+final class CostumeCommand extends AbstractCommandCollection {
 
     /** The family's name. */
     public static final String FAMILY = "zigcostume";

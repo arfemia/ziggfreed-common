@@ -4,6 +4,7 @@ import java.util.Locale;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The modifier KEY scheme the gear-set engine writes under: {@code zigset:<setId>:<tierIndex>:<offset>}.
@@ -15,6 +16,7 @@ import javax.annotation.Nullable;
  * {@link #PREFIX}, so a sweep can never reach the bridge's own {@code ziggfreedcommon:} keys or a
  * consumer's.
  */
+@Internal
 public final class GearSetKeys {
 
     /** What every gear-set modifier key starts with. */

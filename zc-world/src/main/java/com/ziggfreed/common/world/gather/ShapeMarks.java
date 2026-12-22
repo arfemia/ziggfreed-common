@@ -26,7 +26,7 @@ import com.ziggfreed.common.util.SafeLog;
  * memory only, per player and shape, in the world they marked it in; forgotten when they leave. World-thread only for
  * {@link #press}; the rule ({@link #next}) is pure.
  */
-public final class ShapeMarks {
+final class ShapeMarks {
 
     /** The widest a marked area may ever be, whatever a shape's formula says. */
     static final int MAX_SIZE = 49;

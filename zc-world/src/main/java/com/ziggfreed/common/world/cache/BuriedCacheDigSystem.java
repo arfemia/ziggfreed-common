@@ -18,6 +18,7 @@ import com.hypixel.hytale.server.core.event.events.ecs.BreakBlockEvent;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 import com.ziggfreed.common.world.SectionBlockCursor;
 
@@ -28,6 +29,7 @@ import com.ziggfreed.common.world.SectionBlockCursor;
  * again in a world task: the cache opens only once the cell no longer holds the block that was broken. Anyone else's
  * break there finds nothing.
  */
+@Internal
 public final class BuriedCacheDigSystem extends EntityEventSystem<EntityStore, BreakBlockEvent> {
 
     public BuriedCacheDigSystem() {

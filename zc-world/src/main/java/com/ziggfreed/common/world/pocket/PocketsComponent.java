@@ -45,7 +45,7 @@ import com.ziggfreed.common.util.SafeLog;
  * #sized}), a pocket the server no longer ships keeps its container under its id, and a version of the library that
  * does not know this record (a rollback) keeps it whole as an unknown component of the player.
  */
-public final class PocketsComponent implements Component<EntityStore> {
+final class PocketsComponent implements Component<EntityStore> {
 
     /** The engine registry id; the persisted save key. Saved data: never respelt. */
     public static final String REGISTRY_ID = "ZiggfreedCommon:Pockets";

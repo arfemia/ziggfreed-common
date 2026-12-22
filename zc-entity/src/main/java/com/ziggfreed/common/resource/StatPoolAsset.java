@@ -9,6 +9,7 @@ import com.hypixel.hytale.assetstore.map.DefaultAssetMap;
 import com.hypixel.hytale.assetstore.map.JsonAssetWithMap;
 import com.hypixel.hytale.codec.Codec;
 import com.hypixel.hytale.codec.KeyedCodec;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The two numbers a server owner tunes on a pool a cost spends: its maximum and how fast it refills. One entry of
@@ -24,6 +25,7 @@ import com.hypixel.hytale.codec.KeyedCodec;
  * {@code ZigOwnerPool}), and this is only the owner's word over it. Both leaves are nullable, so an entry that writes
  * one keeps the stat's own other.
  */
+@Internal
 public final class StatPoolAsset implements JsonAssetWithMap<String, DefaultAssetMap<String, StatPoolAsset>> {
 
     private String id;

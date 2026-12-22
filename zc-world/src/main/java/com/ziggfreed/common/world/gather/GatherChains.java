@@ -18,7 +18,7 @@ import com.ziggfreed.common.util.SafeLog;
  * seconds, so a restart costs nothing), forgotten when the player leaves and pruned as it grows. Thread-safe; the
  * clock and the rules are passed in, so the rule is pure to test.
  */
-public final class GatherChains {
+final class GatherChains {
 
     /** Past this many players held, chains older than the window are swept. */
     private static final int SWEEP_AT = 512;

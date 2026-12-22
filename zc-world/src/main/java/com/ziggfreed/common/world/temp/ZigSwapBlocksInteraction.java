@@ -39,7 +39,7 @@ import com.ziggfreed.common.world.BlockAsk;
  * {@link BlockSwaps} asks (the build rules, a claim, an instance, nobody standing there), and a step that swaps nothing
  * simply did nothing.
  */
-public final class ZigSwapBlocksInteraction extends SimpleInstantInteraction {
+final class ZigSwapBlocksInteraction extends SimpleInstantInteraction {
 
     /** The authored {@code "Type"} name. */
     public static final String TYPE_NAME = "ZigSwapBlocks";

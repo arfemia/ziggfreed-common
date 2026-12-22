@@ -38,7 +38,7 @@ import com.ziggfreed.common.interaction.type.InteractionOutcome;
  * that landed, never for a re-dress, and its {@code Failed} branch can answer a miss. Deciding that needs
  * the server's answer, hence {@link WaitForDataFrom#Server}.
  */
-public final class ZigCostumeInteraction extends SimpleInstantInteraction {
+final class ZigCostumeInteraction extends SimpleInstantInteraction {
 
     /** The authored {@code "Type"} name. */
     public static final String TYPE_NAME = "ZigCostume";

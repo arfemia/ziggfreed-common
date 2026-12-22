@@ -16,6 +16,7 @@ import com.hypixel.hytale.server.core.modules.entity.condition.Condition;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.asset.EditorSchema;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.world.DropAhead;
 
 /**
@@ -30,6 +31,7 @@ import com.ziggfreed.common.world.DropAhead;
  * { "Id": "ZigAirBelow", "Min": 12 }   // 12 or more blocks of air under the feet
  * }</pre>
  */
+@Internal
 public final class ZigAirBelowCondition extends Condition {
 
     /** The authored {@code "Id"} name. */

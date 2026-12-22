@@ -27,7 +27,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
  * fired and the word shown, and a consumer's hit rule ({@link Crits#installHitRule}) still refuses it. A damage over
  * time tick never crits. Content takes the effect off when its moment has passed (a proc's {@code RemoveEffect}).
  */
-public final class SureCrits {
+final class SureCrits {
 
     /** The effect tag that makes every direct hit on its wearer a critical hit. */
     public static final String TAG = "ZigCrit";

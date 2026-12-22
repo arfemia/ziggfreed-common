@@ -19,7 +19,7 @@ import com.ziggfreed.common.util.SafeLog;
  * run). In memory only (a wait lasts seconds), forgotten when the player leaves. Thread-safe; the clock is passed in,
  * so the rule is pure to test.
  */
-public final class ShapeWaits {
+final class ShapeWaits {
 
     /** How long after a run the same cell still reads as that run. */
     static final long SAME_MOMENT_MS = 2000L;

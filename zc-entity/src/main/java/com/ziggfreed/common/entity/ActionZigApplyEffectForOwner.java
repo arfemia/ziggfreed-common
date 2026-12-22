@@ -27,7 +27,7 @@ import com.ziggfreed.common.util.SafeLog;
  * ({@link CombatState#keepsCreaturesSafe}), and never for a creature nobody owns or whose owner is not in its world. It
  * always answers finished.
  */
-public class ActionZigApplyEffectForOwner extends ActionBase {
+class ActionZigApplyEffectForOwner extends ActionBase {
 
     private final int effectIndex;
 

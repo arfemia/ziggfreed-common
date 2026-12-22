@@ -16,7 +16,7 @@ import com.ziggfreed.common.stats.condition.ActCondition;
  * the moment cannot make (a yield at a break has no position) answers null, which no knob asking it meets. Built once
  * per hit, harvest or placement by the step reading the stats and answered by {@link ZigOnBlockCondition}.
  */
-public final class BlockAct implements Act {
+final class BlockAct implements Act {
 
     /** The moment of the act. */
     public enum On {

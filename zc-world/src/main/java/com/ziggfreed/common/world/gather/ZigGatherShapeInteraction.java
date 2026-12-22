@@ -39,7 +39,7 @@ import com.ziggfreed.common.util.SafeLog;
  * ({@code Drops}) and rows ({@code Rows}). It runs on the world thread after the chain's tick, outside any system's
  * tick, and always resolves Finished.
  */
-public final class ZigGatherShapeInteraction extends SimpleInstantInteraction {
+final class ZigGatherShapeInteraction extends SimpleInstantInteraction {
 
     /** The authored {@code "Type"} name. */
     public static final String TYPE_NAME = "ZigGatherShape";

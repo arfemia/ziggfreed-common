@@ -14,6 +14,7 @@ import com.hypixel.hytale.server.core.modules.entity.condition.Condition;
 import com.hypixel.hytale.server.core.modules.entity.damage.Damage;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.asset.EditorSchema;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * An entity condition that holds only on a hit a projectile dealt after bouncing at least {@code MinBounces} times
@@ -27,6 +28,7 @@ import com.ziggfreed.common.asset.EditorSchema;
  * { "Kind": "Stat", "Stat": "DamageBonus", "Add": 6, "While": [ { "Id": "ZigBounced" } ] }
  * }</pre>
  */
+@Internal
 public final class ZigBouncedCondition extends Condition implements HitAwareCondition {
 
     /** The authored {@code "Id"} name. */

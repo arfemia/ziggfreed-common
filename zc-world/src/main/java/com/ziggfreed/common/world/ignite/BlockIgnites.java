@@ -26,7 +26,7 @@ import com.ziggfreed.common.world.ChunkSections;
  * lamp with an {@code Off} state counts unasked. Asked of the world's build rules for the cell as a placement is
  * ({@link BuildPermission}), so a protected cell stays dark. World thread, outside any system's tick.
  */
-public final class BlockIgnites {
+final class BlockIgnites {
 
     /** The state a light that is out shows, as the game's light blocks name it. */
     public static final String OFF_STATE = "Off";

@@ -25,7 +25,7 @@ import com.ziggfreed.common.util.SafeLog;
  * calmed. A damage-over-time tick is no strike; a projectile's hit is its shooter's. A world with no ignore open pays
  * one resource read a hit.
  */
-public final class AggroIgnoreStrikeSystem extends DamageEventSystem {
+final class AggroIgnoreStrikeSystem extends DamageEventSystem {
 
     @Nonnull
     @Override

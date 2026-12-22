@@ -13,7 +13,7 @@ import com.ziggfreed.common.counter.NativeReaders;
  * {@code Kind: Native}): read off {@link PvpRecord} when the store asks, never counted a second time, so the Records
  * board ranks them beside every other statistic. One reader per stat id, registered at setup.
  */
-public final class PvpStatReaders {
+final class PvpStatReaders {
 
     /** Who the readers are attributed to. */
     public static final String OWNER = "ziggfreedcommon";

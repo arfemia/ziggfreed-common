@@ -16,6 +16,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.factor.FactorNames;
 import com.ziggfreed.common.factor.HytaleFactors;
 import com.ziggfreed.common.i18n.Msg;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * An entity condition: is one of its stats inside a band of its range, in percent ({@code EntityStatValue.asPercentage},
@@ -28,6 +29,7 @@ import com.ziggfreed.common.i18n.Msg;
  * { "Id": "ZigStatPercent", "Stat": "Mana", "Above": 80 }
  * }</pre>
  */
+@Internal
 public final class ZigStatPercentCondition extends EntityStatBoundCondition
         implements ActWords.Described, ActWords.Holding {
 

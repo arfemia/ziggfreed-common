@@ -15,6 +15,7 @@ import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.chunk.heightmap.HeightmapColumn;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * An entity condition: is the entity under open sky, with no block above its head in its column (the column's top
@@ -27,6 +28,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
  * { "Id": "ZigOpenSky", "Inverse": true }   // underground, or under a roof
  * }</pre>
  */
+@Internal
 public final class ZigOpenSkyCondition extends Condition {
 
     /** The authored {@code "Id"} name. */

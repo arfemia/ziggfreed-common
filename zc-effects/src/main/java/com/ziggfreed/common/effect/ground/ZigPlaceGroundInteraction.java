@@ -36,7 +36,7 @@ import com.ziggfreed.common.stats.condition.Nearby;
  * nothing ({@link GroundZones#mayPlace}), silently, and the chain carries on either way; every other rule (the
  * spawner's own {@code MaxLiveCount}, the zone's cap and life) is the deployable's. Always resolves Finished.
  */
-public final class ZigPlaceGroundInteraction extends SimpleInstantInteraction {
+final class ZigPlaceGroundInteraction extends SimpleInstantInteraction {
 
     /** The authored {@code "Type"} name. */
     public static final String TYPE_NAME = "ZigPlaceGround";

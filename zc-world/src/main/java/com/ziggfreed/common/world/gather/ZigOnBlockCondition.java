@@ -51,7 +51,7 @@ import com.ziggfreed.common.stats.condition.ActWords;
  * { "Kind": "Stat", "Stat": "BuildThrift", "Add": 10, "While": [ { "Id": "ZigOnBlock", "Shaped": true } ] }
  * }</pre>
  */
-public final class ZigOnBlockCondition extends Condition implements ActCondition {
+final class ZigOnBlockCondition extends Condition implements ActCondition {
 
     /** The authored {@code "Id"} name. */
     public static final String TYPE_NAME = "ZigOnBlock";

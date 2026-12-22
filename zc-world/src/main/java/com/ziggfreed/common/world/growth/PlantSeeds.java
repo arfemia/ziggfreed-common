@@ -53,7 +53,7 @@ import com.ziggfreed.common.util.SafeLog;
  * "Plant_Seeds_Carrot" ] }} on a crop, its harvested item, a log or a leaf names the seed or sapling it grows from.
  * Every read is a map lookup; the maps rebuild after an item load ({@link #invalidate}).
  */
-public final class PlantSeeds {
+final class PlantSeeds {
 
     /** The tag a block's item or a harvested item names its seed or sapling by. */
     public static final String SEED_TAG = "ZigSeed";

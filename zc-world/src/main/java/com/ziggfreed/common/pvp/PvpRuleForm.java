@@ -28,7 +28,7 @@ import com.ziggfreed.common.util.OwnerFiles;
  * its steps and its window), so a change to either writes the whole group, the other half as it reads now, and a
  * Reset of either takes the owner's whole group out, so the guard never reads half the owner's and half the packs'.
  */
-public final class PvpRuleForm {
+final class PvpRuleForm {
 
     /** The repeat guard's steps as one list of words, as the form names it. */
     public static final String STEPS = "RepeatSteps";

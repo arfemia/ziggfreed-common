@@ -33,7 +33,7 @@ import com.ziggfreed.common.world.placed.PlacedBlockLedger;
  * makes ({@link ShapedBreaks#active}), the rewrite's own break ({@link ShapeDrops#rewriting}) and a spared block (its
  * own step drops nothing for it) pass untouched.
  */
-public final class ShapeDropSystem extends EntityEventSystem<EntityStore, BreakBlockEvent> {
+final class ShapeDropSystem extends EntityEventSystem<EntityStore, BreakBlockEvent> {
 
     private static final Set<Dependency<EntityStore>> DEPENDENCIES = RootDependency.firstSet();
 
