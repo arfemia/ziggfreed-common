@@ -1,5 +1,7 @@
 package com.ziggfreed.common.instance.leaderboard.statboard;
 
+import com.ziggfreed.common.util.Internal;
+
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
@@ -11,5 +13,6 @@ import javax.annotation.Nullable;
  * @param order   where the segment sits, lowest first
  * @param icon    the item the group is pictured by, or null for none
  */
+@Internal
 public record RecordGroup(@Nonnull String id, @Nullable String nameKey, int order, @Nullable String icon) {
 }

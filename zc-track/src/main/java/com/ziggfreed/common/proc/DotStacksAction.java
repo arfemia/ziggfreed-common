@@ -16,6 +16,7 @@ import com.ziggfreed.common.asset.EditorSchema;
 import com.ziggfreed.common.effect.DamageOverTime;
 import com.ziggfreed.common.factor.FactorContext;
 import com.ziggfreed.common.factor.FactorFormula;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * A proc entry's {@code DotStacks} group: a damage over time's stacks changed on the one an entry aims at (the
@@ -35,6 +36,7 @@ import com.ziggfreed.common.factor.FactorFormula;
  *   "DotStacks": { "Effect": "My_Poison", "From": "Target", "Add": { "Base": 2 } } }
  * }</pre>
  */
+@Internal
 public final class DotStacksAction {
 
     @Nullable protected String effect;

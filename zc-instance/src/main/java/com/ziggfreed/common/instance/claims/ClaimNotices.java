@@ -29,6 +29,7 @@ import com.ziggfreed.common.ui.toast.ToastKind;
 import com.ziggfreed.common.ui.toast.ToastLine;
 import com.ziggfreed.common.ui.toast.ToastSpec;
 import com.ziggfreed.common.ui.toast.ToastablePage;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -52,6 +53,7 @@ import com.ziggfreed.common.util.SafeLog;
  * burst left with nothing shows nothing. The mark lives only in the burst it came in, which the toast drains, so it
  * never outlives that moment.
  */
+@Internal
 public final class ClaimNotices {
 
     /**

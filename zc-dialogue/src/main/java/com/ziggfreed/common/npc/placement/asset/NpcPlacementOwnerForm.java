@@ -15,6 +15,7 @@ import com.hypixel.hytale.server.core.universe.world.World;
 import com.ziggfreed.common.npc.placement.runtime.NpcPlacementReconciler;
 import com.ziggfreed.common.owner.OwnerFileBinding;
 import com.ziggfreed.common.owner.OwnerLifts;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.JsonOverrideWriter;
 import com.ziggfreed.common.util.SafeLog;
 
@@ -29,6 +30,7 @@ import com.ziggfreed.common.util.SafeLog;
  * {@link NpcPlacementOverrides#applyOwnerLayer}) and every live world is swept, as the page and {@code /zignpc place}
  * do, so a placement stands as it now reads without a restart.
  */
+@Internal
 public final class NpcPlacementOwnerForm {
 
     /** The owner file's id as an owner form names it: its path under {@code mods/}. */

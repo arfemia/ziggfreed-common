@@ -5,6 +5,7 @@ import javax.annotation.Nonnull;
 import com.ziggfreed.common.quest.Quest;
 import com.ziggfreed.common.ui.kit.MetaGlyph;
 import com.ziggfreed.common.ui.kit.RowAccent;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * What kind of quest a list row says it is, from what the library already knows and the one fact an author writes:
@@ -16,6 +17,7 @@ import com.ziggfreed.common.ui.kit.RowAccent;
  * glyph the row's meta line opens with, and a main quest wears the gold bar and lists first in its section; every
  * other kind leaves the bar off, since the row's state pill already carries its tone.
  */
+@Internal
 public enum QuestKind {
 
     /** A board's contract: a clock, since the board posts new work on its turnover. */

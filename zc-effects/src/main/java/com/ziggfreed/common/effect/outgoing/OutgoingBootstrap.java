@@ -7,6 +7,7 @@ import com.hypixel.hytale.assetstore.map.IndexedLookupTableAssetMap;
 import com.hypixel.hytale.server.core.modules.entity.damage.DamageCause;
 import com.hypixel.hytale.server.core.plugin.PluginBase;
 import com.ziggfreed.common.effect.sync.StatEffectSync;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Registers the per-type damage bonus on native outgoing damage ({@link DamageBonusReconciler}): its channel on the
@@ -16,6 +17,7 @@ import com.ziggfreed.common.effect.sync.StatEffectSync;
  * bonus, and a consumer adds only its sources and rules ({@code TypedDamageBonuses.registerSource},
  * {@code installAttackerGate}).
  */
+@Internal
 public final class OutgoingBootstrap {
 
     private OutgoingBootstrap() {

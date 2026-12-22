@@ -63,7 +63,7 @@ import com.ziggfreed.common.world.cache.BuriedCaches;
  * <p>Information only: it changes no block and strikes no one. It never holds the chain: the drawings after the first
  * run later on the world thread ({@link WorldTasks}), and one that finds its player dead or gone ends the run.
  */
-public final class ZigGroundGuideInteraction extends SimpleInstantInteraction {
+final class ZigGroundGuideInteraction extends SimpleInstantInteraction {
 
     /** The authored {@code "Type"} name. */
     public static final String TYPE_NAME = "ZigGroundGuide";

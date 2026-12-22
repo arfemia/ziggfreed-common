@@ -19,6 +19,7 @@ import com.hypixel.hytale.server.core.modules.entity.condition.Condition;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.asset.EditorSchema;
 import com.ziggfreed.common.entity.CreatureOwners;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * An entity condition: does the entity have at least {@code Min} live creatures of its own out (its summons, turrets
@@ -31,6 +32,7 @@ import com.ziggfreed.common.entity.CreatureOwners;
  * { "Id": "ZigSummonOut", "Min": 2, "Radius": 16 }
  * }</pre>
  */
+@Internal
 public final class ZigSummonOutCondition extends Condition {
 
     /** The authored {@code "Id"} name. */

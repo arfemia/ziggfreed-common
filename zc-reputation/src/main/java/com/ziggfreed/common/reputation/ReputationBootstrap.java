@@ -25,6 +25,7 @@ import com.ziggfreed.common.track.event.ZigTrackChangedEvent;
 import com.ziggfreed.common.track.gain.TrackGainStatTypes;
 import com.ziggfreed.common.ui.menu.MenuSlot;
 import com.ziggfreed.common.ui.menu.ZigMenu;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -39,6 +40,7 @@ import com.ziggfreed.common.util.SafeLog;
  * The companion store is registered with the other framework stores. Registration only
  * ({@code RootRegistrationOnlyTest}).
  */
+@Internal
 public final class ReputationBootstrap {
 
     /** The owner every registration here is attributed to: the library itself. */

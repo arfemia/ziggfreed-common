@@ -10,6 +10,7 @@ import com.hypixel.hytale.codec.KeyedCodec;
 import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.ziggfreed.common.commerce.asset.SlotAsset;
 import com.ziggfreed.common.progress.gate.GateSpec;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * One slot of a board's posting: the shared slot leaves ({@code Count} / {@code Optional}) plus the
@@ -29,6 +30,7 @@ import com.ziggfreed.common.progress.gate.GateSpec;
  * own {@code Requires} opens a second posting of a band to the players who have earned it: everyone
  * sees it, only they may take it.
  */
+@Internal
 public final class BoardSlotAsset extends SlotAsset {
 
     @Nullable protected String difficulty;

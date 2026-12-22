@@ -14,6 +14,7 @@ import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.event.events.ecs.PlaceBlockEvent;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.world.PlaceProbe;
 import com.ziggfreed.common.world.BuildPermission;
 
@@ -50,6 +51,7 @@ import com.ziggfreed.common.world.BuildPermission;
  * so whoever breaks it later earns from it as they would from any other block. It still counts as a
  * placement for everything else, including whatever the placer earns for making it.
  */
+@Internal
 public final class PlacedBlockRecorder extends EntityEventSystem<EntityStore, PlaceBlockEvent> {
 
     /** The id the engine uses for "there is nothing here", which nobody placed. */

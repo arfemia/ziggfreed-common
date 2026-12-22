@@ -10,6 +10,7 @@ import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.command.system.CommandContext;
 import com.ziggfreed.common.i18n.ContentKeys;
 import com.ziggfreed.common.i18n.Msg;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Every line the Almanac says, on its page and at the command line, and the rule it says them by: a
@@ -20,6 +21,7 @@ import com.ziggfreed.common.i18n.Msg;
  * {@value #PREFIX} the file name carries. A command description is a key too: the engine resolves it
  * through its own localization module.
  */
+@Internal
 public final class AlmanacText {
 
     /** The key family every line here resolves under (the shipped file name, minus {@code .lang}). */

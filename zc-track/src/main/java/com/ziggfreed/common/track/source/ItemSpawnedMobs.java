@@ -29,6 +29,7 @@ import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.interactions.SpawnNPCInteraction;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -50,6 +51,7 @@ import com.ziggfreed.common.util.SafeLog;
  * <p>Kept in memory only, each mark for {@link #KEEP_MS}: a creature an egg stood up before a restart pays again
  * after it. World thread: a world's arms are read and written only on its own thread.
  */
+@Internal
 public final class ItemSpawnedMobs {
 
     /** How long after a player starts a spawning chain its creature may stand up. */

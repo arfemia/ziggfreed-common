@@ -6,6 +6,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.ziggfreed.common.event.NativeEventSeam;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Where the encounter family's seven native events go: the shared engine event bus, under the
@@ -17,6 +18,7 @@ import com.ziggfreed.common.event.NativeEventSeam;
  * A third party listens on the bus with no compile-time dependency beyond the event class; a host
  * running without a bus (a harness, a unit JVM) redirects the family through {@link #publishTo}.
  */
+@Internal
 public final class Encounters {
 
     /** The log prefix every line this module writes carries. */

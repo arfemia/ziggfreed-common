@@ -1,6 +1,7 @@
 package com.ziggfreed.common.instance.dungeon.command;
 
 import com.hypixel.hytale.server.core.command.system.basecommands.AbstractCommandCollection;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * {@code /zigdungeon} - the admin surface over this server's dungeons and their open copies.
@@ -17,6 +18,7 @@ import com.hypixel.hytale.server.core.command.system.basecommands.AbstractComman
  * ({@code ziggfreed.ziggfreedcommon.command.zigdungeon.list}, ...) that nobody holds until a server grants
  * it, and the console holds everything.
  */
+@Internal
 public final class ZigDungeonCommand extends AbstractCommandCollection {
 
     /** The family's name. */

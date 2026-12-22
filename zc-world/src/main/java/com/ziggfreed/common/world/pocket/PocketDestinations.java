@@ -30,7 +30,7 @@ import com.ziggfreed.common.ui.route.Destinations;
  * a mode that took it); a refused window says nothing more than the engine does. A cast that opens a pocket asks {@link
  * PocketFactors#OPENS} in its own gate first, so it is refused before its price instead.
  */
-public final class PocketDestinations {
+final class PocketDestinations {
 
     /** The owner the registration is attributed to. */
     public static final String OWNER = "ziggfreedcommon";

@@ -21,7 +21,7 @@ import com.ziggfreed.common.validation.Finding;
  * the in-file key is {@code admin.<key>} and resolves as {@code ziggfreedcommon.encounter.admin.<key>}.
  * The DESCRIPTION strings a command and its arguments are constructed with are keys too.
  */
-public final class EncounterAdminMessages {
+final class EncounterAdminMessages {
 
     /** The key family every line here resolves under. */
     public static final String PREFIX = "ziggfreedcommon.encounter.admin.";

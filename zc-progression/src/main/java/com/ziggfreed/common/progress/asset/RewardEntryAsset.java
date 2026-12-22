@@ -24,6 +24,7 @@ import com.ziggfreed.common.loot.reward.RewardParams;
 import com.ziggfreed.common.loot.reward.RewardSpec;
 import com.ziggfreed.common.progress.gate.GateSpec;
 import com.ziggfreed.common.progress.gate.StoreGates;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * One entry of a {@code Rewards} list: a registered reward KIND plus the parameters that kind reads.
@@ -69,6 +70,7 @@ import com.ziggfreed.common.progress.gate.StoreGates;
  * inherited whole, author it and the parent's list is replaced whole (an empty array is how a child
  * inherits everything else and pays out nothing).
  */
+@Internal
 public final class RewardEntryAsset {
 
     @Nullable protected String kind;

@@ -21,7 +21,7 @@ import javax.annotation.Nullable;
  * is refused while one is worn. The same costume again is refused as already worn: the costume runs
  * on as its asset says, and a re-dress pays nothing.
  */
-public final class CostumeRules {
+final class CostumeRules {
 
     /** One effect, active or wanted, reduced to what a costume decision reads. */
     public record Look(@Nonnull String effectId, @Nullable String modelChange, boolean debuff) {

@@ -16,7 +16,7 @@ import com.ziggfreed.common.i18n.ContentKeys;
  * <p>A replayed give (a reward parked for the player's next visit) carries no name: a console give
  * has no way to write one.
  */
-public final class StackNames {
+final class StackNames {
 
     /** The lang key naming the stack. */
     public static final String P_STACK_NAME_KEY = "StackNameKey";

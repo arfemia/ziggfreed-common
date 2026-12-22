@@ -29,7 +29,7 @@ import com.ziggfreed.common.stats.EquippedSnapshot;
  * A tier holds when EVERY minimum it authors is met; an unauthored minimum is not a condition, and a
  * tier authoring none never holds (the validator names it).
  */
-public final class GearSetDecision {
+final class GearSetDecision {
 
     /** How many of one set's members sit in each kind of slot. */
     public record SlotCounts(int pieces, int armor, int held, int utility) {

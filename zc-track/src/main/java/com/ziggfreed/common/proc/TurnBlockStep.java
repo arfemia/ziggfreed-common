@@ -15,6 +15,7 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.asset.EditorSchema;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.world.BlockAsk;
 import com.ziggfreed.common.world.BlockTurns;
 
@@ -31,6 +32,7 @@ import com.ziggfreed.common.world.BlockTurns;
  * "TurnBlock": { "Families": [ "Stone" ], "Into": "Broken", "Radius": 3 }
  * }</pre>
  */
+@Internal
 public final class TurnBlockStep {
 
     /** {@code Into} reads as the block the moment is about (the one just broken). */

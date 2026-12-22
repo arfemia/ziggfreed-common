@@ -20,6 +20,7 @@ import com.ziggfreed.common.shop.asset.ShopConfig;
 import com.ziggfreed.common.shop.asset.ShopPoolAsset;
 import com.ziggfreed.common.shop.asset.ShopPoolConfig;
 import com.ziggfreed.common.shop.asset.StorefrontAsset;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The owner-file bindings of the commerce stores the owner forms edit one entry at a time (zc-core's
@@ -27,6 +28,7 @@ import com.ziggfreed.common.shop.asset.StorefrontAsset;
  * ({@link CommerceOwnerLayers}, {@link BountyOwnerLayer}) and read again after every write, so an edit takes effect
  * at once. The offers' binding is {@code ShopEntryOwnerLayer}'s. The wiring root registers {@link #all()}.
  */
+@Internal
 public final class CommerceOwnerBindings {
 
     /** The wallets' file as an owner form names it. */

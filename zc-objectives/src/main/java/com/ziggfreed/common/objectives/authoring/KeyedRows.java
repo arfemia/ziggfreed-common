@@ -33,7 +33,7 @@ import com.ziggfreed.common.content.ServerContent;
  * later row never lands on a player's old progress. A row that names no {@code Kind} is no row the editor shows: it
  * is kept as written.
  */
-public final class KeyedRows {
+final class KeyedRows {
 
     /** The library's namespace in a document's {@code Meta}. */
     public static final String META_NAMESPACE = "ziggfreedcommon";

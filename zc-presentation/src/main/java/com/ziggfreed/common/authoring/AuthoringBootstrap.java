@@ -6,6 +6,7 @@ import com.hypixel.hytale.server.core.event.events.player.PlayerDisconnectEvent;
 import com.hypixel.hytale.server.core.plugin.PluginBase;
 import com.ziggfreed.common.interaction.type.InteractionTypeSpec;
 import com.ziggfreed.common.interaction.type.InteractionTypes;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -15,6 +16,7 @@ import com.ziggfreed.common.util.SafeLog;
  * creative tab are assets this module ships. A server running the library alone has all of it; a consumer registers
  * only its own tools and wizards ({@link AuthoringTools#wizardTool}, {@link AuthoringWizards#register}).
  */
+@Internal
 public final class AuthoringBootstrap {
 
     private AuthoringBootstrap() {

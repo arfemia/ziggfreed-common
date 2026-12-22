@@ -10,6 +10,7 @@ import javax.annotation.Nonnull;
  * key is {@linkplain #forget forgotten}. One per class that guards a seam somebody else fills (a registered source, a
  * predicate), so a read made many times never floods the log and still leaves a trace. Safe on any thread; never throws.
  */
+@Internal
 public final class WarnOnce {
 
     private final Set<String> said = ConcurrentHashMap.newKeySet();

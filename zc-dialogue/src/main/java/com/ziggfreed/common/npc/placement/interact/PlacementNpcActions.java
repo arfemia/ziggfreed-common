@@ -1,6 +1,7 @@
 package com.ziggfreed.common.npc.placement.interact;
 
 import com.hypixel.hytale.server.npc.NPCPlugin;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -14,6 +15,7 @@ import com.ziggfreed.common.util.SafeLog;
  * <p>Idempotent and guarded: a second call is a no-op, and a failure logs rather than throwing
  * into {@code setup()}. Registration is left unlatched on a failure so a later retry can succeed.
  */
+@Internal
 public final class PlacementNpcActions {
 
     /**

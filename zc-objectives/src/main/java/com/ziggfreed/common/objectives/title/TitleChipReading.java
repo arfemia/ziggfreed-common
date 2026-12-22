@@ -12,7 +12,7 @@ import com.ziggfreed.common.loot.reward.RewardSpec;
  * the title's own name ({@link TitleText#chip}), or "Mark:", the mark's name and its sign ({@link MarkText#chip}). It
  * answers only where the generic reading found nothing, so an authored {@code NameKey} still wins.
  */
-public final class TitleChipReading {
+final class TitleChipReading {
 
     private TitleChipReading() {
     }

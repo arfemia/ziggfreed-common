@@ -12,6 +12,7 @@ import com.hypixel.hytale.codec.codecs.array.ArrayCodec;
 import com.ziggfreed.common.progress.gate.GateSpec;
 import com.ziggfreed.common.progress.gate.StoreGates;
 import com.ziggfreed.common.ui.page.LinkAsset;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * A row of buttons in a page's {@code Sections}, each opening a screen in the shared destination vocabulary, each
@@ -27,6 +28,7 @@ import com.ziggfreed.common.ui.page.LinkAsset;
  *                                    "Min": 1 } ] } } ] } }
  * }</pre>
  */
+@Internal
 public final class AlmanacActionsAsset {
 
     @Nullable private Entry[] buttons;

@@ -16,6 +16,7 @@ import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.interaction.type.InteractionCtx;
 import com.ziggfreed.common.interaction.type.InteractionOutcome;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -32,6 +33,7 @@ import com.ziggfreed.common.util.SafeLog;
  * Failed for a chain no player owns or a target that is no spoils chest. Deciding needs the server, hence
  * {@link WaitForDataFrom#Server}.
  */
+@Internal
 public final class ZigOpenSpoilsInteraction extends SimpleInstantInteraction {
 
     /** The authored {@code "Type"} name. */

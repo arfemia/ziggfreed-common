@@ -10,7 +10,7 @@ import com.hypixel.hytale.codec.builder.BuilderCodec;
  * {@code category}, that one being {@code category}) or {@code press} (the button of the card for the entry {@code row}
  * of the part {@code part} on the skill being read).
  */
-public class TrainerEventData {
+class TrainerEventData {
 
     public String action;
     public String tile;

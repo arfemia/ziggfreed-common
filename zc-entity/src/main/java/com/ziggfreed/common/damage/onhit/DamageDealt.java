@@ -21,7 +21,7 @@ import com.ziggfreed.common.stats.damage.TypedDamageBonuses;
  * points held under the ceiling the stat's own file names in its {@code ZigCeiling} tag (0 as shipped, so it only ever
  * lowers a hit unless a server raises it), and a hit never goes below nothing.
  */
-public final class DamageDealt {
+final class DamageDealt {
 
     /** Whole percent points every hit its carrier deals is multiplied by, after every bonus. Base 0. */
     public static final String STAT = "DamageDealt";

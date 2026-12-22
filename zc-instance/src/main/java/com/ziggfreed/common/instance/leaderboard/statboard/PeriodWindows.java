@@ -1,5 +1,7 @@
 package com.ziggfreed.common.instance.leaderboard.statboard;
 
+import com.ziggfreed.common.util.Internal;
+
 import java.time.DayOfWeek;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -21,6 +23,7 @@ import javax.annotation.Nullable;
  * belongs to the year that holds its fourth day, so the last days of December can sit in week 1 of the
  * next year and the first days of January in week 52 or 53 of the last. With Monday it is exactly ISO.
  */
+@Internal
 public final class PeriodWindows {
 
     /** Joins a season window's event to its run. */

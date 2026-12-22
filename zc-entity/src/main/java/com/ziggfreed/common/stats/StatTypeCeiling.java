@@ -11,6 +11,7 @@ import javax.annotation.Nullable;
 import com.hypixel.hytale.assetstore.map.IndexedLookupTableAssetMap;
 import com.hypixel.hytale.server.core.asset.AssetModule;
 import com.hypixel.hytale.server.core.modules.entitystats.asset.EntityStatType;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 import com.ziggfreed.common.validation.Finding;
 
@@ -22,6 +23,7 @@ import com.ziggfreed.common.validation.Finding;
  * holds the shipped count under it too (the MMO build's {@code StatTypeCeilingTest}, which counts every family repo's
  * and pack's stat files and the per-skill families, and fails past it).
  */
+@Internal
 public final class StatTypeCeiling {
 
     /** The most stat types the family loads before the audit warns (R759, the lead's call). */

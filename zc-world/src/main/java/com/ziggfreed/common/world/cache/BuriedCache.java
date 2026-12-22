@@ -14,7 +14,7 @@ import com.hypixel.hytale.codec.builder.BuilderCodec;
  * what it holds (a loot table, and the reward chest file it stands as when dug up), what buried it, and when. Nothing
  * stands in the world for it: the cell keeps whatever ground it holds, and only its finder digging there opens it.
  */
-public final class BuriedCache {
+final class BuriedCache {
 
     /** The codec a section's record map stores each cache through; its default is an empty cache. */
     public static final BuilderCodec<BuriedCache> CODEC = BuilderCodec.builder(BuriedCache.class, BuriedCache::new)

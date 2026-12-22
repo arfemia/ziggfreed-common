@@ -15,6 +15,7 @@ import com.ziggfreed.common.currency.asset.CurrencyAsset;
 import com.ziggfreed.common.currency.asset.CurrencyConfig;
 import com.ziggfreed.common.owner.OwnerLift;
 import com.ziggfreed.common.owner.OwnerLifts;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * How an owner form reads and writes a price ({@link CostAsset}) inside any owner file's entries, the ONE spelling of
@@ -24,6 +25,7 @@ import com.ziggfreed.common.owner.OwnerLifts;
  * ({@code Ore_Iron=16, Ingredient_Life_Essence=3}), written as the whole {@code Items} list, or taken out where the
  * words read as the packs' list does. A binding names {@link #at} once per price its entries hold.
  */
+@Internal
 public final class CostLifts {
 
     /** Where a price keeps its wallet amounts. */

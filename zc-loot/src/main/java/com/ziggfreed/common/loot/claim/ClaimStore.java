@@ -89,7 +89,7 @@ public final class ClaimStore {
      * @param name   the file's name in the data folder ({@code .json} added when missing)
      * @param ledger where the diminishing returns are counted
      */
-    public ClaimStore(@Nonnull String name, @Nonnull DiminishLedger ledger) {
+    ClaimStore(@Nonnull String name, @Nonnull DiminishLedger ledger) {
         this(name, ledger, () -> ThreadLocalRandom.current().nextDouble());
     }
 

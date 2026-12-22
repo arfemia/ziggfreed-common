@@ -11,6 +11,7 @@ import com.hypixel.hytale.server.core.asset.type.item.config.Item;
 import com.hypixel.hytale.server.core.asset.type.item.config.ItemQuality;
 
 import com.ziggfreed.common.i18n.Msg;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * How an item quality reads on a card, in the game's own terms: an item's, read from its quality index
@@ -26,6 +27,7 @@ import com.ziggfreed.common.i18n.Msg;
  *       ({@code UI/ItemQualities/Slots/SlotRare.png}, rooted at {@code Common/}), or null when it names none.</li>
  * </ul>
  */
+@Internal
 public record ItemQualityLook(int rank, @Nullable Message word, @Nullable String colour, @Nullable String slotTexture) {
 
     /** The rank of an item this server does not ship: under every quality, so it sorts last. */

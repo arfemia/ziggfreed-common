@@ -5,6 +5,7 @@ import javax.annotation.Nonnull;
 import com.hypixel.hytale.server.core.event.events.BootEvent;
 import com.hypixel.hytale.server.core.modules.interaction.interaction.config.server.OpenCustomUIInteraction;
 import com.hypixel.hytale.server.core.plugin.PluginBase;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -19,6 +20,7 @@ import com.ziggfreed.common.util.SafeLog;
  * the class that holds the id. With both stats at 0 the page lists, prices and repairs exactly as the game's own does
  * (the penalty times one, no kit handed back). A failed registration of the codec itself rethrows (R700).
  */
+@Internal
 public final class RepairBootstrap {
 
     private RepairBootstrap() {

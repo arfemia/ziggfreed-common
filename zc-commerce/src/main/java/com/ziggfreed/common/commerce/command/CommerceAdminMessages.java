@@ -24,7 +24,7 @@ import com.ziggfreed.common.validation.Finding;
  * command description through its own localization module, so a plain English one renders to the
  * reader as the raw text nobody translated.
  */
-public final class CommerceAdminMessages {
+final class CommerceAdminMessages {
 
     /** The key family every line here resolves under (the shipped file name, minus {@code .lang}). */
     public static final String PREFIX = "ziggfreedcommon.commerce.admin.";

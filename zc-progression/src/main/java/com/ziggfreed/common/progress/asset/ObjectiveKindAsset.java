@@ -19,6 +19,7 @@ import com.ziggfreed.common.asset.EditorSchema;
 import com.ziggfreed.common.codec.InheritMapCodec;
 import com.ziggfreed.common.factor.MomentParts;
 import com.ziggfreed.common.icon.IconSpec;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * One kind of quest or achievement step, written as content instead of code:
@@ -46,6 +47,7 @@ import com.ziggfreed.common.icon.IconSpec;
  * picture keeps the arithmetic the mod registered, and an owner who wants one kind to stop counting
  * writes {@code "Producible": false} without having to restate anything else.
  */
+@Internal
 public final class ObjectiveKindAsset
         implements JsonAssetWithMap<String, DefaultAssetMap<String, ObjectiveKindAsset>> {
 

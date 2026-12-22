@@ -9,6 +9,7 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.server.core.asset.type.blocktype.config.RotationTuple;
 import com.hypixel.hytale.server.core.event.events.ecs.PlaceBlockEvent;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The family's one way to ASK a claim mod "may this player place a block here?" without placing one. The engine offers
@@ -24,6 +25,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
  * synchronous {@code invoke}, so it is never set on another thread, never outlives the call, and a nested probe stays
  * marked until the outer one ends.
  */
+@Internal
 public final class PlaceProbe {
 
     private static final ThreadLocal<int[]> DEPTH = ThreadLocal.withInitial(() -> new int[1]);

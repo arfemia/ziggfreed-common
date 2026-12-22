@@ -18,6 +18,7 @@ import com.ziggfreed.common.asset.EditorSchema;
 import com.ziggfreed.common.codec.JsonTreeCodec;
 import com.ziggfreed.common.progress.asset.GeneratorAxisAsset;
 import com.ziggfreed.common.progress.asset.GeneratorSpec;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Writes a FAMILY of bonus rows from one file, at {@code Server/ZiggfreedCommon/BonusRowGenerators/<Owner>/<Id>.json}:
@@ -44,6 +45,7 @@ import com.ziggfreed.common.progress.asset.GeneratorSpec;
  * <p>The files live here rather than beside the rows because the expander is zc-progression's, which zc-loot does not
  * see; {@link BonusRowGenerators} hands what they write to the row table as plain rows.
  */
+@Internal
 public final class BonusRowGeneratorAsset
         implements JsonAssetWithMap<String, DefaultAssetMap<String, BonusRowGeneratorAsset>>, GeneratorSpec {
 

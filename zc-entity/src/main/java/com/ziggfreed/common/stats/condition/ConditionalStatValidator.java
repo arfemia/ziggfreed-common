@@ -11,6 +11,7 @@ import javax.annotation.Nonnull;
 
 import com.ziggfreed.common.stats.StatIndexCache;
 import com.ziggfreed.common.stats.damage.TypedDamageBonuses;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 import com.ziggfreed.common.validation.Finding;
 
@@ -20,6 +21,7 @@ import com.ziggfreed.common.validation.Finding;
  * leaves out), following a damage line no source names, and two files for one stat. Every finding is a WARNING: an
  * id's owner may register later, or be a mod this server does not run.
  */
+@Internal
 public final class ConditionalStatValidator {
 
     /** The audit's domain. */

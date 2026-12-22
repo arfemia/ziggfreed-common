@@ -1,6 +1,7 @@
 package com.ziggfreed.common.track.command;
 
 import com.hypixel.hytale.server.core.command.system.basecommands.AbstractCommandCollection;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * {@code /zigtrack} - the admin surface for players' climbs.
@@ -35,6 +36,7 @@ import com.hypixel.hytale.server.core.command.system.basecommands.AbstractComman
  * the console holds everything. {@code add} is also the line a Track reward's Claim replays where the reward
  * kind itself cannot pay, and {@code lamp} a Track_Lamp reward's.
  */
+@Internal
 public final class ZigTrackCommand extends AbstractCommandCollection {
 
     /** The family's name. */

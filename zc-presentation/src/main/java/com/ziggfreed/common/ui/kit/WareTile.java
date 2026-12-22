@@ -6,6 +6,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.hypixel.hytale.server.core.Message;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * One ware of a storefront grid: its id (the binding carries it), name and picture; what it costs, as a picture and an
@@ -15,6 +16,7 @@ import com.hypixel.hytale.server.core.Message;
  * tooltip (its whole name, which can run past the tile's lines, and why it is out of reach); and {@code selected} for
  * the ware being read.
  */
+@Internal
 public record WareTile(@Nonnull String id, @Nonnull Message name, @Nonnull Picture picture,
         @Nonnull Picture costPicture, @Nullable Message cost, boolean costShort, @Nullable Pill badge,
         boolean dimmed, boolean locked, @Nullable Message tooltip, boolean selected) {

@@ -112,7 +112,7 @@ import com.ziggfreed.common.util.SafeLog;
  * the shared menu frame with the Almanac tab selected on the rail. Every {@code handleDataEvent} exit opens a
  * page, closes this one, or answers with an update, the missing-player exit included.
  */
-public final class AlmanacPage extends ZigPage<AlmanacEventData> {
+final class AlmanacPage extends ZigPage<AlmanacEventData> {
 
     static final String PAGE_TEMPLATE = "Pages/ZigAlmanacPage.ui";
 

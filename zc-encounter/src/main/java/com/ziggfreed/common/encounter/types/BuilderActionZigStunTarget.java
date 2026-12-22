@@ -21,7 +21,7 @@ import com.hypixel.hytale.server.npc.instructions.Action;
  * "Effect": "MyPack_Boss_Exposed"}}. Without a slot, the target the triggering sensor found is stunned, else the
  * binding row's subject; without an effect, the library's own stun.
  */
-public class BuilderActionZigStunTarget extends BuilderActionBase {
+class BuilderActionZigStunTarget extends BuilderActionBase {
 
     protected final StringHolder targetSlot = new StringHolder();
     protected final DoubleHolder duration = new DoubleHolder();

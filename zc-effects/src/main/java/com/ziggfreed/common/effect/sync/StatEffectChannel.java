@@ -13,6 +13,7 @@ import com.hypixel.hytale.server.core.modules.entity.damage.DeathComponent;
 import com.hypixel.hytale.server.core.modules.entitystats.EntityStatMap;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.effect.grid.RuntimeEffectGrid;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -25,6 +26,7 @@ import com.ziggfreed.common.util.SafeLog;
  * <p>State lives on the entity: what it wears is read off its own {@code EffectControllerComponent}, never kept here,
  * so a death (the engine clears every effect), a world change or another mod's removal heals on the next pass.
  */
+@Internal
 public abstract class StatEffectChannel {
 
     @Nonnull

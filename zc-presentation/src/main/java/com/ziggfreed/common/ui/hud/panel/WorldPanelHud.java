@@ -28,7 +28,7 @@ import com.ziggfreed.common.ui.hud.HudPosition;
  * for the height 12 of vertical padding, a 5 margin above every row, an 18 line and a 12 bar block
  * (so a row with a fill is 35 tall and a row about an item 23).
  */
-public final class WorldPanelHud extends HudPanelHud {
+final class WorldPanelHud extends HudPanelHud {
 
     /** This panel's key on the native per-player {@code HudManager}, under this library's own id. */
     public static final String HUD_KEY = "ziggfreedcommon:world_bars";

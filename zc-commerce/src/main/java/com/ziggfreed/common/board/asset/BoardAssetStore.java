@@ -18,6 +18,7 @@ import com.ziggfreed.common.factor.ModGates;
 import com.ziggfreed.common.progress.asset.ContentRewardsAsset;
 import com.ziggfreed.common.progress.gate.StoreGates;
 import com.ziggfreed.common.quest.asset.QuestDefinition;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 import com.ziggfreed.common.validation.Finding;
 import com.ziggfreed.common.validation.ValidationReport;
@@ -43,6 +44,7 @@ import com.ziggfreed.common.validation.ValidationReport;
  * {@code Parent} chains as the files were read, so a child that retunes one step is settled before
  * anything here sees it.
  */
+@Internal
 public final class BoardAssetStore {
 
     /** The store's mod-gate label, which its drop lines carry (a contract the season boot pair parses). */

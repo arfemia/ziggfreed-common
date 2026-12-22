@@ -19,7 +19,7 @@ import com.ziggfreed.common.i18n.Msg;
  * strings a command and its arguments are constructed with are keys too: the engine resolves a
  * command description through its own localization module.
  */
-public final class FlairAdminMessages {
+final class FlairAdminMessages {
 
     /** The key family every line here resolves under (the shipped file name, minus {@code .lang}). */
     public static final String PREFIX = "ziggfreedcommon.flair.admin.";

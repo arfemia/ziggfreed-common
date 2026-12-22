@@ -7,6 +7,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The {@code defaults < pack < owner} fold of every {@link HudSpotAsset}, keyed by
@@ -17,6 +18,7 @@ import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
  * {@code mods/ziggfreedcommon/hud-spots.json}, wins over both. A spot nobody authored
  * answers null, and every caller treats that as "sit where the document says".
  */
+@Internal
 public final class HudSpotConfig extends AbstractKeyedAssetConfig<HudSpotAsset> {
 
     private static final HudSpotConfig INSTANCE = new HudSpotConfig();

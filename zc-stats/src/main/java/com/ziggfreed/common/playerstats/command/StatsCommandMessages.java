@@ -13,7 +13,7 @@ import com.ziggfreed.common.i18n.Msg;
  * back. Keys live in {@code ziggfreedcommon.stats.lang} under {@code command.}; a command and argument
  * DESCRIPTION is a key too, which the engine's help resolves.
  */
-public final class StatsCommandMessages {
+final class StatsCommandMessages {
 
     /** The key family every line here resolves under. */
     public static final String PREFIX = "ziggfreedcommon.stats.command.";

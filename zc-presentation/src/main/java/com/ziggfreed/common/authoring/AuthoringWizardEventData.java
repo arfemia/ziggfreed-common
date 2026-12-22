@@ -12,7 +12,7 @@ import com.hypixel.hytale.codec.builder.BuilderCodec;
  * <p>The {@code @} on the two value keys is load-bearing: it is the client's directive to resolve the binding's value
  * as an element path and ship what the control holds. Declared bare, the page would hear the path string instead.
  */
-public class AuthoringWizardEventData {
+class AuthoringWizardEventData {
 
     public String action;
     public String field;

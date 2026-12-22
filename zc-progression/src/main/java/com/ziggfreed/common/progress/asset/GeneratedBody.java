@@ -3,6 +3,7 @@ package com.ziggfreed.common.progress.asset;
 import javax.annotation.Nonnull;
 
 import com.google.gson.JsonObject;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * One piece of content a generator wrote: an id and a body that is ordinary content JSON,
@@ -14,6 +15,7 @@ import com.google.gson.JsonObject;
  * @param baseId      the id the body inherits from, lower-cased
  * @param generatorId which generator wrote it
  */
+@Internal
 public record GeneratedBody(@Nonnull String id, @Nonnull JsonObject body, @Nonnull String baseId,
                             @Nonnull String generatorId) {
 }

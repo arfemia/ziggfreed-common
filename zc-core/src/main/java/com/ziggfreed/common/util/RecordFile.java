@@ -42,6 +42,7 @@ import com.hypixel.hytale.server.core.util.io.FileUtil;
  * {@code FileUtil} cannot load since Update 7) is swallowed with one warning and stays dirty, so memory keeps
  * answering and the next write tries again. Writes are serialized.
  */
+@Internal
 public final class RecordFile {
 
     /** The leaf every record file's version sits under. */

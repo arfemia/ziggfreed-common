@@ -1,6 +1,7 @@
 package com.ziggfreed.common.objectives.book;
 
 import com.ziggfreed.common.ui.menu.MenuFrame;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The book's geometry, in one place and derived from the shared frame's body ({@link MenuFrame#BODY_WIDTH}),
@@ -15,6 +16,7 @@ import com.ziggfreed.common.ui.menu.MenuFrame;
  *     list 500 (rows 492 inside its scroll gutter) | gutter 16 | page 750
  * </pre>
  */
+@Internal
 public final class LedgerLayout {
 
     /** {@code #RightPanel}'s padding, all four sides. */

@@ -21,6 +21,7 @@ import com.ziggfreed.common.dialogue.schema.DialogueNode;
 import com.ziggfreed.common.dialogue.schema.DialogueStart;
 import com.ziggfreed.common.dialogue.schema.DialogueTypeTable;
 import com.ziggfreed.common.dialogue.schema.NpcDialogue;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * One authored conversation, at {@code Server/ZiggfreedCommon/Dialogues/<id>.json}. The FILE NAME is
@@ -62,6 +63,7 @@ import com.ziggfreed.common.dialogue.schema.NpcDialogue;
  * file in a later pack), or ship your own with {@code Parent} set to theirs. To take one out of
  * circulation, set {@code Enabled} to false.
  */
+@Internal
 public final class ZcDialogueAsset implements JsonAssetWithMap<String, DefaultAssetMap<String, ZcDialogueAsset>> {
 
     private String id;

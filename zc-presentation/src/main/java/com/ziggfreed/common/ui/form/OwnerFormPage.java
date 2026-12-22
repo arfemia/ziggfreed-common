@@ -61,7 +61,7 @@ import com.ziggfreed.common.util.SafeLog;
  * that moved other rows) repaints it in place ({@link ZigPage#refresh}), the field list keeping its scroll; moving
  * between the list and one entry's settings is a change of view, which reopens the page at its top.
  */
-public final class OwnerFormPage extends ZigPage<OwnerFormEventData> {
+final class OwnerFormPage extends ZigPage<OwnerFormEventData> {
 
     @Nonnull private final String formId;
     @Nullable private OwnerFormPlan plan;

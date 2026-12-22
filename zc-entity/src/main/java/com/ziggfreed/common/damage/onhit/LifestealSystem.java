@@ -27,7 +27,7 @@ import com.ziggfreed.common.util.SafeLog;
  * player (R860); a projectile hit heals its shooter. A damage-over-time tick, a cancelled hit and a dead attacker heal
  * nothing. A hit by an attacker whose lifesteal is 0 (every one until something raises it) pays a stat read or two.
  */
-public final class LifestealSystem extends DamageEventSystem {
+final class LifestealSystem extends DamageEventSystem {
 
     @Nonnull
     @Override

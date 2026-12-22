@@ -22,7 +22,7 @@ import javax.annotation.Nullable;
  * @param rewards          the reward rows the editor filled, each at its slot (from 0), every one a Claim
  * @param title            the title the achievement gives, its one {@code Auto} row, or null for none
  */
-public record AchievementForm(@Nullable String titleKey, @Nullable String flavorKey, @Nullable String category,
+record AchievementForm(@Nullable String titleKey, @Nullable String flavorKey, @Nullable String category,
         @Nullable String subcategory, int points, boolean enabled, @Nonnull List<KeyedRows.Row> criteria,
         @Nonnull List<String> droppedCriteria, int rewardSlots, @Nonnull List<ClaimSlots.Slot> rewards,
         @Nullable String title) {

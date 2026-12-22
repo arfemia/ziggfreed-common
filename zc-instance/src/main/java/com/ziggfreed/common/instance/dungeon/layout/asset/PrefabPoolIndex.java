@@ -15,6 +15,7 @@ import com.hypixel.hytale.server.core.prefab.PrefabStore;
 import com.hypixel.hytale.server.core.prefab.selection.buffer.PrefabLoader;
 import com.ziggfreed.common.instance.dungeon.layout.PoolIndex;
 import com.ziggfreed.common.instance.dungeon.layout.RoomSpec;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -28,6 +29,7 @@ import com.ziggfreed.common.util.SafeLog;
  * <p>Make a fresh one after the packs reload ({@link #live()}): it never forgets a name it has read. Safe to read from
  * any thread.
  */
+@Internal
 public final class PrefabPoolIndex implements PoolIndex {
 
     /** One name's prefabs: its keys in dot form, sorted, and the file each loads from, in the same order. */

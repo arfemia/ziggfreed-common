@@ -9,6 +9,7 @@ import javax.annotation.Nullable;
 
 import com.hypixel.hytale.server.core.plugin.PluginBase;
 import com.ziggfreed.common.instance.dungeon.DungeonMilestoneEvent;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -25,6 +26,7 @@ import com.ziggfreed.common.util.SafeLog;
  * since a milestone fires on the copy's world thread its members stand in. A consumer never fires the kind itself,
  * or each milestone counts twice; zc-stats' {@code Dungeon_Milestones} counts off the event, not this moment.
  */
+@Internal
 public final class ZigDungeonMilestoneProducer {
 
     /** Fired once per player a milestone names. */

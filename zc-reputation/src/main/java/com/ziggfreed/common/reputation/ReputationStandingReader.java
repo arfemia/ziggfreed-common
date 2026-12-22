@@ -24,7 +24,7 @@ import com.ziggfreed.common.counter.NativeReader;
  * Every switched-on reputation is a thing it names, by Order then id, each by its own name, so a section can
  * give each reputation its own column. Off (the switch, or the engine's plugin), it reads nothing.
  */
-public final class ReputationStandingReader implements NativeReader {
+final class ReputationStandingReader implements NativeReader {
 
     /** The stat this reads, shipped as {@code Server/ZiggfreedCommon/Stats/Reputation.json}. */
     public static final String STAT_ID = "Reputation";

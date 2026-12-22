@@ -8,6 +8,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.ziggfreed.common.season.SeasonGate;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * One dialogue extension as the engine uses it: the lines it adds and where they land.
@@ -24,6 +25,7 @@ import com.ziggfreed.common.season.SeasonGate;
  * {@code Season} rides each copy too ({@link DialogueOption#getInjectedSeason()}): the splice ignores
  * it, and the option predicate offers the line only while that calendar event runs.
  */
+@Internal
 public final class DialogueExtension {
 
     @Nonnull private final String id;

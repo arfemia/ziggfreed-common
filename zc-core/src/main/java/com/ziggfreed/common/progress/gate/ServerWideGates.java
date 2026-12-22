@@ -14,6 +14,7 @@ import com.ziggfreed.common.factor.FactorRegistry;
 import com.ziggfreed.common.factor.FactorTraits;
 import com.ziggfreed.common.factor.FeatureFlags;
 import com.ziggfreed.common.factor.Volatility;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The part of a {@code Requires} block that reads the same for every player on the server: its conditions on a
@@ -31,6 +32,7 @@ import com.ziggfreed.common.factor.Volatility;
  * <p>The part is made once per block and kept while {@link FactorRegistry#generation()} stands (a feature declared, a
  * Factors fold), held weakly by the block. Thread-safe.
  */
+@Internal
 public final class ServerWideGates {
 
     /** One block's part and the vocabulary clock it was made at; {@code part} null for "asks nothing server-wide". */

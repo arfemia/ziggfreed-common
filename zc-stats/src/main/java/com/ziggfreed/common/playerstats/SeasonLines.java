@@ -25,6 +25,7 @@ import com.ziggfreed.common.occurrence.Occurrence;
 import com.ziggfreed.common.occurrence.Occurrences;
 import com.ziggfreed.common.progress.ObjectiveDef;
 import com.ziggfreed.common.progress.ZoneRef;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -49,6 +50,7 @@ import com.ziggfreed.common.util.SafeLog;
  * <p>Each owner's lines count while its own switch says so, whatever {@code stats.json} says; what they add is
  * handed to the owner's growth sink and ranked on the stat board (when the store is on) like any Sum.
  */
+@Internal
 public final class SeasonLines {
 
     /**

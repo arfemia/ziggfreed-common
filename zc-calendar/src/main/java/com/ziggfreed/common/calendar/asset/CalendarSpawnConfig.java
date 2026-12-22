@@ -5,9 +5,11 @@ import java.util.Map;
 import javax.annotation.Nonnull;
 
 import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /** The {@code defaults < pack} fold of every {@link CalendarSpawnAsset}. No owner file: switch the event instead. */
+@Internal
 public final class CalendarSpawnConfig extends AbstractKeyedAssetConfig<CalendarSpawnAsset> {
 
     private static final CalendarSpawnConfig INSTANCE = new CalendarSpawnConfig();

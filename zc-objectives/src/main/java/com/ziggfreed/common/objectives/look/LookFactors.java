@@ -23,7 +23,7 @@ import com.ziggfreed.common.factor.FactorContributions;
  * {@code Param} or a question with no live subject, or a subject that carries no look record (no player). Every
  * authored condition carries a {@code Min}.
  */
-public final class LookFactors {
+final class LookFactors {
 
     public static final String OWNER = "ziggfreedcommon";
 

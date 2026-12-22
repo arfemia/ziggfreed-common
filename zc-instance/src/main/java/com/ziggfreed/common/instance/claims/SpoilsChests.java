@@ -49,6 +49,7 @@ import com.ziggfreed.common.loot.LootableConfig;
 import com.ziggfreed.common.loot.claim.Claim;
 import com.ziggfreed.common.loot.claim.ClaimAddedEvent;
 import com.ziggfreed.common.loot.claim.ClaimStore;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 import com.ziggfreed.common.world.TickingSections;
 
@@ -93,6 +94,7 @@ import com.ziggfreed.common.world.TickingSections;
  * <p>Thread-safe: the events arrive on whatever thread paid, the upkeep on the world thread, and every entry guards
  * its own chest.
  */
+@Internal
 public final class SpoilsChests {
 
     static final String LOG = "[spoils] ";

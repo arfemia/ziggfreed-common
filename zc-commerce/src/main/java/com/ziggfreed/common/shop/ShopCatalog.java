@@ -12,6 +12,8 @@ import java.util.function.Function;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import com.ziggfreed.common.util.Internal;
+
 /**
  * Which offers exist, and which rotating pool each belongs to. The seam between the purchase engine
  * and wherever the storefront was authored.
@@ -23,6 +25,7 @@ import javax.annotation.Nullable;
  *
  * <p>Ids resolve case-insensitively, the same rule every other id in this library follows.
  */
+@Internal
 public interface ShopCatalog {
 
     /** A catalog holding nothing. Every offer is unknown and every pool is empty. */

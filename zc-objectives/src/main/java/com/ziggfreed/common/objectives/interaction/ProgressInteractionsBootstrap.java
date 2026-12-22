@@ -10,6 +10,7 @@ import com.ziggfreed.common.interaction.type.InteractionTypeSpec;
 import com.ziggfreed.common.interaction.type.InteractionTypes;
 import com.ziggfreed.common.objectives.gate.RequiresVolumeAudit;
 import com.ziggfreed.common.objectives.gate.ZigRequiresBootstrap;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -19,6 +20,7 @@ import com.ziggfreed.common.util.SafeLog;
  * of the packs' trigger-volume effect files for a {@code ZigRequires} the engine would let through
  * ({@link RequiresVolumeAudit}). Registration only.
  */
+@Internal
 public final class ProgressInteractionsBootstrap {
 
     private ProgressInteractionsBootstrap() {

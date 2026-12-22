@@ -11,6 +11,7 @@ import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.settings.PlayerSettings;
 import com.ziggfreed.common.settings.PlayerSettingsComponent;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The reads a shared bar panel makes as it paints, over the player's own settings
@@ -19,6 +20,7 @@ import com.ziggfreed.common.settings.PlayerSettingsComponent;
  * {@code /zighud} verbs do); this class keeps the panel-side names a mod drawing on a panel already reads.
  * World thread.
  */
+@Internal
 public final class HudPreferences {
 
     private HudPreferences() {

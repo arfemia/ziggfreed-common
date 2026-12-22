@@ -1,6 +1,7 @@
 package com.ziggfreed.common.objectives.command;
 
 import com.hypixel.hytale.server.core.command.system.basecommands.AbstractCommandCollection;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * {@code /zigprogress} - the admin surface for the shared progression runtime: what is catalogued,
@@ -66,6 +67,7 @@ import com.hypixel.hytale.server.core.command.system.basecommands.AbstractComman
  * identity the runtime does not keep, so {@code quest complete} needs the player online, like every
  * other per-player verb.
  */
+@Internal
 public final class ZigProgressCommand extends AbstractCommandCollection {
 
     public ZigProgressCommand() {

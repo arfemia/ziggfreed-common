@@ -59,7 +59,7 @@ import com.ziggfreed.common.util.SafeLog;
  * Every {@code handleDataEvent} exit opens a page, closes this one, repaints this one, or sends an empty answer (a
  * rail click nothing opened for, an event with no player behind it), so the client is never left waiting.
  */
-public final class ReputationPage extends ToastablePage<ReputationEventData> {
+final class ReputationPage extends ToastablePage<ReputationEventData> {
 
     static final String PAGE_TEMPLATE = "Pages/ZigReputationPage.ui";
     static final String LIST = "#ReputationList";

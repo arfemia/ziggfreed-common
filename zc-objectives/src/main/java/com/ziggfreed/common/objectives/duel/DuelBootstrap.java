@@ -9,6 +9,7 @@ import com.ziggfreed.common.damage.pvp.PvpLetThrough;
 import com.ziggfreed.common.entity.CombatState;
 import com.ziggfreed.common.owner.OwnerFileBinding;
 import com.ziggfreed.common.owner.OwnerFileBindings;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Registers duels' runtime: the fighters' hits let past the world's PvP switch ({@link Duels#allows} as a
@@ -16,6 +17,7 @@ import com.ziggfreed.common.owner.OwnerFileBindings;
  * the {@code /zigduel} family and the Duels screen's binding over {@code duels.json}. The store and its load are the
  * wiring root's ({@code FrameworkAssetRegistrar}). Registration only; a failed registration rethrows.
  */
+@Internal
 public final class DuelBootstrap {
 
     private DuelBootstrap() {

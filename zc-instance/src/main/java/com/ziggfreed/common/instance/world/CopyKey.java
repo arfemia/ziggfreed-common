@@ -1,5 +1,7 @@
 package com.ziggfreed.common.instance.world;
 
+import com.ziggfreed.common.util.Internal;
+
 import java.util.Locale;
 import java.util.Objects;
 
@@ -12,6 +14,7 @@ import javax.annotation.Nonnull;
  * <p>The world name is kept lower-cased ({@link Locale#ROOT}), because the engine's {@code Universe}
  * keys its worlds that way: two spellings of one world's name are one key here too.
  */
+@Internal
 public record CopyKey(@Nonnull String world, int area) {
 
     /** The only area of a copy that holds one party. */

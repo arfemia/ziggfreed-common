@@ -33,7 +33,7 @@ import com.ziggfreed.common.world.gather.TreeReads;
  *       ({@link GrownTrees}), 0 for a wild tree or another player's.</li>
  * </ul>
  */
-public final class TreeFactors {
+final class TreeFactors {
 
     /** The owner the readings are contributed under. */
     public static final String OWNER = "ziggfreedcommon";

@@ -27,6 +27,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.asset.EditorSchema;
 import com.ziggfreed.common.match.NamePattern;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.world.ChunkSections;
 import com.ziggfreed.common.world.MomentPoint;
 
@@ -51,6 +52,7 @@ import com.ziggfreed.common.world.MomentPoint;
  * { "Id": "ZigWaterDepth", "Depth": { "Min": 6 }, "AtMoment": true }   // a catch from water 6 or more deep
  * }</pre>
  */
+@Internal
 public final class ZigWaterDepthCondition extends Condition {
 
     /** The authored {@code "Id"} name. */

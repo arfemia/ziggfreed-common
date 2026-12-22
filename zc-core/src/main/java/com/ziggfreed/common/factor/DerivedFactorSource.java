@@ -3,6 +3,8 @@ package com.ziggfreed.common.factor;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import com.ziggfreed.common.util.Internal;
+
 /**
  * Where a {@link FactorRegistry} looks for a factor NOBODY registered a provider for: a definition
  * written as a {@link FactorFormula} over other factors, rather than Java.
@@ -21,6 +23,7 @@ import javax.annotation.Nullable;
  * {@code Server/ZiggfreedCommon/Factors/} asset store.
  */
 @FunctionalInterface
+@Internal
 public interface DerivedFactorSource {
 
     /**

@@ -25,7 +25,7 @@ import com.ziggfreed.common.track.boost.Boosts;
  * <p>The look runs on the calendar's tick thread, never a world thread: the re-sync only queues onto each player's
  * own world thread.
  */
-public final class CalendarBoostTiles {
+final class CalendarBoostTiles {
 
     private CalendarBoostTiles() {
     }

@@ -12,6 +12,7 @@ import com.hypixel.hytale.event.IEvent;
 import com.hypixel.hytale.event.IEventDispatcher;
 import com.hypixel.hytale.server.core.HytaleServer;
 
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -30,6 +31,7 @@ import com.ziggfreed.common.util.SafeLog;
  * board fire, and a third party listens with no compile-time dependency on either side beyond these
  * classes.
  */
+@Internal
 public final class BoardEvents {
 
     /**

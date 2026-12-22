@@ -6,7 +6,7 @@ import com.hypixel.hytale.server.core.Message;
 import com.ziggfreed.common.party.page.PartyScreenMessages;
 
 /** The library party screen's chrome, each a line of {@code ziggfreedcommon.party.lang}. */
-public final class ZcPartyScreenMessages implements PartyScreenMessages {
+final class ZcPartyScreenMessages implements PartyScreenMessages {
 
     @Override
     @Nonnull

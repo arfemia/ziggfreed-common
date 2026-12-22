@@ -27,7 +27,7 @@ import com.ziggfreed.common.calendar.asset.CalendarSpawnAsset;
  * every moon phase at or past the end of that array as 0, so nothing new spawns, and the rewrite takes the
  * engine's own rebuild-in-place path.
  */
-public final class CalendarSpawnPlan {
+final class CalendarSpawnPlan {
 
     /** The leaf a retired rule zeroes. */
     static final String MOON_PHASES = "MoonPhaseWeightModifiers";

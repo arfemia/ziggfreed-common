@@ -12,6 +12,7 @@ import javax.annotation.Nonnull;
 import com.ziggfreed.common.almanac.asset.AlmanacEntryAsset;
 import com.ziggfreed.common.playerstats.PlayerStats;
 import com.ziggfreed.common.playerstats.SeasonLines;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -22,6 +23,7 @@ import com.ziggfreed.common.util.SafeLog;
  * adds. The lines count while the Almanac is on ({@link AlmanacSwitch}), whatever the stat store's own switch
  * says.
  */
+@Internal
 public final class AlmanacStatLines {
 
     /** A page's lines in the order the page shows them: by {@code Order}, then by name. */

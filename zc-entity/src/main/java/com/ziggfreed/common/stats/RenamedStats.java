@@ -3,6 +3,7 @@ package com.ziggfreed.common.stats;
 import java.util.Map;
 
 import com.ziggfreed.common.stats.damage.TypedDamageBonuses;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The library's stats renamed to one spelling (R925): {@code GatherSpeed_TallTree} as one word, since a tall tree is a
@@ -14,6 +15,7 @@ import com.ziggfreed.common.stats.damage.TypedDamageBonuses;
  * as they shipped, never built, and each points straight at today's id, since an alias is never followed twice.
  * Registered once at setup by {@code ConditionBootstrap.install}.
  */
+@Internal
 public final class RenamedStats {
 
     /** Each renamed or merged library stat, old id to new. */

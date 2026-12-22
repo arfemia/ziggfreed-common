@@ -5,11 +5,13 @@ import javax.annotation.Nonnull;
 import com.hypixel.hytale.server.core.plugin.PluginBase;
 import com.ziggfreed.common.interaction.type.InteractionTypeSpec;
 import com.ziggfreed.common.interaction.type.InteractionTypes;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Registers the native {@code ZigIgnite} Type ({@link ZigIgniteInteraction}) at plugin {@code setup()}, before any
  * asset decodes. Registration only; called once from {@code ZiggfreedCommonPlugin.setup()}.
  */
+@Internal
 public final class IgniteBootstrap {
 
     private IgniteBootstrap() {

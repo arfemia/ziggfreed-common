@@ -21,6 +21,7 @@ import com.ziggfreed.common.track.TrackValidator;
 import com.ziggfreed.common.track.asset.SlotRow;
 import com.ziggfreed.common.track.pick.TrackPickAsset;
 import com.ziggfreed.common.track.pick.TrackPicks;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 import com.ziggfreed.common.validation.Finding;
 
@@ -44,6 +45,7 @@ import com.ziggfreed.common.validation.Finding;
  * </ul>
  * A slot's {@code Requires} is checked by the one gate audit ({@code GateValidator}).
  */
+@Internal
 public final class StanceValidator {
 
     public static final String UNKNOWN_STANCE = "UNKNOWN_STANCE";

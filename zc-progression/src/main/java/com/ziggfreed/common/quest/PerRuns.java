@@ -11,6 +11,7 @@ import com.ziggfreed.common.occurrence.Occurrence;
 import com.ziggfreed.common.occurrence.OccurrenceSource;
 import com.ziggfreed.common.progress.RunSentinels;
 import com.ziggfreed.common.quest.QuestProgressStore.CompletionRecord;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The once-a-run arithmetic behind {@link Quest.Repeat.PerRun}: which run of its calendar event a finish
@@ -48,6 +49,7 @@ import com.ziggfreed.common.quest.QuestProgressStore.CompletionRecord;
  * the one place that places it), and holds one finish there. Every such record was saved for an event that
  * came round once a year. A record with no last finish belongs to no run.
  */
+@Internal
 public final class PerRuns {
 
     /** The calendar dates no first year after it: a stored finish later than this is a corrupt value. */

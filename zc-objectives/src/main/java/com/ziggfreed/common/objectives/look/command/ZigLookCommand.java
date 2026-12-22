@@ -18,6 +18,7 @@ import com.ziggfreed.common.command.AbstractTargetPlayerCommand;
 import com.ziggfreed.common.entity.title.ZigTitleComponent;
 import com.ziggfreed.common.objectives.look.LookConfig;
 import com.ziggfreed.common.objectives.look.LookUnlocks;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * {@code /ziglook} - the admin surface for a player's looks, through the one write path the {@code Look} reward kind
@@ -36,6 +37,7 @@ import com.ziggfreed.common.objectives.look.LookUnlocks;
  * and the console holds everything. Every line is a key of {@code ziggfreedcommon.look.command.lang}
  * ({@link LookCommandMessages}). A player chooses which look they wear in the title picker.
  */
+@Internal
 public final class ZigLookCommand extends AbstractCommandCollection {
 
     public ZigLookCommand() {

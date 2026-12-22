@@ -17,6 +17,7 @@ import com.ziggfreed.common.dialogue.DialogueExecContext;
 import com.ziggfreed.common.dialogue.style.DialogueOptionStyle;
 import com.ziggfreed.common.dialogue.schema.DialogueSugar;
 import com.ziggfreed.common.subject.Subject;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The two things a conversation genuinely does to a quest: take it on, and hand it in. Authored as
@@ -32,6 +33,7 @@ import com.ziggfreed.common.subject.Subject;
  * that needs richer behaviour - its own feedback, its own gate messaging - re-registers the same
  * {@code Type} id with its own handler and keeps the authored files exactly as they are.
  */
+@Internal
 public final class QuestDialogueActions {
 
     /** Registered under this {@code Type}, written as the shorthand {@code "Accept"}. */

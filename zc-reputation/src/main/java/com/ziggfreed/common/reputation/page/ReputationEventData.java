@@ -10,7 +10,7 @@ import com.ziggfreed.common.ui.menu.ZigMenu;
  * {@code reputation}), {@code collect} (the Collect button, on the reputation being read) or {@code close},
  * or a rail click, which carries {@code menu}.
  */
-public class ReputationEventData {
+class ReputationEventData {
 
     public String action;
     public String reputation;

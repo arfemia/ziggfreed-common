@@ -10,6 +10,7 @@ import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
 
 import com.ziggfreed.common.ui.kit.Stat;
 import com.ziggfreed.common.ui.kit.StatPainter;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The shell's header band as a tab paints it: the one-sentence subtitle under the page title and the three
@@ -17,6 +18,7 @@ import com.ziggfreed.common.ui.kit.StatPainter;
  * white-label branding wins over it). Writes into the context's current builder, so it works in a build and in
  * a partial update alike.
  */
+@Internal
 public final class BookHeader {
 
     /** The subtitle label under the title. */

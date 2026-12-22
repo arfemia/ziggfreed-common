@@ -53,6 +53,7 @@ import com.ziggfreed.common.progress.gate.GateSpec;
 import com.ziggfreed.common.progress.gate.StoreGates;
 import com.ziggfreed.common.stats.condition.EffectFamilies;
 import com.ziggfreed.common.stats.condition.Nearby;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -70,6 +71,7 @@ import com.ziggfreed.common.util.SafeLog;
  * condition {@code ZigInGround} reads it from any thread), and a zone whose deployable is gone is forgotten at the next
  * read.
  */
+@Internal
 public final class GroundZones {
 
     /** Blocks from a link's line a crossing foe is looked for beyond the line's own half length. */

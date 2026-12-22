@@ -11,6 +11,7 @@ import com.hypixel.hytale.codec.schema.config.NumberSchema;
 import com.hypixel.hytale.codec.schema.config.Schema;
 import com.hypixel.hytale.codec.schema.config.StringSchema;
 import com.ziggfreed.common.asset.EditorPick;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * One parameter a reward kind reads, described for the in-game Asset Editor: its name as a reward's
@@ -22,6 +23,7 @@ import com.ziggfreed.common.asset.EditorPick;
  * number or true/false written bare or in quotes), and the kind's handler still reads what it reads;
  * nothing here refuses a value.
  */
+@Internal
 public record RewardParam(@Nonnull String name, @Nonnull Type type, @Nullable String documentation,
                           boolean required, @Nullable String defaultValue, @Nullable EditorPick pick) {
 

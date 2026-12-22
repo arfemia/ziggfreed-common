@@ -9,6 +9,7 @@ import com.hypixel.hytale.assetstore.map.JsonAssetWithMap;
 import com.hypixel.hytale.codec.Codec;
 import com.hypixel.hytale.codec.KeyedCodec;
 import com.ziggfreed.common.asset.EditorSchema;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * One set note a poster may add to a party board's notice (two at most): its words and where it sits among the
@@ -22,6 +23,7 @@ import com.ziggfreed.common.asset.EditorSchema;
  * { "TextKey": "mymod.board.note.healer", "Order": 40 }
  * }</pre>
  */
+@Internal
 public final class PartyNoteAsset implements JsonAssetWithMap<String, DefaultAssetMap<String, PartyNoteAsset>> {
 
     /** Where these are authored. */

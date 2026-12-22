@@ -10,6 +10,7 @@ import com.ziggfreed.common.playerdata.ZigPlayerRecordsRestoredEvent;
 import com.ziggfreed.common.track.event.ZigTrackChangedEvent;
 import com.ziggfreed.common.track.tree.TreePages;
 import com.ziggfreed.common.ui.name.PlayerDisplayNames;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Registers the library's prestige surfaces at setup (R637, M513: each works on a server running the library alone):
@@ -19,6 +20,7 @@ import com.ziggfreed.common.ui.name.PlayerDisplayNames;
  * menu and leaderboard (the display-name seam), and the rank's badge on a track page's banner. Registration only ({@code RootRegistrationOnlyTest}); not guarded, so a
  * failed registration throws here, at setup.
  */
+@Internal
 public final class PrestigeBootstrap {
 
     private PrestigeBootstrap() {

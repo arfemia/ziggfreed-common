@@ -16,6 +16,7 @@ import org.bson.BsonValue;
 
 import com.hypixel.hytale.codec.ExtraInfo;
 import com.hypixel.hytale.codec.schema.config.Schema;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Reads a schema set the way the in-game Asset Editor receives it and names every shape known to break
@@ -38,6 +39,7 @@ import com.hypixel.hytale.codec.schema.config.Schema;
  * <p>Pure: it reads the schemas it is given and nothing else, so a unit test hands it a set built the
  * engine's way and a boot check hands it the engine's own.
  */
+@Internal
 public final class EditorSchemaCheck {
 
     /** The shared definitions file every reference into a codec's own group points at. */

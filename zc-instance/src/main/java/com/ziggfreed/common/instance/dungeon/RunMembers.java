@@ -1,5 +1,7 @@
 package com.ziggfreed.common.instance.dungeon;
 
+import com.ziggfreed.common.util.Internal;
+
 import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -19,6 +21,7 @@ import javax.annotation.Nonnull;
  *
  * <p>Not thread-safe: the run list that owns the run guards it, under that list's own lock.
  */
+@Internal
 public final class RunMembers {
 
     /** Every player a start named, in the order they were counted: each is named at the end too. */

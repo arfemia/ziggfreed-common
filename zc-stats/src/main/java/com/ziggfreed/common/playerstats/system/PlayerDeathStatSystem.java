@@ -12,6 +12,7 @@ import com.hypixel.hytale.server.core.modules.entity.damage.DeathSystems;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.playerstats.PlayerStats;
 import com.ziggfreed.common.playerstats.ZcStats;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -19,6 +20,7 @@ import com.ziggfreed.common.util.SafeLog;
  * moment the shared producers fire (the kill producer skips a player victim), so the store counts it
  * here, once per death, on the world thread the death lands on.
  */
+@Internal
 public final class PlayerDeathStatSystem extends DeathSystems.OnDeathSystem {
 
     @Nonnull

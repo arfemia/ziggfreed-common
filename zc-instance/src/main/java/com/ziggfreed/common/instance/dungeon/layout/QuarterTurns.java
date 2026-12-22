@@ -1,11 +1,14 @@
 package com.ziggfreed.common.instance.dungeon.layout;
 
+import com.ziggfreed.common.util.Internal;
+
 /**
  * The one rule a layout turns by: a quarter turn about the vertical axis through a room's anchor, the way the
  * engine's prefab paste turns a prefab ({@code PrefabRotation}, whose {@code VALUES[n]} is {@code n} quarter turns:
  * one turn maps {@code (x, z)} to {@code (z, -x)}). A placed room's rotation is the index the painter hands the
  * engine, so a door, a box and a facing turned here land where the pasted blocks do.
  */
+@Internal
 public final class QuarterTurns {
 
     private QuarterTurns() {

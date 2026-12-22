@@ -54,7 +54,7 @@ import com.ziggfreed.common.validation.Finding;
  * and one that writes a whole table inline is steered to a shared table id or to {@code Rolls}
  * ({@link #GRANT_INLINE_TABLE}).
  */
-public final class EncounterValidator {
+final class EncounterValidator {
 
     /** The domain every finding here is stamped with. */
     public static final String DOMAIN = "encounter";

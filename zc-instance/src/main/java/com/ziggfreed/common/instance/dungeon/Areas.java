@@ -90,7 +90,7 @@ import it.unimi.dsi.fastutil.shorts.Short2ObjectMap;
  * <p>Threading: {@link #prepare} and {@link #released} may be called from any thread; every world read and
  * write here runs on the copy's own thread. Nothing here blocks or joins.
  */
-public final class Areas {
+final class Areas {
 
     /** The time one paste may hold the world thread, in milliseconds, before it is to be sliced across ticks. */
     public static final double PASTE_BUDGET_MS = 5.0;

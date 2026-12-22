@@ -2,6 +2,7 @@ package com.ziggfreed.common.objectives.book;
 
 import com.ziggfreed.common.ui.menu.MenuSlot;
 import com.ziggfreed.common.ui.menu.ZigMenu;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -10,6 +11,7 @@ import com.ziggfreed.common.util.SafeLog;
  * marks ({@link ComponentSeenMarks}, kept in the player's progress component) that light a category
  * tile's "new" mark. Registration only ({@code RootRegistrationOnlyTest}).
  */
+@Internal
 public final class ObjectiveBookBootstrap {
 
     private ObjectiveBookBootstrap() {

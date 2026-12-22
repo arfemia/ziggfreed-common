@@ -34,7 +34,7 @@ import com.ziggfreed.common.util.SafeLog;
  * <p><b>Cost.</b> A hit by an attacker whose stat is 0 (every one until something lowers it) pays one stat read and
  * returns.
  */
-public final class DamageDealtSystem extends DamageEventSystem {
+final class DamageDealtSystem extends DamageEventSystem {
 
     @Nonnull
     private final Set<Dependency<EntityStore>> dependencies = Set.of(

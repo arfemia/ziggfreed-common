@@ -41,7 +41,7 @@ import com.ziggfreed.common.util.SafeLog;
  * action list stays on that action until it says otherwise. A beat with nobody to draw for, or no
  * run on the entity, says so in the log and lets the list move on.
  */
-public class ActionZigFeedback extends ActionBase {
+class ActionZigFeedback extends ActionBase {
 
     private final String moment;
     private final boolean toMembers;

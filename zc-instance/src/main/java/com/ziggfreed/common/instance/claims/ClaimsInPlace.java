@@ -10,6 +10,7 @@ import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.ui.kit.ClaimPresses;
 import com.ziggfreed.common.ui.toast.ToastSpec;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The Claims tab's one press, lent to a page that shows a waiting Claim beside what it pays (a track's road), through the
@@ -17,6 +18,7 @@ import com.ziggfreed.common.ui.toast.ToastSpec;
  * deps ({@link ClaimsPageDeps#library()}), so a Claim collected on the road lands exactly as it would on the tab and what
  * a full bag keeps waits there. World thread.
  */
+@Internal
 public final class ClaimsInPlace {
 
     private ClaimsInPlace() {

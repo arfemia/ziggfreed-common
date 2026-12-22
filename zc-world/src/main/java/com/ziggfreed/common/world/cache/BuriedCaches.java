@@ -27,6 +27,7 @@ import com.ziggfreed.common.loot.reward.RewardKinds;
 import com.ziggfreed.common.loot.reward.RewardSpec;
 import com.ziggfreed.common.match.MatchKey;
 import com.ziggfreed.common.subject.Subject;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 import com.ziggfreed.common.world.ChunkSections;
 import com.ziggfreed.common.world.DropAhead;
@@ -54,6 +55,7 @@ import com.ziggfreed.common.world.record.BlockRecordSection;
  * <p>The owner's Ground Guides screen ({@link GuideSettingsAsset}'s {@code Caches}) switches caches off, bounds how far
  * one is buried, and may forget a cache nobody dug up after a while. World thread throughout.
  */
+@Internal
 public final class BuriedCaches {
 
     /** The id the cache component registers under; also its key in a saved chunk. */

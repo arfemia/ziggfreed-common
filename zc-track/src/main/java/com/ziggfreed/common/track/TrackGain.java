@@ -2,6 +2,8 @@ package com.ziggfreed.common.track;
 
 import javax.annotation.Nonnull;
 
+import com.ziggfreed.common.util.Internal;
+
 /**
  * What a gain becomes before it lands on a climb: the one seam in front of {@link TrackService#add}, where the gain
  * pipeline sits ({@code gain.GainPipeline}: the track's named factors run in its order, a world's rule, the boost,
@@ -14,6 +16,7 @@ import javax.annotation.Nonnull;
  * something the record keeps (the rested pool) writes the spent record back through {@link GainCall#record}.
  */
 @FunctionalInterface
+@Internal
 public interface TrackGain {
 
     /** Every gain lands as asked. */

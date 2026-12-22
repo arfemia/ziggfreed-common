@@ -9,6 +9,7 @@ import com.hypixel.hytale.codec.Codec;
 import com.hypixel.hytale.codec.KeyedCodec;
 import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.ziggfreed.common.season.SeasonGate;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The ONE codec leaf a season-bearing store declares: {@code "Season": "<calendar event id>"}.
@@ -30,6 +31,7 @@ import com.ziggfreed.common.season.SeasonGate;
  *         .build();
  * }</pre>
  */
+@Internal
 public final class SeasonLeaf {
 
     /** The authored key. */

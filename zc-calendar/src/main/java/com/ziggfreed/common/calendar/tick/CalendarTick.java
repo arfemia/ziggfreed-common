@@ -6,6 +6,7 @@ import java.util.Set;
 import javax.annotation.Nonnull;
 
 import com.ziggfreed.common.occurrence.Occurrence;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * One look at the calendar: what is running now ({@code live}, event ids) and what began or ended since
@@ -13,6 +14,7 @@ import com.ziggfreed.common.occurrence.Occurrence;
  * Moon or a Live) has no runs, so it is never in {@code live}, {@code started} or {@code ended}: it has its own
  * three, {@code conditions} (live now), {@code rose} (live since the last look) and {@code lapsed} (no longer).
  */
+@Internal
 public record CalendarTick(long nowMs, boolean booting, @Nonnull Set<String> live,
                            @Nonnull List<Started> started, @Nonnull List<Ended> ended,
                            @Nonnull Set<String> conditions, @Nonnull List<String> rose,

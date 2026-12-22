@@ -9,6 +9,7 @@ import javax.annotation.Nullable;
 
 import com.hypixel.hytale.server.core.event.events.player.PlayerDisconnectEvent;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -19,6 +20,7 @@ import com.ziggfreed.common.util.SafeLog;
  * a gather shape's {@code Origin.PlacedWithin} reads. In memory only and per player, the newest {@link #HELD}
  * placements kept, forgotten when the player leaves; thread-safe, the clock passed in.
  */
+@Internal
 public final class RecentPlacements {
 
     /**

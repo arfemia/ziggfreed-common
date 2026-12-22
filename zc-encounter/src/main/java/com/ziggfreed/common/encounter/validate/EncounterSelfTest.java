@@ -6,6 +6,7 @@ import com.hypixel.hytale.server.npc.asset.builder.BuilderInfo;
 import com.ziggfreed.common.encounter.event.Encounters;
 import com.ziggfreed.common.encounter.run.EncounterSpawner;
 import com.ziggfreed.common.encounter.types.EncounterTypes;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -17,6 +18,7 @@ import com.ziggfreed.common.util.SafeLog;
  * world's add, before that world loads a chunk, so an encounter entity arriving in a chunk load
  * finds whether its script puts up a boss bar already cached.
  */
+@Internal
 public final class EncounterSelfTest {
 
     /** The Abstract base every zc encounter script builds on, shipped in this library's own pack. */

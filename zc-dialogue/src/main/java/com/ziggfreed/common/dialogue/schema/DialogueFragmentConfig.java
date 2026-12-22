@@ -4,6 +4,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The server's shared option groups, keyed by name: the lines several conversations repeat, written
@@ -26,6 +27,7 @@ import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
  * {@link AbstractKeyedAssetConfig}; this singleton adds only the group type binding and the two
  * lookups the engine and the content audit need.
  */
+@Internal
 public final class DialogueFragmentConfig extends AbstractKeyedAssetConfig<DialogueFragmentGroup> {
 
     private static final DialogueFragmentConfig INSTANCE = new DialogueFragmentConfig();

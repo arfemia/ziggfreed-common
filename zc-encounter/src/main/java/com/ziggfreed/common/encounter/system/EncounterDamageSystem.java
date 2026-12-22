@@ -25,6 +25,7 @@ import com.ziggfreed.common.encounter.ledger.EncounterFeat;
 import com.ziggfreed.common.encounter.ledger.FeatTally;
 import com.ziggfreed.common.encounter.run.EncounterRuns;
 import com.ziggfreed.common.encounter.run.EncounterSubjects;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -40,6 +41,7 @@ import com.ziggfreed.common.util.SafeLog;
  * <p>The miss path, which is every hit on a server with no fight on, is three looks at three empty
  * maps and allocates nothing; the victim's lineage is read only while some run's lineage is indexed.
  */
+@Internal
 public final class EncounterDamageSystem extends DamageEventSystem {
 
     @Nonnull

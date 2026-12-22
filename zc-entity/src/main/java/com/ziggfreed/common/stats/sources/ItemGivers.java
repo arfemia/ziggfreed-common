@@ -13,12 +13,14 @@ import com.ziggfreed.common.icon.Textures;
 import com.ziggfreed.common.stats.gearset.GearSetEvents;
 import com.ziggfreed.common.stats.gearset.GearSetKeys;
 import com.ziggfreed.common.stats.sources.StatGivers.Ask;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * This module's own givers for {@link StatGivers}: what a player wears and holds, what was added to it, the sets it
  * makes and the effects on them, with what the sheet could name no giver for. (A stat turned into another is named
  * where it is written, {@code condition/ConditionalStats}.)
  */
+@Internal
 public final class ItemGivers {
 
     private ItemGivers() {

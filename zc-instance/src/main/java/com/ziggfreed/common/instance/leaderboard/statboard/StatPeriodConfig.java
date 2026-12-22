@@ -10,6 +10,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import javax.annotation.Nonnull;
 
 import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -17,6 +18,7 @@ import com.ziggfreed.common.util.SafeLog;
  * resolved once per fold into the {@link StatPeriod}s the board runs, tab order first. A file that cannot
  * run is left out and named once in the log, at the fold that brought it.
  */
+@Internal
 public final class StatPeriodConfig extends AbstractKeyedAssetConfig<StatPeriodAsset> {
 
     private static final StatPeriodConfig INSTANCE = new StatPeriodConfig();

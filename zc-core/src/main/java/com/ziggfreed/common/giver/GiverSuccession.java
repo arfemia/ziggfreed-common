@@ -7,6 +7,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.hypixel.hytale.server.core.Message;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -20,6 +21,7 @@ import com.ziggfreed.common.util.SafeLog;
  * giver, as it has always been. The library's trainer bootstrap fills it with the placement store's answer (a trainer
  * placement whose {@code Trainer.Takes} names the giver's character and the subject, while it teaches).
  */
+@Internal
 public final class GiverSuccession {
 
     /** What the library's trainer wiring answers. */

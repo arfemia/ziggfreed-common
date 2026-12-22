@@ -12,6 +12,7 @@ import javax.annotation.Nullable;
 import com.hypixel.hytale.server.core.Message;
 import com.ziggfreed.common.entity.title.ActiveTitles;
 import com.ziggfreed.common.i18n.ContentKeys;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -21,6 +22,7 @@ import com.ziggfreed.common.util.SafeLog;
  * edge to, so it is a seam the wiring root fills at setup ({@link #nameWith}); until then a title reads by its
  * convention key, said once.
  */
+@Internal
 public final class AlmanacTitles {
 
     private static volatile Function<String, Message> names;

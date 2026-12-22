@@ -7,6 +7,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.hypixel.hytale.server.core.Message;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * A page's banner, as {@link BannerPainter} draws it ({@code @ZigBannerPlate}, 1250 x 112): the way back's words (null
@@ -17,6 +18,7 @@ import com.hypixel.hytale.server.core.Message;
  * layers ({@code plate}: a composition read onto the plate, its pictures kept on it; null draws the plain plate). A
  * reader builds it (a track's page from its track); the kit names nothing it shows.
  */
+@Internal
 public record Banner(@Nullable Message back, @Nonnull Picture picture, @Nullable String frame, @Nonnull Message name,
         @Nullable Pill badge, @Nullable Message line, @Nullable Progress progress, @Nonnull List<Stat> figures,
         @Nullable Plate.Layers plate) {

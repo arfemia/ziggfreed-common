@@ -1,5 +1,7 @@
 package com.ziggfreed.common.instance.dungeon.layout;
 
+import com.ziggfreed.common.util.Internal;
+
 import java.util.List;
 
 import javax.annotation.Nonnull;
@@ -14,6 +16,7 @@ import javax.annotation.Nonnull;
  * @param pathLength how many rooms stand on the path, the entry included; they are the first rooms of the list
  * @param rooms      every room, the path's first in path order, then branches, needs and caps
  */
+@Internal
 public record Layout(@Nonnull String planId, long seed, @Nonnull List<String> strata, int pathLength,
                      @Nonnull List<PlacedRoom> rooms) {
 

@@ -23,7 +23,7 @@ import com.ziggfreed.common.track.pick.PickTrainers;
  * {@link GiverSuccession.Reader} (which character gives a quest about a track). A server with no {@code Takes}
  * anywhere answers null to both, as it always did.
  */
-public final class TrainerTakeovers implements PickTrainers.Succession {
+final class TrainerTakeovers implements PickTrainers.Succession {
 
     /** The instance the bootstrap installs. */
     static final TrainerTakeovers INSTANCE = new TrainerTakeovers();

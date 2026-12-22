@@ -10,6 +10,7 @@ import com.ziggfreed.common.currency.CurrencyEngine;
 import com.ziggfreed.common.loot.reward.RewardChip;
 import com.ziggfreed.common.loot.reward.RewardChips;
 import com.ziggfreed.common.loot.reward.RewardSpec;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * How a {@code Currency} reward READS, contributed process-wide so no reward ever has to say it:
@@ -29,6 +30,7 @@ import com.ziggfreed.common.loot.reward.RewardSpec;
  * <p>A wallet no layer defines answers null and the chip stays dropped, because naming a wallet
  * that does not exist on this server is the exact promise the drop rule exists to prevent.
  */
+@Internal
 public final class CurrencyChipReading {
 
     private CurrencyChipReading() {

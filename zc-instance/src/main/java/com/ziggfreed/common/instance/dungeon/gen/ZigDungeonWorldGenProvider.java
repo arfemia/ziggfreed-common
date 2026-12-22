@@ -17,6 +17,7 @@ import com.hypixel.hytale.server.core.universe.world.worldgen.provider.IWorldGen
 import com.ziggfreed.common.instance.dungeon.layout.RoomCatalogue;
 import com.ziggfreed.common.instance.dungeon.layout.asset.DungeonRoomConfig;
 import com.ziggfreed.common.instance.dungeon.layout.asset.PrefabPoolIndex;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The world generator Type {@code ZigDungeon}, registered into the engine's own {@code IWorldGenProvider.CODEC} at
@@ -25,6 +26,7 @@ import com.ziggfreed.common.instance.dungeon.layout.asset.PrefabPoolIndex;
  * its server) and hands its generator ({@link ZigDungeonWorldGen}) every run whose region a chunk falls in. It carries
  * no fields of its own.
  */
+@Internal
 public final class ZigDungeonWorldGenProvider implements IWorldGenProvider {
 
     /** The Type key in {@code IWorldGenProvider.CODEC}. */

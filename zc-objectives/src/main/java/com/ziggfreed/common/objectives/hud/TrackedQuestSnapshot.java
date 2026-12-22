@@ -32,7 +32,7 @@ import com.ziggfreed.common.util.NumberFormatter;
  * rows each. Anything past them is not shown; the engine's own tracked cap is respected first, and
  * a step's later objectives simply wait for the rows they need to free up.
  */
-public record TrackedQuestSnapshot(boolean panelVisible, @Nonnull List<Block> blocks) {
+record TrackedQuestSnapshot(boolean panelVisible, @Nonnull List<Block> blocks) {
 
     /** Quest blocks the tracker document ships ({@code #ZigQuest0..4}). */
     public static final int MAX_QUESTS = 5;

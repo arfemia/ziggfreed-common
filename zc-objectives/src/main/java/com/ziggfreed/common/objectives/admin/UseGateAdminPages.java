@@ -9,6 +9,7 @@ import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 
 import com.ziggfreed.common.inventory.PlayerAccess;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -17,6 +18,7 @@ import com.ziggfreed.common.util.SafeLog;
  * same audience (the library's owner audience until a consumer fills it) and the same theme, so a consumer that
  * wired one admin page has wired both. World thread.
  */
+@Internal
 public final class UseGateAdminPages {
 
     private UseGateAdminPages() {

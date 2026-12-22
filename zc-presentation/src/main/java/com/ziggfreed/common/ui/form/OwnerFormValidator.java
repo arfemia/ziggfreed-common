@@ -12,6 +12,7 @@ import javax.annotation.Nullable;
 
 import com.ziggfreed.common.owner.OwnerFileBinding;
 import com.ziggfreed.common.owner.OwnerLifts;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.validation.Finding;
 import com.ziggfreed.common.validation.TextKeyAudit;
 
@@ -23,6 +24,7 @@ import com.ziggfreed.common.validation.TextKeyAudit;
  * audit or a preview no installed mod registered, and a word no lang file ships. Unknown ids and keys are WARNINGs, a
  * shape that cannot work an ERROR.
  */
+@Internal
 public final class OwnerFormValidator {
 
     /** The label the audit's lines carry. */

@@ -53,6 +53,17 @@ public final class AnchorResolverRegistry {
     public interface AnchorResolver {
         @Nonnull
         List<AnchorPosition> resolve(@Nonnull AnchorRequest request);
+
+        /**
+         * Why a request that resolved to no position is absent from this world ON PURPOSE, for as long as the world
+         * is open, as the end of a log line ("the spot belongs to ..."); null, the default, when it is not. An
+         * explained placement is left out quietly; an unexplained one is retried and then warned of, so answer only
+         * for a spot known to exist elsewhere, never for a name nobody recognises.
+         */
+        @Nullable
+        default String whyAbsent(@Nonnull AnchorRequest request) {
+            return null;
+        }
     }
 
     private static final PlacementRegistryLedger<AnchorResolver> LEDGER = new PlacementRegistryLedger<>();
@@ -123,6 +134,24 @@ public final class AnchorResolverRegistry {
             LEDGER.recordFailure(key, t.getMessage());
             warnOnce(key, "anchor resolver '" + providerId + "' failed: " + t.getMessage());
             return List.of();
+        }
+    }
+
+    /**
+     * Why the provider leaves {@code request} without a position on purpose ({@link AnchorResolver#whyAbsent}); null
+     * when it does not say, is not registered, or threw.
+     */
+    @Nullable
+    public static String whyAbsent(@Nullable String providerId, @Nonnull AnchorRequest request) {
+        AnchorResolver resolver = providerId == null || providerId.isBlank() ? null : LEDGER.get(normalize(providerId));
+        if (resolver == null) {
+            return null;
+        }
+        try {
+            return resolver.whyAbsent(request);
+        } catch (Throwable t) {
+            LEDGER.recordFailure(normalize(providerId), t.getMessage());
+            return null;
         }
     }
 

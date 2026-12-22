@@ -11,6 +11,7 @@ import com.ziggfreed.common.feedback.moment.FeedbackEngine;
 import com.ziggfreed.common.i18n.Msg;
 import com.ziggfreed.common.objectives.title.TitleText;
 import com.ziggfreed.common.subject.Subject;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -22,6 +23,7 @@ import com.ziggfreed.common.util.SafeLog;
  * {@code Text.DisplayName}, else the id spelled out. Its one line is {@code Text.FlavorKey}, else
  * {@code look.<id>.flavor}, else none.
  */
+@Internal
 public final class LookText {
 
     /** The key family the shipped {@code ziggfreedcommon.look.lang} resolves under. */

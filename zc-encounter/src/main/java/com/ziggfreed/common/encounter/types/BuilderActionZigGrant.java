@@ -19,6 +19,7 @@ import com.hypixel.hytale.server.npc.instructions.Action;
 import com.ziggfreed.common.encounter.event.Encounters;
 import com.ziggfreed.common.loot.LootRef;
 import com.ziggfreed.common.npcbuilder.ZigBuilderActionBase;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -33,6 +34,7 @@ import com.ziggfreed.common.util.SafeLog;
  * script exactly as one written in a binding row's {@code Loot} loads with the row. A Loot that
  * cannot be read is warned about once at load, naming the script, and the grant pays nothing.
  */
+@Internal
 public class BuilderActionZigGrant extends ZigBuilderActionBase {
 
     /** The key the loot group sits under. */

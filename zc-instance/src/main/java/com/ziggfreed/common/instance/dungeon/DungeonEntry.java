@@ -30,6 +30,7 @@ import com.ziggfreed.common.instance.world.CopyKey;
 import com.ziggfreed.common.instance.world.InstanceWorlds;
 import com.ziggfreed.common.party.Party;
 import com.ziggfreed.common.party.ZcParty;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -75,6 +76,7 @@ import com.ziggfreed.common.util.SafeLog;
  * router asks through {@link #PROBE}, which also counts a copy this class is still spawning: a party arriving
  * during a copy's first spawn waits on that spawn instead of opening another copy.
  */
+@Internal
 public final class DungeonEntry {
 
     private static final String LOG = "[dungeon] ";

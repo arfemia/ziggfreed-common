@@ -29,6 +29,7 @@ import com.ziggfreed.common.ui.kit.Picture;
 import com.ziggfreed.common.ui.kit.Pill;
 import com.ziggfreed.common.ui.kit.Tick;
 import com.ziggfreed.common.ui.kit.Tone;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The picks waiting, on the Claims tab ({@code LedgerContributions.CLAIMS}): owed picks are never Claims, so this is
@@ -39,6 +40,7 @@ import com.ziggfreed.common.ui.kit.Tone;
  * ready) carries a button opening its tree page (the {@code Track_Tree} destination). Nothing while no track carries
  * a pick.
  */
+@Internal
 public final class PickClaims implements LedgerSource {
 
     /** The one instance the library contributes. */

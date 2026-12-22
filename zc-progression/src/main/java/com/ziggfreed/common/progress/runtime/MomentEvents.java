@@ -15,7 +15,7 @@ import com.ziggfreed.common.event.NativeEventSeam;
  * the bus with no compile-time dependency beyond the event class, and a host running without a bus (a
  * harness, a unit JVM) redirects the family through {@link #publishTo}.
  */
-public final class MomentEvents {
+final class MomentEvents {
 
     private static final NativeEventSeam SEAM = new NativeEventSeam("[progression]");
 

@@ -8,7 +8,7 @@ package com.ziggfreed.common.entity.performer;
  * they are shared and tested rather than re-derived inline. Defaults follow the Hycompanion tuning
  * cited in the performer seam design.
  */
-public final class PerformerWalkMath {
+final class PerformerWalkMath {
 
     /** Distance (blocks) within which a directed walk counts as arrived. */
     public static final double ARRIVE_RADIUS = 1.5;

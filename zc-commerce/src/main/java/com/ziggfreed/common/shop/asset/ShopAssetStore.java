@@ -24,6 +24,7 @@ import com.ziggfreed.common.progress.asset.GeneratorCore;
 import com.ziggfreed.common.progress.asset.RewardEntryAsset;
 import com.ziggfreed.common.progress.gate.GateSpec;
 import com.ziggfreed.common.progress.gate.StoreGates;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 import com.ziggfreed.common.validation.Finding;
 import com.ziggfreed.common.validation.ValidationReport;
@@ -49,6 +50,7 @@ import com.ziggfreed.common.validation.ValidationReport;
  * they go through the identical codec against the identical parent, so nothing about a generated
  * offer is a special case.
  */
+@Internal
 public final class ShopAssetStore {
 
     /** The store's mod-gate label, which its drop lines carry (a contract the season boot pair parses). */

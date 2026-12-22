@@ -19,6 +19,7 @@ import com.ziggfreed.common.track.gain.GainFactors;
 import com.ziggfreed.common.track.gain.GainPlans;
 import com.ziggfreed.common.track.gain.GainScope;
 import com.ziggfreed.common.track.gain.GainStep;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The {@value GainFactors#BOOST} factor, registered over the neutral one at setup ({@link BoostBootstrap}): every
@@ -40,6 +41,7 @@ import com.ziggfreed.common.track.gain.GainStep;
  * shuts out ({@code HighestOnly}) and the ones whose {@code Requires} the player does not meet as not counting (one out
  * of season is not told at all); and what the cap took back.
  */
+@Internal
 public final class BoostFactor implements GainFactor {
 
     public static final BoostFactor INSTANCE = new BoostFactor();

@@ -32,7 +32,7 @@ import com.ziggfreed.common.world.placed.PlacedBlockLedger;
  * ({@link ZigScheduler}) and hops to the world for each read; nothing is kept past a restart, so a block still
  * waiting when the server stops pays nothing.
  */
-public final class SourceStands {
+final class SourceStands {
 
     /** What {@link BlockOps} answers for an empty cell: the engine's own empty key. */
     static final String AIR = "Empty";

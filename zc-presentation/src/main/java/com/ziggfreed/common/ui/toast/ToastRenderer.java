@@ -12,6 +12,7 @@ import com.hypixel.hytale.server.core.ui.ItemGridSlot;
 import com.hypixel.hytale.server.core.ui.Value;
 import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
 import com.ziggfreed.common.ui.UiRetint;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Single source of truth for the {@code #ZigToast} element-id contract over the shared
@@ -44,6 +45,7 @@ import com.ziggfreed.common.ui.UiRetint;
  * Anchor's {@code Left} (a margin in the inner panel's Top stack), so its picture sits under the
  * heading's words.
  */
+@Internal
 public final class ToastRenderer {
 
     /** Body row capacity. MUST match the {@code #ZigToastRow<i>} count in {@code ZigToast.ui}. */

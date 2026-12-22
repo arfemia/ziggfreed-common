@@ -34,7 +34,7 @@ import com.ziggfreed.common.interaction.type.InteractionOutcome;
  * <p>Silent either way. A counter no file names, or a chain no entity owns, resolves Failed. Deciding needs the
  * server's answer, hence {@link WaitForDataFrom#Server}; only the server moves it.
  */
-public final class ZigCounterInteraction extends SimpleInstantInteraction {
+final class ZigCounterInteraction extends SimpleInstantInteraction {
 
     /** The authored {@code "Type"} name. */
     public static final String TYPE_NAME = "ZigCounter";

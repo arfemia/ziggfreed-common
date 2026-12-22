@@ -24,7 +24,7 @@ import com.ziggfreed.common.util.SafeLog;
  * event, which names no block. Only a block whose gathering names a harvest is noted. It only listens: nothing is
  * cancelled or produced here, so no other system on the event is displaced.
  */
-public final class HarvestUseSystem extends EntityEventSystem<EntityStore, UseBlockEvent.Pre> {
+final class HarvestUseSystem extends EntityEventSystem<EntityStore, UseBlockEvent.Pre> {
 
     public HarvestUseSystem() {
         super(UseBlockEvent.Pre.class);

@@ -16,6 +16,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.playerstats.PlayerStats;
 import com.ziggfreed.common.playerstats.PlayerStatsComponent;
 import com.ziggfreed.common.playerstats.ZcStats;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -25,6 +26,7 @@ import com.ziggfreed.common.util.SafeLog;
  * carried when a player leaves are committed by {@link #onPlayerDisconnect}, before the engine takes
  * the player out of the world.
  */
+@Internal
 public final class PlaytimeStatSystem extends EntityTickingSystem<EntityStore> {
 
     /** How many seconds gather before they are committed. */

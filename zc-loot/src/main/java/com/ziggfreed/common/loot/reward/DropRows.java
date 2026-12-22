@@ -4,6 +4,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.ziggfreed.common.loot.LootGrants;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * What one grants group pays inside a native drop list, where a table rolled by a {@code ZigLootable} drop container
@@ -18,6 +19,7 @@ import com.ziggfreed.common.loot.LootGrants;
  * {@code countOf}, {@code tableIdOf}, {@link DroplistRewardKind}'s list and rolls), so a row reads here as it pays
  * everywhere else.
  */
+@Internal
 public final class DropRows {
 
     /** What {@link Sink#unpaid} names for a group's {@code Commands}. */

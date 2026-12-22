@@ -14,7 +14,7 @@ import com.ziggfreed.common.ui.name.PlayerNameplates;
  * while the track settings' {@code Prestige.Nameplate} is on). This runs that writer at every ready and after every
  * prestige. On the player's world thread.
  */
-public final class PrestigeNameplates {
+final class PrestigeNameplates {
 
     private PrestigeNameplates() {
     }

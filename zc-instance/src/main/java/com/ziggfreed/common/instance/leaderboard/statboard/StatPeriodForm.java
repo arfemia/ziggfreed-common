@@ -10,6 +10,7 @@ import javax.annotation.Nonnull;
 import com.ziggfreed.common.owner.OwnerLeafChecks;
 import com.ziggfreed.common.owner.OwnerFileBinding;
 import com.ziggfreed.common.owner.OwnerLifts;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The Record Periods owner form's binding ({@code Server/ZiggfreedCommon/OwnerForms/Record_Periods.json}, an Entries form
@@ -18,6 +19,7 @@ import com.ziggfreed.common.owner.OwnerLifts;
  * way the period itself reads them: a zone id ({@code UTC}, {@code America/New_York}) and a date and time such as
  * {@code 2026-10-12T00:00}. A blank word is a Reset. A change reads back through {@link StatPeriodOwnerLayers#reload}.
  */
+@Internal
 public final class StatPeriodForm {
 
     /** The owner file's id as an owner form names it: its path under {@code mods/}. */

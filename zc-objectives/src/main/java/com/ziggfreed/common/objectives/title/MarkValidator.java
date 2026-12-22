@@ -17,6 +17,7 @@ import com.ziggfreed.common.loot.reward.RewardSpec;
 import com.ziggfreed.common.progress.runtime.ProgressionRuntime;
 import com.ziggfreed.common.quest.Quest;
 import com.ziggfreed.common.text.ContentTextAsset;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 import com.ziggfreed.common.validation.Finding;
 import com.ziggfreed.common.validation.TextKeyAudit;
@@ -38,6 +39,7 @@ import com.ziggfreed.common.validation.TextKeyAudit;
  *   <li>INFO {@link #UNNAMED_MARK} (nothing names it in the picker, so it reads as its id spelled out).</li>
  * </ul>
  */
+@Internal
 public final class MarkValidator {
 
     public static final String DOMAIN = "mark";

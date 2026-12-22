@@ -21,6 +21,7 @@ import com.ziggfreed.common.ui.toast.ToastDelivery;
 import com.ziggfreed.common.ui.toast.ToastKind;
 import com.ziggfreed.common.ui.toast.ToastLine;
 import com.ziggfreed.common.ui.toast.ToastSpec;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -36,6 +37,7 @@ import com.ziggfreed.common.util.SafeLog;
  * player who cannot pay a dungeon's {@code EntryCost} reads which item and how many (the item's own name, the count
  * a number their client writes), then the dungeon's {@code EntryCost.HintKey} line under it when it names one.
  */
+@Internal
 public final class DungeonRefusals {
 
     /** The key family the lines resolve under: the shipped file's name, minus {@code .lang}. */

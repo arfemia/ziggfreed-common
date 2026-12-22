@@ -7,6 +7,7 @@ import com.hypixel.hytale.server.core.plugin.PluginBase;
 import com.ziggfreed.common.owner.OwnerFileBinding;
 import com.ziggfreed.common.owner.OwnerFileBindings;
 import com.ziggfreed.common.progress.gate.ZigGateEpochMovedEvent;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Registers held unlocks' runtime: a player's held recipes, flairs and titles read again at their ready settle and
@@ -14,6 +15,7 @@ import com.ziggfreed.common.progress.gate.ZigGateEpochMovedEvent;
  * {@code held-unlocks.json}. The store and its load are the wiring root's ({@code FrameworkAssetRegistrar}).
  * Registration only.
  */
+@Internal
 public final class HeldUnlockBootstrap {
 
     private HeldUnlockBootstrap() {

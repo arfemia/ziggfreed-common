@@ -11,6 +11,7 @@ import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.ziggfreed.common.asset.EditorSchema;
 import com.ziggfreed.common.loot.LootableAsset;
 import com.ziggfreed.common.loot.diminish.DiminishSpec;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * A boss's Claim, as a native reward the engine's own {@code GrantReward} action pays: a file at
@@ -38,6 +39,7 @@ import com.ziggfreed.common.loot.diminish.DiminishSpec;
  * engine's own {@code RewardAsset}, so a file loads, inherits through {@code Parent} and is checked by a
  * script's {@code GrantReward} exactly as the game's own rewards are.
  */
+@Internal
 public final class ZigClaimReward extends RewardAsset {
 
     /** The {@code Type} a reward file writes to be one of these. */

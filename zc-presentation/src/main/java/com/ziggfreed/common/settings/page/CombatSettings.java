@@ -9,6 +9,7 @@ import javax.annotation.Nullable;
 
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.ziggfreed.common.settings.PlayerSettings;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -17,6 +18,7 @@ import com.ziggfreed.common.util.SafeLog;
  * on, which the crit step's module owns (zc-entity's weak-spot settings, {@code CritText}), so the wiring root hands it
  * over ({@link #installOffered}); unfilled, the row shows, said once.
  */
+@Internal
 public final class CombatSettings {
 
     public static final String ID = "combat";

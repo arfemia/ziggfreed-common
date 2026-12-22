@@ -11,6 +11,7 @@ import com.hypixel.hytale.codec.KeyedCodec;
 import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.hypixel.hytale.codec.schema.config.Schema;
 import com.hypixel.hytale.codec.schema.config.StringSchema;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * How the in-game Asset Editor offers one text value: the editor's own picker over an asset type, or
@@ -35,6 +36,7 @@ import com.hypixel.hytale.codec.schema.config.StringSchema;
  * decodes; a hand-written value the picker never offered still loads, and the content validators stay
  * the check.
  */
+@Internal
 public final class EditorPick {
 
     /** The asset type whose own picker the editor opens, or null. */

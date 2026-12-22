@@ -12,6 +12,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.inventory.PlayerAccess;
 import com.ziggfreed.common.progress.runtime.ProgressionSubjectSource;
 import com.ziggfreed.common.subject.Subject;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Builds the engine {@link Subject} the library's DEFAULT stores speak in: the player's own uuid and
@@ -25,6 +26,7 @@ import com.ziggfreed.common.subject.Subject;
  * <p>Fails soft, deliberately. A player whose uuid cannot be read yet is not an error - it is a
  * "not this pass", and every caller treats a null subject as a reason to do nothing.
  */
+@Internal
 public final class ProgressSubjects implements ProgressionSubjectSource {
 
     /** The one instance, registered at library-default rank. */

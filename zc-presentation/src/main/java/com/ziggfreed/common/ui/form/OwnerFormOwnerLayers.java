@@ -6,6 +6,7 @@ import javax.annotation.Nonnull;
 
 import com.ziggfreed.common.asset.OwnerLayerReader;
 import com.ziggfreed.common.progress.gate.GateSpec;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.OwnerFiles;
 
 /**
@@ -19,6 +20,7 @@ import com.ziggfreed.common.util.OwnerFiles;
  * <p>Read from the store's own load event, after the packs have landed. An entry follows the mod gate as a form file
  * does: one gated on a missing mod, or retuning a form the gate kept out, is dropped.
  */
+@Internal
 public final class OwnerFormOwnerLayers {
 
     /** Where a server owner's files live. */

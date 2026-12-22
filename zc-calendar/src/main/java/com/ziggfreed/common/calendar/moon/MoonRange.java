@@ -1,5 +1,7 @@
 package com.ziggfreed.common.calendar.moon;
 
+import com.ziggfreed.common.util.Internal;
+
 /**
  * The engine's moon window, as a world spawn's {@code MoonPhaseRange} reads it ({@code
  * WorldTimeResource.isMoonPhaseWithinRange}): both phases are in it, and a first phase past its last wraps round
@@ -7,6 +9,7 @@ package com.ziggfreed.common.calendar.moon;
  * phase after it and comes back to 0, changing at the game's midday. Pure: the same answer the engine gives, over
  * the phase and phase count the calendar keeps per world.
  */
+@Internal
 public final class MoonRange {
 
     private MoonRange() {

@@ -6,6 +6,7 @@ import com.hypixel.hytale.server.core.plugin.PluginBase;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.ziggfreed.common.inventory.PlayerAccess;
 import com.ziggfreed.common.proc.ZigAnimalCareEvent;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -21,6 +22,7 @@ import com.ziggfreed.common.util.SafeLog;
  * holder pass, a taming mod's relay), so the moment goes out DEFERRED onto the player's world thread
  * ({@link PlayerMomentDispatch#fireDeferred}).
  */
+@Internal
 public final class ZigAnimalCareProducer {
 
     /** The objective kind this producer feeds. */

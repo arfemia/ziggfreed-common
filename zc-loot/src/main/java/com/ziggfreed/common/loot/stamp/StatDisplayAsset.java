@@ -11,6 +11,7 @@ import com.hypixel.hytale.assetstore.map.JsonAssetWithMap;
 import com.hypixel.hytale.codec.Codec;
 import com.hypixel.hytale.codec.KeyedCodec;
 import com.ziggfreed.common.icon.IconSpec;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * What ONE stat is called on a stamped item, written as a file:
@@ -36,6 +37,7 @@ import com.ziggfreed.common.icon.IconSpec;
  * <p>Being a file is the point: it wins over whatever a mod registered in code, so a server owner or
  * a pack can correct or translate a stat's wording without waiting on the mod that invented it.
  */
+@Internal
 public final class StatDisplayAsset implements JsonAssetWithMap<String, DefaultAssetMap<String, StatDisplayAsset>> {
 
     /** Where these files live, and the id the Asset Editor serves this type's pick list under. */

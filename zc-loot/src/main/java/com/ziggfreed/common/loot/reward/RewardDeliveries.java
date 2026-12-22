@@ -23,7 +23,7 @@ import com.ziggfreed.common.subject.Subject;
  * of its own, and reports what that payout handed over on its receipt. So only the OUTERMOST payout
  * on a thread announces, with the whole receipt, and an item is never announced twice.
  */
-public final class RewardDeliveries {
+final class RewardDeliveries {
 
     private static final NativeEventSeam SEAM = new NativeEventSeam("[grant]");
 

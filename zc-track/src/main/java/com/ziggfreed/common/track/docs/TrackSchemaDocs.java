@@ -37,6 +37,7 @@ import com.ziggfreed.common.track.source.TrackSourceGeneratorAsset;
 import com.ziggfreed.common.track.stance.TrackStanceAsset;
 import com.ziggfreed.common.track.world.TrackRules;
 import com.ziggfreed.common.track.world.TrackWorldRuleAsset;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.world.WorldSelector;
 
 /**
@@ -44,6 +45,7 @@ import com.ziggfreed.common.world.WorldSelector;
  * boost files and settings, the proc files, and the native {@code ZigTrack} and {@code ZigBoost} rewards, rendered from their codecs by zc-progression's {@link SchemaDocWriter}, and
  * regenerated on demand with {@code :zc-track:generateSchemaDocs} through the lane.
  */
+@Internal
 public final class TrackSchemaDocs {
 
     /** The reference, in reading order: the three file types, the native reward, then the shared groups. */

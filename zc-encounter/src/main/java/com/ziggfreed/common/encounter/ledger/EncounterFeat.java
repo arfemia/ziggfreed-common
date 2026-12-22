@@ -1,5 +1,7 @@
 package com.ziggfreed.common.encounter.ledger;
 
+import com.ziggfreed.common.util.Internal;
+
 import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.Locale;
@@ -27,6 +29,7 @@ import javax.annotation.Nullable;
  * @param subjectHitTags the Hit tags a player's hit on the subject must carry one of, folded to lower
  *                       case; empty when the feat sets no condition on those hits
  */
+@Internal
 public record EncounterFeat(@Nonnull String name, @Nonnull Set<String> subjectHitTags) {
 
     public EncounterFeat {

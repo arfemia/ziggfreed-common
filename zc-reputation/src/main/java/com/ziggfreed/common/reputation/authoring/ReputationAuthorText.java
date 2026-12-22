@@ -7,11 +7,13 @@ import javax.annotation.Nonnull;
 import com.hypixel.hytale.server.core.Message;
 import com.ziggfreed.common.i18n.Msg;
 import com.ziggfreed.common.reputation.ReputationText;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The reputation editor's words: {@code ziggfreedcommon.reputation.lang}'s {@code author.*} lines. A field label, a
  * hint or a step name is a full key ({@link #key}), which the wizard frame resolves on the client.
  */
+@Internal
 public final class ReputationAuthorText {
 
     /** Every key the editor speaks, without the file's prefix, for the test that holds the English file to it. */

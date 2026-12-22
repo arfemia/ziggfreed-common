@@ -15,6 +15,7 @@ import com.hypixel.hytale.codec.InheritCodec;
 import com.hypixel.hytale.codec.schema.SchemaContext;
 import com.hypixel.hytale.codec.schema.config.Schema;
 import com.hypixel.hytale.codec.util.RawJsonReader;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * A codec that stands in for one that cannot be referenced yet, resolving to the real codec the
@@ -49,6 +50,7 @@ import com.hypixel.hytale.codec.util.RawJsonReader;
  * asked it - merge when it can, plain decode when it cannot - so a field's inherit behaviour is the
  * delegate's own either way.
  */
+@Internal
 public final class DeferredCodec<T> implements Codec<T>, InheritCodec<T> {
 
     private final Supplier<Codec<T>> supplier;

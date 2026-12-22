@@ -23,6 +23,7 @@ import com.ziggfreed.common.npc.placement.anchor.ZoneAnchorIndex;
 import com.ziggfreed.common.npc.placement.asset.NpcPlacementAsset;
 import com.ziggfreed.common.npc.placement.registry.AnchorResolverRegistry;
 import com.ziggfreed.common.npc.placement.registry.PlacementFactorRegistry;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 import com.ziggfreed.common.util.SplitMix64;
 
@@ -55,6 +56,7 @@ import com.ziggfreed.common.util.SplitMix64;
  * {@code WorldSpawnPoints}, which keeps one query per world on its way across passes and forces a
  * sweep when it lands, so the anchor places even after the reconciler's retry budget is spent.
  */
+@Internal
 public final class PlacementAnchors {
 
     /**
@@ -114,6 +116,26 @@ public final class PlacementAnchors {
 
         List<AnchorPosition> collapsed = collapse(union, once);
         return applyChance(collapsed, worldSeed(world), placementId, chance);
+    }
+
+    /**
+     * Why {@code placement}, whose anchor resolved nothing, is absent from {@code world} on purpose, in its
+     * {@code Custom} provider's own words ({@link AnchorResolverRegistry.AnchorResolver#whyAbsent}); null when nobody
+     * explains it, which is a race to retry or a mistake to warn of. Null too when another anchor group is authored
+     * beside {@code Custom}: that one is still waiting for its own position.
+     */
+    @Nullable
+    static String explainedAbsence(@Nonnull World world, @Nonnull Store<EntityStore> store,
+            @Nonnull NpcPlacementAsset placement) {
+        NpcPlacementAsset.Anchor anchor = placement.getAnchor();
+        if (anchor == null || anchor.getCustom() == null || anchor.getWorldSpawn() != null
+                || anchor.getCoords() != null || anchor.getStructure() != null || anchor.getZone() != null) {
+            return null;
+        }
+        NpcPlacementAsset.Anchor.Custom custom = anchor.getCustom();
+        String placementId = placement.getId() == null ? "" : placement.getId();
+        return AnchorResolverRegistry.whyAbsent(custom.getProvider(),
+                new AnchorResolverRegistry.AnchorRequest(placementId, world, store, custom.getParams()));
     }
 
     /**

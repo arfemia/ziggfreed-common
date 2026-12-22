@@ -26,6 +26,7 @@ import com.hypixel.hytale.server.core.modules.interaction.interaction.config.cli
 import com.hypixel.hytale.server.core.modules.interaction.interaction.operation.Operation;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -56,6 +57,7 @@ import com.ziggfreed.common.util.SafeLog;
  * throw leaves the answer to the engine. Each system is ordered first among its event's listeners, so a
  * refused damage or placement never reaches a later one.
  */
+@Internal
 public final class BlockRuleSystems {
 
     private BlockRuleSystems() {

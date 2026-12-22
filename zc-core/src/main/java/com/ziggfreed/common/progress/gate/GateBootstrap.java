@@ -11,6 +11,7 @@ import com.hypixel.hytale.server.core.event.events.player.AddPlayerToWorldEvent;
 import com.hypixel.hytale.server.core.event.events.player.PlayerDisconnectEvent;
 import com.hypixel.hytale.server.core.event.events.player.PlayerReadyEvent;
 import com.hypixel.hytale.server.core.plugin.PluginBase;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -19,6 +20,7 @@ import com.ziggfreed.common.util.SafeLog;
  * world, so registered globally: both events are keyed by the world's name), and every permission change (each
  * concrete event, since the bus delivers a listener the class it registered for).
  */
+@Internal
 public final class GateBootstrap {
 
     private GateBootstrap() {

@@ -11,6 +11,7 @@ import com.ziggfreed.common.settings.page.SettingsSection;
 import com.ziggfreed.common.settings.page.SettingsText;
 import com.ziggfreed.common.settings.page.SurfaceRows;
 import com.ziggfreed.common.ui.hud.command.HudMessages;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The Settings tab's Quest tracker card: Show, then where it sits among the spots offered to the tracker
@@ -18,6 +19,7 @@ import com.ziggfreed.common.ui.hud.command.HudMessages;
  * tracker off ({@link TrackedQuestHudDeps#isEnabled}), and each lock in the player-settings record hides
  * its own row.
  */
+@Internal
 public final class TrackerSettings {
 
     public static final String ID = "quest_tracker";

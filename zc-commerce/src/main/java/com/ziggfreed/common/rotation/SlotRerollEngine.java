@@ -11,6 +11,7 @@ import javax.annotation.Nonnull;
 
 import com.ziggfreed.common.rotation.WeightedSlotDraw.DrawResult;
 import com.ziggfreed.common.rotation.WeightedSlotDraw.SlotMatcher;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Lays ONE player's re-rolled positions over the shared base draw.
@@ -24,6 +25,7 @@ import com.ziggfreed.common.rotation.WeightedSlotDraw.SlotMatcher;
  * stands - so editing a pool or retiring a candidate can never leave a player looking at something
  * that is not there any more.
  */
+@Internal
 public final class SlotRerollEngine {
 
     private SlotRerollEngine() {

@@ -39,7 +39,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
  * <p><b>World thread only</b> (touches the {@link Store}). Each section is independently guarded so
  * one bad section never aborts the rest. Serialize/persist via {@link InventorySnapshotStore}.
  */
-public final class InventorySnapshot {
+final class InventorySnapshot {
 
     /** The managed sections, captured and stripped in a fixed order. */
     static final int[] SECTION_IDS = InventorySections.ALL;

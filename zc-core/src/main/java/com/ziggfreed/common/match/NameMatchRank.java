@@ -4,6 +4,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.ziggfreed.common.match.NamePattern.Kind;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * How SPECIFICALLY a {@link NamePattern} matched - the number that lets two rules pointing at the
@@ -51,6 +52,7 @@ import com.ziggfreed.common.match.NamePattern.Kind;
  * @param anchorOrdinal the matched {@link Kind}'s ordinal, the anchoring tie-break
  *                      ({@link #PARTIAL_BAND} only, else 0)
  */
+@Internal
 public record NameMatchRank(int band, int coreLength, int anchorOrdinal)
         implements Comparable<NameMatchRank> {
 

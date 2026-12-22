@@ -7,6 +7,7 @@ import javax.annotation.Nullable;
 
 import com.ziggfreed.common.progress.ObjectiveProgressState;
 import com.ziggfreed.common.subject.Subject;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * THE quest-facing surface for a CONVERSATION - the read-only questions a dialogue asks before it
@@ -32,6 +33,7 @@ import com.ziggfreed.common.subject.Subject;
  * typo still hides nothing), while a readiness read fails CLOSED (a positive gate must never open on
  * a typo).
  */
+@Internal
 public interface QuestStateReader {
 
     /**

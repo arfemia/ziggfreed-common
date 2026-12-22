@@ -18,6 +18,7 @@ import com.ziggfreed.common.asset.EditorSchema;
 import com.ziggfreed.common.codec.JsonTreeCodec;
 import com.ziggfreed.common.progress.asset.GeneratorAxisAsset;
 import com.ziggfreed.common.progress.asset.GeneratorSpec;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Writes a FAMILY of titles from one file, at {@code Server/ZiggfreedCommon/TitleGenerators/<Owner>/<Id>.json}: one
@@ -38,6 +39,7 @@ import com.ziggfreed.common.progress.asset.GeneratorSpec;
  * of the same id replaces the generated title, and an owner retunes one in {@code mods/ziggfreedcommon/titles.json}
  * like any other.
  */
+@Internal
 public final class TitleGeneratorAsset
         implements JsonAssetWithMap<String, DefaultAssetMap<String, TitleGeneratorAsset>>, GeneratorSpec {
 

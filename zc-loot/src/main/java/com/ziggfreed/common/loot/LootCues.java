@@ -7,6 +7,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.ziggfreed.common.subject.Subject;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -34,6 +35,7 @@ import com.ziggfreed.common.util.SafeLog;
  * moment for, simply goes unpresented - the grants beside the cue are untouched either way,
  * because presentation must never be the reason a payout did not happen.
  */
+@Internal
 public final class LootCues {
 
     /**

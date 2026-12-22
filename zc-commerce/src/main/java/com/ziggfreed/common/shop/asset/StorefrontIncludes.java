@@ -10,6 +10,8 @@ import java.util.function.Function;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import com.ziggfreed.common.util.Internal;
+
 /**
  * The one walk over storefront {@code Includes}, shared by the page's view and the audit so the two agree
  * on what a storefront lists and on what a loop is.
@@ -20,6 +22,7 @@ import javax.annotation.Nullable;
  * adds nothing. Whether an included storefront is switched on is not asked: a switched-off stall still
  * supplies the storefronts that include it.
  */
+@Internal
 public final class StorefrontIncludes {
 
     private StorefrontIncludes() {

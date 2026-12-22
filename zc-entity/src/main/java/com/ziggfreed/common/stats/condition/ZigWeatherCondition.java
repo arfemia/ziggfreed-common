@@ -30,6 +30,7 @@ import com.hypixel.hytale.server.core.universe.world.chunk.section.EnvironmentSe
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.asset.EditorSchema;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * An entity condition: the weather where the entity stands, or the odds of the weather its world rolls there as the
@@ -58,6 +59,7 @@ import com.ziggfreed.common.asset.EditorSchema;
  * { "Id": "ZigWeather", "Tags": [ "Rain" ], "Forecast": true, "MinutesBeforeTurn": 15 }
  * }</pre>
  */
+@Internal
 public final class ZigWeatherCondition extends Condition {
 
     /** The authored {@code "Id"} name. */

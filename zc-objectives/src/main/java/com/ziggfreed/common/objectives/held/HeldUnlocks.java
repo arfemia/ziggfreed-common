@@ -48,7 +48,7 @@ import com.ziggfreed.common.util.SafeLog;
  * undone, a level, a quest: {@link #onGateEpochMoved}, the server epoch reaching everyone) and for everyone online
  * after a fold ({@link #folded}); each read runs on the player's world thread. Nothing runs while none is loaded.
  */
-public final class HeldUnlocks {
+final class HeldUnlocks {
 
     /** The players with a read already queued, so a burst of moves rides one. */
     private static final Set<UUID> QUEUED = ConcurrentHashMap.newKeySet();

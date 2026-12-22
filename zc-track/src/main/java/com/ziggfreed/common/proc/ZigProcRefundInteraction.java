@@ -31,7 +31,7 @@ import com.ziggfreed.common.interaction.type.InteractionOutcome;
  *
  * <p>Silent. A proc with no wait running, or a chain no entity owns, changes nothing and resolves Failed.
  */
-public final class ZigProcRefundInteraction extends SimpleInstantInteraction {
+final class ZigProcRefundInteraction extends SimpleInstantInteraction {
 
     /** The authored {@code "Type"} name. */
     public static final String TYPE_NAME = "ZigProcRefund";

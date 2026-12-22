@@ -15,12 +15,14 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.ui.menu.MenuText;
 import com.ziggfreed.common.ui.menu.ZigMenu;
 import com.ziggfreed.common.ui.route.DestinationContext;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * {@code /ziggui} - open the shared menu: a consumer's landing, else the first tab that shows, else one
  * line saying nothing is available. Every player holds it (the engine's adventurer group), like the
  * library's other screen-opening verbs; from the console it says only a player can open it.
  */
+@Internal
 public final class ZigMenuCommand extends AbstractAsyncCommand {
 
     public static final String NAME = "ziggui";

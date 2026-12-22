@@ -15,6 +15,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.google.gson.JsonObject;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.RecordFile;
 
 /**
@@ -28,6 +29,7 @@ import com.ziggfreed.common.util.RecordFile;
  * Single-process: a fleet sharing one database pays a change only on the server that queued it.
  * Lock-free reads from any thread.
  */
+@Internal
 public final class PendingTitles {
 
     /** The queue's file, beside the record of shown titles. */

@@ -4,6 +4,7 @@ import javax.annotation.Nonnull;
 
 import com.hypixel.hytale.server.core.plugin.PluginBase;
 import com.ziggfreed.common.stats.StatHolds;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Registers the on-hit steps at plugin {@code setup()}: the crit step ({@link CritSystem}, after the weak-spot step),
@@ -15,6 +16,7 @@ import com.ziggfreed.common.stats.StatHolds;
  * or installs its one rule ({@link Crits#installHitRule}, {@link Lifesteal#installHitRule}). A failed registration
  * rethrows (R700): crits and lifesteal would be gone.
  */
+@Internal
 public final class OnHitBootstrap {
 
     private OnHitBootstrap() {

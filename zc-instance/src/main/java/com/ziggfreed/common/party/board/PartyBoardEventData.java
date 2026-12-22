@@ -9,7 +9,7 @@ import com.hypixel.hytale.codec.builder.BuilderCodec;
  * a note's id), the notice a button is on ({@code Notice}, its poster's uuid), and the announce box's live state, which
  * every binding on the post form carries ({@code @Announce}, read client-side from the box), so a repaint keeps it.
  */
-public class PartyBoardEventData {
+class PartyBoardEventData {
 
     public String action;
     public String value;

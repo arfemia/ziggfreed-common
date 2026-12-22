@@ -12,7 +12,7 @@ import com.ziggfreed.common.i18n.Msg;
  * resolved on the reader's own client; an id, a year or a day is a raw argument. The description strings a
  * command and its arguments are built with are keys too: the engine resolves them itself.
  */
-public final class CalendarAdminMessages {
+final class CalendarAdminMessages {
 
     /** The key family every line resolves under (the shipped file name, minus {@code .lang}). */
     public static final String PREFIX = "ziggfreedcommon.calendar.admin.";

@@ -11,6 +11,7 @@ import com.hypixel.hytale.assetstore.map.DefaultAssetMap;
 import com.hypixel.hytale.assetstore.map.JsonAssetWithMap;
 import com.hypixel.hytale.codec.Codec;
 import com.hypixel.hytale.codec.KeyedCodec;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * "NPCs of this role, or of this group, are this character" - one identity overlay, authored at
@@ -46,6 +47,7 @@ import com.hypixel.hytale.codec.KeyedCodec;
  * naming roles that differ only in capitalisation are the same collision, because the engine matches a
  * role name without regard to case.
  */
+@Internal
 public final class NpcIdentityAsset
         implements JsonAssetWithMap<String, DefaultAssetMap<String, NpcIdentityAsset>> {
 

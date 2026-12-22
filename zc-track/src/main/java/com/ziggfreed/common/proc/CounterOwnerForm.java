@@ -32,7 +32,7 @@ import com.ziggfreed.common.util.JsonOverrideWriter;
  * <p>A Reset can leave an empty group in the owner's entry ({@code Decay: {}}); {@link #EMPTY_GROUPS} are taken out
  * after each write, so none of them stands over the pack's group.
  */
-public final class CounterOwnerForm {
+final class CounterOwnerForm {
 
     /** The form's path for the stack rows' amounts. */
     public static final String STACK_AMOUNTS = "StackAmounts";

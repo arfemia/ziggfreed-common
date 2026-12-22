@@ -18,6 +18,7 @@ import com.ziggfreed.common.playerdata.PlayerRecords;
 import com.ziggfreed.common.track.boost.HeldBoosts;
 import com.ziggfreed.common.track.fusion.HeldFusions;
 import com.ziggfreed.common.track.stance.HeldStances;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -27,6 +28,7 @@ import com.ziggfreed.common.util.SafeLog;
  * its player is here. A player's own boosts ride the same record ({@link #boosts}), read and written live only.
  * Every write that lands says so ({@code PlayerRecords.changed}), so a consumer keeping the record elsewhere saves it.
  */
+@Internal
 public final class PlayerTrackStore implements TrackStore {
 
     /** The one instance the library registers for {@code "player"}. */

@@ -6,6 +6,7 @@ import javax.annotation.Nullable;
 import com.hypixel.hytale.codec.Codec;
 import com.hypixel.hytale.codec.KeyedCodec;
 import com.hypixel.hytale.codec.builder.BuilderCodec;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The cells a spot leaves EMPTY at the pinned end of ONE column, as a FILE states it: which column,
@@ -33,6 +34,7 @@ import com.hypixel.hytale.codec.builder.BuilderCodec;
  * file switching the cut off with {@code "Rows": 0} still folds leaf by leaf; a {@code Column} no
  * in-use column reaches simply cuts nothing.
  */
+@Internal
 public final class HudSpotCutout {
 
     @Nullable protected Integer column;

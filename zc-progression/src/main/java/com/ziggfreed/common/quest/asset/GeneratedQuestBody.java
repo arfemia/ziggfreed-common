@@ -3,6 +3,7 @@ package com.ziggfreed.common.quest.asset;
 import javax.annotation.Nonnull;
 
 import com.google.gson.JsonObject;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * One quest a generator wrote: an id and a body that is ordinary quest JSON, {@code Parent} and
@@ -14,6 +15,7 @@ import com.google.gson.JsonObject;
  * @param baseId      the quest id the body inherits from, lower-cased
  * @param generatorId which generator wrote it
  */
+@Internal
 public record GeneratedQuestBody(@Nonnull String id, @Nonnull JsonObject body, @Nonnull String baseId,
                                  @Nonnull String generatorId) {
 }

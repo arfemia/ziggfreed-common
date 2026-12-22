@@ -3,6 +3,7 @@ package com.ziggfreed.common.world;
 import javax.annotation.Nonnull;
 
 import com.hypixel.hytale.math.vector.Rotation3f;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The one conversion from an authored facing to the engine's. Every authored facing in the library is a yaw in
@@ -12,6 +13,7 @@ import com.hypixel.hytale.math.vector.Rotation3f;
  * <p>Yaw 0 faces north, toward negative Z (the engine's look direction is {@code (-sin yaw, 0, -cos yaw)});
  * 180 faces south, toward positive Z.
  */
+@Internal
 public final class Facing {
 
     private Facing() {

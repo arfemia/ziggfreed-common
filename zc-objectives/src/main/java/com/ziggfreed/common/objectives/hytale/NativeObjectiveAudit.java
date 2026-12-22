@@ -41,7 +41,7 @@ import com.ziggfreed.common.validation.Finding;
  * in a task's or a location marker's conditions. The boot pass also hands {@link OffStreamMoments} the kinds the
  * loaded tasks name, so a kind a mod counts straight into the engines is named the first time it fires.
  */
-public final class NativeObjectiveAudit {
+final class NativeObjectiveAudit {
 
     /** The engine's Objectives plugin, as a manifest names it. */
     static final String OBJECTIVES_PLUGIN = "Hytale:Objectives";

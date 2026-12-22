@@ -31,6 +31,7 @@ import com.hypixel.hytale.codec.ExtraInfo;
 import com.ziggfreed.common.asset.OwnerLayerReader;
 import com.ziggfreed.common.owner.OwnerFileBinding;
 import com.ziggfreed.common.owner.OwnerLift;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.JsonOverrideWriter;
 import com.ziggfreed.common.util.OwnerFiles;
 
@@ -63,6 +64,7 @@ import com.ziggfreed.common.util.OwnerFiles;
  * a change to its rows reaches every track under it at once (the parent refold, {@link TrackConfig#refoldBelowOwner}),
  * while a row a track under it writes for itself still wins there.
  */
+@Internal
 public final class TrackUnlockForm {
 
     /** A track's unlock rows as one list of words, as the form names them. */

@@ -14,6 +14,7 @@ import com.hypixel.hytale.codec.Codec;
 import com.hypixel.hytale.codec.KeyedCodec;
 import com.ziggfreed.common.asset.EditorSchema;
 import com.ziggfreed.common.codec.JsonTreeCodec;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * A native world-spawn rule a calendar event writes while it runs, at
@@ -38,6 +39,7 @@ import com.ziggfreed.common.codec.JsonTreeCodec;
  * <p>The engine lets ONE rule hold a role in an environment and refuses a second with a SEVERE line, so
  * give every rule its own roles or environments, and a Rule id no other file uses.
  */
+@Internal
 public final class CalendarSpawnAsset implements JsonAssetWithMap<String, DefaultAssetMap<String, CalendarSpawnAsset>> {
 
     /** The store's content path; the folders below it are the author's own grouping. */

@@ -18,6 +18,7 @@ import com.ziggfreed.common.loot.LootableAsset;
 import com.ziggfreed.common.loot.LootableConfig;
 import com.ziggfreed.common.loot.LootableValidator;
 import com.ziggfreed.common.loot.reward.DropRows;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 import com.ziggfreed.common.validation.BootAudit;
 import com.ziggfreed.common.validation.Finding;
@@ -35,6 +36,7 @@ import com.ziggfreed.common.validation.Finding;
  * {@link #logAtBoot} warns once at boot, standing down where zc-core's boot audit runs, since that pass prints these
  * findings through {@code LootAudit}; {@code /zigloot validate} reads them on demand the same way.
  */
+@Internal
 public final class DropAudit {
 
     /** The domain every finding here carries. */

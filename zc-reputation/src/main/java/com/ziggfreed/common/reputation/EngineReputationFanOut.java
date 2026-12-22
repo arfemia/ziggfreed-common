@@ -40,7 +40,7 @@ import com.ziggfreed.common.util.SafeLog;
  * {@link ReputationRewardKind#chipFor} ("+250 Town Guard"), and a row held for the page's close would play it
  * a second time, long after, in the middle of the screen (R290).
  */
-public final class EngineReputationFanOut implements ReputationFanOut {
+final class EngineReputationFanOut implements ReputationFanOut {
 
     /** The moment a rise is authored under, and the shipped default file's name. */
     public static final String RANK_MOMENT = "Reputation_Rank";

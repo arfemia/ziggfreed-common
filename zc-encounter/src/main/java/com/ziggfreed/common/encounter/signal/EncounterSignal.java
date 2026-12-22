@@ -1,5 +1,7 @@
 package com.ziggfreed.common.encounter.signal;
 
+import com.ziggfreed.common.util.Internal;
+
 import java.util.Locale;
 
 import javax.annotation.Nonnull;
@@ -33,6 +35,7 @@ import javax.annotation.Nullable;
  * @param detail what followed the moment word (a state name, a wave label, a custom beat), or null
  * @param raw    the id exactly as authored
  */
+@Internal
 public record EncounterSignal(@Nonnull Moment moment, @Nullable String detail, @Nonnull String raw) {
 
     /** The prefix every framework signal carries. */

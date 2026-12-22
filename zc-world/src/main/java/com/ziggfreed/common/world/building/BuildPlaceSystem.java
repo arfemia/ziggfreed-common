@@ -53,7 +53,7 @@ import com.ziggfreed.common.world.temp.TempBlocks;
  * {@link BagPlacements#current()} tells apart) lays its shape ({@code Shape}) and its mirrored copies ({@code Mirror})
  * from the bag, a walk stopping at its first refused cell so a claim mod speaks once.
  */
-public final class BuildPlaceSystem extends EntityEventSystem<EntityStore, PlaceBlockEvent> {
+final class BuildPlaceSystem extends EntityEventSystem<EntityStore, PlaceBlockEvent> {
 
     private static final Set<Dependency<EntityStore>> DEPENDENCIES =
             Set.of(new SystemDependency<>(Order.AFTER, ThriftSystem.class));

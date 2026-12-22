@@ -1,6 +1,7 @@
 package com.ziggfreed.common.track.command;
 
 import com.hypixel.hytale.server.core.command.system.basecommands.AbstractCommandCollection;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * {@code /zigboost} - the admin surface for boosts.
@@ -19,6 +20,7 @@ import com.hypixel.hytale.server.core.command.system.basecommands.AbstractComman
  * it, and the console holds everything; {@code own} sits in the adventurer group, so every player may use it for
  * themselves. {@code start} is also the line a Boost reward's Claim replays where the reward kind itself cannot pay.
  */
+@Internal
 public final class ZigBoostCommand extends AbstractCommandCollection {
 
     /** The family's name. */

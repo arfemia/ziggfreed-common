@@ -44,7 +44,7 @@ import com.ziggfreed.common.ui.page.PartCanvas;
  * in the row ({@code Link}), answered from the plan the last build painted. {@link AlmanacParts#ALL} registers them
  * after the season's six.
  */
-public final class AlmanacRecordParts {
+final class AlmanacRecordParts {
 
     /** A roll: its header and count, its line, the kit's list of names (a section per title), its empty state. */
     static final String ROLL_TEMPLATE = "Pages/ZigAlmanacRoll.ui";

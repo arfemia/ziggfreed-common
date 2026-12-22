@@ -1,5 +1,7 @@
 package com.ziggfreed.common.instance.dungeon.layout;
 
+import com.ziggfreed.common.util.Internal;
+
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
@@ -13,6 +15,7 @@ import javax.annotation.Nullable;
  * @param exitOnly whether the room may only be left by this door: the generator never enters the room through it
  *                 (a puzzle's sealed way on), though the next room, a branch or a cap may join it
  */
+@Internal
 public record DoorSpec(@Nonnull Cell at, @Nullable Facing facing, @Nonnull String kind, boolean exitOnly) {
 
     /** The kind of a door whose file names none. */

@@ -49,7 +49,7 @@ import com.ziggfreed.common.util.ZigScheduler;
  * <p>Each wearer's next shout is kept by its UUID, and each world's cries in force by place, both forgotten soon after
  * they stop mattering, so nothing is saved with a creature.
  */
-public final class WarCrySystem extends EntityTickingSystem<EntityStore> {
+final class WarCrySystem extends EntityTickingSystem<EntityStore> {
 
     /** How close a player must stand for a wearer to count as in a fight, in blocks. */
     static final double FIGHT_RANGE = 16.0;

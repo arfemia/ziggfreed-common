@@ -1,5 +1,7 @@
 package com.ziggfreed.common.instance.dungeon.layout;
 
+import com.ziggfreed.common.util.Internal;
+
 import javax.annotation.Nonnull;
 
 /**
@@ -8,6 +10,7 @@ import javax.annotation.Nonnull;
  * a stream number is independent of every other, which is how each beat keeps its own: a branch drawing numbers
  * never shifts the path's.
  */
+@Internal
 public final class SplitMix64 {
 
     private static final long GOLDEN_GAMMA = 0x9E3779B97F4A7C15L;

@@ -18,6 +18,7 @@ import com.ziggfreed.common.encounter.event.Encounters;
 import com.ziggfreed.common.encounter.run.EncounterLifecycle;
 import com.ziggfreed.common.encounter.run.EncounterRuns;
 import com.ziggfreed.common.encounter.seam.EncounterSeams;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -27,6 +28,7 @@ import com.ziggfreed.common.util.SafeLog;
  *
  * <p>Both reads are one lookup on an index that is empty whenever no fight is on.
  */
+@Internal
 public final class EncounterDeathSystem extends DeathSystems.OnDeathSystem {
 
     @Nonnull

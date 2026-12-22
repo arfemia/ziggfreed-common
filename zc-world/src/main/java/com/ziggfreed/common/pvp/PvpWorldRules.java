@@ -26,7 +26,7 @@ import com.ziggfreed.common.world.MatchRank;
  * that is the file a server owner tunes. A file's {@code Where} may filter on the world's PvP switch, which the engine
  * changes without a word, so a world that resolved under such a file is read again whenever its switch moves.
  */
-public final class PvpWorldRules {
+final class PvpWorldRules {
 
     private static final AtomicLong GENERATION = new AtomicLong();
 

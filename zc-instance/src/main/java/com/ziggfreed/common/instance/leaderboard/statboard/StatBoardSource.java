@@ -9,6 +9,7 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.instance.leaderboard.StatColumnDef;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * What the stat board asks of the store that keeps the stats it ranks: whether it is on, what each
@@ -20,6 +21,7 @@ import com.ziggfreed.common.instance.leaderboard.StatColumnDef;
  * shows no tab and Records shows none. That is the right answer on a server where nothing counts stats,
  * and it never shows a column nobody counts.
  */
+@Internal
 public interface StatBoardSource {
 
     /** Nothing counts stats here: the board is off and knows no column. */

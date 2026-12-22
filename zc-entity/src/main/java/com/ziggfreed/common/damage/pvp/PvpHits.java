@@ -17,6 +17,7 @@ import com.ziggfreed.common.stats.CeilingTags;
 import com.ziggfreed.common.stats.StatHolds;
 import com.ziggfreed.common.stats.StatIndexCache;
 import com.ziggfreed.common.stats.condition.Nearby;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The PvP stats and the reads the PvP hit step ({@link PvpHitSystem}) makes of them. Each stat is an ordinary native
@@ -26,6 +27,7 @@ import com.ziggfreed.common.stats.condition.Nearby;
  * (whole percent more on a bounty its carrier ends, read by zc-world's PvP ledger). None of them is read on a hit from a
  * creature, a fall or anything that is no player, so a PvP perk never touches the rest of the game.
  */
+@Internal
 public final class PvpHits {
 
     /** Whole percent less damage from other players. */

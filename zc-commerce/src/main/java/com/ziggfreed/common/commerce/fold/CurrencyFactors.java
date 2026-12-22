@@ -28,7 +28,7 @@ import com.ziggfreed.common.subject.Subject;
  * name ({@link CurrencyText#nameOf}) through a {@link FactorNames.ParamNamer}. A price stays a {@code Cost},
  * charged with its own probe; this reading is for a gate that asks "has this much", never for the charge.
  */
-public final class CurrencyFactors {
+final class CurrencyFactors {
 
     /** The owner the readings are contributed under. */
     public static final String OWNER = "ziggfreedcommon";

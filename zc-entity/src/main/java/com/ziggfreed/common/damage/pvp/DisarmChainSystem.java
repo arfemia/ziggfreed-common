@@ -21,7 +21,7 @@ import com.ziggfreed.common.util.SafeLog;
  * effect they wear names is refused as it starts, before its first tick, so the swing never happens and nothing it
  * would put on lands. First among the event's listeners, so no later one sees a chain that never ran.
  */
-public final class DisarmChainSystem extends EntityEventSystem<EntityStore, InteractionChainStartEvent> {
+final class DisarmChainSystem extends EntityEventSystem<EntityStore, InteractionChainStartEvent> {
 
     public DisarmChainSystem() {
         super(InteractionChainStartEvent.class);

@@ -11,6 +11,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.hypixel.hytale.codec.Codec;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -23,6 +24,7 @@ import com.ziggfreed.common.util.SafeLog;
  * <p>Registering a part again under a name already taken replaces it in place (its place in the order kept);
  * the same part again changes nothing, so a test may register a page's parts as often as it likes.
  */
+@Internal
 public final class PageParts {
 
     private static final Map<String, PageParts> PAGES = new ConcurrentHashMap<>();

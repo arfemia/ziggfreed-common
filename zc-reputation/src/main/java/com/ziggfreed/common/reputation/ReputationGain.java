@@ -9,6 +9,7 @@ import javax.annotation.Nonnull;
 import com.ziggfreed.common.stats.StatAliases;
 import com.ziggfreed.common.stats.StatHolds;
 import com.ziggfreed.common.track.gain.TrackGainStats;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * How much more standing a player gains from what they wear: a percent bonus read off two stats any item's
@@ -33,6 +34,7 @@ import com.ziggfreed.common.track.gain.TrackGainStats;
  * <p>{@link #held} and {@link #scale} are the one arithmetic, pure so a test reaches them without the engine:
  * the writer scales by the held total and the Reputation page shows it, so both read one rule.
  */
+@Internal
 public final class ReputationGain {
 
     /** The stat every reputation's gain reads, the Reputation category's track gain stat: whole percent points. */

@@ -27,6 +27,7 @@ import com.ziggfreed.common.loot.reward.RewardParams;
 import com.ziggfreed.common.loot.reward.RewardSpec;
 import com.ziggfreed.common.match.MatchKey;
 import com.ziggfreed.common.subject.Subject;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The {@code Buried_Cache} reward kind: buries a cache for the player within {@code Radius} blocks of where they stand,
@@ -43,6 +44,7 @@ import com.ziggfreed.common.subject.Subject;
  * Where the cache lies is announced as it goes down ({@link ZigCacheBuriedEvent}) and read later through
  * {@link BuriedCaches#near}, so a mark can point to it.
  */
+@Internal
 public final class BuriedCacheRewardKind implements RewardHandler {
 
     /** The kind id content writes. Unprefixed: a framework kind. */

@@ -21,7 +21,7 @@ import com.ziggfreed.common.owner.OwnerLifts;
  * {@code AllOf}) as {@value #PATH}, and a write puts the block back as it reads now with that one {@code Max} changed.
  * A bar whose gate holds no such condition shows no value and refuses a write.
  */
-public final class ShowWhenLift implements OwnerLift {
+final class ShowWhenLift implements OwnerLift {
 
     /** The form path of the percent. */
     public static final String PATH = "ShowWhenPercent";

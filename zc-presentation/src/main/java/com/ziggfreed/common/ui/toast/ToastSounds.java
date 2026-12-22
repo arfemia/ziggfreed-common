@@ -8,6 +8,7 @@ import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 
 import com.ziggfreed.common.sound.Sound3D;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The sounds the library's own payout toasts carry, and the one helper that plays a toast's sound wherever the
@@ -24,6 +25,7 @@ import com.ziggfreed.common.sound.Sound3D;
  * used item's payout), a purchase ({@link #PURCHASE}) and a collect no moment announces ({@link #COLLECT}: a
  * points milestone's).
  */
+@Internal
 public final class ToastSounds {
 
     /**

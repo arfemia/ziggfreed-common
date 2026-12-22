@@ -21,7 +21,7 @@ import com.ziggfreed.common.util.SafeLog;
  * <p>Read live, never cached: the fold-time log runs after every plugin's setup, and the boot audit later
  * still. A vocabulary that cannot be asked answers no, never a throw.
  */
-public final class KnownFactors {
+final class KnownFactors {
 
     private KnownFactors() {
     }

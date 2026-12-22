@@ -57,7 +57,7 @@ import com.ziggfreed.common.util.SafeLog;
  * a gate flipped repaints the page's rows in place from a live read ({@link #repaintInPlace}), so the list keeps its
  * scroll, and a page turn opens the page fresh on the next page. EVERY exit path sends a response or replaces the page.
  */
-public final class UseGateAdminPage extends ToastablePage<UseGateAdminEventData> {
+final class UseGateAdminPage extends ToastablePage<UseGateAdminEventData> {
 
     static final String PAGE_TEMPLATE = "Pages/ZigUseGateAdminPage.ui";
 

@@ -12,6 +12,7 @@ import javax.annotation.Nullable;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.ziggfreed.common.cast.WorldEvictors;
 import com.ziggfreed.common.npc.placement.asset.NpcPlacementAsset;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The live per-world index of worldgen spawn markers a structure anchor resolves against.
@@ -33,6 +34,7 @@ import com.ziggfreed.common.npc.placement.asset.NpcPlacementAsset;
  *
  * <p>Evicted per world through {@link WorldEvictors}.
  */
+@Internal
 public final class StructureAnchorIndex {
 
     /** One sighted marker: its id, the roles it can spawn, its stable instance id, and where it is. */

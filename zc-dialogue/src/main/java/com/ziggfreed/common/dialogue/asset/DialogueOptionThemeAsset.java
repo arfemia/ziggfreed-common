@@ -13,6 +13,7 @@ import com.hypixel.hytale.codec.KeyedCodec;
 import com.ziggfreed.common.dialogue.style.DialogueOptionStyle;
 import com.ziggfreed.common.dialogue.style.DialogueOptionTheme;
 import com.ziggfreed.common.dialogue.style.DialogueOptionThemeConfig;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Pack-authorable, mod-agnostic look of ONE dialogue-option style kind, loaded from
@@ -45,6 +46,7 @@ import com.ziggfreed.common.dialogue.style.DialogueOptionThemeConfig;
  *       destination declared a kind shows that kind instead.</li>
  * </ul>
  */
+@Internal
 public final class DialogueOptionThemeAsset
         implements JsonAssetWithMap<String, DefaultAssetMap<String, DialogueOptionThemeAsset>> {
 

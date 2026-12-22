@@ -27,7 +27,7 @@ import com.ziggfreed.common.interaction.type.InteractionOutcome;
  * <p>Every creature in reach that is not friendly toward the taunter turns hostile toward it, targets it and keeps
  * going after it until the taunt ends. Always resolves Finished.
  */
-public final class ZigTauntInteraction extends SimpleInstantInteraction {
+final class ZigTauntInteraction extends SimpleInstantInteraction {
 
     /** The authored {@code "Type"} name. */
     public static final String TYPE_NAME = "ZigTaunt";

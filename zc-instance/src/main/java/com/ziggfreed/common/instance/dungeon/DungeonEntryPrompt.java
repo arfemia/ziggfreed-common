@@ -32,7 +32,7 @@ import com.ziggfreed.common.util.SafeLog;
  * line on the page, and closing it spends nothing. A screen that showed a key never spends the items: a player who
  * no longer holds the key by the button is refused, naming the key, and asks again for the screen with the items.
  */
-public final class DungeonEntryPrompt {
+final class DungeonEntryPrompt {
 
     /** The game's portal-opening sound, played where the player stood when they confirm. */
     static final String OPEN_SOUND = "SFX_Portal_Neutral_Open";

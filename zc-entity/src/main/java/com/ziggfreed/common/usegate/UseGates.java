@@ -42,7 +42,7 @@ import com.ziggfreed.common.util.SafeLog;
  * ({@link RefusalLines#bestLineOf}). With no gate authored and no item tagged the whole question costs two
  * volatile reads.
  */
-public final class UseGates {
+final class UseGates {
 
     private static final NativeEventSeam EVENTS = new NativeEventSeam("[usegate]");
 

@@ -22,6 +22,7 @@ import com.ziggfreed.common.loot.trigger.BonusRowConfig;
 import com.ziggfreed.common.progress.asset.GeneratedBody;
 import com.ziggfreed.common.progress.asset.GeneratorCore;
 import com.ziggfreed.common.progress.gate.GateSpec;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 import com.ziggfreed.common.validation.Finding;
 import com.ziggfreed.common.validation.ValidationReport;
@@ -39,6 +40,7 @@ import com.ziggfreed.common.validation.ValidationReport;
  * WARNINGs beside the core's own findings. A generated row whose own {@code Requires} names a mod this server lacks is
  * refused like a file. The findings are logged when they change, not at every fold.
  */
+@Internal
 public final class BonusRowGenerators {
 
     /** What one generated row is called in a finding written for the author. */

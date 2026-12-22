@@ -19,6 +19,7 @@ import com.ziggfreed.common.playerstats.StatFormat;
 import com.ziggfreed.common.playerstats.StatKind;
 import com.ziggfreed.common.progress.gate.GateSpec;
 import com.ziggfreed.common.progress.gate.StoreGates;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * One stat the player stat store knows, written as a file:
@@ -47,6 +48,7 @@ import com.ziggfreed.common.progress.gate.StoreGates;
  *   "Breakdown": "Target", "Requires": { "Factors": [ { "Factor": "yourmod:talent", "Param": "trophy_hunter", "Min": 1 } ] } }
  * }</pre>
  */
+@Internal
 public final class StatAsset implements JsonAssetWithMap<String, DefaultAssetMap<String, StatAsset>> {
 
     /** Where these files live. */

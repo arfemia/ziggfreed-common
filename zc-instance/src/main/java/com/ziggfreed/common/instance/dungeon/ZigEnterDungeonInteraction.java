@@ -24,6 +24,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.instance.dungeon.tier.DungeonGate;
 import com.ziggfreed.common.interaction.type.InteractionCtx;
 import com.ziggfreed.common.interaction.type.InteractionOutcome;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -51,6 +52,7 @@ import com.ziggfreed.common.util.SafeLog;
  * <p>The teleport writes components, so the entry gets the chain's command buffer, never the store, which refuses
  * a write while the interaction system runs.
  */
+@Internal
 public final class ZigEnterDungeonInteraction extends SimpleInstantInteraction {
 
     /** The authored {@code "Type"} name. */

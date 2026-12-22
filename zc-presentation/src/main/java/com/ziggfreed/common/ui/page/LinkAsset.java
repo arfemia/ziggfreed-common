@@ -18,6 +18,7 @@ import com.hypixel.hytale.codec.util.RawJsonReader;
 import com.ziggfreed.common.codec.JsonTreeCodec;
 import com.ziggfreed.common.ui.route.Destination;
 import com.ziggfreed.common.ui.route.Destinations;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -33,6 +34,7 @@ import com.ziggfreed.common.util.SafeLog;
  * destination whose {@code Type} nothing registered does NOT fail the read here, as it would anywhere
  * else: the link is left out, the page loads, and the page's own audit reports it.
  */
+@Internal
 public final class LinkAsset {
 
     @Nullable private String textKey;

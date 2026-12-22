@@ -1,5 +1,7 @@
 package com.ziggfreed.common;
 
+import com.ziggfreed.common.util.Internal;
+
 /**
  * The library's own name, as it ATTRIBUTES its registrations in the shared ledgers.
  *
@@ -17,6 +19,7 @@ package com.ziggfreed.common;
  * this constant. The two vocabularies never meet in one table; keep it that way by never passing
  * {@link #NAME} where a registry expects a KEY.
  */
+@Internal
 public final class LibraryOwner {
 
     /** Who the library says it is in every shared ledger's attribution slot. */

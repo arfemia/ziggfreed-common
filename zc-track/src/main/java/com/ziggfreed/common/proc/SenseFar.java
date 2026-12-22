@@ -8,6 +8,7 @@ import com.hypixel.hytale.codec.KeyedCodec;
 import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.hypixel.hytale.codec.codecs.array.ArrayCodec;
 import com.ziggfreed.common.asset.EditorSchema;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * A sense's far-ground group ({@code Show.Far}): blocks of a block family read well past the 32 blocks the plain
@@ -18,6 +19,7 @@ import com.ziggfreed.common.asset.EditorSchema;
  * {@code Compass} on the viewer's compass and map. The worst case a pass costs is {@code Budget} cell reads (never
  * past {@value #BUDGET_CAP}); a section the world has not loaded is skipped a whole row at a time.
  */
+@Internal
 public final class SenseFar {
 
     /** The farthest it reads, in blocks. */

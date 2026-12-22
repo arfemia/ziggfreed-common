@@ -17,6 +17,7 @@ import com.ziggfreed.common.i18n.ContentKeys;
 import com.ziggfreed.common.instance.leaderboard.EncounterBoards;
 import com.ziggfreed.common.instance.leaderboard.EncounterLeaderboardListener;
 import com.ziggfreed.common.instance.leaderboard.LeaderboardSplit;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Records' Bosses tab: the {@value #SECTION} section, split ({@link StatSplit}) into its bosses. Its first choice,
@@ -34,6 +35,7 @@ import com.ziggfreed.common.instance.leaderboard.LeaderboardSplit;
  *
  * <p>Registered at setup ({@link #split}), before anything ranks; with no stat source the section shows no tab.
  */
+@Internal
 public final class StatBoardBossFights {
 
     /** The section the Bosses tab is: its plain stats the totals, its {@code Stat/*} stats one boss's columns. */

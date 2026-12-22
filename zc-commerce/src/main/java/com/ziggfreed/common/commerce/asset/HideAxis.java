@@ -7,6 +7,7 @@ import javax.annotation.Nullable;
 
 import com.ziggfreed.common.progress.gate.FeatureLift;
 import com.ziggfreed.common.progress.gate.GateSpec;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The HIDE axis every commerce type reads off its own {@code Requires} block: whether a storefront,
@@ -27,6 +28,7 @@ import com.ziggfreed.common.progress.gate.GateSpec;
  * look with nothing to rebuild. A feature factor of a namespace nothing has declared is not lifted:
  * it stays in the lock, where fail-closed keeps the content locked rather than hidden.
  */
+@Internal
 public final class HideAxis {
 
     private HideAxis() {

@@ -20,6 +20,7 @@ import com.ziggfreed.common.asset.EditorSchema;
 import com.ziggfreed.common.factor.FactorContext;
 import com.ziggfreed.common.factor.FactorFormula;
 import com.ziggfreed.common.stats.condition.Nearby;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.world.pull.ItemPulls;
 
 /**
@@ -34,6 +35,7 @@ import com.ziggfreed.common.world.pull.ItemPulls;
  *                "Items": [ "Ingredient_*_Essence" ] }
  * }</pre>
  */
+@Internal
 public final class PullItemsStep {
 
     /** How far around its centre a pull reaches unless written, in blocks. */

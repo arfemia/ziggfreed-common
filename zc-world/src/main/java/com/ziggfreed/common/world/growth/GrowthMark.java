@@ -25,7 +25,7 @@ import com.hypixel.hytale.codec.codecs.array.ArrayCodec;
  *       milliseconds), so its regrowth runs sooner for them; forgotten once it is ready again.</li>
  * </ul>
  */
-public final class GrowthMark {
+final class GrowthMark {
 
     @Nullable protected String grownBy;
     @Nullable protected String block;

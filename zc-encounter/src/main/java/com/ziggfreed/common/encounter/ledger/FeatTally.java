@@ -1,5 +1,7 @@
 package com.ziggfreed.common.encounter.ledger;
 
+import com.ziggfreed.common.util.Internal;
+
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -21,6 +23,7 @@ import javax.annotation.Nonnull;
  *
  * <p>Pure: no engine type. Written on the run's own world thread, like the rest of the run.
  */
+@Internal
 public final class FeatTally {
 
     /** What a hit landed on. */

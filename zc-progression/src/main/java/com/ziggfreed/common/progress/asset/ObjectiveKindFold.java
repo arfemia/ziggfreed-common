@@ -13,6 +13,7 @@ import com.ziggfreed.common.factor.MomentParts;
 import com.ziggfreed.common.icon.IconSpec;
 import com.ziggfreed.common.progress.ObjectiveKind;
 import com.ziggfreed.common.progress.ObjectiveKindRegistry;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -35,6 +36,7 @@ import com.ziggfreed.common.util.SafeLog;
  * registered is a new kind and is registered as one, which is how a server adds a step kind its
  * producer already fires.
  */
+@Internal
 public final class ObjectiveKindFold {
 
     /** The owner prefix authored kinds are attributed to in the registry ledger. */

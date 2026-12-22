@@ -10,6 +10,8 @@ import java.util.Map;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import com.ziggfreed.common.util.Internal;
+
 /**
  * The rank ladder as zc reads it: the server's shared native {@code ReputationRank}s sorted by
  * {@code MinValue}, plus, for one reputation, its own tiers above the shared top
@@ -19,6 +21,7 @@ import javax.annotation.Nullable;
  * Below two ranks the ladder is unusable (the engine's own clamp is garbage then) and answers no rank.
  * Pure: the engine snapshot comes in through {@link ReputationNative#ranks()}.
  */
+@Internal
 public final class ReputationLadder {
 
     /** One rank: its id as authored and its half-open span {@code [min, max)}. */

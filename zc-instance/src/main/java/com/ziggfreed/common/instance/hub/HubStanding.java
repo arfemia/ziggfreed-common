@@ -9,6 +9,7 @@ import javax.annotation.Nullable;
 
 import com.ziggfreed.common.factor.FactorContext;
 import com.ziggfreed.common.factor.FactorContributions;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -29,6 +30,7 @@ import com.ziggfreed.common.util.SafeLog;
  * <p>The answer is kept for a second, since a trainer page asks it for every lesson it lists; a change to the
  * district files or the owner's file reaches a standing world's placements at its next sweep.
  */
+@Internal
 public final class HubStanding {
 
     /** Who the factor is attributed to. */

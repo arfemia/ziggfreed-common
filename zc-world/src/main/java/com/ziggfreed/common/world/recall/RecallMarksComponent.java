@@ -27,7 +27,7 @@ import com.ziggfreed.common.util.SafeLog;
  * {@link #register} runs once at the library's setup, before any world loads; {@link #install} attaches one to every
  * player's holder as they connect.
  */
-public final class RecallMarksComponent implements Component<EntityStore> {
+final class RecallMarksComponent implements Component<EntityStore> {
 
     /** The engine registry id; the persisted save key for this component. */
     public static final String REGISTRY_ID = "ZiggfreedCommon:RecallMarks";

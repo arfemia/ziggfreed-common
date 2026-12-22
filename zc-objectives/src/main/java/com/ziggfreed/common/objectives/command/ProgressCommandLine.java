@@ -18,7 +18,7 @@ package com.ziggfreed.common.objectives.command;
  * <p><b>The named-arg form is not a style choice.</b> The engine's parser binds arguments by NAME,
  * so a positional line silently binds nothing.
  */
-public final class ProgressCommandLine {
+final class ProgressCommandLine {
 
     /** The command family every progression admin verb hangs off. */
     public static final String FAMILY = "zigprogress";

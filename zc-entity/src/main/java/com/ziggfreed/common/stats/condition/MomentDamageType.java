@@ -30,7 +30,7 @@ import com.ziggfreed.common.factor.FactorContributions;
  * no gate keeps an earlier kill's answer, and {@code ReadsMoment} {@code Kill}, so a step whose kind has no kill in it
  * is reported at load. Contributed process-wide at setup ({@link #contribute}).
  */
-public final class MomentDamageType {
+final class MomentDamageType {
 
     /** The factor asking the type of the hit that killed the moment's target. */
     public static final String FACTOR = "ziggfreedcommon:moment_damage_type";

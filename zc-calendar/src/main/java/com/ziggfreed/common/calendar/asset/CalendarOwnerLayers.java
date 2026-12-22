@@ -7,6 +7,7 @@ import javax.annotation.Nonnull;
 
 import com.google.gson.JsonObject;
 import com.ziggfreed.common.asset.OwnerLayerReader;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.OwnerFiles;
 
 /**
@@ -22,6 +23,7 @@ import com.ziggfreed.common.util.OwnerFiles;
  * as an event id ({@link OwnerFiles}). A missing, malformed or newer-schema file puts both the switch
  * and the entries back to what the packs say, with one line naming the file.
  */
+@Internal
 public final class CalendarOwnerLayers {
 
     /** Where a server owner's calendar file lives. */

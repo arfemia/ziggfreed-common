@@ -6,6 +6,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.ziggfreed.common.factor.FeatureFlags;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.validation.Finding;
 
 /**
@@ -25,6 +26,7 @@ import com.ziggfreed.common.validation.Finding;
  * <p>A season is a HIDE, never a lock: a store reads it beside {@code Enabled} in its presence check
  * and never in a {@code Requires} block, so content out of season is absent rather than shown locked.
  */
+@Internal
 public final class SeasonGate {
 
     /** The feature namespace the calendar declares its switches in, read as {@code ziggfreedcommon:feature}. */

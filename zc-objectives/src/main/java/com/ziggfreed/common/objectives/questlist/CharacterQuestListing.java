@@ -28,6 +28,7 @@ import com.ziggfreed.common.quest.QuestStatus;
 import com.ziggfreed.common.rotation.PoolSlot;
 import com.ziggfreed.common.rotation.WeightedSlotDraw;
 import com.ziggfreed.common.subject.Subject;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 import com.ziggfreed.common.world.WhereValidator.LoadedWorld;
 
@@ -63,6 +64,7 @@ import com.ziggfreed.common.world.WhereValidator.LoadedWorld;
  * Available when the board's slot-aware accept check passes, Locked when it does not
  * ({@link #acceptCheck}, {@link #gateRefusals}). Once taken, it reads as any carried quest does.
  */
+@Internal
 public final class CharacterQuestListing {
 
     /** One outstanding hand-in, and the id this character answered under when it was found. */

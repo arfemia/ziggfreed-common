@@ -11,6 +11,7 @@ import com.hypixel.hytale.codec.Codec;
 import com.hypixel.hytale.codec.KeyedCodec;
 import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.ziggfreed.common.asset.EditorSchema;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Which parts of a moment something is about: the one it happened to, a killing blow, an item, a block. One group
@@ -30,6 +31,7 @@ import com.ziggfreed.common.asset.EditorSchema;
  * <p>The four are independent, and {@code Kill} never implies {@code Target}: a kind that hands over the slain writes
  * both. An unwritten part is false once nothing beneath it says otherwise ({@link #over}).
  */
+@Internal
 public final class MomentParts {
 
     /** Says nothing about any part. */

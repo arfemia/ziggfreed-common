@@ -20,7 +20,7 @@ import com.ziggfreed.common.util.SafeLog;
  * game's own reputation attitude registers ({@code ReputationAttitudeSystem}): after the blackboard that holds the
  * view is initialised, at {@link AggroAttitudes#PRIORITY}.
  */
-public final class AggroAttitudeSystem extends StoreSystem<EntityStore> {
+final class AggroAttitudeSystem extends StoreSystem<EntityStore> {
 
     private final Set<Dependency<EntityStore>> dependencies =
             Set.of(new SystemDependency<>(Order.AFTER, BlackboardSystems.InitSystem.class));

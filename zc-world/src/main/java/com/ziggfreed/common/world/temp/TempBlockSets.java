@@ -25,6 +25,7 @@ import com.hypixel.hytale.server.core.asset.type.blocktype.config.RotationTuple;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -39,6 +40,7 @@ import com.ziggfreed.common.util.SafeLog;
  * the first time its chunk is read once its time has passed. World-thread only for {@link #stand}; {@link #clear}
  * and {@link #clearAll} defer their removals onto the block's world.
  */
+@Internal
 public final class TempBlockSets {
 
     private static final Map<String, Cell> CELLS = new ConcurrentHashMap<>();

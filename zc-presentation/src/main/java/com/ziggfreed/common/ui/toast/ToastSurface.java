@@ -18,6 +18,6 @@ import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
  * page's {@code sendUpdate} already does.
  */
 @FunctionalInterface
-public interface ToastSurface {
+interface ToastSurface {
     void push(@Nonnull UICommandBuilder cmd);
 }

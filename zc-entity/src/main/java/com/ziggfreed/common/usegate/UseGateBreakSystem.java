@@ -13,6 +13,7 @@ import com.hypixel.hytale.server.core.event.events.ecs.BreakBlockEvent;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.inventory.PlayerAccess;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -21,6 +22,7 @@ import com.ziggfreed.common.util.SafeLog;
  * system (zc-objectives' {@code ZigBlockBreakProducer}): a refused break credits no quest, pays no XP and rolls
  * no bonus drop. The player is told why through {@link UseGates#announce}.
  */
+@Internal
 public final class UseGateBreakSystem extends EntityEventSystem<EntityStore, BreakBlockEvent> {
 
     /** The engine's id for "there is nothing here", which is not a block anybody broke. */

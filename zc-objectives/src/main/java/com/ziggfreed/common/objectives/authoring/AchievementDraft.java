@@ -33,7 +33,7 @@ import com.ziggfreed.common.objectives.title.TitleRewardKind;
  * The one {@code Auto} row it writes is the achievement's title, which lands the moment it is earned; every other
  * {@code Auto} row the file holds is kept as written.
  */
-public final class AchievementDraft {
+final class AchievementDraft {
 
     /** The {@code Meta} leaf listing every criterion key the editor took out of the file. */
     public static final String RETIRED_CRITERIA = "RetiredCriteria";

@@ -21,6 +21,7 @@ import com.google.gson.JsonParser;
 import com.google.gson.JsonPrimitive;
 
 import com.ziggfreed.common.owner.OwnerFileBinding;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.OwnerFiles;
 import com.ziggfreed.common.util.SafeLog;
 
@@ -37,6 +38,7 @@ import com.ziggfreed.common.util.SafeLog;
  * <p>One entry of a form of the Entries shape ({@link #read(OwnerFormAsset, String)}) reads the same way, its
  * settings' write paths inside the entry ({@link #entryId()} names it), for the store's own entry writer.
  */
+@Internal
 public final class OwnerFormPlan {
 
     /** One line of the form, in order: a section's heading, its note, or a setting. */

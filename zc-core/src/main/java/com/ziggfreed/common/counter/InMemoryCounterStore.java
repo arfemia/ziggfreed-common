@@ -19,7 +19,7 @@ import com.ziggfreed.common.subject.Subject;
  * another cannot corrupt each other, and every key rule the bag has (a key matched without regard to
  * case, a zero dropped rather than stored) holds here exactly as it does in a persisted store.
  */
-public final class InMemoryCounterStore implements CounterStore {
+final class InMemoryCounterStore implements CounterStore {
 
     private final Map<UUID, CounterMap> subjects = new ConcurrentHashMap<>();
 

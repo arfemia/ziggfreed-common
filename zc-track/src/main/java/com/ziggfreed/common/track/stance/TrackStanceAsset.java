@@ -26,6 +26,7 @@ import com.ziggfreed.common.text.ContentTextAsset;
 import com.ziggfreed.common.track.TrackKey;
 import com.ziggfreed.common.track.asset.SlotRow;
 import com.ziggfreed.common.track.pick.TrackPickAsset;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * One stance, at {@code Server/ZiggfreedCommon/TrackStances/<Owner>/<Id>.json}: a set of picks a player owns for good
@@ -58,6 +59,7 @@ import com.ziggfreed.common.track.pick.TrackPickAsset;
  *   "Words": "yourmod.stance.page" }
  * }</pre>
  */
+@Internal
 public final class TrackStanceAsset implements JsonAssetWithMap<String, DefaultAssetMap<String, TrackStanceAsset>> {
 
     /** The store's content path; the folders below it are the author's own grouping. */

@@ -21,7 +21,7 @@ import com.ziggfreed.common.reputation.ReputationNative;
  * claim follows whichever the engine meets first. Pure: the engine's answers come in as predicates
  * ({@code NPCPlugin.hasRoleName}, {@link ReputationNative#roleInGroup}, {@link ReputationNative#npcGroupExists}).
  */
-public final class ReputationMembers {
+final class ReputationMembers {
 
     /** Why a role may not join. */
     public enum Kind {

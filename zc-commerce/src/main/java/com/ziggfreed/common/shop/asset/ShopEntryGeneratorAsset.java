@@ -18,6 +18,7 @@ import com.ziggfreed.common.asset.EditorSchema;
 import com.ziggfreed.common.codec.JsonTreeCodec;
 import com.ziggfreed.common.progress.asset.GeneratorAxisAsset;
 import com.ziggfreed.common.progress.asset.GeneratorSpec;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Writes a FAMILY of offers from one file, at
@@ -60,6 +61,7 @@ import com.ziggfreed.common.progress.asset.GeneratorSpec;
  * written once stays right as that list grows. It is the SAME registered vocabulary the quest
  * generators read, registered once by whichever mod owns the list.
  */
+@Internal
 public final class ShopEntryGeneratorAsset
         implements JsonAssetWithMap<String, DefaultAssetMap<String, ShopEntryGeneratorAsset>>, GeneratorSpec {
 

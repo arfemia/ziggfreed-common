@@ -18,7 +18,7 @@ import javax.annotation.Nonnull;
  * <p>A fight with no subject bound has nothing to check, so its beat stays its defeat (the shipped
  * example fight signals one with no boss at all).
  */
-public final class SignalledDefeat {
+final class SignalledDefeat {
 
     /** What this library sees of the bound subject at the beat. */
     public enum SubjectState {

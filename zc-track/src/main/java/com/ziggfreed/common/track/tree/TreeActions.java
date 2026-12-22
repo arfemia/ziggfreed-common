@@ -6,6 +6,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.ziggfreed.common.ui.kit.ActionSlot;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -27,6 +28,7 @@ import com.ziggfreed.common.util.SafeLog;
  * page ({@code stance.StancePage}) does, with {@link TreeEventData} as its event, its host leaving the track page's
  * own steps at their defaults.
  */
+@Internal
 public final class TreeActions {
 
     /** The frame's close button. */

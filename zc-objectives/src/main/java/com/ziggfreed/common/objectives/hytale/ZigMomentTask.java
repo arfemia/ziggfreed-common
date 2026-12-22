@@ -48,7 +48,7 @@ import com.ziggfreed.common.util.SafeLog;
  * taken ({@link QuestEngine#standingValue}), so a player already past the target completes it at once, as the
  * vanilla gather task does with what a player already carries ({@link #seedStanding}).
  */
-public final class ZigMomentTask extends CountObjectiveTask {
+final class ZigMomentTask extends CountObjectiveTask {
 
     @Nonnull
     public static final BuilderCodec<ZigMomentTask> CODEC = BuilderCodec.builder(ZigMomentTask.class,

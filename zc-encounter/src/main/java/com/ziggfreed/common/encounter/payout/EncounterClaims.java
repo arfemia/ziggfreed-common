@@ -41,6 +41,7 @@ import com.ziggfreed.common.loot.pity.PityLedger;
 import com.ziggfreed.common.loot.reward.RewardKinds;
 import com.ziggfreed.common.loot.reward.RewardSpec;
 import com.ziggfreed.common.subject.Subject;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -63,6 +64,7 @@ import com.ziggfreed.common.util.SafeLog;
  * <p>A fight's Claim carries the run's id as its {@link Claim#fight()}, so the chest a won fight leaves where
  * the boss fell can offer each player their own Claims from it; a Claim paid outside any run carries none.
  */
+@Internal
 public final class EncounterClaims {
 
     /** What a fight's Claim source, id and returns key start with. */

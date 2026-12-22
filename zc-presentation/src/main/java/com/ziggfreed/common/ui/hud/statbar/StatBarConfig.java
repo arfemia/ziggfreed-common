@@ -8,6 +8,7 @@ import java.util.Map;
 import javax.annotation.Nonnull;
 
 import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The stat bars in force, folded {@code defaults < pack < owner} by bar id without regard to case: the files under
@@ -15,6 +16,7 @@ import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
  * list every paint reads is built once after a layer moves, dropped from the merge methods themselves so a re-import
  * or an owner reload is read on the next paint.
  */
+@Internal
 public final class StatBarConfig extends AbstractKeyedAssetConfig<StatBarAsset> {
 
     private static final StatBarConfig INSTANCE = new StatBarConfig();

@@ -6,6 +6,7 @@ import javax.annotation.Nonnull;
 
 import com.ziggfreed.common.asset.OwnerLayerReader;
 import com.ziggfreed.common.progress.gate.GateSpec;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.OwnerFiles;
 
 /**
@@ -26,6 +27,7 @@ import com.ziggfreed.common.util.OwnerFiles;
  * restates the ladder. An entry follows the mod gate as a set file does: one gated on a missing mod,
  * or retuning a set the gate kept out, is dropped.
  */
+@Internal
 public final class GearSetOwnerLayers {
 
     /** Where a server owner's file lives. */

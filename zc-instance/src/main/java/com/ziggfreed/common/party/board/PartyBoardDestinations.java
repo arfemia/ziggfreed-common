@@ -11,6 +11,7 @@ import com.ziggfreed.common.ui.route.Destination;
 import com.ziggfreed.common.ui.route.DestinationContext;
 import com.ziggfreed.common.ui.route.DestinationType;
 import com.ziggfreed.common.ui.route.Destinations;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The {@code PartyBoard} destination: {@code "Open": {"Type": "PartyBoard", "Dungeon": "<id>", "Place": "<lang key>"}}
@@ -19,6 +20,7 @@ import com.ziggfreed.common.ui.route.Destinations;
  * that dungeon to post for); with none it shows every notice and offers only "anything". {@code Place} names where the
  * board stands, which an announcement says ("Answer at the Party Board in the Dungeon Hall").
  */
+@Internal
 public final class PartyBoardDestinations {
 
     public static final String OWNER = "ziggfreedcommon";

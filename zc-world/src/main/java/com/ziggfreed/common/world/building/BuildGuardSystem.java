@@ -38,7 +38,7 @@ import com.ziggfreed.common.world.placed.PlacedBlockLedger;
  * {@link BagPlacements} (the world's building rule, a claim mod's refusal and the native event all asked as for any
  * block they lay), and only while they are online in that world and the cell is free again.
  */
-public final class BuildGuardSystem extends EntityEventSystem<EntityStore, BreakBlockEvent> {
+final class BuildGuardSystem extends EntityEventSystem<EntityStore, BreakBlockEvent> {
 
     /** When each player's guard may next put a block back, wall-clock millis. */
     private static final Map<UUID, Long> NEXT = new ConcurrentHashMap<>();

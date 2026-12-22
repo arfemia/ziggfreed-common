@@ -10,6 +10,7 @@ import java.util.function.Function;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -48,6 +49,7 @@ import com.ziggfreed.common.util.SafeLog;
  * {@code that load only without a mod} where a missing mod's says {@code gated on a missing mod}, so a
  * parser of the missing-mod line never counts a stand-in left out on a server that has the mod.
  */
+@Internal
 public final class ModGates {
 
     /**

@@ -22,6 +22,7 @@ import com.ziggfreed.common.calendar.event.CalendarEvents;
 import com.ziggfreed.common.calendar.tick.CalendarTick;
 import com.ziggfreed.common.occurrence.Occurrence;
 import com.ziggfreed.common.playerdata.PlayerRecords;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -34,6 +35,7 @@ import com.ziggfreed.common.util.SafeLog;
  * no runs; entering a world while one is live shows its start banner after the entry's run banners
  * ({@link CalendarConditionHerald#showOnEntry}), on the same hop, so one entry is one queue.
  */
+@Internal
 public final class CalendarAttendance {
 
     private CalendarAttendance() {

@@ -9,6 +9,7 @@ import java.util.Set;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * What an entity has on at one instant, by item id: the held stack, the utility-slot (offhand)
@@ -21,6 +22,7 @@ import javax.annotation.Nullable;
  * of everything on, whichever slot it sits in, for a membership test that ignores authored casing.
  * A pure value: no engine type, so a decision core over it is tested on plain ids.
  */
+@Internal
 public record EquippedSnapshot(@Nullable String heldItemId, @Nullable String offhandItemId,
         @Nonnull List<String> armorItemIds, @Nonnull Set<String> distinctItemIds) {
 

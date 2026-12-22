@@ -57,6 +57,7 @@ import com.ziggfreed.common.progress.gate.GateSpec;
 import com.ziggfreed.common.progress.gate.StoreGates;
 import com.ziggfreed.common.stats.condition.ConditionalStats;
 import com.ziggfreed.common.stats.condition.Nearby;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 import com.ziggfreed.common.world.BlockAsk;
 import com.ziggfreed.common.world.BreakPermission;
@@ -85,6 +86,7 @@ import com.ziggfreed.common.world.placed.PlacedBlockLedger;
  * cell through the engine's own placement as the player, a block from their bag a cell. A shape that took a block
  * spends its {@code Wait} ({@link ShapeWaits}) and fires {@link ZigGatherShapeDoneEvent}. World-thread only.
  */
+@Internal
 public final class GatherShapes {
 
     /** The vocabulary a shape's numbers and gates read first: the engine readings (held tool, stats). */

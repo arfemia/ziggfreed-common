@@ -12,6 +12,7 @@ import javax.annotation.Nullable;
 import com.hypixel.hytale.math.vector.Transform;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.ziggfreed.common.instance.world.CopyKey;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Where each dungeon run respawns its members once they have reached a checkpoint ({@code ZigCheckpoint},
@@ -36,6 +37,7 @@ import com.ziggfreed.common.instance.world.CopyKey;
  * whole, so the run list may clear an override under its leaf lock and the spawn provider may read one from any
  * thread.
  */
+@Internal
 public final class RunCheckpoints {
 
     private static final RunCheckpoints SHARED = new RunCheckpoints();

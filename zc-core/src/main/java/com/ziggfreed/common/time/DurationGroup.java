@@ -6,6 +6,7 @@ import javax.annotation.Nullable;
 import com.hypixel.hytale.codec.Codec;
 import com.hypixel.hytale.codec.KeyedCodec;
 import com.hypixel.hytale.codec.builder.BuilderCodec;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The ONE duration codec leaf: a nested {@code {Weeks, Days, Hours, Minutes, Seconds}} group of
@@ -30,6 +31,7 @@ import com.hypixel.hytale.codec.builder.BuilderCodec;
  * mistake belongs to that site's own validator, because a duration is required in some places and
  * meaningfully absent in others.
  */
+@Internal
 public final class DurationGroup {
 
     /** Milliseconds in one second. */

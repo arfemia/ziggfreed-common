@@ -30,6 +30,7 @@ import com.ziggfreed.common.owner.OwnerFileBinding;
 import com.ziggfreed.common.track.TrackText;
 import com.ziggfreed.common.track.curve.CurveTable;
 import com.ziggfreed.common.track.curve.PaceTable;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.OwnerFiles;
 
 /**
@@ -56,6 +57,7 @@ import com.ziggfreed.common.util.OwnerFiles;
  * ({@link TrackCurveConfig#resolveBelowFile}): a consumer's own word from its older settings, else the packs'. A
  * write keeps the pieces' {@code To} levels as they read now.
  */
+@Internal
 public final class TrackCurveForm {
 
     /** The binding's id: what the form's {@code File} names. */

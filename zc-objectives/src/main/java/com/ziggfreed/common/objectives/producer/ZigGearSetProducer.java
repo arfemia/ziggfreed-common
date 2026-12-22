@@ -9,6 +9,7 @@ import com.hypixel.hytale.server.core.plugin.PluginBase;
 import com.ziggfreed.common.progress.ObjectiveTargetNames;
 import com.ziggfreed.common.stats.gearset.GearSetEvents;
 import com.ziggfreed.common.stats.gearset.ZigGearSetTierChangedEvent;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -25,6 +26,7 @@ import com.ziggfreed.common.util.SafeLog;
  * going off moves nothing, and the engine announces no flip at login or a world change (a hydrate), so
  * only gear the player puts on in play counts.
  */
+@Internal
 public final class ZigGearSetProducer {
 
     /** Fired once per tier that came on. */

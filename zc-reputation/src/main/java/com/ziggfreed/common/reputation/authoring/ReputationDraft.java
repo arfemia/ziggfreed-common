@@ -43,7 +43,7 @@ import com.ziggfreed.common.content.ServerContent;
  * <p><b>Text is keys.</b> Every typed word is saved under {@code reputations.<id>.<field>} ({@code name},
  * {@code description}, {@code earn.<n>}, {@code rank.<RankId>}) and the files name its stored {@code server.} key.
  */
-public final class ReputationDraft {
+final class ReputationDraft {
 
     /** The reputation being changed, by id; blank for a new one. */
     public static final String EDIT = "edit";

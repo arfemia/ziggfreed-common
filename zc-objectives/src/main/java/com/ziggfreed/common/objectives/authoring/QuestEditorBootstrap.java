@@ -1,6 +1,7 @@
 package com.ziggfreed.common.objectives.authoring;
 
 import com.ziggfreed.common.authoring.AuthoringTools;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Wires the quest editor at the library's {@code setup()}: the {@code Quest} wizard and the Quest Tool that opens it
@@ -8,6 +9,7 @@ import com.ziggfreed.common.authoring.AuthoringTools;
  * tool's item is an asset this module ships; the progression admin page and {@code /zigauthor open Quest} open the
  * same wizard. A server running the library alone has all of it.
  */
+@Internal
 public final class QuestEditorBootstrap {
 
     private QuestEditorBootstrap() {

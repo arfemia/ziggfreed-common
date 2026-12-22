@@ -6,6 +6,7 @@ import java.util.List;
 import javax.annotation.Nonnull;
 
 import com.hypixel.hytale.server.core.prefab.selection.buffer.impl.IPrefabBuffer;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * What one world generator hands the painter ({@link PrefabPaint#paint}) for a chunk: the pieces it paints, the seed
@@ -13,6 +14,7 @@ import com.hypixel.hytale.server.core.prefab.selection.buffer.impl.IPrefabBuffer
  * its spawner children load into. A generated dungeon's run is one ({@code DungeonRun}), a hub copy's district plan
  * another. Safe to read from any painter thread.
  */
+@Internal
 public interface PaintJob {
 
     /** The seed every pick of this job is made from. */

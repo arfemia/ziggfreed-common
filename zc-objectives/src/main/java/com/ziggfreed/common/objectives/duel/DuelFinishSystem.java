@@ -25,7 +25,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
  * lands (armour, PvP, a cancel all read), and just before the engine applies it, a hit between the two fighters of
  * one bout that would take the one struck below the kind's {@code Leave} health leaves them at it and ends the bout.
  */
-public final class DuelFinishSystem extends DamageEventSystem {
+final class DuelFinishSystem extends DamageEventSystem {
 
     @Nonnull
     private final Set<Dependency<EntityStore>> dependencies = Set.of(

@@ -16,7 +16,7 @@ import com.ziggfreed.common.factor.FactorContributions;
  * mode, nothing to take, no record) refuses the cast before anything is spent. Unanswerable with no live subject or no
  * {@code Param}. A reading of the moment, so its volatility is the default {@code Moment}.
  */
-public final class PocketFactors {
+final class PocketFactors {
 
     /** The reading's id; {@code Param} is the pocket's id. */
     public static final String OPENS = "ziggfreedcommon:pocket_opens";

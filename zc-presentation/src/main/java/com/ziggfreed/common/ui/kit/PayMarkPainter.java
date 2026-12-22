@@ -14,7 +14,7 @@ import com.ziggfreed.common.ui.UiRetint;
  * under a tint) is tinted lit or unlit by its {@code Background}'s colour leaf, which the template declares. Every part
  * is painted both ways, so a partial update repaints a live mark whole.
  */
-public final class PayMarkPainter {
+final class PayMarkPainter {
 
     /** One mark appended on its own. */
     public static final String TEMPLATE = "Pages/ZigPayMark.ui";

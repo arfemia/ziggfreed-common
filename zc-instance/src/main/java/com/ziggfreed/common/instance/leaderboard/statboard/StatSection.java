@@ -5,6 +5,8 @@ import java.util.List;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import com.ziggfreed.common.util.Internal;
+
 /**
  * One section of the stat board as it is shown: a tab, and the lines its columns rank, in the order its
  * file names them.
@@ -22,6 +24,7 @@ import javax.annotation.Nullable;
  * @param event   the calendar event a generated section belongs to (a season page's), whose title names the tab
  *                when {@code nameKey} is null; null for a section file
  */
+@Internal
 public record StatSection(@Nonnull String id, @Nullable String nameKey, int order, @Nonnull List<String> lines,
                           @Nullable String event) {
 

@@ -8,6 +8,7 @@ import javax.annotation.Nullable;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.ziggfreed.common.asset.OwnerLayerReader;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.OwnerFiles;
 import com.ziggfreed.common.util.SafeLog;
 
@@ -34,6 +35,7 @@ import com.ziggfreed.common.util.SafeLog;
  * store's own load event, since an owner entry has nothing to inherit from until the packs have
  * landed; each switch is then a volatile read.
  */
+@Internal
 public final class TitleOwnerLayers {
 
     /** Where a server owner's files live. */

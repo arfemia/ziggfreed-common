@@ -30,7 +30,7 @@ import com.ziggfreed.common.shop.asset.StorefrontAsset;
  * feature, so a reputation rank still says what it opens while the stall is shut for the year. Registered by
  * {@link CommerceDefaults#install}, so a server running the library alone has it.
  */
-public final class CommerceGatedContent {
+final class CommerceGatedContent {
 
     /** The id this source registers under. */
     public static final String ID = "ziggfreedcommon:commerce";

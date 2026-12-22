@@ -32,7 +32,7 @@ import com.ziggfreed.common.util.SafeLog;
  * action list stays on that action until it says otherwise. An action with nothing to do (no
  * subject bound yet, no run on the entity) says so in the log and lets the list move on.
  */
-public class ActionZigScaleTarget extends ActionBase {
+class ActionZigScaleTarget extends ActionBase {
 
     @Nullable private final String targetSlot;
 

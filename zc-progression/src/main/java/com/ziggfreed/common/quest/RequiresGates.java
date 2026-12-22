@@ -15,6 +15,7 @@ import com.ziggfreed.common.loot.reward.LootRewardKinds;
 import com.ziggfreed.common.progress.gate.GateEvaluator;
 import com.ziggfreed.common.progress.gate.GateSpec;
 import com.ziggfreed.common.subject.Subject;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * ONE gate for BOTH progression engines, reading the authored {@code Requires} block off the runtime
@@ -39,6 +40,7 @@ import com.ziggfreed.common.subject.Subject;
  * read against, its own requirement kinds, who answers a {@code Quests} prerequisite - lives on the
  * {@link GateEvaluator}.
  */
+@Internal
 public final class RequiresGates implements QuestGates, AchievementGates {
 
     /**

@@ -4,6 +4,7 @@ import javax.annotation.Nonnull;
 
 import com.hypixel.hytale.server.core.plugin.PluginBase;
 import com.ziggfreed.common.stats.StatHolds;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Registers the PvP hit step ({@link PvpHitSystem}: a disarmed attacker's hits cancelled, a player's hits on another
@@ -15,6 +16,7 @@ import com.ziggfreed.common.stats.StatHolds;
  * {@code setup()}, after the crit step. Registration only. Nothing to wire for a consumer: a server running the library
  * alone gets both, and content only raises the stats or tags an effect. A failed registration rethrows (R700).
  */
+@Internal
 public final class PvpHitBootstrap {
 
     private PvpHitBootstrap() {

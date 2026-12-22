@@ -23,7 +23,7 @@ import com.ziggfreed.common.world.near.RecentBreaks;
  * that may follow, since a wild plant picked by hand is broken first and then given through the engine's pickup event.
  * Reads only the moment; never refuses one.
  */
-public final class BlockMomentFeed implements MomentListener {
+final class BlockMomentFeed implements MomentListener {
 
     /** The one instance; it holds no state. */
     public static final BlockMomentFeed INSTANCE = new BlockMomentFeed();

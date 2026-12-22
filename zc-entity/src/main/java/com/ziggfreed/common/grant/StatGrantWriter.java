@@ -24,6 +24,7 @@ import com.ziggfreed.common.stats.StatIndexCache;
 import com.ziggfreed.common.stats.StatIndexCache.Landing;
 import com.ziggfreed.common.stats.condition.BoundGrants;
 import com.ziggfreed.common.stats.condition.ConditionalStats;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -38,6 +39,7 @@ import com.ziggfreed.common.util.SafeLog;
  * fold's ({@code ConditionalStats.MODIFIER_PREFIX}), a bound grant's ({@code BoundGrants.MODIFIER_PREFIX}) and a
  * counter's stacks (zc-track's {@code proc/}), all under {@code zigtrack:} for the rollback sweep. World thread.
  */
+@Internal
 public final class StatGrantWriter implements GrantWriter {
 
     public static final StatGrantWriter INSTANCE = new StatGrantWriter();

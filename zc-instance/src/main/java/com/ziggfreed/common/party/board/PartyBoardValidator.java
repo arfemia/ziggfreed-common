@@ -6,6 +6,7 @@ import java.util.List;
 import javax.annotation.Nonnull;
 
 import com.ziggfreed.common.i18n.ContentKeys;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 import com.ziggfreed.common.validation.Finding;
 
@@ -22,6 +23,7 @@ import com.ziggfreed.common.validation.Finding;
  *   <li>{@link #UNKNOWN_NOTE_TEXT}: a note whose {@code TextKey} no shipped lang file holds (it shows the key).</li>
  * </ul>
  */
+@Internal
 public final class PartyBoardValidator {
 
     public static final String DOMAIN = "party_board";

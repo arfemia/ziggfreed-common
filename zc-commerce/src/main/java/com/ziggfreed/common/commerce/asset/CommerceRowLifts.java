@@ -15,6 +15,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.ziggfreed.common.owner.OwnerLift;
 import com.ziggfreed.common.owner.OwnerLifts;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * How an owner form reads and writes the lists of rows commerce content holds, each as one list of words (zc-core's
@@ -32,6 +33,7 @@ import com.ziggfreed.common.owner.OwnerLifts;
  * A write sets the whole list (an owner's list replaces the packs' whole), or takes the owner's list out where the words
  * read as the list under it, so the entry follows the packs again.
  */
+@Internal
 public final class CommerceRowLifts {
 
     private CommerceRowLifts() {

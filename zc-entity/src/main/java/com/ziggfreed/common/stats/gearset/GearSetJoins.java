@@ -31,7 +31,7 @@ import javax.annotation.Nullable;
  * or whose set is a layer itself (itself included), is dropped and named in {@link Folded#dropped()},
  * which the validator reports. A set no layer joins comes back as the same instance, untouched.
  */
-public final class GearSetJoins {
+final class GearSetJoins {
 
     /** Why a layer was dropped. */
     public enum Reason {

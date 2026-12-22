@@ -1,9 +1,12 @@
 package com.ziggfreed.common.instance.dungeon.layout;
 
+import com.ziggfreed.common.util.Internal;
+
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 /** The block cells a room covers, both corners in: {@code min} holds the least of each axis, {@code max} the most. */
+@Internal
 public record Box(@Nonnull Cell min, @Nonnull Cell max) {
 
     public Box {

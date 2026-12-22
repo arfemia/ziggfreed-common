@@ -19,6 +19,7 @@ import com.ziggfreed.common.factor.FactorContributions;
 import com.ziggfreed.common.instance.dungeon.DungeonAsset;
 import com.ziggfreed.common.instance.dungeon.DungeonConfig;
 import com.ziggfreed.common.instance.dungeon.DungeonRuns;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The factor {@value #FACTOR}: the {@code Tier.Rank} of the dungeon run the subject stands in, so one loot table, chance
@@ -31,6 +32,7 @@ import com.ziggfreed.common.instance.dungeon.DungeonRuns;
  * <p>Every vocabulary on the server reads it ({@link FactorContributions}): a boss fight's Claim rolled about its
  * player, a dungeon's clear and a reward chest's {@code Contents} rolled as the player ({@code claims/ClaimRolls}).
  */
+@Internal
 public final class RunTiers {
 
     /** Who the factor is attributed to. */

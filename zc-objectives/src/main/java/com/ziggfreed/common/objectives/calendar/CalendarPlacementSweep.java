@@ -39,7 +39,7 @@ import com.ziggfreed.common.util.SafeLog;
  * that world's own thread, so asking from here is safe, and two asks in one tick fold into one chain
  * plus at most one more pass per world.
  */
-public final class CalendarPlacementSweep {
+final class CalendarPlacementSweep {
 
     /** What a transition asks for, given why: every live world's forced sweep, unless a test swapped it. */
     private static volatile Consumer<String> sweeper = CalendarPlacementSweep::sweepEveryWorld;

@@ -29,7 +29,7 @@ import com.ziggfreed.common.progress.gate.GateSpec;
  * running. As every world event condition, it is two Types under one id: the stage's authored {@link Config},
  * and the live condition it creates.
  */
-public final class ZigRequiresEventCondition implements EventCondition.Ticking {
+final class ZigRequiresEventCondition implements EventCondition.Ticking {
 
     /** The authored {@code "Type"} name, the same word every {@code ZigRequires} uses. */
     public static final String TYPE_NAME = "ZigRequires";

@@ -14,6 +14,7 @@ import com.hypixel.hytale.server.core.inventory.InventoryComponent;
 import com.hypixel.hytale.server.core.inventory.ItemStack;
 import com.hypixel.hytale.server.core.modules.entity.condition.Condition;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * An entity condition about what the entity holds in its off hand: the active slot of its utility section (a player's
@@ -30,6 +31,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
  * { "Id": "ZigOffHand", "Items": [ "ItemTag:Family=Shield" ] }
  * }</pre>
  */
+@Internal
 public final class ZigOffHandCondition extends Condition {
 
     /** The authored {@code "Id"} name. */

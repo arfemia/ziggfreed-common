@@ -37,7 +37,7 @@ import com.ziggfreed.common.util.SafeLog;
  * PvP stat. A disarmed attacker's hit never gets this far: {@link Disarmed} cancels it in the Gather group, before any
  * step rolls a crit or fires a moment for it.
  */
-public final class PvpHitSystem extends DamageEventSystem {
+final class PvpHitSystem extends DamageEventSystem {
 
     @Nonnull
     private final Set<Dependency<EntityStore>> dependencies = Set.of(

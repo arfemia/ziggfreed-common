@@ -55,6 +55,7 @@ import com.hypixel.hytale.server.spawning.spawnmarkers.SpawnMarkerEntity;
 import com.ziggfreed.common.instance.dungeon.layout.Box;
 import com.ziggfreed.common.instance.dungeon.layout.Cell;
 import com.ziggfreed.common.instance.dungeon.layout.DoorSpec;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 import com.ziggfreed.common.world.TickingSections;
 
@@ -90,6 +91,7 @@ import com.ziggfreed.common.world.TickingSections;
  * ground, whose chunks unload once the party has gone), and an entity in a chunk that unloads while the run goes on is
  * gone with it, never placed again in the run, since a copy saves nothing.
  */
+@Internal
 public final class RunLogic {
 
     private static final String LOG = "[dungeon] ";

@@ -25,7 +25,7 @@ import com.ziggfreed.common.validation.Finding;
  * <p>Pure: it walks a prefab's JSON and asks, per block name, whether the type is a spawner. The
  * audit supplies that answer off the loaded block types; a test supplies its own.
  */
-public final class EncounterPrefabAudit {
+final class EncounterPrefabAudit {
 
     static final String BLOCKS = "blocks";
     static final String NAME = "name";

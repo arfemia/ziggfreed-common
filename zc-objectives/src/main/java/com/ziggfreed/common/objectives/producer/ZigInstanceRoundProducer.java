@@ -11,6 +11,7 @@ import com.ziggfreed.common.instance.metadata.InstanceRoundStartedEvent;
 import com.ziggfreed.common.instance.metadata.RoundKeys;
 import com.ziggfreed.common.instance.metadata.RoundMetadata;
 import com.ziggfreed.common.progress.runtime.MomentPayload;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -51,6 +52,7 @@ import com.ziggfreed.common.util.SafeLog;
  * that world is the thread already running (the normal case, since a round fires on the instance
  * world its players are standing in), else with a hop onto it.
  */
+@Internal
 public final class ZigInstanceRoundProducer {
 
     /** Fired once per WINNER, and only when the round was won. */

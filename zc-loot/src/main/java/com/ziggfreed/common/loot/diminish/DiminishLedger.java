@@ -15,6 +15,7 @@ import javax.annotation.Nullable;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.RecordFile;
 
 /**
@@ -45,6 +46,7 @@ import com.ziggfreed.common.util.RecordFile;
  * one), is left unread and unwritten too, so one bad read never wipes the counts on disk. A missing or empty
  * file is a fresh start, not a refusal. A write that fails keeps the count in memory.
  */
+@Internal
 public final class DiminishLedger {
 
     /** The one file shape this build reads and writes. */

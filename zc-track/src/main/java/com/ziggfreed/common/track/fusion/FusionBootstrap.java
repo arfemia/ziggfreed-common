@@ -8,6 +8,7 @@ import com.hypixel.hytale.server.core.plugin.JavaPlugin;
 import com.ziggfreed.common.owner.OwnerFileBinding;
 import com.ziggfreed.common.owner.OwnerFileBindings;
 import com.ziggfreed.common.track.prestige.PrestigeText;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Registers fusion slots at library setup, from {@code TrackBootstrap}: the native {@code ZigFusion} Type (the
@@ -16,6 +17,7 @@ import com.ziggfreed.common.track.prestige.PrestigeText;
  * other framework stores; the settings are the track settings' {@code Fusion} group. Registration only
  * ({@code RootRegistrationOnlyTest}); not guarded: a failed registration throws here, at setup.
  */
+@Internal
 public final class FusionBootstrap {
 
     /** The owner a prestige's fusion line is added under. */

@@ -19,6 +19,7 @@ import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.NPCPlugin;
 import com.hypixel.hytale.server.npc.components.NPCComponent;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 import com.ziggfreed.common.world.Facing;
 import com.ziggfreed.common.world.TickingSections;
@@ -47,6 +48,7 @@ import com.ziggfreed.common.world.TickingSections;
  * window, which is exactly what the world task queue provides. Every method is
  * try-guarded so a throw never breaks player-ready / chunk load.
  */
+@Internal
 public final class NpcSpawnService {
 
     private NpcSpawnService() {

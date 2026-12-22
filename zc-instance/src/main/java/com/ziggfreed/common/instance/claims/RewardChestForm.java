@@ -16,6 +16,7 @@ import com.ziggfreed.common.loot.diminish.DiminishSpec;
 import com.ziggfreed.common.owner.OwnerFileBinding;
 import com.ziggfreed.common.owner.OwnerLift;
 import com.ziggfreed.common.owner.OwnerLifts;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The Reward Chests owner form's binding ({@code Server/ZiggfreedCommon/OwnerForms/Reward_Chests.json}, an Entries
@@ -27,6 +28,7 @@ import com.ziggfreed.common.owner.OwnerLifts;
  * (carried, so a save that changes both keeps both typed values). A
  * Reset takes the owner's whole group out. Pure over a JSON tree: {@link #lower} is the tested rule.
  */
+@Internal
 public final class RewardChestForm {
 
     /** The owner file's id as an owner form names it: its path under {@code mods/}. */

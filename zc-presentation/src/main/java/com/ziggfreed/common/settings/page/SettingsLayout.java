@@ -1,12 +1,14 @@
 package com.ziggfreed.common.settings.page;
 
 import com.ziggfreed.common.ui.menu.MenuFrame;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The Settings tab's numbers, which its documents spell too ({@code ZigCardsDocumentTest} holds the two
  * together): the paddings around the cards and the tile's footprint, from which the tile grid's height
  * is worked out for the tiles a build actually paints, never hand-counted.
  */
+@Internal
 public final class SettingsLayout {
 
     /** {@code #SettingsPanel}'s left padding, beside the rail. */

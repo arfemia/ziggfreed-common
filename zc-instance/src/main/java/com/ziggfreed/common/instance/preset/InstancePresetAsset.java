@@ -14,6 +14,7 @@ import com.ziggfreed.common.asset.EditorSchema;
 import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.ziggfreed.common.instance.reward.InstanceReward;
 import com.ziggfreed.common.instance.reward.RewardOnExit;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * A pack-authorable, mod-agnostic instance preset, loaded from a consumer's
@@ -45,6 +46,7 @@ import com.ziggfreed.common.instance.reward.RewardOnExit;
  *   "RewardOnExit": "ON_WIN", "RewardTableId": "chase_nightmare" }
  * }</pre>
  */
+@Internal
 public final class InstancePresetAsset
         implements JsonAssetWithMap<String, DefaultAssetMap<String, InstancePresetAsset>> {
 

@@ -875,7 +875,7 @@ public final class NpcPlacementReconciler {
             // What stands, where and with which props: the Seasons entry in effect where the file lists any.
             NpcPlacementAsset placement = file.inEffect();
             String placementId = placement.getId();
-            boolean propOnly = placement.hasProps() && NpcPlacementService.roleFor(placement) == null;
+            boolean propOnly = placement.isPropsOnly();
             try {
                 GateVerdict verdict = PlacementGates.decide(placement, world, store);
                 boolean gateAllowed = !verdict.isDenied();
@@ -890,7 +890,14 @@ public final class NpcPlacementReconciler {
                     if (placement.hasProps()) {
                         undecidedProps.add(placementId); // No position proves nothing about its props.
                     }
-                    if (already == 0) {
+                    String absence = already > 0 ? null
+                            : PlacementAnchors.explainedAbsence(world, store, placement);
+                    if (absence != null) {
+                        // Its anchor's provider knows why the spot is not in this world (a hub dressing this
+                        // copy does not wear): absent on purpose, so nothing to retry and nothing to warn of.
+                        PlacementDiag.onceFine(world, "absent|" + placementId, "[placement] '" + placementId
+                                + "' in '" + worldName + "' is not placed: " + absence);
+                    } else if (already == 0) {
                         // This placement is enabled and wants to stand here, but every anchor
                         // group it authored resolved to nothing - e.g. Anchor.WorldSpawn asking
                         // for a world spawn point the engine has not resolved yet (WorldConfig's

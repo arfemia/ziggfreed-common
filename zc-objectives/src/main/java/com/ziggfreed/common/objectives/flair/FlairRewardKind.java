@@ -39,7 +39,7 @@ import com.ziggfreed.common.subject.Subject;
  * losing it. It is null for exactly the specs {@link #grant} refuses on their own terms (no id, an
  * id the save format cannot hold), because those would refuse again on every attempt.
  */
-public final class FlairRewardKind implements RewardHandler {
+final class FlairRewardKind implements RewardHandler {
 
     /** The kind id content writes. */
     public static final String KIND = "Flair";

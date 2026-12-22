@@ -21,7 +21,7 @@ import com.ziggfreed.common.util.ZigScheduler;
  * for other reasons re-paints the toast from {@link #renderInto}. A generation token (held
  * by the store) stops a stale scheduled hide from clearing a newer toast.
  */
-public final class ToastController {
+final class ToastController {
 
     private static final long DEFAULT_TTL_MS = 4000L;
 

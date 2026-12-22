@@ -13,6 +13,7 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.server.core.modules.entity.condition.Condition;
 import com.hypixel.hytale.server.core.modules.entity.damage.Damage;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * An entity condition that holds only on a hit whose target meets every one of its {@code Conditions} (the engine's
@@ -31,6 +32,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
  *   "While": [ { "Id": "ZigHitTarget", "Conditions": [ { "Id": "Wielding" } ] } ] }
  * }</pre>
  */
+@Internal
 public final class ZigHitTargetCondition extends Condition implements HitAwareCondition {
 
     /** The authored {@code "Id"} name. */

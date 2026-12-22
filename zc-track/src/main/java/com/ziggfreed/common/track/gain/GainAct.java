@@ -7,6 +7,7 @@ import javax.annotation.Nullable;
 
 import com.ziggfreed.common.stats.condition.Act;
 import com.ziggfreed.common.stats.condition.ActCondition;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * A gain a player earns on one track ({@link ActCondition#GAIN}): the track gaining and its category, as the gain
@@ -16,6 +17,7 @@ import com.ziggfreed.common.stats.condition.ActCondition;
  * @param trackId    the track gaining, lower-cased
  * @param categoryId its category, lower-cased, or null for none
  */
+@Internal
 public record GainAct(@Nonnull String trackId, @Nullable String categoryId) implements Act {
 
     /** A gain on {@code trackId} in {@code categoryId}, each lower-cased and trimmed. */

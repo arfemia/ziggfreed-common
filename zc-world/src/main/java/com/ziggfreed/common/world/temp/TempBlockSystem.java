@@ -27,7 +27,7 @@ import com.ziggfreed.common.world.record.BlockRecordSection;
  * forgotten, and a block whose time is up crumbles. A section that loads after a restart is swept the same way, so a
  * wall left standing by a shutdown comes down once its chunk is back.
  */
-public final class TempBlockSystem extends EntityTickingSystem<ChunkStore> {
+final class TempBlockSystem extends EntityTickingSystem<ChunkStore> {
 
     /** How often the sweep reads the records, in seconds of server time. */
     public static final float INTERVAL_SEC = 0.25f;

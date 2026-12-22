@@ -38,7 +38,7 @@ import com.ziggfreed.common.util.SafeLog;
  * <p>Either asks the creature's rules (zc-entity's {@code BossRules}) as a talent's {@code Decoy}, so under the family
  * default a boss or an elite is never fooled. Read from the effect files as they load; nothing else is kept.
  */
-public final class AggroIgnores {
+final class AggroIgnores {
 
     /** On a worn effect: the NPC groups whose creatures ignore the wearer. */
     public static final String TAG_IGNORED_BY = "ZigIgnoredBy";

@@ -14,6 +14,7 @@ import com.ziggfreed.common.progress.runtime.ProgressionRuntime;
 import com.ziggfreed.common.stats.gearset.ZigGearSetPiecesChangedEvent;
 import com.ziggfreed.common.stats.gearset.ZigGearSetTierChangedEvent;
 import com.ziggfreed.common.subject.Subject;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -28,6 +29,7 @@ import com.ziggfreed.common.util.SafeLog;
  * <p>REGISTRATION ONLY, like every root file: no loop, switch or else here, pinned by the root's
  * class javadoc and {@code RootRegistrationOnlyTest}.
  */
+@Internal
 public final class GearSetNoticeBridge {
 
     /** The moment id a tier flip is authored under, and the shipped default file's name. */

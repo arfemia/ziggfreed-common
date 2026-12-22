@@ -7,6 +7,7 @@ import com.hypixel.hytale.codec.KeyedCodec;
 import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.ziggfreed.common.asset.EditorSchema;
 import com.ziggfreed.common.text.ContentTextAsset;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * An inline banner among a composed page's sections: a plate the page's full width and {@code Height}
@@ -26,6 +27,7 @@ import com.ziggfreed.common.text.ContentTextAsset;
  * <p>A banner is an entry of an array, so it inherits nothing piece by piece: a layer that writes the
  * page's sections writes every banner in it whole.
  */
+@Internal
 public final class BannerAsset {
 
     /** A banner's height when unauthored, and the range its height is kept to. */

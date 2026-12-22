@@ -5,6 +5,7 @@ import java.nio.file.Path;
 import javax.annotation.Nonnull;
 
 import com.ziggfreed.common.asset.OwnerLayerReader;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.OwnerFiles;
 
 /**
@@ -21,6 +22,7 @@ import com.ziggfreed.common.util.OwnerFiles;
  * entry has nothing to inherit from until the packs have landed. Families carry no {@code Requires}, so the mod gate
  * never drops an entry.
  */
+@Internal
 public final class BlockFamilyOwnerLayers {
 
     /** The owner file over the families. */

@@ -34,7 +34,7 @@ import com.ziggfreed.common.util.SafeLog;
  * trainer answers (the player is told so) and Finished once the page is open, so a chain's {@code Next} runs only for
  * a page that opened; deciding that needs the server, hence {@link WaitForDataFrom#Server}.
  */
-public final class ZigOpenTrainerInteraction extends SimpleInstantInteraction {
+final class ZigOpenTrainerInteraction extends SimpleInstantInteraction {
 
     /** The authored {@code "Type"} name. */
     public static final String TYPE_NAME = "ZigOpenTrainer";

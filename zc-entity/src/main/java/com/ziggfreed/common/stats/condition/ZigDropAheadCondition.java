@@ -31,7 +31,7 @@ import com.ziggfreed.common.world.DropAhead;
  * { "Id": "ZigDropAhead", "Min": 5, "Reach": 4 }   // a fall of 5 blocks or more within 4 blocks ahead
  * }</pre>
  */
-public final class ZigDropAheadCondition extends Condition {
+final class ZigDropAheadCondition extends Condition {
 
     /** The authored {@code "Id"} name. */
     public static final String TYPE_NAME = "ZigDropAhead";

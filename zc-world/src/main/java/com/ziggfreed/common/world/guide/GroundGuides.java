@@ -15,6 +15,7 @@ import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.ziggfreed.common.cast.BlockRaystep;
 import com.ziggfreed.common.match.MatchKey;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.world.DropAhead;
 import com.ziggfreed.common.world.SectionBlockCursor;
 
@@ -28,6 +29,7 @@ import com.ziggfreed.common.world.SectionBlockCursor;
  * <p>Every block read goes through zc-core's {@link SectionBlockCursor}, so nothing loads a chunk: a cell whose section
  * is not in memory reads empty, never a find. World thread.
  */
+@Internal
 public final class GroundGuides {
 
     /** How far above the feet a plain line starts, in blocks: about the waist, where a player looking ahead sees it. */

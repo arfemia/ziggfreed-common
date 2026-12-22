@@ -8,6 +8,7 @@ import com.ziggfreed.common.giver.GiverSuccession;
 import com.ziggfreed.common.interaction.type.InteractionTypeSpec;
 import com.ziggfreed.common.interaction.type.InteractionTypes;
 import com.ziggfreed.common.track.pick.PickTrainers;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -21,6 +22,7 @@ import com.ziggfreed.common.util.SafeLog;
  * trainers' audit at the first player ready
  * (zc's boot audit takes that run instead when asked). Registration only ({@code RootRegistrationOnlyTest}).
  */
+@Internal
 public final class TrainerBootstrap {
 
     private TrainerBootstrap() {

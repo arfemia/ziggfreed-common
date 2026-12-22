@@ -16,6 +16,7 @@ import com.ziggfreed.common.commerce.asset.CommerceRowLifts;
 import com.ziggfreed.common.commerce.asset.CostLifts;
 import com.ziggfreed.common.owner.OwnerFileBinding;
 import com.ziggfreed.common.owner.OwnerLift;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.OwnerFiles;
 
 /**
@@ -34,6 +35,7 @@ import com.ziggfreed.common.util.OwnerFiles;
  * ({@link #binding}) lists and shows the last fold through this store ({@link OwnerEntryStore}), and its write is read
  * by folding the catalogue again (the caller's {@code reload}).
  */
+@Internal
 public final class ShopEntryOwnerLayer implements OwnerEntryStore<ShopEntryAsset> {
 
     /** The owner file. */

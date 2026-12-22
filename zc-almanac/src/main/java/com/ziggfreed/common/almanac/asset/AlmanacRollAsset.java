@@ -14,6 +14,7 @@ import com.hypixel.hytale.codec.KeyedCodec;
 import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.hypixel.hytale.codec.codecs.array.ArrayCodec;
 import com.ziggfreed.common.text.ContentTextAsset;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * A roll of honour in a page's {@code Sections}: every player who holds one of the {@code Titles}, named under the
@@ -32,6 +33,7 @@ import com.ziggfreed.common.text.ContentTextAsset;
  * ladder the mod keeps as rows (one title a tier, the tiers an owner adds on a screen) reaches the roll with no title
  * written here. While nothing answers for the source, the roll reads its own {@code Titles}.
  */
+@Internal
 public final class AlmanacRollAsset {
 
     @Nullable private ContentTextAsset text;

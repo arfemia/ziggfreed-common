@@ -10,11 +10,13 @@ import com.ziggfreed.common.event.NativeEventSeam;
 import com.ziggfreed.common.track.TrackChange;
 import com.ziggfreed.common.track.TrackEpoch;
 import com.ziggfreed.common.track.boost.BoostRun;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Where the track module's native events go: the shared engine bus, through one {@link NativeEventSeam} (built
  * only when something listens, never throwing). A test observes them with {@code publishTo}.
  */
+@Internal
 public final class TrackEvents {
 
     /** The module's event family; a test routes it with {@code publishTo}. */

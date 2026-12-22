@@ -12,6 +12,7 @@ import com.hypixel.hytale.codec.KeyedCodec;
 import com.ziggfreed.common.asset.EditorDataSets;
 import com.ziggfreed.common.asset.EditorSchema;
 import com.ziggfreed.common.factor.FactorFormula;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.world.WorldSelector;
 
 /**
@@ -46,6 +47,7 @@ import com.ziggfreed.common.world.WorldSelector;
  * then overrides the matched rule leaf by leaf for that one encounter. The library ships a match-all
  * default; a pack ships narrower rules beside it and never has to touch it.
  */
+@Internal
 public final class EncounterParticipationAsset
         implements JsonAssetWithMap<String, DefaultAssetMap<String, EncounterParticipationAsset>> {
 

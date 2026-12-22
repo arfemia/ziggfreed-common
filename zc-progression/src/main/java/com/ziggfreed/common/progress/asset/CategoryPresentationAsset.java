@@ -10,6 +10,7 @@ import com.hypixel.hytale.codec.KeyedCodec;
 import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.hypixel.hytale.server.core.asset.type.item.config.Item;
 import com.ziggfreed.common.asset.EditorSchema;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The leaves EVERY category file carries, whichever engine's content it groups: where the category
@@ -30,6 +31,7 @@ import com.ziggfreed.common.asset.EditorSchema;
  * a {@code Parent} restates only what it changes. Ids are the FILE name, lower-cased at decode by each
  * concrete type, so {@code Combat.json} describes the category content writes as {@code combat}.
  */
+@Internal
 public abstract class CategoryPresentationAsset {
 
     @Nullable protected Integer order;

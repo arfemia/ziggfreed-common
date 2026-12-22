@@ -27,6 +27,7 @@ import com.ziggfreed.common.factor.FactorContext;
 import com.ziggfreed.common.i18n.Msg;
 import com.ziggfreed.common.interaction.type.InteractionCtx;
 import com.ziggfreed.common.interaction.type.InteractionOutcome;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * A builder's square's presses, on a block:
@@ -50,6 +51,7 @@ import com.ziggfreed.common.interaction.type.InteractionOutcome;
  * every press says what happened in a line, so a player who has not learned a use is told so at the tool. Always
  * resolves Finished; server only.
  */
+@Internal
 public final class ZigSquareInteraction extends SimpleInstantInteraction {
 
     /** The authored {@code "Type"} name. */

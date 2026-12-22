@@ -28,6 +28,7 @@ import com.ziggfreed.common.subject.Subject;
 import com.ziggfreed.common.ui.toast.ToastDelivery;
 import com.ziggfreed.common.ui.toast.ToastSounds;
 import com.ziggfreed.common.ui.toast.ToastSpec;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -48,6 +49,7 @@ import com.ziggfreed.common.util.SafeLog;
  * receipt (currency, reputation, a consumer's own kinds), and nothing more for a payout of items
  * alone; a page still lists every row. {@link ToastDelivery} holds that rule for every producer.
  */
+@Internal
 public final class InteractionRewards {
 
     /** Every payout here is labelled {@code interaction:<item id>}, or the Type name when no item names it. */

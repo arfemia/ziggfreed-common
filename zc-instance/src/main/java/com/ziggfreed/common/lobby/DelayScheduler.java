@@ -1,5 +1,7 @@
 package com.ziggfreed.common.lobby;
 
+import com.ziggfreed.common.util.Internal;
+
 import java.util.concurrent.TimeUnit;
 
 import javax.annotation.Nonnull;
@@ -14,6 +16,7 @@ import javax.annotation.Nonnull;
  * <p>The production implementation ({@link LobbyService} owns it) wraps a single daemon
  * {@code ScheduledExecutorService}, mirroring Kweebec's {@code RoundStateMachine}.
  */
+@Internal
 public interface DelayScheduler {
 
     /** Schedule {@code task} to run once after {@code delay}; the returned handle can cancel it. */

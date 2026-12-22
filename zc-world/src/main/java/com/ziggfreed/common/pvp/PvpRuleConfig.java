@@ -7,6 +7,7 @@ import javax.annotation.Nonnull;
 
 import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
 import com.ziggfreed.common.asset.OwnerLayerReader;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.OwnerFiles;
 
 /**
@@ -17,6 +18,7 @@ import com.ziggfreed.common.util.OwnerFiles;
  * it ({@link #BINDING}, through {@link PvpRuleForm}). Every merge moves {@link PvpWorldRules}' generation, so each world
  * reads its rules again.
  */
+@Internal
 public final class PvpRuleConfig extends AbstractKeyedAssetConfig<PvpRuleAsset> {
 
     /** The owner file over the rule files. */

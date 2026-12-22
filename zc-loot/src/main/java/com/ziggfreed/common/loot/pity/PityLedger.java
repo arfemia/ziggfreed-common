@@ -19,6 +19,7 @@ import com.ziggfreed.common.loot.FactorGate;
 import com.ziggfreed.common.loot.FactorLookup;
 import com.ziggfreed.common.loot.LootEngine;
 import com.ziggfreed.common.loot.Roll;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.RecordFile;
 
 /**
@@ -42,6 +43,7 @@ import com.ziggfreed.common.util.RecordFile;
  * one bad read never wipes the counts on disk. A missing or empty file is a fresh start. A write that fails keeps
  * the counts in memory.
  */
+@Internal
 public final class PityLedger {
 
     /** The one file shape this build reads and writes. */

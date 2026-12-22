@@ -7,11 +7,13 @@ import com.hypixel.hytale.codec.Codec;
 import com.hypixel.hytale.codec.KeyedCodec;
 import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.ziggfreed.common.asset.EditorSchema;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * What a server owner says about players' quest and achievement notices: the level a player who has not
  * chosen gets, and whether it is fixed for everyone. Every leaf is optional and folds leaf by leaf.
  */
+@Internal
 public final class NotificationRules {
 
     /** Nothing said: every update, nothing fixed. */

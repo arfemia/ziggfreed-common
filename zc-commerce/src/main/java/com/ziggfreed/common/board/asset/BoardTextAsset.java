@@ -19,7 +19,7 @@ import com.ziggfreed.common.text.ContentTextAsset;
  * <p>Unauthored, a contract's pill reads the library's own word for a contract. Every leaf inherits on
  * its own under {@code Parent}, so a child board can rename its pill and keep its title.
  */
-public final class BoardTextAsset extends ContentTextAsset {
+final class BoardTextAsset extends ContentTextAsset {
 
     @Nullable private String pillKey;
 

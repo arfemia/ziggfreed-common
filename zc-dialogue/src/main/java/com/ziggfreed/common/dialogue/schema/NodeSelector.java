@@ -11,6 +11,7 @@ import javax.annotation.Nullable;
 import com.hypixel.hytale.codec.Codec;
 import com.hypixel.hytale.codec.KeyedCodec;
 import com.hypixel.hytale.codec.builder.BuilderCodec;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Which screens of a conversation a shared option group lands on, written on the group's own
@@ -32,6 +33,7 @@ import com.hypixel.hytale.codec.builder.BuilderCodec;
  * <p>The leaves inherit one by one under {@code Parent}, so a child conversation that restates a
  * group's {@code On} with only {@code Exclude} keeps the parent's {@code Tags}.
  */
+@Internal
 public final class NodeSelector {
 
     public static final BuilderCodec<NodeSelector> CODEC = BuilderCodec.builder(NodeSelector.class, NodeSelector::new)

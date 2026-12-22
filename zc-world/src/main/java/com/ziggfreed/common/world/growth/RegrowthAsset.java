@@ -18,6 +18,7 @@ import com.ziggfreed.common.factor.FactorFormula;
 import com.ziggfreed.common.match.MatchKey;
 import com.ziggfreed.common.progress.gate.GateSpec;
 import com.ziggfreed.common.progress.gate.StoreGates;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * One regrowth rule: a wild plant a player picked (a farming block nobody placed, which the engine sets growing again
@@ -37,6 +38,7 @@ import com.ziggfreed.common.progress.gate.StoreGates;
  * Authored at {@code Server/ZiggfreedCommon/Regrowth/}; the owner layer is {@code mods/ziggfreedcommon/regrowth.json},
  * which the Regrowth screen on {@code /zigadmin} writes.
  */
+@Internal
 public final class RegrowthAsset implements JsonAssetWithMap<String, DefaultAssetMap<String, RegrowthAsset>> {
 
     /** Where these are authored. */

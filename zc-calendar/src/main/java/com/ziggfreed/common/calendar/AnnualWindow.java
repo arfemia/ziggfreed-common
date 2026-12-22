@@ -22,6 +22,7 @@ import javax.annotation.Nullable;
 
 import com.ziggfreed.common.occurrence.Occurrence;
 import com.ziggfreed.common.season.DateWindow;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The runs of an event, year by year: an every-year {@link YearRule} (fixed month-days, several spans of them,
@@ -69,6 +70,7 @@ import com.ziggfreed.common.season.DateWindow;
  * {@code util/PeriodMath}: that answers fixed-length windows on the UTC grid, and a calendar window is calendar
  * arithmetic (month lengths, leap years, Easter, a zone's own midnight), so it is java.time's.
  */
+@Internal
 public final class AnnualWindow {
 
     /** The last year a run can be dated in: the last four-digit year. */

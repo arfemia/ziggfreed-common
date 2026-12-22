@@ -19,6 +19,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.ziggfreed.common.entity.Allies;
 import com.ziggfreed.common.entity.CreatureOwners;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -49,6 +50,7 @@ import com.ziggfreed.common.util.SafeLog;
  * <p>World thread: a pool is filled and drawn on its entity's own world thread; the maps are concurrent so a
  * departure on another thread can forget it.
  */
+@Internal
 public final class RecentHostileDamage {
 
     /** How long a creature's hit stays creditable, in milliseconds. */

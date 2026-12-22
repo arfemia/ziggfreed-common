@@ -15,6 +15,7 @@ import com.ziggfreed.common.codec.DeferredCodec;
 import com.ziggfreed.common.dialogue.schema.DialogueFragmentGroup;
 import com.ziggfreed.common.dialogue.schema.DialogueOption;
 import com.ziggfreed.common.dialogue.schema.DialogueTypeTable;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * One group of lines several conversations repeat, at
@@ -47,6 +48,7 @@ import com.ziggfreed.common.dialogue.schema.DialogueTypeTable;
  * <p><b>To retune a group somebody else shipped</b>, override the file by name (a same-named file in
  * a later pack), or name another file with {@code "Parent"} and restate only the options.
  */
+@Internal
 public final class DialogueFragmentAsset
         implements JsonAssetWithMap<String, DefaultAssetMap<String, DialogueFragmentAsset>> {
 

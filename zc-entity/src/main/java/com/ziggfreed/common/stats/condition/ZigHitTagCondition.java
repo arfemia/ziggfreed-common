@@ -15,6 +15,7 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.server.core.modules.entity.condition.Condition;
 import com.hypixel.hytale.server.core.modules.entity.damage.Damage;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * An entity condition that holds only on a hit whose interaction carries one of its {@code Tags} in its native
@@ -32,6 +33,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
  *   "While": [ { "Id": "ZigHitTag", "Tags": [ "Full_Draw" ] } ] }
  * }</pre>
  */
+@Internal
 public final class ZigHitTagCondition extends Condition implements HitAwareCondition {
 
     /** The authored {@code "Id"} name. */

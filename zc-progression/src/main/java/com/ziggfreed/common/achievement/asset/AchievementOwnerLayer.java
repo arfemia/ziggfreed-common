@@ -13,6 +13,7 @@ import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
 import com.ziggfreed.common.asset.OwnerEntryStore;
 import com.ziggfreed.common.owner.OwnerFileBinding;
 import com.ziggfreed.common.owner.OwnerLifts;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.OwnerFiles;
 
 /**
@@ -32,6 +33,7 @@ import com.ziggfreed.common.util.OwnerFiles;
  * caller's {@code reload}). Its criteria read as words ({@value #CRITERIA_LIST}, {@code key=amount}), and each
  * criterion's leaves at {@code Criteria.<key without underscores or hyphens>.<leaf>} for a form that names one.
  */
+@Internal
 public final class AchievementOwnerLayer implements OwnerEntryStore<AchievementAsset> {
 
     /** The owner file. */

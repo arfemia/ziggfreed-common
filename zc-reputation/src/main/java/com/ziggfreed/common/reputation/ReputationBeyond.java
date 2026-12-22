@@ -18,6 +18,7 @@ import com.ziggfreed.common.loot.reward.RewardSpec;
 import com.ziggfreed.common.playerdata.PlayerRecords;
 import com.ziggfreed.common.progress.runtime.ProgressionRuntime;
 import com.ziggfreed.common.subject.Subject;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -27,6 +28,7 @@ import com.ziggfreed.common.util.SafeLog;
  * same grant. World thread throughout: a change can land inside a quest's own payout or on a later world task
  * for a kill, and a press runs in the page's event handler.
  */
+@Internal
 public final class ReputationBeyond {
 
     /** What every Beyond payout is labelled in logs and retry commands: {@code reputation:<id>}. */

@@ -6,6 +6,7 @@ import com.hypixel.hytale.codec.Codec;
 import com.hypixel.hytale.codec.KeyedCodec;
 import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.ziggfreed.common.text.ContentTextAsset;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The reader's own record in a page's {@code Sections}: labelled lines a mod supplies for the player looking, through
@@ -18,6 +19,7 @@ import com.ziggfreed.common.text.ContentTextAsset;
  *     "Text": { "TitleKey": "yourmod.hall.record", "FlavorKey": "yourmod.hall.record.line" } } }
  * }</pre>
  */
+@Internal
 public final class AlmanacRecordAsset {
 
     @Nullable private String source;

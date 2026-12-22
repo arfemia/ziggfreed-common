@@ -28,7 +28,7 @@ import com.ziggfreed.common.util.SafeLog;
  * UseBlockEvent.Pre}, fired by the shape as the engine fires it) goes uncancelled; the shape fires no {@code Post}, so a
  * shape never sets off another.
  */
-public final class HarvestShapeSystem extends EntityEventSystem<EntityStore, UseBlockEvent.Post> {
+final class HarvestShapeSystem extends EntityEventSystem<EntityStore, UseBlockEvent.Post> {
 
     public HarvestShapeSystem() {
         super(UseBlockEvent.Post.class);

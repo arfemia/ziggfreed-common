@@ -5,6 +5,7 @@ import javax.annotation.Nonnull;
 import com.hypixel.hytale.server.core.asset.type.item.config.container.ItemDropContainer;
 import com.hypixel.hytale.server.core.event.events.BootEvent;
 import com.hypixel.hytale.server.core.plugin.JavaPlugin;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -12,6 +13,7 @@ import com.ziggfreed.common.util.SafeLog;
  * container codec before any drop list decodes, and the once-at-boot warning of what such a container cannot drop.
  * Called once from the wiring root's {@code setup()}.
  */
+@Internal
 public final class LootDropsBootstrap {
 
     private LootDropsBootstrap() {

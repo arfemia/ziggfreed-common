@@ -15,6 +15,7 @@ import com.ziggfreed.common.ui.SettingsUiUtil;
 import com.ziggfreed.common.ui.ZigFrame;
 import com.ziggfreed.common.ui.kit.Hero;
 import com.ziggfreed.common.ui.kit.HeroPainter;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Paints a tile's help ({@code Pages/ZigOwnerHelpPage.ui}): the frame's hero (the tile's title and line), then each
@@ -22,6 +23,7 @@ import com.ziggfreed.common.ui.kit.HeroPainter;
  * library's heading), and the Open button only for a tile that opens a screen. The one place the page's selectors are
  * spelt; {@code KitSelectorsTest} walks every one.
  */
+@Internal
 public final class OwnerHelpPaint {
 
     /** The page document. */

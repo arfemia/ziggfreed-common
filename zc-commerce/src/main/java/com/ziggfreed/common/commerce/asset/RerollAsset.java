@@ -6,6 +6,7 @@ import javax.annotation.Nullable;
 import com.hypixel.hytale.codec.Codec;
 import com.hypixel.hytale.codec.KeyedCodec;
 import com.hypixel.hytale.codec.builder.BuilderCodec;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * What it costs a player to swap ONE slot of a rotating set for another, and how often they may.
@@ -25,6 +26,7 @@ import com.hypixel.hytale.codec.builder.BuilderCodec;
  * <p>Every leaf is {@code appendInherited}, so a file with a {@code Parent} can raise the price and
  * keep the allowance it did not mention.
  */
+@Internal
 public final class RerollAsset {
 
     @Nullable protected CostAsset cost;

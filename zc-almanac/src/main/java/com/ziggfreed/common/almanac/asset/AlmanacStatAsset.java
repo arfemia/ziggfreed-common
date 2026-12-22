@@ -8,6 +8,7 @@ import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.hypixel.hytale.server.core.asset.type.item.config.Item;
 import com.ziggfreed.common.asset.EditorSchema;
 import com.ziggfreed.common.progress.asset.ObjectiveLeafAsset;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * One line of a season page's {@code Stats} map: a tally the Almanac keeps for every player, counted
@@ -26,6 +27,7 @@ import com.ziggfreed.common.progress.asset.ObjectiveLeafAsset;
  * free of {@code / @ | :} and never start it with {@code $}. A line ADDS each moment's own amount (a
  * craft of five adds five), so write it on a kind that counts; {@code Amount} means nothing here.
  */
+@Internal
 public final class AlmanacStatAsset extends ObjectiveLeafAsset {
 
     @Nullable protected String icon;

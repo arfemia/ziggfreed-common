@@ -14,6 +14,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 import com.ziggfreed.common.interaction.type.InteractionTypes;
 import com.ziggfreed.common.owner.OwnerFileBinding;
 import com.ziggfreed.common.owner.OwnerFileBindings;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -25,6 +26,7 @@ import com.ziggfreed.common.util.SafeLog;
  * server without the farming module goes without. The {@code Moment_Seed} reward kind registers with the library's loot
  * vocabulary, and the regrowth and fertilizer reach stores with the other framework stores. Registration only; a failed Type registration rethrows (R700).
  */
+@Internal
 public final class GrowthBootstrap {
 
     private GrowthBootstrap() {

@@ -9,6 +9,7 @@ import com.ziggfreed.common.rotation.PoolSlot;
 import com.ziggfreed.common.rotation.RerollSpec;
 import com.ziggfreed.common.rotation.RotationSpec;
 import com.ziggfreed.common.rotation.SelectionSpec;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * What the purchase engine needs to know about one rotating SHELF. The seam between the ENGINE and
@@ -23,6 +24,7 @@ import com.ziggfreed.common.rotation.SelectionSpec;
  * are the same rotating primitive pointed at different content - and two spellings of "how often
  * does this turn over" is exactly the drift the shared {@code rotation} package exists to prevent.
  */
+@Internal
 public interface ShopShelf {
 
     /**

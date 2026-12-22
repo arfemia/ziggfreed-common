@@ -25,6 +25,7 @@ import com.ziggfreed.common.asset.EditorSchema;
 import com.ziggfreed.common.calendar.AnnualWindow;
 import com.ziggfreed.common.calendar.YearRule;
 import com.ziggfreed.common.occurrence.Occurrence;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * A Window's {@code Rule}: how each year's runs are worked out, chosen by {@code Type}.
@@ -54,6 +55,7 @@ import com.ziggfreed.common.occurrence.Occurrence;
  *
  * <p>A {@code Years} entry is {@link YearDays}, never one of these shapes, so it carries no {@code Type}.
  */
+@Internal
 public final class WindowRules {
 
     /** The discriminator key. */

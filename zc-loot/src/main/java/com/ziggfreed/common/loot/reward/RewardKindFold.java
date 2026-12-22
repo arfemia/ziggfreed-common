@@ -9,6 +9,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.ziggfreed.common.command.CommandRunner;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -49,6 +50,7 @@ import com.ziggfreed.common.util.SafeLog;
  * {@link RewardKindValidator} reports it as an informational note. A command-less file whose id
  * nothing answers stays the loud case it always was, because that one really does pay nothing.
  */
+@Internal
 public final class RewardKindFold {
 
     /** The owner prefix authored kinds are attributed to in the registry ledger. */

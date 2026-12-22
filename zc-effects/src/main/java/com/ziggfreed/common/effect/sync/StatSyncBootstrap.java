@@ -3,6 +3,7 @@ package com.ziggfreed.common.effect.sync;
 import javax.annotation.Nonnull;
 
 import com.hypixel.hytale.server.core.plugin.PluginBase;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Registers the one stat-to-effect pass ({@link StatEffectSync}) at plugin {@code setup()}, after zc-entity's
@@ -10,6 +11,7 @@ import com.hypixel.hytale.server.core.plugin.PluginBase;
  * channels on it from their own bootstraps, in any order. Registration only. A failed registration rethrows (R700):
  * every such stat would stop reaching the engine.
  */
+@Internal
 public final class StatSyncBootstrap {
 
     private StatSyncBootstrap() {

@@ -17,6 +17,7 @@ import com.hypixel.hytale.server.core.entity.effect.EffectControllerComponent;
 import com.hypixel.hytale.server.core.modules.interaction.InteractionModule;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.stats.condition.EffectFamilies;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * A guard brought down, the one way the family does it: a proc's {@code BreakGuard} and the guard hold
@@ -26,6 +27,7 @@ import com.ziggfreed.common.stats.condition.EffectFamilies;
  * press. Never the engine's {@code Stamina_Broken}: that effect is infinite, and only the stamina system takes it off.
  * Asks no rule: whoever calls it asked the foe's rules first. World thread; never throws.
  */
+@Internal
 public final class GuardControl {
 
     /**

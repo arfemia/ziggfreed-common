@@ -33,7 +33,7 @@ import com.hypixel.hytale.server.core.command.system.basecommands.AbstractComman
  * consumer mod wanting {@code /myflair} registers an alias that calls straight through rather than
  * a second implementation that can disagree with this one about what an unlock announces.
  */
-public final class ZigFlairCommand extends AbstractCommandCollection {
+final class ZigFlairCommand extends AbstractCommandCollection {
 
     public ZigFlairCommand() {
         super(FlairCommandLine.FAMILY, FlairAdminMessages.desc("family"));

@@ -27,7 +27,7 @@ import com.ziggfreed.common.ui.hud.HudPosition;
  * the floor belongs to the spot, applies to whichever panel sits there, and is tuned in its file.
  * The corner below is only the document's fallback for a server where that file is gone.
  */
-public final class LedgerPanelHud extends HudPanelHud {
+final class LedgerPanelHud extends HudPanelHud {
 
     /** This panel's key on the native per-player {@code HudManager}, under this library's own id. */
     public static final String HUD_KEY = "ziggfreedcommon:activity_ledger";

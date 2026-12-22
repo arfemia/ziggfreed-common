@@ -7,6 +7,7 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -43,6 +44,7 @@ import com.ziggfreed.common.util.SafeLog;
  *
  * <p>World thread.
  */
+@Internal
 public final class QuestCompletionRouting {
 
     private QuestCompletionRouting() {

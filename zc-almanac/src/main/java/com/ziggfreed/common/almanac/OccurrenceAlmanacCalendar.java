@@ -11,6 +11,7 @@ import javax.annotation.Nullable;
 import com.ziggfreed.common.occurrence.Occurrence;
 import com.ziggfreed.common.occurrence.OccurrenceSource;
 import com.ziggfreed.common.occurrence.Occurrences;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The calendar, read through zc-core's occurrence slot ({@link Occurrences}), which the calendar module
@@ -21,6 +22,7 @@ import com.ziggfreed.common.occurrence.Occurrences;
  * error. An event switched on with no run going on (between its dates, or stopped by a command) is
  * between seasons and stays listed; a run forced on is live in the year it is filed under.
  */
+@Internal
 public final class OccurrenceAlmanacCalendar implements AlmanacCalendar {
 
     /** The production calendar: whatever filled the slot, read at the moment of asking, on the system clock. */

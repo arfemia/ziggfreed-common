@@ -23,6 +23,7 @@ import com.ziggfreed.common.track.asset.TrackAsset;
 import com.ziggfreed.common.track.asset.TrackConfig;
 import com.ziggfreed.common.track.gain.TrackSettingsAsset;
 import com.ziggfreed.common.ui.name.PlayerDisplayNames;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.RecordFile;
 import com.ziggfreed.common.util.SafeLog;
 import com.ziggfreed.common.util.ZigScheduler;
@@ -43,6 +44,7 @@ import com.ziggfreed.common.util.ZigScheduler;
  * <p>Single-process: a fleet sharing one database keeps one per server, each corrected at the player's next ready
  * there. Lock-free reads from any thread; writes to the file are serialized.
  */
+@Internal
 public final class PrestigeMarks {
 
     /** The record's file, beside the library's owner files. */

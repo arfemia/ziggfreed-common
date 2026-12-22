@@ -11,6 +11,8 @@ import java.util.regex.Pattern;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import com.ziggfreed.common.util.Internal;
+
 /**
  * A span of whole days that comes round every year, {@code MM-DD} to {@code MM-DD}, both days in, counted in UTC.
  *
@@ -21,6 +23,7 @@ import javax.annotation.Nullable;
  * <p>Pure: no clock and no store. A caller passes the moment it asks about, so one moment serves the whole
  * question. {@link #monthDay} is the one {@code MM-DD} reader, shared with the calendar's windows.
  */
+@Internal
 public record DateWindow(@Nonnull MonthDay start, @Nonnull MonthDay end) {
 
     private static final Pattern MONTH_DAY = Pattern.compile("(\\d{2})-(\\d{2})");

@@ -19,6 +19,7 @@ import com.ziggfreed.common.codec.InheritMapCodec;
 import com.ziggfreed.common.progress.gate.GateSpec;
 import com.ziggfreed.common.registry.RegistryLedger;
 import com.ziggfreed.common.text.ContentTextAsset;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * One {@code Server/ZiggfreedCommon/Factors/<file>.json} file, doing either or both of two jobs
@@ -94,6 +95,7 @@ import com.ziggfreed.common.text.ContentTextAsset;
  * whose resolved key actually exists, then a bare {@code Text}), and a pattern whose resolved key
  * is not shipped is skipped so another mod's overlay still gets its turn. See {@link FactorNames}.
  */
+@Internal
 public final class DerivedFactorAsset
         implements JsonAssetWithMap<String, DefaultAssetMap<String, DerivedFactorAsset>> {
 

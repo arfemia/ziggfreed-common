@@ -6,6 +6,7 @@ import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.component.system.tick.TickingSystem;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.cast.WorldEvictors;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The throttled half of an overhead indicator: once per world per tick the engine calls this, and
@@ -20,6 +21,7 @@ import com.ziggfreed.common.cast.WorldEvictors;
  * with nothing shown in it costs a map read; a world whose cadence has not come round costs a
  * clock read.
  */
+@Internal
 public final class OverheadFollowSystem extends TickingSystem<EntityStore> {
 
     @Override

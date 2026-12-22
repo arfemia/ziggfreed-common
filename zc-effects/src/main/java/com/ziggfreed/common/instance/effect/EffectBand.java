@@ -2,6 +2,7 @@ package com.ziggfreed.common.instance.effect;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * One rung of an {@link EffectBandLadder}: a band index paired with the
@@ -20,6 +21,7 @@ import javax.annotation.Nullable;
  * @param oneShot   advisory: true if this band's effect is meant as a timed
  *                  one-shot rather than a persistent swap
  */
+@Internal
 public record EffectBand(int bandIndex, @Nullable String effectId, boolean oneShot) {
 
     /** @return true when this band carries an actual effect id (non-null, non-blank). */

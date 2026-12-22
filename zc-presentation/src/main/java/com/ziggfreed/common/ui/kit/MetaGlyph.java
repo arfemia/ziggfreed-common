@@ -3,6 +3,8 @@ package com.ziggfreed.common.ui.kit;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import com.ziggfreed.common.util.Internal;
+
 /**
  * The one glyph a list row's meta line may open with, saying what kind of thing the row is before its words do:
  * none, a gold star, a scroll, or a clock. Each is a kit glyph ({@code Common/Glyphs/}) in its own ink, so a reader
@@ -10,6 +12,7 @@ import javax.annotation.Nullable;
  * the selected row it turns white with the row's words. Only a row size with a meta line
  * ({@link RowSize#hasMeta()}) draws it.
  */
+@Internal
 public enum MetaGlyph {
     NONE(null, null),
     STAR("#Star", ZigTokens.ACCENT),

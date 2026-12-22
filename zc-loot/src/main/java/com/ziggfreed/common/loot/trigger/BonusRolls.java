@@ -10,6 +10,7 @@ import javax.annotation.Nonnull;
 
 import com.ziggfreed.common.loot.LootEngine;
 import com.ziggfreed.common.loot.Roll;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * What a bonus row evaluates right now, resolved per moment rather than at fold time: a shared table
@@ -17,6 +18,7 @@ import com.ziggfreed.common.loot.Roll;
  * table takes effect at once. A table the row names that nothing answers to is skipped with ONE
  * warning ever per table id, however many moments ask, until {@link #reset()} re-arms it.
  */
+@Internal
 public final class BonusRolls {
 
     private final Set<String> warned = ConcurrentHashMap.newKeySet();

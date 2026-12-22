@@ -1,5 +1,7 @@
 package com.ziggfreed.common.ui.kit;
 
+import com.ziggfreed.common.util.Internal;
+
 /**
  * Where a talent stands for the player, as a tree node ({@link BoardNode}) and a medallion ({@link MedallionView}) draw
  * it: its row is not open yet ({@link #LOCKED}, a veil and the lock), it is open but there is nothing to take it with
@@ -9,6 +11,7 @@ package com.ziggfreed.common.ui.kit;
  * is read off its ranks, never a state of its own, and whether the page reads it or the player planned it are a node's
  * own fields.
  */
+@Internal
 public enum NodeState {
     LOCKED,
     NO_POINTS,

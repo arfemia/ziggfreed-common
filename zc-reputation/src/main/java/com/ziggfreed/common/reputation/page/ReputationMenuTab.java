@@ -12,11 +12,13 @@ import com.ziggfreed.common.reputation.ReputationService;
 import com.ziggfreed.common.reputation.ReputationText;
 import com.ziggfreed.common.ui.menu.MenuEntry;
 import com.ziggfreed.common.ui.menu.MenuSlot;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * When the shared menu offers Reputation: while the module is on and the player has met at least one
  * switched-on reputation (an entry of their own, or a standing other than 0). Asked on every paint.
  */
+@Internal
 public final class ReputationMenuTab {
 
     /** The tab's picture: a vanilla banner, so the tab has one on a server running no pack. */

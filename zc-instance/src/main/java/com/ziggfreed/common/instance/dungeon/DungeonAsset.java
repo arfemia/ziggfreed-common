@@ -32,6 +32,7 @@ import com.ziggfreed.common.instance.dungeon.omen.DungeonOmenAsset;
 import com.ziggfreed.common.loot.LootableAsset;
 import com.ziggfreed.common.loot.diminish.DiminishSpec;
 import com.ziggfreed.common.season.SeasonGate;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * One dungeon, as a file: {@code Server/ZiggfreedCommon/Dungeons/<Id>.json}. The filename is the id, and
@@ -89,6 +90,7 @@ import com.ziggfreed.common.season.SeasonGate;
  * the first {@code Omens.Count} of them (R1006: exact per tier per week, a higher tier's including a lower one's); and
  * a daily is a child file whose runs all share the day's seed.
  */
+@Internal
 public final class DungeonAsset implements JsonAssetWithMap<String, DefaultAssetMap<String, DungeonAsset>> {
 
     /** Where these files live. */

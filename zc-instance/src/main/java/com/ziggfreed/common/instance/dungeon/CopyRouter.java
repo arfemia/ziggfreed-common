@@ -16,6 +16,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.ziggfreed.common.instance.world.CopyKey;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Where a player entering a dungeon goes: which copy of it, and which area of that copy. Pure logic over
@@ -51,6 +52,7 @@ import com.ziggfreed.common.instance.world.CopyKey;
  * next read, so a copy the engine closed needs no listener here; a copy still stopping is kept, taking no
  * party, until its name is free. Every method is synchronized.
  */
+@Internal
 public final class CopyRouter {
 
     /** A copy whose recent average tick runs over this many milliseconds takes no new party (lead's call). */

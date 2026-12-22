@@ -25,6 +25,7 @@ import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType;
 import com.hypixel.hytale.server.core.modules.interaction.interaction.config.Interaction;
 import com.hypixel.hytale.server.core.modules.interaction.interaction.config.RootInteraction;
 import com.hypixel.hytale.server.core.universe.world.WorldConfig;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -43,6 +44,7 @@ import com.ziggfreed.common.util.SafeLog;
  * <p>Read once per boot, at {@code BootEvent} and on first use, whichever comes first. A failure
  * leaves the layer as it was and says so once.
  */
+@Internal
 public final class PortalGateways {
 
     /** One block that draws a map marker and teleports into an instance. */

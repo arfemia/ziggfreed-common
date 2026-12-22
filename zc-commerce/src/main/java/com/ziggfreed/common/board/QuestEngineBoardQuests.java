@@ -8,6 +8,7 @@ import com.ziggfreed.common.quest.QuestEngine;
 import com.ziggfreed.common.quest.QuestProgressStore;
 import com.ziggfreed.common.quest.QuestStatus;
 import com.ziggfreed.common.subject.Subject;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The real {@link BoardQuests}: a bounty is a quest, and this is where that stops being a slogan.
@@ -19,6 +20,7 @@ import com.ziggfreed.common.subject.Subject;
  * <p>A bounty id nothing answers to is not an error here: the pack that ships the contracts may
  * simply not be installed, so it reads as not carried, never completed, and refuses to be accepted.
  */
+@Internal
 public final class QuestEngineBoardQuests implements BoardQuests {
 
     private final QuestEngine quests;

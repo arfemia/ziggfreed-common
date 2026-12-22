@@ -14,6 +14,7 @@ import com.ziggfreed.common.calendar.spawn.CalendarSpawns;
 import com.ziggfreed.common.spawn.SpawnPlaces;
 import com.ziggfreed.common.occurrence.Occurrences;
 import com.ziggfreed.common.owner.OwnerFileBindings;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -26,6 +27,7 @@ import com.ziggfreed.common.util.SafeLog;
  * universe's own start, possibly before the spawning plugin sets up the rules already in its store, and a
  * rule the calendar wrote then would be set up twice (the engine refuses the second with a SEVERE line).
  */
+@Internal
 public final class CalendarBootstrap {
 
     private CalendarBootstrap() {

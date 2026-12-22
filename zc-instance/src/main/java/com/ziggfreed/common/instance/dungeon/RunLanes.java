@@ -3,6 +3,7 @@ package com.ziggfreed.common.instance.dungeon;
 import javax.annotation.Nonnull;
 
 import com.ziggfreed.common.instance.dungeon.layout.Cell;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Where a generated dungeon's runs stand in a copy, pure math with no engine type. A generated copy's areas are
@@ -23,6 +24,7 @@ import com.ziggfreed.common.instance.dungeon.layout.Cell;
  *       than {@link #WORLD_TOP} less that row reaches past the world's top ({@link #fitsHeight}).</li>
  * </ul>
  */
+@Internal
 public final class RunLanes {
 
     /** The blocks a player can see across, plus a chunk: 33 chunks of 32 (the engine's view radius tops at 32). */

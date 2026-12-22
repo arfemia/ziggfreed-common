@@ -10,6 +10,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.ziggfreed.common.encounter.asset.EncounterBindingAsset;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Boss fights as Records reads them: which binding row a recorded fight key belongs to ({@link #holds}, the Bosses
@@ -25,6 +26,7 @@ import com.ziggfreed.common.encounter.asset.EncounterBindingAsset;
  * bucket (the row's knobs changed since) is left out, so a pick never shows a half-read key. A fight fought inside a
  * dungeon area is filed under its run's source ({@code <key>@dungeon:<id>}), which {@link #holds} reads through.
  */
+@Internal
 public final class EncounterBoards {
 
     /** One recorded split of a fight's bucket: its party size and its difficulty label, null where the row does not split. */

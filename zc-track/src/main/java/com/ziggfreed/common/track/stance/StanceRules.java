@@ -27,7 +27,7 @@ import com.ziggfreed.common.track.pick.TrackPicks;
  * before it than its kind's {@code Max} allows. A face that does not count adds nothing and opens nothing; whether its
  * record row is freed is the settle's word ({@link #freed}).
  */
-public final class StanceRules {
+final class StanceRules {
 
     /** One held face that counts: its stance, the slot holding it, its pick id and its kind (each lower-cased). */
     public record LiveFace(@Nonnull String stanceId, @Nonnull String slotId, @Nonnull String faceId,

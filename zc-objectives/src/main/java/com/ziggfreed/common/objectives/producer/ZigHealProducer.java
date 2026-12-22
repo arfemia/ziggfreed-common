@@ -23,6 +23,7 @@ import com.ziggfreed.common.health.RecentHostileDamage;
 import com.ziggfreed.common.health.ZigHealGivenEvent;
 import com.ziggfreed.common.inventory.PlayerAccess;
 import com.ziggfreed.common.track.source.TrackSources;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -45,6 +46,7 @@ import com.ziggfreed.common.util.SafeLog;
  * moment goes out DEFERRED onto the healer's world thread ({@link PlayerMomentDispatch#fireDeferred}) and is counted
  * once that has settled; the credit is drawn as the heal lands.
  */
+@Internal
 public final class ZigHealProducer {
 
     /** The objective kind this producer feeds. */

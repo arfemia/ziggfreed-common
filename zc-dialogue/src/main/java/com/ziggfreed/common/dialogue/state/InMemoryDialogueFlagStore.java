@@ -1,5 +1,7 @@
 package com.ziggfreed.common.dialogue.state;
 
+import com.ziggfreed.common.util.Internal;
+
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -22,6 +24,7 @@ import javax.annotation.Nonnull;
  * consumer with a shorter window than a login - a minigame round, an instance visit - calls at its
  * own boundary; {@code DialogueBootstrap} already calls it when the player disconnects.
  */
+@Internal
 public final class InMemoryDialogueFlagStore {
 
     private static final Map<UUID, Set<String>> KEYS = new ConcurrentHashMap<>();

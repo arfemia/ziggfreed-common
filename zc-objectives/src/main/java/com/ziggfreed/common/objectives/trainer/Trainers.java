@@ -33,7 +33,7 @@ import com.ziggfreed.common.util.SafeLog;
  * against it. What this answers is also zc-track's {@code PickTrainers} seam: a pick whose named trainers none teach is
  * learned on its track's page.
  */
-public final class Trainers {
+final class Trainers {
 
     private Trainers() {
     }

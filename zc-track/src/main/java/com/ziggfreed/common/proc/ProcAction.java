@@ -24,6 +24,7 @@ import com.ziggfreed.common.asset.EditorSchema;
 import com.ziggfreed.common.damage.DamageCauseIds;
 import com.ziggfreed.common.factor.FactorFormula;
 import com.ziggfreed.common.loot.LootRef;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * One entry of a proc's {@code Actions}: one or more of its groups, run in a fixed order: the groups on the moment
@@ -51,6 +52,7 @@ import com.ziggfreed.common.loot.LootRef;
  * ]
  * }</pre>
  */
+@Internal
 public final class ProcAction {
 
     /** What every action's {@code AmountKey} says of itself to an author. */

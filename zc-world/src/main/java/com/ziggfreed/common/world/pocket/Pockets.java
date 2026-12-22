@@ -56,7 +56,7 @@ import com.ziggfreed.common.util.SafeLog;
  *
  * <p>Inert on a server that ships no pocket: nothing opens and every record stays empty. World thread.
  */
-public final class Pockets {
+final class Pockets {
 
     /** How an open went. */
     public enum Opened {

@@ -4,11 +4,13 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.hypixel.hytale.server.core.Message;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * One row the rail drew, in its {@code #MenuList} index order: a heading, a tab, or the gap between sections.
  * A tab carries the second line its entry gave for this paint ({@link MenuEntry#subline()}), or none.
  */
+@Internal
 public record MenuRow(@Nonnull Kind kind, @Nullable Message header, @Nullable MenuEntry entry,
                       @Nullable MenuSubline subline) {
 

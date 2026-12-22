@@ -27,6 +27,7 @@ import com.ziggfreed.common.ui.route.DestinationContext;
 import com.ziggfreed.common.ui.route.DestinationKind;
 import com.ziggfreed.common.ui.route.DestinationType;
 import com.ziggfreed.common.ui.route.Destinations;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.validation.Finding;
 
 /**
@@ -58,6 +59,7 @@ import com.ziggfreed.common.validation.Finding;
  * simply not be installed on the server doing the checking. One the mod gate refused is absent on
  * purpose and says nothing, since no line may name a dropped file.
  */
+@Internal
 public final class CommerceDestinations {
 
     /** The owner every registration here is attributed to. */

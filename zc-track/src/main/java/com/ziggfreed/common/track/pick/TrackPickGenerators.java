@@ -23,6 +23,7 @@ import com.ziggfreed.common.progress.asset.GeneratorAxisAsset;
 import com.ziggfreed.common.progress.asset.GeneratorCore;
 import com.ziggfreed.common.progress.asset.GeneratorSpec;
 import com.ziggfreed.common.progress.gate.GateSpec;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.validation.Finding;
 
 /**
@@ -42,6 +43,7 @@ import com.ziggfreed.common.validation.Finding;
  * <p>A generator's {@code Lock} is expanded apart ({@link #locks}): each combination a gate on the pick its
  * {@code IdPattern} spells, never a pick of its own, so a generator writing only a lock writes no pick here.
  */
+@Internal
 public final class TrackPickGenerators {
 
     /** What one generated pick is called in a finding written for the author. */

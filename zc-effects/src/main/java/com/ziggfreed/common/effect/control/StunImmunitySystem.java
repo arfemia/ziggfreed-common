@@ -32,7 +32,7 @@ import com.ziggfreed.common.util.SafeLog;
  * along its active effects; a server whose effects shed nothing and whose rules shrug no kind an effect family names
  * reads none.
  */
-public final class StunImmunitySystem extends EntityTickingSystem<EntityStore> {
+final class StunImmunitySystem extends EntityTickingSystem<EntityStore> {
 
     @Nonnull
     private final Set<Dependency<EntityStore>> dependencies =

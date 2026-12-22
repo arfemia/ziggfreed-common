@@ -1,5 +1,7 @@
 package com.ziggfreed.common.encounter.run;
 
+import com.ziggfreed.common.util.Internal;
+
 import javax.annotation.Nonnull;
 
 /**
@@ -15,6 +17,7 @@ import javax.annotation.Nonnull;
  * <p>A run this library's spawner attached is always kept, and renewed when its entity comes back
  * (a builder reload re-adds it): whoever spawned it here asked for one, whatever its script says.
  */
+@Internal
 public final class EncounterAttachGuard {
 
     /** What the attach does with the arriving entity. */

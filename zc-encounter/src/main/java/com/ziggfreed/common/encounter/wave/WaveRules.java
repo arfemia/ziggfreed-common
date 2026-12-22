@@ -6,6 +6,8 @@ import java.util.List;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import com.ziggfreed.common.util.Internal;
+
 /**
  * An endless wave run's schedule and ramp: which wave is a boss wave, which band slot of the script each other wave
  * raises and at which size, and how much tougher each raised creature is. Pure: it reads no clock and no engine, so
@@ -29,6 +31,7 @@ import javax.annotation.Nullable;
  * @param sizeEvery how many rotations of the bands one size holds, 1 or more
  * @param ramp      how much tougher each raised creature is, wave by wave
  */
+@Internal
 public record WaveRules(@Nullable Integer bossEvery, int bandWaves, @Nonnull List<Integer> bandSlots, int sizeMax,
         int sizeEvery, @Nonnull WaveRamp ramp) {
 

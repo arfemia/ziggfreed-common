@@ -5,6 +5,8 @@ import java.util.UUID;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import com.ziggfreed.common.util.Internal;
+
 /**
  * One move of a player's standing, as it landed: earned before and after (the worn reputation gain, the Cap and,
  * where the engine keeps the standing, its clamp all applied), the rank before and after, where standing now
@@ -15,6 +17,7 @@ import javax.annotation.Nullable;
  * reputation's track was prestiged, when it is at least the floor of the best rank ever reached. The Beyond steps
  * are read from that floor and the reputation's Every ({@link ReputationLadder#beyondSteps}).
  */
+@Internal
 public record ReputationChange(@Nonnull UUID playerId,
                                @Nonnull ReputationDef reputation,
                                int earnedBefore,

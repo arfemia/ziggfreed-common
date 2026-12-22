@@ -15,6 +15,7 @@ import com.hypixel.hytale.server.core.ui.builder.EventData;
 import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
 import com.hypixel.hytale.server.core.ui.builder.UIEventBuilder;
 import com.ziggfreed.common.i18n.Msg;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Paints tier cards ({@code Pages/ZigTierCard.ui}, the game's Chapter card): a host laid out Left is cleared and one
@@ -30,6 +31,7 @@ import com.ziggfreed.common.i18n.Msg;
  * own tooltip ({@link #tooltip}), since its fixed size may cut them short. Nothing inside a card carries a tooltip, so
  * a click anywhere on an open card reaches it.
  */
+@Internal
 public final class TierCardPainter {
 
     /** One appended card. */

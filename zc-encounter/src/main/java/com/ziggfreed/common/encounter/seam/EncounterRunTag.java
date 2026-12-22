@@ -6,6 +6,8 @@ import java.util.UUID;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import com.ziggfreed.common.util.Internal;
+
 /**
  * "Which zc run is this fight part of?": a fight inside a dungeon area belongs to the run its members belong to
  * (R105), so its records are filed under that run and a payout can name it. The library's instance module fills
@@ -16,6 +18,7 @@ import javax.annotation.Nullable;
  * defeat.
  */
 @FunctionalInterface
+@Internal
 public interface EncounterRunTag {
 
     /** Files every fight under no run: the posture with no fill. */

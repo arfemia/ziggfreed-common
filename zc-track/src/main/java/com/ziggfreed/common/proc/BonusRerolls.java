@@ -7,6 +7,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import javax.annotation.Nonnull;
 
 import com.ziggfreed.common.progress.runtime.Moment;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -15,6 +16,7 @@ import com.ziggfreed.common.util.SafeLog;
  * moment's rows. Until it is filled (a test, a server where that part never set up) a reroll does nothing, and says so
  * once. World thread, inside the moment's own dispatch.
  */
+@Internal
 public final class BonusRerolls {
 
     /** What rolls a moment's bonus rows again. */

@@ -17,6 +17,7 @@ import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType;
 import com.ziggfreed.common.asset.EditorSchema;
 import com.ziggfreed.common.match.NamePattern;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * What a temporary block swap takes and what it puts in its place, and how far around its centre it reaches: one
@@ -35,6 +36,7 @@ import com.ziggfreed.common.match.NamePattern;
  * {@code Radius} of the centre's column on the level, from {@code Down} layers below the centre's cell to {@code Up}
  * above it, nearest first, at most {@code Max}.
  */
+@Internal
 public final class BlockSwap {
 
     /** The block that opens a cell: the engine's own empty key. */

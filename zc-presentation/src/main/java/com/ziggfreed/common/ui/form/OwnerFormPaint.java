@@ -25,6 +25,7 @@ import com.ziggfreed.common.ui.kit.Hero;
 import com.ziggfreed.common.ui.kit.HeroPainter;
 import com.ziggfreed.common.ui.kit.ZigStyles;
 import com.ziggfreed.common.ui.owner.OwnerText;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Paints the owner form ({@code Pages/ZigOwnerFormPage.ui}) from its plan ({@link OwnerFormPlan}): the frame's hero
@@ -34,6 +35,7 @@ import com.ziggfreed.common.ui.owner.OwnerText;
  * with the line for adding one; and the two lines a form may name: its audit's problem count and its preview. The one
  * place the form's selectors are spelt; {@code KitSelectorsTest} walks every one.
  */
+@Internal
 public final class OwnerFormPaint {
 
     /** The page document. */

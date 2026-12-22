@@ -9,11 +9,13 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The groups a Records split sorts its things into ({@link RecordGroupAsset}), folded {@code defaults < pack < owner}
  * like every keyed asset type and resolved once per change into the groups in segment order.
  */
+@Internal
 public final class RecordGroupConfig extends AbstractKeyedAssetConfig<RecordGroupAsset> {
 
     private static final RecordGroupConfig INSTANCE = new RecordGroupConfig();

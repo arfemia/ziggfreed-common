@@ -18,6 +18,7 @@ import com.ziggfreed.common.objectives.marker.QuestMarkers;
 import com.ziggfreed.common.progress.runtime.ProgressionRuntime;
 import com.ziggfreed.common.progress.runtime.ProgressionTexts;
 import com.ziggfreed.common.quest.QuestEngine;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 import com.ziggfreed.common.worldmap.Gateways;
 import com.ziggfreed.common.worldmap.WaypointService;
@@ -33,6 +34,7 @@ import com.ziggfreed.common.worldmap.WaypointTarget;
  * nearest gateway still follows the player, because the resolver reads where they stand on every map
  * update.
  */
+@Internal
 public final class QuestWaypoints implements QuestMarkerListener {
 
     /** The provider key, and the prefix of every marker id. */

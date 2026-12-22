@@ -6,6 +6,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.ziggfreed.common.ui.route.Destination;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Where a {@code Start} quest row goes once the conversation has decided WHICH quest it is about.
@@ -20,6 +21,7 @@ import com.ziggfreed.common.ui.route.Destination;
  * {@code "Ready": true} simply does not fire and the ladder carries on, which is the same fail-closed
  * rule every unanswerable question in a conversation follows.
  */
+@Internal
 public final class DialogueQuestView {
 
     private static final AtomicReference<Router> INSTALLED = new AtomicReference<>();

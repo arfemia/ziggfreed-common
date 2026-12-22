@@ -24,6 +24,7 @@ import com.ziggfreed.common.ui.route.Destination;
 import com.ziggfreed.common.ui.route.DestinationContext;
 import com.ziggfreed.common.ui.route.DestinationType;
 import com.ziggfreed.common.ui.route.Destinations;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -42,6 +43,7 @@ import com.ziggfreed.common.util.SafeLog;
  * with nothing to click, for any dungeon (a week board), and {@code LineKey} puts a line of the board's own under the
  * dungeon's name.
  */
+@Internal
 public final class DungeonDestinations {
 
     public static final String OWNER = "ziggfreedcommon";

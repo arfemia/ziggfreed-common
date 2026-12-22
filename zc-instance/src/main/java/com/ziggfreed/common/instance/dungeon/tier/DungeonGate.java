@@ -7,6 +7,7 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -15,6 +16,7 @@ import com.ziggfreed.common.util.SafeLog;
  * {@link DungeonGatePage}, where the party picks; any other goes straight in as before. The block's
  * {@code ZigEnterDungeon} and the {@code Dungeon} destination both ask here first.
  */
+@Internal
 public final class DungeonGate {
 
     private DungeonGate() {

@@ -19,7 +19,7 @@ import com.ziggfreed.common.instance.dungeon.tier.TierNames;
  * {@code ziggfreedcommon.party.lang}, resolved on the reader's own client, and the board's readings of a notice: what
  * it is for, its notes, its title. A name is the caller's (a page's display name, a chat line's plain one).
  */
-public final class PartyBoardText {
+final class PartyBoardText {
 
     /** The key family every line here resolves under. */
     public static final String PREFIX = "ziggfreedcommon.party.board.";

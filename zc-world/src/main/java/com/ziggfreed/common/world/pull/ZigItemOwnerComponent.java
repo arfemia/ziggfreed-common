@@ -19,7 +19,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
  * world change and a restart. Its save is append-only: a new fact is a new leaf. Registered by {@link PullBootstrap}
  * at setup, before any world loads.
  */
-public final class ZigItemOwnerComponent implements Component<EntityStore> {
+final class ZigItemOwnerComponent implements Component<EntityStore> {
 
     /** The registered type, or null until {@link #register} runs. */
     @Nullable

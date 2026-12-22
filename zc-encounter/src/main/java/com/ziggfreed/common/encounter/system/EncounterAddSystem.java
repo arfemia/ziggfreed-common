@@ -16,6 +16,7 @@ import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.spawning.SpawnLineage;
 import com.ziggfreed.common.encounter.event.Encounters;
 import com.ziggfreed.common.encounter.run.EncounterRuns;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -29,6 +30,7 @@ import com.ziggfreed.common.util.SafeLog;
  * scales it ({@code EncounterTickSystem}). An NPC loaded from a chunk already carries its lineage, so
  * it raises no notice here and a reload never scales an add twice.
  */
+@Internal
 public final class EncounterAddSystem extends RefChangeSystem<EntityStore, SpawnLineage> {
 
     @Nonnull

@@ -19,6 +19,7 @@ import com.ziggfreed.common.loot.stamp.StatWords;
 import com.ziggfreed.common.stats.condition.ActConditions;
 import com.ziggfreed.common.ui.kit.Stat;
 import com.ziggfreed.common.ui.kit.Tone;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * What a pick's grants give, as the lines a tree page lists. A {@code Stat} grant's amount reads as every stat does
@@ -28,6 +29,7 @@ import com.ziggfreed.common.ui.kit.Tone;
  * ({@code grant.kind.<kind>}) reads that line; any other kind one plain line. Grant kinds carry no wording of their own
  * yet, so this is where they read. The stance page lists a face's grants and what holding it adds through it too.
  */
+@Internal
 public final class TreeGrants {
 
     private TreeGrants() {

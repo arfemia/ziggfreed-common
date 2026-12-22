@@ -13,7 +13,7 @@ import com.ziggfreed.common.i18n.Msg;
  * {@code ziggfreedcommon.look.command.lang}; a command and argument DESCRIPTION is a key too, which the engine's help
  * resolves.
  */
-public final class LookCommandMessages {
+final class LookCommandMessages {
 
     /** The key family every line here resolves under (the shipped file name, minus {@code .lang}). */
     public static final String PREFIX = "ziggfreedcommon.look.command.";

@@ -4,6 +4,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.ziggfreed.common.subject.Subject;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The narrow slice of the quest lifecycle the board engine drives.
@@ -18,6 +19,7 @@ import com.ziggfreed.common.subject.Subject;
  * board is bound to that board, so the quest engine's own completion predicate refuses a hand-in
  * anywhere else. No bounty author writes any of that; the board engine stamps it on every accept.
  */
+@Internal
 public interface BoardQuests {
 
     /** A seam that knows about no quests at all. Every read is empty and every write does nothing. */

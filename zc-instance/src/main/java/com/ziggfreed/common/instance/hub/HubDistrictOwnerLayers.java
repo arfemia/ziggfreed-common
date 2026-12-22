@@ -7,6 +7,7 @@ import javax.annotation.Nonnull;
 import com.ziggfreed.common.asset.OwnerLayerReader;
 import com.ziggfreed.common.owner.OwnerFileBinding;
 import com.ziggfreed.common.progress.gate.GateSpec;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.OwnerFiles;
 
 /**
@@ -26,6 +27,7 @@ import com.ziggfreed.common.util.OwnerFiles;
  * owner entry has nothing to inherit from until the packs have landed; an entry gated on a missing mod, or retuning a
  * district the gate kept out, is dropped. A copy already open keeps its layout until it closes.
  */
+@Internal
 public final class HubDistrictOwnerLayers {
 
     /** The owner file the districts are read from. */

@@ -10,6 +10,7 @@ import com.hypixel.hytale.server.core.modules.entity.tracker.EntityTrackerSystem
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.i18n.Msg;
 import com.ziggfreed.common.i18n.PlainText;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -17,6 +18,7 @@ import com.ziggfreed.common.util.SafeLog;
  * text, queued to the attacker's viewer alone, only when the attacker is a player who can see the target. The packet
  * takes plain text, so the word is read from its lang key in the server's language. Never throws.
  */
+@Internal
 public final class HitWords {
 
     private HitWords() {

@@ -2,6 +2,7 @@ package com.ziggfreed.common.instance.leaderboard.command;
 
 import com.hypixel.hytale.server.core.command.system.basecommands.AbstractCommandCollection;
 import com.hypixel.hytale.server.core.permissions.provider.HytalePermissionsProvider;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * {@code /zigleaderboard} - the library's records screens, from the command line.
@@ -16,6 +17,7 @@ import com.hypixel.hytale.server.core.permissions.provider.HytalePermissionsProv
  * server running nothing but this library still keeps its boss fights' records, and still gets a way
  * to read them. {@code clock} is the one owner verb, in the world-editor group on its own.
  */
+@Internal
 public final class ZigLeaderboardCommand extends AbstractCommandCollection {
 
     public ZigLeaderboardCommand() {

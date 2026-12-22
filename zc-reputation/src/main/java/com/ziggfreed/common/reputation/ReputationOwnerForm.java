@@ -19,6 +19,7 @@ import com.ziggfreed.common.owner.OwnerLifts;
 import com.ziggfreed.common.reputation.asset.ReputationAsset;
 import com.ziggfreed.common.reputation.asset.ReputationConfig;
 import com.ziggfreed.common.reputation.asset.ReputationOwnerLayers;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The Reputations owner form's binding ({@code Server/ZiggfreedCommon/OwnerForms/Reputations.json}, an Entries form over
@@ -34,6 +35,7 @@ import com.ziggfreed.common.reputation.asset.ReputationOwnerLayers;
  * <p>A change reads back through the store's own owner read and a rebuild of the reputations' tracks, the way a
  * pack load does, so a cap or a prestige reaches the next gain without a restart.
  */
+@Internal
 public final class ReputationOwnerForm {
 
     /** The owner file's id as an owner form names it: its path under {@code mods/}. */

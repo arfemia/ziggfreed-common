@@ -22,6 +22,7 @@ import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.entity.PlayerActivity;
 import com.ziggfreed.common.track.source.ItemSpawnedMobs;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -30,6 +31,7 @@ import com.ziggfreed.common.util.SafeLog;
  * ({@link Started}), which also arms the spot for an item that stands a creature up ({@code source.ItemSpawnedMobs}).
  * A disconnect forgets the player ({@link #onDisconnect}). Registered by the track module's bootstrap.
  */
+@Internal
 public final class ActivityWatch {
 
     private ActivityWatch() {

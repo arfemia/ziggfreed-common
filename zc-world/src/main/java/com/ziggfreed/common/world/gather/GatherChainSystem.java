@@ -16,7 +16,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
  * by hand steps it on. A block a gather shape breaks for them ({@link ShapedBreaks#active}) is not a swing of theirs,
  * so it never steps the chain.
  */
-public final class GatherChainSystem extends EntityEventSystem<EntityStore, BreakBlockEvent> {
+final class GatherChainSystem extends EntityEventSystem<EntityStore, BreakBlockEvent> {
 
     public GatherChainSystem() {
         super(BreakBlockEvent.class);

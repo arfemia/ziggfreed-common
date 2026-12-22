@@ -7,6 +7,7 @@ import java.util.Set;
 import java.util.TreeSet;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 
 import com.hypixel.hytale.logger.HytaleLogger;
 import com.hypixel.hytale.server.core.event.events.BootEvent;
@@ -179,6 +180,7 @@ import com.ziggfreed.common.ui.owner.OwnerMenuBootstrap;
 import com.ziggfreed.common.ui.owner.OwnerText;
 import com.ziggfreed.common.ui.owner.OwnerTile;
 import com.ziggfreed.common.ui.route.RouteBootstrap;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.RetiredLibrarySettings;
 import com.ziggfreed.common.util.SafeLog;
 import com.ziggfreed.common.util.ZigScheduler;
@@ -269,6 +271,7 @@ import com.ziggfreed.common.world.temp.TempBlocksBootstrap;
  * pass. The escape hatch is {@code // ROOT-LOGIC-OK: <reason>} with a real reason, and reaching for
  * it should feel like a defeat.
  */
+@Internal
 public class ZiggfreedCommonPlugin extends JavaPlugin {
 
     /**
@@ -909,16 +912,29 @@ public class ZiggfreedCommonPlugin extends JavaPlugin {
     /**
      * The hub's named spots span two modules that cannot see each other: an NPC placement (zc-dialogue) stands on a
      * spot of a hub district (zc-instance) through the {@code ziggfreedcommon:hub} anchor provider, which the root
-     * registers as a plain type adapter over {@code HubAnchors.resolve}, and the hub audit reads which placements stand
-     * on hub spots, and whether each is switched on, off the placement store. Neither side decides anything here.
+     * registers as a plain type adapter over {@code HubAnchors.resolve} and {@code whyAbsent}, and the hub audit
+     * reads which placements stand on hub spots, and whether each is switched on, off the placement store. Neither
+     * side decides anything here.
      */
     private void registerHubSeams() {
         try {
-            AnchorResolverRegistry.register(HubAnchors.PROVIDER, HubAnchors.OWNER, request ->
-                    HubAnchors.resolve(request.world(), request.params()).stream()
-                            .map(spot -> new AnchorPosition(AnchorPosition.AnchorKind.CUSTOM,
-                                    HubAnchors.instanceId(spot), spot.x(), spot.y(), spot.z(), spot.yaw()))
-                            .toList());
+            AnchorResolverRegistry.register(HubAnchors.PROVIDER, HubAnchors.OWNER,
+                    new AnchorResolverRegistry.AnchorResolver() {
+                        @Nonnull
+                        @Override
+                        public List<AnchorPosition> resolve(@Nonnull AnchorResolverRegistry.AnchorRequest request) {
+                            return HubAnchors.resolve(request.world(), request.params()).stream()
+                                    .map(spot -> new AnchorPosition(AnchorPosition.AnchorKind.CUSTOM,
+                                            HubAnchors.instanceId(spot), spot.x(), spot.y(), spot.z(), spot.yaw()))
+                                    .toList();
+                        }
+
+                        @Nullable
+                        @Override
+                        public String whyAbsent(@Nonnull AnchorResolverRegistry.AnchorRequest request) {
+                            return HubAnchors.whyAbsent(request.world(), request.params());
+                        }
+                    });
             HubValidator.placementAnchors(() -> NpcPlacementConfig.getInstance().customAnchorParams(HubAnchors.PROVIDER));
             HubValidator.placementSwitchedOn(NpcPlacementConfig.getInstance()::isSwitchedOn);
             HubValidator.placementWaitsOnDistrict((placement, district) ->

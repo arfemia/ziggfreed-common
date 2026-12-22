@@ -8,6 +8,7 @@ import com.hypixel.hytale.server.core.ui.Value;
 import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
 
 import com.ziggfreed.common.ui.UiRetint;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Paints {@code @ZigAccentBar} ({@code Common/ZigKit.ui}): a bar in a colour of its own, such as a tree branch's on a
@@ -16,6 +17,7 @@ import com.ziggfreed.common.ui.UiRetint;
  * bar's width, and coloured through its Background; painted both ways, so a partial update repaints a live bar whole.
  * The page says how wide the bar is drawn, since a document cannot hand its width to Java.
  */
+@Internal
 public final class AccentBarPainter {
 
     private AccentBarPainter() {

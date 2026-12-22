@@ -7,6 +7,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.ziggfreed.common.loot.reward.RewardSpec;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * One {@link InstanceReward} as a store writes it to disk, the Gson shape {@link PendingRewardStore} and
@@ -17,6 +18,7 @@ import com.ziggfreed.common.loot.reward.RewardSpec;
  * <p>Both are additive: a file written before one was kept has none and reads exactly as it did, and a
  * build that does not know one skips it, so neither store's version moves for them.
  */
+@Internal
 public final class StoredReward {
 
     private String kind;

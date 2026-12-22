@@ -6,12 +6,14 @@ import javax.annotation.Nullable;
 import com.hypixel.hytale.metrics.metric.HistoricMetric;
 import com.hypixel.hytale.server.core.universe.Universe;
 import com.hypixel.hytale.server.core.universe.world.World;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The router's questions about a world, answered by the running server: is it loaded and running, and how
  * long its ticks have taken lately. Callable from any thread; it reads the world's own tick history, which
  * the world thread writes, so the answer is a moment's reading and never a lock.
  */
+@Internal
 public final class LiveWorlds implements CopyRouter.WorldProbe {
 
     /** The one probe. */

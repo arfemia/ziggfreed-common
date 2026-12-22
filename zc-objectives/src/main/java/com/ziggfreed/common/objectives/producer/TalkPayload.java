@@ -13,5 +13,5 @@ import com.ziggfreed.common.progress.runtime.MomentPayload;
  *
  * @param credit the conversation exactly as the talk-credit engine handed it to the library's sink
  */
-public record TalkPayload(@Nonnull TalkCredit credit) implements MomentPayload {
+record TalkPayload(@Nonnull TalkCredit credit) implements MomentPayload {
 }

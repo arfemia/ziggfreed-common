@@ -8,6 +8,7 @@ import com.hypixel.hytale.protocol.packets.interface_.NotificationStyle;
 
 import com.ziggfreed.common.feedback.Notify;
 import com.ziggfreed.common.usegate.ZigUseGateRefusedEvent;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -20,6 +21,7 @@ import com.ziggfreed.common.util.SafeLog;
  * <p>REGISTRATION ONLY, like every root file: no loop, switch or else here, pinned by
  * {@code RootRegistrationOnlyTest}.
  */
+@Internal
 public final class UseGateNoticeBridge {
 
     /** The notice tag prefix; the refusing gate's id, lower-cased, follows it. */

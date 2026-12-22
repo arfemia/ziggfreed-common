@@ -10,6 +10,7 @@ import javax.annotation.Nullable;
 
 import com.ziggfreed.common.match.MatchKey;
 import com.ziggfreed.common.match.MomentTable;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Which row covers a name in a moment: the fold and the most-specific match every bonus table
@@ -31,6 +32,7 @@ import com.ziggfreed.common.match.MomentTable;
  *
  * @param <E> the table's own row type
  */
+@Internal
 public final class BonusTable<E extends BonusEntry> {
 
     /** One row as authored for the fold: its parsed key, the key rows collapse on, the row. */

@@ -20,7 +20,7 @@ import com.ziggfreed.common.util.SafeLog;
  * Worn gear adds no standing, so nothing is checked on an equip: a rank a write outside zc moved (the admin
  * {@code /reputation}) is folded into the track, silently, and checked at the player's next change or world entry.
  */
-public final class ReputationRankTriggers {
+final class ReputationRankTriggers {
 
     private ReputationRankTriggers() {
     }

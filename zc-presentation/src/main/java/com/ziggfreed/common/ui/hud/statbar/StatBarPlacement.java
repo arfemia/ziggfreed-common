@@ -9,6 +9,7 @@ import com.hypixel.hytale.codec.KeyedCodec;
 import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.ziggfreed.common.asset.EditorSchema;
 import com.ziggfreed.common.ui.hud.panel.HudSpotPosition;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Where a stat bar sits: against another HUD ({@code Beside}, the key that HUD is registered under, with the
@@ -17,6 +18,7 @@ import com.ziggfreed.common.ui.hud.panel.HudSpotPosition;
  * {@code Width}. {@code Beside} wins while that HUD is on the player's screen; {@code Position} is where the bar
  * stands when no such HUD is installed for them. Every leaf is nullable and inherited, so an owner restates one.
  */
+@Internal
 public final class StatBarPlacement {
 
     /** The side of the other HUD a bar sits on when the file names none, and the word for it. */

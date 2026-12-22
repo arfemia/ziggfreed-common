@@ -14,6 +14,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.ziggfreed.common.stats.EquippedSnapshot;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The folded gear sets turned around: item id to the sets it belongs to, so a recompute asks only
@@ -34,6 +35,7 @@ import com.ziggfreed.common.stats.EquippedSnapshot;
  * set, and every reader of a set (the recompute, its notices, a page) asks {@link #set} for the set as
  * it applies, never the raw store, whose answer for a joined set lacks its layers' tiers.
  */
+@Internal
 public final class GearSetIndex {
 
     /** Set files in id order without regard to case: the order every walk here and the fold use. */

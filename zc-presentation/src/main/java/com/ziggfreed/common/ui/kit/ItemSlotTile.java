@@ -6,6 +6,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.hypixel.hytale.server.core.Message;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * One item of a collection grid: its picture; whether the player has had it ({@code owned}: the complete tile and its
@@ -14,6 +15,7 @@ import com.hypixel.hytale.server.core.Message;
  * glyph, the tooltip saying what it needs). A mystery is never owned, and neither is a locked one: owning an item
  * shows it for good.
  */
+@Internal
 public record ItemSlotTile(@Nonnull String id, @Nonnull Picture picture, boolean owned, boolean mystery,
         @Nullable Message glyph, @Nullable Message tooltip, boolean locked) {
 

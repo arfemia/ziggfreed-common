@@ -32,6 +32,7 @@ import com.ziggfreed.common.loot.pity.PityLedger;
 import com.ziggfreed.common.loot.reward.LootRewardKinds;
 import com.ziggfreed.common.loot.reward.RewardKinds;
 import com.ziggfreed.common.subject.Subject;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 import com.ziggfreed.common.util.ZigScheduler;
 
@@ -53,6 +54,7 @@ import com.ziggfreed.common.util.ZigScheduler;
  * fails closed everywhere else. A site's audit warns of a table it names that gates on the player
  * ({@link LootableAsset#gatesOnPlayer}).
  */
+@Internal
 public final class ClaimRolls {
 
     /** The name a deferred command keeps for whoever presses Claim. */

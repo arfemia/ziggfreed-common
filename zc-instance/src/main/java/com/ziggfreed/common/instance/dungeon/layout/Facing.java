@@ -1,5 +1,7 @@
 package com.ziggfreed.common.instance.dungeon.layout;
 
+import com.ziggfreed.common.util.Internal;
+
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
@@ -7,6 +9,7 @@ import javax.annotation.Nullable;
  * The way a door faces, out of its room, on the engine's compass ({@code Vector3iUtil}: North is -Z, East +X,
  * South +Z, West -X). A closed vocabulary, authored as its word and read without regard to case.
  */
+@Internal
 public enum Facing {
     NORTH("North", 0, -1),
     EAST("East", 1, 0),

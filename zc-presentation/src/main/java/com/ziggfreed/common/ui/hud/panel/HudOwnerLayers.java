@@ -5,6 +5,7 @@ import java.nio.file.Path;
 import javax.annotation.Nonnull;
 
 import com.ziggfreed.common.asset.OwnerLayerReader;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.OwnerFiles;
 
 /**
@@ -32,6 +33,7 @@ import com.ziggfreed.common.util.OwnerFiles;
  * <p>Read from each store's own load event, since an owner entry has nothing to inherit from until
  * the packs have landed; the HUD settings page writes the panels file and re-reads it the same way.
  */
+@Internal
 public final class HudOwnerLayers {
 
     /** Where a server owner's files live. */

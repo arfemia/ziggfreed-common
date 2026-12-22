@@ -14,6 +14,7 @@ import com.hypixel.hytale.server.core.modules.time.WorldTimeResource;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.encounter.asset.EncounterBindingAsset;
 import com.ziggfreed.common.encounter.event.Encounters;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -25,6 +26,7 @@ import com.ziggfreed.common.util.SafeLog;
  * decided inside a system (the death latch, the signal bridge) and the store refuses a structural
  * change from there; the component lands when the buffer flushes, before the next tick reads it.
  */
+@Internal
 public final class EncounterRest {
 
     private EncounterRest() {

@@ -17,6 +17,7 @@ import com.ziggfreed.common.asset.EditorSchema;
 import com.ziggfreed.common.factor.FactorContext;
 import com.ziggfreed.common.factor.FactorFormula;
 import com.ziggfreed.common.stats.condition.Nearby;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.world.BlockAsk;
 import com.ziggfreed.common.world.temp.BlockSwap;
 import com.ziggfreed.common.world.temp.BlockSwaps;
@@ -36,6 +37,7 @@ import com.ziggfreed.common.world.temp.BlockSwaps;
  * already holds has its time topped up, so a held group keeps the cells around its holder swapped while it is on and
  * lets each come back once they move on.
  */
+@Internal
 public final class SwapBlocksStep {
 
     /** How long a swap lasts unless written, in seconds. */

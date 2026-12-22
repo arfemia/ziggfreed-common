@@ -18,6 +18,7 @@ import javax.annotation.Nullable;
 import com.ziggfreed.common.inventory.ItemLineage;
 import com.ziggfreed.common.match.NameMatchRank;
 import com.ziggfreed.common.match.NamePattern;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The folded use gates turned around for the moment's question "which gates is this about?": per axis, every
@@ -30,6 +31,7 @@ import com.ziggfreed.common.match.NamePattern;
  * {@value ItemLevelTags#GROUP} group are kept apart, for the one question they answer: does an owner switch an
  * item's {@code ZigLevel} tag off ({@link #switchesOffTag})?
  */
+@Internal
 public final class UseGateIndex {
 
     /** No gates at all: every question answers nothing. */

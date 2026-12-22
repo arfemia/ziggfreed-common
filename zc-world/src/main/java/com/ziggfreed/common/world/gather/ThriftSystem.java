@@ -26,6 +26,7 @@ import com.hypixel.hytale.server.core.modules.entitystats.EntityStatMap;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.world.PlaceProbe;
 import com.ziggfreed.common.stats.CeilingTags;
 import com.ziggfreed.common.stats.StatHolds;
@@ -56,6 +57,7 @@ import com.ziggfreed.common.world.placed.PlacedBlockLedger;
  * <p>Every player placement is also remembered for the shaped and recent-placement rules, whether or not any thrift
  * applies. Ordered after {@link BlockRuleSystems.RefusedPlacement}, so a refused placement arrives cancelled.
  */
+@Internal
 public final class ThriftSystem extends EntityEventSystem<EntityStore, PlaceBlockEvent> {
 
     /** The base thrift stat; its file names the cap. */

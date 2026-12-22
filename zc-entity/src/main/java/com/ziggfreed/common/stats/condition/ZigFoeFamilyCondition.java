@@ -23,6 +23,7 @@ import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.ziggfreed.common.asset.EditorSchema;
 import com.ziggfreed.common.i18n.LangCatalog;
 import com.ziggfreed.common.i18n.Msg;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * An entity condition: is the entity a creature of a foe family, a member of any of the game's own NPC groups
@@ -41,6 +42,7 @@ import com.ziggfreed.common.i18n.Msg;
  * { "Id": "ZigFoeFamily", "Groups": [ "Zig_Foe_Undead" ] }
  * }</pre>
  */
+@Internal
 public final class ZigFoeFamilyCondition extends Condition implements ActWords.Described {
 
     /** The authored {@code "Id"} name. */

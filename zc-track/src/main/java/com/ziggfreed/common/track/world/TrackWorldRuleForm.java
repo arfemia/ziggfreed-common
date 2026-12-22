@@ -17,6 +17,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.ziggfreed.common.owner.OwnerFileBinding;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.OwnerFiles;
 
 /**
@@ -40,6 +41,7 @@ import com.ziggfreed.common.util.OwnerFiles;
  * binding's one reserved setting ({@code OwnerFileBinding.Builder.reserved}): the form's switch above its list writes it
  * at the file's root, on unless the file writes false, and no other {@code $} key is ever written.
  */
+@Internal
 public final class TrackWorldRuleForm {
 
     /** The binding's id: what the form's {@code File} names. */

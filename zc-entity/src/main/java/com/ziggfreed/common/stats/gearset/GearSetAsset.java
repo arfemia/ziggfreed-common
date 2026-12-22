@@ -25,6 +25,7 @@ import com.ziggfreed.common.codec.InheritMapCodec;
 import com.ziggfreed.common.progress.gate.GateSpec;
 import com.ziggfreed.common.progress.gate.StoreGates;
 import com.ziggfreed.common.text.ContentTextAsset;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * A GEAR SET, written as content: {@code Server/ZiggfreedCommon/GearSets/<Set_Id>.json}. The set id
@@ -86,6 +87,7 @@ import com.ziggfreed.common.text.ContentTextAsset;
  * adds nothing, and one whose set is not loaded, or which joins another layer, is dropped (the
  * validator names it). Read the folded sets through {@link GearSetIndex#set}, never the raw store.
  */
+@Internal
 public final class GearSetAsset implements JsonAssetWithMap<String, DefaultAssetMap<String, GearSetAsset>> {
 
     /** Where these files live. */

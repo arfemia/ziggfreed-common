@@ -48,6 +48,7 @@ import com.ziggfreed.common.encounter.wave.WaveDamage;
 import com.ziggfreed.common.encounter.wave.WaveRamp;
 import com.ziggfreed.common.encounter.wave.WaveRules;
 import com.ziggfreed.common.util.EntityIdentifierUtil;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -61,6 +62,7 @@ import com.ziggfreed.common.util.SafeLog;
  * <p>Not parallel: members are player entities that may stand in two overlapping fights at once,
  * which is the same reason the engine's own member tick is serial.
  */
+@Internal
 public final class EncounterTickSystem extends EntityTickingSystem<EntityStore> {
 
     private final Set<Dependency<EntityStore>> dependencies = Set.of(

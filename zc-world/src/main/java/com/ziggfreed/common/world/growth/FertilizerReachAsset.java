@@ -13,6 +13,7 @@ import com.ziggfreed.common.asset.EditorSchema;
 import com.ziggfreed.common.factor.FactorFormula;
 import com.ziggfreed.common.progress.gate.GateSpec;
 import com.ziggfreed.common.progress.gate.StoreGates;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * One fertilizer reach rule: a player who meets its {@code Requires} fertilizes a square {@code Across} blocks wide
@@ -33,6 +34,7 @@ import com.ziggfreed.common.progress.gate.StoreGates;
  * talent's line quotes a rule's width through the pick-text word {@code @fertilizer:<rule id>.Across}
  * ({@link FertilizerReachConfig#word}).
  */
+@Internal
 public final class FertilizerReachAsset implements JsonAssetWithMap<String, DefaultAssetMap<String, FertilizerReachAsset>> {
 
     /** Where these are authored. */

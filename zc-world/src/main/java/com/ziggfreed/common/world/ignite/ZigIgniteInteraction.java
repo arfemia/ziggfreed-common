@@ -33,7 +33,7 @@ import com.ziggfreed.common.util.SafeLog;
  * { "Type": "ZigIgnite", "Radius": 2 }
  * }</pre>
  */
-public final class ZigIgniteInteraction extends SimpleInstantInteraction {
+final class ZigIgniteInteraction extends SimpleInstantInteraction {
 
     /** The authored {@code "Type"} name. */
     public static final String TYPE_NAME = "ZigIgnite";

@@ -21,7 +21,7 @@ import com.ziggfreed.common.util.SafeLog;
  * foe whose rules come to shrug that kind sheds the effect ({@link StunImmunitySystem}). An entity holding no guard
  * costs one field read.
  */
-public final class GuardHoldSystem extends EntityTickingSystem<EntityStore> {
+final class GuardHoldSystem extends EntityTickingSystem<EntityStore> {
 
     @Nonnull
     private final Query<EntityStore> query = Query.and(DamageDataComponent.getComponentType(),

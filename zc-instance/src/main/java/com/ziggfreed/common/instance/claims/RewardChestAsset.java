@@ -15,6 +15,7 @@ import com.ziggfreed.common.asset.EditorSchema;
 import com.ziggfreed.common.encounter.asset.EncounterBindingAsset;
 import com.ziggfreed.common.loot.LootableAsset;
 import com.ziggfreed.common.loot.diminish.DiminishSpec;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * One reward chest, as a file: {@code Server/ZiggfreedCommon/RewardChests/<Id>.json}, the filename its id. Every
@@ -55,6 +56,7 @@ import com.ziggfreed.common.loot.diminish.DiminishSpec;
  * <p>{@code Open} lets only the players the source credited open it today; it is a group so that a later leaf (anyone
  * near, a party near) can sit beside {@code Credited} without changing a file.
  */
+@Internal
 public final class RewardChestAsset implements JsonAssetWithMap<String, DefaultAssetMap<String, RewardChestAsset>> {
 
     /** Where these files live. */

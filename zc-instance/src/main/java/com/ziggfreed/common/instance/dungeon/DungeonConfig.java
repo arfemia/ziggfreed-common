@@ -4,6 +4,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The dungeons in force, folded {@code defaults < pack < owner} like every keyed asset type: the pack layer
@@ -13,6 +14,7 @@ import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
  *
  * <p>Read it lazily, after {@code LoadedAssetsEvent}: nothing here is meaningful at setup.
  */
+@Internal
 public final class DungeonConfig extends AbstractKeyedAssetConfig<DungeonAsset> {
 
     private static final DungeonConfig INSTANCE = new DungeonConfig();

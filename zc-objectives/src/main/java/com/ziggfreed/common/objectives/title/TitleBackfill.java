@@ -57,7 +57,7 @@ import com.ziggfreed.common.util.SafeLog;
  * player's world thread, at the ready event's LATE beat (registered by {@link TitleBootstrap}), after the
  * runtime's own maintenance pass has queued.
  */
-public final class TitleBackfill {
+final class TitleBackfill {
 
     private TitleBackfill() {
     }

@@ -8,6 +8,7 @@ import com.hypixel.hytale.server.core.prefab.PrefabRotation;
 import com.hypixel.hytale.server.core.prefab.selection.buffer.impl.IPrefabBuffer;
 import com.ziggfreed.common.instance.dungeon.layout.Box;
 import com.ziggfreed.common.instance.dungeon.layout.Cell;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * One prefab placement as the painter ({@link PrefabPaint#paint}) reads it, in world blocks: a generated dungeon's
@@ -15,6 +16,7 @@ import com.ziggfreed.common.instance.dungeon.layout.Cell;
  * and turn, then the spawner children they hold, every write clipped to {@link #box()}; a cell no pass listed takes
  * {@link #fillBlock()} when it names one.
  */
+@Internal
 public interface PaintPiece {
 
     /** What the piece is, for a warning line: its room or district id and the prefab it pastes. */

@@ -14,6 +14,7 @@ import com.ziggfreed.common.i18n.Msg;
 import com.ziggfreed.common.registry.RegistryLedger;
 import com.ziggfreed.common.stats.StatAliases;
 import com.ziggfreed.common.text.ContentTextAsset;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -47,6 +48,7 @@ import com.ziggfreed.common.util.SafeLog;
  * <p>A factor no file names answers {@code null}, and the asking surface falls back to its own
  * generic requirements line - which is the visible cue to author an overlay.
  */
+@Internal
 public final class FactorNames {
 
     /**

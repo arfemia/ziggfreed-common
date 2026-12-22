@@ -8,6 +8,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.hypixel.hytale.server.core.universe.world.World;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The hub's named spots as an NPC placement reads them: its {@code Custom} anchor
@@ -19,10 +20,12 @@ import com.hypixel.hytale.server.core.universe.world.World;
  * <p>For a spot no district in force stands in the copy (its district switched off, gated out or left off the map),
  * the placement stays absent, unless its {@code Params} also write {@code "OrArrival": true}: then the character waits
  * by the arrival instead ({@link HubPlan#byArrival}), so a character players need to leave the hub (the porter) is
- * always there. The hub audit names a spot that resolves nowhere without that fallback, and a typo either way.
+ * always there. A spot of a dressing the copy does not wear is left out quietly ({@link #whyAbsent}), so switching a
+ * dressing off takes what stands on it along. The hub audit names a spot that resolves nowhere without that fallback, and a typo either way.
  *
  * <p>The library registers the provider with the placement engine at setup (the wiring root, which sees both modules).
  */
+@Internal
 public final class HubAnchors {
 
     /** The provider id a placement's {@code Custom} anchor names. */
@@ -55,6 +58,34 @@ public final class HubAnchors {
         }
         List<HubPlan.Spot> spots = hub.plan().spots(param(params, DISTRICT), param(params, ANCHOR));
         return spots.isEmpty() && orArrival(params) ? List.of(HubPlan.byArrival()) : spots;
+    }
+
+    /**
+     * Why a spot {@link #resolve} finds nowhere is meant to be missing from {@code world}: it is a spot of a dressing
+     * this copy does not wear (its season is not running, its owner switched it off, another took its place), so the
+     * placement goes with the dressing. Null for any other miss (no hub copy, a copy whose districts could not be
+     * read, a district no file declares, a spot its file does not name), which stays a mistake to report.
+     */
+    @Nullable
+    public static String whyAbsent(@Nullable World world, @Nonnull Map<String, String> params) {
+        ZigHubWorldGenProvider hub = ZigHubWorldGenProvider.of(world);
+        String district = param(params, DISTRICT);
+        if (hub == null || district == null || hub.plan().isBare()) {
+            return null;
+        }
+        return unworn(HubDistrictConfig.getInstance().resolve(district), param(params, ANCHOR),
+                hub.plan().dressings());
+    }
+
+    /** The pure core of {@link #whyAbsent}: {@code file} is the folded district file, null for none. */
+    @Nullable
+    static String unworn(@Nullable HubDistrictAsset file, @Nullable String anchor,
+            @Nonnull List<HubDressings.Dressing> worn) {
+        if (file == null || !file.isDressing() || file.anchor(anchor) == null
+                || HubDressings.wears(worn, file.getId())) {
+            return null;
+        }
+        return "its spot belongs to the hub dressing '" + file.getId() + "', which this copy does not wear";
     }
 
     /** Do {@code params} ask for the spot by the arrival when their own stands nowhere? */

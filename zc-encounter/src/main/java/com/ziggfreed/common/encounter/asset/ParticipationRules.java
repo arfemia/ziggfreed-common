@@ -8,6 +8,7 @@ import javax.annotation.Nullable;
 
 import com.ziggfreed.common.match.NameMatchRank;
 import com.ziggfreed.common.match.NamePattern;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.world.MatchRank;
 import com.ziggfreed.common.world.WorldSelector;
 
@@ -26,6 +27,7 @@ import com.ziggfreed.common.world.WorldSelector;
  * <p>Pure: it takes strings and rule objects and returns one, so a test drives it with fixtures and
  * no engine.
  */
+@Internal
 public final class ParticipationRules {
 
     private ParticipationRules() {

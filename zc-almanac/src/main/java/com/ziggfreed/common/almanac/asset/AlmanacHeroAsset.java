@@ -7,6 +7,7 @@ import com.hypixel.hytale.codec.KeyedCodec;
 import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.ziggfreed.common.asset.EditorSchema;
 import com.ziggfreed.common.ui.page.PlateComposition;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The top of a season's Almanac page, a season page's {@code Hero} group: a shipped image, a hero the
@@ -33,6 +34,7 @@ import com.ziggfreed.common.ui.page.PlateComposition;
  * page, or the owner) replaces the inherited one whole, and one written badly keeps the inherited one with a
  * warning.
  */
+@Internal
 public final class AlmanacHeroAsset {
 
     @Nullable private String art;

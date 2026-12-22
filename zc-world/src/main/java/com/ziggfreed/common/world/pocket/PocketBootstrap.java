@@ -9,6 +9,7 @@ import com.ziggfreed.common.inventory.ZigInventoryHeldEvent;
 import com.ziggfreed.common.owner.OwnerFileBinding;
 import com.ziggfreed.common.owner.OwnerFileBindings;
 import com.ziggfreed.common.ui.kit.LedgerContributions;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Wires pockets at plugin {@code setup()}: the saved record ({@link PocketsComponent}), registered before any world
@@ -19,6 +20,7 @@ import com.ziggfreed.common.ui.kit.LedgerContributions;
  * {@code pockets.json} the Pockets screen writes. The pocket store
  * registers with the other framework stores. Registration only; called once from {@code ZiggfreedCommonPlugin.setup()}.
  */
+@Internal
 public final class PocketBootstrap {
 
     private PocketBootstrap() {

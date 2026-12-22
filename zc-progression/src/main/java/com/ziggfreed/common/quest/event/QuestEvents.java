@@ -9,6 +9,7 @@ import javax.annotation.Nullable;
 
 import com.hypixel.hytale.event.IEvent;
 import com.ziggfreed.common.event.NativeEventSeam;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Fires the quest engine's native event POJOs on the shared engine event bus.
@@ -29,6 +30,7 @@ import com.ziggfreed.common.event.NativeEventSeam;
  * harness, a unit JVM with no bus at all - and a host in the last two cases installs a publisher of
  * its own to see what would have gone out. Nothing on a live server ever calls {@link #publishTo}.
  */
+@Internal
 public final class QuestEvents {
 
     /**

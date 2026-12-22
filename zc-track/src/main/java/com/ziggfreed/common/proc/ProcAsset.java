@@ -29,6 +29,7 @@ import com.ziggfreed.common.progress.gate.GateSpec;
 import com.ziggfreed.common.progress.gate.StoreGates;
 import com.ziggfreed.common.stats.condition.ConditionalStatAsset;
 import com.ziggfreed.common.track.TrackFactors;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * A proc: when a moment happens to a player who meets its {@code Requires} (a talent through
@@ -65,6 +66,7 @@ import com.ziggfreed.common.track.TrackFactors;
  * compared lower-cased ({@link ProcConfig}), so a proc that must act before another on the same moment writes a lower
  * {@code Order}, never an id spelt to sort first.
  */
+@Internal
 public final class ProcAsset implements JsonAssetWithMap<String, DefaultAssetMap<String, ProcAsset>> {
 
     /** Where the procs live under a pack's {@code Server/} folder. */

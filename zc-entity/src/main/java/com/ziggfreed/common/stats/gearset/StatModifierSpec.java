@@ -9,6 +9,7 @@ import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.hypixel.hytale.server.core.modules.entitystats.modifier.Modifier;
 import com.hypixel.hytale.server.core.modules.entitystats.modifier.StaticModifier;
 import com.ziggfreed.common.asset.EditorSchema;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * One stat modifier as an item authors it: the SAME three leaves a native item's
@@ -33,6 +34,7 @@ import com.ziggfreed.common.asset.EditorSchema;
  * as it does on an item. What goes on the stat map is still the engine's own value:
  * {@link #toModifier()} builds a {@code StaticModifier}.
  */
+@Internal
 public final class StatModifierSpec {
 
     /** Added to the channel. */

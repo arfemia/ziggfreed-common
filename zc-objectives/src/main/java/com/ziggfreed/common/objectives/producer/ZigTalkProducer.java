@@ -11,6 +11,7 @@ import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.ziggfreed.common.npc.TalkCredit;
 import com.ziggfreed.common.npc.TalkCredits;
 import com.ziggfreed.common.progress.DispatchOptions;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Turns a credited conversation into quest and achievement progress: one {@code TALK_TO_NPC} for the
@@ -33,6 +34,7 @@ import com.ziggfreed.common.progress.DispatchOptions;
  *
  * <p>World thread: the credit carries the caller's live store and player ref straight through.
  */
+@Internal
 public final class ZigTalkProducer {
 
     /** Fired once per credited conversation for the primary, and once per claimed alias. */

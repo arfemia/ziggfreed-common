@@ -13,7 +13,7 @@ import com.ziggfreed.common.i18n.Msg;
  * ({@code family.<id>}, lower-cased) when one ships, else its id, so a mod names its own family by shipping that one
  * key.
  */
-public final class GatherText {
+final class GatherText {
 
     /** The key family every line here resolves under. */
     public static final String PREFIX = "ziggfreedcommon.gather.";

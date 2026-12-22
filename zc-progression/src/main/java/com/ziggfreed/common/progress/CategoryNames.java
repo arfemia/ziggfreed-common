@@ -10,6 +10,7 @@ import com.hypixel.hytale.server.core.Message;
 import com.ziggfreed.common.i18n.ContentKeys;
 import com.ziggfreed.common.i18n.Msg;
 import com.ziggfreed.common.progress.asset.CategoryPresentationAsset;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * What a category and a subcategory are CALLED, and the accent a category is marked in: the one
@@ -33,6 +34,7 @@ import com.ziggfreed.common.progress.asset.CategoryPresentationAsset;
  * <p>Takes the shared {@link CategoryPresentationAsset} so either engine's category file can be
  * handed in; the convention prefix is the only thing that differs between the two kinds.
  */
+@Internal
 public final class CategoryNames {
 
     /** The convention key prefix an achievement category (and its subcategories) is named under. */

@@ -17,7 +17,7 @@ import com.ziggfreed.common.subject.Subject;
  * the bus with no compile-time dependency beyond the event classes; a host running without a bus (a
  * harness, a unit JVM) redirects the family through {@link #publishTo}.
  */
-public final class CurrencyEvents {
+final class CurrencyEvents {
 
     private static final NativeEventSeam SEAM = new NativeEventSeam("[currency]");
 

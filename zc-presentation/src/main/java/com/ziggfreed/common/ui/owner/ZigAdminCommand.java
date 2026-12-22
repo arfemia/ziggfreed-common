@@ -22,7 +22,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
  * opens (a consumer's own admin rule, where one filled it), and refuses in so many words. It needs a player, since a
  * page needs a screen.
  */
-public final class ZigAdminCommand extends AbstractPlayerCommand {
+final class ZigAdminCommand extends AbstractPlayerCommand {
 
     /** The command. */
     public static final String NAME = "zigadmin";

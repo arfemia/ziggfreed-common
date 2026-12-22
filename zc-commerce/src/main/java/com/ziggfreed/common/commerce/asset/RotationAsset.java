@@ -11,6 +11,7 @@ import com.hypixel.hytale.codec.KeyedCodec;
 import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.ziggfreed.common.time.DurationGroup;
 import com.ziggfreed.common.asset.EditorSchema;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * HOW OFTEN a rotating set changes: on the calendar, or on a plain repeating span.
@@ -35,6 +36,7 @@ import com.ziggfreed.common.asset.EditorSchema;
  * <p>Every leaf is {@code appendInherited}, so a file with a {@code Parent} can move the rollover
  * time and keep the cadence it did not mention.
  */
+@Internal
 public final class RotationAsset {
 
     /** {@code Period} authored as a day. */

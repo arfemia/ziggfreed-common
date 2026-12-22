@@ -17,6 +17,7 @@ import com.hypixel.hytale.server.core.asset.type.entityeffect.config.RemovalBeha
 import com.hypixel.hytale.server.core.entity.effect.EffectControllerComponent;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.effect.EffectAdds;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -31,6 +32,7 @@ import com.ziggfreed.common.util.SafeLog;
  * <p>World thread only: pass the interaction's command buffer from inside a tick, and the store from
  * a task hopped onto the world.
  */
+@Internal
 public final class Costumes {
 
     /** What one attempt to put a costume on came to. Nothing changed unless it is {@link #DRESSED}. */

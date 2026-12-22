@@ -24,7 +24,7 @@ import com.ziggfreed.common.util.SafeLog;
  * {@code Stun}) and a fight's own stun effects stay; a value that names no effect sheds nothing. Read from the effect
  * files as they load; nothing else is kept.
  */
-public final class StunImmunity {
+final class StunImmunity {
 
     private static final Object LOCK = new Object();
     private static final AtomicBoolean BUILD_FAILURE_LOGGED = new AtomicBoolean();

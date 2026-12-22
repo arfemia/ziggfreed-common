@@ -9,12 +9,15 @@ import java.time.temporal.ChronoUnit;
 
 import javax.annotation.Nonnull;
 
+import com.ziggfreed.common.util.Internal;
+
 /**
  * When one run is: from {@code start} up to, not including, {@code end}, both on the event's own clock (a wall
  * clock, read in the event's zone). A run of whole days starts at a midnight and ends at the midnight after its
  * last day; a run with a time of day starts then and lasts its length. The run belongs to the year its start
  * falls in; its end may fall in the next. In a zone, its end is always after its start ({@link #endMs}).
  */
+@Internal
 public record RunDays(@Nonnull LocalDateTime start, @Nonnull LocalDateTime end) {
 
     public RunDays {

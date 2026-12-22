@@ -16,6 +16,7 @@ import com.hypixel.hytale.component.system.RefSystem;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.chunk.section.ChunkSection;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 import com.ziggfreed.common.world.TickingSections.SectionPos;
 
@@ -35,6 +36,7 @@ import com.ziggfreed.common.world.TickingSections.SectionPos;
  * the sweep runs on the world's task queue ({@code NpcPlacementReconciler.requestSweep}), never here. Never
  * throws.
  */
+@Internal
 public final class PropSectionWatch {
 
     private PropSectionWatch() {

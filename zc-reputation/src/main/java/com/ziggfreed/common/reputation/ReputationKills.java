@@ -17,7 +17,7 @@ import com.ziggfreed.common.reputation.asset.ReputationAsset;
  * while that calendar event runs ({@link ReputationAsset.Kill#live}, asked on each kill). Pure but for that
  * reading: membership is asked through the predicate the engine seam answers.
  */
-public final class ReputationKills {
+final class ReputationKills {
 
     /** The kill moment's kind: zc-objectives' {@code ZigMobKillProducer.KIND}, which this module cannot see. */
     public static final String KILL_KIND = "KILL_ENTITY";

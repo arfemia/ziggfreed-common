@@ -19,12 +19,14 @@ import com.ziggfreed.common.text.ContentTextAsset;
 import com.ziggfreed.common.ui.page.BannerAsset;
 import com.ziggfreed.common.ui.page.LinkAsset;
 import com.ziggfreed.common.ui.page.PlateComposition;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * This module's authoring reference, {@code zc-almanac/SCHEMA.md}: the Almanac page file (a season's or a standing
  * one) and each part its {@code Sections} may place, rendered from their codecs by zc-progression's
  * {@link SchemaDocWriter}, and regenerated on demand with {@code :zc-almanac:generateSchemaDocs} through the lane.
  */
+@Internal
 public final class AlmanacSchemaDocs {
 
     /** The reference, in reading order: the page, its parts, then the shared groups. */

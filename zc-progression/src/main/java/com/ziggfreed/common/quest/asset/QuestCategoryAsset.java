@@ -11,6 +11,7 @@ import com.hypixel.hytale.assetstore.map.DefaultAssetMap;
 import com.hypixel.hytale.assetstore.map.JsonAssetWithMap;
 import com.hypixel.hytale.codec.Codec;
 import com.ziggfreed.common.progress.asset.CategoryPresentationAsset;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * How one QUEST category is presented: where it sits in a list, what icon stands for it, what it is
@@ -31,6 +32,7 @@ import com.ziggfreed.common.progress.asset.CategoryPresentationAsset;
  * <p>Folders under the type root are organisational: the id comes from the FILE name alone, so two
  * files sharing a basename are one category, and the later one wins.
  */
+@Internal
 public final class QuestCategoryAsset extends CategoryPresentationAsset
         implements JsonAssetWithMap<String, DefaultAssetMap<String, QuestCategoryAsset>> {
 

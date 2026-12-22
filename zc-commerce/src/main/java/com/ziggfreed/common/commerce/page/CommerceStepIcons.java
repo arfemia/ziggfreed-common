@@ -13,6 +13,7 @@ import com.ziggfreed.common.progress.ObjectiveDef;
 import com.ziggfreed.common.progress.ObjectiveKind;
 import com.ziggfreed.common.progress.runtime.ProgressionIconSource;
 import com.ziggfreed.common.progress.runtime.ProgressionRuntime;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * What a step about this module's own vocabulary looks like: a WALLET drawn with its own icon, a
@@ -29,6 +30,7 @@ import com.ziggfreed.common.progress.runtime.ProgressionRuntime;
  * picture, because drawing something for a wallet or a board that does not exist on this server is
  * exactly the wrong-picture promise the ladder exists to avoid.
  */
+@Internal
 public final class CommerceStepIcons {
 
     private CommerceStepIcons() {

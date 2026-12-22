@@ -8,6 +8,7 @@ import java.util.function.Function;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -22,6 +23,7 @@ import com.ziggfreed.common.util.SafeLog;
  * <p>A source that throws costs only its own sections (logged under the surface's tag); a surface where no source
  * returned a section {@link #isEmpty() is empty}.
  */
+@Internal
 public final class ContributedLedger {
 
     /** Between a source's id and its own row or section id. */

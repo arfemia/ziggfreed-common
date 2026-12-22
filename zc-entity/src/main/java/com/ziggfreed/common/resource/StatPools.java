@@ -29,6 +29,7 @@ import com.hypixel.hytale.server.core.modules.entitystats.asset.EntityStatType;
 import com.ziggfreed.common.asset.AssetStoreWriter;
 import com.ziggfreed.common.asset.OwnerLayerReader;
 import com.ziggfreed.common.owner.OwnerFileBinding;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.OwnerFiles;
 import com.ziggfreed.common.util.SafeLog;
 
@@ -51,6 +52,7 @@ import com.ziggfreed.common.util.SafeLog;
  * {@code Amount} replaced, under the pack {@value #OWNER_PACK}. A pool back at its shipped values is written back as
  * shipped, never removed, so the stat's index never moves. The stat's other leaves, its conditions and tags stand.
  */
+@Internal
 public final class StatPools {
 
     /** The native stat tag that lists a pool on the owner's screen. */

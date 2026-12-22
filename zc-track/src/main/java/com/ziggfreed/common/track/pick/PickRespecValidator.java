@@ -9,6 +9,7 @@ import javax.annotation.Nonnull;
 
 import com.ziggfreed.common.proc.ProcAsset;
 import com.ziggfreed.common.track.TrackValidator;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 import com.ziggfreed.common.validation.Finding;
 
@@ -26,6 +27,7 @@ import com.ziggfreed.common.validation.Finding;
  *       where written, not kept), which clears nothing.</li>
  * </ul>
  */
+@Internal
 public final class PickRespecValidator {
 
     public static final String RESPEC_WITHOUT_KIND = "RESPEC_WITHOUT_KIND";

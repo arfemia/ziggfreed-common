@@ -1,5 +1,7 @@
 package com.ziggfreed.common.commerce.asset;
 
+import com.ziggfreed.common.util.Internal;
+
 /**
  * The in-game Asset Editor pick-list ids the commerce codecs declare, so an author picks a currency
  * or a storefront from a list instead of retyping an id.
@@ -13,6 +15,7 @@ package com.ziggfreed.common.commerce.asset;
  * editor's request event. Only name a dataset this library actually serves: an unserved id renders
  * an EMPTY pick list, which is worse for an author than a plain text field.
  */
+@Internal
 public final class CommerceEditorDataSets {
 
     /** Every currency id any layer defines. */

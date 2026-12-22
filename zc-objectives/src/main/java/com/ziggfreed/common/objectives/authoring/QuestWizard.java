@@ -33,6 +33,7 @@ import com.ziggfreed.common.i18n.LangCatalog;
 import com.ziggfreed.common.i18n.Msg;
 import com.ziggfreed.common.npc.NpcIdentities;
 import com.ziggfreed.common.quest.asset.QuestAsset;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -51,6 +52,7 @@ import com.ziggfreed.common.util.SafeLog;
  * <p>The Quest Tool opens it on what it points at: a character becomes the giver, a creature a "kill" step, a block a
  * "break" step, an item on the ground a "pick up" step. World thread, as every wizard method.
  */
+@Internal
 public final class QuestWizard implements AuthoringWizard {
 
     /** The wizard's and its tool's id: its author node is {@code ziggfreedcommon.author.quest}. */

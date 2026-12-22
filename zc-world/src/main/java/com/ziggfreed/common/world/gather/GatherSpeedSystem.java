@@ -48,7 +48,7 @@ import com.ziggfreed.common.world.placed.PlacedBlockLedger;
  * nothing client-side. Ordered after {@link BlockRuleSystems.AttributedDamage}, so a refused hit arrives cancelled
  * and is left alone.
  */
-public final class GatherSpeedSystem extends EntityEventSystem<EntityStore, DamageBlockEvent> {
+final class GatherSpeedSystem extends EntityEventSystem<EntityStore, DamageBlockEvent> {
 
     /** The base speed stat every block reads, which a holder condition's stat pairs with; its file names the cap. */
     public static final String SPEED_STAT = "GatherSpeed";

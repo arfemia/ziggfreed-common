@@ -8,9 +8,11 @@ import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.inventory.PlayerAccess;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /** The way in to the Settings tab, for the destination and {@code /zighud}. World thread. */
+@Internal
 public final class SettingsPages {
 
     private SettingsPages() {

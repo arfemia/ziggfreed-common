@@ -6,6 +6,7 @@ import com.hypixel.hytale.server.core.event.events.player.PlayerDisconnectEvent;
 import com.hypixel.hytale.server.core.plugin.PluginBase;
 import com.ziggfreed.common.objectives.runtime.ProgressionDefaults;
 import com.ziggfreed.common.progress.runtime.ProgressionRuntime;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 import com.ziggfreed.common.world.growth.ZigFarmBlockReadyEvent;
 
@@ -16,6 +17,7 @@ import com.ziggfreed.common.world.growth.ZigFarmBlockReadyEvent;
  * readiness of placed farming blocks ({@link ZigFarmBlockReadyEvent}, read for how long a harvested block sat full),
  * and the forgetting of a departing player's note. Registration only.
  */
+@Internal
 public final class BlockMomentBootstrap {
 
     private BlockMomentBootstrap() {

@@ -11,6 +11,7 @@ import com.ziggfreed.common.i18n.ContentKeys;
 import com.ziggfreed.common.ui.hud.command.HudMessages;
 import com.ziggfreed.common.ui.hud.panel.HudSpotAsset;
 import com.ziggfreed.common.ui.hud.panel.HudSpotConfig;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The entries of a "where it sits" dropdown for one surface: a first entry meaning "no spot of my own"
@@ -18,6 +19,7 @@ import com.ziggfreed.common.ui.hud.panel.HudSpotConfig;
  * surface ({@link HudSpotConfig#offeredFor}), in listing order. ONE list for the Settings tab and the
  * server's HUD layout page.
  */
+@Internal
 public final class SpotOptions {
 
     /** The value of the first entry: no pick of the player's own (or, on the server page, the shipped file's). */

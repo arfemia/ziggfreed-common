@@ -21,6 +21,7 @@ import com.ziggfreed.common.calendar.moon.MoonSource;
 import com.ziggfreed.common.occurrence.Occurrence;
 import com.ziggfreed.common.occurrence.OccurrenceSource;
 import com.ziggfreed.common.occurrence.Recurrence;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -58,6 +59,7 @@ import com.ziggfreed.common.util.SafeLog;
  * {@link #isLive}, and one whose Live leads round a loop is refused ({@link LiveRule#loopFrom}). A force beats the
  * condition: forced on it is live until cleared ({@link #forceConditionOn}), forced off it is not.
  */
+@Internal
 public final class CalendarService implements OccurrenceSource {
 
     private final CalendarEventConfig config;

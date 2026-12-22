@@ -16,7 +16,7 @@ import com.ziggfreed.common.factor.FactorContext;
  * player with no record yet has done nothing, so a thing never done reads zero for them too, and a key is matched
  * without regard to case.
  */
-public final class StatsCounterSource implements CounterSource {
+final class StatsCounterSource implements CounterSource {
 
     @Override
     @Nullable

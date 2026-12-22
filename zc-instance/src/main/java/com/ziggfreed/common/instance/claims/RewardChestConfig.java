@@ -3,6 +3,7 @@ package com.ziggfreed.common.instance.claims;
 import javax.annotation.Nonnull;
 
 import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The reward chests in force ({@link RewardChestAsset}), folded {@code defaults < pack < owner} like every keyed asset
@@ -12,6 +13,7 @@ import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
  *
  * <p>Read it lazily, after {@code LoadedAssetsEvent}: nothing here is meaningful at setup.
  */
+@Internal
 public final class RewardChestConfig extends AbstractKeyedAssetConfig<RewardChestAsset> {
 
     private static final RewardChestConfig INSTANCE = new RewardChestConfig();

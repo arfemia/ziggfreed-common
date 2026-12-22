@@ -17,6 +17,7 @@ import com.hypixel.hytale.server.core.modules.entity.damage.DamageModule;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.damage.DamageCauseIds;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -27,6 +28,7 @@ import com.ziggfreed.common.util.SafeLog;
  * included, already off it, and the amount rounded), so the amount is what the player's health lost. A cancelled
  * fall, one on an invulnerable player and one that lands for nothing fire nothing.
  */
+@Internal
 public final class ZigFallDamageProducer extends DamageEventSystem {
 
     /** The objective kind this producer feeds. */

@@ -9,6 +9,7 @@ import javax.annotation.Nullable;
 
 import com.ziggfreed.common.counter.CounterMap;
 import com.ziggfreed.common.counter.Counters;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The ONE way a tally is named in a player's Almanac record. Every season's tally of a stat is
@@ -20,6 +21,7 @@ import com.ziggfreed.common.counter.Counters;
  * mark), {@code |} or {@code :} (the save format's joins), nor start with {@code $} (reserved for the
  * Almanac's own tallies, {@link #ATTENDED}, {@link #RUNS} and {@link #OWNED}). {@link #usableId} is the one check.
  */
+@Internal
 public final class AlmanacKeys {
 
     /** The tally a season's attendance is kept under. Never an authored stat name. */

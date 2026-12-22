@@ -8,6 +8,7 @@ import com.hypixel.hytale.codec.KeyedCodec;
 import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.ziggfreed.common.asset.EditorSchema;
 import com.ziggfreed.common.ui.hud.HudPosition;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Where a panel hangs from, as a FILE states it: a corner preset and two pixel offsets from the
@@ -19,6 +20,7 @@ import com.ziggfreed.common.ui.hud.HudPosition;
  * {@link HudPanelAsset} (an inline restatement over the placement a panel names), so the two
  * files spell a position the same way and an author learns it once.
  */
+@Internal
 public final class HudSpotPosition {
 
     @Nullable protected String preset;

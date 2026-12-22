@@ -37,7 +37,7 @@ import com.ziggfreed.common.ui.kit.Progress;
  * <p>Pure over what it is handed: built from the catalogues, asked with an engine and a subject. An achievement or
  * quest the player cannot see (hidden, out of circulation, gated) is never named.
  */
-public final class TitleSources {
+final class TitleSources {
 
     /** What a title comes from. */
     public enum Kind {

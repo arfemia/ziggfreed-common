@@ -6,6 +6,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.hypixel.hytale.server.core.Message;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * A talent read whole, as {@link MedallionPainter} draws it ({@code @ZigMedallion}, the tree page's panel head and the
@@ -16,6 +17,7 @@ import com.hypixel.hytale.server.core.Message;
  * reward sheen plays once on this paint), and its face's side ({@link MedallionPainter#FACE} or
  * {@link MedallionPainter#FACE_SMALL}).
  */
+@Internal
 public record MedallionView(@Nonnull Picture picture, @Nullable String frame, @Nonnull Message name,
         @Nullable Message tag, @Nullable Message rank, int taken, int ranks, @Nonnull NodeState state,
         @Nullable Message plan, boolean shine, int face) {

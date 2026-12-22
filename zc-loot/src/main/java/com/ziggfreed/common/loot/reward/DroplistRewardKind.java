@@ -17,6 +17,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.asset.EditorPick;
 import com.ziggfreed.common.instance.reward.NativeLootService;
 import com.ziggfreed.common.subject.Subject;
+import com.ziggfreed.common.util.Internal;
 
 import org.joml.Vector3d;
 
@@ -71,6 +72,7 @@ import org.joml.Vector3d;
  * command only previews a roll in chat. An id no asset claims rolls empty and is warned once, never
  * fatal.
  */
+@Internal
 public final class DroplistRewardKind implements RewardHandler {
 
     /** The kind id content writes. */

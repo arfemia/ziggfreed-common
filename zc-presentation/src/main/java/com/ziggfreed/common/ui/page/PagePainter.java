@@ -8,12 +8,14 @@ import javax.annotation.Nullable;
 import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
 import com.hypixel.hytale.server.core.ui.builder.UIEventBuilder;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Paints a composed page's body: one template per section, appended into the page's section host in the
  * plan's order, each filled by its part's painter under {@code host[i]}. The page's own document declares the
  * host (a {@code Group} laid out {@code Top}); every id inside a section is its part's template's.
  */
+@Internal
 public final class PagePainter {
 
     private PagePainter() {

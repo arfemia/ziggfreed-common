@@ -22,6 +22,7 @@ import com.ziggfreed.common.codec.Vec3;
 import com.ziggfreed.common.instance.hub.HubLots.Size;
 import com.ziggfreed.common.progress.gate.GateSpec;
 import com.ziggfreed.common.season.SeasonGate;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * One district of the temple hub, as a file: {@code Server/ZiggfreedCommon/HubDistricts/<Id>.json}, the filename its
@@ -68,6 +69,7 @@ import com.ziggfreed.common.season.SeasonGate;
  * <p>Every group is an orthogonal knob and every leaf is nullable: unauthored means the default each getter names, and
  * under native {@code Parent} a child keeps every leaf it does not restate.
  */
+@Internal
 public final class HubDistrictAsset implements JsonAssetWithMap<String, DefaultAssetMap<String, HubDistrictAsset>> {
 
     /** Where these files live. */

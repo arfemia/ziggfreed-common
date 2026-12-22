@@ -16,6 +16,7 @@ import com.hypixel.hytale.codec.schema.SchemaContext;
 import com.hypixel.hytale.codec.schema.config.Schema;
 import com.hypixel.hytale.codec.schema.config.StringSchema;
 import com.hypixel.hytale.codec.util.RawJsonReader;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * A string field an author may write WITHOUT quotes when the value is a number or a boolean:
@@ -38,6 +39,7 @@ import com.hypixel.hytale.codec.util.RawJsonReader;
  * .INSTANCE)}); a field with a known numeric meaning wants a real numeric codec instead, which is
  * what gets range validation and a number schema in the editor.
  */
+@Internal
 public final class ScalarStringCodec implements Codec<String> {
 
     public static final ScalarStringCodec INSTANCE = new ScalarStringCodec();

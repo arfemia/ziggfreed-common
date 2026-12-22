@@ -11,6 +11,7 @@ import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
 import com.ziggfreed.common.i18n.Msg;
 import com.ziggfreed.common.ui.UiRetint;
 import com.ziggfreed.common.ui.icon.ItemQualityLook;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Paints a {@link MedallionView} into the kit's {@code @ZigMedallion} ({@code Common/ZigKit.ui}): an inline instance a
@@ -22,6 +23,7 @@ import com.ziggfreed.common.ui.icon.ItemQualityLook;
  * locked (the veil alone while switched off); the game's gold check at its top rank; its place in the plan; up to {@link #PIPS} diamonds lit for the ranks taken (none past that many ranks); its
  * name under the gold mask; and one line under it, where the talent sits in copper and its rank beside it.
  */
+@Internal
 public final class MedallionPainter {
 
     /** One medallion appended on its own. */

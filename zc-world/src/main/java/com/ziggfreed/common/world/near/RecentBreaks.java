@@ -12,6 +12,7 @@ import javax.annotation.Nullable;
 import com.hypixel.hytale.server.core.event.events.player.PlayerDisconnectEvent;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.ziggfreed.common.match.MatchKey;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -24,6 +25,7 @@ import com.ziggfreed.common.util.SafeLog;
  * <p>In memory only, never saved; a player's rings go when they leave. Thread-safe: a player's breaks arrive on their
  * world's thread and a ring is read on the same, but a player in another world reads and writes their own.
  */
+@Internal
 public final class RecentBreaks {
 
     /** The most breaks one ring keeps. */

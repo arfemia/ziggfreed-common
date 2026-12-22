@@ -40,7 +40,7 @@ import com.ziggfreed.common.world.BlockRuleSystems;
  * tool must be the same, still in the active hotbar slot, still whole. A hit that broke the tool is not undone, which is
  * why the stat is held under 100. A creative-mode hit, which wears nothing, is left alone.
  */
-public final class GatherCareSystem extends EntityEventSystem<EntityStore, DamageBlockEvent> {
+final class GatherCareSystem extends EntityEventSystem<EntityStore, DamageBlockEvent> {
 
     /** The care stat; its file names the cap. */
     public static final String CARE_STAT = "GatherCare";

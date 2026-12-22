@@ -5,12 +5,14 @@ import java.util.List;
 import com.ziggfreed.common.owner.OwnerFileBindings;
 import com.ziggfreed.common.owner.OwnerLift;
 import com.ziggfreed.common.owner.OwnerLifts;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
  * The gather shapes' and gather rules' owner files as ones an in-game editor may write ({@code gather-shapes.json},
  * {@code gather-rules.json}). Called once from the wiring root's {@code setup()}. Registration only.
  */
+@Internal
 public final class GatherOwnerBootstrap {
 
     private GatherOwnerBootstrap() {

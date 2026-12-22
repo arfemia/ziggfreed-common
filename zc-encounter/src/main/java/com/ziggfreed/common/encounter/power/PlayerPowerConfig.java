@@ -7,6 +7,7 @@ import javax.annotation.Nonnull;
 import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
 import com.ziggfreed.common.asset.OwnerLayerReader;
 import com.ziggfreed.common.owner.OwnerFileBinding;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.OwnerFiles;
 
 /**
@@ -16,6 +17,7 @@ import com.ziggfreed.common.util.OwnerFiles;
  * ({@code OwnerForms/Player_Power.json}) writes it through {@link #binding()}. A server with no record at all reads
  * every leaf unauthored ({@link #settings}): every player at the scale's floor.
  */
+@Internal
 public final class PlayerPowerConfig extends AbstractKeyedAssetConfig<PlayerPowerAsset> {
 
     /** The owner file over the reading. */

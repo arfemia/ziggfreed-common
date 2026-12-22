@@ -21,6 +21,7 @@ import com.hypixel.hytale.codec.schema.SchemaContext;
 import com.hypixel.hytale.codec.schema.config.Schema;
 import com.hypixel.hytale.codec.util.RawJsonReader;
 import com.ziggfreed.common.dialogue.DialogueContext;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 import com.ziggfreed.common.world.WhereValidator;
 import com.ziggfreed.common.world.WorldNameMatcher.Pattern;
@@ -86,6 +87,7 @@ import com.ziggfreed.common.world.WorldSelector;
  * {@code *} - "every world" and "not per world at all" are the same state, and writing {@code *} to
  * mean the former is a validator finding rather than a key with an empty core in it.
  */
+@Internal
 public final class DialogueFlagScope {
 
     /** The segment prefix a world scope contributes: {@code w:<core>}. */

@@ -9,6 +9,7 @@ import javax.annotation.Nullable;
 import com.ziggfreed.common.factor.FactorContext;
 import com.ziggfreed.common.factor.FactorFormula;
 import com.ziggfreed.common.factor.FactorRegistry;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * How likely a bonus row is, and whether one draw fires it.
@@ -20,6 +21,7 @@ import com.ziggfreed.common.factor.FactorRegistry;
  * a fraction held inside 0..1, and a result that is not a number is no chance at all, never a
  * certainty. Every bonus table reads its odds through here, so the arithmetic is written once.
  */
+@Internal
 public final class BonusChance {
 
     private BonusChance() {

@@ -29,6 +29,7 @@ import com.ziggfreed.common.loot.reward.LootRewardKinds;
 import com.ziggfreed.common.loot.reward.MomentItems;
 import com.ziggfreed.common.loot.reward.RewardKinds;
 import com.ziggfreed.common.subject.Subject;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -48,6 +49,7 @@ import com.ziggfreed.common.util.SafeLog;
  * fires the pickup again: the library's placed-item ledger keys the moment by the stack's identity,
  * and the engine's give would re-enter the producer.
  */
+@Internal
 public final class BonusPasses {
 
     /** A broken block's spill counts as found whatever the ground answered: the released lucky-break rule. */

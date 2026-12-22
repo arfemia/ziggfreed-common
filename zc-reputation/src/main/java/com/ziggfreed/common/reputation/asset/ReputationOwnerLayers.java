@@ -12,6 +12,7 @@ import com.google.gson.JsonObject;
 import com.ziggfreed.common.asset.OwnerLayerReader;
 import com.ziggfreed.common.factor.ModGates;
 import com.ziggfreed.common.progress.gate.StoreGates;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.OwnerFiles;
 
 /**
@@ -28,6 +29,7 @@ import com.ziggfreed.common.util.OwnerFiles;
  * store, and again with the entries whenever the companions load ({@link #reload}). A missing file, a file
  * that is not JSON, a switch that is not true or false and a newer-schema file all leave the module on.
  */
+@Internal
 public final class ReputationOwnerLayers {
 
     /** Where a server owner's files live. */

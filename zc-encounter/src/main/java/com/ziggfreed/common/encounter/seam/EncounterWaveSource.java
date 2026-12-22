@@ -8,6 +8,7 @@ import javax.annotation.Nullable;
 import org.joml.Vector3d;
 
 import com.ziggfreed.common.encounter.wave.WaveRules;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * "Is this fight an endless wave run, and does its run still take waves?": a fight standing in a dungeon area whose
@@ -18,6 +19,7 @@ import com.ziggfreed.common.encounter.wave.WaveRules;
  * or beats a wave clear ({@code zc:cleared}). Answer null for a fight in no endless run, and keep it quick.
  */
 @FunctionalInterface
+@Internal
 public interface EncounterWaveSource {
 
     /** Runs no fight as an endless one: the posture with no fill. */

@@ -13,7 +13,7 @@ import com.ziggfreed.common.instance.claims.ClaimsText;
  * {@code command.}), resolved on the reader's own client, and an id, a player's name or a count is an argument.
  * A command's and an argument's DESCRIPTION is a key too, which the engine's own help resolves.
  */
-public final class ClaimsCommandMessages {
+final class ClaimsCommandMessages {
 
     /** The key family every line here resolves under. */
     public static final String PREFIX = ClaimsText.PREFIX + "command.";

@@ -33,6 +33,7 @@ import com.ziggfreed.common.feedback.EventTitles;
 import com.ziggfreed.common.i18n.ContentKeys;
 import com.ziggfreed.common.instance.dungeon.DungeonRuns;
 import com.ziggfreed.common.instance.dungeon.RunCheckpoints;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 import com.ziggfreed.common.world.Facing;
 
@@ -60,6 +61,7 @@ import com.ziggfreed.common.world.Facing;
  * <p>Registered into the engine's trigger effect map at setup ({@code InstanceBootstrap.registerRoomKit}), the
  * library's manifest depending on the TriggerVolumes plugin that reads it.
  */
+@Internal
 public final class ZigCheckpointEffect extends TriggerEffect {
 
     /** The authored {@code "Type"} name. */

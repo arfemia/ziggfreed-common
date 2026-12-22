@@ -31,6 +31,7 @@ import com.google.gson.JsonParser;
 import com.google.gson.JsonPrimitive;
 
 import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.OwnerFiles;
 import com.ziggfreed.common.util.SafeLog;
 
@@ -67,6 +68,7 @@ import com.ziggfreed.common.util.SafeLog;
  * its print; and a pack row that changed or went keeps its place but has no pack row behind it, so its Reset refuses
  * rather than copy another row.
  */
+@Internal
 public final class OwnerRows {
 
     /** Separates the parent binding's id from the list's path in a derived binding's id. */

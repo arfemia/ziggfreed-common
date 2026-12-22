@@ -21,7 +21,7 @@ import com.ziggfreed.common.world.record.BlockRecordSection;
  * {@link BlockRecordSection}. World thread only, like every chunk-store read; an unloaded section reads as nothing
  * recorded and takes no write.
  */
-public final class GrowthMarks {
+final class GrowthMarks {
 
     /** The component's registry id; also its key in a saved chunk. */
     public static final String REGISTRY_ID = "ZigGrowthMarks";

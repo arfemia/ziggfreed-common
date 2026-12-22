@@ -8,6 +8,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.ziggfreed.common.encounter.asset.EncounterBindingAsset;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The encounter board a boss defeat was written onto before its records moved to the stat board, and the
@@ -27,6 +28,7 @@ import com.ziggfreed.common.encounter.asset.EncounterBindingAsset;
  * area's; zc-encounter's run tag) is filed under that run's source as well, {@code <bucket>@dungeon:<id>}
  * ({@link #fightInRun}); Records' Bosses tab folds every key a binding row holds, runs included, into its boss.
  */
+@Internal
 public final class EncounterLeaderboardListener {
 
     /** The board file's base name. */

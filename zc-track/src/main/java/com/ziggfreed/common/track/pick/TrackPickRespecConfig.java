@@ -10,6 +10,7 @@ import javax.annotation.Nullable;
 
 import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
 import com.ziggfreed.common.asset.OwnerLayerReader;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.OwnerFiles;
 
 /**
@@ -26,6 +27,7 @@ import com.ziggfreed.common.util.OwnerFiles;
  * <p>Read from the store's own load event, after the packs have landed. A respec is read when it is offered or
  * bought, so a merge moves nothing else. An owner form edits the file through its keyed binding ({@link #BINDING}).
  */
+@Internal
 public final class TrackPickRespecConfig extends AbstractKeyedAssetConfig<TrackPickRespecAsset> {
 
     /** The owner file. */

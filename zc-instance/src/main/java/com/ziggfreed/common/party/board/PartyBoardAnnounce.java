@@ -46,7 +46,7 @@ import com.ziggfreed.common.util.SafeLog;
  * </ul>
  * The runner substitutes in one pass and never reads a value again, so a value cannot name a second placeholder.
  */
-public final class PartyBoardAnnounce {
+final class PartyBoardAnnounce {
 
     /** Every placeholder an announce line may name. */
     public static final List<String> PLACEHOLDERS = List.of("player", "uuid", "wants", "dungeon", "tier",

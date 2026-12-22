@@ -31,7 +31,7 @@ import com.ziggfreed.common.stats.condition.HitAwareCondition;
  *               "While": [ { "Id": "ZigGrudge", "Seconds": 300 } ] } ]
  * }</pre>
  */
-public final class ZigGrudgeCondition extends Condition implements HitAwareCondition {
+final class ZigGrudgeCondition extends Condition implements HitAwareCondition {
 
     /** The authored {@code "Id"} name. */
     public static final String TYPE_NAME = "ZigGrudge";

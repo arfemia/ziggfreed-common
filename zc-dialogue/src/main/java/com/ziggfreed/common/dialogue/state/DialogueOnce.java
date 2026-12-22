@@ -19,6 +19,7 @@ import com.hypixel.hytale.codec.util.RawJsonReader;
 import com.ziggfreed.common.asset.EditorSchema;
 import com.ziggfreed.common.dialogue.DialogueContext;
 import com.ziggfreed.common.dialogue.DialogueEngine;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.PeriodMath;
 import com.ziggfreed.common.world.WorldSelector;
 
@@ -106,6 +107,7 @@ import com.ziggfreed.common.world.WorldSelector;
  * has loaded warns once and is a validator finding, because a typo would otherwise re-show a
  * first-visit beat forever.
  */
+@Internal
 public final class DialogueOnce {
 
     /** The canonical "once per character" group, the decoded form of {@code "Once": true}. */
