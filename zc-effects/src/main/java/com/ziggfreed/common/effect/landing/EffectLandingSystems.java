@@ -1,5 +1,8 @@
 package com.ziggfreed.common.effect.landing;
 
+import java.util.Map;
+import java.util.Set;
+
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
@@ -10,22 +13,29 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.RemoveReason;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.component.SystemGroup;
+import com.hypixel.hytale.component.dependency.Dependency;
+import com.hypixel.hytale.component.dependency.Order;
+import com.hypixel.hytale.component.dependency.OrderPriority;
+import com.hypixel.hytale.component.dependency.SystemDependency;
 import com.hypixel.hytale.component.query.Query;
 import com.hypixel.hytale.component.system.RefSystem;
 import com.hypixel.hytale.component.system.tick.EntityTickingSystem;
+import com.hypixel.hytale.component.system.tick.TickingSystem;
 import com.hypixel.hytale.server.core.entity.effect.EffectControllerComponent;
 import com.hypixel.hytale.server.core.modules.entity.damage.Damage;
 import com.hypixel.hytale.server.core.modules.entity.damage.DamageEventSystem;
 import com.hypixel.hytale.server.core.modules.entity.damage.DamageModule;
 import com.hypixel.hytale.server.core.modules.entity.damage.DamageSourceType;
+import com.hypixel.hytale.server.core.modules.entity.livingentity.LivingEntityEffectSystem;
+import com.hypixel.hytale.server.core.modules.entity.tracker.EntityTrackerSystems;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.stats.StatCarriers;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
  * The systems behind {@link EffectLandings}, registered once by {@link LandingBootstrap} (the system registry is
- * class-keyed): the carrier pass, the watch a hit puts on its target, and the forgetting of an entity that left its
- * store.
+ * class-keyed): each world's effect clock, the carrier pass, the watch a hit puts on its target, and the forgetting of
+ * an entity that left its store.
  */
 final class EffectLandingSystems {
 
@@ -33,15 +43,53 @@ final class EffectLandingSystems {
     }
 
     /**
+     * Moves each world's effect clock ({@link EffectLandings.Clock}) by the tick its effects are about to lose, before
+     * the engine takes it off them, so a time left read in the middle of a tick is never below what the clock allows.
+     */
+    public static final class Ticks extends TickingSystem<EntityStore> {
+
+        @Nonnull
+        private final Set<Dependency<EntityStore>> dependencies = Set.of(
+                new SystemDependency<>(Order.BEFORE, LivingEntityEffectSystem.class));
+
+        @Nonnull
+        @Override
+        public Set<Dependency<EntityStore>> getDependencies() {
+            return dependencies;
+        }
+
+        @Override
+        public void tick(float dt, int systemIndex, @Nonnull Store<EntityStore> store) {
+            EffectLandings.clockOf(store).advance(dt);
+        }
+    }
+
+    /**
      * Every living carrier's effects (a heal over time a friend put on, a stun on them, a burn a creature put on
      * another): a player every tick, a creature on its turn of the carrier cadence ({@link StatCarriers#due}, R860),
-     * and every tick a creature a hit or a control landed on lately ({@link EffectLandings#watch}), so its effects are
-     * read as they land.
+     * every tick a creature a hit or a control landed on lately ({@link EffectLandings#watch}), and any carrier the
+     * tick a timed effect is put on it ({@link EffectLandings#puts}), so its effects are read as they land.
+     *
+     * <p>It runs as late as it can before the engine sends the tick's effect changes and drops them
+     * ({@code EffectControllerSystem}, then {@code LivingEntityEffectClearChangesSystem}): after every put of the tick,
+     * and after the engine ticked the effects, so the clock and the times left agree.
      */
     public static final class Carriers extends EntityTickingSystem<EntityStore> {
 
         @Nonnull
         private final Query<EntityStore> query = StatCarriers.livingWithEffects();
+
+        @Nonnull
+        private final Set<Dependency<EntityStore>> dependencies = Set.of(
+                new SystemDependency<>(Order.AFTER, Ticks.class),
+                new SystemDependency<>(Order.AFTER, LivingEntityEffectSystem.class, OrderPriority.FURTHEST),
+                new SystemDependency<>(Order.BEFORE, EntityTrackerSystems.EffectControllerSystem.class));
+
+        @Nonnull
+        @Override
+        public Set<Dependency<EntityStore>> getDependencies() {
+            return dependencies;
+        }
 
         @Nonnull
         @Override
@@ -58,8 +106,14 @@ final class EffectLandingSystems {
         public void tick(float dt, int index, @Nonnull ArchetypeChunk<EntityStore> archetypeChunk,
                 @Nonnull Store<EntityStore> store, @Nonnull CommandBuffer<EntityStore> commandBuffer) {
             Ref<EntityStore> ref = archetypeChunk.getReferenceTo(index);
-            if (StatCarriers.due(store, archetypeChunk, index) || EffectLandings.watched(ref, System.nanoTime())) {
-                EffectLandings.look(store, commandBuffer, ref);
+            EffectControllerComponent ctrl = archetypeChunk.getComponent(index,
+                    EffectControllerComponent.getComponentType());
+            // A copy: the engine's own clear, later this tick, is what empties the queue.
+            Map<Integer, EffectLandings.Put> puts = ctrl == null ? Map.of()
+                    : EffectLandings.puts(ctrl.consumeChanges());
+            if (!puts.isEmpty() || StatCarriers.due(store, archetypeChunk, index)
+                    || EffectLandings.watched(ref, System.nanoTime())) {
+                EffectLandings.look(store, commandBuffer, ref, puts);
             }
         }
     }
