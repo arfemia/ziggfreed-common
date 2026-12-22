@@ -21,7 +21,8 @@
   },
   "OptionalDependencies": {
     "Hytale:WorldEvents": "*",
-    "Hytale:Objectives": "*"
+    "Hytale:Objectives": "*",
+    "Hytale:Beam": "*"
   },
   "IncludesAssetPack": true
 }
