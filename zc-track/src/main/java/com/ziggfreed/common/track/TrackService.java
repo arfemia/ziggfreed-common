@@ -389,28 +389,92 @@ public final class TrackService {
             return false;
         }
         Ref<EntityStore> ref = liveRef(key);
-        GateSpec requires = def.asset().liveRequires();
-        if (requires != null && ref != null
-                && !StoreGates.passes(requires, GateQuery.of(FactorContext.about(ref.getStore(), ref)))) {
+        if (!meetsRequires(def, ref)) {
             return false;
         }
-        int level = def.level(before);
-        if (level >= def.capLevel()) {
-            return false;
-        }
-        GainCall trial = new GainCall(key, def, before, ref, 1.0, "trial", false);
-        double through;
-        try {
-            through = gain.apply(trial);
-        } catch (Throwable t) {
-            through = 1.0;
-        }
-        if (!(through > 0.0) || (trial.capLevel() > 0 && level >= trial.capLevel())) {
+        GainCall trial = trial(key, def, before, ref, 1.0, "trial", false);
+        if (!(trial.landed() > 0.0) || atTop(trial)) {
             return false;
         }
         World world = ref == null ? null : ref.getStore().getExternalData().getWorld();
         return TrackWorldRules.gainMultiplier(world, def.asset().getId(), def.asset().category(),
                 def.asset().pooled()) > 0.0;
+    }
+
+    /**
+     * What a gain of {@code asked} would pay {@code key}'s climb now, and why: the track's {@code Requires} and then the
+     * very chain a gain runs, on a trial call that is thrown away, so the answer cannot part from the payment. Nothing is
+     * kept, announced, spent or counted. A derived track answers for the source a gain on it would land on. What a page
+     * explaining a player's gain asks; it is the answer of this moment (a boost may end, a player may go idle).
+     *
+     * <p>Call it on the live player's own world thread alone, as a gain is: their climb, stats and boosts are read there.
+     * It runs the whole chain, so a page asks as it paints, never every tick.
+     */
+    @Nonnull
+    public static GainPreview preview(@Nonnull TrackKey key, double asked) {
+        TrackDef def = def(key.track());
+        if (def == null || !Double.isFinite(asked) || !(asked > 0.0)) {
+            return GainPreview.none(key, asked, GainPreview.Status.UNAVAILABLE);
+        }
+        TrackDerivation derivation = def.asset().isDerived() ? derivation(def.asset().getId()) : null;
+        if (derivation != null) {
+            TrackKey to = forward(key, derivation).key();
+            return to == null ? GainPreview.none(key, asked, GainPreview.Status.UNAVAILABLE) : preview(to, asked);
+        }
+        TrackStore store = TrackStores.forKey(key);
+        TrackRecord before = store == null ? null : store.get(key);
+        if (before == null) {
+            return GainPreview.none(key, asked, GainPreview.Status.UNAVAILABLE);
+        }
+        Ref<EntityStore> ref = liveRef(key);
+        if (!meetsRequires(def, ref)) {
+            return GainPreview.none(key, asked, GainPreview.Status.LOCKED);
+        }
+        GainCall trial = trial(key, def, before, ref, asked, GainPreview.SOURCE, true);
+        if (atTop(trial)) {
+            return GainPreview.none(key, asked, GainPreview.Status.AT_TOP);
+        }
+        double landed = Double.isFinite(trial.landed()) ? Math.max(0.0, trial.landed()) : 0.0;
+        List<GainTerm> terms = trial.terms();
+        if (!GainTerm.foldsTo(terms, asked, landed)) {
+            // Only a consumer's own seam in place of the pipeline: what it did is one multiplier with no name.
+            terms = List.of(GainTerm.ofStep("", landed / asked));
+        }
+        return new GainPreview(key, asked, landed,
+                landed > 0.0 ? GainPreview.Status.PAYS : GainPreview.Status.STOPPED,
+                landed > 0.0 ? null : trial.stoppedAt(), terms);
+    }
+
+    /** Does the player at {@code ref} meet {@code def}'s {@code Requires}? True for none, and for no player here. */
+    private static boolean meetsRequires(@Nonnull TrackDef def, @Nullable Ref<EntityStore> ref) {
+        GateSpec requires = def.asset().liveRequires();
+        return requires == null || ref == null
+                || StoreGates.passes(requires, GateQuery.of(FactorContext.about(ref.getStore(), ref)));
+    }
+
+    /**
+     * The one trial: a gain of {@code asked} run through the seam on a call that is thrown away, so nothing it writes is
+     * kept. What the seam made of it is the call's {@code landed}, {@code asked} itself when the seam failed (as a gain
+     * then lands), with the level cap, terms and stop its steps left on it.
+     */
+    @Nonnull
+    private static GainCall trial(@Nonnull TrackKey key, @Nonnull TrackDef def, @Nonnull TrackRecord before,
+            @Nullable Ref<EntityStore> ref, double asked, @Nonnull String source, boolean explain) {
+        GainCall trial = new GainCall(key, def, before, ref, asked, source, explain);
+        double through;
+        try {
+            through = gain.apply(trial);
+        } catch (Throwable t) {
+            through = asked;
+        }
+        trial.landed(through);
+        return trial;
+    }
+
+    /** Does {@code trial}'s climb stand at the track's cap, or at a lower one a step set for this player? */
+    private static boolean atTop(@Nonnull GainCall trial) {
+        int level = trial.def().level(trial.before());
+        return level >= trial.def().capLevel() || (trial.capLevel() > 0 && level >= trial.capLevel());
     }
 
     @Nonnull
@@ -437,9 +501,7 @@ public final class TrackService {
             return Result.of(Status.NOT_LIVE);
         }
         Ref<EntityStore> ref = liveRef(key);
-        GateSpec requires = def.asset().liveRequires();
-        if (requires != null && ref != null
-                && !StoreGates.passes(requires, GateQuery.of(FactorContext.about(ref.getStore(), ref)))) {
+        if (!meetsRequires(def, ref)) {
             return Result.of(Status.LOCKED);
         }
         GainCall call = new GainCall(key, def, before, ref, amount, source, explain);
@@ -482,14 +544,8 @@ public final class TrackService {
         if (call.playerId() != null) {
             PlayerActivity.acted(call.playerId(), System.currentTimeMillis());
         }
-        GainCall trial = GainCall.of(call.key(), call.def(), call.before(), call.ref(), asked, call.source(), false);
-        double through;
-        try {
-            through = gain.apply(trial);
-        } catch (Throwable t) {
-            through = asked;
-        }
-        if (!(through > 0.0)) {
+        GainCall trial = trial(call.key(), call.def(), call.before(), call.ref(), asked, call.source(), false);
+        if (!(trial.landed() > 0.0)) {
             return 0.0;
         }
         if (trial.capLevel() > 0) {

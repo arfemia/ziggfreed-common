@@ -3,11 +3,21 @@ package com.ziggfreed.common.track.gain;
 import javax.annotation.Nonnull;
 
 import com.ziggfreed.common.track.GainCall;
+import com.ziggfreed.common.track.GainTerm;
 
 /**
  * One factor compiled for one player's track: what it does to a gain on the hot path, with nothing left to look
  * up. A factor whose answer is fixed until the plan's epoch moves compiles to {@link #times}; one that reads the
  * gain itself (the rested pool spends what the record keeps) is a step of its own.
+ *
+ * <p><b>A step has no side effect outside its call.</b> A page may run the chain on a trial call to show a player what a
+ * gain would pay ({@code TrackService.preview}), and a reward may to ask whether it would land, so a step that writes a
+ * save, counts a streak, starts a wait or sends a message would do it with nothing earned. What it spends goes back
+ * through {@link GainCall#record} and a cap through {@link GainCall#capAtLevel}, which a trial throws away.
+ *
+ * <p>While the call is {@link GainCall#explaining() explaining}, a step writes what it applied, from the numbers it has
+ * just used ({@link GainCall#say}), so a page can name it. One that says nothing is still accounted for: the chain writes
+ * its multiplier, under the name it was registered with ({@link GainFactors#register}).
  */
 @FunctionalInterface
 public interface GainStep {
@@ -38,7 +48,26 @@ public interface GainStep {
         if (multiplier == 1.0) {
             return NONE;
         }
-        double m = Double.isFinite(multiplier) && multiplier > 0.0 ? multiplier : 0.0;
+        double m = orNothing(multiplier);
         return (call, amount) -> amount * m;
+    }
+
+    /** {@link #times(double)} that says {@code giver} is what multiplies ({@link GainTerm#by}'s key). */
+    @Nonnull
+    static GainStep times(@Nonnull String giver, double multiplier) {
+        if (multiplier == 1.0) {
+            return NONE;
+        }
+        double m = orNothing(multiplier);
+        return (call, amount) -> {
+            if (call.explaining()) {
+                call.say(GainTerm.multiplies(giver, m));
+            }
+            return amount * m;
+        };
+    }
+
+    private static double orNothing(double multiplier) {
+        return Double.isFinite(multiplier) && multiplier > 0.0 ? multiplier : 0.0;
     }
 }
