@@ -16,10 +16,14 @@ import com.ziggfreed.common.ui.kit.ZigTokens;
  * and what colour it is painted. MIRRORS {@code Hud/ZigStatBars.ui}'s GEOMETRY header: every constant below is a
  * number written there, and the two move together ({@code ZigStatBarsDocumentTest} holds them).
  *
- * <p>A slot is a box pinned exactly as the HUD it sits beside is (the same corner, offsets and width, so it lines up
- * with that HUD's left edge on any window), stretched past that HUD on the bar's side by the gap and the bars already
- * stacked there; the bar sits at the box's far end, pushed there by a lead spacer when it is below. A centred HUD
- * stretches its box both ways, so the two stay centred alike whatever the window's height.
+ * <p>A slot is a box pinned exactly as the HUD it sits beside is (the same corner, offsets and width, so the two boxes
+ * share their left and right edges on any window), stretched past that HUD on the bar's side by the gap and the bars
+ * already stacked there; the bar sits at the box's far end, pushed there by a lead spacer when it is below. A centred
+ * HUD stretches its box both ways, so the two stay centred alike whatever the window's height.
+ *
+ * <p>Inside the box the bar starts {@link Box#barLeft} from the left edge, where the HUD's own content starts. That
+ * holds on screen only because the document keeps the bar in a row that stacks from the left: placed straight into the
+ * slot's vertical stack, a bar narrower than the box is centred by the client.
  */
 public final class StatBarLayout {
 
@@ -56,10 +60,11 @@ public final class StatBarLayout {
 
     /**
      * One bar's slot: the box (pinned by {@code edge}, {@code horizontal} and the offsets, {@code width} by
-     * {@code height}), the {@code lead} above the bar inside it, and the bar's own width. Values only, so two compare.
+     * {@code height}), the {@code lead} above the bar inside it, how far in from the box's left edge the bar starts, and
+     * the bar's own width. Values only, so two compare.
      */
     public record Box(@Nonnull HudPosition.AnchorEdge edge, @Nonnull HudPosition.HorizontalEdge horizontal,
-            int offsetX, int offsetY, int width, int height, int lead, int barWidth) {
+            int offsetX, int offsetY, int width, int height, int lead, int barLeft, int barWidth) {
 
         /** The box's anchor, one edge pinned per axis. */
         @Nonnull
@@ -75,10 +80,11 @@ public final class StatBarLayout {
             return a;
         }
 
-        /** The bar's anchor: its width and the bar's height. */
+        /** The bar's anchor in its row: where it starts (a margin there), its width and the bar's height. */
         @Nonnull
         public Anchor barAnchor() {
             Anchor a = new Anchor();
+            a.setLeft(Value.of(barLeft));
             a.setWidth(Value.of(barWidth));
             a.setHeight(Value.of(BAR_HEIGHT));
             return a;
@@ -90,24 +96,27 @@ public final class StatBarLayout {
     public static Box standing(@Nonnull HudPosition position, int width) {
         int w = Math.max(MIN_WIDTH, width);
         return new Box(position.getAnchorEdge(), position.getHorizontalEdge(), position.getOffsetX(),
-                position.getOffsetY(), w, BAR_HEIGHT, 0, w);
+                position.getOffsetY(), w, BAR_HEIGHT, 0, 0, w);
     }
 
     /**
      * A bar beside a HUD sitting at {@code host}, {@code hostWidth} by {@code hostHeight}, of which {@code contentWidth}
-     * shows from its left edge: on its {@code below} side, {@code gap} from it, past {@code stacked} bars already on
-     * that side. The bar is as wide as what the HUD shows (never under {@link #MIN_WIDTH}, never past the HUD's box). A
-     * side with no room on screen (above a HUD pinned near the top, below one pinned near the bottom) turns to the
-     * other side.
+     * shows from {@code contentLeft} in: on its {@code below} side, {@code gap} from it, past {@code stacked} bars
+     * already on that side. The bar starts where what the HUD shows starts and is as wide as it, or
+     * {@link #MIN_WIDTH} when that is more (it then runs past on the right). It never leaves the HUD's box: too little
+     * room on the right moves its start back left. A side with no room on screen (above a HUD pinned near the top, below
+     * one pinned near the bottom) turns to the other side.
      */
     @Nonnull
-    public static Box beside(@Nonnull HudPosition host, int hostWidth, int hostHeight, int contentWidth,
-            boolean below, int gap, int stacked) {
+    public static Box beside(@Nonnull HudPosition host, int hostWidth, int hostHeight, int contentLeft,
+            int contentWidth, boolean below, int gap, int stacked) {
         int g = Math.max(0, gap);
         int offset = g + Math.max(0, stacked) * (g + BAR_HEIGHT);
         int extend = offset + BAR_HEIGHT;
         int width = Math.max(1, hostWidth);
-        int barWidth = Math.min(width, Math.max(MIN_WIDTH, contentWidth));
+        int start = Math.max(0, Math.min(contentLeft, width));
+        int barWidth = Math.min(width, Math.max(MIN_WIDTH, Math.min(contentWidth, width - start)));
+        int barLeft = Math.min(start, width - barWidth);
         HudPosition.AnchorEdge edge = host.getAnchorEdge();
         int x = host.getOffsetX();
         int y = host.getOffsetY();
@@ -120,16 +129,19 @@ public final class StatBarLayout {
         return switch (edge) {
             case TOP -> under
                     ? new Box(edge, host.getHorizontalEdge(), x, y, width, hostHeight + extend,
-                            hostHeight + offset, barWidth)
-                    : new Box(edge, host.getHorizontalEdge(), x, y - extend, width, hostHeight + extend, 0, barWidth);
+                            hostHeight + offset, barLeft, barWidth)
+                    : new Box(edge, host.getHorizontalEdge(), x, y - extend, width, hostHeight + extend, 0,
+                            barLeft, barWidth);
             case BOTTOM -> under
                     ? new Box(edge, host.getHorizontalEdge(), x, y - extend, width, hostHeight + extend,
-                            hostHeight + offset, barWidth)
-                    : new Box(edge, host.getHorizontalEdge(), x, y, width, hostHeight + extend, 0, barWidth);
+                            hostHeight + offset, barLeft, barWidth)
+                    : new Box(edge, host.getHorizontalEdge(), x, y, width, hostHeight + extend, 0,
+                            barLeft, barWidth);
             case CENTER -> under
                     ? new Box(edge, host.getHorizontalEdge(), x, y, width, hostHeight + 2 * extend,
-                            extend + hostHeight + offset, barWidth)
-                    : new Box(edge, host.getHorizontalEdge(), x, y, width, hostHeight + 2 * extend, 0, barWidth);
+                            extend + hostHeight + offset, barLeft, barWidth)
+                    : new Box(edge, host.getHorizontalEdge(), x, y, width, hostHeight + 2 * extend, 0,
+                            barLeft, barWidth);
         };
     }
 
