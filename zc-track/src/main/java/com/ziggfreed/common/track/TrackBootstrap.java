@@ -43,6 +43,7 @@ import com.ziggfreed.common.track.asset.TrackConfig;
 import com.ziggfreed.common.track.asset.TrackCurveForm;
 import com.ziggfreed.common.track.asset.TrackUnlockForm;
 import com.ziggfreed.common.track.boost.BoostBootstrap;
+import com.ziggfreed.common.track.boost.BoostText;
 import com.ziggfreed.common.track.command.ZigTrackCommand;
 import com.ziggfreed.common.track.fusion.FusionBootstrap;
 import com.ziggfreed.common.track.gain.ActivityWatch;
@@ -284,6 +285,8 @@ public final class TrackBootstrap {
         TrackText.argSource(FertilizerReachConfig.WORD, FertilizerReachConfig::word);
         // Any content line naming the saved build a key opens, by its number, read off the track's Loadouts.Slots.
         TrackText.argSource(PickService.BUILD_WORD, PickService::buildWord);
+        // Any content line naming a length of time, written in seconds.
+        TrackText.argSource(BoostText.TIME_WORD, BoostText::timeWord);
     }
 
     /**
