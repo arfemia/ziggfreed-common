@@ -11,6 +11,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.effect.outgoing.DamageBonusReconciler;
 import com.ziggfreed.common.stats.StatIndexCache;
 import com.ziggfreed.common.stats.damage.TypedDamageBonuses;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -20,6 +21,7 @@ import com.ziggfreed.common.util.SafeLog;
  * of step keeps its own key, so an endless wave's step ({@code wave/WaveDamage}) and a run's ({@link #RUN_KEY}) add
  * up rather than overwrite each other. The modifier is saved with the creature. World thread only.
  */
+@Internal
 public final class DamageStep {
 
     /** The key a run's step (a dungeon tier's, {@code seam/RunScale}) sits under. */

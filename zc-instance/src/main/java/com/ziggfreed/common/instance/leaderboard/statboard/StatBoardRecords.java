@@ -27,6 +27,7 @@ import com.ziggfreed.common.instance.leaderboard.StatColumnDef;
 import com.ziggfreed.common.occurrence.OccurrenceSource;
 import com.ziggfreed.common.occurrence.Occurrences;
 import com.ziggfreed.common.ui.menu.MenuSlot;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -45,6 +46,7 @@ import com.ziggfreed.common.util.SafeLog;
  * builds, so a page left open across a turnover reads the new window at its next click. As Records opens,
  * the opener's native readings are set first ({@link #opening}), so their own numbers stand as of now.
  */
+@Internal
 public final class StatBoardRecords implements RecordsBoard {
 
     /** The one stat board on Records. */

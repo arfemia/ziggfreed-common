@@ -9,6 +9,7 @@ import javax.annotation.Nullable;
 
 import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * A primary tab's own split of its board ({@link LeaderboardPageDeps#withSplits}): a row of choices under the
@@ -31,6 +32,7 @@ import com.hypixel.hytale.server.core.universe.PlayerRef;
  * @param variantAllLabel the first segment of a pick's variants (the pick's own columns), or null for the board's
  *                        own All ({@link LeaderboardScreenMessages#filterAll})
  */
+@Internal
 public record LeaderboardSplit(@Nonnull Message allLabel, @Nonnull Message pickAllLabel,
                                @Nonnull List<Choice> choices, @Nonnull BiPredicate<PlayerRef, String> shows,
                                @Nullable String pinnedTab, @Nullable Periods periods, @Nonnull List<Pick> ungrouped,

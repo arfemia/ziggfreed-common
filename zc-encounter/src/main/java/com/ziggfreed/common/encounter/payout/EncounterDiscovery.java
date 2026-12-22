@@ -13,6 +13,7 @@ import com.ziggfreed.common.encounter.run.EncounterLifecycle;
 import com.ziggfreed.common.encounter.run.EncounterRun;
 import com.ziggfreed.common.encounter.run.EncounterSubjects;
 import com.ziggfreed.common.encounter.run.ZigEncounterRun;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.worldmap.WorldMapMarkers;
 
 /**
@@ -20,6 +21,7 @@ import com.ziggfreed.common.worldmap.WorldMapMarkers;
  * {@code FollowSeconds} by the tick, removed at the reset. Nothing here is a scheduler; the tick
  * asks {@link #follow} and this decides whether it is time.
  */
+@Internal
 public final class EncounterDiscovery {
 
     private EncounterDiscovery() {

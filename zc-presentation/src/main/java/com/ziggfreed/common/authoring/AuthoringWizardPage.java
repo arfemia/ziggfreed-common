@@ -57,7 +57,7 @@ import com.ziggfreed.common.util.SafeLog;
  * {@link AppliesWhen#notice()}, or the refusal's {@link ContentProblem#message()}, as the page's toast. Every event
  * is answered once, through {@link WizardActions}. World thread.
  */
-public final class AuthoringWizardPage extends ToastablePage<AuthoringWizardEventData> {
+final class AuthoringWizardPage extends ToastablePage<AuthoringWizardEventData> {
 
     static final String TEMPLATE = "Pages/ZigAuthoringWizardPage.ui";
     static final String PICK_ROW = "Pages/ZigAuthoringPickRow.ui";

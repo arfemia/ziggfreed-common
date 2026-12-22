@@ -28,6 +28,7 @@ import com.ziggfreed.common.party.PartySnapshot;
 import com.ziggfreed.common.party.ZcParty;
 import com.ziggfreed.common.party.page.PartyInvitePage;
 import com.ziggfreed.common.ui.name.PlayerDisplayNames;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 import com.ziggfreed.common.util.ZigScheduler;
 
@@ -51,6 +52,7 @@ import com.ziggfreed.common.util.ZigScheduler;
  * before it calls {@link PartyService#admit}, and the party listener, which runs under the service's lock, hands its
  * check to the library's scheduler. Delivery is packet-only ({@link Notify}).
  */
+@Internal
 public final class PartyBoard {
 
     static final String LOG = "[party] ";

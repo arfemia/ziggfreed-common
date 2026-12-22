@@ -6,7 +6,7 @@ package com.ziggfreed.common.instance.leaderboard.command;
  * engine's parser binds an optional argument by NAME ({@code --encounter=...}), so a positional line
  * silently binds nothing.
  */
-public final class LeaderboardCommandLine {
+final class LeaderboardCommandLine {
 
     /** The command family every records verb hangs off. */
     public static final String FAMILY = "zigleaderboard";

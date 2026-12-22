@@ -18,7 +18,7 @@ import com.hypixel.hytale.server.npc.instructions.Action;
  * action to {@code InteractionInstruction} context, exactly like the engine's
  * {@code BuilderActionOpenBarterShop}.
  */
-public class BuilderActionOpenDialogue extends BuilderActionBase {
+class BuilderActionOpenDialogue extends BuilderActionBase {
 
     @Nonnull
     protected final StringHolder dialogue = new StringHolder();

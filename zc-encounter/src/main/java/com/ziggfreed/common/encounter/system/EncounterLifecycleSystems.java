@@ -28,6 +28,7 @@ import com.ziggfreed.common.encounter.run.EncounterLifecycle;
 import com.ziggfreed.common.encounter.run.EncounterRuns;
 import com.ziggfreed.common.encounter.run.ZigEncounterRun;
 import com.ziggfreed.common.encounter.validate.EncounterScripts;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -40,6 +41,7 @@ import com.ziggfreed.common.util.SafeLog;
  * restarting the script at its start state; the reload listener notes the reloaded builder so the
  * removal reads as {@link ResetReason#RELOADED} rather than a world unload.
  */
+@Internal
 public final class EncounterLifecycleSystems {
 
     /** How long after a builder reload notice an unload of that builder's encounters reads as the reload. */

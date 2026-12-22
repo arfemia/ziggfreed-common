@@ -20,6 +20,7 @@ import com.hypixel.hytale.server.core.util.FillerBlockUtil;
 import com.hypixel.hytale.server.core.work.WorkItem;
 import com.ziggfreed.common.instance.dungeon.layout.Box;
 import com.ziggfreed.common.instance.dungeon.layout.asset.PrefabPoolIndex;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -31,6 +32,7 @@ import com.ziggfreed.common.util.SafeLog;
  * hub's {@code ZigHub} Type both go through it, so a change in how the engine asks for a chunk (Update 8's cubic
  * generator) is made here once.
  */
+@Internal
 public final class PrefabPaint {
 
     /**

@@ -23,6 +23,7 @@ import com.hypixel.hytale.server.core.universe.world.World;
 import com.ziggfreed.common.instance.dungeon.gen.GeneratedRuns;
 import com.ziggfreed.common.instance.dungeon.room.RunLogic;
 import com.ziggfreed.common.instance.world.CopyKey;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -61,6 +62,7 @@ import com.ziggfreed.common.util.SafeLog;
  *
  * <p>The thread starts with the first member and stops at the library's shutdown ({@link #shutdown}).
  */
+@Internal
 public final class AreaMembers {
 
     /** How often the ticker runs, in milliseconds: the router's own ticker period. */

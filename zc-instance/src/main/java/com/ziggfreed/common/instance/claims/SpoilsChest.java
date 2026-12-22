@@ -10,6 +10,7 @@ import com.hypixel.hytale.component.Component;
 import com.hypixel.hytale.component.ComponentRegistryProxy;
 import com.hypixel.hytale.component.ComponentType;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -23,6 +24,7 @@ import com.ziggfreed.common.util.SafeLog;
  * fight and their entity's uuid, and nothing is known after a restart. The component id is a persisted format: never
  * rename it.
  */
+@Internal
 public final class SpoilsChest implements Component<EntityStore> {
 
     /** The registered type; null when registration failed, and every reader guards on that. */

@@ -16,7 +16,7 @@ import com.ziggfreed.common.season.SeasonGate;
  * resolved on the reader's own client; an id, a world name or a prefab path is a raw argument, a count a typed
  * number. A command's and an argument's DESCRIPTION is a key too, which the engine's own help resolves.
  */
-public final class DungeonCommandMessages {
+final class DungeonCommandMessages {
 
     /** The key family the dungeon words resolve under (the shipped file name, minus {@code .lang}). */
     public static final String PREFIX = "ziggfreedcommon.dungeon.";

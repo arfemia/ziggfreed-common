@@ -1,5 +1,7 @@
 package com.ziggfreed.common.encounter.run;
 
+import com.ziggfreed.common.util.Internal;
+
 import javax.annotation.Nonnull;
 
 /**
@@ -7,6 +9,7 @@ import javax.annotation.Nonnull;
  * the encounter's lineage lands on it, before the engine has built its stats, so the tick decides:
  * scale it now, look again next tick, or let it go as its role made it.
  */
+@Internal
 public final class AddScaling {
 
     /** How many ticks an add may wait for its health stat before it is let go unscaled. */

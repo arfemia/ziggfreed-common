@@ -18,6 +18,7 @@ import com.ziggfreed.common.encounter.wave.WaveRamp;
 import com.ziggfreed.common.encounter.wave.WaveRules;
 import com.ziggfreed.common.instance.claims.RewardChestAsset;
 import com.ziggfreed.common.loot.LootableAsset;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * A dungeon's endless wave run, its {@code Run.Endless} group: one run per visit whose reach is its difficulty, the
@@ -43,6 +44,7 @@ import com.ziggfreed.common.loot.LootableAsset;
  *
  * <p>Every leaf is nullable and inherits under native {@code Parent}; {@code Bands} merges by name.
  */
+@Internal
 public final class DungeonEndless {
 
     /** The reward chest a run's end stands when the group names none: the library's neutral one. */

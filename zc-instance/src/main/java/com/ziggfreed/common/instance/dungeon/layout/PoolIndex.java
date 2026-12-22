@@ -1,5 +1,7 @@
 package com.ziggfreed.common.instance.dungeon.layout;
 
+import com.ziggfreed.common.util.Internal;
+
 import javax.annotation.Nonnull;
 
 /**
@@ -7,6 +9,7 @@ import javax.annotation.Nonnull;
  * from the prefab folders every loaded pack ships ({@code layout/asset/PrefabPoolIndex}), a test with a fake.
  */
 @FunctionalInterface
+@Internal
 public interface PoolIndex {
 
     /**

@@ -35,7 +35,7 @@ import com.ziggfreed.common.progress.gate.GateSpec;
  * Only a generated run's room logic reads it: a prefab the engine pastes whole places every piece, each branch's
  * volume saying its own line when used.
  */
-public final class RoomWhere {
+final class RoomWhere {
 
     /** The tag key the block is written under. */
     public static final String KEY = "ZigWhere";

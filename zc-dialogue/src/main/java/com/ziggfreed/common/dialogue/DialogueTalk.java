@@ -1,5 +1,7 @@
 package com.ziggfreed.common.dialogue;
 
+import com.ziggfreed.common.util.Internal;
+
 import java.util.concurrent.atomic.AtomicReference;
 
 import javax.annotation.Nonnull;
@@ -17,6 +19,7 @@ import javax.annotation.Nullable;
  * installed - a bare unit test, a mod embedding the engine on its own - a {@code MarkTalked} beat is
  * a no-op rather than an error, because a conversation that cannot credit should still be readable.
  */
+@Internal
 public final class DialogueTalk {
 
     private static final AtomicReference<Sink> INSTALLED = new AtomicReference<>();

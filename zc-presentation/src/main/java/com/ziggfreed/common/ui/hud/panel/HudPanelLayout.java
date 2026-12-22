@@ -3,6 +3,7 @@ package com.ziggfreed.common.ui.hud.panel;
 import javax.annotation.Nonnull;
 
 import com.ziggfreed.common.ui.hud.HudPosition;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Everything that differs between one bar panel and another: which document it draws, what its
@@ -37,6 +38,7 @@ import com.ziggfreed.common.ui.hud.HudPosition;
  *                          document's {@code @BarAnchor} {@code Top} plus its {@code Height}
  * @param defaultPosition   where the panel sits when nothing is authored for it
  */
+@Internal
 public record HudPanelLayout(@Nonnull String panelId, @Nonnull String hudKey, @Nonnull String template,
         @Nonnull String root, int columns, int slotsPerColumn, int paddingPx, int columnWidthPx,
         int columnGapPx, int trackInnerWidthPx, int verticalPaddingPx, int rowMarginPx, int lineHeightPx,

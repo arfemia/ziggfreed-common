@@ -30,7 +30,7 @@ import javax.annotation.Nullable;
  * The queue holds {@link #QUEUE_CAP} and forgets a notice after {@link #STALE_MS}, since a notice shown long
  * after its moment reads as news about something else.
  */
-public final class ToastStore {
+final class ToastStore {
 
     /** How many notices wait at most; a fuller queue drops its lowest rank, oldest first. */
     static final int QUEUE_CAP = 3;

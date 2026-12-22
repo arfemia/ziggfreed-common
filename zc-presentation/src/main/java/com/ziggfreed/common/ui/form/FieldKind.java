@@ -1,5 +1,7 @@
 package com.ziggfreed.common.ui.form;
 
+import com.ziggfreed.common.util.Internal;
+
 /**
  * The kind of one {@link SettingsForm} field: which row template it renders as and how its cached
  * raw string value parses into a leaf by {@link SettingsForm#collectLeaves}.
@@ -17,6 +19,7 @@ package com.ziggfreed.common.ui.form;
  *   <li>{@code NOTE} - a wrapping hint line; label only, never collected.
  * </ul>
  */
+@Internal
 public enum FieldKind {
     TEXT, NUMBER, CHANCE, INT, CSV, TOGGLE, TRISTATE, DROPDOWN, HEADER, NOTE
 }

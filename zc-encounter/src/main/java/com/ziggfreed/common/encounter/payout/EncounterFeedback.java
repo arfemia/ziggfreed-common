@@ -21,6 +21,7 @@ import com.ziggfreed.common.encounter.seam.EncounterSeams;
 import com.ziggfreed.common.feedback.moment.FeedbackEngine;
 import com.ziggfreed.common.loot.reward.RewardSpec;
 import com.ziggfreed.common.subject.Subject;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -42,6 +43,7 @@ import com.ziggfreed.common.util.SafeLog;
  * so a banner's {@code MinSecondsBetween} is kept per fight). A moment nobody authored costs one
  * cheap probe and nothing else.
  */
+@Internal
 public final class EncounterFeedback {
 
     public static final String ENCOUNTER_ARG = "encounter";

@@ -15,6 +15,7 @@ import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.ziggfreed.common.asset.EditorSchema;
 import com.ziggfreed.common.instance.dungeon.DungeonMilestoneEvent;
 import com.ziggfreed.common.instance.dungeon.DungeonRuns;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -40,6 +41,7 @@ import com.ziggfreed.common.util.SafeLog;
  * <p>Registered into the engine's trigger effect map at setup ({@code InstanceBootstrap.registerRoomKit}), the
  * library's manifest depending on the TriggerVolumes plugin that reads it.
  */
+@Internal
 public final class ZigRunMilestoneEffect extends TriggerEffect {
 
     /** The authored {@code "Type"} name. */

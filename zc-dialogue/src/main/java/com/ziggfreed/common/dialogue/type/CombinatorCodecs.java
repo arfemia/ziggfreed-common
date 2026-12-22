@@ -7,6 +7,7 @@ import com.hypixel.hytale.codec.KeyedCodec;
 import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.hypixel.hytale.codec.lookup.CodecMapCodec;
 import com.ziggfreed.common.dialogue.schema.DialogueTypeTable;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The boolean combinators' DECODE arm: {@code AllOf}/{@code AnyOf}/{@code Not}, each writing the
@@ -20,6 +21,7 @@ import com.ziggfreed.common.dialogue.schema.DialogueTypeTable;
  * {@code DialogueEngine}, which walks the children back through its own condition pass - only the
  * ability to READ a combinator is assembled here.
  */
+@Internal
 public final class CombinatorCodecs {
 
     private CombinatorCodecs() {

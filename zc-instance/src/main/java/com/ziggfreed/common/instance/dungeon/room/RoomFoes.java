@@ -9,6 +9,7 @@ import javax.annotation.Nullable;
 
 import com.ziggfreed.common.instance.dungeon.layout.SplitMix64;
 import com.ziggfreed.common.instance.dungeon.layout.Words;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The foes a generated run puts in its rooms (a layout plan's {@code Rosters} and {@code Foes}): which roster a room
@@ -23,6 +24,7 @@ import com.ziggfreed.common.instance.dungeon.layout.Words;
  * the game's own dungeon goblins), so a party is never made to pay twice; a roster whose lists hold nothing else adds
  * no extras. Then, at the rule's {@code Elite} chance, one elite from the roster's {@code Elite} list joins them.
  */
+@Internal
 public final class RoomFoes {
 
     /** Which roles a roster's room draws on. */

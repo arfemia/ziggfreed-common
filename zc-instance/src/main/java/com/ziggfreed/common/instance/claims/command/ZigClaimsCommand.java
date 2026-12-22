@@ -1,6 +1,7 @@
 package com.ziggfreed.common.instance.claims.command;
 
 import com.hypixel.hytale.server.core.command.system.basecommands.AbstractCommandCollection;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * {@code /zigclaims} - the admin surface for players' Claims.
@@ -14,6 +15,7 @@ import com.hypixel.hytale.server.core.command.system.basecommands.AbstractComman
  * ({@code ziggfreed.ziggfreedcommon.command.zigclaims.give}, {@code ...zigclaims.chest}) that nobody holds until a
  * server grants it, and the console holds everything.
  */
+@Internal
 public final class ZigClaimsCommand extends AbstractCommandCollection {
 
     /** The family's name. */

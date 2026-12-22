@@ -13,6 +13,7 @@ import javax.annotation.Nullable;
 
 import com.ziggfreed.common.instance.hub.HubLots.Lot;
 import com.ziggfreed.common.instance.hub.HubLots.Size;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Which district stands on which lot: the one rule every hub copy is laid out by, and the one the boot audit reads its
@@ -29,6 +30,7 @@ import com.ziggfreed.common.instance.hub.HubLots.Size;
  *   <li>A district naming neither stands nowhere and is a {@link Problem}.</li>
  * </ol>
  */
+@Internal
 public final class HubLayout {
 
     /** A district's claim on a lot that names none the map has. */

@@ -11,6 +11,7 @@ import com.hypixel.hytale.codec.KeyedCodec;
 import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.ziggfreed.common.dialogue.DialogueContext;
 import com.ziggfreed.common.dialogue.DialogueEngine;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.world.WorldSelector;
 
 /**
@@ -57,6 +58,7 @@ import com.ziggfreed.common.world.WorldSelector;
  * <p>The {@code Memories} map decodes through the per-key merging map codec, so a dialogue with a
  * {@code Parent} adds or re-declares ONE memory and inherits the rest.
  */
+@Internal
 public final class DialogueMemory {
 
     /** The declaration used for an undeclared name at runtime: private to the dialogue, no scope. */

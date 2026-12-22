@@ -42,7 +42,7 @@ import com.ziggfreed.common.util.SafeLog;
  * or a slot coming and going moves or hides the bar on the next paint. A standing bar follows the player's own switch
  * that hides every HUD panel ({@link HudPreferences#isHideAll}).
  */
-public final class StatBarHud extends KeyedCustomHud {
+final class StatBarHud extends KeyedCustomHud {
 
     /** The HUD's key on each player's {@code HudManager}. */
     public static final String HUD_KEY = "ziggfreedcommon.stat_bars";

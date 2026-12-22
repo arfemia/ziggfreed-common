@@ -6,6 +6,7 @@ import com.hypixel.hytale.server.core.Message;
 import com.ziggfreed.common.i18n.Msg;
 import com.ziggfreed.common.instance.leaderboard.EncounterLeaderboardMessages;
 import com.ziggfreed.common.instance.leaderboard.LeaderboardScreenMessages;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The stat board's words on the records page: its own lines in {@code ziggfreedcommon.statboard.lang},
@@ -14,6 +15,7 @@ import com.ziggfreed.common.instance.leaderboard.LeaderboardScreenMessages;
  * shared words all the same, since the page asks for them. The page paints every line on a
  * {@code .TextSpans}, so a line may carry parameters.
  */
+@Internal
 public final class StatBoardMessages implements LeaderboardScreenMessages {
 
     /** The key family the board's own lines resolve under (the shipped file name, minus {@code .lang}). */

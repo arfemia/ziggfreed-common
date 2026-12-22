@@ -28,7 +28,7 @@ import com.ziggfreed.common.interaction.type.InteractionOutcome;
  * tool's own wizard. Failed for a chain no player runs or an item that names no tool; deciding that needs the
  * server, hence {@link WaitForDataFrom#Server}.
  */
-public final class ZigAuthoringToolInteraction extends SimpleInstantInteraction {
+final class ZigAuthoringToolInteraction extends SimpleInstantInteraction {
 
     /** The authored {@code "Type"} name. */
     public static final String TYPE_NAME = "ZigAuthoringTool";

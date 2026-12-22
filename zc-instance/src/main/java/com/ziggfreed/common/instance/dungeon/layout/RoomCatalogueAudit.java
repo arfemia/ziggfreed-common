@@ -11,6 +11,7 @@ import javax.annotation.Nonnull;
 
 import com.ziggfreed.common.instance.dungeon.layout.LayoutPlan.Beat;
 import com.ziggfreed.common.instance.dungeon.layout.LayoutPlan.Branch;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.validation.Finding;
 
 /**
@@ -42,6 +43,7 @@ import com.ziggfreed.common.validation.Finding;
  * <p>A reference another pack may fill is a WARNING, per the library's rule; a file contradicting itself is an
  * ERROR.
  */
+@Internal
 public final class RoomCatalogueAudit {
 
     /** The domain every finding is filed under. */

@@ -15,7 +15,7 @@ import com.hypixel.hytale.codec.builder.BuilderCodec;
  * field's live value is the one piece of page state a click must not discard: pressing Place after
  * typing has to know what was typed, and the page is rebuilt between the two.
  */
-public class NpcPlacementAdminEventData {
+class NpcPlacementAdminEventData {
 
     public String action;
 

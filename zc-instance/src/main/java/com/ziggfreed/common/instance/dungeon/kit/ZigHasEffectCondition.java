@@ -13,6 +13,7 @@ import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.asset.type.entityeffect.config.EntityEffect;
 import com.hypixel.hytale.server.core.entity.effect.EffectControllerComponent;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * A trigger-volume condition over the entity a volume event is about: it holds while that entity wears the effect
@@ -27,6 +28,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
  * <p>An event with no entity (a signal, a volume's own creation) never passes, and an unknown effect id wears on no
  * one. Registered into the engine's trigger condition map at setup ({@code InstanceBootstrap.registerRoomKit}).
  */
+@Internal
 public final class ZigHasEffectCondition extends TriggerCondition {
 
     /** The authored {@code "Type"} name. */

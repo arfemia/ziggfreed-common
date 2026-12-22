@@ -40,7 +40,7 @@ import com.ziggfreed.common.validation.TextKeyAudit;
  * {@link #audit()} is the thin engine walk and {@link #audit(Collection, Map, Predicate, Predicate, Predicate)} the
  * pure core.
  */
-public final class DungeonReplayAudit {
+final class DungeonReplayAudit {
 
     public static final String UNKNOWN_TIER_OPENS = "UNKNOWN_TIER_OPENS";
     public static final String TIER_LOOP = "TIER_LOOP";

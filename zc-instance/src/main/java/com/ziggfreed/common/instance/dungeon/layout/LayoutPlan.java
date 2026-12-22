@@ -1,5 +1,7 @@
 package com.ziggfreed.common.instance.dungeon.layout;
 
+import com.ziggfreed.common.util.Internal;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -23,6 +25,7 @@ import javax.annotation.Nullable;
  * @param apart     the distances rooms sharing a tag keep between them; no relax step loosens one
  * @param maxPerRun how many times one room may stand in a run, for the rooms a rule matches; no relax step loosens one
  */
+@Internal
 public record LayoutPlan(@Nonnull String id, @Nonnull List<String> roomTags, @Nonnull List<Stratum> strata,
                          @Nonnull List<Beat> path, @Nullable Links links, @Nonnull List<Branch> branches,
                          @Nonnull Cell bounds, @Nullable Cell entry, int maxTries, @Nonnull List<Apart> apart,

@@ -6,6 +6,7 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.encounter.run.DamageStep;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The damage half of an endless run's ramp: a creature an endless wave raised carries its wave's step as one keyed
@@ -17,6 +18,7 @@ import com.ziggfreed.common.encounter.run.DamageStep;
  *
  * <p>World thread only.
  */
+@Internal
 public final class WaveDamage {
 
     /** The key the wave step's modifier sits under on the creature's {@code DamageBonus}. */

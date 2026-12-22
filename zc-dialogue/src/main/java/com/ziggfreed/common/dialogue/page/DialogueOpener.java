@@ -10,6 +10,7 @@ import com.ziggfreed.common.dialogue.schema.NpcDialogue;
 import com.ziggfreed.common.dialogue.asset.DialogueAssetStore;
 import com.ziggfreed.common.ui.route.DestinationContext;
 import com.ziggfreed.common.ui.route.Destinations;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -28,6 +29,7 @@ import com.ziggfreed.common.util.SafeLog;
  * <p>World thread; every path either opens something or answers false, and a caller that gets false
  * still owes the player its own response.
  */
+@Internal
 public final class DialogueOpener {
 
     private DialogueOpener() {

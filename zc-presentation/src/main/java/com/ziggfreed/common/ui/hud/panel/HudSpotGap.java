@@ -6,6 +6,7 @@ import javax.annotation.Nullable;
 import com.hypixel.hytale.codec.Codec;
 import com.hypixel.hytale.codec.KeyedCodec;
 import com.hypixel.hytale.codec.builder.BuilderCodec;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * A band left clear across a panel, as a FILE states it: after how many rows, and how tall. At a
@@ -27,6 +28,7 @@ import com.hypixel.hytale.codec.builder.BuilderCodec;
  * ({@link #applies}: both numbers present and positive) is the paint's guard, not the fold's, so a
  * file switching the band off with {@code "Pixels": 0} still folds leaf by leaf.
  */
+@Internal
 public final class HudSpotGap {
 
     @Nullable protected Integer afterRow;

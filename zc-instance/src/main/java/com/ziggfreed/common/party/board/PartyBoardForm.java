@@ -13,6 +13,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
 import com.ziggfreed.common.owner.OwnerFileBinding;
 import com.ziggfreed.common.owner.OwnerLifts;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.JsonOverrideWriter;
 import com.ziggfreed.common.util.OwnerFiles;
 
@@ -24,6 +25,7 @@ import com.ziggfreed.common.util.OwnerFiles;
  * {@value #SEPARATOR}, and writes the text back as the list. Pure over a JSON tree: {@link #view},
  * {@link #lines} and {@link #written} are the tested rules.
  */
+@Internal
 public final class PartyBoardForm {
 
     /** The command lines as one text, as the form names it. */

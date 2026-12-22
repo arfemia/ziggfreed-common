@@ -7,6 +7,7 @@ import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.world.TickingSections;
 
 /**
@@ -35,6 +36,7 @@ import com.ziggfreed.common.world.TickingSections;
  * (a wake re-adds entities, which a store refuses while it processes): it reads the section and resets
  * its timer. Never throws.
  */
+@Internal
 public final class EncounterChunkHold {
 
     private EncounterChunkHold() {

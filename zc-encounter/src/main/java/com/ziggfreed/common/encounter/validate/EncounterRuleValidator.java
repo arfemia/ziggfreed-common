@@ -19,7 +19,7 @@ import com.ziggfreed.common.validation.Finding;
  * since the pack that ships the role may simply not be installed), and two rules naming one role
  * leave all but the first by id unread (a warning). A rule switched off is not read.
  */
-public final class EncounterRuleValidator {
+final class EncounterRuleValidator {
 
     public static final String RULE_NO_ROLE = "ENCOUNTER_RULE_NO_ROLE";
     public static final String RULE_UNKNOWN_ROLE = "ENCOUNTER_RULE_UNKNOWN_ROLE";

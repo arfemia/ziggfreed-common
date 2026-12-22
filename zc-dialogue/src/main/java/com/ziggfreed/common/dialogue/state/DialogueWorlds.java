@@ -11,6 +11,7 @@ import javax.annotation.Nullable;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.ziggfreed.common.dialogue.DialogueContext;
 import com.ziggfreed.common.dialogue.DialogueEngine;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.world.WhereValidator;
 import com.ziggfreed.common.world.WorldIdentity;
 
@@ -28,6 +29,7 @@ import com.ziggfreed.common.world.WorldIdentity;
  * <p>Public because a consumer registering its OWN world-aware condition needs the same guarded
  * reads.
  */
+@Internal
 public final class DialogueWorlds {
 
     private DialogueWorlds() {

@@ -1,11 +1,14 @@
 package com.ziggfreed.common.encounter.ledger;
 
+import com.ziggfreed.common.util.Internal;
+
 /**
  * How much one unit of each channel is worth to one participant: a point of damage dealt to the
  * subject, a point of damage taken while a member, a second spent as a member, a point of damage
  * dealt to one of the fight's adds. Non-negative by construction; a negative weight reads as zero
  * because a counter cannot subtract credit.
  */
+@Internal
 public record ParticipationWeights(double damageDealt, double damageTaken, double presence, double damageToAdds) {
 
     /** Damage dealt counts one for one and nothing else counts: the structural posture. */

@@ -6,11 +6,13 @@ import javax.annotation.Nullable;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The board the Records tab opens while it shows: the seam {@link RecordsDestinations#setBoard} fills (the
  * stat board). With none filled, Records shows no tab.
  */
+@Internal
 public interface RecordsBoard {
 
     /**

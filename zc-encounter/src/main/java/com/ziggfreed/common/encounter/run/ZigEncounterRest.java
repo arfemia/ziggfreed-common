@@ -13,6 +13,7 @@ import com.hypixel.hytale.component.ComponentRegistryProxy;
 import com.hypixel.hytale.component.ComponentType;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.encounter.event.Encounters;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -32,6 +33,7 @@ import com.ziggfreed.common.util.SafeLog;
  * never cleared: once the clock is past it the site reads as rested, and the next defeat writes
  * over it.
  */
+@Internal
 public final class ZigEncounterRest implements Component<EntityStore> {
 
     /** The registered type; null when registration failed, and every reader guards on that. */

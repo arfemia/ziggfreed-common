@@ -20,6 +20,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.ziggfreed.common.instance.dungeon.CopyRouter;
 import com.ziggfreed.common.instance.dungeon.DungeonRuns;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -34,6 +35,7 @@ import com.ziggfreed.common.util.SafeLog;
  * never given it twice. The creatures a pasted run's prefab brought before anyone arrived get theirs once at the run's
  * start ({@link RunOmens#putOnStanding}).
  */
+@Internal
 public final class OmenMobs extends RefSystem<EntityStore> {
 
     @Nonnull

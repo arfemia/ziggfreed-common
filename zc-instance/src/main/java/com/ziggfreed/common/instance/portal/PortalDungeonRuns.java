@@ -30,6 +30,7 @@ import com.ziggfreed.common.instance.metadata.InstanceRoundStartedEvent;
 import com.ziggfreed.common.instance.metadata.InstanceRounds;
 import com.ziggfreed.common.instance.metadata.RoundMetadata;
 import com.ziggfreed.common.instance.result.ResultKind;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -69,6 +70,7 @@ import com.ziggfreed.common.util.SafeLog;
  * leaf, and a round moment is never fired under it: each is queued and posted to the dungeon's world thread, or run
  * where it is drained once the world takes no more tasks.
  */
+@Internal
 public final class PortalDungeonRuns {
 
     private static final String LOG = "[portal] ";

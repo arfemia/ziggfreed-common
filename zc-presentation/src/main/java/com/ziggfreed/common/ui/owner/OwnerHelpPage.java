@@ -33,7 +33,7 @@ import com.ziggfreed.common.util.SafeLog;
  * a refusal), the tile is found again and its own rule asked again before Open, and every exit answers the client:
  * Close closes, Open opens the screen or says it did not, anything else gets an update.
  */
-public final class OwnerHelpPage extends ZigPage<OwnerHelpPage.Press> {
+final class OwnerHelpPage extends ZigPage<OwnerHelpPage.Press> {
 
     /** What a press round-trips: which of the page's buttons. */
     public static final class Press {

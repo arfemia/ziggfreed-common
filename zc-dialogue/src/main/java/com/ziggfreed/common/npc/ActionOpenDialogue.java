@@ -31,7 +31,7 @@ import com.ziggfreed.common.util.SafeLog;
  * has to be asked which conversation system this NPC belongs to. Only runs inside an
  * {@code InteractionInstruction} (enforced by {@link BuilderActionOpenDialogue#readConfig}).
  */
-public class ActionOpenDialogue extends ActionBase {
+class ActionOpenDialogue extends ActionBase {
 
     /** The dialogue id to open; the page reads it from the one conversation store. */
     @Nonnull

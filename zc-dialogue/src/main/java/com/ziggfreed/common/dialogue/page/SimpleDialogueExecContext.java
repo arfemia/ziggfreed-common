@@ -41,7 +41,7 @@ import com.ziggfreed.common.inventory.PlayerAccess;
  * supplying its own would be answering a question its authors already answered, per memory, in
  * their own files.
  */
-public final class SimpleDialogueExecContext implements DialogueExecContext {
+final class SimpleDialogueExecContext implements DialogueExecContext {
 
     /** Stands in for "asked, and the answer was nothing", so a miss is not re-asked. */
     private static final Object NO_PAYLOAD = new Object();

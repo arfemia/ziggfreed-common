@@ -16,6 +16,7 @@ import com.ziggfreed.common.dialogue.style.DialogueOptionStyle;
 import com.ziggfreed.common.ui.route.Destination;
 import com.ziggfreed.common.ui.route.DestinationContext;
 import com.ziggfreed.common.ui.route.Destinations;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The generic action vocabulary every {@link DialogueEngine} seeds before a consumer adds its own:
@@ -31,6 +32,7 @@ import com.ziggfreed.common.ui.route.Destinations;
  * a reference to that resolution (built inside {@code DialogueEngine}, where it has access to its own
  * package-private method) keeps that method from having to become part of this package's contract.
  */
+@Internal
 public final class GenericActions {
 
     private GenericActions() {

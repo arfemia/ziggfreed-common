@@ -39,7 +39,7 @@ import com.ziggfreed.common.npcbuilder.ZigBuilderActionBase;
  *
  * <p>Restricted to {@code InteractionInstruction} context, like every other press-F action.
  */
-public class BuilderActionPlacementInteract extends ZigBuilderActionBase {
+class BuilderActionPlacementInteract extends ZigBuilderActionBase {
 
     /** The conversation a stamp-less NPC of this role opens. Computable, so a Variant can bind it. */
     protected final StringHolder dialogue = new StringHolder();

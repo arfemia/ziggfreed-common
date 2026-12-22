@@ -48,7 +48,7 @@ import com.ziggfreed.common.util.SafeLog;
  * is answered by {@link MenuRail#handle} first, and a click the plan cannot resolve (a stale index, a row
  * hidden since the build) is answered empty. A reading or a write that throws costs its own row.
  */
-public final class SettingsPage extends ToastablePage<SettingsEventData> {
+final class SettingsPage extends ToastablePage<SettingsEventData> {
 
     static final String PAGE_TEMPLATE = "Pages/ZigSettingsPage.ui";
     static final String SECTION_TEMPLATE = "Pages/ZigSettingsSection.ui";

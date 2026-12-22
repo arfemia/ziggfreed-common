@@ -20,7 +20,7 @@ import com.ziggfreed.common.encounter.run.ZigEncounterRun;
 import com.ziggfreed.common.factor.FactorContext;
 
 /** True while a factor reading about the fight is inside {@code [min, max]}. */
-public class SensorZigFactor extends SensorBase {
+class SensorZigFactor extends SensorBase {
 
     private final String factor;
     @Nullable private final String param;

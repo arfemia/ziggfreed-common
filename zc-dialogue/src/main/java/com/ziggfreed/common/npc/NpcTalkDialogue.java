@@ -17,7 +17,7 @@ import com.ziggfreed.common.dialogue.DialogueTalk;
  * which ids it spreads across, whether the re-trigger window has already taken this one, and who is
  * told. This class is the one line that puts them together, installed once at plugin setup.
  */
-public final class NpcTalkDialogue {
+final class NpcTalkDialogue {
 
     private NpcTalkDialogue() {
     }

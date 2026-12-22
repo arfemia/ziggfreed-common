@@ -10,6 +10,7 @@ import com.ziggfreed.common.instance.dungeon.DungeonAsset;
 import com.ziggfreed.common.instance.dungeon.DungeonConfig;
 import com.ziggfreed.common.instance.dungeon.DungeonRefusals;
 import com.ziggfreed.common.instance.dungeon.DungeonRuns;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * What players call a dungeon's tier: its file's {@code Tier.NameKey} line, the tier's {@code Rank} as its {@code {0}},
@@ -25,6 +26,7 @@ import com.ziggfreed.common.instance.dungeon.DungeonRuns;
  * {@link #ofDifficulty} says: a clear's own file, else only a tier that names its word. Disabled files answer too,
  * since a Claim outlives the switch. Pure reads of the folded files; never throws on a missing one.
  */
+@Internal
 public final class TierNames {
 
     /** The library's own word for a tier whose file names none, {@code {0}} its rank: Tier 2. */

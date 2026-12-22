@@ -51,6 +51,7 @@ import com.ziggfreed.common.ui.toast.ToastDelivery;
 import com.ziggfreed.common.ui.toast.ToastKind;
 import com.ziggfreed.common.ui.toast.ToastLine;
 import com.ziggfreed.common.ui.toast.ToastSpec;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -88,6 +89,7 @@ import com.ziggfreed.common.util.SafeLog;
  * <p>Both run wherever the run's queue is drained (the copy's world thread, as a rule) and hop to each player's
  * own world for anything that touches them. Neither throws.
  */
+@Internal
 public final class DungeonResults {
 
     /** The key family the lines resolve under: the shipped file's name, minus {@code .lang}. */

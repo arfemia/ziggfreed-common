@@ -26,7 +26,7 @@ import com.ziggfreed.common.util.SafeLog;
  * All taking everything, each told by the page's own toast, so nothing is paid unasked; whatever is left in it waits
  * under Claims. A player with nothing waiting reads one line saying so, and no page opens.
  */
-public final class SpoilsView {
+final class SpoilsView {
 
     private SpoilsView() {
     }

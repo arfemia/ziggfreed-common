@@ -29,7 +29,7 @@ import com.ziggfreed.common.util.SafeLog;
  * <p>Like every action this library registers, it ALWAYS answers finished: an action with nothing to stun says so in
  * the log and lets the list move on.
  */
-public class ActionZigStunTarget extends ActionBase {
+class ActionZigStunTarget extends ActionBase {
 
     /** The stun's length when the script writes none, in seconds. */
     public static final double DEFAULT_DURATION = 5.0;

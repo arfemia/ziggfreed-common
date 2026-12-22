@@ -19,6 +19,7 @@ import com.ziggfreed.common.encounter.event.ResetReason;
 import com.ziggfreed.common.encounter.run.EncounterLifecycle;
 import com.ziggfreed.common.encounter.run.EncounterRuns;
 import com.ziggfreed.common.encounter.run.ZigEncounterRun;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -32,6 +33,7 @@ import com.ziggfreed.common.util.SafeLog;
  * nothing has; the type is never registered directly, because a second registration throws.
  * Identity is read off the signalling entity's own component, never off the signal string.
  */
+@Internal
 public final class EncounterSignalSystem extends EntityEventSystem<EntityStore, WorldEventSignal> {
 
     public EncounterSignalSystem() {

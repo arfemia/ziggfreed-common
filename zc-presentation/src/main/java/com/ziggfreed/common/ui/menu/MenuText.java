@@ -7,12 +7,14 @@ import javax.annotation.Nonnull;
 import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.command.system.CommandContext;
 import com.ziggfreed.common.i18n.Msg;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The words the shared menu's own command says, in {@code ziggfreedcommon.ui.lang} (the menu is a widget
  * the library ships whole). A command description is a key too: the engine resolves it through its own
  * localization, so plain English would reach every reader untranslated.
  */
+@Internal
 public final class MenuText {
 
     public static final String PREFIX = "ziggfreedcommon.ui.";

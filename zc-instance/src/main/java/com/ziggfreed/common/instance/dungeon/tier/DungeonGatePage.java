@@ -43,6 +43,7 @@ import com.ziggfreed.common.ui.kit.TierCard;
 import com.ziggfreed.common.ui.kit.TierCardPainter;
 import com.ziggfreed.common.ui.kit.TilePainter;
 import com.ziggfreed.common.ui.toast.ToastablePage;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -71,6 +72,7 @@ import com.ziggfreed.common.util.SafeLog;
  * {@code gate.*} and {@code tier.*}, and a pack's own through its dungeon file. Every exit of
  * {@link #handleDataEvent} answers the client.
  */
+@Internal
 public final class DungeonGatePage extends ToastablePage<DungeonGateEventData> {
 
     static final String PAGE_TEMPLATE = "Pages/ZigDungeonGatePage.ui";

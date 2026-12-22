@@ -1,5 +1,7 @@
 package com.ziggfreed.common.instance.leaderboard;
 
+import com.ziggfreed.common.util.Internal;
+
 import java.util.Comparator;
 import java.util.Map;
 import java.util.UUID;
@@ -12,6 +14,7 @@ import javax.annotation.Nonnull;
  * highlights the active mode like the active tab; the consumer supplies the button labels via
  * {@link LeaderboardScreenMessages}.
  */
+@Internal
 public enum SortMode {
 
     /** Highest best single-run score first (the default / legacy behavior). */

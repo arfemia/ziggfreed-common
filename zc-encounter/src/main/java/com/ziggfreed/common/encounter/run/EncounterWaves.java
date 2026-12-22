@@ -14,6 +14,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.encounter.event.Encounters;
 import com.ziggfreed.common.encounter.seam.EncounterSeams;
 import com.ziggfreed.common.encounter.wave.WaveRules;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -25,6 +26,7 @@ import com.ziggfreed.common.util.SafeLog;
  * <p>The wave standing is the run's own count of {@code zc:cleared} beats plus one: during a breather it is the next
  * wave to rise. World thread only.
  */
+@Internal
 public final class EncounterWaves {
 
     /** How often a fight that runs endless asks the seam again, in milliseconds. */

@@ -20,7 +20,7 @@ import com.ziggfreed.common.encounter.run.ZigEncounterRest;
  * True while the executing encounter entity carries no rest, or the world's game time is past the
  * one it carries; false while the site rests. One log line each time the answer changes.
  */
-public class SensorZigRested extends SensorBase {
+class SensorZigRested extends SensorBase {
 
     @Nullable private Boolean lastMatch;
 

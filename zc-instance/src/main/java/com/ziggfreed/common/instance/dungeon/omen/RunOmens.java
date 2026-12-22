@@ -37,6 +37,7 @@ import com.ziggfreed.common.i18n.ContentKeys;
 import com.ziggfreed.common.i18n.Msg;
 import com.ziggfreed.common.instance.dungeon.DungeonAsset;
 import com.ziggfreed.common.instance.dungeon.DungeonRuns;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -57,6 +58,7 @@ import com.ziggfreed.common.util.SafeLog;
  * </ul>
  * An effect id no loaded effect answers to is skipped, said once in the log; the audit reports it at boot.
  */
+@Internal
 public final class RunOmens {
 
     /** Who the factor is attributed to. */

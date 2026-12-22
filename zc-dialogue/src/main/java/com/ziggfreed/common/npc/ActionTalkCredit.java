@@ -28,7 +28,7 @@ import com.hypixel.hytale.server.npc.sensorinfo.InfoProvider;
  * id is named is expanded through {@link NpcIdentities} exactly as a conversation's beat is, so the
  * alias set, the re-trigger window and every registered sink behave identically either way.
  */
-public class ActionTalkCredit extends ActionBase {
+class ActionTalkCredit extends ActionBase {
 
     /** The character id to credit. Blank is a refusal, never a guess. */
     @Nonnull

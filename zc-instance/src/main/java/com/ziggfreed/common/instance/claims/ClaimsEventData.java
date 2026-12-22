@@ -11,7 +11,7 @@ import com.ziggfreed.common.ui.menu.ZigMenu;
  * click, which carries {@code menu}. A reward chest's page ({@link RewardChestPage}) round-trips the same data:
  * {@code take} (one line: {@code claim} and {@code reward}), {@code take_all} or {@code close}.
  */
-public class ClaimsEventData {
+class ClaimsEventData {
 
     public String action;
     public String claim;

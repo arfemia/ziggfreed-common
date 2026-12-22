@@ -9,6 +9,7 @@ import javax.annotation.Nullable;
 
 import com.google.gson.JsonObject;
 import com.ziggfreed.common.asset.OwnerLayerReader;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.JsonOverrideWriter;
 
 /**
@@ -29,6 +30,7 @@ import com.ziggfreed.common.util.JsonOverrideWriter;
  * cut at one column's end, is nonsense against another. The inline {@code Color} is left alone: a
  * tint is measured from no corner and means the same at the new spot.
  */
+@Internal
 public final class HudPanelOwnerWriter {
 
     private static final String LOG_TAG = "hud";

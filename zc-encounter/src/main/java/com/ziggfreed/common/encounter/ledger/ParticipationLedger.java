@@ -1,5 +1,7 @@
 package com.ziggfreed.common.encounter.ledger;
 
+import com.ziggfreed.common.util.Internal;
+
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -26,6 +28,7 @@ import javax.annotation.Nullable;
  * on a world thread, one run's writes all on that run's own world's thread; the maps are concurrent
  * so an admin read from another thread never tears.
  */
+@Internal
 public final class ParticipationLedger {
 
     /** One participant's running counters. */

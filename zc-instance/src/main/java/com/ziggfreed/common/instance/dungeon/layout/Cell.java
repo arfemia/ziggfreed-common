@@ -1,8 +1,11 @@
 package com.ziggfreed.common.instance.dungeon.layout;
 
+import com.ziggfreed.common.util.Internal;
+
 import javax.annotation.Nonnull;
 
 /** A block cell, in a room's own frame (relative to its prefab anchor) or the layout's. */
+@Internal
 public record Cell(int x, int y, int z) {
 
     public static final Cell ZERO = new Cell(0, 0, 0);

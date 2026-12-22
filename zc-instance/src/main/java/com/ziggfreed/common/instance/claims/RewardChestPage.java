@@ -55,7 +55,7 @@ import com.ziggfreed.common.util.SafeLog;
  * <p>Every event is answered exactly once through {@link RewardChestActions#event}: a press repaints, the close
  * button closes, anything else gets an empty update.
  */
-public final class RewardChestPage extends ToastablePage<ClaimsEventData> {
+final class RewardChestPage extends ToastablePage<ClaimsEventData> {
 
     static final String PAGE_TEMPLATE = "Pages/ZigRewardChestPage.ui";
     static final String DETAIL = "#Page";

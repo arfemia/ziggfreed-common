@@ -15,6 +15,7 @@ import org.joml.Vector3dc;
 import com.hypixel.hytale.math.vector.Transform;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.spawn.ISpawnProvider;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * A world's spawn point, asked of its spawn provider without ever waiting for it on the world thread.
@@ -31,6 +32,7 @@ import com.hypixel.hytale.server.core.universe.world.spawn.ISpawnProvider;
  * empty query reads as no point. What "no point" means (a fallback, a retry, a line in the log) is the
  * caller's call.
  */
+@Internal
 public final class SpawnPoints {
 
     private SpawnPoints() {

@@ -40,7 +40,7 @@ import com.ziggfreed.common.util.SafeLog;
  * <p>World-thread only for the engine calls; every one is guarded, so an unloaded or unreachable
  * chunk degrades to "not pinned" rather than throwing into a sweep.
  */
-public final class PlacementKeepAlivePins {
+final class PlacementKeepAlivePins {
 
     /** world -> chunk index -> the placement instance keys wanting that chunk pinned. */
     private static final Map<World, Map<Long, Set<String>>> PINS = new ConcurrentHashMap<>();

@@ -19,6 +19,7 @@ import com.hypixel.hytale.server.core.universe.world.spawn.ISpawnProvider;
 import com.ziggfreed.common.codec.Vec3;
 import com.ziggfreed.common.instance.dungeon.gen.GeneratedRuns;
 import com.ziggfreed.common.instance.world.CopyKey;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * A dungeon copy's spawn provider: it answers each player with their own area, so a member who arrives
@@ -32,6 +33,7 @@ import com.ziggfreed.common.instance.world.CopyKey;
  * where its areas are. Its type id is {@link #TYPE}, registered on the engine's spawn provider codec at
  * setup, so a copy's config saves and loads like a native one.
  */
+@Internal
 public final class AreaSpawnProvider implements ISpawnProvider {
 
     /** The type id a copy's saved config names this provider by. */

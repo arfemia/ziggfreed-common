@@ -18,6 +18,7 @@ import com.ziggfreed.common.instance.dungeon.layout.LayoutPlan;
 import com.ziggfreed.common.instance.dungeon.layout.RoomCatalogue;
 import com.ziggfreed.common.instance.dungeon.layout.RoomSpec;
 import com.ziggfreed.common.instance.dungeon.layout.asset.PrefabPoolIndex;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 import com.ziggfreed.common.validation.Finding;
 
@@ -43,6 +44,7 @@ import com.ziggfreed.common.validation.Finding;
  * {@link #worldWideKeys}, {@link #unkeyedRadiusReads}); {@link #audit} reads the logic of every room a layout plan may place: its {@code Overlay}'s
  * entities when it has one, else every variant of its {@code Prefab}.
  */
+@Internal
 public final class RoomLogicAudit {
 
     /** The domain every finding is filed under. */

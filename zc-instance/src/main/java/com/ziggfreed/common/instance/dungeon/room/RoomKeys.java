@@ -27,7 +27,7 @@ import org.bson.BsonValue;
  * {@code @<lane>.<run>}: unique in the copy while the run lives, and the same few strings again in the next copy of
  * that name, so the engine's process-wide tag table grows only to lanes times runs a lane serves times rooms.
  */
-public final class RoomKeys {
+final class RoomKeys {
 
     /** The suffix a key scoped to its room ends with. */
     public static final String ROOM = "@room";

@@ -22,6 +22,7 @@ import com.ziggfreed.common.owner.OwnerFileBinding;
 import com.ziggfreed.common.owner.OwnerRows;
 import com.ziggfreed.common.progress.gate.FeatureLift;
 import com.ziggfreed.common.progress.gate.GateSpec;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.OwnerFiles;
 import com.ziggfreed.common.util.SafeLog;
 
@@ -38,6 +39,7 @@ import com.ziggfreed.common.util.SafeLog;
  * hidden exactly where the game hides that content from players. A block that cannot be read hides its entry. An id
  * a form may not write under ({@link OwnerFormAsset#isEntry}) is never listed.
  */
+@Internal
 public final class OwnerFormEntries {
 
     /**

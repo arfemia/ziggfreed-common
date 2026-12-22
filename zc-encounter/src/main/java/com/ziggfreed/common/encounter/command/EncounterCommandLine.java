@@ -5,7 +5,7 @@ package com.ziggfreed.common.encounter.command;
  * nothing. The engine's parser binds optional arguments by NAME ({@code --ref=...}), so a positional
  * line silently binds nothing.
  */
-public final class EncounterCommandLine {
+final class EncounterCommandLine {
 
     /** The command family every encounter admin verb hangs off. */
     public static final String FAMILY = "zigencounter";

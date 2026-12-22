@@ -6,6 +6,7 @@ import javax.annotation.Nullable;
 import com.hypixel.hytale.server.core.Message;
 import com.ziggfreed.common.i18n.Msg;
 import com.ziggfreed.common.icon.IconSpec;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * What a row on the shared progress-bar panel looks like once every layer has had its say: the
@@ -23,6 +24,7 @@ import com.ziggfreed.common.icon.IconSpec;
  * there is nothing for a file to override. Either may be null, and a fill row that has neither
  * simply draws a bare bar.
  */
+@Internal
 public record HudRowLook(@Nonnull Message label, @Nullable IconSpec icon, @Nonnull String color, int order,
         long lingerMs, @Nullable Message leadCaption, @Nullable Message trailCaption,
         @Nullable String countKey) {

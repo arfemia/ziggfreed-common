@@ -9,6 +9,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -22,6 +23,7 @@ import com.ziggfreed.common.util.SafeLog;
  * <p>Work handed here while the pool is down (before setup, after shutdown, in a unit-test JVM) runs on the caller's
  * own thread instead ({@link #run}), so nothing is ever lost.
  */
+@Internal
 public final class DungeonPainters {
 
     /** How many painter threads run (lead's call from the spike: two kept up at 4.2 ms a chunk). */

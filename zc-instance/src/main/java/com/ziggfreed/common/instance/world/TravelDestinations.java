@@ -26,6 +26,7 @@ import com.ziggfreed.common.ui.route.Destinations;
 import com.ziggfreed.common.ui.toast.ToastDelivery;
 import com.ziggfreed.common.ui.toast.ToastKind;
 import com.ziggfreed.common.ui.toast.ToastSpec;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 import com.ziggfreed.common.validation.Finding;
 
@@ -45,6 +46,7 @@ import com.ziggfreed.common.validation.Finding;
  * there and then and answers false, as the {@link Destinations} contract asks; a player sent on their way has the page
  * they have open closed as the loading screen takes them, and one refused hears why.
  */
+@Internal
 public final class TravelDestinations {
 
     public static final String OWNER = "ziggfreedcommon";

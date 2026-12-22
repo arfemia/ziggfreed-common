@@ -24,6 +24,7 @@ import com.hypixel.hytale.server.core.universe.Universe;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.WorldConfig;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -56,6 +57,7 @@ import com.ziggfreed.common.util.SafeLog;
  * {@code Universe.removeWorldAsync}, queued on the copy's own thread so it runs between ticks, the way the
  * engine closes an instance whose removal conditions hold; nothing waits for the copy to stop.
  */
+@Internal
 public final class InstanceWorlds {
 
     private static final String LOG = "[instance] ";

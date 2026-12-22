@@ -40,7 +40,7 @@ import com.ziggfreed.common.util.SafeLog;
  * action list stays on that action until it says otherwise. A grant with nothing to pay (no loot
  * authored, nobody credited, no run on the entity) says so in the log and lets the list move on.
  */
-public class ActionZigGrant extends ActionBase {
+class ActionZigGrant extends ActionBase {
 
     /** The scripts already told this action is retired, one warning per script. */
     private static final Set<String> WARNED = ConcurrentHashMap.newKeySet();
