@@ -7,6 +7,7 @@ import com.hypixel.hytale.codec.Codec;
 import com.hypixel.hytale.codec.KeyedCodec;
 import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.ziggfreed.common.asset.EditorSchema;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The leaves EVERY slot of a rotating set carries: how many candidates it yields, and whether it may
@@ -21,6 +22,7 @@ import com.ziggfreed.common.asset.EditorSchema;
  * <p>Every leaf is {@code appendInherited}, so a file with a {@code Parent} can retune one slot's
  * count and keep the rest.
  */
+@Internal
 public class SlotAsset {
 
     @Nullable protected Integer count;

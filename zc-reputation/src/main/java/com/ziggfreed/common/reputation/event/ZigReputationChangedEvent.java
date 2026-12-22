@@ -45,7 +45,7 @@ public final class ZigReputationChangedEvent implements IEvent<Void> {
 
     /** The event for {@code change}. */
     @Nonnull
-    public static ZigReputationChangedEvent of(@Nonnull ReputationChange change) {
+    static ZigReputationChangedEvent of(@Nonnull ReputationChange change) {
         return new ZigReputationChangedEvent(change.playerId(), change.reputation().id(), change.earnedBefore(),
                 change.earnedAfter(), change.effectiveAfter(), idOf(change.rankBefore()), idOf(change.rankAfter()),
                 change.source());

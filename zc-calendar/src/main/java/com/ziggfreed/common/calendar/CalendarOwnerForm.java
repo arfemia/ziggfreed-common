@@ -14,6 +14,7 @@ import com.ziggfreed.common.calendar.asset.CalendarEventConfig;
 import com.ziggfreed.common.calendar.asset.CalendarOwnerLayers;
 import com.ziggfreed.common.owner.OwnerFileBinding;
 import com.ziggfreed.common.season.DateWindow;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -27,6 +28,7 @@ import com.ziggfreed.common.util.SafeLog;
  * typed {@code 13-45} or {@code 5-1} writes nothing, never an event the calendar then reads as having no days. A blank
  * day is a Reset. A read again goes through {@link CalendarContent#reloadOwnerFile}, under the calendar's lock.
  */
+@Internal
 public final class CalendarOwnerForm {
 
     /** The owner file's id as an owner form names it: its path under {@code mods/}. */

@@ -15,7 +15,7 @@ import com.ziggfreed.common.occurrence.Recurrence;
  * rule that can date several runs a year is one; any other rule (one run a year, several spans of month-days) and a
  * year whose days a Years entry sets out are not. Pure: no clock, no store.
  */
-public final class RecurrenceOf {
+final class RecurrenceOf {
 
     private RecurrenceOf() {
     }

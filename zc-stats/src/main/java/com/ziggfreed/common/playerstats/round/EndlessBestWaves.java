@@ -11,6 +11,7 @@ import com.ziggfreed.common.playerstats.PlayerStats;
 import com.ziggfreed.common.playerstats.PlayerThreads;
 import com.ziggfreed.common.playerstats.ZcStats;
 import com.ziggfreed.common.playerstats.asset.StatConfig;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -20,6 +21,7 @@ import com.ziggfreed.common.util.SafeLog;
  * and qualifier ({@code dungeon:<difficulty>@<id>}), exactly as a dungeon round's other stats file it, so Records
  * and an achievement read the same line. A stat no file defines writes nothing; a player who is offline is skipped.
  */
+@Internal
 public final class EndlessBestWaves {
 
     private static final String LOG = "[stats]";

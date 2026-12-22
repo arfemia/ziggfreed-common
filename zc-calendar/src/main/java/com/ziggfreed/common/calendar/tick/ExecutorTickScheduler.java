@@ -5,6 +5,7 @@ import java.util.concurrent.TimeUnit;
 
 import javax.annotation.Nonnull;
 
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 import com.ziggfreed.common.util.ZigScheduler;
 
@@ -13,6 +14,7 @@ import com.ziggfreed.common.util.ZigScheduler;
  * server (a unit test, a headless tool) it is not running, and then the calendar does not tick: one
  * warning, never a throw.
  */
+@Internal
 public final class ExecutorTickScheduler implements TickScheduler {
 
     public static final ExecutorTickScheduler INSTANCE = new ExecutorTickScheduler();

@@ -21,7 +21,7 @@ import com.ziggfreed.common.ui.kit.Tick;
  * ({@link AlmanacRecords.Source}): one class, one registration at setup, answering the kit's own records for the player
  * looking.
  */
-public final class AlmanacExampleRecord {
+final class AlmanacExampleRecord {
 
     /** The source's id, which the sample page's {@code Record} names. */
     public static final String ID = "Zc_Example_Titles";

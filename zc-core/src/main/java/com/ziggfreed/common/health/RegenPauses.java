@@ -40,7 +40,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
  * its intervals. Spending is untouched, and anything that gives the stat back directly (a heal, a potion, a proc's
  * stat change) still does.
  */
-public final class RegenPauses {
+final class RegenPauses {
 
     /** The effect tag naming the stats whose regeneration it pauses. */
     public static final String TAG = "ZigRegenPause";

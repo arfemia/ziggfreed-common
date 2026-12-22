@@ -23,7 +23,7 @@ import com.ziggfreed.common.progress.ZoneRef;
  *   <li>The breakdown line is the one the stat's {@code Breakdown} names from the moment.</li>
  * </ul>
  */
-public final class StatCounter {
+final class StatCounter {
 
     /** One write: move {@code statId} (and its {@code thing} line, when named) by {@code value}, the {@code kind}'s way. */
     public record Write(@Nonnull String statId, @Nonnull StatKind kind, @Nullable String thing, long value) {

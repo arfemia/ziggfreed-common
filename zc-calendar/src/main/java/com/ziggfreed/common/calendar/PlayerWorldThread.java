@@ -5,8 +5,10 @@ import javax.annotation.Nonnull;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.ziggfreed.common.util.Internal;
 
 /** The hop onto the thread of the world a player stands in, which an attendance credit and a queued banner share. */
+@Internal
 public final class PlayerWorldThread {
 
     private PlayerWorldThread() {

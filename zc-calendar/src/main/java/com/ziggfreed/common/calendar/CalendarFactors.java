@@ -27,7 +27,7 @@ import com.ziggfreed.common.occurrence.Occurrence;
  * A condition on {@value #LIVE} is a LOCK (a requirement a player reads); gate on the
  * {@code ziggfreedcommon:feature} switches ({@link CalendarFeatures}) to make content vanish instead.
  */
-public final class CalendarFactors {
+final class CalendarFactors {
 
     public static final String OWNER = "ziggfreedcommon";
 

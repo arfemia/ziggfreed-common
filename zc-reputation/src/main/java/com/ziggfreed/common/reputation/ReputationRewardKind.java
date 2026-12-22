@@ -39,7 +39,7 @@ import com.ziggfreed.common.subject.Subject;
  * reward through this kind when it is collected ({@code InstanceRewardGranter}), at the Claim's share, so the
  * line runs only where this kind could not pay.
  */
-public final class ReputationRewardKind implements RewardHandler {
+final class ReputationRewardKind implements RewardHandler {
 
     /** The kind id content writes. */
     public static final String KIND = "Reputation";

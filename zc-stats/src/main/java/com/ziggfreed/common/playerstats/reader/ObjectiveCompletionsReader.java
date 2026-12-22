@@ -14,6 +14,7 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.counter.NativeReader;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * How many of the engine's own objectives a player has finished, read from the history the engine keeps
@@ -24,6 +25,7 @@ import com.ziggfreed.common.counter.NativeReader;
  * <p>The library's manifest does not declare the engine's objectives plugin, so with it switched off
  * ({@code ObjectivePlugin.get()} is null) the reader answers nothing. World thread.
  */
+@Internal
 public final class ObjectiveCompletionsReader implements NativeReader {
 
     /** The stat this reads, shipped as {@code Server/ZiggfreedCommon/Stats/Objectives_Completed.json}. */

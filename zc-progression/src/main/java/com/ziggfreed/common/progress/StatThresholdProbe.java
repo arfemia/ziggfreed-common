@@ -9,6 +9,7 @@ import javax.annotation.Nullable;
 import com.ziggfreed.common.factor.FactorContext;
 import com.ziggfreed.common.factor.FactorRegistry;
 import com.ziggfreed.common.subject.Subject;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Reads a {@link ObjectiveKindRegistry#STAT_THRESHOLD} objective's stat channel for one subject, so a
@@ -39,6 +40,7 @@ import com.ziggfreed.common.subject.Subject;
  * (typically the world thread), because the context it builds may carry live handles that are valid
  * only for the duration of the call.
  */
+@Internal
 public final class StatThresholdProbe {
 
     /**

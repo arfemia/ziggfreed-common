@@ -14,6 +14,7 @@ import javax.annotation.Nullable;
 import com.hypixel.hytale.server.core.command.system.CommandManager;
 import com.ziggfreed.common.inventory.ItemIds;
 import com.ziggfreed.common.util.CommandExecutor;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.validation.Finding;
 
 /**
@@ -30,6 +31,7 @@ import com.ziggfreed.common.validation.Finding;
  * <p>Severity follows the library rule: an id nobody answers to is a WARNING, never an ERROR,
  * because whichever mod would answer it may simply not be installed on the machine running the check.
  */
+@Internal
 public final class RewardKindValidator {
 
     /** The domain every finding here is stamped with. */

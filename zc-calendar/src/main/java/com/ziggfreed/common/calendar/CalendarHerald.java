@@ -21,6 +21,7 @@ import com.ziggfreed.common.feedback.EventTitles;
 import com.ziggfreed.common.i18n.ContentKeys;
 import com.ziggfreed.common.i18n.Msg;
 import com.ziggfreed.common.occurrence.Occurrence;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 import com.ziggfreed.common.util.ZigScheduler;
 
@@ -36,6 +37,7 @@ import com.ziggfreed.common.util.ZigScheduler;
  * its last run ends, both by their dates ({@code Herald.FirstRunOfYear}), or never ({@code Herald.Enabled}). An
  * event live by a condition has no runs: its banners are {@link CalendarConditionHerald}'s, queued after these.
  */
+@Internal
 public final class CalendarHerald {
 
     /** A banner's whole time on screen (fade in, hold, fade out): the gap between two queued banners, start or end. */

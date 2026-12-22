@@ -26,7 +26,7 @@ import com.ziggfreed.common.season.SeasonGate;
  * ({@link CalendarEventAsset#isReservedId}) declares nothing: it would replace another switch, or (an id
  * carrying {@code |} or {@code @}) it never runs because no player's attendance record could hold it.
  */
-public final class CalendarFeatures {
+final class CalendarFeatures {
 
     /** The feature namespace, read as {@code ziggfreedcommon:feature}; zc-core's {@link SeasonGate} reads it too. */
     public static final String NAMESPACE = SeasonGate.NAMESPACE;

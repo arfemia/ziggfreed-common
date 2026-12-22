@@ -8,6 +8,8 @@ import java.util.concurrent.ConcurrentHashMap;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import com.ziggfreed.common.util.Internal;
+
 /**
  * An administrator's override of an event's dates: forced on (running whatever its dates say) or forced
  * off (stopped whatever its dates say). Held in memory only, so a restart hands every event back to its
@@ -19,6 +21,7 @@ import javax.annotation.Nullable;
  * stands until cleared, and so does a force on an event live by a condition (a Moon or a Live), which has no run
  * to take ({@link #forceConditionOn}).
  */
+@Internal
 public final class CalendarForces {
 
     private static final CalendarForces INSTANCE = new CalendarForces();

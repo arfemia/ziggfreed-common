@@ -9,12 +9,14 @@ import javax.annotation.Nullable;
 import com.hypixel.hytale.server.core.Message;
 import com.ziggfreed.common.i18n.ContentKeys;
 import com.ziggfreed.common.i18n.Msg;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Every line the module says, and the rule it says them by: a sentence is a KEY the reader's own client
  * resolves (in {@code ziggfreedcommon.reputation.lang}, written without the file's prefix), a reputation
  * or rank name a pack authored goes through {@link ContentKeys}, and a number is a typed param.
  */
+@Internal
 public final class ReputationText {
 
     /** The key family every line resolves under (the shipped file name, minus {@code .lang}). */

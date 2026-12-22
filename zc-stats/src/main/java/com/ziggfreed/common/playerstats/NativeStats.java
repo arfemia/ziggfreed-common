@@ -14,6 +14,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.counter.NativeReader;
 import com.ziggfreed.common.counter.NativeReaders;
 import com.ziggfreed.common.playerstats.asset.StatAsset;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -24,6 +25,7 @@ import com.ziggfreed.common.util.SafeLog;
  * own spelling of the id, the total as the id and each line as {@code <id>/<thing>} ({@link StatKeys}),
  * and is ranked, never kept in the player's record.
  */
+@Internal
 public final class NativeStats {
 
     /** The stat ids whose reader has thrown, so the log says each once. */

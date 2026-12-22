@@ -7,6 +7,7 @@ import com.hypixel.hytale.codec.Codec;
 import com.hypixel.hytale.codec.KeyedCodec;
 import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.ziggfreed.common.text.ContentTextAsset;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * What a board calls one difficulty band, and what colour it wears: the shared {@link ContentTextAsset}
@@ -20,6 +21,7 @@ import com.ziggfreed.common.text.ContentTextAsset;
  * which clamps it to read on a row. Every leaf inherits on its own under {@code Parent}, so a child board
  * can recolour a band and keep its name.
  */
+@Internal
 public final class BoardGradeSpec extends ContentTextAsset {
 
     @Nullable private String color;

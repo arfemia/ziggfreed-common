@@ -22,6 +22,7 @@ import javax.annotation.Nullable;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * R67: every effect that shows a tile on the native buff bar names itself, in a key a shipped lang
@@ -59,6 +60,7 @@ import com.google.gson.JsonParser;
  * <p>Findings are filed under the {@link #DOMAIN} domain with the effect's id as their source, in raw
  * English for whoever fixes the file.
  */
+@Internal
 public final class EffectNameCheck {
 
     /** The domain every finding here is filed under. */

@@ -10,6 +10,7 @@ import com.hypixel.hytale.codec.KeyedCodec;
 import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.ziggfreed.common.asset.EditorSchema;
 import com.hypixel.hytale.codec.schema.metadata.ui.UIEditor;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * WHICH candidates a rotation draws, out of everything eligible.
@@ -31,6 +32,7 @@ import com.hypixel.hytale.codec.schema.metadata.ui.UIEditor;
  * <p>{@code Seed} decides what the draw is reproducible ACROSS: unauthored means the current period,
  * so every player sees the same set until it turns over and nothing has to be stored anywhere.
  */
+@Internal
 public final class SelectionAsset {
 
     /** {@code Type} authored as the seeded, weight-honouring draw; the usual one. */

@@ -13,6 +13,7 @@ import com.ziggfreed.common.almanac.asset.AlmanacCollectionAsset;
 import com.ziggfreed.common.almanac.asset.AlmanacEntryAsset;
 import com.ziggfreed.common.almanac.asset.AlmanacSectionAsset;
 import com.ziggfreed.common.counter.CounterMap;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * A player's "owned once" marks: the first time an item a season page's collection lists reaches any of their
@@ -24,6 +25,7 @@ import com.ziggfreed.common.counter.CounterMap;
  * the page's own look at the bag when it opens on a season ({@link #markHeld}), so an item held before the
  * collection existed shows the first time the page opens.
  */
+@Internal
 public final class AlmanacCollection {
 
     private AlmanacCollection() {

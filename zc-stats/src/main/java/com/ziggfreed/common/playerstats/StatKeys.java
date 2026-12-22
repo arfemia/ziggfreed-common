@@ -5,6 +5,7 @@ import javax.annotation.Nullable;
 
 import com.ziggfreed.common.counter.Counters;
 import com.ziggfreed.common.counter.PackedTallies;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The ONE way a tally is named in the player stat store. A stat's grand total is its id
@@ -19,6 +20,7 @@ import com.ziggfreed.common.counter.PackedTallies;
  * {@link #usableStatId} is the one check. A thing may carry anything but {@code |}; a thing that
  * cannot be saved costs only its breakdown line, never the total.
  */
+@Internal
 public final class StatKeys {
 
     /** Joins a season's year to its event in a {@code Seasons} key. */

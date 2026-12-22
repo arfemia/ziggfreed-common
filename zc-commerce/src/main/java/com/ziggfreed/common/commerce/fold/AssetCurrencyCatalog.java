@@ -27,7 +27,7 @@ import com.ziggfreed.common.currency.asset.CurrencyConfig;
  * time. Identity is the check rather than equality, because every layer merge replaces the asset
  * objects wholesale - so a re-import invalidates itself and there is no cache to clear.
  */
-public final class AssetCurrencyCatalog implements CurrencyCatalog {
+final class AssetCurrencyCatalog implements CurrencyCatalog {
 
     private static final AssetCurrencyCatalog INSTANCE = new AssetCurrencyCatalog();
 

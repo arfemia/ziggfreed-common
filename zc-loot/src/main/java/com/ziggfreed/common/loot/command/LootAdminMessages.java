@@ -10,7 +10,7 @@ import javax.annotation.Nonnull;
  * command is constructed with are keys too: the engine resolves a command description through its
  * own localization module, so a plain English one would render as text nobody translated.
  */
-public final class LootAdminMessages {
+final class LootAdminMessages {
 
     /** The key family every line here resolves under (the shipped file name, minus {@code .lang}). */
     public static final String PREFIX = "ziggfreedcommon.loot.admin.";

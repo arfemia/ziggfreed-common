@@ -9,6 +9,7 @@ import javax.annotation.Nullable;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Every question zc asks the engine's reputation system, in one seam, so the service runs and is tested
@@ -16,6 +17,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
  * spelling (the engine's maps are keyed exactly); the service finds that spelling first. World thread for
  * every per-player call.
  */
+@Internal
 public interface ReputationNative {
 
     /** One native ReputationGroup as loaded; {@code npcGroups} is null when its file wrote no NPCGroups key. */

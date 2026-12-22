@@ -9,6 +9,8 @@ import java.util.Map;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import com.ziggfreed.common.util.Internal;
+
 /**
  * How a storefront's page READS: which runs of rows it is made of, and in what order.
  *
@@ -24,6 +26,7 @@ import javax.annotation.Nullable;
  * nothing still reads in a stable order, and one that says something gets exactly what it asked
  * for.
  */
+@Internal
 public final class ShopSections {
 
     /** What a run of rows IS, which is what decides how its header reads. */

@@ -26,6 +26,7 @@ import com.ziggfreed.common.loot.reward.RewardParam;
 import com.ziggfreed.common.loot.reward.RewardParams;
 import com.ziggfreed.common.loot.reward.RewardSpec;
 import com.ziggfreed.common.subject.Subject;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -70,6 +71,7 @@ import com.ziggfreed.common.util.SafeLog;
  * the chain's own {@code ZigCostume} Type still dresses through the chain's command buffer and can branch
  * on a miss.
  */
+@Internal
 public final class CostumeRewardKind implements RewardHandler {
 
     /** The kind id content writes. */

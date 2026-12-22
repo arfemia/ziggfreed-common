@@ -14,6 +14,7 @@ import com.ziggfreed.common.almanac.page.AlmanacPagePlan.LinksPlan;
 import com.ziggfreed.common.almanac.page.AlmanacPagePlan.TalliesPlan;
 import com.ziggfreed.common.ui.page.BannerAsset;
 import com.ziggfreed.common.ui.page.PagePart;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The Almanac page's parts on the page kit: each the group an author writes in a page's {@code Sections}, the codec
@@ -22,6 +23,7 @@ import com.ziggfreed.common.ui.page.PagePart;
  * {@code AlmanacBootstrap} registers {@link #ALL} on the kit's registry under {@link AlmanacSectionAsset#PAGE}, in that
  * order, before any page decodes; a section's plan names its part, so the page paints each through the kit.
  */
+@Internal
 public final class AlmanacParts {
 
     public static final PagePart<?, ?> BANNER = PagePart.named(AlmanacSectionAsset.BANNER, BannerAsset.CODEC)

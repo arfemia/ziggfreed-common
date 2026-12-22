@@ -10,6 +10,7 @@ import com.hypixel.hytale.codec.KeyedCodec;
 import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.hypixel.hytale.codec.codecs.array.ArrayCodec;
 import com.ziggfreed.common.text.ContentTextAsset;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Plain words in a page's {@code Sections}: a heading, a paragraph, and bullets, each bullet a name with a line under
@@ -20,6 +21,7 @@ import com.ziggfreed.common.text.ContentTextAsset;
  *     "Bullets": [ { "TitleKey": "yourmod.hall.how.who", "FlavorKey": "yourmod.hall.how.who.line" } ] } }
  * }</pre>
  */
+@Internal
 public final class AlmanacNoteAsset {
 
     /** How many bullets a note draws. */

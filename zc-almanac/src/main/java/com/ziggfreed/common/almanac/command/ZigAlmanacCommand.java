@@ -3,6 +3,7 @@ package com.ziggfreed.common.almanac.command;
 import com.hypixel.hytale.server.core.command.system.basecommands.AbstractCommandCollection;
 import com.hypixel.hytale.server.core.permissions.provider.HytalePermissionsProvider;
 import com.ziggfreed.common.almanac.AlmanacText;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * {@code /zigalmanac} - the Almanac, from the command line.
@@ -15,6 +16,7 @@ import com.ziggfreed.common.almanac.AlmanacText;
  * and every player holds it, the way {@code /zighud open} does. It is the way in on a server whose mods
  * give no menu button of their own.
  */
+@Internal
 public final class ZigAlmanacCommand extends AbstractCommandCollection {
 
     public ZigAlmanacCommand() {

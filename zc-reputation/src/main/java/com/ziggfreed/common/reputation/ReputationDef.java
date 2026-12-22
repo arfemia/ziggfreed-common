@@ -9,12 +9,14 @@ import javax.annotation.Nullable;
 import com.ziggfreed.common.loot.reward.RewardSpec;
 import com.ziggfreed.common.reputation.asset.ReputationAsset;
 import com.ziggfreed.common.track.asset.TrackAsset;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * One reputation this server knows and has switched on: the native group's own id (the engine's spelling),
  * its starting value, and the companion file when one exists. Every companion leaf reads its default when
  * there is no file.
  */
+@Internal
 public record ReputationDef(@Nonnull String id, int initial, @Nullable ReputationAsset companion) {
 
     @Nullable

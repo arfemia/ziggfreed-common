@@ -31,7 +31,7 @@ import com.ziggfreed.common.i18n.Msg;
  * with its points: honest and debuggable, so an author who misspells a stat id sees the misspelling
  * on the item rather than a blank line or a plausible-looking wrong stat.
  */
-public final class DefaultStatNames {
+final class DefaultStatNames {
 
     /**
      * The reserved stat id that raises an item's MAXIMUM DURABILITY instead of storing a stat entry.

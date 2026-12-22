@@ -14,6 +14,7 @@ import com.ziggfreed.common.instance.reward.DeferredRewards;
 import com.ziggfreed.common.instance.reward.InstanceReward;
 import com.ziggfreed.common.subject.Subject;
 import com.ziggfreed.common.util.CommandExecutor;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The handler behind a {@link RewardKindAsset}: resolve the authored command template against the
@@ -47,6 +48,7 @@ import com.ziggfreed.common.util.CommandExecutor;
  * {@link CommandRunner.Dispatcher} is a constructor argument so the whole class is unit-testable
  * with no live server.
  */
+@Internal
 public final class CommandRewardKind implements RewardHandler {
 
     @Nonnull

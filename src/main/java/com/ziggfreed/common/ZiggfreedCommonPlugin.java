@@ -179,6 +179,7 @@ import com.ziggfreed.common.ui.owner.OwnerMenuBootstrap;
 import com.ziggfreed.common.ui.owner.OwnerText;
 import com.ziggfreed.common.ui.owner.OwnerTile;
 import com.ziggfreed.common.ui.route.RouteBootstrap;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.RetiredLibrarySettings;
 import com.ziggfreed.common.util.SafeLog;
 import com.ziggfreed.common.util.ZigScheduler;
@@ -269,6 +270,7 @@ import com.ziggfreed.common.world.temp.TempBlocksBootstrap;
  * pass. The escape hatch is {@code // ROOT-LOGIC-OK: <reason>} with a real reason, and reaching for
  * it should feel like a defeat.
  */
+@Internal
 public class ZiggfreedCommonPlugin extends JavaPlugin {
 
     /**

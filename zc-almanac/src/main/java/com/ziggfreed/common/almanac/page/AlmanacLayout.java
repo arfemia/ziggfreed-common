@@ -13,7 +13,7 @@ import com.ziggfreed.common.ui.menu.MenuFrame;
  * a 300 column on the left (the season list, the year at a glance, the record card), a 12 gap, and a 962
  * column on the right (the 962 x 240 hero over a scrolling body whose content is 906 wide).
  */
-public final class AlmanacLayout {
+final class AlmanacLayout {
 
     /** What the page's columns share: the frame's body beside the rail. */
     public static final int BODY_WIDTH = MenuFrame.BODY_WIDTH;

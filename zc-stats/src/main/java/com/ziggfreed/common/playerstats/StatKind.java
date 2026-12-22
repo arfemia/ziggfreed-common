@@ -4,10 +4,13 @@ import java.util.Locale;
 
 import javax.annotation.Nullable;
 
+import com.ziggfreed.common.util.Internal;
+
 /**
  * What a stat's number MEANS, which decides how a moment moves it and where it lives. A closed
  * vocabulary, authored as a stat file's {@code Kind}.
  */
+@Internal
 public enum StatKind {
 
     /** A running total: each counted moment adds to it. Kept in the player's record. */

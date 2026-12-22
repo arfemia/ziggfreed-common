@@ -1,6 +1,7 @@
 package com.ziggfreed.common.content.command;
 
 import com.hypixel.hytale.server.core.command.system.basecommands.AbstractCommandCollection;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * {@code /zigpack} - the admin surface over this server's own content pack, where everything made in
@@ -16,6 +17,7 @@ import com.hypixel.hytale.server.core.command.system.basecommands.AbstractComman
  * plugin and the command name ({@code ziggfreed.ziggfreedcommon.command.zigpack.<verb>}) and refuses
  * the call before a body runs. The console holds everything.
  */
+@Internal
 public final class ZigPackCommand extends AbstractCommandCollection {
 
     public ZigPackCommand() {

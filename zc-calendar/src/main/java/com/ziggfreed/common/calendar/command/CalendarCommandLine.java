@@ -1,7 +1,7 @@
 package com.ziggfreed.common.calendar.command;
 
 /** What the family is CALLED and the argument it binds. A leaf: it imports nothing. */
-public final class CalendarCommandLine {
+final class CalendarCommandLine {
 
     public static final String FAMILY = "zigcalendar";
     public static final String LIST = "list";

@@ -12,6 +12,7 @@ import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.Universe;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -19,6 +20,7 @@ import com.ziggfreed.common.util.SafeLog;
  * that owns their record: the one hop every listener off the shared bus takes, since {@link PlayerStats} writes on
  * that thread alone.
  */
+@Internal
 public final class PlayerThreads {
 
     /** What runs on a player's world thread, handed their live store and entity. */

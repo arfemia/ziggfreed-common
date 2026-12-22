@@ -22,6 +22,7 @@ import com.ziggfreed.common.almanac.view.AlmanacView.Season;
 import com.ziggfreed.common.almanac.view.AlmanacView.Tally;
 import com.ziggfreed.common.almanac.view.AlmanacView.Timing;
 import com.ziggfreed.common.occurrence.Recurrence;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * What the Almanac SAYS about a season's dates, scope and numbers, as client-resolved lines, so every
@@ -36,6 +37,7 @@ import com.ziggfreed.common.occurrence.Recurrence;
  * Numbers bind typed, a month, a weekday and an ordinal nest as their own keys, and a year and a time of day
  * are text so no locale groups them.
  */
+@Internal
 public final class AlmanacLines {
 
     /** Up to this many days out a return counts down; further off it names its day. */

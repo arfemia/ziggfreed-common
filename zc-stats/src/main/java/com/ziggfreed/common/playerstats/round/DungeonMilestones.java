@@ -13,6 +13,7 @@ import com.ziggfreed.common.playerstats.StatBreakdown;
 import com.ziggfreed.common.playerstats.ZcStats;
 import com.ziggfreed.common.playerstats.asset.StatAsset;
 import com.ziggfreed.common.playerstats.asset.StatConfig;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -23,6 +24,7 @@ import com.ziggfreed.common.util.SafeLog;
  * ({@link #lineId}) whatever case a volume wrote, so their lines never split by case; any other id files trimmed and
  * as written. A stat no file defines writes nothing; a member who is offline is skipped.
  */
+@Internal
 public final class DungeonMilestones {
 
     private static final String LOG = "[stats]";

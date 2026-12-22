@@ -29,7 +29,7 @@ import com.ziggfreed.common.util.SafeLog;
  * has landed, and a player's death empties it. Registered once, by {@link HealCreditBootstrap} (the system registry
  * is class-keyed).
  */
-public final class HostileDamageSystems {
+final class HostileDamageSystems {
 
     private HostileDamageSystems() {
     }

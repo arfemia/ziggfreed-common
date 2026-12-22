@@ -4,7 +4,10 @@ import java.util.Locale;
 
 import javax.annotation.Nullable;
 
+import com.ziggfreed.common.util.Internal;
+
 /** How a stat's number reads to a player. A closed vocabulary, authored as a stat file's {@code Format}. */
+@Internal
 public enum StatFormat {
 
     /** A plain count. */

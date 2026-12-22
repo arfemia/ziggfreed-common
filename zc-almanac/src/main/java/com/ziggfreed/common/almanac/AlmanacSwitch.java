@@ -1,6 +1,7 @@
 package com.ziggfreed.common.almanac;
 
 import com.ziggfreed.common.factor.FeatureFlags;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Whether the Almanac exists on this server. Off means ABSENT, not locked: nothing is counted, the
@@ -10,6 +11,7 @@ import com.ziggfreed.common.factor.FeatureFlags;
  * <p>The state is the owner file's {@code $Enabled} ({@code AlmanacOwnerLayers}), on until it says
  * otherwise. The feature reads it fresh on every ask, so a re-read is in force at once.
  */
+@Internal
 public final class AlmanacSwitch {
 
     /** The feature namespace: the library's own. */

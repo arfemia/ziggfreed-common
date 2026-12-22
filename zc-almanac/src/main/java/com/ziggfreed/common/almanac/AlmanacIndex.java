@@ -15,6 +15,7 @@ import javax.annotation.Nullable;
 import com.ziggfreed.common.almanac.asset.AlmanacEntryAsset;
 import com.ziggfreed.common.almanac.asset.AlmanacStatAsset;
 import com.ziggfreed.common.progress.ObjectiveDef;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -24,6 +25,7 @@ import com.ziggfreed.common.util.SafeLog;
  * whenever a page layer changes ({@code AlmanacEntryConfig}); a line or page whose name the record format
  * reserves, or a line with no {@code Kind}, is skipped with one warning and never costs its neighbours.
  */
+@Internal
 public final class AlmanacIndex {
 
     /**

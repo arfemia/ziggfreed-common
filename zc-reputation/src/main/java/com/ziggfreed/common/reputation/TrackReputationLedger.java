@@ -62,7 +62,7 @@ import com.ziggfreed.common.util.SafeLog;
  * provided) keeps the engine's value as the truth through {@link NativeReputationLedger}, said once
  * ({@link #warnFallbackOnce}).
  */
-public final class TrackReputationLedger implements ReputationLedger {
+final class TrackReputationLedger implements ReputationLedger {
 
     /** The source an outside write to the engine's value is folded into the track under. */
     public static final String NATIVE_SOURCE = "native";

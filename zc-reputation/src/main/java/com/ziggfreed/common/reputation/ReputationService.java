@@ -20,6 +20,7 @@ import com.ziggfreed.common.reputation.asset.ReputationConfig;
 import com.ziggfreed.common.track.TrackDef;
 import com.ziggfreed.common.track.TrackRecord;
 import com.ziggfreed.common.track.event.ZigTrackChangedEvent;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -32,6 +33,7 @@ import com.ziggfreed.common.util.SafeLog;
  * per-player call; every {@code store}/{@code ref} is asked of the engine seam first, so no live player means no
  * answer.
  */
+@Internal
 public final class ReputationService {
 
     /** What a change did. CHANGED and UNCHANGED are successes; the rest are refusals. */

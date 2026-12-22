@@ -12,6 +12,7 @@ import com.ziggfreed.common.calendar.CalendarRuntime;
 import com.ziggfreed.common.calendar.asset.CalendarSpawnAsset;
 import com.ziggfreed.common.calendar.asset.CalendarSpawnConfig;
 import com.ziggfreed.common.calendar.tick.CalendarTick;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -19,6 +20,7 @@ import com.ziggfreed.common.util.SafeLog;
  * should hold ({@link CalendarSpawnPlan}) and writes only what changed. What was written lives in memory
  * only: the engine's store does not keep a runtime write across a restart, so a restart writes afresh.
  */
+@Internal
 public final class CalendarSpawns {
 
     /** Where a rule goes. A seam so the reconciliation is tested without an engine store. */

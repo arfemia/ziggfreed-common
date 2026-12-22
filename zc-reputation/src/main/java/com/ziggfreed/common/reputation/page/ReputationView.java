@@ -40,6 +40,7 @@ import com.ziggfreed.common.ui.kit.RoadModel;
 import com.ziggfreed.common.ui.kit.RoadPainter;
 import com.ziggfreed.common.ui.kit.Tick;
 import com.ziggfreed.common.ui.kit.Tone;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -50,6 +51,7 @@ import com.ziggfreed.common.util.SafeLog;
  * how to earn it (with how much worn gear moves each gain) and the numbers behind the standing. The page paints
  * this and decides nothing.
  */
+@Internal
 public final class ReputationView {
 
     /** The list's one section. */

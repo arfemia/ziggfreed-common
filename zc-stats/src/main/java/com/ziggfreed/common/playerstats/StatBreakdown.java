@@ -5,10 +5,13 @@ import java.util.Locale;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import com.ziggfreed.common.util.Internal;
+
 /**
  * Which part of a counted moment names the breakdown line a stat files it under, beside its grand
  * total. A closed vocabulary, authored as a stat file's {@code Breakdown}.
  */
+@Internal
 public enum StatBreakdown {
 
     /** The grand total only. */

@@ -18,6 +18,7 @@ import com.hypixel.hytale.server.core.universe.Universe;
 import com.ziggfreed.common.calendar.CalendarHerald.QueuedBanner;
 import com.ziggfreed.common.calendar.asset.CalendarEventAsset;
 import com.ziggfreed.common.calendar.tick.CalendarTick;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -31,6 +32,7 @@ import com.ziggfreed.common.util.SafeLog;
  *
  * <p>Which rise each player has seen lives in memory, like a force: a restart may show a rise's banner again.
  */
+@Internal
 public final class CalendarConditionHerald {
 
     /** When each live condition's current rise began, by event id; gone once it lapses. */

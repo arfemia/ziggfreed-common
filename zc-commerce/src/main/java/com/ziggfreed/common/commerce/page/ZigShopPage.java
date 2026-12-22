@@ -109,7 +109,7 @@ import com.ziggfreed.common.util.SafeLog;
  * <p>EVERY exit path sends a response - a reopen, a partial update, or a close - or the client spins
  * forever.
  */
-public final class ZigShopPage extends ToastablePage<ShopEventData> {
+final class ZigShopPage extends ToastablePage<ShopEventData> {
 
     private static final String PAGE_TEMPLATE = "Pages/ZigShopPage.ui";
 

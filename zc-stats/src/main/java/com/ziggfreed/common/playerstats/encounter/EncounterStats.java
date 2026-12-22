@@ -19,6 +19,7 @@ import com.ziggfreed.common.instance.leaderboard.EncounterLeaderboardListener;
 import com.ziggfreed.common.playerstats.PlayerStats;
 import com.ziggfreed.common.playerstats.PlayerThreads;
 import com.ziggfreed.common.playerstats.ZcStats;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -48,6 +49,7 @@ import com.ziggfreed.common.util.SafeLog;
  * binding row naming no {@code Leaderboard.Bucket} keeps no records, and a participant who is no longer
  * online is skipped: their record is written on their own world thread, never in their absence.
  */
+@Internal
 public final class EncounterStats {
 
     /** The stats a defeat counts for each participant, in the order the log names them. */

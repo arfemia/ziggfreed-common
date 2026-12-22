@@ -11,6 +11,7 @@ import com.ziggfreed.common.rotation.RotationSpec;
 import com.ziggfreed.common.rotation.SelectionSpec;
 import com.ziggfreed.common.shop.ShopShelf;
 import com.ziggfreed.common.shop.asset.ShopPoolAsset;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * One authored rotating shelf, as the purchase engine sees it.
@@ -23,6 +24,7 @@ import com.ziggfreed.common.shop.asset.ShopPoolAsset;
  * the storefront it stands in, the order it reads in) - with the four rotating values folded once,
  * at construction, and rebuilt whenever the shelf layer is.
  */
+@Internal
 public final class ShelfSpec implements ShopShelf {
 
     private final ShopPoolAsset asset;

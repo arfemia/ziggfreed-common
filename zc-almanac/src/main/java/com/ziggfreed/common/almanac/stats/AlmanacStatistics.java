@@ -40,6 +40,7 @@ import com.ziggfreed.common.ui.kit.Mark;
 import com.ziggfreed.common.ui.kit.Picture;
 import com.ziggfreed.common.ui.kit.Tick;
 import com.ziggfreed.common.ui.kit.Tone;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The achievement book's Statistics view, its Seasons section: what the Almanac contributes to
@@ -51,6 +52,7 @@ import com.ziggfreed.common.ui.kit.Tone;
  * <p>Nothing while the Almanac is off or lists no season: the book then hides the section, and the whole
  * view when no other source contributes.
  */
+@Internal
 public final class AlmanacStatistics implements LedgerSource {
 
     /** This source's id on the Statistics surface. */

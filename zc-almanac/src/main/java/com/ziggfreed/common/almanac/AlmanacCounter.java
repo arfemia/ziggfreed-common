@@ -18,7 +18,7 @@ import com.ziggfreed.common.counter.CounterMap;
  *   <li>Any other moment adds nothing here.</li>
  * </ul>
  */
-public final class AlmanacCounter {
+final class AlmanacCounter {
 
     /** The calendar's attendance moment; its target is the event id. */
     public static final String ATTENDED_KIND = "CALENDAR_ATTENDED";

@@ -13,6 +13,7 @@ import javax.annotation.Nullable;
 
 import com.ziggfreed.common.board.BoardStreak;
 import com.ziggfreed.common.subject.Subject;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * A {@link CommerceStore} that keeps everything in memory for as long as the server runs.
@@ -31,6 +32,7 @@ import com.ziggfreed.common.subject.Subject;
  * holds only because every write-it-in method on the seam is ABSOLUTE; a migration built out of
  * additive calls would be wrong against this store and against any other.
  */
+@Internal
 public final class InMemoryCommerceStore implements CommerceStore {
 
     private final Map<UUID, Wallet> wallets = new ConcurrentHashMap<>();

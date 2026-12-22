@@ -51,7 +51,7 @@ import com.ziggfreed.common.loot.LootableAsset;
  * as an unknown {@code Type} inside a pack's drop list later. A pack whose drop list names this Type depends on
  * {@code Ziggfreed:ZiggfreedCommon}.
  */
-public final class ZigLootableDrop extends ItemDropContainer {
+final class ZigLootableDrop extends ItemDropContainer {
 
     /** The {@code Type} a drop list's container writes to be one of these. */
     public static final String TYPE = "ZigLootable";

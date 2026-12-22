@@ -8,6 +8,7 @@ import com.hypixel.hytale.codec.Codec;
 import com.ziggfreed.common.ui.page.BannerAsset;
 import com.ziggfreed.common.ui.page.PageParts;
 import com.ziggfreed.common.ui.page.PageSection;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * One entry of a page's {@code Sections}: ONE part of the page's body, named by the one group the
@@ -29,6 +30,7 @@ import com.ziggfreed.common.ui.page.PageSection;
  * warning. Only the drawn part's group is handed out ({@link #banner()} and its siblings are null for any
  * other), so a second part written beside it can never draw.
  */
+@Internal
 public final class AlmanacSectionAsset extends PageSection {
 
     /** The page's name on the part registry. */
