@@ -11,6 +11,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.dialogue.state.DialogueMemories;
 import com.ziggfreed.common.inventory.PlayerAccess;
 import com.ziggfreed.common.subject.Subject;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * What the standalone runtime attaches to a {@link Subject}: enough to find the player's live
@@ -31,6 +32,7 @@ import com.ziggfreed.common.subject.Subject;
  * as a quest is forgotten off the back of that quest being re-armed, and the layer doing the
  * forgetting has only the subject to work from.
  */
+@Internal
 public record ProgressHandle(@Nonnull Store<EntityStore> store,
                              @Nonnull Ref<EntityStore> ref)
         implements Subject.HandleFacets, DialogueMemories.SubjectHandles {

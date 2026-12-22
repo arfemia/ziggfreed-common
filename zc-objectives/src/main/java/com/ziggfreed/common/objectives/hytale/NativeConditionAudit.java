@@ -43,7 +43,7 @@ import com.ziggfreed.common.validation.Finding;
  * through the shared audit. A {@code ZigMoment} task that writes its {@code Moment}'s {@code While} beside a
  * {@code ZigRequires} condition is named once ({@link #BESIDE_WHILE}): both hold the one step, each asked once.
  */
-public final class NativeConditionAudit {
+final class NativeConditionAudit {
 
     /** The domain every finding carries: the native objective audit's own. */
     public static final String DOMAIN = "objective";

@@ -11,7 +11,7 @@ import com.ziggfreed.common.ui.kit.FormLeafPainter;
  * value under {@code @Value}), {@code reset}, {@code save}, {@code page} (show the page {@code Page} names),
  * or {@code close}; {@code Field} is the setting's index on the page shown.
  */
-public final class KillDropsAdminEventData {
+final class KillDropsAdminEventData {
 
     public String action;
     public String field;

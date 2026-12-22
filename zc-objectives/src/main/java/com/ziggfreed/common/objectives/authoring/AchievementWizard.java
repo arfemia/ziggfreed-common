@@ -37,6 +37,7 @@ import com.ziggfreed.common.i18n.Msg;
 import com.ziggfreed.common.objectives.title.TitleAsset;
 import com.ziggfreed.common.objectives.title.TitleText;
 import com.ziggfreed.common.progress.ConventionKeys;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -60,6 +61,7 @@ import com.ziggfreed.common.util.SafeLog;
  * <p>The Achievement Tool opens it on what it points at: a block becomes a "break" criterion, a creature a "kill"
  * one, an item on the ground a "pick up" one and a character a "talk to" one. World thread, as every wizard method.
  */
+@Internal
 public final class AchievementWizard implements AuthoringWizard {
 
     /** The wizard's and its tool's id: its author node is {@code ziggfreedcommon.author.achievement}. */

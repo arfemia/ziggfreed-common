@@ -10,6 +10,7 @@ import javax.annotation.Nullable;
 
 import com.ziggfreed.common.achievement.Achievement;
 import com.ziggfreed.common.quest.Quest;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -24,6 +25,7 @@ import com.ziggfreed.common.util.SafeLog;
  * action bar is bound once); {@code View}, {@code Section} with {@code Open}, {@code DropdownValue},
  * {@code ObjectiveId} and {@code Threshold} as each action says. The live search field rides every binding.
  */
+@Internal
 public final class BookActions {
 
     /** Close the book (also an event with no action at all). */

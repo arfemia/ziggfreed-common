@@ -31,6 +31,7 @@ import com.ziggfreed.common.progress.asset.RewardEntryAsset;
 import com.ziggfreed.common.progress.runtime.ProgressionRuntime;
 import com.ziggfreed.common.subject.Subject;
 import com.ziggfreed.common.ui.toast.ToastSpec;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -60,6 +61,7 @@ import com.ziggfreed.common.util.SafeLog;
  * <p>Registered as {@code Grant}, never {@code Reward}: a consumer may own that Type and its shorthand,
  * and this library registers first, so taking it would read that consumer's files into this action.
  */
+@Internal
 public final class GrantDialogueAction {
 
     /** The authored {@code "Type"}. */

@@ -32,7 +32,7 @@ import com.ziggfreed.common.util.SafeLog;
  * the death system's command buffer: both moments go through {@link ProgressDispatch}, the one route
  * every producer feeds, so every listener and both engines see them the way they see the kill.
  */
-public final class EncounterRuleCredit {
+final class EncounterRuleCredit {
 
     /** One kill is one fight. */
     private static final long AMOUNT = 1L;

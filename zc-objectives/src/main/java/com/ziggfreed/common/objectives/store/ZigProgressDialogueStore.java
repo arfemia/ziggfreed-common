@@ -11,6 +11,7 @@ import com.ziggfreed.common.dialogue.state.DialogueMemories;
 import com.ziggfreed.common.objectives.runtime.ProgressionDefaults;
 import com.ziggfreed.common.progress.runtime.ProgressionRuntime;
 import com.ziggfreed.common.subject.Subject;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -35,6 +36,7 @@ import com.ziggfreed.common.util.SafeLog;
  *
  * <p>World-thread, like every component read.
  */
+@Internal
 public final class ZigProgressDialogueStore implements DialogueMemories.PersistentStore {
 
     /** The single instance {@code DialogueBootstrap} installs; it holds no state of its own. */

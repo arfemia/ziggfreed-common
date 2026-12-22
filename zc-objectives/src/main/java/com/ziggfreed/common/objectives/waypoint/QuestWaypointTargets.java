@@ -29,7 +29,7 @@ import com.ziggfreed.common.worldmap.WaypointTarget;
  * quest's destination, and each character with a quest on offer. Pure over what it is handed, so a
  * test drives it with a real engine and no server.
  */
-public final class QuestWaypointTargets {
+final class QuestWaypointTargets {
 
     /** A position key naming a gateway rather than a character. Never contains {@code :}, which marker ids reserve. */
     public static final String GATEWAY_PREFIX = "gateway/";

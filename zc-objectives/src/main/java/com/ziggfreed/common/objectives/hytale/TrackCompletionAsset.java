@@ -12,6 +12,7 @@ import com.ziggfreed.common.loot.reward.RewardSpec;
 import com.ziggfreed.common.track.TrackRewardKind;
 import com.ziggfreed.common.track.asset.TrackAsset;
 import com.ziggfreed.common.track.price.TrackPriceAsset;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * A completion of one of Hytale's own Objectives that moves a CommonLib track, beside vanilla's
@@ -27,6 +28,7 @@ import com.ziggfreed.common.track.price.TrackPriceAsset;
  * apply as for any gain. Registered at setup by {@link NativeObjectivesBootstrap}; it pays through
  * {@link TrackCompletion}.
  */
+@Internal
 public final class TrackCompletionAsset extends ObjectiveCompletionAsset {
 
     /** The authored {@code "Type"} name, the native track reward's own. */

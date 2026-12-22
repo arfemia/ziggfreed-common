@@ -41,7 +41,7 @@ import com.ziggfreed.common.subject.Subject;
  * from this character, when every step of what they do have is already done, or when the screen was
  * opened with no character named.
  */
-public final class ActiveObjectiveHeader {
+final class ActiveObjectiveHeader {
 
     /** The name a conversation writes in its {@code Header} list. */
     public static final String NAME = "ActiveObjective";

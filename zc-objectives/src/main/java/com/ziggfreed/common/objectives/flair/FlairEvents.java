@@ -18,7 +18,7 @@ import com.ziggfreed.common.subject.Subject;
  * event class; a host running without a bus (a harness, a unit JVM) redirects the family through
  * {@link #publishTo}.
  */
-public final class FlairEvents {
+final class FlairEvents {
 
     private static final NativeEventSeam SEAM = new NativeEventSeam("[flair]");
 

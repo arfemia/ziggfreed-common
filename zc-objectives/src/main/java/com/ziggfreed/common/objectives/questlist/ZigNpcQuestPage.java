@@ -121,7 +121,7 @@ import com.ziggfreed.common.world.WhereValidator.LoadedWorld;
  *
  * <p>EVERY exit path sends a response - a reopen, a partial update, or a close - or the client spins forever.
  */
-public final class ZigNpcQuestPage extends ToastablePage<NpcQuestEventData> {
+final class ZigNpcQuestPage extends ToastablePage<NpcQuestEventData> {
 
     /** The list of what this character is holding out; also the default. */
     public static final String TAB_HERE = NpcQuestPagePlan.TAB_HERE;

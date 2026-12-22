@@ -39,6 +39,7 @@ import com.ziggfreed.common.subject.Subject;
 import com.ziggfreed.common.ui.toast.ToastKind;
 import com.ziggfreed.common.ui.toast.ToastSounds;
 import com.ziggfreed.common.ui.toast.ToastSpec;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -57,6 +58,7 @@ import com.ziggfreed.common.util.SafeLog;
  * itself and sends its own partial. Each verb with nobody to act for, or no such quest or achievement, does
  * nothing and says so with its return value.
  */
+@Internal
 public final class BookVerbs {
 
     @Nonnull private final BookContext ctx;

@@ -24,6 +24,7 @@ import com.ziggfreed.common.progress.runtime.ProgressionRuntime;
 import com.ziggfreed.common.track.TrackObjectives;
 import com.ziggfreed.common.track.event.ZigTrackPicksChangedEvent;
 import com.ziggfreed.common.track.pick.PickService;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -49,6 +50,7 @@ import com.ziggfreed.common.util.SafeLog;
  * pattern sits inside another step's (a step on {@code Eternal} beside one on {@code Your_*_Eternal}) writes
  * {@code "MatchMode": "EXACT"}, since a moment's Target is matched as every target is.
  */
+@Internal
 public final class ZigTrackPicksProducer {
 
     private static final String LABEL = "track picks";

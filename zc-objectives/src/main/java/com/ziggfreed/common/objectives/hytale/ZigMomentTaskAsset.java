@@ -14,6 +14,7 @@ import com.hypixel.hytale.server.core.Message;
 import com.ziggfreed.common.progress.ObjectiveComposer;
 import com.ziggfreed.common.progress.ObjectiveDef;
 import com.ziggfreed.common.progress.asset.ObjectiveLeafAsset;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * A step of one of Hytale's own Objectives that counts a CommonLib moment: any objective kind the library or a
@@ -45,6 +46,7 @@ import com.ziggfreed.common.progress.asset.ObjectiveLeafAsset;
  * per kind and could never cover one a pack adds. Registered at setup by {@link NativeObjectivesBootstrap}; the
  * moments reach it through {@link MomentTaskFeed}.
  */
+@Internal
 public final class ZigMomentTaskAsset extends CountObjectiveTaskAsset {
 
     /** The authored {@code "Type"} name. */

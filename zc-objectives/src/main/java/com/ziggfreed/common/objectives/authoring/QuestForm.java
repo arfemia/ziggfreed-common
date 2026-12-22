@@ -27,7 +27,7 @@ import javax.annotation.Nullable;
  * @param requires       the requirements, or null to leave the file's {@code Requires} as written
  * @param repeat         the repeat rule
  */
-public record QuestForm(@Nonnull String titleKey, @Nullable String flavorKey, @Nullable String giver,
+record QuestForm(@Nonnull String titleKey, @Nullable String flavorKey, @Nullable String giver,
         boolean returnToGiver, boolean sequential, boolean autoTrack, @Nonnull List<Step> steps,
         @Nonnull List<String> droppedSteps, int rewardSlots, @Nonnull List<Reward> rewards,
         @Nullable Requirements requires, @Nonnull Repeat repeat) {

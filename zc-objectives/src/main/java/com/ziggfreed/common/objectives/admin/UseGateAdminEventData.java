@@ -12,7 +12,7 @@ import com.hypixel.hytale.codec.builder.BuilderCodec;
  * {@code <factor>|<feature>}). {@code page} rides every binding, so a switch keeps the admin on the page they
  * were reading.
  */
-public class UseGateAdminEventData {
+class UseGateAdminEventData {
 
     public String action;
 

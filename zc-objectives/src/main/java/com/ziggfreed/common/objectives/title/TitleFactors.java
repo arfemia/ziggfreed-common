@@ -28,7 +28,7 @@ import com.ziggfreed.common.factor.FactorContributions;
  * Null (fail closed) for a blank {@code Param} or a question with no live subject. Every authored
  * condition carries a {@code Min}.
  */
-public final class TitleFactors {
+final class TitleFactors {
 
     public static final String OWNER = "ziggfreedcommon";
 

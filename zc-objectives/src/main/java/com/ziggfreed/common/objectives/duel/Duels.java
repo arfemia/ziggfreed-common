@@ -52,7 +52,7 @@ import com.ziggfreed.common.world.WorldSelector;
  * <p>Nothing is saved: a restart ends every bout. Both maps are concurrent, since a command answers on the target's
  * world thread and a hit on the fighters' own.
  */
-public final class Duels {
+final class Duels {
 
     /** How long a challenge waits. */
     static final long CHALLENGE_SECONDS = 30L;

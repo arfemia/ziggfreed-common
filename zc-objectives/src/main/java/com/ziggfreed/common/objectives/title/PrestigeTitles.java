@@ -44,7 +44,7 @@ import com.ziggfreed.common.util.SafeLog;
  * title an owner switched back on). The derived set is read again at every ready and every prestige, so a track or a
  * setting changed since shows at the next of either.
  */
-public final class PrestigeTitles {
+final class PrestigeTitles {
 
     /** Every derived title's id starts so. */
     public static final String ID_PREFIX = "prestige_";

@@ -14,6 +14,7 @@ import com.ziggfreed.common.quest.Quest;
 import com.ziggfreed.common.quest.QuestEngine;
 import com.ziggfreed.common.quest.QuestStatus;
 import com.ziggfreed.common.subject.Subject;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The two things a surface does to a quest at a place, over THE shared progression runtime: take it
@@ -28,6 +29,7 @@ import com.ziggfreed.common.subject.Subject;
  *
  * <p>World thread: both verbs write the player's progress.
  */
+@Internal
 public final class QuestVerbs {
 
     /**

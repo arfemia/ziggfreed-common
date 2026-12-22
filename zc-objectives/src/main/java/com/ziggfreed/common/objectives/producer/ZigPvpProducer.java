@@ -10,6 +10,7 @@ import com.hypixel.hytale.server.core.plugin.PluginBase;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.entity.HeldItemUtil;
 import com.ziggfreed.common.pvp.ZigPlayerKilledEvent;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -30,6 +31,7 @@ import com.ziggfreed.common.util.SafeLog;
  * every moment goes out deferred onto its player's world thread ({@link PlayerMomentDispatch#fireDeferred}). A consumer
  * never dispatches these kinds itself, or each counts twice.
  */
+@Internal
 public final class ZigPvpProducer {
 
     /** The killing blow on another player. */

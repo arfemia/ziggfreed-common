@@ -28,7 +28,7 @@ import com.ziggfreed.common.subject.Subject;
  * <p>Registered into the engine's trigger condition map at setup ({@link ZigRequiresBootstrap}), the
  * library's manifest depending on the TriggerVolumes plugin that reads it.
  */
-public final class ZigRequiresTriggerCondition extends TriggerCondition {
+final class ZigRequiresTriggerCondition extends TriggerCondition {
 
     /** The authored {@code "Type"} name, the same word the interaction uses. */
     public static final String TYPE_NAME = "ZigRequires";

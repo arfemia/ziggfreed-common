@@ -22,7 +22,7 @@ import com.hypixel.hytale.server.core.permissions.provider.HytalePermissionsProv
  * inherit, and every player holds it; who may challenge with which kind is each kind's own {@code Requires}. Bare,
  * it says how it is used.
  */
-public final class ZigDuelCommand extends AbstractAsyncCommand {
+final class ZigDuelCommand extends AbstractAsyncCommand {
 
     /** The command family every duel verb hangs off. */
     public static final String FAMILY = "zigduel";

@@ -31,7 +31,7 @@ import com.ziggfreed.common.quest.asset.QuestObjectiveAsset;
  * <p>Every reward row the editor writes is a {@code Claim} ({@link ClaimSlots}), which the player collects: it writes
  * no {@code Auto} row, and leaves one the file already holds as written.
  */
-public final class QuestDraft {
+final class QuestDraft {
 
     /** The library's namespace in a quest's {@code Meta}. */
     public static final String META_NAMESPACE = KeyedRows.META_NAMESPACE;

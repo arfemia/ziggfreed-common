@@ -21,6 +21,7 @@ import com.hypixel.hytale.server.core.plugin.PluginBase;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.inventory.PlayerAccess;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -33,6 +34,7 @@ import com.ziggfreed.common.util.SafeLog;
  * player, the fraction carried to the next, so a long run is a handful of moments rather than one a block. What a
  * player had not yet sent is dropped when they leave the server.
  */
+@Internal
 public final class ZigTravelDistanceProducer extends EntityTickingSystem<EntityStore> {
 
     /** Distance covered at a sprint. */

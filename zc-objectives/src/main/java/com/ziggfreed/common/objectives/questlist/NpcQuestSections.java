@@ -8,6 +8,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.ziggfreed.common.quest.QuestStatus;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Where each quest sits on an NPC's list, and in what order the list reads. Pure: no engine, no
@@ -22,6 +23,7 @@ import com.ziggfreed.common.quest.QuestStatus;
  * between runs reads as content having been taken away) and rather than as locked, since nothing
  * is refusing it: a clock is running, and the row says how long.
  */
+@Internal
 public final class NpcQuestSections {
 
     /** A lifecycle bucket, declared in the order it renders. */

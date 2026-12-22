@@ -20,6 +20,7 @@ import com.ziggfreed.common.dialogue.type.DialogueConditionType;
 import com.ziggfreed.common.objectives.gate.RequiresCheck;
 import com.ziggfreed.common.progress.gate.GateEvaluator;
 import com.ziggfreed.common.subject.Subject;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.world.WhereValidator.LoadedWorld;
 
 /**
@@ -39,6 +40,7 @@ import com.ziggfreed.common.world.WhereValidator.LoadedWorld;
  * board surface reads, so the answer is the board page's. Nothing to draw for (no player the runtime can
  * name) answers no. Param-less, and it only reads.
  */
+@Internal
 public final class HasActiveBountiesDialogueCondition {
 
     /** The authored {@code "Type"}. */

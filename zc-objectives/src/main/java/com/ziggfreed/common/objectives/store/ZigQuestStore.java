@@ -10,6 +10,7 @@ import com.ziggfreed.common.objectives.runtime.ProgressionDefaults;
 import com.ziggfreed.common.quest.QuestProgressStore;
 import com.ziggfreed.common.quest.QuestStatus;
 import com.ziggfreed.common.subject.Subject;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -44,6 +45,7 @@ import com.ziggfreed.common.util.SafeLog;
  * {@code my_quest}, and the next {@link #setStatus} under the new spelling replaces it. See
  * {@link ZigProgressComponent}; nothing about it is decided in this adapter.
  */
+@Internal
 public final class ZigQuestStore implements QuestProgressStore {
 
     /** The one instance, registered as the LIBRARY DEFAULT and outranked by any consumer's own. */

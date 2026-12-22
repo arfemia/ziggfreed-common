@@ -7,6 +7,7 @@ import javax.annotation.Nullable;
 
 import com.hypixel.hytale.server.core.plugin.PluginBase;
 import com.ziggfreed.common.calendar.event.CalendarAttendedEvent;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -19,6 +20,7 @@ import com.ziggfreed.common.util.SafeLog;
  * one counts any run; one naming a year counts every run that began in it, for an event that comes round
  * several times a year), {@code Amount} is 1 per run.
  */
+@Internal
 public final class ZigCalendarProducer {
 
     /** Fired once per player per run of a calendar event. */

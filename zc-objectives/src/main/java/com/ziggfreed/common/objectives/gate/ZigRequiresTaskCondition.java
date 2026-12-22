@@ -14,6 +14,7 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.progress.gate.GateQuery;
 import com.ziggfreed.common.progress.gate.GateSpec;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * A native objective task's condition over a {@code Requires} block: the task counts and completes only while the
@@ -44,6 +45,7 @@ import com.ziggfreed.common.progress.gate.GateSpec;
  * Registered into the engine's task condition map once the Objectives plugin has set up
  * ({@link ZigRequiresBootstrap#registerObjectiveConditions}).
  */
+@Internal
 public final class ZigRequiresTaskCondition extends TaskConditionAsset {
 
     /** The authored {@code "Type"} name, the same word every {@code ZigRequires} uses. */

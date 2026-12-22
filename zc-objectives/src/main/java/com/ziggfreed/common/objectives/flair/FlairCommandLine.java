@@ -14,7 +14,7 @@ import javax.annotation.Nonnull;
  * <p><b>The named-arg form is not a style choice.</b> The engine's parser binds arguments by NAME,
  * so a positional line silently binds nothing; {@link #grant} therefore spells the flags out.
  */
-public final class FlairCommandLine {
+final class FlairCommandLine {
 
     /** The command family every flair admin verb hangs off. */
     public static final String FAMILY = "zigflair";

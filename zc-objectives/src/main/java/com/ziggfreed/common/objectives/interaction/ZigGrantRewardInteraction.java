@@ -55,7 +55,7 @@ import com.ziggfreed.common.util.SafeLog;
  * spend, a credit) never runs for a miss and its {@code Failed} branch can answer it; nothing authored and
  * a lost roll still resolve Finished.
  */
-public final class ZigGrantRewardInteraction extends SimpleInstantInteraction {
+final class ZigGrantRewardInteraction extends SimpleInstantInteraction {
 
     /** The authored {@code "Type"} name. */
     public static final String TYPE_NAME = "ZigGrantReward";

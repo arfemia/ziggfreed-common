@@ -10,6 +10,7 @@ import com.hypixel.hytale.server.core.Message;
 import com.ziggfreed.common.feedback.moment.FeedbackEngine;
 import com.ziggfreed.common.i18n.Msg;
 import com.ziggfreed.common.subject.Subject;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -21,6 +22,7 @@ import com.ziggfreed.common.util.SafeLog;
  * {@code Text.DisplayName}, else the id spelled out. A name is for the picker, a chip and the notice, never beside a
  * player's name: beside a name a mark is its look alone ({@link #sign}, {@link #plate}), which needs no translation.
  */
+@Internal
 public final class MarkText {
 
     /** The key family the shipped {@code ziggfreedcommon.mark.lang} resolves under. */

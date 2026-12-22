@@ -14,7 +14,7 @@ import com.ziggfreed.common.track.source.VictimPayload;
  *
  * @param animalRef the animal cared for
  */
-public record AnimalCarePayload(@Nonnull Ref<EntityStore> animalRef) implements VictimPayload {
+record AnimalCarePayload(@Nonnull Ref<EntityStore> animalRef) implements VictimPayload {
 
     @Nullable
     @Override

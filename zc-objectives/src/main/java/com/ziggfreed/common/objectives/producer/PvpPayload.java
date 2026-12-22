@@ -21,7 +21,7 @@ import com.ziggfreed.common.track.source.VictimPayload;
  * @param share       the credited player's share of the kill (1 for a kill or a bounty)
  * @param weight      what the repeat guard counted it for (above 0 to 1)
  */
-public record PvpPayload(@Nonnull Ref<EntityStore> victimRef, double exactAmount, double share, double weight)
+record PvpPayload(@Nonnull Ref<EntityStore> victimRef, double exactAmount, double share, double weight)
         implements VictimPayload, ExactAmountPayload {
 
     @Override

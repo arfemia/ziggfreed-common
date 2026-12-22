@@ -12,6 +12,7 @@ import org.bson.BsonDocument;
 import org.bson.BsonValue;
 
 import com.ziggfreed.common.owner.OwnerFileBinding;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * {@code mods/ziggfreedcommon/titles.json} as the Titles owner form edits it: one entry per title, its switch, its
@@ -25,6 +26,7 @@ import com.ziggfreed.common.owner.OwnerFileBinding;
  * store's own fold, which already holds it; an owner entry written for it follows the store's fold of the owner layer
  * over the generated one.
  */
+@Internal
 public final class TitleOwnerForm {
 
     /** The owner file's id as an owner form names it: its path under {@code mods/}. */

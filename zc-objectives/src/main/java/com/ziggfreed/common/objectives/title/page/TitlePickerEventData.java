@@ -10,7 +10,7 @@ import com.hypixel.hytale.codec.builder.BuilderCodec;
  * mark, {@code Mark}, the mark tile's mark id; for a look, {@code Look}, the look tile's look id; for an open,
  * {@code Achievement} or {@code Quest}, the id of the achievement or quest a not-earned line comes from.
  */
-public final class TitlePickerEventData {
+final class TitlePickerEventData {
 
     public String action;
     public String title;

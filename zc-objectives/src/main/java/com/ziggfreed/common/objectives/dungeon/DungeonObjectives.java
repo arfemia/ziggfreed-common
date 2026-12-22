@@ -15,6 +15,7 @@ import com.ziggfreed.common.progress.ObjectiveMatch;
 import com.ziggfreed.common.progress.runtime.Moment;
 import com.ziggfreed.common.progress.runtime.MomentListener;
 import com.ziggfreed.common.progress.runtime.ProgressionRuntime;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -28,6 +29,7 @@ import com.ziggfreed.common.util.SafeLog;
  * system on the same native event). A server with no such run pays one volatile read a moment
  * ({@link DungeonRuns#anyObjective}). Called on the player's world thread; never throws.
  */
+@Internal
 public final class DungeonObjectives implements MomentListener {
 
     public static final DungeonObjectives INSTANCE = new DungeonObjectives();

@@ -23,6 +23,7 @@ import com.ziggfreed.common.loot.reward.RewardParams;
 import com.ziggfreed.common.loot.reward.RewardSpec;
 import com.ziggfreed.common.objectives.look.command.LookCommandLine;
 import com.ziggfreed.common.subject.Subject;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The reward kind that gives a look: {@code {"Kind": "Look", "Params": {"Look": "Example_Look"}}}, beside the
@@ -34,6 +35,7 @@ import com.ziggfreed.common.subject.Subject;
  * so a consumer's retry queue hands it over later; it is null for exactly the specs a grant refuses on its own terms
  * (no id, an id the save format cannot hold).
  */
+@Internal
 public final class LookRewardKind implements RewardHandler {
 
     /** The kind id content writes. */

@@ -31,11 +31,13 @@ import com.ziggfreed.common.ui.kit.Pill;
 import com.ziggfreed.common.ui.kit.Progress;
 import com.ziggfreed.common.ui.kit.Tone;
 import com.ziggfreed.common.ui.kit.ZigTokens;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The Achievements Overview as data: the hero's numbers, the next milestone, the category tiles and the three
  * strips. Built by {@link AchievementReader#overview}; the tab paints it.
  */
+@Internal
 public final class AchievementOverview {
 
     /** The Feats tile's id (no category id starts with {@code *}); a click opens Browse on the Feats status. */

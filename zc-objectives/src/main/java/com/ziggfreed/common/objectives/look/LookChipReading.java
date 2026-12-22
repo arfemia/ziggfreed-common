@@ -12,7 +12,7 @@ import com.ziggfreed.common.loot.reward.RewardSpec;
  * ({@link LookText#chip}). It answers only where the generic reading found nothing, so an authored {@code NameKey}
  * still wins.
  */
-public final class LookChipReading {
+final class LookChipReading {
 
     private LookChipReading() {
     }

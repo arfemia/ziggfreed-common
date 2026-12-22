@@ -12,6 +12,7 @@ import com.ziggfreed.common.encounter.asset.EncounterBindingAsset;
 import com.ziggfreed.common.encounter.asset.EncounterBindingConfig;
 import com.ziggfreed.common.quest.asset.QuestAxisRow;
 import com.ziggfreed.common.quest.asset.QuestEnumeratorRegistry;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The list of BOSSES a generated family may fan out over: every bound encounter on this server,
@@ -29,6 +30,7 @@ import com.ziggfreed.common.quest.asset.QuestEnumeratorRegistry;
  * <p>Installed into a consumer's own registry rather than one of this library's: axes are a
  * per-consumer vocabulary, and the same helper answers the same list to whichever registry asks.
  */
+@Internal
 public final class EncounterQuestAxes {
 
     /** Every bound, enabled encounter on this server, by id. */

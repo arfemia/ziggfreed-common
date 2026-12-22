@@ -13,12 +13,14 @@ import com.ziggfreed.common.subject.Subject;
 import com.ziggfreed.common.ui.menu.MenuEntry;
 import com.ziggfreed.common.ui.menu.MenuSlot;
 import com.ziggfreed.common.ui.route.DestinationContext;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The book's two tabs in the shared menu. A tab shows while the catalogue it lists has something in it
  * and {@link ProgressionRuntime#systemEnabled} passes for the player, the one read that already carries
  * a consumer's per-player switches. Labels are the book's own tab words.
  */
+@Internal
 public final class ObjectiveBookMenu {
 
     private static final String PREFIX = "ziggfreedcommon.";

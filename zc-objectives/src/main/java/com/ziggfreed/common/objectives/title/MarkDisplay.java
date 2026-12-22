@@ -20,7 +20,7 @@ import com.ziggfreed.common.ui.name.PlayerDisplayNames;
  * the title around all of it (100, menus and chat only): "Ziggfreed ¤ [III], the Bold" in a menu,
  * "Ziggfreed ¤ [III]" above the head.
  */
-public final class MarkDisplay {
+final class MarkDisplay {
 
     /** The owner marks contribute under. */
     public static final String OWNER = "ziggfreedcommon:marks";

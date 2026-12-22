@@ -60,7 +60,7 @@ import com.ziggfreed.common.util.SafeLog;
  * client: Close closes, a page turn opens a page, everything else gets an update. Its Back is zc's own
  * ({@link ZigPage}): a page turn opens this class again, so the turned page keeps the way back the first one had.
  */
-public final class KillDropsAdminPage extends ZigPage<KillDropsAdminEventData> {
+final class KillDropsAdminPage extends ZigPage<KillDropsAdminEventData> {
 
     static final String PAGE_TEMPLATE = "Pages/ZigKillDropsAdminPage.ui";
     static final String HEADING_TEMPLATE = "Pages/ZigFormHeaderRow.ui";

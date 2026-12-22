@@ -7,6 +7,7 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.factor.FactorContext;
 import com.ziggfreed.common.progress.runtime.MomentPayload;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * What rides with an {@code ENCOUNTER_ATTEMPT} or {@code ENCOUNTER_DEFEATED} moment an encounter rule
@@ -20,6 +21,7 @@ import com.ziggfreed.common.progress.runtime.MomentPayload;
  * @param ruleId    the encounter rule that counted the kill
  * @param nameKey   the rule's {@code NameKey}, or null when it names none
  */
+@Internal
 public record EncounterRulePayload(@Nonnull Ref<EntityStore> victimRef, @Nonnull String roleId,
                                    @Nonnull String ruleId, @Nullable String nameKey) implements MomentPayload {
 

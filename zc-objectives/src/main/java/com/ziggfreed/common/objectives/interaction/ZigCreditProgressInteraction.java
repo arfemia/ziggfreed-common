@@ -55,7 +55,7 @@ import com.ziggfreed.common.util.SafeLog;
  * {@code Next} runs only for a gift that reached one of them ({@link ProgressCredit#namesTarget}). Authored
  * without {@code QualifierFromTarget}, it does nothing and is a load WARNING.
  */
-public final class ZigCreditProgressInteraction extends SimpleInstantInteraction {
+final class ZigCreditProgressInteraction extends SimpleInstantInteraction {
 
     /** The authored {@code "Type"} name. */
     public static final String TYPE_NAME = "ZigCreditProgress";

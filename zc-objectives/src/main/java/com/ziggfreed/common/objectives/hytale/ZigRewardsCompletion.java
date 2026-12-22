@@ -13,7 +13,7 @@ import com.ziggfreed.common.objectives.interaction.InteractionRewards;
  * quest reads them ({@link InteractionRewards#specs}), parked in the objective's one Claim for each participant
  * ({@link ObjectiveClaims}), which pays every CommonLib completion on the objective at once and only once.
  */
-public final class ZigRewardsCompletion extends ObjectiveCompletion {
+final class ZigRewardsCompletion extends ObjectiveCompletion {
 
     public ZigRewardsCompletion(@Nonnull ZigRewardsCompletionAsset asset) {
         super(asset);

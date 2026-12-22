@@ -4,6 +4,7 @@ import com.hypixel.hytale.codec.Codec;
 import com.hypixel.hytale.codec.KeyedCodec;
 import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.ziggfreed.common.ui.menu.ZigMenu;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * What one of the Objective Book's bindings sends back: the action, its payload, and the whole book state
@@ -18,6 +19,7 @@ import com.ziggfreed.common.ui.menu.ZigMenu;
  * menu's. Every key the pre-redesign book's bindings sent is still declared ({@code Subcategory} and
  * {@code Selector} among them), so an event from one decodes.
  */
+@Internal
 public class ObjectiveBookEventData {
 
     public String action;

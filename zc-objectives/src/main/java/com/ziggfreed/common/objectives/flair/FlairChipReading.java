@@ -19,7 +19,7 @@ import com.ziggfreed.common.loot.reward.RewardSpec;
  * where the generic reading found nothing: a reward's own {@code NameKey}, when one IS authored,
  * still wins, and a reward's own {@code Icon} re-points the picture on this rung too.
  */
-public final class FlairChipReading {
+final class FlairChipReading {
 
     private FlairChipReading() {
     }

@@ -29,7 +29,7 @@ import com.ziggfreed.common.ui.kit.LedgerSource;
  * <p>A source that throws costs only its own sections (logged); a view where no source returned a section
  * {@link #isEmpty() is empty}, and the tab hides its Statistics segment.
  */
-public final class StatisticsView {
+final class StatisticsView {
 
     /** Between a source's id and its own row or section id. */
     public static final String SEPARATOR = ContributedLedger.SEPARATOR;

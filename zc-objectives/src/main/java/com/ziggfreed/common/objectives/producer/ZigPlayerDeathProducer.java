@@ -10,6 +10,7 @@ import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.modules.entity.damage.DeathComponent;
 import com.hypixel.hytale.server.core.modules.entity.damage.DeathSystems;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -18,6 +19,7 @@ import com.ziggfreed.common.util.SafeLog;
  * for every reader of it. The {@code Deaths} statistic is zc-stats' own count, which names no moment, so this
  * fire counts it nowhere a second time.
  */
+@Internal
 public final class ZigPlayerDeathProducer extends DeathSystems.OnDeathSystem {
 
     /** The objective kind this producer feeds. */

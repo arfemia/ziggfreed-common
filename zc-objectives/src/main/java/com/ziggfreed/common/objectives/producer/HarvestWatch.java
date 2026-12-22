@@ -37,7 +37,7 @@ import com.ziggfreed.common.world.growth.ZigFarmBlockReadyEvent;
  * <p>In memory only. A player's pending note goes when they leave; ready times are swept once they are a day old.
  * Thread-safe: each world's thread writes its own cells and players.
  */
-public final class HarvestWatch {
+final class HarvestWatch {
 
     /** How long a noted block stays the one a pickup is of. */
     public static final long WINDOW_MILLIS = 2_000L;

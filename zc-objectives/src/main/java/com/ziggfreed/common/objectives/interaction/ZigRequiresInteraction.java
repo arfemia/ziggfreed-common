@@ -45,7 +45,7 @@ import com.ziggfreed.common.util.SafeLog;
  * takes the Failed branch silently. Deciding needs the server's answer, hence
  * {@link WaitForDataFrom#Server}.
  */
-public final class ZigRequiresInteraction extends SimpleInstantInteraction {
+final class ZigRequiresInteraction extends SimpleInstantInteraction {
 
     /** The authored {@code "Type"} name. */
     public static final String TYPE_NAME = "ZigRequires";

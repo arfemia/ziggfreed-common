@@ -17,6 +17,7 @@ import com.ziggfreed.common.quest.QuestStatus;
 import com.ziggfreed.common.ui.kit.ActionLook;
 import com.ziggfreed.common.ui.kit.ActionSlot;
 import com.ziggfreed.common.ui.kit.DetailAction;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * A quest page's action bar, read off the quest's live state: Primary is Accept, Hand in or a gold Collect; Danger
@@ -41,6 +42,7 @@ import com.ziggfreed.common.ui.kit.DetailAction;
  * <p>Both places ask one rule for Collect ({@link #collectableHere}), the same one the reader's Elsewhere state word
  * asks, so a row never reads Collect where its page has no Collect button.
  */
+@Internal
 public final class QuestActions {
 
     /** The verbs a press dispatches to; the same ids the book's bindings carry ({@code BookActions}). */

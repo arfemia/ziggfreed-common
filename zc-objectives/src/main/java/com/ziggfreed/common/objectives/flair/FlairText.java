@@ -29,7 +29,7 @@ import com.ziggfreed.common.util.SafeLog;
  * player has open, or the corner feed when none is, with whatever sound and broadcast the moment
  * file says. The library ships a neutral default file; a pack or an owner overrides it by name.
  */
-public final class FlairText {
+final class FlairText {
 
     /** The key family the shipped {@code ziggfreedcommon.flair.lang} resolves under. */
     public static final String PREFIX = "ziggfreedcommon.flair.";

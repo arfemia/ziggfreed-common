@@ -16,6 +16,7 @@ import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.entity.title.PendingTitles;
 import com.ziggfreed.common.inventory.PlayerAccess;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -29,6 +30,7 @@ import com.ziggfreed.common.util.SafeLog;
  * achievements owe. The queue is left alone for a player who carries no title record, so nothing
  * queued is lost to a registration that failed.
  */
+@Internal
 public final class TitleQueue {
 
     /** The ready beat: one before {@link TitleBackfill}'s {@code LATE}, so the queue is paid first. */

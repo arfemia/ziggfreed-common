@@ -13,6 +13,7 @@ import com.hypixel.hytale.server.core.modules.entity.condition.Condition;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.progress.gate.GateQuery;
 import com.ziggfreed.common.progress.gate.GateSpec;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * An entity condition over a {@code Requires} block, for wherever the engine asks one of an entity: an
@@ -34,6 +35,7 @@ import com.ziggfreed.common.progress.gate.GateSpec;
  *
  * <p>Registered into the engine's entity condition map at setup ({@link ZigRequiresBootstrap}).
  */
+@Internal
 public final class ZigRequiresEntityCondition extends Condition {
 
     /** The authored {@code "Id"} name, the same word every {@code ZigRequires} uses. */
