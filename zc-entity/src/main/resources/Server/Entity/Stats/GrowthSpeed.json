@@ -5,5 +5,5 @@
   "Max": 0.0,
   "Shared": false,
   "HideFromTooltip": false,
-  "Tags": { "ZigCeiling": [ "200" ] }
+  "Tags": { "ZigStatGroup": [ "Gathering" ], "ZigIcon": [ "Tool_Fertilizer" ], "ZigCeiling": [ "200" ] }
 }

@@ -6,6 +6,8 @@
   "Shared": false,
   "HideFromTooltip": false,
   "Tags": {
+    "ZigStatGroup": [ "Attack" ],
+    "ZigIcon": [ "Weapon_Bomb_Fire" ],
     "ZigGrantFamily": [
       "Combat"
     ]

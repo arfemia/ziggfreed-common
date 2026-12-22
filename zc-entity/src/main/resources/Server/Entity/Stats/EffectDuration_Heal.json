@@ -5,5 +5,5 @@
   "Max": 0.0,
   "Shared": false,
   "HideFromTooltip": false,
-  "Tags": { "ZigCeiling": [ "6" ], "ZigIcon": [ "UI/StatusEffects/Health_Potion.png" ] }
+  "Tags": { "ZigStatGroup": [ "Body" ], "ZigCeiling": [ "6" ], "ZigIcon": [ "UI/StatusEffects/Health_Potion.png" ] }
 }

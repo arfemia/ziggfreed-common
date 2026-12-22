@@ -5,5 +5,5 @@
   "Max": 0.0,
   "Shared": false,
   "HideFromTooltip": false,
-  "Tags": { "ZigStatGroup": [ "Attack" ], "ZigGrantFamily": [ "Combat" ] }
+  "Tags": { "ZigIcon": [ "Potion_Health_Small" ], "ZigStatGroup": [ "Attack" ], "ZigGrantFamily": [ "Combat" ] }
 }
