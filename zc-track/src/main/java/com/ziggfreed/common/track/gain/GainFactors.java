@@ -3,11 +3,16 @@ package com.ziggfreed.common.track.gain;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeSet;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Supplier;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+
+import com.hypixel.hytale.server.core.Message;
+import com.ziggfreed.common.util.SafeLog;
 
 /**
  * The open registry of gain factors, by id (matched without regard to case): the seam a consumer adds a factor
@@ -56,6 +61,15 @@ public final class GainFactors {
 
     private static final Map<String, GainFactor> FACTORS = new ConcurrentHashMap<>();
 
+    /** What a page calls a factor, by its lower-cased id; absent for one registered with no name. */
+    private static final Map<String, Supplier<Message>> NAMES = new ConcurrentHashMap<>();
+
+    /** The nameless factors already logged for changing a gain without saying why. */
+    private static final Set<String> UNNAMED = ConcurrentHashMap.newKeySet();
+
+    /** The factors, named or not, already logged for saying what does not add up to what they did. */
+    private static final Set<String> MISFIT = ConcurrentHashMap.newKeySet();
+
     static {
         FACTORS.put(key(IDLE), IdleGainFactor.INSTANCE);
         FACTORS.put(key(WORLD), WorldGainFactor.INSTANCE);
@@ -73,11 +87,57 @@ public final class GainFactors {
      * again. A blank id or a null factor is ignored.
      */
     public static void register(@Nullable String id, @Nullable GainFactor factor) {
+        register(id, factor, null);
+    }
+
+    /**
+     * {@link #register(String, GainFactor)} with what a page calls the factor ({@code name}, a message off a lang key,
+     * asked each time it is shown): for a factor whose steps do not say themselves what they did
+     * ({@code GainCall.say}). Null for none; a page then has only a general word for it.
+     */
+    public static void register(@Nullable String id, @Nullable GainFactor factor, @Nullable Supplier<Message> name) {
         if (id == null || id.isBlank() || factor == null) {
             return;
         }
-        FACTORS.put(key(id), factor);
+        String key = key(id);
+        if (name == null) {
+            NAMES.remove(key);
+        } else {
+            NAMES.put(key, name);
+        }
+        UNNAMED.remove(key);
+        MISFIT.remove(key);
+        FACTORS.put(key, factor);
         GainPlans.invalidateAll();
+    }
+
+    /** What the factor {@code id} (any case) was registered to be called, or null for none. */
+    @Nullable
+    public static Message nameOf(@Nullable String id) {
+        Supplier<Message> name = id == null ? null : NAMES.get(key(id));
+        try {
+            return name == null ? null : name.get();
+        } catch (Throwable t) {
+            SafeLog.fine("[track] the name of the gain factor '" + id + "' could not be read: " + t.getMessage());
+            return null;
+        }
+    }
+
+    /** Log once that the factor {@code id} changed a gain, said nothing of it and has no name to be shown under. */
+    static void sayUnnamed(@Nonnull String id) {
+        if (!NAMES.containsKey(key(id)) && UNNAMED.add(key(id))) {
+            SafeLog.info("[track] the gain factor '" + id + "' changed a gain and does not say why, so a page explaining"
+                    + " a gain cannot name it: register it with a name, or have its step say what it did (logged once)");
+        }
+    }
+
+    /** Log once that the terms the factor {@code id} said, named or not, do not add up to what it did to a gain. */
+    static void sayMisfit(@Nonnull String id) {
+        if (MISFIT.add(key(id))) {
+            SafeLog.info("[track] what the gain factor '" + id + "' says it did to a gain does not add up to what it did,"
+                    + " so a page explaining a gain leaves its terms out and shows only its multiplier, if it has one;"
+                    + " the gain itself is right: correct what its step says (logged once)");
+        }
     }
 
     /** The factor registered under {@code id} (any case), or null when none is. */
