@@ -1,14 +1,19 @@
 package com.ziggfreed.common.progress;
 
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.function.Predicate;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.hypixel.hytale.server.core.Message;
+import com.ziggfreed.common.factor.FactorCondition;
 import com.ziggfreed.common.factor.FactorNames;
+import com.ziggfreed.common.factor.FactorTraits;
+import com.ziggfreed.common.factor.MomentParts;
 import com.ziggfreed.common.i18n.Msg;
 import com.ziggfreed.common.progress.gate.GateEvaluator;
 import com.ziggfreed.common.progress.gate.GateKindRegistry;
@@ -17,6 +22,9 @@ import com.ziggfreed.common.progress.gate.GateQuery;
 import com.ziggfreed.common.progress.gate.GateRuntime;
 import com.ziggfreed.common.progress.gate.GateSpec;
 import com.ziggfreed.common.progress.gate.GateValidator;
+import com.ziggfreed.common.progress.runtime.MomentContext;
+import com.ziggfreed.common.progress.runtime.MomentPayload;
+import com.ziggfreed.common.progress.runtime.ProgressionRuntime;
 import com.ziggfreed.common.subject.Subject;
 import com.ziggfreed.common.validation.Finding;
 
@@ -35,6 +43,10 @@ import com.ziggfreed.common.validation.Finding;
  * {@code Player} or {@code Server} volatility keeps its verdict between moments and a moment costs one look-up.
  * A step that writes no {@code While} asks nothing: {@link #holds} reads one field and answers yes.
  *
+ * <p>A step credited by a moment is asked with that moment's own payload laid over the player's context
+ * ({@link MomentContext}, as a bonus row is), so its condition may read what fired it: the creature slain and the blow
+ * that killed it, the stack picked up, the block broken.
+ *
  * <p>A refusal is not a loss: the moment still reaches every other step, every other piece of content and every
  * listener exactly as before; only this step's credit is skipped, and the next moment that comes while the block
  * holds counts as usual.
@@ -43,20 +55,39 @@ public final class ObjectiveWhile {
 
     private static final String NS = "ziggfreedcommon.";
 
+    /** The code a condition reading a part of the moment its step's kind never carries is reported under. */
+    public static final String MOMENT_NOT_CARRIED = "MOMENT_NOT_CARRIED";
+
     private ObjectiveWhile() {
     }
 
     /**
      * May a credit land on {@code step} for {@code subject} right now? True when the step writes no condition
      * (and nothing is asked); otherwise the block's answer for the subject, and false with nobody to ask. Call it
-     * where the subject is owned (the world thread), as any factor reading asks.
+     * where the subject is owned (the world thread), as any factor reading asks. For a credit no moment brings: a
+     * hand-in, a standing value.
      */
     public static boolean holds(@Nullable Subject subject, @Nonnull ObjectiveDef step) {
+        return holds(subject, step, null);
+    }
+
+    /**
+     * {@link #holds(Subject, ObjectiveDef)} for the credit a moment brings: the condition is asked with what
+     * {@code payload} knows laid over the subject's own context ({@link MomentContext}). Null, for a moment fired with
+     * no record of its own, asks about the subject alone.
+     */
+    public static boolean holds(@Nullable Subject subject, @Nonnull ObjectiveDef step,
+            @Nullable MomentPayload payload) {
         GateSpec condition = step.countsWhile();
         if (condition == null) {
             return true;
         }
-        return subject != null && GateRuntime.evaluator().check(condition, GateQuery.of(subject)).passed();
+        if (subject == null) {
+            return false;
+        }
+        GateQuery question = payload == null ? GateQuery.of(subject)
+                : GateQuery.builder().subject(subject).moment(base -> MomentContext.over(base, payload)).build();
+        return GateRuntime.evaluator().check(condition, question).passed();
     }
 
     /**
@@ -66,7 +97,12 @@ public final class ObjectiveWhile {
      * writing none. Unknown factors are asked of the server's vocabulary ({@link GateRuntime#vocabulary()}) and
      * the Factors files.
      *
-     * @param noun         what a message calls the gated thing, the step itself ({@code "step"}, {@code "criterion"}),
+     * <p>A factor that answers only from a part of the moment (its Factors file's {@code ReadsMoment}) on a kind whose
+     * moments carry none of those parts ({@link ObjectiveKind#carries()}) is one {@link #MOMENT_NOT_CARRIED} finding
+     * for the step, however many such factors it names. An error, so it is a warning line in the server log: nothing
+     * a player does can give that factor something to read.
+     *
+     * @param noun        what a message calls the gated thing, the step itself ({@code "step"}, {@code "criterion"}),
      *                     since a condition that fails closed leaves the step uncountable, never its content locked
      * @param knownContent answers "is this a quest in the same pool?" for a {@code Quests} leaf, or null to skip
      */
@@ -84,7 +120,37 @@ public final class ObjectiveWhile {
             out.add(new Finding(finding.severity(), finding.code(), where + " While: " + finding.message(),
                     finding.sourceId(), finding.domain()));
         }
+        String uncarried = uncarried(condition, step);
+        if (uncarried != null) {
+            out.add(Finding.error(domain, MOMENT_NOT_CARRIED, where + " While: " + uncarried, sourceId));
+        }
         return out;
+    }
+
+    /**
+     * What to say of the factors {@code condition} names that read a part of the moment {@code step}'s kind never
+     * carries, all in one sentence; null when there are none, or when nothing registered the kind (reported as an
+     * unknown kind already).
+     */
+    @Nullable
+    private static String uncarried(@Nonnull GateSpec condition, @Nonnull ObjectiveDef step) {
+        ObjectiveKind kind = ProgressionRuntime.objectiveKinds().kind(step.kind());
+        if (kind == null) {
+            return null;
+        }
+        Set<String> named = new LinkedHashSet<>();
+        for (FactorCondition factor : GateValidator.factorsOf(condition)) {
+            MomentParts reads = FactorTraits.of(factor.getFactor()).readsMoment();
+            if (reads != null && !reads.anyIn(kind.carries())) {
+                named.add("'" + factor.getFactor() + "' (needs " + reads.words() + ")");
+            }
+        }
+        if (named.isEmpty()) {
+            return null;
+        }
+        return "a " + kind.id() + " moment does not carry what " + String.join(", ", named) + " reads, so it always "
+                + "reads as if nothing were there; use a Kind that carries it (a creature's death is KILL_ENTITY), or, "
+                + "when the mod firing this kind does send it, say so in the Carries of its ObjectiveKinds file";
     }
 
     /**

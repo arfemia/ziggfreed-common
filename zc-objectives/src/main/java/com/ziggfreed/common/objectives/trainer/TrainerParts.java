@@ -28,8 +28,8 @@ import com.ziggfreed.common.ui.page.PartCanvas;
 /**
  * The trainer page's parts on the page kit ({@code PageParts.of("Trainer")}): each kind of offer is one part, the
  * group a trainer block's {@code Sections} writes for it, and the {@link TrainerSource} that says what it lists. The
- * library registers {@link #LEARN}, {@link #QUESTS} and {@link #SERVICES} ({@link #registerBuiltIns}); a mod adds a
- * kind of its own with {@link #register}, a part made by {@link #part} and its source, from its setup before any
+ * library registers {@link #FEATS}, {@link #LEARN}, {@link #QUESTS} and {@link #SERVICES} ({@link #registerBuiltIns});
+ * a mod adds a kind of its own with {@link #register}, a part made by {@link #part} and its source, from its setup before any
  * placement decodes. There is never a list of kinds to edit.
  *
  * <p>The page groups every part's entries by the track each names into one tile per skill, and paints the picked
@@ -44,6 +44,9 @@ public final class TrainerParts {
 
     /** The template a part made by {@link #part} appends into the page's cards list. */
     public static final String TEMPLATE = "Pages/ZigTrainerSection.ui";
+
+    /** The achievements about each track it teaches ({@link FeatOffers}). */
+    public static final String FEATS = "Feats";
 
     /** The picks this trainer teaches. */
     public static final String LEARN = "Learn";
@@ -102,8 +105,10 @@ public final class TrainerParts {
         SOURCES.put(part.name(), source);
     }
 
-    /** The library's three parts, in their order: Learn, Quests, Services. */
+    /** The library's four parts, in their order: Feats, Learn, Quests, Services. */
     public static void registerBuiltIns() {
+        register(part(FEATS, "The achievements about each track this trainer teaches: every one whose Listing.Tags "
+                + "holds track:<track id>, with Collect once it is earned."), FeatOffers::offers);
         register(part(LEARN, "What this trainer teaches: every pick whose Where names this placement, with the "
                 + "level it opens at and what it costs."), LearnOffers::offers);
         register(part(QUESTS, "The quests this character gives, each opening its quest list on that quest."),

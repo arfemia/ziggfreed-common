@@ -92,17 +92,13 @@ public final class ZigDamageProducer {
         @Override
         public void handle(int index, @Nonnull ArchetypeChunk<EntityStore> chunk, @Nonnull Store<EntityStore> store,
                 @Nonnull CommandBuffer<EntityStore> commandBuffer, @Nonnull Damage damage) {
-            // Only a hit the Inspect half could credit is worth noting: one struck by an entity (no fall, no
-            // fire), on a creature, or on a player where the world's rules count one. Every other hit stops here.
+            // Only a hit struck by an entity (no fall, no fire) is worth noting, on a player as on a creature: dealt
+            // answers for both, whatever the world's rules say the moment counts.
             if (damage.isCancelled() || ZigMobKillProducer.resolveAttackerRef(damage) == null) {
                 return;
             }
             try {
-                Ref<EntityStore> victim = chunk.getReferenceTo(index);
-                if (!counts(store, victim)) {
-                    return;
-                }
-                float health = HealthUtil.current(store, victim);
+                float health = HealthUtil.current(store, chunk.getReferenceTo(index));
                 if (Float.isFinite(health)) {
                     damage.putMetaObject(HEALTH_BEFORE, health);
                 }
@@ -177,11 +173,11 @@ public final class ZigDamageProducer {
     }
 
     /**
-     * What {@code damage} took, read in the Inspect group once the engine has applied it: its applied amount, held at
-     * the health the creature had just before (which {@link HealthBefore} noted in the Filter group), so a killing
-     * blow counts only what the creature had left; the applied amount where nothing was noted (a hit no player could
-     * be credited with). The one cap, for this producer and for a consumer paying a hit of its own (a skill's damage
-     * XP). Exact, never rounded.
+     * What {@code damage} took, read in the Inspect group or later, once the engine has applied it: its applied
+     * amount, held at the health the creature or player had just before (which {@link HealthBefore} noted in the
+     * Filter group), so a killing blow counts only what they had left; the applied amount where nothing was noted (a
+     * hit no entity struck). The one cap, for this producer and for a consumer paying a hit of its own (a skill's
+     * damage XP, a heal that is a share of the hit). Exact, never rounded.
      */
     public static double dealt(@Nonnull Damage damage) {
         float amount = damage.getAmount();

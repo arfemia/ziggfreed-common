@@ -17,19 +17,26 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import org.joml.Vector3i;
+
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.achievement.Achievement;
 import com.ziggfreed.common.achievement.AchievementEngine;
 import com.ziggfreed.common.achievement.InMemoryAchievementProgressStore;
+import com.ziggfreed.common.factor.FactorCondition;
+import com.ziggfreed.common.factor.FactorRegistry;
 import com.ziggfreed.common.progress.DispatchOptions;
 import com.ziggfreed.common.progress.MatchMode;
 import com.ziggfreed.common.progress.ObjectiveDef;
 import com.ziggfreed.common.progress.ObjectiveProgressState;
 import com.ziggfreed.common.progress.ZoneRef;
+import com.ziggfreed.common.progress.gate.GateRuntime;
+import com.ziggfreed.common.progress.gate.GateSpec;
 import com.ziggfreed.common.progress.runtime.Moment;
 import com.ziggfreed.common.progress.runtime.MomentPayload;
+import com.ziggfreed.common.progress.runtime.ProgressionGates;
 import com.ziggfreed.common.progress.runtime.ProgressionRuntime;
 import com.ziggfreed.common.progress.runtime.ProgressionSubjectSource;
 import com.ziggfreed.common.progress.runtime.ProgressionSystem;
@@ -39,6 +46,7 @@ import com.ziggfreed.common.quest.Quest;
 import com.ziggfreed.common.quest.QuestEngine;
 import com.ziggfreed.common.quest.QuestStatus;
 import com.ziggfreed.common.subject.Subject;
+import com.ziggfreed.common.track.source.SpotPayload;
 
 /**
  * What a producer actually does when it fires: one moment reaches every registered REACTION and
@@ -412,6 +420,38 @@ class ProgressDispatchTest {
         assertNull(moment.achievementSubject());
         assertNotNull(moment.payload(TestPayload.class), "the producer's own record rides along");
         assertEquals("the event", moment.payload(TestPayload.class).note());
+    }
+
+    /**
+     * The producer's record reaches a step's own {@code While} on both halves, laid over what a factor is
+     * asked with: here the spot of the block broken.
+     */
+    @Test
+    void aProducedMomentsRecordReachesAWhileOnBothEngines() {
+        FactorRegistry vocabulary = new FactorRegistry("test");
+        vocabulary.register("yourmod:depth", "test", ctx -> ctx.blockPos() == null ? null : (double) ctx.blockPos().y);
+        GateRuntime.install(() -> vocabulary, null, null, null);
+        try {
+            GateSpec deep = GateSpec.of(new FactorCondition[] {
+                    FactorCondition.of("yourmod:depth", null, null, 40.0)}, null, null, null, null, null, null);
+            Quest quest = Quest.builder("q_deep").objective(ObjectiveDef.builder("logs", BREAK_BLOCK)
+                    .amount(3).countsWhile(deep).build()).build();
+            Achievement achievement = Achievement.builder("a_deep").criterion(ObjectiveDef.builder("0", BREAK_BLOCK)
+                    .amount(5).countsWhile(deep).build()).build();
+            quests.setQuests(List.of(quest));
+            achievements.setAchievements(List.of(achievement));
+            assertTrue(quests.accept(player, quest));
+
+            for (int y : new int[] {12, 90}) {
+                ProgressDispatch.produce(quests, achievements, moment(BREAK_BLOCK, "Oak_Log", 1L, player, player,
+                        (SpotPayload) () -> new Vector3i(0, y, 0)));
+            }
+
+            assertEquals(1, quests.progressOf(player, "q_deep", "logs").current(), "only the deep block counted");
+            assertEquals(1, achievements.progressOf(player, achievement, 0).current(), "on either engine");
+        } finally {
+            ProgressionGates.resetForTests();
+        }
     }
 
     /**

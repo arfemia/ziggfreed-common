@@ -1,6 +1,7 @@
 package com.ziggfreed.common.objectives.trainer;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
@@ -17,6 +18,9 @@ import javax.annotation.Nullable;
 import org.junit.jupiter.api.Test;
 
 import com.hypixel.hytale.server.core.Message;
+import com.ziggfreed.common.ui.kit.ActionLook;
+import com.ziggfreed.common.ui.kit.ActionSlot;
+import com.ziggfreed.common.ui.kit.DetailAction;
 import com.ziggfreed.common.ui.kit.DetailView;
 import com.ziggfreed.common.ui.kit.LedgerRow;
 import com.ziggfreed.common.ui.kit.Mark;
@@ -148,6 +152,33 @@ class TrainerPagePlanTest {
                 TrainerPagePlan.Filter.of("category", "magic"), "track:gone");
         assertEquals(TrainerPagePlan.Filter.EVERYTHING, stale.filter(), "a category no tile has shows everything");
         assertEquals("track:swords", stale.selected().key(), "a picked tile no longer offered is let go");
+    }
+
+    @Test
+    void aTileWithSomethingToCollectWaits() {
+        List<TrainerPagePlan.Offered> offered = List.of(
+                new TrainerPagePlan.Offered("Feats", Message.raw("Feats"), List.of(
+                        waiting("feat_mine", "mining"), entry("feat_wood", "woodcutting"))),
+                new TrainerPagePlan.Offered("Learn", Message.raw("Learn"), List.of(
+                        lesson("wood_1", "woodcutting", TrainerStep.State.LATER),
+                        lesson("mine_1", "mining", TrainerStep.State.LATER))));
+
+        TrainerPagePlan.Plan plan = TrainerPagePlan.plan(offered, KNOWN, SORTED, TrainerPagePlan.Filter.READY_NOW,
+                null);
+        assertEquals(List.of("track:mining"), keys(plan.shown()), "Ready now shows what waits to be collected");
+        assertEquals("track:mining", plan.selected().key(), "and the page reads it first");
+        assertEquals(1, plan.tile("track:mining").collects());
+        assertFalse(plan.tile("track:woodcutting").waits(), "one with nothing to collect waits on its lessons alone");
+    }
+
+    @Nonnull
+    private static TrainerEntry waiting(@Nonnull String id, @Nonnull String track) {
+        Message title = Message.raw(id);
+        LedgerRow row = new LedgerRow(id, title, null, Picture.NONE, Tone.COLLECT, null, null, null, Mark.NONE, false);
+        DetailView page = new DetailView(Picture.NONE, title, null, null, List.of(), null, null, null, null,
+                List.of(), List.of(new DetailAction(ActionSlot.PRIMARY, title, ActionLook.COLLECT, "claim", null, true,
+                        null)), null);
+        return TrainerEntry.fromAnywhere(row, page, at -> null).withTrack(track);
     }
 
     @Nonnull

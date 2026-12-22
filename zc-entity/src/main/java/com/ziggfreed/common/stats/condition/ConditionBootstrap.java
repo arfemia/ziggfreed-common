@@ -28,7 +28,8 @@ import com.ziggfreed.common.stats.damage.TypedDamageBonuses;
  * ({@link BossRules}) in step with effect and NPC group loads; the retired
  * conditional ids' aliases onto the plain stats a grant now binds ({@code ConditionalStats.RETIRED}) and the renamed
  * stats' onto their new ids ({@link RenamedStats}); and the
- * {@code ziggfreedcommon:station_stat} reading ({@link StationStatReading}) beside the station condition it reads;
+ * {@code ziggfreedcommon:station_stat} reading ({@link StationStatReading}) beside the station condition it reads, with
+ * the killing hit's type ({@link MomentDamageType}) beside the hit reads;
  * and the owner-form bindings of the two crowd-control owner files ({@link ControlKindConfig},
  * {@link ControlSettingsConfig}). Registration only. The stores are the root's, with every framework store. A failed
  * registration rethrows (R700): every conditional stat would be gone.
@@ -105,6 +106,7 @@ public final class ConditionBootstrap {
                     ZigTameableCondition.codec());
             StationStatReading.contribute();
             CombatState.contribute();
+            MomentDamageType.contribute();
             plugin.getEntityStoreRegistry().registerSystem(new ConditionalStatSystems.HolderPass());
             plugin.getEntityStoreRegistry().registerSystem(new ConditionalStatSystems.FirstHitRecord());
             plugin.getEntityStoreRegistry().registerSystem(new ConditionalStatSystems.SwingOrderStamp());

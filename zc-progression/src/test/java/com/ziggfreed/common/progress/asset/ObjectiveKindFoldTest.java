@@ -18,6 +18,7 @@ import org.junit.jupiter.api.Test;
 import com.hypixel.hytale.assetstore.AssetExtraInfo;
 import com.hypixel.hytale.codec.util.RawJsonReader;
 
+import com.ziggfreed.common.factor.MomentParts;
 import com.ziggfreed.common.icon.IconSpec;
 import com.ziggfreed.common.progress.ObjectiveKind;
 import com.ziggfreed.common.progress.ObjectiveKindRegistry;
@@ -67,6 +68,18 @@ class ObjectiveKindFoldTest {
         assertNotNull(folded, "the kind survives");
         assertFalse(folded.producible(), "the authored leaf won");
         assertTrue(folded.targetsEntity(), "the flags it did not mention survived");
+    }
+
+    @Test
+    void whatAKindCarriesMergesPartByPart() throws IOException {
+        kinds.register("mod", ObjectiveKind.of("SOME_KIND").withCarries(MomentParts.of(true, true, false, false)));
+
+        fold("Some_Kind", """
+                { "Carries": { "Item": true, "Kill": false } }
+                """);
+
+        assertEquals(MomentParts.of(true, false, true, false), kinds.kind("SOME_KIND").carries());
+        assertTrue(kinds.kind("KILL_ENTITY").carries().kill(), "the library's own kill says it holds one");
     }
 
     @Test

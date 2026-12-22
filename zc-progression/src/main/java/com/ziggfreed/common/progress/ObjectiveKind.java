@@ -6,6 +6,7 @@ import java.util.Map;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import com.ziggfreed.common.factor.MomentParts;
 import com.ziggfreed.common.icon.IconSpec;
 
 /**
@@ -55,6 +56,11 @@ import com.ziggfreed.common.icon.IconSpec;
  * <p>The target facets are independent of each other and of everything above, and a kind may set
  * several - a target that resolves to none of them simply goes unpictured.
  *
+ * <p>{@code carries} says which parts of a moment ({@link MomentParts}) this kind's moments hand a step's
+ * {@code While}: what the producer's payload always lays on the factor context
+ * ({@code MomentPayload.describe}). The load check reads it, so a condition asking about a kill on a
+ * kind that has none is reported.
+ *
  * <p>{@link Presentation} is the other half of the same description: not what the engine counts, but
  * what a player sees when it is listed. It rides here rather than in a table of its own so that ONE
  * thing describes a kind - the file that states a kind's arithmetic states its wording and its
@@ -67,7 +73,7 @@ public record ObjectiveKind(@Nonnull String id, boolean valueBased, boolean prod
                             boolean targetsPlace, boolean targetsItem, boolean targetsEntity,
                             boolean targetsCurrency, boolean targetsContent, boolean targetsBoard,
                             boolean targetsEncounter, boolean atMost,
-                            @Nonnull Presentation presentation) {
+                            @Nonnull Presentation presentation, @Nonnull MomentParts carries) {
 
     /**
      * How a step of this kind reads and looks: the sentence key it renders through, the picture
@@ -108,6 +114,15 @@ public record ObjectiveKind(@Nonnull String id, boolean valueBased, boolean prod
 
     public ObjectiveKind {
         id = id.trim().toUpperCase(Locale.ROOT);
+    }
+
+    /** A kind stating everything but what its moments carry, which is then nothing. */
+    public ObjectiveKind(@Nonnull String id, boolean valueBased, boolean producible,
+                         boolean targetsPlace, boolean targetsItem, boolean targetsEntity,
+                         boolean targetsCurrency, boolean targetsContent, boolean targetsBoard,
+                         boolean targetsEncounter, boolean atMost, @Nonnull Presentation presentation) {
+        this(id, valueBased, producible, targetsPlace, targetsItem, targetsEntity, targetsCurrency,
+                targetsContent, targetsBoard, targetsEncounter, atMost, presentation, MomentParts.NONE);
     }
 
     /** A kind whose target names a thing rather than a place, which is the common case. */
@@ -216,20 +231,27 @@ public record ObjectiveKind(@Nonnull String id, boolean valueBased, boolean prod
     @Nonnull
     public ObjectiveKind withPresentation(@Nonnull Presentation presentation) {
         return new ObjectiveKind(id, valueBased, producible, targetsPlace, targetsItem, targetsEntity,
-                targetsCurrency, targetsContent, targetsBoard, targetsEncounter, atMost, presentation);
+                targetsCurrency, targetsContent, targetsBoard, targetsEncounter, atMost, presentation, carries);
     }
 
     /** This kind with its ceiling knob set as given; everything else kept. */
     @Nonnull
     public ObjectiveKind withAtMost(boolean atMost) {
         return new ObjectiveKind(id, valueBased, producible, targetsPlace, targetsItem, targetsEntity,
-                targetsCurrency, targetsContent, targetsBoard, targetsEncounter, atMost, presentation);
+                targetsCurrency, targetsContent, targetsBoard, targetsEncounter, atMost, presentation, carries);
+    }
+
+    /** This kind saying what its moments hand a step's {@code While}; everything else kept. */
+    @Nonnull
+    public ObjectiveKind withCarries(@Nonnull MomentParts carries) {
+        return new ObjectiveKind(id, valueBased, producible, targetsPlace, targetsItem, targetsEntity,
+                targetsCurrency, targetsContent, targetsBoard, targetsEncounter, atMost, presentation, carries);
     }
 
     /** This kind with its encounter facet set as given; everything else kept. */
     @Nonnull
     public ObjectiveKind withTargetsEncounter(boolean targetsEncounter) {
         return new ObjectiveKind(id, valueBased, producible, targetsPlace, targetsItem, targetsEntity,
-                targetsCurrency, targetsContent, targetsBoard, targetsEncounter, atMost, presentation);
+                targetsCurrency, targetsContent, targetsBoard, targetsEncounter, atMost, presentation, carries);
     }
 }

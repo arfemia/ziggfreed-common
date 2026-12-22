@@ -1,10 +1,12 @@
 package com.ziggfreed.common.track.source;
 
+import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.ziggfreed.common.factor.FactorContext;
 import com.ziggfreed.common.progress.runtime.MomentPayload;
 
 /**
@@ -19,6 +21,15 @@ public interface VictimPayload extends MomentPayload {
     /** The entity the moment happened to, or null when it names none. */
     @Nullable
     Ref<EntityStore> victimRef();
+
+    /** The entity the moment happened to, as the question's target, while it is still there to read. */
+    @Override
+    default void describe(@Nonnull FactorContext.Builder question) {
+        Ref<EntityStore> victim = victimRef();
+        if (victim != null && victim.isValid()) {
+            question.target(victim);
+        }
+    }
 
     /**
      * Does this moment pay only where the world's rules write {@code Gain.PlayerHits} true? Yes for any moment that

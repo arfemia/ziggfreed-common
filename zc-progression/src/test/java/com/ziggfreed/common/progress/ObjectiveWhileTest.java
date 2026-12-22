@@ -13,6 +13,9 @@ import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
@@ -20,16 +23,24 @@ import org.junit.jupiter.api.Test;
 
 import com.hypixel.hytale.assetstore.AssetExtraInfo;
 import com.hypixel.hytale.codec.util.RawJsonReader;
+import com.hypixel.hytale.component.Ref;
+import com.hypixel.hytale.component.Store;
+import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.achievement.Achievement;
 import com.ziggfreed.common.achievement.AchievementEngine;
 import com.ziggfreed.common.achievement.asset.AchievementAsset;
+import com.ziggfreed.common.factor.DerivedFactorAsset;
+import com.ziggfreed.common.factor.DerivedFactorConfig;
 import com.ziggfreed.common.factor.FactorCondition;
+import com.ziggfreed.common.factor.FactorContext;
 import com.ziggfreed.common.factor.FactorRegistry;
 import com.ziggfreed.common.loot.reward.RewardKindRegistry;
 import com.ziggfreed.common.progress.gate.GateClause;
+import com.ziggfreed.common.progress.gate.GateEpochs;
 import com.ziggfreed.common.progress.gate.GateKindRegistry;
 import com.ziggfreed.common.progress.gate.GateRuntime;
 import com.ziggfreed.common.progress.gate.GateSpec;
+import com.ziggfreed.common.progress.runtime.MomentPayload;
 import com.ziggfreed.common.progress.runtime.ProgressionGates;
 import com.ziggfreed.common.quest.InMemoryQuestProgressStore;
 import com.ziggfreed.common.quest.Quest;
@@ -40,6 +51,7 @@ import com.ziggfreed.common.quest.asset.QuestPool;
 import com.ziggfreed.common.quest.asset.QuestPoolValidator;
 import com.ziggfreed.common.subject.Subject;
 import com.ziggfreed.common.validation.Finding;
+import com.ziggfreed.common.validation.Severity;
 
 /**
  * A step's own condition ({@code While}): decoded onto the step, asked at every credit through the server's one
@@ -48,6 +60,8 @@ import com.ziggfreed.common.validation.Finding;
 class ObjectiveWhileTest {
 
     private static final String SWORN = "yourmod:sworn";
+    /** 1 when the moment's target is the entity whose index is the Param: a reading of the moment, never the player. */
+    private static final String SLAIN = "yourmod:slain";
 
     private final AtomicBoolean sworn = new AtomicBoolean();
     /** How many times the server's evaluator reached for its vocabulary: every gate it asks does, at least once. */
@@ -59,6 +73,8 @@ class ObjectiveWhileTest {
         ProgressionGates.resetForTests();
         FactorRegistry vocabulary = new FactorRegistry("test");
         vocabulary.register(SWORN, "test", ctx -> sworn.get() ? 1.0 : 0.0);
+        vocabulary.register(SLAIN, "test", ctx -> ctx.target() != null
+                && String.valueOf(ctx.target().getIndex()).equals(ctx.param()) ? 1.0 : 0.0);
         GateRuntime.install(() -> {
             evaluatorAsks.incrementAndGet();
             return vocabulary;
@@ -67,6 +83,8 @@ class ObjectiveWhileTest {
 
     @AfterEach
     void resetVocabulary() {
+        DerivedFactorConfig.getInstance().mergePackLayer(Map.of());
+        GateEpochs.resetForTests();
         ProgressionGates.resetForTests();
     }
 
@@ -272,6 +290,105 @@ class ObjectiveWhileTest {
                         "While": { "Factors": [ { "Factor": "yourmod:sworn", "Min": 1 } ] } } } }
                     """);
             assertTrue(known.stream().noneMatch(f -> f.message().contains("While")), known.toString());
+        }
+
+        @Test
+        void aReadingOfAKillOnAKindWithNoKillInItIsOneErrorNamingTheFile() throws Exception {
+            describeSlain("\"ReadsMoment\": { \"Kill\": true }");
+            String step = """
+                    { "Objectives": { "defeat": { "Kind": "%s", "While": { "Factors": [
+                        { "Factor": "yourmod:slain", "Param": "7", "Min": 1 } ] } } } }
+                    """;
+
+            List<Finding> uncarried = audit(step.formatted("CRAFT_ITEM")).stream()
+                    .filter(f -> f.code().equals(ObjectiveWhile.MOMENT_NOT_CARRIED)).toList();
+            assertEquals(1, uncarried.size(), uncarried.toString());
+            assertEquals("q", uncarried.get(0).sourceId(), "the line names the file");
+            assertEquals(Severity.ERROR, uncarried.get(0).severity(), "the severity the server log prints as a warning");
+
+            assertTrue(audit(step.formatted("KILL_ENTITY")).stream()
+                    .noneMatch(f -> f.code().equals(ObjectiveWhile.MOMENT_NOT_CARRIED)), "a kill carries its kill");
+        }
+    }
+
+    // ==================== the moment that fired it ====================
+
+    /** A stand-in for a producer's record of a kill: the entity slain, and nothing else. */
+    private record SlainPayload(@Nonnull Ref<EntityStore> slain) implements MomentPayload {
+
+        @Override
+        public void describe(@Nonnull FactorContext.Builder question) {
+            question.target(slain);
+        }
+    }
+
+    private static SlainPayload slain(int index) {
+        return new SlainPayload(new Ref<>((Store<EntityStore>) null, index));
+    }
+
+    /** {@code yourmod:slain}'s Factors file, with {@code leaves} beside its id. */
+    private static void describeSlain(String leaves) throws IOException {
+        DerivedFactorAsset file = DerivedFactorAsset.CODEC.decodeJsonAsset(
+                RawJsonReader.fromJsonString("{ \"Factor\": \"" + SLAIN + "\", " + leaves + " }"),
+                new AssetExtraInfo<>(new AssetExtraInfo.Data(DerivedFactorAsset.class, "Slain", null)));
+        DerivedFactorConfig.getInstance().mergePackLayer(Map.of("Slain", file));
+    }
+
+    private static GateSpec whileSlainIsSeven() {
+        return GateSpec.of(new FactorCondition[] {FactorCondition.of(SLAIN, "7", 1.0, null)},
+                null, null, null, null, null, null);
+    }
+
+    /** A condition reading the moment's target, on both engines, with the gates keeping verdicts as a server does. */
+    @Nested
+    class TheMomentThatFiredIt {
+
+        private final Quest quest = Quest.builder("q_seven").objective(kill("kills", 9, whileSlainIsSeven())).build();
+        private final Achievement achievement = Achievement.builder("a_seven")
+                .criterion(kill("0", 9, whileSlainIsSeven())).build();
+        private final QuestEngine quests = QuestEngine.builder().store(new InMemoryQuestProgressStore())
+                .rewardKinds(new RewardKindRegistry()).nativeEvents(false).warn(message -> { }).build();
+        private final AchievementEngine achievements = AchievementEngine.builder()
+                .rewardKinds(new RewardKindRegistry()).nativeEvents(false).build();
+
+        @BeforeEach
+        void keepVerdicts() {
+            GateEpochs.resetForTests();
+            GateEpochs.keepForTests();
+            quests.setQuests(List.of(quest));
+            achievements.setAchievements(List.of(achievement));
+            assertTrue(quests.accept(player, quest));
+        }
+
+        private void fire(@Nullable MomentPayload payload) {
+            quests.dispatch(player, "KILL_ENTITY", "Wolf", null, 1L, null, DispatchOptions.FULL, payload);
+            achievements.dispatch(player, "KILL_ENTITY", "Wolf", null, 1L, null, DispatchOptions.FULL, payload);
+        }
+
+        private void assertBothRead(long count, String why) {
+            assertEquals(count, quests.progressOf(player, "q_seven", "kills").current(), "quest step: " + why);
+            assertEquals(count, achievements.progressOf(player, achievement, 0).current(), "criterion: " + why);
+        }
+
+        @Test
+        void bothEnginesReadEachKillsOwnVictim() {
+            fire(slain(7));
+            assertBothRead(1, "the victim reached the condition");
+            fire(slain(8));
+            assertBothRead(1, "a second kill is asked about its own victim, never answered from the first");
+            fire(slain(7));
+            assertBothRead(2, "nor from the refusal before it");
+            fire(null);
+            assertBothRead(2, "a moment with no record of its own has no victim to read");
+        }
+
+        /** The same three kills with the reading wrongly declared a player's: the case above rests on the word. */
+        @Test
+        void aReadingDeclaredThePlayersIsKeptSoTheCaseAboveIsALiveWitness() throws Exception {
+            describeSlain("\"Volatility\": \"Player\"");
+            fire(slain(7));
+            fire(slain(8));
+            assertBothRead(2, "the gate kept the first kill's answer");
         }
     }
 

@@ -10,8 +10,8 @@ import com.ziggfreed.common.registry.RegistryLedger;
 
 /**
  * What a factor's {@code Factors} files declare about its readings, beside its name: the editor dataset its
- * {@code Param} picks from, the number it reads when what it asks about is absent, and how often a reading can
- * change ({@link Volatility}). Read off the folded files on every ask, so a reload lands on the next one; a
+ * {@code Param} picks from, the number it reads when what it asks about is absent, how often a reading can
+ * change ({@link Volatility}), and which parts of a moment it answers from ({@link MomentParts}). Read off the folded files on every ask, so a reload lands on the next one; a
  * caller that keeps the answer (a compiled gate) rechecks against {@link FactorRegistry#generation()}, which a
  * Factors fold bumps.
  *
@@ -19,17 +19,24 @@ import com.ziggfreed.common.registry.RegistryLedger;
  * it, whatever its {@code Param}. Where two disagree, the first file in id order that authors a leaf wins it,
  * except {@code Volatility}, which takes the most volatile word any of them writes, so two packs can never
  * talk a gate into keeping a stale answer. A factor no file names reads {@link #NONE}: free-text Param, nothing
- * definite when absent, {@link Volatility#MOMENT}.
+ * definite when absent, {@link Volatility#MOMENT}, no part of a moment needed.
  *
  * @param paramDataSet the editor dataset listing valid Params, or null
  * @param absentReads  the definite number read when the asked thing is absent, or null for "reads nothing"
  * @param volatility   how often a reading can change
+ * @param readsMoment  the parts of a moment it answers from, any one enough, or null when it needs none
  */
 public record FactorTraits(@Nullable String paramDataSet, @Nullable Double absentReads,
-        @Nonnull Volatility volatility) {
+        @Nonnull Volatility volatility, @Nullable MomentParts readsMoment) {
 
     /** What a factor no file describes reads as. */
     public static final FactorTraits NONE = new FactorTraits(null, null, Volatility.MOMENT);
+
+    /** The traits of a factor that needs no part of a moment. */
+    public FactorTraits(@Nullable String paramDataSet, @Nullable Double absentReads,
+            @Nonnull Volatility volatility) {
+        this(paramDataSet, absentReads, volatility, null);
+    }
 
     /** The traits the folded {@code Factors} files declare for {@code factorId}. */
     @Nonnull
@@ -58,7 +65,11 @@ public record FactorTraits(@Nullable String paramDataSet, @Nullable Double absen
         String dataSet = null;
         Double absent = null;
         Volatility volatility = null;
+        MomentParts readsMoment = null;
         for (DerivedFactorAsset asset : naming.values()) {
+            if (readsMoment == null) {
+                readsMoment = asset.getReadsMoment();
+            }
             if (dataSet == null) {
                 dataSet = asset.getParamDataSet();
             }
@@ -71,6 +82,6 @@ public record FactorTraits(@Nullable String paramDataSet, @Nullable Double absen
                 volatility = volatility == null ? declared : volatility.and(declared);
             }
         }
-        return new FactorTraits(dataSet, absent, volatility == null ? Volatility.MOMENT : volatility);
+        return new FactorTraits(dataSet, absent, volatility == null ? Volatility.MOMENT : volatility, readsMoment);
     }
 }

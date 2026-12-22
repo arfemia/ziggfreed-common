@@ -58,7 +58,10 @@ import com.ziggfreed.common.util.SafeLog;
  */
 public final class TrackOffers {
 
-    /** What a listing tag starts with to tie an offer to a track: {@code track:Mining}, matched without case. */
+    /**
+     * What a listing tag starts with to tie an offer, or an achievement ({@link FeatOffers}), to a track:
+     * {@code track:Mining}, matched without case.
+     */
     public static final String TAG_PREFIX = "track:";
 
     /** The service the library registers, asked per track at every trainer. */
@@ -73,10 +76,16 @@ public final class TrackOffers {
     private TrackOffers() {
     }
 
+    /** The {@code Listing.Tags} word that ties a listed thing (an offer, an achievement) to {@code trackId}. */
+    @Nonnull
+    static String tagOf(@Nonnull String trackId) {
+        return TAG_PREFIX + trackId.trim().toLowerCase(Locale.ROOT);
+    }
+
     /** The offers on sale now that name {@code trackId}, in listing order then id. */
     @Nonnull
     public static List<ShopEntryOffer> offersFor(@Nonnull String trackId) {
-        String wanted = TAG_PREFIX + trackId.trim().toLowerCase(Locale.ROOT);
+        String wanted = tagOf(trackId);
         List<ShopEntryOffer> out = new ArrayList<>();
         try {
             for (ShopEntryOffer offer : CommerceCatalogs.shopContent().offers()) {

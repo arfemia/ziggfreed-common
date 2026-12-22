@@ -9,6 +9,7 @@ import java.util.Map;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import com.ziggfreed.common.factor.MomentParts;
 import com.ziggfreed.common.icon.IconSpec;
 import com.ziggfreed.common.progress.ObjectiveKind;
 import com.ziggfreed.common.progress.ObjectiveKindRegistry;
@@ -114,10 +115,13 @@ public final class ObjectiveKindFold {
                 current != null && current.targetsBoard());
         boolean targetsEncounter = or(names == null ? null : names.getEncounter(),
                 current != null && current.targetsEncounter());
+        MomentParts registered = current == null ? MomentParts.NONE : current.carries();
+        MomentParts carries = row.getCarries() == null ? registered : row.getCarries().over(registered);
 
         return new ObjectiveKind(id, valueBased, producible, targetsPlace, targetsItem, targetsEntity,
                 targetsCurrency, targetsContent, targetsBoard, targetsEncounter, atMost,
-                mergePresentation(current == null ? null : current.presentation(), row.getPresentation()));
+                mergePresentation(current == null ? null : current.presentation(), row.getPresentation()),
+                carries);
     }
 
     /**

@@ -1,0 +1,14 @@
+{
+  "$Comment": "The ziggfreedcommon:moment_damage_type reading: 1 when the hit that killed was of the damage type its Param names (a damage cause id such as Fire), else 0. A type that inherits from it counts too, so Physical takes a Slashing kill and Elemental a Fire one. Ask it in a kill step's While, or a kill bonus row's Requires, with Min 1: {\"Factor\": \"ziggfreedcommon:moment_damage_type\", \"Param\": \"Fire\", \"Min\": 1}. It reads the hit alone, never the weapon: a thrown bomb's blast is Environment damage credited to whoever threw it, with the hand already empty, so this alone cannot tell a bomb from any other Environment hit. It answers for the kill in front of it and is never kept for the next one (Volatility). On a Kind with no kill in it, it always reads 0, and the server says so at start, naming the file (ReadsMoment).",
+  "Factor": "ziggfreedcommon:moment_damage_type",
+  "Text": { "TitleKey": "ziggfreedcommon.progress.factor.moment_damage_type" },
+  "ParamNames": {
+    "KeyPattern": "ziggfreedcommon.act.type.{param}",
+    "Case": "Lower",
+    "WrapKey": "ziggfreedcommon.progress.factor.moment_damage_type.of"
+  },
+  "ParamDataSet": "ziggfreedcommon:ids/DamageCause",
+  "AbsentReads": 0,
+  "Volatility": "Moment",
+  "ReadsMoment": { "Kill": true }
+}

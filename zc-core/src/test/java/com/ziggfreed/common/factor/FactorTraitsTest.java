@@ -1,6 +1,7 @@
 package com.ziggfreed.common.factor;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -50,6 +51,20 @@ class FactorTraitsTest {
         assertEquals(0.0, traits.absentReads(), "the first file in id order authoring it wins the leaf");
         assertEquals("yourmod:ranks", traits.paramDataSet());
         assertEquals(Volatility.PLAYER, traits.volatility(), "no file can talk a gate into keeping more");
+    }
+
+    @Test
+    void theMomentPartsAFactorReadsDecodeAndReadBack() throws IOException {
+        DerivedFactorAsset file = decode("Yourmod_Slain", "{ \"Factor\": \"yourmod:slain\", "
+                + "\"ReadsMoment\": { \"Kill\": true, \"Item\": true } }");
+
+        MomentParts reads = FactorTraits.of("yourmod:slain", Map.of("Yourmod_Slain", file)).readsMoment();
+
+        assertEquals(MomentParts.of(false, true, true, false), reads);
+        assertTrue(reads.anyIn(MomentParts.of(true, true, false, false)), "one part carried is enough to answer from");
+        assertFalse(reads.anyIn(MomentParts.of(true, false, false, true)));
+        assertTrue(DerivedFactorValidator.validateAssets(Map.of("Yourmod_Slain", file), null).isEmpty(),
+                "a file saying only this is a valid overlay");
     }
 
     @Test

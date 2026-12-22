@@ -43,6 +43,7 @@ import com.ziggfreed.common.progress.RunSentinels;
 import com.ziggfreed.common.progress.StatThresholdProbe;
 import com.ziggfreed.common.progress.ZoneRef;
 import com.ziggfreed.common.progress.gate.GateEpochs;
+import com.ziggfreed.common.progress.runtime.MomentPayload;
 import com.ziggfreed.common.progress.runtime.ProgressionFeedbackHook;
 import com.ziggfreed.common.progress.runtime.ProgressionSystem;
 import com.ziggfreed.common.progress.runtime.ProgressionSystemGate;
@@ -634,6 +635,13 @@ public final class QuestEngine implements QuestStateReader {
         dispatch(subject, kindId, target, qualifier, amount, null, DispatchOptions.FULL);
     }
 
+    /** The full {@code dispatch} for an event whose producer has no record of its own to hand over. */
+    public void dispatch(@Nonnull Subject subject, @Nonnull String kindId, @Nonnull String target,
+                         @Nullable String qualifier, long amount, @Nullable ZoneRef zone,
+                         @Nonnull DispatchOptions options) {
+        dispatch(subject, kindId, target, qualifier, amount, zone, options, null);
+    }
+
     /**
      * Feed one progress event to this player's quests: advance every ACTIVE, unlocked, matching
      * objective, settle any quest that just finished, and (in a tapped dispatch) let the consumer's
@@ -653,13 +661,16 @@ public final class QuestEngine implements QuestStateReader {
      *   <li>target, qualifier, and zone must all match, then the objective must be unlocked by the
      *   quest's ordering;
      *   <li>an outstanding step's own {@code While} must hold ({@link ObjectiveWhile#holds}, asked only
-     *   of a step that writes one);
+     *   of a step that writes one, and with what {@code payload} knows of the moment);
      *   <li>the registered kind decides whether the amount is added or treated as a current value.
      * </ol>
+     *
+     * @param payload the producer's own record of the moment, read by a step's {@code While} and nothing else
+     *                here; null when it has none
      */
     public void dispatch(@Nonnull Subject subject, @Nonnull String kindId, @Nonnull String target,
                          @Nullable String qualifier, long amount, @Nullable ZoneRef zone,
-                         @Nonnull DispatchOptions options) {
+                         @Nonnull DispatchOptions options, @Nullable MomentPayload payload) {
         if (options.tapObservers()) {
             try {
                 tap.observe(subject, kindId, target, qualifier, amount, zone);
@@ -712,7 +723,7 @@ public final class QuestEngine implements QuestStateReader {
             }
             // The step's own condition, last so a step that cannot move asks nothing: a moment that
             // comes while it does not hold counts nothing here, and every other step still sees it.
-            if (!ObjectiveWhile.holds(subject, objective)) {
+            if (!ObjectiveWhile.holds(subject, objective, payload)) {
                 continue;
             }
             int before = state.current();
