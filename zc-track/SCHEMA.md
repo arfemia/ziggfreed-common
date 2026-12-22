@@ -534,6 +534,7 @@ What this world does to tracks: whether gains land and at what multiplier, and w
 | `Vars` | `json` | `null` | The values this pick's options are filled with: an option file writing {Held} or {Cause} in its Grants reads them from here (a group's own Vars win), so one option serves every track. Each value is a string, number or true/false. |
 | `Cost` | [Cost](#field-trackpickasset-cost) | `null` | What each take of this pick costs (each level of a choice made), in a track's points, and for a pick bought outright a Price in any wallet or item besides. Leave it out for a free pick. |
 | `Prerequisites` | array of `string` | `null` | Picks (by id) or options (by id) on the same track that must each have been taken at least once before this one opens. |
+| `Improves` | array of `string` | `null` | Picks (by id) this one makes stronger and does nothing without, where it may be taken before them: its page reads what it gives as if each were owned, so an upgrade shows its numbers from the start. It opens or locks nothing. A pick in Prerequisites or in Requires already counts, so name only the others. |
 | `Requires` | [Requires](#type-requires) | `null` | What a player must meet to take this pick, in the Requires shape quests use, every condition read. A plain { "Factor": "hytale:mod_installed", "Param": "Group:Name", "Min": 1 } keeps the file out entirely where that mod is not installed. A choice whose Requires the player does not meet is not owed to them. |
 | `Repeat` | [Repeat](#field-trackpickasset-repeat) | `null` | How many times a pick bought outright may be taken. Leave it out to take it once. |
 | `SpendCap` | `integer` | `null` | The most points of this pick's Cost pool a player may have spent in all, this take included: 12 on every Mastery pick leaves room for two of three branches however many points are earned. Leave it out for no cap. |
@@ -557,6 +558,7 @@ What this world does to tracks: whether gains land and at what multiplier, and w
 | `TextArgs` | [TextArgs](#field-trackpickasset-text-textargs) | `null` | What fills the numbered slots of the keys above, so one written line can serve a whole ladder of content instead of one line per rung. |
 | `Lore` | [Lore](#field-trackpickasset-text-lore) | `null` | A plain paragraph per lifecycle state, shown under the title where a surface has room for one. Like DisplayName it reaches every player in the one language it is typed in, so ship the localized key instead: quest.<id>.md.incomplete, .active and .complete win over this group whenever they resolve. |
 | `GoodForKey` | `string` | `null` | Localization key for the short line saying what the pick is good for (Duels, all in), shown under its picture where a player chooses between picks. Leave it out and the line is left out. |
+| `Ranks` | array of [RankLine](#field-trackpickasset-text-ranks-item) | `null` | What a rank adds where no number of the pick says it (a rank that opens something new, or one whose number sits in a move's own file, which Args points at): a sentence each, listed under what the pick gives from the rank it names. Leave it out where the numbers or the description already say it. |
 
 <a id="field-trackpickasset-groups-item"></a>
 ### TrackPickAsset.Groups[]
@@ -622,6 +624,15 @@ What this world does to tracks: whether gains land and at what multiplier, and w
 | `Incomplete` | `string` | `null` | The paragraph shown before the player has taken or earned it. A fallback for the quest.<id>.md.incomplete key. |
 | `Active` | `string` | `null` | The paragraph shown while the player is in the middle of it. A fallback for the quest.<id>.md.active key. |
 | `Complete` | `string` | `null` | The paragraph shown once the player has finished it. A fallback for the quest.<id>.md.complete key. |
+
+<a id="field-trackpickasset-text-ranks-item"></a>
+#### TrackPickAsset.Text.Ranks[]
+
+| Key | Type | Default | Documentation |
+|---|---|---|---|
+| `From` | `integer` | `null` | The rank the line is true from: shown at it and at every rank past it. 1 when unauthored. |
+| `Key` | `string` | `null` | Localization key of the sentence. Of two lines writing one Key, the one with the higher From takes the other's place once it is reached (the same words, another number). |
+| `Args` | array of `string` | `null` | Fills {0}, {1}, ... of the key, in order, by every word TextArgs reads. Point at the file that holds the number instead of typing it, so a retune of the file is a retune of the line: @file:<store>/<Id>.<path> reads any loaded file (@file:Entity/Effects/Yourmod_Chill.Duration, @file:ziggfreedcommon/procs.json/Yourmod_Riposte.Cooldown.Seconds), and works out a sum of several, its parts parted by spaces (@file:Item/Interactions/Yourmod_Spin.DurationMs / 1000). {rank} in a word is the rank, {rank+2} two past it (a file for each rank: Yourmod_Chill_{rank}). @rank:<n> is the number n for each time the pick has been taken, n a number or an @file: word. A sentence with a word nothing answers is not shown. |
 
 <a id="field-trackpickasset-cost-scaling"></a>
 #### TrackPickAsset.Cost.Scaling
@@ -1087,6 +1098,7 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | Key | Type | Default | Documentation |
 |---|---|---|---|
 | `Seconds` | [FactorFormula](#field-procasset-cooldown-seconds) | `null` | Seconds before it can run again, a formula (a talent's rank shortens it), cut by the holder's ProcCooldownCut stat held at the cap that stat's file names in its ZigCeiling tag. 0 or less: no wait. |
+| `SecondsKey` | `string` | `null` | The lang key a talent's page reads Seconds under, its {0} the seconds: write it where one talent waits on two things ("Wait before the next reset"), so each says what it is for. The plain line when unauthored. |
 | `GameHours` | [FactorFormula](#field-procasset-cooldown-gamehours) | `null` | Hours of the world's own game clock before it can run again, a formula (24 is once an in-game day, 1 once an in-game hour), cut by ProcCooldownCut as Seconds is. Kept per world, since each world keeps its own clock; a world whose clock stands still never ends it. Written beside Seconds, both waits must end. 0 or less: no wait. |
 | `PerTarget` | `boolean` | `null` | True: the wait is kept for each target apart (once per foe every few seconds). False: one wait for the player. False when unauthored. |
 
@@ -1287,6 +1299,7 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | Key | Type | Default | Documentation |
 |---|---|---|---|
 | `Effect` | `string` | `null` | The native effect to put on, by id. |
+| `EffectKey` | `string` | `null` | The lang key a talent's page reads each change this effect makes to its wearer under, by the effect's own file: {0} the amount, {1} the stat's name, {2} the stat's own line. Write it on a hidden effect that is how the talent works (a landing that hits harder), and say what it is for. When unauthored, an effect a player perceives reads as what it does to who wears it, and a hidden one has no line. |
 | `OnSelf` | `boolean` | `null` | True: on the holder. False: on the moment's target. False when unauthored. |
 | `Duration` | [FactorFormula](#field-procasset-actions-item-applyeffect-duration) | `null` | Seconds it lasts, a formula. The effect's own Duration when unauthored. |
 | `DurationKey` | `string` | `null` | The lang key a talent's page reads Duration under, its {0} the seconds: write it on a hidden mark whose time is the player's to act in ("You have 3 seconds to use it"), or where the plain line would say too little. When unauthored, an effect a player perceives reads as how long it lasts, and a hidden mark has no line. |
@@ -1301,6 +1314,7 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 |---|---|---|---|
 | `Stat` | `string` | `null` | The native stat whose current value moves, by id (Stamina, Mana). |
 | `Amount` | [FactorFormula](#field-procasset-actions-item-changestat-amount) | `null` | What is added, a formula, times the proc's strength unless Scaled says not; negative takes away. |
+| `AmountKey` | `string` | `null` | The lang key a talent's page reads Amount under, its {0} the amount (a key shipped with .percent after it reads a share as a percent): write it where one talent has two such lines a reader could not tell apart, or where the plain line would say too little. The plain line when unauthored. Its {1} is the stat's name. |
 | `OnSelf` | `boolean` | `null` | True: the holder's stat. False: the target's. False when unauthored. |
 | `Scaled` | `boolean` | `null` | False: the amount is never multiplied by the proc's strength. Write it on a refund that gives back a cost (a dodge's stamina), so gear raising ProcStrength never pays back more than was spent. True when unauthored. |
 | `ByCost` | `boolean` | `null` | True: Amount is multiplied by what the moment cost the holder from this Stat (on Blocked, the stamina their guard pays for the block; on a mod's own Cast or Dodge, what it spent from the pool it names; 0 when another pool paid), so 0.5 is half of it. False when unauthored. |
@@ -1313,6 +1327,7 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 |---|---|---|---|
 | `Of` | `string` | `null` | The counter, by its file's id (Server/ZiggfreedCommon/Counters). |
 | `Add` | [FactorFormula](#field-procasset-actions-item-counter-add) | `null` | Stacks added, a formula, up to the counter's Size. Never scaled by the proc's strength: a stored share of a hit takes it where it is spent. Nothing added when unauthored. |
+| `AddKey` | `string` | `null` | The lang key a talent's page reads Add under, its {0} the stacks added (a key ending .percent reads a share as a percent): write it where the counter only carries a share of a hit to the action that spends it, and say what that action does with it ("Strikes again for 25% of the hit"). When unauthored, a counter whose stacks give something reads as stacks added, and any other has no line. |
 | `ByAmount` | `boolean` | `null` | True: Add is multiplied by the moment's amount (the damage of a hit dealt or taken), so 0.25 stores a quarter of it. False when unauthored. |
 | `ByCost` | `boolean` | `null` | True: Add is multiplied by the stamina the moment cost the holder (a block's, or what a mod's own cast or dodge spent from stamina; 0 when another pool paid), so 1 keeps that stamina for a later moment to give back. False when unauthored. |
 | `Consume` | [FactorFormula](#field-procasset-actions-item-counter-consume) | `null` | Stacks taken away, a formula. Nothing taken when unauthored. |
@@ -1372,6 +1387,7 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | Key | Type | Default | Documentation |
 |---|---|---|---|
 | `Amount` | [FactorFormula](#field-procasset-actions-item-heal-amount) | `null` | The health given, a formula, times the proc's strength unless Scaled says not, then raised by the holder's healing power as every heal they give is. Nothing when unauthored. |
+| `AmountKey` | `string` | `null` | The lang key a talent's page reads Amount under, its {0} the amount (a key shipped with .percent after it reads a share as a percent): write it where one talent has two such lines a reader could not tell apart, or where the plain line would say too little. The plain line when unauthored. |
 | `ByAmount` | `boolean` | `null` | True: Amount is multiplied by the moment's amount (the damage of a hit dealt), so 0.25 heals a quarter of it. False when unauthored. |
 | `OnSelf` | `boolean` | `null` | True: heal the holder. False: heal the moment's target (with an Area of Allies, each ally reached). False when unauthored. |
 | `Scaled` | `boolean` | `null` | False: the amount is never multiplied by the proc's strength. True when unauthored. |
@@ -1409,6 +1425,7 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | Key | Type | Default | Documentation |
 |---|---|---|---|
 | `Amount` | [FactorFormula](#field-procasset-actions-item-strike-amount) | `null` | The damage dealt, a formula, times the proc's strength unless Scaled says not. Nothing when unauthored. |
+| `AmountKey` | `string` | `null` | The lang key a talent's page reads Amount under, its {0} the amount (a key shipped with .percent after it reads a share as a percent): write it where one talent has two such lines a reader could not tell apart, or where the plain line would say too little. The plain line when unauthored. |
 | `ByAmount` | `boolean` | `null` | True: Amount is multiplied by the moment's amount (a Kill's overkill, the damage of a hit dealt), so 1 deals all of it. False when unauthored. |
 | `Cause` | `string` | `null` | The damage type dealt, a damage cause id. The moment's own hit's type when unauthored, else Physical. |
 | `Scaled` | `boolean` | `null` | False: the damage is never multiplied by the proc's strength. True when unauthored. |

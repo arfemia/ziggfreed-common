@@ -15,6 +15,7 @@ import com.hypixel.hytale.codec.KeyedCodec;
 import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.hypixel.hytale.component.ComponentAccessor;
 import com.hypixel.hytale.component.Ref;
+import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.asset.type.item.config.Item;
 import com.hypixel.hytale.server.core.inventory.InventoryComponent;
 import com.hypixel.hytale.server.core.inventory.ItemStack;
@@ -40,7 +41,7 @@ import com.ziggfreed.common.match.MatchSets;
  * { "Id": "ZigHolding", "Items": [ "ItemTag:Family=Sword", "ItemTag:Family=Longsword" ] }
  * }</pre>
  */
-public final class ZigHoldingCondition extends Condition {
+public final class ZigHoldingCondition extends Condition implements ActWords.Holding {
 
     /** The authored {@code "Id"} name. */
     public static final String TYPE_NAME = "ZigHolding";
@@ -96,6 +97,22 @@ public final class ZigHoldingCondition extends Condition {
         ZigHoldingCondition condition = new ZigHoldingCondition();
         condition.items = items.clone();
         return condition;
+    }
+
+    /**
+     * What a grant bound to it counts on: "while you hold a block", "while you hold a gathering tool", or, asking
+     * nothing, "while you hold something"; null where it asks more than one of them, names items, or asks for a thing
+     * that is no block or no tool, which one line cannot say.
+     */
+    @Nullable
+    @Override
+    public Message holdingWords() {
+        if (items != null && items.length > 0 || Boolean.FALSE.equals(block) || Boolean.FALSE.equals(tool)
+                || block != null && tool != null) {
+            return null;
+        }
+        return ActWords.line("while.holding." + (block != null ? "block" : tool != null ? "tool" : "any")
+                + (inverse ? ".not" : ""));
     }
 
     @Override

@@ -1,6 +1,8 @@
 package com.ziggfreed.common.track.tree;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -8,6 +10,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
@@ -34,7 +37,9 @@ import com.hypixel.hytale.protocol.LongParamValue;
 import com.hypixel.hytale.protocol.ParamValue;
 import com.hypixel.hytale.protocol.StringParamValue;
 import com.hypixel.hytale.server.core.Message;
+import com.hypixel.hytale.server.core.modules.entity.condition.Condition;
 import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
+import com.ziggfreed.common.effect.EffectChanges;
 import com.ziggfreed.common.effect.EffectPresence;
 import com.ziggfreed.common.factor.FactorCondition;
 import com.ziggfreed.common.factor.FactorContext;
@@ -47,6 +52,7 @@ import com.ziggfreed.common.owner.OwnerFileBinding;
 import com.ziggfreed.common.owner.OwnerFileBindings;
 import com.ziggfreed.common.proc.CounterAsset;
 import com.ziggfreed.common.proc.CounterConfig;
+import com.ziggfreed.common.proc.HeldEffectAsset;
 import com.ziggfreed.common.proc.ProcOwnerLayers;
 import com.ziggfreed.common.proc.SenseAsset;
 import com.ziggfreed.common.proc.SenseConfig;
@@ -55,7 +61,12 @@ import com.ziggfreed.common.progress.gate.GateEvaluator;
 import com.ziggfreed.common.progress.gate.GateRuntime;
 import com.ziggfreed.common.progress.gate.GateSpec;
 import com.ziggfreed.common.progress.gate.ServerWideGates;
+import com.ziggfreed.common.stats.condition.ActCondition;
+import com.ziggfreed.common.stats.condition.ActConditions;
+import com.ziggfreed.common.stats.condition.ActWords;
+import com.ziggfreed.common.track.TrackText;
 import com.ziggfreed.common.track.pick.TrackPickAsset;
+import com.ziggfreed.common.track.pick.TrackPickConfig;
 import com.ziggfreed.common.track.pick.TrackPickOwnerLayers;
 import com.ziggfreed.common.util.SafeLog;
 import com.ziggfreed.common.util.ZigScheduler;
@@ -65,10 +76,11 @@ import com.ziggfreed.common.util.ZigScheduler;
  * (the tree's panel, its Choose screen, a trainer's lesson, a reward's chip), so a talent, mastery or knack shows
  * its numbers the day its file is written.
  *
- * <p>Three readings, in order. Its own {@code Grants} ({@link TreeGrants}, summed over the rank). Every number in
+ * <p>Four readings, in order. Its own {@code Grants} ({@link TreeGrants}, summed over the rank). Every number in
  * any id-keyed data file an owner may edit ({@link OwnerFileBindings}: procs, held effects, senses, counters,
- * pockets, and any store another mod registers) that is KNOWN to be the pick's at the rank. And what each registered
- * {@link Source} adds (a consumer's own kind, such as the MMO's ability mods).
+ * pockets, and any store another mod registers) that is KNOWN to be the pick's at the rank. What each registered
+ * {@link Source} adds (a consumer's own kind, such as the MMO's ability mods). And the sentences the pick's own file
+ * writes for a rank that changes something no number says ({@code Text.Ranks}, {@link TrackText#rankLines}).
  *
  * <p><b>Known, never guessed.</b> A number shows only where the reading can tell it is this pick's, at this rank,
  * and shows nothing anywhere else. The gates over a number (the file's {@code Requires}, any {@code Requires}
@@ -80,8 +92,13 @@ import com.ziggfreed.common.util.ZigScheduler;
  * gates shut at rank 0 whatever else holds, and open at the rank for EVERY reading of the player's own (some
  * moment then opens them): a file that also needs another pick, or one that runs only while this pick is untaken,
  * never shows. A formula ({@link FactorFormula}, worked by the engine's own {@code evaluate}) shows when its only
- * terms are this pick's rank and the gates over it open at the rank; one with any other term (a level, a stat,
- * another pick) never shows.
+ * terms are this pick's rank and the gates over it open at the rank. One that other picks raise too shows this pick's
+ * own part of the sum (its {@code Base} with it where the pick alone opens it), through a label ending {@code .by} ("Most stacks: +1"), unless a {@code Clamp} may cut it;
+ * one with any other term (a level, a stat) never shows.
+ *
+ * <p><b>An upgrade reads with what it upgrades.</b> The picks a pick stands on (its {@code Prerequisites}, the picks
+ * its {@code Requires} asks for, those its {@code Improves} names, and theirs) read as held, at whatever rank they may
+ * be: an upgrade says what it gives before its base is owned, and it can never be used without it.
  *
  * <p><b>Felt, never the file's own bookkeeping.</b> A number shows only when what it is ABOUT is something a player
  * meets: a thing that by itself gives, takes or shows something ({@link Felt}). An effect put on for a while that a
@@ -92,6 +109,20 @@ import com.ziggfreed.common.util.ZigScheduler;
  * what that time is for: a number whose object writes a lang key beside it, its own name with {@code Key} after
  * ({@code Duration} and {@code DurationKey}, {@code After} and {@code AfterKey}), reads under that key's words,
  * whatever it is about.
+ *
+ * <p><b>What an effect does.</b> An effect the pick alone puts on, or keeps on, also gives what the effect's own file
+ * changes ({@link EffectChanges}: damage dealt and taken, any stat, points a second, speed, knockback), read through
+ * {@code ziggfreedcommon.numbers.effect.<who>.<what>}: {@code <who>} is {@code you}, {@code target},
+ * {@code reached.<party>} (those an {@code Area} or a {@code Reach} takes in) or {@code around.<party>} (they and the
+ * holder), and {@code <what>} the kind of change in lower case. The {@code <party>} is what the {@code Area} or the
+ * {@code Reach} itself switches on, in name order ({@code taunted}, {@code allies.behind}), {@code foes} for an
+ * {@code Area} that switches on nobody: a gift to allies and a curse on taunted foes never share words, and a party
+ * nobody labelled says nothing. What a {@code Reach}'s {@code Share} gives joins its party the same way. Held effects
+ * that stand on the very same terms are worn together, so their amounts add up. What a held effect gives says what its
+ * {@code Holder} conditions ask after it ("while you sprint"), the others its {@code Reach} needs near ({@code Min}),
+ * and each reading of the moment its {@code Requires} asks for ("with a spear in hand"); where one of them has no words
+ * of its own ({@link ActWords#holdingNamed}, {@link ActWords#factorNamed}) it says nothing. A hidden effect put on for a moment, or one whose own object words another of its numbers,
+ * says nothing by itself: there the key {@code EffectKey} writes beside {@code Effect} reads each change it makes.
  *
  * <p><b>Labels.</b> Any other number reads only where its store labels it: the key
  * {@code ziggfreedcommon.numbers.<store>.<path>}, where {@code <store>} is the owner file's binding id in lower case
@@ -108,8 +139,11 @@ import com.ziggfreed.common.util.ZigScheduler;
  * percent (0.125) as the whole number N of "1 in N" (800), for a chance too small to say as a percent, so they have no
  * such floor. A file that names a label (a roll's {@code ChanceKey}) writes it without any of these suffixes. When the number's own object names a {@code Stat}, that stat's
  * name is {@code {1}} and the number as that stat's own line ("Damage: +6%") {@code {2}}, a label ending in the stat's
- * id in lower case wins over the plain one (a stat whose rise is a player's good in other words), and a stat nobody
- * named has no line. A pack or a third party labels its own store by shipping keys; a store nobody labels is never
+ * id in lower case wins over the plain one (a stat whose rise is a player's good in other words; with
+ * {@code .below} after the stat, for one that is a bound a foe must be at or under, a percent of it, which at 100 asks
+ * nothing and so says nothing), and a stat nobody named has no line; a negative no {@code .negative} label takes reads through the plain one where that shows
+ * {@code {2}}, which carries its own sign. An amount bound by a {@code While} says what it is bound to after it, as a
+ * grant's does. A pack or a third party labels its own store by shipping keys; a store nobody labels is never
  * read.
  *
  * <p><b>Two numbers under the same words.</b> When a pick's files give two different numbers that would read under
@@ -136,9 +170,16 @@ public final class PickNumbers {
 
     /**
      * One number a file holds for a pick at a rank: its dotted path (forms included), its value, its object's stat, the
-     * lang key its own object words it by (null for its store's label), and whether the pick's rank moves it.
+     * lang key its own object words it by (null for its store's label), whether the pick's rank moves it, what its
+     * object's {@code While} (or, of what a held effect gives, its {@code Holder}) binds it to (null for always), and the terms an effect held on stands on (null for any
+     * other number): two on the same terms are worn together, so they are one amount ({@link #worn}).
      */
-    record Leaf(@Nonnull String path, double value, @Nullable String stat, @Nullable String words, boolean moves) {
+    record Leaf(@Nonnull String path, double value, @Nullable String stat, @Nullable String words, boolean moves,
+            @Nullable Message scope, @Nullable String terms) {
+
+        Leaf(@Nonnull String path, double value, @Nullable String stat, @Nullable String words, boolean moves) {
+            this(path, value, stat, words, moves, null, null);
+        }
 
         Leaf(@Nonnull String path, double value, @Nullable String stat) {
             this(path, value, stat, null, false);
@@ -168,6 +209,12 @@ public final class PickNumbers {
 
         /** Do the pick's own files put the effect {@code effectId} on? */
         boolean own(@Nonnull String effectId);
+
+        /** What wearing the effect {@code effectId} changes, by its own file. */
+        @Nonnull
+        default List<EffectChanges.Change> changes(@Nonnull String effectId) {
+            return List.of();
+        }
     }
 
     /** The live answers, over the effects ({@code own}, lower-cased) a pick's files put on. */
@@ -192,6 +239,12 @@ public final class PickNumbers {
         @Override
         public boolean own(@Nonnull String effectId) {
             return own.contains(effectId.trim().toLowerCase(Locale.ROOT));
+        }
+
+        @Nonnull
+        @Override
+        public List<EffectChanges.Change> changes(@Nonnull String effectId) {
+            return EffectChanges.of(effectId);
         }
     }
 
@@ -256,8 +309,26 @@ public final class PickNumbers {
     /** The suffix of the label a negative reads through. */
     static final String NEGATIVE = ".negative";
 
+    /** The suffix of the label a pick's own part of a sum other picks raise too reads through. */
+    static final String PART = ".by";
+
+    /** What the path of a number an effect's own file gives starts with, whatever store its effect is named in. */
+    static final String EFFECT = "effect.";
+
+    /** What the path of a number a held effect's {@code Reach} shares out starts with. */
+    private static final String SHARE = "reach.share";
+
+    /**
+     * The suffix of a stat's own label for one that is a bound: a foe at or under that percent. A bound of 100 or more
+     * asks nothing of any foe, so it says nothing.
+     */
+    static final String BELOW = ".below";
+
     /** What a number's name ends in where its object names the lang key it reads under ({@code DurationKey}). */
     static final String WORDS = "Key";
+
+    /** The most ranks of a pick whose sentences are read ahead of a paint; one past it is read as it is shown. */
+    private static final int MOST_READ_RANKS = 20;
 
     /** The most readings the gates over one number are tried at; a gate past it shows nothing. */
     static final int MOST_TRIES = 4096;
@@ -325,16 +396,22 @@ public final class PickNumbers {
             out.addAll(TreeGrants.lines(asset.grants(), rank));
         }
         List<Line> read = new ArrayList<>();
+        List<Stored> numbers = new ArrayList<>();
         List<Entry> entries = index().byPick().getOrDefault(pickKey(pickId), List.of());
         Felt felt = new LiveFelt(putOn(entries));
+        Set<String> held = held(pickId, TrackPageRead.LIVE);
         for (Entry entry : entries) {
             boolean tally = COUNTERS.equals(entry.store()) && !felt.stack(entry.id());
-            for (Leaf leaf : leaves(entry.doc(), pickId, rank, LIVE, felt, tally)) {
-                Message line = leaf.path().equals("seconds") && SENSES.equals(entry.store()) && !runsItsSeconds(entry.id())
-                        ? null : label(entry.store(), leaf);
-                if (line != null) {
-                    read.add(new Line(line, leaf.moves()));
+            for (Leaf leaf : leaves(entry.doc(), pickId, rank, LIVE, felt, tally, held)) {
+                if (!leaf.path().equals("seconds") || !SENSES.equals(entry.store()) || runsItsSeconds(entry.id())) {
+                    numbers.add(new Stored(entry.store(), leaf));
                 }
+            }
+        }
+        for (Stored number : worn(numbers)) {
+            Message line = label(number.store(), number.leaf());
+            if (line != null) {
+                read.add(new Line(line, number.leaf().moves()));
             }
         }
         for (Source source : SOURCES) {
@@ -347,7 +424,103 @@ public final class PickNumbers {
             }
         }
         out.addAll(apart(read));
+        out.addAll(TrackText.rankLines(pickId, rank));
         return out;
+    }
+
+    /**
+     * The picks {@code pickId} stands on, lower-cased with no track: its {@code Prerequisites}, the picks its
+     * {@code Requires} asks for in every case, those its {@code Improves} names, and all of theirs.
+     */
+    @Nonnull
+    static Set<String> held(@Nonnull String pickId, @Nonnull TrackPageRead.Lookup lookup) {
+        Set<String> out = new LinkedHashSet<>();
+        List<String> ask = new ArrayList<>(List.of(pickKey(pickId)));
+        for (int i = 0; i < ask.size(); i++) {
+            TrackPickAsset asset = lookup.asset(ask.get(i));
+            if (asset == null) {
+                continue;
+            }
+            List<String> under = new ArrayList<>(asset.prerequisites());
+            under.addAll(asset.improves());
+            GateSpec requires = asset.requires();
+            if (requires != null) {
+                asked(requires, under);
+                for (GateClause clause : requires.allOfOrEmpty()) {
+                    asked(clause, under);
+                }
+            }
+            for (String each : under) {
+                String key = pickKey(each);
+                if (!key.equals(ask.get(0)) && out.add(key)) {
+                    ask.add(key);
+                }
+            }
+        }
+        return out;
+    }
+
+    /** Each pick {@code clause} asks to have been taken. */
+    private static void asked(@Nullable GateClause clause, @Nonnull List<String> out) {
+        if (clause == null) {
+            return;
+        }
+        for (FactorCondition condition : clause.factorsOrEmpty()) {
+            if (condition != null && TRACK_PICK.equalsIgnoreCase(condition.getFactor()) && condition.getParam() != null
+                    && condition.getMin() != null && condition.getMin() > 0.0) {
+                out.add(condition.getParam());
+            }
+        }
+    }
+
+    /** A number and the store its file is in. */
+    record Stored(@Nonnull String store, @Nonnull Leaf leaf) {
+    }
+
+    /**
+     * {@code numbers} with the changes of effects held on the very same terms added up (they are worn together), and
+     * without a bonus or a resistance the pick's effects give by single damage types, more of them than one effect's
+     * own is told by ({@link EffectChanges#MOST_TYPES}): a line a type is a list nobody reads. The pick's part of a sum
+     * goes too where another of its files gives the very same amount by itself ({@link #repeats}).
+     */
+    @Nonnull
+    static List<Stored> worn(@Nonnull List<Stored> numbers) {
+        Map<String, Stored> out = new LinkedHashMap<>();
+        for (Stored number : numbers) {
+            Leaf leaf = number.leaf();
+            String key = leaf.terms() == null ? "#" + out.size()
+                    : String.join("|", number.store(), leaf.path(), String.valueOf(leaf.stat()),
+                            String.valueOf(leaf.words()), leaf.terms());
+            out.merge(key, number, (one, two) -> new Stored(one.store(), new Leaf(one.leaf().path(),
+                    one.leaf().value() + two.leaf().value(), one.leaf().stat(), one.leaf().words(),
+                    one.leaf().moves(), one.leaf().scope(), one.leaf().terms())));
+        }
+        Map<String, Set<String>> types = new HashMap<>();
+        for (Stored number : out.values()) {
+            types.computeIfAbsent(byType(number.leaf()), k -> new HashSet<>()).add(String.valueOf(number.leaf().stat()));
+        }
+        types.remove("");
+        return out.values().stream().filter(number -> types.getOrDefault(byType(number.leaf()), Set.of()).size()
+                <= EffectChanges.MOST_TYPES && !repeats(number, out.values())).toList();
+    }
+
+    /**
+     * Is {@code number} the pick's part of a sum ({@link #PART}) that another of its files gives by itself, the same
+     * amount of the same thing? They are one gift read in two places, never two to add up.
+     */
+    private static boolean repeats(@Nonnull Stored number, @Nonnull Collection<Stored> all) {
+        Leaf part = number.leaf();
+        return part.path().endsWith(PART) && all.stream().anyMatch(other -> other.store().equals(number.store())
+                && part.path().equals(other.leaf().path() + PART) && other.leaf().value() == part.value()
+                && Objects.equals(other.leaf().stat(), part.stat()));
+    }
+
+    /** Which run of single damage types an effect's change is one of ({@code DamageResist_Fire}), or "" for none. */
+    @Nonnull
+    private static String byType(@Nonnull Leaf leaf) {
+        String family = leaf.stat() == null || !leaf.path().startsWith(EFFECT) ? null
+                : EffectChanges.typeFamily(leaf.stat());
+        return family == null ? "" : leaf.path() + "|" + family;
     }
 
     /** Does the sense {@code id}, cast, show for its {@code Seconds} ({@link SenseAsset#runsItsSeconds()})? */
@@ -479,10 +652,17 @@ public final class PickNumbers {
     @Nonnull
     static List<Leaf> leaves(@Nonnull BsonDocument doc, @Nonnull String pickId, int rank,
             @Nonnull Vocabulary vocabulary, @Nonnull Felt felt, boolean tally) {
+        return leaves(doc, pickId, rank, vocabulary, felt, tally, Set.of());
+    }
+
+    /** As above, the picks {@code held} ({@link #held}) read as taken, at every rank they may be. */
+    @Nonnull
+    static List<Leaf> leaves(@Nonnull BsonDocument doc, @Nonnull String pickId, int rank,
+            @Nonnull Vocabulary vocabulary, @Nonnull Felt felt, boolean tally, @Nonnull Set<String> held) {
         List<Leaf> out = new ArrayList<>();
         if (rank > 0 && !pickId.isBlank()) {
-            new Reading(pickKey(pickId), rank, vocabulary, felt, tally, out)
-                    .walk(doc, "", true, List.of(), Standing.OPEN);
+            new Reading(pickKey(pickId), rank, vocabulary, felt, tally, held, out)
+                    .walk(doc, "", null, List.of(), Standing.OPEN);
         }
         return out;
     }
@@ -495,16 +675,25 @@ public final class PickNumbers {
         static final Standing SHUT = new Standing(false, false);
     }
 
-    /** A number worked out at the rank, and whether the rank moves it. */
-    private record Worked(double value, boolean moves) {
+    /** What holding an effect asks, in words: null words for nothing. */
+    private record Asked(@Nullable Message words) {
+
+        static final Asked NOTHING = new Asked(null);
+    }
+
+    /** A number worked out at the rank, whether the rank moves it, and whether it is a part of what picks add up to. */
+    private record Worked(double value, boolean moves, boolean part) {
     }
 
     /** One walk of one file for one pick at one rank. */
     private record Reading(@Nonnull String pick, int rank, @Nonnull Vocabulary vocabulary, @Nonnull Felt felt,
-            boolean tally, @Nonnull List<Leaf> out) {
+            boolean tally, @Nonnull Set<String> held, @Nonnull List<Leaf> out) {
 
-        void walk(@Nonnull BsonDocument object, @Nonnull String path, boolean root, @Nonnull List<GateSpec> gates,
+        /** {@code party}: whom an {@code Area} beside {@code object} takes in ({@link #party}), null for no such one. */
+        void walk(@Nonnull BsonDocument object, @Nonnull String path, @Nullable String party,
+                @Nonnull List<GateSpec> gates,
                 @Nonnull Standing standing) {
+            boolean root = path.isEmpty();
             BsonValue enabled = object.get("Enabled");
             if (enabled != null && enabled.isBoolean() && !enabled.asBoolean().getValue()) {
                 return;
@@ -533,6 +722,9 @@ public final class PickNumbers {
             boolean idle = object.containsKey("Area") && idle(object, path);
             String stat = text(object, "Stat");
             String forms = root ? "" : forms(object);
+            Condition[] bound = conditions(object.get("While"));
+            Message scope = bound == null ? null : ActConditions.grantWords(bound, 0.0);
+            String reached = object.containsKey("Area") ? party(object.get("Area"), ".foes") : null;
             for (Map.Entry<String, BsonValue> field : object.entrySet()) {
                 String key = field.getKey();
                 if (key.startsWith("$") || key.equals("Requires") || conditioned && key.equals("Conditions")
@@ -543,26 +735,284 @@ public final class PickNumbers {
                 BsonValue value = field.getValue();
                 Worked worked = null;
                 if (value.isNumber()) {
-                    worked = standing.mine() ? new Worked(value.asNumber().doubleValue(), false) : null;
+                    worked = standing.mine() ? new Worked(value.asNumber().doubleValue(), false, false) : null;
                 } else if (value.isDocument()) {
                     if (isFormula(value.asDocument())) {
                         worked = formula(value.asDocument(), gates, standing);
                     } else {
-                        walk(value.asDocument(), at, false, gates, standing);
+                        walk(value.asDocument(), at, reached, gates, standing);
                     }
                 } else if (value.isArray()) {
                     for (BsonValue each : value.asArray()) {
                         if (each.isDocument()) {
-                            walk(each.asDocument(), at, false, gates, standing);
+                            walk(each.asDocument(), at, reached, gates, standing);
                         }
                     }
                 }
-                String words = text(object, key + WORDS);
-                if (worked != null && (!quiet || words != null)) {
+                String words = words(object, key);
+                if (worked != null && bound != null && (!quiet || words != null)) {
                     String step = key.equals("Amount") && object.containsKey("Every") ? ".every" : "";
-                    out.add(new Leaf(at + step + forms, worked.value(), stat, words, worked.moves()));
+                    String part = worked.part() ? PART : "";
+                    out.add(new Leaf(at + step + forms + part, worked.value(), stat, words == null ? null : words + part,
+                            worked.moves(), scope, null));
                 }
             }
+            if (standing.mine()) {
+                changes(object, path, quiet, party);
+            }
+            if (root && object.get("Reach") instanceof BsonDocument reach) {
+                share(object, reach);
+            }
+        }
+
+        /**
+         * What a held effect's {@code Reach} shares out, as {@link #walk} read it, said of the party it reaches and of
+         * what holding it asks; nothing where that has no words.
+         */
+        private void share(@Nonnull BsonDocument object, @Nonnull BsonDocument reach) {
+            List<Leaf> shared = out.stream().filter(leaf -> leaf.path().startsWith(SHARE + ".")).toList();
+            out.removeAll(shared);
+            String party = party(reach, "");
+            Asked asked = shared.isEmpty() || party.isEmpty() ? null : holding(object);
+            if (asked != null) {
+                for (Leaf leaf : shared) {
+                    out.add(new Leaf(SHARE + party + leaf.path().substring(SHARE.length()), leaf.value(),
+                            leaf.stat(), leaf.words(), leaf.moves(), asked.words(), leaf.terms()));
+                }
+            }
+        }
+
+        /**
+         * What the effect {@code object} puts on or keeps on changes, by the effect's own file: said freely of one a
+         * player perceives or holds, and only by {@code EffectKey} of a hidden one put on for a moment or of an object
+         * that words another of its numbers itself.
+         */
+        private void changes(@Nonnull BsonDocument object, @Nonnull String path, boolean quiet,
+                @Nullable String party) {
+            boolean root = path.isEmpty();
+            String effect = text(object, "Effect");
+            if (effect == null || !root && !path.endsWith(".applyeffect")) {
+                return;
+            }
+            String words = words(object, "Effect");
+            if (words == null && !root && (quiet || worded(object))) {
+                return;
+            }
+            List<EffectChanges.Change> changes = felt.changes(effect);
+            Asked asked = root && !changes.isEmpty() ? holding(object) : Asked.NOTHING;
+            if (asked == null) {
+                return;
+            }
+            String who = root ? holder(object.get("Reach")) : on(object, "OnSelf") ? "you"
+                    : party != null ? "reached" + party : "target";
+            for (EffectChanges.Change change : changes) {
+                String at = who + "." + change.kind().name().replace("_", "").toLowerCase(Locale.ROOT);
+                out.add(new Leaf(EFFECT + at, change.amount(), change.stat(), words, false, asked.words(),
+                        root ? terms(object) : null));
+            }
+        }
+
+        /** Who wears a held effect: the holder, those its {@code Reach} takes in, or both. */
+        @Nonnull
+        private static String holder(@Nullable BsonValue reach) {
+            if (reach == null || !reach.isDocument()) {
+                return "you";
+            }
+            return (self(reach.asDocument()) ? "around" : "reached") + party(reach, "");
+        }
+
+        /** Does a held effect's {@code Reach} leave the effect on its holder too? True when unwritten. */
+        private static boolean self(@Nonnull BsonDocument reach) {
+            BsonValue self = reach.get("Self");
+            return self == null || !self.isBoolean() || self.asBoolean().getValue();
+        }
+
+        /**
+         * Whom {@code reach} (an {@code Area}, a {@code Reach}) takes in, as the part of a label's path that says so:
+         * every switch it writes true but {@code Self}, in name order, or {@code none} where it writes no such one.
+         */
+        @Nonnull
+        private static String party(@Nullable BsonValue reach, @Nonnull String none) {
+            BsonDocument others = new BsonDocument();
+            if (reach != null && reach.isDocument()) {
+                others.putAll(reach.asDocument());
+                others.remove("Self");
+            }
+            String party = forms(others);
+            return party.isEmpty() ? none : party;
+        }
+
+        /**
+         * What a held effect's own file asks, in words: the others its {@code Reach} needs near, what it asks of those
+         * it reaches ({@code Reach.Conditions}), each {@code Holder} condition, and each reading of the moment its
+         * {@code Requires} asks for. Null where one of them has no words of its own (an enemy player to be near, say):
+         * what it gives is then not the whole truth without it.
+         */
+        @Nullable
+        private Asked holding(@Nonnull BsonDocument held) {
+            Condition[] holder = conditions(held.get("Holder"));
+            if (holder == null) {
+                return null;
+            }
+            Message out = null;
+            if (held.get("Reach") instanceof BsonDocument reach) {
+                Condition[] such = conditions(reach.get("Conditions"));
+                int min = whole(reach, "Min", 0);
+                // Said of those it reaches, with how many must be near or by itself; never dropped.
+                out = such == null || such.length == 0 ? null : ActWords.reached(such);
+                if (whole(reach, "EnemyPlayers", 0) > 0 || such == null || such.length > 0 && out == null) {
+                    return null;
+                }
+                // One to reach is asked by the giving itself, unless the holder has it too.
+                if (min > (self(reach) ? 0 : 1)) {
+                    if (!party(reach, "").equals(".allies")) {
+                        return null;
+                    }
+                    BsonValue radius = reach.get("Radius");
+                    out = ActWords.near("allies", min, null, radius != null && radius.isNumber()
+                            ? radius.asNumber().doubleValue() : HeldEffectAsset.Reach.DEFAULT_RADIUS, such, false);
+                }
+            }
+            for (Condition condition : holder) {
+                Message words = condition instanceof ActCondition act ? act.words() : ActWords.holdingNamed(condition);
+                if (words == null) {
+                    return null;
+                }
+                out = out == null ? words : ActWords.joined(out, words);
+            }
+            BsonValue requires = held.get("Requires");
+            GateSpec gate = requires == null || !requires.isDocument() ? null
+                    : decode(GateSpec.CODEC, requires.asDocument());
+            List<Message> moments = gate == null ? List.of() : moments(gate);
+            if (moments == null) {
+                return null;
+            }
+            for (Message words : moments) {
+                out = out == null ? words : ActWords.joined(out, words);
+            }
+            return new Asked(out);
+        }
+
+        /** Each reading of the moment {@code gate} needs, in words; null where one has none, or is asked not to be. */
+        @Nullable
+        private List<Message> moments(@Nonnull GateSpec gate) {
+            List<Message> out = new ArrayList<>();
+            List<GateClause> all = new ArrayList<>(List.of(gate.allOfOrEmpty()));
+            all.add(gate);
+            for (GateClause clause : all) {
+                List<Message> words = momentsOf(clause);
+                if (words == null) {
+                    return null;
+                }
+                out.addAll(words);
+            }
+            for (GateClause clause : gate.notOrEmpty()) {
+                List<Message> words = momentsOf(clause);
+                if (words == null || !words.isEmpty()) {
+                    return null;
+                }
+            }
+            List<Message> either = new ArrayList<>();
+            boolean freely = false;
+            for (GateClause clause : gate.anyOfOrEmpty()) {
+                List<Message> words = momentsOf(clause);
+                if (words == null) {
+                    return null;
+                }
+                freely |= words.isEmpty();
+                if (!words.isEmpty()) {
+                    either.add(ActWords.both(words));
+                }
+            }
+            if (!either.isEmpty()) {
+                // One way in asks nothing of the moment and another does: which one the reader has is not told here.
+                if (freely) {
+                    return null;
+                }
+                out.add(ActWords.either(either));
+            }
+            return out;
+        }
+
+        /** The words of each reading of the moment among {@code clause}'s factors; null where one has none. */
+        @Nullable
+        private List<Message> momentsOf(@Nullable GateClause clause) {
+            List<Message> out = new ArrayList<>();
+            for (FactorCondition condition : clause == null ? new FactorCondition[0] : clause.factorsOrEmpty()) {
+                if (condition == null || condition.isBlank()
+                        || vocabulary.scope(condition.getFactor()) != Scope.MOMENT) {
+                    continue;
+                }
+                Message words = condition.getMin() != null && condition.getMin() > 0.0 && condition.getMax() == null
+                        ? ActWords.factorNamed(condition.getFactor(), condition.getParam()) : null;
+                if (words == null) {
+                    return null;
+                }
+                out.add(words);
+            }
+            return out;
+        }
+
+        private static int whole(@Nonnull BsonDocument object, @Nonnull String field, int none) {
+            BsonValue value = object.get(field);
+            return value != null && value.isNumber() ? value.asNumber().intValue() : none;
+        }
+
+        /** Does {@code object} write the switch {@code field} true? */
+        private static boolean on(@Nonnull BsonDocument object, @Nonnull String field) {
+            BsonValue value = object.get(field);
+            return value != null && value.isBoolean() && value.asBoolean().getValue();
+        }
+
+        /** What a held effect's file asks besides the pick's own rank, as one key two files can be compared by. */
+        @Nonnull
+        private String terms(@Nonnull BsonDocument file) {
+            BsonDocument out = new BsonDocument();
+            for (Map.Entry<String, BsonValue> field : new TreeMap<>(file).entrySet()) {
+                if (!field.getKey().startsWith("$") && !field.getKey().equals("Effect")) {
+                    out.append(field.getKey(), rankless(field.getValue()));
+                }
+            }
+            return out.toString();
+        }
+
+        /** {@code value} without any condition on this pick's rank. */
+        @Nonnull
+        private BsonValue rankless(@Nonnull BsonValue value) {
+            if (value.isArray()) {
+                BsonArray out = new BsonArray();
+                for (BsonValue each : value.asArray()) {
+                    if (!each.isDocument()
+                            || !isPick(text(each.asDocument(), "Factor"), text(each.asDocument(), "Param"))) {
+                        out.add(rankless(each));
+                    }
+                }
+                return out;
+            }
+            if (!value.isDocument()) {
+                return value;
+            }
+            BsonDocument out = new BsonDocument();
+            for (Map.Entry<String, BsonValue> field : new TreeMap<>(value.asDocument()).entrySet()) {
+                out.append(field.getKey(), rankless(field.getValue()));
+            }
+            return out;
+        }
+
+        /** A {@code While}'s conditions, none for no {@code While}; null when one of them cannot be read. */
+        @Nullable
+        private static Condition[] conditions(@Nullable BsonValue whileHolds) {
+            List<Condition> out = new ArrayList<>();
+            if (whileHolds != null && whileHolds.isArray()) {
+                for (BsonValue each : whileHolds.asArray()) {
+                    Condition condition = each.isDocument() ? decode(Condition.CODEC, each.asDocument()) : null;
+                    if (condition == null) {
+                        return null;
+                    }
+                    out.add(condition);
+                }
+            }
+            return out.toArray(Condition[]::new);
         }
 
         /**
@@ -645,11 +1095,18 @@ public final class PickNumbers {
         /** Does {@code object} word one of its own numbers ({@code Duration} by {@code DurationKey})? */
         private static boolean worded(@Nonnull BsonDocument object) {
             for (String key : object.keySet()) {
-                if (text(object, key + WORDS) != null) {
+                if (words(object, key) != null) {
                     return true;
                 }
             }
             return false;
+        }
+
+        /** The lang key {@code object} words its number {@code field} by, a share's written with its suffix or without. */
+        @Nullable
+        private static String words(@Nonnull BsonDocument object, @Nonnull String field) {
+            String key = text(object, field + WORDS);
+            return key != null && key.endsWith(PERCENT) ? key.substring(0, key.length() - PERCENT.length()) : key;
         }
 
         @Nullable
@@ -674,10 +1131,12 @@ public final class PickNumbers {
         }
 
         /**
-         * A formula at the rank, by the engine's own arithmetic: null when a term reads anything but this pick's
-         * rank, or when no term reads it and the number is not the pick's alone. The rank moves it when a term reads
-         * it, but not in a file that opens past the first rank: that number is new there, not one the ranks before it
-         * moved.
+         * A formula at the rank, by the engine's own arithmetic: null when a term reads anything but a pick's rank, or
+         * when no term reads this one's and the number is not the pick's alone. Where other picks' terms stand beside
+         * its own, it is the part this pick adds, null under a clamp (what it adds then hangs on the others); the pick
+         * that alone opens the number brings its {@code Base} too, which nobody has without it. The rank
+         * moves it when a term reads it, but not in a file that opens past the first rank: that number is new there,
+         * not one the ranks before it moved.
          */
         @Nullable
         private Worked formula(@Nonnull BsonDocument document, @Nonnull List<GateSpec> gates,
@@ -687,24 +1146,31 @@ public final class PickNumbers {
                 return null;
             }
             boolean moves = false;
+            boolean part = false;
             for (FactorFormula.Term term : formula.termsOrEmpty()) {
                 if (term == null || term.isBlank()) {
                     continue;
                 }
-                if (!isPick(term.getFactor(), term.getParam())) {
+                if (isPick(term.getFactor(), term.getParam())) {
+                    moves = true;
+                } else if (TRACK_PICK.equalsIgnoreCase(term.getFactor())) {
+                    part = true;
+                } else {
                     return null;
                 }
-                moves = true;
             }
-            if (!moves && !standing.mine()) {
+            if (part ? !moves || formula.getClamp() != null : !moves && !standing.mine()) {
                 return null;
             }
-            double worked = formula.evaluate((factor, param) -> (double) rank);
+            double worked = formula.evaluate((factor, param) -> isPick(factor, param) ? (double) rank : 0.0);
+            if (part && !standing.mine()) {
+                worked -= formula.baseOrZero();
+            }
             if (!Double.isFinite(worked)) {
                 return null;
             }
-            return new Worked(worked, moves
-                    && (rank == 1 || new Reading(pick, 1, vocabulary, felt, tally, out).stand(gates).runs()));
+            return new Worked(worked, moves && (rank == 1
+                    || new Reading(pick, 1, vocabulary, felt, tally, held, out).stand(gates).runs()), part);
         }
 
         /** Does a factor read this pick's rank? */
@@ -802,7 +1268,8 @@ public final class PickNumbers {
             }
             return switch (vocabulary.scope(factorId)) {
                 case SERVER -> new Slot(key, Kind.SERVER, read(factorId, condition.getParam()));
-                case PLAYER -> new Slot(key, Kind.PLAYER, null);
+                case PLAYER -> new Slot(key, Kind.PLAYER, null).from(TRACK_PICK.equalsIgnoreCase(factorId)
+                        && condition.getParam() != null && held.contains(pickKey(condition.getParam())) ? 1.0 : null);
                 case MOMENT -> new Slot(key, Kind.MOMENT, null);
             };
         }
@@ -830,6 +1297,7 @@ public final class PickNumbers {
         @Nullable final Double server;
         private final TreeSet<Double> bounds = new TreeSet<>();
         private final boolean onOff;
+        @Nullable private Double least;
 
         Slot(@Nonnull String key, @Nonnull Kind kind, @Nullable Double server) {
             this(key, kind, server, false);
@@ -848,6 +1316,13 @@ public final class PickNumbers {
             return new Slot(key, Kind.PLAYER, null, true);
         }
 
+        /** This slot, never tried below {@code least} (null for any reading): the rank of a pick that is held. */
+        @Nonnull
+        Slot from(@Nullable Double least) {
+            this.least = least;
+            return this;
+        }
+
         void bound(@Nullable Double bound) {
             if (bound != null && Double.isFinite(bound)) {
                 bounds.add(bound);
@@ -857,6 +1332,16 @@ public final class PickNumbers {
         /** Every reading that tells its bounds apart: each bound, between each two, and past either end. */
         @Nonnull
         double[] values() {
+            double[] all = all();
+            if (least == null) {
+                return all;
+            }
+            double[] held = Arrays.stream(all).filter(value -> value >= least).toArray();
+            return held.length == 0 ? new double[] {least} : held;
+        }
+
+        @Nonnull
+        private double[] all() {
             if (onOff) {
                 return new double[] {0.0, 1.0};
             }
@@ -1020,27 +1505,38 @@ public final class PickNumbers {
         if (value > 0.0 && 100.0 / value <= Integer.MAX_VALUE && LangCatalog.has(key + ONE_IN)) {
             return worded(key + ONE_IN, Long.valueOf(Math.max(1L, Math.round(100.0 / value))), leaf);
         }
-        String signed = value < 0.0 ? key + NEGATIVE : key;
+        String signed = value < 0.0 && !carriesItsSign(key) ? key + NEGATIVE : key;
         boolean percent = LangCatalog.has(signed + PERCENT);
         // Everything below reads the number as printed, so a sum that misses 0 by a hair reads as the 0 it prints.
         Number shown = bound(Math.abs(value) * (percent ? 100.0 : 1.0));
         if (shown.doubleValue() == 0.0) {
             return worded(key + ZERO, shown, leaf);
         }
-        if (leaf.stat() == null && shown.doubleValue() <= LEAST_FELT) {
+        if (leaf.stat() == null && shown.doubleValue() <= LEAST_FELT
+                || key.endsWith(BELOW) && shown.doubleValue() >= 100.0) {
             return null;
         }
         return worded(percent ? signed + PERCENT : signed, shown, leaf);
     }
 
+    /** Does {@code key} have no words of its own for a negative, and show the stat's own line, which signs it? */
+    private static boolean carriesItsSign(@Nonnull String key) {
+        String words = LangCatalog.value(key);
+        return words != null && words.contains("{2}") && !LangCatalog.has(key + NEGATIVE)
+                && !LangCatalog.has(key + NEGATIVE + PERCENT);
+    }
+
     /** The label a number's store writes for it: the one for its object's own stat where shipped, else the plain one. */
     @Nonnull
     private static String labelOf(@Nonnull String store, @Nonnull Leaf leaf) {
-        String key = LABEL + store + "." + leaf.path();
+        String key = LABEL + (leaf.path().startsWith(EFFECT) ? "" : store + ".") + leaf.path();
         if (leaf.stat() == null) {
             return key;
         }
         String own = key + "." + leaf.stat().toLowerCase(Locale.ROOT);
+        if (LangCatalog.has(own + BELOW)) {
+            return own + BELOW;
+        }
         String signed = leaf.value() < 0.0 ? own + NEGATIVE : own;
         return LangCatalog.has(signed) || LangCatalog.has(signed + PERCENT) ? own : key;
     }
@@ -1057,12 +1553,13 @@ public final class PickNumbers {
         }
         String stat = leaf.stat();
         if (stat == null) {
-            return Msg.key(key, shown);
+            return TreeGrants.scoped(Msg.key(key, shown), leaf.scope());
         }
         if (words.contains("{1}") && !TreeGrants.names(stat) || words.contains("{2}") && !TreeGrants.rows(stat)) {
             return null;
         }
-        return Msg.key(key, shown, TreeGrants.statName(stat), TreeGrants.statRow(stat, leaf.value()));
+        return TreeGrants.scoped(Msg.key(key, shown, TreeGrants.statName(stat),
+                TreeGrants.statRow(stat, leaf.value())), leaf.scope());
     }
 
     /** A value as the number a label binds: whole as a whole number, else to the two places it needs at most. */
@@ -1155,8 +1652,18 @@ public final class PickNumbers {
                 return;
             }
             index = new Index(generation, bindings, labels, byPick);
+            readRankLines();
         } catch (RuntimeException e) {
             SafeLog.warn("[numbers] the pick index could not be built: " + e.getMessage());
+        }
+    }
+
+    /** Read every rank's sentences once here, so the asset files they point at are read off the thread that paints. */
+    private static void readRankLines() {
+        for (TrackPickAsset pick : TrackPickConfig.getInstance().all().values()) {
+            for (int rank = 1; rank <= Math.min(pick.repeatMax(), MOST_READ_RANKS); rank++) {
+                TrackText.rankLines(pick.getId(), rank);
+            }
         }
     }
 
@@ -1181,7 +1688,8 @@ public final class PickNumbers {
                     || id.equalsIgnoreCase(TrackPickOwnerLayers.BINDING)) {
                 continue;
             }
-            for (String entryId : binding.entryIds()) {
+            // In id order, so a pick's lines read in one order on every start, whatever order the store holds them in.
+            for (String entryId : binding.entryIds().stream().sorted(String.CASE_INSENSITIVE_ORDER).toList()) {
                 BsonDocument doc = binding.entry(entryId);
                 if (doc == null) {
                     continue;
