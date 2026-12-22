@@ -11,6 +11,7 @@ import com.hypixel.hytale.server.core.modules.entitystats.EntityStatMap;
 import com.hypixel.hytale.server.core.modules.entitystats.EntityStatValue;
 import com.hypixel.hytale.server.core.modules.entitystats.asset.EntityStatType;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.ziggfreed.common.stats.StatHolds;
 import com.ziggfreed.common.stats.StatIndexCache;
 import com.ziggfreed.common.stats.damage.RoutedStats;
 import com.ziggfreed.common.stats.damage.TypedDamageBonuses;
@@ -213,6 +214,19 @@ public final class WeakSpots {
     public static double sourcePoints(@Nonnull ComponentAccessor<EntityStore> accessor,
             @Nonnull Ref<EntityStore> attacker, @Nonnull Damage damage, @Nonnull EntityStatMap stats) {
         return SOURCES.points(accessor, attacker, damage, stats);
+    }
+
+    /**
+     * How a weak spot's stats are held, for a page ({@link StatHolds}): each way's own stat and each registered source
+     * beside {@value #DAMAGE_STAT}, every weak spot's, under {@link #ceilingPercent}, where bonuses count for the
+     * attacker.
+     */
+    @Nonnull
+    static StatHolds.Reader hold() {
+        return StatHolds.family(DAMAGE_STAT, statId -> HEAD_STAT.equalsIgnoreCase(statId)
+                || BACK_STAT.equalsIgnoreCase(statId) || STAGGERED_STAT.equalsIgnoreCase(statId)
+                || SOURCES.names(statId), TypedDamageBonuses::attackerAllowed, 0.0,
+                stats -> Math.max(0.0, ceilingPercent(stats)));
     }
 
     /**

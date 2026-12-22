@@ -7,6 +7,7 @@ import java.util.List;
 import javax.annotation.Nonnull;
 
 import com.ziggfreed.common.stats.StatAliases;
+import com.ziggfreed.common.stats.StatHolds;
 import com.ziggfreed.common.track.gain.TrackGainStats;
 
 /**
@@ -97,6 +98,21 @@ public final class ReputationGain {
             return List.of();
         }
         return out;
+    }
+
+    /**
+     * How the two stats are held, for a page ({@link StatHolds}): a reputation's own beside {@value #GLOBAL_STAT}, held
+     * as {@link #held} holds their sum.
+     */
+    @Nonnull
+    static StatHolds.Reader hold() {
+        return StatHolds.family(GLOBAL_STAT, ReputationGain::isReputationStat, StatHolds.EVERYWHERE, MIN_PERCENT,
+                stats -> MAX_PERCENT);
+    }
+
+    private static boolean isReputationStat(@Nonnull String statId) {
+        return statId.regionMatches(true, 0, STAT_PREFIX, 0, STAT_PREFIX.length())
+                && statRoster().stream().anyMatch(id -> statFor(id).equalsIgnoreCase(statId));
     }
 
     /** The total of {@code percentPoints} that counts: held to [{@link #MIN_PERCENT}, {@link #MAX_PERCENT}]. */

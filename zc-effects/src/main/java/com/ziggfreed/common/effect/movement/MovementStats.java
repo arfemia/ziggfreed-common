@@ -1,6 +1,10 @@
 package com.ziggfreed.common.effect.movement;
 
+import javax.annotation.Nonnull;
+
 import com.ziggfreed.common.effect.grid.RuntimeEffectGrid;
+import com.ziggfreed.common.stats.CeilingTags;
+import com.ziggfreed.common.stats.StatHolds;
 
 /**
  * The movement stats (R706) and their bucket arithmetic: {@value #MOVE_SPEED} and {@value #KNOCKBACK_RESIST}, each in
@@ -68,6 +72,27 @@ public final class MovementStats {
     public static int knockbackBucket(double points, double ceiling) {
         int top = RuntimeEffectGrid.bucketFor(ceiling, 0, FULL_KNOCKBACK);
         return RuntimeEffectGrid.bucketFor(points, 0, top);
+    }
+
+    /** How {@value #MOVE_SPEED} is held, for a page ({@link StatHolds}): the most its bucket reaches under its cap. */
+    @Nonnull
+    static StatHolds.Reader speedHold() {
+        return StatHolds.alone(MOVE_SPEED, StatHolds.EVERYWHERE, SPEED_FLOOR, stats -> speedBucket(
+                SPEED_CEILING_LIMIT, CeilingTags.ceilingOf(MOVE_SPEED, DEFAULT_SPEED_CEILING)));
+    }
+
+    /** How {@value #KNOCKBACK_RESIST} is held, the same way. */
+    @Nonnull
+    static StatHolds.Reader knockbackHold() {
+        return StatHolds.alone(KNOCKBACK_RESIST, StatHolds.EVERYWHERE, 0.0, stats -> knockbackBucket(FULL_KNOCKBACK,
+                CeilingTags.ceilingOf(KNOCKBACK_RESIST, DEFAULT_KNOCKBACK_CEILING)));
+    }
+
+    /** How {@value #CLIMB_SPEED} is held, the same way ({@link ClimbSpeeds#bucket}). */
+    @Nonnull
+    static StatHolds.Reader climbHold() {
+        return StatHolds.alone(CLIMB_SPEED, StatHolds.EVERYWHERE, ClimbSpeeds.FLOOR, stats -> ClimbSpeeds.bucket(
+                ClimbSpeeds.CEILING_LIMIT, CeilingTags.ceilingOf(CLIMB_SPEED, DEFAULT_CLIMB_CEILING)));
     }
 
     /** The native speed multiplier a speed bucket carries: 20 is 1.2. */

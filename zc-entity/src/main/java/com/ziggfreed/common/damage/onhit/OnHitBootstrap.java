@@ -3,6 +3,7 @@ package com.ziggfreed.common.damage.onhit;
 import javax.annotation.Nonnull;
 
 import com.hypixel.hytale.server.core.plugin.PluginBase;
+import com.ziggfreed.common.stats.StatHolds;
 
 /**
  * Registers the on-hit steps at plugin {@code setup()}: the crit step ({@link CritSystem}, after the weak-spot step),
@@ -25,6 +26,10 @@ public final class OnHitBootstrap {
             plugin.getEntityStoreRegistry().registerSystem(new CritSystem());
             plugin.getEntityStoreRegistry().registerSystem(new DamageDealtSystem());
             plugin.getEntityStoreRegistry().registerSystem(new LifestealSystem());
+            StatHolds.register("crit chance", Crits.chanceHold());
+            StatHolds.register("crit damage", Crits.damageHold());
+            StatHolds.register("damage dealt", DamageDealt.hold());
+            StatHolds.register("lifesteal", Lifesteal.hold());
         } catch (Throwable t) {
             throw new IllegalStateException("[onhit] could not register the crit, true share and lifesteal steps", t);
         }

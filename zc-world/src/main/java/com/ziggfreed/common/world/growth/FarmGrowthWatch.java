@@ -41,7 +41,6 @@ import com.ziggfreed.common.factor.HytaleFactors;
 import com.ziggfreed.common.inventory.PlayerAccess;
 import com.ziggfreed.common.progress.gate.GateQuery;
 import com.ziggfreed.common.progress.gate.StoreGates;
-import com.ziggfreed.common.stats.CeilingTags;
 import com.ziggfreed.common.util.SafeLog;
 import com.ziggfreed.common.world.gather.GrowthSpeedSystem;
 import com.ziggfreed.common.world.placed.PlacedBlockLedger;
@@ -364,8 +363,7 @@ final class FarmGrowthWatch {
                     sum += value;
                 }
             }
-            return Math.min(CeilingTags.ceilingOf(GrowthSpeedSystem.GROWTH_STAT, GrowthSpeedSystem.FALLBACK_CEILING),
-                    sum);
+            return GrowthSpeedSystem.capped(sum);
         } catch (Throwable t) {
             return 0.0;
         }

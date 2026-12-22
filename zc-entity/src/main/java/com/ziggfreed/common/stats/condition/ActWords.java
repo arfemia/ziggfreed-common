@@ -93,6 +93,14 @@ public final class ActWords {
     }
 
     /**
+     * Does {@code condition} say itself what it asks of a grant's holder, its own words ({@link Holding}) or a mod's
+     * for its kind ({@link #contributeHolding})? So it can hold as the holder stands, whatever a hit may also answer.
+     */
+    static boolean namesHolding(@Nonnull Condition condition) {
+        return condition instanceof Holding || HOLDING.containsKey(condition.getClass());
+    }
+
+    /**
      * One condition asked of a grant's holder, in words ({@link #holdingNamed}); with none, the plain line that says
      * only that it counts under a condition, so a grant bound to a state never reads as one that always counts.
      */

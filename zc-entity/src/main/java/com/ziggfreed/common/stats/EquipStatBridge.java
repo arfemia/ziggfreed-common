@@ -429,6 +429,27 @@ public final class EquipStatBridge {
 
     // ---- key scheme ----
 
+    /**
+     * The item whose stats the bridge writes under {@code key}, among those {@code on} the entity: the held one for a
+     * held or utility key, the offhand one, or the piece in the armor slot the key ends in; null for a key that is not
+     * the bridge's or a slot with nothing in it.
+     */
+    @Nullable
+    public String itemOfKey(@Nonnull String key, @Nonnull EquippedSnapshot on) {
+        if (key.equals(heldKey(0)) || key.startsWith(utilityKeyPrefix())) {
+            return on.heldItemId();
+        }
+        if (key.equals(offhandKey(0))) {
+            return on.offhandItemId();
+        }
+        for (int slot = 0; slot < on.armorItemIds().size(); slot++) {
+            if (key.equals(armorKey(slot))) {
+                return on.armorItemIds().get(slot);
+            }
+        }
+        return null;
+    }
+
     @Nonnull
     private String heldKey(int slot) {
         return namespace + ":held:" + slot;
