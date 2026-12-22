@@ -1,0 +1,43 @@
+{
+  "$Comment": "Clear glass for a roof or a skylight: the game's own white glass cube with one difference, its Opacity. The game lets rain, snow and other sky weather fall through any block whose Opacity is Transparent, which is every glass and window it ships, and stops it at any other, so this one is Semitransparent. The cost is daylight: under it a room gets daylight that fades with each block down, as beside a window, not the full light of open sky. It has no recipe; find it in the creative library. A hub building's roof uses it through the hub's builder scripts (SKYLIGHT_GLASS in tools/rooms/build_hub.py).",
+  "TranslationProperties": {
+    "Name": "ziggfreedcommon.hub.glass.skylight.name",
+    "Description": "ziggfreedcommon.hub.glass.skylight.description"
+  },
+  "Icon": "Icons/ItemsGenerated/Glass_Test_White.png",
+  "IconProperties": {
+    "Scale": 0.58823,
+    "Rotation": [
+      22.5,
+      45,
+      22.5
+    ],
+    "Translation": [
+      0,
+      -13.5
+    ]
+  },
+  "Categories": [
+    "Blocks.Deco"
+  ],
+  "PlayerAnimationsId": "Block",
+  "BlockType": {
+    "Material": "Solid",
+    "DrawType": "Cube",
+    "Opacity": "Semitransparent",
+    "RequiresAlphaBlending": true,
+    "VariantRotation": "None",
+    "Flags": {},
+    "Gathering": {},
+    "Textures": [
+      {
+        "All": "BlockTextures/Glass_Test_White.png"
+      }
+    ],
+    "BlockParticleSetId": "Glass",
+    "BlockSoundSetId": "Glass",
+    "PhysicalMaterialId": "Glass",
+    "ParticleColor": "#F0F5FF",
+    "TextureComputedColor": "#F0F5FF"
+  }
+}

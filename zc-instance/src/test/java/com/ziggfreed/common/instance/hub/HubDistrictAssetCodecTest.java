@@ -76,7 +76,8 @@ class HubDistrictAssetCodecTest {
             "/Server/Item/Items/Hub/Zc_Hub_Sign_Building.json",
             "/Server/Item/Items/Hub/Zc_Hub_Lore_Welcome.json",
             "/Server/Item/Items/Hub/Zc_Hub_Lore_Work_Order.json",
-            "/Server/Item/Items/Hub/Zc_Hub_Lore_Kweebec.json");
+            "/Server/Item/Items/Hub/Zc_Hub_Lore_Kweebec.json",
+            "/Server/Item/Items/Hub/Zc_Hub_Skylight_Glass.json");
 
     @Test
     void everyLeafRoundTripsThroughTheCodec() throws IOException {
