@@ -44,6 +44,10 @@ board.notice.description = Nothing pinned up yet. Hub notices go up here once th
 sign.building.name = Under Construction
 sign.building.description = The goblin builders are working on this spot. Something new opens here soon.
 
+# The clear glass over the hub's skylights, a block an owner can build with too.
+glass.skylight.name = Skylight Glass
+glass.skylight.description = Clear glass for a roof. It keeps the rain and snow out, which ordinary glass doesn't.
+
 # The notes on the Concourse, read with F on the game's lore page. The work order is in the goblins' own voice.
 lore.welcome.name = Welcome to the Temple Hub
 lore.welcome.description = The goblins who fixed up the temple's lab got a taste for building, and this new wing is the result. The Concourse sits in the middle, with lots all around it for new halls and shops.\n\nThe pad in the marble alcove up ahead on the left takes you back to the temple. The one in the iron alcove on the right takes you straight out to the overworld. The Porter by the map can send you either way too.\n\nThe empty lots are still under construction, so check back. The builders are quick.
