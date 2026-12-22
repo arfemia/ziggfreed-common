@@ -1,6 +1,7 @@
 package com.ziggfreed.common.encounter.command;
 
 import com.hypixel.hytale.server.core.command.system.basecommands.AbstractCommandCollection;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * {@code /zigencounter} - the admin surface over live encounters and the content around them.
@@ -25,6 +26,7 @@ import com.hypixel.hytale.server.core.command.system.basecommands.AbstractComman
  * call before a body runs. The console holds everything, which is what makes every verb usable from
  * a startup script and a headless boot check.
  */
+@Internal
 public final class ZigEncounterCommand extends AbstractCommandCollection {
 
     public ZigEncounterCommand() {

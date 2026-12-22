@@ -17,6 +17,7 @@ import com.ziggfreed.common.encounter.event.Encounters;
 import com.ziggfreed.common.encounter.seam.EncounterSeams;
 import com.ziggfreed.common.encounter.seam.RunScale;
 import com.ziggfreed.common.health.HealthUtil;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -27,6 +28,7 @@ import com.ziggfreed.common.util.SafeLog;
  * it rises, under a key of its own. Keyed and idempotent, so a companion's own health modifier
  * composes beside them rather than colliding.
  */
+@Internal
 public final class EncounterScaling {
 
     /** The stat-modifier key every encounter scale is written under. */

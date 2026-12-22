@@ -7,6 +7,7 @@ import javax.annotation.Nullable;
 
 import com.ziggfreed.common.encounter.ledger.ParticipationWeights;
 import com.ziggfreed.common.factor.FactorFormula;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The credit rules one run actually uses: the matched {@link EncounterParticipationAsset} with the
@@ -26,6 +27,7 @@ import com.ziggfreed.common.factor.FactorFormula;
  * @param creditDisconnected whether a participant offline at the payout keeps their share
  * @param damageToAdds       the weight of one point of damage dealt to the fight's adds, as a formula
  */
+@Internal
 public record ParticipationSpec(@Nullable FactorFormula damageDealt, @Nullable FactorFormula damageTaken,
                                 @Nullable FactorFormula presence, double minShare, boolean creditDead,
                                 boolean creditDisconnected, @Nullable FactorFormula damageToAdds) {

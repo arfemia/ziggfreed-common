@@ -10,6 +10,7 @@ import javax.annotation.Nullable;
 import com.ziggfreed.common.instance.dungeon.layout.Box;
 import com.ziggfreed.common.instance.dungeon.layout.Cell;
 import com.ziggfreed.common.instance.dungeon.layout.Facing;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The hub's fixed lots: the one map every hub copy is laid out on, so a lot id means the same ground on every server
@@ -28,6 +29,7 @@ import com.ziggfreed.common.instance.dungeon.layout.Facing;
  * ring) is added beside these, never in their place. A district's prefab is authored with its front facing North (-Z),
  * and its lot turns it to face the lot's street ({@link Lot#turns()}).
  */
+@Internal
 public final class HubLots {
 
     /** The floor's own layer: a district's prefab anchor stands on it, and a player walks the layer above. */

@@ -1,6 +1,7 @@
 package com.ziggfreed.common.npc.placement.command;
 
 import com.hypixel.hytale.server.core.command.system.basecommands.AbstractCommandCollection;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * {@code /zignpc} - the admin surface for the NPC placements on this server.
@@ -31,6 +32,7 @@ import com.hypixel.hytale.server.core.command.system.basecommands.AbstractComman
  * disagree with this one. It is also what gives every OTHER consumer of the placement engine an
  * admin surface without shipping one.
  */
+@Internal
 public final class ZigNpcCommand extends AbstractCommandCollection {
 
     public ZigNpcCommand() {

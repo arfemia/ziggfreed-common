@@ -10,7 +10,7 @@ import com.ziggfreed.common.ui.kit.FormLeafPainter;
  * What the owner form round-trips: {@code Action} is {@code field} (a control changed, its live value under
  * {@code @Value}), {@code reset}, {@code save}, {@code back} or {@code close}; {@code Field} is the setting's index.
  */
-public final class OwnerFormEventData {
+final class OwnerFormEventData {
 
     public String action;
     public String field;

@@ -15,6 +15,7 @@ import com.hypixel.hytale.server.core.universe.Universe;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.encounter.ledger.ParticipantShare;
 import com.ziggfreed.common.encounter.ledger.ParticipationShares;
+import com.ziggfreed.common.util.Internal;
 
 import it.unimi.dsi.fastutil.objects.Reference2FloatMap;
 
@@ -30,6 +31,7 @@ import it.unimi.dsi.fastutil.objects.Reference2FloatMap;
  * ejected member is simply dropped from the live map, which is the single-member removal the
  * engine's own tick reads on its next pass.
  */
+@Internal
 public final class EncounterMembership {
 
     /** How long a seeded or credited stamp lasts before the next tick renews it. */

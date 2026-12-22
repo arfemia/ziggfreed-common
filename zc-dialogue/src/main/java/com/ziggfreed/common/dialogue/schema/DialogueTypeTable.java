@@ -36,6 +36,7 @@ import com.ziggfreed.common.dialogue.type.DialogueAction;
 import com.ziggfreed.common.dialogue.type.DialogueActionType;
 import com.ziggfreed.common.dialogue.type.DialogueCondition;
 import com.ziggfreed.common.dialogue.type.DialogueConditionType;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -61,6 +62,7 @@ import com.ziggfreed.common.util.SafeLog;
  * afterwards - so a late arrival still takes effect, and the log says so once, because it means a
  * mod is registering later than it should.
  */
+@Internal
 public final class DialogueTypeTable {
 
     private static final DialogueTypeTable INSTANCE = new DialogueTypeTable();

@@ -15,6 +15,7 @@ import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.party.ZcParty;
 import com.ziggfreed.common.party.page.PartyInvitePage;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * {@code /zigparty} - the library's party, from the command line.
@@ -30,6 +31,7 @@ import com.ziggfreed.common.party.page.PartyInvitePage;
  * verbs inherit, and every player holds it. Bare, it opens the party page over {@link ZcParty}'s page deps; a
  * verb the line names runs instead (the engine matches a sub-command before running this body).
  */
+@Internal
 public final class ZigPartyCommand extends AbstractAsyncCommand {
 
     /** The command family every party verb hangs off. */

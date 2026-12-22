@@ -1,5 +1,7 @@
 package com.ziggfreed.common.instance.dungeon.layout;
 
+import com.ziggfreed.common.util.Internal;
+
 import java.util.List;
 
 import javax.annotation.Nonnull;
@@ -28,6 +30,7 @@ import javax.annotation.Nullable;
  * @param answers   the index of the room whose need it fills, or -1
  * @param doors     each of its doors in the room file's order: where it opened and what it joined
  */
+@Internal
 public record PlacedRoom(int index, @Nonnull String roomId, int variant, @Nonnull Cell origin, int rotation,
                          @Nonnull Box box, @Nullable String fill, @Nonnull String role, @Nonnull Part part, int beat,
                          int stratum,

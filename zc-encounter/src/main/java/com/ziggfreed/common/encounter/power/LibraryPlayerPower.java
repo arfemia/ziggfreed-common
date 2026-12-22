@@ -10,6 +10,7 @@ import com.ziggfreed.common.encounter.seam.PlayerPowerSource;
 import com.ziggfreed.common.factor.FactorContext;
 import com.ziggfreed.common.factor.FactorRegistry;
 import com.ziggfreed.common.factor.HytaleFactors;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -19,6 +20,7 @@ import com.ziggfreed.common.util.SafeLog;
  * weighted, summed and held on its scale. As shipped it reads worn gear, so a server running the library alone
  * still has a power that rises as a player gears up.
  */
+@Internal
 public final class LibraryPlayerPower implements PlayerPowerSource {
 
     /** The one instance the seam falls back to. */

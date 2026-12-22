@@ -1,5 +1,7 @@
 package com.ziggfreed.common.instance.leaderboard.statboard;
 
+import com.ziggfreed.common.util.Internal;
+
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
@@ -7,6 +9,7 @@ import javax.annotation.Nullable;
  * What a stat period's {@code Kind} names: how its windows are cut. A closed vocabulary, since a
  * window rule is code; each kind is authored under its own word.
  */
+@Internal
 public enum PeriodKind {
 
     /** One window that never ends: the bucket {@code all_time}. */

@@ -16,7 +16,7 @@ import com.ziggfreed.common.encounter.run.EncounterRuns;
  * How an admin names a live encounter: by a prefix of its run id, or by its script id when exactly
  * one live encounter runs that script. Resolved off the live table, which needs no world thread.
  */
-public final class EncounterRefs {
+final class EncounterRefs {
 
     private EncounterRefs() {
     }

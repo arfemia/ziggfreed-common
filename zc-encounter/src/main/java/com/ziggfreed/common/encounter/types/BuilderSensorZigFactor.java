@@ -22,7 +22,7 @@ import com.hypixel.hytale.server.npc.instructions.Sensor;
  * "Value": [2, 1000000]}} is true once two waves have been signalled; {@code "Factor": "hytale:stat",
  * "Param": "Health"} reads the subject's own stat; a factor a companion mod contributes matches by id.
  */
-public class BuilderSensorZigFactor extends BuilderSensorBase {
+class BuilderSensorZigFactor extends BuilderSensorBase {
 
     protected final StringHolder factor = new StringHolder();
     protected final StringHolder param = new StringHolder();

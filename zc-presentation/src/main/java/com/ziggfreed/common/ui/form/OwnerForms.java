@@ -16,6 +16,7 @@ import com.ziggfreed.common.progress.gate.GateSpec;
 import com.ziggfreed.common.progress.gate.StoreGates;
 import com.ziggfreed.common.subject.Subject;
 import com.ziggfreed.common.ui.owner.OwnerViewer;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -26,6 +27,7 @@ import com.ziggfreed.common.util.SafeLog;
  * entry is hidden (a feature switched off on this server) shows no tile and does not open. Deliberately not a
  * registered destination: a form writes an owner file. World thread.
  */
+@Internal
 public final class OwnerForms {
 
     private OwnerForms() {

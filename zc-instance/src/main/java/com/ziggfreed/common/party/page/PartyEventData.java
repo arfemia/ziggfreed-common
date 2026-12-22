@@ -3,12 +3,14 @@ package com.ziggfreed.common.party.page;
 import com.hypixel.hytale.codec.Codec;
 import com.hypixel.hytale.codec.KeyedCodec;
 import com.hypixel.hytale.codec.builder.BuilderCodec;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The click/input event the party page round-trips: an action + an optional target uuid
  * (the player to invite/kick/transfer) + the current search query + the relevant party
  * id (for accept/decline). Mirrors the dialogue page's {@code DialogueEventData} shape.
  */
+@Internal
 public class PartyEventData {
 
     public String action;

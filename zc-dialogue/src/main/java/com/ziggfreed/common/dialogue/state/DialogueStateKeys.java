@@ -1,5 +1,7 @@
 package com.ziggfreed.common.dialogue.state;
 
+import com.ziggfreed.common.util.Internal;
+
 import java.util.Locale;
 
 import javax.annotation.Nonnull;
@@ -55,6 +57,7 @@ import javax.annotation.Nullable;
  * into two, and any {@code :} inside a name is folded to {@code .} so a name can never invent an
  * extra segment.
  */
+@Internal
 public final class DialogueStateKeys {
 
     private static final char SEP = DialogueFlagScope.SEPARATOR;

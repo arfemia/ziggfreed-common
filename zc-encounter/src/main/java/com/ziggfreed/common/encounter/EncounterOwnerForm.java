@@ -14,6 +14,7 @@ import com.ziggfreed.common.encounter.asset.EncounterParticipationConfig;
 import com.ziggfreed.common.owner.OwnerLeafChecks;
 import com.ziggfreed.common.owner.OwnerFileBinding;
 import com.ziggfreed.common.owner.OwnerLifts;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The bindings of the two encounter owner files an owner form writes: {@code encounters.json} (the Encounters form, a
@@ -26,6 +27,7 @@ import com.ziggfreed.common.owner.OwnerLifts;
  * duration before anything is written, since a word the codec could not read would drop the whole entry. Any other
  * leaf is a number, a switch or a word the codec reads as typed.
  */
+@Internal
 public final class EncounterOwnerForm {
 
     /** The bindings file's id as an owner form names it: its path under {@code mods/}. */

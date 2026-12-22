@@ -10,6 +10,7 @@ import com.hypixel.hytale.server.core.Message;
 import com.ziggfreed.common.i18n.ContentArgs;
 import com.ziggfreed.common.i18n.ContentKeys;
 import com.ziggfreed.common.i18n.Msg;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Builds the client-resolved {@link Message}s the conversation page needs.
@@ -30,6 +31,7 @@ import com.ziggfreed.common.i18n.Msg;
  * <p>A localized arg is passed as a NESTED {@link Message} so it too resolves in the viewer's
  * language; data (numbers, ids) is a flat param.
  */
+@Internal
 public final class DialogueMessages {
 
     /**

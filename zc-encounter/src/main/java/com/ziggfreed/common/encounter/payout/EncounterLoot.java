@@ -40,6 +40,7 @@ import com.ziggfreed.common.loot.LootEngine;
 import com.ziggfreed.common.loot.LootGrants;
 import com.ziggfreed.common.loot.LootRef;
 import com.ziggfreed.common.loot.reward.RewardSpec;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 import com.hypixel.hytale.math.vector.Rotation3f;
@@ -66,6 +67,7 @@ import org.joml.Vector3d;
  * {@code --quantity=N}, a failed line warned). It has no player to be about, so a registered reward
  * kind in a phase drop is reported and skipped rather than paid to nobody.
  */
+@Internal
 public final class EncounterLoot {
 
     /** The binding rows already warned about their retired payout leaves, one warning per row. */

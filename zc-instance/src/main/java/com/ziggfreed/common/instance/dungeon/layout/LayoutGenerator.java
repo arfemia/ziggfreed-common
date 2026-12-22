@@ -16,6 +16,7 @@ import com.ziggfreed.common.instance.dungeon.layout.LayoutPlan.Stratum;
 import com.ziggfreed.common.instance.dungeon.layout.LayoutResult.Relax;
 import com.ziggfreed.common.instance.dungeon.layout.PlacedRoom.DoorLink;
 import com.ziggfreed.common.instance.dungeon.layout.PlacedRoom.Part;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Turns a {@link LayoutPlan}, a {@link RoomCatalogue} and a run seed into a placed {@link Layout}. Pure: no engine
@@ -50,6 +51,7 @@ import com.ziggfreed.common.instance.dungeon.layout.PlacedRoom.Part;
  * can be met at all. No step loosens an {@code Apart} or a {@code MaxPerRun} rule: a layout that cannot keep one is no
  * layout. When none can, the result says why.
  */
+@Internal
 public final class LayoutGenerator {
 
     /** How many placement checks one try may spend before it gives up: a guard against a pathological catalogue. */

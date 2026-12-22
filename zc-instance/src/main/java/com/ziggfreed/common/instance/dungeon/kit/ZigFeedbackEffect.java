@@ -26,6 +26,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.asset.EditorSchema;
 import com.ziggfreed.common.feedback.moment.FeedbackEngine;
 import com.ziggfreed.common.subject.Subject;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -43,6 +44,7 @@ import com.ziggfreed.common.util.SafeLog;
  *
  * <p>Registered into the engine's trigger effect map at setup ({@code InstanceBootstrap.registerRoomKit}).
  */
+@Internal
 public final class ZigFeedbackEffect extends TriggerEffect {
 
     /** The authored {@code "Type"} name. */

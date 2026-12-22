@@ -14,6 +14,7 @@ import com.google.gson.JsonObject;
 import com.ziggfreed.common.instance.claims.RewardChestForm;
 import com.ziggfreed.common.owner.OwnerFileBinding;
 import com.ziggfreed.common.owner.OwnerLifts;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The Dungeons owner form's binding ({@code Server/ZiggfreedCommon/OwnerForms/Dungeons.json}, an Entries form over
@@ -29,6 +30,7 @@ import com.ziggfreed.common.owner.OwnerLifts;
  *
  * A change reaches the next run; a copy already open keeps what it opened with.
  */
+@Internal
 public final class DungeonOwnerForm {
 
     /** The owner file's id as an owner form names it: its path under {@code mods/}. */

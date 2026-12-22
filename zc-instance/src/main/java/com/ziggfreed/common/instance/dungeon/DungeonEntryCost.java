@@ -20,6 +20,7 @@ import com.ziggfreed.common.loot.claim.Claim;
 import com.ziggfreed.common.loot.claim.ClaimStore;
 import com.ziggfreed.common.loot.reward.LootRewardKinds;
 import com.ziggfreed.common.subject.Subject;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -45,6 +46,7 @@ import com.ziggfreed.common.util.SafeLog;
  * the loading screen has begun comes back as a Claim instead ({@link #refundAsClaim}), since by then they may be in
  * any world.
  */
+@Internal
 public final class DungeonEntryCost {
 
     private static final String LOG = "[dungeon] ";

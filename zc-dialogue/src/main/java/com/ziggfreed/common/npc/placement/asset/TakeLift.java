@@ -19,7 +19,7 @@ import com.ziggfreed.common.owner.OwnerLifts;
  * the order they first appear, or takes the owner's list out where the words read as the list under it. A word that is
  * not {@code Trainer=Track} refuses the write.
  */
-public final class TakeLift {
+final class TakeLift {
 
     /** The words' path in a form. */
     public static final String TAKE_LIST = "TakeList";

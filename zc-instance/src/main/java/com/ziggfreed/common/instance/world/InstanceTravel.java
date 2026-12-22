@@ -47,7 +47,7 @@ import com.ziggfreed.common.util.SafeLog;
  * <p>Both run on the player's world thread, outside any system: a press-F arrives mid-system, so a caller there
  * queues them on a world task first ({@code TravelDestinations}).
  */
-public final class InstanceTravel {
+final class InstanceTravel {
 
     private static final String LOG = "[instance] ";
 

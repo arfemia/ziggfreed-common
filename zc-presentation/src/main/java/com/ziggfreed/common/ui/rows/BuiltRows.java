@@ -51,7 +51,7 @@ import javax.annotation.Nullable;
  * <p>Per page instance and not thread-safe: it is written during build and read during that same
  * page's events, all on the world thread.
  */
-public final class BuiltRows {
+final class BuiltRows {
 
     /** The marker a heading row carries, so it holds an index without answering to any id. */
     private static final String HEADER = "";

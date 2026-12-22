@@ -57,7 +57,7 @@ import com.ziggfreed.common.util.SafeLog;
  * one event shape ({@link HudSettingsEventData}). Every handler re-checks the audience, since a page
  * outlives a permission change.
  */
-public final class HudSettingsPage extends ToastablePage<HudSettingsEventData> {
+final class HudSettingsPage extends ToastablePage<HudSettingsEventData> {
 
     static final String PAGE_TEMPLATE = "Pages/ZigHudSettingsPage.ui";
 

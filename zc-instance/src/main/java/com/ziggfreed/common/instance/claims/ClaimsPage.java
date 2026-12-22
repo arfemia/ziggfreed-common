@@ -58,7 +58,7 @@ import com.ziggfreed.common.util.SafeLog;
  * opens a page, closes this one, repaints it, or sends an empty answer, so the client is never left waiting. A
  * reward chest's own page is {@link RewardChestPage}.
  */
-public final class ClaimsPage extends ToastablePage<ClaimsEventData> {
+final class ClaimsPage extends ToastablePage<ClaimsEventData> {
 
     static final String PAGE_TEMPLATE = "Pages/ZigClaimsPage.ui";
     static final String LIST = "#ClaimsList";

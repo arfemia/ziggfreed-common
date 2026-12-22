@@ -18,7 +18,7 @@ import com.hypixel.hytale.codec.builder.BuilderCodec;
  * holds. Declared bare, the page would never hear the value at all, and the binding would ship the
  * path string in its place.
  */
-public class HudSettingsEventData {
+class HudSettingsEventData {
 
     public String action;
     public String field;

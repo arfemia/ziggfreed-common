@@ -4,6 +4,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.ziggfreed.common.npc.placement.anchor.AnchorPosition;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The pure snapshot of what a placed NPC believes it is: which placement put it there, which
@@ -21,6 +22,7 @@ import com.ziggfreed.common.npc.placement.anchor.AnchorPosition;
  * @param keepAlive    whether this NPC's chunk was pinned when it was placed
  * @param spawnedAtMs  epoch millis at placement, for age heuristics and diagnostics
  */
+@Internal
 public record PlacedNpcIdentity(@Nonnull String placementId,
                                 @Nonnull String namespace,
                                 @Nonnull String matchedWorld,

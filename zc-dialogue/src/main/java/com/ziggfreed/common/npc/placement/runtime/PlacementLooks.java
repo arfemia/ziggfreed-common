@@ -24,6 +24,7 @@ import com.hypixel.hytale.server.npc.systems.RoleChangeSystem;
 import com.ziggfreed.common.npc.placement.asset.NpcPlacementAsset;
 import com.ziggfreed.common.npc.placement.asset.NpcPlacementConfig;
 import com.ziggfreed.common.npc.placement.registry.PlacementGates;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -40,6 +41,7 @@ import com.ziggfreed.common.util.SafeLog;
  * right one. A placement without {@code Seasons} is never touched here: an edited role still changes only
  * what the next placement stands, as before.
  */
+@Internal
 public final class PlacementLooks {
 
     /** Roles already reported as unknown, each once per process. */

@@ -19,7 +19,7 @@ import com.hypixel.hytale.server.npc.instructions.Action;
  * "MyPack_Boss_Untauntable"}}. Without a slot, the triggering sensor's target, else the binding row's subject; an
  * empty or absent {@code Effect} only takes the boss's standing rules off, back to its own default.
  */
-public class BuilderActionZigControlRule extends BuilderActionBase {
+class BuilderActionZigControlRule extends BuilderActionBase {
 
     /** The key naming the slot of the boss whose rules change. */
     public static final String TARGET_SLOT = "TargetSlot";

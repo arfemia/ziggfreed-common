@@ -16,6 +16,7 @@ import com.ziggfreed.common.instance.dungeon.DungeonRuns;
 import com.ziggfreed.common.instance.dungeon.tier.TierNames;
 import com.ziggfreed.common.instance.leaderboard.LeaderboardSplit;
 import com.ziggfreed.common.instance.portal.PortalDungeonConfig;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Records' Dungeons tab: the {@value #SECTION} section, split ({@link StatSplit}) into its dungeons the way the Bosses
@@ -31,6 +32,7 @@ import com.ziggfreed.common.instance.portal.PortalDungeonConfig;
  * its {@code PortalDungeons} file's (else the game's own name for the portal), anything else by its id. Dungeons sit
  * in no group: every one shows under All dungeons.
  */
+@Internal
 public final class StatBoardDungeons {
 
     /** The section the Dungeons tab is: its plain stats the totals, its {@code Stat/*} stats one dungeon's columns. */

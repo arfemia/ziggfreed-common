@@ -1,5 +1,7 @@
 package com.ziggfreed.common.instance.dungeon.tier;
 
+import com.ziggfreed.common.util.Internal;
+
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
@@ -21,6 +23,7 @@ import javax.annotation.Nullable;
  * skips one, each open on their own clear. A party may pick a rung only when it is open to every member asked (the
  * lowest across members, rung by rung). Rank orders the list and nothing else.
  */
+@Internal
 public final class TierLadder {
 
     /** By rank, the normal rung before the daily at one rank, then by id. */

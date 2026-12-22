@@ -7,6 +7,7 @@ import javax.annotation.Nullable;
 
 import com.ziggfreed.common.dialogue.schema.DialogueOption;
 import com.ziggfreed.common.ui.route.DestinationKind;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Which picture leads an answer row: what the answer DOES, so a player can tell talking on from
@@ -29,6 +30,7 @@ import com.ziggfreed.common.ui.route.DestinationKind;
  * <p>Pure: it names an element id of {@code Pages/ZigDialogueOptionRow.ui}, whose glyph textures live
  * in the markup (a texture path set from Java does not resolve), and the page reveals it.
  */
+@Internal
 public final class DialogueOptionGlyphs {
 
     /**

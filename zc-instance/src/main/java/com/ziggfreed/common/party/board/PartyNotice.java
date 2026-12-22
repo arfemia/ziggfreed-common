@@ -1,5 +1,7 @@
 package com.ziggfreed.common.party.board;
 
+import com.ziggfreed.common.util.Internal;
+
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
@@ -13,6 +15,7 @@ import javax.annotation.Nullable;
  * for anything), how many more they wanted then and the party size that fills it, up to two set notes (note ids, never
  * free text), when it went up, and the poster's party (null while they are still alone). Kept in memory only.
  */
+@Internal
 public record PartyNotice(@Nonnull UUID poster, @Nullable String dungeon, @Nullable String place, @Nullable String aim,
         int wants, int goal, @Nonnull List<String> notes, long postedAt, @Nullable String partyId) {
 

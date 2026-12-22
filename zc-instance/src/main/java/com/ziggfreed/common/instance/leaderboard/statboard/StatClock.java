@@ -1,5 +1,7 @@
 package com.ziggfreed.common.instance.leaderboard.statboard;
 
+import com.ziggfreed.common.util.Internal;
+
 import java.time.Duration;
 import java.time.Instant;
 
@@ -10,6 +12,7 @@ import javax.annotation.Nonnull;
  * {@code /zigleaderboard clock} to try a week's or a month's turnover without waiting for it. The offset
  * is held in memory only, so a restart puts the board back on the server's time.
  */
+@Internal
 public final class StatClock {
 
     @Nonnull

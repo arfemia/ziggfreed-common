@@ -29,6 +29,7 @@ import com.ziggfreed.common.instance.dungeon.DungeonRuns;
 import com.ziggfreed.common.loot.LootableAsset;
 import com.ziggfreed.common.loot.LootableConfig;
 import com.ziggfreed.common.loot.claim.Claim;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -63,6 +64,7 @@ import com.ziggfreed.common.util.SafeLog;
  * <p>Registered into the engine's trigger effect map at setup ({@code InstanceBootstrap.registerRoomKit}), the
  * library's manifest depending on the TriggerVolumes plugin that reads it.
  */
+@Internal
 public final class ZigRewardChestEffect extends TriggerEffect {
 
     /** The authored {@code "Type"} name. */

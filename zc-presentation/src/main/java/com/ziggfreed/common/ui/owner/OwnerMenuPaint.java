@@ -21,12 +21,14 @@ import com.ziggfreed.common.ui.ZigRichButton;
 import com.ziggfreed.common.ui.icon.IconRenderer;
 import com.ziggfreed.common.ui.kit.Hero;
 import com.ziggfreed.common.ui.kit.HeroPainter;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Paints the owner menu ({@code Pages/ZigOwnerMenuPage.ui}) from its plan ({@link OwnerMenu#plan}): the frame's hero,
  * the status line, then one section per mod, each the Settings tab's section card with its tiles, sized to the tiles
  * it holds. The one place the menu's selectors are spelt; {@code KitSelectorsTest} walks every one.
  */
+@Internal
 public final class OwnerMenuPaint {
 
     /** The page document. */

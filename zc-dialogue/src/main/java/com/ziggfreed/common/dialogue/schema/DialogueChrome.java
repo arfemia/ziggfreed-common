@@ -5,6 +5,7 @@ import javax.annotation.Nullable;
 import com.hypixel.hytale.codec.Codec;
 import com.hypixel.hytale.codec.KeyedCodec;
 import com.hypixel.hytale.codec.builder.BuilderCodec;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * A conversation's own wording for the two lines the PAGE supplies rather than the author: the exit
@@ -26,6 +27,7 @@ import com.hypixel.hytale.codec.builder.BuilderCodec;
  * mod that ships the key lends its namespace, and a key nothing ships is shown as written. Leave a
  * leaf out and that one line stays the library's; the two are independent.
  */
+@Internal
 public final class DialogueChrome {
 
     @Nullable String farewellKey;

@@ -39,7 +39,7 @@ import com.ziggfreed.common.util.SafeLog;
  * <p>Like every action this library registers, it ALWAYS answers finished: one with nothing to rule says so in the
  * log and lets the list move on.
  */
-public class ActionZigControlRule extends ActionBase {
+class ActionZigControlRule extends ActionBase {
 
     /** The effect ids already named at WARN as not loaded or as carrying no rule, so a looping fight says it once. */
     private static final Set<String> WARNED = ConcurrentHashMap.newKeySet();

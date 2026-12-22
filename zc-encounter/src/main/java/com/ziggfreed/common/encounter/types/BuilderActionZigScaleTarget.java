@@ -18,7 +18,7 @@ import com.hypixel.hytale.server.npc.instructions.Action;
  * Builds {@link ActionZigScaleTarget}: {@code {"Type": "ZigScaleTarget", "TargetSlot": "Boss"}}.
  * Without a slot, the target the triggering sensor found is scaled, else the binding row's subject.
  */
-public class BuilderActionZigScaleTarget extends BuilderActionBase {
+class BuilderActionZigScaleTarget extends BuilderActionBase {
 
     protected final StringHolder targetSlot = new StringHolder();
 

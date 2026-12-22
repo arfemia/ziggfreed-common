@@ -17,6 +17,7 @@ import com.hypixel.hytale.component.system.RefSystem;
 import com.hypixel.hytale.component.system.tick.EntityTickingSystem;
 import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -26,6 +27,7 @@ import com.ziggfreed.common.util.SafeLog;
  * use it. Both read the chest's {@link SpoilsChest} mark and remove through the system's command buffer. Built only
  * once the mark is registered, so {@link SpoilsChest#TYPE} is set here. Never throws.
  */
+@Internal
 public final class SpoilsChestSystems {
 
     private SpoilsChestSystems() {

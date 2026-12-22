@@ -54,7 +54,7 @@ import com.ziggfreed.common.ui.kit.Picture;
  * never fire, and one that keeps itself out of a table's preview ({@code HideInPreview}), show nothing. A card shows
  * the first four (the kit's {@code TierCardPainter.PAYS_SHOWN}); its tooltip names them all.
  */
-public final class TierPays {
+final class TierPays {
 
     private static final String PREFIX = "ziggfreedcommon.dungeon.";
 

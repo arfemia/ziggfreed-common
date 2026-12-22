@@ -45,6 +45,7 @@ import com.ziggfreed.common.instance.dungeon.room.RoomFoes;
 import com.ziggfreed.common.instance.dungeon.room.RoomTurns;
 import com.ziggfreed.common.instance.dungeon.room.RunLogic;
 import com.ziggfreed.common.instance.world.CopyKey;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 import com.ziggfreed.common.world.Facing;
 
@@ -67,6 +68,7 @@ import com.ziggfreed.common.world.Facing;
  * leaves (the lane frees, after a clear too), and a
  * copy closing forgets it ({@link #copyClosed}).
  */
+@Internal
 public final class GeneratedRuns {
 
     private static final String LOG = "[dungeon] ";

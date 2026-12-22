@@ -1,5 +1,7 @@
 package com.ziggfreed.common.instance.dungeon.layout;
 
+import com.ziggfreed.common.util.Internal;
+
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashSet;
@@ -15,6 +17,7 @@ import javax.annotation.Nullable;
  * case: trimmed and lower-cased, a blank one dropped. Lists keep their first-written order, never a hash order, so
  * a seed walks them the same way in every JVM.
  */
+@Internal
 public final class Words {
 
     private Words() {

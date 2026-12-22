@@ -5,6 +5,7 @@ import javax.annotation.Nonnull;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.events.StartWorldEvent;
 import com.ziggfreed.common.i18n.Msg;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 import com.ziggfreed.common.worldmap.WorldMapMarkers;
 
@@ -13,6 +14,7 @@ import com.ziggfreed.common.worldmap.WorldMapMarkers;
  * goes on its map as a native point of interest every player in the copy sees, named by its {@code NameKey}. The
  * markers go with the copy.
  */
+@Internal
 public final class HubMarkers {
 
     private HubMarkers() {

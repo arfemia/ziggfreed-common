@@ -13,7 +13,7 @@ import javax.annotation.Nonnull;
  * <p><b>The named-arg form is not a style choice.</b> The engine's parser binds arguments by NAME,
  * so a positional line silently binds nothing.
  */
-public final class NpcCommandLine {
+final class NpcCommandLine {
 
     /** The command family every NPC placement admin verb hangs off. */
     public static final String FAMILY = "zignpc";

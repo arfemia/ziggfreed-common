@@ -45,7 +45,7 @@ import com.ziggfreed.common.util.SafeLog;
  * engine's atomic write with a {@code .bak}, a {@code version} leaf), so a torn file reads
  * the copy before it rather than loading as no marker at all.
  */
-public final class NpcPlacementStore {
+final class NpcPlacementStore {
 
     /** Joiner for the composite (world, roleKey) key; NUL cannot appear in either part. */
     private static final char KEY_SEP = '\0';

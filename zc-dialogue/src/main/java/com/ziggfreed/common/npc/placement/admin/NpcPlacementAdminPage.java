@@ -75,7 +75,7 @@ import com.ziggfreed.common.util.SafeLog;
  * live text rides along on all of them ({@link ZigSearchRow#carry}) so a Place click after typing
  * still knows what was typed.
  */
-public final class NpcPlacementAdminPage extends ToastablePage<NpcPlacementAdminEventData> {
+final class NpcPlacementAdminPage extends ToastablePage<NpcPlacementAdminEventData> {
 
     static final String PAGE_TEMPLATE = "Pages/ZigNpcPlacementAdminPage.ui";
 

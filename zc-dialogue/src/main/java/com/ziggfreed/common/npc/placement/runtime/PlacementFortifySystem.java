@@ -21,6 +21,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.systems.BalancingInitialisationSystem;
 import com.ziggfreed.common.npc.placement.asset.NpcPlacementAsset;
 import com.ziggfreed.common.npc.placement.asset.NpcPlacementConfig;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -39,6 +40,7 @@ import com.ziggfreed.common.util.SafeLog;
  * <p>Runs inside the store's add, so it edits only the holder it is handed: never a store call, a wake,
  * a pin or a ledger write. Never throws.
  */
+@Internal
 public final class PlacementFortifySystem extends HolderSystem<EntityStore> {
 
     @Nonnull

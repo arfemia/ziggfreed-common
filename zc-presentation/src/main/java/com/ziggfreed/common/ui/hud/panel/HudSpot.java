@@ -51,7 +51,7 @@ import com.ziggfreed.common.util.SafeLog;
  * @param id            the spot this was resolved from, or null for a document fallback or an
  *                      inline-only panel
  */
-public record HudSpot(@Nonnull HudPosition position, int columns, int rowsPerColumn,
+record HudSpot(@Nonnull HudPosition position, int columns, int rowsPerColumn,
         @Nullable HudSpotGap gap, @Nullable HudSpotCutout cutout, int minHeight, @Nullable String color,
         @Nullable String id) {
 

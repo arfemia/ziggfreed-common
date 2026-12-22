@@ -12,7 +12,7 @@ import com.ziggfreed.common.loot.claim.ClaimStore;
  * non-item rewards run through, and the locale-free words it paints. {@link #library()} is the library's own,
  * what the Claims tab opens.
  */
-public record ClaimsPageDeps(@Nonnull ClaimStore claims, @Nonnull InstanceRewardGranter.Sink sink,
+record ClaimsPageDeps(@Nonnull ClaimStore claims, @Nonnull InstanceRewardGranter.Sink sink,
                              @Nonnull ClaimsText text) {
 
     public ClaimsPageDeps {

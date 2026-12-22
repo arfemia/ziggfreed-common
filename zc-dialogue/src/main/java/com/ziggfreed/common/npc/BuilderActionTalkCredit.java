@@ -18,7 +18,7 @@ import com.hypixel.hytale.server.npc.instructions.Action;
  * to an {@code InteractionInstruction} exactly like the engine's own barter-shop action, so it runs
  * on a press-F rather than on some passing behaviour tick.
  */
-public class BuilderActionTalkCredit extends BuilderActionBase {
+class BuilderActionTalkCredit extends BuilderActionBase {
 
     @Nonnull
     protected final StringHolder npc = new StringHolder();

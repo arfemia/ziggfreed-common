@@ -20,7 +20,7 @@ import com.ziggfreed.common.npcbuilder.ZigBuilderActionBase;
  * Builds {@link ActionZigFeedback}: {@code {"Type": "ZigFeedback", "Moment": "Encounter_Phase_Changed",
  * "ToMembers": true, "ToWorld": false, "Args": {"phase": "Enraged"}}}.
  */
-public class BuilderActionZigFeedback extends ZigBuilderActionBase {
+class BuilderActionZigFeedback extends ZigBuilderActionBase {
 
     protected final StringHolder moment = new StringHolder();
     protected final BooleanHolder toMembers = new BooleanHolder();

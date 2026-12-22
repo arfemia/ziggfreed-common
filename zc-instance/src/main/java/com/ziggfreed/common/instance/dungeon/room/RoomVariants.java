@@ -23,7 +23,7 @@ import com.ziggfreed.common.instance.dungeon.layout.SplitMix64;
  * tag map; never from an encounter or a marker holder (a spawn or patrol marker, an NPC, a prop), which carry none and
  * are always placed when their room places them.
  */
-public final class RoomVariants {
+final class RoomVariants {
 
     /** The tag key a variant is named under. */
     public static final String KEY = "ZigVariant";

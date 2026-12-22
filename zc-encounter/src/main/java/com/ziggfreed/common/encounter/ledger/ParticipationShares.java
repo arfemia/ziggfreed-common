@@ -1,5 +1,7 @@
 package com.ziggfreed.common.encounter.ledger;
 
+import com.ziggfreed.common.util.Internal;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -13,6 +15,7 @@ import javax.annotation.Nonnull;
  * Everybody's standing at the end of a run, most credited first. The one answer loot, feedback,
  * leaderboards and events all read, so nothing downstream re-derives credit.
  */
+@Internal
 public final class ParticipationShares {
 
     /** Nobody took part. */

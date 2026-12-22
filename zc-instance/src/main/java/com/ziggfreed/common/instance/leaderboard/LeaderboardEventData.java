@@ -4,6 +4,7 @@ import com.hypixel.hytale.codec.Codec;
 import com.hypixel.hytale.codec.KeyedCodec;
 import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.ziggfreed.common.ui.menu.ZigMenu;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The state event the leaderboard page round-trips. {@code action} is one of
@@ -17,6 +18,7 @@ import com.ziggfreed.common.ui.menu.ZigMenu;
  * {@code variant} (a picked thing's variant segment, value in {@code variant}) carry the split's state on every
  * binding too. On the shared menu's rail, a rail click carries {@code menu} and no action.
  */
+@Internal
 public class LeaderboardEventData {
 
     public String action;

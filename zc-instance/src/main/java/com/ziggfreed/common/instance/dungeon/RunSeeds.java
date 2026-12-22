@@ -7,6 +7,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.ziggfreed.common.instance.dungeon.layout.SplitMix64;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.PeriodMath;
 
 /**
@@ -24,6 +25,7 @@ import com.ziggfreed.common.util.PeriodMath;
  *
  * <p>Pure but for the random seed: {@link #daily} and {@link #dayOf} are plain arithmetic, the same on every JVM.
  */
+@Internal
 public final class RunSeeds {
 
     /** The stream a daily seed is drawn on, so it never equals the day's or the id's own stream of another use. */

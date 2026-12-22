@@ -10,6 +10,7 @@ import org.bson.BsonString;
 import org.bson.BsonValue;
 
 import com.ziggfreed.common.instance.dungeon.layout.QuarterTurns;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * How a room's logic turns with its room, pure: the blocks of a turned room land by cell index, the engine's
@@ -34,6 +35,7 @@ import com.ziggfreed.common.instance.dungeon.layout.QuarterTurns;
  * <p>A turn's yaw is {@code +pi/2} per quarter ({@link #yawRadians}); never the engine's
  * {@code PrefabRotation.getYaw()}, which reads {@code -pi/2} for one quarter turn.
  */
+@Internal
 public final class RoomTurns {
 
     /** The engine's block rotation keys, in quarter-turn order. */

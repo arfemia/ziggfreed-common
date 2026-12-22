@@ -48,7 +48,7 @@ import com.ziggfreed.common.util.SafeLog;
  * overrides rather than the file. A body that will not decode is reported by id and skipped,
  * leaving the stored conversation of that id standing.
  */
-public final class DialogueOverrides {
+final class DialogueOverrides {
 
     private static final DialogueOverrides INSTANCE = new DialogueOverrides();
 

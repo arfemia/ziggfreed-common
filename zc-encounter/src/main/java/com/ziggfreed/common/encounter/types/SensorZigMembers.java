@@ -14,7 +14,7 @@ import com.hypixel.hytale.server.npc.util.ComponentInfo;
 import com.ziggfreed.common.encounter.run.EncounterRuns;
 
 /** True while the encounter's live member count is inside {@code [min, max]}. */
-public class SensorZigMembers extends SensorBase {
+class SensorZigMembers extends SensorBase {
 
     private final int min;
     private final int max;

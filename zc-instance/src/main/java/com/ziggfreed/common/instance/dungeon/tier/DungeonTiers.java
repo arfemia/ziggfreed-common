@@ -28,6 +28,7 @@ import com.ziggfreed.common.instance.dungeon.DungeonConfig;
 import com.ziggfreed.common.instance.dungeon.DungeonRuns;
 import com.ziggfreed.common.party.Party;
 import com.ziggfreed.common.party.ZcParty;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * A dungeon's tiers as the running server reads them ({@link TierLadder} is the pure rule).
@@ -45,6 +46,7 @@ import com.ziggfreed.common.party.ZcParty;
  * record is read on their own world's thread, so a member elsewhere is asked when they come to a gate themselves (lead's
  * call). All of it on the asker's world thread.
  */
+@Internal
 public final class DungeonTiers {
 
     /** The library's stat whose per-dungeon lines count a player's clears (zc-stats' shipped file). */

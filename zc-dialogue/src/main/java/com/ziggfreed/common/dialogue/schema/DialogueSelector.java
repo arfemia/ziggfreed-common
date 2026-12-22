@@ -9,6 +9,7 @@ import javax.annotation.Nullable;
 import com.hypixel.hytale.codec.Codec;
 import com.hypixel.hytale.codec.KeyedCodec;
 import com.hypixel.hytale.codec.builder.BuilderCodec;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Which conversations a dialogue extension's lines go into, written on its {@code Dialogues} leaf:
@@ -23,6 +24,7 @@ import com.hypixel.hytale.codec.builder.BuilderCodec;
  * character is what an extension is for, so it is the unauthored answer and {@code Ids} narrows it.
  * {@code Exclude} always wins. Ids are matched without regard to case, like every id in the family.
  */
+@Internal
 public final class DialogueSelector {
 
     public static final BuilderCodec<DialogueSelector> CODEC =

@@ -12,6 +12,7 @@ import java.util.Map;
 import javax.annotation.Nonnull;
 
 import com.ziggfreed.common.instance.dungeon.layout.SplitMix64;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.PeriodMath;
 
 /**
@@ -23,6 +24,7 @@ import com.ziggfreed.common.util.PeriodMath;
  * <p>A week is the library's week, from Monday 00:00 UTC ({@link PeriodMath}), the window a dungeon's
  * {@code Rewards.Diminish} counts {@code Weekly} clears in.
  */
+@Internal
 public final class OmenDraw {
 
     /** How far a week's boundary is shifted from the epoch grid so it falls on a Monday. */

@@ -23,6 +23,7 @@ import com.ziggfreed.common.npc.placement.anchor.ZoneAnchorIndex;
 import com.ziggfreed.common.npc.placement.asset.NpcPlacementAsset;
 import com.ziggfreed.common.npc.placement.registry.AnchorResolverRegistry;
 import com.ziggfreed.common.npc.placement.registry.PlacementFactorRegistry;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 import com.ziggfreed.common.util.SplitMix64;
 
@@ -55,6 +56,7 @@ import com.ziggfreed.common.util.SplitMix64;
  * {@code WorldSpawnPoints}, which keeps one query per world on its way across passes and forces a
  * sweep when it lands, so the anchor places even after the reconciler's retry budget is spent.
  */
+@Internal
 public final class PlacementAnchors {
 
     /**

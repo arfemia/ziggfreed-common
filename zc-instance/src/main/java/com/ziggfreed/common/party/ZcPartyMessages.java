@@ -6,7 +6,7 @@ import javax.annotation.Nullable;
 import com.hypixel.hytale.server.core.Message;
 
 /** The library party's toasts and invite banner, each a line of {@code ziggfreedcommon.party.lang}. */
-public final class ZcPartyMessages implements PartyMessages {
+final class ZcPartyMessages implements PartyMessages {
 
     @Override
     @Nullable

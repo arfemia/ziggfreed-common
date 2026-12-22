@@ -15,7 +15,7 @@ import com.ziggfreed.common.instance.leaderboard.EncounterLeaderboardMessages;
  * arguments are built with are keys too: the engine resolves a command's description through its own
  * localization, so a plain English one would reach every reader untranslated.
  */
-public final class LeaderboardCommandMessages {
+final class LeaderboardCommandMessages {
 
     /** The key family every line here resolves under. */
     public static final String PREFIX = EncounterLeaderboardMessages.PREFIX + "command.";

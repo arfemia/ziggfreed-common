@@ -1,5 +1,7 @@
 package com.ziggfreed.common.instance.dungeon.layout;
 
+import com.ziggfreed.common.util.Internal;
+
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
@@ -16,6 +18,7 @@ import javax.annotation.Nullable;
  * are kept in id order, so the generator walks them the same way whatever order the files loaded in; a repeated id
  * keeps the last one given.
  */
+@Internal
 public final class RoomCatalogue {
 
     private final List<RoomSpec> rooms;

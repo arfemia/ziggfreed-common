@@ -10,6 +10,7 @@ import com.ziggfreed.common.dialogue.DialogueContext;
 import com.ziggfreed.common.quest.QuestStateReader;
 import com.ziggfreed.common.quest.QuestStatus;
 import com.ziggfreed.common.subject.Subject;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Notices a quest that an option's actions just PARKED for collection, so the conversation can take
@@ -25,6 +26,7 @@ import com.ziggfreed.common.subject.Subject;
  * <p>Every read is guarded whole: this runs inside a click handler, where a throw costs the player
  * their screen, and a watch that cannot read simply notices nothing.
  */
+@Internal
 public final class ParkedQuestWatch {
 
     /** The watch of a context nothing can be read for: it notices nothing. */

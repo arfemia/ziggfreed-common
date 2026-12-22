@@ -18,7 +18,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
  * told. A player with no stat bar HUD, or with a paint not yet due, costs one map read. Registered once, by
  * {@link StatBarBootstrap} (the system registry is class-keyed).
  */
-public final class StatBarTickSystem extends EntityTickingSystem<EntityStore> {
+final class StatBarTickSystem extends EntityTickingSystem<EntityStore> {
 
     @Nonnull
     private final Query<EntityStore> query = Query.and(PlayerRef.getComponentType(), Player.getComponentType());

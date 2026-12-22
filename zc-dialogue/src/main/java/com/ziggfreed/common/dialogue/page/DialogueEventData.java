@@ -3,8 +3,10 @@ package com.ziggfreed.common.dialogue.page;
 import com.hypixel.hytale.codec.Codec;
 import com.hypixel.hytale.codec.KeyedCodec;
 import com.hypixel.hytale.codec.builder.BuilderCodec;
+import com.ziggfreed.common.util.Internal;
 
 /** The option-click event the dialogue page round-trips: action + node + option index. */
+@Internal
 public class DialogueEventData {
 
     public String action;

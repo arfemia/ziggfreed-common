@@ -121,7 +121,7 @@ import com.ziggfreed.common.util.ZigScheduler;
  * ({@link HudBarDressing}): nothing at full opacity, else each overlay at its own hue and a
  * fraction of its shipped strength, pushed per painted fill row.
  */
-public abstract class HudPanelHud extends KeyedCustomHud {
+abstract class HudPanelHud extends KeyedCustomHud {
 
     /** A sweep fires this much after the earliest expiry, so a clock read a hair early still finds it past. */
     private static final long SWEEP_SLACK_MS = 20L;

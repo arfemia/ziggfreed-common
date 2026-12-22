@@ -73,7 +73,7 @@ import com.ziggfreed.common.util.SafeLog;
  * the notices keep their scroll; moving between the two views reopens the page on the other. Every exit of
  * {@link #handleDataEvent} answers the client.
  */
-public final class PartyBoardPage extends ToastablePage<PartyBoardEventData> {
+final class PartyBoardPage extends ToastablePage<PartyBoardEventData> {
 
     // The ids this page names in its own document live in PartyBoardIds, which PartyBoardPageIdsTest holds to it.
     private static final String PAGE_TEMPLATE = PartyBoardIds.PAGE_TEMPLATE;

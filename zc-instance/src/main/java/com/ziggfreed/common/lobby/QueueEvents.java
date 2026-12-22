@@ -18,7 +18,7 @@ import com.ziggfreed.common.event.NativeEventSeam;
  * dependency beyond the event classes; a host running without a bus (a harness, a unit JVM) redirects
  * the family through {@link #publishTo}.
  */
-public final class QueueEvents {
+final class QueueEvents {
 
     private static final NativeEventSeam SEAM = new NativeEventSeam("[lobby]");
 

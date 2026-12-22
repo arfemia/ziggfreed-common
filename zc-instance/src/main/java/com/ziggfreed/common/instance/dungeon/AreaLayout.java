@@ -13,6 +13,7 @@ import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.spawn.ISpawnProvider;
 import com.ziggfreed.common.codec.Vec3;
 import com.ziggfreed.common.instance.dungeon.layout.Cell;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.world.Facing;
 
 /**
@@ -38,6 +39,7 @@ import com.ziggfreed.common.world.Facing;
  * player arrives at the run's entry room ({@code dungeon/gen/GeneratedRuns}); {@link #arrival} is only the lane's
  * fallback.
  */
+@Internal
 public record AreaLayout(@Nonnull String dungeon, int areas, int spacing, double entryX, double entryY,
         double entryZ, float entryYaw, int runStride) {
 

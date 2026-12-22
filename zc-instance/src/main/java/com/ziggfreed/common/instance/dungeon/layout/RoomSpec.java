@@ -1,5 +1,7 @@
 package com.ziggfreed.common.instance.dungeon.layout;
 
+import com.ziggfreed.common.util.Internal;
+
 import java.util.Collection;
 import java.util.List;
 
@@ -31,6 +33,7 @@ import javax.annotation.Nullable;
  *                       the room's logic, in the engine's dot form (one prefab, never a pool); null for none. The
  *                       generator never reads it: {@code box} already covers it.
  */
+@Internal
 public record RoomSpec(@Nonnull String id, @Nonnull String prefab, @Nonnull Box box, @Nonnull List<DoorSpec> doors,
                        @Nonnull List<String> roles, @Nonnull List<String> tags, double weight, double depthMin,
                        double depthMax, @Nonnull List<String> needs, boolean keepMarkers, boolean keepContainers,

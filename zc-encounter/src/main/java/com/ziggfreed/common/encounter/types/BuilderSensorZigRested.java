@@ -17,7 +17,7 @@ import com.hypixel.hytale.server.npc.instructions.Sensor;
  * boss again, false while it rests. It takes no keys of its own; the rest itself is the binding
  * row's {@code Timing.Rest}, stamped on the encounter entity at each defeat.
  */
-public class BuilderSensorZigRested extends BuilderSensorBase {
+class BuilderSensorZigRested extends BuilderSensorBase {
 
     @Nonnull
     @Override

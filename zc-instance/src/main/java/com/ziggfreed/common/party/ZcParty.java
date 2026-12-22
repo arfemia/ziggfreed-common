@@ -4,6 +4,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.ziggfreed.common.party.page.PartyPageDeps;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The library's one default party (R258): a {@link PartyService} every server running this library has, so a
@@ -16,6 +17,7 @@ import com.ziggfreed.common.party.page.PartyPageDeps;
  * already built, with its parties. Its page deps carry no queue handler, so the party page shows no Queue
  * button and no privacy toggle.
  */
+@Internal
 public final class ZcParty {
 
     /** The game id the service stamps on its parties, and the settings id it reads. */

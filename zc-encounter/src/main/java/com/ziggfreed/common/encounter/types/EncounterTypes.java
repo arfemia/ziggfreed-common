@@ -6,6 +6,7 @@ import javax.annotation.Nonnull;
 
 import com.hypixel.hytale.server.npc.NPCPlugin;
 import com.ziggfreed.common.encounter.event.Encounters;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -36,6 +37,7 @@ import com.ziggfreed.common.util.SafeLog;
  * a blocking action list waits on it until it says otherwise. {@code ActionsAlwaysFinishTest} pins
  * that where it is written.
  */
+@Internal
 public final class EncounterTypes {
 
     public static final String GRANT = "ZigGrant";

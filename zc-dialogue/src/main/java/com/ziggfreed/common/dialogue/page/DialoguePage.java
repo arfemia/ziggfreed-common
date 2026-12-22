@@ -48,6 +48,7 @@ import com.ziggfreed.common.ui.route.DestinationContext;
 import com.ziggfreed.common.ui.route.DestinationKind;
 import com.ziggfreed.common.ui.route.Destinations;
 import com.ziggfreed.common.ui.toast.ToastablePage;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -87,6 +88,7 @@ import com.ziggfreed.common.util.SafeLog;
  * page is open, so finishing a quest mid-conversation shows its toast here without the page knowing
  * a quest exists.
  */
+@Internal
 public class DialoguePage extends ToastablePage<DialogueEventData> {
 
     private static final String PAGE_TEMPLATE = "Pages/ZigDialoguePage.ui";

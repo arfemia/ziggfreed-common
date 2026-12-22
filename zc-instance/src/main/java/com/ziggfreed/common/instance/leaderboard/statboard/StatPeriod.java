@@ -16,6 +16,7 @@ import javax.annotation.Nullable;
 
 import com.ziggfreed.common.occurrence.Occurrence;
 import com.ziggfreed.common.occurrence.OccurrenceSource;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * One stat period as the board runs it, resolved from its file: which window a stat moving now lands
@@ -43,6 +44,7 @@ import com.ziggfreed.common.occurrence.OccurrenceSource;
  *                 showing only on a section holding such a line in its running window; null ranks every line
  *                 on every section
  */
+@Internal
 public record StatPeriod(@Nonnull String id, @Nonnull PeriodKind kind, @Nullable String nameKey, int order,
                          @Nonnull ZoneId zone, @Nonnull DayOfWeek startsOn, int keep,
                          @Nullable LocalDateTime from, @Nullable LocalDateTime to, @Nullable String event,

@@ -17,7 +17,7 @@ import com.ziggfreed.common.instance.result.ResultsMessages;
  * so each is a bare key; the lines that carry a value, the run's length and the two score lines, go on
  * {@code TextSpans}, so each is one key with its parameter, filled on the reader's client.
  */
-public final class DungeonResultsMessages implements ResultsMessages {
+final class DungeonResultsMessages implements ResultsMessages {
 
     /** The library's own words. */
     public static final DungeonResultsMessages LIBRARY = new DungeonResultsMessages();

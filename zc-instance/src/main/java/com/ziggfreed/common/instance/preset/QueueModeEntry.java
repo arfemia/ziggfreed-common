@@ -1,5 +1,7 @@
 package com.ziggfreed.common.instance.preset;
 
+import com.ziggfreed.common.util.Internal;
+
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
@@ -15,6 +17,7 @@ import javax.annotation.Nullable;
  * @param order      the left-to-right sort order among enabled cards (ascending)
  * @param labelKey   an optional lang-key override for the card label; {@code null} -> the consumer's default label
  */
+@Internal
 public record QueueModeEntry(@Nonnull QueueModeId mode, boolean enabled, @Nonnull String iconItemId,
                              int order, @Nullable String labelKey) {
 }

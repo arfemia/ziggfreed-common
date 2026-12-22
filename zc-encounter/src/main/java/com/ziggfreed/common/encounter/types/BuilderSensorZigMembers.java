@@ -19,7 +19,7 @@ import com.hypixel.hytale.server.npc.instructions.Sensor;
  * nobody is inside, {@code [3, 99]} while three or more are. The wipe test a script cannot otherwise
  * express.
  */
-public class BuilderSensorZigMembers extends BuilderSensorBase {
+class BuilderSensorZigMembers extends BuilderSensorBase {
 
     protected final NumberArrayHolder count = new NumberArrayHolder();
 

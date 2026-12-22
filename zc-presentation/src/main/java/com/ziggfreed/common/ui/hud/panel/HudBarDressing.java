@@ -24,7 +24,7 @@ import com.ziggfreed.common.ui.hud.card.HudCardLook;
  * @param gloss the eight-digit hex to push on {@code #Track #Fill #Gloss}
  * @param shade the eight-digit hex to push on {@code #Track #Fill #Base}
  */
-public record HudBarDressing(@Nonnull String well, @Nonnull String gloss, @Nonnull String shade) {
+record HudBarDressing(@Nonnull String well, @Nonnull String gloss, @Nonnull String shade) {
 
     /** The well's colour, the documents' {@code @TrackWell}. */
     public static final String WELL_RGB = "#05080c";

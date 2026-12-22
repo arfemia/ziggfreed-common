@@ -10,7 +10,7 @@ import com.ziggfreed.common.ui.menu.ZigMenu;
  * {@code choice} (a dropdown changed, its value under {@code @Value}), {@code tile} or {@code close};
  * {@code Row} is the drawn row's index; a rail click carries {@code Menu} instead.
  */
-public class SettingsEventData {
+class SettingsEventData {
 
     public String action;
     public String row;

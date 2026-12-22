@@ -19,7 +19,7 @@ import com.ziggfreed.common.ui.hud.panel.HudPanels;
  * A display the owner switched off for everyone shows no rows; a lock hides its own row; a sub-heading
  * over no row goes too. The words never say "bar" or "panel": a display is named by its own file.
  */
-public final class NotificationSettings {
+final class NotificationSettings {
 
     public static final String ID = "notifications";
     public static final String LEVEL = "notifications.level";

@@ -43,7 +43,7 @@ import com.ziggfreed.common.util.SafeLog;
  *
  * <p>The temple hub's two pads run it ({@code Zc_Hub_Door_Temple}, {@code Zc_Hub_Door_Overworld}).
  */
-public final class ZigOpenInteraction extends SimpleInstantInteraction {
+final class ZigOpenInteraction extends SimpleInstantInteraction {
 
     /** The authored {@code "Type"} name. */
     public static final String TYPE_NAME = "ZigOpen";

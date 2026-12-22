@@ -58,7 +58,7 @@ import com.ziggfreed.common.util.SafeLog;
  * <p>Every step is guarded: an unreadable authored destination or a handler that throws each degrade
  * to doing less, never to an exception inside the interaction.
  */
-public class ActionPlacementInteract extends ActionBase {
+class ActionPlacementInteract extends ActionBase {
 
     /** The conversation this ROLE opens when no placement stamp says otherwise, or null. */
     @Nullable
