@@ -715,6 +715,66 @@ $ZS = "ZigStyles.ui";
   }
 };
 
+// ── @ZigPickTile: one thing to pick whose whole line is its name (a stat with its number: PickTilePainter), the tile one
+// Button on the Memories tile, @Width x @Height: #Pic at @Pic, #Name (up to four lines, @TextWidth wide, a fixed
+// width so a wrapping line never measures against a squeezed one) and #State, one short line under it in its tone's
+// colour, hidden without one. #Veil dims the picture of a tile that does not apply now. @TextWidth is @Width less the
+// 12 and 10 of padding, @Pic and the 10 after it. Nothing inside carries a tooltip, so a click anywhere reaches it. ──
+@ZigPickTile = Button {
+  @Width = 290;
+  @Height = 100;
+  @Pic = 40;
+  @TextWidth = 218;
+  Anchor: (Width: @Width, Height: @Height);
+  LayoutMode: Left;
+  Padding: (Left: 12, Right: 10);
+  Style: $ZS.@ZigTileStyle;
+
+  Group #PicCol {
+    Anchor: (Width: @Pic, Right: 10);
+    LayoutMode: Middle;
+
+    Group #PicBox {
+      Anchor: (Width: @Pic, Height: @Pic);
+      LayoutMode: Full;
+
+      Group #Pic {
+        Anchor: (Width: @Pic, Height: @Pic);
+
+        AssetImage #IcoTex {
+          Anchor: (Width: @Pic, Height: @Pic);
+          Visible: false;
+          FallbackTexturePath: "UI/Custom/Common/Glyphs/Blank.png";
+        }
+      }
+
+      Group #Veil {
+        Anchor: (Full: 0);
+        Background: (Color: $ZK.@ZigVeilLocked);
+        Visible: false;
+      }
+    }
+  }
+
+  Group #Words {
+    Anchor: (Width: @TextWidth);
+    LayoutMode: Middle;
+
+    Label #Name {
+      Anchor: (Width: @TextWidth);
+      Text: "";
+      Style: (FontSize: $ZT.@ZigFontBody, TextColor: $ZK.@ZigInkStrong, RenderBold: true, VerticalAlignment: Center, Wrap: true, WrapMaxLines: 4);
+    }
+
+    Label #State {
+      Anchor: (Width: @TextWidth, Height: 18);
+      Text: "";
+      Visible: false;
+      Style: (FontSize: $ZT.@ZigFontCaption, TextColor: $ZK.@ZigInkMuted, RenderBold: true, VerticalAlignment: Center, Wrap: true, WrapMaxLines: 1);
+    }
+  }
+};
+
 // ── @ZigSectionHeader: a section's label, an optional meta and link at the end, a 1px rule under. ──
 // The label is #HeadLabel, so "#Head #Label" can only mean the link's own label. The meta is as wide as its words, up
 // to 280 (vanilla's MaxWidth label, WorldEventPanelPage.ui #PageTitle), so the label takes every pixel the meta does not
@@ -828,7 +888,7 @@ $ZS = "ZigStyles.ui";
 };
 
 // ── @ZigDetailPage: the reading page. It fills its parent (a 750 x 772 card in the book, 640 wide elsewhere). ──
-// #DHeader: picture, title (two lines), meta and a faint sub-meta (as many lines as their words need), badge pills, and one labelled toggle (Pin, Track);
+// #DHeader: picture, title, meta and a faint sub-meta (as many lines as their words need), badge pills, and one labelled toggle (Pin, Track);
 // #DProgress; #DLead, the reading paragraph; #DBlocks, the scrolling host of Pages/ZigDetailBlock.ui blocks;
 // #DActions, the action bar the page binds once.
 @ZigDetailPage = Group {

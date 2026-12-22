@@ -26,10 +26,13 @@ import com.ziggfreed.common.loot.reward.RewardChip;
  *
  * <p>{@code sub} is a line under the text (a bullet's line under its name, {@link #bullet}), drawn a step smaller in
  * the body ink and wrapping the same way; null for none.
+ *
+ * <p>{@code dimmed} is a line that says what does not apply now (a bonus waiting on its condition): its words, its count
+ * and its picture a step back, its {@code sub}, which says why, as plain as ever.
  */
 public record DetailLine(@Nonnull Picture picture, @Nonnull Message text, @Nullable Message count, @Nullable Pill tag,
         @Nonnull Tick tick, @Nullable String selectId, boolean current, @Nullable Message tooltip,
-        @Nullable String quality, @Nullable Message sub) {
+        @Nullable String quality, @Nullable Message sub, boolean dimmed) {
 
     public DetailLine {
         Objects.requireNonNull(text, "text");
@@ -37,6 +40,13 @@ public record DetailLine(@Nonnull Picture picture, @Nonnull Message text, @Nulla
         tick = tick == null ? Tick.NONE : tick;
         selectId = selectId == null || selectId.isBlank() ? null : selectId;
         quality = quality == null || quality.isBlank() ? null : quality;
+    }
+
+    /** A line that applies as it stands, the common case. */
+    public DetailLine(@Nonnull Picture picture, @Nonnull Message text, @Nullable Message count, @Nullable Pill tag,
+            @Nonnull Tick tick, @Nullable String selectId, boolean current, @Nullable Message tooltip,
+            @Nullable String quality, @Nullable Message sub) {
+        this(picture, text, count, tag, tick, selectId, current, tooltip, quality, sub, false);
     }
 
     /** A line with no line under its text, the common case. */
@@ -90,13 +100,13 @@ public record DetailLine(@Nonnull Picture picture, @Nonnull Message text, @Nulla
     /** This line with {@code tooltip} on its picture. */
     @Nonnull
     public DetailLine withTooltip(@Nullable Message tooltip) {
-        return new DetailLine(picture, text, count, tag, tick, selectId, current, tooltip, quality, sub);
+        return new DetailLine(picture, text, count, tag, tick, selectId, current, tooltip, quality, sub, dimmed);
     }
 
     /** This line shown as the item quality {@code quality} names on a reward card (null or blank for none). */
     @Nonnull
     public DetailLine withQuality(@Nullable String quality) {
-        return new DetailLine(picture, text, count, tag, tick, selectId, current, tooltip, quality, sub);
+        return new DetailLine(picture, text, count, tag, tick, selectId, current, tooltip, quality, sub, dimmed);
     }
 
     /**
@@ -106,12 +116,24 @@ public record DetailLine(@Nonnull Picture picture, @Nonnull Message text, @Nulla
      */
     @Nonnull
     public DetailLine withSelect(@Nullable String selectId) {
-        return new DetailLine(picture, text, count, tag, tick, selectId, current, tooltip, quality, sub);
+        return new DetailLine(picture, text, count, tag, tick, selectId, current, tooltip, quality, sub, dimmed);
+    }
+
+    /** This line drawn as one that does not apply now, or not. */
+    @Nonnull
+    public DetailLine withDimmed(boolean dimmed) {
+        return new DetailLine(picture, text, count, tag, tick, selectId, current, tooltip, quality, sub, dimmed);
+    }
+
+    /** This line with {@code count} at its end (null for none). */
+    @Nonnull
+    public DetailLine withCount(@Nullable Message count) {
+        return new DetailLine(picture, text, count, tag, tick, selectId, current, tooltip, quality, sub, dimmed);
     }
 
     /** This line with {@code sub} under its text (null for none). */
     @Nonnull
     public DetailLine withSub(@Nullable Message sub) {
-        return new DetailLine(picture, text, count, tag, tick, selectId, current, tooltip, quality, sub);
+        return new DetailLine(picture, text, count, tag, tick, selectId, current, tooltip, quality, sub, dimmed);
     }
 }

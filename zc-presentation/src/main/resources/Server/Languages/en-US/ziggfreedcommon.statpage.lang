@@ -1,0 +1,58 @@
+# The Your Stats page (stats/page/StatsPage): what gives a player each stat. The file name is the key PREFIX: an entry
+# here resolves as ziggfreedcommon.statpage.<key>. menu.tab is its label on the menu's rail, at most 20 letters.
+menu.tab = Your Stats
+title = Your Stats
+lead = Everything you wear, learn, eat and drink that changes your stats. Pick a stat to see what gives it to you.
+
+# The first group button, every group at once. The groups' own names are in ziggfreedcommon.statgroup.lang.
+group.all = All
+
+# Under a stat's name on its tile.
+state.capped = At its cap
+state.idle = Not counting now
+
+# A player nothing gives any other stat yet.
+where = Talents, gear and food give you more stats. Each one shows up here once something gives it to you.
+
+# A stat's page. {0} is an amount, written by percent below for a stat that is a percent.
+percent = {0, number}%
+cap.both = {0} counts, you have {1}
+cap.at = {0} is the most that counts
+nothing = Nothing gives you this yet.
+unread = This could not be read right now.
+
+# Why what counts and what you have differ without a cap: a bonus paid for each foe near you, one that is as low as it
+# can go, one this world or game mode switches off, and one with no reason to name.
+held.each_foe = {0} counts right now, because it adds up for each foe near you
+held.floor = It cannot go below {0}, and you have {1}
+held.off_here = Only {0} of your {1} counts in this world or game mode
+held.plain = {0} counts right now, you have {1}
+
+# In place of a name, for a stat another page linked to that this one does not show.
+unlisted = This stat
+
+# Its two lists.
+section.counting = What gives it
+section.waiting = Not counting now
+
+# What the stat's file starts everyone at.
+base = Everyone starts with
+
+# A bonus that multiplies ({0} is 1.1 for a tenth more), and one that would.
+multiplies = Multiplies it by {0, number}
+times = x{0, number}
+
+# When a bonus counts. {0} is the condition in the words talents use, such as "while you hold a block" or "on hits
+# against Undead".
+when = Counts {0}
+when.off_here = Does not work in this world or game mode
+when.unknown = Waiting for something it needs
+
+# Several bonuses that pay at most {0} between them.
+shared = At most {0} together with others like it
+
+# Another stat of yours that is added on top of this one ("Damage: +10%"), under its name.
+beside = Added on top of this one
+
+# A bonus whose source could not be read.
+row.unknown = Something else

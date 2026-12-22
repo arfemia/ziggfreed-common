@@ -1,17 +1,12 @@
 package com.ziggfreed.common.loot.stamp;
 
 import java.util.Locale;
-import java.util.Map;
 
-import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
-import com.hypixel.hytale.assetstore.AssetExtraInfo;
-import com.hypixel.hytale.server.core.modules.entitystats.asset.EntityStatType;
 import com.ziggfreed.common.icon.IconSpec;
 import com.ziggfreed.common.icon.Textures;
 import com.ziggfreed.common.inventory.ItemIds;
-import com.ziggfreed.common.util.SafeLog;
 
 /**
  * The picture standing for ONE native stat wherever a page draws a stat beside what raises it (a talent that adds
@@ -50,8 +45,8 @@ public final class StatPictures {
             return null;
         }
         String id = statId.trim();
-        IconSpec authored = shipped(authored(id));
-        return authored != null ? authored : shipped(fromTag(tag(id)));
+        IconSpec authored = shipped(StatDeclarations.authored(id, StatDisplayAsset::getIcon));
+        return authored != null ? authored : shipped(fromTag(StatDeclarations.tag(id, TAG)));
     }
 
     /**
@@ -78,31 +73,5 @@ public final class StatPictures {
             return IconSpec.ofItem(spec.itemId());
         }
         return Textures.ships(spec.texturePath()) ? IconSpec.ofTexture(spec.texturePath()) : null;
-    }
-
-    @Nullable
-    private static IconSpec authored(@Nonnull String statId) {
-        try {
-            StatDisplayAsset file = StatDisplayConfig.getInstance().resolve(statId.toLowerCase(Locale.ROOT));
-            return file == null ? null : file.getIcon();
-        } catch (Throwable t) {
-            // A page asks while it is built; a config not loaded yet is a miss, never a fault.
-            return null;
-        }
-    }
-
-    /** The first value of the loaded stat's {@value #TAG} tag (its Parent's merged in), or null. */
-    @Nullable
-    private static String tag(@Nonnull String statId) {
-        try {
-            EntityStatType type = EntityStatType.getAssetMap().getAsset(statId);
-            AssetExtraInfo.Data data = type == null ? null : EntityStatType.CODEC.getData(type);
-            Map<String, String[]> tags = data == null ? null : data.getRawTags();
-            String[] values = tags == null ? null : tags.get(TAG);
-            return values == null || values.length == 0 ? null : values[0];
-        } catch (Throwable t) {
-            SafeLog.fine("[stat] a stat's picture tag could not be read: " + t.getMessage());
-            return null;
-        }
     }
 }

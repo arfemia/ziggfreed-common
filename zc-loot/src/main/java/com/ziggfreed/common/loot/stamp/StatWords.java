@@ -80,6 +80,14 @@ public final class StatWords {
         return key != null && (LangCatalog.has(key) || isNamed(statId));
     }
 
+    /**
+     * Is {@code statId} one to show a player: it reads in words ({@link #isWorded}), and its own file does not keep it
+     * off item tooltips ({@code HideFromTooltip}, the game's own word for a stat that is not for reading)?
+     */
+    public static boolean isShown(@Nullable String statId) {
+        return isWorded(statId) && !StatDeclarations.hiddenFromTooltips(statId.trim());
+    }
+
     /** Is an amount of {@code statId} a percent, as its own tooltip row writes it? False for a stat with no row. */
     public static boolean isPercent(@Nullable String statId) {
         String key = rowKey(statId);

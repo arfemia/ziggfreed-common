@@ -19,5 +19,5 @@
     }
   ],
   "HideFromTooltip": false,
-  "Tags": { "ZigOwnerPool": [ "true" ] }
+  "Tags": { "ZigStatGroup": [ "Body" ], "ZigOwnerPool": [ "true" ] }
 }

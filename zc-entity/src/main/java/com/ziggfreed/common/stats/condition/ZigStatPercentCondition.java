@@ -15,7 +15,6 @@ import com.hypixel.hytale.server.core.modules.entitystats.EntityStatValue;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.factor.FactorNames;
 import com.ziggfreed.common.factor.HytaleFactors;
-import com.ziggfreed.common.i18n.Msg;
 
 /**
  * An entity condition: is one of its stats inside a band of its range, in percent ({@code EntityStatValue.asPercentage},
@@ -97,12 +96,12 @@ public final class ZigStatPercentCondition extends EntityStatBoundCondition
     /** The band in the words of {@code family} ({@code target.stat.*} or {@code while.stat.*}), Inverse applied. */
     @Nonnull
     private Message bandWords(@Nonnull String family) {
-        Message stat = unknownStat == null ? Msg.raw("") : FactorNames.name("hytale:stat", unknownStat);
-        if (stat == null) {
-            stat = Msg.raw(unknownStat);
-        }
+        Message stat = unknownStat == null ? null : FactorNames.name("hytale:stat", unknownStat);
         Message words;
-        if (below != null && Double.isFinite(below) && above != null && Double.isFinite(above)) {
+        if (stat == null) {
+            // A stat nobody named: the plain line, never its id.
+            words = ActWords.line(family + ".other");
+        } else if (below != null && Double.isFinite(below) && above != null && Double.isFinite(above)) {
             words = ActWords.line(family + ".stat.between", above, below, stat);
         } else if (below != null && Double.isFinite(below)) {
             words = ActWords.line(family + ".stat.below", below, stat);

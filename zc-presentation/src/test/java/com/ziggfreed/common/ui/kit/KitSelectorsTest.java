@@ -188,6 +188,21 @@ class KitSelectorsTest {
     }
 
     @Test
+    void thePickTilePainterAddressesOnlyDeclaredIds() throws IOException {
+        List<PickTile> tiles = List.of(
+                new PickTile("a", Message.raw("A: 1"), Picture.texture(TEXTURE), Message.raw("At its cap"), Tone.COLLECT,
+                        false, true),
+                new PickTile("b", Message.raw("B: 0"), Picture.NONE, null, Tone.NEUTRAL, true, false));
+        Recorder r = new Recorder(Map.of());
+        PickTilePainter.grid(r.cmd(), r.events(), "#Grid", tiles, t -> EventData.of("Pick", t.id()));
+        PickTilePainter.large(r.cmd(), r.events(), "#Row", tiles, t -> EventData.of("Pick", t.id()));
+        r.record();
+        PickTilePainter.repaintLarge(r.cmd(), "#Row", tiles);
+        r.record();
+        r.assertDeclared("PickTilePainter");
+    }
+
+    @Test
     void theRewardCardPainterAddressesOnlyDeclaredIds() throws IOException {
         // Both faces, a plain card naming a rarity and one naming none, the divider between the two runs (which shifts
         // every later card's index), an item on its own quality's slot art, one on the quality its line names, one
@@ -1167,6 +1182,7 @@ class KitSelectorsTest {
         }
         lines.add(DetailLine.of(Picture.tooltipItem("No_Such_Item").or(Picture.texture(TEXTURE)),
                 Message.raw("Reward")));
+        lines.add(DetailLine.of(Picture.NONE, Message.raw("Waiting")).withCount(Message.raw("+5")).withDimmed(true));
         DetailBlock block = new DetailBlock("b", Message.raw("Objectives"), Message.raw("In order"), lines);
         List<DetailAction> actions = List.of(
                 new DetailAction(ActionSlot.PRIMARY, Message.raw("Collect"), ActionLook.COLLECT, "c", null, true, null),

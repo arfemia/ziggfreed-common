@@ -120,7 +120,7 @@ class PageOpenCostHarnessTest {
 
     /**
      * The rail a menu page paints for the MMO: its Skills heading and six tabs (Skills with its points line), the rule,
-     * then the library's seven tabs (the Almanac with its season line); the Skills tab selected; zc's default palette.
+     * then the library's tabs (the Almanac with its season line); the Skills tab selected; zc's default palette.
      */
     private static void rail(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events) {
         ZigMenu.clearForTests();

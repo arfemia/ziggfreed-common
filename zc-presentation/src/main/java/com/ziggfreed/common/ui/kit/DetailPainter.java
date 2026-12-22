@@ -27,7 +27,8 @@ import com.ziggfreed.common.ui.icon.IconRenderer;
  * {@code #Secondary}, {@code #Primary}).
  *
  * <p>A line whose picture is the kit's bullet ({@link DetailLine#bullet}) shows its slot's diamond and its words in
- * the bullet name style; a line with a line under its words ({@link DetailLine#sub}) shows it. Every line wraps onto as
+ * the bullet name style; a line with a line under its words ({@link DetailLine#sub}) shows it; a dimmed one draws its
+ * words, its count and its picture a step back. Every line wraps onto as
  * many lines as its words need and grows with them (the template fixes no height), its tick, picture, count and pill
  * level with its first line.
  *
@@ -213,6 +214,10 @@ public final class DetailPainter {
         KitPaint.text(cmd, line + " #LineText", data.text());
         if (data.current()) {
             cmd.set(line + " #LineText.Style.TextColor", ZigTokens.INK_BRIGHT);
+        } else if (data.dimmed()) {
+            cmd.set(line + " #LineText.Style.TextColor", ZigTokens.INK_MUTED);
+            cmd.set(line + " #Count.Style.TextColor", ZigTokens.INK_MUTED);
+            cmd.set(slot + " #Dim.Visible", true);
         }
         KitPaint.optional(cmd, line + " #LineSub", data.sub());
         KitPaint.optional(cmd, line + " #Count", data.count());

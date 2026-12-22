@@ -27,6 +27,7 @@ import com.ziggfreed.common.stats.StatHolds;
  * @param capped        whether more of the stat adds nothing now: something gives it or stands beside it, and it has
  *                      filled its room, alone or together. The game's own share beside a damage bonus stands outside the
  *                      ceiling, so it never fills it; beside a resistance it takes its room first
+ * @param held          what else than a cap parts {@code counts} from what the player has
  * @param ceiling       the most of the stat and {@code sharedWith} together that counts, as the reader that enforces it
  *                      says, or null when nothing caps them
  * @param ownCeiling    the most of the stat alone, where its own file bounds it beside {@code ceiling} (a conditional
@@ -38,11 +39,24 @@ import com.ziggfreed.common.stats.StatHolds;
  *                      {@link StatContribution#inTotal} fold with {@code base} to {@code total}
  */
 public record StatLine(@Nonnull String statId, double base, double total, double counts, boolean capped,
-        @Nullable Double ceiling, @Nullable Double ownCeiling, @Nonnull List<StatHolds.Share> sharedWith,
-        @Nonnull List<StatContribution> contributions) {
+        @Nonnull Held held, @Nullable Double ceiling, @Nullable Double ownCeiling,
+        @Nonnull List<StatHolds.Share> sharedWith, @Nonnull List<StatContribution> contributions) {
+
+    /** What else than a cap parts {@code counts} from what the player has. */
+    public enum Held {
+        /** Nothing the sheet can name: where the two differ, a page says no reason. */
+        PLAIN,
+        /** The sum is under the least its reader takes, so {@code counts} is that least. */
+        FLOORED,
+        /** The stat is paid once for each foe near, and more than one is. */
+        EACH_FOE,
+        /** Its reader is switched off where the player stands (this world, this game mode). */
+        OFF_HERE
+    }
 
     public StatLine {
         Objects.requireNonNull(statId, "statId");
+        Objects.requireNonNull(held, "held");
         sharedWith = List.copyOf(sharedWith);
         contributions = List.copyOf(contributions);
     }

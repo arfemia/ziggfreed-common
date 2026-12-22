@@ -55,6 +55,9 @@ $ZW = "../Common/ZigKit.ui";
 //   #Bullet      the picture slot's diamond, the game's own Common/BulletIcon.png at 10px, shown in place of a picture
 //                for a line whose picture is the kit's bullet (Picture.BULLET); its words take the bullet name style
 //   #LineSub     a line under #LineText, hidden until a line has one, wrapping the same way
+//
+// And one for a line that does not apply now (a bonus waiting on its condition):
+//   #Dim         a veil over the picture; the painter draws the words and the count a step back beside it
 
 Group #ZigDetailLine {
   LayoutMode: Full;
@@ -123,6 +126,12 @@ Group #ZigDetailLine {
       Group #Bullet {
         Anchor: (Left: 9, Top: 9, Width: 10, Height: 10);
         Background: "../Common/BulletIcon.png";
+        Visible: false;
+      }
+
+      Group #Dim {
+        Anchor: (Left: 0, Top: 0, Width: 28, Height: 28);
+        Background: (Color: $ZK.@ZigVeilLocked);
         Visible: false;
       }
     }

@@ -1,4 +1,5 @@
 {
-  "$Comment": "The game's Oxygen stat, the breath a swimmer holds, pictured by the game's diving helmet wherever a page draws it beside what raises it, such as a talent. Point Icon at another item or texture to change it.",
-  "Icon": { "ItemId": "Armor_Diving_Crude_Head" }
+  "$Comment": "The game's Oxygen stat, the breath a swimmer holds, pictured by the game's diving helmet wherever a page draws it beside what raises it, such as a talent, and listed under Body on the Your Stats page. Point Icon at another item or texture, or Group at another group, to change it.",
+  "Icon": { "ItemId": "Armor_Diving_Crude_Head" },
+  "Group": "Body"
 }

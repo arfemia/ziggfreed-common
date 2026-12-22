@@ -149,6 +149,7 @@ import com.ziggfreed.common.rune.RuneBootstrap;
 import com.ziggfreed.common.settings.PlayerSettings;
 import com.ziggfreed.common.settings.page.CombatSettings;
 import com.ziggfreed.common.settings.page.SettingsBootstrap;
+import com.ziggfreed.common.stats.page.StatsPageBootstrap;
 import com.ziggfreed.common.shop.asset.ShopConfig;
 import com.ziggfreed.common.commerce.fold.CommerceOwnerBindings;
 import com.ziggfreed.common.shop.asset.ShopEntryOwnerLayer;
@@ -524,6 +525,9 @@ public class ZiggfreedCommonPlugin extends JavaPlugin {
         // Notifications and Combat sections. zc-objectives fills the quest tracker and title sections from its own
         // bootstrap; a consumer adds its sections with ZigSettings.consumer.
         SettingsBootstrap.registerPage();
+        // Your Stats: its destination, its tab on the rail after Achievements, and the player's stats as its first source;
+        // another module lists something beside them with StatPageSources.register.
+        StatsPageBootstrap.registerPage();
         registerCritWordSeams();
         // The Almanac: its per-player record and connect hook, the owner's switch and its feature, its
         // destination, its moment counter and the /zigalmanac family. Its page store is registered with

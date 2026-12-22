@@ -126,6 +126,12 @@ public final class Msg {
         return key(NUM_KEY, value);
     }
 
+    /** {@link #num(long)} for a number that may hold a fraction ({@code 12.5}), a whole one shown whole. */
+    @Nonnull
+    public static Message num(double value) {
+        return key(NUM_KEY, value);
+    }
+
     /**
      * A count beside what it counts ("40 Bounty Tokens", "3 Iron Ore", "12 Stamina"): {@code count} a typed numeric
      * param, so the player's own client groups its digits, and {@code name} a nested {@link Message}. The library's
