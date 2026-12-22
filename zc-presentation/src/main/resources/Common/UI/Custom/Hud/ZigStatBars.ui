@@ -8,6 +8,11 @@
 // the #Lead spacer whose height is pushed when it sits below another HUD. Slots are positional
 // (#ZigStatBar<n>) and addressed by index from Java; their count MUST match StatBarLayout.SLOTS.
 //
+// #BarRow is what lines the bar up with the HUD beside it: a row as wide as the slot that stacks from the left, so
+// the bar starts at the Left pushed in its Anchor (where that HUD's content starts) however narrow it is. Straight in
+// the slot's own Top stack a bar narrower than the slot is centred by the client. The empty group after the bar
+// takes the rest of the row, so the row fills the slot.
+//
 // GEOMETRY, mirrored by StatBarLayout (ZigStatBarsDocumentTest holds the two together): a bar is 20 tall, its
 // padding 6 at each end and 2 above and below a 16 line; the name's box 60 wide, a 6 gap, the track (whatever
 // width is left, 10 tall, its padding 1), a 6 gap, the figure's box 36 wide. The fill's width is pushed, so
@@ -32,28 +37,35 @@ $ZT = "../Common/ZigType.ui";
 
   Group #Lead { Anchor: (Height: 0); }
 
-  Group #Bar {
-    Anchor: (Width: 240, Height: 20);
+  Group #BarRow {
     LayoutMode: Left;
-    Padding: (Horizontal: 6, Vertical: 2);
-    Background: @Scrim;
+    Anchor: (Height: 20);
 
-    Label #Label { Text: ""; Anchor: (Width: 60, Height: 16); Style: @NameStyle; }
-    Group { Anchor: (Width: 6); }
-    Group #Track {
-      FlexWeight: 1;
-      Anchor: (Height: 10, Top: 3);
-      Padding: (Full: 1);
-      Background: @TrackWell;
-      Group #Fill {
-        Anchor: (Left: 0, Top: 0, Bottom: 0, Width: 0);
-        Background: #4274a5;
-        Group #Gloss { Anchor: (Left: 0, Right: 0, Top: 0, Height: 3); Background: @Gloss; }
-        Group #Base { Anchor: (Left: 0, Right: 0, Bottom: 0, Height: 1); Background: @BaseShade; }
+    Group #Bar {
+      Anchor: (Left: 0, Width: 240, Height: 20);
+      LayoutMode: Left;
+      Padding: (Horizontal: 6, Vertical: 2);
+      Background: @Scrim;
+
+      Label #Label { Text: ""; Anchor: (Width: 60, Height: 16); Style: @NameStyle; }
+      Group { Anchor: (Width: 6); }
+      Group #Track {
+        FlexWeight: 1;
+        Anchor: (Height: 10, Top: 3);
+        Padding: (Full: 1);
+        Background: @TrackWell;
+        Group #Fill {
+          Anchor: (Left: 0, Top: 0, Bottom: 0, Width: 0);
+          Background: #4274a5;
+          Group #Gloss { Anchor: (Left: 0, Right: 0, Top: 0, Height: 3); Background: @Gloss; }
+          Group #Base { Anchor: (Left: 0, Right: 0, Bottom: 0, Height: 1); Background: @BaseShade; }
+        }
       }
+      Group { Anchor: (Width: 6); }
+      Label #Figure { Text: ""; Anchor: (Width: 36, Height: 16); Style: @FigureStyle; }
     }
-    Group { Anchor: (Width: 6); }
-    Label #Figure { Text: ""; Anchor: (Width: 36, Height: 16); Style: @FigureStyle; }
+
+    Group { FlexWeight: 1; }
   }
 };
 

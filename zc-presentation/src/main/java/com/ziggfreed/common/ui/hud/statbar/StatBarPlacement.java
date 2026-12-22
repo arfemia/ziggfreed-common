@@ -45,8 +45,8 @@ public final class StatBarPlacement {
                     (o, v) -> o.beside = v, o -> o.beside, (o, p) -> o.beside = p.beside)
             .documentation("The key of the HUD this bar sits against, as the mod that draws that HUD registers it "
                     + "(the key its own files or docs name). The bar takes that HUD's corner and offsets, so it "
-                    + "follows wherever its owner puts it, lines up with its left edge and matches the width of what "
-                    + "it shows, and hides whenever it hides. A HUD that sizes itself to its content has no height to "
+                    + "follows wherever its owner puts it, starts at the left edge of what it shows and matches the "
+                    + "width of that, and hides whenever it hides. A HUD that sizes itself to its content has no height to "
                     + "sit against, so a bar beside one is not drawn. Left out, or naming a HUD the player does not "
                     + "have, the bar stands at Position.")
             .add()

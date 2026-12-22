@@ -110,9 +110,18 @@ public abstract class KeyedCustomHud extends CustomUIHud {
     }
 
     /**
-     * How much of the box's width, from its left edge, holds what is drawn now: the whole width by default. A HUD
-     * whose content is left-aligned and narrower than its box at times (a row of slots, some hidden) answers less, so
-     * a piece drawn beside it lines up with what shows.
+     * How far in from the box's left edge what is drawn now starts, in pixels: 0 by default, the edge itself. A HUD
+     * whose content can start further in (a row of slots whose first is empty) answers where it does, so a piece drawn
+     * beside it starts there too.
+     */
+    public int contentLeft() {
+        return 0;
+    }
+
+    /**
+     * How wide what is drawn now is, from {@link #contentLeft()} to its right end: the whole box by default. A HUD
+     * whose content is narrower than its box at times (a row of slots, some hidden) answers less, so a piece drawn
+     * beside it is as wide as what shows.
      */
     public int contentWidth() {
         return panelWidth();

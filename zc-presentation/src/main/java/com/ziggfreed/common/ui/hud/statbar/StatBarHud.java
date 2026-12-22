@@ -38,9 +38,9 @@ import com.ziggfreed.common.util.SafeLog;
  * only what changed since the last one, so a full bar standing still costs nothing on the wire.
  *
  * <p>A bar beside another HUD reads that HUD at every paint ({@link KeyedCustomHud#currentPosition},
- * {@link KeyedCustomHud#showing}, its box and the width of what it shows), so an owner moving it, a player hiding it
- * or a slot coming and going moves or hides the bar on the next paint. A standing bar follows the player's own switch
- * that hides every HUD panel ({@link HudPreferences#isHideAll}).
+ * {@link KeyedCustomHud#showing}, its box, and where what it shows starts and how wide it is), so an owner moving
+ * it, a player hiding it or a slot coming and going moves or hides the bar on the next paint. A standing bar follows
+ * the player's own switch that hides every HUD panel ({@link HudPreferences#isHideAll}).
  */
 final class StatBarHud extends KeyedCustomHud {
 
@@ -183,8 +183,8 @@ final class StatBarHud extends KeyedCustomHud {
                 }
                 String side = hostKey.toLowerCase(Locale.ROOT) + (placement.below() ? "|below" : "|above");
                 int before = stacked.merge(side, 1, Integer::sum) - 1;
-                box = StatBarLayout.beside(hostAt, host.boxWidth(), host.boxHeight(), host.contentWidth(),
-                        placement.below(), placement.gap(), before);
+                box = StatBarLayout.beside(hostAt, host.boxWidth(), host.boxHeight(), host.contentLeft(),
+                        host.contentWidth(), placement.below(), placement.gap(), before);
             } else {
                 HudSpotPosition position = placement.position();
                 if (position == null || HudPreferences.isHideAll(playerRef) || !shows(bar, playerRef, player)) {
