@@ -1,6 +1,7 @@
 package com.ziggfreed.common.track.gain;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 
 import com.ziggfreed.common.track.GainCall;
 import com.ziggfreed.common.track.GainTerm;
@@ -55,13 +56,22 @@ public interface GainStep {
     /** {@link #times(double)} that says {@code giver} is what multiplies ({@link GainTerm#by}'s key). */
     @Nonnull
     static GainStep times(@Nonnull String giver, double multiplier) {
+        return times(giver, multiplier, null);
+    }
+
+    /**
+     * {@link #times(String, double)} that also says what a player reads where a multiplier of 0 stops the gain: the
+     * full lang key {@code stops}, {@code {0}} the track's name ({@link GainTerm#because}); null for nothing.
+     */
+    @Nonnull
+    static GainStep times(@Nonnull String giver, double multiplier, @Nullable String stops) {
         if (multiplier == 1.0) {
             return NONE;
         }
         double m = orNothing(multiplier);
         return (call, amount) -> {
             if (call.explaining()) {
-                call.say(GainTerm.multiplies(giver, m));
+                call.say(GainTerm.multiplies(giver, m).because(m == 0.0 ? stops : null));
             }
             return amount * m;
         };

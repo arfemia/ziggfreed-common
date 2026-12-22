@@ -11,6 +11,7 @@ import com.ziggfreed.common.loot.reward.RewardChips;
 import com.ziggfreed.common.loot.reward.RewardKinds;
 import com.ziggfreed.common.owner.OwnerFileBinding;
 import com.ziggfreed.common.owner.OwnerFileBindings;
+import com.ziggfreed.common.track.TrackBootstrap;
 import com.ziggfreed.common.track.command.ZigBoostCommand;
 import com.ziggfreed.common.track.gain.GainFactors;
 import com.ziggfreed.common.ui.owner.OwnerMenu;
@@ -22,9 +23,9 @@ import com.ziggfreed.common.util.Internal;
  * neutral one, the tiles on the buff bar, the native {@code ZigBoost} interaction Type and reward Type, the server
  * boosts' read from their file on {@code BootEvent} ({@link ServerBoosts#onBoot}), the {@code /zigboost} family,
  * the two owner files' owner-form bindings (the settings, and the boosts edited one at a time) and the owner menu's
- * Award Boost tile ({@link BoostGivePage}); the plugin-free half ({@link #registerVocabulary}) is the
- * {@code Boost} reward kind and its chip. The two stores (boosts, settings) are registered with the other
- * framework stores. Registration only ({@code RootRegistrationOnlyTest}).
+ * Award Boost tile ({@link BoostGivePage}); the plugin-free half ({@link #registerVocabulary}) is a
+ * boost's name as a giver, the {@code Boost} reward kind and its chip. The two stores (boosts, settings) are registered
+ * with the other framework stores. Registration only ({@code RootRegistrationOnlyTest}).
  */
 @Internal
 public final class BoostBootstrap {
@@ -62,8 +63,12 @@ public final class BoostBootstrap {
                 .icon("Potion_Empty"));
     }
 
-    /** The plugin-free half: the Boost reward kind and how it reads. Not guarded, as {@link #install} is not. */
+    /**
+     * The plugin-free half: a boost's name where a page lists what gives something, the Boost reward kind and how it
+     * reads. Not guarded, as {@link #install} is not.
+     */
     public static void registerVocabulary() {
+        BoostGivers.register(TrackBootstrap.OWNER);
         BoostRewardKind.registerInto(RewardKinds.shared());
         RewardChips.contribute(BoostRewardKind.chips());
     }

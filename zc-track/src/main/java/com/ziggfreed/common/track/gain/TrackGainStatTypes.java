@@ -2,6 +2,7 @@ package com.ziggfreed.common.track.gain;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -14,10 +15,12 @@ import java.util.concurrent.locks.ReadWriteLock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 import java.util.function.Supplier;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.hypixel.hytale.assetstore.AssetRegistry;
 import com.hypixel.hytale.assetstore.AssetStore;
@@ -26,6 +29,9 @@ import com.hypixel.hytale.assetstore.codec.ContainedAssetCodec;
 import com.hypixel.hytale.assetstore.map.IndexedLookupTableAssetMap;
 import com.hypixel.hytale.server.core.modules.entitystats.asset.EntityStatType;
 import com.ziggfreed.common.asset.AssetStoreWriter;
+import com.ziggfreed.common.loot.stamp.StatDeclarations;
+import com.ziggfreed.common.loot.stamp.StatGroups;
+import com.ziggfreed.common.loot.stamp.StatPictures;
 import com.ziggfreed.common.track.asset.TrackAsset;
 import com.ziggfreed.common.track.asset.TrackConfig;
 import com.ziggfreed.common.util.SafeLog;
@@ -44,6 +50,11 @@ import com.ziggfreed.common.util.SafeLog;
  * of the settings writes every made stat again where its shape moved. The id is the track's id as its file spells it
  * after {@value TrackGainStats#STAT_PREFIX}, so it never moves with the roster's order; an id that is not letters,
  * digits, {@code _} and {@code -} gets no stat (one warning names it: the stat id rides item files and lang keys).
+ *
+ * <p><b>Shown as the stat it stands beside.</b> A made stat carries that stat's group and picture on the Your Stats page
+ * (its {@code ZigStatGroup} and {@code ZigIcon} tags), read off its file, so one edit there covers every track:
+ * {@code TrackGain}'s for a track that runs the {@code Bonus} factor, its category's own line for any other (a
+ * reputation's, whose gains {@code TrackGain} never raises), and for a roster's id the one its module named.
  *
  * <p><b>When.</b> {@link #refresh} runs at every track fold ({@code TrackConfig}), every fold of the track settings,
  * every roster registration and at boot. During the asset load it writes on the loading thread before it returns
@@ -69,8 +80,14 @@ public final class TrackGainStatTypes {
 
     private static final String LOG_TAG = "track";
 
+    /** The tags a made stat takes from the stat it is shown as: what a page groups and pictures it by. */
+    private static final List<String> SHOWN_TAGS = List.of(StatGroups.TAG, StatPictures.TAG);
+
     /** Each module's roster, by lower-cased owner (registering again replaces). */
-    private static final Map<String, Supplier<? extends Collection<String>>> ROSTERS = new ConcurrentHashMap<>();
+    private static final Map<String, Roster> ROSTERS = new ConcurrentHashMap<>();
+
+    /** Lower-cased id of every stat a made one was last shown as. */
+    private static volatile Set<String> shownAs = Set.of();
 
     private static final Object LOCK = new Object();
 
@@ -90,6 +107,10 @@ public final class TrackGainStatTypes {
     private record Made(@Nonnull String statId, @Nonnull String body) {
     }
 
+    /** One module's ids, and the stat theirs are shown as. */
+    private record Roster(@Nonnull Supplier<? extends Collection<String>> ids, @Nonnull String shownAs) {
+    }
+
     private TrackGainStatTypes() {
     }
 
@@ -100,12 +121,22 @@ public final class TrackGainStatTypes {
      * answers them, each spelled as its stat should be): a module whose climbs are no track yet still read
      * {@code TrackGain_<Id>} (a reputation, a consumer's skill with no track file). Registering again under the same
      * owner replaces it; then the stats are made again ({@link #refresh}). A blank owner or a null supplier is ignored.
+     * Each is shown as {@code TrackGain} is, unless a track of that id says otherwise.
      */
     public static void registerRoster(@Nullable String owner, @Nullable Supplier<? extends Collection<String>> ids) {
+        registerRoster(owner, ids, TrackGainStats.GLOBAL_STAT);
+    }
+
+    /**
+     * {@link #registerRoster(String, Supplier)} for ids whose gains another stat raises together: {@code shownAs} is
+     * that stat, whose group and picture theirs take on the Your Stats page.
+     */
+    public static void registerRoster(@Nullable String owner, @Nullable Supplier<? extends Collection<String>> ids,
+            @Nonnull String shownAs) {
         if (owner == null || owner.isBlank() || ids == null) {
             return;
         }
-        ROSTERS.put(owner.trim().toLowerCase(Locale.ROOT), ids);
+        ROSTERS.put(owner.trim().toLowerCase(Locale.ROOT), new Roster(ids, shownAs));
         refresh();
     }
 
@@ -147,11 +178,24 @@ public final class TrackGainStatTypes {
     }
 
     /**
-     * The native stat body every made stat is written as, off the track settings' {@code GainStats} group: decoded by
-     * the stat store's own codec exactly as a stat file would be. Pure.
+     * The stat {@code track}'s own is shown as: {@code TrackGain} where the track runs the {@code Bonus} factor, else its
+     * category's line; null for a track of neither. Pure.
+     */
+    @Nullable
+    static String shownAs(@Nonnull TrackAsset track) {
+        if (track.runs(GainFactors.BONUS)) {
+            return TrackGainStats.GLOBAL_STAT;
+        }
+        String category = track.category();
+        return category == null ? null : TrackGainStats.categoryStatFor(category);
+    }
+
+    /**
+     * The native stat body a made stat is written as, off the track settings' {@code GainStats} group, carrying
+     * {@code tags} (a tag to its one value): decoded by the stat store's own codec exactly as a stat file would be. Pure.
      */
     @Nonnull
-    public static String statBody(@Nonnull TrackSettingsAsset settings) {
+    public static String statBody(@Nonnull TrackSettingsAsset settings, @Nonnull Map<String, String> tags) {
         JsonObject body = new JsonObject();
         // A new entity's value starts where the stat stands with nothing raising it; the gain reads the Max.
         body.addProperty("InitialValue", settings.gainStatMax());
@@ -159,7 +203,29 @@ public final class TrackGainStatTypes {
         body.addProperty("Max", settings.gainStatMax());
         body.addProperty("Shared", false);
         body.addProperty("HideFromTooltip", settings.gainStatHidden());
+        if (!tags.isEmpty()) {
+            JsonObject written = new JsonObject();
+            new TreeMap<>(tags).forEach((tag, value) -> {
+                JsonArray values = new JsonArray();
+                values.add(value);
+                written.add(tag, values);
+            });
+            body.add("Tags", written);
+        }
         return body.toString();
+    }
+
+    /** What a page groups and pictures {@code statId} by, as its own file says it; empty for null or no such stat. */
+    @Nonnull
+    private static Map<String, String> shownTags(@Nullable String statId) {
+        Map<String, String> out = new TreeMap<>();
+        for (String tag : SHOWN_TAGS) {
+            String value = statId == null ? null : StatDeclarations.tag(statId, tag);
+            if (value != null && !value.isBlank()) {
+                out.put(tag, value);
+            }
+        }
+        return out;
     }
 
     /** Every stat id this session made, sorted without regard to case. */
@@ -203,6 +269,18 @@ public final class TrackGainStatTypes {
             // the store's first index, and the load's first track fold makes every stat the roster asks for.
         } catch (Throwable t) {
             SafeLog.warn("[" + LOG_TAG + "] the tracks' gain stats could not be made", t);
+        }
+    }
+
+    /**
+     * The stat store loaded {@code statIds}: where one is a stat the made ones are shown as and the server has booted
+     * (before that, the boot's own pass reads it), they are made again on the asset writer's thread. A load of made
+     * stats names none, so this never answers its own write.
+     */
+    public static void statsLoaded(@Nonnull Collection<String> statIds) {
+        Set<String> shown = shownAs;
+        if (booted && statIds.stream().anyMatch(id -> shown.contains(id.toLowerCase(Locale.ROOT)))) {
+            AssetStoreWriter.offThread("track gain stats", TrackGainStatTypes::applyNow);
         }
     }
 
@@ -255,8 +333,13 @@ public final class TrackGainStatTypes {
         if (store == null) {
             return;
         }
-        List<String> wanted = statIdsFor(trackIds(), rosterIds());
-        String body = statBody(TrackSettingsAsset.Config.getInstance().settings());
+        // Each wanted stat's lower-cased id to the stat it is shown as, a track's own word before a roster's.
+        Map<String, String> shown = new HashMap<>();
+        List<String> wanted = statIdsFor(trackIds(shown), rosterIds(shown));
+        shownAs = shown.values().stream().map(id -> id.toLowerCase(Locale.ROOT)).collect(Collectors.toUnmodifiableSet());
+        TrackSettingsAsset settings = TrackSettingsAsset.Config.getInstance().settings();
+        Map<String, String> bodies = new HashMap<>();
+        String plain = statBody(settings, Map.of());
         IndexedLookupTableAssetMap<String, EntityStatType> map = store.getAssetMap();
         Map<String, Made> written = new LinkedHashMap<>();
         Set<String> fresh = new TreeSet<>();
@@ -273,6 +356,9 @@ public final class TrackGainStatTypes {
                         MADE.remove(key);
                         continue;
                     }
+                    String like = shown.get(key);
+                    String body = like == null ? plain
+                            : bodies.computeIfAbsent(like, id -> statBody(settings, shownTags(id)));
                     Made before = MADE.get(key);
                     if (before != null && before.body().equals(body) && map.getIndex(statId) >= 0) {
                         continue;
@@ -350,9 +436,12 @@ public final class TrackGainStatTypes {
         TrackGainStatLabels.rebuild();
     }
 
-    /** Every track the track stores hold, switched on or off, that is no derived reading, by id as filed. */
+    /**
+     * Every track the track stores hold, switched on or off, that is no derived reading, by id as filed; the stat each
+     * one's own is shown as goes into {@code shown}, by that stat's lower-cased id.
+     */
     @Nonnull
-    private static List<String> trackIds() {
+    private static List<String> trackIds(@Nonnull Map<String, String> shown) {
         List<String> out = new ArrayList<>();
         for (TrackAsset track : TrackConfig.getInstance().all().values()) {
             if (track == null || track.isDerived() || track.getId() == null) {
@@ -360,17 +449,24 @@ public final class TrackGainStatTypes {
             }
             warnIfUnsafe(track.getId());
             out.add(track.getId());
+            String like = shownAs(track);
+            if (like != null) {
+                shown.put(TrackGainStats.statFor(track.getId()).toLowerCase(Locale.ROOT), like);
+            }
         }
         return out;
     }
 
-    /** Every id each module's roster answers now; a roster that throws adds nothing, warned. */
+    /**
+     * Every id each module's roster answers now, the stat its module shows it as into {@code shown} where no track said;
+     * a roster that throws adds nothing, warned.
+     */
     @Nonnull
-    private static List<String> rosterIds() {
+    private static List<String> rosterIds(@Nonnull Map<String, String> shown) {
         List<String> out = new ArrayList<>();
-        for (Map.Entry<String, Supplier<? extends Collection<String>>> roster : new TreeMap<>(ROSTERS).entrySet()) {
+        for (Map.Entry<String, Roster> roster : new TreeMap<>(ROSTERS).entrySet()) {
             try {
-                Collection<String> ids = roster.getValue().get();
+                Collection<String> ids = roster.getValue().ids().get();
                 if (ids == null) {
                     continue;
                 }
@@ -378,6 +474,8 @@ public final class TrackGainStatTypes {
                     if (id != null && !id.isBlank()) {
                         warnIfUnsafe(id);
                         out.add(id.trim());
+                        shown.putIfAbsent(TrackGainStats.statFor(id).toLowerCase(Locale.ROOT),
+                                roster.getValue().shownAs());
                     }
                 }
             } catch (Throwable t) {

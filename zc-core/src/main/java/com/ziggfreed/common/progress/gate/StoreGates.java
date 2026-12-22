@@ -11,6 +11,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import com.hypixel.hytale.server.core.Message;
 import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
@@ -78,6 +79,22 @@ public final class StoreGates {
     @Nonnull
     public static List<GateRefusal> refusals(@Nullable GateSpec live, @Nonnull GateQuery query) {
         return live == null ? List.of() : GateRuntime.evaluator().refusals(live, query);
+    }
+
+    /**
+     * What a player reads for {@code live} where it is what something waits for: the one line of what {@code query}
+     * still lacks, else of what the block asks of anybody. Null for one asking nothing.
+     */
+    @Nullable
+    public static Message needs(@Nullable GateSpec live, @Nonnull GateQuery query) {
+        if (live == null) {
+            return null;
+        }
+        List<GateRefusal> asks = refusals(live, query);
+        if (asks.isEmpty()) {
+            asks = GateEvaluator.asks(live);
+        }
+        return asks.isEmpty() ? null : RefusalLines.bestLineOf(asks);
     }
 
     /**

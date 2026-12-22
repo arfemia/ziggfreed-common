@@ -5,5 +5,5 @@
   "Max": 0.0,
   "Shared": false,
   "HideFromTooltip": false,
-  "Tags": { "ZigCeiling": [ "75" ] }
+  "Tags": { "ZigStatGroup": [ "Gathering" ], "ZigIcon": [ "Tool_Pickaxe_Copper" ], "ZigCeiling": [ "75" ] }
 }

@@ -9,6 +9,7 @@ import javax.annotation.Nullable;
 
 import com.hypixel.hytale.assetstore.AssetExtraInfo;
 import com.hypixel.hytale.server.core.modules.entitystats.asset.EntityStatType;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -16,7 +17,8 @@ import com.ziggfreed.common.util.SafeLog;
  * {@link StatWords}: the {@code StatDisplays} file a server or a pack wrote for it, and a tag or a switch in the stat's
  * own file. Which of them wins is the asker's.
  */
-final class StatDeclarations {
+@Internal
+public final class StatDeclarations {
 
     private StatDeclarations() {
     }
@@ -35,7 +37,7 @@ final class StatDeclarations {
 
     /** The first value of the loaded stat's {@code tag} (its Parent's merged in), or null. */
     @Nullable
-    static String tag(@Nonnull String statId, @Nonnull String tag) {
+    public static String tag(@Nonnull String statId, @Nonnull String tag) {
         try {
             EntityStatType type = EntityStatType.getAssetMap().getAsset(statId);
             AssetExtraInfo.Data data = type == null ? null : EntityStatType.CODEC.getData(type);

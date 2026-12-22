@@ -25,8 +25,9 @@ import com.ziggfreed.common.stats.sources.StatContribution.State;
  *   <li>{@link How#ADDS_LAST}: points added on top out of a {@link #pool}, for the amount this gain asked.</li>
  * </ul>
  *
- * <p>Made with {@link #adds}, {@link #multiplies}, {@link #fromPool} and {@link #held} and the methods that answer a copy
- * with one thing more, never the constructor: its components may grow. The step and the link are the chain's to fill.
+ * <p>Made with {@link #adds}, {@link #multiplies}, {@link #stops(String, String)}, {@link #fromPool} and {@link #held}
+ * and the methods that answer a copy with one thing more, never the constructor: its components may
+ * grow. The step and the link are the chain's to fill.
  *
  * @param by       who gives it: {@link #BOOST}{@code <id>}, {@link #STAT}{@code <id>}, {@link #BOUND},
  *                 {@link #PRESTIGE}, {@link #WORLD}, {@link #RESTED}, {@link #IDLE}, {@link #HELD}{@code <step>},
@@ -37,9 +38,11 @@ import com.ziggfreed.common.stats.sources.StatContribution.State;
  * @param pool     what the pool it adds from held as the gain came, or null for one that spends none
  * @param requires what must hold of the player for it to count (a boost's {@code Requires}), or null
  * @param grants   the grants it sums, for the one term that stands for several ({@link #BOUND}); else empty
+ * @param stops    the full lang key of what a player reads where it stops the gain ("XP is paused until you move.",
+ *                 {@code {0}} the track's name), or null for one with nothing to say
  */
 public record GainTerm(@Nonnull StatContribution by, @Nonnull String step, int link, @Nullable Long pool,
-        @Nullable GateSpec requires, @Nonnull List<BoundGrants.Held> grants) {
+        @Nullable GateSpec requires, @Nonnull List<BoundGrants.Held> grants, @Nullable String stops) {
 
     /** A boost: {@code boost:<id>}, as its file spells the id. */
     public static final String BOOST = "boost:";
@@ -95,7 +98,13 @@ public record GainTerm(@Nonnull StatContribution by, @Nonnull String step, int l
     /** {@code giver} adds {@code amount} on top out of a pool that held {@code pool}. */
     @Nonnull
     public static GainTerm fromPool(@Nonnull String giver, double amount, long pool) {
-        return new GainTerm(StatContribution.of(giver, amount, How.ADDS_LAST), "", -1, pool, null, List.of());
+        return new GainTerm(StatContribution.of(giver, amount, How.ADDS_LAST), "", -1, pool, null, List.of(), null);
+    }
+
+    /** {@code giver} stops the gain, and a player reads the lang line {@code key} for it ({@link #because}). */
+    @Nonnull
+    public static GainTerm stops(@Nonnull String giver, @Nullable String key) {
+        return multiplies(giver, 0.0).because(key);
     }
 
     /** A limit of the step {@code step} moved its sum by {@code points} percent points. */
@@ -112,7 +121,7 @@ public record GainTerm(@Nonnull StatContribution by, @Nonnull String step, int l
 
     @Nonnull
     private static GainTerm of(@Nonnull StatContribution by) {
-        return new GainTerm(by, "", -1, null, null, List.of());
+        return new GainTerm(by, "", -1, null, null, List.of(), null);
     }
 
     /** The same for {@code seconds} more (null for one that does not run out). */
@@ -124,13 +133,22 @@ public record GainTerm(@Nonnull StatContribution by, @Nonnull String step, int l
     /** The same, asking {@code gate} of the player (null for nothing). */
     @Nonnull
     public GainTerm requiring(@Nullable GateSpec gate) {
-        return new GainTerm(by, step, link, pool, gate, grants);
+        return new GainTerm(by, step, link, pool, gate, grants, stops);
+    }
+
+    /**
+     * The same, a player reading the lang line {@code key} (its full key, {@code {0}} the track's name) where this is
+     * what stops the gain; null for nothing to say. It counts for nothing while the gain pays.
+     */
+    @Nonnull
+    public GainTerm because(@Nullable String key) {
+        return new GainTerm(by, step, link, pool, requires, grants, key);
     }
 
     /** The same, summing {@code summed}. */
     @Nonnull
     public GainTerm summing(@Nonnull List<BoundGrants.Held> summed) {
-        return new GainTerm(by, step, link, pool, requires, summed);
+        return new GainTerm(by, step, link, pool, requires, summed, stops);
     }
 
     /** The same standing at {@code state}, and so not counting: {@link State#WAITING}, {@link State#OUTDONE}. */
@@ -149,18 +167,19 @@ public record GainTerm(@Nonnull StatContribution by, @Nonnull String step, int l
     /** The same written by the step {@code id}, unless a step inside it is on it already. */
     @Nonnull
     public GainTerm writtenBy(@Nonnull String id) {
-        return step.isEmpty() ? new GainTerm(by, id, link, pool, requires, grants) : this;
+        return step.isEmpty() ? new GainTerm(by, id, link, pool, requires, grants, stops) : this;
     }
 
     /** The same at {@code place} in the chain. */
     @Nonnull
     GainTerm at(int place) {
-        return new GainTerm(by, step, place, pool, requires, grants);
+        return new GainTerm(by, step, place, pool, requires, grants, stops);
     }
 
+    /** The same, given by {@code giver} for what {@code giver} says it is worth. */
     @Nonnull
-    private GainTerm with(@Nonnull StatContribution giver) {
-        return new GainTerm(giver, step, link, pool, requires, grants);
+    GainTerm with(@Nonnull StatContribution giver) {
+        return new GainTerm(giver, step, link, pool, requires, grants, stops);
     }
 
     /** Does it count in what lands? One that does not is there to say what would. */

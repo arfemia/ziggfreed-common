@@ -5,5 +5,5 @@
   "Max": 0.0,
   "Shared": false,
   "HideFromTooltip": false,
-  "Tags": { "ZigStatGroup": [ "Gathering" ], "ZigCeiling": [ "200" ] }
+  "Tags": { "ZigIcon": [ "Tool_Pickaxe_Iron" ], "ZigStatGroup": [ "Gathering" ], "ZigCeiling": [ "200" ] }
 }

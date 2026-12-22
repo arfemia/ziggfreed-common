@@ -65,7 +65,9 @@ class TrackGainStatTypesTest {
     @Test
     void everyMadeStatTakesTheSettingsShape() throws IOException {
         TrackSettingsAsset unwritten = new TrackSettingsAsset();
-        JsonObject body = JsonParser.parseString(TrackGainStatTypes.statBody(unwritten)).getAsJsonObject();
+        JsonObject body = JsonParser.parseString(TrackGainStatTypes.statBody(unwritten, Map.of()))
+                .getAsJsonObject();
+        assertFalse(body.has("Tags"), "a stat shown as none carries no tag");
         assertEquals(-100.0, body.get("Min").getAsDouble(), 1e-9, "a modifier can at most stop a gain");
         assertEquals(0.0, body.get("Max").getAsDouble(), 1e-9, "nothing raises a gain on an entity carrying nothing");
         assertEquals(0.0, body.get("InitialValue").getAsDouble(), 1e-9);
@@ -75,7 +77,10 @@ class TrackGainStatTypesTest {
         TrackSettingsAsset owner = TrackSettingsAsset.CODEC.decodeAndInheritJsonAsset(RawJsonReader.fromJsonString(
                 "{ \"GainStats\": { \"Min\": -50, \"Max\": 10, \"HideFromTooltip\": true } }"),
                 null, new AssetExtraInfo<>(new AssetExtraInfo.Data(TrackSettingsAsset.class, "Default", null)));
-        JsonObject tuned = JsonParser.parseString(TrackGainStatTypes.statBody(owner)).getAsJsonObject();
+        JsonObject tuned = JsonParser.parseString(TrackGainStatTypes.statBody(owner, Map.of("ZigStatGroup", "XP")))
+                .getAsJsonObject();
+        assertEquals("XP", tuned.getAsJsonObject("Tags").getAsJsonArray("ZigStatGroup").get(0).getAsString(),
+                "the group of the stat it is shown as, in the shape a stat file's tags take");
         assertEquals(-50.0, tuned.get("Min").getAsDouble(), 1e-9);
         assertEquals(10.0, tuned.get("Max").getAsDouble(), 1e-9);
         assertEquals(10.0, tuned.get("InitialValue").getAsDouble(), 1e-9, "a new entity starts where the stat stands");
@@ -85,6 +90,16 @@ class TrackGainStatTypesTest {
                 "{ \"GainStats\": { \"Min\": 20, \"Max\": 5 } }"),
                 null, new AssetExtraInfo<>(new AssetExtraInfo.Data(TrackSettingsAsset.class, "Default", null)));
         assertEquals(20.0, inverted.gainStatMax(), 1e-9, "the stat never stands below its own lowest");
+    }
+
+    @Test
+    void aMadeStatIsShownAsTheOneThatRaisesItsGains() throws IOException {
+        assertEquals("TrackGain", TrackGainStatTypes.shownAs(decode("Mining", null, "{ \"Category\": \"Gathering\" }")),
+                "a track that runs Bonus stands in TrackGain's group");
+        TrackAsset standing = decode("Old_Jack", null,
+                "{ \"Category\": \"Reputation\", \"Gain\": { \"Factors\": [ \"World\" ] } }");
+        assertEquals("CategoryGain_Reputation", TrackGainStatTypes.shownAs(standing), "any other beside its category's");
+        assertNull(TrackGainStatTypes.shownAs(decode("Plain", null, "{ \"Gain\": { \"Factors\": [] } }")));
     }
 
     @Test

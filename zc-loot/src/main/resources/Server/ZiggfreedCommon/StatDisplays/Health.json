@@ -1,4 +1,5 @@
 {
   "$Comment": "The game's Health stat, pictured by the game's own heart wherever a page draws it beside what raises it, such as a talent. Point Icon at another item or texture to change it.",
-  "Icon": { "TexturePath": "UI/StatusEffects/AddHealth/Large.png" }
+  "Icon": { "TexturePath": "UI/StatusEffects/AddHealth/Large.png" },
+  "Group": "Body"
 }
