@@ -33,7 +33,9 @@ import com.ziggfreed.common.util.SafeLog;
  * One hub copy's layout, made once as the copy opens and kept for its life: which district stands on each lot
  * ({@link HubLayout}), the floors and prefabs its generator writes ({@link ZigHubWorldGenProvider}), where each
  * district's named spots stand ({@link HubAnchors}) and its map markers ({@link HubMarkers}). Immutable once made, but
- * for its spawner-child cache, which the painters fill from any thread.
+ * for its spawner-child cache, which the painters fill from any thread. A dressing ({@link HubDressings}) is a piece of
+ * its own right after what it dresses, since the painter expands a piece's spawned prefabs after its overlays: only a
+ * later piece can write over a tree the district spawned.
  *
  * <p>Every copy is laid out from the same seed, so a hub looks the same each time it opens with the same districts.
  */
@@ -52,6 +54,9 @@ public final class HubPlan implements PaintJob {
 
     /** How far the landing reaches from the arrival's column, each way. */
     static final int LANDING_REACH = 3;
+
+    /** The place a spot of the streets' dressing stands on, where a district's spot names its lot. */
+    static final String STREETS = "Streets";
 
     /** The name of the spot by the arrival ({@link #byArrival}). */
     public static final String BY_ARRIVAL = "By_Arrival";
@@ -74,8 +79,8 @@ public final class HubPlan implements PaintJob {
     /**
      * One named spot of a district on a lot, in world blocks.
      *
-     * @param district the district's id, as its file spells it
-     * @param lotId    the lot it stands on
+     * @param district the district's id (or the dressing's), as its file spells it
+     * @param lotId    the lot it stands on, or {@code Streets} for a spot of the streets' dressing
      * @param name     the spot's name, as its file spells it
      */
     public record Spot(@Nonnull String district, @Nonnull String lotId, @Nonnull String name, double x, double y,
@@ -103,23 +108,32 @@ public final class HubPlan implements PaintJob {
                          int fillBlock, boolean keepContainers) implements PaintPiece {
     }
 
+    /** A district file's prefabs, loaded: the key of the first that resolved, that prefab, and those over it. */
+    private record Loaded(@Nonnull String key, @Nonnull IPrefabBuffer base, @Nonnull List<IPrefabBuffer> overlays) {
+    }
+
     @Nonnull private final HubLayout.Result layout;
+    @Nonnull private final List<HubDressings.Dressing> dressings;
     @Nonnull private final List<DistrictPiece> pieces;
     @Nonnull private final List<Floor> floors;
     @Nonnull private final Map<String, List<Spot>> spots;
     @Nonnull private final List<MapSpot> markers;
     private final int setting;
+    private final boolean bare;
     @Nonnull private final Box reach;
     @Nonnull private final Map<Path, IPrefabBuffer> children = new ConcurrentHashMap<>();
 
-    private HubPlan(@Nonnull HubLayout.Result layout, @Nonnull List<DistrictPiece> pieces, @Nonnull List<Floor> floors,
-            @Nonnull Map<String, List<Spot>> spots, @Nonnull List<MapSpot> markers, int setting) {
+    private HubPlan(@Nonnull HubLayout.Result layout, @Nonnull List<HubDressings.Dressing> dressings,
+            @Nonnull List<DistrictPiece> pieces, @Nonnull List<Floor> floors, @Nonnull Map<String, List<Spot>> spots,
+            @Nonnull List<MapSpot> markers, int setting, boolean bare) {
         this.layout = layout;
+        this.dressings = List.copyOf(dressings);
         this.pieces = List.copyOf(pieces);
         this.floors = List.copyOf(floors);
         this.spots = Map.copyOf(spots);
         this.markers = List.copyOf(markers);
         this.setting = setting;
+        this.bare = bare;
         Box all = HubLots.reach();
         for (Floor floor : floors) {
             all = all.union(floor.box());
@@ -135,7 +149,8 @@ public final class HubPlan implements PaintJob {
     static HubPlan bare() {
         List<Floor> floors = new ArrayList<>();
         landing(floors);
-        return new HubPlan(new HubLayout.Result(List.of(), List.of()), List.of(), floors, Map.of(), List.of(), 0);
+        return new HubPlan(new HubLayout.Result(List.of(), List.of()), List.of(), List.of(), floors, Map.of(),
+                List.of(), 0, true);
     }
 
     /**
@@ -143,16 +158,20 @@ public final class HubPlan implements PaintJob {
      * lots {@link HubLayout} gives them, each prefab loaded, on the template's ground: every street and each lot whose
      * district names no floor take the block {@code floor} ({@link #groundBlock}), so no street is ever left open to
      * the void, whatever the template names and whichever lots stand empty. The prefabs {@code streets} names stand on
-     * the streets and those {@code surroundings} names on the open ground around the hub ({@link #stand}). Off the
-     * world thread: it reads prefab files.
+     * the streets and those {@code surroundings} names on the open ground around the hub ({@link #stand}). Each
+     * dressing worn ({@link HubDressings}) is painted after what it dresses. Off the world thread: it reads prefab
+     * files.
      */
     @Nonnull
     static HubPlan build(@Nonnull HubDistrictConfig config, @Nonnull PrefabPoolIndex pools,
             @Nullable String floor, @Nonnull List<String> streets, @Nonnull List<String> surroundings) {
         HubLayout.Result layout = HubLayout.assign(HubLots.all(), config.claims(true));
+        List<HubDressings.Dressing> worn = HubDressings.worn(layout, config.dressings(true));
         List<DistrictPiece> pieces = new ArrayList<>();
+        Map<String, List<Spot>> spots = new LinkedHashMap<>();
         int setting = stand("surroundings", surroundings, openGround(), pools, pieces)
-                + stand("streets", streets, streetGround(), pools, pieces);
+                + stand("streets", streets, streetGround(), pools, pieces)
+                + dressStreets(config, HubDressings.over(worn, null), pools, pieces, spots);
         List<Floor> floors = new ArrayList<>();
         int groundId = groundOf(groundBlock(floor));
         if (groundId >= 0) {
@@ -160,7 +179,6 @@ public final class HubPlan implements PaintJob {
                 floors.add(new Floor(street, groundId));
             }
         }
-        Map<String, List<Spot>> spots = new LinkedHashMap<>();
         List<MapSpot> markers = new ArrayList<>();
         boolean centreFloored = false;
         for (HubLayout.Placed placed : layout.placed()) {
@@ -174,13 +192,11 @@ public final class HubPlan implements PaintJob {
                 floors.add(new Floor(lot.floor(), floorId));
                 centreFloored |= lot.id().equals(HubLots.CONCOURSE);
             }
-            DistrictPiece piece = pieceOf(district, lot, pools);
-            if (piece != null) {
-                pieces.add(piece);
-            }
-            List<Spot> lotSpots = spots.computeIfAbsent(key(placed.districtId()), k -> new ArrayList<>());
-            for (HubDistrictAsset.Anchor anchor : district.anchors()) {
-                lotSpots.add(spotOf(placed.districtId(), lot, anchor));
+            standOn(lot, placed.districtId(), district, pools, pieces, spots);
+            HubDressings.Dressing dressing = HubDressings.over(worn, placed.districtId());
+            HubDistrictAsset layer = dressing == null ? null : config.resolve(dressing.dressingId());
+            if (layer != null) {
+                standOn(lot, dressing.dressingId(), layer, pools, pieces, spots);
             }
             if (district.hasMarker()) {
                 markers.add(markerOf(district, placed.districtId(), lot));
@@ -189,7 +205,7 @@ public final class HubPlan implements PaintJob {
         if (!centreFloored) {
             landing(floors);
         }
-        return new HubPlan(layout, pieces, floors, spots, markers, setting);
+        return new HubPlan(layout, worn, pieces, floors, spots, markers, setting, false);
     }
 
     // ==================== the reads ====================
@@ -198,6 +214,17 @@ public final class HubPlan implements PaintJob {
     @Nonnull
     public HubLayout.Result layout() {
         return layout;
+    }
+
+    /** Is this the plan of a copy whose districts could not be read ({@link #bare()})? */
+    boolean isBare() {
+        return bare;
+    }
+
+    /** The dressings this copy wears, by id. */
+    @Nonnull
+    List<HubDressings.Dressing> dressings() {
+        return dressings;
     }
 
     /** Every spot of {@code district} (one per lot it stands on), in lot order; empty when it stands nowhere. */
@@ -269,9 +296,9 @@ public final class HubPlan implements PaintJob {
             }
         }
         return String.format(Locale.ROOT, "%d of %d lots built on (%d by a placeholder), %d prefab pieces (%d of "
-                        + "them the streets and surroundings), %d district(s) left off the map%s",
-                layout.placed().size(), HubLots.all().size(), placeholders, pieces.size(), setting, layout.problems().size(),
-                layout.problems().isEmpty() ? "" : " (the hub audit names each and why)");
+                        + "them the streets and surroundings), %d dressing(s) worn, %d district(s) left off the map%s",
+                layout.placed().size(), HubLots.all().size(), placeholders, pieces.size(), setting, dressings.size(),
+                layout.problems().size(), layout.problems().isEmpty() ? "" : " (the hub audit names each and why)");
     }
 
     // ==================== PaintJob ====================
@@ -309,7 +336,6 @@ public final class HubPlan implements PaintJob {
      */
     private static int stand(@Nonnull String what, @Nonnull List<String> keys, @Nonnull List<Box> ground,
             @Nonnull PrefabPoolIndex pools, @Nonnull List<DistrictPiece> pieces) {
-        Cell centre = new Cell(0, HubLots.FLOOR_Y, 0);
         int made = 0;
         for (String key : keys) {
             List<Path> paths = pools.paths(key);
@@ -320,23 +346,60 @@ public final class HubPlan implements PaintJob {
                 continue;
             }
             for (int i = 0; i < paths.size(); i++) {
-                IPrefabBuffer prefab = PrefabBufferUtil.getCached(paths.get(i));
-                PrefabRotation none = PrefabRotation.ROTATION_0;
-                Box own = new Box(new Cell(prefab.getMinX(none), prefab.getMinY(), prefab.getMinZ(none)),
-                        new Cell(prefab.getMaxX(none), prefab.getMaxY(), prefab.getMaxZ(none)))
-                        .shifted(centre).grown(SETTING_SPREAD);
                 String name = i < names.size() ? names.get(i) : key;
-                for (Box region : ground) {
-                    Box part = own.intersection(region);
-                    if (part != null) {
-                        pieces.add(new DistrictPiece(what + " " + name, centre, none, part, prefab, List.of(),
-                                -1, false));
-                        made++;
-                    }
-                }
+                made += cut(what + " " + name, new Loaded(name, PrefabBufferUtil.getCached(paths.get(i)), List.of()),
+                        false, ground, pieces);
             }
         }
         return made;
+    }
+
+    /** The streets' dressing over them, its spots measured from the hub's centre; returns how many pieces it made. */
+    private static int dressStreets(@Nonnull HubDistrictConfig config, @Nullable HubDressings.Dressing dressing,
+            @Nonnull PrefabPoolIndex pools, @Nonnull List<DistrictPiece> pieces,
+            @Nonnull Map<String, List<Spot>> spots) {
+        HubDistrictAsset layer = dressing == null ? null : config.resolve(dressing.dressingId());
+        if (layer == null) {
+            return 0;
+        }
+        addSpots(dressing.dressingId(), layer, STREETS, centre(), 0, spots);
+        Loaded loaded = load(layer, STREETS, pools);
+        return loaded == null ? 0 : cut("dressing " + dressing.dressingId() + " on the streets (" + loaded.key() + ")",
+                loaded, layer.keepContainers(), streetGround(), pieces);
+    }
+
+    /** The prefabs of {@code loaded} on the hub's centre, one piece per stretch of {@code ground} they reach. */
+    private static int cut(@Nonnull String label, @Nonnull Loaded loaded, boolean keepContainers,
+            @Nonnull List<Box> ground, @Nonnull List<DistrictPiece> pieces) {
+        Box own = boundsOf(loaded.base());
+        for (IPrefabBuffer overlay : loaded.overlays()) {
+            own = own.union(boundsOf(overlay));
+        }
+        own = own.shifted(centre()).grown(SETTING_SPREAD);
+        int made = 0;
+        for (Box region : ground) {
+            Box part = own.intersection(region);
+            if (part != null) {
+                pieces.add(new DistrictPiece(label, centre(), PrefabRotation.ROTATION_0, part, loaded.base(),
+                        loaded.overlays(), -1, keepContainers));
+                made++;
+            }
+        }
+        return made;
+    }
+
+    /** The cells an unturned prefab lists, from its anchor. */
+    @Nonnull
+    private static Box boundsOf(@Nonnull IPrefabBuffer prefab) {
+        PrefabRotation none = PrefabRotation.ROTATION_0;
+        return new Box(new Cell(prefab.getMinX(none), prefab.getMinY(), prefab.getMinZ(none)),
+                new Cell(prefab.getMaxX(none), prefab.getMaxY(), prefab.getMaxZ(none)));
+    }
+
+    /** The hub's centre on the floor row, where the streets' and surroundings' prefabs anchor. */
+    @Nonnull
+    private static Cell centre() {
+        return new Cell(0, HubLots.FLOOR_Y, 0);
     }
 
     /**
@@ -410,9 +473,34 @@ public final class HubPlan implements PaintJob {
         }
     }
 
-    /** The district's prefabs on {@code lot}, loaded; null when it names none, or none a loaded pack ships. */
+    /** {@code file} (a district, or the dressing over it) on {@code lot}: its prefabs as one piece, and its spots. */
+    private static void standOn(@Nonnull Lot lot, @Nonnull String id, @Nonnull HubDistrictAsset file,
+            @Nonnull PrefabPoolIndex pools, @Nonnull List<DistrictPiece> pieces,
+            @Nonnull Map<String, List<Spot>> spots) {
+        Loaded loaded = load(file, lot.id(), pools);
+        if (loaded != null) {
+            pieces.add(new DistrictPiece((file.isDressing() ? "dressing " : "district ") + id + " on the lot "
+                    + lot.id() + " (" + loaded.key() + ")", lot.anchor(),
+                    PrefabRotation.VALUES[QuarterTurns.normalize(lot.turns())], lot.box(), loaded.base(),
+                    loaded.overlays(), -1, file.keepContainers()));
+        }
+        addSpots(id, file, lot.id(), lot.anchor(), lot.turns(), spots);
+    }
+
+    private static void addSpots(@Nonnull String id, @Nonnull HubDistrictAsset file, @Nonnull String place,
+            @Nonnull Cell origin, int turns, @Nonnull Map<String, List<Spot>> spots) {
+        List<Spot> own = spots.computeIfAbsent(key(id), k -> new ArrayList<>());
+        for (HubDistrictAsset.Anchor anchor : file.anchors()) {
+            own.add(spotOf(id, place, origin, turns, anchor));
+        }
+    }
+
+    /**
+     * The prefabs {@code district} names, loaded, a pool's pick made by {@code place} (its lot's id); null when it names
+     * none, or none a loaded pack ships.
+     */
     @Nullable
-    private static DistrictPiece pieceOf(@Nonnull HubDistrictAsset district, @Nonnull Lot lot,
+    private static Loaded load(@Nonnull HubDistrictAsset district, @Nonnull String place,
             @Nonnull PrefabPoolIndex pools) {
         List<String> keys = new ArrayList<>();
         if (district.basePrefab() != null) {
@@ -430,29 +518,28 @@ public final class HubPlan implements PaintJob {
                 continue;
             }
             // A pool's pick is the lot's: the same district stands the same way on the same lot every time.
-            int pick = i == 0 && paths.size() > 1 ? Math.floorMod(lot.id().hashCode(), paths.size()) : 0;
+            int pick = i == 0 && paths.size() > 1 ? Math.floorMod(place.hashCode(), paths.size()) : 0;
             loaded.add(PrefabBufferUtil.getCached(paths.get(pick)));
             if (baseKey == null) {
                 baseKey = key;
             }
         }
-        if (loaded.isEmpty()) {
-            return null;
-        }
-        int turns = lot.turns();
-        return new DistrictPiece("district " + district.getId() + " on the lot " + lot.id() + " (" + baseKey + ")",
-                lot.anchor(), PrefabRotation.VALUES[QuarterTurns.normalize(turns)], lot.box(), loaded.get(0),
-                List.copyOf(loaded.subList(1, loaded.size())), -1, district.keepContainers());
+        return baseKey == null ? null
+                : new Loaded(baseKey, loaded.get(0), List.copyOf(loaded.subList(1, loaded.size())));
     }
 
     /** Where {@code anchor} of a district on {@code lot} stands: at its block's centre, turned with the lot. */
     @Nonnull
     static Spot spotOf(@Nonnull String district, @Nonnull Lot lot, @Nonnull HubDistrictAsset.Anchor anchor) {
-        int turns = lot.turns();
-        Cell origin = lot.anchor();
+        return spotOf(district, lot.id(), lot.anchor(), lot.turns(), anchor);
+    }
+
+    @Nonnull
+    private static Spot spotOf(@Nonnull String district, @Nonnull String place, @Nonnull Cell origin, int turns,
+            @Nonnull HubDistrictAsset.Anchor anchor) {
         double px = anchor.x() + 0.5;
         double pz = anchor.z() + 0.5;
-        return new Spot(district, lot.id(), anchor.name() == null ? "" : anchor.name(),
+        return new Spot(district, place, anchor.name() == null ? "" : anchor.name(),
                 origin.x() + RoomTurns.placedX(px, pz, turns), origin.y() + anchor.y(),
                 origin.z() + RoomTurns.placedZ(px, pz, turns), (float) RoomTurns.addDegrees(anchor.yaw(), turns));
     }

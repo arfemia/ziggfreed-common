@@ -39,7 +39,8 @@ public final class HubDistrictConfig extends AbstractKeyedAssetConfig<HubDistric
     /**
      * Every enabled district as the layout reads it ({@link HubLayout.Claim}): with {@code seasonNow}, only those whose
      * season runs now (a copy opening), else every season's (the audit, so a seasonal clash shows all year). A
-     * district the owner's file moved to another lot than its pack named claims first.
+     * district the owner's file moved to another lot than its pack named claims first. A dressing claims no lot, so it
+     * is never here ({@link #dressings}).
      */
     @Nonnull
     public List<HubLayout.Claim> claims(boolean seasonNow) {
@@ -48,7 +49,7 @@ public final class HubDistrictConfig extends AbstractKeyedAssetConfig<HubDistric
         List<HubLayout.Claim> out = new ArrayList<>();
         for (Map.Entry<String, HubDistrictAsset> entry : all().entrySet()) {
             HubDistrictAsset district = entry.getValue();
-            if (district == null || !district.isEnabled() || (seasonNow && !district.isLive())) {
+            if (!inForce(district, seasonNow) || district.isDressing()) {
                 continue;
             }
             HubDistrictAsset fromOwner = owner.get(entry.getKey());
@@ -59,6 +60,24 @@ public final class HubDistrictConfig extends AbstractKeyedAssetConfig<HubDistric
                     district.fillsEmpty(), ownerPlaced));
         }
         return out;
+    }
+
+    /** Every enabled dressing, filtered by season as {@link #claims} is; {@link HubDressings} says which are worn. */
+    @Nonnull
+    List<HubDressings.Dressing> dressings(boolean seasonNow) {
+        List<HubDressings.Dressing> out = new ArrayList<>();
+        for (Map.Entry<String, HubDistrictAsset> entry : all().entrySet()) {
+            HubDistrictAsset file = entry.getValue();
+            if (inForce(file, seasonNow) && file.isDressing()) {
+                out.add(new HubDressings.Dressing(idOf(entry.getKey(), file), file.dressedDistrict(),
+                        file.dressesStreets(), file.dressedEnvironment()));
+            }
+        }
+        return out;
+    }
+
+    private static boolean inForce(@Nullable HubDistrictAsset file, boolean seasonNow) {
+        return file != null && file.isEnabled() && (!seasonNow || file.isLive());
     }
 
     /** A district's id as its file spells it, else the fold's lower-cased key. */

@@ -18,6 +18,7 @@ import org.junit.jupiter.api.Test;
 
 import com.ziggfreed.common.instance.dungeon.layout.Box;
 import com.ziggfreed.common.instance.dungeon.layout.Cell;
+import com.ziggfreed.common.instance.hub.HubDressings.Dressing;
 import com.ziggfreed.common.instance.hub.HubLayout.Claim;
 import com.ziggfreed.common.instance.hub.HubLots.Lot;
 import com.ziggfreed.common.instance.hub.HubLots.Size;
@@ -227,6 +228,39 @@ class HubLayoutTest {
     }
 
     @Test
+    void aTargetWearsTheFirstDressingByIdAndOnlyWhileItStands() {
+        HubLayout.Result layout = HubLayout.assign(HubLots.all(), List.of(claim("Hall", "North", Size.LARGE)));
+        List<Dressing> worn = HubDressings.worn(layout, List.of(over("Zz_Feast", "Hall"), over("Aa_Snow", "hall"),
+                over("Bb_Lost", "Nowhere"), new Dressing("Cc_Lamps", null, true, null),
+                new Dressing("Dd_Idle", null, false, null)));
+        assertEquals(List.of("Aa_Snow", "Cc_Lamps"), worn.stream().map(Dressing::dressingId).toList(),
+                "one per target, the first by id; none over a district that stands nowhere, or over nothing");
+        assertEquals("Aa_Snow", HubDressings.over(worn, "HALL").dressingId());
+        assertEquals("Cc_Lamps", HubDressings.over(worn, null).dressingId(), "null asks for the streets'");
+    }
+
+    @Test
+    void onlyARealCopyWhoseDressingsDifferIsClosed() {
+        List<Dressing> snow = List.of(over("Snow", "Hall"));
+        assertFalse(HubDressings.differ(List.of(), List.of()));
+        assertFalse(HubDressings.differ(snow, List.of(over("snow", "Hall"))));
+        assertTrue(HubDressings.differ(snow, List.of()), "the season ended");
+        assertTrue(HubDressings.differ(List.of(), snow), "a season began");
+        assertTrue(HubDressings.differ(snow, List.of(over("Feast", "Hall"))), "another took its place");
+
+        HubLayout.Result nothing = HubLayout.assign(HubLots.all(), List.of());
+        List<Dressing> lamps = HubDressings.worn(nothing, List.of(new Dressing("Lamps", null, true, null)));
+        assertTrue(HubRefresh.outdated(false, lamps, List.of()), "the streets are dressed with every district off too");
+        assertFalse(HubRefresh.outdated(true, List.of(), lamps), "a copy whose districts could not be read is let be");
+
+        assertTrue(HubRefresh.isCopy("ZiggfreedCommon_Hub", true), "the engine spawned it from the hub's template");
+        assertFalse(HubRefresh.isCopy(null, false), "an owner's own world on the hub's generator is never closed");
+        assertFalse(HubRefresh.isCopy(null, true), "nor one the engine spawned from no template");
+        assertFalse(HubRefresh.isCopy("ZiggfreedCommon_Hub", false), "nor a copy somebody keeps");
+        assertFalse(HubRefresh.isCopy("MyPack_Arena", true), "nor another instance");
+    }
+
+    @Test
     void theSameClaimsAlwaysGiveTheSameMap() {
         List<Claim> claims = List.of(claim("B", "East", null), claim("A", "East", null),
                 new Claim("Fill", null, null, true, false));
@@ -237,6 +271,11 @@ class HubLayoutTest {
     @Nonnull
     private static Claim claim(@Nonnull String id, @Nullable String lot, @Nullable Size size) {
         return new Claim(id, lot, size, false, false);
+    }
+
+    @Nonnull
+    private static Dressing over(@Nonnull String id, @Nonnull String district) {
+        return new Dressing(id, district, false, null);
     }
 
     @Nonnull

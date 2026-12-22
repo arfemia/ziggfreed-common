@@ -6,12 +6,13 @@ import com.hypixel.hytale.server.core.plugin.PluginBase;
 import com.ziggfreed.common.calendar.CalendarRuntime;
 import com.ziggfreed.common.calendar.event.CalendarEventEndedEvent;
 import com.ziggfreed.common.calendar.event.CalendarEventStartedEvent;
+import com.ziggfreed.common.instance.hub.HubRefresh;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
  * Hangs the placement sweep on the calendar's two native events and on its tick (a condition's rise and lapse),
- * and the boost tiles' re-sync on the calendar's tick. Registration only; every decision lives in
- * {@link CalendarPlacementSweep} and {@link CalendarBoostTiles}.
+ * and the boost tiles' re-sync and the hub's change of dressings on the calendar's tick. Registration only; every
+ * decision lives in {@link CalendarPlacementSweep}, {@link CalendarBoostTiles} and {@link HubRefresh}.
  */
 public final class CalendarSweepBootstrap {
 
@@ -38,6 +39,25 @@ public final class CalendarSweepBootstrap {
         } catch (Throwable t) {
             SafeLog.warn("[placement] could not hang the placement sweep on the calendar's tick, so a character "
                     + "placed by a Moon or Live event changes only at its world's next sweep", t);
+        }
+    }
+
+    /**
+     * Hear every look of the calendar's tick that began or ended something, a run or a condition, for the open hub
+     * copies ({@link HubRefresh}), which wear a season's dressings. Call from plugin {@code setup()}, after the
+     * calendar module installed: the tick starts on {@code BootEvent}.
+     */
+    public static void registerHubRefresh() {
+        try {
+            CalendarRuntime.ticker().listen(tick -> {
+                if (!tick.changed()) {
+                    return;
+                }
+                HubRefresh.onCalendarChange();
+            });
+        } catch (Throwable t) {
+            SafeLog.warn("[hub] could not hang the hub's dressings on the calendar's tick, so an open hub copy keeps "
+                    + "a season's look until it empties", t);
         }
     }
 
