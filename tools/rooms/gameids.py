@@ -11,7 +11,9 @@ names. Standard library only; run every tool here with `python -I`.
   with no edit here: the hub's template, the district files, each character placement standing at the hub, the blocks
   the canvases write, then every native file of ours one of those names (a role, its parent, a model, a config). In
   each, a texture, model, sound or icon path, a key the schema says names an asset, and any other text that is an id
-  the installed game ships.
+  the installed game ships;
+- the native assets a file of our own stores names in a key no game schema has (`OWN_REFS`): the id must be one of the
+  game's or a file of that kind in a given folder.
 
 An id the installed game lacks breaks the hub today; one only the next line lacks breaks it at the next update, which is
 when a builder should hear of it. A line whose index is not on this machine is not checked, and `problems` says so.
@@ -29,6 +31,12 @@ MARKER_ICONS = "UI/WorldMap/MapMarkers/"
 AT_THE_HUB = "ziggfreedcommon:hub"
 # Kinds whose ids are plain words ("Wood", "Stone") that other keys use for other things.
 WORDY = ("AudioCategory", "TagPattern", "GameModeType")
+
+# {store: (path to the key, kind of asset, its folder under Server/)}: `[]` steps through a list.
+OWN_REFS = {
+    "NpcPlacements": (("Props", "[]", "Item"), "Item", "Item/Items"),
+    "HubDistricts": (("Dresses", "Environment"), "Environment", "Environments"),
+}
 
 
 class Line:
@@ -133,6 +141,19 @@ def texts(node, key=None):
         yield key, node
 
 
+def own_refs(path, doc):
+    """[(id, kind, folder)] of the native assets a file of our own stores names (OWN_REFS)."""
+    store = next((s for s in OWN_REFS if s in re.split(r"[\\/]", path)), None)
+    if store is None:
+        return []
+    steps, kind, folder = OWN_REFS[store]
+    held = [doc]
+    for step in steps:
+        held = [v for h in held for v in (h if isinstance(h, list) else [])] if step == "[]" else \
+            [h[step] for h in held if isinstance(h, dict) and step in h]
+    return [(text, kind, folder) for text in held if isinstance(text, str)]
+
+
 def hub_files(ours, template, blocks):
     """The files the hub leads to: see the module's note."""
     todo = [template]
@@ -182,6 +203,9 @@ def problems(canvases, servers, template, start):
     refs = {}
     for path in files:
         where = os.path.basename(path)
+        for text, kind, folder in own_refs(path, ours.doc(path)):
+            if not any("/Server/%s/" % folder in p.replace(os.sep, "/") for p in ours.files.get(text, ())):
+                refs.setdefault(("id", text, (kind,)), where)
         for key, text in texts(ours.doc(path)):
             if FILE_REF.search(text):
                 if text not in ours.common and MARKER_ICONS + text not in ours.common:

@@ -17,6 +17,9 @@ the build on one the installed game or the next version lacks.
 The ground is the hub template's: its Floor block under everything (STREET reads it), then the Streets this script draws
 over the ground between the lots, from the lots themselves. A district paves only its own lot.
 
+What a season may dress (a planter, a gate, a lamp) is named where it is drawn, with a mark, and written to spots/ beside
+this script; dress_hub.py draws a season's dressing on those names. A new thing worth dressing is one more `mark` line.
+
 The spot check: each district file's Anchors (Server/ZiggfreedCommon/HubDistricts/) must stand on a cell with ground
 under it and two cells of headroom, inside the lot, or the build fails naming the spot (hubkit.spot_problems).
 
@@ -43,6 +46,7 @@ REPO = os.path.normpath(os.path.join(HERE, "..", ".."))
 RESOURCES = os.path.join(REPO, "zc-instance", "src", "main", "resources", "Server")
 PREFABS = os.path.join(RESOURCES, "Prefabs", "ZiggfreedCommon", "Hub")
 DISTRICTS = os.path.join(RESOURCES, "ZiggfreedCommon", "HubDistricts")
+SPOTS = os.path.join(HERE, "spots")     # the marks a dressing finds what this script drew by
 
 # ---------------------------------------------------------------------------------------------------------------
 # The palette
@@ -326,6 +330,19 @@ def vanilla(cv, x, y, z, options, salt, turns=None):
     return stand(cv, x, z, one_of(options, salt, x, y, z), t, y)
 
 
+def corner(x, z):
+    """The corner of the hub or of a lot that (x, z) lies in, as a mark names it: North_West."""
+    return "%s_%s" % ("North" if z < 0 else "South", "West" if x < 0 else "East")
+
+
+def spawned_box(cv, x, z):
+    """The box, for a mark, of what the prefabs standing in the column (x, z) paint."""
+    boxes = [tuple(tuple(p + o for p, o in zip(at, end)) for end in hk.child_bounds(prefab_roots(), key, turns))
+             for at, (key, turns) in cv.children.items()
+             if (at[0], at[2]) == (x, z) and hk.child_bounds(prefab_roots(), key, turns)]
+    return hk.pio.union_bounds(boxes)
+
+
 # ---------------------------------------------------------------------------------------------------------------
 # Shared pieces: drawn once here, used by the Concourse, the surroundings and every district script (mmo-skills'
 # Adventurers' Hall), so a later district is built from the same parts.
@@ -457,6 +474,9 @@ def concourse(info):
     construction_corner(cv)
     kweebec_corner(cv)
     moss(cv)
+    for name, x0, z0, x1, z1 in (("North", -4, lo, 3, 0), ("South", -4, 0, 3, hi), ("West", lo, -4, 0, 3),
+                                 ("East", 0, -4, hi, 3)):
+        cv.mark(hk.WAY + "Avenue_" + name, ((x0 + x1) // 2, 1, (z0 + z1) // 2), name[0], ((x0, 1, z0), (x1, 3, z1)))
     return cv
 
 
@@ -500,6 +520,9 @@ def gateway(cv, x, z):
     for k in (m(7), 6):
         px, pz = at(k)
         cv.put(px, 8, pz, LANTERN)
+    side = {(0, cv.lo): "North", (0, cv.hi): "South", (cv.lo, 0): "West", (cv.hi, 0): "East"}[(x, z)]
+    (ax, az), (bx, bz) = at(m(4)), at(4)
+    cv.mark("Gate_" + side, (x, 1, z), OPPOSITE[side[0]], ((ax, 1, az), (bx, 6, bz)))
 
 
 def main_gateway(cv):
@@ -516,6 +539,8 @@ def main_gateway(cv):
         cv.put(x0, 12, cv.lo + 1, GREEN_LIGHT)
         cv.put(x0 + 2, 12, cv.lo + 1, GREEN_LIGHT)
         drape(cv, "x", cv.lo + 3, x0, x0 + 2, 4, 10, "Green")
+        cv.mark("Main_Gate_Cloth_" + ("West" if x0 < 0 else "East"), (x0 + 1, 1, cv.lo + 3), "S",
+                ((x0, 4, cv.lo + 3), (x0 + 2, 10, cv.lo + 3)))
 
 
 def garden(cv, sx, sz):
@@ -530,6 +555,8 @@ def garden(cv, sx, sz):
         scatter(cv, cx - 8, cz - 8, cx + 8, cz + 8, FLOWERS, salt + "f", 25, only_on=(GRASS,))
         return
     vanilla(cv, cx - sx, 0, cz - sz, BEECHES, salt)
+    cv.mark("Garden_Tree_" + corner(cx, cz), (cx - sx, 1, cz - sz), "S" if cz < 0 else "N",
+            spawned_box(cv, cx - sx, cz - sz))
     vanilla(cv, cx - sx, 0, cz - sz * 5, MOSSY_STONES, salt + "b")
     cv.put(cx - sx * 2, 1, cz + sz * 3, KWEEBEC_LANTERN, over=False)
     cv.put(cx + sx * 3, 1, cz - sz * 2, KWEEBEC_LANTERN, over=False)
@@ -555,9 +582,21 @@ def avenue_planters(cv):
     north avenue's stand further back, so nothing hangs over the way to its gate."""
     for d in (16, 24):
         for x, z in ((6, d), (m(6), d), (9, m(d)), (m(9), m(d)), (d, 6), (d, m(6)), (m(d), 6), (m(d), m(6))):
-            planter(cv, x, z, "planter%d,%d" % (x, z), height=3 + (d == 24), radius=2)
+            height = 3 + (d == 24)
+            planter(cv, x, z, "planter%d,%d" % (x, z), height=height, radius=2)
+            side, bank = avenue_side(x, z)
+            cv.mark("Planter_%s_%s_%d" % (side, bank, d // 8 - 1), (x, 1, z), OPPOSITE[side[0]],
+                    ((x - 2, 0, z - 2), (x + 2, height + 3, z + 2)))
     for x, z in ((4, 20), (m(5), 20), (6, m(21)), (m(7), m(21)), (20, 4), (20, m(5)), (m(21), 4), (m(21), m(5))):
         lamp_post(cv, x, z, "avenue-lamp")
+        side, bank = avenue_side(x, z)
+        cv.mark("Avenue_Lamp_%s_%s" % (side, bank), (x, 1, z), OPPOSITE[side[0]], spawned_box(cv, x, z))
+
+
+def avenue_side(x, z):
+    """(the avenue (x, z) stands along, the bank of it), as compass words: ("North", "West")."""
+    along, across = corner(x, z).split("_")
+    return (along, across) if abs(z + 0.5) > abs(x + 0.5) else (across, along)
 
 
 def map_board(cv):
@@ -573,6 +612,7 @@ def map_board(cv):
         cv.put(x, 2, z, MAP_BOARD, hk.facing("S"))
     cv.fill(x0, 3, z, x0 + 4, 3, z, MARBLE_ORNATE)
     cv.put(x0 + 2, 4, z, LANTERN)
+    cv.mark("Map_Board", (x0 + 2, 1, z), "S", ((x0, 1, z), (x0 + 4, 4, z)))
     cv.put(x0 + 5, 1, z + 1, MARBLE_DECO)
     cv.put(x0 + 5, 2, z + 1, LORE_WELCOME, hk.facing("S"))
     cv.put(m(x0 + 2), 1, z, MARBLE_ORNATE)
@@ -639,6 +679,7 @@ def notice_boards(cv):
         cv.fill(x0, 3, z, x0 + 5, 3, z, MARBLE_ORNATE)
         cv.put(x0 + 2, 4, z, LANTERN)
         cv.put(x0 + 3, 4, z, LANTERN)
+        cv.mark("Notice_Board_" + ("West" if x0 < 0 else "East"), (x0 + 2, 1, z), "N", ((x0, 1, z), (x0 + 5, 4, z)))
         cv.put(x0 + 2, 1, z - 3, BENCH, hk.facing("S"))
 
 
@@ -1185,7 +1226,44 @@ def street_tiles(info):
     for (x, z), block in sorted(ground.items()):
         if block == GRASS and roll(x, 1, z) and tiles.get(x, 1, z) is None and not near_prefab(tiles, x, z, 0):
             tiles.put(x, 1, z, plants(x, 1, z))
+    mark_ways(tiles, streets)
     return tiles
+
+
+def mark_ways(tiles, streets):
+    """Where players walk the streets: the way into each lot out to the middle of its street, and the walk round it."""
+    for lot in streets.hub.lots:
+        x0, z0, x1, z1 = streets.hub.box(lot)
+        fx0, fz0, fx1, fz1 = lot.floor
+        half = int(math.ceil(WAY[lot.size][1]))
+        for side, ((ax, az), (nx, nz)) in sorted(SIDES.items()):
+            if lot.id != "Concourse" and side != lot.facing[0]:
+                continue
+            near = (lot.cx if ax else x1 + 1 if nx > 0 else x0 - 1, lot.cz if az else z1 + 1 if nz > 0 else z0 - 1)
+            far = (lot.cx if ax else fx1 if nx > 0 else fx0, lot.cz if az else fz1 if nz > 0 else fz0)
+            tiles.mark("%s%s_%s" % (hk.WAY, lot.id, side), (near[0], 1, near[1]), side,
+                       ((near[0] - half * ax, 1, near[1] - half * az),
+                        (far[0] + (half - 1) * ax, 3, far[1] + (half - 1) * az)))
+        for side, box in (("N", (x0 - WALK, z0 - WALK, x1 + WALK, z0 - KERB)),
+                          ("S", (x0 - WALK, z1 + KERB, x1 + WALK, z1 + WALK)),
+                          ("W", (x0 - WALK, z0 - WALK, x0 - KERB, z1 + WALK)),
+                          ("E", (x1 + KERB, z0 - WALK, x1 + WALK, z1 + WALK))):
+            box = max(box[0], fx0), max(box[1], fz0), min(box[2], fx1), min(box[3], fz1)
+            tiles.mark("%s%s_Walk_%s" % (hk.WAY, lot.id, side), (box[0], 1, box[1]), side,
+                       ((box[0], 1, box[1]), (box[2], 3, box[3])))
+
+
+def lane(tiles, streets, x, z, thing):
+    """(name, front) of the mark of the street's `thing` at (x, z): the two lots it stands between and its number down
+    that lane, seen from the lane's middle, where the ways cross."""
+    here, across_x, across_z = streets.lot(x, z), streets.lot(x + 1, z), streets.lot(x, z + 1)
+    stem = "Street_%s_%s_%s" % (thing, here.id, (across_x if across_x is not here else across_z).id)
+    number = 1 + sum(name.rsplit("_", 1)[0] == stem for name in tiles.marks)
+    if across_x is not here:
+        front = "N" if z > here.cz else "S"
+    else:
+        front = "W" if x > here.cx else "E"
+    return "%s_%d" % (stem, number), front
 
 
 def median(tiles, streets, x, z, along):
@@ -1197,8 +1275,12 @@ def median(tiles, streets, x, z, along):
     step = along // 8
     if step % 2 == 0:
         vanilla(tiles, x, 0, z, YOUNG_BEECHES, "median-tree")
+        name, front = lane(tiles, streets, x, z, "Tree")
+        tiles.mark(name, (x, 1, z), front, spawned_box(tiles, x, z))
     elif step % 4 == 1:
         lamp_post(tiles, x, z, "median-lamp")
+        name, front = lane(tiles, streets, x, z, "Lamp")
+        tiles.mark(name, (x, 1, z), front, spawned_box(tiles, x, z))
     else:
         tiles.put(x, 1, z, KWEEBEC_LANTERN)
 
@@ -1213,6 +1295,9 @@ def square(tiles, x, z):
         lamp = (x + dx, z + dz)
         tiles.put(lamp[0], 1, lamp[1], MARBLE_ORNATE)
         tiles.put(lamp[0], 2, lamp[1], LANTERN)
+    reach = int(CROSSINGS["square"])
+    tiles.mark("Square_" + corner(x, z), (x, 1, z), "S" if z < 0 else "N",
+               ((x - reach, 1, z - reach), (x + reach - 1, 8, z + reach - 1)))
 
 
 def green(tiles, x, z):
@@ -1297,7 +1382,15 @@ class Tiles:
         self.canvases = [hk.Canvas(info, 0, "%s_%s" % (folder, name), below=below, above=above, bounds=rect,
                                    compact=True) for name, rect in rects]
         self.names = [name for name, _ in rects]
+        self.rect = tuple(f(r[i] for _, r in rects) for f, i in ((min, 0), (min, 1), (max, 2), (max, 3)))
         self._children = {}
+        self.marks = {}
+
+    def mark(self, name, cell, front, box):
+        """hubkit.Canvas.mark, for a drawing cut into tiles: one mark, whatever tiles its box crosses."""
+        if name in self.marks:
+            raise hk.DrawError("%s: two marks are named %s" % (self.folder, name))
+        self.marks[name] = hk.mark_row(name, cell, front, box, self.rect)
 
     def of(self, x, z):
         for cv in self.canvases:
@@ -1708,8 +1801,15 @@ def build(write=True):
     for t in tiles:
         out += [(os.path.join(PREFABS, t.folder, name + ".prefab.json"), cv) for name, cv in zip(t.names, t.canvases)]
     put_out(out, write)
+    for name, cvs in canvases.items():
+        for cv in cvs:
+            if cv.marks:
+                hk.put_marks(SPOTS, cv.name, "ZiggfreedCommon.Hub." + name, cv.marks, write)
+    for t in tiles:
+        if t.marks:
+            hk.put_marks(SPOTS, t.folder, "ZiggfreedCommon.Hub.%s.*" % t.folder, t.marks, write)
     if not write:
-        print("CLEAN: %d prefabs match what this script draws" % (len(out) + len(cleared)))
+        print("CLEAN: %d prefabs and their marks match what this script draws" % (len(out) + len(cleared)))
     return canvases, tiles
 
 
