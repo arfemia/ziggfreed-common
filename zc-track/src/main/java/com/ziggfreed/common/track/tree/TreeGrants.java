@@ -202,7 +202,7 @@ public final class TreeGrants {
 
     /** {@code line} followed by the act it counts on, when it has one. */
     @Nonnull
-    private static Message scoped(@Nonnull Message line, @Nullable Message act) {
+    static Message scoped(@Nonnull Message line, @Nullable Message act) {
         return act == null ? line : TreeText.line("grant.act", line, act);
     }
 

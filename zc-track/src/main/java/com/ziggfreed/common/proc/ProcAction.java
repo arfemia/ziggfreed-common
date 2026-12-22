@@ -53,6 +53,12 @@ import com.ziggfreed.common.loot.LootRef;
  */
 public final class ProcAction {
 
+    /** What every action's {@code AmountKey} says of itself to an author. */
+    private static final String AMOUNT_KEY = "The lang key a talent's page reads Amount under, its {0} the amount (a "
+            + "key shipped with .percent after it reads a share as a percent): write it where one talent has two such "
+            + "lines a reader could not tell apart, or where the plain line would say too little. The plain line when "
+            + "unauthored.";
+
     @Nullable protected Area area;
     @Nullable protected String sense;
     @Nullable protected LightSpec light;
@@ -975,6 +981,7 @@ public final class ProcAction {
         public static final String DEFAULT_CAUSE = DamageCauseIds.PHYSICAL;
 
         @Nullable protected FactorFormula amount;
+        @Nullable protected String amountKey;
         @Nullable protected Boolean byAmount;
         @Nullable protected String cause;
         @Nullable protected Boolean scaled;
@@ -984,6 +991,9 @@ public final class ProcAction {
                         (o, v) -> o.amount = v, o -> o.amount, (o, p) -> o.amount = p.amount)
                 .documentation("The damage dealt, a formula, times the proc's strength unless Scaled says not. "
                         + "Nothing when unauthored.").add()
+                .appendInherited(new KeyedCodec<>("AmountKey", Codec.STRING, false),
+                        (o, v) -> o.amountKey = v, o -> o.amountKey, (o, p) -> o.amountKey = p.amountKey)
+                .documentation(AMOUNT_KEY).add()
                 .appendInherited(new KeyedCodec<>("ByAmount", Codec.BOOLEAN, false),
                         (o, v) -> o.byAmount = v, o -> o.byAmount, (o, p) -> o.byAmount = p.byAmount)
                 .metadata(EditorSchema.defaultValue(false))
@@ -1064,6 +1074,7 @@ public final class ProcAction {
     public static final class Heal {
 
         @Nullable protected FactorFormula amount;
+        @Nullable protected String amountKey;
         @Nullable protected Boolean byAmount;
         @Nullable protected Boolean onSelf;
         @Nullable protected Boolean scaled;
@@ -1074,6 +1085,9 @@ public final class ProcAction {
                 .documentation("The health given, a formula, times the proc's strength unless Scaled says not, then "
                         + "raised by the holder's healing power as every heal they give is. Nothing when "
                         + "unauthored.").add()
+                .appendInherited(new KeyedCodec<>("AmountKey", Codec.STRING, false),
+                        (o, v) -> o.amountKey = v, o -> o.amountKey, (o, p) -> o.amountKey = p.amountKey)
+                .documentation(AMOUNT_KEY).add()
                 .appendInherited(new KeyedCodec<>("ByAmount", Codec.BOOLEAN, false),
                         (o, v) -> o.byAmount = v, o -> o.byAmount, (o, p) -> o.byAmount = p.byAmount)
                 .metadata(EditorSchema.defaultValue(false))
@@ -1670,6 +1684,7 @@ public final class ProcAction {
     public static final class ApplyEffect {
 
         @Nullable protected String effect;
+        @Nullable protected String effectKey;
         @Nullable protected Boolean onSelf;
         @Nullable protected FactorFormula duration;
         @Nullable protected String durationKey;
@@ -1682,6 +1697,13 @@ public final class ProcAction {
                         (o, v) -> o.effect = v, o -> o.effect, (o, p) -> o.effect = p.effect)
                 .metadata(EditorSchema.assetRef(EntityEffect.class))
                 .documentation("The native effect to put on, by id.").add()
+                .appendInherited(new KeyedCodec<>("EffectKey", Codec.STRING, false),
+                        (o, v) -> o.effectKey = v, o -> o.effectKey, (o, p) -> o.effectKey = p.effectKey)
+                .documentation("The lang key a talent's page reads each change this effect makes to its wearer under, "
+                        + "by the effect's own file: {0} the amount, {1} the stat's name, {2} the stat's own line. "
+                        + "Write it on a hidden effect that is how the talent works (a landing that hits harder), and "
+                        + "say what it is for. When unauthored, an effect a player perceives reads as what it does to "
+                        + "who wears it, and a hidden one has no line.").add()
                 .appendInherited(new KeyedCodec<>("OnSelf", Codec.BOOLEAN, false),
                         (o, v) -> o.onSelf = v, o -> o.onSelf, (o, p) -> o.onSelf = p.onSelf)
                 .metadata(EditorSchema.defaultValue(false))
@@ -1896,6 +1918,7 @@ public final class ProcAction {
 
         @Nullable protected String stat;
         @Nullable protected FactorFormula amount;
+        @Nullable protected String amountKey;
         @Nullable protected Boolean onSelf;
         @Nullable protected Boolean scaled;
         @Nullable protected Boolean byCost;
@@ -1910,6 +1933,9 @@ public final class ProcAction {
                         (o, v) -> o.amount = v, o -> o.amount, (o, p) -> o.amount = p.amount)
                 .documentation("What is added, a formula, times the proc's strength unless Scaled says not; "
                         + "negative takes away.").add()
+                .appendInherited(new KeyedCodec<>("AmountKey", Codec.STRING, false),
+                        (o, v) -> o.amountKey = v, o -> o.amountKey, (o, p) -> o.amountKey = p.amountKey)
+                .documentation(AMOUNT_KEY + " Its {1} is the stat's name.").add()
                 .appendInherited(new KeyedCodec<>("OnSelf", Codec.BOOLEAN, false),
                         (o, v) -> o.onSelf = v, o -> o.onSelf, (o, p) -> o.onSelf = p.onSelf)
                 .metadata(EditorSchema.defaultValue(false))
@@ -1972,6 +1998,7 @@ public final class ProcAction {
 
         @Nullable protected String of;
         @Nullable protected FactorFormula add;
+        @Nullable protected String addKey;
         @Nullable protected Boolean byAmount;
         @Nullable protected Boolean byCost;
         @Nullable protected FactorFormula consume;
@@ -1987,6 +2014,13 @@ public final class ProcAction {
                 .documentation("Stacks added, a formula, up to the counter's Size. Never scaled by the proc's "
                         + "strength: a stored share of a hit takes it where it is spent. Nothing added when "
                         + "unauthored.").add()
+                .appendInherited(new KeyedCodec<>("AddKey", Codec.STRING, false),
+                        (o, v) -> o.addKey = v, o -> o.addKey, (o, p) -> o.addKey = p.addKey)
+                .documentation("The lang key a talent's page reads Add under, its {0} the stacks added (a key ending "
+                        + ".percent reads a share as a percent): write it where the counter only carries a share of "
+                        + "a hit to the action that spends it, and say what that action does with it (\"Strikes "
+                        + "again for 25% of the hit\"). When unauthored, a counter whose stacks give something reads "
+                        + "as stacks added, and any other has no line.").add()
                 .appendInherited(new KeyedCodec<>("ByAmount", Codec.BOOLEAN, false),
                         (o, v) -> o.byAmount = v, o -> o.byAmount, (o, p) -> o.byAmount = p.byAmount)
                 .metadata(EditorSchema.defaultValue(false))
