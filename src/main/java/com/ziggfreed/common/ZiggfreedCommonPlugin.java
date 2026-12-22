@@ -346,6 +346,8 @@ public class ZiggfreedCommonPlugin extends JavaPlugin {
         EntityBootstrap.installEquipStatBridge(this);
         // Set bonuses hang on that same bridge: one post-apply listener, never a fourth trigger.
         EntityBootstrap.installGearSets(this);
+        // What a page calls those, and the effects on a player: each engine that writes a stat names itself once.
+        EntityBootstrap.registerStatGivers();
         // Per-type damage bonuses: gear raising DamageBonus_<Type> stats hits harder with that type, through
         // hidden native outgoing-damage effects kept in step every tick (summed with Enrage as vanilla sums
         // it), and the per-hit route step for the lines a consumer keys on how a hit was dealt.

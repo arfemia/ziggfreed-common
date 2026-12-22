@@ -17,6 +17,7 @@ import com.ziggfreed.common.owner.OwnerFileBindings;
 import com.ziggfreed.common.stats.RenamedStats;
 import com.ziggfreed.common.stats.StatHolds;
 import com.ziggfreed.common.stats.damage.TypedDamageBonuses;
+import com.ziggfreed.common.stats.sources.StatGivers;
 
 /**
  * Registers conditional stats ({@link ConditionalStats}, R757) at plugin {@code setup()}, before any asset decodes:
@@ -46,6 +47,7 @@ public final class ConditionBootstrap {
             ConditionalStats.registerRetiredAliases();
             RenamedStats.register();
             StatHolds.registerDeciding("conditional stats", ConditionalStats::holdOf);
+            StatGivers.register(ConditionalStats.MODIFIER_PREFIX, "ziggfreedcommon", ConditionalStats::giverOf);
             // NpcGroup:Zig_Boss_Or_Elite in a source or bonus row reads the same check as ZigBossOrElite (our rank
             // tag included), never a second list of bosses.
             BossRules.installMatchKey();

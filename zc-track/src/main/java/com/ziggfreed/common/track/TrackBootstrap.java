@@ -79,6 +79,7 @@ import com.ziggfreed.common.track.stance.TrackStanceConfig;
 import com.ziggfreed.common.track.source.SourceBatch;
 import com.ziggfreed.common.track.source.TrackSourceForm;
 import com.ziggfreed.common.track.source.TrackSourceReactions;
+import com.ziggfreed.common.track.tree.PickGivers;
 import com.ziggfreed.common.track.tree.PickNumbers;
 import com.ziggfreed.common.track.tree.TreeDestinations;
 import com.ziggfreed.common.track.world.TrackRules;
@@ -276,6 +277,7 @@ public final class TrackBootstrap {
         TrackMirrors.claim();
         StatSheet.registerWithheld(TrackDerived.OWNER, TrackDerived::withheldFrom);
         StatHolds.register("track gain", TrackGainStats.hold());
+        PickGivers.register(TreeDestinations.OWNER);
         ItemLevelTags.trackLookup(TrackAliases::readable);
         TrackRewardKind.registerInto(RewardKinds.shared());
         RewardChips.contribute(TrackRewardKind.chips());
