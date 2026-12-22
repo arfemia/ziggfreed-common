@@ -2,6 +2,7 @@ package com.ziggfreed.common.track.gain;
 
 import javax.annotation.Nonnull;
 
+import com.ziggfreed.common.track.GainTerm;
 import com.ziggfreed.common.track.asset.TrackAsset;
 
 /**
@@ -28,6 +29,14 @@ final class PrestigeGainFactor implements GainFactor {
             return GainStep.NONE;
         }
         double multiplier = Math.max(0.0, 1.0 + percent / 100.0);
-        return (call, amount) -> call.before().prestige() > 0 ? amount * multiplier : amount;
+        return (call, amount) -> {
+            if (call.before().prestige() <= 0) {
+                return amount;
+            }
+            if (call.explaining()) {
+                call.say(GainTerm.multiplies(GainTerm.PRESTIGE, multiplier));
+            }
+            return amount * multiplier;
+        };
     }
 }

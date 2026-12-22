@@ -3,6 +3,7 @@ package com.ziggfreed.common.track.gain;
 import javax.annotation.Nonnull;
 
 import com.ziggfreed.common.track.GainCall;
+import com.ziggfreed.common.track.GainTerm;
 import com.ziggfreed.common.track.TrackDef;
 import com.ziggfreed.common.track.TrackRecord;
 import com.ziggfreed.common.track.asset.TrackAsset;
@@ -45,6 +46,9 @@ public final class RestedFactor implements GainFactor {
             return amount;
         }
         call.record(record.withRested(pool - (long) Math.ceil(bonus)));
+        if (call.explaining()) {
+            call.say(GainTerm.fromPool(GainTerm.RESTED, bonus, pool));
+        }
         return amount + bonus;
     }
 

@@ -1,8 +1,10 @@
 package com.ziggfreed.common.track.boost;
 
+import java.util.Arrays;
 import java.util.Collection;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 
 /**
  * The arithmetic of boosts, pure: how the boosts lifting one track add up under the server's cap, and whether one
@@ -28,26 +30,50 @@ final class BoostStack {
         if (lifts.isEmpty()) {
             return 0.0;
         }
-        double total = 0.0;
-        if (highestOnly) {
-            double server = 0.0;
-            double personal = 0.0;
-            for (Lift lift : lifts) {
-                double percent = finite(lift.percent());
-                if (lift.scope() == BoostScope.SERVER) {
-                    server = Math.max(server, percent);
-                } else {
-                    personal = Math.max(personal, percent);
-                }
-            }
-            total = server + personal;
-        } else {
+        double ceiling = Double.isFinite(cap) ? Math.max(0.0, cap) : 0.0;
+        return Math.min(total(lifts, highestOnly, null), ceiling);
+    }
+
+    /**
+     * The percent {@code lifts} add up to before the cap. {@code counted}, one place per lift in their order, is told
+     * which of them are in it (every one, or under {@code highestOnly} the strongest above 0 of each scope); null when
+     * nobody asks.
+     */
+    static double total(@Nonnull Collection<Lift> lifts, boolean highestOnly, @Nullable boolean[] counted) {
+        if (!highestOnly) {
+            double total = 0.0;
             for (Lift lift : lifts) {
                 total += finite(lift.percent());
             }
+            if (counted != null) {
+                Arrays.fill(counted, true);
+            }
+            return total;
         }
-        double ceiling = Double.isFinite(cap) ? Math.max(0.0, cap) : 0.0;
-        return Math.min(total, ceiling);
+        double server = 0.0;
+        double personal = 0.0;
+        int serverAt = -1;
+        int personalAt = -1;
+        int at = 0;
+        for (Lift lift : lifts) {
+            double percent = finite(lift.percent());
+            if (lift.scope() == BoostScope.SERVER) {
+                if (percent > server) {
+                    server = percent;
+                    serverAt = at;
+                }
+            } else if (percent > personal) {
+                personal = percent;
+                personalAt = at;
+            }
+            at++;
+        }
+        if (counted != null) {
+            for (int i = 0; i < counted.length; i++) {
+                counted[i] = i == serverAt || i == personalAt;
+            }
+        }
+        return server + personal;
     }
 
     /** The multiplier a summed {@code percent} applies: 1 + percent / 100, never below 0. */

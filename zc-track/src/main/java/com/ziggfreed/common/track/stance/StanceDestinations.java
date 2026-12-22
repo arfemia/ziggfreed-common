@@ -32,6 +32,9 @@ public final class StanceDestinations {
     /** The {@code Type} id content writes. */
     public static final String TYPE = "Track_Stance";
 
+    /** The field naming the stance. */
+    public static final String STANCE = "Stance";
+
     private StanceDestinations() {
     }
 
@@ -61,7 +64,7 @@ public final class StanceDestinations {
         @Nullable protected String stance;
 
         public static final BuilderCodec<Stance> CODEC = BuilderCodec.builder(Stance.class, Stance::new)
-                .append(new KeyedCodec<>("Stance", Codec.STRING, false), (d, v) -> d.stance = v, d -> d.stance)
+                .append(new KeyedCodec<>(STANCE, Codec.STRING, false), (d, v) -> d.stance = v, d -> d.stance)
                 .metadata(EditorSchema.assetRef(TrackStanceAsset.class))
                 .documentation("The stance to open, by id. Leave it out for every stance whose Where names the "
                         + "trainer the player is talking to (every stance, away from any trainer).").add()
