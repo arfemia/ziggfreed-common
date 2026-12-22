@@ -5,6 +5,7 @@ import java.util.UUID;
 import javax.annotation.Nonnull;
 
 import com.ziggfreed.common.entity.PlayerActivity;
+import com.ziggfreed.common.track.GainTerm;
 
 /**
  * The {@value GainFactors#IDLE} factor: a gain pays nothing while its player has gone longer than the track settings'
@@ -28,6 +29,14 @@ final class IdleGainFactor implements GainFactor {
         if (threshold <= 0L || player == null) {
             return GainStep.NONE;
         }
-        return (call, amount) -> PlayerActivity.isIdle(player, threshold, System.currentTimeMillis()) ? 0.0 : amount;
+        return (call, amount) -> {
+            if (!PlayerActivity.isIdle(player, threshold, System.currentTimeMillis())) {
+                return amount;
+            }
+            if (call.explaining()) {
+                call.say(GainTerm.multiplies(GainTerm.IDLE, 0.0));
+            }
+            return 0.0;
+        };
     }
 }

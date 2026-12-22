@@ -182,16 +182,8 @@ respec.confirm = Нажмите ещё раз, чтобы сбросить
 # The respec's tooltip on a track's page when it charges: {0} what it costs.
 respec.tip.price = Очищает каждый ваш выбор здесь и возвращает каждое потраченное очко. То, чему вас научил учитель, остаётся. Стоимость: {0}.
 
-# What a pick gives. A stat raised or lowered reads on the stat's own item-tooltip row
-# (client.itemTooltip.stats.<StatId>, such as "Fire Resistance: {value}%"), its {value} the signed amount below
-# ({0} the amount, or the percent of the stat's base for a .percent one); a stat no tooltip row names reads as
-# grant.stat.row ({0} the stat, {1} the signed amount); a kind of grant that names itself here as
-# grant.kind.<kind>; any other kind.
-grant.amount.more = +{0, number}
-grant.amount.less = -{0, number}
-grant.amount.more.percent = +{0, number}%
-grant.amount.less.percent = -{0, number}%
-grant.stat.row = {0}: {1}
+# What a pick gives. A stat raised or lowered reads as every stat does (ziggfreedcommon.stamp.lang, the stat's own
+# item-tooltip row first); a kind of grant that names itself here as grant.kind.<kind>; any other kind.
 grant.act = {0} {1}
 grant.other = Бонус особого рода
 

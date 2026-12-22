@@ -32,6 +32,9 @@ public final class TreeDestinations {
     /** The {@code Type} id content writes. */
     public static final String TYPE = "Track_Tree";
 
+    /** The field naming the track. */
+    public static final String TRACK = "Track";
+
     private TreeDestinations() {
     }
 
@@ -67,7 +70,7 @@ public final class TreeDestinations {
         @Nullable protected String view;
 
         public static final BuilderCodec<Tree> CODEC = BuilderCodec.builder(Tree.class, Tree::new)
-                .append(new KeyedCodec<>("Track", Codec.STRING, false), (d, v) -> d.track = v, d -> d.track)
+                .append(new KeyedCodec<>(TRACK, Codec.STRING, false), (d, v) -> d.track = v, d -> d.track)
                 .metadata(EditorSchema.assetRef(TrackAsset.class))
                 .documentation("The track whose page to open, by id. A track with nothing to show opens nothing and "
                         + "says so.").add()

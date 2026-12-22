@@ -15,6 +15,7 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.modules.entity.condition.Condition;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.ziggfreed.common.util.WarnOnce;
 
 /**
  * The reads every reader of an act-scoped grant shares ({@link ActCondition}): whether a {@code While} list is scoped
@@ -51,6 +52,8 @@ public final class ActConditions {
     /** One thing wrong with an act-scoped list as authored: a code above and a sentence naming it. */
     public record Problem(@Nonnull String code, @Nonnull String text) {
     }
+
+    private static final WarnOnce FAILURES = new WarnOnce();
 
     private ActConditions() {
     }
@@ -143,7 +146,8 @@ public final class ActConditions {
      * list in order, an act condition by its own words ({@link ActCondition#words}), any other by what it asks of the
      * holder ({@link ActWords#holdingWord}: "while you hold a hatchet"), then the hold ("once that has held for 2
      * seconds"); joined, null for a grant that always counts. The one reading of a grant's {@code While} into words,
-     * so no page shows a bound grant as one that counts everywhere.
+     * so no page shows a bound grant as one that counts everywhere. Never throws: a mod's condition that fails to say
+     * its words reads as the plain line that it counts under a condition, named once.
      */
     @Nullable
     public static Message grantWords(@Nullable Condition[] conditions, double holdSeconds) {
@@ -153,7 +157,7 @@ public final class ActConditions {
                 if (condition == null) {
                     continue;
                 }
-                Message words = condition instanceof ActCondition act ? act.words() : ActWords.holdingWord(condition);
+                Message words = wordsOf(condition);
                 out = out == null ? words : ActWords.joined(out, words);
             }
         }
@@ -161,6 +165,18 @@ public final class ActConditions {
             out = ActWords.joined(out, ActWords.line("while.hold", holdSeconds));
         }
         return out;
+    }
+
+    @Nonnull
+    private static Message wordsOf(@Nonnull Condition condition) {
+        try {
+            return condition instanceof ActCondition act ? act.words() : ActWords.holdingWord(condition);
+        } catch (Throwable t) {
+            String kind = condition.getClass().getName();
+            FAILURES.warn("words:" + kind, "[condition] " + kind + " could not say what it asks, so a page says only "
+                    + "that it asks something", t);
+            return ActWords.line("while.other");
+        }
     }
 
     /** {@link #audit(String, Condition[], double)} for a grant with no hold. */

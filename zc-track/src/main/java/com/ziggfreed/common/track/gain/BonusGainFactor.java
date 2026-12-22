@@ -14,6 +14,7 @@ import com.ziggfreed.common.stats.CeilingTags;
 import com.ziggfreed.common.stats.StatIndexCache;
 import com.ziggfreed.common.stats.condition.BoundGrants;
 import com.ziggfreed.common.track.GainCall;
+import com.ziggfreed.common.track.GainTerm;
 
 /**
  * The {@value GainFactors#BONUS} factor (R734): the player's gain stats ({@link TrackGainStats}) for the track,
@@ -47,10 +48,12 @@ final class BonusGainFactor implements GainFactor {
         }
         List<String> ids = TrackGainStats.statIdsFor(scope);
         List<Integer> resolved = new ArrayList<>(ids.size());
+        List<String> named = new ArrayList<>(ids.size());
         for (String id : ids) {
             int index = StatIndexCache.resolve(id);
             if (index != StatIndexCache.UNRESOLVED && !resolved.contains(index)) {
                 resolved.add(index);
+                named.add(id);
             }
         }
         if (resolved.isEmpty()) {
@@ -60,34 +63,53 @@ final class BonusGainFactor implements GainFactor {
         for (int i = 0; i < indices.length; i++) {
             indices[i] = resolved.get(i);
         }
+        String[] statIds = named.toArray(new String[0]);
         GainAct act = GainAct.of(scope.trackId(), scope.categoryId());
-        return (call, amount) -> amount * multiplierFor(call, indices, act);
+        return (call, amount) -> amount * multiplierFor(call, indices, statIds, act);
     }
 
     /**
      * The multiplier the player's stats give right now: each resolved stat's total, plus the grants of it scoped to
      * this gain ({@link ZigOnGainCondition}, read through zc-entity's act term only for a player holding one); 1 when
-     * nothing can be read.
+     * nothing can be read. An explained gain is told each stat's points ({@code statIds} as {@code indices} are), those
+     * grants' together, and what the cap took back.
      */
-    private static double multiplierFor(@Nonnull GainCall call, @Nonnull int[] indices, @Nonnull GainAct act) {
+    private static double multiplierFor(@Nonnull GainCall call, @Nonnull int[] indices, @Nonnull String[] statIds,
+            @Nonnull GainAct act) {
         Ref<EntityStore> ref = call.ref();
         EntityStatMap stats = statsOf(ref);
         if (stats == null) {
             return 1.0;
         }
+        boolean explaining = call.explaining();
         double points = 0.0;
-        for (int index : indices) {
-            points += maxOf(stats, index, 0.0);
+        for (int i = 0; i < indices.length; i++) {
+            double own = maxOf(stats, indices[i], 0.0);
+            points += own;
+            if (explaining && own != 0.0) {
+                call.say(GainTerm.adds(GainTerm.STAT + statIds[i], own));
+            }
         }
         if (BoundGrants.hasActTerms(ref)) {
+            List<BoundGrants.Held> grants = explaining ? new ArrayList<>() : null;
+            double onStats = points;
             for (int index : indices) {
-                points += BoundGrants.actPoints(ref.getStore(), ref, index, act);
+                points += BoundGrants.actPoints(ref.getStore(), ref, index, act, grants);
+            }
+            if (grants != null && !grants.isEmpty()) {
+                call.say(GainTerm.adds(GainTerm.BOUND, points - onStats).summing(grants));
             }
         }
         if (points == 0.0) {
             return 1.0;
         }
         double top = CeilingTags.ceilingOf(TrackGainStats.GLOBAL_STAT, TrackGainStats.DEFAULT_CEILING);
+        if (explaining) {
+            double held = TrackGainStats.held(points, top);
+            if (held != points) {
+                call.say(GainTerm.held(GainFactors.BONUS, held - points));
+            }
+        }
         return TrackGainStats.multiplier(points, top);
     }
 
