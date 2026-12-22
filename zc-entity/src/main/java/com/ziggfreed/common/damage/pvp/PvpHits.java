@@ -14,6 +14,7 @@ import com.hypixel.hytale.server.core.modules.entitystats.EntityStatValue;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.stats.CeilingTags;
+import com.ziggfreed.common.stats.StatHolds;
 import com.ziggfreed.common.stats.StatIndexCache;
 import com.ziggfreed.common.stats.condition.Nearby;
 
@@ -60,6 +61,9 @@ public final class PvpHits {
     /** {@value #KNOCKBACK_RESIST}'s cap when its file names none: the number the file ships. */
     static final double KNOCKBACK_CAP = 50.0;
 
+    /** The points at which a cut takes the whole hit, whatever its cap. */
+    static final double WHOLE_HIT = 100.0;
+
     private PvpHits() {
     }
 
@@ -72,7 +76,7 @@ public final class PvpHits {
             return 1.0;
         }
         double held = Double.isFinite(cap) ? Math.min(points, Math.max(0.0, cap)) : points;
-        return Math.max(0.0, 1.0 - Math.min(100.0, held) / 100.0);
+        return Math.max(0.0, 1.0 - Math.min(WHOLE_HIT, held) / 100.0);
     }
 
     /** The share of a player's hit {@code victim}'s {@value #RESIST} lets through, held at its cap. World thread. */
@@ -85,6 +89,16 @@ public final class PvpHits {
             @Nonnull Ref<EntityStore> victim) {
         return through(points(accessor, victim, KNOCKBACK_RESIST),
                 CeilingTags.ceilingOf(KNOCKBACK_RESIST, KNOCKBACK_CAP));
+    }
+
+    /**
+     * How one of the two cuts is held, for a page ({@link StatHolds}), as {@link #through} does: between 0 and its cap, a
+     * whole hit at most. {@link PvpHitSystem} asks no switch: where players cannot hit each other nothing is left to cut.
+     */
+    @Nonnull
+    static StatHolds.Reader hold(@Nonnull String statId, double fallbackCap) {
+        return StatHolds.alone(statId, StatHolds.EVERYWHERE, 0.0,
+                stats -> Math.max(0.0, Math.min(WHOLE_HIT, CeilingTags.ceilingOf(statId, fallbackCap))));
     }
 
     /**

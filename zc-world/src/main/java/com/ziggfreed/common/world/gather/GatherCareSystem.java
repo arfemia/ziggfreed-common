@@ -18,7 +18,6 @@ import com.hypixel.hytale.component.dependency.Order;
 import com.hypixel.hytale.component.dependency.SystemDependency;
 import com.hypixel.hytale.component.query.Query;
 import com.hypixel.hytale.component.system.EntityEventSystem;
-import com.hypixel.hytale.protocol.GameMode;
 import com.hypixel.hytale.server.core.entity.ItemUtils;
 import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.event.events.ecs.DamageBlockEvent;
@@ -28,6 +27,7 @@ import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.stats.CeilingTags;
+import com.ziggfreed.common.stats.StatHolds;
 import com.ziggfreed.common.util.SafeLog;
 import com.ziggfreed.common.world.BlockRuleSystems;
 
@@ -55,6 +55,13 @@ public final class GatherCareSystem extends EntityEventSystem<EntityStore, Damag
         super(DamageBlockEvent.class);
     }
 
+    /** How {@value #CARE_STAT} is held, for a page ({@link StatHolds}): for a player whose tools wear. */
+    @Nonnull
+    static StatHolds.Reader hold() {
+        return StatHolds.alone(CARE_STAT, GatherReads::usesUp, 0.0,
+                stats -> CeilingTags.ceilingOf(CARE_STAT, FALLBACK_CEILING));
+    }
+
     @Nonnull
     @Override
     public Query<EntityStore> getQuery() {
@@ -79,7 +86,7 @@ public final class GatherCareSystem extends EntityEventSystem<EntityStore, Damag
                 return;
             }
             Ref<EntityStore> ref = archetypeChunk.getReferenceTo(index);
-            if (GatherReads.gameMode(store, ref) == GameMode.Creative) {
+            if (!GatherReads.usesUp(store, ref)) {
                 return;
             }
             var stats = GatherReads.stats(store, ref);

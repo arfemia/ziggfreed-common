@@ -20,6 +20,7 @@ import com.hypixel.hytale.server.core.modules.entitystats.EntityStatsSystems;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.stats.StatCarriers;
 import com.ziggfreed.common.stats.condition.ConditionalStatSystems;
+import com.ziggfreed.common.stats.sources.HiddenCarriers;
 
 /**
  * The one pass that keeps every stat-to-effect family in step on every carrier (R860): each registered
@@ -44,9 +45,15 @@ public final class StatEffectSync extends EntityTickingSystem<EntityStore> {
             new SystemDependency<>(Order.AFTER, EntityStatsSystems.Recalculate.class),
             new SystemDependency<>(Order.AFTER, ConditionalStatSystems.HolderPass.class));
 
-    /** Add {@code channel} to the pass (the same channel again adds nothing). Set at setup. */
+    /**
+     * Add {@code channel} to the pass (the same channel again adds nothing) and say its effects only carry a stat
+     * ({@link HiddenCarriers}, under the grid's own prefix), so a reader of who gives that stat counts it once. Set at
+     * setup.
+     */
     public static void register(@Nonnull StatEffectChannel channel) {
-        CHANNELS.addIfAbsent(channel);
+        if (CHANNELS.addIfAbsent(channel)) {
+            HiddenCarriers.register(channel.grid().prefix(), channel.grid()::owns);
+        }
     }
 
     @Nonnull

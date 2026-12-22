@@ -15,6 +15,7 @@ import com.ziggfreed.common.loot.reward.RewardKinds;
 import com.ziggfreed.common.owner.OwnerFileBinding;
 import com.ziggfreed.common.owner.OwnerFileBindings;
 import com.ziggfreed.common.progress.runtime.ProgressionRuntime;
+import com.ziggfreed.common.stats.StatHolds;
 import com.ziggfreed.common.util.SafeLog;
 import com.ziggfreed.common.world.gather.ZigGatherShapeDoneEvent;
 import com.ziggfreed.common.track.source.ZigCreatureReleasedEvent;
@@ -71,6 +72,7 @@ public final class ProcBootstrap {
         plugin.getEventRegistry().register(EventPriority.LATE, BootEvent.class, event -> LivestockRoles.onBoot());
         EffectLandings.register(EffectWatch.WATCHER);
         EffectLandings.register(HitCredit.WATCHER);
+        StatHolds.register("proc cooldown cut", Procs.cooldownCutHold());
         // The Held Effects screen (OwnerForms/Held_Effects.json) writes held-effects.json one effect at a time: each
         // Default read off the store under the owner's layer, each write through the store's own entry writer.
         OwnerFileBindings.register(OwnerFileBinding.keyedStore(ProcOwnerLayers.HELD_EFFECTS_BINDING,

@@ -99,14 +99,34 @@ public final class TrackDerived {
             if (player == null) {
                 return;
             }
-            UUID id = player.getUuid();
-            World world = store.getExternalData().getWorld();
-            List<Placed> placed = placementsOf(id, (grant, trackId, categoryId) -> TrackWorldRules.grantsOn(world,
-                    grant.kind(), grant.families(), trackId, categoryId));
-            Grants.apply(store, ref, OWNER, placed);
+            Grants.apply(store, ref, OWNER, placementsOf(player.getUuid(), worldKeeps(store)));
         } catch (Throwable t) {
             SafeLog.warn("[track] a player's grants could not be rebuilt: " + t.getMessage());
         }
+    }
+
+    /**
+     * What the world rules take off the player at {@code ref} where they stand: every grant of their picks and points
+     * the rebuild leaves out, under the keys it would write ({@code StatSheet.registerWithheld}). Empty for no player.
+     * Their world thread.
+     */
+    @Nonnull
+    static List<Placed> withheldFrom(@Nonnull Store<EntityStore> store, @Nonnull Ref<EntityStore> ref) {
+        PlayerRef player = store.getComponent(ref, PlayerRef.getComponentType());
+        if (player == null) {
+            return List.of();
+        }
+        GrantFilter keeps = worldKeeps(store);
+        return placementsOf(player.getUuid(),
+                (grant, trackId, categoryId) -> !keeps.keeps(grant, trackId, categoryId));
+    }
+
+    /** The world rules' answer for every grant in {@code store}'s world. */
+    @Nonnull
+    private static GrantFilter worldKeeps(@Nonnull Store<EntityStore> store) {
+        World world = store.getExternalData().getWorld();
+        return (grant, trackId, categoryId) -> TrackWorldRules.grantsOn(world, grant.kind(), grant.families(), trackId,
+                categoryId);
     }
 
     /** Queue a rebuild of the player at {@code ref} on their world thread. Any thread. */

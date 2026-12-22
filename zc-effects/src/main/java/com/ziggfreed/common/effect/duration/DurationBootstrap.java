@@ -4,6 +4,7 @@ import javax.annotation.Nonnull;
 
 import com.hypixel.hytale.server.core.plugin.PluginBase;
 import com.ziggfreed.common.effect.landing.EffectLandings;
+import com.ziggfreed.common.stats.StatHolds;
 
 /**
  * Registers how long an effect lasts as it lands, by stats ({@link EffectDurations}): the length pass as a reader of
@@ -19,5 +20,6 @@ public final class DurationBootstrap {
     /** Call once from plugin {@code setup()}. */
     public static void install(@Nonnull PluginBase plugin) {
         EffectLandings.register(EffectDurations.WATCHER);
+        StatHolds.register("effect length cuts", EffectDurations::cutHoldOf);
     }
 }

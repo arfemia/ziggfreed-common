@@ -24,7 +24,9 @@ import com.hypixel.hytale.server.core.modules.entitystats.modifier.Modifier;
 import com.hypixel.hytale.server.core.modules.entitystats.modifier.StaticModifier;
 import com.hypixel.hytale.server.core.modules.time.TimeResource;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.ziggfreed.common.damage.onhit.Crits;
 import com.ziggfreed.common.stats.StatAliases;
+import com.ziggfreed.common.stats.StatHolds;
 import com.ziggfreed.common.stats.StatIndexCache;
 import com.ziggfreed.common.stats.damage.TypedDamageBonuses;
 import com.ziggfreed.common.util.SafeLog;
@@ -183,6 +185,81 @@ public final class ConditionalStats {
     /** Is {@code statId} a live conditional stat (any case)? */
     public static boolean isConditional(@Nullable String statId) {
         return statId != null && defs.byStat().containsKey(statId.toLowerCase(Locale.ROOT));
+    }
+
+    /**
+     * How a conditional stat stands on its holder, for a page: what its value is multiplied by now and what it waits
+     * for while that is 0. What a file asks of a hit or its target is no part of it (the stat's name says that).
+     *
+     * @param factor      0 while its holder conditions do not hold or no foe it counts is near, else its foe count, 1
+     *                    for a stat that counts none
+     * @param waitsFor    what it asks of its holder, a foe near for one paid per foe; empty for one that asks nothing
+     * @param holdSeconds how long the holder conditions must have held first
+     */
+    public record Standing(double factor, @Nonnull List<Condition> waitsFor, double holdSeconds) {
+
+        public Standing {
+            waitsFor = List.copyOf(waitsFor);
+        }
+    }
+
+    /**
+     * How the live conditional stat {@code statId} (any case) stands on the holder at {@code ref} as the last pass read
+     * it, or null for a stat with no conditional file. A stat the pass has not read yet pays nothing while its file asks
+     * anything of the holder. World thread.
+     */
+    @Nullable
+    public static Standing standingOf(@Nullable Ref<EntityStore> ref, @Nullable String statId) {
+        Def def = statId == null ? null : defs.byStat().get(statId.toLowerCase(Locale.ROOT));
+        if (def == null) {
+            return null;
+        }
+        ConditionalStatAsset asset = def.asset();
+        ConditionalStatAsset.PerFoe perFoe = asset.perFoe();
+        List<Condition> waitsFor = new ArrayList<>();
+        for (Condition condition : asset.holderConditions()) {
+            if (condition != null) {
+                waitsFor.add(condition);
+            }
+        }
+        if (perFoe != null) {
+            waitsFor.add(ZigFoesNearCondition.anyWithin(perFoe.radius(), perFoe.conditions()));
+        }
+        HolderState state = ref == null ? null : HOLDERS.get(ref);
+        Reading reading = state == null ? null : state.readings.get(def.key());
+        double factor = reading == null ? (waitsFor.isEmpty() ? 1.0 : 0.0) : reading.holds ? reading.factor : 0.0;
+        return new Standing(factor, waitsFor, asset.holdSeconds());
+    }
+
+    /**
+     * How the conditional stat {@code statId} is held on {@code holder}, for a page ({@link StatHolds}): its value times
+     * its count now, itself under its file's {@code Max}; nothing at all, whatever stands beside it, while it waits. One
+     * paid only on hits (as damage, as crit chance) counts only where the steps that pay it do
+     * ({@link TypedDamageBonuses#attackerAllowed}); one paid as damage alone is also under the damage bonus ceiling,
+     * beside the every-type bonus, and one paid as crit chance alone beside {@code CritChance}, never past every hit.
+     * Null for any other stat.
+     */
+    @Nullable
+    static StatHolds.Hold holdOf(@Nonnull ComponentAccessor<EntityStore> accessor, @Nonnull Ref<EntityStore> holder,
+            @Nonnull EntityStatMap stats, @Nonnull String statId) {
+        Standing standing = standingOf(holder, statId);
+        Def def = standing == null ? null : defs.byStat().get(statId.toLowerCase(Locale.ROOT));
+        if (def == null) {
+            return null;
+        }
+        double max = def.asset().max();
+        boolean onHitsAlone = (def.damage() != null || def.crit()) && !def.healing() && def.onto().isEmpty();
+        StatHolds.Hold hold = StatHolds.Hold.of(paidAt(readMax(stats, def.statId()), standing.factor(), max),
+                !onHitsAlone || TypedDamageBonuses.attackerAllowed(accessor, holder));
+        if (!onHitsAlone || !(standing.factor() > 0.0) || (def.damage() != null && def.crit())) {
+            return hold.within(Double.NEGATIVE_INFINITY, max);
+        }
+        hold = hold.aloneAtMost(max);
+        return def.crit()
+                ? hold.within(0.0, Crits.FULL_CHANCE)
+                        .beside(StatHolds.sharesOf(stats, List.of(Crits.CHANCE_STAT), null))
+                : hold.within(TypedDamageBonuses.FLOOR_PERCENT, TypedDamageBonuses.ceilingPercent(stats))
+                        .beside(TypedDamageBonuses.everyTypeShares(accessor, holder, stats));
     }
 
     // ==================== The holder pass ====================

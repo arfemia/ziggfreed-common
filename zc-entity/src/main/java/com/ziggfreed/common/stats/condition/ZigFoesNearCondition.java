@@ -75,6 +75,15 @@ public final class ZigFoesNearCondition extends Condition implements ActWords.Ho
         return Holder.CODEC;
     }
 
+    /** One foe or more within {@code radius} meeting {@code conditions}: what a stat paid per foe waits for. */
+    @Nonnull
+    static ZigFoesNearCondition anyWithin(double radius, @Nullable Condition[] conditions) {
+        ZigFoesNearCondition out = new ZigFoesNearCondition();
+        out.radius = radius;
+        out.conditions = conditions;
+        return out;
+    }
+
     /** The radius, 0 or more. */
     public double radius() {
         return radius == null || !Double.isFinite(radius) ? DEFAULT_RADIUS : Math.max(0.0, radius);

@@ -110,4 +110,13 @@ final class GatherReads {
             return null;
         }
     }
+
+    /**
+     * Do the player's tools wear, their placed blocks get used up and the blocks they strike take hits: any game mode but
+     * creative, where there is nothing for care or thrift to spare and no hit for speed to raise? The one switch the care
+     * and thrift steps ask, and those two holds and the speed's for a page (the engine asks it ahead of the speed step).
+     */
+    static boolean usesUp(@Nonnull ComponentAccessor<EntityStore> store, @Nullable Ref<EntityStore> ref) {
+        return gameMode(store, ref) != GameMode.Creative;
+    }
 }

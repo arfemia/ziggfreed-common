@@ -9,6 +9,7 @@ import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.modules.entity.damage.Damage;
 import com.hypixel.hytale.server.core.modules.entitystats.EntityStatMap;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.ziggfreed.common.stats.StatHolds;
 import com.ziggfreed.common.stats.condition.BoundGrants;
 import com.ziggfreed.common.stats.damage.RoutedStats;
 import com.ziggfreed.common.stats.damage.TypedDamageBonuses;
@@ -26,6 +27,9 @@ public final class Lifesteal {
 
     /** The share of a hit healed back, whole percent points (5 heals a twentieth of the hit). Base 0. */
     public static final String STAT = "Lifesteal";
+
+    /** The points at which the whole hit is healed back ({@link #healFor}); more add nothing. */
+    static final double WHOLE_HIT = 100.0;
 
     private static final RoutedStats SOURCES = new RoutedStats();
 
@@ -76,11 +80,20 @@ public final class Lifesteal {
         return SOURCES.anyOn(stats) ? own + SOURCES.points(accessor, attacker, damage, stats) : own;
     }
 
+    /**
+     * How lifesteal is held, for a page ({@link StatHolds}), as {@link #healFor} does: from nothing to the whole hit, each
+     * registered source beside {@value #STAT}, where bonuses count for the attacker.
+     */
+    @Nonnull
+    static StatHolds.Reader hold() {
+        return StatHolds.family(STAT, SOURCES::names, TypedDamageBonuses::attackerAllowed, 0.0, stats -> WHOLE_HIT);
+    }
+
     /** The health a hit of {@code amount} heals back at {@code points}: never below 0, never past the hit. Pure. */
     public static double healFor(double amount, double points) {
         if (!Double.isFinite(amount) || !Double.isFinite(points) || amount <= 0.0 || points <= 0.0) {
             return 0.0;
         }
-        return amount * Math.min(1.0, points / 100.0);
+        return amount * Math.min(1.0, points / WHOLE_HIT);
     }
 }

@@ -16,6 +16,7 @@ import com.hypixel.hytale.server.core.modules.entity.damage.DamageCause;
 import com.hypixel.hytale.server.core.modules.entitystats.EntityStatMap;
 import com.hypixel.hytale.server.core.modules.entitystats.EntityStatValue;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.ziggfreed.common.stats.StatHolds;
 import com.ziggfreed.common.stats.StatIndexCache;
 import com.ziggfreed.common.stats.condition.BoundGrants;
 import com.ziggfreed.common.stats.condition.ConditionalStats;
@@ -55,6 +56,9 @@ public final class Crits {
      * read: it mirrors the shipped asset's base {@code Max} ({@code CritsTest} holds the two equal).
      */
     public static final double FALLBACK_DAMAGE_PERCENT = 50.0;
+
+    /** The crit chance, whole percent points, at which every hit crits ({@link #chance}). */
+    public static final double FULL_CHANCE = 100.0;
 
     /** The word's lang key, in this module's {@code ziggfreedcommon.crit.lang}. */
     static final String TEXT_KEY = "ziggfreedcommon.crit.combattext";
@@ -247,12 +251,36 @@ public final class Crits {
         return Double.isFinite(max) ? max : 0.0;
     }
 
+    /**
+     * How the crit chance is held, for a page ({@link StatHolds}), as {@link #chance} does: from never to every hit, a
+     * damage type's own and each registered source beside {@value #CHANCE_STAT}, where bonuses count for the attacker.
+     */
+    @Nonnull
+    static StatHolds.Reader chanceHold() {
+        return StatHolds.family(CHANCE_STAT, statId -> isTypeStat(statId, CHANCE_STAT) || CHANCE_SOURCES.names(statId),
+                TypedDamageBonuses::attackerAllowed, 0.0, stats -> FULL_CHANCE);
+    }
+
+    /** How the crit damage is held, the same way, as {@link #multiplier} does: never below nothing, with no ceiling. */
+    @Nonnull
+    static StatHolds.Reader damageHold() {
+        return StatHolds.family(DAMAGE_STAT, statId -> isTypeStat(statId, DAMAGE_STAT) || DAMAGE_SOURCES.names(statId),
+                TypedDamageBonuses::attackerAllowed, 0.0, stats -> Double.POSITIVE_INFINITY);
+    }
+
+    /** Is {@code statId} {@code base}'s own stat for a loaded damage cause ({@link #typeStats})? */
+    private static boolean isTypeStat(@Nonnull String statId, @Nonnull String base) {
+        String prefix = base + "_";
+        return statId.regionMatches(true, 0, prefix, 0, prefix.length())
+                && DamageCause.getAssetMap().getAsset(statId.substring(prefix.length())) != null;
+    }
+
     /** {@code points} of critical chance as a probability in {@code [0, 1]}; 0 for one that is not a number. Pure. */
     public static double chance(double points) {
         if (!Double.isFinite(points) || points <= 0.0) {
             return 0.0;
         }
-        return Math.min(1.0, points / 100.0);
+        return Math.min(1.0, points / FULL_CHANCE);
     }
 
     /** What a critical hit is multiplied by for {@code points} of crit damage: one plus it, never below one. Pure. */
