@@ -20,7 +20,7 @@ import com.ziggfreed.common.cost.ItemCost;
  * and the share of it a kind respec gives back ({@code TrackPickRespecAsset}'s {@code Refund}). A pick writing no
  * {@code Scaling} costs its {@code Price} for every take, exactly as before.
  */
-public final class PickPrices {
+final class PickPrices {
 
     private PickPrices() {
     }

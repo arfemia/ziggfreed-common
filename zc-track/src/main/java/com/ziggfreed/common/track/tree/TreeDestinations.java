@@ -12,6 +12,7 @@ import com.ziggfreed.common.ui.route.Destination;
 import com.ziggfreed.common.ui.route.DestinationContext;
 import com.ziggfreed.common.ui.route.DestinationType;
 import com.ziggfreed.common.ui.route.Destinations;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The {@code Track_Tree} destination, the library's because the tree page behind it is:
@@ -24,6 +25,7 @@ import com.ziggfreed.common.ui.route.Destinations;
  * tab's choices waiting) opens a track's tree this way, on the player. Registered at setup by
  * {@code TrackBootstrap}, before any asset decodes.
  */
+@Internal
 public final class TreeDestinations {
 
     /** The owner the registration is attributed to. */

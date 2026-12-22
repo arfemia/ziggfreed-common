@@ -19,6 +19,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.ziggfreed.common.loot.diminish.DiminishSpec;
 import com.ziggfreed.common.owner.OwnerFileBinding;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.OwnerFiles;
 
 /**
@@ -35,6 +36,7 @@ import com.ziggfreed.common.util.OwnerFiles;
  * and written like a file's (its entry decodes over what its generator wrote); a skeleton ({@code Abstract}) is not
  * listed.
  */
+@Internal
 public final class TrackSourceForm {
 
     /** The binding's id: what the form's {@code File} names. */

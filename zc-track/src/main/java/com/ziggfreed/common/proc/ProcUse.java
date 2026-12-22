@@ -11,6 +11,7 @@ import com.hypixel.hytale.codec.KeyedCodec;
 import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.hypixel.hytale.protocol.InteractionType;
 import com.ziggfreed.common.asset.EditorSchema;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * A HandUse proc's {@code Use} group: which press of the holder's counts ({@link HandUses}). The press is the holder's
@@ -27,6 +28,7 @@ import com.ziggfreed.common.asset.EditorSchema;
  * "Actions": [ { "RemoveEffect": { "Families": [ "Poisoned" ] } } ]
  * }</pre>
  */
+@Internal
 public final class ProcUse {
 
     /** The input a press is unless {@code Press} names another. */

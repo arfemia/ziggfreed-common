@@ -7,6 +7,7 @@ import com.ziggfreed.common.track.GainTerm;
 import com.ziggfreed.common.track.TrackDef;
 import com.ziggfreed.common.track.TrackRecord;
 import com.ziggfreed.common.track.asset.TrackAsset;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The {@value GainFactors#RESTED} factor: a track's rested pool, spent on top of a gain while it lasts. Off on every
@@ -16,6 +17,7 @@ import com.ziggfreed.common.track.asset.TrackAsset;
  * multiplier before it, never compounding with them. The pool fills while the player is away
  * ({@link #fillFor}).
  */
+@Internal
 public final class RestedFactor implements GainFactor {
 
     public static final RestedFactor INSTANCE = new RestedFactor();

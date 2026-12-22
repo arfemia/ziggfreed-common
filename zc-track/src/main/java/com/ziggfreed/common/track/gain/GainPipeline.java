@@ -8,6 +8,7 @@ import javax.annotation.Nonnull;
 import com.ziggfreed.common.track.GainCall;
 import com.ziggfreed.common.track.GainTerm;
 import com.ziggfreed.common.track.TrackGain;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The library's gain pipeline, installed in the {@link TrackGain} seam: a gain runs through the factors its track's
@@ -21,6 +22,7 @@ import com.ziggfreed.common.track.TrackGain;
  * <p>An explained gain also carries each step's terms ({@link GainTerm}), and they always fold to what lands: a step
  * that said nothing, or said what does not add up to what it did, has its multiplier written for it.
  */
+@Internal
 public final class GainPipeline implements TrackGain {
 
     public static final GainPipeline INSTANCE = new GainPipeline();

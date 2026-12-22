@@ -49,7 +49,7 @@ import com.ziggfreed.common.util.SafeLog;
  * boost lamp's page is the same, each row beside the boost's percent, and Use starts its boost on each pick
  * ({@link TrackLamps#light}), whose start says itself, or shows on the status line why it could not.
  */
-public final class TrackLampPage extends ZigPage<TrackLampPage.Event> {
+final class TrackLampPage extends ZigPage<TrackLampPage.Event> {
 
     /** The page document. */
     public static final String PAGE_TEMPLATE = "Pages/ZigTrackLampPage.ui";

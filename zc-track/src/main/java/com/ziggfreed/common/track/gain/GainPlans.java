@@ -23,6 +23,7 @@ import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.track.GainCall;
 import com.ziggfreed.common.track.TrackKey;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -37,6 +38,7 @@ import com.ziggfreed.common.util.SafeLog;
  * starting). A plan built under other counters is built again on its next gain. A departing player's plans go with
  * them ({@link #forget}).
  */
+@Internal
 public final class GainPlans {
 
     private static final AtomicLong GENERATION = new AtomicLong();

@@ -17,6 +17,7 @@ import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.hypixel.hytale.codec.codecs.array.ArrayCodec;
 import com.ziggfreed.common.i18n.ContentArgs;
 import com.ziggfreed.common.text.ContentTextAsset;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * What a player reads about a pick: the shared {@link ContentTextAsset} leaves ({@code TitleKey}, {@code FlavorKey},
@@ -34,6 +35,7 @@ import com.ziggfreed.common.text.ContentTextAsset;
  *
  * <p>Every leaf inherits on its own under {@code Parent}, so a pick can rename itself and keep its skeleton's line.
  */
+@Internal
 public final class PickTextAsset extends ContentTextAsset {
 
     /** One sentence of {@code Ranks}: what the pick does once it has been taken {@code From} times. */

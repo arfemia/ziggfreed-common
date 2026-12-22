@@ -32,6 +32,7 @@ import com.ziggfreed.common.shop.asset.ShopConfig;
 import com.ziggfreed.common.shop.asset.StorefrontAsset;
 import com.ziggfreed.common.subject.Subject;
 import com.ziggfreed.common.track.TrackKey;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -48,6 +49,7 @@ import com.ziggfreed.common.util.SafeLog;
  * for a player it is open to ({@link PickSellers}). A board contract, an achievement or a lootable teaching a pick is
  * no source here.
  */
+@Internal
 public record PickSources(boolean onPage, @Nonnull List<String> trainers, @Nonnull List<String> shops,
                           @Nonnull List<String> quests) {
 

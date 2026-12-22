@@ -21,6 +21,7 @@ import com.ziggfreed.common.cast.WorldEvictors;
 import com.ziggfreed.common.inventory.PlayerAccess;
 import com.ziggfreed.common.track.TrackKey;
 import com.ziggfreed.common.track.TrackService;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -39,6 +40,7 @@ import com.ziggfreed.common.util.SafeLog;
  * outlives {@link #CARRY_MS}: both are swept at every departure, world removal and ready settle. A sum whose player
  * stands in another world than the batch's when it is paid is passed over.
  */
+@Internal
 public final class SourceBatch {
 
     /** How long a carried sum waits for its player to be ready in another world, and a departure mark lasts, at most. */

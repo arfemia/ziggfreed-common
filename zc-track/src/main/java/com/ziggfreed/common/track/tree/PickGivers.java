@@ -21,6 +21,7 @@ import com.ziggfreed.common.track.stance.StanceText;
 import com.ziggfreed.common.track.stance.TrackStanceAsset;
 import com.ziggfreed.common.track.stance.TrackStanceConfig;
 import com.ziggfreed.common.ui.kit.Picture;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * This module's givers for zc-entity's {@link StatGivers}: a pick (a talent, a Mastery, a Technique, a face of a
@@ -28,6 +29,7 @@ import com.ziggfreed.common.ui.kit.Picture;
  * effect as the pick whose files put it on ({@link PutOnBy}). Everything is read off the picks live, so a new one needs
  * nothing here.
  */
+@Internal
 public final class PickGivers {
 
     /** A pick bought with a track's points, or taught, of no kind of its own. */

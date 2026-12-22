@@ -39,7 +39,7 @@ import com.ziggfreed.common.track.asset.TrackAsset;
  * vanilla's {@code LearnRecipe} chains it) runs only for a boost that started and a refused token is kept. Deciding
  * that needs the server's answer, hence {@link WaitForDataFrom#Server}.
  */
-public final class ZigBoostInteraction extends SimpleInstantInteraction {
+final class ZigBoostInteraction extends SimpleInstantInteraction {
 
     /** The authored {@code "Type"} name. */
     public static final String TYPE_NAME = "ZigBoost";

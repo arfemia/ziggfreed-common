@@ -12,6 +12,7 @@ import com.hypixel.hytale.codec.codecs.array.ArrayCodec;
 import com.ziggfreed.common.asset.EditorDataSets;
 import com.ziggfreed.common.asset.EditorSchema;
 import com.ziggfreed.common.factor.FactorFormula;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * A sense's drawing group ({@code Show.Draw}): lines and an outline drawn in the world to the viewers alone, with the
@@ -19,6 +20,7 @@ import com.ziggfreed.common.factor.FactorFormula;
  * down by itself when its time is up). A line is a thin box between two points; the outline is the wire box of a saved
  * blueprint where it would stand. Every draw is held to {@value #MAX_SHAPES} shapes and every line to 128 blocks.
  */
+@Internal
 public final class SenseDraw {
 
     /** The most shapes one draw sends one viewer, whatever the file lists. */

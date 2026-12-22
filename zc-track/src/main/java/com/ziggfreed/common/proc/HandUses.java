@@ -41,7 +41,7 @@ import com.ziggfreed.common.world.gather.BlockFamilyConfig;
  * {@code Consume} keeps it from the game's own use (the chain start is cancelled, the client told). Only a chain the
  * player's own input started counts (a server chain, a mod's, never does). World thread.
  */
-public final class HandUses {
+final class HandUses {
 
     /** How far from the holder a press may reach a block or an entity, in blocks (the engine's own use reach). */
     static final double REACH = 6.0;

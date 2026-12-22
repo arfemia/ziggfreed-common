@@ -17,6 +17,7 @@ import com.hypixel.hytale.codec.codecs.array.ArrayCodec;
 import com.ziggfreed.common.asset.EditorSchema;
 import com.ziggfreed.common.progress.gate.GateSpec;
 import com.ziggfreed.common.track.TrackKey;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * One slot row, the one shape every list of slots that open on their own condition shares: a stance's
@@ -43,6 +44,7 @@ import com.ziggfreed.common.track.TrackKey;
  * sold, what opens it): a track page shows it on a saved build not open yet, for a row with a key only while a shop
  * sells it.
  */
+@Internal
 public final class SlotRow {
 
     /** What a row's {@code Pick} may write for the id of the track its carrier sits on. */

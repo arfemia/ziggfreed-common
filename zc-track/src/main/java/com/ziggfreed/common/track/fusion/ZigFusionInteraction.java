@@ -30,7 +30,7 @@ import com.ziggfreed.common.interaction.type.InteractionOutcome;
  * <p>Resolves Failed, telling the player why, when there is no such fusion, it is not ready or it cannot be paid for;
  * deciding that needs the server's answer, hence {@link WaitForDataFrom#Server}.
  */
-public final class ZigFusionInteraction extends SimpleInstantInteraction {
+final class ZigFusionInteraction extends SimpleInstantInteraction {
 
     /** The authored {@code "Type"} name. */
     public static final String TYPE_NAME = "ZigFusion";

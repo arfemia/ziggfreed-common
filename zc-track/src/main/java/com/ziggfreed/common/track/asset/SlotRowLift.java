@@ -14,6 +14,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.ziggfreed.common.owner.OwnerLift;
 import com.ziggfreed.common.owner.OwnerLifts;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * How an owner form reads and writes a list of {@link SlotRow}s (a stance's {@code Slots}, a track's
@@ -24,6 +25,7 @@ import com.ziggfreed.common.owner.OwnerLifts;
  * owner's list out where the words read as the list under it; a third slot is one more word. A row's {@code Requires}
  * and {@code HintKey} stay in the file.
  */
+@Internal
 public final class SlotRowLift {
 
     private SlotRowLift() {

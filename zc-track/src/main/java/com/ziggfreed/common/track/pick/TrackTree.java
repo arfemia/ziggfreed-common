@@ -34,6 +34,7 @@ import com.ziggfreed.common.track.TrackService;
 import com.ziggfreed.common.track.asset.TrackAsset;
 import com.ziggfreed.common.track.pick.PickService.Status;
 import com.ziggfreed.common.ui.kit.ZigTokens;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * One player's tree on one track, read for a page (R736): the picks bought outright on the track's own page (a
@@ -46,6 +47,7 @@ import com.ziggfreed.common.ui.kit.ZigTokens;
  * pick's state here is the take's own read ({@link PickService#takeStatus}, on the track's own page: taken as often as
  * it may be read first, so a pick a prestige kept reads as taken), one record cache across the page. World thread.
  */
+@Internal
 public final class TrackTree {
 
     /**

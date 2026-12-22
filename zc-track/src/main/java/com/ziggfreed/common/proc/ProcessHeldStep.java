@@ -13,6 +13,7 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.asset.EditorSchema;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.world.process.HeldProcessing;
 
 /**
@@ -24,6 +25,7 @@ import com.ziggfreed.common.world.process.HeldProcessing;
  * "ProcessHeld": { "Benches": [ "Furnace" ], "Batches": 1 }
  * }</pre>
  */
+@Internal
 public final class ProcessHeldStep {
 
     @Nullable protected String[] benches;

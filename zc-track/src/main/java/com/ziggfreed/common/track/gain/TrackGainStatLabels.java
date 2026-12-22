@@ -23,6 +23,7 @@ import com.ziggfreed.common.i18n.ShippedLocales;
 import com.ziggfreed.common.text.ContentTextAsset;
 import com.ziggfreed.common.track.asset.TrackAsset;
 import com.ziggfreed.common.track.asset.TrackConfig;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.OwnerFiles;
 import com.ziggfreed.common.util.SafeLog;
 
@@ -43,6 +44,7 @@ import com.ziggfreed.common.util.SafeLog;
  * and again when a track arrives later, always on the asset writer's thread; a row the server already loaded keeps its
  * first words until a restart, and a new one reaches a player at their next join.
  */
+@Internal
 public final class TrackGainStatLabels {
 
     /** The native tag a track names its gain stat's label pattern in: a full lang key. */

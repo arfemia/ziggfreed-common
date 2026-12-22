@@ -22,6 +22,7 @@ import com.ziggfreed.common.loot.reward.RewardKinds;
 import com.ziggfreed.common.loot.reward.RewardSpec;
 import com.ziggfreed.common.subject.Subject;
 import com.ziggfreed.common.track.asset.TrackAsset;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -39,6 +40,7 @@ import com.ziggfreed.common.util.SafeLog;
  * reward codec, so a file loads, inherits through {@code Parent} and is checked by a script's {@code GrantReward}
  * exactly as the game's own rewards are.
  */
+@Internal
 public final class ZigBoostReward extends RewardAsset {
 
     /** The {@code Type} a reward file writes to be one of these. */

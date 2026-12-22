@@ -16,6 +16,7 @@ import com.ziggfreed.common.commerce.asset.CostLifts;
 import com.ziggfreed.common.owner.OwnerLift;
 import com.ziggfreed.common.owner.OwnerLifts;
 import com.ziggfreed.common.track.asset.SlotRowLift;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.OwnerFiles;
 
 /**
@@ -27,6 +28,7 @@ import com.ziggfreed.common.util.OwnerFiles;
  * {@code Break.Cost.ItemList}). A budget key also reads at {@code Budget.<key without underscores>} for a form that
  * names one.
  */
+@Internal
 public final class StanceLifts {
 
     /** The slot rows as words. */

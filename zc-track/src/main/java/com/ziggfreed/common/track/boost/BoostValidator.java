@@ -13,6 +13,7 @@ import com.ziggfreed.common.progress.gate.GateValidator;
 import com.ziggfreed.common.season.SeasonGate;
 import com.ziggfreed.common.track.asset.TrackCategoryConfig;
 import com.ziggfreed.common.track.asset.TrackConfig;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 import com.ziggfreed.common.validation.Finding;
 
@@ -24,6 +25,7 @@ import com.ziggfreed.common.validation.Finding;
  * finding is a WARNING (an unknown id may belong to a pack this server does not run), but for a standing boost that
  * also writes a length, which is INFO.
  */
+@Internal
 public final class BoostValidator {
 
     public static final String DOMAIN = "boost";

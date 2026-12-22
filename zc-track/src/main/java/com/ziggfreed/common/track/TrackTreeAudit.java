@@ -23,6 +23,7 @@ import com.ziggfreed.common.progress.gate.GateSpec;
 import com.ziggfreed.common.track.asset.TrackAsset;
 import com.ziggfreed.common.track.pick.TrackPickAsset;
 import com.ziggfreed.common.track.pick.TrackPicks;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.validation.Finding;
 
 /**
@@ -68,6 +69,7 @@ import com.ziggfreed.common.validation.Finding;
  * or {@code Not} clause is not reasoned about. A {@code Stat} grant's {@code Add} and {@code Percent} are summed as
  * written.
  */
+@Internal
 public final class TrackTreeAudit {
 
     public static final String EMPTY_BRANCH = "EMPTY_BRANCH";
