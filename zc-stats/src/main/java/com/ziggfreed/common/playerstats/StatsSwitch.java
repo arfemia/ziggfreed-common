@@ -7,6 +7,7 @@ import javax.annotation.Nullable;
 
 import com.google.gson.JsonObject;
 import com.ziggfreed.common.asset.OwnerLayerReader;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.OwnerFiles;
 
 /**
@@ -20,6 +21,7 @@ import com.ziggfreed.common.util.OwnerFiles;
  * board. A missing file, a file that is not JSON, a switch that is not true or false, and a file from a
  * newer schema all leave the store on.
  */
+@Internal
 public final class StatsSwitch {
 
     /** Where a server owner's files live. */

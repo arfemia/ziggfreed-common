@@ -20,6 +20,7 @@ import java.time.DayOfWeek;
  * <p>Pure and static: no store, no clock, no engine type. Every boundary is exercisable by handing
  * it two numbers.
  */
+@Internal
 public final class PeriodMath {
 
     /** Milliseconds in one second. */

@@ -8,6 +8,7 @@ import javax.annotation.Nullable;
 
 import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
 import com.ziggfreed.common.objectives.title.TitleConfig;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The {@code defaults < pack < owner} fold of {@link LookAsset}, keyed by look id, folded through the mod gate. The one
@@ -16,6 +17,7 @@ import com.ziggfreed.common.objectives.title.TitleConfig;
  * titles and marks use ({@link TitleConfig#listingOf}, {@link TitleConfig#tallyOf}), so the picker, the factor, the
  * command and the notice agree.
  */
+@Internal
 public final class LookConfig extends AbstractKeyedAssetConfig<LookAsset> {
 
     /** The store's contract label in the mod gate's drop line. */

@@ -10,6 +10,7 @@ import com.hypixel.hytale.codec.Codec;
 import com.hypixel.hytale.codec.KeyedCodec;
 import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.ziggfreed.common.asset.EditorSchema;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The server's one word on crowd control as a whole, beside each kind's own rule ({@link ControlKindAsset}): the
@@ -28,6 +29,7 @@ import com.ziggfreed.common.asset.EditorSchema;
  * never refused by it, never shorter for it and adds none), the carrier's resistance (an effect family's
  * {@code CutBy}, a player's control resistance) and whoever put it on's added seconds (a family's {@code AddedBy}).
  */
+@Internal
 public final class ControlSettingsAsset implements JsonAssetWithMap<String, DefaultAssetMap<String, ControlSettingsAsset>> {
 
     /** Where these are authored. */

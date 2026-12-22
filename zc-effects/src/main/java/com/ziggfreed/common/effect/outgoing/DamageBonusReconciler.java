@@ -21,6 +21,7 @@ import com.ziggfreed.common.effect.grid.RuntimeEffectGrid;
 import com.ziggfreed.common.effect.sync.StatEffectChannel;
 import com.ziggfreed.common.stats.damage.DamageTypes;
 import com.ziggfreed.common.stats.damage.TypedDamageBonuses;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Keeps the ENGINE's outgoing damage in step with the per-type PERCENT damage bonus sources
@@ -54,6 +55,7 @@ import com.ziggfreed.common.stats.damage.TypedDamageBonuses;
  * <p><b>Rules.</b> {@link TypedDamageBonuses#installAttackerGate} switches every bonus off for an attacker
  * (a consumer's world rule), which takes this family's effects off.
  */
+@Internal
 public final class DamageBonusReconciler {
 
     private DamageBonusReconciler() {

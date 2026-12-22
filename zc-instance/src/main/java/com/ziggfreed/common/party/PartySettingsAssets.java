@@ -3,6 +3,7 @@ package com.ziggfreed.common.party;
 import javax.annotation.Nonnull;
 
 import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The party settings as their files write them ({@link PartySettingsAsset}), folded {@code defaults < pack < owner}:
@@ -10,6 +11,7 @@ import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
  * from. {@link PartySettingsConfig} holds the same settings resolved to {@link PartyConfig}, which the party service
  * reads; {@link PartySettingsOwnerLayers} keeps the two in step.
  */
+@Internal
 public final class PartySettingsAssets extends AbstractKeyedAssetConfig<PartySettingsAsset> {
 
     private static final PartySettingsAssets INSTANCE = new PartySettingsAssets();

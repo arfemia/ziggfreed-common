@@ -26,6 +26,7 @@ import com.ziggfreed.common.encounter.validate.EncounterAudit;
 import com.ziggfreed.common.encounter.validate.EncounterScripts;
 import com.ziggfreed.common.encounter.validate.EncounterSelfTest;
 import com.ziggfreed.common.owner.OwnerFileBindings;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -35,6 +36,7 @@ import com.ziggfreed.common.util.SafeLog;
  * self-test and the player power owner file's binding. Registration
  * only; every decision lives in the module behind it.
  */
+@Internal
 public final class EncounterBootstrap {
 
     private EncounterBootstrap() {

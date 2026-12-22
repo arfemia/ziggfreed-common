@@ -23,6 +23,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.i18n.Msg;
 import com.ziggfreed.common.instance.world.InstanceWorlds;
 import com.ziggfreed.common.inventory.PlayerAccess;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 import com.ziggfreed.common.util.ZigScheduler;
 
@@ -41,6 +42,7 @@ import com.ziggfreed.common.util.ZigScheduler;
  * itself as it starts, since one still being laid out at the tick may have read the season just gone; nothing here
  * polls. Someone who enters a copy waiting to close is told the same line.
  */
+@Internal
 public final class HubRefresh {
 
     /** The instance template every hub copy is spawned from. */

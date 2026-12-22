@@ -21,6 +21,7 @@ import javax.annotation.Nullable;
  * The file is the authority, its {@code .bak} only a fallback: the file moves first, and a backup that
  * cannot follow it stays behind with a note on the same line.
  */
+@Internal
 public final class DataFileMove {
 
     /** What a settle found and did. */

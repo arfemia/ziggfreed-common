@@ -3,6 +3,7 @@ package com.ziggfreed.common.feedback.moment;
 import javax.annotation.Nonnull;
 
 import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The {@code defaults < pack < owner} fold of every {@link FeedbackMomentAsset}, keyed by moment id.
@@ -22,6 +23,7 @@ import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
  * <p>No cache to invalidate on a reload: {@link FeedbackEngine} resolves through this config on
  * every moment, so a re-imported file lands on the next one and a deleted file goes quiet at once.
  */
+@Internal
 public final class FeedbackMomentConfig extends AbstractKeyedAssetConfig<FeedbackMomentAsset> {
 
     private static final FeedbackMomentConfig INSTANCE = new FeedbackMomentConfig();

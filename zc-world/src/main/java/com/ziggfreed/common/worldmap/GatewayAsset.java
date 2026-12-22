@@ -18,6 +18,7 @@ import com.hypixel.hytale.codec.codecs.array.ArrayCodec;
 import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType;
 import com.ziggfreed.common.asset.EditorSchema;
 import com.ziggfreed.common.codec.Vec3;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.world.WorldSelector;
 
 /**
@@ -36,6 +37,7 @@ import com.ziggfreed.common.world.WorldSelector;
  * copy the engine has recorded in the viewer's world (the engine keeps the cell of each block that
  * draws a map marker, once its chunk has generated); {@code Positions} adds fixed ones. The two unite.
  */
+@Internal
 public final class GatewayAsset implements JsonAssetWithMap<String, DefaultAssetMap<String, GatewayAsset>> {
 
     /** Where these files live. */

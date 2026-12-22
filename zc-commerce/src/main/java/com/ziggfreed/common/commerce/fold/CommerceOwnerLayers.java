@@ -18,6 +18,7 @@ import com.ziggfreed.common.shop.asset.StorefrontAsset;
 import com.ziggfreed.common.shop.asset.ShopConfig;
 import com.ziggfreed.common.shop.asset.ShopPoolAsset;
 import com.ziggfreed.common.shop.asset.ShopPoolConfig;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.OwnerFiles;
 
 /**
@@ -59,6 +60,7 @@ import com.ziggfreed.common.util.OwnerFiles;
  * which of them follow the mod gate (wallets, storefronts and boards, whose files carry a
  * {@code Requires}).
  */
+@Internal
 public final class CommerceOwnerLayers {
 
     /** Where a server owner's commerce files live. */

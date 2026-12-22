@@ -12,6 +12,7 @@ import javax.annotation.Nullable;
 
 import com.hypixel.hytale.server.core.Message;
 import com.ziggfreed.common.factor.FactorCondition;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -24,6 +25,7 @@ import com.ziggfreed.common.util.SafeLog;
  * <p>Sources are keyed by id (case-insensitive, last registration wins), asked live on every read so a reload
  * lands on the next one, and a source that throws costs only its own entries.
  */
+@Internal
 public final class GatedContent {
 
     /**

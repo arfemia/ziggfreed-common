@@ -27,6 +27,7 @@ import com.hypixel.hytale.codec.schema.config.Schema;
 import com.hypixel.hytale.codec.schema.config.StringSchema;
 import com.hypixel.hytale.codec.util.RawJsonReader;
 import com.hypixel.hytale.codec.validation.ValidatableCodec;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -52,6 +53,7 @@ import com.ziggfreed.common.util.SafeLog;
  *
  * <p>A schema doc that walks codecs reads a row through {@link #inner()}, as its own object.
  */
+@Internal
 public final class KindSelectorCodec<T> implements Codec<T>, InheritCodec<T>, ValidatableCodec<T> {
 
     /** What one value changes in the wrapped object's schema, applied to a fresh copy of it. */

@@ -9,6 +9,7 @@ import javax.annotation.Nullable;
 import com.ziggfreed.common.npc.NpcIdentities;
 import com.ziggfreed.common.npc.placement.asset.NpcPlacementAsset;
 import com.ziggfreed.common.npc.placement.asset.NpcPlacementConfig;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.world.PlacementWheres;
 import com.ziggfreed.common.world.WorldSelector;
 import com.ziggfreed.common.worldmap.WaypointPosition;
@@ -19,6 +20,7 @@ import com.ziggfreed.common.worldmap.WaypointPosition;
  * ({@link #placementWheres}); every table it reads is concurrent, so the map tracker may call
  * {@link #positionsOf} and any thread may score a {@code Placement} axis.
  */
+@Internal
 public final class PlacementWorlds {
 
     /** The {@code Where} an unauthored one stands in for: an exact match on {@code default}. */

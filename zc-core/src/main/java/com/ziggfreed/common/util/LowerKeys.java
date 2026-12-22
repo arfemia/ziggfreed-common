@@ -16,6 +16,7 @@ import javax.annotation.Nonnull;
  * lower-cased afresh each time (the same answer, only not kept), so an unbounded input (typed text) can never grow it
  * past that. Thread-safe; any world thread reads it. Keys only what a loaded asset or the code names, never typed text.
  */
+@Internal
 public final class LowerKeys {
 
     /** The most ids remembered: well over every id a server's loaded stats, causes, effects and files name. */

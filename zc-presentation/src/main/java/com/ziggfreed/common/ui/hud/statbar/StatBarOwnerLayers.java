@@ -7,6 +7,7 @@ import javax.annotation.Nonnull;
 
 import com.ziggfreed.common.asset.OwnerLayerReader;
 import com.ziggfreed.common.owner.OwnerFileBinding;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.OwnerFiles;
 
 /**
@@ -21,6 +22,7 @@ import com.ziggfreed.common.util.OwnerFiles;
  * <p>Read from the store's own load event (an owner entry has nothing to inherit from until the packs have landed)
  * and again after the Stat Bars screen saves ({@link #binding}); every online player's bars repaint after either.
  */
+@Internal
 public final class StatBarOwnerLayers {
 
     /** The owner file, as an owner form's {@code File} names it. */

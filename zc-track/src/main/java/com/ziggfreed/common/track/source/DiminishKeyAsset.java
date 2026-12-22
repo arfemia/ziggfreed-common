@@ -12,6 +12,7 @@ import com.hypixel.hytale.assetstore.map.JsonAssetWithMap;
 import com.hypixel.hytale.codec.Codec;
 import com.hypixel.hytale.codec.KeyedCodec;
 import com.ziggfreed.common.asset.EditorSchema;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * What a track source's diminishing returns count per, at {@code Server/ZiggfreedCommon/DiminishKeys/<Id>.json}: a
@@ -34,6 +35,7 @@ import com.ziggfreed.common.asset.EditorSchema;
  * file {@code mods/ziggfreedcommon/diminish-keys.json} retunes one (the owner menu's Diminishing Keys screen writes
  * it).
  */
+@Internal
 public final class DiminishKeyAsset implements JsonAssetWithMap<String, DefaultAssetMap<String, DiminishKeyAsset>> {
 
     /** The store's content path. */

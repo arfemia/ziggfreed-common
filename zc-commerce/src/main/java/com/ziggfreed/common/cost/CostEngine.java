@@ -13,6 +13,7 @@ import com.ziggfreed.common.currency.CurrencyEngine;
 import com.ziggfreed.common.currency.ItemWallet;
 import com.ziggfreed.common.currency.NativeItemWallet;
 import com.ziggfreed.common.subject.Subject;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -37,6 +38,7 @@ import com.ziggfreed.common.util.SafeLog;
  * last with the currencies compensated if they vanish in between. The failure a payer can never
  * undo is the one this ordering exists to make impossible.
  */
+@Internal
 public final class CostEngine {
 
     /** What a price cannot be paid with right now. */

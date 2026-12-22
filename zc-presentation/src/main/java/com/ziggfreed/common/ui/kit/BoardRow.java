@@ -4,10 +4,13 @@ import java.util.List;
 
 import javax.annotation.Nonnull;
 
+import com.ziggfreed.common.util.Internal;
+
 /**
  * One row of a tree branch: the points it asks spent in its branch (its gate, shown in the row's gutter), whether it is
  * open, the next to open, or further off ({@link State}, the gate number's look), and its nodes in order.
  */
+@Internal
 public record BoardRow(int gate, @Nonnull State state, @Nonnull List<BoardNode> nodes) {
 
     /** A row's gate as its gutter shows it. */

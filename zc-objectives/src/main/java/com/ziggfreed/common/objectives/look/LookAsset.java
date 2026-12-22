@@ -16,6 +16,7 @@ import com.ziggfreed.common.progress.gate.FeatureLift;
 import com.ziggfreed.common.progress.gate.GateSpec;
 import com.ziggfreed.common.progress.gate.StoreGates;
 import com.ziggfreed.common.text.ContentTextAsset;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * One LOOK a player can own and wear: how everyone around them sees them (a glow, a trail, a shimmer), at
@@ -38,6 +39,7 @@ import com.ziggfreed.common.text.ContentTextAsset;
  * a mod it names is missing, hides it where a feature it names is off, and asks the rest of the player when they choose
  * to wear it. The owner layer is {@code mods/ziggfreedcommon/looks.json}.
  */
+@Internal
 public final class LookAsset implements JsonAssetWithMap<String, DefaultAssetMap<String, LookAsset>> {
 
     /** Where these are authored. */

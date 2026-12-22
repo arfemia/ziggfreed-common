@@ -11,6 +11,7 @@ import com.hypixel.hytale.codec.Codec;
 import com.hypixel.hytale.codec.KeyedCodec;
 import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.ziggfreed.common.asset.EditorSchema;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The server owner's word on the shared quest engine: today, how many quests a player may carry at once. The FILE NAME
@@ -23,6 +24,7 @@ import com.ziggfreed.common.asset.EditorSchema;
  * { "Default": { "Quests": { "MaxActive": 10 } } }
  * }</pre>
  */
+@Internal
 public final class ProgressionSettingsAsset
         implements JsonAssetWithMap<String, DefaultAssetMap<String, ProgressionSettingsAsset>> {
 

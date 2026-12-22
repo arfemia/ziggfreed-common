@@ -13,6 +13,7 @@ import javax.annotation.Nullable;
 import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
 import com.ziggfreed.common.asset.OwnerLayerReader;
 import com.ziggfreed.common.owner.OwnerFileBinding;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.OwnerFiles;
 
 /**
@@ -21,6 +22,7 @@ import com.ziggfreed.common.util.OwnerFiles;
  * it should read differently ({@code Enabled}, {@code Order}, {@code TextKey}), decoded over the packs' own answer
  * through the same codec; the Party Notes owner form writes it.
  */
+@Internal
 public final class PartyNoteConfig extends AbstractKeyedAssetConfig<PartyNoteAsset> {
 
     /** The owner file over the notes. */

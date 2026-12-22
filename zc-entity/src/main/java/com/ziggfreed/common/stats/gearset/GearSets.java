@@ -47,6 +47,7 @@ import com.ziggfreed.common.stats.StatIndexCache;
 import com.ziggfreed.common.stats.condition.BoundGrants;
 import com.ziggfreed.common.stats.gearset.GearSetDecision.SlotCounts;
 import com.ziggfreed.common.stats.gearset.GearSetKeys.TierRef;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 import com.ziggfreed.common.util.ZigScheduler;
 
@@ -100,6 +101,7 @@ import com.ziggfreed.common.util.ZigScheduler;
  * <p>World-thread throughout, try-guarded, isolated by the bridge's own listener dispatch. An
  * unregistered stat channel is named in the log once and skipped, the bridge's own discipline.
  */
+@Internal
 public final class GearSets {
 
     /** One tier coming on or going off for a player. */

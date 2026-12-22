@@ -12,6 +12,7 @@ import com.hypixel.hytale.codec.KeyedCodec;
 import com.ziggfreed.common.asset.EditorSchema;
 import com.ziggfreed.common.codec.Vec3;
 import com.ziggfreed.common.icon.IconSpec;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * What ONE overhead state looks like, written as content:
@@ -37,6 +38,7 @@ import com.ziggfreed.common.icon.IconSpec;
  * textures from ({@code Items/}, {@code NPC/}, {@code Characters/}, {@code VFX/}). A file naming
  * neither shows nothing, and the library says so once in the log for that id.
  */
+@Internal
 public final class OverheadIndicatorAsset
         implements JsonAssetWithMap<String, DefaultAssetMap<String, OverheadIndicatorAsset>> {
 

@@ -16,6 +16,7 @@ import com.hypixel.hytale.protocol.LongParamValue;
 import com.hypixel.hytale.protocol.ParamValue;
 import com.hypixel.hytale.protocol.StringParamValue;
 import com.hypixel.hytale.server.core.Message;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The plain characters behind a {@link Message}, for a sink that takes only a {@code String}.
@@ -36,6 +37,7 @@ import com.hypixel.hytale.server.core.Message;
  * screenshot can trace to a file, where a blank cannot. A JVM with no catalogue at all (a unit
  * test, early boot) degrades every translation the same way and never throws.
  */
+@Internal
 public final class PlainText {
 
     private PlainText() {

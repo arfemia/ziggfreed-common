@@ -20,6 +20,7 @@ import com.ziggfreed.common.objectives.title.TitleValidator;
 import com.ziggfreed.common.progress.runtime.ProgressionRuntime;
 import com.ziggfreed.common.quest.Quest;
 import com.ziggfreed.common.text.ContentTextAsset;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 import com.ziggfreed.common.validation.Finding;
 import com.ziggfreed.common.validation.TextKeyAudit;
@@ -40,6 +41,7 @@ import com.ziggfreed.common.validation.TextKeyAudit;
  *   <li>INFO {@link #UNNAMED_LOOK} (nothing names it in the picker, so it reads as its id spelled out).</li>
  * </ul>
  */
+@Internal
 public final class LookValidator {
 
     public static final String DOMAIN = "look";

@@ -5,9 +5,11 @@ import javax.annotation.Nonnull;
 import com.hypixel.hytale.server.core.plugin.PluginBase;
 import com.ziggfreed.common.interaction.type.InteractionTypeSpec;
 import com.ziggfreed.common.interaction.type.InteractionTypes;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /** Registers the costume: the {@code ZigCostume} Type and the {@code /zigcostume} family. Registration only. */
+@Internal
 public final class CostumeBootstrap {
 
     private CostumeBootstrap() {

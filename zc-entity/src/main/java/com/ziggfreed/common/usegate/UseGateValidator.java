@@ -16,6 +16,7 @@ import com.ziggfreed.common.progress.gate.FeatureLift;
 import com.ziggfreed.common.progress.gate.GateKindRegistry;
 import com.ziggfreed.common.progress.gate.GateRuntime;
 import com.ziggfreed.common.progress.gate.GateValidator;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 import com.ziggfreed.common.validation.Finding;
 
@@ -29,6 +30,7 @@ import com.ziggfreed.common.validation.Finding;
  * this server does not run (once per track, those values ask nothing). A finding is advisory: every gate still
  * loads.
  */
+@Internal
 public final class UseGateValidator {
 
     public static final String DOMAIN = "use_gate";

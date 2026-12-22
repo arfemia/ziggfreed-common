@@ -7,6 +7,7 @@ import javax.annotation.Nonnull;
 import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.command.system.CommandContext;
 import com.ziggfreed.common.i18n.Msg;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Every line the HUD family says, on the settings page and at the command line, and the rule it
@@ -21,6 +22,7 @@ import com.ziggfreed.common.i18n.Msg;
  * description through its own localization module, so a plain English one renders to the reader as
  * the raw text nobody translated.
  */
+@Internal
 public final class HudMessages {
 
     /** The key family every line here resolves under (the shipped file name, minus {@code .lang}). */

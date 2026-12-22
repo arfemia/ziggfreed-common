@@ -7,6 +7,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.hypixel.hytale.server.core.Message;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * One tier as a card, as a reader builds it ({@link TierCardPainter}): an id the page's binding carries; an optional
@@ -21,6 +22,7 @@ import com.hypixel.hytale.server.core.Message;
  * padlock over the lock's lines in place of its mark and plate, keeps its tooltip, and is switched off, so it takes no
  * click.
  */
+@Internal
 public record TierCard(@Nonnull String id, @Nullable Message tag, @Nonnull Message title, @Nullable Message sub,
         @Nullable Message week, @Nullable Message paysHead, @Nonnull List<PaySlot> pays, @Nullable Message payNote,
         @Nullable PayMark mark, @Nullable Message go, @Nullable Message tooltip, @Nullable Lock lock) {

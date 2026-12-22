@@ -24,6 +24,7 @@ import com.ziggfreed.common.stats.condition.EffectFamilies;
 import com.ziggfreed.common.stats.condition.EffectFamilyConfig;
 import com.ziggfreed.common.stats.damage.TypedDamageBonuses;
 import com.ziggfreed.common.track.pick.TrackPicks;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 import com.ziggfreed.common.validation.Finding;
 
@@ -40,6 +41,7 @@ import com.ziggfreed.common.validation.Finding;
  * {@code OnFoe} no one ever wears), and a proc or held effect whose {@code ziggfreedcommon:track_pick} names no pick
  * on its track, which no player can take, so nothing reaches it.
  */
+@Internal
 public final class ProcValidator {
 
     /** The audit's domain. */

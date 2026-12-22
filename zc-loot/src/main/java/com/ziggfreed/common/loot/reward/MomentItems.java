@@ -13,6 +13,7 @@ import javax.annotation.Nullable;
 import com.hypixel.hytale.server.core.inventory.ItemStack;
 import com.ziggfreed.common.loot.GroundSpillSinks;
 import com.ziggfreed.common.loot.StochasticCount;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -59,6 +60,7 @@ import com.ziggfreed.common.util.SafeLog;
  *
  * <p>World-thread only, like the pass it collects for.
  */
+@Internal
 public final class MomentItems {
 
     /** The kind id content writes. Unprefixed: a framework kind. */

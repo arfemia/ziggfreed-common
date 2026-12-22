@@ -2,6 +2,8 @@ package com.ziggfreed.common.progress;
 
 import javax.annotation.Nullable;
 
+import com.ziggfreed.common.util.Internal;
+
 /**
  * A {@value #KIND} step's target, parsed: {@code "x,y,z[,radius]"} or {@code "world:x,y,z[,radius]"}, the
  * radius {@value #DEFAULT_RADIUS} blocks when it is left out. A pure string parse, so a reader may cache it;
@@ -11,6 +13,7 @@ import javax.annotation.Nullable;
  * place they built, never something a pack ships for an unknown map. A world name holding {@code ':'} is not
  * supported; a structured target can sit beside this string form later without breaking a written one.
  */
+@Internal
 public record LocationTarget(@Nullable String world, double x, double y, double z, double radius) {
 
     /** The objective kind whose target this is: arriving within the sphere. */

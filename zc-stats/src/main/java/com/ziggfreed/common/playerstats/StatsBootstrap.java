@@ -29,6 +29,7 @@ import com.ziggfreed.common.playerstats.round.RoundBestTimes;
 import com.ziggfreed.common.playerstats.system.PlayerDeathStatSystem;
 import com.ziggfreed.common.playerstats.system.PlaytimeStatSystem;
 import com.ziggfreed.common.progress.runtime.ProgressionRuntime;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -42,6 +43,7 @@ import com.ziggfreed.common.util.SafeLog;
  * the {@code /zigstats} family. The stat file store itself is registered
  * with the other framework stores. Registration only ({@code RootRegistrationOnlyTest}).
  */
+@Internal
 public final class StatsBootstrap {
 
     /** The owner every registration here is attributed to: the library itself. */

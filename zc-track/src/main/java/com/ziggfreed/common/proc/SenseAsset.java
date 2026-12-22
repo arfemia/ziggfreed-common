@@ -18,6 +18,7 @@ import com.ziggfreed.common.asset.EditorSchema;
 import com.ziggfreed.common.factor.FactorFormula;
 import com.ziggfreed.common.progress.gate.GateSpec;
 import com.ziggfreed.common.progress.gate.StoreGates;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * A sense: what one player (and, with {@code Party}, their allies near) is shown, and no one else, for a while: blocks
@@ -41,6 +42,7 @@ import com.ziggfreed.common.progress.gate.StoreGates;
  * holder as subject, so a talent's rank widens it. It changes nothing in the world and strikes no one. Its words (a
  * compass mark's title) are lang keys.
  */
+@Internal
 public final class SenseAsset implements JsonAssetWithMap<String, DefaultAssetMap<String, SenseAsset>> {
 
     /** Where the senses live under a pack's {@code Server/} folder. */

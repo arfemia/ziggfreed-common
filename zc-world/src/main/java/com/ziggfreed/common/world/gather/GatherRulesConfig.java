@@ -6,6 +6,7 @@ import javax.annotation.Nonnull;
 
 import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
 import com.ziggfreed.common.asset.OwnerLayerReader;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.OwnerFiles;
 
 /**
@@ -14,6 +15,7 @@ import com.ziggfreed.common.util.OwnerFiles;
  * {@code mods/ziggfreedcommon/}{@value #OWNER_FILE}, wins over both. A server with no record at all reads every
  * default ({@link #rules}).
  */
+@Internal
 public final class GatherRulesConfig extends AbstractKeyedAssetConfig<GatherRulesAsset> {
 
     /** The owner file over the rules. */

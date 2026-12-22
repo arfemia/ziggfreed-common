@@ -6,6 +6,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.hypixel.hytale.server.core.Message;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * What {@link PlatePainter} reads from a page's plan to draw a plate: a page's hero ({@code @ZigHeroPlate}, 962 x
@@ -14,6 +15,7 @@ import com.hypixel.hytale.server.core.Message;
  * already on its plate: nothing clips a child to a plate in the client, so a picture is clamped onto it when read
  * and a glow is fitted onto it ({@link PlatePainter#fitGlow}).
  */
+@Internal
 public final class Plate {
 
     private Plate() {

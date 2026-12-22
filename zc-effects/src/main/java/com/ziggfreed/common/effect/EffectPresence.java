@@ -7,6 +7,7 @@ import javax.annotation.Nullable;
 
 import com.hypixel.hytale.protocol.ApplicationEffects;
 import com.hypixel.hytale.server.core.asset.type.entityeffect.config.EntityEffect;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * What an {@code EntityEffect} is to a player while it is worn, read off the native asset itself. It is perceived
@@ -24,6 +25,7 @@ import com.hypixel.hytale.server.core.asset.type.entityeffect.config.EntityEffec
  * <p>The fields are listed here by hand, so a native field left out of the list hides a number and never prints a false
  * one.
  */
+@Internal
 public final class EffectPresence {
 
     private EffectPresence() {

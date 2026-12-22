@@ -10,6 +10,7 @@ import com.ziggfreed.common.calendar.asset.CalendarOwnerLayers;
 import com.ziggfreed.common.calendar.asset.CalendarSpawnAsset;
 import com.ziggfreed.common.calendar.asset.CalendarSpawnConfig;
 import com.ziggfreed.common.spawn.SpawnPlaces;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The calendar's reload entry points: the asset registrar's load listeners and {@code /zigcalendar reload}
@@ -17,6 +18,7 @@ import com.ziggfreed.common.spawn.SpawnPlaces;
  * layer half folded or looks between the pack layer and the owner layer, then asks the calendar to look
  * again; every entry point shares that one frame ({@code foldThenLook}).
  */
+@Internal
 public final class CalendarContent {
 
     private CalendarContent() {

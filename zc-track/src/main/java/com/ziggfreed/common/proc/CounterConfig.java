@@ -12,6 +12,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The {@code defaults < pack < owner} fold of every {@link CounterAsset}: the live counters by id (lower-cased) and,
@@ -19,6 +20,7 @@ import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
  * through their top-level {@code Requires} (its plain mod presence decided at the fold, the rest asked of the holder
  * on every pass: what keeps its stacks).
  */
+@Internal
 public final class CounterConfig extends AbstractKeyedAssetConfig<CounterAsset> {
 
     /** The store's mod-gate label, which its drop lines carry. */

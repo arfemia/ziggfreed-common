@@ -26,6 +26,7 @@ import com.ziggfreed.common.owner.OwnerLift;
 import com.ziggfreed.common.owner.OwnerLifts;
 import com.ziggfreed.common.progress.gate.GateSpec;
 import com.ziggfreed.common.progress.gate.StoreGates;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * An owner form: an in-game editor for one owner file, made from data, at
@@ -76,6 +77,7 @@ import com.ziggfreed.common.progress.gate.StoreGates;
  * problems a content audit finds in the files the form edits, counted on the form) and a {@code Preview}
  * ({@link OwnerFormPreviews}, a line saying what the values on the screen would do, kept up as the owner types).
  */
+@Internal
 public final class OwnerFormAsset implements JsonAssetWithMap<String, DefaultAssetMap<String, OwnerFormAsset>> {
 
     /** Where the forms are authored. */

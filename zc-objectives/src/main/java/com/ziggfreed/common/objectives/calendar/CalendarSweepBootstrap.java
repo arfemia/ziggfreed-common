@@ -7,6 +7,7 @@ import com.ziggfreed.common.calendar.CalendarRuntime;
 import com.ziggfreed.common.calendar.event.CalendarEventEndedEvent;
 import com.ziggfreed.common.calendar.event.CalendarEventStartedEvent;
 import com.ziggfreed.common.instance.hub.HubRefresh;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -14,6 +15,7 @@ import com.ziggfreed.common.util.SafeLog;
  * and the boost tiles' re-sync and the hub's change of dressings on the calendar's tick. Registration only; every
  * decision lives in {@link CalendarPlacementSweep}, {@link CalendarBoostTiles} and {@link HubRefresh}.
  */
+@Internal
 public final class CalendarSweepBootstrap {
 
     private CalendarSweepBootstrap() {

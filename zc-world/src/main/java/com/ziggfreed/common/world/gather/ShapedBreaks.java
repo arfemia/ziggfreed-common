@@ -1,5 +1,7 @@
 package com.ziggfreed.common.world.gather;
 
+import com.ziggfreed.common.util.Internal;
+
 /**
  * Whether the block break the engine is reporting right now is one a gather shape makes on a player's behalf (one of
  * a vein's further ores, a felled tree's logs) rather than a swing of theirs. The engine fires its own break event for
@@ -8,6 +10,7 @@ package com.ziggfreed.common.world.gather;
  * {@link #rowsAllowed} says the shape lets them (its {@code Rows} block), so a vein pays its bonus rows once, for the
  * ore in hand, unless the shape says otherwise. World-thread only: the answer belongs to the thread making the break.
  */
+@Internal
 public final class ShapedBreaks {
 
     /** The shape running on this thread: null outside one, else whether its further blocks roll bonus rows. */

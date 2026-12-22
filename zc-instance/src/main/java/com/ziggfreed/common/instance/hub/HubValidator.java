@@ -23,6 +23,7 @@ import com.ziggfreed.common.instance.hub.HubLots.Lot;
 import com.ziggfreed.common.instance.hub.HubLots.Size;
 import com.ziggfreed.common.progress.gate.StoreGates;
 import com.ziggfreed.common.season.SeasonGate;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 import com.ziggfreed.common.validation.Finding;
 
@@ -54,6 +55,7 @@ import com.ziggfreed.common.validation.Finding;
  * A door's way (the {@code Instance} destination a placement or a conversation opens) is checked by that destination's
  * own audit ({@code TravelDestinations}), wherever it is authored.
  */
+@Internal
 public final class HubValidator {
 
     public static final String DOMAIN = "hub";

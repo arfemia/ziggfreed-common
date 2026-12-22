@@ -8,6 +8,8 @@ import java.util.Locale;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import com.ziggfreed.common.util.Internal;
+
 /**
  * Lets an author group asset files into folders AND have the folder name become part of the id, by
  * marking the folders that should count with a leading underscore.
@@ -36,6 +38,7 @@ import javax.annotation.Nullable;
  * every id beneath it, and an id is what a player's saved progress is filed under, so a rename
  * starts that content over for anyone mid-way through it.
  */
+@Internal
 public final class NestedAssetId {
 
     /** The leading character that makes a directory contribute its name. */

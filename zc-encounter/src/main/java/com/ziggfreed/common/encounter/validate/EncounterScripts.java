@@ -28,6 +28,7 @@ import com.hypixel.hytale.server.npc.asset.builder.BuilderManager;
 import com.hypixel.hytale.server.spawning.assets.spawnmarker.config.SpawnMarker;
 import com.ziggfreed.common.encounter.event.Encounters;
 import com.ziggfreed.common.encounter.signal.EncounterSignal;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -42,6 +43,7 @@ import com.ziggfreed.common.util.SafeLog;
  * reload, so an arriving entity finds its answer cached and no file is read mid-chunk-load. A
  * script the cache does not hold is read on first ask and kept.
  */
+@Internal
 public final class EncounterScripts {
 
     /** One scan per script id (lower-cased); empty for a script that cannot be read. */

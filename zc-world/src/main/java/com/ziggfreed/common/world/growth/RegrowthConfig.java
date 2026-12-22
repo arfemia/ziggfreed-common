@@ -6,6 +6,7 @@ import javax.annotation.Nonnull;
 
 import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
 import com.ziggfreed.common.asset.OwnerLayerReader;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.OwnerFiles;
 
 /**
@@ -14,6 +15,7 @@ import com.ziggfreed.common.util.OwnerFiles;
  * writes it ({@link #BINDING}). A top-level {@code Requires} naming a missing mod keeps a pack's rule out
  * ({@link #MOD_GATE_STORE}).
  */
+@Internal
 public final class RegrowthConfig extends AbstractKeyedAssetConfig<RegrowthAsset> {
 
     /** The owner file over the rules. */

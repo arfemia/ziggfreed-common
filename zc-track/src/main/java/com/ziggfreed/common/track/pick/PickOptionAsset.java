@@ -14,6 +14,7 @@ import com.hypixel.hytale.server.core.asset.type.item.config.Item;
 import com.ziggfreed.common.asset.EditorSchema;
 import com.ziggfreed.common.codec.JsonTreeCodec;
 import com.ziggfreed.common.text.ContentTextAsset;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * One option a choice may offer, at {@code Server/ZiggfreedCommon/TrackPickOptions/<Owner>/<Id>.json}, shared by
@@ -31,6 +32,7 @@ import com.ziggfreed.common.text.ContentTextAsset;
  * its level. Every leaf inherits through {@code Parent}; a server owner retunes an option in
  * {@code mods/ziggfreedcommon/track-pick-options.json}.
  */
+@Internal
 public final class PickOptionAsset implements JsonAssetWithMap<String, DefaultAssetMap<String, PickOptionAsset>> {
 
     /** The store's content path; the folders below it are the author's own grouping. */

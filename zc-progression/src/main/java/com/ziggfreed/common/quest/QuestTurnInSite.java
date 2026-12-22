@@ -5,6 +5,8 @@ import java.util.Locale;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import com.ziggfreed.common.util.Internal;
+
 /**
  * WHERE a quest may be completed and collected, when it may not be collected just anywhere.
  *
@@ -34,6 +36,7 @@ import javax.annotation.Nullable;
  * registry. The accept-site form is matched by plain id equality and nothing else - what a player
  * took a quest from need not be a character at all, so there is no alias set to consult.
  */
+@Internal
 public record QuestTurnInSite(@Nonnull Kind kind, @Nullable String id) {
 
     /** Which question the site asks. Not a mode: neither value carries a knob the other lacks. */

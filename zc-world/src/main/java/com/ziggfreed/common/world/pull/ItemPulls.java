@@ -22,6 +22,7 @@ import com.hypixel.hytale.server.core.modules.entity.item.PickupItemComponent;
 import com.hypixel.hytale.server.core.modules.entity.item.PreventPickup;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -35,6 +36,7 @@ import com.ziggfreed.common.util.SafeLog;
  * pull in the library goes through here (a proc's or a held effect's {@code PullItems}, a held effect's
  * {@code Fetch}). World thread.
  */
+@Internal
 public final class ItemPulls {
 
     /** The farthest a pull reaches from its centre, in blocks, whatever a caller asks. */

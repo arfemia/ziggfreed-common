@@ -18,6 +18,7 @@ import com.ziggfreed.common.ui.kit.LedgerContributions;
 import com.ziggfreed.common.ui.menu.MenuSlot;
 import com.ziggfreed.common.ui.menu.ZigMenu;
 import com.ziggfreed.common.ui.page.PageParts;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -30,6 +31,7 @@ import com.ziggfreed.common.util.SafeLog;
  * Registration only ({@code RootRegistrationOnlyTest}). Its {@link #shutdown} is called from the wiring root's
  * {@code shutdown()} and writes the server's totals one last time.
  */
+@Internal
 public final class AlmanacBootstrap {
 
     /** The owner every registration here is attributed to: the library itself. */

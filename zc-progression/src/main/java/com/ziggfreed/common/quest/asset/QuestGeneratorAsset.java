@@ -18,6 +18,7 @@ import com.ziggfreed.common.asset.EditorSchema;
 import com.ziggfreed.common.codec.JsonTreeCodec;
 import com.ziggfreed.common.progress.asset.GeneratorAxisAsset;
 import com.ziggfreed.common.progress.asset.GeneratorSpec;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Writes a FAMILY of quests from one file, at
@@ -50,6 +51,7 @@ import com.ziggfreed.common.progress.asset.GeneratorSpec;
  * type, so {@code "Amount": "{amount}"} lands as a number. A token left unreplaced is reported by
  * the validator rather than shipped, because a quest id with a brace in it is nobody's intention.
  */
+@Internal
 public final class QuestGeneratorAsset
         implements JsonAssetWithMap<String, DefaultAssetMap<String, QuestGeneratorAsset>>, GeneratorSpec {
 

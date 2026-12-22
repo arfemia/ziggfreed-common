@@ -11,6 +11,7 @@ import com.hypixel.hytale.server.core.modules.entitystats.asset.EntityStatType;
 import com.ziggfreed.common.icon.IconSpec;
 import com.ziggfreed.common.icon.Textures;
 import com.ziggfreed.common.inventory.ItemIds;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -31,6 +32,7 @@ import com.ziggfreed.common.util.SafeLog;
  * naming follows: what a server or a pack authored outranks what the stat's maker wrote. A picture the server does not
  * ship (an unknown item, an item with no icon, a missing texture) counts as none, so the caller falls back to its own.
  */
+@Internal
 public final class StatPictures {
 
     /** The stat tag naming its picture. */

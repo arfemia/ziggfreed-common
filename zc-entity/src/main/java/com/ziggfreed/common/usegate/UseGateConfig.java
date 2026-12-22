@@ -5,6 +5,7 @@ import java.util.Map;
 import javax.annotation.Nonnull;
 
 import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The runtime table of authored {@link UseGateAsset}s, folded {@code defaults < pack < owner} like every other
@@ -13,6 +14,7 @@ import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
  * a re-import, an owner reload and a test seeding the config directly all leave the next moment reading the
  * gates that are really there.
  */
+@Internal
 public final class UseGateConfig extends AbstractKeyedAssetConfig<UseGateAsset> {
 
     /** The store's mod-gate label, which its drop lines carry. */

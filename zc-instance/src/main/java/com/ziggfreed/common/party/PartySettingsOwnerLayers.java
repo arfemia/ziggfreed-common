@@ -8,6 +8,7 @@ import javax.annotation.Nonnull;
 
 import com.ziggfreed.common.asset.OwnerLayerReader;
 import com.ziggfreed.common.owner.OwnerFileBinding;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.OwnerFiles;
 
 /**
@@ -23,6 +24,7 @@ import com.ziggfreed.common.util.OwnerFiles;
  * <p>Read from the settings store's own load event, after the packs. A reload keeps the service already built and the
  * parties already formed; a party made afterwards starts with the new settings ({@link ZcParty#settingsChanged}).
  */
+@Internal
 public final class PartySettingsOwnerLayers {
 
     /** The owner file the party settings are read from. */

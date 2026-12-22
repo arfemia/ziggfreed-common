@@ -12,6 +12,7 @@ import com.hypixel.hytale.server.core.inventory.ItemStack;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.instance.reward.NativeLootService;
 import com.ziggfreed.common.subject.Subject;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The default {@link LootRewardKinds.Overflow} policy: an item reward that does not fit the bag lands
@@ -32,6 +33,7 @@ import com.ziggfreed.common.subject.Subject;
  * at - which sends the reward to the payout layer's park instead (a rolled table's pile has no
  * replayable form, so its loss is warned rather than parked).
  */
+@Internal
 public final class FeetDropOverflow implements LootRewardKinds.Overflow {
 
     @Override

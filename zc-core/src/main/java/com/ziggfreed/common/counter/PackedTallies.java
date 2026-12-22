@@ -6,6 +6,8 @@ import java.util.TreeMap;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import com.ziggfreed.common.util.Internal;
+
 /**
  * The one string a saved tally bag travels as: {@code key:value|key:value}, keys sorted so a save is
  * stable. A record that keeps its tallies in one string field (the Almanac's, the player stat store's)
@@ -17,6 +19,7 @@ import javax.annotation.Nullable;
  * survives. A key may not hold {@value #PAIR_SEPARATOR}: {@link #usableKey} is the check a writer
  * makes before it files one.
  */
+@Internal
 public final class PackedTallies {
 
     /** Joins one pair to the next. Reserved inside a key. */

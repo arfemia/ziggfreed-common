@@ -20,6 +20,7 @@ import com.ziggfreed.common.match.MatchKey;
 import com.ziggfreed.common.match.MatchSets;
 import com.ziggfreed.common.match.NamePattern;
 import com.ziggfreed.common.season.SeasonGate;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.validation.Finding;
 
 /**
@@ -34,6 +35,7 @@ import com.ziggfreed.common.validation.Finding;
  * outside a {@code PickupItem} row warns {@code PASS_ONLY_REWARD_KIND}; {@code lootFold} lets a
  * consumer stamp those findings as its own.
  */
+@Internal
 public final class BonusRowAudit {
 
     /** The domain and codes one table's findings are stamped with. */

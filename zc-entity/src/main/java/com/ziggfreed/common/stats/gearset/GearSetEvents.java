@@ -13,6 +13,7 @@ import com.ziggfreed.common.event.NativeEventSeam;
 import com.ziggfreed.common.i18n.ContentKeys;
 import com.ziggfreed.common.i18n.Msg;
 import com.ziggfreed.common.stats.gearset.GearSetDecision.SlotCounts;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Fires the gear-set family's native events on the shared engine event bus, under the library-wide
@@ -26,6 +27,7 @@ import com.ziggfreed.common.stats.gearset.GearSetDecision.SlotCounts;
  * dependency beyond the event class; a host running without a bus (a harness, a unit JVM)
  * redirects the family through {@link #publishTo}.
  */
+@Internal
 public final class GearSetEvents {
 
     private static final NativeEventSeam SEAM = new NativeEventSeam("[gearset]");

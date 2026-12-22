@@ -6,6 +6,7 @@ import javax.annotation.Nonnull;
 
 import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
 import com.ziggfreed.common.asset.OwnerLayerReader;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.OwnerFiles;
 
 /**
@@ -14,6 +15,7 @@ import com.ziggfreed.common.util.OwnerFiles;
  * {@code mods/ziggfreedcommon/}{@value #OWNER_FILE}, wins over both, and the Ground Guides screen on {@code /zigadmin}
  * writes it ({@link #BINDING}). A server with no record at all reads every default ({@link #settings}).
  */
+@Internal
 public final class GuideSettingsConfig extends AbstractKeyedAssetConfig<GuideSettingsAsset> {
 
     /** The owner file over the settings. */

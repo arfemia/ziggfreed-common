@@ -7,6 +7,7 @@ import com.google.gson.JsonElement;
 import com.hypixel.hytale.codec.schema.config.Schema;
 import com.hypixel.hytale.server.npc.asset.builder.BuilderDescriptorState;
 import com.hypixel.hytale.server.npc.corecomponents.builders.BuilderActionBase;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * An NPC builder action (a role's or an encounter script's {@code Type}) that keeps a field as authored JSON
@@ -20,6 +21,7 @@ import com.hypixel.hytale.server.npc.corecomponents.builders.BuilderActionBase;
  * that read done the getters' way. The schema it registers accepts any JSON: the builder's schema allows no
  * other keys, so a field left out of it would read as unknown in the editor.
  */
+@Internal
 public abstract class ZigBuilderActionBase extends BuilderActionBase {
 
     /**

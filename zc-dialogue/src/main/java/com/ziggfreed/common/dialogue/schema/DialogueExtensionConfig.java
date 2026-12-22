@@ -9,6 +9,7 @@ import java.util.Map;
 import javax.annotation.Nonnull;
 
 import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The server's dialogue extensions, folded {@code defaults < pack < owner} like every keyed store,
@@ -19,6 +20,7 @@ import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
  * extension files therefore has to re-splice the conversations already in circulation, which
  * {@code asset.DialogueAssetStore#mergeExtensions} does; folding a layer here alone does not.
  */
+@Internal
 public final class DialogueExtensionConfig extends AbstractKeyedAssetConfig<DialogueExtension> {
 
     private static final DialogueExtensionConfig INSTANCE = new DialogueExtensionConfig();

@@ -4,11 +4,13 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The {@code defaults < pack < owner} fold of every {@link SenseAsset}. A sense carries no gate of its own: the proc or
  * held effect that runs it is gated, so the store follows no mod gate. {@link #live} is the one read the runtime makes.
  */
+@Internal
 public final class SenseConfig extends AbstractKeyedAssetConfig<SenseAsset> {
 
     private static final SenseConfig INSTANCE = new SenseConfig();

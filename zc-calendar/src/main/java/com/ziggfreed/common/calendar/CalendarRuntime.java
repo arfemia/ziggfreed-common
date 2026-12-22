@@ -9,6 +9,7 @@ import com.ziggfreed.common.calendar.asset.CalendarEventConfig;
 import com.ziggfreed.common.calendar.moon.MoonPhases;
 import com.ziggfreed.common.calendar.tick.CalendarTicker;
 import com.ziggfreed.common.calendar.tick.ExecutorTickScheduler;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -16,6 +17,7 @@ import com.ziggfreed.common.util.SafeLog;
  * and the minute tick. The tick only starts on boot (the bootstrap's {@code BootEvent} hook), so a unit JVM never
  * ticks.
  */
+@Internal
 public final class CalendarRuntime {
 
     private static final CalendarService SERVICE = new CalendarService(CalendarEventConfig.getInstance(),

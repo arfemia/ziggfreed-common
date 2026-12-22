@@ -10,6 +10,7 @@ import com.hypixel.hytale.server.core.entity.effect.EffectControllerComponent;
 import com.hypixel.hytale.server.core.modules.entity.condition.Condition;
 import com.hypixel.hytale.server.core.modules.entity.livingentity.LivingEntityEffectSystem;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Hands the engine's effect controller an apply whose lifetime the asset authors ({@link #asAuthored})
@@ -29,6 +30,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
  * <p>World thread only. The caller resolves the index and the asset and catches the throw, as
  * {@link NativeEffectUtil} and {@code EntityEffectService} do.
  */
+@Internal
 public final class EffectAdds {
 
     private EffectAdds() {

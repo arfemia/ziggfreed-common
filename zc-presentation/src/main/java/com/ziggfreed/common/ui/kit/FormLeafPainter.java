@@ -10,6 +10,7 @@ import com.hypixel.hytale.server.core.ui.builder.UIEventBuilder;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 
 import com.ziggfreed.common.ui.ZigRichButton;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Paints the kit's owner leaf row ({@code Pages/ZigFormLeafRow.ui}, a {@link FormLeaf}): one setting of an owner file
@@ -22,6 +23,7 @@ import com.ziggfreed.common.ui.ZigRichButton;
  * the caller's own. {@link #paint} repaints a built row in place (a partial update): the bindings stay as appended,
  * which is why the Reset is bound even while it is hidden.
  */
+@Internal
 public final class FormLeafPainter {
 
     /** The row template, appended by path. */

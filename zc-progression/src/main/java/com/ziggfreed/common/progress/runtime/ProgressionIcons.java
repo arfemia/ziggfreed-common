@@ -10,6 +10,7 @@ import com.ziggfreed.common.inventory.ItemIds;
 import com.ziggfreed.common.progress.ObjectiveDef;
 import com.ziggfreed.common.progress.ObjectiveKind;
 import com.ziggfreed.common.quest.Quest;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -50,6 +51,7 @@ import com.ziggfreed.common.util.SafeLog;
  * is measured on. A step naming several targets is pictured as the one its line names
  * ({@link ObjectiveDef#namedTarget()}).
  */
+@Internal
 public final class ProgressionIcons {
 
     private ProgressionIcons() {

@@ -24,6 +24,7 @@ import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.ziggfreed.common.stats.condition.ZigFoeFamilyCondition;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -38,6 +39,7 @@ import com.ziggfreed.common.util.SafeLog;
  * player's care claims it (zc-track's {@code CareClaims}: the first feed, harvest or breeding of such an animal by a
  * player who may build where it stands writes that player here through {@link #record}, the one write taming makes).
  */
+@Internal
 public final class CreatureTamers {
 
     /** The NPC group of the game's tamed animals (its {@code Tamed_*} roles); a pack adds its own roles to it. */

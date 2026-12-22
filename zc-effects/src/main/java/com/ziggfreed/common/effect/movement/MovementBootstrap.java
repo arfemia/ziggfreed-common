@@ -5,6 +5,7 @@ import javax.annotation.Nonnull;
 import com.hypixel.hytale.server.core.plugin.PluginBase;
 import com.ziggfreed.common.effect.sync.StatEffectSync;
 import com.ziggfreed.common.stats.StatHolds;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Registers the movement pass ({@link MovementReconciler}): its channel on the one stat-to-effect pass, which keeps
@@ -14,6 +15,7 @@ import com.ziggfreed.common.stats.StatHolds;
  * to wire for a consumer: a server running the library alone gets the stats' speed, knockback, throw and climb, and a
  * consumer only raises the stats.
  */
+@Internal
 public final class MovementBootstrap {
 
     private MovementBootstrap() {

@@ -24,6 +24,7 @@ import com.hypixel.hytale.server.core.universe.world.meta.state.BlockMapMarkersR
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 import com.ziggfreed.common.cast.WorldEvictors;
 import com.ziggfreed.common.codec.Vec3;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 import com.ziggfreed.common.world.WorldSelector;
 
@@ -35,6 +36,7 @@ import com.ziggfreed.common.world.WorldSelector;
  * unloads) and keeps each gateway's positions in a concurrent table. {@link #positions} and
  * {@link #nearest} are what the map tracker reads, so nothing on that thread touches a store.
  */
+@Internal
 public final class Gateways {
 
     /** One block map marker the engine recorded: its cell and its name. */

@@ -15,6 +15,7 @@ import com.hypixel.hytale.server.core.universe.PlayerRef;
 
 import com.ziggfreed.common.ui.UiRetint;
 import com.ziggfreed.common.ui.icon.ItemQualityLook;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Paints a {@link RoadModel} into a host the page owns (a Top stack, scrolling where it is tall, and at least 400 wide:
@@ -37,6 +38,7 @@ import com.ziggfreed.common.ui.icon.ItemQualityLook;
  * {@code #Title}, {@code #Meta}, {@code #Pays} (each slot {@code #Pays[j]}) and {@code #Action}; a decade's
  * {@code #Fold}, {@code #Span}, {@code #Strip}, {@code #Meta}; a head's {@code #HeadText}.
  */
+@Internal
 public final class RoadPainter {
 
     public static final String ROW = "Pages/ZigRoadRow.ui";

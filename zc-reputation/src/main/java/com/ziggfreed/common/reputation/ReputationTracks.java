@@ -34,6 +34,7 @@ import com.ziggfreed.common.track.asset.TrackOwnerLayers;
 import com.ziggfreed.common.track.curve.CurveTable;
 import com.ziggfreed.common.track.event.ZigTrackChangedEvent;
 import com.ziggfreed.common.track.gain.GainFactors;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -61,6 +62,7 @@ import com.ziggfreed.common.util.SafeLog;
  * ({@link #reading}), the standing the engine's copy holds ({@link #held}, {@link #copyOf}) and today's save as a
  * climb ({@link #imported}).
  */
+@Internal
 public final class ReputationTracks {
 
     /** Who provides the reputations' tracks and curves to the track stores. */

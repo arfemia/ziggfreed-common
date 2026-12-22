@@ -33,6 +33,7 @@ import com.ziggfreed.common.settings.NotificationLevel;
 import com.ziggfreed.common.settings.PlayerSettings;
 import com.ziggfreed.common.sound.Sound3D;
 import com.ziggfreed.common.subject.Subject;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -52,6 +53,7 @@ import com.ziggfreed.common.util.SafeLog;
  *
  * <p>World-thread: writes packets and runs a console command.
  */
+@Internal
 public final class FeedbackEngine {
 
     /** Prefixed on log lines from the sound seam, so a missing jingle is traceable to a moment. */

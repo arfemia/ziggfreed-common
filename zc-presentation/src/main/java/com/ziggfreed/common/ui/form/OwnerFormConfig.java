@@ -9,6 +9,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The {@code defaults < pack < owner} fold of every {@link OwnerFormAsset}, keyed by form id. A form may gate on a
@@ -16,6 +17,7 @@ import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
  * ({@link OwnerFormOwnerLayers}) count what they leave out under {@link #MOD_GATE_STORE}. Every merge rebuilds the
  * sorted list the owner menu reads.
  */
+@Internal
 public final class OwnerFormConfig extends AbstractKeyedAssetConfig<OwnerFormAsset> {
 
     /** The store's mod-gate label, which its drop lines carry. */

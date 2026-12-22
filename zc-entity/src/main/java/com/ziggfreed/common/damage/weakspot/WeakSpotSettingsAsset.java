@@ -16,6 +16,7 @@ import com.hypixel.hytale.codec.KeyedCodec;
 import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.hypixel.hytale.server.core.asset.type.entityeffect.config.EntityEffect;
 import com.ziggfreed.common.asset.EditorSchema;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The server's one word on where a hit is a weak spot ({@link WeakSpots}): the head zone, the backstab arc, the
@@ -31,6 +32,7 @@ import com.ziggfreed.common.asset.EditorSchema;
  * <p>An effect of a mod's own opens a window through its own native {@code Tags} ({@value WeakSpots#TAG}, R751);
  * {@code Windows.Effects} is only for effects nobody can tag in their own file, vanilla's.
  */
+@Internal
 public final class WeakSpotSettingsAsset implements JsonAssetWithMap<String, DefaultAssetMap<String, WeakSpotSettingsAsset>> {
 
     /** Where these are authored. */

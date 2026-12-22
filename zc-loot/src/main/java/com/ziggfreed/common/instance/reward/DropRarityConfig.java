@@ -8,6 +8,7 @@ import java.util.Map;
 import javax.annotation.Nonnull;
 
 import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The drop-rarity bands in force ({@link DropRarityAsset}), folded {@code defaults < pack < owner} like every keyed
@@ -18,6 +19,7 @@ import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
  *
  * <p>Read it lazily, after {@code LoadedAssetsEvent}: before the bands load, no drop reads as any band.
  */
+@Internal
 public final class DropRarityConfig extends AbstractKeyedAssetConfig<DropRarityAsset> {
 
     /** One band of the ladder: the quality a drop reads as, and the most chance it may have to read so. */

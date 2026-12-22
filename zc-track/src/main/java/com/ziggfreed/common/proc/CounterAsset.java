@@ -23,6 +23,7 @@ import com.ziggfreed.common.asset.EditorSchema;
 import com.ziggfreed.common.factor.FactorFormula;
 import com.ziggfreed.common.progress.gate.GateSpec;
 import com.ziggfreed.common.progress.gate.StoreGates;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * A counter: stacks a player builds and spends (Flow, Momentum, Rage, Hot Streak, Static, Resolve), filled and
@@ -50,6 +51,7 @@ import com.ziggfreed.common.progress.gate.StoreGates;
  * conditions hold, and on a hit that earns a hit-aware one. Its stacks read as {@code ziggfreedcommon:counter_stacks}
  * (Param the id), and show to the player through {@code Effects}.
  */
+@Internal
 public final class CounterAsset implements JsonAssetWithMap<String, DefaultAssetMap<String, CounterAsset>> {
 
     /** Where the counters live under a pack's {@code Server/} folder. */

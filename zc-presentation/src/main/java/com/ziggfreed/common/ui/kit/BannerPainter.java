@@ -16,6 +16,7 @@ import com.hypixel.hytale.server.core.ui.builder.UIEventBuilder;
 
 import com.ziggfreed.common.ui.ZigRichButton;
 import com.ziggfreed.common.ui.icon.ItemQualityLook;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Paints a {@link Banner} into the kit's {@code @ZigBannerPlate} ({@code Common/ZigKit.ui}, {@value #WIDTH} x
@@ -26,6 +27,7 @@ import com.ziggfreed.common.ui.icon.ItemQualityLook;
  * binds the way back; a partial update ({@link #repaint}) repaints the words, the bar and the figures of a live banner
  * in place and binds nothing, since a second binding on a live element fires twice. Every leaf is painted both ways.
  */
+@Internal
 public final class BannerPainter {
 
     /** The plate's size. */

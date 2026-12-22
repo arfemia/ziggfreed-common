@@ -7,6 +7,7 @@ import com.hypixel.hytale.server.core.event.events.player.PlayerReadyEvent;
 import com.hypixel.hytale.server.core.plugin.JavaPlugin;
 import com.ziggfreed.common.owner.OwnerFileBinding;
 import com.ziggfreed.common.owner.OwnerFileBindings;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -16,6 +17,7 @@ import com.ziggfreed.common.util.SafeLog;
  * boot warnings and the operators' join line. The store itself registers with every framework store. Registration
  * only; every decision lives in {@link PackFloors}.
  */
+@Internal
 public final class PackFloorBootstrap {
 
     private PackFloorBootstrap() {

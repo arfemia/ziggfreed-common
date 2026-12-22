@@ -7,6 +7,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.hypixel.hytale.server.core.Message;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * What an item-cost confirm page shows ({@link ItemCostConfirmPage}): the thing being paid for, by its title and an
@@ -20,6 +21,7 @@ import com.hypixel.hytale.server.core.Message;
  * <p>With a key, the page shows that key's slot alone (held, one of one) and a line saying it is not used up, in place
  * of the rows and the line saying what the button takes; the button is on and the hint stays hidden.
  */
+@Internal
 public record ItemCostConfirm(@Nonnull Message title, @Nullable Message description, @Nonnull List<Row> rows,
         @Nullable Message hint, @Nullable String confirmKey, @Nullable String sound, @Nullable String particle,
         @Nullable String key) {

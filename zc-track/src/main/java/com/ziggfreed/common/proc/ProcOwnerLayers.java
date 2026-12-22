@@ -14,6 +14,7 @@ import com.ziggfreed.common.asset.OwnerEntryStore;
 import com.ziggfreed.common.asset.OwnerLayerReader;
 import com.ziggfreed.common.owner.OwnerFileBinding;
 import com.ziggfreed.common.progress.gate.GateSpec;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.OwnerFiles;
 
 /**
@@ -31,6 +32,7 @@ import com.ziggfreed.common.util.OwnerFiles;
  * <p>An id no pack authored stands on its own as a new file. Each is read from its store's own load event. Every entry
  * follows the mod gate as its file does: one gated on a missing mod, or retuning a file the gate kept out, is dropped.
  */
+@Internal
 public final class ProcOwnerLayers {
 
     /** The owner file over the procs. */

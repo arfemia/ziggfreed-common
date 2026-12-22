@@ -7,6 +7,8 @@ import javax.annotation.Nullable;
 
 import org.joml.Vector3i;
 
+import com.ziggfreed.common.util.Internal;
+
 /**
  * The block a moment is about (the block broken, the trap harvested), handed to the entity conditions a site asks at
  * that moment, so a condition can ask about that place instead of about where its holder stands: an entity condition
@@ -19,6 +21,7 @@ import org.joml.Vector3i;
  * <p>One thread's value, set only for the length of one ask and restored after it (asks nest), never left behind.
  * World thread, as every ask is. The point is in the holder's own world.
  */
+@Internal
 public final class MomentPoint {
 
     private static final ThreadLocal<Vector3i> CURRENT = new ThreadLocal<>();

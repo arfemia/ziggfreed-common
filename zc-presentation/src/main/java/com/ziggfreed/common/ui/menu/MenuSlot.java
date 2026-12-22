@@ -9,6 +9,7 @@ import com.hypixel.hytale.server.core.Message;
 import com.ziggfreed.common.icon.IconSpec;
 import com.ziggfreed.common.ui.route.Destination;
 import com.ziggfreed.common.ui.route.DestinationContext;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The library's tabs, in the order the rail lists them under a consumer's section: the Almanac first, above
@@ -16,6 +17,7 @@ import com.ziggfreed.common.ui.route.DestinationContext;
  * that owns its screen, through {@link ZigMenu#fill}, so this module never sees theirs; an unfilled slot
  * draws nothing.
  */
+@Internal
 public enum MenuSlot {
 
     ALMANAC("almanac"),

@@ -18,6 +18,7 @@ import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.ziggfreed.common.i18n.Msg;
 import com.ziggfreed.common.ui.UiRetint;
 import com.ziggfreed.common.ui.icon.ItemQualityLook;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Paints a {@link TreeBoard}: a track's whole tree on one board, the picks in no branch across the top, then a column
@@ -32,6 +33,7 @@ import com.ziggfreed.common.ui.icon.ItemQualityLook;
  * {@code #ColBar}) and its rows {@code ... #Rows[j] #Row} ({@code #Gate}, {@code #GateLine}, the nodes in
  * {@code #Nodes}); a node {@code nodes[k] #Node}, the one button a press binds.
  */
+@Internal
 public final class TreeBoardPainter {
 
     public static final String BOARD = "Pages/ZigTreeBoard.ui";

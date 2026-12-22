@@ -12,6 +12,8 @@ import java.util.Set;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import com.ziggfreed.common.util.Internal;
+
 /**
  * How an event that comes round monthly or weekly recurs, as its authored rule says it: enough for a reader that
  * never sees the calendar to say it in words ("the first Sunday of every month, for 7 days"), never to date a run
@@ -20,6 +22,7 @@ import javax.annotation.Nullable;
  * months it runs in ({@link #months}, none named for every month) and how long each run lasts ({@link Length}).
  * Each record keeps only what its rule means, so two ways of writing one rule are one value.
  */
+@Internal
 public sealed interface Recurrence permits Recurrence.Monthly, Recurrence.Weekly {
 
     /** {@code nth} for the last such weekday of the month. */

@@ -3,6 +3,8 @@ package com.ziggfreed.common.factor;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import com.ziggfreed.common.util.Internal;
+
 /**
  * Where a player's lifetime TALLIES live, for the {@code ziggfreedcommon:counter} reading: the
  * seam the mod that keeps them fills, so a requirement anywhere can ask "how often has this player
@@ -17,6 +19,7 @@ import javax.annotation.Nullable;
  * record for that player, a subject that is not a player at all).
  */
 @FunctionalInterface
+@Internal
 public interface CounterSource {
 
     /** The tally under {@code key} for the player in {@code ctx}, or null when this source has no answer. */

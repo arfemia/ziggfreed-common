@@ -9,6 +9,7 @@ import com.google.gson.JsonObject;
 import com.ziggfreed.common.asset.OwnerLayerReader;
 import com.ziggfreed.common.owner.OwnerFileBinding;
 import com.ziggfreed.common.progress.gate.GateSpec;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.OwnerFiles;
 
 /**
@@ -26,6 +27,7 @@ import com.ziggfreed.common.util.OwnerFiles;
  * leave it on. It is the file's one reserved setting, the one {@code $} key the Looks screen writes ({@link #binding}).
  * Read from the store's own load event and after every save on that screen; the switch is then a volatile read.
  */
+@Internal
 public final class LookOwnerLayers {
 
     /** Where a server owner's files live. */

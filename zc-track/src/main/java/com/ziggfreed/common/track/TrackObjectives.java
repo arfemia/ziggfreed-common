@@ -5,6 +5,7 @@ import javax.annotation.Nullable;
 
 import com.hypixel.hytale.server.core.Message;
 import com.ziggfreed.common.track.curve.CurveTable;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The objective kinds a climb and its picks feed, and how their targets read. The kinds' files
@@ -29,6 +30,7 @@ import com.ziggfreed.common.track.curve.CurveTable;
  *       its match mode; a step naming no pattern reads {@value #PICKS_ALL}, every take.</li>
  * </ul>
  */
+@Internal
 public final class TrackObjectives {
 
     /** Reaching a level on a track. */

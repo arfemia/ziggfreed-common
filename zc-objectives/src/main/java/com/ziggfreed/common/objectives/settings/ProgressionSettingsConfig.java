@@ -3,6 +3,7 @@ package com.ziggfreed.common.objectives.settings;
 import javax.annotation.Nonnull;
 
 import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The {@code defaults < pack < owner} fold of {@link ProgressionSettingsAsset}, keyed by record id. The library ships
@@ -10,6 +11,7 @@ import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
  * {@code mods/ziggfreedcommon/progression.json}, wins over both. Before anything loads every read answers the
  * unauthored rules: no limit on the quest log.
  */
+@Internal
 public final class ProgressionSettingsConfig extends AbstractKeyedAssetConfig<ProgressionSettingsAsset> {
 
     private static final ProgressionSettingsConfig INSTANCE = new ProgressionSettingsConfig();

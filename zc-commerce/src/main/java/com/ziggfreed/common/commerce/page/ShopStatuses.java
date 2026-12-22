@@ -13,6 +13,7 @@ import com.ziggfreed.common.shop.PurchaseLimits;
 import com.ziggfreed.common.shop.ShopEngine;
 import com.ziggfreed.common.shop.ShopOffer;
 import com.ziggfreed.common.subject.Subject;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * What stands between a buyer and one offer ({@link ShopPlan.Status}), read from the engine's purchase check: the one
@@ -20,6 +21,7 @@ import com.ziggfreed.common.subject.Subject;
  * list), so an offer kept off the page while it is locked ({@code Listing.RequirePrerequisites},
  * {@link ShopPlan.Status#hiddenUntilOpen}) is kept off every list by the same rule.
  */
+@Internal
 public final class ShopStatuses {
 
     private ShopStatuses() {

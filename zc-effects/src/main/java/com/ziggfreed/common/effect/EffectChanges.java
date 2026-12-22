@@ -19,6 +19,7 @@ import com.hypixel.hytale.server.core.modules.entitystats.modifier.StaticModifie
 import com.ziggfreed.common.stats.damage.DamageResistances;
 import com.ziggfreed.common.stats.damage.DamageTypes;
 import com.ziggfreed.common.stats.damage.TypedDamageBonuses;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * How much an {@code EntityEffect} changes its wearer's numbers while it is worn, read off the native asset itself, so
@@ -36,6 +37,7 @@ import com.ziggfreed.common.stats.damage.TypedDamageBonuses;
  * change to a stat's floor, a stat change the effect makes once as it lands, and a speed of 0 (its wearer is held
  * still, which the effect's own name says).
  */
+@Internal
 public final class EffectChanges {
 
     /** What an effect moves. */

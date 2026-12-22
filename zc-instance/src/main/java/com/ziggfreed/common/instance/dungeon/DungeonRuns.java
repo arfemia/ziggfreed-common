@@ -45,6 +45,7 @@ import com.ziggfreed.common.instance.metadata.RoundMetadata;
 import com.ziggfreed.common.instance.result.ResultKind;
 import com.ziggfreed.common.instance.world.CopyKey;
 import com.ziggfreed.common.loot.diminish.DiminishSpec;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -133,6 +134,7 @@ import com.ziggfreed.common.util.SafeLog;
  * tasks has its queue run where it is drained, since everything queued hops to each player's own world itself.
  * Nothing here ever waits on a world thread.
  */
+@Internal
 public final class DungeonRuns {
 
     /** The mod id every dungeon round carries. */

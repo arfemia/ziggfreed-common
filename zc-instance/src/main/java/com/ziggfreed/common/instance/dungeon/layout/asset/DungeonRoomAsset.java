@@ -27,6 +27,7 @@ import com.ziggfreed.common.instance.dungeon.layout.Cell;
 import com.ziggfreed.common.instance.dungeon.layout.DoorSpec;
 import com.ziggfreed.common.instance.dungeon.layout.Facing;
 import com.ziggfreed.common.instance.dungeon.layout.RoomSpec;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * One room a dungeon layout can place, as a file: {@code Server/ZiggfreedCommon/DungeonRooms/<Id>.json}, subfolders
@@ -56,6 +57,7 @@ import com.ziggfreed.common.instance.dungeon.layout.RoomSpec;
  * and ours as {@code Overlay} ({@code "Overlay": "ZiggfreedCommon.Rooms.Puzzle_Brazier_Relay_Overlay"}), painted on
  * top with the same anchor and turn; {@code tools/rooms/build_room.py} writes both.
  */
+@Internal
 public final class DungeonRoomAsset implements JsonAssetWithMap<String, DefaultAssetMap<String, DungeonRoomAsset>> {
 
     /** Where these files live. */

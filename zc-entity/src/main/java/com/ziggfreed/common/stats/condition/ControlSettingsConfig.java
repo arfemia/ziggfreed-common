@@ -7,6 +7,7 @@ import javax.annotation.Nonnull;
 
 import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
 import com.ziggfreed.common.asset.OwnerLayerReader;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.OwnerFiles;
 
 /**
@@ -16,6 +17,7 @@ import com.ziggfreed.common.util.OwnerFiles;
  * writes it ({@link #BINDING}). A server with no record at all reads every default ({@link #settings}). Every merge
  * marks the kind rules ({@link ControlKinds}).
  */
+@Internal
 public final class ControlSettingsConfig extends AbstractKeyedAssetConfig<ControlSettingsAsset> {
 
     /** The owner file over the settings. */

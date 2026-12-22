@@ -12,6 +12,7 @@ import com.ziggfreed.common.owner.OwnerFileBinding;
 import com.ziggfreed.common.owner.OwnerFileBindings;
 import com.ziggfreed.common.owner.OwnerLift;
 import com.ziggfreed.common.owner.OwnerLifts;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -21,6 +22,7 @@ import com.ziggfreed.common.util.SafeLog;
  * drop rarity bands ({@code drop-rarities.json}). Called once from the wiring root's {@code setup()}. Registration
  * only.
  */
+@Internal
 public final class LootOwnerBootstrap {
 
     /** The groups a Reset can leave empty inside a table entry, deepest first. */

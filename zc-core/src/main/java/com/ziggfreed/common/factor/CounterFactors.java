@@ -6,6 +6,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -35,6 +36,7 @@ import com.ziggfreed.common.util.SafeLog;
  * <p>Answered from the SAVED record the source keeps, never a live event, so a shop row or a locked
  * quest renders correctly for a player who is nowhere in particular.
  */
+@Internal
 public final class CounterFactors {
 
     /** Who this contribution is attributed to in the ledger. */

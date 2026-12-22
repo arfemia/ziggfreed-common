@@ -9,6 +9,7 @@ import com.hypixel.hytale.assetstore.map.JsonAssetWithMap;
 import com.hypixel.hytale.codec.Codec;
 import com.hypixel.hytale.codec.KeyedCodec;
 import com.ziggfreed.common.asset.EditorSchema;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * One rarity band a reward reads as from its drop's chance ({@link DropRarity}), as a file:
@@ -27,6 +28,7 @@ import com.ziggfreed.common.asset.EditorSchema;
  * {@code mods/ziggfreedcommon/drop-rarities.json} ({@link DropRarityOwnerLayers}), and {@code Enabled: false} takes a
  * band out.
  */
+@Internal
 public final class DropRarityAsset implements JsonAssetWithMap<String, DefaultAssetMap<String, DropRarityAsset>> {
 
     /** Where these files live. */

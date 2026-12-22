@@ -5,6 +5,8 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 import javax.annotation.Nonnull;
 
+import com.ziggfreed.common.util.Internal;
+
 /**
  * Folds a burst of repaint requests into ONE paint, run where the caller says.
  *
@@ -21,6 +23,7 @@ import javax.annotation.Nonnull;
  * that tick, on the world thread. A request arriving while the paint is running queues one more,
  * which is the right answer: it may have seen state the running paint did not.
  */
+@Internal
 public final class RepaintCoalescer {
 
     private final AtomicBoolean queued = new AtomicBoolean();

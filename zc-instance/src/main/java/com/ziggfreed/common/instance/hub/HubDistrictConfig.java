@@ -10,6 +10,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The hub districts in force ({@link HubDistrictAsset}), folded {@code defaults < pack < owner} like every keyed asset
@@ -20,6 +21,7 @@ import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
  * <p>Read it lazily, after {@code LoadedAssetsEvent}: nothing here is meaningful at setup. A hub copy reads it once,
  * as it opens ({@link HubPlan}).
  */
+@Internal
 public final class HubDistrictConfig extends AbstractKeyedAssetConfig<HubDistrictAsset> {
 
     /** The store's mod-gate label, which its drop lines carry. */

@@ -16,6 +16,7 @@ import com.ziggfreed.common.asset.EditorSchema;
 import com.ziggfreed.common.factor.FactorFormula;
 import com.ziggfreed.common.progress.gate.GateSpec;
 import com.ziggfreed.common.progress.gate.StoreGates;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * A building rule, at {@code Server/ZiggfreedCommon/BuildRules/<Id>.json}: what a player's placements do beyond the
@@ -53,6 +54,7 @@ import com.ziggfreed.common.progress.gate.StoreGates;
  * asked, the item comes out of the bag and thrift and placement credit apply as to any placement. Retune or switch a
  * file off by id in {@code mods/ziggfreedcommon/build-rules.json}, or on the Building Rules screen of {@code /zigadmin}.
  */
+@Internal
 public final class BuildRuleAsset implements JsonAssetWithMap<String, DefaultAssetMap<String, BuildRuleAsset>> {
 
     /** The store's content path. */

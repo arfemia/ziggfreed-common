@@ -20,6 +20,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.google.gson.JsonObject;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.RecordFile;
 import com.ziggfreed.common.util.SafeLog;
 
@@ -43,6 +44,7 @@ import com.ziggfreed.common.util.SafeLog;
  * <p>Single-process: a fleet sharing one database keeps one per server, each corrected at the
  * player's next connect there. Lock-free reads from any thread; writes to the file are serialized.
  */
+@Internal
 public final class ActiveTitles {
 
     /** The record's file, beside the library's owner files. */

@@ -11,6 +11,7 @@ import com.hypixel.hytale.codec.Codec;
 import com.hypixel.hytale.codec.KeyedCodec;
 import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.ziggfreed.common.match.NamePattern;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * What a use gate is about: name patterns on four axes, OR'd. A gate applies to a moment when ANY axis it
@@ -21,6 +22,7 @@ import com.ziggfreed.common.match.NamePattern;
  * or block id is matched along its {@code Parent} lineage, its own id first, so a pack's copy of a pickaxe answers
  * as that pickaxe.
  */
+@Internal
 public final class UseGateOn {
 
     @Nullable protected String[] held;

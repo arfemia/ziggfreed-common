@@ -14,6 +14,7 @@ import com.hypixel.hytale.server.core.asset.type.item.config.metadata.ItemDispla
 import com.hypixel.hytale.server.core.inventory.ItemStack;
 import com.ziggfreed.common.i18n.Msg;
 import com.ziggfreed.common.stats.StackStats;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The default {@link Stamper}: stats live in the item stack's own metadata, so a stamped item IS the
@@ -41,6 +42,7 @@ import com.ziggfreed.common.stats.StackStats;
  * <p>Re-stamping SUMS: two points of damage stamped twice reads as four, and the stamp count goes up
  * by one so budget math can see the history.
  */
+@Internal
 public final class StackStatsStamper implements Stamper {
 
     private static final Set<String> METADATA_KEYS = Set.of(StackStats.KEY, ItemDisplayMetadata.KEY);

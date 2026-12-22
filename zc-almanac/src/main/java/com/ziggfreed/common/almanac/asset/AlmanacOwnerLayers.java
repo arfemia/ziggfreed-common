@@ -14,6 +14,7 @@ import com.ziggfreed.common.almanac.page.AlmanacMenuTab;
 import com.ziggfreed.common.asset.OwnerLayerReader;
 import com.ziggfreed.common.owner.OwnerFileBinding;
 import com.ziggfreed.common.progress.gate.GateSpec;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.JsonOverrideWriter;
 import com.ziggfreed.common.util.OwnerFiles;
 import com.ziggfreed.common.util.SafeLog;
@@ -39,6 +40,7 @@ import com.ziggfreed.common.util.SafeLog;
  * {@code OnlyWhileLive} true shows it only while a season runs; by default it shows whenever a season is
  * listed. The owner menu's Almanac Tab form edits it in place, through {@link #binding()}.
  */
+@Internal
 public final class AlmanacOwnerLayers {
 
     /** Where a server owner's files live. */

@@ -5,6 +5,7 @@ import javax.annotation.Nonnull;
 import com.hypixel.hytale.server.core.plugin.PluginBase;
 import com.ziggfreed.common.interaction.type.InteractionTypeSpec;
 import com.ziggfreed.common.interaction.type.InteractionTypes;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Wires the destination vocabulary into the engine's own interactions at the library's {@code setup()}: the
@@ -12,6 +13,7 @@ import com.ziggfreed.common.interaction.type.InteractionTypes;
  * failed registration, so a block, a pad or an item can open any destination a mod registered. Registration only
  * ({@code RootRegistrationOnlyTest}).
  */
+@Internal
 public final class RouteBootstrap {
 
     private RouteBootstrap() {

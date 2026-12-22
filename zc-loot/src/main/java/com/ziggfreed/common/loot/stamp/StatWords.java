@@ -10,6 +10,7 @@ import com.hypixel.hytale.server.core.Message;
 import com.ziggfreed.common.factor.FactorNames;
 import com.ziggfreed.common.i18n.LangCatalog;
 import com.ziggfreed.common.i18n.Msg;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * What a native stat is called and how an amount of it reads, asked here once by every surface that shows a stat (a
@@ -25,6 +26,7 @@ import com.ziggfreed.common.i18n.Msg;
  * else its id. The server's catalogue holds no row only the client ships (the game's own Health, Stamina, Mana), so
  * those read their line from the name.
  */
+@Internal
 public final class StatWords {
 
     /** The factor whose names name a stat. */

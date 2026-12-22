@@ -18,6 +18,7 @@ import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType;
 import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 import com.ziggfreed.common.world.gather.BlockFamilyConfig;
 import com.ziggfreed.common.world.placed.PlacedBlockLedger;
@@ -34,6 +35,7 @@ import com.ziggfreed.common.world.placed.PlacedBlockLedger;
  * <p>Two steps so a caller can refuse before it spends: {@link #find} reads and asks with no side effect, {@link #turn}
  * writes the cell {@link #find} chose. World thread; {@link #turn} outside any system's tick.
  */
+@Internal
 public final class BlockTurns {
 
     /** The most candidate cells {@link #find} asks the claim question of, nearest first, so a wall of claims costs a few asks. */

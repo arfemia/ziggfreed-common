@@ -17,6 +17,7 @@ import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 
 import com.ziggfreed.common.feedback.Notify;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -39,6 +40,7 @@ import com.ziggfreed.common.util.SafeLog;
  * its page must not draw into a page that is about to go, and one that reopens the page or opens another draws
  * into that one.
  */
+@Internal
 public final class ToastDelivery {
 
     /**

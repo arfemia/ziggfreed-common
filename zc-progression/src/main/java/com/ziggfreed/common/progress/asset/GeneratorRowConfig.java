@@ -14,6 +14,7 @@ import javax.annotation.Nullable;
 
 import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
 import com.ziggfreed.common.asset.OwnerLayerReader;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.OwnerFiles;
 
 /**
@@ -31,6 +32,7 @@ import com.ziggfreed.common.util.OwnerFiles;
  * owner file, {@link #reloadOwner} settles it there, which re-expands every generator store that walked a set
  * whose rows moved.
  */
+@Internal
 public final class GeneratorRowConfig extends AbstractKeyedAssetConfig<GeneratorRowAsset> {
 
     /** The owner file over the rows. */

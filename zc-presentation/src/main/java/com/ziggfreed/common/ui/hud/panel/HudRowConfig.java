@@ -8,6 +8,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The {@code defaults < pack < owner} fold of every {@link HudRowAsset}, keyed by override id.
@@ -21,6 +22,7 @@ import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
  * <p>{@link #bySource} is the read the panel makes on every move and every paint, so the index by
  * row id is kept beside the fold and rebuilt whenever a layer merges rather than scanned per read.
  */
+@Internal
 public final class HudRowConfig extends AbstractKeyedAssetConfig<HudRowAsset> {
 
     private static final HudRowConfig INSTANCE = new HudRowConfig();

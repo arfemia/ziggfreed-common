@@ -7,6 +7,8 @@ import javax.annotation.Nullable;
 
 import org.joml.Vector3d;
 
+import com.ziggfreed.common.util.Internal;
+
 /**
  * "How much tougher does the run this fight stands in make it?": a fight in a dungeon tier's run takes that tier's
  * step on its boss and its adds. The library's instance module fills it at setup from its dungeon runs; this module
@@ -16,6 +18,7 @@ import org.joml.Vector3d;
  * and keep it quick.
  */
 @FunctionalInterface
+@Internal
 public interface EncounterRunScale {
 
     /** Makes no fight tougher: the posture with no fill. */

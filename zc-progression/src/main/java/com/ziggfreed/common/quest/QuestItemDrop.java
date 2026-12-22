@@ -10,6 +10,8 @@ import java.util.Set;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import com.ziggfreed.common.util.Internal;
+
 /**
  * A quest step's item drop: the item the step asks for (its {@code Target}) drops for a player only
  * while that step is theirs and still wants it, from the creatures and the boss fights the step
@@ -44,6 +46,7 @@ import javax.annotation.Nullable;
  * @param delivery   how the item reaches the player, or null for the source's own default
  *                   ({@link #deliveryFor})
  */
+@Internal
 public record QuestItemDrop(@Nonnull List<String> roles, @Nonnull List<String> encounters, double chance,
                             int count, @Nullable Delivery delivery) {
 

@@ -19,6 +19,7 @@ import com.hypixel.hytale.server.core.universe.world.worldgen.provider.IWorldGen
 import com.ziggfreed.common.asset.EditorSchema;
 import com.ziggfreed.common.instance.dungeon.gen.PrefabPaint;
 import com.ziggfreed.common.instance.dungeon.layout.asset.PrefabPoolIndex;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -32,6 +33,7 @@ import com.ziggfreed.common.util.SafeLog;
  * ({@code Streets}) and the prefabs that stand around the hub ({@code Surroundings}); no chunk files ship: the hub is
  * built afresh each time a copy opens.
  */
+@Internal
 public final class ZigHubWorldGenProvider implements IWorldGenProvider {
 
     /** The Type key in {@code IWorldGenProvider.CODEC}. */

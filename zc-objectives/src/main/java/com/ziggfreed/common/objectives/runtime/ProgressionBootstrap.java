@@ -21,6 +21,7 @@ import com.ziggfreed.common.objectives.store.ZigProgressComponent;
 import com.ziggfreed.common.progress.runtime.ProgressionFactors;
 import com.ziggfreed.common.progress.runtime.ProgressionFeedbackHook;
 import com.ziggfreed.common.progress.runtime.ProgressionRuntime;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -34,6 +35,7 @@ import com.ziggfreed.common.util.SafeLog;
  * engines and their runtime (zc-progression), the persisted per-player store and the book (its
  * own), the feedback engine (zc-presentation), and the quest-list host seam (zc-dialogue).
  */
+@Internal
 public final class ProgressionBootstrap {
 
     private ProgressionBootstrap() {

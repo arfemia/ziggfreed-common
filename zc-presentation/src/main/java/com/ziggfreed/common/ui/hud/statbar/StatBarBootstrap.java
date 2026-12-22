@@ -7,6 +7,7 @@ import com.hypixel.hytale.server.core.event.events.player.PlayerDisconnectEvent;
 import com.hypixel.hytale.server.core.event.events.player.PlayerReadyEvent;
 import com.hypixel.hytale.server.core.plugin.PluginBase;
 import com.ziggfreed.common.owner.OwnerFileBindings;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -15,6 +16,7 @@ import com.ziggfreed.common.util.SafeLog;
  * store itself is registered with the other framework stores. Registration only; with no bar file in force every
  * player carries an empty HUD and the paint pushes nothing.
  */
+@Internal
 public final class StatBarBootstrap {
 
     private StatBarBootstrap() {

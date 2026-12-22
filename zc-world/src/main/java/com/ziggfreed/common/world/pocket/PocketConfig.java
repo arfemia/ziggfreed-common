@@ -9,6 +9,7 @@ import javax.annotation.Nullable;
 import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
 import com.ziggfreed.common.asset.OwnerLayerReader;
 import com.ziggfreed.common.progress.gate.GateSpec;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.OwnerFiles;
 
 /**
@@ -17,6 +18,7 @@ import com.ziggfreed.common.util.OwnerFiles;
  * ({@link #BINDING}). A top-level {@code Requires} naming a missing mod keeps a pack's pocket out ({@link
  * #MOD_GATE_STORE}); a player's saved items under that id stay in their record, untouched, for when it is back.
  */
+@Internal
 public final class PocketConfig extends AbstractKeyedAssetConfig<PocketAsset> {
 
     /** The owner file over the pockets. */

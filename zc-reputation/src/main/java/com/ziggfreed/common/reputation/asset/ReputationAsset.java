@@ -27,6 +27,7 @@ import com.ziggfreed.common.progress.asset.RewardEntryAsset;
 import com.ziggfreed.common.season.SeasonGate;
 import com.ziggfreed.common.text.ContentTextAsset;
 import com.ziggfreed.common.track.asset.TrackAsset;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * What zc adds to one native reputation, at {@code Server/ZiggfreedCommon/Reputations/<Owner>/<Id>.json}.
@@ -67,6 +68,7 @@ import com.ziggfreed.common.track.asset.TrackAsset;
  * group a track writes, {@code "Prestige": { "Ranks": 1 }}), which the server owner retunes in
  * {@code mods/ziggfreedcommon/reputation.json} like any leaf here.
  */
+@Internal
 public final class ReputationAsset implements JsonAssetWithMap<String, DefaultAssetMap<String, ReputationAsset>> {
 
     /** The store's content path; the folders below it are the author's own grouping. */

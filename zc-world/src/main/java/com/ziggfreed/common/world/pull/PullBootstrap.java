@@ -3,6 +3,7 @@ package com.ziggfreed.common.world.pull;
 import javax.annotation.Nonnull;
 
 import com.hypixel.hytale.server.core.plugin.PluginBase;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -11,6 +12,7 @@ import com.ziggfreed.common.util.SafeLog;
  * one ({@link LooseItemOwners}), which every pull asks before it moves an item.
  * Registration only.
  */
+@Internal
 public final class PullBootstrap {
 
     private PullBootstrap() {

@@ -10,6 +10,7 @@ import com.hypixel.hytale.assetstore.map.JsonAssetWithMap;
 import com.hypixel.hytale.codec.Codec;
 import com.hypixel.hytale.codec.KeyedCodec;
 import com.ziggfreed.common.asset.EditorSchema;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * A pack-authorable, mod-agnostic party-policy asset, loaded from
@@ -40,6 +41,7 @@ import com.ziggfreed.common.asset.EditorSchema;
  *       false, any member may (default false).</li>
  * </ul>
  */
+@Internal
 public final class PartySettingsAsset
         implements JsonAssetWithMap<String, DefaultAssetMap<String, PartySettingsAsset>> {
 

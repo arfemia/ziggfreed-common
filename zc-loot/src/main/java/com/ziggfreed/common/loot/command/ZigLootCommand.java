@@ -1,6 +1,7 @@
 package com.ziggfreed.common.loot.command;
 
 import com.hypixel.hytale.server.core.command.system.basecommands.AbstractCommandCollection;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * {@code /zigloot} - the admin surface over this server's loot tables.
@@ -15,6 +16,7 @@ import com.hypixel.hytale.server.core.command.system.basecommands.AbstractComman
  * before a body runs. The console holds everything, which is what makes every verb usable from a
  * startup script and a headless boot check.
  */
+@Internal
 public final class ZigLootCommand extends AbstractCommandCollection {
 
     public ZigLootCommand() {

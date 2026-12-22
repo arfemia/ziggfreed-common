@@ -15,6 +15,7 @@ import com.ziggfreed.common.i18n.ContentKeys;
 import com.ziggfreed.common.i18n.Msg;
 import com.ziggfreed.common.settings.PlayerSettings;
 import com.ziggfreed.common.ui.hud.card.HudCardLook;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * A named spot a bar panel can sit at: a corner and offsets, plus how the rows spread out there,
@@ -56,6 +57,7 @@ import com.ziggfreed.common.ui.hud.card.HudCardLook;
  * frame, eight digits carrying a transparency), restated over the shared record every card reads
  * and under the panel's own inline {@code Color}.
  */
+@Internal
 public final class HudSpotAsset
         implements JsonAssetWithMap<String, DefaultAssetMap<String, HudSpotAsset>> {
 

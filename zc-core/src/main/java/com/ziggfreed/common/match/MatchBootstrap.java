@@ -11,6 +11,7 @@ import com.hypixel.hytale.event.EventRegistry;
 import com.hypixel.hytale.server.core.asset.type.item.config.Item;
 import com.hypixel.hytale.server.core.plugin.PluginBase;
 import com.hypixel.hytale.server.npc.AllNPCsLoadedEvent;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Wires the engine's loads into the set readers' generations ({@link MatchSets}) at the library's {@code setup()}:
@@ -18,6 +19,7 @@ import com.hypixel.hytale.server.npc.AllNPCsLoadedEvent;
  * rebuilds its group sets on all three) move the NPC group answers. The block family answers move with zc-world's
  * own fold, through the reader its {@code GatherBootstrap} fills.
  */
+@Internal
 public final class MatchBootstrap {
 
     private MatchBootstrap() {

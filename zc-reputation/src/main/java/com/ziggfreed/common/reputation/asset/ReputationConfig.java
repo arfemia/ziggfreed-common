@@ -3,6 +3,7 @@ package com.ziggfreed.common.reputation.asset;
 import javax.annotation.Nonnull;
 
 import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The {@code defaults < pack < owner} fold of every {@link ReputationAsset}, plus the owner's one switch
@@ -12,6 +13,7 @@ import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
  * missing mod pays nothing, and the store's fold ({@link ReputationOwnerLayers#reload}) counts those rows in
  * one row line per missing mod, under {@link #MOD_GATE_STORE}.
  */
+@Internal
 public final class ReputationConfig extends AbstractKeyedAssetConfig<ReputationAsset> {
 
     /** The store's mod-gate label, which its row drop line carries (a contract the season boot pair parses). */

@@ -18,6 +18,7 @@ import com.ziggfreed.common.asset.EditorSchema;
 import com.ziggfreed.common.codec.JsonTreeCodec;
 import com.ziggfreed.common.progress.asset.GeneratorAxisAsset;
 import com.ziggfreed.common.progress.asset.GeneratorSpec;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Writes a FAMILY of achievements from one file, at
@@ -43,6 +44,7 @@ import com.ziggfreed.common.progress.asset.GeneratorSpec;
  * <p><b>Axes multiply.</b> Two axes of three values write nine achievements; walk one roster (the rows source, so the
  * roster is written once for every family over it) rather than listing members here.
  */
+@Internal
 public final class AchievementGeneratorAsset
         implements JsonAssetWithMap<String, DefaultAssetMap<String, AchievementGeneratorAsset>>, GeneratorSpec {
 

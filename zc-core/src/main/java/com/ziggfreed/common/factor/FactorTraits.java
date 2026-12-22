@@ -7,6 +7,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.ziggfreed.common.registry.RegistryLedger;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * What a factor's {@code Factors} files declare about its readings, beside its name: the editor dataset its
@@ -26,6 +27,7 @@ import com.ziggfreed.common.registry.RegistryLedger;
  * @param volatility   how often a reading can change
  * @param readsMoment  the parts of a moment it answers from, any one enough, or null when it needs none
  */
+@Internal
 public record FactorTraits(@Nullable String paramDataSet, @Nullable Double absentReads,
         @Nonnull Volatility volatility, @Nullable MomentParts readsMoment) {
 

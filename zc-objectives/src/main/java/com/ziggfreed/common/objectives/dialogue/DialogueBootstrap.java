@@ -15,6 +15,7 @@ import com.ziggfreed.common.factor.FactorRegistry;
 import com.ziggfreed.common.factor.HytaleFactors;
 import com.ziggfreed.common.objectives.store.ZigProgressDialogueStore;
 import com.ziggfreed.common.quest.QuestResets;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -31,6 +32,7 @@ import com.ziggfreed.common.util.SafeLog;
  * the dialogue one), and the header reads the quest engine. This module sees every one of those
  * ends, and nothing depends on it, so filling them from here closes no cycle.
  */
+@Internal
 public final class DialogueBootstrap {
 
     private DialogueBootstrap() {

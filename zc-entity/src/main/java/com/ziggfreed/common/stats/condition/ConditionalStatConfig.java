@@ -9,6 +9,7 @@ import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
 import com.ziggfreed.common.asset.OwnerEntryStore;
 import com.ziggfreed.common.asset.OwnerLayerReader;
 import com.ziggfreed.common.stats.StatIndexCache;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.OwnerFiles;
 
 /**
@@ -17,6 +18,7 @@ import com.ziggfreed.common.util.OwnerFiles;
  * wins over both (a radius retuned, a stat switched off). Every merge rebuilds the runtime's view
  * ({@link ConditionalStats#reload}).
  */
+@Internal
 public final class ConditionalStatConfig extends AbstractKeyedAssetConfig<ConditionalStatAsset> {
 
     /** The owner file over the conditional stats. */

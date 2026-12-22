@@ -6,6 +6,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -21,6 +22,7 @@ import com.ziggfreed.common.util.SafeLog;
  * anywhere right now. {@link WorldSelector} drops any {@code Placement} axis an answer carries before
  * scoring it, so a chain can never form whatever an installed answer returns.
  */
+@Internal
 public final class PlacementWheres {
 
     /** What the placement store answers. Every call may come from any thread. */

@@ -3,6 +3,8 @@ package com.ziggfreed.common.instance.dungeon;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import com.ziggfreed.common.util.Internal;
+
 /**
  * A dungeon's {@code Complete.Objective} as a run reads it: the moment a member must meet inside the area, in the
  * words a quest step is written in, and how many the party needs. This module cannot see the moment stream, so it
@@ -16,6 +18,7 @@ import javax.annotation.Nullable;
  * @param qualifier the kind's secondary filter, compared whole; null for any
  * @param amount    how many the party needs in all, at least 1
  */
+@Internal
 public record DungeonObjective(@Nonnull String kind, @Nonnull String target, @Nullable String matchMode,
                                @Nullable String qualifier, long amount) {
 }

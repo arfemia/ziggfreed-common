@@ -16,6 +16,7 @@ import com.ziggfreed.common.owner.OwnerFileBinding;
 import com.ziggfreed.common.owner.OwnerFileBindings;
 import com.ziggfreed.common.progress.runtime.ProgressionRuntime;
 import com.ziggfreed.common.stats.StatHolds;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 import com.ziggfreed.common.world.gather.ZigGatherShapeDoneEvent;
 import com.ziggfreed.common.track.source.ZigCreatureReleasedEvent;
@@ -33,6 +34,7 @@ import com.ziggfreed.common.world.growth.ZigFarmBlockReadyEvent;
  * framework stores. Registration only ({@code RootRegistrationOnlyTest}); a failed system registration throws here,
  * at setup.
  */
+@Internal
 public final class ProcBootstrap {
 
     private ProcBootstrap() {

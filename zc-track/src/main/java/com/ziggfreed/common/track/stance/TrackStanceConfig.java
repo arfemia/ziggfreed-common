@@ -11,6 +11,7 @@ import javax.annotation.Nullable;
 
 import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
 import com.ziggfreed.common.asset.OwnerLayerReader;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.OwnerFiles;
 
 /**
@@ -28,6 +29,7 @@ import com.ziggfreed.common.util.OwnerFiles;
  * ({@link Stances#invalidate}): the gate epoch, and every online player's held faces settled and grants rebuilt. An
  * owner form edits the file through its keyed binding ({@link #BINDING}).
  */
+@Internal
 public final class TrackStanceConfig extends AbstractKeyedAssetConfig<TrackStanceAsset> {
 
     /** The owner file. */

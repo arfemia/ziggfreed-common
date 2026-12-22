@@ -16,6 +16,7 @@ import com.ziggfreed.common.inventory.ItemIds;
 import com.ziggfreed.common.ui.UiRetint;
 import com.ziggfreed.common.ui.kit.Plate;
 import com.ziggfreed.common.ui.kit.PlatePainter;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * A {@link PlateComposition} read onto a plate of any size, as the kit's {@code PlatePainter.paintLayers} draws it: its
@@ -28,6 +29,7 @@ import com.ziggfreed.common.ui.kit.PlatePainter;
  *
  * @param pictures the placed pictures, in the order the composition writes them
  */
+@Internal
 public record ComposedPlate(@Nullable String artTexture, @Nullable String fillHex, @Nullable String skyHex,
         @Nullable Plate.Light glow, @Nonnull List<Placed> pictures) implements Plate.Layers {
 

@@ -29,6 +29,7 @@ import com.ziggfreed.common.factor.FactorContext;
 import com.ziggfreed.common.factor.FactorFormula;
 import com.ziggfreed.common.match.MatchKey;
 import com.ziggfreed.common.match.NameMatchRank;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 import com.ziggfreed.common.world.BlockAsk;
 import com.ziggfreed.common.world.ChunkSections;
@@ -46,6 +47,7 @@ import com.ziggfreed.common.world.SectionBlockCursor;
  * ({@code Bag.Finds}). A shape's further block takes its swap in the shape's own walk ({@link #further}), so a vein's
  * every ore drops its bar. World-thread only: the answers belong to the thread making the break.
  */
+@Internal
 public final class ShapeDrops {
 
     /** What the break running on this thread was rewritten to do; null outside one. */

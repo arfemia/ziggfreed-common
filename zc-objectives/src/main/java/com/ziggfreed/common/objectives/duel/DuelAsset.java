@@ -14,6 +14,7 @@ import com.hypixel.hytale.server.core.modules.entity.condition.Condition;
 import com.ziggfreed.common.asset.EditorSchema;
 import com.ziggfreed.common.progress.gate.GateSpec;
 import com.ziggfreed.common.progress.gate.StoreGates;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * A KIND OF DUEL, written as content: {@code Server/ZiggfreedCommon/Duels/<Owner>/<Id>.json}. A player who meets its
@@ -37,6 +38,7 @@ import com.ziggfreed.common.progress.gate.StoreGates;
  * merges over it leaf by leaf (the Duels screen). A file gated on a missing mod through a plain top-level
  * {@code hytale:mod_installed} is dropped at load.
  */
+@Internal
 public final class DuelAsset implements JsonAssetWithMap<String, DefaultAssetMap<String, DuelAsset>> {
 
     /** Where these files live. */

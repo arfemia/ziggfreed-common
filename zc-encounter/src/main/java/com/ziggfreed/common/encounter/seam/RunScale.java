@@ -1,5 +1,7 @@
 package com.ziggfreed.common.encounter.seam;
 
+import com.ziggfreed.common.util.Internal;
+
 /**
  * How much tougher the run a fight stands in makes it, as {@link EncounterRunScale} answers it: its boss's and every
  * add's maximum health times {@code health}, their every hit times {@code damage} (a dungeon tier's step, say).
@@ -8,6 +10,7 @@ package com.ziggfreed.common.encounter.seam;
  * @param health the health multiplier, 1 or more
  * @param damage the damage multiplier, 1 or more
  */
+@Internal
 public record RunScale(double health, double damage) {
 
     /** No step: what a fight in no run, or with no fill, reads. */

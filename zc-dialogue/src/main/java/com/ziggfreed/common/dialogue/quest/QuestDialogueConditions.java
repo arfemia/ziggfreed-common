@@ -18,6 +18,7 @@ import com.ziggfreed.common.quest.NpcOfferProviders;
 import com.ziggfreed.common.quest.QuestStateReader;
 import com.ziggfreed.common.quest.QuestStatus;
 import com.ziggfreed.common.subject.Subject;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The quest-aware conditions every dialogue vocabulary ships with: is this quest at that point yet,
@@ -34,6 +35,7 @@ import com.ziggfreed.common.subject.Subject;
  * the rest: it answers through the offer table and the same seam, so a giver asking it works on a
  * server running the library alone.
  */
+@Internal
 public final class QuestDialogueConditions {
 
     /** Registered under this {@code Type}: {@code {"Type":"QuestState","Quest":"x","State":"ACTIVE"}}. */

@@ -4,6 +4,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The {@code defaults < pack < owner} fold authority for dialogue-option styling, keyed by a
@@ -18,6 +19,7 @@ import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
  * {@link DialogueOptionTheme} type binding + {@link #getInstance()}. The map holds the RESOLVED
  * {@link DialogueOptionTheme} (the merge mapper runs {@code (id, a) -> a.toTheme()}).
  */
+@Internal
 public final class DialogueOptionThemeConfig extends AbstractKeyedAssetConfig<DialogueOptionTheme> {
 
     private static final DialogueOptionThemeConfig INSTANCE = new DialogueOptionThemeConfig();

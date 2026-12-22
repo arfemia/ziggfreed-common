@@ -17,6 +17,7 @@ import com.hypixel.hytale.assetstore.map.JsonAssetWithMap;
 import com.hypixel.hytale.codec.Codec;
 import com.hypixel.hytale.codec.KeyedCodec;
 import com.ziggfreed.common.asset.EditorSchema;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * One period the stat board ranks over, as a file: {@code Server/ZiggfreedCommon/StatPeriods/<Id>.json}.
@@ -36,6 +37,7 @@ import com.ziggfreed.common.asset.EditorSchema;
  * should read differently ({@link StatPeriodOwnerLayers}). A file that cannot run (an unknown kind, a zone
  * or a date that does not read) shows no tab and counts nothing, and says so once in the log.
  */
+@Internal
 public final class StatPeriodAsset implements JsonAssetWithMap<String, DefaultAssetMap<String, StatPeriodAsset>> {
 
     /** Where these files live. */

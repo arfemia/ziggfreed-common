@@ -22,6 +22,7 @@ import com.ziggfreed.common.loot.LootRef;
 import com.ziggfreed.common.progress.gate.GateSpec;
 import com.ziggfreed.common.progress.gate.StoreGates;
 import com.ziggfreed.common.season.SeasonGate;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -38,6 +39,7 @@ import com.ziggfreed.common.util.SafeLog;
  * gate refused keeps its id empty, and the owner layer reads over both like any row, so the owner file is re-read after
  * every fold ({@link BonusRowOwnerLayers#reload}).
  */
+@Internal
 public final class BonusRowConfig extends AbstractKeyedAssetConfig<BonusRowAsset> {
 
     /** The store's mod-gate label, which its drop lines carry (a contract the season boot pair parses). */

@@ -7,6 +7,7 @@ import javax.annotation.Nonnull;
 
 import com.hypixel.hytale.server.core.command.system.CommandContext;
 import com.ziggfreed.common.i18n.Msg;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.validation.Finding;
 import com.ziggfreed.common.validation.Severity;
 
@@ -20,6 +21,7 @@ import com.ziggfreed.common.validation.Severity;
  * content, names files and ids, and is not translated, the same choice every content validator in
  * this library made; the sentence around it is.
  */
+@Internal
 public final class FindingsReply {
 
     /** How many findings are worth showing before the rest are left to the server log. */

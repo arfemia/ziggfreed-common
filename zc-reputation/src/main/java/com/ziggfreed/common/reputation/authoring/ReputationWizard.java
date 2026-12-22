@@ -46,6 +46,7 @@ import com.ziggfreed.common.reputation.ReputationRuntime;
 import com.ziggfreed.common.reputation.ReputationText;
 import com.ziggfreed.common.ui.form.FieldSpec;
 import com.ziggfreed.common.ui.hud.KeyedCustomHud;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The reputation editor, on the authoring kit's wizard frame, and what the Reputation Tool opens: it makes a
@@ -67,6 +68,7 @@ import com.ziggfreed.common.ui.hud.KeyedCustomHud;
  *
  * <p>One instance per open; the frame keeps it in the session across a pick from the world. World thread.
  */
+@Internal
 public final class ReputationWizard implements AuthoringWizard {
 
     /** The wizard's and the tool's id: its author node is {@code ziggfreedcommon.author.reputation}. */

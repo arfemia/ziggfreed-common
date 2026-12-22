@@ -12,6 +12,7 @@ import com.hypixel.hytale.server.core.plugin.PluginBase;
 import com.ziggfreed.common.effect.landing.EffectLandings;
 import com.ziggfreed.common.interaction.type.InteractionTypeSpec;
 import com.ziggfreed.common.interaction.type.InteractionTypes;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -22,6 +23,7 @@ import com.ziggfreed.common.util.SafeLog;
  * entity ({@link StunImmunitySystem}), the emptying of a knockback on a creature whose rules shrug a push
  * ({@link ShruggedKnockbackSystem}), and the guard hold ({@link GuardHoldSystem}). Registration only.
  */
+@Internal
 public final class ControlBootstrap {
 
     private ControlBootstrap() {

@@ -11,6 +11,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The {@code defaults < pack < owner} fold of every {@link GatherShapeAsset}, and the shapes each moment asks, in id
@@ -18,6 +19,7 @@ import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
  * merges. Files may gate on a mod through their top-level {@code Requires} (its plain mod presence decided at the
  * fold, the rest asked of the player when the shape would run).
  */
+@Internal
 public final class GatherShapeConfig extends AbstractKeyedAssetConfig<GatherShapeAsset> {
 
     /** The store's mod-gate label, which its drop lines carry. */

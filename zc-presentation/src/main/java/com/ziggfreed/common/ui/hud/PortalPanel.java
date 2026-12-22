@@ -13,6 +13,7 @@ import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -30,6 +31,7 @@ import com.ziggfreed.common.util.SafeLog;
  * comes into, so a HUD built at that event is placed for the world it is in, the portal world and the one
  * they return to alike.
  */
+@Internal
 public final class PortalPanel {
 
     /** Where the client pins the panel's top: 80 down from the top of the screen, 2 in from the right. */

@@ -12,6 +12,7 @@ import javax.annotation.Nonnull;
 import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
 import com.ziggfreed.common.asset.OwnerLayerReader;
 import com.ziggfreed.common.progress.gate.GateSpec;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.OwnerFiles;
 
 /**
@@ -21,6 +22,7 @@ import com.ziggfreed.common.util.OwnerFiles;
  * player). The owner layer is {@code mods/ziggfreedcommon/}{@value #OWNER_FILE}, which the Building Rules screen on
  * {@code /zigadmin} writes ({@link #BINDING}).
  */
+@Internal
 public final class BuildRuleConfig extends AbstractKeyedAssetConfig<BuildRuleAsset> {
 
     /** The store's mod-gate label, which its drop lines carry. */

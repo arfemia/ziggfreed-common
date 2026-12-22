@@ -19,6 +19,7 @@ import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.hypixel.hytale.codec.codecs.map.MapCodec;
 import com.ziggfreed.common.asset.EditorSchema;
 import com.ziggfreed.common.match.NamePattern;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * A named family of blocks (ore, stone, the hardest woods, loose soil, the cheap building blocks thrift may spare):
@@ -45,6 +46,7 @@ import com.ziggfreed.common.match.NamePattern;
  * ({@code Soft_Wood} is the logs that are not {@code Hard_Wood}). A server owner retunes or switches off a family by
  * id in {@code mods/ziggfreedcommon/block-families.json}.
  */
+@Internal
 public final class BlockFamilyAsset implements JsonAssetWithMap<String, DefaultAssetMap<String, BlockFamilyAsset>> {
 
     /** Where the families live under a pack's {@code Server/} folder. */

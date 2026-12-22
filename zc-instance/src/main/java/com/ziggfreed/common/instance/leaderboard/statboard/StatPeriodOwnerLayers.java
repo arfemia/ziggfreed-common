@@ -5,6 +5,7 @@ import java.nio.file.Path;
 import javax.annotation.Nonnull;
 
 import com.ziggfreed.common.asset.OwnerLayerReader;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.OwnerFiles;
 
 /**
@@ -24,6 +25,7 @@ import com.ziggfreed.common.util.OwnerFiles;
  * reserved and never read here as a period. Read from the period store's own load event, since an owner
  * entry has nothing to inherit from until the packs have landed.
  */
+@Internal
 public final class StatPeriodOwnerLayers {
 
     /** Where a server owner's files live. */

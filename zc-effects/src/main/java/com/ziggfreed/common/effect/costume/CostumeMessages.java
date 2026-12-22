@@ -8,6 +8,7 @@ import javax.annotation.Nullable;
 import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.command.system.CommandContext;
 import com.ziggfreed.common.i18n.Msg;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Every line the costume says, to the player dressed and at the command line. A sentence is a key
@@ -17,6 +18,7 @@ import com.ziggfreed.common.i18n.Msg;
  * {@code ziggfreedcommon.costume.} segment the file name carries. A command's description is a key
  * too: the engine resolves it through its own localization.
  */
+@Internal
 public final class CostumeMessages {
 
     /** The key family every line here resolves under: the shipped file's name, minus {@code lang}. */

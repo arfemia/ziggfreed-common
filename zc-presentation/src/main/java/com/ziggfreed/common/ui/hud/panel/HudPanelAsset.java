@@ -16,6 +16,7 @@ import com.ziggfreed.common.i18n.ContentKeys;
 import com.ziggfreed.common.i18n.Msg;
 import com.ziggfreed.common.settings.SurfaceRules;
 import com.ziggfreed.common.ui.hud.card.HudCardLook;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * A panel the bars are drawn on: whether it is on, what it is called, which spot it sits at, how
@@ -42,6 +43,7 @@ import com.ziggfreed.common.ui.hud.card.HudCardLook;
  * Settings tab, and their pick replaces the whole group. {@link HudSpot#resolve} is the one
  * place that fold is worked out.
  */
+@Internal
 public final class HudPanelAsset
         implements JsonAssetWithMap<String, DefaultAssetMap<String, HudPanelAsset>> {
 

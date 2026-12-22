@@ -23,6 +23,7 @@ import com.hypixel.hytale.codec.codecs.array.ArrayCodec;
 import com.hypixel.hytale.codec.schema.SchemaContext;
 import com.hypixel.hytale.codec.schema.config.Schema;
 import com.hypixel.hytale.codec.util.RawJsonReader;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * An array codec whose rows overlay by KEY under native asset {@code Parent} inheritance, where the engine's own
@@ -45,6 +46,7 @@ import com.hypixel.hytale.codec.util.RawJsonReader;
  * document, which an array never is, so it decodes as a plain array merged over the parent. Generic and mod-agnostic:
  * reuse for any list field whose rows must stay overridable one at a time.
  */
+@Internal
 public final class InheritKeyedArrayCodec<V> implements Codec<V[]>, InheritCodec<V[]>, WrappedCodec<V> {
 
     private final ArrayCodec<V> plain;

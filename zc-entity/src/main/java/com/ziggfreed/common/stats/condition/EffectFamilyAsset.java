@@ -17,6 +17,7 @@ import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.hypixel.hytale.server.core.asset.type.entityeffect.config.EntityEffect;
 import com.hypixel.hytale.server.core.modules.entitystats.asset.EntityStatType;
 import com.ziggfreed.common.asset.EditorSchema;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * A family of effects a condition or an effect stat names as one (Burning, Poisoned, Slowed, Hindered): the FILE
@@ -37,6 +38,7 @@ import com.ziggfreed.common.asset.EditorSchema;
  * <p>The library ships the families its own stats read; the owner layer is
  * {@code mods/ziggfreedcommon/}{@value EffectFamilyConfig#OWNER_FILE}.
  */
+@Internal
 public final class EffectFamilyAsset implements JsonAssetWithMap<String, DefaultAssetMap<String, EffectFamilyAsset>> {
 
     /** Where these are authored. */

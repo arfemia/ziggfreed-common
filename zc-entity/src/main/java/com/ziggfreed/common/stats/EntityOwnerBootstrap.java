@@ -14,6 +14,7 @@ import com.ziggfreed.common.stats.condition.EffectFamilyConfig;
 import com.ziggfreed.common.stats.gearset.GearSetAsset;
 import com.ziggfreed.common.stats.gearset.GearSetConfig;
 import com.ziggfreed.common.stats.gearset.GearSetOwnerLayers;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -22,6 +23,7 @@ import com.ziggfreed.common.util.SafeLog;
  * stats, effect families, the weak spot settings and the stat ceilings. Called once from the wiring root's
  * {@code setup()}. Registration only (the ceilings file is read here too, since it needs no pack to inherit from).
  */
+@Internal
 public final class EntityOwnerBootstrap {
 
     private EntityOwnerBootstrap() {

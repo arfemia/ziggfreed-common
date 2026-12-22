@@ -10,6 +10,7 @@ import com.hypixel.hytale.assetstore.map.JsonAssetWithMap;
 import com.hypixel.hytale.codec.Codec;
 import com.hypixel.hytale.codec.KeyedCodec;
 import com.ziggfreed.common.asset.EditorSchema;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.world.WorldSelector;
 
 /**
@@ -31,6 +32,7 @@ import com.ziggfreed.common.world.WorldSelector;
  * it changes. A server owner retunes or switches a file off by id in {@code mods/ziggfreedcommon/pvp-rules.json}, or on
  * the PvP Rules screen of {@code /zigadmin}.
  */
+@Internal
 public final class PvpRuleAsset implements JsonAssetWithMap<String, DefaultAssetMap<String, PvpRuleAsset>> {
 
     /** The store's content path. */

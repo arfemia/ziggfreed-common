@@ -17,6 +17,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
 import com.ziggfreed.common.encounter.signal.EncounterSignal;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * What one native encounter script SAYS, read off its authored JSON: which {@code zc:} signals it
@@ -53,6 +54,7 @@ import com.ziggfreed.common.encounter.signal.EncounterSignal;
  *                       word that it is a boss fight
  * @param bossBarSlots   every slot a bar is put up over, where its sensor names one
  */
+@Internal
 public record EncounterScriptScan(@Nonnull String id, boolean spawnable, @Nonnull List<String> signals,
                                   @Nonnull Set<String> targetSlots, boolean memberCollector, boolean clearsBossBar,
                                   int defeatBeatsWithoutBarClear, int onceHeadedBlockingLists, boolean setsBossBar,

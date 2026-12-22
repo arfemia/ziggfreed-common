@@ -19,6 +19,7 @@ import com.ziggfreed.common.progress.ObjectiveKindRegistry;
 import com.ziggfreed.common.progress.ObjectiveWhile;
 import com.ziggfreed.common.progress.gate.GateSpec;
 import com.ziggfreed.common.progress.runtime.ProgressionRuntime;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The leaves EVERY authored objective carries, whatever kind of content owns it: what counts, which
@@ -53,6 +54,7 @@ import com.ziggfreed.common.progress.runtime.ProgressionRuntime;
  * <p>Every leaf is {@code appendInherited}, so content with a {@code Parent} can retune one number
  * and keep the rest.
  */
+@Internal
 public class ObjectiveLeafAsset {
 
     @Nullable protected String kind;

@@ -7,6 +7,7 @@ import com.hypixel.hytale.server.core.Message;
 import com.ziggfreed.common.factor.FactorContext;
 import com.ziggfreed.common.factor.FactorContributions;
 import com.ziggfreed.common.factor.FactorNames;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The two reputation readings, contributed to every vocabulary on the server. {@code Param} names the
@@ -20,6 +21,7 @@ import com.ziggfreed.common.factor.FactorNames;
  * fewer than two ranks (rank reading only), or no live player; a known untouched reputation reads its
  * starting value. Every authored condition carries a {@code Min}.
  */
+@Internal
 public final class ReputationFactors {
 
     public static final String OWNER = "ziggfreedcommon";

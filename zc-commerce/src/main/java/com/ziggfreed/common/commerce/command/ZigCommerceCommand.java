@@ -1,6 +1,7 @@
 package com.ziggfreed.common.commerce.command;
 
 import com.hypixel.hytale.server.core.command.system.basecommands.AbstractCommandCollection;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * {@code /zigcommerce} - the admin surface for this server's economy: what is authored, what a
@@ -44,6 +45,7 @@ import com.hypixel.hytale.server.core.command.system.basecommands.AbstractComman
  * every payout uses - so a consumer mod wanting {@code /myshop} registers an alias that calls
  * straight through, rather than a second implementation that can disagree with this one.
  */
+@Internal
 public final class ZigCommerceCommand extends AbstractCommandCollection {
 
     public ZigCommerceCommand() {

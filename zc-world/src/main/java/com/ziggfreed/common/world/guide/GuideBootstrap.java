@@ -6,6 +6,7 @@ import com.hypixel.hytale.server.core.plugin.PluginBase;
 import com.ziggfreed.common.interaction.type.InteractionTypes;
 import com.ziggfreed.common.owner.OwnerFileBinding;
 import com.ziggfreed.common.owner.OwnerFileBindings;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.world.cache.BuriedCacheDigSystem;
 import com.ziggfreed.common.world.cache.BuriedCaches;
 
@@ -17,6 +18,7 @@ import com.ziggfreed.common.world.cache.BuriedCaches;
  * library's loot vocabulary, and the settings store with the other framework stores. Registration only; a failed
  * registration rethrows (R700), save the cache record's, which degrades to "nothing was ever buried" on its own.
  */
+@Internal
 public final class GuideBootstrap {
 
     private GuideBootstrap() {

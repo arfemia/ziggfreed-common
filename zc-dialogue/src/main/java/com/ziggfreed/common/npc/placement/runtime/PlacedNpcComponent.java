@@ -11,6 +11,7 @@ import com.hypixel.hytale.component.ComponentRegistryProxy;
 import com.hypixel.hytale.component.ComponentType;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.npc.placement.anchor.AnchorPosition;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -36,6 +37,7 @@ import com.ziggfreed.common.util.SafeLog;
  * carries its stamp across a restart. That is what lets a boot sweep tell a placed NPC apart from
  * every other NPC in the world.
  */
+@Internal
 public final class PlacedNpcComponent implements Component<EntityStore> {
 
     /** The registered type, or {@code null} until {@link #register} runs. */

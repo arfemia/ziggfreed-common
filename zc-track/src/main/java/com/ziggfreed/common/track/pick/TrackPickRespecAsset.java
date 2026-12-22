@@ -24,6 +24,7 @@ import com.ziggfreed.common.commerce.asset.CostAsset;
 import com.ziggfreed.common.proc.ProcAsset;
 import com.ziggfreed.common.text.ContentTextAsset;
 import com.ziggfreed.common.track.asset.PrestigeReset;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * One respec of a kind of pick, at {@code Server/ZiggfreedCommon/TrackPickRespecs/<Owner>/<Id>.json}: it clears every
@@ -58,6 +59,7 @@ import com.ziggfreed.common.track.asset.PrestigeReset;
  * <p>{@code PickService.respecKind} is the one writer; a player's own is refused in a fight or an encounter and can be
  * undone like a pick while its page stays open.
  */
+@Internal
 public final class TrackPickRespecAsset implements JsonAssetWithMap<String, DefaultAssetMap<String, TrackPickRespecAsset>> {
 
     /** The store's content path; the folders below it are the author's own grouping. */

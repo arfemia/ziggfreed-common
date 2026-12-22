@@ -3,6 +3,8 @@ package com.ziggfreed.common.instance.metadata;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import com.ziggfreed.common.util.Internal;
+
 /**
  * How a round's {@link RoundMetadata} reads as a moment's target and qualifier: the one spelling the progression
  * producer fires a round's moments under and a stat counts a round on, so a step, a stat line and a best time read
@@ -10,6 +12,7 @@ import javax.annotation.Nullable;
  * reads target {@code dungeon:hard}, qualifier {@code My_Crypt}, and a stat whose {@code Breakdown} is
  * {@code TargetAtQualifier} files it on the line {@code dungeon:hard@My_Crypt}.
  */
+@Internal
 public final class RoundKeys {
 
     private RoundKeys() {

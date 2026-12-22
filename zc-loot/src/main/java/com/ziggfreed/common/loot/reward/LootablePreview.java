@@ -21,6 +21,7 @@ import com.ziggfreed.common.loot.LootableConfig;
 import com.ziggfreed.common.loot.Roll;
 import com.ziggfreed.common.loot.RollEvaluator;
 import com.ziggfreed.common.text.ContentTextAsset;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * How a {@code Lootable} reward reads ({@link LootableAsset}'s class note): as the table it pays, by default.
@@ -47,6 +48,7 @@ import com.ziggfreed.common.text.ContentTextAsset;
  * contents are listed; inside the other table's list it is one named line, which the knob on the roll that
  * pays it hides like any other, and its own rows add nothing there.
  */
+@Internal
 public final class LootablePreview {
 
     /** This module's lang prefix ({@code ziggfreedcommon.loot.lang}). */

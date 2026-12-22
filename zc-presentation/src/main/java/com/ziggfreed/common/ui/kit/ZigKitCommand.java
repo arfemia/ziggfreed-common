@@ -13,6 +13,7 @@ import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.i18n.Msg;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * {@code /zigkit}: the page kit's owner verbs.
@@ -26,6 +27,7 @@ import com.ziggfreed.common.i18n.Msg;
  * opens for an operator and for whoever a server grants that node, and for no other player. The verb needs a player,
  * since a page needs a screen. Its words are {@code ziggfreedcommon.ui.lang}'s {@code gallery.*}.
  */
+@Internal
 public final class ZigKitCommand extends AbstractCommandCollection {
 
     /** The command family. */

@@ -2,6 +2,7 @@ package com.ziggfreed.common.ui.menu;
 
 import com.ziggfreed.common.ui.ZigFrame;
 import com.ziggfreed.common.ui.ZigType;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The shared menu frame's one set of numbers. {@code ZigFrames.ui}'s {@code @ZigMenuFrame} and
@@ -11,6 +12,7 @@ import com.ziggfreed.common.ui.ZigType;
  * rail as its left column, vanilla's own left rail ({@code Pages/WorldEvent/WorldEventNavButton.ui},
  * {@code Pages/UIGallery/CategoryButton.ui}).
  */
+@Internal
 public final class MenuFrame {
 
     /**

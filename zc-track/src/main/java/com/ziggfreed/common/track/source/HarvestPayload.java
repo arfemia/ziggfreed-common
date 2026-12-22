@@ -2,6 +2,8 @@ package com.ziggfreed.common.track.source;
 
 import javax.annotation.Nullable;
 
+import com.ziggfreed.common.util.Internal;
+
 /**
  * A harvest moment's payload that names the block harvested, not only the item it gave: the block's type, its state
  * at the harvest (a trap's baited stage, a crop's last), where it stood ({@link #spot()}) and how long it sat at its
@@ -9,6 +11,7 @@ import javax.annotation.Nullable;
  * runs at its place, and a bonus row may ask its state and its time full. zc-objectives' harvest payload implements
  * it for a harvest of a block; a pickup of a loose item names none.
  */
+@Internal
 public interface HarvestPayload extends SpotPayload {
 
     /** The block type harvested, as its asset id, or null when the harvest was of no block. */

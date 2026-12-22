@@ -86,12 +86,14 @@ import com.ziggfreed.common.party.command.ZigPartyCommand;
 import com.ziggfreed.common.ui.kit.ClaimPresses;
 import com.ziggfreed.common.ui.menu.MenuSlot;
 import com.ziggfreed.common.ui.menu.ZigMenu;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
  * The instance module's registration phases, each called as one line from the wiring root's
  * {@code setup()}. Registration only; every decision lives in the module behind it.
  */
+@Internal
 public final class InstanceBootstrap {
 
     private InstanceBootstrap() {

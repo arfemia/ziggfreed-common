@@ -6,6 +6,7 @@ import javax.annotation.Nonnull;
 
 import com.ziggfreed.common.asset.OwnerLayerReader;
 import com.ziggfreed.common.progress.gate.GateSpec;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.OwnerFiles;
 
 /**
@@ -21,6 +22,7 @@ import com.ziggfreed.common.util.OwnerFiles;
  * <p>An id no pack authored stands on its own as a new shape. Read from the store's own load event. An entry follows
  * the mod gate as a shape file does: one gated on a missing mod, or retuning a shape the gate kept out, is dropped.
  */
+@Internal
 public final class GatherShapeOwnerLayers {
 
     /** The owner file over the shapes. */

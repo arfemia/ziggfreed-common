@@ -16,6 +16,7 @@ import com.ziggfreed.common.progress.asset.GeneratorRowAsset;
 import com.ziggfreed.common.progress.asset.GeneratorRowConfig;
 import com.ziggfreed.common.settings.page.SettingsSlot;
 import com.ziggfreed.common.settings.page.ZigSettings;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -24,6 +25,7 @@ import com.ziggfreed.common.util.SafeLog;
  * settings ({@code progression.json}) as one the owner forms may write. Registration only
  * ({@code RootRegistrationOnlyTest}).
  */
+@Internal
 public final class ObjectivesSettingsBootstrap {
 
     private ObjectivesSettingsBootstrap() {

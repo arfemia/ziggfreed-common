@@ -10,6 +10,7 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.server.core.modules.entity.condition.Condition;
 import com.hypixel.hytale.server.core.modules.entity.damage.Damage;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Who a hit lands on, and who is asking about them: the two reads a target-side condition needs that the engine's
@@ -27,6 +28,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
  * the two ({@code ZigApproaching}: is this creature coming at the one asking?) reads it through {@link #asker}. Outside
  * such an ask there is none. Both are world-thread reads.
  */
+@Internal
 public final class HitTargets {
 
     /** The holder the conditions now being asked about another entity are asked for, or null outside such an ask. */

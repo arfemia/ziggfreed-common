@@ -7,6 +7,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import com.hypixel.hytale.server.core.Message;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * One thing to pick on a grid of things that each have steps ({@code Pages/ZigStepTile.ui}, {@link StepTilePainter}): a
@@ -18,6 +19,7 @@ import com.hypixel.hytale.server.core.Message;
  * ({@code waits}: the kit's gold edge), whether it is the one being read ({@code selected}: the selected tile's look),
  * and the whole tile's tooltip (null for none).
  */
+@Internal
 public record StepTile(@Nonnull String id, @Nonnull Picture picture, @Nonnull Message name, @Nullable Message sub,
         @Nullable Message level, @Nonnull List<StripCell> steps, @Nullable Message span, @Nullable Message state,
         @Nonnull Tone stateTone, boolean waits, boolean selected, @Nullable Message tooltip) {

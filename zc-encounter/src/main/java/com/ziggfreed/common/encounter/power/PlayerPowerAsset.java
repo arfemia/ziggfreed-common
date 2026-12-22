@@ -17,6 +17,7 @@ import com.ziggfreed.common.asset.EditorDataSets;
 import com.ziggfreed.common.asset.EditorSchema;
 import com.ziggfreed.common.codec.InheritMapCodec;
 import com.ziggfreed.common.factor.FactorFormula;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * How the library reads a player's power when no mod fills the player power seam: a base number plus a weighted
@@ -33,6 +34,7 @@ import com.ziggfreed.common.factor.FactorFormula;
  * Each input is keyed by a name of its own, so an owner retunes one weight leaf by leaf and a pack adds an input by
  * adding a key; a key a file writes without a {@code Factor} inherits the one under it.
  */
+@Internal
 public final class PlayerPowerAsset implements JsonAssetWithMap<String, DefaultAssetMap<String, PlayerPowerAsset>> {
 
     /** Where these are authored. */

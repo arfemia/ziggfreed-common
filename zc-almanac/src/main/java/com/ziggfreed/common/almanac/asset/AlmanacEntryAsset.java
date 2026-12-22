@@ -26,6 +26,7 @@ import com.ziggfreed.common.text.ContentTextAsset;
 import com.ziggfreed.common.ui.page.BannerAsset;
 import com.ziggfreed.common.ui.page.LinkAsset;
 import com.ziggfreed.common.ui.page.PlateComposition;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.validation.Finding;
 
 /**
@@ -73,6 +74,7 @@ import com.ziggfreed.common.validation.Finding;
  * <p>A server owner overrides any of it per season in {@code mods/ziggfreedcommon/almanac.json}
  * ({@link AlmanacOwnerLayers}), decoded against the pack's page by the same rules.
  */
+@Internal
 public final class AlmanacEntryAsset implements JsonAssetWithMap<String, DefaultAssetMap<String, AlmanacEntryAsset>> {
 
     /** The store's content path; the folders below it are the author's own grouping. */

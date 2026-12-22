@@ -4,6 +4,7 @@ import com.ziggfreed.common.owner.OwnerFileBindings;
 import com.ziggfreed.common.settings.PlayerSettingsOwnerLayers;
 import com.ziggfreed.common.ui.menu.MenuSlot;
 import com.ziggfreed.common.ui.menu.ZigMenu;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -11,6 +12,7 @@ import com.ziggfreed.common.util.SafeLog;
  * destination (before any asset decodes), its tab on the shared rail, and the library's own Notifications
  * and Combat sections. Registration only ({@code RootRegistrationOnlyTest}).
  */
+@Internal
 public final class SettingsBootstrap {
 
     private SettingsBootstrap() {

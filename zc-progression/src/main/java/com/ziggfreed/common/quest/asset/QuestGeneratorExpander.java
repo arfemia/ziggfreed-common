@@ -10,6 +10,7 @@ import javax.annotation.Nullable;
 import com.google.gson.JsonPrimitive;
 import com.ziggfreed.common.progress.asset.GeneratedBody;
 import com.ziggfreed.common.progress.asset.GeneratorCore;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.validation.Finding;
 
 /**
@@ -24,6 +25,7 @@ import com.ziggfreed.common.validation.Finding;
  * inheritance that follows is the same one a hand-written child gets, which is what makes a
  * generated quest indistinguishable from an authored one.
  */
+@Internal
 public final class QuestGeneratorExpander {
 
     /** What one produced entry is called in a message written for the author. */

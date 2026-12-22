@@ -7,6 +7,7 @@ import javax.annotation.Nonnull;
 
 import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
 import com.ziggfreed.common.asset.OwnerLayerReader;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.OwnerFiles;
 
 /**
@@ -20,6 +21,7 @@ import com.ziggfreed.common.util.OwnerFiles;
  * { "Slow": { "MaxSeconds": 6 }, "Taunt": { "OnBossOrElite": "Usual" } }
  * }</pre>
  */
+@Internal
 public final class ControlKindConfig extends AbstractKeyedAssetConfig<ControlKindAsset> {
 
     /** The owner file over the kinds. */

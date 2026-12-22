@@ -18,6 +18,7 @@ import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.hypixel.hytale.codec.schema.SchemaContext;
 import com.hypixel.hytale.codec.schema.config.Schema;
 import com.hypixel.hytale.codec.util.RawJsonReader;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * One shared option group under a conversation's {@code Fragments}: the lines it contributes, where
@@ -44,6 +45,7 @@ import com.hypixel.hytale.codec.util.RawJsonReader;
  * <p>Under {@code Parent} the object form merges leaf by leaf, so a child restating only {@code On}
  * keeps the parent's {@code Options}; the array form replaces the whole group, as it always did.
  */
+@Internal
 public final class DialogueFragmentGroup {
 
     @Nullable DialogueOption[] options;

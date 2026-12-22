@@ -3,6 +3,8 @@ package com.ziggfreed.common.command;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import com.ziggfreed.common.util.Internal;
+
 /**
  * A command line did not run because no command on this server answers to its name, by name or alias, while a
  * command manager was up to say so ({@code CommandExecutor.missingCommand}). A reward kind whose grant fails this way
@@ -10,6 +12,7 @@ import javax.annotation.Nullable;
  * {@code RewardGrants} keeps it as a Claim, a Claims press puts it back) from every other failure, which is reported
  * and lost as it always was. The console executor has already logged its one WARN naming the command.
  */
+@Internal
 public final class MissingCommandException extends IllegalStateException {
 
     private static final long serialVersionUID = 1L;

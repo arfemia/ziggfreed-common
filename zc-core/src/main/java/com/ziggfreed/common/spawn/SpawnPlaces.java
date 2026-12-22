@@ -24,6 +24,7 @@ import com.hypixel.hytale.server.spawning.assets.spawns.config.NPCSpawn;
 import com.hypixel.hytale.server.spawning.assets.spawns.config.RoleSpawnParameters;
 import com.hypixel.hytale.server.spawning.assets.spawns.config.WorldNPCSpawn;
 import com.ziggfreed.common.i18n.ContentKeys;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -50,6 +51,7 @@ import com.ziggfreed.common.util.SafeLog;
  * stale reading is never kept. The finished reading is immutable and published through a volatile field, so any
  * thread (world, command, page) may ask.
  */
+@Internal
 public final class SpawnPlaces {
 
     /** One spawn rule from any source: the environments it names and the weight of each role in it. */

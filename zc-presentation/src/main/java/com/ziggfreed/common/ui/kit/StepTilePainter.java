@@ -9,6 +9,7 @@ import com.hypixel.hytale.protocol.packets.interface_.CustomUIEventBindingType;
 import com.hypixel.hytale.server.core.ui.builder.EventData;
 import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
 import com.hypixel.hytale.server.core.ui.builder.UIEventBuilder;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * Paints a grid of step tiles ({@code Pages/ZigStepTile.ui}, {@link StepTile}): a page that lets the player pick one
@@ -19,6 +20,7 @@ import com.hypixel.hytale.server.core.ui.builder.UIEventBuilder;
  *
  * <p>Selectors: a tile's button {@code grid[i] #Tile}.
  */
+@Internal
 public final class StepTilePainter {
 
     /** One tile. */

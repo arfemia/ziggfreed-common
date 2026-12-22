@@ -8,12 +8,15 @@ import java.util.concurrent.ConcurrentHashMap;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import com.ziggfreed.common.util.Internal;
+
 /**
  * Who besides an entity itself counts as the builder of its room ({@link ZigRoomCondition}'s {@code BuiltBy}): a rule
  * per kind, filled by the module that can answer it (zc-track fills {@code Pick}: the placer holds a talent), asked
  * with the placer's id and the rule's own parameter. A kind nobody filled counts nobody, so the room then asks for the
  * entity's own blocks alone, as it does with no {@code BuiltBy}.
  */
+@Internal
 public final class RoomBuilders {
 
     /** One kind's answer: does this placer count as a builder for the parameter? */

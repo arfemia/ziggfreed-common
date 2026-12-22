@@ -7,11 +7,13 @@ import javax.annotation.Nullable;
 
 import com.hypixel.hytale.server.core.asset.type.portalworld.PortalType;
 import com.ziggfreed.common.asset.AbstractKeyedAssetConfig;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The portal dungeons the library keeps run records for ({@link PortalDungeonAsset}), folded
  * {@code defaults < pack < owner} like every keyed asset type, by PortalType id matched without regard to case.
  */
+@Internal
 public final class PortalDungeonConfig extends AbstractKeyedAssetConfig<PortalDungeonAsset> {
 
     private static final PortalDungeonConfig INSTANCE = new PortalDungeonConfig();

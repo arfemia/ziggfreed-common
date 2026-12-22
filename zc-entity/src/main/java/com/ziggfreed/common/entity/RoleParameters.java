@@ -19,6 +19,7 @@ import com.google.gson.JsonPrimitive;
 import com.hypixel.hytale.server.npc.NPCPlugin;
 import com.hypixel.hytale.server.npc.asset.builder.BuilderInfo;
 import com.hypixel.hytale.server.npc.asset.builder.BuilderManager;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * A creature role's own parameter values as its files write them, the one read of them: the role file the engine
@@ -30,6 +31,7 @@ import com.hypixel.hytale.server.npc.asset.builder.BuilderManager;
  * the life of the process: a role file changed while the server runs is read again only after a restart. World thread
  * or any thread; never throws.
  */
+@Internal
 public final class RoleParameters {
 
     /** How many {@code Reference} steps a read follows before it gives up (a loop, a deep chain). */

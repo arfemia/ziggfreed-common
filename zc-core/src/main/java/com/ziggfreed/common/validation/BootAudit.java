@@ -9,6 +9,7 @@ import java.util.function.Supplier;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -25,6 +26,7 @@ import com.ziggfreed.common.util.SafeLog;
  * info. A reader judging the boot matches records by pattern, not by level. One {@link #MARKER} line
  * counts what the passes found.
  */
+@Internal
 public final class BootAudit {
 
     /** The switch, read from the process environment once, at the boot event. */

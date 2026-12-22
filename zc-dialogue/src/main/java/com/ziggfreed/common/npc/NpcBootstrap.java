@@ -29,6 +29,7 @@ import com.ziggfreed.common.npc.placement.runtime.PropSectionWatch;
 import com.ziggfreed.common.npc.placement.anchor.PlacementMarkerSystem;
 import com.ziggfreed.common.npc.placement.interact.PlacementNpcActions;
 import com.ziggfreed.common.npc.placement.command.ZigNpcCommand;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 import com.ziggfreed.common.world.PlacementWheres;
 
@@ -42,6 +43,7 @@ import com.ziggfreed.common.world.PlacementWheres;
  * inside {@code setup()} and BEFORE any asset decode: a role asset naming a {@code Type} nothing
  * has registered yet silently fails to parse.
  */
+@Internal
 public final class NpcBootstrap {
 
     private NpcBootstrap() {

@@ -27,6 +27,7 @@ import com.ziggfreed.common.instance.dungeon.layout.QuarterTurns;
 import com.ziggfreed.common.instance.dungeon.layout.asset.PrefabPoolIndex;
 import com.ziggfreed.common.instance.dungeon.room.RoomTurns;
 import com.ziggfreed.common.instance.hub.HubLots.Lot;
+import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -39,6 +40,7 @@ import com.ziggfreed.common.util.SafeLog;
  *
  * <p>Every copy is laid out from the same seed, so a hub looks the same each time it opens with the same districts.
  */
+@Internal
 public final class HubPlan implements PaintJob {
 
     private static final String LOG = "[hub] ";

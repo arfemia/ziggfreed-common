@@ -9,6 +9,7 @@ import com.hypixel.hytale.assetstore.map.JsonAssetWithMap;
 import com.hypixel.hytale.codec.Codec;
 import com.hypixel.hytale.codec.KeyedCodec;
 import com.ziggfreed.common.asset.EditorSchema;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The ONE shared look every HUD card this family draws reads: the colour and the transparency of
@@ -31,6 +32,7 @@ import com.ziggfreed.common.asset.EditorSchema;
  * through a leaf of its own (a bar spot's or a bar panel's {@code Color}, a mod's own settings),
  * and a card whose colour resolves to the identity pushes nothing.
  */
+@Internal
 public final class HudCardAsset implements JsonAssetWithMap<String, DefaultAssetMap<String, HudCardAsset>> {
 
     /** Where these are authored. */

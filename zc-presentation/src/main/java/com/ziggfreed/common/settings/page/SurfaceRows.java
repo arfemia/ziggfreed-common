@@ -7,11 +7,13 @@ import javax.annotation.Nonnull;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.ziggfreed.common.settings.PlayerSettings;
 import com.ziggfreed.common.ui.hud.panel.HudSpotConfig;
+import com.ziggfreed.common.util.Internal;
 
 /**
  * The two rows every surface a player can move or hide gets (a bar display, the quest tracker): Show and
  * where it sits, read and written through {@link PlayerSettings}. ONE pair for every module's section.
  */
+@Internal
 public final class SurfaceRows {
 
     /** The Where row's first entry's words: the server's own choice. */
