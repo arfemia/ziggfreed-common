@@ -10,6 +10,7 @@ import com.hypixel.hytale.codec.Codec;
 import com.hypixel.hytale.codec.KeyedCodec;
 import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.hypixel.hytale.protocol.Color;
+import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType;
 import com.hypixel.hytale.server.core.asset.type.environment.config.Environment;
 import com.hypixel.hytale.server.core.codec.ProtocolCodecs;
 import com.hypixel.hytale.server.core.universe.world.World;
@@ -27,7 +28,8 @@ import com.ziggfreed.common.util.SafeLog;
  * generator is made, before any chunk generates), and its generator paints every chunk of the hub's ground from that
  * plan through the library's one generator route, the generated dungeon's ({@code PrefabPaint}). Its fields are the
  * hub's setting, on the same block and under the same keys as vanilla's {@code Void} provider ({@code Environment},
- * {@code Tint}), plus the prefabs that stand around the hub ({@code Surroundings}); no chunk files ship: the hub is
+ * {@code Tint}), plus the block its ground is laid in ({@code Floor}), what stands on the streets between the lots
+ * ({@code Streets}) and the prefabs that stand around the hub ({@code Surroundings}); no chunk files ship: the hub is
  * built afresh each time a copy opens.
  */
 public final class ZigHubWorldGenProvider implements IWorldGenProvider {
@@ -54,6 +56,22 @@ public final class ZigHubWorldGenProvider implements IWorldGenProvider {
                     (o, v) -> o.tint = v, o -> o.tint)
             .documentation("The tint every column of the hub takes (grass and leaves), as vanilla's Void world "
                     + "names one. Untinted when left out.").add()
+            .append(new KeyedCodec<>("Floor", Codec.STRING, false),
+                    (o, v) -> o.floor = v, o -> o.floor)
+            .metadata(EditorSchema.assetRef(BlockType.class))
+            .metadata(EditorSchema.defaultValue(HubPlan.DEFAULT_FLOOR))
+            .documentation("The block the hub's ground is laid in, under every lot and on the streets between them. "
+                    + "The prefabs Streets names are painted over it, so where they cover the streets it shows only "
+                    + "on the lots. A district lays its own lot in another block by naming Prefab.Floor; one that "
+                    + "names none needs nothing to match its neighbours. " + HubPlan.DEFAULT_FLOOR + " when left "
+                    + "out, or when no loaded pack ships the block named, so the streets always have ground.").add()
+            .append(new KeyedCodec<>("Streets", Codec.STRING_ARRAY, false),
+                    (o, v) -> o.streets = v, o -> o.streets)
+            .documentation("The prefabs that dress the streets, each a prefab key or a folder of prefabs (Folder.*), "
+                    + "every one of them painted with its anchor on the hub's centre at the floor row, over the "
+                    + "ground. They paint only between the lots, so they never write on a district and stay as they "
+                    + "are whichever district stands where. Where they lay blocks they cover the ground, the hub's Floor "
+                    + "and a district's Prefab.Floor alike. None when left out: the streets are then bare Floor.").add()
             .append(new KeyedCodec<>("Surroundings", Codec.STRING_ARRAY, false),
                     (o, v) -> o.surroundings = v, o -> o.surroundings)
             .documentation("The prefabs that stand around the hub, each a prefab key or a folder of prefabs "
@@ -64,6 +82,8 @@ public final class ZigHubWorldGenProvider implements IWorldGenProvider {
 
     @Nullable private String environment;
     @Nullable private Color tint;
+    @Nullable private String floor;
+    @Nullable private String[] streets;
     @Nullable private String[] surroundings;
     @Nullable private volatile HubPlan plan;
     @Nullable private volatile PrefabPoolIndex pools;
@@ -124,12 +144,12 @@ public final class ZigHubWorldGenProvider implements IWorldGenProvider {
         return PrefabPaint.tint(tint);
     }
 
-    /** The prefab keys the template stands around the hub, as written; empty for none. */
+    /** The prefab keys {@code written} holds, blanks dropped; empty for none. */
     @Nonnull
-    List<String> surroundings() {
+    private static List<String> keys(@Nullable String[] written) {
         List<String> out = new ArrayList<>();
-        if (surroundings != null) {
-            for (String key : surroundings) {
+        if (written != null) {
+            for (String key : written) {
                 if (key != null && !key.isBlank()) {
                     out.add(key.trim());
                 }
@@ -157,7 +177,8 @@ public final class ZigHubWorldGenProvider implements IWorldGenProvider {
     @Nonnull
     private HubPlan build() {
         try {
-            HubPlan made = HubPlan.build(HubDistrictConfig.getInstance(), pools(), surroundings());
+            HubPlan made = HubPlan.build(HubDistrictConfig.getInstance(), pools(), floor, keys(streets),
+                    keys(surroundings));
             SafeLog.info("[hub] a hub copy is laid out: " + made.summary());
             return made;
         } catch (Throwable t) {

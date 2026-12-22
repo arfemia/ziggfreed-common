@@ -1,11 +1,10 @@
 {
-  "$Comment": "The scaffolding on every small lot of the temple hub that no district claims: a fenced plot with an iron frame going up, a few courses of stone, crates and a sign at the way in saying something new opens there soon. It names no lot, so any district that claims a lot takes its place there. Its prefab is drawn by tools/rooms/build_hub.py; rebuild it there rather than editing the prefab. Floor is the hub's street block, which every district shares so the streets match.",
+  "$Comment": "The scaffolding on every small lot of the temple hub that no district claims: a plot of a growing town, one of the prefabs in Prefabs/ZiggfreedCommon/Hub/Scaffold_Small/ picked by the lot's own id, so the four lots of a corner all differ: a house's timber frame, a cottage nearly done, a garden, a market pitch, a grove, the builders' store. Each has a sign at the way in saying something new opens there soon. It names no lot, so any district that claims a lot takes its place there. The prefabs are drawn by tools/rooms/build_hub.py; rebuild them there rather than editing one, and add a look there as one more.",
   "Lot": {
     "Size": "Small",
     "FillsEmpty": true
   },
   "Prefab": {
-    "Base": "ZiggfreedCommon.Hub.Scaffold_Small",
-    "Floor": "Rock_Ledge_Brick"
+    "Base": "ZiggfreedCommon.Hub.Scaffold_Small.*"
   }
 }

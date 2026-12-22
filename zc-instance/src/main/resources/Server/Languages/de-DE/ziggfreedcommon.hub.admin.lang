@@ -22,7 +22,6 @@ form.districts.base.hint = Das Prefab, aus dem das Viertel gebaut wird, etwa MyP
 form.districts.overlays = Overlay-Prefabs
 form.districts.overlays.hint = Prefabs, der Reihe nach über die Basis geschrieben, durch Kommas getrennt: Ausschmückung oder Saison-Deko. Leer heißt keine.
 form.districts.floor = Bodenblock
-form.districts.floor.hint = Der Block, in dem der Boden des Grundstücks gelegt wird. Leer überlässt den Boden dem Prefab.
 form.districts.containers = Truhen und Behälter behalten
 form.districts.containers.hint = An behält die Truhen und anderen Behälter der Prefabs. Aus lässt sie weg, da jede Kopie sie wieder voll baut.
 form.districts.heading.marker = Kartenmarkierung
