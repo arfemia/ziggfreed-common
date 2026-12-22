@@ -17,7 +17,8 @@ class BonusMomentTest {
         assertEquals("BreakBlock", BonusMoment.BREAK_BLOCK.token());
         assertEquals("KillMob", BonusMoment.KILL_MOB.token());
         assertEquals("PickupItem", BonusMoment.PICKUP_ITEM.token());
-        assertEquals("BreakBlock, KillMob, PickupItem", BonusMoment.tokens());
+        assertEquals("WorkStation", BonusMoment.WORK_STATION.token());
+        assertEquals("BreakBlock, KillMob, PickupItem, WorkStation", BonusMoment.tokens());
     }
 
     @Test
@@ -26,6 +27,7 @@ class BonusMomentTest {
         assertEquals(BonusMoment.PICKUP_ITEM, BonusMoment.parse("Pickup_Item"));
         assertEquals(BonusMoment.KILL_MOB, BonusMoment.parse(" killmob "));
         assertEquals(BonusMoment.BREAK_BLOCK, BonusMoment.parse("BREAK_BLOCK"));
+        assertEquals(BonusMoment.WORK_STATION, BonusMoment.parse("work_station"));
     }
 
     @Test
@@ -41,5 +43,7 @@ class BonusMomentTest {
         assertEquals(Set.of(MomentItems.class), BonusMoment.PICKUP_ITEM.carries());
         assertEquals(Set.of(), BonusMoment.BREAK_BLOCK.carries());
         assertEquals(Set.of(), BonusMoment.KILL_MOB.carries());
+        assertEquals(Set.of(), BonusMoment.WORK_STATION.carries());
+        assertEquals(Set.of(), BonusMoment.WORK_STATION.libraryCarries(), "a station names no stack and stands no chest");
     }
 }

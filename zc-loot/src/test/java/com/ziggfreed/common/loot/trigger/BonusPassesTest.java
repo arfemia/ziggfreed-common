@@ -1,6 +1,7 @@
 package com.ziggfreed.common.loot.trigger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -11,6 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Consumer;
 import java.util.function.DoubleSupplier;
 
 import javax.annotation.Nonnull;
@@ -28,7 +30,9 @@ import com.ziggfreed.common.loot.LootEngine;
 import com.ziggfreed.common.loot.LootGrants;
 import com.ziggfreed.common.loot.Roll;
 import com.ziggfreed.common.loot.reward.MomentItems;
+import com.ziggfreed.common.loot.reward.RewardHandler;
 import com.ziggfreed.common.loot.reward.RewardKinds;
+import com.ziggfreed.common.loot.reward.RewardSpec;
 import com.ziggfreed.common.subject.Subject;
 import com.ziggfreed.common.testing.EngineAssetStores;
 
@@ -211,6 +215,34 @@ class BonusPassesTest {
         assertEquals(1, pass.result().getRewardsLost(), "no collector rides a break's or a kill's pass");
         assertEquals(0, pass.landed());
         assertTrue(ground.piles.isEmpty(), "nothing reached the ground");
+    }
+
+    /** A reward that pays and writes no receipt, as a counter's does: the player was handed nothing to be told of. */
+    @Test
+    void aPassThatOnlyMovedACountHandedNothingOverAndOneWithAReceiptDid() {
+        RewardKinds.shared().registerQuietly("Fixture_Tally", "bonus-passes-test", new RewardHandler() {
+            @Override
+            public void grant(@Nonnull RewardSpec spec, @Nonnull Subject subject) {
+            }
+
+            @Override
+            public void grant(@Nonnull RewardSpec spec, @Nonnull Subject subject, @Nonnull String sourceId,
+                    @Nonnull Consumer<RewardSpec> receipt) {
+            }
+        });
+        RewardKinds.shared().registerQuietly("Fixture_Told", "bonus-passes-test", (spec, subject) -> { });
+
+        BonusPasses.Outcome counted = rewardPass("Fixture_Tally");
+        assertTrue(counted.result().anyGranted(), "the reward paid");
+        assertFalse(counted.handedOver(), "and handed nothing over");
+        assertTrue(rewardPass("Fixture_Told").handedOver(), "a reward on its receipt is something handed over");
+    }
+
+    private BonusPasses.Outcome rewardPass(String kind) {
+        Roll roll = Roll.of(null, null, null, null, LootGrants.of(null, null, null,
+                new LootGrants.Reward[] {LootGrants.Reward.of(kind, null)}), null);
+        return BonusPasses.run(GroundSpillSinks.at(new Ground(true)), loot(roll), FactorLookup.none(), () -> 0.0, null,
+                tester(), null, Map.of(), "bonusrow:fixture_reward", warnings::add);
     }
 
     @Test

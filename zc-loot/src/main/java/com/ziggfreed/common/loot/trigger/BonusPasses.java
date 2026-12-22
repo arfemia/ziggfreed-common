@@ -40,7 +40,7 @@ import com.ziggfreed.common.util.SafeLog;
  * engine drops a dying entity's own loot, counting only what landed ({@link #atCorpse}). A harvest's
  * is handed to the player as any loot is ({@link #atHarvester}): where their own pickup settings
  * route it, partial stacks filled, with the game's own pickup notice and sound, and only the rest
- * lands as one pile at their feet.
+ * lands as one pile at their feet. Work at a station lands as a harvest does.
  *
  * <p>A harvest's pass runs LATER than the pickup that earned it: the engine fires its pickup event
  * before it gives the harvested stack, so the pass waits for one world task ({@link #afterHarvest})
@@ -61,6 +61,15 @@ public final class BonusPasses {
 
     /** What one pass did: the engine's own tally, and how many items landed in all. */
     public record Outcome(@Nonnull LootEngine.Result result, int landed) {
+
+        /**
+         * Whether the pass handed something over that its player could be told of: an item landed, a command ran, or a
+         * reward put something on its receipt. A pass whose rewards paid and wrote no receipt (a {@code Counter}
+         * reward's count, moved on every moment) handed nothing over, whatever {@code Result.anyGranted} says.
+         */
+        public boolean handedOver() {
+            return landed > 0 || result.getCommandsRun() > 0 || !result.getRewardReceipt().isEmpty();
+        }
     }
 
     // ==================== the landings ====================

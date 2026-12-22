@@ -35,7 +35,6 @@ form.poolentries.weight.hint = À quelle fréquence cette stat sort par rapport 
 form.poolentries.position = Place dans la liste
 form.poolentries.position.hint = La place de cette stat dans la liste de son ensemble, la première est 1.
 form.bonusrows.title = Lignes bonus
-form.bonusrows.desc = Chaque trouvaille en plus en cassant un bloc, en ramassant quelque chose ou en tuant : si elle est active, à quelle fréquence elle vient et si le rendement s'y ajoute.
 form.bonusrows.heading.row = La trouvaille
 form.bonusrows.note = Voici la trouvaille elle-même. Les jets qu'elle contient, ce qu'ils donnent et les commandes qu'ils exécutent se trouvent dans l'écran Butins bonus.
 form.bonusrows.enabled = Activé

@@ -35,7 +35,6 @@ form.poolentries.weight.hint = Quanto spesso questa statistica esce rispetto all
 form.poolentries.position = Posto nella lista
 form.poolentries.position.hint = Dove si colloca questa statistica nella lista della sua riserva, la prima è 1.
 form.bonusrows.title = Righe Bonus
-form.bonusrows.desc = Ogni ritrovamento extra quando rompi un blocco, raccogli qualcosa o uccidi: se è attivo, quanto spesso arriva e se la resa vi si aggiunge.
 form.bonusrows.heading.row = Il ritrovamento
 form.bonusrows.note = Questo è il ritrovamento in sé. Le estrazioni al suo interno, ciò che consegnano e i comandi che eseguono, sono nella schermata Drop Bonus.
 form.bonusrows.enabled = Attivo

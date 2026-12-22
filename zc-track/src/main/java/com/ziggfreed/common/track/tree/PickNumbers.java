@@ -20,6 +20,7 @@ import java.util.function.BooleanSupplier;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import org.bson.BsonArray;
 import org.bson.BsonDocument;
 import org.bson.BsonValue;
 
@@ -70,8 +71,9 @@ import com.ziggfreed.common.util.ZigScheduler;
  * {@link Source} adds (a consumer's own kind, such as the MMO's ability mods).
  *
  * <p><b>Known, never guessed.</b> A number shows only where the reading can tell it is this pick's, at this rank,
- * and shows nothing anywhere else. The gates over a number (the file's {@code Requires} and any {@code Requires}
- * nested above it) are read with the engine's own {@link GateSpec} and {@link FactorCondition}: each factor they ask
+ * and shows nothing anywhere else. The gates over a number (the file's {@code Requires}, any {@code Requires}
+ * nested above it, and the {@code Conditions} of a roll or a pool's entry above it) are read with the engine's own
+ * {@link GateSpec} and {@link FactorCondition}: each factor they ask
  * is this pick's rank, a reading every player shares now (a mod installed, a feature switched on: read once), a
  * player's own (another pick, a level, a permission, a quest: {@link Volatility#PLAYER} in its {@code Factors}
  * files), or a reading of the moment (what is held, a counter's stacks). A number belongs to the pick when the
@@ -100,9 +102,11 @@ import com.ziggfreed.common.util.ZigScheduler;
  * ({@code ByAmount}, {@code OnSelf}, {@code PerTarget}) reads only through its own label and a form nobody labels
  * reads nothing; an {@code Amount} paid every so often (an {@code Every} beside it) joins {@code .every} the same way.
  * Then, on the number as it is printed (rounded, a share as a percent): a 0 reads only through {@code <label>.zero}
- * (a count where 0 means every one), a negative only through {@code <label>.negative} (bound as its size), a label
- * ending {@code .percent} reads a share (0.25) as a percent (25), and one of {@link #LEAST_FELT} or less reads nothing
- * (a quarter of a second is a file's own inner beat). When the number's own object names a {@code Stat}, that stat's
+ * (a count where 0 means every one), a negative only through {@code <label>.negative} (bound as its size), words
+ * shipped under {@code <label>.percent} read a share (0.25) as a percent (25), and one of {@link #LEAST_FELT} or less
+ * reads nothing (a quarter of a second is a file's own inner beat). Words shipped under {@code <label>.one_in} read a
+ * percent (0.125) as the whole number N of "1 in N" (800), for a chance too small to say as a percent, so they have no
+ * such floor. A file that names a label (a roll's {@code ChanceKey}) writes it without any of these suffixes. When the number's own object names a {@code Stat}, that stat's
  * name is {@code {1}} and the number as that stat's own line ("Damage: +6%") {@code {2}}, a label ending in the stat's
  * id in lower case wins over the plain one (a stat whose rise is a player's good in other words), and a stat nobody
  * named has no line. A pack or a third party labels its own store by shipping keys; a store nobody labels is never
@@ -242,6 +246,9 @@ public final class PickNumbers {
 
     /** The suffix of a label that reads a share as a percent. */
     static final String PERCENT = ".percent";
+
+    /** The suffix of a label that reads a percent as the N of "1 in N". */
+    static final String ONE_IN = ".one_in";
 
     /** The suffix of the label a 0 reads through. */
     static final String ZERO = ".zero";
@@ -465,7 +472,7 @@ public final class PickNumbers {
     /**
      * The numbers {@code doc} holds that are known to be {@code pickId}'s taken {@code rank} times (the class
      * javadoc's rules), in file order. A file or an object switched off ({@code "Enabled": false}) gives nothing; a
-     * {@code Requires} is a gate, never a number. What is only the file's own bookkeeping by {@code felt} gives none
+     * {@code Requires}, or a list of factor {@code Conditions}, is a gate, never a number. What is only the file's own bookkeeping by {@code felt} gives none
      * either, but a time its object words; {@code tally} says the whole file is about such a thing (a counter whose
      * stacks give nothing).
      */
@@ -503,13 +510,19 @@ public final class PickNumbers {
                 return;
             }
             BsonValue requires = object.get("Requires");
-            if (requires != null && requires.isDocument()) {
-                GateSpec spec = decode(GateSpec.CODEC, requires.asDocument());
-                if (spec == null) {
+            boolean required = requires != null && requires.isDocument();
+            boolean conditioned = asksFactors(object.get("Conditions"));
+            if (required || conditioned) {
+                List<GateSpec> above = new ArrayList<>(gates);
+                if (required) {
+                    above.add(decode(GateSpec.CODEC, requires.asDocument()));
+                }
+                if (conditioned) {
+                    above.add(conditions(object.getArray("Conditions")));
+                }
+                if (above.contains(null)) {
                     return;
                 }
-                List<GateSpec> above = new ArrayList<>(gates);
-                above.add(spec);
                 gates = above;
                 standing = stand(gates);
                 if (!standing.runs()) {
@@ -522,7 +535,8 @@ public final class PickNumbers {
             String forms = root ? "" : forms(object);
             for (Map.Entry<String, BsonValue> field : object.entrySet()) {
                 String key = field.getKey();
-                if (key.startsWith("$") || key.equals("Requires") || idle && key.equals("Area")) {
+                if (key.startsWith("$") || key.equals("Requires") || conditioned && key.equals("Conditions")
+                        || idle && key.equals("Area")) {
                     continue;
                 }
                 String at = (path.isEmpty() ? "" : path + ".") + key.toLowerCase(Locale.ROOT);
@@ -549,6 +563,37 @@ public final class PickNumbers {
                     out.add(new Leaf(at + step + forms, worked.value(), stat, words, worked.moves()));
                 }
             }
+        }
+
+        /**
+         * Is {@code value} a list of factor conditions (a roll's or a pool entry's {@code Conditions}, all of which
+         * must pass)? The engine's own entity conditions go by an {@code Id} and are no factor's, so a list of those
+         * is not one.
+         */
+        private static boolean asksFactors(@Nullable BsonValue value) {
+            if (value == null || !value.isArray() || value.asArray().isEmpty()) {
+                return false;
+            }
+            for (BsonValue each : value.asArray()) {
+                if (!each.isDocument() || text(each.asDocument(), "Factor") == null
+                        || each.asDocument().containsKey("Id")) {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        /** {@code list} ({@link #asksFactors}) as the gate it is, or null when an entry cannot be read. */
+        @Nullable
+        private static GateSpec conditions(@Nonnull BsonArray list) {
+            FactorCondition[] factors = new FactorCondition[list.size()];
+            for (int i = 0; i < factors.length; i++) {
+                factors[i] = decode(FactorCondition.CODEC, list.get(i).asDocument());
+                if (factors[i] == null) {
+                    return null;
+                }
+            }
+            return GateSpec.of(factors, null, null, null, null, null, null);
         }
 
         /**
@@ -972,6 +1017,9 @@ public final class PickNumbers {
             return null;
         }
         String key = leaf.words() != null ? leaf.words() : labelOf(store, leaf);
+        if (value > 0.0 && 100.0 / value <= Integer.MAX_VALUE && LangCatalog.has(key + ONE_IN)) {
+            return worded(key + ONE_IN, Long.valueOf(Math.max(1L, Math.round(100.0 / value))), leaf);
+        }
         String signed = value < 0.0 ? key + NEGATIVE : key;
         boolean percent = LangCatalog.has(signed + PERCENT);
         // Everything below reads the number as printed, so a sum that misses 0 by a hair reads as the 0 it prints.

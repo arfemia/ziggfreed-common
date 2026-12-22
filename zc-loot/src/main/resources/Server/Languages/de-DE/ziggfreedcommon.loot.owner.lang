@@ -35,7 +35,6 @@ form.poolentries.weight.hint = Wie oft dieser Wert neben den anderen in seinem P
 form.poolentries.position = Platz in der Liste
 form.poolentries.position.hint = Wo dieser Wert in der Liste seines Pools steht, der erste ist 1.
 form.bonusrows.title = Bonuszeilen
-form.bonusrows.desc = Jeder zusätzliche Fund beim Abbauen eines Blocks, Aufheben von etwas oder bei einem Kill: ob er an ist, wie oft er kommt und ob der Ertrag ihn erhöht.
 form.bonusrows.heading.row = Der Fund
 form.bonusrows.note = Das ist der Fund selbst. Die Würfe darin, was sie herausgeben und welche Befehle sie ausführen, stehen auf dem Bildschirm Bonus-Drops.
 form.bonusrows.enabled = An

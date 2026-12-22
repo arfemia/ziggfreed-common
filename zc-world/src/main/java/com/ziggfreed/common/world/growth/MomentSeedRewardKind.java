@@ -110,9 +110,10 @@ public final class MomentSeedRewardKind implements RewardHandler {
             int z = at.z;
             int plants = count;
             world.execute(() -> plantOrHand(world, ref, subject, seed, x, y, z, radius, plants));
-            return;
+        } else {
+            hand(subject, seed, count);
         }
-        hand(subject, seed, count);
+        // Planted or handed over, the player got it: a find that plants says so like any other.
         receipt.accept(RewardSpec.of(LootRewardKinds.KIND_ITEM, Map.of("Item", seed.itemId(),
                 "Count", Integer.toString(count))).asPickupNoticed());
     }

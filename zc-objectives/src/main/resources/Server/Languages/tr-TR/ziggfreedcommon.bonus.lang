@@ -10,7 +10,6 @@ find.kill = Öldürmenden fazladan bir şey düştü
 # The Settings tab's card for the note (objectives/bonus/BonusFindSettings).
 settings.heading = Şanslı buluntular
 settings.note = Şanslı buluntu notları
-settings.note.hint = Kırdığın bir blok, bir hasat veya bir öldürme fazladan bir şey düşürdüğünde bir not gösterir. Yalnızca sen görürsün.
 
 # The Kill Drops screen (objectives/admin/KillDropsAdminPage), opened from the owner menu: every kill bonus row on the
 # server. A row's commands are named here and changed in the owner file only.

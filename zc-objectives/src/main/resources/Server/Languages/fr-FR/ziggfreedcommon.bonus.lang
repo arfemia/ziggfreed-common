@@ -10,7 +10,6 @@ find.kill = Quelque chose en plus est tombé de votre victime
 # The Settings tab's card for the note (objectives/bonus/BonusFindSettings).
 settings.heading = Trouvailles chanceuses
 settings.note = Notes de trouvailles chanceuses
-settings.note.hint = Affiche une note quand un bloc que vous cassez, une récolte ou un kill laisse tomber quelque chose en plus. Vous seul la voyez.
 
 # The Kill Drops screen (objectives/admin/KillDropsAdminPage), opened from the owner menu: every kill bonus row on the
 # server. A row's commands are named here and changed in the owner file only.

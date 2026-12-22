@@ -143,7 +143,7 @@ final class ProcActions {
     private static void runActions(@Nonnull ProcAsset proc, @Nonnull ProcMoment moment, double strength,
             @Nonnull FactorContext context) {
         // A heal this proc gives names the track its talent sits on, so that track's healing source can pay it.
-        String healSource = proc.track();
+        String track = proc.track();
         for (ProcAction action : proc.actions()) {
             if (REFUSED.get()[0]) {
                 // An earlier entry was refused (it changed nothing as asked): the proc did nothing, so no later entry
@@ -220,7 +220,7 @@ final class ProcActions {
                 guarded("ItemCare", () -> itemCare(moment, action.itemCare(), context));
             }
             List<Ref<EntityStore>> aims = aims(moment, action.area());
-            runSelf(action, moment, strength, context, healSource);
+            runSelf(action, moment, strength, context, track);
             Ref<EntityStore> pushFrom = pushOrigin(moment, action.area());
             for (Ref<EntityStore> aim : aims) {
                 boolean own = aim == moment.target();
@@ -228,7 +228,7 @@ final class ProcActions {
                 FactorContext aimContext = own ? context : Procs.context(moment, aim);
                 // The moment's own target is the one its hit lands on (the holder's, or on a CompanionHit the
                 // creature's); any other aim is not.
-                runAimed(action, about, strength, aimContext, healSource, own ? landing(landingHit(moment)) : null,
+                runAimed(action, about, strength, aimContext, track, own ? landing(landingHit(moment)) : null,
                         pushFrom);
                 if (action.dotStacks() != null) {
                     guarded("DotStacks", () -> DotStacksAction.run(about, aim, moment.target(), action.dotStacks(),
@@ -306,19 +306,19 @@ final class ProcActions {
 
     /** The entry's groups aimed at the holder, once. */
     private static void runSelf(@Nonnull ProcAction action, @Nonnull ProcMoment moment, double strength,
-            @Nonnull FactorContext context, @Nullable String healSource) {
+            @Nonnull FactorContext context, @Nullable String track) {
         if (action.removeEffect() != null && action.removeEffect().onSelf()) {
             guarded("RemoveEffect", () -> removeEffect(moment, moment.holder(), action.removeEffect()));
         }
         if (action.applyEffect() != null && action.applyEffect().onSelf()) {
             guarded("ApplyEffect", () -> applyEffect(moment, moment.holder(), action.applyEffect(), strength,
-                    context, action.byTalent()));
+                    context, action.byTalent(), track));
         }
         if (action.changeStat() != null && action.changeStat().onSelf()) {
             guarded("ChangeStat", () -> changeStat(moment, moment.holder(), action.changeStat(), strength, context));
         }
         if (action.heal() != null && action.heal().onSelf()) {
-            guarded("Heal", () -> heal(moment, moment.holder(), action.heal(), strength, context, healSource));
+            guarded("Heal", () -> heal(moment, moment.holder(), action.heal(), strength, context, track));
         }
         if (action.push() != null && action.push().onSelf()) {
             // A hit the holder takes lands on the holder, so its own knockback is the one their push rides.
@@ -337,7 +337,7 @@ final class ProcActions {
      * holder dealt it on this moment, or null when no hit of the moment lands on it.
      */
     private static void runAimed(@Nonnull ProcAction action, @Nonnull ProcMoment moment, double strength,
-            @Nonnull FactorContext context, @Nullable String healSource, @Nullable KnockbackComponent landing,
+            @Nonnull FactorContext context, @Nullable String track, @Nullable KnockbackComponent landing,
             @Nullable Ref<EntityStore> pushFrom) {
         Ref<EntityStore> on = moment.target();
         if (on == null || !on.isValid()) {
@@ -348,13 +348,13 @@ final class ProcActions {
         }
         if (action.applyEffect() != null && !action.applyEffect().onSelf()) {
             guarded("ApplyEffect", () -> applyEffect(moment, on, action.applyEffect(), strength, context,
-                    action.byTalent()));
+                    action.byTalent(), track));
         }
         if (action.changeStat() != null && !action.changeStat().onSelf()) {
             guarded("ChangeStat", () -> changeStat(moment, on, action.changeStat(), strength, context));
         }
         if (action.heal() != null && !action.heal().onSelf()) {
-            guarded("Heal", () -> heal(moment, on, action.heal(), strength, context, healSource));
+            guarded("Heal", () -> heal(moment, on, action.heal(), strength, context, track));
         }
         if (action.push() != null && !action.push().onSelf()) {
             guarded("Push", () -> push(moment, on, pushFrom, action.push(), action.byTalent(), context,
@@ -595,7 +595,7 @@ final class ProcActions {
 
     private static void applyEffect(@Nonnull ProcMoment moment, @Nonnull Ref<EntityStore> on,
             @Nonnull ProcAction.ApplyEffect apply, double strength, @Nonnull FactorContext context,
-            boolean byTalent) {
+            boolean byTalent, @Nullable String track) {
         String id = apply.effect();
         if (!on.isValid() || id == null) {
             return;
@@ -629,6 +629,7 @@ final class ProcActions {
         if (active != null) {
             active.setDamageMultiplier((float) scaledMultiplier(multiplier, strength));
             ProcMarks.markApplied(active);
+            HitCredit.putOn(active, moment.holder(), moment.dealt(), track);
         }
         if (onFoe) {
             EffectLandings.watch(on, System.nanoTime());

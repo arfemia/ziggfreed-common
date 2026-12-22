@@ -25,7 +25,7 @@ import com.ziggfreed.common.season.SeasonGate;
 
 /**
  * Something extra a moment hands over, ON TOP of what the game already gives for it: a find in a
- * broken block, a bonus for a kill, an extra in a hand harvest. One row per file at
+ * broken block, a bonus for a kill, an extra in a hand harvest, a find in work at a station. One row per file at
  * {@code Server/ZiggfreedCommon/BonusRows/<Id>.json}; the filename is the row's id, so prefix it
  * with your pack's own prefix, since two packs' rows with one filename are one row.
  *
@@ -39,7 +39,8 @@ import com.ziggfreed.common.season.SeasonGate;
  * }</pre>
  *
  * <p>A row fires on every matching moment with no other gate: any block a player breaks that they
- * did not place, any kill credited to a player, any item a player harvests by hand. {@code Match} is
+ * did not place, any kill credited to a player, any item a player harvests by hand, any work a player finishes at a
+ * station that reports it. {@code Match} is
  * a name pattern or a set the thing's own files put it in ({@code ItemTag:Type=Ore},
  * {@code BlockFamily:Ore}, {@code NpcGroup:Goblin}; zc-core's {@code match.MatchKey}). Where several
  * rows match one name the exact name wins, then the pattern pinning down the most characters, then a
@@ -54,6 +55,9 @@ import com.ziggfreed.common.season.SeasonGate;
  * name, and each group answers on its own, so a mod's rows in a group of their own pay beside every
  * other mod's and a narrower row elsewhere never takes their place. {@code AddsYield: false} keeps a
  * written {@code Chance} exactly as written, with no moment yield added.
+ *
+ * <p>A family of rows, one per member of a roster, is one file of the bonus row generators
+ * ({@code Server/ZiggfreedCommon/BonusRowGenerators/}, zc-objectives'), which write ordinary rows under these files.
  */
 public final class BonusRowAsset implements JsonAssetWithMap<String, DefaultAssetMap<String, BonusRowAsset>> {
 
@@ -73,14 +77,15 @@ public final class BonusRowAsset implements JsonAssetWithMap<String, DefaultAsse
     @Nullable private Boolean addsYield;
     @Nullable private Condition[] holder;
     @Nullable private Harvested harvested;
+    @Nullable private String findKey;
     /** The live part of {@link #requires}, lifted once per instance ({@link StoreGates#live}). */
     @Nullable private volatile GateSpec[] live;
 
     /**
-     * WHEN the row fires: the moment, and which block, mob or item within it. The bonus rows' dialect of zc-core's
-     * {@code match.When}: its {@code Kind} reads as an objective kind id ({@link #kindId()}), so a row may write
-     * {@code BREAK_BLOCK}, {@code KILL_ENTITY} or {@code PICKUP_ITEM} as well as its first spellings, and the
-     * table matches it through the shared {@code MomentTable}.
+     * WHEN the row fires: the moment, and which block, mob, item or station within it. The bonus rows' dialect of
+     * zc-core's {@code match.When}: its {@code Kind} reads as an objective kind id ({@link #kindId()}), so a row may
+     * write {@code BREAK_BLOCK}, {@code KILL_ENTITY}, {@code PICKUP_ITEM} or {@code WORK_STATION} as well as its first
+     * spellings, and the table matches it through the shared {@code MomentTable}.
      */
     public static final class When {
 
@@ -94,16 +99,19 @@ public final class BonusRowAsset implements JsonAssetWithMap<String, DefaultAsse
                         "BreakBlock", "Fires when a player breaks a matching block they did not place",
                         "KillMob", "Fires when a player is credited with killing a matching mob",
                         "PickupItem", "Fires when a player harvests a matching item by hand, after the harvest lands",
+                        "WorkStation", "Fires each time a player finishes a piece of work at a matching station",
                         "BREAK_BLOCK", "The same moment as BreakBlock, by its objective kind id",
                         "KILL_ENTITY", "The same moment as KillMob, by its objective kind id",
-                        "PICKUP_ITEM", "The same moment as PickupItem, by its objective kind id"))
-                .documentation("Which moment this row answers for: \"BreakBlock\", \"KillMob\" or "
-                        + "\"PickupItem\", or the same three by their objective kind ids, \"BREAK_BLOCK\", "
-                        + "\"KILL_ENTITY\" and \"PICKUP_ITEM\". Each fires with no other gate. A row naming no "
-                        + "moment never fires, and /zigloot validate names it.").add()
+                        "PICKUP_ITEM", "The same moment as PickupItem, by its objective kind id",
+                        "WORK_STATION", "The same moment as WorkStation, by its objective kind id"))
+                .documentation("Which moment this row answers for: \"BreakBlock\", \"KillMob\", \"PickupItem\" or "
+                        + "\"WorkStation\", or the same four by their objective kind ids, \"BREAK_BLOCK\", "
+                        + "\"KILL_ENTITY\", \"PICKUP_ITEM\" and \"WORK_STATION\". Each fires with no other gate; "
+                        + "WorkStation needs a mod whose stations report finished work, and hands what it finds to "
+                        + "the worker. A row naming no moment never fires, and /zigloot validate names it.").add()
                 .appendInherited(new KeyedCodec<>("Match", Codec.STRING, false),
                         (o, v) -> o.match = v, o -> o.match, (o, p) -> o.match = p.match)
-                .documentation("Which block, mob or item, as a name pattern: \"Rock_Stone\" exactly, "
+                .documentation("Which block, mob, item or station, as a name pattern: \"Rock_Stone\" exactly, "
                         + "\"Rock_*\" starting with, \"*_Cracked\" ending with, \"*Geode*\" anywhere in the "
                         + "name, \"*\" everything. "
                         + com.ziggfreed.common.match.When.MATCH_FORMS // FQN-OK: this nested class is also named When
@@ -131,7 +139,7 @@ public final class BonusRowAsset implements JsonAssetWithMap<String, DefaultAsse
 
         /**
          * The objective kind id the row answers for ({@code BREAK_BLOCK}, {@code KILL_ENTITY},
-         * {@code PICKUP_ITEM}), or null when it names no bonus moment.
+         * {@code PICKUP_ITEM}, {@code WORK_STATION}), or null when it names no bonus moment.
          */
         @Nullable
         public String kindId() {
@@ -265,7 +273,12 @@ public final class BonusRowAsset implements JsonAssetWithMap<String, DefaultAsse
             .appendInherited(new KeyedCodec<>("Harvested", Harvested.CODEC, false),
                     (a, v) -> a.harvested = v, a -> a.harvested, (a, p) -> a.harvested = p.harvested)
             .documentation("For a PickupItem row: what the block harvested must be (its block, its state, how long "
-                    + "it sat full). Nothing asked when unauthored.").add(),
+                    + "it sat full). Nothing asked when unauthored.").add()
+            .appendInherited(new KeyedCodec<>("FindKey", Codec.STRING, false),
+                    (a, v) -> a.findKey = v, a -> a.findKey, (a, p) -> a.findKey = p.findKey)
+            .documentation("The lang key of the headline this row's find is announced under, in place of the "
+                    + "library's own \"Lucky find!\": the same one note, under the same player switch. A roll that "
+                    + "writes a Cue announces itself instead. The library's own words when unauthored.").add(),
                     (a, v) -> a.season = v, a -> a.season)
             .build();
 
@@ -305,6 +318,12 @@ public final class BonusRowAsset implements JsonAssetWithMap<String, DefaultAsse
     @Nullable
     public Harvested harvested() {
         return harvested;
+    }
+
+    /** The lang key of this row's find headline, trimmed, or null for the library's own words. */
+    @Nullable
+    public String findKey() {
+        return findKey == null || findKey.isBlank() ? null : findKey.trim();
     }
 
     /** The moment this row answers for, or null when none was named or the name was unknown. */

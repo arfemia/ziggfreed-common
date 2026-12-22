@@ -18,8 +18,8 @@ import com.ziggfreed.common.settings.PlayerSettings;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
- * The note every bonus find speaks with (R915): a block a player broke, a hand harvest or a kill that handed something
- * extra over, from any mod's bonus row, with or without a consumer installed. {@link BonusRowReactions} announces each
+ * The note every bonus find speaks with (R915): a block a player broke, a hand harvest, a kill or a piece of work at a
+ * station that handed something extra over, from any mod's bonus row, with or without a consumer installed. {@link BonusRowReactions} announces each
  * row that paid and whose find no roll's {@code Cue} announced already; a mod's own find calls {@link #announce} too,
  * so one note and one switch cover them all.
  *
@@ -28,7 +28,7 @@ import com.ziggfreed.common.util.SafeLog;
  * find speaks at once, finds within {@link #BATCH_MS} of it add up silently, and the next find after the window speaks
  * with the running total ({@code find.stacked}); a burst no find extends for {@link #BATCH_MS} ends, and what it held
  * unspoken ends with it. Each moment speaks on its own feed line (a tag), so a burst rewrites
- * one line. The wording is {@code ziggfreedcommon.bonus.lang}'s, gold for a kill and yellow for a break or a harvest;
+ * one line. The wording is {@code ziggfreedcommon.bonus.lang}'s, gold for a kill and yellow for the others;
  * a caller may author its own headline, second line, colour and picture ({@link #announce(PlayerRef, BonusMoment, int,
  * Message, Message, String, String)}), and an authored headline binds no count.
  *
@@ -46,7 +46,7 @@ public final class BonusFindNotes {
     /** The feed line each moment's notes share. */
     static final String TAG_PREFIX = "ziggfreedcommon.bonus.";
 
-    /** A break's and a harvest's note colour. */
+    /** Every other moment's note colour. */
     static final String FIND_COLOR = "#ffff00";
 
     /** A kill's note colour. */
@@ -135,6 +135,7 @@ public final class BonusFindNotes {
             case BREAK_BLOCK -> "find.block";
             case KILL_MOB -> "find.kill";
             case PICKUP_ITEM -> "find.harvest";
+            case WORK_STATION -> "find.station";
         };
     }
 

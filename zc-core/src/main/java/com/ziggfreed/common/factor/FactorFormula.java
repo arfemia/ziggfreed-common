@@ -75,14 +75,19 @@ public final class FactorFormula {
 
     /**
      * One addend: {@code Weight} times whatever {@code Factor} resolves to for this term's own
-     * {@code Param}. An unresolvable factor contributes 0 (see the class javadoc for why), and a
-     * term with no factor id at all is skipped entirely.
+     * {@code Param}, no more than {@code Most} of it. An unresolvable factor contributes 0 (see the
+     * class javadoc for why), and a term with no factor id at all is skipped entirely.
+     *
+     * <p>{@code Most} holds the READING, before {@code Weight}: "count at most 20 ranks" stays true
+     * when an owner changes what a rank is worth, where a {@link Clamp} on the finished sum would
+     * have to be worked out again.
      */
     public static final class Term {
 
         @Nullable protected String factor;
         @Nullable protected String param;
         @Nullable protected Double weight;
+        @Nullable protected Double most;
 
         /** The plain codec: {@code Factor} stays a free text field. */
         public static final BuilderCodec<Term> CODEC = codec(null);
@@ -115,6 +120,11 @@ public final class FactorFormula {
                     .metadata(EditorSchema.defaultValue(1.0))
                     .documentation("What one point of this factor is worth in the result. Omit for 1.0; author a "
                             + "fraction to make a factor a nudge, or a negative number to make it a penalty.").add()
+                    .appendInherited(new KeyedCodec<>("Most", Codec.DOUBLE, false),
+                            (o, v) -> o.most = v, o -> o.most, (o, p) -> o.most = p.most)
+                    .documentation("The most of this factor's reading that counts, before Weight: with Most 20, a "
+                            + "reading of 35 counts as 20. It stays right when Weight changes. Omit for no "
+                            + "limit.").add()
                     .build();
         }
 
@@ -128,6 +138,15 @@ public final class FactorFormula {
             t.factor = factor;
             t.param = param;
             t.weight = weight;
+            return t;
+        }
+
+        /** As {@link #of(String, String, Double)}, counting no more than {@code most} of the reading. */
+        @Nonnull
+        public static Term of(@Nullable String factor, @Nullable String param, @Nullable Double weight,
+                @Nullable Double most) {
+            Term t = of(factor, param, weight);
+            t.most = most;
             return t;
         }
 
@@ -154,6 +173,22 @@ public final class FactorFormula {
          */
         public double weightOrDefault() {
             return weight != null && Double.isFinite(weight) ? weight : DEFAULT_WEIGHT;
+        }
+
+        /** The authored limit on the reading, or null when none was authored. */
+        @Nullable
+        public Double getMost() {
+            return most;
+        }
+
+        /** The limit this term's reading is held at: the authored one when it is a finite number, else no limit. */
+        public double mostOrUnlimited() {
+            return most != null && Double.isFinite(most) ? most : Double.POSITIVE_INFINITY;
+        }
+
+        /** What this term adds for a reading: no more than {@code Most} of it, times its weight. */
+        public double worth(double reading) {
+            return Math.min(reading, mostOrUnlimited()) * weightOrDefault();
         }
 
         /** True when no factor id is authored, so this term can never be read. */
@@ -459,7 +494,7 @@ public final class FactorFormula {
             if (resolved == null || !Double.isFinite(resolved)) {
                 continue;
             }
-            double contribution = resolved * term.weightOrDefault();
+            double contribution = term.worth(resolved);
             if (Double.isFinite(contribution)) {
                 total += contribution;
             }

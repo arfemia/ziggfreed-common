@@ -166,6 +166,8 @@ import com.ziggfreed.common.objectives.settings.ProgressionSettingsOwnerLayers;
 import com.ziggfreed.common.objectives.look.LookAsset;
 import com.ziggfreed.common.objectives.look.LookConfig;
 import com.ziggfreed.common.objectives.look.LookOwnerLayers;
+import com.ziggfreed.common.objectives.bonus.BonusRowGeneratorAsset;
+import com.ziggfreed.common.objectives.bonus.BonusRowGenerators;
 import com.ziggfreed.common.objectives.title.MarkAsset;
 import com.ziggfreed.common.objectives.title.MarkConfig;
 import com.ziggfreed.common.objectives.title.MarkOwnerLayers;
@@ -419,9 +421,10 @@ public final class FrameworkAssetRegistrar {
                 });
 
         // --- Bonus rows (Pattern A) - the library's moment-keyed bonus table: one row per file, a
-        //     BreakBlock, KillMob or PickupItem moment plus a name pattern, a percent Chance and a
-        //     Loot block, rolled on every block a player breaks, every hand harvest and every kill
-        //     credited to a player. The library ships none. Owner layer
+        //     BreakBlock, KillMob, PickupItem or WorkStation moment plus a name pattern, a percent
+        //     Chance and a Loot block, rolled on every block a player breaks, every hand harvest,
+        //     every kill credited to a player and every piece of work a mod's station reports. The
+        //     library ships none; the bonus row generators below write more under them. Owner layer
         //     mods/ziggfreedcommon/bonus-rows.json, re-read whenever this store loads. ---
         AssetStoreRegistrar.registerStore(BonusRowAsset.class,
                 new DefaultAssetMap<String, BonusRowAsset>(), BonusRowAsset.TYPE_ROOT,
@@ -1034,6 +1037,26 @@ public final class FrameworkAssetRegistrar {
         GeneratorRows.onRefold(TrackSourceGeneratorAsset.class, () -> {
             TrackSourceConfig.getInstance().mergeGenerators(TrackSourceConfig.getInstance().generators());
             TrackSourceOwnerLayers.reload();
+        });
+
+        // --- Bonus row generators (Pattern A) - a family of bonus rows from one file (one per member of a
+        //     roster), through zc-progression's GeneratorCore. Loaded AFTER the bonus rows, because each generated row
+        //     is decoded against its Base (a switched-off skeleton) out of the row files, and after the generator rows
+        //     an axis may walk; the generated rows fold under the files (a file of a generated id wins) and go through
+        //     the rows' own mod gate, then the owner file is re-read over both. ---
+        AssetStoreRegistrar.registerStore(BonusRowGeneratorAsset.class,
+                new DefaultAssetMap<String, BonusRowGeneratorAsset>(), BonusRowGeneratorAsset.TYPE_ROOT,
+                BonusRowGeneratorAsset::getId, BonusRowGeneratorAsset.CODEC,
+                new Class<?>[]{BonusRowAsset.class, GeneratorRowAsset.class});
+        plugin.getEventRegistry().register(LoadedAssetsEvent.class, BonusRowGeneratorAsset.class,
+                (LoadedAssetsEvent<String, BonusRowGeneratorAsset,
+                        DefaultAssetMap<String, BonusRowGeneratorAsset>> ev) -> {
+                    BonusRowGenerators.load(AssetMergeAdapter.layer(ev.getAssetMap()));
+                    BonusRowOwnerLayers.reload();
+                });
+        GeneratorRows.onRefold(BonusRowGeneratorAsset.class, () -> {
+            BonusRowGenerators.refold();
+            BonusRowOwnerLayers.reload();
         });
 
         // --- Quest generators (Pattern A) - "the same quest, once per ore" as one file. They are
@@ -1961,7 +1984,7 @@ public final class FrameworkAssetRegistrar {
 
         SafeLog.info("ZiggfreedCommon framework stores registered (DialogueFragments, DialogueExtensions, Dialogues, Instances, "
                         + "Lootables, RollPools, DropRarities (owner file mods/ziggfreedcommon/drop-rarities.json), "
-                        + "BonusRows (owner file mods/ziggfreedcommon/bonus-rows.json), "
+                        + "BonusRows (owner file mods/ziggfreedcommon/bonus-rows.json), BonusRowGenerators, "
                         + "StatDisplays, RewardKinds, BandedEffects, PrefabPlacements, Gateways, Leaderboard, "
                         + "Arenas, Party (owner file mods/ziggfreedcommon/party.json), PartyBoard (owner file mods/ziggfreedcommon/party-board.json), PartyNotes (owner file mods/ziggfreedcommon/party-notes.json), "
                         + "Dungeons (owner file mods/ziggfreedcommon/dungeons.json), DungeonRooms, "

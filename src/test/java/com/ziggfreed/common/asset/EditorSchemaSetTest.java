@@ -41,6 +41,7 @@ import com.ziggfreed.common.loot.reward.CommandRewardKind;
 import com.ziggfreed.common.loot.reward.LootRewardKinds;
 import com.ziggfreed.common.loot.reward.RewardKindAsset;
 import com.ziggfreed.common.loot.reward.RewardKinds;
+import com.ziggfreed.common.objectives.bonus.BonusRowGeneratorAsset;
 import com.ziggfreed.common.objectives.title.TitleAsset;
 import com.ziggfreed.common.objectives.title.TitleGeneratorAsset;
 import com.ziggfreed.common.progress.asset.GeneratorRowAsset;
@@ -301,6 +302,7 @@ class EditorSchemaSetTest {
         out.put(AchievementGeneratorAsset.class, AchievementGeneratorAsset.CODEC);
         out.put(TitleAsset.class, TitleAsset.CODEC);
         out.put(TitleGeneratorAsset.class, TitleGeneratorAsset.CODEC);
+        out.put(BonusRowGeneratorAsset.class, BonusRowGeneratorAsset.CODEC);
         out.put(ObjectiveKindAsset.class, ObjectiveKindAsset.CODEC);
         out.put(RewardKindAsset.class, RewardKindAsset.CODEC);
         out.put(AlmanacEntryAsset.class, AlmanacEntryAsset.CODEC);

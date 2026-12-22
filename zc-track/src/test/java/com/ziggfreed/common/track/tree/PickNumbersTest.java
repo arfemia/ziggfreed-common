@@ -175,6 +175,23 @@ class PickNumbersTest {
     }
 
     @Test
+    void aRollsConditionsGateItsNumbersAsARequiresDoes() {
+        String chance = "\"Chance\": {\"Factors\": [" + PICK + ", \"Weight\": 0.5}]}";
+        String late = "{" + GATED + ", \"Rolls\": [{" + chance + "}, {\"Conditions\": [" + PICK + ", \"Min\": 3}], "
+                + "\"Late\": {" + chance + "}}]}";
+        assertEquals(Map.of("rolls.chance", 1.0), read(late, 2), "shut below its rank, its bound never a number");
+        assertEquals(Map.of("rolls.chance", 1.5, "rolls.late.chance", 1.5), read(late, 3));
+        assertTrue(read("{" + GATED + ", \"Rolls\": [{\"Conditions\": [" + OTHER + ", \"Max\": 0}], " + chance + "}]}", 1)
+                .isEmpty(), "a roll only some of the pick's holders have is not known to be theirs");
+    }
+
+    @Test
+    void theEnginesOwnConditionsAreNoGateOnTheRank() {
+        String held = "{" + GATED + ", \"Radius\": 4, \"Conditions\": [{\"Id\": \"Test_Near\", \"Factor\": \"x\"}]}";
+        assertEquals(Map.of("radius", 4.0), read(held, 1));
+    }
+
+    @Test
     void aFormulaWithAnyOtherTermNothingCountableOrASwitchedOffFileGivesNoNumber() {
         assertTrue(read("{" + GATED + ", \"Trigger\": \"Kill\", \"Holder\": []}", 1).isEmpty());
         assertTrue(read("{" + GATED + ", \"Chance\": {\"Base\": 5, \"Factors\": [{\"Factor\": \"hytale:stat\", "
@@ -244,6 +261,18 @@ class PickNumbersTest {
                 "the floor itself is a beat");
         assertEquals(label + "wait", id(PickNumbers.label("test_store", new PickNumbers.Leaf("wait", 0.1, "Mana"))),
                 "a stat's amount has no floor");
+    }
+
+    @Test
+    void aOneInLabelReadsAPercentAsAWholeNumberHoweverSmall() {
+        LangCatalog.overrideForTests(Map.of("test.find.one_in", "Find: 1 in {0, number}", "test.find.zero", "None"));
+        assertEquals(Msg.key("test.find.one_in", 800L).getFormattedMessage(), PickNumbers.label("test_store",
+                new PickNumbers.Leaf("chance", 0.125, null, "test.find", true)).getFormattedMessage());
+        assertEquals(Msg.key("test.find.one_in", 1L).getFormattedMessage(), PickNumbers.label("test_store",
+                new PickNumbers.Leaf("chance", 250, null, "test.find", true)).getFormattedMessage(),
+                "never less than 1 in 1");
+        assertEquals("test.find.zero", id(PickNumbers.label("test_store",
+                new PickNumbers.Leaf("chance", 0, null, "test.find", true))), "no chance is no 1 in N");
     }
 
     @Test

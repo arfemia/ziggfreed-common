@@ -1196,6 +1196,7 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | `Factor` | `string` | `null` | The namespaced factor id to read. An id nobody can answer contributes 0 to the sum rather than voiding it, so an optional bonus stays optional. |
 | `Param` | `string` | `null` | Optional provider-interpreted argument, opaque here - whatever the factor's own owner documents (a stat id, an item id, a tag). Each term is read with its own Param, so one factor id can appear twice with different arguments. |
 | `Weight` | `double` | `null` | What one point of this factor is worth in the result. Omit for 1.0; author a fraction to make a factor a nudge, or a negative number to make it a penalty. |
+| `Most` | `double` | `null` | The most of this factor's reading that counts, before Weight: with Most 20, a reading of 35 counts as 20. It stays right when Weight changes. Omit for no limit. |
 
 <a id="field-procasset-chance-clamp"></a>
 #### ProcAsset.Chance.Clamp
@@ -1213,6 +1214,7 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | `Factor` | `string` | `null` | The namespaced factor id to read. An id nobody can answer contributes 0 to the sum rather than voiding it, so an optional bonus stays optional. |
 | `Param` | `string` | `null` | Optional provider-interpreted argument, opaque here - whatever the factor's own owner documents (a stat id, an item id, a tag). Each term is read with its own Param, so one factor id can appear twice with different arguments. |
 | `Weight` | `double` | `null` | What one point of this factor is worth in the result. Omit for 1.0; author a fraction to make a factor a nudge, or a negative number to make it a penalty. |
+| `Most` | `double` | `null` | The most of this factor's reading that counts, before Weight: with Most 20, a reading of 35 counts as 20. It stays right when Weight changes. Omit for no limit. |
 
 <a id="field-procasset-strength-clamp"></a>
 #### ProcAsset.Strength.Clamp
@@ -1592,6 +1594,7 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | `Factor` | `string` | `null` | The namespaced factor id to read. An id nobody can answer contributes 0 to the sum rather than voiding it, so an optional bonus stays optional. |
 | `Param` | `string` | `null` | Optional provider-interpreted argument, opaque here - whatever the factor's own owner documents (a stat id, an item id, a tag). Each term is read with its own Param, so one factor id can appear twice with different arguments. |
 | `Weight` | `double` | `null` | What one point of this factor is worth in the result. Omit for 1.0; author a fraction to make a factor a nudge, or a negative number to make it a penalty. |
+| `Most` | `double` | `null` | The most of this factor's reading that counts, before Weight: with Most 20, a reading of 35 counts as 20. It stays right when Weight changes. Omit for no limit. |
 
 <a id="field-procasset-notice-maxleft-clamp"></a>
 ##### ProcAsset.Notice.MaxLeft.Clamp
@@ -1609,6 +1612,7 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | `Factor` | `string` | `null` | The namespaced factor id to read. An id nobody can answer contributes 0 to the sum rather than voiding it, so an optional bonus stays optional. |
 | `Param` | `string` | `null` | Optional provider-interpreted argument, opaque here - whatever the factor's own owner documents (a stat id, an item id, a tag). Each term is read with its own Param, so one factor id can appear twice with different arguments. |
 | `Weight` | `double` | `null` | What one point of this factor is worth in the result. Omit for 1.0; author a fraction to make a factor a nudge, or a negative number to make it a penalty. |
+| `Most` | `double` | `null` | The most of this factor's reading that counts, before Weight: with Most 20, a reading of 35 counts as 20. It stays right when Weight changes. Omit for no limit. |
 
 <a id="field-procasset-notice-minleft-clamp"></a>
 ##### ProcAsset.Notice.MinLeft.Clamp
@@ -1626,6 +1630,7 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | `Factor` | `string` | `null` | The namespaced factor id to read. An id nobody can answer contributes 0 to the sum rather than voiding it, so an optional bonus stays optional. |
 | `Param` | `string` | `null` | Optional provider-interpreted argument, opaque here - whatever the factor's own owner documents (a stat id, an item id, a tag). Each term is read with its own Param, so one factor id can appear twice with different arguments. |
 | `Weight` | `double` | `null` | What one point of this factor is worth in the result. Omit for 1.0; author a fraction to make a factor a nudge, or a negative number to make it a penalty. |
+| `Most` | `double` | `null` | The most of this factor's reading that counts, before Weight: with Most 20, a reading of 35 counts as 20. It stays right when Weight changes. Omit for no limit. |
 
 <a id="field-procasset-notice-within-clamp"></a>
 ##### ProcAsset.Notice.Within.Clamp
@@ -1643,6 +1648,7 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | `Factor` | `string` | `null` | The namespaced factor id to read. An id nobody can answer contributes 0 to the sum rather than voiding it, so an optional bonus stays optional. |
 | `Param` | `string` | `null` | Optional provider-interpreted argument, opaque here - whatever the factor's own owner documents (a stat id, an item id, a tag). Each term is read with its own Param, so one factor id can appear twice with different arguments. |
 | `Weight` | `double` | `null` | What one point of this factor is worth in the result. Omit for 1.0; author a fraction to make a factor a nudge, or a negative number to make it a penalty. |
+| `Most` | `double` | `null` | The most of this factor's reading that counts, before Weight: with Most 20, a reading of 35 counts as 20. It stays right when Weight changes. Omit for no limit. |
 
 <a id="field-procasset-cooldown-seconds-clamp"></a>
 ##### ProcAsset.Cooldown.Seconds.Clamp
@@ -1660,6 +1666,7 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | `Factor` | `string` | `null` | The namespaced factor id to read. An id nobody can answer contributes 0 to the sum rather than voiding it, so an optional bonus stays optional. |
 | `Param` | `string` | `null` | Optional provider-interpreted argument, opaque here - whatever the factor's own owner documents (a stat id, an item id, a tag). Each term is read with its own Param, so one factor id can appear twice with different arguments. |
 | `Weight` | `double` | `null` | What one point of this factor is worth in the result. Omit for 1.0; author a fraction to make a factor a nudge, or a negative number to make it a penalty. |
+| `Most` | `double` | `null` | The most of this factor's reading that counts, before Weight: with Most 20, a reading of 35 counts as 20. It stays right when Weight changes. Omit for no limit. |
 
 <a id="field-procasset-cooldown-gamehours-clamp"></a>
 ##### ProcAsset.Cooldown.GameHours.Clamp
@@ -2041,6 +2048,7 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | `Factor` | `string` | `null` | The namespaced factor id to read. An id nobody can answer contributes 0 to the sum rather than voiding it, so an optional bonus stays optional. |
 | `Param` | `string` | `null` | Optional provider-interpreted argument, opaque here - whatever the factor's own owner documents (a stat id, an item id, a tag). Each term is read with its own Param, so one factor id can appear twice with different arguments. |
 | `Weight` | `double` | `null` | What one point of this factor is worth in the result. Omit for 1.0; author a fraction to make a factor a nudge, or a negative number to make it a penalty. |
+| `Most` | `double` | `null` | The most of this factor's reading that counts, before Weight: with Most 20, a reading of 35 counts as 20. It stays right when Weight changes. Omit for no limit. |
 
 <a id="field-procasset-actions-item-light-radius-clamp"></a>
 ###### ProcAsset.Actions[].Light.Radius.Clamp
@@ -2058,6 +2066,7 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | `Factor` | `string` | `null` | The namespaced factor id to read. An id nobody can answer contributes 0 to the sum rather than voiding it, so an optional bonus stays optional. |
 | `Param` | `string` | `null` | Optional provider-interpreted argument, opaque here - whatever the factor's own owner documents (a stat id, an item id, a tag). Each term is read with its own Param, so one factor id can appear twice with different arguments. |
 | `Weight` | `double` | `null` | What one point of this factor is worth in the result. Omit for 1.0; author a fraction to make a factor a nudge, or a negative number to make it a penalty. |
+| `Most` | `double` | `null` | The most of this factor's reading that counts, before Weight: with Most 20, a reading of 35 counts as 20. It stays right when Weight changes. Omit for no limit. |
 
 <a id="field-procasset-actions-item-light-seconds-clamp"></a>
 ###### ProcAsset.Actions[].Light.Seconds.Clamp
@@ -2075,6 +2084,7 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | `Factor` | `string` | `null` | The namespaced factor id to read. An id nobody can answer contributes 0 to the sum rather than voiding it, so an optional bonus stays optional. |
 | `Param` | `string` | `null` | Optional provider-interpreted argument, opaque here - whatever the factor's own owner documents (a stat id, an item id, a tag). Each term is read with its own Param, so one factor id can appear twice with different arguments. |
 | `Weight` | `double` | `null` | What one point of this factor is worth in the result. Omit for 1.0; author a fraction to make a factor a nudge, or a negative number to make it a penalty. |
+| `Most` | `double` | `null` | The most of this factor's reading that counts, before Weight: with Most 20, a reading of 35 counts as 20. It stays right when Weight changes. Omit for no limit. |
 
 <a id="field-procasset-actions-item-applyeffect-duration-clamp"></a>
 ###### ProcAsset.Actions[].ApplyEffect.Duration.Clamp
@@ -2092,6 +2102,7 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | `Factor` | `string` | `null` | The namespaced factor id to read. An id nobody can answer contributes 0 to the sum rather than voiding it, so an optional bonus stays optional. |
 | `Param` | `string` | `null` | Optional provider-interpreted argument, opaque here - whatever the factor's own owner documents (a stat id, an item id, a tag). Each term is read with its own Param, so one factor id can appear twice with different arguments. |
 | `Weight` | `double` | `null` | What one point of this factor is worth in the result. Omit for 1.0; author a fraction to make a factor a nudge, or a negative number to make it a penalty. |
+| `Most` | `double` | `null` | The most of this factor's reading that counts, before Weight: with Most 20, a reading of 35 counts as 20. It stays right when Weight changes. Omit for no limit. |
 
 <a id="field-procasset-actions-item-applyeffect-damagemultiplier-clamp"></a>
 ###### ProcAsset.Actions[].ApplyEffect.DamageMultiplier.Clamp
@@ -2109,6 +2120,7 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | `Factor` | `string` | `null` | The namespaced factor id to read. An id nobody can answer contributes 0 to the sum rather than voiding it, so an optional bonus stays optional. |
 | `Param` | `string` | `null` | Optional provider-interpreted argument, opaque here - whatever the factor's own owner documents (a stat id, an item id, a tag). Each term is read with its own Param, so one factor id can appear twice with different arguments. |
 | `Weight` | `double` | `null` | What one point of this factor is worth in the result. Omit for 1.0; author a fraction to make a factor a nudge, or a negative number to make it a penalty. |
+| `Most` | `double` | `null` | The most of this factor's reading that counts, before Weight: with Most 20, a reading of 35 counts as 20. It stays right when Weight changes. Omit for no limit. |
 
 <a id="field-procasset-actions-item-changestat-amount-clamp"></a>
 ###### ProcAsset.Actions[].ChangeStat.Amount.Clamp
@@ -2126,6 +2138,7 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | `Factor` | `string` | `null` | The namespaced factor id to read. An id nobody can answer contributes 0 to the sum rather than voiding it, so an optional bonus stays optional. |
 | `Param` | `string` | `null` | Optional provider-interpreted argument, opaque here - whatever the factor's own owner documents (a stat id, an item id, a tag). Each term is read with its own Param, so one factor id can appear twice with different arguments. |
 | `Weight` | `double` | `null` | What one point of this factor is worth in the result. Omit for 1.0; author a fraction to make a factor a nudge, or a negative number to make it a penalty. |
+| `Most` | `double` | `null` | The most of this factor's reading that counts, before Weight: with Most 20, a reading of 35 counts as 20. It stays right when Weight changes. Omit for no limit. |
 
 <a id="field-procasset-actions-item-counter-add-clamp"></a>
 ###### ProcAsset.Actions[].Counter.Add.Clamp
@@ -2143,6 +2156,7 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | `Factor` | `string` | `null` | The namespaced factor id to read. An id nobody can answer contributes 0 to the sum rather than voiding it, so an optional bonus stays optional. |
 | `Param` | `string` | `null` | Optional provider-interpreted argument, opaque here - whatever the factor's own owner documents (a stat id, an item id, a tag). Each term is read with its own Param, so one factor id can appear twice with different arguments. |
 | `Weight` | `double` | `null` | What one point of this factor is worth in the result. Omit for 1.0; author a fraction to make a factor a nudge, or a negative number to make it a penalty. |
+| `Most` | `double` | `null` | The most of this factor's reading that counts, before Weight: with Most 20, a reading of 35 counts as 20. It stays right when Weight changes. Omit for no limit. |
 
 <a id="field-procasset-actions-item-counter-consume-clamp"></a>
 ###### ProcAsset.Actions[].Counter.Consume.Clamp
@@ -2160,6 +2174,7 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | `Factor` | `string` | `null` | The namespaced factor id to read. An id nobody can answer contributes 0 to the sum rather than voiding it, so an optional bonus stays optional. |
 | `Param` | `string` | `null` | Optional provider-interpreted argument, opaque here - whatever the factor's own owner documents (a stat id, an item id, a tag). Each term is read with its own Param, so one factor id can appear twice with different arguments. |
 | `Weight` | `double` | `null` | What one point of this factor is worth in the result. Omit for 1.0; author a fraction to make a factor a nudge, or a negative number to make it a penalty. |
+| `Most` | `double` | `null` | The most of this factor's reading that counts, before Weight: with Most 20, a reading of 35 counts as 20. It stays right when Weight changes. Omit for no limit. |
 
 <a id="field-procasset-actions-item-push-force-clamp"></a>
 ###### ProcAsset.Actions[].Push.Force.Clamp
@@ -2177,6 +2192,7 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | `Factor` | `string` | `null` | The namespaced factor id to read. An id nobody can answer contributes 0 to the sum rather than voiding it, so an optional bonus stays optional. |
 | `Param` | `string` | `null` | Optional provider-interpreted argument, opaque here - whatever the factor's own owner documents (a stat id, an item id, a tag). Each term is read with its own Param, so one factor id can appear twice with different arguments. |
 | `Weight` | `double` | `null` | What one point of this factor is worth in the result. Omit for 1.0; author a fraction to make a factor a nudge, or a negative number to make it a penalty. |
+| `Most` | `double` | `null` | The most of this factor's reading that counts, before Weight: with Most 20, a reading of 35 counts as 20. It stays right when Weight changes. Omit for no limit. |
 
 <a id="field-procasset-actions-item-push-up-clamp"></a>
 ###### ProcAsset.Actions[].Push.Up.Clamp
@@ -2194,6 +2210,7 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | `Factor` | `string` | `null` | The namespaced factor id to read. An id nobody can answer contributes 0 to the sum rather than voiding it, so an optional bonus stays optional. |
 | `Param` | `string` | `null` | Optional provider-interpreted argument, opaque here - whatever the factor's own owner documents (a stat id, an item id, a tag). Each term is read with its own Param, so one factor id can appear twice with different arguments. |
 | `Weight` | `double` | `null` | What one point of this factor is worth in the result. Omit for 1.0; author a fraction to make a factor a nudge, or a negative number to make it a penalty. |
+| `Most` | `double` | `null` | The most of this factor's reading that counts, before Weight: with Most 20, a reading of 35 counts as 20. It stays right when Weight changes. Omit for no limit. |
 
 <a id="field-procasset-actions-item-taunt-seconds-clamp"></a>
 ###### ProcAsset.Actions[].Taunt.Seconds.Clamp
@@ -2211,6 +2228,7 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | `Factor` | `string` | `null` | The namespaced factor id to read. An id nobody can answer contributes 0 to the sum rather than voiding it, so an optional bonus stays optional. |
 | `Param` | `string` | `null` | Optional provider-interpreted argument, opaque here - whatever the factor's own owner documents (a stat id, an item id, a tag). Each term is read with its own Param, so one factor id can appear twice with different arguments. |
 | `Weight` | `double` | `null` | What one point of this factor is worth in the result. Omit for 1.0; author a fraction to make a factor a nudge, or a negative number to make it a penalty. |
+| `Most` | `double` | `null` | The most of this factor's reading that counts, before Weight: with Most 20, a reading of 35 counts as 20. It stays right when Weight changes. Omit for no limit. |
 
 <a id="field-procasset-actions-item-lead-radius-clamp"></a>
 ###### ProcAsset.Actions[].Lead.Radius.Clamp
@@ -2228,6 +2246,7 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | `Factor` | `string` | `null` | The namespaced factor id to read. An id nobody can answer contributes 0 to the sum rather than voiding it, so an optional bonus stays optional. |
 | `Param` | `string` | `null` | Optional provider-interpreted argument, opaque here - whatever the factor's own owner documents (a stat id, an item id, a tag). Each term is read with its own Param, so one factor id can appear twice with different arguments. |
 | `Weight` | `double` | `null` | What one point of this factor is worth in the result. Omit for 1.0; author a fraction to make a factor a nudge, or a negative number to make it a penalty. |
+| `Most` | `double` | `null` | The most of this factor's reading that counts, before Weight: with Most 20, a reading of 35 counts as 20. It stays right when Weight changes. Omit for no limit. |
 
 <a id="field-procasset-actions-item-lead-followseconds-clamp"></a>
 ###### ProcAsset.Actions[].Lead.FollowSeconds.Clamp
@@ -2245,6 +2264,7 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | `Factor` | `string` | `null` | The namespaced factor id to read. An id nobody can answer contributes 0 to the sum rather than voiding it, so an optional bonus stays optional. |
 | `Param` | `string` | `null` | Optional provider-interpreted argument, opaque here - whatever the factor's own owner documents (a stat id, an item id, a tag). Each term is read with its own Param, so one factor id can appear twice with different arguments. |
 | `Weight` | `double` | `null` | What one point of this factor is worth in the result. Omit for 1.0; author a fraction to make a factor a nudge, or a negative number to make it a penalty. |
+| `Most` | `double` | `null` | The most of this factor's reading that counts, before Weight: with Most 20, a reading of 35 counts as 20. It stays right when Weight changes. Omit for no limit. |
 
 <a id="field-procasset-actions-item-lead-calmseconds-clamp"></a>
 ###### ProcAsset.Actions[].Lead.CalmSeconds.Clamp
@@ -2262,6 +2282,7 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | `Factor` | `string` | `null` | The namespaced factor id to read. An id nobody can answer contributes 0 to the sum rather than voiding it, so an optional bonus stays optional. |
 | `Param` | `string` | `null` | Optional provider-interpreted argument, opaque here - whatever the factor's own owner documents (a stat id, an item id, a tag). Each term is read with its own Param, so one factor id can appear twice with different arguments. |
 | `Weight` | `double` | `null` | What one point of this factor is worth in the result. Omit for 1.0; author a fraction to make a factor a nudge, or a negative number to make it a penalty. |
+| `Most` | `double` | `null` | The most of this factor's reading that counts, before Weight: with Most 20, a reading of 35 counts as 20. It stays right when Weight changes. Omit for no limit. |
 
 <a id="field-procasset-actions-item-lead-pens-clamp"></a>
 ###### ProcAsset.Actions[].Lead.Pens.Clamp
@@ -2279,6 +2300,7 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | `Factor` | `string` | `null` | The namespaced factor id to read. An id nobody can answer contributes 0 to the sum rather than voiding it, so an optional bonus stays optional. |
 | `Param` | `string` | `null` | Optional provider-interpreted argument, opaque here - whatever the factor's own owner documents (a stat id, an item id, a tag). Each term is read with its own Param, so one factor id can appear twice with different arguments. |
 | `Weight` | `double` | `null` | What one point of this factor is worth in the result. Omit for 1.0; author a fraction to make a factor a nudge, or a negative number to make it a penalty. |
+| `Most` | `double` | `null` | The most of this factor's reading that counts, before Weight: with Most 20, a reading of 35 counts as 20. It stays right when Weight changes. Omit for no limit. |
 
 <a id="field-procasset-actions-item-heal-amount-clamp"></a>
 ###### ProcAsset.Actions[].Heal.Amount.Clamp
@@ -2296,6 +2318,7 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | `Factor` | `string` | `null` | The namespaced factor id to read. An id nobody can answer contributes 0 to the sum rather than voiding it, so an optional bonus stays optional. |
 | `Param` | `string` | `null` | Optional provider-interpreted argument, opaque here - whatever the factor's own owner documents (a stat id, an item id, a tag). Each term is read with its own Param, so one factor id can appear twice with different arguments. |
 | `Weight` | `double` | `null` | What one point of this factor is worth in the result. Omit for 1.0; author a fraction to make a factor a nudge, or a negative number to make it a penalty. |
+| `Most` | `double` | `null` | The most of this factor's reading that counts, before Weight: with Most 20, a reading of 35 counts as 20. It stays right when Weight changes. Omit for no limit. |
 
 <a id="field-procasset-actions-item-soak-share-clamp"></a>
 ###### ProcAsset.Actions[].Soak.Share.Clamp
@@ -2313,6 +2336,7 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | `Factor` | `string` | `null` | The namespaced factor id to read. An id nobody can answer contributes 0 to the sum rather than voiding it, so an optional bonus stays optional. |
 | `Param` | `string` | `null` | Optional provider-interpreted argument, opaque here - whatever the factor's own owner documents (a stat id, an item id, a tag). Each term is read with its own Param, so one factor id can appear twice with different arguments. |
 | `Weight` | `double` | `null` | What one point of this factor is worth in the result. Omit for 1.0; author a fraction to make a factor a nudge, or a negative number to make it a penalty. |
+| `Most` | `double` | `null` | The most of this factor's reading that counts, before Weight: with Most 20, a reading of 35 counts as 20. It stays right when Weight changes. Omit for no limit. |
 
 <a id="field-procasset-actions-item-soak-perpoint-clamp"></a>
 ###### ProcAsset.Actions[].Soak.PerPoint.Clamp
@@ -2330,6 +2354,7 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | `Factor` | `string` | `null` | The namespaced factor id to read. An id nobody can answer contributes 0 to the sum rather than voiding it, so an optional bonus stays optional. |
 | `Param` | `string` | `null` | Optional provider-interpreted argument, opaque here - whatever the factor's own owner documents (a stat id, an item id, a tag). Each term is read with its own Param, so one factor id can appear twice with different arguments. |
 | `Weight` | `double` | `null` | What one point of this factor is worth in the result. Omit for 1.0; author a fraction to make a factor a nudge, or a negative number to make it a penalty. |
+| `Most` | `double` | `null` | The most of this factor's reading that counts, before Weight: with Most 20, a reading of 35 counts as 20. It stays right when Weight changes. Omit for no limit. |
 
 <a id="field-procasset-actions-item-soak-leave-clamp"></a>
 ###### ProcAsset.Actions[].Soak.Leave.Clamp
@@ -2347,6 +2372,7 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | `Factor` | `string` | `null` | The namespaced factor id to read. An id nobody can answer contributes 0 to the sum rather than voiding it, so an optional bonus stays optional. |
 | `Param` | `string` | `null` | Optional provider-interpreted argument, opaque here - whatever the factor's own owner documents (a stat id, an item id, a tag). Each term is read with its own Param, so one factor id can appear twice with different arguments. |
 | `Weight` | `double` | `null` | What one point of this factor is worth in the result. Omit for 1.0; author a fraction to make a factor a nudge, or a negative number to make it a penalty. |
+| `Most` | `double` | `null` | The most of this factor's reading that counts, before Weight: with Most 20, a reading of 35 counts as 20. It stays right when Weight changes. Omit for no limit. |
 
 <a id="field-procasset-actions-item-soak-leavepercent-clamp"></a>
 ###### ProcAsset.Actions[].Soak.LeavePercent.Clamp
@@ -2364,6 +2390,7 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | `Factor` | `string` | `null` | The namespaced factor id to read. An id nobody can answer contributes 0 to the sum rather than voiding it, so an optional bonus stays optional. |
 | `Param` | `string` | `null` | Optional provider-interpreted argument, opaque here - whatever the factor's own owner documents (a stat id, an item id, a tag). Each term is read with its own Param, so one factor id can appear twice with different arguments. |
 | `Weight` | `double` | `null` | What one point of this factor is worth in the result. Omit for 1.0; author a fraction to make a factor a nudge, or a negative number to make it a penalty. |
+| `Most` | `double` | `null` | The most of this factor's reading that counts, before Weight: with Most 20, a reading of 35 counts as 20. It stays right when Weight changes. Omit for no limit. |
 
 <a id="field-procasset-actions-item-guardcost-cut-clamp"></a>
 ###### ProcAsset.Actions[].GuardCost.Cut.Clamp
@@ -2381,6 +2408,7 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | `Factor` | `string` | `null` | The namespaced factor id to read. An id nobody can answer contributes 0 to the sum rather than voiding it, so an optional bonus stays optional. |
 | `Param` | `string` | `null` | Optional provider-interpreted argument, opaque here - whatever the factor's own owner documents (a stat id, an item id, a tag). Each term is read with its own Param, so one factor id can appear twice with different arguments. |
 | `Weight` | `double` | `null` | What one point of this factor is worth in the result. Omit for 1.0; author a fraction to make a factor a nudge, or a negative number to make it a penalty. |
+| `Most` | `double` | `null` | The most of this factor's reading that counts, before Weight: with Most 20, a reading of 35 counts as 20. It stays right when Weight changes. Omit for no limit. |
 
 <a id="field-procasset-actions-item-guardcost-raise-clamp"></a>
 ###### ProcAsset.Actions[].GuardCost.Raise.Clamp
@@ -2398,6 +2426,7 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | `Factor` | `string` | `null` | The namespaced factor id to read. An id nobody can answer contributes 0 to the sum rather than voiding it, so an optional bonus stays optional. |
 | `Param` | `string` | `null` | Optional provider-interpreted argument, opaque here - whatever the factor's own owner documents (a stat id, an item id, a tag). Each term is read with its own Param, so one factor id can appear twice with different arguments. |
 | `Weight` | `double` | `null` | What one point of this factor is worth in the result. Omit for 1.0; author a fraction to make a factor a nudge, or a negative number to make it a penalty. |
+| `Most` | `double` | `null` | The most of this factor's reading that counts, before Weight: with Most 20, a reading of 35 counts as 20. It stays right when Weight changes. Omit for no limit. |
 
 <a id="field-procasset-actions-item-reflect-share-clamp"></a>
 ###### ProcAsset.Actions[].Reflect.Share.Clamp
@@ -2415,6 +2444,7 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | `Factor` | `string` | `null` | The namespaced factor id to read. An id nobody can answer contributes 0 to the sum rather than voiding it, so an optional bonus stays optional. |
 | `Param` | `string` | `null` | Optional provider-interpreted argument, opaque here - whatever the factor's own owner documents (a stat id, an item id, a tag). Each term is read with its own Param, so one factor id can appear twice with different arguments. |
 | `Weight` | `double` | `null` | What one point of this factor is worth in the result. Omit for 1.0; author a fraction to make a factor a nudge, or a negative number to make it a penalty. |
+| `Most` | `double` | `null` | The most of this factor's reading that counts, before Weight: with Most 20, a reading of 35 counts as 20. It stays right when Weight changes. Omit for no limit. |
 
 <a id="field-procasset-actions-item-strike-amount-clamp"></a>
 ###### ProcAsset.Actions[].Strike.Amount.Clamp
@@ -2432,6 +2462,7 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | `Factor` | `string` | `null` | The namespaced factor id to read. An id nobody can answer contributes 0 to the sum rather than voiding it, so an optional bonus stays optional. |
 | `Param` | `string` | `null` | Optional provider-interpreted argument, opaque here - whatever the factor's own owner documents (a stat id, an item id, a tag). Each term is read with its own Param, so one factor id can appear twice with different arguments. |
 | `Weight` | `double` | `null` | What one point of this factor is worth in the result. Omit for 1.0; author a fraction to make a factor a nudge, or a negative number to make it a penalty. |
+| `Most` | `double` | `null` | The most of this factor's reading that counts, before Weight: with Most 20, a reading of 35 counts as 20. It stays right when Weight changes. Omit for no limit. |
 
 <a id="field-procasset-actions-item-returnthrown-delay-clamp"></a>
 ###### ProcAsset.Actions[].ReturnThrown.Delay.Clamp
@@ -2449,6 +2480,7 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | `Factor` | `string` | `null` | The namespaced factor id to read. An id nobody can answer contributes 0 to the sum rather than voiding it, so an optional bonus stays optional. |
 | `Param` | `string` | `null` | Optional provider-interpreted argument, opaque here - whatever the factor's own owner documents (a stat id, an item id, a tag). Each term is read with its own Param, so one factor id can appear twice with different arguments. |
 | `Weight` | `double` | `null` | What one point of this factor is worth in the result. Omit for 1.0; author a fraction to make a factor a nudge, or a negative number to make it a penalty. |
+| `Most` | `double` | `null` | The most of this factor's reading that counts, before Weight: with Most 20, a reading of 35 counts as 20. It stays right when Weight changes. Omit for no limit. |
 
 <a id="field-procasset-actions-item-giveback-delay-clamp"></a>
 ###### ProcAsset.Actions[].GiveBack.Delay.Clamp
@@ -2466,6 +2498,7 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | `Trigger` | `string` | `null` | Which moment this roll answers to. The granting site names the moments it offers; omit to fire on that site's plain default moment. |
 | `Conditions` | array of [FactorCondition](#type-factorcondition) | `null` | Every entry must pass before the roll is considered. A factor nobody can answer shuts the gate, so a roll gated on an absent mod stays hidden. |
 | `Chance` | [FactorFormula](#field-procasset-actions-item-droploot-loot-rolls-item-chance) | `null` | The percentage chance the whole roll fires, rolled once. Base is the flat chance with no bonuses; each factor term adds its weighted reading; Clamp.Max is the ceiling a stacking bonus may never pass. Omit the whole group for a roll that always fires. |
+| `ChanceKey` | `string` | `null` | The localization key this roll's Chance reads under where a talent's or a rank's numbers are listed, such as "Rare find: {0}", with {0} the chance. Write the key without a suffix. Words shipped under the key plus .one_in read the chance as the whole number N of "1 in N" instead, and words under the key plus .percent read a fraction as a percent. It changes nothing about when the roll fires. Unauthored, the chance reads under the plain label. |
 | `Ladder` | [Ladder](#field-procasset-actions-item-droploot-loot-rolls-item-ladder) | `null` | Tiers over a summed factor value; the highest reached floor pays out ON TOP of the top-level Grants. |
 | `Grants` | [LootGrants](#field-procasset-actions-item-droploot-loot-rolls-item-grants) | `null` | What this roll hands over whenever its gates passed, whether or not a ladder floor was also reached. |
 | `Cue` | `string` | `null` | An opaque celebration id the granting site plays (a sound, a toast). With no Grants beside it, it always plays on the hit; with Grants beside it, only once they actually produced something. |
@@ -2483,6 +2516,7 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | `Factor` | `string` | `null` | The namespaced factor id to read. An id nobody can answer contributes 0 to the sum rather than voiding it, so an optional bonus stays optional. |
 | `Param` | `string` | `null` | Optional provider-interpreted argument, opaque here - whatever the factor's own owner documents (a stat id, an item id, a tag). Each term is read with its own Param, so one factor id can appear twice with different arguments. |
 | `Weight` | `double` | `null` | What one point of this factor is worth in the result. Omit for 1.0; author a fraction to make a factor a nudge, or a negative number to make it a penalty. |
+| `Most` | `double` | `null` | The most of this factor's reading that counts, before Weight: with Most 20, a reading of 35 counts as 20. It stays right when Weight changes. Omit for no limit. |
 
 <a id="field-procasset-actions-item-delayattack-seconds-clamp"></a>
 ###### ProcAsset.Actions[].DelayAttack.Seconds.Clamp
@@ -2500,6 +2534,7 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | `Factor` | `string` | `null` | The namespaced factor id to read. An id nobody can answer contributes 0 to the sum rather than voiding it, so an optional bonus stays optional. |
 | `Param` | `string` | `null` | Optional provider-interpreted argument, opaque here - whatever the factor's own owner documents (a stat id, an item id, a tag). Each term is read with its own Param, so one factor id can appear twice with different arguments. |
 | `Weight` | `double` | `null` | What one point of this factor is worth in the result. Omit for 1.0; author a fraction to make a factor a nudge, or a negative number to make it a penalty. |
+| `Most` | `double` | `null` | The most of this factor's reading that counts, before Weight: with Most 20, a reading of 35 counts as 20. It stays right when Weight changes. Omit for no limit. |
 
 <a id="field-procasset-actions-item-forget-seconds-clamp"></a>
 ###### ProcAsset.Actions[].Forget.Seconds.Clamp
@@ -2517,6 +2552,7 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | `Factor` | `string` | `null` | The namespaced factor id to read. An id nobody can answer contributes 0 to the sum rather than voiding it, so an optional bonus stays optional. |
 | `Param` | `string` | `null` | Optional provider-interpreted argument, opaque here - whatever the factor's own owner documents (a stat id, an item id, a tag). Each term is read with its own Param, so one factor id can appear twice with different arguments. |
 | `Weight` | `double` | `null` | What one point of this factor is worth in the result. Omit for 1.0; author a fraction to make a factor a nudge, or a negative number to make it a penalty. |
+| `Most` | `double` | `null` | The most of this factor's reading that counts, before Weight: with Most 20, a reading of 35 counts as 20. It stays right when Weight changes. Omit for no limit. |
 
 <a id="field-procasset-actions-item-takeshare-share-clamp"></a>
 ###### ProcAsset.Actions[].TakeShare.Share.Clamp
@@ -2534,6 +2570,7 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | `Factor` | `string` | `null` | The namespaced factor id to read. An id nobody can answer contributes 0 to the sum rather than voiding it, so an optional bonus stays optional. |
 | `Param` | `string` | `null` | Optional provider-interpreted argument, opaque here - whatever the factor's own owner documents (a stat id, an item id, a tag). Each term is read with its own Param, so one factor id can appear twice with different arguments. |
 | `Weight` | `double` | `null` | What one point of this factor is worth in the result. Omit for 1.0; author a fraction to make a factor a nudge, or a negative number to make it a penalty. |
+| `Most` | `double` | `null` | The most of this factor's reading that counts, before Weight: with Most 20, a reading of 35 counts as 20. It stays right when Weight changes. Omit for no limit. |
 
 <a id="field-procasset-actions-item-standblock-seconds-clamp"></a>
 ###### ProcAsset.Actions[].StandBlock.Seconds.Clamp
@@ -2551,6 +2588,7 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | `Factor` | `string` | `null` | The namespaced factor id to read. An id nobody can answer contributes 0 to the sum rather than voiding it, so an optional bonus stays optional. |
 | `Param` | `string` | `null` | Optional provider-interpreted argument, opaque here - whatever the factor's own owner documents (a stat id, an item id, a tag). Each term is read with its own Param, so one factor id can appear twice with different arguments. |
 | `Weight` | `double` | `null` | What one point of this factor is worth in the result. Omit for 1.0; author a fraction to make a factor a nudge, or a negative number to make it a penalty. |
+| `Most` | `double` | `null` | The most of this factor's reading that counts, before Weight: with Most 20, a reading of 35 counts as 20. It stays right when Weight changes. Omit for no limit. |
 
 <a id="field-procasset-actions-item-dotstacks-add-clamp"></a>
 ###### ProcAsset.Actions[].DotStacks.Add.Clamp
@@ -2568,6 +2606,7 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | `Factor` | `string` | `null` | The namespaced factor id to read. An id nobody can answer contributes 0 to the sum rather than voiding it, so an optional bonus stays optional. |
 | `Param` | `string` | `null` | Optional provider-interpreted argument, opaque here - whatever the factor's own owner documents (a stat id, an item id, a tag). Each term is read with its own Param, so one factor id can appear twice with different arguments. |
 | `Weight` | `double` | `null` | What one point of this factor is worth in the result. Omit for 1.0; author a fraction to make a factor a nudge, or a negative number to make it a penalty. |
+| `Most` | `double` | `null` | The most of this factor's reading that counts, before Weight: with Most 20, a reading of 35 counts as 20. It stays right when Weight changes. Omit for no limit. |
 
 <a id="field-procasset-actions-item-dotstacks-set-clamp"></a>
 ###### ProcAsset.Actions[].DotStacks.Set.Clamp
@@ -2585,6 +2624,7 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | `Factor` | `string` | `null` | The namespaced factor id to read. An id nobody can answer contributes 0 to the sum rather than voiding it, so an optional bonus stays optional. |
 | `Param` | `string` | `null` | Optional provider-interpreted argument, opaque here - whatever the factor's own owner documents (a stat id, an item id, a tag). Each term is read with its own Param, so one factor id can appear twice with different arguments. |
 | `Weight` | `double` | `null` | What one point of this factor is worth in the result. Omit for 1.0; author a fraction to make a factor a nudge, or a negative number to make it a penalty. |
+| `Most` | `double` | `null` | The most of this factor's reading that counts, before Weight: with Most 20, a reading of 35 counts as 20. It stays right when Weight changes. Omit for no limit. |
 
 <a id="field-procasset-actions-item-swapblocks-seconds-clamp"></a>
 ###### ProcAsset.Actions[].SwapBlocks.Seconds.Clamp
@@ -2602,6 +2642,7 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | `Factor` | `string` | `null` | The namespaced factor id to read. An id nobody can answer contributes 0 to the sum rather than voiding it, so an optional bonus stays optional. |
 | `Param` | `string` | `null` | Optional provider-interpreted argument, opaque here - whatever the factor's own owner documents (a stat id, an item id, a tag). Each term is read with its own Param, so one factor id can appear twice with different arguments. |
 | `Weight` | `double` | `null` | What one point of this factor is worth in the result. Omit for 1.0; author a fraction to make a factor a nudge, or a negative number to make it a penalty. |
+| `Most` | `double` | `null` | The most of this factor's reading that counts, before Weight: with Most 20, a reading of 35 counts as 20. It stays right when Weight changes. Omit for no limit. |
 
 <a id="field-procasset-actions-item-pullitems-radius-clamp"></a>
 ###### ProcAsset.Actions[].PullItems.Radius.Clamp
@@ -2619,6 +2660,7 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | `Factor` | `string` | `null` | The namespaced factor id to read. An id nobody can answer contributes 0 to the sum rather than voiding it, so an optional bonus stays optional. |
 | `Param` | `string` | `null` | Optional provider-interpreted argument, opaque here - whatever the factor's own owner documents (a stat id, an item id, a tag). Each term is read with its own Param, so one factor id can appear twice with different arguments. |
 | `Weight` | `double` | `null` | What one point of this factor is worth in the result. Omit for 1.0; author a fraction to make a factor a nudge, or a negative number to make it a penalty. |
+| `Most` | `double` | `null` | The most of this factor's reading that counts, before Weight: with Most 20, a reading of 35 counts as 20. It stays right when Weight changes. Omit for no limit. |
 
 <a id="field-procasset-actions-item-rerollbonus-times-clamp"></a>
 ###### ProcAsset.Actions[].RerollBonus.Times.Clamp
@@ -2690,6 +2732,7 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | `Factor` | `string` | `null` | The namespaced factor id to read. An id nobody can answer contributes 0 to the sum rather than voiding it, so an optional bonus stays optional. |
 | `Param` | `string` | `null` | Optional provider-interpreted argument, opaque here - whatever the factor's own owner documents (a stat id, an item id, a tag). Each term is read with its own Param, so one factor id can appear twice with different arguments. |
 | `Weight` | `double` | `null` | What one point of this factor is worth in the result. Omit for 1.0; author a fraction to make a factor a nudge, or a negative number to make it a penalty. |
+| `Most` | `double` | `null` | The most of this factor's reading that counts, before Weight: with Most 20, a reading of 35 counts as 20. It stays right when Weight changes. Omit for no limit. |
 
 <a id="field-procasset-actions-item-itemcare-hold-points-clamp"></a>
 ###### ProcAsset.Actions[].ItemCare.Hold.Points.Clamp
@@ -2707,6 +2750,7 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | `Factor` | `string` | `null` | The namespaced factor id to read. An id nobody can answer contributes 0 to the sum rather than voiding it, so an optional bonus stays optional. |
 | `Param` | `string` | `null` | Optional provider-interpreted argument, opaque here - whatever the factor's own owner documents (a stat id, an item id, a tag). Each term is read with its own Param, so one factor id can appear twice with different arguments. |
 | `Weight` | `double` | `null` | What one point of this factor is worth in the result. Omit for 1.0; author a fraction to make a factor a nudge, or a negative number to make it a penalty. |
+| `Most` | `double` | `null` | The most of this factor's reading that counts, before Weight: with Most 20, a reading of 35 counts as 20. It stays right when Weight changes. Omit for no limit. |
 
 <a id="field-procasset-actions-item-itemcare-refill-atorbelow-clamp"></a>
 ###### ProcAsset.Actions[].ItemCare.Refill.AtOrBelow.Clamp
@@ -2724,6 +2768,7 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | `Factor` | `string` | `null` | The namespaced factor id to read. An id nobody can answer contributes 0 to the sum rather than voiding it, so an optional bonus stays optional. |
 | `Param` | `string` | `null` | Optional provider-interpreted argument, opaque here - whatever the factor's own owner documents (a stat id, an item id, a tag). Each term is read with its own Param, so one factor id can appear twice with different arguments. |
 | `Weight` | `double` | `null` | What one point of this factor is worth in the result. Omit for 1.0; author a fraction to make a factor a nudge, or a negative number to make it a penalty. |
+| `Most` | `double` | `null` | The most of this factor's reading that counts, before Weight: with Most 20, a reading of 35 counts as 20. It stays right when Weight changes. Omit for no limit. |
 
 <a id="field-procasset-actions-item-droploot-loot-rolls-item-chance-clamp"></a>
 ###### ProcAsset.Actions[].DropLoot.Loot.Rolls[].Chance.Clamp
@@ -2741,6 +2786,7 @@ A native stat raised while the grant is held: a flat amount, a percent of the st
 | `Factor` | `string` | `null` | The namespaced factor id to read. An id nobody can answer contributes 0 to the sum rather than voiding it, so an optional bonus stays optional. |
 | `Param` | `string` | `null` | Optional provider-interpreted argument, opaque here - whatever the factor's own owner documents (a stat id, an item id, a tag). Each term is read with its own Param, so one factor id can appear twice with different arguments. |
 | `Weight` | `double` | `null` | What one point of this factor is worth in the result. Omit for 1.0; author a fraction to make a factor a nudge, or a negative number to make it a penalty. |
+| `Most` | `double` | `null` | The most of this factor's reading that counts, before Weight: with Most 20, a reading of 35 counts as 20. It stays right when Weight changes. Omit for no limit. |
 
 <a id="field-procasset-actions-item-droploot-loot-rolls-item-ladder-floors-item"></a>
 ###### ProcAsset.Actions[].DropLoot.Loot.Rolls[].Ladder.Floors[]

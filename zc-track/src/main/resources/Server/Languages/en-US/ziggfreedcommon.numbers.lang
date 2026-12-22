@@ -57,6 +57,7 @@ ziggfreedcommon_held_effects.reach.share.amount = Each one reached gets {2}
 ziggfreedcommon_senses.radius = Reach: {0, number} {0, plural, one {block} other {blocks}}
 ziggfreedcommon_senses.seconds = Shows for {0, number} {0, plural, one {second} other {seconds}}
 ziggfreedcommon_pockets.size = Slots: {0, number}
+ziggfreedcommon_bonus_rows.loot.rolls.chance = Chance: {0, number}%
 window.use = You have {0, number} {0, plural, one {second} other {seconds}} to use it
 window.owned = Your creatures have {0, number} {0, plural, one {second} other {seconds}} to use it
 window.marked = The foe stays marked for {0, number} {0, plural, one {second} other {seconds}}

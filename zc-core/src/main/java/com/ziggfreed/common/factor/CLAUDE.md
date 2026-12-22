@@ -2,7 +2,7 @@
 
 - `null` is the only "cannot answer", and it fails every condition whatever the bounds. A provider returns null, never 0, for a reading it cannot make.
 - A bounds-less condition passes on `0.0`, so a presence check needs `Min: 1`. `hytale:mod_installed` reads a definite 0 for an absent mod (`Min: 1` means installed, `Max: 0` means not), and `ziggfreedcommon:counter` reads 0 for a key never counted.
-- The value side inverts: an unresolvable `FactorFormula` term adds 0. A value that must not exist without some factor is a gate in `Conditions`, never a term.
+- The value side inverts: an unresolvable `FactorFormula` term adds 0. A term's `Most` holds the reading before its `Weight` (`Term.worth`, the one evaluation), so "the first 20 ranks count" is one number that stays true when the weight is tuned. A value that must not exist without some factor is a gate in `Conditions`, never a term.
 - `FactorRegistry` is per consumer. A lookup tries local registrations, then `FactorContributions`, then the wired `DerivedFactorSource`; `clear()` drops only local registrations.
 - Claim a cross-mod id once at setup through `FactorContributions.register`, namespaced by the vocabulary's owner rather than the registrant (`hytale:` for an engine reading); setup order does not matter.
 - A factor that is arithmetic over existing factors ships as a `Server/ZiggfreedCommon/Factors/` file, not code. A defining file's name is the factor id, and `Factor` plus `Formula` in one file is an error.
