@@ -35,7 +35,6 @@ form.poolentries.weight.hint = Com que frequência este atributo sai perto dos o
 form.poolentries.position = Posição na lista
 form.poolentries.position.hint = Onde este atributo fica na lista do seu grupo, o primeiro é 1.
 form.bonusrows.title = Linhas de Bônus
-form.bonusrows.desc = Cada achado extra ao quebrar um bloco, pegar algo ou abater: se está ligado, com que frequência vem e se o rendimento soma a ele.
 form.bonusrows.heading.row = O achado
 form.bonusrows.note = Este é o achado em si. Os sorteios dentro dele, o que entregam e os comandos que executam, estão na tela Drops Bônus.
 form.bonusrows.enabled = Ligado

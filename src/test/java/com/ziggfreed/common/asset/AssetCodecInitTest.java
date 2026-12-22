@@ -85,6 +85,7 @@ import com.ziggfreed.common.npc.placement.runtime.PlacedNpcComponent;
 import com.ziggfreed.common.objectives.store.ZigProgressComponent;
 import com.ziggfreed.common.objectives.settings.ProgressionSettingsAsset;
 import com.ziggfreed.common.entity.look.ZigLookComponent;
+import com.ziggfreed.common.objectives.bonus.BonusRowGeneratorAsset;
 import com.ziggfreed.common.objectives.look.LookAsset;
 import com.ziggfreed.common.objectives.title.MarkAsset;
 import com.ziggfreed.common.objectives.title.TitleAsset;
@@ -309,6 +310,8 @@ class AssetCodecInitTest {
         assertNotNull(AchievementGeneratorAsset.CODEC,
                 "AchievementGeneratorAsset.CODEC must static-init (PascalCase keys)");
         assertNotNull(TitleGeneratorAsset.CODEC, "TitleGeneratorAsset.CODEC must static-init (PascalCase keys)");
+        assertNotNull(BonusRowGeneratorAsset.CODEC,
+                "BonusRowGeneratorAsset.CODEC must static-init (PascalCase keys)");
         assertNotNull(SourceRow.CODEC, "the source row codec must static-init");
         assertNotNull(DiminishKeyAsset.CODEC, "DiminishKeyAsset.CODEC must static-init (PascalCase keys)");
         assertNotNull(PackFloorAsset.CODEC, "PackFloorAsset.CODEC must static-init (PascalCase keys)");

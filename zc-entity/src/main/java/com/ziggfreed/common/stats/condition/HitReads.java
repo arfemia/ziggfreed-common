@@ -29,8 +29,6 @@ import com.hypixel.hytale.server.core.modules.entity.damage.DamageCalculatorSyst
 import com.hypixel.hytale.server.core.modules.entity.damage.DamageSourceType;
 import com.hypixel.hytale.server.core.modules.interaction.interaction.config.server.combat.DamageCalculator;
 import com.hypixel.hytale.server.core.modules.interaction.interaction.config.server.combat.DamageClass;
-import com.hypixel.hytale.server.core.entity.entities.ProjectileComponent;
-import com.hypixel.hytale.server.core.modules.entity.component.ModelComponent;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.match.NamePattern;
 import com.ziggfreed.common.damage.DamageCauseIds;
@@ -266,21 +264,11 @@ public final class HitReads {
             return true;
         }
         try {
-            Ref<EntityStore> projectile = ProjectileHits.projectileOf(damage);
-            if (projectile == null) {
+            String id = ProjectileHits.projectileId(accessor, damage);
+            if (id == null) {
                 return false;
             }
-            ProjectileComponent component = accessor.getComponent(projectile, ProjectileComponent.getComponentType());
-            String id = component != null ? component.getProjectileAssetName() : null;
-            if (id == null || id.isBlank()) {
-                // A projectile launched from a ProjectileConfig keeps no id of its own: it wears the config's model.
-                ModelComponent worn = accessor.getComponent(projectile, ModelComponent.getComponentType());
-                id = worn != null && worn.getModel() != null ? worn.getModel().getModelAssetId() : null;
-            }
-            if (id == null || id.isBlank()) {
-                return false;
-            }
-            String folded = id.trim().toLowerCase(Locale.ROOT);
+            String folded = id.toLowerCase(Locale.ROOT);
             for (String pattern : wanted) {
                 if (NamePattern.parse(pattern).matches(folded)) {
                     return true;

@@ -10,7 +10,6 @@ find.kill = Qualcosa di extra è caduto dalla tua uccisione
 # The Settings tab's card for the note (objectives/bonus/BonusFindSettings).
 settings.heading = Ritrovamenti fortunati
 settings.note = Note sui ritrovamenti fortunati
-settings.note.hint = Mostra una nota quando un blocco che rompi, un raccolto o un'uccisione lascia cadere qualcosa di extra. La vedi solo tu.
 
 # The Kill Drops screen (objectives/admin/KillDropsAdminPage), opened from the owner menu: every kill bonus row on the
 # server. A row's commands are named here and changed in the owner file only.

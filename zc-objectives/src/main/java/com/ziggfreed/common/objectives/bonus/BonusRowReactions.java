@@ -31,6 +31,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.command.CommandRunner;
 import com.ziggfreed.common.factor.FactorContext;
 import com.ziggfreed.common.factor.FactorRegistry;
+import com.ziggfreed.common.i18n.Msg;
 import com.ziggfreed.common.i18n.NativeNames;
 import com.ziggfreed.common.instance.claims.SpoilsChests;
 import com.ziggfreed.common.inventory.PlayerAccess;
@@ -50,6 +51,7 @@ import com.ziggfreed.common.objectives.producer.BlockBreakPayload;
 import com.ziggfreed.common.objectives.producer.HarvestedBlock;
 import com.ziggfreed.common.objectives.producer.MobKillPayload;
 import com.ziggfreed.common.objectives.producer.PickupPayload;
+import com.ziggfreed.common.objectives.producer.WorkStationPayload;
 import com.ziggfreed.common.objectives.producer.ZigBlockBreakProducer;
 import com.ziggfreed.common.objectives.producer.ZigMobKillProducer;
 import com.ziggfreed.common.objectives.producer.ZigPickupProducer;
@@ -73,8 +75,8 @@ import com.ziggfreed.common.world.gather.GatherYields;
 import com.ziggfreed.common.world.gather.ShapedBreaks;
 
 /**
- * The library's bonus rows on every produced break, hand harvest and kill: a {@link MomentListener}
- * that reads only the library's own table ({@link BonusRowConfig}), never a consumer's.
+ * The library's bonus rows on every produced break, hand harvest, kill and piece of station work: a
+ * {@link MomentListener} that reads only the library's own table ({@link BonusRowConfig}), never a consumer's.
  *
  * <p>No gate beyond the row's own: the producers already skip what the player placed and credit a
  * kill to a player only. Each group's row covering the target pays ({@link BonusRowConfig#answers}), so
@@ -86,7 +88,8 @@ import com.ziggfreed.common.world.gather.ShapedBreaks;
  * consumer's notification preferences reach a cue toast), or a subject over the player reference when
  * the runtime has none. A harvest's pass waits for one world task past the engine's own give and
  * re-reads the event there. A break's row is asked with the block in its question
- * ({@code FactorContext.blockId}), a harvest's with the stack, a kill's with the victim.
+ * ({@code FactorContext.blockId}), a harvest's with the stack, a kill's with the victim, a station's with the worker
+ * alone. Station work takes no yield, and what it finds goes to the worker.
  *
  * <p>A kill's and a break's pass carries a {@link ChestSite} ({@code BonusMoment.libraryCarries}): a
  * {@code Reward_Chest} reward it rolls stands that reward chest where the corpse lay or the block was, for the
@@ -95,8 +98,9 @@ import com.ziggfreed.common.world.gather.ShapedBreaks;
  * block breaks into ({@link BreakItems}), so a {@code Moment_Item} reward hands over another of it, as a harvest's
  * hands over another of the harvested stack.
  *
- * <p>A pass that handed something over is announced by the one lucky find note ({@link BonusFindNotes}, R915),
- * unless a roll's {@code Cue} already announced it or its find is a reward chest, which stands for itself.
+ * <p>A pass that handed something over ({@code BonusPasses.Outcome.handedOver}: a pass that only moved a counter did
+ * not) is announced by the one lucky find note ({@link BonusFindNotes}, R915), under the row's own {@code FindKey}
+ * headline where it writes one, unless a roll's {@code Cue} already announced it or its find is a reward chest, which stands for itself.
  */
 public final class BonusRowReactions implements MomentListener {
 
@@ -160,6 +164,7 @@ public final class BonusRowReactions implements MomentListener {
                 case BREAK_BLOCK -> onBreak(moment, rows, moment.payload(BlockBreakPayload.class));
                 case KILL_MOB -> onKill(moment, rows, moment.payload(MobKillPayload.class));
                 case PICKUP_ITEM -> onPickup(moment, rows, moment.payload(PickupPayload.class));
+                case WORK_STATION -> onWork(moment, rows);
             }
         } catch (Throwable t) {
             SafeLog.warn("Bonus rows for '" + moment.target() + "' failed: " + t.getMessage());
@@ -175,6 +180,7 @@ public final class BonusRowReactions implements MomentListener {
             case ZigBlockBreakProducer.KIND -> BonusMoment.BREAK_BLOCK;
             case ZigMobKillProducer.KIND -> BonusMoment.KILL_MOB;
             case ZigPickupProducer.KIND -> BonusMoment.PICKUP_ITEM;
+            case WorkStationPayload.KIND -> BonusMoment.WORK_STATION;
             default -> null;
         };
     }
@@ -186,6 +192,7 @@ public final class BonusRowReactions implements MomentListener {
             case BREAK_BLOCK -> BlockBreakPayload.class;
             case KILL_MOB -> MobKillPayload.class;
             case PICKUP_ITEM -> PickupPayload.class;
+            case WORK_STATION -> WorkStationPayload.class;
         };
     }
 
@@ -220,7 +227,7 @@ public final class BonusRowReactions implements MomentListener {
         return rows.isEmpty() ? null : rows.get(0);
     }
 
-    // ==================== the three moments ====================
+    // ==================== the four moments ====================
 
     private static void onBreak(@Nonnull Moment moment, @Nonnull List<BonusRow> rows,
             @Nonnull BlockBreakPayload payload) {
@@ -259,7 +266,7 @@ public final class BonusRowReactions implements MomentListener {
             LootCues.presentAll(pass.result().getCues(), subject, sourceId);
             standChest(chests, store, moment.ref(), new Vector3d(block.x + 0.5, block.y, block.z + 0.5),
                     NativeNames.targetNameMsg(moment.target()), "block=" + moment.target(), sourceId);
-            announce(store, moment.ref(), BonusMoment.BREAK_BLOCK, pass, chests);
+            announce(store, moment.ref(), row, pass, chests);
             finds(store, buffer, moment.ref(), pass, block);
         }
     }
@@ -316,7 +323,7 @@ public final class BonusRowReactions implements MomentListener {
                 SafeLog.warn("Bonus row '" + row.sourceId() + "' paid a reward chest, but the kill left no place to "
                         + "stand it, so none goes up");
             }
-            announce(store, moment.ref(), BonusMoment.KILL_MOB, pass, chests);
+            announce(store, moment.ref(), row, pass, chests);
         }
     }
 
@@ -420,7 +427,7 @@ public final class BonusRowReactions implements MomentListener {
                             ThreadLocalRandom.current()::nextDouble, harvest, subject, CommandRunner.CONSOLE,
                             placeholders(subject, "item", target), sourceId, SafeLog::warn);
                     LootCues.presentAll(pass.result().getCues(), subject, sourceId);
-                    announce(store, ref, BonusMoment.PICKUP_ITEM, pass, null);
+                    announce(store, ref, row, pass, null);
                     finds(store, null, ref, pass, spot);
                 } catch (Throwable t) {
                     SafeLog.warn("Bonus row '" + row.sourceId() + "' harvest pass failed: " + t.getMessage());
@@ -431,7 +438,41 @@ public final class BonusRowReactions implements MomentListener {
         }
     }
 
-    // ==================== shared by the three ====================
+    /**
+     * A finished piece of work at a station: the moment names a player and the station's id and nothing else (no block,
+     * no stack, no victim), it takes no yield, and what a row finds goes to the worker as a harvest's does.
+     */
+    private static void onWork(@Nonnull Moment moment, @Nonnull List<BonusRow> rows) {
+        Store<EntityStore> store = moment.store();
+        Ref<EntityStore> ref = moment.ref();
+        if (ref == null || !ref.isValid()) {
+            return;
+        }
+        Player player = store.getComponent(ref, Player.getComponentType());
+        if (player == null) {
+            return;
+        }
+        FactorContext about = context(store, ref, null, null, null).toBuilder().world(worldOf(store)).build();
+        Subject subject = null;
+        for (BonusRow row : rows) {
+            if (!holderHolds(row, store, ref, null) || !fires(row, about, 0.0)) {
+                continue;
+            }
+            if (subject == null) {
+                subject = subjectOf(moment);
+            }
+            String sourceId = SOURCE_PREFIX + row.sourceId();
+            BonusPasses.Outcome pass = BonusPasses.run(BonusPasses.atHarvester(ref, player),
+                    BonusRowConfig.getInstance().rolls().resolved(row), new FactorSnapshot(factors(), about),
+                    ThreadLocalRandom.current()::nextDouble, null, subject, CommandRunner.CONSOLE,
+                    placeholders(subject, "station", moment.target()), sourceId, SafeLog::warn);
+            LootCues.presentAll(pass.result().getCues(), subject, sourceId);
+            announce(store, ref, row, pass, null);
+            finds(store, moment.commandBuffer(), ref, pass, null);
+        }
+    }
+
+    // ==================== shared by the four ====================
 
     /**
      * Whether {@code row}'s {@code Holder} conditions hold on the player, asked with the moment's block as the moment's
@@ -500,19 +541,21 @@ public final class BonusRowReactions implements MomentListener {
     }
 
     /**
-     * The lucky find note for a pass that handed something over ({@link BonusFindNotes}): the items that landed, at
-     * least one. Not for a pass whose rolls presented a {@code Cue} (the find announced itself) or that stood a reward
+     * The lucky find note for a pass of {@code row} that handed something over ({@link BonusFindNotes}): the items that
+     * landed, at least one, under the row's own {@code FindKey} headline where it writes one. Not for a pass whose rolls presented a {@code Cue} (the find announced itself) or that stood a reward
      * chest (the chest is its own announcement).
      */
     private static void announce(@Nullable Store<EntityStore> store, @Nullable Ref<EntityStore> player,
-            @Nonnull BonusMoment moment, @Nonnull BonusPasses.Outcome pass, @Nullable ChestSite chests) {
-        if (!(pass.landed() > 0 || pass.result().anyGranted())
+            @Nonnull BonusRow row, @Nonnull BonusPasses.Outcome pass, @Nullable ChestSite chests) {
+        if (!pass.handedOver()
                 || !pass.result().getCues().isEmpty()
                 || (chests != null && chests.first() != null)) {
             return;
         }
         PlayerRef playerRef = store == null || player == null ? null : PlayerAccess.playerRef(store, player);
-        BonusFindNotes.announce(playerRef, moment, pass.landed());
+        String findKey = BonusRowConfig.getInstance().findKeyOf(row.sourceId());
+        BonusFindNotes.announce(playerRef, row.moment(), pass.landed(), findKey == null ? null : Msg.key(findKey),
+                null, null, null);
     }
 
     /** The loot vocabulary the rolling kinds read, or contributed ids only before the root installs one. */
