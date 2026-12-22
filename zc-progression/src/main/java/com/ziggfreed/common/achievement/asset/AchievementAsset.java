@@ -73,7 +73,15 @@ import com.ziggfreed.common.text.ContentTextAsset;
  * change. To take one out of circulation, set {@code Enabled} to false rather than deleting it, so
  * a player who already earned it keeps it. To retire one for good, write {@code Listing.LegacySince}
  * (the version it stopped in): it becomes a feat of strength, out of circulation, still collectable
- * by whoever earned it, and its points stop counting toward any total ({@link #toDefinition}).
+ * by whoever earned it, and its points stop counting toward any total ({@link #toDefinition}). When
+ * players did the deed before there was an achievement for it, or before the content it counted was
+ * taken away, say so in {@code GrantedBy}: the saved fact that proves it, and the library hands the
+ * feat over by itself.
+ *
+ * <pre>{@code
+ * { "Listing":   { "Category": "quests", "LegacySince": "2.0.0" },
+ *   "GrantedBy": { "Quests": ["old_mine_1", "old_mine_2"] } }
+ * }</pre>
  */
 public final class AchievementAsset
         implements JsonAssetWithMap<String, DefaultAssetMap<String, AchievementAsset>> {
@@ -89,6 +97,7 @@ public final class AchievementAsset
     @Nullable private Listing listing;
     @Nullable private Scoring scoring;
     @Nullable private GateSpec requires;
+    @Nullable private GateSpec grantedBy;
     @Nullable private Occurrence occurrence;
     @Nullable private Map<String, ObjectiveLeafAsset> criteria;
     @Nullable private String[] metaChildren;
@@ -148,6 +157,18 @@ public final class AchievementAsset
                     + "read as whether the achievement EXISTS on this server rather than as a lock: where that mod "
                     + "is missing it is out of circulation instead of showing locked. A feature switch "
                     + "(<namespace>:feature) stays a lock.")
+            .add()
+            .appendInherited(new KeyedCodec<>("GrantedBy", GateSpec.CODEC, false),
+                    (a, v) -> a.grantedBy = v, a -> a.grantedBy, (a, p) -> a.grantedBy = p.grantedBy)
+            .documentation("Only for an achievement retired with Listing.LegacySince: what a player's saved "
+                    + "records must show for it to be given to them, in the same words as Requires. Nobody can "
+                    + "earn a retired achievement by playing, so this is how a player who did the deed in an "
+                    + "older version still gets it: it is asked when they join and when their achievements "
+                    + "open, and given once. Quests is met by quests they completed and collected, even ones "
+                    + "no longer in the game; Factors reads a number a mod can still read from the save. It needs "
+                    + "no Criteria. A Requires block must be met as well. A block asking for nothing gives it to "
+                    + "nobody, and Enabled false stops it being given. Unauthored means only players who already "
+                    + "had it keep it.")
             .add()
             .appendInherited(new KeyedCodec<>("Occurrence", Occurrence.CODEC, false),
                     (a, v) -> a.occurrence = v, a -> a.occurrence, (a, p) -> a.occurrence = p.occurrence)
@@ -303,6 +324,15 @@ public final class AchievementAsset
         return requires;
     }
 
+    /**
+     * The authored {@code GrantedBy} block, or null when a retired achievement is given to nobody new.
+     * As written: whether the fold carries it is {@link #toDefinition}'s call.
+     */
+    @Nullable
+    public GateSpec getGrantedBy() {
+        return grantedBy;
+    }
+
     /** The calendar event this comes back with every year, or null for an ordinary achievement. */
     @Nullable
     public Occurrence getOccurrence() {
@@ -384,6 +414,10 @@ public final class AchievementAsset
      * the feats of whoever earned it, who can still collect it), and its points no longer count
      * toward a total, whatever {@code Enabled}, {@code Listing.Feat} and
      * {@code Scoring.CountsTowardTotal} say. A yearly base that writes it retires every copy.
+     *
+     * <p>{@code GrantedBy} is carried only by a retired achievement that is not switched off and is not
+     * a yearly copy: one in circulation is earned by playing, an owner's {@code Enabled} false means
+     * nobody new receives it, and a saved fact names no year.
      */
     @Nonnull
     public AchievementDefinition toDefinition() {
@@ -410,6 +444,7 @@ public final class AchievementAsset
                 .countsTowardTotal(!retired && (scoring == null || scoring.isCountsTowardTotal()))
                 .tags(listing == null ? List.of() : listing.tagList())
                 .legacySince(listing == null ? null : listing.getLegacySince())
+                .grantedBy(retired && isEnabled() && mint == null ? grantedBy : null)
                 .claimAddedOn(claimAddedOnDay());
         // A companion mod's presence decides whether the achievement exists here, as it does a quest's;
         // a feature condition stays in the gate (a refusal the self-heal re-reads).
@@ -513,8 +548,9 @@ public final class AchievementAsset
                                 + "Written, it is out of circulation (nobody earns it again), a feat of strength "
                                 + "(whoever earned it keeps it among their feats, with this version beside it, and "
                                 + "can still collect it), and its points no longer count toward any total, whatever "
-                                + "Enabled, Feat and Scoring.CountsTowardTotal say. Unauthored means still "
-                                + "earnable.").add()
+                                + "Enabled, Feat and Scoring.CountsTowardTotal say. Name what a player's save must "
+                                + "show in GrantedBy to give it to players who did the deed before. Unauthored "
+                                + "means still earnable.").add()
                         .build();
 
         public Listing() {

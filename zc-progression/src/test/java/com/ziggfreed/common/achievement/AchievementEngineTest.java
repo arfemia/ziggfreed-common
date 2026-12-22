@@ -29,6 +29,7 @@ import com.ziggfreed.common.progress.MatchMode;
 import com.ziggfreed.common.progress.ObjectiveDef;
 import com.ziggfreed.common.progress.ObjectiveKind;
 import com.ziggfreed.common.progress.ObjectiveKindRegistry;
+import com.ziggfreed.common.progress.gate.GateSpec;
 import com.ziggfreed.common.subject.Subject;
 
 /**
@@ -337,6 +338,57 @@ class AchievementEngineTest {
         engine.dispatch(ALICE, "BREAK_BLOCK", "Copper_Ore", null, 1L);
         assertFalse(engine.isUnlocked(ALICE, "retired"));
         assertEquals(0, engine.progressOf(ALICE, achievement, 0).current());
+    }
+
+    /**
+     * A retired achievement naming its proof ({@link Achievement#grantedBy()}) is handed over by the self-heal, and
+     * by nothing else: once, whatever day the proof is first seen, paying once, its steps then reading done. No proof
+     * named, a gate that says no, a gate that throws and a {@code Requires} not met all leave it alone.
+     */
+    @Test
+    void aRetiredAchievementIsGivenOnceWhenItsProofIsSeen() {
+        GateSpec proof = GateSpec.of(null, null, new String[] {"old_quest"}, null, null, null, null);
+        List<String> proven = new ArrayList<>();
+        List<String> closed = new ArrayList<>(List.of("locked"));
+        AchievementEngine engine = engine()
+                .warn(message -> { })
+                .gates(new AchievementGates() {
+                    @Override
+                    public boolean canProgress(Subject subject, Achievement achievement) {
+                        return !closed.contains(achievement.id());
+                    }
+
+                    @Override
+                    public boolean grantsRetired(Subject subject, Achievement achievement) {
+                        if (achievement.id().equals("broken")) {
+                            throw new IllegalStateException("a reading that fails");
+                        }
+                        return proven.contains(subject.name());
+                    }
+                })
+                .build();
+        List<Achievement> retired = new ArrayList<>();
+        for (String id : List.of("proven", "locked", "broken")) {
+            retired.add(Achievement.builder(id).available(false).grantedBy(proof)
+                    .criterion(criterion(0, "BREAK_BLOCK", "Copper_Ore", 3))
+                    .autoReward(RewardSpec.of("test:pay", "Id", id)).build());
+        }
+        retired.add(Achievement.builder("kept_only").available(false).build());
+        engine.setAchievements(retired);
+
+        assertEquals(0, engine.selfHeal(ALICE), "no proof on the save, so nothing is given");
+        proven.add("Alice");
+        assertEquals(1, engine.selfHeal(ALICE), "the first look after the proof is there gives it");
+        assertEquals(AchievementStatus.CLAIMED, engine.status(ALICE, "proven"));
+        assertEquals(3, engine.progressOf(ALICE, retired.get(0), 0).current(), "a feat held never reads 0 of 3");
+        assertEquals(0, engine.selfHeal(ALICE), "and it is given once");
+        assertEquals(List.of("proven"), paid);
+        for (String id : List.of("locked", "broken", "kept_only")) {
+            assertFalse(engine.isUnlocked(ALICE, id), id);
+        }
+
+        closed.clear();
+        assertEquals(1, engine.selfHeal(ALICE), "a Requires that opens later is asked again");
     }
 
     @Test

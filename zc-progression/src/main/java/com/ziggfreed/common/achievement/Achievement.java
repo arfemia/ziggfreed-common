@@ -69,6 +69,7 @@ public final class Achievement {
     private final List<ChainMembership> chains;
     private final BooleanSupplier featOfStrength;
     @Nullable private final String legacySince;
+    @Nullable private final GateSpec grantedBy;
     @Nullable private final Occurrence occurrence;
     private final Map<String, Object> momentArgs;
     @Nullable private final LocalDate claimAddedOn;
@@ -100,6 +101,7 @@ public final class Achievement {
         this.chains = List.copyOf(b.chains);
         this.featOfStrength = b.featOfStrength;
         this.legacySince = b.legacySince;
+        this.grantedBy = b.grantedBy;
         this.occurrence = b.occurrence;
         this.momentArgs = Map.copyOf(b.momentArgs);
         this.claimAddedOn = b.claimAddedOn;
@@ -223,6 +225,7 @@ public final class Achievement {
                 .chains(chains)
                 .featOfStrength(featOfStrength)
                 .legacySince(legacySince)
+                .grantedBy(grantedBy)
                 .occurrence(occurrence)
                 .momentArgs(momentArgs)
                 .claimAddedOn(claimAddedOn);
@@ -442,6 +445,18 @@ public final class Achievement {
     }
 
     /**
+     * What a player's saved records must show for this RETIRED achievement to be given to them, or
+     * null when it is only ever kept by whoever earned it in its day. Asked by
+     * {@link AchievementEngine#selfHeal} of an achievement out of circulation, through
+     * {@link AchievementGates#grantsRetired}; an achievement in circulation is earned, so the engine
+     * never asks it there. A block that asks for nothing grants nobody.
+     */
+    @Nullable
+    public GateSpec grantedBy() {
+        return grantedBy;
+    }
+
+    /**
      * The yearly occurrence this achievement was minted for, or null for an ordinary one. Written by
      * the fold that minted it; the engine never reads it, because availability and the feat flag
      * already carry what the occurrence means for earning and listing.
@@ -617,6 +632,7 @@ public final class Achievement {
         private final List<ChainMembership> chains = new ArrayList<>();
         private BooleanSupplier featOfStrength = NEVER;
         @Nullable private String legacySince;
+        @Nullable private GateSpec grantedBy;
         @Nullable private Occurrence occurrence;
         private final Map<String, Object> momentArgs = new LinkedHashMap<>();
         @Nullable private LocalDate claimAddedOn;
@@ -801,6 +817,13 @@ public final class Achievement {
         public Builder legacySince(@Nullable String legacySince) {
             this.legacySince = legacySince == null || legacySince.isBlank()
                     ? null : legacySince.trim();
+            return this;
+        }
+
+        /** The saved facts that give a retired achievement out ({@link Achievement#grantedBy()}); null means none. */
+        @Nonnull
+        public Builder grantedBy(@Nullable GateSpec grantedBy) {
+            this.grantedBy = grantedBy;
             return this;
         }
 

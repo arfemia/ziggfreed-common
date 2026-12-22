@@ -9,6 +9,7 @@
 - `Achievement_Unlocked` fires after the auto rewards pay and carries their receipt plus the claim rewards still waiting; `Achievement_Claimed` carries `collected` and the receipt of what that claim paid.
 - `available`, `hidden` and `countsTowardTotal` are independent switches; never add an achievement type constant.
 - A gate that throws is a refusal. A refusal keeps the criteria met, so self-heal earns the achievement once the answer changes, and a gate announces a refusal only on `UnlockOccasion.JUST_MET`, never on a standing re-read.
+- `selfHeal` is the one place a retired achievement is given out (`grantRetired`, over `Achievement.grantedBy` and `AchievementGates.grantsRetired`): never a login scan in a consumer. `grantsRetired` is the one gate question that defaults to no, so `ProgressionParts.composeAchievementGates` ORs it while every other is ANDed.
 - `serverFirst` is a flag and the gate arbitrates it. A lost race is the `Achievement_Server_First_Lost` moment; a mod wanting more registers a feedback hook, never a listener of its own.
 - The fold decides `icon` and `momentArgs`; the engine only carries them into its moments, and its own argument names win a clash.
 - Milestones are state recomputed whenever a total changes, not moments: the achievement whose earning crossed a threshold already fires.
