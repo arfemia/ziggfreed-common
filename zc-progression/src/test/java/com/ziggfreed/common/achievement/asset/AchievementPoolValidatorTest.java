@@ -104,6 +104,59 @@ class AchievementPoolValidatorTest {
         assertEquals(Severity.WARNING, only(findings, "NON_POSITIVE_AMOUNT").severity());
     }
 
+    /**
+     * A retired achievement given from the save needs no Criteria, its old quests are never missed, and a
+     * GrantedBy reading nothing answers is named, since it would grant nobody in silence.
+     */
+    @Test
+    void aGrantedByIsAuditedLikeARequiresAndNeedsNoCriteria() throws Exception {
+        List<Finding> findings = validate(pool(Map.of("retired_feat", """
+                { "Listing": { "LegacySince": "2.0.0" },
+                  "GrantedBy": { "Quests": [ "a_quest_long_gone" ],
+                                 "Factors": [ { "Factor": "yourmod:nobody_answers", "Min": 1 } ] } }
+                """)));
+
+        assertEquals(1, findings.size(), () -> "only the reading is wrong: " + findings);
+        assertTrue(only(findings, "GRANTED_BY_UNKNOWN_FACTOR").message().startsWith("in GrantedBy: "));
+    }
+
+    /** Each of these passes for everybody as a gate, so the reader hands nothing out for it and the audit says so. */
+    @Test
+    void aGrantedByThatAsksNothingIsNamedWhateverItsShape() throws Exception {
+        for (String block : List.of("{}", "{ \"Quests\": [ \"\" ] }", "{ \"Factors\": [ {} ] }",
+                "{ \"AnyOf\": [ {} ] }", "{ \"AnyOf\": [ { \"Quests\": [ \"old_quest\" ] }, {} ] }")) {
+            List<Finding> findings = validate(pool(Map.of("retired_feat",
+                    "{ \"Listing\": { \"LegacySince\": \"2.0.0\" }, \"GrantedBy\": " + block + " }")));
+            assertEquals(Severity.WARNING, only(findings, "GRANTED_BY_ASKS_NOTHING").severity(), block);
+        }
+    }
+
+    /** A save still holds finished quests, so a retired file that counted only those hears how to give it. */
+    @Test
+    void aRetiredQuestAchievementWithNoGrantedByIsANoteAndNoOtherRetiredOneIs() throws Exception {
+        String quest = "{ %s \"Listing\": { \"LegacySince\": \"2.0.0\" }, \"Criteria\": {"
+                + " \"done\": { \"Kind\": \"COMPLETE_QUEST\", \"Target\": \"old_quest\", \"Amount\": 1 } } }";
+        Map<String, String> files = Map.of(
+                "quest_feat", quest.formatted(""),
+                "switched_off", quest.formatted("\"Enabled\": false,"),
+                "given", quest.formatted("\"GrantedBy\": { \"Quests\": [ \"old_quest\" ] },"),
+                "mined", "{ \"Listing\": { \"LegacySince\": \"2.0.0\" }, \"Criteria\": {"
+                        + " \"mine\": { \"Kind\": \"BREAK_BLOCK\", \"Target\": \"Copper_Ore\", \"Amount\": 5 } } }");
+        Map<String, AchievementAsset> layer = new LinkedHashMap<>();
+        for (Map.Entry<String, String> file : files.entrySet()) {
+            layer.put(file.getKey(), decodeRoot(file.getValue(), file.getKey()));
+        }
+        AchievementAssetStore store = AchievementAssetStore.getInstance();
+        store.merge(layer);
+        try {
+            Finding note = only(validate(pool(files)), "RETIRED_QUESTS_WITHOUT_GRANTED_BY");
+            assertEquals(Severity.INFO, note.severity());
+            assertEquals("quest_feat", note.sourceId());
+        } finally {
+            store.merge(Map.of());
+        }
+    }
+
     @Test
     void somethingNothingCanEverEarnIsReported() throws Exception {
         List<Finding> findings = validate(pool(Map.of("empty", "{ }")));

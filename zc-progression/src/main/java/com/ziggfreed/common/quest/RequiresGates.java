@@ -234,6 +234,19 @@ public final class RequiresGates implements QuestGates, AchievementGates {
                 "milestone:" + milestone.threshold());
     }
 
+    /**
+     * Whether this player's saved records hold what a retired achievement's {@code GrantedBy} block
+     * names, read through the same evaluator as every {@code Requires}. The one difference is a block
+     * that asks nothing ({@link GateEvaluator#asksNothing}: absent, empty, or holding only blank
+     * entries): a {@code Requires} like that lets everybody in, and a {@code GrantedBy} like that
+     * hands nothing out.
+     */
+    @Override
+    public boolean grantsRetired(@Nonnull Subject subject, @Nonnull Achievement achievement) {
+        GateSpec spec = achievement.grantedBy();
+        return !GateEvaluator.asksNothing(spec) && evaluator.firstFailure(subject, spec) == null;
+    }
+
     // ==================== internals ====================
 
     @Nullable

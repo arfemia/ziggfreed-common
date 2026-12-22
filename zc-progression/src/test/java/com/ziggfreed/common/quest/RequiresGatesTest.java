@@ -24,6 +24,7 @@ import com.ziggfreed.common.achievement.UnlockOccasion;
 import com.ziggfreed.common.factor.FactorCondition;
 import com.ziggfreed.common.factor.FactorRegistry;
 import com.ziggfreed.common.progress.ObjectiveDef;
+import com.ziggfreed.common.progress.gate.GateClause;
 import com.ziggfreed.common.progress.gate.GateEvaluator;
 import com.ziggfreed.common.progress.gate.GateSpec;
 import com.ziggfreed.common.progress.runtime.ProgressionRuntime;
@@ -131,6 +132,32 @@ class RequiresGatesTest {
 
         Achievement reachable = Achievement.builder("reachable").requires(rankAtLeast(1)).build();
         assertTrue(gates.canProgress(PLAYER, reachable));
+    }
+
+    /**
+     * A {@code GrantedBy} hands something to whoever meets it, so a block everybody meets because it names nothing
+     * hands out nothing, whichever of its entries is the blank one.
+     */
+    @Test
+    void aGrantedByThatAsksNothingGivesTheAchievementToNobody() {
+        GateClause blank = GateClause.of(null, null, null, null);
+        GateClause met = GateClause.of(rankAtLeast(1).getFactors(), null, null, null);
+        FactorCondition[] unnamed = {new FactorCondition()};
+        for (GateSpec spec : new GateSpec[] {null, new GateSpec(),
+                GateSpec.of(null, null, new String[] {""}, null, null, null, null),
+                GateSpec.of(unnamed, null, null, null, null, null, null),
+                GateSpec.of(null, null, null, null, null, new GateClause[] {blank}, null),
+                GateSpec.of(null, null, null, null, null, new GateClause[] {met, blank}, null)}) {
+            assertTrue(evaluator.passes(PLAYER, spec), "everybody meets it, which is why it must not count");
+            assertFalse(gates.grantsRetired(PLAYER, Achievement.builder("feat").grantedBy(spec).build()));
+        }
+        for (GateSpec spec : List.of(rankAtLeast(1),
+                GateSpec.of(null, null, null, null, null, new GateClause[] {met}, null),
+                GateSpec.of(rankAtLeast(1).getFactors(), null, new String[] {""}, null, null,
+                        new GateClause[] {blank}, null))) {
+            assertTrue(gates.grantsRetired(PLAYER, Achievement.builder("feat").grantedBy(spec).build()));
+        }
+        assertFalse(gates.grantsRetired(PLAYER, Achievement.builder("feat").grantedBy(rankAtLeast(2)).build()));
     }
 
     /**

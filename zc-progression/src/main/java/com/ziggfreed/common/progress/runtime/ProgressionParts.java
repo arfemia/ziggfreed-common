@@ -508,6 +508,11 @@ record ProgressionParts(@Nonnull QuestProgressStore questStore,
         public boolean visible(@Nonnull Subject subject, @Nonnull Achievement achievement) {
             return ProgressionRuntime.parts().achievementGates().visible(subject, achievement);
         }
+
+        @Override
+        public boolean grantsRetired(@Nonnull Subject subject, @Nonnull Achievement achievement) {
+            return ProgressionRuntime.parts().achievementGates().grantsRetired(subject, achievement);
+        }
     };
 
     // ==================== composition ====================
@@ -609,7 +614,10 @@ record ProgressionParts(@Nonnull QuestProgressStore questStore,
         };
     }
 
-    /** Every registered achievement gate, ANDed. */
+    /**
+     * Every registered achievement gate, ANDed, but for {@code grantsRetired}, which is ORed: its
+     * default is no, so ANDing it would let any consumer's unrelated gate switch every grant off.
+     */
     @Nonnull
     static AchievementGates composeAchievementGates(@Nonnull List<AchievementGates> gates) {
         if (gates.isEmpty()) {
@@ -671,6 +679,16 @@ record ProgressionParts(@Nonnull QuestProgressStore questStore,
                     }
                 }
                 return true;
+            }
+
+            @Override
+            public boolean grantsRetired(@Nonnull Subject subject, @Nonnull Achievement achievement) {
+                for (AchievementGates gate : frozen) {
+                    if (gate.grantsRetired(subject, achievement)) {
+                        return true;
+                    }
+                }
+                return false;
             }
         };
     }

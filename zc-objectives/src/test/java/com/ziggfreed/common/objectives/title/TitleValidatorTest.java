@@ -152,6 +152,27 @@ class TitleValidatorTest {
         assertEquals("odd_one", findings.get(1).sourceId());
     }
 
+    /** What only a retired achievement gives cannot be earned again, so its file has to keep it off the list. */
+    @Test
+    void aTitleOnlyARetiredAchievementGivesHasToBeHidden() throws IOException {
+        TitleAsset listed = TitleAssetTest.title("{}", "Old_Hand");
+        TitleAsset hidden = TitleAssetTest.title("{ \"Hidden\": true }", "Old_Hand");
+        Achievement retired = Achievement.builder("old_feat").legacySince("2.0.0").autoReward(title("Old_Hand"))
+                .build();
+
+        Finding finding = only(audit(List.of(listed), List.of(retired), List.of(), ALL_KEYS),
+                TitleValidator.UNEARNABLE_TITLE_LISTED);
+        assertEquals(Severity.WARNING, finding.severity());
+        assertEquals("old_hand", finding.sourceId());
+
+        assertTrue(audit(List.of(hidden), List.of(retired), List.of(), ALL_KEYS).isEmpty());
+        assertTrue(audit(List.of(listed), List.of(retired,
+                Achievement.builder("live").claimReward(title("old_hand")).build()), List.of(), ALL_KEYS).isEmpty(),
+                "an achievement a player can still earn gives it too");
+        assertTrue(audit(List.of(listed), List.of(retired), List.of(
+                Quest.builder("watch").autoReward(title("Old_Hand")).build()), ALL_KEYS).isEmpty(), "or a quest");
+    }
+
     @Test
     void everyFindingIsFiledUnderTheTitleDomain() throws IOException {
         List<Finding> findings = audit(List.of(TitleAssetTest.title("{ \"Text\": { \"TitleKey\": \"nope\" } }", "A:B")),
