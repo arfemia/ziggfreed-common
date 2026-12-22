@@ -1,27 +1,25 @@
 $C = "../Common.ui";
-$ZT = "../Common/ZigType.ui";
 $ZK = "../Common/ZigTokens.ui";
-$ZX = "../Common/ZigText.ui";
 $ZS = "../Common/ZigStyles.ui";
 $ZW = "../Common/ZigKit.ui";
 
 // One track as a compact tile, for a menu of tracks that shows every track's level at once (a skill on the Skills
-// menu's Overview), 210 x 60 with 8 to its right and 4 under it (a row of them 64 high), appended by
-// com.ziggfreed.common.ui.kit.TilePainter.trackTilesCompact into a wrapping grid (five a row take 5 x 218 = 1090 of the
-// 1118 beside a run's side heading, Pages/ZigTileSectionSide.ui, so a shown scrollbar's 12 still leaves room) and
-// addressed by index as "#Grid[i] #Tile". It is the track tile (Pages/ZigTrackTile.ui) with only what reads at a
-// glance: the same ids, so one painter writes both, and the same kit pieces, laid out in two lines: 4 + 42 (the head)
-// + 6 + 4 (the bar) + 4 = 60. The whole tile is ONE button on the Memories tile, the gold Selected tile under the
-// cursor (ZigCardButtonStyle). Inside it: #Pic (40, centred in the 42 head), #Name (the headline face, one line 18
-// high, shrinking to the caption step before it gives up), #Badge under the name (a short pill: a prestige rank's
-// numeral, 18 + 24 = 42; its line takes no height while hidden, so the name sits centred in a 94 column), #Level (the
-// level in gold, the strongest thing on the tile), #BarTrack (a 4px bar to the next level), #Mark (the kit's gold
-// edge, shown when the track's state line is in the Collect tone: something waits), and for a track switched off for
-// the player #Veil and #Lock. The line under the name and the state line are not drawn: the painter puts them in the
+// menu's Overview), 210 wide and 60 high (#TileStrut) with 8 to its right and 4 under it (a row of them 64 high),
+// taller when a name needs more than one line, appended by com.ziggfreed.common.ui.kit.TilePainter.trackTilesCompact
+// into a wrapping grid (five a row take 5 x 218 = 1090 of the 1110 beside a run's side heading,
+// Pages/ZigTileSectionSide.ui, so a shown scrollbar's 12 still leaves room) and addressed by index as "#Grid[i] #Tile".
+// It is the track tile (Pages/ZigTrackTile.ui) with only what reads at a glance: the same ids, so one painter writes
+// both, and the same kit pieces: 4 + 42 (the head) + 6 + 4 (the bar) + 4 = 60. The whole tile is ONE button on the
+// Memories tile, the gold Selected tile under the cursor (ZigCardButtonStyle). Inside it: the kit's tile head
+// (@ZigTileHead: #Pic at 40, #Name on its own line, 146 wide, then #Badge, a short pill, a prestige rank's numeral, and
+// #Level in gold; its #Sub stays empty), #BarTrack (a 4px bar to the next level), #Mark (the kit's gold edge, shown when
+// the track's state line is in the Collect tone: something waits), and for a track switched off for the player #Veil and
+// #Lock (over the picture). The line under the name and the state line are not drawn: the painter puts them in the
 // button's tooltip. Nothing inside carries a tooltip, so a click anywhere reaches the tile.
 
 Group #ZigTrackTileCompact {
-  Anchor: (Width: 210, Height: 60, Right: $ZK.@ZigSpace2, Bottom: $ZK.@ZigSpace1);
+  LayoutMode: Full;
+  Anchor: (Width: 210, Right: $ZK.@ZigSpace2, Bottom: $ZK.@ZigSpace1);
 
   Button #Tile {
     Anchor: (Full: 0);
@@ -31,48 +29,25 @@ Group #ZigTrackTileCompact {
 
     Group #TileBody {
       Anchor: (Full: 0);
-      LayoutMode: Top;
-      Padding: (Left: 10, Right: 10, Top: 4, Bottom: 4);
+      LayoutMode: Left;
 
-      // 42 high: the name's 18 over the pill's 24; the 40 picture sits 1 down, centred.
-      Group #TileHead {
-        LayoutMode: Left;
-        Anchor: (Height: 42);
-
-        $ZW.@ZigPicture #Pic {
-          @Size = $ZK.@ZigPicTile;
-          @Anchor = (Top: 1, Right: $ZK.@ZigSpace2);
-        }
-
-        Group #NameCol {
-          FlexWeight: 1;
-          LayoutMode: Middle;
-
-          Label #Name {
-            Anchor: (Height: 18);
-            Text: "";
-            Style: (...$ZX.@ZigHeadStyle, TextColor: $ZK.@ZigInkStrong, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: $ZT.@ZigFontCaption);
-          }
-
-          Group #BadgeLine {
-            LayoutMode: Left;
-
-            $ZW.@ZigPill #Badge {
-              Visible: false;
-            }
-          }
-        }
-
-        Label #Level {
-          Anchor: (Width: 48, Height: 42);
-          Text: "";
-          Style: (FontSize: $ZT.@ZigFontDisplayLarge, TextColor: $ZK.@ZigMarkLit, RenderBold: true, FontName: "Secondary", HorizontalAlignment: End, VerticalAlignment: Center, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: $ZT.@ZigFontSubtitle);
-        }
+      Group #TileStrut {
+        Anchor: (Width: 0, Height: 60);
       }
 
-      $ZW.@ZigProgressBar #BarTrack {
-        @Height = 4;
-        @Anchor = (Top: 6);
+      Group #TileLines {
+        FlexWeight: 1;
+        LayoutMode: Top;
+        Padding: (Horizontal: 8, Vertical: 4);
+
+        $ZW.@ZigTileHead #TileHead {
+          @Foot = 24;
+        }
+
+        $ZW.@ZigProgressBar #BarTrack {
+          @Height = 4;
+          @Anchor = (Top: 6);
+        }
       }
     }
 
@@ -89,7 +64,7 @@ Group #ZigTrackTileCompact {
     }
 
     Group #Lock {
-      Anchor: (Top: 6, Right: 6, Width: 16, Height: 16);
+      Anchor: (Top: 6, Left: 6, Width: 16, Height: 16);
       Background: (TexturePath: "../Common/Glyphs/Lock.png", Color: $ZK.@ZigInkBody);
       Visible: false;
     }

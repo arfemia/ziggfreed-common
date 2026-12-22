@@ -1,14 +1,14 @@
-$ZK = "../Common/ZigTokens.ui";
 $ZW = "../Common/ZigKit.ui";
 
 // One segment narrower than Pages/ZigSegment.ui, appended by com.ziggfreed.common.ui.kit.SegmentPainter (appendNarrow)
-// and addressed by index as "#Host[i] #Seg": the kit's @ZigSegment (Common/ZigKit.ui) at 116 x 32, the same ids, for a
-// row that must hold more choices than it holds at 132 (seven take 7 x 122 = 854, where seven at 132 take 966). Its
-// label is the segment's own, shrinking to the caption step before it gives up.
+// and addressed by index as "#Host[i] #Seg": the kit's @ZigSegment (Common/ZigKit.ui) at 128 wide, the same ids, for a
+// row that must hold more choices than it holds at 132 (seven take 7 x 134 = 938, where seven at 132 take 966). Its
+// label is the segment's own, and 124 of it is a word's, the width the longest category word in the nine languages
+// needs ("COMBATTIMENTO", 122.7).
 
 Group #ZigSegmentNarrow {
   LayoutMode: Left;
-  Anchor: (Width: 116, Height: $ZK.@ZigControlHeight, Right: 6);
+  Anchor: (Width: 128, Right: 6);
 
-  $ZW.@ZigSegment #Seg { @Width = 116; }
+  $ZW.@ZigSegment #Seg { @Width = 128; }
 }

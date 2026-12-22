@@ -9,6 +9,8 @@ import com.hypixel.hytale.protocol.packets.interface_.CustomUICommand;
 import com.hypixel.hytale.protocol.packets.interface_.CustomUICommandType;
 import com.hypixel.hytale.protocol.packets.interface_.CustomUIEventBindingType;
 import com.hypixel.hytale.server.core.Message;
+import com.hypixel.hytale.server.core.ui.Anchor;
+import com.hypixel.hytale.server.core.ui.Value;
 import com.hypixel.hytale.server.core.ui.builder.EventData;
 import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
 import com.hypixel.hytale.server.core.ui.builder.UIEventBuilder;
@@ -17,17 +19,19 @@ import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.ziggfreed.common.ui.ZigRichButton;
 
 /**
- * A segmented choice ({@code @ZigSegment}, {@code Pages/ZigSegment.ui} or the narrow {@code Pages/ZigSegmentNarrow.ui},
- * or the two-line {@code @ZigSegmentTwoLine}, {@code Pages/ZigSegmentTwoLine.ui}): its label on
+ * A segmented choice (the kit's {@code @ZigSegment}: {@code Pages/ZigSegment.ui}, the narrow
+ * {@code Pages/ZigSegmentNarrow.ui} or the two-line {@code Pages/ZigSegmentTwoLine.ui}): its label on
  * {@code #Label.TextSpans}, on and off as the
- * {@code ZigSegmentOnStyle} / {@code ZigSegmentStyle} swap, an optional check and dot.
+ * {@code ZigSegmentOnStyle} / {@code ZigSegmentStyle} swap, an optional check, lock ({@link #lock}) and dot. A label wraps
+ * rather than ending in an ellipsis and its segment grows with it, so the row holding segments fixes no height (one that
+ * does clips a label of more lines than it has room for); what a mark means goes on the tooltip ({@link #tooltip}).
  */
 public final class SegmentPainter {
 
     /** One appended segment. */
     public static final String TEMPLATE = "Pages/ZigSegment.ui";
 
-    /** One appended segment whose label may wrap onto a second line ({@code @ZigSegmentTwoLine}, the same ids). */
+    /** One appended segment with air for two lines, 144 wide and at least 44 high ({@code @ZigSegment}, the same ids). */
     public static final String TEMPLATE_TWO_LINE = "Pages/ZigSegmentTwoLine.ui";
 
     /** One appended segment at {@link #NARROW_WIDTH} ({@code @ZigSegment} with its {@code @Width}, the same ids). */
@@ -38,7 +42,7 @@ public final class SegmentPainter {
      * their templates spell them: a row of n segments takes n times the width and the gap.
      */
     public static final int WIDTH = 132;
-    public static final int NARROW_WIDTH = 116;
+    public static final int NARROW_WIDTH = 128;
     public static final int GAP = 6;
 
     private SegmentPainter() {
@@ -78,8 +82,8 @@ public final class SegmentPainter {
     }
 
     /**
-     * {@link #append} with the two-line segment ({@link #TEMPLATE_TWO_LINE}), 44 tall, for a row whose choices can
-     * carry a long name: the label wraps onto a second line rather than ending in an ellipsis.
+     * {@link #append} with the two-line segment ({@link #TEMPLATE_TWO_LINE}), 144 wide and at least 44 tall, for
+     * a row whose choices can carry a long name: its two lines have more air than the usual segment's, and so has a word.
      *
      * @return the appended segment's button selector
      */
@@ -92,8 +96,7 @@ public final class SegmentPainter {
 
     /**
      * {@link #append} with the narrow segment ({@link #TEMPLATE_NARROW}, {@link #NARROW_WIDTH} wide), for a row that
-     * must hold more choices than {@link #fits} at the usual width; its label shrinks to the caption step as any
-     * segment's does.
+     * must hold more choices than {@link #fits} at the usual width; its label wraps as any segment's does.
      *
      * @return the appended segment's button selector
      */
@@ -104,6 +107,16 @@ public final class SegmentPainter {
         return append(cmd, events, host, TEMPLATE_NARROW, label, on, check, dot, binding);
     }
 
+    /** Show the lock on a segment just appended ({@code segment}, what {@link #append} answered): a choice not open yet. */
+    public static void lock(@Nonnull UICommandBuilder cmd, @Nonnull String segment) {
+        cmd.set(segment + " #Lock.Visible", true);
+    }
+
+    /** A segment's tooltip: in words, what its marks say ("Build 2: locked"). */
+    public static void tooltip(@Nonnull UICommandBuilder cmd, @Nonnull String segment, @Nonnull Message words) {
+        KitPaint.tooltip(cmd, segment, words);
+    }
+
     /** One segment of a {@link #row}: its label, whether it is on, its dot, and its press (null leaves it unbound). */
     public record Segment(@Nonnull Message label, boolean on, boolean dot, @Nullable EventData press) {
     }
@@ -111,15 +124,29 @@ public final class SegmentPainter {
     /**
      * A row of choices whose length rides the page's data (a filter by category): {@code host} cleared, then each of
      * {@code segments} appended in order, painted and bound, all at the usual width when a row {@code room} wide holds
-     * them ({@link #fits}), else all narrow ({@link #appendNarrow}), so the row never runs past its room unevenly. In a
-     * build or a partial update alike, since it clears first.
+     * them ({@link #fits}), else all narrow ({@link #appendNarrow}). More than that wrap onto a second row where
+     * the host is a {@code LeftWrap}, with the gap between the rows; a row within a pixel and a half a segment of its
+     * {@code room} takes that gap too, since the client rounds each segment to whole pixels and may wrap it. In a build
+     * or a partial update alike, since it clears first.
      */
     public static void row(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events, @Nonnull String host,
             @Nonnull List<Segment> segments, int room) {
         cmd.clear(host);
-        String template = fits(segments.size(), room) ? TEMPLATE : TEMPLATE_NARROW;
-        for (Segment segment : segments) {
+        boolean usual = fits(segments.size(), room);
+        String template = usual ? TEMPLATE : TEMPLATE_NARROW;
+        int width = usual ? WIDTH : NARROW_WIDTH;
+        int count = segments.size();
+        boolean mayWrap = count * (width + GAP) + count * 3 / 2 > room;
+        for (int i = 0; i < segments.size(); i++) {
+            Segment segment = segments.get(i);
             append(cmd, events, host, template, segment.label(), segment.on(), false, segment.dot(), segment.press());
+            if (mayWrap) {
+                Anchor anchor = new Anchor();
+                anchor.setWidth(Value.of(width));
+                anchor.setRight(Value.of(GAP));
+                anchor.setBottom(Value.of(GAP));
+                cmd.setObject(KitPaint.child(host, i) + ".Anchor", anchor);
+            }
         }
     }
 

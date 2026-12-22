@@ -182,7 +182,7 @@ $F.@ZigMenuFrame {
 
             Group #BuildTiles {
               LayoutMode: Left;
-              Anchor: (Width: 0, Height: 38);
+              Anchor: (Width: 0, Top: 3, Bottom: 3);
             }
 
             Button #CompareButton {
@@ -202,7 +202,7 @@ $F.@ZigMenuFrame {
             }
 
             $ZW.@ZigSegment #PlanToggle {
-              @Anchor = (Top: 3, Right: 6);
+              @Anchor = (Top: 3, Bottom: 3, Right: 6);
             }
 
             Group #ToolAction {
@@ -248,7 +248,7 @@ $F.@ZigMenuFrame {
           // only while a player holds more open builds than the toolbar fits.
           Group #BuildTilesMore {
             LayoutMode: Left;
-            Anchor: (Height: 38, Bottom: 10);
+            Anchor: (Top: 3, Bottom: 13);
             Visible: false;
           }
 

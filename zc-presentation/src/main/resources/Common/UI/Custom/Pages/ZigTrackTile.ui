@@ -5,17 +5,19 @@ $ZX = "../Common/ZigText.ui";
 $ZS = "../Common/ZigStyles.ui";
 $ZW = "../Common/ZigKit.ui";
 
-// One track as a tile on a menu of tracks (a skill on the Skills menu), 296 x 132, appended by
-// com.ziggfreed.common.ui.kit.TilePainter.trackTiles into a wrapping grid (four a row in 1220) and addressed by index as
-// "#Grid[i] #Tile". The whole tile is ONE button on the Memories tile, the gold Selected tile under the cursor
-// (ZigCardButtonStyle). Inside it: #Pic (40), #Name (the headline face), #Sub (the XP line), #Badge (a pill beside the
-// level: a prestige rank), #Level (the level in gold), #BarTrack (a 6px bar), #Strip (the current ten levels at 16,
-// StripPainter; no tooltips, inside a button) and #Span beside it, #State (one line in its tone), and for a track
-// switched off for the player #Veil and #Lock. Nothing inside carries a tooltip, so a click anywhere reaches the tile;
-// the tile's own tooltip, when it has one (what its next step does), is the button's.
+// One track as a tile on a menu of tracks (a skill on the Skills menu), 296 wide and 132 high (#TileStrut), taller when
+// its words need it, appended by com.ziggfreed.common.ui.kit.TilePainter.trackTiles into a wrapping grid (four a row in
+// 1220) and addressed by index as "#Grid[i] #Tile". The whole tile is ONE button on the Memories tile, the gold Selected
+// tile under the cursor (ZigCardButtonStyle). Inside it: the kit's tile head (@ZigTileHead: #Pic at 40, #Name on its own
+// line, then #Sub the XP line, #Badge a pill beside the level, a prestige rank, and #Level in gold), #BarTrack (a 6px
+// bar), #Strip (the current ten levels at 16, StripPainter; no tooltips, inside a button) and #Span beside it, #State
+// (its tone's colour), and for a track switched off for the player #Veil and #Lock (over the picture, clear of the
+// words). 12 + 42 + 12 + 25 + 24 + 10 = 125 with one line of each. Nothing inside carries a tooltip, so a click anywhere
+// reaches the tile; the tile's own tooltip, when it has one (what its next step does), is the button's.
 
 Group #ZigTrackTile {
-  Anchor: (Width: 296, Height: 132, Right: $ZK.@ZigSpace3, Bottom: $ZK.@ZigSpace3);
+  LayoutMode: Full;
+  Anchor: (Width: 296, Right: $ZK.@ZigSpace3, Bottom: $ZK.@ZigSpace3);
 
   Button #Tile {
     Anchor: (Full: 0);
@@ -25,72 +27,47 @@ Group #ZigTrackTile {
 
     Group #TileBody {
       Anchor: (Full: 0);
-      LayoutMode: Top;
-      Padding: (Left: 14, Right: 14, Top: 12, Bottom: 10);
+      LayoutMode: Left;
 
-      Group #TileHead {
-        LayoutMode: Left;
-        Anchor: (Height: $ZK.@ZigPicTile);
+      Group #TileStrut {
+        Anchor: (Width: 0, Height: 132);
+      }
 
-        $ZW.@ZigPicture #Pic {
-          @Size = $ZK.@ZigPicTile;
-          @Anchor = (Right: 10);
+      Group #TileLines {
+        FlexWeight: 1;
+        LayoutMode: Top;
+        Padding: (Left: 14, Right: 14, Top: 12, Bottom: 10);
+
+        $ZW.@ZigTileHead #TileHead {
+          @Foot = 24;
         }
 
-        Group #NameCol {
-          FlexWeight: 1;
-          LayoutMode: Top;
+        $ZW.@ZigProgressBar #BarTrack {
+          @Height = 6;
+          @Anchor = (Top: 6);
+        }
 
-          Label #Name {
-            Anchor: (Height: 21);
-            Text: "";
-            Style: (...$ZX.@ZigHeadStyle, TextColor: $ZK.@ZigInkStrong, Wrap: true, WrapMaxLines: 1);
+        Group #StripLine {
+          LayoutMode: Left;
+          Anchor: (Height: 16, Top: 9);
+
+          $ZW.@ZigStrip #Strip {
+            @Anchor = (Height: 16);
           }
 
-          Label #Sub {
-            Anchor: (Height: 19);
+          Label #Span {
+            FlexWeight: 1;
+            Anchor: (Height: 16);
             Text: "";
-            Style: (...$ZX.@ZigCaptionStyle, Wrap: true, WrapMaxLines: 1);
+            Style: (...$ZX.@ZigSmallCapsStyle, HorizontalAlignment: End, Wrap: true, WrapMaxLines: 1);
           }
         }
 
-        $ZW.@ZigPill #Badge {
-          @Anchor = (Top: 8, Left: 6);
-          Visible: false;
-        }
-
-        Label #Level {
-          Anchor: (Width: 60, Height: $ZK.@ZigPicTile);
+        Label #State {
+          Anchor: (Top: 6);
           Text: "";
-          Style: (FontSize: $ZT.@ZigFontDisplayLarge, TextColor: $ZK.@ZigMarkLit, RenderBold: true, FontName: "Secondary", HorizontalAlignment: End, VerticalAlignment: Center, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: $ZT.@ZigFontSubtitle);
+          Style: (FontSize: $ZT.@ZigFontCaption, TextColor: $ZK.@ZigInkBody, RenderBold: true, VerticalAlignment: Center, Wrap: true);
         }
-      }
-
-      $ZW.@ZigProgressBar #BarTrack {
-        @Height = 6;
-        @Anchor = (Top: 6);
-      }
-
-      Group #StripLine {
-        LayoutMode: Left;
-        Anchor: (Height: 16, Top: 9);
-
-        $ZW.@ZigStrip #Strip {
-          @Anchor = (Height: 16);
-        }
-
-        Label #Span {
-          FlexWeight: 1;
-          Anchor: (Height: 16);
-          Text: "";
-          Style: (...$ZX.@ZigSmallCapsStyle, HorizontalAlignment: End, Wrap: true, WrapMaxLines: 1);
-        }
-      }
-
-      Label #State {
-        Anchor: (Height: 18, Top: 6);
-        Text: "";
-        Style: (FontSize: $ZT.@ZigFontCaption, TextColor: $ZK.@ZigInkBody, RenderBold: true, VerticalAlignment: Center, Wrap: true, WrapMaxLines: 1);
       }
     }
 
@@ -101,7 +78,7 @@ Group #ZigTrackTile {
     }
 
     Group #Lock {
-      Anchor: (Top: 10, Right: 10, Width: 16, Height: 16);
+      Anchor: (Top: 10, Left: 10, Width: 16, Height: 16);
       Background: (TexturePath: "../Common/Glyphs/Lock.png", Color: $ZK.@ZigInkBody);
       Visible: false;
     }

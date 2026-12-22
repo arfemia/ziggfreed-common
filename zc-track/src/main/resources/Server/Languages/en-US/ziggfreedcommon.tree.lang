@@ -194,6 +194,7 @@ claims.open = Open the tree
 # The tools over the board: the saved builds, Compare, the plan, and the picks a prestige put aside.
 tree.build = Build {0, number}
 tree.build.in_use = Build {0, number}: in use
+# A build's tile shows tree.build alone; the two lines with a state are its tooltip, beside the tile's tick or lock.
 # The next saved build not open yet, a tile after the open ones; a press says how it opens.
 tree.build.locked = Build {0, number}: locked
 toast.build.locked = Build {0, number} is not open to you yet.

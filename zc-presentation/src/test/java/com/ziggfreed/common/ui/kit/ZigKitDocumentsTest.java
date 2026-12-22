@@ -50,7 +50,7 @@ class ZigKitDocumentsTest {
             "CenterMiddle", "MiddleCenter", "Full", "TopScrolling", "BottomScrolling", "LeftCenterWrap", "LeftWrap");
 
     /** The templates {@code Common/ZigKit.ui} defines. */
-    private static final List<String> KIT_TEMPLATES = List.of("@ZigSegment", "@ZigSegmentTwoLine", "@ZigStat",
+    private static final List<String> KIT_TEMPLATES = List.of("@ZigSegment", "@ZigStat",
             "@ZigStatTwoLine", "@ZigPill",
             "@ZigProgressBar", "@ZigProgressBlock", "@ZigSectionHeader", "@ZigPicture", "@ZigDetailPage",
             "@ZigActionBar", "@ZigEmptyState", "@ZigHeroPlate", "@ZigPayMark", "@ZigTreeNode", "@ZigTreeRow",
@@ -482,16 +482,32 @@ class ZigKitDocumentsTest {
         String anchor = property(segment, "Anchor");
         assertEquals("@Width", leaf(anchor, "Width"), "an instance may set the segment's width");
         assertEquals(132, size(parameter(segment, "Width")), "132 wide unless the instance says");
-        assertEquals(32, size(leaf(anchor, "Height")));
+        assertNull(leaf(anchor, "Height"), "a segment grows with its words");
+        assertEquals("@Least", leaf(property(block(segment, "#SegStrut"), "Anchor"), "Height"), "from a least height");
+        assertEquals(32, size(parameter(segment, "Least")), "32 unless the instance says");
+        assertNull(property(block(segment, "#Label"), "Anchor"), "the label fixes no height");
         assertEquals("$ZS.@ZigSegmentStyle", property(segment, "Style"));
-        assertEquals("$ZX.@ZigButtonLabelStyle", property(block(segment, "#Label"), "Style"));
-        assertGlyph(segment, "#Check", 16, "Checkmark");
-        assertGlyph(segment, "#Dot", 8, "Dot");
+        assertEquals("$ZX.@ZigChoiceLabelStyle", property(block(segment, "#Label"), "Style"));
+        assertMark(segment, "#Check", 16, "Checkmark");
+        assertMark(segment, "#Lock", 16, "Lock");
+        assertMark(segment, "#Dot", 8, "Dot");
         String root = property(block(ui, "#ZigSegment"), "Anchor");
         assertEquals(SegmentPainter.WIDTH, size(leaf(root, "Width")));
         assertNull(parameter(block(ui, "#Seg"), "Width"), "the usual segment keeps the template's width");
         assertEquals(SegmentPainter.WIDTH, size(parameter(segment, "Width")), "the painter counts the template's width");
+        assertNull(leaf(root, "Height"), "its root grows with it");
         assertEquals(SegmentPainter.GAP, size(leaf(root, "Right")));
+    }
+
+    /** The two-line segment is the same segment, wider and higher, its root as wide and growing with it. */
+    @Test
+    void theTwoLineSegmentIsTheKitsSegmentWithMoreAir() throws IOException {
+        String ui = document(SegmentPainter.TEMPLATE_TWO_LINE);
+        assertEquals("$ZW.@ZigSegment", type(ui, "#Seg"));
+        String root = property(block(ui, "#ZigSegmentTwoLine"), "Anchor");
+        assertEquals(size(parameter(block(ui, "#Seg"), "Width")), size(leaf(root, "Width")));
+        assertEquals(44, size(parameter(block(ui, "#Seg"), "Least")));
+        assertNull(leaf(root, "Height"), "its root grows with it");
     }
 
     /**
@@ -505,31 +521,37 @@ class ZigKitDocumentsTest {
         assertEquals(SegmentPainter.NARROW_WIDTH, size(parameter(block(ui, "#Seg"), "Width")));
         String root = property(block(ui, "#ZigSegmentNarrow"), "Anchor");
         assertEquals(SegmentPainter.NARROW_WIDTH, size(leaf(root, "Width")));
-        assertEquals(32, size(leaf(root, "Height")));
+        assertNull(leaf(root, "Height"), "its root grows with it");
         assertEquals(SegmentPainter.GAP, size(leaf(root, "Right")));
         assertTrue(SegmentPainter.NARROW_WIDTH < SegmentPainter.WIDTH, "narrower than the usual segment");
     }
 
     /**
-     * A run of compact track tiles is as tall as the painter says ({@link TilePainter#compactRunHeight}), so the sizes
-     * it counts in are the templates' own: the compact tile's size and the gap under it, the side heading's padding,
-     * heading and meta, and the gap under a run.
+     * A tile's name is never cut (a skill's name in any language, or one an owner wrote): the shared tile head's name
+     * wraps with no line cap, alone on its line, and neither it, the tiles that hold it nor the side-headed run around
+     * them fixes a height, each keeping its least height in a strut.
      */
     @Test
-    void theCompactTrackRunIsAsTallAsThePainterCounts() throws IOException {
-        String tile = document(TilePainter.TRACK_COMPACT_TEMPLATE);
-        String anchor = property(block(tile, "#ZigTrackTileCompact"), "Anchor");
-        assertEquals(TilePainter.TRACK_COMPACT_WIDTH, size(leaf(anchor, "Width")));
-        assertEquals(TilePainter.TRACK_COMPACT_HEIGHT, size(leaf(anchor, "Height")));
-        assertEquals(TilePainter.TRACK_COMPACT_GAP, size(leaf(anchor, "Bottom")), "the gap under a row of tiles");
-        assertEquals(TilePainter.TRACK_COMPACT_RIGHT_GAP, size(leaf(anchor, "Right")), "the gap to a tile's right");
-        String run = document(TilePainter.SECTION_SIDE_TEMPLATE);
-        int heading = size(leaf(property(block(run, "#SecSide"), "Padding"), "Top"))
-                + size(leaf(property(block(run, "#HeadLabel"), "Anchor"), "Height"))
-                + size(leaf(property(block(run, "#Meta"), "Anchor"), "Height"));
-        assertEquals(TilePainter.SIDE_HEADING_HEIGHT, heading, "the side heading's least height");
-        assertEquals(TilePainter.SIDE_RUN_GAP,
-                size(leaf(property(block(run, "#ZigTileSectionSide"), "Anchor"), "Bottom")), "the gap under a run");
+    void aTileGrowsWithItsName() throws IOException {
+        String head = template(document("Common/ZigKit.ui"), "@ZigTileHead");
+        String name = block(head, "#Name");
+        assertTrue(property(name, "Style").contains("Wrap: true"), "the name wraps");
+        assertFalse(property(name, "Style").contains("WrapMaxLines"), "with no line cap");
+        assertNull(property(name, "Anchor"), "and no height or width of its own");
+        assertFalse(block(head, "#LevelLine").contains("#Name"), "the number is on the line under the name");
+        Map<String, String> struts = Map.of(TilePainter.TRACK_TEMPLATE, "#TileStrut",
+                TilePainter.TRACK_COMPACT_TEMPLATE, "#TileStrut", StepTilePainter.TEMPLATE, "#TileStrut",
+                TilePainter.SECTION_SIDE_TEMPLATE, "#RunStrut");
+        for (Map.Entry<String, String> entry : struts.entrySet()) {
+            String path = entry.getKey();
+            String ui = document(path);
+            String root = "#" + path.substring(path.indexOf('/') + 1, path.length() - ".ui".length());
+            assertNull(leaf(property(block(ui, root), "Anchor"), "Height"), path + " fixes no height");
+            strut(ui, entry.getValue(), path);
+            if (!path.equals(TilePainter.SECTION_SIDE_TEMPLATE)) {
+                assertEquals("$ZW.@ZigTileHead", type(ui, "#TileHead"), path + " takes the shared head");
+            }
+        }
     }
 
     @Test
@@ -1078,6 +1100,20 @@ class ZigKitDocumentsTest {
             assertEquals("false", property(glyph, "Visible"), child.getKey() + " ships hidden");
             assertTintable(child.getKey(), property(glyph, "Background"), child.getValue());
         }
+    }
+
+    /** A segment's hidden mark: a slot as wide as its glyph, the glyph centred on the segment's height. */
+    private static void assertMark(@Nonnull String ui, @Nonnull String id, int px, @Nonnull String glyph)
+            throws IOException {
+        String slot = block(ui, id);
+        assertEquals(px, size(leaf(property(slot, "Anchor"), "Width")), id + " is " + px + "px wide");
+        assertNull(leaf(property(slot, "Anchor"), "Height"), id + " is as high as its segment");
+        assertEquals("Middle", property(slot, "LayoutMode"), id + " centres its glyph");
+        assertEquals("false", property(slot, "Visible"), id + " ships hidden");
+        String mark = block(slot, id + "Glyph");
+        assertEquals(px, size(leaf(property(mark, "Anchor"), "Width")), id + "'s glyph is " + px + "px");
+        assertEquals(px, size(leaf(property(mark, "Anchor"), "Height")), id + "'s glyph is " + px + "px");
+        assertTintable(id, property(mark, "Background"), glyph);
     }
 
     /** A hidden single glyph. */

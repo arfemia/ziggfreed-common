@@ -93,65 +93,118 @@ $ZS = "ZigStyles.ui";
   }
 };
 
-// ── @ZigSegment: one choice of a segmented control, @Width x 32 (132 unless the instance says: Pages/ZigSegment.ui,
-// and 116 in Pages/ZigSegmentNarrow.ui for a row that must hold seven): a choice tile, the Memories tile at rest and
-// the gold selected tile once chosen (ZigSegmentStyle, swapped to ZigSegmentOnStyle; Common/ZigStyles.ui). ──
-// #Check marks a choice taken part in (a year); #Dot marks one that is live.
-@ZigSegment = Button {
+// ── @ZigTileHead: the head of a tile that names a thing with a level (a track tile at either size, a step tile): the
+// 40px #Pic, then #Name (the headline face) alone on its line, as wide as the tile leaves it, over #Sub (a caption
+// line), #Badge (a pill) and #Level (a number in gold) at the end. The name shares its line with nothing, so it never
+// touches the number, and it wraps onto as many lines as it needs (a word wider than the line breaks), as #Sub does:
+// the head has no height, and the tile holding it grows. @Foot is the height of the line under the name; one line of
+// name is 18. A tile that has no line, pill or number leaves it empty or hidden. ──
+@ZigTileHead = Group {
   @Anchor = ();
-  @Width = 132;
-  Anchor: (...@Anchor, Width: @Width, Height: $ZK.@ZigControlHeight);
+  @Foot = 24;
+  Anchor: (...@Anchor);
   LayoutMode: Left;
-  Padding: (Horizontal: 10);
-  Style: $ZS.@ZigSegmentStyle;
 
-  Group #Check {
-    Anchor: (Width: 16, Height: 16, Top: 8, Right: 4);
-    Background: (TexturePath: "../Common/Checkmark.png", Color: $ZK.@ZigToneDoneText);
-    Visible: false;
+  @ZigPicture #Pic {
+    @Size = $ZK.@ZigPicTile;
+    @Anchor = (Top: 1, Right: $ZK.@ZigSpace2);
   }
 
-  Label #Label {
+  Group #NameCol {
     FlexWeight: 1;
-    Anchor: (Height: $ZK.@ZigControlHeight);
-    Text: "";
-    Style: $ZX.@ZigButtonLabelStyle;
-  }
+    LayoutMode: Top;
 
-  Group #Dot {
-    Anchor: (Width: 8, Height: 8, Top: 12, Left: 4);
-    Background: (TexturePath: "../Common/Glyphs/Dot.png", Color: $ZK.@ZigToneLiveFill);
-    Visible: false;
+    Label #Name {
+      Text: "";
+      Style: (...$ZX.@ZigHeadStyle, FontSize: $ZT.@ZigFontBody, TextColor: $ZK.@ZigInkStrong, Wrap: true);
+    }
+
+    Group #LevelLine {
+      LayoutMode: Left;
+
+      Group #LevelStrut {
+        Anchor: (Width: 0, Height: @Foot);
+      }
+
+      Label #Sub {
+        FlexWeight: 1;
+        Text: "";
+        Style: (...$ZX.@ZigCaptionStyle, Wrap: true);
+      }
+
+      @ZigPill #Badge {
+        @Anchor = (Left: 6);
+        Visible: false;
+      }
+
+      Label #Level {
+        Anchor: (Width: 52, Height: @Foot, Left: $ZK.@ZigSpace1);
+        Text: "";
+        Style: (FontSize: $ZT.@ZigFontDisplayLarge, TextColor: $ZK.@ZigMarkLit, RenderBold: true, FontName: "Secondary", HorizontalAlignment: End, VerticalAlignment: Center, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: $ZT.@ZigFontSubtitle);
+      }
+    }
   }
 };
 
-// ── @ZigSegmentTwoLine: @ZigSegment at 132 x 44, its label wrapping onto a second line instead of cut off, for a row
-// of choices whose names can run long (a season and its year). The same ids, so SegmentPainter paints either. Its
-// label is never narrower than about 80px, far over the one ellipsis under which a two-line label crashes the client. ──
-@ZigSegmentTwoLine = Button {
+// ── @ZigSegment: one choice of a segmented control, @Width wide and at least @Least high (132 x 32 unless the instance
+// says: 128 in Pages/ZigSegmentNarrow.ui, 144 x 44 in Pages/ZigSegmentTwoLine.ui): a choice tile, the Memories tile at
+// rest and the gold selected tile once chosen (ZigSegmentStyle, swapped to ZigSegmentOnStyle; Common/ZigStyles.ui). ──
+// #Check marks a choice taken part in (a year) or in use (a build); #Lock marks one not open yet; #Dot marks one that is
+// live. Its label wraps, never ends in "...", and the tile grows with it from @Least (#SegStrut): so no instance, root
+// or row holding one fixes a height. The label breaks a word only when that word alone is wider than the tile, so the
+// sides are kept to 2: a word has 128, 124 or 140 to itself (20 or so less beside a mark). What a mark says is on the
+// tile's tooltip.
+@ZigSegment = Button {
   @Anchor = ();
-  Anchor: (...@Anchor, Width: 132, Height: 44);
+  @Width = 132;
+  @Least = $ZK.@ZigControlHeight;
+  Anchor: (...@Anchor, Width: @Width);
   LayoutMode: Left;
-  Padding: (Horizontal: 10);
+  Padding: (Horizontal: 2);
   Style: $ZS.@ZigSegmentStyle;
+  TextTooltipStyle: $C.@DefaultTextTooltipStyle;
+
+  Group #SegStrut {
+    Anchor: (Width: 0, Height: @Least);
+  }
 
   Group #Check {
-    Anchor: (Width: 16, Height: 16, Top: 14, Right: 4);
-    Background: (TexturePath: "../Common/Checkmark.png", Color: $ZK.@ZigToneDoneText);
+    Anchor: (Width: 16, Left: 4, Right: 2);
+    LayoutMode: Middle;
     Visible: false;
+
+    Group #CheckGlyph {
+      Anchor: (Width: 16, Height: 16);
+      Background: (TexturePath: "../Common/Checkmark.png", Color: $ZK.@ZigToneDoneText);
+    }
+  }
+
+  Group #Lock {
+    Anchor: (Width: 16, Left: 4, Right: 2);
+    LayoutMode: Middle;
+    Visible: false;
+
+    Group #LockGlyph {
+      Anchor: (Width: 16, Height: 16);
+      Background: (TexturePath: "../Common/Glyphs/Lock.png", Color: $ZK.@ZigInkBody);
+    }
   }
 
   Label #Label {
     FlexWeight: 1;
-    Anchor: (Height: 44);
     Text: "";
-    Style: (...$ZX.@ZigButtonLabelStyle, ShrinkTextToFit: false, Wrap: true, WrapMaxLines: 2);
+    Style: $ZX.@ZigChoiceLabelStyle;
   }
 
   Group #Dot {
-    Anchor: (Width: 8, Height: 8, Top: 18, Left: 4);
-    Background: (TexturePath: "../Common/Glyphs/Dot.png", Color: $ZK.@ZigToneLiveFill);
+    Anchor: (Width: 8, Left: 2, Right: 6);
+    LayoutMode: Middle;
     Visible: false;
+
+    Group #DotGlyph {
+      Anchor: (Width: 8, Height: 8);
+      Background: (TexturePath: "../Common/Glyphs/Dot.png", Color: $ZK.@ZigToneLiveFill);
+    }
   }
 };
 
@@ -393,7 +446,8 @@ $ZS = "ZigStyles.ui";
 // .TextSpans, in the branch's colour), #ColPoints (the points spent in it), #ColNext (how far the next row is; the
 // small board hides it), #ColBar (3px in the branch's colour), then #Rows, where the rows are appended. It fills the
 // column its appended root sets (three branches at 280, four at 207, as one whole Anchor the board's painter sets);
-// @Head is the head's height and @Points the points' width. A long name shrinks, never under 13, then ends in "...". ──
+// @Head is the head's height and @Points the points' width. A long name shrinks, never under 13, then ends in "...",
+// whole on its tooltip. ──
 @ZigTreeColumn = Group {
   @Anchor = ();
   @Head = 46;
@@ -412,7 +466,8 @@ $ZS = "ZigStyles.ui";
       Label #ColName {
         FlexWeight: 1;
         Text: "";
-        Style: (...$ZX.@ZigHeadStyle, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: $ZT.@ZigFontCaption, Wrap: true, WrapMaxLines: 1);
+        Style: (...$ZX.@ZigHeadStyle, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: $ZT.@ZigFontCaption);
+        TextTooltipStyle: $C.@DefaultTextTooltipStyle;
       }
 
       Label #ColPoints {

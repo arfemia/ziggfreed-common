@@ -261,6 +261,8 @@ class KitSelectorsTest {
                 EventData.of("Year", "2026"));
         SegmentPainter.append(r.cmd(), r.events(), "#Years", Message.raw("All"), false, false, false,
                 EventData.of("Year", "all"));
+        SegmentPainter.lock(r.cmd(), "#Years[1] #Seg");
+        SegmentPainter.tooltip(r.cmd(), "#Years[1] #Seg", Message.raw("Build 2: locked"));
         SegmentPainter.appendNarrow(r.cmd(), r.events(), "#Years", Message.raw("2025"), false, true, false,
                 EventData.of("Year", "2025"));
         r.cmd().clear("#Views");
@@ -635,8 +637,7 @@ class KitSelectorsTest {
                         Message.raw("3 points"), Tone.COLLECT, Pill.of(Message.raw("P1"), Tone.DONE), false),
                 new TrackTile("b", Picture.NONE, Message.raw("Axes"), null, Message.raw("1"), null, List.of(), null,
                         null, Tone.NEUTRAL, null, true)), tile -> EventData.of("Track", tile.id()));
-        String run = TilePainter.sideSection(r.cmd(), "#Runs", 0, Message.raw("Combat"), Message.raw("2 skills"),
-                TilePainter.compactRunHeight(2, 5));
+        String run = TilePainter.sideSection(r.cmd(), "#Runs", 0, Message.raw("Combat"), Message.raw("2 skills"));
         TilePainter.trackTilesCompact(r.cmd(), r.events(), run, List.of(
                 new TrackTile("a", Picture.texture(TEXTURE), Message.raw("Swords"), Message.raw("38%"),
                         Message.raw("52"), new Progress(38, 100), cells, Message.raw("51 to 60"),

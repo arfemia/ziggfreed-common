@@ -65,8 +65,8 @@ $F.@ZigDecoratedFrame {
       }
 
       Group #Filters {
-        LayoutMode: Left;
-        Anchor: (Height: $ZK.@ZigControlHeight, Bottom: $ZK.@ZigSpace3);
+        LayoutMode: LeftWrap;
+        Anchor: (Bottom: $ZK.@ZigSpace3);
       }
 
       Group #Tiles {
