@@ -120,6 +120,7 @@ NOTICE_BOARD = "Zc_Hub_Notice_Board"
 LORE_WELCOME = "Zc_Hub_Lore_Welcome"
 LORE_WORK_ORDER = "Zc_Hub_Lore_Work_Order"
 LORE_KWEEBEC = "Zc_Hub_Lore_Kweebec"
+SKYLIGHT_GLASS = "Zc_Hub_Skylight_Glass"    # glass that keeps rain and snow out; the game's own glass lets them through
 
 
 def m(x):
