@@ -7,7 +7,7 @@ apply from: "$rootDir/gradle/zc-module.gradle"
 // re-implements a phase, a bar, an add spawner or a music cue: what the engine does, the engine does.
 //
 // It depends on the primitive floor and the three vocabularies a payout needs (loot, presentation,
-// world) plus the pure scaling fold, and NEVER on a domain engine: no zc-instance, zc-objectives,
+// world) plus zc-scaling (no class here calls it), and NEVER on a domain engine: no zc-instance, zc-objectives,
 // zc-progression, zc-dialogue or zc-commerce. Those reach THIS module through its native events and
 // the seams the wiring root fills (EncounterSeams), never the other way round. EncounterEdgeTest
 // fails the build on a forbidden import, so a convenient reach-up cannot ship by accident.
@@ -25,7 +25,7 @@ dependencies {
     implementation project(':zc-loot')
     // The authored FeedbackMoment engine a run's beats fire through.
     implementation project(':zc-presentation')
-    // The pure power fold a party's aggregated power is folded with.
+    // zc-scaling, the pure power fold and difficulty engine. No class of this module calls it.
     implementation project(':zc-scaling')
     // The engine asset-store swap a test building a real ItemStack from an id runs under.
     testImplementation(testFixtures(project(':zc-core')))
