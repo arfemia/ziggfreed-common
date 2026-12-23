@@ -1051,7 +1051,7 @@
     {"name":"Plant_Fern","support":15,"x":45,"y":1,"z":41},
     {"name":"Rock_Marble_Brick","support":15,"x":40,"y":1,"z":42},
     {"name":"Rock_Marble_Brick","support":15,"x":41,"y":1,"z":42},
-    {"name":"Plant_Moss_Rug_Green","support":15,"x":45,"y":1,"z":42},
+    {"name":"Rock_Marble_Brick_Ornate","support":15,"x":45,"y":1,"z":42},
     {"name":"Plant_Flower_Bushy_Blue","support":15,"x":45,"y":1,"z":43},
     {"name":"Plant_Moss_Rug_Green","support":15,"x":45,"y":1,"z":44},
     {"name":"Rock_Lime_Brick_Half","support":15,"x":48,"y":1,"z":44},
@@ -1317,6 +1317,7 @@
     {"name":"Rock_Marble_Brick_Stairs","rotation":1,"support":15,"x":42,"y":2,"z":41},
     {"name":"Rock_Marble_Brick_Stairs","support":15,"x":40,"y":2,"z":42},
     {"name":"Rock_Marble_Brick_Stairs","support":15,"x":41,"y":2,"z":42},
+    {"name":"Furniture_Temple_Light_Lantern","support":15,"x":45,"y":2,"z":42},
     {"filler":1024,"name":"Plant_Flower_Bushy_Blue","support":15,"x":45,"y":2,"z":43},
     {"name":"Rock_Marble_Brick_Beam","support":15,"x":50,"y":2,"z":44},
     {"name":"Rock_Marble_Brick_Pillar_Middle","support":15,"x":57,"y":2,"z":44},
@@ -1614,5 +1615,5 @@
   "version": 8,
   "zcDistrict": "Streets_South_East_1",
   "zcGeneratedBy": "tools/rooms/build_hub.py",
-  "zcHash": "15fa437c1e759bd101b9e512b9e4be6c4768248d"
+  "zcHash": "22d3a58f401897e7e226de352df756bbd06c1461"
 }

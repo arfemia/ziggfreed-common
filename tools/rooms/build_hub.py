@@ -88,6 +88,8 @@ STATUE = "Furniture_Temple_Light_Statue"
 BENCH = "Furniture_Temple_Light_Bench"
 TEMPLE_POT = "Furniture_Temple_Light_Pot"
 KWEEBEC_LANTERN = "Furniture_Kweebec_Lantern"
+WOOD_LANTERN = "Deco_Lantern"
+TIMBER, TIMBER_PLANKS = "Wood_Deadwood_Beam", "Wood_Deadwood_Planks"
 GRASS = "Soil_Grass_Full"
 MOSS = "Plant_Moss_Block_Green"
 MOSS_RUG = "Plant_Moss_Rug_Green"
@@ -336,6 +338,10 @@ def niche(cv, cx, cz, wall, trim, roof):
 SITE_GROUND = [("Soil_Pathway", 6), ("Soil_Gravel", 2), ("Rock_Quartzite_Cobble", 2)]
 GREEN_GROUND = [(GRASS, 9), ("Soil_Pathway", 1)]
 HEDGE = "Plant_Leaves_Oak"
+WAY_HALF, BACK_GAP = 3, 8       # half the way through a large lot, and how wide its back opens onto the ring road
+SITE_LAMPS = ((IRON, GOBLIN_BRAZIER), (TIMBER_PLANKS, WOOD_LANTERN))     # what lights that way, (post, light), by design
+TEMPLE_LAMPS = ((MARBLE_ORNATE, KWEEBEC_LANTERN), (MARBLE_BRICK, WOOD_LANTERN))
+QUARTER_LAMPS = ((QUARTZ_COBBLE, WOOD_LANTERN), ("Wood_Goldenwood_Ornate", KWEEBEC_LANTERN))
 
 
 def site(cv, salt, path_width, path_depth, soil=SITE_GROUND):
@@ -347,32 +353,55 @@ def site(cv, salt, path_width, path_depth, soil=SITE_GROUND):
     foundation(cv, STONE, STONE)
 
 
-def fence(cv, inset, gap):
-    """A goblin iron fence round the site, `inset` from the lot's edge, a post at each corner and every six blocks,
-    open `gap` blocks wide at the front."""
+def enclosure(cv, inset, gap, back=0):
+    """[(x, z, turn, post)] round the lot, `inset` from its edge, but for the `gap` open cells at the middle of its front
+    and the `back` ones at the middle of its back: `post` is "front" or "back" for the two cells beside such a gap."""
     lo, hi = cv.lo + inset, cv.hi - inset
+    rows = []
     for x, z, turn in outline(lo, lo, hi, hi):
-        if z == lo and abs(x + 0.5) <= gap / 2.0 or (x, 1, z) in cv.cells:
+        side, half = ("front", gap // 2) if z == lo else ("back", back // 2) if z == hi else (None, 0)
+        if not -half <= x < half:
+            rows.append((x, z, turn, side if half and x in (half, m(half)) else None))
+    return rows
+
+
+def fence(cv, inset, gap, back=0):
+    """A goblin iron fence round the site, `inset` from the lot's edge, a post at each corner and every six blocks,
+    open `gap` blocks wide at the front and `back` at the back, there between two posts with a brazier on each."""
+    lo, hi = cv.lo + inset, cv.hi - inset
+    for x, z, turn, post in enclosure(cv, inset, gap, back):
+        if (x, 1, z) in cv.cells:
             continue
-        if (x in (lo, hi) and z in (lo, hi)) or (z if turn else x) % 6 == 0:
+        if post == "back":
+            low_lamp(cv, x, z, IRON, GOBLIN_BRAZIER)
+        elif (x in (lo, hi) and z in (lo, hi)) or (z if turn else x) % 6 == 0:
             column(cv, x, z, 1, 2, IRON)
         else:
             cv.put(x, 1, z, IRON_FENCE, turn)
 
 
-def hedge(cv, inset, gap):
-    """A clipped hedge one block high round the lot, `inset` from its edge, a lantern on a marble post either side of
-    the way in, open `gap` blocks wide at the front."""
-    lo, hi = cv.lo + inset, cv.hi - inset
-    half = gap // 2
-    for x, z, _ in outline(lo, lo, hi, hi):
-        if z == lo and -half <= x < half:
-            continue
-        if z == lo and x in (half, -half - 1):
-            cv.put(x, 1, z, MARBLE_ORNATE)
-            cv.put(x, 2, z, LANTERN)
+def hedge(cv, inset, gap, back=0):
+    """A clipped hedge one block high round the lot, `inset` from its edge, open `gap` blocks wide at the front and `back`
+    at the back, a lamp on a marble post either side of each: the temple's pale lantern in front, a warm one behind."""
+    for x, z, _, post in enclosure(cv, inset, gap, back):
+        if post:
+            low_lamp(cv, x, z, MARBLE_ORNATE, LANTERN if post == "front" else KWEEBEC_LANTERN)
         else:
             cv.put(x, 1, z, HEDGE, over=False)
+
+
+def low_lamp(cv, x, z, post, light, y=1):
+    """A light at a walker's waist, on one block of `post` standing on the floor at Y `y`."""
+    cv.put(x, y, z, post)
+    cv.put(x, y + 1, z, light)
+
+
+def way_lamps(cv, rows, kinds, y=1):
+    """Low lamps in pairs either side of the way through a large lot, in the rows `rows`: `kinds` [(post, light)] take
+    turns along the way and across it. A light of level 13 keeps the way at level 6 for three rows before and behind."""
+    for i, z in enumerate(rows):
+        for k, x in enumerate((m(WAY_HALF), WAY_HALF)):
+            low_lamp(cv, x, z, *kinds[(i + k) % len(kinds)], y=y)
 
 
 def scaffold_tower(cv, x0, z0, height, levels):
@@ -434,11 +463,16 @@ def builders_pipe(cv, ground=QUARTZ):
     cv.put(7, 1, -14, CRATE)
 
 
-def large_site(info, number, soil=SITE_GROUND, path_depth=18):
-    """A large unbuilt lot begun: its ground, the way in, the sign, two braziers and the builder's pipe."""
+def large_site(info, number, soil=SITE_GROUND, lamps=SITE_LAMPS):
+    """A large unbuilt lot begun: its ground, the sign, two braziers, the builder's pipe, and a cobbled way from the middle
+    of its front to the middle of its back, where a landmark stands across the ring road. A design keeps that way open
+    past whatever it builds: WAY_HALF cells to each side, no step over half a block, four clear rows, `lamps` along it."""
     cv = ck.Canvas(info, hk.SPANS["Large"], "Scaffold_Large_%03d" % number, STAMP, below=4)
-    site(cv, "large%d" % number, 6, path_depth, soil)
+    site(cv, "large%d" % number, 2 * WAY_HALF, cv.span, soil)
+    half = BACK_GAP // 2
+    cv.fill(-half, 0, cv.hi - 3, half - 1, 0, cv.hi, QUARTZ_COBBLE)
     builders_pipe(cv)
+    way_lamps(cv, (cv.lo + 3, cv.lo + 9, cv.lo + 15), lamps)
     cv.put(5, 1, cv.lo + 3, SIGN_BUILDING, ck.facing("N"))
     for x in (m(6), 6):
         column(cv, x, cv.lo + 2, 1, 2, IRON)
@@ -448,15 +482,20 @@ def large_site(info, number, soil=SITE_GROUND, path_depth=18):
 
 def rising_hall(info):
     """A great hall a few courses up: its raised floor and walls, an iron frame for the upper floor, scaffold towers, a
-    crane, stock piles and the goblins' site office, inside their fence."""
+    crane, stock piles and the goblins' site office, inside their fence. The way runs up onto its floor at the front
+    door, between the first drums of its two rows of columns, and out by a gap left in the back wall, whose courses step
+    down to it under a beam on two props."""
     cv = large_site(info, 1)
     bx0, bz0, bx1, bz1 = -14, -11, 13, 17
     cv.fill(bx0, 0, bz0, bx1, 0, bz1, QUARTZ)
-    cv.fill(bx0 + 1, 1, bz0 + 1, bx1 - 1, 1, bz1 - 1, QUARTZ_SMOOTH)
+    laid = patches("hall-floor", [(QUARTZ_SMOOTH, 6), (QUARTZ, 3), (QUARTZ_COBBLE, 2)], 3)
+    cv.fill(bx0 + 1, 1, bz0 + 1, bx1 - 1, 1, bz1 - 1,
+            lambda x, y, z: QUARTZ_SMOOTH if m(WAY_HALF) < x < WAY_HALF else laid(x, y, z))
     rise = {}
     for x in range(bx0, bx1 + 1):
-        rise[(x, bz1)] = 7 if x < 0 else 4
-        rise[(x, bz0)] = 0 if abs(x + 0.5) <= 3 else (5 if x < -6 else 3)
+        beside = max(x, m(x)) - WAY_HALF        # 0 in the course next to the way, less on the way itself
+        rise[(x, bz1)] = 0 if beside < 0 else min(7 if x < 0 else 4, 2 + beside)
+        rise[(x, bz0)] = 0 if beside < 0 else (5 if x < -6 else 3)
     for z in range(bz0, bz1 + 1):
         rise[(bx0, z)] = 8 if z > 4 else 5
         rise[(bx1, z)] = 2 + (z - bz0) // 6
@@ -470,33 +509,51 @@ def rising_hall(info):
     for x, z in ((bx0, bz0), (bx1, bz0), (bx0, bz1), (bx1, bz1)):
         done = (x, z) != (bx1, bz0)
         pillar(cv, x, z, 10 if done else 5, QUARTZ_PILLAR_BASE, QUARTZ_PILLAR, MARBLE_ORNATE if done else None)
-    for x in (bx0 + 7, bx1 - 7):
-        column(cv, x, bz1 - 6, 2, 8, IRON)
-    for x in range(bx0 + 1, bx1):
-        cv.put(x, 9, bz1 - 6, IRON_HALF, over=False)
+    for z, out in ((bz0, bz0 - 1), (bz1, bz1 + 1)):      # half a block up onto the floor, and down off it
+        cv.fill(m(WAY_HALF) + 1, 1, z, WAY_HALF - 1, 1, out, QUARTZ_HALF)
+        low_lamp(cv, m(WAY_HALF), out, QUARTZ_DECO, GOBLIN_BRAZIER)
+        low_lamp(cv, WAY_HALF, out, QUARTZ_DECO, WOOD_LANTERN)
+    drums = ((bz0 + 7, 4, 2), (bz0 + 14, 3, 5), (bz0 + 21, 5, 3))
+    way_lamps(cv, [z for z, _, _ in drums], ((QUARTZ_PILLAR_BASE, WOOD_LANTERN), (QUARTZ, GOBLIN_BRAZIER)), y=2)
+    for z, west, east in drums:
+        pillar(cv, m(WAY_HALF + 1), z, west, QUARTZ_PILLAR_BASE, QUARTZ_PILLAR, y=2)
+        pillar(cv, WAY_HALF + 1, z, east, QUARTZ_PILLAR_BASE, QUARTZ_PILLAR, y=2)
+    for x in (m(WAY_HALF), WAY_HALF):
+        column(cv, x, bz1, 1, 6, TIMBER)
+    cv.fill(m(WAY_HALF + 1), 7, bz1, WAY_HALF + 1, 7, bz1, TIMBER_PLANKS)
+    for x in (m(WAY_HALF) + 1, WAY_HALF - 1):
+        cv.put(x, 6, bz1, WOOD_LANTERN + "_Ceiling")
+    for x in (bx0 + 7, bx1 - 7, bx1 - 1):
+        column(cv, x, bz1 - 6, 2, 9, IRON)      # up through the frame, whose beams lie flush with the deck's top
+    for x in range(bx0 + 1, bx1):       # open over the way, so the landmark behind shows whole
+        if not bx0 + 7 < x < bx1 - 7:
+            cv.put(x, 9, bz1 - 6, IRON_HALF, ck.RAISED, over=False)
     for z in range(bz1 - 6, bz1):
-        cv.put(bx0 + 7, 9, z, IRON_HALF, over=False)
-        cv.put(bx1 - 7, 9, z, IRON_HALF, over=False)
+        cv.put(bx0 + 7, 9, z, IRON_HALF, ck.RAISED, over=False)
+        cv.put(bx1 - 7, 9, z, IRON_HALF, ck.RAISED, over=False)
     for x in range(bx0 + 1, bx0 + 7):
         for z in range(bz1 - 5, bz1):
             cv.put(x, 9, z, IRON_PLATFORM, over=False)
     scaffold_tower(cv, bx0 - 4, 2, 10, (5, 9))
     scaffold_tower(cv, bx0 - 4, 9, 7, (5,))
     scaffold_tower(cv, bx1 + 2, bz0 - 1, 9, (4, 8))
-    crane(cv, bx1 - 4, bz1 - 3, 18, 11, CRATE, y=2)
+    crane(cv, bx1 + 9, 6, 18, 12, CRATE)        # in the yard, off the line of sight to the landmark behind
     yard(cv, -25, -22, "large-yard")
     yard(cv, 19, -24, "large-yard2")
     yard(cv, 18, 22, "large-yard3")
     yard(cv, -26, 20, "large-yard4")
     site_office(cv, -24, -8)
-    fence(cv, 2, 14)
+    way_lamps(cv, (24,), SITE_LAMPS)
+    fence(cv, 2, 14, BACK_GAP)
     return cv
 
 
 def rising_theatre(info):
     """An open-air theatre half built: a round stage in the temple's marble, stone tiers rising round its back, whole
-    on the west and still a few courses short on the east, where the scaffolding stands, under old trees."""
-    cv = large_site(info, 2, GREEN_GROUND, 22)
+    on the west and still a few courses short on the east, where the scaffolding stands, under old trees. The way crosses
+    the stage between its fire bowls and goes on level through the tiers, lamps set in their cut ends, under a marble
+    gate where it passes the top one."""
+    cv = large_site(info, 2, GREEN_GROUND, TEMPLE_LAMPS)
     cx, cz = 0, 2
     for z in range(cz - 21, cz + 24):
         for x in range(cx - 23, cx + 23):
@@ -504,10 +561,10 @@ def rising_theatre(info):
             r = math.hypot(u, v)
             if r <= 9.5:
                 cv.put(x, 0, z, CHALK if r <= 2 else MARBLE_ORNATE if 7.5 < r <= 8.5 else MARBLE)
-            elif r <= 22.5 and v > -abs(u) * 0.35:
+            elif r <= 22.5 and v > -abs(u) * 0.35 and abs(u) > WAY_HALF:
                 tier = int((r - 9.5) // 2.6)
                 built = tier + 1 if u < 5 or tier < 2 else 0
-                aisle = abs(u) <= 1.5 or abs(abs(u) - v) <= 1.1
+                aisle = abs(abs(u) - v) <= 1.1
                 if built:
                     column(cv, x, z, 0, built - 1, QUARTZ)
                     cv.put(x, built, z, QUARTZ_SMOOTH if aisle else MARBLE_BRICK if tier % 2 else QUARTZ_DECO)
@@ -516,8 +573,20 @@ def rising_theatre(info):
     for a, h in ((-8, 6), (-5, 6), (4, 6), (7, 3)):
         pillar(cv, a, cz - 8, h, MARBLE_PILLAR_BASE, MARBLE_PILLAR, MARBLE_ORNATE if h == 6 else None,
                LANTERN if h == 6 else None)
-    for x in range(-8, -4):
-        cv.put(x, 8, cz - 8, MARBLE_BRICK, over=False)
+    for x in range(-7, -5):             # the lintel, from cap to cap
+        cv.put(x, 7, cz - 8, MARBLE_BRICK)
+    way_lamps(cv, (cz - 13, cz + 25), TEMPLE_LAMPS)
+    for x in (m(WAY_HALF + 1), WAY_HALF + 1):
+        for z in (cz - 5, cz + 4):
+            cv.put(x, 1, z, BRAZIER)
+    gate = cz + 21
+    for x in (m(WAY_HALF), WAY_HALF):
+        for z in (cz + 11, cz + 18):    # on the lowest tier, then in the cut ends of the higher ones
+            cv.put(x, 2, z, KWEEBEC_LANTERN)
+        pillar(cv, x, gate, 7, MARBLE_PILLAR_BASE, MARBLE_PILLAR)
+    cv.fill(m(WAY_HALF + 1), 8, gate, WAY_HALF + 1, 8, gate, MARBLE_BRICK)
+    cv.fill(m(WAY_HALF + 1), 9, gate, WAY_HALF + 1, 9, gate,
+            lambda x, y, z: MARBLE_HALF if m(WAY_HALF + 1) < x <= WAY_HALF else MARBLE_ORNATE)
     scaffold_tower(cv, 12, 11, 7, (3, 6))
     scaffold_tower(cv, 17, 4, 5, (4,))
     crane(cv, 24, 14, 13, 9, QUARTZ_DECO)
@@ -525,7 +594,7 @@ def rising_theatre(info):
     yard(cv, 22, 23, "theatre-yard2")
     for x, z in ((-23, -20), (-24, 25)):
         vanilla(cv, x, 0, z, BEECHES, "theatre-tree")
-    hedge(cv, 1, 14)
+    hedge(cv, 1, 14, BACK_GAP)
     scatter(cv, prefab_roots(), cv.lo + 2, cv.lo + 2, cv.hi - 2, cv.hi - 2, FLOWERS, "theatre-flowers", 16,
             only_on=(GRASS,))
     return cv
@@ -533,10 +602,13 @@ def rising_theatre(info):
 
 def rising_quarter(info):
     """A quarter of houses for newcomers: two of the Enkindled's stone houses (the game's own) either side of a lane,
-    a third plot still a frame, a flower bed where the lane ends and a market stall already up."""
-    cv = large_site(info, 3, GREEN_GROUND, 22)
-    cv.fill(-3, 0, -10, 2, 0, 12, QUARTZ_COBBLE)
+    a third plot still a frame, a market stall already up, and a flower bed the lane parts round on its way out."""
+    cv = large_site(info, 3, GREEN_GROUND, QUARTER_LAMPS)
     cv.fill(-10, 0, -9, 9, 0, -7, QUARTZ_COBBLE)
+    for z in range(9, 28):
+        for x in range(-9, 10):
+            if math.hypot(x, z - 18) <= 9.5:
+                cv.put(x, 0, z, QUARTZ_COBBLE)
     hub_stand(cv, -19, 2, HOUSES_LARGE[0], 3)
     hub_stand(cv, 19, 4, HOUSES_LARGE[1], 1)
     hub_stand(cv, 0, 18, FLOWERBED[0], 0)
@@ -553,14 +625,20 @@ def rising_quarter(info):
         vanilla(cv, x, 0, z, YOUNG_BEECHES, "quarter-tree")
     for x, z in ((-6, -4), (5, 8)):
         lamp_post(cv, x, z, "quarter-lamp")
-    hedge(cv, 1, 14)
+    way_lamps(cv, (-11, -5, 1, 7), QUARTER_LAMPS)
+    for x, z in ((-4, 18), (4, 17), (1, 14), (0, 22)):      # on the flower bed's own stone rim
+        cv.put(x, 2, z, KWEEBEC_LANTERN)
+    for i, (x, z) in enumerate(((-9, 12), (8, 12), (-9, 24), (8, 24))):
+        low_lamp(cv, x, z, *QUARTER_LAMPS[i % 2])
+    hedge(cv, 1, 14, BACK_GAP)
     scatter(cv, prefab_roots(), cv.lo + 2, cv.lo + 2, cv.hi - 2, cv.hi - 2, FLOWERS, "quarter-flowers", 14,
             only_on=(GRASS,))
     return cv
 
 
 def timber_frame(cv, x0, z0, x1, z1, height, y=1):
-    """A house's timber frame on a stone sill: oak posts, beams across them and the ridge of a roof to come."""
+    """A house's timber frame on a stone sill: oak posts, beams across them, stepped rafters at either end and
+    the ridge of a roof to come."""
     trunk = BEECH_TRUNK
     for x, z, _ in outline(x0, z0, x1, z1):
         cv.put(x, y, z, QUARTZ_COBBLE, over=False)
@@ -572,8 +650,8 @@ def timber_frame(cv, x0, z0, x1, z1, height, y=1):
         cv.put(x, y + height, z, "Wood_Goldenwood_Planks", over=False)
     for k in range(1, (x1 - x0) // 2 + 1):
         for x in {x0 + k, x1 - k}:
-            for z in (z0, z1):
-                cv.put(x, y + height + k, z, trunk, over=False)
+            for z in (z0, z1):          # each step on a block that joins it to the one below
+                column(cv, x, z, y + height + max(k - 1, 1), y + height + k, trunk)
     for z in range(z0, z1 + 1):
         cv.put(mid, y + height + (x1 - x0) // 2, z, trunk, over=False)
 
@@ -888,10 +966,9 @@ def meadow_plants(tiles, taken):
 
 def overlooks(tiles):
     """At each side's middle the rim opens onto a paved overlook jutting past the cliff, a bench facing the view and
-    quartzite corbelling stepping in under it. Its rail stands two high, a marble wall with a bronze fence on it, which
-    the view carries through, and lantern pillars at its corners; a player can jump that, so `barrier` closes the air
-    over it. A wall or a rail runs along X unturned and keeps the turn it is drawn with (the game joins such pieces only
-    when a player places one), so each piece is turned along its own edge."""
+    quartzite corbelling stepping in under it. Its rail is a marble wall under a player's eye, with lantern pillars at its
+    corners; he can jump that, so `barrier` closes the air over it. A wall runs along X unturned and keeps the turn it is
+    drawn with (the game joins such pieces only when a player places one), so each piece is turned along its own edge."""
     half = OVERLOOK["half"]
     for side in SIDES:
         o0, o1 = overlook_span(side)
@@ -911,7 +988,6 @@ def overlooks(tiles):
                     else:
                         turn = 1 if (side in ("N", "S")) == (o != o1) else 0
                         tiles.put(x, 1, z, MARBLE_WALL, turn)
-                        tiles.put(x, 2, z, BRONZE_FENCE, turn)
         bx, bz = side_cell(side, 0, o1 - 2)
         tiles.put(bx, 1, bz, BENCH, ck.facing(side))
 

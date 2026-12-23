@@ -7,6 +7,7 @@ drawn in and read through the kit's probe. Under a minute; run from the reposito
   overlook, past whatever landmark stands on the way.
 - Each avenue is clear through the ring and its gateway, seven wide and four high, and so is the way under each landmark
   that has one.
+- A player who walks out along either side of the bell tower comes round it to the overlook, the way through its foot shut.
 - Every landmark stands on ground: nothing of its lowest row hangs in the air.
 - Nobody walks, jumps or climbs out of the hub. A jumper from the arrival rises 3.5 blocks a move (a jump of 2.2, then his
   hands on a ledge), leaps as far as his fall lets him and climbs every vine and ladder (probe.Leaper); he never stands on
@@ -93,6 +94,17 @@ class HubLandmarksTest(unittest.TestCase):
                     for y in range(1, 5):
                         self.assertIsNone(self.probe.boxes.get((x, y, z)),
                                           "under the landmark %s at %s" % (side, (x, y, z)))
+
+    def test_the_way_round_the_bell_tower(self):
+        _, o0, o1 = bh.LANDMARKS["N"]
+        through = {bh.side_cell("N", a, o) for a in range(-2, 2) for o in range(o0 + 3, o1)}
+        goal = bh.side_cell("N", 0, o1 + 2)
+        for a, other in ((8, -9), (-9, 8)):
+            shut = through | {bh.side_cell("N", other, o) for o in range(o0, o1 + 3)}
+            feet = {c: heights for c, heights in self.feet.items() if c not in shut and bh.side_coords("N", *c)[1] >= 1}
+            x, z = bh.side_cell("N", a, 6)
+            seen = {(c[0], c[2]) for c in self.probe.walk(feet, (x, 1.0, z), STEP, DOWN)}
+            self.assertTrue(goal in seen, "from beside the tower at %s" % ((x, z),))
 
     def test_landmarks_stand_on_ground(self):
         marks = {n: m for n, m in self.land.marks.items() if n.startswith("Landmark_") and "Cloth" not in n}

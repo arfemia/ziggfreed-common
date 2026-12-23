@@ -81,11 +81,19 @@ def corners(tiles, x, z):
 
 
 def old_tree(tiles, x, z):
-    """An old red maple whose crown covers the whole square, a stone seat round its roots."""
+    """An old red maple whose crown covers the whole square, a stone seat round its roots with a Kweebec lantern on each
+    side of it."""
     turns = 1                       # so that no bough reaches a street lamp's lantern: a light used wakes what it touches
     bh.hub_stand(tiles, x, z, OLD_MAPLE, turns)
     at = next(c for c, (key, _) in tiles.children.items() if key == OLD_MAPLE and (c[0], c[2]) == (x, z))
-    roots = {c for c in ck.child_cells(bh.prefab_roots(), OLD_MAPLE, at, turns) if c[1] in (1, 2)}
+    wood = {c for c, b in ck.child_cells(bh.prefab_roots(), OLD_MAPLE, at, turns).items() if b and "_Trunk" in b[0]}
+    for u, y, v in sorted(wood):                          # its trunk comes down to the ground on every side
+        if y in (3, 4) and math.hypot(u - x + 0.5, v - z + 0.5) < 3:
+            for low in range(1, y):
+                if (u, low, v) not in wood:
+                    tiles.put(u, low, v, "Wood_Maple_Trunk")
+                    wood.add((u, low, v))
+    roots = {c for c in wood if c[1] in (1, 2)}
     sown = ck.pick([("Plant_Petals_Red", 5), ("Plant_Fern", 2), ("Plant_Flower_Common_White", 2),
                     ("Plant_Grass_Lush_Short", 3)], "maple-foot")
     for v in range(-5, 5):
@@ -94,6 +102,9 @@ def old_tree(tiles, x, z):
             if (x + u, 1, z + v) in roots or r > 4.3:
                 continue
             tiles.put(x + u, 1, z + v, "Rock_Marble_Brick_Half" if r > 3.4 else sown(x + u, 1, z + v))
+    for u, v in ((-4, -2), (1, -4), (3, 1), (-2, 3)):
+        tiles.put(x + u, 1, z + v, bh.MARBLE_BRICK)
+        tiles.put(x + u, 2, z + v, bh.KWEEBEC_LANTERN)
     for (cx, cz), (ix, iz), n in corners(tiles, x, z):
         tiles.put(cx, 1, cz, bh.MARBLE_PILLAR_BASE)
         tiles.put(cx, 2, cz, bh.MARBLE_ORNATE)
@@ -104,7 +115,8 @@ def old_tree(tiles, x, z):
 
 def rising_statue(tiles, x, z):
     """The goblins are raising a robed figure of the old temple: it stands to one shoulder, its head still hangs from
-    the crane, a scaffold climbs its side."""
+    the crane, a scaffold climbs its side. They work into the night: braziers on two corners of its step, a lantern under
+    the scaffold's deck and one behind."""
     def layer(y, cells, block):
         for u, v in cells:
             tiles.put(x + u, y, z + v, block)
@@ -139,7 +151,8 @@ def rising_statue(tiles, x, z):
     for y in (4, 8):
         for u in (2, 3):
             for v in range(-3, 3):
-                if v in (-3, 2):                          # a full block on each post, the thin deck flush with its top
+                # a full block on each post and over the lantern, the thin deck flush with its top
+                if v in (-3, 2) or (u, y, v) == (2, 4, 0):
                     tiles.put(x + u, y, z + v, "Wood_Deadwood_Planks")
                 else:
                     tiles.put(x + u, y, z + v, "Wood_Deadwood_Planks_Half", ck.RAISED)
@@ -147,6 +160,12 @@ def rising_statue(tiles, x, z):
         tiles.put(x + 3, 9, z + v, "Wood_Deadwood_Fence", 1)
     for y in (1, 2, 3):
         tiles.put(x + 3, y, z, "Furniture_Goblin_Ladder", ck.facing("E"))
+    tiles.put(x + 2, 3, z, "Deco_Lantern_Ceiling")
+    for u, v in ((-3, -3), (-3, 2)):
+        tiles.put(x + u, 1, z + v, bh.IRON)
+        tiles.put(x + u, 2, z + v, bh.GOBLIN_BRAZIER)
+    tiles.put(x + 1, 1, z - 3, bh.IRON)
+    tiles.put(x + 1, 2, z - 3, "Deco_Lantern")
     tiles.put(x + 2, 9, z - 1, "Deco_Bucket")
     tiles.put(x + 2, 5, z - 2, bh.QUARTZ)
     for y in range(1, 17):                                # the crane, its mast behind the figure
@@ -159,7 +178,8 @@ def rising_statue(tiles, x, z):
         tiles.put(x, y, z, bh.IRON_CHAINS)
     layer(12, box(-1, -1, 0, 0), bh.MARBLE)               # the head, a hood over its brow, swinging over the neck
     layer(13, box(-1, -1, 0, 0), bh.MARBLE_BRICK)
-    layer(14, box(-1, -1, 0, 0), bh.MARBLE_HALF)
+    layer(14, [(-1, -1), (-1, 0), (0, -1)], bh.MARBLE_HALF)
+    tiles.put(x, 14, z, bh.MARBLE)                        # whole where the chain holds it
     for u in (-1, 0):
         tiles.put(x + u, 13, z + 1, bh.MARBLE_HALF)
     stock = ((bh.IRON_STACK, bh.QUARTZ), (bh.CRATE, bh.BARREL), (bh.QUARTZ, bh.QUARTZ_HALF), (bh.SCRAP, bh.SACK))
@@ -172,7 +192,8 @@ def rising_statue(tiles, x, z):
 
 
 def covered_well(tiles, x, z):
-    """A roofed well with its rope and bucket, bright cloth strung from corner to corner round the square over it."""
+    """A roofed well with its rope and bucket, a lantern on a stone at two corners of its step, bright cloth strung from
+    corner to corner round the square over it."""
     for v in range(-3, 3):
         for u in range(-3, 3):
             edge = max(u + 0.5, -u - 0.5, v + 0.5, -v - 0.5)
@@ -183,6 +204,9 @@ def covered_well(tiles, x, z):
                 tiles.put(x + u, 1, z + v, bh.QUARTZ_DECO if (u + v) % 2 else bh.QUARTZ_COBBLE)
             else:
                 tiles.put(x + u, 1, z + v, "Soil_Clay_Smooth_Cyan_Half")
+    for u, v in ((-3, 2), (2, -3)):
+        tiles.put(x + u, 1, z + v, bh.QUARTZ_DECO)
+        tiles.put(x + u, 2, z + v, "Deco_Lantern")
     for u in (-2, 1):
         for v in (-2, 1):
             for y in range(2, 6):
@@ -268,6 +292,9 @@ def old_fountain(tiles, x, z):
             if max(abs(u), abs(v)) == 5 and min(abs(u), abs(v)) >= 1 and salted_noise(x + u, z + v, 2, "overgrown") > 0.45:
                 tiles.put(x + u, 1, z + v, wild(x + u, 1, z + v))
                 tiles.put(x + u, 0, z + v, bh.MOSS)
+    for u, v in ((5, 2), (-2, 5), (-5, -2), (2, -5)):      # the temple's own lanterns, one before each side of its rim
+        tiles.put(x + u, 1, z + v, bh.MARBLE_ORNATE)
+        tiles.put(x + u, 2, z + v, bh.LANTERN)
     for (cx, cz), (ix, iz), n in corners(tiles, x, z):
         high = (6, 2, 8, 3)[n]
         tiles.put(cx, 1, cz, bh.MARBLE_PILLAR_BASE)
@@ -311,8 +338,8 @@ def goblin_mast(f):
     for i in (-1, 0, 1):
         for j in (0, 1, 2):
             f.put(i, 1, j, bh.IRON if (i, j) == (0, 1) else "Metal_Goblin_Iron_Smooth_Half")
-            if (i, j) != (0, 1):
-                f.put(i, 6, j, bh.IRON_PLATFORM)
+            if (i, j) != (0, 1):        # whole at the corners, where the chains hang
+                f.put(i, 6, j, bh.IRON if i and j != 1 else bh.IRON_PLATFORM)
     f.column(0, 1, 2, 6, bh.PIPE_GLOWY)
     f.put(0, 7, 1, bh.IRON_ORNATE)
     f.put(0, 8, 1, bh.GOBLIN_BRAZIER)
@@ -331,7 +358,7 @@ def market_shade(f):
         f.put(i, 5, 2, "Cloth_Roof_" + ("Red" if i else "Yellow"), "back")
     for i, look in ((-1, "left"), (1, "right")):
         f.put(i, 5, 1, "Cloth_Roof_Yellow", look)
-    f.put(0, 6, 1, "Wood_Hardwood_Ornate")
+    f.column(0, 1, 5, 6, "Wood_Hardwood_Ornate")          # its head, whole where the cloth meets it
     f.put(0, 7, 1, "Deco_Lantern")
     f.put(-1, 1, 1, bh.BARREL)
     f.put(1, 1, 1, bh.CRATE, "front")

@@ -578,14 +578,14 @@ def pergola(q):
                 continue
             roll = q.one(range(10), "leaf", u, v)
             lane = min(abs(u + 0.5), abs(v + 0.5)) < 2.4
-            if roll < 8:
-                q.put(u, top, v, bloom if q.one(range(3), "bloom", u // 2, v // 2) == 0 else leaf)
-                if roll < 3:
-                    q.put(u, top + 1, v, leaf)
-                if roll > 5 and not lane:
-                    q.put(u, top - 1, v, bloom)
+            if lane and (u in (6, -7) or v in (6, -7)):
+                q.put(u, top, v, "Wood_Goldenwood_Planks")      # the rafter from post to post over a lane's mouth
             else:
-                q.put(u, top, v, "Wood_Goldenwood_Fence", 1 if abs(u) < abs(v) else 0)
+                q.put(u, top, v, bloom if q.one(range(3), "bloom", u // 2, v // 2) == 0 else leaf)
+            if roll < 3:
+                q.put(u, top + 1, v, leaf)
+            if roll > 5 and not lane:
+                q.put(u, top - 1, v, bloom)
     # Under it three beds, each its own colour, with a stone rim to sit on.
     for (a, b), (one, two) in zip(CORNERS, bays.BEDS["North_West"]):
         if (a, b) == (1, 1):
@@ -660,14 +660,12 @@ def crane(q):
 
 def yard_stock(q):
     """What the builders have left about the square's edges, between its corners and the lanes."""
-    # Dressed blocks on sleepers, the top course begun.
-    for u in (-5, -3):
-        for v in (-8, -7):
-            q.put(u, 1, v, "Wood_Deadwood_Beam", ck.LYING)
-    q.put(-4, 1, -8, "Wood_Deadwood_Planks_Half")
-    q.fill(-5, 2, -8, -3, 2, -7, lambda u, y, v: bh.QUARTZ_SMOOTH if v == -8 or u != -4 else None)
-    q.put(-5, 3, -8, bh.QUARTZ_DECO)
-    q.put(-4, 3, -8, bh.QUARTZ_HALF)
+    # Dressed blocks laid down in a course on the paving, the next begun on it.
+    q.fill(-5, 1, -8, -3, 1, -7, lambda u, y, v: bh.QUARTZ_SMOOTH if v == -8 or u != -4 else bh.QUARTZ_HALF)
+    q.put(-5, 2, -8, bh.QUARTZ_DECO)
+    q.put(-4, 2, -8, bh.QUARTZ_SMOOTH)
+    q.put(-3, 2, -8, bh.QUARTZ_HALF)
+    q.put(-5, 2, -7, bh.QUARTZ_HALF)
     # A barrow of sand, its wheel to the middle, a pail and a heap beside it.
     q.put(5, 1, -4, nooks.WAGON_WHEELS)
     q.put(6, 1, -4, "Wood_Hardwood_Planks")
@@ -722,10 +720,10 @@ def market_cross(q):
     q.put(5, 8, -7, "Wood_Hardwood_Beam")
     q.put(5, 9, -7, "Cloth_Block_Wool_Red")
     q.put(6, 9, -7, "Cloth_Block_Wool_Red_Half")
-    for u in (5, 6):            # the balance: two pans on chains
-        q.put(u, 4, -6, "Deco_Iron_Chain_Small")
-        q.put(u, 3, -6, "Deco_Iron_Chain_Small")
-        q.put(u, 2, -6, "Deco_Bucket")
+    for u, foot in ((5, 3), (6, 4)):        # the balance: a pan on each chain, the goods' side down
+        for y in range(foot, 5):
+            q.put(u, y, -6, "Deco_Iron_Chain_Small")
+        q.put(u, foot - 1, -6, "Wood_Hardwood_Planks_Half", ck.RAISED)
     q.put(6, 1, -8, "Furniture_Village_Counter", ck.facing("S"))
     q.put(6, 2, -8, "Halloween_Basket_Straw")
     q.put(5, 2, -8, "Plant_Crop_Tomato_Item")

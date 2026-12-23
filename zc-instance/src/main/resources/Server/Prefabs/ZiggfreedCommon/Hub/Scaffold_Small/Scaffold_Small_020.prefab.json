@@ -12358,6 +12358,28 @@
       "z": -11
     },
     {
+      "name": "Rock_Marble_Brick_Ornate",
+      "support": 15,
+      "x": -4,
+      "y": 1,
+      "z": -11
+    },
+    {
+      "name": "Zc_Hub_Sign_Building",
+      "rotation": 2,
+      "support": 15,
+      "x": 2,
+      "y": 1,
+      "z": -11
+    },
+    {
+      "name": "Rock_Marble_Brick_Ornate",
+      "support": 15,
+      "x": 3,
+      "y": 1,
+      "z": -11
+    },
+    {
       "name": "Plant_Leaves_Oak",
       "support": 15,
       "x": 11,
@@ -12372,7 +12394,7 @@
       "z": -10
     },
     {
-      "name": "Rock_Marble_Brick_Ornate",
+      "name": "Plant_Grass_Lush_Short",
       "support": 15,
       "x": -4,
       "y": 1,
@@ -12386,8 +12408,7 @@
       "z": -10
     },
     {
-      "name": "Zc_Hub_Sign_Building",
-      "rotation": 2,
+      "name": "Plant_Grass_Lush_Short",
       "support": 15,
       "x": 3,
       "y": 1,
@@ -12415,9 +12436,23 @@
       "z": -9
     },
     {
+      "name": "Wood_Goldenwood_Ornate",
+      "support": 15,
+      "x": -9,
+      "y": 1,
+      "z": -9
+    },
+    {
       "name": "Plant_Petals_White",
       "support": 15,
       "x": 2,
+      "y": 1,
+      "z": -9
+    },
+    {
+      "name": "Wood_Goldenwood_Ornate",
+      "support": 15,
+      "x": 9,
       "y": 1,
       "z": -9
     },
@@ -12502,6 +12537,13 @@
       "name": "Plant_Petals_White",
       "support": 15,
       "x": -5,
+      "y": 1,
+      "z": -7
+    },
+    {
+      "name": "Wood_Goldenwood_Ornate",
+      "support": 15,
+      "x": 6,
       "y": 1,
       "z": -7
     },
@@ -12639,6 +12681,13 @@
       "z": -3
     },
     {
+      "name": "Wood_Goldenwood_Ornate",
+      "support": 15,
+      "x": -3,
+      "y": 1,
+      "z": -3
+    },
+    {
       "name": "Plant_Petals_White",
       "support": 15,
       "x": 2,
@@ -12674,6 +12723,13 @@
       "z": -2
     },
     {
+      "name": "Wood_Goldenwood_Ornate",
+      "support": 15,
+      "x": -9,
+      "y": 1,
+      "z": -2
+    },
+    {
       "name": "Plant_Petals_White",
       "support": 15,
       "x": -4,
@@ -12698,6 +12754,13 @@
       "name": "Plant_Flower_Common_White",
       "support": 15,
       "x": 6,
+      "y": 1,
+      "z": -2
+    },
+    {
+      "name": "Wood_Goldenwood_Ornate",
+      "support": 15,
+      "x": 10,
       "y": 1,
       "z": -2
     },
@@ -12878,6 +12941,13 @@
       "z": 2
     },
     {
+      "name": "Wood_Goldenwood_Ornate",
+      "support": 15,
+      "x": 2,
+      "y": 1,
+      "z": 2
+    },
+    {
       "name": "Wood_Goldenwood_Beam",
       "support": 15,
       "x": 7,
@@ -12913,7 +12983,7 @@
       "z": 3
     },
     {
-      "name": "Plant_Petals_White",
+      "name": "Wood_Goldenwood_Ornate",
       "support": 15,
       "x": 6,
       "y": 1,
@@ -12948,7 +13018,7 @@
       "z": 4
     },
     {
-      "name": "Plant_Grass_Lush_Short",
+      "name": "Wood_Goldenwood_Ornate",
       "support": 15,
       "x": -8,
       "y": 1,
@@ -13207,6 +13277,20 @@
       "z": 9
     },
     {
+      "name": "Wood_Goldenwood_Ornate",
+      "support": 15,
+      "x": -8,
+      "y": 1,
+      "z": 9
+    },
+    {
+      "name": "Wood_Goldenwood_Ornate",
+      "support": 15,
+      "x": 8,
+      "y": 1,
+      "z": 9
+    },
+    {
       "name": "Plant_Leaves_Oak",
       "support": 15,
       "x": 11,
@@ -13459,20 +13543,48 @@
       "z": -12
     },
     {
-      "name": "Plant_Leaves_Beech",
+      "name": "Wood_Goldenwood_Beam",
       "support": 15,
       "x": -4,
       "y": 2,
-      "z": -10
+      "z": -11
     },
     {
       "filler": 1024,
       "name": "Zc_Hub_Sign_Building",
       "rotation": 2,
       "support": 15,
+      "x": 2,
+      "y": 2,
+      "z": -11
+    },
+    {
+      "name": "Wood_Goldenwood_Beam",
+      "support": 15,
       "x": 3,
       "y": 2,
-      "z": -10
+      "z": -11
+    },
+    {
+      "name": "Furniture_Kweebec_Lantern",
+      "support": 15,
+      "x": -9,
+      "y": 2,
+      "z": -9
+    },
+    {
+      "name": "Furniture_Kweebec_Lantern",
+      "support": 15,
+      "x": 9,
+      "y": 2,
+      "z": -9
+    },
+    {
+      "name": "Furniture_Kweebec_Lantern",
+      "support": 15,
+      "x": 6,
+      "y": 2,
+      "z": -7
     },
     {
       "name": "Wood_Apple_Trunk",
@@ -13494,6 +13606,27 @@
       "x": 4,
       "y": 2,
       "z": -4
+    },
+    {
+      "name": "Furniture_Kweebec_Lantern",
+      "support": 15,
+      "x": -3,
+      "y": 2,
+      "z": -3
+    },
+    {
+      "name": "Furniture_Kweebec_Lantern",
+      "support": 15,
+      "x": -9,
+      "y": 2,
+      "z": -2
+    },
+    {
+      "name": "Furniture_Kweebec_Lantern",
+      "support": 15,
+      "x": 10,
+      "y": 2,
+      "z": -2
     },
     {
       "name": "Wood_Apple_Trunk",
@@ -13523,6 +13656,27 @@
       "x": 4,
       "y": 2,
       "z": 1
+    },
+    {
+      "name": "Furniture_Kweebec_Lantern",
+      "support": 15,
+      "x": 2,
+      "y": 2,
+      "z": 2
+    },
+    {
+      "name": "Furniture_Kweebec_Lantern",
+      "support": 15,
+      "x": 6,
+      "y": 2,
+      "z": 3
+    },
+    {
+      "name": "Furniture_Kweebec_Lantern",
+      "support": 15,
+      "x": -8,
+      "y": 2,
+      "z": 4
     },
     {
       "name": "Wood_Apple_Trunk",
@@ -13565,6 +13719,20 @@
       "x": 2,
       "y": 2,
       "z": 8
+    },
+    {
+      "name": "Furniture_Kweebec_Lantern",
+      "support": 15,
+      "x": -8,
+      "y": 2,
+      "z": 9
+    },
+    {
+      "name": "Furniture_Kweebec_Lantern",
+      "support": 15,
+      "x": 8,
+      "y": 2,
+      "z": 9
     },
     {
       "name": "Wood_Goldenwood_Beam",
@@ -13595,6 +13763,20 @@
       "z": 10
     },
     {
+      "name": "Wood_Goldenwood_Beam",
+      "support": 15,
+      "x": -4,
+      "y": 3,
+      "z": -11
+    },
+    {
+      "name": "Wood_Goldenwood_Beam",
+      "support": 15,
+      "x": 3,
+      "y": 3,
+      "z": -11
+    },
+    {
       "name": "Wood_Apple_Trunk",
       "support": 15,
       "x": -10,
@@ -13699,6 +13881,34 @@
       "x": 2,
       "y": 3,
       "z": 10
+    },
+    {
+      "name": "Wood_Goldenwood_Beam",
+      "support": 15,
+      "x": -4,
+      "y": 4,
+      "z": -11
+    },
+    {
+      "name": "Furniture_Kweebec_Lantern_Ceiling",
+      "support": 15,
+      "x": -3,
+      "y": 4,
+      "z": -11
+    },
+    {
+      "name": "Furniture_Kweebec_Lantern_Ceiling",
+      "support": 15,
+      "x": 2,
+      "y": 4,
+      "z": -11
+    },
+    {
+      "name": "Wood_Goldenwood_Beam",
+      "support": 15,
+      "x": 3,
+      "y": 4,
+      "z": -11
     },
     {
       "name": "Plant_Leaves_Apple",
@@ -14605,18 +14815,116 @@
       "z": 9
     },
     {
-      "name": "Wood_Goldenwood_Beam",
+      "name": "Furniture_Kweebec_Lantern_Ceiling",
       "support": 15,
       "x": -3,
       "y": 4,
       "z": 10
     },
     {
-      "name": "Wood_Goldenwood_Beam",
+      "name": "Furniture_Kweebec_Lantern_Ceiling",
       "support": 15,
       "x": 2,
       "y": 4,
       "z": 10
+    },
+    {
+      "name": "Wood_Goldenwood_Ornate",
+      "support": 15,
+      "x": -4,
+      "y": 5,
+      "z": -11
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": -3,
+      "y": 5,
+      "z": -11
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": -2,
+      "y": 5,
+      "z": -11
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": -1,
+      "y": 5,
+      "z": -11
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": 0,
+      "y": 5,
+      "z": -11
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": 1,
+      "y": 5,
+      "z": -11
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": 2,
+      "y": 5,
+      "z": -11
+    },
+    {
+      "name": "Wood_Goldenwood_Ornate",
+      "support": 15,
+      "x": 3,
+      "y": 5,
+      "z": -11
+    },
+    {
+      "name": "Plant_Leaves_Apple",
+      "support": 15,
+      "x": -4,
+      "y": 5,
+      "z": -10
+    },
+    {
+      "name": "Plant_Leaves_Apple",
+      "support": 15,
+      "x": -2,
+      "y": 5,
+      "z": -10
+    },
+    {
+      "name": "Plant_Leaves_Apple",
+      "support": 15,
+      "x": -1,
+      "y": 5,
+      "z": -10
+    },
+    {
+      "name": "Plant_Leaves_Apple",
+      "support": 15,
+      "x": 0,
+      "y": 5,
+      "z": -10
+    },
+    {
+      "name": "Plant_Leaves_Apple",
+      "support": 15,
+      "x": 1,
+      "y": 5,
+      "z": -10
+    },
+    {
+      "name": "Plant_Leaves_Beech",
+      "support": 15,
+      "x": 3,
+      "y": 5,
+      "z": -10
     },
     {
       "name": "Plant_Leaves_Apple",
@@ -14792,10 +15100,80 @@
       "x": 3,
       "y": 5,
       "z": 10
+    },
+    {
+      "name": "Plant_Leaves_Apple",
+      "support": 15,
+      "x": -4,
+      "y": 6,
+      "z": -11
+    },
+    {
+      "name": "Plant_Leaves_Apple",
+      "support": 15,
+      "x": -3,
+      "y": 6,
+      "z": -11
+    },
+    {
+      "name": "Plant_Leaves_Beech",
+      "support": 15,
+      "x": -2,
+      "y": 6,
+      "z": -11
+    },
+    {
+      "name": "Plant_Leaves_Apple",
+      "support": 15,
+      "x": -1,
+      "y": 6,
+      "z": -11
+    },
+    {
+      "name": "Plant_Leaves_Beech",
+      "support": 15,
+      "x": 0,
+      "y": 6,
+      "z": -11
+    },
+    {
+      "name": "Plant_Leaves_Apple",
+      "support": 15,
+      "x": 1,
+      "y": 6,
+      "z": -11
+    },
+    {
+      "name": "Plant_Leaves_Apple",
+      "support": 15,
+      "x": 2,
+      "y": 6,
+      "z": -11
+    },
+    {
+      "name": "Plant_Leaves_Apple",
+      "support": 15,
+      "x": 3,
+      "y": 6,
+      "z": -11
+    },
+    {
+      "name": "Plant_Leaves_Apple",
+      "support": 15,
+      "x": -4,
+      "y": 7,
+      "z": -11
+    },
+    {
+      "name": "Plant_Leaves_Apple",
+      "support": 15,
+      "x": 1,
+      "y": 7,
+      "z": -11
     }
   ],
   "version": 8,
   "zcDistrict": "Scaffold_Small_020",
   "zcGeneratedBy": "tools/rooms/build_hub.py",
-  "zcHash": "b7421b33bd34005c4e8afb905d99be6e1e0e61e2"
+  "zcHash": "eef0bc93822bbba0fb5b532e07b6a0c8f6512481"
 }

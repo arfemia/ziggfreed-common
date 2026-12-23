@@ -12290,6 +12290,28 @@
       "z": -11
     },
     {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": -4,
+      "y": 1,
+      "z": -11
+    },
+    {
+      "name": "Zc_Hub_Sign_Building",
+      "rotation": 2,
+      "support": 15,
+      "x": 2,
+      "y": 1,
+      "z": -11
+    },
+    {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": 3,
+      "y": 1,
+      "z": -11
+    },
+    {
       "name": "Metal_Goblin_Iron_Fence",
       "support": 15,
       "x": 4,
@@ -12347,21 +12369,6 @@
       "z": -10
     },
     {
-      "name": "Metal_Goblin_Iron",
-      "support": 15,
-      "x": -4,
-      "y": 1,
-      "z": -10
-    },
-    {
-      "name": "Zc_Hub_Sign_Building",
-      "rotation": 2,
-      "support": 15,
-      "x": 3,
-      "y": 1,
-      "z": -10
-    },
-    {
       "name": "Metal_Goblin_Iron_Fence",
       "rotation": 1,
       "support": 15,
@@ -12427,6 +12434,27 @@
     {
       "name": "Metal_Goblin_Iron",
       "support": 15,
+      "x": -3,
+      "y": 1,
+      "z": -6
+    },
+    {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": 2,
+      "y": 1,
+      "z": -6
+    },
+    {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": 8,
+      "y": 1,
+      "z": -6
+    },
+    {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
       "x": 10,
       "y": 1,
       "z": -6
@@ -12436,6 +12464,13 @@
       "rotation": 1,
       "support": 15,
       "x": -11,
+      "y": 1,
+      "z": -5
+    },
+    {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": -9,
       "y": 1,
       "z": -5
     },
@@ -12728,6 +12763,13 @@
       "z": 1
     },
     {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": 8,
+      "y": 1,
+      "z": 1
+    },
+    {
       "name": "Metal_Goblin_Iron_Fence",
       "rotation": 1,
       "support": 15,
@@ -12740,6 +12782,13 @@
       "rotation": 1,
       "support": 15,
       "x": -11,
+      "y": 1,
+      "z": 2
+    },
+    {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": -9,
       "y": 1,
       "z": 2
     },
@@ -12807,6 +12856,20 @@
       "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -6,
+      "y": 1,
+      "z": 4
+    },
+    {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": -4,
+      "y": 1,
+      "z": 4
+    },
+    {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": 3,
       "y": 1,
       "z": 4
     },
@@ -12999,8 +13062,7 @@
       "z": 8
     },
     {
-      "name": "Metal_Goblin_Iron_Fence",
-      "rotation": 1,
+      "name": "Metal_Goblin_Iron",
       "support": 15,
       "x": 10,
       "y": 1,
@@ -13011,6 +13073,20 @@
       "rotation": 1,
       "support": 15,
       "x": -11,
+      "y": 1,
+      "z": 9
+    },
+    {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": -6,
+      "y": 1,
+      "z": 9
+    },
+    {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": 4,
       "y": 1,
       "z": 9
     },
@@ -13193,6 +13269,29 @@
     {
       "name": "Metal_Goblin_Iron",
       "support": 15,
+      "x": -4,
+      "y": 2,
+      "z": -11
+    },
+    {
+      "filler": 1024,
+      "name": "Zc_Hub_Sign_Building",
+      "rotation": 2,
+      "support": 15,
+      "x": 2,
+      "y": 2,
+      "z": -11
+    },
+    {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": 3,
+      "y": 2,
+      "z": -11
+    },
+    {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
       "x": 6,
       "y": 2,
       "z": -11
@@ -13205,25 +13304,30 @@
       "z": -11
     },
     {
-      "name": "Metal_Goblin_Iron_Stack",
-      "support": 15,
-      "x": -4,
-      "y": 2,
-      "z": -10
-    },
-    {
-      "filler": 1024,
-      "name": "Zc_Hub_Sign_Building",
-      "rotation": 2,
-      "support": 15,
-      "x": 3,
-      "y": 2,
-      "z": -10
-    },
-    {
       "name": "Metal_Goblin_Iron",
       "support": 15,
       "x": -11,
+      "y": 2,
+      "z": -6
+    },
+    {
+      "name": "Furniture_Goblin_Brazier",
+      "support": 15,
+      "x": -3,
+      "y": 2,
+      "z": -6
+    },
+    {
+      "name": "Furniture_Goblin_Brazier",
+      "support": 15,
+      "x": 2,
+      "y": 2,
+      "z": -6
+    },
+    {
+      "name": "Furniture_Goblin_Brazier",
+      "support": 15,
+      "x": 8,
       "y": 2,
       "z": -6
     },
@@ -13233,6 +13337,13 @@
       "x": 10,
       "y": 2,
       "z": -6
+    },
+    {
+      "name": "Furniture_Goblin_Brazier",
+      "support": 15,
+      "x": -9,
+      "y": 2,
+      "z": -5
     },
     {
       "name": "Wood_Beech_Trunk",
@@ -13312,6 +13423,34 @@
       "z": 1
     },
     {
+      "name": "Furniture_Goblin_Brazier",
+      "support": 15,
+      "x": 8,
+      "y": 2,
+      "z": 1
+    },
+    {
+      "name": "Furniture_Goblin_Brazier",
+      "support": 15,
+      "x": -9,
+      "y": 2,
+      "z": 2
+    },
+    {
+      "name": "Furniture_Goblin_Brazier",
+      "support": 15,
+      "x": -4,
+      "y": 2,
+      "z": 4
+    },
+    {
+      "name": "Furniture_Goblin_Brazier",
+      "support": 15,
+      "x": 3,
+      "y": 2,
+      "z": 4
+    },
+    {
       "name": "Metal_Goblin_Iron",
       "support": 15,
       "x": -11,
@@ -13373,6 +13512,27 @@
       "x": 5,
       "y": 2,
       "z": 7
+    },
+    {
+      "name": "Furniture_Goblin_Brazier",
+      "support": 15,
+      "x": 10,
+      "y": 2,
+      "z": 8
+    },
+    {
+      "name": "Furniture_Goblin_Brazier",
+      "support": 15,
+      "x": -6,
+      "y": 2,
+      "z": 9
+    },
+    {
+      "name": "Furniture_Goblin_Brazier",
+      "support": 15,
+      "x": 4,
+      "y": 2,
+      "z": 9
     },
     {
       "name": "Metal_Goblin_Iron",
@@ -13410,6 +13570,20 @@
       "z": 10
     },
     {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": -4,
+      "y": 3,
+      "z": -11
+    },
+    {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": 3,
+      "y": 3,
+      "z": -11
+    },
+    {
       "name": "Wood_Beech_Trunk",
       "support": 15,
       "x": -6,
@@ -13508,6 +13682,27 @@
       "z": 7
     },
     {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": -4,
+      "y": 4,
+      "z": -11
+    },
+    {
+      "name": "Metal_Goblin_Iron_Pipe_Long",
+      "support": 15,
+      "x": -3,
+      "y": 4,
+      "z": -11
+    },
+    {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": 3,
+      "y": 4,
+      "z": -11
+    },
+    {
       "name": "Wood_Beech_Trunk",
       "support": 15,
       "x": -6,
@@ -13555,6 +13750,62 @@
       "x": 5,
       "y": 4,
       "z": 7
+    },
+    {
+      "name": "Metal_Goblin_Iron_Ornate",
+      "support": 15,
+      "x": -4,
+      "y": 5,
+      "z": -11
+    },
+    {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": -3,
+      "y": 5,
+      "z": -11
+    },
+    {
+      "name": "Metal_Goblin_Iron_Smooth",
+      "support": 15,
+      "x": -2,
+      "y": 5,
+      "z": -11
+    },
+    {
+      "name": "Metal_Goblin_Iron_Smooth",
+      "support": 15,
+      "x": -1,
+      "y": 5,
+      "z": -11
+    },
+    {
+      "name": "Metal_Goblin_Iron_Smooth",
+      "support": 15,
+      "x": 0,
+      "y": 5,
+      "z": -11
+    },
+    {
+      "name": "Metal_Goblin_Iron_Smooth",
+      "support": 15,
+      "x": 1,
+      "y": 5,
+      "z": -11
+    },
+    {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": 2,
+      "y": 5,
+      "z": -11
+    },
+    {
+      "name": "Metal_Goblin_Iron_Ornate",
+      "support": 15,
+      "x": 3,
+      "y": 5,
+      "z": -11
     },
     {
       "name": "Wood_Beech_Trunk",
@@ -13865,9 +14116,44 @@
       "z": 7
     },
     {
+      "name": "Furniture_Goblin_Brazier",
+      "support": 15,
+      "x": -4,
+      "y": 6,
+      "z": -11
+    },
+    {
+      "name": "Furniture_Goblin_Brazier",
+      "support": 15,
+      "x": 3,
+      "y": 6,
+      "z": -11
+    },
+    {
+      "name": "Furniture_Goblin_Brazier",
+      "support": 15,
+      "x": -6,
+      "y": 6,
+      "z": -4
+    },
+    {
       "name": "Wood_Beech_Trunk",
       "support": 15,
       "x": -5,
+      "y": 6,
+      "z": -4
+    },
+    {
+      "name": "Wood_Beech_Trunk",
+      "support": 15,
+      "x": -4,
+      "y": 6,
+      "z": -4
+    },
+    {
+      "name": "Wood_Beech_Trunk",
+      "support": 15,
+      "x": 3,
       "y": 6,
       "z": -4
     },
@@ -13879,9 +14165,30 @@
       "z": -4
     },
     {
+      "name": "Furniture_Goblin_Brazier",
+      "support": 15,
+      "x": 5,
+      "y": 6,
+      "z": -4
+    },
+    {
       "name": "Wood_Beech_Trunk",
       "support": 15,
       "x": -5,
+      "y": 6,
+      "z": 7
+    },
+    {
+      "name": "Wood_Beech_Trunk",
+      "support": 15,
+      "x": -4,
+      "y": 6,
+      "z": 7
+    },
+    {
+      "name": "Wood_Beech_Trunk",
+      "support": 15,
+      "x": 3,
       "y": 6,
       "z": 7
     },
@@ -13896,6 +14203,20 @@
       "name": "Wood_Beech_Trunk",
       "support": 15,
       "x": -4,
+      "y": 7,
+      "z": -4
+    },
+    {
+      "name": "Wood_Beech_Trunk",
+      "support": 15,
+      "x": -3,
+      "y": 7,
+      "z": -4
+    },
+    {
+      "name": "Wood_Beech_Trunk",
+      "support": 15,
+      "x": 2,
       "y": 7,
       "z": -4
     },
@@ -13910,6 +14231,20 @@
       "name": "Wood_Beech_Trunk",
       "support": 15,
       "x": -4,
+      "y": 7,
+      "z": 7
+    },
+    {
+      "name": "Wood_Beech_Trunk",
+      "support": 15,
+      "x": -3,
+      "y": 7,
+      "z": 7
+    },
+    {
+      "name": "Wood_Beech_Trunk",
+      "support": 15,
+      "x": 2,
       "y": 7,
       "z": 7
     },
@@ -13924,6 +14259,20 @@
       "name": "Wood_Beech_Trunk",
       "support": 15,
       "x": -3,
+      "y": 8,
+      "z": -4
+    },
+    {
+      "name": "Wood_Beech_Trunk",
+      "support": 15,
+      "x": -2,
+      "y": 8,
+      "z": -4
+    },
+    {
+      "name": "Wood_Beech_Trunk",
+      "support": 15,
+      "x": 1,
       "y": 8,
       "z": -4
     },
@@ -13938,6 +14287,20 @@
       "name": "Wood_Beech_Trunk",
       "support": 15,
       "x": -3,
+      "y": 8,
+      "z": 7
+    },
+    {
+      "name": "Wood_Beech_Trunk",
+      "support": 15,
+      "x": -2,
+      "y": 8,
+      "z": 7
+    },
+    {
+      "name": "Wood_Beech_Trunk",
+      "support": 15,
+      "x": 1,
       "y": 8,
       "z": 7
     },
@@ -13952,6 +14315,20 @@
       "name": "Wood_Beech_Trunk",
       "support": 15,
       "x": -2,
+      "y": 9,
+      "z": -4
+    },
+    {
+      "name": "Wood_Beech_Trunk",
+      "support": 15,
+      "x": -1,
+      "y": 9,
+      "z": -4
+    },
+    {
+      "name": "Wood_Beech_Trunk",
+      "support": 15,
+      "x": 0,
       "y": 9,
       "z": -4
     },
@@ -13966,6 +14343,20 @@
       "name": "Wood_Beech_Trunk",
       "support": 15,
       "x": -2,
+      "y": 9,
+      "z": 7
+    },
+    {
+      "name": "Wood_Beech_Trunk",
+      "support": 15,
+      "x": -1,
+      "y": 9,
+      "z": 7
+    },
+    {
+      "name": "Wood_Beech_Trunk",
+      "support": 15,
+      "x": 0,
       "y": 9,
       "z": 7
     },
@@ -14078,5 +14469,5 @@
   "version": 8,
   "zcDistrict": "Scaffold_Small_001",
   "zcGeneratedBy": "tools/rooms/build_hub.py",
-  "zcHash": "68bdee0c94882217533b1fd10988bde8e6d0ff8b"
+  "zcHash": "efcf6cc59565360a07d90e96934b1d5fd06cc8a3"
 }

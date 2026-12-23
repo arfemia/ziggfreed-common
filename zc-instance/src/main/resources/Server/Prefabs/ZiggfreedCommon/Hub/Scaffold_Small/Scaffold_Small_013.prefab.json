@@ -10645,7 +10645,7 @@
       "z": 2
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Crystal_Blue_Block",
       "support": 15,
       "x": 0,
       "y": 0,
@@ -10778,7 +10778,7 @@
       "z": 3
     },
     {
-      "name": "Rock_Marble_Brick",
+      "name": "Rock_Crystal_Blue_Block",
       "support": 15,
       "x": -5,
       "y": 0,
@@ -10841,7 +10841,7 @@
       "z": 3
     },
     {
-      "name": "Rock_Marble_Brick_Smooth",
+      "name": "Rock_Crystal_Blue_Block",
       "support": 15,
       "x": 4,
       "y": 0,
@@ -11443,7 +11443,7 @@
       "z": 7
     },
     {
-      "name": "Rock_Marble_Brick",
+      "name": "Rock_Crystal_Blue_Block",
       "support": 15,
       "x": -6,
       "y": 0,
@@ -11478,7 +11478,7 @@
       "z": 7
     },
     {
-      "name": "Rock_Marble_Brick",
+      "name": "Rock_Crystal_Blue_Block",
       "support": 15,
       "x": -1,
       "y": 0,
@@ -12244,6 +12244,13 @@
       "name": "Rubble_Marble",
       "support": 15,
       "x": -11,
+      "y": 1,
+      "z": -11
+    },
+    {
+      "name": "Rock_Marble_Brick_Ornate",
+      "support": 15,
+      "x": -4,
       "y": 1,
       "z": -11
     },
@@ -12255,14 +12262,15 @@
       "z": -11
     },
     {
-      "name": "Rubble_Marble",
+      "name": "Zc_Hub_Sign_Building",
+      "rotation": 2,
       "support": 15,
       "x": 2,
       "y": 1,
       "z": -11
     },
     {
-      "name": "Plant_Flower_Common_White",
+      "name": "Rock_Marble_Brick_Ornate",
       "support": 15,
       "x": 3,
       "y": 1,
@@ -12288,21 +12296,6 @@
       "x": 10,
       "y": 1,
       "z": -11
-    },
-    {
-      "name": "Rock_Marble_Brick_Ornate",
-      "support": 15,
-      "x": -4,
-      "y": 1,
-      "z": -10
-    },
-    {
-      "name": "Zc_Hub_Sign_Building",
-      "rotation": 2,
-      "support": 15,
-      "x": 3,
-      "y": 1,
-      "z": -10
     },
     {
       "name": "Rubble_Marble",
@@ -12480,6 +12473,13 @@
       "z": -5
     },
     {
+      "name": "Rock_Marble_Brick_Ornate",
+      "support": 15,
+      "x": -7,
+      "y": 1,
+      "z": -5
+    },
+    {
       "name": "Plant_Grass_Lush",
       "support": 15,
       "x": -4,
@@ -12490,6 +12490,13 @@
       "name": "Plant_Grass_Lush",
       "support": 15,
       "x": -3,
+      "y": 1,
+      "z": -5
+    },
+    {
+      "name": "Rock_Marble_Brick_Ornate",
+      "support": 15,
+      "x": 6,
       "y": 1,
       "z": -5
     },
@@ -12623,6 +12630,13 @@
       "name": "Rock_Marble_Cobble",
       "support": 15,
       "x": -6,
+      "y": 1,
+      "z": -2
+    },
+    {
+      "name": "Rock_Marble_Brick_Ornate",
+      "support": 15,
+      "x": -4,
       "y": 1,
       "z": -2
     },
@@ -12795,6 +12809,13 @@
       "z": 1
     },
     {
+      "name": "Rock_Marble_Brick_Ornate",
+      "support": 15,
+      "x": -10,
+      "y": 1,
+      "z": 2
+    },
+    {
       "name": "Rock_Stone_Brick_Mossy",
       "support": 15,
       "x": -8,
@@ -12812,6 +12833,13 @@
       "name": "Plant_Flower_Common_White",
       "support": 15,
       "x": 8,
+      "y": 1,
+      "z": 2
+    },
+    {
+      "name": "Rock_Marble_Brick_Ornate",
+      "support": 15,
+      "x": 10,
       "y": 1,
       "z": 2
     },
@@ -13029,6 +13057,13 @@
       "z": 8
     },
     {
+      "name": "Rock_Marble_Brick_Ornate",
+      "support": 15,
+      "x": 10,
+      "y": 1,
+      "z": 8
+    },
+    {
       "name": "Rock_Marble_Brick_Pillar_Base",
       "support": 15,
       "x": -8,
@@ -13183,20 +13218,41 @@
       "z": 10
     },
     {
-      "name": "Rock_Marble_Brick_Pillar_Middle",
+      "name": "Rock_Marble_Brick_Ornate",
+      "support": 15,
+      "x": -4,
+      "y": 1,
+      "z": 11
+    },
+    {
+      "name": "Rock_Marble_Brick_Ornate",
+      "support": 15,
+      "x": 4,
+      "y": 1,
+      "z": 11
+    },
+    {
+      "name": "Rock_Marble_Brick_Ornate",
       "support": 15,
       "x": -4,
       "y": 2,
-      "z": -10
+      "z": -11
     },
     {
       "filler": 1024,
       "name": "Zc_Hub_Sign_Building",
       "rotation": 2,
       "support": 15,
+      "x": 2,
+      "y": 2,
+      "z": -11
+    },
+    {
+      "name": "Rock_Marble_Brick_Pillar_Middle",
+      "support": 15,
       "x": 3,
       "y": 2,
-      "z": -10
+      "z": -11
     },
     {
       "name": "Cloth_Roof_Red_Flat",
@@ -13246,6 +13302,20 @@
       "x": 9,
       "y": 2,
       "z": -6
+    },
+    {
+      "name": "Furniture_Temple_Light_Brazier",
+      "support": 15,
+      "x": -7,
+      "y": 2,
+      "z": -5
+    },
+    {
+      "name": "Furniture_Temple_Light_Brazier",
+      "support": 15,
+      "x": 6,
+      "y": 2,
+      "z": -5
     },
     {
       "name": "Cloth_Roof_Blue_Flat",
@@ -13298,6 +13368,13 @@
       "z": -2
     },
     {
+      "name": "Furniture_Temple_Light_Brazier",
+      "support": 15,
+      "x": -4,
+      "y": 2,
+      "z": -2
+    },
+    {
       "name": "Cloth_Roof_Red_Flat",
       "support": 15,
       "x": 5,
@@ -13319,7 +13396,7 @@
       "z": -2
     },
     {
-      "name": "Rock_Marble_Brick_Pillar_Middle",
+      "name": "Rock_Marble_Brick_Ornate",
       "support": 15,
       "x": -8,
       "y": 2,
@@ -13403,6 +13480,13 @@
       "z": 1
     },
     {
+      "name": "Furniture_Temple_Light_Brazier",
+      "support": 15,
+      "x": -10,
+      "y": 2,
+      "z": 2
+    },
+    {
       "name": "Plant_Moss_Rug_Green",
       "support": 15,
       "x": -8,
@@ -13413,6 +13497,13 @@
       "name": "Plant_Moss_Rug_Green",
       "support": 15,
       "x": 7,
+      "y": 2,
+      "z": 2
+    },
+    {
+      "name": "Furniture_Temple_Light_Brazier",
+      "support": 15,
+      "x": 10,
       "y": 2,
       "z": 2
     },
@@ -13551,6 +13642,13 @@
       "z": 8
     },
     {
+      "name": "Furniture_Temple_Light_Brazier",
+      "support": 15,
+      "x": 10,
+      "y": 2,
+      "z": 8
+    },
+    {
       "name": "Rock_Marble_Brick_Pillar_Middle",
       "support": 15,
       "x": -8,
@@ -13663,14 +13761,42 @@
       "z": 9
     },
     {
-      "name": "Rock_Marble_Brick_Smooth_Half",
+      "name": "Furniture_Temple_Light_Brazier",
+      "support": 15,
+      "x": -4,
+      "y": 2,
+      "z": 11
+    },
+    {
+      "name": "Furniture_Temple_Light_Brazier",
+      "support": 15,
+      "x": 4,
+      "y": 2,
+      "z": 11
+    },
+    {
+      "name": "Furniture_Temple_Light_Brazier",
+      "support": 15,
+      "x": -4,
+      "y": 3,
+      "z": -11
+    },
+    {
+      "name": "Rock_Marble_Brick_Pillar_Middle",
+      "support": 15,
+      "x": 3,
+      "y": 3,
+      "z": -11
+    },
+    {
+      "name": "Furniture_Temple_Light_Brazier",
       "support": 15,
       "x": -8,
       "y": 3,
       "z": 0
     },
     {
-      "name": "Rock_Marble_Brick_Pillar_Middle",
+      "name": "Rock_Marble_Brick_Ornate",
       "support": 15,
       "x": 7,
       "y": 3,
@@ -13831,7 +13957,14 @@
       "z": 9
     },
     {
-      "name": "Rock_Marble_Brick_Smooth_Half",
+      "name": "Rock_Marble_Brick_Pillar_Middle",
+      "support": 15,
+      "x": 3,
+      "y": 4,
+      "z": -11
+    },
+    {
+      "name": "Furniture_Temple_Light_Brazier",
       "support": 15,
       "x": 7,
       "y": 4,
@@ -13978,11 +14111,33 @@
       "z": 9
     },
     {
-      "name": "Rock_Marble_Brick_Pillar_Middle",
+      "name": "Rock_Marble_Brick_Ornate",
       "support": 15,
       "x": 7,
       "y": 4,
       "z": 9
+    },
+    {
+      "name": "Rock_Marble_Cobble_Half",
+      "rotation": 8,
+      "support": 15,
+      "x": 1,
+      "y": 5,
+      "z": -11
+    },
+    {
+      "name": "Rock_Marble_Brick",
+      "support": 15,
+      "x": 2,
+      "y": 5,
+      "z": -11
+    },
+    {
+      "name": "Rock_Marble_Brick_Ornate",
+      "support": 15,
+      "x": 3,
+      "y": 5,
+      "z": -11
     },
     {
       "name": "Metal_Goblin_Iron",
@@ -14055,21 +14210,35 @@
       "z": 9
     },
     {
-      "name": "Rock_Marble_Brick_Smooth_Half",
+      "name": "Furniture_Temple_Light_Brazier",
       "support": 15,
       "x": 7,
       "y": 5,
       "z": 9
     },
     {
-      "name": "Rock_Marble_Brick_Pillar_Middle",
+      "name": "Plant_Moss_Rug_Green",
+      "support": 15,
+      "x": 2,
+      "y": 6,
+      "z": -11
+    },
+    {
+      "name": "Furniture_Temple_Light_Brazier",
+      "support": 15,
+      "x": 3,
+      "y": 6,
+      "z": -11
+    },
+    {
+      "name": "Rock_Marble_Brick_Ornate",
       "support": 15,
       "x": -8,
       "y": 6,
       "z": 9
     },
     {
-      "name": "Rock_Marble_Brick_Ornate",
+      "name": "Furniture_Temple_Light_Brazier",
       "support": 15,
       "x": -8,
       "y": 7,
@@ -14079,5 +14248,5 @@
   "version": 8,
   "zcDistrict": "Scaffold_Small_013",
   "zcGeneratedBy": "tools/rooms/build_hub.py",
-  "zcHash": "a1d872db48247950b7651474e03bcdae009e2b34"
+  "zcHash": "1c401c22a1cb35011848605b9002522888a27c94"
 }
