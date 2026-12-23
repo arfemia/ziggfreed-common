@@ -2,7 +2,7 @@
 
 The shared library behind Ziggfreed's Hytale mods. It runs their menus, quests, shops, titles and seasonal events, so install it whenever one of them asks for it. It also opens the Temple Hub off the Forgotten Temple [TO CONFIRM] and gives server owners one menu for every owner screen.
 
-[MMO Skill Tree](https://www.curseforge.com/hytale/mods/mmo-skill-tree), [RPG Stations](https://www.curseforge.com/hytale/mods/rpg-stations), [MMO Mob Scaling](https://www.curseforge.com/hytale/mods/mmo-mob-scaling), [Seasons of Orbis](https://www.curseforge.com/hytale/mods/seasons-of-orbis), [Kweebec Nightmare](https://www.curseforge.com/hytale/mods/kweebec-nightmares) and the MMO Skill Tree content packs all need it. Parties, Records, the quest book, the Claims tab and the owner menu work with CommonLib alone, but most of what you see comes from the mods and packs built on it.
+[MMO Skill Tree](https://www.curseforge.com/hytale/mods/mmo-skill-tree), [RPG Stations](https://www.curseforge.com/hytale/mods/rpg-stations), [Ziggfreed's Mob Scaling](https://www.curseforge.com/hytale/mods/mmo-mob-scaling), [Seasons of Orbis](https://www.curseforge.com/hytale/mods/seasons-of-orbis), [Kweebec Nightmare](https://www.curseforge.com/hytale/mods/kweebec-nightmares) and the MMO Skill Tree content packs all need it. Parties, Records, the quest book, the Claims tab and the owner menu work with CommonLib alone, but most of what you see comes from the mods and packs built on it.
 
 [![Discord](https://img.shields.io/badge/Discord-Join%20Server-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/5NFdZsUxHZ) [![Ko-fi](https://img.shields.io/badge/Ko--fi-Support-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/ziggfreed)
 

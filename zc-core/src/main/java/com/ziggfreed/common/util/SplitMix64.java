@@ -9,7 +9,7 @@ package com.ziggfreed.common.util;
  *
  * <p>Not thread-safe (each roll builds its own instance); pure arithmetic, zero engine coupling.
  *
- * <p>Lifted from the MMO mob-scaling mod (its local copy is deleted; consumers import this one). Do NOT
+ * <p>Lifted from Ziggfreed's Mob Scaling (its local copy is deleted; consumers import this one). Do NOT
  * repoint an already-shipped deterministic stream at {@link #mix} unless it was bit-identical: a 3-input fold
  * with an extra constant (as in {@code StructureGiverSpawnSystem.deterministicRoll}) is NOT reproducible by
  * {@code mix(mix(a,b),c)} and swapping it changes the stream.

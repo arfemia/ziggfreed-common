@@ -30,10 +30,10 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
  * the first rather than multiplying on top of it.
  *
  * <p><b>What multiplies the whole hit.</b> A step that multiplies the whole hit before a later step adds to it (the
- * library's weak-spot and crit steps, a scaled creature's toughness) records its factor through {@link #scaleHit},
- * and every flat {@link #addToSum} or {@link #withFlat} adds afterwards lands at the product too, so a talent's flat
- * crits, takes the weak spot and meets the toughness as the rest of the hit did:
- * {@code (a + flat) * (1 + P) * weakSpot * crit * toughness} (R992). A step that refuses a hit its crit or weak spot
+ * library's weak-spot and crit steps, a scaled creature's harder hit) records its factor through {@link #scaleHit},
+ * and every flat {@link #addToSum} or {@link #withFlat} adds afterwards lands at the product too, so a later flat
+ * crits, takes the weak spot and meets every other factor as the rest of the hit did:
+ * {@code (a + flat) * (1 + P) * weakSpot * crit * factor} (R992). A step that refuses a hit its crit or weak spot
  * records nothing, so the flat is spared it as the rest of the hit is.
  *
  * <p><b>A share of another hit</b> sent on as a hit of its own has been through the attacker's side already: neither
@@ -235,7 +235,7 @@ public final class NativeOutgoing {
 
     /**
      * Record that a step multiplied the whole of {@code damage} by {@code factor} (the library's weak-spot and crit
-     * steps, a scaled creature's toughness; the caller applies it to the hit's amount), so a flat a later
+     * steps, a scaled creature's harder hit; the caller applies it to the hit's amount), so a flat a later
      * {@link #addToSum} or {@link #withFlat} adds lands at that factor too. Factors multiply; a non-finite or negative
      * one is ignored. Changes no amount.
      */
