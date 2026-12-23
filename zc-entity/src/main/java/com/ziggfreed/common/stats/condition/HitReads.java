@@ -18,6 +18,7 @@ import com.hypixel.hytale.assetstore.AssetExtraInfo;
 import com.hypixel.hytale.assetstore.map.AssetMapWithIndexes;
 import com.hypixel.hytale.component.ComponentAccessor;
 import com.hypixel.hytale.component.Ref;
+import com.hypixel.hytale.protocol.InteractionType;
 import com.hypixel.hytale.server.core.asset.type.entityeffect.config.EntityEffect;
 import com.hypixel.hytale.server.core.entity.effect.ActiveEntityEffect;
 import com.hypixel.hytale.server.core.entity.effect.EffectControllerComponent;
@@ -30,6 +31,7 @@ import com.hypixel.hytale.server.core.modules.entity.damage.DamageSourceType;
 import com.hypixel.hytale.server.core.modules.entity.damage.DeathComponent;
 import com.hypixel.hytale.server.core.modules.interaction.interaction.config.server.combat.DamageCalculator;
 import com.hypixel.hytale.server.core.modules.interaction.interaction.config.server.combat.DamageClass;
+import com.hypixel.hytale.server.core.modules.projectile.component.ProjectileLaunchContext;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.match.NamePattern;
 import com.ziggfreed.common.damage.DamageCauseIds;
@@ -41,7 +43,8 @@ import com.ziggfreed.common.damage.weakspot.WeakSpots;
  * The reads a conditional stat's {@code Hit} group asks of one hit ({@link ConditionalStatAsset.Hit}): the first hit,
  * the target's lock, distance and height, the hit's class, projectile, damage-over-time, the weapon's own head
  * branch ({@link WeakSpots#headBranch}), whether the weak-spot step paid it ({@link WeakSpots#isWeakSpot}), whether the
- * crit step made it a critical hit ({@link Crits#isCrit}) and whether
+ * crit step made it a critical hit ({@link Crits#isCrit}), whether it is a basic attack of the weapon in hand
+ * ({@link #isBasicAttack}) and whether
  * its swing struck a foe before this one (the engine's own count of a swing's hits, noted before the engine counts
  * this one, {@link #stampSwingOrder}). A proc's {@code Hit} group (zc-track's {@code proc/}) asks the same reads.
  * All but the class, the swing's order and the
@@ -83,6 +86,8 @@ public final class HitReads {
         static final MetaKey<String> TAGGED_CLASS = Damage.META_REGISTRY.registerMetaObject();
         /** The entity the damage lands on, noted as it enters the pipeline ({@link #noteTarget}). */
         static final MetaKey<Ref<EntityStore>> TARGET = Damage.META_REGISTRY.registerMetaObject();
+        /** A mod dealt this damage as the weapon's own attack ({@link #markBasicAttack}). */
+        static final MetaKey<Boolean> WEAPON_ATTACK = Damage.META_REGISTRY.registerMetaObject();
     }
 
     private HitReads() {
@@ -183,6 +188,9 @@ public final class HitReads {
             return false;
         }
         if (hit.laterTarget() != null && hit.laterTarget() != decide(accessor, damage, target).later) {
+            return false;
+        }
+        if (hit.basic() != null && hit.basic() != isBasicAttack(accessor, damage)) {
             return false;
         }
         Set<String> classes = hit.classes();
@@ -402,6 +410,76 @@ public final class HitReads {
     /** Is the hit a damage-over-time tick? */
     public static boolean isOverTime(@Nonnull Damage damage) {
         return damage.getSource() instanceof Damage.EntitySource source && source.getSourceType() == DamageSourceType.DoT;
+    }
+
+    /**
+     * Is the hit a basic attack of the weapon in its dealer's hand: a swing, a held strike or a shot from the weapon's
+     * Primary or Secondary key? It is what "your next swing" means, so a state that waits for one asks this. Read off
+     * what the engine itself notes on the hit, the rule its own ability charge follows
+     * ({@code AbilityChargeHitSystem}): the type of the chain that dealt it ({@code Damage.INTERACTION_TYPE}) and, for
+     * a projectile's hit, how that projectile was launched ({@link ProjectileLaunchContext}). An ability's hit, a
+     * weapon's signature move, a damage-over-time tick, a proc's hit, an explosion and a hit a mod deals itself are
+     * none of them, unless that mod marked the hit as the weapon's own attack ({@link #markBasicAttack}). The engine's
+     * older {@code LaunchProjectile} notes nothing on its shot, and the game still throws
+     * a spear and casts from a staff, a wand and a spellbook through it, so its shot striking a foe
+     * ({@link ProjectileHits#isOlderShot}) counts, whichever key launched it. Never throws.
+     */
+    public static boolean isBasicAttack(@Nonnull ComponentAccessor<EntityStore> accessor, @Nonnull Damage damage) {
+        try {
+            if (isOverTime(damage)) {
+                return false;
+            }
+            InteractionType dealtBy = damage.getIfPresentMetaObject(Damage.INTERACTION_TYPE);
+            Ref<EntityStore> projectile = dealtBy == InteractionType.ProjectileHit
+                    ? ProjectileHits.projectileOf(damage) : null;
+            ProjectileLaunchContext launch = projectile == null ? null
+                    : accessor.getComponent(projectile, ProjectileLaunchContext.getComponentType());
+            return basicAttack(Boolean.TRUE.equals(damage.getIfPresentMetaObject(Meta.WEAPON_ATTACK)), dealtBy,
+                    launch == null ? null : launch.getInteractionType(),
+                    launch != null && launch.isLaunchedByWeapon(),
+                    dealtBy == null && ProjectileHits.isOlderShot(accessor, damage));
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    /**
+     * Mark {@code damage} as a basic attack of the weapon in its dealer's hand ({@link #isBasicAttack}), before it is
+     * dealt: for a mod that deals the weapon's own attack itself, in place of the game's (a talent that turns a held
+     * shot into another), since the engine notes how it was dealt only on the hits its own steps deal. A hit beside the
+     * attack (an ability's, a proc's, a zone's tick) is never marked. Never throws.
+     */
+    public static void markBasicAttack(@Nonnull Damage damage) {
+        try {
+            damage.putMetaObject(Meta.WEAPON_ATTACK, Boolean.TRUE);
+        } catch (Throwable ignored) {
+            // A meta store that cannot be written: the hit reads as the engine noted it.
+        }
+    }
+
+    /**
+     * {@link #isBasicAttack}'s decision: {@code marked} is whether the mod that dealt the hit marked it as the weapon's
+     * own attack, {@code dealtBy} the type of the chain that dealt it, {@code launchedBy}
+     * the type of the chain that launched its projectile, {@code byWeapon} whether a weapon launched it,
+     * {@code olderShot} whether it is a shot of the engine's older launch, which names no chain. Pure.
+     */
+    static boolean basicAttack(boolean marked, @Nullable InteractionType dealtBy, @Nullable InteractionType launchedBy,
+            boolean byWeapon, boolean olderShot) {
+        if (marked) {
+            return true;
+        }
+        if (dealtBy == null) {
+            return olderShot;
+        }
+        if (dealtBy == InteractionType.ProjectileHit) {
+            return byWeapon && isAttackKey(launchedBy);
+        }
+        return isAttackKey(dealtBy);
+    }
+
+    /** A weapon attacks from its Primary key, and some (a staff, a spellbook, a bash) from their Secondary too. */
+    private static boolean isAttackKey(@Nullable InteractionType type) {
+        return type == InteractionType.Primary || type == InteractionType.Secondary;
     }
 
     /** The hit's first-hit answer and class, decided on its first damage and shared by the rest of the strike. */

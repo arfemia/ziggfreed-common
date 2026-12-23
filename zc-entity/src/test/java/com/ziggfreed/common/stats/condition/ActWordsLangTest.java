@@ -62,7 +62,8 @@ class ActWordsLangTest {
                     + " \"Hit\": { \"FirstHit\": " + flag + ", \"NotTargeted\": " + flag + ", \"MinDistance\": 2.5,"
                     + " \"MaxDistance\": 9, \"MinHeightAbove\": 3, \"Classes\": [ \"Light\", \"Charged\", \"Signature\" ],"
                     + " \"Projectile\": " + flag + ", \"OverTime\": " + flag + ", \"Headshot\": " + flag + ","
-                    + " \"WeakSpot\": " + flag + ", \"LaterTarget\": " + flag + ", \"Crit\": " + flag + " },"
+                    + " \"WeakSpot\": " + flag + ", \"LaterTarget\": " + flag + ", \"Basic\": " + flag + ","
+                    + " \"Crit\": " + flag + " },"
                     + " \"Inverse\": " + flag + " }");
             assertShipped(((ActCondition) hit).words());
         }

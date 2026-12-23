@@ -828,8 +828,8 @@ public final class Procs {
     /**
      * Does the move behind the moment pass the proc's {@code Ability} group? A cast reads the root its chain started
      * from and the ability its consumer named; a hit reads the root of the attacker's chain that dealt it
-     * ({@link ChainRoots}) and the ability a consumer names for it ({@link ProcAbilities}). A proc that asks it of a
-     * moment that names no move never runs.
+     * ({@link ChainRoots}), the ability a consumer names for it and the one whose readied hit it spent
+     * ({@link ProcAbilities}). A proc that asks it of a moment that names no move never runs.
      */
     private static boolean movePasses(@Nonnull ProcAsset proc, @Nonnull ProcMoment moment,
             @Nonnull ComponentAccessor<EntityStore> accessor) {
@@ -847,14 +847,16 @@ public final class Procs {
         }
         Ref<EntityStore> attacker = moment.attacker();
         String root = ability.roots().isEmpty() ? null : ChainRoots.rootOf(attacker, damage);
-        String named = ability.names().isEmpty() ? null : ProcAbilities.hitAbility(accessor, attacker, damage);
+        boolean byName = !ability.names().isEmpty();
+        String named = byName ? ProcAbilities.hitAbility(accessor, attacker, damage) : null;
+        String spent = byName ? ProcAbilities.spentAbility(accessor, attacker, damage) : null;
         if (!ability.skipKinds().isEmpty()) {
             String kind = ProcAbilities.hitKind(accessor, attacker, damage);
             if (kind != null && ability.skipKinds().stream().anyMatch(k -> k.equalsIgnoreCase(kind))) {
                 return false;
             }
         }
-        return ability.matches(root, named);
+        return ability.matches(root, named, spent);
     }
 
     /**

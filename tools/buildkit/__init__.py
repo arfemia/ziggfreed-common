@@ -13,7 +13,9 @@ here imports from tools/rooms/ or from a consumer. Never shipped.
 - outdoors   a worn way's paving, a tree's crown cut to its room, a line hung between two posts
 - masonry    towers on their feet, arches, roofs, round towers, a ring of arches, a bell
 - interiors  walls laid in courses, an archway through one, a picture in blocks, a roof truss
-- noise      the seeded rolls and curves of drawn land
+- caves      a natural cave's rooms, ice, skin and dressing, and the walks that prove it
+- noise     the seeded rolls and curves of drawn land
+- cliffs     beds of rock, slots, noses, treads and fallen blocks: the shapes of a rock wall
 - iso        pictures from a corner or from above
 - persp      pictures from where a player stands
 - views      a weather's sky and fog by hour, and many persp views drawn at once
