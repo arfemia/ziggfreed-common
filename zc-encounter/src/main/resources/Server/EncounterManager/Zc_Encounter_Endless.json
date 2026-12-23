@@ -37,7 +37,7 @@
     "encounter_endless then reads 0, and every creature of Groups within Range is removed, so the party",
     "rises to a quiet area and their chest. Groups must hold everything the bands and the boss wave",
     "raise. Each raised creature takes the dungeon's ramp for the wave it rose in, a boss by his return;",
-    "Mob Scaling and the binding row's Scale.Adds still apply to it."
+    "Mob Scaling and the binding row's Scale.Adds both count in full on it, one on top of the other."
   ],
   "Class": "EncounterManager",
   "Type": "Abstract",
