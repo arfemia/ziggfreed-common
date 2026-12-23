@@ -493,28 +493,25 @@ public final class TrackTreeAudit {
 
     /**
      * Is {@code pick} a trainer's: its {@code Where} names a placement, so a trainer teaches it beside the tree, never as
-     * a node a build spends the tree's points on. The one predicate the starter walk and the ceilings both skip by.
+     * a node a build spends the tree's points on. The one predicate the starter walk and
+     * {@link TrackPeaks} (so the ceilings) skip by.
      */
-    private static boolean trainers(@Nonnull TrackPicks.PickDef pick) {
+    static boolean trainers(@Nonnull TrackPicks.PickDef pick) {
         return !pick.asset().placements().isEmpty();
     }
 
     // ==================== stat ceilings ====================
 
     /**
-     * Each ceiling the Tree group names, against the peak one build of the tree can grant that stat: past it is
+     * Each ceiling the Tree group names, against the peak one build of the tree can grant that stat
+     * ({@link TrackPeaks#peak(TrackAsset, Collection, String)}, the one reading of it): past it is
      * {@link #STAT_PAST_CEILING}, above it {@link #STAT_CEILING_ABOVE_PEAK}. A trainer's pick ({@link #trainers}) is no
      * node of the tree and counts toward neither, nor toward {@link #STAT_WITHOUT_CEILING}.
      */
     private static void auditCeilings(@Nonnull TrackAsset track, @Nonnull List<TrackPicks.PickDef> onTree,
             @Nonnull Map<String, Double> ceilings, @Nonnull List<Finding> out) {
         String id = track.getId();
-        List<TrackPicks.PickDef> bought = new ArrayList<>();
-        for (TrackPicks.PickDef pick : onTree) {
-            if (!trainers(pick)) {
-                bought.add(pick);
-            }
-        }
+        List<TrackPicks.PickDef> bought = TrackPeaks.nodes(onTree);
         Set<String> capped = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
         capped.addAll(ceilings.keySet());
         Set<String> granted = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
@@ -534,31 +531,10 @@ public final class TrackTreeAudit {
         if (ceilings.isEmpty() || pool < 0) {
             return;
         }
-        String trackId = TrackKey.normalize(id);
         for (Map.Entry<String, Double> ceiling : ceilings.entrySet()) {
             String stat = ceiling.getKey();
-            double mainLine = pool * amountOn(track.pointsGrants(), stat);
-            double free = 0.0;
-            Map<String, List<long[]>> groups = new LinkedHashMap<>();
-            Map<String, List<Double>> values = new LinkedHashMap<>();
-            for (TrackPicks.PickDef pick : bought) {
-                TrackPickAsset asset = pick.asset();
-                double each = amountOn(asset.grants(), stat);
-                if (each == 0.0) {
-                    continue;
-                }
-                int ranks = asset.repeatMax();
-                boolean priced = asset.costPoints() > 0 && trackId.equals(TrackKey.normalize(asset.costTrack()));
-                if (!priced) {
-                    free += ranks == Integer.MAX_VALUE ? Double.POSITIVE_INFINITY : Math.max(0.0, each * ranks);
-                    continue;
-                }
-                String group = asset.node() != null ? "node:" + asset.node() : "pick:" + pick.id();
-                groups.computeIfAbsent(group, k -> new ArrayList<>()).add(new long[] {asset.costPoints(),
-                        Math.min(ranks, pool)});
-                values.computeIfAbsent(group, k -> new ArrayList<>()).add(each);
-            }
-            double peak = mainLine + free + bestWithin(pool, groups, values);
+            double mainLine = pool * TrackPeaks.amountOn(track.pointsGrants(), stat);
+            double peak = TrackPeaks.peak(track, bought, stat);
             if (peak > ceiling.getValue() + 1e-9) {
                 out.add(Finding.warning(DOMAIN, STAT_PAST_CEILING, "track '" + id + "' can raise '" + stat + "' by "
                         + String.format(Locale.ROOT, "%.2f", peak) + " in one build (" + String.format(Locale.ROOT,
@@ -572,48 +548,6 @@ public final class TrackTreeAudit {
                         + "to that gap; set it to the peak", id));
             }
         }
-    }
-
-    /**
-     * The most {@code pool} points buy (a knapsack): each group (one pick, or a node's faces, one of which may be
-     * taken) taken at 0 to its ranks, each rank its cost, worth its value.
-     */
-    private static double bestWithin(int pool, @Nonnull Map<String, List<long[]>> groups,
-            @Nonnull Map<String, List<Double>> values) {
-        double[] best = new double[pool + 1];
-        for (Map.Entry<String, List<long[]>> group : groups.entrySet()) {
-            double[] next = best.clone();
-            List<long[]> faces = group.getValue();
-            List<Double> worth = values.get(group.getKey());
-            for (int f = 0; f < faces.size(); f++) {
-                long cost = faces.get(f)[0];
-                long ranks = faces.get(f)[1];
-                double each = worth.get(f);
-                for (int k = 1; k <= ranks && k * cost <= pool; k++) {
-                    int price = (int) (k * cost);
-                    for (int p = pool; p >= price; p--) {
-                        next[p] = Math.max(next[p], best[p - price] + k * each);
-                    }
-                }
-            }
-            best = next;
-        }
-        double top = 0.0;
-        for (double value : best) {
-            top = Math.max(top, value);
-        }
-        return top;
-    }
-
-    /** What one hold of {@code grants} adds to {@code stat}: each Stat grant naming it, Add and Percent as written. */
-    private static double amountOn(@Nonnull List<Grant> grants, @Nonnull String stat) {
-        double total = 0.0;
-        for (Grant grant : grants) {
-            if (grant instanceof StatGrant granted && granted.stat() != null && granted.stat().equalsIgnoreCase(stat)) {
-                total += granted.add() + granted.percent();
-            }
-        }
-        return total;
     }
 
     // ==================== grant kinds ====================
