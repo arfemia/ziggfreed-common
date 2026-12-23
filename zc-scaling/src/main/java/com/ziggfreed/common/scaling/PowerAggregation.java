@@ -6,7 +6,7 @@ import javax.annotation.Nullable;
 /**
  * Folds a {@code double[]} of participant power scalars into ONE effective power under an
  * {@link AggregationMode}. Pure logic, zero engine coupling, freely unit-testable - the
- * generic core shared by open-world proximity groups and 1-10 player instances (a consumer
+ * generic core for open-world proximity groups and 1-10 player instances alike (a consumer
  * reduces each participant to a {@code double} before calling in).
  *
  * <p>An empty / {@code null} array and {@link AggregationMode#DISABLED} both fold to {@code 0.0}
