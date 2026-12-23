@@ -782,7 +782,7 @@ def pictures(hub, spec, targets, files, server, folder, png):
     for _, item, at, scale in props(server, files, hub, targets):
         if item:    # in the cell its foot stands in, in place of any low snow there
             after[(math.floor(at[0]), math.floor(at[1] - 0.5 * scale + 0.01), math.floor(at[2]))] = (item, 0)
-    views = [(n,) + v for n, v in preview.HUB_VIEWS.items()]
+    views = [(n,) + v for n, v in preview.hub_views().items()]
     for v in spec.get("Views") or []:
         eye, yaw = (v["Eye"]["X"], v["Eye"]["Y"], v["Eye"]["Z"]), v.get("Yaw", 0)
         if v.get("On"):

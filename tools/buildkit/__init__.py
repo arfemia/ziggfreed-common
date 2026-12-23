@@ -9,6 +9,10 @@ here imports from tools/rooms/ or from a consumer. Never shipped.
 - gameids    does every id a place names exist in the installed game and the next
 - canvas     the grid a place is drawn on, the prefabs it spawns, its marks, the guard on what it overwrites
 - shapes     columns, pillars, outlines, scatter, patches, a prefab stood on its own ground
+- frame      a piece drawn once from its own front and stood facing any side
+- outdoors   a worn way's paving, a tree's crown cut to its room, a line hung between two posts
+- masonry    towers on their feet, arches, roofs, round towers, a ring of arches, a bell
+- interiors  walls laid in courses, an archway through one, a picture in blocks, a roof truss
 - noise      the seeded rolls and curves of drawn land
 - iso        pictures from a corner or from above
 - persp      pictures from where a player stands

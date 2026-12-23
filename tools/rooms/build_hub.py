@@ -42,9 +42,10 @@ import hublots  # noqa: E402
 from buildkit import blockinfo as bi  # noqa: E402
 from buildkit import canvas as ck  # noqa: E402
 from buildkit import gameids  # noqa: E402
+from buildkit import masonry  # noqa: E402
 from buildkit import prefabio as pio  # noqa: E402
-from buildkit.noise import salted_noise  # noqa: E402
-from buildkit.shapes import (clearing, column, keys, loose_path, near_prefab, one_of, outline, patches,  # noqa: E402
+from buildkit.noise import ease, salted_noise, segment_distance  # noqa: E402
+from buildkit.shapes import (clearing, column, keys, loose_path, one_of, outline, patches,  # noqa: E402
                              pillar, scatter, stand)
 
 REPO = os.path.normpath(os.path.join(HERE, "..", ".."))
@@ -322,146 +323,9 @@ def drape(cv, axis, line, a0, a1, y0, y1, cloth, trim="Yellow"):
 
 
 def concourse(info):
-    cv = ck.Canvas(info, 64, "Concourse", STAMP, below=4)
-    lo, hi = cv.lo, cv.hi  # -32, 31
-
-    def ground(x, y, z):
-        u, v = x + 0.5, z + 0.5
-        au, av = abs(u), abs(v)
-        r = math.hypot(u, v)
-        if r <= 1.5:
-            return VOID_BLOCK
-        if r <= 3.6:
-            return MARBLE_ORNATE
-        if r <= 5.2:
-            return QUARTZ_DECO
-        if r <= 7.2:
-            return CHALK
-        if au < 1 and v < 0:
-            return main_line(z)
-        if min(au, av) <= 2.5:
-            return QUARTZ
-        if min(au, av) <= 3.5:
-            return QUARTZ_DECO
-        if au >= 21 and av >= 21:
-            return GRASS
-        if max(au, av) >= 29.5:
-            return MARBLE_BRICK
-        if abs(r - 12.5) <= 0.5 or abs(r - 25.5) <= 0.5:
-            return CHALK
-        if 19 <= r <= 21:
-            return QUARTZ_DECO if 19.5 <= r <= 20.5 else QUARTZ_SMOOTH
-        return MARBLE
-    cv.fill(lo, 0, lo, hi, 0, hi, ground)
-    foundation(cv)
-
-    landing(cv)
-    perimeter(cv)
-    main_gateway(cv)
-    for x, z in ((0, hi), (lo, 0), (hi, 0)):
-        gateway(cv, x, z)
-    for sx in (1, -1):
-        for sz in (1, -1):
-            garden(cv, sx, sz)
-    avenue_planters(cv)
-    map_board(cv)
-    temple_door(cv)
-    overworld_door(cv)
-    notice_boards(cv)
-    construction_corner(cv)
-    kweebec_corner(cv)
-    moss(cv)
-    for name, x0, z0, x1, z1 in (("North", -4, lo, 3, 0), ("South", -4, 0, 3, hi), ("West", lo, -4, 0, 3),
-                                 ("East", 0, -4, hi, 3)):
-        cv.mark(ck.WAY + "Avenue_" + name, ((x0 + x1) // 2, 1, (z0 + z1) // 2), name[0], ((x0, 1, z0), (x1, 3, z1)))
-    return cv
-
-
-def landing(cv):
-    """The arrival: void crystal in the floor where players land, the rose round it, crystals on the diagonals and a
-    ring of eight lantern pillars just outside, open along the avenues."""
-    crystals = ck.pick(VOID_CRYSTALS, "rose")
-    for x, z in ((4, 4), (m(4), 4), (4, m(4)), (m(4), m(4))):
-        cv.put(x, 1, z, MARBLE_DECO)
-        cv.put(x, 2, z, crystals(x, 2, z))
-    for a, b in ((5, 10), (10, 5)):
-        for x, z in ((a, b), (m(a), b), (a, m(b)), (m(a), m(b))):
-            pillar(cv, x, z, 4, MARBLE_PILLAR_BASE, MARBLE_PILLAR, MARBLE_ORNATE, LANTERN)
-
-
-def perimeter(cv):
-    """The balustrade round the Concourse, open at the four gateways."""
-    lo, hi = cv.lo, cv.hi
-    balustrade(cv, lambda x, z: abs((x if z in (lo, hi) else z) + 0.5) <= 6)
-
-
-def gateway(cv, x, z):
-    """A gateway arch on the lot's edge at (x, z), the side lot's door straight across the street: two quartzite piers,
-    a marble lintel and a crown of void crystal, a lantern either end."""
-    along_x = z in (cv.lo, cv.hi)
-
-    def at(k):
-        return (k, z) if along_x else (x, k)
-
-    for k in (5, 6, m(5), m(6)):
-        px, pz = at(k)
-        column(cv, px, pz, 1, 6, QUARTZ)
-    for k in range(m(7), 7):
-        px, pz = at(k)
-        cv.put(px, 7, pz, MARBLE_ORNATE if k in (m(7), 6) else MARBLE_BRICK)
-        if m(3) <= k <= 2:
-            cv.put(px, 8, pz, MARBLE_DECO)
-    for k in (m(0), 0):
-        px, pz = at(k)
-        cv.put(px, 9, pz, VOID_BLOCK)
-    for k in (m(7), 6):
-        px, pz = at(k)
-        cv.put(px, 8, pz, LANTERN)
-    side = {(0, cv.lo): "North", (0, cv.hi): "South", (cv.lo, 0): "West", (cv.hi, 0): "East"}[(x, z)]
-    (ax, az), (bx, bz) = at(m(4)), at(4)
-    cv.mark("Gate_" + side, (x, 1, z), OPPOSITE[side[0]], ((ax, 1, az), (bx, 6, bz)))
-
-
-def main_gateway(cv):
-    """The north gate, the way arrivals face: no lintel to hide what stands across the street, but two tall pylons, a
-    green cloth down each, green crystal and a brazier on top, the line of light running out between them."""
-    for x0 in (6, m(8)):
-        for x in range(x0, x0 + 3):
-            for z in range(cv.lo, cv.lo + 3):
-                cv.put(x, 1, z, MARBLE_BRICK)
-                column(cv, x, z, 2, 10, QUARTZ)
-                cv.put(x, 11, z, MARBLE_ORNATE)
-        for z in (cv.lo, cv.lo + 1, cv.lo + 2):
-            cv.put(x0 + 1, 12, z, BRAZIER if z == cv.lo + 1 else GREEN_LIGHT)
-        cv.put(x0, 12, cv.lo + 1, GREEN_LIGHT)
-        cv.put(x0 + 2, 12, cv.lo + 1, GREEN_LIGHT)
-        drape(cv, "x", cv.lo + 3, x0, x0 + 2, 4, 10, "Green")
-        cv.mark("Main_Gate_Cloth_" + ("West" if x0 < 0 else "East"), (x0 + 1, 1, cv.lo + 3), "S",
-                ((x0, 4, cv.lo + 3), (x0 + 2, 10, cv.lo + 3)))
-
-
-def garden(cv, sx, sz):
-    """An overgrown corner: an old beech (the game's own) through the paving, a mossy boulder, flowers, a Kweebec
-    lantern, a crystal and (south-west) the temple's statue; the north-east one holds the temple's old quartzite
-    fountain (the Enkindled's, the game's own) instead of the beech."""
-    cx = 25 if sx > 0 else m(25)
-    cz = 25 if sz > 0 else m(25)
-    salt = "garden%d%d" % (sx, sz)
-    if (sx, sz) == (1, -1):
-        vanilla(cv, cx + 1, 0, cz - 1, FOUNTAIN, salt, turns=0)
-        scatter(cv, prefab_roots(), cx - 8, cz - 8, cx + 8, cz + 8, FLOWERS, salt + "f", 25, only_on=(GRASS,))
-        return
-    vanilla(cv, cx - sx, 0, cz - sz, BEECHES, salt)
-    cv.mark("Garden_Tree_" + corner(cx, cz), (cx - sx, 1, cz - sz), "S" if cz < 0 else "N",
-            spawned_box(cv, cx - sx, cz - sz))
-    vanilla(cv, cx - sx, 0, cz - sz * 5, MOSSY_STONES, salt + "b")
-    cv.put(cx - sx * 2, 1, cz + sz * 3, KWEEBEC_LANTERN, over=False)
-    cv.put(cx + sx * 3, 1, cz - sz * 2, KWEEBEC_LANTERN, over=False)
-    if (sx, sz) == (-1, 1):
-        cv.put(cx + sx * 2, 1, cz - sz * 4, STATUE, ck.facing("N"), over=False)
-    crystals = ck.pick(VOID_CRYSTALS, salt + "c")
-    cv.put(cx - sx * 4, 1, cz + sz * 1, crystals(cx, 1, cz), over=False)
-    scatter(cv, prefab_roots(), cx - 8, cz - 8, cx + 8, cz + 8, FLOWERS, salt + "f", 40, only_on=(GRASS,))
+    """The plaza players land on, as hub_plaza draws it."""
+    import hub_plaza    # here, not above: it draws with this module's palette and pieces
+    return hub_plaza.concourse(info)
 
 
 def planter(cv, x, z, salt, height=4, radius=2):
@@ -472,48 +336,6 @@ def planter(cv, x, z, salt, height=4, radius=2):
             if (dx, dz) != (0, 0):
                 cv.put(x + dx, 1, z + dz, QUARTZ_HALF)
     tree(cv, x, z, height, radius, TRUNK, LEAVES, salt)
-
-
-def avenue_planters(cv):
-    """Young trees in planters lining the four avenues, two each side, and a Kweebec lamp post between each pair. The
-    north avenue's stand further back, so nothing hangs over the way to its gate."""
-    for d in (16, 24):
-        for x, z in ((6, d), (m(6), d), (9, m(d)), (m(9), m(d)), (d, 6), (d, m(6)), (m(d), 6), (m(d), m(6))):
-            height = 3 + (d == 24)
-            planter(cv, x, z, "planter%d,%d" % (x, z), height=height, radius=2)
-            side, bank = avenue_side(x, z)
-            cv.mark("Planter_%s_%s_%d" % (side, bank, d // 8 - 1), (x, 1, z), OPPOSITE[side[0]],
-                    ((x - 2, 0, z - 2), (x + 2, height + 3, z + 2)))
-    for x, z in ((4, 20), (m(5), 20), (6, m(21)), (m(7), m(21)), (20, 4), (20, m(5)), (m(21), 4), (m(21), m(5))):
-        lamp_post(cv, x, z, "avenue-lamp")
-        side, bank = avenue_side(x, z)
-        cv.mark("Avenue_Lamp_%s_%s" % (side, bank), (x, 1, z), OPPOSITE[side[0]], spawned_box(cv, x, z))
-
-
-def avenue_side(x, z):
-    """(the avenue (x, z) stands along, the bank of it), as compass words: ("North", "West")."""
-    along, across = corner(x, z).split("_")
-    return (along, across) if abs(z + 0.5) > abs(x + 0.5) else (across, along)
-
-
-def map_board(cv):
-    """The hub map ahead-left of the arrival, just off the north avenue so the way north stays open: a framed board
-    three wide facing the landing, the welcome note on its stand at its right end, the Porter beside that on the
-    avenue's edge, and the temple's statue on a plinth across the avenue to match it."""
-    z = -7
-    x0 = m(9)
-    for x in (x0, x0 + 4):
-        pillar(cv, x, z, 3, MARBLE_PILLAR_BASE, MARBLE_PILLAR)
-    cv.fill(x0 + 1, 1, z, x0 + 3, 1, z, MARBLE_DECO)
-    for x in range(x0 + 1, x0 + 4):
-        cv.put(x, 2, z, MAP_BOARD, ck.facing("S"))
-    cv.fill(x0, 3, z, x0 + 4, 3, z, MARBLE_ORNATE)
-    cv.put(x0 + 2, 4, z, LANTERN)
-    cv.mark("Map_Board", (x0 + 2, 1, z), "S", ((x0, 1, z), (x0 + 4, 4, z)))
-    cv.put(x0 + 5, 1, z + 1, MARBLE_DECO)
-    cv.put(x0 + 5, 2, z + 1, LORE_WELCOME, ck.facing("S"))
-    cv.put(m(x0 + 2), 1, z, MARBLE_ORNATE)
-    cv.put(m(x0 + 2), 2, z, STATUE, ck.facing("S"))
 
 
 def niche(cv, cx, cz, wall, trim, roof):
@@ -530,110 +352,6 @@ def niche(cv, cx, cz, wall, trim, roof):
     for x in (cx - 3, cx + 3):
         cv.put(x, 6, cz + 1, trim)
         cv.put(x, 7, cz + 1, trim)
-
-
-def temple_door(cv):
-    """The way back to the temple, ahead-left of the arrival: a marble niche round a portal pad in the temple's own
-    gateway shape, its pale braziers either side, the goblins' painting of the temple on its back wall."""
-    cx, cz = m(15), m(15)
-    niche(cv, cx, cz, MARBLE_BRICK, MARBLE_ORNATE, MARBLE_HALF)
-    cv.fill(cx - 2, 0, cz - 2, cx + 2, 0, cz + 2, MARBLE_ORNATE)
-    cv.put(cx, 1, cz - 1, DOOR_TEMPLE, ck.facing("S"))
-    cv.put(cx - 1, 3, cz - 2, "Goblin_Painting_ForgottenTemple", ck.facing("S"))
-    for x in (cx - 4, cx + 4):
-        cv.put(x, 1, cz + 2, BRAZIER)
-    cv.put(cx, 7, cz - 1, LANTERN)
-    for x in (cx - 4, cx + 4):
-        cv.put(x, 1, cz - 3, MOSS)
-        cv.put(x, 2, cz - 3, MOSS_RUG)
-
-
-def overworld_door(cv):
-    """The way out to the overworld, ahead-right of the arrival: a goblin-built iron niche round the same pad, goblin
-    braziers, a glowing pipe and the goblins' painting of a traveller."""
-    cx, cz = 15 - 1, m(15)
-    niche(cv, cx, cz, IRON, IRON_ORNATE, IRON_HALF)
-    cv.fill(cx - 2, 0, cz - 2, cx + 2, 0, cz + 2, IRON_SMOOTH)
-    cv.put(cx, 1, cz - 1, DOOR_OVERWORLD, ck.facing("S"))
-    cv.put(cx - 1, 3, cz - 2, "Goblin_Painting_Portal", ck.facing("S"))
-    for x in (cx - 4, cx + 4):
-        cv.put(x, 1, cz + 2, GOBLIN_BRAZIER)
-    column(cv, cx + 4, cz - 3, 1, 8, PIPE_GLOWY)
-    cv.put(cx - 4, 1, cz - 3, IRON_STACK)
-    cv.put(cx - 4, 2, cz - 3, GOBLIN_POT)
-
-
-def notice_boards(cv):
-    """The boards behind the arrival, a pair either side of the south avenue, each framed like the map and lit, a bench
-    before each pair."""
-    z = 13
-    for x0 in (m(13), 8):
-        for x in (x0, x0 + 5):
-            pillar(cv, x, z, 3, MARBLE_PILLAR_BASE, MARBLE_PILLAR)
-        cv.fill(x0 + 1, 1, z, x0 + 4, 1, z, MARBLE_DECO)
-        for x in range(x0 + 1, x0 + 5):
-            cv.put(x, 2, z, NOTICE_BOARD)
-        cv.fill(x0, 3, z, x0 + 5, 3, z, MARBLE_ORNATE)
-        cv.put(x0 + 2, 4, z, LANTERN)
-        cv.put(x0 + 3, 4, z, LANTERN)
-        cv.mark("Notice_Board_" + ("West" if x0 < 0 else "East"), (x0 + 2, 1, z), "N", ((x0, 1, z), (x0 + 5, 4, z)))
-        cv.put(x0 + 2, 1, z - 3, BENCH, ck.facing("S"))
-
-
-def construction_corner(cv):
-    """The Concourse's own unfinished corner, south-east: a pavilion still in scaffolding, the goblin builder's pipe,
-    crates, scrap and the goblins' work order on their table under a leather awning (the shared stall piece)."""
-    x0, z0 = 9, 17
-    cv.fill(x0, 0, z0, x0 + 8, 0, z0 + 6, QUARTZ_SMOOTH)
-    for (x, z), h in (((x0, z0), 5), ((x0 + 8, z0), 5), ((x0, z0 + 6), 2), ((x0 + 8, z0 + 6), 1)):
-        pillar(cv, x, z, h, QUARTZ_PILLAR_BASE, QUARTZ_PILLAR, QUARTZ_DECO if h == 5 else None)
-    for x in range(x0, x0 + 9):
-        cv.put(x, 7, z0, MARBLE_BRICK)
-    for x in (x0 - 1, x0 + 4, x0 + 9):
-        column(cv, x, z0 + 7, 1, 6, IRON)
-    for x in range(x0 - 1, x0 + 10):
-        cv.put(x, 4, z0 + 7, IRON_PLATFORM, over=False)
-    column(cv, x0 + 4, z0 + 7, 7, 7, IRON)
-    cv.put(x0 + 4, 8, z0 + 7, GOBLIN_BRAZIER)
-    column(cv, x0 + 3, z0 + 3, 1, 3, PIPE)
-    cv.put(x0 + 5, 1, z0 + 2, IRON_STACK)
-    cv.put(x0 + 6, 1, z0 + 2, IRON_STACK)
-    cv.put(x0 + 6, 2, z0 + 2, IRON_STACK)
-    for x, z in ((x0 + 10, z0 + 2), (x0 + 11, z0 + 2), (x0 + 10, z0 + 3)):
-        cv.put(x, 1, z, CRATE)
-    cv.put(x0 + 10, 2, z0 + 2, CRATE)
-    cv.put(x0 + 11, 1, z0 + 4, SCRAP)
-    cv.put(x0 - 1, 1, z0 + 1, SCRAP)
-    rubble = ck.pick(RUBBLE, "concourse-site")
-    for x, z in ((x0 + 2, z0 + 5), (x0 + 7, z0 + 4), (x0 - 1, z0 + 2)):
-        cv.put(x, 1, z, rubble(x, 1, z))
-    cv.put(x0 - 2, 1, z0 + 3, GOBLIN_TABLE)
-    cv.put(x0 - 2, 2, z0 + 3, LORE_WORK_ORDER, ck.facing("W"))
-    cv.put(x0 - 2, 2, z0 + 4, GOBLIN_CANDLE)
-    cv.put(x0 - 3, 1, z0 + 3, GOBLIN_STOOL)
-    stall(cv, "z", x0 - 3, z0 + 2, z0 + 5, "W", "Leather", depth=2)
-
-
-def kweebec_corner(cv):
-    """The Kweebecs' bit of the old garden, north-west: a pot, a lantern and their note on its stand."""
-    x, z = m(20), m(21)
-    cv.put(x, 1, z, MARBLE_DECO, over=False)
-    cv.put(x, 2, z, LORE_KWEEBEC, ck.facing("E"))
-    cv.put(x - 1, 1, z, TEMPLE_POT, over=False)
-    cv.put(x, 1, z + 1, KWEEBEC_LANTERN, over=False)
-
-
-def moss(cv):
-    """Moss creeping over the paving's outer half, never on the avenues."""
-    patch = ck.pick([(MOSS_RUG, 1), (None, 11)], "moss")
-    for z in range(cv.lo + 1, cv.hi):
-        for x in range(cv.lo + 1, cv.hi):
-            r = max(abs(x + 0.5), abs(z + 0.5))
-            if 14 <= r <= 28 and (x, 1, z) not in cv.cells and cv.get(x, 0, z) == MARBLE \
-                    and not near_prefab(cv, prefab_roots(), x, z):
-                b = patch(x, 1, z)
-                if b:
-                    cv.put(x, 1, z, b)
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -1004,224 +722,9 @@ DESIGNS = (("Concourse", (concourse,)),
            ("Scaffold_Small", (plot_frame, plot_cottage, plot_garden, plot_market, plot_grove, plot_store)))
 
 
-# ---------------------------------------------------------------------------------------------------------------
-# The streets
-#
-# Everything between the lots, drawn from the lots themselves (hubkit.HUB reads HubLots.java): how far a cell stands
-# from its lot decides what it is, so a changed map draws its own streets. The hub paints these tiles only outside every
-# lot's box (HubPlan.streetGround), so they never touch a district and a district never needs them.
-
-VERGE, KERB, WALK = 2, 3, 7     # cells out from a lot: a planted verge, a marble kerb, then the walk to the green median
-WALK_PAVING = [(QUARTZ_SMOOTH, 6), (QUARTZ_COBBLE, 4), (QUARTZ, 2)]
-WAY = {"Large": (2.5, 3.5, 6.5), "Small": (2.0, 2.0, 2.0)}      # half a way's paving, its border and its shoulders
-CROSSINGS = {"square": 7.5, "green": 7.5, "corner": 5.0}         # how far a street crossing's round paving reaches
-MAIN = "North"                  # the lot the main way leads to: a line of green light runs up its avenue
-
-
-class Streets:
-    """The hub's street map: each cell's lot, how far out it stands, the ways across and the crossings."""
-
-    def __init__(self):
-        self.hub = hk.HUB
-        self.crossings = self._crossings()
-
-    def lot(self, x, z):
-        return next(l for l in self.hub.lots if l.floor[0] <= x <= l.floor[2] and l.floor[1] <= z <= l.floor[3])
-
-    def out(self, lot, x, z):
-        """How many cells (x, z) stands out from the lot's box, 0 on it."""
-        x0, z0, x1, z1 = self.hub.box(lot)
-        return max(x0 - x, x - x1, z0 - z, z - z1, 0)
-
-    def way(self, lot, x, z):
-        """How far (x, z) stands from the middle of a way into `lot`, or None off it: the Concourse has a way on every
-        side, another lot one before its front."""
-        u, v = x - lot.cx + 0.5, z - lot.cz + 0.5
-        half = self.hub.spans[lot.size] / 2.0
-        if lot.id == "Concourse":
-            across = abs(u) if abs(v) > half else abs(v)
-        else:
-            nx, nz = SIDES[lot.facing[0]][1]
-            if u * nx + v * nz <= half:
-                return None
-            across = abs(v) if nx else abs(u)
-        return across if across <= WAY[lot.size][2] else None
-
-    def _crossings(self):
-        """[(x, z, kind)]: the Concourse's four corners, the middle of each corner cell and the corners between them."""
-        near = sorted({abs(l.floor[2] + 1) for l in self.hub.lots if l.id == "Concourse"})
-        far = sorted({abs(l.floor[i] + (i > 1)) for l in self.hub.lots if l.size == "Small" for i in range(4)}
-                     - set(near) - {-self.hub.lo})
-        out = [(sx * n, sz * n, "square") for n in near for sx in (1, -1) for sz in (1, -1)]
-        for f in far:
-            out += [(sx * f, sz * f, "green") for sx in (1, -1) for sz in (1, -1)]
-            out += [c for n in near for sx in (1, -1) for sz in (1, -1)
-                    for c in ((sx * f, sz * n, "corner"), (sx * n, sz * f, "corner"))]
-        return out
-
-    def crossing(self, x, z, margin=0.0):
-        """(kind, distance from its middle) of the crossing (x, z) stands on, or None."""
-        for cx, cz, kind in self.crossings:
-            r = math.hypot(x + 0.5 - cx, z + 0.5 - cz)
-            if r <= CROSSINGS[kind] + margin:
-                return kind, r
-        return None
-
-    def edge(self, x, z):
-        """How many cells (x, z) stands in from the hub's outer edge."""
-        return min(x - self.hub.lo, self.hub.hi - x, z - self.hub.lo, self.hub.hi - z)
-
-
 def main_line(k):
     """The line up the middle of the main way: green crystal, which gives light, set in chalk every fourth pair."""
     return GREEN_LIGHT if k % 4 in (0, 1) else CHALK
-
-
-def street_ground(streets, walk, lot, x, z):
-    out, across, edge = streets.out(lot, x, z), streets.way(lot, x, z), streets.edge(x, z)
-    if across is not None:
-        paved, border, _ = WAY[lot.size]
-        if lot.size == "Small":
-            return QUARTZ_COBBLE
-        if across < 1 and (lot.id == MAIN or lot.id == "Concourse" and z < lot.cz and abs(x) < 2):
-            return main_line(z)
-        return QUARTZ if across <= paved else QUARTZ_DECO if across <= border else MARBLE
-    on = streets.crossing(x, z)
-    if on:
-        kind, r = on
-        rim = CROSSINGS[kind] - r
-        return MARBLE_BRICK if rim < 1 else QUARTZ_DECO if rim < 2 and kind != "corner" else QUARTZ_SMOOTH
-    if edge < 2:
-        return QUARTZ_COBBLE if min(abs(x + 0.5), abs(z + 0.5)) <= 2 else GRASS
-    if out <= VERGE:
-        return GRASS
-    if out == KERB:
-        return MARBLE_BRICK
-    return walk(x, 0, z) if out <= WALK or edge < 6 else GRASS
-
-
-def street_tiles(info):
-    """The streets as Tiles, one prefab to each lot's share of them: the paving, a median of trees, lamps and benches
-    down their middle, something to steer by at every crossing, flowers in the verges."""
-    streets = Streets()
-    tiles = Tiles(info, [(lot.id, lot.floor) for lot in streets.hub.lots], "Streets", below=4, above=60)
-    walk = patches("street-walk", WALK_PAVING, 3)
-    ground = {}
-    for lot in streets.hub.lots:
-        x0, z0, x1, z1 = lot.floor
-        for z in range(z0, z1 + 1):
-            for x in range(x0, x1 + 1):
-                if streets.out(lot, x, z):
-                    ground[(x, z)] = street_ground(streets, walk, lot, x, z)
-                    tiles.put(x, 0, z, ground[(x, z)])
-    for x, z, kind in streets.crossings:
-        {"square": square, "green": green, "corner": street_corner}[kind](tiles, x, z)
-    for (x, z), block in sorted(ground.items()):
-        if block != GRASS or streets.edge(x, z) < 8:
-            continue
-        for along, other in ((z, (x + 1, z)), (x, (x, z + 1))):
-            if other in ground and streets.lot(*other) is not streets.lot(x, z) and along % 8 == 4:
-                median(tiles, streets, x, z, along)
-    roll = ck.pick([(True, 34), (False, 66)], "verge-roll")
-    plants = ck.pick(FLOWERS, "verge")
-    for (x, z), block in sorted(ground.items()):
-        if block == GRASS and roll(x, 1, z) and tiles.get(x, 1, z) is None \
-                and not near_prefab(tiles, prefab_roots(), x, z, 0):
-            tiles.put(x, 1, z, plants(x, 1, z))
-    mark_ways(tiles, streets)
-    return tiles
-
-
-def mark_ways(tiles, streets):
-    """Where players walk the streets: the way into each lot out to the middle of its street, and the walk round it."""
-    for lot in streets.hub.lots:
-        x0, z0, x1, z1 = streets.hub.box(lot)
-        fx0, fz0, fx1, fz1 = lot.floor
-        half = int(math.ceil(WAY[lot.size][1]))
-        for side, ((ax, az), (nx, nz)) in sorted(SIDES.items()):
-            if lot.id != "Concourse" and side != lot.facing[0]:
-                continue
-            near = (lot.cx if ax else x1 + 1 if nx > 0 else x0 - 1, lot.cz if az else z1 + 1 if nz > 0 else z0 - 1)
-            far = (lot.cx if ax else fx1 if nx > 0 else fx0, lot.cz if az else fz1 if nz > 0 else fz0)
-            tiles.mark("%s%s_%s" % (ck.WAY, lot.id, side), (near[0], 1, near[1]), side,
-                       ((near[0] - half * ax, 1, near[1] - half * az),
-                        (far[0] + (half - 1) * ax, 3, far[1] + (half - 1) * az)))
-        for side, box in (("N", (x0 - WALK, z0 - WALK, x1 + WALK, z0 - KERB)),
-                          ("S", (x0 - WALK, z1 + KERB, x1 + WALK, z1 + WALK)),
-                          ("W", (x0 - WALK, z0 - WALK, x0 - KERB, z1 + WALK)),
-                          ("E", (x1 + KERB, z0 - WALK, x1 + WALK, z1 + WALK))):
-            box = max(box[0], fx0), max(box[1], fz0), min(box[2], fx1), min(box[3], fz1)
-            tiles.mark("%s%s_Walk_%s" % (ck.WAY, lot.id, side), (box[0], 1, box[1]), side,
-                       ((box[0], 1, box[1]), (box[2], 3, box[3])))
-
-
-def lane(tiles, streets, x, z, thing):
-    """(name, front) of the mark of the street's `thing` at (x, z): the two lots it stands between and its number down
-    that lane, seen from the lane's middle, where the ways cross."""
-    here, across_x, across_z = streets.lot(x, z), streets.lot(x + 1, z), streets.lot(x, z + 1)
-    stem = "Street_%s_%s_%s" % (thing, here.id, (across_x if across_x is not here else across_z).id)
-    number = 1 + sum(name.rsplit("_", 1)[0] == stem for name in tiles.marks)
-    if across_x is not here:
-        front = "N" if z > here.cz else "S"
-    else:
-        front = "W" if x > here.cx else "E"
-    return "%s_%d" % (stem, number), front
-
-
-def median(tiles, streets, x, z, along):
-    """What stands on the median at (x, z): a beech every sixteen blocks, a lamp post or a pair of benches between,
-    clear of the ways across and the crossings."""
-    if streets.crossing(x, z, 5) or any(streets.way(streets.lot(cx, cz), cx, cz) is not None
-                                        for cx in range(x - 3, x + 5) for cz in range(z - 3, z + 5)):
-        return
-    step = along // 8
-    if step % 2 == 0:
-        vanilla(tiles, x, 0, z, YOUNG_BEECHES, "median-tree")
-        name, front = lane(tiles, streets, x, z, "Tree")
-        tiles.mark(name, (x, 1, z), front, spawned_box(tiles, x, z))
-    elif step % 4 == 1:
-        lamp_post(tiles, x, z, "median-lamp")
-        name, front = lane(tiles, streets, x, z, "Lamp")
-        tiles.mark(name, (x, 1, z), front, spawned_box(tiles, x, z))
-    else:
-        tiles.put(x, 1, z, KWEEBEC_LANTERN)
-
-
-def square(tiles, x, z):
-    """A corner of the Concourse's own crossing: the Enkindled's fountain, or their flower bed with benches."""
-    if x * z < 0:
-        hub_stand(tiles, x, z, FOUNTAIN[0], 0)
-    else:
-        hub_stand(tiles, x, z, FLOWERBED[0], 0)
-    for dx, dz in ((-6, -6), (5, -6), (-6, 5), (5, 5)):
-        lamp = (x + dx, z + dz)
-        tiles.put(lamp[0], 1, lamp[1], MARBLE_ORNATE)
-        tiles.put(lamp[0], 2, lamp[1], LANTERN)
-    reach = int(CROSSINGS["square"])
-    tiles.mark("Square_" + corner(x, z), (x, 1, z), "S" if z < 0 else "N",
-               ((x - reach, 1, z - reach), (x + reach - 1, 8, z + reach - 1)))
-
-
-def green(tiles, x, z):
-    """The middle of a corner of small lots: a great oak, or two market stalls and a cart."""
-    if x * z > 0:
-        for dx in range(-3, 4):
-            for dz in range(-3, 4):
-                if math.hypot(dx, dz) <= 3.3:
-                    tiles.put(x + dx, 0, z + dz, GRASS)
-        vanilla(tiles, x, 0, z, OAKS, "green-oak")
-        return
-    hub_stand(tiles, x - 4, z - 1, STALLS[0], 0)
-    hub_stand(tiles, x + 3, z + 1, STALLS[1], 2)
-    hub_stand(tiles, x - 1, z + 5, CART[0], 1)
-
-
-def street_corner(tiles, x, z):
-    """A crossing between two lanes: a lantern pillar on a round of grass."""
-    for dx in range(-2, 2):
-        for dz in range(-2, 2):
-            tiles.put(x + dx, 0, z + dz, GRASS)
-    pillar(tiles, x, z, 5, MARBLE_PILLAR_BASE, MARBLE_PILLAR, MARBLE_ORNATE, LANTERN)
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -1244,6 +747,13 @@ CLIFF = (9, 14)                 # how far its outer face drops below the meadow
 HANGING_EVERY = 22              # blocks of rim between two of the game's hanging rocks under the cliff
 OVERLOOK = {"half": 6, "out": 3}    # each side's overlook: half its width, and how far it juts past the rim
 TREES_EVERY = 15                # the spacing the meadow's trees, ruins and boulders are tried on
+# The four landmarks the avenues end on (hub_landmarks.py draws them), each in a rectangle of level meadow no tree,
+# boulder or hill comes into: {side: (half its width along the hub's edge, its first and last row out from it)}.
+LANDMARKS = {"N": (9, 2, 17), "E": (9, 4, 21), "S": (18, 4, 17), "W": (18, 1, 23)}
+# West of the hub the meadow reaches further out, a headland with room for the windmill's mound and a way round it.
+HEADLAND = {"side": "W", "width": 29.0, "flat": 22, "fade": 50, "rim": 3}     # ...and its rim stands `rim` higher
+# The middle line of a path that bends round what stands on its axis, as (a, o) of side_cell; the rest run straight.
+BENT_PATHS = {"W": ((0, 0), (9, 1.5), (15, 6), (16, 13), (13, 20), (6, 24.5), (0, 26))}
 # Islands in the sky round the hub: (x, z, the y of its top over the hub's floor, what it is). An "islet" is a grassy
 # island drawn here with one of the game's beeches on it; the rest name a table of the game's floating rocks.
 ISLANDS = (
@@ -1334,7 +844,16 @@ def ring_at(x, z):
     t = math.atan2(v, u)
     s = 0.5 + 0.25 * math.sin(3 * t + 0.7) + 0.15 * math.sin(7 * t + 2.1) + 0.1 * math.sin(13 * t + 0.4)
     width = RING_WIDTH[0] + (RING_WIDTH[1] - RING_WIDTH[0]) * s
+    width += max(0.0, HEADLAND["width"] - width) * on_headland(x, z)
     return math.hypot(dx, dz), width, RIM + (1 if math.sin(5 * t + 1.3) > 0.2 else 0)
+
+
+def on_headland(x, z):
+    """How much of the headland (x, z) has: 1 along its flat middle, 0 past its ends."""
+    a, o = side_coords(HEADLAND["side"], x, z)
+    if o < 1:
+        return 0.0
+    return 1 - ease((abs(a + 0.5) - HEADLAND["flat"]) / float(HEADLAND["fade"] - HEADLAND["flat"]))
 
 
 def side_cell(side, a, o):
@@ -1375,20 +894,38 @@ def in_overlook(x, z):
 
 
 def on_path(x, z):
-    """Is (x, z) on the path from the hub's edge out to an overlook (four wide, down each side's middle)?"""
+    """Is (x, z) on the path from the hub's edge out to an overlook (four wide, down each side's middle unless
+    BENT_PATHS leads it round something)?"""
     for side in SIDES:
         a, o = side_coords(side, x, z)
-        if -2 <= a <= 1 and 1 <= o < overlook_span(side)[0]:
+        if not 1 <= o < overlook_span(side)[0]:
+            continue
+        line = BENT_PATHS.get(side)
+        if line is None:
+            if -2 <= a <= 1:
+                return True
+        elif min(segment_distance(a + 0.5, o, p, q) for p, q in zip(line, line[1:])) <= 2.1:
             return True
     return False
+
+
+def by_landmark(x, z, margin=0):
+    """The side whose landmark's level ground, `margin` wider, holds the column (x, z), or None."""
+    for side, (half, o0, o1) in LANDMARKS.items():
+        a, o = side_coords(side, x, z)
+        if masonry.out(a) < half + margin and max(1, o0 - margin) <= o <= o1 + margin:
+            return side
+    return None
 
 
 def meadow_y(x, z):
     """The meadow's turf row at (x, z): 0 by the hub's edge, the paths and the rim, low hills between."""
     d, width, rim = ring_at(x, z)
     e = d - (width - rim)
-    if d < 3 or e > -3 or on_path(x, z):
+    if d < 3 or e > -3 or on_path(x, z) or by_landmark(x, z):
         return 0
+    if by_landmark(x, z, 2):
+        return min(1, int(max(0.0, (salted_noise(x, z, 11, "hills") - 0.45) * 6)))
     return int(min(2.0, max(0.0, (salted_noise(x, z, 11, "hills") - 0.45) * 6)))
 
 
@@ -1417,7 +954,8 @@ def ring(tiles):
                     tiles.put(x, y, z, DIRT)
                 tiles.put(x, h, z, path(x, 0, z) if on_path(x, z) else GRASS)
                 continue
-            top = RIM_TOP[0] + int(round((RIM_TOP[1] - RIM_TOP[0]) * salted_noise(x, z, 7, "rim-top")))
+            top = RIM_TOP[0] + int(round((RIM_TOP[1] - RIM_TOP[0]) * salted_noise(x, z, 7, "rim-top")
+                                         + HEADLAND["rim"] * on_headland(x, z)))
             by_overlook = any(in_overlook(x + dx, z + dz) for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)))
             if e > rim - 1.2 or by_overlook:
                 bottom = cliff_bottom(x, z)
@@ -1446,6 +984,8 @@ def meadow_plants(tiles, taken):
             if any(tx0 - 1 <= x <= tx1 + 1 and tz0 - 1 <= z <= tz1 + 1 for tx0, tz0, tx1, tz1 in taken):
                 continue
             h = meadow_y(x, z)
+            if tiles.get(x, h, z) != GRASS or tiles.get(x, h + 1, z) is not None:
+                continue
             if roll(x, h + 1, z):
                 tiles.put(x, h + 1, z, plants(x, h + 1, z))
 
@@ -1549,7 +1089,7 @@ def footprint_ok(x, z, bounds, taken):
     for cx in range(x0, x1 + 1):
         for cz in range(z0, z1 + 1):
             d, width, rim = ring_at(cx, cz)
-            if d <= 0.5 or d > width - rim - 1 or on_path(cx, cz) or in_overlook(cx, cz):
+            if d <= 0.5 or d > width - rim - 1 or on_path(cx, cz) or in_overlook(cx, cz) or by_landmark(cx, cz):
                 return False
     return True
 
@@ -1601,6 +1141,8 @@ def surroundings(info):
     tiles = Tiles(info, TILES, "Surroundings", below=64, above=120)
     overlooks(tiles)
     ring(tiles)
+    import hub_landmarks    # here, not above: it draws with this module's palette and land
+    hub_landmarks.landmarks(tiles)
     hanging_rocks(tiles)
     meadow_plants(tiles, meadow_props(tiles, roots))
     islands(tiles, roots)
@@ -1662,7 +1204,8 @@ def build(write=True):
     info = bi.BlockInfo([bi.vanilla_server(HERE), RESOURCES])
     roots = prefab_roots()
     canvases = {name: [design(info) for design in designs] for name, designs in DESIGNS}
-    tiles = [street_tiles(info), surroundings(info)]
+    import hub_streets    # here, not above: it draws with this module's palette and pieces
+    tiles = [hub_streets.street_tiles(info), surroundings(info)]
     drawn = [cv for cvs in canvases.values() for cv in cvs] + [cv for t in tiles for cv in t.canvases]
     # The clearings first: the checks below read them from their files, as they read every prefab a canvas spawns.
     spawned = sorted({key for cv in drawn for key, _ in cv.children.values()})
@@ -1726,4 +1269,5 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
+    sys.modules["build_hub"] = sys.modules["__main__"]    # one copy, for the modules that import it back
     sys.exit(main())
