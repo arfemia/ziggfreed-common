@@ -69,6 +69,24 @@ public final class ProjectileHits {
         }
     }
 
+    /**
+     * Is {@code damage} a shot of the engine's older launch ({@code LaunchProjectile}, whose projectile alone carries a
+     * {@link ProjectileComponent}) striking a foe, never its blast? Such a hit notes neither the chain that dealt it
+     * nor the one that launched it. Never throws.
+     */
+    static boolean isOlderShot(@Nonnull ComponentAccessor<EntityStore> accessor, @Nonnull Damage damage) {
+        Ref<EntityStore> projectile = projectileOf(damage);
+        if (projectile == null) {
+            return false;
+        }
+        try {
+            return accessor.getComponent(projectile, ProjectileComponent.getComponentType()) != null
+                    && !isBlast(damage);
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
     /** Is {@code damage} a projectile's blast (see the class doc)? Never throws. */
     public static boolean isBlast(@Nonnull Damage damage) {
         try {

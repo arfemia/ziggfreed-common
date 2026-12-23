@@ -75,6 +75,14 @@ class WeakSpotsTest {
     }
 
     @Test
+    void theNextTagsBasicValueMakesTheEffectWaitForABasicAttack() {
+        assertEquals(WeakSpotWindows.NEXT,
+                WeakSpotWindows.kindOf(Map.of(WeakSpots.TAG_NEXT, new String[] {"Self"}), false));
+        assertEquals((byte) (WeakSpotWindows.NEXT | WeakSpotWindows.BASIC_ONLY),
+                WeakSpotWindows.kindOf(Map.of(WeakSpots.TAG_NEXT, new String[] {"Self", "basic"}), false));
+    }
+
+    @Test
     void theUnawareTagMarksAnAttackersEffect_andOpensNoWindowOnItsWearer() {
         byte unaware = WeakSpotWindows.kindOf(Map.of(WeakSpots.TAG_UNAWARE, new String[] {"Self"}), false);
         assertEquals(WeakSpotWindows.UNAWARE, unaware);
