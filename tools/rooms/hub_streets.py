@@ -6,7 +6,7 @@ end to end, a marble gutter where its lamps stand in facing pairs, and a band th
 A bay (hub_bays.py) is one small scene; which one stands where leans by the quarter of the hub it is in, and none comes
 back within BAY_APART blocks. Where two broad streets cross there is a plaza square, each its own; where a lane between
 small lots meets one, that quarter's marker; and at each end something to walk toward, on the ring road that runs round
-the whole hub. The lanes between the small lots of a corner are drawn by `lane_ground`, `median` and `green`.
+the whole hub. The lanes between the small lots of a corner, and the little square they meet in, are hub_quarters.py's.
 
 To change the mix, edit KINDS in hub_bays.py; to change what stands at an end, ENDS here; the lamps' places are LAMPS.
 """
@@ -25,12 +25,11 @@ from buildkit import canvas as ck  # noqa: E402
 from buildkit.frame import Frame  # noqa: E402
 from buildkit.noise import ease  # noqa: E402
 from buildkit.outdoors import worn_way  # noqa: E402
-from buildkit.shapes import near_prefab, one_of, patches  # noqa: E402
+from buildkit.shapes import one_of, patches  # noqa: E402
 
-VERGE, KERB, WALK = 2, 3, 7     # a lane, in cells out from a lot: a planted verge, a marble kerb, then its walk
-WALK_PAVING = [(bh.QUARTZ_SMOOTH, 6), (bh.QUARTZ_COBBLE, 4), (bh.QUARTZ, 2)]
 WAY = {"Large": (2.5, 3.5, 6.5), "Small": (2.0, 2.0, 2.0)}      # half a way's paving, its border and its shoulders
 CROSSINGS = {"square": 7.5, "green": 7.5, "corner": 5.0}         # how far a street crossing's round paving reaches
+LANE_WALK = 7                   # how far out from a lot the walk round it reaches past its corner, into a lane
 MAIN = "North"                  # the lot the main way leads to: a line of green light runs up its avenue
 
 HALF = 8                        # half a broad street, lot to lot
@@ -204,23 +203,6 @@ def quarter(x, z):
 # The ground
 
 
-def lane_ground(streets, walk, lot, x, z):
-    """A lane between the small lots of a corner."""
-    out, across = streets.out(lot, x, z), streets.way(lot, x, z)
-    if across is not None:
-        return bh.QUARTZ_COBBLE
-    on = streets.crossing(x, z)
-    if on:
-        kind, r = on
-        rim = CROSSINGS[kind] - r
-        return bh.MARBLE_BRICK if rim < 1 else bh.QUARTZ_DECO if rim < 2 and kind != "corner" else bh.QUARTZ_SMOOTH
-    if out <= VERGE:
-        return bh.GRASS
-    if out == KERB:
-        return bh.MARBLE_BRICK
-    return walk(x, 0, z) if out <= WALK else bh.GRASS
-
-
 def way_ground(lot, across, x, z):
     """The way into a large lot, across the broad street."""
     paved, border, _ = WAY[lot.size]
@@ -249,13 +231,13 @@ def broad_ground(streets, pavers, band, street, x, z):
 def street_tiles(info):
     """The streets as Tiles, one prefab to each lot's share of them, with `bays` the bays that stand on them and `spans`
     the marks of the lamps' pairs."""
+    import hub_quarters    # here, not above: it draws with this module's map and streets
     streets = Streets()
+    quarters = hub_quarters.Quarters(streets)
     tiles = bh.Tiles(info, [(lot.id, lot.floor) for lot in streets.hub.lots], "Streets", below=4, above=60)
-    walk = patches("street-walk", WALK_PAVING, 3)
     band = patches("band", BAND_PAVING, 3)
     pavers = {s.name: worn_way("way-" + s.name, [(bh.QUARTZ_SMOOTH, 5), (bh.QUARTZ, 1)],
                                [(bh.QUARTZ_COBBLE, 4), (bh.QUARTZ, 2), ("Rock_Lime_Cobble", 2)], MENDED[s.name]) for s in streets.broad}
-    lanes = {}
     for lot in streets.hub.lots:
         x0, z0, x1, z1 = lot.floor
         for z in range(z0, z1 + 1):
@@ -273,7 +255,7 @@ def street_tiles(info):
                 elif part == "broad":
                     block = broad_ground(streets, pavers, band, what, x, z)
                 else:
-                    block = lanes[(x, z)] = lane_ground(streets, walk, lot, x, z)
+                    block = quarters.ground(x, z)
                 tiles.put(x, 0, z, block)
     tiles.spans = []
     for street in streets.broad:
@@ -285,33 +267,15 @@ def street_tiles(info):
     for x, z, kind in streets.crossings:
         if kind == "square":
             landings.square(tiles, x, z)
-        elif kind == "green":
-            green(tiles, x, z)
     for bay in tiles.bays:
         draw_bay(tiles, streets, bay)
     for street in streets.broad:
         for sign, name in zip((-1, 1), ENDS[street.name]):
             landings.end(tiles, street, sign, name)
     landings.ring_road(tiles, streets)
-    lane_plants(tiles, streets, lanes)
-    mark_ways(tiles, streets)
+    quarters.draw(tiles)
+    mark_ways(tiles, streets, quarters)
     return tiles
-
-
-def lane_plants(tiles, streets, lanes):
-    """The lanes' median and the flowers of their verges."""
-    for (x, z), block in sorted(lanes.items()):
-        if block != bh.GRASS:
-            continue
-        for along, other in ((z, (x + 1, z)), (x, (x, z + 1))):
-            if other in lanes and streets.lot(*other) is not streets.lot(x, z) and along % 8 == 4:
-                median(tiles, streets, x, z, along)
-    roll = ck.pick([(True, 34), (False, 66)], "verge-roll")
-    plants = ck.pick(bh.FLOWERS, "verge")
-    for (x, z), block in sorted(lanes.items()):
-        if block == bh.GRASS and roll(x, 1, z) and tiles.get(x, 1, z) is None \
-                and not near_prefab(tiles, bh.prefab_roots(), x, z, 0):
-            tiles.put(x, 1, z, plants(x, 1, z))
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -470,10 +434,11 @@ def draw_bay(tiles, streets, bay):
                    (at[0], 1, at[1]), f.front, f.box(i - 3, 0, -2, i + 3, bays.CROWN_TOP, 2))
 
 
-def mark_ways(tiles, streets):
+def mark_ways(tiles, streets, quarters):
     """Where players walk the streets: the way into each lot out to the middle of its street, and the walk round it. On
     a broad street that walk is its half of the open way, less the outermost cell, where a season may stand something
-    at a lamp's foot; on the ring road the road; on a lane the lane's walk."""
+    at a lamp's foot; on the ring road the road; on a lane its share of the lane's walk, one box to each stretch of the
+    bend: the first by the walk's own name, the rest numbered from _2."""
     for lot in streets.hub.lots:
         x0, z0, x1, z1 = streets.hub.box(lot)
         fx0, fz0, fx1, fz1 = lot.floor
@@ -490,61 +455,13 @@ def mark_ways(tiles, streets):
         for side, (cell, room) in {"N": ((lot.cx, z0 - 1), z0 - fz0), "S": ((lot.cx, z1 + 1), fz1 - z1),
                                    "W": ((x0 - 1, lot.cz), x0 - fx0), "E": ((x1 + 1, lot.cz), fx1 - x1)}.items():
             part = streets.part(*cell)[0]
-            reach[side] = (HALF - CLEAR + 2, HALF) if part == "broad" else (2, 5) if part == "ring" else (KERB, WALK)
+            reach[side] = (HALF - CLEAR + 2, HALF) if part == "broad" else (2, 5) if part == "ring" else (0, LANE_WALK)
             reach[side] = (min(reach[side][0], room), min(reach[side][1], room), part == "lane")
         west, east, north, south = (reach[s][1] if reach[s][2] else 0 for s in "WENS")
         for side, box in (("N", (x0 - west, z0 - reach["N"][1], x1 + east, z0 - reach["N"][0])),
                           ("S", (x0 - west, z1 + reach["S"][0], x1 + east, z1 + reach["S"][1])),
                           ("W", (x0 - reach["W"][1], z0 - north, x0 - reach["W"][0], z1 + south)),
                           ("E", (x1 + reach["E"][0], z0 - north, x1 + reach["E"][1], z1 + south))):
-            tiles.mark("%s%s_Walk_%s" % (ck.WAY, lot.id, side), (box[0], 1, box[1]), side,
-                       ((box[0], 1, box[1]), (box[2], 3, box[3])))
-
-
-# ---------------------------------------------------------------------------------------------------------------
-# The lanes of a corner
-
-def lane(tiles, streets, x, z, thing):
-    """(name, front) of the mark of the street's `thing` at (x, z): the two lots it stands between and its number down
-    that lane, seen from the lane's middle, where the ways cross."""
-    here, across_x, across_z = streets.lot(x, z), streets.lot(x + 1, z), streets.lot(x, z + 1)
-    stem = "Street_%s_%s_%s" % (thing, here.id, (across_x if across_x is not here else across_z).id)
-    number = 1 + sum(name.rsplit("_", 1)[0] == stem for name in tiles.marks)
-    if across_x is not here:
-        front = "N" if z > here.cz else "S"
-    else:
-        front = "W" if x > here.cx else "E"
-    return "%s_%d" % (stem, number), front
-
-
-def median(tiles, streets, x, z, along):
-    """What stands on the median at (x, z): a beech every sixteen blocks, a lamp post or a pair of benches between,
-    clear of the ways across and the crossings."""
-    if streets.crossing(x, z, 5) or any(streets.way(streets.lot(cx, cz), cx, cz) is not None
-                                        for cx in range(x - 3, x + 5) for cz in range(z - 3, z + 5)):
-        return
-    step = along // 8
-    if step % 2 == 0:
-        bh.vanilla(tiles, x, 0, z, bh.YOUNG_BEECHES, "median-tree")
-        name, front = lane(tiles, streets, x, z, "Tree")
-        tiles.mark(name, (x, 1, z), front, bh.spawned_box(tiles, x, z))
-    elif step % 4 == 1:
-        bh.lamp_post(tiles, x, z, "median-lamp")
-        name, front = lane(tiles, streets, x, z, "Lamp")
-        tiles.mark(name, (x, 1, z), front, bh.spawned_box(tiles, x, z))
-    else:
-        tiles.put(x, 1, z, bh.KWEEBEC_LANTERN)
-
-
-def green(tiles, x, z):
-    """The middle of a corner of small lots: a great oak, or two market stalls and a cart."""
-    if x * z > 0:
-        for dx in range(-3, 4):
-            for dz in range(-3, 4):
-                if math.hypot(dx, dz) <= 3.3:
-                    tiles.put(x + dx, 0, z + dz, bh.GRASS)
-        bh.vanilla(tiles, x, 0, z, bh.OAKS, "green-oak")
-        return
-    bh.hub_stand(tiles, x - 4, z - 1, bh.STALLS[0], 0)
-    bh.hub_stand(tiles, x + 3, z + 1, bh.STALLS[1], 2)
-    bh.hub_stand(tiles, x - 1, z + 5, bh.CART[0], 1)
+            for k, (ax, az, bx, bz) in enumerate(quarters.walks(lot, side) if reach[side][2] else [box], 1):
+                tiles.mark("%s%s_Walk_%s%s" % (ck.WAY, lot.id, side, "_%d" % k if k > 1 else ""), (ax, 1, az), side,
+                           ((ax, 1, az), (bx, 3, bz)))

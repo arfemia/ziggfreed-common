@@ -106875,9 +106875,9 @@
       "z": 12
     },
     {
-      "name": "Wood_Oak_Trunk",
+      "name": "Wood_Hardwood_Beam",
       "support": 15,
-      "x": 15,
+      "x": 14,
       "y": 1,
       "z": 12
     },
@@ -107173,6 +107173,13 @@
       "z": 14
     },
     {
+      "name": "Wood_Hardwood_Beam",
+      "support": 15,
+      "x": 12,
+      "y": 1,
+      "z": 14
+    },
+    {
       "name": "Plant_Grass_Sharp_Short",
       "support": 15,
       "x": 15,
@@ -107248,13 +107255,6 @@
       "name": "Metal_Goblin_Iron",
       "support": 15,
       "x": 11,
-      "y": 1,
-      "z": 15
-    },
-    {
-      "name": "Wood_Oak_Trunk",
-      "support": 15,
-      "x": 12,
       "y": 1,
       "z": 15
     },
@@ -110075,9 +110075,9 @@
       "z": 11
     },
     {
-      "name": "Wood_Oak_Trunk",
+      "name": "Wood_Hardwood_Beam",
       "support": 15,
-      "x": 15,
+      "x": 14,
       "y": 2,
       "z": 12
     },
@@ -110173,6 +110173,13 @@
       "z": 13
     },
     {
+      "name": "Wood_Hardwood_Beam",
+      "support": 15,
+      "x": 12,
+      "y": 2,
+      "z": 14
+    },
+    {
       "name": "Metal_Goblin_Iron",
       "support": 15,
       "x": 9,
@@ -110183,13 +110190,6 @@
       "name": "Metal_Goblin_Iron",
       "support": 15,
       "x": 11,
-      "y": 2,
-      "z": 15
-    },
-    {
-      "name": "Wood_Oak_Trunk",
-      "support": 15,
-      "x": 12,
       "y": 2,
       "z": 15
     },
@@ -111446,9 +111446,9 @@
       "z": 10
     },
     {
-      "name": "Wood_Oak_Trunk",
+      "name": "Wood_Hardwood_Beam",
       "support": 15,
-      "x": 15,
+      "x": 14,
       "y": 3,
       "z": 12
     },
@@ -111544,6 +111544,13 @@
       "z": 13
     },
     {
+      "name": "Wood_Hardwood_Beam",
+      "support": 15,
+      "x": 12,
+      "y": 3,
+      "z": 14
+    },
+    {
       "name": "Metal_Goblin_Iron",
       "support": 15,
       "x": 9,
@@ -111551,16 +111558,16 @@
       "z": 15
     },
     {
-      "name": "Metal_Goblin_Iron",
+      "name": "Metal_Goblin_Iron_Bars_Platforms",
       "support": 15,
-      "x": 11,
+      "x": 10,
       "y": 3,
       "z": 15
     },
     {
-      "name": "Wood_Oak_Trunk",
+      "name": "Metal_Goblin_Iron",
       "support": 15,
-      "x": 12,
+      "x": 11,
       "y": 3,
       "z": 15
     },
@@ -111579,9 +111586,23 @@
       "z": 16
     },
     {
+      "name": "Metal_Goblin_Iron_Bars_Platforms",
+      "support": 15,
+      "x": 9,
+      "y": 3,
+      "z": 16
+    },
+    {
       "name": "Rock_Marble_Brick_Pillar_Middle",
       "support": 15,
       "x": 10,
+      "y": 3,
+      "z": 16
+    },
+    {
+      "name": "Metal_Goblin_Iron_Bars_Platforms",
+      "support": 15,
+      "x": 11,
       "y": 3,
       "z": 16
     },
@@ -111603,6 +111624,13 @@
       "name": "Metal_Goblin_Iron",
       "support": 15,
       "x": 9,
+      "y": 3,
+      "z": 17
+    },
+    {
+      "name": "Metal_Goblin_Iron_Bars_Platforms",
+      "support": 15,
+      "x": 10,
       "y": 3,
       "z": 17
     },
@@ -112768,9 +112796,9 @@
       "z": 10
     },
     {
-      "name": "Wood_Oak_Trunk",
+      "name": "Wood_Hardwood_Beam",
       "support": 15,
-      "x": 15,
+      "x": 14,
       "y": 4,
       "z": 12
     },
@@ -112810,32 +112838,11 @@
       "z": 13
     },
     {
-      "name": "Metal_Goblin_Iron",
-      "support": 15,
-      "x": 9,
-      "y": 4,
-      "z": 15
-    },
-    {
-      "name": "Metal_Goblin_Iron_Bars_Platforms",
-      "support": 15,
-      "x": 10,
-      "y": 4,
-      "z": 15
-    },
-    {
-      "name": "Metal_Goblin_Iron",
-      "support": 15,
-      "x": 11,
-      "y": 4,
-      "z": 15
-    },
-    {
-      "name": "Wood_Oak_Trunk",
+      "name": "Wood_Hardwood_Beam",
       "support": 15,
       "x": 12,
       "y": 4,
-      "z": 15
+      "z": 14
     },
     {
       "name": "Rock_Marble_Brick_Ornate",
@@ -112852,23 +112859,9 @@
       "z": 16
     },
     {
-      "name": "Metal_Goblin_Iron_Bars_Platforms",
-      "support": 15,
-      "x": 9,
-      "y": 4,
-      "z": 16
-    },
-    {
-      "name": "Metal_Goblin_Iron_Bars_Platforms",
+      "name": "Rock_Marble_Brick_Pillar_Middle",
       "support": 15,
       "x": 10,
-      "y": 4,
-      "z": 16
-    },
-    {
-      "name": "Metal_Goblin_Iron_Bars_Platforms",
-      "support": 15,
-      "x": 11,
       "y": 4,
       "z": 16
     },
@@ -112878,27 +112871,6 @@
       "x": 31,
       "y": 4,
       "z": 16
-    },
-    {
-      "name": "Metal_Goblin_Iron",
-      "support": 15,
-      "x": 9,
-      "y": 4,
-      "z": 17
-    },
-    {
-      "name": "Metal_Goblin_Iron_Bars_Platforms",
-      "support": 15,
-      "x": 10,
-      "y": 4,
-      "z": 17
-    },
-    {
-      "name": "Metal_Goblin_Iron",
-      "support": 15,
-      "x": 11,
-      "y": 4,
-      "z": 17
     },
     {
       "name": "Rock_Marble_Brick_Pillar_Middle",
@@ -114123,11 +114095,18 @@
       "z": 11
     },
     {
-      "name": "Wood_Oak_Trunk",
+      "name": "Wood_Hardwood_Beam",
       "support": 15,
-      "x": 15,
+      "x": 14,
       "y": 5,
       "z": 12
+    },
+    {
+      "name": "Wood_Hardwood_Planks_Half",
+      "support": 15,
+      "x": 14,
+      "y": 5,
+      "z": 13
     },
     {
       "name": "Metal_Goblin_Iron",
@@ -114137,25 +114116,25 @@
       "z": 13
     },
     {
-      "name": "Metal_Goblin_Iron",
-      "support": 15,
-      "x": 9,
-      "y": 5,
-      "z": 15
-    },
-    {
-      "name": "Metal_Goblin_Iron",
-      "support": 15,
-      "x": 11,
-      "y": 5,
-      "z": 15
-    },
-    {
-      "name": "Wood_Oak_Trunk",
+      "name": "Wood_Hardwood_Beam",
       "support": 15,
       "x": 12,
       "y": 5,
-      "z": 15
+      "z": 14
+    },
+    {
+      "name": "Wood_Hardwood_Planks_Half",
+      "support": 15,
+      "x": 13,
+      "y": 5,
+      "z": 14
+    },
+    {
+      "name": "Wood_Hardwood_Planks_Half",
+      "support": 15,
+      "x": 14,
+      "y": 5,
+      "z": 14
     },
     {
       "name": "Furniture_Temple_Light_Lantern",
@@ -114179,25 +114158,18 @@
       "z": 16
     },
     {
+      "name": "Rock_Marble_Brick_Pillar_Middle",
+      "support": 15,
+      "x": 10,
+      "y": 5,
+      "z": 16
+    },
+    {
       "name": "Furniture_Temple_Light_Lantern",
       "support": 15,
       "x": 31,
       "y": 5,
       "z": 16
-    },
-    {
-      "name": "Metal_Goblin_Iron",
-      "support": 15,
-      "x": 9,
-      "y": 5,
-      "z": 17
-    },
-    {
-      "name": "Metal_Goblin_Iron",
-      "support": 15,
-      "x": 11,
-      "y": 5,
-      "z": 17
     },
     {
       "name": "Plant_Leaves_Oak",
@@ -115677,16 +115649,9 @@
       "z": 11
     },
     {
-      "name": "Wood_Hardwood_Planks",
+      "name": "Wood_Hardwood_Beam",
       "support": 15,
-      "x": 16,
-      "y": 6,
-      "z": 11
-    },
-    {
-      "name": "Wood_Oak_Trunk",
-      "support": 15,
-      "x": 15,
+      "x": 14,
       "y": 6,
       "z": 12
     },
@@ -115698,25 +115663,11 @@
       "z": 13
     },
     {
-      "name": "Metal_Goblin_Iron",
-      "support": 15,
-      "x": 9,
-      "y": 6,
-      "z": 15
-    },
-    {
-      "name": "Metal_Goblin_Iron",
-      "support": 15,
-      "x": 11,
-      "y": 6,
-      "z": 15
-    },
-    {
-      "name": "Wood_Oak_Trunk",
+      "name": "Wood_Hardwood_Beam",
       "support": 15,
       "x": 12,
       "y": 6,
-      "z": 15
+      "z": 14
     },
     {
       "name": "Plant_Leaves_Windwillow",
@@ -115741,9 +115692,9 @@
       "z": 16
     },
     {
-      "name": "Wood_Hardwood_Planks",
+      "name": "Rock_Marble_Brick_Ornate",
       "support": 15,
-      "x": 11,
+      "x": 10,
       "y": 6,
       "z": 16
     },
@@ -115751,20 +115702,6 @@
       "name": "Plant_Leaves_Windwillow",
       "support": 15,
       "x": -12,
-      "y": 6,
-      "z": 17
-    },
-    {
-      "name": "Metal_Goblin_Iron",
-      "support": 15,
-      "x": 9,
-      "y": 6,
-      "z": 17
-    },
-    {
-      "name": "Metal_Goblin_Iron",
-      "support": 15,
-      "x": 11,
       "y": 6,
       "z": 17
     },
@@ -116876,13 +116813,6 @@
       "z": 11
     },
     {
-      "name": "Wood_Hardwood_Planks",
-      "support": 15,
-      "x": 15,
-      "y": 7,
-      "z": 11
-    },
-    {
       "name": "Rock_Marble_Brick_Smooth",
       "support": 15,
       "x": 16,
@@ -116890,9 +116820,9 @@
       "z": 11
     },
     {
-      "name": "Wood_Oak_Trunk",
+      "name": "Wood_Hardwood_Beam",
       "support": 15,
-      "x": 15,
+      "x": 14,
       "y": 7,
       "z": 12
     },
@@ -116918,25 +116848,11 @@
       "z": 14
     },
     {
-      "name": "Metal_Goblin_Iron",
-      "support": 15,
-      "x": 9,
-      "y": 7,
-      "z": 15
-    },
-    {
-      "name": "Metal_Goblin_Iron",
-      "support": 15,
-      "x": 11,
-      "y": 7,
-      "z": 15
-    },
-    {
-      "name": "Wood_Oak_Trunk",
+      "name": "Wood_Hardwood_Beam",
       "support": 15,
       "x": 12,
       "y": 7,
-      "z": 15
+      "z": 14
     },
     {
       "name": "Plant_Leaves_Windwillow",
@@ -116960,6 +116876,20 @@
       "z": 16
     },
     {
+      "name": "Rock_Marble_Brick",
+      "support": 15,
+      "x": 10,
+      "y": 7,
+      "z": 16
+    },
+    {
+      "name": "Rock_Marble_Brick_Smooth",
+      "support": 15,
+      "x": 11,
+      "y": 7,
+      "z": 16
+    },
+    {
       "name": "Rock_Marble_Brick_Smooth",
       "support": 15,
       "x": -11,
@@ -116977,20 +116907,6 @@
       "name": "Furniture_Temple_Light_Lantern_Ceiling",
       "support": 15,
       "x": -9,
-      "y": 7,
-      "z": 17
-    },
-    {
-      "name": "Metal_Goblin_Iron",
-      "support": 15,
-      "x": 9,
-      "y": 7,
-      "z": 17
-    },
-    {
-      "name": "Metal_Goblin_Iron",
-      "support": 15,
-      "x": 11,
       "y": 7,
       "z": 17
     },
@@ -118234,13 +118150,6 @@
       "z": 12
     },
     {
-      "name": "Wood_Hardwood_Planks",
-      "support": 15,
-      "x": 15,
-      "y": 8,
-      "z": 12
-    },
-    {
       "filler": 1024,
       "name": "Plant_Vine_Green_Hanging",
       "support": 15,
@@ -118320,9 +118229,9 @@
       "z": 15
     },
     {
-      "name": "Wood_Hardwood_Planks",
+      "name": "Rock_Marble_Brick_Smooth",
       "support": 15,
-      "x": 12,
+      "x": 11,
       "y": 8,
       "z": 15
     },
@@ -118344,6 +118253,20 @@
       "name": "Rock_Marble_Brick",
       "support": 15,
       "x": -11,
+      "y": 8,
+      "z": 16
+    },
+    {
+      "name": "Rock_Marble_Brick",
+      "support": 15,
+      "x": 10,
+      "y": 8,
+      "z": 16
+    },
+    {
+      "name": "Rock_Marble_Brick_Smooth",
+      "support": 15,
+      "x": 11,
       "y": 8,
       "z": 16
     },
@@ -119484,28 +119407,7 @@
     {
       "name": "Rock_Marble_Brick",
       "support": 15,
-      "x": 14,
-      "y": 9,
-      "z": 12
-    },
-    {
-      "name": "Rock_Marble_Brick",
-      "support": 15,
-      "x": 15,
-      "y": 9,
-      "z": 12
-    },
-    {
-      "name": "Rock_Marble_Brick",
-      "support": 15,
       "x": -15,
-      "y": 9,
-      "z": 13
-    },
-    {
-      "name": "Rock_Marble_Brick",
-      "support": 15,
-      "x": 14,
       "y": 9,
       "z": 13
     },
@@ -119559,6 +119461,13 @@
       "z": 15
     },
     {
+      "name": "Rock_Marble_Brick",
+      "support": 15,
+      "x": 11,
+      "y": 9,
+      "z": 15
+    },
+    {
       "name": "Plant_Leaves_Windwillow",
       "support": 15,
       "x": -13,
@@ -119576,6 +119485,20 @@
       "name": "Rock_Marble_Brick_Ornate",
       "support": 15,
       "x": -11,
+      "y": 9,
+      "z": 16
+    },
+    {
+      "name": "Furniture_Temple_Light_Lantern",
+      "support": 15,
+      "x": 10,
+      "y": 9,
+      "z": 16
+    },
+    {
+      "name": "Rock_Marble_Brick",
+      "support": 15,
+      "x": 11,
       "y": 9,
       "z": 16
     },
@@ -122894,5 +122817,5 @@
   "version": 8,
   "zcDistrict": "Concourse",
   "zcGeneratedBy": "tools/rooms/build_hub.py",
-  "zcHash": "23d3fde13d9114d4e9924ee10008d6ed5076e45c"
+  "zcHash": "e1704a7d8055e41e4efdbec5d2f884f3890cdb71"
 }

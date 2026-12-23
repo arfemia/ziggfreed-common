@@ -17,6 +17,8 @@
   child-prefab marker, which the painter expands where it stands (the child's anchor on the cell, turned with it, the
   marker cell itself left air), so a vanilla tree or lamp post costs one cell here. `expanded` draws the children for
   the pictures from the prefab folders it is given, and `child_problems` names a child no folder ships.
+- `pour` fills a cell with still water. Water runs into any side and down any gap that no solid cube closes (`dams`), so
+  `spill_problems` names each cell of it that could run.
 - `mark` names what a builder drew, so a dressing finds it again: a planter, a gate, a lamp. Marks draw nothing and are
   written beside the builder (`put_marks`), its `--check` comparing them as it compares its prefabs. A mark's name is a
   contract with every dressing: move the thing freely, rename it never.
@@ -26,6 +28,7 @@ import json
 import os
 import zlib
 
+from . import blockinfo as bi
 from . import prefabio as pio
 
 STAMP_KEY = "zcGeneratedBy"
@@ -35,6 +38,7 @@ FRONT = {"S": 0, "E": 1, "N": 2, "W": 3}
 NORMAL = {name[0]: vec for name, vec in pio.FACING_VEC.items()}     # the step (x, z) out of each side: "N" -> (0, -1)
 WAY = "Way_"    # a mark whose name starts so is ground players walk: a dressing leaves it open
 SPAWNER = "Prefab_Spawner_Block"
+WATER = "Water_Source"      # the game's own standing water, whose cells are full at level 1 (its MaxFluidLevel)
 LYING = 4       # the rotation index of a beam or a pipe laid along Z; one more lays it along X
 
 
@@ -63,6 +67,7 @@ class Canvas:
         self.cells = {}
         self.fillers = set()
         self.children = {}
+        self.fluids = {}
         self.marks = {}
         self.problems = []
 
@@ -81,12 +86,13 @@ class Canvas:
         if not over and (x, y, z) in self.cells:
             return False
         self.children.pop((x, y, z), None)
+        self.fluids.pop((x, y, z), None)
         if block != "Empty" and not self.info.exists(block):
             self.problems.append("%s at %s is no block any loaded root ships" % (block, (x, y, z)))
         if block != "Empty" and rotation & 3:
             turns = self.info.get(block).variant_rotation
             if (turns not in ("NESW", "UpDownNESW") and not (turns == "Wall" and rotation & 3 == 1)
-                    and not (turns == "Pipe" and rotation == LYING + 1)):
+                    and not (turns in ("Pipe", "DoublePipe") and rotation == LYING + 1)):
                 raise DrawError("%s: %s at %s is turned %d, which its VariantRotation %s does not allow" % (
                     self.name, block, (x, y, z), rotation & 3, turns))
         extra = self.info.get(block).fillers(rotation) if block != "Empty" else []
@@ -108,6 +114,11 @@ class Canvas:
         """Air at (x, y, z): written as Empty, so the cell is carved even over the lot's floor."""
         self.children.pop((x, y, z), None)
         self.cells[(x, y, z)] = ("Empty", 0, 0)
+
+    def pour(self, x, y, z, fluid=WATER):
+        """Still water in the cell (x, y, z), which holds nothing else."""
+        self.put(x, y, z, "Empty")
+        self.fluids[(x, y, z)] = fluid
 
     def spawn(self, x, y, z, key, turns=0, over=True):
         """The prefab `key` (dot form, as Server/Prefabs/ names it: `Orbis.Trees.Oak.Stage_5.Oak_Stage5_001`, or a
@@ -193,7 +204,7 @@ class Canvas:
                     "PrefabPath": self.children[cell][0], "FitHeightmap": False, "InheritSeed": True,
                     "InheritHeightCondition": True}}}
             entries.append((cell, e))
-        doc = pio.prefab_doc((0, 0, 0), entries)
+        doc = pio.prefab_doc((0, 0, 0), entries, [(c, {"name": f, "level": 1}) for c, f in self.fluids.items()])
         doc[STAMP_KEY] = self.stamp
         doc["zcDistrict"] = self.name
         doc[HASH_KEY] = content_hash(doc)
@@ -301,6 +312,35 @@ def child_problems(canvas, prefab_roots):
         if hit:
             out.append("%s: the prefab %s at %s lands on %d drawn block(s), first %s at %s" % (
                 canvas.name, key, cell, len(hit), canvas.cells[hit[0]][0], hit[0]))
+    return out
+
+
+def dams(info, name):
+    """Does the block `name` hold water back on every side and under it: `Material` Solid, drawn as a Cube or a
+    CubeWithModel, whatever its hitbox is? The server's own test, FluidTicker.isFullySolid (FluidTicker.java:384-389),
+    which blocksFluidFrom takes for every side (:525-534) and getFootprintCoverage for the floor (:422-425, by the drawing
+    alone). A block that leaves `DrawType` out is a Cube (BlockType.java:964). The server also lets a slab or a panel
+    close the one face it fills; a pool here is walled with whole blocks, so none of those counts."""
+    block = info._doc(bi.base_id(name)).get("BlockType") or {}
+    return block.get("Material") == "Solid" and block.get("DrawType", "Cube") in ("Cube", "CubeWithModel")
+
+
+def spill_problems(canvas, info, prefab_roots=()):
+    """Each cell of water of `canvas` (or of a drawing cut into `canvases`) beside or over a cell that is neither water
+    nor a block that `dams` it, where the game would let it run out. What a prefab spawned from `prefab_roots` paints
+    beside the water counts as what it is."""
+    if not canvas.fluids:
+        return []
+    held, tiles = {}, getattr(canvas, "canvases", None)
+    for cv in tiles or [canvas]:
+        held.update(cv.layer(prefab_roots, clip=not tiles, whole=True))
+    out = []
+    for x, y, z in sorted(canvas.fluids):
+        for dx, dy, dz in ((0, -1, 0),) + tuple((a, 0, b) for a, b in NORMAL.values()):
+            c = (x + dx, y + dy, z + dz)
+            name = (held.get(c) or (None,))[0]
+            if c not in canvas.fluids and not (name and dams(info, name)):
+                out.append("%s: the water at %s runs out at %s, which holds %s" % (canvas.name, (x, y, z), c, name))
     return out
 
 

@@ -375,14 +375,6 @@ def hedge(cv, inset, gap):
             cv.put(x, 1, z, HEDGE, over=False)
 
 
-def building_sign(cv, x, z):
-    """The sign every unbuilt lot has at its way in (something new opens there soon), a goblin brazier across the path
-    from it to light it."""
-    cv.put(x, 1, z, SIGN_BUILDING, ck.facing("N"))
-    cv.put(m(x), 1, z, IRON)
-    cv.put(m(x), 2, z, GOBLIN_BRAZIER)
-
-
 def scaffold_tower(cv, x0, z0, height, levels):
     """A goblin scaffold tower: four iron posts round a 3 by 3 footprint, a platform at each of `levels`."""
     for x, z in ((x0, z0), (x0 + 2, z0), (x0, z0 + 2), (x0 + 2, z0 + 2)):
@@ -567,14 +559,6 @@ def rising_quarter(info):
     return cv
 
 
-def small_site(info, number, soil=GREEN_GROUND, path_depth=6):
-    """A small unbuilt lot begun: its ground, the way in and the sign."""
-    cv = ck.Canvas(info, hk.SPANS["Small"], "Scaffold_Small_%03d" % number, STAMP, below=3)
-    site(cv, "small%d" % number, 4, path_depth, soil)
-    building_sign(cv, 3, cv.lo + 2)
-    return cv
-
-
 def timber_frame(cv, x0, z0, x1, z1, height, y=1):
     """A house's timber frame on a stone sill: oak posts, beams across them and the ridge of a roof to come."""
     trunk = BEECH_TRUNK
@@ -594,107 +578,19 @@ def timber_frame(cv, x0, z0, x1, z1, height, y=1):
         cv.put(mid, y + height + (x1 - x0) // 2, z, trunk, over=False)
 
 
-def plot_frame(info):
-    """A house begun: its timber frame up on a stone floor, one wall half laid, the goblins' stock and their fence."""
-    cv = small_site(info, 1, SITE_GROUND)
-    fx0, fz0, fx1, fz1 = -6, -4, 5, 7
-    cv.fill(fx0, 0, fz0, fx1, 0, fz1, QUARTZ_SMOOTH)
-    timber_frame(cv, fx0, fz0, fx1, fz1, 4)
-    for x in range(fx0 + 1, fx0 + 5):
-        column(cv, x, fz1, 2, 4 - (x - fx0) // 2, QUARTZ)
-    for z in range(fz0 + 1, fz0 + 6):
-        column(cv, fx0, z, 2, 3, QUARTZ)
-    for x in (-1, 0):
-        cv.clear(x, 1, fz0)
-    for x, y, block in ((3, 1, CRATE), (3, 2, CRATE), (4, 1, BARREL), (2, 1, IRON_STACK)):
-        cv.put(x, y, fz0 + 2, block)
-    cv.put(-3, 1, 0, SCRAP)
-    rubble = ck.pick(RUBBLE, "small")
-    for x, z in ((8, 6), (-9, -2), (8, -3)):
-        cv.put(x, 1, z, rubble(x, 1, z))
-    fence(cv, 1, 8)
-    return cv
-
-
-def plot_cottage(info):
-    """A house almost done: one of the Enkindled's cottages (the game's own), a scaffold tower still at its side."""
-    cv = small_site(info, 2)
-    hub_stand(cv, -2, 1, HOUSES_SMALL[0], 0)
-    scaffold_tower(cv, 6, 2, 8, (4, 7))
-    cv.put(8, 1, 7, CRATE)
-    cv.put(9, 1, 7, BARREL)
-    cv.put(7, 1, -3, SACK)
-    hedge(cv, 0, 8)
-    scatter(cv, prefab_roots(), cv.lo + 1, cv.lo + 1, cv.hi - 1, cv.hi - 1, FLOWERS, "cottage-flowers", 30,
-            only_on=(GRASS,))
-    return cv
-
-
-def plot_garden(info):
-    """A garden square laid out ahead of the house: a stone flower bed (the Enkindled's), young trees, benches."""
-    cv = small_site(info, 3, [(GRASS, 1)], 5)
-    for x, z, _ in outline(-7, -5, 6, 8):
-        cv.put(x, 0, z, QUARTZ_COBBLE)
-    for x, z, _ in outline(-6, -4, 5, 7):
-        cv.put(x, 0, z, QUARTZ_COBBLE)
-    cv.fill(-2, 0, cv.lo, 1, 0, -5, QUARTZ_COBBLE)
-    hub_stand(cv, 0, 2, FLOWERBED[0], 0)
-    for x, z in ((-9, -6), (8, -6), (-9, 9), (8, 9)):
-        tree(cv, x, z, 5, 3, BEECH_TRUNK, BEECH_LEAVES, "garden-tree%d,%d" % (x, z))
-    cv.put(-9, 1, 2, BENCH, ck.facing("E"))
-    cv.put(8, 1, 2, BENCH, ck.facing("W"))
-    hedge(cv, 0, 8)
-    scatter(cv, prefab_roots(), cv.lo + 1, cv.lo + 1, cv.hi - 1, cv.hi - 1, FLOWERS, "garden-flowers", 34,
-            only_on=(GRASS,))
-    return cv
-
-
-def plot_market(info):
-    """A market pitch before the traders come: three cloth stalls, a cart, crates and barrels on trodden ground."""
-    cv = small_site(info, 4, [("Soil_Pathway", 5), (QUARTZ_COBBLE, 3)], 6)
-    for (x0, x1, z), cloth in (((-10, -5, 0), "Red"), ((4, 9, 0), "Blue"), ((-4, 3, 8), "Yellow")):
-        stall(cv, "x", z, x0, x1, "N", cloth, depth=2)
-        cv.fill(x0 + 1, 1, z + 1, x1 - 1, 1, z + 1, lambda x, y, zz: (CRATE, BARREL, SACK, CRATE)[x % 4])
-    hub_stand(cv, -8, 7, CART[0], 1)
-    cv.put(8, 1, 8, CRATE)
-    cv.put(9, 1, 8, CRATE)
-    cv.put(9, 2, 8, CRATE)
-    cv.put(0, 1, 2, KWEEBEC_LANTERN)
-    for x in (-11, 10):
-        tree(cv, x, -7, 4, 2, TRUNK, LEAVES, "market-tree%d" % x)
-    return cv
-
-
-def plot_grove(info):
-    """A plot still wild: a great beech, a ring of the Kweebecs' stools, a mossy boulder, ferns."""
-    cv = small_site(info, 5, GREEN_GROUND, 8)
-    vanilla(cv, 3, 0, 4, BEECHES, "grove-tree", turns=0)
-    hub_stand(cv, -7, 1, KWEEBEC_SEATS[0], 0)
-    vanilla(cv, -8, 0, 8, MOSSY_STONES, "grove-stone")
-    cv.put(-4, 1, -4, KWEEBEC_LANTERN)
-    cv.put(8, 1, -5, KWEEBEC_LANTERN)
-    scatter(cv, prefab_roots(), cv.lo + 1, cv.lo + 1, cv.hi - 1, cv.hi - 1, FLOWERS + [("Plant_Fern", 4)],
-            "grove-flowers", 40, only_on=(GRASS,))
-    return cv
-
-
-def plot_store(info):
-    """The builders' store: a stone granary (the Enkindled's) between scaffold towers, stock stacked before it."""
-    cv = small_site(info, 6, SITE_GROUND)
-    hub_stand(cv, 0, 4, GRANARY[0], 0)
-    scaffold_tower(cv, -9, 2, 7, (3, 6))
-    yard(cv, 5, -6, "store-yard")
-    cv.fill(-10, 1, -6, -8, 1, -5, "Wood_Beech_Trunk", 0)
-    cv.fill(-10, 2, -6, -9, 2, -5, "Wood_Beech_Trunk", 0)
-    fence(cv, 1, 8)
-    return cv
+def small_plot(number, info):
+    """The small unbuilt lot in the pool's file `number`, counted from 0, as hub_plots draws it."""
+    import hub_plots    # here, not above: it draws with this module's palette and pieces
+    return hub_plots.plot(info, number)
 
 
 # The prefabs under Prefabs/ZiggfreedCommon/Hub/: the Concourse, and the two pools the unbuilt lots pick from, one
-# file each by the lot's id, so no two lots of a corner look the same. A new look is one more function here.
+# file each by the lot's id. A new look for a large lot is one more function here; the small ones are hub_plots.py's, in
+# as many files as it takes for each small lot to have its own.
 DESIGNS = (("Concourse", (concourse,)),
            ("Scaffold_Large", (rising_hall, rising_theatre, rising_quarter)),
-           ("Scaffold_Small", (plot_frame, plot_cottage, plot_garden, plot_market, plot_grove, plot_store)))
+           ("Scaffold_Small", tuple(functools.partial(small_plot, k) for k in range(hublots.pool_of_its_own(
+               [lot.id for lot in hk.lots() if lot.size == "Small"])))))
 
 
 def main_line(k):
@@ -798,6 +694,17 @@ class Tiles:
         if done:
             self._children[(x, y, z)] = (key, turns & 3)
         return done
+
+    def pour(self, x, y, z, fluid=ck.WATER):
+        self.of(x, z).pour(x, y, z, fluid)
+
+    @property
+    def name(self):
+        return self.folder
+
+    @property
+    def fluids(self):
+        return {c: f for cv in self.canvases for c, f in cv.fluids.items()}
 
     def get(self, x, y, z):
         return self.of(x, z).get(x, y, z)
@@ -1166,7 +1073,7 @@ def surroundings_cells(tiles, roots=None):
 
 
 def painted_hub(streets, land, concourse, roots):
-    """The hub as its painter writes it, for the support test (buildkit/support.py): the floor, the land round it, the
+    """The hub as its painter writes it, for the checks of its lights (`light_problems`): the floor, the land round it, the
     streets and the Concourse, the other lots left as bare floor."""
     out = {(x, 0, z): (STREET, 0, 0, 0) for x in range(HUB_LO, HUB_HI + 1) for z in range(HUB_LO, HUB_HI + 1)}
     lots = [hk.HUB.box(lot) for lot in hk.HUB.lots]
@@ -1192,10 +1099,11 @@ def painted_hub(streets, land, concourse, roots):
 
 
 def light_problems(canvases, tiles, roots):
-    """Each light of the hub that a Use would drop or that would take something down: the hub as one place, then each
-    drawing for an unbuilt lot on a floor of its own."""
-    out = support.problems(canvases["Concourse"][0].info, "the hub",
-                           painted_hub(tiles[0], tiles[1], canvases["Concourse"][0], roots))
+    """Each light of the hub that a Use would drop or that would take something down, and each one walled in on every side:
+    the hub as one place, then each drawing for an unbuilt lot on a floor of its own."""
+    info = canvases["Concourse"][0].info
+    hub = painted_hub(tiles[0], tiles[1], canvases["Concourse"][0], roots)
+    out = support.problems(info, "the hub", hub) + hk.closed_in(info, "the hub", hub)
     for name, cvs in canvases.items():
         for cv in cvs if name != "Concourse" else ():
             out += hk.light_problems(cv, roots)
@@ -1259,6 +1167,8 @@ def build(write=True):
         problems.extend(ck.child_problems(cv, roots))
     for cv in [cv for cvs in canvases.values() for cv in cvs] + tiles[0].canvases:
         problems.extend(ck.ground_problems(cv, roots))
+    for drawing in [cv for cvs in canvases.values() for cv in cvs] + tiles:
+        problems.extend(ck.spill_problems(drawing, info, roots))
     problems.extend(light_problems(canvases, tiles, roots))
     missing, notes = gameids.problems(drawn, [RESOURCES], hublots.TEMPLATE, HERE)
     problems.extend(missing)

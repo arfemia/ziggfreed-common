@@ -1,4 +1,4 @@
-"""What a mason builds in any place: a shaft on a foot nobody climbs, an arch cut through a wall, a steep roof, a round
+"""What a mason builds in any place: a shaft on a buttressed ground storey, an arch cut through a wall, a steep roof, a round
 tower, a ring of arches, a bell. Each brings no look of its own: the place names its blocks, or a function that picks
 one for a cell.
 
@@ -94,16 +94,48 @@ def sloped(cv, cx, cz, half, y, slope, corner, keep=None):
             cv.put(cx + dx, y, cz + dz, corner)
 
 
-def foot(cv, cx, cz, half, y, rise, block, slope, corner, keep=None):
-    """A battered foot round a shaft: two courses stepping in, each closed by a leaning row. Its first ledge stands
-    `rise` rows up, so nobody hops onto it when `rise` is two or more. `half` is the outer course's; the shaft inside
-    it is two less."""
-    for k in (0, 1):
-        for row in range(y, y + rise + k):
-            for dx, dz, _ in edge(half - k):
-                if not (keep and keep(dx, row, dz)):
-                    cv.put(cx + dx, row, cz + dz, of(block, cx + dx, row, cz + dz))
-        sloped(cv, cx, cz, half - k, y + rise + k, slope, corner, keep)
+def on_face(cx, cz, side, d, k):
+    """The cell (x, z) of a square plan's face `side`: `d` along it from the middle, `k` out from the middle (`out`)."""
+    nx, nz = NORMAL[side]
+    return cx + (d if nz else k if nx > 0 else -1 - k), cz + (d if nx else k if nz > 0 else -1 - k)
+
+
+def recesses(half, faces, way):
+    """A `keep` for `storey`: an arched recess shaped as the Archway `way` in the middle of each of `faces`, as deep as
+    the storey is thick, so the shaft's own wall closes it."""
+    def inside(dx, y, dz):
+        for side in faces:
+            nx, nz = NORMAL[side]
+            along, across = (dz, dx) if nx else (dx, dz)
+            if out(across) >= half and (across >= 0) == (nx + nz > 0) and way.open(along, y):
+                return True
+        return False
+    return inside
+
+
+def storey(cv, cx, cz, half, y, tall, rough, wall, band, slopes, keep=None):
+    """The ground storey of a square tower whose shaft is `half` out: a wall one proud of the shaft, on a plinth of `rough`
+    stone one prouder that leans back in its third row, a course of `band` round its head in the row `y + tall - 1` with a
+    leaning course over it, and at each corner two buttresses that step back under it. `slopes` is (the leaning block
+    of the plinth, of the head); `keep(dx, y, dz)` leaves cells open (`recesses`, a way through)."""
+    def put(dx, row, dz, block, turn=0):
+        if not (keep and keep(dx, row, dz)):
+            cv.put(cx + dx, row, cz + dz, of(block, cx + dx, row, cz + dz), turn)
+    for row in range(y, y + tall):
+        for dx, dz, _ in edge(half + 1):
+            put(dx, row, dz, band if row == y + tall - 1 else wall)
+    sloped(cv, cx, cz, half + 1, y + tall, slopes[1], band, keep)
+    for row in (y, y + 1):
+        for dx, dz, _ in edge(half + 2):
+            put(dx, row, dz, rough)
+    sloped(cv, cx, cz, half + 2, y + 2, slopes[0], None, keep)
+    for side in NORMAL:
+        for d in range(-half - 1, half + 1):
+            if out(d) >= half - 1:
+                x, z = on_face(cx, cz, side, d, half + 1)
+                for row in range(y, y + tall - 2):
+                    put(x - cx, row, z - cz, rough)
+                put(x - cx, y + tall - 2, z - cz, slopes[0], facing(side))
 
 
 def shaft(cv, cx, cz, half, y0, y1, wall, pier=None, keep=None):
