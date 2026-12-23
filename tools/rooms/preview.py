@@ -707,6 +707,14 @@ HUB_VIEWS = {
     "ring-west": ("The ring road on the west side, looking north", (-115.5, 2.6, 24.5), 0, 3, 74),
     "ring-south": ("The ring road on the south side, looking east", (56.5, 2.6, 115.5), 270, 3, 74),
     "streets-above": ("The west street and the market from the air", (-92.0, 52.0, 104.0), 325, -33, 70),
+    "street-side-west": ("Along the west street's edge, past the market's lots", (-37.5, 2.6, 74.5), 28, 2, 78),
+    "street-side-east": ("Along the east street's edge, past the ruins' lots", (37.5, 2.6, 58.5), 208, 2, 78),
+    "street-floor-east": ("The east street's floor before a lane's mouth", (40.5, 2.6, -70.5), 0, -14, 78),
+    "street-floor-south": ("The south street's floor by the way into the south lot", (20.5, 2.6, 40.5), 90, -14, 78),
+    "street-tree-west": ("Under a tree of the west street", (-41.5, 2.6, 16.5), 52, 38, 74),
+    "ring-market-corner": ("The ring road by the market's corner", (-92.5, 2.6, 115.5), 90, 2, 78),
+    "ring-north-corner": ("The ring road from the gardens' corner, looking to the bell tower", (-106.5, 2.6, -114.5), 288, 5, 78),
+    "ring-milestone": ("The ring road past the south street's end", (114.5, 2.6, 62.5), 340, 1, 78),
 }
 HUB_GROUPS = {"streets": tuple(n for n in HUB_VIEWS if n != "street-north" and n.startswith(
     ("street", "square-", "end-", "crossing-", "ring-")))}

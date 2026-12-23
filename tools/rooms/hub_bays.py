@@ -11,11 +11,13 @@ from collections import namedtuple
 import build_hub as bh
 from buildkit import canvas as ck
 from buildkit.noise import salted_noise
-from buildkit.outdoors import crown
+from buildkit.outdoors import bough, crown
 from buildkit.shapes import one_of
 
 DEEP = 3                    # cells from the gutter to the lot
 CROWN_FOOT = 5              # the lowest row a leaf over the way may hang in
+FINE_FOOT = {-2: 6, -1: 5}  # ...and by row, a street tree's: over the way, over its gutter; FINE_LOW over the bay itself
+FINE_LOW = 5
 CROWN_TOP = 12
 CROWN_REACH = {0: 0, 1: 3, 2: 2}    # how far a bay's trees spread along it, by how many it grows
 SPOUT = "Metal_Goblin_Iron_Pipe_Short"
@@ -44,6 +46,7 @@ TREES = {   # (trunk, leaves, the petals or litter under it)
     "South_East": (("Wood_Ash_Trunk", "Plant_Leaves_Ash", "Plant_Petals_Blue"),
                    ("Wood_Windwillow_Trunk", "Plant_Leaves_Windwillow", "Plant_Petals_Blue")),
 }
+DEEP_GREEN = ("Plant_Leaves_Beech", "Plant_Leaves_Ash", "Plant_Leaves_Windwillow")   # the crowns loose dark leaves hang from
 # The dressed stone of a bay by quarter: (block, half, wall).
 STONES = {
     "North_West": (bh.MARBLE_BRICK, "Rock_Marble_Brick_Half", bh.MARBLE_WALL),
@@ -59,8 +62,9 @@ class Scene:
     """One bay being drawn: its frame, its length, the quarter whose look it wears, a stable roll, the cells its trees
     stand in and the cells a street lamp stands before (`posts`)."""
 
-    def __init__(self, f, n, look, salt, trees, posts=()):
+    def __init__(self, f, n, look, salt, trees, posts=(), fine=False):
         self.f, self.n, self.look, self.salt, self.trees, self.posts = f, n, look, salt, trees, posts
+        self.fine = fine        # its trees grow branches and a broken underside, for a street one looks up in
         self.stone, self.half, self.wall = STONES[look]
         self.bed = self.one(BEDS[look], "bed")
         self.cloth = self.one(CLOTHS, "cloth")
@@ -69,8 +73,16 @@ class Scene:
         return one_of(tuple(options), self.salt + "/" + tag, i, 0, j)
 
     def clear_seat(self, i, aside):
-        """`i`, or the cell `aside` (1 or -1) of it where a lamp stands before `i`: nobody sits facing a post."""
-        return i + aside if i in self.posts else i
+        """`i`, or the next cell `aside` (1 or -1) of it no lamp stands before: nobody sits facing a post."""
+        while i in self.posts:
+            i += aside
+        return i
+
+    def spawned(self):
+        """The cells the prefabs spawned about here paint."""
+        f = self.f
+        return {c for at, (key, turns) in f.cv.children.items() if abs(at[0] - f.x) + abs(at[2] - f.z) < 40
+                for c in ck.child_cells(bh.prefab_roots(), key, at, turns)}
 
     def ground(self, block, i0=0, i1=None, j0=0, j1=DEEP - 1):
         """The floor of the bay, or a part of it: a block, or [(block, weight)]."""
@@ -98,16 +110,22 @@ class Scene:
         f.put(i, 0, 0, bh.GRASS)
         f.column(i, 1, 1, top, trunk)
         lean = self.one((-1, 1), "lean", i)
-        grown = {c for at, (key, turns) in f.cv.children.items() if abs(at[0] - f.x) + abs(at[2] - f.z) < 40
-                 for c in ck.child_cells(bh.prefab_roots(), key, at, turns)}
-        room = {f.at(a, j) for a in range(i - 3, i + 4) for j in range(-2, DEEP)}
+        grown = self.spawned()
+        room = {f.at(a, j): FINE_FOOT.get(j, FINE_LOW) if self.fine else CROWN_FOOT
+                for a in range(i - 3, i + 4) for j in range(-2, DEEP)}
         along_x = f.fx == 0
+        if self.fine:
+            x, z = f.at(i, 1)
+            for d, y in ((lean, top - 4), (-lean, top - 3)):
+                a, b = f.at(i + d, 1)
+                bough(f.cv, x, y, z, (a - x, b - z), 1 if small else 2, trunk.replace("_Trunk", "_Branch_Long"))
         # Two lumps, the smaller one higher and off to a side, so no two street trees are the same round bush.
         for di, y, (a, b, c) in ((0, top - 1, reach), (lean, top + 1, (reach[0] - 1, 1.8, 1))):
             x, z = f.at(i + di, 0)
             crown(f.cv, (x, y, z), (a, b, c) if along_x else (c, b, a), leaves, self.salt + salt + str(i),
                   lambda cx, cy, cz: (cx, cz) in room and (cx, cy, cz) not in grown
-                  and CROWN_FOOT <= cy <= CROWN_TOP, 0.5)
+                  and room[cx, cz] <= cy <= CROWN_TOP, 0.5, 0.9 if self.fine else 0.0,
+                  "Plant_Bush_Hanging" if self.fine and leaves in DEEP_GREEN else None)
         return litter
 
 
@@ -465,7 +483,10 @@ def masons(s):
         f.column(i, 1, 1, 3, "Wood_Deadwood_Beam")
     for i in range(a, b + 1):
         for j in (0, 1):
-            f.put(i, 4, j, "Wood_Deadwood_Planks_Half")
+            if i in (a, b):                 # a full block on each post, the thin deck between them flush with its top
+                f.put(i, 4, j, "Wood_Deadwood_Planks")
+            else:
+                f.raised(i, 4, j, "Wood_Deadwood_Planks_Half")
         if a < i < b:
             f.rail(i, 5, 0, "Wood_Deadwood_Fence")
     for y in (1, 2, 3):
@@ -576,6 +597,121 @@ def overgrown_arch(s):
         for j in range(DEEP):
             if f.get(i, 1, j) is None and s.one(range(10), "wild", i, j) < 5:
                 f.put(i, 1, j, s.one(("Plant_Fern", "Plant_Fern_Tall", "Rubble_Marble", s.bed[0]), "wilds", i, j))
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# The street's sides: what closes a bay's back row against the lot where the scene leaves it open, two rows high at most,
+# so a street has an edge while the lots are bare and one still sees in. Each is drawn over the runs of open cells
+# [(first, last)] it is given.
+
+SOFT = ("Plant_Grass", "Plant_Fern", "Plant_Petals", "Rubble_")     # what a side may take the place of
+SIDE_LEAF = {"North_West": "Plant_Leaves_Beech", "North_East": "Plant_Leaves_Birch", "South_West": "Plant_Leaves_Oak",
+             "South_East": "Plant_Leaves_Ash"}
+SIDE_RAIL = {"North_West": ("Wood_Goldenwood_Fence", "Wood_Goldenwood_Beam"), "North_East": (bh.IRON_FENCE, bh.IRON),
+             "South_West": ("Wood_Hardwood_Fence", "Wood_Hardwood_Beam"),
+             "South_East": ("Wood_Deadwood_Fence", "Wood_Deadwood_Beam")}
+
+
+def posts_of(a, b, every):
+    """The cells of a run its posts stand in: both ends, and one about each `every` cells between."""
+    parts = max(1, int(round((b - a) / float(every))))
+    return {a + int(round(k * (b - a) / float(parts))) for k in range(parts + 1)}
+
+
+def side_wall(s, runs):
+    """A low wall with a capped pier at each end; in the ruins, a stone or two of it down."""
+    for a, b in runs:
+        piers = posts_of(a, b, 4)
+        for i in range(a, b + 1):
+            if i in piers:
+                s.f.put(i, 1, 2, s.stone)
+                s.f.put(i, 2, 2, s.half, over=False)
+            elif s.look == "South_East" and s.one(range(4), "down", i) == 0:
+                s.f.put(i, 1, 2, "Rock_Marble_Cobble_Half")
+            else:
+                s.f.rail(i, 1, 2, s.wall)
+
+
+def side_hedge(s, runs):
+    """A clipped hedge, a ball of it standing up at each end."""
+    for a, b in runs:
+        balls = posts_of(a, b, 5)
+        for i in range(a, b + 1):
+            s.f.put(i, 0, 2, bh.GRASS)
+            s.f.put(i, 1, 2, SIDE_LEAF[s.look])
+            if i in balls and b - a > 1:
+                s.f.put(i, 2, 2, SIDE_LEAF[s.look], over=False)
+
+
+def side_fence(s, runs):
+    """A rail between square posts, grass grown up along it."""
+    rail, post = SIDE_RAIL[s.look]
+    for a, b in runs:
+        stands = posts_of(a, b, 3)
+        for i in range(a, b + 1):
+            if i in stands:
+                s.f.put(i, 1, 2, post)
+            else:
+                s.f.rail(i, 1, 2, rail)
+
+
+def side_planters(s, runs):
+    """Planters in a row with flowers in the ground between them."""
+    for a, b in runs:
+        tubs = posts_of(a, b, 3)
+        for i in range(a, b + 1):
+            s.f.put(i, 0, 2, bh.GRASS)
+            s.f.put(i, 1, 2, "Furniture_Village_Planter" if i in tubs else s.bed[i % 2])
+
+
+def side_cloth(s, runs):
+    """A rail with cloths thrown over it to dry."""
+    rail, post = SIDE_RAIL[s.look]
+    for a, b in runs:
+        stands = posts_of(a, b, 5)
+        for i in range(a, b + 1):
+            if i in stands:
+                s.f.put(i, 1, 2, post)
+                continue
+            s.f.rail(i, 1, 2, rail)
+            if s.one(range(3), "thrown", i):
+                s.f.put(i, 2, 2, "Cloth_Block_Wool_%s_Half" % s.cloth[i // 2 % 2], over=False)
+
+
+def side_open(s, runs):
+    """Nothing but a pot at either end: the look in."""
+    for a, b in runs:
+        for i in {a, b}:
+            s.f.put(i, 1, 2, bh.TEMPLE_POT if s.look in ("North_West", "South_East") else "Furniture_Village_Pot")
+
+
+Side = namedtuple("Side", "draw weights")
+SIDES = {       # the side and its weight in each quarter, as KINDS has them
+    "wall": Side(side_wall, (3, 3, 2, 6)),
+    "hedge": Side(side_hedge, (6, 1, 1, 3)),
+    "fence": Side(side_fence, (2, 6, 4, 1)),
+    "planters": Side(side_planters, (4, 1, 3, 2)),
+    "cloth": Side(side_cloth, (1, 1, 5, 1)),
+    "open": Side(side_open, (2, 2, 2, 2)),
+}
+
+
+def side_runs(s):
+    """[(first, last)] of the back row's cells the scene `s` left open, two together or more."""
+    taken = s.spawned()
+
+    def free(i):
+        x, z = s.f.at(i, 2)
+        held = s.f.get(i, 1, 2)
+        return (held is None or held.startswith(SOFT)) and (x, 1, z) not in taken
+    runs = []
+    for i in range(s.n):
+        if free(i):
+            if runs and runs[-1][1] == i - 1:
+                runs[-1][1] = i
+            else:
+                runs.append([i, i])
+    return [(a, b) for a, b in runs if b > a]
 
 
 # ---------------------------------------------------------------------------------------------------------------

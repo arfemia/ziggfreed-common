@@ -166,6 +166,15 @@ def post(cv, x, z, top=COURSE):
         column(cv, x, z, CAPITAL + 1, top, bh.MARBLE_BRICK)
 
 
+def mark_arch(cv, place, cells, n):
+    """Name the arch over the bay `n` (counted from 0, off the east or west avenue) of a quarter, seen from the middle."""
+    xs, zs = zip(*map(place, cells))
+    x, z = place(cells[len(cells) // 2])
+    front = ("W" if x > 0 else "E") if abs(x + 0.5) >= abs(z + 0.5) else ("N" if z > 0 else "S")
+    cv.mark("Ring_Arch_%s_%d" % (bh.corner(x, z), n + 1), (x, 1, z), front,
+            ((min(xs), 1, min(zs)), (max(xs), COURSE + (n == 1), max(zs))))
+
+
 def arches(cv, sx, sz, climbers):
     """A quarter of the ring: a small arch, a great one on the diagonal with a lit crown, a small one, a lantern on
     every post, and what climbs each of the three (`climbers`)."""
@@ -188,6 +197,7 @@ def arches(cv, sx, sz, climbers):
         elif cv.get(x, heads[mid], z) is None:
             cv.put(x, heads[mid], z, CEILING_LANTERN)
         climb(cv, [place(c) for c in cells], heads, climbers[n], "climb%d%d%d" % (sx, sz, n))
+        mark_arch(cv, place, cells, n)
         if not great:
             bay_seat(cv, place, cells, n)
     for k, p in enumerate(POSTS):
@@ -468,6 +478,7 @@ def goblin_corner(cv):
         for y in range(head + 1, COURSE + 1):
             cv.put(c[0], y, c[1], bh.MARBLE_BRICK if y == COURSE else bh.MARBLE)
     bay_seat(cv, place, small, 0)
+    mark_arch(cv, place, small, 0)
     heads = ms.bay_heads(great, SPRING, RISE[1])
     laid = 4                                        # how many cells of the great arch are stone from either post
     for k, (c, head) in enumerate(zip(great, heads)):
