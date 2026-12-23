@@ -37,7 +37,7 @@ height; on something that is not a loose plant; when a hanging block has nothing
 under it or a run or a cloth nothing it is fixed to; when it takes the ground from under a plant that stays; when a
 dressing file dresses what no piece draws on; when a block is a container (the hub's painter writes those as air); when a prop a character placement stands at
 the dressing is on a way or off the ground; when a light of the dressed hub, the hub's own or the dressing's, would fall
-or take something down on being used (buildkit/support.py); when a mark is gone, a piece leaves what it dresses, or a game line lacks
+or take something down on being used (buildkit/support.py), or is walled in on every side; when a mark is gone, a piece leaves what it dresses, or a game line lacks
 an id (gameids). `--check` writes nothing and also fails when a prefab on disk is not what the spec draws.
 """
 import argparse
@@ -154,8 +154,9 @@ class Hub:
         return self._painted
 
     def faults(self, painted):
-        """support.faults of a hub as its painter writes it, which writes a container as air."""
-        return support.faults(self.info, {c: b for c, b in painted.items() if not hk.container(self.info, b[0])})
+        """(support.faults, hubkit.closed_in) of a hub as its painter writes it, which writes a container as air."""
+        cells = {c: b for c, b in painted.items() if not hk.container(self.info, b[0])}
+        return support.faults(self.info, cells), hk.closed_in(self.info, "the dressed hub", cells)
 
     def own_faults(self):
         if self._faults is None:
@@ -637,11 +638,11 @@ def dressed_world(hub, targets, whole=False):
 
 
 def light_problems(hub, targets):
-    """Each light of the dressed hub that a Use would drop or that would take something down (buildkit/support.py), but
-    for what the hub does without the dressing: that is its own builder's to refuse."""
-    known = hub.own_faults()
-    return support.words("the dressed hub", [
-        row for row in hub.faults(dressed_world(hub, targets, whole=True)) if row not in known])
+    """Each light of the dressed hub that a Use would drop or that would take something down (buildkit/support.py), and each
+    one walled in, but for what the hub does without the dressing: that is its own builder's to refuse."""
+    (falling, closed), (known, shut) = hub.faults(dressed_world(hub, targets, whole=True)), hub.own_faults()
+    return support.words("the dressed hub", [row for row in falling if row not in known]) + [
+        p for p in closed if p not in shut]
 
 
 def problems(hub, spec, targets, files, server):

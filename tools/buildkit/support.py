@@ -521,12 +521,17 @@ def problems(info, place, cells):
     return words(place, faults(info, cells))
 
 
-def canvas_problems(canvas, prefab_roots, floor=None, air=None):
-    """`problems` of one canvas with the prefabs it spawns drawn in; `floor` is the block the ground's own row is laid in,
-    under the canvas and one block round it, and `air(name)` says which blocks the place's painter writes as air."""
+def canvas_place(canvas, prefab_roots, floor=None, air=None):
+    """One canvas as a place, the prefabs it spawns drawn in; `floor` is the block the ground's own row is laid in, under
+    the canvas and one block round it, and `air(name)` says which blocks the place's painter writes as air."""
     cells = {}
     if floor:
         cells = {(x, 0, z): (floor, 0, 0, 0) for x in range(canvas.x0 - 1, canvas.x1 + 2)
                  for z in range(canvas.z0 - 1, canvas.z1 + 2)}
     cells.update(canvas.layer(prefab_roots, whole=True))
-    return problems(canvas.info, canvas.name, {c: b for c, b in cells.items() if b and not (air and air(b[0]))})
+    return {c: b for c, b in cells.items() if b and not (air and air(b[0]))}
+
+
+def canvas_problems(canvas, prefab_roots, floor=None, air=None):
+    """`problems` of one canvas as `canvas_place` lays it."""
+    return problems(canvas.info, canvas.name, canvas_place(canvas, prefab_roots, floor, air))

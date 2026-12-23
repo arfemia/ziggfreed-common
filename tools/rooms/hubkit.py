@@ -7,7 +7,9 @@ canvas of the lot's span. `build_hub.py` draws CommonLib's own districts; a cons
 - `HUB`, `SPANS`, `lots` and the rest of the map are read from HubLots.java (hublots.py).
 - `spot_problems` checks a district file's Anchors over the canvas its Prefab names: every spot inside the lot, on
   ground, with two cells of headroom, and no Floor of the district's own but the hub's street block.
-- `light_problems` finds the lights of a district's canvas that something falls by when a player uses them.
+- `light_problems` finds the lights of a district's canvas that something falls by when a player uses them, and those
+  walled in.
+- `closed_in` finds the lights of any place walled in on every side, which light nothing.
 - `placement_problems` finds a character placed on a district or a spot no district file has.
 """
 import os
@@ -18,6 +20,7 @@ sys.path[:0] = [HERE, os.path.dirname(HERE)]
 
 import hublots  # noqa: E402
 from buildkit import blockinfo as bi  # noqa: E402
+from buildkit import light  # noqa: E402
 from buildkit import prefabio as pio  # noqa: E402
 from buildkit import support  # noqa: E402
 
@@ -82,8 +85,38 @@ def container(info, name):
 
 def light_problems(cv, roots):
     """Each light of the canvas, with the prefabs it spawns drawn in on the hub's own floor, that a Use would drop or that
-    would take something down (support.problems)."""
-    return support.canvas_problems(cv, roots, hublots.street_block(), lambda name: container(cv.info, name))
+    would take something down (support.problems), and each one walled in (closed_in)."""
+    place = support.canvas_place(cv, roots, hublots.street_block(), lambda name: container(cv.info, name))
+    return support.problems(cv.info, cv.name, place) + closed_in(cv.info, cv.name, place)
+
+
+def closed_in(info, place, cells):
+    """Each light among `cells`, in words for a place called `place`, whose every side is a block that stops light: nobody
+    sees it. A big block is one light, by its own cell, and only what lies outside all its cells can wall it in.
+
+    `cells` is a painted place {(x, y, z): (block, rotation, filler, support)}, which lists every cell a big block fills
+    (support.canvas_place), or a drawing's own {(x, y, z): (block, rotation[, filler])}, where the cells it does not list
+    are filled in from the block's own. A cell in neither is open air."""
+    looks, stops, lamps = {}, set(), {}
+    for c, b in cells.items():
+        if b[0] not in looks:
+            looks[b[0]] = light.look(info, b[0])
+        opacity, colour = looks[b[0]]
+        lit = any(colour or ())
+        if not lit and opacity != light.SOLID:
+            continue
+        part = pio.unpack_filler(b[2]) if len(b) > 2 and b[2] else (0, 0, 0)
+        filled = [c]
+        if part == (0, 0, 0) and len(b) < 4:
+            filled += [n for d in info.get(b[0]).fillers(b[1]) for n in [tuple(map(sum, zip(c, d)))] if n not in cells]
+        if opacity == light.SOLID:
+            stops.update(filled)
+        if lit:
+            lamps.setdefault((tuple(a - p for a, p in zip(c, part)), b[0]), set()).update(filled)
+    sides = ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))
+    return ["%s: the light %s at %s is closed in on every side" % (place, name, at)
+            for (at, name), body in sorted(lamps.items())
+            if all(n in body or n in stops for c in body for d in sides for n in [tuple(map(sum, zip(c, d)))])]
 
 
 def solid(canvas, name):

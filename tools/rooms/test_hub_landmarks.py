@@ -11,6 +11,9 @@ drawn in and read through the kit's probe. Under a minute; run from the reposito
 - Nobody walks, jumps or climbs out of the hub. A jumper from the arrival rises 3.5 blocks a move (a jump of 2.2, then his
   hands on a ledge), leaps as far as his fall lets him and climbs every vine and ladder (probe.Leaper); he never stands on
   or past the land's outer edge, and nowhere he gets to has an open drop into nothing beside it.
+- The unseen wall, and the rim outside the ground a landmark is levelled into (hub_landmarks.LEVELLED), stand as the edge's
+  own drawing leaves them: no landmark takes a block of them or adds one. In that ground the wall stands whole from the
+  meadow up, unseen or of solid blocks.
 - Every block of every prefab build_hub.py writes for the hub carries the mark of placed decoration, so no lamp switched
   off takes it down.
 - Every light a player can use stays up when he does, held by what the game's own support test counts, and takes down
@@ -25,6 +28,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.dirname(HERE)]
 
 import build_hub as bh  # noqa: E402
+import hub_landmarks  # noqa: E402
 import hub_streets  # noqa: E402
 import hubkit as hk  # noqa: E402
 from buildkit import blockinfo as bi  # noqa: E402
@@ -98,6 +102,36 @@ class HubLandmarksTest(unittest.TestCase):
                      for x, z in [bh.side_cell(side, a, o)]
                      if (x, 1, z) in self.probe.boxes and (x, 0, z) not in self.probe.boxes]
             self.assertEqual([], loose, "the landmark %s" % side)
+
+    def test_the_rim_and_its_wall_are_the_edges_own(self):
+        bare = bh.Tiles(self.info, bh.TILES, "Bare", below=64, above=120)
+        for draw in (bh.overlooks, bh.ring, bh.barrier, bh.hanging_rocks):
+            draw(bare)
+
+        def levelled(x, z):
+            return any(x0 <= x <= x1 and z0 <= z <= z1 for x0, z0, x1, z1 in hub_landmarks.LEVELLED.values())
+
+        def edge(tiles):
+            return {c: b for cv in tiles.canvases for c, b in cv.cells.items()
+                    if not levelled(c[0], c[2]) and (b[0] == bh.BARRIER or rim(c[0], c[2]))}
+
+        def rim(x, z):
+            d, width, own = bh.ring_at(x, z)
+            return width - own < d <= width and not bh.in_overlook(x, z)
+        own, drawn = edge(bare), edge(self.land)
+        self.assertTrue(own)
+        columns = {(c[0], c[2]) for cv in bare.canvases for c, b in cv.cells.items()
+                   if b[0] == bh.BARRIER and levelled(c[0], c[2])}
+        self.assertTrue(columns)
+
+        def wall(name):
+            return self.info.get(name).solid and self.info.get(name).full
+        # From the first row over the meadow: the bare rim is wall too, up to where the unseen one goes on.
+        holes = [(c, held) for x, z in sorted(columns) for y in range(1, bh.BARRIER_TOP + 1) for c in [(x, y, z)]
+                 for held in [self.cells.get(c, (None,))[0]] if not (held and wall(held))]
+        self.assertEqual([], holes, "the wall has a hole where a landmark stands in it")
+        changed = sorted(c for c in set(own) | set(drawn) if own.get(c) != drawn.get(c))
+        self.assertEqual([], [(c, own.get(c), drawn.get(c)) for c in changed[:8]], "%d cells" % len(changed))
 
     def test_nobody_leaves_the_hub(self):
         feet = self.probe.footings()

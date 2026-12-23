@@ -20,6 +20,8 @@
   itself shattered.
 - A season's dressing that stands in a player's way, hangs on nothing, is a container or names a mark no builder draws is
   refused by name, and one that does none of that draws with no change to the tool.
+- A light walled in on every side is found in a painted place and in a drawing's own cells, a big lamp by what lies
+  outside it alone, and glass, the unseen wall, leaves or a missing neighbour let its light out.
 - A shifting floor's fallen section always rises again, and a settle's last write outlasts every write a crack still
   has pending, so no section is left down.
 - The build kit (tools/buildkit), which consumers import on its own, imports nothing from this folder.
@@ -40,6 +42,7 @@ sys.path[:0] = [HERE, os.path.dirname(HERE)]
 
 import build_room  # noqa: E402
 import dress_hub  # noqa: E402
+import hubkit  # noqa: E402
 import import_kit  # noqa: E402
 import logic_templates as lt  # noqa: E402
 from buildkit import blockinfo, canvas  # noqa: E402
@@ -594,6 +597,48 @@ class Dressing(unittest.TestCase):
             {"On": "Streets", "At": "Street_Lamp_*", "Block": "Deco_Halloween_Pumpkin_Scary", "Clera": True}]})
         with self.assertRaisesRegex(canvas.DrawError, "Clera"):
             dress_hub.read_spec(path)
+
+
+class ClosedIn(unittest.TestCase):
+    """hubkit.closed_in, on made places."""
+
+    LAMP, TALL, STONE = "Furniture_Kweebec_Lantern", "Furniture_Dungeon_Earth_Brazier", "Rock_Stone"    # TALL: two cells, Solid
+
+    def test_a_light_is_walled_in_only_by_what_stops_light_round_all_of_it(self):
+        if find_assets() is None:
+            self.skipTest("vanilla assets not found (set HYTALE_ASSETS)")
+        info = blockinfo.BlockInfo([blockinfo.vanilla_server(HERE)])
+        up = pio.pack_filler(0, 1, 0)
+
+        def shut(lamp, painted, **other):
+            """Is `lamp` at (0, 0, 0) walled in, stone all round but for `other` {a side: its block, None for air}?"""
+            body = [(0, 0, 0)] + ([(0, 1, 0)] if lamp == self.TALL else [])
+            cells = {(x, y, z): (self.STONE, 0, 0, 0) for x in (-1, 0, 1) for y in (-1, 0, 1, 2) for z in (-1, 0, 1)}
+            cells.update({c: (lamp, 0, up if c[1] else 0, 0) for c in body})
+            for side, block in other.items():
+                at = {"east": (1, 0, 0), "above": (0, len(body), 0)}[side]
+                cells.pop(at)
+                if block:
+                    cells[at] = (block, 0, 0, 0)
+            if not painted:     # a drawing's own cells: a big block is its one cell
+                cells = {c: b[:2] for c, b in cells.items() if not b[2]}
+            return len(hubkit.closed_in(info, "here", cells))
+
+        for painted in (True, False):
+            for lamp in (self.LAMP, self.TALL):
+                self.assertEqual(1, shut(lamp, painted), lamp)
+                for block in (None, "Glass_Test_White", "Barrier", "Plant_Leaves_Oak"):
+                    for side in ("east", "above"):
+                        self.assertEqual(0, shut(lamp, painted, **{side: block}), (lamp, side, block))
+            self.assertEqual(1, shut(self.LAMP, painted, east=self.TALL), "a big block's own cell")
+        # The far cell of a big block stops light, where a drawing leaves it out and where a painted place lists it.
+        ring = {(1, 0, 0), (-1, 0, 0), (0, 0, 1), (0, 0, -1), (0, 1, 0)}
+        drawn = {**{c: (self.STONE, 0) for c in ring}, (0, 0, 0): (self.LAMP, 0), (0, -2, 0): (self.TALL, 0)}
+        place = {c: b + (0, 0) for c, b in drawn.items()}
+        self.assertEqual(1, len(hubkit.closed_in(info, "here", drawn)))
+        self.assertEqual(0, len(hubkit.closed_in(info, "here", place)), "the place lists no block in that cell")
+        place[(0, -1, 0)] = (self.TALL, 0, up, 0)
+        self.assertEqual(1, len(hubkit.closed_in(info, "here", place)))
 
 
 class ArenaLogic(unittest.TestCase):
