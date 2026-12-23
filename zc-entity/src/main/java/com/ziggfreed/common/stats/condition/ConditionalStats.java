@@ -442,6 +442,23 @@ public final class ConditionalStats {
     public static double damagePoints(@Nonnull ComponentAccessor<EntityStore> accessor,
             @Nonnull Ref<EntityStore> attacker, @Nullable Ref<EntityStore> target, @Nonnull Damage damage,
             @Nullable String causeId) {
+        return damagePoints(accessor, attacker, target, damage, causeId, false);
+    }
+
+    /**
+     * {@link #damagePoints} of the stats that count on damage-over-time ticks alone (their file writes
+     * {@code Hit.OverTime} true, as the library's {@code EffectDamage_Dot} does): what a tick dealing a share of a
+     * direct hit still takes, since that hit, a direct one, never did. 0 on any other hit. Never throws.
+     */
+    static double tickOnlyDamagePoints(@Nonnull ComponentAccessor<EntityStore> accessor,
+            @Nonnull Ref<EntityStore> attacker, @Nullable Ref<EntityStore> target, @Nonnull Damage damage,
+            @Nullable String causeId) {
+        return HitReads.isOverTime(damage) ? damagePoints(accessor, attacker, target, damage, causeId, true) : 0.0;
+    }
+
+    private static double damagePoints(@Nonnull ComponentAccessor<EntityStore> accessor,
+            @Nonnull Ref<EntityStore> attacker, @Nullable Ref<EntityStore> target, @Nonnull Damage damage,
+            @Nullable String causeId, boolean tickOnly) {
         HolderState state = HOLDERS.get(attacker);
         if (state == null || state.readings.isEmpty()) {
             return 0.0;
@@ -449,6 +466,10 @@ public final class ConditionalStats {
         try {
             double sum = 0.0;
             for (Reading reading : state.readings.values()) {
+                ConditionalStatAsset.Hit hit = reading.def.asset().hit();
+                if (tickOnly && (hit == null || !Boolean.TRUE.equals(hit.overTime()))) {
+                    continue;
+                }
                 ConditionalStatAsset.Damage pays = reading.def.damage();
                 if (pays == null || !reading.holds || !(reading.factor > 0.0)
                         || !typeMatches(pays.types(), causeId)

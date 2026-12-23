@@ -35,6 +35,9 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
  * crits, takes the weak spot and meets the toughness as the rest of the hit did:
  * {@code (a + flat) * (1 + P) * weakSpot * crit * toughness} (R992). A step that refuses a hit its crit or weak spot
  * records nothing, so the flat is spared it as the rest of the hit is.
+ *
+ * <p><b>A share of another hit</b> sent on as a hit of its own has been through the attacker's side already: neither
+ * {@link #addToSum} nor {@link #withFlat} adds anything to that part of it.
  */
 public final class NativeOutgoing {
 
@@ -209,10 +212,10 @@ public final class NativeOutgoing {
             return damage.getAmount();
         }
         double sum = sumOn(damage, accessor, attacker);
-        float amount = (float) addedToSum(damage.getAmount(), sum, percent, flat * hitScale(damage));
-        damage.setAmount(amount);
+        SentOnHits.settle(damage, damage.getAmount(),
+                addedToSum(damage.getAmount(), sum, percent, flat * hitScale(damage)));
         damage.putMetaObject(Meta.SUM, sum + percent);
-        return amount;
+        return damage.getAmount();
     }
 
     /**
@@ -225,7 +228,9 @@ public final class NativeOutgoing {
         if (flat == 0.0 || !Double.isFinite(flat)) {
             return amount;
         }
-        return addedToSum(amount, sumOn(damage, accessor, attacker), 0.0, flat * hitScale(damage));
+        return SentOnHits.settled(amount,
+                addedToSum(amount, sumOn(damage, accessor, attacker), 0.0, flat * hitScale(damage)),
+                SentOnHits.shareOf(damage).part());
     }
 
     /**

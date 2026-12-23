@@ -16,6 +16,7 @@ import com.hypixel.hytale.server.core.entity.effect.EffectControllerComponent;
 import com.hypixel.hytale.server.core.modules.interaction.interaction.config.server.combat.DamageCalculator;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.effect.duration.EffectDurations;
+import com.ziggfreed.common.stats.damage.SentOnHits;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -84,7 +85,8 @@ public final class DamageOverTime {
             int stacks = before == null ? 1 : Math.min(cap, stacksOf(before) + 1);
             Ref<EntityStore> credit = owner != null && owner.isValid() && !owner.equals(target) ? owner : null;
             float lasting = EffectDurations.lengthAsLanded(accessor, target, index, credit, seconds);
-            return put(accessor, target, ctrl, index, effect, lasting, credit, perStack, stacks, cap);
+            return put(accessor, target, ctrl, index, effect, lasting, credit, perStack, SentOnHits.Share.NONE, stacks,
+                    cap);
         } catch (Throwable t) {
             warnOnce(t);
             return 0;
@@ -251,7 +253,8 @@ public final class DamageOverTime {
             int stacks = Math.min(cap, (before == null ? 0 : stacksOf(before)) + moving);
             Ref<EntityStore> owner = from.getOwner();
             Ref<EntityStore> credit = owner != null && owner.isValid() && !owner.equals(target) ? owner : null;
-            return put(accessor, target, ctrl, index, effect, from.getInitialDuration(), credit, perStack, stacks, cap);
+            return put(accessor, target, ctrl, index, effect, from.getInitialDuration(), credit, perStack,
+                    SentOnHits.shareOf(from), stacks, cap);
         } catch (Throwable t) {
             warnOnce(t);
             return 0;
@@ -274,11 +277,13 @@ public final class DamageOverTime {
 
     /**
      * Land (or restart) the instance at {@code lasting} seconds, or what it has left when that is longer, for
-     * {@code credit}, at {@code stacks} of {@code perStack} each, and keep its count. 0 when the engine refused it.
+     * {@code credit}, at {@code stacks} of {@code perStack} each ({@code sentOn}: how much of it is a hit's share,
+     * already through the owner's side, {@link SentOnHits}), and keep its count. 0 when the engine refused it.
      */
     private static int put(@Nonnull ComponentAccessor<EntityStore> accessor, @Nonnull Ref<EntityStore> target,
             @Nonnull EffectControllerComponent ctrl, int index, @Nonnull EntityEffect effect, float lasting,
-            @Nullable Ref<EntityStore> credit, float perStack, int stacks, int cap) {
+            @Nullable Ref<EntityStore> credit, float perStack, @Nonnull SentOnHits.Share sentOn,
+            int stacks, int cap) {
         float runs = EffectDurations.notShorter(accessor, target, index, lasting);
         if (!ctrl.addEffect(target, index, effect, runs, OverlapBehavior.OVERWRITE, accessor, credit)) {
             return 0;
@@ -292,6 +297,7 @@ public final class DamageOverTime {
             return 0;
         }
         active.setDamageMultiplier(perStack * stacks / base);
+        SentOnHits.mark(active, sentOn);
         STACKS.put(active, new Held(stacks, cap));
         EffectDurations.markLanded(active, runs);
         return stacks;

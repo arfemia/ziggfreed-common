@@ -27,6 +27,7 @@ import com.ziggfreed.common.stats.StatIndexCache;
 import com.ziggfreed.common.stats.condition.BoundGrants;
 import com.ziggfreed.common.stats.condition.HitReads;
 import com.ziggfreed.common.stats.condition.Nearby;
+import com.ziggfreed.common.stats.damage.SentOnHits;
 import com.ziggfreed.common.track.TrackComponent;
 import com.ziggfreed.common.util.Internal;
 
@@ -75,6 +76,8 @@ public final class Counters {
      */
     static final class State {
         double stacks;
+        /** How much of the stacks is a share of hits the holder dealt ({@link SentShares}). */
+        @Nonnull SentOnHits.Share sentOn = SentOnHits.Share.NONE;
         /** The stacks and the time of the last add, take or clear, which decay counts from. */
         double baseStacks;
         long baseNanos;
@@ -139,6 +142,24 @@ public final class Counters {
     }
 
     /**
+     * How much of {@link #stacks(Ref, String, Ref)} is a share of hits the holder dealt, already through their
+     * side of the damage steps ({@link SentShares}). Not saved: a saved counter's stacks read as none of it once their
+     * holder comes back.
+     */
+    @Nonnull
+    static SentOnHits.Share sentOn(@Nullable Ref<EntityStore> holder, @Nullable String counterId,
+            @Nullable Ref<EntityStore> target) {
+        Holder h = holder == null || counterId == null ? null : HOLDERS.get(holder);
+        if (h == null) {
+            return SentOnHits.Share.NONE;
+        }
+        String key = counterId.trim().toLowerCase(Locale.ROOT);
+        Map<Ref<EntityStore>, State> byTarget = h.perTarget.get(key);
+        State state = byTarget == null ? h.states.get(key) : target == null ? null : byTarget.get(target);
+        return state == null ? SentOnHits.Share.NONE : state.sentOn;
+    }
+
+    /**
      * 1 while {@code holder}'s stacks of the counter {@code counterId} (any case) have reached the counter's own size
      * (its formula, raised by the holder's counter-size stat, as the counter fills against), else 0; 0 as well for a
      * counter no file defines, a size of nothing or no holder. A gate asking for a full counter keeps the size on the
@@ -199,19 +220,27 @@ public final class Counters {
         return turned < 1e-9 ? 0.0 : turned;
     }
 
+    /** {@link #change(ProcMoment, CounterConfig.Def, double, SentOnHits.Share, double, boolean, FactorContext)} of no hit's share. */
+    static void change(@Nonnull ProcMoment moment, @Nonnull CounterConfig.Def def, double add, double consume,
+            boolean clear, @Nonnull FactorContext context) {
+        change(moment, def, add, SentOnHits.Share.NONE, consume, clear, context);
+    }
+
     /**
-     * Add {@code add} stacks (up to the counter's size), take {@code consume} away, then clear them all when
+     * Add {@code add} stacks (up to the counter's size; {@code sentOn}: how much of them is a share of a hit the holder
+     * dealt, {@link SentShares}), take {@code consume} away, then clear them all when
      * {@code clear}, on the moment's holder; an add about another target than a {@code OneTarget} counter's starts it
      * over, and a {@code PerTarget} counter changes only the stacks about the moment's target (none: nothing).
      * Writes the modifiers and the shown effect when the stacks moved.
      */
-    static void change(@Nonnull ProcMoment moment, @Nonnull CounterConfig.Def def, double add, double consume,
-            boolean clear, @Nonnull FactorContext context) {
+    static void change(@Nonnull ProcMoment moment, @Nonnull CounterConfig.Def def, double add,
+            @Nonnull SentOnHits.Share sentOn, double consume, boolean clear, @Nonnull FactorContext context) {
         ComponentAccessor<EntityStore> accessor = moment.accessor();
         Ref<EntityStore> holder = moment.holder();
         Holder h = holderOf(accessor, holder);
         if (def.asset().perTarget()) {
-            changePerTarget(accessor, h, holder, moment.target(), def, add, consume, clear, context, moment.dealt());
+            changePerTarget(accessor, h, holder, moment.target(), def, add, sentOn, consume, clear, context,
+                    moment.dealt());
             return;
         }
         State state = h.states.computeIfAbsent(def.key(), k -> new State());
@@ -229,6 +258,7 @@ public final class Counters {
                 state.target = target;
                 state.targetGone = false;
             }
+            state.sentOn = SentShares.mixed(state.stacks, state.sentOn, add, sentOn);
             state.stacks = added(state.stacks, add, sizeOf(def, accessor, holder, context, moment.dealt()),
                     def.asset().wraps());
         }
@@ -256,13 +286,15 @@ public final class Counters {
      */
     private static void changePerTarget(@Nonnull ComponentAccessor<EntityStore> accessor, @Nonnull Holder h,
             @Nonnull Ref<EntityStore> holder, @Nullable Ref<EntityStore> target, @Nonnull CounterConfig.Def def,
-            double add, double consume, boolean clear, @Nonnull FactorContext context, @Nullable Damage dealt) {
+            double add, @Nonnull SentOnHits.Share sentOn, double consume, boolean clear, @Nonnull FactorContext context,
+            @Nullable Damage dealt) {
         if (target == null || !target.isValid()) {
             return;
         }
         Map<Ref<EntityStore>, State> byTarget = h.perTarget.computeIfAbsent(def.key(), k -> new ConcurrentHashMap<>());
         State state = byTarget.computeIfAbsent(target, t -> new State());
         if (add > 0.0) {
+            state.sentOn = SentShares.mixed(state.stacks, state.sentOn, add, sentOn);
             state.stacks = Math.min(sizeOf(def, accessor, holder, context, dealt), state.stacks + add);
         }
         if (consume > 0.0) {
