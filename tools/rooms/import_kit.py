@@ -27,11 +27,11 @@ import argparse
 import os
 import sys
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-
-import prefabio as pio  # noqa: E402
-
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path[:0] = [HERE, os.path.dirname(HERE)]
+
+from buildkit import prefabio as pio  # noqa: E402
+
 ENTRY_FACING = "South"
 DOORWAY_BELOW = 1
 DOORWAY_ABOVE = 5

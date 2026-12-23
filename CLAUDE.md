@@ -37,6 +37,7 @@ The family's shared library of mod-agnostic Hytale primitives and engines. It de
 - A test that builds a real engine item (`Item`, `ItemStack`, `ItemQuality`, an `ItemToolSpec` array), or whose subject runs an engine class that logs at class init (Update 7's `FileUtil` behind a store's atomic write), is tagged `engine-items`, that method alone, and runs in the `engineItemTest` task under the engine's log manager; untagged, it dies in class init. Every other test, a logging guard included, runs in `test` with no log manager, like a consumer's test JVM, and `check` runs both: a tagged guard would pass without proving its guard.
 - A new labeled button is a `ui/ZigRichButton` (a `Button` holding `Label #Label`, labelled on `.TextSpans`), never a `TextButton`, whose label fills no `{0}` params and prints markup tags.
 - Before adding a `/zig*` admin verb in any module, read `zc-core/src/main/java/com/ziggfreed/common/command/CLAUDE.md` (permission nodes, description keys, one command per verb, the target-player base); it does not load from another module.
+- `tools/buildkit/` is the kit every script that draws a place imports (`from buildkit import canvas`), here and in a consumer: its `__init__.py` says what each module holds. It imports nothing from `tools/rooms/`, which holds the hub's and the dungeon rooms' own scripts; a part two places share goes in the kit.
 
 ## Release notes
 

@@ -31,9 +31,10 @@ import math
 import os
 import sys
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path[:0] = [HERE, os.path.dirname(HERE)]
 
-import prefabio as pio  # noqa: E402
+from buildkit import prefabio as pio  # noqa: E402
 
 ROOM = "@room"
 RUN = "@run"

@@ -22,7 +22,9 @@
   refused by name, and one that does none of that draws with no change to the tool.
 - A shifting floor's fallen section always rises again, and a settle's last write outlasts every write a crack still
   has pending, so no section is left down.
+- The build kit (tools/buildkit), which consumers import on its own, imports nothing from this folder.
 """
+import ast
 import contextlib
 import filecmp
 import io
@@ -34,14 +36,14 @@ import tempfile
 import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
+sys.path[:0] = [HERE, os.path.dirname(HERE)]
 
 import build_room  # noqa: E402
 import dress_hub  # noqa: E402
-import hubkit  # noqa: E402
 import import_kit  # noqa: E402
 import logic_templates as lt  # noqa: E402
-import prefabio as pio  # noqa: E402
+from buildkit import blockinfo, canvas  # noqa: E402
+from buildkit import prefabio as pio  # noqa: E402
 
 REPO = os.path.normpath(os.path.join(HERE, "..", ".."))
 KITS = os.path.join(REPO, "zc-instance", "src", "main", "resources", "Server", "ZiggfreedCommon", "DungeonRooms",
@@ -53,24 +55,11 @@ SPECS = os.path.join(HERE, "specs")
 PALETTE = os.path.join(HERE, "palettes", "Crypt_Stone.json")
 
 
-def find_reference(name, probe):
-    """reference/shared-source/release/<name> in a folder above this one, when `probe` exists under it."""
-    d = HERE
-    while True:
-        cand = os.path.join(d, "reference", "shared-source", "release", name)
-        if os.path.exists(os.path.join(cand, *probe)):
-            return cand
-        parent = os.path.dirname(d)
-        if parent == d:
-            return None
-        d = parent
-
-
 def find_assets():
     env = os.environ.get("HYTALE_ASSETS")
     if env and os.path.isdir(env):
         return env
-    return find_reference("HytaleAssets", ("Server", "Prefabs"))
+    return blockinfo.find_reference(HERE, "HytaleAssets", ("Server", "Prefabs"))
 
 
 def kit_rooms(kit):
@@ -219,7 +208,7 @@ class TemplateCodecs(unittest.TestCase):
     def setUpClass(cls):
         import engine_codecs
         cls.ec = engine_codecs
-        server = find_reference("HytaleServer", ("builtin", "TriggerVolumes"))
+        server = blockinfo.find_reference(HERE, "HytaleServer", ("builtin", "TriggerVolumes"))
         cls.codecs = None if server is None else engine_codecs.EngineCodecs(server, REPO)
         palette = build_room.Palette(pio.load_json(PALETTE))
         assets = find_assets()
@@ -550,7 +539,7 @@ class Dressing(unittest.TestCase):
         self.assertIn("is fixed to nothing", said)
         self.assertIn("Wood_Fir_Trunk_Full at (-20, 9, -12) has no ground under it", said)
         # The bank of full moss behind the garden's tree holds more moss up: it is ground, never open.
-        with self.assertRaisesRegex(hubkit.DrawError, "lands on Plant_Moss_Block_Yellow"):
+        with self.assertRaisesRegex(canvas.DrawError, "lands on Plant_Moss_Block_Yellow"):
             self.found({"At": "Garden_Tree_North_West", "Block": "Soil_Snow_Half", "Shift": {"Right": 0, "Out": 3}})
 
     def test_any_prefab_may_stand_where_a_tree_was_cleared(self):
@@ -572,7 +561,7 @@ class Dressing(unittest.TestCase):
             "Props": [{"Item": "Test_No_Item"}]})
         spec = {"Season": "Test", "Pieces": [{"On": "Zc_Hub_Concourse", "At": "Gate_*", "Run": "Deco_Halloween_Lights"}]}
         files = dress_hub.dressings(server, "Test")
-        with self.assertRaisesRegex(hubkit.DrawError, "Test_Streets"):
+        with self.assertRaisesRegex(canvas.DrawError, "Test_Streets"):
             dress_hub.draw(self.hub, spec, files)
         del files["Streets"]
         targets = dress_hub.draw(self.hub, spec, files)
@@ -583,13 +572,13 @@ class Dressing(unittest.TestCase):
             self.assertIn("Test_No_Environment is not in the installed game", said)
 
     def test_a_missing_mark_and_a_misspelt_key_stop_the_tool(self):
-        with self.assertRaisesRegex(hubkit.DrawError, "has no mark Gate_Nort"):
+        with self.assertRaisesRegex(canvas.DrawError, "has no mark Gate_Nort"):
             self.found({"At": "Gate_Nort", "Run": "Deco_Halloween_Lights"})
         path = os.path.join(tempfile.mkdtemp(), "spec.json")
         self.addCleanup(shutil.rmtree, os.path.dirname(path))
         pio.write_json(path, {"Season": "Test", "Pieces": [
             {"On": "Streets", "At": "Street_Lamp_*", "Block": "Deco_Halloween_Pumpkin_Scary", "Clera": True}]})
-        with self.assertRaisesRegex(hubkit.DrawError, "Clera"):
+        with self.assertRaisesRegex(canvas.DrawError, "Clera"):
             dress_hub.read_spec(path)
 
 
@@ -651,6 +640,22 @@ class ArenaLogic(unittest.TestCase):
         clocks = [tv for _, tv in lt.volumes(made.entities) if "_Clock_" in tv["Name"]]
         self.assertEqual(sorted(tv["Tags"][lt.VARIANT_KEY] for tv in clocks), ["Floor:1", "Floor:2"],
                          "one clock per order, so the run's seed picks one")
+
+
+class BuildKit(unittest.TestCase):
+    def test_the_kit_imports_nothing_from_the_rooms(self):
+        rooms = {fn[:-3] for fn in os.listdir(HERE) if fn.endswith(".py")} | {os.path.basename(HERE)}
+        kit = os.path.dirname(canvas.__file__)
+        for fn in sorted(f for f in os.listdir(kit) if f.endswith(".py")):
+            with open(os.path.join(kit, fn), encoding="utf-8") as f:
+                tree = ast.parse(f.read())
+            names = set()
+            for node in ast.walk(tree):
+                if isinstance(node, ast.Import):
+                    names.update(part for a in node.names for part in a.name.split("."))
+                elif isinstance(node, ast.ImportFrom):
+                    names.update((node.module or "").split("."), (a.name for a in node.names))
+            self.assertEqual(names & rooms, set(), fn)
 
 
 if __name__ == "__main__":
