@@ -128,3 +128,11 @@ def pool_pick(lot_id, count):
     for ch in lot_id:
         h = (31 * h + ord(ch)) & 0xFFFFFFFF
     return (h - (1 << 32) if h >> 31 else h) % count
+
+
+def pool_of_its_own(lot_ids):
+    """The smallest pool from which each of the lots takes a prefab no other one does (`pool_pick`)."""
+    count = len(lot_ids)
+    while len({pool_pick(lot_id, count) for lot_id in lot_ids}) < len(lot_ids):
+        count += 1
+    return count

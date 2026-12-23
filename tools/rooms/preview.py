@@ -719,9 +719,9 @@ LANDMARK_VIEWS = {
     "gate-from-arrival": ("The great gate in the south, from the arrival", (0.5, 2.6, 0.5), 180, 8, 62),
     "belltower-from-arrival": ("The bell tower over the Great Hall, from the arrival", (0.5, 2.6, 0.5), 0, 14, 50),
     "windmill-from-its-road": ("The windmill from the end of its avenue", (-104.5, 2.6, 0.5), 90, 17, 84),
-    "beacon-from-its-road": ("The beacon from the end of its avenue", (106.5, 2.6, 0.5), 270, 26, 84),
+    "beacon-from-its-road": ("The beacon from the end of its avenue", (100.5, 2.6, 0.5), 270, 25, 92),
     "gate-from-its-road": ("The great gate from the end of its avenue", (0.5, 2.6, 109.5), 180, 24, 94),
-    "belltower-from-its-road": ("The bell tower from the end of its avenue", (0.5, 2.6, -112.5), 0, 38, 94),
+    "belltower-from-its-road": ("The bell tower from the end of its avenue", (20.5, 2.6, -94.5), 30, 30, 100),
     "windmill-foot": ("The windmill's mound from its foot", (-118.5, 2.6, -13.5), 128, 20, 84),
     "beacon-foot": ("The beacon's foot", (122.5, 2.6, 11.5), 317, 20, 84),
     "gate-foot": ("The great gate's foot", (-24.5, 2.6, 121.5), 237, 18, 84),
@@ -736,6 +736,28 @@ LANDMARK_VIEWS = {
 }
 HUB_VIEWS.update(LANDMARK_VIEWS)
 HUB_GROUPS["landmarks"] = tuple(LANDMARK_VIEWS)
+# The four quarters, the group "quarters": each little square from the lane that leads in, a lane along its length, a small
+# plot from its way in, and the whole quarter from the air.
+QUARTER_VIEWS = {
+    "gardens-square": ("Into the gardens' little square, from the west street's lane", (-66.5, 2.6, -79.5), 90, 7, 78),
+    "yard-square": ("Into the builders' little square, from the east street's lane", (66.5, 2.6, -79.5), 270, 9, 78),
+    "market-square": ("Into the market's little square, from the south street's lane", (-79.5, 2.6, 66.5), 180, 7, 78),
+    "ruins-square": ("Into the ruins' little square, from the south street's lane", (80.5, 2.6, 66.5), 180, 5, 78),
+    "gardens-lane": ("Up a lane of the gardens, from the north street", (-79.5, 2.6, -49.5), 0, 3, 76),
+    "yard-lane": ("Along a lane of the builders' yard, from the east street", (49.5, 2.6, -79.5), 270, 3, 76),
+    "market-lane": ("Along a lane of the market, from the west street", (-49.5, 2.6, 80.5), 90, 3, 76),
+    "ruins-lane": ("Down a lane of the ruins, from the south street", (80.5, 2.6, 49.5), 180, 3, 76),
+    "gardens-plot": ("A plot of the gardens from its way in", (-59.5, 2.6, -84.5), 0, 6, 82),
+    "yard-plot": ("A plot of the builders' yard from its way in", (60.5, 2.6, -84.5), 0, 8, 82),
+    "market-plot": ("A plot of the market from its way in", (-59.5, 2.6, 84.5), 180, 6, 82),
+    "ruins-plot": ("A plot of the ruins from its way in", (60.5, 2.6, 84.5), 180, 5, 82),
+    "gardens-above": ("The gardens from the air", (-46.0, 40.0, -46.0), 45, -40, 74),
+    "yard-above": ("The builders' yard from the air", (46.0, 40.0, -46.0), 315, -40, 74),
+    "market-above": ("The market from the air", (-46.0, 40.0, 46.0), 135, -40, 74),
+    "ruins-above": ("The ruins from the air", (46.0, 40.0, 46.0), 225, -40, 74),
+}
+HUB_VIEWS.update(QUARTER_VIEWS)
+HUB_GROUPS["quarters"] = tuple(QUARTER_VIEWS)
 
 
 
@@ -757,7 +779,27 @@ def hub_faces(server_roots, reach=230):
         cells, floor = district_cells(roots, districts[did], roots, lot.id)
         lot_scene(scene, lot, districts[did], cells, floor)
     scene.cells.update(street_cells(roots, roots))
+    for cell in hollows(roots, districts):
+        if scene.cells.get(cell, ("",))[0] == hubkit.STREET:
+            del scene.cells[cell]
     return persp.Faces(info, scene.cells), persp.TEMPLE_SKY
+
+
+def hollows(roots, districts):
+    """The cells of the hub's floor its lots and streets cut out, for a pool or a sunk court, whose own floor lies a row
+    lower. (A picture draws no water, only the floor under it.)"""
+    out = set()
+    pieces = [(files[hublots.pool_pick(lot.id, len(files))], (lot.cx, lot.cz), hubkit.TURNS[lot.facing])
+              for lot, did, _ in hub_layout(districts) for root in roots
+              for files in [pio.pool_files(root, (districts[did].get("Prefab") or {}).get("Base") or "")] if files]
+    pieces += [(path, (0, 0), 0) for key in hub_template().get("Streets") or [] for root in roots
+               for path in pio.pool_files(root, key)]
+    for path, (cx, cz), turns in pieces:
+        for (x, y, z), b in pio.load_prefab(path).blocks.items():
+            if y == 0 and b.get("name") == pio.EMPTY_BLOCK:
+                tx, tz = iso.turn_point(x, z, turns)
+                out.add((tx + cx, 0, tz + cz))
+    return out
 
 
 def write_views(out_dir, group, server_roots, workers=3):

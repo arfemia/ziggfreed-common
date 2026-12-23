@@ -13205,7 +13205,7 @@
       "z": -11
     },
     {
-      "name": "Furniture_Goblin_Brazier",
+      "name": "Metal_Goblin_Iron_Stack",
       "support": 15,
       "x": -4,
       "y": 2,
@@ -14078,5 +14078,5 @@
   "version": 8,
   "zcDistrict": "Scaffold_Small_001",
   "zcGeneratedBy": "tools/rooms/build_hub.py",
-  "zcHash": "39edace31172d1a885e524b20d9b7eed26ad8501"
+  "zcHash": "68bdee0c94882217533b1fd10988bde8e6d0ff8b"
 }

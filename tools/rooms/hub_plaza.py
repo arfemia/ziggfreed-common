@@ -451,17 +451,17 @@ def kweebec_corner(cv):
 
 
 def goblin_corner(cv):
-    """The south-east quarter of the ring, a job half done: its first arch stands, the great one is laid half way over
-    its timber former, the crane holds the next stone above the gap, the third post waits in its scaffold a few courses
-    high and the last stands alone. Round it the goblins' yard: marble cut and stacked, iron, crates, their pipe and
+    """The south-east quarter of the ring, a job half done: its first arch stands, the great one springs in stone from
+    both its posts and wants its middle, where timber centring waits under the gap for the stone the crane holds; the
+    last post stands alone. Round it the goblins' yard: marble cut and stacked, iron, crates, their pipe and
     their work order on its table under a leather awning."""
     place, bays = quarter(1, 1)
-    wood, plank = "Wood_Hardwood_Planks", bh.TRUNK
+    wood, prop = "Wood_Hardwood_Planks", "Wood_Hardwood_Beam"
     post(cv, 18, 6)
     post(cv, 16, 10)
     post(cv, 6, 18, CAPITAL)
-    post(cv, 10, 16, 3)
-    for x, z, y in ((18, 6, COURSE + 1), (6, 18, CAPITAL + 1), (16, 10, COURSE + 1)):
+    post(cv, 10, 16)
+    for x, z, y in ((18, 6, COURSE + 1), (6, 18, CAPITAL + 1), (16, 10, COURSE + 1), (10, 16, COURSE + 1)):
         cv.put(x, y, z, bh.LANTERN)
     small, great = bays[0][1], bays[1][1]
     for c, head in zip(small, ms.bay_heads(small, SPRING, RISE[0])):
@@ -469,15 +469,20 @@ def goblin_corner(cv):
             cv.put(c[0], y, c[1], bh.MARBLE_BRICK if y == COURSE else bh.MARBLE)
     bay_seat(cv, place, small, 0)
     heads = ms.bay_heads(great, SPRING, RISE[1])
-    laid = 5                                        # how many of the great arch's cells are stone already
+    laid = 4                                        # how many cells of the great arch are stone from either post
     for k, (c, head) in enumerate(zip(great, heads)):
-        cv.put(c[0], head, c[1], wood)              # the former the stones are laid on
-        for y in range(head + 1, COURSE + 2):
-            if k < laid and (k < laid - 1 or y == head + 1):
+        left = min(k, len(great) - 1 - k)
+        if left < laid:                             # its course steps back towards the gap, as masons leave it
+            for y in range(head + 1, COURSE + 2 - (left == laid - 1) - (left == laid - 2)):
                 cv.put(c[0], y, c[1], bh.MARBLE_BRICK if y == COURSE + 1 else bh.MARBLE)
-    for k in (2, 8):                                # its two props, wedged on the paving
-        column(cv, great[k][0], great[k][1], 1, heads[k] - 1, plank)
-    bh.scaffold_tower(cv, 9, 15, 7, (4,))
+        else:
+            cv.put(c[0], head, c[1], wood)          # the centring the middle stones will be laid on
+    for k in (laid - 1, len(great) - laid):         # its two props under the last stones, a tie between them
+        cv.put(great[k][0], heads[k], great[k][1], wood)
+        column(cv, great[k][0], great[k][1], 1, heads[k] - 1, prop)
+    for k in range(laid, len(great) - laid):
+        cv.put(great[k][0], SPRING, great[k][1], wood + "_Half")
+    bh.scaffold_tower(cv, 9, 15, 3, (3,))
     # the crane, its chain over the gap: the arm runs west along z 13, the stone hangs over (13, 13)
     crane_x, crane_z, reach = 21, 13, 9
     bh.crane(cv, crane_x, crane_z, 17, reach, bh.MARBLE_ORNATE)
