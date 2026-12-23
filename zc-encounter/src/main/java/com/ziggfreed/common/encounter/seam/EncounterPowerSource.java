@@ -13,7 +13,8 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
  * The party's aggregated power for a fight, the number the binding row's
  * {@code Scale.HealthPerPowerPoint} multiplies. The library knows nothing about power; a companion
  * that tracks it for a region or a party fills this, and until one does a fight reads zero power,
- * which leaves every other term of the scale untouched.
+ * which leaves every other term of the scale untouched. No mod of ours fills it: it is there for
+ * another mod, through {@link EncounterSeams#fillPowerSource}.
  *
  * <p>Asked on the world thread, at each scale application and reconcile. Answer null for a fight
  * this fill cannot say anything about.

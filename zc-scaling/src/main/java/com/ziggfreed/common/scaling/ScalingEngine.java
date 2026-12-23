@@ -5,8 +5,8 @@ import javax.annotation.Nonnull;
 /**
  * Resolves a {@link ScalingContext} into an effective difficulty: the authored floor plus a
  * band-clamped participant-power delta, clamped to the caller's difficulty caps. Pure logic,
- * zero engine coupling - the generic engine both open-world scaling and future instance scaling
- * call verbatim (only the {@link ScalingContext} inputs differ).
+ * zero engine coupling - one generic engine for open-world and instance scaling alike (only the
+ * {@link ScalingContext} inputs differ).
  *
  * <pre>
  *   effDiff = clamp( base + clamp(aggregatedPower - base, -bandWidth, +bandWidth), minCap, maxCap )

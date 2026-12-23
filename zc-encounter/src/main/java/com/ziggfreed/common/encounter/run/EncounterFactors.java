@@ -17,7 +17,7 @@ import com.ziggfreed.common.factor.HytaleFactors;
 /**
  * The factor vocabulary an encounter reads: the portable {@code hytale:} library (about a
  * participant, or about the subject), the run's own readings, and whatever any mod contributed
- * process-wide (a companion's region power, say), which every registry consults by id.
+ * process-wide (a companion's mob rarity, say), which every registry consults by id.
  *
  * <p>The run readings, each answered off the run carried in the context's payload:
  * <ul>

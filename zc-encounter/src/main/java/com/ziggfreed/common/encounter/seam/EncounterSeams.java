@@ -40,6 +40,9 @@ import com.ziggfreed.common.util.SafeLog;
  *
  * <p>The report fires only when the seam is actually CONSULTED unfilled: a server that never scales
  * on power never hears about the power seam.
+ *
+ * <p>Another mod fills only the power source, through {@link #fillPowerSource}. Every other fill belongs to
+ * this library, and a second caller would replace the library's own.
  */
 public final class EncounterSeams {
 

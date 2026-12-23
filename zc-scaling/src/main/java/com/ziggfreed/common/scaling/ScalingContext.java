@@ -9,6 +9,8 @@ import javax.annotation.Nullable;
  * types (no player / party / skill types leak into this library). A consumer reduces each
  * participant to a {@code double} at the call site and hands over the array.
  *
+ * <p>No mod of ours calls this module's types: they are supported tools for another mod.
+ *
  * <ul>
  *   <li>{@code baseDifficulty} - the authored floor (a zone floor open-world, an instance preset
  *       floor instanced).</li>
@@ -45,7 +47,7 @@ public record ScalingContext(
 
     /**
      * Open-world context: one already-aggregated region power scalar, no instance handle.
-     * The spawn hook reads a cached per-region scalar and builds the context this way.
+     * For a caller that keeps one power scalar per region, such as at a creature's spawn.
      */
     @Nonnull
     public static ScalingContext openWorld(double baseDifficulty, double regionPower, @Nonnull AggregationMode mode) {

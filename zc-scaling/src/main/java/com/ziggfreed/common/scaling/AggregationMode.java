@@ -10,11 +10,11 @@ import javax.annotation.Nullable;
  *
  * <ul>
  *   <li>{@link #SOLO} - the first participant only (a single-player context).</li>
- *   <li>{@link #AVERAGE} - the arithmetic mean (the sane open-world default: a mixed group
+ *   <li>{@link #AVERAGE} - the arithmetic mean (suits open-world play: a mixed group
  *       resolves to its middle).</li>
  *   <li>{@link #PEAK} - the maximum (raid-favoring: the strongest participant sets the bar).</li>
  *   <li>{@link #WEIGHTED} - a power-weighted mean (high powers drive the result harder than a
- *       plain mean; the instance default).</li>
+ *       plain mean; suits instances).</li>
  *   <li>{@link #DISABLED} - no aggregation; the engine returns the base difficulty untouched.</li>
  * </ul>
  */
