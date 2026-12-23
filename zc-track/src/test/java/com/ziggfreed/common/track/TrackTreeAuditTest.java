@@ -128,6 +128,26 @@ class TrackTreeAuditTest {
     }
 
     /**
+     * The peak spends the pool as a build can: one face of a node, never both, and each pick to its ranks. No shipped
+     * tree has two ranked faces granting one stat, so only this holds it.
+     */
+    @Test
+    void thePeakTakesOneFaceOfANodeAndEachPickToItsRanks() throws IOException {
+        Map<String, String> picks = new LinkedHashMap<>();
+        picks.put("Your_Low", health(1, 3, 2, ", \"Node\": [ \"Your_Stance\" ]"));
+        picks.put("Your_High", health(2, 2, 5, ", \"Node\": [ \"Your_Stance\" ]"));
+        picks.put("Your_Wall", health(3, 3, 4, ""));
+        assertEquals(23.5, TrackPeaks.peak(track(TRACK), fold(picks), "health"), 1e-9,
+                "11 points: 5.5 from the points, both ranks of the High face (4 points, 10) and two Walls (6, 8); "
+                        + "both faces together would read 25.5");
+    }
+
+    private static String health(int cost, int ranks, int add, String rest) {
+        return "{ \"Cost\": { \"Points\": " + cost + " }, \"Repeat\": { \"Max\": " + ranks + " }, \"Grants\": [ {"
+                + " \"Kind\": \"Stat\", \"Stat\": \"Health\", \"Add\": " + add + " } ]" + rest + " }";
+    }
+
+    /**
      * A node shipped switched off in its own file for a later pass is in the tree as authored: its branch still adds up
      * to its 56, the row above it still opens, and the starter build walks through it, said once at INFO (a claim today
      * passes the off node over). Only the live fold, or an owner's word switching it off, leaves it out.
