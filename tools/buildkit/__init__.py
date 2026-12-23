@@ -11,6 +11,7 @@ here imports from tools/rooms/ or from a consumer. Never shipped.
 - shapes     columns, pillars, outlines, scatter, patches, a prefab stood on its own ground
 - caves      a natural cave's rooms, ice, skin and dressing, and the walks that prove it
 - noise      the seeded rolls and curves of drawn land
+- cliffs     beds of rock, slots, noses, treads and fallen blocks: the shapes of a rock wall
 - iso        pictures from a corner or from above
 - persp      pictures from where a player stands
 - views      a weather's sky and fog by hour, and many persp views drawn at once
