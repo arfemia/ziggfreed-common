@@ -455,9 +455,9 @@ public final class EncounterBindingAsset
                 .appendInherited(new KeyedCodec<>("Companion", Companion.CODEC, false),
                         (o, v) -> o.companion = v, o -> o.companion, (o, p) -> o.companion = p.companion)
                 .documentation("What a companion mod running on this server may scale on the boss itself, on "
-                        + "top of everything above: a mob-scaling mod, say, growing him with the level it gives "
-                        + "the mobs around him. Both switches are off unless written. The library scales nothing "
-                        + "through this group; it only says what the row allows.")
+                        + "top of everything above: a mob-scaling mod, say, giving him the server's own strength "
+                        + "setting and the match of the land he stands in. Both switches are off unless written. "
+                        + "The library scales nothing through this group; it only says what the row allows.")
                 .add()
                 .build();
 
@@ -582,8 +582,8 @@ public final class EncounterBindingAsset
      * The library reads neither switch; a companion asks for them per run through
      * {@code EncounterRuntime.companionScale}, so a server running the library alone is unchanged by them.
      *
-     * <p>The engine sums every multiplying modifier on a stat rather than multiplying them, so a companion's
-     * health multiplier beside this row's own {@code Scale} terms would count the party (or the power) twice;
+     * <p>A companion's health scale and this row's own {@code Scale} terms both count in full, one on top of
+     * the other, so a row that grows the boss for its party and also turns {@code Health} on grows him twice;
      * the validator warns when {@code Health} is on and the group's own terms grow the subject too.
      */
     public static final class Companion {
@@ -595,10 +595,9 @@ public final class EncounterBindingAsset
                 .appendInherited(new KeyedCodec<>("Health", Codec.BOOLEAN, false),
                         (o, v) -> o.health = v, o -> o.health, (o, p) -> o.health = p.health)
                 .metadata(EditorSchema.defaultValue(false))
-                .documentation("Set true to let a companion mod grow the boss's maximum health, as one "
-                        + "multiplier over everything his role and his fight already give him. Leave this "
-                        + "group's other terms at their defaults when it is on: the game adds two multipliers "
-                        + "together, so both would count.")
+                .documentation("Set true to let a companion mod grow the boss's maximum health, on top of "
+                        + "everything his role and his fight already give him. Leave the other terms of Scale "
+                        + "at their defaults when it is on: both count in full, one on top of the other.")
                 .add()
                 .appendInherited(new KeyedCodec<>("Damage", Codec.BOOLEAN, false),
                         (o, v) -> o.damage = v, o -> o.damage, (o, p) -> o.damage = p.damage)

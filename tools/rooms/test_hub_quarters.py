@@ -1,5 +1,5 @@
 """What the hub's four quarters promise a player, checked on the finished street tiles and small plots with every spawned
-prefab drawn in, and walked with the kit's probe. Under a minute; run from the repository root:
+prefab drawn in, and walked with the kit's probe. About two minutes; run from the repository root:
 
     python -I -m unittest discover -s tools/rooms -t tools/rooms -p test_hub_quarters.py
 
@@ -9,10 +9,13 @@ prefab drawn in, and walked with the kit's probe. Under a minute; run from the r
   it or its way into the square.
 - Every little square's marked middle is empty as high as its mark says.
 - Each small lot takes a drawing of its own, one of its quarter's, with its sign and its way in.
-- Nothing hangs in the air, water cannot run, and no block stands here that opens, burns, hurts, explodes or can be worked
+- Each quarter has a gateway of its own over the ways into its plots, the sign's arrow running through it into the plot.
+- Nothing hangs in the air, and what the plots, the squares and the nooks are built of touches by its own shape; water cannot run, and no block stands here that opens, burns, hurts, explodes or can be worked
   or slept at.
 - By lamps alone, at the hub's own place in the world, no cell a player walks in a lane, a square or the way from a lane
   to a small lot is under DARK, with every small lot bare, and each of those ways is brighter than the lane beside it.
+- Every plot lights itself: its way in and the ground round whatever stands tall in it are at PLOT_DARK or over, and one
+  light of its own, past its gateway, stands high enough to show its shape.
 """
 import functools
 import json
@@ -26,6 +29,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.dirname(HERE)]
 
 import build_hub as bh  # noqa: E402
+import hub_bays as bays  # noqa: E402
+import hub_gates as gates  # noqa: E402
+import hub_nooks as nooks  # noqa: E402
 import hub_plots  # noqa: E402
 import hub_quarters as hq  # noqa: E402
 import hub_streets as hs  # noqa: E402
@@ -35,12 +41,16 @@ from buildkit import blockinfo as bi  # noqa: E402
 from buildkit import canvas as ck  # noqa: E402
 from buildkit import iso, light, probe  # noqa: E402
 from buildkit import prefabio as pio  # noqa: E402
+from buildkit.frame import Frame  # noqa: E402
 
 STEP = 0.55         # the highest rise a player walks up: half a block
 WIDE = 3            # the least a lane's walk is across
 TALL = 3            # the blocks of air over it
 RIDER = 5           # ...and under what spans it: a rider's height
 DARK = 6            # no walked cell is darker than this by lamps alone
+PLOT_DARK = 5       # ...nor on a plot's way in, nor within BESIDE cells of a solid block TALL rows up or more
+BESIDE = 2
+HIGH = 4            # the row a plot's highest light stands on, or higher
 TOP = 22            # near the hub's edge nothing gives a footing over this row
 NEAR_EDGE = 12
 WORKED = ("Bench_", "_Bed", "_Chest_", "Spawner_", "Block_Spawner")
@@ -211,6 +221,70 @@ class HubQuartersTest(unittest.TestCase):
                         todo.append(n)
             loose = sorted(drawn - joined)
             self.assertEqual([], ["%s %s at %s" % (cv.name, cv.cells[c][0], c) for c in loose[:8]])
+
+    def test_what_is_built_touches_by_its_own_shape(self):
+        roots = bh.prefab_roots()
+        for cv in self.pool:
+            self.assertEqual([], ["%s %s at %s" % (cv.name, cv.cells[c][0], c)
+                                  for c in probe.loose(self.info, cv.expanded(roots), cv.cells)[:8]])
+        for quarter in self.quarters.all:
+            cx, cz = quarter.middle
+            square = {c: b for c, b in self.bare.items() if -hq.HALF <= c[0] - cx < hq.HALF and -hq.HALF <= c[2] - cz < hq.HALF}
+            self.assertEqual([], ["%s at %s" % (square[c][0], c) for c in probe.loose(self.info, square)[:8]], quarter.name)
+        for name, kind in nooks.NOOKS.items():
+            if kind.draw.__module__ != nooks.__name__:
+                continue            # a broad street's bay
+            for quarter in kind.quarters:
+                for long in range(kind.least, kind.most + 1):
+                    for k in range(6):
+                        cv = ck.Canvas(self.info, 24, "nook", "test")
+                        cv.fill(-12, -2, -12, 11, 0, 11, bh.QUARTZ)
+                        scene = bays.Scene(Frame(cv, 4, -2, "N"), long, quarter, "%s/%d" % (name, k), (3,) if kind.trees else ())
+                        scene.deep = kind.deep
+                        kind.draw(scene)
+                        self.assertEqual([], ["%s %d: %s at %s" % (name, long, cv.cells[c][0], c)
+                                              for c in probe.loose(self.info, cv.expanded(roots))[:8]])
+
+    def test_each_quarter_has_a_gateway_of_its_own(self):
+        looks = {}
+        for lot in self.lots:
+            cv = self.pool[self.picks[lot.id]]
+            posts = tuple(cv.get(x, 3, cv.lo + 1) for x in (gates.LEFT, gates.RIGHT))
+            across = [x for x in range(gates.RIGHT, gates.LEFT + 1) if cv.get(x, gates.HEAD, cv.lo + 1)]
+            self.assertTrue(across, lot.id)
+            looks.setdefault(lot.id.rsplit("_", 1)[0], set()).add(posts)
+            # The arrow runs up and to the right of whoever reads the sign, and its reader faces +Z: the way is at its -X.
+            (x, _, z), turn = next((c, b[1]) for c, b in cv.cells.items() if b[0] == bh.SIGN_BUILDING)
+            self.assertEqual((gates.LEFT - 1, cv.lo + 1, ck.facing("N")), (x, z, turn), lot.id)
+        self.assertEqual(4, len(looks))
+        for name, posts in looks.items():
+            for other in looks:
+                self.assertFalse(other != name and posts & looks[other], "%s's and %s's" % (name, other))
+
+    def test_every_plot_lights_itself(self):
+        roots, places = bh.prefab_roots(), {}
+        for quarter in self.quarters.all:
+            cx, cz = quarter.middle
+            here = {c: b for c, b in self.cells.items() if max(abs(c[0] - cx), abs(c[2] - cz)) <= 48}
+            places[quarter.name] = light.flood(self.info, here, sky=False, origin=(0, hk.FLOOR_Y, 0), turns=0)
+        feet = self.feet()
+        seen = self.walked(feet)
+        for lot in self.lots:
+            cv, turns = self.pool[self.picks[lot.id]], hk.TURNS[lot.facing]
+            drawn = cv.expanded(roots)
+            tall = {(x, z) for (x, y, z), b in drawn.items() if y >= TALL and self.info.get(b[0]).solid}
+            levels, dark = places[lot.id.rsplit("_", 1)[0]], []
+            for x in range(cv.lo, cv.hi + 1):
+                for z in range(cv.lo, cv.hi + 1):
+                    tx, tz = iso.turn_point(x, z, turns)
+                    c = (tx + lot.cx, tz + lot.cz)
+                    minds = -2 <= x <= 1 and z < -3 or any((x + a, z + b) in tall for a in range(-BESIDE, BESIDE + 1)
+                                                          for b in range(-BESIDE, BESIDE + 1))
+                    if minds and c in seen and max(light.at_feet(levels, (c[0], min(feet[c]), c[1]))) < PLOT_DARK:
+                        dark.append((x, z))
+            self.assertEqual([], dark[:8], lot.id)
+            shows = [c for c, b in drawn.items() if c[1] >= HIGH and c[2] > cv.lo + 2 and light.lamps(self.info, {c: b})]
+            self.assertTrue(shows, "%s has no light of its own at row %d" % (lot.id, HIGH))
 
     def test_no_block_here_opens_burns_or_runs(self):
         for drawing in [self.tiles] + self.pool:

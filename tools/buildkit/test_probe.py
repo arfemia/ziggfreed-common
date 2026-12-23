@@ -1,4 +1,4 @@
-"""The leaper's air (probe.Air) on small made places. From the ziggfreed-common repository root:
+"""The leaper's air (probe.Air) and what hangs loose (probe.loose) on small made places. From the ziggfreed-common repository root:
 
     python -I -B -m unittest discover -s tools/buildkit -t tools/buildkit -p test_probe.py
 """
@@ -45,6 +45,19 @@ class AirTest(unittest.TestCase):
                 place = probe.Probe(Info(), room_with_a_door(held))
                 reached = place.leap(place.footings(), (0, 1.0, 0), probe.Leaper())
                 self.assertEqual((6, 1.0, 0) in reached, out)
+
+
+class LooseTest(unittest.TestCase):
+
+    def test_a_piece_is_held_by_a_side_and_named_as_the_canvas_holds_it(self):
+        floor, post = {(0, 0, 0): ("Wall", 0)}, {(0, 1, 0): ("Post", 0), (0, 2, 0): ("Post", 0)}
+        for beside, held in (((1, 2, 0), False), ((0, 3, 0), True), ((1, 1, 1), False)):
+            with self.subTest(beside=beside):
+                cells = {**floor, **post, beside: ("Wall", 0)}
+                self.assertEqual([] if held else [beside], probe.loose(Info(), cells))
+                drawn = {c: (name, turn, 0) for c, (name, turn) in cells.items()}      # a canvas keeps each cell's filler too
+                self.assertEqual([] if held else [beside], probe.loose(Info(), cells, drawn))
+                self.assertEqual([], probe.loose(Info(), cells, floor))
 
 
 if __name__ == "__main__":

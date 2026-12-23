@@ -10928,7 +10928,18 @@
       "z": 4
     },
     {
-      "name": "Soil_Grass_Full",
+      "components": {
+        "Components": {
+          "PrefabSpawner": {
+            "FitHeightmap": false,
+            "InheritHeightCondition": true,
+            "InheritSeed": true,
+            "PrefabPath": "Npc.Kweebec.Oak.Lampposts.Kweebec_Oak_Lampposts_001"
+          }
+        }
+      },
+      "name": "Prefab_Spawner_Block",
+      "rotation": 3,
       "support": 15,
       "x": -9,
       "y": 0,
@@ -11740,7 +11751,17 @@
       "z": 8
     },
     {
-      "name": "Soil_Grass_Full",
+      "components": {
+        "Components": {
+          "PrefabSpawner": {
+            "FitHeightmap": false,
+            "InheritHeightCondition": true,
+            "InheritSeed": true,
+            "PrefabPath": "Npc.Kweebec.Oak.Lampposts.Kweebec_Oak_Lampposts_007"
+          }
+        }
+      },
+      "name": "Prefab_Spawner_Block",
       "support": 15,
       "x": 8,
       "y": 0,
@@ -12303,6 +12324,28 @@
       "name": "Plant_Bush",
       "support": 15,
       "x": -5,
+      "y": 1,
+      "z": -11
+    },
+    {
+      "name": "Wood_Goldenwood_Ornate",
+      "support": 15,
+      "x": -4,
+      "y": 1,
+      "z": -11
+    },
+    {
+      "name": "Zc_Hub_Sign_Building",
+      "rotation": 2,
+      "support": 15,
+      "x": 2,
+      "y": 1,
+      "z": -11
+    },
+    {
+      "name": "Wood_Goldenwood_Ornate",
+      "support": 15,
+      "x": 3,
       "y": 1,
       "z": -11
     },
@@ -12335,7 +12378,7 @@
       "z": -10
     },
     {
-      "name": "Wood_Goldenwood_Ornate",
+      "name": "Plant_Fern",
       "support": 15,
       "x": -4,
       "y": 1,
@@ -12349,8 +12392,7 @@
       "z": -10
     },
     {
-      "name": "Zc_Hub_Sign_Building",
-      "rotation": 2,
+      "name": "Plant_Fern",
       "support": 15,
       "x": 3,
       "y": 1,
@@ -12728,6 +12770,13 @@
       "z": -3
     },
     {
+      "name": "Wood_Beech_Trunk",
+      "support": 15,
+      "x": 3,
+      "y": 1,
+      "z": -2
+    },
+    {
       "name": "Plant_Flower_Common_Yellow2",
       "support": 15,
       "x": -11,
@@ -12749,11 +12798,25 @@
       "z": 1
     },
     {
+      "name": "Wood_Beech_Trunk",
+      "support": 15,
+      "x": 8,
+      "y": 1,
+      "z": 1
+    },
+    {
       "name": "Plant_Fern",
       "support": 15,
       "x": -11,
       "y": 1,
       "z": 2
+    },
+    {
+      "name": "Wood_Beech_Trunk",
+      "support": 15,
+      "x": -2,
+      "y": 1,
+      "z": 5
     },
     {
       "name": "Plant_Flower_Common_Red2",
@@ -12763,20 +12826,34 @@
       "z": 6
     },
     {
-      "name": "Plant_Flower_Bushy_Violet",
+      "name": "Wood_Beech_Trunk",
+      "support": 15,
+      "x": -3,
+      "y": 1,
+      "z": 10
+    },
+    {
+      "name": "Wood_Goldenwood_Beam",
       "support": 15,
       "x": -4,
       "y": 2,
-      "z": -10
+      "z": -11
     },
     {
       "filler": 1024,
       "name": "Zc_Hub_Sign_Building",
       "rotation": 2,
       "support": 15,
+      "x": 2,
+      "y": 2,
+      "z": -11
+    },
+    {
+      "name": "Wood_Goldenwood_Beam",
+      "support": 15,
       "x": 3,
       "y": 2,
-      "z": -10
+      "z": -11
     },
     {
       "filler": 1024,
@@ -12817,10 +12894,255 @@
       "x": 1,
       "y": 2,
       "z": -4
+    },
+    {
+      "name": "Furniture_Kweebec_Lantern",
+      "support": 15,
+      "x": 3,
+      "y": 2,
+      "z": -2
+    },
+    {
+      "name": "Furniture_Kweebec_Lantern",
+      "support": 15,
+      "x": 8,
+      "y": 2,
+      "z": 1
+    },
+    {
+      "name": "Furniture_Kweebec_Lantern",
+      "support": 15,
+      "x": -2,
+      "y": 2,
+      "z": 5
+    },
+    {
+      "name": "Furniture_Kweebec_Lantern",
+      "support": 15,
+      "x": -3,
+      "y": 2,
+      "z": 10
+    },
+    {
+      "name": "Wood_Goldenwood_Beam",
+      "support": 15,
+      "x": -4,
+      "y": 3,
+      "z": -11
+    },
+    {
+      "name": "Wood_Goldenwood_Beam",
+      "support": 15,
+      "x": 3,
+      "y": 3,
+      "z": -11
+    },
+    {
+      "name": "Wood_Goldenwood_Beam",
+      "support": 15,
+      "x": -4,
+      "y": 4,
+      "z": -11
+    },
+    {
+      "name": "Furniture_Kweebec_Lantern_Ceiling",
+      "support": 15,
+      "x": -3,
+      "y": 4,
+      "z": -11
+    },
+    {
+      "name": "Furniture_Kweebec_Lantern_Ceiling",
+      "support": 15,
+      "x": 2,
+      "y": 4,
+      "z": -11
+    },
+    {
+      "name": "Wood_Goldenwood_Beam",
+      "support": 15,
+      "x": 3,
+      "y": 4,
+      "z": -11
+    },
+    {
+      "name": "Wood_Goldenwood_Ornate",
+      "support": 15,
+      "x": -4,
+      "y": 5,
+      "z": -11
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": -3,
+      "y": 5,
+      "z": -11
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": -2,
+      "y": 5,
+      "z": -11
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": -1,
+      "y": 5,
+      "z": -11
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": 0,
+      "y": 5,
+      "z": -11
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": 1,
+      "y": 5,
+      "z": -11
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": 2,
+      "y": 5,
+      "z": -11
+    },
+    {
+      "name": "Wood_Goldenwood_Ornate",
+      "support": 15,
+      "x": 3,
+      "y": 5,
+      "z": -11
+    },
+    {
+      "name": "Plant_Leaves_Wisteria_Wild",
+      "support": 15,
+      "x": -4,
+      "y": 5,
+      "z": -10
+    },
+    {
+      "name": "Plant_Leaves_Beech",
+      "support": 15,
+      "x": -2,
+      "y": 5,
+      "z": -10
+    },
+    {
+      "name": "Plant_Leaves_Wisteria_Wild",
+      "support": 15,
+      "x": -1,
+      "y": 5,
+      "z": -10
+    },
+    {
+      "name": "Plant_Leaves_Wisteria_Wild",
+      "support": 15,
+      "x": 0,
+      "y": 5,
+      "z": -10
+    },
+    {
+      "name": "Plant_Leaves_Wisteria_Wild",
+      "support": 15,
+      "x": 1,
+      "y": 5,
+      "z": -10
+    },
+    {
+      "name": "Plant_Leaves_Wisteria_Wild",
+      "support": 15,
+      "x": 3,
+      "y": 5,
+      "z": -10
+    },
+    {
+      "name": "Plant_Leaves_Wisteria_Wild",
+      "support": 15,
+      "x": -4,
+      "y": 6,
+      "z": -11
+    },
+    {
+      "name": "Plant_Leaves_Wisteria_Wild",
+      "support": 15,
+      "x": -3,
+      "y": 6,
+      "z": -11
+    },
+    {
+      "name": "Plant_Leaves_Wisteria_Wild",
+      "support": 15,
+      "x": -2,
+      "y": 6,
+      "z": -11
+    },
+    {
+      "name": "Plant_Leaves_Wisteria_Wild",
+      "support": 15,
+      "x": -1,
+      "y": 6,
+      "z": -11
+    },
+    {
+      "name": "Plant_Leaves_Wisteria_Wild",
+      "support": 15,
+      "x": 0,
+      "y": 6,
+      "z": -11
+    },
+    {
+      "name": "Plant_Leaves_Wisteria_Wild",
+      "support": 15,
+      "x": 1,
+      "y": 6,
+      "z": -11
+    },
+    {
+      "name": "Plant_Leaves_Wisteria_Wild",
+      "support": 15,
+      "x": 2,
+      "y": 6,
+      "z": -11
+    },
+    {
+      "name": "Plant_Leaves_Wisteria_Wild",
+      "support": 15,
+      "x": 3,
+      "y": 6,
+      "z": -11
+    },
+    {
+      "name": "Plant_Leaves_Wisteria_Wild",
+      "support": 15,
+      "x": -1,
+      "y": 7,
+      "z": -11
+    },
+    {
+      "name": "Plant_Leaves_Wisteria_Wild",
+      "support": 15,
+      "x": 0,
+      "y": 7,
+      "z": -11
+    },
+    {
+      "name": "Plant_Leaves_Wisteria_Wild",
+      "support": 15,
+      "x": 1,
+      "y": 7,
+      "z": -11
     }
   ],
   "version": 8,
   "zcDistrict": "Scaffold_Small_017",
   "zcGeneratedBy": "tools/rooms/build_hub.py",
-  "zcHash": "a0ca408e1b1775434c1dcbce52b6fb0802cea923"
+  "zcHash": "e296254bc8288c1fbbfbf39839cbac1ff7118db3"
 }

@@ -30,9 +30,10 @@ BRONZE, BRONZE_DECO = "Metal_Bronze_Smooth", "Metal_Bronze_Ornate"
 BRONZE_POST = "Metal_Bronze_Pipe_Large"
 BEAM = "Wood_Hardwood_Planks"
 FIRE = "Rock_Crystal_Yellow_Block"  # the warm light every landmark carries at its top
+PALE_FIRE = "Rock_Crystal_White_Block"      # in the beacon's way
 HUNG = 8                            # the turn that hangs a block upside down
 CEILING_LANTERN = "Furniture_Temple_Light_Lantern_Ceiling"
-LIGHTS = {FIRE, CEILING_LANTERN, bh.LANTERN, bh.BRAZIER}
+LIGHTS = {FIRE, PALE_FIRE, CEILING_LANTERN, bh.LANTERN, bh.BRAZIER}
 QUARTZ_STAIRS, MARBLE_STAIRS = "Rock_Quartzite_Brick_Stairs", "Rock_Marble_Brick_Stairs"
 CHALK_ROUGH = "Rock_Chalk_Brick"
 WINDMILL = "Orbis.NPC.Enkindled.Windmills.Windmills_002"
@@ -89,9 +90,10 @@ def paved(axis, cx, cz, lit=False):
     return at
 
 
-def porch(tiles, cx, cz, axis, near, far, way):
+def porch(tiles, cx, cz, axis, near, far, way, posts=(True, True)):
     """A gabled porch either end of a way through a tower's foot, from `near` cells out to `far`: marble round the
-    opening, stone behind it, a small roof. `axis` is the way's."""
+    opening, stone behind it, a small roof. `axis` is the way's; `posts` says whether a brazier stands either side of the
+    porch at the way's low end and at its high one."""
     sides = {"z": ("E", "W"), "x": ("S", "N")}[axis]
 
     def put(d, y, k, block, side=None):
@@ -118,7 +120,7 @@ def porch(tiles, cx, cz, axis, near, far, way):
             for d in (0, -1):
                 x, z = (cx + d, cz + k) if axis == "z" else (cx + k, cz + d)
                 tiles.put(x, 8, z, bh.WINDOW_PANE, 0 if axis == "z" else 1)
-            for d in (5, -6):           # a brazier either side of the way in, on a post of its own
+            for d in (5, -6) if posts[k > 0] else ():       # a brazier either side of the way in, on a post of its own
                 put(d, 1, k, bh.QUARTZ_PILLAR_BASE)
                 put(d, 2, k, bh.MARBLE_ORNATE)
                 put(d, 3, k, bh.BRAZIER)
@@ -131,19 +133,26 @@ def hollow_way(tiles, cx, cz, axis, half, way, top):
         return way.open(dx if axis == "z" else dz, y)
     for y in range(1, top + 1):
         ms.plate(tiles, cx, cz, half - 1, y, WALL_STONE, keep=through)
-    for k in (-2, 1):
-        x, z = (cx, cz + k) if axis == "z" else (cx + k, cz)
-        tiles.put(x, way.top(0), z, CEILING_LANTERN)
+    hang_lamps(tiles, cx, cz, axis, way)
     wall_lights(tiles, cx, cz, axis, way, (-3, 2))
     return through
 
 
-def wall_lights(tiles, cx, cz, axis, way, places):
-    """A crystal in either wall of a way through a foot, at a man's height over a carved stone, at each of `places` along
-    it."""
+def hang_lamps(tiles, cx, cz, axis, way):
+    """Two pairs of lamps under the vault of a way through a foot, one lamp by either wall, so they hang even about its
+    middle."""
+    for k in (-2, 1):
+        for d in (way.half - 1, -way.half):
+            x, z = (cx + d, cz + k) if axis == "z" else (cx + k, cz + d)
+            tiles.put(x, way.top(d), z, CEILING_LANTERN)
+
+
+def wall_lights(tiles, cx, cz, axis, way, places, rows=((2, bh.QUARTZ_DECO), (3, FIRE))):
+    """A light in either wall of a way through a foot at each of `places` along it: `rows` [(row, block)], a crystal at a
+    man's height over a carved stone."""
     for k in places:
         for d in (way.half, -way.half - 1):
-            for y, block in ((2, bh.QUARTZ_DECO), (3, FIRE)):
+            for y, block in rows:
                 tiles.put(*((cx + d, y, cz + k) if axis == "z" else (cx + k, y, cz + d)), block)
 
 
@@ -262,8 +271,9 @@ def lamp(tiles, x, z, stone=bh.QUARTZ_DECO, light=bh.LANTERN):
     tiles.put(x, y + 2, z, light)
 
 
-# Lamps on the grass behind a landmark, out of the reach of the lights on its foot, as (a, o) of build_hub.side_cell.
-FOOT_LAMPS = {"N": ((8, 16),), "E": ((8, 18), (-9, 17))}
+# Lamps on the grass round a landmark, out of the reach of the lights on its foot, as (a, o) of build_hub.side_cell: behind
+# the bell tower and the beacon, and either side of the beacon's portico.
+FOOT_LAMPS = {"N": ((8, 16),), "E": ((8, 18), (-9, 17), (7, 5), (-8, 5))}
 
 
 def way_lights(tiles):
@@ -285,29 +295,39 @@ def way_lights(tiles):
                 tiles.put(x, 0, z, FIRE)
 
 
-def slit(tiles, cx, cz, half, y, tall, faces="SNEW"):
-    """A pair of windows in the middle of each of `faces` of a square tower, a marble sill and head to them."""
+def slit(tiles, cx, cz, half, y, tall, faces="SNEW", lit=False):
+    """A pair of windows in the middle of each of `faces` of a square tower, a marble sill and head to them; `lit` puts a
+    crystal behind every pane, inside the hollow shaft."""
     for d in range(-2, 2):
         for row in range(y - 1, y + tall + 1):
             inner = out(d) == 0
             if not inner and row in (y - 1, y + tall):
                 continue
             block = bh.WINDOW_PANE if inner and y <= row < y + tall else bh.MARBLE_BRICK
-            for face, x, z in (("S", cx + d, cz + half - 1), ("N", cx + d, cz - half),
-                               ("E", cx + half - 1, cz + d), ("W", cx - half, cz + d)):
-                if face in faces:
-                    tiles.put(x, row, z, block, 1 if block == bh.WINDOW_PANE and face in "EW" else 0)
+            for face in faces:
+                x, z = ms.on_face(cx, cz, face, d, half - 1)
+                tiles.put(x, row, z, block, 1 if block == bh.WINDOW_PANE and face in "EW" else 0)
+                if lit and block == bh.WINDOW_PANE:
+                    tiles.put(*cell(cx, cz, face, d, row, half - 2), FIRE)
 
 
 # ---------------------------------------------------------------------------------------------------------------
 # North: the bell tower
 
 
+# The footpath round the tower's foot to the overlook, (d, k) from its middle: down its side and in behind its back porch,
+# the same on the other side.
+ROUND_TOWER = tuple((7, k) for k in range(-8, 0)) + ((6, -8), (5, -8), (4, -8), (3, -8))
+
+
 def bell_tower(tiles, cx, cz):
     """Close to seventy tall, so its belfry and spire stand over the Great Hall's roof from the plaza: a stone shaft in two stages
-    on a battered foot, a golden sun on each face, an open belfry with its bell, a steep green spire. The path to the
-    overlook goes through its foot."""
+    on a battered foot, lit windows and a golden sun on each face, an open belfry with its bell under a glowing ceiling, a
+    steep green spire. The path to the overlook goes through its foot, and a footpath round it on either side."""
     ground(tiles, "N", paved("z", cx, cz))
+    trodden = ck.pick(bh.PATH, "bell-round")
+    for x, z in [(cx + side, cz + k) for d, k in ROUND_TOWER for side in (d, bh.m(d))]:
+        tiles.put(x, 0, z, trodden(x, 0, z))
     way = ms.Archway(2, 4, 2)
     through = hollow_way(tiles, cx, cz, "z", 5, way, 8)
     ms.shaft(tiles, cx, cz, 5, 1, 24, WALL_STONE, keep=through)
@@ -318,8 +338,8 @@ def bell_tower(tiles, cx, cz):
                 for x, z in ((sx, sz), (sx - (1 if sx > 0 else -1), sz), (sx, sz - (1 if sz > 0 else -1))):
                     tiles.put(cx + x, y, cz + z, bh.MARBLE_BRICK if y in (14, 23) else bh.QUARTZ_PILLAR)
     ms.plate(tiles, cx, cz, 5, 14, bh.MARBLE_BRICK, inner=4)
-    slit(tiles, cx, cz, 5, 16, 5)
-    slit(tiles, cx, cz, 5, 12, 1)
+    slit(tiles, cx, cz, 5, 16, 5, lit=True)
+    slit(tiles, cx, cz, 5, 12, 1, lit=True)
     # the ground storey: buttressed, a seat in the arch of its east face and flowers in the west one's, ivy up a corner
     niche = ms.Archway(2, 4, 2)
     cut = ms.recesses(5, "EW", niche)
@@ -327,16 +347,17 @@ def bell_tower(tiles, cx, cz):
               keep=lambda dx, y, dz: through(dx, y, dz) or cut(dx, y, dz))
     recess(tiles, cx, cz, "E", 5, niche, "seat")
     recess(tiles, cx, cz, "W", 5, niche, "bed")
-    porch(tiles, cx, cz, "z", 5, 7, way)
+    porch(tiles, cx, cz, "z", 5, 7, way, posts=(False, True))       # the footpaths come round where its back pair would stand
     wall_lights(tiles, cx, cz, "z", way, (-7, 6))
     corner_lights(tiles, cx, cz, 5)
     ivy(tiles, cx, cz, 5, "ES", 10, "ivy-bell")
     overgrown(tiles, cx - 9, cz - 9, cx + 8, cz + 8, "foot-bell")
     ms.sloped(tiles, cx, cz, 6, 24, MARBLE_STAIRS, bh.MARBLE_HALF)
-    # the upper stage, plainer and paler, a sun on each face
+    # the upper stage, plainer and paler, a window and a sun on each face
     ms.shaft(tiles, cx, cz, 5, 25, 45, lambda x, y, z: bh.QUARTZ_PILLAR if out(x - cx) == out(z - cz) == 4
              else WALL_STONE(x, y, z))
     ms.plate(tiles, cx, cz, 5, 44, bh.QUARTZ_DECO, inner=4)
+    slit(tiles, cx, cz, 5, 28, 4, lit=True)
     for dx, dy in sorted(ms.disc(3.0)):
         r = math.hypot(dx + 0.5, dy + 0.5)
         block = BRONZE_DECO if r > 2 else bh.CHALK if r > 1 else FIRE
@@ -359,6 +380,8 @@ def bell_tower(tiles, cx, cz):
         for sz in (5, -6):
             tiles.put(cx + sx, 47, cz + sz, bh.MARBLE_ORNATE)
             tiles.put(cx + sx, 48, cz + sz, bh.LANTERN)
+    # its ceiling: beams round the bell's own, crystals between them, seen from the plaza through the arches
+    ms.plate(tiles, cx, cz, 4, 55, lambda x, y, z: FIRE if out(x - cx) % 2 and out(z - cz) % 2 else BEAM)
     for z in (cz - 1, cz):
         for x in range(cx - 4, cx + 4):
             tiles.put(x, 55, z, BEAM)
@@ -367,6 +390,9 @@ def bell_tower(tiles, cx, cz):
         tiles.put(cx + dx, 47, cz + dz, FIRE)
     ms.plate(tiles, cx, cz, 6, 56, bh.MARBLE_BRICK)
     ms.sloped(tiles, cx, cz, 6, 57, VERDIGRIS + "_Roof", VERDIGRIS)
+    for sx in (5, -6):                      # a fire on each corner of its eaves lights the spire
+        for sz in (5, -6):
+            tiles.put(cx + sx, 58, cz + sz, bh.BRAZIER)
     top = ms.hip_roof(tiles, cx, cz, 5, 57, VERDIGRIS + "_Roof_Steep", VERDIGRIS)
     ms.plate(tiles, cx, cz, 1, top, BRONZE)
     tiles.put(cx, top + 1, cz, FIRE)
@@ -377,11 +403,31 @@ def bell_tower(tiles, cx, cz):
 # East: the beacon
 
 
+def portico(tiles, cx, cz):
+    """The beacon's porch, the same at either end of the way through it: two pairs of white columns under a level beam and a
+    lean-to of slate, a lamp hung between the columns of each pair, the round wall behind."""
+    for k in (6, 7, -7, -8):
+        face, front = out(k) == 7, "E" if k > 0 else "W"
+        x = cx + k
+        for d in range(-5, 5):
+            z = cz + d
+            if face and out(d) in (2, 4):
+                tiles.put(x, 1, z, bh.MARBLE_PILLAR_BASE)
+                column(tiles, x, z, 2, 5, bh.MARBLE_PILLAR)
+            elif face and out(d) == 3:
+                tiles.put(x, 5, z, CEILING_LANTERN)
+            tiles.put(x, 6, z, bh.MARBLE_ORNATE if out(d) in (2, 4) else bh.MARBLE_BRICK)
+            tiles.put(x, 7 if face else 8, z, SLATE + "_Roof", ck.facing(front))
+            if not face:
+                tiles.put(x, 7, z, SLATE)
+
+
 def beacon(tiles, cx, cz):
-    """A white round tower that narrows as it rises, two stone bands round it, a gallery, and a great crystal alight
-    between bronze posts under a small slate cap. The path goes through its foot."""
+    """A white round tower that narrows as it rises, two stone bands round it, lit windows climbing it, a gallery, and a
+    great crystal alight between bronze posts under a small slate cap. The path goes through its foot: a square white way
+    behind a portico, lit by pale crystals in bronze."""
     ground(tiles, "E", paved("x", cx, cz))
-    way = ms.Archway(2, 4, 2)
+    way = ms.Archway(2, 5, 0)
 
     def through(dx, y, dz):
         return way.open(dz, y)
@@ -394,7 +440,7 @@ def beacon(tiles, cx, cz):
     for y in range(1, 9):
         for dx, dz in sorted(ms.disc(5.4)):
             if not through(dx, y, dz):
-                tiles.put(cx + dx, y, cz + dz, WALL_STONE(cx + dx, y, cz + dz))
+                tiles.put(cx + dx, y, cz + dz, WHITE_STONE(cx + dx, y, cz + dz))
     ms.drum(tiles, cx, cz, 1, 24, radius, lambda x, y, z: FOOT_STONE(x, y, z) if y <= 2 else
             WALL_STONE(x, y, z) if y < 7 else bh.MARBLE_BRICK if y == 7 else bh.QUARTZ_DECO if y in (12, 19) else
             bh.QUARTZ if y in (13, 20) else WHITE_STONE(x, y, z),
@@ -413,10 +459,9 @@ def beacon(tiles, cx, cz):
                     x, z = ms.on_face(cx, cz, side, d, k)
                     column(tiles, x, z, 1, 6, bh.QUARTZ)
         recess(tiles, cx, cz, side, 5, seat, kind)
-    for k in (-2, 1):
-        tiles.put(cx + k, way.top(0), cz, CEILING_LANTERN)
-    porch(tiles, cx, cz, "x", 5, 7, way)
-    wall_lights(tiles, cx, cz, "x", way, (-7, -3, 2, 6))
+    hang_lamps(tiles, cx, cz, "x", way)
+    portico(tiles, cx, cz)
+    wall_lights(tiles, cx, cz, "x", way, (-5, -1, 0, 4), ((1, BRONZE_DECO), (2, PALE_FIRE), (3, PALE_FIRE), (4, BRONZE_DECO)))
     ivy(tiles, cx, cz, 4, "SW", 8, "ivy-beacon")
     overgrown(tiles, cx - 9, cz - 9, cx + 8, cz + 8, "foot-beacon")
     # windows climbing round it, as its stair would
@@ -427,6 +472,7 @@ def beacon(tiles, cx, cz):
             x, z = {"S": (cx + d, cz + k), "N": (cx + d, cz - k), "E": (cx + k, cz + d), "W": (cx - k, cz + d)}[side]
             for row in (y, y + 1):
                 tiles.put(x, row, z, bh.WINDOW_PANE, 0 if side in "NS" else 1)
+                tiles.put(*cell(cx, cz, side, d, row, (k if side in "ES" else k - 1) - 1), FIRE)
     # the gallery
     for dx, dz in sorted(ms.disc(4.6)):
         tiles.put(cx + dx, 24, cz + dz, bh.MARBLE_BRICK)

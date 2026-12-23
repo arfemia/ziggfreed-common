@@ -6256,42 +6256,42 @@
       "z": 0
     },
     {
-      "name": "Rock_Stone",
+      "name": "Soil_Clay_Smooth_Cyan",
       "support": 15,
       "x": -3,
       "y": -1,
       "z": 0
     },
     {
-      "name": "Rock_Stone",
+      "name": "Soil_Clay_Smooth_Cyan",
       "support": 15,
       "x": -2,
       "y": -1,
       "z": 0
     },
     {
-      "name": "Rock_Stone",
+      "name": "Soil_Clay_Smooth_Cyan",
       "support": 15,
       "x": -1,
       "y": -1,
       "z": 0
     },
     {
-      "name": "Rock_Stone",
+      "name": "Soil_Clay_Smooth_Cyan",
       "support": 15,
       "x": 0,
       "y": -1,
       "z": 0
     },
     {
-      "name": "Rock_Stone",
+      "name": "Soil_Clay_Smooth_Cyan",
       "support": 15,
       "x": 1,
       "y": -1,
       "z": 0
     },
     {
-      "name": "Rock_Stone",
+      "name": "Soil_Clay_Smooth_Cyan",
       "support": 15,
       "x": 2,
       "y": -1,
@@ -6417,14 +6417,14 @@
       "z": 1
     },
     {
-      "name": "Rock_Stone",
+      "name": "Soil_Clay_Smooth_Cyan",
       "support": 15,
       "x": -4,
       "y": -1,
       "z": 1
     },
     {
-      "name": "Soil_Clay_Smooth_Cyan",
+      "name": "Rock_Crystal_Blue_Block",
       "support": 15,
       "x": -3,
       "y": -1,
@@ -6452,21 +6452,21 @@
       "z": 1
     },
     {
-      "name": "Rock_Stone",
+      "name": "Soil_Clay_Smooth_Cyan",
       "support": 15,
       "x": 1,
       "y": -1,
       "z": 1
     },
     {
-      "name": "Rock_Stone",
+      "name": "Rock_Crystal_Blue_Block",
       "support": 15,
       "x": 2,
       "y": -1,
       "z": 1
     },
     {
-      "name": "Rock_Stone",
+      "name": "Soil_Clay_Smooth_Cyan",
       "support": 15,
       "x": 3,
       "y": -1,
@@ -6627,14 +6627,14 @@
       "z": 2
     },
     {
-      "name": "Rock_Stone",
+      "name": "Soil_Clay_Smooth_Cyan",
       "support": 15,
       "x": 2,
       "y": -1,
       "z": 2
     },
     {
-      "name": "Rock_Stone",
+      "name": "Soil_Clay_Smooth_Cyan",
       "support": 15,
       "x": 3,
       "y": -1,
@@ -6774,14 +6774,14 @@
       "z": 3
     },
     {
-      "name": "Soil_Clay_Smooth_Cyan",
+      "name": "Rock_Crystal_Blue_Block",
       "support": 15,
       "x": -1,
       "y": -1,
       "z": 3
     },
     {
-      "name": "Soil_Clay_Smooth_Cyan",
+      "name": "Rock_Crystal_Blue_Block",
       "support": 15,
       "x": 0,
       "y": -1,
@@ -6795,14 +6795,14 @@
       "z": 3
     },
     {
-      "name": "Rock_Stone",
+      "name": "Soil_Clay_Smooth_Cyan",
       "support": 15,
       "x": 2,
       "y": -1,
       "z": 3
     },
     {
-      "name": "Rock_Stone",
+      "name": "Soil_Clay_Smooth_Cyan",
       "support": 15,
       "x": 3,
       "y": -1,
@@ -6942,14 +6942,14 @@
       "z": 4
     },
     {
-      "name": "Soil_Clay_Smooth_Cyan",
+      "name": "Rock_Crystal_Blue_Block",
       "support": 15,
       "x": -1,
       "y": -1,
       "z": 4
     },
     {
-      "name": "Soil_Clay_Smooth_Cyan",
+      "name": "Rock_Crystal_Blue_Block",
       "support": 15,
       "x": 0,
       "y": -1,
@@ -6963,14 +6963,14 @@
       "z": 4
     },
     {
-      "name": "Rock_Stone",
+      "name": "Soil_Clay_Smooth_Cyan",
       "support": 15,
       "x": 2,
       "y": -1,
       "z": 4
     },
     {
-      "name": "Rock_Stone",
+      "name": "Soil_Clay_Smooth_Cyan",
       "support": 15,
       "x": 3,
       "y": -1,
@@ -7131,14 +7131,14 @@
       "z": 5
     },
     {
-      "name": "Rock_Stone",
+      "name": "Soil_Clay_Smooth_Cyan",
       "support": 15,
       "x": 2,
       "y": -1,
       "z": 5
     },
     {
-      "name": "Rock_Stone",
+      "name": "Soil_Clay_Smooth_Cyan",
       "support": 15,
       "x": 3,
       "y": -1,
@@ -7257,14 +7257,14 @@
       "z": 6
     },
     {
-      "name": "Rock_Stone",
+      "name": "Soil_Clay_Smooth_Cyan",
       "support": 15,
       "x": -4,
       "y": -1,
       "z": 6
     },
     {
-      "name": "Soil_Clay_Smooth_Cyan",
+      "name": "Rock_Crystal_Blue_Block",
       "support": 15,
       "x": -3,
       "y": -1,
@@ -7292,21 +7292,21 @@
       "z": 6
     },
     {
-      "name": "Rock_Stone",
+      "name": "Soil_Clay_Smooth_Cyan",
       "support": 15,
       "x": 1,
       "y": -1,
       "z": 6
     },
     {
-      "name": "Rock_Stone",
+      "name": "Rock_Crystal_Blue_Block",
       "support": 15,
       "x": 2,
       "y": -1,
       "z": 6
     },
     {
-      "name": "Rock_Stone",
+      "name": "Soil_Clay_Smooth_Cyan",
       "support": 15,
       "x": 3,
       "y": -1,
@@ -7432,42 +7432,42 @@
       "z": 7
     },
     {
-      "name": "Rock_Stone",
+      "name": "Soil_Clay_Smooth_Cyan",
       "support": 15,
       "x": -3,
       "y": -1,
       "z": 7
     },
     {
-      "name": "Rock_Stone",
+      "name": "Soil_Clay_Smooth_Cyan",
       "support": 15,
       "x": -2,
       "y": -1,
       "z": 7
     },
     {
-      "name": "Rock_Stone",
+      "name": "Soil_Clay_Smooth_Cyan",
       "support": 15,
       "x": -1,
       "y": -1,
       "z": 7
     },
     {
-      "name": "Rock_Stone",
+      "name": "Soil_Clay_Smooth_Cyan",
       "support": 15,
       "x": 0,
       "y": -1,
       "z": 7
     },
     {
-      "name": "Rock_Stone",
+      "name": "Soil_Clay_Smooth_Cyan",
       "support": 15,
       "x": 1,
       "y": -1,
       "z": 7
     },
     {
-      "name": "Rock_Stone",
+      "name": "Soil_Clay_Smooth_Cyan",
       "support": 15,
       "x": 2,
       "y": -1,
@@ -9623,28 +9623,28 @@
       "z": -4
     },
     {
-      "name": "Plant_Moss_Block_Green",
+      "name": "Rock_Marble_Brick",
       "support": 15,
       "x": -2,
       "y": 0,
       "z": -4
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick",
       "support": 15,
       "x": -1,
       "y": 0,
       "z": -4
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick",
       "support": 15,
       "x": 0,
       "y": 0,
       "z": -4
     },
     {
-      "name": "Soil_Gravel_Mossy",
+      "name": "Rock_Marble_Brick",
       "support": 15,
       "x": 1,
       "y": 0,
@@ -9791,28 +9791,28 @@
       "z": -3
     },
     {
-      "name": "Plant_Moss_Block_Green",
+      "name": "Rock_Marble_Brick",
       "support": 15,
       "x": -2,
       "y": 0,
       "z": -3
     },
     {
-      "name": "Plant_Moss_Block_Green",
+      "name": "Rock_Marble_Brick",
       "support": 15,
       "x": -1,
       "y": 0,
       "z": -3
     },
     {
-      "name": "Soil_Gravel_Mossy",
+      "name": "Rock_Marble_Brick",
       "support": 15,
       "x": 0,
       "y": 0,
       "z": -3
     },
     {
-      "name": "Soil_Gravel_Mossy",
+      "name": "Rock_Marble_Brick",
       "support": 15,
       "x": 1,
       "y": 0,
@@ -9959,28 +9959,28 @@
       "z": -2
     },
     {
-      "name": "Plant_Moss_Block_Green",
+      "name": "Rock_Marble_Brick",
       "support": 15,
       "x": -2,
       "y": 0,
       "z": -2
     },
     {
-      "name": "Plant_Moss_Block_Green",
+      "name": "Rock_Marble_Brick",
       "support": 15,
       "x": -1,
       "y": 0,
       "z": -2
     },
     {
-      "name": "Soil_Gravel_Mossy",
+      "name": "Rock_Marble_Brick",
       "support": 15,
       "x": 0,
       "y": 0,
       "z": -2
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick",
       "support": 15,
       "x": 1,
       "y": 0,
@@ -10113,56 +10113,56 @@
       "z": -1
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick",
       "support": 15,
       "x": -4,
       "y": 0,
       "z": -1
     },
     {
-      "name": "Soil_Gravel_Mossy",
+      "name": "Rock_Marble_Brick",
       "support": 15,
       "x": -3,
       "y": 0,
       "z": -1
     },
     {
-      "name": "Plant_Moss_Block_Green",
+      "name": "Rock_Stone_Brick_Mossy",
       "support": 15,
       "x": -2,
       "y": 0,
       "z": -1
     },
     {
-      "name": "Plant_Moss_Block_Green",
+      "name": "Rock_Marble_Brick",
       "support": 15,
       "x": -1,
       "y": 0,
       "z": -1
     },
     {
-      "name": "Soil_Gravel_Mossy",
+      "name": "Rock_Marble_Brick",
       "support": 15,
       "x": 0,
       "y": 0,
       "z": -1
     },
     {
-      "name": "Soil_Gravel_Mossy",
+      "name": "Rock_Stone_Brick_Mossy",
       "support": 15,
       "x": 1,
       "y": 0,
       "z": -1
     },
     {
-      "name": "Plant_Moss_Block_Green",
+      "name": "Rock_Marble_Brick",
       "support": 15,
       "x": 2,
       "y": 0,
       "z": -1
     },
     {
-      "name": "Soil_Gravel_Mossy",
+      "name": "Rock_Marble_Brick",
       "support": 15,
       "x": 3,
       "y": 0,
@@ -10274,7 +10274,7 @@
       "z": 0
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick",
       "support": 15,
       "x": -5,
       "y": 0,
@@ -10284,60 +10284,54 @@
       "name": "Rock_Marble_Brick",
       "support": 15,
       "x": -4,
+      "y": 0,
+      "z": 0
+    },
+    {
+      "name": "Empty",
+      "x": -3,
+      "y": 0,
+      "z": 0
+    },
+    {
+      "name": "Empty",
+      "x": -2,
+      "y": 0,
+      "z": 0
+    },
+    {
+      "name": "Empty",
+      "x": -1,
+      "y": 0,
+      "z": 0
+    },
+    {
+      "name": "Empty",
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    {
+      "name": "Empty",
+      "x": 1,
+      "y": 0,
+      "z": 0
+    },
+    {
+      "name": "Empty",
+      "x": 2,
       "y": 0,
       "z": 0
     },
     {
       "name": "Rock_Stone_Brick_Mossy",
       "support": 15,
-      "x": -3,
-      "y": 0,
-      "z": 0
-    },
-    {
-      "name": "Rock_Marble_Brick",
-      "support": 15,
-      "x": -2,
-      "y": 0,
-      "z": 0
-    },
-    {
-      "name": "Rock_Marble_Brick",
-      "support": 15,
-      "x": -1,
-      "y": 0,
-      "z": 0
-    },
-    {
-      "name": "Rock_Stone_Brick_Mossy",
-      "support": 15,
-      "x": 0,
-      "y": 0,
-      "z": 0
-    },
-    {
-      "name": "Rock_Marble_Brick",
-      "support": 15,
-      "x": 1,
-      "y": 0,
-      "z": 0
-    },
-    {
-      "name": "Plant_Moss_Block_Green",
-      "support": 15,
-      "x": 2,
-      "y": 0,
-      "z": 0
-    },
-    {
-      "name": "Plant_Moss_Block_Green",
-      "support": 15,
       "x": 3,
       "y": 0,
       "z": 0
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick",
       "support": 15,
       "x": 4,
       "y": 0,
@@ -10449,8 +10443,7 @@
       "z": 1
     },
     {
-      "name": "Rock_Stone_Brick_Mossy",
-      "support": 15,
+      "name": "Empty",
       "x": -4,
       "y": 0,
       "z": 1
@@ -10480,28 +10473,25 @@
       "z": 1
     },
     {
-      "name": "Rock_Marble_Brick",
-      "support": 15,
+      "name": "Empty",
       "x": 1,
       "y": 0,
       "z": 1
     },
     {
-      "name": "Rock_Stone_Brick_Mossy",
-      "support": 15,
+      "name": "Empty",
       "x": 2,
       "y": 0,
       "z": 1
     },
     {
-      "name": "Plant_Moss_Block_Green",
-      "support": 15,
+      "name": "Empty",
       "x": 3,
       "y": 0,
       "z": 1
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick",
       "support": 15,
       "x": 4,
       "y": 0,
@@ -10649,345 +10639,339 @@
       "z": 2
     },
     {
-      "name": "Rock_Marble_Brick",
-      "support": 15,
+      "name": "Empty",
       "x": 2,
       "y": 0,
       "z": 2
     },
     {
-      "name": "Plant_Moss_Block_Green",
-      "support": 15,
+      "name": "Empty",
       "x": 3,
       "y": 0,
       "z": 2
-    },
-    {
-      "name": "Soil_Grass_Full",
-      "support": 15,
-      "x": 4,
-      "y": 0,
-      "z": 2
-    },
-    {
-      "name": "Soil_Grass_Full",
-      "support": 15,
-      "x": 5,
-      "y": 0,
-      "z": 2
-    },
-    {
-      "name": "Soil_Grass_Full",
-      "support": 15,
-      "x": 6,
-      "y": 0,
-      "z": 2
-    },
-    {
-      "name": "Soil_Grass_Full",
-      "support": 15,
-      "x": 7,
-      "y": 0,
-      "z": 2
-    },
-    {
-      "name": "Plant_Moss_Block_Green",
-      "support": 15,
-      "x": 8,
-      "y": 0,
-      "z": 2
-    },
-    {
-      "name": "Plant_Moss_Block_Green",
-      "support": 15,
-      "x": 9,
-      "y": 0,
-      "z": 2
-    },
-    {
-      "name": "Plant_Moss_Block_Green",
-      "support": 15,
-      "x": 10,
-      "y": 0,
-      "z": 2
-    },
-    {
-      "name": "Plant_Moss_Block_Green",
-      "support": 15,
-      "x": 11,
-      "y": 0,
-      "z": 2
-    },
-    {
-      "name": "Plant_Moss_Block_Green",
-      "support": 15,
-      "x": -12,
-      "y": 0,
-      "z": 3
-    },
-    {
-      "name": "Plant_Moss_Block_Green",
-      "support": 15,
-      "x": -11,
-      "y": 0,
-      "z": 3
-    },
-    {
-      "name": "Plant_Moss_Block_Green",
-      "support": 15,
-      "x": -10,
-      "y": 0,
-      "z": 3
-    },
-    {
-      "name": "Plant_Moss_Block_Green",
-      "support": 15,
-      "x": -9,
-      "y": 0,
-      "z": 3
-    },
-    {
-      "name": "Soil_Grass_Full",
-      "support": 15,
-      "x": -8,
-      "y": 0,
-      "z": 3
-    },
-    {
-      "name": "Soil_Grass_Full",
-      "support": 15,
-      "x": -7,
-      "y": 0,
-      "z": 3
-    },
-    {
-      "name": "Soil_Grass_Full",
-      "support": 15,
-      "x": -6,
-      "y": 0,
-      "z": 3
-    },
-    {
-      "name": "Rock_Marble_Brick",
-      "support": 15,
-      "x": -5,
-      "y": 0,
-      "z": 3
-    },
-    {
-      "name": "Empty",
-      "x": -4,
-      "y": 0,
-      "z": 3
-    },
-    {
-      "name": "Empty",
-      "x": -3,
-      "y": 0,
-      "z": 3
-    },
-    {
-      "name": "Empty",
-      "x": -2,
-      "y": 0,
-      "z": 3
-    },
-    {
-      "name": "Empty",
-      "x": -1,
-      "y": 0,
-      "z": 3
-    },
-    {
-      "name": "Empty",
-      "x": 0,
-      "y": 0,
-      "z": 3
-    },
-    {
-      "name": "Empty",
-      "x": 1,
-      "y": 0,
-      "z": 3
-    },
-    {
-      "name": "Rock_Marble_Brick",
-      "support": 15,
-      "x": 2,
-      "y": 0,
-      "z": 3
-    },
-    {
-      "name": "Plant_Moss_Block_Green",
-      "support": 15,
-      "x": 3,
-      "y": 0,
-      "z": 3
-    },
-    {
-      "name": "Soil_Grass_Full",
-      "support": 15,
-      "x": 4,
-      "y": 0,
-      "z": 3
-    },
-    {
-      "name": "Soil_Grass_Full",
-      "support": 15,
-      "x": 5,
-      "y": 0,
-      "z": 3
-    },
-    {
-      "name": "Soil_Grass_Full",
-      "support": 15,
-      "x": 6,
-      "y": 0,
-      "z": 3
-    },
-    {
-      "name": "Soil_Grass_Full",
-      "support": 15,
-      "x": 7,
-      "y": 0,
-      "z": 3
-    },
-    {
-      "name": "Plant_Moss_Block_Green",
-      "support": 15,
-      "x": 8,
-      "y": 0,
-      "z": 3
-    },
-    {
-      "name": "Plant_Moss_Block_Green",
-      "support": 15,
-      "x": 9,
-      "y": 0,
-      "z": 3
-    },
-    {
-      "name": "Plant_Moss_Block_Green",
-      "support": 15,
-      "x": 10,
-      "y": 0,
-      "z": 3
-    },
-    {
-      "name": "Plant_Moss_Block_Green",
-      "support": 15,
-      "x": 11,
-      "y": 0,
-      "z": 3
-    },
-    {
-      "name": "Plant_Moss_Block_Green",
-      "support": 15,
-      "x": -12,
-      "y": 0,
-      "z": 4
-    },
-    {
-      "name": "Plant_Moss_Block_Green",
-      "support": 15,
-      "x": -11,
-      "y": 0,
-      "z": 4
-    },
-    {
-      "name": "Plant_Moss_Block_Green",
-      "support": 15,
-      "x": -10,
-      "y": 0,
-      "z": 4
-    },
-    {
-      "name": "Plant_Moss_Block_Green",
-      "support": 15,
-      "x": -9,
-      "y": 0,
-      "z": 4
-    },
-    {
-      "name": "Soil_Gravel_Mossy",
-      "support": 15,
-      "x": -8,
-      "y": 0,
-      "z": 4
-    },
-    {
-      "name": "Plant_Moss_Block_Green",
-      "support": 15,
-      "x": -7,
-      "y": 0,
-      "z": 4
-    },
-    {
-      "name": "Soil_Gravel_Mossy",
-      "support": 15,
-      "x": -6,
-      "y": 0,
-      "z": 4
-    },
-    {
-      "name": "Rock_Marble_Brick",
-      "support": 15,
-      "x": -5,
-      "y": 0,
-      "z": 4
-    },
-    {
-      "name": "Empty",
-      "x": -4,
-      "y": 0,
-      "z": 4
-    },
-    {
-      "name": "Empty",
-      "x": -3,
-      "y": 0,
-      "z": 4
-    },
-    {
-      "name": "Empty",
-      "x": -2,
-      "y": 0,
-      "z": 4
-    },
-    {
-      "name": "Empty",
-      "x": -1,
-      "y": 0,
-      "z": 4
-    },
-    {
-      "name": "Empty",
-      "x": 0,
-      "y": 0,
-      "z": 4
-    },
-    {
-      "name": "Empty",
-      "x": 1,
-      "y": 0,
-      "z": 4
     },
     {
       "name": "Rock_Stone_Brick_Mossy",
       "support": 15,
-      "x": 2,
+      "x": 4,
       "y": 0,
-      "z": 4
+      "z": 2
     },
     {
       "name": "Soil_Grass_Full",
       "support": 15,
+      "x": 5,
+      "y": 0,
+      "z": 2
+    },
+    {
+      "name": "Soil_Grass_Full",
+      "support": 15,
+      "x": 6,
+      "y": 0,
+      "z": 2
+    },
+    {
+      "name": "Soil_Grass_Full",
+      "support": 15,
+      "x": 7,
+      "y": 0,
+      "z": 2
+    },
+    {
+      "name": "Plant_Moss_Block_Green",
+      "support": 15,
+      "x": 8,
+      "y": 0,
+      "z": 2
+    },
+    {
+      "name": "Plant_Moss_Block_Green",
+      "support": 15,
+      "x": 9,
+      "y": 0,
+      "z": 2
+    },
+    {
+      "name": "Plant_Moss_Block_Green",
+      "support": 15,
+      "x": 10,
+      "y": 0,
+      "z": 2
+    },
+    {
+      "name": "Plant_Moss_Block_Green",
+      "support": 15,
+      "x": 11,
+      "y": 0,
+      "z": 2
+    },
+    {
+      "name": "Plant_Moss_Block_Green",
+      "support": 15,
+      "x": -12,
+      "y": 0,
+      "z": 3
+    },
+    {
+      "name": "Plant_Moss_Block_Green",
+      "support": 15,
+      "x": -11,
+      "y": 0,
+      "z": 3
+    },
+    {
+      "name": "Plant_Moss_Block_Green",
+      "support": 15,
+      "x": -10,
+      "y": 0,
+      "z": 3
+    },
+    {
+      "name": "Plant_Moss_Block_Green",
+      "support": 15,
+      "x": -9,
+      "y": 0,
+      "z": 3
+    },
+    {
+      "name": "Soil_Grass_Full",
+      "support": 15,
+      "x": -8,
+      "y": 0,
+      "z": 3
+    },
+    {
+      "name": "Soil_Grass_Full",
+      "support": 15,
+      "x": -7,
+      "y": 0,
+      "z": 3
+    },
+    {
+      "name": "Soil_Grass_Full",
+      "support": 15,
+      "x": -6,
+      "y": 0,
+      "z": 3
+    },
+    {
+      "name": "Rock_Marble_Brick",
+      "support": 15,
+      "x": -5,
+      "y": 0,
+      "z": 3
+    },
+    {
+      "name": "Empty",
+      "x": -4,
+      "y": 0,
+      "z": 3
+    },
+    {
+      "name": "Empty",
+      "x": -3,
+      "y": 0,
+      "z": 3
+    },
+    {
+      "name": "Empty",
+      "x": -2,
+      "y": 0,
+      "z": 3
+    },
+    {
+      "name": "Empty",
+      "x": -1,
+      "y": 0,
+      "z": 3
+    },
+    {
+      "name": "Empty",
+      "x": 0,
+      "y": 0,
+      "z": 3
+    },
+    {
+      "name": "Empty",
+      "x": 1,
+      "y": 0,
+      "z": 3
+    },
+    {
+      "name": "Empty",
+      "x": 2,
+      "y": 0,
+      "z": 3
+    },
+    {
+      "name": "Empty",
       "x": 3,
+      "y": 0,
+      "z": 3
+    },
+    {
+      "name": "Rock_Marble_Brick",
+      "support": 15,
+      "x": 4,
+      "y": 0,
+      "z": 3
+    },
+    {
+      "name": "Soil_Grass_Full",
+      "support": 15,
+      "x": 5,
+      "y": 0,
+      "z": 3
+    },
+    {
+      "name": "Soil_Grass_Full",
+      "support": 15,
+      "x": 6,
+      "y": 0,
+      "z": 3
+    },
+    {
+      "name": "Soil_Grass_Full",
+      "support": 15,
+      "x": 7,
+      "y": 0,
+      "z": 3
+    },
+    {
+      "name": "Plant_Moss_Block_Green",
+      "support": 15,
+      "x": 8,
+      "y": 0,
+      "z": 3
+    },
+    {
+      "name": "Plant_Moss_Block_Green",
+      "support": 15,
+      "x": 9,
+      "y": 0,
+      "z": 3
+    },
+    {
+      "name": "Plant_Moss_Block_Green",
+      "support": 15,
+      "x": 10,
+      "y": 0,
+      "z": 3
+    },
+    {
+      "name": "Plant_Moss_Block_Green",
+      "support": 15,
+      "x": 11,
+      "y": 0,
+      "z": 3
+    },
+    {
+      "name": "Plant_Moss_Block_Green",
+      "support": 15,
+      "x": -12,
       "y": 0,
       "z": 4
     },
     {
       "name": "Plant_Moss_Block_Green",
+      "support": 15,
+      "x": -11,
+      "y": 0,
+      "z": 4
+    },
+    {
+      "name": "Plant_Moss_Block_Green",
+      "support": 15,
+      "x": -10,
+      "y": 0,
+      "z": 4
+    },
+    {
+      "name": "Plant_Moss_Block_Green",
+      "support": 15,
+      "x": -9,
+      "y": 0,
+      "z": 4
+    },
+    {
+      "name": "Soil_Gravel_Mossy",
+      "support": 15,
+      "x": -8,
+      "y": 0,
+      "z": 4
+    },
+    {
+      "name": "Plant_Moss_Block_Green",
+      "support": 15,
+      "x": -7,
+      "y": 0,
+      "z": 4
+    },
+    {
+      "name": "Soil_Gravel_Mossy",
+      "support": 15,
+      "x": -6,
+      "y": 0,
+      "z": 4
+    },
+    {
+      "name": "Rock_Marble_Brick",
+      "support": 15,
+      "x": -5,
+      "y": 0,
+      "z": 4
+    },
+    {
+      "name": "Empty",
+      "x": -4,
+      "y": 0,
+      "z": 4
+    },
+    {
+      "name": "Empty",
+      "x": -3,
+      "y": 0,
+      "z": 4
+    },
+    {
+      "name": "Empty",
+      "x": -2,
+      "y": 0,
+      "z": 4
+    },
+    {
+      "name": "Empty",
+      "x": -1,
+      "y": 0,
+      "z": 4
+    },
+    {
+      "name": "Empty",
+      "x": 0,
+      "y": 0,
+      "z": 4
+    },
+    {
+      "name": "Empty",
+      "x": 1,
+      "y": 0,
+      "z": 4
+    },
+    {
+      "name": "Empty",
+      "x": 2,
+      "y": 0,
+      "z": 4
+    },
+    {
+      "name": "Empty",
+      "x": 3,
+      "y": 0,
+      "z": 4
+    },
+    {
+      "name": "Rock_Marble_Brick",
       "support": 15,
       "x": 4,
       "y": 0,
@@ -11135,21 +11119,19 @@
       "z": 5
     },
     {
-      "name": "Rock_Marble_Brick",
-      "support": 15,
+      "name": "Empty",
       "x": 2,
       "y": 0,
       "z": 5
     },
     {
-      "name": "Soil_Grass_Full",
-      "support": 15,
+      "name": "Empty",
       "x": 3,
       "y": 0,
       "z": 5
     },
     {
-      "name": "Soil_Gravel_Mossy",
+      "name": "Rock_Stone_Brick_Mossy",
       "support": 15,
       "x": 4,
       "y": 0,
@@ -11261,8 +11243,7 @@
       "z": 6
     },
     {
-      "name": "Rock_Marble_Brick",
-      "support": 15,
+      "name": "Empty",
       "x": -4,
       "y": 0,
       "z": 6
@@ -11292,28 +11273,25 @@
       "z": 6
     },
     {
-      "name": "Rock_Marble_Brick",
-      "support": 15,
+      "name": "Empty",
       "x": 1,
       "y": 0,
       "z": 6
     },
     {
-      "name": "Rock_Marble_Brick",
-      "support": 15,
+      "name": "Empty",
       "x": 2,
       "y": 0,
       "z": 6
     },
     {
-      "name": "Soil_Grass_Full",
-      "support": 15,
+      "name": "Empty",
       "x": 3,
       "y": 0,
       "z": 6
     },
     {
-      "name": "Plant_Moss_Block_Green",
+      "name": "Rock_Marble_Brick",
       "support": 15,
       "x": 4,
       "y": 0,
@@ -11418,7 +11396,7 @@
       "z": 7
     },
     {
-      "name": "Soil_Gravel_Mossy",
+      "name": "Rock_Marble_Brick",
       "support": 15,
       "x": -5,
       "y": 0,
@@ -11432,56 +11410,50 @@
       "z": 7
     },
     {
-      "name": "Rock_Marble_Brick",
-      "support": 15,
+      "name": "Empty",
       "x": -3,
       "y": 0,
       "z": 7
     },
     {
-      "name": "Rock_Marble_Brick",
-      "support": 15,
+      "name": "Empty",
       "x": -2,
       "y": 0,
       "z": 7
     },
     {
-      "name": "Rock_Stone_Brick_Mossy",
-      "support": 15,
+      "name": "Empty",
       "x": -1,
       "y": 0,
       "z": 7
     },
     {
-      "name": "Rock_Marble_Brick",
-      "support": 15,
+      "name": "Empty",
       "x": 0,
       "y": 0,
       "z": 7
     },
     {
-      "name": "Rock_Marble_Brick",
-      "support": 15,
+      "name": "Empty",
       "x": 1,
       "y": 0,
       "z": 7
     },
     {
-      "name": "Soil_Grass_Full",
-      "support": 15,
+      "name": "Empty",
       "x": 2,
       "y": 0,
       "z": 7
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick",
       "support": 15,
       "x": 3,
       "y": 0,
       "z": 7
     },
     {
-      "name": "Soil_Gravel_Mossy",
+      "name": "Rock_Marble_Brick",
       "support": 15,
       "x": 4,
       "y": 0,
@@ -11593,56 +11565,56 @@
       "z": 8
     },
     {
-      "name": "Plant_Moss_Block_Green",
+      "name": "Rock_Marble_Brick",
       "support": 15,
       "x": -4,
       "y": 0,
       "z": 8
     },
     {
-      "name": "Plant_Moss_Block_Green",
+      "name": "Rock_Marble_Brick",
       "support": 15,
       "x": -3,
       "y": 0,
       "z": 8
     },
     {
-      "name": "Plant_Moss_Block_Green",
+      "name": "Rock_Stone_Brick_Mossy",
       "support": 15,
       "x": -2,
       "y": 0,
       "z": 8
     },
     {
-      "name": "Plant_Moss_Block_Green",
+      "name": "Rock_Marble_Brick",
       "support": 15,
       "x": -1,
       "y": 0,
       "z": 8
     },
     {
-      "name": "Plant_Moss_Block_Green",
+      "name": "Rock_Marble_Brick",
       "support": 15,
       "x": 0,
       "y": 0,
       "z": 8
     },
     {
-      "name": "Plant_Moss_Block_Green",
+      "name": "Rock_Stone_Brick_Mossy",
       "support": 15,
       "x": 1,
       "y": 0,
       "z": 8
     },
     {
-      "name": "Plant_Moss_Block_Green",
+      "name": "Rock_Marble_Brick",
       "support": 15,
       "x": 2,
       "y": 0,
       "z": 8
     },
     {
-      "name": "Plant_Moss_Block_Green",
+      "name": "Rock_Marble_Brick",
       "support": 15,
       "x": 3,
       "y": 0,
@@ -12251,52 +12223,59 @@
       "z": -11
     },
     {
-      "name": "Plant_Fern",
-      "support": 15,
-      "x": 5,
-      "y": 1,
-      "z": -11
-    },
-    {
-      "name": "Plant_Grass_Lush",
-      "support": 15,
-      "x": 6,
-      "y": 1,
-      "z": -11
-    },
-    {
-      "name": "Rubble_Marble",
-      "support": 15,
-      "x": 10,
-      "y": 1,
-      "z": -11
-    },
-    {
-      "name": "Rubble_Marble",
-      "support": 15,
-      "x": -6,
-      "y": 1,
-      "z": -10
-    },
-    {
       "name": "Rock_Stone_Brick_Mossy",
       "support": 15,
       "x": -4,
       "y": 1,
-      "z": -10
-    },
-    {
-      "name": "Plant_Grass_Lush",
-      "support": 15,
-      "x": 2,
-      "y": 1,
-      "z": -10
+      "z": -11
     },
     {
       "name": "Zc_Hub_Sign_Building",
       "rotation": 2,
       "support": 15,
+      "x": 2,
+      "y": 1,
+      "z": -11
+    },
+    {
+      "name": "Rock_Stone_Brick_Mossy",
+      "support": 15,
       "x": 3,
+      "y": 1,
+      "z": -11
+    },
+    {
+      "name": "Plant_Fern",
+      "support": 15,
+      "x": 5,
+      "y": 1,
+      "z": -11
+    },
+    {
+      "name": "Plant_Grass_Lush",
+      "support": 15,
+      "x": 6,
+      "y": 1,
+      "z": -11
+    },
+    {
+      "name": "Rubble_Marble",
+      "support": 15,
+      "x": 10,
+      "y": 1,
+      "z": -11
+    },
+    {
+      "name": "Rubble_Marble",
+      "support": 15,
+      "x": -6,
+      "y": 1,
+      "z": -10
+    },
+    {
+      "name": "Plant_Grass_Lush",
+      "support": 15,
+      "x": 2,
       "y": 1,
       "z": -10
     },
@@ -12399,6 +12378,13 @@
       "z": -7
     },
     {
+      "name": "Rock_Marble_Brick_Ornate",
+      "support": 15,
+      "x": -7,
+      "y": 1,
+      "z": -7
+    },
+    {
       "name": "Plant_Grass_Lush",
       "support": 15,
       "x": -5,
@@ -12409,6 +12395,13 @@
       "name": "Plant_Flower_Bushy_Blue",
       "support": 15,
       "x": 2,
+      "y": 1,
+      "z": -7
+    },
+    {
+      "name": "Rock_Marble_Brick_Ornate",
+      "support": 15,
+      "x": 6,
       "y": 1,
       "z": -7
     },
@@ -12562,13 +12555,6 @@
     {
       "name": "Plant_Flower_Common_White",
       "support": 15,
-      "x": -2,
-      "y": 1,
-      "z": -4
-    },
-    {
-      "name": "Plant_Flower_Common_White",
-      "support": 15,
       "x": 2,
       "y": 1,
       "z": -4
@@ -12609,16 +12595,16 @@
       "z": -3
     },
     {
-      "name": "Plant_Fern",
+      "name": "Rock_Marble_Brick_Ornate",
       "support": 15,
-      "x": -1,
+      "x": -4,
       "y": 1,
       "z": -3
     },
     {
-      "name": "Plant_Flower_Common_White",
+      "name": "Rock_Marble_Brick_Ornate",
       "support": 15,
-      "x": 0,
+      "x": 3,
       "y": 1,
       "z": -3
     },
@@ -12654,13 +12640,6 @@
       "name": "Plant_Grass_Lush",
       "support": 15,
       "x": -5,
-      "y": 1,
-      "z": -2
-    },
-    {
-      "name": "Plant_Grass_Lush",
-      "support": 15,
-      "x": 1,
       "y": 1,
       "z": -2
     },
@@ -12728,20 +12707,6 @@
       "z": -1
     },
     {
-      "name": "Plant_Flower_Common_White",
-      "support": 15,
-      "x": -4,
-      "y": 1,
-      "z": -1
-    },
-    {
-      "name": "Plant_Flower_Common_White",
-      "support": 15,
-      "x": -1,
-      "y": 1,
-      "z": -1
-    },
-    {
       "name": "Rock_Marble_Brick_Ornate",
       "support": 15,
       "x": 8,
@@ -12763,6 +12728,13 @@
       "z": 0
     },
     {
+      "name": "Rock_Marble_Brick_Ornate",
+      "support": 15,
+      "x": -10,
+      "y": 1,
+      "z": 0
+    },
+    {
       "name": "Plant_Fern",
       "support": 15,
       "x": -6,
@@ -12770,21 +12742,7 @@
       "z": 0
     },
     {
-      "name": "Plant_Flower_Common_White",
-      "support": 15,
-      "x": -5,
-      "y": 1,
-      "z": 0
-    },
-    {
-      "name": "Plant_Fern_Tall",
-      "support": 15,
-      "x": 4,
-      "y": 1,
-      "z": 0
-    },
-    {
-      "name": "Plant_Fern",
+      "name": "Rubble_Marble_Medium",
       "support": 15,
       "x": 6,
       "y": 1,
@@ -12821,19 +12779,12 @@
     {
       "name": "Rock_Marble_Cobble",
       "support": 15,
-      "x": 5,
+      "x": 7,
       "y": 1,
       "z": 1
     },
     {
       "name": "Rock_Marble_Cobble",
-      "support": 15,
-      "x": 6,
-      "y": 1,
-      "z": 1
-    },
-    {
-      "name": "Plant_Fern",
       "support": 15,
       "x": 8,
       "y": 1,
@@ -12847,16 +12798,16 @@
       "z": 2
     },
     {
-      "name": "Plant_Fern",
+      "name": "Rock_Marble_Brick_Ornate",
       "support": 15,
-      "x": 3,
+      "x": -7,
       "y": 1,
       "z": 2
     },
     {
-      "name": "Plant_Fern",
+      "name": "Rock_Marble_Brick_Ornate",
       "support": 15,
-      "x": 4,
+      "x": 6,
       "y": 1,
       "z": 2
     },
@@ -12864,18 +12815,25 @@
       "name": "Plant_Fern",
       "support": 15,
       "x": 7,
+      "y": 1,
+      "z": 2
+    },
+    {
+      "name": "Plant_Grass_Lush",
+      "support": 15,
+      "x": 8,
       "y": 1,
       "z": 2
     },
     {
       "name": "Rock_Marble_Brick_Pillar_Middle",
       "support": 15,
-      "x": 8,
+      "x": 9,
       "y": 1,
       "z": 2
     },
     {
-      "name": "Plant_Fern_Tall",
+      "name": "Rock_Marble_Brick_Ornate",
       "support": 15,
       "x": 10,
       "y": 1,
@@ -12896,21 +12854,14 @@
       "z": 3
     },
     {
-      "name": "Rock_Marble_Cobble_Half",
-      "support": 15,
-      "x": 2,
-      "y": 1,
-      "z": 3
-    },
-    {
-      "name": "Rock_Marble_Brick",
+      "name": "Rock_Marble_Brick_Smooth_Half",
       "support": 15,
       "x": 4,
       "y": 1,
       "z": 3
     },
     {
-      "name": "Rock_Marble_Brick",
+      "name": "Plant_Grass_Lush",
       "support": 15,
       "x": 5,
       "y": 1,
@@ -12959,14 +12910,7 @@
       "z": 4
     },
     {
-      "name": "Rock_Marble_Cobble_Half",
-      "support": 15,
-      "x": 2,
-      "y": 1,
-      "z": 4
-    },
-    {
-      "name": "Plant_Flower_Common_White",
+      "name": "Plant_Fern",
       "support": 15,
       "x": 4,
       "y": 1,
@@ -12976,13 +12920,6 @@
       "name": "Plant_Fern_Tall",
       "support": 15,
       "x": 6,
-      "y": 1,
-      "z": 4
-    },
-    {
-      "name": "Rock_Marble_Cobble",
-      "support": 15,
-      "x": 9,
       "y": 1,
       "z": 4
     },
@@ -13001,9 +12938,16 @@
       "z": 5
     },
     {
-      "name": "Plant_Grass_Lush",
+      "name": "Rock_Marble_Cobble",
       "support": 15,
       "x": -10,
+      "y": 1,
+      "z": 5
+    },
+    {
+      "name": "Rock_Marble_Brick_Ornate",
+      "support": 15,
+      "x": -9,
       "y": 1,
       "z": 5
     },
@@ -13015,7 +12959,7 @@
       "z": 5
     },
     {
-      "name": "Rock_Marble_Brick_Ornate",
+      "name": "Plant_Flower_Common_White",
       "support": 15,
       "x": -7,
       "y": 1,
@@ -13029,28 +12973,21 @@
       "z": 5
     },
     {
-      "name": "Rock_Marble_Cobble_Half",
+      "name": "Plant_Fern",
       "support": 15,
-      "x": 2,
+      "x": 4,
       "y": 1,
       "z": 5
     },
     {
-      "name": "Rubble_Marble_Medium",
-      "support": 15,
-      "x": 3,
-      "y": 1,
-      "z": 5
-    },
-    {
-      "name": "Rock_Marble_Cobble",
+      "name": "Plant_Grass_Lush",
       "support": 15,
       "x": 6,
       "y": 1,
       "z": 5
     },
     {
-      "name": "Rock_Stone_Brick_Mossy",
+      "name": "Rock_Marble_Brick_Ornate",
       "support": 15,
       "x": 7,
       "y": 1,
@@ -13059,14 +12996,28 @@
     {
       "name": "Rock_Marble_Brick_Ornate",
       "support": 15,
-      "x": -8,
+      "x": 8,
+      "y": 1,
+      "z": 5
+    },
+    {
+      "name": "Rock_Marble_Cobble",
+      "support": 15,
+      "x": 9,
+      "y": 1,
+      "z": 5
+    },
+    {
+      "name": "Rock_Marble_Brick_Ornate",
+      "support": 15,
+      "x": -9,
       "y": 1,
       "z": 6
     },
     {
       "name": "Rock_Marble_Brick_Ornate",
       "support": 15,
-      "x": -7,
+      "x": -8,
       "y": 1,
       "z": 6
     },
@@ -13078,23 +13029,16 @@
       "z": 6
     },
     {
+      "name": "Rock_Marble_Brick_Smooth_Half",
+      "support": 15,
+      "x": -5,
+      "y": 1,
+      "z": 6
+    },
+    {
       "name": "Rock_Marble_Cobble_Half",
       "support": 15,
-      "x": -4,
-      "y": 1,
-      "z": 6
-    },
-    {
-      "name": "Plant_Fern",
-      "support": 15,
-      "x": 1,
-      "y": 1,
-      "z": 6
-    },
-    {
-      "name": "Plant_Fern",
-      "support": 15,
-      "x": 3,
+      "x": 4,
       "y": 1,
       "z": 6
     },
@@ -13106,21 +13050,14 @@
       "z": 6
     },
     {
-      "name": "Rock_Marble_Brick",
-      "support": 15,
-      "x": 6,
-      "y": 1,
-      "z": 6
-    },
-    {
-      "name": "Rock_Stone_Brick_Mossy",
+      "name": "Rock_Marble_Brick_Ornate",
       "support": 15,
       "x": 7,
       "y": 1,
       "z": 6
     },
     {
-      "name": "Plant_Grass_Lush",
+      "name": "Rock_Marble_Brick_Ornate",
       "support": 15,
       "x": 8,
       "y": 1,
@@ -13150,35 +13087,14 @@
     {
       "name": "Rock_Marble_Cobble_Half",
       "support": 15,
-      "x": -3,
+      "x": -4,
       "y": 1,
       "z": 7
     },
     {
-      "name": "Rock_Marble_Cobble_Half",
+      "name": "Plant_Fern",
       "support": 15,
-      "x": -2,
-      "y": 1,
-      "z": 7
-    },
-    {
-      "name": "Rock_Marble_Brick_Smooth_Half",
-      "support": 15,
-      "x": -1,
-      "y": 1,
-      "z": 7
-    },
-    {
-      "name": "Rock_Marble_Brick_Smooth_Half",
-      "support": 15,
-      "x": 0,
-      "y": 1,
-      "z": 7
-    },
-    {
-      "name": "Plant_Fern_Tall",
-      "support": 15,
-      "x": 4,
+      "x": 3,
       "y": 1,
       "z": 7
     },
@@ -13195,6 +13111,13 @@
       "x": 7,
       "y": 1,
       "z": 7
+    },
+    {
+      "name": "Rock_Marble_Brick_Ornate",
+      "support": 15,
+      "x": -9,
+      "y": 1,
+      "z": 8
     },
     {
       "name": "Plant_Fern",
@@ -13218,7 +13141,7 @@
       "z": 8
     },
     {
-      "name": "Plant_Grass_Lush",
+      "name": "Plant_Fern",
       "support": 15,
       "x": -3,
       "y": 1,
@@ -13232,16 +13155,30 @@
       "z": 8
     },
     {
-      "name": "Plant_Fern",
+      "name": "Rock_Marble_Cobble_Half",
       "support": 15,
       "x": -1,
       "y": 1,
       "z": 8
     },
     {
-      "name": "Plant_Fern",
+      "name": "Rock_Marble_Brick_Smooth_Half",
+      "support": 15,
+      "x": 0,
+      "y": 1,
+      "z": 8
+    },
+    {
+      "name": "Rock_Marble_Brick_Smooth_Half",
       "support": 15,
       "x": 1,
+      "y": 1,
+      "z": 8
+    },
+    {
+      "name": "Rock_Marble_Cobble_Half",
+      "support": 15,
+      "x": 2,
       "y": 1,
       "z": 8
     },
@@ -13260,7 +13197,7 @@
       "z": 9
     },
     {
-      "name": "Plant_Flower_Bushy_Blue",
+      "name": "Rock_Marble_Brick_Ornate",
       "support": 15,
       "x": -5,
       "y": 1,
@@ -13302,7 +13239,7 @@
       "z": 9
     },
     {
-      "name": "Plant_Grass_Lush",
+      "name": "Rock_Marble_Brick_Ornate",
       "support": 15,
       "x": 4,
       "y": 1,
@@ -13408,26 +13345,47 @@
       "z": -11
     },
     {
-      "name": "Rock_Marble_Cobble_Half",
+      "name": "Rock_Marble_Brick_Pillar_Middle",
       "support": 15,
       "x": -4,
       "y": 2,
-      "z": -10
+      "z": -11
     },
     {
       "filler": 1024,
       "name": "Zc_Hub_Sign_Building",
       "rotation": 2,
       "support": 15,
+      "x": 2,
+      "y": 2,
+      "z": -11
+    },
+    {
+      "name": "Rock_Marble_Brick_Ornate",
+      "support": 15,
       "x": 3,
       "y": 2,
-      "z": -10
+      "z": -11
+    },
+    {
+      "name": "Furniture_Temple_Light_Brazier",
+      "support": 15,
+      "x": -7,
+      "y": 2,
+      "z": -7
     },
     {
       "filler": 1024,
       "name": "Plant_Flower_Bushy_Blue",
       "support": 15,
       "x": 2,
+      "y": 2,
+      "z": -7
+    },
+    {
+      "name": "Furniture_Temple_Light_Brazier",
+      "support": 15,
+      "x": 6,
       "y": 2,
       "z": -7
     },
@@ -13448,37 +13406,72 @@
       "z": -4
     },
     {
+      "name": "Furniture_Temple_Light_Brazier",
+      "support": 15,
+      "x": -4,
+      "y": 2,
+      "z": -3
+    },
+    {
+      "name": "Furniture_Temple_Light_Brazier",
+      "support": 15,
+      "x": 3,
+      "y": 2,
+      "z": -3
+    },
+    {
+      "name": "Furniture_Temple_Light_Brazier",
+      "support": 15,
+      "x": -10,
+      "y": 2,
+      "z": 0
+    },
+    {
       "name": "Plant_Moss_Rug_Green",
       "support": 15,
-      "x": 6,
+      "x": 8,
       "y": 2,
       "z": 1
     },
     {
-      "name": "Rock_Marble_Brick_Half",
+      "name": "Furniture_Temple_Light_Brazier",
       "support": 15,
-      "x": 4,
+      "x": -7,
       "y": 2,
-      "z": 3
+      "z": 2
+    },
+    {
+      "name": "Furniture_Temple_Light_Brazier",
+      "support": 15,
+      "x": 6,
+      "y": 2,
+      "z": 2
+    },
+    {
+      "name": "Furniture_Temple_Light_Brazier",
+      "support": 15,
+      "x": 10,
+      "y": 2,
+      "z": 2
+    },
+    {
+      "name": "Rock_Marble_Cobble",
+      "support": 15,
+      "x": -10,
+      "y": 2,
+      "z": 5
+    },
+    {
+      "name": "Rock_Marble_Cobble",
+      "support": 15,
+      "x": -9,
+      "y": 2,
+      "z": 5
     },
     {
       "name": "Rock_Marble_Cobble",
       "support": 15,
       "x": -8,
-      "y": 2,
-      "z": 5
-    },
-    {
-      "name": "Rock_Marble_Cobble",
-      "support": 15,
-      "x": -7,
-      "y": 2,
-      "z": 5
-    },
-    {
-      "name": "Rock_Stone_Brick_Mossy",
-      "support": 15,
-      "x": 6,
       "y": 2,
       "z": 5
     },
@@ -13492,6 +13485,27 @@
     {
       "name": "Rock_Marble_Brick",
       "support": 15,
+      "x": 8,
+      "y": 2,
+      "z": 5
+    },
+    {
+      "name": "Rock_Marble_Cobble",
+      "support": 15,
+      "x": 9,
+      "y": 2,
+      "z": 5
+    },
+    {
+      "name": "Rock_Stone_Brick_Mossy",
+      "support": 15,
+      "x": -9,
+      "y": 2,
+      "z": 6
+    },
+    {
+      "name": "Rock_Marble_Brick",
+      "support": 15,
       "x": -8,
       "y": 2,
       "z": 6
@@ -13499,14 +13513,14 @@
     {
       "name": "Rock_Marble_Cobble",
       "support": 15,
-      "x": -7,
+      "x": 7,
       "y": 2,
       "z": 6
     },
     {
       "name": "Rock_Marble_Cobble",
       "support": 15,
-      "x": 7,
+      "x": 8,
       "y": 2,
       "z": 6
     },
@@ -13527,8 +13541,14 @@
       "z": 7
     },
     {
-      "filler": 1024,
-      "name": "Plant_Flower_Bushy_Blue",
+      "name": "Furniture_Temple_Light_Brazier",
+      "support": 15,
+      "x": -9,
+      "y": 2,
+      "z": 8
+    },
+    {
+      "name": "Furniture_Temple_Light_Brazier",
       "support": 15,
       "x": -5,
       "y": 2,
@@ -13552,6 +13572,13 @@
       "name": "Plant_Moss_Block_Green",
       "support": 15,
       "x": 0,
+      "y": 2,
+      "z": 9
+    },
+    {
+      "name": "Furniture_Temple_Light_Brazier",
+      "support": 15,
+      "x": 4,
       "y": 2,
       "z": 9
     },
@@ -13614,16 +13641,37 @@
       "z": 10
     },
     {
-      "name": "Rock_Marble_Brick",
+      "name": "Rock_Marble_Brick_Pillar_Middle",
       "support": 15,
-      "x": -8,
+      "x": -4,
+      "y": 3,
+      "z": -11
+    },
+    {
+      "name": "Furniture_Temple_Light_Brazier",
+      "support": 15,
+      "x": 3,
+      "y": 3,
+      "z": -11
+    },
+    {
+      "name": "Plant_Moss_Rug_Green",
+      "support": 15,
+      "x": -10,
+      "y": 3,
+      "z": 5
+    },
+    {
+      "name": "Rock_Marble_Cobble",
+      "support": 15,
+      "x": -9,
       "y": 3,
       "z": 5
     },
     {
       "name": "Rock_Marble_Brick",
       "support": 15,
-      "x": -7,
+      "x": -8,
       "y": 3,
       "z": 5
     },
@@ -13635,6 +13683,27 @@
       "z": 5
     },
     {
+      "name": "Rock_Marble_Brick",
+      "support": 15,
+      "x": 8,
+      "y": 3,
+      "z": 5
+    },
+    {
+      "name": "Plant_Moss_Rug_Green",
+      "support": 15,
+      "x": 9,
+      "y": 3,
+      "z": 5
+    },
+    {
+      "name": "Rock_Marble_Brick",
+      "support": 15,
+      "x": -9,
+      "y": 3,
+      "z": 6
+    },
+    {
       "name": "Rock_Stone_Brick_Mossy",
       "support": 15,
       "x": -8,
@@ -13644,7 +13713,14 @@
     {
       "name": "Rock_Marble_Brick",
       "support": 15,
-      "x": -7,
+      "x": 7,
+      "y": 3,
+      "z": 6
+    },
+    {
+      "name": "Rock_Marble_Cobble",
+      "support": 15,
+      "x": 8,
       "y": 3,
       "z": 6
     },
@@ -13698,37 +13774,65 @@
       "z": 10
     },
     {
-      "name": "Rock_Marble_Brick",
+      "name": "Rock_Marble_Brick_Pillar_Middle",
+      "support": 15,
+      "x": -4,
+      "y": 4,
+      "z": -11
+    },
+    {
+      "name": "Rock_Marble_Brick_Ornate",
+      "support": 15,
+      "x": -9,
+      "y": 4,
+      "z": 5
+    },
+    {
+      "name": "Rock_Marble_Brick_Ornate",
       "support": 15,
       "x": -8,
       "y": 4,
       "z": 5
     },
     {
-      "name": "Rock_Marble_Cobble",
-      "support": 15,
-      "x": -7,
-      "y": 4,
-      "z": 5
-    },
-    {
-      "name": "Plant_Moss_Rug_Green",
+      "name": "Rock_Marble_Brick_Ornate",
       "support": 15,
       "x": 7,
       "y": 4,
       "z": 5
     },
     {
-      "name": "Rock_Marble_Cobble",
+      "name": "Rock_Marble_Brick_Ornate",
+      "support": 15,
+      "x": 8,
+      "y": 4,
+      "z": 5
+    },
+    {
+      "name": "Rock_Marble_Brick_Ornate",
+      "support": 15,
+      "x": -9,
+      "y": 4,
+      "z": 6
+    },
+    {
+      "name": "Rock_Marble_Brick_Ornate",
       "support": 15,
       "x": -8,
       "y": 4,
       "z": 6
     },
     {
-      "name": "Rock_Marble_Brick",
+      "name": "Rock_Marble_Brick_Ornate",
       "support": 15,
-      "x": -7,
+      "x": 7,
+      "y": 4,
+      "z": 6
+    },
+    {
+      "name": "Rock_Marble_Brick_Ornate",
+      "support": 15,
+      "x": 8,
       "y": 4,
       "z": 6
     },
@@ -13761,6 +13865,35 @@
       "z": 10
     },
     {
+      "name": "Rock_Marble_Brick_Ornate",
+      "support": 15,
+      "x": -4,
+      "y": 5,
+      "z": -11
+    },
+    {
+      "name": "Rock_Marble_Brick",
+      "support": 15,
+      "x": -3,
+      "y": 5,
+      "z": -11
+    },
+    {
+      "name": "Rock_Marble_Cobble_Half",
+      "rotation": 8,
+      "support": 15,
+      "x": -2,
+      "y": 5,
+      "z": -11
+    },
+    {
+      "name": "Rock_Marble_Cobble",
+      "support": 15,
+      "x": -9,
+      "y": 5,
+      "z": 5
+    },
+    {
       "name": "Rock_Marble_Cobble",
       "support": 15,
       "x": -8,
@@ -13770,9 +13903,23 @@
     {
       "name": "Rock_Stone_Brick_Mossy",
       "support": 15,
-      "x": -7,
+      "x": 7,
       "y": 5,
       "z": 5
+    },
+    {
+      "name": "Rock_Marble_Cobble",
+      "support": 15,
+      "x": 8,
+      "y": 5,
+      "z": 5
+    },
+    {
+      "name": "Rock_Marble_Brick",
+      "support": 15,
+      "x": -9,
+      "y": 5,
+      "z": 6
     },
     {
       "name": "Rock_Marble_Brick",
@@ -13782,9 +13929,16 @@
       "z": 6
     },
     {
-      "name": "Rock_Marble_Brick",
+      "name": "Rock_Marble_Cobble",
       "support": 15,
-      "x": -7,
+      "x": 7,
+      "y": 5,
+      "z": 6
+    },
+    {
+      "name": "Rock_Marble_Cobble",
+      "support": 15,
+      "x": 8,
       "y": 5,
       "z": 6
     },
@@ -13936,37 +14090,100 @@
       "z": 11
     },
     {
-      "name": "Rock_Marble_Brick_Ornate",
+      "name": "Furniture_Temple_Light_Brazier",
+      "support": 15,
+      "x": -4,
+      "y": 6,
+      "z": -11
+    },
+    {
+      "name": "Plant_Moss_Rug_Green",
+      "support": 15,
+      "x": -3,
+      "y": 6,
+      "z": -11
+    },
+    {
+      "name": "Rock_Marble_Brick",
+      "support": 15,
+      "x": -9,
+      "y": 6,
+      "z": 5
+    },
+    {
+      "name": "Rock_Stone_Brick_Mossy",
       "support": 15,
       "x": -8,
       "y": 6,
       "z": 5
     },
     {
-      "name": "Rock_Marble_Brick_Ornate",
+      "name": "Rock_Marble_Brick",
       "support": 15,
       "x": -7,
       "y": 6,
       "z": 5
     },
     {
-      "name": "Rock_Marble_Brick_Ornate",
+      "name": "Rock_Marble_Brick",
       "support": 15,
-      "x": -8,
+      "x": 6,
       "y": 6,
-      "z": 6
+      "z": 5
     },
     {
-      "name": "Rock_Marble_Brick_Ornate",
-      "support": 15,
-      "x": -7,
-      "y": 6,
-      "z": 6
-    },
-    {
-      "name": "Plant_Leaves_Ash",
+      "name": "Rock_Marble_Cobble",
       "support": 15,
       "x": 7,
+      "y": 6,
+      "z": 5
+    },
+    {
+      "name": "Rock_Stone_Brick_Mossy",
+      "support": 15,
+      "x": 8,
+      "y": 6,
+      "z": 5
+    },
+    {
+      "name": "Rock_Stone_Brick_Mossy",
+      "support": 15,
+      "x": -9,
+      "y": 6,
+      "z": 6
+    },
+    {
+      "name": "Rock_Marble_Cobble",
+      "support": 15,
+      "x": -8,
+      "y": 6,
+      "z": 6
+    },
+    {
+      "name": "Rock_Marble_Brick",
+      "support": 15,
+      "x": -7,
+      "y": 6,
+      "z": 6
+    },
+    {
+      "name": "Rock_Marble_Brick",
+      "support": 15,
+      "x": 6,
+      "y": 6,
+      "z": 6
+    },
+    {
+      "name": "Rock_Marble_Cobble",
+      "support": 15,
+      "x": 7,
+      "y": 6,
+      "z": 6
+    },
+    {
+      "name": "Rock_Stone_Brick_Mossy",
+      "support": 15,
+      "x": 8,
       "y": 6,
       "z": 6
     },
@@ -14146,6 +14363,13 @@
       "z": 11
     },
     {
+      "name": "Rock_Marble_Cobble",
+      "support": 15,
+      "x": -9,
+      "y": 7,
+      "z": 5
+    },
+    {
       "name": "Rock_Marble_Brick",
       "support": 15,
       "x": -8,
@@ -14162,9 +14386,30 @@
     {
       "name": "Rock_Marble_Cobble",
       "support": 15,
-      "x": -6,
+      "x": 6,
       "y": 7,
       "z": 5
+    },
+    {
+      "name": "Rock_Stone_Brick_Mossy",
+      "support": 15,
+      "x": 7,
+      "y": 7,
+      "z": 5
+    },
+    {
+      "name": "Rock_Stone_Brick_Mossy",
+      "support": 15,
+      "x": 8,
+      "y": 7,
+      "z": 5
+    },
+    {
+      "name": "Rock_Stone_Brick_Mossy",
+      "support": 15,
+      "x": -9,
+      "y": 7,
+      "z": 6
     },
     {
       "name": "Rock_Marble_Brick",
@@ -14181,9 +14426,23 @@
       "z": 6
     },
     {
+      "name": "Rock_Stone_Brick_Mossy",
+      "support": 15,
+      "x": 6,
+      "y": 7,
+      "z": 6
+    },
+    {
+      "name": "Rock_Stone_Brick_Mossy",
+      "support": 15,
+      "x": 7,
+      "y": 7,
+      "z": 6
+    },
+    {
       "name": "Rock_Marble_Cobble",
       "support": 15,
-      "x": -6,
+      "x": 8,
       "y": 7,
       "z": 6
     },
@@ -14309,12 +14568,19 @@
     {
       "name": "Plant_Moss_Rug_Green",
       "support": 15,
+      "x": -9,
+      "y": 8,
+      "z": 5
+    },
+    {
+      "name": "Rock_Marble_Brick",
+      "support": 15,
       "x": -8,
       "y": 8,
       "z": 5
     },
     {
-      "name": "Rock_Marble_Brick",
+      "name": "Rock_Stone_Brick_Mossy",
       "support": 15,
       "x": -7,
       "y": 8,
@@ -14330,12 +14596,40 @@
     {
       "name": "Rock_Marble_Brick",
       "support": 15,
-      "x": -5,
+      "x": 5,
       "y": 8,
       "z": 5
     },
     {
-      "name": "Rock_Marble_Brick",
+      "name": "Rock_Stone_Brick_Mossy",
+      "support": 15,
+      "x": 6,
+      "y": 8,
+      "z": 5
+    },
+    {
+      "name": "Rock_Marble_Cobble",
+      "support": 15,
+      "x": 7,
+      "y": 8,
+      "z": 5
+    },
+    {
+      "name": "Plant_Moss_Rug_Green",
+      "support": 15,
+      "x": -9,
+      "y": 8,
+      "z": 6
+    },
+    {
+      "name": "Rock_Marble_Cobble",
+      "support": 15,
+      "x": -8,
+      "y": 8,
+      "z": 6
+    },
+    {
+      "name": "Rock_Stone_Brick_Mossy",
       "support": 15,
       "x": -7,
       "y": 8,
@@ -14351,7 +14645,21 @@
     {
       "name": "Rock_Marble_Brick",
       "support": 15,
-      "x": -5,
+      "x": 5,
+      "y": 8,
+      "z": 6
+    },
+    {
+      "name": "Rock_Marble_Brick",
+      "support": 15,
+      "x": 6,
+      "y": 8,
+      "z": 6
+    },
+    {
+      "name": "Rock_Marble_Cobble",
+      "support": 15,
+      "x": 7,
       "y": 8,
       "z": 6
     },
@@ -14363,32 +14671,109 @@
       "z": 9
     },
     {
+      "name": "Rock_Marble_Brick",
+      "support": 15,
+      "x": -7,
+      "y": 9,
+      "z": 5
+    },
+    {
+      "name": "Rock_Marble_Cobble",
+      "support": 15,
+      "x": -6,
+      "y": 9,
+      "z": 5
+    },
+    {
+      "name": "Rock_Marble_Brick",
+      "support": 15,
+      "x": -5,
+      "y": 9,
+      "z": 5
+    },
+    {
+      "name": "Rock_Marble_Brick",
+      "support": 15,
+      "x": 4,
+      "y": 9,
+      "z": 5
+    },
+    {
+      "name": "Rock_Stone_Brick_Mossy",
+      "support": 15,
+      "x": 5,
+      "y": 9,
+      "z": 5
+    },
+    {
+      "name": "Rock_Marble_Brick",
+      "support": 15,
+      "x": 6,
+      "y": 9,
+      "z": 5
+    },
+    {
+      "name": "Plant_Moss_Rug_Green",
+      "support": 15,
+      "x": 7,
+      "y": 9,
+      "z": 5
+    },
+    {
+      "name": "Rock_Marble_Cobble",
+      "support": 15,
+      "x": -7,
+      "y": 9,
+      "z": 6
+    },
+    {
+      "name": "Rock_Stone_Brick_Mossy",
+      "support": 15,
+      "x": -6,
+      "y": 9,
+      "z": 6
+    },
+    {
+      "name": "Rock_Marble_Brick",
+      "support": 15,
+      "x": -5,
+      "y": 9,
+      "z": 6
+    },
+    {
+      "name": "Plant_Moss_Rug_Green",
+      "support": 15,
+      "x": 4,
+      "y": 9,
+      "z": 6
+    },
+    {
+      "name": "Plant_Moss_Rug_Green",
+      "support": 15,
+      "x": 5,
+      "y": 9,
+      "z": 6
+    },
+    {
+      "name": "Rock_Stone_Brick_Mossy",
+      "support": 15,
+      "x": 6,
+      "y": 9,
+      "z": 6
+    },
+    {
+      "name": "Rock_Marble_Brick",
+      "support": 15,
+      "x": -6,
+      "y": 10,
+      "z": 5
+    },
+    {
       "name": "Rock_Marble_Cobble",
       "support": 15,
       "x": -5,
-      "y": 9,
+      "y": 10,
       "z": 5
-    },
-    {
-      "name": "Rock_Marble_Brick",
-      "support": 15,
-      "x": -4,
-      "y": 9,
-      "z": 5
-    },
-    {
-      "name": "Rock_Marble_Brick",
-      "support": 15,
-      "x": -5,
-      "y": 9,
-      "z": 6
-    },
-    {
-      "name": "Rock_Marble_Brick",
-      "support": 15,
-      "x": -4,
-      "y": 9,
-      "z": 6
     },
     {
       "name": "Rock_Marble_Brick",
@@ -14412,14 +14797,77 @@
       "z": 5
     },
     {
-      "name": "Rock_Marble_Brick",
+      "name": "Rock_Marble_Brick_Ornate",
       "support": 15,
       "x": -1,
       "y": 10,
       "z": 5
     },
     {
+      "name": "Rock_Marble_Brick_Ornate",
+      "support": 15,
+      "x": 0,
+      "y": 10,
+      "z": 5
+    },
+    {
+      "name": "Rock_Marble_Brick",
+      "support": 15,
+      "x": 1,
+      "y": 10,
+      "z": 5
+    },
+    {
+      "name": "Rock_Marble_Brick",
+      "support": 15,
+      "x": 2,
+      "y": 10,
+      "z": 5
+    },
+    {
+      "name": "Rock_Marble_Brick",
+      "support": 15,
+      "x": 3,
+      "y": 10,
+      "z": 5
+    },
+    {
+      "name": "Plant_Moss_Rug_Green",
+      "support": 15,
+      "x": 4,
+      "y": 10,
+      "z": 5
+    },
+    {
+      "name": "Plant_Moss_Rug_Green",
+      "support": 15,
+      "x": 5,
+      "y": 10,
+      "z": 5
+    },
+    {
+      "name": "Plant_Moss_Rug_Green",
+      "support": 15,
+      "x": 6,
+      "y": 10,
+      "z": 5
+    },
+    {
       "name": "Rock_Marble_Cobble",
+      "support": 15,
+      "x": -6,
+      "y": 10,
+      "z": 6
+    },
+    {
+      "name": "Rock_Marble_Cobble",
+      "support": 15,
+      "x": -5,
+      "y": 10,
+      "z": 6
+    },
+    {
+      "name": "Rock_Marble_Brick",
       "support": 15,
       "x": -4,
       "y": 10,
@@ -14440,18 +14888,214 @@
       "z": 6
     },
     {
+      "name": "Rock_Marble_Brick_Ornate",
+      "support": 15,
+      "x": -1,
+      "y": 10,
+      "z": 6
+    },
+    {
+      "name": "Rock_Marble_Brick_Ornate",
+      "support": 15,
+      "x": 0,
+      "y": 10,
+      "z": 6
+    },
+    {
+      "name": "Rock_Marble_Brick",
+      "support": 15,
+      "x": 1,
+      "y": 10,
+      "z": 6
+    },
+    {
+      "name": "Rock_Marble_Brick",
+      "support": 15,
+      "x": 2,
+      "y": 10,
+      "z": 6
+    },
+    {
       "name": "Plant_Moss_Rug_Green",
+      "support": 15,
+      "x": 3,
+      "y": 10,
+      "z": 6
+    },
+    {
+      "name": "Plant_Moss_Rug_Green",
+      "support": 15,
+      "x": 6,
+      "y": 10,
+      "z": 6
+    },
+    {
+      "name": "Rock_Marble_Cobble",
+      "support": 15,
+      "x": -4,
+      "y": 11,
+      "z": 5
+    },
+    {
+      "name": "Rock_Marble_Brick",
+      "support": 15,
+      "x": -3,
+      "y": 11,
+      "z": 5
+    },
+    {
+      "name": "Rock_Marble_Brick",
       "support": 15,
       "x": -2,
       "y": 11,
       "z": 5
     },
     {
+      "name": "Rock_Marble_Brick",
+      "support": 15,
+      "x": -1,
+      "y": 11,
+      "z": 5
+    },
+    {
+      "name": "Rock_Marble_Cobble",
+      "support": 15,
+      "x": 0,
+      "y": 11,
+      "z": 5
+    },
+    {
+      "name": "Rock_Marble_Cobble",
+      "support": 15,
+      "x": 1,
+      "y": 11,
+      "z": 5
+    },
+    {
+      "name": "Rock_Marble_Cobble",
+      "support": 15,
+      "x": 2,
+      "y": 11,
+      "z": 5
+    },
+    {
       "name": "Plant_Moss_Rug_Green",
+      "support": 15,
+      "x": 3,
+      "y": 11,
+      "z": 5
+    },
+    {
+      "name": "Plant_Moss_Rug_Green",
+      "support": 15,
+      "x": -5,
+      "y": 11,
+      "z": 6
+    },
+    {
+      "name": "Rock_Marble_Brick",
       "support": 15,
       "x": -4,
       "y": 11,
       "z": 6
+    },
+    {
+      "name": "Rock_Marble_Brick",
+      "support": 15,
+      "x": -3,
+      "y": 11,
+      "z": 6
+    },
+    {
+      "name": "Rock_Marble_Brick",
+      "support": 15,
+      "x": -2,
+      "y": 11,
+      "z": 6
+    },
+    {
+      "name": "Rock_Marble_Cobble",
+      "support": 15,
+      "x": -1,
+      "y": 11,
+      "z": 6
+    },
+    {
+      "name": "Rock_Marble_Brick",
+      "support": 15,
+      "x": 0,
+      "y": 11,
+      "z": 6
+    },
+    {
+      "name": "Rock_Marble_Brick",
+      "support": 15,
+      "x": 1,
+      "y": 11,
+      "z": 6
+    },
+    {
+      "name": "Rock_Marble_Cobble",
+      "support": 15,
+      "x": 2,
+      "y": 11,
+      "z": 6
+    },
+    {
+      "name": "Plant_Moss_Rug_Green",
+      "support": 15,
+      "x": -4,
+      "y": 12,
+      "z": 5
+    },
+    {
+      "name": "Rock_Marble_Brick_Ornate",
+      "support": 15,
+      "x": -1,
+      "y": 12,
+      "z": 5
+    },
+    {
+      "name": "Rock_Marble_Brick_Ornate",
+      "support": 15,
+      "x": 0,
+      "y": 12,
+      "z": 5
+    },
+    {
+      "name": "Plant_Moss_Rug_Green",
+      "support": 15,
+      "x": 2,
+      "y": 12,
+      "z": 5
+    },
+    {
+      "name": "Plant_Moss_Rug_Green",
+      "support": 15,
+      "x": -3,
+      "y": 12,
+      "z": 6
+    },
+    {
+      "name": "Plant_Moss_Rug_Green",
+      "support": 15,
+      "x": 2,
+      "y": 12,
+      "z": 6
+    },
+    {
+      "name": "Furniture_Temple_Light_Brazier",
+      "support": 15,
+      "x": -1,
+      "y": 13,
+      "z": 5
+    },
+    {
+      "name": "Furniture_Temple_Light_Brazier",
+      "support": 15,
+      "x": 0,
+      "y": 13,
+      "z": 5
     }
   ],
   "fluids": [
@@ -14460,6 +15104,55 @@
       "name": "Water_Source",
       "x": -3,
       "y": 0,
+      "z": 0
+    },
+    {
+      "level": 1,
+      "name": "Water_Source",
+      "x": -2,
+      "y": 0,
+      "z": 0
+    },
+    {
+      "level": 1,
+      "name": "Water_Source",
+      "x": -1,
+      "y": 0,
+      "z": 0
+    },
+    {
+      "level": 1,
+      "name": "Water_Source",
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    {
+      "level": 1,
+      "name": "Water_Source",
+      "x": 1,
+      "y": 0,
+      "z": 0
+    },
+    {
+      "level": 1,
+      "name": "Water_Source",
+      "x": 2,
+      "y": 0,
+      "z": 0
+    },
+    {
+      "level": 1,
+      "name": "Water_Source",
+      "x": -4,
+      "y": 0,
+      "z": 1
+    },
+    {
+      "level": 1,
+      "name": "Water_Source",
+      "x": -3,
+      "y": 0,
       "z": 1
     },
     {
@@ -14480,6 +15173,27 @@
       "level": 1,
       "name": "Water_Source",
       "x": 0,
+      "y": 0,
+      "z": 1
+    },
+    {
+      "level": 1,
+      "name": "Water_Source",
+      "x": 1,
+      "y": 0,
+      "z": 1
+    },
+    {
+      "level": 1,
+      "name": "Water_Source",
+      "x": 2,
+      "y": 0,
+      "z": 1
+    },
+    {
+      "level": 1,
+      "name": "Water_Source",
+      "x": 3,
       "y": 0,
       "z": 1
     },
@@ -14528,6 +15242,20 @@
     {
       "level": 1,
       "name": "Water_Source",
+      "x": 2,
+      "y": 0,
+      "z": 2
+    },
+    {
+      "level": 1,
+      "name": "Water_Source",
+      "x": 3,
+      "y": 0,
+      "z": 2
+    },
+    {
+      "level": 1,
+      "name": "Water_Source",
       "x": -4,
       "y": 0,
       "z": 3
@@ -14570,6 +15298,20 @@
     {
       "level": 1,
       "name": "Water_Source",
+      "x": 2,
+      "y": 0,
+      "z": 3
+    },
+    {
+      "level": 1,
+      "name": "Water_Source",
+      "x": 3,
+      "y": 0,
+      "z": 3
+    },
+    {
+      "level": 1,
+      "name": "Water_Source",
       "x": -4,
       "y": 0,
       "z": 4
@@ -14612,6 +15354,20 @@
     {
       "level": 1,
       "name": "Water_Source",
+      "x": 2,
+      "y": 0,
+      "z": 4
+    },
+    {
+      "level": 1,
+      "name": "Water_Source",
+      "x": 3,
+      "y": 0,
+      "z": 4
+    },
+    {
+      "level": 1,
+      "name": "Water_Source",
       "x": -4,
       "y": 0,
       "z": 5
@@ -14654,6 +15410,27 @@
     {
       "level": 1,
       "name": "Water_Source",
+      "x": 2,
+      "y": 0,
+      "z": 5
+    },
+    {
+      "level": 1,
+      "name": "Water_Source",
+      "x": 3,
+      "y": 0,
+      "z": 5
+    },
+    {
+      "level": 1,
+      "name": "Water_Source",
+      "x": -4,
+      "y": 0,
+      "z": 6
+    },
+    {
+      "level": 1,
+      "name": "Water_Source",
       "x": -3,
       "y": 0,
       "z": 6
@@ -14678,10 +15455,73 @@
       "x": 0,
       "y": 0,
       "z": 6
+    },
+    {
+      "level": 1,
+      "name": "Water_Source",
+      "x": 1,
+      "y": 0,
+      "z": 6
+    },
+    {
+      "level": 1,
+      "name": "Water_Source",
+      "x": 2,
+      "y": 0,
+      "z": 6
+    },
+    {
+      "level": 1,
+      "name": "Water_Source",
+      "x": 3,
+      "y": 0,
+      "z": 6
+    },
+    {
+      "level": 1,
+      "name": "Water_Source",
+      "x": -3,
+      "y": 0,
+      "z": 7
+    },
+    {
+      "level": 1,
+      "name": "Water_Source",
+      "x": -2,
+      "y": 0,
+      "z": 7
+    },
+    {
+      "level": 1,
+      "name": "Water_Source",
+      "x": -1,
+      "y": 0,
+      "z": 7
+    },
+    {
+      "level": 1,
+      "name": "Water_Source",
+      "x": 0,
+      "y": 0,
+      "z": 7
+    },
+    {
+      "level": 1,
+      "name": "Water_Source",
+      "x": 1,
+      "y": 0,
+      "z": 7
+    },
+    {
+      "level": 1,
+      "name": "Water_Source",
+      "x": 2,
+      "y": 0,
+      "z": 7
     }
   ],
   "version": 8,
   "zcDistrict": "Scaffold_Small_014",
   "zcGeneratedBy": "tools/rooms/build_hub.py",
-  "zcHash": "714489c72126c3bd983bda1a9c4839a16c0076e4"
+  "zcHash": "caafe86f3e4af583eabc28cb771ac778956bcc87"
 }

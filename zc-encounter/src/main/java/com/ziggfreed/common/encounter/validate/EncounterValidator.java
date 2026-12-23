@@ -93,7 +93,7 @@ final class EncounterValidator {
     public static final String UNKNOWN_REWARD_CHEST = "ENCOUNTER_UNKNOWN_REWARD_CHEST";
     /**
      * A binding lets a companion grow its boss's health ({@code Scale.Companion.Health}) while its own
-     * {@code Scale} terms grow it too: the engine sums multiplying modifiers on a stat, so both count.
+     * {@code Scale} terms grow it too: both count in full, one on top of the other.
      */
     public static final String COMPANION_HEALTH_STACKS = "ENCOUNTER_COMPANION_HEALTH_STACKS";
 
@@ -401,9 +401,9 @@ final class EncounterValidator {
         if (companion != null && companion.health() && scale.growsSubject()) {
             findings.add(Finding.warning(DOMAIN, COMPANION_HEALTH_STACKS, "Scale.Companion.Health lets a companion "
                     + "mod grow the boss's health, and this row's own Scale grows it too (HealthPerMember, "
-                    + "HealthMultiplier or HealthPerPowerPoint). The game adds two health multipliers together "
-                    + "instead of multiplying them, so both count in full. Leave those terms at their defaults "
-                    + "and let the script add the party's steps, or switch Companion.Health off.", id));
+                    + "HealthMultiplier or HealthPerPowerPoint). Both count in full, one on top of the other. "
+                    + "Leave those terms at their defaults and let the script add the party's steps, or switch "
+                    + "Companion.Health off.", id));
         }
         return findings;
     }

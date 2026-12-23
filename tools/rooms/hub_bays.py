@@ -388,7 +388,8 @@ def banners(s):
     s.ground([(bh.QUARTZ_SMOOTH, 2), (bh.QUARTZ_DECO, 1)])
     for k, i in enumerate((0, n // 2 - 1, n - 3)):
         f.put(i, 1, 1, bh.QUARTZ_PILLAR_BASE)
-        f.column(i, 1, 2, 7, "Wood_Darkwood_Beam")
+        f.column(i, 1, 2, 6, "Wood_Darkwood_Beam")
+        f.put(i, 7, 1, "Wood_Darkwood_Ornate")      # a full block where the arm meets the pole: a beam is too thin to hold it
         f.put(i, 8, 1, bh.QUARTZ_DECO)
         for d in (1, 2):
             f.put(i + d, 7, 1, "Wood_Darkwood_Planks_Half")
@@ -539,7 +540,7 @@ def boulders(s):
 
 
 def produce(s):
-    """Market produce set out in steps: pumpkins and greens on crates, sacks in front, a cloth on a line behind."""
+    """Market produce set out in steps: pumpkins and greens on crates, sacks in front, a cloth hung from a board behind."""
     f, n = s.f, s.n
     s.ground([("Soil_Pathway", 2), (bh.QUARTZ_COBBLE, 3)])
     for i in range(1, n - 1):
@@ -553,6 +554,8 @@ def produce(s):
     for i in (0, n - 1):
         f.put(i, 1, 2, bh.QUARTZ_PILLAR_BASE)
         f.column(i, 2, 2, 5, "Wood_Hardwood_Beam")
+    for i in range(n):          # a board, not a beam: a beam laid on its side reaches neither the posts nor the cloth
+        f.put(i, 6, 2, "Wood_Hardwood_Planks_Half")
     for i in range(1, n - 1):
         f.put(i, 5, 2, "Cloth_Roof_%s_Vertical" % s.cloth[i // 2 % 2], "back")
     f.put(0, 1, 1, "Furniture_Village_Pot")

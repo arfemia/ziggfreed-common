@@ -379,6 +379,7 @@ def street_tiles(info):
             landings.end(tiles, street, sign, name)
     hub_ring.draw(tiles, streets)
     quarters.draw(tiles)
+    hub_ring.light_road(tiles, streets)
     mark_ways(tiles, streets, quarters)
     return tiles
 

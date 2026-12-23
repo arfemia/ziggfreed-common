@@ -305,7 +305,7 @@ def saw_pit(s):
     for i in (1, n - 3):
         f.put(i, 1, 1, "Wood_Deadwood_Fence", "right")
     for i in range(n - 2):
-        f.beam(i, 2, 1, "Wood_Beech_Trunk" if i > (n - 2) // 2 else "Wood_Goldenwood_Beam")
+        f.beam(i, 2, 1, "Wood_Beech_Trunk" if i >= (n - 2) // 2 else "Wood_Goldenwood_Beam")
     f.rail((n - 2) // 2, 3, 1, "Metal_Goblin_Iron_Bars", "j")
     for y in (1, 2):
         f.put(n - 1, y, 2, "Wood_Goldenwood_Planks")
@@ -326,10 +326,13 @@ def small_stall(s):
     s.ground([("Soil_Pathway", 2), ("Wood_Hardwood_Planks", 3)], j1=s.deep - 1)
     back = s.deep - 1
     for i in (0, n - 1):
-        f.column(i, 0, 1, 3, "Wood_Hardwood_Beam")
+        f.column(i, 0, 1, 2, "Wood_Hardwood_Beam")
+        f.put(i, 3, 0, "Wood_Hardwood_Ornate")
         f.column(i, back, 1, 3 + back, "Wood_Hardwood_Beam")
-        for j in range(1, back):            # the rafter the cloth between the posts lies on
-            f.put(i, 3 + j, j, "Wood_Hardwood_Planks_Half")
+        f.put(i, 2 + back, back, "Wood_Hardwood_Ornate")
+        for j in range(1, back):            # the rafter from post to post, stepped, the cloth lying on it
+            f.put(i, 3 + j, j, "Wood_Hardwood_Planks")
+            f.raised(i, 2 + j, j, "Wood_Hardwood_Planks_Half")
     for i in range(n):
         cloth = "Cloth_Roof_" + s.cloth[i % 2]
         for j in range(s.deep):
@@ -349,7 +352,7 @@ def hay_wagon(s):
     a, b = 1, n - 2
     for i in range(a, b + 1):
         for j in (1, 2):
-            f.put(i, 2, j, "Wood_Hardwood_Planks_Half")
+            f.put(i, 2, j, "Wood_Hardwood_Planks")
     for i in (a + 1, b - 1):
         for j in (1, 2):
             f.put(i, 1, j, "Wood_Hardwood_Ornate" if j == 1 else "Wood_Hardwood_Planks")
@@ -384,20 +387,20 @@ def crates(s):
 
 
 def dyed_cloth(s):
-    """Cloth hung to dry over a rail, each length its own colour, the dye in tubs before it."""
+    """Cloth hung to dry from a rail, each length its own colour, the dye in tubs before it."""
     f, n = s.f, s.n
     s.ground([("Soil_Pathway", 3), ("Soil_Clay_Cobble_Orange", 1)], j1=1)
-    colours = ("Red", "Yellow", "Blue_Light", "Orange", "White")
+    colours = ("Red", "Yellow", "Blue", "Orange", "White")
     first = s.one(range(5), "colour")
     k = 0
     for i in range(n):
+        f.put(i, 5, 1, "Wood_Hardwood_Planks_Half")
         if i % 3 == 0:
             f.column(i, 1, 1, 4, "Wood_Hardwood_Beam")
             k += 1
             continue
-        block = "Cloth_Block_Wool_" + colours[(first + k) % 5]
         for y in range(2 + (k % 2), 5):
-            f.put(i, y, 1, block)
+            f.put(i, y, 1, "Cloth_Roof_%s_Vertical" % colours[(first + k) % 5], "front")
     for i in range(1, n - 1, 3):
         f.put(i, 1, 0, s.one(("Furniture_Village_Pot", bh.BARREL), "tub", i))
 
@@ -481,7 +484,8 @@ def window_wall(s):
     old = mixed(s, [("Rock_Marble_Cobble", 4), (bh.MARBLE_BRICK, 3), ("Rock_Stone_Brick_Mossy", 2)], "old")
     c = n // 2
     for i in range(n):
-        high = 6 - abs(i - c) - (i == 0) - (s.one(range(3), "fell", i) == 0 and abs(i - c) > 1)
+        # The two piers that carry the window's arch keep their height: only what stands outside them has lost a course.
+        high = 6 - abs(i - c) - (i == 0) - (s.one(range(3), "fell", i) == 0 and abs(i - c) > 2)
         for y in range(1, max(1, high) + 1):
             if abs(i - c) <= 1 and y in (2, 3, 4) and not (y == 4 and i != c):
                 continue

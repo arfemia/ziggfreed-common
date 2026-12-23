@@ -12374,14 +12374,22 @@
       "z": -11
     },
     {
-      "name": "Plant_Grass_Sharp_Short",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -4,
       "y": 1,
       "z": -11
     },
     {
-      "name": "Plant_Grass_Sharp_Short",
+      "name": "Zc_Hub_Sign_Building",
+      "rotation": 2,
+      "support": 15,
+      "x": 2,
+      "y": 1,
+      "z": -11
+    },
+    {
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 3,
       "y": 1,
@@ -12430,17 +12438,9 @@
       "z": -10
     },
     {
-      "name": "Rock_Quartzite_Cobble",
+      "name": "Plant_Flower_Common_Red2",
       "support": 15,
       "x": -4,
-      "y": 1,
-      "z": -10
-    },
-    {
-      "name": "Zc_Hub_Sign_Building",
-      "rotation": 2,
-      "support": 15,
-      "x": 3,
       "y": 1,
       "z": -10
     },
@@ -12515,6 +12515,13 @@
       "z": -9
     },
     {
+      "name": "Rock_Quartzite_Cobble",
+      "support": 15,
+      "x": 7,
+      "y": 1,
+      "z": -9
+    },
+    {
       "name": "Plant_Grass_Sharp_Short",
       "support": 15,
       "x": 9,
@@ -12588,6 +12595,13 @@
       "name": "Plant_Grass_Sharp_Short",
       "support": 15,
       "x": -10,
+      "y": 1,
+      "z": -7
+    },
+    {
+      "name": "Rock_Quartzite_Cobble",
+      "support": 15,
+      "x": -8,
       "y": 1,
       "z": -7
     },
@@ -12746,7 +12760,7 @@
       "z": -4
     },
     {
-      "name": "Plant_Leaves_Oak",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 11,
       "y": 1,
@@ -12763,6 +12777,13 @@
       "name": "Plant_Grass_Sharp_Short",
       "support": 15,
       "x": -9,
+      "y": 1,
+      "z": -3
+    },
+    {
+      "name": "Rock_Quartzite_Cobble",
+      "support": 15,
+      "x": -5,
       "y": 1,
       "z": -3
     },
@@ -12798,6 +12819,13 @@
       "name": "Plant_Flower_Common_Cyan2",
       "support": 15,
       "x": -9,
+      "y": 1,
+      "z": -2
+    },
+    {
+      "name": "Rock_Quartzite_Cobble",
+      "support": 15,
+      "x": 3,
       "y": 1,
       "z": -2
     },
@@ -12865,7 +12893,7 @@
       "z": 0
     },
     {
-      "name": "Plant_Flower_Common_Red2",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 10,
       "y": 1,
@@ -12931,7 +12959,7 @@
       "z": 2
     },
     {
-      "name": "Plant_Flower_Common_Red2",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -10,
       "y": 1,
@@ -13081,6 +13109,13 @@
       "name": "Plant_Leaves_Oak",
       "support": 15,
       "x": -12,
+      "y": 1,
+      "z": 6
+    },
+    {
+      "name": "Deco_Lantern",
+      "support": 15,
+      "x": -5,
       "y": 1,
       "z": 6
     },
@@ -13148,6 +13183,20 @@
       "z": 8
     },
     {
+      "name": "Rock_Quartzite_Cobble",
+      "support": 15,
+      "x": -10,
+      "y": 1,
+      "z": 8
+    },
+    {
+      "name": "Deco_Lantern",
+      "support": 15,
+      "x": 1,
+      "y": 1,
+      "z": 8
+    },
+    {
       "name": "Plant_Grass_Sharp_Short",
       "support": 15,
       "x": 5,
@@ -13190,6 +13239,13 @@
       "z": 9
     },
     {
+      "name": "Rock_Quartzite_Cobble",
+      "support": 15,
+      "x": 9,
+      "y": 1,
+      "z": 9
+    },
+    {
       "name": "Plant_Leaves_Oak",
       "support": 15,
       "x": 11,
@@ -13207,6 +13263,13 @@
       "name": "Plant_Grass_Sharp_Short",
       "support": 15,
       "x": -10,
+      "y": 1,
+      "z": 10
+    },
+    {
+      "name": "Rock_Quartzite_Cobble",
+      "support": 15,
+      "x": 5,
       "y": 1,
       "z": 10
     },
@@ -13274,7 +13337,7 @@
       "z": 11
     },
     {
-      "name": "Plant_Leaves_Oak",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -4,
       "y": 1,
@@ -13400,6 +13463,29 @@
       "z": -12
     },
     {
+      "name": "Wood_Hardwood_Beam",
+      "support": 15,
+      "x": -4,
+      "y": 2,
+      "z": -11
+    },
+    {
+      "filler": 1024,
+      "name": "Zc_Hub_Sign_Building",
+      "rotation": 2,
+      "support": 15,
+      "x": 2,
+      "y": 2,
+      "z": -11
+    },
+    {
+      "name": "Wood_Hardwood_Beam",
+      "support": 15,
+      "x": 3,
+      "y": 2,
+      "z": -11
+    },
+    {
       "filler": 1024,
       "name": "Plant_Flower_Tall_Blue",
       "support": 15,
@@ -13408,20 +13494,18 @@
       "z": -11
     },
     {
-      "name": "Furniture_Ancient_Barrel",
+      "name": "Deco_Lantern",
       "support": 15,
-      "x": -4,
+      "x": 7,
       "y": 2,
-      "z": -10
+      "z": -9
     },
     {
-      "filler": 1024,
-      "name": "Zc_Hub_Sign_Building",
-      "rotation": 2,
+      "name": "Deco_Lantern",
       "support": 15,
-      "x": 3,
+      "x": -8,
       "y": 2,
-      "z": -10
+      "z": -7
     },
     {
       "name": "Wood_Oak_Trunk",
@@ -13488,6 +13572,34 @@
       "z": -5
     },
     {
+      "name": "Deco_Lantern",
+      "support": 15,
+      "x": 11,
+      "y": 2,
+      "z": -4
+    },
+    {
+      "name": "Deco_Lantern",
+      "support": 15,
+      "x": -5,
+      "y": 2,
+      "z": -3
+    },
+    {
+      "name": "Deco_Lantern",
+      "support": 15,
+      "x": 3,
+      "y": 2,
+      "z": -2
+    },
+    {
+      "name": "Deco_Lantern",
+      "support": 15,
+      "x": 10,
+      "y": 2,
+      "z": 0
+    },
+    {
       "components": {
         "Components": {
           "PrefabSpawner": {
@@ -13503,6 +13615,13 @@
       "x": -2,
       "y": 2,
       "z": 1
+    },
+    {
+      "name": "Deco_Lantern",
+      "support": 15,
+      "x": -10,
+      "y": 2,
+      "z": 2
     },
     {
       "name": "Metal_Goblin_Iron",
@@ -13549,6 +13668,48 @@
       "z": 6
     },
     {
+      "name": "Deco_Lantern",
+      "support": 15,
+      "x": -10,
+      "y": 2,
+      "z": 8
+    },
+    {
+      "name": "Deco_Lantern",
+      "support": 15,
+      "x": 9,
+      "y": 2,
+      "z": 9
+    },
+    {
+      "name": "Deco_Lantern",
+      "support": 15,
+      "x": 5,
+      "y": 2,
+      "z": 10
+    },
+    {
+      "name": "Deco_Lantern",
+      "support": 15,
+      "x": -4,
+      "y": 2,
+      "z": 11
+    },
+    {
+      "name": "Wood_Hardwood_Beam",
+      "support": 15,
+      "x": -4,
+      "y": 3,
+      "z": -11
+    },
+    {
+      "name": "Wood_Hardwood_Beam",
+      "support": 15,
+      "x": 3,
+      "y": 3,
+      "z": -11
+    },
+    {
       "name": "Wood_Oak_Trunk",
       "support": 15,
       "x": 5,
@@ -13633,6 +13794,62 @@
       "z": 4
     },
     {
+      "name": "Wood_Hardwood_Beam",
+      "support": 15,
+      "x": -4,
+      "y": 4,
+      "z": -11
+    },
+    {
+      "name": "Deco_Lantern_Ceiling",
+      "support": 15,
+      "x": -3,
+      "y": 4,
+      "z": -11
+    },
+    {
+      "name": "Cloth_Roof_White_Flap",
+      "support": 15,
+      "x": -2,
+      "y": 4,
+      "z": -11
+    },
+    {
+      "name": "Cloth_Roof_Blue_Flap",
+      "support": 15,
+      "x": -1,
+      "y": 4,
+      "z": -11
+    },
+    {
+      "name": "Cloth_Roof_White_Flap",
+      "support": 15,
+      "x": 0,
+      "y": 4,
+      "z": -11
+    },
+    {
+      "name": "Cloth_Roof_Blue_Flap",
+      "support": 15,
+      "x": 1,
+      "y": 4,
+      "z": -11
+    },
+    {
+      "name": "Deco_Lantern_Ceiling",
+      "support": 15,
+      "x": 2,
+      "y": 4,
+      "z": -11
+    },
+    {
+      "name": "Wood_Hardwood_Beam",
+      "support": 15,
+      "x": 3,
+      "y": 4,
+      "z": -11
+    },
+    {
       "name": "Cloth_Roof_Orange",
       "rotation": 2,
       "support": 15,
@@ -13758,6 +13975,118 @@
       "z": 4
     },
     {
+      "name": "Wood_Hardwood_Ornate",
+      "support": 15,
+      "x": -4,
+      "y": 5,
+      "z": -11
+    },
+    {
+      "name": "Wood_Hardwood_Planks",
+      "support": 15,
+      "x": -3,
+      "y": 5,
+      "z": -11
+    },
+    {
+      "name": "Wood_Hardwood_Planks",
+      "support": 15,
+      "x": -2,
+      "y": 5,
+      "z": -11
+    },
+    {
+      "name": "Wood_Hardwood_Planks",
+      "support": 15,
+      "x": -1,
+      "y": 5,
+      "z": -11
+    },
+    {
+      "name": "Wood_Hardwood_Planks",
+      "support": 15,
+      "x": 0,
+      "y": 5,
+      "z": -11
+    },
+    {
+      "name": "Wood_Hardwood_Planks",
+      "support": 15,
+      "x": 1,
+      "y": 5,
+      "z": -11
+    },
+    {
+      "name": "Wood_Hardwood_Planks",
+      "support": 15,
+      "x": 2,
+      "y": 5,
+      "z": -11
+    },
+    {
+      "name": "Wood_Hardwood_Ornate",
+      "support": 15,
+      "x": 3,
+      "y": 5,
+      "z": -11
+    },
+    {
+      "name": "Wood_Hardwood_Ornate",
+      "support": 15,
+      "x": -4,
+      "y": 5,
+      "z": -10
+    },
+    {
+      "name": "Wood_Hardwood_Planks",
+      "support": 15,
+      "x": -3,
+      "y": 5,
+      "z": -10
+    },
+    {
+      "name": "Wood_Hardwood_Planks",
+      "support": 15,
+      "x": -2,
+      "y": 5,
+      "z": -10
+    },
+    {
+      "name": "Wood_Hardwood_Planks",
+      "support": 15,
+      "x": -1,
+      "y": 5,
+      "z": -10
+    },
+    {
+      "name": "Wood_Hardwood_Planks",
+      "support": 15,
+      "x": 0,
+      "y": 5,
+      "z": -10
+    },
+    {
+      "name": "Wood_Hardwood_Planks",
+      "support": 15,
+      "x": 1,
+      "y": 5,
+      "z": -10
+    },
+    {
+      "name": "Wood_Hardwood_Planks",
+      "support": 15,
+      "x": 2,
+      "y": 5,
+      "z": -10
+    },
+    {
+      "name": "Wood_Hardwood_Ornate",
+      "support": 15,
+      "x": 3,
+      "y": 5,
+      "z": -10
+    },
+    {
       "name": "Cloth_Roof_Orange",
       "rotation": 2,
       "support": 15,
@@ -13834,6 +14163,126 @@
       "z": 4
     },
     {
+      "name": "Cloth_Roof_White",
+      "rotation": 2,
+      "support": 15,
+      "x": -4,
+      "y": 6,
+      "z": -11
+    },
+    {
+      "name": "Cloth_Roof_Blue",
+      "rotation": 2,
+      "support": 15,
+      "x": -3,
+      "y": 6,
+      "z": -11
+    },
+    {
+      "name": "Cloth_Roof_White",
+      "rotation": 2,
+      "support": 15,
+      "x": -2,
+      "y": 6,
+      "z": -11
+    },
+    {
+      "name": "Cloth_Roof_Blue",
+      "rotation": 2,
+      "support": 15,
+      "x": -1,
+      "y": 6,
+      "z": -11
+    },
+    {
+      "name": "Cloth_Roof_White",
+      "rotation": 2,
+      "support": 15,
+      "x": 0,
+      "y": 6,
+      "z": -11
+    },
+    {
+      "name": "Cloth_Roof_Blue",
+      "rotation": 2,
+      "support": 15,
+      "x": 1,
+      "y": 6,
+      "z": -11
+    },
+    {
+      "name": "Cloth_Roof_White",
+      "rotation": 2,
+      "support": 15,
+      "x": 2,
+      "y": 6,
+      "z": -11
+    },
+    {
+      "name": "Cloth_Roof_Blue",
+      "rotation": 2,
+      "support": 15,
+      "x": 3,
+      "y": 6,
+      "z": -11
+    },
+    {
+      "name": "Cloth_Roof_White",
+      "support": 15,
+      "x": -4,
+      "y": 6,
+      "z": -10
+    },
+    {
+      "name": "Cloth_Roof_Blue",
+      "support": 15,
+      "x": -3,
+      "y": 6,
+      "z": -10
+    },
+    {
+      "name": "Cloth_Roof_White",
+      "support": 15,
+      "x": -2,
+      "y": 6,
+      "z": -10
+    },
+    {
+      "name": "Cloth_Roof_Blue",
+      "support": 15,
+      "x": -1,
+      "y": 6,
+      "z": -10
+    },
+    {
+      "name": "Cloth_Roof_White",
+      "support": 15,
+      "x": 0,
+      "y": 6,
+      "z": -10
+    },
+    {
+      "name": "Cloth_Roof_Blue",
+      "support": 15,
+      "x": 1,
+      "y": 6,
+      "z": -10
+    },
+    {
+      "name": "Cloth_Roof_White",
+      "support": 15,
+      "x": 2,
+      "y": 6,
+      "z": -10
+    },
+    {
+      "name": "Cloth_Roof_Blue",
+      "support": 15,
+      "x": 3,
+      "y": 6,
+      "z": -10
+    },
+    {
       "name": "Metal_Goblin_Iron",
       "support": 15,
       "x": 6,
@@ -13951,10 +14400,17 @@
       "x": 8,
       "y": 8,
       "z": 4
+    },
+    {
+      "name": "Deco_Lantern",
+      "support": 15,
+      "x": 8,
+      "y": 9,
+      "z": 2
     }
   ],
   "version": 8,
   "zcDistrict": "Scaffold_Small_009",
   "zcGeneratedBy": "tools/rooms/build_hub.py",
-  "zcHash": "e69e4a5a46d0ec56ae940ac3b39bcfabbd172501"
+  "zcHash": "af42b884f5a8efec76226f8e4ce52ec9593758c7"
 }
