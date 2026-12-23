@@ -1,5 +1,6 @@
 """The sky a weather gives at an hour, and many perspective views (persp) of one scene drawn at once."""
 import multiprocessing
+import traceback
 from pathlib import Path
 
 from . import blockinfo as bi
@@ -56,17 +57,34 @@ def sky(name, roots, hour):
 def draw_all(jobs, scene, setup, size, fov, workers=8):
     """Draw each (png path, eye, yaw, pitch) of `jobs` and yield its path once written. `scene(*setup)` gives the
     (persp.Faces, sky) they all look at, built once in each of up to `workers` processes: so `scene` is a function at
-    the top of a module, and the script that calls this guards its own main."""
+    the top of a module, and the script that calls this guards its own main. A scene that cannot be built stops the
+    script with its error."""
+    if not jobs:
+        return
     with multiprocessing.Pool(max(1, min(len(jobs), workers)), _start, (scene, setup, size, fov)) as pool:
-        yield from pool.imap(_draw, jobs)
+        try:
+            yield from pool.imap(_draw, jobs)
+        except SceneError as e:
+            raise SystemExit(f"the scene could not be built: {e}") from None
+
+
+class SceneError(Exception):
+    pass
 
 
 def _start(scene, setup, size, fov):
+    """Builds the scene in a new worker. A pool replaces a worker that dies here with another, for ever, so an error is
+    kept for the worker's first picture to raise."""
     global DRAW
-    DRAW = scene(*setup) + (size, fov)
+    try:
+        DRAW = scene(*setup) + (size, fov)
+    except (Exception, SystemExit) as e:
+        DRAW = "".join(traceback.format_exception_only(type(e), e)).strip()
 
 
 def _draw(job):
+    if isinstance(DRAW, str):
+        raise SceneError(DRAW)
     path, eye, yaw, pitch = job
     faces, sky_, (width, height), fov = DRAW
     persp.write_png(path, width, height, persp.render(faces, eye, yaw, pitch, width, height, fov, sky_))

@@ -9,8 +9,9 @@ Standard library only; run every tool here with `python -I`.
   `ParticleColor`, else a hashed grey for an id no root ships), times its first `Tint` for a block the game tints
   (grass, moss), whose textures are grey.
 - The boxes are its `HitboxType`'s `Boxes` (`Server/Item/Block/Hitboxes/**/<Type>.json`), the full cube when it names
-  none, turned by the cell's rotation the engine's way (BlockBoundingBoxes.rotate90Y: one yaw step maps (x, z) to
-  (z, 1 - x)).
+  none, turned by the cell's rotation the engine's way (BlockBoundingBoxes.rotate: the roll, then the pitch, then the
+  yaw, a rotation index holding them as roll * 16 + pitch * 4 + yaw; 8 is upside down).
+- A block is `solid` when its `Material` is: a player and a creature stand on it and are stopped by it.
 - A prefab names a block in a state as `*<Id>_State_Definitions_<State>`; the state's colour is the block's own.
 - `fillers` lists the cells a block's turned boxes reach beyond its own, as FillerBlockUtil.forEachFillerBlock walks
   them (the union box, each bound stretched to the cell it touches): what a painted prefab must list itself, since the
@@ -72,12 +73,17 @@ def merge(parent, child):
     return out
 
 
-def turn_box(box, yaw):
-    """A box (min, max) in cell units turned by `yaw` quarter steps about the cell's centre (rotate90Y per step)."""
+def turn_box(box, rotation):
+    """A box (min, max) in cell units turned about the cell's centre by a rotation index (0 to 63), the engine's way: its
+    roll (rotate270Z per step), then its pitch (rotate90X per step), then its yaw (rotate90Y per step)."""
     (x0, y0, z0), (x1, y1, z1) = box
-    for _ in range(yaw % 4):
+    for _ in range(rotation >> 4 & 3):
+        x0, y0, x1, y1 = 1 - y0, x0, 1 - y1, x1
+    for _ in range(rotation >> 2 & 3):
+        y0, z0, y1, z1 = 1 - z0, y0, 1 - z1, y1
+    for _ in range(rotation & 3):
         x0, z0, x1, z1 = z0, 1 - x0, z1, 1 - x1
-    return ((min(x0, x1), y0, min(z0, z1)), (max(x0, x1), y1, max(z0, z1)))
+    return ((min(x0, x1), min(y0, y1), min(z0, z1)), (max(x0, x1), max(y0, y1), max(z0, z1)))
 
 
 class Block:
@@ -102,10 +108,12 @@ class Block:
         self.full = boxes == [FULL] and not self.model
         self.opaque = self.full and bt.get("Opacity", "Solid") in ("Solid", None)
         self.variant_rotation = bt.get("VariantRotation")
+        self.solid = bt.get("Material") == "Solid"
+        # Drawn as a whole cube nothing is seen through, whatever its boxes are (a block of snow's end an eighth short).
+        self.shuts = self.solid and bt.get("DrawType") == "Cube" and bt.get("Opacity", "Solid") in ("Solid", None)
 
     def turned(self, rotation):
-        yaw = rotation & 3
-        return [turn_box(b, yaw) for b in self.boxes]
+        return [turn_box(b, rotation) for b in self.boxes]
 
     def fillers(self, rotation=0):
         """The cells (dx, dy, dz), the block's own excepted, that its turned boxes reach."""
