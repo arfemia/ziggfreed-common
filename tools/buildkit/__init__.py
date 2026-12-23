@@ -1,0 +1,17 @@
+"""The build kit: what every built place shares, whether a hub district, a dungeon room or a boss arena.
+
+Standard library only; run every tool with `python -I`. Put this repository's tools/ on sys.path, then
+`from buildkit import canvas`. A place's own script holds its look and its rules; the kit knows no place, so nothing
+here imports from tools/rooms/ or from a consumer. Never shipped.
+
+- prefabio   prefab files read and written, and the engine's turns
+- blockinfo  what a block is: its colour, the boxes it fills, the cells it reaches
+- gameids    does every id a place names exist in the installed game and the next
+- canvas     the grid a place is drawn on, the prefabs it spawns, its marks, the guard on what it overwrites
+- shapes     columns, pillars, outlines, scatter, patches, a prefab stood on its own ground
+- noise      the seeded rolls and curves of drawn land
+- iso        pictures from a corner or from above
+- persp      pictures from where a player stands
+- views      a weather's sky and fog by hour, and many persp views drawn at once
+- workspace  the repositories and packs family.properties names
+"""

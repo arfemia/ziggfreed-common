@@ -1,7 +1,7 @@
 """Isometric pictures of a prefab or a whole layout, for review (never shipped): every block a shaded box in its own
 colour, seen from one corner.
 
-Standard library only; run every tool here with `python -I`. `preview.py iso` is the command; this is the renderer.
+Standard library only; run every tool here with `python -I`.
 
 - A block is drawn as the boxes its hitbox fills (blockinfo), turned by its rotation, so stairs, slabs, paintings,
   pads and plants keep their shapes; its colour is the game's own computed one (TextureComputedColor). A block that

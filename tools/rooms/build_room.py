@@ -62,23 +62,20 @@ An overlay spec builds a vanilla piece plus our own blocks and logic instead of 
 """
 import argparse
 import base64
-import hashlib
 import os
 import sys
 import uuid
 import zlib
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path[:0] = [HERE, os.path.dirname(HERE)]
 
 import logic_templates as lt  # noqa: E402
-import prefabio as pio  # noqa: E402
+from buildkit import canvas as ck  # noqa: E402
+from buildkit import prefabio as pio  # noqa: E402
 
 AIR = "Air"
-STAMP_KEY = "zcGeneratedBy"
-STAMP_VALUE = "tools/rooms/build_room.py"
-HAND_BUILT_KEY = "zcHandBuilt"
-HASH_KEY = "zcHash"
-HERE = os.path.dirname(os.path.abspath(__file__))
+STAMP = "tools/rooms/build_room.py"
 SHIPPED_ROOMS = os.path.normpath(os.path.join(HERE, "..", "..", "zc-instance", "src", "main", "resources", "Server",
                                               "ZiggfreedCommon", "DungeonRooms"))
 
@@ -224,11 +221,6 @@ def point_entity(cell, name, tags):
                       "Rotation": {"Pitch": 0.0, "Yaw": 0.0, "Roll": 0.0}},
         "Point": {"Name": name, "Tags": {tag: "Empty" for tag in tags}},
     }}
-
-
-def content_hash(doc):
-    body = {k: doc.get(k) for k in ("anchorX", "anchorY", "anchorZ", "blocks", "fluids", "entities")}
-    return hashlib.sha1(pio.dumps(body).encode("utf-8")).hexdigest()
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -524,10 +516,10 @@ class RoomBuild:
                                      % (slot, cell, self.palette.height(slot), above))
                 blocks.append((above, {"name": name, "filler": pio.pack_filler(0, k, 0)}))
         doc = pio.prefab_doc((0, 0, 0), blocks, entities=self.entities)
-        doc[STAMP_KEY] = STAMP_VALUE
+        doc[ck.STAMP_KEY] = STAMP
         doc["zcSpec"] = self.spec["Id"]
         doc["zcPalette"] = self.palette.id
-        doc[HASH_KEY] = content_hash(doc)
+        doc[ck.HASH_KEY] = ck.content_hash(doc)
         return doc
 
     def room(self):
@@ -604,23 +596,6 @@ def prefab_path(prefabs_root, dot_path):
     return os.path.join(prefabs_root, *dot_path.split(".")) + pio.PREFAB_SUFFIX
 
 
-def may_overwrite(path):
-    """None when the prefab may be (re)written, else why not."""
-    if not os.path.isfile(path):
-        return None
-    try:
-        doc = pio.load_json(path)
-    except ValueError:
-        return "it does not parse, so it was not written by this tool"
-    if doc.get(HAND_BUILT_KEY):
-        return "it is marked hand-built (%s)" % HAND_BUILT_KEY
-    if doc.get(STAMP_KEY) != STAMP_VALUE:
-        return "it carries no %s stamp, so it was built or saved by hand" % STAMP_KEY
-    if doc.get(HASH_KEY) != content_hash(doc):
-        return "its blocks or entities changed since this tool wrote it"
-    return None
-
-
 def find_room_file(rooms_dirs, room_id):
     for folder in rooms_dirs:
         for dirpath, dirnames, filenames in os.walk(folder):
@@ -663,7 +638,7 @@ def build(spec_path, palette_path, prefabs_root, rooms_root, base_prefabs=None, 
     if rb.problems:
         raise BuildError(rb.report())
     out = prefab_path(prefabs_root, rb.prefab_path_key())
-    why = may_overwrite(out)
+    why = ck.may_overwrite(out, STAMP)
     if why:
         raise BuildError("refusing to overwrite %s: %s" % (out, why))
     pio.write_json(out, rb.prefab())
